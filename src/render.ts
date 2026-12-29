@@ -32,6 +32,8 @@ function symbol(e: Placed["el"], of: Symbols, m: Moment, lies: boolean): string[
   const round = (x: number, r: number) => (of === "ansi" ? [`<circle class="env" cx="${x}" cy="0" r="${r}"/>`] : []);
   switch (e.kind) {
     case "R": return [path(s, of === "iec" ? "M-9 -30H9V30H-9Z" : "M0 -30L9 -25L-9 -15L9 -5L-9 5L9 15L-9 25L0 30")];
+    // its wiper comes from the side
+    case "VR": return [path(s, of === "iec" ? "M-9 -30H9V30H-9Z" : "M0 -30L9 -25L-9 -15L9 -5L-9 5L9 15L-9 25L0 30"), path(lead, `M30 0H${of === "iec" ? 18 : 13}`), `<path class="${si}" d="M${of === "iec" ? 9.5 : 4} 0l10 -5v10Z"/>`];
     // a box with a word in it, which is written over it and not turned with it
     case "LOAD": return [path(lead, lies ? "M0 -30V-25M0 25V30" : "M0 -30V-16M0 16V30"), path(e.assumed ? "a load" : "s load", lies ? "M-16 -25H16V25H-16Z" : "M-25 -16H25V16H-25Z")];
     case "C": return [path(lead, "M0 -30V-4M0 4V30"), path(s, "M-14 -4H14M-14 4H14")];
@@ -45,7 +47,7 @@ function symbol(e: Placed["el"], of: Symbols, m: Moment, lies: boolean): string[
       ? [path(lead, "M0 -30V-13M0 13V30"), path(s, m.on.has(e.ref) ? "M0 13V-13" : "M0 13L-12 -13"), path("a as", `M${m.on.has(e.ref) ? 0 : -6} 0H-22`), path(s, "M-23 -7H-28V7H-23M-28 0H-23")]
       : [path(lead, "M0 -30V-18M0 18V30"), path(s, m.on.has(e.ref) ? "M-4 -20V20M-4 0H-18M-18 -8V8" : "M-14 -20V20M-14 0H-28M-28 -8V8"), `<circle class="${s}" cy="-14" r="4"/><circle class="${s}" cy="14" r="4"/>`];
     case "LED": case "D": {
-      const body = [path(lead, "M0 -30V-9M0 9V30"), path(s, "M-11 -9H11L0 9ZM-11 9H11"), ...(of === "iec" ? [path(lead, "M0 -9V9")] : [])];
+      const body = [path(lead, "M0 -30V-9M0 9V30"), path(s, `M-11 -9H11L0 9Z${e.kind === "LED" || e.value === null ? "M-11 9H11" : of === "iec" ? "M-11 9H11V3" : "M-15 14L-11 9H11L15 4"}`), ...(of === "iec" ? [path(lead, "M0 -9V9")] : [])];
       if (e.kind === "LED") body.push(path(s, "M-15 -3L-25 4M-15 6L-25 13"), `<path class="${si}" d="M-28 6l7 -.8l-3.7 -5.3zM-28 15l7 -.8l-3.7 -5.3z"/>`);
       return body;
     }

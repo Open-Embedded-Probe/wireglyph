@@ -7,6 +7,7 @@ import { layout } from "../src/layout.ts";
 import { alertsOf, axisOf, momentOf, readersOf, stripOf, wavesOf } from "../src/moving.ts";
 import { doubts, endOf, floating, isLively, isSteady, pinId, simulate, sweep } from "../src/sim.ts";
 import { still } from "../src/still.ts";
+import { showOf } from "../src/value.ts";
 import "../src/languages.ts";
 
 const run = (text: string, values = {}) => { const doc = parse(text); assert.deepEqual(doc.diagnostics, [], text); return { doc, r: simulate(doc, new Map(Object.entries(values))) }; };
@@ -416,4 +417,25 @@ test("under a bridge the current goes the same way whichever way it goes in the 
   const { r } = run(readFileSync("examples/h-bridge-sense.glyph", "utf8")), at = (m: Map<string, number[]>, k: string, t: number) => valueAt(r, m.get(k)!, t);
   assert.ok(at(r.i, "LOAD1", 5e-3) > 0.19 && at(r.i, "LOAD1", 15e-3) < -0.19);
   near(at(r.v, "ADC", 5e-3), 0.19, 0.01); near(at(r.v, "ADC", 15e-3), at(r.v, "ADC", 5e-3), 1e-3); near(at(r.v, "ADC", 10e-3), 0, 1e-3);
+});
+
+test("a Zener diode holds a voltage backwards, and is a diode forwards", () => {
+  const at = (volts: number, turned = false) => { const r = simulate(parse(`power V ${volts}\nR1 V A 1k\nD1 ${turned ? "A GND" : "GND A"} 5.1V`)); return { v: r.v.get("A")![0]!, i: r.i.get("D1")![0]! }; };
+  near(at(10.1).v, 5.1, 0.01); near(at(10.1).i, -5e-3, 1e-4);
+  near(at(3).v, 3, 0.01); near(at(10, true).v, 0.7, 0.1); assert.ok(at(10, true).i > 9e-3);
+  assert.equal(showOf("D", 5.1), "Vz 5.1 V");
+  assert.match(parse("D1 A K 100V").diagnostics[0]!.message, /from 1 V to 60 V/);
+});
+
+test("a potentiometer divides by where its wiper is, and along its slider the scale is even", () => {
+  const doc = parse(readFileSync("examples/pot.glyph", "utf8")), l = layout(doc, true).layout!, at = (p: number) => simulate(doc, new Map([["VR1", p]])).v.get("POT")![0]!;
+  for (const p of [10, 50, 90]) near(at(p), 3.3 * p / 100, 0.002);
+  near(at(0), 0, 0.001); near(at(100), 3.3, 0.001);
+  const all = sweep(doc, ["VR1"], 0, 100);
+  assert.equal(all.end, 100); near(valueAt(all, all.v.get("POT")!, 25), 0.825, 0.002);
+  assert.deepEqual(axisOf(doc, 0, 640).ticks.map((t) => t[1]), ["0 %", "20 %", "40 %", "60 %", "80 %", "100 %"]);
+  assert.ok(momentOf(doc, l, simulate(doc), 0.5).live.join("").includes(">0.33 mA<"));
+  // a current out of the wiper goes through one part of it only
+  const loaded = parse("power V 5\nVR1 V W GND 1k 50%\nR1 W GND 100"), r = simulate(loaded);
+  near(r.i.get("VR1/W")![0]!, r.i.get("R1")![0]!, 1e-9); near(r.i.get("VR1")![0]!, 5 / (500 + 1 / (1 / 500 + 1 / 100)), 1e-6);
 });

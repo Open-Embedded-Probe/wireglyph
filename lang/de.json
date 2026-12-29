@@ -54,6 +54,7 @@
   "input": "Eingänge ziehen keinen Strom",
   "supply": "der Versorgungsstrom der Bausteine ist nicht berücksichtigt",
   "led": "Vf einer LED ist ihre Spannung bei {0}",
+  "zener": "Vz einer Zenerdiode ist ihre Spannung bei {0} in Sperrrichtung",
   "load": "Last",
   "loadAs": "eine Last ist ein Widerstand, der bei ihrer Spannung ihren Strom zieht",
   "rated": "max. {0}",

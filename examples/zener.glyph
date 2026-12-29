@@ -1,0 +1,33 @@
+title 端子を高い電圧から守る
+R1  OUT IN   4.7k  max 0.25W
+D1  GND IN   3.3V  max 0.5W
+part SENSOR  12V
+part MCU     3.3V  max 3.6V
+pin SENSOR.OUT  OUT  output 20
+pin MCU.D2      IN   input
+
+@drive
+  time 10m
+  SENSOR.OUT on 2m..5m 7m..8m
+
+@show
+  slider R1 100..100k
+  slider D1 2.4..5.6
+  toggle D1
+  wave OUT IN D1
+  at 3.5m
+  measure high IN max 3.6
+  measure current D1
+  measure falls MCU.D2 is 2
+  note "SENSOR の High は 12 V で、3.3 V のマイコンにそのままつなぐと壊れます。D1 はツェナーダイオードです。決まった電圧（ここでは 3.3 V）を超えようとすると逆向きに電流を流し、IN をそこで止めます。"
+  note "残りの約 9 V は R1 が受け持ちます。R1 がないと、D1 に大きな電流が流れて壊れます。R1 を 100 Ω に近づけると、R1 の発熱が最大を超えます。"
+  note "D1 を外すと、IN は 12 V まで上がります。分圧と違い、OUT が 5 V でも 12 V でも 24 V でも、IN はほぼ同じ電圧で止まります。相手の電圧がはっきりしない時に向いています。D1 の電圧を 2.4 V まで下げると、今度は低すぎて、MCU が High と読めなくなります。"
+
+@style
+  lang ja
+
+@text en
+  title Protecting a pin from a high voltage
+  note "The High of SENSOR is 12 V, which would destroy a 3.3 V MCU. D1 is a Zener diode: where the voltage is about to go over a certain one, 3.3 V here, it lets a current through backwards and holds IN there."
+  note "R1 takes the other 9 V or so. Without it, D1 would get far too much current. Bring R1 close to 100 Ω and the heat in it goes over its maximum."
+  note "Without D1, IN goes up to 12 V. Unlike with a divider, IN is held at about the same voltage whether OUT is 5 V, 12 V or 24 V. That suits a signal whose voltage is not known for sure. Take D1 down to 2.4 V and IN is too low for the MCU to read a High."

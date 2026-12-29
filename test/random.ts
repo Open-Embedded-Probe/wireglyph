@@ -153,6 +153,35 @@ export function circuit(seed: number, shifts: boolean): string {
       if (to < 2) pins.push(`pin ${to ? "MCU" : "SENSOR"}.P${pins.length} ${at} analog`); else if (to === 2) lines.push("port " + at);
     }
   }
+  // and what is on the two ends of a bridge: side by side with what is between them, and to a supply or to ground
+  const u = numbers(seed + 4e6), few = (n: number) => Math.floor(u() * n);
+  for (const [a, b] of [["XA", "XB"], ["Y1", "Y2"]] as const) if (u() < 0.6 && lines.some((l) => l.startsWith("M") || l.startsWith("Q") ? l.split(" ")[1] === b : false)) {
+    const put = (kind: string, from: string, to: string) => {
+      const ref = kind + (refs.length + 1000);
+      refs.push(ref);
+      lines.push([ref, ...(u() < 0.5 ? [from, to] : [to, from]), { R: "4.7k", C: "100n", LED: "2V", LOAD: "10mA 3.3V" }[kind] ?? "", ["", "", "assumed", '"配線の容量"', '"a longer note"'][few(5)]].join(" "));
+    }, kind = (all: string[]) => all[few(all.length)]!;
+    for (let k = few(3); k > 0; k--) put(kind(["R", "C", "LED", "SW", "LOAD", "D"]), a, b);
+    for (const end of [a, b]) for (let k = few(4); k > 0; k--) {
+      const to = u() < 0.5 ? "GND" : u() < 0.5 ? "VDD" : "VBUS", mid = `W${refs.length}`;
+      if (u() < 0.25) { put("R", end, mid); put(kind(["C", "LED"]), mid, to); } else put(kind(["D", "R", "LED", "SW"]), end, to);
+    }
+  }
+  // a row that begins at the wiper of a potentiometer, and diodes that let a current through backwards
+  const p = numbers(seed + 5e6), up = (n: number) => Math.floor(p() * n);
+  if (p() < 0.3) {
+    const wiper = ["POT", "LONG_WIPER_NAME", "音量"][up(3)]!, [a, b] = [["VDD", "GND"], ["GND", "VBUS"], ["VBUS", "VDD"], ["VDD", "VBUS"]][up(4)]!, put = (kind: string, rest: string) => { const ref = kind + (refs.length + 2000); refs.push(ref); lines.push(`${ref} ${rest}${["", "", ' "a longer note"', " max 250mW", " assumed"][up(5)]}`); };
+    put("VR", `${a} ${wiper} ${b} 10k${p() < 0.5 ? " 30%" : ""}`);
+    let at = wiper;
+    for (let k = up(3); k > 0; k--) { put("R", `${at} ${wiper}${k} 1k`); at = `${wiper}${k}`; }
+    for (let k = up(3); k > 0; k--) put("C", `${p() < 0.5 ? at : wiper} GND 1u`);
+    for (let k = up(3); k > 0; k--) put("D", `GND ${p() < 0.5 ? at : wiper} 5.1V`);
+    for (let k = up(2); k > 0; k--) put("D", `${at} VDD`);
+    const to = up(5);
+    if (to < 2) pins.push(`pin ${to ? "MCU" : "SENSOR"}.P${pins.length} ${at} analog`); else if (to === 2) lines.push("port " + at);
+    else if (to === 3) { pins.push(`pin SENSOR.P${pins.length} ${at} analog`, `pin THIRD.P${pins.length + 1} ${at} input`); }
+    else { const q = `Q${refs.length + 2000}`; refs.push(q); lines.push(`${q} CP ${at} GND`); put("LOAD", "VBUS CP 100mA 5V"); }
+  }
   for (let k = int(2); k > 0; k--) add(["C"], "VDD", "GND");
   for (const part of ["MCU", "SENSOR", "THIRD", "FOURTH", "MODULE"]) if (r() < 0.2) for (let k = 1 + int(3); k > 0; k--) pin(part, of(["VDD", "GND", "VBUS"]), ["power", "power", "input"]);
   lines.push(...pins);

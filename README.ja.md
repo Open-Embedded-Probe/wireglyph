@@ -69,8 +69,9 @@ pin MCU.IN  BTN  input
 | `R1 A B 10k` | 抵抗 |
 | `C1 A B 100n` | コンデンサー |
 | `L1 A B 100m 70` | コイル。2 つ目の値は巻線の抵抗 |
-| `D1 A K` | ダイオード。アノード、カソードの順 |
+| `D1 A K` | ダイオード。アノード、カソードの順。`D1 A K 5.1V` のように電圧（1 V から 60 V）を書くとツェナーダイオードになり、その電圧で逆向きにも電流を流します |
 | `LED1 A K 2V 20mA` | LED。データシートの Vf（順電圧）と、その時の電流。電流を書かないと 20 mA |
+| `VR1 A W B 10k 30%` | ボリューム（可変抵抗）。片方の端、動く接点、もう片方の端の順。値は両端の間の抵抗と、接点の位置。100 % で初めに書いた端に着きます。位置を書かないと 50 % |
 | `SW1 A B` | スイッチ |
 | `LOAD1 A B 10mA 3.3V` | 負荷。センサーやモーターなど、中身を問わず電流を使うもの。値はその電圧で流れる電流。図では「負荷」と書いた箱になります |
 | `Q1 C B E 100` | トランジスター。コレクター、ベース、エミッターの順。値は hFE。PNP は `pnp` を付けます |
@@ -123,7 +124,7 @@ pin MCU.IN  BTN  input
 
 | 書き方 | 意味 |
 |---|---|
-| `slider R1 1k..100k` | 値を変えるつまみ。`slider R1 R2 1k..100k` なら一緒に動きます |
+| `slider R1 1k..100k` | 値を変えるつまみ。`slider R1 R2 1k..100k` なら一緒に動きます。ボリュームは `slider VR1 0%..100%` のように位置を変えます |
 | `toggle C1` | 部品の有無を切り替えます |
 | `wave BTN R1 MCU.SDA` | 波形。線は GND から見た電圧、部品は電流、`input` と `open-drain` の端子は読んだ High と Low、`output` の端子は電流。ないときは全部の線。端子を書かないと、入力の読みは全部出ます |
 | `zoom 4m..8m "押した所"` | 大きく見られる所。全体の波形の上に、色と名前で出ます |
@@ -189,8 +190,9 @@ pin MCU.IN  BTN  input
 
 部品は簡単なモデルで計算します。実物との違いに気をつけてください。使った仮定は、ページと `--still` の図の下にも出ます。
 
-- 抵抗、コンデンサー、コイルの値は、動く回路では必ず書きます。ほかは書かなければ、出力と `open-drain` の抵抗は 50 Ω、LED は 2 V（20 mA の時）、hFE は 100、MOSFET のしきい値は 1.5 V、オンの抵抗は 0.1 Ω です。
+- 抵抗、コンデンサー、コイルの値は、動く回路では必ず書きます。ほかは書かなければ、出力と `open-drain` の抵抗は 50 Ω、LED は 2 V（20 mA の時）、ボリュームの位置は 50 %、hFE は 100、MOSFET のしきい値は 1.5 V、オンの抵抗は 0.1 Ω です。
 - 閉じたスイッチは 1 Ω です。
+- ツェナーダイオードの電圧は、逆向きに 5 mA 流した時の値です。電流が 10 分の 1 になると、約 0.2 V 下がります。
 - 入力は、その線の High の電圧の 70 % で High、30 % で Low と読みます。その間では前の読みを保ちます。High の電圧は、端子に書いた電圧、プルアップの先の電源、出力の電圧の順で決まり、どれもなければ最初に書いた電源です。
 - トランジスターと MOSFET は、40 V を超えると耐えられずに電流を流します。
 - MOSFET は、しきい値の少し手前（0.1 V ほど）から、わずかに電流を流し始めます。
@@ -205,9 +207,10 @@ pin MCU.IN  BTN  input
 
 - 1 本の線が部品を通って 3 つ以上の先へ分かれ、その先でさらに分かれるもの。電源か GND へまっすぐ進むだけの枝（抵抗と LED など）は、何本でも描けます
 - 1 つのトランジスターで 2 つ以上のトランジスターを動かす回路（上下の組の両方なら描けます）、互いに動かし合う回路
-- 上下の組 2 つの間（H ブリッジ）に、部品を 2 つ以上置いたもの。その両端に、端子やほかの部品をつないだもの。左右で動かし方が違うもの。下側の 2 つがそれぞれ別の抵抗で GND につながるもの
+- 上下の組 2 つの間（H ブリッジ）に、部品を直列に 2 つ以上置いたもの（並べて置くなら描けます）。その両端に端子をつないだもの、両端から別の回路へ続くもの。左右で動かし方が違うもの。下側の 2 つがそれぞれ別の抵抗で GND につながるもの
 - コレクターやドレインから、部品を通って 2 つ以上の先へ分かれるもの。その線に端子もつないだもの
 - 2 つの電源の間に置いた部品
+- 両端のどちらかが電源でも GND でもないボリューム
 
 図は、描いた線からつながりを読み直し、テキストと同じかを確かめてから出します。
 
@@ -223,6 +226,7 @@ pin MCU.IN  BTN  input
 | 1 つの端子に LED を 3 つ | [led-three.glyph](examples/led-three.glyph) | [SVG](examples/led-three.svg) |
 | 出力端子の中身 | [output-pin.glyph](examples/output-pin.glyph) | [SVG](examples/output-pin.svg) |
 | 分圧 | [divider.glyph](examples/divider.glyph) | [SVG](examples/divider.svg) |
+| ボリュームの位置を読む | [pot.glyph](examples/pot.glyph) | [SVG](examples/pot.svg) |
 | サーミスターで温度を読む | [thermistor.glyph](examples/thermistor.glyph) | [SVG](examples/thermistor.svg) |
 | PWM をならす RC フィルター | [rc.glyph](examples/rc.glyph) | [SVG](examples/rc.svg) |
 | UART | [uart.glyph](examples/uart.glyph) | [SVG](examples/uart.svg) |
@@ -235,6 +239,7 @@ pin MCU.IN  BTN  input
 | SPI に部品を 2 つ | [spi-two.glyph](examples/spi-two.glyph) | [SVG](examples/spi-two.svg) |
 | 3.3 V と 5 V の I2C をつなぐ | [i2c-shift.glyph](examples/i2c-shift.glyph) | [SVG](examples/i2c-shift.svg) |
 | 5 V の信号を 3.3 V で受ける | [level-down.glyph](examples/level-down.glyph) | [SVG](examples/level-down.svg) |
+| 端子を高い電圧から守る | [zener.glyph](examples/zener.glyph) | [SVG](examples/zener.svg) |
 | LED の電流を一定に | [led-constant.glyph](examples/led-constant.glyph) | [SVG](examples/led-constant.svg) |
 | 赤外線リモコンの LED | [ir.glyph](examples/ir.glyph) | [SVG](examples/ir.svg) |
 | リレー | [relay.glyph](examples/relay.glyph) | [SVG](examples/relay.svg) |

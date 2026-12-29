@@ -54,6 +54,7 @@
   "input": "as entradas não consomem corrente",
   "supply": "a corrente que os componentes consomem da alimentação não é considerada",
   "led": "Vf de um LED é a sua tensão a {0}",
+  "zener": "Vz de um díodo Zener é a sua tensão a {0} em sentido inverso",
   "load": "carga",
   "loadAs": "uma carga é uma resistência que consome a sua corrente à sua tensão",
   "rated": "máx. {0}",

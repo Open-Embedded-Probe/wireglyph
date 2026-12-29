@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="631" viewBox="0 0 640 631" role="img" lang="en">
+<title>Reading the position of a knob</title>
+<desc>VR1 10 kΩ 30 %: VDD - POT - GND; MCU.A0 (analog): POT</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.flow,.grid,.trace,.ghost,.dig,.now{fill:none;stroke-linejoin:round}.flow{stroke-width:4.5;stroke-linecap:round;opacity:.55}.amp,.state,.lane{font-size:13px;font-weight:650}.gate.on{stroke-width:3.4}.burst{fill-opacity:.3;stroke-width:2;stroke-linejoin:round}.warn{font-weight:650}.off{opacity:.38}.gone{opacity:.22}.tick{font-size:12px}.said{paint-order:stroke;stroke-width:4;stroke-linejoin:round}.band{opacity:.13}.trace{stroke-width:2.4}.ghost{stroke-width:1.4;stroke-dasharray:5 4}.dig{stroke-width:2.2}.span{opacity:.1}.tab{opacity:.18}.named{font-size:12.5px;font-weight:650}.whole,.seen{fill-opacity:.16;stroke-width:1.2}.whole{fill:none}.now{stroke-width:1.4}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env{stroke:#6a7280}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}.flow,.now{stroke:#b45309}.head,.amp,.nowdot{fill:#b45309}.bad,.warn{fill:#c81e1e}.burst{fill:#c81e1e;stroke:#c81e1e}.said{stroke:#fbfbfc}.gate,.dig{stroke:#4f46e5}.state,.lane.g{fill:#4f46e5}.lane.t{fill:#0f766e}.trace{stroke:#0f766e}.span,.tab,.named,.seen{fill:#0f766e}.seen{stroke:#0f766e}.whole{stroke:#dce0e6}.ghost{stroke:#6a7280}.grid{stroke:#dce0e6}.band,.tick{fill:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env{stroke:#93a0b3}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}.flow,.now{stroke:#fbbf24}.head,.amp,.nowdot{fill:#fbbf24}.bad,.warn{fill:#f87171}.burst{fill:#f87171;stroke:#f87171}.said{stroke:#12161f}.gate,.dig{stroke:#a5b4fc}.state,.lane.g{fill:#a5b4fc}.lane.t{fill:#5eead4}.trace{stroke:#5eead4}.span,.tab,.named,.seen{fill:#5eead4}.seen{stroke:#5eead4}.whole{stroke:#2c3442}.ghost{stroke:#93a0b3}.grid{stroke:#2c3442}.band,.tick{fill:#93a0b3}}</style>
+<rect class="bg" x="0" y="0" width="640" height="631"/>
+<g transform="translate(219 0)">
+<linearGradient id="MCU-fill" gradientUnits="userSpaceOnUse" x1="300" y1="0" x2="210" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="MCU-line" gradientUnits="userSpaceOnUse" x1="300" y1="0" x2="210" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M300 110H138A8 8 0 0 0 130 118V242A8 8 0 0 0 138 250H300" fill="url(#MCU-fill)" stroke="url(#MCU-line)" stroke-width="1.5"/>
+<path class="flow" d="M0 50V180"/>
+<path class="flow" d="M0 180V270"/>
+<path class="head" d="M7 254L-7 254L0 265Z"/>
+<g id="MCU"><title>MCU</title>
+  <g id="MCU.A0"><title>MCU.A0</title>
+  <path class="w" d="M188 180H130"/>
+  <path class="s" d="M188 180L198 167H222V193H198Z"/>
+  <path class="a" d="M222 180H266"/>
+  <text class="n" x="208" y="184.5" text-anchor="middle">AD</text>
+</g>
+  <text x="144" y="135" text-anchor="start"><tspan class="id">MCU</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+  <text class="pin" x="140" y="171" text-anchor="start">A0</text>
+</g>
+<g id="net-VDD"><title>VDD</title>
+  <path class="w" d="M0 50V150"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M0 210V270"/>
+</g>
+<g id="net-POT"><title>POT</title>
+  <path class="w" d="M30 180H130"/>
+</g>
+<path class="s" d="M-12 50H12"/>
+<text x="0" y="40" text-anchor="middle"><tspan class="id">VDD</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+<path class="s" d="M-11 270H11M-7 275H7M-3 280H3"/>
+<g id="VR1"><title>VR1</title>
+  <g transform="translate(0 180)"><path class="s" d="M0 -30L9 -25L-9 -15L9 -5L-9 5L9 15L-9 25L0 30"/><path class="w" d="M30 0H13"/><path class="si" d="M4 0l10 -5v10Z"/></g>
+  <text class="id" x="-18" y="176" text-anchor="end">VR1</text>
+  <text class="v" x="-18" y="195" text-anchor="end">10 kΩ 30 %</text>
+</g>
+<text class="net" x="80" y="171" text-anchor="middle">POT</text>
+<text class="amp" x="-18" y="214" text-anchor="end">0.33 mA</text>
+<text class="amp" x="80" y="195" text-anchor="middle">0.99 V</text>
+<text class="state" x="230" y="171" text-anchor="start">1228</text>
+</g>
+<g transform="translate(0 306)">
+<path class="grid" d="M54.0 22V184"/><text class="tick" x="54" y="200" text-anchor="middle">0 %</text><path class="grid" d="M166.4 22V184"/><text class="tick" x="166.4" y="200" text-anchor="middle">20 %</text><path class="grid" d="M278.8 22V184"/><text class="tick" x="278.8" y="200" text-anchor="middle">40 %</text><path class="grid" d="M391.2 22V184"/><text class="tick" x="391.2" y="200" text-anchor="middle">60 %</text><path class="grid" d="M503.6 22V184"/><text class="tick" x="503.6" y="200" text-anchor="middle">80 %</text><path class="grid" d="M616.0 22V184"/><text class="tick" x="628" y="200" text-anchor="end">100 %</text><text class="lane t" x="335" y="220" text-anchor="middle">VR1</text><text class="lane t" x="54" y="18">POT to GND, voltage</text><path class="grid" d="M54 176H616"/><text class="tick" x="48" y="180" text-anchor="end">0 V</text><path class="grid" d="M54 36H616"/><text class="tick" x="48" y="40" text-anchor="end">3.3 V</text><path class="trace" d="M54 175.99L61.02 174.25L68.05 172.50L75.08 170.75L82.10 169.00L89.13 167.25L96.15 165.50L103.17 163.75L110.20 162.00L117.22 160.25L124.25 158.50L131.28 156.75L138.30 155.00L145.32 153.25L152.35 151.50L159.38 149.75L166.40 148.00L173.43 146.25L180.45 144.50L187.47 142.75L194.50 141.00L201.53 139.25L208.55 137.50L215.57 135.75L222.60 134.00L229.63 132.25L236.65 130.50L243.68 128.75L250.70 127.00L257.73 125.25L264.75 123.50L271.77 121.75L278.80 120.00L285.82 118.25L292.85 116.50L299.88 114.75L306.90 113.00L313.93 111.25L320.95 109.50L327.98 107.75L335.00 106.00L342.02 104.25L349.05 102.50L356.07 100.75L363.10 99.00L370.13 97.25L377.15 95.50L384.18 93.75L391.20 92.00L398.23 90.25L405.25 88.50L412.27 86.75L419.30 85.00L426.32 83.25L433.35 81.50L440.38 79.75L447.40 78.00L454.43 76.25L461.45 74.50L468.48 72.75L475.50 71.00L482.52 69.25L489.55 67.50L496.57 65.75L503.60 64.00L510.63 62.25L517.65 60.50L524.67 58.75L531.70 57.00L538.73 55.25L545.75 53.50L552.77 51.75L559.80 50.00L566.83 48.25L573.85 46.50L580.88 44.75L587.90 43.00L594.92 41.25L601.95 39.50L608.98 37.75L616 36.01"/><path class="now" d="M222.6 22V184"/><circle class="nowdot" cx="222.6" cy="134.0000000882" r="4.5"/><text class="amp said" x="213.6" y="124.00000008820001" text-anchor="end">0.99 V</text>
+</g>
+<path class="grid" d="M24 540H616"/><text class="v" x="384" y="558">990 mV</text><text class="id" x="486.4" y="558"></text>
+<text class="n" x="24" y="558">POT to GND, voltage</text>
+<path class="grid" d="M24 567H616"/><text class="v" x="384" y="585">330 µA</text><text class="id" x="486.4" y="585"></text>
+<text class="n" x="24" y="585">VR1, current</text>
+<text class="n" x="24" y="612">Assumed: inputs draw no current; MCU.A0 12 bit: 0–3.3 V → 0–4095.</text>
+</svg>

@@ -54,6 +54,7 @@
   "input": "inputs draw no current",
   "supply": "what parts take from their supplies is left out",
   "led": "Vf of an LED is its voltage at {0}",
+  "zener": "Vz of a Zener diode is its voltage at {0} backwards",
   "load": "load",
   "loadAs": "a load is a resistance that takes its current at its voltage",
   "rated": "max {0}",

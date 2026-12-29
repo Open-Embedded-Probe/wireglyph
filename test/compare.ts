@@ -36,10 +36,13 @@ function netlist(doc: Doc, values: Map<string, number>, out: Set<string>, gently
     const gives = () => gently || lines.push(`Bb${k} ${a} ${s} I=${sign}*0.01*exp(min((${sign}*(v(${a})-v(${s}))-${MODEL.breaks})/0.1,30))`);
     switch (e.kind) {
       case "R": case "C": lines.push(`${e.kind}${k} ${a} ${q} ${v}`); break;
+      case "VR": { const share = v! / 100, r = (part: number) => e.ohms! * Math.max(part, 1e-4); lines.push(`R${k}a ${a} ${q} ${r(1 - share)}`, `R${k}b ${q} ${s} ${r(share)}`); break; }
       case "LOAD": lines.push(`R${k} ${a} ${q} ${e.volts! / v!}`); break;
       case "L": lines.push(`L${k} ${a} b${k} ${v}`, `R${k} b${k} ${q} ${e.ohms || 1e-6}`); break;
       case "SW": lines.push(`Vc${k} c${k} 0 ${source(e.ref, 1)}`, `S${k} ${a} ${q} c${k} 0 SW${k}`); models.push(`.model SW${k} SW(VT=0.5 VH=0 RON=${MODEL.switchOhms} ROFF=1e12)`); break;
-      case "D": lines.push(`D${k} ${a} ${q} DM${k}`); models.push(`.model DM${k} D(IS=2.52e-9 N=1.752 RS=0)`); break;
+      case "D": lines.push(`D${k} ${a} ${q} DM${k}`); models.push(`.model DM${k} D(IS=2.52e-9 N=1.752 RS=0)`);
+        if (v !== null) lines.push(`Bz${k} ${a} ${q} I=-${MODEL.zenerAmps}*exp(min((v(${q})-v(${a})-${v})/0.1,30))`);
+        break;
       // ngspice takes no IS under 1e-28: less of it with a source in series comes to the same
       case "LED": lines.push(`Vl${k} ${a} b${k} ${(v ?? MODEL.ledVolts) - 0.6}`, `D${k} b${k} ${q} DM${k}`); models.push(`.model DM${k} D(IS=${(e.amps ?? MODEL.ledAmps) / Math.exp(0.6 / (2 * VT))} N=2 RS=0)`); break;
       case "Q": lines.push(`Q${k} ${a} ${q} ${s} QM${k}`); models.push(`.model QM${k} ${e.p ? "PNP" : "NPN"}(IS=1e-14 BF=${v ?? MODEL.gain} BR=5)`); gives(); break;
@@ -94,7 +97,7 @@ async function compare({ name, source, values, out }: Case, k: number, attempt =
   if (!((rows.at(-1)?.[0] ?? 0) > own.end * 0.999)) return attempt + 1 === PICOFARADS.length ? `${name.padEnd(26)} ngspice did not get to the end` : compare({ name, source, values, out }, k, attempt + 1);
   const other: Run = { ...own, t: rows.map((r) => r[0]!), v: new Map(), i: new Map() };
   asked.forEach(([n, , isNet], j) => (isNet ? other.v : other.i).set(n, rows.map((r) => r[j + 1]!)));
-  const flows = [...other.i].filter(([n]) => !n.startsWith("C")), most = greatest(flows.map(([, y]) => greatest(y)));
+  const flows = [...other.i].filter(([n]) => !n.startsWith("C")), most = greatest(flows.map(([, y]) => greatest(y)), 1e-6); // less than a microamp is none
   const volts = Math.max(0, ...[...other.v].map(([n, y]) => apart(own, own.v.get(n)!, other, y, 0.1))), amps = Math.max(0, ...flows.map(([n, y]) => apart(own, own.i.get(n)!, other, y, most * 0.01)));
   const unlike = doc.show.measures.filter((m) => m.what !== "current" || other.i.has(m.of)).flatMap((m) => { const a = measure(doc, own, m), b = measure(doc, other, m); return a === b || (a !== null && b !== null && Math.abs(a - b) <= Math.max(1e-9, 0.01 * Math.abs(b))) ? [] : [`${m.what} ${m.of} ${a}, ngspice ${b}`]; });
   return `${name.padEnd(26)} voltages ${(volts * 100).toFixed(2).padStart(5)} %  currents ${(amps * 100).toFixed(2).padStart(5)} %  ${unlike.join("; ")}${pf ? ` (with ${pf} pF on every net)` : gently ? " (gently)" : ""}`;

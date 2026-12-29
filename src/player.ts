@@ -4,7 +4,7 @@ import { alertsOf, assumedOf, axisOf, momentOf, readersOf, resultsOf, startOf, S
 import { parse } from "./parse.ts";
 import { frame, picture, type RenderOptions, type Symbols } from "./render.ts";
 import { endOf, isSteady, simulate, sweep, type Run } from "./sim.ts";
-import { showOf } from "./value.ts";
+import { scaleOf, showOf } from "./value.ts";
 import { addLanguages, langFor, langOf, LANGS, WORDS, wordsOf, type Lang, type Words } from "./words.ts";
 
 const { source, options, words } = JSON.parse(document.getElementById("data")!.textContent!) as { source: string; options: RenderOptions; words: Record<Lang, Words> };
@@ -27,12 +27,14 @@ function show(lang: Lang, kept?: Kept): Shown {
   document.querySelector("h1")!.textContent = doc.title;
   const sliders = doc.show.sliders.map((s) => {
     const e = doc.elements.find((x) => x.ref === s.refs[0])!, steps: number[] = [], first = e.value ?? s.from;
-    for (let d = Math.floor(Math.log10(s.from)) - 1; d <= Math.log10(s.to); d++) for (const m of E12) { const v = Number(`${m}e${d}`); if (v >= s.from * 0.9999 && v <= s.to * 1.0001) steps.push(v); }
-    for (const v of [s.from, s.to, first]) if (!steps.some((w) => Math.abs(w / v - 1) < 1e-6)) steps.push(v);
+    const near = (a: number, b: number) => Math.abs(a - b) <= 1e-6 * Math.max(Math.abs(a), Math.abs(b));
+    if (e.kind === "VR") for (let v = Math.ceil(s.from); v <= s.to; v++) steps.push(v);
+    else for (let d = Math.floor(Math.log10(s.from)) - 1; d <= Math.log10(s.to); d++) for (const m of E12) { const v = Number(`${m}e${d}`); if (v >= s.from * 0.9999 && v <= s.to * 1.0001) steps.push(v); }
+    for (const v of [s.from, s.to, first]) if (!steps.some((w) => near(w, v))) steps.push(v);
     steps.sort((a, b) => a - b);
-    const start = steps.findIndex((v) => Math.abs(v / first - 1) < 1e-6), input = range(steps.length - 1);
+    const start = steps.findIndex((v) => near(v, first)), input = range(steps.length - 1);
     input.value = String(start);
-    return { e, refs: s.refs, steps, start, input, out: el("output"), value: () => steps[Number(input.value)]! };
+    return { e, refs: s.refs, steps, scale: scaleOf(e.kind, steps[0]!, steps.at(-1)!), start, input, out: el("output"), value: () => steps[Number(input.value)]! };
   });
   const toggles = doc.show.toggles.map((t) => ({ ref: t.ref, input: el("input", { type: "checkbox", checked: true }) }));
   const now = range(1000), nowOut = el("output"), when = el("p", { className: "when" }), alerts = el("div", { className: "alerts", role: "status" }), note = el("div", { className: "note" }), table = el("tbody");
@@ -86,7 +88,7 @@ function show(lang: Lang, kept?: Kept): Shown {
     const s = sliders[along], W = Math.max(300, wave.clientWidth);
     if (!s) return;
     try {
-      const { inner, height } = wavesOf(doc, l, curve(values(), gone()), curve(started, new Set()), Math.log10(s.value() / s.steps[0]!), { a: 0, b: Math.log10(s.steps.at(-1)! / s.steps[0]!) }, W, false, axisOf(doc, along, W));
+      const { inner, height } = wavesOf(doc, l, curve(values(), gone()), curve(started, new Set()), s.scale.of(s.value()), { a: 0, b: s.scale.long }, W, false, axisOf(doc, along, W));
       wave.innerHTML = `<svg width="${W}" height="${height}" viewBox="0 0 ${W} ${height}" role="img">${inner}</svg>`;
     } catch { wave.replaceChildren(); } // somewhere along it there is no answer
   }
@@ -110,7 +112,7 @@ function show(lang: Lang, kept?: Kept): Shown {
     wave.innerHTML = `<svg width="${W}" height="${height}" viewBox="0 0 ${W} ${height}" role="img">${inner}</svg>`;
   }
   function change(): void {
-    for (const s of sliders) s.out.value = showOf(s.e.kind, s.value(), s.e.ohms);
+    for (const s of sliders) s.out.value = showOf(s.e.kind, s.value(), s.e.kind === "VR" ? null : s.e.ohms);
     const same = sliders.every((s) => Number(s.input.value) === s.start) && !gone().size;
     try { run = same && first ? first : simulate(doc, values(), gone()); } catch (e) { wave.textContent = L("failed") + (e as Error).message; table.replaceChildren(); return; }
     first ??= run;
@@ -141,8 +143,8 @@ function show(lang: Lang, kept?: Kept): Shown {
       if (!steady) { t = at(e, wave, seen); drawNow(); return; }
       const s = sliders[along];
       if (!s || (e.type === "pointermove" && !e.buttons)) return; // a value changes where it is pressed or dragged, not under a passing pointer
-      const want = Math.log10(s.steps[0]!) + at(e, wave, { a: 0, b: Math.log10(s.steps.at(-1)! / s.steps[0]!) });
-      s.input.value = String(s.steps.reduce((best, v, k) => (Math.abs(Math.log10(v) - want) < Math.abs(Math.log10(s.steps[best]!) - want) ? k : best), 0));
+      const want = at(e, wave, { a: 0, b: s.scale.long });
+      s.input.value = String(s.steps.reduce((best, v, k) => (Math.abs(s.scale.of(v) - want) < Math.abs(s.scale.of(s.steps[best]!) - want) ? k : best), 0));
       change();
     }, part, draw: drawNow,
     pan: (e) => { const long = seen.b - seen.a, a = Math.max(0, Math.min(end - long, at(e, strip, windowOf(doc)) - long / 2)); t += a - seen.a; seen = { a, b: a + long }; drawNow(); },

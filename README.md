@@ -66,8 +66,9 @@ From the first line that begins with `@` on, the text is about what moves, what 
 | `R1 A B 10k` | Resistor |
 | `C1 A B 100n` | Capacitor |
 | `L1 A B 100m 70` | Coil. The second value is the resistance of its wire |
-| `D1 A K` | Diode: anode, cathode |
+| `D1 A K` | Diode: anode, cathode. With a voltage from 1 V to 60 V, as in `D1 A K 5.1V`, it is a Zener diode, which lets a current through backwards at that voltage |
 | `LED1 A K 2V 20mA` | LED: Vf (forward voltage) from its datasheet, and the current it is given at. Without a current, 20 mA |
+| `VR1 A W B 10k 30%` | Potentiometer: one end, the wiper, the other end. The values are the resistance from end to end and where the wiper is: at 100 % it is at the end that is named first. Without a place it is at 50 % |
 | `SW1 A B` | Switch |
 | `LOAD1 A B 10mA 3.3V` | A load: anything that takes a current, such as a sensor or a motor, whatever is in it. The values are its current and the voltage it takes it at. It is drawn as a box that says so |
 | `Q1 C B E 100` | Transistor: collector, base, emitter. The value is hFE. Add `pnp` for a PNP |
@@ -120,7 +121,7 @@ A voltage is told even if it is over for an instant. A current or heat is not to
 
 | Line | Meaning |
 |---|---|
-| `slider R1 1k..100k` | A slider for a value. `slider R1 R2 1k..100k` moves both together |
+| `slider R1 1k..100k` | A slider for a value. `slider R1 R2 1k..100k` moves both together. For a potentiometer it is the place of the wiper, as in `slider VR1 0%..100%` |
 | `toggle C1` | Takes a component out and puts it back |
 | `wave BTN R1 MCU.SDA` | Waves: the voltage from a net to GND, the current of an element, the High and Low an `input` or `open-drain` pin reads, the current of an `output`. Without this line, all nets; with no pin named, the readings of all inputs |
 | `zoom 4m..8m "pressed"` | A part of the time to look at closer. It is marked, with its name, over the waves |
@@ -186,8 +187,9 @@ One circuit can also say the fixed words its own way. The keys are in [lang/en.j
 
 Components are worked out with simple models, so expect differences from real ones. The assumptions used are also listed on the page and under a `--still` picture.
 
-- Resistors, capacitors and coils must have values in a circuit that moves. The rest have defaults: 50 Ω for an `output` or `open-drain`, 2 V at 20 mA for an LED, hFE 100, and for a MOSFET a threshold of 1.5 V and 0.1 Ω when on.
+- Resistors, capacitors and coils must have values in a circuit that moves. The rest have defaults: 50 Ω for an `output` or `open-drain`, 2 V at 20 mA for an LED, the middle for a potentiometer, hFE 100, and for a MOSFET a threshold of 1.5 V and 0.1 Ω when on.
 - A closed switch is 1 Ω.
+- The voltage of a Zener diode is the one at 5 mA backwards. With a tenth of the current it is about 0.2 V less.
 - An input reads High at 70 % and Low at 30 % of what its net is at when High. In between it keeps its last reading. That voltage is the one given with the pin, else the supply of the pull-up, else that of the output, else the first supply in the text.
 - Transistors and MOSFETs give way and conduct above 40 V.
 - A MOSFET begins to carry a little current just before its threshold, within about 0.1 V.
@@ -202,9 +204,10 @@ For a circuit it cannot draw, WireGlyph gives an error with the reason rather th
 
 - A net from which elements lead on to three or more nets that branch again. Any number of branches that go straight to a supply or to GND, such as a resistor and an LED, are fine
 - A transistor driving two or more others, but for both of a pair that stand one over the other, or transistors driving each other
-- Two or more elements between two such pairs (an H-bridge), pins and other elements at the ends of the one between them, halves that are driven in different ways, or lower transistors that go to GND through a resistor each
+- Two or more elements in series between two such pairs (an H-bridge; side by side is fine), pins at the ends of what is between them, or other parts of the circuit that go on from there, halves that are driven in different ways, or lower transistors that go to GND through a resistor each
 - A collector or a drain from which elements lead on two ways or more, or one with a pin on it as well
 - An element between two supplies
+- A potentiometer with an end that is on neither a supply nor GND
 
 Before a picture is given out, the connections are read back from the lines as drawn and compared with the text.
 
@@ -220,6 +223,7 @@ Before a picture is given out, the connections are read back from the lines as d
 | Three LEDs on one pin | [led-three.glyph](examples/led-three.glyph) | [SVG](examples/led-three.en.svg) |
 | Inside an output pin | [output-pin.glyph](examples/output-pin.glyph) | [SVG](examples/output-pin.en.svg) |
 | Voltage divider | [divider.glyph](examples/divider.glyph) | [SVG](examples/divider.en.svg) |
+| Position of a knob | [pot.glyph](examples/pot.glyph) | [SVG](examples/pot.en.svg) |
 | Temperature with a thermistor | [thermistor.glyph](examples/thermistor.glyph) | [SVG](examples/thermistor.en.svg) |
 | RC filter that smooths PWM | [rc.glyph](examples/rc.glyph) | [SVG](examples/rc.en.svg) |
 | UART | [uart.glyph](examples/uart.glyph) | [SVG](examples/uart.en.svg) |
@@ -232,6 +236,7 @@ Before a picture is given out, the connections are read back from the lines as d
 | Two parts on one SPI bus | [spi-two.glyph](examples/spi-two.glyph) | [SVG](examples/spi-two.en.svg) |
 | Joining 3.3 V and 5 V I2C | [i2c-shift.glyph](examples/i2c-shift.glyph) | [SVG](examples/i2c-shift.en.svg) |
 | 5 V signal into 3.3 V | [level-down.glyph](examples/level-down.glyph) | [SVG](examples/level-down.en.svg) |
+| Protecting a pin from a high voltage | [zener.glyph](examples/zener.glyph) | [SVG](examples/zener.en.svg) |
 | Constant current for LEDs | [led-constant.glyph](examples/led-constant.glyph) | [SVG](examples/led-constant.en.svg) |
 | LED of a remote control | [ir.glyph](examples/ir.glyph) | [SVG](examples/ir.en.svg) |
 | Relay | [relay.glyph](examples/relay.glyph) | [SVG](examples/relay.en.svg) |

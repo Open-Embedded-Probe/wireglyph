@@ -154,10 +154,19 @@ test("a bridge is a letter H: its right half the left one mirrored, with what is
   assert.deepEqual([at("M1").x, at("M3").x, at("M1").y, at("M2").y], [at("M2").x, at("M4").x, at("M3").y, at("M4").y]);
   assert.ok(Math.abs(at("L1").x - (at("M1").x + at("M3").x) / 2) <= 5, "in the middle, but for the grid");
   for (let k = 0; k < l.wires.length; k++) assert.equal(connectionsHold(doc, { ...l, wires: l.wires.filter((_, i) => i !== k) }), false, `without wire ${k}`);
-  for (const [more, told] of [["R1 A B 1k", /beside/], ["pin W.I A input", /W\.I in a bridge/], ["port B", /port B in a bridge/], ["C1 A GND 1n", /C1 in a bridge/]] as const) {
+  for (const [more, told] of [["pin W.I A input", /W\.I in a bridge/], ["port B", /port B in a bridge/], ["R1 A D 1k\nC1 D GND 1n\npin W.I D input", /R1 in a bridge/]] as const) {
     const { svg, diagnostics: d } = draw(`${BRIDGE}\n${more}`);
     assert.equal(svg, null, more); assert.match(d.at(-1)!.message, told);
   }
+});
+
+test("what is on the ends of what is in a bridge: side by side with it under it, or between it and the transistors", () => {
+  const { doc, l, diagnostics } = laid(`${BRIDGE}\nC1 B A 1n\nR1 A B 1k\nD1 A V\nD2 GND A\nD3 B V\nR2 B N 10\nC2 N GND 1n`), at = (ref: string) => l.elements.find((e) => e.el.ref === ref)!;
+  assert.deepEqual(diagnostics, []); assert.ok(connectionsHold(doc, l));
+  for (let k = 0; k < l.wires.length; k++) assert.equal(connectionsHold(doc, { ...l, wires: l.wires.filter((_, i) => i !== k) }), false, `without wire ${k}`);
+  assert.ok(at("C1").x === at("L1").x && at("R1").x === at("L1").x && at("L1").y < at("C1").y && at("C1").y < at("R1").y);
+  assert.ok(at("M1").x < at("D1").x && at("D1").x === at("D2").x && at("D1").x < at("C1").x && at("C1").x < at("D3").x && at("D3").x < at("M3").x);
+  assert.ok(at("D1").y < at("L1").y && at("L1").y < at("D2").y && at("R2").y < at("C2").y);
 });
 
 test("what goes on from a collector is a line at its height: to a part, or to the base of another transistor", () => {
@@ -196,4 +205,14 @@ test("the line under both halves of a bridge is a row right under it, from one t
   assert.deepEqual(laid(text).diagnostics, []);
   for (const [more, told] of [["R3 V S 1k", /R3 goes from S/], ["R2 S D 1k\nport D\npin U.A S analog", /U\.A is on S/], ["R2 S D 1k\nQ1 E D GND\nR3 V E 1k", /to Q1 too/]] as const) assert.match(draw(`${text}\n${more}`).diagnostics.at(-1)!.message, told);
   assert.match(draw(BRIDGE.replace("M2 A G GND", "M2 A G S") + "\nR1 S GND 1").diagnostics.at(-1)!.message, /S in a bridge/);
+});
+
+test("a potentiometer stands at the beginning of the line of its wiper, the higher of its ends up", () => {
+  for (const [ends, flip] of [["V W GND", false], ["GND W V", true], ["V W VV", true]] as const) {
+    const { doc, l, diagnostics } = laid(`power V 5\npower VV 12\nVR1 ${ends} 10k 30%\nR1 W B 1k\nC1 B GND 1n\npin U.A B analog`), [vr, r] = l.elements;
+    assert.deepEqual(diagnostics, []); assert.ok(connectionsHold(doc, l));
+    assert.equal(vr!.flip, flip); assert.ok(vr!.x < r!.x && vr!.y === l.rails.get("W"));
+    for (let k = 0; k < l.wires.length; k++) assert.equal(connectionsHold(doc, { ...l, wires: l.wires.filter((_, i) => i !== k) }), false, `without wire ${k}`);
+  }
+  for (const [text, told] of [["VR1 V W B 10k\nR1 B GND 1k", /its two ends on supplies/], ["VR1 V W GND", /from end to end/], ["VR1 V W GND 10k 120%", /from end to end/], ["VR1 V W GND 10k\nQ1 W B GND\nR1 V B 1k", /VR1 is on the collector side/], ["VR1 V W GND 10k\nVR2 V X GND 10k\nR1 W X 1k", /VR1 and VR2/]] as const) assert.match(draw(`power V 5\n${text}`).diagnostics.at(-1)!.message, told, text);
 });

@@ -1,10 +1,10 @@
 import { endOf, endsOf, GND, isTransistor, type Diagnostic, type Doc, type Element, type Pin } from "./parse.ts";
-import { showValue } from "./value.ts";
+import { scaleOf, showValue } from "./value.ts";
 import { valueAt } from "./measure.ts";
 export { endOf };
 
 /** What the parts are taken to be. The page says these to the reader. */
-export const MODEL = { pinOhms: 50, switchOhms: 1, volts: 3.3, ledVolts: 2, ledAmps: 0.02, gain: 100, breaks: 40, threshold: 1.5, channelOhms: 0.1, overdrive: 2, low: 0.3, high: 0.7 };
+export const MODEL = { pinOhms: 50, switchOhms: 1, volts: 3.3, ledVolts: 2, ledAmps: 0.02, gain: 100, breaks: 40, threshold: 1.5, channelOhms: 0.1, overdrive: 2, low: 0.3, high: 0.7, zenerAmps: 5e-3 };
 const GMIN = 1e-12; // siemens from every net to ground, so that a net left alone still has an answer
 const VT = 0.02585;
 
@@ -64,10 +64,10 @@ export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map
   let n = free.length;
   const all = [...free, ...fixed], node = (net: string) => all.indexOf(net);
 
-  const isGone = (e: Element) => out.has(e.ref), wound = doc.elements.filter((e) => e.ohms && !isGone(e));
+  const isGone = (e: Element) => out.has(e.ref), wound = doc.elements.filter((e) => e.kind === "L" && e.ohms && !isGone(e));
   for (const e of wound) all.splice(n + wound.indexOf(e), 0, `${e.ref}/wire`); // between a coil and the resistance of its wire
   n += wound.length;
-  const branches: Branch[] = doc.elements.filter((e) => !isTransistor(e) && !isGone(e)).map((e) => {
+  const branches: Branch[] = doc.elements.filter((e) => !isTransistor(e) && e.kind !== "VR" && !isGone(e)).map((e) => {
     const b: Branch = { id: e.ref, a: node(e.nets[0]), b: node(e.nets[1]), el: e }, value = values.get(e.ref) ?? e.value;
     if (e.kind === "SW") return { ...b, g: (t) => (isOn(drives.get(e.ref), t) ? 1 / MODEL.switchOhms : 0) };
     if (e.kind === "D") return { ...b, is: 2.52e-9, nvt: 1.752 * VT };
@@ -78,6 +78,15 @@ export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map
     return e.kind === "R" ? { ...b, g: () => 1 / value } : e.kind === "C" ? { ...b, c: value } : { ...b, l: value };
   });
   for (const e of wound) branches.push({ id: `${e.ref}/wire`, a: node(`${e.ref}/wire`), b: node(e.nets[1]), g: () => 1 / e.ohms! });
+  // a potentiometer: two resistors, neither ever quite nothing
+  const turned = doc.elements.filter((e) => e.kind === "VR" && !isGone(e));
+  for (const e of turned) {
+    const share = (values.get(e.ref) ?? e.value!) / 100, [a, w, b] = e.nets.map(node) as [number, number, number], g = (part: number) => { const s = 1 / (e.ohms! * Math.max(part, 1e-4)); return () => s; };
+    branches.push({ id: `${e.ref}/a`, a, b: w, g: g(1 - share) }, { id: `${e.ref}/b`, a: w, b, g: g(share) });
+  }
+  // a Zener diode backwards: its voltage is that at a few milliamperes
+  const zeners = doc.elements.filter((e) => e.kind === "D" && e.value !== null && !isGone(e));
+  for (const e of zeners) branches.push({ id: `${e.ref}/z`, a: node(e.nets[1]), b: node(e.nets[0]), is: MODEL.zenerAmps / Math.exp((values.get(e.ref) ?? e.value!) / 0.1), nvt: 0.1 });
   // a transistor: its two junctions, the current from collector to emitter they set, and the voltage it cannot stand
   const IS = 1e-14, transistors = doc.elements.filter((e) => e.kind === "Q" && !isGone(e)).map((e) => {
     const [c, b, emitter] = [node(e.nets[0]), node(e.nets[1]), node(e.nets[2]!)], first = branches.length;
@@ -179,7 +188,7 @@ export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map
     return null;
   }
 
-  const run: Run = { t: [], v: new Map([...nets, ...doc.ports].map((net) => [net, []])), i: new Map([...branches.map((b) => b.id), ...doc.elements.flatMap((e) => (isTransistor(e) ? [e.ref, `${e.ref}/B`] : [e.ref]))].map((id) => [id, []])), end, vdd, highs: new Map([...nets, ...doc.ports].map((net) => [net, highOf(doc, net)])), drives, frees };
+  const run: Run = { t: [], v: new Map([...nets, ...doc.ports].map((net) => [net, []])), i: new Map([...branches.map((b) => b.id), ...doc.elements.flatMap((e) => (isTransistor(e) ? [e.ref, `${e.ref}/B`] : e.kind === "VR" ? [e.ref, `${e.ref}/W`] : [e.ref]))].map((id) => [id, []])), end, vdd, highs: new Map([...nets, ...doc.ports].map((net) => [net, highOf(doc, net)])), drives, frees };
   const keep = (t: number, s: State, was: State | null, h: number, when: number) => {
     const at = (k: number) => (k < n ? s.x[k]! : known(all[k]!, when)!);
     run.t.push(t);
@@ -188,6 +197,8 @@ export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map
       const v = at(b.a) - at(b.b);
       run.i.get(b.id)!.push(b.g ? b.g(when) * (v + push(b, when)) : b.c !== undefined ? (was ? (b.c * (s.vc[k]! - was.vc[k]!)) / h : 0) : b.l !== undefined ? s.il[k]! : b.is! * (Math.exp(v / b.nvt!) - 1));
     });
+    for (const { ref } of turned) { const [i, on] = ["a", "b"].map((k) => run.i.get(`${ref}/${k}`)!.at(-1)!) as [number, number]; run.i.get(ref)!.push(i); run.i.get(`${ref}/W`)!.push(i - on); }
+    for (const { ref } of zeners) { const all = run.i.get(ref)!; all[all.length - 1]! -= run.i.get(`${ref}/z`)!.at(-1)!; }
     for (const q of transistors) {
       const now = (id: string) => run.i.get(`${q.ref}/${id}`)!.at(-1)!, flow = IS * (Math.exp((q.s * (at(q.b) - at(q.e))) / VT) - Math.exp((q.s * (at(q.b) - at(q.c))) / VT));
       run.i.get(q.ref)!.push(q.s * (flow - now("bc") + now("ce")));
@@ -198,7 +209,7 @@ export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map
       run.i.get(q.ref)!.push(q.sign * (channel(q, q.sign * (at(q.g) - at(q.s)), q.sign * (at(q.d) - at(q.s)))[0] - now("sd") + now("ds")));
       run.i.get(`${q.ref}/B`)!.push(0);
     }
-    for (const e of doc.elements) if (isGone(e)) { run.i.get(e.ref)!.push(0); if (isTransistor(e)) run.i.get(`${e.ref}/B`)!.push(0); }
+    for (const e of doc.elements) if (isGone(e)) { run.i.get(e.ref)!.push(0); if (isTransistor(e)) run.i.get(`${e.ref}/B`)!.push(0); if (e.kind === "VR") run.i.get(`${e.ref}/W`)!.push(0); }
   };
 
   const zero = (): State => ({ x: new Float64Array(n), vc: new Float64Array(branches.length), il: new Float64Array(branches.length) });
@@ -244,12 +255,12 @@ export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map
 }
 
 /** What a circuit that is steady comes to as one or more of its values go from `from` to `to`, all else as it is: a run whose
- *  "time" is how many times `from` they are, as a power of ten. */
+ *  "time" is where they are on the slider's scale. */
 export function sweep(doc: Doc, refs: string[], from: number, to: number, values: ReadonlyMap<string, number> = new Map(), out: ReadonlySet<string> = new Set()): Run {
-  const end = Math.log10(to / from), steps = 80;
+  const scale = scaleOf(doc.elements.find((e) => e.ref === refs[0])!.kind, from, to), end = scale.long, steps = 80;
   let all: Run | undefined;
   for (let k = 0; k <= steps; k++) {
-    const at = (end * k) / steps, one = simulate(doc, new Map([...values, ...refs.map((r) => [r, from * 10 ** at] as const)]), out);
+    const at = (end * k) / steps, one = simulate(doc, new Map([...values, ...refs.map((r) => [r, scale.at(at)] as const)]), out);
     all ??= { ...one, t: [], v: new Map([...one.v.keys()].map((n) => [n, []])), i: new Map([...one.i.keys()].map((n) => [n, []])), end };
     all.t.push(at);
     for (const [n, y] of one.v) all.v.get(n)!.push(y[0]!);
@@ -286,8 +297,8 @@ export function floating(doc: Doc, on: ReadonlySet<Element> = new Set()): string
     more = false;
     for (const e of doc.elements) {
       if (e.kind === "C" || e.kind === "SW" || (isTransistor(e) && !on.has(e))) continue;
-      const [a, b] = endsOf(e);
-      if (held.has(a) !== held.has(b)) { held.add(a).add(b); more = true; }
+      const own = e.kind === "VR" ? e.nets : endsOf(e);
+      if (own.some((n) => held.has(n)) && !own.every((n) => held.has(n))) { for (const n of own) held.add(n); more = true; }
     }
   }
   return [...new Set([...doc.elements.flatMap((e) => e.nets), ...doc.pins.map((p) => p.net)])].filter((n) => !held.has(n));

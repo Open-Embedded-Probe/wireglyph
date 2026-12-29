@@ -1,25 +1,25 @@
 // The moving page: the circuit at one time, and the waves over all of it. Runs in the browser.
 import { layout, type Placed } from "./layout.ts";
 import { holds, measure, reads, valueAt } from "./measure.ts";
-import { GND, parse, UNIT, type Measure } from "./parse.ts";
+import { GND, parse, type Measure } from "./parse.ts";
 import { esc, render, text, type RenderOptions } from "./render.ts";
-import { endOf, isOn, MODEL, pinId, simulate, type Run } from "./sim.ts";
-import { showValue } from "./value.ts";
+import { endOf, isOn, MODEL, pinId, simulate, vddOf, type Run } from "./sim.ts";
+import { showOf, showValue } from "./value.ts";
 
 const { source, options } = JSON.parse(document.getElementById("data")!.textContent!) as { source: string; options: RenderOptions };
 const doc = parse(source), l = layout(doc, true).layout!, ja = doc.style.lang === "ja", end = endOf(doc);
 const L = ja ? {
-  time: "時刻", all: "全体", look: "見る所", symbol: "抵抗の記号", zigzag: "ギザギザ", box: "長方形", reset: "値を戻す", on: "オン", off: "オフ", pull: "オン → 引く", free: "オフ → 離す", closed: "閉", open: "開",
+  time: "時刻", all: "全体", look: "見る所", symbol: "抵抗の記号", zigzag: "ギザギザ", box: "長方形", reset: "値を戻す", on: "オン", off: "オフ", partly: "半分オン", over: "耐圧超え", fit: (n: string) => `${n} を付ける`, pull: "オン → 引く", free: "オフ → 離す", closed: "閉", open: "開",
   volts: (n: string) => `${n} の電圧`, amps: (n: string) => `${n} の電流`, read: (n: string) => `${n} の読み`, contact: (n: string) => `${n} の接点`, inside: (p: string, n: string) => `${p} の${/^[ -~]/.test(n) ? " " : ""}${n}`, signal: "中の信号", none: "ほぼ 0", never: "この間には起こらない",
-  rise: (n: string) => `${n} の立ち上がり（30→70 %）`, low: (n: string) => `${n} のいちばん低い電圧`, falls: (n: string) => `${n} が Low と読まれた回数`, settle: (a: string, b: string) => `${a} を離してから、${b} の読みが落ち着くまで`, current: (n: string) => `${n} の電流の最大`, times: "回",
+  rise: (n: string) => `${n} の立ち上がり（30→70 %）`, low: (n: string) => `${n} のいちばん低い電圧`, high: (n: string) => `${n} のいちばん高い電圧`, falls: (n: string) => `${n} が Low と読まれた回数`, settle: (a: string, b: string) => `${a} を離してから、${b} の読みが落ち着くまで`, current: (n: string) => `${n} の電流の最大`, times: "回",
   ok: { max: (v: string) => `○ ${v} 以内`, min: (v: string) => `○ ${v} 以上`, is: (v: string) => `○ ${v}` }, bad: { max: (v: string) => `× ${v} を超える`, min: (v: string) => `× ${v} に届かない`, is: (v: string) => `× ${v}ではない` },
-  ghost: "細い破線は、はじめの値での波形です。", band: "灰色の帯（電源の 30〜70 %）は、High とも Low とも決まらない範囲です。入力の読みは、この中では前のまま変わりません。", assume: "仮定: ", ohms: (n: string, v: string) => `${n} の出力は ${v}`, sw: "閉じたスイッチは 1 Ω", input: "入力に流れる電流は 0", led: "LED は 10 mA で決まった電圧になる", bounce: "接点のはね返り方は 1 つの例", join: "。", stop: "。", failed: "計算できません: ",
+  ghost: "細い破線は、はじめの値での波形です。", band: "灰色の帯（電源の 30〜70 %）は、High とも Low とも決まらない範囲です。入力の読みは、この中では前のまま変わりません。", assume: "仮定: ", ohms: (n: string, v: string) => `${n} の出力は ${v}`, sw: "閉じたスイッチは 1 Ω", input: "入力に流れる電流は 0", led: "LED は 10 mA で決まった電圧になる", q: `トランジスターは hFE の倍率で電流を流し、${MODEL.breaks} V を超えると耐えられない`, bounce: "接点のはね返り方は 1 つの例", join: "。", stop: "。", failed: "計算できません: ",
 } : {
-  time: "Time", all: "All", look: "View", symbol: "Resistors", zigzag: "Zigzag", box: "Box", reset: "Reset values", on: "on", off: "off", pull: "on: pulls", free: "off: lets go", closed: "closed", open: "open",
+  time: "Time", all: "All", look: "View", symbol: "Resistors", zigzag: "Zigzag", box: "Box", reset: "Reset values", on: "on", off: "off", partly: "partly on", over: "gives way", fit: (n: string) => `${n} fitted`, pull: "on: pulls", free: "off: lets go", closed: "closed", open: "open",
   volts: (n: string) => `${n}, voltage`, amps: (n: string) => `${n}, current`, read: (n: string) => `${n} reads`, contact: (n: string) => `${n}, contact`, inside: (p: string, n: string) => `${p}, ${n}`, signal: "signal inside", none: "about 0", never: "not in this time",
-  rise: (n: string) => `${n}, rise time (30→70 %)`, low: (n: string) => `${n}, lowest voltage`, falls: (n: string) => `Times ${n} was read going Low`, settle: (a: string, b: string) => `From letting go of ${a} until ${b} reads steady`, current: (n: string) => `${n}, highest current`, times: "",
+  rise: (n: string) => `${n}, rise time (30→70 %)`, low: (n: string) => `${n}, lowest voltage`, high: (n: string) => `${n}, highest voltage`, falls: (n: string) => `Times ${n} was read going Low`, settle: (a: string, b: string) => `From letting go of ${a} until ${b} reads steady`, current: (n: string) => `${n}, highest current`, times: "",
   ok: { max: (v: string) => `○ within ${v}`, min: (v: string) => `○ at least ${v}`, is: (v: string) => `○ ${v}` }, bad: { max: (v: string) => `× over ${v}`, min: (v: string) => `× under ${v}`, is: (v: string) => `× not ${v}` },
-  ghost: "The thin dashed line is the wave at the first values.", band: "In the grey band (30 to 70 % of the supply) a level is neither High nor Low; an input keeps its reading there.", assume: "Assumed: ", ohms: (n: string, v: string) => `${n} drives with ${v}`, sw: "a closed switch is 1 Ω", input: "inputs draw no current", led: "an LED has its set voltage at 10 mA", bounce: "the bouncing is one example", join: "; ", stop: ".", failed: "Cannot be worked out: ",
+  ghost: "The thin dashed line is the wave at the first values.", band: "In the grey band (30 to 70 % of the supply) a level is neither High nor Low; an input keeps its reading there.", assume: "Assumed: ", ohms: (n: string, v: string) => `${n} drives with ${v}`, sw: "a closed switch is 1 Ω", input: "inputs draw no current", led: "an LED has its set voltage at 10 mA", q: `the transistor carries hFE times its base current and gives way over ${MODEL.breaks} V`, bounce: "the bouncing is one example", join: "; ", stop: ".", failed: "Cannot be worked out: ",
 };
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, props: Partial<HTMLElementTagNameMap[K]> = {}, ...kids: (Node | string)[]): HTMLElementTagNameMap[K] => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 const range = (max: number) => el("input", { type: "range", min: "0", max: String(max), step: "1" });
@@ -35,6 +35,7 @@ const sliders = doc.show.sliders.map((s) => {
   input.value = String(start);
   return { e, steps, start, input, out: el("output"), value: () => steps[Number(input.value)]! };
 });
+const toggles = doc.show.toggles.map((t) => ({ ref: t.ref, input: el("input", { type: "checkbox", checked: true }) }));
 const now = range(1000), nowOut = el("output"), note = el("div", { className: "note" }), table = el("tbody");
 const zoom = el("select", {}, new Option(L.all, "-1"), ...doc.show.zooms.map((z, k) => new Option(z.name, String(k))));
 const shape = el("select", {}, new Option(L.zigzag, "zigzag"), new Option(L.box, "box"));
@@ -43,10 +44,10 @@ const reset = el("button", { type: "button" }, L.reset), grid = el("div", { clas
 const line = (name: string, input: HTMLInputElement, out: HTMLElement) => { input.setAttribute("aria-label", name); grid.append(el("span", {}, name), input, out); };
 line(L.time, now, nowOut);
 for (const s of sliders) line(s.e.ref + (s.e.note ? ` ${s.e.note}` : ""), s.input, s.out);
-document.getElementById("controls")!.append(grid, el("div", { className: "row" }, ...(doc.show.zooms.length ? [el("label", {}, L.look + " ", zoom)] : []), ...(doc.elements.some((e) => e.kind === "R") ? [el("label", {}, L.symbol + " ", shape)] : []), ...(sliders.length ? [reset] : [])), el("table", {}, table), note);
+document.getElementById("controls")!.append(grid, el("div", { className: "row" }, ...(doc.show.zooms.length ? [el("label", {}, L.look + " ", zoom)] : []), ...(doc.elements.some((e) => e.kind === "R") ? [el("label", {}, L.symbol + " ", shape)] : []), ...toggles.map((t) => el("label", {}, t.input, " " + L.fit(t.ref))), ...(sliders.length || toggles.length ? [reset] : [])), el("table", {}, table), note);
 
-const said: string[] = [...doc.show.notes, ...(doc.pins.some((p) => p.kind === "input") ? [L.band] : []), ...(sliders.length ? [L.ghost] : [])];
-const taken = [...doc.pins.filter((p) => p.kind !== "input").map((p) => L.ohms(pinId(p), showValue(p.ohms ?? MODEL.pinOhms, "Ω"))), ...(doc.elements.some((e) => e.kind === "SW") ? [L.sw] : []), ...(doc.pins.some((p) => p.kind === "input") ? [L.input] : []), ...(doc.elements.some((e) => e.kind === "LED") ? [L.led] : []), ...(doc.drives.some((d) => d.bounce) ? [L.bounce] : [])];
+const said: string[] = [...doc.show.notes, ...(doc.pins.some((p) => p.kind === "input") ? [L.band] : []), ...(sliders.length || toggles.length ? [L.ghost] : [])];
+const taken = [...doc.pins.filter((p) => p.kind !== "input").map((p) => L.ohms(pinId(p), showValue(p.ohms ?? MODEL.pinOhms, "Ω") + (p.kind === "output" ? `, High ${showValue(p.volts ?? vddOf(doc), "V")}` : ""))), ...(doc.elements.some((e) => e.kind === "SW") ? [L.sw] : []), ...(doc.pins.some((p) => p.kind === "input") ? [L.input] : []), ...(doc.elements.some((e) => e.kind === "LED") ? [L.led] : []), ...(doc.elements.some((e) => e.kind === "Q") ? [L.q] : []), ...(doc.drives.some((d) => d.bounce) ? [L.bounce] : [])];
 if (taken.length) said.push(L.assume + taken.join(L.join) + L.stop);
 note.append(...said.map((s) => el("p", {}, s)));
 
@@ -63,22 +64,31 @@ function drawCircuit(): void {
 const head = (x: number, y: number, dx: number, dy: number) => { const p = (a: number, b: number) => `${x + dx * a - dy * b} ${y + dy * a + dx * b}`; return `<path class="head" d="M${p(-4, -7)}L${p(-4, 7)}L${p(7, 0)}Z"/>`; };
 const flow = (d: string) => `<path class="flow" d="${d}"/>`;
 
-function showMoment(run: Run, t: number, least: number, unit: { by: number; name: string }): void {
-  const amps = (id: string) => valueAt(run, run.i.get(id)!, t), flows = (i: number) => Math.abs(i) > least;
-  const paths: string[] = [], live: string[] = [], along = new Map<string, [number, number][]>();
-  const into = (net: string, x: number, i: number) => { if (net !== GND && !doc.power.has(net)) along.set(net, [...(along.get(net) ?? []), [x, i]]); };
-  const across = (p: Placed) => p.vertical && p.el.nets.every((n) => n === GND || doc.power.has(n));
+function showMoment(run: Run, t: number, unit: { by: number; name: string }): void {
+  const amps = (id: string) => valueAt(run, run.i.get(id)!, t), flows = (i: number, id: string) => Math.abs(i) > quiet(id);
+  const paths: string[] = [], live: string[] = [], along = new Map<string, [number, number][]>(), faint = new Map<string, number>();
+  const into = (net: string, x: number, i: number, id: string) => {
+    if (!l.rails.has(net)) return;
+    along.set(net, [...(along.get(net) ?? []), [x, i]]);
+    faint.set(net, Math.min(faint.get(net) ?? Infinity, quiet(id)));
+  };
   for (const p of l.elements) {
-    const i = amps(p.el.ref), down = p.flip ? -i : i; // from its upper or left end to the other
-    if (!across(p)) { into(p.el.nets[0], p.x + (p.vertical ? 0 : p.flip ? 30 : -30), -i); into(p.el.nets[1], p.x + (p.vertical ? 0 : p.flip ? -30 : 30), i); }
-    if (flows(i)) {
-      if (!p.vertical) paths.push(flow(`M${p.x - 30} 180H${p.x + 30}`), head(p.x + (down > 0 ? 40 : -40), 180, Math.sign(down), 0));
-      else {
-        const top = p.y < 180, [a, b] = across(p) ? [50, 270] : top ? [50, 180] : [180, 270];
-        paths.push(flow(`M${p.x} ${a}V${b}`), head(p.x, top ? 68 : 258, 0, Math.sign(down)));
-      }
+    if (p.el.kind === "Q") {
+      const c = amps(p.el.ref), b = amps(p.el.ref + "/B"), at = (net: string) => valueAt(run, run.v.get(net)!, t), on = flows(c, p.el.ref);
+      into(p.el.nets[0], p.x, -c, p.el.ref); into(p.el.nets[1], p.x - 30, -b, p.el.ref + "/B");
+      if (flows(b, p.el.ref + "/B")) paths.push(flow(`M${p.x - 30} 180H${p.x - 12}`));
+      if (on) paths.push(flow(`M${p.x} ${p.span[0]}V162L${p.x - 12} 173V187L${p.x} 198V270`), head(p.x, 258, 0, Math.sign(c)));
+      live.push(text({ ...p.state!, text: !on ? L.off : !flows(b, p.el.ref + "/B") ? L.over : at(p.el.nets[0]) < 0.5 ? L.on : L.partly }));
+      part(p.el.ref)?.querySelectorAll(".npn").forEach((e) => e.classList.toggle("off", !on));
+      continue;
     }
-    if (p.amp) live.push(text({ ...p.amp, text: flows(i) ? `${(Math.abs(i) * unit.by).toFixed(Math.abs(i) * unit.by < 10 ? 2 : 1)} ${unit.name}` : `${L.none} ${unit.name}` }));
+    const i = amps(p.el.ref), down = p.flip ? -i : i; // from its upper or left end to the other
+    into(p.el.nets[0], p.x + (p.vertical ? 0 : p.flip ? 30 : -30), -i, p.el.ref); into(p.el.nets[1], p.x + (p.vertical ? 0 : p.flip ? -30 : 30), i, p.el.ref);
+    if (flows(i, p.el.ref)) {
+      if (!p.vertical) paths.push(flow(`M${p.x - 30} 180H${p.x + 30}`), head(p.x + (down > 0 ? 40 : -40), 180, Math.sign(down), 0));
+      else paths.push(flow(`M${p.x} ${p.span[0]}V${p.span[1]}`), head(p.x, p.arrow, 0, Math.sign(down)));
+    }
+    if (p.amp && !gone().has(p.el.ref)) live.push(text({ ...p.amp, text: flows(i, p.el.ref) ? `${(Math.abs(i) * unit.by).toFixed(Math.abs(i) * unit.by < 10 ? 2 : 1)} ${unit.name}` : `${L.none} ${unit.name}` }));
     if (p.state) {
       const on = isOn(run.drives.get(p.el.ref), t);
       live.push(text({ ...p.state, text: on ? L.closed : L.open }));
@@ -89,11 +99,11 @@ function showMoment(run: Run, t: number, least: number, unit: { by: number; name
     const x = (k: number) => b.edge + b.dir * k, id = pinId(b.pin);
     if (b.pin.kind === "input") { live.push(text({ ...b.states[0]!, text: reads(run, b.pin.net).findLast((e) => e[0] <= t)![1] ? "High" : "Low" })); continue; }
     const i = amps(id), on = isOn(run.drives.get(id), t), g = part(b.part);
-    into(b.pin.net, b.edge, i);
+    into(b.pin.net, b.edge, i, id);
     g?.querySelector(".gate")?.classList.toggle("on", on);
     g?.querySelectorAll(".fet").forEach((e) => e.classList.toggle("off", !on));
     live.push(text({ ...b.states[0]!, text: on ? "High" : "Low" }), ...(b.states[1] ? [text({ ...b.states[1], text: on ? L.on : L.off })] : []));
-    if (!flows(i)) continue;
+    if (!flows(i, id)) continue;
     if (b.pin.kind === "output") paths.push(flow(`M${x(0)} 180H${x(58)}`), head(x(30), 180, -b.dir * Math.sign(i), 0));
     else paths.push(flow(`M${x(0)} 180H${x(50)}V206H${x(69)}V238H${x(50)}V270`), head(x(50), 256, 0, -Math.sign(i)));
   }
@@ -102,7 +112,7 @@ function showMoment(run: Run, t: number, least: number, unit: { by: number; name
     if (port && run.drives.has(net)) all.push([port.x, -all.reduce((s, p) => s + p[1], 0)]);
     all.sort((a, b) => a[0] - b[0]);
     let sum = 0;
-    all.forEach(([x, i], k) => { sum += i; const to = all[k + 1]?.[0]; if (to !== undefined && to > x && flows(sum)) paths.push(flow(`M${x} 180H${to}`)); });
+    all.forEach(([x, i], k) => { sum += i; const to = all[k + 1]?.[0]; if (to !== undefined && to > x && Math.abs(sum) > faint.get(net)!) paths.push(flow(`M${x} ${l.rails.get(net)}H${to}`)); });
   }
   svg().querySelector(".flows")!.innerHTML = paths.join("");
   svg().querySelector(".live")!.innerHTML = live.join("");
@@ -139,7 +149,7 @@ function drawWaves(run: Run, first: Run, same: boolean, t: number): void {
   for (const name of names) {
     const volts = run.v.has(name), ys = (r: Run) => (volts ? r.v : r.i).get(name)!, wanted = [...ys(run), ...(same ? [] : ys(first))];
     let lo = Math.min(0, ...minmax(wanted)), hi = Math.max(volts ? run.vdd : 1e-9, ...minmax(wanted));
-    if (volts && lo > -0.02 * run.vdd) lo = 0;
+    if (lo > -0.02 * (volts ? run.vdd : hi)) lo = 0;
     if (volts && hi < 1.02 * run.vdd) hi = run.vdd;
     title(volts ? L.volts(name) : L.amps(name), "wire");
     const top = y + 6, low = top + tall - 20, Y = (v: number) => low - ((low - top) * (v - lo)) / (hi - lo), at = valueAt(run, ys(run), t);
@@ -166,28 +176,33 @@ function minmax(v: number[]): [number, number] { let a = Infinity, b = -Infinity
 
 // ---- all of it
 const valuesNow = () => new Map(sliders.map((s) => [s.e.ref, s.value()]));
-const least = (r: Run) => { let m = 0; for (const e of doc.elements) if (e.kind !== "C" && e.kind !== "SW") m = Math.max(m, ...minmax(r.i.get(e.ref)!).map(Math.abs)); return m; };
-let run: Run, first: Run, quiet = 0, unit = { by: 1e3, name: "mA" };
+const gone = () => new Set(toggles.filter((t) => !t.input.checked).map((t) => t.ref));
+// a current is drawn from 2 % of the most there is: of its own, or of the others where it comes in spikes
+let run: Run, first: Run, most = 0;
+const peaks = new Map<string, number>(), quiet = (id: string) => Math.max((peaks.get(id) ?? most) * 0.02, most * 1e-4, 1e-9);
+let unit = { by: 1e3, name: "mA" };
 const moment = () => { const { a, b } = window_(); return Math.min(end * (1 - 1e-9), a + ((b - a) * Number(now.value)) / 1000); };
-const quantity = (m: Measure, v: number) => m.what === "falls" ? `${v}${ja ? " " : ""}${L.times}` : showValue(Number(v.toPrecision(3)), { rise: "s", settle: "s", low: "V", current: "A" }[m.what]);
+const quantity = (m: Measure, v: number) => m.what === "falls" ? `${v}${ja ? " " : ""}${L.times}` : showValue(Number(v.toPrecision(3)), { rise: "s", settle: "s", low: "V", high: "V", current: "A" }[m.what]);
 
 function drawNow(): void {
   const t = moment();
   nowOut.value = `${(t * timeUnit.by).toFixed(2)} ${timeUnit.name}`;
-  showMoment(run, t, quiet, unit);
-  drawWaves(run, first, sliders.every((s) => Number(s.input.value) === s.start), t);
+  showMoment(run, t, unit);
+  drawWaves(run, first, sliders.every((s) => Number(s.input.value) === s.start) && !gone().size, t);
 }
 function change(): void {
   for (const s of sliders) {
-    const shown = showValue(s.value(), UNIT[s.e.kind]!), v = part(s.e.ref)?.querySelector(".v");
+    const shown = showOf(s.e.kind, s.value(), s.e.ohms), v = part(s.e.ref)?.querySelector(".v");
     s.out.value = shown;
     if (v) v.textContent = shown;
   }
-  try { run = simulate(doc, valuesNow()); } catch (e) { wave.textContent = L.failed + (e as Error).message; table.replaceChildren(); svg().querySelector(".flows")!.innerHTML = svg().querySelector(".live")!.innerHTML = ""; return; }
+  const without = gone();
+  for (const t of toggles) for (const e of [part(t.ref), ...svg().querySelectorAll("[data-for]")]) if (e && (e.id === t.ref || (e as SVGElement).dataset.for === t.ref)) (e as SVGElement).style.opacity = without.has(t.ref) ? ".22" : "";
+  try { run = simulate(doc, valuesNow(), without); } catch (e) { wave.textContent = L.failed + (e as Error).message; table.replaceChildren(); svg().querySelector(".flows")!.innerHTML = svg().querySelector(".live")!.innerHTML = ""; return; }
   first ??= run;
-  const m = least(run);
-  quiet = Math.max(m * 0.02, 1e-9);
-  unit = m >= 1e-4 ? { by: 1e3, name: "mA" } : { by: 1e6, name: "µA" };
+  most = 0;
+  for (const e of doc.elements) if (e.kind !== "C" && e.kind !== "SW") for (const id of e.kind === "Q" ? [e.ref, `${e.ref}/B`] : [e.ref]) { const m = Math.max(...minmax(run.i.get(id)!).map(Math.abs)); peaks.set(id, m); most = Math.max(most, m); }
+  unit = most >= 1e-4 ? { by: 1e3, name: "mA" } : { by: 1e6, name: "µA" };
   table.replaceChildren(...doc.show.measures.map((q) => {
     const got = measure(doc, run, q), ok = holds(q, got), limit = q.limit && quantity(q, q.limit.value);
     const caption = q.caption || (q.what === "settle" ? L.settle(q.from!, q.of) : L[q.what](q.of));
@@ -200,9 +215,9 @@ const lead = doc.drives[0]!, open = doc.pins.find((p) => pinId(p) === lead.targe
 now.value = String(Math.round((1000 * (open ? lead.on[0]![1] + end * 0.015 : (lead.on[0]![0] + lead.on[0]![1]) / 2)) / end));
 now.addEventListener("input", drawNow);
 zoom.addEventListener("input", drawNow);
-for (const s of sliders) s.input.addEventListener("input", change);
+for (const s of [...sliders, ...toggles]) s.input.addEventListener("input", change);
 shape.addEventListener("input", () => { drawCircuit(); change(); });
-reset.addEventListener("click", () => { for (const s of sliders) s.input.value = String(s.start); change(); });
+reset.addEventListener("click", () => { for (const s of sliders) s.input.value = String(s.start); for (const t of toggles) t.input.checked = true; change(); });
 const point = (e: PointerEvent) => { const x = e.clientX - wave.getBoundingClientRect().left, w = wave.clientWidth; now.value = String(Math.max(0, Math.min(1000, ((x - X0) / (w - 12 - X0)) * 1000))); drawNow(); };
 wave.addEventListener("pointermove", point);
 wave.addEventListener("pointerdown", point);

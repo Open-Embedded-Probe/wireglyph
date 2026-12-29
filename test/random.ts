@@ -14,8 +14,15 @@ export function circuit(seed: number, shifts: boolean): string {
   nets.forEach((n) => { for (let k = int(3); k > 0; k--) add(["R", "D", "SW", "LED"], of(["VDD", "VBUS"]), n); for (let k = int(3); k > 0; k--) add(["R", "C", "SW", "LED"], n, "GND"); });
   if (nets.length === 1 && !refs.length) add(["R"], nets[0]!, "GND");
   for (let k = int(2); k > 0; k--) add(["C"], "VDD", "GND");
+  const q = r() < 0.3;
+  if (q) {
+    refs.push("Q0"); lines.push(`Q0 COIL ${nets.at(-1)} GND${of(["", " 100"])}`);
+    for (let k = int(4); k > 0; k--) add(["L", "R", "D", "LED"], "VDD", "COIL");
+    for (let k = int(3); k > 0; k--) { add(["R", "L"], "VBUS", "J" + k); if (r() < 0.4) { add(["LED"], "J" + k, "JJ" + k); add(["D"], "JJ" + k, "COIL"); } else add(["LED", "D", "SW"], "J" + k, "COIL"); }
+    for (let k = int(3); k > 0; k--) add(["C", "R"], "COIL", "GND");
+  }
   if (r() < 0.6) lines.push(`pin MCU.OUT ${nets[0]} ${of(["open-drain", "output"])} ${of(["", '"中の信号"'])}`);
-  if (r() < 0.6) lines.push(`pin SENSOR.IN ${nets.at(-1)} input`);
+  if (!q && r() < 0.6) lines.push(`pin SENSOR.IN ${nets.at(-1)} input`);
   if (shifts) lines.push("@layout", ...refs.map((x) => `${x} shift ${int(61) - 30},${int(21) - 10}`));
   return lines.join("\n");
 }

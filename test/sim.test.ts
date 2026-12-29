@@ -45,11 +45,32 @@ test("the I2C pull-up and the button as their first, hand-made pages had them", 
   const i2c = "power VDD 3.3\nR1 VDD SDA 4.7k\nC1 SDA GND 100p\npin MCU.SDA SDA open-drain\n@drive\nMCU.SDA on 2.5u..5u 10u..12.5u\ntime 15u\n@show\nmeasure rise SDA max 300n";
   for (const R of [470, 4700, 22000]) { const { doc, r } = run(i2c, { R1: R }); near(measure(doc, r, doc.show.measures[0]!)! / (Math.log(7 / 3) * R * 1e-10), 1, 3e-3, `rise with ${R}`); }
   const button = "power VDD 3.3\nR1 VDD BTN 10k\nSW1 BTN GND\nC1 BTN GND 100n\npin MCU.IN BTN input\n@drive\nSW1 on 5m..25m bounce\ntime 60m\n@show\nmeasure falls MCU.IN is 1\nmeasure settle SW1 MCU.IN max 20m";
+  const bare = parse(button);
+  assert.equal(measure(bare, simulate(bare, new Map(), new Set(["C1"])), bare.show.measures[0]!), 8, "without C1");
   for (const [nF, count, ms] of [[1, 8, 1.7], [4.7, 8, 1.8], [10, 8, 1.8], [22, 6, 2.0], [47, 2, 2.3], [100, 1, 2.9], [220, 1, 4.3], [470, 1, 7.4], [1000, 1, 13.7]] as const) {
     const { doc, r } = run(button, { C1: nF * 1e-9 }), [falls, settle] = doc.show.measures.map((m) => measure(doc, r, m)!);
     assert.equal(falls, count, `${nF} nF`);
     near(settle! * 1e3, ms, 0.051, `${nF} nF settles`);
   }
+});
+
+const RELAY = "power VCC 5\nR1 OUT BASE 1k\nQ1 COIL BASE GND 100\nL1 VCC COIL 100m 70\nD1 COIL VCC\npin MCU.OUT OUT output 3.3V\n@drive\nMCU.OUT on 5m..25m\ntime 40m";
+test("a transistor and a relay's coil: fully on, half on, and let go with and without the diode", () => {
+  const doc = parse(RELAY), at = (r: ReturnType<typeof simulate>, id: string, t = 0.0249) => valueAt(r, (r.i.get(id) ?? r.v.get(id))!, t);
+  assert.deepEqual(doc.diagnostics, []);
+  const on = simulate(doc);
+  near(at(on, "Q1/B"), (3.3 - at(on, "BASE")) / 1050, 1e-6, "the base's current");
+  assert.ok(at(on, "COIL") < 0.2 && at(on, "COIL") > 0.01, `fully on: ${at(on, "COIL")} V`);
+  near(at(on, "L1"), (5 - at(on, "COIL")) / 70, 1e-5, "the coil's current");
+  near(at(on, "Q1"), at(on, "L1"), 1e-5, "all of it through the transistor");
+  near(at(on, "L1", 5e-3 + 1e-1 / 70), 0.0714 * (1 - Math.exp(-1)), 1.5e-3, "after one L/R");
+  assert.ok(Math.max(...on.v.get("COIL")!) < 6.2);
+  const weak = simulate(doc, new Map([["R1", 10e3]]));
+  near(at(weak, "Q1") / at(weak, "Q1/B"), 100, 1, "half on: hFE times the base's current");
+  near(at(simulate(doc, new Map([["R1", 10e3], ["Q1", 50]])), "Q1") / at(weak, "Q1"), 0.5, 0.01, "half the hFE");
+  const kick = simulate(doc, new Map(), new Set(["D1"])), y = kick.v.get("COIL")!;
+  assert.ok(Math.max(...y) > 39 && Math.max(...y) < 42, `the kick: ${Math.max(...y)} V`);
+  near(kick.t[y.findLastIndex((v) => v > 30)]! - 0.025, (0.1 / 70) * Math.log(1 + (70 * at(on, "L1")) / 35.15), 3e-6, "how long it lasts");
 });
 
 test("a net that nothing holds is named", () => {

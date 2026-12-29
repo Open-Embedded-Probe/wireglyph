@@ -1,14 +1,15 @@
-import { parseValue } from "./value.ts";
+import { parseValue, UNIT } from "./value.ts";
 
-export type Kind = "R" | "C" | "L" | "D" | "LED" | "SW";
+export type Kind = "R" | "C" | "L" | "D" | "LED" | "SW" | "Q";
 export type PinKind = "open-drain" | "output" | "input";
-export type Element = { ref: string; kind: Kind; nets: [string, string]; value: number | null; assumed: boolean; note: string; line: number };
+/** A transistor (NPN) has three nets: collector, base, emitter. A coil may have the resistance of its wire. */
+export type Element = { ref: string; kind: Kind; nets: [string, string, ...string[]]; value: number | null; ohms: number | null; assumed: boolean; note: string; line: number };
 export type Pin = { part: string; name: string; net: string; kind: PinKind; ohms: number | null; volts: number | null; note: string; line: number };
 export type Hint = { target: string; label: boolean; side?: "left" | "right"; shift?: [number, number]; line: number };
 /** When something is on: a switch closed, an open drain pulling, an output or a port High. */
 export type Drive = { target: string; on: [number, number][]; bounce: boolean; line: number };
-export type Measure = { what: "rise" | "low" | "falls" | "settle" | "current"; of: string; from?: string; limit?: { kind: "max" | "min" | "is"; value: number }; caption: string; line: number };
-export type Show = { sliders: { ref: string; from: number; to: number; line: number }[]; waves: { name: string; line: number }[]; zooms: { name: string; from: number; to: number }[]; measures: Measure[]; notes: string[] };
+export type Measure = { what: "rise" | "low" | "high" | "falls" | "settle" | "current"; of: string; from?: string; limit?: { kind: "max" | "min" | "is"; value: number }; caption: string; line: number };
+export type Show = { sliders: { ref: string; from: number; to: number; line: number }[]; toggles: { ref: string; line: number }[]; waves: { name: string; line: number }[]; zooms: { name: string; from: number; to: number }[]; measures: Measure[]; notes: string[] };
 export type Diagnostic = { line: number; severity: "error" | "warning"; message: string };
 export type Doc = {
   title: string;
@@ -25,8 +26,7 @@ export type Doc = {
 };
 
 export const GND = "GND";
-export const UNIT: Partial<Record<Kind, string>> = { R: "Ω", C: "F", L: "H", LED: "V" };
-const PREFIX: Kind[] = ["LED", "SW", "R", "C", "L", "D"];
+const PREFIX: Kind[] = ["LED", "SW", "R", "C", "L", "D", "Q"];
 const PINS: PinKind[] = ["open-drain", "output", "input"];
 const STYLE = { resistor: ["zigzag", "box"], lang: ["ja", "en"], theme: ["auto", "light", "dark"] } as const;
 const NAME = /^[\p{L}_][\p{L}\p{N}_+-]*$/u;
@@ -47,7 +47,7 @@ function tokens(line: string): Token[] | null {
 
 /** Reads the text. A line that cannot be read is told in `diagnostics`; the others still count. */
 export function parse(source: string): Doc {
-  const doc: Doc = { title: "", power: new Map(), elements: [], pins: [], ports: new Set(), hints: [], drives: [], time: null, show: { sliders: [], waves: [], zooms: [], measures: [], notes: [] }, style: {}, diagnostics: [] };
+  const doc: Doc = { title: "", power: new Map(), elements: [], pins: [], ports: new Set(), hints: [], drives: [], time: null, show: { sliders: [], toggles: [], waves: [], zooms: [], measures: [], notes: [] }, style: {}, diagnostics: [] };
   const names = new Map<string, number>();
   let section = "";
 
@@ -124,20 +124,26 @@ export function parse(source: string): Doc {
       const kind = PREFIX.find((p) => new RegExp(`^${p}\\d`).test(head));
       if (!kind) return error(`${head || "this"} is no part: names begin with ${PREFIX.join(", ")} and a number, or the line with title, power, pin or port`);
       if (names.has(head)) return error(`${head} is already on line ${names.get(head)}`);
-      const a = net(w[1]), b = net(w[2]);
-      if (!a || !b) return;
-      if (a === b) return error(`both ends of ${head} are on ${a}`);
-      const rest = w.slice(3), assumed = rest.includes("assumed");
+      const count = kind === "Q" ? 3 : 2, a = net(w[1]), b = net(w[2]), more = kind === "Q" ? [net(w[3])] : [];
+      if (!a || !b || more.includes(null)) return;
+      const nets = [a, b, ...(more as string[])] as Element["nets"], twice = nets.find((x, i) => nets.indexOf(x) !== i);
+      if (twice) return error(`${count === 2 ? "both" : "two"} ends of ${head} are on ${twice}`);
+      const rest = w.slice(count + 1), assumed = rest.includes("assumed");
       const values = rest.filter((t) => t !== "assumed");
       const unit = UNIT[kind];
-      let value: number | null = null;
-      if (values.length > (unit ? 1 : 0)) return error(`${values.at(-1)} is not understood here`);
-      if (unit && values[0] !== undefined) {
+      let value: number | null = null, ohms: number | null = null;
+      if (kind === "L" && values.length === 2) {
+        ohms = parseValue(values[1]!, "Ω");
+        if (ohms === null) return error(`${values[1]} is not a value in Ω`);
+        values.pop();
+      }
+      if (values.length > (unit !== undefined ? 1 : 0)) return error(`${values.at(-1)} is not understood here`);
+      if (unit !== undefined && values[0] !== undefined) {
         value = parseValue(values[0], unit);
-        if (value === null) return error(`${values[0]} is not a value in ${unit}`);
+        if (value === null) return error(`${values[0]} is not a value${unit && ` in ${unit}`}`);
       }
       names.set(head, line);
-      doc.elements.push({ ref: head, kind, nets: [a, b], value, assumed, note: notes[0] ?? "", line });
+      doc.elements.push({ ref: head, kind, nets, value, ohms, assumed, note: notes[0] ?? "", line });
     }
   });
 
@@ -180,11 +186,12 @@ function readShow(doc: Doc, line: number, w: string[], notes: string[], say: Say
     if (r) { show.zooms.push({ name: notes[0], from: r[0], to: r[1] }); return; }
   }
   if (w[0] === "slider" && w.length === 3) {
-    const unit = unitOf(w[1]!), r = unit && range(w[2]!, unit);
+    const unit = unitOf(w[1]!), r = unit !== undefined && range(w[2]!, unit);
     if (r && r[0] > 0) { show.sliders.push({ ref: w[1]!, from: r[0], to: r[1], line }); return; }
   }
+  if (w[0] === "toggle" && w.length === 2) { show.toggles.push({ ref: w[1]!, line }); return; }
   if (w[0] === "measure") {
-    const what = w[1] as Measure["what"], unit = { rise: "s", settle: "s", low: "V", current: "A", falls: "" }[what];
+    const what = w[1] as Measure["what"], unit = { rise: "s", settle: "s", low: "V", high: "V", current: "A", falls: "" }[what];
     const rest = w.slice(what === "settle" ? 4 : 3), of = what === "settle" ? w[3] : w[2];
     const value = rest.length === 2 && unit !== undefined ? parseValue(rest[1]!, unit) : null;
     if (unit !== undefined && of && (!rest.length || (["max", "min", "is"].includes(rest[0]!) && value !== null))) {
@@ -192,7 +199,7 @@ function readShow(doc: Doc, line: number, w: string[], notes: string[], say: Say
       return;
     }
   }
-  say("warning", 'a line here is slider NAME FROM..TO, wave NAME ..., zoom FROM..TO "NAME", note "TEXT", or measure rise|low|falls|current NAME, settle NAME PART.PIN, with max, min or is VALUE: passed over');
+  say("warning", 'a line here is slider NAME FROM..TO, toggle NAME, wave NAME ..., zoom FROM..TO "NAME", note "TEXT", or measure rise|low|high|falls|current NAME, settle NAME PART.PIN, with max, min or is VALUE: passed over');
 }
 /** Drops, told, what names a thing that is not there. */
 function checkMoving(doc: Doc): void {
@@ -208,9 +215,10 @@ function checkMoving(doc: Doc): void {
     if (d.bounce && !sw) return "only a switch bounces";
     return sw || (p && p.kind !== "input") || (doc.ports.has(d.target) && d.target !== GND && !doc.power.has(d.target)) ? null : `${d.target} is no switch, output pin or port`;
   });
+  doc.show.toggles = keep(doc.show.toggles, (v) => (isRef(v.ref) ? null : `there is no ${v.ref}`));
   doc.show.waves = keep(doc.show.waves, (v) => (nets.has(v.name) || isRef(v.name) ? null : `there is no ${v.name}`));
   doc.show.measures = keep(doc.show.measures, (m) => {
-    if (m.what === "rise" || m.what === "low") return nets.has(m.of) ? null : `there is no net ${m.of}`;
+    if (m.what === "rise" || m.what === "low" || m.what === "high") return nets.has(m.of) ? null : `there is no net ${m.of}`;
     if (m.what === "current") return isRef(m.of) ? null : `there is no ${m.of}`;
     if (pin(m.of)?.kind !== "input") return `${m.of} is no input pin`;
     return m.from && !doc.drives.some((d) => d.target === m.from) ? `${m.from} is not driven` : null;

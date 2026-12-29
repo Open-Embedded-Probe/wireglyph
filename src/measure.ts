@@ -30,6 +30,7 @@ export function measure(doc: Doc, run: Run, m: Measure): number | null {
   const net = doc.pins.find((p) => `${p.part}.${p.name}` === m.of)?.net ?? m.of;
   switch (m.what) {
     case "low": return Math.min(...run.v.get(net)!);
+    case "high": return Math.max(...run.v.get(net)!);
     case "current": return Math.max(...run.i.get(m.of)!.map(Math.abs));
     case "falls": return reads(run, net).filter((e, k) => k && !e[1]).length;
     case "settle": {

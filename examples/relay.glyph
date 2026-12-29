@@ -1,0 +1,25 @@
+title トランジスターでリレーを動かす
+power VCC 5
+R1  OUT BASE       1k
+Q1  COIL BASE GND  100
+L1  VCC COIL       100m 70  "リレーのコイル"
+D1  COIL VCC
+pin MCU.OUT  OUT  output 3.3V
+
+@drive
+  time 40m
+  MCU.OUT on 5m..25m
+
+@show
+  slider R1 100..100k
+  slider Q1 50..400
+  toggle D1
+  wave COIL L1
+  zoom 24.5m..30m "切った所"
+  measure current L1 min 50m
+  measure high COIL max 40
+  note "ピンの小さな電流で、コイルの大きな電流を動かします。R1 が大きすぎると、トランジスターが十分にオンにならず、リレーが動く 50 mA（一例）に届きません。"
+  note "コイルの電流は急には止まれません。D1 がないと、行き場をなくした電流が COIL の電圧を押し上げ、トランジスターが耐えられる 40 V に達します。D1 があると、電流はコイルと D1 の間を回って消えます。"
+
+@style
+  lang ja

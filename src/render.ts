@@ -25,6 +25,7 @@ function symbol(e: Placed["el"], resistor: "zigzag" | "box"): string[] {
     case "R": return [path(s, resistor === "box" ? "M-9 -30H9V30H-9Z" : "M0 -30L9 -25L-9 -15L9 -5L-9 5L9 15L-9 25L0 30")];
     case "C": return [path(lead, "M0 -30V-4M0 4V30"), path(s, "M-14 -4H14M-14 4H14")];
     case "L": return [path(lead, "M0 -30V-24M0 24V30"), path(s, "M0 -24a8 8 0 0 1 0 16a8 8 0 0 1 0 16a8 8 0 0 1 0 16")];
+    case "Q": return [path("w", "M-30 0H-12"), path(s + " npn", "M-12 -14V14M-12 -7L0 -18V-30M-12 7L0 18V30"), `<path class="${si} npn" d="M-.5 17.5L-9.1 15L-3.7 9.2Z"/>`];
     case "SW": return [path(lead, "M0 -30V-18M0 18V30"), path(s + " plunger", "M-14 -20V20M-14 0H-28M-28 -8V8"), `<circle class="${s}" cy="-14" r="4"/><circle class="${s}" cy="14" r="4"/>`];
     case "LED": case "D": {
       const body = [path(lead, "M0 -30V-9M0 9V30"), path(s, "M-11 -9H11L0 9ZM-11 9H11")];
@@ -54,7 +55,6 @@ const ground = (x: number, y: number) => `M${n(x - 11)} ${y}H${n(x + 11)}M${n(x 
 export function render(doc: Doc, l: Layout, options: RenderOptions = {}): string {
   const theme = options.theme ?? doc.style.theme ?? "auto", resistor = options.resistor ?? doc.style.resistor ?? "zigzag";
   const css = BASE + (theme === "dark" ? colours(DARK) : colours(LIGHT) + (theme === "auto" ? `@media (prefers-color-scheme:dark){${colours(DARK)}}` : ""));
-  const assumedAt = new Set(l.elements.filter((e) => e.el.assumed && e.vertical).map((e) => e.x));
   const said = [...doc.elements.map((e) => {
     const p = l.elements.find((q) => q.el === e)!, v = p.labels.flatMap((t) => [t.cls === "id" ? "" : t.text, t.after?.text ?? ""]).filter(Boolean).join(" ");
     return `${e.ref}${v ? " " + v : ""}: ${e.nets.join(" - ")}`;
@@ -64,11 +64,10 @@ export function render(doc: Doc, l: Layout, options: RenderOptions = {}): string
     ...l.boxes.map(drawBox),
     ...[...byNet].map(([net, ws]) => {
       const d = (es: typeof ws) => es.map((v) => `M${n(v.x1)} ${n(v.y1)}${v.y1 === v.y2 ? "H" + n(v.x2) : "V" + n(v.y2)}`).join("");
-      const soft = ws.filter((v) => v.x1 === v.x2 && assumedAt.has(v.x1) && l.elements.some((e) => e.el.assumed && e.x === v.x1 && Math.abs((v.y1 + v.y2) / 2 - e.y) < 70 && (e.y > 180) === ((v.y1 + v.y2) / 2 > 180)));
-      const firm = ws.filter((v) => !soft.includes(v));
-      return group(`net-${net}`, net, [...(firm.length ? [path("w", d(firm))] : []), ...(soft.length ? [path("a as", d(soft))] : [])]);
+      const shared = ws.filter((v) => !v.ref), own = Map.groupBy(ws.filter((v) => v.ref), (v) => v.ref!);
+      return group(`net-${net}`, net, [...(shared.length ? [path("w", d(shared))] : []), ...[...own].map(([ref, vs]) => `<path class="${vs[0]!.soft ? "a as" : "w"}" data-for="${esc(ref)}" d="${d(vs)}"/>`)]);
     }),
-    ...l.supplies.map((s) => s.net === GND ? path(s.assumed ? "a" : "s", ground(s.x, s.y)) : path("s", `M${n(s.x - 12)} ${s.y}H${n(s.x + 12)}`) + (s.label ? "\n" + text(s.label) : "")),
+    ...l.supplies.map((s) => `<g data-for="${esc(s.ref)}">` + (s.net === GND ? path(s.assumed ? "a" : "s", ground(s.x, s.y)) : path("s", `M${n(s.x - 12)} ${s.y}H${n(s.x + 12)}`) + (s.label ? "\n" + text(s.label) : "")) + "</g>"),
     ...l.elements.map((e) => {
       const turn = (e.vertical ? 0 : -90) + (e.flip ? 180 : 0);
       return group(e.el.ref, e.el.ref, [`<g transform="translate(${n(e.x)} ${n(e.y)})${turn ? ` rotate(${turn})` : ""}">${symbol(e.el, resistor).join("")}</g>`, ...e.labels.map(text)]);

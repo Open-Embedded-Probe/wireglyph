@@ -12,6 +12,7 @@ pin MCU.IN  BTN  input
 @show
   slider R1 1k..100k
   slider C1 1n..1u
+  toggle C1
   wave BTN
   zoom 4.5m..8.5m "押した所"
   zoom 24.5m..30.5m "離した所"

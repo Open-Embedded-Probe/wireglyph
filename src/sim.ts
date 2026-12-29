@@ -1,7 +1,7 @@
 import { GND, type Doc, type Element, type Pin } from "./parse.ts";
 
 /** What the parts are taken to be. The page says these to the reader. */
-export const MODEL = { pinOhms: 50, switchOhms: 1, volts: 3.3, ledVolts: 2, low: 0.3, high: 0.7 };
+export const MODEL = { pinOhms: 50, switchOhms: 1, volts: 3.3, ledVolts: 2, gain: 100, breaks: 40, low: 0.3, high: 0.7 };
 const GMIN = 1e-12; // siemens from every net to ground, so that a net left alone still has an answer
 const VT = 0.02585;
 
@@ -9,7 +9,8 @@ export type Run = {
   /** Times; between two of them everything is taken as a straight line. A time stands twice where something switches. */
   t: number[];
   v: Map<string, number[]>;
-  /** Through an element from the net named first to the second; out of a pin into its net. */
+  /** Through an element from the net named first to the second; out of a pin into its net. Of a transistor Q1, into
+   *  the collector, and as Q1/B into the base. */
   i: Map<string, number[]>;
   end: number; vdd: number;
   /** When each driven thing changes, [s, on]. */
@@ -37,22 +38,34 @@ type State = { x: Float64Array; vc: Float64Array; il: Float64Array };
 
 /** The voltages and currents over time, from a steady start. Backward Euler, each step against two half steps and
  *  extrapolated from the two; a step is as long as the difference of the two allows. */
-export function simulate(doc: Doc, values: Map<string, number> = new Map()): Run {
+export function simulate(doc: Doc, values: Map<string, number> = new Map(), out: ReadonlySet<string> = new Set()): Run {
   const vdd = vddOf(doc), end = endOf(doc);
   if (!(end > 0)) throw new Error("nothing moves: there is no @drive");
   const drives = new Map(doc.drives.map((d) => [d.target, changes(d)]));
   const nets = [...new Set([...doc.elements.flatMap((e) => e.nets), ...doc.pins.map((p) => p.net)])].filter((n) => n !== GND);
   const known = (net: string, t: number): number | null => net === GND ? 0 : doc.power.get(net) ?? (doc.ports.has(net) && drives.has(net) ? (isOn(drives.get(net), t) ? vdd : 0) : null);
   const free = nets.filter((n) => known(n, 0) === null), fixed = [GND, ...nets.filter((n) => known(n, 0) !== null)];
-  const n = free.length, all = [...free, ...fixed], node = (net: string) => all.indexOf(net);
+  let n = free.length;
+  const all = [...free, ...fixed], node = (net: string) => all.indexOf(net);
 
-  const branches: Branch[] = doc.elements.map((e) => {
+  const isGone = (e: Element) => out.has(e.ref), wound = doc.elements.filter((e) => e.ohms && !isGone(e));
+  for (const e of wound) all.splice(n + wound.indexOf(e), 0, `${e.ref}/wire`); // between a coil and the resistance of its wire
+  n += wound.length;
+  const branches: Branch[] = doc.elements.filter((e) => e.kind !== "Q" && !isGone(e)).map((e) => {
     const b: Branch = { id: e.ref, a: node(e.nets[0]), b: node(e.nets[1]), el: e }, value = values.get(e.ref) ?? e.value;
     if (e.kind === "SW") return { ...b, g: (t) => (isOn(drives.get(e.ref), t) ? 1 / MODEL.switchOhms : 0) };
     if (e.kind === "D") return { ...b, is: 2.52e-9, nvt: 1.752 * VT };
     if (e.kind === "LED") return { ...b, is: 0.01 / Math.exp((value ?? MODEL.ledVolts) / (2 * VT)), nvt: 2 * VT };
     if (!value) throw new Error(`${e.ref} has no value`);
+    if (e.ohms) return { ...b, b: node(`${e.ref}/wire`), l: value };
     return e.kind === "R" ? { ...b, g: () => 1 / value } : e.kind === "C" ? { ...b, c: value } : { ...b, l: value };
+  });
+  for (const e of wound) branches.push({ id: `${e.ref}/wire`, a: node(`${e.ref}/wire`), b: node(e.nets[1]), g: () => 1 / e.ohms! });
+  // a transistor: its two junctions, the current from collector to emitter they set, and the voltage it cannot stand
+  const IS = 1e-14, transistors = doc.elements.filter((e) => e.kind === "Q" && !isGone(e)).map((e) => {
+    const [c, b, emitter] = [node(e.nets[0]), node(e.nets[1]), node(e.nets[2]!)], first = branches.length;
+    branches.push({ id: `${e.ref}/be`, a: b, b: emitter, is: IS / (values.get(e.ref) ?? e.value ?? MODEL.gain), nvt: VT }, { id: `${e.ref}/bc`, a: b, b: c, is: IS / 5, nvt: VT }, { id: `${e.ref}/ce`, a: c, b: emitter, is: 0.01 / Math.exp(MODEL.breaks / 0.1), nvt: 0.1 });
+    return { ref: e.ref, c, b, e: emitter, first };
   });
   const highs = new Map<string, number>(); // pins that drive High: a resistance to a voltage of their own
   for (const p of doc.pins) {
@@ -86,6 +99,16 @@ export function simulate(doc: Doc, values: Map<string, number> = new Map()): Run
         };
         put(b.a, b.b, 1); put(b.b, b.a, -1);
       });
+      for (const q of transistors) {
+        const be = junction[q.first]!, bc = junction[q.first + 1]!, f = IS * Math.exp(be / VT), r = IS * Math.exp(bc / VT);
+        const i0 = f - r - (f * be - r * bc) / VT; // i = f/VT * vbe - r/VT * vbc + i0
+        for (const [row, sign] of [[q.c, 1], [q.e, -1]] as const) {
+          if (row >= n) continue;
+          const add = (k: number, g: number) => { if (k < n) A[row]![k]! += sign * g; else A[row]![n]! -= sign * g * volts[k]!; };
+          add(q.b, (f - r) / VT); add(q.e, -f / VT); add(q.c, r / VT);
+          A[row]![n]! -= sign * i0;
+        }
+      }
       if (!eliminate(A, n)) return null;
       for (let k = 0; k < n; k++) x[k] = A[k]![n]!;
       let settled = true;
@@ -106,7 +129,7 @@ export function simulate(doc: Doc, values: Map<string, number> = new Map()): Run
     return null;
   }
 
-  const run: Run = { t: [], v: new Map([...nets, ...doc.ports].map((net) => [net, []])), i: new Map(branches.map((b) => [b.id, []])), end, vdd, drives };
+  const run: Run = { t: [], v: new Map([...nets, ...doc.ports].map((net) => [net, []])), i: new Map([...branches.map((b) => b.id), ...doc.elements.flatMap((e) => (e.kind === "Q" ? [e.ref, `${e.ref}/B`] : [e.ref]))].map((id) => [id, []])), end, vdd, drives };
   const keep = (t: number, s: State, was: State | null, h: number, when: number) => {
     const at = (k: number) => (k < n ? s.x[k]! : known(all[k]!, when)!);
     run.t.push(t);
@@ -115,6 +138,12 @@ export function simulate(doc: Doc, values: Map<string, number> = new Map()): Run
       const v = at(b.a) - at(b.b);
       run.i.get(b.id)!.push(b.g ? b.g(when) * (v + push(b, when)) : b.c !== undefined ? (was ? (b.c * (s.vc[k]! - was.vc[k]!)) / h : 0) : b.l !== undefined ? s.il[k]! : b.is! * (Math.exp(v / b.nvt!) - 1));
     });
+    for (const q of transistors) {
+      const now = (id: string) => run.i.get(`${q.ref}/${id}`)!.at(-1)!, flow = IS * (Math.exp((at(q.b) - at(q.e)) / VT) - Math.exp((at(q.b) - at(q.c)) / VT));
+      run.i.get(q.ref)!.push(flow - now("bc") + now("ce"));
+      run.i.get(`${q.ref}/B`)!.push(now("be") + now("bc"));
+    }
+    for (const e of doc.elements) if (isGone(e)) { run.i.get(e.ref)!.push(0); if (e.kind === "Q") run.i.get(`${e.ref}/B`)!.push(0); }
   };
 
   const zero = (): State => ({ x: new Float64Array(n), vc: new Float64Array(branches.length), il: new Float64Array(branches.length) });
@@ -132,15 +161,17 @@ export function simulate(doc: Doc, values: Map<string, number> = new Map()): Run
       const last = t + h >= stop * (1 - 1e-12), dt = last ? stop - t : h;
       const one = solve(state, dt, mid), half = one && solve(state, dt / 2, mid), two = half && solve(half, dt / 2, mid);
       let off = Infinity;
-      if (one && two) {
+      if (one && half && two) {
         off = 0;
-        for (let k = 0; k < n; k++) off = Math.max(off, Math.abs(one.x[k]! - two.x[k]!) / tolV);
+        // by what cannot jump: a capacitor's voltage and a coil's current. A net's voltage can, where a transistor gives out
         for (let k = 0; k < branches.length; k++) { most = Math.max(most, Math.abs(two.il[k]!)); off = Math.max(off, Math.abs(one.vc[k]! - two.vc[k]!) / tolV, Math.abs(one.il[k]! - two.il[k]!) / (1e-3 * most)); }
+        // and the middle has to lie on the line drawn from end to end: a bend inside a step shows only there
+        for (let k = 0; k < branches.length; k++) off = Math.max(off, Math.abs(2 * half.vc[k]! - state.vc[k]! - two.vc[k]!) / (4 * tolV), Math.abs(2 * half.il[k]! - state.il[k]! - two.il[k]!) / (4e-3 * most));
       }
       if (off > 1 && dt > (stop - from) * 1e-12) { h = dt * Math.max(0.1, Number.isFinite(off) ? 0.9 / Math.sqrt(off) : 0.1); continue; }
       if (!one || !two || !half) throw new Error("the voltages did not settle: this circuit cannot be worked out");
       const mix = (a: Float64Array, b: Float64Array) => a.map((v, k) => 2 * v - b[k]!);
-      const next: State = { x: mix(two.x, one.x), vc: mix(two.vc, one.vc), il: mix(two.il, one.il) };
+      const next: State = { x: two.x.map((v, k) => (Math.abs(v - one.x[k]!) < 10 * tolV ? 2 * v - one.x[k]! : v)), vc: mix(two.vc, one.vc), il: mix(two.il, one.il) };
       if (!begun && from > 0) keep(from, { ...one, vc: state.vc, il: state.il }, null, 0, mid); // just after the change
       begun = true;
       keep(last ? stop : t + dt, next, state, dt, mid);
@@ -178,7 +209,7 @@ export function floating(doc: Doc): string[] {
   for (let more = true; more;) {
     more = false;
     for (const e of doc.elements) {
-      if (e.kind === "C" || e.kind === "SW") continue;
+      if (e.kind === "C" || e.kind === "SW" || e.kind === "Q") continue;
       const [a, b] = e.nets;
       if (held.has(a) !== held.has(b)) { held.add(a).add(b); more = true; }
     }

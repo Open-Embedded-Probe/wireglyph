@@ -12,9 +12,16 @@ export function parseValue(text: string, unit: string): number | null {
   return Number(`${Number(num)}${rest ? "." + rest : ""}`) * SCALE[prefix]!;
 }
 
+/** An element's value as it stands beside it. */
+export function showOf(kind: string, value: number, ohms: number | null = null): string {
+  if (kind === "Q") return `hFE ${showValue(value, "")}`;
+  return showValue(value, UNIT[kind]!) + (ohms === null ? "" : ` ${showValue(ohms, "Ω")}`);
+}
+export const UNIT: Record<string, string | undefined> = { R: "Ω", C: "F", L: "H", LED: "V", Q: "" };
+
 export function showValue(value: number, unit: string): string {
   if (value === 0) return `0 ${unit}`.trim();
   if (value < 0) return "-" + showValue(-value, unit);
   const [scale, prefix] = SHOW.find(([s]) => value >= s * 0.9999999) ?? SHOW.at(-1)!;
-  return `${Number((value / scale).toPrecision(4))} ${prefix}${unit}`;
+  return `${Number((value / scale).toPrecision(4))} ${prefix}${unit}`.trim();
 }

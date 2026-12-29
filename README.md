@@ -144,7 +144,7 @@ Everything is placed for you; `@layout` is for the odd spot you want to change. 
 
 ## Other languages: `@text`
 
-A page follows the language of the reader's browser, and falls back to English.
+A page follows the language of the reader's browser, and falls back to English. `?lang=ja` at the end of the address asks for a language.
 
 Fixed words, such as "voltage", come in English, Japanese, German, French, Spanish, Portuguese, Korean and Chinese (simplified and traditional). Apart from English and Japanese, they have not been checked by native speakers.
 
@@ -201,7 +201,7 @@ Before a picture is given out, the connections are read back from the lines as d
 | Button and pull-up | [button.glyph](examples/button.glyph) | [SVG](examples/button.en.svg) |
 | LED | [led.glyph](examples/led.glyph) | [SVG](examples/led.en.svg) |
 | Voltage divider | [divider.glyph](examples/divider.glyph) | [SVG](examples/divider.en.svg) |
-| RC filter | [rc.glyph](examples/rc.glyph) | [SVG](examples/rc.svg) |
+| RC filter that smooths PWM | [rc.glyph](examples/rc.glyph) | [SVG](examples/rc.en.svg) |
 | Pull-up of I2C | [i2c-pullup.glyph](examples/i2c-pullup.glyph) | [SVG](examples/i2c-pullup.en.svg) |
 | I2C traffic | [i2c-bus.glyph](examples/i2c-bus.glyph) | [SVG](examples/i2c-bus.en.svg) |
 | Two parts on one I2C bus | [i2c-two.glyph](examples/i2c-two.glyph) | [SVG](examples/i2c-two.en.svg) |
@@ -216,7 +216,7 @@ Before a picture is given out, the connections are read back from the lines as d
 | Switching 12 V | [high-side.glyph](examples/high-side.glyph) | [SVG](examples/high-side.en.svg) |
 | Switching a supply | [power-switch.glyph](examples/power-switch.glyph) | [SVG](examples/power-switch.en.svg) |
 
-Those that move also have a page of the same name, `.html`.
+Those that move also have a page of the same name, `.html`. Open [examples/index.html](examples/index.html) in a browser to choose from pictures.
 
 ## Development
 

@@ -1,12 +1,28 @@
 title 5 V を 3.3 V に分ける
 R1  SIG ADC  10k
-R2  ADC GND     20k
-C1  ADC GND     100n
-pin SENSOR.OUT  SIG  output
-pin MCU.ADC     ADC     input
+R2  ADC GND  20k
+C1  ADC GND  1n
+pin SENSOR.OUT  SIG  output 5V
+pin MCU.ADC     ADC  input 3.3V
+
+@drive
+  time 200u
+  SENSOR.OUT on 20u..100u
+
+@show
+  slider R1 R2 1k..100k
+  slider R2 1k..100k
+  slider C1 100p..100n
+  wave SIG ADC
+  at 80u
+  measure high ADC max 3.6
+  note "2 つの抵抗が、電圧を R1 と R2 の比で分けます。10 kΩ と 20 kΩ なら、5 V の 3 分の 2 で、約 3.3 V です。"
+  note "C1 は細かな揺れを取りますが、そのぶん電圧の変化が遅れます。抵抗を大きくすると、流れる電流は減り、遅れは増えます。"
 
 @style
   lang ja
 
 @text en
   title Bringing 5 V down to 3.3 V
+  note "Two resistors share the voltage by the ratio of R1 to R2. With 10 kΩ and 20 kΩ, two thirds of 5 V are left, about 3.3 V."
+  note "C1 takes out small ripples, but the voltage then changes later. Larger resistors take less current and make it later still."

@@ -75,15 +75,16 @@ function apart(own: Run, a: number[], other: Run, b: number[], floor: number): n
 
 type Case = { name: string; source: string; values: Map<string, number>; out: Set<string> };
 const folder = mkdtempSync(join(tmpdir(), "wireglyph-")), run = promisify(execFile);
-async function compare({ name, source, values, out }: Case, k: number, pf = 0): Promise<string> {
-  // where a coil is cut off ngspice may find no way on: then with a little capacitance on every net, for both
+const PICOFARADS = [0, 100, 10, 1000]; // where a coil is cut off ngspice may find no way on: then with a little capacitance on every net, for both
+async function compare({ name, source, values, out }: Case, k: number, attempt = 0): Promise<string> {
+  const pf = PICOFARADS[attempt]!;
   const bare = parse(source), nets = [...new Set(bare.elements.flatMap((e) => e.nets))].filter((n) => n !== GND && !bare.power.has(n));
   const doc = pf ? parse(`${nets.map((n, i) => `C${9000 + i} ${n} GND ${pf}p`).join("\n")}\n${source}`) : bare, file = join(folder, `${k}`);
   const { lines, asked } = netlist(doc, values, out), own = simulate(doc, values, out);
   writeFileSync(`${file}.cir`, [...lines, ".control", "set wr_singlescale", "set numdgt=12", "run", `wrdata ${file}.dat ${asked.map((a) => a[1]).join(" ")}`, "quit", ".endc", ".end"].join("\n"));
   const rows = await run("ngspice", ["-b", `${file}.cir`], { timeout: 15_000, killSignal: "SIGKILL" })
     .then(() => readFileSync(`${file}.dat`, "utf8").trim().split("\n").map((l) => l.trim().split(/\s+/).map(Number)), (e: NodeJS.ErrnoException) => { if (e.code === "ENOENT") throw new Error("ngspice is not there"); return []; });
-  if (!((rows.at(-1)?.[0] ?? 0) > own.end * 0.999)) return pf ? `${name.padEnd(26)} ngspice did not get to the end` : compare({ name, source, values, out }, k, 100);
+  if (!((rows.at(-1)?.[0] ?? 0) > own.end * 0.999)) return attempt + 1 === PICOFARADS.length ? `${name.padEnd(26)} ngspice did not get to the end` : compare({ name, source, values, out }, k, attempt + 1);
   const other: Run = { ...own, t: rows.map((r) => r[0]!), v: new Map(), i: new Map() };
   asked.forEach(([n, , isNet], j) => (isNet ? other.v : other.i).set(n, rows.map((r) => r[j + 1]!)));
   const flows = [...other.i].filter(([n]) => !n.startsWith("C")), most = greatest(flows.map(([, y]) => greatest(y)));

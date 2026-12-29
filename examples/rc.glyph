@@ -1,3 +1,28 @@
-R1 IN OUT 1k
-C1 OUT GND 100n
+title PWM をなめらかな電圧に変える
+R1  PWM OUT  1k
+C1  OUT GND  1u
+pin MCU.PWM  PWM  output 3.3V
 port OUT
+
+@drive
+  time 8m
+  MCU.PWM on 0.2m..0.25m every 0.1m times 78
+
+@show
+  slider R1 100..10k
+  slider C1 100n..10u
+  wave PWM OUT
+  zoom 5m..5.5m "落ち着いた後"
+  at 5.03m "落ち着いた後"
+  measure high OUT
+  note "端子は High と Low しか出せませんが、速く切り替えて R1 と C1 でならすと、その間の電圧を作れます。半分の時間だけ High なら、3.3 V の半分です。"
+  note "R1 や C1 を大きくすると、細かな揺れは減りますが、落ち着くまでに時間がかかります。"
+
+@style
+  lang ja
+
+@text en
+  title Turning PWM into a smooth voltage
+  zoom "settled"
+  note "A pin can only be High or Low, but switched quickly and smoothed by R1 and C1 it makes a voltage in between. High for half of the time gives half of 3.3 V."
+  note "A larger R1 or C1 leaves less ripple but takes longer to settle."

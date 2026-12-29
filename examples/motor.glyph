@@ -9,7 +9,7 @@ pin MCU.OUT  OUT  output 3.3V
 
 @drive
   time 3m
-  MCU.OUT on 0..0.15m every 0.25m times 12
+  MCU.OUT on 0.05m..0.2m every 0.25m times 12
 
 @show
   slider M1 1..3.2

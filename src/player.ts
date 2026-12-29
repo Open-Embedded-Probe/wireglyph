@@ -5,7 +5,7 @@ import { parse } from "./parse.ts";
 import { frame, picture, type RenderOptions } from "./render.ts";
 import { endOf, simulate, type Run } from "./sim.ts";
 import { showOf } from "./value.ts";
-import { addLanguages, langFor, LANGS, WORDS, wordsOf, type Lang, type Words } from "./words.ts";
+import { addLanguages, langFor, langOf, LANGS, WORDS, wordsOf, type Lang, type Words } from "./words.ts";
 
 const { source, options, words } = JSON.parse(document.getElementById("data")!.textContent!) as { source: string; options: RenderOptions; words: Record<Lang, Words> };
 addLanguages(words);
@@ -95,7 +95,8 @@ function show(lang: Lang, kept?: Kept): Shown {
 
 const written = parse(source), langs = LANGS.filter((k) => written.langs.includes(k) || k === options.lang);
 // the language asked for when the page was made, or else what suits the reader
-const wanted = options.lang ?? langFor(navigator.languages, langs, written.lang);
+const asked = langOf(new URLSearchParams(location.search).get("lang") ?? ""); // as from a page of examples
+const wanted = options.lang ?? langs.find((k) => k === asked) ?? langFor(navigator.languages, langs, written.lang);
 let shown = show(wanted);
 wave.addEventListener("pointermove", (e) => shown.point(e));
 wave.addEventListener("pointerdown", (e) => shown.point(e));

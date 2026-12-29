@@ -12,9 +12,11 @@ pin MCU.OUT  OUT  output
   slider LED1 1.8..3.2
   wave LED LED1
   measure current LED1 max 10m
+  note "LED の電圧は、電流が変わってもほとんど同じです。残りの電圧を受け持つ R1 の大きさで、電流と明るさが決まります。"
 
 @style
   lang ja
 
 @text en
   title Lighting an LED
+  note "The voltage of an LED stays almost the same whatever its current. R1 takes what is left of the voltage, so its value sets the current and the brightness."

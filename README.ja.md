@@ -147,7 +147,7 @@ pin MCU.IN  BTN  input
 
 ## ほかの言語 `@text`
 
-ページは、読む人のブラウザーの言語に合わせて切り替わります。その言語がなければ英語になります。
+ページは、読む人のブラウザーの言語に合わせて切り替わります。その言語がなければ英語になります。アドレスの終わりに `?lang=ja` を付けると、言語を指定して開けます。
 
 「電圧」や「測った値」のような決まった言葉は、日本語、英語、ドイツ語、フランス語、スペイン語、ポルトガル語、韓国語、中国語（簡体字、繁体字）で用意してあります。日本語と英語のほかは、その言語を母語とする人の確認を受けていません。
 
@@ -204,7 +204,7 @@ pin MCU.IN  BTN  input
 | ボタンとプルアップ | [button.glyph](examples/button.glyph) | [SVG](examples/button.svg) |
 | LED | [led.glyph](examples/led.glyph) | [SVG](examples/led.svg) |
 | 分圧 | [divider.glyph](examples/divider.glyph) | [SVG](examples/divider.svg) |
-| RC フィルター | [rc.glyph](examples/rc.glyph) | [SVG](examples/rc.svg) |
+| PWM をならす RC フィルター | [rc.glyph](examples/rc.glyph) | [SVG](examples/rc.svg) |
 | I2C のプルアップ | [i2c-pullup.glyph](examples/i2c-pullup.glyph) | [SVG](examples/i2c-pullup.svg) |
 | I2C の通信 | [i2c-bus.glyph](examples/i2c-bus.glyph) | [SVG](examples/i2c-bus.svg) |
 | I2C に部品を 2 つ | [i2c-two.glyph](examples/i2c-two.glyph) | [SVG](examples/i2c-two.svg) |
@@ -219,7 +219,7 @@ pin MCU.IN  BTN  input
 | 12 V の入り切り | [high-side.glyph](examples/high-side.glyph) | [SVG](examples/high-side.svg) |
 | 電源のスイッチ | [power-switch.glyph](examples/power-switch.glyph) | [SVG](examples/power-switch.svg) |
 
-動く回路には、同じ名前の `.html`（ページ）もあります。
+動く回路には、同じ名前の `.html`（ページ）もあります。[examples/index.html](examples/index.html) をブラウザーで開くと、図を見ながら選べます。
 
 ## 開発
 

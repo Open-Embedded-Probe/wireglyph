@@ -4,5 +4,5 @@
     "rootDir": ".", "outDir": "build", "rewriteRelativeImportExtensions": true, "erasableSyntaxOnly": true,
     "incremental": true, "resolveJsonModule": true, "noUncheckedIndexedAccess": true, "verbatimModuleSyntax": true
   },
-  "include": ["src", "test"]
+  "include": ["src", "test", "tools"]
 }

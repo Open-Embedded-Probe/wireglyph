@@ -1,31 +1,59 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="316" height="188" viewBox="-28 120 316 188" role="img" lang="en">
-<title>Circuit</title>
-<desc>R1 1 kΩ: IN - OUT; C1 100 nF: OUT - GND</desc>
-<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.bg{fill:#ffffff}.w{stroke:#000000}.dot,.net{fill:#000000}.port{fill:#ffffff;stroke:#000000;stroke-width:1.75}.s{stroke:#000000}.si,.id{fill:#000000}.a{stroke:#444444}.v,.n,.pin{fill:#444444}.g0{stop-color:#f4f4f4}.g1{stop-color:#444444}.w{stroke-width:1.3}.s{stroke-width:2.2}.net{font-style:italic}</style>
-<rect class="bg" x="-28" y="120" width="316" height="188"/>
-<g id="net-IN"><title>IN</title>
-  <path class="w" d="M0 180H60"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="695" viewBox="0 0 640 695" role="img" lang="ja">
+<title>PWM をなめらかな電圧に変える</title>
+<desc>R1 1 kΩ: PWM - OUT; C1 1 µF: OUT - GND; MCU.PWM (output): PWM</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.flow,.grid,.trace,.ghost,.dig,.now{fill:none;stroke-linejoin:round}.flow{stroke-width:4.5;stroke-linecap:round;opacity:.55}.amp,.state,.lane{font-size:13px;font-weight:650}.gate.on{stroke-width:3.4}.off{opacity:.38}.gone{opacity:.22}.tick{font-size:12px}.said{paint-order:stroke;stroke-width:4;stroke-linejoin:round}.band{opacity:.13}.trace{stroke-width:2.4}.ghost{stroke-width:1.4;stroke-dasharray:5 4}.dig{stroke-width:2.2}.now{stroke-width:1.4}.bg{fill:#ffffff}.w{stroke:#000000}.dot,.net{fill:#000000}.port{fill:#ffffff;stroke:#000000;stroke-width:1.75}.s{stroke:#000000}.si,.id{fill:#000000}.a{stroke:#444444}.v,.n,.pin{fill:#444444}.g0{stop-color:#f4f4f4}.g1{stop-color:#444444}.flow,.now{stroke:#000000}.head,.amp,.nowdot{fill:#000000}.said{stroke:#ffffff}.gate,.dig{stroke:#000000}.state,.lane.g{fill:#000000}.lane.t{fill:#000000}.trace{stroke:#000000}.ghost{stroke:#444444}.grid{stroke:#cccccc}.band,.tick{fill:#444444}.w{stroke-width:1.3}.s{stroke-width:2.2}.net{font-style:italic}.flow{stroke:#bdbdbd;stroke-width:9;opacity:1}.now{stroke-dasharray:2 3}.trace{stroke-width:2}.dig{stroke-width:1.6}</style>
+<rect class="bg" x="0" y="0" width="640" height="695"/>
+<g transform="translate(270 -82)">
+<linearGradient id="MCU-fill" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="MCU-line" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M-170 110H-8A8 8 0 0 1 0 118V242A8 8 0 0 1 -8 250H-170" fill="url(#MCU-fill)" stroke="url(#MCU-line)" stroke-width="1.5"/>
+<path class="flow" d="M70 180H130"/>
+<path class="flow" d="M190 180V270"/>
+<path class="flow" d="M0 180H-58"/>
+<path class="flow" d="M0 180H70"/>
+<path class="flow" d="M130 180H190"/>
+<path class="head" d="M136 173L136 187L147 180Z"/>
+<path class="head" d="M197 254L183 254L190 265Z"/>
+<path class="head" d="M-34 173L-34 187L-23 180Z"/>
+<g id="MCU"><title>MCU</title>
+  <g id="MCU.PWM"><title>MCU.PWM</title>
+  <path class="w" d="M0 180H-58"/>
+  <path class="s" d="M-84 165V195L-58 180Z"/>
+  <path class="a" d="M-84 180H-136"/>
+</g>
+  <text class="id" x="-14" y="135" text-anchor="end">MCU</text>
+  <text class="pin" x="-10" y="171" text-anchor="end">PWM</text>
+</g>
+<g id="net-PWM"><title>PWM</title>
+  <path class="w" d="M0 180H70"/>
 </g>
 <g id="net-OUT"><title>OUT</title>
-  <path class="w" d="M120 180H260"/>
-  <path class="w" d="M180 180V195"/>
+  <path class="w" d="M130 180H270"/>
+  <path class="w" d="M190 180V195"/>
 </g>
 <g id="net-GND"><title>GND</title>
-  <path class="w" d="M180 255V270"/>
+  <path class="w" d="M190 255V270"/>
 </g>
-<path class="s" d="M169 270H191M173 275H187M177 280H183"/>
+<path class="s" d="M179 270H201M183 275H197M187 280H193"/>
 <g id="R1"><title>R1</title>
-  <g transform="translate(90 180) rotate(-90)"><path class="s" d="M0 -30L9 -25L-9 -15L9 -5L-9 5L9 15L-9 25L0 30"/></g>
-  <text x="90" y="160" text-anchor="middle"><tspan class="id">R1</tspan><tspan class="v" dx="6">1 kΩ</tspan></text>
+  <g transform="translate(100 180) rotate(-90)"><path class="s" d="M0 -30L9 -25L-9 -15L9 -5L-9 5L9 15L-9 25L0 30"/></g>
+  <text x="100" y="160" text-anchor="middle"><tspan class="id">R1</tspan><tspan class="v" dx="6">1 kΩ</tspan></text>
 </g>
 <g id="C1"><title>C1</title>
-  <g transform="translate(180 225)"><path class="w" d="M0 -30V-4M0 4V30"/><path class="s" d="M-14 -4H14M-14 4H14"/></g>
-  <text class="id" x="204" y="221" text-anchor="start">C1</text>
-  <text class="v" x="204" y="240" text-anchor="start">100 nF</text>
+  <g transform="translate(190 225)"><path class="w" d="M0 -30V-4M0 4V30"/><path class="s" d="M-14 -4H14M-14 4H14"/></g>
+  <text class="id" x="214" y="221" text-anchor="start">C1</text>
+  <text class="v" x="214" y="240" text-anchor="start">1 µF</text>
 </g>
-<circle class="dot" cx="180" cy="180" r="3.6"/>
-<circle class="port" cx="0" cy="180" r="4"/>
-<circle class="port" cx="260" cy="180" r="4"/>
-<text class="net" x="30" y="171" text-anchor="middle">IN</text>
-<text class="net" x="220" y="171" text-anchor="middle">OUT</text>
+<circle class="dot" cx="190" cy="180" r="3.6"/>
+<circle class="port" cx="270" cy="180" r="4"/>
+<text class="net" x="35" y="171" text-anchor="middle">PWM</text>
+<text class="net" x="230" y="171" text-anchor="middle">OUT</text>
+<text class="amp" x="100" y="210" text-anchor="middle">1.58 mA</text>
+<text class="state" x="-92" y="171" text-anchor="end">High</text>
+</g>
+<text class="n" x="24" y="230">回路図は、波形の縦の線（5.03 ms）の時の様子です。</text>
+<g transform="translate(0 249)">
+<path class="grid" d="M54 22V356"/><text class="tick" x="54" y="372" text-anchor="middle">5</text><path class="grid" d="M166.40000000000038 22V356"/><text class="tick" x="166.40000000000038" y="372" text-anchor="middle">5.1</text><path class="grid" d="M278.80000000000075 22V356"/><text class="tick" x="278.80000000000075" y="372" text-anchor="middle">5.2</text><path class="grid" d="M391.20000000000016 22V356"/><text class="tick" x="391.20000000000016" y="372" text-anchor="middle">5.3</text><path class="grid" d="M503.6000000000006 22V356"/><text class="tick" x="503.6000000000006" y="372" text-anchor="middle">5.4</text><path class="grid" d="M616.000000000001 22V356"/><text class="tick" x="628" y="372" text-anchor="end">5.5 ms</text><text class="lane g" x="54" y="18">MCU の PWM</text><text class="tick" x="48" y="36" text-anchor="end">High</text><text class="tick" x="48" y="64" text-anchor="end">Low</text><path class="dig" d="M54 32H110.20V60H166.40V32H222.60V60H278.80V32H335.00V60H391.20V32H447.40V60H503.60V32H559.80V60H616"/><text class="lane t" x="54" y="86">PWM の電圧</text><path class="grid" d="M54 204H616"/><text class="tick" x="48" y="208" text-anchor="end">0 V</text><path class="grid" d="M54 104H616"/><text class="tick" x="48" y="108" text-anchor="end">3.3 V</text><path class="trace" d="M54 106.46L54.00 106.46L54.00 106.46L54.00 106.46L54.00 106.46L54.02 106.46L54.08 106.46L54.31 106.46L55.23 106.46L58.91 106.45L73.64 106.42L110.20 106.35L110.20 201.59L110.20 201.59L110.20 201.59L110.20 201.59L110.20 201.59L110.22 201.59L110.28 201.59L110.51 201.59L111.43 201.59L115.11 201.60L129.84 201.63L166.40 201.70L166.40 106.46L166.40 106.46L166.40 106.46L166.40 106.46L166.40 106.46L166.42 106.46L166.48 106.46L166.71 106.46L167.63 106.46L171.31 106.45L186.04 106.42L222.60 106.35L222.60 201.58L222.60 201.58L222.60 201.58L222.60 201.58L222.60 201.58L222.62 201.58L222.68 201.58L222.91 201.58L223.83 201.59L227.51 201.59L242.24 201.62L278.80 201.70L278.80 106.46L278.80 106.46L278.80 106.46L278.80 106.46L278.80 106.46L278.82 106.46L278.88 106.46L279.11 106.46L280.03 106.45L283.71 106.45L298.44 106.42L335.00 106.34L335.00 201.58L335.00 201.58L335.00 201.58L335.00 201.58L335.00 201.58L335.02 201.58L335.08 201.58L335.31 201.58L336.23 201.58L339.91 201.59L354.64 201.62L391.20 201.69L391.20 106.46L391.20 106.46L391.20 106.46L391.20 106.46L391.20 106.46L391.22 106.46L391.28 106.46L391.51 106.46L392.43 106.45L396.11 106.45L410.84 106.42L447.40 106.34L447.40 201.58L447.40 201.58L447.40 201.58L447.40 201.58L447.40 201.58L447.42 201.58L447.48 201.58L447.71 201.58L448.63 201.58L452.31 201.59L467.04 201.62L503.60 201.69L503.60 106.45L503.60 106.45L503.60 106.45L503.60 106.45L503.60 106.45L503.62 106.45L503.68 106.45L503.91 106.45L504.83 106.45L508.51 106.44L523.24 106.41L559.80 106.34L559.80 201.58L559.80 201.58L559.80 201.58L559.80 201.58L559.80 201.58L559.82 201.58L559.88 201.58L560.11 201.58L561.03 201.58L564.71 201.59L579.44 201.62L616 106.45"/><text class="lane t" x="54" y="230">OUT の電圧</text><path class="grid" d="M54 348H616"/><text class="tick" x="48" y="352" text-anchor="end">0 V</text><path class="grid" d="M54 248H616"/><text class="tick" x="48" y="252" text-anchor="end">3.3 V</text><path class="trace" d="M54 299.70L54.00 299.70L54.00 299.70L54.00 299.70L54.00 299.70L54.02 299.69L54.08 299.69L54.31 299.68L55.23 299.64L58.91 299.48L73.64 298.84L110.20 297.29L110.20 297.29L110.20 297.29L110.20 297.29L110.20 297.29L110.20 297.29L110.22 297.29L110.28 297.29L110.51 297.30L111.43 297.34L115.11 297.50L129.84 298.13L166.40 299.65L166.40 299.65L166.40 299.65L166.40 299.65L166.40 299.65L166.40 299.65L166.42 299.65L166.48 299.65L166.71 299.64L167.63 299.60L171.31 299.43L186.04 298.80L222.60 297.25L222.60 297.25L222.60 297.25L222.60 297.25L222.60 297.25L222.60 297.25L222.62 297.25L222.68 297.25L222.91 297.26L223.83 297.30L227.51 297.46L242.24 298.09L278.80 299.61L278.80 299.61L278.80 299.61L278.80 299.61L278.80 299.61L278.80 299.61L278.82 299.61L278.88 299.60L279.11 299.59L280.03 299.55L283.71 299.39L298.44 298.76L335.00 297.21L335.00 297.21L335.00 297.21L335.00 297.21L335.00 297.21L335.00 297.21L335.02 297.21L335.08 297.21L335.31 297.22L336.23 297.26L339.91 297.42L354.64 298.05L391.20 299.57L391.20 299.57L391.20 299.57L391.20 299.57L391.20 299.57L391.20 299.57L391.22 299.57L391.28 299.57L391.51 299.56L392.43 299.52L396.11 299.36L410.84 298.72L447.40 297.17L447.40 297.17L447.40 297.17L447.40 297.17L447.40 297.17L447.40 297.17L447.42 297.17L447.48 297.18L447.71 297.19L448.63 297.22L452.31 297.38L467.04 298.01L503.60 299.54L503.60 299.54L503.60 299.54L503.60 299.54L503.60 299.54L503.60 299.54L503.62 299.53L503.68 299.53L503.91 299.52L504.83 299.48L508.51 299.32L523.24 298.68L559.80 297.14L559.80 297.14L559.80 297.14L559.80 297.14L559.80 297.14L559.80 297.14L559.82 297.14L559.88 297.14L560.11 297.15L561.03 297.19L564.71 297.35L579.44 297.98L616 299.50"/><path class="now" d="M87.72 22V356"/><circle class="nowdot" cx="87.72" cy="32" r="4.5"/><circle class="nowdot" cx="87.72" cy="106.3926149034527" r="4.5"/><text class="amp said" x="96.72" y="126.3926149034527" text-anchor="start">3.22 V</text><circle class="nowdot" cx="87.72" cy="298.24491287489946" r="4.5"/><text class="amp said" x="96.72" y="288.24491287489946" text-anchor="start">1.64 V</text>
+</g>
+<path class="grid" d="M24 631H616"/><text class="v" x="384" y="649">1.69 V</text><text class="id" x="486.4" y="649"></text>
+<text class="n" x="24" y="649">OUT のいちばん高い電圧</text>
+<text class="n" x="24" y="676">仮定: MCU.PWM の出力は 50 Ω, High 3.3 V。</text>
 </svg>

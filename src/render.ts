@@ -1,5 +1,5 @@
 import { isChip } from "./blocks.ts";
-import { isTransistor, GND, type Doc } from "./parse.ts";
+import { isBox, isTransistor, GND, type Doc } from "./parse.ts";
 import type { Box, Label, Layout, Placed } from "./layout.ts";
 import { styles, type Theme } from "./theme.ts";
 import { wordsOf, type Lang } from "./words.ts";
@@ -33,7 +33,10 @@ function symbol(e: Placed["el"], of: Symbols, m: Moment, lies: boolean): string[
   // a transistor on its own stands in a circle; IEC leaves it out
   const round = (x: number, r: number) => (of === "ansi" ? [`<circle class="env" cx="${x}" cy="0" r="${r}"/>`] : []);
   switch (e.kind) {
-    case "R": return [path(s, of === "iec" ? "M-9 -30H9V30H-9Z" : "M0 -30L9 -25L-9 -15L9 -5L-9 5L9 15L-9 25L0 30")];
+    case "MOT": return [path(lead, "M0 -30V-13M0 13V30"), `<circle class="${s}" cy="0" r="13"/>`]; // with an M in it, which is not turned either
+    case "X": return [path(lead, "M0 -30V-10M0 10V30"), path(s, "M-10 -10H10M-10 10H10M-12 -5H12V5H-12Z")];
+    case "R": if (e.form === "speaker") return [path(lead, "M0 -30V-9M0 9V30"), path(s, "M-5 -9H4V9H-5ZM4 -9L13 -16V16L4 9")];
+      return [path(s, of === "iec" ? "M-9 -30H9V30H-9Z" : "M0 -30L9 -25L-9 -15L9 -5L-9 5L9 15L-9 25L0 30")];
     case "VR": if (e.form === "spdt") { // its moving contact comes from the side, and lies at the end named first
       const y = m.on.has(e.ref) ? 12 : m.off.has(`${e.ref}/near`) ? 0 : -12, r = of === "ansi" ? 3 : 0;
       return [path(lead, `M0 -30V${-12 - r}M0 ${12 + r}V30M30 0H${22 + r}`), path(s, `M${22 - r} ${y / 8}L${y ? r : -2} ${y - (r * y) / 24}`), ...(r ? [[0, -12], [0, 12], [22, 0]].map(([x, y]) => `<circle class="${s}" cx="${x}" cy="${y}" r="3"/>`) : [`<circle class="${si}" cx="22" r="2.2"/>`])];
@@ -41,7 +44,10 @@ function symbol(e: Placed["el"], of: Symbols, m: Moment, lies: boolean): string[
     // its wiper comes from the side
       return [path(s, of === "iec" ? "M-9 -30H9V30H-9Z" : "M0 -30L9 -25L-9 -15L9 -5L-9 5L9 15L-9 25L0 30"), path(lead, `M30 0H${of === "iec" ? 18 : 13}`), `<path class="${si}" d="M${of === "iec" ? 9.5 : 4} 0l10 -5v10Z"/>`];
     // a box with a word in it, which is written over it and not turned with it
-    case "LOAD": return [path(lead, lies ? "M0 -30V-25M0 25V30" : "M0 -30V-16M0 16V30"), path(e.assumed ? "a load" : "s load", lies ? "M-16 -25H16V25H-16Z" : "M-25 -16H25V16H-25Z")];
+    case "LOAD":
+      if (e.form === "lamp") return [path(lead, "M0 -30V-13M0 13V30"), `<circle class="${s}" cy="0" r="13"/>`, path(s, "M-9.2 -9.2L9.2 9.2M-9.2 9.2L9.2 -9.2")];
+      if (e.form === "buzzer") return [path(lead, "M0 -30V-14M0 14V30"), path(s, "M0 -14A14 14 0 0 1 0 14Z")];
+      return [path(lead, lies ? "M0 -30V-25M0 25V30" : "M0 -30V-16M0 16V30"), path(e.assumed ? "a load" : "s load", lies ? "M-16 -25H16V25H-16Z" : "M-25 -16H25V16H-25Z")];
     case "C": return e.form !== "polar" ? [path(lead, "M0 -30V-4M0 4V30"), path(s, "M-14 -4H14M-14 4H14")]
       : [path(lead, "M0 -30V-4M0 4V30"), path(s, of === "iec" ? "M-14 -4H14M-14 4H14" : "M-14 -4H14M-14 8Q0 0 14 8"), path(s, "M5 -11H12M8.5 -14.5V-7.5")];
     // a wave lies the same way whichever way its symbol is turned
@@ -159,7 +165,7 @@ export function picture(doc: Doc, l: Layout, options: RenderOptions = {}, m: Mom
       // turned over by a mirror, not by half a turn: what an LED or a switch has at its side stays on the side away from the labels
       const lies = !e.vertical, turn = (e.vertical ? "" : " rotate(-90)") + (lies && isTransistor(e.el) ? ` scale(-1 ${e.flip ? -1 : 1})` : e.flip || e.mirror ? ` scale(${e.mirror ? -1 : 1} ${e.flip ? -1 : 1})` : ""); // a gate goes up
       if (isChip(e.el)) return group(e.el.ref, e.el.ref, [`<g transform="translate(${n(e.x)} ${n(e.y)})${e.mirror ? " scale(-1 1)" : ""}">${chip(e.el, of).join("")}</g>`, ...inChip(e.el, of).map(([x, y, what]) => text({ cls: "n", x: e.x + x, y: e.y + y, text: what, anchor: "middle" })), ...labels(e)]);
-      const drawn = group(e.el.ref, e.el.ref, [`<g transform="translate(${n(e.x)} ${n(e.y)})${turn}">${symbol(e.el, of, m, lies).join("")}</g>`, ...(e.el.kind === "LOAD" ? [text({ cls: "n", x: e.x, y: e.y + 4.5, text: L("load"), anchor: "middle" })] : []), ...labels(e)]);
+      const drawn = group(e.el.ref, e.el.ref, [`<g transform="translate(${n(e.x)} ${n(e.y)})${turn}">${symbol(e.el, of, m, lies).join("")}</g>`, ...(isBox(e.el) || e.el.kind === "MOT" ? [text({ cls: isBox(e.el) ? "n" : "v", x: e.x, y: e.y + (isBox(e.el) ? 4.5 : 5), text: isBox(e.el) ? L("load") : "M", anchor: "middle" })] : []), ...labels(e)]);
       return faint(e.el.ref) ? `<g class="gone">${drawn}</g>` : drawn;
     }),
     ...l.dots.map((p) => `<circle class="dot" cx="${n(p.x)}" cy="${n(p.y)}" r="3.6"/>`),

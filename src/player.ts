@@ -61,8 +61,12 @@ function show(lang: Lang, kept?: Kept): Shown {
     });
     return b;
   });
-  views.setAttribute("aria-label", L("look"));
-  views.replaceChildren(...(steady ? [] : [...looks, ...by]));
+  // Where nothing changes with time, what one slider does is drawn instead: the first, until another is chosen here. The
+  // others change the curve and leave what it goes along as it is.
+  let along = 0;
+  const lines = sliders.map((s, k) => { const b = el("button", { type: "button" }, s.refs.join(", ")); b.addEventListener("click", () => { along = k; drawNow(); }); return b; });
+  views.setAttribute("aria-label", L(steady ? "axis" : "look"));
+  views.replaceChildren(...(!steady ? [...looks, ...by] : lines.length > 1 ? [el("span", {}, L("axis")), ...lines] : []));
   const shape = el("select", {}, new Option(L("iec"), "iec"), new Option(L("ansi"), "ansi"));
   shape.value = symbolsOf(doc, options);
   const tongue = el("select", { className: "tongue" }, ...langs.map((k) => new Option(WORDS[k]!.self, k, false, k === lang)));
@@ -70,15 +74,13 @@ function show(lang: Lang, kept?: Kept): Shown {
   const line = (name: string, input: HTMLInputElement, out: HTMLElement) => { input.setAttribute("aria-label", name); grid.append(el("span", {}, name), input, out); };
   if (!steady) line(L("time"), now, nowOut);
   for (const s of sliders) line(s.refs.join(", ") + (s.e.note ? ` ${s.e.note}` : ""), s.input, s.out);
-  controls.replaceChildren(when, grid, alerts, el("div", { className: "row" }, ...(doc.elements.some((e) => !["C", "L", "LOAD", "F"].includes(e.kind) && e.form !== "battery") ? [el("label", {}, L("symbol") + " ", shape)] : []), ...toggles.map((t) => el("label", {}, t.input, " " + L("fit", t.ref))), ...(sliders.length || toggles.length ? [reset] : []), ...(langs.length > 1 ? [el("label", {}, L("language") + " ", tongue)] : [])), el("table", {}, table), note);
+  controls.replaceChildren(when, grid, alerts, el("div", { className: "row" }, ...(doc.elements.some((e) => !["C", "L", "LOAD", "F", "MOT", "X"].includes(e.kind) && e.form !== "battery") ? [el("label", {}, L("symbol") + " ", shape)] : []), ...toggles.map((t) => el("label", {}, t.input, " " + L("fit", t.ref))), ...(sliders.length || toggles.length ? [reset] : []), ...(langs.length > 1 ? [el("label", {}, L("language") + " ", tongue)] : [])), el("table", {}, table), note);
 
   const ghost = el("p", { className: "ghosted" }, L(steady ? "curve" : "ghost"));
   note.append(...[...doc.show.notes, ...(readersOf(doc).length && (!steady || sliders.length) ? [L("band")] : []), ...(sliders.length || toggles.length ? [ghost] : []), joinedOf(doc, l), assumedOf(doc)].filter(Boolean).map((s) => (typeof s === "string" ? el("p", {}, s) : s)));
 
   const values = () => new Map(sliders.flatMap((s) => s.refs.map((ref) => [ref, s.value()] as const))), gone = () => new Set(toggles.filter((t) => !t.input.checked).map((t) => t.ref));
   let run: Run, first: Run;
-  // Where nothing changes with time, what one slider does is drawn instead: the one that was moved last.
-  let along = 0;
   const curves = new Map<string, Run>(), started = new Map(sliders.flatMap((s) => s.refs.map((ref) => [ref, s.steps[s.start]!] as const)));
   const curve = (with_: Map<string, number>, out: Set<string>): Run => {
     const { refs, steps } = sliders[along]!, key = JSON.stringify([along, [...with_].filter(([r]) => !refs.includes(r)), [...out]]);
@@ -107,7 +109,7 @@ function show(lang: Lang, kept?: Kept): Shown {
     sch.innerHTML = frame(doc, l, l.bounds, "", picture(doc, l, { ...options, symbols: shape.value as Symbols }, momentOf(doc, l, run, t, values(), gone())));
     // never larger than it was made, and never so small that its words cannot be read
     Object.assign(sch.querySelector("svg")!.style, { maxWidth: `${l.bounds.w}px`, minWidth: `${Math.min(0.69 * l.bounds.w, 560)}px` });
-    if (steady) { drawCurves(); return; }
+    if (steady) { lines.forEach((b, k) => b.setAttribute("aria-pressed", String(k === along))); drawCurves(); return; }
     const { inner, height } = wavesOf(doc, l, run, first, t, v, W, whole);
     strip.innerHTML = whole ? "" : `<svg width="${W}" height="${STRIP}" viewBox="0 0 ${W} ${STRIP}" role="img" aria-label="${L("all")}">${stripOf(doc, run, t, v, W)}</svg>`;
     wave.innerHTML = `<svg width="${W}" height="${height}" viewBox="0 0 ${W} ${height}" role="img">${inner}</svg>`;
@@ -132,7 +134,6 @@ function show(lang: Lang, kept?: Kept): Shown {
   }
   now.addEventListener("input", () => { t = seen.a + ((seen.b - seen.a) * Number(now.value)) / 1000; drawNow(); });
   shape.addEventListener("input", drawNow);
-  sliders.forEach((s, k) => s.input.addEventListener("input", () => { along = k; }));
   for (const s of [...sliders, ...toggles]) s.input.addEventListener("input", change);
   reset.addEventListener("click", () => { for (const s of sliders) s.input.value = String(s.start); for (const t of toggles) t.input.checked = true; change(); });
   const state = (): Kept => ({ sliders: sliders.map((s) => s.input.value), toggles: toggles.map((t) => t.input.checked), t, seen, shape: shape.value, along });

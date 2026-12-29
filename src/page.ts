@@ -7,13 +7,14 @@ import { pageStyles } from "./theme.ts";
 import { WORDS } from "./words.ts";
 import "./languages.ts";
 
+// figures of one width (tabular-nums) are not asked for: together with bold, a font of Windows then shows an Ω as another letter
 const CSS = `body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif}
 main{max-width:760px;margin:0 auto;padding:12px}h1{font-size:18px;margin:0 0 4px}h1:empty{display:none}
 #sch{overflow-x:auto}#sch svg{display:block;width:100%;height:auto;margin:0 auto}#wave svg,#strip svg{display:block;max-width:100%;height:auto;touch-action:pan-y;cursor:crosshair}#strip svg{touch-action:none;cursor:ew-resize}#strip:empty{display:none}#wave .name{cursor:zoom-in}#wave .name:hover .tab{opacity:.35}
-.ctl{display:grid;grid-template-columns:minmax(4em,max-content) 1fr 5.5em;gap:6px 12px;align-items:center;margin:10px 0}.ctl output{text-align:right;font-weight:650;font-variant-numeric:tabular-nums}input[type=range]{width:100%;accent-color:var(--wire)}
-#views{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 2px}#views:empty{display:none}#views button{padding:4px 14px;border-radius:999px;border-color:var(--mute)}#views .by{padding:4px 12px;font-weight:650}#views .by:first-of-type{margin-left:auto}#views button:disabled{opacity:.4}#views button[aria-pressed=true]{background:var(--wire);border-color:var(--wire);color:var(--bg);font-weight:650}
+.ctl{display:grid;grid-template-columns:minmax(4em,max-content) 1fr 5.5em;gap:6px 12px;align-items:center;margin:10px 0}.ctl output{text-align:right}input[type=range]{width:100%;accent-color:var(--wire)}
+#views{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 2px}#views:empty{display:none}#views span{align-self:center;margin-right:4px}#views button{padding:4px 14px;border-radius:999px;border-color:var(--mute)}#views .by{padding:4px 12px;font-weight:650}#views .by:first-of-type{margin-left:auto}#views button:disabled{opacity:.4}#views button[aria-pressed=true]{background:var(--wire);border-color:var(--wire);color:var(--bg);font-weight:650}
 .row{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}select,button{font:inherit;color:inherit;background:var(--box);border:1px solid var(--line);border-radius:6px;padding:2px 10px}
-table{border-collapse:collapse;width:100%;margin:12px 0;font-variant-numeric:tabular-nums}td{border-top:1px solid var(--line);padding:5px 8px 5px 0}td:last-child{font-weight:650}
+table{border-collapse:collapse;width:100%;margin:12px 0}td{border-top:1px solid var(--line);padding:5px 8px 5px 0}td:last-child{font-weight:650}
 .alerts p{margin:6px 0;padding:6px 12px;border-left:4px solid var(--bad);color:var(--bad);font-weight:650}
 .note{color:var(--mute);font-size:13px}.note p,.when{margin:4px 0}.when{display:none;font-size:13px}
 @media print{main{max-width:none;padding:0}.ctl,.row,#views{display:none}.when{display:block}.ghosted.none{display:none}#sch{overflow:visible}#sch svg{min-width:0!important}svg,table{break-inside:avoid}}`;

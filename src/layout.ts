@@ -1,4 +1,4 @@
-import { endsOf, GND, isLow, isTransistor, type Diagnostic, type Doc, type Element, type Pin } from "./parse.ts";
+import { endsOf, GND, isBox, isLow, isTransistor, type Diagnostic, type Doc, type Element, type Pin } from "./parse.ts";
 import { arranged, endsAll, isChip, roomOf } from "./blocks.ts";
 import { showLimits, showOf, showRails, showValue } from "./value.ts";
 import { connectionsHold } from "./check.ts";
@@ -264,7 +264,7 @@ function placeWith(doc: Doc, diagnostics: Diagnostic[], live: boolean, cuts: Cut
       if (note) ls.push({ cls: "n", x, y: y + (isDeep(e) ? 44 : 30), text: note, anchor: "middle" });
     } else {
       const left = isDeep(e);
-      const lx = left ? x - 42 : x + (e.kind === "C" ? 24 : e.kind === "LOAD" ? 32 : 20), lines: Label[] = [];
+      const lx = left ? x - 42 : x + (e.kind === "C" ? 24 : isBox(e) ? 32 : 20), lines: Label[] = [];
       if (v) lines.push({ cls: "v", x: lx, y: y + 15, text: v, anchor: "start" });
       if (note) lines.push({ cls: "n", x: lx, y: y + (v ? 34 : 14), text: note, anchor: "start" });
       Object.assign(id, { x: lx, y: lines.length ? y - 4 : y + 5 });
@@ -283,12 +283,13 @@ function placeWith(doc: Doc, diagnostics: Diagnostic[], live: boolean, cuts: Cut
     const deep = isDeep(e), under = y + (deep ? 44 : 30) + (assumedText(e) ? 16 : 0);
     if (e.kind === "SW") return { state: vertical ? { cls: "state", x: x - (e.by ? 20 : 42), y: y + (e.by ? 5 : assumedText(e) ? 29 : 22), text: longest(L("closed"), L("open")), anchor: "end" } : { cls: "state", x, y: under, text: longest(L("closed"), L("open")), anchor: "middle" } };
     const text = "88.88 mA";
+    if (e.kind === "MOT") return vertical ? { amp: { cls: "amp", x: x - 18, y: y - 4, text, anchor: "end" }, state: { cls: "state", x: x - 18, y: y + 15, text: L("turns", 100), anchor: "end" } } : { amp: { cls: "amp", x, y: under, text, anchor: "middle" }, state: { cls: "state", x, y: under + 17, text: L("turns", 100), anchor: "middle" } };
     if (e.kind === "VR") return { amp: { cls: "amp", x: x - 18, y: y + (assumedText(e) ? 52 : 34) - (valueText(e) ? 0 : 19), text, anchor: "end" } };
-    return { amp: !vertical ? { cls: "amp", x, y: under, text, anchor: "middle" } : deep ? { cls: "amp", x: x + 20, y: y + 5, text, anchor: "start" } : { cls: "amp", x: x - (e.kind === "LOAD" ? 30 : 18), y: y + 5, text, anchor: "end" } };
+    return { amp: !vertical ? { cls: "amp", x, y: under, text, anchor: "middle" } : deep ? { cls: "amp", x: x + 20, y: y + 5, text, anchor: "start" } : { cls: "amp", x: x - (isBox(e) ? 30 : 18), y: y + 5, text, anchor: "end" } };
   };
   /** How far an upright element and its labels reach to either side of its wire. */
   const reach = (e: Element): [number, number] => {
-    let l = e.kind === "LOAD" ? 28 : 16, r = l;
+    let l = isBox(e) ? 28 : 16, r = l;
     for (const b of [...labelsOf(e, 0, 0, true), ...Object.values(liveOf(e, 0, 0, true))].map(labelBox)) { l = Math.max(l, -b.x1); r = Math.max(r, b.x2); }
     const p = e.nets.find((n) => doc.power.has(n));
     if (p && !isTransistor(e)) { const b = labelBox(supplyLabel(p, 0, 0)); l = Math.max(l, -b.x1); r = Math.max(r, b.x2); }
@@ -1522,7 +1523,7 @@ type Area = { x1: number; y1: number; x2: number; y2: number };
 /** The place of a symbol, with the gate of a MOSFET that lies and the diode in it, with the light of an LED and the button of a switch: to the left, or below where it lies. */
 export function bodyOf(e: Placed): Area {
   if (e.el.block) { const r = roomOf(e.el); return { x1: e.x + r.x1, x2: e.x + r.x2, y1: e.y + r.y1, y2: e.y + r.y2 }; }
-  if (e.el.kind === "LOAD") return e.vertical ? { x1: e.x - 25, x2: e.x + 25, y1: e.y - 30, y2: e.y + 30 } : { x1: e.x - 30, x2: e.x + 30, y1: e.y - 16, y2: e.y + 16 };
+  if (isBox(e.el)) return e.vertical ? { x1: e.x - 25, x2: e.x + 25, y1: e.y - 30, y2: e.y + 30 } : { x1: e.x - 30, x2: e.x + 30, y1: e.y - 16, y2: e.y + 16 };
   if (e.el.kind === "VR") return { x1: e.x - 14, x2: e.x + 30, y1: e.y - 30, y2: e.y + 30 };
   const aside = isTransistor(e.el) ? 30 : isDeep(e.el) ? 28 : 14;
   return e.vertical ? { x1: e.x - (e.mirror ? 14 : aside), x2: e.x + (e.mirror ? aside : 14), y1: e.y - 30, y2: e.y + 30 } : isTransistor(e.el) ? { x1: e.x - 30, x2: e.x + 30, y1: e.y - 30, y2: e.y + 26 } : { x1: e.x - 30, x2: e.x + 30, y1: e.y - 14, y2: e.y + aside };

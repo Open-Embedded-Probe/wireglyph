@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1175" height="258" viewBox="-198 50 1175 258" role="img" lang="ja">
+<title>モーターが回り始める時の電流</title>
+<desc>BAT1 4.5 V 500 mΩ 電池 3 本: VM - GND; MOT1 4.5 V 150 mA (1.2 A): VM - DRV; D1: DRV - VM; M1 Vth 1.5 V 50 mΩ: DRV - GATE - GND; R1 100 Ω: OUT - GATE; R2 100 kΩ 起動中はオフに保つ: GATE - GND; MCU.OUT (output): OUT</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env{stroke:#6a7280}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env{stroke:#93a0b3}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="-198" y="50" width="1175" height="258"/>
+<linearGradient id="MCU-fill" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="MCU-line" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M-170 110H-8A8 8 0 0 1 0 118V242A8 8 0 0 1 -8 250H-170" fill="url(#MCU-fill)" stroke="url(#MCU-line)" stroke-width="1.5"/>
+<g id="MCU"><title>MCU</title>
+  <g id="MCU.OUT"><title>MCU.OUT</title>
+  <path class="w" d="M0 180H-58"/>
+  <path class="s" d="M-84 165V195L-58 180Z"/>
+  <path class="a" d="M-84 180H-136"/>
+</g>
+  <text x="-14" y="135" text-anchor="end"><tspan class="id">MCU</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+  <text class="pin" x="-10" y="171" text-anchor="end">OUT</text>
+</g>
+<g id="net-OUT"><title>OUT</title>
+  <path class="w" d="M0 180H70"/>
+</g>
+<g id="net-DRV"><title>DRV</title>
+  <path class="w" d="M380 110V150M380 110H630"/>
+  <path class="w" d="M540 110V170M540 170H630"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M380 210V270"/>
+  <path class="w" d="M830 185V200"/>
+  <path class="w" d="M210 255V270"/>
+</g>
+<g id="net-VM"><title>VM</title>
+  <path class="w" d="M690 110H830"/>
+  <path class="w" d="M780 110V170M690 170H780"/>
+  <path class="w" d="M830 110V125"/>
+</g>
+<g id="net-GATE"><title>GATE</title>
+  <path class="w" d="M130 180H350"/>
+  <path class="w" d="M210 180V195"/>
+</g>
+<path class="s" d="M369 270H391M373 275H387M377 280H383"/>
+<path class="s" d="M819 200H841M823 205H837M827 210H833"/>
+<path class="s" d="M199 270H221M203 275H217M207 280H213"/>
+<g id="R1"><title>R1</title>
+  <g transform="translate(100 180) rotate(-90)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text x="100" y="160" text-anchor="middle"><tspan class="id">R1</tspan><tspan class="v" dx="6">100 Ω</tspan></text>
+</g>
+<g id="M1"><title>M1</title>
+  <g transform="translate(380 180)"><path class="w" d="M-30 0H-17"/><path class="s" d="M-17 -13V13M-11 -17V-7M-11 -4V4M-11 7V17M-11 -12H0V-30M-11 12H0V30M0 12V0H-11"/><path class="si" d="M-10.5 0L-3.5 -4V4Z"/></g>
+  <text class="id" x="396" y="176" text-anchor="start">M1</text>
+  <text class="v" x="396" y="195" text-anchor="start">Vth 1.5 V 50 mΩ</text>
+</g>
+<g id="MOT1"><title>MOT1</title>
+  <g transform="translate(660 110) rotate(-90) scale(1 -1)"><path class="w" d="M0 -30V-13M0 13V30"/><circle class="s" cy="0" r="13"/></g>
+  <text class="v" x="660" y="115" text-anchor="middle">M</text>
+  <text x="660" y="90" text-anchor="middle"><tspan class="id">MOT1</tspan><tspan class="v" dx="6">4.5 V 150 mA (1.2 A)</tspan></text>
+</g>
+<g id="D1"><title>D1</title>
+  <g transform="translate(660 170) rotate(-90)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-11 9H11"/><path class="w" d="M0 -9V9"/></g>
+  <text class="id" x="660" y="150" text-anchor="middle">D1</text>
+</g>
+<g id="BAT1"><title>BAT1</title>
+  <g transform="translate(830 155)"><path class="w" d="M0 -30V-4M0 4V30"/><path class="s" d="M-14 -4H14M5 -11H12M8.5 -14.5V-7.5"/><path class="si" d="M-7 2.5H7V6H-7Z"/></g>
+  <text class="id" x="850" y="151" text-anchor="start">BAT1</text>
+  <text class="v" x="850" y="170" text-anchor="start">4.5 V 500 mΩ</text>
+  <text class="n" x="850" y="189" text-anchor="start">電池 3 本</text>
+</g>
+<g id="R2"><title>R2</title>
+  <g transform="translate(210 225)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="230" y="221" text-anchor="start">R2</text>
+  <text class="v" x="230" y="240" text-anchor="start">100 kΩ</text>
+  <text class="n" x="230" y="259" text-anchor="start">起動中はオフに保つ</text>
+</g>
+<circle class="dot" cx="540" cy="110" r="3.6"/>
+<circle class="dot" cx="780" cy="110" r="3.6"/>
+<circle class="dot" cx="210" cy="180" r="3.6"/>
+<text class="net" x="35" y="171" text-anchor="middle">OUT</text>
+<text class="net" x="505" y="101" text-anchor="middle">DRV</text>
+<text class="net" x="796.64" y="101" text-anchor="middle">VM</text>
+<text class="net" x="280" y="171" text-anchor="middle">GATE</text>
+</svg>

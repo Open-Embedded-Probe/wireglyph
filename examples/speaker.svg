@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="524" height="468" viewBox="-198 -160 524 468" role="img" lang="ja">
+<title>スピーカーを鳴らす</title>
+<desc>SPK1 8 Ω: VCC - S; R2 33 Ω: S - C; Q1: C - B - GND; R1 1 kΩ: OUT - B; MCU.OUT (output): OUT</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env{stroke:#6a7280}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env{stroke:#93a0b3}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="-198" y="-160" width="524" height="468"/>
+<linearGradient id="MCU-fill" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="MCU-line" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M-170 110H-8A8 8 0 0 1 0 118V242A8 8 0 0 1 -8 250H-170" fill="url(#MCU-fill)" stroke="url(#MCU-line)" stroke-width="1.5"/>
+<g id="MCU"><title>MCU</title>
+  <g id="MCU.OUT"><title>MCU.OUT</title>
+  <path class="w" d="M0 180H-58"/>
+  <path class="s" d="M-84 165V195L-58 180Z"/>
+  <path class="a" d="M-84 180H-136"/>
+</g>
+  <text x="-14" y="135" text-anchor="end"><tspan class="id">MCU</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+  <text class="n" x="-14" y="152" text-anchor="end">端子 最大 20 mA</text>
+  <text class="pin" x="-10" y="171" text-anchor="end">OUT</text>
+</g>
+<g id="net-OUT"><title>OUT</title>
+  <path class="w" d="M0 180H60"/>
+</g>
+<g id="net-C"><title>C</title>
+  <path class="w" d="M240 110V150"/>
+  <path class="w" d="M240 75V110"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M240 210V270"/>
+</g>
+<g id="net-S"><title>S</title>
+  <path class="w" d="M240 0V15"/>
+  <path class="w" d="M240 -15V0"/>
+</g>
+<g id="net-VCC"><title>VCC</title>
+  <path class="w" d="M240 -110V-75"/>
+</g>
+<g id="net-B"><title>B</title>
+  <path class="w" d="M120 180H210"/>
+</g>
+<path class="s" d="M229 270H251M233 275H247M237 280H243"/>
+<path class="s" d="M228 -110H252"/>
+<text x="240" y="-120" text-anchor="middle"><tspan class="id">VCC</tspan><tspan class="v" dx="6">5 V</tspan></text>
+<g id="R1"><title>R1</title>
+  <g transform="translate(90 180) rotate(-90)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text x="90" y="160" text-anchor="middle"><tspan class="id">R1</tspan><tspan class="v" dx="6">1 kΩ</tspan></text>
+</g>
+<g id="Q1"><title>Q1</title>
+  <g transform="translate(240 180)"><path class="w" d="M-30 0H-12"/><path class="s" d="M-12 -14V14M-12 -7L0 -18V-30M-12 7L0 18V30"/><path class="si" d="M-.5 17.5L-9.1 15L-3.7 9.2Z"/></g>
+  <text class="id" x="256" y="185" text-anchor="start">Q1</text>
+</g>
+<g id="R2"><title>R2</title>
+  <g transform="translate(240 45)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="260" y="41" text-anchor="start">R2</text>
+  <text class="v" x="260" y="60" text-anchor="start">33 Ω</text>
+</g>
+<g id="SPK1"><title>SPK1</title>
+  <g transform="translate(240 -45)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-5 -9H4V9H-5ZM4 -9L13 -16V16L4 9"/></g>
+  <text class="id" x="260" y="-49" text-anchor="start">SPK1</text>
+  <text class="v" x="260" y="-30" text-anchor="start">8 Ω</text>
+</g>
+<text class="net" x="30" y="171" text-anchor="middle">OUT</text>
+<text class="net" x="250" y="5" text-anchor="start">S</text>
+<text class="net" x="252" y="126" text-anchor="start">C</text>
+<text class="net" x="165" y="171" text-anchor="middle">B</text>
+</svg>

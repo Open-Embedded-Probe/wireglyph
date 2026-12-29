@@ -1,0 +1,28 @@
+title スピーカーを鳴らす
+power VCC 5
+SPK1 VCC  S    8
+R2   S    C    33
+Q1   C    B    GND
+R1   OUT  B    1k
+part MCU  3.3V max 20mA
+pin MCU.OUT  OUT  output
+
+@drive
+  time 5m
+  MCU.OUT on 0.5m..1m every 1m times 5
+
+@show
+  slider R2 10..220
+  wave SPK1
+  at 2.8m
+  measure current SPK1
+  note "OUT を 1 秒に 1000 回入り切りすると、SPK1 に同じ回数だけ電流が流れて、1 kHz の音になります。回数を変えると音の高さが変わります。"
+  note "スピーカーは 8 Ω しかないので、マイコンのピンに直接つなぐと、ピンの定格を超える電流が流れます。そこで Q1 が代わりに電流を流します。R2 は電流を抑える抵抗で、小さくするほど音が大きくなります。"
+
+@style
+  lang ja
+
+@text en
+  title Sounding a speaker
+  note "Switched on and off 1000 times a second, OUT sends as many pulses of current through SPK1, which makes a tone of 1 kHz. How often it does so sets the pitch."
+  note "A speaker has only 8 Ω. Wired to a pin of the MCU it would take more current than the pin is made for, so Q1 carries it instead. R2 keeps the current down: the smaller it is, the louder the tone."

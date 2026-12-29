@@ -1,0 +1,40 @@
+title マイコンを動かすために要る部品
+power VDD 3.3
+C1   VDD   GND   100n   "基板では電源ピンの近くに"
+R1   VDD   NRST  10k
+C2   NRST  GND   100n
+SW1  NRST  GND          "リセット"
+X1   XIN   XOUT  8MHz
+C3   XIN   GND   20p
+C4   XOUT  GND   20p
+R2   BOOT  GND   10k
+pin MCU.VDD   VDD   power
+pin MCU.NRST  NRST  input
+pin MCU.XIN   XIN   input
+pin MCU.XOUT  XOUT  input
+pin MCU.BOOT  BOOT  input
+
+@drive
+  time 10m
+  SW1 on 2m..4m
+
+@show
+  slider C2 10n..1u
+  slider R1 4.7k..47k
+  wave NRST MCU.NRST
+  at 5m
+  measure rise NRST
+  note "マイコンは、電源、リセット、クロック、起動の仕方を決めるピンの 4 つが揃って動き始めます。ピンの名前はマイコンによって違います。"
+  note "SW1 を押すと NRST が Low になり、マイコンは止まります。離すと R1 が C2 を充電し、NRST が High になった所から、プログラムが最初から動きます。"
+  note "X1 はマイコンの中の回路と一緒に振動して、クロックを作ります。C3 と C4 は、水晶振動子に書かれた負荷容量に合わせます。負荷容量は C3 と C4 が同じ値ならその半分と、配線の数 pF を足したものです。中に発振器を持つマイコンなら、X1 と C3、C4 は無くても動きます。"
+
+@style
+  lang ja
+
+@text en
+  title What an MCU needs to run
+  C1 "on the board, near the supply pin"
+  SW1 "reset"
+  note "An MCU begins to run once four things are there: its supply, its reset, its clock, and the level of the pin that says how it starts. The names of the pins differ from one MCU to another."
+  note "While SW1 is pressed, NRST is Low and the MCU stands still. When it is let go of, R1 charges C2, and from where NRST reads High the program runs from its beginning."
+  note "X1 swings together with a circuit inside the MCU, which makes the clock. C3 and C4 are chosen by the load capacitance given for the crystal: with C3 and C4 the same, it is half of one of them plus a few pF of the lines. An MCU with an oscillator of its own runs without X1, C3 and C4."

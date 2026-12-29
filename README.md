@@ -31,7 +31,7 @@ A page is one file that needs nothing else, not even a network. Beside the name 
 | `--symbols iec\|ansi` | The standard of the symbols: IEC 60617, or ANSI. IEC if it is not given |
 | `--lang en` | Language |
 
-For a sheet to print, use `--still --theme print`. A circuit without a `@drive` section, which says what moves, has curves in place of waves: how the voltages go with the value of a slider.
+For a sheet to print, use `--still --theme print`. A circuit without a `@drive` section, which says what moves, has curves in place of waves: how the voltages go with the value of a slider. On a page with more than one slider, the one the curves go along is chosen right above them.
 
 ## A first circuit
 
@@ -74,7 +74,11 @@ From the first line that begins with `@` on, the text is about what moves, what 
 | `SW1 A B` | Switch |
 | `SPDT1 A COM B` | Changeover switch: one end, the moving contact, the other end. It is at the end named first, and at the other while it is on |
 | `SW1 A B by L1 50mA` | A contact of a relay: it closes when the coil `L1` has that much current or more. One coil can move any number of them, and an `SPDT1` too |
-| `LOAD1 A B 10mA 3.3V` | A load: anything that takes a current, such as a sensor or a motor, whatever is in it. The values are its current and the voltage it takes it at. It is drawn as a box that says so |
+| `LOAD1 A B 10mA 3.3V` | A load: anything that takes a current, such as a sensor or a radio, whatever is in it. The values are its current and the voltage it takes it at. It is drawn as a box that says so |
+| `MOT1 A B 6V 100mA 1A 50ms` | DC motor. The values are the voltage it is made for, the current it takes at that while it turns, the current it takes while it stands still, and about how long it takes to come up to speed: 50 ms if left out. While it turns it makes a voltage of its own, and its speed is shown in a circuit that moves |
+| `LAMP1 A B 100mA 5V` | Lamp, with the values of a load. `BZ1` is a buzzer that makes its own tone |
+| `SPK1 A B 8` | Speaker, by its resistance |
+| `X1 A B 16MHz` | Crystal. It is only drawn: how it swings is not worked out, and no voltage or reading is shown for the nets on it |
 | `Q1 C B E 100` | Transistor: collector, base, emitter. The value is hFE. Add `pnp` for a PNP |
 | `M1 D G S 1.5V 50m` | MOSFET: drain, gate, source. The values are the threshold and the resistance when on. Add `pmos` for a P-channel one. It can also stand between two nets, with its gate on a supply. A P-channel and an N-channel one with their drains joined are drawn one over the other |
 | `J1 D G S -2V 5mA` | Junction FET (JFET): drain, gate, source. The values are the voltage of its gate at which the current stops, and the current with its gate at the voltage of its source. Add `pjf` for a P-channel one |
@@ -210,6 +214,7 @@ Components are worked out with simple models, so expect differences from real on
 - Resistors, capacitors and coils must have values in a circuit that moves. The rest have defaults: 50 Ω for an `output` or `open-drain`, 2 V at 20 mA for an LED, the middle for a potentiometer, hFE 100, for a MOSFET a threshold of 1.5 V and 0.1 Ω when on, for a JFET 2 V to stop it and 5 mA with its gate at the voltage of its source, and 10 H for a transformer.
 - A closed switch is 1 Ω. A changeover switch never touches both of its ends at once. With `bounce` it is on its way for 1 ms, touching neither, and bounces only where it arrives. The contact of a relay goes over at once when its coil has the current given, and back at 30 % of it; the time that takes and its bouncing are left out.
 - A Schottky diode has a Vf of about 0.3 V at 10 mA.
+- The speed of a motor is 100 % with nothing to move. It makes a voltage that goes with its speed, and the more it has to move, the slower it is and the more current it takes. A motor drawn as a `LOAD1` or an `L1` has none of that voltage. A lamp and a buzzer always have the same resistance, so the large current of a lamp just switched on is left out.
 - A voltage source with no resistance given has 0.01 Ω. A current source gives its current up to 60 V. A sine or a triangle wave begins in its middle, going up; a square one at its foot, about to go up.
 - A light sensor has a fifth of its resistance with ten times the light (γ = 0.7).
 - A fuse takes 0.1 V at the current it is made for. Over that it gets its red mark, but it does not blow.
@@ -222,7 +227,7 @@ Components are worked out with simple models, so expect differences from real on
 - A transformer has no losses, and its two coils are perfectly coupled. It passes no direct current. Its core does not saturate, so the current in a coil can grow without end.
 - A MOSFET begins to carry a little current just before its threshold, within about 0.1 V.
 - Supplies keep their voltage however much current is drawn.
-- How warm the parts are, except a thermistor, component tolerances and the voltage a turning motor makes are left out.
+- How warm the parts are, except a thermistor, and component tolerances are left out.
 
 The arithmetic is checked against the circuit simulator ngspice. With the same component models, the voltages and currents of the examples that move come out almost the same. Differences stand out where the gate of a MOSFET is close to its threshold, because of the early start described above, and in the voltage of a net that is left floating, as between a transistor that is off and an LED: a tiny leakage alone decides it, so it is not to be relied on. Where a coil and a capacitor go on swinging many tens of times, the size of the swings agrees but their timing drifts a little. This checks the calculation, not how close the models are to real components.
 
@@ -245,6 +250,7 @@ Before a picture is given out, the connections are read back from the lines as d
 | A matrix of keys | [key-matrix.glyph](examples/key-matrix.glyph) | [SVG](examples/key-matrix.en.svg) |
 | Keys that look pressed and are not | [key-ghost.glyph](examples/key-ghost.glyph) | [SVG](examples/key-ghost.en.svg) |
 | A diode for each key | [key-diode.glyph](examples/key-diode.glyph) | [SVG](examples/key-diode.en.svg) |
+| What an MCU needs to run | [minimal.glyph](examples/minimal.glyph) | [SVG](examples/minimal.en.svg) |
 | LED | [led.glyph](examples/led.glyph) | [SVG](examples/led.en.svg) |
 | LED lit with Low | [led-low.glyph](examples/led-low.glyph) | [SVG](examples/led-low.en.svg) |
 | Three LEDs on one pin | [led-three.glyph](examples/led-three.glyph) | [SVG](examples/led-three.en.svg) |
@@ -291,7 +297,9 @@ Before a picture is given out, the connections are read back from the lines as d
 | LED of a remote control | [ir.glyph](examples/ir.glyph) | [SVG](examples/ir.en.svg) |
 | Relay | [relay.glyph](examples/relay.glyph) | [SVG](examples/relay.en.svg) |
 | A relay that keeps itself on | [relay-hold.glyph](examples/relay-hold.glyph) | [SVG](examples/relay-hold.en.svg) |
+| The current of a motor as it starts | [motor-start.glyph](examples/motor-start.glyph) | [SVG](examples/motor-start.en.svg) |
 | Motor | [motor.glyph](examples/motor.glyph) | [SVG](examples/motor.en.svg) |
+| Sounding a speaker | [speaker.glyph](examples/speaker.glyph) | [SVG](examples/speaker.en.svg) |
 | Choosing which way a motor turns | [select.glyph](examples/select.glyph) | [SVG](examples/select.en.svg) |
 | H-bridge that turns a motor either way | [h-bridge.glyph](examples/h-bridge.glyph) | [SVG](examples/h-bridge.en.svg) |
 | H-bridge for a 12 V motor | [h-bridge-12v.glyph](examples/h-bridge-12v.glyph) | [SVG](examples/h-bridge-12v.en.svg) |

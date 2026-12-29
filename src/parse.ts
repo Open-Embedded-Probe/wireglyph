@@ -4,7 +4,7 @@ import { LUX, parseValue, UNIT } from "./value.ts";
 import { langOf, LANGS, placesIn, WORDS, type Key, type Lang, type Words as Fixed } from "./words.ts";
 
 /** LOAD: something that takes a current, whatever is in it. OP, GATE, REG and PC are chips: OP an op-amp or a comparator, GATE a logic gate, REG a regulator, PC an optocoupler. V a source of voltage and I one of current, NTC a thermistor, LDR a resistor that goes by the light on it, F a fuse, J a JFET. T, a transformer, is drawn as a chip too. */
-export type Kind = "R" | "C" | "L" | "D" | "LED" | "SW" | "Q" | "M" | "LOAD" | "VR" | "OP" | "GATE" | "REG" | "PC" | "V" | "I" | "NTC" | "LDR" | "F" | "J" | "T";
+export type Kind = "R" | "C" | "L" | "D" | "LED" | "SW" | "Q" | "M" | "LOAD" | "VR" | "OP" | "GATE" | "REG" | "PC" | "V" | "I" | "NTC" | "LDR" | "F" | "J" | "T" | "MOT" | "X";
 /** What a chip is beside its nets. Those are, of an op-amp or a comparator: output, + input, - input; of a gate: output, inputs; of a regulator: output, input, ground; of an optocoupler: anode, cathode, collector, emitter; of a transformer: the ends of one coil, then those of the other, the first of each going the same way.
  *  `form`: what its name begins with, such as NAND. `high`, `low`: what its output goes between, its supply where that is null. `top`: the most its output comes to, where that is less. `drop`: by how much the input of a regulator has to be over its output. `coil`: the inductance of the first coil of a transformer. */
 export type Chip = { form: string; high: number | null; low: number; top: number | null; drop: number; openDrain: boolean; schmitt: boolean; coil?: number };
@@ -24,11 +24,15 @@ export type PinLimits = Limits & { high?: number; low?: number };
 export type Part = { volts: number | null; max: PinLimits; line: number };
 /** What a source gives as time goes on: a sine wave `top` over and under its `middle`, or one of another shape. `duty`: for what share of the time a square one is at its top. */
 export type Wave = { middle: number; top: number; hz: number; shape?: "square" | "triangle"; duty?: number };
-/** `form`: a kind of its kind, which looks different or behaves so: a Schottky diode, a capacitor with a + end, a battery. `turn`: "Hz" where a slider changes how often a wave goes round, not how high, "%" where it changes the `duty` of a square one. `by`: the coil that moves this contact, and from what current on. `beta`: how steeply a thermistor goes with the temperature, in K. */
-export type Element = { ref: string; kind: Kind; nets: [string, string, ...string[]]; value: number | null; ohms: number | null; amps: number | null; volts: number | null; max: Limits; assumed: boolean; p: boolean; form?: "schottky" | "polar" | "battery" | "spdt" | "relay"; by?: { coil: string; amps: number }; wave?: Wave; turn?: "Hz" | "%"; beta?: number; chip?: Chip; /** Set by the layout alone. */ block?: Block; note: string; line: number };
+/** `form`: a kind of its kind, which looks different or behaves so: a Schottky diode, a capacitor with a + end, a battery. `turn`: "Hz" where a slider changes how often a wave goes round, not how high, "%" where it changes the `duty` of a square one. `by`: the coil that moves this contact, and from what current on. `start`: about how long a motor takes to come up to speed. `beta`: how steeply a thermistor goes with the temperature, in K. */
+export type Element = { ref: string; kind: Kind; nets: [string, string, ...string[]]; value: number | null; ohms: number | null; amps: number | null; volts: number | null; max: Limits; assumed: boolean; p: boolean; form?: "schottky" | "polar" | "battery" | "spdt" | "relay" | "lamp" | "buzzer" | "speaker"; start?: number; by?: { coil: string; amps: number }; wave?: Wave; turn?: "Hz" | "%"; beta?: number; chip?: Chip; /** Set by the layout alone. */ block?: Block; note: string; line: number };
 export const isTransistor = (e: Element): boolean => e.kind === "Q" || e.kind === "M" || e.kind === "J";
 /** What is drawn at the foot of the circuit: ground, or a supply under it. */
 export const isLow = (doc: Doc, net: string): boolean => net === GND || (doc.power.get(net) ?? 0) < 0;
+/** It is drawn as a box with a word in it. */
+export const isBox = (e: Element): boolean => e.kind === "LOAD" && !e.form;
+/** A crystal is on it: that swings all by itself, which is not worked out, so nothing is said of its voltage. */
+export const isSwung = (doc: Doc, net: string): boolean => doc.elements.some((e) => e.kind === "X" && e.nets.includes(net));
 /** The two nets its current goes between: of a transistor, not the base or gate; of a potentiometer, not the wiper. */
 export const endsOf = (e: Element): [string, string] => [e.nets[0], e.nets[2] ?? e.nets[1]];
 /** `volts`: the High of an output; for one that reads, the supply its levels go by. */
@@ -65,8 +69,11 @@ export type Doc = {
 };
 
 export const GND = "GND";
-const PREFIX = { LOAD: "LOAD", LED: "LED", SW: "SW", SPDT: "VR", VR: "VR", R: "R", C: "C", L: "L", D: "D", Q: "Q", M: "M", OP: "OP", CMP: "OP", NOT: "GATE", BUF: "GATE", AND: "GATE", OR: "GATE", NAND: "GATE", NOR: "GATE", XOR: "GATE", XNOR: "GATE", REG: "REG", PC: "PC", V: "V", BAT: "V", I: "I", NTC: "NTC", LDR: "LDR", F: "F", J: "J", T: "T" } as const satisfies Record<string, Kind>;
+const PREFIX = { LOAD: "LOAD", LAMP: "LOAD", BZ: "LOAD", MOT: "MOT", SPK: "R", X: "X", LED: "LED", SW: "SW", SPDT: "VR", VR: "VR", R: "R", C: "C", L: "L", D: "D", Q: "Q", M: "M", OP: "OP", CMP: "OP", NOT: "GATE", BUF: "GATE", AND: "GATE", OR: "GATE", NAND: "GATE", NOR: "GATE", XOR: "GATE", XNOR: "GATE", REG: "REG", PC: "PC", V: "V", BAT: "V", I: "I", NTC: "NTC", LDR: "LDR", F: "F", J: "J", T: "T" } as const satisfies Record<string, Kind>;
+const LOOKS = { LAMP: "lamp", BZ: "buzzer", SPK: "speaker" } as const;
 const PINS: PinKind[] = ["open-drain", "output", "input", "analog", "power"];
+/** How long a motor takes to come up to speed where it does not say. */
+const RUN_UP = 50e-3;
 /** The bits of an analog pin that does not say. */
 const BITS = 12;
 /** How steeply a thermistor goes with the temperature where it does not say. */
@@ -250,6 +257,14 @@ export function parse(source: string, lang?: Lang): Doc {
       const unit = UNIT[kind];
       let wave: Wave | undefined, beta: number | undefined;
       let value: number | null = null, ohms: number | null = null, amps: number | null = null, volts: number | null = null;
+      let start: number | undefined;
+      if (kind === "MOT") {
+        // the voltage it is made for, what it takes while it turns, what it would take held still, and how long it takes to come up to speed
+        const take = (is: RegExp, unit: string) => { const at = values.findIndex((t) => is.test(t)); return at < 0 ? undefined : parseValue(values.splice(at, 1)[0]!, unit); };
+        const long = take(/s$/, "s"), at = take(/V$/, "V"), runs = take(/A$/, "A"), held = take(/A$/, "A");
+        if (!at || !runs || !held || held <= runs || long === null || long === 0 || values.length) return error(`${head} needs its voltage, the current it takes while it turns and the larger one held still, and may say how long it takes to come up to speed, such as 6V 100mA 1A 50ms`);
+        volts = at; value = runs; amps = held; start = long ?? RUN_UP;
+      }
       if (kind === "LOAD") {
         const at = values.findIndex((t) => /V$/.test(t));
         if (at >= 0) volts = parseValue(values.splice(at, 1)[0]!, "V");
@@ -318,7 +333,7 @@ export function parse(source: string, lang?: Lang): Doc {
         if (kind === "D" && (value < 1 || value > 60)) return error(`${head} is a Zener diode by its ${values[0]}: from 1 V to 60 V`);
       }
       names.set(head, line);
-      doc.elements.push({ ref: head, kind, nets, value, ohms, amps, volts, max, assumed, p, ...(is && !p && !isGated(kind) && { form: type as "schottky" }), ...(form === "BAT" && { form: "battery" as const }), ...(form === "SPDT" && { form: "spdt" as const }), ...(by && { by }), ...(wave && { wave }), ...(beta && { beta }), note: notes[0] ?? "", line });
+      doc.elements.push({ ref: head, kind, nets, value, ohms, amps, volts, max, assumed, p, ...(is && !p && !isGated(kind) && { form: type as "schottky" }), ...(form === "BAT" && { form: "battery" as const }), ...(form === "SPDT" && { form: "spdt" as const }), ...(by && { by }), ...(start && { start }), ...(Object.hasOwn(LOOKS, form) && { form: LOOKS[form as keyof typeof LOOKS] }), ...(wave && { wave }), ...(beta && { beta }), note: notes[0] ?? "", line });
     }
   });
 
@@ -518,8 +533,9 @@ function checkMoving(doc: Doc): void {
   if (doc.show.at && zoomed) doc.show.at.zoom = which;
   doc.show.sliders = keep(doc.show.sliders, (s) => { const no = s.refs.find((n) => n.includes(".") ? !doc.drives.some((d) => d.target === n && d.every) : !isRef(n)); return no === undefined ? null : `${no} does not go on once every so often, as in ${no} on 0..3u every 10u times 100`; });
   doc.show.toggles = keep(doc.show.toggles, (v) => (isRef(v.ref) ? null : `there is no ${v.ref}`));
-  doc.show.waves = keep(doc.show.waves, (v) => (nets.has(v.name) || isRef(v.name) || (pin(v.name) && !["power", "analog"].includes(pin(v.name)!.kind)) ? null : pin(v.name) ? (pin(v.name)!.kind === "analog" ? `${v.name} reads the voltage of ${pin(v.name)!.net}: that is the wave to ask for` : `${v.name} is a power pin: it reads nothing`) : `there is no ${v.name}`));
+  doc.show.waves = keep(doc.show.waves, (v) => (isSwung(doc, pin(v.name)?.net ?? v.name) || doc.elements.some((e) => e.ref === v.name && e.kind === "X") ? `how a crystal swings is not worked out: there is no wave for ${v.name}` : nets.has(v.name) || isRef(v.name) || (pin(v.name) && !["power", "analog"].includes(pin(v.name)!.kind)) ? null : pin(v.name) ? (pin(v.name)!.kind === "analog" ? `${v.name} reads the voltage of ${pin(v.name)!.net}: that is the wave to ask for` : `${v.name} is a power pin: it reads nothing`) : `there is no ${v.name}`));
   doc.show.measures = keep(doc.show.measures, (m) => {
+    if (isSwung(doc, pin(m.of)?.net ?? m.of) || doc.elements.some((e) => e.ref === m.of && e.kind === "X")) return `how a crystal swings is not worked out: there is nothing to measure at ${m.of}`;
     if (m.within && !isSteady(doc) && m.within.from >= endOf(doc)) return "this time is after the end";
     if (m.what === "rise" || m.what === "low" || m.what === "high" || m.what === "swing") return nets.has(m.of) ? null : `there is no net ${m.of}`;
     if (m.what === "current") return isRef(m.of) || ["output", "open-drain"].includes(pin(m.of)?.kind ?? "") ? null : pin(m.of) ? `the current of ${m.of}, ${pin(m.of)!.kind === "power" ? "a power pin" : "one that only reads"}, is not worked out` : `there is no ${m.of}`;

@@ -301,7 +301,7 @@ export function chipTangle(seed: number): string {
   }
   return text.join("\n");
 }
-/** The same circuit with some of its two-ended parts others of the kind: sources, a battery, a sensor, a fuse, a Schottky diode, a capacitor with a + end, a JFET, a transformer. */
+/** The same circuit with some of its two-ended parts others of the kind: sources, a battery, a sensor, a fuse, a Schottky diode, a capacitor with a + end, a JFET, a transformer, a motor, a lamp, a buzzer, a speaker, a crystal. */
 export function others(seed: number, text: string): string {
   const r = numbers(seed + 1e7), of = <T,>(a: T[]) => a[Math.floor(r() * a.length)]!;
   const values: Record<string, string[]> = {
@@ -315,6 +315,9 @@ export function others(seed: number, text: string): string {
   const u = numbers(seed + 5e7), coil = /^(L\d\S*) /m.exec(text)?.[1], relays = (line: string, _k: number, all: string[]) => { const m = /^(SW\d\S* \S+ \S+|SPDT\d\S* \S+ \S+ \S+)(.*)$/.exec(line); return m && coil && all.some((l) => l.startsWith(`${coil} `)) && u() < 0.4 ? `${m[1]} by ${coil} 50mA${m[2]}` : line; };
   // a supply under ground
   const z = numbers(seed + 4e7), sinks = z() < 0.3, under = (line: string) => (sinks && !/^p(ower|art|ort)/.test(line) && z() < 0.4 ? line.replaceAll(" GND", " VEE") : line);
+  // what is wired to a microcontroller besides
+  const y = numbers(seed + 6e7), wired: Record<string, string[]> = { LOAD: ["MOT 6V 100mA 1A", "MOT 3V 80mA 800mA 20ms", "LAMP 100mA 5V", "BZ 20mA 5V"], R: ["SPK 8"], C: ["X 16MHz"], L: ["MOT 6V 100mA 1A"] };
+  const used = (line: string, _k: number, all: string[]) => { const m = /^(R|C|L|LOAD)(\d\S*) (\S+ \S+)(.*)$/.exec(line); if (!m || y() >= (m[1] === "LOAD" || m[1] === "L" ? 0.5 : 0.1) || all.some((l) => l.includes(`by ${m[1]}${m[2]} `))) return line; const [now, ...own] = wired[m[1]!]![Math.floor(y() * wired[m[1]!]!.length)]!.split(" "); return `${now}${m[2]} ${m[3]} ${own.join(" ")}${/( "[^"]*")?\s*$/.exec(m[4]!)![0]}`; };
   return text.split("\n").map((line) => {
     const q = /^(M|PC)(\d+) (\S+ \S+ \S+)( pmos| [\d.]+V.*?pmos)?(.*)$/.exec(line);
     if (q && r() < 0.5) { const words = /( assumed)?( "[^"]*")?\s*$/.exec(line)![0]; return q[1] === "M" ? `J${q[2]} ${q[3]}${q[4] ? " pjf" : ""}${of(["", " -2V", " 1V 3mA"])}${words}` : `T${q[2]} ${line.split(" ").slice(1, 5).join(" ")} ${of(["10:1", "1:2 1m"])}${words}`; }
@@ -322,5 +325,5 @@ export function others(seed: number, text: string): string {
     if (!m || (m[1] === "D" && /^ *\d/.test(m[5]!))) return line; // a Zener diode stays one
     const [, kind, n, a, b, rest] = m as unknown as [string, string, string, string, string, string], [now, ...own] = of(values[kind]!).split(" "), words = /( (assumed|max [^"]*?))*( "[^"]*")?\s*$/.exec(rest)![0];
     return now === kind ? `${line.trimEnd().replace(/( assumed| max| "|$)/, (w) => (own.length ? ` ${own.join(" ")}` : "") + w)}` : `${now}${n} ${a} ${b} ${own.join(" ")}${words}`;
-  }).map(held).map(over).map(under).map(relays).join("\n") + (sinks ? "\npower VEE -5" : "");
+  }).map(held).map(over).map(under).map(relays).map(used).join("\n") + (sinks ? "\npower VEE -5" : "");
 }

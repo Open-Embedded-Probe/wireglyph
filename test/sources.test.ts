@@ -6,6 +6,7 @@ import { valueAt } from "../src/measure.ts";
 import { endOf, parse, slidOf } from "../src/parse.ts";
 import { render } from "../src/render.ts";
 import { contacts, doubts, isOn, MODEL, simulate, sweep, type Run } from "../src/sim.ts";
+import { still } from "../src/still.ts";
 import { ohmsAt, showOf } from "../src/value.ts";
 import "../src/languages.ts";
 import { clash } from "./clash.ts";
@@ -191,4 +192,31 @@ test("the contacts of a relay go by the current in its coil", () => {
   const buzz = run("power V 12\nSPDT1 A V N by L1 40mA\nL1 A GND 100m 100\nD1 GND A\nR1 N GND 1k\n@drive\ntime 20m");
   assert.ok(buzz.drives.get("SPDT1")!.length > 4);
   for (const [line, want] of [["SW2 V X by L9 40mA", "L9 is no coil"], ["SW2 V X by L1", "by is followed by the coil"], ["SW2 V X by L1 40mA\n@drive\nSW2 on 1m..2m", "SW2 is moved by L1"]] as const) assert.match(errors(`power V 12\nL1 V A 1\nR1 A GND 1k\nR2 X GND 1k\n${line}`).join(), new RegExp(want));
+});
+
+test("a motor draws much as it starts, and makes a voltage as it turns", () => {
+  const text = "power VM 6\nMOT1 VM D 6V 100mA 1A 50ms\nM1 D G GND 1.5V 1m\nD1 D VM\npin MCU.OUT G output\n@drive\ntime 800m\nMCU.OUT on 100m..600m", r = run(text), speed = (t: number) => i(r, "MOT1/made", t) / 6;
+  // 6 Ω of winding, and 60 Ω in all once it turns; it comes up as a capacitor charges
+  near(Math.max(...r.i.get("MOT1")!), 1, 0.05); near(i(r, "MOT1", 0.59), 0.1, 0.005); near(speed(0.59), 0.9, 0.005);
+  const tau = 50e-3 * 0.9; near(i(r, "MOT1", 0.1 + tau), 0.1 + 0.9 * Math.exp(-1), 0.02);
+  // switched off, it goes on turning: no current, and its voltage is still there
+  near(i(r, "MOT1", 0.65), 0); near(v(r, "D", 0.65), 6 - 6 * speed(0.65), 0.005); near(speed(0.65), 0.9 * Math.exp(-0.05 / 0.45), 0.01);
+  // held still, and with nothing to move
+  const still = (amps: number) => simulate(parse(text), new Map([["MOT1", amps]]));
+  near(i(still(1), "MOT1", 0.59), 1, 0.01); near(i(still(0.001), "MOT1/made", 0.59) / 6, 1, 0.01);
+  // where nothing changes it is at its speed
+  const steady = run("V1 A GND 6V\nMOT1 A GND 6V 100mA 1A"); near(i(steady, "MOT1"), 0.1); near(i(steady, "MOT1/made"), 5.4);
+  assert.equal(parse("MOT1 A GND 6V 100mA 1A").elements[0]!.start, 50e-3);
+  assert.equal(showOf(parse(text).elements[0]!, 0.1), "6 V 100 mA (1 A)");
+  for (const values of ["", "6V", "6V 100mA", "6V 1A 100mA", "6V 100mA 1A 0s", "6V 100mA 1A 5Hz", "100mA 1A"]) assert.match(errors(`MOT1 A GND ${values}`)[0]!, /^1 error MOT1 needs its voltage/, values);
+});
+
+test("a lamp and a buzzer are loads, a speaker is a resistor, and a crystal is only drawn", () => {
+  const r = run("V1 A GND 5V\nLAMP1 A GND 100mA 5V\nBZ1 A GND 20mA 5V\nSPK1 A GND 8");
+  near(i(r, "LAMP1"), 0.1); near(i(r, "BZ1"), 0.02); near(i(r, "SPK1"), 5 / 8);
+  const text = "power VDD 3.3\nX1 XI XO 16MHz\nC1 XI GND 22p\nC2 XO GND 22p\npin MCU.XI XI input\npin MCU.XO XO input\nR1 VDD A 1k\nC3 A GND 1u\nSW1 A GND\n@drive\ntime 5m\nSW1 on 1m..2m", doc = parse(text), l = layout(doc, true).layout!;
+  assert.deepEqual([doc.diagnostics, doubts(doc), connectionsHold(doc, l), Boolean(clash(l))], [[], [], true, false]);
+  const seen = still(text, { lang: "en" }).svg!; // nothing is said of how it swings, and that it is not is told
+  assert.ok(!/X[IO] to GND|MCU\.X[IO] reads/.test(seen)); assert.match(seen, /a crystal is only drawn/);
+  for (const line of ["wave XI", "wave X1", "wave MCU.XI", "measure high XO"]) assert.match(errors(`X1 XI XO 16MHz\npin MCU.XI XI input\nC1 XI XO 1p\n@show\n${line}`).join(), /how a crystal swings is not worked out/, line);
 });

@@ -1,0 +1,39 @@
+title モーターが回り始める時の電流
+BAT1 VM  GND  4.5V 0.5       "電池 3 本"
+MOT1 VM  DRV  4.5V 150mA 1.2A 80ms
+D1   DRV VM
+M1   DRV GATE GND  1.5V 50m
+R1   OUT GATE      100
+R2   GATE GND      100k      "起動中はオフに保つ"
+part MCU  3.3V
+pin MCU.OUT  OUT  output
+
+@drive
+  time 600m
+  MCU.OUT on 20m..400m
+
+@show
+  slider MOT1 50mA..1A
+  slider BAT1 3V..6V
+  toggle D1
+  wave MOT1 VM DRV
+  zoom 0..150m "回り始め"
+  zoom 380m..600m "切った後"
+  at 25m "回り始め"
+  measure low VM
+  note "止まっているモーターは、ただの巻線です。つないだ瞬間には、回っている時の何倍もの電流が流れ、その分だけ電池の電圧（VM）が下がります。マイコンが同じ電池で動いていると、この時に止まることがあります。"
+  note "回り始めたモーターは、自分でも電圧を作ります。電池の電圧との差が小さくなるので、速くなるほど電流は減ります。MOT1 のつまみは軽く回っている時の電流で、大きくするほど重い物を回していることになり、遅くなって電流が増えます。"
+  note "切った後も、モーターは勢いでしばらく回ります。電流は流れませんが、DRV が VM より低いままなのは、回っている間は電圧を作り続けるからです。切った瞬間の跳ね上がりは D1 が受け止めます。"
+
+@style
+  lang ja
+
+@text en
+  title The current of a motor as it starts
+  BAT1 "three cells"
+  R2 "keeps it off while starting up"
+  zoom "starting"
+  zoom "after it is switched off"
+  note "A motor that stands still is nothing but its winding. At first many times the current flows that it takes while it turns, and the voltage of the battery (VM) goes down by as much. An MCU on the same battery may stop at that moment."
+  note "Once it turns, a motor makes a voltage of its own. That leaves less of the battery's voltage, so the faster it is, the less current it takes. The slider of MOT1 is the current it takes while it turns. A larger one means there is more to move: it is slower and takes more."
+  note "After it is switched off, the motor goes on turning for a while. No current flows, but DRV stays under VM, as the motor makes a voltage for as long as it turns. D1 takes up the kick at the moment it is switched off."

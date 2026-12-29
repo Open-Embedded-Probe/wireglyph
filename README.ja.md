@@ -31,7 +31,7 @@ node build/src/cli.js examples/button.glyph -o button.html    # 動かせるペ�
 | `--symbols iec\|ansi` | 図記号の規格。`iec` は今の JIS（C 0617）と IEC、`ansi` は旧 JIS（C 0301）と ANSI の形。書かなければ `iec` |
 | `--lang ja` | 言語 |
 
-印刷用の 1 枚は `--still --theme print` で作ります。動きを書く `@drive` がない回路では、波形の代わりに、つまみの値と電圧の関係を表す曲線が出ます。
+印刷用の 1 枚は `--still --theme print` で作ります。動きを書く `@drive` がない回路では、波形の代わりに、つまみの値と電圧の関係を表す曲線が出ます。つまみがいくつかあるページでは、曲線の横軸にするつまみを、そのすぐ上で選べます。
 
 ## 最初の回路
 
@@ -77,7 +77,11 @@ pin MCU.IN  BTN  input
 | `SW1 A B` | スイッチ |
 | `SPDT1 A COM B` | 切り替えスイッチ。片方の端、動く接点、もう片方の端の順。初めは最初に書いた端につながり、オンの間は後の端につながります |
 | `SW1 A B by L1 50mA` | リレーの接点。コイル `L1` に、書いた値以上の電流が流れると閉じます。1 つのコイルで、いくつでも動かせます。`SPDT1` にも付けられます |
-| `LOAD1 A B 10mA 3.3V` | 負荷。センサーやモーターなど、中身を問わず電流を使うもの。値はその電圧で流れる電流。図では「負荷」と書いた箱になります |
+| `LOAD1 A B 10mA 3.3V` | 負荷。センサーや無線の部品など、中身を問わず電流を使うもの。値はその電圧で流れる電流。図では「負荷」と書いた箱になります |
+| `MOT1 A B 6V 100mA 1A 50ms` | DC モーター。値は、定格の電圧、その電圧で回っている時の電流、止まっている時の電流、回り始めてから速くなるまでの時間の目安。時間を書かないと 50 ms。回っている間は自分でも電圧を作り、動く図には速さが出ます |
+| `LAMP1 A B 100mA 5V` | 電球。値は負荷と同じ。`BZ1` なら発振回路を持つブザー |
+| `SPK1 A B 8` | スピーカー。値は抵抗 |
+| `X1 A B 16MHz` | 水晶振動子。図だけで、振動は計算しません。つながった線の電圧と読みも出しません |
 | `Q1 C B E 100` | トランジスター。コレクター、ベース、エミッターの順。値は hFE。PNP は `pnp` を付けます |
 | `M1 D G S 1.5V 50m` | MOSFET。ドレイン、ゲート、ソースの順。値はしきい値とオンの時の抵抗。P チャネルは `pmos` を付けます。2 本の線の間にも、ゲートを電源につないで置けます。P チャネルと N チャネルのドレインをつなぐと、上下に重ねて描きます |
 | `J1 D G S -2V 5mA` | 接合型の FET（JFET）。ドレイン、ゲート、ソースの順。値は、電流が止まるゲートの電圧と、ゲートとソースが同じ電圧の時の電流。P チャネルは `pjf` を付けます |
@@ -213,6 +217,7 @@ pin MCU.IN  BTN  input
 - 抵抗、コンデンサー、コイルの値は、動く回路では必ず書きます。ほかは書かなければ、出力と `open-drain` の抵抗は 50 Ω、LED は 2 V（20 mA の時）、ボリュームの位置は 50 %、hFE は 100、MOSFET のしきい値は 1.5 V、オンの抵抗は 0.1 Ω、JFET が止まる電圧は 2 V、ゲートとソースが同じ電圧の時の電流は 5 mA、トランスのインダクタンスは 10 H です。
 - 閉じたスイッチは 1 Ω です。切り替えスイッチは、両方の端に同時には触れません。`bounce` を付けると、1 ms の間どちらにも触れずに動き、着いた側だけではね返ります。リレーの接点は、コイルの電流が決めた値に達するとすぐに動き、その 30 % まで減ると戻ります。動くまでの遅れと、はね返りは扱いません。
 - ショットキーダイオードの Vf は、10 mA で約 0.3 V です。
+- モーターの速さ 100 % は、何も動かしていない時の速さです。速さに比例した電圧を作り、動かす物が重いほど遅くなって電流が増えます。`LOAD1` や `L1` で描いたモーターには、この電圧が入りません。電球とブザーは、いつも同じ抵抗です。点いたばかりの電球に流れる大きな電流は扱いません。
 - 内部抵抗を書かない電圧源は 0.01 Ω です。電流源が電流を流せるのは 60 V までです。正弦波と三角波は真ん中から上がる所で、矩形波は低い所から上がる瞬間に始まります。
 - 光センサーの抵抗は、明るさが 10 倍になると約 5 分の 1 になります（γ = 0.7）。
 - ヒューズは、定格の電流で 0.1 V 落ちます。定格を超えると赤い印が付きますが、切れはしません。
@@ -225,7 +230,7 @@ pin MCU.IN  BTN  input
 - トランスに損失はなく、2 つのコイルは完全に結び付いています。直流は伝わりません。鉄心の飽和は扱わないので、コイルの電流はどこまでも増えます。
 - MOSFET は、しきい値の少し手前（0.1 V ほど）から、わずかに電流を流し始めます。
 - 電源は、いくら電流を流しても電圧が下がりません。
-- サーミスターのほかの部品の温度、部品のばらつき、モーターの回転による電圧は扱いません。
+- サーミスターのほかの部品の温度と、部品のばらつきは扱いません。
 
 計算が合っているかは、回路シミュレーターの ngspice と比べて確かめています。部品のモデルをそろえると、動く例の電圧と電流はほぼ一致します。差が目立つのは、MOSFET のゲートがしきい値に近い時です。上に書いた「少し手前から」の分だけ違います。もう 1 つは、オフのトランジスターと LED の間のように、宙に浮いた線の電圧です。ごくわずかな漏れ電流だけで決まるので、当てになりません。コイルとコンデンサーで何十回も揺れ続ける時は、揺れの大きさは合いますが、時刻が少しずつずれます。これは計算の確かめで、実物の部品との比較ではありません。
 
@@ -248,6 +253,7 @@ pin MCU.IN  BTN  input
 | キーマトリクス | [key-matrix.glyph](examples/key-matrix.glyph) | [SVG](examples/key-matrix.svg) |
 | 押していないキーが見える理由 | [key-ghost.glyph](examples/key-ghost.glyph) | [SVG](examples/key-ghost.svg) |
 | キーごとのダイオード | [key-diode.glyph](examples/key-diode.glyph) | [SVG](examples/key-diode.svg) |
+| マイコンを動かすために要る部品 | [minimal.glyph](examples/minimal.glyph) | [SVG](examples/minimal.svg) |
 | LED | [led.glyph](examples/led.glyph) | [SVG](examples/led.svg) |
 | Low で光らせる LED | [led-low.glyph](examples/led-low.glyph) | [SVG](examples/led-low.svg) |
 | 1 つの端子に LED を 3 つ | [led-three.glyph](examples/led-three.glyph) | [SVG](examples/led-three.svg) |
@@ -294,7 +300,9 @@ pin MCU.IN  BTN  input
 | 赤外線リモコンの LED | [ir.glyph](examples/ir.glyph) | [SVG](examples/ir.svg) |
 | リレー | [relay.glyph](examples/relay.glyph) | [SVG](examples/relay.svg) |
 | 押した後も動き続けるリレー | [relay-hold.glyph](examples/relay-hold.glyph) | [SVG](examples/relay-hold.svg) |
+| モーターが回り始める時の電流 | [motor-start.glyph](examples/motor-start.glyph) | [SVG](examples/motor-start.svg) |
 | モーター | [motor.glyph](examples/motor.glyph) | [SVG](examples/motor.svg) |
+| スピーカーを鳴らす | [speaker.glyph](examples/speaker.glyph) | [SVG](examples/speaker.svg) |
 | スイッチでモーターの向きを選ぶ | [select.glyph](examples/select.glyph) | [SVG](examples/select.svg) |
 | モーターの向きを変える H ブリッジ | [h-bridge.glyph](examples/h-bridge.glyph) | [SVG](examples/h-bridge.svg) |
 | 12 V のモーターの H ブリッジ | [h-bridge-12v.glyph](examples/h-bridge-12v.glyph) | [SVG](examples/h-bridge-12v.svg) |

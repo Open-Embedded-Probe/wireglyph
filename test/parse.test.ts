@@ -16,7 +16,7 @@ test("values are read as people write them", () => {
 test("a mistake is told with its line", () => {
   for (const [text, line, message] of [
     ["R1 A B 1k\nR1 B GND 1k", 2, /already on line 1/], ["R1 A A 1k", 1, /both ends/], ["R1 A", 1, /net is missing/], ["R1 A B 10x", 1, /not a value/],
-    ["\nX1 A B", 2, /is no part/], ["pin MCU A input", 1, /PART\.PIN/], ["pin MCU.A A in", 1, /kind is one of/], ["power VDD", 1, /needs a voltage/], ['R1 A B 1k "x', 1, /quote/], ["SW1 A B 10k", 1, /not understood/],
+    ["\nZ1 A B", 2, /is no part/], ["pin MCU A input", 1, /PART\.PIN/], ["pin MCU.A A in", 1, /kind is one of/], ["power VDD", 1, /needs a voltage/], ['R1 A B 1k "x', 1, /quote/], ["SW1 A B 10k", 1, /not understood/],
   ] as const) {
     const [d] = parse(text).diagnostics;
     assert.ok(d, text); assert.equal(d.line, line); assert.equal(d.severity, "error"); assert.match(d.message, message);

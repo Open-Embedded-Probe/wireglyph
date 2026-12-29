@@ -24,7 +24,7 @@ pin MCU.OUT  OUT  output
   measure high DRV max 40
   measure current L1
   note "オンとオフを速く繰り返すと、巻線の電流は切れ目なく流れ、オンの割合（MCU.OUT のつまみ）に応じた大きさに落ち着きます。オフの間は、電流が D1 を回って流れ続けます。"
-  note "しきい値が 3.3 V に近い MOSFET は、マイコンの High では十分にオンになりません。回っているモーターが自分で出す電圧は、ここには入れていません。"
+  note "しきい値が 3.3 V に近い MOSFET は、マイコンの High では十分にオンになりません。ここでは巻線だけを見るために、回っているモーターが自分で作る電圧は入れていません。"
 
 @style
   lang ja
@@ -36,4 +36,4 @@ pin MCU.OUT  OUT  output
   R2 "keeps it off while starting up"
   L1 "winding of the motor"
   note "Switched on and off quickly, the current of the winding never stops, and settles at a size that goes with the share of time it is on, which the slider of MCU.OUT changes. While it is off, the current keeps flowing round through D1."
-  note "A MOSFET whose threshold is close to 3.3 V is not fully on with the High of an MCU. The voltage a turning motor makes itself is left out here."
+  note "A MOSFET whose threshold is close to 3.3 V is not fully on with the High of an MCU. To show the winding alone, the voltage a turning motor makes itself is left out here."

@@ -13,6 +13,7 @@ pin CTRL.G  G  output  5
   CTRL.G on 0..3.3u every 10u times 40
 
 @show
+  slider CTRL.G 10%..90%
   slider L1 22u..470u
   slider C1 1u..10u
   wave SW OUT L1
@@ -21,7 +22,7 @@ pin CTRL.G  G  output  5
   at 366u
   measure high OUT
   measure swing OUT 360u..400u
-  note "M1 と M2 を交互にオンにすると、SW は 5 V と 0 V を行き来します。L1 と C1 がそれをならすので、OUT にはその平均が出ます。5 V の時間が全体の約 67 % なら、約 3.3 V です。"
+  note "M1 と M2 を交互にオンにすると、SW は 5 V と 0 V を行き来します。L1 と C1 がそれをならすので、OUT にはその平均が出ます。5 V の時間が全体の約 67 % なら、約 3.3 V です。M1 は CTRL.G が Low の間だけオンなので、つまみで High の割合を減らすと OUT は上がります。"
   note "M1 がオンの間は電源が L1 の電流を増やし、M2 がオンの間は L1 に残った電流が M2 を通って流れ続けます。抵抗で電圧を落とすのと違い、捨てる電力がわずかで済みます。"
   note "L1 を小さくすると電流の揺れが、C1 を小さくすると OUT の揺れが大きくなります。"
   note "実際の電源 IC は、OUT の電圧を見ながらオンの割合を変えます。ここでは割合を決めたままにしているので、L1 を小さくすると、動き始めに 3.3 V を大きく超えます。"
@@ -33,7 +34,7 @@ pin CTRL.G  G  output  5
   title Making 3.3 V from 5 V
   zoom "it starts"
   zoom "settled"
-  note "M1 and M2 are on in turn, so SW goes between 5 V and 0 V. L1 and C1 smooth that, and OUT is its average: at 5 V for about 67 % of the time, about 3.3 V."
+  note "M1 and M2 are on in turn, so SW goes between 5 V and 0 V. L1 and C1 smooth that, and OUT is its average: at 5 V for about 67 % of the time, about 3.3 V. M1 is on while CTRL.G is Low, so with less of High, by its slider, OUT rises."
   note "While M1 is on, the supply makes the current in L1 grow. While M2 is on, the current left in L1 goes on flowing through M2. Unlike dropping the voltage over a resistor, this wastes little power."
   note "With a smaller L1 the current swings more, and with a smaller C1 the voltage of OUT does."
   note "A real supply IC watches the voltage of OUT and changes how long M1 is on. Here that is fixed, so with a small L1 OUT goes far over 3.3 V at the start."

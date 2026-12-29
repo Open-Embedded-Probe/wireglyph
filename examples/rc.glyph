@@ -10,6 +10,7 @@ port OUT
   MCU.PWM on 0.2m..0.25m every 0.1m times 78
 
 @show
+  slider MCU.PWM 5%..95%
   slider R1 100..10k
   slider C1 10n..10u
   wave OUT
@@ -17,7 +18,7 @@ port OUT
   zoom 7m..7.5m "揺れの 1 回ずつ"
   at 7.03m "揺れの 1 回ずつ"
   measure swing OUT 6m..8m max 0.15
-  note "端子は High と Low しか出せませんが、速く切り替えて R1 と C1 でならすと、その間の電圧を作れます。半分の時間だけ High なら、3.3 V の半分のあたりです。でも、はじめの値ではまだ大きく揺れています。"
+  note "端子は High と Low しか出せませんが、速く切り替えて R1 と C1 でならすと、その間の電圧を作れます。半分の時間だけ High なら、3.3 V の半分のあたりです。High の割合は、MCU.PWM のつまみで変えられます。でも、はじめの値ではまだ大きく揺れています。"
   note "OUT がすぐに上がらないのは、C1 が R1 を通して少しずつ充電されるからです。「上がっていく所」で見えます。"
   note "C1 か R1 を大きくして、揺れの幅を × から ○ に変えてみてください。大きくしすぎると、今度は落ち着くまでに時間がかかり、6 ms をすぎてもまだ上がり続けて × に戻ります。"
 
@@ -28,6 +29,6 @@ port OUT
   title Turning PWM into a smooth voltage
   zoom "climbing"
   zoom "each swing"
-  note "A pin can only be High or Low, but switched quickly and smoothed by R1 and C1 it makes a voltage in between. High for half of the time gives about half of 3.3 V. With the values it starts with, though, the voltage still swings a lot."
+  note "A pin can only be High or Low, but switched quickly and smoothed by R1 and C1 it makes a voltage in between. High for half of the time gives about half of 3.3 V; the slider of MCU.PWM changes that share. With the values it starts with, though, the voltage still swings a lot."
   note "OUT does not rise at once because C1 is charged little by little through R1. “climbing” shows it."
   note "Make C1 or R1 larger until the swing turns from × to ○. Too large, and the voltage takes so long to settle that it is still climbing after 6 ms: back to ×."

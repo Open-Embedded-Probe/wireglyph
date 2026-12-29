@@ -23,22 +23,35 @@ export function showOf(e: Valued, value: number): string {
   if (kind === "T") return own + (e.chip!.coil ? ` ${showValue(e.chip!.coil, "H")}` : "");
   if (kind === "Q") return `hFE ${own}`;
   if (kind === "NTC" || kind === "LDR") return `${showValue(Number(ohmsAt(e, value).toPrecision(3)), "Ω")} (${own})`;
-  if (e.wave) { const w = waveAt(e, value), unit = UNIT[kind]!; return `${w.middle ? `${showValue(w.middle, unit)} ` : ""}±${showValue(w.top, unit)} ${showValue(w.hz, "Hz")}`; }
+  if (e.wave) { const w = waveAt(e, value), unit = UNIT[kind]!; const share = w.duty === undefined || (w.duty === 0.5 && !e.turn) ? "" : ` ${Math.round(w.duty * 100)} %`;
+    return `${w.middle && w.shape ? `${showValue(w.middle - w.top, unit)}–${showValue(w.middle + w.top, unit)}` : `${w.middle ? `${showValue(w.middle, unit)} ` : ""}±${showValue(w.top, unit)}`} ${showValue(w.hz, "Hz")}${share}`;
+  }
   return (({ M: "Vth ", LED: "Vf ", D: "Vz ", PC: "CTR " } as Record<string, string>)[kind] ?? "") + own + (ohms === null ? "" : ` ${showValue(ohms, "Ω")}`) + (amps === null ? "" : ` (${showValue(amps, "A")})`) + (volts === null ? "" : ` (${showValue(volts, "V")})`);
 }
 export const UNIT: Record<string, string | undefined> = { R: "Ω", C: "F", L: "H", LED: "V", D: "V", Q: "", M: "V", LOAD: "A", VR: "%", REG: "V", PC: "%", V: "V", I: "A", NTC: "°C", LDR: "lx", F: "A", J: "V", T: "" };
 type Valued = Pick<Element, "kind" | "value" | "ohms" | "amps" | "volts" | "wave" | "turn" | "beta" | "p" | "chip">;
 /** What a slider changes of it. */
-export const showTurn = (e: Valued, value: number): string => (e.kind === "VR" ? `${Math.round(value)} %` : e.kind === "T" ? (value < 0.99999 ? `1:${Number((1 / value).toPrecision(3))}` : `${Number(value.toPrecision(3))}:1`) : (e.wave && !e.turn ? "±" : "") + showValue(value, e.turn ?? UNIT[e.kind]!));
+export const showTurn = (e: Valued, value: number): string => (e.kind === "VR" || e.turn === "%" ? `${Math.round(value)} %` : e.kind === "T" ? (value < 0.99999 ? `1:${Number((1 / value).toPrecision(3))}` : `${Number(value.toPrecision(3))}:1`) : (e.wave && !e.turn ? "±" : "") + showValue(value, e.turn ?? UNIT[e.kind]!));
 /** A sine wave as it is with this value in the place of what a slider changes of it. */
-export const waveAt = (e: Valued, value: number): Wave => (e.turn === "Hz" ? { ...e.wave!, hz: value } : { ...e.wave!, top: value });
+export const waveAt = (e: Valued, value: number): Wave => (e.turn === "Hz" ? { ...e.wave!, hz: value } : e.turn === "%" ? { ...e.wave!, duty: value / 100 } : { ...e.wave!, top: value });
+/** What a wave gives `now`. It is in its middle at first and goes up; a square one is at its foot at first, and then goes by a time between two of its edges, `mid`. */
+export function waveOf(w: Wave, now: number, mid: number): number {
+  const share = (t: number) => t - Math.floor(t);
+  if (w.shape === "square") { const at = share(mid * w.hz); return w.middle + (at > 0 && at < w.duty! ? w.top : -w.top); }
+  return w.middle + w.top * (w.shape === "triangle" ? 1 - 4 * Math.abs(share(now * w.hz + 0.25) - 0.5) : Math.sin(2 * Math.PI * w.hz * now));
+}
+/** Where a wave has an edge or a corner before the `end`. */
+export function cornersOf(w: Wave, end: number): number[] {
+  const at = w.shape === "square" ? [0, w.duty!] : w.shape === "triangle" ? [0.25, 0.75] : [];
+  return at.length ? Array.from({ length: Math.ceil(end * w.hz) }, (_, k) => at.map((s) => (k + s) / w.hz)).flat().filter((t) => t > 0 && t < end) : [];
+}
 /** The resistance of a thermistor at this temperature in °C, or of a light sensor at so many lux. */
 export const ohmsAt = (e: Valued, value: number): number => e.ohms! * (e.kind === "NTC" ? Math.exp(e.beta! * (1 / (value + 273.15) - 1 / 298.15)) : (value / LUX) ** -GAMMA);
 /** The light its resistance is given at, and how steeply that goes with it. */
 export const LUX = 10, GAMMA = 0.7;
 
 /** How the values of a slider lie side by side: `of` a value to its place, and back from there. By how many times `from` they are, as a power of ten; what goes evenly, or from nothing, as it is. */
-export const isEven = (e: Valued): boolean => e.kind === "VR" || e.kind === "NTC" || ((e.kind === "V" || e.kind === "I") && e.turn !== "Hz");
+export const isEven = (e: Valued): boolean => e.kind === "VR" || e.kind === "NTC" || e.turn === "%" || ((e.kind === "V" || e.kind === "I") && e.turn !== "Hz");
 export const scaleOf = (e: Valued, from: number, to: number): { long: number; of: (value: number) => number; at: (place: number) => number } =>
   isEven(e) ? { long: to - from, of: (v) => v - from, at: (x) => from + x } : { long: Math.log10(to / from), of: (v) => Math.log10(v / from), at: (x) => from * 10 ** x };
 

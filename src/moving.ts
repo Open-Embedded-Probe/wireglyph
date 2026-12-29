@@ -2,7 +2,7 @@
 import { isPaired, isChip } from "./blocks.ts";
 import { textWidth, type Layout } from "./layout.ts";
 import { holds, measure, oversOf, type Over, reads, valueAt, valueBefore, numberOf } from "./measure.ts";
-import { GND, isTransistor, type Doc, type Element, type Measure } from "./parse.ts";
+import { GND, isTransistor, slidOf, type Doc, type Element, type Measure } from "./parse.ts";
 import { esc, text, type Moment } from "./render.ts";
 import { endOf, isOn, isSteady, MODEL, opensAt, pinId, vddOf, type Run } from "./sim.ts";
 import { isEven, LUX, scaleOf, showOf, showTurn, showValue } from "./value.ts";
@@ -24,8 +24,8 @@ export function startOf(doc: Doc): number {
   if (isSteady(doc)) return 0.5;
   if (doc.show.at) return doc.show.at.t;
   const lead = doc.drives[0];
-  const hz = doc.elements.find((e) => e.wave)?.wave!.hz;
-  if (!lead && hz) { const t = (Math.floor((endOf(doc) * hz) / 2) + 0.25) / hz; if (t < endOf(doc)) return t; } // where it is highest
+  const wave = doc.elements.find((e) => e.wave)?.wave, hz = wave?.hz;
+  if (!lead && hz) { const t = (Math.floor((endOf(doc) * hz) / 2) + (wave?.duty ?? 0.5) / 2) / hz; if (t < endOf(doc)) return t; } // where it is highest
   if (!lead) return endOf(doc) / 2; // it moves by itself, or by an output that lets go
   const open = doc.pins.find((p) => pinId(p) === lead.target)?.kind === "open-drain";
   return open ? lead.on[0]![1] + endOf(doc) * 0.015 : (lead.on[0]![0] + lead.on[0]![1]) / 2;
@@ -282,7 +282,7 @@ const drivenOf = (doc: Doc, l: Layout) => {
 export type Axis = { ticks: [number, string][]; name: string };
 /** Along a slider's values, for what `sweep` works out. */
 export function axisOf(doc: Doc, k: number, W: number): Axis {
-  const { refs, from, to } = doc.show.sliders[k]!, e = doc.elements.find((x) => x.ref === refs[0])!, all: [number, string][] = [], scale = scaleOf(e, from, to), name = `${refs.join(", ")}${e.note ? ` ${e.note}` : ""}`;
+  const { refs, from, to } = doc.show.sliders[k]!, e = slidOf(doc, refs[0]!), all: [number, string][] = [], scale = scaleOf(e, from, to), name = `${refs.join(", ")}${e.note ? ` ${e.note}` : ""}`;
   if (isEven(e)) {
     const step = nice(to - from, Math.floor((W - 12 - X0) / 60));
     for (let v = Math.ceil(from / step - 1e-6) * step; v <= to + step * 1e-6; v += step) all.push([scale.of(v), showTurn(e, Number(v.toPrecision(6)))]);

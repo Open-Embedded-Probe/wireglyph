@@ -85,6 +85,7 @@ From the first line that begins with `@` on, the text is about what moves, what 
 | `T1 A B C D 10:1 1m` | Transformer: both ends of its first coil, then both ends of its second. `A` and `C` are the ends that go the same way, and have a dot in the picture. The values are the ratio of turns and the inductance of the first coil, which can be left out |
 | `V1 A B 5V` | Voltage source, + first. For what is no supply of the whole circuit, or is to be changed by a slider |
 | `V1 A B 1.65V ±1V 1kHz` | A sine wave: the voltage in the middle, how far it goes to either side, how often. Without the first it goes around 0 V. A resistance inside can follow, as in `V1 A B ±9V 50Hz 1` |
+| `V1 A B 0V..5V 1kHz square 30%` | A square wave: its lower and its higher voltage, how often, and for what share of the time it is at the higher one. Without that, 50 %. With `triangle`, a triangle wave. `±1V 1kHz square` is understood too |
 | `BAT1 A B 3V 10` | Battery, + first: its voltage and the resistance inside |
 | `I1 A B 1mA` | Current source: the current goes through it from the first net to the second. It takes a sine wave too, as in `I1 A B 2mA ±1mA 1kHz` |
 | `NTC1 A B 10k 25C B3950` | Thermistor: its resistance at 25 °C, how warm it is, and its B constant. Without the last two, 25 °C and 3950 |
@@ -138,7 +139,8 @@ A voltage is told even if it is over for an instant. A current or heat is not to
 
 | Line | Meaning |
 |---|---|
-| `slider R1 1k..100k` | A slider for a value. `slider R1 R2 1k..100k` moves both together. For a potentiometer it is the place of the wiper, as in `slider VR1 0%..100%`, for an optocoupler its CTR, for a regulator its voltage. For a voltage source it is the voltage, as in `slider V1 0V..5V`, or, for a sine wave, how far it goes or how often, as in `slider V1 100Hz..10kHz`. A thermistor goes by its temperature, as in `slider NTC1 0C..60C`, and a light sensor by its light, as in `slider LDR1 1lx..1000lx` |
+| `slider R1 1k..100k` | A slider for a value. `slider R1 R2 1k..100k` moves both together. For a potentiometer it is the place of the wiper, as in `slider VR1 0%..100%`, for an optocoupler its CTR, for a regulator its voltage. For a voltage source it is the voltage, as in `slider V1 0V..5V`, or, for a sine wave, how far it goes or how often, as in `slider V1 100Hz..10kHz`. A square wave can also have its share of time changed, as in `slider V1 10%..90%`. A thermistor goes by its temperature, as in `slider NTC1 0C..60C`, and a light sensor by its light, as in `slider LDR1 1lx..1000lx` |
+| `slider MCU.PWM 10%..90%` | A slider for what share of the time a pin with an `every` is on (its duty cycle) |
 | `toggle C1` | Takes a component out and puts it back |
 | `wave BTN R1 MCU.SDA` | Waves: the voltage from a net to GND, the current of an element, the High and Low an `input` or `open-drain` pin reads, the current of an `output`. Without this line, all nets; with no pin named, the readings of all inputs |
 | `zoom 4m..8m "pressed"` | A part of the time to look at closer. It is marked, with its name, over the waves |
@@ -207,7 +209,7 @@ Components are worked out with simple models, so expect differences from real on
 - Resistors, capacitors and coils must have values in a circuit that moves. The rest have defaults: 50 Ω for an `output` or `open-drain`, 2 V at 20 mA for an LED, the middle for a potentiometer, hFE 100, for a MOSFET a threshold of 1.5 V and 0.1 Ω when on, for a JFET 2 V to stop it and 5 mA with its gate at the voltage of its source, and 10 H for a transformer.
 - A closed switch is 1 Ω. A changeover switch never touches both of its ends at once. With `bounce` it is on its way for 1 ms, touching neither, and bounces only where it arrives.
 - A Schottky diode has a Vf of about 0.3 V at 10 mA.
-- A voltage source with no resistance given has 0.01 Ω. A current source gives its current up to 60 V. A sine wave begins in its middle, going up.
+- A voltage source with no resistance given has 0.01 Ω. A current source gives its current up to 60 V. A sine or a triangle wave begins in its middle, going up; a square one at its foot, about to go up.
 - A light sensor has a fifth of its resistance with ten times the light (γ = 0.7).
 - A fuse takes 0.1 V at the current it is made for. Over that it gets its red mark, but it does not blow.
 - The voltage of a Zener diode is the one at 5 mA backwards. With a tenth of the current it is about 0.2 V less.
@@ -265,6 +267,7 @@ Before a picture is given out, the connections are read back from the lines as d
 | An RC filter and the frequency | [filter.glyph](examples/filter.glyph) | [SVG](examples/filter.en.svg) |
 | A filter of the second order with an op-amp | [filter-op.glyph](examples/filter-op.glyph) | [SVG](examples/filter-op.en.svg) |
 | The small signal of a microphone | [microphone.glyph](examples/microphone.glyph) | [SVG](examples/microphone.en.svg) |
+| PWM from a triangle wave | [pwm-make.glyph](examples/pwm-make.glyph) | [SVG](examples/pwm-make.en.svg) |
 | A weak signal and a JFET | [jfet-amplify.glyph](examples/jfet-amplify.glyph) | [SVG](examples/jfet-amplify.en.svg) |
 | A large current from a small one | [push-pull.glyph](examples/push-pull.glyph) | [SVG](examples/push-pull.en.svg) |
 | A large current without distortion | [push-pull-op.glyph](examples/push-pull-op.glyph) | [SVG](examples/push-pull-op.en.svg) |

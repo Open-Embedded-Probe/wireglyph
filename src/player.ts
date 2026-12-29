@@ -1,7 +1,7 @@
 // The page that moves: its sliders, and drawing again what they change. Runs in the browser.
 import { layout } from "./layout.ts";
 import { alertsOf, assumedOf, axisOf, joinedOf, momentOf, nice, readersOf, resultsOf, startOf, STRIP, stripOf, timeAt, timeText, wavesOf, windowOf, type Window } from "./moving.ts";
-import { parse } from "./parse.ts";
+import { parse, slidOf } from "./parse.ts";
 import { frame, picture, type RenderOptions, symbolsOf, type Symbols } from "./render.ts";
 import { endOf, isSteady, simulate, sweep, type Run } from "./sim.ts";
 import { isEven, scaleOf, showOf, showTurn } from "./value.ts";
@@ -26,9 +26,9 @@ function show(lang: Lang, kept?: Kept): Shown {
   document.title = doc.title || "Circuit";
   document.querySelector("h1")!.textContent = doc.title;
   const sliders = doc.show.sliders.map((s) => {
-    const e = doc.elements.find((x) => x.ref === s.refs[0])!, steps: number[] = [], first = e.value ?? s.from;
+    const e = slidOf(doc, s.refs[0]!), steps: number[] = [], first = e.value ?? s.from;
     const near = (a: number, b: number) => Math.abs(a - b) <= 1e-6 * Math.max(Math.abs(a), Math.abs(b));
-    if (e.kind === "VR") for (let v = Math.ceil(s.from); v <= s.to; v++) steps.push(v);
+    if (e.kind === "VR" || e.turn === "%") for (let v = Math.ceil(s.from); v <= s.to; v++) steps.push(v);
     else if (isEven(e)) { const step = nice(s.to - s.from, 60); for (let k = Math.ceil(s.from / step - 1e-6); k * step <= s.to + step * 1e-6; k++) steps.push(Number((k * step).toPrecision(6))); }
     else for (let d = Math.floor(Math.log10(s.from)) - 1; d <= Math.log10(s.to); d++) for (const m of E12) { const v = Number(`${m}e${d}`); if (v >= s.from * 0.9999 && v <= s.to * 1.0001) steps.push(v); }
     for (const v of [s.from, s.to, first]) if (!steps.some((w) => near(w, v))) steps.push(v);

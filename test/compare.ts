@@ -8,8 +8,8 @@ import { join } from "node:path";
 import { promisify } from "node:util";
 import "../src/languages.ts";
 import { measure, valueAt } from "../src/measure.ts";
-import { GND, isSteady, parse, type Doc, type Element } from "../src/parse.ts";
-import { ohmsAt, waveAt } from "../src/value.ts";
+import { drivesAt, GND, isSteady, parse, type Doc, type Element, type Wave } from "../src/parse.ts";
+import { cornersOf, ohmsAt, waveAt } from "../src/value.ts";
 import { changes, contacts, endOf, MODEL, pinId, simulate, vddOf, type Run } from "../src/sim.ts";
 
 const VT = 0.02585, CELSIUS = VT / 8.617333262e-5 - 273.15; // the temperature that VT is of
@@ -17,9 +17,11 @@ type Netlist = { lines: string[]; asked: [name: string, vector: string, isNet: b
 
 /** The same circuit with the same models. Outputs and switches take a ten-millionth of the time to change; gently, a hundred-thousandth, with coarser limits and no breakdown. */
 function netlist(doc: Doc, values: Map<string, number>, out: Set<string>, gently: boolean): Netlist {
+  doc = { ...doc, drives: drivesAt(doc, values) };
   const end = endOf(doc), vdd = vddOf(doc), lines: string[] = [], models: string[] = [], asked: Netlist["asked"] = [];
   const nets = [...new Set([...doc.elements.flatMap((e) => e.nets), ...doc.pins.map((p) => p.net), ...doc.ports.keys()])].filter((n) => n !== GND);
   const N = (net: string) => (net === GND ? "0" : `n${nets.indexOf(net)}`);
+  const corners = (w: Wave) => `PWL(${w.shape === "square" ? `0 ${w.middle - w.top} ` : `0 ${w.middle} `}${(w.shape === "square" ? [0, ...cornersOf(w, end)] : cornersOf(w, end + 1 / w.hz)).flatMap((t, k) => { const [one, other] = k % 2 ? [w.middle + w.top, w.middle - w.top] : [w.middle - w.top, w.middle + w.top]; return w.shape === "square" ? [t + end * 1e-9, one, t + end * 1e-7, other] : [t, other]; }).join(" ")})`;
   const source = (name: string, high: number, all = doc.drives, how = changes) => {
     const d = all.find((d) => d.target === name), points: [number, number][] = [[0, 0]];
     for (const [t, on] of d ? how(d).filter((c) => c[0] < end) : []) {
@@ -74,7 +76,7 @@ function netlist(doc: Doc, values: Map<string, number>, out: Set<string>, gently
       case "NTC": case "LDR": lines.push(`R${k} ${a} ${q} ${ohmsAt(e, v!)}`); break;
       case "F": lines.push(`R${k} ${a} ${q} ${MODEL.fuseVolts / e.value!}`); break;
       case "V": case "I": {
-        const w = e.wave && waveAt(e, v!), of = w ? `SIN(${w.middle} ${w.top} ${w.hz})` : `${v}`, most = w ? Math.abs(w.middle) + w.top : v!;
+        const w = e.wave && waveAt(e, v!), of = w ? w.shape ? corners(w) : `SIN(${w.middle} ${w.top} ${w.hz})` : `${v}`, most = w ? Math.abs(w.middle) + w.top : v!;
         if (e.kind === "V") lines.push(`V${k} ${a} b${k} ${of}`, `R${k} b${k} ${q} ${e.ohms || MODEL.sourceOhms}`);
         else lines.push(`I${k} ${a} ${q} ${of}`, `Bi${k} ${a} ${q} I=${most}*(exp(min((v(${a})-v(${q})-${MODEL.sourceVolts})/0.1,30))-exp(min((v(${q})-v(${a})-${MODEL.sourceVolts})/0.1,30)))`);
         break;

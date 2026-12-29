@@ -13,6 +13,7 @@ pin MCU.PWM  G  output
   MCU.PWM on 2u..5u every 10u times 100
 
 @show
+  slider MCU.PWM 10%..50%
   slider R1 100..1k
   slider C1 220n..1u
   wave D VOUT T1 D1
@@ -21,7 +22,7 @@ pin MCU.PWM  G  output
   measure high D
   note "M1 がオンの間、T1 の 1 次側のコイルに流れる電流が増えていきます。この時 S はマイナスなので、D1 は電流を通しません。エネルギーはコイルにたまるだけです。"
   note "M1 がオフになると、コイルは電流を流し続けようとします。1 次側にはもう道がないので、電流は 2 次側へ移り、D1 を通って C1 を充電します。これがフライバックという方式です。"
-  note "1 回に運ぶエネルギーは決まっています。R1 を大きくすると使う分が減り、その分 VOUT が上がります。実際の電源は、VOUT を見てオンの時間を変え、電圧をそろえます。"
+  note "1 回に運ぶエネルギーは決まっています。R1 を大きくすると使う分が減り、その分 VOUT が上がります。MCU.PWM のつまみでオンの時間を延ばしても上がります。実際の電源は、VOUT を見てオンの時間を変え、電圧をそろえます。"
   note "オフになった時、D は電源の 5 V より高くなります。VOUT が巻数の比で 1 次側に戻って足されるためです。M1 には、これに耐えるものを選びます。"
 
 @style
@@ -33,5 +34,5 @@ pin MCU.PWM  G  output
   zoom "settled"
   note "While M1 is on, the current in the first coil of T1 grows. S is negative then, so D1 lets nothing through, and the energy is only stored in the coil."
   note "When M1 goes off, the coil wants its current to go on. There is no way left for it in the first coil, so it moves to the second one and charges C1 through D1. This is called a flyback converter."
-  note "Each turn carries the same energy. With a larger R1 less of it is used, and VOUT rises. A real supply watches VOUT and changes the time M1 is on to keep it the same."
+  note "Each turn carries the same energy. With a larger R1 less of it is used, and VOUT rises. It also rises with M1 on for longer, by the slider of MCU.PWM. A real supply watches VOUT and changes the time M1 is on to keep it the same."
   note "When M1 goes off, D goes higher than the 5 V of the supply, because VOUT comes back through the turns of the coils and is added to it. M1 has to stand that."

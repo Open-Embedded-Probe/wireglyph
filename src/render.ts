@@ -47,7 +47,7 @@ function symbol(e: Placed["el"], of: Symbols, m: Moment, lies: boolean): string[
     // a wave lies the same way whichever way its symbol is turned
     case "V": case "I": {
       if (e.form === "battery") return [path(lead, "M0 -30V-4M0 4V30"), path(s, `M-14 -4H14M5 -11H12M8.5 -14.5V-7.5`), `<path class="${si}" d="M-7 2.5H7V6H-7Z"/>`];
-      const wave = e.wave ? [path(s, lies ? "M0 -8C-7 -8 -7 0 0 0S7 8 0 8" : "M-8 0C-8 -7 0 -7 0 0S8 7 8 0")] : [], round = `<circle class="${s}" cy="0" r="13"/>`, inside = of === "iec" || !!e.wave;
+      const wave = e.wave ? [path(s, ({ square: ["M5 -8H-5V0H5V8H-5", "M-8 5V-5H0V5H8V-5"], triangle: ["M0 -8L-5 -4L5 4L0 8", "M-8 0L-4 -5L4 5L8 0"], sine: ["M0 -8C-7 -8 -7 0 0 0S7 8 0 8", "M-8 0C-8 -7 0 -7 0 0S8 7 8 0"] } as const)[e.wave.shape ?? "sine"][lies ? 0 : 1])] : [], round = `<circle class="${s}" cy="0" r="13"/>`, inside = of === "iec" || !!e.wave;
       if (e.kind === "V") return [path(lead, of === "iec" && !e.wave ? "M0 -30V30" : "M0 -30V-13M0 13V30"), round, ...wave, path(s, inside ? "M5 -21H12M8.5 -24.5V-17.5" : `M-3.5 -6H3.5M0 -9.5V-2.5${lies ? "M0 3V10" : "M-3.5 6.5H3.5"}`)];
       const tip = `<path class="${si}" d="${inside ? "M0 27l-5 -9h10Z" : "M0 9l-5 -9h10Z"}"/>`; // the way a positive current goes
       return [path(lead, "M0 -30V-13M0 13V30"), round, ...wave, ...(e.wave ? [] : [path(s, of === "iec" ? "M-13 0H13" : "M0 -9V0")]), tip];

@@ -88,6 +88,7 @@ pin MCU.IN  BTN  input
 | `T1 A B C D 10:1 1m` | トランス。1 つ目のコイルの両端、2 つ目のコイルの両端の順。`A` と `C` が同じ向きの端で、図では点が付きます。値は巻数の比と、1 つ目のコイルのインダクタンス。インダクタンスは書かなくてもかまいません |
 | `V1 A B 5V` | 電圧源。＋の側が先。回路全体の電源ではない電圧や、つまみで変えたい電圧に使います |
 | `V1 A B 1.65V ±1V 1kHz` | 正弦波。真ん中の電圧、上下に振れる大きさ、周波数の順。真ん中を書かないと 0 V。`V1 A B ±9V 50Hz 1` のように、内部抵抗も書けます |
+| `V1 A B 0V..5V 1kHz square 30%` | 矩形波。低い方と高い方の電圧、周波数、高い時間の割合の順。割合を書かないと 50 %。`triangle` なら三角波。`±1V 1kHz square` のようにも書けます |
 | `BAT1 A B 3V 10` | 電池。＋の側が先。値は電圧と内部抵抗 |
 | `I1 A B 1mA` | 電流源。初めに書いた側から入り、後の側へ出る電流。`I1 A B 2mA ±1mA 1kHz` のように正弦波にもできます |
 | `NTC1 A B 10k 25C B3950` | サーミスター。25 ℃での抵抗、今の温度、B 定数。後の 2 つを書かないと 25 ℃と 3950 |
@@ -141,7 +142,8 @@ pin MCU.IN  BTN  input
 
 | 書き方 | 意味 |
 |---|---|
-| `slider R1 1k..100k` | 値を変えるつまみ。`slider R1 R2 1k..100k` なら一緒に動きます。ボリュームは `slider VR1 0%..100%` のように位置を、フォトカプラは CTR を、レギュレーターは電圧を変えます。電圧源は `slider V1 0V..5V` のように電圧を、正弦波なら振れる大きさか、`slider V1 100Hz..10kHz` のように周波数を変えます。サーミスターは `slider NTC1 0C..60C` のように温度を、光センサーは `slider LDR1 1lx..1000lx` のように明るさを変えます |
+| `slider R1 1k..100k` | 値を変えるつまみ。`slider R1 R2 1k..100k` なら一緒に動きます。ボリュームは `slider VR1 0%..100%` のように位置を、フォトカプラは CTR を、レギュレーターは電圧を変えます。電圧源は `slider V1 0V..5V` のように電圧を、正弦波なら振れる大きさか、`slider V1 100Hz..10kHz` のように周波数を変えます。矩形波は `slider V1 10%..90%` のように高い時間の割合も変えられます。サーミスターは `slider NTC1 0C..60C` のように温度を、光センサーは `slider LDR1 1lx..1000lx` のように明るさを変えます |
+| `slider MCU.PWM 10%..90%` | `every` でくり返す端子の、オンの割合（デューティ比）を変えるつまみ |
 | `toggle C1` | 部品の有無を切り替えます |
 | `wave BTN R1 MCU.SDA` | 波形。線は GND から見た電圧、部品は電流、`input` と `open-drain` の端子は読んだ High と Low、`output` の端子は電流。ないときは全部の線。端子を書かないと、入力の読みは全部出ます |
 | `zoom 4m..8m "押した所"` | 大きく見られる所。全体の波形の上に、色と名前で出ます |
@@ -210,7 +212,7 @@ pin MCU.IN  BTN  input
 - 抵抗、コンデンサー、コイルの値は、動く回路では必ず書きます。ほかは書かなければ、出力と `open-drain` の抵抗は 50 Ω、LED は 2 V（20 mA の時）、ボリュームの位置は 50 %、hFE は 100、MOSFET のしきい値は 1.5 V、オンの抵抗は 0.1 Ω、JFET が止まる電圧は 2 V、ゲートとソースが同じ電圧の時の電流は 5 mA、トランスのインダクタンスは 10 H です。
 - 閉じたスイッチは 1 Ω です。切り替えスイッチは、両方の端に同時には触れません。`bounce` を付けると、1 ms の間どちらにも触れずに動き、着いた側だけではね返ります。
 - ショットキーダイオードの Vf は、10 mA で約 0.3 V です。
-- 内部抵抗を書かない電圧源は 0.01 Ω です。電流源が電流を流せるのは 60 V までです。正弦波は、真ん中から上がる所で始まります。
+- 内部抵抗を書かない電圧源は 0.01 Ω です。電流源が電流を流せるのは 60 V までです。正弦波と三角波は真ん中から上がる所で、矩形波は低い所から上がる瞬間に始まります。
 - 光センサーの抵抗は、明るさが 10 倍になると約 5 分の 1 になります（γ = 0.7）。
 - ヒューズは、定格の電流で 0.1 V 落ちます。定格を超えると赤い印が付きますが、切れはしません。
 - ツェナーダイオードの電圧は、逆向きに 5 mA 流した時の値です。電流が 10 分の 1 になると、約 0.2 V 下がります。
@@ -268,6 +270,7 @@ pin MCU.IN  BTN  input
 | 周波数で変わる RC フィルター | [filter.glyph](examples/filter.glyph) | [SVG](examples/filter.svg) |
 | オペアンプを使う 2 次のフィルター | [filter-op.glyph](examples/filter-op.glyph) | [SVG](examples/filter-op.svg) |
 | マイクの小さな信号を増幅して読む | [microphone.glyph](examples/microphone.glyph) | [SVG](examples/microphone.svg) |
+| 三角波から PWM を作る | [pwm-make.glyph](examples/pwm-make.glyph) | [SVG](examples/pwm-make.svg) |
 | 弱い信号を減らさずに受け取る | [jfet-amplify.glyph](examples/jfet-amplify.glyph) | [SVG](examples/jfet-amplify.svg) |
 | 小さな信号で大きな電流を出す | [push-pull.glyph](examples/push-pull.glyph) | [SVG](examples/push-pull.svg) |
 | 大きな電流でも信号を崩さない | [push-pull-op.glyph](examples/push-pull-op.glyph) | [SVG](examples/push-pull-op.svg) |

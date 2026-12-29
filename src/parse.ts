@@ -22,10 +22,10 @@ export type Limits = { A?: number; V?: number; W?: number };
 export type PinLimits = Limits & { high?: number; low?: number };
 /** A part with pins: its supply, and the most that each of its pins can stand. */
 export type Part = { volts: number | null; max: PinLimits; line: number };
-/** What a source gives as time goes on: a sine wave `top` over and under its `middle`. */
-export type Wave = { middle: number; top: number; hz: number };
-/** `form`: a kind of its kind, which looks different or behaves so: a Schottky diode, a capacitor with a + end, a battery. `turn`: "Hz" where a slider changes how often a wave goes round, not how high. `beta`: how steeply a thermistor goes with the temperature, in K. */
-export type Element = { ref: string; kind: Kind; nets: [string, string, ...string[]]; value: number | null; ohms: number | null; amps: number | null; volts: number | null; max: Limits; assumed: boolean; p: boolean; form?: "schottky" | "polar" | "battery" | "spdt"; wave?: Wave; turn?: "Hz"; beta?: number; chip?: Chip; /** Set by the layout alone. */ block?: Block; note: string; line: number };
+/** What a source gives as time goes on: a sine wave `top` over and under its `middle`, or one of another shape. `duty`: for what share of the time a square one is at its top. */
+export type Wave = { middle: number; top: number; hz: number; shape?: "square" | "triangle"; duty?: number };
+/** `form`: a kind of its kind, which looks different or behaves so: a Schottky diode, a capacitor with a + end, a battery. `turn`: "Hz" where a slider changes how often a wave goes round, not how high, "%" where it changes the `duty` of a square one. `beta`: how steeply a thermistor goes with the temperature, in K. */
+export type Element = { ref: string; kind: Kind; nets: [string, string, ...string[]]; value: number | null; ohms: number | null; amps: number | null; volts: number | null; max: Limits; assumed: boolean; p: boolean; form?: "schottky" | "polar" | "battery" | "spdt"; wave?: Wave; turn?: "Hz" | "%"; beta?: number; chip?: Chip; /** Set by the layout alone. */ block?: Block; note: string; line: number };
 export const isTransistor = (e: Element): boolean => e.kind === "Q" || e.kind === "M" || e.kind === "J";
 /** What is drawn at the foot of the circuit: ground, or a supply under it. */
 export const isLow = (doc: Doc, net: string): boolean => net === GND || (doc.power.get(net) ?? 0) < 0;
@@ -35,7 +35,7 @@ export const endsOf = (e: Element): [string, string] => [e.nets[0], e.nets[2] ??
 export type Pin = { part: string; name: string; net: string; kind: PinKind; ohms: number | null; volts: number | null; /** Of an analog pin: how long its number is. */ bits?: number; note: string; line: number };
 export type Hint = { target: string; label: boolean; side?: "left" | "right"; shift?: [number, number]; line: number };
 /** When something is on: a switch closed, an open drain pulling, an output or a port High. */
-export type Drive = { target: string; on: [number, number][]; bounce: boolean; line: number };
+export type Drive = { target: string; on: [number, number][]; bounce: boolean; line: number; /** Where it is one time over and over: how often. */ every?: { period: number; times: number } };
 export type Measure = { what: "rise" | "low" | "high" | "swing" | "falls" | "settle" | "current"; of: string; from?: string; /** The time it is looked at in. */ within?: { from: number; to: number }; limit?: { kind: "max" | "min" | "is"; value: number }; caption: string; line: number };
 export type Show = { sliders: { refs: string[]; from: number; to: number; line: number }[]; toggles: { ref: string; line: number }[]; waves: { name: string; line: number }[]; zooms: { name: string; from: number; to: number; line: number }[]; measures: Measure[]; notes: string[]; /** The time a page opens at and a still picture shows, and the zoom. */ at: { t: number; name?: string; zoom?: number; line: number } | null };
 export type Diagnostic = { line: number; severity: "error" | "warning"; message: string };
@@ -257,11 +257,21 @@ export function parse(source: string, lang?: Lang): Doc {
       }
       if (kind === "V" || kind === "I") {
         // what a sine wave goes up and down by, and how often, after what it does so around; and the resistance inside a battery
+        let under = false;
         const unit = UNIT[kind]!, take = (is: RegExp, unit: string) => { const at = values.findIndex((t) => is.test(t)); return at < 0 ? undefined : parseValue(values.splice(at, 1)[0]!.replace(/^(±|\+-)/, ""), unit); };
+        const shape = (["square", "triangle"] as const).find((s) => values.includes(s)), duty = shape === "square" ? take(/%$/, "%") : undefined, ends = values.find((t) => t.includes(".."));
+        if (shape) values.splice(values.indexOf(shape), 1);
+        if (ends) { // from here to there is so much around its middle
+          const [low, high, more] = values.splice(values.indexOf(ends), 1)[0]!.split("..").map((t) => { const v = parseValue(t.replace(/^-/, ""), unit); return v !== null && t.startsWith("-") ? -v : v; });
+          if (low == null || high == null || more !== undefined || low >= high) return error(`${ends} is not from one ${kind === "V" ? "voltage" : "current"} up to another, such as ${kind === "V" ? "0V..5V" : "0A..1mA"}`);
+          values.push(`±${(high - low) / 2}${unit}`, `${Math.abs(high + low) / 2}${unit}`);
+          if (high + low < 0) under = true;
+        }
         const hz = take(/Hz$/, "Hz"), top = take(/^(±|\+-)/, unit), middle = take(new RegExp(`${unit}$`), unit);
-        ohms = (kind === "V" && values.length ? take(/^/, "Ω") : undefined) ?? null;
-        if ([hz, top, middle].includes(null) || hz === 0 || top === 0 || (hz === undefined) !== (top === undefined) || (middle ?? top) === undefined || values.length) return error(`${head} needs the ${kind === "V" ? "voltage" : "current"} it gives, such as ${kind === "V" ? "3V, and may have a resistance, such as 3V 10" : "1mA"}, or a sine wave, such as ${kind === "V" ? "±1V 1kHz or 1.65V ±1V 1kHz" : "±1mA 1kHz or 2mA ±1mA 1kHz"}`);
-        if (hz && top) { wave = { middle: middle ?? 0, top, hz }; value = top; } else value = middle!;
+        const inside = kind === "V" && values.length ? take(/^/, "Ω") : undefined;
+        ohms = inside ?? null;
+        if ([hz, top, middle, inside].includes(null) || hz === 0 || top === 0 || (hz === undefined) !== (top === undefined) || (middle ?? top) === undefined || (shape && !hz) || duty === null || (duty !== undefined && (duty <= 0 || duty >= 100)) || values.length) return error(`${head} needs the ${kind === "V" ? "voltage" : "current"} it gives, such as ${kind === "V" ? "3V, and may have a resistance, such as 3V 10" : "1mA"}, or a wave, such as ${kind === "V" ? "±1V 1kHz, 1.65V ±1V 1kHz or 0V..5V 1kHz square 30%" : "±1mA 1kHz or 0A..2mA 1kHz square"}`);
+        if (hz && top) { wave = { middle: (under ? -1 : 1) * (middle ?? 0), top, hz, ...(shape && { shape }), ...(shape === "square" && { duty: (duty ?? 50) / 100 }) }; value = top; } else value = middle!;
       }
       if (kind === "NTC" || kind === "LDR") {
         const at = values.findIndex((t) => /C$|lx$/.test(t)), b = values.findIndex((t) => /^B\d+$/.test(t));
@@ -383,7 +393,7 @@ function readDrive(doc: Doc, line: number, w: string[], say: Say): void {
   const was = all.find((d) => d.target === w[0]), both = [...(was?.on ?? []), ...sorted].sort((a, b) => a[0] - b[0]);
   if (both.some((r, i) => i && r[0] < both[i - 1]![1])) return say("warning", was && !sorted.some((r, i) => i && r[0] < sorted[i - 1]![1]) ? `these times overlap those of ${w[0]} on line ${was.line}: passed over` : "these times overlap: passed over");
   if (was && was.bounce !== bounce) return say("warning", `${w[0]} bounces in all of its lines or in none: passed over`);
-  if (was) was.on = both; else all.push({ target: w[0]!, on: both, bounce, line });
+  if (was) { was.on = both; delete was.every; } else all.push({ target: w[0]!, on: both, bounce, line, ...(again && on.length === times && { every: { period: period!, times } }) });
 }
 function readShow(doc: Doc, line: number, w: string[], notes: string[], say: Say): void {
   const { show } = doc, unitOf = (ref: string) => { const e = doc.elements.find((e) => e.ref === ref); return !e || e.form === "spdt" || (e.kind === "D" && e.value === null) ? undefined : UNIT[e.kind]; };
@@ -399,10 +409,18 @@ function readShow(doc: Doc, line: number, w: string[], notes: string[], say: Say
     if (r) { show.zooms.push({ name: notes[0], from: r[0], to: r[1], line }); return; }
   }
   if (w[0] === "slider" && w.length >= 3) {
+    // for what share of its time a pin that goes on and off over and over is on
+    const share = /%$/.test(w.at(-1)!) && range(w.at(-1)!, "%"), pulsed = w.slice(1, -1);
+    if (share && share[1] <= 100 && pulsed.some((n) => n.includes("."))) { show.sliders.push({ refs: pulsed, from: share[0], to: share[1], line }); return; }
     const refs = w.slice(1, -1), of = refs.map((n) => doc.elements.find((e) => e.ref === n)), kind = of[0]?.kind, waves = of.every((e) => e?.wave) && /Hz$/.test(w.at(-1)!) && range(w.at(-1)!, "Hz");
     if (waves && waves[0] > 0 && of.every((e) => !show.sliders.some((s) => s.refs.includes(e!.ref)))) {
       for (const e of of) { e!.turn = "Hz"; e!.value = e!.wave!.hz; }
       show.sliders.push({ refs, from: waves[0], to: waves[1], line });
+      return;
+    }
+    if (share && share[1] <= 100 && of.every((e) => e?.wave?.shape === "square") && of.every((e) => !show.sliders.some((s) => s.refs.includes(e!.ref)))) {
+      for (const e of of) { e!.turn = "%"; e!.value = e!.wave!.duty! * 100; }
+      show.sliders.push({ refs, from: share[0], to: share[1], line });
       return;
     }
     const unit = of.some((e) => e?.turn) ? undefined : unitOf(refs[0]!), r = unit !== undefined && refs.every((n) => unitOf(n) === unit) && range(w.at(-1)!, unit);
@@ -420,6 +438,14 @@ function readShow(doc: Doc, line: number, w: string[], notes: string[], say: Say
   }
   say("warning", 'a line here is slider NAME ... FROM..TO, toggle NAME, wave NAME ..., zoom FROM..TO "NAME", at TIME ["ZOOM"], note "TEXT", or measure rise|low|high|falls|current NAME, swing NET [FROM..TO], settle NAME PART.PIN, with max, min or is VALUE: passed over');
 }
+/** What a slider changes: an element, or for what share of the time a pin is on. */
+export const slidOf = (doc: Doc, ref: string): Element => doc.elements.find((e) => e.ref === ref) ?? { ref, kind: "SW", nets: ["", ""], value: dutyOf(doc.drives.find((d) => d.target === ref)!), ohms: null, amps: null, volts: null, max: {}, assumed: false, p: false, turn: "%", note: doc.pins.find((p) => `${p.part}.${p.name}` === ref)?.note ?? "", line: 0 };
+const dutyOf = ({ on, every }: Drive): number => Number((((on[0]![1] - on[0]![0]) / every!.period) * 100).toPrecision(6));
+/** What is driven, with those that a slider changes as it has them. */
+export const drivesAt = (doc: Doc, values: ReadonlyMap<string, number>): Drive[] => doc.drives.map((d) => {
+  const share = d.every && values.get(d.target);
+  return share === undefined || share === dutyOf(d) ? d : { ...d, on: d.on.map(([from]) => [from, from + (d.every!.period * share) / 100]) };
+});
 /** One whose kind word says which way its current goes. */
 const isGated = (kind: Kind): boolean => kind === "Q" || kind === "M" || kind === "J";
 /** An op-amp, a gate, a regulator, an optocoupler or a transformer: its nets, then its values and words. */
@@ -477,6 +503,7 @@ function checkMoving(doc: Doc): void {
   const { at } = doc.show, which = doc.show.zooms.findIndex((z) => z.name === at?.name), zoomed = at?.name ? doc.show.zooms[which] : undefined;
   if (at) doc.show.at = keep([at], () => (at.name && !zoomed ? `there is no zoom "${at.name}"` : zoomed && (at.t < zoomed.from || at.t > zoomed.to) ? "this time is not in that zoom" : !isSteady(doc) && at.t > endOf(doc) ? "this time is after the end" : null))[0] ?? null;
   if (doc.show.at && zoomed) doc.show.at.zoom = which;
+  doc.show.sliders = keep(doc.show.sliders, (s) => { const no = s.refs.find((n) => n.includes(".") ? !doc.drives.some((d) => d.target === n && d.every) : !isRef(n)); return no === undefined ? null : `${no} does not go on once every so often, as in ${no} on 0..3u every 10u times 100`; });
   doc.show.toggles = keep(doc.show.toggles, (v) => (isRef(v.ref) ? null : `there is no ${v.ref}`));
   doc.show.waves = keep(doc.show.waves, (v) => (nets.has(v.name) || isRef(v.name) || (pin(v.name) && !["power", "analog"].includes(pin(v.name)!.kind)) ? null : pin(v.name) ? (pin(v.name)!.kind === "analog" ? `${v.name} reads the voltage of ${pin(v.name)!.net}: that is the wave to ask for` : `${v.name} is a power pin: it reads nothing`) : `there is no ${v.name}`));
   doc.show.measures = keep(doc.show.measures, (m) => {

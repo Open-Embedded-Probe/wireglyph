@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { connectionsHold } from "../src/check.ts";
 import { layout } from "../src/layout.ts";
 import { valueAt } from "../src/measure.ts";
-import { endOf, parse } from "../src/parse.ts";
+import { endOf, parse, slidOf } from "../src/parse.ts";
 import { render } from "../src/render.ts";
 import { contacts, doubts, isOn, MODEL, simulate, sweep, type Run } from "../src/sim.ts";
 import { ohmsAt, showOf } from "../src/value.ts";
@@ -154,4 +154,25 @@ test("a supply under ground is drawn at the foot, and op-amps go down to it", ()
   const top = run("power VCC 5\npower VEE -5\nV1 IN GND ±1V 100Hz\nOP1 OUT IN N\nR1 N GND 1k\nR2 OUT N 9k\nR3 OUT GND 1k");
   near(Math.max(...top.v.get("OUT")!), 5, 0.02); near(Math.min(...top.v.get("OUT")!), -5, 0.02);
   assert.deepEqual([errors("power VEE -x\nR1 VEE GND 1k")[0]], ["1 error power VEE needs a voltage, such as 3.3 or -5"]);
+});
+
+test("square and triangle waves have their edges and corners where they belong", () => {
+  const r = run("V1 S GND 0V..5V 1kHz square 30%\nR1 S GND 1k\nV2 T GND ±2V 500Hz triangle\nR2 T GND 1k\nV3 U GND -3V..-1V 1kHz square\nR3 U GND 1k\nI1 GND W 0A..2mA 1kHz square\nR4 W GND 1k\n@drive\ntime 4m");
+  for (const [net, ms, volts] of [["S", 0.299, 5], ["S", 0.301, 0], ["S", 0.999, 0], ["S", 1.001, 5], ["S", 3.299, 5], ["T", 0.5, 2], ["T", 1, 0], ["T", 1.25, -1], ["T", 1.5, -2], ["T", 3.75, -1], ["U", 0.25, -1], ["U", 0.75, -3], ["W", 0.25, 2], ["W", 0.75, 0]] as const) near(v(r, net, ms / 1e3), volts, 0.005, `${net} at ${ms}`);
+  const { elements } = parse("V1 A B 0V..5V 1kHz square 30%\nV2 A B ±2V 500Hz triangle\nI1 A B 0A..2mA 1kHz square\nV3 A B 5V..-5V 1kHz");
+  assert.deepEqual(elements.map((e) => showOf(e, e.value!)), ["0 V–5 V 1 kHz 30 %", "±2 V 500 Hz", "0 A–2 mA 1 kHz"]);
+  for (const text of ["V1 A B 5V square", "V1 A B ±1V 1kHz square 100%", "V1 A B ±1V 1kHz triangle 30%", "V1 A B 5V..0V 1kHz", "V1 A B 0V..5V", "V1 A B 5V x"]) assert.equal(errors(text).length, 1, text);
+  // a slider for how long it is high
+  const doc = parse("V1 S GND 0V..5V 1kHz square 30%\nR1 S OUT 10k\nC1 OUT GND 1u\n@drive\ntime 60m\n@show\nslider V1 0%..100%"), mean = (share: number) => valueAt(simulate(doc, new Map([["V1", share]])), simulate(doc, new Map([["V1", share]])).v.get("OUT")!, 60e-3);
+  assert.deepEqual([doc.diagnostics, doc.elements[0]!.value], [[], 30]);
+  for (const share of [0, 20, 80, 100]) near(mean(share), share / 20, 0.05, `${share} %`);
+});
+
+test("a slider changes for what share of its time a pin is on", () => {
+  const text = (drive: string) => `power VDD 3.3\nR1 P OUT 1k\nC1 OUT GND 1u\npin MCU.PWM P output\n@drive\ntime 20m\n${drive}\n@show\nslider MCU.PWM 0%..100%`;
+  const doc = parse(text("MCU.PWM on 0.1m..0.15m every 0.1m times 190")), late = (share: number) => { const r = simulate(doc, new Map([["MCU.PWM", share]])); return v(r, "OUT", 18e-3); };
+  assert.deepEqual([doc.diagnostics, slidOf(doc, "MCU.PWM").value], [[], 50]);
+  for (const share of [0, 25, 50, 90, 100]) near(late(share), 0.033 * share, 0.05, `${share} %`);
+  assert.equal(simulate(doc, new Map([["MCU.PWM", 50]])).t.length, simulate(doc).t.length);
+  for (const drive of ["MCU.PWM on 1m..2m", "MCU.PWM on 0.1m..0.2m 0.3m..0.4m every 1m times 3", ""]) assert.match(errors(text(drive)).join(), /MCU\.PWM does not go on once every so often/);
 });

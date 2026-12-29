@@ -177,8 +177,11 @@ Components are worked out with simple models, so expect differences from real on
 - A closed switch is 1 Ω.
 - An input reads High at 70 % and Low at 30 % of what its net is at when High. In between it keeps its last reading. That voltage is the one given with the pin, else the supply of the pull-up, else that of the output, else the first supply in the text.
 - Transistors and MOSFETs give way and conduct above 40 V.
+- A MOSFET begins to carry a little current just before its threshold, within about 0.1 V.
 - Supplies keep their voltage however much current is drawn.
 - Temperature, component tolerances and the voltage a turning motor makes are left out.
+
+The arithmetic is checked against the circuit simulator ngspice. With the same component models, the voltages and currents of the examples that move come out almost the same. Differences stand out only where the gate of a MOSFET is close to its threshold, because of the early start described above. This checks the calculation, not how close the models are to real components.
 
 ## What cannot be drawn yet
 
@@ -220,6 +223,7 @@ Those that move also have a page of the same name, `.html`.
 ```sh
 npm test            # all tests
 npm run examples    # makes the pictures and pages in examples/ again
+npm run compare     # compares the examples with ngspice (which it needs)
 ```
 
 The license is [MIT](LICENSE).

@@ -195,7 +195,7 @@ export function simulate(doc: Doc, values: Map<string, number> = new Map(), out:
   if (!state) throw new Error("no steady state was found to begin from");
   keep(0, state, null, 0, 0);
   const stops = [...new Set([...[...drives.values()].flat().map((c) => c[0]).filter((t) => t > 0 && t < end), end])].sort((a, b) => a - b);
-  const tolV = 3e-4 * vdd;
+  const tolV = 3e-4 * vdd, tolX = 2e-3 * vdd;
   let from = 0, most = 1e-9, steps = 0;
   for (const stop of stops) {
     const mid = (from + stop) / 2; // where the switches are looked at: they stand still from one stop to the next
@@ -212,6 +212,8 @@ export function simulate(doc: Doc, values: Map<string, number> = new Map(), out:
         // and the middle has to lie on the line drawn from end to end: a bend inside a step shows only there
         for (let k = 0; k < branches.length; k++) off = Math.max(off, Math.abs(2 * half.vc[k]! - state.vc[k]! - two.vc[k]!) / (4 * tolV), Math.abs(2 * half.il[k]! - state.il[k]! - two.il[k]!) / (4e-3 * most));
       }
+      // so does a bend in a net's voltage, as where a transistor turns on or a diode lets go: followed down to what can be seen
+      if (one && half && two && dt > end / 20_000) for (let k = 0; k < n; k++) off = Math.max(off, Math.abs(2 * half.x[k]! - (begun ? state : one).x[k]! - two.x[k]!) / (4 * tolX), Math.abs(one.x[k]! - two.x[k]!) / tolX);
       if (off > 1 && dt > (stop - from) * 1e-12) { h = dt * Math.max(0.1, Number.isFinite(off) ? 0.9 / Math.sqrt(off) : 0.1); continue; }
       if (!one || !two || !half) throw new Error("the voltages did not settle: this circuit cannot be worked out");
       const mix = (a: Float64Array, b: Float64Array) => a.map((v, k) => 2 * v - b[k]!);

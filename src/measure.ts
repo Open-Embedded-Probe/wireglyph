@@ -30,13 +30,14 @@ export function reads(run: Run, net: string): [number, boolean][] {
 export function measure(doc: Doc, run: Run, m: Measure): number | null {
   const net = doc.pins.find((p) => `${p.part}.${p.name}` === m.of)?.net ?? m.of;
   switch (m.what) {
-    case "low": return Math.min(...run.v.get(net)!);
-    case "high": return Math.max(...run.v.get(net)!);
-    case "current": return Math.max(...run.i.get(m.of)!.map(Math.abs));
+    case "low": return run.v.get(net)!.reduce((a, b) => Math.min(a, b));
+    case "high": return run.v.get(net)!.reduce((a, b) => Math.max(a, b));
+    case "current": return run.i.get(m.of)!.reduce((a, b) => Math.max(a, Math.abs(b)), 0);
     case "falls": return reads(run, net).filter((e, k) => k && !e[1]).length;
     case "settle": {
       const off = Math.max(...doc.drives.find((d) => d.target === m.from)!.on.map((r) => r[1])), r = reads(run, net), last = r.at(-1)!;
-      return last[0] > off && last[1] !== r.findLast((e) => e[0] <= off)![1] ? last[0] - off : null;
+      // with nothing to slow it the first change is at that very time
+      return last[0] >= off && last[1] !== r.findLast((e) => e[0] < off)?.[1] ? last[0] - off : null;
     }
     case "rise": {
       const y = run.v.get(net)!, vdd = run.highs.get(net)!, lo = MODEL.low * vdd, hi = MODEL.high * vdd;

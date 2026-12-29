@@ -180,3 +180,19 @@ test("a pin held at a supply or ground reads that, without a wave of its own unl
   assert.match(momentOf(doc, layout(doc, true).layout!, r, 5e-4).live.join(), />Low<.*>High</);
   assert.deepEqual(parse(base + "\n@show\nwave U.V").diagnostics.length, 1);
 });
+
+test("a button without its capacitor: what it settles from is what was read before it was let go", () => {
+  const text = readFileSync("examples/button.glyph", "utf8"), doc = parse(text), m = doc.show.measures.find((m) => m.what === "settle")!;
+  near(measure(doc, simulate(doc, new Map(), new Set(["C1"])), m)!, 1.7e-3, 1e-6);
+  // and with nothing that bounces it is there at once
+  const plain = parse(text.replace(" bounce", ""));
+  near(measure(plain, simulate(plain, new Map(), new Set(["C1"])), m)!, 0, 1e-9);
+});
+
+test("a net's voltage is followed where it bends: a diode that lets go of a coil, a MOSFET whose gate moves slowly", () => {
+  // half the steps' length changes nothing that could be seen: held against ngspice in test/compare.ts
+  const relay = parse(readFileSync("examples/relay.glyph", "utf8")), r = simulate(relay), i = (t: number) => valueAt(r, r.i.get("D1")!, t);
+  for (const t of [26e-3, 27e-3, 27.5e-3, 27.8e-3]) near(valueAt(r, r.v.get("COIL")!, t), 5 + 1.752 * 0.02585 * Math.log(1 + i(t) / 2.52e-9), 0.01, `${t}`);
+  const gate = parse(readFileSync("examples/high-side.glyph", "utf8")), g = simulate(gate), y = g.v.get("LOAD")!;
+  for (let k = 1; k < y.length; k++) if (g.t[k]! > 1.01e-4) assert.ok(Math.abs(y[k]! - y[k - 1]!) < 1.5, `a step of ${y[k]! - y[k - 1]!} V at ${g.t[k]}`);
+});

@@ -11,6 +11,7 @@
   "scripts": {
     "build": "tsc && esbuild build/src/player.js --bundle --minify --format=iife --target=es2023 --outfile=build/player.js --log-level=warning",
     "test": "npm run -s build && node --test 'build/test/*.test.js'",
+    "compare": "npm run -s build && node build/test/compare.js",
     "examples": "npm run -s build && ls examples/*.glyph | sed 's/\\.glyph$//' | xargs -P 4 -I{} sh -c 'w=\"node build/src/cli.js {}.glyph\"; s=; if grep -q ^@drive {}.glyph; then s=--still; $w -o {}.html; fi; $w -o {}.svg; $w $s --theme print -o {}.print.svg; if grep -q \"^@text en\" {}.glyph; then $w $s --lang en -o {}.en.svg; fi'"
   },
   "devDependencies": {

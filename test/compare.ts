@@ -1,0 +1,108 @@
+// Works the examples out with ngspice too and tells how far apart the two are: npm run compare [NAME ...]
+// Not one of the tests, for it needs ngspice. Each circuit is tried as written, with its sliders at either end, and
+// without each thing that can be taken out.
+import { execFile } from "node:child_process";
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { availableParallelism, tmpdir } from "node:os";
+import { join } from "node:path";
+import { promisify } from "node:util";
+import "../src/languages.ts";
+import { measure, valueAt } from "../src/measure.ts";
+import { GND, parse, type Doc, type Element } from "../src/parse.ts";
+import { changes, endOf, MODEL, pinId, simulate, vddOf, type Run } from "../src/sim.ts";
+
+const VT = 0.02585, CELSIUS = VT / 8.617333262e-5 - 273.15; // the temperature that VT is of
+type Netlist = { lines: string[]; asked: [name: string, vector: string, isNet: boolean][] };
+
+/** The same circuit with the same models. Outputs and switches take a ten-millionth of the time to change. */
+function netlist(doc: Doc, values: Map<string, number>, out: Set<string>): Netlist {
+  const end = endOf(doc), vdd = vddOf(doc), lines: string[] = [], models: string[] = [], asked: Netlist["asked"] = [];
+  const nets = [...new Set([...doc.elements.flatMap((e) => e.nets), ...doc.pins.map((p) => p.net), ...doc.ports])].filter((n) => n !== GND);
+  const N = (net: string) => (net === GND ? "0" : `n${nets.indexOf(net)}`);
+  const source = (name: string, high: number) => {
+    const d = doc.drives.find((d) => d.target === name), points: [number, number][] = [[0, 0]];
+    for (const [t, on] of d ? changes(d).filter((c) => c[0] < end) : []) {
+      const was = points.at(-1)![1], now = on ? high : 0;
+      if (t <= 0) points[0] = [0, now]; else if (now !== was) points.push([t, was], [t + end * 1e-7, now]);
+    }
+    return `PWL(${points.flat().join(" ")})`;
+  };
+  for (const [net, v] of doc.power) if (nets.includes(net)) lines.push(`Vs${N(net)} ${N(net)} 0 ${v}`);
+  for (const net of doc.ports) if (doc.drives.some((d) => d.target === net)) lines.push(`Vp${N(net)} ${N(net)} 0 ${source(net, vdd)}`);
+  const element = (e: Element, k: number) => {
+    const v = values.get(e.ref) ?? e.value, a = `a${k}`, [p, q, s] = e.nets.map(N), sign = e.p ? -1 : 1;
+    lines.push(`Vi${k} ${p} ${a} 0`); // its current is measured here
+    asked.push([e.ref, `i(Vi${k})`, false]);
+    const gives = () => lines.push(`Bb${k} ${a} ${s} I=${sign}*0.01*exp(min((${sign}*(v(${a})-v(${s}))-${MODEL.breaks})/0.1,30))`);
+    switch (e.kind) {
+      case "R": case "C": lines.push(`${e.kind}${k} ${a} ${q} ${v}`); break;
+      case "L": lines.push(`L${k} ${a} b${k} ${v}`, `R${k} b${k} ${q} ${e.ohms || 1e-6}`); break;
+      case "SW": lines.push(`Vc${k} c${k} 0 ${source(e.ref, 1)}`, `S${k} ${a} ${q} c${k} 0 SW${k}`); models.push(`.model SW${k} SW(VT=0.5 VH=0 RON=${MODEL.switchOhms} ROFF=1e12)`); break;
+      case "D": lines.push(`D${k} ${a} ${q} DM${k}`); models.push(`.model DM${k} D(IS=2.52e-9 N=1.752 RS=0)`); break;
+      // ngspice takes no IS under 1e-28: less of it with a source in series comes to the same
+      case "LED": lines.push(`Vl${k} ${a} b${k} ${(v ?? MODEL.ledVolts) - 0.6}`, `D${k} b${k} ${q} DM${k}`); models.push(`.model DM${k} D(IS=${0.01 / Math.exp(0.6 / (2 * VT))} N=2 RS=0)`); break;
+      case "Q": lines.push(`Q${k} ${a} ${q} ${s} QM${k}`); models.push(`.model QM${k} ${e.p ? "PNP" : "NPN"}(IS=1e-14 BF=${v ?? MODEL.gain} BR=5)`); gives(); break;
+      case "M":
+        lines.push(`M${k} ${a} ${q} ${s} ${s} MM${k} W=100u L=100u`, e.p ? `D${k} ${a} ${s} DB` : `D${k} ${s} ${a} DB`);
+        models.push(`.model MM${k} ${e.p ? "PMOS" : "NMOS"}(LEVEL=1 VTO=${sign * (v ?? MODEL.threshold)} KP=${1 / (e.ohms || MODEL.channelOhms) / MODEL.overdrive} GAMMA=0 LAMBDA=0 IS=1e-30)`);
+        gives();
+    }
+  };
+  doc.elements.forEach((e, k) => { if (!out.has(e.ref)) element(e, k); });
+  doc.pins.forEach((p, i) => {
+    const k = `p${i}`, ohms = p.ohms ?? MODEL.pinOhms;
+    if (p.kind === "output") lines.push(`V${k} o${k} 0 ${source(pinId(p), p.volts ?? vdd)}`, `R${k} o${k} ${N(p.net)} ${ohms}`);
+    if (p.kind === "open-drain") { lines.push(`V${k} o${k} 0 ${source(pinId(p), 1)}`, `S${k} ${N(p.net)} 0 o${k} 0 SW${k}`); models.push(`.model SW${k} SW(VT=0.5 VH=0 RON=${ohms} ROFF=1e12)`); }
+  });
+  models.push(".model DB D(IS=1e-12 N=1)");
+  const how = `.options temp=${CELSIUS} tnom=${CELSIUS} reltol=1e-5 abstol=1e-13 vntol=1e-8 gmin=1e-13 method=gear`;
+  return { lines: ["compare", ...lines, ...models, how, `.tran ${end / 4000} ${end} 0 ${end / 4000}`], asked: [...nets.map((n): Netlist["asked"][number] => [n, `v(${N(n)})`, true]), ...asked] };
+}
+
+const greatest = (y: number[], floor = 0) => y.reduce((m, v) => Math.max(m, Math.abs(v)), floor);
+/** The greatest difference as a share of the most there is; a time off by a five-thousandth of the whole does not count. */
+function apart(own: Run, a: number[], other: Run, b: number[], floor: number): number {
+  const w = own.end / 5000, most = greatest(b, floor);
+  let worst = 0, i = 0;
+  for (let j = 1; j < 400; j++) {
+    const s = (own.end * j) / 400, v = valueAt(own, a, s), near = [s - w, s, s + w].map((t) => valueAt(other, b, t));
+    while (other.t[i]! < s - w) i++;
+    for (let k = i; other.t[k]! <= s + w; k++) near.push(b[k]!);
+    worst = Math.max(worst, (Math.min(...near) - v) / most, (v - Math.max(...near)) / most);
+  }
+  return worst;
+}
+
+type Case = { name: string; source: string; values: Map<string, number>; out: Set<string> };
+const folder = mkdtempSync(join(tmpdir(), "wireglyph-")), run = promisify(execFile);
+async function compare({ name, source, values, out }: Case, k: number, pf = 0): Promise<string> {
+  // where a coil is cut off ngspice may find no way on: then with a little capacitance on every net, for both
+  const bare = parse(source), nets = [...new Set(bare.elements.flatMap((e) => e.nets))].filter((n) => n !== GND && !bare.power.has(n));
+  const doc = pf ? parse(`${nets.map((n, i) => `C${9000 + i} ${n} GND ${pf}p`).join("\n")}\n${source}`) : bare, file = join(folder, `${k}`);
+  const { lines, asked } = netlist(doc, values, out), own = simulate(doc, values, out);
+  writeFileSync(`${file}.cir`, [...lines, ".control", "set wr_singlescale", "set numdgt=12", "run", `wrdata ${file}.dat ${asked.map((a) => a[1]).join(" ")}`, "quit", ".endc", ".end"].join("\n"));
+  const rows = await run("ngspice", ["-b", `${file}.cir`], { timeout: 15_000, killSignal: "SIGKILL" })
+    .then(() => readFileSync(`${file}.dat`, "utf8").trim().split("\n").map((l) => l.trim().split(/\s+/).map(Number)), (e: NodeJS.ErrnoException) => { if (e.code === "ENOENT") throw new Error("ngspice is not there"); return []; });
+  if (!((rows.at(-1)?.[0] ?? 0) > own.end * 0.999)) return pf ? `${name.padEnd(26)} ngspice did not get to the end` : compare({ name, source, values, out }, k, 100);
+  const other: Run = { ...own, t: rows.map((r) => r[0]!), v: new Map(), i: new Map() };
+  asked.forEach(([n, , isNet], j) => (isNet ? other.v : other.i).set(n, rows.map((r) => r[j + 1]!)));
+  const flows = [...other.i].filter(([n]) => !n.startsWith("C")), most = greatest(flows.map(([, y]) => greatest(y)));
+  const volts = Math.max(0, ...[...other.v].map(([n, y]) => apart(own, own.v.get(n)!, other, y, 0.1))), amps = Math.max(0, ...flows.map(([n, y]) => apart(own, own.i.get(n)!, other, y, most * 0.01)));
+  const unlike = doc.show.measures.flatMap((m) => { const a = measure(doc, own, m), b = measure(doc, other, m); return a === b || (a !== null && b !== null && Math.abs(a - b) <= Math.max(1e-9, 0.01 * Math.abs(b))) ? [] : [`${m.what} ${m.of} ${a}, ngspice ${b}`]; });
+  return `${name.padEnd(26)} voltages ${(volts * 100).toFixed(2).padStart(5)} %  currents ${(amps * 100).toFixed(2).padStart(5)} %  ${unlike.join("; ")}${pf ? ` (with ${pf} pF on every net)` : ""}`;
+}
+
+const wanted = process.argv.slice(2), cases: Case[] = [];
+for (const f of readdirSync("examples").filter((f) => f.endsWith(".glyph") && (!wanted.length || wanted.includes(f.slice(0, -6))))) {
+  const source = readFileSync(`examples/${f}`, "utf8"), doc = parse(source), name = f.slice(0, -6);
+  if (!doc.drives.length) continue;
+  const at = (end: "from" | "to") => new Map(doc.show.sliders.flatMap((s) => s.refs.map((r) => [r, s[end]] as const))), none = new Set<string>();
+  cases.push({ name, source, values: new Map(), out: none });
+  if (doc.show.sliders.length) cases.push({ name: `${name}, least`, source, values: at("from"), out: none }, { name: `${name}, most`, source, values: at("to"), out: none });
+  for (const t of doc.show.toggles) cases.push({ name: `${name}, no ${t.ref}`, source, values: new Map(), out: new Set([t.ref]) });
+}
+try {
+  const said: string[] = [], left = [...cases.entries()];
+  await Promise.all(Array.from({ length: Math.max(1, availableParallelism() - 1) }, async () => { for (let c; (c = left.shift());) said[c[0]] = await compare(c[1], c[0]); }));
+  console.log(said.join("\n"));
+} finally { rmSync(folder, { recursive: true }); }

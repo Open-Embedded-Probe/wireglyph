@@ -11,14 +11,19 @@ export type Block = { ends: [number, number]; sides: Side[] };
 export const isChip = (e: Element): boolean => e.chip !== undefined;
 /** Each of an element's ends, as the text has it or as the layout does: which it is, and its net. */
 export const endsAll = (e: Element): [number, string][] => (e.block ? [...e.nets.map((n, i): [number, string] => [e.block!.ends[i]!, n]), ...e.block.sides.map((s): [number, string] => [s.k, s.as === "loop" ? e.nets[1] : s.as === "join" ? e.nets[0] : s.net])] : e.nets.map((n, k): [number, string] => [k, n]));
+/** It has two ends on either side: an optocoupler or a transformer. */
+export const isPaired = (e: Element): boolean => e.kind === "PC" || e.kind === "T";
 /** What a chip and its leads take, around its middle on the row. */
-export const roomOf = (e: Element): { x1: number; x2: number; y1: number; y2: number } => (e.kind === "PC" ? { x1: -30, x2: 30, y1: -20, y2: 60 } : e.kind === "REG" ? { x1: -30, x2: 30, y1: -18, y2: 22 } : { x1: -30, x2: 30, y1: -30, y2: 30 });
+export const roomOf = (e: Element): { x1: number; x2: number; y1: number; y2: number } => (isPaired(e) ? { x1: -30, x2: 30, y1: -20, y2: 60 } : e.kind === "REG" ? { x1: -30, x2: 30, y1: -18, y2: 22 } : { x1: -30, x2: 30, y1: -30, y2: 30 });
 
 /** The text's circuit with each chip as an element of two ends, those on its row. `written`: every end on its own net; `doc`: those that are joined to it by name alone on a line of their own, `aka`. Of those that are to stand `alone` that is each. */
 export function arranged(doc: Doc, mark: string, alone: ReadonlySet<string> = new Set()): { written: Doc; doc: Doc; aka: Map<string, string> } {
   const aka = new Map<string, string>(), chips = doc.elements.filter(isChip);
-  if (!chips.length) return { written: doc, doc, aka };
-  const isSignal = (n: string) => n !== GND && !doc.power.has(n), used = new Set<Element>();
+  const isSignal = (n: string) => n !== GND && !doc.power.has(n);
+  // a base, a gate or a wiper that is on a supply, or on one of the other two ends, has a line of its own too; but for a MOSFET that lies between two lines
+  const middle = new Set(doc.elements.filter((e) => (isTransistor(e) || e.kind === "VR") && ((!isSignal(e.nets[1]) && !((e.kind === "M" || e.kind === "J") && endsOf(e).every(isSignal) && doc.power.has(e.nets[1]))) || endsOf(e).includes(e.nets[1]))));
+  if (!chips.length && !middle.size) return { written: doc, doc, aka };
+  const used = new Set<Element>();
   const plain = (e: Element) => !isChip(e) && !isTransistor(e) && e.kind !== "VR";
   const on = (net: string, but: Element) => doc.elements.filter((e) => e !== but && e.nets.includes(net)), held = (net: string) => doc.pins.some((p) => p.net === net) || doc.ports.has(net);
   const far = (e: Element, net: string) => endsOf(e).find((n) => n !== net)!;
@@ -26,7 +31,7 @@ export function arranged(doc: Doc, mark: string, alone: ReadonlySet<string> = ne
   /** Which of its inputs is on the row. */
   const mainOf = (e: Element): number => {
     const n = e.nets;
-    if (e.kind === "PC") return isSignal(n[0]) || !isSignal(n[1]) ? 0 : 1;
+    if (isPaired(e)) return isSignal(n[0]) || !isSignal(n[1]) ? 0 : 1;
     if (e.kind !== "OP") return isSignal(n[1]) || !n[2] || !isSignal(n[2]) ? 1 : 2;
     if (n[2] === n[0]) return 1;
     const back = (k: number) => on(n[k]!, e).filter((x) => plain(x) && far(x, n[k]!) === n[0]);
@@ -38,7 +43,7 @@ export function arranged(doc: Doc, mark: string, alone: ReadonlySet<string> = ne
     return isSignal(n[1]) || !isSignal(n[2]!) ? 1 : 2;
   };
   const made = new Map(chips.map((e): [Element, { written: Element; drawn: Element }] => {
-    const main = mainOf(e), out = e.kind === "PC" ? (isSignal(e.nets[2]!) || !isSignal(e.nets[3]!) ? 2 : 3) : 0, box = e.kind === "PC", nets: Element["nets"] = [e.nets[main]!, e.nets[out]!];
+    const main = mainOf(e), out = isPaired(e) ? (isSignal(e.nets[2]!) || !isSignal(e.nets[3]!) ? 2 : 3) : 0, box = isPaired(e), nets: Element["nets"] = [e.nets[main]!, e.nets[out]!];
     const sides = e.nets.flatMap((net, k): Side[] => {
       if (k === main || k === out) return [];
       const place = { k, net, ...(e.kind === "REG" ? { x: 0, y: 30 } : { x: box && k > 1 ? 30 : -30, y: box ? 40 : 12 }) }, as = (as: Side["as"], own: Element[] = []): Side[] => { for (const x of own) used.add(x); return [{ ...place, as, own }]; };
@@ -57,7 +62,8 @@ export function arranged(doc: Doc, mark: string, alone: ReadonlySet<string> = ne
   // what holds the input of a regulator steady is on its row, where that begins at a supply
   const inputs = new Map([...made].flatMap(([e, { drawn }]) => (e.kind === "REG" && drawn.nets[0] !== e.nets[1] ? [[e.nets[1], drawn.nets[0]]] : []) as [string, string][]).reverse());
   const beside = (e: Element): Element => (e.kind === "C" && e.nets.includes(GND) ? { ...e, nets: e.nets.map((n) => inputs.get(n) ?? n) as Element["nets"] } : e);
-  const as = (which: "written" | "drawn"): Element[] => doc.elements.map((e) => made.get(e)?.[which] ?? (which === "drawn" && inputs.size ? beside(e) : e)), elements = as("drawn"), ports = new Map(doc.ports);
+  const as = (which: "written" | "drawn"): Element[] => doc.elements.map((e) => made.get(e)?.[which] ?? (which === "drawn" && inputs.size ? beside(e) : e)), elements = as("drawn").map((e) => (middle.has(e) ? { ...e, nets: e.nets.with(1, apart(e.nets[1])) as Element["nets"] } : e)), ports = new Map(doc.ports);
+  for (const e of elements) if (!isChip(e) && e.nets[2] && aka.has(e.nets[1])) ports.set(e.nets[1], 0);
   for (const [own, net] of aka) {
     if (!isSignal(net)) { if (elements.some((e) => e.nets.includes(own))) ports.set(own, 0); continue; } // a row begins there
     // what is left alone at the other end shows that it goes on, too

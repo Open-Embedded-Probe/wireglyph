@@ -59,6 +59,7 @@ function symbol(e: Placed["el"], of: Symbols, m: Moment, lies: boolean): string[
     case "M": return [...(lies ? round(3, 27) : round(-8, 21)), path("w", "M-30 0H-17"), path(s + off, "M-17 -13V13M-11 -17V-7M-11 -4V4M-11 7V17M-11 -12H0V-30M-11 12H0V30M0 12V0H-11"), `<path class="${si}${off}" d="${e.p ? "M-1 0L-8 -4V4Z" : "M-10.5 0L-3.5 -4V4Z"}"/>`,
       // where it lies in a row, a current can go either way: one of them is through the diode in it
       ...(lies ? [path("a", `M0 -20H17V20H0${e.p ? "M10 6H24M10 -6H24L17 6Z" : "M10 -6H24M10 6H24L17 -6Z"}`), `<circle class="dot" cy="-20" r="2.6"/><circle class="dot" cy="20" r="2.6"/>`] : [])];
+    case "J": return [...(lies ? round(3, 27) : round(-8, 21)), path("w", "M-30 0H-11"), path(s + off, "M-11 -13V13M-11 -9H0V-30M-11 9H0V30"), `<path class="${si}${off}" d="${e.p ? "M-20 0l8 -4v8Z" : "M-12 0l-8 -4v8Z"}"/>`];
     case "SW": return of === "iec"
       // a contact that closes, and what is pushed to close it
       ? [path(lead, "M0 -30V-13M0 13V30"), path(s, m.on.has(e.ref) ? "M0 13V-13" : "M0 13L-12 -13"), path("a as", `M${m.on.has(e.ref) ? 0 : -6} 0H-22`), path(s, "M-23 -7H-28V7H-23M-28 0H-23")]
@@ -79,6 +80,10 @@ function chip(e: Placed["el"], of: Symbols): string[] {
   const mark = (x: number) => [...(openDrain ? [path("s", `M${x} -5L${x + 5} 0L${x} 5L${x - 5} 0ZM${x - 5} 8H${x + 5}`)] : []), ...(schmitt ? [path("s", form === "NOT" || form === "BUF" ? "M-13 5H-4V-5M-8 5V-5H1" : "M-13 6H-4V-4M-8 6V-4H1")] : [])];
   if (e.kind === "OP") return [two, path("w", "M24 0H30"), path("s", `M-20 -28V28L24 0Z${sign(-12, main === 1)}${sign(12, main !== 1)}`), ...mark(4)];
   if (e.kind === "REG") return [path("w", "M-30 0H-22M22 0H30M0 22V30"), path("s", "M-22 -18H22V22H-22Z")];
+  if (e.kind === "T") { // a dot is where both coils go up together
+    const coil = (x: number, way: number) => `M${x} 0a6.67 6.67 0 0 ${way} 0 13.33a6.67 6.67 0 0 ${way} 0 13.34a6.67 6.67 0 0 ${way} 0 13.33`, dot = (x: number, up: boolean) => `<circle class="si" cx="${x}" cy="${up ? -7 : 47}" r="2.4"/>`;
+    return [path("w", "M-30 0H-14M-30 40H-14M30 0H14M30 40H14"), path("s", `${coil(-14, 1)}${coil(14, 0)}M-2.5 -2V42M2.5 -2V42`), dot(-14, main === 0), dot(14, out === 2)];
+  }
   if (e.kind === "PC") {
     const led = main === 0 ? "M-17 14H-3L-10 26ZM-17 26H-3" : "M-17 26H-3L-10 14ZM-17 14H-3", y = out === 2 ? 32 : 8, d = out === 2 ? 1 : -1;
     return [path("w", "M-30 0H-10V14M-10 26V40H-30M30 0H16V8M16 32V40H30"), path("s", `M-24 -14H24V54H-24Z${led}M8 11V29M8 16L16 8M8 24L16 32`), `<path class="si" d="M16 ${y}l${-6} ${-1.4 * d}l${4.4} ${-4.6 * d}Z"/>`, path("s", "M-2 17H4M-2 23H4"), `<path class="si" d="M6 17l-4 -2v4zM6 23l-4 -2v4z"/>`];

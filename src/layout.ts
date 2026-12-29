@@ -152,7 +152,8 @@ function apartIn(all: Element[], part: Element, at: string, own: string): Elemen
 /** The drawing with every line under the name of its net again. */
 function underNames(l: Layout, aka: Map<string, string>): Layout {
   const real = (net: string) => aka.get(net) ?? net;
-  return { ...l, aka, wires: l.wires.map((w) => ({ ...w, net: real(w.net) })), terminals: l.terminals.map((t) => ({ ...t, net: real(t.net) })),
+  const kOf = (t: Terminal): number => l.elements.find((e) => e.el.ref === t.ref)?.el.nets.indexOf(t.net) ?? -1; // two of its ends may be on one net
+  return { ...l, aka, wires: l.wires.map((w) => ({ ...w, net: real(w.net) })), terminals: l.terminals.map((t) => ({ ...t, net: real(t.net), ...(t.k === undefined && kOf(t) >= 0 && { k: kOf(t) }) })),
     netLabels: l.netLabels.map((t) => ({ ...t, text: real(t.text), ...(t.of !== undefined && { of: real(t.of) }) })) };
 }
 
@@ -161,7 +162,7 @@ function placeWith(doc: Doc, diagnostics: Diagnostic[], live: boolean, cuts: Cut
   const isSignal = (n: string) => n !== GND && !doc.power.has(n);
   const above: Element[] = [], below: Element[] = [], series: Element[] = [], across: Element[] = [];
   // a MOSFET from one signal to another, its gate on a supply, lies in its row
-  const lies = (e: Element) => e.kind === "M" && endsOf(e).every(isSignal) && doc.power.has(e.nets[1]);
+  const lies = (e: Element) => (e.kind === "M" || e.kind === "J") && endsOf(e).every(isSignal) && doc.power.has(e.nets[1]);
   const uppers = stages(doc, collectorSides(doc, doc.elements.filter((e) => isTransistor(e) && !lies(e)), isSignal, cuts), cuts), aloft = new Set(uppers.flatMap((u) => [...u.nets]));
   for (const u of uppers) if (u.leads) aloft.delete(u.q.nets[0]);
   const tails = tailsOf(doc, uppers, isSignal), hung = new Set([...tails.flatMap((t) => t.elements), ...doc.elements.flatMap((e) => e.block?.sides.flatMap((s) => s.own) ?? [])]); // the last are drawn round a chip
@@ -502,7 +503,7 @@ function placeWith(doc: Doc, diagnostics: Diagnostic[], live: boolean, cuts: Cut
     }
     let tip = 0, ahead: Area[] = [];
     if (run) { // the line of its collector goes on from the last thing on it
-      const own = out, drawn = placeRow(run, rightAt, far, { at: last, up: over ? low : high, down: over ? high : low, high: over, on: true });
+      const own = out, drawn = placeRow(run, rightAt, far, { at: last, up: over ? low : high, down: over ? high : low, high: over, on: true, tight: over && !!more.state && more.state.y > RAIL + 36 });
       out = own;
       add(out, drawn.layout, deck - RAIL);
       tip = drawn.edge;
@@ -573,6 +574,7 @@ function placeWith(doc: Doc, diagnostics: Diagnostic[], live: boolean, cuts: Cut
   // the part on the right is at `rightAt` or as far as it has to be; from there its line goes on to `far`
   // `under`: it goes on from the emitter of a transistor there, or from its collector; what is there already reaches to `up` and `down`
   function placeRow(ends: Row, rightAt: number, far = 0, under?: Under): Placing {
+    const tight = under?.tight;
     if (ends.mate) return placeBridge(ends, rightAt, far);
     out = blank(); upper = ends.upper;
     if (ends.tied) {
@@ -692,7 +694,7 @@ function placeWith(doc: Doc, diagnostics: Diagnostic[], live: boolean, cuts: Cut
         if (beside.length) note = Math.max(note, words);
         if (beside.length) half = note = round = snap(Math.max(56, note + 10, half + 4));
         const low = Math.max(note, isDeep(next) ? HALF : 0); // these reach down themselves
-        const x = snap(Math.max(at + (room ? 50 : Math.max(50, need)) + half, low ? down + 14 + low : 0, gate ? up + 14 + over : 0));
+        const x = snap(Math.max(at + (room ? 50 : Math.max(50, need)) + half, low ? down + 14 + low : 0, gate ? up + 14 + over : !k && tight ? up + 6 + labelBox(labelsOf(next, 0, 0, false)[0]!).x2 : 0));
         const cx = within(next, x + (shiftOf.get(next.ref)?.[0] ?? 0), at + HALF + 10, Infinity);
         hi = cx - HALF;
         const flip = next.nets[0] !== net;
@@ -788,7 +790,9 @@ function placeWith(doc: Doc, diagnostics: Diagnostic[], live: boolean, cuts: Cut
   function drawBetween(half: Upper, l: Layout): void {
     const own = out, { el, beside, left, right, on, clear, edge } = half.bridge!, x1 = symbolOf(left, l).x, x2 = symbolOf(right, l).x, y = symbolOf(left, l).span[0], [a, b] = [left.q.nets[0], right.q.nets[0]];
     const [from, to] = on.map((s, k) => columnsOf(s, !!k)) as [ReturnType<typeof columnsOf>, ReturnType<typeof columnsOf>];
-    const lo = clear[0] + from.width, hi = edge - clear[1] - to.width, cx = snap(from.all.length || to.all.length ? (lo + hi) / 2 : (x1 + x2) / 2), flip = el.nets[0] !== a, alone = beside.length ? undefined : el;
+    const lo = clear[0] + from.width, hi = edge - clear[1] - to.width, mid = snap(from.all.length || to.all.length ? (lo + hi) / 2 : (x1 + x2) / 2), flip = el.nets[0] !== a, alone = beside.length ? undefined : el;
+    // in the middle, as far as the words of the transistors on either side let it
+    const words = Math.max(HALF, ...[...labelsOf(el, 0, 0, false), ...Object.values(liveOf(el, 0, 0, false))].map((l) => labelBox(l).x2)) + 4, cx = Math.max(Math.min(mid, Math.floor((hi - words) / 10) * 10), snap(lo + words) > hi - words ? mid : snap(lo + words));
     out = l;
     out.elements.push({ el, x: cx, y, vertical: false, flip, labels: labelsOf(el, cx, y, false), ...liveOf(el, cx, y, false), span: [y, y], arrow: y });
     out.terminals.push({ ref: el.ref, net: a, x: cx - HALF, y }, { ref: el.ref, net: b, x: cx + HALF, y });
@@ -1039,7 +1043,7 @@ function placeWith(doc: Doc, diagnostics: Diagnostic[], live: boolean, cuts: Cut
 }
 
 /** What a row goes on from: where it begins, how far what is there already reaches over and under it, and whether that is the emitter of a transistor on a supply. */
-type Under = { at: number; up: number; down: number; high: boolean; /** What is on that is drawn already, as where it is from its collector. */ on?: true; /** The other transistor over it. */ to?: number };
+type Under = { at: number; up: number; down: number; high: boolean; /** What is on that is drawn already, as where it is from its collector. */ on?: true; /** The other transistor over it. */ to?: number; /** The words of the transistor over it come down to those over the line. */ tight?: boolean };
 /** Keys where lines across meet lines down, each from one to the other, by itself or with a diode after it. */
 type Grid = { across: string[]; down: string[]; cells: { row: number; column: number; elements: Element[]; joint?: string }[]; /** What stands on a line down, on a supply. */ tops: (Element | undefined)[]; /** Where each line down is, and where from the lines across it is gone to. */ xs: number[]; taps: number[] };
 type Placing = { layout: Layout; /** Where the row's right end is. */ edge: number };

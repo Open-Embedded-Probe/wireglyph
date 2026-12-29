@@ -72,6 +72,8 @@
   "ntc": "la résistance de la thermistance est celle à 25 °C et varie selon B = {0} K",
   "ldr": "la résistance du capteur de lumière est celle à {0} lx et tombe à un cinquième avec dix fois plus de lumière",
   "fuse": "un fusible perd 0,1 V à son courant nominal ; au-delà il est marqué, mais ne fond pas",
+  "j": "un JFET conduit son courant quand la grille est à la tension de la source, et de moins en moins jusqu’à Vp ; il cède au-delà de {0} V",
+  "transformer": "un transformateur est sans pertes et ne transmet pas le continu ; sa première bobine fait {0} sauf indication",
   "bounce": "les rebonds sont un exemple",
   "join": " ; ",
   "same": "Les fils de même nom ({0}) sont reliés, même s’ils sont dessinés séparément.",

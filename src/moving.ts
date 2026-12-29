@@ -1,10 +1,10 @@
 // A circuit at a time and the waves over all of it, as SVG: for the page that moves and for a still picture of it.
-import { isChip } from "./blocks.ts";
+import { isPaired, isChip } from "./blocks.ts";
 import { textWidth, type Layout } from "./layout.ts";
 import { holds, measure, oversOf, type Over, reads, valueAt, valueBefore, numberOf } from "./measure.ts";
 import { GND, isTransistor, type Doc, type Element, type Measure } from "./parse.ts";
 import { esc, text, type Moment } from "./render.ts";
-import { endOf, isOn, isSteady, MODEL, pinId, vddOf, type Run } from "./sim.ts";
+import { endOf, isOn, isSteady, MODEL, opensAt, pinId, vddOf, type Run } from "./sim.ts";
 import { isEven, LUX, scaleOf, showOf, showTurn, showValue } from "./value.ts";
 import { wordsOf } from "./words.ts";
 
@@ -91,14 +91,14 @@ function spread(wires: Layout["wires"], ends: { x: number; y: number; i: number 
 
 /** Which current goes in at an end of a chip, and which way: that which is told of an output comes out of it. Null where next to none does. */
 const currentAt = (e: Element, k: number): { id: string; way: 1 | -1 } | null =>
-  e.kind === "PC" ? { id: k < 2 ? e.ref : `${e.ref}/C`, way: k % 2 ? -1 : 1 } : k === 0 ? { id: e.ref, way: -1 } : e.kind === "REG" && k === 1 ? { id: e.ref, way: 1 } : null;
+  isPaired(e) ? { id: k < 2 ? e.ref : `${e.ref}/C`, way: k % 2 ? -1 : 1 } : k === 0 ? { id: e.ref, way: -1 } : e.kind === "REG" && k === 1 ? { id: e.ref, way: 1 } : null;
 
 /** The circuit at the time t. */
 export function momentOf(doc: Doc, l: Layout, run: Run, t: number, values: ReadonlyMap<string, number> = new Map(), gone: ReadonlySet<string> = new Set()): Moment {
   const L = wordsOf(doc), ons = new Set<string>(), offs = new Set<string>(), loose = new Set<string>();
   // a current is drawn from 2 % of the most there is: of its own, or of the others where it comes in spikes
   const peaks = new Map<string, number>();
-  for (const e of doc.elements) if (e.kind !== "C" && e.kind !== "SW") for (const id of isTransistor(e) ? [e.ref, `${e.ref}/B`] : e.kind === "VR" ? [e.ref, `${e.ref}/W`] : e.kind === "PC" ? [e.ref, `${e.ref}/C`] : [e.ref]) peaks.set(id, usual(run, id));
+  for (const e of doc.elements) if (e.kind !== "C" && e.kind !== "SW") for (const id of isTransistor(e) ? [e.ref, `${e.ref}/B`] : e.kind === "VR" ? [e.ref, `${e.ref}/W`] : isPaired(e) ? [e.ref, `${e.ref}/C`] : [e.ref]) peaks.set(id, usual(run, id));
   // a pin's goes by that of the parts it is wired to
   for (const p of doc.pins) {
     const near = doc.elements.flatMap((e) => (isChip(e) ? e.nets.flatMap((n, k) => { const at = n === p.net && currentAt(e, k); return at ? [peaks.get(at.id) ?? 0] : []; }) : e.nets.includes(p.net) ? [peaks.get(e.nets[2] && e.nets[1] === p.net ? `${e.ref}/${e.kind === "VR" ? "W" : "B"}` : e.ref) ?? 0] : []));
@@ -122,7 +122,7 @@ export function momentOf(doc: Doc, l: Layout, run: Run, t: number, values: Reado
   };
   for (const p of l.elements) {
     if (isChip(p.el)) {
-      const { ends, sides } = p.el.block!, turn = p.mirror ? -1 : 1, x = (k: number) => p.x + turn * k, box = p.el.kind === "PC";
+      const { ends, sides } = p.el.block!, turn = p.mirror ? -1 : 1, x = (k: number) => p.x + turn * k, box = isPaired(p.el);
       if (broken.has(p.el.ref)) marks.push(burst(p.x, p.y + (box ? 20 : 0), 42, box ? 52 : 40));
       const at = (k: number) => { const c = currentAt(p.el, k), i = c ? c.way * amps(c.id) : 0; return { i, id: c?.id ?? p.el.ref, on: c !== null && flows(i, c.id) }; }; // what goes in there
       ends.forEach((k, side) => {
@@ -132,7 +132,7 @@ export function momentOf(doc: Doc, l: Layout, run: Run, t: number, values: Reado
         if (!box) paths.push(flow(`M${x(p.el.kind === "REG" ? 0 : 20 * dir)} ${p.y}H${x(30 * dir)}`));
         if (side || box) paths.push(head(x(40 * dir), p.y, -Math.sign(i) * dir * turn, 0));
       });
-      if (box) for (const [k, d] of [[0, `M${x(-30)} ${p.y}H${x(-10)}V${p.y + 40}H${x(-30)}`], [2, `M${x(30)} ${p.y}H${x(16)}V${p.y + 8}L${x(8)} ${p.y + 16}V${p.y + 24}L${x(16)} ${p.y + 32}V${p.y + 40}H${x(30)}`]] as const) if (at(k).on) paths.push(flow(d));
+      if (box) for (const [k, d] of [[0, `M${x(-30)} ${p.y}H${x(p.el.kind === "T" ? -14 : -10)}V${p.y + 40}H${x(-30)}`], [2, p.el.kind === "T" ? `M${x(30)} ${p.y}H${x(14)}V${p.y + 40}H${x(30)}` : `M${x(30)} ${p.y}H${x(16)}V${p.y + 8}L${x(8)} ${p.y + 16}V${p.y + 24}L${x(16)} ${p.y + 32}V${p.y + 40}H${x(30)}`]] as const) if (at(k).on) paths.push(flow(d));
       for (const { k, at: corners } of p.leads ?? []) {
         const { i, id, on } = at(k), side = sides.find((s) => s.k === k)!, end = corners.at(-1)!;
         if (side.as === "join" || side.as === "loop") into(p.el.nets[side.as === "loop" ? 1 : 0], end[0], -i, id, p.y);
@@ -142,11 +142,11 @@ export function momentOf(doc: Doc, l: Layout, run: Run, t: number, values: Reado
     }
     if (broken.has(p.el.ref)) marks.push(p.vertical ? burst(p.x, p.y, p.el.kind === "LOAD" ? 29 : 17, 33) : burst(p.x, p.y, 36, p.el.kind === "LOAD" ? 22 : 19));
     if (isTransistor(p.el)) {
-      const c = amps(p.el.ref), b = amps(p.el.ref + "/B"), at = (net: string) => (net === GND ? 0 : valueAt(run, run.v.get(real(net))!, t));
+      const c = amps(p.el.ref), b = amps(p.el.ref + "/B"), at = (net: string) => valueAtNet(real(net));
       const y = (k: number) => p.y + (p.flip ? -k : k), x = (k: number) => p.x + (p.mirror ? k : -k), [from, , to] = p.el.nets as [string, string, string];
       // a MOSFET's channel goes by the end that is nearer to being on; against its arrow a current also gets through the diode in it
       const way = p.el.p ? -1 : 1, over = Math.max(way * (at(p.el.nets[1]) - at(from)), way * (at(p.el.nets[1]) - at(to)));
-      const driven = p.el.kind === "Q" ? flows(b, p.el.ref + "/B") : over > (values.get(p.el.ref) ?? p.el.value ?? MODEL.threshold) - 0.1;
+      const driven = p.el.kind === "Q" ? flows(b, p.el.ref + "/B") : over > opensAt(p.el, values.get(p.el.ref) ?? p.el.value) - 0.1;
       const across = Math.abs(at(from) - at(to)), on = flows(c, p.el.ref) || (driven && across < 0.5);
       const diode = p.el.kind === "M" && !driven && c * way < 0, breaks = !driven && across > MODEL.breaks - 2;
       live.push(text({ ...p.state!, text: !on ? L("off") : diode ? L("diode") : breaks ? L("over") : across < 0.5 ? L("on") : L("partly") }));
@@ -406,7 +406,7 @@ export function assumedOf(doc: Doc): string {
   const L = wordsOf(doc), has = (is: (e: Element) => boolean) => doc.elements.some(is);
   const taken = [...doc.pins.filter((p) => p.kind === "output" || p.kind === "open-drain").map((p) => L("ohms", pinId(p), showValue(p.ohms ?? MODEL.pinOhms, "Ω") + (p.kind === "output" ? `, High ${showValue(p.volts ?? vddOf(doc), "V")}` : ""))), ...(doc.elements.some((e) => e.kind === "SW") ? [L("sw")] : []), ...(doc.pins.some((p) => p.kind === "input" || p.kind === "analog") ? [L("input")] : []), ...doc.pins.flatMap((p) => (p.bits ? [`${pinId(p)} ${p.bits} bit: 0–${showValue(p.volts ?? vddOf(doc), "V")} → 0–${2 ** p.bits - 1}`] : [])), ...(doc.pins.some((p) => p.kind === "power") ? [L("supply")] : []), ...(doc.elements.some((e) => e.kind === "LED") ? [L("led", [...new Set(doc.elements.flatMap((e) => (e.kind === "LED" ? [showValue(e.amps ?? MODEL.ledAmps, "A")] : [])))].join(", "))] : []), ...(doc.elements.some((e) => e.kind === "D" && e.value !== null) ? [L("zener", showValue(MODEL.zenerAmps, "A"))] : []), ...(doc.elements.some((e) => e.kind === "LOAD") ? [L("loadAs")] : []), ...(doc.elements.some((e) => e.kind === "Q") ? [L("q", MODEL.breaks)] : []), ...(doc.elements.some((e) => e.kind === "M") ? [L("m", showValue(MODEL.channelOhms, "Ω"), MODEL.breaks)] : []),
     ...(has((e) => e.kind === "OP") ? [L("opamp", showValue(MODEL.bandOp, "Hz"))] : []), ...(has((e) => e.kind === "GATE" && !e.chip!.schmitt) ? [L("gate")] : []), ...(has((e) => e.kind === "GATE" && e.chip!.schmitt) ? [L("schmitt", MODEL.schmitt[1]! * 100, MODEL.schmitt[0]! * 100)] : []),
-    ...(has((e) => e.kind === "REG") ? [L("regulator")] : []), ...(has((e) => e.kind === "PC") ? [L("coupler", showValue(MODEL.couplerVolts, "V"))] : []), ...(has((e) => e.form === "schottky") ? [L("schottky")] : []), ...(has((e) => e.kind === "I") ? [L("source", MODEL.sourceVolts)] : []),
+    ...(has((e) => e.kind === "REG") ? [L("regulator")] : []), ...(has((e) => e.kind === "PC") ? [L("coupler", showValue(MODEL.couplerVolts, "V"))] : []), ...(has((e) => e.kind === "J") ? [L("j", MODEL.breaks)] : []), ...(has((e) => e.kind === "T") ? [L("transformer", showValue(MODEL.coil, "H"))] : []), ...(has((e) => e.form === "schottky") ? [L("schottky")] : []), ...(has((e) => e.kind === "I") ? [L("source", MODEL.sourceVolts)] : []),
     ...[...new Set(doc.elements.flatMap((e) => e.beta ?? []))].map((b) => L("ntc", b)), ...(has((e) => e.kind === "LDR") ? [L("ldr", LUX)] : []), ...(has((e) => e.kind === "F") ? [L("fuse")] : []), ...(doc.drives.some((d) => d.bounce) ? [L("bounce")] : [])];
   return taken.length ? L("assume") + taken.join(L("join")) + L("stop") : "";
 }

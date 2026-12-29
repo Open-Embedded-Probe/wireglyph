@@ -72,6 +72,8 @@
   "ntc": "la resistencia del termistor es la que tiene a 25 °C y cambia con B = {0} K",
   "ldr": "la resistencia del sensor de luz es la que tiene a {0} lx y baja a un quinto con diez veces más luz",
   "fuse": "en un fusible caen 0,1 V a su corriente nominal; por encima se marca, pero no se funde",
+  "j": "un JFET conduce su corriente con la puerta a la tensión del surtidor, y cada vez menos hasta Vp; por encima de {0} V no aguanta",
+  "transformer": "un transformador no tiene pérdidas ni transmite corriente continua; su primera bobina tiene {0} si no se indica",
   "bounce": "los rebotes son un ejemplo",
   "join": "; ",
   "same": "Las líneas con el mismo nombre ({0}) están conectadas, aunque se dibujen separadas.",

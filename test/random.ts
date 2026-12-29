@@ -301,17 +301,21 @@ export function chipTangle(seed: number): string {
   }
   return text.join("\n");
 }
-/** The same circuit with some of its two-ended parts others of the kind: sources, a battery, a sensor, a fuse, a Schottky diode, a capacitor with a + end. */
+/** The same circuit with some of its two-ended parts others of the kind: sources, a battery, a sensor, a fuse, a Schottky diode, a capacitor with a + end, a JFET, a transformer. */
 export function others(seed: number, text: string): string {
   const r = numbers(seed + 1e7), of = <T,>(a: T[]) => a[Math.floor(r() * a.length)]!;
   const values: Record<string, string[]> = {
     R: ["NTC 10k 40C", "LDR 10k 100lx", "F 500mA", "R", "R", "V 5V"], C: ["C polar", "C polar", "I 1mA", "C"], D: ["D schottky", "D schottky", "D"], L: ["F 1A", "L", "V 1.65V ±1V 1kHz"],
     LOAD: ["BAT 3V 10", "V ±1V 1kHz", "V 5V", "I 2mA ±1mA 1kHz", "I 20mA", "LDR 5k"], LED: ["LDR 10k", "LED", "LED"], SW: ["F 200mA", "SW", "SW", "NTC 10k"],
   };
+  // a base, a gate or a wiper on a supply, on GND or on another end
+  const held = (line: string) => { const m = /^((?:Q|M|J|VR)\d+) (\S+) (\S+) (\S+)(.*)$/.exec(line); return m && w() < 0.15 ? `${m[1]} ${m[2]} ${["GND", "VDD", m[2], m[4]][Math.floor(w() * 4)]} ${m[4]}${m[5]}` : line; }, w = numbers(seed + 2e7);
   return text.split("\n").map((line) => {
+    const q = /^(M|PC)(\d+) (\S+ \S+ \S+)( pmos| [\d.]+V.*?pmos)?(.*)$/.exec(line);
+    if (q && r() < 0.5) { const words = /( assumed)?( "[^"]*")?\s*$/.exec(line)![0]; return q[1] === "M" ? `J${q[2]} ${q[3]}${q[4] ? " pjf" : ""}${of(["", " -2V", " 1V 3mA"])}${words}` : `T${q[2]} ${line.split(" ").slice(1, 5).join(" ")} ${of(["10:1", "1:2 1m"])}${words}`; }
     const m = /^(R|C|D|L|LOAD|LED|SW)(\d\S*) (\S+) (\S+)(.*)$/.exec(line);
     if (!m || (m[1] === "D" && /^ *\d/.test(m[5]!))) return line; // a Zener diode stays one
     const [, kind, n, a, b, rest] = m as unknown as [string, string, string, string, string, string], [now, ...own] = of(values[kind]!).split(" "), words = /( (assumed|max [^"]*?))*( "[^"]*")?\s*$/.exec(rest)![0];
     return now === kind ? `${line.trimEnd().replace(/( assumed| max| "|$)/, (w) => (own.length ? ` ${own.join(" ")}` : "") + w)}` : `${now}${n} ${a} ${b} ${own.join(" ")}${words}`;
-  }).join("\n");
+  }).map(held).join("\n");
 }

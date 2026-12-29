@@ -32,6 +32,12 @@ function netlist(doc: Doc, values: Map<string, number>, out: Set<string>, gently
   for (const net of doc.ports.keys()) if (doc.drives.some((d) => d.target === net)) lines.push(`Vp${N(net)} ${N(net)} 0 ${source(net, vdd)}`);
   const chip = (e: Element, k: number) => {
     const c = e.chip!, [out, p, q, s] = e.nets.map(N) as [string, string, string, string], v = values.get(e.ref) ?? e.value;
+    if (e.kind === "T") {
+      const [a, b, x, y] = [out, p, q, s];
+      lines.push(`Vi${k} ${a} a${k} 0`, `Lm${k} a${k} m${k} ${c.coil ?? MODEL.coil}`, `Rm${k} m${k} ${b} 1e-6`, `F${k} a${k} ${b} Vj${k} ${-1 / v!}`, `Vj${k} ${x} c${k} 0`, `Rw${k} c${k} e${k} ${MODEL.coilOhms}`, `E${k} e${k} ${y} a${k} ${b} ${1 / v!}`);
+      asked.push([e.ref, `i(Vi${k})`, false], [`${e.ref}/C`, `i(Vj${k})`, false]);
+      return;
+    }
     if (e.kind === "PC") {
       const [a, cathode, collector, emitter] = [out, p, q, s];
       lines.push(`Vi${k} ${a} a${k} 0`, `D${k} a${k} ${cathode} DM${k}`, `Vj${k} ${collector} c${k} 0`, `B${k} c${k} ${emitter} I=${v! / 100}*max(i(Vi${k}),0)*(v(c${k},${emitter})<0 ? v(c${k},${emitter})/0.05 : 1-exp(-v(c${k},${emitter})/0.05))`);
@@ -74,6 +80,7 @@ function netlist(doc: Doc, values: Map<string, number>, out: Set<string>, gently
       // ngspice takes no IS under 1e-28: less of it with a source in series comes to the same
       case "LED": lines.push(`Vl${k} ${a} b${k} ${(v ?? MODEL.ledVolts) - 1.2}`, `D${k} b${k} ${q} DM${k}`); models.push(`.model DM${k} D(IS=${(e.amps ?? MODEL.ledAmps) / Math.exp(1.2 / (2 * VT))} N=2 RS=0)`); break;
       case "Q": lines.push(`Q${k} ${a} ${q} ${s} QM${k}`); models.push(`.model QM${k} ${e.p ? "PNP" : "NPN"}(IS=1e-14 BF=${v ?? MODEL.gain} BR=5)`); gives(); break;
+      case "J": { const vp = v ?? MODEL.pinch; lines.push(`J${k} ${a} ${q} ${s} JM${k}`); models.push(`.model JM${k} ${e.p ? "PJF" : "NJF"}(VTO=${-vp} BETA=${(e.amps ?? MODEL.pinchAmps) / vp ** 2} LAMBDA=0 IS=1e-14 CGS=0 CGD=0)`); gives(); break; }
       case "M":
         lines.push(`M${k} ${a} ${q} ${s} ${s} MM${k} W=100u L=100u`, e.p ? `D${k} ${a} ${s} DB` : `D${k} ${s} ${a} DB`);
         models.push(`.model MM${k} ${e.p ? "PMOS" : "NMOS"}(LEVEL=1 VTO=${sign * (v ?? MODEL.threshold)} KP=${1 / (e.ohms || MODEL.channelOhms) / MODEL.overdrive} GAMMA=0 LAMBDA=0 IS=1e-30)`);

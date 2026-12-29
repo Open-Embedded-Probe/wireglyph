@@ -1,5 +1,5 @@
 import { endOf, endsOf, GND, isSteady, isTransistor, type Diagnostic, type Doc, type Element, type Pin } from "./parse.ts";
-import { isChip } from "./blocks.ts";
+import { isChip, isPaired } from "./blocks.ts";
 import { ohmsAt, scaleOf, showValue, waveAt } from "./value.ts";
 import { valueAt } from "./measure.ts";
 export { endOf, isSteady };
@@ -8,7 +8,7 @@ export { endOf, isSteady };
 export const MODEL = { pinOhms: 50, switchOhms: 1, volts: 3.3, ledVolts: 2, ledAmps: 0.02, gain: 100, breaks: 40, threshold: 1.5, channelOhms: 0.1, overdrive: 2, low: 0.3, high: 0.7, zenerAmps: 5e-3,
   /** Of an op-amp: how many times it amplifies, up to what frequency it does so once, and the resistance of its output. */
   gainOp: 1e5, bandOp: 1e6, outOhms: 10, /** Of the output of a comparator that only pulls down. */ pullOhms: 50, /** Between what shares of its supply the input of a gate with hysteresis changes. */ schmitt: [0.35, 0.6], /** Of the LED in an optocoupler. */ couplerVolts: 1.2, regulatorOhms: 0.05,
-  /** Of a source of voltage that does not say. */ sourceOhms: 0.01, /** The most a source of current gives. */ sourceVolts: 60, /** What a fuse takes at the current it is made for. */ fuseVolts: 0.1, /** Of a Schottky diode. */ schottkyAmps: 2e-7, schottkyN: 1.04 };
+  /** Of a source of voltage that does not say. */ sourceOhms: 0.01, /** The most a source of current gives. */ sourceVolts: 60, /** What a fuse takes at the current it is made for. */ fuseVolts: 0.1, /** Of a Schottky diode. */ /** Of a JFET that does not say: the voltage of its gate at which it stops, and what it carries with none. */ pinch: 2, pinchAmps: 5e-3, /** Of the first coil of a transformer that does not say, and what is lost in the second. */ coil: 10, coilOhms: 0.01, schottkyAmps: 2e-7, schottkyN: 1.04 };
 const GMIN = 1e-12; // siemens from every net to ground, so that a net left alone still has an answer
 const VT = 0.02585;
 
@@ -28,6 +28,8 @@ export type Run = {
   frees: Map<string, [number, boolean][]>;
 };
 
+/** How far the gate of a MOSFET or a JFET has to be over its source for it to begin to conduct. */
+export const opensAt = (e: Element, value: number | null): number => (e.kind === "J" ? -(value ?? MODEL.pinch) : value ?? MODEL.threshold);
 export const vddOf = (doc: Doc): number => [...doc.power.values()][0] ?? doc.pins.find((p) => p.volts !== null)?.volts ?? (Math.max(0, ...doc.elements.map((e) => (e.kind !== "V" ? 0 : e.wave ? Math.abs(e.wave.middle) + e.wave.top : e.value!))) || MODEL.volts);
 /** What a net is High at: the supply of a pin that reads it, that at the other end of its pull-up, or the High of its output; else the first supply. */
 export function highOf(doc: Doc, net: string): number {
@@ -72,7 +74,10 @@ export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map
     all.splice(n, 0, `${e.ref}/out`); n++;
     return { e, u: free.length + k, lo: c.low, hi: Math.min(high, c.top ?? high), high, fast, ohms: e.kind === "OP" && !c.openDrain ? MODEL.outOhms : MODEL.pullOhms };
   });
-  const isGone = (e: Element) => out.has(e.ref), wound = doc.elements.filter((e) => e.kind === "L" && e.ohms && !isGone(e));
+  const isGone = (e: Element) => out.has(e.ref);
+  // the current in the second coil of a transformer
+  const windings = doc.elements.filter((e) => e.kind === "T" && !isGone(e)).map((e) => { all.splice(n, 0, `${e.ref}/turns`); return { e, u: n++, turns: values.get(e.ref) ?? e.value! }; });
+  const wound = doc.elements.filter((e) => e.kind === "L" && e.ohms && !isGone(e));
   for (const e of wound) all.splice(n + wound.indexOf(e), 0, `${e.ref}/wire`); // between a coil and the resistance of its wire
   n += wound.length;
   const branches: Branch[] = doc.elements.filter((e) => !isTransistor(e) && !isChip(e) && e.kind !== "VR" && !isGone(e)).map((e) => {
@@ -93,6 +98,7 @@ export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map
     return e.kind === "R" ? { ...b, g: () => 1 / value } : e.kind === "C" ? { ...b, c: value } : { ...b, l: value };
   });
   for (const e of wound) branches.push({ id: `${e.ref}/wire`, a: node(`${e.ref}/wire`), b: node(e.nets[1]), g: () => 1 / e.ohms! });
+  for (const { e } of windings) branches.push({ id: `${e.ref}/m`, a: node(e.nets[0]), b: node(e.nets[1]), l: e.chip!.coil ?? MODEL.coil });
   // a source of current gives it up to some voltage, either way
   const limited = doc.elements.filter((e) => e.kind === "I" && !isGone(e));
   for (const e of limited) {
@@ -117,11 +123,16 @@ export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map
     return { ref: e.ref, c, b, e: emitter, first, s: e.p ? -1 : 1 };
   });
   // a MOSFET: its channel, the diode every one has from source to drain, and the voltage it cannot stand
-  const mosfets = doc.elements.filter((e) => e.kind === "M" && !isGone(e)).map((e) => {
+  const mosfets = doc.elements.filter((e) => (e.kind === "M" || e.kind === "J") && !isGone(e)).map((e) => {
     const [d, g, s] = [node(e.nets[0]), node(e.nets[1]), node(e.nets[2]!)], first = branches.length;
     const way = (a: number, b: number) => (e.p ? { a: b, b: a } : { a, b });
+    if (e.kind === "J") { // what its gate has to its channel is a diode
+      const vp = values.get(e.ref) ?? e.value ?? MODEL.pinch;
+      branches.push({ id: `${e.ref}/gs`, ...way(g, s), is: 1e-14, nvt: VT }, { id: `${e.ref}/gd`, ...way(g, d), is: 1e-14, nvt: VT }, { id: `${e.ref}/ds`, ...way(d, s), is: 0.01 / Math.exp(MODEL.breaks / 0.1), nvt: 0.1 });
+      return { ref: e.ref, d, g, s, first, sign: e.p ? -1 : 1, vt: -vp, k: (2 * (e.amps ?? MODEL.pinchAmps)) / vp ** 2, gate: true };
+    }
     branches.push({ id: `${e.ref}/sd`, ...way(s, d), is: 1e-12, nvt: VT }, { id: `${e.ref}/ds`, ...way(d, s), is: 0.01 / Math.exp(MODEL.breaks / 0.1), nvt: 0.1 });
-    return { ref: e.ref, d, g, s, first, sign: e.p ? -1 : 1, vt: values.get(e.ref) ?? e.value ?? MODEL.threshold, k: 1 / (e.ohms || MODEL.channelOhms) / MODEL.overdrive };
+    return { ref: e.ref, d, g, s, first, sign: e.p ? -1 : 1, vt: values.get(e.ref) ?? e.value ?? MODEL.threshold, k: 1 / (e.ohms || MODEL.channelOhms) / MODEL.overdrive, gate: false };
   });
   /** The current through a channel for the voltages of its gate and drain over its source, and how it goes with each. */
   const channel = (q: (typeof mosfets)[number], vgs: number, vds: number): [i: number, gm: number, gds: number] => {
@@ -235,6 +246,11 @@ export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map
           give(row, -sign * (i * open - g * open * v - i * more * across[k]!));
         }
       });
+      for (const { e, u, turns } of windings) {
+        const [a, b, c, d] = e.nets.map(node) as [number, number, number, number];
+        put(a, u, -1 / turns); put(b, u, 1 / turns); put(c, u, 1); put(d, u, -1);
+        put(u, a, 1); put(u, b, -1); put(u, c, -turns); put(u, d, turns); put(u, u, turns * MODEL.coilOhms);
+      }
       const drives_ = ampsAt.map((q) => driveOf(q, at));
       ampsAt.forEach((q, k) => {
         const g = 1 / q.ohms, row = A[q.u]!, c = slow(q);
@@ -310,7 +326,7 @@ export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map
     return null;
   }
 
-  const run: Run = { t: [], v: new Map([...nets, ...doc.ports.keys()].map((net) => [net, []])), i: new Map([...branches.map((b) => b.id), ...doc.elements.flatMap((e) => (isTransistor(e) ? [e.ref, `${e.ref}/B`] : e.kind === "VR" ? [e.ref, `${e.ref}/W`] : e.kind === "PC" ? [e.ref, `${e.ref}/C`] : [e.ref]))].map((id) => [id, []])), end, vdd, highs: new Map([...nets, ...doc.ports.keys()].map((net) => [net, highOf(doc, net)])), drives, frees };
+  const run: Run = { t: [], v: new Map([...nets, ...doc.ports.keys()].map((net) => [net, []])), i: new Map([...branches.map((b) => b.id), ...doc.elements.flatMap((e) => (isTransistor(e) ? [e.ref, `${e.ref}/B`] : e.kind === "VR" ? [e.ref, `${e.ref}/W`] : isPaired(e) ? [e.ref, `${e.ref}/C`] : [e.ref]))].map((id) => [id, []])), end, vdd, highs: new Map([...nets, ...doc.ports.keys()].map((net) => [net, highOf(doc, net)])), drives, frees };
   const keep = (t: number, s: State, was: State | null, h: number, when: number, now = when) => {
     const at = (k: number) => (k < n ? s.x[k]! : known(all[k]!, when)!);
     run.t.push(t);
@@ -329,13 +345,14 @@ export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map
     }
     for (const q of mosfets) {
       const now = (id: string) => run.i.get(`${q.ref}/${id}`)!.at(-1)!;
-      run.i.get(q.ref)!.push(q.sign * (channel(q, q.sign * (at(q.g) - at(q.s)), q.sign * (at(q.d) - at(q.s)))[0] - now("sd") + now("ds")));
-      run.i.get(`${q.ref}/B`)!.push(0);
+      run.i.get(q.ref)!.push(q.sign * (channel(q, q.sign * (at(q.g) - at(q.s)), q.sign * (at(q.d) - at(q.s)))[0] - now(q.gate ? "gd" : "sd") + now("ds")));
+      run.i.get(`${q.ref}/B`)!.push(q.gate ? q.sign * (now("gs") + now("gd")) : 0);
     }
     for (const q of ampsAt) { const v = at(q.out), u = at(q.u); run.i.get(q.e.ref)!.push(q.e.chip!.openDrain ? (-v * (1 - (u - q.lo) / (q.hi - q.lo))) / q.ohms : (u - v) / q.ohms); }
     for (const q of regulators) { const way = stateOf(q, at); run.i.get(q.e.ref)!.push(way ? (Math.min(q.volts, at(q.from) - q.drop) - at(q.out)) / MODEL.regulatorOhms : 0); }
     for (const q of couplers) { const b = branches[q.first]!; run.i.get(`${q.ref}/C`)!.push(q.share * lit(b, at(b.a) - at(b.b)) * opens(at(q.c) - at(q.e))[0] + run.i.get(`${q.ref}/ce`)!.at(-1)!); }
-    for (const e of doc.elements) if (isGone(e)) { if (e.kind === "PC") run.i.get(`${e.ref}/C`)!.push(0); run.i.get(e.ref)!.push(0); if (isTransistor(e)) run.i.get(`${e.ref}/B`)!.push(0); if (e.kind === "VR") run.i.get(`${e.ref}/W`)!.push(0); }
+    for (const { e, u, turns } of windings) { run.i.get(e.ref)!.push(run.i.get(`${e.ref}/m`)!.at(-1)! - at(u) / turns); run.i.get(`${e.ref}/C`)!.push(at(u)); }
+    for (const e of doc.elements) if (isGone(e)) { if (isPaired(e)) run.i.get(`${e.ref}/C`)!.push(0); run.i.get(e.ref)!.push(0); if (isTransistor(e)) run.i.get(`${e.ref}/B`)!.push(0); if (e.kind === "VR") run.i.get(`${e.ref}/W`)!.push(0); }
   };
 
   const zero = (): State => ({ x: new Float64Array(n), vc: new Float64Array(branches.length), il: new Float64Array(branches.length) });
@@ -430,9 +447,9 @@ export function floating(doc: Doc, on: ReadonlySet<Element> = new Set()): string
   for (const p of doc.elements) if (p.kind === "M" && p.p && doc.elements.some((q) => q.kind === "M" && !q.p && q.nets[0] === p.nets[0] && q.nets[1] === p.nets[1] && q.nets[2] === GND && doc.power.has(p.nets[2]!))) held.add(p.nets[0]);
   for (let more = true; more;) {
     more = false;
-    for (const e of doc.elements) {
+    for (const e of doc.elements.flatMap((e) => (e.kind === "T" ? [e, { ...e, nets: [e.nets[2]!, e.nets[3]!] as Element["nets"] }] : [e]))) {
       if (e.kind === "C" || e.kind === "SW" || e.kind === "I" || e.kind === "OP" || e.kind === "GATE" || (isTransistor(e) && !on.has(e))) continue;
-      const own = e.kind === "VR" ? e.nets : e.kind === "REG" || e.kind === "PC" ? [e.nets[0], e.nets[1]] : endsOf(e);
+      const own = e.kind === "VR" ? e.nets : e.kind === "REG" || isPaired(e) ? [e.nets[0], e.nets[1]] : endsOf(e);
       if (own.some((n) => held.has(n)) && !own.every((n) => held.has(n))) { for (const n of own) held.add(n); more = true; }
     }
   }
@@ -455,7 +472,7 @@ function loose(doc: Doc): string[] {
   for (const t of new Set([...[...doc.drives, ...doc.frees].flatMap((d) => changes(d).map((c) => c[0])).filter((t) => t > 0 && t < run.end), run.end])) {
     const s = t - run.end * 1e-6, on = transistors.filter((e) => {
       const [a, gate, b] = e.nets.map((n) => volts(n, s)) as [number, number, number], way = e.p ? -1 : 1;
-      return e.kind === "Q" ? Math.abs(at(run.i.get(`${e.ref}/B`)!, s)) > 1e-6 : Math.max(way * (gate - a), way * (gate - b)) > (e.value ?? MODEL.threshold);
+      return e.kind === "Q" ? Math.abs(at(run.i.get(`${e.ref}/B`)!, s)) > 1e-6 : Math.max(way * (gate - a), way * (gate - b)) > opensAt(e, e.value);
     });
     for (const n of floating(doc, new Set(on))) left.add(n);
   }

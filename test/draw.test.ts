@@ -310,7 +310,18 @@ test("a potentiometer stands at the beginning of the line of its wiper, the high
     assert.equal(vr!.flip, flip); assert.ok(vr!.x < r!.x && vr!.y === l.rails.get("W"));
     for (let k = 0; k < l.wires.length; k++) assert.equal(connectionsHold(doc, { ...l, wires: l.wires.filter((_, i) => i !== k) }), false, `without wire ${k}`);
   }
-  for (const [text, told] of [["VR1 V GND W 10k\nR1 W GND 1k", /with its wiper on a net/], ["VR1 V W GND", /from end to end/], ["VR1 V W GND 10k 120%", /from end to end/]] as const) assert.match(draw(`power V 5\n${text}`).diagnostics.at(-1)!.message, told, text);
+  for (const [text, told] of [["VR1 V W GND", /from end to end/], ["VR1 V W GND 10k 120%", /from end to end/]] as const) assert.match(draw(`power V 5\n${text}`).diagnostics.at(-1)!.message, told, text);
+});
+
+test("a base, a gate or a wiper on a supply, on ground or on another end of its own is joined by its name", () => {
+  for (const text of ["VR1 V GND W 10k\nR1 W GND 1k", "R1 V A 1k\nVR1 A A B 10k\nR2 B GND 1k", "VR1 V W W 10k\nR1 W GND 1k", "J1 D S S\nR1 V D 1k\nR2 S GND 1k", "J1 V GND S\nR1 S GND 1k", "Q1 B B GND\nR1 V B 1k", "Q1 C GND E\nR1 V C 1k\nR2 E N 1k\nV1 GND N 3V", "M1 D V GND\nR1 V D 1k"]) for (const live of [false, true]) {
+    const doc = parse(`power V 5\n${text}`), { layout: l, diagnostics } = layout(doc, live);
+    assert.deepEqual([...doc.diagnostics, ...diagnostics], [], text);
+    assert.ok(connectionsHold(doc, l!), text);
+    assert.equal(l!.aka.size, 1, text);
+    for (const k of l!.wires.keys()) if (l!.wires[k]!.x1 !== l!.wires[k]!.x2 || l!.wires[k]!.y1 !== l!.wires[k]!.y2) assert.equal(connectionsHold(doc, { ...l!, wires: l!.wires.filter((_, i) => i !== k) }), false, `${text}: without wire ${k}`);
+  }
+  assert.match(parse("Q1 C B C").diagnostics[0]!.message, /two ends of Q1 are on C/);
 });
 
 test("what goes on from an end of a potentiometer to a supply or to ground is in line with it; anything else is joined by its name", () => {

@@ -19,15 +19,17 @@ export function parseValue(text: string, unit: string): number | null {
 export function showOf(e: Valued, value: number): string {
   const { kind, ohms, amps, volts } = e, own = showTurn(e, value);
   if (kind === "VR") return `${showValue(ohms!, "Ω")} ${own}`;
+  if (kind === "J") return `Vp ${e.p ? "" : "-"}${own}${amps === null ? "" : ` (${showValue(amps, "A")})`}`;
+  if (kind === "T") return own + (e.chip!.coil ? ` ${showValue(e.chip!.coil, "H")}` : "");
   if (kind === "Q") return `hFE ${own}`;
   if (kind === "NTC" || kind === "LDR") return `${showValue(Number(ohmsAt(e, value).toPrecision(3)), "Ω")} (${own})`;
   if (e.wave) { const w = waveAt(e, value), unit = UNIT[kind]!; return `${w.middle ? `${showValue(w.middle, unit)} ` : ""}±${showValue(w.top, unit)} ${showValue(w.hz, "Hz")}`; }
   return (({ M: "Vth ", LED: "Vf ", D: "Vz ", PC: "CTR " } as Record<string, string>)[kind] ?? "") + own + (ohms === null ? "" : ` ${showValue(ohms, "Ω")}`) + (amps === null ? "" : ` (${showValue(amps, "A")})`) + (volts === null ? "" : ` (${showValue(volts, "V")})`);
 }
-export const UNIT: Record<string, string | undefined> = { R: "Ω", C: "F", L: "H", LED: "V", D: "V", Q: "", M: "V", LOAD: "A", VR: "%", REG: "V", PC: "%", V: "V", I: "A", NTC: "°C", LDR: "lx", F: "A" };
-type Valued = Pick<Element, "kind" | "value" | "ohms" | "amps" | "volts" | "wave" | "turn" | "beta">;
+export const UNIT: Record<string, string | undefined> = { R: "Ω", C: "F", L: "H", LED: "V", D: "V", Q: "", M: "V", LOAD: "A", VR: "%", REG: "V", PC: "%", V: "V", I: "A", NTC: "°C", LDR: "lx", F: "A", J: "V", T: "" };
+type Valued = Pick<Element, "kind" | "value" | "ohms" | "amps" | "volts" | "wave" | "turn" | "beta" | "p" | "chip">;
 /** What a slider changes of it. */
-export const showTurn = (e: Valued, value: number): string => (e.kind === "VR" ? `${Math.round(value)} %` : (e.wave && !e.turn ? "±" : "") + showValue(value, e.turn ?? UNIT[e.kind]!));
+export const showTurn = (e: Valued, value: number): string => (e.kind === "VR" ? `${Math.round(value)} %` : e.kind === "T" ? (value < 0.99999 ? `1:${Number((1 / value).toPrecision(3))}` : `${Number(value.toPrecision(3))}:1`) : (e.wave && !e.turn ? "±" : "") + showValue(value, e.turn ?? UNIT[e.kind]!));
 /** A sine wave as it is with this value in the place of what a slider changes of it. */
 export const waveAt = (e: Valued, value: number): Wave => (e.turn === "Hz" ? { ...e.wave!, hz: value } : { ...e.wave!, top: value });
 /** The resistance of a thermistor at this temperature in °C, or of a light sensor at so many lux. */

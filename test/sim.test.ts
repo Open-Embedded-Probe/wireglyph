@@ -461,8 +461,8 @@ test("two transistors that drive each other go over at once, stay where they are
       const next = rises.find((m) => m > k);
       if (next === undefined) continue;
       const from = Math.min(...b.slice(k, next)), until = r.t.findIndex((_, m) => m > k && b[m]! > 0.55);
-      // the other end of the capacitor comes up by a tenth of a volt meanwhile, which the formula leaves out
-      near((r.t[until]! - r.t[k]!) / (ohms * farads * Math.log((5 - from) / (5 - 0.55))), 1, 0.03, `the turn that begins at ${r.t[k]}`);
+      // the other end of the capacitor comes up a little meanwhile, and takes the base with it
+      near((r.t[until]! - r.t[k]!) / (ohms * farads * Math.log((5 - from - valueAt(r, a, (r.t[k]! + r.t[until]!) / 2) + a[k]!) / (5 - 0.55))), 1, 0.015, `the turn that begins at ${r.t[k]}`);
     }
   }
 });

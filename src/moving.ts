@@ -70,7 +70,7 @@ export function momentOf(doc: Doc, l: Layout, run: Run, t: number, values: Reado
   }
   const most = Math.max(0, ...peaks.values()), quiet = (id: string) => Math.max((peaks.get(id) ?? most) * 0.02, most * 1e-4, 1e-9);
   const unit = most >= 1e-4 ? { by: 1e3, name: "mA" } : { by: 1e6, name: "µA" };
-  const ampText = (i: number, flows: boolean) => flows && unit.by === 1e3 && i < 9.95e-6 ? `${fixed(i * 1e6, 1)} µA` : `${flows ? fixed(i * unit.by, i * unit.by < 10 ? 2 : 1) : L("none")} ${unit.name}`;
+  const ampText = (i: number, flows: boolean) => i > 100 ? "> 100 A" : flows && unit.by === 1e3 && i < 9.95e-6 ? `${fixed(i * 1e6, 1)} µA` : `${flows ? fixed(i * unit.by, i * unit.by < 10 ? 2 : 1) : L("none")} ${unit.name}`;
   const amps = (id: string) => valueAt(run, run.i.get(id)!, t), flows = (i: number, id: string) => Math.abs(i) > quiet(id);
   const broken = new Set(overs(doc, run).filter((o) => o.from <= t).map((o) => o.id)), marks: string[] = [];
   const valueAtNet = (net: string) => (net === GND ? 0 : valueAt(run, run.v.get(net)!, t));

@@ -210,6 +210,7 @@ export function circuit(seed: number, shifts: boolean): string {
     if (q() < 0.6) { pins.push(`pin MCU.P${pins.length} TREE output`); grow("TREE", 0); }
     else { some2(["R"], "TB", "TIN"); pins.push(`pin MCU.P${pins.length} TIN output`); put("Q", "TREE TB GND"); some2(["R"], "VDD", "TREE"); grow("TREE", 0); }
   }
+  if (q() < 0.2) { const ref = "D" + (refs.length + 4000); refs.push(ref); lines.push(`${ref} ${q() < 0.5 ? "VDD VBUS" : "VBUS VDD"}${pick(["", ' "a longer note"', " assumed"])}`); }
   for (let k = int(2); k > 0; k--) add(["C"], "VDD", "GND");
   for (const part of ["MCU", "SENSOR", "THIRD", "FOURTH", "MODULE"]) if (r() < 0.2) for (let k = 1 + int(3); k > 0; k--) pin(part, of(["VDD", "GND", "VBUS"]), ["power", "power", "input"]);
   lines.push(...pins);

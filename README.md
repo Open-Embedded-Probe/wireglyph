@@ -206,7 +206,6 @@ For a circuit it cannot draw, WireGlyph gives an error with the reason rather th
 - Transistors driving each other
 - Two or more elements in series between two such pairs (an H-bridge; side by side is fine), pins at the ends of what is between them, or other parts of the circuit that go on from there, halves that are driven in different ways, or lower transistors that go to GND through a resistor each
 - A line that parts, in the rows of a bridge or of a pair whose two transistors are driven apart
-- An element between two supplies
 - A potentiometer with an end that is on neither a supply nor GND
 
 Before a picture is given out, the connections are read back from the lines as drawn and compared with the text.

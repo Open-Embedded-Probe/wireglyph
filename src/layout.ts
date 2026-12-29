@@ -102,8 +102,7 @@ function placeWith(doc: Doc, diagnostics: Diagnostic[], live: boolean, cuts: Cut
     const [s, g] = [e.nets.filter(isSignal).length, e.nets.includes(GND)];
     if (s === 2) series.push(e);
     else if (s === 1) (g ? below : above).push(e);
-    else if (g) across.push(e);
-    else throw new CannotDraw(e.line, `${e.ref} joins two supplies: not drawn yet`);
+    else across.push(e);
   }
   for (const { bridge } of uppers) {
     const up = bridge?.sense && (above.find((e) => e.nets.includes(bridge.sense!)) ?? tails.find((t) => t.up && t.net === bridge.sense)?.elements[0]);
@@ -209,6 +208,7 @@ function placeWith(doc: Doc, diagnostics: Diagnostic[], live: boolean, cuts: Cut
     out.terminals.push({ ref: e.ref, net: a, x, y: y - HALF }, { ref: e.ref, net: b, x, y: y + HALF });
     if (doc.power.has(a)) { out.supplies.push({ net: a, x, y: y1, label: supplyLabel(a, x, y1), assumed: e.assumed, ref: e.ref }); }
     if (b === GND) { out.supplies.push({ net: GND, x, y: y2, assumed: e.assumed, ref: e.ref }); }
+    else if (doc.power.has(b)) { out.supplies.push({ net: b, x, y: y2, label: { ...supplyLabel(b, x, y2), y: y2 + 24 }, assumed: e.assumed, ref: e.ref }); } // between two supplies: its words are under the line there
     wire(a, x, y1, x, y - HALF, e); wire(b, x, y + HALF, x, y2, e);
   };
   const within = (e: Element, value: number, lo: number, hi: number) => {
@@ -725,8 +725,9 @@ function placeWith(doc: Doc, diagnostics: Diagnostic[], live: boolean, cuts: Cut
   out = all;
   let edge = rows.length ? extent(all).x2 : null;
   for (const e of across) {
-    const [l, r] = reach(e), x = edge === null ? 0 : snap(edge + 30 + l);
-    upright(e, x, (TOP + BOTTOM) / 2, e.nets.find((n) => n !== GND)!, TOP, BOTTOM);
+    const [l, r] = reach(e), x = edge === null ? 0 : snap(edge + 30 + l), both = !e.nets.includes(GND), [a, b] = e.nets as [string, string];
+    // the higher of two supplies is on top
+    upright(e, x, (TOP + BOTTOM) / 2, !both ? e.nets.find((n) => n !== GND)! : doc.power.get(b)! > doc.power.get(a)! ? b : a, TOP, both ? BOTTOM - 20 : BOTTOM);
     edge = x + r;
   }
   const m = 28, b = extent(all), x = Math.floor(b.x1 - m), top = Math.floor(b.y1 - m);

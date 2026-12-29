@@ -81,6 +81,15 @@ test("a line that goes on more ways than one parts: what is on it from there is 
   for (const [k, o] of downs.entries()) for (const below of downs.slice(k + 1)) assert.ok(below.x < o.x);
 });
 
+test("what is between two supplies stands on the lower one, whichever is written first", () => {
+  for (const ends of ["LOW HIGH", "HIGH LOW"]) {
+    const { doc, l, diagnostics } = laid(`power LOW 3.3\npower HIGH 5\nR1 ${ends} 1k`), at = (net: string) => l.supplies.find((s) => s.net === net)!;
+    assert.deepEqual(diagnostics, []);
+    assert.ok(at("HIGH").y < at("LOW").y && at("LOW").label!.y > at("LOW").y);
+    assert.ok(connectionsHold(doc, l));
+  }
+});
+
 test("the current of a branch goes down to it, and what comes to the parting is what leaves it", () => {
   const doc = parse("power V 5\npin U.O A output\nR1 A GND 1k\nR2 A B 1k\nR3 A C 1k\nR4 B GND 1k\npin U.I B input\nR5 C GND 1k\nQ1 X C GND\nR6 V X 1k\n@drive\ntime 1m\nU.O on 0..1m"), { layout: l } = layout(doc, true), run = simulate(doc), o = l!.offs.find((o) => o.net === "A")!;
   const { flows } = momentOf(doc, l!, run, 0.5e-3);

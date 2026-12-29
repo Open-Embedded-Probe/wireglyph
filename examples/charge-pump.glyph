@@ -1,0 +1,39 @@
+title コンデンサーで高い電圧を作る
+power VCC 5
+C1  CLK X    1u
+D1  VCC X
+D2  X OUT
+C2  OUT GND  1u
+R1  OUT GND  10k  "使う側"
+part MCU  5V
+pin MCU.D9  CLK  output
+
+@drive
+  time 3m
+  MCU.D9 on 50u..100u every 100u times 30
+
+@show
+  slider C1 10n..10u
+  slider C2 100n..100u
+  slider R1 100..100k
+  wave CLK X OUT
+  zoom 0..0.5m "始まり"
+  zoom 2.5m..3m "落ち着いた後"
+  at 2.78m
+  measure high OUT min 8
+  measure swing OUT 2.5m..3m
+  note "コンデンサーとダイオードだけで、5 V から 8 V 以上を作ります。D9 が Low の間に、C1 は D1 を通って約 4 V までたまります。D9 が High になると、C1 の左側が 5 V 持ち上がり、右側の X は 9 V 近くになります。その分が D2 を通って C2 へ移ります。"
+  note "これをくり返すと、OUT は 5 V の 2 倍からダイオード 2 つ分を引いた、約 8.6 V に落ち着きます。"
+  note "取り出せる電流はわずかです。R1 を 1 kΩ、100 Ω と小さくすると、OUT は大きく下がります。C1 を小さくしても、1 回に運べる量が減るので下がります。"
+
+@style
+  lang ja
+
+@text en
+  title Making a higher voltage with capacitors
+  R1 "what uses it"
+  zoom "it begins"
+  zoom "once settled"
+  note "Capacitors and diodes alone make over 8 V from 5 V. While D9 is Low, C1 fills to about 4 V through D1. When D9 goes High it lifts the left side of C1 by 5 V, and X on the right side comes close to 9 V. What is over goes on through D2 to C2."
+  note "After many rounds, OUT settles at twice 5 V less two diodes, about 8.6 V."
+  note "It gives little current. Make R1 1 kΩ and then 100 Ω, and OUT drops far. It also drops with a smaller C1, which carries less each time."

@@ -1,0 +1,32 @@
+title 指で触れたことを読む
+R1  SEND PAD  1M
+C1  PAD GND   15p  assumed "金属の板と指の容量"
+part MCU  3.3V
+pin MCU.D4  SEND  output
+pin MCU.D5  PAD   input
+
+@drive
+  time 2m
+  MCU.D4 on 0.1m..1.1m
+
+@show
+  slider C1 5p..300p
+  slider R1 100k..10M
+  wave SEND PAD
+  zoom 0.08m..0.4m "上がる所"
+  at 0.12m
+  measure rise PAD
+  note "金属の板に指を近づけると、板の容量が少し増えます。SEND を High にしてから PAD が High と読めるまでの時間は、容量に比例して長くなります。MCU はその時間を数えて、触れたかどうかを判断します。"
+  note "触れていない時を 15 pF とすると、時間は約 18 µs です。C1 を 120 pF に増やして、指が触れた時の様子を試してください。時間は約 8 倍になります。"
+  note "容量はわずかなので、R1 は 1 MΩ くらいに大きくします。小さいと時間が短くなり過ぎて、差を数えられません。"
+
+@style
+  lang ja
+
+@text en
+  title Telling the touch of a finger
+  C1 "capacitance of a metal plate and a finger"
+  zoom "it rises"
+  note "A finger near a metal plate adds a little to its capacitance. The time from SEND going High until PAD reads High grows in proportion to it. The MCU counts that time to tell a touch."
+  note "With 15 pF when nothing touches it, the time is about 18 µs. Make C1 120 pF to see what a finger does: it takes about eight times as long."
+  note "The capacitance is small, so R1 is as large as 1 MΩ. With less, the time gets too short to count the difference."

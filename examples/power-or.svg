@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="571" height="308" viewBox="-103 0 571 308" role="img" lang="ja">
+<title>USB と電池を自動で切り替える</title>
+<desc>SW1: VUSB - USB; D1: USB - SYS; D2: VBAT - SYS; C1 100 µF: SYS - GND; LOAD1 50 mA (3.3 V) 使う側: SYS - GND</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env{stroke:#6a7280}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env{stroke:#93a0b3}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="-103" y="0" width="571" height="308"/>
+<g id="net-VUSB"><title>VUSB</title>
+  <path class="w" d="M0 50V85"/>
+</g>
+<g id="net-USB"><title>USB</title>
+  <path class="w" d="M0 180H60"/>
+  <path class="w" d="M0 145V180"/>
+</g>
+<g id="net-VBAT"><title>VBAT</title>
+  <path class="w" d="M180 50V85"/>
+</g>
+<g id="net-SYS"><title>SYS</title>
+  <path class="w" d="M120 180H300"/>
+  <path class="w" d="M180 145V180"/>
+  <path class="w" d="M180 180V195"/>
+  <path class="w" d="M300 180V195"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M180 255V270"/>
+  <path class="w" d="M300 255V270"/>
+</g>
+<path class="s" d="M-12 50H12"/>
+<text x="0" y="40" text-anchor="middle"><tspan class="id">VUSB</tspan><tspan class="v" dx="6">5 V</tspan></text>
+<path class="s" d="M168 50H192"/>
+<text x="180" y="40" text-anchor="middle"><tspan class="id">VBAT</tspan><tspan class="v" dx="6">3.7 V</tspan></text>
+<path class="s" d="M169 270H191M173 275H187M177 280H183"/>
+<path class="s" d="M289 270H311M293 275H307M297 280H303"/>
+<g id="D1"><title>D1</title>
+  <g transform="translate(90 180) rotate(-90)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-11 9H11"/></g>
+  <text class="id" x="90" y="160" text-anchor="middle">D1</text>
+</g>
+<g id="SW1"><title>SW1</title>
+  <g transform="translate(0 115)"><path class="w" d="M0 -30V-18M0 18V30"/><path class="s" d="M-14 -20V20M-14 0H-28M-28 -8V8"/><circle class="s" cy="-14" r="4"/><circle class="s" cy="14" r="4"/></g>
+  <text class="id" x="-42" y="120" text-anchor="end">SW1</text>
+</g>
+<g id="D2"><title>D2</title>
+  <g transform="translate(180 115)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-11 9H11"/></g>
+  <text class="id" x="200" y="120" text-anchor="start">D2</text>
+</g>
+<g id="C1"><title>C1</title>
+  <g transform="translate(180 225)"><path class="w" d="M0 -30V-4M0 4V30"/><path class="s" d="M-14 -4H14M-14 4H14"/></g>
+  <text class="id" x="204" y="221" text-anchor="start">C1</text>
+  <text class="v" x="204" y="240" text-anchor="start">100 µF</text>
+</g>
+<g id="LOAD1"><title>LOAD1</title>
+  <g transform="translate(300 225)"><path class="w" d="M0 -30V-16M0 16V30"/><path class="s load" d="M-25 -16H25V16H-25Z"/></g>
+  <text class="n" x="300" y="229.5" text-anchor="middle">負荷</text>
+  <text class="id" x="332" y="221" text-anchor="start">LOAD1</text>
+  <text class="v" x="332" y="240" text-anchor="start">50 mA (3.3 V)</text>
+  <text class="n" x="332" y="259" text-anchor="start">使う側</text>
+</g>
+<circle class="dot" cx="180" cy="180" r="3.6"/>
+<text class="net" x="30" y="171" text-anchor="middle">USB</text>
+<text class="net" x="240" y="171" text-anchor="middle">SYS</text>
+</svg>

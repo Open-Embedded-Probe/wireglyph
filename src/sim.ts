@@ -217,7 +217,8 @@ export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map
   if (!state) throw new Error("no steady state was found to begin from");
   keep(0, state, null, 0, 0);
   if (isSteady(doc)) { keep(end, state, null, 0, 0); return run; }
-  const stops = [...new Set([...[...drives.values(), ...frees.values()].flat().map((c) => c[0]).filter((t) => t > 0 && t < end), end])].sort((a, b) => a - b);
+  const stops = [...new Set([...[...drives.values(), ...frees.values()].flat().map((c) => c[0]).filter((t) => t > 0 && t < end), end])].sort((a, b) => a - b)
+    .filter((t, k, all) => k === all.length - 1 || all[k + 1]! - t > end * 1e-9); // two that are the same but for the sums they come from are one
   const tolV = 3e-4 * vdd, tolX = 2e-3 * vdd;
   // `most`: the most current a coil has had; from a microamp on, or a leak that is cut off would show as a kick
   let from = 0, most = 1e-6, steps = 0;

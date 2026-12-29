@@ -1,0 +1,33 @@
+title USB と電池を自動で切り替える
+power VUSB 5
+power VBAT 3.7
+SW1    VUSB USB
+D1     USB SYS
+D2     VBAT SYS
+C1     SYS GND   100u
+LOAD1  SYS GND   50mA 3.3V  "使う側"
+
+@drive
+  time 30m
+  SW1 on 5m..15m
+
+@show
+  slider LOAD1 1m..500m
+  slider C1 1u..1m
+  wave SYS D1 D2
+  at 10m
+  measure low SYS min 2.7
+  measure current D2
+  note "USB をつなぐと、SYS は電池より高くなり、D2 は電流を通さなくなります。すると電池は減りません。抜くと D2 がまた通し、電池から動き続けます。切り替えの信号はいりません。"
+  note "ダイオードを通るたびに、0.7 V ほど下がります。電池の 3.7 V は、SYS では約 2.9 V になります。実際には、下がり方が半分ほどのショットキーバリアダイオードをよく使います。"
+  note "SW1 は、USB の抜き差しの代わりです。抜いた直後は、C1 にたまった分が SYS をゆっくり下げます。"
+
+@style
+  lang ja
+
+@text en
+  title Changing between USB and a battery by itself
+  LOAD1 "what uses it"
+  note "With USB plugged in, SYS is higher than the battery and D2 lets nothing through, so the battery is not used. Pull it out, and D2 conducts again and the battery takes over. No signal is needed for that."
+  note "Each diode takes about 0.7 V: of the 3.7 V of the battery about 2.9 V are left on SYS. In practice Schottky diodes, which take about half of that, are often used."
+  note "SW1 stands for USB being plugged in and pulled out. Just after it is pulled out, what is in C1 lets SYS come down slowly."

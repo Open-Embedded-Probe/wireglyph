@@ -439,3 +439,11 @@ test("a potentiometer divides by where its wiper is, and along its slider the sc
   const loaded = parse("power V 5\nVR1 V W GND 1k 50%\nR1 W GND 100"), r = simulate(loaded);
   near(r.i.get("VR1/W")![0]!, r.i.get("R1")![0]!, 1e-9); near(r.i.get("VR1")![0]!, 5 / (500 + 1 / (1 / 500 + 1 / 100)), 1e-6);
 });
+
+test("changes that are the same time but for the last digit are one", () => {
+  // 30 times 0.1 ms does not come to quite 3 ms
+  const at = (end: string) => simulate(parse(`power V 5\nR1 A B 1k\nC1 B GND 10n\npin U.O A output\n@drive\ntime ${end}\nU.O on 50u..100u every 100u times 30`));
+  assert.ok(at("3m").t.length < 5000); assert.ok(at("2.95m").t.length < 5000);
+  const two = simulate(parse("R1 A B 1k\nC1 B GND 10n\npin U.O A output 50 5V\npin U.P B open-drain\n@drive\ntime 1m\nU.O on 0.1m..0.2m every 0.1m times 3\nU.P on 0.3m..0.4m"));
+  assert.ok(two.t.length < 5000);
+});

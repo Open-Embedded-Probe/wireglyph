@@ -199,7 +199,7 @@ pin MCU.IN  BTN  input
 - 電源は、いくら電流を流しても電圧が下がりません。
 - 温度、部品のばらつき、モーターの回転による電圧は扱いません。
 
-計算が合っているかは、回路シミュレーターの ngspice と比べて確かめています。部品のモデルをそろえると、動く例の電圧と電流はほぼ一致します。差が目立つのは、MOSFET のゲートがしきい値に近い時です。上に書いた「少し手前から」の分だけ違います。もう 1 つは、オフのトランジスターと LED の間のように、宙に浮いた線の電圧です。ごくわずかな漏れ電流だけで決まるので、当てになりません。これは計算の確かめで、実物の部品との比較ではありません。
+計算が合っているかは、回路シミュレーターの ngspice と比べて確かめています。部品のモデルをそろえると、動く例の電圧と電流はほぼ一致します。差が目立つのは、MOSFET のゲートがしきい値に近い時です。上に書いた「少し手前から」の分だけ違います。もう 1 つは、オフのトランジスターと LED の間のように、宙に浮いた線の電圧です。ごくわずかな漏れ電流だけで決まるので、当てになりません。コイルとコンデンサーで何十回も揺れ続ける時は、揺れの大きさは合いますが、時刻が少しずつずれます。これは計算の確かめで、実物の部品との比較ではありません。
 
 ## まだ描けないもの
 
@@ -228,6 +228,7 @@ pin MCU.IN  BTN  input
 | 分圧 | [divider.glyph](examples/divider.glyph) | [SVG](examples/divider.svg) |
 | ボリュームの位置を読む | [pot.glyph](examples/pot.glyph) | [SVG](examples/pot.svg) |
 | サーミスターで温度を読む | [thermistor.glyph](examples/thermistor.glyph) | [SVG](examples/thermistor.svg) |
+| 指で触れたことを読む | [touch.glyph](examples/touch.glyph) | [SVG](examples/touch.svg) |
 | PWM をならす RC フィルター | [rc.glyph](examples/rc.glyph) | [SVG](examples/rc.svg) |
 | UART | [uart.glyph](examples/uart.glyph) | [SVG](examples/uart.svg) |
 | I2C のプルアップ | [i2c-pullup.glyph](examples/i2c-pullup.glyph) | [SVG](examples/i2c-pullup.svg) |
@@ -251,7 +252,10 @@ pin MCU.IN  BTN  input
 | 電流を測る | [current-sense.glyph](examples/current-sense.glyph) | [SVG](examples/current-sense.svg) |
 | 12 V の入り切り | [high-side.glyph](examples/high-side.glyph) | [SVG](examples/high-side.svg) |
 | 電源のスイッチ | [power-switch.glyph](examples/power-switch.glyph) | [SVG](examples/power-switch.svg) |
+| USB と電池の切り替え | [power-or.glyph](examples/power-or.glyph) | [SVG](examples/power-or.svg) |
+| 部品のそばのコンデンサー | [bypass.glyph](examples/bypass.glyph) | [SVG](examples/bypass.svg) |
 | 5 V から 3.3 V を作る | [buck.glyph](examples/buck.glyph) | [SVG](examples/buck.svg) |
+| コンデンサーで高い電圧を作る | [charge-pump.glyph](examples/charge-pump.glyph) | [SVG](examples/charge-pump.svg) |
 
 動く回路や、値を変えられる回路には、同じ名前の `.html`（ページ）もあります。[examples/index.html](examples/index.html) をブラウザーで開くと、図を見ながら選べます。
 

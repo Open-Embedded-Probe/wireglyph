@@ -196,7 +196,7 @@ Components are worked out with simple models, so expect differences from real on
 - Supplies keep their voltage however much current is drawn.
 - Temperature, component tolerances and the voltage a turning motor makes are left out.
 
-The arithmetic is checked against the circuit simulator ngspice. With the same component models, the voltages and currents of the examples that move come out almost the same. Differences stand out where the gate of a MOSFET is close to its threshold, because of the early start described above, and in the voltage of a net that is left floating, as between a transistor that is off and an LED: a tiny leakage alone decides it, so it is not to be relied on. This checks the calculation, not how close the models are to real components.
+The arithmetic is checked against the circuit simulator ngspice. With the same component models, the voltages and currents of the examples that move come out almost the same. Differences stand out where the gate of a MOSFET is close to its threshold, because of the early start described above, and in the voltage of a net that is left floating, as between a transistor that is off and an LED: a tiny leakage alone decides it, so it is not to be relied on. Where a coil and a capacitor go on swinging many tens of times, the size of the swings agrees but their timing drifts a little. This checks the calculation, not how close the models are to real components.
 
 ## What cannot be drawn yet
 
@@ -225,6 +225,7 @@ Before a picture is given out, the connections are read back from the lines as d
 | Voltage divider | [divider.glyph](examples/divider.glyph) | [SVG](examples/divider.en.svg) |
 | Position of a knob | [pot.glyph](examples/pot.glyph) | [SVG](examples/pot.en.svg) |
 | Temperature with a thermistor | [thermistor.glyph](examples/thermistor.glyph) | [SVG](examples/thermistor.en.svg) |
+| Telling a touch | [touch.glyph](examples/touch.glyph) | [SVG](examples/touch.en.svg) |
 | RC filter that smooths PWM | [rc.glyph](examples/rc.glyph) | [SVG](examples/rc.en.svg) |
 | UART | [uart.glyph](examples/uart.glyph) | [SVG](examples/uart.en.svg) |
 | Pull-up of I2C | [i2c-pullup.glyph](examples/i2c-pullup.glyph) | [SVG](examples/i2c-pullup.en.svg) |
@@ -248,7 +249,10 @@ Before a picture is given out, the connections are read back from the lines as d
 | Measuring a current | [current-sense.glyph](examples/current-sense.glyph) | [SVG](examples/current-sense.en.svg) |
 | Switching 12 V | [high-side.glyph](examples/high-side.glyph) | [SVG](examples/high-side.en.svg) |
 | Switching a supply | [power-switch.glyph](examples/power-switch.glyph) | [SVG](examples/power-switch.en.svg) |
+| Changing between USB and a battery | [power-or.glyph](examples/power-or.glyph) | [SVG](examples/power-or.en.svg) |
+| A capacitor close to a part | [bypass.glyph](examples/bypass.glyph) | [SVG](examples/bypass.en.svg) |
 | Making 3.3 V from 5 V | [buck.glyph](examples/buck.glyph) | [SVG](examples/buck.en.svg) |
+| A higher voltage with capacitors | [charge-pump.glyph](examples/charge-pump.glyph) | [SVG](examples/charge-pump.en.svg) |
 
 Those that move, or have a value to change, also have a page of the same name, `.html`. Open [examples/index.html](examples/index.html) in a browser to choose from pictures.
 

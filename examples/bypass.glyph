@@ -1,0 +1,40 @@
+title 部品のそばにコンデンサーを置く
+power VDD 3.3
+L1     VDD VCC  50n 0.1  "電源までの配線"
+C1     VCC GND  100n
+C2     VCC GND  100p  assumed "部品の中の容量"
+LOAD1  VCC SW   100mA 3.3V  assumed "部品の中身"
+pin CHIP.SW  SW  open-drain 1 "動作"
+
+@drive
+  time 3u
+  CHIP.SW on 0.3u..1u 1.7u..2.4u
+
+@show
+  slider C1 1n..10u
+  slider L1 5n..500n
+  toggle C1
+  wave VCC L1
+  zoom 0.25u..0.75u "動き始め"
+  at 0.33u
+  measure low VCC min 3.1
+  measure high VCC max 3.6
+  note "部品は、動くたびに電源から急に電流を取ります。電源までの配線はコイルの働きをするので、電流はすぐには増えません。その間の電流を、そばに置いた C1 が代わりに出します。"
+  note "C1 を外すと、VCC は動き始めに 1 V 近くまで落ち、止まった時は 5 V を超えます。部品は誤動作し、壊れることもあります。"
+  note "L1 の 50 nH は、5 cm ほどの細い配線の値です。L1 を大きくすると、VCC の揺れも大きくなります。だから C1 は、部品のすぐそばに短くつなぎます。"
+  note "データシートに「電源の端子ごとに 0.1 µF」と書いてあるのは、このためです。"
+
+@style
+  lang ja
+
+@text en
+  title A capacitor close to a part
+  L1 "wiring to the supply"
+  C2 "capacitance inside the part"
+  LOAD1 "what is in the part"
+  CHIP.SW "at work"
+  zoom "it begins"
+  note "Each time a part does something it suddenly takes a current. The wiring to the supply acts as a coil, so its current cannot grow at once. Until it has, C1, close to the part, gives the current instead."
+  note "Take C1 out and VCC falls to about 1 V when the part begins and goes over 5 V when it stops. The part can fail, or even break."
+  note "The 50 nH of L1 is that of about 5 cm of thin wiring. With a larger L1, VCC swings more. That is why C1 goes right beside the part, on short wires."
+  note "It is also why datasheets ask for 0.1 µF at each supply pin."

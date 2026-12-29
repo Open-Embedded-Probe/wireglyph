@@ -3,6 +3,7 @@ import { test } from "node:test";
 import { measure, reads, valueAt } from "../src/measure.ts";
 import { parse } from "../src/parse.ts";
 import { floating, simulate } from "../src/sim.ts";
+import "../src/languages.ts";
 
 const run = (text: string, values = {}) => { const doc = parse(text); assert.deepEqual(doc.diagnostics, [], text); return { doc, r: simulate(doc, new Map(Object.entries(values))) }; };
 const near = (got: number, want: number, off: number, what: string) => assert.ok(Math.abs(got - want) <= off, `${what}: ${got}, not ${want}`);

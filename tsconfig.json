@@ -2,7 +2,7 @@
   "compilerOptions": {
     "target": "es2024", "module": "nodenext", "strict": true, "types": ["node"], "lib": ["es2024", "dom", "dom.iterable"],
     "rootDir": ".", "outDir": "build", "rewriteRelativeImportExtensions": true, "erasableSyntaxOnly": true,
-    "incremental": true, "noUncheckedIndexedAccess": true, "verbatimModuleSyntax": true
+    "incremental": true, "resolveJsonModule": true, "noUncheckedIndexedAccess": true, "verbatimModuleSyntax": true
   },
   "include": ["src", "test"]
 }

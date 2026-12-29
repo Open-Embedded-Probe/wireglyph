@@ -1,6 +1,6 @@
 import { THEMES, type Theme } from "./theme.ts";
 import { parseValue, UNIT } from "./value.ts";
-import { langOf, LANGS, type Lang } from "./words.ts";
+import { langOf, LANGS, placesIn, WORDS, type Key, type Lang, type Words as Fixed } from "./words.ts";
 
 export type Kind = "R" | "C" | "L" | "D" | "LED" | "SW" | "Q";
 export type PinKind = "open-drain" | "output" | "input";
@@ -27,6 +27,8 @@ export type Doc = {
   /** The language the author's words are in here, and all that they are written in, the first being that of the text itself. */
   lang: Lang;
   langs: Lang[];
+  /** Fixed words, such as those over a wave, that this text says in its own way. */
+  words: Partial<Fixed>;
   diagnostics: Diagnostic[];
 };
 
@@ -53,10 +55,10 @@ function tokens(line: string): Token[] | null {
 /** How long what moves goes on. */
 export const endOf = (doc: Doc): number => doc.time ?? 1.25 * Math.max(0, ...doc.drives.flatMap((d) => d.on.map((r) => r[1])));
 /** The author's words in another language, by what they are for. Zooms, notes and captions go in their order. */
-type Words = { line: number; title?: string; names: Map<string, { text: string; line: number }>; zoom: string[]; note: string[]; measure: string[] };
+type Words = { line: number; fixed: Partial<Fixed>; title?: string; names: Map<string, { text: string; line: number }>; zoom: string[]; note: string[]; measure: string[] };
 /** Reads the text, with the author's words in the language asked for where they are written in it. A line that cannot be read is told in `diagnostics`; the others still count. */
 export function parse(source: string, lang?: Lang): Doc {
-  const doc: Doc = { title: "", power: new Map(), elements: [], pins: [], ports: new Set(), hints: [], drives: [], time: null, show: { sliders: [], toggles: [], waves: [], zooms: [], measures: [], notes: [], at: null }, style: {}, lang: "en", langs: [], diagnostics: [] };
+  const doc: Doc = { title: "", power: new Map(), elements: [], pins: [], ports: new Set(), hints: [], drives: [], time: null, show: { sliders: [], toggles: [], waves: [], zooms: [], measures: [], notes: [], at: null }, style: {}, lang: "en", langs: [], words: {}, diagnostics: [] };
   const names = new Map<string, number>();
   let section = "", words: Words | null = null;
   const texts = new Map<Lang, Words>();
@@ -78,7 +80,7 @@ export function parse(source: string, lang?: Lang): Doc {
       if (section === "text") {
         const to = langOf(w[1] ?? "");
         if (!to) return say("warning", `@text is followed by a language, one of ${LANGS.join(", ")}: passed over`);
-        words = texts.get(to) ?? { line, names: new Map(), zoom: [], note: [], measure: [] };
+        words = texts.get(to) ?? { line, fixed: {}, names: new Map(), zoom: [], note: [], measure: [] };
         texts.set(to, words);
       } else if (!["layout", "style", "drive", "show"].includes(section)) say("warning", `unknown section @${section}: passed over`);
       return;
@@ -102,10 +104,15 @@ export function parse(source: string, lang?: Lang): Doc {
     }
     if (section === "text") {
       if (!words) return;
-      if (head === "title") words.title = notes[0] ?? w.slice(1).join(" ");
+      if (head === "word") {
+        const key = w[1] as Key, was = LANGS.map((k) => WORDS[k]![key])[0], now = notes[0];
+        if (was === undefined || now === undefined || w.length !== 2) return say("warning", was === undefined && w[1] ? `there is no fixed word ${w[1]}: passed over` : 'a word line is word KEY "TEXT", with a KEY of lang/en.json: passed over');
+        if (placesIn(now) !== placesIn(was)) return say("warning", `${key} has to hold ${[...placesIn(was)].map((k) => `{${k}}`).join(" and ") || "no {0}"}, as in lang/en.json: passed over`);
+        words.fixed[key] = now;
+      } else if (head === "title") words.title = notes[0] ?? w.slice(1).join(" ");
       else if ((head === "zoom" || head === "note" || head === "measure") && w.length === 1 && notes.length === 1) words[head].push(notes[0]!);
       else if (head && w.length === 1 && notes.length === 1) words.names.set(head, { text: notes[0]!, line });
-      else say("warning", 'a line here is title TEXT, NAME "TEXT", PART.PIN "TEXT", zoom "TEXT", note "TEXT" or measure "TEXT": passed over');
+      else say("warning", 'a line here is title TEXT, NAME "TEXT", PART.PIN "TEXT", zoom "TEXT", note "TEXT", measure "TEXT" or word KEY "TEXT": passed over');
       return;
     }
     if (section === "drive") return readDrive(doc, line, w, say);
@@ -174,8 +181,10 @@ export function parse(source: string, lang?: Lang): Doc {
 
   checkMoving(doc);
   doc.lang = doc.style.lang ?? "en";
-  if (texts.has(doc.lang)) {
-    doc.diagnostics.push({ line: texts.get(doc.lang)!.line, severity: "warning", message: `the text itself is in ${doc.lang}, by its @style: @text ${doc.lang} is passed over` });
+  doc.words = texts.get(lang ?? doc.lang)?.fixed ?? {};
+  const same = texts.get(doc.lang);
+  if (same) {
+    if (same.title !== undefined || same.names.size + same.zoom.length + same.note.length + same.measure.length) doc.diagnostics.push({ line: same.line, severity: "warning", message: `the text itself is in ${doc.lang}, by its @style: of @text ${doc.lang} only the word lines count` });
     texts.delete(doc.lang);
   }
   const own = doc.lang, inEnglish = texts.has("en") ? "en" : own; // what stands in for words that are missing

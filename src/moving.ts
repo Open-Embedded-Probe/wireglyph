@@ -5,7 +5,7 @@ import { GND, type Doc, type Measure } from "./parse.ts";
 import { esc, text, type Moment } from "./render.ts";
 import { endOf, isOn, MODEL, pinId, vddOf, type Run } from "./sim.ts";
 import { showOf, showValue } from "./value.ts";
-import { WORDS } from "./words.ts";
+import { wordsOf } from "./words.ts";
 
 const minmax = (v: number[]): [number, number] => { let a = Infinity, b = -Infinity; for (const x of v) { if (x < a) a = x; if (x > b) b = x; } return [a, b]; };
 export type Unit = { by: number; name: string };
@@ -26,7 +26,7 @@ const flow = (d: string) => `<path class="flow" d="${d}"/>`;
 
 /** The circuit at the time t. */
 export function momentOf(doc: Doc, l: Layout, run: Run, t: number, values: ReadonlyMap<string, number> = new Map(), gone: ReadonlySet<string> = new Set()): Moment {
-  const L = WORDS[doc.lang], ons = new Set<string>(), offs = new Set<string>();
+  const L = wordsOf(doc), ons = new Set<string>(), offs = new Set<string>();
   // a current is drawn from 2 % of the most there is: of its own, or of the others where it comes in spikes
   const peaks = new Map<string, number>();
   for (const e of doc.elements) if (e.kind !== "C" && e.kind !== "SW") for (const id of e.kind === "Q" ? [e.ref, `${e.ref}/B`] : [e.ref]) peaks.set(id, Math.max(...minmax(run.i.get(id)!).map(Math.abs)));
@@ -50,7 +50,7 @@ export function momentOf(doc: Doc, l: Layout, run: Run, t: number, values: Reado
       into(p.el.nets[0], p.x, -c, p.el.ref); into(p.el.nets[1], p.x - 30, -b, p.el.ref + "/B");
       if (flows(b, p.el.ref + "/B")) paths.push(flow(`M${p.x - 30} ${p.y}H${p.x - 12}`));
       if (on) paths.push(flow(`M${p.x} ${p.span[0]}V${p.y - 18}L${p.x - 12} ${p.y - 7}V${p.y + 7}L${p.x} ${p.y + 18}V${p.span[1]}`), head(p.x, p.arrow, 0, Math.sign(c)));
-      live.push(text({ ...p.state!, text: !on ? L.off : !flows(b, p.el.ref + "/B") ? L.over : at(p.el.nets[0]) < 0.5 ? L.on : L.partly }));
+      live.push(text({ ...p.state!, text: !on ? L("off") : !flows(b, p.el.ref + "/B") ? L("over") : at(p.el.nets[0]) < 0.5 ? L("on") : L("partly") }));
       if (!on) offs.add(p.el.ref);
       continue;
     }
@@ -60,10 +60,10 @@ export function momentOf(doc: Doc, l: Layout, run: Run, t: number, values: Reado
       if (!p.vertical) paths.push(flow(`M${p.x - 30} ${p.y}H${p.x + 30}`), head(p.x + (down > 0 ? 40 : -40), p.y, Math.sign(down), 0));
       else paths.push(flow(`M${p.x} ${p.span[0]}V${p.span[1]}`), head(p.x, p.arrow, 0, Math.sign(down)));
     }
-    if (p.amp && !gone.has(p.el.ref)) live.push(text({ ...p.amp, text: flows(i, p.el.ref) ? `${(Math.abs(i) * unit.by).toFixed(Math.abs(i) * unit.by < 10 ? 2 : 1)} ${unit.name}` : `${L.none} ${unit.name}` }));
+    if (p.amp && !gone.has(p.el.ref)) live.push(text({ ...p.amp, text: flows(i, p.el.ref) ? `${(Math.abs(i) * unit.by).toFixed(Math.abs(i) * unit.by < 10 ? 2 : 1)} ${unit.name}` : `${L("none")} ${unit.name}` }));
     if (p.state) {
       const on = isOn(run.drives.get(p.el.ref), t);
-      live.push(text({ ...p.state, text: on ? L.closed : L.open }));
+      live.push(text({ ...p.state, text: on ? L("closed") : L("open") }));
       if (on) ons.add(p.el.ref);
     }
   }
@@ -73,7 +73,7 @@ export function momentOf(doc: Doc, l: Layout, run: Run, t: number, values: Reado
     const i = amps(id), on = isOn(run.drives.get(id), t);
     into(b.pin.net, b.edge, i, id);
     (on ? ons : offs).add(id);
-    live.push(text({ ...b.states[0]!, text: on ? "High" : "Low" }), ...(b.states[1] ? [text({ ...b.states[1], text: on ? L.on : L.off })] : []));
+    live.push(text({ ...b.states[0]!, text: on ? "High" : "Low" }), ...(b.states[1] ? [text({ ...b.states[1], text: on ? L("on") : L("off") })] : []));
     if (!flows(i, id)) continue;
     if (b.pin.kind === "output") paths.push(flow(`M${x(0)} ${at}H${x(58)}`), head(x(30), at, -b.dir * Math.sign(i), 0));
     else paths.push(flow(`M${x(0)} ${at}H${x(50)}V${at + 26}H${x(69)}V${at + 58}H${x(50)}V${at + 90}`), head(x(50), at + 76, 0, -Math.sign(i)));
@@ -118,7 +118,7 @@ export function placeFor(points: [number, number][], x: number, y: number, width
 
 /** The waves in a width W, with those of `first` behind them where that is another run. */
 export function wavesOf(doc: Doc, run: Run, first: Run, t: number, { a, b }: Window, W: number): { inner: string; height: number } {
-  const L = WORDS[doc.lang], same = run === first, timeUnit = timeUnitOf(endOf(doc));
+  const L = wordsOf(doc), same = run === first, timeUnit = timeUnitOf(endOf(doc));
   const names = doc.show.waves.length ? doc.show.waves.map((w) => w.name) : [...new Set(doc.elements.flatMap((e) => e.nets).filter((n) => n !== GND && !doc.power.has(n) && !n.startsWith("_")))];
   const X1 = W - 12, X = (s: number) => X0 + ((X1 - X0) * (s - a)) / (b - a), out: string[] = [], dots: string[] = [];
   const nowX = Number(X(t).toFixed(2)), tall = names.length < 2 ? 160 : names.length < 3 ? 120 : 90;
@@ -135,16 +135,16 @@ export function wavesOf(doc: Doc, run: Run, first: Run, t: number, { a, b }: Win
   };
   for (const d of doc.drives) {
     const pin = doc.pins.find((p) => pinId(p) === d.target), ev = run.drives.get(d.target)!;
-    if (pin) digital(L.inside(pin.part, pin.note || (pin.kind === "output" ? pin.name : L.signal)), ev, "High", "Low", pin.kind === "open-drain" ? [L.pull, L.free] : undefined);
+    if (pin) digital(L("inside", pin.part, pin.note || (pin.kind === "output" ? pin.name : L("signal"))), ev, "High", "Low", pin.kind === "open-drain" ? [L("pull"), L("free")] : undefined);
     else if (doc.ports.has(d.target)) digital(d.target, ev, "High", "Low");
-    else digital(L.contact(d.target), ev, L.closed, L.open);
+    else digital(L("contact", d.target), ev, L("closed"), L("open"));
   }
   for (const name of names) {
     const volts = run.v.has(name), ys = (r: Run) => (volts ? r.v : r.i).get(name)!, wanted = [...ys(run), ...(same ? [] : ys(first))];
     let lo = Math.min(0, ...minmax(wanted)), hi = Math.max(volts ? run.vdd : 1e-9, ...minmax(wanted));
     if (lo > -0.02 * (volts ? run.vdd : hi)) lo = 0;
     if (volts && hi < 1.02 * run.vdd) hi = run.vdd;
-    title(volts ? L.volts(name) : L.amps(name), "t");
+    title(volts ? L("volts", name) : L("amps", name), "t");
     const top = y + 6, low = top + tall - 20, Y = (v: number) => low - ((low - top) * (v - lo)) / (hi - lo), at = valueAt(run, ys(run), t);
     const mark = (v: number, s: string) => out.push(`<path class="grid" d="M${X0} ${Y(v)}H${X1}"/>`, tick(X0 - 6, Y(v) + 4, s));
     if (volts && doc.pins.some((p) => p.kind === "input" && p.net === name)) {
@@ -162,7 +162,7 @@ export function wavesOf(doc: Doc, run: Run, first: Run, t: number, { a, b }: Win
     dots.push(`<circle class="nowdot" cx="${nowX}" cy="${Y(at)}" r="4.5"/>`, `<text class="amp said" x="${nowX + 9 * side}" y="${base}" text-anchor="${side < 0 ? "end" : "start"}">${said}</text>`);
     y = low + 14;
   }
-  for (const p of doc.pins) if (p.kind === "input") digital(L.read(pinId(p)), reads(run, p.net), "High", "Low");
+  for (const p of doc.pins) if (p.kind === "input") digital(L("read", pinId(p)), reads(run, p.net), "High", "Low");
   const step = nice((b - a) * timeUnit.by, Math.floor((X1 - X0) / 80)) / timeUnit.by, ticks: string[] = [];
   for (let k = Math.ceil(a / step - 1e-6); k * step <= b * 1.000001; k++) { const x = X(k * step), last = (k + 1) * step > b * 1.000001; ticks.push(`<path class="grid" d="M${x} 22V${y - 6}"/>`, tick(last ? Math.min(x + 14, W) : x, y + 10, tidy(k * step * timeUnit.by) + (last ? " " + timeUnit.name : ""), last && x > X1 - 30 ? "end" : "middle")); }
   return { inner: `${ticks.join("")}${out.join("")}<path class="now" d="M${nowX} 22V${y - 6}"/>${dots.join("")}`, height: y + 16 };
@@ -170,17 +170,17 @@ export function wavesOf(doc: Doc, run: Run, first: Run, t: number, { a, b }: Win
 
 /** What was measured: what it is, how much, and whether it holds. */
 export function resultsOf(doc: Doc, run: Run): [string, string, string][] {
-  const L = WORDS[doc.lang];
-  const quantity = (m: Measure, v: number) => m.what === "falls" ? L.times(v) : showValue(Number(v.toPrecision(3)), { rise: "s", settle: "s", low: "V", high: "V", current: "A" }[m.what]);
+  const L = wordsOf(doc);
+  const quantity = (m: Measure, v: number) => m.what === "falls" ? L("times", v) : showValue(Number(v.toPrecision(3)), { rise: "s", settle: "s", low: "V", high: "V", current: "A" }[m.what]);
   return doc.show.measures.map((q) => {
     const got = measure(doc, run, q), ok = holds(q, got);
-    return [q.caption || (q.what === "settle" ? L.settle(q.from!, q.of) : L[q.what](q.of)), got === null ? L.never : quantity(q, got), ok === null ? "" : (ok ? L.ok : L.bad)[q.limit!.kind](quantity(q, q.limit!.value))];
+    return [q.caption || (q.what === "settle" ? L("settle", q.from!, q.of) : L(q.what, q.of)), got === null ? L("never") : quantity(q, got), ok === null ? "" : L(`${ok ? "ok" : "bad"}.${q.limit!.kind}`, quantity(q, q.limit!.value))];
   });
 }
 
 /** What the parts were taken to be, in a sentence. */
 export function assumedOf(doc: Doc): string {
-  const L = WORDS[doc.lang];
-  const taken = [...doc.pins.filter((p) => p.kind !== "input").map((p) => L.ohms(pinId(p), showValue(p.ohms ?? MODEL.pinOhms, "Ω") + (p.kind === "output" ? `, High ${showValue(p.volts ?? vddOf(doc), "V")}` : ""))), ...(doc.elements.some((e) => e.kind === "SW") ? [L.sw] : []), ...(doc.pins.some((p) => p.kind === "input") ? [L.input] : []), ...(doc.elements.some((e) => e.kind === "LED") ? [L.led] : []), ...(doc.elements.some((e) => e.kind === "Q") ? [L.q(MODEL.breaks)] : []), ...(doc.drives.some((d) => d.bounce) ? [L.bounce] : [])];
-  return taken.length ? L.assume + taken.join(L.join) + L.stop : "";
+  const L = wordsOf(doc);
+  const taken = [...doc.pins.filter((p) => p.kind !== "input").map((p) => L("ohms", pinId(p), showValue(p.ohms ?? MODEL.pinOhms, "Ω") + (p.kind === "output" ? `, High ${showValue(p.volts ?? vddOf(doc), "V")}` : ""))), ...(doc.elements.some((e) => e.kind === "SW") ? [L("sw")] : []), ...(doc.pins.some((p) => p.kind === "input") ? [L("input")] : []), ...(doc.elements.some((e) => e.kind === "LED") ? [L("led")] : []), ...(doc.elements.some((e) => e.kind === "Q") ? [L("q", MODEL.breaks)] : []), ...(doc.drives.some((d) => d.bounce) ? [L("bounce")] : [])];
+  return taken.length ? L("assume") + taken.join(L("join")) + L("stop") : "";
 }

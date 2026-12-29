@@ -1,6 +1,7 @@
 import { layout } from "./layout.ts";
 import { parse, type Diagnostic } from "./parse.ts";
 import { render, type RenderOptions } from "./render.ts";
+import "./languages.ts";
 
 export { layout, parse, render };
 export type { Diagnostic, RenderOptions };

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { parse } from "../src/parse.ts";
 import { parseValue, showValue } from "../src/value.ts";
+import "../src/languages.ts";
 
 test("values are read as people write them", () => {
   for (const [text, unit, want] of [["4.7k", "Ω", 4700], ["4k7", "Ω", 4700], ["330", "Ω", 330], ["1M", "Ω", 1e6], ["10kΩ", "Ω", 1e4], ["100nF", "F", 1e-7], ["1u", "F", 1e-6], ["3.3V", "V", 3.3]] as const) {

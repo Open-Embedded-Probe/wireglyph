@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { layout } from "../src/layout.ts";
 import { parse } from "../src/parse.ts";
 import { LANGS } from "../src/words.ts";
+import "../src/languages.ts";
 import { clash } from "./clash.ts";
 import { circuit } from "./random.ts";
 

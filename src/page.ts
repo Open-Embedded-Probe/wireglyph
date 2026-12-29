@@ -4,6 +4,8 @@ import { parse, type Diagnostic } from "./parse.ts";
 import { esc, frame, picture, type RenderOptions } from "./render.ts";
 import { floating, simulate } from "./sim.ts";
 import { pageStyles } from "./theme.ts";
+import { WORDS } from "./words.ts";
+import "./languages.ts";
 
 const CSS = `body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif}
 main{max-width:760px;margin:0 auto;padding:12px}h1{font-size:18px;margin:0 0 4px}h1:empty{display:none}
@@ -23,7 +25,7 @@ export function page(source: string, options: RenderOptions = {}): { svg: string
   try { simulate(doc); } catch (e) { return stop((e as Error).message); }
   for (const net of floating(doc)) diagnostics.push({ line: 0, severity: "warning", message: `nothing holds ${net} while the switches and open drains are off: its voltage then is not to be relied on` });
   const script = readFileSync(new URL("../player.js", import.meta.url), "utf8");
-  const data = JSON.stringify({ source, options }).replaceAll("<", "\\u003c");
+  const data = JSON.stringify({ source, options, words: Object.fromEntries([...new Set([...doc.langs, doc.lang])].map((k) => [k, WORDS[k]])) }).replaceAll("<", "\\u003c");
   const html = `<!DOCTYPE html>
 <html lang="${doc.lang}"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(doc.title || "Circuit")}</title>

@@ -3,6 +3,7 @@ import { test } from "node:test";
 import { connectionsHold } from "../src/check.ts";
 import { layout } from "../src/layout.ts";
 import { parse } from "../src/parse.ts";
+import "../src/languages.ts";
 import { circuit } from "./random.ts";
 
 test("random circuits, shifted at random: the drawing's connections are the text's", () => {

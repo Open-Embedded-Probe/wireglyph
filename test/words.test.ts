@@ -7,7 +7,7 @@ import { page } from "../src/page.ts";
 import { parse } from "../src/parse.ts";
 import { still } from "../src/still.ts";
 import { textWidth } from "../src/layout.ts";
-import { langFor, langOf, LANGS, WORDS } from "../src/words.ts";
+import { langFor, langOf, LANGS, placesIn, WORDS, wordsOf, type Words } from "../src/words.ts";
 import { clash } from "./clash.ts";
 
 const translated = readdirSync("examples").filter((f) => f.endsWith(".glyph")).map((f) => ({ f, text: readFileSync(`examples/${f}`, "utf8") })).filter(({ text }) => text.includes("@text en"));
@@ -38,7 +38,7 @@ test("what is not translated is told and stays as it was", () => {
   const d = parse(T + EN.replace('R1 "resistor"\n', "").replace('zoom "late"\n', ""), "en");
   assert.deepEqual(d.diagnostics.map((x) => [x.severity, x.message]), [["warning", "@text en has nothing for R1, zoom 2: shown in ja"]]);
   assert.deepEqual([d.elements[0]!.note, d.show.zooms[1]!.name], ["抵抗", "後"]);
-  for (const [text, lang, why] of [[T + EN + 'R9 "x"\n', "en", /R9 has no words/], [T + EN + 'note "more"\n', "en", /more note lines/], [T + '@text klingon\ntitle x\n', undefined, /one of ja, en/], [T + '@text ja\ntitle x\n', undefined, /itself is in ja/], [T, "en", /there is no @text en/], [T + EN + "R1 resistor\n", "en", /a line here is/]] as const) {
+  for (const [text, lang, why] of [[T + EN + 'R9 "x"\n', "en", /R9 has no words/], [T + EN + 'note "more"\n', "en", /more note lines/], [T + '@text klingon\ntitle x\n', undefined, /one of de, en/], [T + '@text ja\ntitle x\n', undefined, /itself is in ja/], [T, "en", /there is no @text en/], [T + EN + "R1 resistor\n", "en", /a line here is/]] as const) {
     const { diagnostics } = parse(text, lang);
     assert.equal(diagnostics.length, 1, String(why));
     assert.equal(diagnostics[0]!.severity, "warning");
@@ -54,18 +54,44 @@ test("a page is made in the language asked for, and holds the others", () => {
   assert.match(page(T + EN).svg!, /<html lang="ja">/);
 });
 
-test("every language says everything", () => {
-  const keys = (o: object): string[] => Object.entries(o).flatMap(([k, v]) => (typeof v === "object" ? keys(v).map((s) => `${k}.${s}`) : [k])).sort();
+test("every language says everything, with the same places in it", () => {
+  assert.deepEqual([...LANGS].sort(), ["de", "en", "es", "fr", "ja", "ko", "pt", "zh-Hans", "zh-Hant"]);
   for (const lang of LANGS) {
-    assert.deepEqual(keys(WORDS[lang]), keys(WORDS.ja), lang);
-    const all = Object.values(WORDS[lang]).map(String).join();
+    const own = JSON.parse(readFileSync(`lang/${lang}.json`, "utf8")) as Words, L = own, all = Object.values(own).join();
+    assert.deepEqual(Object.keys(own).sort(), Object.keys(WORDS.en!).sort(), lang);
+    for (const [k, v] of Object.entries(own)) assert.equal(placesIn(v), placesIn(WORDS.en![k as "on"]), `${lang}: ${k}`);
     if (lang !== "ja") assert.doesNotMatch(all, /[\u3040-\u30ff]/, lang);
     if (!/^(ja|zh)/.test(lang)) assert.doesNotMatch(all, /[\u4e00-\u9fff]/, lang);
     // what has a place of a fixed size: beside a transistor in a part, and before the waves
-    const L = WORDS[lang];
     for (const s of [L.on, L.off]) assert.ok(textWidth(s, "state") <= 40, `${lang}: ${s}`);
     for (const s of [L.closed, L.open]) assert.ok(textWidth(s, "n") <= 56, `${lang}: ${s}`);
   }
+});
+
+test("a text says fixed words in its own way, in its own language and in others", () => {
+  const own = '@text ja\nword volts "{0} の電位"\n', en = 'word volts "potential of {0}"\n';
+  const a = parse(T + own + EN + en), b = parse(T + own + EN + en, "en");
+  assert.deepEqual([a.diagnostics, b.diagnostics, a.langs], [[], [], ["ja", "en"]]);
+  assert.deepEqual([wordsOf(a)("volts", "A"), wordsOf(b)("volts", "A"), wordsOf(b)("amps", "A")], ["A の電位", "potential of A", "A, current"]);
+  assert.match(still(T + own).svg!, /A の電位/);
+  assert.match(still(T + '@text ja\nword open "とても長い言葉です"\n').diagnostics[0]!.message, /is long for the word open/);
+  for (const [line, why] of [['word volt "x {0}"', /no fixed word volt/], ['word volts "x"', /has to hold \{0\}/], ['word on "{0}"', /has to hold no/], ["word volts", /word KEY/], ["word", /word KEY/]] as const) {
+    const { diagnostics, words } = parse(T + EN + line, "en");
+    assert.deepEqual([diagnostics.length, diagnostics[0]!.severity, words], [1, "warning", {}], line);
+    assert.match(diagnostics[0]!.message, why);
+  }
+});
+
+test("Latin letters stand off from Japanese ones, others do not", () => {
+  const L = wordsOf({ lang: "ja", words: {} });
+  assert.deepEqual([L("inside", "MCU", "OUT"), L("inside", "MCU", "中の信号"), L("assumedNote", "x")], ["MCU の OUT", "MCU の中の信号", "x（仮定）"]);
+});
+
+test("a page holds only the languages it can be read in", () => {
+  const held = (html: string) => Object.keys((JSON.parse(/id="data">(.*?)<\/script>/s.exec(html)![1]!) as { words: object }).words).sort();
+  assert.deepEqual(held(page(T + EN).svg!), ["en", "ja"]);
+  assert.deepEqual(held(page(T).svg!), ["ja"]);
+  assert.deepEqual(held(page(T + EN, { lang: "fr" }).svg!), ["en", "fr", "ja"]);
 });
 
 test("a reader gets a language of theirs, else English, else what the text is in", () => {

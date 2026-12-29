@@ -41,7 +41,7 @@ test("a shift moves what it names; one too far stops, told", () => {
 });
 
 test("what cannot be drawn yet is told, not drawn wrong", () => {
-  for (const text of ["R1 A B 1k\nC1 A B 1n", "R1 A B 1k\nR2 B C 1k\nR3 B D 1k", "R1 A GND 1k\nR2 B GND 1k", "pin U.A A input\npin U.B A output", "", "power V 5\nQ1 V B GND\nR1 A B 1k", "power V 5\nQ1 C B E\nR1 V C 1k", "power V 5\nR1 A B 1k\nQ1 C B GND\nR2 V C 1k\npin U.A C input"]) {
+  for (const text of ["R1 A B 1k\nC1 A B 1n", "R1 A B 1k\nR2 B C 1k\nR3 B D 1k", "pin U.A A output\npin V.A A input\npin W.A A input", "R1 A B 1k\nR2 B C 1k\npin U.B B output", "", "power V 5\nQ1 V B GND\nR1 A B 1k", "power V 5\nQ1 C B E\nR1 V C 1k", "power V 5\nR1 A B 1k\nQ1 C B GND\nR2 V C 1k\npin U.A C input"]) {
     const { svg, diagnostics } = draw(text);
     assert.equal(svg, null, text);
     assert.equal(diagnostics.at(-1)!.severity, "error");

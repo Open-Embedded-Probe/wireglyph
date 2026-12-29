@@ -1,0 +1,29 @@
+title I2C の 2 本の線
+power VDD 3.3
+R1  VDD SDA  2.2k
+R2  VDD SCL  2.2k
+C1  SDA GND  100p  assumed "配線の容量"
+C2  SCL GND  100p  assumed "配線の容量"
+pin MCU.SDA     SDA  open-drain "データ"
+pin MCU.SCL     SCL  open-drain "クロック"
+pin SENSOR.SDA  SDA  open-drain "返事"
+pin SENSOR.SCL  SCL  input
+
+@drive
+  time 30u
+  MCU.SCL on 3u..4.3u every 2.5u times 10
+  MCU.SDA on 2u..3.3u 5.8u..10.8u 13.3u..23.3u 25.8u..27.6u
+  SENSOR.SDA on 23.4u..25.8u
+
+@show
+  slider R1 R2 470..47k
+  slider C1 C2 10p..400p
+  wave SDA SCL
+  zoom 0..6u "始まり"
+  zoom 22u..30u "返事と終わり"
+  measure rise SCL max 300n
+  measure low SDA max 0.4
+  note "MCU が、番地 0x48 のセンサーを呼んでいます。SCL が High の間の SDA が 1 ビットで、1001000 の後の 0 は「書く」の意味です。9 回目のクロックでは MCU が SDA を離し、センサーが代わりに引いて「いるよ」と返事をします。"
+
+@style
+  lang ja

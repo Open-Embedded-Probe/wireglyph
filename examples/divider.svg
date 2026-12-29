@@ -7,9 +7,11 @@
   <linearGradient id="SENSOR-fill" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient>
   <linearGradient id="SENSOR-line" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient>
   <path d="M-170 110H-8A8 8 0 0 1 0 118V242A8 8 0 0 1 -8 250H-170" fill="url(#SENSOR-fill)" stroke="url(#SENSOR-line)" stroke-width="1.5"/>
+  <g id="SENSOR.OUT"><title>SENSOR.OUT</title>
   <path class="w" d="M0 180H-58"/>
   <path class="s" d="M-84 165V195L-58 180Z"/>
   <path class="a" d="M-84 180H-136"/>
+</g>
   <text class="id" x="-14" y="135" text-anchor="end">SENSOR</text>
   <text class="pin" x="-10" y="171" text-anchor="end">OUT</text>
 </g>
@@ -17,9 +19,11 @@
   <linearGradient id="MCU-fill" gradientUnits="userSpaceOnUse" x1="580" y1="0" x2="490" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient>
   <linearGradient id="MCU-line" gradientUnits="userSpaceOnUse" x1="580" y1="0" x2="490" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient>
   <path d="M580 110H418A8 8 0 0 0 410 118V242A8 8 0 0 0 418 250H580" fill="url(#MCU-fill)" stroke="url(#MCU-line)" stroke-width="1.5"/>
+  <g id="MCU.ADC"><title>MCU.ADC</title>
   <path class="w" d="M410 180H468"/>
   <path class="s" d="M468 165V195L494 180Z"/>
   <path class="a" d="M494 180H546"/>
+</g>
   <text class="id" x="424" y="135" text-anchor="start">MCU</text>
   <text class="pin" x="420" y="171" text-anchor="start">ADC</text>
 </g>

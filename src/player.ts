@@ -27,13 +27,13 @@ const range = (max: number) => el("input", { type: "range", min: "0", max: Strin
 // sliders go through the values parts are sold in
 const E12 = [1, 1.2, 1.5, 1.8, 2.2, 2.7, 3.3, 3.9, 4.7, 5.6, 6.8, 8.2];
 const sliders = doc.show.sliders.map((s) => {
-  const e = doc.elements.find((x) => x.ref === s.ref)!, steps: number[] = [], first = e.value ?? s.from;
+  const e = doc.elements.find((x) => x.ref === s.refs[0])!, steps: number[] = [], first = e.value ?? s.from;
   for (let d = Math.floor(Math.log10(s.from)) - 1; d <= Math.log10(s.to); d++) for (const m of E12) { const v = Number(`${m}e${d}`); if (v >= s.from * 0.9999 && v <= s.to * 1.0001) steps.push(v); }
   for (const v of [s.from, s.to, first]) if (!steps.some((w) => Math.abs(w / v - 1) < 1e-6)) steps.push(v);
   steps.sort((a, b) => a - b);
   const start = steps.findIndex((v) => Math.abs(v / first - 1) < 1e-6), input = range(steps.length - 1);
   input.value = String(start);
-  return { e, steps, start, input, out: el("output"), value: () => steps[Number(input.value)]! };
+  return { e, refs: s.refs, steps, start, input, out: el("output"), value: () => steps[Number(input.value)]! };
 });
 const toggles = doc.show.toggles.map((t) => ({ ref: t.ref, input: el("input", { type: "checkbox", checked: true }) }));
 const now = range(1000), nowOut = el("output"), note = el("div", { className: "note" }), table = el("tbody");
@@ -43,7 +43,7 @@ shape.value = options.resistor ?? doc.style.resistor ?? "zigzag";
 const reset = el("button", { type: "button" }, L.reset), grid = el("div", { className: "ctl" });
 const line = (name: string, input: HTMLInputElement, out: HTMLElement) => { input.setAttribute("aria-label", name); grid.append(el("span", {}, name), input, out); };
 line(L.time, now, nowOut);
-for (const s of sliders) line(s.e.ref + (s.e.note ? ` ${s.e.note}` : ""), s.input, s.out);
+for (const s of sliders) line(s.refs.join(", ") + (s.e.note ? ` ${s.e.note}` : ""), s.input, s.out);
 document.getElementById("controls")!.append(grid, el("div", { className: "row" }, ...(doc.show.zooms.length ? [el("label", {}, L.look + " ", zoom)] : []), ...(doc.elements.some((e) => e.kind === "R") ? [el("label", {}, L.symbol + " ", shape)] : []), ...toggles.map((t) => el("label", {}, t.input, " " + L.fit(t.ref))), ...(sliders.length || toggles.length ? [reset] : [])), el("table", {}, table), note);
 
 const said: string[] = [...doc.show.notes, ...(doc.pins.some((p) => p.kind === "input") ? [L.band] : []), ...(sliders.length || toggles.length ? [L.ghost] : [])];
@@ -76,8 +76,8 @@ function showMoment(run: Run, t: number, unit: { by: number; name: string }): vo
     if (p.el.kind === "Q") {
       const c = amps(p.el.ref), b = amps(p.el.ref + "/B"), at = (net: string) => valueAt(run, run.v.get(net)!, t), on = flows(c, p.el.ref);
       into(p.el.nets[0], p.x, -c, p.el.ref); into(p.el.nets[1], p.x - 30, -b, p.el.ref + "/B");
-      if (flows(b, p.el.ref + "/B")) paths.push(flow(`M${p.x - 30} 180H${p.x - 12}`));
-      if (on) paths.push(flow(`M${p.x} ${p.span[0]}V162L${p.x - 12} 173V187L${p.x} 198V270`), head(p.x, 258, 0, Math.sign(c)));
+      if (flows(b, p.el.ref + "/B")) paths.push(flow(`M${p.x - 30} ${p.y}H${p.x - 12}`));
+      if (on) paths.push(flow(`M${p.x} ${p.span[0]}V${p.y - 18}L${p.x - 12} ${p.y - 7}V${p.y + 7}L${p.x} ${p.y + 18}V${p.span[1]}`), head(p.x, p.arrow, 0, Math.sign(c)));
       live.push(text({ ...p.state!, text: !on ? L.off : !flows(b, p.el.ref + "/B") ? L.over : at(p.el.nets[0]) < 0.5 ? L.on : L.partly }));
       part(p.el.ref)?.querySelectorAll(".npn").forEach((e) => e.classList.toggle("off", !on));
       continue;
@@ -85,7 +85,7 @@ function showMoment(run: Run, t: number, unit: { by: number; name: string }): vo
     const i = amps(p.el.ref), down = p.flip ? -i : i; // from its upper or left end to the other
     into(p.el.nets[0], p.x + (p.vertical ? 0 : p.flip ? 30 : -30), -i, p.el.ref); into(p.el.nets[1], p.x + (p.vertical ? 0 : p.flip ? -30 : 30), i, p.el.ref);
     if (flows(i, p.el.ref)) {
-      if (!p.vertical) paths.push(flow(`M${p.x - 30} 180H${p.x + 30}`), head(p.x + (down > 0 ? 40 : -40), 180, Math.sign(down), 0));
+      if (!p.vertical) paths.push(flow(`M${p.x - 30} ${p.y}H${p.x + 30}`), head(p.x + (down > 0 ? 40 : -40), p.y, Math.sign(down), 0));
       else paths.push(flow(`M${p.x} ${p.span[0]}V${p.span[1]}`), head(p.x, p.arrow, 0, Math.sign(down)));
     }
     if (p.amp && !gone().has(p.el.ref)) live.push(text({ ...p.amp, text: flows(i, p.el.ref) ? `${(Math.abs(i) * unit.by).toFixed(Math.abs(i) * unit.by < 10 ? 2 : 1)} ${unit.name}` : `${L.none} ${unit.name}` }));
@@ -95,17 +95,17 @@ function showMoment(run: Run, t: number, unit: { by: number; name: string }): vo
       part(p.el.ref)?.querySelector(".plunger")?.setAttribute("transform", on ? "translate(10)" : "");
     }
   }
-  for (const b of l.boxes) {
+  for (const [b, at] of l.boxes.flatMap((box) => box.pins.map((p) => [{ ...box, ...p }, p.y] as const))) {
     const x = (k: number) => b.edge + b.dir * k, id = pinId(b.pin);
     if (b.pin.kind === "input") { live.push(text({ ...b.states[0]!, text: reads(run, b.pin.net).findLast((e) => e[0] <= t)![1] ? "High" : "Low" })); continue; }
-    const i = amps(id), on = isOn(run.drives.get(id), t), g = part(b.part);
+    const i = amps(id), on = isOn(run.drives.get(id), t), g = part(id);
     into(b.pin.net, b.edge, i, id);
     g?.querySelector(".gate")?.classList.toggle("on", on);
     g?.querySelectorAll(".fet").forEach((e) => e.classList.toggle("off", !on));
     live.push(text({ ...b.states[0]!, text: on ? "High" : "Low" }), ...(b.states[1] ? [text({ ...b.states[1], text: on ? L.on : L.off })] : []));
     if (!flows(i, id)) continue;
-    if (b.pin.kind === "output") paths.push(flow(`M${x(0)} 180H${x(58)}`), head(x(30), 180, -b.dir * Math.sign(i), 0));
-    else paths.push(flow(`M${x(0)} 180H${x(50)}V206H${x(69)}V238H${x(50)}V270`), head(x(50), 256, 0, -Math.sign(i)));
+    if (b.pin.kind === "output") paths.push(flow(`M${x(0)} ${at}H${x(58)}`), head(x(30), at, -b.dir * Math.sign(i), 0));
+    else paths.push(flow(`M${x(0)} ${at}H${x(50)}V${at + 26}H${x(69)}V${at + 58}H${x(50)}V${at + 90}`), head(x(50), at + 76, 0, -Math.sign(i)));
   }
   for (const [net, all] of along) {
     const port = l.ports.find((p) => p.net === net);
@@ -175,7 +175,7 @@ function drawWaves(run: Run, first: Run, same: boolean, t: number): void {
 function minmax(v: number[]): [number, number] { let a = Infinity, b = -Infinity; for (const x of v) { if (x < a) a = x; if (x > b) b = x; } return [a, b]; }
 
 // ---- all of it
-const valuesNow = () => new Map(sliders.map((s) => [s.e.ref, s.value()]));
+const valuesNow = () => new Map(sliders.flatMap((s) => s.refs.map((ref) => [ref, s.value()] as const)));
 const gone = () => new Set(toggles.filter((t) => !t.input.checked).map((t) => t.ref));
 // a current is drawn from 2 % of the most there is: of its own, or of the others where it comes in spikes
 let run: Run, first: Run, most = 0;
@@ -192,9 +192,8 @@ function drawNow(): void {
 }
 function change(): void {
   for (const s of sliders) {
-    const shown = showOf(s.e.kind, s.value(), s.e.ohms), v = part(s.e.ref)?.querySelector(".v");
-    s.out.value = shown;
-    if (v) v.textContent = shown;
+    s.out.value = showOf(s.e.kind, s.value(), s.e.ohms);
+    for (const ref of s.refs) { const v = part(ref)?.querySelector(".v"); if (v) v.textContent = showOf(s.e.kind, s.value(), doc.elements.find((e) => e.ref === ref)!.ohms); }
   }
   const without = gone();
   for (const t of toggles) for (const e of [part(t.ref), ...svg().querySelectorAll("[data-for]")]) if (e && (e.id === t.ref || (e as SVGElement).dataset.for === t.ref)) (e as SVGElement).style.opacity = without.has(t.ref) ? ".22" : "";

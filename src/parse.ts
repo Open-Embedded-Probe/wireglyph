@@ -9,7 +9,7 @@ export type Hint = { target: string; label: boolean; side?: "left" | "right"; sh
 /** When something is on: a switch closed, an open drain pulling, an output or a port High. */
 export type Drive = { target: string; on: [number, number][]; bounce: boolean; line: number };
 export type Measure = { what: "rise" | "low" | "high" | "falls" | "settle" | "current"; of: string; from?: string; limit?: { kind: "max" | "min" | "is"; value: number }; caption: string; line: number };
-export type Show = { sliders: { ref: string; from: number; to: number; line: number }[]; toggles: { ref: string; line: number }[]; waves: { name: string; line: number }[]; zooms: { name: string; from: number; to: number }[]; measures: Measure[]; notes: string[] };
+export type Show = { sliders: { refs: string[]; from: number; to: number; line: number }[]; toggles: { ref: string; line: number }[]; waves: { name: string; line: number }[]; zooms: { name: string; from: number; to: number }[]; measures: Measure[]; notes: string[] };
 export type Diagnostic = { line: number; severity: "error" | "warning"; message: string };
 export type Doc = {
   title: string;
@@ -170,8 +170,12 @@ function readDrive(doc: Doc, line: number, w: string[], say: Say): void {
     doc.time = t;
     return;
   }
-  const bounce = w.at(-1) === "bounce", on = w.slice(2, bounce ? -1 : undefined).map((t) => range(t, "s"));
-  if (w[1] !== "on" || !on.length || on.includes(null)) return say("warning", "a line here is NAME on FROM..TO ... [bounce], such as SW1 on 5m..25m, or time LENGTH: passed over");
+  const bounce = w.at(-1) === "bounce", words = bounce ? w.slice(0, -1) : w, again = words.at(-4) === "every" && words.at(-2) === "times";
+  const period = again ? parseValue(words.at(-3)!, "s") : 0, times = again ? Number(words.at(-1)) : 1;
+  let on = words.slice(2, again ? -4 : undefined).map((t) => range(t, "s"));
+  if (!Number.isInteger(times) || times < 1 || times > 1000 || period === null) on = [];
+  else on = Array.from({ length: times }, (_, k) => on.map((r): [number, number] | null => r && [r[0] + k * period, r[1] + k * period])).flat();
+  if (w[1] !== "on" || !on.length || on.includes(null)) return say("warning", "a line here is NAME on FROM..TO ... [every PERIOD times N] [bounce], such as SW1 on 5m..25m, or time LENGTH: passed over");
   const sorted = (on as [number, number][]).sort((a, b) => a[0] - b[0]);
   if (sorted.some((r, i) => i && r[0] < sorted[i - 1]![1])) return say("warning", "these times overlap: passed over");
   if (doc.drives.some((d) => d.target === w[0])) return say("warning", `${w[0]} is already driven: passed over`);
@@ -185,9 +189,9 @@ function readShow(doc: Doc, line: number, w: string[], notes: string[], say: Say
     const r = range(w[1] ?? "", "s");
     if (r) { show.zooms.push({ name: notes[0], from: r[0], to: r[1] }); return; }
   }
-  if (w[0] === "slider" && w.length === 3) {
-    const unit = unitOf(w[1]!), r = unit !== undefined && range(w[2]!, unit);
-    if (r && r[0] > 0) { show.sliders.push({ ref: w[1]!, from: r[0], to: r[1], line }); return; }
+  if (w[0] === "slider" && w.length >= 3) {
+    const refs = w.slice(1, -1), unit = unitOf(refs[0]!), r = unit !== undefined && refs.every((n) => unitOf(n) === unit) && range(w.at(-1)!, unit);
+    if (r && r[0] > 0) { show.sliders.push({ refs, from: r[0], to: r[1], line }); return; }
   }
   if (w[0] === "toggle" && w.length === 2) { show.toggles.push({ ref: w[1]!, line }); return; }
   if (w[0] === "measure") {
@@ -199,7 +203,7 @@ function readShow(doc: Doc, line: number, w: string[], notes: string[], say: Say
       return;
     }
   }
-  say("warning", 'a line here is slider NAME FROM..TO, toggle NAME, wave NAME ..., zoom FROM..TO "NAME", note "TEXT", or measure rise|low|high|falls|current NAME, settle NAME PART.PIN, with max, min or is VALUE: passed over');
+  say("warning", 'a line here is slider NAME ... FROM..TO, toggle NAME, wave NAME ..., zoom FROM..TO "NAME", note "TEXT", or measure rise|low|high|falls|current NAME, settle NAME PART.PIN, with max, min or is VALUE: passed over');
 }
 /** Drops, told, what names a thing that is not there. */
 function checkMoving(doc: Doc): void {

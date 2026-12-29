@@ -7,9 +7,11 @@
   <linearGradient id="MCU-fill" gradientUnits="userSpaceOnUse" x1="380" y1="0" x2="290" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient>
   <linearGradient id="MCU-line" gradientUnits="userSpaceOnUse" x1="380" y1="0" x2="290" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient>
   <path d="M380 110H218A8 8 0 0 0 210 118V242A8 8 0 0 0 218 250H380" fill="url(#MCU-fill)" stroke="url(#MCU-line)" stroke-width="1.5"/>
+  <g id="MCU.IN"><title>MCU.IN</title>
   <path class="w" d="M210 180H268"/>
   <path class="s" d="M268 165V195L294 180Z"/>
   <path class="a" d="M294 180H346"/>
+</g>
   <text class="id" x="224" y="135" text-anchor="start">MCU</text>
   <text class="pin" x="220" y="171" text-anchor="start">IN</text>
 </g>

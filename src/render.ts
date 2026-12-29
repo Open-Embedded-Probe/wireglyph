@@ -36,19 +36,22 @@ function symbol(e: Placed["el"], resistor: "zigzag" | "box"): string[] {
 }
 
 function drawBox(b: Box): string {
-  const { edge, dir, width, top, bottom, pin } = b, x = (k: number) => n(edge + dir * k), far = x(width), r = 8, y = 180, sweep = dir < 0 ? 1 : 0;
+  const { edge, dir, width, top, bottom } = b, x = (k: number) => n(edge + dir * k), far = x(width), r = 8, sweep = dir < 0 ? 1 : 0;
   const d = `M${far} ${top}H${x(r)}A${r} ${r} 0 0 ${sweep} ${x(0)} ${top + r}V${bottom - r}A${r} ${r} 0 0 ${sweep} ${x(r)} ${bottom}H${far}`;
   // the side away from the circuit fades out: the rest of the part is left out
-  const fade = (id: string, cls: string) => `<linearGradient id="${esc(b.part)}-${id}" gradientUnits="userSpaceOnUse" x1="${far}" y1="0" x2="${x(width - 90)}" y2="0"><stop class="${cls}" offset="0" stop-opacity="0"/><stop class="${cls}" offset="1"/></linearGradient>`;
-  const inner = [fade("fill", "g0"), fade("line", "g1"), `<path d="${d}" fill="url(#${esc(b.part)}-fill)" stroke="url(#${esc(b.part)}-line)" stroke-width="1.5"/>`];
-  if (pin.kind === "open-drain") inner.push(
-    path("w", `M${x(0)} ${y}H${x(50)}V206M${x(50)} 238V270`), path("s fet", `M${x(50)} 206H${x(69)}M${x(50)} 238H${x(69)}M${x(69)} 200V244M${x(77)} 204V240`),
-    `<path class="si fet" d="M${x(53)} 238L${x(62)} 233.5V242.5Z"/>`, path("a gate", `M${x(77)} 222H${x(width - 16)}`), path("s fet", ground(edge + dir * 50, 270)));
-  else {
-    const [tip, base] = pin.kind === "input" ? [84, 58] : [58, 84];
-    inner.push(path("w", `M${x(0)} ${y}H${x(58)}`), path("s", `M${x(base)} ${y - 15}V${y + 15}L${x(tip)} ${y}Z`), path("a", `M${x(84)} ${y}H${x(width - 34)}`));
+  const fade = (id: string, cls: string) => `<linearGradient id="${esc(b.id)}-${id}" gradientUnits="userSpaceOnUse" x1="${far}" y1="0" x2="${x(width - 90)}" y2="0"><stop class="${cls}" offset="0" stop-opacity="0"/><stop class="${cls}" offset="1"/></linearGradient>`;
+  const inner = [fade("fill", "g0"), fade("line", "g1"), `<path d="${d}" fill="url(#${esc(b.id)}-fill)" stroke="url(#${esc(b.id)}-line)" stroke-width="1.5"/>`];
+  for (const { pin, y } of b.pins) {
+    const name = `${pin.part}.${pin.name}`;
+    if (pin.kind === "open-drain") inner.push(group(name, name, [
+      path("w", `M${x(0)} ${y}H${x(50)}V${y + 26}M${x(50)} ${y + 58}V${y + 90}`), path("s fet", `M${x(50)} ${y + 26}H${x(69)}M${x(50)} ${y + 58}H${x(69)}M${x(69)} ${y + 20}V${y + 64}M${x(77)} ${y + 24}V${y + 60}`),
+      `<path class="si fet" d="M${x(53)} ${y + 58}L${x(62)} ${y + 53.5}V${y + 62.5}Z"/>`, path("a gate", `M${x(77)} ${y + 42}H${x(width - 16)}`), path("s fet", ground(edge + dir * 50, y + 90))]));
+    else {
+      const [tip, base] = pin.kind === "input" ? [84, 58] : [58, 84];
+      inner.push(group(name, name, [path("w", `M${x(0)} ${y}H${x(58)}`), path("s", `M${x(base)} ${y - 15}V${y + 15}L${x(tip)} ${y}Z`), path("a", `M${x(84)} ${y}H${x(width - 34)}`)]));
+    }
   }
-  return group(b.part, b.part, [...inner, ...b.labels.map(text)]);
+  return group(b.id, b.part, [...inner, ...b.labels.map(text)]);
 }
 const ground = (x: number, y: number) => `M${n(x - 11)} ${y}H${n(x + 11)}M${n(x - 7)} ${y + 5}H${n(x + 7)}M${n(x - 3)} ${y + 10}H${n(x + 3)}`;
 

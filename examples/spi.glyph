@@ -1,0 +1,15 @@
+title SPI でメモリーをつなぐ
+power VDD 3.3
+R1  VDD CS     10k  "起動中も High に保つ"
+R2  SCK SCK_F  33   "揺れを抑える"
+pin MCU.CS      CS     output
+pin MCU.SCK     SCK    output
+pin MCU.MOSI    MOSI   output
+pin MCU.MISO    MISO   input
+pin FLASH.CS    CS     input
+pin FLASH.CLK   SCK_F  input
+pin FLASH.DI    MOSI   input
+pin FLASH.DO    MISO   output
+
+@style
+  lang ja

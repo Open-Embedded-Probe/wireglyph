@@ -205,7 +205,7 @@ export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map
     return null;
   }
 
-  const run: Run = { t: [], v: new Map([...nets, ...doc.ports].map((net) => [net, []])), i: new Map([...branches.map((b) => b.id), ...doc.elements.flatMap((e) => (isTransistor(e) ? [e.ref, `${e.ref}/B`] : e.kind === "VR" ? [e.ref, `${e.ref}/W`] : [e.ref]))].map((id) => [id, []])), end, vdd, highs: new Map([...nets, ...doc.ports].map((net) => [net, highOf(doc, net)])), drives, frees };
+  const run: Run = { t: [], v: new Map([...nets, ...doc.ports.keys()].map((net) => [net, []])), i: new Map([...branches.map((b) => b.id), ...doc.elements.flatMap((e) => (isTransistor(e) ? [e.ref, `${e.ref}/B`] : e.kind === "VR" ? [e.ref, `${e.ref}/W`] : [e.ref]))].map((id) => [id, []])), end, vdd, highs: new Map([...nets, ...doc.ports.keys()].map((net) => [net, highOf(doc, net)])), drives, frees };
   const keep = (t: number, s: State, was: State | null, h: number, when: number) => {
     const at = (k: number) => (k < n ? s.x[k]! : known(all[k]!, when)!);
     run.t.push(t);
@@ -353,7 +353,7 @@ export function doubts(doc: Doc): Diagnostic[] {
     ...loose(doc).filter((net) => { // a line with one driver and nothing but switches is read at their other ends
       const pins = doc.pins.filter((p) => p.net === net), on = doc.elements.filter((e) => e.nets.includes(net));
       return pins.length !== 1 || pins[0]!.kind === "input" || pins[0]!.kind === "analog" || !on.length || on.some((e) => e.kind !== "SW");
-    }).map((net): Diagnostic => ({ line: 0, severity: "warning", message: `nothing holds ${net} while all that can let go of it does: its voltage then is not to be relied on` })),
+    }).map((net): Diagnostic => ({ line: Math.min(...[...doc.pins.filter((p) => p.net === net), ...doc.elements.filter((e) => e.nets.includes(net))].map((x) => x.line)), severity: "warning", message: `nothing holds ${net} while all that can let go of it does: its voltage then is not to be relied on` })),
     ...fights(doc).map(({ a, b, t }): Diagnostic => ({ line: b.line, severity: "warning", message: `${pinId(a)} and ${pinId(b)} drive ${b.net} against each other at ${showValue(t, "s")}: one of them has to let go (free)` })),
   ];
 }

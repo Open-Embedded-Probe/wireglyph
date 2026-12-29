@@ -209,7 +209,9 @@ test("an output that lets go: another drives the line, or the pull-up has it; bo
   // High against Low, but not Low against Low
   assert.deepEqual(doubts(parse(text("0..1u"))).map((d) => d.message), ["A.DO and B.DO drive M against each other at 2 µs: one of them has to let go (free)"]);
   // without its pull-up nothing holds the line
-  assert.match(doubts(parse(text("0..6u 9u..10u").replace("R1 V M 10k\n", "")))[0]!.message, /^nothing holds M /);
+  const bare = text("0..6u 9u..10u").replace("R1 V M 10k\n", ""), [d] = doubts(parse(bare));
+  assert.match(d!.message, /^nothing holds M /);
+  assert.equal(d!.line, 1 + bare.split("\n").findIndex((l) => l.split(" ").includes("M"))); // the first line with it
   assert.match(parse("pin U.X A input\nR1 A GND 1k\n@drive\nU.X free 1u..2u").diagnostics[0]!.message, /no output pin/);
 });
 

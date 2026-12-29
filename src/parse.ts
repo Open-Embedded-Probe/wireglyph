@@ -35,7 +35,8 @@ export type Doc = {
   elements: Element[];
   pins: Pin[];
   parts: Map<string, Part>;
-  ports: Set<string>;
+  /** Each with the line it is on. */
+  ports: Map<string, number>;
   hints: Hint[];
   drives: Drive[];
   /** When an output lets go of its line, as one that is not selected does: `on` then. */
@@ -48,6 +49,8 @@ export type Doc = {
   langs: Lang[];
   /** Fixed words, such as those over a wave, that this text says in its own way. */
   words: Partial<Fixed>;
+  /** The lines those are on. */
+  wordLines: Map<string, number>;
   diagnostics: Diagnostic[];
 };
 
@@ -100,10 +103,10 @@ function pinLimits(texts: string[]): PinLimits | null {
 /** How long what moves goes on. */
 export const endOf = (doc: Doc): number => doc.time ?? 1.25 * Math.max(0, ...[...doc.drives, ...doc.frees].flatMap((d) => d.on.map((r) => r[1])));
 /** The author's words in another language, by what they are for. Zooms, notes and captions go in their order. */
-type Words = { line: number; fixed: Partial<Fixed>; title?: string; names: Map<string, { text: string; line: number }>; zoom: string[]; note: string[]; measure: string[] };
+type Words = { line: number; fixed: Partial<Fixed>; at: Map<string, number>; title?: string; names: Map<string, { text: string; line: number }>; zoom: string[]; note: string[]; measure: string[] };
 /** Reads the text, with the author's words in the language asked for where they are written in it. A line that cannot be read is told in `diagnostics`; the others still count. */
 export function parse(source: string, lang?: Lang): Doc {
-  const doc: Doc = { title: "", power: new Map(), elements: [], pins: [], parts: new Map(), ports: new Set(), hints: [], drives: [], frees: [], time: null, show: { sliders: [], toggles: [], waves: [], zooms: [], measures: [], notes: [], at: null }, style: {}, lang: "en", langs: [], words: {}, diagnostics: [] };
+  const doc: Doc = { title: "", power: new Map(), elements: [], pins: [], parts: new Map(), ports: new Map(), hints: [], drives: [], frees: [], time: null, show: { sliders: [], toggles: [], waves: [], zooms: [], measures: [], notes: [], at: null }, style: {}, lang: "en", langs: [], words: {}, wordLines: new Map(), diagnostics: [] };
   const names = new Map<string, number>();
   let section = "", words: Words | null = null;
   const texts = new Map<Lang, Words>();
@@ -125,7 +128,7 @@ export function parse(source: string, lang?: Lang): Doc {
       if (section === "text") {
         const to = langOf(w[1] ?? "");
         if (!to) return say("warning", `@text is followed by a language, one of ${LANGS.join(", ")}: passed over`);
-        words = texts.get(to) ?? { line, fixed: {}, names: new Map(), zoom: [], note: [], measure: [] };
+        words = texts.get(to) ?? { line, fixed: {}, at: new Map(), names: new Map(), zoom: [], note: [], measure: [] };
         texts.set(to, words);
       } else if (!["layout", "style", "drive", "show"].includes(section)) say("warning", `unknown section @${section}: passed over`);
       return;
@@ -153,7 +156,7 @@ export function parse(source: string, lang?: Lang): Doc {
         const key = w[1] as Key, was = LANGS.map((k) => WORDS[k]![key])[0], now = notes[0];
         if (was === undefined || now === undefined || w.length !== 2) return say("warning", was === undefined && w[1] ? `there is no fixed word ${w[1]}: passed over` : 'a word line is word KEY "TEXT", with a KEY of lang/en.json: passed over');
         if (placesIn(now) !== placesIn(was)) return say("warning", `${key} has to hold ${[...placesIn(was)].map((k) => `{${k}}`).join(" and ") || "no {0}"}, as in lang/en.json: passed over`);
-        words.fixed[key] = now;
+        words.fixed[key] = now; words.at.set(key, line);
       } else if (head === "title") words.title = notes[0] ?? w.slice(1).join(" ");
       else if ((head === "zoom" || head === "note" || head === "measure") && w.length === 1 && notes.length === 1) words[head].push(notes[0]!);
       else if (head && w.length === 1 && notes.length === 1) words.names.set(head, { text: notes[0]!, line });
@@ -182,7 +185,7 @@ export function parse(source: string, lang?: Lang): Doc {
       doc.power.set(name, volts);
     } else if (head === "port") {
       const name = net(w[1]);
-      if (name) doc.ports.add(name);
+      if (name && !doc.ports.has(name)) doc.ports.set(name, line);
     } else if (head === "part") {
       const cut = w.indexOf("max"), own = w.slice(2, cut < 0 ? undefined : cut), max = cut < 0 ? {} : pinLimits(w.slice(cut + 1)), volts = own[0] === undefined ? null : parseValue(own[0], "V");
       if (!w[1] || w[1].includes(".") || own.length > 1 || (own.length && !volts) || !max || w.length < 3) return error("a part is PART VOLTS max VALUES, such as part MCU 3.3V max 3.6V 30mA, or max High 10mA Low 20mA");
@@ -259,7 +262,8 @@ export function parse(source: string, lang?: Lang): Doc {
   }
   checkMoving(doc);
   doc.lang = doc.style.lang ?? "en";
-  doc.words = texts.get(lang ?? doc.lang)?.fixed ?? {};
+  const fixed = texts.get(lang ?? doc.lang);
+  if (fixed) { doc.words = fixed.fixed; doc.wordLines = fixed.at; }
   const same = texts.get(doc.lang);
   if (same) {
     if (same.title !== undefined || same.names.size + same.zoom.length + same.note.length + same.measure.length) doc.diagnostics.push({ line: same.line, severity: "warning", message: `the text itself is in ${doc.lang}, by its @style: of @text ${doc.lang} only the word lines count` });
@@ -359,7 +363,7 @@ function readShow(doc: Doc, line: number, w: string[], notes: string[], say: Say
 }
 /** Drops, told, what names a thing that is not there. */
 function checkMoving(doc: Doc): void {
-  const nets = new Set([...doc.elements.flatMap((e) => e.nets), ...doc.pins.map((p) => p.net), ...doc.ports]), isRef = (n: string) => doc.elements.some((e) => e.ref === n);
+  const nets = new Set([...doc.elements.flatMap((e) => e.nets), ...doc.pins.map((p) => p.net), ...doc.ports.keys()]), isRef = (n: string) => doc.elements.some((e) => e.ref === n);
   const pin = (n: string) => doc.pins.find((p) => `${p.part}.${p.name}` === n);
   const keep = <T extends { line: number }>(all: T[], wrong: (t: T) => string | null) => all.filter((t) => {
     const why = wrong(t);

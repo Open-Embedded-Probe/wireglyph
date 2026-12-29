@@ -326,3 +326,8 @@ test("what goes on from an end of a potentiometer to a supply or to ground is in
     assert.deepEqual(r.diagnostics, [], more); assert.equal(r.l.aka.size, names, more);
   }
 });
+
+test("a port that is not drawn is told with the line it is on", () => {
+  const { diagnostics } = laid("power V 5\nR1 V C 1k\nR2 A B 1k\nQ1 C B GND npn\nport C\nport B\nport A");
+  assert.deepEqual(diagnostics, [{ line: 6, severity: "warning", message: "B is not at an end of the row: its port is not drawn" }]);
+});

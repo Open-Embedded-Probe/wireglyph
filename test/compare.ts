@@ -17,7 +17,7 @@ type Netlist = { lines: string[]; asked: [name: string, vector: string, isNet: b
 /** The same circuit with the same models. Outputs and switches take a ten-millionth of the time to change; gently, a hundred-thousandth, with coarser limits and no breakdown. */
 function netlist(doc: Doc, values: Map<string, number>, out: Set<string>, gently: boolean): Netlist {
   const end = endOf(doc), vdd = vddOf(doc), lines: string[] = [], models: string[] = [], asked: Netlist["asked"] = [];
-  const nets = [...new Set([...doc.elements.flatMap((e) => e.nets), ...doc.pins.map((p) => p.net), ...doc.ports])].filter((n) => n !== GND);
+  const nets = [...new Set([...doc.elements.flatMap((e) => e.nets), ...doc.pins.map((p) => p.net), ...doc.ports.keys()])].filter((n) => n !== GND);
   const N = (net: string) => (net === GND ? "0" : `n${nets.indexOf(net)}`);
   const source = (name: string, high: number, all = doc.drives) => {
     const d = all.find((d) => d.target === name), points: [number, number][] = [[0, 0]];
@@ -28,7 +28,7 @@ function netlist(doc: Doc, values: Map<string, number>, out: Set<string>, gently
     return `PWL(${points.flat().join(" ")})`;
   };
   for (const [net, v] of doc.power) if (nets.includes(net)) lines.push(`Vs${N(net)} ${N(net)} 0 ${v}`);
-  for (const net of doc.ports) if (doc.drives.some((d) => d.target === net)) lines.push(`Vp${N(net)} ${N(net)} 0 ${source(net, vdd)}`);
+  for (const net of doc.ports.keys()) if (doc.drives.some((d) => d.target === net)) lines.push(`Vp${N(net)} ${N(net)} 0 ${source(net, vdd)}`);
   const element = (e: Element, k: number) => {
     const v = values.get(e.ref) ?? e.value, a = `a${k}`, [p, q, s] = e.nets.map(N), sign = e.p ? -1 : 1;
     lines.push(`Vi${k} ${p} ${a} 0`); // its current is measured here

@@ -75,7 +75,8 @@ test("a text says fixed words in its own way, in its own language and in others"
   assert.deepEqual([a.diagnostics, b.diagnostics, a.langs], [[], [], ["ja", "en"]]);
   assert.deepEqual([wordsOf(a)("volts", "A"), wordsOf(b)("volts", "A"), wordsOf(b)("amps", "A")], ["A の電位", "potential of A", "A, current"]);
   assert.match(still(T + own).svg!, /A の電位/);
-  assert.match(still(T + '@text ja\nword open "とても長い言葉です"\n').diagnostics[0]!.message, /is long for the word open/);
+  const long = still(T + '@text ja\nword open "とても長い言葉です"\n').diagnostics[0]!;
+  assert.match(long.message, /is long for the word open/); assert.equal(long.line, T.split("\n").length + 1);
   for (const [line, why] of [['word volt "x {0}"', /no fixed word volt/], ['word volts "x"', /has to hold \{0\}/], ['word on "{0}"', /has to hold no/], ["word volts", /word KEY/], ["word", /word KEY/]] as const) {
     const { diagnostics, words } = parse(T + EN + line, "en");
     assert.deepEqual([diagnostics.length, diagnostics[0]!.severity, words], [1, "warning", {}], line);

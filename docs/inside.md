@@ -94,7 +94,9 @@ Most differences are a few percent at the most. These are large, for reasons tha
 |---|---|
 | `motor, most` | The threshold is raised to 3.2 V, so a gate at 3.3 V is only just above it. A MOSFET of WireGlyph starts a little before its threshold and carries that much more |
 | `blink-two` | The LEDs leak a tiny bit differently, which moves the first turn by about 5 ms. The period of the blinking is the same |
+| `clock` | ngspice stays at the point of balance, which the smallest push would make it leave, and never begins to swing. Where it does (`clock, least`), the timing drifts over some 450 swings |
 | `bypass, no C1` | The coil of the wiring and the capacitance inside the part swing more than 100 times. The size of the swings is the same, their timing drifts a little |
+| `rectifier` | Just after it is switched on, the current of the regulator drops at once when the capacitor after it is full. The times of that differ a little |
 | `relay-hold` | While the stop button is pressed, nothing decides the voltage of `RUN`, which has only open contacts around it |
 | `key-matrix` | Some rows are held by nothing, and leakage alone decides their voltage |
 

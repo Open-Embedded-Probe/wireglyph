@@ -205,7 +205,7 @@ pin MCU.IN  BTN  input
 - 1 本の線が部品を通って 3 つ以上の先へ分かれ、その先でさらに分かれるもの。電源か GND へまっすぐ進むだけの枝（抵抗と LED など）は、何本でも描けます
 - 1 つのトランジスターで 2 つ以上のトランジスターを動かす回路、上下の組の片方だけを動かす回路、互いに動かし合う回路
 - 上下の組 2 つの間（H ブリッジ）に、部品を 2 つ以上置いたもの。その両端に、端子やほかの部品をつないだもの
-- コレクターやドレインから部品を通った先に、端子やほかの部品をつないだもの
+- コレクターやドレインから、部品を通って 2 つ以上の先へ分かれるもの。その線に端子もつないだもの
 - 2 つの電源の間に置いた部品
 
 図は、描いた線からつながりを読み直し、テキストと同じかを確かめてから出します。
@@ -238,6 +238,7 @@ pin MCU.IN  BTN  input
 | 電流を測る | [current-sense.glyph](examples/current-sense.glyph) | [SVG](examples/current-sense.svg) |
 | 12 V の入り切り | [high-side.glyph](examples/high-side.glyph) | [SVG](examples/high-side.svg) |
 | 電源のスイッチ | [power-switch.glyph](examples/power-switch.glyph) | [SVG](examples/power-switch.svg) |
+| 5 V から 3.3 V を作る | [buck.glyph](examples/buck.glyph) | [SVG](examples/buck.svg) |
 
 動く回路や、値を変えられる回路には、同じ名前の `.html`（ページ）もあります。[examples/index.html](examples/index.html) をブラウザーで開くと、図を見ながら選べます。
 

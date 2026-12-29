@@ -88,8 +88,8 @@ export function momentOf(doc: Doc, l: Layout, run: Run, t: number, values: Reado
       const way = p.el.p ? -1 : 1, over = Math.max(way * (at(p.el.nets[1]) - at(from)), way * (at(p.el.nets[1]) - at(to)));
       const driven = p.el.kind === "Q" ? flows(b, p.el.ref + "/B") : over > (values.get(p.el.ref) ?? p.el.value ?? MODEL.threshold) - 0.1;
       const across = Math.abs(at(from) - at(to)), on = flows(c, p.el.ref) || (driven && across < 0.5);
-      const diode = p.el.kind === "M" && !driven && c * way < 0;
-      live.push(text({ ...p.state!, text: !on ? L("off") : diode ? L("diode") : !driven ? L("over") : across < 0.5 ? L("on") : L("partly") }));
+      const diode = p.el.kind === "M" && !driven && c * way < 0, breaks = !driven && across > MODEL.breaks - 2;
+      live.push(text({ ...p.state!, text: !on ? L("off") : diode ? L("diode") : breaks ? L("over") : across < 0.5 ? L("on") : L("partly") }));
       if (!on || diode) offs.add(p.el.ref);
       if (!p.vertical) {
         const side = p.flip ? 1 : -1; // of its drain

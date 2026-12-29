@@ -41,7 +41,7 @@ test("a shift moves what it names; one too far stops, told", () => {
 });
 
 test("what cannot be drawn yet is told, not drawn wrong", () => {
-  for (const text of ["power V 5\nM1 A V B\nM2 A V B", "power V 5\nQ1 A B GND\nQ2 B A GND\nR1 V A 1k\nR2 V B 1k", "power V 5\nQ1 A B GND\nQ2 C A GND\nQ3 D A GND\nR1 V A 1k\nport B", "power V 5\nQ1 A B GND\nQ2 C A GND\nR1 V A 1k\nport B\npin U.A A input", "R1 A B 1k\nR2 B C 1k\nR3 C A 1k", "R1 A B 1k\nR2 B C 1k\nR3 B D 1k", "R1 A B 1k\nR2 B C 1k\npin U.B B output", "", "power V 5\nQ1 V B GND\nR1 A B 1k", "power V 5\nQ1 C B E\nR1 V C 1k", "power V 5\nM1 V G A\nM2 A H GND\nport G\nport H", "power V 5\nQ1 A B E\nR1 V A 1k\nR2 E B 1k\nport B", "power V 5\nQ1 A B E\nR1 V A 1k\nR2 E GND 1k\npin U.A A input\npin U.E E input\nport B", "power V 5\nQ1 A V B\nR1 V A 1k", "power V 5\nR1 A B 1k\nQ1 C B GND\nR2 V D 1k\nR3 D C 1k\npin U.A D input", "power V 5\nR1 A B 1k\nQ1 C B GND\nR2 V C 1k\npin U.A C input\npin W.A C input"]) {
+  for (const text of ["power V 5\nM1 A V B\nM2 A V B", "power V 5\nQ1 A B GND\nQ2 B A GND\nR1 V A 1k\nR2 V B 1k", "power V 5\nQ1 A B GND\nQ2 C A GND\nQ3 D A GND\nR1 V A 1k\nport B", "power V 5\nQ1 A B GND\nQ2 C A GND\nR1 V A 1k\nport B\npin U.A A input", "R1 A B 1k\nR2 B C 1k\nR3 C A 1k", "R1 A B 1k\nR2 B C 1k\nR3 B D 1k", "R1 A B 1k\nR2 B C 1k\npin U.B B output", "", "power V 5\nQ1 V B GND\nR1 A B 1k", "power V 5\nQ1 C B E\nR1 V C 1k", "power V 5\nM1 V G A\nM2 A H GND\nport G\nport H", "power V 5\nQ1 A B E\nR1 V A 1k\nR2 E B 1k\nport B", "power V 5\nQ1 A B E\nR1 V A 1k\nR2 E GND 1k\npin U.A A input\npin U.E E input\nport B", "power V 5\nQ1 A V B\nR1 V A 1k", "power V 5\nQ1 A B GND\nR1 A D 1k\nR2 A E 1k\nC1 D GND 1n\nR4 D V 1k\nC2 E GND 1n\nR5 E V 1k\nport B", "power V 5\nQ1 A B GND\nR1 A N 1k\nR2 N V 1k\nQ2 D E GND\nR3 D N 1k\nport B\nport E", "power V 5\nR1 A B 1k\nQ1 C B GND\nR2 V C 1k\npin U.A C input\npin W.A C input"]) {
     const { svg, diagnostics } = draw(text);
     assert.equal(svg, null, text);
     assert.equal(diagnostics.at(-1)!.severity, "error");
@@ -158,4 +158,18 @@ test("a bridge is a letter H: its right half the left one mirrored, with what is
     const { svg, diagnostics: d } = draw(`${BRIDGE}\n${more}`);
     assert.equal(svg, null, more); assert.match(d.at(-1)!.message, told);
   }
+});
+
+test("what goes on from a collector is a line at its height: to a part, or to the base of another transistor", () => {
+  for (const [q, up, down] of [["Q1 C B GND", "V", "GND"], ["Q1 C B V pnp", "GND", "V"]] as const) {
+    const { doc, l, diagnostics } = laid(`power V 5\npin U.O B output\n${q}\nR1 ${up} C 1k\nR2 C D 1k\nC1 D GND 1n\nR3 ${down} C 10k\npin W.I D input`), at = (ref: string) => l.elements.find((e) => e.el.ref === ref)!;
+    assert.deepEqual(diagnostics, []); assert.ok(connectionsHold(doc, l));
+    assert.deepEqual([at("R2").vertical, at("R2").y, l.boxes.find((b) => b.part === "W")!.pins[0]!.y, l.rails.get("D")], [false, l.rails.get("C"), l.rails.get("C"), l.rails.get("C")]);
+    assert.ok(at("R1").x < at("R3").x && at("R3").x < at("R2").x && at("R2").x < at("C1").x);
+  }
+  const two = laid("power V 12\npin U.O A output\nR1 A B 1k\nQ1 C B GND\nR2 V D 10k\nR3 C D 4.7k\nQ2 E D V pnp\nR4 E GND 1k\npin W.I E input"), y = (ref: string) => two.l.elements.find((e) => e.el.ref === ref)!.y;
+  assert.deepEqual(two.diagnostics, []); assert.ok(y("Q2") === y("R3") && y("Q2") < y("Q1"));
+  // with a line under its emitter too, that one is clear of what hangs from the other
+  const both = laid("power V 5\nport I\nC1 I B 1u\nR1 V B 47k\nR2 B GND 10k\nQ1 C B E\nR3 V C 4.7k\nR4 E GND 1k\nC2 E GND 10u\nC3 C O 1u\nR5 O GND 100k\nport O");
+  assert.deepEqual(both.diagnostics, []); assert.equal(both.l.ports.length, 2);
 });

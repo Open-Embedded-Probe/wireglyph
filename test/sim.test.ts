@@ -382,3 +382,15 @@ test("an output pin made of its two switches: under the supply while it gives a 
   near(3.3 - at(r.v, "O", 1e-3), at(r.v, "O", 3e-3), 1e-3, "as far from the one as from the other");
   near(at(r.i, "LED1", 1e-3), at(r.i, "LED2", 3e-3), 1e-5); assert.ok(at(r.v, "O", 3e-3) > 0.1 && at(r.i, "LED1", 3e-3) < 1e-5);
 });
+
+test("a transistor is told to give way only near the voltage at which it does, not where its base takes little next to its peaks", () => {
+  const { doc, r } = run("power V 5\nport I\nC1 I B 1u\nR1 V B 47k\nR2 B GND 10k\nQ1 C B E\nR3 V C 4.7k\nR4 E GND 1k\nC2 E GND 10u\nport C\n@drive\nI on 1m..2m\ntime 4m"), l = layout(doc, true).layout!;
+  for (let t = 0; t < 4e-3; t += 1e-4) assert.doesNotMatch(momentOf(doc, l, r, t).live.join(), /gives way/, `at ${t}`);
+});
+
+test("a step-down converter: its output is the average of what is switched, with less of a swing for more capacitance", () => {
+  const source = readFileSync("examples/buck.glyph", "utf8"), at = (c: number) => { const { doc, r } = run(source, { C1: c }); return { high: valueAt(r, r.v.get("OUT")!, 3.8e-4), swing: measure(doc, r, doc.show.measures[1]!)! }; };
+  const [small, large] = [at(1e-6), at(1e-5)];
+  for (const { high } of [small, large]) near(high, 5 * 0.67, 0.12);
+  assert.ok(small.swing > 3 * large.swing);
+});

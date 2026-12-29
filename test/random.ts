@@ -94,6 +94,36 @@ export function circuit(seed: number, shifts: boolean): string {
       if (to === 0) out("SENSOR", "XA", ["input"]); else if (to === 1) lines.push("port XA");
     }
   }
+  // and again: what goes on from a collector, to a part or to the base of another transistor
+  const w = numbers(seed + 2e6), upTo = (n: number) => Math.floor(w() * n), any = <T,>(a: T[]) => a[upTo(a.length)]!;
+  const also = (kinds: string[], a: string, b: string) => {
+    const kind = any(kinds), ref = kind + (refs.length + 1);
+    refs.push(ref);
+    lines.push([ref, ...(w() < 0.5 ? [a, b] : [b, a]), { R: "4.7k", C: "100n", L: "10u", LED: "2V", LOAD: "10mA 3.3V" }[kind] ?? "", any(["", "", "assumed", '"配線の容量"'])].join(" "));
+  };
+  if (w() < 0.4) {
+    let base = "T60";
+    also(["R"], "S60", base); if (w() < 0.8) pins.push(`pin MCU.P${pins.length} S60 output`);
+    for (let n = 61, left = 1 + upTo(3); left > 0; n++, left--) {
+      const two = w() < 0.25, high = !two && w() < 0.4, kind = two ? "M" : any(["Q", "M"]), c = `C${n}`, low = high ? "VDD" : "GND", up = high ? "GND" : "VDD", e = !two && w() < 0.25 ? `E${n}` : low;
+      if (two) { refs.push(`M${n}9`); lines.push(`M${n}9 ${c} ${base} VDD pmos`); }
+      refs.push(kind + n); lines.push(`${kind}${n} ${c} ${base} ${e}${high ? (kind === "Q" ? " pnp" : " pmos") : ""}${any(["", ' "a longer note"'])}`);
+      if (e !== low) { also(["R"], e, low); if (w() < 0.5) also(["C", "LED"], e, low); }
+      for (let k = upTo(3); k > 0; k--) also(["R", "LED", "LOAD"], up, c);
+      for (let k = upTo(3) - 1; k > 0; k--) also(["R", "C"], c, low);
+      let at = c;
+      for (let k = 1 + upTo(2); k > 0; k--) {
+        const to = `${any(["D", "LONG_NAME", "信号"])}${n}_${k}`;
+        also(["R", "L", "C", "D", "SW", "LED", "LOAD"], at, to); if (w() < 0.2) also(["R", "D"], at, to);
+        for (let i = upTo(3); i > 0; i--) also(["R", "C", "LED"], to, "GND");
+        for (let i = upTo(3); i > 0; i--) also(["R", "D"], "VBUS", to);
+        if (k > 1 || w() < 0.4) also(["R"], to, "GND");
+        at = to;
+      }
+      base = at;
+    }
+    if (w() < 0.6) pins.push(`pin ${any(["SENSOR", "MCU"])}.P${pins.length} ${base} ${any(["input", "analog"])}`); else lines.push("port " + base);
+  }
   for (let k = int(2); k > 0; k--) add(["C"], "VDD", "GND");
   for (const part of ["MCU", "SENSOR", "THIRD", "FOURTH", "MODULE"]) if (r() < 0.2) for (let k = 1 + int(3); k > 0; k--) pin(part, of(["VDD", "GND", "VBUS"]), ["power", "power", "input"]);
   lines.push(...pins);

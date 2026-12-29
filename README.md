@@ -202,7 +202,7 @@ For a circuit it cannot draw, WireGlyph gives an error with the reason rather th
 - A net from which elements lead on to three or more nets that branch again. Any number of branches that go straight to a supply or to GND, such as a resistor and an LED, are fine
 - A transistor driving two or more others or only one of a pair that stand one over the other, or transistors driving each other
 - Two or more elements between two such pairs (an H-bridge), or pins and other elements at the ends of the one between them
-- Pins or other elements beyond an element on a collector or a drain
+- A collector or a drain from which elements lead on two ways or more, or one with a pin on it as well
 - An element between two supplies
 
 Before a picture is given out, the connections are read back from the lines as drawn and compared with the text.
@@ -235,6 +235,7 @@ Before a picture is given out, the connections are read back from the lines as d
 | Measuring a current | [current-sense.glyph](examples/current-sense.glyph) | [SVG](examples/current-sense.en.svg) |
 | Switching 12 V | [high-side.glyph](examples/high-side.glyph) | [SVG](examples/high-side.en.svg) |
 | Switching a supply | [power-switch.glyph](examples/power-switch.glyph) | [SVG](examples/power-switch.en.svg) |
+| Making 3.3 V from 5 V | [buck.glyph](examples/buck.glyph) | [SVG](examples/buck.en.svg) |
 
 Those that move, or have a value to change, also have a page of the same name, `.html`. Open [examples/index.html](examples/index.html) in a browser to choose from pictures.
 

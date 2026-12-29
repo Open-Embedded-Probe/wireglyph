@@ -36,6 +36,7 @@ function netlist(doc: Doc, values: Map<string, number>, out: Set<string>): Netli
     const gives = () => lines.push(`Bb${k} ${a} ${s} I=${sign}*0.01*exp(min((${sign}*(v(${a})-v(${s}))-${MODEL.breaks})/0.1,30))`);
     switch (e.kind) {
       case "R": case "C": lines.push(`${e.kind}${k} ${a} ${q} ${v}`); break;
+      case "LOAD": lines.push(`R${k} ${a} ${q} ${e.volts! / v!}`); break;
       case "L": lines.push(`L${k} ${a} b${k} ${v}`, `R${k} b${k} ${q} ${e.ohms || 1e-6}`); break;
       case "SW": lines.push(`Vc${k} c${k} 0 ${source(e.ref, 1)}`, `S${k} ${a} ${q} c${k} 0 SW${k}`); models.push(`.model SW${k} SW(VT=0.5 VH=0 RON=${MODEL.switchOhms} ROFF=1e12)`); break;
       case "D": lines.push(`D${k} ${a} ${q} DM${k}`); models.push(`.model DM${k} D(IS=2.52e-9 N=1.752 RS=0)`); break;

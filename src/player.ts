@@ -67,7 +67,7 @@ function show(lang: Lang, kept?: Kept): Shown {
   const line = (name: string, input: HTMLInputElement, out: HTMLElement) => { input.setAttribute("aria-label", name); grid.append(el("span", {}, name), input, out); };
   line(L("time"), now, nowOut);
   for (const s of sliders) line(s.refs.join(", ") + (s.e.note ? ` ${s.e.note}` : ""), s.input, s.out);
-  controls.replaceChildren(when, grid, alerts, el("div", { className: "row" }, ...(doc.elements.some((e) => e.kind !== "C" && e.kind !== "L") ? [el("label", {}, L("symbol") + " ", shape)] : []), ...toggles.map((t) => el("label", {}, t.input, " " + L("fit", t.ref))), ...(sliders.length || toggles.length ? [reset] : []), ...(langs.length > 1 ? [el("label", {}, L("language") + " ", tongue)] : [])), el("table", {}, table), note);
+  controls.replaceChildren(when, grid, alerts, el("div", { className: "row" }, ...(doc.elements.some((e) => !["C", "L", "LOAD"].includes(e.kind)) ? [el("label", {}, L("symbol") + " ", shape)] : []), ...toggles.map((t) => el("label", {}, t.input, " " + L("fit", t.ref))), ...(sliders.length || toggles.length ? [reset] : []), ...(langs.length > 1 ? [el("label", {}, L("language") + " ", tongue)] : [])), el("table", {}, table), note);
 
   const ghost = el("p", { className: "ghosted" }, L("ghost"));
   note.append(...[...doc.show.notes, ...(readersOf(doc).length ? [L("band")] : []), ...(sliders.length || toggles.length ? [ghost] : []), assumedOf(doc)].filter(Boolean).map((s) => (typeof s === "string" ? el("p", {}, s) : s)));

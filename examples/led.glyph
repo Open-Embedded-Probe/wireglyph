@@ -1,12 +1,12 @@
 title LED を光らせる
 R1    OUT VF  330
 LED1  VF GND  2V 20mA max 30mA
-part MCU 3.3V max 25mA
-pin MCU.OUT  OUT  output 25
+part STM32 3.3V max 25mA
+pin STM32.PA5  OUT  output 25
 
 @drive
   time 40m
-  MCU.OUT on 10m..20m 30m..40m
+  STM32.PA5 on 10m..20m 30m..40m
 
 @show
   slider R1 1..10k
@@ -14,7 +14,7 @@ pin MCU.OUT  OUT  output 25
   wave VF LED1
   measure current LED1 max 20m
   note "Vf（順電圧）は、光っている LED にかかる電圧です。データシートには「20 mA の時 2 V」のように書いてあります。電流が変わっても、ほとんど変わりません。"
-  note "残りの電圧は R1 が受け持つので、電流と明るさは R1 で決まります。R1 を 0 に近づけると、先に MCU の端子が、続いて LED が最大定格を超えます。"
+  note "残りの電圧は R1 が受け持つので、電流と明るさは R1 で決まります。R1 を 0 に近づけると、先に STM32 の端子が（25 mA まで）、続いて LED が（30 mA まで）最大定格を超えます。"
 
 @style
   lang ja
@@ -22,4 +22,4 @@ pin MCU.OUT  OUT  output 25
 @text en
   title Lighting an LED
   note "Vf, the forward voltage, is the voltage across an LED that is lit. A datasheet gives it as, say, 2 V at 20 mA, and it stays almost the same whatever the current."
-  note "R1 takes what is left of the voltage, so R1 sets the current and the brightness. Bring R1 close to 0 and first the pin of the MCU goes over its maximum rating, then the LED."
+  note "R1 takes what is left of the voltage, so R1 sets the current and the brightness. Bring R1 close to 0 and first the pin of the STM32 goes over its maximum rating of 25 mA, then the LED over its 30 mA."

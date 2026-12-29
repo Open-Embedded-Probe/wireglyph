@@ -53,6 +53,8 @@
   "input": "inputs draw no current",
   "supply": "what parts take from their supplies is left out",
   "led": "Vf of an LED is its voltage at {0}",
+  "load": "load",
+  "loadAs": "a load is a resistance that takes its current at its voltage",
   "rated": "max {0}",
   "ratedPins": "pins: max {0}",
   "beyond": "{0} is at {1}, over its maximum of {2}. It may break.",

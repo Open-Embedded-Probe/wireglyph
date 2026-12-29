@@ -1,7 +1,7 @@
 import { isTransistor, GND, type Doc } from "./parse.ts";
 import type { Box, Label, Layout, Placed } from "./layout.ts";
 import { styles, type Theme } from "./theme.ts";
-import type { Lang } from "./words.ts";
+import { wordsOf, type Lang } from "./words.ts";
 
 /** The standard the symbols are of. `ansi`: ANSI Y32.2, which the old JIS C 0301 is close to; `iec`: IEC 60617, which today's JIS C 0617 takes over. */
 export type Symbols = "ansi" | "iec";
@@ -32,6 +32,8 @@ function symbol(e: Placed["el"], of: Symbols, m: Moment, lies: boolean): string[
   const round = (x: number, r: number) => (of === "ansi" ? [`<circle class="env" cx="${x}" cy="0" r="${r}"/>`] : []);
   switch (e.kind) {
     case "R": return [path(s, of === "iec" ? "M-9 -30H9V30H-9Z" : "M0 -30L9 -25L-9 -15L9 -5L-9 5L9 15L-9 25L0 30")];
+    // a box with a word in it, which is written over it and not turned with it
+    case "LOAD": return [path(lead, lies ? "M0 -30V-25M0 25V30" : "M0 -30V-16M0 16V30"), path(e.assumed ? "a load" : "s load", lies ? "M-16 -25H16V25H-16Z" : "M-25 -16H25V16H-25Z")];
     case "C": return [path(lead, "M0 -30V-4M0 4V30"), path(s, "M-14 -4H14M-14 4H14")];
     case "L": return [path(lead, "M0 -30V-24M0 24V30"), path(s, "M0 -24a8 8 0 0 1 0 16a8 8 0 0 1 0 16a8 8 0 0 1 0 16")];
     case "Q": return [...round(-8, 21), path("w", "M-30 0H-12"), path(s + off, "M-12 -14V14M-12 -7L0 -18V-30M-12 7L0 18V30"), `<path class="${si}${off}" d="${e.p ? "M-9.6 9.2L-6.2 18L-.5 11.8Z" : "M-.5 17.5L-9.1 15L-3.7 9.2Z"}"/>`];
@@ -73,7 +75,7 @@ const ground = (x: number, y: number) => `M${n(x - 11)} ${y}H${n(x + 11)}M${n(x 
 
 /** The drawing alone, without its frame. */
 export function picture(doc: Doc, l: Layout, options: RenderOptions = {}, m: Moment = STILL): string {
-  const of = options.symbols ?? doc.style.symbols ?? "ansi";
+  const of = options.symbols ?? doc.style.symbols ?? "ansi", L = wordsOf(doc);
   const byNet = Map.groupBy(l.wires, (w) => w.net), boxes = l.boxes.map((b) => drawBox(b, m)), faint = (ref: string) => (m.gone.has(ref) ? " gone" : "");
   const labels = (e: Placed) => {
     const v = m.values.get(e.el.ref);
@@ -94,8 +96,8 @@ export function picture(doc: Doc, l: Layout, options: RenderOptions = {}, m: Mom
     }),
     ...l.elements.map((e) => {
       // turned over by a mirror, not by half a turn: what an LED or a switch has at its side stays on the side away from the labels
-      const lies = !e.vertical && isTransistor(e.el), turn = (e.vertical ? "" : " rotate(-90)") + (lies ? ` scale(-1 ${e.flip ? -1 : 1})` : e.flip ? " scale(1 -1)" : ""); // a gate goes up
-      const drawn = group(e.el.ref, e.el.ref, [`<g transform="translate(${n(e.x)} ${n(e.y)})${turn}">${symbol(e.el, of, m, lies).join("")}</g>`, ...labels(e)]);
+      const lies = !e.vertical, turn = (e.vertical ? "" : " rotate(-90)") + (lies && isTransistor(e.el) ? ` scale(-1 ${e.flip ? -1 : 1})` : e.flip ? " scale(1 -1)" : ""); // a gate goes up
+      const drawn = group(e.el.ref, e.el.ref, [`<g transform="translate(${n(e.x)} ${n(e.y)})${turn}">${symbol(e.el, of, m, lies).join("")}</g>`, ...(e.el.kind === "LOAD" ? [text({ cls: "n", x: e.x, y: e.y + 4.5, text: L("load"), anchor: "middle" })] : []), ...labels(e)]);
       return faint(e.el.ref) ? `<g class="gone">${drawn}</g>` : drawn;
     }),
     ...l.dots.map((p) => `<circle class="dot" cx="${n(p.x)}" cy="${n(p.y)}" r="3.6"/>`),

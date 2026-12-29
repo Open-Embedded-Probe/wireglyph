@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="418" viewBox="-198 -70 1040 418" role="img" lang="ja">
+<svg xmlns="http://www.w3.org/2000/svg" width="1061" height="418" viewBox="-198 -70 1061 418" role="img" lang="ja">
 <title>マイコンで 12 V を入り切りする</title>
-<desc>R1 10 kΩ: OUT - BASE; R2 100 kΩ 起動中はオフに保つ: BASE - GND; Q1 hFE 200: GATE - BASE - GND; R3 10 kΩ: V12 - GATE; M1 Vth 2 V 50 mΩ: LOAD - GATE - V12; R4 24 Ω 負荷: LOAD - GND; C1 1 nF ゲートの容量（仮定）: GATE - V12; MCU.OUT (output): OUT</desc>
-<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env{stroke:#6a7280}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env{stroke:#93a0b3}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
-<rect class="bg" x="-198" y="-70" width="1040" height="418"/>
+<desc>R1 10 kΩ: OUT - BASE; R2 100 kΩ 起動中はオフに保つ: BASE - GND; Q1 hFE 200: GATE - BASE - GND; R3 10 kΩ: V12 - GATE; M1 Vth 2 V 50 mΩ: LOAD - GATE - V12; LOAD1 500 mA (12 V): LOAD - GND; C1 1 nF ゲートの容量（仮定）: GATE - V12; MCU.OUT (output): OUT</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env{stroke:#6a7280}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env{stroke:#93a0b3}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="-198" y="-70" width="1061" height="418"/>
 <linearGradient id="MCU-fill" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="MCU-line" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M-170 110H-8A8 8 0 0 1 0 118V242A8 8 0 0 1 -8 250H-170" fill="url(#MCU-fill)" stroke="url(#MCU-line)" stroke-width="1.5"/>
 <g id="MCU"><title>MCU</title>
   <g id="MCU.OUT"><title>MCU.OUT</title>
@@ -73,11 +73,11 @@
   <text class="id" x="706" y="106" text-anchor="start">M1</text>
   <text class="v" x="706" y="125" text-anchor="start">Vth 2 V 50 mΩ</text>
 </g>
-<g id="R4"><title>R4</title>
-  <g transform="translate(690 245)"><path class="s" d="M0 -30L9 -25L-9 -15L9 -5L-9 5L9 15L-9 25L0 30"/></g>
-  <text class="id" x="710" y="241" text-anchor="start">R4</text>
-  <text class="v" x="710" y="260" text-anchor="start">24 Ω</text>
-  <text class="n" x="710" y="279" text-anchor="start">負荷</text>
+<g id="LOAD1"><title>LOAD1</title>
+  <g transform="translate(690 245)"><path class="w" d="M0 -30V-16M0 16V30"/><path class="s load" d="M-25 -16H25V16H-25Z"/></g>
+  <text class="n" x="690" y="249.5" text-anchor="middle">負荷</text>
+  <text class="id" x="722" y="241" text-anchor="start">LOAD1</text>
+  <text class="v" x="722" y="260" text-anchor="start">500 mA (12 V)</text>
 </g>
 <g id="R2"><title>R2</title>
   <g transform="translate(210 225)"><path class="s" d="M0 -30L9 -25L-9 -15L9 -5L-9 5L9 15L-9 25L0 30"/></g>

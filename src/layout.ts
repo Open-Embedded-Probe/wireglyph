@@ -109,7 +109,7 @@ function place(doc: Doc, diagnostics: Diagnostic[], live: boolean): Layout {
     const most = showLimits(e.max);
     return [!e.assumed ? e.note : e.note ? L("assumedNote", e.note) : L("assumed"), most && L("rated", most)].filter(Boolean).join(" / ");
   };
-  const valueText = (e: Element) => (e.value === null ? "" : showOf(e.kind, e.value, e.ohms, e.amps));
+  const valueText = (e: Element) => (e.value === null ? "" : showOf(e.kind, e.value, e.ohms, e.amps, e.volts));
 
   const labelsOf = (e: Element, x: number, y: number, vertical: boolean): Label[] => {
     const v = valueText(e), note = assumedText(e), [dx, dy] = shiftOf.get(e.ref + ".label") ?? [0, 0];
@@ -124,7 +124,7 @@ function place(doc: Doc, diagnostics: Diagnostic[], live: boolean): Layout {
       if (note) ls.push({ cls: "n", x, y: y + (e.kind === "LED" || e.kind === "SW" ? 44 : 30), text: note, anchor: "middle" });
     } else {
       const left = e.kind === "SW" || e.kind === "LED";
-      const lx = left ? x - 42 : x + (e.kind === "C" ? 24 : 20), lines: Label[] = [];
+      const lx = left ? x - 42 : x + (e.kind === "C" ? 24 : e.kind === "LOAD" ? 32 : 20), lines: Label[] = [];
       if (v) lines.push({ cls: "v", x: lx, y: y + 15, text: v, anchor: "start" });
       if (note) lines.push({ cls: "n", x: lx, y: y + (v ? 34 : 14), text: note, anchor: "start" });
       Object.assign(id, { x: lx, y: lines.length ? y - 4 : y + 5 });
@@ -143,11 +143,11 @@ function place(doc: Doc, diagnostics: Diagnostic[], live: boolean): Layout {
     const deep = e.kind === "LED" || e.kind === "SW", under = y + (deep ? 44 : 30) + (assumedText(e) ? 16 : 0);
     if (e.kind === "SW") return { state: vertical ? { cls: "state", x: x - 42, y: y + (assumedText(e) ? 29 : 22), text: longest(L("closed"), L("open")), anchor: "end" } : { cls: "state", x, y: under, text: longest(L("closed"), L("open")), anchor: "middle" } };
     const text = "88.88 mA";
-    return { amp: !vertical ? { cls: "amp", x, y: under, text, anchor: "middle" } : e.kind === "LED" ? { cls: "amp", x: x + 20, y: y + 5, text, anchor: "start" } : { cls: "amp", x: x - 18, y: y + 5, text, anchor: "end" } };
+    return { amp: !vertical ? { cls: "amp", x, y: under, text, anchor: "middle" } : e.kind === "LED" ? { cls: "amp", x: x + 20, y: y + 5, text, anchor: "start" } : { cls: "amp", x: x - (e.kind === "LOAD" ? 30 : 18), y: y + 5, text, anchor: "end" } };
   };
   /** How far an upright element and its labels reach to either side of its wire. */
   const reach = (e: Element): [number, number] => {
-    let l = 16, r = 16;
+    let l = e.kind === "LOAD" ? 28 : 16, r = l;
     for (const b of [...labelsOf(e, 0, 0, true), ...Object.values(liveOf(e, 0, 0, true))].map(labelBox)) { l = Math.max(l, -b.x1); r = Math.max(r, b.x2); }
     const p = e.nets.find((n) => doc.power.has(n));
     if (p && !isTransistor(e)) { const b = labelBox(supplyLabel(p, 0, 0)); l = Math.max(l, -b.x1); r = Math.max(r, b.x2); }
@@ -647,6 +647,7 @@ function collectorSide(doc: Doc, q: Element, isSignal: (net: string) => boolean)
 type Area = { x1: number; y1: number; x2: number; y2: number };
 /** The place of a symbol, with the gate of a MOSFET that lies and the diode in it, with the light of an LED and the button of a switch: to the left, or below where it lies. */
 export function bodyOf(e: Placed): Area {
+  if (e.el.kind === "LOAD") return e.vertical ? { x1: e.x - 25, x2: e.x + 25, y1: e.y - 30, y2: e.y + 30 } : { x1: e.x - 30, x2: e.x + 30, y1: e.y - 16, y2: e.y + 16 };
   const aside = isTransistor(e.el) ? 30 : e.el.kind === "SW" || e.el.kind === "LED" ? 28 : 14;
   return e.vertical ? { x1: e.x - aside, x2: e.x + 14, y1: e.y - 30, y2: e.y + 30 } : isTransistor(e.el) ? { x1: e.x - 30, x2: e.x + 30, y1: e.y - 30, y2: e.y + 26 } : { x1: e.x - 30, x2: e.x + 30, y1: e.y - 14, y2: e.y + aside };
 }

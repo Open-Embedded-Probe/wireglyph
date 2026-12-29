@@ -69,6 +69,7 @@ From the first line that begins with `@` on, the text is about what moves, what 
 | `D1 A K` | Diode: anode, cathode |
 | `LED1 A K 2V 20mA` | LED: Vf (forward voltage) from its datasheet, and the current it is given at. Without a current, 20 mA |
 | `SW1 A B` | Switch |
+| `LOAD1 A B 10mA 3.3V` | A load: anything that takes a current, such as a sensor or a motor, whatever is in it. The values are its current and the voltage it takes it at. It is drawn as a box that says so |
 | `Q1 C B E 100` | Transistor: collector, base, emitter. The value is hFE. Add `pnp` for a PNP |
 | `M1 D G S 1.5V 50m` | MOSFET: drain, gate, source. The values are the threshold and the resistance when on. Add `pmos` for a P-channel one. It can also stand between two nets, with its gate on a supply |
 | `pin MCU.IN NET input` | A pin of a part |
@@ -97,7 +98,7 @@ An `input` or a `power` pin can be directly on a supply or GND, as in `pin SENSO
 
 ### Maximum ratings
 
-A `max` on a part is shown in the drawing. In a circuit that moves, the part gets a red mark from the moment it goes over, and a sentence says what is over and by how much. `part MCU 3.3V max 3.6V 30mA` gives the most voltage and current for each of its pins.
+A `max` on a part is shown in the drawing. In a circuit that moves, the part gets a red mark from the moment it goes over, and a sentence says what is over and by how much. `part MCU 3.3V max 3.6V 30mA` gives the most voltage and current for each of its pins. Where the current out of a pin (High) and into it (Low) have different limits, write `max High 10mA Low 20mA`.
 
 A voltage is told even if it is over for an instant. A current or heat is not told if it is over for less than 0.5 % of the time in all.
 
@@ -210,6 +211,7 @@ Before a picture is given out, the connections are read back from the lines as d
 |---|---|---|
 | Button and pull-up | [button.glyph](examples/button.glyph) | [SVG](examples/button.en.svg) |
 | LED | [led.glyph](examples/led.glyph) | [SVG](examples/led.en.svg) |
+| LED lit with Low | [led-low.glyph](examples/led-low.glyph) | [SVG](examples/led-low.en.svg) |
 | Voltage divider | [divider.glyph](examples/divider.glyph) | [SVG](examples/divider.en.svg) |
 | RC filter that smooths PWM | [rc.glyph](examples/rc.glyph) | [SVG](examples/rc.en.svg) |
 | Pull-up of I2C | [i2c-pullup.glyph](examples/i2c-pullup.glyph) | [SVG](examples/i2c-pullup.en.svg) |

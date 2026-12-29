@@ -10,7 +10,7 @@ import "../src/languages.ts";
 const LANGS = ["ja", "en"] as const;
 type Words = Record<(typeof LANGS)[number], string>;
 export const GROUPS: { title: Words; examples: string[] }[] = [
-  { title: { ja: "はじめの一歩", en: "First steps" }, examples: ["led", "button", "rc"] },
+  { title: { ja: "はじめの一歩", en: "First steps" }, examples: ["led", "led-low", "button", "rc"] },
   { title: { ja: "部品と通信する", en: "Talking to other parts" }, examples: ["i2c-pullup", "i2c-bus", "i2c-two", "spi", "spi-two", "sensor-pins"] },
   { title: { ja: "電圧の違う相手とつなぐ", en: "Joining different voltages" }, examples: ["divider", "level-down", "i2c-shift"] },
   { title: { ja: "大きな電流を入り切りする", en: "Switching larger currents" }, examples: ["relay", "motor", "gate-diode", "power-switch", "high-side"] },

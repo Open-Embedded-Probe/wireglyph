@@ -248,9 +248,9 @@ test("what is beyond its rating is told, marked from then on, and nothing else",
   const text = readFileSync("examples/led.glyph", "utf8"), doc = parse(text), l = layout(doc, true).layout!;
   const at = (R1: number) => { const r = simulate(doc, new Map([["R1", R1]])); return { r, ids: oversOf(doc, r).map((o) => o.id) }; };
   assert.deepEqual(at(330).ids, []);
-  assert.deepEqual([27, 22, 18, 15].map((R) => at(R).ids), [[], ["MCU.OUT"], ["MCU.OUT"], ["LED1", "MCU.OUT"]], "the pin of the MCU first");
+  assert.deepEqual([27, 22, 18, 15].map((R) => at(R).ids), [[], ["STM32.PA5"], ["STM32.PA5"], ["LED1", "STM32.PA5"]], "the pin first");
   const { r, ids } = at(1), marks = (t: number) => momentOf(doc, l, r, t).flows.filter((p) => p.includes("burst")).length;
-  assert.deepEqual(ids, ["LED1", "MCU.OUT"]);
+  assert.deepEqual(ids, ["LED1", "STM32.PA5"]);
   assert.deepEqual([marks(5e-3), marks(15e-3), marks(25e-3)], [0, 2, 2], "it does not heal");
   assert.match(alertsOf(doc, r)[0]!, /LED1 は 4\d(\.\d)? mA で、最大の 30 mA/);
 });
@@ -290,4 +290,22 @@ test("a wave of many ups and downs is drawn thinner than one of few", () => {
   const widths = (b: number) => [...wavesOf(doc, l, r, r, 1e-3, { a: 0, b }, 360).inner.matchAll(/class="(?:dig|trace)" [^>]*?(?:stroke-width:([\d.]+)|\/>)/g)].map((m) => Number(m[1] ?? 9));
   assert.ok(widths(8e-3).every((w) => w < 1), String(widths(8e-3)));
   assert.ok(widths(0.5e-3).every((w) => w === 9), String(widths(0.5e-3)));
+});
+
+test("the current of a pin has a limit for each direction: out while High, in while Low", () => {
+  const doc = parse(readFileSync("examples/led-low.glyph", "utf8")), over = (d: typeof doc, R1: number) => { const r = simulate(d, new Map([["R1", R1]])); return oversOf(d, r).map((o) => `${o.id} ${o.limit}`); };
+  assert.deepEqual(doc.parts.get("STM32")!.max, { low: 3e-3 });
+  assert.deepEqual([510, 470, 390].map((R) => over(doc, R)), [[], [], ["STM32.PC13 0.003"]]);
+  // the same LED on the other side: only the limit of High counts
+  const high = parse("part M 3.3V max High 10mA Low 1mA\nR1 OUT A 330\nLED1 A GND 2V\npin M.P OUT output 25\n@drive\nM.P on 1m..2m");
+  assert.deepEqual([330, 68].map((R) => over(high, R)), [[], ["M.P 0.01"]]);
+  for (const wrong of ["max High", "max High 3V", "max 20mA High 10mA", "max Low 1mA Low 2mA"]) assert.equal(parse(`part M 3.3V ${wrong}\npin M.P A output`).diagnostics.filter((d) => d.severity === "error").length, 1, wrong);
+});
+
+test("a load takes its current at its voltage, and is a box with a word in it", () => {
+  const { doc, r } = run("power VM 12\nSW1 VM A\nLOAD1 A GND 500mA 12V \"pump\"\n@drive\nSW1 on 1m..2m"), i = r.i.get("LOAD1")!;
+  near(valueAt(r, i, 1.5e-3), 12 / (24 + 1), 1e-6); near(valueAt(r, i, 0.5e-3), 0, 1e-9);
+  assert.equal(doc.elements[1]!.note, "pump");
+  assert.match(still("LOAD1 A GND 10mA 3.3V\npin M.P A output\n@drive\nM.P on 1m..2m\n@style\nlang ja").svg!, />負荷</);
+  for (const wrong of ["LOAD1 A GND", "LOAD1 A GND 10mA", "LOAD1 A GND 5V", "LOAD1 A GND 10 5V 3V"]) assert.ok(parse(wrong).diagnostics.some((d) => d.severity === "error"), wrong);
 });

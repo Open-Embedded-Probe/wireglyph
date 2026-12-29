@@ -72,6 +72,7 @@ pin MCU.IN  BTN  input
 | `D1 A K` | ダイオード。アノード、カソードの順 |
 | `LED1 A K 2V 20mA` | LED。データシートの Vf（順電圧）と、その時の電流。電流を書かないと 20 mA |
 | `SW1 A B` | スイッチ |
+| `LOAD1 A B 10mA 3.3V` | 負荷。センサーやモーターなど、中身を問わず電流を使うもの。値はその電圧で流れる電流。図では「負荷」と書いた箱になります |
 | `Q1 C B E 100` | トランジスター。コレクター、ベース、エミッターの順。値は hFE。PNP は `pnp` を付けます |
 | `M1 D G S 1.5V 50m` | MOSFET。ドレイン、ゲート、ソースの順。値はしきい値とオンの時の抵抗。P チャネルは `pmos` を付けます。2 本の線の間にも、ゲートを電源につないで置けます |
 | `pin MCU.IN NET input` | 部品の端子 |
@@ -100,7 +101,7 @@ pin MCU.IN  BTN  input
 
 ### 最大定格
 
-部品の行に `max` を付けると、図に出ます。動く図では、超えた時から部品に赤い印が付き、何をどれだけ超えたかも文で出ます。`part MCU 3.3V max 3.6V 30mA` は、端子 1 本ごとの電圧と電流の最大です。
+部品の行に `max` を付けると、図に出ます。動く図では、超えた時から部品に赤い印が付き、何をどれだけ超えたかも文で出ます。`part MCU 3.3V max 3.6V 30mA` は、端子 1 本ごとの電圧と電流の最大です。流し出す電流（High の時）と引き込む電流（Low の時）で違うなら、`max High 10mA Low 20mA` と分けて書きます。
 
 電圧は一瞬でも超えれば知らせます。電流と発熱は、超えている時間が合わせて全体の 0.5 % より短ければ知らせません。
 
@@ -213,6 +214,7 @@ pin MCU.IN  BTN  input
 |---|---|---|
 | ボタンとプルアップ | [button.glyph](examples/button.glyph) | [SVG](examples/button.svg) |
 | LED | [led.glyph](examples/led.glyph) | [SVG](examples/led.svg) |
+| Low で光らせる LED | [led-low.glyph](examples/led-low.glyph) | [SVG](examples/led-low.svg) |
 | 分圧 | [divider.glyph](examples/divider.glyph) | [SVG](examples/divider.svg) |
 | PWM をならす RC フィルター | [rc.glyph](examples/rc.glyph) | [SVG](examples/rc.svg) |
 | I2C のプルアップ | [i2c-pullup.glyph](examples/i2c-pullup.glyph) | [SVG](examples/i2c-pullup.svg) |

@@ -74,7 +74,7 @@ export function momentOf(doc: Doc, l: Layout, run: Run, t: number, values: Reado
     faint.set(net, Math.min(faint.get(net) ?? Infinity, quiet(id)));
   };
   for (const p of l.elements) {
-    if (broken.has(p.el.ref)) marks.push(p.vertical ? burst(p.x, p.y, 17, 33) : burst(p.x, p.y, 36, 19));
+    if (broken.has(p.el.ref)) marks.push(p.vertical ? burst(p.x, p.y, p.el.kind === "LOAD" ? 29 : 17, 33) : burst(p.x, p.y, 36, p.el.kind === "LOAD" ? 22 : 19));
     if (isTransistor(p.el)) {
       const c = amps(p.el.ref), b = amps(p.el.ref + "/B"), at = (net: string) => (net === GND ? 0 : valueAt(run, run.v.get(net)!, t));
       const y = (k: number) => p.y + (p.flip ? -k : k), [from, , to] = p.el.nets as [string, string, string];
@@ -132,7 +132,7 @@ export function momentOf(doc: Doc, l: Layout, run: Run, t: number, values: Reado
     let sum = 0;
     all.forEach(([x, i], k) => { sum += i; const to = all[k + 1]?.[0]; if (to !== undefined && to > x && Math.abs(sum) > faint.get(net)!) paths.push(flow(`M${x} ${l.rails.get(net)}H${to}`)); });
   }
-  const shown = new Map(doc.elements.filter((e) => values.has(e.ref)).map((e) => [e.ref, showOf(e.kind, values.get(e.ref)!, e.ohms, e.amps)]));
+  const shown = new Map(doc.elements.filter((e) => values.has(e.ref)).map((e) => [e.ref, showOf(e.kind, values.get(e.ref)!, e.ohms, e.amps, e.volts)]));
   // the arrows over all the lines: a line that is not to be seen through would cover them
   const [lines, heads] = [false, true].map((h) => paths.filter((p) => p.startsWith('<path class="head"') === h)) as [string[], string[]];
   return { flows: [...marks, ...lines, ...heads], live, on: ons, off: offs, gone, loose, values: shown };
@@ -271,6 +271,6 @@ export function resultsOf(doc: Doc, run: Run): [string, string, string][] {
 /** What the parts were taken to be, in a sentence. */
 export function assumedOf(doc: Doc): string {
   const L = wordsOf(doc);
-  const taken = [...doc.pins.filter((p) => p.kind !== "input" && p.kind !== "power").map((p) => L("ohms", pinId(p), showValue(p.ohms ?? MODEL.pinOhms, "Ω") + (p.kind === "output" ? `, High ${showValue(p.volts ?? vddOf(doc), "V")}` : ""))), ...(doc.elements.some((e) => e.kind === "SW") ? [L("sw")] : []), ...(doc.pins.some((p) => p.kind === "input") ? [L("input")] : []), ...(doc.pins.some((p) => p.kind === "power") ? [L("supply")] : []), ...(doc.elements.some((e) => e.kind === "LED") ? [L("led", [...new Set(doc.elements.flatMap((e) => (e.kind === "LED" ? [showValue(e.amps ?? MODEL.ledAmps, "A")] : [])))].join(", "))] : []), ...(doc.elements.some((e) => e.kind === "Q") ? [L("q", MODEL.breaks)] : []), ...(doc.elements.some((e) => e.kind === "M") ? [L("m", showValue(MODEL.channelOhms, "Ω"), MODEL.breaks)] : []), ...(doc.drives.some((d) => d.bounce) ? [L("bounce")] : [])];
+  const taken = [...doc.pins.filter((p) => p.kind !== "input" && p.kind !== "power").map((p) => L("ohms", pinId(p), showValue(p.ohms ?? MODEL.pinOhms, "Ω") + (p.kind === "output" ? `, High ${showValue(p.volts ?? vddOf(doc), "V")}` : ""))), ...(doc.elements.some((e) => e.kind === "SW") ? [L("sw")] : []), ...(doc.pins.some((p) => p.kind === "input") ? [L("input")] : []), ...(doc.pins.some((p) => p.kind === "power") ? [L("supply")] : []), ...(doc.elements.some((e) => e.kind === "LED") ? [L("led", [...new Set(doc.elements.flatMap((e) => (e.kind === "LED" ? [showValue(e.amps ?? MODEL.ledAmps, "A")] : [])))].join(", "))] : []), ...(doc.elements.some((e) => e.kind === "LOAD") ? [L("loadAs")] : []), ...(doc.elements.some((e) => e.kind === "Q") ? [L("q", MODEL.breaks)] : []), ...(doc.elements.some((e) => e.kind === "M") ? [L("m", showValue(MODEL.channelOhms, "Ω"), MODEL.breaks)] : []), ...(doc.drives.some((d) => d.bounce) ? [L("bounce")] : [])];
   return taken.length ? L("assume") + taken.join(L("join")) + L("stop") : "";
 }

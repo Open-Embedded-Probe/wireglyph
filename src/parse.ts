@@ -2,17 +2,20 @@ import { THEMES, type Theme } from "./theme.ts";
 import { parseValue, UNIT } from "./value.ts";
 import { langOf, LANGS, placesIn, WORDS, type Key, type Lang, type Words as Fixed } from "./words.ts";
 
-export type Kind = "R" | "C" | "L" | "D" | "LED" | "SW" | "Q" | "M";
+/** LOAD: something that takes a current, whatever is in it. */
+export type Kind = "R" | "C" | "L" | "D" | "LED" | "SW" | "Q" | "M" | "LOAD";
 /** `power`: where a part gets its supply or its ground. */
 export type PinKind = "open-drain" | "output" | "input" | "power";
 /** A transistor has three nets: collector, base, emitter; a MOSFET (M) drain, gate, source. `p`: a PNP or a P-channel one.
- *  `ohms`: the resistance of a coil's wire, or of a MOSFET that is on. `amps`: the current an LED's voltage is given at.
+ *  `ohms`: the resistance of a coil's wire, or of a MOSFET that is on. `amps`: the current an LED's voltage is given at. `volts`: the voltage a load takes its current at.
  *  `max`: what it can stand. */
 /** The most a part can stand, as its datasheet has it: the current through it, the voltage across it, the heat in it. */
 export type Limits = { A?: number; V?: number; W?: number };
+/** The same for a pin, whose current may have two limits: out of it while High, and into it while Low. */
+export type PinLimits = Limits & { high?: number; low?: number };
 /** A part with pins: its supply, and the most that each of its pins can stand. */
-export type Part = { volts: number | null; max: Limits; line: number };
-export type Element = { ref: string; kind: Kind; nets: [string, string, ...string[]]; value: number | null; ohms: number | null; amps: number | null; max: Limits; assumed: boolean; p: boolean; note: string; line: number };
+export type Part = { volts: number | null; max: PinLimits; line: number };
+export type Element = { ref: string; kind: Kind; nets: [string, string, ...string[]]; value: number | null; ohms: number | null; amps: number | null; volts: number | null; max: Limits; assumed: boolean; p: boolean; note: string; line: number };
 export const isTransistor = (e: Element): boolean => e.kind === "Q" || e.kind === "M";
 /** The two nets its current goes between: of a transistor, not the base or gate. */
 export const endsOf = (e: Element): [string, string] => [e.nets[0], isTransistor(e) ? e.nets[2]! : e.nets[1]];
@@ -47,7 +50,7 @@ export type Doc = {
 };
 
 export const GND = "GND";
-const PREFIX: Kind[] = ["LED", "SW", "R", "C", "L", "D", "Q", "M"];
+const PREFIX: Kind[] = ["LOAD", "LED", "SW", "R", "C", "L", "D", "Q", "M"];
 const PINS: PinKind[] = ["open-drain", "output", "input", "power"];
 const STYLE = { symbols: ["ansi", "iec"], lang: LANGS, theme: THEMES } as const;
 const NAME = /^[\p{L}_][\p{L}\p{N}_+-]*$/u;
@@ -75,6 +78,20 @@ function limits(texts: string[], units: string): Limits | null {
     out[unit] = v;
   }
   return texts.length ? out : null;
+}
+/** The same for pins: High and Low before a current make it that of one direction. */
+function pinLimits(texts: string[]): PinLimits | null {
+  const rest = [...texts], out: PinLimits = {};
+  for (const [word, key] of [["High", "high"], ["Low", "low"]] as const) {
+    const k = rest.indexOf(word);
+    if (k < 0) continue;
+    const v = /A$/.test(rest[k + 1] ?? "") ? parseValue(rest[k + 1]!, "A") : null;
+    if (!v) return null;
+    out[key] = v;
+    rest.splice(k, 2);
+  }
+  const both = rest.length ? limits(rest, "VA") : out.high || out.low ? {} : null;
+  return both && !(both.A && (out.high || out.low)) ? { ...both, ...out } : null;
 }
 /** How long what moves goes on. */
 export const endOf = (doc: Doc): number => doc.time ?? 1.25 * Math.max(0, ...[...doc.drives, ...doc.frees].flatMap((d) => d.on.map((r) => r[1])));
@@ -163,8 +180,8 @@ export function parse(source: string, lang?: Lang): Doc {
       const name = net(w[1]);
       if (name) doc.ports.add(name);
     } else if (head === "part") {
-      const cut = w.indexOf("max"), own = w.slice(2, cut < 0 ? undefined : cut), max = cut < 0 ? {} : limits(w.slice(cut + 1), "VA"), volts = own[0] === undefined ? null : parseValue(own[0], "V");
-      if (!w[1] || w[1].includes(".") || own.length > 1 || (own.length && !volts) || !max || w.length < 3) return error("a part is PART VOLTS max VALUES, such as part MCU 3.3V max 3.6V 30mA");
+      const cut = w.indexOf("max"), own = w.slice(2, cut < 0 ? undefined : cut), max = cut < 0 ? {} : pinLimits(w.slice(cut + 1)), volts = own[0] === undefined ? null : parseValue(own[0], "V");
+      if (!w[1] || w[1].includes(".") || own.length > 1 || (own.length && !volts) || !max || w.length < 3) return error("a part is PART VOLTS max VALUES, such as part MCU 3.3V max 3.6V 30mA, or max High 10mA Low 20mA");
       if (doc.parts.has(w[1])) return error(`${w[1]} is already on line ${doc.parts.get(w[1])!.line}`);
       doc.parts.set(w[1], { volts, max, line });
     } else if (head === "pin") {
@@ -196,7 +213,12 @@ export function parse(source: string, lang?: Lang): Doc {
       if (!max) return error(`max is followed by what ${head} can stand, with units, such as max 30mA`);
       const values = rest.filter((_, k) => cut < 0 || k < cut || k >= end).filter((t) => t !== "assumed" && t !== type && t !== { Q: "npn", M: "nmos" }[kind as string]);
       const unit = UNIT[kind];
-      let value: number | null = null, ohms: number | null = null, amps: number | null = null;
+      let value: number | null = null, ohms: number | null = null, amps: number | null = null, volts: number | null = null;
+      if (kind === "LOAD") {
+        const at = values.findIndex((t) => /V$/.test(t));
+        if (at >= 0) volts = parseValue(values.splice(at, 1)[0]!, "V");
+        if (!values.length || !volts) return error(`${head} needs the current it takes and at what voltage, such as 10mA 3.3V`);
+      }
       if (kind === "LED" && values.length === 2) {
         amps = parseValue(values[1]!, "A");
         if (!amps) return error(`${values[1]} is not a current in A, at which ${head} has its voltage`);
@@ -213,7 +235,7 @@ export function parse(source: string, lang?: Lang): Doc {
         if (value === null) return error(`${values[0]} is not a value${unit && ` in ${unit}`}`);
       }
       names.set(head, line);
-      doc.elements.push({ ref: head, kind, nets, value, ohms, amps, max, assumed, p, note: notes[0] ?? "", line });
+      doc.elements.push({ ref: head, kind, nets, value, ohms, amps, volts, max, assumed, p, note: notes[0] ?? "", line });
     }
   });
 

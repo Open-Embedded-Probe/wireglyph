@@ -89,7 +89,11 @@ export function oversOf(doc: Doc, run: Run): Over[] {
   for (const p of doc.pins) {
     const max = doc.parts.get(p.part)?.max, i = run.i.get(pinId(p));
     look(pinId(p), "V", max?.V, (k) => volts(p.net, k));
-    if (i) look(pinId(p), "A", max?.A, (k) => i[k]!);
+    if (!i) continue;
+    look(pinId(p), "A", max?.A, (k) => i[k]!);
+    // out of the pin while it is High, into it while Low
+    look(pinId(p), "A", max?.high, (k) => Math.max(0, i[k]!));
+    look(pinId(p), "A", max?.low, (k) => Math.min(0, i[k]!));
   }
   return out;
 }

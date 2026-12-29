@@ -53,6 +53,8 @@
   "input": "las entradas no consumen corriente",
   "supply": "no se cuenta la corriente que los componentes toman de la alimentación",
   "led": "Vf de un LED es su tensión a {0}",
+  "load": "carga",
+  "loadAs": "una carga es una resistencia que toma su corriente a su tensión",
   "rated": "máx. {0}",
   "ratedPins": "pines: máx. {0}",
   "beyond": "{0} está a {1}, por encima de su máximo de {2}. Puede dañarse.",

@@ -53,6 +53,8 @@
   "input": "Eingänge ziehen keinen Strom",
   "supply": "der Versorgungsstrom der Bausteine ist nicht berücksichtigt",
   "led": "Vf einer LED ist ihre Spannung bei {0}",
+  "load": "Last",
+  "loadAs": "eine Last ist ein Widerstand, der bei ihrer Spannung ihren Strom zieht",
   "rated": "max. {0}",
   "ratedPins": "Pins: max. {0}",
   "beyond": "{0} liegt bei {1}, über dem Höchstwert von {2}. Es kann kaputtgehen.",

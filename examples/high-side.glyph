@@ -6,7 +6,7 @@ R2  BASE GND       100k  "起動中はオフに保つ"
 Q1  GATE BASE GND  200
 R3  V12 GATE       10k
 M1  LOAD GATE V12  pmos 2V 50m
-R4  LOAD GND       24  "負荷"
+LOAD1  LOAD GND    500mA 12V
 C1  GATE V12       1n  assumed "ゲートの容量"
 part MCU  3.3V
 pin MCU.OUT  OUT  output
@@ -18,11 +18,11 @@ pin MCU.OUT  OUT  output
 @show
   slider R3 1k..100k
   slider R1 1k..1M
-  wave GATE LOAD R4
+  wave GATE LOAD LOAD1
   zoom 19.5u..21u "オンにした所"
   zoom 95u..150u "オフにした所"
   at 60u
-  measure current R4 min 450m
+  measure current LOAD1 min 450m
   note "MCU の端子は 3.3 V しか出せないので、12 V につながった M1 を直接はオフにできません。そこで Q1 がゲートを GND へ引いて M1 をオンにします。"
   note "Q1 がオフになると、R3 がゲートを 12 V へ戻して M1 をオフにします。R3 が大きいほど、オフになるのが遅れます。"
 
@@ -34,7 +34,6 @@ pin MCU.OUT  OUT  output
   zoom "switched on"
   zoom "switched off"
   R2 "keeps it off while starting up"
-  R4 "load"
   C1 "capacitance of the gate"
   note "The pin of the MCU gives only 3.3 V, which could never turn off M1, whose source is on 12 V. So Q1 pulls the gate to GND to turn M1 on."
   note "When Q1 turns off, R3 brings the gate back to 12 V and M1 turns off. The larger R3 is, the later that happens."

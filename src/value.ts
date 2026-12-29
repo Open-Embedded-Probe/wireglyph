@@ -13,14 +13,15 @@ export function parseValue(text: string, unit: string): number | null {
 }
 
 /** An element's value as it stands beside it. */
-export function showOf(kind: string, value: number, ohms: number | null = null, amps: number | null = null): string {
+export function showOf(kind: string, value: number, ohms: number | null = null, amps: number | null = null, volts: number | null = null): string {
   if (kind === "Q") return `hFE ${showValue(value, "")}`;
-  return ({ M: "Vth ", LED: "Vf " }[kind] ?? "") + showValue(value, UNIT[kind]!) + (ohms === null ? "" : ` ${showValue(ohms, "Ω")}`) + (amps === null ? "" : ` (${showValue(amps, "A")})`);
+  return ({ M: "Vth ", LED: "Vf " }[kind] ?? "") + showValue(value, UNIT[kind]!) + (ohms === null ? "" : ` ${showValue(ohms, "Ω")}`) + (amps === null ? "" : ` (${showValue(amps, "A")})`) + (volts === null ? "" : ` (${showValue(volts, "V")})`);
 }
-export const UNIT: Record<string, string | undefined> = { R: "Ω", C: "F", L: "H", LED: "V", Q: "", M: "V" };
+export const UNIT: Record<string, string | undefined> = { R: "Ω", C: "F", L: "H", LED: "V", Q: "", M: "V", LOAD: "A" };
 
 /** What a part can stand, in the order voltage, current, heat. */
-export const showLimits = (max: { A?: number; V?: number; W?: number }): string => (["V", "A", "W"] as const).flatMap((u) => (max[u] === undefined ? [] : [showValue(max[u], u)])).join(", ");
+export const showLimits = (max: { A?: number; V?: number; W?: number; high?: number; low?: number }): string =>
+  [...(["V", "A", "W"] as const).flatMap((u) => (max[u] === undefined ? [] : [showValue(max[u], u)])), ...([["High", max.high], ["Low", max.low]] as const).flatMap(([s, v]) => (v === undefined ? [] : [`${s} ${showValue(v, "A")}`]))].join(", ");
 
 export function showValue(value: number, unit: string): string {
   if (value === 0) return `0 ${unit}`.trim();

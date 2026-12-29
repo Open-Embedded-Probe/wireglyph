@@ -27,7 +27,7 @@ export const vddOf = (doc: Doc): number => [...doc.power.values()][0] ?? doc.pin
 /** What a net is High at: the supply of a pin that reads it, that at the other end of its pull-up, or the High of its output; else the first supply. */
 export function highOf(doc: Doc, net: string): number {
   if (doc.power.has(net)) return doc.power.get(net)!;
-  const pins = doc.pins.filter((p) => p.net === net && p.volts !== null), ups = new Set(doc.elements.flatMap((e) => (e.kind === "R" && e.nets.includes(net) ? e.nets.flatMap((n) => doc.power.get(n) ?? []) : [])));
+  const pins = doc.pins.filter((p) => p.net === net && p.volts !== null), ups = new Set(doc.elements.flatMap((e) => ((e.kind === "R" || e.kind === "LOAD") && e.nets.includes(net) ? e.nets.flatMap((n) => doc.power.get(n) ?? []) : [])));
   return pins.find((p) => p.kind !== "output")?.volts ?? (ups.size === 1 ? [...ups][0] : pins[0]?.volts) ?? vddOf(doc);
 }
 export const pinId = (p: Pin): string => `${p.part}.${p.name}`;
@@ -68,6 +68,7 @@ export function simulate(doc: Doc, values: Map<string, number> = new Map(), out:
     if (e.kind === "D") return { ...b, is: 2.52e-9, nvt: 1.752 * VT };
     if (e.kind === "LED") return { ...b, is: (e.amps ?? MODEL.ledAmps) / Math.exp((value ?? MODEL.ledVolts) / (2 * VT)), nvt: 2 * VT };
     if (!value) throw new Error(`${e.ref} has no value`);
+    if (e.kind === "LOAD") return { ...b, g: () => value / e.volts! };
     if (e.ohms) return { ...b, b: node(`${e.ref}/wire`), l: value };
     return e.kind === "R" ? { ...b, g: () => 1 / value } : e.kind === "C" ? { ...b, c: value } : { ...b, l: value };
   });

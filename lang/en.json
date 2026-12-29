@@ -51,6 +51,7 @@
   "assume": "Assumed: ",
   "ohms": "{0} drives with {1}",
   "sw": "a closed switch is 1 Ω",
+  "relay": "the contact of a relay goes over at once when its coil has the current given, and back at {0} % of it",
   "input": "inputs draw no current",
   "supply": "what parts take from their supplies is left out",
   "led": "Vf of an LED is its voltage at {0}",

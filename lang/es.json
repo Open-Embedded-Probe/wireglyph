@@ -51,6 +51,7 @@
   "assume": "Se supone: ",
   "ohms": "{0} tiene una salida de {1}",
   "sw": "un interruptor cerrado es de 1 Ω",
+  "relay": "el contacto de un relé cambia en cuanto su bobina tiene la corriente indicada, y vuelve al {0} % de ella",
   "input": "las entradas no consumen corriente",
   "supply": "no se cuenta la corriente que los componentes toman de la alimentación",
   "led": "Vf de un LED es su tensión a {0}",

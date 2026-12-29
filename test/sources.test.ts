@@ -176,3 +176,19 @@ test("a slider changes for what share of its time a pin is on", () => {
   assert.equal(simulate(doc, new Map([["MCU.PWM", 50]])).t.length, simulate(doc).t.length);
   for (const drive of ["MCU.PWM on 1m..2m", "MCU.PWM on 0.1m..0.2m 0.3m..0.4m every 1m times 3", ""]) assert.match(errors(text(drive)).join(), /MCU\.PWM does not go on once every so often/);
 });
+
+test("the contacts of a relay go by the current in its coil", () => {
+  const text = "power V 12\nR1 V A 100\nSW1 A B\nL1 B GND 1 100\nD1 GND B\nSW2 V X by L1 40mA\nR2 X GND 1k\nSPDT1 N V O by L1 40mA\nR3 N GND 1k\nR4 O GND 1k\n@drive\ntime 60m\nSW1 on 10m..30m", r = run(text);
+  // 60 mA times 1 - e^(-t/τ), with 201 Ω in all, comes to 40 mA; and dies away through the diode to 30 % of that
+  const most = 12 / 201, up = 10e-3 - (1 / 201) * Math.log(1 - 0.04 / most), over = (ref: string) => r.drives.get(ref)!;
+  assert.deepEqual(over("SW2").map((e) => e[1]), [true, false]);
+  near(over("SW2")[0]![0], up, 0.002);
+  near(valueAt(r, r.i.get("L1")!, over("SW2")[1]![0]), 0.012, 0.02);
+  for (const [t, x, n, o] of [[5, 0, 1, 0], [25, 1, 0, 1], [58, 0, 1, 0]] as const) { near(v(r, "X", t / 1e3), 12 * x, 0.002); near(v(r, "N", t / 1e3), 12 * n, 0.002); near(v(r, "O", t / 1e3), 12 * o, 0.002); }
+  // where nothing moves, it is as the current has it
+  for (const [ohms, x] of [[100, 12], [1000, 0]] as const) near(v(run(`power V 12\nR1 V A ${ohms}\nL1 A GND 1 100\nSW2 V X by L1 40mA\nR2 X GND 1k`), "X"), x, 0.002);
+  // one that opens its own coil goes on and off by itself
+  const buzz = run("power V 12\nSPDT1 A V N by L1 40mA\nL1 A GND 100m 100\nD1 GND A\nR1 N GND 1k\n@drive\ntime 20m");
+  assert.ok(buzz.drives.get("SPDT1")!.length > 4);
+  for (const [line, want] of [["SW2 V X by L9 40mA", "L9 is no coil"], ["SW2 V X by L1", "by is followed by the coil"], ["SW2 V X by L1 40mA\n@drive\nSW2 on 1m..2m", "SW2 is moved by L1"]] as const) assert.match(errors(`power V 12\nL1 V A 1\nR1 A GND 1k\nR2 X GND 1k\n${line}`).join(), new RegExp(want));
+});

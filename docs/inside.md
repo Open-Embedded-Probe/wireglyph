@@ -59,6 +59,7 @@ Coordinates are multiples of 10 px. With `live`, room is kept for the values and
 - One step is compared with two half steps, and made shorter where they differ too much. Where they are close, a better value is estimated from the two.
 - The bent curves of diodes and transistors are matched by Newton's method. Where all goes over at once, as with transistors that drive each other, no small changes lead there. Then the nets are held lightly to the voltages they have, and let go bit by bit until they come to rest (`slide`).
 - There is always a stop where a switch or a pin changes. That time is in the results twice, with the values before and after.
+- The contact of a relay goes over where the current in its coil passes a limit. When that will be is not known beforehand, so a step that would pass it is tried again shorter, and there is a stop at that time (`relays`). The times are in `Run.drives`, like those of a switch.
 - Sources that give a sine wave are taken as they are at the time a step ends (`now` in `solve`). A step is at most a sixtieth of the time a wave takes to go round, as the waves are drawn with straight lines between the steps.
 - The output of an op-amp, a comparator or a gate is an unknown of its own, `REF/out`. Its speed goes by the difference of the inputs, and it stops at either end of its range (`zones`). A balance that the least push would upset, as in an oscillator, does not count as a state to begin from (`holdsStill`): such a circuit begins with its capacitors empty.
 - For a transformer, the current in its second coil is an unknown too (`REF/turns`), and the ratio of the two voltages is an equation. A coil of the given inductance lies beside the first one. The steps are as fine as the side with the lower voltage needs.
@@ -90,6 +91,7 @@ Most differences are a few percent at the most. These are large, for reasons tha
 | `motor, most` | The threshold is raised to 3.2 V, so a gate at 3.3 V is only just above it. A MOSFET of WireGlyph starts a little before its threshold and carries that much more |
 | `blink-two` | The LEDs leak a tiny bit differently, which moves the first turn by about 5 ms. The period of the blinking is the same |
 | `bypass, no C1` | The coil of the wiring and the capacitance inside the part swing more than 100 times. The size of the swings is the same, their timing drifts a little |
+| `relay-hold` | While the stop button is pressed, nothing decides the voltage of `RUN`, which has only open contacts around it |
 | `key-matrix` | Some rows are held by nothing, and leakage alone decides their voltage |
 
 ## Adding an example

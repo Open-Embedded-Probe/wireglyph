@@ -73,6 +73,7 @@ From the first line that begins with `@` on, the text is about what moves, what 
 | `VR1 A W B 10k 30%` | Potentiometer: one end, the wiper, the other end. The values are the resistance from end to end and where the wiper is: at 100 % it is at the end that is named first. Without a place it is at 50 % |
 | `SW1 A B` | Switch |
 | `SPDT1 A COM B` | Changeover switch: one end, the moving contact, the other end. It is at the end named first, and at the other while it is on |
+| `SW1 A B by L1 50mA` | A contact of a relay: it closes when the coil `L1` has that much current or more. One coil can move any number of them, and an `SPDT1` too |
 | `LOAD1 A B 10mA 3.3V` | A load: anything that takes a current, such as a sensor or a motor, whatever is in it. The values are its current and the voltage it takes it at. It is drawn as a box that says so |
 | `Q1 C B E 100` | Transistor: collector, base, emitter. The value is hFE. Add `pnp` for a PNP |
 | `M1 D G S 1.5V 50m` | MOSFET: drain, gate, source. The values are the threshold and the resistance when on. Add `pmos` for a P-channel one. It can also stand between two nets, with its gate on a supply. A P-channel and an N-channel one with their drains joined are drawn one over the other |
@@ -207,7 +208,7 @@ One circuit can also say the fixed words its own way. The keys are in [lang/en.j
 Components are worked out with simple models, so expect differences from real ones. The assumptions used are also listed on the page and under a `--still` picture.
 
 - Resistors, capacitors and coils must have values in a circuit that moves. The rest have defaults: 50 Ω for an `output` or `open-drain`, 2 V at 20 mA for an LED, the middle for a potentiometer, hFE 100, for a MOSFET a threshold of 1.5 V and 0.1 Ω when on, for a JFET 2 V to stop it and 5 mA with its gate at the voltage of its source, and 10 H for a transformer.
-- A closed switch is 1 Ω. A changeover switch never touches both of its ends at once. With `bounce` it is on its way for 1 ms, touching neither, and bounces only where it arrives.
+- A closed switch is 1 Ω. A changeover switch never touches both of its ends at once. With `bounce` it is on its way for 1 ms, touching neither, and bounces only where it arrives. The contact of a relay goes over at once when its coil has the current given, and back at 30 % of it; the time that takes and its bouncing are left out.
 - A Schottky diode has a Vf of about 0.3 V at 10 mA.
 - A voltage source with no resistance given has 0.01 Ω. A current source gives its current up to 60 V. A sine or a triangle wave begins in its middle, going up; a square one at its foot, about to go up.
 - A light sensor has a fifth of its resistance with ten times the light (γ = 0.7).
@@ -289,6 +290,7 @@ Before a picture is given out, the connections are read back from the lines as d
 | Two loads switched by one pin | [two-switches.glyph](examples/two-switches.glyph) | [SVG](examples/two-switches.en.svg) |
 | LED of a remote control | [ir.glyph](examples/ir.glyph) | [SVG](examples/ir.en.svg) |
 | Relay | [relay.glyph](examples/relay.glyph) | [SVG](examples/relay.en.svg) |
+| A relay that keeps itself on | [relay-hold.glyph](examples/relay-hold.glyph) | [SVG](examples/relay-hold.en.svg) |
 | Motor | [motor.glyph](examples/motor.glyph) | [SVG](examples/motor.en.svg) |
 | Choosing which way a motor turns | [select.glyph](examples/select.glyph) | [SVG](examples/select.en.svg) |
 | H-bridge that turns a motor either way | [h-bridge.glyph](examples/h-bridge.glyph) | [SVG](examples/h-bridge.en.svg) |

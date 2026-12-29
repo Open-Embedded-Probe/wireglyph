@@ -51,6 +51,7 @@
   "assume": "Hypothèses : ",
   "ohms": "{0} a une sortie de {1}",
   "sw": "un interrupteur fermé fait 1 Ω",
+  "relay": "le contact d’un relais bascule aussitôt que sa bobine a le courant indiqué, et revient à {0} % de celui-ci",
   "input": "les entrées ne consomment pas de courant",
   "supply": "le courant d'alimentation des composants n'est pas compté",
   "led": "Vf d’une LED est sa tension à {0}",

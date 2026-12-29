@@ -311,6 +311,8 @@ export function others(seed: number, text: string): string {
   // a base, a gate or a wiper on a supply, on GND or on another end
   const held = (line: string) => { const m = /^((?:Q|M|J|VR)\d+) (\S+) (\S+) (\S+)(.*)$/.exec(line); return m && w() < 0.15 ? `${m[1]} ${m[2]} ${["GND", "VDD", m[2], m[4]][Math.floor(w() * 4)]} ${m[4]}${m[5]}` : line; }, w = numbers(seed + 2e7);
   const x = numbers(seed + 3e7), over = (line: string) => { const m = /^VR(\d+ \S+ \S+ \S+) [\d.]+k?(?: \d+%)?(.*)$/.exec(line); return m && x() < 0.4 ? `SPDT${m[1]}${m[2]}` : line; };
+  // contacts that a coil moves
+  const u = numbers(seed + 5e7), coil = /^(L\d\S*) /m.exec(text)?.[1], relays = (line: string, _k: number, all: string[]) => { const m = /^(SW\d\S* \S+ \S+|SPDT\d\S* \S+ \S+ \S+)(.*)$/.exec(line); return m && coil && all.some((l) => l.startsWith(`${coil} `)) && u() < 0.4 ? `${m[1]} by ${coil} 50mA${m[2]}` : line; };
   // a supply under ground
   const z = numbers(seed + 4e7), sinks = z() < 0.3, under = (line: string) => (sinks && !/^p(ower|art|ort)/.test(line) && z() < 0.4 ? line.replaceAll(" GND", " VEE") : line);
   return text.split("\n").map((line) => {
@@ -320,5 +322,5 @@ export function others(seed: number, text: string): string {
     if (!m || (m[1] === "D" && /^ *\d/.test(m[5]!))) return line; // a Zener diode stays one
     const [, kind, n, a, b, rest] = m as unknown as [string, string, string, string, string, string], [now, ...own] = of(values[kind]!).split(" "), words = /( (assumed|max [^"]*?))*( "[^"]*")?\s*$/.exec(rest)![0];
     return now === kind ? `${line.trimEnd().replace(/( assumed| max| "|$)/, (w) => (own.length ? ` ${own.join(" ")}` : "") + w)}` : `${now}${n} ${a} ${b} ${own.join(" ")}${words}`;
-  }).map(held).map(over).map(under).join("\n") + (sinks ? "\npower VEE -5" : "");
+  }).map(held).map(over).map(under).map(relays).join("\n") + (sinks ? "\npower VEE -5" : "");
 }

@@ -5,7 +5,7 @@ import { valueAt } from "./measure.ts";
 export { endOf, isSteady };
 
 /** What the parts are taken to be. The page says these to the reader. */
-export const MODEL = { pinOhms: 50, switchOhms: 1, volts: 3.3, ledVolts: 2, ledAmps: 0.02, gain: 100, breaks: 40, threshold: 1.5, channelOhms: 0.1, overdrive: 2, low: 0.3, high: 0.7, zenerAmps: 5e-3,
+export const MODEL = { pinOhms: 50, switchOhms: 1, /** At what share of the current that moves it a relay lets go. */ release: 0.3, volts: 3.3, ledVolts: 2, ledAmps: 0.02, gain: 100, breaks: 40, threshold: 1.5, channelOhms: 0.1, overdrive: 2, low: 0.3, high: 0.7, zenerAmps: 5e-3,
   /** Of an op-amp: how many times it amplifies, up to what frequency it does so once, and the resistance of its output. */
   gainOp: 1e5, bandOp: 1e6, outOhms: 10, /** Of the output of a comparator that only pulls down. */ pullOhms: 50, /** Between what shares of its supply the input of a gate with hysteresis changes. */ schmitt: [0.35, 0.6], /** Of the LED in an optocoupler. */ couplerVolts: 1.2, regulatorOhms: 0.05,
   /** Of a source of voltage that does not say. */ sourceOhms: 0.01, /** The most a source of current gives. */ sourceVolts: 60, /** What a fuse takes at the current it is made for. */ fuseVolts: 0.1, /** Of a Schottky diode. */ /** Of a JFET that does not say: the voltage of its gate at which it stops, and what it carries with none. */ pinch: 2, pinchAmps: 5e-3, /** Of the first coil of a transformer that does not say, and what is lost in the second. */ coil: 10, coilOhms: 0.01, schottkyAmps: 2e-7, schottkyN: 1.04 };
@@ -88,9 +88,13 @@ export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map
   const wound = doc.elements.filter((e) => e.kind === "L" && e.ohms && !isGone(e));
   for (const e of wound) all.splice(n + wound.indexOf(e), 0, `${e.ref}/wire`); // between a coil and the resistance of its wire
   n += wound.length;
+  // the contacts that a coil moves
+  const relays = new Map(doc.elements.flatMap((e) => (e.by && !isGone(e) ? [[e.ref, { ...e.by, on: false }] as [string, { coil: string; amps: number; on: boolean }]] : [])));
+  for (const e of doc.elements) if (relays.has(e.ref)) { drives.set(e.ref, []); if (e.form === "spdt") drives.set(`${e.ref}/near`, [[0, true]]); }
   const branches: Branch[] = doc.elements.filter((e) => !isTransistor(e) && !isChip(e) && e.kind !== "VR" && !isGone(e)).map((e) => {
     const b: Branch = { id: e.ref, a: node(e.nets[0]), b: node(e.nets[1]), el: e }, value = values.get(e.ref) ?? e.value;
-    if (e.kind === "SW") return { ...b, g: (t) => (isOn(drives.get(e.ref), t) ? 1 / MODEL.switchOhms : 0) };
+    const relay = relays.get(e.ref);
+    if (e.kind === "SW") return { ...b, g: (t) => ((relay ? relay.on : isOn(drives.get(e.ref), t)) ? 1 / MODEL.switchOhms : 0) };
     if (e.kind === "V" || e.kind === "I") {
       const w = e.wave && waveAt(e, value!), at = w ? (now: number, mid: number) => waveOf(w, now, mid) : () => value!;
       return e.kind === "V" ? { ...b, g: () => 1 / (e.ohms || MODEL.sourceOhms), volts: at } : { ...b, amps: at };
@@ -117,8 +121,8 @@ export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map
   const turned = doc.elements.filter((e) => e.kind === "VR" && !isGone(e));
   for (const e of turned) {
     if (e.form === "spdt") {
-      const [a, w, b] = e.nets.map(node) as [number, number, number], near = drives.get(`${e.ref}/near`), far = drives.get(e.ref);
-      branches.push({ id: `${e.ref}/a`, a, b: w, g: (t) => (!near || isOn(near, t) ? 1 / MODEL.switchOhms : 0) }, { id: `${e.ref}/b`, a: w, b, g: (t) => (isOn(far, t) ? 1 / MODEL.switchOhms : 0) });
+      const [a, w, b] = e.nets.map(node) as [number, number, number], near = drives.get(`${e.ref}/near`), far = drives.get(e.ref), relay = relays.get(e.ref);
+      branches.push({ id: `${e.ref}/a`, a, b: w, g: (t) => ((relay ? !relay.on : !near || isOn(near, t)) ? 1 / MODEL.switchOhms : 0) }, { id: `${e.ref}/b`, a: w, b, g: (t) => ((relay ? relay.on : isOn(far, t)) ? 1 / MODEL.switchOhms : 0) });
       continue;
     }
     const share = (values.get(e.ref) ?? e.value!) / 100, [a, w, b] = e.nets.map(node) as [number, number, number], g = (part: number) => { const s = 1 / (e.ohms! * Math.max(part, 1e-4)); return () => s; };
@@ -373,6 +377,11 @@ export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map
   // one that is there only as long as nothing moves at all, as of an oscillator: it begins with all its capacitors empty, as when it is switched on
   if (state && ampsAt.some((q) => state!.x[q.u]! > q.lo && state!.x[q.u]! < q.hi) && !isSteady(doc) && !solve(state, 1e-6, 0)) state = slide(zero(), 1e-12, 0);
   if (!state) throw new Error("no steady state was found to begin from");
+  /** Those that go over with these currents in their coils, and that they do, from `t` on. */
+  const coils = new Map([...relays].map(([ref, r]) => [ref, branches.findIndex((b) => b.id === r.coil)]));
+  const moved = (s: State) => [...relays].filter(([ref, r]) => { const i = Math.abs(s.il[coils.get(ref)!] ?? 0); return r.on ? i < MODEL.release * r.amps : i >= r.amps; });
+  const go = (those: ReturnType<typeof moved>, t: number) => { for (const [ref, r] of those) { r.on = !r.on; drives.get(ref)!.push([t, r.on]); drives.get(`${ref}/near`)?.push([t, !r.on]); } };
+  for (let k = 0, those = moved(state); those.length && k <= relays.size; those = moved(state), k++) { go(those, 0); state = solve(state, Infinity, 0) ?? slide(state, Infinity, 0) ?? state; }
   keep(0, state, null, 0, 0);
   if (isSteady(doc)) { keep(end, state, null, 0, 0); return run; }
   const stops = [...new Set([...[...drives.values(), ...frees.values()].flat().map((c) => c[0]).filter((t) => t > 0 && t < end), ...doc.elements.flatMap((e) => (e.wave && !isGone(e) ? cornersOf(waveAt(e, values.get(e.ref) ?? e.value!), end) : [])), end])].sort((a, b) => a - b)
@@ -405,6 +414,8 @@ export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map
       if (!(one && half && two) && dt < (stop - from) * 1e-6) { one = slide(state, dt, mid, t + dt); half = one && slide(state, dt / 2, mid, t + dt / 2); two = half && slide(half, dt / 2, mid, t + dt); if (two) { over = true; off = 1; } }
       if (!over && off > 1 && dt > (stop - from) * 1e-12) { h = dt * Math.max(0.1, Number.isFinite(off) ? 0.9 / Math.sqrt(off) : 0.1); continue; }
       if (!one || !two || !half) throw new Error("the voltages did not settle: this circuit cannot be worked out");
+      const those = moved(two);
+      if (those.length && dt > (stop - from) * 1e-7 && dt > end * 1e-9) { h = dt / 4; continue; } // up to the time it goes over
       const mix = (a: Float64Array, b: Float64Array) => a.map((v, k) => 2 * v - b[k]!);
       const next: State = { x: two.x.map((v, k) => (Math.abs(v - one.x[k]!) < 10 * tolV ? 2 * v - one.x[k]! : v)), vc: mix(two.vc, one.vc), il: mix(two.il, one.il) };
       for (const q of ampsAt) next.x[q.u] = Math.max(q.lo, Math.min(q.hi, next.x[q.u]!));
@@ -414,6 +425,7 @@ export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map
       state = next;
       t = last ? stop : t + dt;
       h = Math.min(dt * Math.min(4, 0.9 / Math.sqrt(Math.max(off, 1e-4))), longest);
+      if (those.length && t < stop) { go(those, t); from = t; begun = false; h = Math.min((stop - t) * 1e-6, longest); } // all begins anew from there
     }
     from = stop;
   }
@@ -505,6 +517,7 @@ export function doubts(doc: Doc): Diagnostic[] {
   return [
     ...loose(doc).filter((net) => !own.has(net)).filter((net) => { // a line with one driver and nothing but switches is read at their other ends
       const pins = doc.pins.filter((p) => p.net === net), on = doc.elements.filter((e) => e.nets.includes(net));
+      if (!pins.length && on.every((e) => e.kind === "SW" || e.form === "spdt")) return false; // between contacts alone it makes no difference
       return pins.length !== 1 || pins[0]!.kind === "input" || pins[0]!.kind === "analog" || !on.length || on.some((e) => e.kind !== "SW");
     }).map((net): Diagnostic => ({ line: Math.min(...[...doc.pins.filter((p) => p.net === net), ...doc.elements.filter((e) => e.nets.includes(net))].map((x) => x.line)), severity: "warning", message: `nothing holds ${net} while all that can let go of it does: its voltage then is not to be relied on` })),
     ...fights(doc).map(({ a, b, t }): Diagnostic => ({ line: b.line, severity: "warning", message: `${pinId(a)} and ${pinId(b)} drive ${b.net} against each other at ${showValue(t, "s")}: one of them has to let go (free)` })),

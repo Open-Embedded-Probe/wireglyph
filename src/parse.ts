@@ -24,8 +24,8 @@ export type PinLimits = Limits & { high?: number; low?: number };
 export type Part = { volts: number | null; max: PinLimits; line: number };
 /** What a source gives as time goes on: a sine wave `top` over and under its `middle`, or one of another shape. `duty`: for what share of the time a square one is at its top. */
 export type Wave = { middle: number; top: number; hz: number; shape?: "square" | "triangle"; duty?: number };
-/** `form`: a kind of its kind, which looks different or behaves so: a Schottky diode, a capacitor with a + end, a battery. `turn`: "Hz" where a slider changes how often a wave goes round, not how high, "%" where it changes the `duty` of a square one. `beta`: how steeply a thermistor goes with the temperature, in K. */
-export type Element = { ref: string; kind: Kind; nets: [string, string, ...string[]]; value: number | null; ohms: number | null; amps: number | null; volts: number | null; max: Limits; assumed: boolean; p: boolean; form?: "schottky" | "polar" | "battery" | "spdt"; wave?: Wave; turn?: "Hz" | "%"; beta?: number; chip?: Chip; /** Set by the layout alone. */ block?: Block; note: string; line: number };
+/** `form`: a kind of its kind, which looks different or behaves so: a Schottky diode, a capacitor with a + end, a battery. `turn`: "Hz" where a slider changes how often a wave goes round, not how high, "%" where it changes the `duty` of a square one. `by`: the coil that moves this contact, and from what current on. `beta`: how steeply a thermistor goes with the temperature, in K. */
+export type Element = { ref: string; kind: Kind; nets: [string, string, ...string[]]; value: number | null; ohms: number | null; amps: number | null; volts: number | null; max: Limits; assumed: boolean; p: boolean; form?: "schottky" | "polar" | "battery" | "spdt" | "relay"; by?: { coil: string; amps: number }; wave?: Wave; turn?: "Hz" | "%"; beta?: number; chip?: Chip; /** Set by the layout alone. */ block?: Block; note: string; line: number };
 export const isTransistor = (e: Element): boolean => e.kind === "Q" || e.kind === "M" || e.kind === "J";
 /** What is drawn at the foot of the circuit: ground, or a supply under it. */
 export const isLow = (doc: Doc, net: string): boolean => net === GND || (doc.power.get(net) ?? 0) < 0;
@@ -235,7 +235,14 @@ export function parse(source: string, lang?: Lang): Doc {
       if (!a || !b || more.includes(null)) return;
       const nets = [a, b, ...(more as string[])] as Element["nets"], twice = nets.find((x, i) => nets.indexOf(x) !== i && !(count === 3 && a !== nets[2])); // a base, a gate or a wiper may be joined to another end
       if (twice) return error(`${count === 2 ? "both" : "two"} ends of ${head} are on ${twice}`);
-      const rest = w.slice(count + 1), assumed = rest.includes("assumed"), type = { Q: "pnp", M: "pmos", J: "pjf", D: "schottky", C: "polar" }[kind as string], is = rest.includes(type ?? " "), p = is && count === 3;
+      let by: Element["by"];
+      const own = w.slice(count + 1), at = own.indexOf("by");
+      if (at >= 0 && (kind === "SW" || form === "SPDT")) { // the contact of a relay
+        const [, coil, much] = own.splice(at, 3), amps = /A$/.test(much ?? "") ? parseValue(much!, "A") : null;
+        if (!coil || !amps) return error(`by is followed by the coil that moves ${head} and the current it takes for that, such as by L1 50mA`);
+        by = { coil, amps };
+      }
+      const rest = own, assumed = rest.includes("assumed"), type = { Q: "pnp", M: "pmos", J: "pjf", D: "schottky", C: "polar" }[kind as string], is = rest.includes(type ?? " "), p = is && count === 3;
       const cut = rest.indexOf("max"), said = (t: string) => ("AVW".includes(t.at(-1)!) && /^[\d.]/.test(t)), top = cut < 0 ? 0 : rest.slice(cut + 1).findIndex((t) => !said(t)), end = cut < 0 ? 0 : top < 0 ? rest.length : cut + 1 + top;
       const max = cut < 0 ? {} : limits(rest.slice(cut + 1, end), "AVW");
       if (!max) return error(`max is followed by what ${head} can stand, with units, such as max 30mA`);
@@ -311,7 +318,7 @@ export function parse(source: string, lang?: Lang): Doc {
         if (kind === "D" && (value < 1 || value > 60)) return error(`${head} is a Zener diode by its ${values[0]}: from 1 V to 60 V`);
       }
       names.set(head, line);
-      doc.elements.push({ ref: head, kind, nets, value, ohms, amps, volts, max, assumed, p, ...(is && !p && !isGated(kind) && { form: type as "schottky" }), ...(form === "BAT" && { form: "battery" as const }), ...(form === "SPDT" && { form: "spdt" as const }), ...(wave && { wave }), ...(beta && { beta }), note: notes[0] ?? "", line });
+      doc.elements.push({ ref: head, kind, nets, value, ohms, amps, volts, max, assumed, p, ...(is && !p && !isGated(kind) && { form: type as "schottky" }), ...(form === "BAT" && { form: "battery" as const }), ...(form === "SPDT" && { form: "spdt" as const }), ...(by && { by }), ...(wave && { wave }), ...(beta && { beta }), note: notes[0] ?? "", line });
     }
   });
 
@@ -323,6 +330,10 @@ export function parse(source: string, lang?: Lang): Doc {
   // with a supply under ground there, an op-amp goes from that to the one over it
   const under = [...doc.power.values()].find((v) => v < 0), over = [...doc.power.values()].find((v) => v > 0);
   if (under && over) for (const { kind, chip } of doc.elements) if (kind === "OP" && chip!.high === null) { chip!.high = over; chip!.low = under; }
+  for (const e of doc.elements) if (e.by) {
+    const coil = doc.elements.find((c) => c.ref === e.by!.coil);
+    if (coil?.kind === "L") coil.form = "relay"; else doc.diagnostics.push({ line: e.line, severity: "error", message: `${e.by.coil} is no coil: ${e.ref} is moved by one, such as L1` });
+  }
   checkMoving(doc);
   doc.lang = doc.style.lang ?? "en";
   const fixed = texts.get(lang ?? doc.lang);
@@ -497,6 +508,8 @@ function checkMoving(doc: Doc): void {
   doc.drives = keep(doc.drives, (d) => {
     const sw = doc.elements.some((e) => e.ref === d.target && (e.kind === "SW" || e.form === "spdt")), p = pin(d.target);
     if (d.bounce && !sw) return "only a switch bounces";
+    const by = doc.elements.find((e) => e.ref === d.target)?.by;
+    if (by) return `${d.target} is moved by ${by.coil}`;
     return sw || (p && (p.kind === "output" || p.kind === "open-drain")) || (doc.ports.has(d.target) && d.target !== GND && !doc.power.has(d.target)) ? null : `${d.target} is no switch, output pin or port`;
   });
   doc.frees = keep(doc.frees, (d) => (pin(d.target)?.kind === "output" ? null : `${d.target} is no output pin: only those are let go by free`));

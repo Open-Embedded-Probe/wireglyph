@@ -51,6 +51,7 @@
   "assume": "Angenommen: ",
   "ohms": "{0} hat einen Ausgang mit {1}",
   "sw": "ein geschlossener Schalter hat 1 Ω",
+  "relay": "der Kontakt eines Relais schaltet sofort, wenn seine Spule den angegebenen Strom hat, und bei {0} % davon zurück",
   "input": "Eingänge ziehen keinen Strom",
   "supply": "der Versorgungsstrom der Bausteine ist nicht berücksichtigt",
   "led": "Vf einer LED ist ihre Spannung bei {0}",

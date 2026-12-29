@@ -241,7 +241,7 @@ function placeWith(doc: Doc, diagnostics: Diagnostic[], live: boolean, cuts: Cut
     const most = showLimits(e.kind === "F" && e.max.A === e.value ? { ...e.max, A: undefined } as Element["max"] : e.max);
     return [!e.assumed ? e.note : e.note ? L("assumedNote", e.note) : L("assumed"), most && L("rated", most)].filter(Boolean).join(" / ");
   };
-  const valueText = (e: Element) => (e.value !== null ? showOf(e, e.value) : e.chip?.high ? showRails(e.chip.low, e.chip.high) : "");
+  const valueText = (e: Element) => (e.by ? `${e.by.coil} ${showValue(e.by.amps, "A")}` : e.value !== null ? showOf(e, e.value) : e.chip?.high ? showRails(e.chip.low, e.chip.high) : "");
 
   const labelsOf = (e: Element, x: number, y: number, vertical: boolean): Label[] => {
     const v = valueText(e), note = assumedText(e), [dx, dy] = shiftOf.get(e.ref + ".label") ?? [0, 0];
@@ -281,7 +281,7 @@ function placeWith(doc: Doc, diagnostics: Diagnostic[], live: boolean, cuts: Cut
     const states = longest(L("on"), L("off"), L("partly"), L("over"), ...(e.kind === "M" ? [L("diode")] : []));
     if (isTransistor(e)) return { state: vertical ? { cls: "state", x: x + 16, y: y + (assumedText(e) ? (valueText(e) ? 39 : 31) : 34), text: states, anchor: "start" } : { cls: "state", x, y: y + (assumedText(e) ? 80 : 62), text: states, anchor: "middle" } };
     const deep = isDeep(e), under = y + (deep ? 44 : 30) + (assumedText(e) ? 16 : 0);
-    if (e.kind === "SW") return { state: vertical ? { cls: "state", x: x - 42, y: y + (assumedText(e) ? 29 : 22), text: longest(L("closed"), L("open")), anchor: "end" } : { cls: "state", x, y: under, text: longest(L("closed"), L("open")), anchor: "middle" } };
+    if (e.kind === "SW") return { state: vertical ? { cls: "state", x: x - (e.by ? 20 : 42), y: y + (e.by ? 5 : assumedText(e) ? 29 : 22), text: longest(L("closed"), L("open")), anchor: "end" } : { cls: "state", x, y: under, text: longest(L("closed"), L("open")), anchor: "middle" } };
     const text = "88.88 mA";
     if (e.kind === "VR") return { amp: { cls: "amp", x: x - 18, y: y + (assumedText(e) ? 52 : 34) - (valueText(e) ? 0 : 19), text, anchor: "end" } };
     return { amp: !vertical ? { cls: "amp", x, y: under, text, anchor: "middle" } : deep ? { cls: "amp", x: x + 20, y: y + 5, text, anchor: "start" } : { cls: "amp", x: x - (e.kind === "LOAD" ? 30 : 18), y: y + 5, text, anchor: "end" } };
@@ -1517,7 +1517,7 @@ function collectorSides(doc: Doc, all: Element[], isSignal: (net: string) => boo
 
 const isSource = (e: Element): boolean => e.kind === "V" || e.kind === "I";
 /** It has something at its side: the light of an LED or on a sensor, the button of a switch. */
-const isDeep = (e: Element): boolean => e.kind === "SW" || e.kind === "LED" || e.kind === "LDR";
+const isDeep = (e: Element): boolean => (e.kind === "SW" && !e.by) || e.kind === "LED" || e.kind === "LDR";
 type Area = { x1: number; y1: number; x2: number; y2: number };
 /** The place of a symbol, with the gate of a MOSFET that lies and the diode in it, with the light of an LED and the button of a switch: to the left, or below where it lies. */
 export function bodyOf(e: Placed): Area {

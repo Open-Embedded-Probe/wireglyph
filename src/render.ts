@@ -58,16 +58,19 @@ function symbol(e: Placed["el"], of: Symbols, m: Moment, lies: boolean): string[
       if (e.kind === "LDR") box.push(path(s, "M-28 -11L-18 -4M-28 2L-18 9"), `<path class="${si}" d="M-12 0l-7 -.8l3.7 -5.3zM-12 13l-7 -.8l3.7 -5.3z"/>`);
       return box;
     }
-    case "L": return [path(lead, "M0 -30V-24M0 24V30"), path(s, "M0 -24a8 8 0 0 1 0 16a8 8 0 0 1 0 16a8 8 0 0 1 0 16")];
+    case "L": if (e.form === "relay" && of === "iec") return [path(lead, "M0 -30V-9M0 9V30"), path(s, "M-15 -9H15V9H-15Z")]; // the coil of a relay
+      return [path(lead, "M0 -30V-24M0 24V30"), path(s, "M0 -24a8 8 0 0 1 0 16a8 8 0 0 1 0 16a8 8 0 0 1 0 16")];
     case "Q": return [...round(-8, 21), path("w", "M-30 0H-12"), path(s + off, "M-12 -14V14M-12 -7L0 -18V-30M-12 7L0 18V30"), `<path class="${si}${off}" d="${e.p ? "M-9.6 9.2L-6.2 18L-.5 11.8Z" : "M-.5 17.5L-9.1 15L-3.7 9.2Z"}"/>`];
     case "M": return [...(lies ? round(3, 27) : round(-8, 21)), path("w", "M-30 0H-17"), path(s + off, "M-17 -13V13M-11 -17V-7M-11 -4V4M-11 7V17M-11 -12H0V-30M-11 12H0V30M0 12V0H-11"), `<path class="${si}${off}" d="${e.p ? "M-1 0L-8 -4V4Z" : "M-10.5 0L-3.5 -4V4Z"}"/>`,
       // where it lies in a row, a current can go either way: one of them is through the diode in it
       ...(lies ? [path("a", `M0 -20H17V20H0${e.p ? "M10 6H24M10 -6H24L17 6Z" : "M10 -6H24M10 6H24L17 -6Z"}`), `<circle class="dot" cy="-20" r="2.6"/><circle class="dot" cy="20" r="2.6"/>`] : [])];
     case "J": return [...(lies ? round(3, 27) : round(-8, 21)), path("w", "M-30 0H-11"), path(s + off, "M-11 -13V13M-11 -9H0V-30M-11 9H0V30"), `<path class="${si}${off}" d="${e.p ? "M-20 0l8 -4v8Z" : "M-12 0l-8 -4v8Z"}"/>`];
-    case "SW": return of === "iec"
-      // a contact that closes, and what is pushed to close it
-      ? [path(lead, "M0 -30V-13M0 13V30"), path(s, m.on.has(e.ref) ? "M0 13V-13" : "M0 13L-12 -13"), path("a as", `M${m.on.has(e.ref) ? 0 : -6} 0H-22`), path(s, "M-23 -7H-28V7H-23M-28 0H-23")]
-      : [path(lead, "M0 -30V-18M0 18V30"), path(s, m.on.has(e.ref) ? "M-4 -20V20M-4 0H-18M-18 -8V8" : "M-14 -20V20M-14 0H-28M-28 -8V8"), `<circle class="${s}" cy="-14" r="4"/><circle class="${s}" cy="14" r="4"/>`];
+    case "SW": { // a contact that closes, and what is pushed to close it, where that is not a coil
+      const on = m.on.has(e.ref), push = !e.by;
+      return of === "iec"
+        ? [path(lead, "M0 -30V-13M0 13V30"), path(s, on ? "M0 13V-13" : "M0 13L-12 -13"), ...(push ? [path("a as", `M${on ? 0 : -6} 0H-22`), path(s, "M-23 -7H-28V7H-23M-28 0H-23")] : [])]
+        : [path(lead, "M0 -30V-18M0 18V30"), path(s, !push ? (on ? "M0 10V-10" : "M0 10L-12 -14") : on ? "M-4 -20V20M-4 0H-18M-18 -8V8" : "M-14 -20V20M-14 0H-28M-28 -8V8"), `<circle class="${s}" cy="-14" r="4"/><circle class="${s}" cy="14" r="4"/>`];
+    }
     case "LED": case "D": {
       const body = [path(lead, "M0 -30V-9M0 9V30"), path(s, `M-11 -9H11L0 9Z${e.form === "schottky" ? "M-7 14H-11V9H11V4H7" : e.kind === "LED" || e.value === null ? "M-11 9H11" : of === "iec" ? "M-11 9H11V3" : "M-15 14L-11 9H11L15 4"}`), ...(of === "iec" ? [path(lead, "M0 -9V9")] : [])];
       if (e.kind === "LED") body.push(path(s, "M-15 -3L-25 4M-15 6L-25 13"), `<path class="${si}" d="M-28 6l7 -.8l-3.7 -5.3zM-28 15l7 -.8l-3.7 -5.3z"/>`);

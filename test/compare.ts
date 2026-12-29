@@ -21,6 +21,8 @@ function netlist(doc: Doc, values: Map<string, number>, out: Set<string>, gently
   const end = endOf(doc), vdd = vddOf(doc), lines: string[] = [], models: string[] = [], asked: Netlist["asked"] = [];
   const nets = [...new Set([...doc.elements.flatMap((e) => e.nets), ...doc.pins.map((p) => p.net), ...doc.ports.keys()])].filter((n) => n !== GND);
   const N = (net: string) => (net === GND ? "0" : `n${nets.indexOf(net)}`);
+  // a contact that goes by the current in its coil, one way or the other
+  const relay = (e: Element, k: number) => ({ sense: `abs(i(Vi${doc.elements.findIndex((c) => c.ref === e.by!.coil)}))`, model: `.model SW${k} SW(VT=${(e.by!.amps * (1 + MODEL.release)) / 2} VH=${(e.by!.amps * (1 - MODEL.release)) / 2} RON=${MODEL.switchOhms} ROFF=1e12)` });
   const corners = (w: Wave) => `PWL(${w.shape === "square" ? `0 ${w.middle - w.top} ` : `0 ${w.middle} `}${(w.shape === "square" ? [0, ...cornersOf(w, end)] : cornersOf(w, end + 1 / w.hz)).flatMap((t, k) => { const [one, other] = k % 2 ? [w.middle + w.top, w.middle - w.top] : [w.middle - w.top, w.middle + w.top]; return w.shape === "square" ? [t + end * 1e-9, one, t + end * 1e-7, other] : [t, other]; }).join(" ")})`;
   const source = (name: string, high: number, all = doc.drives, how = changes) => {
     const d = all.find((d) => d.target === name), points: [number, number][] = [[0, 0]];
@@ -64,7 +66,12 @@ function netlist(doc: Doc, values: Map<string, number>, out: Set<string>, gently
     const gives = () => gently || lines.push(`Bb${k} ${a} ${s} I=${sign}*0.01*exp(min((${sign}*(v(${a})-v(${s}))-${MODEL.breaks})/0.1,30))`);
     switch (e.kind) {
       case "R": case "C": lines.push(`${e.kind}${k} ${a} ${q} ${v}`); break;
-      case "VR": if (e.form === "spdt") {
+      case "VR": if (e.form === "spdt" && e.by) {
+        const { model, sense } = relay(e, k);
+        lines.push(`Bc${k} by${k} 0 V=${sense}`, `Bn${k} off${k} 0 V=-${sense}`, `S${k}a ${a} ${q} off${k} 0 SN${k}`, `S${k}b ${q} ${s} by${k} 0 SW${k}`);
+        models.push(model, model.replace(`SW${k}`, `SN${k}`).replace("VT=", "VT=-"));
+        break;
+      } else if (e.form === "spdt") {
         const driven = doc.drives.some((d) => d.target === e.ref);
         lines.push(`Vf${k} far${k} 0 ${source(e.ref, 1, doc.drives, (d) => contacts(d).far)}`, `Vn${k} near${k} 0 ${driven ? source(e.ref, 1, doc.drives, (d) => contacts(d).near) : 1}`, `S${k}a ${a} ${q} near${k} 0 SW${k}`, `S${k}b ${q} ${s} far${k} 0 SW${k}`);
         models.push(`.model SW${k} SW(VT=0.4 VH=0 RON=${MODEL.switchOhms} ROFF=1e12)`);
@@ -72,7 +79,8 @@ function netlist(doc: Doc, values: Map<string, number>, out: Set<string>, gently
       } else { const share = v! / 100, r = (part: number) => e.ohms! * Math.max(part, 1e-4); lines.push(`R${k}a ${a} ${q} ${r(1 - share)}`, `R${k}b ${q} ${s} ${r(share)}`); break; }
       case "LOAD": lines.push(`R${k} ${a} ${q} ${e.volts! / v!}`); break;
       case "L": lines.push(`L${k} ${a} b${k} ${v}`, `R${k} b${k} ${q} ${e.ohms || 1e-6}`); break;
-      case "SW": lines.push(`Vc${k} c${k} 0 ${source(e.ref, 1)}`, `S${k} ${a} ${q} c${k} 0 SW${k}`); models.push(`.model SW${k} SW(VT=0.5 VH=0 RON=${MODEL.switchOhms} ROFF=1e12)`); break;
+      case "SW": if (e.by) { const { model, sense } = relay(e, k); lines.push(`Bc${k} by${k} 0 V=${sense}`, `S${k} ${a} ${q} by${k} 0 SW${k}`); models.push(model); break; }
+        lines.push(`Vc${k} c${k} 0 ${source(e.ref, 1)}`, `S${k} ${a} ${q} c${k} 0 SW${k}`); models.push(`.model SW${k} SW(VT=0.5 VH=0 RON=${MODEL.switchOhms} ROFF=1e12)`); break;
       case "NTC": case "LDR": lines.push(`R${k} ${a} ${q} ${ohmsAt(e, v!)}`); break;
       case "F": lines.push(`R${k} ${a} ${q} ${MODEL.fuseVolts / e.value!}`); break;
       case "V": case "I": {

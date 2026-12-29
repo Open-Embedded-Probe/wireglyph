@@ -1,0 +1,37 @@
+title 止める条件を回路で足す
+power VDD 3.3
+power VBAT 12
+R1    VDD  SAFE 10k
+SW1   SAFE GND        "ふたのスイッチ"
+AND1  G    PWM  SAFE  3.3V
+M1    D    G    GND   1.5V 50m
+LOAD1 VBAT D    500mA 12V  "ヒーター"
+part MCU 3.3V
+pin MCU.PWM   PWM   output
+pin MCU.STOP  SAFE  input
+
+@drive
+  time 10m
+  MCU.PWM on 0..0.6m every 1m times 10
+  SW1 on 4.5m..7.2m
+
+@show
+  wave PWM SAFE G LOAD1
+  zoom 4m..5m "開いた瞬間"
+  at 5.3m
+  measure swing G 4.6m..7.1m max 0.4
+  note "AND1 の出力は、2 つの入力が両方とも High の時だけ High になります。ふたが開くと SW1 が閉じ、SAFE が Low になります。すると、PWM が何であってもヒーターは切れます。"
+  note "プログラムで SAFE を読んで止めることもできますが、プログラムが止まったり間違えたりすると、ヒーターは入ったままになります。安全に関わる条件は、プログラムを通らない所にも置きます。"
+  note "ふたを閉めると SW1 が開き、PWM がまたそのまま通ります。閉じても自動で動き出してほしくない時は、マイコンが SAFE を読んで PWM を止めておきます。"
+
+@style
+  lang ja
+
+@text en
+  title A condition to stop, added in the circuit
+  zoom "the moment it opens"
+  SW1 "switch at the lid"
+  LOAD1 "heater"
+  note "The output of AND1 is High only while both of its inputs are. When the lid opens, SW1 closes and SAFE goes Low: the heater is then off whatever PWM does."
+  note "A program can read SAFE and stop too. But if the program hangs or is wrong, the heater stays on. What safety depends on is also put where no program is in the way."
+  note "Once the lid is shut, SW1 opens and PWM goes through again as it is. Where it is not to start again by itself, let the MCU read SAFE and hold PWM Low."

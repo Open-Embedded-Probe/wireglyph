@@ -1,0 +1,37 @@
+title 24 V の信号を切り離して受ける
+power VDD 3.3
+R1    SIG  A     3.3k     max 0.25W
+PC1   A    GND   OUT GND  50%   max 50mA
+R2    VDD  OUT   10k
+part PLC 24V
+part MCU 3.3V
+pin PLC.OUT  SIG  output
+pin MCU.IN   OUT  input
+
+@drive
+  time 10m
+  PLC.OUT on 2m..6m
+
+@show
+  slider R1 1k..100k
+  slider R2 1k..100k
+  slider PC1 20%..300%
+  wave SIG PC1 OUT
+  at 4m
+  measure current PC1 max 20m
+  measure low OUT max 0.4
+  measure falls MCU.IN is 1
+  note "PC1 の中には LED と、その光で電流を通すトランジスターが入っています。左と右をつなぐのは光だけなので、24 V の側で何が起きても、マイコンの側に電流は流れ込みません。"
+  note "SIG が 24 V になると、R1 を通って約 7 mA が LED に流れます。トランジスターは、その 50 %（CTR）まで流せます。R2 から来る 0.33 mA よりずっと多いので、OUT はほぼ 0 V になります。High と Low は、もとの信号と逆になります。"
+  note "R1 を大きくしていくと、LED の電流が減り、OUT が Low まで下がらなくなります。CTR は部品ごとの差が大きく、年月でも下がるので、余裕を持って決めます。"
+  note "図では両側とも GND と書いていますが、実際には別々にします。つないでしまうと、切り離した意味がなくなります。"
+
+@style
+  lang ja
+
+@text en
+  title Taking in a 24 V signal, kept apart
+  note "In PC1 there is an LED, and a transistor that lets a current through where that shines on it. Only light joins the left to the right: whatever happens on the 24 V side, no current gets into the side of the MCU."
+  note "When SIG is at 24 V, about 7 mA flow through R1 into the LED. The transistor can carry up to 50 % of that, its CTR. That is much more than the 0.33 mA that come through R2, so OUT goes down to almost 0 V. High and Low are the other way round than in the signal."
+  note "With a larger R1 there is less current in the LED, and in the end OUT no longer gets down to Low. The CTR differs a lot from part to part and gets less over the years, so leave some margin."
+  note "The drawing says GND on both sides, but in reality they are two that are kept apart. Joined together, nothing would be kept apart any more."

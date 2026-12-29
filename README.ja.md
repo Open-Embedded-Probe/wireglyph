@@ -78,6 +78,11 @@ pin MCU.IN  BTN  input
 | `LOAD1 A B 10mA 3.3V` | 負荷。センサーやモーターなど、中身を問わず電流を使うもの。値はその電圧で流れる電流。図では「負荷」と書いた箱になります |
 | `Q1 C B E 100` | トランジスター。コレクター、ベース、エミッターの順。値は hFE。PNP は `pnp` を付けます |
 | `M1 D G S 1.5V 50m` | MOSFET。ドレイン、ゲート、ソースの順。値はしきい値とオンの時の抵抗。P チャネルは `pmos` を付けます。2 本の線の間にも、ゲートを電源につないで置けます。P チャネルと N チャネルのドレインをつなぐと、上下に重ねて描きます |
+| `OP1 OUT IN+ IN- 5V` | オペアンプ。出力、入力 2 つの順。値は電源の電圧で、0 V からその電圧までです。マイナスの電源もあれば `±12V` や `-5V 5V` と書きます。書かなければ、最初に書いた電源です。出力が電源の電圧まで上がらないものは `out 3.5V` を付けます。`OP1 OUT IN OUT` のように出力を `IN-` につなぐと、ボルテージフォロワーです |
+| `CMP1 OUT IN+ IN- 5V` | 比較器（コンパレーター）。Low に引くだけのものは `open-drain` を付けます |
+| `NAND1 OUT A B 3.3V` | 論理ゲート。出力、入力の順。`NOT` と `BUF` は入力が 1 つ、`AND`、`OR`、`NAND`、`NOR`、`XOR`、`XNOR` は 2 つ。入力がシュミットトリガーなら `schmitt`、Low に引くだけなら `open-drain` を付けます |
+| `REG1 OUT IN 3.3V drop 0.3V` | レギュレーター。出力、入力の順。値は、出す電圧と、入力がそれより何 V 高ければ働くか。3 本目の端子は GND につながります |
+| `PC1 A K C E 50%` | フォトカプラ。LED のアノードとカソード、トランジスターのコレクターとエミッターの順。値は CTR で、LED の電流の何 % をトランジスターが流せるか。書かなければ 100 % |
 | `pin MCU.IN NET input` | 部品の端子 |
 | `part MCU 3.3V` | 端子を持つ部品の電源の電圧。名前の横に出ます |
 
@@ -113,7 +118,7 @@ pin MCU.IN  BTN  input
 
 | 書き方 | 意味 |
 |---|---|
-| `time 60m` | 見る時間の長さ |
+| `time 60m` | 見る時間の長さ。これだけを書けば、発振回路のようにひとりでに動く回路を動かせます |
 | `SW1 on 5m..25m 30m..40m` | その間だけオン |
 | `MCU.SCL on 3u..4u every 2u times 10` | くり返し |
 | `MCU.SCL on 20u..520u` と `MCU.SCL on 1.6m..1.61m every 75u times 8` | 同じ名前の行は、時間が重ならなければ何行でも書けます |
@@ -126,7 +131,7 @@ pin MCU.IN  BTN  input
 
 | 書き方 | 意味 |
 |---|---|
-| `slider R1 1k..100k` | 値を変えるつまみ。`slider R1 R2 1k..100k` なら一緒に動きます。ボリュームは `slider VR1 0%..100%` のように位置を変えます |
+| `slider R1 1k..100k` | 値を変えるつまみ。`slider R1 R2 1k..100k` なら一緒に動きます。ボリュームは `slider VR1 0%..100%` のように位置を、フォトカプラは CTR を、レギュレーターは電圧を変えます |
 | `toggle C1` | 部品の有無を切り替えます |
 | `wave BTN R1 MCU.SDA` | 波形。線は GND から見た電圧、部品は電流、`input` と `open-drain` の端子は読んだ High と Low、`output` の端子は電流。ないときは全部の線。端子を書かないと、入力の読みは全部出ます |
 | `zoom 4m..8m "押した所"` | 大きく見られる所。全体の波形の上に、色と名前で出ます |
@@ -197,6 +202,9 @@ pin MCU.IN  BTN  input
 - ツェナーダイオードの電圧は、逆向きに 5 mA 流した時の値です。電流が 10 分の 1 になると、約 0.2 V 下がります。
 - 入力は、その線の High の電圧の 70 % で High、30 % で Low と読みます。その間では前の読みを保ちます。High の電圧は、端子に書いた電圧、プルアップの先の電源、出力の電圧の順で決まり、どれもなければ最初に書いた電源です。
 - トランジスターと MOSFET は、40 V を超えると耐えられずに電流を流します。
+- オペアンプは、入力の差を最大 10 万倍にします。周波数が高いほど倍率は下がり、1 MHz で 1 倍になります。出力の抵抗は 10 Ω で、`out` を書かなければ電源の電圧いっぱいまで動きます。入力に電流は流れません。入力のずれ（オフセット）と、出力電流の限界は扱いません。
+- 論理ゲートは、電源の半分の電圧を境に切り替わります。`schmitt` を付けると、上がる時は 60 %、下がる時は 35 % が境目です。出力の抵抗は 50 Ω です。
+- レギュレーターが自分で使う電流はなく、出せる電流に限りはありません。フォトカプラの LED の Vf は約 1.2 V で、切り替わりの遅れは扱いません。
 - MOSFET は、しきい値の少し手前（0.1 V ほど）から、わずかに電流を流し始めます。
 - 電源は、いくら電流を流しても電圧が下がりません。
 - 温度、部品のばらつき、モーターの回転による電圧は扱いません。
@@ -235,6 +243,11 @@ pin MCU.IN  BTN  input
 | PWM をならす RC フィルター | [rc.glyph](examples/rc.glyph) | [SVG](examples/rc.svg) |
 | PWM を 2 段でならす | [rc-two.glyph](examples/rc-two.glyph) | [SVG](examples/rc-two.svg) |
 | 2 つの LED が交互に光る | [blink-two.glyph](examples/blink-two.glyph) | [SVG](examples/blink-two.svg) |
+| ボルテージフォロワー | [follower.glyph](examples/follower.glyph) | [SVG](examples/follower.svg) |
+| 小さな電圧を増幅して読む | [amplify.glyph](examples/amplify.glyph) | [SVG](examples/amplify.svg) |
+| 境目でのばたつきを止める | [hysteresis.glyph](examples/hysteresis.glyph) | [SVG](examples/hysteresis.svg) |
+| シュミットトリガーで発振させる | [clock.glyph](examples/clock.glyph) | [SVG](examples/clock.svg) |
+| 止める条件を回路で足す | [interlock.glyph](examples/interlock.glyph) | [SVG](examples/interlock.svg) |
 | UART | [uart.glyph](examples/uart.glyph) | [SVG](examples/uart.svg) |
 | I2C のプルアップ | [i2c-pullup.glyph](examples/i2c-pullup.glyph) | [SVG](examples/i2c-pullup.svg) |
 | I2C の通信 | [i2c-bus.glyph](examples/i2c-bus.glyph) | [SVG](examples/i2c-bus.svg) |
@@ -247,6 +260,7 @@ pin MCU.IN  BTN  input
 | 3.3 V と 5 V の I2C をつなぐ | [i2c-shift.glyph](examples/i2c-shift.glyph) | [SVG](examples/i2c-shift.svg) |
 | 5 V の信号を 3.3 V で受ける | [level-down.glyph](examples/level-down.glyph) | [SVG](examples/level-down.svg) |
 | 端子を高い電圧から守る | [zener.glyph](examples/zener.glyph) | [SVG](examples/zener.svg) |
+| 24 V の信号を切り離して受ける | [optocoupler.glyph](examples/optocoupler.glyph) | [SVG](examples/optocoupler.svg) |
 | LED の電流を一定に | [led-constant.glyph](examples/led-constant.glyph) | [SVG](examples/led-constant.svg) |
 | 1 つの端子で 2 つを入り切り | [two-switches.glyph](examples/two-switches.glyph) | [SVG](examples/two-switches.svg) |
 | 赤外線リモコンの LED | [ir.glyph](examples/ir.glyph) | [SVG](examples/ir.svg) |
@@ -257,11 +271,13 @@ pin MCU.IN  BTN  input
 | H ブリッジの電流を測る | [h-bridge-sense.glyph](examples/h-bridge-sense.glyph) | [SVG](examples/h-bridge-sense.svg) |
 | ゲートの抵抗とダイオード | [gate-diode.glyph](examples/gate-diode.glyph) | [SVG](examples/gate-diode.svg) |
 | 電流を測る | [current-sense.glyph](examples/current-sense.glyph) | [SVG](examples/current-sense.svg) |
+| つまみで LED の電流を決める | [current-set.glyph](examples/current-set.glyph) | [SVG](examples/current-set.svg) |
 | 12 V の入り切り | [high-side.glyph](examples/high-side.glyph) | [SVG](examples/high-side.svg) |
 | 電源のスイッチ | [power-switch.glyph](examples/power-switch.glyph) | [SVG](examples/power-switch.svg) |
 | ボタンで入れ、自分で切る電源 | [soft-latch.glyph](examples/soft-latch.glyph) | [SVG](examples/soft-latch.svg) |
 | USB と電池の切り替え | [power-or.glyph](examples/power-or.glyph) | [SVG](examples/power-or.svg) |
 | 部品のそばのコンデンサー | [bypass.glyph](examples/bypass.glyph) | [SVG](examples/bypass.svg) |
+| 電源が切れてから止まるまで | [regulator.glyph](examples/regulator.glyph) | [SVG](examples/regulator.svg) |
 | 5 V から 3.3 V を作る | [buck.glyph](examples/buck.glyph) | [SVG](examples/buck.svg) |
 | コンデンサーで高い電圧を作る | [charge-pump.glyph](examples/charge-pump.glyph) | [SVG](examples/charge-pump.svg) |
 

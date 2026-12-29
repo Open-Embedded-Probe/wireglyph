@@ -1,0 +1,39 @@
+title 小さな電圧を増幅して読む
+power VBAT 12
+LOAD1 VBAT D   1A 12V  "モーターなど"
+M1    D    G   S       2V 50m
+R1    S    GND 0.05    max 1W
+OP1   OUT  S   FB      3.3V
+R2    OUT  FB  39k
+R3    FB   GND 1k
+part MCU 3.3V
+pin MCU.PWM  G    output
+pin MCU.ADC  OUT  analog
+
+@drive
+  time 100u
+  MCU.PWM on 20u..70u
+
+@show
+  slider R2 1k..200k
+  slider R1 0.01..0.2
+  slider LOAD1 100m..3
+  wave S OUT R1
+  at 60u
+  measure high S
+  measure high OUT max 3.2
+  note "R1 に流れる電流を、R1 の両端の電圧から知ります。電力の無駄と発熱を減らすため R1 はとても小さく、1 A でも S は約 0.05 V にしかなりません。そのままではマイコンで細かく読めません。"
+  note "OP1 は、FB が S と同じ電圧になるように OUT を動かします。FB は OUT を R2 と R3 で分けた電圧なので、OUT は S の (R2 + R3) ÷ R3 倍、ここでは 40 倍の約 2 V になります。"
+  note "R2 を大きくすると倍率が上がりますが、OUT は OP1 の電源の 3.3 V より上には出られません。そこで頭打ちになると、それ以上の電流は区別できません。"
+  note "倍率を上げるほど、OUT の変化は遅れます。OP1 が 1 倍で追いつける速さは 1 MHz で、40 倍ではその 40 分の 1 になります。"
+
+@style
+  lang ja
+
+@text en
+  title Making a small voltage larger to read it
+  LOAD1 "such as a motor"
+  note "The voltage across R1 tells the current through it. To waste little power and stay cool, R1 is very small, so that S is only at about 0.05 V even at 1 A. The MCU cannot read that finely as it is."
+  note "OP1 moves OUT until FB is at the same voltage as S. FB is what R2 and R3 leave of OUT, so OUT comes to (R2 + R3) / R3 times S: here 40 times, about 2 V."
+  note "A larger R2 amplifies more, but OUT cannot go over the 3.3 V that OP1 is supplied with. Once it is there, larger currents cannot be told apart."
+  note "The more OP1 amplifies, the later OUT follows. It keeps up to 1 MHz when it does not amplify at all, and to a 40th of that when it does so 40 times."

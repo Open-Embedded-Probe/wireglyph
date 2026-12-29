@@ -1,0 +1,33 @@
+title 電源が切れてから止まるまで
+power VUSB 5
+SW1   VUSB VIN
+C1    VIN  GND  470u
+REG1  VOUT VIN  3.3V drop 0.3V
+C2    VOUT GND  10u
+LOAD1 VOUT GND  50mA 3.3V  "マイコンなど"
+
+@drive
+  time 40m
+  SW1 on 0..5m
+
+@show
+  slider C1 47u..2.2m
+  slider LOAD1 5m..200m
+  wave VIN VOUT LOAD1
+  at 12m
+  measure high VOUT max 3.4
+  note "REG1 はリニアレギュレーターです。入力が 5 V でも 4 V でも、余分な電圧を自分で受け持ち、出力を 3.3 V に保ちます。"
+  note "SW1 を開いて電源を切っても、C1 にたまった電気でしばらく動きます。VIN は下がり続けますが、VOUT は 3.3 V のままです。VIN が 3.6 V を切ると、REG1 が働くのに必要な 0.3 V の差がなくなり、VOUT も下がり始めます。"
+  note "この間に、マイコンは大事な値を保存できます。C1 を大きくするか、流れる電流を減らすと、時間が延びます。"
+  note "余分な電圧は熱になります。5 V から 3.3 V、50 mA なら 1.7 V × 50 mA で約 85 mW です。差や電流が大きい時は、熱の少ないスイッチング電源を使います。"
+
+@style
+  lang ja
+
+@text en
+  title From the supply going off to the stop
+  LOAD1 "such as an MCU"
+  note "REG1 is a linear regulator. Whether its input is at 5 V or 4 V, it takes on itself what is too much and holds its output at 3.3 V."
+  note "When SW1 opens and the supply is off, what is stored in C1 keeps things going for a while. VIN goes down all the time, but VOUT stays at 3.3 V. Once VIN is below 3.6 V, the 0.3 V that REG1 needs across it are no longer there, and VOUT begins to fall too."
+  note "In that time an MCU can save what matters. A larger C1 or less current makes it longer."
+  note "The voltage that is too much becomes heat. From 5 V to 3.3 V at 50 mA that is 1.7 V × 50 mA, about 85 mW. Where the difference or the current is large, a switching supply stays cooler."

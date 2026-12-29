@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="876" height="286" viewBox="-198 0 876 286" role="img" lang="ja">
+<title>24 V の信号を切り離して受ける</title>
+<desc>R1 3.3 kΩ 最大 250 mW: SIG - A; PC1 CTR 50 % 最大 50 mA: A - GND - OUT - GND; R2 10 kΩ: VDD - OUT; PLC.OUT (output): SIG; MCU.IN (input): OUT</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env{stroke:#6a7280}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env{stroke:#93a0b3}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="-198" y="0" width="876" height="286"/>
+<linearGradient id="PLC-fill" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="PLC-line" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M-170 110H-8A8 8 0 0 1 0 118V242A8 8 0 0 1 -8 250H-170" fill="url(#PLC-fill)" stroke="url(#PLC-line)" stroke-width="1.5"/>
+<linearGradient id="MCU-fill" gradientUnits="userSpaceOnUse" x1="650" y1="0" x2="560" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="MCU-line" gradientUnits="userSpaceOnUse" x1="650" y1="0" x2="560" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M650 110H488A8 8 0 0 0 480 118V242A8 8 0 0 0 488 250H650" fill="url(#MCU-fill)" stroke="url(#MCU-line)" stroke-width="1.5"/>
+<g id="PLC"><title>PLC</title>
+  <g id="PLC.OUT"><title>PLC.OUT</title>
+  <path class="w" d="M0 180H-58"/>
+  <path class="s" d="M-84 165V195L-58 180Z"/>
+  <path class="a" d="M-84 180H-136"/>
+</g>
+  <text x="-14" y="135" text-anchor="end"><tspan class="id">PLC</tspan><tspan class="v" dx="6">24 V</tspan></text>
+  <text class="pin" x="-10" y="171" text-anchor="end">OUT</text>
+</g>
+<g id="MCU"><title>MCU</title>
+  <g id="MCU.IN"><title>MCU.IN</title>
+  <path class="w" d="M480 180H538"/>
+  <path class="s" d="M538 165V195L564 180Z"/>
+  <path class="a" d="M564 180H616"/>
+</g>
+  <text x="494" y="135" text-anchor="start"><tspan class="id">MCU</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+  <text class="pin" x="490" y="171" text-anchor="start">IN</text>
+</g>
+<g id="net-SIG"><title>SIG</title>
+  <path class="w" d="M0 180H70"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M230 220H216M216 220V248M290 220H304M304 220V248"/>
+</g>
+<g id="net-A"><title>A</title>
+  <path class="w" d="M130 180H230"/>
+</g>
+<g id="net-VDD"><title>VDD</title>
+  <path class="w" d="M380 50V85"/>
+</g>
+<g id="net-OUT"><title>OUT</title>
+  <path class="w" d="M290 180H480"/>
+  <path class="w" d="M380 145V180"/>
+</g>
+<path class="s" d="M205 248H227M209 253H223M213 258H219"/>
+<path class="s" d="M293 248H315M297 253H311M301 258H307"/>
+<path class="s" d="M368 50H392"/>
+<text x="380" y="40" text-anchor="middle"><tspan class="id">VDD</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+<g id="R1"><title>R1</title>
+  <g transform="translate(100 180) rotate(-90)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text x="100" y="160" text-anchor="middle"><tspan class="id">R1</tspan><tspan class="v" dx="6">3.3 kΩ</tspan></text>
+  <text class="n" x="100" y="210" text-anchor="middle">最大 250 mW</text>
+</g>
+<g id="PC1"><title>PC1</title>
+  <g transform="translate(260 180)"><path class="w" d="M-30 0H-10V14M-10 26V40H-30M30 0H16V8M16 32V40H30"/><path class="s" d="M-24 -14H24V54H-24ZM-17 14H-3L-10 26ZM-17 26H-3M8 11V29M8 16L16 8M8 24L16 32"/><path class="si" d="M16 32l-6 -1.4l4.4 -4.6Z"/><path class="s" d="M-2 17H4M-2 23H4"/><path class="si" d="M6 17l-4 -2v4zM6 23l-4 -2v4z"/></g>
+  <text x="260" y="136" text-anchor="middle"><tspan class="id">PC1</tspan><tspan class="v" dx="6">CTR 50 %</tspan></text>
+  <text class="n" x="260" y="153" text-anchor="middle">最大 50 mA</text>
+</g>
+<g id="R2"><title>R2</title>
+  <g transform="translate(380 115)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="400" y="111" text-anchor="start">R2</text>
+  <text class="v" x="400" y="130" text-anchor="start">10 kΩ</text>
+</g>
+<circle class="dot" cx="380" cy="180" r="3.6"/>
+<text class="net" x="35" y="171" text-anchor="middle">SIG</text>
+<text class="net" x="180" y="171" text-anchor="middle">A</text>
+<text class="net" x="430" y="171" text-anchor="middle">OUT</text>
+</svg>

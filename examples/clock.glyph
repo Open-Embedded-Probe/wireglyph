@@ -1,0 +1,33 @@
+title シュミットトリガーで発振させる
+NOT1  OUT IN  3.3V schmitt
+R1    OUT IN  10k
+C1    IN  GND 100n
+part MCU 3.3V
+pin MCU.CLK  OUT  input
+
+@drive
+  time 5m
+
+@show
+  slider R1 1k..100k
+  slider C1 10n..1u
+  wave IN OUT
+  zoom 2m..3.2m "ひとまわり"
+  at 2.3m
+  measure falls MCU.CLK
+  measure swing IN 1m..5m
+  note "何も動かさなくても、OUT は High と Low をひとりでに繰り返します。NOT1 は、入力が低ければ High を、高ければ Low を出します。"
+  note "OUT が High の間、C1 は R1 を通して充電され、IN が上がります。上の境目に届くと OUT は Low に変わり、今度は C1 が放電して IN が下がります。下の境目に届くと、また High に戻ります。"
+  note "入力の境目が上がる時と下がる時で違うこと（シュミットトリガー）が大切です。境目が 1 つしかないと、IN はその近くで止まってしまいます。"
+  note "R1 か C1 を 2 倍にすると、ひとまわりの時間もほぼ 2 倍になります。境目は部品によってかなり違うので、正確な時計には向きません。"
+
+@style
+  lang ja
+
+@text en
+  title A clock from a Schmitt trigger
+  zoom "once round"
+  note "OUT goes High and Low again and again by itself, with nothing driving it. NOT1 gives a High where its input is low, and a Low where it is high."
+  note "While OUT is High, C1 is charged through R1 and IN goes up. When it comes to the upper threshold, OUT goes Low: now C1 is discharged and IN goes down. At the lower threshold OUT is High again."
+  note "What matters is that the threshold is another one up than down, which is what a Schmitt trigger is. With only one, IN would come to rest close to it."
+  note "Twice the R1 or the C1 makes one round take about twice as long. The thresholds differ a lot from part to part, so this is no exact clock."

@@ -17,6 +17,7 @@ text ─ parse ─→ Doc ─ layout ─→ Layout ─ render ─→ SVG (the ci
 | [src/parse.ts](../src/parse.ts) | Turns the text into a `Doc`: components, pins, supplies, what happens and what is shown. Mistakes are told with the number of their line |
 | [src/value.ts](../src/value.ts) | Reads and writes values such as `4.7k` |
 | [src/layout.ts](../src/layout.ts) | Decides where the symbols, the lines and the words of a `Doc` go |
+| [src/blocks.ts](../src/blocks.ts) | Gets chips, such as op-amps, gates and optocouplers, ready for their row |
 | [src/check.ts](../src/check.ts) | Reads the connections back from the lines and compares them with the text |
 | [src/render.ts](../src/render.ts) | Turns a `Layout` into SVG; the shapes of the symbols are here |
 | [src/theme.ts](../src/theme.ts) | Colours and line widths |
@@ -42,6 +43,8 @@ Nothing else is needed to run it. A page holds `player.ts` and all it uses, made
 6. **Rows on top of each other.** Each row has its size worked out, and is then moved up as far as it goes without touching what is already there.
 7. **Nothing over anything else.** Once all is in place, a name that a line down goes through is moved to where there is room on its own line (`slideNames`). Where a line down or the box of a part still lies over something, it is joined by name as in 4. None of this is done to a drawing that `@layout` shifts something in: there the author has the say.
 
+**Chips.** To the rows, an op-amp, a gate, a regulator or an optocoupler is an element of two ends: the input that a signal comes to, and the output. [blocks.ts](../src/blocks.ts) chooses that input and says what becomes of each other end (`Side`): it loops round to the output, goes to a supply, has what leads back from the output drawn around the chip, or carries the name of its net. `chipOf` in `layout.ts` then draws all of that as one piece. Where a chip cannot be drawn like that, it stands on its own with names at all its ends.
+
 Coordinates are multiples of 10 px. With `live`, room is kept for the values and states that a page that moves writes in.
 
 ### Checking the connections
@@ -56,6 +59,7 @@ Coordinates are multiples of 10 px. With `live`, room is kept for the values and
 - One step is compared with two half steps, and made shorter where they differ too much. Where they are close, a better value is estimated from the two.
 - The bent curves of diodes and transistors are matched by Newton's method. Where all goes over at once, as with transistors that drive each other, no small changes lead there. Then the nets are held lightly to the voltages they have, and let go bit by bit until they come to rest (`slide`).
 - There is always a stop where a switch or a pin changes. That time is in the results twice, with the values before and after.
+- The output of an op-amp, a comparator or a gate is an unknown of its own, `REF/out`. Its speed goes by the difference of the inputs, and it stops at either end of its range (`zones`). A balance that the least push would upset, as in an oscillator, does not count as a state to begin from (`holdsStill`): such a circuit begins with its capacitors empty.
 - A circuit without `@drive` is solved only once. If it has a slider, its range is solved point by point for the curve (`sweep`).
 
 The numbers the models use are together in `MODEL`. If you change them, change “What the calculation assumes” in the README too. The assumptions at the foot of a page (`assumedOf`) come from the same numbers.
@@ -107,7 +111,7 @@ These need to change:
 1. `parse.ts`: `Kind`, how its values are read, and what to refuse
 2. `value.ts`: its unit, and how its value is shown
 3. `render.ts`: its symbol, for both `ansi` and `iec`
-4. `layout.ts`: where its words go (`labelsOf`, `liveOf`) and how much room it takes (`bodyOf`, `reach`)
-5. `sim.ts`: the equation of its current
+4. `layout.ts`: where its words go (`labelsOf`, `liveOf`) and how much room it takes (`bodyOf`, `reach`). For a chip, also `roomOf` and `arranged` in `blocks.ts`
+5. `sim.ts`: the equation of its current. `moving.ts`: how its current is drawn
 6. `test/compare.ts`: the same element for ngspice
 7. The tables in the READMEs, `test/random.ts`, and an example

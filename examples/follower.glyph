@@ -1,0 +1,31 @@
+title ボルテージフォロワー
+power VDD 5
+R1   VDD A    10k
+R2   A   GND  10k
+R3   A   GND  10k   "使う側"
+R4   VDD B    10k
+R5   B   GND  10k
+OP1  OUT B    OUT  5V
+R6   OUT GND  10k   "使う側"
+
+@show
+  slider R3 R6 100..1M
+  slider R1 R4 1k..100k
+  wave A B OUT
+  measure high A min 2.4
+  measure high OUT min 2.4
+  measure current R4
+  note "OUT は B とまったく同じ電圧です。電圧を変えないのに間に入れるのは、使う側に電流を取られても、もとの電圧を下げないためです。"
+  note "R1 と R2 は 5 V を半分にします。ところが、そこに R3 をつなぐと電流を取られ、A は 2.5 V より下がります。使う側の抵抗が小さいほど大きく下がります。"
+  note "オペアンプの入力には電流がほとんど流れないので、B は 2.5 V のままです。使う側に流れる電流は、OP1 が自分の電源から出します。"
+
+@style
+  lang ja
+
+@text en
+  title Voltage follower
+  R3 "what uses it"
+  R6 "what uses it"
+  note "OUT is at exactly the same voltage as B. What it is for, though it changes no voltage, is that whatever current is drawn from OUT does not pull the voltage before it down."
+  note "R1 and R2 halve the 5 V. But as soon as R3 is on it and draws a current, A falls below 2.5 V: the smaller the resistance of what uses it, the lower."
+  note "Hardly any current goes into the input of an op-amp, so B stays at 2.5 V. What flows into the part that uses it, OP1 gives from its own supply."

@@ -1,0 +1,29 @@
+title つまみで LED の電流を決める
+power VDD 5
+R1    VDD  TOP 390k
+VR1   TOP  SET GND  100k 50%
+OP1   B    SET S    5V
+Q1    C    B   S    200
+R2    S    GND 47
+LED1  VDD  C   2V 20mA  max 30mA
+
+@show
+  slider VR1 0%..100%
+  slider R2 22..220
+  slider LED1 1.7..3.4
+  wave SET S LED1
+  measure current LED1 max 20m
+  note "OP1 は、S が SET と同じ電圧になるまで Q1 を開きます。R2 の電圧が決まれば、流れる電流も決まります。SET が 0.5 V で R2 が 47 Ω なら、約 11 mA です。"
+  note "LED の種類（Vf）を変えても、電流は変わりません。抵抗だけで電流を決める時との大きな違いです。"
+  note "Q1 のベースとエミッターの間には約 0.7 V の差がありますが、OP1 はその分も含めて B を自分で合わせます。帰りの線を S から取っているからです。"
+  note "R2 を小さくすると、同じつまみの位置でも電流が増えます。LED の最大電流を超えないように、つまみを最後まで回した時の電流で R2 を決めます。"
+
+@style
+  lang ja
+
+@text en
+  title Setting the current of an LED with a knob
+  note "OP1 opens Q1 until S is at the same voltage as SET. Once the voltage across R2 is settled, so is the current through it: with SET at 0.5 V and an R2 of 47 Ω, about 11 mA."
+  note "Another kind of LED, with another Vf, gets the same current. That is the great difference to setting it with a resistor alone."
+  note "From the base of Q1 to its emitter there is about 0.7 V. OP1 makes up for that too and puts B where it has to be, because what it looks at is S."
+  note "A smaller R2 gives more current at the same place of the knob. Choose it by the current with the knob turned all the way, so that it does not go over the maximum of the LED."

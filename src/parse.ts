@@ -358,7 +358,7 @@ function readShow(doc: Doc, line: number, w: string[], notes: string[], say: Say
   }
   if (w[0] === "slider" && w.length >= 3) {
     const refs = w.slice(1, -1), unit = unitOf(refs[0]!), r = unit !== undefined && refs.every((n) => unitOf(n) === unit) && range(w.at(-1)!, unit);
-    if (r && (r[0] > 0 || unit === "%") && (unit !== "%" || r[1] <= 100)) { show.sliders.push({ refs, from: r[0], to: r[1], line }); return; }
+    if (r && (refs[0]!.startsWith("VR") ? r[1] <= 100 : r[0] > 0)) { show.sliders.push({ refs, from: r[0], to: r[1], line }); return; }
   }
   if (w[0] === "toggle" && w.length === 2) { show.toggles.push({ ref: w[1]!, line }); return; }
   if (w[0] === "measure") {

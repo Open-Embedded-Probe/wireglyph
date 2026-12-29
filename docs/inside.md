@@ -1,0 +1,102 @@
+# Inside WireGlyph
+
+[日本語](inside.ja.md)
+
+This is for those who want to change how WireGlyph works, or to add an example or a language. To write circuits, the [README](../README.md) is all you need.
+
+## From text to picture
+
+```text
+text ─ parse ─→ Doc ─ layout ─→ Layout ─ render ─→ SVG (the circuit)
+                 │                 │
+                 └── simulate ─→ Run ┴─ momentOf, wavesOf ─→ the page that moves, the picture of --still
+```
+
+| File | What it does |
+|---|---|
+| [src/parse.ts](../src/parse.ts) | Turns the text into a `Doc`: components, pins, supplies, what happens and what is shown. Mistakes are told with the number of their line |
+| [src/value.ts](../src/value.ts) | Reads and writes values such as `4.7k` |
+| [src/layout.ts](../src/layout.ts) | Decides where the symbols, the lines and the words of a `Doc` go |
+| [src/check.ts](../src/check.ts) | Reads the connections back from the lines and compares them with the text |
+| [src/render.ts](../src/render.ts) | Turns a `Layout` into SVG; the shapes of the symbols are here |
+| [src/theme.ts](../src/theme.ts) | Colours and line widths |
+| [src/sim.ts](../src/sim.ts) | Works out the voltages and currents |
+| [src/measure.ts](../src/measure.ts) | Takes from those the values of `measure`, what the inputs read, and where a maximum rating is exceeded |
+| [src/moving.ts](../src/moving.ts) | Draws the waves, and what lies over the circuit at a moment: currents, values, on and off |
+| [src/page.ts](../src/page.ts), [src/player.ts](../src/player.ts) | The page in one file, and the program that runs in it |
+| [src/still.ts](../src/still.ts) | The circuit, its waves and what was measured in one SVG |
+| [src/words.ts](../src/words.ts), [src/languages.ts](../src/languages.ts) | The fixed words in [lang/](../lang/), and which language is chosen |
+| [src/cli.ts](../src/cli.ts), [src/index.ts](../src/index.ts) | The command, and the way in for other programs |
+
+Nothing else is needed to run it. A page holds `player.ts` and all it uses, made into one by esbuild. The same `parse`, `layout` and `simulate` run in the page, so a slider works the circuit out again on the spot.
+
+## Laying a circuit out
+
+[layout.ts](../src/layout.ts) does not try to place any circuit there is. It knows the shapes that readers of circuit diagrams are used to and fits the circuit into them. What does not fit is refused with a reason rather than drawn in a way that is hard to read.
+
+1. **Rows.** Signal nets joined by elements in series, from left to right, are a row. What goes to a supply stands on it, and what goes to GND hangs from it. Parts with pins, such as an MCU, are at its ends.
+2. **Transistors.** One stands at the right end of the row that its base or gate is on, with what is on its collector or drain piled on top. With its emitter on a supply (PNP, P channel) the same is drawn upside down. Two that share a drain stand one over the other, and two such pairs side by side are an H-bridge.
+3. **Lines that part.** Where a row cannot hold everything, the element, pin or transistor in the way is taken off (a `Cut`) and it all begins again. What was taken off becomes a row of its own underneath. If nothing more can be taken off, the last reason is the error.
+4. **Key matrices.** Switches between some lines and others are not made into rows but into a `Grid`.
+5. **Rows on top of each other.** Each row has its size worked out, and is then moved up as far as it goes without touching what is already there.
+
+Coordinates are multiples of 10 px. With `live`, room is kept for the values and states that a page that moves writes in.
+
+### Checking the connections
+
+[check.ts](../src/check.ts) uses nothing of what the layout knew, only where the finished lines are. Lines whose ends touch are joined, lines that merely cross are not, and what comes of that is compared with the text. If the two differ, no picture is given out. That way a mistake in the layout never becomes a wrong circuit diagram in someone's hands.
+
+## Working the circuit out
+
+[sim.ts](../src/sim.ts) solves a set of equations at each point in time. The unknowns are the voltages of the nets (nodal analysis), but for those of the supplies, which are given.
+
+- Time goes on by the backward Euler method. For the length of a step, a capacitor or a coil is taken to be a resistance and a source of current.
+- One step is compared with two half steps, and made shorter where they differ too much. Where they are close, a better value is estimated from the two.
+- The bent curves of diodes and transistors are matched by Newton's method.
+- There is always a stop where a switch or a pin changes. That time is in the results twice, with the values before and after.
+- A circuit without `@drive` is solved only once. If it has a slider, its range is solved point by point for the curve (`sweep`).
+
+The numbers the models use are together in `MODEL`. If you change them, change “What the calculation assumes” in the README too. The assumptions at the foot of a page (`assumedOf`) come from the same numbers.
+
+## Checking a change
+
+```sh
+npm test            # all tests
+npm run examples    # makes the pictures and pages in examples/ again
+npm run compare     # compares the arithmetic with ngspice
+```
+
+`npm test` looks at:
+
+- **The examples.** Each is drawn without a warning and is the same, to the letter, as the SVG in `examples/`. After changing how things are drawn, run `npm run examples` and look at the `git diff` before you commit.
+- **Random circuits.** [test/random.ts](../test/random.ts) makes a circuit from a number, always the same one from the same number. No words, lines or symbols may lie over each other ([test/clash.ts](../test/clash.ts)), and moving things with `@layout` must not change what is connected. When a new shape can be drawn, add it here too, with a stream of random numbers of its own so that the other circuits stay as they were.
+- **The arithmetic**, against circuits whose answer is known from a formula.
+- **The READMEs.** Every line in their tables is understood without a warning, and every example is listed.
+
+`npm run compare` works the examples out with ngspice too and tells how far apart the two are. It needs [ngspice](https://ngspice.sourceforge.io/), so it is not one of the tests. Examples can be picked: `npm run compare -- rc buck`.
+
+## Adding an example
+
+1. Write `examples/NAME.glyph`, its texts in Japanese and their English translations under `@text en`.
+2. Add the name to `GROUPS` in [tools/gallery.ts](../tools/gallery.ts).
+3. Add a line to the table in both READMEs.
+4. Run `npm run examples` and look at the page in a browser.
+5. Run `npm test` and `npm run compare -- NAME`.
+
+A good example shows one thing only. What it is about is happening at the moment first shown, and moving a slider tells why a value is what it is. Its notes give reasons and what changes with other values, not what the picture says already.
+
+## Adding a language
+
+Copy [lang/en.json](../lang/en.json) to `lang/xx.json` and translate it. `xx` is the tag of the language, such as `fr` or `zh-Hant`. No code changes. Names and values are put in for `{0}` and `{1}`: they may change places but not be left out. Keys that are missing are said in English.
+
+## Adding a kind of element
+
+These need to change:
+
+1. `parse.ts`: `Kind`, how its values are read, and what to refuse
+2. `value.ts`: its unit, and how its value is shown
+3. `render.ts`: its symbol, for both `ansi` and `iec`
+4. `layout.ts`: where its words go (`labelsOf`, `liveOf`) and how much room it takes (`bodyOf`, `reach`)
+5. `sim.ts`: the equation of its current
+6. `test/compare.ts`: the same element for ngspice
+7. The tables in the READMEs, `test/random.ts`, and an example

@@ -3,7 +3,7 @@ import { showLimits, showOf, showValue } from "./value.ts";
 import { connectionsHold } from "./check.ts";
 import { wordsOf } from "./words.ts";
 
-// One line of signals from left to right, supplies above it and ground below it.
+// Rows of signals from left to right, supplies above them and ground below. How it goes about it: docs/inside.md.
 const RAIL = 180, TOP = 50, BOTTOM = 270, ABOVE = 115, BELOW = 225;
 const DECK = 110; // the line of a transistor's collector, over the row
 const CHAIN = 90; // from one element to the next in a chain that stands on it

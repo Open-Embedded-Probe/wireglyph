@@ -4,6 +4,8 @@
 
 Write a circuit as text; get a schematic that is easy to read and a page where you can try how it behaves.
 
+**[See the examples move](https://open-embedded-probe.github.io/wireglyph/examples/)**
+
 WireGlyph is for cutting a small part out of the circuits around a microcontroller, looking into it and learning how it works. It is not a tool for making circuit boards.
 
 ![Schematic of a button and its pull-up](examples/button.en.svg)
@@ -268,5 +270,7 @@ npm test            # all tests
 npm run examples    # makes the pictures and pages in examples/ again
 npm run compare     # compares the examples with ngspice (which it needs)
 ```
+
+How it works, and how to add an example, a language or a kind of element, is told in [Inside WireGlyph](docs/inside.md).
 
 The license is [MIT](LICENSE).

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { test } from "node:test";
 import { draw } from "../src/index.ts";
 import { page } from "../src/page.ts";
@@ -43,7 +44,18 @@ for (const file of ["README.md", "README.ja.md"]) {
   });
 
   test(`${file}: its files are there, and every example is named`, () => {
-    for (const [, to] of text.matchAll(/\]\(([^)]+)\)/g)) assert.ok(existsSync(to!), to);
+    for (const [, to] of text.matchAll(/\]\(([^)]+)\)/g)) assert.ok(to!.startsWith("https://") || existsSync(to!), to);
     for (const f of readdirSync("examples").filter((f) => f.endsWith(".glyph"))) assert.ok(text.includes(`(examples/${f})`), f);
   });
 }
+
+test("the two texts on how it works are alike, and what they name is there", () => {
+  const [en, ja] = ["docs/inside.md", "docs/inside.ja.md"].map((f) => readFileSync(f, "utf8")) as [string, string];
+  const links = (s: string) => [...s.matchAll(/\]\(([^)]+)\)/g)].map((m) => m[1]!.replace(".ja.md", ".md")).filter((l) => !/inside/.test(l)), marks = (s: string) => [...s.matchAll(/^(#+ |\d\. |- |\|)/gm)].map((m) => m[1]);
+  assert.deepEqual(links(ja), links(en));
+  assert.deepEqual(marks(ja), marks(en));
+  for (const l of links(en)) assert.ok(l.startsWith("https://") || existsSync(join("docs", l)), l);
+  // names of files and functions in the running text
+  const code = ["src", "test", "tools"].flatMap((d) => readdirSync(d).map((f) => readFileSync(join(d, f), "utf8"))).join("\n");
+  for (const [, name] of en.matchAll(/`([A-Za-z]{4,})`/g)) assert.ok(code.includes(name!), name);
+});

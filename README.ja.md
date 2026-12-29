@@ -4,6 +4,8 @@
 
 回路をテキストで書くと、読みやすい回路図と、動きを試せるページができます。
 
+**[動く例を見る](https://open-embedded-probe.github.io/wireglyph/examples/)**
+
 マイコンのまわりの回路から一部を切り取り、どう動くかを調べて学ぶための道具です。基板を作るための道具ではありません。
 
 ![ボタンとプルアップの回路図](examples/button.svg)
@@ -271,5 +273,7 @@ npm test            # すべてのテスト
 npm run examples    # examples/ の図とページを作り直す
 npm run compare     # 例の計算を ngspice と比べる（ngspice が必要）
 ```
+
+しくみと、例、言語、部品の種類の足し方は [WireGlyph の中身](docs/inside.ja.md) にあります。
 
 ライセンスは [MIT](LICENSE) です。

@@ -199,7 +199,7 @@ export function momentOf(doc: Doc, l: Layout, run: Run, t: number, values: Reado
   for (const [net, all] of along) {
     const port = l.ports.find((p) => p.net === net);
     // what goes off by the name of the line
-    const word = [...l.aka.values()].includes(net) ? l.netLabels.find((t) => t.text === net && t.of === undefined && Math.abs(t.y - l.rails.get(net)!) < 20) : undefined, off = port && (run.drives.has(net) || l.aka.has(net)) ? port.x : word?.x;
+    const named = [...l.aka.values()].includes(net), word = named ? l.netLabels.find((t) => t.text === net && t.of === undefined && Math.abs(t.y - l.rails.get(net)!) < 20) : undefined, off = port && (run.drives.has(net) || l.aka.has(net) || named) ? port.x : word?.x;
     if (off !== undefined) all.push([off, -all.reduce((s, p) => s + p[1], 0)]);
     lineOf(net, all, l.rails.get(net)!);
   }

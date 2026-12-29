@@ -41,10 +41,11 @@ export type Layout = {
 };
 
 const SIZE: Record<LabelClass, number> = { id: 15, v: 15, n: 12.5, net: 14, pin: 13, amp: 13, state: 13 };
+const NAMESAKE = "\u2060"; // of no width: it tells lines of one name apart
 /** A label's width without a font at hand: a little more than most fonts take. */
 export function textWidth(text: string, cls: LabelClass): number {
   let em = 0;
-  for (const c of text) em += c.codePointAt(0)! > 0x2e7f ? 1 : /[MWmw]/.test(c) ? 0.9 : /[ .,:;|iIl]/.test(c) ? 0.33 : 0.62;
+  for (const c of text) em += c === NAMESAKE ? 0 : c.codePointAt(0)! > 0x2e7f ? 1 : /[MWmw]/.test(c) ? 0.9 : /[ .,:;|iIl]/.test(c) ? 0.33 : 0.62;
   return em * SIZE[cls];
 }
 export function labelBox(l: Label): { x1: number; y1: number; x2: number; y2: number } {
@@ -126,7 +127,6 @@ export function layout(doc: Doc, live = false): { layout: Layout | null; diagnos
   }
 }
 
-const NAMESAKE = "\u2060"; // of no width: it tells lines of one name apart
 /** The drawing with every line under the name of its net again. */
 function underNames(l: Layout, aka: Map<string, string>): Layout {
   const real = (net: string) => aka.get(net) ?? net;
@@ -144,7 +144,20 @@ function placeWith(doc: Doc, diagnostics: Diagnostic[], live: boolean, cuts: Cut
   for (const u of uppers) if (u.leads) aloft.delete(u.q.nets[0]);
   const tails = tailsOf(doc, uppers, isSignal), hung = new Set(tails.flatMap((t) => t.elements));
   for (const j of tails.flatMap((t) => t.joints)) aloft.add(j);
-  for (const e of doc.elements) if (e.kind === "VR" && (endsOf(e).some(isSignal) || !isSignal(e.nets[1]))) throw new CannotDraw(e.line, `${e.ref}: only a potentiometer with its two ends on supplies or on GND, and its wiper on a net, is drawn for now`);
+  // on an end of a potentiometer that is on neither a supply nor ground: the one element that goes on from there to one, in line with it, or else its name
+  const legs = new Map<string, Element | null>(), legOf = (net: string) => legs.get(net), volts = (net: string): number => (net === GND ? -1 : doc.power.get(net) ?? (legOf(net) ? volts(endsOf(legOf(net)!).find((n) => n !== net)!) : 0));
+  for (const e of doc.elements) if (e.kind === "VR") {
+    if (!isSignal(e.nets[1])) throw new CannotDraw(e.line, `${e.ref}: only a potentiometer with its wiper on a net is drawn for now`);
+    // of two ends that both go to ground one is on top, and ground is never there
+    const low = (end: string) => end === GND || doc.elements.some((x) => x !== e && !isTransistor(x) && x.nets.includes(end) && x.nets.includes(GND)), lows = endsOf(e).every(low);
+    for (const end of endsOf(e)) if (isSignal(end)) {
+      const [next, ...more] = doc.elements.filter((x) => x !== e && x.nets.includes(end)), pinned = doc.pins.some((p) => p.net === end);
+      const leg = next && !lows && !more.length && !pinned && !doc.ports.has(end) && !isTransistor(next) && next.kind !== "VR" && !isSignal(endsOf(next).find((n) => n !== end)!) ? next : null;
+      if (!leg && (next || pinned)) throw new CannotDraw(e.line, `more than one element that goes to a supply or to GND is on ${end}, an end of ${e.ref}: not drawn yet`, { part: e, at: end });
+      legs.set(end, leg); aloft.add(end);
+      if (leg) hung.add(leg);
+    }
+  }
   for (const e of doc.elements) {
     if (e.kind === "VR") continue; // it is at the beginning of its row
     if (hung.has(e) || uppers.some((u) => u.elements.has(e))) continue;
@@ -450,18 +463,27 @@ function placeWith(doc: Doc, diagnostics: Diagnostic[], live: boolean, cuts: Cut
     const from = under?.at ?? (ends.pot ? HALF : 0);
     let at = from, up = under?.up ?? from, down = under?.down ?? from, gap = 80;
     if (ends.pot) {
-      const e = ends.pot, high = doc.power.has(e.nets[2]!) && !(doc.power.get(e.nets[0])! > doc.power.get(e.nets[2]!)!), [top, low] = high ? [e.nets[2]!, e.nets[0]] : [e.nets[0], e.nets[2]!];
+      const e = ends.pot, high = volts(e.nets[2]!) > volts(e.nets[0]) || (doc.power.has(e.nets[2]!) && volts(e.nets[2]!) === volts(e.nets[0])), [top, low] = high ? [e.nets[2]!, e.nets[0]] : [e.nets[0], e.nets[2]!];
       if (shiftOf.has(e.ref)) unmoved(e);
-      const foot = doc.power.has(low) ? BOTTOM - 20 : BOTTOM; // the words of a supply are under its line there
-      out.elements.push({ el: e, x: 0, y: RAIL, vertical: true, flip: high, labels: labelsOf(e, 0, RAIL, true), ...liveOf(e, 0, RAIL, true), span: [TOP, foot], arrow: foot - 12 });
+      // the words of a supply are under its line there
+      const joint = CHAIN / 2 + 5, head = isSignal(top) ? RAIL - (legOf(top) ? joint : 90) : TOP, foot = isSignal(low) ? RAIL + (legOf(low) ? joint : 90) : doc.power.has(low) ? BOTTOM - 20 : BOTTOM;
+      out.elements.push({ el: e, x: 0, y: RAIL, vertical: true, flip: high, labels: labelsOf(e, 0, RAIL, true), ...liveOf(e, 0, RAIL, true), span: [head, foot], arrow: foot - (isSignal(low) ? 7 : 12) });
       out.terminals.push({ ref: e.ref, net: top, x: 0, y: RAIL - HALF }, { ref: e.ref, net: e.nets[1], x: HALF, y: RAIL }, { ref: e.ref, net: low, x: 0, y: RAIL + HALF });
-      for (const [net, y] of [[top, TOP], [low, foot]] as const) {
+      for (const [net, y] of [[top, head], [low, foot]] as const) {
+        if (isSignal(net)) {
+          const leg = legOf(net), way = y === head ? -1 : 1, last = y + way * (joint + 65);
+          let reaches = 10 + (net.startsWith("_") ? 0 : textWidth(net, "net") + (live ? 7 + textWidth(VOLTS, "amp") : 0));
+          if (!net.startsWith("_")) name({ cls: "net", x: 10, y: leg ? y + 5 : y - way * 12 + 5, text: net, anchor: "start" }, true);
+          if (leg) { upright(leg, 0, y + way * joint, way < 0 ? endsOf(leg).find((n) => n !== net)! : net, Math.min(y, last), Math.max(y, last)); reaches = Math.max(reaches, reach(leg)[1]); } else if (doc.ports.has(net)) out.ports.push({ net, x: 0, y });
+          if (y === head) up = Math.max(up, reaches); else down = Math.max(down, reaches);
+          continue;
+        }
         const label = net === GND ? undefined : { ...supplyLabel(net, 0, y), ...(y === foot && { y: y + 24 }) };
         out.supplies.push({ net, x: 0, y, assumed: e.assumed, ref: e.ref, ...(label && { label }) });
         const reaches = label ? labelBox(label).x2 : 12;
-        if (y === TOP) up = Math.max(up, reaches); else down = Math.max(down, reaches);
+        if (y === head) up = Math.max(up, reaches); else down = Math.max(down, reaches);
       }
-      wire(top, 0, TOP, 0, RAIL - HALF, e); wire(low, 0, RAIL + HALF, 0, foot, e);
+      wire(top, 0, head, 0, RAIL - HALF, e); wire(low, 0, RAIL + HALF, 0, foot, e);
     }
     let seriesEnd = from; // where the last element in series ends
     if (ends.left) pinAt(ends.left, 0);

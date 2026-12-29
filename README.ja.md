@@ -207,7 +207,7 @@ pin MCU.IN  BTN  input
 
 描けない回路では、違う図を出す代わりに、エラーで理由を伝えます。
 
-- 両端のどちらかが電源でも GND でもないボリューム
+- 真ん中の端子（つまみ）が電源や GND に直接つながったボリューム
 - ベースかゲートが電源や GND に直接つながったトランジスター（2 本の線の間に置いて、ゲートを電源につないだ MOSFET は描けます）
 - エミッターかソースに何もつながっていないトランジスター
 
@@ -229,6 +229,7 @@ pin MCU.IN  BTN  input
 | 出力端子の中身 | [output-pin.glyph](examples/output-pin.glyph) | [SVG](examples/output-pin.svg) |
 | 分圧 | [divider.glyph](examples/divider.glyph) | [SVG](examples/divider.svg) |
 | ボリュームの位置を読む | [pot.glyph](examples/pot.glyph) | [SVG](examples/pot.svg) |
+| 調整できる範囲を絞る | [pot-range.glyph](examples/pot-range.glyph) | [SVG](examples/pot-range.svg) |
 | サーミスターで温度を読む | [thermistor.glyph](examples/thermistor.glyph) | [SVG](examples/thermistor.svg) |
 | 指で触れたことを読む | [touch.glyph](examples/touch.glyph) | [SVG](examples/touch.svg) |
 | PWM をならす RC フィルター | [rc.glyph](examples/rc.glyph) | [SVG](examples/rc.svg) |

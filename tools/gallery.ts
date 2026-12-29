@@ -11,7 +11,7 @@ import "../src/languages.ts";
 const LANGS = ["ja", "en"] as const;
 type Words = Record<(typeof LANGS)[number], string>;
 export const GROUPS: { title: Words; examples: string[] }[] = [
-  { title: { ja: "はじめの一歩", en: "First steps" }, examples: ["led", "led-low", "led-three", "button", "encoder", "keys-adc", "key-matrix", "key-ghost", "key-diode", "pot", "thermistor", "touch", "rc", "rc-two", "blink-two", "output-pin"] },
+  { title: { ja: "はじめの一歩", en: "First steps" }, examples: ["led", "led-low", "led-three", "button", "encoder", "keys-adc", "key-matrix", "key-ghost", "key-diode", "pot", "pot-range", "thermistor", "touch", "rc", "rc-two", "blink-two", "output-pin"] },
   { title: { ja: "部品と通信する", en: "Talking to other parts" }, examples: ["uart", "i2c-pullup", "i2c-bus", "i2c-two", "spi", "spi-two", "sensor-pins", "one-wire", "auto-reset"] },
   { title: { ja: "電圧の違う相手とつなぐ", en: "Joining different voltages" }, examples: ["divider", "level-down", "zener", "i2c-shift"] },
   { title: { ja: "大きな電流を入り切りする", en: "Switching larger currents" }, examples: ["led-constant", "two-switches", "ir", "relay", "motor", "h-bridge", "h-bridge-12v", "h-bridge-sense", "gate-diode", "current-sense"] },

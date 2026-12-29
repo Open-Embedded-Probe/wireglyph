@@ -239,7 +239,7 @@ export function tangle(seed: number): string {
   for (let k = 1; k <= 3 + int(7); k++) {
     const kind = r(), a = any(), b = any([a]);
     if (kind < 0.3) { const up = r() < 0.3, q = r() < 0.5; lines.push(`${q ? "Q" : "M"}${k} ${a} ${b} ${r() < 0.2 ? any([a, b]) : up ? "VDD" : "GND"}${up ? (q ? " pnp" : " pmos") : ""}${word()}`); }
-    else if (kind < 0.34) lines.push(`VR${k} VDD ${a} GND 10k${word()}`);
+    else if (kind < 0.34) lines.push(`VR${k} ${kind < 0.32 ? "VDD" : b} ${a} ${kind < 0.33 ? "GND" : any([a, b])} 10k${word()}`);
     else { const [name, value] = of([["R", "4.7k"], ["R", "1k"], ["C", "100n"], ["L", "10u"], ["D", ""], ["LED", "2V"], ["SW", ""], ["LOAD", "10mA 3.3V"]]) as [string, string], to = r() < 0.55 ? b : of(["VDD", "VBUS", "GND", "GND"]); lines.push(`${name}${k} ${r() < 0.5 ? `${a} ${to}` : `${to} ${a}`} ${value}${word()}`); }
   }
   for (let k = int(4); k > 0; k--) lines.push(`pin ${of(["MCU", "MCU", "SENSOR"])}.P${k} ${any()} ${of(["input", "input", "output", "analog", "open-drain"])}`);

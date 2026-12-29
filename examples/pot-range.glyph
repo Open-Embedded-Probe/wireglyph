@@ -1,0 +1,27 @@
+title 調整できる範囲を絞る
+power VDD 3.3
+R1  VDD HI      10k
+VR1  HI REF LO  10k 50%
+R2  LO GND      10k
+part MCU  3.3V
+pin MCU.A0  REF  analog 12bit
+
+@show
+  slider VR1 0%..100%
+  slider R1 1k..47k
+  slider R2 1k..47k
+  wave HI REF LO
+  measure high REF
+  measure current VR1
+  note "ボリュームの両端に抵抗を付けると、端まで回しても電圧は VDD や GND まで届きません。3 つとも 10 kΩ なら、動く範囲は 1.1 V から 2.2 V の間です。"
+  note "同じ角度だけ回した時の電圧の変化は、抵抗がない時の 3 分の 1 になります。基準の電圧を細かく合わせたい時や、回しすぎても困らないようにしたい時に使います。"
+  note "R1 を大きくすると範囲の全体が下がり、R2 を大きくすると上がります。どちらも、大きくするほど範囲が狭くなります。"
+
+@style
+  lang ja
+
+@text en
+  title Narrowing the range of a knob
+  note "With a resistor at either end of the potentiometer, the voltage does not reach VDD or GND even when it is turned all the way. With 10 kΩ each it goes from 1.1 V to 2.2 V."
+  note "The same turn changes the voltage by a third of what it would without the resistors. This is for setting a reference finely, or where turning too far must do no harm."
+  note "A larger R1 moves the whole range down, a larger R2 moves it up. Either makes it narrower."

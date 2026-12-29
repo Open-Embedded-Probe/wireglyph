@@ -70,7 +70,7 @@ npm run compare     # compares the arithmetic with ngspice
 `npm test` looks at:
 
 - **The examples.** Each is drawn without a warning and is the same, to the letter, as the SVG in `examples/`. After changing how things are drawn, run `npm run examples` and look at the `git diff` before you commit.
-- **Random circuits.** [test/random.ts](../test/random.ts) makes a circuit from a number, always the same one from the same number. No words, lines or symbols may lie over each other ([test/clash.ts](../test/clash.ts)), and moving things with `@layout` must not change what is connected. When a new shape can be drawn, add it here too, with a stream of random numbers of its own so that the other circuits stay as they were.
+- **Random circuits.** [test/random.ts](../test/random.ts) makes a circuit from a number, always the same one from the same number. No words, lines or symbols may lie over each other ([test/clash.ts](../test/clash.ts)), and moving things with `@layout` must not change what is connected. When a new shape can be drawn, add it here too, with a stream of random numbers of its own so that the other circuits stay as they were. `tangle` puts anything on any net: nearly all of that has to be drawn, and rightly.
 - **The arithmetic**, against circuits whose answer is known from a formula.
 - **The READMEs.** Every line in their tables is understood without a warning, and every example is listed.
 

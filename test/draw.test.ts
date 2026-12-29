@@ -310,5 +310,19 @@ test("a potentiometer stands at the beginning of the line of its wiper, the high
     assert.equal(vr!.flip, flip); assert.ok(vr!.x < r!.x && vr!.y === l.rails.get("W"));
     for (let k = 0; k < l.wires.length; k++) assert.equal(connectionsHold(doc, { ...l, wires: l.wires.filter((_, i) => i !== k) }), false, `without wire ${k}`);
   }
-  for (const [text, told] of [["VR1 V W B 10k\nR1 B GND 1k", /its two ends on supplies/], ["VR1 V W GND", /from end to end/], ["VR1 V W GND 10k 120%", /from end to end/]] as const) assert.match(draw(`power V 5\n${text}`).diagnostics.at(-1)!.message, told, text);
+  for (const [text, told] of [["VR1 V GND W 10k\nR1 W GND 1k", /with its wiper on a net/], ["VR1 V W GND", /from end to end/], ["VR1 V W GND 10k 120%", /from end to end/]] as const) assert.match(draw(`power V 5\n${text}`).diagnostics.at(-1)!.message, told, text);
+});
+
+test("what goes on from an end of a potentiometer to a supply or to ground is in line with it; anything else is joined by its name", () => {
+  const text = "power V 5\nR1 V A 1k\nVR1 A W B 10k 40%\nR2 B GND 2.2k\npin U.A W analog", { doc, l, diagnostics } = laid(text), at = (ref: string) => l.elements.find((e) => e.el.ref === ref)!;
+  assert.deepEqual(diagnostics, []); assert.equal(l.aka.size, 0);
+  assert.ok(at("R1").y < at("VR1").y && at("VR1").y < at("R2").y && at("R1").x === at("VR1").x && at("R2").x === at("VR1").x);
+  for (let k = 0; k < l.wires.length; k++) assert.equal(connectionsHold(doc, { ...l, wires: l.wires.filter((_, i) => i !== k) }), false, `without wire ${k}`);
+  // the higher end is up, however it is written
+  const other = laid("power V 5\nR1 V A 1k\nVR1 GND W A 10k 40%\npin U.A W analog"), vr = other.l.elements.find((e) => e.el.ref === "VR1")!;
+  assert.ok(vr.flip && other.l.elements.find((e) => e.el.ref === "R1")!.y < vr.y);
+  for (const [more, names] of [["R1 V A 1k\nR3 A GND 1k\nVR1 A W GND 10k", 1], ["pin U.O A output\npin U.P B output\nVR1 A W B 10k", 2], ["C1 B GND 100n\nVR1 B W GND 10k", 1]] as const) {
+    const r = laid(`power V 5\n${more}\npin U.A W analog`);
+    assert.deepEqual(r.diagnostics, [], more); assert.equal(r.l.aka.size, names, more);
+  }
 });

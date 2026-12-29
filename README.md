@@ -204,7 +204,7 @@ The arithmetic is checked against the circuit simulator ngspice. With the same c
 
 For a circuit it cannot draw, WireGlyph gives an error with the reason rather than a wrong picture.
 
-- A potentiometer with an end that is on neither a supply nor GND
+- A potentiometer with its wiper on a supply or on GND
 - A transistor with its base or gate on a supply or on GND, except a MOSFET between two lines with its gate on a supply
 - A transistor with nothing on its emitter or source
 
@@ -226,6 +226,7 @@ Before a picture is given out, the connections are read back from the lines as d
 | Inside an output pin | [output-pin.glyph](examples/output-pin.glyph) | [SVG](examples/output-pin.en.svg) |
 | Voltage divider | [divider.glyph](examples/divider.glyph) | [SVG](examples/divider.en.svg) |
 | Position of a knob | [pot.glyph](examples/pot.glyph) | [SVG](examples/pot.en.svg) |
+| Narrowing the range of a knob | [pot-range.glyph](examples/pot-range.glyph) | [SVG](examples/pot-range.en.svg) |
 | Temperature with a thermistor | [thermistor.glyph](examples/thermistor.glyph) | [SVG](examples/thermistor.en.svg) |
 | Telling a touch | [touch.glyph](examples/touch.glyph) | [SVG](examples/touch.en.svg) |
 | RC filter that smooths PWM | [rc.glyph](examples/rc.glyph) | [SVG](examples/rc.en.svg) |

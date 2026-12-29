@@ -154,7 +154,7 @@ A voltage is told even if it is over for an instant. A current or heat is not to
   R1.label shift 0,1 # moves only the words
 ```
 
-Everything is placed for you; `@layout` is for the odd spot you want to change. Where something cannot be moved, a warning says so and the line is passed over.
+Everything is placed for you. Where a line parts, the way that goes on longest runs straight to the right and the others go down to lines of their own. `@layout` is for the odd spot you want to change. Where something cannot be moved, a warning says so and the line is passed over.
 
 ## Other languages: `@text`
 
@@ -202,10 +202,10 @@ The arithmetic is checked against the circuit simulator ngspice. With the same c
 
 For a circuit it cannot draw, WireGlyph gives an error with the reason rather than a wrong picture.
 
-- A net from which elements lead on to three or more nets that branch again. Any number of branches that go straight to a supply or to GND, such as a resistor and an LED, are fine
-- A transistor driving two or more others, but for both of a pair that stand one over the other, or transistors driving each other
+- Elements that lead round in a ring, back to the net they began at (side by side with another is fine)
+- Transistors driving each other
 - Two or more elements in series between two such pairs (an H-bridge; side by side is fine), pins at the ends of what is between them, or other parts of the circuit that go on from there, halves that are driven in different ways, or lower transistors that go to GND through a resistor each
-- A collector or a drain from which elements lead on two ways or more, or one with a pin on it as well
+- A line that parts, in the rows of a bridge or of a pair whose two transistors are driven apart
 - An element between two supplies
 - A potentiometer with an end that is on neither a supply nor GND
 
@@ -227,6 +227,7 @@ Before a picture is given out, the connections are read back from the lines as d
 | Temperature with a thermistor | [thermistor.glyph](examples/thermistor.glyph) | [SVG](examples/thermistor.en.svg) |
 | Telling a touch | [touch.glyph](examples/touch.glyph) | [SVG](examples/touch.en.svg) |
 | RC filter that smooths PWM | [rc.glyph](examples/rc.glyph) | [SVG](examples/rc.en.svg) |
+| Smoothing PWM twice | [rc-two.glyph](examples/rc-two.glyph) | [SVG](examples/rc-two.en.svg) |
 | UART | [uart.glyph](examples/uart.glyph) | [SVG](examples/uart.en.svg) |
 | Pull-up of I2C | [i2c-pullup.glyph](examples/i2c-pullup.glyph) | [SVG](examples/i2c-pullup.en.svg) |
 | I2C traffic | [i2c-bus.glyph](examples/i2c-bus.glyph) | [SVG](examples/i2c-bus.en.svg) |
@@ -239,6 +240,7 @@ Before a picture is given out, the connections are read back from the lines as d
 | 5 V signal into 3.3 V | [level-down.glyph](examples/level-down.glyph) | [SVG](examples/level-down.en.svg) |
 | Protecting a pin from a high voltage | [zener.glyph](examples/zener.glyph) | [SVG](examples/zener.en.svg) |
 | Constant current for LEDs | [led-constant.glyph](examples/led-constant.glyph) | [SVG](examples/led-constant.en.svg) |
+| Two loads switched by one pin | [two-switches.glyph](examples/two-switches.glyph) | [SVG](examples/two-switches.en.svg) |
 | LED of a remote control | [ir.glyph](examples/ir.glyph) | [SVG](examples/ir.en.svg) |
 | Relay | [relay.glyph](examples/relay.glyph) | [SVG](examples/relay.en.svg) |
 | Motor | [motor.glyph](examples/motor.glyph) | [SVG](examples/motor.en.svg) |
@@ -249,6 +251,7 @@ Before a picture is given out, the connections are read back from the lines as d
 | Measuring a current | [current-sense.glyph](examples/current-sense.glyph) | [SVG](examples/current-sense.en.svg) |
 | Switching 12 V | [high-side.glyph](examples/high-side.glyph) | [SVG](examples/high-side.en.svg) |
 | Switching a supply | [power-switch.glyph](examples/power-switch.glyph) | [SVG](examples/power-switch.en.svg) |
+| On by a button, off by the MCU itself | [soft-latch.glyph](examples/soft-latch.glyph) | [SVG](examples/soft-latch.en.svg) |
 | Changing between USB and a battery | [power-or.glyph](examples/power-or.glyph) | [SVG](examples/power-or.en.svg) |
 | A capacitor close to a part | [bypass.glyph](examples/bypass.glyph) | [SVG](examples/bypass.en.svg) |
 | Making 3.3 V from 5 V | [buck.glyph](examples/buck.glyph) | [SVG](examples/buck.en.svg) |

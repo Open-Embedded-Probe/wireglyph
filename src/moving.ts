@@ -70,14 +70,17 @@ export function momentOf(doc: Doc, l: Layout, run: Run, t: number, values: Reado
   }
   const most = Math.max(0, ...peaks.values()), quiet = (id: string) => Math.max((peaks.get(id) ?? most) * 0.02, most * 1e-4, 1e-9);
   const unit = most >= 1e-4 ? { by: 1e3, name: "mA" } : { by: 1e6, name: "µA" };
-  const ampText = (i: number, flows: boolean) => `${flows ? fixed(i * unit.by, i * unit.by < 10 ? 2 : 1) : L("none")} ${unit.name}`;
+  const ampText = (i: number, flows: boolean) => flows && unit.by === 1e3 && i < 9.95e-6 ? `${fixed(i * 1e6, 1)} µA` : `${flows ? fixed(i * unit.by, i * unit.by < 10 ? 2 : 1) : L("none")} ${unit.name}`;
   const amps = (id: string) => valueAt(run, run.i.get(id)!, t), flows = (i: number, id: string) => Math.abs(i) > quiet(id);
   const broken = new Set(overs(doc, run).filter((o) => o.from <= t).map((o) => o.id)), marks: string[] = [];
   const valueAtNet = (net: string) => (net === GND ? 0 : valueAt(run, run.v.get(net)!, t));
   const paths: string[] = [], live: string[] = [], along = new Map<string, [number, number][]>(), faint = new Map<string, number>();
-  const into = (net: string, x: number, i: number, id: string) => {
+  // what is on the line of a branch comes down to it, or goes up from it, where that leaves the line of its net
+  const branches = new Map(l.offs.map((o) => [o, [] as [number, number][]]));
+  const into = (net: string, x: number, i: number, id: string, y?: number) => {
     if (!l.rails.has(net)) return;
-    along.set(net, [...(along.get(net) ?? []), [x, i]]);
+    const off = l.offs.find((o) => o.net === net && o.to === y);
+    if (off) branches.get(off)!.push([x, i]); else along.set(net, [...(along.get(net) ?? []), [x, i]]);
     faint.set(net, Math.min(faint.get(net) ?? Infinity, quiet(id)));
   };
   for (const p of l.elements) {
@@ -94,11 +97,11 @@ export function momentOf(doc: Doc, l: Layout, run: Run, t: number, values: Reado
       if (!on || diode) offs.add(p.el.ref);
       if (!p.vertical) {
         const side = p.flip ? 1 : -1; // of its drain
-        into(from, p.x + side * 30, -c, p.el.ref); into(to, p.x - side * 30, c, p.el.ref);
+        into(from, p.x + side * 30, -c, p.el.ref, p.y); into(to, p.x - side * 30, c, p.el.ref, p.y);
         if (flows(c, p.el.ref)) paths.push(flow(`M${p.x - 30} ${p.y}H${p.x - (diode ? 20 : 11)}V${p.y + (diode ? 17 : -10)}H${p.x + (diode ? 20 : 11)}V${p.y}H${p.x + 30}`), head(p.x - side * Math.sign(c) * 40, p.y, -side * Math.sign(c), 0));
         continue;
       }
-      into(p.el.nets[0], p.x, -c, p.el.ref); into(p.el.nets[1], x(30), -b, p.el.ref + "/B"); into(p.el.nets[2]!, p.x, c + b, p.el.ref);
+      into(p.el.nets[0], p.x, -c, p.el.ref); into(p.el.nets[1], x(30), -b, p.el.ref + "/B", p.y); into(p.el.nets[2]!, p.x, c + b, p.el.ref);
       if (flows(b, p.el.ref + "/B")) paths.push(flow(`M${x(30)} ${p.y}H${x(12)}`));
       if (flows(c, p.el.ref)) paths.push(flow(p.el.kind === "Q" ? `M${p.x} ${p.span[0]}V${y(-18)}L${x(12)} ${y(-7)}V${y(7)}L${p.x} ${y(18)}V${p.span[1]}` : `M${p.x} ${p.span[0]}V${y(-11)}H${x(10)}V${y(11)}H${p.x}V${p.span[1]}`), head(p.x, p.arrow, 0, Math.sign(c) * (p.flip ? -1 : 1)));
       continue;
@@ -114,7 +117,8 @@ export function momentOf(doc: Doc, l: Layout, run: Run, t: number, values: Reado
     }
     const i = amps(p.el.ref), down = p.flip ? -i : i; // from its upper or left end to the other
     const [x1, x2] = p.vertical ? [p.x, p.x] : p.round ? [p.round.x1, p.round.x2] : [p.x - 30, p.x + 30];
-    into(p.el.nets[0], p.flip ? x2 : x1, -i, p.el.ref); into(p.el.nets[1], p.flip ? x1 : x2, i, p.el.ref);
+    const line = p.vertical ? undefined : p.round?.y ?? p.y;
+    into(p.el.nets[0], p.flip ? x2 : x1, -i, p.el.ref, line); into(p.el.nets[1], p.flip ? x1 : x2, i, p.el.ref, line);
     if (flows(i, p.el.ref)) {
       if (!p.vertical) paths.push(flow(p.round ? `M${x1} ${p.round.y}V${p.y}H${x2}V${p.round.y}` : `M${x1} ${p.y}H${x2}`), head(p.x + (down > 0 ? 40 : -40), p.y, Math.sign(down), 0));
       else paths.push(flow(`M${p.x} ${p.span[0]}V${p.span[1]}`), head(p.x, p.arrow, 0, Math.sign(down)));
@@ -135,7 +139,7 @@ export function momentOf(doc: Doc, l: Layout, run: Run, t: number, values: Reado
     if (b.pin.kind === "input") { live.push(text({ ...b.states[0]!, text: reads(run, b.pin.net).findLast((e) => e[0] <= t)![1] ? "High" : "Low" })); continue; }
     const i = amps(id), on = isOn(run.drives.get(id), t), free = isOn(run.frees.get(id), t);
     if (free) loose.add(id);
-    into(b.pin.net, b.via?.x ?? b.edge, i, id);
+    into(b.pin.net, b.via?.x ?? b.edge, i, id, b.via?.y ?? at);
     (on ? ons : offs).add(id);
     live.push(text({ ...b.states[0]!, text: free ? L("loose") : on ? "High" : "Low" }), ...(b.states[1] ? [text({ ...b.states[1], text: on ? L("on") : L("off") })] : []));
     if (!flows(i, id)) continue;
@@ -143,12 +147,22 @@ export function momentOf(doc: Doc, l: Layout, run: Run, t: number, values: Reado
     if (b.pin.kind === "output") paths.push(flow(`M${x(0)} ${at}H${x(58)}`), head(x(30), at, -b.dir * Math.sign(i), 0));
     else paths.push(flow(`M${x(0)} ${at}H${x(50)}V${at + 26}H${x(69)}V${at + 58}H${x(50)}V${at + 90}`), head(x(50), at + 76, 0, -Math.sign(i)));
   }
+  const lineOf = (net: string, all: [number, number][], y: number) => {
+    all.sort((a, b) => a[0] - b[0]);
+    let sum = 0;
+    all.forEach(([x, i], k) => { sum += i; const to = all[k + 1]?.[0]; if (to !== undefined && to > x && Math.abs(sum) > faint.get(net)!) paths.push(flow(`M${x} ${y}H${to}`)); });
+  };
+  for (const [o, own] of branches) {
+    const all = own.reduce((s, p) => s + p[1], 0);
+    if (!own.length) continue;
+    along.set(o.net, [...(along.get(o.net) ?? []), [o.x, all]]);
+    if (Math.abs(all) > faint.get(o.net)!) paths.push(flow(`M${o.x} ${o.y}V${o.to}`));
+    lineOf(o.net, [[o.x, -all], ...own], o.to);
+  }
   for (const [net, all] of along) {
     const port = l.ports.find((p) => p.net === net);
     if (port && run.drives.has(net)) all.push([port.x, -all.reduce((s, p) => s + p[1], 0)]);
-    all.sort((a, b) => a[0] - b[0]);
-    let sum = 0;
-    all.forEach(([x, i], k) => { sum += i; const to = all[k + 1]?.[0]; if (to !== undefined && to > x && Math.abs(sum) > faint.get(net)!) paths.push(flow(`M${x} ${l.rails.get(net)}H${to}`)); });
+    lineOf(net, all, l.rails.get(net)!);
   }
   const shown = new Map(doc.elements.filter((e) => values.has(e.ref)).map((e) => [e.ref, showOf(e.kind, values.get(e.ref)!, e.ohms, e.amps, e.volts)]));
   // the arrows over all the lines: a line that is not to be seen through would cover them

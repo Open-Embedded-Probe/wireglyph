@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1162" height="418" viewBox="-198 -70 1162 418" role="img" lang="ja">
+<title>ボタンで電源を入れ、マイコンが自分で切る</title>
+<desc>R1 100 kΩ: VBAT - GATE; SW1 電源ボタン: GATE - GND; R2 10 kΩ: KEEP - BASE; R3 100 kΩ マイコンが止まっている間はオフに保つ: BASE - GND; Q1 hFE 200: GATE - BASE - GND; M1 Vth 1 V 50 mΩ: VDD - GATE - VBAT; LOAD1 20 mA (3 V) マイコンと周辺: VDD - GND; MCU.KEEP (output): KEEP</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env{stroke:#6a7280}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env{stroke:#93a0b3}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="-198" y="-70" width="1162" height="418"/>
+<linearGradient id="MCU-fill" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="MCU-line" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M-170 110H-8A8 8 0 0 1 0 118V242A8 8 0 0 1 -8 250H-170" fill="url(#MCU-fill)" stroke="url(#MCU-line)" stroke-width="1.5"/>
+<g id="MCU"><title>MCU</title>
+  <g id="MCU.KEEP"><title>MCU.KEEP</title>
+  <path class="w" d="M0 180H-58"/>
+  <path class="s" d="M-84 165V195L-58 180Z"/>
+  <path class="a" d="M-84 180H-136"/>
+</g>
+  <text x="-14" y="135" text-anchor="end"><tspan class="id">MCU</tspan><tspan class="v" dx="6">3 V</tspan></text>
+  <text class="pin" x="-10" y="171" text-anchor="end">KEEP</text>
+</g>
+<g id="net-KEEP"><title>KEEP</title>
+  <path class="w" d="M0 180H80"/>
+</g>
+<g id="net-GATE"><title>GATE</title>
+  <path class="w" d="M500 110V150M500 110H780"/>
+  <path class="w" d="M500 75V110"/>
+  <path class="w" d="M700 110V170"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M500 210V270"/>
+  <path class="w" d="M700 230V270"/>
+  <path class="w" d="M810 275V310"/>
+  <path class="w" d="M220 255V270"/>
+</g>
+<g id="net-VBAT"><title>VBAT</title>
+  <path class="w" d="M810 80V20"/>
+  <path class="w" d="M500 -20V15"/>
+</g>
+<g id="net-VDD"><title>VDD</title>
+  <path class="w" d="M810 180V140"/>
+  <path class="w" d="M810 180V215"/>
+</g>
+<g id="net-BASE"><title>BASE</title>
+  <path class="w" d="M140 180H470"/>
+  <path class="w" d="M220 180V195"/>
+</g>
+<path class="s" d="M489 270H511M493 275H507M497 280H503"/>
+<path class="s" d="M488 -20H512"/>
+<text x="500" y="-30" text-anchor="middle"><tspan class="id">VBAT</tspan><tspan class="v" dx="6">3 V</tspan></text>
+<path class="s" d="M689 270H711M693 275H707M697 280H703"/>
+<path class="s" d="M798 20H822"/>
+<text x="810" y="10" text-anchor="middle"><tspan class="id">VBAT</tspan><tspan class="v" dx="6">3 V</tspan></text>
+<path class="s" d="M799 310H821M803 315H817M807 320H813"/>
+<path class="s" d="M209 270H231M213 275H227M217 280H223"/>
+<g id="R2"><title>R2</title>
+  <g transform="translate(110 180) rotate(-90)"><path class="s" d="M0 -30L9 -25L-9 -15L9 -5L-9 5L9 15L-9 25L0 30"/></g>
+  <text x="110" y="160" text-anchor="middle"><tspan class="id">R2</tspan><tspan class="v" dx="6">10 kΩ</tspan></text>
+</g>
+<g id="Q1"><title>Q1</title>
+  <g transform="translate(500 180)"><circle class="env" cx="-8" cy="0" r="21"/><path class="w" d="M-30 0H-12"/><path class="s" d="M-12 -14V14M-12 -7L0 -18V-30M-12 7L0 18V30"/><path class="si" d="M-.5 17.5L-9.1 15L-3.7 9.2Z"/></g>
+  <text class="id" x="516" y="176" text-anchor="start">Q1</text>
+  <text class="v" x="516" y="195" text-anchor="start">hFE 200</text>
+</g>
+<g id="R1"><title>R1</title>
+  <g transform="translate(500 45)"><path class="s" d="M0 -30L9 -25L-9 -15L9 -5L-9 5L9 15L-9 25L0 30"/></g>
+  <text class="id" x="520" y="41" text-anchor="start">R1</text>
+  <text class="v" x="520" y="60" text-anchor="start">100 kΩ</text>
+</g>
+<g id="SW1"><title>SW1</title>
+  <g transform="translate(700 200)"><path class="w" d="M0 -30V-18M0 18V30"/><path class="s" d="M-14 -20V20M-14 0H-28M-28 -8V8"/><circle class="s" cy="-14" r="4"/><circle class="s" cy="14" r="4"/></g>
+  <text class="id" x="658" y="196" text-anchor="end">SW1</text>
+  <text class="n" x="658" y="214" text-anchor="end">電源ボタン</text>
+</g>
+<g id="M1"><title>M1</title>
+  <g transform="translate(810 110) scale(1 -1)"><circle class="env" cx="-8" cy="0" r="21"/><path class="w" d="M-30 0H-17"/><path class="s" d="M-17 -13V13M-11 -17V-7M-11 -4V4M-11 7V17M-11 -12H0V-30M-11 12H0V30M0 12V0H-11"/><path class="si" d="M-1 0L-8 -4V4Z"/></g>
+  <text class="id" x="826" y="106" text-anchor="start">M1</text>
+  <text class="v" x="826" y="125" text-anchor="start">Vth 1 V 50 mΩ</text>
+</g>
+<g id="LOAD1"><title>LOAD1</title>
+  <g transform="translate(810 245)"><path class="w" d="M0 -30V-16M0 16V30"/><path class="s load" d="M-25 -16H25V16H-25Z"/></g>
+  <text class="n" x="810" y="249.5" text-anchor="middle">負荷</text>
+  <text class="id" x="842" y="241" text-anchor="start">LOAD1</text>
+  <text class="v" x="842" y="260" text-anchor="start">20 mA (3 V)</text>
+  <text class="n" x="842" y="279" text-anchor="start">マイコンと周辺</text>
+</g>
+<g id="R3"><title>R3</title>
+  <g transform="translate(220 225)"><path class="s" d="M0 -30L9 -25L-9 -15L9 -5L-9 5L9 15L-9 25L0 30"/></g>
+  <text class="id" x="240" y="221" text-anchor="start">R3</text>
+  <text class="v" x="240" y="240" text-anchor="start">100 kΩ</text>
+  <text class="n" x="240" y="259" text-anchor="start">マイコンが止まっている間はオフに保つ</text>
+</g>
+<circle class="dot" cx="500" cy="110" r="3.6"/>
+<circle class="dot" cx="700" cy="110" r="3.6"/>
+<circle class="dot" cx="220" cy="180" r="3.6"/>
+<text class="net" x="40" y="171" text-anchor="middle">KEEP</text>
+<text class="net" x="822" y="196" text-anchor="start">VDD</text>
+<text class="net" x="600" y="101" text-anchor="middle">GATE</text>
+<text class="net" x="345" y="171" text-anchor="middle">BASE</text>
+</svg>

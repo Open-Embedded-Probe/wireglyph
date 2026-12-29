@@ -182,6 +182,34 @@ export function circuit(seed: number, shifts: boolean): string {
     else if (to === 3) { pins.push(`pin SENSOR.P${pins.length} ${at} analog`, `pin THIRD.P${pins.length + 1} ${at} input`); }
     else { const q = `Q${refs.length + 2000}`; refs.push(q); lines.push(`${q} CP ${at} GND`); put("LOAD", "VBUS CP 100mA 5V"); }
   }
+  // and lines that part again and again: over elements, to pins and to transistors, from a pin or from a collector
+  const q = numbers(seed + 6e6), max = (n: number) => Math.floor(q() * n), pick = <T,>(a: T[]) => a[max(a.length)]!;
+  if (q() < 0.35) {
+    let left = 3 + max(6), n = 0; // so many branches
+    const put = (kind: string, rest: string) => { const ref = kind + (refs.length + 3000); refs.push(ref); lines.push(`${ref} ${rest}${pick(["", "", ' "a longer note"', " assumed"])}`); };
+    const value: Record<string, string> = { R: "4.7k", C: "100n", L: "10u", LED: "2V", LOAD: "10mA 3.3V", D: "", SW: "" };
+    const some2 = (kinds: string[], a: string, b: string) => { const kind = pick(kinds); put(kind, `${q() < 0.5 ? `${a} ${b}` : `${b} ${a}`} ${value[kind]}`); };
+    const drive = (base: string, deep: number) => {
+      const high = q() < 0.3, kind = pick(["Q", "M"]), c = `CT${n++}`, e = q() < 0.2 ? `ET${n++}` : high ? "VDD" : "GND", loads = 1 + max(2);
+      put(kind, `${c} ${base} ${e}${high ? (kind === "Q" ? " pnp" : " pmos") : ""}`);
+      if (e.startsWith("ET")) { some2(["R"], e, high ? "VDD" : "GND"); if (q() < 0.4) pins.push(`pin SENSOR.P${pins.length} ${e} analog`); else if (!high && q() < 0.4) grow(e, 3); }
+      for (let k = loads; k > 0; k--) some2(["R", "LED", "LOAD"], high ? "GND" : "VBUS", c);
+      if (deep < 3 && q() < 0.4) grow(c, deep + 1);
+    };
+    const grow = (net: string, deep: number) => {
+      for (let k = max(3); k > 0; k--) some2(["R", "C", "LED"], net, pick(["GND", "GND", "VDD"]));
+      const ways = Math.min(left, max(4));
+      left -= ways;
+      for (let k = 0; k < ways; k++) {
+        const to = q();
+        if (to < 0.25) pins.push(`pin ${pick(["MCU", "SENSOR", "THIRD"])}.P${pins.length} ${net} ${pick(["input", "analog"])}`);
+        else if (to < 0.45) drive(net, deep);
+        else { const far = `${pick(["T", "LONG_BRANCH", "信号"])}_${n++}`; some2(["R", "L", "D", "SW", "LED"], net, far); if (q() < 0.15) some2(["R", "C"], net, far); if (deep < 4) grow(far, deep + 1); }
+      }
+    };
+    if (q() < 0.6) { pins.push(`pin MCU.P${pins.length} TREE output`); grow("TREE", 0); }
+    else { some2(["R"], "TB", "TIN"); pins.push(`pin MCU.P${pins.length} TIN output`); put("Q", "TREE TB GND"); some2(["R"], "VDD", "TREE"); grow("TREE", 0); }
+  }
   for (let k = int(2); k > 0; k--) add(["C"], "VDD", "GND");
   for (const part of ["MCU", "SENSOR", "THIRD", "FOURTH", "MODULE"]) if (r() < 0.2) for (let k = 1 + int(3); k > 0; k--) pin(part, of(["VDD", "GND", "VBUS"]), ["power", "power", "input"]);
   lines.push(...pins);

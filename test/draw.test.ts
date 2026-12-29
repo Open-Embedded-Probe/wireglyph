@@ -4,7 +4,9 @@ import { test } from "node:test";
 import { connectionsHold } from "../src/check.ts";
 import { draw } from "../src/index.ts";
 import { layout } from "../src/layout.ts";
+import { momentOf } from "../src/moving.ts";
 import { parse } from "../src/parse.ts";
+import { simulate } from "../src/sim.ts";
 
 const examples = readdirSync("examples").filter((f) => f.endsWith(".glyph"));
 const laid = (text: string) => { const doc = parse(text), r = layout(doc); return { doc, l: r.layout!, diagnostics: [...doc.diagnostics, ...r.diagnostics] }; };
@@ -41,11 +43,49 @@ test("a shift moves what it names; one too far stops, told", () => {
 });
 
 test("what cannot be drawn yet is told, not drawn wrong", () => {
-  for (const text of ["power V 5\nM1 A V B\nM2 A V B", "power V 5\nQ1 A B GND\nQ2 B A GND\nR1 V A 1k\nR2 V B 1k", "power V 5\nQ1 A B GND\nQ2 C A GND\nQ3 D A GND\nR1 V A 1k\nport B", "power V 5\nQ1 A B GND\nQ2 C A GND\nR1 V A 1k\nport B\npin U.A A input", "R1 A B 1k\nR2 B C 1k\nR3 C A 1k", "R1 A B 1k\nR2 B C 1k\nR3 B D 1k", "R1 A B 1k\nR2 B C 1k\npin U.B B output", "", "power V 5\nQ1 V B GND\nR1 A B 1k", "power V 5\nQ1 C B E\nR1 V C 1k", "power V 5\nM1 V G A\nM2 A H GND\nport G\nport H", "power V 5\nQ1 A B E\nR1 V A 1k\nR2 E B 1k\nport B", "power V 5\nQ1 A B E\nR1 V A 1k\nR2 E GND 1k\npin U.A A input\npin U.E E input\nport B", "power V 5\nQ1 A V B\nR1 V A 1k", "power V 5\nQ1 A B GND\nR1 A D 1k\nR2 A E 1k\nC1 D GND 1n\nR4 D V 1k\nC2 E GND 1n\nR5 E V 1k\nport B", "power V 5\nQ1 A B GND\nR1 A N 1k\nR2 N V 1k\nQ2 D E GND\nR3 D N 1k\nport B\nport E", "power V 5\nR1 A B 1k\nQ1 C B GND\nR2 V C 1k\npin U.A C input\npin W.A C input"]) {
+  for (const text of ["power V 5\nM1 A V B\nM2 A V B", "power V 5\nQ1 A B GND\nQ2 B A GND\nR1 V A 1k\nR2 V B 1k", "R1 A B 1k\nR2 B C 1k\nR3 C A 1k", "", "power V 5\nQ1 V B GND\nR1 A B 1k", "power V 5\nQ1 C B E\nR1 V C 1k", "power V 5\nM1 V G A\nM2 A H GND\nport G\nport H", "power V 5\nQ1 A B E\nR1 V A 1k\nR2 E B 1k\nport B", "power V 5\nQ1 A V B\nR1 V A 1k", "power V 5\nQ1 A B GND\nR1 A N 1k\nR2 N V 1k\nQ2 D E GND\nR3 D N 1k\nport B\nport E"]) {
     const { svg, diagnostics } = draw(text);
     assert.equal(svg, null, text);
     assert.equal(diagnostics.at(-1)!.severity, "error");
   }
+});
+
+test("a line that goes on more ways than one parts: what is on it from there is under it, on a line of its own", () => {
+  for (const [text, offs] of [
+    ["power V 5\nQ1 A B GND\nQ2 C A GND\nQ3 D A GND\nR1 V A 1k\nport B", 1],
+    ["power V 5\nQ1 A B GND\nQ2 C A GND\nR1 V A 1k\nport B\npin U.A A input", 1],
+    ["R1 A B 1k\nR2 B C 1k\nR3 B D 1k", 1],
+    ["R1 A B 1k\nR2 B C 1k\npin U.B B output", 1],
+    ["power V 5\nQ1 A B E\nR1 V A 1k\nR2 E GND 1k\npin U.A A input\npin U.E E input\nport B", 1],
+    ["power V 5\nQ1 A B GND\nR1 A D 1k\nR2 A E 1k\nC1 D GND 1n\nR4 D V 1k\nC2 E GND 1n\nR5 E V 1k\nport B", 1],
+    ["power V 5\nR1 A B 1k\nQ1 C B GND\nR2 V C 1k\npin U.A C input\npin W.A C input", 1],
+    // one pin for two transistors, a transistor for two more, and branches of a branch
+    ["power V 5\npin U.O IN output\nR1 IN B 1k\nR2 IN C 1k\nQ1 X B GND\nQ2 Y C GND\nLOAD1 V X 5V 50mA\nLOAD2 V Y 5V 50mA", 1],
+    ["power V 5\nport B\nQ1 A B GND\nR1 V A 1k\nR2 A C 1k\nR3 A D 1k\nQ2 X C GND\nQ3 Y D GND\nLOAD1 V X 5V 50mA\nLOAD2 V Y 5V 50mA\npin U.I A input", 2],
+    ["pin U.O A output\nR1 A B 1k\nR2 B C 1k\nR3 B D 1k\nR4 D E 1k\nR5 D F 1k\npin U.X C input\npin U.Y E input\npin U.Z F input", 2],
+    ["power V 5\nQ1 V B E\nR1 E GND 1k\nR2 E C 100\nQ2 X C GND\nLOAD1 V X 5V 50mA\npin U.O B output", 1],
+  ] as const) {
+    const { doc, l, diagnostics } = laid(text);
+    assert.deepEqual(diagnostics, [], text);
+    assert.equal(l.offs.length, offs, text);
+    assert.equal(l.elements.length, doc.elements.length, text);
+    for (const o of l.offs) {
+      assert.ok(o.to > o.y, text);
+      const down = l.wires.find((w) => w.net === o.net && w.x1 === o.x && w.x2 === o.x && w.y2 === o.to)!;
+      assert.equal(connectionsHold(doc, { ...l, wires: l.wires.filter((w) => w !== down) }), false, text);
+    }
+  }
+  // what is on a branch is right of where it goes down, and another below it passes left of it
+  const { l } = laid("pin U.O A output\nR1 A B 1k\nR2 A C 1k\nR3 A D 1k\nR4 A E 1k\npin U.B B input\npin U.C C input\npin U.D D input\npin U.E E input"), downs = l.offs.toSorted((a, b) => a.to - b.to);
+  assert.equal(downs.length, 3);
+  for (const [k, o] of downs.entries()) for (const below of downs.slice(k + 1)) assert.ok(below.x < o.x);
+});
+
+test("the current of a branch goes down to it, and what comes to the parting is what leaves it", () => {
+  const doc = parse("power V 5\npin U.O A output\nR1 A GND 1k\nR2 A B 1k\nR3 A C 1k\nR4 B GND 1k\npin U.I B input\nR5 C GND 1k\nQ1 X C GND\nR6 V X 1k\n@drive\ntime 1m\nU.O on 0..1m"), { layout: l } = layout(doc, true), run = simulate(doc), o = l!.offs.find((o) => o.net === "A")!;
+  const { flows } = momentOf(doc, l!, run, 0.5e-3);
+  assert.ok(flows.some((f) => f.includes(`M${o.x} ${o.y}V${o.to}`)));
+  assert.ok(flows.some((f) => f.includes(`M${o.x} ${o.to}H`)));
 });
 
 test("chains from a line with no other way on stand on it or hang from it, and leave the row to the rest", () => {

@@ -1,0 +1,37 @@
+title 1 つの端子で 2 つを同時に入り切りする
+power V5 5
+R1  OUT B1     1k
+Q1  C1 B1 GND  100
+LOAD1  V5 C1   200mA 5V "ヒーター"
+R2  OUT B2     4.7k
+Q2  C2 B2 GND  100
+LED1  V5 A2    2V 20mA
+R3  A2 C2      150
+part MCU  3.3V max High 20mA
+pin MCU.OUT  OUT  output
+
+@drive
+  time 3m
+  MCU.OUT on 0.5m..2m
+
+@show
+  slider R1 100..10k
+  slider R2 100..47k
+  wave OUT LOAD1 LED1
+  at 1m
+  measure current LOAD1 min 180m
+  measure current LED1 max 20m
+  measure current MCU.OUT max 20m
+  note "端子の電流は、R1 と R2 の 2 つに分かれて流れます。端子から出るのはその合計なので、つなぐ数を増やすほど端子の負担が増えます。"
+  note "ベースの抵抗は、トランジスターごとに 1 つずつ付けます。ベースどうしを直接つないで抵抗を 1 つで済ませると、ベース電圧がわずかに低い方へ電流がかたより、もう一方が十分にオンになりません。"
+  note "ベース電流は、流したい電流に合わせて決めます。200 mA を流す Q1 には多めに、20 mA で済む Q2 には少なめにします。"
+
+@style
+  lang ja
+
+@text en
+  title Two loads switched by one pin
+  LOAD1 "heater"
+  note "The current of the pin parts into R1 and R2. What the pin gives is the sum of both: the more there is on it, the more it has to give."
+  note "Each transistor has a base resistor of its own. With the bases joined and only one resistor, the current would lean to the one whose base voltage happens to be a little lower, and the other would not turn on fully."
+  note "The base current goes by the current to be switched: more for Q1 with its 200 mA, less for Q2, which needs 20 mA only."

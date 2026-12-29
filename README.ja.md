@@ -157,7 +157,7 @@ pin MCU.IN  BTN  input
   R1.label shift 0,1 # 文字だけを動かす
 ```
 
-部品は自動で並びます。`@layout` は、気になる所だけを直すためのものです。動かせない所を指定すると、警告が出て、その行は使われません。
+部品は自動で並びます。線がいくつかの先へ分かれる時は、いちばん長く続く先がまっすぐ右へ進み、ほかは下の段に描きます。`@layout` は、気になる所だけを直すためのものです。動かせない所を指定すると、警告が出て、その行は使われません。
 
 ## ほかの言語 `@text`
 
@@ -205,10 +205,10 @@ pin MCU.IN  BTN  input
 
 描けない回路では、違う図を出す代わりに、エラーで理由を伝えます。
 
-- 1 本の線が部品を通って 3 つ以上の先へ分かれ、その先でさらに分かれるもの。電源か GND へまっすぐ進むだけの枝（抵抗と LED など）は、何本でも描けます
-- 1 つのトランジスターで 2 つ以上のトランジスターを動かす回路（上下の組の両方なら描けます）、互いに動かし合う回路
+- 部品を通って進むと元の線に戻ってくる、輪になったつながり（1 つの部品と並べて置いたものは描けます）
+- 互いに動かし合うトランジスター
 - 上下の組 2 つの間（H ブリッジ）に、部品を直列に 2 つ以上置いたもの（並べて置くなら描けます）。その両端に端子をつないだもの、両端から別の回路へ続くもの。左右で動かし方が違うもの。下側の 2 つがそれぞれ別の抵抗で GND につながるもの
-- コレクターやドレインから、部品を通って 2 つ以上の先へ分かれるもの。その線に端子もつないだもの
+- H ブリッジや、上下を別々の線で動かす組から、さらに枝が分かれるもの
 - 2 つの電源の間に置いた部品
 - 両端のどちらかが電源でも GND でもないボリューム
 
@@ -230,6 +230,7 @@ pin MCU.IN  BTN  input
 | サーミスターで温度を読む | [thermistor.glyph](examples/thermistor.glyph) | [SVG](examples/thermistor.svg) |
 | 指で触れたことを読む | [touch.glyph](examples/touch.glyph) | [SVG](examples/touch.svg) |
 | PWM をならす RC フィルター | [rc.glyph](examples/rc.glyph) | [SVG](examples/rc.svg) |
+| PWM を 2 段でならす | [rc-two.glyph](examples/rc-two.glyph) | [SVG](examples/rc-two.svg) |
 | UART | [uart.glyph](examples/uart.glyph) | [SVG](examples/uart.svg) |
 | I2C のプルアップ | [i2c-pullup.glyph](examples/i2c-pullup.glyph) | [SVG](examples/i2c-pullup.svg) |
 | I2C の通信 | [i2c-bus.glyph](examples/i2c-bus.glyph) | [SVG](examples/i2c-bus.svg) |
@@ -242,6 +243,7 @@ pin MCU.IN  BTN  input
 | 5 V の信号を 3.3 V で受ける | [level-down.glyph](examples/level-down.glyph) | [SVG](examples/level-down.svg) |
 | 端子を高い電圧から守る | [zener.glyph](examples/zener.glyph) | [SVG](examples/zener.svg) |
 | LED の電流を一定に | [led-constant.glyph](examples/led-constant.glyph) | [SVG](examples/led-constant.svg) |
+| 1 つの端子で 2 つを入り切り | [two-switches.glyph](examples/two-switches.glyph) | [SVG](examples/two-switches.svg) |
 | 赤外線リモコンの LED | [ir.glyph](examples/ir.glyph) | [SVG](examples/ir.svg) |
 | リレー | [relay.glyph](examples/relay.glyph) | [SVG](examples/relay.svg) |
 | モーター | [motor.glyph](examples/motor.glyph) | [SVG](examples/motor.svg) |
@@ -252,6 +254,7 @@ pin MCU.IN  BTN  input
 | 電流を測る | [current-sense.glyph](examples/current-sense.glyph) | [SVG](examples/current-sense.svg) |
 | 12 V の入り切り | [high-side.glyph](examples/high-side.glyph) | [SVG](examples/high-side.svg) |
 | 電源のスイッチ | [power-switch.glyph](examples/power-switch.glyph) | [SVG](examples/power-switch.svg) |
+| ボタンで入れ、自分で切る電源 | [soft-latch.glyph](examples/soft-latch.glyph) | [SVG](examples/soft-latch.svg) |
 | USB と電池の切り替え | [power-or.glyph](examples/power-or.glyph) | [SVG](examples/power-or.svg) |
 | 部品のそばのコンデンサー | [bypass.glyph](examples/bypass.glyph) | [SVG](examples/bypass.svg) |
 | 5 V から 3.3 V を作る | [buck.glyph](examples/buck.glyph) | [SVG](examples/buck.svg) |

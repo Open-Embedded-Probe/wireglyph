@@ -1,0 +1,38 @@
+title PWM をなめらかにする：1 段と 2 段の違い
+R1  PWM ONE  1k
+C1  ONE GND  1u
+R2  ONE TWO  10k
+C2  TWO GND  100n
+part MCU  3.3V
+pin MCU.PWM  PWM  output
+pin MCU.A0   ONE  analog 12bit
+pin MCU.A1   TWO  analog 12bit
+
+@drive
+  time 12m
+  MCU.PWM on 0.05m..0.1m every 0.1m times 120
+
+@show
+  slider R1 100..10k
+  slider R2 1k..100k
+  slider C2 10n..1u
+  wave ONE TWO
+  zoom 0..4m "上がっていく所"
+  zoom 10m..10.5m "揺れの 1 回ずつ"
+  at 10.1m "揺れの 1 回ずつ"
+  measure swing ONE 10m..12m max 0.1
+  measure swing TWO 10m..12m max 0.005
+  note "C1 の電圧には、PWM の 1 回ごとの揺れがまだ残っています。それを R2 と C2 でもう一度ならすと、揺れは 20 分の 1 以下になります。"
+  note "同じだけ揺れを減らすのを 1 段でやろうとすると、R1 か C1 を20 倍以上にしなければならず、落ち着くまでの時間も20 倍以上になります。2 段なら、少し遅くなるだけで済みます。"
+  note "R2 は R1 の 10 倍くらいにします。小さくすると、2 段目が 1 段目から電流を取りすぎて、立ち上がりが遅くなります。"
+
+@style
+  lang ja
+
+@text en
+  title Smoothing PWM: once or twice
+  zoom "climbing"
+  zoom "each swing"
+  note "The voltage of C1 still swings with each pulse of the PWM. Smoothed once more by R2 and C2, the swing gets more than 20 times smaller."
+  note "To make the swing that small with one stage, R1 or C1 would have to be more than 20 times larger, and it would take that much longer to settle. With two stages it only gets a little slower."
+  note "Make R2 about ten times R1. If it is smaller, the second stage takes too much current from the first, and both climb more slowly."

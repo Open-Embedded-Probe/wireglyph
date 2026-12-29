@@ -1,0 +1,41 @@
+title ボタンで電源を入れ、マイコンが自分で切る
+power VBAT 3
+R1  VBAT GATE      100k
+SW1  GATE GND      "電源ボタン"
+R2  KEEP BASE      10k
+R3  BASE GND       100k  "マイコンが止まっている間はオフに保つ"
+Q1  GATE BASE GND  200
+M1  VDD GATE VBAT  pmos 1V 50m
+LOAD1  VDD GND     20mA 3V "マイコンと周辺"
+part MCU  3V
+pin MCU.KEEP  KEEP  output
+
+@drive
+  time 600m
+  SW1 on 20m..150m
+  MCU.KEEP on 70m..450m
+
+@show
+  slider R1 10k..1M
+  wave GATE VDD LOAD1
+  zoom 0..200m "ボタンを押した時"
+  zoom 400m..500m "自分で切る時"
+  at 300m
+  measure current LOAD1 min 15m
+  note "ボタンを押すと M1 のゲートが GND につながり、M1 がオンになってマイコンに電源が入ります。マイコンは起動したらすぐ KEEP を High にします。すると Q1 が同じゲートを引き続けるので、ボタンを離しても電源は切れません。"
+  note "用事が済んだら、マイコンは KEEP を Low にします。Q1 がオフになり、R1 がゲートを電池の電圧へ戻して M1 がオフになります。その後はどこにも電流が流れないので、電池が減りません。"
+  note "KEEP が High になる前にボタンを離すと、電源はそのまま切れます。起動に時間がかかるマイコンでは、その分だけ長く押すことになります。"
+
+@style
+  lang ja
+
+@text en
+  title On by a button, off by the MCU itself
+  zoom "the button is pressed"
+  zoom "it turns itself off"
+  SW1 "power button"
+  R3 "keeps it off while the MCU has no power"
+  LOAD1 "the MCU and what is around it"
+  note "Pressing the button joins the gate of M1 to GND: M1 turns on and the MCU gets its supply. As soon as it runs, the MCU makes KEEP High. Q1 then goes on pulling the same gate, so the supply stays when the button is released."
+  note "When its work is done, the MCU makes KEEP Low. Q1 turns off, R1 brings the gate back to the voltage of the battery and M1 turns off. After that no current flows anywhere, and the battery lasts."
+  note "If the button is released before KEEP is High, the supply simply goes off again. An MCU that takes long to start needs the button held for that long."

@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="682" height="418" viewBox="-198 0 682 418" role="img" lang="ja">
+<title>使う時だけセンサーに電源を入れる</title>
+<desc>R1 100 kΩ ふだんはオフに保つ: VDD - GATE; M1 Vth 1 V 100 mΩ: VSENS - GATE - VDD; R2 330 Ω センサー: VSENS - GND; C1 100 nF: VSENS - GND; MCU.EN (open-drain): GATE</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a{stroke:#6a7280}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a{stroke:#93a0b3}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="-198" y="0" width="682" height="418"/>
+<linearGradient id="MCU-fill" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="MCU-line" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M-170 110H-8A8 8 0 0 1 0 118V292A8 8 0 0 1 -8 300H-170" fill="url(#MCU-fill)" stroke="url(#MCU-line)" stroke-width="1.5"/>
+<g id="MCU"><title>MCU</title>
+  <g id="MCU.EN"><title>MCU.EN</title>
+  <path class="w" d="M0 180H-50V206M-50 238V270"/>
+  <path class="s" d="M-50 206H-69M-50 238H-69M-69 200V244M-77 204V240"/>
+  <path class="si" d="M-53 238L-62 233.5V242.5Z"/>
+  <path class="a gate" d="M-77 222H-154"/>
+  <path class="s" d="M-61 270H-39M-57 275H-43M-53 280H-47"/>
+</g>
+  <text class="id" x="-14" y="135" text-anchor="end">MCU</text>
+  <text class="pin" x="-10" y="171" text-anchor="end">EN</text>
+  <text class="n" x="-154" y="213" text-anchor="start">オンの指示</text>
+</g>
+<g id="net-VSENS"><title>VSENS</title>
+  <path class="w" d="M270 250V210M270 250H380"/>
+  <path class="w" d="M270 250V285"/>
+  <path class="w" d="M380 250V285"/>
+</g>
+<g id="net-VDD"><title>VDD</title>
+  <path class="w" d="M270 150V90"/>
+  <path class="w" d="M80 50V85"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M270 345V380"/>
+  <path class="w" d="M380 345V380"/>
+</g>
+<g id="net-GATE"><title>GATE</title>
+  <path class="w" d="M0 180H240"/>
+  <path class="w" d="M80 145V180"/>
+</g>
+<path class="s" d="M258 90H282"/>
+<text x="270" y="80" text-anchor="middle"><tspan class="id">VDD</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+<path class="s" d="M259 380H281M263 385H277M267 390H273"/>
+<path class="s" d="M369 380H391M373 385H387M377 390H383"/>
+<path class="s" d="M68 50H92"/>
+<text x="80" y="40" text-anchor="middle"><tspan class="id">VDD</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+<g id="M1"><title>M1</title>
+  <g transform="translate(270 180) scale(1 -1)"><path class="w" d="M-30 0H-17"/><path class="s" d="M-17 -13V13M-10 -17V17M-10 -11H0V-30M-10 11H0V30"/><path class="si" d="M-9.5 11L-1.5 6.5V15.5Z"/></g>
+  <text class="id" x="286" y="176" text-anchor="start">M1</text>
+  <text class="v" x="286" y="195" text-anchor="start">Vth 1 V 100 mΩ</text>
+</g>
+<g id="R2"><title>R2</title>
+  <g transform="translate(270 315)"><path class="s" d="M0 -30L9 -25L-9 -15L9 -5L-9 5L9 15L-9 25L0 30"/></g>
+  <text class="id" x="290" y="311" text-anchor="start">R2</text>
+  <text class="v" x="290" y="330" text-anchor="start">330 Ω</text>
+  <text class="n" x="290" y="349" text-anchor="start">センサー</text>
+</g>
+<g id="C1"><title>C1</title>
+  <g transform="translate(380 315)"><path class="w" d="M0 -30V-4M0 4V30"/><path class="s" d="M-14 -4H14M-14 4H14"/></g>
+  <text class="id" x="404" y="311" text-anchor="start">C1</text>
+  <text class="v" x="404" y="330" text-anchor="start">100 nF</text>
+</g>
+<g id="R1"><title>R1</title>
+  <g transform="translate(80 115)"><path class="s" d="M0 -30L9 -25L-9 -15L9 -5L-9 5L9 15L-9 25L0 30"/></g>
+  <text class="id" x="100" y="101" text-anchor="start">R1</text>
+  <text class="v" x="100" y="120" text-anchor="start">100 kΩ</text>
+  <text class="n" x="100" y="139" text-anchor="start">ふだんはオフに保つ</text>
+</g>
+<circle class="dot" cx="270" cy="250" r="3.6"/>
+<circle class="dot" cx="80" cy="180" r="3.6"/>
+<text class="net" x="325" y="241" text-anchor="middle">VSENS</text>
+<text class="net" x="160" y="171" text-anchor="middle">GATE</text>
+</svg>

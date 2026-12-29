@@ -48,6 +48,7 @@
   "input": "as entradas não consomem corrente",
   "led": "um LED tem a tensão indicada a 10 mA",
   "q": "o transistor conduz hFE vezes a sua corrente de base e rompe acima de {0} V",
+  "m": "um MOSFET tem a sua resistência ({0} se não indicada) com a porta 2 V acima do limiar, a porta não consome corrente e ele rompe acima de {1} V",
   "bounce": "os repiques são um exemplo",
   "join": "; ",
   "stop": ".",

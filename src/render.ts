@@ -1,4 +1,4 @@
-import { GND, type Doc } from "./parse.ts";
+import { isTransistor, GND, type Doc } from "./parse.ts";
 import type { Box, Label, Layout, Placed } from "./layout.ts";
 import { styles, type Theme } from "./theme.ts";
 import type { Lang } from "./words.ts";
@@ -28,7 +28,8 @@ function symbol(e: Placed["el"], resistor: "zigzag" | "box", m: Moment): string[
     case "R": return [path(s, resistor === "box" ? "M-9 -30H9V30H-9Z" : "M0 -30L9 -25L-9 -15L9 -5L-9 5L9 15L-9 25L0 30")];
     case "C": return [path(lead, "M0 -30V-4M0 4V30"), path(s, "M-14 -4H14M-14 4H14")];
     case "L": return [path(lead, "M0 -30V-24M0 24V30"), path(s, "M0 -24a8 8 0 0 1 0 16a8 8 0 0 1 0 16a8 8 0 0 1 0 16")];
-    case "Q": return [path("w", "M-30 0H-12"), path(s + off, "M-12 -14V14M-12 -7L0 -18V-30M-12 7L0 18V30"), `<path class="${si}${off}" d="M-.5 17.5L-9.1 15L-3.7 9.2Z"/>`];
+    case "Q": return [path("w", "M-30 0H-12"), path(s + off, "M-12 -14V14M-12 -7L0 -18V-30M-12 7L0 18V30"), `<path class="${si}${off}" d="${e.p ? "M-9.6 9.2L-6.2 18L-.5 11.8Z" : "M-.5 17.5L-9.1 15L-3.7 9.2Z"}"/>`];
+    case "M": return [path("w", "M-30 0H-17"), path(s + off, "M-17 -13V13M-10 -17V17M-10 -11H0V-30M-10 11H0V30"), `<path class="${si}${off}" d="${e.p ? "M-9.5 11L-1.5 6.5V15.5Z" : "M-.5 11L-8.5 6.5V15.5Z"}"/>`];
     case "SW": return [path(lead, "M0 -30V-18M0 18V30"), path(s, m.on.has(e.ref) ? "M-4 -20V20M-4 0H-18M-18 -8V8" : "M-14 -20V20M-14 0H-28M-28 -8V8"), `<circle class="${s}" cy="-14" r="4"/><circle class="${s}" cy="14" r="4"/>`];
     case "LED": case "D": {
       const body = [path(lead, "M0 -30V-9M0 9V30"), path(s, "M-11 -9H11L0 9ZM-11 9H11")];
@@ -81,8 +82,8 @@ export function picture(doc: Doc, l: Layout, options: RenderOptions = {}, m: Mom
       return faint(s.ref) ? `<g class="gone">${drawn}</g>` : drawn;
     }),
     ...l.elements.map((e) => {
-      const turn = (e.vertical ? 0 : -90) + (e.flip ? 180 : 0);
-      const drawn = group(e.el.ref, e.el.ref, [`<g transform="translate(${n(e.x)} ${n(e.y)})${turn ? ` rotate(${turn})` : ""}">${symbol(e.el, resistor, m).join("")}</g>`, ...labels(e)]);
+      const turn = isTransistor(e.el) ? 0 : (e.vertical ? 0 : -90) + (e.flip ? 180 : 0); // a transistor on the side of a supply is turned over, its base still to the left
+      const drawn = group(e.el.ref, e.el.ref, [`<g transform="translate(${n(e.x)} ${n(e.y)})${turn ? ` rotate(${turn})` : isTransistor(e.el) && e.flip ? " scale(1 -1)" : ""}">${symbol(e.el, resistor, m).join("")}</g>`, ...labels(e)]);
       return faint(e.el.ref) ? `<g class="gone">${drawn}</g>` : drawn;
     }),
     ...l.dots.map((p) => `<circle class="dot" cx="${n(p.x)}" cy="${n(p.y)}" r="3.6"/>`),

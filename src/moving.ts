@@ -1,7 +1,7 @@
 // A circuit at a time and the waves over all of it, as SVG: for the page that moves and for a still picture of it.
 import { textWidth, type Layout } from "./layout.ts";
 import { holds, measure, reads, valueAt } from "./measure.ts";
-import { GND, type Doc, type Measure } from "./parse.ts";
+import { GND, isTransistor, type Doc, type Measure } from "./parse.ts";
 import { esc, text, type Moment } from "./render.ts";
 import { endOf, isOn, MODEL, pinId, vddOf, type Run } from "./sim.ts";
 import { showOf, showValue } from "./value.ts";
@@ -24,6 +24,19 @@ export function startOf(doc: Doc): number {
 const head = (x: number, y: number, dx: number, dy: number) => { const p = (a: number, b: number) => `${x + dx * a - dy * b} ${y + dy * a + dx * b}`; return `<path class="head" d="M${p(-4, -7)}L${p(-4, 7)}L${p(7, 0)}Z"/>`; };
 const flow = (d: string) => `<path class="flow" d="${d}"/>`;
 
+const levels = new WeakMap<Run, Map<string, number>>();
+/** The most a current comes to, but for spikes: what it is over for a hundredth of the time. */
+function usual(run: Run, id: string): number {
+  const known = levels.get(run) ?? new Map<string, number>();
+  levels.set(run, known);
+  if (!known.has(id)) {
+    const y = run.i.get(id)!, parts = run.t.slice(1).map((t, k) => ({ for: t - run.t[k]!, i: Math.max(Math.abs(y[k]!), Math.abs(y[k + 1]!)) })).sort((a, b) => b.i - a.i);
+    let left = run.end / 100;
+    known.set(id, (parts.find((p) => (left -= p.for) < 0) ?? parts.at(-1)!).i);
+  }
+  return known.get(id)!;
+}
+
 /** The pins whose reading is shown: the inputs, and what else is asked for by its name. */
 export const readersOf = (doc: Doc): Doc["pins"] => {
   const asked = new Set([...doc.show.waves.map((w) => w.name), ...doc.show.measures.map((m) => m.of)]);
@@ -35,10 +48,10 @@ export function momentOf(doc: Doc, l: Layout, run: Run, t: number, values: Reado
   const L = wordsOf(doc), ons = new Set<string>(), offs = new Set<string>();
   // a current is drawn from 2 % of the most there is: of its own, or of the others where it comes in spikes
   const peaks = new Map<string, number>();
-  for (const e of doc.elements) if (e.kind !== "C" && e.kind !== "SW") for (const id of e.kind === "Q" ? [e.ref, `${e.ref}/B`] : [e.ref]) peaks.set(id, Math.max(...minmax(run.i.get(id)!).map(Math.abs)));
+  for (const e of doc.elements) if (e.kind !== "C" && e.kind !== "SW") for (const id of isTransistor(e) ? [e.ref, `${e.ref}/B`] : [e.ref]) peaks.set(id, usual(run, id));
   // a pin's goes by that of the parts it is wired to
   for (const p of doc.pins) {
-    const near = doc.elements.flatMap((e) => (e.nets.includes(p.net) ? [peaks.get(e.kind === "Q" && e.nets[1] === p.net ? `${e.ref}/B` : e.ref) ?? 0] : []));
+    const near = doc.elements.flatMap((e) => (e.nets.includes(p.net) ? [peaks.get(isTransistor(e) && e.nets[1] === p.net ? `${e.ref}/B` : e.ref) ?? 0] : []));
     if (near.some((v) => v > 0)) peaks.set(pinId(p), Math.max(...near));
   }
   const most = Math.max(0, ...peaks.values()), quiet = (id: string) => Math.max((peaks.get(id) ?? most) * 0.02, most * 1e-4, 1e-9);
@@ -51,12 +64,15 @@ export function momentOf(doc: Doc, l: Layout, run: Run, t: number, values: Reado
     faint.set(net, Math.min(faint.get(net) ?? Infinity, quiet(id)));
   };
   for (const p of l.elements) {
-    if (p.el.kind === "Q") {
-      const c = amps(p.el.ref), b = amps(p.el.ref + "/B"), at = (net: string) => valueAt(run, run.v.get(net)!, t), on = flows(c, p.el.ref);
+    if (isTransistor(p.el)) {
+      const c = amps(p.el.ref), b = amps(p.el.ref + "/B"), at = (net: string) => (net === GND ? 0 : valueAt(run, run.v.get(net)!, t));
+      const y = (k: number) => p.y + (p.flip ? -k : k), [from, , to] = p.el.nets as [string, string, string];
+      const driven = p.el.kind === "Q" ? flows(b, p.el.ref + "/B") : (p.el.p ? -1 : 1) * (at(p.el.nets[1]) - at(to)) > (values.get(p.el.ref) ?? p.el.value ?? MODEL.threshold) - 0.1;
+      const across = Math.abs(at(from) - at(to)), on = flows(c, p.el.ref) || (driven && across < 0.5);
       into(p.el.nets[0], p.x, -c, p.el.ref); into(p.el.nets[1], p.x - 30, -b, p.el.ref + "/B");
       if (flows(b, p.el.ref + "/B")) paths.push(flow(`M${p.x - 30} ${p.y}H${p.x - 12}`));
-      if (on) paths.push(flow(`M${p.x} ${p.span[0]}V${p.y - 18}L${p.x - 12} ${p.y - 7}V${p.y + 7}L${p.x} ${p.y + 18}V${p.span[1]}`), head(p.x, p.arrow, 0, Math.sign(c)));
-      live.push(text({ ...p.state!, text: !on ? L("off") : !flows(b, p.el.ref + "/B") ? L("over") : at(p.el.nets[0]) < 0.5 ? L("on") : L("partly") }));
+      if (flows(c, p.el.ref)) paths.push(flow(p.el.kind === "Q" ? `M${p.x} ${p.span[0]}V${y(-18)}L${p.x - 12} ${y(-7)}V${y(7)}L${p.x} ${y(18)}V${p.span[1]}` : `M${p.x} ${p.span[0]}V${y(-11)}H${p.x - 10}V${y(11)}H${p.x}V${p.span[1]}`), head(p.x, p.arrow, 0, Math.sign(c) * (p.flip ? -1 : 1)));
+      live.push(text({ ...p.state!, text: !on ? L("off") : !driven ? L("over") : across < 0.5 ? L("on") : L("partly") }));
       if (!on) offs.add(p.el.ref);
       continue;
     }
@@ -147,9 +163,10 @@ export function wavesOf(doc: Doc, run: Run, first: Run, t: number, { a, b }: Win
     else digital(L("contact", d.target), ev, L("closed"), L("open"));
   }
   for (const name of names) {
-    const volts = run.v.has(name), ys = (r: Run) => (volts ? r.v : r.i).get(name)!, wanted = [...ys(run), ...(same ? [] : ys(first))];
+    const volts = run.v.has(name), back = doc.elements.some((e) => e.ref === name && e.p), ys = (r: Run) => (volts ? r.v.get(name)! : back ? r.i.get(name)!.map((v) => -v) : r.i.get(name)!), wanted = [...ys(run), ...(same ? [] : ys(first))];
     let lo = Math.min(0, ...minmax(wanted)), hi = Math.max(volts ? run.vdd : 1e-9, ...minmax(wanted));
     if (lo > -0.02 * (volts ? run.vdd : hi)) lo = 0;
+    if (!volts && hi < -0.02 * lo) hi = 0;
     if (volts && hi < 1.02 * run.vdd) hi = run.vdd;
     title(volts ? L("volts", name) : L("amps", name), "t");
     const top = y + 6, low = top + tall - 20, Y = (v: number) => low - ((low - top) * (v - lo)) / (hi - lo), at = valueAt(run, ys(run), t);
@@ -158,13 +175,13 @@ export function wavesOf(doc: Doc, run: Run, first: Run, t: number, { a, b }: Win
       out.push(`<rect class="band" x="${X0}" y="${Y(MODEL.high * run.vdd)}" width="${X1 - X0}" height="${Y(MODEL.low * run.vdd) - Y(MODEL.high * run.vdd)}"/>`);
       if (hi - lo < 1.5 * run.vdd) { mark(MODEL.low * run.vdd, "30 %"); mark(MODEL.high * run.vdd, "70 %"); }
     }
-    mark(0, volts ? "0 V" : "0"); mark(hi, volts ? showValue(Number(hi.toPrecision(3)), "V") : showValue(Number(hi.toPrecision(2)), "A"));
+    mark(0, volts ? "0 V" : "0"); if (hi > 0) mark(hi, volts ? showValue(Number(hi.toPrecision(3)), "V") : showValue(Number(hi.toPrecision(2)), "A"));
     if (lo < 0) mark(lo, showValue(Number(lo.toPrecision(3)), volts ? "V" : "A"));
     const points = (r: Run): [number, number][] => { const v = ys(r), p: [number, number][] = [[X0, Y(valueAt(r, v, a))]]; r.t.forEach((s, k) => { if (s > a && s < b) p.push([X(s), Y(v[k]!)]); }); return [...p, [X1, Y(valueAt(r, v, b))]]; };
     const trace = (r: Run) => "M" + points(r).map(([x, y], k, all) => `${k && k < all.length - 1 ? x.toFixed(2) : x} ${y.toFixed(2)}`).join("L");
     if (!same) out.push(`<path class="ghost" d="${trace(first)}"/>`);
     out.push(`<path class="trace" d="${trace(run)}"/>`);
-    const said = volts ? `${at.toFixed(2)} V` : showValue(Math.abs(at) < 1e-5 * hi ? 0 : Number(at.toPrecision(3)), "A");
+    const said = volts ? `${at.toFixed(2)} V` : showValue(Math.abs(at) < 1e-5 * (hi - lo) ? 0 : Number(at.toPrecision(3)), "A");
     const { side, base } = placeFor(points(run), nowX, Y(at), textWidth(said, "id"), { left: X0, right: X1, top, low });
     dots.push(`<circle class="nowdot" cx="${nowX}" cy="${Y(at)}" r="4.5"/>`, `<text class="amp said" x="${nowX + 9 * side}" y="${base}" text-anchor="${side < 0 ? "end" : "start"}">${said}</text>`);
     y = low + 14;
@@ -188,6 +205,6 @@ export function resultsOf(doc: Doc, run: Run): [string, string, string][] {
 /** What the parts were taken to be, in a sentence. */
 export function assumedOf(doc: Doc): string {
   const L = wordsOf(doc);
-  const taken = [...doc.pins.filter((p) => p.kind !== "input").map((p) => L("ohms", pinId(p), showValue(p.ohms ?? MODEL.pinOhms, "Ω") + (p.kind === "output" ? `, High ${showValue(p.volts ?? vddOf(doc), "V")}` : ""))), ...(doc.elements.some((e) => e.kind === "SW") ? [L("sw")] : []), ...(doc.pins.some((p) => p.kind === "input") ? [L("input")] : []), ...(doc.elements.some((e) => e.kind === "LED") ? [L("led")] : []), ...(doc.elements.some((e) => e.kind === "Q") ? [L("q", MODEL.breaks)] : []), ...(doc.drives.some((d) => d.bounce) ? [L("bounce")] : [])];
+  const taken = [...doc.pins.filter((p) => p.kind !== "input").map((p) => L("ohms", pinId(p), showValue(p.ohms ?? MODEL.pinOhms, "Ω") + (p.kind === "output" ? `, High ${showValue(p.volts ?? vddOf(doc), "V")}` : ""))), ...(doc.elements.some((e) => e.kind === "SW") ? [L("sw")] : []), ...(doc.pins.some((p) => p.kind === "input") ? [L("input")] : []), ...(doc.elements.some((e) => e.kind === "LED") ? [L("led")] : []), ...(doc.elements.some((e) => e.kind === "Q") ? [L("q", MODEL.breaks)] : []), ...(doc.elements.some((e) => e.kind === "M") ? [L("m", showValue(MODEL.channelOhms, "Ω"), MODEL.breaks)] : []), ...(doc.drives.some((d) => d.bounce) ? [L("bounce")] : [])];
   return taken.length ? L("assume") + taken.join(L("join")) + L("stop") : "";
 }

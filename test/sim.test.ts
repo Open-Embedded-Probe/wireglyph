@@ -9,7 +9,7 @@ import { still } from "../src/still.ts";
 import "../src/languages.ts";
 
 const run = (text: string, values = {}) => { const doc = parse(text); assert.deepEqual(doc.diagnostics, [], text); return { doc, r: simulate(doc, new Map(Object.entries(values))) }; };
-const near = (got: number, want: number, off: number, what: string) => assert.ok(Math.abs(got - want) <= off, `${what}: ${got}, not ${want}`);
+const near = (got: number, want: number, off: number, what = "") => assert.ok(Math.abs(got - want) <= off, `${what}: ${got}, not ${want}`);
 
 test("RC: charging and discharging as the formula has it", () => {
   const { r } = run("R1 IN OUT 1k\nC1 OUT GND 100n\nport IN\n@drive\nIN on 100u..600u\ntime 1200u"), v = r.v.get("OUT")!, tau = 1e-4;
@@ -103,3 +103,36 @@ test("an open drain reads too, where it is asked for", () => {
   assert.equal(measure(doc, simulate(doc), doc.show.measures.find((m) => m.what === "falls")!), 3);
   assert.match(parse("pin A.X N output\nR1 N GND 1k\n@show\nwave A.X").diagnostics[0]!.message, /reads nothing/);
 });
+
+test("a PNP is an NPN the other way up", () => {
+  const low = parse("power V 5\nport IN\nR1 IN B 1k\nQ1 C B GND 100\nR2 V C 220\n@drive\ntime 2m\nIN on 1m..2m"), high = parse("power V 5\nport IN\nR1 IN B 1k\nQ1 C B V 100 pnp\nR2 C GND 220\n@drive\ntime 2m\nIN on 0..1m");
+  assert.deepEqual([low.diagnostics, high.diagnostics], [[], []]);
+  const a = simulate(low), b = simulate(high);
+  for (const t of [0.5e-3, 1.5e-3]) {
+    near(valueAt(a, a.v.get("C")!, t), 5 - valueAt(b, b.v.get("C")!, t), 1e-6);
+    near(valueAt(a, a.i.get("Q1")!, t), -valueAt(b, b.i.get("Q1")!, t), 1e-9);
+    near(valueAt(a, a.i.get("Q1/B")!, t), -valueAt(b, b.i.get("Q1/B")!, t), 1e-9);
+  }
+  assert.ok(valueAt(a, a.v.get("C")!, 1.5e-3) < 0.2 && valueAt(a, a.v.get("C")!, 0.5e-3) > 4.99);
+});
+
+test("a MOSFET: its resistance when on, its current when half on, the diode in it, and a P-channel one", () => {
+  const text = (load: string, gate: string) => `power V 5\npower G ${gate}\nport IN\nR9 G GND 1k\nM1 D IN GND 1.5V 0.5\n${load}\n@drive\ntime 2m\nIN on 1m..2m`;
+  // the gate is at V = 5: 3.5 over the threshold; at 2 over it the channel is 0.5 ohm, so here it is 0.5 * 2 / 3.5
+  const on = simulate(parse(text("R1 V D 100", "1"))), r = (0.5 * 2) / 3.5, i = valueAt(on, on.i.get("M1")!, 1.5e-3);
+  near(i, 5 / (100 + r), 1e-5);
+  near(valueAt(on, on.v.get("D")!, 1.5e-3), i * r, 1e-4);
+  near(valueAt(on, on.v.get("D")!, 0.5e-3), 5, 1e-5);
+  // half on, a current of k / 2 * (vgs - vt)^2 with k = 1 / (0.5 * 2), whatever the drain is at
+  const half = parse("power V 12\npower G 2\nR1 G B 1k\nM1 D B GND 1.5V 0.5\nR2 V D 10\nSW1 X GND\nR3 V X 1k\n@drive\ntime 1m\nSW1 on 0.2m..0.4m"), h = simulate(half);
+  near(valueAt(h, h.i.get("M1")!, 0.5e-3), 0.5 * 0.5 * 0.5, 1e-4);
+  // P-channel: the same, seen from the supply
+  const p = simulate(parse("power V 5\nport IN\nM1 D IN V pmos 1.5V 0.5\nR1 D GND 100\n@drive\ntime 2m\nIN on 0..1m"));
+  near(valueAt(p, p.v.get("D")!, 1.5e-3), 5 - i * r, 1e-4);
+  near(valueAt(p, p.v.get("D")!, 0.5e-3), 0, 1e-5);
+  // the diode inside: a coil let go on the ground side pulls the drain of a P-channel switch under 0, up to where it gives way
+  const kick = simulate(parse("power V 5\nport IN\nM1 D IN V pmos 1.5V\nL1 D GND 1m 10\n@drive\ntime 2m\nIN on 1m..2m")), least = Math.min(...kick.v.get("D")!);
+  assert.ok(least < -34 && least > -37, String(least));
+});
+
+test("a gate that nothing holds is named", () => assert.deepEqual(floating(parse("power V 5\nM1 D G GND\nR1 V D 1k\npin U.X G open-drain")), ["G"]));

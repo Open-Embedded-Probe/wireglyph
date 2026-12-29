@@ -1,0 +1,29 @@
+title 5 V の信号を 3.3 V のマイコンで受ける
+power VDD 3.3
+R1  SIG BASE       10k
+Q1  RX BASE GND    200
+R2  VDD RX         4.7k
+C1  RX GND         100p  assumed "配線の容量"
+pin SENSOR.OUT  SIG  output 5V
+pin MCU.RX      RX   input
+
+@drive
+  time 40u
+  SENSOR.OUT on 4u..12u 20u..24u 28u..34u
+
+@show
+  slider R1 1k..1M
+  slider R2 470..100k
+  slider C1 10p..1n
+  wave SIG RX
+  measure rise RX max 1u
+  measure low RX max 0.4
+  note "マイコンの端子には 3.3 V までしか届きません。ただし High と Low が逆になるので、マイコンの側で読み替えます。"
+
+@style
+  lang ja
+
+@text en
+  title Taking a 5 V signal into a 3.3 V MCU
+  C1 "capacitance of the wiring"
+  note "The pin of the MCU never sees more than 3.3 V. High and Low come out the other way round, though, which the MCU has to allow for."

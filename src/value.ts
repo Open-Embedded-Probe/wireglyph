@@ -15,9 +15,9 @@ export function parseValue(text: string, unit: string): number | null {
 /** An element's value as it stands beside it. */
 export function showOf(kind: string, value: number, ohms: number | null = null): string {
   if (kind === "Q") return `hFE ${showValue(value, "")}`;
-  return showValue(value, UNIT[kind]!) + (ohms === null ? "" : ` ${showValue(ohms, "Ω")}`);
+  return (kind === "M" ? "Vth " : "") + showValue(value, UNIT[kind]!) + (ohms === null ? "" : ` ${showValue(ohms, "Ω")}`);
 }
-export const UNIT: Record<string, string | undefined> = { R: "Ω", C: "F", L: "H", LED: "V", Q: "" };
+export const UNIT: Record<string, string | undefined> = { R: "Ω", C: "F", L: "H", LED: "V", Q: "", M: "V" };
 
 export function showValue(value: number, unit: string): string {
   if (value === 0) return `0 ${unit}`.trim();

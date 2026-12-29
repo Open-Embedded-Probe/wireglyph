@@ -1,0 +1,30 @@
+title 使う時だけセンサーに電源を入れる
+power VDD 3.3
+R1  VDD GATE       100k  "ふだんはオフに保つ"
+M1  VSENS GATE VDD  pmos 1V 100m
+R2  VSENS GND      330   "センサー"
+C1  VSENS GND      100n
+pin MCU.EN  GATE  open-drain "オンの指示"
+
+@drive
+  time 1m
+  MCU.EN on 200u..600u
+
+@show
+  slider R1 1k..1M
+  slider C1 10n..10u
+  wave GATE VSENS R2
+  at 400u
+  measure high VSENS min 3.2
+  measure current R2
+  note "上側のスイッチには P チャネルの MOSFET を使います。ゲートを GND へ引くとオンになり、手を離すと R1 がゲートを電源の電圧へ戻してオフになります。"
+
+@style
+  lang ja
+
+@text en
+  title Powering a sensor only while it is used
+  R1 "keeps it off by default"
+  R2 "sensor"
+  MCU.EN "switch-on signal"
+  note "A switch on the side of the supply is a P-channel MOSFET. Pulling its gate to GND turns it on; let go, R1 brings the gate back to the voltage of the supply and turns it off."

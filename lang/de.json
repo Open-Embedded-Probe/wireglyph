@@ -48,6 +48,7 @@
   "input": "Eingänge ziehen keinen Strom",
   "led": "eine LED hat ihre angegebene Spannung bei 10 mA",
   "q": "der Transistor führt das hFE-Fache seines Basisstroms und bricht über {0} V durch",
+  "m": "ein MOSFET hat seinen Widerstand ({0}, wenn nicht angegeben) bei 2 V Gatespannung über der Schwelle, sein Gate zieht keinen Strom, und er bricht über {1} V durch",
   "bounce": "das Prellen ist ein Beispiel",
   "join": "; ",
   "stop": ".",

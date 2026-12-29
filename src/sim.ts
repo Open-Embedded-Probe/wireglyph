@@ -1,8 +1,8 @@
-import { endOf, GND, type Doc, type Element, type Pin } from "./parse.ts";
+import { endOf, GND, isTransistor, type Doc, type Element, type Pin } from "./parse.ts";
 export { endOf };
 
 /** What the parts are taken to be. The page says these to the reader. */
-export const MODEL = { pinOhms: 50, switchOhms: 1, volts: 3.3, ledVolts: 2, gain: 100, breaks: 40, low: 0.3, high: 0.7 };
+export const MODEL = { pinOhms: 50, switchOhms: 1, volts: 3.3, ledVolts: 2, gain: 100, breaks: 40, threshold: 1.5, channelOhms: 0.1, overdrive: 2, low: 0.3, high: 0.7 };
 const GMIN = 1e-12; // siemens from every net to ground, so that a net left alone still has an answer
 const VT = 0.02585;
 
@@ -11,7 +11,7 @@ export type Run = {
   t: number[];
   v: Map<string, number[]>;
   /** Through an element from the net named first to the second; out of a pin into its net. Of a transistor Q1, into
-   *  the collector, and as Q1/B into the base. */
+   *  the collector (the drain), and as Q1/B into the base. */
   i: Map<string, number[]>;
   end: number; vdd: number;
   /** When each driven thing changes, [s, on]. */
@@ -51,7 +51,7 @@ export function simulate(doc: Doc, values: Map<string, number> = new Map(), out:
   const isGone = (e: Element) => out.has(e.ref), wound = doc.elements.filter((e) => e.ohms && !isGone(e));
   for (const e of wound) all.splice(n + wound.indexOf(e), 0, `${e.ref}/wire`); // between a coil and the resistance of its wire
   n += wound.length;
-  const branches: Branch[] = doc.elements.filter((e) => e.kind !== "Q" && !isGone(e)).map((e) => {
+  const branches: Branch[] = doc.elements.filter((e) => !isTransistor(e) && !isGone(e)).map((e) => {
     const b: Branch = { id: e.ref, a: node(e.nets[0]), b: node(e.nets[1]), el: e }, value = values.get(e.ref) ?? e.value;
     if (e.kind === "SW") return { ...b, g: (t) => (isOn(drives.get(e.ref), t) ? 1 / MODEL.switchOhms : 0) };
     if (e.kind === "D") return { ...b, is: 2.52e-9, nvt: 1.752 * VT };
@@ -64,9 +64,24 @@ export function simulate(doc: Doc, values: Map<string, number> = new Map(), out:
   // a transistor: its two junctions, the current from collector to emitter they set, and the voltage it cannot stand
   const IS = 1e-14, transistors = doc.elements.filter((e) => e.kind === "Q" && !isGone(e)).map((e) => {
     const [c, b, emitter] = [node(e.nets[0]), node(e.nets[1]), node(e.nets[2]!)], first = branches.length;
-    branches.push({ id: `${e.ref}/be`, a: b, b: emitter, is: IS / (values.get(e.ref) ?? e.value ?? MODEL.gain), nvt: VT }, { id: `${e.ref}/bc`, a: b, b: c, is: IS / 5, nvt: VT }, { id: `${e.ref}/ce`, a: c, b: emitter, is: 0.01 / Math.exp(MODEL.breaks / 0.1), nvt: 0.1 });
-    return { ref: e.ref, c, b, e: emitter, first };
+    // in a PNP every current goes the other way
+    const way = (a: number, b: number) => (e.p ? { a: b, b: a } : { a, b });
+    branches.push({ id: `${e.ref}/be`, ...way(b, emitter), is: IS / (values.get(e.ref) ?? e.value ?? MODEL.gain), nvt: VT }, { id: `${e.ref}/bc`, ...way(b, c), is: IS / 5, nvt: VT }, { id: `${e.ref}/ce`, ...way(c, emitter), is: 0.01 / Math.exp(MODEL.breaks / 0.1), nvt: 0.1 });
+    return { ref: e.ref, c, b, e: emitter, first, s: e.p ? -1 : 1 };
   });
+  // a MOSFET: its channel, the diode every one has from source to drain, and the voltage it cannot stand
+  const mosfets = doc.elements.filter((e) => e.kind === "M" && !isGone(e)).map((e) => {
+    const [d, g, s] = [node(e.nets[0]), node(e.nets[1]), node(e.nets[2]!)], first = branches.length;
+    const way = (a: number, b: number) => (e.p ? { a: b, b: a } : { a, b });
+    branches.push({ id: `${e.ref}/sd`, ...way(s, d), is: 1e-12, nvt: VT }, { id: `${e.ref}/ds`, ...way(d, s), is: 0.01 / Math.exp(MODEL.breaks / 0.1), nvt: 0.1 });
+    return { ref: e.ref, d, g, s, first, sign: e.p ? -1 : 1, vt: values.get(e.ref) ?? e.value ?? MODEL.threshold, k: 1 / (e.ohms || MODEL.channelOhms) / MODEL.overdrive };
+  });
+  /** The current through a channel for the voltages of its gate and drain over its source, and how it goes with each. */
+  const channel = (q: (typeof mosfets)[number], vgs: number, vds: number): [i: number, gm: number, gds: number] => {
+    if (vds < 0) { const [i, gm, gds] = channel(q, vgs - vds, -vds); return [-i, -gm, gm + gds]; }
+    const soft = 0.04, x = (vgs - q.vt) / soft, over = x > 40 ? x * soft : soft * Math.log1p(Math.exp(x)), slope = 1 / (1 + Math.exp(-x));
+    return vds < over ? [q.k * (over - vds / 2) * vds, q.k * vds * slope, q.k * (over - vds)] : [(q.k * over * over) / 2, q.k * over * slope, 0];
+  };
   const highs = new Map<string, number>(); // pins that drive High: a resistance to a voltage of their own
   for (const p of doc.pins) {
     if (p.kind === "input") continue;
@@ -83,6 +98,7 @@ export function simulate(doc: Doc, values: Map<string, number> = new Map(), out:
     const at = (k: number) => (k < n ? x[k]! : volts[k]!);
     fixed.forEach((f, k) => { volts[n + k] = known(f, t)!; });
     const junction = branches.map((b) => (b.is === undefined ? 0 : at(b.a) - at(b.b)));
+    const gates = mosfets.map((q) => [q.sign * (at(q.g) - at(q.s)), q.sign * (at(q.d) - at(q.s))] as [number, number]);
     for (let round = 0; round < 200; round++) {
       for (let k = 0; k < n; k++) { A[k]!.fill(0); A[k]![k] = GMIN; }
       branches.forEach((b, k) => {
@@ -106,9 +122,18 @@ export function simulate(doc: Doc, values: Map<string, number> = new Map(), out:
           if (row >= n) continue;
           const add = (k: number, g: number) => { if (k < n) A[row]![k]! += sign * g; else A[row]![n]! -= sign * g * volts[k]!; };
           add(q.b, (f - r) / VT); add(q.e, -f / VT); add(q.c, r / VT);
-          A[row]![n]! -= sign * i0;
+          A[row]![n]! -= q.s * sign * i0;
         }
       }
+      mosfets.forEach((q, k) => {
+        const [vgs, vds] = gates[k]!, [i, gm, gds] = channel(q, vgs, vds), i0 = i - gm * vgs - gds * vds;
+        for (const [row, sign] of [[q.d, 1], [q.s, -1]] as const) {
+          if (row >= n) continue;
+          const add = (k: number, g: number) => { if (k < n) A[row]![k]! += sign * g; else A[row]![n]! -= sign * g * volts[k]!; };
+          add(q.g, gm); add(q.d, gds + GMIN); add(q.s, -gm - gds - GMIN);
+          A[row]![n]! -= q.sign * sign * i0;
+        }
+      });
       if (!eliminate(A, n)) return null;
       for (let k = 0; k < n; k++) x[k] = A[k]![n]!;
       let settled = true;
@@ -120,6 +145,12 @@ export function simulate(doc: Doc, values: Map<string, number> = new Map(), out:
         if (Math.abs(next - was) > 1e-7 || next !== want) settled = false;
         junction[k] = next;
       });
+      mosfets.forEach((q, k) => {
+        const want = [q.sign * (at(q.g) - at(q.s)), q.sign * (at(q.d) - at(q.s))], was = gates[k]!;
+        const next = want.map((v, j) => { const most = Math.max(1, Math.abs(was[j]!) / 2); return Math.min(was[j]! + most, Math.max(was[j]! - most, v)); }) as [number, number];
+        if (next.some((v, j) => Math.abs(v - was[j]!) > 1e-7 || v !== want[j])) settled = false;
+        gates[k] = next;
+      });
       if (settled) {
         const vc = new Float64Array(branches.length), il = new Float64Array(branches.length);
         branches.forEach((b, k) => { const v = at(b.a) - at(b.b); if (b.c !== undefined) vc[k] = v; if (b.l !== undefined) il[k] = steady ? 1e4 * v : s.il[k]! + (h / b.l) * v; });
@@ -129,7 +160,7 @@ export function simulate(doc: Doc, values: Map<string, number> = new Map(), out:
     return null;
   }
 
-  const run: Run = { t: [], v: new Map([...nets, ...doc.ports].map((net) => [net, []])), i: new Map([...branches.map((b) => b.id), ...doc.elements.flatMap((e) => (e.kind === "Q" ? [e.ref, `${e.ref}/B`] : [e.ref]))].map((id) => [id, []])), end, vdd, drives };
+  const run: Run = { t: [], v: new Map([...nets, ...doc.ports].map((net) => [net, []])), i: new Map([...branches.map((b) => b.id), ...doc.elements.flatMap((e) => (isTransistor(e) ? [e.ref, `${e.ref}/B`] : [e.ref]))].map((id) => [id, []])), end, vdd, drives };
   const keep = (t: number, s: State, was: State | null, h: number, when: number) => {
     const at = (k: number) => (k < n ? s.x[k]! : known(all[k]!, when)!);
     run.t.push(t);
@@ -139,11 +170,16 @@ export function simulate(doc: Doc, values: Map<string, number> = new Map(), out:
       run.i.get(b.id)!.push(b.g ? b.g(when) * (v + push(b, when)) : b.c !== undefined ? (was ? (b.c * (s.vc[k]! - was.vc[k]!)) / h : 0) : b.l !== undefined ? s.il[k]! : b.is! * (Math.exp(v / b.nvt!) - 1));
     });
     for (const q of transistors) {
-      const now = (id: string) => run.i.get(`${q.ref}/${id}`)!.at(-1)!, flow = IS * (Math.exp((at(q.b) - at(q.e)) / VT) - Math.exp((at(q.b) - at(q.c)) / VT));
-      run.i.get(q.ref)!.push(flow - now("bc") + now("ce"));
-      run.i.get(`${q.ref}/B`)!.push(now("be") + now("bc"));
+      const now = (id: string) => run.i.get(`${q.ref}/${id}`)!.at(-1)!, flow = IS * (Math.exp((q.s * (at(q.b) - at(q.e))) / VT) - Math.exp((q.s * (at(q.b) - at(q.c))) / VT));
+      run.i.get(q.ref)!.push(q.s * (flow - now("bc") + now("ce")));
+      run.i.get(`${q.ref}/B`)!.push(q.s * (now("be") + now("bc")));
     }
-    for (const e of doc.elements) if (isGone(e)) { run.i.get(e.ref)!.push(0); if (e.kind === "Q") run.i.get(`${e.ref}/B`)!.push(0); }
+    for (const q of mosfets) {
+      const now = (id: string) => run.i.get(`${q.ref}/${id}`)!.at(-1)!;
+      run.i.get(q.ref)!.push(q.sign * (channel(q, q.sign * (at(q.g) - at(q.s)), q.sign * (at(q.d) - at(q.s)))[0] - now("sd") + now("ds")));
+      run.i.get(`${q.ref}/B`)!.push(0);
+    }
+    for (const e of doc.elements) if (isGone(e)) { run.i.get(e.ref)!.push(0); if (isTransistor(e)) run.i.get(`${e.ref}/B`)!.push(0); }
   };
 
   const zero = (): State => ({ x: new Float64Array(n), vc: new Float64Array(branches.length), il: new Float64Array(branches.length) });
@@ -209,7 +245,7 @@ export function floating(doc: Doc): string[] {
   for (let more = true; more;) {
     more = false;
     for (const e of doc.elements) {
-      if (e.kind === "C" || e.kind === "SW" || e.kind === "Q") continue;
+      if (e.kind === "C" || e.kind === "SW" || isTransistor(e)) continue;
       const [a, b] = e.nets;
       if (held.has(a) !== held.has(b)) { held.add(a).add(b); more = true; }
     }

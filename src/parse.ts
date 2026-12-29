@@ -2,10 +2,12 @@ import { THEMES, type Theme } from "./theme.ts";
 import { parseValue, UNIT } from "./value.ts";
 import { langOf, LANGS, placesIn, WORDS, type Key, type Lang, type Words as Fixed } from "./words.ts";
 
-export type Kind = "R" | "C" | "L" | "D" | "LED" | "SW" | "Q";
+export type Kind = "R" | "C" | "L" | "D" | "LED" | "SW" | "Q" | "M";
 export type PinKind = "open-drain" | "output" | "input";
-/** A transistor (NPN) has three nets: collector, base, emitter. A coil may have the resistance of its wire. */
-export type Element = { ref: string; kind: Kind; nets: [string, string, ...string[]]; value: number | null; ohms: number | null; assumed: boolean; note: string; line: number };
+/** A transistor has three nets: collector, base, emitter; a MOSFET (M) drain, gate, source. `p`: a PNP or a P-channel one.
+ *  `ohms`: the resistance of a coil's wire, or of a MOSFET that is on. */
+export type Element = { ref: string; kind: Kind; nets: [string, string, ...string[]]; value: number | null; ohms: number | null; assumed: boolean; p: boolean; note: string; line: number };
+export const isTransistor = (e: Element): boolean => e.kind === "Q" || e.kind === "M";
 export type Pin = { part: string; name: string; net: string; kind: PinKind; ohms: number | null; volts: number | null; note: string; line: number };
 export type Hint = { target: string; label: boolean; side?: "left" | "right"; shift?: [number, number]; line: number };
 /** When something is on: a switch closed, an open drain pulling, an output or a port High. */
@@ -33,7 +35,7 @@ export type Doc = {
 };
 
 export const GND = "GND";
-const PREFIX: Kind[] = ["LED", "SW", "R", "C", "L", "D", "Q"];
+const PREFIX: Kind[] = ["LED", "SW", "R", "C", "L", "D", "Q", "M"];
 const PINS: PinKind[] = ["open-drain", "output", "input"];
 const STYLE = { resistor: ["zigzag", "box"], lang: LANGS, theme: THEMES } as const;
 const NAME = /^[\p{L}_][\p{L}\p{N}_+-]*$/u;
@@ -156,15 +158,15 @@ export function parse(source: string, lang?: Lang): Doc {
       const kind = PREFIX.find((p) => new RegExp(`^${p}\\d`).test(head));
       if (!kind) return error(`${head || "this"} is no part: names begin with ${PREFIX.join(", ")} and a number, or the line with title, power, pin or port`);
       if (names.has(head)) return error(`${head} is already on line ${names.get(head)}`);
-      const count = kind === "Q" ? 3 : 2, a = net(w[1]), b = net(w[2]), more = kind === "Q" ? [net(w[3])] : [];
+      const count = kind === "Q" || kind === "M" ? 3 : 2, a = net(w[1]), b = net(w[2]), more = count === 3 ? [net(w[3])] : [];
       if (!a || !b || more.includes(null)) return;
       const nets = [a, b, ...(more as string[])] as Element["nets"], twice = nets.find((x, i) => nets.indexOf(x) !== i);
       if (twice) return error(`${count === 2 ? "both" : "two"} ends of ${head} are on ${twice}`);
-      const rest = w.slice(count + 1), assumed = rest.includes("assumed");
-      const values = rest.filter((t) => t !== "assumed");
+      const rest = w.slice(count + 1), assumed = rest.includes("assumed"), type = { Q: "pnp", M: "pmos" }[kind as string], p = rest.includes(type ?? " ");
+      const values = rest.filter((t) => t !== "assumed" && t !== type && t !== { Q: "npn", M: "nmos" }[kind as string]);
       const unit = UNIT[kind];
       let value: number | null = null, ohms: number | null = null;
-      if (kind === "L" && values.length === 2) {
+      if ((kind === "L" || kind === "M") && values.length === 2) {
         ohms = parseValue(values[1]!, "Ω");
         if (ohms === null) return error(`${values[1]} is not a value in Ω`);
         values.pop();
@@ -175,7 +177,7 @@ export function parse(source: string, lang?: Lang): Doc {
         if (value === null) return error(`${values[0]} is not a value${unit && ` in ${unit}`}`);
       }
       names.set(head, line);
-      doc.elements.push({ ref: head, kind, nets, value, ohms, assumed, note: notes[0] ?? "", line });
+      doc.elements.push({ ref: head, kind, nets, value, ohms, assumed, p, note: notes[0] ?? "", line });
     }
   });
 

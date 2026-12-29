@@ -19,10 +19,13 @@ export function circuit(seed: number, shifts: boolean): string {
     if (refs.length === before) add(["R"], nets[0]!, "GND");
     const q = r() < 0.3, coil = "COIL" + row;
     if (q) {
-      refs.push("Q" + row); lines.push(`Q${row} ${coil} ${nets.at(-1)} GND${of(["", " 100"])}`);
-      for (let k = int(4); k > 0; k--) add(["L", "R", "D", "LED"], "VDD", coil);
-      for (let k = int(3); k > 0; k--) { const j = `J${row}_${k}`; add(["R", "L"], "VBUS", j); if (r() < 0.4) { add(["LED"], j, "J" + j); add(["D"], "J" + j, coil); } else add(["LED", "D", "SW"], j, coil); }
-      for (let k = int(3); k > 0; k--) add(["C", "R"], coil, "GND");
+      const high = r() < 0.4, [top, low] = high ? ["GND", "VBUS"] : ["VBUS", "GND"], name = of(["Q", "M"]) + row; // on a supply, all is the other way up
+      refs.push(name); lines.push(`${name} ${coil} ${nets.at(-1)} ${high ? "VDD" : "GND"}${name[0] === "Q" ? of(["", " 100"]) + (high ? " pnp" : "") : of(["", " 1.5V", " 1.5V 50m"]) + (high ? " pmos" : "")}${of(["", "", ' "a longer note"'])}`);
+      for (let k = int(4); k > 0; k--) add(["L", "R", "D", "LED"], high ? "GND" : "VDD", coil);
+      for (let k = int(3); k > 0; k--) { const j = `J${row}_${k}`; add(["R", "L"], top, j); if (r() < 0.4) { add(["LED"], j, "J" + j); add(["D"], "J" + j, coil); } else add(["LED", "D", "SW"], j, coil); }
+      for (let k = int(3); k > 0; k--) add(["C", "R"], coil, low);
+      const out = int(4);
+      if (out === 0) pin(of(["MCU", "SENSOR"]), coil, ["input", "input", "open-drain"]); else if (out === 1) lines.push("port " + coil);
     }
     if (r() < 0.6) pin(of(["MCU", "MCU", "SENSOR"]), nets[0]!, ["open-drain", "output"]);
     if (!q && r() < 0.6) pin(of(["MCU", "SENSOR", "SENSOR", "DISPLAY"]), nets.at(-1)!, ["input", "input", "open-drain"]);

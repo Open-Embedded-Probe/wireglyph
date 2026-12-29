@@ -1,0 +1,42 @@
+title キーを 3 つ押すと、押していないキーまで押して見える
+power VDD 3.3
+SW1  ROW1 COL1
+SW2  ROW1 COL2
+SW3  ROW2 COL1
+SW4  ROW2 COL2  "押していない"
+R1  VDD COL1  10k
+R2  VDD COL2  10k
+part MCU  3.3V
+pin MCU.ROW1  ROW1  open-drain
+pin MCU.ROW2  ROW2  open-drain
+pin MCU.COL1  COL1  input
+pin MCU.COL2  COL2  input
+
+@drive
+  time 4m
+  MCU.ROW1 on 0..1m every 2m times 2
+  MCU.ROW2 on 1m..2m every 2m times 2
+  SW1 on 0..4m
+  SW2 on 0..4m
+  SW3 on 0..4m
+
+@show
+  wave COL1 COL2
+  zoom 0..1m "1 行目を調べている間"
+  zoom 1m..2m "2 行目を調べている間"
+  at 1.5m
+  note "2 行目を引いている間、COL2 が Low になります。マイコンからは、2 行目と 2 列目の交わる SW4 が押されたように見えますが、SW4 は開いたままです。"
+  note "電流の道をたどると理由が分かります。COL2 から SW2 を通って ROW1 へ、そこから SW1 を逆向きに通って COL1 へ、さらに SW3 を通って ROW2 へ流れています。"
+  note "四角形の 3 つの角を押すと、残りの 1 つの角がいつもこうなります。同時に押すのが 2 つまでなら起きません。3 つ以上を押すなら、キーごとにダイオードを入れます。"
+
+@style
+  lang ja
+
+@text en
+  title Three keys pressed make a fourth look pressed
+  zoom "looking at row 1"
+  zoom "looking at row 2"
+  SW4 "not pressed"
+  note "While row 2 is pulled, COL2 is Low. To the MCU it looks as if SW4, where row 2 and column 2 meet, were pressed, but SW4 is open."
+  note "The way the current takes shows why: from COL2 through SW2 to ROW1, from there backwards through SW1 to COL1, and on through SW3 to ROW2."
+  note "Whenever three corners of a square are pressed, the fourth looks pressed too. With two keys at a time it cannot happen. For three or more, each key gets a diode."

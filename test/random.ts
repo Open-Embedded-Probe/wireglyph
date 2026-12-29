@@ -210,6 +210,18 @@ export function circuit(seed: number, shifts: boolean): string {
     if (q() < 0.6) { pins.push(`pin MCU.P${pins.length} TREE output`); grow("TREE", 0); }
     else { some2(["R"], "TB", "TIN"); pins.push(`pin MCU.P${pins.length} TIN output`); put("Q", "TREE TB GND"); some2(["R"], "VDD", "TREE"); grow("TREE", 0); }
   }
+  if (q() < 0.15) { // a matrix of keys, some of them missing, with or without their diodes
+    const across = 2 + max(3), down = 2 + max(3), odd = q() < 0.5, kept = q() < 0.3 ? max(across * down) : -1;
+    for (let i = 0; i < across; i++) for (let j = 0; j < down; j++) if (i * down + j !== kept || across * down < 6) {
+      const ref = `SW${refs.length + 5000}`, word = pick(["", "", "", ' "a longer note"']);
+      refs.push(ref);
+      if (odd && q() < 0.7) { const mid = `${pick(["_", "KEY"])}${i}${j}`, d = `D${refs.length + 5000}`; refs.push(d); lines.push(`${ref} ROW${i} ${mid}${word}`, `${d} ${q() < 0.8 ? `COL${j} ${mid}` : `${mid} COL${j}`}`); }
+      else lines.push(`${ref} ${q() < 0.5 ? `ROW${i} COL${j}` : `COL${j} ROW${i}`}${word}`);
+    }
+    for (let j = 0; j < down; j++) if (q() < 0.8) { const ref = `R${refs.length + 5000}`; refs.push(ref); lines.push(`${ref} ${pick(["VDD", "VBUS"])} COL${j} 10k${pick(["", "", ' "a longer note"'])}`); }
+    for (let i = 0; i < across; i++) if (q() < 0.9) pins.push(`pin MCU.P${pins.length} ROW${i} open-drain`);
+    for (let j = 0; j < down; j++) if (q() < 0.9) pins.push(`pin ${q() < 0.9 ? "MCU" : "SENSOR"}.P${pins.length} COL${j} input`); else lines.push(`port COL${j}`);
+  }
   if (q() < 0.2) { const ref = "D" + (refs.length + 4000); refs.push(ref); lines.push(`${ref} ${q() < 0.5 ? "VDD VBUS" : "VBUS VDD"}${pick(["", ' "a longer note"', " assumed"])}`); }
   for (let k = int(2); k > 0; k--) add(["C"], "VDD", "GND");
   for (const part of ["MCU", "SENSOR", "THIRD", "FOURTH", "MODULE"]) if (r() < 0.2) for (let k = 1 + int(3); k > 0; k--) pin(part, of(["VDD", "GND", "VBUS"]), ["power", "power", "input"]);

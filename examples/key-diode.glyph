@@ -1,0 +1,47 @@
+title ダイオードで、押していないキーを見えなくする
+power VDD 3.3
+SW1  ROW1 _1
+SW2  ROW1 _2
+SW3  ROW2 _3
+SW4  ROW2 _4  "押していない"
+D1  COL1 _1
+D2  COL2 _2
+D3  COL1 _3
+D4  COL2 _4
+R1  VDD COL1  10k
+R2  VDD COL2  10k
+part MCU  3.3V
+pin MCU.ROW1  ROW1  open-drain
+pin MCU.ROW2  ROW2  open-drain
+pin MCU.COL1  COL1  input
+pin MCU.COL2  COL2  input
+
+@drive
+  time 4m
+  MCU.ROW1 on 0..1m every 2m times 2
+  MCU.ROW2 on 1m..2m every 2m times 2
+  SW1 on 0..4m
+  SW2 on 0..4m
+  SW3 on 0..4m
+
+@show
+  wave COL1 COL2
+  zoom 0..1m "1 行目を調べている間"
+  zoom 1m..2m "2 行目を調べている間"
+  at 1.5m
+  measure low COL1 max 0.99
+  note "押しているキーは、3 つとも前と同じです。でも、2 行目を引いている間も COL2 は High のままで、SW4 は押されていないと正しく読めます。"
+  note "前は、電流が SW1 を逆向きに（ROW1 から COL1 へ）通っていました。D1 がその向きを止めるので、COL2 からの回り道がなくなります。"
+  note "その代わり、押した時の列の電圧は 0 V まで下がらず、ダイオードの電圧の分だけ高くなります。入力が Low と読む電圧（3.3 V の 30 % なら約 1 V）より低いことを確かめます。"
+
+@style
+  lang ja
+
+@text en
+  title A diode for each key, and only what is pressed is seen
+  zoom "looking at row 1"
+  zoom "looking at row 2"
+  SW4 "not pressed"
+  note "The same three keys are pressed as before, but COL2 stays High while row 2 is pulled: SW4 is read as it is, not pressed."
+  note "Before, the current went backwards through SW1, from ROW1 to COL1. D1 stops it that way, and with it the way round from COL2."
+  note "In return, a column with a key pressed does not come down to 0 V: it stays higher by the voltage of the diode. Make sure that this is below what the input reads as Low, about 1 V where that is 30 % of 3.3 V."

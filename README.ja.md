@@ -205,7 +205,7 @@ pin MCU.IN  BTN  input
 
 描けない回路では、違う図を出す代わりに、エラーで理由を伝えます。
 
-- 部品を通って進むと元の線に戻ってくる、輪になったつながり（1 つの部品と並べて置いたものは描けます）
+- 部品を通って進むと元の線に戻ってくる、輪になったつながり（1 つの部品と並べて置いたものと、キーマトリクスは描けます）
 - 互いに動かし合うトランジスター
 - 上下の組 2 つの間（H ブリッジ）に、部品を直列に 2 つ以上置いたもの（並べて置くなら描けます）。その両端に端子をつないだもの、両端から別の回路へ続くもの。左右で動かし方が違うもの。下側の 2 つがそれぞれ別の抵抗で GND につながるもの
 - H ブリッジや、上下を別々の線で動かす組から、さらに枝が分かれるもの
@@ -220,6 +220,9 @@ pin MCU.IN  BTN  input
 | ボタンとプルアップ | [button.glyph](examples/button.glyph) | [SVG](examples/button.svg) |
 | ロータリーエンコーダー | [encoder.glyph](examples/encoder.glyph) | [SVG](examples/encoder.svg) |
 | 1 本の端子でボタンを 3 つ | [keys-adc.glyph](examples/keys-adc.glyph) | [SVG](examples/keys-adc.svg) |
+| キーマトリクス | [key-matrix.glyph](examples/key-matrix.glyph) | [SVG](examples/key-matrix.svg) |
+| 押していないキーが見える理由 | [key-ghost.glyph](examples/key-ghost.glyph) | [SVG](examples/key-ghost.svg) |
+| キーごとのダイオード | [key-diode.glyph](examples/key-diode.glyph) | [SVG](examples/key-diode.svg) |
 | LED | [led.glyph](examples/led.glyph) | [SVG](examples/led.svg) |
 | Low で光らせる LED | [led-low.glyph](examples/led-low.glyph) | [SVG](examples/led-low.svg) |
 | 1 つの端子に LED を 3 つ | [led-three.glyph](examples/led-three.glyph) | [SVG](examples/led-three.svg) |

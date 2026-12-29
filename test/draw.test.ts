@@ -81,6 +81,23 @@ test("a line that goes on more ways than one parts: what is on it from there is 
   for (const [k, o] of downs.entries()) for (const below of downs.slice(k + 1)) assert.ok(below.x < o.x);
 });
 
+test("keys between lines that are pulled and lines that are read are drawn as a matrix, by themselves or with a diode each", () => {
+  const cells = [1, 2, 3].flatMap((r) => [1, 2].map((c) => [r, c] as const)), text = (key: (r: number, c: number) => string) => ["power V 5", ...cells.map(([r, c]) => key(r, c)), "R1 V C1 10k", "R2 V C2 10k", ...[1, 2, 3].map((r) => `pin U.R${r} R${r} open-drain`), "pin U.C1 C1 input", "pin U.C2 C2 input"].join("\n");
+  for (const key of [(r: number, c: number) => `SW${r}${c} R${r} C${c}`, (r: number, c: number) => `SW${r}${c} C${c} R${r}`, (r: number, c: number) => `SW${r}${c} R${r} _${r}${c}\nD${r}${c} C${c} _${r}${c}`]) {
+    const { doc, l, diagnostics } = laid(text(key)), at = (ref: string) => l.elements.find((e) => e.el.ref === ref)!;
+    assert.deepEqual(diagnostics, []);
+    for (const [r, c] of cells) { assert.equal(at(`SW${r}${c}`).x, at(`SW1${c}`).x); assert.equal(at(`SW${r}${c}`).y, at(`SW${r}1`).y); }
+    assert.ok(at("SW11").y < at("SW21").y && at("SW21").y < at("SW31").y && at("SW11").x < at("SW12").x);
+    // lines that only cross are not joined, and each that goes down is needed
+    for (const w of l.wires.filter((w) => l.webs.includes(w.net))) assert.equal(connectionsHold(doc, { ...l, wires: l.wires.filter((v) => v !== w) }), false);
+  }
+  // the current finds its way round over three keys that are pressed, and what comes to each parting leaves it
+  const doc = parse(readFileSync("examples/key-ghost.glyph", "utf8")), { layout: l } = layout(doc, true), { flows } = momentOf(doc, l!, simulate(doc), 1.5e-3), x = (ref: string) => l!.elements.find((e) => e.el.ref === ref)!.x;
+  const rail = l!.rails.get("ROW1")!, tap = (ref: string) => l!.wires.find((w) => w.net === "ROW1" && w.x1 === w.x2 && w.x1 < x(ref) && w.x1 > x(ref) - 90)!.x1;
+  assert.ok(flows.some((f) => f.includes(`M${tap("SW2")} ${rail}H${tap("SW1")}`) || f.includes(`M${tap("SW1")} ${rail}H${tap("SW2")}`)));
+  assert.ok(!flows.some((f) => f.includes(`M0 ${rail}H`) || f.includes(`${rail}H0"`)));
+});
+
 test("what is between two supplies stands on the lower one, whichever is written first", () => {
   for (const ends of ["LOW HIGH", "HIGH LOW"]) {
     const { doc, l, diagnostics } = laid(`power LOW 3.3\npower HIGH 5\nR1 ${ends} 1k`), at = (net: string) => l.supplies.find((s) => s.net === net)!;

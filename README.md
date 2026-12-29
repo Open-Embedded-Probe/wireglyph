@@ -202,7 +202,7 @@ The arithmetic is checked against the circuit simulator ngspice. With the same c
 
 For a circuit it cannot draw, WireGlyph gives an error with the reason rather than a wrong picture.
 
-- Elements that lead round in a ring, back to the net they began at (side by side with another is fine)
+- Elements that lead round in a ring, back to the net they began at (side by side with another is fine, and so is a matrix of keys)
 - Transistors driving each other
 - Two or more elements in series between two such pairs (an H-bridge; side by side is fine), pins at the ends of what is between them, or other parts of the circuit that go on from there, halves that are driven in different ways, or lower transistors that go to GND through a resistor each
 - A line that parts, in the rows of a bridge or of a pair whose two transistors are driven apart
@@ -217,6 +217,9 @@ Before a picture is given out, the connections are read back from the lines as d
 | Button and pull-up | [button.glyph](examples/button.glyph) | [SVG](examples/button.en.svg) |
 | Rotary encoder | [encoder.glyph](examples/encoder.glyph) | [SVG](examples/encoder.en.svg) |
 | Three buttons on one pin | [keys-adc.glyph](examples/keys-adc.glyph) | [SVG](examples/keys-adc.en.svg) |
+| A matrix of keys | [key-matrix.glyph](examples/key-matrix.glyph) | [SVG](examples/key-matrix.en.svg) |
+| Keys that look pressed and are not | [key-ghost.glyph](examples/key-ghost.glyph) | [SVG](examples/key-ghost.en.svg) |
+| A diode for each key | [key-diode.glyph](examples/key-diode.glyph) | [SVG](examples/key-diode.en.svg) |
 | LED | [led.glyph](examples/led.glyph) | [SVG](examples/led.en.svg) |
 | LED lit with Low | [led-low.glyph](examples/led-low.glyph) | [SVG](examples/led-low.en.svg) |
 | Three LEDs on one pin | [led-three.glyph](examples/led-three.glyph) | [SVG](examples/led-three.en.svg) |

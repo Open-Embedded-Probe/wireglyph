@@ -330,7 +330,10 @@ function loose(doc: Doc): string[] {
 /** What there is to say of a circuit before what is worked out of it is relied on. */
 export function doubts(doc: Doc): Diagnostic[] {
   return [
-    ...loose(doc).map((net): Diagnostic => ({ line: 0, severity: "warning", message: `nothing holds ${net} while all that can let go of it does: its voltage then is not to be relied on` })),
+    ...loose(doc).filter((net) => { // a line with one driver and nothing but switches is read at their other ends
+      const pins = doc.pins.filter((p) => p.net === net), on = doc.elements.filter((e) => e.nets.includes(net));
+      return pins.length !== 1 || pins[0]!.kind === "input" || pins[0]!.kind === "analog" || !on.length || on.some((e) => e.kind !== "SW");
+    }).map((net): Diagnostic => ({ line: 0, severity: "warning", message: `nothing holds ${net} while all that can let go of it does: its voltage then is not to be relied on` })),
     ...fights(doc).map(({ a, b, t }): Diagnostic => ({ line: b.line, severity: "warning", message: `${pinId(a)} and ${pinId(b)} drive ${b.net} against each other at ${showValue(t, "s")}: one of them has to let go (free)` })),
   ];
 }

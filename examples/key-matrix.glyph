@@ -1,0 +1,49 @@
+title キーマトリクス：6 本の端子で 9 個のボタン
+power VDD 3.3
+SW1  ROW1 COL1
+SW2  ROW1 COL2
+SW3  ROW1 COL3
+SW4  ROW2 COL1
+SW5  ROW2 COL2
+SW6  ROW2 COL3
+SW7  ROW3 COL1
+SW8  ROW3 COL2
+SW9  ROW3 COL3
+R1  VDD COL1  10k
+R2  VDD COL2  10k
+R3  VDD COL3  10k
+part MCU  3.3V
+pin MCU.ROW1  ROW1  open-drain
+pin MCU.ROW2  ROW2  open-drain
+pin MCU.ROW3  ROW3  open-drain
+pin MCU.COL1  COL1  input
+pin MCU.COL2  COL2  input
+pin MCU.COL3  COL3  input
+
+@drive
+  time 6m
+  MCU.ROW1 on 0..1m every 3m times 2
+  MCU.ROW2 on 1m..2m every 3m times 2
+  MCU.ROW3 on 2m..3m every 3m times 2
+  SW5 on 0.5m..6m
+
+@show
+  wave COL1 COL2 COL3
+  zoom 0..1m "1 行目を調べている間"
+  zoom 1m..2m "2 行目を調べている間"
+  at 1.5m
+  measure falls MCU.COL2 is 2
+  note "1 行ずつ順番に GND へ引いて、その間に列を読みます。2 行目を引いている時に COL2 が Low なら、押されているのは 2 行目と 2 列目の交わる所、SW5 だと分かります。"
+  note "ボタンを 1 つずつ端子につなぐと、9 個で 9 本の端子が必要です。この形なら 3 行と 3 列の 6 本で済みます。ボタンが増えるほど差が広がり、64 個でも 16 本です。"
+  note "引いていない行は、High を出さずに離しておきます。High を出すと、同じ列のボタンを 2 つ押した時に、High の行と Low の行がつながって大きな電流が流れます。"
+
+@style
+  lang ja
+
+@text en
+  title A matrix of keys: nine buttons on six pins
+  zoom "looking at row 1"
+  zoom "looking at row 2"
+  note "The rows are pulled to GND one after another, and meanwhile the columns are read. If COL2 is Low while row 2 is pulled, the button pressed is where row 2 and column 2 meet: SW5."
+  note "With a pin for each button, nine buttons would take nine pins. This way three rows and three columns do, six in all. The more buttons, the more it saves: 64 of them take only 16 pins."
+  note "A row that is not pulled is let go of, not driven High. Driven High, it would be joined to the row that is Low by two buttons pressed in one column, and a large current would flow."

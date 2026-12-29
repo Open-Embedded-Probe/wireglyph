@@ -58,6 +58,33 @@ export const readersOf = (doc: Doc): Doc["pins"] => {
 };
 
 /** The circuit at the time t. */
+/** What flows in each piece of the lines of a net that has no ring in it, by what comes into it at its ends. */
+function spread(wires: Layout["wires"], ends: { x: number; y: number; i: number }[]): { x1: number; y1: number; x2: number; y2: number; i: number; of: string | undefined }[] {
+  const points = wires.flatMap((w) => [[w.x1, w.y1], [w.x2, w.y2]] as [number, number][]), key = (x: number, y: number) => `${x} ${y}`;
+  const links = new Map<string, { x: number; y: number; to: { x: number; y: number }; of: string | undefined }[]>();
+  for (const w of wires) {
+    const on = points.filter(([x, y]) => x >= Math.min(w.x1, w.x2) && x <= Math.max(w.x1, w.x2) && y >= Math.min(w.y1, w.y2) && y <= Math.max(w.y1, w.y2)).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    on.slice(1).forEach(([x, y], k) => {
+      const [u, v] = on[k]!;
+      if (u === x && v === y) return;
+      for (const [a, b] of [[{ x: u, y: v }, { x, y }], [{ x, y }, { x: u, y: v }]] as const) links.set(key(a.x, a.y), [...(links.get(key(a.x, a.y)) ?? []), { ...a, to: b, of: w.ref }]);
+    });
+  }
+  const out: ReturnType<typeof spread> = [], seen = new Set<string>();
+  const from = (x: number, y: number): number => { // all that comes in from there on
+    seen.add(key(x, y));
+    let sum = ends.reduce((s, e) => s + (e.x === x && e.y === y ? e.i : 0), 0);
+    for (const s of links.get(key(x, y)) ?? []) if (!seen.has(key(s.to.x, s.to.y))) {
+      const i = from(s.to.x, s.to.y);
+      out.push({ x1: s.to.x, y1: s.to.y, x2: x, y2: y, i, of: s.of });
+      sum += i;
+    }
+    return sum;
+  };
+  if (points[0]) from(...points[0]);
+  return out;
+}
+
 export function momentOf(doc: Doc, l: Layout, run: Run, t: number, values: ReadonlyMap<string, number> = new Map(), gone: ReadonlySet<string> = new Set()): Moment {
   const L = wordsOf(doc), ons = new Set<string>(), offs = new Set<string>(), loose = new Set<string>();
   // a current is drawn from 2 % of the most there is: of its own, or of the others where it comes in spikes
@@ -78,7 +105,7 @@ export function momentOf(doc: Doc, l: Layout, run: Run, t: number, values: Reado
   // what is on the line of a branch comes down to it, or goes up from it, where that leaves the line of its net
   const branches = new Map(l.offs.map((o) => [o, [] as [number, number][]]));
   const into = (net: string, x: number, i: number, id: string, y?: number) => {
-    if (!l.rails.has(net)) return;
+    if (!l.rails.has(net) || l.webs.includes(net)) return;
     const off = l.offs.find((o) => o.net === net && o.to === y);
     if (off) branches.get(off)!.push([x, i]); else along.set(net, [...(along.get(net) ?? []), [x, i]]);
     faint.set(net, Math.min(faint.get(net) ?? Infinity, quiet(id)));
@@ -158,6 +185,15 @@ export function momentOf(doc: Doc, l: Layout, run: Run, t: number, values: Reado
     along.set(o.net, [...(along.get(o.net) ?? []), [o.x, all]]);
     if (Math.abs(all) > faint.get(o.net)!) paths.push(flow(`M${o.x} ${o.y}V${o.to}`));
     lineOf(o.net, [[o.x, -all], ...own], o.to);
+  }
+  for (const net of l.webs) {
+    const near = doc.elements.flatMap((e) => (e.nets.includes(net) ? [quiet(e.ref)] : []));
+    const ends = l.terminals.flatMap((t) => { // what comes into the net, and where
+      if (t.net !== net) return [];
+      const e = doc.elements.find((e) => e.ref === t.ref), pin = e ? undefined : doc.pins.find((p) => pinId(p) === t.ref);
+      return e ? [{ x: t.x, y: t.y, i: (e.nets[0] === net ? -1 : 1) * amps(e.ref) }] : pin?.kind === "output" || pin?.kind === "open-drain" ? [{ x: t.x, y: t.y, i: amps(t.ref) }] : [];
+    });
+    for (const s of spread(l.wires.filter((w) => w.net === net), ends)) if (!s.of && Math.abs(s.i) > Math.min(...near)) paths.push(flow(`M${s.x1} ${s.y1}${s.y1 === s.y2 ? `H${s.x2}` : `V${s.y2}`}`));
   }
   for (const [net, all] of along) {
     const port = l.ports.find((p) => p.net === net);
@@ -252,9 +288,10 @@ export function wavesOf(doc: Doc, l: Layout, run: Run, first: Run, t: number, { 
   for (const d of drivenOf(doc, l)) {
     const pin = doc.pins.find((p) => pinId(p) === d.target), when = run.drives.get(d.target), free = run.frees.get(d.target);
     const ev: [number, Level][] = free ? [...new Set([...(when ?? []), ...free].map((e) => e[0]))].sort((p, q) => p - q).map((s) => [s, isOn(free, s) ? null : isOn(when, s)]) : when!;
-    if (pin) digital(L("inside", pin.part, pin.note || (pin.kind === "output" ? pin.name : L("signal"))), ev, "High", "Low", pin.kind === "open-drain" ? [L("pull"), L("free")] : undefined);
+    const alike = pin && doc.pins.filter((p) => p.part === pin.part && p.kind === "open-drain" && !p.note).length > 1; // which of them it is in
+    if (pin) digital(L("inside", alike && pin.kind === "open-drain" && !pin.note ? d.target : pin.part, pin.note || (pin.kind === "output" ? pin.name : L("signal"))), ev, "High", "Low", pin.kind === "open-drain" ? [L("pull"), L("free")] : undefined);
     else if (doc.ports.has(d.target)) digital(d.target, ev, "High", "Low");
-    else digital(L("contact", d.target), ev, L("closed"), L("open"));
+    else if (ev.some((e) => e[1] !== ev[0]![1])) digital(L("contact", d.target), ev, L("closed"), L("open"));
   }
   for (const name of names) {
     const volts = run.v.has(name), vdd = run.highs.get(name) ?? run.vdd, back = doc.elements.some((e) => e.ref === name && e.p), ys = (r: Run) => (volts ? r.v.get(name)! : back ? r.i.get(name)!.map((v) => -v) : r.i.get(name)!), wanted = [...ys(run), ...(same ? [] : ys(first))];

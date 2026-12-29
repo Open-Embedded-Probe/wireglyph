@@ -7,6 +7,7 @@ import { wordsOf } from "./words.ts";
 const RAIL = 180, TOP = 50, BOTTOM = 270, ABOVE = 115, BELOW = 225;
 const DECK = 110; // the line of a transistor's collector, over the row
 const CHAIN = 90; // from one element to the next in a chain that stands on it
+const DROP = 60; // from a line across of a matrix down to its keys
 const HALF = 30; // from a symbol's middle to each of its ends
 const VOLTS = "88.88 V"; // the longest a voltage beside a net is taken to be
 const PAD = 70; // from a part's first pin to its top, and from its last to its bottom
@@ -32,6 +33,8 @@ export type Layout = {
   ports: { net: string; x: number; y: number }[]; supplies: Supply[]; netLabels: Label[];
   /** Where a branch leaves the line of its net, and how low its own line is. */
   offs: { cut: Cut; net: string; x: number; y: number; to: number }[];
+  /** The nets of a matrix of keys, whose lines are more than one across. */
+  webs: string[];
   bounds: { x: number; y: number; w: number; h: number };
 };
 
@@ -108,9 +111,14 @@ function placeWith(doc: Doc, diagnostics: Diagnostic[], live: boolean, cuts: Cut
     const up = bridge?.sense && (above.find((e) => e.nets.includes(bridge.sense!)) ?? tails.find((t) => t.up && t.net === bridge.sense)?.elements[0]);
     if (up) throw new CannotDraw(up.line, `${up.ref} goes from ${bridge.sense}, under ${bridge.left.q.ref} and ${bridge.right.q.ref}, to a supply: not drawn yet`);
   }
-  const nets = [...new Set([...doc.elements.flatMap((e) => e.nets), ...doc.pins.map((p) => p.net), ...doc.ports].filter((n) => isSignal(n) && !aloft.has(n)))];
+  const grids = gridsOf(doc, series, above, below), meshed = new Set(grids.flatMap((g) => [...g.across, ...g.down, ...g.cells.flatMap((c) => c.joint ?? [])]));
+  for (const g of grids) {
+    for (const e of g.cells.flatMap((c) => c.elements)) series.splice(series.indexOf(e), 1);
+    for (const e of g.tops) if (e) above.splice(above.indexOf(e), 1);
+  }
+  const nets = [...new Set([...doc.elements.flatMap((e) => e.nets), ...doc.pins.map((p) => p.net), ...doc.ports].filter((n) => isSignal(n) && !aloft.has(n) && !meshed.has(n)))];
   const tied = doc.pins.filter((p) => !isSignal(p.net)); // held at a supply or at ground
-  if (!nets.length && !across.length && !tied.length) throw new CannotDraw(0, "there is no circuit here");
+  if (!nets.length && !across.length && !tied.length && !grids.length) throw new CannotDraw(0, "there is no circuit here");
   for (const p of tied) if (p.kind === "output" || p.kind === "open-drain") throw new CannotDraw(p.line, `${p.part}.${p.name} is on ${p.net}, which nothing can drive: such a pin is an input, analog or power`);
 
   // hints
@@ -125,13 +133,13 @@ function placeWith(doc: Doc, diagnostics: Diagnostic[], live: boolean, cuts: Cut
     else shiftOf.set(h.target + (h.label ? ".label" : ""), [h.shift![0] * GRID, h.shift![1] * GRID]);
   }
 
-  const rows = rowsOf(doc, nets, series, uppers, side, tied, cuts, warn), offsAt = (net: string) => rows.filter((r) => r.off?.net === net).map((r) => r.off!).reverse(); // the last of them goes down furthest left
+  const rows = rowsOf(doc, nets, series, uppers, side, tied, cuts, grids, warn), offsAt = (net: string) => rows.filter((r) => r.off?.net === net).map((r) => r.off!).reverse(); // the last of them goes down furthest left
   for (const u of uppers) if (u.foot) {
     // it is under what hangs from the collector, and what stands on it is under a line that goes on from there
     const nets = u.foot.steps.map((s) => s.net), stood = Math.max(0, ...(u.high ? below : above).filter((e) => e.nets.some((n) => nets.includes(n))).map(() => 1), ...tails.filter((t) => t.up !== u.high && nets.includes(t.net)).map((t) => t.elements.length));
     u.depth = Math.max(BOTTOM + (u.down.length ? 60 + CHAIN * Math.max(...u.down.map((c) => c.joints.length)) : 0), (u.pin || u.port) && stood ? DECK + 100 + CHAIN * stood : 0);
   }
-  const blank = (): Layout => ({ rails: new Map(), elements: [], boxes: [], wires: [], terminals: [], dots: [], ports: [], supplies: [], netLabels: [], offs: [], bounds: { x: 0, y: 0, w: 0, h: 0 } });
+  const blank = (): Layout => ({ rails: new Map(), elements: [], boxes: [], wires: [], terminals: [], dots: [], ports: [], supplies: [], netLabels: [], offs: [], webs: [], bounds: { x: 0, y: 0, w: 0, h: 0 } });
   let out = blank(), upper: Upper | undefined;
   const wire = (net: string, x1: number, y1: number, x2: number, y2: number, e?: Element) => { if (x1 !== x2 || y1 !== y2) out.wires.push({ net, x1, y1, x2, y2, ...(e && { ref: e.ref, soft: e.assumed }) }); };
   /** Puts a net's name in its place and, where the circuit moves, room for its voltage: under it, or under the line where the name is over that, or after it where there is no room lower down. */
@@ -387,6 +395,7 @@ function placeWith(doc: Doc, diagnostics: Diagnostic[], live: boolean, cuts: Cut
       if (ends.right) tie(ends.right, edge, RAIL, -1);
       return { layout: out, edge };
     }
+    if (ends.grid?.row !== undefined) return placeKeys(ends.grid.grid, ends.grid.row, ends.left);
     const off = (k: number) => !k && !!ends.off; // the line it is off has all else that is on its net
     const row = ends.steps, pinAt = (p: Pin, x: number) => out.terminals.push({ ref: `${p.part}.${p.name}`, net: p.net, x, y: RAIL });
     row.forEach((s, k) => { if (!off(k)) out.rails.set(s.net, RAIL); });
@@ -611,8 +620,59 @@ function placeWith(doc: Doc, diagnostics: Diagnostic[], live: boolean, cuts: Cut
   for (const r of rows) if (r.mate) placeRow(r, 0); // for the width that all of a bridge needs
   // each row by itself, then the parts' edges in line, then one row under another
   const runs = [...runsOf(rows, "left"), ...runsOf(rows, "right")];
+  /** A line across of a matrix, with the keys that go from it to the lines down; those are drawn when all is in its place. */
+  function placeKeys(grid: Grid, row: number, left: Pin | undefined): Placing {
+    const net = grid.across[row]!, y = RAIL + DROP;
+    out = blank();
+    if (!row) grid.tops.forEach((e, k) => { if (e) upright(e, grid.xs[k]!, ABOVE - 10, e.nets.find((n) => doc.power.has(n))!, TOP, RAIL - HALF); });
+    out.rails.set(net, RAIL);
+    if (left) out.terminals.push({ ref: `${left.part}.${left.name}`, net, x: 0, y: RAIL }); else out.ports.push({ net, x: 0, y: RAIL });
+    const cells = grid.cells.filter((c) => c.row === row).sort((a, b) => a.column - b.column);
+    for (const [k, { column, elements, joint }] of cells.entries()) {
+      const tap = grid.taps[column]!, end = grid.xs[column]!, spots = spotsOf(grid, column);
+      wire(net, tap, RAIL, tap, y);
+      if (k < cells.length - 1) out.dots.push({ x: tap, y: RAIL });
+      let at = tap, from = net;
+      elements.forEach((e, i) => {
+        const x = tap + spots.at[i]!, to = i < elements.length - 1 ? joint! : grid.down[column]!;
+        out.elements.push({ el: e, x, y, vertical: false, flip: e.nets[0] !== from, labels: labelsOf(e, x, y, false), ...liveOf(e, x, y, false), span: [y, y], arrow: y });
+        out.terminals.push({ ref: e.ref, net: from, x: x - HALF, y }, { ref: e.ref, net: to, x: x + HALF, y });
+        wire(from, at, y, x - HALF, y);
+        if (joint && i && !joint.startsWith("_")) name({ cls: "net", x: (at + x - HALF) / 2, y: y - 9, text: joint, anchor: "middle" });
+        at = x + HALF; from = to;
+      });
+      wire(from, at, y, end, y);
+    }
+    wire(net, 0, RAIL, grid.taps[cells.at(-1)!.column]!, RAIL);
+    if (!net.startsWith("_")) name({ cls: "net", x: grid.taps[0]! / 2, y: RAIL - 9, text: net, anchor: "middle" });
+    return { layout: out, edge: 0 };
+  }
+  /** Where in a column of a matrix the middle of a key and of its diode are from the line across, and how far the line down is. */
+  function spotsOf(grid: Grid, column: number): { at: number[]; end: number } {
+    const cells = grid.cells.filter((c) => c.column === column), at: number[] = [];
+    let end = 0;
+    for (let i = 0; i < Math.max(...cells.map((c) => c.elements.length)); i++) {
+      const here = cells.flatMap((c) => c.elements[i] ?? []), half = Math.max(2 * HALF, ...here.flatMap((e) => [...labelsOf(e, 0, 0, false), ...Object.values(liveOf(e, 0, 0, false))].map((l) => labelBox(l).x2 + 8)));
+      const word = i ? Math.max(0, ...cells.map((c) => (c.joint && !c.joint.startsWith("_") ? nameWidth(c.joint) + 12 : 0))) : 0; // the name between the two is clear of what is on either side
+      at.push(snap(Math.max(end + half, i ? at[i - 1]! + 2 * HALF + word : 0)));
+      end = at[i]! + half;
+    }
+    return { at, end: snap(end) };
+  }
+  for (const grid of grids) {
+    const pins = grid.across.flatMap((n) => doc.pins.filter((p) => p.net === n)), room = tied.filter((p) => pins.some((q) => q.part === p.part)).map((p) => tieOf(p).far + 14);
+    let x = snap(Math.max(80, ...room, ...grid.across.map((n) => nameWidth(n) + 24)));
+    grid.down.forEach((_, k) => {
+      const top = grid.tops[k], before = k ? grid.tops[k - 1] : undefined, { end } = spotsOf(grid, k);
+      // what stands on the lines down is side by side
+      const line = snap(Math.max(x + end, top ? (k ? grid.xs[k - 1]! : 0) + (before ? reach(before)[1] : 0) + 14 + reach(top)[0] : 0));
+      grid.taps.push(line - end); grid.xs.push(line);
+      x = line + 30;
+    });
+  }
   /** Where the line of a branch begins: under where it leaves the row it is off. */
   const begins = (r: Row): Under | undefined => {
+    if (r.grid?.column !== undefined) { const x = r.grid.grid.xs[r.grid.column]!; return { at: x, up: x, down: x, high: false, on: true }; }
     if (!r.off) return undefined;
     const x = r.from!.x ??= placeRow(r.from!.row, 0, 0, begins(r.from!.row)).layout.offs.find((o) => o.cut === r.off)!.x;
     return { at: x, up: x, down: x, high: false, on: true };
@@ -651,6 +711,7 @@ function placeWith(doc: Doc, diagnostics: Diagnostic[], live: boolean, cuts: Cut
       // as high as it can be without touching, but under the line of the row before it
       const top = Math.min(...areas.map((a) => a.y1));
       y = snap(y + RAIL - top + 22);
+      if (row.grid?.column !== undefined) y = Math.max(y, all.rails.get(row.grid.grid.across.at(-1)!)! + DROP + 40); // under all the keys
       while (areas.some((a) => taken.some((b) => a.x1 - 10 < b.x2 && b.x1 < a.x2 + 10 && a.y1 + y - RAIL - 10 < b.y2 && b.y1 < a.y2 + y - RAIL + 10))) y += 10;
     }
     // a box goes on from one of its pins to the next
@@ -670,6 +731,15 @@ function placeWith(doc: Doc, diagnostics: Diagnostic[], live: boolean, cuts: Cut
       taken.push({ x1: o.x - 4, x2: o.x + 4, y1: o.y, y2: y });
     }
   });
+  // the lines down of a matrix, from what stands on each, or from its first key, to where it goes on to its end
+  for (const grid of grids) {
+    all.webs.push(...meshed);
+    grid.down.forEach((net, k) => {
+      const at = (row: number) => all.rails.get(grid.across[row]!)!, own = grid.cells.filter((c) => c.column === k).map((c) => c.row).sort((a, b) => a - b), x = grid.xs[k]!, from = grid.tops[k] ? at(0) - HALF : at(own[0]!) + DROP;
+      all.wires.push({ net, x1: x, y1: from, x2: x, y2: all.rails.get(net)! });
+      for (const row of own) if (at(row) + DROP !== from) all.dots.push({ x, y: at(row) + DROP });
+    });
+  }
   // the line between the two of a pair, and what goes from one pair to the other
   const drawn = (u: Upper) => all.elements.find((e) => e.el === u.q)!;
   for (const u of uppers) if (u.over) {
@@ -737,9 +807,11 @@ function placeWith(doc: Doc, diagnostics: Diagnostic[], live: boolean, cuts: Cut
 
 /** What a row goes on from: where it begins, how far what is there already reaches over and under it, and whether that is the emitter of a transistor on a supply. */
 type Under = { at: number; up: number; down: number; high: boolean; /** What is on that is drawn already, as where it is from its collector. */ on?: true; /** The other transistor over it. */ to?: number };
+/** Keys where lines across meet lines down, each from one to the other, by itself or with a diode after it. */
+type Grid = { across: string[]; down: string[]; cells: { row: number; column: number; elements: Element[]; joint?: string }[]; /** What stands on a line down, on a supply. */ tops: (Element | undefined)[]; /** Where each line down is, and where from the lines across it is gone to. */ xs: number[]; taps: number[] };
 type Placing = { layout: Layout; /** Where the row's right end is. */ edge: number };
 /** `beside`: what goes from net to net as `via` does. */
-type Row = { steps: { net: string; via?: Element; beside?: Element[] }[]; upper?: Upper; /** The potentiometer whose wiper it begins with, instead of a pin. */ pot?: Element; left?: Pin; right?: Pin; /** Pins of parts that are not at an end of the row. */ outer?: Pin[]; /** Its pins are each at a supply or at ground, and there is nothing between them. */ tied?: true; /** The right half of a bridge, as if it were a left one. */ mate?: Row; /** The line under both halves of this bridge. */ of?: Bridge; /** What is taken off the line of another row, which begins this one under it. */ off?: Cut; from?: { row: Row; x?: number } };
+type Row = { steps: { net: string; via?: Element; beside?: Element[] }[]; upper?: Upper; /** The potentiometer whose wiper it begins with, instead of a pin. */ pot?: Element; left?: Pin; right?: Pin; /** Pins of parts that are not at an end of the row. */ outer?: Pin[]; /** Its pins are each at a supply or at ground, and there is nothing between them. */ tied?: true; /** The right half of a bridge, as if it were a left one. */ mate?: Row; /** The line under both halves of this bridge. */ of?: Bridge; /** A line across or down of a matrix, the latter as it goes on to its right end. */ grid?: { grid: Grid; row?: number; column?: number }; /** What is taken off the line of another row, which begins this one under it. */ off?: Cut; from?: { row: Row; x?: number } };
 type Run = { side: "left" | "right"; part: string; from: number; to: number };
 /** Rows next to each other that end in the same part on one side: that part is one box there. */
 function runsOf(rows: Row[], side: "left" | "right"): Run[] {
@@ -754,7 +826,43 @@ function runsOf(rows: Row[], side: "left" | "right"): Run[] {
 }
 
 /** The signal nets in rows: those joined by elements in series are one row, with a pin at each end at most. */
-function rowsOf(doc: Doc, nets: string[], series: Element[], uppers: Upper[], hinted: Map<string, "left" | "right">, tied: Pin[], cuts: Cut[], warn: (line: number, message: string) => void): Row[] {
+/** Matrices of keys: what goes round in a ring between some lines and others, each of which has nothing but its pin and, on one side, what holds it at a supply. */
+function gridsOf(doc: Doc, series: Element[], above: Element[], below: Element[]): Grid[] {
+  const on = (net: string, es: Element[]) => es.filter((e) => e.nets.includes(net)), other = (e: Element, net: string) => endsOf(e).find((n) => n !== net)!;
+  const pins = (net: string) => doc.pins.filter((p) => p.net === net), bare = (net: string) => !pins(net).length && !doc.ports.has(net) && !on(net, above).length && !on(net, below).length;
+  if (!series.some((e) => e.kind === "SW")) return [];
+  const joints = new Set(series.flatMap((e) => endsOf(e)).filter((n) => { const es = on(n, series); return bare(n) && es.length === 2 && es.some((e) => e.kind === "SW") && es.some((e) => e.kind === "D"); }));
+  const links: { from: string; to: string; elements: Element[]; joint?: string }[] = [];
+  for (const e of series) {
+    if (e.kind === "D" && endsOf(e).some((n) => joints.has(n))) continue; // told with its key
+    const [a, b] = endsOf(e) as [string, string], joint = [a, b].find((n) => joints.has(n));
+    if (!joint) { links.push({ from: a, to: b, elements: [e] }); continue; }
+    const second = on(joint, series).find((s) => s !== e)!;
+    links.push({ from: other(e, joint), to: other(second, joint), elements: [e, second], joint });
+  }
+  const seen = new Set<string>(), grids: Grid[] = [];
+  for (const { from } of links) {
+    if (seen.has(from)) continue;
+    // every other line is of the one kind
+    const kind = new Map([[from, 0]]);
+    let fits = true;
+    for (const n of kind.keys()) for (const l of links) if (l.from === n || l.to === n) { const m = l.from === n ? l.to : l.from; if (!kind.has(m)) kind.set(m, 1 - kind.get(n)!); else fits &&= kind.get(m) !== kind.get(n); }
+    for (const n of kind.keys()) seen.add(n);
+    const own = links.filter((l) => kind.has(l.from)), order = [...new Set([...doc.pins.map((p) => p.net), ...kind.keys()])].filter((n) => kind.has(n));
+    if (!fits || own.length < kind.size || own.some((l) => !l.elements.some((e) => e.kind === "SW")) || new Set(own.map((l) => [l.from, l.to].sort().join(" "))).size < own.length) continue;
+    if (order.some((n) => pins(n).length > 1 || on(n, below).length || on(n, above).length > 1 || doc.elements.some((e) => (isTransistor(e) || e.kind === "VR") && e.nets.includes(n)))) continue;
+    const sides = [0, 1].map((k) => order.filter((n) => kind.get(n) === k)) as [string[], string[]], held = sides.map((ns) => ns.some((n) => on(n, above).length)), drives = sides.map((ns) => ns.filter((n) => pins(n).some((p) => p.kind === "output" || p.kind === "open-drain")).length);
+    if (held[0] && held[1]) continue;
+    const [across, down] = held[0] || (!held[1] && drives[1]! > drives[0]!) ? [sides[1], sides[0]] : sides;
+    grids.push({ across, down, xs: [], taps: [], tops: down.map((n) => on(n, above)[0]), cells: own.map((l) => {
+      const turn = across.includes(l.from) ? l : { ...l, from: l.to, to: l.from, elements: l.elements.toReversed() };
+      return { row: across.indexOf(turn.from), column: down.indexOf(turn.to), elements: turn.elements, ...(l.joint && { joint: l.joint }) };
+    }) });
+  }
+  return grids;
+}
+
+function rowsOf(doc: Doc, nets: string[], series: Element[], uppers: Upper[], hinted: Map<string, "left" | "right">, tied: Pin[], cuts: Cut[], grids: Grid[], warn: (line: number, message: string) => void): Row[] {
   // of those between the same two nets one is in the row, a MOSFET before others, and the rest are beside it
   const between = [...Map.groupBy(series, (e) => endsOf(e).toSorted().join(" ")).values()].map((es) => es.toSorted((a, b) => Number(isTransistor(b)) - Number(isTransistor(a))));
   for (const [, second] of between) if (second && isTransistor(second)) throw new CannotDraw(second.line, `${second.ref} is beside another MOSFET between the same nets: not drawn yet`);
@@ -955,6 +1063,11 @@ function rowsOf(doc: Doc, nets: string[], series: Element[], uppers: Upper[], hi
   }
   for (const r of [...sorted]) sorted.splice(sorted.indexOf(r) + 1, 0, ...under(r));
   if (branches.some((r) => !r.from)) throw new CannotDraw(0, "a branch there is not drawn yet");
+  const pinOn = (net: string) => doc.pins.find((p) => p.net === net);
+  for (const grid of grids) sorted.push(
+    ...grid.across.map((net, row): Row => { const left = pinOn(net); return { steps: [{ net }], grid: { grid, row }, ...(left && { left }) }; }),
+    ...grid.down.map((net, column): Row => { const right = pinOn(net); return { steps: [{ net }], grid: { grid, column }, ...(right && { right }) }; }).reverse(),
+  );
   for (const r of unders) sorted.splice(sorted.findIndex((s) => holds(s, r.of!.left)) + 1, 0, r);
   // tied pins come after the others of their part, those of a part on the left beside those of one on the right
   const after = new Map<number, { left: Pin[]; right: Pin[] }>();
@@ -977,7 +1090,7 @@ function add(to: Layout, l: Layout, dy: number): void {
   to.wires.push(...l.wires.map((w) => ({ ...w, y1: w.y1 + dy, y2: w.y2 + dy })));
   to.terminals.push(...l.terminals.map(at)); to.dots.push(...l.dots.map(at)); to.ports.push(...l.ports.map(at));
   to.supplies.push(...l.supplies.map((v) => ({ ...at(v), ...(v.label && { label: low(v.label) }) })));
-  to.netLabels.push(...l.netLabels.map(low)); to.offs.push(...l.offs.map((o) => ({ ...at(o), to: o.to + dy })));
+  to.netLabels.push(...l.netLabels.map(low)); to.webs.push(...l.webs); to.offs.push(...l.offs.map((o) => ({ ...at(o), to: o.to + dy })));
 }
 
 /** The same drawing from right to left: what was at 0 is at `edge`. */

@@ -48,9 +48,9 @@ function usual(run: Run, id: string): number {
 
 /** The pins whose reading is shown: those asked for by their names; where there are none, the inputs, but for those held at a supply or ground, and what else is measured. */
 export const readersOf = (doc: Doc): Doc["pins"] => {
-  const named = doc.pins.filter((p) => doc.show.waves.some((w) => w.name === pinId(p)));
+  const named = doc.pins.filter((p) => p.kind !== "output" && doc.show.waves.some((w) => w.name === pinId(p)));
   if (named.length) return named;
-  const asked = new Set([...doc.show.waves.map((w) => w.name), ...doc.show.measures.map((m) => m.of)]);
+  const asked = new Set([...doc.show.waves.map((w) => w.name), ...doc.show.measures.filter((m) => m.what !== "current").map((m) => m.of)]);
   return doc.pins.filter((p) => (p.kind === "input" && p.net !== GND && !doc.power.has(p.net)) || ((p.kind === "input" || p.kind === "open-drain") && asked.has(pinId(p))));
 };
 
@@ -94,7 +94,7 @@ export function momentOf(doc: Doc, l: Layout, run: Run, t: number, values: Reado
         if (flows(c, p.el.ref)) paths.push(flow(`M${p.x - 30} ${p.y}H${p.x - (diode ? 20 : 11)}V${p.y + (diode ? 17 : -10)}H${p.x + (diode ? 20 : 11)}V${p.y}H${p.x + 30}`), head(p.x - side * Math.sign(c) * 40, p.y, -side * Math.sign(c), 0));
         continue;
       }
-      into(p.el.nets[0], p.x, -c, p.el.ref); into(p.el.nets[1], p.x - 30, -b, p.el.ref + "/B");
+      into(p.el.nets[0], p.x, -c, p.el.ref); into(p.el.nets[1], p.x - 30, -b, p.el.ref + "/B"); into(p.el.nets[2]!, p.x, c + b, p.el.ref);
       if (flows(b, p.el.ref + "/B")) paths.push(flow(`M${p.x - 30} ${p.y}H${p.x - 12}`));
       if (flows(c, p.el.ref)) paths.push(flow(p.el.kind === "Q" ? `M${p.x} ${p.span[0]}V${y(-18)}L${p.x - 12} ${y(-7)}V${y(7)}L${p.x} ${y(18)}V${p.span[1]}` : `M${p.x} ${p.span[0]}V${y(-11)}H${p.x - 10}V${y(11)}H${p.x}V${p.span[1]}`), head(p.x, p.arrow, 0, Math.sign(c) * (p.flip ? -1 : 1)));
       continue;
@@ -175,7 +175,7 @@ const drivenOf = (doc: Doc, l: Layout) => {
 /** The waves in a width W, with those of `first` behind them where that is another run. */
 export function wavesOf(doc: Doc, l: Layout, run: Run, first: Run, t: number, { a, b }: Window, W: number, tabs = false): { inner: string; height: number } {
   const L = wordsOf(doc), same = run === first, timeUnit = timeUnitOf(endOf(doc));
-  const asked = doc.show.waves.map((w) => w.name).filter((n) => !doc.pins.some((p) => pinId(p) === n)), readers = readersOf(doc);
+  const asked = doc.show.waves.map((w) => w.name).filter((n) => !doc.pins.some((p) => pinId(p) === n && p.kind !== "output")), readers = readersOf(doc);
   const names = asked.length ? asked : [...new Set(doc.elements.flatMap((e) => e.nets).filter((n) => n !== GND && !doc.power.has(n) && !n.startsWith("_")))];
   const X1 = W - 12, X = (s: number) => X0 + ((X1 - X0) * (s - a)) / (b - a), out: string[] = [], dots: string[] = [];
   const nowX = Number(X(t).toFixed(2)), tall = names.length < 2 ? 160 : names.length < 3 ? 120 : 90;

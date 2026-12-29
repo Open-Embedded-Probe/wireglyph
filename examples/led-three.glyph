@@ -1,0 +1,33 @@
+title 1 つの端子で LED を 3 つ光らせる
+R1    OUT A1  220
+R2    OUT A2  220
+R3    OUT A3  220
+LED1  A1 GND  2V 20mA max 30mA
+LED2  A2 GND  2V 20mA max 30mA
+LED3  A3 GND  2V 20mA max 30mA
+part STM32 3.3V max 25mA
+pin STM32.PA5  OUT  output 25
+
+@drive
+  time 40m
+  STM32.PA5 on 10m..20m 30m..40m
+
+@show
+  slider R1 R2 R3 47..1k
+  toggle LED2
+  toggle LED3
+  wave LED1 STM32.PA5
+  measure current LED1
+  measure current STM32.PA5 max 25m
+  note "端子に流れる電流は、3 つの LED の電流の合計です。抵抗を小さくしていくと、LED はどれもまだ余裕があるのに、端子が先に最大定格の 25 mA を超えます。"
+  note "LED を 1 つずつ外すと、残りの LED が少し明るくなります。端子の中にも抵抗があり、合計の電流が減ると、端子の電圧が下がりにくくなるからです。"
+  note "もっと明るくしたい時や、もっと数を増やしたい時は、トランジスターに電流を任せます。"
+
+@style
+  lang ja
+
+@text en
+  title Three LEDs on one pin
+  note "The current of the pin is that of the three LEDs added up. Make the resistors smaller and the pin goes over its maximum rating of 25 mA first, while each LED still has plenty to spare."
+  note "Take an LED out and the others get a little brighter. The pin has a resistance of its own: the less it has to give, the less its voltage drops."
+  note "For more light, or more LEDs, leave the current to a transistor."

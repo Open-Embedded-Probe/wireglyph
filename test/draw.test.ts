@@ -41,10 +41,34 @@ test("a shift moves what it names; one too far stops, told", () => {
 });
 
 test("what cannot be drawn yet is told, not drawn wrong", () => {
-  for (const text of ["power V 5\nM1 A V B\nM2 A V B", "power V 5\nQ1 A B GND\nQ2 B A GND\nR1 V A 1k\nR2 V B 1k", "power V 5\nQ1 A B GND\nQ2 C A GND\nQ3 D A GND\nR1 V A 1k\nport B", "power V 5\nQ1 A B GND\nQ2 C A GND\nR1 V A 1k\nport B\npin U.A A input", "R1 A B 1k\nR2 B C 1k\nR3 C A 1k", "R1 A B 1k\nR2 B C 1k\nR3 B D 1k", "R1 A B 1k\nR2 B C 1k\npin U.B B output", "", "power V 5\nQ1 V B GND\nR1 A B 1k", "power V 5\nQ1 C B E\nR1 V C 1k", "power V 5\nM1 A G B\nR1 V A 1k\nR2 V B 1k\nport G", "power V 5\nQ1 A V B\nR1 V A 1k", "power V 5\nR1 A B 1k\nQ1 C B GND\nR2 V D 1k\nR3 D C 1k\npin U.A D input", "power V 5\nR1 A B 1k\nQ1 C B GND\nR2 V C 1k\npin U.A C input\npin W.A C input"]) {
+  for (const text of ["power V 5\nM1 A V B\nM2 A V B", "power V 5\nQ1 A B GND\nQ2 B A GND\nR1 V A 1k\nR2 V B 1k", "power V 5\nQ1 A B GND\nQ2 C A GND\nQ3 D A GND\nR1 V A 1k\nport B", "power V 5\nQ1 A B GND\nQ2 C A GND\nR1 V A 1k\nport B\npin U.A A input", "R1 A B 1k\nR2 B C 1k\nR3 C A 1k", "R1 A B 1k\nR2 B C 1k\nR3 B D 1k", "R1 A B 1k\nR2 B C 1k\npin U.B B output", "", "power V 5\nQ1 V B GND\nR1 A B 1k", "power V 5\nQ1 C B E\nR1 V C 1k", "power V 5\nM1 V G A\nM2 A H GND\nport G\nport H", "power V 5\nQ1 A B E\nR1 V A 1k\nR2 E B 1k\nport B", "power V 5\nQ1 A B E\nR1 V A 1k\nR2 E GND 1k\npin U.A A input\npin U.E E input\nport B", "power V 5\nQ1 A V B\nR1 V A 1k", "power V 5\nR1 A B 1k\nQ1 C B GND\nR2 V D 1k\nR3 D C 1k\npin U.A D input", "power V 5\nR1 A B 1k\nQ1 C B GND\nR2 V C 1k\npin U.A C input\npin W.A C input"]) {
     const { svg, diagnostics } = draw(text);
     assert.equal(svg, null, text);
     assert.equal(diagnostics.at(-1)!.severity, "error");
+  }
+});
+
+test("chains from a line with no other way on stand on it or hang from it, and leave the row to the rest", () => {
+  const { l, diagnostics } = laid("power V 5\npin U.O N output\nR1 N A 1k\nLED1 A GND\nR2 V B 1k\nLED2 B N\nR3 N F 1k\nC1 F GND 1n\npin W.I F input"), at = (ref: string) => l.elements.find((e) => e.el.ref === ref)!;
+  assert.deepEqual(diagnostics, []);
+  assert.deepEqual(["R1", "LED1", "R2", "LED2", "R3"].map((r) => at(r).vertical), [true, true, true, true, false]);
+  assert.equal(at("R1").x, at("LED1").x); assert.equal(at("R2").x, at("LED2").x);
+  assert.ok(at("R2").y < at("LED2").y && at("LED2").y < at("R3").y && at("R3").y < at("R1").y && at("R1").y < at("LED1").y);
+  // where the row has room for it, it stays there
+  assert.equal(laid("pin U.O N output\nR1 N A 1k\nLED1 A GND").l.elements[0]!.vertical, false);
+});
+
+test("what is under the emitter of a transistor goes on from there as a line of its own; of a PNP, over it", () => {
+  for (const [q, up, down, way] of [["Q1 C B E", "V", "GND", 1], ["Q1 C B E pnp", "GND", "V", -1], ["M1 C B E", "V", "GND", 1]] as const) {
+    const { doc, l, diagnostics } = laid(`power V 5\npin U.O B output\n${q}\nLED1 ${way > 0 ? "V C" : "C GND"}\nR1 E ${down} 100\nR2 E F 1k\nC1 F GND 1n\npin U.I F input`), at = (ref: string) => l.elements.find((e) => e.el.ref === ref)!, t = at(q.slice(0, 2)), pin = (n: string) => l.boxes.flatMap((b) => b.pins).find((p) => p.pin.name === n)!;
+    assert.deepEqual(diagnostics, []);
+    assert.equal(at("R1").x, t.x); assert.equal(at("LED1").x, t.x);
+    assert.ok(way * (t.y - at("LED1").y) > 0 && way * (at("R1").y - t.y) > 0);
+    assert.equal(at("R2").y, pin("I").y); assert.ok(way * (pin("I").y - pin("O").y) > 0);
+    // and with its collector straight on the supply
+    const bare = laid(`power V 5\npin U.O B output\n${q.replace(" C ", ` ${up} `)}\nR1 E ${down} 100\nport E`);
+    assert.deepEqual(bare.diagnostics, []); assert.equal(bare.l.ports.length, 1);
+    assert.ok(connectionsHold(doc, l));
   }
 });
 

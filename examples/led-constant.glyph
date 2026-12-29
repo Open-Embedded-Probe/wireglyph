@@ -1,0 +1,32 @@
+title LED の電流を一定にする
+power VCC 12
+R1    OUT BASE  1k
+Q1    K BASE E  200
+LED1  VCC A     3.2V 20mA max 30mA
+LED2  A K       3.2V 20mA max 30mA
+R2    E GND     180
+part MCU  3.3V
+pin MCU.OUT  OUT  output
+
+@drive
+  time 40m
+  MCU.OUT on 10m..30m
+
+@show
+  slider LED1 LED2 1.8..5.5
+  slider R2 100..1k
+  slider Q1 50..400
+  wave K LED1
+  measure current LED1 max 20m
+  note "光っている間、E の電圧は、ベースより約 0.7 V 低い所に決まります。R2 にかかる電圧が決まるので電流も決まり、それがほとんどそのまま LED に流れます。"
+  note "LED1 と LED2 の Vf を 1.8 V から 4 V まで変えても、電流はほとんど変わりません。余った電圧は、トランジスターが K と E の間で受け持ちます。Vf が高すぎると受け持つ余りがなくなり、電流が減ります。"
+  note "抵抗だけで電流を決めると、Vf や電源の電圧の違いが、そのまま明るさの違いになります。この回路で明るさを決めるのは R2 です。"
+
+@style
+  lang ja
+
+@text en
+  title Keeping the current of LEDs the same
+  note "While they are lit, the voltage of E settles about 0.7 V under the base. That sets the voltage across R2 and so its current, and nearly all of that flows through the LEDs."
+  note "Change Vf of LED1 and LED2 from 1.8 V to 4 V and the current stays almost the same: the transistor takes up the voltage that is left, between K and E. If Vf is too high, nothing is left to take up and the current drops."
+  note "With a resistor alone, a difference in Vf or in the supply is a difference in brightness. Here it is R2 that sets the brightness."

@@ -120,7 +120,7 @@ A voltage is told even if it is over for an instant. A current or heat is not to
 |---|---|
 | `slider R1 1k..100k` | A slider for a value. `slider R1 R2 1k..100k` moves both together |
 | `toggle C1` | Takes a component out and puts it back |
-| `wave BTN R1 MCU.SDA` | Waves: the voltage from a net to GND, the current of an element, the High and Low a pin reads. Without this line, all nets; with no pin named, the readings of all inputs |
+| `wave BTN R1 MCU.SDA` | Waves: the voltage from a net to GND, the current of an element, the High and Low an `input` or `open-drain` pin reads, the current of an `output`. Without this line, all nets; with no pin named, the readings of all inputs |
 | `zoom 4m..8m "pressed"` | A part of the time to look at closer. It is marked, with its name, over the waves |
 | `at 26m "let go"` | The time shown first. With the name of a `zoom`, a `--still` picture shows that part larger |
 | `note "TEXT"` | A paragraph of explanation |
@@ -133,7 +133,7 @@ A voltage is told even if it is over for an instant. A current or heat is not to
 | `measure low SDA max 0.4` | Lowest voltage |
 | `measure high COIL max 40` | Highest voltage |
 | `measure swing OUT 6m..8m max 0.15` | Swing: highest minus lowest voltage. Without a time range, over all of it |
-| `measure current L1 min 50m` | Highest current |
+| `measure current L1 min 50m` | Highest current; of an `output` or `open-drain` pin too |
 | `measure falls MCU.IN is 1` | How many times the pin was read going Low |
 | `measure settle SW1 MCU.IN max 20m` | Time from letting go of SW1 until the pin reads steady |
 
@@ -192,15 +192,14 @@ Components are worked out with simple models, so expect differences from real on
 - Supplies keep their voltage however much current is drawn.
 - Temperature, component tolerances and the voltage a turning motor makes are left out.
 
-The arithmetic is checked against the circuit simulator ngspice. With the same component models, the voltages and currents of the examples that move come out almost the same. Differences stand out only where the gate of a MOSFET is close to its threshold, because of the early start described above. This checks the calculation, not how close the models are to real components.
+The arithmetic is checked against the circuit simulator ngspice. With the same component models, the voltages and currents of the examples that move come out almost the same. Differences stand out where the gate of a MOSFET is close to its threshold, because of the early start described above, and in the voltage of a net that is left floating, as between a transistor that is off and an LED: a tiny leakage alone decides it, so it is not to be relied on. This checks the calculation, not how close the models are to real components.
 
 ## What cannot be drawn yet
 
 For a circuit it cannot draw, WireGlyph gives an error with the reason rather than a wrong picture.
 
-- Lines that branch: three or more elements from one signal net, each on to a different signal net
-- Transistors with their emitter or source on neither GND nor a supply (a MOSFET between two nets with its gate on a supply is fine)
-- A transistor driving two or more others, or transistors driving each other
+- A net from which elements lead on to three or more nets that branch again. Any number of branches that go straight to a supply or to GND, such as a resistor and an LED, are fine
+- A transistor driving two or more others, transistors driving each other, or one on top of another
 - An element between two supplies
 
 Before a picture is given out, the connections are read back from the lines as drawn and compared with the text.
@@ -212,6 +211,7 @@ Before a picture is given out, the connections are read back from the lines as d
 | Button and pull-up | [button.glyph](examples/button.glyph) | [SVG](examples/button.en.svg) |
 | LED | [led.glyph](examples/led.glyph) | [SVG](examples/led.en.svg) |
 | LED lit with Low | [led-low.glyph](examples/led-low.glyph) | [SVG](examples/led-low.en.svg) |
+| Three LEDs on one pin | [led-three.glyph](examples/led-three.glyph) | [SVG](examples/led-three.en.svg) |
 | Voltage divider | [divider.glyph](examples/divider.glyph) | [SVG](examples/divider.en.svg) |
 | RC filter that smooths PWM | [rc.glyph](examples/rc.glyph) | [SVG](examples/rc.en.svg) |
 | Pull-up of I2C | [i2c-pullup.glyph](examples/i2c-pullup.glyph) | [SVG](examples/i2c-pullup.en.svg) |
@@ -222,9 +222,11 @@ Before a picture is given out, the connections are read back from the lines as d
 | Two parts on one SPI bus | [spi-two.glyph](examples/spi-two.glyph) | [SVG](examples/spi-two.en.svg) |
 | Joining 3.3 V and 5 V I2C | [i2c-shift.glyph](examples/i2c-shift.glyph) | [SVG](examples/i2c-shift.en.svg) |
 | 5 V signal into 3.3 V | [level-down.glyph](examples/level-down.glyph) | [SVG](examples/level-down.en.svg) |
+| Constant current for LEDs | [led-constant.glyph](examples/led-constant.glyph) | [SVG](examples/led-constant.en.svg) |
 | Relay | [relay.glyph](examples/relay.glyph) | [SVG](examples/relay.en.svg) |
 | Motor | [motor.glyph](examples/motor.glyph) | [SVG](examples/motor.en.svg) |
 | Gate resistor and diode | [gate-diode.glyph](examples/gate-diode.glyph) | [SVG](examples/gate-diode.en.svg) |
+| Measuring a current | [current-sense.glyph](examples/current-sense.glyph) | [SVG](examples/current-sense.en.svg) |
 | Switching 12 V | [high-side.glyph](examples/high-side.glyph) | [SVG](examples/high-side.en.svg) |
 | Switching a supply | [power-switch.glyph](examples/power-switch.glyph) | [SVG](examples/power-switch.en.svg) |
 

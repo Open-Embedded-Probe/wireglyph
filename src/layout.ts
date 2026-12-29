@@ -73,8 +73,10 @@ function place(doc: Doc, diagnostics: Diagnostic[], live: boolean): Layout {
   // a MOSFET from one signal to another, its gate on a supply, lies in its row
   const lies = (e: Element) => e.kind === "M" && endsOf(e).every(isSignal) && doc.power.has(e.nets[1]);
   const uppers = stages(doc.elements.filter((e) => isTransistor(e) && !lies(e)).map((q) => collectorSide(doc, q, isSignal))), aloft = new Set(uppers.flatMap((u) => [...u.nets]));
+  const tails = tailsOf(doc, uppers, isSignal), hung = new Set(tails.flatMap((t) => t.elements));
+  for (const j of tails.flatMap((t) => t.joints)) aloft.add(j);
   for (const e of doc.elements) {
-    if (uppers.some((u) => u.elements.has(e))) continue;
+    if (hung.has(e) || uppers.some((u) => u.elements.has(e))) continue;
     const [s, g] = [e.nets.filter(isSignal).length, e.nets.includes(GND)];
     if (s === 2) series.push(e);
     else if (s === 1) (g ? below : above).push(e);
@@ -99,6 +101,11 @@ function place(doc: Doc, diagnostics: Diagnostic[], live: boolean): Layout {
   }
 
   const rows = rowsOf(doc, nets, series, uppers, side, tied, warn);
+  for (const u of uppers) if (u.foot) {
+    // it is under what hangs from the collector, and what stands on it is under a line that goes on from there
+    const nets = u.foot.steps.map((s) => s.net), stood = Math.max(0, ...(u.high ? below : above).filter((e) => e.nets.some((n) => nets.includes(n))).map(() => 1), ...tails.filter((t) => t.up !== u.high && nets.includes(t.net)).map((t) => t.elements.length));
+    u.depth = Math.max(BOTTOM + (u.down.length ? 60 : 0), (u.pin || u.port) && stood ? DECK + 100 + CHAIN * stood : 0);
+  }
   const blank = (): Layout => ({ rails: new Map(), elements: [], boxes: [], wires: [], terminals: [], dots: [], ports: [], supplies: [], netLabels: [], bounds: { x: 0, y: 0, w: 0, h: 0 } });
   let out = blank(), upper: Upper | undefined;
   const wire = (net: string, x1: number, y1: number, x2: number, y2: number, e?: Element) => { if (x1 !== x2 || y1 !== y2) out.wires.push({ net, x1, y1, x2, y2, ...(e && { ref: e.ref, soft: e.assumed }) }); };
@@ -166,7 +173,7 @@ function place(doc: Doc, diagnostics: Diagnostic[], live: boolean): Layout {
   const snap = (x: number) => Math.ceil(x / 10) * 10;
   const upright = (e: Element, x: number, y: number, topNet: string, y1: number, y2: number) => {
     const flip = e.nets[0] !== topNet;
-    out.elements.push({ el: e, x, y, vertical: true, flip, labels: labelsOf(e, x, y, true), ...liveOf(e, x, y, true), span: [y1, y2], arrow: y < RAIL ? Math.min(y1 + 18, y - 37) : y2 - 12 });
+    out.elements.push({ el: e, x, y, vertical: true, flip, labels: labelsOf(e, x, y, true), ...liveOf(e, x, y, true), span: [y1, y2], arrow: y < RAIL ? Math.min(y1 + 18, y - 37) : y2 - (e.nets.includes(GND) ? 12 : 7) });
     const [a, b] = flip ? [e.nets[1], e.nets[0]] : [e.nets[0], e.nets[1]];
     out.terminals.push({ ref: e.ref, net: a, x, y: y - HALF }, { ref: e.ref, net: b, x, y: y + HALF });
     if (doc.power.has(a)) { out.supplies.push({ net: a, x, y: y1, label: supplyLabel(a, x, y1), assumed: e.assumed, ref: e.ref }); }
@@ -196,6 +203,26 @@ function place(doc: Doc, diagnostics: Diagnostic[], live: boolean): Layout {
     return { id, part, pins: placed, edge, dir, width, top, bottom: end.y + (end.pin.kind === "open-drain" ? 120 : PAD), labels };
   };
 
+  /** How far a chain and the names in it reach to either side. */
+  const reachAll = ({ elements, joints }: Chain): [number, number] => {
+    const all = elements.map(reach);
+    return [Math.max(...all.map((r) => r[0])), Math.max(...all.map((r) => r[1]), ...joints.map((j) => (j.startsWith("_") ? 0 : 10 + textWidth(j, "net") + (live ? 7 + textWidth(VOLTS, "amp") : 0))))];
+  };
+  /** What stands on a net's line, or hangs from it. */
+  const standing = (net: string, up: boolean): Chain[] => [...(up ? above : below).filter((e) => e.nets.includes(net)).map((e) => ({ elements: [e], joints: [] })), ...tails.filter((t) => t.net === net && t.up === up)];
+  /** Stands a chain on the line of `net` at the height `y0`, or hangs it from there: its first element `first` from the line, its end `last` beyond the last one. */
+  const stand = ({ elements, joints }: Chain, x: number, net: string, y0: number, up: boolean, first: number, last: number) => {
+    const way = up ? -1 : 1, at = (d: number) => y0 + way * d;
+    for (const e of elements) if (joints.length && shiftOf.has(e.ref)) unmoved(e);
+    elements.forEach((e, i) => {
+      const y = first + CHAIN * i, end = i === elements.length - 1, near = at(i ? y - CHAIN / 2 : 0), far = at(y + (end ? last : CHAIN / 2));
+      const inner = i ? joints[i - 1]! : net, outer = end ? e.nets.find((n) => n !== inner)! : joints[i]!;
+      if (up) upright(e, x, at(y), outer, far, near); else upright(e, x, at(y), inner, near, far);
+      if (!end && !outer.startsWith("_")) name({ cls: "net", x: x + 10, y: far + 5, text: outer, anchor: "start" }, true);
+    });
+  };
+  const unmoved = (e: Element) => warn(doc.hints.find((h) => h.target === e.ref && h.shift && !h.label)?.line ?? 0, `${e.ref} cannot be shifted yet, only its label`);
+
   /** How far from its part the supply of a tied pin stands, and how far its words reach. */
   const tieOf = (p: Pin): { at: number; far: number } => { const half = p.net === GND ? 12 : labelBox(supplyLabel(p.net, 0, 0)).x2, at = snap(half + 12); return { at, far: at + half }; };
   /** A pin at `edge` with its supply or ground beside it, to the right or the left. */
@@ -209,33 +236,29 @@ function place(doc: Doc, diagnostics: Diagnostic[], live: boolean): Layout {
   /** The transistor, what stands on its collector and what hangs from it; all upside down where its emitter is on a
    *  supply. Then a pin or a port on the collector, at `rightAt` or further. Gives how far right it all reaches. */
   function placeUpper(x: number, rightAt: number, far: number): number {
-    const { q, elements: mine, up: chains, down: hanging, high: over, pin, port, next } = upper!, net = q.nets[0], emitter = q.nets[2]!, shown = !net.startsWith("_"), need = shown ? nameWidth(net) + 24 : 0;
-    const Y = (v: number) => (over ? 2 * RAIL - v : v), deck = Y(DECK), foot = Y(BOTTOM);
-    for (const e of mine) if (shiftOf.has(e.ref)) warn(doc.hints.find((h) => h.target === e.ref && h.shift && !h.label)?.line ?? 0, `${e.ref} cannot be shifted yet, only its label`);
-    const labels = labelsOf(q, x - 4, RAIL, true), more = liveOf(q, x, RAIL, true), supply: Supply = { net: emitter, x, y: foot, assumed: false, ref: q.ref, ...(over && { label: supplyLabel(emitter, x, foot) }) };
+    const { q, elements: mine, up: chains, down: hanging, high: over, pin, port, next, foot: row } = upper!, net = q.nets[0], emitter = q.nets[2]!, bare = !isSignal(net), shown = !bare && !net.startsWith("_"), need = shown ? nameWidth(net) + 24 : 0;
+    const Y = (v: number) => (over ? 2 * RAIL - v : v), deck = Y(DECK), foot = Y(footOf(upper!));
+    for (const e of mine) if (shiftOf.has(e.ref)) unmoved(e);
+    const labels = labelsOf(q, x - 4, RAIL, true), more = liveOf(q, x, RAIL, true), supply: Supply | null = row ? null : { net: emitter, x, y: foot, assumed: false, ref: q.ref, ...(over && { label: supplyLabel(emitter, x, foot) }) };
     out.elements.push({ el: q, x, y: RAIL, vertical: true, flip: over, labels, ...more, span: [deck, foot], arrow: over ? foot + 18 : foot - 12 });
     out.terminals.push({ ref: q.ref, net, x, y: Y(RAIL - HALF) }, { ref: q.ref, net: q.nets[1], x: x - HALF, y: RAIL }, { ref: q.ref, net: emitter, x, y: Y(RAIL + HALF) });
-    out.supplies.push(supply);
+    if (supply) out.supplies.push(supply);
+    if (bare) out.supplies.push({ net, x, y: deck, assumed: false, ref: q.ref, ...(!over && { label: supplyLabel(net, x, deck) }) });
     wire(net, x, deck, x, Y(RAIL - HALF)); wire(emitter, x, Y(RAIL + HALF), x, foot);
-    out.rails.set(net, deck);
-    let high = x + 16, low = Math.max(...[...labels, ...(more.state ? [more.state] : []), ...(supply.label ? [supply.label] : [])].map((l) => labelBox(l).x2)), last = x;
+    if (!bare) out.rails.set(net, deck);
+    let high = x + (bare && !over ? labelBox(supplyLabel(net, 0, 0)).x2 : 16), low = Math.max(...[...labels, ...(more.state ? [more.state] : []), ...(supply?.label ? [supply.label] : [])].map((l) => labelBox(l).x2)), last = x;
     const xs = [x];
-    chains.forEach(({ elements, joints }, k) => {
-      const all = elements.map(reach), l = Math.max(...all.map((r) => r[0])), r = Math.max(...all.map((r) => r[1]), ...joints.map((j) => (j.startsWith("_") ? 0 : 10 + textWidth(j, "net") + (live ? 7 + textWidth(VOLTS, "amp") : 0))));
+    chains.forEach((c, k) => {
+      const [l, r] = reachAll(c);
       if (k) { last = snap(Math.max(last + Math.max(110, need), high + 14 + l)); xs.push(last); }
-      elements.forEach((e, i) => {
-        const y = Y(DECK - 65 - CHAIN * i), end = i === elements.length - 1, near = i ? CHAIN / 2 : 65, far = end ? 65 : CHAIN / 2; // near and far from the transistor
-        const inner = i ? joints[i - 1]! : net, outer = end ? e.nets.find((n) => n !== inner)! : joints[i]!;
-        if (over) upright(e, last, y, inner, y - near, y + far); else upright(e, last, y, outer, y - far, y + near);
-        if (!end && !outer.startsWith("_")) name({ cls: "net", x: last + 10, y: Y(DECK - 65 - CHAIN * i - CHAIN / 2) + 5, text: outer, anchor: "start" }, true);
-      });
+      stand(c, last, net, deck, !over, 65, 65);
       high = last + r;
     });
     for (const e of hanging) {
       const [l, r] = reach(e);
       last = snap(Math.max(last + Math.max(110, need), low + 14 + l));
       xs.push(last);
-      upright(e, last, Y((DECK + BOTTOM) / 2 + 10), over ? emitterSide(e, net) : net, Math.min(deck, foot), Math.max(deck, foot));
+      upright(e, last, Y((DECK + BOTTOM) / 2 + 10), over ? emitterSide(e, net) : net, Math.min(deck, Y(BOTTOM)), Math.max(deck, Y(BOTTOM)));
       low = last + r;
     }
     const stands = xs.length;
@@ -250,25 +273,35 @@ function place(doc: Doc, diagnostics: Diagnostic[], live: boolean): Layout {
       out = own;
       add(out, drawn, deck - RAIL);
     }
+    let tip = 0;
+    if (row) { // the line of its emitter goes on from under it as a row does
+      const own = out, clear = Math.max(high, low);
+      const drawn = placeRow(row, Math.max(rightAt, snap(clear + 14)), far, { at: x, clear, high: over });
+      out = own;
+      add(out, drawn.layout, foot - RAIL);
+      tip = drawn.edge;
+      low = Math.max(low, ...areasOf(drawn.layout).map((a) => a.x2));
+    }
     if (pin || port) {
       last = Math.max(pin ? rightAt : 0, snap(Math.max(last + Math.max(90, need), high + 14, low + 14)));
       xs.push(last);
       if (pin) { out.terminals.push({ ref: `${pin.part}.${pin.name}`, net, x: Math.max(last, far), y: deck }); if (far > last) wire(net, last, deck, far, deck); } else out.ports.push({ net, x: last, y: deck });
     }
-    wire(net, x, deck, last, deck);
+    if (!bare) wire(net, x, deck, last, deck);
     // of the ways a point has: left, right, the transistor, and what is on it
     xs.slice(0, stands).forEach((p, k) => { if ((k > 0 ? 1 : 0) + (k < xs.length - 1 ? 1 : 0) + (k === 0 ? 1 : 0) + (k > 0 || chains.length ? 1 : 0) >= 3) out.dots.push({ x: p, y: deck }); });
     if (shown) {
       const reaches = name(xs.length > 1 ? { cls: "net", x: (xs[0]! + xs[1]!) / 2, y: deck - 9, text: net, anchor: "middle" } : { cls: "net", x: x + 12, y: DECK + 16 + (over ? deck - DECK : 0), text: net, anchor: "start" }, over && xs.length < 2);
       high = Math.max(high, reaches);
     }
-    return next ? beyond : pin ? Math.max(last, far) : Math.max(high, low, last);
+    return next ? beyond : pin ? Math.max(last, far) : row?.right ? tip : Math.max(high, low, last);
   }
   const emitterSide = (e: Element, net: string) => e.nets.find((n) => n !== net)!;
 
   // from left to right: `at` is the last thing on the row, up and down how far what is above and below it reaches
   // the part on the right is at `rightAt` or as far as it has to be; from there its line goes on to `far`
-  function placeRow(ends: Row, rightAt: number, far = 0): Placing {
+  // `under`: it goes on from the emitter of a transistor there, whose words and what is on whose collector reach to `clear`
+  function placeRow(ends: Row, rightAt: number, far = 0, under?: { at: number; clear: number; high: boolean }): Placing {
     out = blank(); upper = ends.upper;
     if (ends.tied) {
       const l = ends.left ? tieOf(ends.left).far : 0, edge = ends.right ? Math.max(rightAt, far, snap(l + 14 + tieOf(ends.right).far)) : l;
@@ -278,39 +311,47 @@ function place(doc: Doc, diagnostics: Diagnostic[], live: boolean): Layout {
     }
     const row = ends.steps, pinAt = (p: Pin, x: number) => out.terminals.push({ ref: `${p.part}.${p.name}`, net: p.net, x, y: RAIL });
     for (const s of row) out.rails.set(s.net, RAIL);
-    let at = 0, up = 0, down = 0, gap = 80;
-    let seriesEnd = 0; // where the last element in series ends
+    const from = under?.at ?? 0;
+    let at = from, up = under && !under.high ? under.clear : from, down = under?.high ? under.clear : from, gap = 80;
+    let seriesEnd = from; // where the last element in series ends
     if (ends.left) pinAt(ends.left, 0);
-    let past = 0; // where what goes round it ends
+    let past = from; // where what goes round it ends
     let wide = 0; // how far its words reach beyond it
     row.forEach(({ net, via }, k) => {
       const shown = !net.startsWith("_"), need = shown ? nameWidth(net) + 24 : 0;
       const before = wide;
       wide = 0;
       const points: number[] = []; // where the net's line has something on it
-      const startX = via ? seriesEnd : 0, lo = via || ends.left ? startX : null;
-      if (via || ends.left) points.push(startX);
+      const startX = via ? seriesEnd : from, lo = via || ends.left || under ? startX : null;
+      if (via || ends.left || under) points.push(startX);
       const next = row[k + 1]?.via, beside = row[k + 1]?.beside ?? [];
       const clearOf = via ? past - seriesEnd : 0;
-      const mine = (es: Element[]) => es.filter((e) => e.nets.includes(net));
-      const u = mine(above), d = mine(below).filter((e) => !e.assumed), extra = mine(below).filter((e) => e.assumed);
-      const columns: [Element | undefined, Element | undefined][] = [
-        ...Array.from({ length: Math.max(u.length, d.length) }, (_, i) => [u[i], d[i]] as [Element | undefined, Element | undefined]),
-        ...extra.map((e) => [undefined, e] as [undefined, Element]),
+      const guessed = (c: Chain) => c.elements[0]!.assumed && !c.joints.length;
+      const u = standing(net, true), d = standing(net, false).filter((c) => !guessed(c)), extra = standing(net, false).filter(guessed);
+      const columns: [Chain | undefined, Chain | undefined][] = [
+        ...Array.from({ length: Math.max(u.length, d.length) }, (_, i) => [u[i], d[i]] as [Chain | undefined, Chain | undefined]),
+        ...extra.map((c) => [undefined, c] as [undefined, Chain]),
       ];
+      if (!k && under) { // the first of those on the side away from the transistor is right under it
+        const on = under.high ? 0 : 1, first = columns.findIndex((c) => c[on]);
+        if (first >= 0) {
+          const one = columns[first]![on]!, rest = columns.flatMap((c) => c[on] && c[on] !== one ? [c[on]] : []), others = columns.flatMap((c) => c[1 - on] ?? []);
+          columns.splice(0, Infinity, under.high ? [one, undefined] : [undefined, one], ...Array.from({ length: Math.max(rest.length, others.length) }, (_, i): [Chain | undefined, Chain | undefined] => under.high ? [rest[i], others[i]] : [others[i], rest[i]]));
+        }
+      }
       const last = k === row.length - 1;
-      const portLeft = k === 0 && !ends.left && (doc.ports.has(net) || (!columns.length && !!next)) && !(last && !upper && doc.ports.has(net));
+      const portLeft = k === 0 && !ends.left && !under && (doc.ports.has(net) || (!columns.length && !!next)) && !(last && !upper && doc.ports.has(net));
       const portRight = last && !ends.right && !ends.outer && !upper && (doc.ports.has(net) || (!columns.length && !!via));
       if (doc.ports.has(net) && !portLeft && !portRight) warn(0, `${net} is not at an end of the row: its port is not drawn`);
       if (portLeft) { out.ports.push({ net, x: 0, y: RAIL }); points.push(0); }
-      const taps: { e: Element; x: number; y: number; top: boolean }[] = [];
-      let first = !points.length;
+      const taps: { c: Chain; x: number; top: boolean }[] = [];
+      let first = !points.length || (!k && !!columns[0]?.[under?.high ? 0 : 1] && !!under);
       for (const [a, b] of columns) {
-        const [al, ar] = a ? reach(a) : [0, 0], [bl, br] = b ? reach(b) : [0, 0];
-        const x = first ? 0 : snap(Math.max(at + Math.max(gap, need), a ? up + 14 + al : 0, b ? down + 14 + bl : 0));
+        const [al, ar] = a ? reachAll(a) : [0, 0], [bl, br] = b ? reachAll(b) : [0, 0];
+        const x = first ? from : snap(Math.max(at + Math.max(gap, need), a ? up + 14 + al : 0, b ? down + 14 + bl : 0));
         first = false;
-        if (a) { taps.push({ e: a, x, y: ABOVE, top: true }); up = x + ar; }
-        if (b) { taps.push({ e: b, x, y: BELOW, top: false }); down = x + br; }
+        if (a) { taps.push({ c: a, x, top: true }); up = x + ar; }
+        if (b) { taps.push({ c: b, x, top: false }); down = x + br; }
         at = x; gap = 110;
       }
       // the net's right end: a series element, a part or a port
@@ -318,19 +359,20 @@ function place(doc: Doc, diagnostics: Diagnostic[], live: boolean): Layout {
       if (next) {
         const gate = isTransistor(next) ? next.nets[1] : null, over = gate ? labelBox(supplyLabel(gate, 0, 0)).x2 : 0;
         let half = gate ? HALF : Math.max(HALF, labelBox({ cls: "id", x: 0, y: 0, text: next.ref, anchor: "start", ...(valueText(next) ? { after: { cls: "v" as const, text: valueText(next) } } : {}) }).x2 / 2 + 8);
-        const room = columns.length + (lo === null && !portLeft ? 0 : 1) > 1; // the net's name has a place already
+        const room = new Set([...points, ...taps.map((t) => t.x)]).size > 1; // the net's name has a place already
         let note = Math.max(textWidth(assumedText(next), "n"), ...Object.values(liveOf(next, 0, 0, false)).map((l) => textWidth(l.text, l.cls)), gate ? 2 * labelBox(labelsOf(next, 0, 0, false)[0]!).x2 : 0) / 2;
         // those beside it hang under it, each below the words of the one before
-        let low = 0, round = 0;
+        let depth = 0, round = 0;
         const under = beside.map((e, i) => {
           const b = i ? beside[i - 1]! : next, words = (y: number) => [...labelsOf(e, 0, y, false), ...Object.values(liveOf(e, 0, y, false))].map(labelBox);
-          low = Math.max(low + bodyOf({ el: b, x: 0, y: 0, vertical: false } as Placed).y2, ...[...labelsOf(b, 0, low, false), ...Object.values(liveOf(b, 0, low, false))].map((l) => labelBox(l).y2));
-          low = snap(low + 10 + Math.max(14, ...words(0).map((w) => -w.y1)));
+          depth = Math.max(depth + bodyOf({ el: b, x: 0, y: 0, vertical: false } as Placed).y2, ...[...labelsOf(b, 0, depth, false), ...Object.values(liveOf(b, 0, depth, false))].map((l) => labelBox(l).y2));
+          depth = snap(depth + 10 + Math.max(14, ...words(0).map((w) => -w.y1)));
           note = Math.max(note, ...words(0).map((w) => w.x2));
-          return low;
+          return depth;
         });
         if (beside.length) half = note = round = snap(Math.max(56, note + 10, half + 4));
-        const x = snap(Math.max(at + (room ? 50 : Math.max(50, need)) + half, note ? down + 14 + note : 0, gate ? up + 14 + over : 0));
+        const low = Math.max(note, next.kind === "SW" || next.kind === "LED" ? HALF : 0); // these reach down themselves
+        const x = snap(Math.max(at + (room ? 50 : Math.max(50, need)) + half, low ? down + 14 + low : 0, gate ? up + 14 + over : 0));
         const cx = within(next, x + (shiftOf.get(next.ref)?.[0] ?? 0), at + HALF + 10, Infinity);
         hi = cx - HALF;
         const flip = next.nets[0] !== net;
@@ -345,7 +387,7 @@ function place(doc: Doc, diagnostics: Diagnostic[], live: boolean): Layout {
         points.push(hi);
         beside.forEach((e, i) => {
           const y = RAIL + under[i]!, back = e.nets[0] !== net, x1 = cx - round, x2 = cx + round, other = endsOf(next)[flip ? 0 : 1];
-          if (shiftOf.has(e.ref)) warn(doc.hints.find((h) => h.target === e.ref && h.shift && !h.label)?.line ?? 0, `${e.ref} cannot be shifted yet, only its label`);
+          if (shiftOf.has(e.ref)) unmoved(e);
           out.elements.push({ el: e, x: cx, y, vertical: false, flip: back, labels: labelsOf(e, cx, y, false), ...liveOf(e, cx, y, false), span: [y, y], arrow: y, round: { x1, x2, y: RAIL } });
           out.terminals.push({ ref: e.ref, net, x: cx - HALF, y }, { ref: e.ref, net: other, x: cx + HALF, y });
           const from = RAIL + (i ? under[i - 1]! : 0); // down from the one before
@@ -355,11 +397,12 @@ function place(doc: Doc, diagnostics: Diagnostic[], live: boolean): Layout {
         });
         wide = half - HALF;
         at = cx + half; seriesEnd = cx + HALF; past = cx + Math.max(HALF, round); gap = 50;
-        if (note) down = cx + note;
+        if (low) down = Math.max(down, cx + low);
       } else if (upper) {
-        const chain = upper.up[0] ? Math.max(...upper.up[0]!.elements.map((e) => reach(e)[0])) : 0, over = upper.high ? -labelBox(supplyLabel(upper.q.nets[2]!, 0, 0)).x1 : 0;
+        const { q, high, foot } = upper, half = (net: string) => -labelBox(supplyLabel(net, 0, 0)).x1, chain = upper.up[0] ? reachAll(upper.up[0])[0] : !high && !isSignal(q.nets[0]) ? half(q.nets[0]) : 0;
+        const over = foot ? Math.max(0, ...standing(q.nets[2]!, high).map((c) => reachAll(c)[0])) : high ? half(q.nets[2]!) : 0; // what is on its emitter's end
         const [mine, others] = upper.high ? [down, up] : [up, down]; // what is on the row on the collector's side, and on the emitter's
-        hi = snap(Math.max(at + (points.length || taps.length ? Math.max(80, need) : 50), mine + 14 + chain - HALF, others + (upper.high ? 14 + over : 30) - HALF));
+        hi = snap(Math.max(at + (points.length || taps.length ? Math.max(80, need) : 50), mine + 14 + chain - HALF, others + (over ? 14 + over : 30) - HALF));
         points.push(hi);
         up = down = at = placeUpper(hi + HALF, rightAt, far);
       } else if (ends.right || ends.outer) {
@@ -373,16 +416,17 @@ function place(doc: Doc, diagnostics: Diagnostic[], live: boolean): Layout {
         points.push(hi); at = hi;
       }
       for (const t of taps) {
-        const [dx, dy] = shiftOf.get(t.e.ref) ?? [0, 0];
-        const x = within(t.e, t.x + dx, lo === null ? -Infinity : lo + clearOf + 10, hi === null ? Infinity : hi - 10 - (beside.length ? past - seriesEnd : 0));
-        const y = within(t.e, t.y + dy, t.top ? TOP + HALF : RAIL + HALF, t.top ? RAIL - HALF : BOTTOM - HALF);
-        upright(t.e, x, y, t.top ? t.e.nets.find((n) => n !== net)! : net, t.top ? TOP : RAIL, t.top ? RAIL : BOTTOM);
+        if (t.c.joints.length) { stand(t.c, t.x, net, RAIL, t.top, t.top ? RAIL - ABOVE : BELOW - RAIL, t.top ? ABOVE - TOP : BOTTOM - BELOW); points.push(t.x); continue; }
+        const e = t.c.elements[0]!, [dx, dy] = shiftOf.get(e.ref) ?? [0, 0];
+        const x = under && t.x === from ? from : within(e, t.x + dx, lo === null ? -Infinity : lo + clearOf + 10, hi === null ? Infinity : hi - 10 - (beside.length ? past - seriesEnd : 0));
+        const y = within(e, (t.top ? ABOVE : BELOW) + dy, t.top ? TOP + HALF : RAIL + HALF, t.top ? RAIL - HALF : BOTTOM - HALF);
+        upright(e, x, y, t.top ? e.nets.find((n) => n !== net)! : net, t.top ? TOP : RAIL, t.top ? RAIL : BOTTOM);
         points.push(x);
       }
       const xs = [...new Set(points)].sort((p, q) => p - q);
       if (xs.length) wire(net, xs[0]!, RAIL, xs.at(-1)!, RAIL);
       for (const x of new Set(points)) {
-        const ways = (x > xs[0]! ? 1 : 0) + (x < xs.at(-1)! ? 1 : 0) + out.elements.filter((e) => e.vertical && e.x === x && e.el.nets.includes(net)).length;
+        const ways = (x > xs[0]! ? 1 : 0) + (x < xs.at(-1)! ? 1 : 0) + out.elements.filter((e) => e.vertical && e.x === x && e.el.nets.includes(net)).length + (under && !k && x === from ? 1 : 0);
         if (ways >= 3) out.dots.push({ x, y: RAIL });
       }
       if (shown) {
@@ -401,7 +445,7 @@ function place(doc: Doc, diagnostics: Diagnostic[], live: boolean): Layout {
   const runs = [...runsOf(rows, "left"), ...runsOf(rows, "right")];
   const natural = rows.map((r) => placeRow(r, 0).edge), widest = Math.max(0, ...rows.map((r, k) => (r.right ? natural[k]! : 0)));
   // a pin on a collector is not at the height of its row
-  const offOf = (row: Row, side: "left" | "right") => (side === "right" ? stagesOf(row.upper).reduce((y, u) => y + (u.high ? RAIL - DECK : DECK - RAIL), 0) : 0);
+  const offOf = (row: Row, side: "left" | "right") => (side === "right" ? stagesOf(row.upper).reduce((y, u) => y + (u.high ? -1 : 1) * ((u.foot?.right ? footOf(u) : DECK) - RAIL), 0) : 0);
   // lines down to the parts that are not at the end of a row stand right of everything else, the first row's furthest right
   const outers = rows.filter((r) => r.outer), clear = outers.length ? Math.max(...rows.map((r, k) => Math.max(natural[k]!, extent(placeRow(r, 0).layout).x2))) : 0;
   const downAt = (row: Row) => snap(clear) + STEP * (outers.length - outers.indexOf(row)), beyond = tied.filter((p) => rows.some((r) => r.right === p || r.outer?.some((q) => q.part === p.part)));
@@ -521,6 +565,35 @@ function rowsOf(doc: Doc, nets: string[], series: Element[], uppers: Upper[], hi
     if (out) pins.push(out); // after the pin on the base, if there is one
     groups.push({ nets: group, pins, outer: [], ...(at[0] && { upper: at[0] }) });
   }
+  /** The nets one after another from `start`, with what is between them. */
+  const walk = (start: string): Row["steps"] => {
+    const steps: Row["steps"] = [];
+    let net: string | undefined = start, via: Element | undefined;
+    while (net) {
+      steps.push(via ? { net, via, beside: besides.get(via)! } : { net });
+      const here: string = net, next: Element | undefined = joins.get(here)!.find((e) => e !== via);
+      via = next;
+      net = next && endsOf(next).find((n) => n !== here);
+      if (net && steps.some((r) => r.net === net)) throw new CannotDraw(next!.line, "the elements in series go round in a ring: not drawn yet");
+    }
+    return steps;
+  };
+  // a row that begins at the emitter of a transistor is drawn with it; what is at its end is at the end of the transistor's row
+  for (const u of uppers) {
+    const net = u.q.nets[2]!, k = groups.findIndex((g) => g.nets.includes(net)), g = groups[k];
+    if (!g) continue;
+    const no = (line: number, why: string) => new CannotDraw(line, `${why}: not drawn yet`), whole = groups.find((h) => stagesOf(h.upper).includes(u));
+    if (!whole || whole === g) throw no(u.q.line, `what is on ${net} goes back to the base of ${u.q.ref}`);
+    if (g.upper) throw no(g.upper.q.line, `${u.q.ref} drives ${g.upper.q.ref} from ${net}`);
+    if (u.next) throw no(u.q.line, `${u.q.ref} drives ${u.next.q.ref}, and ${net} is neither a supply nor ground`);
+    if (joins.get(net)!.length > 1) throw no(u.q.line, `${net}, under ${u.q.ref}, goes on two ways`);
+    const [right, second] = [...g.pins, ...(u.pin ? [u.pin] : [])], steps = walk(net), end = steps.at(-1)!.net;
+    if (second) throw no(second.line, `no place for ${second.part}.${second.name} beside ${right!.part}.${right!.name}`);
+    if (g.pins[0] && right!.net !== end) throw no(right!.line, `${right!.part}.${right!.name} is on ${right!.net}, which is not at the end of what is on ${net}`);
+    u.foot = { steps, ...(g.pins[0] && { right: g.pins[0] }) };
+    whole.pins.push(...g.pins);
+    groups.splice(k, 1);
+  }
 
   // a row has a part at each end; where there are more, or two at one end, one is set apart, with all of its pins
   const named = [...new Set(doc.pins.map((p) => p.part))];
@@ -549,7 +622,7 @@ function rowsOf(doc: Doc, nets: string[], series: Element[], uppers: Upper[], hi
 
   const rows = groups.map(({ nets: group, pins, outer, upper }): Row => {
     let [left, right] = pins as [Pin | undefined, Pin | undefined];
-    if (upper) [left, right] = [pins.find((p) => !stagesOf(upper).some((u) => u.pin === p)), stagesOf(upper).at(-1)!.pin];
+    if (upper) { const last = stagesOf(upper).at(-1)!; right = last.pin ?? last.foot?.right; left = pins.find((p) => p !== right); }
     else if (left && right) {
       const swap = left.part === right.part ? left.kind === "input" && right.kind !== "input" : sides.get(left.part) !== sides.get(right.part) ? sides.get(left.part) === "right" : parts.indexOf(left.part) > parts.indexOf(right.part);
       if (swap) [left, right] = [right, left];
@@ -560,16 +633,9 @@ function rowsOf(doc: Doc, nets: string[], series: Element[], uppers: Upper[], hi
     }
     for (const [p, s] of [[left, "left"], [right, "right"]] as const) if (p && hinted.has(p.part) && hinted.get(p.part) !== s) warn(p.line, `${p.part}.${p.name} is drawn on the ${s}: the other side is taken here`);
     const tips = group.filter((n) => joins.get(n)!.length < 2);
-    let net: string | undefined = tips.find((n) => n === left?.net) ?? tips.find((n) => n !== (upper?.base ?? right?.net ?? beyond)) ?? tips[0], via: Element | undefined;
-    if (!net) throw new CannotDraw(joins.get(group[0]!)![0]!.line, "the elements in series go round in a ring: not drawn yet");
-    const steps: Row["steps"] = [];
-    while (net) {
-      steps.push(via ? { net, via, beside: besides.get(via)! } : { net });
-      const here: string = net, next: Element | undefined = joins.get(here)!.find((e) => e !== via);
-      via = next;
-      net = next && endsOf(next).find((n) => n !== here);
-      if (net && steps.some((r) => r.net === net)) throw new CannotDraw(next!.line, "the elements in series go round in a ring: not drawn yet");
-    }
+    const start = tips.find((n) => n === left?.net) ?? tips.find((n) => n !== (upper?.base ?? right?.net ?? beyond)) ?? tips[0];
+    if (!start) throw new CannotDraw(joins.get(group[0]!)![0]!.line, "the elements in series go round in a ring: not drawn yet");
+    const steps = walk(start);
     if (left && steps[0]!.net !== left.net) throw new CannotDraw(left.line, `${left.part}.${left.name} is on ${left.net}, which is not at the left end of its row: not drawn yet`);
     if (right && !upper && steps.at(-1)!.net !== right.net) throw new CannotDraw(right.line, `${right.part}.${right.name} is on ${right.net}, which is not at the right end of its row: not drawn yet`);
     if (upper && steps.at(-1)!.net !== upper.base) throw new CannotDraw(upper.q.line, `the base of ${upper.q.ref} is not at the right end of its row: not drawn yet`);
@@ -603,8 +669,37 @@ function add(to: Layout, l: Layout, dy: number): void {
   to.netLabels.push(...l.netLabels.map(low));
 }
 
-type Upper = { q: Element; base: string; elements: Set<Element>; nets: Set<string>; up: Chain[]; down: Element[]; /** Its emitter is on a supply. */ high: boolean; pin?: Pin; port: boolean; /** One that its collector drives. */ next?: Upper };
+type Upper = { q: Element; base: string; elements: Set<Element>; nets: Set<string>; up: Chain[]; down: Element[]; /** Its emitter is on a supply. */ high: boolean; pin?: Pin; port: boolean; /** One that its collector drives. */ next?: Upper; /** The line of its emitter, where that is neither on a supply nor on ground. */ foot?: Row; /** How low that line is. */ depth?: number };
 type Chain = { elements: Element[]; joints: string[] };
+/** `up`: to a supply; else to ground. */
+type Tail = Chain & { net: string; up: boolean };
+/** What goes from a net straight to a supply or to ground through nets that nothing else is on, where the net has too many ways
+ *  for a row: such a chain stands on the row, or hangs from it. */
+function tailsOf(doc: Doc, uppers: Upper[], isSignal: (net: string) => boolean): Tail[] {
+  const free = doc.elements.filter((e) => !uppers.some((u) => u.elements.has(e))), on = (net: string) => free.filter((e) => e.nets.includes(net));
+  const ends = (net: string) => doc.pins.filter((p) => p.net === net).length + Number(doc.ports.has(net)) + doc.elements.filter((e) => isTransistor(e) && e.nets.includes(net)).length;
+  const tails: Tail[] = [];
+  for (const net of new Set(free.flatMap((e) => e.nets).filter(isSignal))) {
+    const series = on(net).filter((e) => endsOf(e).every(isSignal));
+    if (new Set(series.map((e) => endsOf(e).toSorted().join(" "))).size < Math.max(1, 3 - ends(net))) continue;
+    for (const first of series) {
+      const elements: Element[] = [], joints: string[] = [];
+      let at = net, next: Element | undefined = first;
+      while (next && !isTransistor(next)) {
+        elements.push(next);
+        at = next.nets.find((n) => n !== at)!;
+        if (!isSignal(at)) { tails.push({ net, up: at !== GND, elements, joints }); break; }
+        const beyond: Element[] = on(at).filter((e) => e !== next);
+        if (at === net || beyond.length !== 1 || ends(at)) break;
+        joints.push(at);
+        next = beyond[0];
+      }
+    }
+  }
+  return tails;
+}
+/** How low the emitter's end is. */
+const footOf = (u: Upper): number => u.depth ?? BOTTOM;
 const stagesOf = (u: Upper | undefined): Upper[] => (u ? [u, ...stagesOf(u.next)] : []);
 /** Joins each transistor to the one whose collector its base is on. */
 function stages(uppers: Upper[]): Upper[] {
@@ -625,8 +720,10 @@ function stages(uppers: Upper[]): Upper[] {
  *  its emitter is on a supply. */
 function collectorSide(doc: Doc, q: Element, isSignal: (net: string) => boolean): Upper {
   const elements = new Set<Element>(), nets = new Set<string>(), up: Chain[] = [], down: Element[] = [];
-  const [c, b, e] = q.nets as [string, string, string], high = doc.power.has(e), names = q.kind === "Q" ? ["emitter", "base", "collector"] : ["source", "gate", "drain"];
-  if ((e !== GND && !high) || !isSignal(c) || !isSignal(b)) throw new CannotDraw(q.line, `${q.ref}: only a transistor with its ${names[0]} on GND or a supply, and its ${names[1]} and ${names[2]} on nets of their own${q.kind === "M" ? ", or one between two signals with its gate on a supply," : ""} is drawn for now`);
+  const [c, b, e] = q.nets as [string, string, string], high = isSignal(e) ? !!q.p : doc.power.has(e), bare = isSignal(e) && (high ? c === GND : doc.power.has(c)), names = q.kind === "Q" ? ["emitter", "base", "collector"] : ["source", "gate", "drain"];
+  if ((!isSignal(c) && !bare) || !isSignal(b) || c === e || b === e) throw new CannotDraw(q.line, `${q.ref}: only a transistor with its ${names[1]} on a net of its own and its ${names[2]} on one too is drawn for now, or with its ${names[2]} on a supply (on GND for a ${q.kind === "Q" ? "PNP" : "P channel"}) and its ${names[0]} on a net${q.kind === "M" ? ", or one between two signals with its gate on a supply" : ""}`);
+  if (isSignal(e) && !doc.elements.some((x) => x !== q && x.nets.includes(e)) && !doc.pins.some((p) => p.net === e)) throw new CannotDraw(q.line, `there is nothing on ${e}, the ${names[0]} of ${q.ref}`);
+  if (bare) return { q, base: b, elements: new Set([q]), nets, up, down, high, port: false };
   elements.add(q); nets.add(c);
   const on = (net: string) => doc.elements.filter((x) => !elements.has(x) && x.nets.includes(net));
   for (const first of on(c)) {
@@ -641,7 +738,7 @@ function collectorSide(doc: Doc, q: Element, isSignal: (net: string) => boolean)
       if (high ? far === GND : doc.power.has(far)) { up.push(chain); break; }
       if ((high ? doc.power.has(far) : far === GND) && chain.elements.length === 1) { down.push(here); break; }
       const beyond = on(far);
-      if (far === GND || doc.power.has(far) || far === b || far === c || beyond.length !== 1 || doc.pins.some((p) => p.net === far) || doc.ports.has(far)) throw new CannotDraw(here.line, `${here.ref}: only what goes from the ${names[2]} of ${q.ref} straight to a supply or to ground is drawn for now`);
+      if (far === GND || doc.power.has(far) || far === b || far === c || far === e || beyond.length !== 1 || doc.pins.some((p) => p.net === far) || doc.ports.has(far)) throw new CannotDraw(here.line, `${here.ref}: only what goes from the ${names[2]} of ${q.ref} straight to a supply or to ground is drawn for now`);
       nets.add(far); chain.joints.push(far);
       at = far; next = beyond[0];
     }

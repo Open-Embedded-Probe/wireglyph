@@ -316,7 +316,7 @@ function readDrive(doc: Doc, line: number, w: string[], say: Say): void {
 function readShow(doc: Doc, line: number, w: string[], notes: string[], say: Say): void {
   const { show } = doc, unitOf = (ref: string) => UNIT[doc.elements.find((e) => e.ref === ref)?.kind ?? "SW"];
   if (w[0] === "note" && notes.length) { show.notes.push(...notes); return; }
-  // a net, a part, or a pin for what it reads
+  // a net, a part, a pin for what it reads, or an output for its current
   if (w[0] === "wave" && w.length > 1) { show.waves.push(...w.slice(1).map((name) => ({ name, line }))); return; }
   if (w[0] === "at" && w.length === 2) {
     const t = parseValue(w[1]!, "s");
@@ -361,11 +361,11 @@ function checkMoving(doc: Doc): void {
   if (at) doc.show.at = keep([at], () => (at.name && !zoomed ? `there is no zoom "${at.name}"` : zoomed && (at.t < zoomed.from || at.t > zoomed.to) ? "this time is not in that zoom" : doc.drives.length && at.t > endOf(doc) ? "this time is after the end" : null))[0] ?? null;
   if (doc.show.at && zoomed) doc.show.at.zoom = which;
   doc.show.toggles = keep(doc.show.toggles, (v) => (isRef(v.ref) ? null : `there is no ${v.ref}`));
-  doc.show.waves = keep(doc.show.waves, (v) => (nets.has(v.name) || isRef(v.name) || (pin(v.name) && !["output", "power"].includes(pin(v.name)!.kind)) ? null : pin(v.name) ? `${v.name} is ${pin(v.name)!.kind === "power" ? "a power pin" : "an output"}: it reads nothing` : `there is no ${v.name}`));
+  doc.show.waves = keep(doc.show.waves, (v) => (nets.has(v.name) || isRef(v.name) || (pin(v.name) && pin(v.name)!.kind !== "power") ? null : pin(v.name) ? `${v.name} is a power pin: it reads nothing` : `there is no ${v.name}`));
   doc.show.measures = keep(doc.show.measures, (m) => {
     if (m.within && doc.drives.length && m.within.from >= endOf(doc)) return "this time is after the end";
     if (m.what === "rise" || m.what === "low" || m.what === "high" || m.what === "swing") return nets.has(m.of) ? null : `there is no net ${m.of}`;
-    if (m.what === "current") return isRef(m.of) ? null : `there is no ${m.of}`;
+    if (m.what === "current") return isRef(m.of) || ["output", "open-drain"].includes(pin(m.of)?.kind ?? "") ? null : pin(m.of) ? `the current of ${m.of}, ${pin(m.of)!.kind === "power" ? "a power pin" : "an input"}, is not worked out` : `there is no ${m.of}`;
     if (!pin(m.of) || ["output", "power"].includes(pin(m.of)!.kind)) return `${m.of} is no pin that reads: an input or an open drain`;
     return m.from && !doc.drives.some((d) => d.target === m.from) ? `${m.from} is not driven` : null;
   });

@@ -102,7 +102,8 @@ test("an open drain reads too, where it is asked for", () => {
   assert.match(still(with_).svg!, /MCU\.SDA の読み/);
   // Low from 2, 5.8 and 13.3 us on; the short spike before the reply is too low to be read
   assert.equal(measure(doc, simulate(doc), doc.show.measures.find((m) => m.what === "falls")!), 3);
-  assert.match(parse("pin A.X N output\nR1 N GND 1k\n@show\nwave A.X").diagnostics[0]!.message, /reads nothing/);
+  assert.match(parse("power V 5\npin A.X V power\nR1 V GND 1k\n@show\nwave A.X").diagnostics[0]!.message, /reads nothing/);
+  assert.match(parse("pin A.X N input\nR1 N GND 1k\n@show\nmeasure current A.X").diagnostics[0]!.message, /an input, is not worked out/);
 });
 
 test("a PNP is an NPN the other way up", () => {
@@ -320,4 +321,20 @@ test("the circuit tells the voltage of each net at the time that is looked at, a
   assert.ok(layout(doc).layout!.netLabels.every((t) => t.of === undefined));
   assert.ok(!still(readFileSync("examples/rc.glyph", "utf8")).svg!.includes("88.88 V"));
   for (const f of ["led", "spi"]) { const d = parse(readFileSync(`examples/${f}.glyph`, "utf8")), m = layout(d, true).layout!, q = simulate(d); for (let k = 0; k <= 40; k++) { const at = (endOf(d) * k) / 40; assert.ok(!(momentOf(d, m, q, at).live.join("") + wavesOf(d, m, q, q, at, { a: 0, b: endOf(d) }, 640).inner).includes("-0.00 V")); } }
+});
+
+test("the current of an output is that of all it feeds: as a wave and measured, and too much of it is told", () => {
+  const doc = parse(readFileSync("examples/led-three.glyph", "utf8")), l = layout(doc, true).layout!, at = (ohms: number) => simulate(doc, new Map(["R1", "R2", "R3"].map((r) => [r, ohms])));
+  const [one, all] = doc.show.measures.map((m) => measure(doc, at(220), m)!);
+  near(all!, 3 * one!, 1e-6);
+  assert.match(wavesOf(doc, l, at(220), at(220), 15e-3, { a: 0, b: endOf(doc) }, 640).inner, /STM32\.PA5 の電流/);
+  assert.deepEqual([100, 82].map((r) => oversOf(doc, at(r)).map((o) => o.id)), [[], ["STM32.PA5"]]);
+  // it goes along the line and down each branch
+  assert.equal(momentOf(doc, l, at(220), 15e-3).flows.filter((f) => /class="head"/.test(f)).length, 7);
+});
+
+test("the current through LEDs over a transistor with a resistor under it stays as it is, whatever they are", () => {
+  const doc = parse(readFileSync("examples/led-constant.glyph", "utf8")), amps = [1.8, 3.2, 4].map((v) => { const r = simulate(doc, new Map([["LED1", v], ["LED2", v]])); return valueAt(r, r.i.get("LED1")!, 20e-3); });
+  for (const i of amps) near(i, amps[0]!, 1e-5);
+  near(amps[0]!, 13.85e-3, 1e-4);
 });

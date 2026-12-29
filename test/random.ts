@@ -42,6 +42,36 @@ export function circuit(seed: number, shifts: boolean): string {
     if (!q && r() < 0.6) pin(of(["MCU", "SENSOR", "SENSOR", "DISPLAY"]), nets.at(-1)!, ["input", "input", "open-drain"]);
     if (!q) for (const part of ["THIRD", "FOURTH"]) if (r() < 0.25) pin(part, nets.at(-1)!, ["input", "input", "open-drain", "output"]);
   }
+  // with numbers of their own, for the rest to stay as it was: chains on a line, and a transistor with something under its emitter
+  const s = numbers(seed + 1e6), some = (n: number) => Math.floor(s() * n), one = <T,>(a: T[]) => a[some(a.length)]!;
+  const more = (kinds: string[], a: string, b: string) => {
+    const kind = one(kinds), ref = kind + (refs.length + 1);
+    refs.push(ref);
+    lines.push([ref, ...(s() < 0.5 ? [a, b] : [b, a]), { R: "4.7k", C: "100n", LED: "2V", LOAD: "10mA 3.3V" }[kind] ?? "", one(["", "", "assumed", '"配線の容量"'])].join(" "));
+  };
+  const chains = (net: string, most: number) => { for (let k = some(most); k > 0; k--) { const j = `K${refs.length}`, end = one(["GND", "GND", "VDD"]); more(["R"], net, j); if (s() < 0.3) { more(["D"], j, "J" + j); more(["LED"], "J" + j, end); } else more(["LED", "SW"], j, end); } };
+  const out = (part: string, net: string, kinds: string[]) => pins.push(`pin ${part}.P${pins.length} ${net} ${one(kinds)}`);
+  if (s() < 0.35) {
+    const net = one(["N", "LINE", "信号"]) + "8", far = s() < 0.5 ? net : net + "_2";
+    chains(net, 4); more(["R", "SW"], net, "GND");
+    if (far !== net) { more(["R"], net, far); chains(far, 3); }
+    if (s() < 0.7) out("MCU", net, ["output", "open-drain"]);
+    if (s() < 0.5) out("SENSOR", far, ["input"]);
+  }
+  if (s() < 0.35) {
+    const high = s() < 0.35, bare = s() < 0.3, [up, low] = high ? ["GND", "VDD"] : ["VDD", "GND"], ref = one(["Q9", "M9"]), base = s() < 0.5 ? "B9" : "IN9", c = bare ? up : "C9", e = one(["E9", "SENSE9"]);
+    if (base === "B9") { more(["R"], "IN9", base); chains("IN9", 3); }
+    out("MCU", "IN9", ["output"]);
+    refs.push(ref); lines.push(`${ref} ${c} ${base} ${e}${high ? (ref === "Q9" ? " pnp" : " 1.5V pmos") : ""}${one(["", ' "a longer note"'])}`);
+    if (!bare) { for (let k = 1 + some(2); k > 0; k--) more(["R", "LED", "LOAD"], up, c); for (let k = some(3) - 1; k > 0; k--) more(["C", "R"], c, low); }
+    for (let k = 1 + some(2); k > 0; k--) more(["R", "C", "LED"], e, low);
+    for (let k = some(3) - 1; k > 0; k--) more(["R"], e, up);
+    chains(e, 2);
+    const end = s() < 0.4 ? "F9" : e;
+    if (end !== e) { more(["R"], e, end); more(["C"], end, "GND"); }
+    const to = some(4);
+    if (to === 0) out(one(["MCU", "SENSOR"]), end, ["input"]); else if (to === 1) lines.push("port " + end); else if (to === 2 && !bare) out("SENSOR", c, ["input"]);
+  }
   for (let k = int(2); k > 0; k--) add(["C"], "VDD", "GND");
   for (const part of ["MCU", "SENSOR", "THIRD", "FOURTH", "MODULE"]) if (r() < 0.2) for (let k = 1 + int(3); k > 0; k--) pin(part, of(["VDD", "GND", "VBUS"]), ["power", "power", "input"]);
   lines.push(...pins);

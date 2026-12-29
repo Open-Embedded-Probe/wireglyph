@@ -109,7 +109,9 @@ export function simulate(doc: Doc, values: Map<string, number> = new Map(), out:
     const x = Float64Array.from(s.x), steady = h === Infinity;
     const at = (k: number) => (k < n ? x[k]! : volts[k]!);
     fixed.forEach((f, k) => { volts[n + k] = known(f, t)!; });
-    const junction = branches.map((b) => (b.is === undefined ? 0 : at(b.a) - at(b.b)));
+    // one that is far beyond where its current is steep would come down from there by a hair at a time
+    const steep = (b: Branch) => b.nvt! * Math.log(b.nvt! / (Math.SQRT2 * b.is!));
+    const junction = branches.map((b) => { if (b.is === undefined) return 0; const v = at(b.a) - at(b.b), crit = steep(b); return v > crit + 10 * b.nvt! ? crit : v; });
     const gates = mosfets.map((q) => [q.sign * (at(q.g) - at(q.s)), q.sign * (at(q.d) - at(q.s))] as [number, number]);
     for (let round = 0; round < 200; round++) {
       for (let k = 0; k < n; k++) { A[k]!.fill(0); A[k]![k] = GMIN; }
@@ -152,8 +154,8 @@ export function simulate(doc: Doc, values: Map<string, number> = new Map(), out:
       branches.forEach((b, k) => {
         if (b.is === undefined) return;
         // a junction's voltage goes up by a little at a time where its current is steep
-        const want = at(b.a) - at(b.b), was = junction[k]!, crit = b.nvt! * Math.log(b.nvt! / (Math.SQRT2 * b.is));
-        const next = want > crit && Math.abs(want - was) > 2 * b.nvt! ? (was > 0 ? was + Math.sign(want - was) * b.nvt! * Math.log(1 + Math.abs(want - was) / b.nvt!) : crit) : want;
+        const want = at(b.a) - at(b.b), was = junction[k]!, crit = steep(b);
+        const next = want > crit && Math.abs(want - was) > 2 * b.nvt! ? (was > 0 ? was + Math.sign(want - was) * b.nvt! * Math.log(1 + Math.abs(want - was) / b.nvt!) : crit) : round < 30 ? want : was + Math.max(-0.3, Math.min(0.3, want - was)); // by then it goes to and fro, unless it is held back
         if (Math.abs(next - was) > 1e-7 || next !== want) settled = false;
         junction[k] = next;
       });

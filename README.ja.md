@@ -123,7 +123,7 @@ pin MCU.IN  BTN  input
 |---|---|
 | `slider R1 1k..100k` | 値を変えるつまみ。`slider R1 R2 1k..100k` なら一緒に動きます |
 | `toggle C1` | 部品の有無を切り替えます |
-| `wave BTN R1 MCU.SDA` | 波形。線は GND から見た電圧、部品は電流、端子は読んだ High と Low。ないときは全部の線。端子を書かないと、入力の読みは全部出ます |
+| `wave BTN R1 MCU.SDA` | 波形。線は GND から見た電圧、部品は電流、`input` と `open-drain` の端子は読んだ High と Low、`output` の端子は電流。ないときは全部の線。端子を書かないと、入力の読みは全部出ます |
 | `zoom 4m..8m "押した所"` | 大きく見られる所。全体の波形の上に、色と名前で出ます |
 | `at 26m "離した所"` | 最初に見せる時刻。`zoom` の名前を付けると、`--still` の図はその所を大きく見せます |
 | `note "説明"` | 説明の文 |
@@ -136,7 +136,7 @@ pin MCU.IN  BTN  input
 | `measure low SDA max 0.4` | いちばん低い電圧 |
 | `measure high COIL max 40` | いちばん高い電圧 |
 | `measure swing OUT 6m..8m max 0.15` | 揺れの幅（いちばん高い電圧といちばん低い電圧の差）。時間を書かないと全体 |
-| `measure current L1 min 50m` | いちばん大きい電流 |
+| `measure current L1 min 50m` | いちばん大きい電流。`output` か `open-drain` の端子も書けます |
 | `measure falls MCU.IN is 1` | 端子が Low になったと読んだ回数 |
 | `measure settle SW1 MCU.IN max 20m` | SW1 を離してから、読みが落ち着くまでの時間 |
 
@@ -195,15 +195,14 @@ pin MCU.IN  BTN  input
 - 電源は、いくら電流を流しても電圧が下がりません。
 - 温度、部品のばらつき、モーターの回転による電圧は扱いません。
 
-計算が合っているかは、回路シミュレーターの ngspice と比べて確かめています。部品のモデルをそろえると、動く例の電圧と電流はほぼ一致します。差が目立つのは、MOSFET のゲートがしきい値に近い時です。上に書いた「少し手前から」の分だけ違います。これは計算の確かめで、実物の部品との比較ではありません。
+計算が合っているかは、回路シミュレーターの ngspice と比べて確かめています。部品のモデルをそろえると、動く例の電圧と電流はほぼ一致します。差が目立つのは、MOSFET のゲートがしきい値に近い時です。上に書いた「少し手前から」の分だけ違います。もう 1 つは、オフのトランジスターと LED の間のように、宙に浮いた線の電圧です。ごくわずかな漏れ電流だけで決まるので、当てになりません。これは計算の確かめで、実物の部品との比較ではありません。
 
 ## まだ描けないもの
 
 描けない回路では、違う図を出す代わりに、エラーで理由を伝えます。
 
-- 枝分かれする線（1 本の線から、3 本以上の別々の線へ部品でつながるもの）
-- エミッターやソースが GND にも電源にもつながっていないトランジスター（ゲートを電源につないで 2 本の線の間に置く MOSFET は描けます）
-- 1 つのトランジスターで 2 つ以上のトランジスターを動かす回路、互いに動かし合う回路
+- 1 本の線が部品を通って 3 つ以上の先へ分かれ、その先でさらに分かれるもの。電源か GND へまっすぐ進むだけの枝（抵抗と LED など）は、何本でも描けます
+- 1 つのトランジスターで 2 つ以上のトランジスターを動かす回路、互いに動かし合う回路、上下に重ねた回路
 - 2 つの電源の間に置いた部品
 
 図は、描いた線からつながりを読み直し、テキストと同じかを確かめてから出します。
@@ -215,6 +214,7 @@ pin MCU.IN  BTN  input
 | ボタンとプルアップ | [button.glyph](examples/button.glyph) | [SVG](examples/button.svg) |
 | LED | [led.glyph](examples/led.glyph) | [SVG](examples/led.svg) |
 | Low で光らせる LED | [led-low.glyph](examples/led-low.glyph) | [SVG](examples/led-low.svg) |
+| 1 つの端子に LED を 3 つ | [led-three.glyph](examples/led-three.glyph) | [SVG](examples/led-three.svg) |
 | 分圧 | [divider.glyph](examples/divider.glyph) | [SVG](examples/divider.svg) |
 | PWM をならす RC フィルター | [rc.glyph](examples/rc.glyph) | [SVG](examples/rc.svg) |
 | I2C のプルアップ | [i2c-pullup.glyph](examples/i2c-pullup.glyph) | [SVG](examples/i2c-pullup.svg) |
@@ -225,9 +225,11 @@ pin MCU.IN  BTN  input
 | SPI に部品を 2 つ | [spi-two.glyph](examples/spi-two.glyph) | [SVG](examples/spi-two.svg) |
 | 3.3 V と 5 V の I2C をつなぐ | [i2c-shift.glyph](examples/i2c-shift.glyph) | [SVG](examples/i2c-shift.svg) |
 | 5 V の信号を 3.3 V で受ける | [level-down.glyph](examples/level-down.glyph) | [SVG](examples/level-down.svg) |
+| LED の電流を一定に | [led-constant.glyph](examples/led-constant.glyph) | [SVG](examples/led-constant.svg) |
 | リレー | [relay.glyph](examples/relay.glyph) | [SVG](examples/relay.svg) |
 | モーター | [motor.glyph](examples/motor.glyph) | [SVG](examples/motor.svg) |
 | ゲートの抵抗とダイオード | [gate-diode.glyph](examples/gate-diode.glyph) | [SVG](examples/gate-diode.svg) |
+| 電流を測る | [current-sense.glyph](examples/current-sense.glyph) | [SVG](examples/current-sense.svg) |
 | 12 V の入り切り | [high-side.glyph](examples/high-side.glyph) | [SVG](examples/high-side.svg) |
 | 電源のスイッチ | [power-switch.glyph](examples/power-switch.glyph) | [SVG](examples/power-switch.svg) |
 

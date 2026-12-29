@@ -241,7 +241,7 @@ export function wavesOf(doc: Doc, l: Layout, run: Run, first: Run, t: number, { 
       out.push(`<rect class="band" x="${X0}" y="${Y(MODEL.high * vdd)}" width="${X1 - X0}" height="${Y(MODEL.low * vdd) - Y(MODEL.high * vdd)}"/>`);
       if (hi - lo < 1.5 * vdd) { mark(MODEL.low * vdd, "30 %"); mark(MODEL.high * vdd, "70 %"); }
     }
-    mark(0, volts ? "0 V" : "0"); if (hi > 0) mark(hi, volts ? showValue(Number(hi.toPrecision(3)), "V") : showValue(Number(hi.toPrecision(2)), "A"));
+    mark(0, volts ? "0 V" : "0"); if (hi > 0) mark(hi, showValue(Number(hi.toPrecision(3)), volts ? "V" : "A"));
     if (lo < 0) mark(lo, showValue(Number(lo.toPrecision(3)), volts ? "V" : "A"));
     const points = (r: Run): [number, number][] => { const v = ys(r), p: [number, number][] = [[X0, Y(valueAt(r, v, a))]]; r.t.forEach((s, k) => { if (s > a && s < b) p.push([X(s), Y(v[k]!)]); }); return [...p, [X1, Y(valueBefore(r, v, b))]]; };
     const trace = (p: [number, number][]) => "M" + p.map(([x, y], k, all) => `${k && k < all.length - 1 ? x.toFixed(2) : x} ${y.toFixed(2)}`).join("L");

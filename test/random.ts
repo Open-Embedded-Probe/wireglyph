@@ -127,11 +127,11 @@ export function circuit(seed: number, shifts: boolean): string {
   // and pairs whose gates others drive, alone or as the halves of a bridge
   const v = numbers(seed + 3e6), below3 = (n: number) => Math.floor(v() * n);
   if (v() < 0.35) {
-    const bridge = v() < 0.5, way = below3(4), r1 = v() < 0.4, r2 = v() < 0.4;
+    const bridge = v() < 0.5, way = below3(4), r1 = v() < 0.4, r2 = v() < 0.4, foot = bridge && v() < 0.5 ? "SNS9" : "GND";
     const put = (ref: string, rest: string) => { refs.push(ref); lines.push(`${ref} ${rest}${v() < 0.2 ? ' "a longer note"' : ""}`); };
     for (const n of bridge ? [1, 2] : [1]) {
       const out = `Y${n}`, gate = `GY${n}`, low = way === 1 ? gate : `HY${n}`, kind = way !== 1 && v() < 0.3 ? "Q" : "M", part = () => pins.push(`pin ${v() < 0.8 ? "MCU" : "SENSOR"}.P${pins.length} `);
-      put(`${kind}${n}901`, `${out} ${gate} VBUS ${kind === "Q" ? "pnp" : "pmos"}`); put(`M${n}902`, `${out} ${low} GND`);
+      put(`${kind}${n}901`, `${out} ${gate} VBUS ${kind === "Q" ? "pnp" : "pmos"}`); put(`M${n}902`, `${out} ${low} ${foot}`);
       const driver = (to: string, k: number, series: boolean) => { // on `to` straight, or over a resistor
         const at = series ? to + "C" : to, base = `BY${n}${k}`;
         put(`Q${n}91${k}`, `${at} ${base} GND`); put(`R${n}92${k}`, `IY${n}${k} ${base} 4.7k`);
@@ -146,6 +146,12 @@ export function circuit(seed: number, shifts: boolean): string {
       if (!bridge) { for (let i = below3(3); i > 0; i--) put(`LOAD${n}95${i}`, `${out} GND 10mA 3.3V`); if (v() < 0.4) { put(`L${n}960`, `${out} Z${n} 10u`); put(`C${n}961`, `Z${n} GND 1u`); if (v() < 0.5) { part(); pins[pins.length - 1] += `Z${n} input`; } } else if (v() < 0.4) { part(); pins[pins.length - 1] += `${out} input`; } }
     }
     if (bridge) put("L970", `${v() < 0.5 ? "Y1 Y2" : "Y2 Y1"} 1m 10`);
+    if (foot !== "GND") { // a line under both halves
+      for (let i = 1 + below3(3); i > 0; i--) put(`R98${i}`, `${foot} GND 1`);
+      let at = foot; const to = below3(4);
+      for (let i = below3(3); i > 0; i--) { put(`R99${i}`, `${at} AD${i} 1k`); at = `AD${i}`; if (v() < 0.6) put(`C99${i}`, `${at} GND 100n`); if (v() < 0.3 && to < 2) put(`D99${i}`, `${at} VDD`); }
+      if (to < 2) pins.push(`pin ${to ? "MCU" : "SENSOR"}.P${pins.length} ${at} analog`); else if (to === 2) lines.push("port " + at);
+    }
   }
   for (let k = int(2); k > 0; k--) add(["C"], "VDD", "GND");
   for (const part of ["MCU", "SENSOR", "THIRD", "FOURTH", "MODULE"]) if (r() < 0.2) for (let k = 1 + int(3); k > 0; k--) pin(part, of(["VDD", "GND", "VBUS"]), ["power", "power", "input"]);

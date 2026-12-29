@@ -201,7 +201,7 @@ For a circuit it cannot draw, WireGlyph gives an error with the reason rather th
 
 - A net from which elements lead on to three or more nets that branch again. Any number of branches that go straight to a supply or to GND, such as a resistor and an LED, are fine
 - A transistor driving two or more others, but for both of a pair that stand one over the other, or transistors driving each other
-- Two or more elements between two such pairs (an H-bridge), pins and other elements at the ends of the one between them, or halves that are driven in different ways
+- Two or more elements between two such pairs (an H-bridge), pins and other elements at the ends of the one between them, halves that are driven in different ways, or lower transistors that go to GND through a resistor each
 - A collector or a drain from which elements lead on two ways or more, or one with a pin on it as well
 - An element between two supplies
 
@@ -232,6 +232,7 @@ Before a picture is given out, the connections are read back from the lines as d
 | Motor | [motor.glyph](examples/motor.glyph) | [SVG](examples/motor.en.svg) |
 | H-bridge that turns a motor either way | [h-bridge.glyph](examples/h-bridge.glyph) | [SVG](examples/h-bridge.en.svg) |
 | H-bridge for a 12 V motor | [h-bridge-12v.glyph](examples/h-bridge-12v.glyph) | [SVG](examples/h-bridge-12v.en.svg) |
+| Current of an H-bridge | [h-bridge-sense.glyph](examples/h-bridge-sense.glyph) | [SVG](examples/h-bridge-sense.en.svg) |
 | Gate resistor and diode | [gate-diode.glyph](examples/gate-diode.glyph) | [SVG](examples/gate-diode.en.svg) |
 | Measuring a current | [current-sense.glyph](examples/current-sense.glyph) | [SVG](examples/current-sense.en.svg) |
 | Switching 12 V | [high-side.glyph](examples/high-side.glyph) | [SVG](examples/high-side.en.svg) |

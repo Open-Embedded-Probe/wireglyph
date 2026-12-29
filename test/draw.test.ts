@@ -186,3 +186,14 @@ test("another transistor drives one of a pair, or both, and in a bridge the same
   }
   assert.match(draw(`power V 12\n${half(1, "A", false)}\n${half(2, "B", true)}\nL1 A B 1m`).diagnostics.at(-1)!.message, /driven in different ways/);
 });
+
+test("the line under both halves of a bridge is a row right under it, from one to the other and on to a part", () => {
+  const text = BRIDGE.replaceAll(" GND", " S") + "\nR1 S GND 1", { doc, l, diagnostics } = laid(text + "\nR2 S D 1k\nC1 D GND 1n\npin U.A D analog"), at = (ref: string) => l.elements.find((e) => e.el.ref === ref)!;
+  assert.deepEqual(diagnostics, []); assert.ok(connectionsHold(doc, l));
+  for (const m of ["M2", "M4"]) assert.equal(at(m).span[1], l.rails.get("S"));
+  assert.ok(Math.abs(at("R1").x - (at("M2").x + at("M4").x) / 2) <= 5 && at("R1").y > l.rails.get("S")! && at("M4").x < at("R2").x && at("R2").x < at("C1").x);
+  assert.deepEqual(l.boxes.map((b) => [b.dir, b.pins.map((p) => p.pin.name).join()]), [[-1, "G"], [1, "H,A"]]);
+  assert.deepEqual(laid(text).diagnostics, []);
+  for (const [more, told] of [["R3 V S 1k", /R3 goes from S/], ["R2 S D 1k\nport D\npin U.A S analog", /U\.A is on S/], ["R2 S D 1k\nQ1 E D GND\nR3 V E 1k", /to Q1 too/]] as const) assert.match(draw(`${text}\n${more}`).diagnostics.at(-1)!.message, told);
+  assert.match(draw(BRIDGE.replace("M2 A G GND", "M2 A G S") + "\nR1 S GND 1").diagnostics.at(-1)!.message, /S in a bridge/);
+});

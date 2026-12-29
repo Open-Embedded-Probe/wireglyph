@@ -1,0 +1,46 @@
+title モーターに流れる電流を測る
+power VM 5
+M1     A IN1 VM     pmos 1.5V 50m
+M2     A IN1 SENSE  1.5V 50m
+M3     B IN2 VM     pmos 1.5V 50m
+M4     B IN2 SENSE  1.5V 50m
+LOAD1  A B          200mA 5V  "モーター"
+R1     SENSE GND    1  max 1W
+R2     SENSE ADC    1k
+C1     ADC GND      100n
+part MCU  5V
+pin MCU.D5  IN1  output
+pin MCU.D6  IN2  output
+pin MCU.A0  ADC  analog 1.1V 10bit
+
+@drive
+  time 20m
+  MCU.D6 on 2m..8m
+  MCU.D5 on 12m..18m
+
+@show
+  slider LOAD1 100m..1.5
+  slider R1 0.1..2.2
+  wave LOAD1 ADC
+  zoom 1.5m..4m "回し始め"
+  at 5m
+  measure current LOAD1
+  measure high ADC
+  note "M2 と M4 の下を 1 つにまとめ、R1 を通して GND につなぎます。モーターがどちらに回っていても、電流は R1 を同じ向きに流れるので、ADC の電圧はいつもプラスです。向きは、D5 と D6 のどちらを High にしたかでわかります。"
+  note "モーターの軸を押さえて止めると、電流は何倍にも増えます。LOAD1 を大きくして、その様子を試してください。プログラムで A0 の数字を見張り、大きくなり過ぎたら止めれば、モーターも M1 から M4 も守れます。"
+  note "A0 は、いちばん大きい数字になる電圧を 1.1 V に切り替えて読んでいます。5 V のままだと、0.19 V は 1023 のうち 39 にしかなりません。1.1 V なら 178 になり、細かい違いまで読めます。"
+  note "R1 を大きくすると読みやすくなりますが、その分モーターにかかる電圧が減り、R1 が熱くなります。"
+  note "D5 と D6 が両方 Low の間は、上の M1 と M3 がモーターの両端をつなぎます。R1 には電流が流れないので、ADC は 0 V です。"
+
+@style
+  lang ja
+
+@text en
+  title Measuring the current of a motor
+  LOAD1 "motor"
+  zoom "it starts"
+  note "M2 and M4 are joined at the bottom and go to GND through R1. Whichever way the motor turns, the current goes through R1 in the same direction, so the voltage of ADC is never negative. Which way it turns is known from which of D5 and D6 is High."
+  note "Hold the shaft of a motor still and its current grows several times over. Make LOAD1 larger to see that. A program that watches the number of A0, and stops when it gets too large, protects the motor and M1 to M4."
+  note "A0 is set to read 1.1 V as its largest number. With 5 V, 0.19 V would be only 39 of 1023. With 1.1 V it is 178, and smaller differences can be told."
+  note "A larger R1 is easier to read, but takes voltage away from the motor and gets hot."
+  note "While D5 and D6 are both Low, the upper two, M1 and M3, join the ends of the motor. No current goes through R1, and ADC is at 0 V."

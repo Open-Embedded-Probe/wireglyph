@@ -411,3 +411,9 @@ test("a leak that is cut off in a coil does not show as a kick, and what is unde
   const { inner } = wavesOf(doc, layout(doc, true).layout!, r, r, 5e-3, { a: 0, b: r.end }, 640), at = (s: string) => Number(new RegExp(`y="([\\d.]+)"[^>]*>${s}</text>`).exec(inner)![1]);
   assert.ok(at("-719 mV") - at("0 V") >= 13);
 });
+
+test("under a bridge the current goes the same way whichever way it goes in the bridge", () => {
+  const { r } = run(readFileSync("examples/h-bridge-sense.glyph", "utf8")), at = (m: Map<string, number[]>, k: string, t: number) => valueAt(r, m.get(k)!, t);
+  assert.ok(at(r.i, "LOAD1", 5e-3) > 0.19 && at(r.i, "LOAD1", 15e-3) < -0.19);
+  near(at(r.v, "ADC", 5e-3), 0.19, 0.01); near(at(r.v, "ADC", 15e-3), at(r.v, "ADC", 5e-3), 1e-3); near(at(r.v, "ADC", 10e-3), 0, 1e-3);
+});

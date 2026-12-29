@@ -41,7 +41,7 @@ test("a shift moves what it names; one too far stops, told", () => {
 });
 
 test("what cannot be drawn yet is told, not drawn wrong", () => {
-  for (const text of ["R1 A B 1k\nC1 A B 1n", "R1 A B 1k\nR2 B C 1k\nR3 B D 1k", "R1 A B 1k\nR2 B C 1k\npin U.B B output", "", "power V 5\nQ1 V B GND\nR1 A B 1k", "power V 5\nQ1 C B E\nR1 V C 1k", "power V 5\nM1 A G B\nR1 V A 1k\nR2 V B 1k\nport G", "power V 5\nQ1 A V B\nR1 V A 1k", "power V 5\nR1 A B 1k\nQ1 C B GND\nR2 V D 1k\nR3 D C 1k\npin U.A D input", "power V 5\nR1 A B 1k\nQ1 C B GND\nR2 V C 1k\npin U.A C input\npin W.A C input"]) {
+  for (const text of ["power V 5\nM1 A V B\nM2 A V B", "power V 5\nQ1 A B GND\nQ2 B A GND\nR1 V A 1k\nR2 V B 1k", "power V 5\nQ1 A B GND\nQ2 C A GND\nQ3 D A GND\nR1 V A 1k\nport B", "power V 5\nQ1 A B GND\nQ2 C A GND\nR1 V A 1k\nport B\npin U.A A input", "R1 A B 1k\nR2 B C 1k\nR3 C A 1k", "R1 A B 1k\nR2 B C 1k\nR3 B D 1k", "R1 A B 1k\nR2 B C 1k\npin U.B B output", "", "power V 5\nQ1 V B GND\nR1 A B 1k", "power V 5\nQ1 C B E\nR1 V C 1k", "power V 5\nM1 A G B\nR1 V A 1k\nR2 V B 1k\nport G", "power V 5\nQ1 A V B\nR1 V A 1k", "power V 5\nR1 A B 1k\nQ1 C B GND\nR2 V D 1k\nR3 D C 1k\npin U.A D input", "power V 5\nR1 A B 1k\nQ1 C B GND\nR2 V C 1k\npin U.A C input\npin W.A C input"]) {
     const { svg, diagnostics } = draw(text);
     assert.equal(svg, null, text);
     assert.equal(diagnostics.at(-1)!.severity, "error");
@@ -80,4 +80,18 @@ test("a MOSFET between two lines lies in their row, its gate up to its supply, w
     // without the line to its gate it is not what the text says
     assert.equal(connectionsHold(doc, { ...l, wires: l.wires.filter((w) => w.ref !== "M1") }), false);
   }
+});
+
+test("elements between the same two lines hang one under another, and each is joined at both ends", () => {
+  const { doc, l, diagnostics } = laid("R1 A B 1k\nC1 B A 1n\nD1 A B\nR2 B GND 1k\nport A\nport B");
+  const [r, c, d] = ["R1", "C1", "D1"].map((n) => l.elements.find((e) => e.el.ref === n)!);
+  assert.deepEqual([diagnostics, r!.x === c!.x && c!.x === d!.x, r!.y < c!.y && c!.y < d!.y, r!.round, c!.flip, d!.flip], [[], true, true, undefined, true, false]);
+  for (const ref of ["C1", "D1"]) for (const w of l.wires.filter((w) => w.ref === ref)) assert.equal(connectionsHold(doc, { ...l, wires: l.wires.filter((v) => v !== w) }), false);
+});
+
+test("a transistor that drives another: the second one's base is at the height of the first one's collector", () => {
+  const { l, diagnostics } = laid("power V 5\nR1 IN B1 10k\nQ1 X B1 GND\nR2 V X 10k\nQ2 Y X GND\nR3 V Y 1k\nM3 D Y V pmos\nR4 D GND 100\nport IN\npin U.OUT D input");
+  const at = (ref: string) => l.elements.find((e) => e.el.ref === ref)!;
+  assert.deepEqual([diagnostics, at("Q2").y, at("M3").y, l.boxes[0]!.pins[0]!.y], [[], l.rails.get("X"), l.rails.get("Y"), l.rails.get("D")]);
+  assert.ok(at("Q1").x < at("Q2").x && at("Q2").x < at("M3").x);
 });

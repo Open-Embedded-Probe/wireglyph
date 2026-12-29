@@ -1,0 +1,33 @@
+title MOSFET をゆっくりオン、すばやくオフにする
+power VM 5
+R1  OUT GATE  1k
+D1  GATE OUT
+C1  GATE GND  2n  assumed "ゲートの容量"
+M1  DRV GATE GND  1.5V 50m
+R2  VM DRV    50  "負荷"
+pin MCU.OUT  OUT  output 5V
+
+@drive
+  time 40u
+  MCU.OUT on 5u..20u
+
+@show
+  slider R1 100..10k
+  slider C1 100p..10n
+  toggle D1
+  wave GATE DRV
+  zoom 19u..24u "オフにした所"
+  at 20.1u
+  note "ゲートには容量があるので、電圧は R1 を通ってゆっくり変わります。その間だけ、オンとオフが遅れます。"
+  note "オンにする時、電流は R1 だけを通ります。オフにする時は、D1 も通ってすぐに抜けます。D1 を外すと、オフになるのが遅れます。"
+
+@style
+  lang ja
+
+@text en
+  title Turning a MOSFET on gently and off quickly
+  C1 "capacitance of the gate"
+  R2 "load"
+  zoom "switched off"
+  note "A gate has a capacitance, so its voltage changes slowly through R1, and M1 turns on and off that much later."
+  note "To turn on, the current has only R1 to go through. To turn off, it also goes through D1 and is gone at once. Take D1 out and turning off is delayed."

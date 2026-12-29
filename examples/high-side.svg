@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="418" viewBox="-198 -70 1040 418" role="img" lang="ja">
+<title>マイコンで 12 V を入り切りする</title>
+<desc>R1 10 kΩ: OUT - BASE; R2 100 kΩ 起動中はオフに保つ: BASE - GND; Q1 hFE 200: GATE - BASE - GND; R3 10 kΩ: V12 - GATE; M1 Vth 2 V 50 mΩ: LOAD - GATE - V12; R4 24 Ω 負荷: LOAD - GND; C1 1 nF ゲートの容量（仮定）: GATE - V12; MCU.OUT (output): OUT</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a{stroke:#6a7280}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a{stroke:#93a0b3}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="-198" y="-70" width="1040" height="418"/>
+<linearGradient id="MCU-fill" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="MCU-line" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M-170 110H-8A8 8 0 0 1 0 118V242A8 8 0 0 1 -8 250H-170" fill="url(#MCU-fill)" stroke="url(#MCU-line)" stroke-width="1.5"/>
+<g id="MCU"><title>MCU</title>
+  <g id="MCU.OUT"><title>MCU.OUT</title>
+  <path class="w" d="M0 180H-58"/>
+  <path class="s" d="M-84 165V195L-58 180Z"/>
+  <path class="a" d="M-84 180H-136"/>
+</g>
+  <text class="id" x="-14" y="135" text-anchor="end">MCU</text>
+  <text class="pin" x="-10" y="171" text-anchor="end">OUT</text>
+</g>
+<g id="net-OUT"><title>OUT</title>
+  <path class="w" d="M0 180H70"/>
+</g>
+<g id="net-GATE"><title>GATE</title>
+  <path class="w" d="M380 110V150M380 110H660"/>
+  <path class="w" d="M380 75V110"/>
+  <path class="a as" d="M490 75V110"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M380 210V270"/>
+  <path class="w" d="M690 275V310"/>
+  <path class="w" d="M210 255V270"/>
+</g>
+<g id="net-V12"><title>V12</title>
+  <path class="w" d="M690 80V20"/>
+  <path class="w" d="M380 -20V15"/>
+  <path class="a as" d="M490 -20V15"/>
+</g>
+<g id="net-LOAD"><title>LOAD</title>
+  <path class="w" d="M690 180V140"/>
+  <path class="w" d="M690 180V215"/>
+</g>
+<g id="net-BASE"><title>BASE</title>
+  <path class="w" d="M130 180H350"/>
+  <path class="w" d="M210 180V195"/>
+</g>
+<path class="s" d="M369 270H391M373 275H387M377 280H383"/>
+<path class="s" d="M368 -20H392"/>
+<text x="380" y="-30" text-anchor="middle"><tspan class="id">V12</tspan><tspan class="v" dx="6">12 V</tspan></text>
+<path class="s" d="M478 -20H502"/>
+<text x="490" y="-30" text-anchor="middle"><tspan class="id">V12</tspan><tspan class="v" dx="6">12 V</tspan></text>
+<path class="s" d="M678 20H702"/>
+<text x="690" y="10" text-anchor="middle"><tspan class="id">V12</tspan><tspan class="v" dx="6">12 V</tspan></text>
+<path class="s" d="M679 310H701M683 315H697M687 320H693"/>
+<path class="s" d="M199 270H221M203 275H217M207 280H213"/>
+<g id="R1"><title>R1</title>
+  <g transform="translate(100 180) rotate(-90)"><path class="s" d="M0 -30L9 -25L-9 -15L9 -5L-9 5L9 15L-9 25L0 30"/></g>
+  <text x="100" y="160" text-anchor="middle"><tspan class="id">R1</tspan><tspan class="v" dx="6">10 kΩ</tspan></text>
+</g>
+<g id="Q1"><title>Q1</title>
+  <g transform="translate(380 180)"><path class="w" d="M-30 0H-12"/><path class="s" d="M-12 -14V14M-12 -7L0 -18V-30M-12 7L0 18V30"/><path class="si" d="M-.5 17.5L-9.1 15L-3.7 9.2Z"/></g>
+  <text class="id" x="396" y="176" text-anchor="start">Q1</text>
+  <text class="v" x="396" y="195" text-anchor="start">hFE 200</text>
+</g>
+<g id="R3"><title>R3</title>
+  <g transform="translate(380 45)"><path class="s" d="M0 -30L9 -25L-9 -15L9 -5L-9 5L9 15L-9 25L0 30"/></g>
+  <text class="id" x="400" y="41" text-anchor="start">R3</text>
+  <text class="v" x="400" y="60" text-anchor="start">10 kΩ</text>
+</g>
+<g id="C1"><title>C1</title>
+  <g transform="translate(490 45) scale(1 -1)"><path class="a as" d="M0 -30V-4M0 4V30"/><path class="a" d="M-14 -4H14M-14 4H14"/></g>
+  <text class="id" x="514" y="31" text-anchor="start">C1</text>
+  <text class="v" x="514" y="50" text-anchor="start">1 nF</text>
+  <text class="n" x="514" y="69" text-anchor="start">ゲートの容量（仮定）</text>
+</g>
+<g id="M1"><title>M1</title>
+  <g transform="translate(690 110) scale(1 -1)"><path class="w" d="M-30 0H-17"/><path class="s" d="M-17 -13V13M-10 -17V17M-10 -11H0V-30M-10 11H0V30"/><path class="si" d="M-9.5 11L-1.5 6.5V15.5Z"/></g>
+  <text class="id" x="706" y="106" text-anchor="start">M1</text>
+  <text class="v" x="706" y="125" text-anchor="start">Vth 2 V 50 mΩ</text>
+</g>
+<g id="R4"><title>R4</title>
+  <g transform="translate(690 245)"><path class="s" d="M0 -30L9 -25L-9 -15L9 -5L-9 5L9 15L-9 25L0 30"/></g>
+  <text class="id" x="710" y="241" text-anchor="start">R4</text>
+  <text class="v" x="710" y="260" text-anchor="start">24 Ω</text>
+  <text class="n" x="710" y="279" text-anchor="start">負荷</text>
+</g>
+<g id="R2"><title>R2</title>
+  <g transform="translate(210 225)"><path class="s" d="M0 -30L9 -25L-9 -15L9 -5L-9 5L9 15L-9 25L0 30"/></g>
+  <text class="id" x="230" y="221" text-anchor="start">R2</text>
+  <text class="v" x="230" y="240" text-anchor="start">100 kΩ</text>
+  <text class="n" x="230" y="259" text-anchor="start">起動中はオフに保つ</text>
+</g>
+<circle class="dot" cx="380" cy="110" r="3.6"/>
+<circle class="dot" cx="490" cy="110" r="3.6"/>
+<circle class="dot" cx="210" cy="180" r="3.6"/>
+<text class="net" x="35" y="171" text-anchor="middle">OUT</text>
+<text class="net" x="702" y="196" text-anchor="start">LOAD</text>
+<text class="net" x="435" y="101" text-anchor="middle">GATE</text>
+<text class="net" x="280" y="171" text-anchor="middle">BASE</text>
+</svg>

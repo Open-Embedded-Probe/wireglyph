@@ -160,3 +160,15 @@ test("the levels of a pin that reads go by the voltage it is given", () => {
   const run = simulate(parse("power V 3.3\nR1 A B 1k\nport A\npin U.X B input 5V\n@drive\ntime 2m\nA on 1m..2m"));
   assert.deepEqual([run.highs.get("A"), run.highs.get("B"), reads(run, "B").length], [3.3, 5, 1]);
 });
+
+test("a transistor drives a MOSFET on the side of a supply that is higher than the pin's High", () => {
+  const { doc, r } = run("power VDD 3.3\npower V12 12\nR1 OUT B 10k\nQ1 G B GND 200\nR3 V12 G 10k\nM1 L G V12 pmos 2V 50m\nR4 L GND 24\npin MCU.OUT OUT output\n@drive\ntime 200u\nMCU.OUT on 20u..100u"), at = (net: string, t: number) => valueAt(r, r.v.get(net)!, t);
+  near(at("L", 6e-5), 12, 0.05); near(at("G", 6e-5), 0, 0.1); near(at("L", 1.9e-4), 0, 0.01); near(at("G", 1.9e-4), 12, 0.01);
+  assert.match(momentOf(doc, layout(doc, true).layout!, r, 6e-5).live.join(), />on<.*>on</);
+});
+
+test("the current through an element beside another is drawn round, along its own way", () => {
+  const { doc, r } = run("R1 A B 1k\nD1 B A\nC1 B GND 1n\nport A\n@drive\ntime 20u\nA on 1u..10u"), l = layout(doc, true).layout!, d = l.elements.find((e) => e.el.ref === "D1")!.round!;
+  const way = (t: number) => momentOf(doc, l, r, t).flows.some((f) => f.includes(`M${d.x1} ${d.y}V`));
+  assert.deepEqual([way(1.2e-6), way(10.05e-6)], [false, true]);
+});

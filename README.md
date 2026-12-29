@@ -181,9 +181,9 @@ Components are worked out with simple models, so expect differences from real on
 
 For a circuit it cannot draw, WireGlyph gives an error with the reason rather than a wrong picture.
 
-- Elements in parallel between two signal nets (in parallel from a net to GND or a supply is fine)
+- Lines that branch: three or more elements from one signal net, each on to a different signal net
 - Transistors with their emitter or source on neither GND nor a supply (a MOSFET between two nets with its gate on a supply is fine)
-- A transistor driving another transistor
+- A transistor driving two or more others, or transistors driving each other
 - Pins directly on a supply or GND
 - An element between two supplies
 
@@ -206,6 +206,8 @@ Before a picture is given out, the connections are read back from the lines as d
 | 5 V signal into 3.3 V | [level-down.glyph](examples/level-down.glyph) | [SVG](examples/level-down.en.svg) |
 | Relay | [relay.glyph](examples/relay.glyph) | [SVG](examples/relay.en.svg) |
 | Motor | [motor.glyph](examples/motor.glyph) | [SVG](examples/motor.en.svg) |
+| Gate resistor and diode | [gate-diode.glyph](examples/gate-diode.glyph) | [SVG](examples/gate-diode.en.svg) |
+| Switching 12 V | [high-side.glyph](examples/high-side.glyph) | [SVG](examples/high-side.en.svg) |
 | Switching a supply | [power-switch.glyph](examples/power-switch.glyph) | [SVG](examples/power-switch.en.svg) |
 
 Those that move also have a page of the same name, `.html`.

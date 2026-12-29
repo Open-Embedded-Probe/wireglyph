@@ -17,6 +17,7 @@ export function circuit(seed: number, shifts: boolean): string {
       const ref = "M" + (100 + refs.length), [a, b] = r() < 0.5 ? [i, i - 1] : [i - 1, i];
       refs.push(ref); lines.push([ref, nets[a], of(["VDD", "VBUS"]), nets[b], of(["", "1.5V", "1.5V 50m"]), of(["", "", "pmos"]), of(["", "", '"a longer note"'])].join(" "));
     } else add(["R", "C", "L", "D", "LED", "SW"], nets[i - 1]!, nets[i]!);
+    for (let i = 1; i < nets.length; i++) while (r() < 0.15) add(["R", "C", "L", "D", "LED", "SW"], nets[i - 1]!, nets[i]!); // beside it
     const bare = r() < 0.3; // a wire from one part to another
     if (!bare) nets.forEach((n) => { for (let k = int(3); k > 0; k--) add(["R", "D", "SW", "LED"], of(["VDD", "VBUS"]), n); for (let k = int(3); k > 0; k--) add(["R", "C", "SW", "LED"], n, "GND"); });
     if (refs.length === before) add(["R"], nets[0]!, "GND");
@@ -29,6 +30,13 @@ export function circuit(seed: number, shifts: boolean): string {
       for (let k = int(3); k > 0; k--) add(["C", "R"], coil, low);
       const out = int(4);
       if (out === 0) pin(of(["MCU", "SENSOR"]), coil, ["input", "input", "open-drain"]); else if (out === 1) lines.push("port " + coil);
+      else if (out === 2) { // it drives another
+        const up = r() < 0.5, two = of(["Q", "M"]) + (200 + row), load = "LOAD" + row;
+        refs.push(two); lines.push(`${two} ${load} ${coil} ${up ? "VDD" : "GND"}${two[0] === "Q" ? (up ? " pnp" : "") : up ? " 1.5V pmos" : ""}${of(["", "", ' "a longer note"'])}`);
+        for (let k = int(3); k > 0; k--) add(["L", "R", "LED"], up ? "GND" : "VDD", load);
+        for (let k = int(3); k > 0; k--) add(["C", "R"], load, up ? "VBUS" : "GND");
+        if (r() < 0.4) pin(of(["MCU", "SENSOR"]), load, ["input", "open-drain"]);
+      }
     }
     if (r() < 0.6) pin(of(["MCU", "MCU", "SENSOR"]), nets[0]!, ["open-drain", "output"]);
     if (!q && r() < 0.6) pin(of(["MCU", "SENSOR", "SENSOR", "DISPLAY"]), nets.at(-1)!, ["input", "input", "open-drain"]);

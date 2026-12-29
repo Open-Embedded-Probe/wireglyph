@@ -86,9 +86,10 @@ export function momentOf(doc: Doc, l: Layout, run: Run, t: number, values: Reado
       continue;
     }
     const i = amps(p.el.ref), down = p.flip ? -i : i; // from its upper or left end to the other
-    into(p.el.nets[0], p.x + (p.vertical ? 0 : p.flip ? 30 : -30), -i, p.el.ref); into(p.el.nets[1], p.x + (p.vertical ? 0 : p.flip ? -30 : 30), i, p.el.ref);
+    const [x1, x2] = p.vertical ? [p.x, p.x] : p.round ? [p.round.x1, p.round.x2] : [p.x - 30, p.x + 30];
+    into(p.el.nets[0], p.flip ? x2 : x1, -i, p.el.ref); into(p.el.nets[1], p.flip ? x1 : x2, i, p.el.ref);
     if (flows(i, p.el.ref)) {
-      if (!p.vertical) paths.push(flow(`M${p.x - 30} ${p.y}H${p.x + 30}`), head(p.x + (down > 0 ? 40 : -40), p.y, Math.sign(down), 0));
+      if (!p.vertical) paths.push(flow(p.round ? `M${x1} ${p.round.y}V${p.y}H${x2}V${p.round.y}` : `M${x1} ${p.y}H${x2}`), head(p.x + (down > 0 ? 40 : -40), p.y, Math.sign(down), 0));
       else paths.push(flow(`M${p.x} ${p.span[0]}V${p.span[1]}`), head(p.x, p.arrow, 0, Math.sign(down)));
     }
     if (p.amp && !gone.has(p.el.ref)) live.push(text({ ...p.amp, text: flows(i, p.el.ref) ? `${(Math.abs(i) * unit.by).toFixed(Math.abs(i) * unit.by < 10 ? 2 : 1)} ${unit.name}` : `${L("none")} ${unit.name}` }));

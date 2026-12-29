@@ -184,9 +184,9 @@ pin MCU.IN  BTN  input
 
 描けない回路では、違う図を出す代わりに、エラーで理由を伝えます。
 
-- 並列につながった部品のうち、線と線の間に並ぶもの（線と GND や電源の間の並列は描けます）
+- 枝分かれする線（1 本の線から、3 本以上の別々の線へ部品でつながるもの）
 - エミッターやソースが GND にも電源にもつながっていないトランジスター（ゲートを電源につないで 2 本の線の間に置く MOSFET は描けます）
-- トランジスターで別のトランジスターを動かす回路
+- 1 つのトランジスターで 2 つ以上のトランジスターを動かす回路、互いに動かし合う回路
 - 電源や GND に直接つながる端子
 - 2 つの電源の間に置いた部品
 
@@ -209,6 +209,8 @@ pin MCU.IN  BTN  input
 | 5 V の信号を 3.3 V で受ける | [level-down.glyph](examples/level-down.glyph) | [SVG](examples/level-down.svg) |
 | リレー | [relay.glyph](examples/relay.glyph) | [SVG](examples/relay.svg) |
 | モーター | [motor.glyph](examples/motor.glyph) | [SVG](examples/motor.svg) |
+| ゲートの抵抗とダイオード | [gate-diode.glyph](examples/gate-diode.glyph) | [SVG](examples/gate-diode.svg) |
+| 12 V の入り切り | [high-side.glyph](examples/high-side.glyph) | [SVG](examples/high-side.svg) |
 | 電源のスイッチ | [power-switch.glyph](examples/power-switch.glyph) | [SVG](examples/power-switch.svg) |
 
 動く回路には、同じ名前の `.html`（ページ）もあります。

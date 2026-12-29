@@ -5,7 +5,7 @@ import { holds, measure, oversOf, type Over, reads, valueAt, valueBefore, number
 import { GND, isTransistor, type Doc, type Element, type Measure } from "./parse.ts";
 import { esc, text, type Moment } from "./render.ts";
 import { endOf, isOn, isSteady, MODEL, pinId, vddOf, type Run } from "./sim.ts";
-import { scaleOf, showOf, showValue } from "./value.ts";
+import { isEven, LUX, scaleOf, showOf, showTurn, showValue } from "./value.ts";
 import { wordsOf } from "./words.ts";
 
 const minmax = (v: number[]): [number, number] => { let a = Infinity, b = -Infinity; for (const x of v) { if (x < a) a = x; if (x > b) b = x; } return [a, b]; };
@@ -24,6 +24,8 @@ export function startOf(doc: Doc): number {
   if (isSteady(doc)) return 0.5;
   if (doc.show.at) return doc.show.at.t;
   const lead = doc.drives[0];
+  const hz = doc.elements.find((e) => e.wave)?.wave!.hz;
+  if (!lead && hz) { const t = (Math.floor((endOf(doc) * hz) / 2) + 0.25) / hz; if (t < endOf(doc)) return t; } // where it is highest
   if (!lead) return endOf(doc) / 2; // it moves by itself, or by an output that lets go
   const open = doc.pins.find((p) => pinId(p) === lead.target)?.kind === "open-drain";
   return open ? lead.on[0]![1] + endOf(doc) * 0.015 : (lead.on[0]![0] + lead.on[0]![1]) / 2;
@@ -231,7 +233,7 @@ export function momentOf(doc: Doc, l: Layout, run: Run, t: number, values: Reado
     if (off !== undefined) all.push([off, -all.reduce((s, p) => s + p[1], 0)]);
     lineOf(net, all, l.rails.get(net)!);
   }
-  const shown = new Map(doc.elements.filter((e) => values.has(e.ref)).map((e) => [e.ref, showOf(e.kind, values.get(e.ref)!, e.ohms, e.amps, e.volts)]));
+  const shown = new Map(doc.elements.filter((e) => values.has(e.ref)).map((e) => [e.ref, showOf(e, values.get(e.ref)!)]));
   // the arrows over all the lines: a line that is not to be seen through would cover them
   const [lines, heads] = [false, true].map((h) => paths.filter((p) => p.startsWith('<path class="head"') === h)) as [string[], string[]];
   return { flows: [...marks, ...lines, ...heads], live, on: ons, off: offs, gone, loose, values: shown };
@@ -240,7 +242,7 @@ export function momentOf(doc: Doc, l: Layout, run: Run, t: number, values: Reado
 const X0 = 54; // where the time begins; the names of the levels stand before it
 export const timeAt = (x: number, width: number, { a, b }: Window): number => a + (b - a) * Math.max(0, Math.min(1, (x - X0) / (width - 12 - X0)));
 const tidy = (v: number) => String(Number(v.toPrecision(6)));
-const nice = (span: number, most: number) => { const raw = span / most, p = 10 ** Math.floor(Math.log10(raw)); return [1, 2, 2.5, 5, 10].map((m) => m * p).find((s) => s >= raw * 0.9999)!; };
+export const nice = (span: number, most: number) => { const raw = span / most, p = 10 ** Math.floor(Math.log10(raw)); return [1, 2, 2.5, 5, 10].map((m) => m * p).find((s) => s >= raw * 0.9999)!; };
 
 /** Where to say a wave's value: beside its point, where the wave itself is covered least. */
 export function placeFor(points: [number, number][], x: number, y: number, width: number, room: { left: number; right: number; top: number; low: number }): { side: 1 | -1; base: number } {
@@ -271,18 +273,18 @@ const drivenOf = (doc: Doc, l: Layout) => {
 export type Axis = { ticks: [number, string][]; name: string };
 /** Along a slider's values, for what `sweep` works out. */
 export function axisOf(doc: Doc, k: number, W: number): Axis {
-  const { refs, from, to } = doc.show.sliders[k]!, e = doc.elements.find((x) => x.ref === refs[0])!, all: [number, string][] = [], scale = scaleOf(e.kind, from, to), name = `${refs.join(", ")}${e.note ? ` ${e.note}` : ""}`;
-  if (e.kind === "VR") {
+  const { refs, from, to } = doc.show.sliders[k]!, e = doc.elements.find((x) => x.ref === refs[0])!, all: [number, string][] = [], scale = scaleOf(e, from, to), name = `${refs.join(", ")}${e.note ? ` ${e.note}` : ""}`;
+  if (isEven(e)) {
     const step = nice(to - from, Math.floor((W - 12 - X0) / 60));
-    for (let v = Math.ceil(from / step - 1e-6) * step; v <= to * 1.0001; v += step) all.push([scale.of(v), showOf(e.kind, v)]);
+    for (let v = Math.ceil(from / step - 1e-6) * step; v <= to + step * 1e-6; v += step) all.push([scale.of(v), showTurn(e, Number(v.toPrecision(6)))]);
     return { ticks: all, name };
   }
   const room = (W - 12 - X0) / Math.log10(to / from); // for each ten times
   for (let d = Math.floor(Math.log10(from)); d <= Math.log10(to); d++) for (const m of room > 260 ? [1, 2, 5] : room > 75 ? [1] : d % 2 ? [] : [1]) {
     const v = Number(`${m}e${d}`);
-    if (v >= from * 0.9999 && v <= to * 1.0001) all.push([scale.of(v), showOf(e.kind, v)]);
+    if (v >= from * 0.9999 && v <= to * 1.0001) all.push([scale.of(v), showTurn(e, v)]);
   }
-  if (all.length < 2) all.splice(0, Infinity, [0, showOf(e.kind, from)], [scale.long, showOf(e.kind, to)]);
+  if (all.length < 2) all.splice(0, Infinity, [0, showTurn(e, from)], [scale.long, showTurn(e, to)]);
   return { ticks: all, name };
 }
 
@@ -326,13 +328,15 @@ export function wavesOf(doc: Doc, l: Layout, run: Run, first: Run, t: number, { 
   }
   for (const name of names) {
     const volts = run.v.has(name), vdd = run.highs.get(name) ?? run.vdd, back = doc.elements.some((e) => e.ref === name && e.p), ys = (r: Run) => (volts ? r.v.get(name)! : back ? r.i.get(name)!.map((v) => -v) : r.i.get(name)!), wanted = [...ys(run), ...(same ? [] : ys(first))];
-    let lo = Math.min(0, ...minmax(wanted)), hi = Math.max(volts ? vdd : 1e-9, ...minmax(wanted));
+    const [least, greatest] = minmax(wanted) as [number, number], most = Math.max(-least, greatest);
+    let lo = Math.min(0, least), hi = Math.max(volts ? vdd : 1e-9, ...minmax(wanted));
     if (lo > -0.02 * (volts ? vdd : hi)) lo = 0;
     if (!volts && hi < -0.02 * lo) hi = 0;
     if (volts && hi < 1.02 * vdd) hi = vdd;
     // one that is small all the time has a scale of its own, where nothing reads it as High or Low
-    const greatest = Math.max(...minmax(wanted).map(Math.abs));
-    if (volts && lo === 0 && greatest > 1e-3 && greatest < 0.1 * vdd && !readers.some((p) => p.net === name)) hi = greatest;
+    if (volts && most > 1e-3 && most < 0.1 * vdd && !readers.some((p) => p.net === name)) { hi = Math.max(0, greatest); lo = least < -0.02 * hi ? least : 0; }
+    // what goes about as far down as up has as much room there
+    if (lo < 0 && -lo < 1.3 * hi && hi < -1.3 * lo) { hi = Math.max(hi, -lo); lo = -hi; }
     title(volts ? L("volts", name) : L("amps", name), "t");
     const top = y + 6, low = top + tall - 20, Y = (v: number) => low - ((low - top) * (v - lo)) / (hi - lo), at = valueAt(run, ys(run), t);
     // what is written at a line close to that of nothing keeps clear of it
@@ -387,7 +391,7 @@ export function stripOf(doc: Doc, run: Run, t: number, { a, b }: Window, W: numb
 /** What was measured: what it is, how much, and whether it holds. */
 export function resultsOf(doc: Doc, run: Run): [string, string, string][] {
   const L = wordsOf(doc);
-  const quantity = (m: Measure, v: number) => m.what === "falls" ? L("times", v) : showValue(Math.abs(v) < 1e-12 ? 0 : Number(v.toPrecision(3)), { rise: "s", settle: "s", low: "V", high: "V", swing: "V", current: "A" }[m.what]);
+  const quantity = (m: Measure, v: number) => m.what === "falls" ? L("times", v) : showValue(Math.abs(v) < (m.what === "current" ? 1e-9 : 1e-12) ? 0 : Number(v.toPrecision(3)), { rise: "s", settle: "s", low: "V", high: "V", swing: "V", current: "A" }[m.what]);
   const span = (m: Measure) => { const u = timeUnitOf(endOf(doc)), { from, to } = m.within ?? { from: 0, to: run.end }; return `${tidy(from * u.by)}–${tidy(to * u.by)} ${u.name}`; };
   return doc.show.measures.map((q) => {
     const got = measure(doc, run, q), ok = holds(q, got);
@@ -402,6 +406,7 @@ export function assumedOf(doc: Doc): string {
   const L = wordsOf(doc), has = (is: (e: Element) => boolean) => doc.elements.some(is);
   const taken = [...doc.pins.filter((p) => p.kind === "output" || p.kind === "open-drain").map((p) => L("ohms", pinId(p), showValue(p.ohms ?? MODEL.pinOhms, "Ω") + (p.kind === "output" ? `, High ${showValue(p.volts ?? vddOf(doc), "V")}` : ""))), ...(doc.elements.some((e) => e.kind === "SW") ? [L("sw")] : []), ...(doc.pins.some((p) => p.kind === "input" || p.kind === "analog") ? [L("input")] : []), ...doc.pins.flatMap((p) => (p.bits ? [`${pinId(p)} ${p.bits} bit: 0–${showValue(p.volts ?? vddOf(doc), "V")} → 0–${2 ** p.bits - 1}`] : [])), ...(doc.pins.some((p) => p.kind === "power") ? [L("supply")] : []), ...(doc.elements.some((e) => e.kind === "LED") ? [L("led", [...new Set(doc.elements.flatMap((e) => (e.kind === "LED" ? [showValue(e.amps ?? MODEL.ledAmps, "A")] : [])))].join(", "))] : []), ...(doc.elements.some((e) => e.kind === "D" && e.value !== null) ? [L("zener", showValue(MODEL.zenerAmps, "A"))] : []), ...(doc.elements.some((e) => e.kind === "LOAD") ? [L("loadAs")] : []), ...(doc.elements.some((e) => e.kind === "Q") ? [L("q", MODEL.breaks)] : []), ...(doc.elements.some((e) => e.kind === "M") ? [L("m", showValue(MODEL.channelOhms, "Ω"), MODEL.breaks)] : []),
     ...(has((e) => e.kind === "OP") ? [L("opamp", showValue(MODEL.bandOp, "Hz"))] : []), ...(has((e) => e.kind === "GATE" && !e.chip!.schmitt) ? [L("gate")] : []), ...(has((e) => e.kind === "GATE" && e.chip!.schmitt) ? [L("schmitt", MODEL.schmitt[1]! * 100, MODEL.schmitt[0]! * 100)] : []),
-    ...(has((e) => e.kind === "REG") ? [L("regulator")] : []), ...(has((e) => e.kind === "PC") ? [L("coupler", showValue(MODEL.couplerVolts, "V"))] : []), ...(doc.drives.some((d) => d.bounce) ? [L("bounce")] : [])];
+    ...(has((e) => e.kind === "REG") ? [L("regulator")] : []), ...(has((e) => e.kind === "PC") ? [L("coupler", showValue(MODEL.couplerVolts, "V"))] : []), ...(has((e) => e.form === "schottky") ? [L("schottky")] : []), ...(has((e) => e.kind === "I") ? [L("source", MODEL.sourceVolts)] : []),
+    ...[...new Set(doc.elements.flatMap((e) => e.beta ?? []))].map((b) => L("ntc", b)), ...(has((e) => e.kind === "LDR") ? [L("ldr", LUX)] : []), ...(has((e) => e.kind === "F") ? [L("fuse")] : []), ...(doc.drives.some((d) => d.bounce) ? [L("bounce")] : [])];
   return taken.length ? L("assume") + taken.join(L("join")) + L("stop") : "";
 }

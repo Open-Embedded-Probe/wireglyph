@@ -236,10 +236,10 @@ function placeWith(doc: Doc, diagnostics: Diagnostic[], live: boolean, cuts: Cut
   for (const [key, cls, room] of [["on", "state", 40], ["off", "state", 40], ["closed", "n", 56], ["open", "n", 56]] as const)
     if (live && doc.words[key] !== undefined && textWidth(L(key), cls) > room) warn(doc.wordLines.get(key) ?? 0, `"${L(key)}" is long for the word ${key}: it may lie over something`);
   const assumedText = (e: Element) => {
-    const most = showLimits(e.max);
+    const most = showLimits(e.kind === "F" && e.max.A === e.value ? { ...e.max, A: undefined } as Element["max"] : e.max);
     return [!e.assumed ? e.note : e.note ? L("assumedNote", e.note) : L("assumed"), most && L("rated", most)].filter(Boolean).join(" / ");
   };
-  const valueText = (e: Element) => (e.value !== null ? showOf(e.kind, e.value, e.ohms, e.amps, e.volts) : e.chip?.high ? showRails(e.chip.low, e.chip.high) : "");
+  const valueText = (e: Element) => (e.value !== null ? showOf(e, e.value) : e.chip?.high ? showRails(e.chip.low, e.chip.high) : "");
 
   const labelsOf = (e: Element, x: number, y: number, vertical: boolean): Label[] => {
     const v = valueText(e), note = assumedText(e), [dx, dy] = shiftOf.get(e.ref + ".label") ?? [0, 0];
@@ -259,9 +259,9 @@ function placeWith(doc: Doc, diagnostics: Diagnostic[], live: boolean, cuts: Cut
     } else if (!vertical) {
       Object.assign(id, { anchor: "middle", y: y - 20 });
       if (v) id.after = { cls: "v", text: v };
-      if (note) ls.push({ cls: "n", x, y: y + (e.kind === "LED" || e.kind === "SW" ? 44 : 30), text: note, anchor: "middle" });
+      if (note) ls.push({ cls: "n", x, y: y + (isDeep(e) ? 44 : 30), text: note, anchor: "middle" });
     } else {
-      const left = e.kind === "SW" || e.kind === "LED";
+      const left = isDeep(e);
       const lx = left ? x - 42 : x + (e.kind === "C" ? 24 : e.kind === "LOAD" ? 32 : 20), lines: Label[] = [];
       if (v) lines.push({ cls: "v", x: lx, y: y + 15, text: v, anchor: "start" });
       if (note) lines.push({ cls: "n", x: lx, y: y + (v ? 34 : 14), text: note, anchor: "start" });
@@ -278,11 +278,11 @@ function placeWith(doc: Doc, diagnostics: Diagnostic[], live: boolean, cuts: Cut
     if (!live || e.kind === "C" || isChip(e)) return {};
     const states = longest(L("on"), L("off"), L("partly"), L("over"), ...(e.kind === "M" ? [L("diode")] : []));
     if (isTransistor(e)) return { state: vertical ? { cls: "state", x: x + 16, y: y + (assumedText(e) ? (valueText(e) ? 39 : 31) : 34), text: states, anchor: "start" } : { cls: "state", x, y: y + (assumedText(e) ? 80 : 62), text: states, anchor: "middle" } };
-    const deep = e.kind === "LED" || e.kind === "SW", under = y + (deep ? 44 : 30) + (assumedText(e) ? 16 : 0);
+    const deep = isDeep(e), under = y + (deep ? 44 : 30) + (assumedText(e) ? 16 : 0);
     if (e.kind === "SW") return { state: vertical ? { cls: "state", x: x - 42, y: y + (assumedText(e) ? 29 : 22), text: longest(L("closed"), L("open")), anchor: "end" } : { cls: "state", x, y: under, text: longest(L("closed"), L("open")), anchor: "middle" } };
     const text = "88.88 mA";
     if (e.kind === "VR") return { amp: { cls: "amp", x: x - 18, y: y + (assumedText(e) ? 52 : 34), text, anchor: "end" } };
-    return { amp: !vertical ? { cls: "amp", x, y: under, text, anchor: "middle" } : e.kind === "LED" ? { cls: "amp", x: x + 20, y: y + 5, text, anchor: "start" } : { cls: "amp", x: x - (e.kind === "LOAD" ? 30 : 18), y: y + 5, text, anchor: "end" } };
+    return { amp: !vertical ? { cls: "amp", x, y: under, text, anchor: "middle" } : deep ? { cls: "amp", x: x + 20, y: y + 5, text, anchor: "start" } : { cls: "amp", x: x - (e.kind === "LOAD" ? 30 : 18), y: y + 5, text, anchor: "end" } };
   };
   /** How far an upright element and its labels reach to either side of its wire. */
   const reach = (e: Element): [number, number] => {
@@ -691,7 +691,7 @@ function placeWith(doc: Doc, diagnostics: Diagnostic[], live: boolean, cuts: Cut
         let round = 0;
         if (beside.length) note = Math.max(note, words);
         if (beside.length) half = note = round = snap(Math.max(56, note + 10, half + 4));
-        const low = Math.max(note, next.kind === "SW" || next.kind === "LED" ? HALF : 0); // these reach down themselves
+        const low = Math.max(note, isDeep(next) ? HALF : 0); // these reach down themselves
         const x = snap(Math.max(at + (room ? 50 : Math.max(50, need)) + half, low ? down + 14 + low : 0, gate ? up + 14 + over : 0));
         const cx = within(next, x + (shiftOf.get(next.ref)?.[0] ?? 0), at + HALF + 10, Infinity);
         hi = cx - HALF;
@@ -1124,7 +1124,7 @@ function rowsOf(doc: Doc, nets: string[], series: Element[], uppers: Upper[], hi
     const all = joins.get(net)!.map((el, k) => {
       const far = endsOf(el).find((n) => n !== net)!, own = nets.filter((n) => wayTo(far, n, el).length);
       if (own.includes(net)) throw new CannotDraw(el.line, "the elements in series go round in a ring: not drawn yet", ring({ part: el, at: net }));
-      return { el, k, much: own.length, drives: doc.pins.some((p) => own.includes(p.net) && (p.kind === "output" || p.kind === "open-drain")) || doc.elements.some((e) => e.kind === "VR" && own.includes(e.nets[1])) };
+      return { el, k, much: own.length, drives: doc.pins.some((p) => own.includes(p.net) && (p.kind === "output" || p.kind === "open-drain")) || doc.elements.some((e) => (e.kind === "VR" && own.includes(e.nets[1])) || (isSource(e) && e !== el && e.nets.some((n) => own.includes(n)))) };
     });
     return { net, el: all.sort((a, b) => Number(a.drives) - Number(b.drives) || a.much - b.much || b.k - a.k)[0]!.el };
   };
@@ -1262,6 +1262,11 @@ function rowsOf(doc: Doc, nets: string[], series: Element[], uppers: Upper[], hi
     }
     return undefined;
   };
+  /** The end of a row that a source is nearer to: what it gives goes from the left to the right. */
+  const fromSource = (group: string[], tips: string[]): string | undefined => {
+    const at = doc.elements.find((e) => isSource(e) && e.nets.some((n) => group.includes(n)) && !e.nets.every((n) => group.includes(n)))?.nets.find((n) => group.includes(n)), far = (n: string) => wayTo(n, at!).length;
+    return at === undefined || tips.length < 2 || far(tips[0]!) === far(tips[1]!) ? undefined : far(tips[0]!) < far(tips[1]!) ? tips[0] : tips[1];
+  };
   const rows = groups.map(({ nets: group, pins, outer, upper, pot, off }): Row => {
     let [left, right] = pins as [Pin | undefined, Pin | undefined];
     if (upper) { right = pinOf(upper); left = pins.find((p) => p !== right); }
@@ -1278,7 +1283,7 @@ function rowsOf(doc: Doc, nets: string[], series: Element[], uppers: Upper[], hi
     const tips = group.filter((n) => joins.get(n)!.length < 2);
     const far = off?.el && endsOf(off.el).find((n) => n !== off.net)!; // where what is taken off goes to
     if (far && joins.get(far)!.length > 1) throw new CannotDraw(off.el!.line, `${far} goes on two ways: not drawn yet`, least(far));
-    const start = off ? far ?? off.net : tips.find((n) => n === (pot ? pot.nets[1] : left?.net)) ?? (upper || right || beyond ? undefined : tips.find((n) => { const chip = ahead(n); return chip && chip.at === chip.e.nets[0]; })) ?? tips.find((n) => n !== (upper?.base ?? right?.net ?? beyond)) ?? tips[0];
+    const start = off ? far ?? off.net : tips.find((n) => n === (pot ? pot.nets[1] : left?.net)) ?? (upper || right || beyond ? undefined : tips.find((n) => { const chip = ahead(n); return chip && chip.at === chip.e.nets[0]; }) ?? fromSource(group, tips)) ?? tips.find((n) => n !== (upper?.base ?? right?.net ?? beyond)) ?? tips[0];
     if (!start) throw new CannotDraw(joins.get(group[0]!)![0]!.line, "the elements in series go round in a ring: not drawn yet", ring({ part: joins.get(group[0]!)![0]!, at: group[0]! }));
     const steps = off ? [{ net: off.net }, ...(far ? walk(far).map((s, k) => (k ? s : { net: far, via: [...besides.keys()].find((e) => alike(e, off.el!))!, beside: besides.get([...besides.keys()].find((e) => alike(e, off.el!))!)! })) : [])] : walk(start);
     if (left && steps[0]!.net !== left.net) throw new CannotDraw(left.line, `${left.part}.${left.name} is on ${left.net}, which is not at the left end of its row: not drawn yet`, { net: left.net, pin: left });
@@ -1382,7 +1387,7 @@ function tailsOf(doc: Doc, uppers: Upper[], isSignal: (net: string) => boolean):
       while (next && !isTransistor(next) && !isChip(next)) {
         elements.push(next);
         at = next.nets.find((n) => n !== at)!;
-        if (!isSignal(at)) { tails.push({ net, up: at !== GND, elements, joints }); break; }
+        if (!isSignal(at)) { if (joints.length && at === GND && !ends(net) && isSource(next)) break; tails.push({ net, up: at !== GND, elements, joints }); break; } // a row begins at a source
         const beyond: Element[] = on(at).filter((e) => e !== next);
         if (at === net || beyond.length !== 1 || ends(at)) break;
         joints.push(at);
@@ -1503,13 +1508,16 @@ function collectorSides(doc: Doc, all: Element[], isSignal: (net: string) => boo
   return [...uppers.values()];
 }
 
+const isSource = (e: Element): boolean => e.kind === "V" || e.kind === "I";
+/** It has something at its side: the light of an LED or on a sensor, the button of a switch. */
+const isDeep = (e: Element): boolean => e.kind === "SW" || e.kind === "LED" || e.kind === "LDR";
 type Area = { x1: number; y1: number; x2: number; y2: number };
 /** The place of a symbol, with the gate of a MOSFET that lies and the diode in it, with the light of an LED and the button of a switch: to the left, or below where it lies. */
 export function bodyOf(e: Placed): Area {
   if (e.el.block) { const r = roomOf(e.el); return { x1: e.x + r.x1, x2: e.x + r.x2, y1: e.y + r.y1, y2: e.y + r.y2 }; }
   if (e.el.kind === "LOAD") return e.vertical ? { x1: e.x - 25, x2: e.x + 25, y1: e.y - 30, y2: e.y + 30 } : { x1: e.x - 30, x2: e.x + 30, y1: e.y - 16, y2: e.y + 16 };
   if (e.el.kind === "VR") return { x1: e.x - 14, x2: e.x + 30, y1: e.y - 30, y2: e.y + 30 };
-  const aside = isTransistor(e.el) ? 30 : e.el.kind === "SW" || e.el.kind === "LED" ? 28 : 14;
+  const aside = isTransistor(e.el) ? 30 : isDeep(e.el) ? 28 : 14;
   return e.vertical ? { x1: e.x - (e.mirror ? 14 : aside), x2: e.x + (e.mirror ? aside : 14), y1: e.y - 30, y2: e.y + 30 } : isTransistor(e.el) ? { x1: e.x - 30, x2: e.x + 30, y1: e.y - 30, y2: e.y + 26 } : { x1: e.x - 30, x2: e.x + 30, y1: e.y - 14, y2: e.y + aside };
 }
 const placeOf = (b: Box): Area => ({ x1: Math.min(b.edge, b.edge + b.dir * b.width), x2: Math.max(b.edge, b.edge + b.dir * b.width), y1: b.top, y2: b.bottom });

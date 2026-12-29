@@ -1,13 +1,14 @@
 import { endOf, endsOf, GND, isSteady, isTransistor, type Diagnostic, type Doc, type Element, type Pin } from "./parse.ts";
 import { isChip } from "./blocks.ts";
-import { scaleOf, showValue } from "./value.ts";
+import { ohmsAt, scaleOf, showValue, waveAt } from "./value.ts";
 import { valueAt } from "./measure.ts";
 export { endOf, isSteady };
 
 /** What the parts are taken to be. The page says these to the reader. */
 export const MODEL = { pinOhms: 50, switchOhms: 1, volts: 3.3, ledVolts: 2, ledAmps: 0.02, gain: 100, breaks: 40, threshold: 1.5, channelOhms: 0.1, overdrive: 2, low: 0.3, high: 0.7, zenerAmps: 5e-3,
   /** Of an op-amp: how many times it amplifies, up to what frequency it does so once, and the resistance of its output. */
-  gainOp: 1e5, bandOp: 1e6, outOhms: 10, /** Of the output of a comparator that only pulls down. */ pullOhms: 50, /** Between what shares of its supply the input of a gate with hysteresis changes. */ schmitt: [0.35, 0.6], /** Of the LED in an optocoupler. */ couplerVolts: 1.2, regulatorOhms: 0.05 };
+  gainOp: 1e5, bandOp: 1e6, outOhms: 10, /** Of the output of a comparator that only pulls down. */ pullOhms: 50, /** Between what shares of its supply the input of a gate with hysteresis changes. */ schmitt: [0.35, 0.6], /** Of the LED in an optocoupler. */ couplerVolts: 1.2, regulatorOhms: 0.05,
+  /** Of a source of voltage that does not say. */ sourceOhms: 0.01, /** The most a source of current gives. */ sourceVolts: 60, /** What a fuse takes at the current it is made for. */ fuseVolts: 0.1, /** Of a Schottky diode. */ schottkyAmps: 2e-7, schottkyN: 1.04 };
 const GMIN = 1e-12; // siemens from every net to ground, so that a net left alone still has an answer
 const VT = 0.02585;
 
@@ -27,7 +28,7 @@ export type Run = {
   frees: Map<string, [number, boolean][]>;
 };
 
-export const vddOf = (doc: Doc): number => [...doc.power.values()][0] ?? doc.pins.find((p) => p.volts !== null)?.volts ?? MODEL.volts;
+export const vddOf = (doc: Doc): number => [...doc.power.values()][0] ?? doc.pins.find((p) => p.volts !== null)?.volts ?? (Math.max(0, ...doc.elements.map((e) => (e.kind !== "V" ? 0 : e.wave ? Math.abs(e.wave.middle) + e.wave.top : e.value!))) || MODEL.volts);
 /** What a net is High at: the supply of a pin that reads it, that at the other end of its pull-up, or the High of its output; else the first supply. */
 export function highOf(doc: Doc, net: string): number {
   if (doc.power.has(net)) return doc.power.get(net)!;
@@ -48,7 +49,7 @@ export function changes(d: Doc["drives"][number]): [number, boolean][] {
 }
 export const isOn = (c: [number, boolean][] | undefined, t: number): boolean => c?.findLast((e) => e[0] <= t)?.[1] ?? false;
 
-type Branch = { id: string; a: number; b: number; el?: Element; g?: (t: number) => number; c?: number; l?: number; is?: number; nvt?: number };
+type Branch = { id: string; a: number; b: number; el?: Element; g?: (t: number) => number; /** What a source gives at a time: volts behind its `g`, or amperes. */ volts?: (now: number) => number; amps?: (now: number) => number; c?: number; l?: number; is?: number; nvt?: number };
 type State = { x: Float64Array; vc: Float64Array; il: Float64Array };
 
 /** There is something to try in it, or to look at closer than in its drawing alone. */
@@ -77,6 +78,13 @@ export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map
   const branches: Branch[] = doc.elements.filter((e) => !isTransistor(e) && !isChip(e) && e.kind !== "VR" && !isGone(e)).map((e) => {
     const b: Branch = { id: e.ref, a: node(e.nets[0]), b: node(e.nets[1]), el: e }, value = values.get(e.ref) ?? e.value;
     if (e.kind === "SW") return { ...b, g: (t) => (isOn(drives.get(e.ref), t) ? 1 / MODEL.switchOhms : 0) };
+    if (e.kind === "V" || e.kind === "I") {
+      const w = e.wave && waveAt(e, value!), at = w ? (now: number) => w.middle + w.top * Math.sin(2 * Math.PI * w.hz * now) : () => value!;
+      return e.kind === "V" ? { ...b, g: () => 1 / (e.ohms || MODEL.sourceOhms), volts: at } : { ...b, amps: at };
+    }
+    if (e.kind === "NTC" || e.kind === "LDR") { const g = 1 / ohmsAt(e, value!); return { ...b, g: () => g }; }
+    if (e.kind === "F") return { ...b, g: () => e.value! / MODEL.fuseVolts };
+    if (e.form === "schottky") return { ...b, is: MODEL.schottkyAmps, nvt: MODEL.schottkyN * VT };
     if (e.kind === "D") return { ...b, is: 2.52e-9, nvt: 1.752 * VT };
     if (e.kind === "LED") return { ...b, is: (e.amps ?? MODEL.ledAmps) / Math.exp((value ?? MODEL.ledVolts) / (2 * VT)), nvt: 2 * VT };
     if (!value) throw new Error(`${e.ref} has no value`);
@@ -85,6 +93,12 @@ export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map
     return e.kind === "R" ? { ...b, g: () => 1 / value } : e.kind === "C" ? { ...b, c: value } : { ...b, l: value };
   });
   for (const e of wound) branches.push({ id: `${e.ref}/wire`, a: node(`${e.ref}/wire`), b: node(e.nets[1]), g: () => 1 / e.ohms! });
+  // a source of current gives it up to some voltage, either way
+  const limited = doc.elements.filter((e) => e.kind === "I" && !isGone(e));
+  for (const e of limited) {
+    const [a, b] = e.nets.map(node) as [number, number], most = Math.max(1e-9, Math.abs(e.wave?.middle ?? 0) + (e.wave?.top ?? 0), e.wave ? 0 : values.get(e.ref) ?? e.value!), is = most / Math.exp(MODEL.sourceVolts / 0.1);
+    branches.push({ id: `${e.ref}/a`, a, b, is, nvt: 0.1 }, { id: `${e.ref}/b`, a: b, b: a, is, nvt: 0.1 });
+  }
   // a potentiometer: two resistors, neither ever quite nothing
   const turned = doc.elements.filter((e) => e.kind === "VR" && !isGone(e));
   for (const e of turned) {
@@ -151,12 +165,12 @@ export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map
     if (p.kind === "output") highs.set(pinId(p), p.volts ?? vdd);
     branches.push({ id: pinId(p), a: node(GND), b: node(p.net), g: p.kind === "output" ? (t) => (isOn(f, t) ? 0 : g) : (t) => (isOn(c, t) ? g : 0) });
   }
-  const push = (b: Branch, t: number) => (highs.has(b.id) && isOn(drives.get(b.id), t) ? highs.get(b.id)! : 0);
+  const push = (b: Branch, t: number, now: number) => (b.volts ? -b.volts(now) : highs.has(b.id) && isOn(drives.get(b.id), t) ? highs.get(b.id)! : 0);
 
   const matrix = () => Array.from({ length: n }, () => new Float64Array(n + 1)), A = matrix(), B = amps.length ? matrix() : A, volts = new Float64Array(all.length);
   let sums = 0; // so many times the voltages have been worked out
-  /** The nets' voltages a time h after `s`; h = Infinity is the steady state. Null when it does not settle. `held`: every net is held to where it was by so much. */
-  function solve(s: State, h: number, t: number, held = 0): State | null {
+  /** The nets' voltages a time h after `s`; h = Infinity is the steady state. What is switched is as it is at `t`; what a source gives, as it is `now`. Null when it does not settle. `held`: every net is held to where it was by so much. */
+  function solve(s: State, h: number, t: number, now = t, held = 0): State | null {
     const x = Float64Array.from(s.x), steady = h === Infinity;
     const at = (k: number) => (k < n ? x[k]! : volts[k]!);
     fixed.forEach((f, k) => { volts[n + k] = known(f, t)!; });
@@ -173,7 +187,8 @@ export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map
       for (let k = 0; k < n; k++) { A[k]!.fill(0); A[k]![k] = GMIN + held; A[k]![n] = held * s.x[k]!; }
       branches.forEach((b, k) => {
         let g = 0, i0 = 0; // i = g * (va - vb) + i0
-        if (b.g) { g = b.g(t); i0 = g * push(b, t); }
+        if (b.g) { g = b.g(t); i0 = g * push(b, t, now); }
+        else if (b.amps) i0 = b.amps(now);
         else if (b.c !== undefined) { if (!steady) { g = b.c / h; i0 = -g * s.vc[k]!; } }
         else if (b.l !== undefined) { g = steady ? 1e4 : h / b.l; i0 = steady ? 0 : s.il[k]!; }
         else { const e = Math.exp(junction[k]! / b.nvt!); g = (b.is! * e) / b.nvt! + GMIN; i0 = b.is! * (e - 1) + GMIN * junction[k]! - g * junction[k]!; }
@@ -246,7 +261,7 @@ export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map
         if (q.e.chip!.openDrain && !way && Math.abs((was[k]![0] - x[q.u]!) * (was[k]![1] - at(q.out))) > 1e-10 * q.ohms * (q.hi - q.lo)) settled = false; // what the sums leave out
       });
       if (turns > 24 * ampsAt.length + 12) return null; // it goes round
-      regulators.forEach((q, k) => { const now = stateOf(q, at); if (now !== ways[k]) { ways[k] = now; settled = false; } });
+      regulators.forEach((q, k) => { const now = stateOf(q, at); if (now !== ways[k] && ((now && ways[k]) || Math.abs(at(q.out) - Math.min(q.volts, at(q.from) - q.drop)) > 1e-9)) { ways[k] = now; settled = false; } });
       couplers.forEach((q, k) => { const now = at(q.c) - at(q.e); if (Math.abs(now - across[k]!) > 1e-7) { across[k] = across[k]! + Math.max(-0.5, Math.min(0.5, now - across[k]!)); settled = false; } });
       branches.forEach((b, k) => {
         if (b.is === undefined) return;
@@ -282,30 +297,31 @@ export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map
 
   /** Where transistors drive each other all goes over at once from one state to another, and there is no way there by small
    *  changes. Then the nets are held to where they are, as if each had a little capacitance, and let go bit by bit. */
-  function slide(s: State, h: number, t: number): State | null {
+  function slide(s: State, h: number, t: number, when = t): State | null {
     let now = s, held = 0.1;
     for (let round = 0; round < 400; round++) {
-      const next = solve(now, h, t, held);
+      const next = solve(now, h, t, when, held);
       if (!next) { held *= 8; if (held > 1e6) return null; continue; }
       // what the time that passes changes is counted from where it began
       now = { ...s, x: next.x };
-      if (held < 1e-9) return solve(now, h, t);
+      if (held < 1e-9) return solve(now, h, t, when);
       held /= 2;
     }
     return null;
   }
 
   const run: Run = { t: [], v: new Map([...nets, ...doc.ports.keys()].map((net) => [net, []])), i: new Map([...branches.map((b) => b.id), ...doc.elements.flatMap((e) => (isTransistor(e) ? [e.ref, `${e.ref}/B`] : e.kind === "VR" ? [e.ref, `${e.ref}/W`] : e.kind === "PC" ? [e.ref, `${e.ref}/C`] : [e.ref]))].map((id) => [id, []])), end, vdd, highs: new Map([...nets, ...doc.ports.keys()].map((net) => [net, highOf(doc, net)])), drives, frees };
-  const keep = (t: number, s: State, was: State | null, h: number, when: number) => {
+  const keep = (t: number, s: State, was: State | null, h: number, when: number, now = when) => {
     const at = (k: number) => (k < n ? s.x[k]! : known(all[k]!, when)!);
     run.t.push(t);
     for (const [net, out] of run.v) out.push(node(net) < 0 ? known(net, when) ?? 0 : at(node(net)));
     branches.forEach((b, k) => {
       const v = at(b.a) - at(b.b);
-      run.i.get(b.id)!.push(b.g ? b.g(when) * (v + push(b, when)) : b.c !== undefined ? (was ? (b.c * (s.vc[k]! - was.vc[k]!)) / h : 0) : b.l !== undefined ? s.il[k]! : b.is! * (Math.exp(v / b.nvt!) - 1));
+      run.i.get(b.id)!.push(b.amps ? b.amps(now) : b.g ? b.g(when) * (v + push(b, when, now)) : b.c !== undefined ? (was ? (b.c * (s.vc[k]! - was.vc[k]!)) / h : 0) : b.l !== undefined ? s.il[k]! : b.is! * (Math.exp(v / b.nvt!) - 1));
     });
     for (const { ref } of turned) { const [i, on] = ["a", "b"].map((k) => run.i.get(`${ref}/${k}`)!.at(-1)!) as [number, number]; run.i.get(ref)!.push(i); run.i.get(`${ref}/W`)!.push(i - on); }
     for (const { ref } of zeners) { const all = run.i.get(ref)!; all[all.length - 1]! -= run.i.get(`${ref}/z`)!.at(-1)!; }
+    for (const { ref } of limited) { const all = run.i.get(ref)!; all[all.length - 1]! += run.i.get(`${ref}/a`)!.at(-1)! - run.i.get(`${ref}/b`)!.at(-1)!; }
     for (const q of transistors) {
       const now = (id: string) => run.i.get(`${q.ref}/${id}`)!.at(-1)!, flow = IS * (Math.exp((q.s * (at(q.b) - at(q.e))) / VT) - Math.exp((q.s * (at(q.b) - at(q.c))) / VT));
       run.i.get(q.ref)!.push(q.s * (flow - now("bc") + now("ce")));
@@ -333,14 +349,15 @@ export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map
     .filter((t, k, all) => k === all.length - 1 || all[k + 1]! - t > end * 1e-9); // two that are the same but for the sums they come from are one
   const tolV = 3e-4 * vdd, tolX = 2e-3 * vdd;
   // `most`: the most current a coil has had; from a microamp on, or a leak that is cut off would show as a kick
+  const longest = Math.min(end / 200, ...doc.elements.flatMap((e) => (e.wave && !isGone(e) ? [1 / (60 * waveAt(e, values.get(e.ref) ?? e.value!).hz)] : []))); // a sine wave is drawn by straight lines
   let from = 0, most = 1e-6, steps = 0;
   for (const stop of stops) {
     const mid = (from + stop) / 2; // where the switches are looked at: they stand still from one stop to the next
-    let t = from, h = (stop - from) * 1e-6, begun = false;
+    let t = from, h = Math.min((stop - from) * 1e-6, longest), begun = false;
     while (t < stop) {
       if (++steps > 100_000) throw new Error("this circuit moves too fast for the time shown");
       const last = t + h >= stop * (1 - 1e-12), dt = last ? stop - t : h;
-      let one = solve(state, dt, mid), half = one && solve(state, dt / 2, mid), two = half && solve(half, dt / 2, mid);
+      let one = solve(state, dt, mid, t + dt), half = one && solve(state, dt / 2, mid, t + dt / 2), two = half && solve(half, dt / 2, mid, t + dt);
       let off = Infinity;
       if (one && half && two) {
         off = 0;
@@ -354,18 +371,18 @@ export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map
       if (one && half && two && dt > end / 20_000) for (let k = 0; k < n; k++) off = Math.max(off, Math.abs(2 * half.x[k]! - (begun ? state : one).x[k]! - two.x[k]!) / (4 * tolX), Math.abs(one.x[k]! - two.x[k]!) / tolX);
       // all goes over at once: before the steps are so short that the sums are not exact enough for it
       let over = false;
-      if (!(one && half && two) && dt < (stop - from) * 1e-6) { one = slide(state, dt, mid); half = one && slide(state, dt / 2, mid); two = half && slide(half, dt / 2, mid); if (two) { over = true; off = 1; } }
+      if (!(one && half && two) && dt < (stop - from) * 1e-6) { one = slide(state, dt, mid, t + dt); half = one && slide(state, dt / 2, mid, t + dt / 2); two = half && slide(half, dt / 2, mid, t + dt); if (two) { over = true; off = 1; } }
       if (!over && off > 1 && dt > (stop - from) * 1e-12) { h = dt * Math.max(0.1, Number.isFinite(off) ? 0.9 / Math.sqrt(off) : 0.1); continue; }
       if (!one || !two || !half) throw new Error("the voltages did not settle: this circuit cannot be worked out");
       const mix = (a: Float64Array, b: Float64Array) => a.map((v, k) => 2 * v - b[k]!);
       const next: State = { x: two.x.map((v, k) => (Math.abs(v - one.x[k]!) < 10 * tolV ? 2 * v - one.x[k]! : v)), vc: mix(two.vc, one.vc), il: mix(two.il, one.il) };
       for (const q of ampsAt) next.x[q.u] = Math.max(q.lo, Math.min(q.hi, next.x[q.u]!));
-      if (!begun && from > 0) keep(from, { ...one, vc: state.vc, il: state.il }, null, 0, mid); // just after the change
+      if (!begun && from > 0) keep(from, { ...one, vc: state.vc, il: state.il }, null, 0, mid, t + dt); // just after the change
       begun = true;
-      keep(last ? stop : t + dt, next, state, dt, mid);
+      keep(last ? stop : t + dt, next, state, dt, mid, last ? stop : t + dt);
       state = next;
       t = last ? stop : t + dt;
-      h = Math.min(dt * Math.min(4, 0.9 / Math.sqrt(Math.max(off, 1e-4))), end / 200);
+      h = Math.min(dt * Math.min(4, 0.9 / Math.sqrt(Math.max(off, 1e-4))), longest);
     }
     from = stop;
   }
@@ -375,7 +392,7 @@ export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map
 /** What a circuit that is steady comes to as one or more of its values go from `from` to `to`, all else as it is: a run whose
  *  "time" is where they are on the slider's scale. */
 export function sweep(doc: Doc, refs: string[], from: number, to: number, values: ReadonlyMap<string, number> = new Map(), out: ReadonlySet<string> = new Set()): Run {
-  const scale = scaleOf(doc.elements.find((e) => e.ref === refs[0])!.kind, from, to), end = scale.long, steps = 80;
+  const scale = scaleOf(doc.elements.find((e) => e.ref === refs[0])!, from, to), end = scale.long, steps = 80;
   let all: Run | undefined;
   for (let k = 0; k <= steps; k++) {
     const at = (end * k) / steps, one = simulate(doc, new Map([...values, ...refs.map((r) => [r, scale.at(at)] as const)]), out);
@@ -414,7 +431,7 @@ export function floating(doc: Doc, on: ReadonlySet<Element> = new Set()): string
   for (let more = true; more;) {
     more = false;
     for (const e of doc.elements) {
-      if (e.kind === "C" || e.kind === "SW" || e.kind === "OP" || e.kind === "GATE" || (isTransistor(e) && !on.has(e))) continue;
+      if (e.kind === "C" || e.kind === "SW" || e.kind === "I" || e.kind === "OP" || e.kind === "GATE" || (isTransistor(e) && !on.has(e))) continue;
       const own = e.kind === "VR" ? e.nets : e.kind === "REG" || e.kind === "PC" ? [e.nets[0], e.nets[1]] : endsOf(e);
       if (own.some((n) => held.has(n)) && !own.every((n) => held.has(n))) { for (const n of own) held.add(n); more = true; }
     }

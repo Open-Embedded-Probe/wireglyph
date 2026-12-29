@@ -1,0 +1,27 @@
+title 周波数で変わる RC フィルター
+V1   IN  GND  ±1V 1kHz
+R1   IN  OUT  1k
+C1   OUT GND  100n
+
+@drive
+  time 4m
+
+@show
+  slider V1 100Hz..10kHz
+  slider R1 100..10k
+  slider C1 10n..1u
+  wave IN OUT
+  measure swing IN 2m..4m
+  measure swing OUT 2m..4m
+  note "V1 は、-1 V と 1 V の間をなめらかに行き来する信号（正弦波）です。1 kHz は 1 秒に 1000 回です。"
+  note "ゆっくりした信号なら、C1 の充電と放電が追いつき、OUT は IN とほぼ同じになります。速い信号では追いつかず、OUT は小さくなり、遅れます。遅い信号だけを通すので、ローパスフィルターと呼びます。"
+  note "境目の周波数は 1 ÷ (2π × R1 × C1) で、ここでは約 1.6 kHz です。境目では、OUT の幅は IN の約 70 % になります。それより 10 倍速い信号は、およそ 10 分の 1 になります。"
+
+@style
+  lang ja
+
+@text en
+  title An RC filter and the frequency
+  note "V1 gives a signal that goes smoothly to and fro between -1 V and 1 V, a sine wave. 1 kHz is a thousand times a second."
+  note "While the signal is slow, C1 charges and discharges in time and OUT is nearly the same as IN. A fast one is too much for it: OUT becomes smaller, and late. Only what is slow gets through, so this is called a low-pass filter."
+  note "The frequency where that changes is 1 / (2π × R1 × C1), here about 1.6 kHz. There OUT swings about 70 % as far as IN. A signal ten times as fast comes out at about a tenth."

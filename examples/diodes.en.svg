@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="779" height="775" viewBox="0 0 779 775" role="img" lang="en">
+<title>The forward voltage of three kinds of diode</title>
+<desc>V1 3.3 V: IN - GND; R1 330 Ω: IN - SI; D1 common diode: SI - GND; R2 330 Ω: IN - SB; D2 Schottky: SB - GND; R3 330 Ω: IN - LD; LED1 Vf 2 V: LD - GND</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.flow,.grid,.trace,.ghost,.dig,.now{fill:none;stroke-linejoin:round}.flow{stroke-width:4.5;stroke-linecap:round;opacity:.55}.amp,.state,.lane{font-size:13px;font-weight:650}.gate.on{stroke-width:3.4}.burst{fill-opacity:.3;stroke-width:2;stroke-linejoin:round}.warn{font-weight:650}.off{opacity:.38}.gone{opacity:.22}.tick{font-size:12px}.said{paint-order:stroke;stroke-width:4;stroke-linejoin:round}.band{opacity:.13}.trace{stroke-width:2.4}.ghost{stroke-width:1.4;stroke-dasharray:5 4}.dig{stroke-width:2.2}.span{opacity:.1}.tab{opacity:.18}.named{font-size:12.5px;font-weight:650}.whole,.seen{fill-opacity:.16;stroke-width:1.2}.whole{fill:none}.now{stroke-width:1.4}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env{stroke:#6a7280}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}.flow,.now{stroke:#b45309}.head,.amp,.nowdot{fill:#b45309}.bad,.warn{fill:#c81e1e}.burst{fill:#c81e1e;stroke:#c81e1e}.said{stroke:#fbfbfc}.gate,.dig{stroke:#4f46e5}.state,.lane.g{fill:#4f46e5}.lane.t{fill:#0f766e}.trace{stroke:#0f766e}.span,.tab,.named,.seen{fill:#0f766e}.seen{stroke:#0f766e}.whole{stroke:#dce0e6}.ghost{stroke:#6a7280}.grid{stroke:#dce0e6}.band,.tick{fill:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env{stroke:#93a0b3}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}.flow,.now{stroke:#fbbf24}.head,.amp,.nowdot{fill:#fbbf24}.bad,.warn{fill:#f87171}.burst{fill:#f87171;stroke:#f87171}.said{stroke:#12161f}.gate,.dig{stroke:#a5b4fc}.state,.lane.g{fill:#a5b4fc}.lane.t{fill:#5eead4}.trace{stroke:#5eead4}.span,.tab,.named,.seen{fill:#5eead4}.seen{stroke:#5eead4}.whole{stroke:#2c3442}.ghost{stroke:#93a0b3}.grid{stroke:#2c3442}.band,.tick{fill:#93a0b3}}</style>
+<rect class="bg" x="0" y="0" width="779" height="775"/>
+<g transform="translate(107 -131)">
+<path class="flow" d="M0 180V270"/>
+<path class="flow" d="M160 180V270"/>
+<path class="flow" d="M160 270V360"/>
+<path class="flow" d="M370 180V270"/>
+<path class="flow" d="M370 270V360"/>
+<path class="flow" d="M560 180V270"/>
+<path class="flow" d="M560 270V360"/>
+<path class="flow" d="M0 180H160"/>
+<path class="flow" d="M160 180H370"/>
+<path class="flow" d="M370 180H560"/>
+<path class="head" d="M-7 262L7 262L0 251Z"/>
+<path class="head" d="M167 259L153 259L160 270Z"/>
+<path class="head" d="M167 344L153 344L160 355Z"/>
+<path class="head" d="M377 259L363 259L370 270Z"/>
+<path class="head" d="M377 344L363 344L370 355Z"/>
+<path class="head" d="M567 259L553 259L560 270Z"/>
+<path class="head" d="M567 344L553 344L560 355Z"/>
+<g id="net-IN"><title>IN</title>
+  <path class="w" d="M0 180H560"/>
+  <path class="w" d="M0 180V195"/>
+  <path class="w" d="M160 180V195"/>
+  <path class="w" d="M370 180V195"/>
+  <path class="w" d="M560 180V195"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M0 255V270"/>
+  <path class="w" d="M160 345V360"/>
+  <path class="w" d="M370 345V360"/>
+  <path class="w" d="M560 345V360"/>
+</g>
+<g id="net-SI"><title>SI</title>
+  <path class="w" d="M160 255V270"/>
+  <path class="w" d="M160 270V285"/>
+</g>
+<g id="net-SB"><title>SB</title>
+  <path class="w" d="M370 255V270"/>
+  <path class="w" d="M370 270V285"/>
+</g>
+<g id="net-LD"><title>LD</title>
+  <path class="w" d="M560 255V270"/>
+  <path class="w" d="M560 270V285"/>
+</g>
+<path class="s" d="M-11 270H11M-7 275H7M-3 280H3"/>
+<path class="s" d="M149 360H171M153 365H167M157 370H163"/>
+<path class="s" d="M359 360H381M363 365H377M367 370H373"/>
+<path class="s" d="M549 360H571M553 365H567M557 370H563"/>
+<g id="V1"><title>V1</title>
+  <g transform="translate(0 225)"><path class="w" d="M0 -30V30"/><circle class="s" cy="0" r="13"/><path class="s" d="M5 -21H12M8.5 -24.5V-17.5"/></g>
+  <text class="id" x="20" y="221" text-anchor="start">V1</text>
+  <text class="v" x="20" y="240" text-anchor="start">3.3 V</text>
+</g>
+<g id="R1"><title>R1</title>
+  <g transform="translate(160 225)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="180" y="221" text-anchor="start">R1</text>
+  <text class="v" x="180" y="240" text-anchor="start">330 Ω</text>
+</g>
+<g id="D1"><title>D1</title>
+  <g transform="translate(160 315)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-11 9H11"/><path class="w" d="M0 -9V9"/></g>
+  <text class="id" x="180" y="311" text-anchor="start">D1</text>
+  <text class="n" x="180" y="329" text-anchor="start">common diode</text>
+</g>
+<g id="R2"><title>R2</title>
+  <g transform="translate(370 225)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="390" y="221" text-anchor="start">R2</text>
+  <text class="v" x="390" y="240" text-anchor="start">330 Ω</text>
+</g>
+<g id="D2"><title>D2</title>
+  <g transform="translate(370 315)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-7 14H-11V9H11V4H7"/><path class="w" d="M0 -9V9"/></g>
+  <text class="id" x="390" y="311" text-anchor="start">D2</text>
+  <text class="n" x="390" y="329" text-anchor="start">Schottky</text>
+</g>
+<g id="R3"><title>R3</title>
+  <g transform="translate(560 225)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="580" y="221" text-anchor="start">R3</text>
+  <text class="v" x="580" y="240" text-anchor="start">330 Ω</text>
+</g>
+<g id="LED1"><title>LED1</title>
+  <g transform="translate(560 315)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-11 9H11"/><path class="w" d="M0 -9V9"/><path class="s" d="M-15 -3L-25 4M-15 6L-25 13"/><path class="si" d="M-28 6l7 -.8l-3.7 -5.3zM-28 15l7 -.8l-3.7 -5.3z"/></g>
+  <text class="id" x="518" y="311" text-anchor="end">LED1</text>
+  <text class="v" x="518" y="330" text-anchor="end">Vf 2 V</text>
+</g>
+<circle class="dot" cx="160" cy="180" r="3.6"/>
+<circle class="dot" cx="370" cy="180" r="3.6"/>
+<text class="net" x="170" y="275" text-anchor="start">SI</text>
+<text class="net" x="380" y="275" text-anchor="start">SB</text>
+<text class="net" x="570" y="275" text-anchor="start">LD</text>
+<text class="net" x="80" y="171" text-anchor="middle">IN</text>
+<text class="amp" x="-18" y="230" text-anchor="end">21.3 mA</text>
+<text class="amp" x="142" y="230" text-anchor="end">7.95 mA</text>
+<text class="amp" x="142" y="320" text-anchor="end">7.95 mA</text>
+<text class="amp" x="352" y="230" text-anchor="end">9.13 mA</text>
+<text class="amp" x="352" y="320" text-anchor="end">9.13 mA</text>
+<text class="amp" x="542" y="230" text-anchor="end">4.18 mA</text>
+<text class="amp" x="580" y="320" text-anchor="start">4.18 mA</text>
+<text class="amp" x="190.3" y="275" text-anchor="start">0.68 V</text>
+<text class="amp" x="404.36" y="275" text-anchor="start">0.29 V</text>
+<text class="amp" x="594.36" y="275" text-anchor="start">1.92 V</text>
+<text class="amp" x="80" y="195" text-anchor="middle">3.30 V</text>
+</g>
+<g transform="translate(0 265)">
+<path class="grid" d="M54.0 22V342"/><text class="tick" x="54" y="358" text-anchor="middle">0 V</text><path class="grid" d="M124.1 22V342"/><text class="tick" x="124.1" y="358" text-anchor="middle">500 mV</text><path class="grid" d="M194.2 22V342"/><text class="tick" x="194.2" y="358" text-anchor="middle">1 V</text><path class="grid" d="M264.3 22V342"/><text class="tick" x="264.3" y="358" text-anchor="middle">1.5 V</text><path class="grid" d="M334.4 22V342"/><text class="tick" x="334.4" y="358" text-anchor="middle">2 V</text><path class="grid" d="M404.5 22V342"/><text class="tick" x="404.5" y="358" text-anchor="middle">2.5 V</text><path class="grid" d="M474.6 22V342"/><text class="tick" x="474.6" y="358" text-anchor="middle">3 V</text><path class="grid" d="M544.7 22V342"/><text class="tick" x="544.7" y="358" text-anchor="middle">3.5 V</text><path class="grid" d="M614.8 22V342"/><text class="tick" x="614.8" y="358" text-anchor="middle">4 V</text><path class="grid" d="M684.9 22V342"/><text class="tick" x="684.9" y="358" text-anchor="middle">4.5 V</text><path class="grid" d="M755.0 22V342"/><text class="tick" x="755" y="358" text-anchor="middle">5 V</text><text class="lane t" x="404.5" y="378" text-anchor="middle">V1</text><text class="lane t" x="54" y="18">SI to GND, voltage</text><path class="grid" d="M54 106H755"/><text class="tick" x="48" y="110" text-anchor="end">0 V</text><path class="grid" d="M54 36H755"/><text class="tick" x="48" y="40" text-anchor="end">3.3 V</text><path class="trace" d="M54 106.00L62.76 104.67L71.53 103.35L80.29 102.02L89.05 100.70L97.81 99.39L106.58 98.11L115.34 96.94L124.10 95.99L132.86 95.29L141.63 94.79L150.39 94.43L159.15 94.14L167.91 93.91L176.68 93.72L185.44 93.56L194.20 93.41L202.96 93.29L211.72 93.18L220.49 93.08L229.25 92.98L238.01 92.90L246.78 92.82L255.54 92.75L264.30 92.68L273.06 92.62L281.82 92.56L290.59 92.50L299.35 92.45L308.11 92.40L316.88 92.35L325.64 92.30L334.40 92.26L343.16 92.22L351.93 92.18L360.69 92.14L369.45 92.10L378.21 92.07L386.98 92.03L395.74 92.00L404.50 91.97L413.26 91.93L422.02 91.90L430.79 91.87L439.55 91.85L448.31 91.82L457.07 91.79L465.84 91.76L474.60 91.74L483.36 91.71L492.13 91.69L500.89 91.67L509.65 91.64L518.41 91.62L527.17 91.60L535.94 91.58L544.70 91.56L553.46 91.53L562.23 91.51L570.99 91.49L579.75 91.47L588.51 91.46L597.27 91.44L606.04 91.42L614.80 91.40L623.56 91.38L632.33 91.37L641.09 91.35L649.85 91.33L658.61 91.31L667.38 91.30L676.14 91.28L684.90 91.27L693.66 91.25L702.42 91.24L711.19 91.22L719.95 91.21L728.71 91.19L737.48 91.18L746.24 91.16L755 91.15"/><text class="lane t" x="54" y="132">SB to GND, voltage</text><path class="grid" d="M54 220H755"/><text class="tick" x="48" y="224" text-anchor="end">0 V</text><path class="grid" d="M54 150H755"/><text class="tick" x="48" y="154" text-anchor="end">300 mV</text><path class="trace" d="M54 220.00L62.76 205.57L71.53 192.16L80.29 182.45L89.05 176.83L97.81 173.38L106.58 170.99L115.34 169.19L124.10 167.76L132.86 166.58L141.63 165.57L150.39 164.69L159.15 163.92L167.91 163.23L176.68 162.60L185.44 162.03L194.20 161.51L202.96 161.02L211.72 160.57L220.49 160.14L229.25 159.75L238.01 159.37L246.78 159.02L255.54 158.69L264.30 158.37L273.06 158.07L281.82 157.78L290.59 157.50L299.35 157.24L308.11 156.98L316.88 156.74L325.64 156.50L334.40 156.27L343.16 156.05L351.93 155.84L360.69 155.64L369.45 155.44L378.21 155.24L386.98 155.06L395.74 154.88L404.50 154.70L413.26 154.53L422.02 154.36L430.79 154.20L439.55 154.04L448.31 153.88L457.07 153.73L465.84 153.58L474.60 153.44L483.36 153.30L492.13 153.16L500.89 153.02L509.65 152.89L518.41 152.76L527.17 152.64L535.94 152.51L544.70 152.39L553.46 152.27L562.23 152.15L570.99 152.04L579.75 151.92L588.51 151.81L597.27 151.70L606.04 151.59L614.80 151.49L623.56 151.38L632.33 151.28L641.09 151.18L649.85 151.08L658.61 150.98L667.38 150.89L676.14 150.79L684.90 150.70L693.66 150.61L702.42 150.52L711.19 150.43L719.95 150.34L728.71 150.25L737.48 150.17L746.24 150.08L755 150.00"/><text class="lane t" x="54" y="246">LD to GND, voltage</text><path class="grid" d="M54 334H755"/><text class="tick" x="48" y="338" text-anchor="end">0 V</text><path class="grid" d="M54 264H755"/><text class="tick" x="48" y="268" text-anchor="end">3.3 V</text><path class="trace" d="M54 334.00L62.76 332.67L71.53 331.35L80.29 330.02L89.05 328.70L97.81 327.37L106.58 326.05L115.34 324.72L124.10 323.39L132.86 322.07L141.63 320.74L150.39 319.42L159.15 318.09L167.91 316.77L176.68 315.44L185.44 314.11L194.20 312.79L202.96 311.46L211.72 310.14L220.49 308.81L229.25 307.49L238.01 306.16L246.78 304.84L255.54 303.51L264.30 302.19L273.06 300.89L281.82 299.62L290.59 298.47L299.35 297.51L308.11 296.78L316.88 296.23L325.64 295.82L334.40 295.50L343.16 295.23L351.93 295.01L360.69 294.83L369.45 294.66L378.21 294.52L386.98 294.39L395.74 294.27L404.50 294.17L413.26 294.07L422.02 293.98L430.79 293.89L439.55 293.82L448.31 293.74L457.07 293.67L465.84 293.61L474.60 293.55L483.36 293.49L492.13 293.43L500.89 293.38L509.65 293.33L518.41 293.28L527.17 293.24L535.94 293.19L544.70 293.15L553.46 293.11L562.23 293.07L570.99 293.03L579.75 292.99L588.51 292.95L597.27 292.92L606.04 292.89L614.80 292.85L623.56 292.82L632.33 292.79L641.09 292.76L649.85 292.73L658.61 292.70L667.38 292.67L676.14 292.65L684.90 292.62L693.66 292.59L702.42 292.57L711.19 292.54L719.95 292.52L728.71 292.49L737.48 292.47L746.24 292.45L755 292.43"/><path class="now" d="M516.66 22V342"/><circle class="nowdot" cx="516.66" cy="91.62453735451193" r="4.5"/><text class="amp said" x="525.66" y="81.62453735451193" text-anchor="start">0.68 V</text><circle class="nowdot" cx="516.66" cy="152.7881210552731" r="4.5"/><text class="amp said" x="525.66" y="172.7881210552731" text-anchor="start">0.29 V</text><circle class="nowdot" cx="516.66" cy="293.2916554813415" r="4.5"/><text class="amp said" x="525.66" y="313.2916554813415" text-anchor="start">1.92 V</text>
+</g>
+<path class="grid" d="M24 657H755"/><text class="v" x="467.4" y="675">7.95 mA</text><text class="id" x="592.04" y="675"></text>
+<text class="n" x="24" y="675">D1, current</text>
+<path class="grid" d="M24 684H755"/><text class="v" x="467.4" y="702">9.13 mA</text><text class="id" x="592.04" y="702"></text>
+<text class="n" x="24" y="702">D2, current</text>
+<path class="grid" d="M24 711H755"/><text class="v" x="467.4" y="729">4.18 mA</text><text class="id" x="592.04" y="729"></text>
+<text class="n" x="24" y="729">LED1, current</text>
+<text class="n" x="24" y="756">Assumed: Vf of an LED is its voltage at 20 mA; Vf of a Schottky diode is about 0.3 V.</text>
+</svg>

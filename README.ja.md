@@ -69,9 +69,9 @@ pin MCU.IN  BTN  input
 | `GND`（`0` でも同じ） | 0 V。宣言はいりません |
 | `port SIG` | 図の外へ続く線 |
 | `R1 A B 10k` | 抵抗 |
-| `C1 A B 100n` | コンデンサー |
+| `C1 A B 100n` | コンデンサー。`C1 A B 100u polar` なら極性のあるコンデンサーで、初めに書いた側が ＋ |
 | `L1 A B 100m 70` | コイル。2 つ目の値は巻線の抵抗 |
-| `D1 A K` | ダイオード。アノード、カソードの順。`D1 A K 5.1V` のように電圧（1 V から 60 V）を書くとツェナーダイオードになり、その電圧で逆向きにも電流を流します |
+| `D1 A K` | ダイオード。アノード、カソードの順。`D1 A K 5.1V` のように電圧（1 V から 60 V）を書くとツェナーダイオードになり、その電圧で逆向きにも電流を流します。`D1 A K schottky` ならショットキーダイオード |
 | `LED1 A K 2V 20mA` | LED。データシートの Vf（順電圧）と、その時の電流。電流を書かないと 20 mA |
 | `VR1 A W B 10k 30%` | ボリューム（可変抵抗）。片方の端、動く接点、もう片方の端の順。値は両端の間の抵抗と、接点の位置。100 % で初めに書いた端に着きます。位置を書かないと 50 % |
 | `SW1 A B` | スイッチ |
@@ -83,6 +83,13 @@ pin MCU.IN  BTN  input
 | `NAND1 OUT A B 3.3V` | 論理ゲート。出力、入力の順。`NOT` と `BUF` は入力が 1 つ、`AND`、`OR`、`NAND`、`NOR`、`XOR`、`XNOR` は 2 つ。入力がシュミットトリガーなら `schmitt`、Low に引くだけなら `open-drain` を付けます |
 | `REG1 OUT IN 3.3V drop 0.3V` | レギュレーター。出力、入力の順。値は、出す電圧と、入力がそれより何 V 高ければ働くか。3 本目の端子は GND につながります |
 | `PC1 A K C E 50%` | フォトカプラ。LED のアノードとカソード、トランジスターのコレクターとエミッターの順。値は CTR で、LED の電流の何 % をトランジスターが流せるか。書かなければ 100 % |
+| `V1 A B 5V` | 電圧源。＋の側が先。回路全体の電源ではない電圧や、つまみで変えたい電圧に使います |
+| `V1 A B 1.65V ±1V 1kHz` | 正弦波。真ん中の電圧、上下に振れる大きさ、周波数の順。真ん中を書かないと 0 V。`V1 A B ±9V 50Hz 1` のように、内部抵抗も書けます |
+| `BAT1 A B 3V 10` | 電池。＋の側が先。値は電圧と内部抵抗 |
+| `I1 A B 1mA` | 電流源。初めに書いた側から入り、後の側へ出る電流。`I1 A B 2mA ±1mA 1kHz` のように正弦波にもできます |
+| `NTC1 A B 10k 25C B3950` | サーミスター。25 ℃での抵抗、今の温度、B 定数。後の 2 つを書かないと 25 ℃と 3950 |
+| `LDR1 A B 10k 100lx` | 光センサー（CdS セル）。10 lx での抵抗と、今の明るさ。明るさを書かないと 10 lx |
+| `F1 A B 500mA` | ヒューズと、その定格の電流 |
 | `pin MCU.IN NET input` | 部品の端子 |
 | `part MCU 3.3V` | 端子を持つ部品の電源の電圧。名前の横に出ます |
 
@@ -118,7 +125,7 @@ pin MCU.IN  BTN  input
 
 | 書き方 | 意味 |
 |---|---|
-| `time 60m` | 見る時間の長さ。これだけを書けば、発振回路のようにひとりでに動く回路を動かせます |
+| `time 60m` | 見る時間の長さ。これだけを書けば、発振回路のようにひとりでに動く回路を動かせます。正弦波だけの回路では、書かなければ 4 周期を見ます |
 | `SW1 on 5m..25m 30m..40m` | その間だけオン |
 | `MCU.SCL on 3u..4u every 2u times 10` | くり返し |
 | `MCU.SCL on 20u..520u` と `MCU.SCL on 1.6m..1.61m every 75u times 8` | 同じ名前の行は、時間が重ならなければ何行でも書けます |
@@ -131,7 +138,7 @@ pin MCU.IN  BTN  input
 
 | 書き方 | 意味 |
 |---|---|
-| `slider R1 1k..100k` | 値を変えるつまみ。`slider R1 R2 1k..100k` なら一緒に動きます。ボリュームは `slider VR1 0%..100%` のように位置を、フォトカプラは CTR を、レギュレーターは電圧を変えます |
+| `slider R1 1k..100k` | 値を変えるつまみ。`slider R1 R2 1k..100k` なら一緒に動きます。ボリュームは `slider VR1 0%..100%` のように位置を、フォトカプラは CTR を、レギュレーターは電圧を変えます。電圧源は `slider V1 0V..5V` のように電圧を、正弦波なら振れる大きさか、`slider V1 100Hz..10kHz` のように周波数を変えます。サーミスターは `slider NTC1 0C..60C` のように温度を、光センサーは `slider LDR1 1lx..1000lx` のように明るさを変えます |
 | `toggle C1` | 部品の有無を切り替えます |
 | `wave BTN R1 MCU.SDA` | 波形。線は GND から見た電圧、部品は電流、`input` と `open-drain` の端子は読んだ High と Low、`output` の端子は電流。ないときは全部の線。端子を書かないと、入力の読みは全部出ます |
 | `zoom 4m..8m "押した所"` | 大きく見られる所。全体の波形の上に、色と名前で出ます |
@@ -199,6 +206,10 @@ pin MCU.IN  BTN  input
 
 - 抵抗、コンデンサー、コイルの値は、動く回路では必ず書きます。ほかは書かなければ、出力と `open-drain` の抵抗は 50 Ω、LED は 2 V（20 mA の時）、ボリュームの位置は 50 %、hFE は 100、MOSFET のしきい値は 1.5 V、オンの抵抗は 0.1 Ω です。
 - 閉じたスイッチは 1 Ω です。
+- ショットキーダイオードの Vf は、10 mA で約 0.3 V です。
+- 内部抵抗を書かない電圧源は 0.01 Ω です。電流源が電流を流せるのは 60 V までです。正弦波は、真ん中から上がる所で始まります。
+- 光センサーの抵抗は、明るさが 10 倍になると約 5 分の 1 になります（γ = 0.7）。
+- ヒューズは、定格の電流で 0.1 V 落ちます。定格を超えると赤い印が付きますが、切れはしません。
 - ツェナーダイオードの電圧は、逆向きに 5 mA 流した時の値です。電流が 10 分の 1 になると、約 0.2 V 下がります。
 - 入力は、その線の High の電圧の 70 % で High、30 % で Low と読みます。その間では前の読みを保ちます。High の電圧は、端子に書いた電圧、プルアップの先の電源、出力の電圧の順で決まり、どれもなければ最初に書いた電源です。
 - トランジスターと MOSFET は、40 V を超えると耐えられずに電流を流します。
@@ -207,7 +218,7 @@ pin MCU.IN  BTN  input
 - レギュレーターが自分で使う電流はなく、出せる電流に限りはありません。フォトカプラの LED の Vf は約 1.2 V で、切り替わりの遅れは扱いません。
 - MOSFET は、しきい値の少し手前（0.1 V ほど）から、わずかに電流を流し始めます。
 - 電源は、いくら電流を流しても電圧が下がりません。
-- 温度、部品のばらつき、モーターの回転による電圧は扱いません。
+- サーミスターのほかの部品の温度、部品のばらつき、モーターの回転による電圧は扱いません。
 
 計算が合っているかは、回路シミュレーターの ngspice と比べて確かめています。部品のモデルをそろえると、動く例の電圧と電流はほぼ一致します。差が目立つのは、MOSFET のゲートがしきい値に近い時です。上に書いた「少し手前から」の分だけ違います。もう 1 つは、オフのトランジスターと LED の間のように、宙に浮いた線の電圧です。ごくわずかな漏れ電流だけで決まるので、当てになりません。コイルとコンデンサーで何十回も揺れ続ける時は、揺れの大きさは合いますが、時刻が少しずつずれます。これは計算の確かめで、実物の部品との比較ではありません。
 
@@ -239,6 +250,8 @@ pin MCU.IN  BTN  input
 | ボリュームの位置を読む | [pot.glyph](examples/pot.glyph) | [SVG](examples/pot.svg) |
 | 調整できる範囲を絞る | [pot-range.glyph](examples/pot-range.glyph) | [SVG](examples/pot-range.svg) |
 | サーミスターで温度を読む | [thermistor.glyph](examples/thermistor.glyph) | [SVG](examples/thermistor.svg) |
+| 暗くなると点くライト | [night-light.glyph](examples/night-light.glyph) | [SVG](examples/night-light.svg) |
+| ダイオード 3 種類の順電圧 | [diodes.glyph](examples/diodes.glyph) | [SVG](examples/diodes.svg) |
 | 指で触れたことを読む | [touch.glyph](examples/touch.glyph) | [SVG](examples/touch.svg) |
 | PWM をならす RC フィルター | [rc.glyph](examples/rc.glyph) | [SVG](examples/rc.svg) |
 | PWM を 2 段でならす | [rc-two.glyph](examples/rc-two.glyph) | [SVG](examples/rc-two.svg) |
@@ -248,6 +261,10 @@ pin MCU.IN  BTN  input
 | 境目でのばたつきを止める | [hysteresis.glyph](examples/hysteresis.glyph) | [SVG](examples/hysteresis.svg) |
 | シュミットトリガーで発振させる | [clock.glyph](examples/clock.glyph) | [SVG](examples/clock.svg) |
 | 止める条件を回路で足す | [interlock.glyph](examples/interlock.glyph) | [SVG](examples/interlock.svg) |
+| 光の小さな電流を電圧に変える | [photodiode.glyph](examples/photodiode.glyph) | [SVG](examples/photodiode.svg) |
+| 周波数で変わる RC フィルター | [filter.glyph](examples/filter.glyph) | [SVG](examples/filter.svg) |
+| オペアンプを使う 2 次のフィルター | [filter-op.glyph](examples/filter-op.glyph) | [SVG](examples/filter-op.svg) |
+| マイクの小さな信号を増幅して読む | [microphone.glyph](examples/microphone.glyph) | [SVG](examples/microphone.svg) |
 | UART | [uart.glyph](examples/uart.glyph) | [SVG](examples/uart.svg) |
 | I2C のプルアップ | [i2c-pullup.glyph](examples/i2c-pullup.glyph) | [SVG](examples/i2c-pullup.svg) |
 | I2C の通信 | [i2c-bus.glyph](examples/i2c-bus.glyph) | [SVG](examples/i2c-bus.svg) |
@@ -277,6 +294,8 @@ pin MCU.IN  BTN  input
 | ボタンで入れ、自分で切る電源 | [soft-latch.glyph](examples/soft-latch.glyph) | [SVG](examples/soft-latch.svg) |
 | USB と電池の切り替え | [power-or.glyph](examples/power-or.glyph) | [SVG](examples/power-or.svg) |
 | 部品のそばのコンデンサー | [bypass.glyph](examples/bypass.glyph) | [SVG](examples/bypass.svg) |
+| 交流から直流を作る | [rectifier.glyph](examples/rectifier.glyph) | [SVG](examples/rectifier.svg) |
+| コイン電池で無線を使う | [coin-cell.glyph](examples/coin-cell.glyph) | [SVG](examples/coin-cell.svg) |
 | 電源が切れてから止まるまで | [regulator.glyph](examples/regulator.glyph) | [SVG](examples/regulator.svg) |
 | 5 V から 3.3 V を作る | [buck.glyph](examples/buck.glyph) | [SVG](examples/buck.svg) |
 | コンデンサーで高い電圧を作る | [charge-pump.glyph](examples/charge-pump.glyph) | [SVG](examples/charge-pump.svg) |

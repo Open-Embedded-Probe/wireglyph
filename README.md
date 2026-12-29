@@ -66,9 +66,9 @@ From the first line that begins with `@` on, the text is about what moves, what 
 | `GND` (or `0`) | 0 V. It needs no line of its own |
 | `port SIG` | A net that goes on outside the picture |
 | `R1 A B 10k` | Resistor |
-| `C1 A B 100n` | Capacitor |
+| `C1 A B 100n` | Capacitor. `C1 A B 100u polar` is one with a + end, the first named |
 | `L1 A B 100m 70` | Coil. The second value is the resistance of its wire |
-| `D1 A K` | Diode: anode, cathode. With a voltage from 1 V to 60 V, as in `D1 A K 5.1V`, it is a Zener diode, which lets a current through backwards at that voltage |
+| `D1 A K` | Diode: anode, cathode. With a voltage from 1 V to 60 V, as in `D1 A K 5.1V`, it is a Zener diode, which lets a current through backwards at that voltage. `D1 A K schottky` is a Schottky diode |
 | `LED1 A K 2V 20mA` | LED: Vf (forward voltage) from its datasheet, and the current it is given at. Without a current, 20 mA |
 | `VR1 A W B 10k 30%` | Potentiometer: one end, the wiper, the other end. The values are the resistance from end to end and where the wiper is: at 100 % it is at the end that is named first. Without a place it is at 50 % |
 | `SW1 A B` | Switch |
@@ -80,6 +80,13 @@ From the first line that begins with `@` on, the text is about what moves, what 
 | `NAND1 OUT A B 3.3V` | Logic gate: output, then its inputs. `NOT` and `BUF` have one input; `AND`, `OR`, `NAND`, `NOR`, `XOR` and `XNOR` have two. Add `schmitt` for one with hysteresis at its inputs, `open-drain` for one that only pulls down |
 | `REG1 OUT IN 3.3V drop 0.3V` | Regulator: output, input. The values are the voltage it gives and how much higher its input has to be. Its third end is on GND |
 | `PC1 A K C E 50%` | Optocoupler: anode and cathode of its LED, collector and emitter of its transistor. The value is the CTR, how much of the current in the LED the transistor carries. Without it, 100 % |
+| `V1 A B 5V` | Voltage source, + first. For what is no supply of the whole circuit, or is to be changed by a slider |
+| `V1 A B 1.65V ±1V 1kHz` | A sine wave: the voltage in the middle, how far it goes to either side, how often. Without the first it goes around 0 V. A resistance inside can follow, as in `V1 A B ±9V 50Hz 1` |
+| `BAT1 A B 3V 10` | Battery, + first: its voltage and the resistance inside |
+| `I1 A B 1mA` | Current source: the current goes through it from the first net to the second. It takes a sine wave too, as in `I1 A B 2mA ±1mA 1kHz` |
+| `NTC1 A B 10k 25C B3950` | Thermistor: its resistance at 25 °C, how warm it is, and its B constant. Without the last two, 25 °C and 3950 |
+| `LDR1 A B 10k 100lx` | Light sensor (CdS cell): its resistance at 10 lx, and the light on it. Without the last, 10 lx |
+| `F1 A B 500mA` | Fuse, and the current it is made for |
 | `pin MCU.IN NET input` | A pin of a part |
 | `part MCU 3.3V` | The supply voltage of a part with pins. It is shown beside its name |
 
@@ -115,7 +122,7 @@ A voltage is told even if it is over for an instant. A current or heat is not to
 
 | Line | Meaning |
 |---|---|
-| `time 60m` | How long to look. On its own it lets a circuit go that moves by itself, such as an oscillator |
+| `time 60m` | How long to look. On its own it lets a circuit go that moves by itself, such as an oscillator. Without this line, sine waves alone go round four times |
 | `SW1 on 5m..25m 30m..40m` | On during these times only |
 | `MCU.SCL on 3u..4u every 2u times 10` | Repeated |
 | `MCU.SCL on 20u..520u` and `MCU.SCL on 1.6m..1.61m every 75u times 8` | More lines for the same name add up, as long as their times do not overlap |
@@ -128,7 +135,7 @@ A voltage is told even if it is over for an instant. A current or heat is not to
 
 | Line | Meaning |
 |---|---|
-| `slider R1 1k..100k` | A slider for a value. `slider R1 R2 1k..100k` moves both together. For a potentiometer it is the place of the wiper, as in `slider VR1 0%..100%`, for an optocoupler its CTR, for a regulator its voltage |
+| `slider R1 1k..100k` | A slider for a value. `slider R1 R2 1k..100k` moves both together. For a potentiometer it is the place of the wiper, as in `slider VR1 0%..100%`, for an optocoupler its CTR, for a regulator its voltage. For a voltage source it is the voltage, as in `slider V1 0V..5V`, or, for a sine wave, how far it goes or how often, as in `slider V1 100Hz..10kHz`. A thermistor goes by its temperature, as in `slider NTC1 0C..60C`, and a light sensor by its light, as in `slider LDR1 1lx..1000lx` |
 | `toggle C1` | Takes a component out and puts it back |
 | `wave BTN R1 MCU.SDA` | Waves: the voltage from a net to GND, the current of an element, the High and Low an `input` or `open-drain` pin reads, the current of an `output`. Without this line, all nets; with no pin named, the readings of all inputs |
 | `zoom 4m..8m "pressed"` | A part of the time to look at closer. It is marked, with its name, over the waves |
@@ -196,6 +203,10 @@ Components are worked out with simple models, so expect differences from real on
 
 - Resistors, capacitors and coils must have values in a circuit that moves. The rest have defaults: 50 Ω for an `output` or `open-drain`, 2 V at 20 mA for an LED, the middle for a potentiometer, hFE 100, and for a MOSFET a threshold of 1.5 V and 0.1 Ω when on.
 - A closed switch is 1 Ω.
+- A Schottky diode has a Vf of about 0.3 V at 10 mA.
+- A voltage source with no resistance given has 0.01 Ω. A current source gives its current up to 60 V. A sine wave begins in its middle, going up.
+- A light sensor has a fifth of its resistance with ten times the light (γ = 0.7).
+- A fuse takes 0.1 V at the current it is made for. Over that it gets its red mark, but it does not blow.
 - The voltage of a Zener diode is the one at 5 mA backwards. With a tenth of the current it is about 0.2 V less.
 - An input reads High at 70 % and Low at 30 % of what its net is at when High. In between it keeps its last reading. That voltage is the one given with the pin, else the supply of the pull-up, else that of the output, else the first supply in the text.
 - Transistors and MOSFETs give way and conduct above 40 V.
@@ -204,7 +215,7 @@ Components are worked out with simple models, so expect differences from real on
 - A regulator uses no current of its own and has no limit to what it gives. The LED in an optocoupler has a Vf of about 1.2 V, and how long an optocoupler takes to switch is left out.
 - A MOSFET begins to carry a little current just before its threshold, within about 0.1 V.
 - Supplies keep their voltage however much current is drawn.
-- Temperature, component tolerances and the voltage a turning motor makes are left out.
+- How warm the parts are, except a thermistor, component tolerances and the voltage a turning motor makes are left out.
 
 The arithmetic is checked against the circuit simulator ngspice. With the same component models, the voltages and currents of the examples that move come out almost the same. Differences stand out where the gate of a MOSFET is close to its threshold, because of the early start described above, and in the voltage of a net that is left floating, as between a transistor that is off and an LED: a tiny leakage alone decides it, so it is not to be relied on. Where a coil and a capacitor go on swinging many tens of times, the size of the swings agrees but their timing drifts a little. This checks the calculation, not how close the models are to real components.
 
@@ -236,6 +247,8 @@ Before a picture is given out, the connections are read back from the lines as d
 | Position of a knob | [pot.glyph](examples/pot.glyph) | [SVG](examples/pot.en.svg) |
 | Narrowing the range of a knob | [pot-range.glyph](examples/pot-range.glyph) | [SVG](examples/pot-range.en.svg) |
 | Temperature with a thermistor | [thermistor.glyph](examples/thermistor.glyph) | [SVG](examples/thermistor.en.svg) |
+| A light that comes on in the dark | [night-light.glyph](examples/night-light.glyph) | [SVG](examples/night-light.en.svg) |
+| The forward voltage of three kinds of diode | [diodes.glyph](examples/diodes.glyph) | [SVG](examples/diodes.en.svg) |
 | Telling a touch | [touch.glyph](examples/touch.glyph) | [SVG](examples/touch.en.svg) |
 | RC filter that smooths PWM | [rc.glyph](examples/rc.glyph) | [SVG](examples/rc.en.svg) |
 | Smoothing PWM twice | [rc-two.glyph](examples/rc-two.glyph) | [SVG](examples/rc-two.en.svg) |
@@ -245,6 +258,10 @@ Before a picture is given out, the connections are read back from the lines as d
 | No wavering at the threshold | [hysteresis.glyph](examples/hysteresis.glyph) | [SVG](examples/hysteresis.en.svg) |
 | A clock from a Schmitt trigger | [clock.glyph](examples/clock.glyph) | [SVG](examples/clock.en.svg) |
 | A condition to stop, added in the circuit | [interlock.glyph](examples/interlock.glyph) | [SVG](examples/interlock.en.svg) |
+| The small current of light, as a voltage | [photodiode.glyph](examples/photodiode.glyph) | [SVG](examples/photodiode.en.svg) |
+| An RC filter and the frequency | [filter.glyph](examples/filter.glyph) | [SVG](examples/filter.en.svg) |
+| A filter of the second order with an op-amp | [filter-op.glyph](examples/filter-op.glyph) | [SVG](examples/filter-op.en.svg) |
+| The small signal of a microphone | [microphone.glyph](examples/microphone.glyph) | [SVG](examples/microphone.en.svg) |
 | UART | [uart.glyph](examples/uart.glyph) | [SVG](examples/uart.en.svg) |
 | Pull-up of I2C | [i2c-pullup.glyph](examples/i2c-pullup.glyph) | [SVG](examples/i2c-pullup.en.svg) |
 | I2C traffic | [i2c-bus.glyph](examples/i2c-bus.glyph) | [SVG](examples/i2c-bus.en.svg) |
@@ -274,6 +291,8 @@ Before a picture is given out, the connections are read back from the lines as d
 | On by a button, off by the MCU itself | [soft-latch.glyph](examples/soft-latch.glyph) | [SVG](examples/soft-latch.en.svg) |
 | Changing between USB and a battery | [power-or.glyph](examples/power-or.glyph) | [SVG](examples/power-or.en.svg) |
 | A capacitor close to a part | [bypass.glyph](examples/bypass.glyph) | [SVG](examples/bypass.en.svg) |
+| Direct current of alternating current | [rectifier.glyph](examples/rectifier.glyph) | [SVG](examples/rectifier.en.svg) |
+| A radio on a coin cell | [coin-cell.glyph](examples/coin-cell.glyph) | [SVG](examples/coin-cell.en.svg) |
 | From the supply going off to the stop | [regulator.glyph](examples/regulator.glyph) | [SVG](examples/regulator.en.svg) |
 | Making 3.3 V from 5 V | [buck.glyph](examples/buck.glyph) | [SVG](examples/buck.en.svg) |
 | A higher voltage with capacitors | [charge-pump.glyph](examples/charge-pump.glyph) | [SVG](examples/charge-pump.en.svg) |

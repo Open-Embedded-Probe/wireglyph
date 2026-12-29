@@ -8,7 +8,8 @@ import { join } from "node:path";
 import { promisify } from "node:util";
 import "../src/languages.ts";
 import { measure, valueAt } from "../src/measure.ts";
-import { GND, parse, type Doc, type Element } from "../src/parse.ts";
+import { GND, isSteady, parse, type Doc, type Element } from "../src/parse.ts";
+import { ohmsAt, waveAt } from "../src/value.ts";
 import { changes, endOf, MODEL, pinId, simulate, vddOf, type Run } from "../src/sim.ts";
 
 const VT = 0.02585, CELSIUS = VT / 8.617333262e-5 - 273.15; // the temperature that VT is of
@@ -59,7 +60,15 @@ function netlist(doc: Doc, values: Map<string, number>, out: Set<string>, gently
       case "LOAD": lines.push(`R${k} ${a} ${q} ${e.volts! / v!}`); break;
       case "L": lines.push(`L${k} ${a} b${k} ${v}`, `R${k} b${k} ${q} ${e.ohms || 1e-6}`); break;
       case "SW": lines.push(`Vc${k} c${k} 0 ${source(e.ref, 1)}`, `S${k} ${a} ${q} c${k} 0 SW${k}`); models.push(`.model SW${k} SW(VT=0.5 VH=0 RON=${MODEL.switchOhms} ROFF=1e12)`); break;
-      case "D": lines.push(`D${k} ${a} ${q} DM${k}`); models.push(`.model DM${k} D(IS=2.52e-9 N=1.752 RS=0)`);
+      case "NTC": case "LDR": lines.push(`R${k} ${a} ${q} ${ohmsAt(e, v!)}`); break;
+      case "F": lines.push(`R${k} ${a} ${q} ${MODEL.fuseVolts / e.value!}`); break;
+      case "V": case "I": {
+        const w = e.wave && waveAt(e, v!), of = w ? `SIN(${w.middle} ${w.top} ${w.hz})` : `${v}`, most = w ? Math.abs(w.middle) + w.top : v!;
+        if (e.kind === "V") lines.push(`V${k} ${a} b${k} ${of}`, `R${k} b${k} ${q} ${e.ohms || MODEL.sourceOhms}`);
+        else lines.push(`I${k} ${a} ${q} ${of}`, `Bi${k} ${a} ${q} I=${most}*(exp(min((v(${a})-v(${q})-${MODEL.sourceVolts})/0.1,30))-exp(min((v(${q})-v(${a})-${MODEL.sourceVolts})/0.1,30)))`);
+        break;
+      }
+      case "D": lines.push(`D${k} ${a} ${q} DM${k}`); models.push(e.form === "schottky" ? `.model DM${k} D(IS=${MODEL.schottkyAmps} N=${MODEL.schottkyN} RS=0)` : `.model DM${k} D(IS=2.52e-9 N=1.752 RS=0)`);
         if (v !== null) lines.push(`Bz${k} ${a} ${q} I=-${MODEL.zenerAmps}*exp(min((v(${q})-v(${a})-${v})/0.1,30))`);
         break;
       // ngspice takes no IS under 1e-28: less of it with a source in series comes to the same
@@ -125,7 +134,7 @@ async function compare({ name, source, values, out }: Case, k: number, attempt =
 const wanted = process.argv.slice(2), cases: Case[] = [];
 for (const f of readdirSync("examples").filter((f) => f.endsWith(".glyph") && (!wanted.length || wanted.includes(f.slice(0, -6))))) {
   const source = readFileSync(`examples/${f}`, "utf8"), doc = parse(source), name = f.slice(0, -6);
-  if (!doc.drives.length) continue;
+  if (isSteady(doc)) continue;
   const at = (end: "from" | "to") => new Map(doc.show.sliders.flatMap((s) => s.refs.map((r) => [r, s[end]] as const))), none = new Set<string>();
   cases.push({ name, source, values: new Map(), out: none });
   if (doc.show.sliders.length) cases.push({ name: `${name}, least`, source, values: at("from"), out: none }, { name: `${name}, most`, source, values: at("to"), out: none });

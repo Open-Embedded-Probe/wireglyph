@@ -34,7 +34,7 @@ export function still(source: string, options: RenderOptions = {}): { svg: strin
   if (steady) {
     const s = doc.show.sliders[0];
     if (s) { // what its first slider does
-      const all = sweep(doc, s.refs, s.from, s.to), e = doc.elements.find((e) => e.ref === s.refs[0])!, curves = wavesOf(doc, l, all, all, scaleOf(e.kind, s.from, s.to).of(e.value ?? s.from), { a: 0, b: all.end }, W - 12, false, axisOf(doc, 0, W - 12));
+      const all = sweep(doc, s.refs, s.from, s.to), e = doc.elements.find((e) => e.ref === s.refs[0])!, curves = wavesOf(doc, l, all, all, scaleOf(e, s.from, s.to).of(e.value ?? s.from), { a: 0, b: all.end }, W - 12, false, axisOf(doc, 0, W - 12));
       out.push(`<g transform="translate(0 ${y - 6})">\n${curves.inner}\n</g>`);
       y += curves.height + 22;
     } else y += 14;

@@ -352,7 +352,7 @@ test("an analog pin reads a voltage as a number, of as many bits as it has, and 
 });
 
 test("a circuit in which nothing changes with time has a page and a picture: curves over the values of a slider", () => {
-  const text = readFileSync("examples/thermistor.glyph", "utf8"), doc = parse(text), l = layout(doc, true).layout!, r = simulate(doc);
+  const warm = readFileSync("examples/thermistor.glyph", "utf8"), text = warm.replaceAll("NTC1", "R2").replace("-20C..100C", "1k..100k"), doc = parse(text), l = layout(doc, true).layout!, r = simulate(doc);
   assert.deepEqual([isSteady(doc), isLively(doc), isLively(parse("R1 A GND 1k")), isSteady(parse(readFileSync("examples/rc.glyph", "utf8")))], [true, true, false, false]);
   near(r.v.get("ADC")![0]!, 1.65, 1e-6);
   // two in series tell the same current, and half of the supply is half of the numbers
@@ -361,6 +361,7 @@ test("a circuit in which nothing changes with time has a page and a picture: cur
   for (const ohms of [1e3, 3.6e3, 34e3, 100e3]) near(at(ohms), (3.3 * ohms) / (ohms + 10e3), 1e-3);
   const axis = axisOf(doc, 0, 640);
   assert.deepEqual([axis.name, axis.ticks.map((k) => k[1])], ["R2 サーミスター", ["1 kΩ", "2 kΩ", "5 kΩ", "10 kΩ", "20 kΩ", "50 kΩ", "100 kΩ"]]);
+  assert.deepEqual(axisOf(parse(warm), 0, 640).ticks.map((k) => k[1]), ["-20 °C", "0 °C", "20 °C", "40 °C", "60 °C", "80 °C", "100 °C"]);
   const { svg, diagnostics } = still(text);
   assert.deepEqual(diagnostics, []);
   assert.ok(svg!.includes('class="trace"') && svg!.includes("R2 サーミスター") && !svg!.includes("ms<"));
@@ -425,7 +426,7 @@ test("a Zener diode holds a voltage backwards, and is a diode forwards", () => {
   const at = (volts: number, turned = false) => { const r = simulate(parse(`power V ${volts}\nR1 V A 1k\nD1 ${turned ? "A GND" : "GND A"} 5.1V`)); return { v: r.v.get("A")![0]!, i: r.i.get("D1")![0]! }; };
   near(at(10.1).v, 5.1, 0.01); near(at(10.1).i, -5e-3, 1e-4);
   near(at(3).v, 3, 0.01); near(at(10, true).v, 0.7, 0.1); assert.ok(at(10, true).i > 9e-3);
-  assert.equal(showOf("D", 5.1), "Vz 5.1 V");
+  assert.equal(showOf(parse("D1 A GND 5.1V").elements[0]!, 5.1), "Vz 5.1 V");
   assert.match(parse("D1 A K 100V").diagnostics[0]!.message, /from 1 V to 60 V/);
 });
 

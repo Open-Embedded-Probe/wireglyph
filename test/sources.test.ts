@@ -1,0 +1,91 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { connectionsHold } from "../src/check.ts";
+import { layout } from "../src/layout.ts";
+import { valueAt } from "../src/measure.ts";
+import { endOf, parse } from "../src/parse.ts";
+import { render } from "../src/render.ts";
+import { MODEL, simulate, sweep, type Run } from "../src/sim.ts";
+import { ohmsAt, showOf } from "../src/value.ts";
+import "../src/languages.ts";
+import { clash } from "./clash.ts";
+import { chips, chipTangle, circuit, others, tangle } from "./random.ts";
+
+const errors = (text: string) => parse(text).diagnostics.map((d) => `${d.line} ${d.severity} ${d.message}`);
+const run = (text: string): Run => { const doc = parse(text); assert.deepEqual(doc.diagnostics, [], text); return simulate(doc); };
+const v = (r: Run, net: string, t = r.end / 2) => valueAt(r, r.v.get(net)!, t), i = (r: Run, id: string, t = r.end / 2) => valueAt(r, r.i.get(id)!, t);
+const near = (a: number, b: number, by = 0.005, what = "") => assert.ok(Math.abs(a - b) <= by * Math.max(1e-3, Math.abs(b)), `${what} ${a}, not ${b}`);
+
+test("sources, sensors and fuses are read and shown, and what is wrong with one is told", () => {
+  const { elements } = parse("V1 A B 5V\nV2 A B 1.65V ±1V 1kHz\nV3 A B +-9V 50Hz 1\nBAT1 A B 3V 10\nI1 A B 2mA ±1mA 1kHz\nNTC1 A B 10k 50C B3950\nLDR1 A B 10k 100lx\nF1 A B 500mA\nD1 A B schottky\nC1 A B 100u polar\nQ1 A B GND pnp");
+  assert.deepEqual(elements.slice(0, 8).map((e) => showOf(e, e.value!)), ["5 V", "1.65 V ±1 V 1 kHz", "±9 V 50 Hz", "3 V 10 Ω", "2 mA ±1 mA 1 kHz", "3.59 kΩ (50 °C)", "2 kΩ (100 lx)", "500 mA"]);
+  assert.deepEqual(elements.map((e) => e.form), [undefined, undefined, undefined, "battery", undefined, undefined, undefined, undefined, "schottky", "polar", undefined]);
+  assert.deepEqual([elements[2]!.ohms, elements[7]!.max.A, elements[8]!.p, elements[10]!.p], [1, 0.5, false, true]);
+  for (const [text, want] of [["V1 A B", "V1 needs the voltage"], ["V1 A B ±1V", "V1 needs the voltage"], ["V1 A B 1kHz", "V1 needs the voltage"], ["I1 A B 5V", "I1 needs the current"], ["NTC1 A B", "NTC1 needs its resistance at 25"], ["LDR1 A B 10k 20C", "LDR1 needs its resistance at 10 lx"], ["F1 A B", "F1 needs the current"], ["D1 A B 5V schottky", "D1 is a Schottky diode or a Zener"]] as const) assert.match(errors(text)[0]!, new RegExp(`^1 error ${want}`));
+  // a slider in Hz changes how often, one in volts how far
+  const doc = parse("V1 A GND ±1V 1kHz\nV2 A GND ±1V 1kHz\nR1 A GND 1k\nNTC1 A GND 10k\n@show\nslider V1 100Hz..10kHz\nslider V2 0.5V..2V\nslider NTC1 -20C..60C");
+  assert.deepEqual([doc.diagnostics, doc.elements[0]!.turn, doc.elements[0]!.value, doc.elements[1]!.value, doc.show.sliders.map((s) => s.from)], [[], "Hz", 1000, 1, [100, 0.5, -20]]);
+  near(endOf(doc), 4e-3);
+});
+
+test("a low-pass filter passes a sine wave as its formula says", () => {
+  for (const hz of [200, 1591.5, 10e3]) {
+    const r = run(`V1 IN GND ±1V ${hz}Hz\nR1 IN OUT 1k\nC1 OUT GND 100n\n@drive\ntime ${10 / hz}`), wt = (2 * Math.PI * hz) / 1e4;
+    const late = r.v.get("OUT")!.filter((_, k) => r.t[k]! > 6 / hz);
+    near(Math.max(...late), 1 / Math.hypot(1, wt), 0.005, `${hz} Hz`);
+    near(Math.min(...late), -1 / Math.hypot(1, wt), 0.005, `${hz} Hz`);
+    near(v(r, "IN", 7.25 / hz), 1);
+  }
+});
+
+test("sources give what they say", () => {
+  near(v(run("BAT1 A GND 3V 10\nR1 A GND 20"), "A"), 2);
+  near(i(run("BAT1 A GND 3V 10\nR1 A GND 20"), "BAT1"), -0.1); // as in SPICE, from its + end through it
+  near(v(run("V1 A GND 5V\nV2 A B 2V\nR1 B GND 1k"), "B"), 3);
+  const lit = run("I1 GND A 20mA\nLED1 A GND 2V");
+  near(v(lit, "A"), 2);
+  near(i(lit, "LED1"), 0.02);
+  assert.ok(v(run("I1 GND A 1mA\nR1 A GND 1M"), "A") <= MODEL.sourceVolts + 0.1); // no further
+  // around a middle that is there from the beginning, though a capacitor is in between
+  const r = run("V1 A GND 1V ±10mV 1kHz\nR1 A B 1k\nC1 B GND 1u");
+  near(v(r, "B", 0), 1);
+  // two at once, one of them fast
+  const two = run("V1 A GND ±1V 100Hz\nV2 B A ±1V 5kHz\nR1 B GND 1k");
+  near(v(two, "B", 12.65e-3), Math.sin(2 * Math.PI * 1.265) + 1);
+});
+
+test("diodes of both kinds, a thermistor, a light sensor and a fuse", () => {
+  near(v(run("V1 A GND 5V\nR1 A B 470\nD1 B GND schottky"), "B"), 0.29, 0.05);
+  near(v(run("V1 A GND 5V\nR1 A B 470\nD1 B GND"), "B"), 0.69, 0.05);
+  const at = (text: string) => { const e = parse(text).elements[0]!; return ohmsAt(e, e.value!); };
+  near(at("NTC1 A B 10k"), 10e3);
+  near(at("NTC1 A B 10k 0C"), 33.6e3, 0.01);
+  near(at("NTC1 A B 10k 50C B3435"), 4.1e3, 0.01);
+  near(at("LDR1 A B 10k 100lx"), 1995, 0.01);
+  near(v(run("V1 A GND 1V\nR1 A B 10k\nNTC1 B GND 10k"), "B"), 0.5);
+  near(v(run("V1 A GND 5V\nF1 A B 1A\nR1 B GND 10"), "B"), 5 * (10 / 10.11), 0.001);
+});
+
+test("a voltage is swept from nothing", () => {
+  const doc = parse("V1 A GND 3V\nR1 A B 1k\nR2 B GND 1k\n@show\nslider V1 0V..5V"), r = sweep(doc, ["V1"], 0, 5);
+  assert.deepEqual(doc.diagnostics, []);
+  assert.equal(r.end, 5);
+  for (const at of [0, 1.7, 5]) near(v(r, "B", at), at / 2);
+});
+
+test("their symbols are there in either standard", () => {
+  const text = "V1 A GND 5V\nV2 A B ±1V 1kHz\nBAT1 B GND 3V\nI1 A C 1mA\nD1 C GND schottky\nC1 C GND 10u polar\nNTC1 A E 10k\nLDR1 E GND 10k\nF1 E F 1A\nR1 F GND 1k", doc = parse(text), { layout: l } = layout(doc);
+  const [iec, ansi] = (["iec", "ansi"] as const).map((symbols) => render(doc, l!, { symbols }));
+  assert.notEqual(iec, ansi);
+  for (const svg of [iec!, ansi!]) assert.ok(!/NaN|undefined/.test(svg));
+});
+
+test("random circuits with these parts in them are drawn right, with nothing over anything else", () => {
+  for (const [make, most] of [[chips, 200], [chipTangle, 200], [(s: number) => circuit(s, false), 300], [tangle, 300]] as const) for (let seed = 1; seed <= most; seed++) {
+    const text = others(seed, make(seed)), doc = parse(text), { layout: l, diagnostics } = layout(doc, seed % 2 === 0);
+    assert.deepEqual(doc.diagnostics.filter((d) => d.severity === "error"), [], text);
+    if (!l) { assert.match(diagnostics.at(-1)!.message, /^there is nothing on /, text); continue; }
+    assert.ok(connectionsHold(doc, l), text);
+    assert.equal(clash(l), null, text);
+  }
+});

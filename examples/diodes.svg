@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="629" height="267" viewBox="-58 131 629 267" role="img" lang="ja">
+<title>ダイオード 3 種類の順電圧</title>
+<desc>V1 3.3 V: IN - GND; R1 330 Ω: IN - SI; D1 ふつうのダイオード: SI - GND; R2 330 Ω: IN - SB; D2 ショットキー: SB - GND; R3 330 Ω: IN - LD; LED1 Vf 2 V: LD - GND</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env{stroke:#6a7280}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env{stroke:#93a0b3}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="-58" y="131" width="629" height="267"/>
+<g id="net-IN"><title>IN</title>
+  <path class="w" d="M0 180H480"/>
+  <path class="w" d="M0 180V195"/>
+  <path class="w" d="M110 180V195"/>
+  <path class="w" d="M280 180V195"/>
+  <path class="w" d="M480 180V195"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M0 255V270"/>
+  <path class="w" d="M110 345V360"/>
+  <path class="w" d="M280 345V360"/>
+  <path class="w" d="M480 345V360"/>
+</g>
+<g id="net-SI"><title>SI</title>
+  <path class="w" d="M110 255V270"/>
+  <path class="w" d="M110 270V285"/>
+</g>
+<g id="net-SB"><title>SB</title>
+  <path class="w" d="M280 255V270"/>
+  <path class="w" d="M280 270V285"/>
+</g>
+<g id="net-LD"><title>LD</title>
+  <path class="w" d="M480 255V270"/>
+  <path class="w" d="M480 270V285"/>
+</g>
+<path class="s" d="M-11 270H11M-7 275H7M-3 280H3"/>
+<path class="s" d="M99 360H121M103 365H117M107 370H113"/>
+<path class="s" d="M269 360H291M273 365H287M277 370H283"/>
+<path class="s" d="M469 360H491M473 365H487M477 370H483"/>
+<g id="V1"><title>V1</title>
+  <g transform="translate(0 225)"><path class="w" d="M0 -30V30"/><circle class="s" cy="0" r="13"/><path class="s" d="M5 -21H12M8.5 -24.5V-17.5"/></g>
+  <text class="id" x="20" y="221" text-anchor="start">V1</text>
+  <text class="v" x="20" y="240" text-anchor="start">3.3 V</text>
+</g>
+<g id="R1"><title>R1</title>
+  <g transform="translate(110 225)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="130" y="221" text-anchor="start">R1</text>
+  <text class="v" x="130" y="240" text-anchor="start">330 Ω</text>
+</g>
+<g id="D1"><title>D1</title>
+  <g transform="translate(110 315)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-11 9H11"/><path class="w" d="M0 -9V9"/></g>
+  <text class="id" x="130" y="311" text-anchor="start">D1</text>
+  <text class="n" x="130" y="329" text-anchor="start">ふつうのダイオード</text>
+</g>
+<g id="R2"><title>R2</title>
+  <g transform="translate(280 225)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="300" y="221" text-anchor="start">R2</text>
+  <text class="v" x="300" y="240" text-anchor="start">330 Ω</text>
+</g>
+<g id="D2"><title>D2</title>
+  <g transform="translate(280 315)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-7 14H-11V9H11V4H7"/><path class="w" d="M0 -9V9"/></g>
+  <text class="id" x="300" y="311" text-anchor="start">D2</text>
+  <text class="n" x="300" y="329" text-anchor="start">ショットキー</text>
+</g>
+<g id="R3"><title>R3</title>
+  <g transform="translate(480 225)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="500" y="221" text-anchor="start">R3</text>
+  <text class="v" x="500" y="240" text-anchor="start">330 Ω</text>
+</g>
+<g id="LED1"><title>LED1</title>
+  <g transform="translate(480 315)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-11 9H11"/><path class="w" d="M0 -9V9"/><path class="s" d="M-15 -3L-25 4M-15 6L-25 13"/><path class="si" d="M-28 6l7 -.8l-3.7 -5.3zM-28 15l7 -.8l-3.7 -5.3z"/></g>
+  <text class="id" x="438" y="311" text-anchor="end">LED1</text>
+  <text class="v" x="438" y="330" text-anchor="end">Vf 2 V</text>
+</g>
+<circle class="dot" cx="110" cy="180" r="3.6"/>
+<circle class="dot" cx="280" cy="180" r="3.6"/>
+<text class="net" x="120" y="275" text-anchor="start">SI</text>
+<text class="net" x="290" y="275" text-anchor="start">SB</text>
+<text class="net" x="490" y="275" text-anchor="start">LD</text>
+<text class="net" x="55" y="171" text-anchor="middle">IN</text>
+</svg>

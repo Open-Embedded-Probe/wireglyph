@@ -1,0 +1,29 @@
+title ダイオード 3 種類の順電圧
+V1   IN GND  3.3V
+R1   IN SI   330
+D1   SI GND            "ふつうのダイオード"
+R2   IN SB   330
+D2   SB GND  schottky  "ショットキー"
+R3   IN LD   330
+LED1 LD GND  2V
+
+@show
+  slider V1 0V..5V
+  wave SI SB LD
+  measure current D1
+  measure current D2
+  measure current LED1
+  note "ダイオードに電流を流すと、両端にはほぼ決まった電圧が残ります。これを順電圧（Vf）と呼びます。"
+  note "V1 を 0 V から上げると、はじめは電流がほとんど流れず、線の電圧は V1 と同じだけ上がります。順電圧に近づくと電流が流れ始め、V1 を上げても電圧はあまり増えません。残りの電圧は抵抗にかかります。"
+  note "順電圧は種類で違います。ふつうのダイオードは約 0.6〜0.7 V、ショットキーは約 0.2〜0.3 V、赤い LED は約 2 V です。電源の通り道に入れるなら、電圧が減りにくいショットキーが向きます。"
+
+@style
+  lang ja
+
+@text en
+  title The forward voltage of three kinds of diode
+  D1 "common diode"
+  D2 "Schottky"
+  note "While a diode carries a current, a voltage that hardly changes is left across it: its forward voltage, Vf."
+  note "Raise V1 from 0 V: at first hardly any current flows, and the lines go up as V1 does. Close to the forward voltage the current begins, and from there on the voltage goes up only a little more. The rest of V1 is across the resistor."
+  note "It depends on the kind of diode: about 0.6 to 0.7 V for a common one, about 0.2 to 0.3 V for a Schottky diode, about 2 V for a red LED. In the way of a supply a Schottky diode is the better choice, as it takes less of the voltage."

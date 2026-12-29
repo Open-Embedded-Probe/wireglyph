@@ -1,10 +1,10 @@
 import type { Block } from "./blocks.ts";
 import { THEMES, type Theme } from "./theme.ts";
-import { parseValue, UNIT } from "./value.ts";
+import { LUX, parseValue, UNIT } from "./value.ts";
 import { langOf, LANGS, placesIn, WORDS, type Key, type Lang, type Words as Fixed } from "./words.ts";
 
-/** LOAD: something that takes a current, whatever is in it. The last four are chips: OP an op-amp or a comparator, GATE a logic gate, REG a regulator, PC an optocoupler. */
-export type Kind = "R" | "C" | "L" | "D" | "LED" | "SW" | "Q" | "M" | "LOAD" | "VR" | "OP" | "GATE" | "REG" | "PC";
+/** LOAD: something that takes a current, whatever is in it. OP, GATE, REG and PC are chips: OP an op-amp or a comparator, GATE a logic gate, REG a regulator, PC an optocoupler. V a source of voltage and I one of current, NTC a thermistor, LDR a resistor that goes by the light on it, F a fuse. */
+export type Kind = "R" | "C" | "L" | "D" | "LED" | "SW" | "Q" | "M" | "LOAD" | "VR" | "OP" | "GATE" | "REG" | "PC" | "V" | "I" | "NTC" | "LDR" | "F";
 /** What a chip is beside its nets. Those are, of an op-amp or a comparator: output, + input, - input; of a gate: output, inputs; of a regulator: output, input, ground; of an optocoupler: anode, cathode, collector, emitter.
  *  `form`: what its name begins with, such as NAND. `high`, `low`: what its output goes between, its supply where that is null. `top`: the most its output comes to, where that is less. `drop`: by how much the input of a regulator has to be over its output. */
 export type Chip = { form: string; high: number | null; low: number; top: number | null; drop: number; openDrain: boolean; schmitt: boolean };
@@ -21,7 +21,10 @@ export type Limits = { A?: number; V?: number; W?: number };
 export type PinLimits = Limits & { high?: number; low?: number };
 /** A part with pins: its supply, and the most that each of its pins can stand. */
 export type Part = { volts: number | null; max: PinLimits; line: number };
-export type Element = { ref: string; kind: Kind; nets: [string, string, ...string[]]; value: number | null; ohms: number | null; amps: number | null; volts: number | null; max: Limits; assumed: boolean; p: boolean; chip?: Chip; /** Set by the layout alone. */ block?: Block; note: string; line: number };
+/** What a source gives as time goes on: a sine wave `top` over and under its `middle`. */
+export type Wave = { middle: number; top: number; hz: number };
+/** `form`: a kind of its kind, which looks different or behaves so: a Schottky diode, a capacitor with a + end, a battery. `turn`: "Hz" where a slider changes how often a wave goes round, not how high. `beta`: how steeply a thermistor goes with the temperature, in K. */
+export type Element = { ref: string; kind: Kind; nets: [string, string, ...string[]]; value: number | null; ohms: number | null; amps: number | null; volts: number | null; max: Limits; assumed: boolean; p: boolean; form?: "schottky" | "polar" | "battery"; wave?: Wave; turn?: "Hz"; beta?: number; chip?: Chip; /** Set by the layout alone. */ block?: Block; note: string; line: number };
 export const isTransistor = (e: Element): boolean => e.kind === "Q" || e.kind === "M";
 /** The two nets its current goes between: of a transistor, not the base or gate; of a potentiometer, not the wiper. */
 export const endsOf = (e: Element): [string, string] => [e.nets[0], e.nets[2] ?? e.nets[1]];
@@ -59,10 +62,12 @@ export type Doc = {
 };
 
 export const GND = "GND";
-const PREFIX = { LOAD: "LOAD", LED: "LED", SW: "SW", VR: "VR", R: "R", C: "C", L: "L", D: "D", Q: "Q", M: "M", OP: "OP", CMP: "OP", NOT: "GATE", BUF: "GATE", AND: "GATE", OR: "GATE", NAND: "GATE", NOR: "GATE", XOR: "GATE", XNOR: "GATE", REG: "REG", PC: "PC" } as const satisfies Record<string, Kind>;
+const PREFIX = { LOAD: "LOAD", LED: "LED", SW: "SW", VR: "VR", R: "R", C: "C", L: "L", D: "D", Q: "Q", M: "M", OP: "OP", CMP: "OP", NOT: "GATE", BUF: "GATE", AND: "GATE", OR: "GATE", NAND: "GATE", NOR: "GATE", XOR: "GATE", XNOR: "GATE", REG: "REG", PC: "PC", V: "V", BAT: "V", I: "I", NTC: "NTC", LDR: "LDR", F: "F" } as const satisfies Record<string, Kind>;
 const PINS: PinKind[] = ["open-drain", "output", "input", "analog", "power"];
 /** The bits of an analog pin that does not say. */
 const BITS = 12;
+/** How steeply a thermistor goes with the temperature where it does not say. */
+const BETA = 3950;
 const STYLE = { symbols: ["iec", "ansi"], lang: LANGS, theme: THEMES } as const;
 const NAME = /^[\p{L}_][\p{L}\p{N}_+-]*$/u;
 
@@ -105,9 +110,9 @@ function pinLimits(texts: string[]): PinLimits | null {
   return both && !(both.A && (out.high || out.low)) ? { ...both, ...out } : null;
 }
 /** Nothing in it ever changes, and no time is given in which it might by itself. */
-export const isSteady = (doc: Doc): boolean => !doc.drives.length && !doc.frees.length && doc.time === null;
-/** How long what moves goes on. */
-export const endOf = (doc: Doc): number => doc.time ?? 1.25 * Math.max(0, ...[...doc.drives, ...doc.frees].flatMap((d) => d.on.map((r) => r[1])));
+export const isSteady = (doc: Doc): boolean => !doc.elements.some((e) => e.wave) && !doc.drives.length && !doc.frees.length && doc.time === null;
+/** How long what moves goes on: of a wave alone, four times round. */
+export const endOf = (doc: Doc): number => doc.time ?? Math.max(...doc.elements.map((e) => (e.wave ? 4 / e.wave.hz : 0)), 1.25 * Math.max(0, ...[...doc.drives, ...doc.frees].flatMap((d) => d.on.map((r) => r[1]))));
 /** The author's words in another language, by what they are for. Zooms, notes and captions go in their order. */
 type Words = { line: number; fixed: Partial<Fixed>; at: Map<string, number>; title?: string; names: Map<string, { text: string; line: number }>; zoom: string[]; note: string[]; measure: string[] };
 /** Reads the text, with the author's words in the language asked for where they are written in it. A line that cannot be read is told in `diagnostics`; the others still count. */
@@ -227,12 +232,13 @@ export function parse(source: string, lang?: Lang): Doc {
       if (!a || !b || more.includes(null)) return;
       const nets = [a, b, ...(more as string[])] as Element["nets"], twice = nets.find((x, i) => nets.indexOf(x) !== i);
       if (twice) return error(`${count === 2 ? "both" : "two"} ends of ${head} are on ${twice}`);
-      const rest = w.slice(count + 1), assumed = rest.includes("assumed"), type = { Q: "pnp", M: "pmos" }[kind as string], p = rest.includes(type ?? " ");
+      const rest = w.slice(count + 1), assumed = rest.includes("assumed"), type = { Q: "pnp", M: "pmos", D: "schottky", C: "polar" }[kind as string], is = rest.includes(type ?? " "), p = is && count === 3;
       const cut = rest.indexOf("max"), said = (t: string) => ("AVW".includes(t.at(-1)!) && /^[\d.]/.test(t)), top = cut < 0 ? 0 : rest.slice(cut + 1).findIndex((t) => !said(t)), end = cut < 0 ? 0 : top < 0 ? rest.length : cut + 1 + top;
       const max = cut < 0 ? {} : limits(rest.slice(cut + 1, end), "AVW");
       if (!max) return error(`max is followed by what ${head} can stand, with units, such as max 30mA`);
       const values = rest.filter((_, k) => cut < 0 || k < cut || k >= end).filter((t) => t !== "assumed" && t !== type && t !== { Q: "npn", M: "nmos" }[kind as string]);
       const unit = UNIT[kind];
+      let wave: Wave | undefined, beta: number | undefined;
       let value: number | null = null, ohms: number | null = null, amps: number | null = null, volts: number | null = null;
       if (kind === "LOAD") {
         const at = values.findIndex((t) => /V$/.test(t));
@@ -244,6 +250,28 @@ export function parse(source: string, lang?: Lang): Doc {
         value = at < 0 ? 50 : parseValue(values.splice(at, 1)[0]!, "%");
         ohms = values.length === 1 ? parseValue(values.pop()!, "Ω") : null;
         if (value === null || value > 100 || !ohms || values.length) return error(`${head} needs what it has from end to end, and may say how far it is turned, such as 10k 50%`);
+      }
+      if (kind === "V" || kind === "I") {
+        // what a sine wave goes up and down by, and how often, after what it does so around; and the resistance inside a battery
+        const unit = UNIT[kind]!, take = (is: RegExp, unit: string) => { const at = values.findIndex((t) => is.test(t)); return at < 0 ? undefined : parseValue(values.splice(at, 1)[0]!.replace(/^(±|\+-)/, ""), unit); };
+        const hz = take(/Hz$/, "Hz"), top = take(/^(±|\+-)/, unit), middle = take(new RegExp(`${unit}$`), unit);
+        ohms = (kind === "V" && values.length ? take(/^/, "Ω") : undefined) ?? null;
+        if ([hz, top, middle].includes(null) || hz === 0 || top === 0 || (hz === undefined) !== (top === undefined) || (middle ?? top) === undefined || values.length) return error(`${head} needs the ${kind === "V" ? "voltage" : "current"} it gives, such as ${kind === "V" ? "3V, and may have a resistance, such as 3V 10" : "1mA"}, or a sine wave, such as ${kind === "V" ? "±1V 1kHz or 1.65V ±1V 1kHz" : "±1mA 1kHz or 2mA ±1mA 1kHz"}`);
+        if (hz && top) { wave = { middle: middle ?? 0, top, hz }; value = top; } else value = middle!;
+      }
+      if (kind === "NTC" || kind === "LDR") {
+        const at = values.findIndex((t) => /C$|lx$/.test(t)), b = values.findIndex((t) => /^B\d+$/.test(t));
+        value = at < 0 ? (kind === "NTC" ? 25 : LUX) : parseValue(values[at]!, UNIT[kind]!);
+        if (kind === "NTC") beta = b < 0 ? BETA : Number(values[b]!.slice(1));
+        const left = values.filter((_, k) => k !== at && (k !== b || kind === "LDR"));
+        ohms = left.length === 1 ? parseValue(left[0]!, "Ω") : null;
+        if (value === null || !ohms || beta === 0 || (kind === "LDR" ? value <= 0 : value <= -273)) return error(`${head} needs its resistance ${kind === "NTC" ? "at 25 °C, and may say how warm it is and how steeply it goes with that, such as 10k 40C B3950" : `at ${LUX} lx, and may say how much light there is, such as 10k 100lx`}`);
+        values.length = 0;
+      }
+      if (kind === "F") {
+        const amps = values.length === 1 ? parseValue(values.pop()!, "A") : null;
+        if (!amps) return error(`${head} needs the current it is made for, such as 500mA`);
+        value = amps; max.A ??= amps;
       }
       if (kind === "LED" && values.length === 2) {
         amps = parseValue(values[1]!, "A");
@@ -259,10 +287,11 @@ export function parse(source: string, lang?: Lang): Doc {
       if (unit !== undefined && values[0] !== undefined) {
         value = parseValue(values[0], unit);
         if (value === null) return error(`${values[0]} is not a value${unit && ` in ${unit}`}`);
+        if (kind === "D" && is) return error(`${head} is a Schottky diode or a Zener diode, not both`);
         if (kind === "D" && (value < 1 || value > 60)) return error(`${head} is a Zener diode by its ${values[0]}: from 1 V to 60 V`);
       }
       names.set(head, line);
-      doc.elements.push({ ref: head, kind, nets, value, ohms, amps, volts, max, assumed, p, note: notes[0] ?? "", line });
+      doc.elements.push({ ref: head, kind, nets, value, ohms, amps, volts, max, assumed, p, ...(is && !p && kind !== "Q" && kind !== "M" && { form: type as "schottky" }), ...(form === "BAT" && { form: "battery" as const }), ...(wave && { wave }), ...(beta && { beta }), note: notes[0] ?? "", line });
     }
   });
 
@@ -357,8 +386,14 @@ function readShow(doc: Doc, line: number, w: string[], notes: string[], say: Say
     if (r) { show.zooms.push({ name: notes[0], from: r[0], to: r[1], line }); return; }
   }
   if (w[0] === "slider" && w.length >= 3) {
-    const refs = w.slice(1, -1), unit = unitOf(refs[0]!), r = unit !== undefined && refs.every((n) => unitOf(n) === unit) && range(w.at(-1)!, unit);
-    if (r && (refs[0]!.startsWith("VR") ? r[1] <= 100 : r[0] > 0)) { show.sliders.push({ refs, from: r[0], to: r[1], line }); return; }
+    const refs = w.slice(1, -1), of = refs.map((n) => doc.elements.find((e) => e.ref === n)), kind = of[0]?.kind, waves = of.every((e) => e?.wave) && /Hz$/.test(w.at(-1)!) && range(w.at(-1)!, "Hz");
+    if (waves && waves[0] > 0 && of.every((e) => !show.sliders.some((s) => s.refs.includes(e!.ref)))) {
+      for (const e of of) { e!.turn = "Hz"; e!.value = e!.wave!.hz; }
+      show.sliders.push({ refs, from: waves[0], to: waves[1], line });
+      return;
+    }
+    const unit = of.some((e) => e?.turn) ? undefined : unitOf(refs[0]!), r = unit !== undefined && refs.every((n) => unitOf(n) === unit) && range(w.at(-1)!, unit);
+    if (r && (kind === "VR" ? r[1] <= 100 : kind === "NTC" ? r[0] > -273 : kind === "V" || kind === "I" || r[0] > 0)) { show.sliders.push({ refs, from: r[0], to: r[1], line }); return; }
   }
   if (w[0] === "toggle" && w.length === 2) { show.toggles.push({ ref: w[1]!, line }); return; }
   if (w[0] === "measure") {

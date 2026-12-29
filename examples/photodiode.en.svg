@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="726" viewBox="0 0 640 726" role="img" lang="en">
+<title>Turning the small current of light into a voltage</title>
+<desc>I1 1 µA photodiode: FB - GND; OP1 3.3 V: OUT - GND - FB; R1 1 MΩ: OUT - FB; MCU.ADC (analog): OUT</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.flow,.grid,.trace,.ghost,.dig,.now{fill:none;stroke-linejoin:round}.flow{stroke-width:4.5;stroke-linecap:round;opacity:.55}.amp,.state,.lane{font-size:13px;font-weight:650}.gate.on{stroke-width:3.4}.burst{fill-opacity:.3;stroke-width:2;stroke-linejoin:round}.warn{font-weight:650}.off{opacity:.38}.gone{opacity:.22}.tick{font-size:12px}.said{paint-order:stroke;stroke-width:4;stroke-linejoin:round}.band{opacity:.13}.trace{stroke-width:2.4}.ghost{stroke-width:1.4;stroke-dasharray:5 4}.dig{stroke-width:2.2}.span{opacity:.1}.tab{opacity:.18}.named{font-size:12.5px;font-weight:650}.whole,.seen{fill-opacity:.16;stroke-width:1.2}.whole{fill:none}.now{stroke-width:1.4}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env{stroke:#6a7280}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}.flow,.now{stroke:#b45309}.head,.amp,.nowdot{fill:#b45309}.bad,.warn{fill:#c81e1e}.burst{fill:#c81e1e;stroke:#c81e1e}.said{stroke:#fbfbfc}.gate,.dig{stroke:#4f46e5}.state,.lane.g{fill:#4f46e5}.lane.t{fill:#0f766e}.trace{stroke:#0f766e}.span,.tab,.named,.seen{fill:#0f766e}.seen{stroke:#0f766e}.whole{stroke:#dce0e6}.ghost{stroke:#6a7280}.grid{stroke:#dce0e6}.band,.tick{fill:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env{stroke:#93a0b3}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}.flow,.now{stroke:#fbbf24}.head,.amp,.nowdot{fill:#fbbf24}.bad,.warn{fill:#f87171}.burst{fill:#f87171;stroke:#f87171}.said{stroke:#12161f}.gate,.dig{stroke:#a5b4fc}.state,.lane.g{fill:#a5b4fc}.lane.t{fill:#5eead4}.trace{stroke:#5eead4}.span,.tab,.named,.seen{fill:#5eead4}.seen{stroke:#5eead4}.whole{stroke:#2c3442}.ghost{stroke:#93a0b3}.grid{stroke:#2c3442}.band,.tick{fill:#93a0b3}}</style>
+<rect class="bg" x="0" y="0" width="640" height="726"/>
+<g transform="translate(109.5 -20)">
+<linearGradient id="MCU-fill" gradientUnits="userSpaceOnUse" x1="500" y1="0" x2="410" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="MCU-line" gradientUnits="userSpaceOnUse" x1="500" y1="0" x2="410" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M500 110H338A8 8 0 0 0 330 118V242A8 8 0 0 0 338 250H500" fill="url(#MCU-fill)" stroke="url(#MCU-line)" stroke-width="1.5"/>
+<path class="flow" d="M190 180H200"/>
+<path class="flow" d="M110 180V80H230V180"/>
+<path class="flow" d="M0 180V270"/>
+<path class="flow" d="M0 180H110"/>
+<path class="flow" d="M200 180H230"/>
+<path class="head" d="M206 173L206 187L217 180Z"/>
+<path class="head" d="M134 87L134 73L123 80Z"/>
+<path class="head" d="M7 254L-7 254L0 265Z"/>
+<g id="MCU"><title>MCU</title>
+  <g id="MCU.ADC"><title>MCU.ADC</title>
+  <path class="w" d="M388 180H330"/>
+  <path class="s" d="M388 180L398 167H422V193H398Z"/>
+  <path class="a" d="M422 180H466"/>
+  <text class="n" x="408" y="184.5" text-anchor="middle">AD</text>
+</g>
+  <text x="344" y="135" text-anchor="start"><tspan class="id">MCU</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+  <text class="pin" x="340" y="171" text-anchor="start">ADC</text>
+</g>
+<g id="net-FB"><title>FB</title>
+  <path class="w" d="M110 180V80M0 180H140"/>
+  <path class="w" d="M110 80H140"/>
+  <path class="w" d="M0 180V195"/>
+</g>
+<g id="net-OUT"><title>OUT</title>
+  <path class="w" d="M230 180V80M200 180H330"/>
+  <path class="w" d="M200 80H230"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M140 192H126M126 192V220"/>
+  <path class="w" d="M0 255V270"/>
+</g>
+<path class="s" d="M115 220H137M119 225H133M123 230H129"/>
+<path class="s" d="M-11 270H11M-7 275H7M-3 280H3"/>
+<g id="OP1"><title>OP1</title>
+  <g transform="translate(170 180)"><path class="w" d="M-30 0V-12H-20M-20 12H-30"/><path class="w" d="M24 0H30"/><path class="s" d="M-20 -28V28L24 0ZM-16 -12H-8M-16 12H-8M-12 8V16"/></g>
+  <text x="170" y="143" text-anchor="middle"><tspan class="id">OP1</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+</g>
+<g id="R1"><title>R1</title>
+  <g transform="translate(170 80) rotate(-90) scale(1 -1)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text x="170" y="60" text-anchor="middle"><tspan class="id">R1</tspan><tspan class="v" dx="6">1 MΩ</tspan></text>
+</g>
+<g id="I1"><title>I1</title>
+  <g transform="translate(0 225)"><path class="w" d="M0 -30V-13M0 13V30"/><circle class="s" cy="0" r="13"/><path class="s" d="M-13 0H13"/><path class="si" d="M0 27l-5 -9h10Z"/></g>
+  <text class="id" x="20" y="221" text-anchor="start">I1</text>
+  <text class="v" x="20" y="240" text-anchor="start">1 µA</text>
+  <text class="n" x="20" y="259" text-anchor="start">photodiode</text>
+</g>
+<circle class="dot" cx="110" cy="180" r="3.6"/>
+<circle class="dot" cx="230" cy="180" r="3.6"/>
+<text class="net" x="70" y="171" text-anchor="middle">FB</text>
+<text class="net" x="265" y="171" text-anchor="middle">OUT</text>
+<text class="amp" x="170" y="110" text-anchor="middle">1.00 µA</text>
+<text class="amp" x="-18" y="230" text-anchor="end">1.00 µA</text>
+<text class="amp" x="70" y="195" text-anchor="middle">0.00 V</text>
+<text class="amp" x="265" y="195" text-anchor="middle">1.00 V</text>
+<text class="state" x="430" y="171" text-anchor="start">1241</text>
+</g>
+<g transform="translate(0 286)">
+<path class="grid" d="M54.0 22V288"/><text class="tick" x="54" y="304" text-anchor="middle">0 A</text><path class="grid" d="M166.4 22V288"/><text class="tick" x="166.4" y="304" text-anchor="middle">1 µA</text><path class="grid" d="M278.8 22V288"/><text class="tick" x="278.8" y="304" text-anchor="middle">2 µA</text><path class="grid" d="M391.2 22V288"/><text class="tick" x="391.20000000000005" y="304" text-anchor="middle">3 µA</text><path class="grid" d="M503.6 22V288"/><text class="tick" x="503.6" y="304" text-anchor="middle">4 µA</text><path class="grid" d="M616.0 22V288"/><text class="tick" x="628" y="304" text-anchor="end">5 µA</text><text class="lane t" x="335" y="324" text-anchor="middle">I1 photodiode</text><text class="lane t" x="54" y="18">OUT to GND, voltage</text><path class="grid" d="M54 136H616"/><text class="tick" x="48" y="140" text-anchor="end">0 V</text><path class="grid" d="M54 36H616"/><text class="tick" x="48" y="40" text-anchor="end">3.3 V</text><path class="trace" d="M54 136.00L61.02 134.11L68.05 132.21L75.08 130.32L82.10 128.42L89.13 126.53L96.15 124.64L103.17 122.74L110.20 120.85L117.22 118.95L124.25 117.06L131.28 115.17L138.30 113.27L145.32 111.38L152.35 109.49L159.38 107.59L166.40 105.70L173.43 103.80L180.45 101.91L187.47 100.02L194.50 98.12L201.53 96.23L208.55 94.33L215.57 92.44L222.60 90.55L229.63 88.65L236.65 86.76L243.67 84.86L250.70 82.97L257.73 81.08L264.75 79.18L271.77 77.29L278.80 75.39L285.83 73.50L292.85 71.61L299.88 69.71L306.90 67.82L313.93 65.92L320.95 64.03L327.97 62.14L335.00 60.24L342.03 58.35L349.05 56.46L356.07 54.56L363.10 52.67L370.13 50.77L377.15 48.88L384.17 46.99L391.20 45.09L398.23 43.20L405.25 41.30L412.27 39.41L419.30 37.52L426.33 36.00L433.35 36.00L440.38 36.00L447.40 36.00L454.43 36.00L461.45 36.00L468.47 36.00L475.50 36.00L482.53 36.00L489.55 36.00L496.57 36.00L503.60 36.00L510.63 36.00L517.65 36.00L524.67 36.00L531.70 36.00L538.73 36.00L545.75 36.00L552.77 36.00L559.80 36.00L566.83 36.00L573.85 36.00L580.88 36.00L587.90 36.00L594.93 36.00L601.95 36.00L608.98 36.00L616 36.00"/><text class="lane t" x="54" y="162">FB to GND, voltage</text><path class="grid" d="M54 245.99940732733785H616"/><text class="tick" x="48" y="249.99940732733785" text-anchor="end">0 V</text><path class="grid" d="M54 180H616"/><text class="tick" x="48" y="184" text-anchor="end">3.3 V</text><path class="grid" d="M54 280H616"/><text class="tick" x="48" y="284" text-anchor="end">-1.7 V</text><path class="trace" d="M54 246.00L61.02 246.00L68.05 246.00L75.08 246.00L82.10 246.00L89.13 246.00L96.15 246.00L103.17 246.00L110.20 246.00L117.22 246.00L124.25 246.00L131.28 246.00L138.30 246.00L145.32 246.00L152.35 246.00L159.38 246.00L166.40 246.00L173.43 246.00L180.45 246.00L187.47 246.00L194.50 246.00L201.53 246.00L208.55 246.00L215.57 246.00L222.60 246.00L229.63 246.00L236.65 246.00L243.67 246.00L250.70 246.00L257.73 246.00L264.75 246.00L271.77 246.00L278.80 246.00L285.83 246.00L292.85 246.00L299.88 246.00L306.90 246.00L313.93 246.00L320.95 246.00L327.97 246.00L335.00 246.00L342.03 246.00L349.05 246.00L356.07 246.00L363.10 246.00L370.13 246.00L377.15 246.00L384.17 246.00L391.20 246.00L398.23 246.00L405.25 246.00L412.27 246.00L419.30 246.00L426.33 246.25L433.35 247.50L440.38 248.75L447.40 250.00L454.43 251.25L461.45 252.50L468.47 253.75L475.50 255.00L482.53 256.25L489.55 257.50L496.57 258.75L503.60 260.00L510.63 261.25L517.65 262.50L524.67 263.75L531.70 265.00L538.73 266.25L545.75 267.50L552.77 268.75L559.80 270.00L566.83 271.25L573.85 272.50L580.88 273.75L587.90 275.00L594.93 276.25L601.95 277.50L608.98 278.75L616 280.00"/><path class="now" d="M166.4 22V288"/><circle class="nowdot" cx="166.4" cy="105.69727272818182" r="4.5"/><text class="amp said" x="157.4" y="95.69727272818182" text-anchor="end">1.00 V</text><circle class="nowdot" cx="166.4" cy="245.99960732554186" r="4.5"/><text class="amp said" x="175.4" y="235.99960732554186" text-anchor="start">0.00 V</text>
+</g>
+<path class="grid" d="M24 624H616"/><text class="v" x="384" y="642">1 V</text><text class="id" x="486.4" y="642"></text>
+<text class="n" x="24" y="642">OUT to GND, voltage</text>
+<text class="n" x="24" y="669">Assumed: inputs draw no current; MCU.ADC 12 bit: 0–3.3 V → 0–4095; the inputs of</text>
+<text class="n" x="24" y="688">op-amps and comparators draw no current, and an op-amp follows up to 1 MHz where</text>
+<text class="n" x="24" y="707">it does not amplify; a source of current gives it up to 60 V.</text>
+</svg>

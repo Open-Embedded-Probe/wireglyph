@@ -59,6 +59,7 @@ Coordinates are multiples of 10 px. With `live`, room is kept for the values and
 - One step is compared with two half steps, and made shorter where they differ too much. Where they are close, a better value is estimated from the two.
 - The bent curves of diodes and transistors are matched by Newton's method. Where all goes over at once, as with transistors that drive each other, no small changes lead there. Then the nets are held lightly to the voltages they have, and let go bit by bit until they come to rest (`slide`).
 - There is always a stop where a switch or a pin changes. That time is in the results twice, with the values before and after.
+- Sources that give a sine wave are taken as they are at the time a step ends (`now` in `solve`). A step is at most a sixtieth of the time a wave takes to go round, as the waves are drawn with straight lines between the steps.
 - The output of an op-amp, a comparator or a gate is an unknown of its own, `REF/out`. Its speed goes by the difference of the inputs, and it stops at either end of its range (`zones`). A balance that the least push would upset, as in an oscillator, does not count as a state to begin from (`holdsStill`): such a circuit begins with its capacitors empty.
 - A circuit without `@drive` is solved only once. If it has a slider, its range is solved point by point for the curve (`sweep`).
 

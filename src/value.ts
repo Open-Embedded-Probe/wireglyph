@@ -1,9 +1,12 @@
+import type { Element, Wave } from "./parse.ts";
+
 // Values as people write them: 4.7k, 4k7, 100n, 100nF, 3.3V. Unlike SPICE, M is mega and m is milli.
 const SCALE: Record<string, number> = { p: 1e-12, n: 1e-9, u: 1e-6, "µ": 1e-6, "μ": 1e-6, m: 1e-3, "": 1, k: 1e3, K: 1e3, M: 1e6, Meg: 1e6, G: 1e9 };
 const SHOW: [number, string][] = [[1e9, "G"], [1e6, "M"], [1e3, "k"], [1, ""], [1e-3, "m"], [1e-6, "µ"], [1e-9, "n"], [1e-12, "p"]];
 
 /** The number in SI units, or null when the text is not a value in this unit. */
 export function parseValue(text: string, unit: string): number | null {
+  if (unit === "°C") return /^-?\d+(\.\d+)?°?C$/.test(text) ? parseFloat(text) : null;
   const units = unit === "Ω" ? "Ω|Ω|ohm|R" : unit;
   const m = new RegExp(`^(\\d+(?:\\.\\d+)?|\\.\\d+)(Meg|[pnuµμmkKMG]?)(\\d*)(?:${units})?$`).exec(text);
   if (!m) return null;
@@ -13,16 +16,29 @@ export function parseValue(text: string, unit: string): number | null {
 }
 
 /** An element's value as it stands beside it. */
-export function showOf(kind: string, value: number, ohms: number | null = null, amps: number | null = null, volts: number | null = null): string {
-  if (kind === "VR") return `${ohms === null ? "" : `${showValue(ohms, "Ω")} `}${Math.round(value)} %`;
-  if (kind === "Q") return `hFE ${showValue(value, "")}`;
-  return ({ M: "Vth ", LED: "Vf ", D: "Vz ", PC: "CTR " }[kind] ?? "") + showValue(value, UNIT[kind]!) + (ohms === null ? "" : ` ${showValue(ohms, "Ω")}`) + (amps === null ? "" : ` (${showValue(amps, "A")})`) + (volts === null ? "" : ` (${showValue(volts, "V")})`);
+export function showOf(e: Valued, value: number): string {
+  const { kind, ohms, amps, volts } = e, own = showTurn(e, value);
+  if (kind === "VR") return `${showValue(ohms!, "Ω")} ${own}`;
+  if (kind === "Q") return `hFE ${own}`;
+  if (kind === "NTC" || kind === "LDR") return `${showValue(Number(ohmsAt(e, value).toPrecision(3)), "Ω")} (${own})`;
+  if (e.wave) { const w = waveAt(e, value), unit = UNIT[kind]!; return `${w.middle ? `${showValue(w.middle, unit)} ` : ""}±${showValue(w.top, unit)} ${showValue(w.hz, "Hz")}`; }
+  return (({ M: "Vth ", LED: "Vf ", D: "Vz ", PC: "CTR " } as Record<string, string>)[kind] ?? "") + own + (ohms === null ? "" : ` ${showValue(ohms, "Ω")}`) + (amps === null ? "" : ` (${showValue(amps, "A")})`) + (volts === null ? "" : ` (${showValue(volts, "V")})`);
 }
-export const UNIT: Record<string, string | undefined> = { R: "Ω", C: "F", L: "H", LED: "V", D: "V", Q: "", M: "V", LOAD: "A", VR: "%", REG: "V", PC: "%" };
+export const UNIT: Record<string, string | undefined> = { R: "Ω", C: "F", L: "H", LED: "V", D: "V", Q: "", M: "V", LOAD: "A", VR: "%", REG: "V", PC: "%", V: "V", I: "A", NTC: "°C", LDR: "lx", F: "A" };
+type Valued = Pick<Element, "kind" | "value" | "ohms" | "amps" | "volts" | "wave" | "turn" | "beta">;
+/** What a slider changes of it. */
+export const showTurn = (e: Valued, value: number): string => (e.kind === "VR" ? `${Math.round(value)} %` : (e.wave && !e.turn ? "±" : "") + showValue(value, e.turn ?? UNIT[e.kind]!));
+/** A sine wave as it is with this value in the place of what a slider changes of it. */
+export const waveAt = (e: Valued, value: number): Wave => (e.turn === "Hz" ? { ...e.wave!, hz: value } : { ...e.wave!, top: value });
+/** The resistance of a thermistor at this temperature in °C, or of a light sensor at so many lux. */
+export const ohmsAt = (e: Valued, value: number): number => e.ohms! * (e.kind === "NTC" ? Math.exp(e.beta! * (1 / (value + 273.15) - 1 / 298.15)) : (value / LUX) ** -GAMMA);
+/** The light its resistance is given at, and how steeply that goes with it. */
+export const LUX = 10, GAMMA = 0.7;
 
-/** How the values of a slider lie side by side: `of` a value to its place, and back from there. By how many times `from` they are, as a power of ten; the turn of a potentiometer as it is. */
-export const scaleOf = (kind: string, from: number, to: number): { long: number; of: (value: number) => number; at: (place: number) => number } =>
-  kind === "VR" ? { long: to - from, of: (v) => v - from, at: (x) => from + x } : { long: Math.log10(to / from), of: (v) => Math.log10(v / from), at: (x) => from * 10 ** x };
+/** How the values of a slider lie side by side: `of` a value to its place, and back from there. By how many times `from` they are, as a power of ten; what goes evenly, or from nothing, as it is. */
+export const isEven = (e: Valued): boolean => e.kind === "VR" || e.kind === "NTC" || ((e.kind === "V" || e.kind === "I") && e.turn !== "Hz");
+export const scaleOf = (e: Valued, from: number, to: number): { long: number; of: (value: number) => number; at: (place: number) => number } =>
+  isEven(e) ? { long: to - from, of: (v) => v - from, at: (x) => from + x } : { long: Math.log10(to / from), of: (v) => Math.log10(v / from), at: (x) => from * 10 ** x };
 
 /** What the output of a chip goes between. */
 export const showRails = (low: number, high: number): string => (low === 0 ? showValue(high, "V") : low === -high ? `±${showValue(high, "V")}` : `${showValue(low, "V")}–${showValue(high, "V")}`);
@@ -33,6 +49,8 @@ export const showLimits = (max: { A?: number; V?: number; W?: number; high?: num
 export function showValue(value: number, unit: string): string {
   if (value === 0) return `0 ${unit}`.trim();
   if (value < 0) return "-" + showValue(-value, unit);
+  if (unit === "°C" || unit === "lx") return `${Number(value.toPrecision(3))} ${unit}`;
+  if (unit === "F" && value >= 0.9999e-3 && value < 0.0999) return `${Number((value * 1e6).toPrecision(4))} µF`; // as it stands on them
   const [scale, prefix] = SHOW.find(([s]) => value >= s * 0.9999999) ?? SHOW.at(-1)!;
   return `${Number((value / scale).toPrecision(4))} ${prefix}${unit}`.trim();
 }

@@ -38,7 +38,22 @@ function symbol(e: Placed["el"], of: Symbols, m: Moment, lies: boolean): string[
     case "VR": return [path(s, of === "iec" ? "M-9 -30H9V30H-9Z" : "M0 -30L9 -25L-9 -15L9 -5L-9 5L9 15L-9 25L0 30"), path(lead, `M30 0H${of === "iec" ? 18 : 13}`), `<path class="${si}" d="M${of === "iec" ? 9.5 : 4} 0l10 -5v10Z"/>`];
     // a box with a word in it, which is written over it and not turned with it
     case "LOAD": return [path(lead, lies ? "M0 -30V-25M0 25V30" : "M0 -30V-16M0 16V30"), path(e.assumed ? "a load" : "s load", lies ? "M-16 -25H16V25H-16Z" : "M-25 -16H25V16H-25Z")];
-    case "C": return [path(lead, "M0 -30V-4M0 4V30"), path(s, "M-14 -4H14M-14 4H14")];
+    case "C": return e.form !== "polar" ? [path(lead, "M0 -30V-4M0 4V30"), path(s, "M-14 -4H14M-14 4H14")]
+      : [path(lead, "M0 -30V-4M0 4V30"), path(s, of === "iec" ? "M-14 -4H14M-14 4H14" : "M-14 -4H14M-14 8Q0 0 14 8"), path(s, "M5 -11H12M8.5 -14.5V-7.5")];
+    // a wave lies the same way whichever way its symbol is turned
+    case "V": case "I": {
+      if (e.form === "battery") return [path(lead, "M0 -30V-4M0 4V30"), path(s, `M-14 -4H14M5 -11H12M8.5 -14.5V-7.5`), `<path class="${si}" d="M-7 2.5H7V6H-7Z"/>`];
+      const wave = e.wave ? [path(s, lies ? "M0 -8C-7 -8 -7 0 0 0S7 8 0 8" : "M-8 0C-8 -7 0 -7 0 0S8 7 8 0")] : [], round = `<circle class="${s}" cy="0" r="13"/>`, inside = of === "iec" || !!e.wave;
+      if (e.kind === "V") return [path(lead, of === "iec" && !e.wave ? "M0 -30V30" : "M0 -30V-13M0 13V30"), round, ...wave, path(s, inside ? "M5 -21H12M8.5 -24.5V-17.5" : `M-3.5 -6H3.5M0 -9.5V-2.5${lies ? "M0 3V10" : "M-3.5 6.5H3.5"}`)];
+      const tip = `<path class="${si}" d="${inside ? "M0 27l-5 -9h10Z" : "M0 9l-5 -9h10Z"}"/>`; // the way a positive current goes
+      return [path(lead, "M0 -30V-13M0 13V30"), round, ...wave, ...(e.wave ? [] : [path(s, of === "iec" ? "M-13 0H13" : "M0 -9V0")]), tip];
+    }
+    case "NTC": case "LDR": case "F": {
+      const box = e.kind === "F" ? [path(lead, "M0 -30V30"), path(s, "M-7 -20H7V20H-7Z")] : [path(s, of === "iec" ? "M-9 -30H9V30H-9Z" : "M0 -30L9 -25L-9 -15L9 -5L-9 5L9 15L-9 25L0 30")];
+      if (e.kind === "NTC") box.push(path(s, "M-14 24V17L14 -20"));
+      if (e.kind === "LDR") box.push(path(s, "M-28 -11L-18 -4M-28 2L-18 9"), `<path class="${si}" d="M-12 0l-7 -.8l3.7 -5.3zM-12 13l-7 -.8l3.7 -5.3z"/>`);
+      return box;
+    }
     case "L": return [path(lead, "M0 -30V-24M0 24V30"), path(s, "M0 -24a8 8 0 0 1 0 16a8 8 0 0 1 0 16a8 8 0 0 1 0 16")];
     case "Q": return [...round(-8, 21), path("w", "M-30 0H-12"), path(s + off, "M-12 -14V14M-12 -7L0 -18V-30M-12 7L0 18V30"), `<path class="${si}${off}" d="${e.p ? "M-9.6 9.2L-6.2 18L-.5 11.8Z" : "M-.5 17.5L-9.1 15L-3.7 9.2Z"}"/>`];
     case "M": return [...(lies ? round(3, 27) : round(-8, 21)), path("w", "M-30 0H-17"), path(s + off, "M-17 -13V13M-11 -17V-7M-11 -4V4M-11 7V17M-11 -12H0V-30M-11 12H0V30M0 12V0H-11"), `<path class="${si}${off}" d="${e.p ? "M-1 0L-8 -4V4Z" : "M-10.5 0L-3.5 -4V4Z"}"/>`,
@@ -49,7 +64,7 @@ function symbol(e: Placed["el"], of: Symbols, m: Moment, lies: boolean): string[
       ? [path(lead, "M0 -30V-13M0 13V30"), path(s, m.on.has(e.ref) ? "M0 13V-13" : "M0 13L-12 -13"), path("a as", `M${m.on.has(e.ref) ? 0 : -6} 0H-22`), path(s, "M-23 -7H-28V7H-23M-28 0H-23")]
       : [path(lead, "M0 -30V-18M0 18V30"), path(s, m.on.has(e.ref) ? "M-4 -20V20M-4 0H-18M-18 -8V8" : "M-14 -20V20M-14 0H-28M-28 -8V8"), `<circle class="${s}" cy="-14" r="4"/><circle class="${s}" cy="14" r="4"/>`];
     case "LED": case "D": {
-      const body = [path(lead, "M0 -30V-9M0 9V30"), path(s, `M-11 -9H11L0 9Z${e.kind === "LED" || e.value === null ? "M-11 9H11" : of === "iec" ? "M-11 9H11V3" : "M-15 14L-11 9H11L15 4"}`), ...(of === "iec" ? [path(lead, "M0 -9V9")] : [])];
+      const body = [path(lead, "M0 -30V-9M0 9V30"), path(s, `M-11 -9H11L0 9Z${e.form === "schottky" ? "M-7 14H-11V9H11V4H7" : e.kind === "LED" || e.value === null ? "M-11 9H11" : of === "iec" ? "M-11 9H11V3" : "M-15 14L-11 9H11L15 4"}`), ...(of === "iec" ? [path(lead, "M0 -9V9")] : [])];
       if (e.kind === "LED") body.push(path(s, "M-15 -3L-25 4M-15 6L-25 13"), `<path class="${si}" d="M-28 6l7 -.8l-3.7 -5.3zM-28 15l7 -.8l-3.7 -5.3z"/>`);
       return body;
     }

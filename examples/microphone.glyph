@@ -1,0 +1,39 @@
+title マイクの小さな信号を増幅して読む
+power VDD 3.3
+V1   MIC GND  ±20mV 1kHz  "マイク"
+C1   MIC P    1u
+R1   VDD P    100k
+R2   P   GND  100k
+OP1  OUT P    FB  3.3V
+R3   OUT FB   47k
+R4   FB  G    1k
+C2   G   GND  10u
+part MCU 3.3V
+pin MCU.ADC  OUT  analog
+
+@drive
+  time 4m
+
+@show
+  slider V1 1mV..50mV
+  slider R3 1k..220k
+  wave MIC P OUT
+  measure swing MIC
+  measure swing OUT
+  measure high OUT
+  measure low OUT
+  note "マイクの信号は数 mV から数十 mV で、0 V をはさんで上下します。マイコンは 0 V より下の電圧を読めないので、大きくするだけでなく、真ん中を 1.65 V まで持ち上げます。"
+  note "R1 と R2 が、P を電源の半分の 1.65 V にします。C1 は止まった電圧を通さず、揺れだけを P に伝えます。"
+  note "揺れは OP1 で (R3 + R4) ÷ R4 倍、ここでは 48 倍になります。C2 があるので、動かない 1.65 V は 1 倍のままです。C2 がないと、1.65 V まで 48 倍しようとして、OUT は 3.3 V に張りつきます。"
+  note "V1 か R3 を大きくしすぎると、OUT が 0 V と 3.3 V で頭打ちになります。波の上下が平らになると音が割れ、元の形には戻せません。"
+
+@style
+  lang ja
+
+@text en
+  title Amplifying the small signal of a microphone
+  V1 "microphone"
+  note "The signal of a microphone is a few to a few tens of millivolts, and goes up and down around 0 V. An MCU cannot read voltages under 0 V, so the signal is not only made larger: its middle is lifted to 1.65 V too."
+  note "R1 and R2 hold P at half the supply, 1.65 V. C1 keeps back a voltage that stands still and passes only what swings on to P."
+  note "OP1 makes the swing (R3 + R4) / R4 times as large, here 48 times. Because of C2 the 1.65 V, which do not move, are only passed on as they are. Without C2 they would be made 48 times as large too, and OUT would stay at 3.3 V."
+  note "With V1 or R3 too large, OUT gets no further than 0 V and 3.3 V. Once the wave is flat at the top and at the bottom the sound is distorted, and its shape cannot be brought back."

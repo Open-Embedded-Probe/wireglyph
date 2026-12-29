@@ -1,0 +1,31 @@
+title オペアンプを使う 2 次のフィルター
+V1   IN  GND  ±1V 10kHz
+R1   IN  X    10k
+R2   X   P    10k
+C1   X   OUT  2.2n
+C2   P   GND  1n
+OP1  OUT P    OUT  ±5V
+
+@drive
+  time 400u
+
+@show
+  slider V1 1kHz..100kHz
+  slider R1 R2 1k..100k
+  wave IN OUT
+  measure swing IN 200u..400u
+  measure swing OUT 200u..400u
+  note "抵抗とコンデンサーを 2 組にして、速い信号をより強く弱めるローパスフィルターです。C1 の先を OUT につなぐのが特徴で、サレンキー型と呼びます。"
+  note "境目の周波数は 1 ÷ (2π × √(R1 × R2 × C1 × C2)) で、ここでは約 10.7 kHz です。それより遅い信号は、ほとんど小さくなりません。10 倍速い信号は、およそ 100 分の 1 になります。RC が 1 組だけなら 10 分の 1 です。"
+  note "OP1 の出力で送り出すので、OUT の先に何をつないでも、境目の周波数はほとんど変わりません。"
+  note "マイコンで波を読む時は、読む回数の半分より速い成分を先に取り除きます。そうしないと、遅い波に化けて読めてしまいます。"
+
+@style
+  lang ja
+
+@text en
+  title A filter of the second order with an op-amp
+  note "A low-pass filter with two resistors and two capacitors, which holds back fast signals more. What is special is that C1 goes to OUT. It is called a Sallen-Key filter."
+  note "The frequency where that begins is 1 / (2π × √(R1 × R2 × C1 × C2)), here about 10.7 kHz. Slower signals hardly become smaller. One ten times as fast comes out at about a hundredth; with a single R and C it would be a tenth."
+  note "OP1 drives the output, so whatever is joined to OUT hardly moves that frequency."
+  note "Before an MCU reads a wave, whatever is faster than half as often as it reads has to be taken out. Otherwise it is read as a slow wave that is not there."

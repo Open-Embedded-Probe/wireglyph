@@ -1,0 +1,34 @@
+title コイン電池で無線を使う
+BAT1  CELL GND  3V          "CR2032"
+R1    CELL VB   30 assumed  "電池の内部抵抗"
+C1    VB   GND  100u
+SW1   VB   TX               "送信の間だけ"
+LOAD1 TX   GND  20mA 3V     "無線"
+
+@drive
+  time 40m
+  SW1 on 5m..8m 20m..23m
+
+@show
+  slider R1 10..200
+  slider C1 1u..1m
+  slider LOAD1 1m..100m
+  toggle C1
+  wave VB R1 LOAD1
+  measure low VB min 2.4
+  note "コイン電池の中には抵抗があり、電流を流すと電圧が下がります。新しい CR2032 で 10〜30 Ω ほどですが、使って減ってきた時や寒い時は 100 Ω を超えます。"
+  note "無線は、送信する数ミリ秒の間だけ大きな電流を使います。電池だけでは VB が大きく下がり、マイコンが止まることがあります。"
+  note "C1 を付けると、送信の間は C1 が電流を出し、電池は休みの間に少しずつ C1 を充電します。R1 を 100 Ω 以上にして、C1 の大きさを変えてみてください。"
+
+@style
+  lang ja
+
+@text en
+  title A radio on a coin cell
+  BAT1 "CR2032"
+  R1 "inside the cell"
+  SW1 "while it sends"
+  LOAD1 "radio"
+  note "There is a resistance inside a coin cell, and its voltage falls when a current is taken. In a fresh CR2032 it is about 10 to 30 Ω, but over 100 Ω once the cell is nearly used up, or in the cold."
+  note "A radio needs a large current only for the few milliseconds in which it sends. With the cell alone VB falls far, and the MCU may stop."
+  note "With C1, the current comes from C1 while the radio sends, and the cell charges C1 bit by bit in between. Set R1 to 100 Ω or more and try other sizes of C1."

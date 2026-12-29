@@ -10,7 +10,7 @@ export function clash(l: Layout): string | null {
     for (const w of l.wires) if (over(box, { x1: Math.min(w.x1, w.x2) - 1, x2: Math.max(w.x1, w.x2) + 1, y1: Math.min(w.y1, w.y2) - 1, y2: Math.max(w.y1, w.y2) + 1 })) return `${a.text} over a wire of ${w.net}`;
     for (const e of l.elements) {
       // what is wide in an upright LED, switch or load begins under its lead
-      const body = bodyOf(e), parts = e.vertical && ["LED", "SW", "LOAD"].includes(e.el.kind) ? [{ ...body, y1: e.y - 22 }, { ...body, x1: e.x - 14, x2: e.x + 14 }] : [body];
+      const body = bodyOf(e), parts = e.vertical && ["LED", "SW", "LOAD", "LDR"].includes(e.el.kind) ? [{ ...body, y1: e.y - 22 }, { ...body, x1: e.x - 14, x2: e.x + 14 }] : [body];
       if (parts.some((b) => over(box, b))) return `${a.text} over ${e.el.ref}`;
     }
   }

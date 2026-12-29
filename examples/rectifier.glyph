@@ -1,0 +1,35 @@
+title 交流から直流を作る
+V1    AC   GND  ±9V 50Hz 1  "トランス"
+D1    AC   VIN
+C1    VIN  GND  1000u polar
+REG1  VOUT VIN  5V drop 1V
+C2    VOUT GND  10u
+LOAD1 VOUT GND  50mA 5V
+
+@drive
+  time 100m
+
+@show
+  slider C1 100u..4.7m
+  slider LOAD1 5m..200m
+  wave AC VIN VOUT D1
+  zoom 50m..90m "落ち着いた後"
+  at 77m "落ち着いた後"
+  measure swing VIN 50m..90m
+  measure swing VOUT 50m..90m
+  note "コンセントの電圧をトランスで下げた交流は、1 秒に 50 回（または 60 回）、プラスとマイナスを行き来します。D1 はプラスの時だけ電流を通します。"
+  note "通った電流が C1 を充電し、次に D1 が通すまでの間は、C1 が電流を出し続けます。その間 VIN は少しずつ下がるので、波が残ります。REG1 が、それを 5 V にそろえます。"
+  note "D1 に電流が流れるのは、AC が VIN を超える短い間だけです。その分、流れる時の電流は LOAD1 の 50 mA よりずっと大きくなります。電源を入れた直後は、空の C1 を充電するためにさらに大きくなります。"
+  note "C1 を小さくするか LOAD1 を増やすと、VIN の谷が 6 V を切り、VOUT にも波が出ます。"
+
+@style
+  lang ja
+
+@text en
+  title Making direct current of alternating current
+  V1 "transformer"
+  zoom "settled"
+  note "The mains, brought down by a transformer, goes from plus to minus and back 50 (or 60) times a second. D1 lets a current through only while it is plus."
+  note "That current charges C1, and until D1 lets the next one through, C1 gives what is needed. VIN falls a little in that time, so a ripple is left. REG1 makes an even 5 V of it."
+  note "D1 carries a current only for the short time in which AC is over VIN. That current is therefore much larger than the 50 mA of LOAD1. Right after switching on it is larger still, as C1 is empty."
+  note "With a smaller C1 or more current in LOAD1 the lowest points of VIN come under 6 V, and the ripple shows on VOUT too."

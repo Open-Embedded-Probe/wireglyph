@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="722" height="193" viewBox="-58 115 722 193" role="img" lang="ja">
+<title>交流から直流を作る</title>
+<desc>V1 ±9 V 50 Hz トランス: AC - GND; D1: AC - VIN; C1 1000 µF: VIN - GND; REG1 5 V: VOUT - VIN - GND; C2 10 µF: VOUT - GND; LOAD1 50 mA (5 V): VOUT - GND</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env{stroke:#6a7280}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env{stroke:#93a0b3}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="-58" y="115" width="722" height="193"/>
+<g id="net-AC"><title>AC</title>
+  <path class="w" d="M0 180H50"/>
+  <path class="w" d="M0 180V195"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M290 210V224"/>
+  <path class="w" d="M0 255V270"/>
+  <path class="w" d="M160 255V270"/>
+  <path class="w" d="M400 255V270"/>
+  <path class="w" d="M510 255V270"/>
+</g>
+<g id="net-VIN"><title>VIN</title>
+  <path class="w" d="M110 180H260"/>
+  <path class="w" d="M160 180V195"/>
+</g>
+<g id="net-VOUT"><title>VOUT</title>
+  <path class="w" d="M320 180H510"/>
+  <path class="w" d="M400 180V195"/>
+  <path class="w" d="M510 180V195"/>
+</g>
+<path class="s" d="M-11 270H11M-7 275H7M-3 280H3"/>
+<path class="s" d="M279 224H301M283 229H297M287 234H293"/>
+<path class="s" d="M149 270H171M153 275H167M157 280H163"/>
+<path class="s" d="M389 270H411M393 275H407M397 280H403"/>
+<path class="s" d="M499 270H521M503 275H517M507 280H513"/>
+<g id="D1"><title>D1</title>
+  <g transform="translate(80 180) rotate(-90)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-11 9H11"/><path class="w" d="M0 -9V9"/></g>
+  <text class="id" x="80" y="160" text-anchor="middle">D1</text>
+</g>
+<g id="V1"><title>V1</title>
+  <g transform="translate(0 225)"><path class="w" d="M0 -30V-13M0 13V30"/><circle class="s" cy="0" r="13"/><path class="s" d="M-8 0C-8 -7 0 -7 0 0S8 7 8 0"/><path class="s" d="M5 -21H12M8.5 -24.5V-17.5"/></g>
+  <text class="id" x="20" y="221" text-anchor="start">V1</text>
+  <text class="v" x="20" y="240" text-anchor="start">±9 V 50 Hz</text>
+  <text class="n" x="20" y="259" text-anchor="start">トランス</text>
+</g>
+<g id="REG1"><title>REG1</title>
+  <g transform="translate(290 180)"><path class="w" d="M-30 0H-22M22 0H30M0 22V30"/><path class="s" d="M-22 -18H22V22H-22Z"/></g>
+  <text class="n" x="290" y="196" text-anchor="middle">REG</text>
+  <text x="290" y="155" text-anchor="middle"><tspan class="id">REG1</tspan><tspan class="v" dx="6">5 V</tspan></text>
+</g>
+<g id="C1"><title>C1</title>
+  <g transform="translate(160 225)"><path class="w" d="M0 -30V-4M0 4V30"/><path class="s" d="M-14 -4H14M-14 4H14"/><path class="s" d="M5 -11H12M8.5 -14.5V-7.5"/></g>
+  <text class="id" x="184" y="221" text-anchor="start">C1</text>
+  <text class="v" x="184" y="240" text-anchor="start">1000 µF</text>
+</g>
+<g id="C2"><title>C2</title>
+  <g transform="translate(400 225)"><path class="w" d="M0 -30V-4M0 4V30"/><path class="s" d="M-14 -4H14M-14 4H14"/></g>
+  <text class="id" x="424" y="221" text-anchor="start">C2</text>
+  <text class="v" x="424" y="240" text-anchor="start">10 µF</text>
+</g>
+<g id="LOAD1"><title>LOAD1</title>
+  <g transform="translate(510 225)"><path class="w" d="M0 -30V-16M0 16V30"/><path class="s load" d="M-25 -16H25V16H-25Z"/></g>
+  <text class="n" x="510" y="229.5" text-anchor="middle">負荷</text>
+  <text class="id" x="542" y="221" text-anchor="start">LOAD1</text>
+  <text class="v" x="542" y="240" text-anchor="start">50 mA (5 V)</text>
+</g>
+<circle class="dot" cx="160" cy="180" r="3.6"/>
+<circle class="dot" cx="400" cy="180" r="3.6"/>
+<text class="net" x="25" y="171" text-anchor="middle">AC</text>
+<text class="net" x="210" y="171" text-anchor="middle">VIN</text>
+<text class="net" x="455" y="171" text-anchor="middle">VOUT</text>
+</svg>

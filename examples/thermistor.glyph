@@ -1,23 +1,23 @@
 title サーミスターで温度を読む
 power VDD 3.3
 R1  VDD ADC  10k
-R2  ADC GND  10k  "サーミスター"
+NTC1 ADC GND 10k  "サーミスター"
 part MCU  3.3V
 pin MCU.ADC  ADC  analog 12bit
 
 @show
-  slider R2 1k..100k
+  slider NTC1 -20C..100C
   slider R1 1k..100k
   wave ADC
   measure high ADC
   note "サーミスターは、温度で抵抗が変わる部品です。この例（25 ℃で 10 kΩ、B 定数 3950）では、0 ℃で約 34 kΩ、50 ℃で約 3.6 kΩ になります。マイコンは抵抗を直接は読めないので、R1 と分けて電圧に変えます。"
-  note "R2 を 34 kΩ から 3.6 kΩ まで動かすと、電圧は約 2.5 V から約 0.9 V まで変わります。R1 を 1 kΩ や 100 kΩ にすると、同じ温度の差でも電圧の変わり方が小さくなります。R1 は、よく使う温度でのサーミスターの抵抗に近い値にします。"
+  note "NTC1 を 0 ℃から 50 ℃まで動かすと、電圧は約 2.5 V から約 0.9 V まで変わります。まっすぐな線にはならないので、マイコンの中で表か式を使って温度に直します。R1 を 1 kΩ や 100 kΩ にすると、同じ温度の差でも電圧の変わり方が小さくなります。R1 は、よく使う温度でのサーミスターの抵抗に近い値にします。"
 
 @style
   lang ja
 
 @text en
   title Reading a temperature with a thermistor
-  R2 "thermistor"
+  NTC1 "thermistor"
   note "The resistance of a thermistor goes with its temperature. The one here (10 kΩ at 25 °C, B constant 3950) has about 34 kΩ at 0 °C and about 3.6 kΩ at 50 °C. An MCU cannot read a resistance itself, so R1 and the thermistor divide the supply into a voltage."
-  note "Move R2 from 34 kΩ to 3.6 kΩ and the voltage goes from about 2.5 V to about 0.9 V. With 1 kΩ or 100 kΩ for R1, the same change in temperature changes the voltage less. Choose R1 close to what the thermistor has at the temperatures that matter."
+  note "Move NTC1 from 0 °C to 50 °C and the voltage goes from about 2.5 V to about 0.9 V. That is no straight line, so the MCU needs a table or a formula to make a temperature of it. With 1 kΩ or 100 kΩ for R1, the same change in temperature changes the voltage less. Choose R1 close to what the thermistor has at the temperatures that matter."

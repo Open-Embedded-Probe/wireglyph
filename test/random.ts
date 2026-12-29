@@ -301,3 +301,17 @@ export function chipTangle(seed: number): string {
   }
   return text.join("\n");
 }
+/** The same circuit with some of its two-ended parts others of the kind: sources, a battery, a sensor, a fuse, a Schottky diode, a capacitor with a + end. */
+export function others(seed: number, text: string): string {
+  const r = numbers(seed + 1e7), of = <T,>(a: T[]) => a[Math.floor(r() * a.length)]!;
+  const values: Record<string, string[]> = {
+    R: ["NTC 10k 40C", "LDR 10k 100lx", "F 500mA", "R", "R", "V 5V"], C: ["C polar", "C polar", "I 1mA", "C"], D: ["D schottky", "D schottky", "D"], L: ["F 1A", "L", "V 1.65V ±1V 1kHz"],
+    LOAD: ["BAT 3V 10", "V ±1V 1kHz", "V 5V", "I 2mA ±1mA 1kHz", "I 20mA", "LDR 5k"], LED: ["LDR 10k", "LED", "LED"], SW: ["F 200mA", "SW", "SW", "NTC 10k"],
+  };
+  return text.split("\n").map((line) => {
+    const m = /^(R|C|D|L|LOAD|LED|SW)(\d\S*) (\S+) (\S+)(.*)$/.exec(line);
+    if (!m || (m[1] === "D" && /^ *\d/.test(m[5]!))) return line; // a Zener diode stays one
+    const [, kind, n, a, b, rest] = m as unknown as [string, string, string, string, string, string], [now, ...own] = of(values[kind]!).split(" "), words = /( (assumed|max [^"]*?))*( "[^"]*")?\s*$/.exec(rest)![0];
+    return now === kind ? `${line.trimEnd().replace(/( assumed| max| "|$)/, (w) => (own.length ? ` ${own.join(" ")}` : "") + w)}` : `${now}${n} ${a} ${b} ${own.join(" ")}${words}`;
+  }).join("\n");
+}

@@ -1,10 +1,10 @@
 // The page that moves: its sliders, and drawing again what they change. Runs in the browser.
 import { layout } from "./layout.ts";
-import { alertsOf, assumedOf, axisOf, joinedOf, momentOf, readersOf, resultsOf, startOf, STRIP, stripOf, timeAt, timeText, wavesOf, windowOf, type Window } from "./moving.ts";
+import { alertsOf, assumedOf, axisOf, joinedOf, momentOf, nice, readersOf, resultsOf, startOf, STRIP, stripOf, timeAt, timeText, wavesOf, windowOf, type Window } from "./moving.ts";
 import { parse } from "./parse.ts";
 import { frame, picture, type RenderOptions, symbolsOf, type Symbols } from "./render.ts";
 import { endOf, isSteady, simulate, sweep, type Run } from "./sim.ts";
-import { scaleOf, showOf } from "./value.ts";
+import { isEven, scaleOf, showOf, showTurn } from "./value.ts";
 import { addLanguages, langFor, langOf, LANGS, WORDS, wordsOf, type Lang, type Words } from "./words.ts";
 
 const { source, options, words } = JSON.parse(document.getElementById("data")!.textContent!) as { source: string; options: RenderOptions; words: Record<Lang, Words> };
@@ -29,12 +29,13 @@ function show(lang: Lang, kept?: Kept): Shown {
     const e = doc.elements.find((x) => x.ref === s.refs[0])!, steps: number[] = [], first = e.value ?? s.from;
     const near = (a: number, b: number) => Math.abs(a - b) <= 1e-6 * Math.max(Math.abs(a), Math.abs(b));
     if (e.kind === "VR") for (let v = Math.ceil(s.from); v <= s.to; v++) steps.push(v);
+    else if (isEven(e)) { const step = nice(s.to - s.from, 60); for (let k = Math.ceil(s.from / step - 1e-6); k * step <= s.to + step * 1e-6; k++) steps.push(Number((k * step).toPrecision(6))); }
     else for (let d = Math.floor(Math.log10(s.from)) - 1; d <= Math.log10(s.to); d++) for (const m of E12) { const v = Number(`${m}e${d}`); if (v >= s.from * 0.9999 && v <= s.to * 1.0001) steps.push(v); }
     for (const v of [s.from, s.to, first]) if (!steps.some((w) => near(w, v))) steps.push(v);
     steps.sort((a, b) => a - b);
     const start = steps.findIndex((v) => near(v, first)), input = range(steps.length - 1);
     input.value = String(start);
-    return { e, refs: s.refs, steps, scale: scaleOf(e.kind, steps[0]!, steps.at(-1)!), start, input, out: el("output"), value: () => steps[Number(input.value)]! };
+    return { e, refs: s.refs, steps, scale: scaleOf(e, steps[0]!, steps.at(-1)!), start, input, out: el("output"), value: () => steps[Number(input.value)]! };
   });
   const toggles = doc.show.toggles.map((t) => ({ ref: t.ref, input: el("input", { type: "checkbox", checked: true }) }));
   const now = range(1000), nowOut = el("output"), when = el("p", { className: "when" }), alerts = el("div", { className: "alerts", role: "status" }), note = el("div", { className: "note" }), table = el("tbody");
@@ -69,7 +70,7 @@ function show(lang: Lang, kept?: Kept): Shown {
   const line = (name: string, input: HTMLInputElement, out: HTMLElement) => { input.setAttribute("aria-label", name); grid.append(el("span", {}, name), input, out); };
   if (!steady) line(L("time"), now, nowOut);
   for (const s of sliders) line(s.refs.join(", ") + (s.e.note ? ` ${s.e.note}` : ""), s.input, s.out);
-  controls.replaceChildren(when, grid, alerts, el("div", { className: "row" }, ...(doc.elements.some((e) => !["C", "L", "LOAD"].includes(e.kind)) ? [el("label", {}, L("symbol") + " ", shape)] : []), ...toggles.map((t) => el("label", {}, t.input, " " + L("fit", t.ref))), ...(sliders.length || toggles.length ? [reset] : []), ...(langs.length > 1 ? [el("label", {}, L("language") + " ", tongue)] : [])), el("table", {}, table), note);
+  controls.replaceChildren(when, grid, alerts, el("div", { className: "row" }, ...(doc.elements.some((e) => !["C", "L", "LOAD", "F"].includes(e.kind) && e.form !== "battery") ? [el("label", {}, L("symbol") + " ", shape)] : []), ...toggles.map((t) => el("label", {}, t.input, " " + L("fit", t.ref))), ...(sliders.length || toggles.length ? [reset] : []), ...(langs.length > 1 ? [el("label", {}, L("language") + " ", tongue)] : [])), el("table", {}, table), note);
 
   const ghost = el("p", { className: "ghosted" }, L(steady ? "curve" : "ghost"));
   note.append(...[...doc.show.notes, ...(readersOf(doc).length && (!steady || sliders.length) ? [L("band")] : []), ...(sliders.length || toggles.length ? [ghost] : []), joinedOf(doc, l), assumedOf(doc)].filter(Boolean).map((s) => (typeof s === "string" ? el("p", {}, s) : s)));
@@ -112,7 +113,7 @@ function show(lang: Lang, kept?: Kept): Shown {
     wave.innerHTML = `<svg width="${W}" height="${height}" viewBox="0 0 ${W} ${height}" role="img">${inner}</svg>`;
   }
   function change(): void {
-    for (const s of sliders) s.out.value = showOf(s.e.kind, s.value(), s.e.kind === "VR" ? null : s.e.ohms);
+    for (const s of sliders) s.out.value = (s.e.kind === "VR" || s.e.wave || s.e.beta ? showTurn : showOf)(s.e, s.value());
     const same = sliders.every((s) => Number(s.input.value) === s.start) && !gone().size;
     try { run = same && first ? first : simulate(doc, values(), gone()); } catch (e) { wave.textContent = L("failed") + (e as Error).message; table.replaceChildren(); return; }
     first ??= run;

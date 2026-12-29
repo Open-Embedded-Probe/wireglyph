@@ -248,7 +248,7 @@ test("what is beyond its rating is told, marked from then on, and nothing else",
   const text = readFileSync("examples/led.glyph", "utf8"), doc = parse(text), l = layout(doc, true).layout!;
   const at = (R1: number) => { const r = simulate(doc, new Map([["R1", R1]])); return { r, ids: oversOf(doc, r).map((o) => o.id) }; };
   assert.deepEqual(at(330).ids, []);
-  assert.deepEqual(at(22).ids, [], "28 mA");
+  assert.deepEqual([27, 22, 18, 15].map((R) => at(R).ids), [[], ["MCU.OUT"], ["MCU.OUT"], ["LED1", "MCU.OUT"]], "the pin of the MCU first");
   const { r, ids } = at(1), marks = (t: number) => momentOf(doc, l, r, t).flows.filter((p) => p.includes("burst")).length;
   assert.deepEqual(ids, ["LED1", "MCU.OUT"]);
   assert.deepEqual([marks(5e-3), marks(15e-3), marks(25e-3)], [0, 2, 2], "it does not heal");

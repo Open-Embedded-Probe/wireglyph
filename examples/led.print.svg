@@ -20,7 +20,7 @@
   <path class="a" d="M-84 180H-136"/>
 </g>
   <text x="-14" y="135" text-anchor="end"><tspan class="id">MCU</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
-  <text class="n" x="-14" y="152" text-anchor="end">端子 最大 30 mA</text>
+  <text class="n" x="-14" y="152" text-anchor="end">端子 最大 25 mA</text>
   <text class="pin" x="-10" y="171" text-anchor="end">OUT</text>
 </g>
 <g id="net-OUT"><title>OUT</title>

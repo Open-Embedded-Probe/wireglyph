@@ -23,7 +23,7 @@
   "loose": "놓음",
   "closed": "닫힘",
   "open": "열림",
-  "volts": "{0} 전압",
+  "volts": "{0}–GND 전압",
   "amps": "{0} 전류",
   "read": "{0} 읽은 값",
   "contact": "{0} 접점",

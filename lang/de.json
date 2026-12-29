@@ -23,7 +23,7 @@
   "loose": "frei",
   "closed": "zu",
   "open": "offen",
-  "volts": "{0}, Spannung",
+  "volts": "{0} gegen GND, Spannung",
   "amps": "{0}, Strom",
   "read": "{0} liest",
   "contact": "{0}, Kontakt",

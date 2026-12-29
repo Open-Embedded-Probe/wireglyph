@@ -23,7 +23,7 @@
   "loose": "livre",
   "closed": "fechado",
   "open": "aberto",
-  "volts": "{0}, tensão",
+  "volts": "{0} – GND, tensão",
   "amps": "{0}, corrente",
   "read": "{0}, leitura",
   "contact": "{0}, contato",

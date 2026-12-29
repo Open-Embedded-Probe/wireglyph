@@ -12,7 +12,7 @@ port OUT
 @show
   slider R1 100..10k
   slider C1 10n..10u
-  wave PWM OUT
+  wave OUT
   zoom 7m..7.5m "細かく見る"
   at 7.03m "細かく見る"
   measure swing OUT 6m..8m max 0.15

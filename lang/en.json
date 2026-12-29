@@ -23,7 +23,7 @@
   "loose": "let go",
   "closed": "closed",
   "open": "open",
-  "volts": "{0}, voltage",
+  "volts": "{0} to GND, voltage",
   "amps": "{0}, current",
   "read": "{0} reads",
   "contact": "{0}, contact",

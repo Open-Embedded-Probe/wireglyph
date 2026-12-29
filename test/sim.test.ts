@@ -2,7 +2,10 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { measure, reads, valueAt } from "../src/measure.ts";
 import { parse } from "../src/parse.ts";
-import { floating, simulate } from "../src/sim.ts";
+import { readFileSync } from "node:fs";
+import { readersOf } from "../src/moving.ts";
+import { floating, pinId, simulate } from "../src/sim.ts";
+import { still } from "../src/still.ts";
 import "../src/languages.ts";
 
 const run = (text: string, values = {}) => { const doc = parse(text); assert.deepEqual(doc.diagnostics, [], text); return { doc, r: simulate(doc, new Map(Object.entries(values))) }; };
@@ -88,4 +91,15 @@ test("what moves is told wrong as a warning", () => {
   const { diagnostics } = parse("R1 A GND 1k\nSW1 A GND\n@drive\nSW2 on 1m..2m\nSW1 on 2m..1m\nR1 on 1m..2m\n@show\nwave B\nslider R1 1k\nmeasure rise Z\nmeasure falls A");
   assert.deepEqual(diagnostics.map((d) => d.line).sort((a, b) => a - b), [4, 5, 6, 8, 9, 10, 11]);
   assert.ok(diagnostics.every((d) => d.severity === "warning"));
+});
+
+test("an open drain reads too, where it is asked for", () => {
+  const text = readFileSync("examples/i2c-bus.glyph", "utf8"), with_ = text.replace("wave SDA SCL", "wave SDA SCL MCU.SDA\n  measure falls MCU.SDA").replace(/@text en[^]*/, "");
+  const doc = parse(with_);
+  assert.deepEqual(doc.diagnostics, []);
+  assert.deepEqual([readersOf(parse(text)).map(pinId), readersOf(doc).map(pinId)], [["SENSOR.SCL"], ["MCU.SDA", "SENSOR.SCL"]]);
+  assert.match(still(with_).svg!, /MCU\.SDA の読み/);
+  // Low from 2, 5.8 and 13.3 us on; the short spike before the reply is too low to be read
+  assert.equal(measure(doc, simulate(doc), doc.show.measures.find((m) => m.what === "falls")!), 3);
+  assert.match(parse("pin A.X N output\nR1 N GND 1k\n@show\nwave A.X").diagnostics[0]!.message, /reads nothing/);
 });

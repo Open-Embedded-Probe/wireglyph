@@ -1,5 +1,5 @@
 import { layout, textWidth } from "./layout.ts";
-import { assumedOf, momentOf, resultsOf, startOf, timeText, wavesOf, windowOf } from "./moving.ts";
+import { assumedOf, momentOf, readersOf, resultsOf, startOf, timeText, wavesOf, windowOf } from "./moving.ts";
 import { parse, type Diagnostic } from "./parse.ts";
 import { esc, frame, picture, type RenderOptions } from "./render.ts";
 import { endOf, floating, simulate } from "./sim.ts";
@@ -43,7 +43,7 @@ export function still(source: string, options: RenderOptions = {}): { svg: strin
     for (const line of lines) { out.push(`<text class="n" x="${m}" y="${y}">${esc(line)}</text>`); y += 19; }
     y += 8;
   }
-  if (doc.pins.some((p) => p.kind === "input")) say(L("band"));
+  if (readersOf(doc).length) say(L("band"));
   say(assumedOf(doc));
   return { svg: frame(doc, l, { x: 0, y: 0, w: W, h: y }, styles(options.theme ?? doc.style.theme ?? "auto", doc.lang, true), out.join("\n")), diagnostics };
 }

@@ -1,6 +1,6 @@
 // The page that moves: its sliders, and drawing again what they change. Runs in the browser.
 import { layout } from "./layout.ts";
-import { assumedOf, momentOf, resultsOf, startOf, timeAt, timeText, wavesOf, windowOf } from "./moving.ts";
+import { assumedOf, momentOf, readersOf, resultsOf, startOf, timeAt, timeText, wavesOf, windowOf } from "./moving.ts";
 import { parse } from "./parse.ts";
 import { frame, picture, type RenderOptions } from "./render.ts";
 import { endOf, simulate, type Run } from "./sim.ts";
@@ -47,7 +47,7 @@ function show(lang: Lang, kept?: Kept): Shown {
   controls.replaceChildren(when, grid, el("div", { className: "row" }, ...(doc.show.zooms.length ? [el("label", {}, L("look") + " ", zoom)] : []), ...(doc.elements.some((e) => e.kind === "R") ? [el("label", {}, L("symbol") + " ", shape)] : []), ...toggles.map((t) => el("label", {}, t.input, " " + L("fit", t.ref))), ...(sliders.length || toggles.length ? [reset] : []), ...(langs.length > 1 ? [el("label", {}, L("language") + " ", tongue)] : [])), el("table", {}, table), note);
 
   const ghost = el("p", { className: "ghosted" }, L("ghost"));
-  note.append(...[...doc.show.notes, ...(doc.pins.some((p) => p.kind === "input") ? [L("band")] : []), ...(sliders.length || toggles.length ? [ghost] : []), assumedOf(doc)].filter(Boolean).map((s) => (typeof s === "string" ? el("p", {}, s) : s)));
+  note.append(...[...doc.show.notes, ...(readersOf(doc).length ? [L("band")] : []), ...(sliders.length || toggles.length ? [ghost] : []), assumedOf(doc)].filter(Boolean).map((s) => (typeof s === "string" ? el("p", {}, s) : s)));
 
   const values = () => new Map(sliders.flatMap((s) => s.refs.map((ref) => [ref, s.value()] as const))), gone = () => new Set(toggles.filter((t) => !t.input.checked).map((t) => t.ref));
   const view = () => windowOf(doc, zoom.value ? Number(zoom.value) : undefined);

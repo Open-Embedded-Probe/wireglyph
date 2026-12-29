@@ -24,6 +24,12 @@ export function startOf(doc: Doc): number {
 const head = (x: number, y: number, dx: number, dy: number) => { const p = (a: number, b: number) => `${x + dx * a - dy * b} ${y + dy * a + dx * b}`; return `<path class="head" d="M${p(-4, -7)}L${p(-4, 7)}L${p(7, 0)}Z"/>`; };
 const flow = (d: string) => `<path class="flow" d="${d}"/>`;
 
+/** The pins whose reading is shown: the inputs, and what else is asked for by its name. */
+export const readersOf = (doc: Doc): Doc["pins"] => {
+  const asked = new Set([...doc.show.waves.map((w) => w.name), ...doc.show.measures.map((m) => m.of)]);
+  return doc.pins.filter((p) => p.kind === "input" || (p.kind === "open-drain" && asked.has(pinId(p))));
+};
+
 /** The circuit at the time t. */
 export function momentOf(doc: Doc, l: Layout, run: Run, t: number, values: ReadonlyMap<string, number> = new Map(), gone: ReadonlySet<string> = new Set()): Moment {
   const L = wordsOf(doc), ons = new Set<string>(), offs = new Set<string>();
@@ -119,7 +125,8 @@ export function placeFor(points: [number, number][], x: number, y: number, width
 /** The waves in a width W, with those of `first` behind them where that is another run. */
 export function wavesOf(doc: Doc, run: Run, first: Run, t: number, { a, b }: Window, W: number): { inner: string; height: number } {
   const L = wordsOf(doc), same = run === first, timeUnit = timeUnitOf(endOf(doc));
-  const names = doc.show.waves.length ? doc.show.waves.map((w) => w.name) : [...new Set(doc.elements.flatMap((e) => e.nets).filter((n) => n !== GND && !doc.power.has(n) && !n.startsWith("_")))];
+  const asked = doc.show.waves.map((w) => w.name).filter((n) => !doc.pins.some((p) => pinId(p) === n)), readers = readersOf(doc);
+  const names = asked.length ? asked : [...new Set(doc.elements.flatMap((e) => e.nets).filter((n) => n !== GND && !doc.power.has(n) && !n.startsWith("_")))];
   const X1 = W - 12, X = (s: number) => X0 + ((X1 - X0) * (s - a)) / (b - a), out: string[] = [], dots: string[] = [];
   const nowX = Number(X(t).toFixed(2)), tall = names.length < 2 ? 160 : names.length < 3 ? 120 : 90;
   let y = 6;
@@ -147,7 +154,7 @@ export function wavesOf(doc: Doc, run: Run, first: Run, t: number, { a, b }: Win
     title(volts ? L("volts", name) : L("amps", name), "t");
     const top = y + 6, low = top + tall - 20, Y = (v: number) => low - ((low - top) * (v - lo)) / (hi - lo), at = valueAt(run, ys(run), t);
     const mark = (v: number, s: string) => out.push(`<path class="grid" d="M${X0} ${Y(v)}H${X1}"/>`, tick(X0 - 6, Y(v) + 4, s));
-    if (volts && doc.pins.some((p) => p.kind === "input" && p.net === name)) {
+    if (volts && readers.some((p) => p.net === name)) {
       out.push(`<rect class="band" x="${X0}" y="${Y(MODEL.high * run.vdd)}" width="${X1 - X0}" height="${Y(MODEL.low * run.vdd) - Y(MODEL.high * run.vdd)}"/>`);
       if (hi - lo < 1.5 * run.vdd) { mark(MODEL.low * run.vdd, "30 %"); mark(MODEL.high * run.vdd, "70 %"); }
     }
@@ -162,7 +169,7 @@ export function wavesOf(doc: Doc, run: Run, first: Run, t: number, { a, b }: Win
     dots.push(`<circle class="nowdot" cx="${nowX}" cy="${Y(at)}" r="4.5"/>`, `<text class="amp said" x="${nowX + 9 * side}" y="${base}" text-anchor="${side < 0 ? "end" : "start"}">${said}</text>`);
     y = low + 14;
   }
-  for (const p of doc.pins) if (p.kind === "input") digital(L("read", pinId(p)), reads(run, p.net), "High", "Low");
+  for (const p of readers) digital(L("read", pinId(p)), reads(run, p.net), "High", "Low");
   const step = nice((b - a) * timeUnit.by, Math.floor((X1 - X0) / 80)) / timeUnit.by, ticks: string[] = [];
   for (let k = Math.ceil(a / step - 1e-6); k * step <= b * 1.000001; k++) { const x = X(k * step), last = (k + 1) * step > b * 1.000001; ticks.push(`<path class="grid" d="M${x} 22V${y - 6}"/>`, tick(last ? Math.min(x + 14, W) : x, y + 10, tidy(k * step * timeUnit.by) + (last ? " " + timeUnit.name : ""), last && x > X1 - 30 ? "end" : "middle")); }
   return { inner: `${ticks.join("")}${out.join("")}<path class="now" d="M${nowX} 22V${y - 6}"/>${dots.join("")}`, height: y + 16 };

@@ -21,7 +21,7 @@
   <path class="a gate" d="M-77 402H-154"/>
   <path class="s" d="M-61 450H-39M-57 455H-43M-53 460H-47"/>
 </g>
-  <text class="id" x="-14" y="135" text-anchor="end">MCU</text>
+  <text x="-14" y="135" text-anchor="end"><tspan class="id">MCU</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
   <text class="pin" x="-10" y="171" text-anchor="end">SDA</text>
   <text class="n" x="-154" y="213" text-anchor="start">データ</text>
   <text class="pin" x="-10" y="351" text-anchor="end">SCL</text>
@@ -40,7 +40,7 @@
   <path class="s" d="M474 345V375L500 360Z"/>
   <path class="a" d="M500 360H552"/>
 </g>
-  <text class="id" x="430" y="135" text-anchor="start">TEMP</text>
+  <text x="430" y="135" text-anchor="start"><tspan class="id">TEMP</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
   <text class="pin" x="426" y="171" text-anchor="start">SDA</text>
   <text class="n" x="570" y="213" text-anchor="end">返事</text>
   <text class="pin" x="426" y="351" text-anchor="start">SCL</text>
@@ -58,7 +58,7 @@
   <path class="s" d="M474 645V675L500 660Z"/>
   <path class="a" d="M500 660H552"/>
 </g>
-  <text class="id" x="430" y="485" text-anchor="start">RTC</text>
+  <text x="430" y="485" text-anchor="start"><tspan class="id">RTC</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
   <text class="pin" x="426" y="521" text-anchor="start">SDA</text>
   <text class="n" x="570" y="563" text-anchor="end">返事</text>
   <text class="pin" x="426" y="651" text-anchor="start">SCL</text>

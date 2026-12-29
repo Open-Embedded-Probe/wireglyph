@@ -13,11 +13,14 @@ export function parseValue(text: string, unit: string): number | null {
 }
 
 /** An element's value as it stands beside it. */
-export function showOf(kind: string, value: number, ohms: number | null = null): string {
+export function showOf(kind: string, value: number, ohms: number | null = null, amps: number | null = null): string {
   if (kind === "Q") return `hFE ${showValue(value, "")}`;
-  return (kind === "M" ? "Vth " : "") + showValue(value, UNIT[kind]!) + (ohms === null ? "" : ` ${showValue(ohms, "Ω")}`);
+  return ({ M: "Vth ", LED: "Vf " }[kind] ?? "") + showValue(value, UNIT[kind]!) + (ohms === null ? "" : ` ${showValue(ohms, "Ω")}`) + (amps === null ? "" : ` (${showValue(amps, "A")})`);
 }
 export const UNIT: Record<string, string | undefined> = { R: "Ω", C: "F", L: "H", LED: "V", Q: "", M: "V" };
+
+/** What a part can stand, in the order voltage, current, heat. */
+export const showLimits = (max: { A?: number; V?: number; W?: number }): string => (["V", "A", "W"] as const).flatMap((u) => (max[u] === undefined ? [] : [showValue(max[u], u)])).join(", ");
 
 export function showValue(value: number, unit: string): string {
   if (value === 0) return `0 ${unit}`.trim();

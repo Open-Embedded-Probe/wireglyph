@@ -6,8 +6,13 @@ export type Kind = "R" | "C" | "L" | "D" | "LED" | "SW" | "Q" | "M";
 /** `power`: where a part gets its supply or its ground. */
 export type PinKind = "open-drain" | "output" | "input" | "power";
 /** A transistor has three nets: collector, base, emitter; a MOSFET (M) drain, gate, source. `p`: a PNP or a P-channel one.
- *  `ohms`: the resistance of a coil's wire, or of a MOSFET that is on. */
-export type Element = { ref: string; kind: Kind; nets: [string, string, ...string[]]; value: number | null; ohms: number | null; assumed: boolean; p: boolean; note: string; line: number };
+ *  `ohms`: the resistance of a coil's wire, or of a MOSFET that is on. `amps`: the current an LED's voltage is given at.
+ *  `max`: what it can stand. */
+/** The most a part can stand, as its datasheet has it: the current through it, the voltage across it, the heat in it. */
+export type Limits = { A?: number; V?: number; W?: number };
+/** A part with pins: its supply, and the most that each of its pins can stand. */
+export type Part = { volts: number | null; max: Limits; line: number };
+export type Element = { ref: string; kind: Kind; nets: [string, string, ...string[]]; value: number | null; ohms: number | null; amps: number | null; max: Limits; assumed: boolean; p: boolean; note: string; line: number };
 export const isTransistor = (e: Element): boolean => e.kind === "Q" || e.kind === "M";
 /** The two nets its current goes between: of a transistor, not the base or gate. */
 export const endsOf = (e: Element): [string, string] => [e.nets[0], isTransistor(e) ? e.nets[2]! : e.nets[1]];
@@ -24,6 +29,7 @@ export type Doc = {
   power: Map<string, number>;
   elements: Element[];
   pins: Pin[];
+  parts: Map<string, Part>;
   ports: Set<string>;
   hints: Hint[];
   drives: Drive[];
@@ -60,13 +66,23 @@ function tokens(line: string): Token[] | null {
   return out;
 }
 
+/** Values such as 30mA, each with its unit, which is what tells them apart; null where there is none or one is not understood. */
+function limits(texts: string[], units: string): Limits | null {
+  const out: Limits = {};
+  for (const t of texts) {
+    const unit = t.at(-1) as keyof Limits, v = units.includes(unit) ? parseValue(t, unit) : null;
+    if (!v || out[unit] !== undefined) return null;
+    out[unit] = v;
+  }
+  return texts.length ? out : null;
+}
 /** How long what moves goes on. */
 export const endOf = (doc: Doc): number => doc.time ?? 1.25 * Math.max(0, ...[...doc.drives, ...doc.frees].flatMap((d) => d.on.map((r) => r[1])));
 /** The author's words in another language, by what they are for. Zooms, notes and captions go in their order. */
 type Words = { line: number; fixed: Partial<Fixed>; title?: string; names: Map<string, { text: string; line: number }>; zoom: string[]; note: string[]; measure: string[] };
 /** Reads the text, with the author's words in the language asked for where they are written in it. A line that cannot be read is told in `diagnostics`; the others still count. */
 export function parse(source: string, lang?: Lang): Doc {
-  const doc: Doc = { title: "", power: new Map(), elements: [], pins: [], ports: new Set(), hints: [], drives: [], frees: [], time: null, show: { sliders: [], toggles: [], waves: [], zooms: [], measures: [], notes: [], at: null }, style: {}, lang: "en", langs: [], words: {}, diagnostics: [] };
+  const doc: Doc = { title: "", power: new Map(), elements: [], pins: [], parts: new Map(), ports: new Set(), hints: [], drives: [], frees: [], time: null, show: { sliders: [], toggles: [], waves: [], zooms: [], measures: [], notes: [], at: null }, style: {}, lang: "en", langs: [], words: {}, diagnostics: [] };
   const names = new Map<string, number>();
   let section = "", words: Words | null = null;
   const texts = new Map<Lang, Words>();
@@ -146,6 +162,11 @@ export function parse(source: string, lang?: Lang): Doc {
     } else if (head === "port") {
       const name = net(w[1]);
       if (name) doc.ports.add(name);
+    } else if (head === "part") {
+      const cut = w.indexOf("max"), own = w.slice(2, cut < 0 ? undefined : cut), max = cut < 0 ? {} : limits(w.slice(cut + 1), "VA"), volts = own[0] === undefined ? null : parseValue(own[0], "V");
+      if (!w[1] || w[1].includes(".") || own.length > 1 || (own.length && !volts) || !max || w.length < 3) return error("a part is PART VOLTS max VALUES, such as part MCU 3.3V max 3.6V 30mA");
+      if (doc.parts.has(w[1])) return error(`${w[1]} is already on line ${doc.parts.get(w[1])!.line}`);
+      doc.parts.set(w[1], { volts, max, line });
     } else if (head === "pin") {
       const m = /^([^.]+)\.([^.]+)$/.exec(w[1] ?? "");
       if (!m) return error("a pin is PART.PIN NET KIND, such as pin MCU.SDA SDA open-drain");
@@ -163,16 +184,24 @@ export function parse(source: string, lang?: Lang): Doc {
       doc.pins.push({ part: m[1]!, name: m[2]!, net: on, kind: w[3] as PinKind, ohms, volts, note: notes[0] ?? "", line });
     } else {
       const kind = PREFIX.find((p) => new RegExp(`^${p}\\d`).test(head));
-      if (!kind) return error(`${head || "this"} is no part: names begin with ${PREFIX.join(", ")} and a number, or the line with title, power, pin or port`);
+      if (!kind) return error(`${head || "this"} is no part: names begin with ${PREFIX.join(", ")} and a number, or the line with title, power, part, pin or port`);
       if (names.has(head)) return error(`${head} is already on line ${names.get(head)}`);
       const count = kind === "Q" || kind === "M" ? 3 : 2, a = net(w[1]), b = net(w[2]), more = count === 3 ? [net(w[3])] : [];
       if (!a || !b || more.includes(null)) return;
       const nets = [a, b, ...(more as string[])] as Element["nets"], twice = nets.find((x, i) => nets.indexOf(x) !== i);
       if (twice) return error(`${count === 2 ? "both" : "two"} ends of ${head} are on ${twice}`);
       const rest = w.slice(count + 1), assumed = rest.includes("assumed"), type = { Q: "pnp", M: "pmos" }[kind as string], p = rest.includes(type ?? " ");
-      const values = rest.filter((t) => t !== "assumed" && t !== type && t !== { Q: "npn", M: "nmos" }[kind as string]);
+      const cut = rest.indexOf("max"), said = (t: string) => ("AVW".includes(t.at(-1)!) && /^[\d.]/.test(t)), top = cut < 0 ? 0 : rest.slice(cut + 1).findIndex((t) => !said(t)), end = cut < 0 ? 0 : top < 0 ? rest.length : cut + 1 + top;
+      const max = cut < 0 ? {} : limits(rest.slice(cut + 1, end), "AVW");
+      if (!max) return error(`max is followed by what ${head} can stand, with units, such as max 30mA`);
+      const values = rest.filter((_, k) => cut < 0 || k < cut || k >= end).filter((t) => t !== "assumed" && t !== type && t !== { Q: "npn", M: "nmos" }[kind as string]);
       const unit = UNIT[kind];
-      let value: number | null = null, ohms: number | null = null;
+      let value: number | null = null, ohms: number | null = null, amps: number | null = null;
+      if (kind === "LED" && values.length === 2) {
+        amps = parseValue(values[1]!, "A");
+        if (!amps) return error(`${values[1]} is not a current in A, at which ${head} has its voltage`);
+        values.pop();
+      }
       if ((kind === "L" || kind === "M") && values.length === 2) {
         ohms = parseValue(values[1]!, "Ω");
         if (ohms === null) return error(`${values[1]} is not a value in Ω`);
@@ -184,10 +213,15 @@ export function parse(source: string, lang?: Lang): Doc {
         if (value === null) return error(`${values[0]} is not a value${unit && ` in ${unit}`}`);
       }
       names.set(head, line);
-      doc.elements.push({ ref: head, kind, nets, value, ohms, assumed, p, note: notes[0] ?? "", line });
+      doc.elements.push({ ref: head, kind, nets, value, ohms, amps, max, assumed, p, note: notes[0] ?? "", line });
     }
   });
 
+  for (const [name, part] of doc.parts) {
+    const own = doc.pins.filter((p) => p.part === name);
+    if (!own.length) doc.diagnostics.push({ line: part.line, severity: "warning", message: `${name} has no pins: passed over` });
+    for (const p of own) if (p.kind !== "power") p.volts ??= part.volts;
+  }
   checkMoving(doc);
   doc.lang = doc.style.lang ?? "en";
   doc.words = texts.get(lang ?? doc.lang)?.fixed ?? {};

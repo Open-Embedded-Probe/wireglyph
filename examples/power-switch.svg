@@ -12,7 +12,7 @@
   <path class="a gate" d="M-77 222H-154"/>
   <path class="s" d="M-61 270H-39M-57 275H-43M-53 280H-47"/>
 </g>
-  <text class="id" x="-14" y="135" text-anchor="end">MCU</text>
+  <text x="-14" y="135" text-anchor="end"><tspan class="id">MCU</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
   <text class="pin" x="-10" y="171" text-anchor="end">EN</text>
   <text class="n" x="-154" y="213" text-anchor="start">オンの指示</text>
 </g>

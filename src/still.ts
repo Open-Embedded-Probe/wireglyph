@@ -1,5 +1,5 @@
 import { layout, textWidth } from "./layout.ts";
-import { assumedOf, momentOf, readersOf, resultsOf, startOf, timeText, wavesOf, windowOf } from "./moving.ts";
+import { alertsOf, assumedOf, momentOf, readersOf, resultsOf, startOf, timeText, wavesOf, windowOf } from "./moving.ts";
 import { parse, type Diagnostic } from "./parse.ts";
 import { esc, frame, picture, type RenderOptions } from "./render.ts";
 import { doubts, endOf, simulate } from "./sim.ts";
@@ -29,9 +29,9 @@ export function still(source: string, options: RenderOptions = {}): { svg: strin
   const L = wordsOf(doc), t = Math.min(startOf(doc), endOf(doc) * (1 - 1e-9)), W = Math.max(640, l.bounds.w), m = 24, out: string[] = [];
   out.push(`<g transform="translate(${(W - l.bounds.w) / 2 - l.bounds.x} ${-l.bounds.y})">\n${picture(doc, l, options, momentOf(doc, l, run, t))}\n</g>`);
   let y = l.bounds.h + 4;
-  const say = (s: string) => { for (const line of wrap(s, W - 2 * m)) { out.push(`<text class="n" x="${m}" y="${y}">${esc(line)}</text>`); y += 19; } };
+  const say = (s: string, cls = "n") => { for (const line of wrap(s, W - 2 * m)) { out.push(`<text class="${cls}" x="${m}" y="${y}">${esc(line)}</text>`); y += 19; } };
   say(L("when", timeText(doc, t)));
-  const waves = wavesOf(doc, run, run, t, windowOf(doc, doc.show.at?.zoom), W - 12);
+  const waves = wavesOf(doc, l, run, run, t, windowOf(doc, doc.show.at?.zoom), W - 12);
   out.push(`<g transform="translate(0 ${y})">\n${waves.inner}\n</g>`);
   y += waves.height + 22;
   // two columns at the right, as far left as their words need
@@ -43,6 +43,7 @@ export function still(source: string, options: RenderOptions = {}): { svg: strin
     for (const line of lines) { out.push(`<text class="n" x="${m}" y="${y}">${esc(line)}</text>`); y += 19; }
     y += 8;
   }
+  for (const s of alertsOf(doc, run)) say(s, "n warn");
   if (readersOf(doc).length) say(L("band"));
   say(assumedOf(doc));
   return { svg: frame(doc, l, { x: 0, y: 0, w: W, h: y }, styles(options.theme ?? doc.style.theme ?? "auto", doc.lang, true), out.join("\n")), diagnostics };

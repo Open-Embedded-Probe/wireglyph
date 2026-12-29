@@ -4,6 +4,8 @@ R1  VDD CS     10k  "起動中も High に保つ"
 R2  SCK SCK_F  33   "揺れを抑える"
 C1  SCK_F GND  30p  assumed "配線の容量"
 R3  VDD MISO   10k  "返事がない間も High に保つ"
+part MCU    3.3V
+part FLASH  3.3V
 pin MCU.CS      CS     output
 pin MCU.SCK     SCK    output
 pin MCU.MOSI    MOSI   output

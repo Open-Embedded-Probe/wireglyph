@@ -8,6 +8,7 @@ R3  V12 GATE       10k
 M1  LOAD GATE V12  pmos 2V 50m
 R4  LOAD GND       24  "負荷"
 C1  GATE V12       1n  assumed "ゲートの容量"
+part MCU  3.3V
 pin MCU.OUT  OUT  output
 
 @drive

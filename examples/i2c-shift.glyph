@@ -6,6 +6,8 @@ R2  VCC SDA5  4.7k
 M1  SDA5 VDD SDA  1.5V 1
 C1  SDA GND   50p  assumed "配線の容量"
 C2  SDA5 GND  50p  assumed "配線の容量"
+part MCU     3.3V
+part SENSOR  5V
 pin MCU.SDA     SDA   open-drain "データ"
 pin SENSOR.SDA  SDA5  open-drain "返事"
 

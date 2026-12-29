@@ -4,6 +4,8 @@ R1  VDD SDA  2.2k
 R2  VDD SCL  2.2k
 C1  SDA GND  100p  assumed "配線の容量"
 C2  SCL GND  100p  assumed "配線の容量"
+part MCU     3.3V
+part SENSOR  3.3V
 pin MCU.SDA     SDA  open-drain "データ"
 pin MCU.SCL     SCL  open-drain "クロック"
 pin SENSOR.SDA  SDA  open-drain "返事"

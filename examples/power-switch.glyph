@@ -4,6 +4,7 @@ R1  VDD GATE       100k  "ふだんはオフに保つ"
 M1  VSENS GATE VDD  pmos 1V 100m
 R2  VSENS GND      330   "センサー"
 C1  VSENS GND      100n
+part MCU  3.3V
 pin MCU.EN  GATE  open-drain "オンの指示"
 
 @drive

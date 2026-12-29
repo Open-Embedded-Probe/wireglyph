@@ -3,7 +3,7 @@ import { showValue } from "./value.ts";
 export { endOf };
 
 /** What the parts are taken to be. The page says these to the reader. */
-export const MODEL = { pinOhms: 50, switchOhms: 1, volts: 3.3, ledVolts: 2, gain: 100, breaks: 40, threshold: 1.5, channelOhms: 0.1, overdrive: 2, low: 0.3, high: 0.7 };
+export const MODEL = { pinOhms: 50, switchOhms: 1, volts: 3.3, ledVolts: 2, ledAmps: 0.02, gain: 100, breaks: 40, threshold: 1.5, channelOhms: 0.1, overdrive: 2, low: 0.3, high: 0.7 };
 const GMIN = 1e-12; // siemens from every net to ground, so that a net left alone still has an answer
 const VT = 0.02585;
 
@@ -66,7 +66,7 @@ export function simulate(doc: Doc, values: Map<string, number> = new Map(), out:
     const b: Branch = { id: e.ref, a: node(e.nets[0]), b: node(e.nets[1]), el: e }, value = values.get(e.ref) ?? e.value;
     if (e.kind === "SW") return { ...b, g: (t) => (isOn(drives.get(e.ref), t) ? 1 / MODEL.switchOhms : 0) };
     if (e.kind === "D") return { ...b, is: 2.52e-9, nvt: 1.752 * VT };
-    if (e.kind === "LED") return { ...b, is: 0.01 / Math.exp((value ?? MODEL.ledVolts) / (2 * VT)), nvt: 2 * VT };
+    if (e.kind === "LED") return { ...b, is: (e.amps ?? MODEL.ledAmps) / Math.exp((value ?? MODEL.ledVolts) / (2 * VT)), nvt: 2 * VT };
     if (!value) throw new Error(`${e.ref} has no value`);
     if (e.ohms) return { ...b, b: node(`${e.ref}/wire`), l: value };
     return e.kind === "R" ? { ...b, g: () => 1 / value } : e.kind === "C" ? { ...b, c: value } : { ...b, l: value };

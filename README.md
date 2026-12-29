@@ -67,15 +67,17 @@ From the first line that begins with `@` on, the text is about what moves, what 
 | `C1 A B 100n` | Capacitor |
 | `L1 A B 100m 70` | Coil. The second value is the resistance of its wire |
 | `D1 A K` | Diode: anode, cathode |
-| `LED1 A K 2` | LED. The value is its voltage when lit |
+| `LED1 A K 2V 20mA` | LED: Vf (forward voltage) from its datasheet, and the current it is given at. Without a current, 20 mA |
 | `SW1 A B` | Switch |
 | `Q1 C B E 100` | Transistor: collector, base, emitter. The value is hFE. Add `pnp` for a PNP |
 | `M1 D G S 1.5V 50m` | MOSFET: drain, gate, source. The values are the threshold and the resistance when on. Add `pmos` for a P-channel one. It can also stand between two nets, with its gate on a supply |
 | `pin MCU.IN NET input` | A pin of a part |
+| `part MCU 3.3V` | The supply voltage of a part with pins. It is shown beside its name |
 
-Two things can follow on the line of an element:
+Three things can follow on the line of an element:
 
 - `"text"`: a short note beside the symbol.
+- `max 30mA`: a maximum rating, with its unit: current (A), voltage across it (V) or heat (W). There can be more than one.
 - `assumed`: not a component you placed but something you assume, such as the capacitance of the wiring. It is drawn dashed.
 
 Values are written like `4.7k`, `4k7`, `100n` or `100nF`. `m` is milli and `M` is mega.
@@ -89,9 +91,15 @@ Values are written like `4.7k`, `4k7`, `100n` or `100nF`. `m` is milli and `M` i
 | `open-drain` | Pulls to GND or lets go |
 | `power` | Where a part takes its supply or its GND. The current it takes is not worked out |
 
-An `output` can be given its resistance and the voltage of its High, as in `pin SENSOR.OUT SIG output 50 5V`. An `open-drain` can be given its resistance when it pulls. A voltage on an `input` or `open-drain` is the one its High and Low are read by.
+The voltage of a `part` sets the High of its `output` pins and the levels its High and Low are read by. To change it for one pin, put a voltage on the `pin` line, as in `pin SENSOR.OUT SIG output 50 5V`, where 50 is the resistance of the output. An `open-drain` can be given its resistance when it pulls.
 
 An `input` or a `power` pin can be directly on a supply or GND, as in `pin SENSOR.AD0 GND input` or `pin SENSOR.VDD VDD power`.
+
+### Maximum ratings
+
+A `max` on a part is shown in the drawing. In a circuit that moves, the part gets a red mark from the moment it goes over, and a sentence says what is over and by how much. `part MCU 3.3V max 3.6V 30mA` gives the most voltage and current for each of its pins.
+
+A voltage is told even if it is over for an instant. A current or heat is not told if it is over for less than 0.5 % of the time in all.
 
 ## What moves: `@drive`
 
@@ -112,7 +120,7 @@ An `input` or a `power` pin can be directly on a supply or GND, as in `pin SENSO
 | `slider R1 1k..100k` | A slider for a value. `slider R1 R2 1k..100k` moves both together |
 | `toggle C1` | Takes a component out and puts it back |
 | `wave BTN R1 MCU.SDA` | Waves: the voltage of a net, the current of an element, the High and Low a pin reads. Without this line, all nets; with no pin named, the readings of all inputs |
-| `zoom 4m..8m "pressed"` | A button that enlarges part of the time |
+| `zoom 4m..8m "pressed"` | A button above the waves that enlarges part of the time |
 | `at 26m "let go"` | The time shown first. The name is that of a `zoom` |
 | `note "TEXT"` | A paragraph of explanation |
 
@@ -175,7 +183,7 @@ One circuit can also say the fixed words its own way. The keys are in [lang/en.j
 
 Components are worked out with simple models, so expect differences from real ones. The assumptions used are also listed on the page and under a `--still` picture.
 
-- Resistors, capacitors and coils must have values in a circuit that moves. The rest have defaults: 50 Ω for an `output` or `open-drain`, 2 V for an LED, hFE 100, and for a MOSFET a threshold of 1.5 V and 0.1 Ω when on.
+- Resistors, capacitors and coils must have values in a circuit that moves. The rest have defaults: 50 Ω for an `output` or `open-drain`, 2 V at 20 mA for an LED, hFE 100, and for a MOSFET a threshold of 1.5 V and 0.1 Ω when on.
 - A closed switch is 1 Ω.
 - An input reads High at 70 % and Low at 30 % of what its net is at when High. In between it keeps its last reading. That voltage is the one given with the pin, else the supply of the pull-up, else that of the output, else the first supply in the text.
 - Transistors and MOSFETs give way and conduct above 40 V.

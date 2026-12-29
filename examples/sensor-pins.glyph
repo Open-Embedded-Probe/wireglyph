@@ -3,6 +3,8 @@ power VDD 3.3
 R1  VDD SDA  4.7k
 R2  VDD SCL  4.7k
 C1  VDD GND  100n  "SENSOR のすぐ近くに置く"
+part MCU     3.3V
+part SENSOR  3.3V
 pin MCU.SDA     SDA  open-drain
 pin MCU.SCL     SCL  open-drain
 pin SENSOR.SDA  SDA  open-drain

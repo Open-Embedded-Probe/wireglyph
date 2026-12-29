@@ -3,6 +3,7 @@ power VDD 3.3
 R1   VDD BTN  10k
 SW1  BTN GND
 C1   BTN GND  100n
+part MCU  3.3V
 pin MCU.IN  BTN  input
 
 @drive

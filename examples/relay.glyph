@@ -4,7 +4,8 @@ R1  OUT BASE       1k
 Q1  COIL BASE GND  100
 L1  VCC COIL       100m 70  "リレーのコイル"
 D1  COIL VCC
-pin MCU.OUT  OUT  output 3.3V
+part MCU  3.3V
+pin MCU.OUT  OUT  output
 
 @drive
   time 40m

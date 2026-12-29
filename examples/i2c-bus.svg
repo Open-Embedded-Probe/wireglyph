@@ -20,7 +20,7 @@
   <path class="a gate" d="M-77 402H-154"/>
   <path class="s" d="M-61 450H-39M-57 455H-43M-53 460H-47"/>
 </g>
-  <text class="id" x="-14" y="135" text-anchor="end">MCU</text>
+  <text x="-14" y="135" text-anchor="end"><tspan class="id">MCU</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
   <text class="pin" x="-10" y="171" text-anchor="end">SDA</text>
   <text class="n" x="-154" y="213" text-anchor="start">データ</text>
   <text class="pin" x="-10" y="351" text-anchor="end">SCL</text>
@@ -39,7 +39,7 @@
   <path class="s" d="M408 345V375L434 360Z"/>
   <path class="a" d="M434 360H486"/>
 </g>
-  <text class="id" x="364" y="135" text-anchor="start">SENSOR</text>
+  <text x="364" y="135" text-anchor="start"><tspan class="id">SENSOR</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
   <text class="pin" x="360" y="171" text-anchor="start">SDA</text>
   <text class="n" x="504" y="213" text-anchor="end">返事</text>
   <text class="pin" x="360" y="351" text-anchor="start">SCL</text>

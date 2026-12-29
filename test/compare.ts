@@ -40,7 +40,7 @@ function netlist(doc: Doc, values: Map<string, number>, out: Set<string>): Netli
       case "SW": lines.push(`Vc${k} c${k} 0 ${source(e.ref, 1)}`, `S${k} ${a} ${q} c${k} 0 SW${k}`); models.push(`.model SW${k} SW(VT=0.5 VH=0 RON=${MODEL.switchOhms} ROFF=1e12)`); break;
       case "D": lines.push(`D${k} ${a} ${q} DM${k}`); models.push(`.model DM${k} D(IS=2.52e-9 N=1.752 RS=0)`); break;
       // ngspice takes no IS under 1e-28: less of it with a source in series comes to the same
-      case "LED": lines.push(`Vl${k} ${a} b${k} ${(v ?? MODEL.ledVolts) - 0.6}`, `D${k} b${k} ${q} DM${k}`); models.push(`.model DM${k} D(IS=${0.01 / Math.exp(0.6 / (2 * VT))} N=2 RS=0)`); break;
+      case "LED": lines.push(`Vl${k} ${a} b${k} ${(v ?? MODEL.ledVolts) - 0.6}`, `D${k} b${k} ${q} DM${k}`); models.push(`.model DM${k} D(IS=${(e.amps ?? MODEL.ledAmps) / Math.exp(0.6 / (2 * VT))} N=2 RS=0)`); break;
       case "Q": lines.push(`Q${k} ${a} ${q} ${s} QM${k}`); models.push(`.model QM${k} ${e.p ? "PNP" : "NPN"}(IS=1e-14 BF=${v ?? MODEL.gain} BR=5)`); gives(); break;
       case "M":
         lines.push(`M${k} ${a} ${q} ${s} ${s} MM${k} W=100u L=100u`, e.p ? `D${k} ${a} ${s} DB` : `D${k} ${s} ${a} DB`);

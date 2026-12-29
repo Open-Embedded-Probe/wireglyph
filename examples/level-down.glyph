@@ -4,7 +4,9 @@ R1  SIG BASE       10k
 Q1  RX BASE GND    200
 R2  VDD RX         4.7k
 C1  RX GND         100p  assumed "配線の容量"
-pin SENSOR.OUT  SIG  output 5V
+part SENSOR  5V
+part MCU     3.3V
+pin SENSOR.OUT  SIG  output
 pin MCU.RX      RX   input
 
 @drive

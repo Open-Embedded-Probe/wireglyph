@@ -32,7 +32,7 @@
   <path class="s" d="M-84 735V765L-58 750Z"/>
   <path class="a" d="M-84 750H-136"/>
 </g>
-  <text class="id" x="-14" y="135" text-anchor="end">MCU</text>
+  <text x="-14" y="135" text-anchor="end"><tspan class="id">MCU</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
   <text class="pin" x="-10" y="171" text-anchor="end">CS1</text>
   <text class="pin" x="-10" y="351" text-anchor="end">MISO</text>
   <text class="pin" x="-10" y="491" text-anchor="end">SCK</text>
@@ -60,7 +60,7 @@
   <path class="s" d="M518 555V585L544 570Z"/>
   <path class="a" d="M544 570H596"/>
 </g>
-  <text class="id" x="474" y="135" text-anchor="start">FLASH</text>
+  <text x="474" y="135" text-anchor="start"><tspan class="id">FLASH</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
   <text class="pin" x="470" y="171" text-anchor="start">CS</text>
   <text class="pin" x="470" y="351" text-anchor="start">DO</text>
   <text class="pin" x="470" y="491" text-anchor="start">CLK</text>
@@ -87,7 +87,7 @@
   <path class="s" d="M518 915V945L544 930Z"/>
   <path class="a" d="M544 930H596"/>
 </g>
-  <text class="id" x="474" y="735" text-anchor="start">SD</text>
+  <text x="474" y="735" text-anchor="start"><tspan class="id">SD</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
   <text class="pin" x="470" y="771" text-anchor="start">DO</text>
   <text class="pin" x="470" y="821" text-anchor="start">CLK</text>
   <text class="pin" x="470" y="871" text-anchor="start">DI</text>

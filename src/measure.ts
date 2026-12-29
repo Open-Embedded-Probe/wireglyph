@@ -1,5 +1,5 @@
-import { GND, type Doc, type Measure } from "./parse.ts";
-import { MODEL, type Run } from "./sim.ts";
+import { endsOf, GND, type Doc, type Limits, type Measure } from "./parse.ts";
+import { MODEL, pinId, type Run } from "./sim.ts";
 
 /** A series' value at a time; at a change, the one just after it. */
 export function valueAt(run: Run, y: number[], t: number): number {
@@ -61,6 +61,37 @@ export function measure(doc: Doc, run: Run, m: Measure): number | null {
       return null;
     }
   }
+}
+/** Something that gets more than it can stand: the most of it there is, and since when it has been too much. */
+export type Over = { id: string; unit: keyof Limits; most: number; limit: number; from: number };
+/** What is beyond its limits. A voltage counts at once; a current or heat, once it was too much for a two-hundredth of the time in all: a short pulse is stood. */
+export function oversOf(doc: Doc, run: Run): Over[] {
+  const out: Over[] = [], volts = (net: string, k: number) => (net === GND ? 0 : run.v.get(net)![k]!);
+  const look = (id: string, unit: keyof Limits, limit: number | undefined, at: (k: number) => number) => {
+    if (limit === undefined) return;
+    let most = 0, long = 0, from: number | null = null;
+    run.t.forEach((t, k) => {
+      const v = Math.abs(at(k));
+      most = Math.max(most, v);
+      if (v <= limit * 1.0001) return;
+      from ??= t;
+      long += (run.t[k + 1] ?? t) - t;
+    });
+    if (from !== null && (unit === "V" || long >= run.end / 200)) out.push({ id, unit, most, limit, from });
+  };
+  for (const e of doc.elements) {
+    const [a, b] = endsOf(e), i = run.i.get(e.ref);
+    if (!i) continue;
+    look(e.ref, "V", e.max.V, (k) => volts(a, k) - volts(b, k));
+    look(e.ref, "A", e.max.A, (k) => i[k]!);
+    look(e.ref, "W", e.max.W, (k) => i[k]! * (volts(a, k) - volts(b, k)));
+  }
+  for (const p of doc.pins) {
+    const max = doc.parts.get(p.part)?.max, i = run.i.get(pinId(p));
+    look(pinId(p), "V", max?.V, (k) => volts(p.net, k));
+    if (i) look(pinId(p), "A", max?.A, (k) => i[k]!);
+  }
+  return out;
 }
 export function holds(m: Measure, got: number | null): boolean | null {
   if (!m.limit) return null;

@@ -26,7 +26,7 @@
   <path class="s" d="M-84 505V535L-58 520Z"/>
   <path class="a" d="M-84 520H-136"/>
 </g>
-  <text class="id" x="-14" y="135" text-anchor="end">MCU</text>
+  <text x="-14" y="135" text-anchor="end"><tspan class="id">MCU</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
   <text class="pin" x="-10" y="171" text-anchor="end">CS</text>
   <text class="pin" x="-10" y="241" text-anchor="end">SCK</text>
   <text class="pin" x="-10" y="441" text-anchor="end">MISO</text>
@@ -53,7 +53,7 @@
   <path class="s" d="M418 505V535L444 520Z"/>
   <path class="a" d="M444 520H496"/>
 </g>
-  <text class="id" x="374" y="135" text-anchor="start">FLASH</text>
+  <text x="374" y="135" text-anchor="start"><tspan class="id">FLASH</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
   <text class="pin" x="370" y="171" text-anchor="start">CS</text>
   <text class="pin" x="370" y="241" text-anchor="start">CLK</text>
   <text class="pin" x="370" y="441" text-anchor="start">DO</text>

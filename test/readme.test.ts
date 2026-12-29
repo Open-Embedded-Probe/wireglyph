@@ -24,8 +24,8 @@ for (const file of ["README.md", "README.ja.md"]) {
   test(`${file}: every line of its tables is understood`, () => {
     const end = "\n## ", connections = text.match(/^## .*/gm)![2]!;
     const elements = lines(`${connections}\n`, "\n### ").filter((l) => /^[A-Z]+1 |^p|^t/.test(l));
-    assert.equal(elements.length, 12);
-    for (const l of elements) assert.deepEqual(parse(l).diagnostics, [], l);
+    assert.equal(elements.length, 13);
+    for (const l of elements) assert.deepEqual(parse(l.startsWith("part") ? `${l}\npin MCU.IN A input` : l).diagnostics, [], l);
     const drives = lines("`@drive`\n", end), shows = lines("`@show`\n", end);
     assert.deepEqual([drives.length, shows.length], [5, 13]);
     for (const l of drives) assert.deepEqual(parse(`${BASE}@drive\n${l}`).diagnostics, [], l);

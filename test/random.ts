@@ -8,7 +8,7 @@ export function circuit(seed: number, shifts: boolean): string {
   const add = (kinds: string[], a: string, b: string) => {
     const kind = of(kinds), ref = kind + (refs.length + 1);
     refs.push(ref);
-    lines.push([ref, ...(r() < 0.5 ? [a, b] : [b, a]), of(["", { R: "4.7k", C: "100n", L: "10u" }[kind] ?? ""]), of(["", "", "assumed"]), of(["", "", '"配線の容量"', '"a longer note"'])].join(" "));
+    lines.push([ref, ...(r() < 0.5 ? [a, b] : [b, a]), of(["", { R: "4.7k", C: "100n", L: "10u", LED: "2V 20mA" }[kind] ?? ""]), of(["", "", "assumed", "max 30mA 250mW"]), of(["", "", '"配線の容量"', '"a longer note"'])].join(" "));
   };
   const pin = (part: string, net: string, kinds: string[]) => pins.push(`pin ${part}.P${pins.length} ${net} ${of(kinds)} ${of(["", "", '"中の信号"'])}`);
   for (let row = 1 + int(seed % 3 === 0 ? 5 : 1); row > 0; row--) {
@@ -45,6 +45,7 @@ export function circuit(seed: number, shifts: boolean): string {
   for (let k = int(2); k > 0; k--) add(["C"], "VDD", "GND");
   for (const part of ["MCU", "SENSOR", "THIRD", "FOURTH", "MODULE"]) if (r() < 0.2) for (let k = 1 + int(3); k > 0; k--) pin(part, of(["VDD", "GND", "VBUS"]), ["power", "power", "input"]);
   lines.push(...pins);
+  for (const part of new Set(pins.map((p) => p.split(/[ .]/)[1]!))) { const as = of(["", " 3.3V", " 3.3V max 3.6V 30mA", " max 30mA"]); if (as) lines.push(`part ${part}${as}`); }
   if (shifts) lines.push("@layout", ...refs.map((x) => `${x} shift ${int(61) - 30},${int(21) - 10}`));
   return lines.join("\n");
 }

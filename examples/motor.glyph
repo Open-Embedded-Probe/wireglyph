@@ -5,7 +5,8 @@ R2  GATE GND       100k  "起動中はオフに保つ"
 M1  DRV GATE GND   1.5V 50m
 L1  VM DRV         1m 10  "モーターの巻線"
 D1  DRV VM
-pin MCU.OUT  OUT  output 3.3V
+part MCU  3.3V
+pin MCU.OUT  OUT  output
 
 @drive
   time 3m

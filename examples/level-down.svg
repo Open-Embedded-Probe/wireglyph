@@ -11,7 +11,7 @@
   <path class="s" d="M-84 165V195L-58 180Z"/>
   <path class="a" d="M-84 180H-136"/>
 </g>
-  <text class="id" x="-14" y="135" text-anchor="end">SENSOR</text>
+  <text x="-14" y="135" text-anchor="end"><tspan class="id">SENSOR</tspan><tspan class="v" dx="6">5 V</tspan></text>
   <text class="pin" x="-10" y="171" text-anchor="end">OUT</text>
 </g>
 <g id="MCU"><title>MCU</title>
@@ -20,7 +20,7 @@
   <path class="s" d="M588 95V125L614 110Z"/>
   <path class="a" d="M614 110H666"/>
 </g>
-  <text class="id" x="544" y="65" text-anchor="start">MCU</text>
+  <text x="544" y="65" text-anchor="start"><tspan class="id">MCU</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
   <text class="pin" x="540" y="101" text-anchor="start">RX</text>
 </g>
 <g id="net-SIG"><title>SIG</title>

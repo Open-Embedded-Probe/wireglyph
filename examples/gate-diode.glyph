@@ -5,7 +5,8 @@ D1  GATE OUT
 C1  GATE GND  2n  assumed "ゲートの容量"
 M1  DRV GATE GND  1.5V 50m
 R2  VM DRV    50  "負荷"
-pin MCU.OUT  OUT  output 5V
+part MCU  5V
+pin MCU.OUT  OUT  output
 
 @drive
   time 40u

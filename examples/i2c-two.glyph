@@ -4,6 +4,9 @@ R1  VDD SDA  4.7k
 R2  VDD SCL  4.7k
 C1  SDA GND  100p  assumed "配線の容量"
 C2  SCL GND  100p  assumed "配線の容量"
+part MCU   3.3V
+part TEMP  3.3V
+part RTC   3.3V
 pin MCU.SDA   SDA  open-drain "データ"
 pin MCU.SCL   SCL  open-drain "クロック"
 pin TEMP.SDA  SDA  open-drain "返事"

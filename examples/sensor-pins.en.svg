@@ -20,7 +20,7 @@
   <path class="a gate" d="M-77 402H-154"/>
   <path class="s" d="M-61 450H-39M-57 455H-43M-53 460H-47"/>
 </g>
-  <text class="id" x="-14" y="135" text-anchor="end">MCU</text>
+  <text x="-14" y="135" text-anchor="end"><tspan class="id">MCU</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
   <text class="pin" x="-10" y="171" text-anchor="end">SDA</text>
   <text class="pin" x="-10" y="351" text-anchor="end">SCL</text>
 </g>
@@ -42,7 +42,7 @@
   <path class="s" d="M238 415V445L264 430Z"/>
   <path class="a" d="M264 430H400"/>
 </g>
-  <text class="id" x="194" y="135" text-anchor="start">SENSOR</text>
+  <text x="194" y="135" text-anchor="start"><tspan class="id">SENSOR</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
   <text class="pin" x="190" y="171" text-anchor="start">SDA</text>
   <text class="pin" x="190" y="351" text-anchor="start">SCL</text>
   <text class="pin" x="190" y="421" text-anchor="start">AD0</text>

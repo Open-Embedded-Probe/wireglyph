@@ -1,5 +1,5 @@
 import { endsOf, GND, isTransistor, type Diagnostic, type Doc, type Element, type Pin } from "./parse.ts";
-import { showOf, showValue } from "./value.ts";
+import { showLimits, showOf, showValue } from "./value.ts";
 import { connectionsHold } from "./check.ts";
 import { wordsOf } from "./words.ts";
 
@@ -106,10 +106,10 @@ function place(doc: Doc, diagnostics: Diagnostic[], live: boolean): Layout {
   for (const [key, cls, room] of [["on", "state", 40], ["off", "state", 40], ["closed", "n", 56], ["open", "n", 56]] as const)
     if (live && doc.words[key] !== undefined && textWidth(L(key), cls) > room) warn(0, `"${L(key)}" is long for the word ${key}: it may lie over something`);
   const assumedText = (e: Element) => {
-    if (!e.assumed) return e.note;
-    return (e.note ? L("assumedNote", e.note) : L("assumed"));
+    const most = showLimits(e.max);
+    return [!e.assumed ? e.note : e.note ? L("assumedNote", e.note) : L("assumed"), most && L("rated", most)].filter(Boolean).join(" / ");
   };
-  const valueText = (e: Element) => (e.value === null ? "" : showOf(e.kind, e.value, e.ohms));
+  const valueText = (e: Element) => (e.value === null ? "" : showOf(e.kind, e.value, e.ohms, e.amps));
 
   const labelsOf = (e: Element, x: number, y: number, vertical: boolean): Label[] => {
     const v = valueText(e), note = assumedText(e), [dx, dy] = shiftOf.get(e.ref + ".label") ?? [0, 0];
@@ -171,9 +171,11 @@ function place(doc: Doc, diagnostics: Diagnostic[], live: boolean): Layout {
   };
   const box = (id: string, pins: { pin: Pin; y: number; via?: { x: number; y: number } }[], edge: number, dir: 1 | -1): Box => {
     const inner = (p: Pin) => (p.kind === "power" ? 20 + textWidth(p.name, "pin") : p.kind === "open-drain" ? 77 : 84 + (live && p.note ? 40 : 0)), part = pins[0]!.pin.part;
-    const width = Math.max(170, textWidth(part, "id") + 60, ...pins.map(({ pin: p }) => inner(p) + textWidth(p.note, "n") + 30));
+    const about = doc.parts.get(part), supply = about?.volts ? showValue(about.volts, "V") : "", rated = about && showLimits(about.max) ? L("ratedPins", showLimits(about.max)) : "";
+    const width = Math.max(170, textWidth(part, "id") + (supply ? 6 + textWidth(supply, "v") : 0) + 60, textWidth(rated, "n") + 50, ...pins.map(({ pin: p }) => inner(p) + textWidth(p.note, "n") + 30));
     const inward = dir < 0 ? "end" : "start", outward = dir < 0 ? "start" : "end", top = pins[0]!.y - PAD, end = pins.at(-1)!;
-    const labels: Label[] = [{ cls: "id", x: edge + dir * 14, y: top + 25, text: part, anchor: inward }];
+    const labels: Label[] = [{ cls: "id", x: edge + dir * 14, y: top + 25, text: part, anchor: inward, ...(supply && { after: { cls: "v", text: supply } }) }];
+    if (rated) labels.push({ cls: "n", x: edge + dir * 14, y: top + 42, text: rated, anchor: inward });
     const placed = pins.map(({ pin: p, y, via }): BoxPin => {
       const od = p.kind === "open-drain", up = p.kind === "power" ? 5 : -9; // with no line inside, its name is beside the end of the one outside
       labels.push({ cls: "pin", x: edge + dir * 10, y: y + up, text: p.name, anchor: inward });
@@ -272,8 +274,11 @@ function place(doc: Doc, diagnostics: Diagnostic[], live: boolean): Layout {
     let seriesEnd = 0; // where the last element in series ends
     if (ends.left) pinAt(ends.left, 0);
     let past = 0; // where what goes round it ends
+    let wide = 0; // how far its words reach beyond it
     row.forEach(({ net, via }, k) => {
       const shown = !net.startsWith("_"), need = shown ? textWidth(net, "net") + 24 : 0;
+      const before = wide;
+      wide = 0;
       const points: number[] = []; // where the net's line has something on it
       const startX = via ? seriesEnd : 0, lo = via || ends.left ? startX : null;
       if (via || ends.left) points.push(startX);
@@ -340,6 +345,7 @@ function place(doc: Doc, diagnostics: Diagnostic[], live: boolean): Layout {
           wire(other, x2, from, x2, y, i === beside.length - 1 ? e : undefined); wire(other, cx + HALF, y, x2, y, e);
           out.dots.push({ x: x1, y: from }, { x: x2, y: from });
         });
+        wide = half - HALF;
         at = cx + half; seriesEnd = cx + HALF; past = cx + Math.max(HALF, round); gap = 50;
         if (note) down = cx + note;
       } else if (upper) {
@@ -373,9 +379,10 @@ function place(doc: Doc, diagnostics: Diagnostic[], live: boolean): Layout {
       }
       if (shown) {
         const tapped = new Set(out.elements.filter((e) => e.vertical && e.el.nets.includes(net)).map((e) => e.x));
-        const gaps = xs.slice(1).map((x, i) => ({ a: xs[i]!, b: x })).filter((g) => g.b - g.a >= need - 12);
+        // between two points, clear of the words of what is in series at either end
+        const gaps = xs.slice(1).map((x, i) => ({ a: xs[i]!, b: x, from: xs[i]! + (via && xs[i] === startX ? before : 0), to: x - (next && x === hi ? wide : 0) })).filter((g) => g.to - g.from >= need - 12);
         const g = gaps.find((g) => tapped.has(g.a) && tapped.has(g.b)) ?? gaps.sort((p, q) => q.b - q.a - (p.b - p.a))[0];
-        out.netLabels.push(g ? { cls: "net", x: (g.a + g.b) / 2, y: RAIL - 9, text: net, anchor: "middle" } : { cls: "net", x: xs.at(-1)! + 12, y: RAIL + 5, text: net, anchor: "start" });
+        out.netLabels.push(g ? { cls: "net", x: Math.max(g.from + need / 2 - 12, Math.min(g.to - need / 2 + 12, (g.a + g.b) / 2)), y: RAIL - 9, text: net, anchor: "middle" } : { cls: "net", x: xs.at(-1)! + 12, y: RAIL + 5, text: net, anchor: "start" });
         if (!g) at = Math.max(at, labelBox(out.netLabels.at(-1)!).x2);
       }
     });

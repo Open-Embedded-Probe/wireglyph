@@ -10,7 +10,7 @@
   <path class="s" d="M268 165V195L294 180Z"/>
   <path class="a" d="M294 180H346"/>
 </g>
-  <text class="id" x="224" y="135" text-anchor="start">MCU</text>
+  <text x="224" y="135" text-anchor="start"><tspan class="id">MCU</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
   <text class="pin" x="220" y="171" text-anchor="start">IN</text>
 </g>
 <g id="net-VDD"><title>VDD</title>

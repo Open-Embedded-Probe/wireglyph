@@ -1,6 +1,6 @@
 // The page that moves: its sliders, and drawing again what they change. Runs in the browser.
 import { layout } from "./layout.ts";
-import { assumedOf, momentOf, readersOf, resultsOf, startOf, timeAt, timeText, wavesOf, windowOf } from "./moving.ts";
+import { alertsOf, assumedOf, momentOf, readersOf, resultsOf, startOf, timeAt, timeText, wavesOf, windowOf } from "./moving.ts";
 import { parse } from "./parse.ts";
 import { frame, picture, type RenderOptions } from "./render.ts";
 import { endOf, simulate, type Run } from "./sim.ts";
@@ -14,7 +14,7 @@ const range = (max: number) => el("input", { type: "range", min: "0", max: Strin
 
 // sliders go through the values parts are sold in
 const E12 = [1, 1.2, 1.5, 1.8, 2.2, 2.7, 3.3, 3.9, 4.7, 5.6, 6.8, 8.2];
-const sch = document.getElementById("sch")!, wave = document.getElementById("wave")!, controls = document.getElementById("controls")!;
+const sch = document.getElementById("sch")!, wave = document.getElementById("wave")!, views = document.getElementById("views")!, controls = document.getElementById("controls")!;
 
 /** What a reader has set: it stays when the language changes. */
 type Kept = { sliders: string[]; toggles: boolean[]; now: string; zoom: string; shape: string };
@@ -35,8 +35,13 @@ function show(lang: Lang, kept?: Kept): Shown {
     return { e, refs: s.refs, steps, start, input, out: el("output"), value: () => steps[Number(input.value)]! };
   });
   const toggles = doc.show.toggles.map((t) => ({ ref: t.ref, input: el("input", { type: "checkbox", checked: true }) }));
-  const now = range(1000), nowOut = el("output"), when = el("p", { className: "when" }), note = el("div", { className: "note" }), table = el("tbody");
-  const zoom = el("select", {}, new Option(L("all"), ""), ...doc.show.zooms.map((z, k) => new Option(z.name, String(k))));
+  const now = range(1000), nowOut = el("output"), when = el("p", { className: "when" }), alerts = el("div", { className: "alerts", role: "status" }), note = el("div", { className: "note" }), table = el("tbody");
+  // which part of the time is seen: buttons right over the waves, for they are what changes
+  let zoom = "";
+  const looks = doc.show.zooms.length ? [["", L("all")], ...doc.show.zooms.map((z, k) => [String(k), z.name])].map(([k, name]) => { const b = el("button", { type: "button", value: k! }, name!); b.addEventListener("click", () => { look(k!); drawNow(); }); return b; }) : [];
+  const look = (k: string) => { zoom = k; for (const b of looks) b.setAttribute("aria-pressed", String(b.value === k)); };
+  views.setAttribute("aria-label", L("look"));
+  views.replaceChildren(...looks);
   const shape = el("select", {}, new Option(L("zigzag"), "zigzag"), new Option(L("box"), "box"));
   shape.value = options.resistor ?? doc.style.resistor ?? "zigzag";
   const tongue = el("select", { className: "tongue" }, ...langs.map((k) => new Option(WORDS[k]!.self, k, false, k === lang)));
@@ -44,13 +49,13 @@ function show(lang: Lang, kept?: Kept): Shown {
   const line = (name: string, input: HTMLInputElement, out: HTMLElement) => { input.setAttribute("aria-label", name); grid.append(el("span", {}, name), input, out); };
   line(L("time"), now, nowOut);
   for (const s of sliders) line(s.refs.join(", ") + (s.e.note ? ` ${s.e.note}` : ""), s.input, s.out);
-  controls.replaceChildren(when, grid, el("div", { className: "row" }, ...(doc.show.zooms.length ? [el("label", {}, L("look") + " ", zoom)] : []), ...(doc.elements.some((e) => e.kind === "R") ? [el("label", {}, L("symbol") + " ", shape)] : []), ...toggles.map((t) => el("label", {}, t.input, " " + L("fit", t.ref))), ...(sliders.length || toggles.length ? [reset] : []), ...(langs.length > 1 ? [el("label", {}, L("language") + " ", tongue)] : [])), el("table", {}, table), note);
+  controls.replaceChildren(when, grid, alerts, el("div", { className: "row" }, ...(doc.elements.some((e) => e.kind === "R") ? [el("label", {}, L("symbol") + " ", shape)] : []), ...toggles.map((t) => el("label", {}, t.input, " " + L("fit", t.ref))), ...(sliders.length || toggles.length ? [reset] : []), ...(langs.length > 1 ? [el("label", {}, L("language") + " ", tongue)] : [])), el("table", {}, table), note);
 
   const ghost = el("p", { className: "ghosted" }, L("ghost"));
   note.append(...[...doc.show.notes, ...(readersOf(doc).length ? [L("band")] : []), ...(sliders.length || toggles.length ? [ghost] : []), assumedOf(doc)].filter(Boolean).map((s) => (typeof s === "string" ? el("p", {}, s) : s)));
 
   const values = () => new Map(sliders.flatMap((s) => s.refs.map((ref) => [ref, s.value()] as const))), gone = () => new Set(toggles.filter((t) => !t.input.checked).map((t) => t.ref));
-  const view = () => windowOf(doc, zoom.value ? Number(zoom.value) : undefined);
+  const view = () => windowOf(doc, zoom ? Number(zoom) : undefined);
   let run: Run, first: Run;
 
   function drawNow(): void {
@@ -60,7 +65,7 @@ function show(lang: Lang, kept?: Kept): Shown {
     sch.innerHTML = frame(doc, l, l.bounds, "", picture(doc, l, { ...options, resistor: shape.value as "box" }, momentOf(doc, l, run, t, values(), gone())));
     // never larger than it was made, and never so small that its words cannot be read
     Object.assign(sch.querySelector("svg")!.style, { maxWidth: `${l.bounds.w}px`, minWidth: `${Math.min(l.bounds.w, 560)}px` });
-    const { inner, height } = wavesOf(doc, run, first, t, v, W);
+    const { inner, height } = wavesOf(doc, l, run, first, t, v, W);
     wave.innerHTML = `<svg width="${W}" height="${height}" viewBox="0 0 ${W} ${height}" role="img">${inner}</svg>`;
   }
   function change(): void {
@@ -70,24 +75,26 @@ function show(lang: Lang, kept?: Kept): Shown {
     first ??= run;
     ghost.classList.toggle("none", run === first); // not told on paper where there is no such line
     table.replaceChildren(...resultsOf(doc, run).map((r) => el("tr", {}, ...r.map((s) => el("td", {}, s)))));
+    // told only when it changes, for it is read aloud
+    const told = alertsOf(doc, run);
+    if (told.join() !== [...alerts.children].map((p) => p.textContent).join()) alerts.replaceChildren(...told.map((s) => el("p", {}, s)));
     drawNow();
   }
   function go(t: number): void { const { a, b } = view(); now.value = String(Math.max(0, Math.min(1000, (1000 * (t - a)) / (b - a)))); }
   if (kept) {
     sliders.forEach((s, k) => { s.input.value = kept.sliders[k]!; });
     toggles.forEach((t, k) => { t.input.checked = kept.toggles[k]!; });
-    now.value = kept.now; zoom.value = kept.zoom; shape.value = kept.shape;
+    now.value = kept.now; look(kept.zoom); shape.value = kept.shape;
     first = simulate(doc);
   } else {
-    zoom.value = String(doc.show.at?.zoom ?? "");
+    look(String(doc.show.at?.zoom ?? ""));
     go(startOf(doc));
   }
   now.addEventListener("input", drawNow);
-  zoom.addEventListener("input", drawNow);
   shape.addEventListener("input", drawNow);
   for (const s of [...sliders, ...toggles]) s.input.addEventListener("input", change);
   reset.addEventListener("click", () => { for (const s of sliders) s.input.value = String(s.start); for (const t of toggles) t.input.checked = true; change(); });
-  const state = (): Kept => ({ sliders: sliders.map((s) => s.input.value), toggles: toggles.map((t) => t.input.checked), now: now.value, zoom: zoom.value, shape: shape.value });
+  const state = (): Kept => ({ sliders: sliders.map((s) => s.input.value), toggles: toggles.map((t) => t.input.checked), now: now.value, zoom, shape: shape.value });
   tongue.addEventListener("input", () => { shown = show(tongue.value as Lang, state()); controls.querySelector<HTMLElement>(".tongue")!.focus(); });
   change();
   return { point: (e) => { go(timeAt(e.clientX - wave.getBoundingClientRect().left, wave.clientWidth, view())); drawNow(); }, draw: drawNow };

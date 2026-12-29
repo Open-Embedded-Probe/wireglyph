@@ -10,7 +10,7 @@
   <path class="s" d="M-84 165V195L-58 180Z"/>
   <path class="a" d="M-84 180H-136"/>
 </g>
-  <text class="id" x="-14" y="135" text-anchor="end">MCU</text>
+  <text x="-14" y="135" text-anchor="end"><tspan class="id">MCU</tspan><tspan class="v" dx="6">5 V</tspan></text>
   <text class="pin" x="-10" y="171" text-anchor="end">OUT</text>
 </g>
 <g id="net-OUT"><title>OUT</title>

@@ -4,6 +4,9 @@ R1  VDD CS1   10k  "起動中も High に保つ"
 R2  VDD CS2   10k  "起動中も High に保つ"
 R3  VDD MISO  10k  "返事がない間も High に保つ"
 C1  MISO GND  30p  assumed "配線の容量"
+part MCU    3.3V
+part FLASH  3.3V
+part SD     3.3V
 pin MCU.CS1    CS1   output
 pin MCU.CS2    CS2   output
 pin MCU.SCK    SCK   output

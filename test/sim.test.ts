@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { holds, measure, reads, valueAt, valueBefore } from "../src/measure.ts";
+import { holds, measure, oversOf, reads, valueAt, valueBefore } from "../src/measure.ts";
 import { parse } from "../src/parse.ts";
 import { readFileSync } from "node:fs";
 import { layout } from "../src/layout.ts";
-import { momentOf, readersOf, wavesOf } from "../src/moving.ts";
+import { alertsOf, momentOf, readersOf, wavesOf } from "../src/moving.ts";
 import { doubts, floating, pinId, simulate } from "../src/sim.ts";
 import { still } from "../src/still.ts";
 import "../src/languages.ts";
@@ -34,7 +34,7 @@ test("divider and LED: the currents agree with each other", () => {
   near(r.v.get("A")![0]!, 10 / 3, 1e-6, "5 V over 1k and 2k");
   const led = run("R1 OUT A 330\nLED1 A GND 2V\npin MCU.OUT OUT output 50 3.3V\n@drive\nMCU.OUT on 1m..2m").r, at = (m: Map<string, number[]>, k: string) => valueAt(led, m.get(k)!, 1.5e-3);
   const i = at(led.i, "LED1");
-  near(i, 0.01 * Math.exp((at(led.v, "A") - 2) / 0.0517), 1e-6, "the LED's own curve");
+  near(i, 0.02 * Math.exp((at(led.v, "A") - 2) / 0.0517), 1e-6, "the LED's own curve");
   near(i, (3.3 - at(led.v, "A")) / 380, 1e-6, "through 330 and 50 ohms");
   near(at(led.i, "MCU.OUT"), i, 1e-6, "out of the pin");
   near(valueAt(led, led.i.get("LED1")!, 0.5e-3), 0, 1e-9, "off");
@@ -219,7 +219,7 @@ test("pins named after wave are the only ones whose readings are shown", () => {
 test("a wave that is cut off at a change ends as it was before it", () => {
   const { doc, r } = run("R1 IN OUT 1k\nC1 OUT GND 100n\nport IN\n@drive\nIN on 1m..2m 3m..4m\ntime 5m\n@show\nwave IN");
   assert.deepEqual([valueBefore(r, r.v.get("IN")!, 3e-3), valueAt(r, r.v.get("IN")!, 3e-3)].map((v) => Number(v.toFixed(6))), [0, 3.3]);
-  const d = /class="trace" d="([^"]+)"/.exec(wavesOf(doc, r, r, 2.5e-3, { a: 2.2e-3, b: 3e-3 }, 640).inner)![1]!, ys = d.slice(1).split("L").map((p) => p.split(" ")[1]);
+  const d = /class="trace" d="([^"]+)"/.exec(wavesOf(doc, layout(doc, true).layout!, r, r, 2.5e-3, { a: 2.2e-3, b: 3e-3 }, 640).inner)![1]!, ys = d.slice(1).split("L").map((p) => p.split(" ")[1]);
   assert.equal(new Set(ys).size, 1, d);
 });
 
@@ -231,4 +231,42 @@ test("swing: from the lowest to the highest in the time asked for", () => {
   near(at(100e-9), 3.3 * Math.tanh(1e-4 / (4 * 1050 * 100e-9)), 5e-3);
   // too little and too much are both told
   assert.deepEqual([47e-9, 100e-9, 1e-6, 10e-6].map((C) => holds(m, at(C))), [false, false, true, false]);
+});
+
+test("a part's supply is what its pins go by, but for a pin with a voltage of its own", () => {
+  const doc = parse("part MCU 3.3V max 3.6V 30mA\npart S 5V\npin MCU.A X output 25\npin MCU.B Y input 1.8V\npin S.C Y output\nR1 X Y 1k");
+  assert.deepEqual(doc.diagnostics, []);
+  assert.deepEqual(doc.pins.map((p) => p.volts), [3.3, 1.8, 5]);
+  assert.deepEqual(doc.parts.get("MCU")!.max, { V: 3.6, A: 0.03 });
+  for (const wrong of ["part MCU", "part MCU 3.3V max", "part MCU 3.3V max 3", "part MCU 3.3V max 1W", "part M.X 3V", "LED1 A K max", "LED1 A K max 30", "LED1 A K 2V 3V", "R1 A B 1k max 1A 2A"])
+    assert.equal(parse(wrong).diagnostics.filter((d) => d.severity === "error").length, 1, wrong);
+  const led = parse('LED1 A K 2V 20mA max 30mA 5V assumed "x"').elements[0]!;
+  assert.deepEqual([led.value, led.amps, led.max, led.assumed, led.note], [2, 0.02, { A: 0.03, V: 5 }, true, "x"]);
+});
+
+test("what is beyond its rating is told, marked from then on, and nothing else", () => {
+  const text = readFileSync("examples/led.glyph", "utf8"), doc = parse(text), l = layout(doc, true).layout!;
+  const at = (R1: number) => { const r = simulate(doc, new Map([["R1", R1]])); return { r, ids: oversOf(doc, r).map((o) => o.id) }; };
+  assert.deepEqual(at(330).ids, []);
+  assert.deepEqual(at(22).ids, [], "28 mA");
+  const { r, ids } = at(1), marks = (t: number) => momentOf(doc, l, r, t).flows.filter((p) => p.includes("burst")).length;
+  assert.deepEqual(ids, ["LED1", "MCU.OUT"]);
+  assert.deepEqual([marks(5e-3), marks(15e-3), marks(25e-3)], [0, 2, 2], "it does not heal");
+  assert.match(alertsOf(doc, r)[0]!, /LED1 は 4\d(\.\d)? mA で、最大の 30 mA/);
+});
+
+test("ratings: a voltage counts at once, a short pulse of current does not", () => {
+  const overs = (max: string, on: string) => { const { doc, r } = run(`R1 IN A 10 max ${max}\nR2 A GND 10\nport IN\n@drive\nIN on ${on}\ntime 10m`); return oversOf(doc, r).map((o) => `${o.id} ${o.unit} ${o.most.toFixed(3)}`); };
+  assert.deepEqual(overs("100mA", "1m..2m"), ["R1 A 0.165"]);
+  assert.deepEqual(overs("0.25W", "1m..2m"), ["R1 W 0.272"]);
+  assert.deepEqual(overs("100mA 0.25W", "1m..1.04m"), []);
+  assert.deepEqual(overs("1V", "1m..1.04m"), ["R1 V 1.650"]);
+  assert.deepEqual(overs("0.2A 2V 0.5W", "1m..2m"), []);
+});
+
+test("what is driven stands over the waves in the order it has in the circuit", () => {
+  const doc = parse(readFileSync("examples/i2c-bus.glyph", "utf8")), l = layout(doc, true).layout!, r = simulate(doc);
+  assert.equal(doc.drives[0]!.target, "MCU.SCL");
+  const lanes = [...wavesOf(doc, l, r, r, 1e-5, { a: 0, b: 3e-5 }, 640).inner.matchAll(/class="lane g"[^>]*>([^<]+)/g)].map((m) => m[1]);
+  assert.deepEqual(lanes.slice(0, 3), ["MCU のデータ", "SENSOR の返事", "MCU のクロック"]);
 });

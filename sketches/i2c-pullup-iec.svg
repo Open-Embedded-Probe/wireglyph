@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="330" viewBox="0 0 760 330" role="img">
+<title>I2C のプルアップ</title>
+<desc>SDA は R1 4.7 kΩ で VDD 3.3 V に上げられ、MCU のオープンドレイン出力が GND に引く。配線の容量 100 pF は仮定。</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a{fill:none;stroke-linecap:round;stroke-linejoin:round}.w{stroke-width:1.75}.s{stroke-width:2.1}.a{stroke-width:1.75}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot{fill:#0f766e}.net{fill:#0f766e}.s{stroke:#1d222b}.si{fill:#1d222b}.a{stroke:#6a7280}.id{fill:#1d222b}.v,.n{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot{fill:#5eead4}.net{fill:#5eead4}.s{stroke:#e4e8ef}.si{fill:#e4e8ef}.a{stroke:#93a0b3}.id{fill:#e4e8ef}.v,.n{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" width="100%" height="100%"/>
+<g id="MCU"><title>MCU</title>
+  <linearGradient id="MCU-fill" gradientUnits="userSpaceOnUse" x1="40" y1="0" x2="130" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient>
+  <linearGradient id="MCU-line" gradientUnits="userSpaceOnUse" x1="40" y1="0" x2="130" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient>
+  <path d="M40 110H202a8 8 0 0 1 8 8V292a8 8 0 0 1 -8 8H40" fill="url(#MCU-fill)" stroke="url(#MCU-line)" stroke-width="1.5"/>
+  <text class="id" x="196" y="135" text-anchor="end">MCU</text>
+  <path class="w" d="M210 180H160V206M160 238V270"/>
+  <path class="s" d="M160 206H141M160 238H141M141 200V244M133 204V240"/>
+  <path class="si" d="M157 238l-9 -4.5v9z"/>
+  <path class="a gate" d="M133 222H56"/>
+  <text class="n" x="56" y="213" text-anchor="start">中の信号</text>
+  <path class="s" d="M149 270H171M153 275H167M157 280H163"/>
+  <text class="v pin" x="200" y="171" text-anchor="end">SDA</text>
+</g>
+<g id="SENSOR"><title>SENSOR</title>
+  <linearGradient id="SENSOR-fill" gradientUnits="userSpaceOnUse" x1="720" y1="0" x2="630" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient>
+  <linearGradient id="SENSOR-line" gradientUnits="userSpaceOnUse" x1="720" y1="0" x2="630" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient>
+  <path d="M720 110H558a8 8 0 0 0 -8 8V242a8 8 0 0 0 8 8H720" fill="url(#SENSOR-fill)" stroke="url(#SENSOR-line)" stroke-width="1.5"/>
+  <text class="id" x="564" y="135" text-anchor="start">SENSOR</text>
+  <path class="w" d="M550 180H608"/>
+  <path class="s" d="M608 165V195L634 180Z"/>
+  <path class="a" d="M634 180H686"/>
+  <text class="v pin" x="560" y="171" text-anchor="start">SDA</text>
+</g>
+<path class="w" d="M210 180H550"/>
+<g id="VDD"><title>VDD 3.3 V</title>
+  <path class="s" d="M278 50H302"/>
+  <text x="290" y="40" text-anchor="middle"><tspan class="id">VDD</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+</g>
+<g id="R1"><title>R1 4.7 kΩ</title>
+  <path class="w" d="M290 50V85M290 145V180"/>
+  <path class="s" d="M281 85H299V145H281Z"/>
+  <text class="id" x="310" y="111" text-anchor="start">R1</text>
+  <text class="v" x="310" y="130" text-anchor="start">4.7 kΩ</text>
+</g>
+<g id="C1"><title>C1 100 pF 配線の容量（仮定）</title>
+  <path class="a as" d="M400 180V221M400 229V270"/>
+  <path class="a" d="M386 221H414M386 229H414"/>
+  <path class="a" d="M389 270H411M393 275H407M397 280H403"/>
+  <text class="id" x="424" y="221" text-anchor="start">C1</text>
+  <text class="v" x="424" y="240" text-anchor="start">100 pF</text>
+  <text class="n" x="424" y="259" text-anchor="start">配線の容量（仮定）</text>
+</g>
+<circle class="dot" cx="290" cy="180" r="3.6"/>
+<circle class="dot" cx="400" cy="180" r="3.6"/>
+<text class="net" x="345" y="171" text-anchor="middle">SDA</text>
+</svg>

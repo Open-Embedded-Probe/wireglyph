@@ -1,0 +1,61 @@
+import assert from "node:assert/strict";
+import { readdirSync, readFileSync } from "node:fs";
+import { test } from "node:test";
+import { connectionsHold } from "../src/check.ts";
+import { draw } from "../src/index.ts";
+import { layout } from "../src/layout.ts";
+import { parse } from "../src/parse.ts";
+
+const examples = readdirSync("examples").filter((f) => f.endsWith(".glyph"));
+const laid = (text: string) => { const doc = parse(text), r = layout(doc); return { doc, l: r.layout!, diagnostics: [...doc.diagnostics, ...r.diagnostics] }; };
+
+test("every example is drawn without a word, and as it is kept", () => {
+  for (const f of examples) {
+    const { svg, diagnostics } = draw(readFileSync(`examples/${f}`, "utf8"));
+    assert.deepEqual(diagnostics, [], f);
+    assert.equal(svg, readFileSync(`examples/${f.replace(".glyph", ".svg")}`, "utf8"), `${f}: npm run examples`);
+  }
+});
+
+test("the check notices a drawing that is wrong", () => {
+  const text = readFileSync("examples/i2c-pullup.glyph", "utf8");
+  for (let k = 0; k < laid(text).l.wires.length; k++) {
+    const { doc, l } = laid(text);
+    l.wires.splice(k, 1);
+    assert.equal(connectionsHold(doc, l), false, `without wire ${k}`);
+  }
+  const { doc, l } = laid(text);
+  l.wires.push({ net: "SDA", x1: l.elements[0]!.x, y1: 50, x2: l.elements[0]!.x, y2: 180 });
+  assert.equal(connectionsHold(doc, l), false, "R1 shorted");
+});
+
+test("a shift moves what it names; one too far stops, told", () => {
+  const text = "power VDD 3.3\nR1 VDD SDA 4.7k\nC1 SDA GND 100p\npin MCU.SDA SDA open-drain\npin SENSOR.SDA SDA input\n", x = (t: string) => laid(t).l.elements[0]!.x;
+  assert.equal(x(text + "@layout\nR1 shift 2,0"), x(text) + 20);
+  const far = laid(text + "@layout\nR1 shift 500,0");
+  assert.ok(connectionsHold(far.doc, far.l));
+  assert.deepEqual(far.diagnostics.map((d) => [d.severity, d.line]), [["warning", 7]]);
+  const gone = laid(text + "@layout\nR9 shift 1,0");
+  assert.match(gone.diagnostics[0]!.message, /there is no R9/);
+  assert.ok(gone.l);
+});
+
+test("what cannot be drawn yet is told, not drawn wrong", () => {
+  for (const text of ["R1 A B 1k\nC1 A B 1n", "R1 A B 1k\nR2 B C 1k\nR3 B D 1k", "R1 A GND 1k\nR2 B GND 1k", "pin U.A A input\npin U.B A output", ""]) {
+    const { svg, diagnostics } = draw(text);
+    assert.equal(svg, null, text);
+    assert.equal(diagnostics.at(-1)!.severity, "error");
+  }
+});
+
+test("text cannot become markup", () => {
+  const { svg } = draw('title <script>x</script>\nR1 A GND 1k "<b onload=\'1\'>&"');
+  assert.ok(svg && !/<script|<b /.test(svg));
+});
+
+test("the choice of a resistor's symbol changes only the symbol", () => {
+  const text = readFileSync("examples/button.glyph", "utf8");
+  const a = draw(text, { resistor: "zigzag" }).svg!.split("\n"), b = draw(text, { resistor: "box" }).svg!.split("\n");
+  assert.equal(a.length, b.length);
+  assert.equal(a.filter((s, i) => s !== b[i]).length, 1);
+});

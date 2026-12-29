@@ -1,0 +1,26 @@
+#!/usr/bin/env node
+import { readFileSync, writeFileSync } from "node:fs";
+import { parseArgs } from "node:util";
+import { draw, type RenderOptions } from "./index.ts";
+import { page } from "./page.ts";
+
+const USAGE = "usage: wireglyph FILE.glyph [-o FILE.svg|FILE.html] [--theme auto|light|dark] [--resistor zigzag|box]";
+const pick = <T extends string>(name: string, value: string | undefined, of: readonly T[]): T | undefined => {
+  if (value === undefined || of.includes(value as T)) return value as T | undefined;
+  throw new Error(`--${name} is one of ${of.join(", ")}`);
+};
+try {
+  const { values, positionals } = parseArgs({ allowPositionals: true, options: { output: { type: "string", short: "o" }, theme: { type: "string" }, resistor: { type: "string" } } });
+  const [file, ...more] = positionals;
+  if (!file || more.length) throw new Error(USAGE);
+  const theme = pick("theme", values.theme, ["auto", "light", "dark"] as const), resistor = pick("resistor", values.resistor, ["zigzag", "box"] as const);
+  const options: RenderOptions = { ...(theme && { theme }), ...(resistor && { resistor }) };
+  const { svg, diagnostics } = (values.output?.endsWith(".html") ? page : draw)(readFileSync(file, "utf8"), options);
+  for (const d of diagnostics) console.error(`${file}${d.line ? ":" + d.line : ""}: ${d.severity}: ${d.message}`);
+  if (svg === null) process.exitCode = 1;
+  else if (values.output) writeFileSync(values.output, svg);
+  else process.stdout.write(svg);
+} catch (e) {
+  console.error((e as Error).message);
+  process.exitCode = 2;
+}

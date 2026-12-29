@@ -1,0 +1,6 @@
+title 5 V を 3.3 V に分ける
+R1  SIG ADC  10k
+R2  ADC GND     20k
+C1  ADC GND     100n
+pin SENSOR.OUT  SIG  output
+pin MCU.ADC     ADC     input

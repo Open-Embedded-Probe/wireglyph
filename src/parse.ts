@@ -1,0 +1,218 @@
+import { parseValue } from "./value.ts";
+
+export type Kind = "R" | "C" | "L" | "D" | "LED" | "SW";
+export type PinKind = "open-drain" | "output" | "input";
+export type Element = { ref: string; kind: Kind; nets: [string, string]; value: number | null; assumed: boolean; note: string; line: number };
+export type Pin = { part: string; name: string; net: string; kind: PinKind; ohms: number | null; volts: number | null; note: string; line: number };
+export type Hint = { target: string; label: boolean; side?: "left" | "right"; shift?: [number, number]; line: number };
+/** When something is on: a switch closed, an open drain pulling, an output or a port High. */
+export type Drive = { target: string; on: [number, number][]; bounce: boolean; line: number };
+export type Measure = { what: "rise" | "low" | "falls" | "settle" | "current"; of: string; from?: string; limit?: { kind: "max" | "min" | "is"; value: number }; caption: string; line: number };
+export type Show = { sliders: { ref: string; from: number; to: number; line: number }[]; waves: { name: string; line: number }[]; zooms: { name: string; from: number; to: number }[]; measures: Measure[]; notes: string[] };
+export type Diagnostic = { line: number; severity: "error" | "warning"; message: string };
+export type Doc = {
+  title: string;
+  power: Map<string, number>;
+  elements: Element[];
+  pins: Pin[];
+  ports: Set<string>;
+  hints: Hint[];
+  drives: Drive[];
+  time: number | null;
+  show: Show;
+  style: { resistor?: "zigzag" | "box"; lang?: "ja" | "en"; theme?: "auto" | "light" | "dark" };
+  diagnostics: Diagnostic[];
+};
+
+export const GND = "GND";
+export const UNIT: Partial<Record<Kind, string>> = { R: "Ω", C: "F", L: "H", LED: "V" };
+const PREFIX: Kind[] = ["LED", "SW", "R", "C", "L", "D"];
+const PINS: PinKind[] = ["open-drain", "output", "input"];
+const STYLE = { resistor: ["zigzag", "box"], lang: ["ja", "en"], theme: ["auto", "light", "dark"] } as const;
+const NAME = /^[\p{L}_][\p{L}\p{N}_+-]*$/u;
+
+type Token = { text: string; quoted: boolean };
+function tokens(line: string): Token[] | null {
+  const out: Token[] = [];
+  const re = /\s*(?:#.*$|"([^"]*)"|([^\s"#]+))/y;
+  while (line.slice(re.lastIndex).trim()) {
+    const m = re.exec(line);
+    if (!m) return null;
+    if (m[1] !== undefined) out.push({ text: m[1], quoted: true });
+    else if (m[2] !== undefined) out.push({ text: m[2], quoted: false });
+    else break; // a comment
+  }
+  return out;
+}
+
+/** Reads the text. A line that cannot be read is told in `diagnostics`; the others still count. */
+export function parse(source: string): Doc {
+  const doc: Doc = { title: "", power: new Map(), elements: [], pins: [], ports: new Set(), hints: [], drives: [], time: null, show: { sliders: [], waves: [], zooms: [], measures: [], notes: [] }, style: {}, diagnostics: [] };
+  const names = new Map<string, number>();
+  let section = "";
+
+  source.replace(/^\uFEFF/, "").split(/\r?\n/).forEach((raw, k) => {
+    const line = k + 1;
+    const say = (severity: Diagnostic["severity"], message: string) => { doc.diagnostics.push({ line, severity, message }); };
+    const error = (message: string) => say("error", message);
+    const all = tokens(raw);
+    if (!all) return error("a quote is not closed");
+    if (!all.length) return;
+    const notes = all.filter((t) => t.quoted).map((t) => t.text);
+    const w = all.filter((t) => !t.quoted).map((t) => t.text);
+    const head = w[0] ?? "";
+
+    if (head.startsWith("@")) {
+      section = head.slice(1);
+      if (!["layout", "style", "drive", "show"].includes(section)) say("warning", `unknown section @${section}: passed over`);
+      return;
+    }
+    // what is wrong with the look never stops the circuit from being drawn: warnings only
+    if (section === "layout") {
+      const m = /^([^.]+)(\.label)?$/.exec(head);
+      const shift = /^(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)$/.exec(w[2] ?? "");
+      if (m && w.length === 2 && (w[1] === "left" || w[1] === "right") && !m[2]) doc.hints.push({ target: m[1]!, label: false, side: w[1], line });
+      else if (m && w.length === 3 && w[1] === "shift" && shift) doc.hints.push({ target: m[1]!, label: !!m[2], shift: [Number(shift[1]), Number(shift[2])], line });
+      else say("warning", "a layout line is NAME left|right or NAME[.label] shift X,Y: passed over");
+      return;
+    }
+    if (section === "style") {
+      const allowed = STYLE[head as keyof typeof STYLE] as readonly string[] | undefined;
+      if (!allowed) say("warning", `unknown style ${head}: passed over`);
+      else if (!allowed.includes(w[1] ?? "")) say("warning", `${head} is one of ${allowed.join(", ")}: passed over`);
+      else (doc.style as Record<string, string>)[head] = w[1]!;
+      return;
+    }
+    if (section === "drive") return readDrive(doc, line, w, say);
+    if (section === "show") return readShow(doc, line, w, notes, say);
+    if (section) return;
+
+    const net = (name: string | undefined): string | null => {
+      if (name === "0") return GND;
+      if (name && NAME.test(name)) return name;
+      error(name ? `${name} is not a name for a net` : "a net is missing");
+      return null;
+    };
+    if (head === "title") {
+      doc.title = notes[0] ?? w.slice(1).join(" ");
+    } else if (head === "power") {
+      const name = net(w[1]);
+      const volts = parseValue(w[2] ?? "", "V");
+      if (!name) return;
+      if (name === GND) return error("GND is the 0 V everything is measured from, not a supply");
+      if (volts === null) return error(`power ${name} needs a voltage, such as 3.3`);
+      if (doc.power.has(name)) return error(`${name} is already a supply`);
+      doc.power.set(name, volts);
+    } else if (head === "port") {
+      const name = net(w[1]);
+      if (name) doc.ports.add(name);
+    } else if (head === "pin") {
+      const m = /^([^.]+)\.([^.]+)$/.exec(w[1] ?? "");
+      if (!m) return error("a pin is PART.PIN NET KIND, such as pin MCU.SDA SDA open-drain");
+      const on = net(w[2]);
+      if (!on) return;
+      if (!PINS.includes(w[3] as PinKind)) return error(`a pin's kind is one of ${PINS.join(", ")}`);
+      if (doc.pins.some((p) => p.part === m[1] && p.name === m[2])) return error(`${w[1]} is already there`);
+      let ohms: number | null = null, volts: number | null = null;
+      for (const text of w.slice(4)) {
+        const v = /V$/.test(text) ? parseValue(text, "V") : null, o = v === null ? parseValue(text, "Ω") : null;
+        if (w[3] === "input" || (v === null && !o)) return error(`${text} is not understood here: an output takes its resistance, such as 50, and its High, such as 3.3V`);
+        if (v !== null) volts = v; else ohms = o;
+      }
+      doc.pins.push({ part: m[1]!, name: m[2]!, net: on, kind: w[3] as PinKind, ohms, volts, note: notes[0] ?? "", line });
+    } else {
+      const kind = PREFIX.find((p) => new RegExp(`^${p}\\d`).test(head));
+      if (!kind) return error(`${head || "this"} is no part: names begin with ${PREFIX.join(", ")} and a number, or the line with title, power, pin or port`);
+      if (names.has(head)) return error(`${head} is already on line ${names.get(head)}`);
+      const a = net(w[1]), b = net(w[2]);
+      if (!a || !b) return;
+      if (a === b) return error(`both ends of ${head} are on ${a}`);
+      const rest = w.slice(3), assumed = rest.includes("assumed");
+      const values = rest.filter((t) => t !== "assumed");
+      const unit = UNIT[kind];
+      let value: number | null = null;
+      if (values.length > (unit ? 1 : 0)) return error(`${values.at(-1)} is not understood here`);
+      if (unit && values[0] !== undefined) {
+        value = parseValue(values[0], unit);
+        if (value === null) return error(`${values[0]} is not a value in ${unit}`);
+      }
+      names.set(head, line);
+      doc.elements.push({ ref: head, kind, nets: [a, b], value, assumed, note: notes[0] ?? "", line });
+    }
+  });
+
+  checkMoving(doc);
+  const seen = new Map<string, string>();
+  for (const { net, line } of [...doc.elements.flatMap((e) => e.nets.map((net) => ({ net, line: e.line }))), ...doc.pins]) {
+    const was = seen.get(net.toLowerCase());
+    if (was !== undefined && was !== net) doc.diagnostics.push({ line, severity: "warning", message: `${was} and ${net} are two nets: they differ in case` });
+    else seen.set(net.toLowerCase(), net);
+  }
+  return doc;
+}
+
+type Say = (severity: Diagnostic["severity"], message: string) => void;
+function range(text: string, unit: string): [number, number] | null {
+  const [a, b, more] = text.split("..").map((t) => parseValue(t, unit));
+  return a != null && b != null && more === undefined && a < b ? [a, b] : null;
+}
+// What moves and what is shown never stop the circuit from being drawn: warnings only.
+function readDrive(doc: Doc, line: number, w: string[], say: Say): void {
+  if (w[0] === "time") {
+    const t = parseValue(w[1] ?? "", "s");
+    if (!t) return say("warning", "time needs how long, such as 15u: passed over");
+    doc.time = t;
+    return;
+  }
+  const bounce = w.at(-1) === "bounce", on = w.slice(2, bounce ? -1 : undefined).map((t) => range(t, "s"));
+  if (w[1] !== "on" || !on.length || on.includes(null)) return say("warning", "a line here is NAME on FROM..TO ... [bounce], such as SW1 on 5m..25m, or time LENGTH: passed over");
+  const sorted = (on as [number, number][]).sort((a, b) => a[0] - b[0]);
+  if (sorted.some((r, i) => i && r[0] < sorted[i - 1]![1])) return say("warning", "these times overlap: passed over");
+  if (doc.drives.some((d) => d.target === w[0])) return say("warning", `${w[0]} is already driven: passed over`);
+  doc.drives.push({ target: w[0]!, on: sorted, bounce, line });
+}
+function readShow(doc: Doc, line: number, w: string[], notes: string[], say: Say): void {
+  const { show } = doc, unitOf = (ref: string) => UNIT[doc.elements.find((e) => e.ref === ref)?.kind ?? "SW"];
+  if (w[0] === "note" && notes.length) { show.notes.push(...notes); return; }
+  if (w[0] === "wave" && w.length > 1) { show.waves.push(...w.slice(1).map((name) => ({ name, line }))); return; }
+  if (w[0] === "zoom" && notes[0]) {
+    const r = range(w[1] ?? "", "s");
+    if (r) { show.zooms.push({ name: notes[0], from: r[0], to: r[1] }); return; }
+  }
+  if (w[0] === "slider" && w.length === 3) {
+    const unit = unitOf(w[1]!), r = unit && range(w[2]!, unit);
+    if (r && r[0] > 0) { show.sliders.push({ ref: w[1]!, from: r[0], to: r[1], line }); return; }
+  }
+  if (w[0] === "measure") {
+    const what = w[1] as Measure["what"], unit = { rise: "s", settle: "s", low: "V", current: "A", falls: "" }[what];
+    const rest = w.slice(what === "settle" ? 4 : 3), of = what === "settle" ? w[3] : w[2];
+    const value = rest.length === 2 && unit !== undefined ? parseValue(rest[1]!, unit) : null;
+    if (unit !== undefined && of && (!rest.length || (["max", "min", "is"].includes(rest[0]!) && value !== null))) {
+      show.measures.push({ what, of, ...(what === "settle" && { from: w[2]! }), ...(value !== null && { limit: { kind: rest[0] as "max", value } }), caption: notes[0] ?? "", line });
+      return;
+    }
+  }
+  say("warning", 'a line here is slider NAME FROM..TO, wave NAME ..., zoom FROM..TO "NAME", note "TEXT", or measure rise|low|falls|current NAME, settle NAME PART.PIN, with max, min or is VALUE: passed over');
+}
+/** Drops, told, what names a thing that is not there. */
+function checkMoving(doc: Doc): void {
+  const nets = new Set([...doc.elements.flatMap((e) => e.nets), ...doc.pins.map((p) => p.net), ...doc.ports]), isRef = (n: string) => doc.elements.some((e) => e.ref === n);
+  const pin = (n: string) => doc.pins.find((p) => `${p.part}.${p.name}` === n);
+  const keep = <T extends { line: number }>(all: T[], wrong: (t: T) => string | null) => all.filter((t) => {
+    const why = wrong(t);
+    if (why) doc.diagnostics.push({ line: t.line, severity: "warning", message: `${why}: passed over` });
+    return !why;
+  });
+  doc.drives = keep(doc.drives, (d) => {
+    const sw = d.target.startsWith("SW") && isRef(d.target), p = pin(d.target);
+    if (d.bounce && !sw) return "only a switch bounces";
+    return sw || (p && p.kind !== "input") || (doc.ports.has(d.target) && d.target !== GND && !doc.power.has(d.target)) ? null : `${d.target} is no switch, output pin or port`;
+  });
+  doc.show.waves = keep(doc.show.waves, (v) => (nets.has(v.name) || isRef(v.name) ? null : `there is no ${v.name}`));
+  doc.show.measures = keep(doc.show.measures, (m) => {
+    if (m.what === "rise" || m.what === "low") return nets.has(m.of) ? null : `there is no net ${m.of}`;
+    if (m.what === "current") return isRef(m.of) ? null : `there is no ${m.of}`;
+    if (pin(m.of)?.kind !== "input") return `${m.of} is no input pin`;
+    return m.from && !doc.drives.some((d) => d.target === m.from) ? `${m.from} is not driven` : null;
+  });
+}

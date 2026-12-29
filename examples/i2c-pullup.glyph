@@ -1,0 +1,22 @@
+title I2C のプルアップ
+power VDD 3.3
+R1  VDD SDA  4.7k
+C1  SDA GND  100p  assumed "配線の容量"
+pin MCU.SDA     SDA  open-drain 133 "中の信号"
+pin SENSOR.SDA  SDA  input
+
+@drive
+  time 15u
+  MCU.SDA on 2.5u..5u 10u..12.5u
+
+@show
+  slider R1 470..100k
+  slider C1 10p..400p
+  wave SDA
+  measure rise SDA max 300n
+  measure low SDA max 0.4
+  note "MCU は、線を GND へ引くか、手を離すかだけです。SDA を上げるのは R1 です。だから SDA は、中の信号と逆に動きます。"
+  note "300 ns と 0.4 V は、400 kHz の I2C の決まりです。出力の 133 Ω は、3 mA を流すと 0.4 V になる、決まりぎりぎりの部品です。"
+
+@style
+  lang ja

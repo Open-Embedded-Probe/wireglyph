@@ -1,0 +1,69 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { measure, reads, valueAt } from "../src/measure.ts";
+import { parse } from "../src/parse.ts";
+import { floating, simulate } from "../src/sim.ts";
+
+const run = (text: string, values = {}) => { const doc = parse(text); assert.deepEqual(doc.diagnostics, [], text); return { doc, r: simulate(doc, new Map(Object.entries(values))) }; };
+const near = (got: number, want: number, off: number, what: string) => assert.ok(Math.abs(got - want) <= off, `${what}: ${got}, not ${want}`);
+
+test("RC: charging and discharging as the formula has it", () => {
+  const { r } = run("R1 IN OUT 1k\nC1 OUT GND 100n\nport IN\n@drive\nIN on 100u..600u\ntime 1200u"), v = r.v.get("OUT")!, tau = 1e-4;
+  for (let t = 1.01e-4; t < 1.2e-3; t += 7e-6) near(valueAt(r, v, t), t < 6e-4 ? 3.3 * (1 - Math.exp(-(t - 1e-4) / tau)) : 3.3 * (1 - Math.exp(-5)) * Math.exp(-(t - 6e-4) / tau), 1e-3, `at ${t}`);
+  near(valueAt(r, r.i.get("R1")!, 2e-4), (3.3 / 1000) * Math.exp(-1), 5e-6, "the current");
+});
+
+test("RL: the current's time constant", () => {
+  const { r } = run("R1 IN A 100\nL1 A GND 10m\nport IN\n@drive\nIN on 100u..900u\ntime 1m");
+  for (const k of [0.5, 1, 2, 4]) near(valueAt(r, r.i.get("L1")!, 1e-4 + k * 1e-4), 0.033 * (1 - Math.exp(-k)), 4e-5, `after ${k} time constants`);
+});
+
+test("RLC: ringing, its frequency and its damping", () => {
+  const { r } = run("R1 IN A 20\nL1 A B 1m\nC1 B GND 100n\nport IN\n@drive\nIN on 50u..500u\ntime 500u");
+  const a = 20 / 2e-3, w = Math.sqrt(1 / (1e-3 * 1e-7) - a * a);
+  for (let t = 1e-6; t < 4.4e-4; t += 5e-6) near(valueAt(r, r.v.get("B")!, 5e-5 + t), 3.3 * (1 - Math.exp(-a * t) * (Math.cos(w * t) + (a / w) * Math.sin(w * t))), 0.03, `at ${t}`);
+});
+
+test("divider and LED: the currents agree with each other", () => {
+  const { r } = run("power VDD 5\nR1 VDD A 1k\nR2 A GND 2k\nSW1 A GND\n@drive\nSW1 on 1m..2m");
+  near(r.v.get("A")![0]!, 10 / 3, 1e-6, "5 V over 1k and 2k");
+  const led = run("R1 OUT A 330\nLED1 A GND 2V\npin MCU.OUT OUT output 50 3.3V\n@drive\nMCU.OUT on 1m..2m").r, at = (m: Map<string, number[]>, k: string) => valueAt(led, m.get(k)!, 1.5e-3);
+  const i = at(led.i, "LED1");
+  near(i, 0.01 * Math.exp((at(led.v, "A") - 2) / 0.0517), 1e-6, "the LED's own curve");
+  near(i, (3.3 - at(led.v, "A")) / 380, 1e-6, "through 330 and 50 ohms");
+  near(at(led.i, "MCU.OUT"), i, 1e-6, "out of the pin");
+  near(valueAt(led, led.i.get("LED1")!, 0.5e-3), 0, 1e-9, "off");
+});
+
+test("a diode takes the kick of a coil let go", () => {
+  const coil = "power VDD 5\nR1 VDD A 100\nL1 A B 10m\nSW1 B GND\n@drive\nSW1 on 1m..3m\ntime 5m";
+  assert.ok(Math.max(...run(coil.replace("@drive", "R2 B GND 100k\n@drive")).r.v.get("B")!) > 500, "without");
+  assert.ok(Math.max(...run(coil.replace("@drive", "D1 B VDD\n@drive")).r.v.get("B")!) < 6.5, "with");
+});
+
+test("the I2C pull-up and the button as their first, hand-made pages had them", () => {
+  const i2c = "power VDD 3.3\nR1 VDD SDA 4.7k\nC1 SDA GND 100p\npin MCU.SDA SDA open-drain\n@drive\nMCU.SDA on 2.5u..5u 10u..12.5u\ntime 15u\n@show\nmeasure rise SDA max 300n";
+  for (const R of [470, 4700, 22000]) { const { doc, r } = run(i2c, { R1: R }); near(measure(doc, r, doc.show.measures[0]!)! / (Math.log(7 / 3) * R * 1e-10), 1, 3e-3, `rise with ${R}`); }
+  const button = "power VDD 3.3\nR1 VDD BTN 10k\nSW1 BTN GND\nC1 BTN GND 100n\npin MCU.IN BTN input\n@drive\nSW1 on 5m..25m bounce\ntime 60m\n@show\nmeasure falls MCU.IN is 1\nmeasure settle SW1 MCU.IN max 20m";
+  for (const [nF, count, ms] of [[1, 8, 1.7], [4.7, 8, 1.8], [10, 8, 1.8], [22, 6, 2.0], [47, 2, 2.3], [100, 1, 2.9], [220, 1, 4.3], [470, 1, 7.4], [1000, 1, 13.7]] as const) {
+    const { doc, r } = run(button, { C1: nF * 1e-9 }), [falls, settle] = doc.show.measures.map((m) => measure(doc, r, m)!);
+    assert.equal(falls, count, `${nF} nF`);
+    near(settle! * 1e3, ms, 0.051, `${nF} nF settles`);
+  }
+});
+
+test("a net that nothing holds is named", () => {
+  assert.deepEqual(floating(parse("SW1 BTN GND\nC1 BTN GND 1n\npin MCU.IN BTN input")), ["BTN"]);
+  assert.deepEqual(floating(parse("power VDD 3.3\nR1 VDD BTN 10k\nSW1 BTN GND\npin MCU.IN BTN input")), []);
+});
+
+test("an input stays as it was between its two thresholds", () => {
+  const r = { t: [0, 1, 2, 3, 4], v: new Map([["A", [3.3, 1.5, 0.5, 2, 3]]]), i: new Map(), end: 4, vdd: 3.3, drives: new Map() };
+  assert.deepEqual(reads(r, "A").map((e) => e[1]), [true, false, true]);
+});
+
+test("what moves is told wrong as a warning", () => {
+  const { diagnostics } = parse("R1 A GND 1k\nSW1 A GND\n@drive\nSW2 on 1m..2m\nSW1 on 2m..1m\nR1 on 1m..2m\n@show\nwave B\nslider R1 1k\nmeasure rise Z\nmeasure falls A");
+  assert.deepEqual(diagnostics.map((d) => d.line).sort((a, b) => a - b), [4, 5, 6, 8, 9, 10, 11]);
+  assert.ok(diagnostics.every((d) => d.severity === "warning"));
+});

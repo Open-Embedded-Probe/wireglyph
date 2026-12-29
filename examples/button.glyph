@@ -1,0 +1,23 @@
+title ボタンとプルアップ
+power VDD 3.3
+R1   VDD BTN  10k
+SW1  BTN GND
+C1   BTN GND  100n
+pin MCU.IN  BTN  input
+
+@drive
+  time 60m
+  SW1 on 5m..25m bounce
+
+@show
+  slider R1 1k..100k
+  slider C1 1n..1u
+  wave BTN
+  zoom 4.5m..8.5m "押した所"
+  zoom 24.5m..30.5m "離した所"
+  measure falls MCU.IN is 1
+  measure settle SW1 MCU.IN max 20m
+  note "ボタンは、押した時と離した時に、接点が何度もはね返ります。閉じると C1 はすぐ空になり、開くと R1 を通ってゆっくりたまります。はね返りの間にたまりきらなければ、MCU には 1 回に見えます。"
+
+@style
+  lang ja

@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>I2C のプルアップ（試作）</title>
+<style>
+:root{color-scheme:light dark;--bg:#fbfbfc;--ink:#1d222b;--wire:#0f766e;--mute:#6a7280;--box:#f1f4f6;--line:#dce0e6;--cur:#b45309;--gate:#4f46e5}
+@media (prefers-color-scheme:dark){:root{--bg:#12161f;--ink:#e4e8ef;--wire:#5eead4;--mute:#93a0b3;--box:#1b212d;--line:#2c3442;--cur:#fbbf24;--gate:#a5b4fc}}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif}
+main{max-width:760px;margin:0 auto;padding:12px}
+svg{display:block;width:100%;height:auto}
+text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a{fill:none;stroke-linecap:round;stroke-linejoin:round}.w{stroke-width:1.75}.s{stroke-width:2.1}.a{stroke-width:1.75}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}
+.w{stroke:var(--wire)}.dot,.net{fill:var(--wire)}.s{stroke:var(--ink)}.si,.id{fill:var(--ink)}.a{stroke:var(--mute)}.v,.n{fill:var(--mute)}
+.g0{stop-color:var(--box)}.g1{stop-color:var(--mute)}
+.flow{fill:none;stroke:var(--cur);stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round;opacity:.55}.head,.amp{fill:var(--cur)}.amp{font-size:13px;font-weight:650}
+.gate{stroke:var(--gate)}.gate.on{stroke-width:3.4}.gt{fill:var(--gate);font-weight:650;font-size:13px}.gw{fill:none;stroke:var(--gate);stroke-width:2.2;stroke-linejoin:round}.off{opacity:.38}.lane{font-size:13px;font-weight:650}
+.grid{stroke:var(--line);stroke-width:1;fill:none}.band{fill:var(--mute);opacity:.13}
+.trace{fill:none;stroke:var(--wire);stroke-width:2.4;stroke-linejoin:round}.ghost{fill:none;stroke:var(--mute);stroke-width:1.4;stroke-dasharray:5 4}
+.now{stroke:var(--cur);stroke-width:1.4}.nowdot{fill:var(--cur)}.tick{font-size:12px;fill:var(--mute)}
+#wave{touch-action:pan-y;cursor:crosshair}
+.ctl{display:grid;grid-template-columns:9.5em 1fr 5.5em;gap:6px 12px;align-items:center;margin:10px 0}
+.ctl output{text-align:right;font-weight:650;font-variant-numeric:tabular-nums}input[type=range]{width:100%;accent-color:var(--wire)}
+.row{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}select,button{font:inherit;color:inherit;background:var(--box);border:1px solid var(--line);border-radius:6px;padding:2px 10px}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-variant-numeric:tabular-nums}td,th{border-top:1px solid var(--line);padding:5px 8px 5px 0;text-align:left;font-weight:400}td:last-child{font-weight:650}
+.note{color:var(--mute);font-size:13px}
+@media (max-width:520px){.ctl{grid-template-columns:7em 1fr 4.6em}}
+</style></head><body><main>
+<svg id="sch" viewBox="0 0 760 330" role="img" aria-label="I2C のプルアップの回路図">
+<g id="MCU"><title>MCU</title>
+  <linearGradient id="MCU-fill" gradientUnits="userSpaceOnUse" x1="40" y1="0" x2="130" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient>
+  <linearGradient id="MCU-line" gradientUnits="userSpaceOnUse" x1="40" y1="0" x2="130" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient>
+  <path d="M40 110H202a8 8 0 0 1 8 8V292a8 8 0 0 1 -8 8H40" fill="url(#MCU-fill)" stroke="url(#MCU-line)" stroke-width="1.5"/>
+  <text class="id" x="196" y="135" text-anchor="end">MCU</text>
+  <path class="w" d="M210 180H160V206M160 238V270"/>
+  <path class="s" d="M160 206H141M160 238H141M141 200V244M133 204V240"/>
+  <path class="si" d="M157 238l-9 -4.5v9z"/>
+  <path class="a gate" d="M133 222H56"/>
+  <text class="n" x="56" y="213" text-anchor="start">中の信号</text>
+  <path class="s" d="M149 270H171M153 275H167M157 280H163"/>
+  <text class="v pin" x="200" y="171" text-anchor="end">SDA</text>
+</g>
+<g id="SENSOR"><title>SENSOR</title>
+  <linearGradient id="SENSOR-fill" gradientUnits="userSpaceOnUse" x1="720" y1="0" x2="630" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient>
+  <linearGradient id="SENSOR-line" gradientUnits="userSpaceOnUse" x1="720" y1="0" x2="630" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient>
+  <path d="M720 110H558a8 8 0 0 0 -8 8V242a8 8 0 0 0 8 8H720" fill="url(#SENSOR-fill)" stroke="url(#SENSOR-line)" stroke-width="1.5"/>
+  <text class="id" x="564" y="135" text-anchor="start">SENSOR</text>
+  <path class="w" d="M550 180H608"/>
+  <path class="s" d="M608 165V195L634 180Z"/>
+  <path class="a" d="M634 180H686"/>
+  <text class="v pin" x="560" y="171" text-anchor="start">SDA</text>
+</g>
+<g id="flow"></g>
+<path class="w" d="M210 180H550"/>
+<g id="VDD"><title>VDD 3.3 V</title>
+  <path class="s" d="M278 50H302"/>
+  <text x="290" y="40" text-anchor="middle"><tspan class="id">VDD</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+</g>
+<g id="R1"><title>R1 4.7 kΩ</title>
+  <path class="w" d="M290 50V85M290 145V180"/>
+  <path class="s" d="M290 85L299 90L281 100L299 110L281 120L299 130L281 140L290 145"/>
+  <text class="id" x="310" y="111" text-anchor="start">R1</text>
+  <text class="v" x="310" y="130" text-anchor="start">4.7 kΩ</text>
+</g>
+<g id="C1"><title>C1 100 pF 配線の容量（仮定）</title>
+  <path class="a as" d="M400 180V221M400 229V270"/>
+  <path class="a" d="M386 221H414M386 229H414"/>
+  <path class="a" d="M389 270H411M393 275H407M397 280H403"/>
+  <text class="id" x="424" y="221" text-anchor="start">C1</text>
+  <text class="v" x="424" y="240" text-anchor="start">100 pF</text>
+  <text class="n" x="424" y="259" text-anchor="start">配線の容量（仮定）</text>
+</g>
+<circle class="dot" cx="290" cy="180" r="3.6"/>
+<circle class="dot" cx="400" cy="180" r="3.6"/>
+<text class="net" x="345" y="171" text-anchor="middle">SDA</text>
+
+<text class="gt" id="gs" x="56" y="241"></text><text class="gt" id="qs" x="170" y="227"></text>
+<text class="amp" id="ir" x="272" y="100" text-anchor="end"></text>
+</svg>
+<svg id="wave" viewBox="0 0 760 312" role="img" aria-label="MCU の中の信号と SDA の電圧の波形"></svg>
+<div class="ctl">
+<label for="t">時刻</label><input id="t" type="range" min="0" max="1000"><output id="to"></output>
+<label for="r">R1 プルアップ</label><input id="r" type="range" min="0" step="1"><output id="ro"></output>
+<label for="c">C1 配線の容量</label><input id="c" type="range" min="10" max="400" step="10"><output id="co"></output>
+</div>
+<div class="row"><label>速さ <select id="f"><option value="400">400 kHz</option><option value="100">100 kHz</option></select></label>
+<label>抵抗の記号 <select id="sym"><option value="z">ギザギザ</option><option value="b">長方形</option></select></label>
+<button id="reset" type="button">値を戻す</button></div>
+<table><tbody>
+<tr><td>立ち上がり（30→70 %）</td><td id="m1"></td><td id="j1"></td></tr>
+<tr><td>Low を 0.4 V に下げるのに要る電流</td><td id="m2"></td><td id="j2"></td></tr>
+</tbody></table>
+<p class="note">MCU の中の信号が High の間だけ、トランジスターがオンになり、SDA を GND へ引きます。Low の間は手を離すだけで、SDA を上げるのは R1 です。だから SDA は、中の信号と逆に動きます。<br>灰色の帯（VDD の 30〜70 %）は、High とも Low とも決まらない範囲です。細い破線は、はじめの値（4.7 kΩ、100 pF）の波形です。<br>
+仮定: 出力のトランジスターは、オンのとき 50 Ω、オフのとき電流 0。入力に流れる電流は 0。C1 は配線と入力の容量をまとめたもの。</p>
+</main><script>
+"use strict";
+const $=i=>document.getElementById(i), VDD=3.3, RON=50, BITS=[1,0,1,1,0,1], R0=4700, C0=100;
+const E=[470,560,680,820,...[1,10].flatMap(k=>[1,1.2,1.5,1.8,2.2,2.7,3.3,3.9,4.7,5.6,6.8,8.2].map(v=>Math.round(v*k*1000)))];
+const ZIG=document.querySelector("#R1 .s").getAttribute("d"), BOX="M281 85H299V145H281Z";
+const ohm=r=>r<1000?r+" Ω":+(r/1000).toFixed(1)+" kΩ", X0=52,X1=744,Y0=278,Y1=112,GH=28,GL=60, vy=v=>Y0-(Y0-Y1)*v/VDD;
+const sig=(v,u,k)=>(v>=100?v.toFixed(0):v>=10?v.toFixed(1):v.toFixed(2))+" "+u;
+// each bit exactly: first order, towards the level the closed switches set
+function solve(R,C,bit){const seg=[];let v=VDD;BITS.forEach((b,k)=>{const end=b?VDD:VDD*RON/(R+RON),tau=(b?R:R*RON/(R+RON))*C;seg.push({t:k*bit,b,v,end,tau});v=end+(v-end)*Math.exp(-bit/tau)});return seg}
+function at(seg,bit,t){const s=seg[Math.min(BITS.length-1,Math.floor(t/bit))];return{b:s.b,v:s.end+(s.v-s.end)*Math.exp(-(t-s.t)/s.tau)}}
+function line(seg,bit){const T=bit*BITS.length,ts=[];for(let i=0;i<=692;i++)ts.push(Math.min(T*i/692,T*(1-1e-9)));for(const s of seg)for(let i=0;i<=30;i++)ts.push(s.t+Math.min(bit*.999,s.tau*i/5));
+ return"M"+ts.sort((a,b)=>a-b).map(t=>(X0+(X1-X0)*t/T).toFixed(2)+" "+vy(at(seg,bit,t).v).toFixed(2)).join("L")}
+const arrow=(x,y,up)=>`<path class="head" d="M${x-7} ${y+(up?4:-4)}h14l-7 ${up?-11:11}z"/>`;
+function draw(){
+ const R=E[+$("r").value],Cp=+$("c").value,C=Cp*1e-12,kHz=+$("f").value,bit=1e-3/kHz,T=bit*BITS.length,t=Math.min($("t").value/1000,1-1e-9)*T;
+ const seg=solve(R,C,bit),{b,v}=at(seg,bit,t),ir=(VDD-v)/R,iq=b?0:v/RON,ic=ir-iq;
+ $("ro").value=ohm(R);$("co").value=Cp+" pF";$("to").value=(t*1e6).toFixed(2)+" µs";
+ document.querySelectorAll("#R1 .v")[0].textContent=ohm(R);document.querySelectorAll("#C1 .v")[0].textContent=Cp+" pF";
+ document.querySelector("#R1 .s").setAttribute("d",$("sym").value==="z"?ZIG:BOX);
+ document.querySelector(".gate").classList.toggle("on",!b);$("gs").textContent=b?"Low":"High";$("qs").textContent=b?"オフ":"オン";
+ document.querySelectorAll("#MCU .s,#MCU .si").forEach(e=>e.classList.toggle("off",!!b));
+ let g=`<rect class="band" x="${X0}" y="${vy(.7*VDD)}" width="${X1-X0}" height="${vy(.3*VDD)-vy(.7*VDD)}"/>`;
+ BITS.forEach((q,k)=>{const x=X0+(X1-X0)*k/BITS.length,w=(X1-X0)/BITS.length;g+=`<path class="grid" d="M${x} ${GH-6}V${Y0+6}"/><text class="tick" x="${x+w/2}" y="${(GH+GL)/2+4}" text-anchor="middle">${q?"オフ → 離す":"オン → 引く"}</text><text class="tick" x="${x}" y="${Y0+22}" text-anchor="middle">${+(k*bit*1e6).toFixed(1)}</text>`});
+ g+=`<text class="lane" style="fill:var(--gate)" x="${X0}" y="14">MCU の中の信号</text><text class="lane" style="fill:var(--wire)" x="${X0}" y="${Y1-14}">SDA の電圧</text><text class="tick" x="${X0-6}" y="${GH+4}" text-anchor="end">High</text><text class="tick" x="${X0-6}" y="${GL+4}" text-anchor="end">Low</text><path class="gw" d="M${X0} ${BITS.map((q,k)=>(k?"H"+(X0+(X1-X0)*k/BITS.length):"")+(k?"V":" ")+(q?GL:GH)).join("")}H${X1}"/><text class="tick" x="${X1}" y="${Y0+22}" text-anchor="end">${+(T*1e6).toFixed(1)} µs</text>`;
+ for(const[q,l]of[[0,"0 V"],[.3,"30 %"],[.7,"70 %"],[1,"3.3 V"]])g+=`<path class="grid" d="M${X0} ${vy(q*VDD)}H${X1}"/><text class="tick" x="${X0-6}" y="${vy(q*VDD)+4}" text-anchor="end">${l}</text>`;
+ if(R!==R0||Cp!==C0)g+=`<path class="ghost" d="${line(solve(R0,C0*1e-12,bit),bit)}"/>`;
+ const x=X0+(X1-X0)*t/T,right=x>X1-90;
+ g+=`<path class="trace" d="${line(seg,bit)}"/><path class="now" d="M${x} ${GH-6}V${Y0+6}"/><circle class="nowdot" cx="${x}" cy="${b?GL:GH}" r="4.5"/><circle class="nowdot" cx="${x}" cy="${vy(v)}" r="4.5"/><text class="amp" x="${x+(right?-9:9)}" y="${v>VDD/2?vy(v)+20:vy(v)-10}" text-anchor="${right?"end":"start"}">${v.toFixed(2)} V</text>`;
+ $("wave").innerHTML=g;
+ // where the current goes at this time (under 10 µA is not drawn)
+ const on=i=>Math.abs(i)>=1e-5;let p="";
+ if(on(ir))p+=`<path class="flow" d="M290 50V180"/>`+arrow(290,70,false);
+ if(on(iq))p+=`<path class="flow" d="M290 180H160V206H141V238H160V270"/>`+arrow(160,256,false);
+ if(on(ic))p+=`<path class="flow" d="M${on(iq)&&ic<0?"400 270V180H290":"290 180H400V270"}"/>`+arrow(400,ic<0?205:198,ic<0);
+ $("flow").innerHTML=p;$("ir").textContent=on(ir)?sig(ir*1e3,"mA"):"ほぼ 0 mA";
+ const tr=Math.log(7/3)*R*C*1e9,lim=kHz===400?300:1000,need=(VDD-.4)/R*1e3;
+ $("m1").textContent=tr<1000?tr.toFixed(0)+" ns":(tr/1000).toFixed(2)+" µs";$("j1").textContent=tr<=lim?`○ ${lim} ns 以内`:`× ${lim} ns を超える`;
+ $("m2").textContent=need.toFixed(2)+" mA";$("j2").textContent=need<=3?"○ 3 mA 以内":"× 3 mA を超える";
+}
+function reset(){$("r").max=E.length-1;$("r").value=E.indexOf(R0);$("c").value=C0;draw()}
+$("t").value=348;for(const i of["t","r","c","f","sym"])$(i).addEventListener("input",draw);$("reset").addEventListener("click",reset);
+const move=e=>{const q=$("wave").getBoundingClientRect(),x=(e.clientX-q.left)*760/q.width;$("t").value=Math.max(0,Math.min(1000,(x-X0)/(X1-X0)*1000));draw()};
+$("wave").addEventListener("pointermove",move);$("wave").addEventListener("pointerdown",move);reset();
+</script></body></html>

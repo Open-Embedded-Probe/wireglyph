@@ -1,0 +1,17 @@
+title LED を光らせる
+R1    OUT LED  330
+LED1  LED GND  2V
+pin MCU.OUT  OUT  output
+
+@drive
+  time 40m
+  MCU.OUT on 10m..20m 30m..40m
+
+@show
+  slider R1 47..10k
+  slider LED1 1.8..3.2
+  wave LED LED1
+  measure current LED1 max 10m
+
+@style
+  lang ja

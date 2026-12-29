@@ -1,0 +1,3 @@
+R1 IN OUT 1k
+C1 OUT GND 100n
+port OUT

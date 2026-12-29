@@ -1,0 +1,22 @@
+title 部品 1 つで LED の電流をそろえる
+V1    VIN  GND  9V
+LED1  VIN  D    2V max 20mA
+J1    D    GND  GND  -2V 5mA
+
+@show
+  slider V1 0V..15V
+  slider LED1 1.8..3.5
+  wave LED1 D
+  measure current LED1
+  note "JFET は、ゲートとソースが同じ電圧の時にいちばんよく電流を通します。ただし、その量には限りがあります。ここでは 5 mA です。"
+  note "V1 を上げていくと、電流は 5 mA で頭打ちになります。残りの電圧は J1 が受け持ちます。V1 が低くて J1 に 2 V ほど残らない間は、電流も減ります。"
+  note "実物の JFET では、この電流が 1 つずつ大きく違います。同じ型番でも数倍の幅があるので、決まった電流が欲しい時は、測って選ぶか、別の回路を使います。"
+
+@style
+  lang ja
+
+@text en
+  title The same current for an LED with a single part
+  note "A JFET lets the most current through when its gate is at the voltage of its source, and that most is limited: here it is 5 mA."
+  note "As V1 goes up, the current stops at 5 mA. J1 takes the voltage that is left. While V1 is so low that less than about 2 V is left for J1, there is less current."
+  note "Real JFETs differ widely in this current, several times over even within one type. Where a certain current is needed, measure them and choose, or use another circuit."

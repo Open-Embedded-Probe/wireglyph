@@ -1,0 +1,37 @@
+title トランスとダイオード 4 本で直流を作る
+V1    L    N    ±141V 50Hz  "100 V の交流"
+T1    L    N    S1  S2  11:1 50
+D1    S1   VIN
+D2    S2   VIN
+D3    GND  S1
+D4    GND  S2
+C1    VIN  GND  1000u polar
+LOAD1 VIN  GND  100mA 12V
+
+@drive
+  time 80m
+
+@show
+  slider C1 100u..4.7m
+  slider LOAD1 5m..500m
+  slider T1 5..20
+  wave S1 S2 VIN D1 D2
+  zoom 38m..72m "落ち着いた後"
+  at 44m "落ち着いた後"
+  measure swing VIN 40m..80m
+  note "トランスは、巻数の比で電圧を下げます。11:1 なので、±141 V の交流は約 ±13 V になります。2 つのコイルはつながっていないため、コンセントの側と GND の側は絶縁されています。"
+  note "S1 が高い間は、電流が D1 から C1 と LOAD1 を通り、D4 で S2 へ戻ります。S2 が高い間は D2 と D3 を通ります。どちらの向きでも C1 を充電できるので、充電は 1 秒に 100 回です。"
+  note "電流はいつもダイオードを 2 本通ります。その分、VIN のいちばん高い所は、S1 と S2 の差より 1.7 V ほど低くなります。"
+  note "この図は学ぶためのものです。コンセントの電圧は命にかかわるので、実際には、できあがった AC アダプターを使ってください。"
+
+@style
+  lang ja
+
+@text en
+  title Direct current from a transformer and four diodes
+  V1 "100 V mains"
+  zoom "settled"
+  note "A transformer brings a voltage down by its turns: with 11:1, the ±141 V of the mains become about ±13 V. Its two coils are not connected, so the side of the mains and the side of GND are isolated from each other."
+  note "While S1 is the higher one, the current goes through D1, then C1 and LOAD1, and back to S2 through D4. While S2 is the higher one, it goes through D2 and D3. C1 is charged either way, and so 100 times a second."
+  note "The current always goes through two diodes. This is why the highest voltage of VIN is about 1.7 V less than that between S1 and S2."
+  note "This circuit is for learning. The voltage of the mains can kill: use a ready-made adapter for anything you build."

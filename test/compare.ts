@@ -124,16 +124,19 @@ async function compare({ name, source, values, out }: Case, k: number, attempt =
   const pf = PICOFARADS[attempt]!, gently = attempt === PICOFARADS.length - 1;
   const bare = parse(source), nets = [...new Set(bare.elements.flatMap((e) => e.nets))].filter((n) => n !== GND && !bare.power.has(n));
   const doc = pf ? parse(`${nets.map((n, i) => `C${9000 + i} ${n} GND ${pf}p`).join("\n")}\n${source}`) : bare, file = join(folder, `${k}`);
-  const { lines, asked } = netlist(doc, values, out, gently), own = simulate(doc, values, out);
+  const { lines, asked } = netlist(doc, values, out, gently), next = () => (attempt + 1 === PICOFARADS.length ? `${name.padEnd(26)} ngspice did not get to the end` : compare({ name, source, values, out }, k, attempt + 1));
+  let own: Run;
+  try { own = simulate(doc, values, out); } catch (e) { if (!pf) throw e; return next(); } // a coil rings on and on with what was put on its nets
   if (gently && Math.max(...[...own.v.values()].map((y) => greatest(y))) > MODEL.breaks / 2) return `${name.padEnd(26)} ngspice did not get to the end`;
   writeFileSync(`${file}.cir`, [...lines, ".control", "set wr_singlescale", "set numdgt=12", "run", `wrdata ${file}.dat ${asked.map((a) => a[1]).join(" ")}`, "quit", ".endc", ".end"].join("\n"));
   const rows = await run("ngspice", ["-b", `${file}.cir`], { timeout: 15_000, killSignal: "SIGKILL" })
     .then(() => readFileSync(`${file}.dat`, "utf8").trim().split("\n").map((l) => l.trim().split(/\s+/).map(Number))).catch((e: NodeJS.ErrnoException) => { if (e.code === "ENOENT" && e.path === "ngspice") throw new Error("ngspice is not there"); return []; });
-  if (!((rows.at(-1)?.[0] ?? 0) > own.end * 0.999)) return attempt + 1 === PICOFARADS.length ? `${name.padEnd(26)} ngspice did not get to the end` : compare({ name, source, values, out }, k, attempt + 1);
+  if (!((rows.at(-1)?.[0] ?? 0) > own.end * 0.999)) return next();
   const other: Run = { ...own, t: rows.map((r) => r[0]!), v: new Map(), i: new Map() };
   asked.forEach(([n, , isNet], j) => (isNet ? other.v : other.i).set(n, rows.map((r) => r[j + 1]!)));
   const flows = [...other.i].filter(([n]) => !n.startsWith("C")), most = greatest(flows.map(([, y]) => greatest(y)), 1e-6); // less than a microamp is none
   const volts = Math.max(0, ...[...other.v].map(([n, y]) => apart(own, own.v.get(n)!, other, y, 0.1))), amps = Math.max(0, ...flows.map(([n, y]) => apart(own, own.i.get(n)!, other, y, most * 0.01)));
+  if (process.env.EACH) console.log(name, flows.map(([n, y]) => `${n} ${(apart(own, own.i.get(n)!, other, y, most * 0.01) * 100).toFixed(1)}% of ${greatest(y).toPrecision(3)}`).join(", "));
   const unlike = doc.show.measures.filter((m) => m.what !== "current" || other.i.has(m.of)).flatMap((m) => { const a = measure(doc, own, m), b = measure(doc, other, m); return a === b || (a !== null && b !== null && Math.abs(a - b) <= Math.max(1e-9, 0.01 * Math.abs(b))) ? [] : [`${m.what} ${m.of} ${a}, ngspice ${b}`]; });
   return `${name.padEnd(26)} voltages ${(volts * 100).toFixed(2).padStart(5)} %  currents ${(amps * 100).toFixed(2).padStart(5)} %  ${unlike.join("; ")}${pf ? ` (with ${pf} pF on every net)` : gently ? " (gently)" : ""}`;
 }

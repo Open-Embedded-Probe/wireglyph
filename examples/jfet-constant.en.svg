@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="775" viewBox="0 0 640 775" role="img" lang="en">
+<title>The same current for an LED with a single part</title>
+<desc>V1 9 V: VIN - GND; LED1 Vf 2 V max 20 mA: VIN - D; J1 Vp -2 V (5 mA): D - GND - GND</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.flow,.grid,.trace,.ghost,.dig,.now{fill:none;stroke-linejoin:round}.flow{stroke-width:4.5;stroke-linecap:round;opacity:.55}.amp,.state,.lane{font-size:13px;font-weight:650}.gate.on{stroke-width:3.4}.burst{fill-opacity:.3;stroke-width:2;stroke-linejoin:round}.warn{font-weight:650}.off{opacity:.38}.gone{opacity:.22}.tick{font-size:12px}.said{paint-order:stroke;stroke-width:4;stroke-linejoin:round}.band{opacity:.13}.trace{stroke-width:2.4}.ghost{stroke-width:1.4;stroke-dasharray:5 4}.dig{stroke-width:2.2}.span{opacity:.1}.tab{opacity:.18}.named{font-size:12.5px;font-weight:650}.whole,.seen{fill-opacity:.16;stroke-width:1.2}.whole{fill:none}.now{stroke-width:1.4}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env{stroke:#6a7280}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}.flow,.now{stroke:#b45309}.head,.amp,.nowdot{fill:#b45309}.bad,.warn{fill:#c81e1e}.burst{fill:#c81e1e;stroke:#c81e1e}.said{stroke:#fbfbfc}.gate,.dig{stroke:#4f46e5}.state,.lane.g{fill:#4f46e5}.lane.t{fill:#0f766e}.trace{stroke:#0f766e}.span,.tab,.named,.seen{fill:#0f766e}.seen{stroke:#0f766e}.whole{stroke:#dce0e6}.ghost{stroke:#6a7280}.grid{stroke:#dce0e6}.band,.tick{fill:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env{stroke:#93a0b3}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}.flow,.now{stroke:#fbbf24}.head,.amp,.nowdot{fill:#fbbf24}.bad,.warn{fill:#f87171}.burst{fill:#f87171;stroke:#f87171}.said{stroke:#12161f}.gate,.dig{stroke:#a5b4fc}.state,.lane.g{fill:#a5b4fc}.lane.t{fill:#5eead4}.trace{stroke:#5eead4}.span,.tab,.named,.seen{fill:#5eead4}.seen{stroke:#5eead4}.whole{stroke:#2c3442}.ghost{stroke:#93a0b3}.grid{stroke:#2c3442}.band,.tick{fill:#93a0b3}}</style>
+<rect class="bg" x="0" y="0" width="640" height="775"/>
+<g transform="translate(97 -61)">
+<path class="flow" d="M110 110V169H100V191H110V270"/>
+<path class="flow" d="M370 110V245"/>
+<path class="flow" d="M370 245V360"/>
+<path class="flow" d="M110 110H370"/>
+<path class="head" d="M117 254L103 254L110 265Z"/>
+<path class="head" d="M363 242L377 242L370 231Z"/>
+<path class="head" d="M363 352L377 352L370 341Z"/>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M0 180V200M110 210V270M0 180H80"/>
+  <path class="w" d="M370 320V360"/>
+</g>
+<g id="net-D"><title>D</title>
+  <path class="w" d="M110 110V150M110 110H370"/>
+  <path class="w" d="M370 110V170"/>
+</g>
+<g id="net-VIN"><title>VIN</title>
+  <path class="w" d="M370 230V245"/>
+  <path class="w" d="M370 245V260"/>
+</g>
+<path class="s" d="M-11 200H11M-7 205H7M-3 210H3"/>
+<path class="s" d="M99 270H121M103 275H117M107 280H113"/>
+<path class="s" d="M359 360H381M363 365H377M367 370H373"/>
+<g id="J1"><title>J1</title>
+  <g transform="translate(110 180)"><path class="w" d="M-30 0H-11"/><path class="s" d="M-11 -13V13M-11 -9H0V-30M-11 9H0V30"/><path class="si" d="M-12 0l-8 -4v8Z"/></g>
+  <text class="id" x="126" y="176" text-anchor="start">J1</text>
+  <text class="v" x="126" y="195" text-anchor="start">Vp -2 V (5 mA)</text>
+</g>
+<g id="LED1"><title>LED1</title>
+  <g transform="translate(370 200) scale(1 -1)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-11 9H11"/><path class="w" d="M0 -9V9"/><path class="s" d="M-15 -3L-25 4M-15 6L-25 13"/><path class="si" d="M-28 6l7 -.8l-3.7 -5.3zM-28 15l7 -.8l-3.7 -5.3z"/></g>
+  <text class="id" x="328" y="196" text-anchor="end">LED1</text>
+  <text class="v" x="328" y="215" text-anchor="end">Vf 2 V</text>
+  <text class="n" x="328" y="234" text-anchor="end">max 20 mA</text>
+</g>
+<g id="V1"><title>V1</title>
+  <g transform="translate(370 290)"><path class="w" d="M0 -30V30"/><circle class="s" cy="0" r="13"/><path class="s" d="M5 -21H12M8.5 -24.5V-17.5"/></g>
+  <text class="id" x="390" y="286" text-anchor="start">V1</text>
+  <text class="v" x="390" y="305" text-anchor="start">9 V</text>
+</g>
+<text class="net" x="380" y="250" text-anchor="start">VIN</text>
+<text class="net" x="240" y="101" text-anchor="middle">D</text>
+<text class="state" x="126" y="214" text-anchor="start">partly on</text>
+<text class="amp" x="390" y="205" text-anchor="start">5.00 mA</text>
+<text class="amp" x="352" y="295" text-anchor="end">5.00 mA</text>
+<text class="amp" x="408.98" y="250" text-anchor="start">9.00 V</text>
+<text class="amp" x="240" y="125" text-anchor="middle">7.07 V</text>
+</g>
+<g transform="translate(0 335)">
+<path class="grid" d="M54.0 22V288"/><text class="tick" x="54" y="304" text-anchor="middle">0 V</text><path class="grid" d="M128.9 22V288"/><text class="tick" x="128.93333333333334" y="304" text-anchor="middle">2 V</text><path class="grid" d="M203.9 22V288"/><text class="tick" x="203.86666666666667" y="304" text-anchor="middle">4 V</text><path class="grid" d="M278.8 22V288"/><text class="tick" x="278.8" y="304" text-anchor="middle">6 V</text><path class="grid" d="M353.7 22V288"/><text class="tick" x="353.73333333333335" y="304" text-anchor="middle">8 V</text><path class="grid" d="M428.7 22V288"/><text class="tick" x="428.6666666666667" y="304" text-anchor="middle">10 V</text><path class="grid" d="M503.6 22V288"/><text class="tick" x="503.6" y="304" text-anchor="middle">12 V</text><path class="grid" d="M578.5 22V288"/><text class="tick" x="578.5333333333333" y="304" text-anchor="middle">14 V</text><text class="lane t" x="335" y="324" text-anchor="middle">V1</text><text class="lane t" x="54" y="18">LED1, current</text><path class="grid" d="M54 136H616"/><text class="tick" x="48" y="140" text-anchor="end">0</text><path class="grid" d="M54 36H616"/><text class="tick" x="48" y="40" text-anchor="end">5 mA</text><path class="trace" d="M54 136.00L61.02 136.00L68.05 136.00L75.08 136.00L82.10 136.00L89.13 136.00L96.15 136.00L103.17 136.00L110.20 135.97L117.22 135.19L124.25 128.26L131.28 115.55L138.30 101.84L145.32 88.72L152.35 76.72L159.38 66.10L166.40 56.99L173.43 49.45L180.45 43.54L187.47 39.31L194.50 36.79L201.53 36.00L208.55 36.00L215.57 36.00L222.60 36.00L229.63 36.00L236.65 36.00L243.68 36.00L250.70 36.00L257.73 36.00L264.75 36.00L271.77 36.00L278.80 36.00L285.82 36.00L292.85 36.00L299.88 36.00L306.90 36.00L313.93 36.00L320.95 36.00L327.98 36.00L335.00 36.00L342.02 36.00L349.05 36.00L356.07 36.00L363.10 36.00L370.13 36.00L377.15 36.00L384.18 36.00L391.20 36.00L398.23 36.00L405.25 36.00L412.27 36.00L419.30 36.00L426.32 36.00L433.35 36.00L440.38 36.00L447.40 36.00L454.43 36.00L461.45 36.00L468.48 36.00L475.50 36.00L482.52 36.00L489.55 36.00L496.57 36.00L503.60 36.00L510.63 36.00L517.65 36.00L524.67 36.00L531.70 36.00L538.73 36.00L545.75 36.00L552.77 36.00L559.80 36.00L566.83 36.00L573.85 36.00L580.88 36.00L587.90 36.00L594.92 36.00L601.95 36.00L608.98 36.00L616 36.00"/><text class="lane t" x="54" y="162">D to GND, voltage</text><path class="grid" d="M54 280H616"/><text class="tick" x="48" y="284" text-anchor="end">0 V</text><path class="grid" d="M54 180H616"/><text class="tick" x="48" y="184" text-anchor="end">13.1 V</text><path class="trace" d="M54 280.00L61.02 280.00L68.05 280.00L75.08 280.00L82.10 280.00L89.13 280.00L96.15 280.00L103.17 280.00L110.20 280.00L117.22 279.94L124.25 279.40L131.28 278.35L138.30 277.11L145.32 275.81L152.35 274.46L159.38 273.09L166.40 271.71L173.43 270.31L180.45 268.90L187.47 267.49L194.50 266.06L201.53 264.63L208.55 263.20L215.57 261.76L222.60 260.33L229.63 258.89L236.65 257.46L243.68 256.02L250.70 254.59L257.73 253.15L264.75 251.72L271.77 250.29L278.80 248.85L285.82 247.42L292.85 245.98L299.88 244.55L306.90 243.11L313.93 241.68L320.95 240.25L327.98 238.81L335.00 237.38L342.02 235.94L349.05 234.51L356.07 233.07L363.10 231.64L370.13 230.20L377.15 228.77L384.18 227.34L391.20 225.90L398.23 224.47L405.25 223.03L412.27 221.60L419.30 220.16L426.32 218.73L433.35 217.29L440.38 215.86L447.40 214.43L454.43 212.99L461.45 211.56L468.48 210.12L475.50 208.69L482.52 207.25L489.55 205.82L496.57 204.38L503.60 202.95L510.63 201.52L517.65 200.08L524.67 198.65L531.70 197.21L538.73 195.78L545.75 194.34L552.77 192.91L559.80 191.48L566.83 190.04L573.85 188.61L580.88 187.17L587.90 185.74L594.92 184.30L601.95 182.87L608.98 181.43L616 180.00"/><path class="now" d="M391.2 22V288"/><circle class="nowdot" cx="391.2" cy="36.00000048000503" r="4.5"/><text class="amp said" x="400.2" y="56.00000048000503" text-anchor="start">5 mA</text><circle class="nowdot" cx="391.2" cy="225.90096215235428" r="4.5"/><text class="amp said" x="400.2" y="245.90096215235428" text-anchor="start">7.07 V</text>
+</g>
+<path class="grid" d="M24 673H616"/><text class="v" x="384" y="691">5 mA</text><text class="id" x="486.4" y="691"></text>
+<text class="n" x="24" y="691">LED1, current</text>
+<text class="n" x="24" y="718">Lines of the same name (GND) are joined, however far apart they are drawn.</text>
+<text class="n" x="24" y="737">Assumed: Vf of an LED is its voltage at 20 mA; a JFET carries its current with its gate</text>
+<text class="n" x="24" y="756">at its source, less and less until Vp, and gives way over 40 V.</text>
+</svg>

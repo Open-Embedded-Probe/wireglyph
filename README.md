@@ -75,11 +75,13 @@ From the first line that begins with `@` on, the text is about what moves, what 
 | `LOAD1 A B 10mA 3.3V` | A load: anything that takes a current, such as a sensor or a motor, whatever is in it. The values are its current and the voltage it takes it at. It is drawn as a box that says so |
 | `Q1 C B E 100` | Transistor: collector, base, emitter. The value is hFE. Add `pnp` for a PNP |
 | `M1 D G S 1.5V 50m` | MOSFET: drain, gate, source. The values are the threshold and the resistance when on. Add `pmos` for a P-channel one. It can also stand between two nets, with its gate on a supply. A P-channel and an N-channel one with their drains joined are drawn one over the other |
+| `J1 D G S -2V 5mA` | Junction FET (JFET): drain, gate, source. The values are the voltage of its gate at which the current stops, and the current with its gate at the voltage of its source. Add `pjf` for a P-channel one |
 | `OP1 OUT IN+ IN- 5V` | Op-amp: output, then its two inputs. The value is its supply, from 0 V up; write `±12V` or `-5V 5V` for one with a negative supply. Without it, the first supply in the text. `out 3.5V` is for one whose output does not come up to its supply. With the output on `IN-`, as in `OP1 OUT IN OUT`, it is a voltage follower |
 | `CMP1 OUT IN+ IN- 5V` | Comparator. Add `open-drain` for one that only pulls down |
 | `NAND1 OUT A B 3.3V` | Logic gate: output, then its inputs. `NOT` and `BUF` have one input; `AND`, `OR`, `NAND`, `NOR`, `XOR` and `XNOR` have two. Add `schmitt` for one with hysteresis at its inputs, `open-drain` for one that only pulls down |
 | `REG1 OUT IN 3.3V drop 0.3V` | Regulator: output, input. The values are the voltage it gives and how much higher its input has to be. Its third end is on GND |
 | `PC1 A K C E 50%` | Optocoupler: anode and cathode of its LED, collector and emitter of its transistor. The value is the CTR, how much of the current in the LED the transistor carries. Without it, 100 % |
+| `T1 A B C D 10:1 1m` | Transformer: both ends of its first coil, then both ends of its second. `A` and `C` are the ends that go the same way, and have a dot in the picture. The values are the ratio of turns and the inductance of the first coil, which can be left out |
 | `V1 A B 5V` | Voltage source, + first. For what is no supply of the whole circuit, or is to be changed by a slider |
 | `V1 A B 1.65V ±1V 1kHz` | A sine wave: the voltage in the middle, how far it goes to either side, how often. Without the first it goes around 0 V. A resistance inside can follow, as in `V1 A B ±9V 50Hz 1` |
 | `BAT1 A B 3V 10` | Battery, + first: its voltage and the resistance inside |
@@ -168,7 +170,7 @@ A voltage is told even if it is over for an instant. A current or heat is not to
   R1.label shift 0,1 # moves only the words
 ```
 
-Everything is placed for you. Where a line parts, the way that goes on longest runs straight to the right and the others go down to lines of their own. Where no line can be drawn from one place to another, as in a ring, both ends carry the name of the net: lines of the same name are joined, and a page that moves says so. `@layout` is for the odd spot you want to change. Where something cannot be moved, a warning says so and the line is passed over.
+Everything is placed for you. Where a line parts, the way that goes on longest runs straight to the right and the others go down to lines of their own. Where no line can be drawn from one place to another, as in a ring or to a gate that is on another end of its own part, both ends carry the name of the net: lines of the same name are joined, and a page that moves says so. `@layout` is for the odd spot you want to change. Where something cannot be moved, a warning says so and the line is passed over.
 
 ## Other languages: `@text`
 
@@ -201,7 +203,7 @@ One circuit can also say the fixed words its own way. The keys are in [lang/en.j
 
 Components are worked out with simple models, so expect differences from real ones. The assumptions used are also listed on the page and under a `--still` picture.
 
-- Resistors, capacitors and coils must have values in a circuit that moves. The rest have defaults: 50 Ω for an `output` or `open-drain`, 2 V at 20 mA for an LED, the middle for a potentiometer, hFE 100, and for a MOSFET a threshold of 1.5 V and 0.1 Ω when on.
+- Resistors, capacitors and coils must have values in a circuit that moves. The rest have defaults: 50 Ω for an `output` or `open-drain`, 2 V at 20 mA for an LED, the middle for a potentiometer, hFE 100, for a MOSFET a threshold of 1.5 V and 0.1 Ω when on, for a JFET 2 V to stop it and 5 mA with its gate at the voltage of its source, and 10 H for a transformer.
 - A closed switch is 1 Ω.
 - A Schottky diode has a Vf of about 0.3 V at 10 mA.
 - A voltage source with no resistance given has 0.01 Ω. A current source gives its current up to 60 V. A sine wave begins in its middle, going up.
@@ -209,10 +211,11 @@ Components are worked out with simple models, so expect differences from real on
 - A fuse takes 0.1 V at the current it is made for. Over that it gets its red mark, but it does not blow.
 - The voltage of a Zener diode is the one at 5 mA backwards. With a tenth of the current it is about 0.2 V less.
 - An input reads High at 70 % and Low at 30 % of what its net is at when High. In between it keeps its last reading. That voltage is the one given with the pin, else the supply of the pull-up, else that of the output, else the first supply in the text.
-- Transistors and MOSFETs give way and conduct above 40 V.
+- Transistors, MOSFETs and JFETs give way and conduct above 40 V.
 - An op-amp amplifies the difference of its inputs up to 100,000 times. The higher the frequency, the less it does, and at 1 MHz it no longer amplifies. Its output has 10 Ω and goes all the way to its supply if no `out` is given. Its inputs draw no current. Offset voltage and a limit to the output current are left out.
 - A logic gate goes over at half its supply. With `schmitt` it does so at 60 % on the way up and at 35 % on the way down. Its output has 50 Ω.
 - A regulator uses no current of its own and has no limit to what it gives. The LED in an optocoupler has a Vf of about 1.2 V, and how long an optocoupler takes to switch is left out.
+- A transformer has no losses, and its two coils are perfectly coupled. It passes no direct current. Its core does not saturate, so the current in a coil can grow without end.
 - A MOSFET begins to carry a little current just before its threshold, within about 0.1 V.
 - Supplies keep their voltage however much current is drawn.
 - How warm the parts are, except a thermistor, component tolerances and the voltage a turning motor makes are left out.
@@ -223,8 +226,6 @@ The arithmetic is checked against the circuit simulator ngspice. With the same c
 
 For a circuit it cannot draw, WireGlyph gives an error with the reason rather than a wrong picture.
 
-- A potentiometer with its wiper on a supply or on GND
-- A transistor with its base or gate on a supply or on GND, except a MOSFET between two lines with its gate on a supply
 - A transistor with nothing on its emitter or source
 
 Before a picture is given out, the connections are read back from the lines as drawn and compared with the text.
@@ -262,6 +263,7 @@ Before a picture is given out, the connections are read back from the lines as d
 | An RC filter and the frequency | [filter.glyph](examples/filter.glyph) | [SVG](examples/filter.en.svg) |
 | A filter of the second order with an op-amp | [filter-op.glyph](examples/filter-op.glyph) | [SVG](examples/filter-op.en.svg) |
 | The small signal of a microphone | [microphone.glyph](examples/microphone.glyph) | [SVG](examples/microphone.en.svg) |
+| A weak signal and a JFET | [jfet-amplify.glyph](examples/jfet-amplify.glyph) | [SVG](examples/jfet-amplify.en.svg) |
 | UART | [uart.glyph](examples/uart.glyph) | [SVG](examples/uart.en.svg) |
 | Pull-up of I2C | [i2c-pullup.glyph](examples/i2c-pullup.glyph) | [SVG](examples/i2c-pullup.en.svg) |
 | I2C traffic | [i2c-bus.glyph](examples/i2c-bus.glyph) | [SVG](examples/i2c-bus.en.svg) |
@@ -276,6 +278,7 @@ Before a picture is given out, the connections are read back from the lines as d
 | Protecting a pin from a high voltage | [zener.glyph](examples/zener.glyph) | [SVG](examples/zener.en.svg) |
 | Taking in a 24 V signal, kept apart | [optocoupler.glyph](examples/optocoupler.glyph) | [SVG](examples/optocoupler.en.svg) |
 | Constant current for LEDs | [led-constant.glyph](examples/led-constant.glyph) | [SVG](examples/led-constant.en.svg) |
+| The same current with a single part | [jfet-constant.glyph](examples/jfet-constant.glyph) | [SVG](examples/jfet-constant.en.svg) |
 | Two loads switched by one pin | [two-switches.glyph](examples/two-switches.glyph) | [SVG](examples/two-switches.en.svg) |
 | LED of a remote control | [ir.glyph](examples/ir.glyph) | [SVG](examples/ir.en.svg) |
 | Relay | [relay.glyph](examples/relay.glyph) | [SVG](examples/relay.en.svg) |
@@ -292,9 +295,11 @@ Before a picture is given out, the connections are read back from the lines as d
 | Changing between USB and a battery | [power-or.glyph](examples/power-or.glyph) | [SVG](examples/power-or.en.svg) |
 | A capacitor close to a part | [bypass.glyph](examples/bypass.glyph) | [SVG](examples/bypass.en.svg) |
 | Direct current of alternating current | [rectifier.glyph](examples/rectifier.glyph) | [SVG](examples/rectifier.en.svg) |
+| A transformer and four diodes | [rectifier-bridge.glyph](examples/rectifier-bridge.glyph) | [SVG](examples/rectifier-bridge.en.svg) |
 | A radio on a coin cell | [coin-cell.glyph](examples/coin-cell.glyph) | [SVG](examples/coin-cell.en.svg) |
 | From the supply going off to the stop | [regulator.glyph](examples/regulator.glyph) | [SVG](examples/regulator.en.svg) |
 | Making 3.3 V from 5 V | [buck.glyph](examples/buck.glyph) | [SVG](examples/buck.en.svg) |
+| An isolated supply | [flyback.glyph](examples/flyback.glyph) | [SVG](examples/flyback.en.svg) |
 | A higher voltage with capacitors | [charge-pump.glyph](examples/charge-pump.glyph) | [SVG](examples/charge-pump.en.svg) |
 
 Those that move, or have a value to change, also have a page of the same name, `.html`. Open [examples/index.html](examples/index.html) in a browser to choose from pictures.

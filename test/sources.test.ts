@@ -5,7 +5,7 @@ import { layout } from "../src/layout.ts";
 import { valueAt } from "../src/measure.ts";
 import { endOf, parse } from "../src/parse.ts";
 import { render } from "../src/render.ts";
-import { MODEL, simulate, sweep, type Run } from "../src/sim.ts";
+import { doubts, MODEL, simulate, sweep, type Run } from "../src/sim.ts";
 import { ohmsAt, showOf } from "../src/value.ts";
 import "../src/languages.ts";
 import { clash } from "./clash.ts";
@@ -88,4 +88,35 @@ test("random circuits with these parts in them are drawn right, with nothing ove
     assert.ok(connectionsHold(doc, l), text);
     assert.equal(clash(l), null, text);
   }
+});
+
+test("a JFET carries what its formula says, and with its gate at its source the most it can", () => {
+  for (const [gate, ma] of [[0, 5], [0.5, 2.8125], [1, 1.25], [1.5, 0.3125], [3, 0]] as const) {
+    near(i(run(`power VDD 9\nV1 S G ${gate}V\nJ1 VDD G S -2V 5mA\nV2 S GND 1V`), "J1"), ma / 1e3, 0.01, `N ${gate} V`);
+    near(i(run(`power VDD 9\nV1 G S ${gate}V\nJ1 D G S 2V 5mA pjf\nV2 S GND 8V\nV3 D GND 1V`), "J1"), -ma / 1e3, 0.01, `P ${gate} V`);
+  }
+  const constant = (volts: number) => i(run(`V1 VIN GND ${volts}V\nR1 VIN D 100\nJ1 D GND GND`), "J1");
+  near(constant(12), constant(5), 0.001);
+  assert.ok(constant(1) < 0.8 * constant(5));
+  near(-i(run("power VDD 9\nR1 VDD G 10k\nJ1 D G GND\nR2 VDD D 1k"), "R1"), -(9 - 0.65) / 10e3, 0.02); // its gate is a diode
+  assert.deepEqual(parse("J1 D G S -2V 5mA\nJ2 A B C pjf\nT1 A B C D 10:1 1m\nT2 A B C D 1:2").elements.map((e) => showOf(e, e.value ?? MODEL.pinch)), ["Vp -2 V (5 mA)", "Vp 2 V", "10:1 1 mH", "1:2"]);
+  for (const [text, want] of [["J1 D G S 0V", "J1 may say at what voltage"], ["J1 D G S 0A", "J1 may say what it carries"], ["J1 D G", "a net is missing"], ["T1 A B C D", "T1 needs how many turns"], ["T1 A B C D 0:1", "T1 needs how many turns"], ["T1 A A C D 1:1", "two ends of T1 are on A"], ["T1 A B C", "a net is missing"]] as const) assert.ok(errors(text)[0]?.includes(want), `${text}: ${errors(text)[0]}`);
+});
+
+test("a transformer goes by its turns, passes on what it takes, and no direct current", () => {
+  const r = run("V1 P GND ±10V 1kHz\nT1 P GND S GND 5:1\nR1 S GND 100\n@drive\ntime 4m"), at = 1.25e-3;
+  near(v(r, "S", at), 2);
+  near(i(r, "R1", at), 0.02);
+  near(i(r, "T1", at), 0.004 + 1e-3 / (2 * Math.PI)); // and what the coil itself takes: V / (2πfL)
+  const across = run("V1 P GND ±10V 1kHz\nT1 P GND S1 S2 1:2\nR1 S1 S2 1k\nR2 S2 GND 1M\n@drive\ntime 4m");
+  near(v(across, "S1", at) - v(across, "S2", at), 20);
+  assert.ok(Math.abs(v(run("V1 P GND 5V\nR2 P Q 10\nT1 Q GND S GND 1:1\nR1 S GND 100"), "S")) < 1e-3);
+  // what stands apart by its transformer is nothing to warn of; what is only let go of is
+  const doubted = (text: string) => doubts(parse(text)).map((d) => d.message);
+  assert.deepEqual(doubted("V1 L N ±10V 50Hz\nT1 L N S GND 1:1\nR1 S GND 1k"), []);
+  assert.equal(doubted("V1 L N ±10V 50Hz\nC1 N GND 1n\nT1 L N S GND 1:1\nR1 S GND 1k").length, 2);
+  // a flyback gives on what its coil has taken: 1/2 L I² each time
+  const f = run("power VDD 12\nT1 VDD D GND S 1:1 100u\nM1 D G GND 1.5V 10m\nD1 S OUT schottky\nC1 OUT GND 10u\nR1 OUT GND 200\npin MCU.PWM G output 5V\n@drive\ntime 5m\nMCU.PWM on 2u..5u every 10u times 499"), top = (12 * 3e-6) / 100e-6;
+  const out = v(f, "OUT", 4.9e-3);
+  near((out * (out + 0.35)) / 200, 0.5 * 100e-6 * top ** 2 * 1e5, 0.03);
 });

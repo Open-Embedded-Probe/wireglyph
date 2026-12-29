@@ -364,7 +364,8 @@ export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map
   if (isSteady(doc)) { keep(end, state, null, 0, 0); return run; }
   const stops = [...new Set([...[...drives.values(), ...frees.values()].flat().map((c) => c[0]).filter((t) => t > 0 && t < end), end])].sort((a, b) => a - b)
     .filter((t, k, all) => k === all.length - 1 || all[k + 1]! - t > end * 1e-9); // two that are the same but for the sums they come from are one
-  const tolV = 3e-4 * vdd, tolX = 2e-3 * vdd;
+  // as fine as the lower side of a transformer needs
+  const least = vdd / Math.max(1, ...windings.map((w) => w.turns)), tolV = 3e-4 * least, tolX = 2e-3 * least;
   // `most`: the most current a coil has had; from a microamp on, or a leak that is cut off would show as a kick
   const longest = Math.min(end / 200, ...doc.elements.flatMap((e) => (e.wave && !isGone(e) ? [1 / (60 * waveAt(e, values.get(e.ref) ?? e.value!).hz)] : []))); // a sine wave is drawn by straight lines
   let from = 0, most = 1e-6, steps = 0;
@@ -478,10 +479,17 @@ function loose(doc: Doc): string[] {
   }
   return all.filter((n) => left.has(n));
 }
+/** The nets of a part of the circuit that is meant to stand apart, as what is before a transformer does: nothing at all leads from there to ground, to a supply or to a pin. */
+function apart(doc: Doc): Set<string> {
+  const met = new Set([GND, ...doc.power.keys(), ...doc.ports.keys(), ...doc.pins.map((p) => p.net)]), groups = doc.elements.flatMap((e) => (isPaired(e) ? [e.nets.slice(0, 2), e.nets.slice(2)] : isChip(e) ? [[GND, ...e.nets]] : [e.nets])) as string[][];
+  for (let more = true; more;) { more = false; for (const g of groups) if (g.some((n) => met.has(n)) && !g.every((n) => met.has(n))) { for (const n of g) met.add(n); more = true; } }
+  return new Set(doc.elements.flatMap((e) => e.nets).filter((n) => !met.has(n)));
+}
 /** What there is to say of a circuit before what is worked out of it is relied on. */
 export function doubts(doc: Doc): Diagnostic[] {
+  const own = apart(doc);
   return [
-    ...loose(doc).filter((net) => { // a line with one driver and nothing but switches is read at their other ends
+    ...loose(doc).filter((net) => !own.has(net)).filter((net) => { // a line with one driver and nothing but switches is read at their other ends
       const pins = doc.pins.filter((p) => p.net === net), on = doc.elements.filter((e) => e.nets.includes(net));
       return pins.length !== 1 || pins[0]!.kind === "input" || pins[0]!.kind === "analog" || !on.length || on.some((e) => e.kind !== "SW");
     }).map((net): Diagnostic => ({ line: Math.min(...[...doc.pins.filter((p) => p.net === net), ...doc.elements.filter((e) => e.nets.includes(net))].map((x) => x.line)), severity: "warning", message: `nothing holds ${net} while all that can let go of it does: its voltage then is not to be relied on` })),

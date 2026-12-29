@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="482" height="337" viewBox="-40 61 482 337" role="img" lang="ja">
+<title>部品 1 つで LED の電流をそろえる</title>
+<desc>V1 9 V: VIN - GND; LED1 Vf 2 V 最大 20 mA: VIN - D; J1 Vp -2 V (5 mA): D - GND - GND</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env{stroke:#6a7280}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env{stroke:#93a0b3}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="-40" y="61" width="482" height="337"/>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M0 180V200M110 210V270M0 180H80"/>
+  <path class="w" d="M370 320V360"/>
+</g>
+<g id="net-D"><title>D</title>
+  <path class="w" d="M110 110V150M110 110H370"/>
+  <path class="w" d="M370 110V170"/>
+</g>
+<g id="net-VIN"><title>VIN</title>
+  <path class="w" d="M370 230V245"/>
+  <path class="w" d="M370 245V260"/>
+</g>
+<path class="s" d="M-11 200H11M-7 205H7M-3 210H3"/>
+<path class="s" d="M99 270H121M103 275H117M107 280H113"/>
+<path class="s" d="M359 360H381M363 365H377M367 370H373"/>
+<g id="J1"><title>J1</title>
+  <g transform="translate(110 180)"><path class="w" d="M-30 0H-11"/><path class="s" d="M-11 -13V13M-11 -9H0V-30M-11 9H0V30"/><path class="si" d="M-12 0l-8 -4v8Z"/></g>
+  <text class="id" x="126" y="176" text-anchor="start">J1</text>
+  <text class="v" x="126" y="195" text-anchor="start">Vp -2 V (5 mA)</text>
+</g>
+<g id="LED1"><title>LED1</title>
+  <g transform="translate(370 200) scale(1 -1)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-11 9H11"/><path class="w" d="M0 -9V9"/><path class="s" d="M-15 -3L-25 4M-15 6L-25 13"/><path class="si" d="M-28 6l7 -.8l-3.7 -5.3zM-28 15l7 -.8l-3.7 -5.3z"/></g>
+  <text class="id" x="328" y="196" text-anchor="end">LED1</text>
+  <text class="v" x="328" y="215" text-anchor="end">Vf 2 V</text>
+  <text class="n" x="328" y="234" text-anchor="end">最大 20 mA</text>
+</g>
+<g id="V1"><title>V1</title>
+  <g transform="translate(370 290)"><path class="w" d="M0 -30V30"/><circle class="s" cy="0" r="13"/><path class="s" d="M5 -21H12M8.5 -24.5V-17.5"/></g>
+  <text class="id" x="390" y="286" text-anchor="start">V1</text>
+  <text class="v" x="390" y="305" text-anchor="start">9 V</text>
+</g>
+<text class="net" x="380" y="250" text-anchor="start">VIN</text>
+<text class="net" x="240" y="101" text-anchor="middle">D</text>
+</svg>

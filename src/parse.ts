@@ -3,7 +3,8 @@ import { parseValue, UNIT } from "./value.ts";
 import { langOf, LANGS, placesIn, WORDS, type Key, type Lang, type Words as Fixed } from "./words.ts";
 
 export type Kind = "R" | "C" | "L" | "D" | "LED" | "SW" | "Q" | "M";
-export type PinKind = "open-drain" | "output" | "input";
+/** `power`: where a part gets its supply or its ground. */
+export type PinKind = "open-drain" | "output" | "input" | "power";
 /** A transistor has three nets: collector, base, emitter; a MOSFET (M) drain, gate, source. `p`: a PNP or a P-channel one.
  *  `ohms`: the resistance of a coil's wire, or of a MOSFET that is on. */
 export type Element = { ref: string; kind: Kind; nets: [string, string, ...string[]]; value: number | null; ohms: number | null; assumed: boolean; p: boolean; note: string; line: number };
@@ -39,7 +40,7 @@ export type Doc = {
 
 export const GND = "GND";
 const PREFIX: Kind[] = ["LED", "SW", "R", "C", "L", "D", "Q", "M"];
-const PINS: PinKind[] = ["open-drain", "output", "input"];
+const PINS: PinKind[] = ["open-drain", "output", "input", "power"];
 const STYLE = { resistor: ["zigzag", "box"], lang: LANGS, theme: THEMES } as const;
 const NAME = /^[\p{L}_][\p{L}\p{N}_+-]*$/u;
 
@@ -152,6 +153,7 @@ export function parse(source: string, lang?: Lang): Doc {
       if (doc.pins.some((p) => p.part === m[1] && p.name === m[2])) return error(`${w[1]} is already there`);
       let ohms: number | null = null, volts: number | null = null;
       for (const text of w.slice(4)) {
+        if (w[3] === "power") return error(`${text} is not understood here: a power pin takes no value`);
         const v = /V$/.test(text) ? parseValue(text, "V") : null, o = v === null ? parseValue(text, "Ω") : null;
         if (v === null && (w[3] === "input" || !o)) return error(`${text} is not understood here: a pin takes its voltage, such as 3.3V, and one that drives its resistance, such as 50`);
         if (v !== null) volts = v; else ohms = o;
@@ -293,17 +295,17 @@ function checkMoving(doc: Doc): void {
   doc.drives = keep(doc.drives, (d) => {
     const sw = d.target.startsWith("SW") && isRef(d.target), p = pin(d.target);
     if (d.bounce && !sw) return "only a switch bounces";
-    return sw || (p && p.kind !== "input") || (doc.ports.has(d.target) && d.target !== GND && !doc.power.has(d.target)) ? null : `${d.target} is no switch, output pin or port`;
+    return sw || (p && p.kind !== "input" && p.kind !== "power") || (doc.ports.has(d.target) && d.target !== GND && !doc.power.has(d.target)) ? null : `${d.target} is no switch, output pin or port`;
   });
   const { at } = doc.show, which = doc.show.zooms.findIndex((z) => z.name === at?.name), zoomed = at?.name ? doc.show.zooms[which] : undefined;
   if (at) doc.show.at = keep([at], () => (at.name && !zoomed ? `there is no zoom "${at.name}"` : zoomed && (at.t < zoomed.from || at.t > zoomed.to) ? "this time is not in that zoom" : doc.drives.length && at.t > endOf(doc) ? "this time is after the end" : null))[0] ?? null;
   if (doc.show.at && zoomed) doc.show.at.zoom = which;
   doc.show.toggles = keep(doc.show.toggles, (v) => (isRef(v.ref) ? null : `there is no ${v.ref}`));
-  doc.show.waves = keep(doc.show.waves, (v) => (nets.has(v.name) || isRef(v.name) || (pin(v.name) && pin(v.name)!.kind !== "output") ? null : pin(v.name) ? `${v.name} is an output: it reads nothing` : `there is no ${v.name}`));
+  doc.show.waves = keep(doc.show.waves, (v) => (nets.has(v.name) || isRef(v.name) || (pin(v.name) && !["output", "power"].includes(pin(v.name)!.kind)) ? null : pin(v.name) ? `${v.name} is ${pin(v.name)!.kind === "power" ? "a power pin" : "an output"}: it reads nothing` : `there is no ${v.name}`));
   doc.show.measures = keep(doc.show.measures, (m) => {
     if (m.what === "rise" || m.what === "low" || m.what === "high") return nets.has(m.of) ? null : `there is no net ${m.of}`;
     if (m.what === "current") return isRef(m.of) ? null : `there is no ${m.of}`;
-    if (!pin(m.of) || pin(m.of)!.kind === "output") return `${m.of} is no pin that reads: an input or an open drain`;
+    if (!pin(m.of) || ["output", "power"].includes(pin(m.of)!.kind)) return `${m.of} is no pin that reads: an input or an open drain`;
     return m.from && !doc.drives.some((d) => d.target === m.from) ? `${m.from} is not driven` : null;
   });
 }

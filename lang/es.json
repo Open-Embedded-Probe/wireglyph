@@ -47,6 +47,7 @@
   "ohms": "{0} tiene una salida de {1}",
   "sw": "un interruptor cerrado es de 1 Ω",
   "input": "las entradas no consumen corriente",
+  "supply": "no se cuenta la corriente que los componentes toman de la alimentación",
   "led": "un LED tiene su tensión indicada a 10 mA",
   "q": "el transistor conduce hFE veces su corriente de base y se rompe por encima de {0} V",
   "m": "un MOSFET tiene su resistencia ({0} si no se indica) con la puerta 2 V por encima del umbral, su puerta no consume corriente y se rompe por encima de {1} V",

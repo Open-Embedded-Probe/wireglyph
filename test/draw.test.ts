@@ -95,3 +95,16 @@ test("a transistor that drives another: the second one's base is at the height o
   assert.deepEqual([diagnostics, at("Q2").y, at("M3").y, l.boxes[0]!.pins[0]!.y], [[], l.rails.get("X"), l.rails.get("Y"), l.rails.get("D")]);
   assert.ok(at("Q1").x < at("Q2").x && at("Q2").x < at("M3").x);
 });
+
+test("pins at a supply or at ground: each beside its part, after the others, with the parts still in one piece", () => {
+  const { doc, l, diagnostics } = laid("power V 3.3\nR1 V A 1k\nR2 V B 1k\npin U.A A open-drain\npin U.B B open-drain\npin U.G GND power\npin W.V V power\npin W.A A input\npin W.B B input\npin W.AD GND input\npin X.G GND power\npin X.A A input\npin X.V V power");
+  assert.deepEqual([diagnostics, l.boxes.map((b) => [b.id, b.pins.map((p) => p.pin.name).join()])], [[], [["U", "A,B,G"], ["W", "A,B,V,AD"], ["X", "A,G,V"]]]);
+  for (const id of ["U.G", "W.V", "W.AD", "X.G", "X.V"]) {
+    const s = l.supplies.find((s) => s.ref === id)!, t = l.terminals.find((t) => t.ref === id)!, b = l.boxes.find((b) => b.part === id.split(".")[0])!;
+    assert.ok(t.x === b.edge && (s.x - t.x) * b.dir < 0 && (s.net === "GND" ? s.y > t.y : s.y < t.y), id);
+    assert.equal(connectionsHold(doc, { ...l, supplies: l.supplies.filter((v) => v !== s) }), false, id);
+  }
+  // a part with nothing else is drawn too; what drives is not put on a supply
+  assert.equal(laid("power V 5\npin U.V V power\npin U.G GND power").l.boxes.length, 1);
+  assert.match(draw("power V 5\nR1 V A 1k\npin U.A V output").diagnostics[0]!.message, /nothing can drive/);
+});

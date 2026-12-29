@@ -90,8 +90,11 @@ pin MCU.IN  BTN  input
 | `input` | 読むだけ。電流は流れません |
 | `output` | High か Low を出します |
 | `open-drain` | GND へ引くか、離すかのどちらか |
+| `power` | 部品が電源や GND を受ける端子。電流は計算に入れません |
 
 `output` には、出力の抵抗と High の電圧を書けます（例：`pin SENSOR.OUT SIG output 50 5V`）。`open-drain` には、引く時の抵抗を書けます。`input` と `open-drain` に電圧を書くと、読みの High と Low をその電圧で決めます。
+
+`input` と `power` は、電源や GND に直接つなげます（例：`pin SENSOR.AD0 GND input`、`pin SENSOR.VDD VDD power`）。
 
 ## 動き `@drive`
 
@@ -187,7 +190,6 @@ pin MCU.IN  BTN  input
 - 枝分かれする線（1 本の線から、3 本以上の別々の線へ部品でつながるもの）
 - エミッターやソースが GND にも電源にもつながっていないトランジスター（ゲートを電源につないで 2 本の線の間に置く MOSFET は描けます）
 - 1 つのトランジスターで 2 つ以上のトランジスターを動かす回路、互いに動かし合う回路
-- 電源や GND に直接つながる端子
 - 2 つの電源の間に置いた部品
 
 図は、描いた線からつながりを読み直し、テキストと同じかを確かめてから出します。
@@ -203,6 +205,7 @@ pin MCU.IN  BTN  input
 | I2C のプルアップ | [i2c-pullup.glyph](examples/i2c-pullup.glyph) | [SVG](examples/i2c-pullup.svg) |
 | I2C の通信 | [i2c-bus.glyph](examples/i2c-bus.glyph) | [SVG](examples/i2c-bus.svg) |
 | I2C に部品を 2 つ | [i2c-two.glyph](examples/i2c-two.glyph) | [SVG](examples/i2c-two.svg) |
+| センサーのすべての端子 | [sensor-pins.glyph](examples/sensor-pins.glyph) | [SVG](examples/sensor-pins.svg) |
 | SPI | [spi.glyph](examples/spi.glyph) | [SVG](examples/spi.svg) |
 | SPI に部品を 2 つ | [spi-two.glyph](examples/spi-two.glyph) | [SVG](examples/spi-two.svg) |
 | 3.3 V と 5 V の I2C をつなぐ | [i2c-shift.glyph](examples/i2c-shift.glyph) | [SVG](examples/i2c-shift.svg) |

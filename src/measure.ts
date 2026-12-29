@@ -1,4 +1,4 @@
-import type { Doc, Measure } from "./parse.ts";
+import { GND, type Doc, type Measure } from "./parse.ts";
 import { MODEL, type Run } from "./sim.ts";
 
 /** A series' value at a time; at a change, the one just after it. */
@@ -16,6 +16,7 @@ const cross = (run: Run, y: number[], k: number, level: number) => {
 
 /** How an input reads its net, [s, High]: it changes above 70 % and below 30 % of the net's own High, and stays as it was in between. */
 export function reads(run: Run, net: string): [number, boolean][] {
+  if (net === GND) return [[0, false]];
   const y = run.v.get(net)!, vdd = run.highs.get(net)!, hi = MODEL.high * vdd, lo = MODEL.low * vdd;
   const out: [number, boolean][] = [[0, y[0]! >= vdd / 2]];
   let high = out[0]![1];

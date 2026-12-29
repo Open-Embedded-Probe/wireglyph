@@ -47,6 +47,7 @@
   "ohms": "{0} a une sortie de {1}",
   "sw": "un interrupteur fermé fait 1 Ω",
   "input": "les entrées ne consomment pas de courant",
+  "supply": "le courant d'alimentation des composants n'est pas compté",
   "led": "une LED a sa tension indiquée à 10 mA",
   "q": "le transistor conduit hFE fois son courant de base et claque au-delà de {0} V",
   "m": "un MOSFET a sa résistance ({0} si elle n'est pas donnée) avec la grille 2 V au-dessus du seuil, sa grille ne consomme pas de courant et il claque au-delà de {1} V",

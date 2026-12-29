@@ -81,8 +81,9 @@ function place(doc: Doc, diagnostics: Diagnostic[], live: boolean): Layout {
     else throw new CannotDraw(e.line, `${e.ref} joins two supplies: not drawn yet`);
   }
   const nets = [...new Set([...doc.elements.flatMap((e) => e.nets), ...doc.pins.map((p) => p.net), ...doc.ports].filter((n) => isSignal(n) && !aloft.has(n)))];
-  if (!nets.length && !across.length) throw new CannotDraw(0, "there is no circuit here");
-  for (const p of doc.pins) if (!isSignal(p.net)) throw new CannotDraw(p.line, `${p.part}.${p.name} is on ${p.net}: a pin on a supply or ground is not drawn yet`);
+  const tied = doc.pins.filter((p) => !isSignal(p.net)); // held at a supply or at ground
+  if (!nets.length && !across.length && !tied.length) throw new CannotDraw(0, "there is no circuit here");
+  for (const p of tied) if (p.kind === "output" || p.kind === "open-drain") throw new CannotDraw(p.line, `${p.part}.${p.name} is on ${p.net}, which nothing can drive: such a pin is an input or power`);
 
   // hints
   const known = new Set([...doc.elements.map((e) => e.ref), ...doc.pins.map((p) => p.part)]);
@@ -96,7 +97,7 @@ function place(doc: Doc, diagnostics: Diagnostic[], live: boolean): Layout {
     else shiftOf.set(h.target + (h.label ? ".label" : ""), [h.shift![0] * GRID, h.shift![1] * GRID]);
   }
 
-  const rows = rowsOf(doc, nets, series, uppers, side, warn);
+  const rows = rowsOf(doc, nets, series, uppers, side, tied, warn);
   const blank = (): Layout => ({ rails: new Map(), elements: [], boxes: [], wires: [], terminals: [], dots: [], ports: [], supplies: [], netLabels: [], bounds: { x: 0, y: 0, w: 0, h: 0 } });
   let out = blank(), upper: Upper | undefined;
   const wire = (net: string, x1: number, y1: number, x2: number, y2: number, e?: Element) => { if (x1 !== x2 || y1 !== y2) out.wires.push({ net, x1, y1, x2, y2, ...(e && { ref: e.ref, soft: e.assumed }) }); };
@@ -169,20 +170,30 @@ function place(doc: Doc, diagnostics: Diagnostic[], live: boolean): Layout {
     return Math.min(hi, Math.max(lo, value));
   };
   const box = (id: string, pins: { pin: Pin; y: number; via?: { x: number; y: number } }[], edge: number, dir: 1 | -1): Box => {
-    const inner = (p: Pin) => (p.kind === "open-drain" ? 77 : 84 + (live && p.note ? 40 : 0)), part = pins[0]!.pin.part;
+    const inner = (p: Pin) => (p.kind === "power" ? 20 + textWidth(p.name, "pin") : p.kind === "open-drain" ? 77 : 84 + (live && p.note ? 40 : 0)), part = pins[0]!.pin.part;
     const width = Math.max(170, textWidth(part, "id") + 60, ...pins.map(({ pin: p }) => inner(p) + textWidth(p.note, "n") + 30));
     const inward = dir < 0 ? "end" : "start", outward = dir < 0 ? "start" : "end", top = pins[0]!.y - PAD, end = pins.at(-1)!;
     const labels: Label[] = [{ cls: "id", x: edge + dir * 14, y: top + 25, text: part, anchor: inward }];
     const placed = pins.map(({ pin: p, y, via }): BoxPin => {
-      const od = p.kind === "open-drain";
-      labels.push({ cls: "pin", x: edge + dir * 10, y: y - 9, text: p.name, anchor: inward });
-      if (p.note) labels.push({ cls: "n", x: edge + dir * (width - 16), y: y + (od ? 33 : -9), text: p.note, anchor: outward });
-      const states: Label[] = !live ? [] : od
+      const od = p.kind === "open-drain", up = p.kind === "power" ? 5 : -9; // with no line inside, its name is beside the end of the one outside
+      labels.push({ cls: "pin", x: edge + dir * 10, y: y + up, text: p.name, anchor: inward });
+      if (p.note) labels.push({ cls: "n", x: edge + dir * (width - 16), y: y + (od ? 33 : up), text: p.note, anchor: outward });
+      const states: Label[] = !live || p.kind === "power" ? [] : od
         ? [{ cls: "state", x: edge + dir * (width - 16), y: y + 61, text: "Low", anchor: outward }, { cls: "state", x: edge + dir * 40, y: y + 47, text: longest(L("on"), L("off")), anchor: outward }]
         : [{ cls: "state", x: edge + dir * 92, y: y - 9, text: "High", anchor: inward }];
       return { pin: p, y, states, ...(via && { via }) };
     });
     return { id, part, pins: placed, edge, dir, width, top, bottom: end.y + (end.pin.kind === "open-drain" ? 120 : PAD), labels };
+  };
+
+  /** How far from its part the supply of a tied pin stands, and how far its words reach. */
+  const tieOf = (p: Pin): { at: number; far: number } => { const half = p.net === GND ? 12 : labelBox(supplyLabel(p.net, 0, 0)).x2, at = snap(half + 12); return { at, far: at + half }; };
+  /** A pin at `edge` with its supply or ground beside it, to the right or the left. */
+  const tie = (p: Pin, edge: number, y: number, dir: 1 | -1) => {
+    const x = edge + dir * tieOf(p).at, end = p.net === GND ? y + 20 : y - 30, id = `${p.part}.${p.name}`;
+    out.terminals.push({ ref: id, net: p.net, x: edge, y });
+    out.supplies.push({ net: p.net, x, y: end, assumed: false, ref: id, ...(p.net !== GND && { label: supplyLabel(p.net, x, end) }) });
+    wire(p.net, edge, y, x, y); wire(p.net, x, y, x, end);
   };
 
   /** The transistor, what stands on its collector and what hangs from it; all upside down where its emitter is on a
@@ -249,6 +260,12 @@ function place(doc: Doc, diagnostics: Diagnostic[], live: boolean): Layout {
   // the part on the right is at `rightAt` or as far as it has to be; from there its line goes on to `far`
   function placeRow(ends: Row, rightAt: number, far = 0): Placing {
     out = blank(); upper = ends.upper;
+    if (ends.tied) {
+      const l = ends.left ? tieOf(ends.left).far : 0, edge = ends.right ? Math.max(rightAt, far, snap(l + 14 + tieOf(ends.right).far)) : l;
+      if (ends.left) tie(ends.left, 0, RAIL, 1);
+      if (ends.right) tie(ends.right, edge, RAIL, -1);
+      return { layout: out, edge };
+    }
     const row = ends.steps, pinAt = (p: Pin, x: number) => out.terminals.push({ ref: `${p.part}.${p.name}`, net: p.net, x, y: RAIL });
     for (const s of row) out.rails.set(s.net, RAIL);
     let at = 0, up = 0, down = 0, gap = 80;
@@ -372,11 +389,13 @@ function place(doc: Doc, diagnostics: Diagnostic[], live: boolean): Layout {
   const offOf = (row: Row, side: "left" | "right") => (side === "right" ? stagesOf(row.upper).reduce((y, u) => y + (u.high ? RAIL - DECK : DECK - RAIL), 0) : 0);
   // lines down to the parts that are not at the end of a row stand right of everything else, the first row's furthest right
   const outers = rows.filter((r) => r.outer), clear = outers.length ? Math.max(...rows.map((r, k) => Math.max(natural[k]!, extent(placeRow(r, 0).layout).x2))) : 0;
-  const downAt = (row: Row) => snap(clear) + STEP * (outers.length - outers.indexOf(row)), brink = outers.length ? snap(clear) + STEP * (outers.length + 1) : 0;
+  const downAt = (row: Row) => snap(clear) + STEP * (outers.length - outers.indexOf(row)), beyond = tied.filter((p) => rows.some((r) => r.right === p || r.outer?.some((q) => q.part === p.part)));
+  // and between them and the parts there is room for the supplies of tied pins
+  const brink = outers.length ? snap(clear) + STEP * (outers.length + 1) + snap(Math.max(0, ...beyond.map((p) => tieOf(p).far))) : 0;
   const all = blank(), ys: number[] = [], taken: Area[] = [];
   let y = RAIL;
   rows.forEach((row, k) => {
-    const run = runs.find((r) => r.side === "right" && k >= r.from && k <= r.to), own = run ? Math.max(...natural.slice(run.from, run.to + 1)) : 0;
+    const run = runs.find((r) => r.side === "right" && k >= r.from && k <= r.to), own = run ? Math.max(...natural.filter((_, i) => i >= run.from && i <= run.to && rows[i]!.right)) : 0;
     const { layout: l } = placeRow(row, widest - own <= 150 ? widest : own, !outers.length ? 0 : row.right ? brink : row.outer ? downAt(row) : 0), areas = areasOf(l);
     for (const side of ["left", "right"] as const) {
       const p = row[side], off = RAIL + offOf(row, side), ends = (at: "from" | "to") => runs.some((r) => r[at] === k && r.side === side);
@@ -392,10 +411,10 @@ function place(doc: Doc, diagnostics: Diagnostic[], live: boolean): Layout {
     }
     // a box goes on from one of its pins to the next
     for (const side of ["left", "right"] as const) {
-      const p = row[side], before = rows[k - 1];
+      const p = row[side], last = rows.findLastIndex((r, i) => i < k && r[side]), before = rows[last];
       if (!p || !runs.some((r) => r.side === side && r.from < k && k <= r.to)) continue;
       const edge = l.terminals.find((t) => t.ref === `${p.part}.${p.name}`)!.x, out = side === "left" ? -1000 : 1000;
-      taken.push({ x1: Math.min(edge, edge + out), x2: Math.max(edge, edge + out), y1: ys[k - 1]! + offOf(before!, side), y2: y + offOf(row, side) });
+      taken.push({ x1: Math.min(edge, edge + out), x2: Math.max(edge, edge + out), y1: ys[last]! + offOf(before!, side), y2: y + offOf(row, side) });
     }
     taken.push(...areas.map((a) => ({ ...a, y1: a.y1 + y - RAIL, y2: a.y2 + y - RAIL })));
     ys.push(y);
@@ -403,7 +422,7 @@ function place(doc: Doc, diagnostics: Diagnostic[], live: boolean): Layout {
   });
   const names = new Map<string, number>();
   for (const { side, part, from, to } of runs) {
-    const pins = rows.slice(from, to + 1).map((r, i) => ({ pin: r[side]!, y: ys[from + i]! + offOf(r, side) })), n = (names.get(part) ?? 0) + 1;
+    const pins = rows.flatMap((r, i) => (i >= from && i <= to && r[side] ? [{ pin: r[side], y: ys[i]! + offOf(r, side) }] : [])), n = (names.get(part) ?? 0) + 1;
     names.set(part, n);
     const at = all.terminals.find((t) => t.ref === `${part}.${pins[0]!.pin.name}`)!.x;
     all.boxes.push(box(n > 1 ? `${part}-${n}` : part, pins, at, side === "left" ? -1 : 1));
@@ -413,7 +432,7 @@ function place(doc: Doc, diagnostics: Diagnostic[], live: boolean): Layout {
   const ways = new Map<Row, number[]>(outers.map((r) => [r, []]));
   for (const part of new Set(doc.pins.map((p) => p.part).filter((p) => outers.some((r) => r.outer!.some((q) => q.part === p))))) {
     let at = snap(floor);
-    const pins: { pin: Pin; y: number; via: { x: number; y: number } }[] = [];
+    const pins: { pin: Pin; y: number; via?: { x: number; y: number } }[] = [];
     for (const r of outers) for (const pin of r.outer!.filter((p) => p.part === part)) {
       const x = downAt(r);
       pins.push({ pin, y: at, via: { x, y: ys[rows.indexOf(r)]! } });
@@ -421,6 +440,12 @@ function place(doc: Doc, diagnostics: Diagnostic[], live: boolean): Layout {
       all.wires.push({ net: pin.net, x1: x, y1: at, x2: brink, y2: at });
       ways.get(r)!.push(at);
       at += pin.kind === "open-drain" ? 130 : 50;
+    }
+    for (const pin of tied.filter((p) => p.part === part)) {
+      if (pin.net !== GND) at += 30; // its supply stands over it
+      pins.push({ pin, y: at });
+      out = all; tie(pin, brink, at, -1);
+      at += 50;
     }
     const n = (names.get(part) ?? 0) + 1, b = box(n > 1 ? `${part}-${n}` : part, pins, brink, 1);
     names.set(part, n);
@@ -447,7 +472,7 @@ function place(doc: Doc, diagnostics: Diagnostic[], live: boolean): Layout {
 
 type Placing = { layout: Layout; /** Where the row's right end is. */ edge: number };
 /** `beside`: what goes from net to net as `via` does. */
-type Row = { steps: { net: string; via?: Element; beside?: Element[] }[]; upper?: Upper; left?: Pin; right?: Pin; /** Pins of parts that are not at an end of the row. */ outer?: Pin[] };
+type Row = { steps: { net: string; via?: Element; beside?: Element[] }[]; upper?: Upper; left?: Pin; right?: Pin; /** Pins of parts that are not at an end of the row. */ outer?: Pin[]; /** Its pins are each at a supply or at ground, and there is nothing between them. */ tied?: true };
 type Run = { side: "left" | "right"; part: string; from: number; to: number };
 /** Rows next to each other that end in the same part on one side: that part is one box there. */
 function runsOf(rows: Row[], side: "left" | "right"): Run[] {
@@ -455,13 +480,14 @@ function runsOf(rows: Row[], side: "left" | "right"): Run[] {
   rows.forEach((r, k) => {
     const part = r[side]?.part, last = runs.at(-1);
     if (part === undefined) return;
-    if (last?.part === part && last.to === k - 1) last.to = k; else runs.push({ side, part, from: k, to: k });
+    // a row of tied pins of a part on the other side does not come between
+    if (last?.part === part && rows.slice(last.to + 1, k).every((q) => q.tied && !q[side])) last.to = k; else runs.push({ side, part, from: k, to: k });
   });
   return runs;
 }
 
 /** The signal nets in rows: those joined by elements in series are one row, with a pin at each end at most. */
-function rowsOf(doc: Doc, nets: string[], series: Element[], uppers: Upper[], hinted: Map<string, "left" | "right">, warn: (line: number, message: string) => void): Row[] {
+function rowsOf(doc: Doc, nets: string[], series: Element[], uppers: Upper[], hinted: Map<string, "left" | "right">, tied: Pin[], warn: (line: number, message: string) => void): Row[] {
   // of those between the same two nets one is in the row, a MOSFET before others, and the rest are beside it
   const between = [...Map.groupBy(series, (e) => endsOf(e).toSorted().join(" ")).values()].map((es) => es.toSorted((a, b) => Number(isTransistor(b)) - Number(isTransistor(a))));
   for (const [, second] of between) if (second && isTransistor(second)) throw new CannotDraw(second.line, `${second.ref} is beside another MOSFET between the same nets: not drawn yet`);
@@ -495,7 +521,7 @@ function rowsOf(doc: Doc, nets: string[], series: Element[], uppers: Upper[], hi
   }
 
   // which side each part is on: the first named keeps its own where two want the same
-  const parts = [...new Set(doc.pins.map((p) => p.part))], sides = new Map(parts.map((part) => [part, hinted.get(part) ?? (doc.pins.every((p) => p.part !== part || p.kind === "input") ? "right" : "left")]));
+  const parts = [...new Set(doc.pins.map((p) => p.part))], sides = new Map(parts.map((part) => [part, hinted.get(part) ?? (doc.pins.every((p) => p.part !== part || p.kind === "input" || p.kind === "power") ? "right" : "left")]));
   const other = (s: "left" | "right" | undefined) => (s === "left" ? "right" : "left");
   for (let round = 0; round < parts.length; round++) {
     for (const { pins: [a, b] } of groups) {
@@ -537,7 +563,18 @@ function rowsOf(doc: Doc, nets: string[], series: Element[], uppers: Upper[], hi
   });
   // the rows of one part one after another
   const order = (p: Pin | undefined) => (p ? parts.indexOf(p.part) : parts.length);
-  return rows.map((r, k) => ({ r, k })).sort((a, b) => order(a.r.left) - order(b.r.left) || order(a.r.right) - order(b.r.right) || a.k - b.k).map((e) => e.r);
+  const sorted = rows.map((r, k) => ({ r, k })).sort((a, b) => order(a.r.left) - order(b.r.left) || order(a.r.right) - order(b.r.right) || a.k - b.k).map((e) => e.r);
+  // tied pins come after the others of their part, those of a part on the left beside those of one on the right
+  const after = new Map<number, { left: Pin[]; right: Pin[] }>();
+  for (const part of parts) {
+    const own = tied.filter((p) => p.part === part), first = sides.get(part)!;
+    if (!own.length || sorted.some((r) => r.outer?.some((p) => p.part === part))) continue;
+    const at = (s: "left" | "right") => sorted.findLastIndex((r) => r[s]?.part === part), s = at(first) >= 0 || at(other(first)) < 0 ? first : other(first), k = at(s) < 0 ? sorted.length - 1 : at(s);
+    if (!after.has(k)) after.set(k, { left: [], right: [] });
+    after.get(k)![s].push(...own);
+  }
+  const pairs = (k: number): Row[] => { const { left, right } = after.get(k) ?? { left: [], right: [] }; return Array.from({ length: Math.max(left.length, right.length) }, (_, i) => ({ steps: [], tied: true, ...(left[i] && { left: left[i] }), ...(right[i] && { right: right[i] }) })); };
+  return [...pairs(-1), ...sorted.flatMap((r, k) => [r, ...pairs(k)])];
 }
 
 /** Puts one drawing into another, lower by dy. */

@@ -47,6 +47,7 @@
   "ohms": "{0} drives with {1}",
   "sw": "a closed switch is 1 Ω",
   "input": "inputs draw no current",
+  "supply": "what parts take from their supplies is left out",
   "led": "an LED has its set voltage at 10 mA",
   "q": "the transistor carries hFE times its base current and gives way over {0} V",
   "m": "a MOSFET has its resistance ({0} if not given) with its gate 2 V over the threshold, its gate draws no current, and it gives way over {1} V",

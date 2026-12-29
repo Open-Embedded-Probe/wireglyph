@@ -43,6 +43,7 @@ export function circuit(seed: number, shifts: boolean): string {
     if (!q) for (const part of ["THIRD", "FOURTH"]) if (r() < 0.25) pin(part, nets.at(-1)!, ["input", "input", "open-drain", "output"]);
   }
   for (let k = int(2); k > 0; k--) add(["C"], "VDD", "GND");
+  for (const part of ["MCU", "SENSOR", "THIRD", "FOURTH", "MODULE"]) if (r() < 0.2) for (let k = 1 + int(3); k > 0; k--) pin(part, of(["VDD", "GND", "VBUS"]), ["power", "power", "input"]);
   lines.push(...pins);
   if (shifts) lines.push("@layout", ...refs.map((x) => `${x} shift ${int(61) - 30},${int(21) - 10}`));
   return lines.join("\n");

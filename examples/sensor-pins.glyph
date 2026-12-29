@@ -1,0 +1,20 @@
+title センサーのすべての端子をつなぐ
+power VDD 3.3
+R1  VDD SDA  4.7k
+R2  VDD SCL  4.7k
+C1  VDD GND  100n  "SENSOR のすぐ近くに置く"
+pin MCU.SDA     SDA  open-drain
+pin MCU.SCL     SCL  open-drain
+pin SENSOR.SDA  SDA  open-drain
+pin SENSOR.SCL  SCL  input
+pin SENSOR.AD0  GND  input  "番地を選ぶ"
+pin SENSOR.VDD  VDD  power
+pin SENSOR.GND  GND  power
+
+@style
+  lang ja
+
+@text en
+  title Every pin of a sensor connected
+  C1 "right beside SENSOR"
+  SENSOR.AD0 "chooses the address"

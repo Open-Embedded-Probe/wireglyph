@@ -87,8 +87,11 @@ Values are written like `4.7k`, `4k7`, `100n` or `100nF`. `m` is milli and `M` i
 | `input` | Only reads. It draws no current |
 | `output` | Drives High or Low |
 | `open-drain` | Pulls to GND or lets go |
+| `power` | Where a part takes its supply or its GND. The current it takes is not worked out |
 
 An `output` can be given its resistance and the voltage of its High, as in `pin SENSOR.OUT SIG output 50 5V`. An `open-drain` can be given its resistance when it pulls. A voltage on an `input` or `open-drain` is the one its High and Low are read by.
+
+An `input` or a `power` pin can be directly on a supply or GND, as in `pin SENSOR.AD0 GND input` or `pin SENSOR.VDD VDD power`.
 
 ## What moves: `@drive`
 
@@ -184,7 +187,6 @@ For a circuit it cannot draw, WireGlyph gives an error with the reason rather th
 - Lines that branch: three or more elements from one signal net, each on to a different signal net
 - Transistors with their emitter or source on neither GND nor a supply (a MOSFET between two nets with its gate on a supply is fine)
 - A transistor driving two or more others, or transistors driving each other
-- Pins directly on a supply or GND
 - An element between two supplies
 
 Before a picture is given out, the connections are read back from the lines as drawn and compared with the text.
@@ -200,6 +202,7 @@ Before a picture is given out, the connections are read back from the lines as d
 | Pull-up of I2C | [i2c-pullup.glyph](examples/i2c-pullup.glyph) | [SVG](examples/i2c-pullup.en.svg) |
 | I2C traffic | [i2c-bus.glyph](examples/i2c-bus.glyph) | [SVG](examples/i2c-bus.en.svg) |
 | Two parts on one I2C bus | [i2c-two.glyph](examples/i2c-two.glyph) | [SVG](examples/i2c-two.en.svg) |
+| Every pin of a sensor | [sensor-pins.glyph](examples/sensor-pins.glyph) | [SVG](examples/sensor-pins.en.svg) |
 | SPI | [spi.glyph](examples/spi.glyph) | [SVG](examples/spi.en.svg) |
 | Two parts on one SPI bus | [spi-two.glyph](examples/spi-two.glyph) | [SVG](examples/spi-two.en.svg) |
 | Joining 3.3 V and 5 V I2C | [i2c-shift.glyph](examples/i2c-shift.glyph) | [SVG](examples/i2c-shift.en.svg) |

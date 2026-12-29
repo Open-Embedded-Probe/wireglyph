@@ -172,3 +172,11 @@ test("the current through an element beside another is drawn round, along its ow
   const way = (t: number) => momentOf(doc, l, r, t).flows.some((f) => f.includes(`M${d.x1} ${d.y}V`));
   assert.deepEqual([way(1.2e-6), way(10.05e-6)], [false, true]);
 });
+
+test("a pin held at a supply or ground reads that, without a wave of its own unless asked for", () => {
+  const base = "power V 3.3\nR1 V A 1k\nSW1 A GND\npin U.A A input\npin U.L GND input\npin U.H V input\npin U.V V power\n@drive\ntime 2m\nSW1 on 1m..2m", { doc, r } = run(base);
+  assert.deepEqual([reads(r, "GND"), reads(r, "V")], [[[0, false]], [[0, true]]]);
+  assert.deepEqual([readersOf(doc), readersOf(parse(base + "\n@show\nwave U.L"))].map((ps) => ps.map(pinId)), [["U.A"], ["U.A", "U.L"]]);
+  assert.match(momentOf(doc, layout(doc, true).layout!, r, 5e-4).live.join(), />Low<.*>High</);
+  assert.deepEqual(parse(base + "\n@show\nwave U.V").diagnostics.length, 1);
+});

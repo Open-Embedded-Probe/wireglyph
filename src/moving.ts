@@ -37,10 +37,10 @@ function usual(run: Run, id: string): number {
   return known.get(id)!;
 }
 
-/** The pins whose reading is shown: the inputs, and what else is asked for by its name. */
+/** The pins whose reading is shown: the inputs, but for those held at a supply or ground, and what else is asked for by its name. */
 export const readersOf = (doc: Doc): Doc["pins"] => {
   const asked = new Set([...doc.show.waves.map((w) => w.name), ...doc.show.measures.map((m) => m.of)]);
-  return doc.pins.filter((p) => p.kind === "input" || (p.kind === "open-drain" && asked.has(pinId(p))));
+  return doc.pins.filter((p) => (p.kind === "input" && p.net !== GND && !doc.power.has(p.net)) || ((p.kind === "input" || p.kind === "open-drain") && asked.has(pinId(p))));
 };
 
 /** The circuit at the time t. */
@@ -101,6 +101,7 @@ export function momentOf(doc: Doc, l: Layout, run: Run, t: number, values: Reado
   }
   for (const [b, at] of l.boxes.flatMap((box) => box.pins.map((p) => [{ ...box, ...p }, p.y] as const))) {
     const x = (k: number) => b.edge + b.dir * k, id = pinId(b.pin);
+    if (b.pin.kind === "power") continue;
     if (b.pin.kind === "input") { live.push(text({ ...b.states[0]!, text: reads(run, b.pin.net).findLast((e) => e[0] <= t)![1] ? "High" : "Low" })); continue; }
     const i = amps(id), on = isOn(run.drives.get(id), t);
     into(b.pin.net, b.via?.x ?? b.edge, i, id);
@@ -216,6 +217,6 @@ export function resultsOf(doc: Doc, run: Run): [string, string, string][] {
 /** What the parts were taken to be, in a sentence. */
 export function assumedOf(doc: Doc): string {
   const L = wordsOf(doc);
-  const taken = [...doc.pins.filter((p) => p.kind !== "input").map((p) => L("ohms", pinId(p), showValue(p.ohms ?? MODEL.pinOhms, "Ω") + (p.kind === "output" ? `, High ${showValue(p.volts ?? vddOf(doc), "V")}` : ""))), ...(doc.elements.some((e) => e.kind === "SW") ? [L("sw")] : []), ...(doc.pins.some((p) => p.kind === "input") ? [L("input")] : []), ...(doc.elements.some((e) => e.kind === "LED") ? [L("led")] : []), ...(doc.elements.some((e) => e.kind === "Q") ? [L("q", MODEL.breaks)] : []), ...(doc.elements.some((e) => e.kind === "M") ? [L("m", showValue(MODEL.channelOhms, "Ω"), MODEL.breaks)] : []), ...(doc.drives.some((d) => d.bounce) ? [L("bounce")] : [])];
+  const taken = [...doc.pins.filter((p) => p.kind !== "input" && p.kind !== "power").map((p) => L("ohms", pinId(p), showValue(p.ohms ?? MODEL.pinOhms, "Ω") + (p.kind === "output" ? `, High ${showValue(p.volts ?? vddOf(doc), "V")}` : ""))), ...(doc.elements.some((e) => e.kind === "SW") ? [L("sw")] : []), ...(doc.pins.some((p) => p.kind === "input") ? [L("input")] : []), ...(doc.pins.some((p) => p.kind === "power") ? [L("supply")] : []), ...(doc.elements.some((e) => e.kind === "LED") ? [L("led")] : []), ...(doc.elements.some((e) => e.kind === "Q") ? [L("q", MODEL.breaks)] : []), ...(doc.elements.some((e) => e.kind === "M") ? [L("m", showValue(MODEL.channelOhms, "Ω"), MODEL.breaks)] : []), ...(doc.drives.some((d) => d.bounce) ? [L("bounce")] : [])];
   return taken.length ? L("assume") + taken.join(L("join")) + L("stop") : "";
 }

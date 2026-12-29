@@ -23,6 +23,7 @@ export type Run = {
 export const vddOf = (doc: Doc): number => [...doc.power.values()][0] ?? doc.pins.find((p) => p.volts !== null)?.volts ?? MODEL.volts;
 /** What a net is High at: the supply of a pin that reads it, that at the other end of its pull-up, or the High of its output; else the first supply. */
 export function highOf(doc: Doc, net: string): number {
+  if (doc.power.has(net)) return doc.power.get(net)!;
   const pins = doc.pins.filter((p) => p.net === net && p.volts !== null), ups = new Set(doc.elements.flatMap((e) => (e.kind === "R" && e.nets.includes(net) ? e.nets.flatMap((n) => doc.power.get(n) ?? []) : [])));
   return pins.find((p) => p.kind !== "output")?.volts ?? (ups.size === 1 ? [...ups][0] : pins[0]?.volts) ?? vddOf(doc);
 }
@@ -91,7 +92,7 @@ export function simulate(doc: Doc, values: Map<string, number> = new Map(), out:
   };
   const highs = new Map<string, number>(); // pins that drive High: a resistance to a voltage of their own
   for (const p of doc.pins) {
-    if (p.kind === "input") continue;
+    if (p.kind === "input" || p.kind === "power") continue;
     const g = 1 / (p.ohms ?? MODEL.pinOhms), c = drives.get(pinId(p));
     if (p.kind === "output") highs.set(pinId(p), p.volts ?? vdd);
     branches.push({ id: pinId(p), a: node(GND), b: node(p.net), g: p.kind === "output" ? () => g : (t) => (isOn(c, t) ? g : 0) });

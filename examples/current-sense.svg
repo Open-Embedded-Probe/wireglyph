@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="806" height="468" viewBox="-198 -70 806 468" role="img" lang="ja">
 <title>流れた電流をマイコンで測る</title>
-<desc>LOAD1 500 mA (12 V) モーターなど: VM - DRV; M1 Vth 1.5 V 50 mΩ: DRV - GATE - SENSE; R1 1 Ω 最大 500 mW: SENSE - GND; R2 1 kΩ: SENSE - ADC; C1 100 nF: ADC - GND; MCU.OUT (output): GATE; MCU.ADC (input): ADC</desc>
+<desc>LOAD1 500 mA (12 V) モーターなど: VM - DRV; M1 Vth 1.5 V 50 mΩ: DRV - GATE - SENSE; R1 1 Ω 最大 500 mW: SENSE - GND; R2 1 kΩ: SENSE - ADC; C1 100 nF: ADC - GND; MCU.OUT (output): GATE; MCU.ADC (analog): ADC</desc>
 <style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env{stroke:#6a7280}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env{stroke:#93a0b3}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
 <rect class="bg" x="-198" y="-70" width="806" height="468"/>
 <linearGradient id="MCU-fill" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="MCU-line" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M-170 110H-8A8 8 0 0 1 0 118V242A8 8 0 0 1 -8 250H-170" fill="url(#MCU-fill)" stroke="url(#MCU-line)" stroke-width="1.5"/>
@@ -16,9 +16,10 @@
 </g>
 <g id="MCU-2"><title>MCU</title>
   <g id="MCU.ADC"><title>MCU.ADC</title>
-  <path class="w" d="M410 270H468"/>
-  <path class="s" d="M468 255V285L494 270Z"/>
-  <path class="a" d="M494 270H546"/>
+  <path class="w" d="M468 270H410"/>
+  <path class="s" d="M468 270L478 257H502V283H478Z"/>
+  <path class="a" d="M502 270H546"/>
+  <text class="n" x="488" y="274.5" text-anchor="middle">AD</text>
 </g>
   <text x="424" y="225" text-anchor="start"><tspan class="id">MCU</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
   <text class="pin" x="420" y="261" text-anchor="start">ADC</text>

@@ -96,7 +96,7 @@ export function simulate(doc: Doc, values: Map<string, number> = new Map(), out:
   };
   const highs = new Map<string, number>(); // pins that drive High: a resistance to a voltage of their own
   for (const p of doc.pins) {
-    if (p.kind === "input" || p.kind === "power") continue;
+    if (p.kind !== "output" && p.kind !== "open-drain") continue;
     const g = 1 / (p.ohms ?? MODEL.pinOhms), c = drives.get(pinId(p)), f = frees.get(pinId(p));
     if (p.kind === "output") highs.set(pinId(p), p.volts ?? vdd);
     branches.push({ id: pinId(p), a: node(GND), b: node(p.net), g: p.kind === "output" ? (t) => (isOn(f, t) ? 0 : g) : (t) => (isOn(c, t) ? g : 0) });

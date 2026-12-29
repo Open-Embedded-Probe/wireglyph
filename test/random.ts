@@ -56,7 +56,7 @@ export function circuit(seed: number, shifts: boolean): string {
     chains(net, 4); more(["R", "SW"], net, "GND");
     if (far !== net) { more(["R"], net, far); chains(far, 3); }
     if (s() < 0.7) out("MCU", net, ["output", "open-drain"]);
-    if (s() < 0.5) out("SENSOR", far, ["input"]);
+    if (s() < 0.5) out("SENSOR", far, ["input", "analog"]);
   }
   if (s() < 0.35) {
     const high = s() < 0.35, bare = s() < 0.3, [up, low] = high ? ["GND", "VDD"] : ["VDD", "GND"], ref = one(["Q9", "M9"]), base = s() < 0.5 ? "B9" : "IN9", c = bare ? up : "C9", e = one(["E9", "SENSE9"]);
@@ -70,7 +70,7 @@ export function circuit(seed: number, shifts: boolean): string {
     const end = s() < 0.4 ? "F9" : e;
     if (end !== e) { more(["R"], e, end); more(["C"], end, "GND"); }
     const to = some(4);
-    if (to === 0) out(one(["MCU", "SENSOR"]), end, ["input"]); else if (to === 1) lines.push("port " + end); else if (to === 2 && !bare) out("SENSOR", c, ["input"]);
+    if (to === 0) out(one(["MCU", "SENSOR"]), end, ["input", "analog"]); else if (to === 1) lines.push("port " + end); else if (to === 2 && !bare) out("SENSOR", c, ["input"]);
   }
   for (let k = int(2); k > 0; k--) add(["C"], "VDD", "GND");
   for (const part of ["MCU", "SENSOR", "THIRD", "FOURTH", "MODULE"]) if (r() < 0.2) for (let k = 1 + int(3); k > 0; k--) pin(part, of(["VDD", "GND", "VBUS"]), ["power", "power", "input"]);

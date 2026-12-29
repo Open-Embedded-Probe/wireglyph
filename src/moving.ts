@@ -1,6 +1,6 @@
 // A circuit at a time and the waves over all of it, as SVG: for the page that moves and for a still picture of it.
 import { textWidth, type Layout } from "./layout.ts";
-import { holds, measure, oversOf, type Over, reads, valueAt, valueBefore } from "./measure.ts";
+import { holds, measure, oversOf, type Over, reads, valueAt, valueBefore, numberOf } from "./measure.ts";
 import { GND, isTransistor, type Doc, type Measure } from "./parse.ts";
 import { esc, text, type Moment } from "./render.ts";
 import { endOf, isOn, MODEL, pinId, vddOf, type Run } from "./sim.ts";
@@ -118,6 +118,7 @@ export function momentOf(doc: Doc, l: Layout, run: Run, t: number, values: Reado
     const x = (k: number) => b.edge + b.dir * k, id = pinId(b.pin);
     if (broken.has(id)) marks.push(b.pin.kind === "power" ? burst(b.edge, at) : b.pin.kind === "open-drain" ? burst(x(62), at + 42) : burst(x(71), at));
     if (b.pin.kind === "power") continue;
+    if (b.pin.kind === "analog") { live.push(text({ ...b.states[0]!, text: String(numberOf(run, b.pin, t)) })); continue; }
     if (b.pin.kind === "input") { live.push(text({ ...b.states[0]!, text: reads(run, b.pin.net).findLast((e) => e[0] <= t)![1] ? "High" : "Low" })); continue; }
     const i = amps(id), on = isOn(run.drives.get(id), t), free = isOn(run.frees.get(id), t);
     if (free) loose.add(id);
@@ -275,6 +276,6 @@ export function resultsOf(doc: Doc, run: Run): [string, string, string][] {
 /** What the parts were taken to be, in a sentence. */
 export function assumedOf(doc: Doc): string {
   const L = wordsOf(doc);
-  const taken = [...doc.pins.filter((p) => p.kind !== "input" && p.kind !== "power").map((p) => L("ohms", pinId(p), showValue(p.ohms ?? MODEL.pinOhms, "Ω") + (p.kind === "output" ? `, High ${showValue(p.volts ?? vddOf(doc), "V")}` : ""))), ...(doc.elements.some((e) => e.kind === "SW") ? [L("sw")] : []), ...(doc.pins.some((p) => p.kind === "input") ? [L("input")] : []), ...(doc.pins.some((p) => p.kind === "power") ? [L("supply")] : []), ...(doc.elements.some((e) => e.kind === "LED") ? [L("led", [...new Set(doc.elements.flatMap((e) => (e.kind === "LED" ? [showValue(e.amps ?? MODEL.ledAmps, "A")] : [])))].join(", "))] : []), ...(doc.elements.some((e) => e.kind === "LOAD") ? [L("loadAs")] : []), ...(doc.elements.some((e) => e.kind === "Q") ? [L("q", MODEL.breaks)] : []), ...(doc.elements.some((e) => e.kind === "M") ? [L("m", showValue(MODEL.channelOhms, "Ω"), MODEL.breaks)] : []), ...(doc.drives.some((d) => d.bounce) ? [L("bounce")] : [])];
+  const taken = [...doc.pins.filter((p) => p.kind === "output" || p.kind === "open-drain").map((p) => L("ohms", pinId(p), showValue(p.ohms ?? MODEL.pinOhms, "Ω") + (p.kind === "output" ? `, High ${showValue(p.volts ?? vddOf(doc), "V")}` : ""))), ...(doc.elements.some((e) => e.kind === "SW") ? [L("sw")] : []), ...(doc.pins.some((p) => p.kind === "input" || p.kind === "analog") ? [L("input")] : []), ...doc.pins.flatMap((p) => (p.bits ? [`${pinId(p)} ${p.bits} bit: 0–${showValue(p.volts ?? vddOf(doc), "V")} → 0–${2 ** p.bits - 1}`] : [])), ...(doc.pins.some((p) => p.kind === "power") ? [L("supply")] : []), ...(doc.elements.some((e) => e.kind === "LED") ? [L("led", [...new Set(doc.elements.flatMap((e) => (e.kind === "LED" ? [showValue(e.amps ?? MODEL.ledAmps, "A")] : [])))].join(", "))] : []), ...(doc.elements.some((e) => e.kind === "LOAD") ? [L("loadAs")] : []), ...(doc.elements.some((e) => e.kind === "Q") ? [L("q", MODEL.breaks)] : []), ...(doc.elements.some((e) => e.kind === "M") ? [L("m", showValue(MODEL.channelOhms, "Ω"), MODEL.breaks)] : []), ...(doc.drives.some((d) => d.bounce) ? [L("bounce")] : [])];
   return taken.length ? L("assume") + taken.join(L("join")) + L("stop") : "";
 }

@@ -5,7 +5,8 @@ import { langOf, LANGS, placesIn, WORDS, type Key, type Lang, type Words as Fixe
 /** LOAD: something that takes a current, whatever is in it. */
 export type Kind = "R" | "C" | "L" | "D" | "LED" | "SW" | "Q" | "M" | "LOAD";
 /** `power`: where a part gets its supply or its ground. */
-export type PinKind = "open-drain" | "output" | "input" | "power";
+/** An `analog` pin reads a voltage as a number. */
+export type PinKind = "open-drain" | "output" | "input" | "analog" | "power";
 /** A transistor has three nets: collector, base, emitter; a MOSFET (M) drain, gate, source. `p`: a PNP or a P-channel one.
  *  `ohms`: the resistance of a coil's wire, or of a MOSFET that is on. `amps`: the current an LED's voltage is given at. `volts`: the voltage a load takes its current at.
  *  `max`: what it can stand. */
@@ -20,7 +21,7 @@ export const isTransistor = (e: Element): boolean => e.kind === "Q" || e.kind ==
 /** The two nets its current goes between: of a transistor, not the base or gate. */
 export const endsOf = (e: Element): [string, string] => [e.nets[0], isTransistor(e) ? e.nets[2]! : e.nets[1]];
 /** `volts`: the High of an output; for one that reads, the supply its levels go by. */
-export type Pin = { part: string; name: string; net: string; kind: PinKind; ohms: number | null; volts: number | null; note: string; line: number };
+export type Pin = { part: string; name: string; net: string; kind: PinKind; ohms: number | null; volts: number | null; /** Of an analog pin: how long its number is. */ bits?: number; note: string; line: number };
 export type Hint = { target: string; label: boolean; side?: "left" | "right"; shift?: [number, number]; line: number };
 /** When something is on: a switch closed, an open drain pulling, an output or a port High. */
 export type Drive = { target: string; on: [number, number][]; bounce: boolean; line: number };
@@ -51,7 +52,9 @@ export type Doc = {
 
 export const GND = "GND";
 const PREFIX: Kind[] = ["LOAD", "LED", "SW", "R", "C", "L", "D", "Q", "M"];
-const PINS: PinKind[] = ["open-drain", "output", "input", "power"];
+const PINS: PinKind[] = ["open-drain", "output", "input", "analog", "power"];
+/** The bits of an analog pin that does not say. */
+const BITS = 12;
 const STYLE = { symbols: ["ansi", "iec"], lang: LANGS, theme: THEMES } as const;
 const NAME = /^[\p{L}_][\p{L}\p{N}_+-]*$/u;
 
@@ -191,14 +194,16 @@ export function parse(source: string, lang?: Lang): Doc {
       if (!on) return;
       if (!PINS.includes(w[3] as PinKind)) return error(`a pin's kind is one of ${PINS.join(", ")}`);
       if (doc.pins.some((p) => p.part === m[1] && p.name === m[2])) return error(`${w[1]} is already there`);
-      let ohms: number | null = null, volts: number | null = null;
+      let ohms: number | null = null, volts: number | null = null, bits = w[3] === "analog" ? BITS : 0;
       for (const text of w.slice(4)) {
+        const long = /^(\d+)bit$/.exec(text);
+        if (long && bits && Number(long[1]) >= 1 && Number(long[1]) <= 24) { bits = Number(long[1]); continue; }
         if (w[3] === "power") return error(`${text} is not understood here: a power pin takes no value`);
         const v = /V$/.test(text) ? parseValue(text, "V") : null, o = v === null ? parseValue(text, "Ω") : null;
-        if (v === null && (w[3] === "input" || !o)) return error(`${text} is not understood here: a pin takes its voltage, such as 3.3V, and one that drives its resistance, such as 50`);
+        if (v === null && (w[3] === "input" || w[3] === "analog" || !o)) return error(`${text} is not understood here: a pin takes its voltage, such as 3.3V, one that drives its resistance, such as 50, and an analog one its bits, such as 12bit`);
         if (v !== null) volts = v; else ohms = o;
       }
-      doc.pins.push({ part: m[1]!, name: m[2]!, net: on, kind: w[3] as PinKind, ohms, volts, note: notes[0] ?? "", line });
+      doc.pins.push({ part: m[1]!, name: m[2]!, net: on, kind: w[3] as PinKind, ohms, volts, ...(bits && { bits }), note: notes[0] ?? "", line });
     } else {
       const kind = PREFIX.find((p) => new RegExp(`^${p}\\d`).test(head));
       if (!kind) return error(`${head || "this"} is no part: names begin with ${PREFIX.join(", ")} and a number, or the line with title, power, part, pin or port`);
@@ -354,19 +359,19 @@ function checkMoving(doc: Doc): void {
   doc.drives = keep(doc.drives, (d) => {
     const sw = d.target.startsWith("SW") && isRef(d.target), p = pin(d.target);
     if (d.bounce && !sw) return "only a switch bounces";
-    return sw || (p && p.kind !== "input" && p.kind !== "power") || (doc.ports.has(d.target) && d.target !== GND && !doc.power.has(d.target)) ? null : `${d.target} is no switch, output pin or port`;
+    return sw || (p && (p.kind === "output" || p.kind === "open-drain")) || (doc.ports.has(d.target) && d.target !== GND && !doc.power.has(d.target)) ? null : `${d.target} is no switch, output pin or port`;
   });
   doc.frees = keep(doc.frees, (d) => (pin(d.target)?.kind === "output" ? null : `${d.target} is no output pin: only those are let go by free`));
   const { at } = doc.show, which = doc.show.zooms.findIndex((z) => z.name === at?.name), zoomed = at?.name ? doc.show.zooms[which] : undefined;
   if (at) doc.show.at = keep([at], () => (at.name && !zoomed ? `there is no zoom "${at.name}"` : zoomed && (at.t < zoomed.from || at.t > zoomed.to) ? "this time is not in that zoom" : doc.drives.length && at.t > endOf(doc) ? "this time is after the end" : null))[0] ?? null;
   if (doc.show.at && zoomed) doc.show.at.zoom = which;
   doc.show.toggles = keep(doc.show.toggles, (v) => (isRef(v.ref) ? null : `there is no ${v.ref}`));
-  doc.show.waves = keep(doc.show.waves, (v) => (nets.has(v.name) || isRef(v.name) || (pin(v.name) && pin(v.name)!.kind !== "power") ? null : pin(v.name) ? `${v.name} is a power pin: it reads nothing` : `there is no ${v.name}`));
+  doc.show.waves = keep(doc.show.waves, (v) => (nets.has(v.name) || isRef(v.name) || (pin(v.name) && !["power", "analog"].includes(pin(v.name)!.kind)) ? null : pin(v.name) ? (pin(v.name)!.kind === "analog" ? `${v.name} reads the voltage of ${pin(v.name)!.net}: that is the wave to ask for` : `${v.name} is a power pin: it reads nothing`) : `there is no ${v.name}`));
   doc.show.measures = keep(doc.show.measures, (m) => {
     if (m.within && doc.drives.length && m.within.from >= endOf(doc)) return "this time is after the end";
     if (m.what === "rise" || m.what === "low" || m.what === "high" || m.what === "swing") return nets.has(m.of) ? null : `there is no net ${m.of}`;
-    if (m.what === "current") return isRef(m.of) || ["output", "open-drain"].includes(pin(m.of)?.kind ?? "") ? null : pin(m.of) ? `the current of ${m.of}, ${pin(m.of)!.kind === "power" ? "a power pin" : "an input"}, is not worked out` : `there is no ${m.of}`;
-    if (!pin(m.of) || ["output", "power"].includes(pin(m.of)!.kind)) return `${m.of} is no pin that reads: an input or an open drain`;
+    if (m.what === "current") return isRef(m.of) || ["output", "open-drain"].includes(pin(m.of)?.kind ?? "") ? null : pin(m.of) ? `the current of ${m.of}, ${pin(m.of)!.kind === "power" ? "a power pin" : "one that only reads"}, is not worked out` : `there is no ${m.of}`;
+    if (!["input", "open-drain"].includes(pin(m.of)?.kind ?? "")) return `${m.of} is no pin that reads High and Low: an input or an open drain`;
     return m.from && !doc.drives.some((d) => d.target === m.from) ? `${m.from} is not driven` : null;
   });
 }

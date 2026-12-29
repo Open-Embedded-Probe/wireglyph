@@ -7,7 +7,7 @@ R2    SENSE ADC  1k
 C1    ADC GND    100n
 part MCU  3.3V
 pin MCU.OUT  GATE  output
-pin MCU.ADC  ADC   input
+pin MCU.ADC  ADC   analog 12bit
 
 @drive
   time 4m
@@ -22,7 +22,7 @@ pin MCU.ADC  ADC   input
   at 2m
   measure high ADC
   measure current LOAD1
-  note "マイコンが読めるのは電圧だけです。電流の通り道に小さな抵抗 R1 を入れると、電流に比例した電圧がそこに出ます。R1 が 1 Ω なら、500 mA で約 0.5 V です。"
+  note "マイコンが読めるのは電圧だけです。電流の通り道に小さな抵抗 R1 を入れると、電流に比例した電圧がそこに出ます。R1 が 1 Ω なら、500 mA で約 0.5 V です。MCU の中の数字は、その電圧を 12 ビットで読んだ値で、プログラムではこの数字から電流を求めます。"
   note "R1 を大きくすると読みやすくなりますが、負荷に届く電圧が減り、R1 が熱くなります。SENSE の電圧が上がるので、M1 もオンになりにくくなります。小さくすると無駄は減りますが、読む電圧も小さくなります。"
   note "R2 と C1 は、細かい揺れをならすためのものです。C1 が大きいほど、ADC の電圧は電流の変化に遅れてついていきます。"
 
@@ -33,6 +33,6 @@ pin MCU.ADC  ADC   input
   title Measuring a current with an MCU
   zoom "it starts to flow"
   LOAD1 "a motor, say"
-  note "An MCU can only read voltages. Put a small resistor, R1, in the way of the current, and a voltage in proportion to the current appears across it: with 1 Ω, about 0.5 V at 500 mA."
+  note "An MCU can only read voltages. Put a small resistor, R1, in the way of the current, and a voltage in proportion to the current appears across it: with 1 Ω, about 0.5 V at 500 mA. The number inside the MCU is that voltage as read with 12 bits: a program works the current out from it."
   note "A larger R1 is easier to read, but takes voltage away from the load and gets hot. It also lifts SENSE, which makes it harder for M1 to be on. A smaller one wastes less and gives less to read."
   note "R2 and C1 smooth out quick changes. The larger C1, the later the voltage of ADC follows the current."

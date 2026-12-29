@@ -93,11 +93,12 @@ pin MCU.IN  BTN  input
 | `input` | 読むだけ。電流は流れません |
 | `output` | High か Low を出します |
 | `open-drain` | GND へ引くか、離すかのどちらか |
+| `analog` | 電圧を数として読みます。`pin MCU.ADC NET analog 12bit` なら、0 V で 0、部品の電源の電圧で 4095。ビット数を書かないと 12 です |
 | `power` | 部品が電源や GND を受ける端子。電流は計算に入れません |
 
 `part` の電圧は、その部品の `output` の High と、読みの High と Low を決めます。端子ごとに変えるには、`pin` の行に電圧を書きます（例：`pin SENSOR.OUT SIG output 50 5V`。50 は出力の抵抗）。`open-drain` には、引く時の抵抗を書けます。
 
-`input` と `power` は、電源や GND に直接つなげます（例：`pin SENSOR.AD0 GND input`、`pin SENSOR.VDD VDD power`）。
+`input`、`analog`、`power` は、電源や GND に直接つなげます（例：`pin SENSOR.AD0 GND input`、`pin SENSOR.VDD VDD power`）。
 
 ### 最大定格
 

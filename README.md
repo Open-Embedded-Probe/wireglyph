@@ -90,11 +90,12 @@ Values are written like `4.7k`, `4k7`, `100n` or `100nF`. `m` is milli and `M` i
 | `input` | Only reads. It draws no current |
 | `output` | Drives High or Low |
 | `open-drain` | Pulls to GND or lets go |
+| `analog` | Reads a voltage as a number: with `pin MCU.ADC NET analog 12bit`, 0 at 0 V and 4095 at the supply of its part. Without the bits, 12 |
 | `power` | Where a part takes its supply or its GND. The current it takes is not worked out |
 
 The voltage of a `part` sets the High of its `output` pins and the levels its High and Low are read by. To change it for one pin, put a voltage on the `pin` line, as in `pin SENSOR.OUT SIG output 50 5V`, where 50 is the resistance of the output. An `open-drain` can be given its resistance when it pulls.
 
-An `input` or a `power` pin can be directly on a supply or GND, as in `pin SENSOR.AD0 GND input` or `pin SENSOR.VDD VDD power`.
+An `input`, an `analog` or a `power` pin can be directly on a supply or GND, as in `pin SENSOR.AD0 GND input` or `pin SENSOR.VDD VDD power`.
 
 ### Maximum ratings
 

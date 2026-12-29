@@ -103,7 +103,7 @@ test("an open drain reads too, where it is asked for", () => {
   // Low from 2, 5.8 and 13.3 us on; the short spike before the reply is too low to be read
   assert.equal(measure(doc, simulate(doc), doc.show.measures.find((m) => m.what === "falls")!), 3);
   assert.match(parse("power V 5\npin A.X V power\nR1 V GND 1k\n@show\nwave A.X").diagnostics[0]!.message, /reads nothing/);
-  assert.match(parse("pin A.X N input\nR1 N GND 1k\n@show\nmeasure current A.X").diagnostics[0]!.message, /an input, is not worked out/);
+  assert.match(parse("pin A.X N input\nR1 N GND 1k\n@show\nmeasure current A.X").diagnostics[0]!.message, /one that only reads, is not worked out/);
 });
 
 test("a PNP is an NPN the other way up", () => {
@@ -337,4 +337,13 @@ test("the current through LEDs over a transistor with a resistor under it stays 
   const doc = parse(readFileSync("examples/led-constant.glyph", "utf8")), amps = [1.8, 3.2, 4].map((v) => { const r = simulate(doc, new Map([["LED1", v], ["LED2", v]])); return valueAt(r, r.i.get("LED1")!, 20e-3); });
   for (const i of amps) near(i, amps[0]!, 1e-5);
   near(amps[0]!, 13.85e-3, 1e-4);
+});
+
+test("an analog pin reads a voltage as a number, of as many bits as it has, and never more than that", () => {
+  const read = (rest: string, ohms: string) => { const doc = parse(`power V 5\nSW1 V N\nR1 N GND ${ohms}\npin U.A N analog ${rest}\npart U 3.3V\n@drive\ntime 10m\nSW1 on 2m..8m`), r = simulate(doc), l = layout(doc, true).layout!; return [1e-3, 5e-3].map((t) => /class="state"[^>]*>([^<]+)</.exec(momentOf(doc, l, r, t).live.at(-1)!)![1]); };
+  assert.deepEqual(read("", "1"), ["0", "3103"]); // half of 5 V is 0.7576 of 3.3 V
+  assert.deepEqual(read("10bit", "1k"), ["0", "1023"]);
+  assert.match(parse("pin U.A N analog 50\nR1 N GND 1k").diagnostics[0]!.message, /its bits, such as 12bit/);
+  assert.match(parse("pin U.A N analog\nR1 N GND 1k\n@show\nwave U.A").diagnostics[0]!.message, /reads the voltage of N/);
+  assert.match(still(readFileSync("examples/current-sense.glyph", "utf8")).svg!, /MCU\.ADC 12 bit: 0–3\.3 V → 0–4095/);
 });

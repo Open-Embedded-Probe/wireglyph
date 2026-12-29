@@ -86,7 +86,7 @@ function place(doc: Doc, diagnostics: Diagnostic[], live: boolean): Layout {
   const nets = [...new Set([...doc.elements.flatMap((e) => e.nets), ...doc.pins.map((p) => p.net), ...doc.ports].filter((n) => isSignal(n) && !aloft.has(n)))];
   const tied = doc.pins.filter((p) => !isSignal(p.net)); // held at a supply or at ground
   if (!nets.length && !across.length && !tied.length) throw new CannotDraw(0, "there is no circuit here");
-  for (const p of tied) if (p.kind === "output" || p.kind === "open-drain") throw new CannotDraw(p.line, `${p.part}.${p.name} is on ${p.net}, which nothing can drive: such a pin is an input or power`);
+  for (const p of tied) if (p.kind === "output" || p.kind === "open-drain") throw new CannotDraw(p.line, `${p.part}.${p.name} is on ${p.net}, which nothing can drive: such a pin is an input, analog or power`);
 
   // hints
   const known = new Set([...doc.elements.map((e) => e.ref), ...doc.pins.map((p) => p.part)]);
@@ -185,7 +185,7 @@ function place(doc: Doc, diagnostics: Diagnostic[], live: boolean): Layout {
     return Math.min(hi, Math.max(lo, value));
   };
   const box = (id: string, pins: { pin: Pin; y: number; via?: { x: number; y: number } }[], edge: number, dir: 1 | -1): Box => {
-    const inner = (p: Pin) => (p.kind === "power" ? 20 + textWidth(p.name, "pin") : p.kind === "open-drain" ? 77 : 84 + (live && p.note ? 40 : 0)), part = pins[0]!.pin.part;
+    const inner = (p: Pin) => (p.kind === "power" ? 20 + textWidth(p.name, "pin") : p.kind === "open-drain" ? 77 : p.bits ? 92 + (live ? 12 + textWidth(String(2 ** p.bits - 1), "state") : 0) : 84 + (live && p.note ? 40 : 0)), part = pins[0]!.pin.part;
     const about = doc.parts.get(part), supply = about?.volts ? showValue(about.volts, "V") : "", rated = about && showLimits(about.max) ? L("ratedPins", showLimits(about.max)) : "";
     const width = Math.max(170, textWidth(part, "id") + (supply ? 6 + textWidth(supply, "v") : 0) + 60, textWidth(rated, "n") + 50, ...pins.map(({ pin: p }) => inner(p) + textWidth(p.note, "n") + 30));
     const inward = dir < 0 ? "end" : "start", outward = dir < 0 ? "start" : "end", top = pins[0]!.y - PAD, end = pins.at(-1)!;
@@ -197,7 +197,7 @@ function place(doc: Doc, diagnostics: Diagnostic[], live: boolean): Layout {
       if (p.note) labels.push({ cls: "n", x: edge + dir * (width - 16), y: y + (od ? 33 : up), text: p.note, anchor: outward });
       const states: Label[] = !live || p.kind === "power" ? [] : od
         ? [{ cls: "state", x: edge + dir * (width - 16), y: y + 61, text: "Low", anchor: outward }, { cls: "state", x: edge + dir * 40, y: y + 47, text: longest(L("on"), L("off")), anchor: outward }]
-        : [{ cls: "state", x: edge + dir * 92, y: y - 9, text: "High", anchor: inward }];
+        : [{ cls: "state", x: edge + dir * (p.bits ? 100 : 92), y: y - 9, text: p.bits ? String(2 ** p.bits - 1) : "High", anchor: inward }];
       return { pin: p, y, states, ...(via && { via }) };
     });
     return { id, part, pins: placed, edge, dir, width, top, bottom: end.y + (end.pin.kind === "open-drain" ? 120 : PAD), labels };
@@ -609,7 +609,7 @@ function rowsOf(doc: Doc, nets: string[], series: Element[], uppers: Upper[], hi
   }
 
   // which side each part is on: the first named keeps its own where two want the same
-  const parts = [...new Set(doc.pins.map((p) => p.part))], sides = new Map(parts.map((part) => [part, hinted.get(part) ?? (doc.pins.every((p) => p.part !== part || p.kind === "input" || p.kind === "power") ? "right" : "left")]));
+  const parts = [...new Set(doc.pins.map((p) => p.part))], sides = new Map(parts.map((part) => [part, hinted.get(part) ?? (doc.pins.every((p) => p.part !== part || p.kind === "input" || p.kind === "analog" || p.kind === "power") ? "right" : "left")]));
   const other = (s: "left" | "right" | undefined) => (s === "left" ? "right" : "left");
   for (let round = 0; round < parts.length; round++) {
     for (const { pins: [a, b] } of groups) {
@@ -624,7 +624,7 @@ function rowsOf(doc: Doc, nets: string[], series: Element[], uppers: Upper[], hi
     let [left, right] = pins as [Pin | undefined, Pin | undefined];
     if (upper) { const last = stagesOf(upper).at(-1)!; right = last.pin ?? last.foot?.right; left = pins.find((p) => p !== right); }
     else if (left && right) {
-      const swap = left.part === right.part ? left.kind === "input" && right.kind !== "input" : sides.get(left.part) !== sides.get(right.part) ? sides.get(left.part) === "right" : parts.indexOf(left.part) > parts.indexOf(right.part);
+      const swap = left.part === right.part ? ["input", "analog"].includes(left.kind) && !["input", "analog"].includes(right.kind) : sides.get(left.part) !== sides.get(right.part) ? sides.get(left.part) === "right" : parts.indexOf(left.part) > parts.indexOf(right.part);
       if (swap) [left, right] = [right, left];
     } else if (left && sides.get(left.part) === "right") [left, right] = [undefined, left];
     const beyond = outer[0]?.net; // these go down from the right end

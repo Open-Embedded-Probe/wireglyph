@@ -64,7 +64,10 @@ function drawBox(b: Box, m: Moment): { back: string; front: string } {
     if (pin.kind === "open-drain") inner.push(group(name, name, [
       path("w", `M${x(0)} ${y}H${x(50)}V${y + 26}M${x(50)} ${y + 58}V${y + 90}`), path("s" + fet, `M${x(50)} ${y + 26}H${x(69)}M${x(50)} ${y + 58}H${x(69)}M${x(69)} ${y + 20}V${y + 64}M${x(77)} ${y + 24}V${y + 60}`),
       `<path class="si${fet}" d="M${x(53)} ${y + 58}L${x(62)} ${y + 53.5}V${y + 62.5}Z"/>`, path(m.on.has(name) ? "a gate on" : "a gate", `M${x(77)} ${y + 42}H${x(width - 16)}`), path("s" + fet, ground(edge + dir * 50, y + 90))]));
-    else if (pin.kind !== "power") {
+    else if (pin.kind === "analog") { // a converter: its point is where the voltage comes in
+      const p = [x(58), x(68), x(92)];
+      inner.push(group(name, name, [path("w", `M${p[0]} ${y}H${x(0)}`), path("s", `M${p[0]} ${y}L${p[1]} ${y - 13}H${p[2]}V${y + 13}H${p[1]}Z`), path("a", `M${p[2]} ${y}H${x(width - 34)}`), text({ cls: "n", x: edge + dir * 78, y: y + 4.5, text: "AD", anchor: "middle" })]));
+    } else if (pin.kind !== "power") {
       const [tip, base] = pin.kind === "input" ? [84, 58] : [58, 84], loose = m.loose.has(name) ? " off" : "";
       inner.push(group(name, name, [path("w", `M${x(0)} ${y}H${x(58)}`), path("s" + loose, `M${x(base)} ${y - 15}V${y + 15}L${x(tip)} ${y}Z`), path("a", `M${x(84)} ${y}H${x(width - 34)}`)]));
     }

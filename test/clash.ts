@@ -21,5 +21,12 @@ export function clash(l: Layout): string | null {
     for (const e of l.elements) if (over(area(a), { x1: e.x - 14, x2: e.x + 14, y1: e.y - 30, y2: e.y + 30 })) return `${a.part} over ${e.el.ref}`;
   }
   for (const [i, a] of l.elements.entries()) for (const b of l.elements.slice(i + 1)) if (a.vertical === b.vertical && Math.abs(a.x - b.x) < 40 && Math.abs(a.y - b.y) < 40) return `${a.el.ref} over ${b.el.ref}`;
+  // a chip has nothing over it but what is written in it, and no line across it
+  for (const c of l.elements.filter((e) => e.el.block)) {
+    const body = bodyOf(c), inner = { x1: body.x1 + 9, x2: body.x2 - 9, y1: body.y1 + 2, y2: body.y2 - 2 };
+    for (const e of l.elements) if (e !== c && over(inner, bodyOf(e))) return `${e.el.ref} over ${c.el.ref}`;
+    for (const s of l.supplies) if (over(inner, { x1: s.x - 11, x2: s.x + 11, y1: s.net === "GND" ? s.y : s.y - 1, y2: s.net === "GND" ? s.y + 11 : s.y + 1 })) return `${s.net} over ${c.el.ref}`;
+    for (const w of l.wires) if (over(inner, { x1: Math.min(w.x1, w.x2) - 1, x2: Math.max(w.x1, w.x2) + 1, y1: Math.min(w.y1, w.y2) - 1, y2: Math.max(w.y1, w.y2) + 1 })) return `a wire of ${w.net} over ${c.el.ref}`;
+  }
   return null;
 }

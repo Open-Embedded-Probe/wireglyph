@@ -1,3 +1,4 @@
+import { isChip } from "./blocks.ts";
 import { isTransistor, GND, type Doc } from "./parse.ts";
 import type { Box, Label, Layout, Placed } from "./layout.ts";
 import { styles, type Theme } from "./theme.ts";
@@ -52,8 +53,35 @@ function symbol(e: Placed["el"], of: Symbols, m: Moment, lies: boolean): string[
       if (e.kind === "LED") body.push(path(s, "M-15 -3L-25 4M-15 6L-25 13"), `<path class="${si}" d="M-28 6l7 -.8l-3.7 -5.3zM-28 15l7 -.8l-3.7 -5.3z"/>`);
       return body;
     }
+    default: return chip(e, of);
   }
 }
+/** A chip is not turned: what comes in is on its left at -30,0, what goes on from it on its right at 30,0. */
+function chip(e: Placed["el"], of: Symbols): string[] {
+  const { form, openDrain, schmitt } = e.chip!, [main, out] = e.block!.ends;
+  // of two inputs the one on the row goes up to its place
+  const two = path("w", "M-30 0V-12H-20M-20 12H-30"), sign = (y: number, plus: boolean) => `M-16 ${y}H-8${plus ? `M-12 ${y - 4}V${y + 4}` : ""}`;
+  const mark = (x: number) => [...(openDrain ? [path("s", `M${x} -5L${x + 5} 0L${x} 5L${x - 5} 0ZM${x - 5} 8H${x + 5}`)] : []), ...(schmitt ? [path("s", form === "NOT" || form === "BUF" ? "M-13 5H-4V-5M-8 5V-5H1" : "M-13 6H-4V-4M-8 6V-4H1")] : [])];
+  if (e.kind === "OP") return [two, path("w", "M24 0H30"), path("s", `M-20 -28V28L24 0Z${sign(-12, main === 1)}${sign(12, main !== 1)}`), ...mark(4)];
+  if (e.kind === "REG") return [path("w", "M-30 0H-22M22 0H30M0 22V30"), path("s", "M-22 -18H22V22H-22Z")];
+  if (e.kind === "PC") {
+    const led = main === 0 ? "M-17 14H-3L-10 26ZM-17 26H-3" : "M-17 26H-3L-10 14ZM-17 14H-3", y = out === 2 ? 32 : 8, d = out === 2 ? 1 : -1;
+    return [path("w", "M-30 0H-10V14M-10 26V40H-30M30 0H16V8M16 32V40H30"), path("s", `M-24 -14H24V54H-24Z${led}M8 11V29M8 16L16 8M8 24L16 32`), `<path class="si" d="M16 ${y}l${-6} ${-1.4 * d}l${4.4} ${-4.6 * d}Z"/>`, path("s", "M-2 17H4M-2 23H4"), `<path class="si" d="M6 17l-4 -2v4zM6 23l-4 -2v4z"/>`];
+  }
+  const not = ["NOT", "NAND", "NOR", "XNOR"].includes(form), one = form === "NOT" || form === "BUF", ring = (x: number) => (not ? [`<circle class="s" cx="${x + 4}" cy="0" r="4"/>`] : []), from = (x: number) => (not ? x + 8 : x);
+  if (of === "iec") return [one ? path("w", "M-30 0H-20") : two, path("w", `M${from(18)} 0H30`), path("s", "M-20 -26H18V26H-20Z"), ...ring(18), ...mark(10)];
+  if (one) return [path("w", `M-30 0H-18M${from(16)} 0H30`), path("s", "M-18 -20V20L16 0Z"), ...ring(16), ...mark(6)];
+  const and = form.endsWith("AND"), x = form[0] === "X" ? path("s", "M-25 -22Q-13 0 -25 22") : "";
+  return [path("w", and ? "M-30 0V-12H-20M-20 12H-30" : "M-30 0V-12H-15M-15 12H-30"), path("w", `M${from(20)} 0H30`), path("s", and ? "M-20 -22H-2A22 22 0 0 1 -2 22H-20Z" : "M-20 -22Q-8 0 -20 22Q8 22 20 0Q8 -22 -20 -22Z"), ...(x ? [x] : []), ...ring(20), ...mark(6)];
+}
+/** What is written in a chip: it is not turned over with it. */
+const inChip = (e: Placed["el"], of: Symbols): [number, number, string][] => {
+  const { form, schmitt } = e.chip!;
+  if (e.kind === "REG") return [[0, 16, "REG"]];
+  if (e.kind !== "GATE" || of !== "iec") return [];
+  const what = form === "NOT" || form === "BUF" ? "1" : form.endsWith("AND") ? "&" : form[0] === "X" ? "=1" : "≥1";
+  return [[-1, schmitt ? -11 : 5, what]];
+};
 
 /** A part: what is behind the currents, and what is over them. */
 function drawBox(b: Box, m: Moment): { back: string; front: string } {
@@ -103,6 +131,7 @@ export function picture(doc: Doc, l: Layout, options: RenderOptions = {}, m: Mom
     ...l.elements.map((e) => {
       // turned over by a mirror, not by half a turn: what an LED or a switch has at its side stays on the side away from the labels
       const lies = !e.vertical, turn = (e.vertical ? "" : " rotate(-90)") + (lies && isTransistor(e.el) ? ` scale(-1 ${e.flip ? -1 : 1})` : e.flip || e.mirror ? ` scale(${e.mirror ? -1 : 1} ${e.flip ? -1 : 1})` : ""); // a gate goes up
+      if (isChip(e.el)) return group(e.el.ref, e.el.ref, [`<g transform="translate(${n(e.x)} ${n(e.y)})${e.mirror ? " scale(-1 1)" : ""}">${chip(e.el, of).join("")}</g>`, ...inChip(e.el, of).map(([x, y, what]) => text({ cls: "n", x: e.x + x, y: e.y + y, text: what, anchor: "middle" })), ...labels(e)]);
       const drawn = group(e.el.ref, e.el.ref, [`<g transform="translate(${n(e.x)} ${n(e.y)})${turn}">${symbol(e.el, of, m, lies).join("")}</g>`, ...(e.el.kind === "LOAD" ? [text({ cls: "n", x: e.x, y: e.y + 4.5, text: L("load"), anchor: "middle" })] : []), ...labels(e)]);
       return faint(e.el.ref) ? `<g class="gone">${drawn}</g>` : drawn;
     }),

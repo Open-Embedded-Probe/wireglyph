@@ -16,14 +16,16 @@ export function parseValue(text: string, unit: string): number | null {
 export function showOf(kind: string, value: number, ohms: number | null = null, amps: number | null = null, volts: number | null = null): string {
   if (kind === "VR") return `${ohms === null ? "" : `${showValue(ohms, "Ω")} `}${Math.round(value)} %`;
   if (kind === "Q") return `hFE ${showValue(value, "")}`;
-  return ({ M: "Vth ", LED: "Vf ", D: "Vz " }[kind] ?? "") + showValue(value, UNIT[kind]!) + (ohms === null ? "" : ` ${showValue(ohms, "Ω")}`) + (amps === null ? "" : ` (${showValue(amps, "A")})`) + (volts === null ? "" : ` (${showValue(volts, "V")})`);
+  return ({ M: "Vth ", LED: "Vf ", D: "Vz ", PC: "CTR " }[kind] ?? "") + showValue(value, UNIT[kind]!) + (ohms === null ? "" : ` ${showValue(ohms, "Ω")}`) + (amps === null ? "" : ` (${showValue(amps, "A")})`) + (volts === null ? "" : ` (${showValue(volts, "V")})`);
 }
-export const UNIT: Record<string, string | undefined> = { R: "Ω", C: "F", L: "H", LED: "V", D: "V", Q: "", M: "V", LOAD: "A", VR: "%" };
+export const UNIT: Record<string, string | undefined> = { R: "Ω", C: "F", L: "H", LED: "V", D: "V", Q: "", M: "V", LOAD: "A", VR: "%", REG: "V", PC: "%" };
 
 /** How the values of a slider lie side by side: `of` a value to its place, and back from there. By how many times `from` they are, as a power of ten; the turn of a potentiometer as it is. */
 export const scaleOf = (kind: string, from: number, to: number): { long: number; of: (value: number) => number; at: (place: number) => number } =>
   kind === "VR" ? { long: to - from, of: (v) => v - from, at: (x) => from + x } : { long: Math.log10(to / from), of: (v) => Math.log10(v / from), at: (x) => from * 10 ** x };
 
+/** What the output of a chip goes between. */
+export const showRails = (low: number, high: number): string => (low === 0 ? showValue(high, "V") : low === -high ? `±${showValue(high, "V")}` : `${showValue(low, "V")}–${showValue(high, "V")}`);
 /** What a part can stand, in the order voltage, current, heat. */
 export const showLimits = (max: { A?: number; V?: number; W?: number; high?: number; low?: number }): string =>
   [...(["V", "A", "W"] as const).flatMap((u) => (max[u] === undefined ? [] : [showValue(max[u], u)])), ...([["High", max.high], ["Low", max.low]] as const).flatMap(([s, v]) => (v === undefined ? [] : [`${s} ${showValue(v, "A")}`]))].join(", ");

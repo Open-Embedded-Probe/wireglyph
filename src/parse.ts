@@ -1,9 +1,13 @@
+import type { Block } from "./blocks.ts";
 import { THEMES, type Theme } from "./theme.ts";
 import { parseValue, UNIT } from "./value.ts";
 import { langOf, LANGS, placesIn, WORDS, type Key, type Lang, type Words as Fixed } from "./words.ts";
 
-/** LOAD: something that takes a current, whatever is in it. */
-export type Kind = "R" | "C" | "L" | "D" | "LED" | "SW" | "Q" | "M" | "LOAD" | "VR";
+/** LOAD: something that takes a current, whatever is in it. The last four are chips: OP an op-amp or a comparator, GATE a logic gate, REG a regulator, PC an optocoupler. */
+export type Kind = "R" | "C" | "L" | "D" | "LED" | "SW" | "Q" | "M" | "LOAD" | "VR" | "OP" | "GATE" | "REG" | "PC";
+/** What a chip is beside its nets. Those are, of an op-amp or a comparator: output, + input, - input; of a gate: output, inputs; of a regulator: output, input, ground; of an optocoupler: anode, cathode, collector, emitter.
+ *  `form`: what its name begins with, such as NAND. `high`, `low`: what its output goes between, its supply where that is null. `top`: the most its output comes to, where that is less. `drop`: by how much the input of a regulator has to be over its output. */
+export type Chip = { form: string; high: number | null; low: number; top: number | null; drop: number; openDrain: boolean; schmitt: boolean };
 /** `power`: where a part gets its supply or its ground. */
 /** An `analog` pin reads a voltage as a number. */
 export type PinKind = "open-drain" | "output" | "input" | "analog" | "power";
@@ -17,7 +21,7 @@ export type Limits = { A?: number; V?: number; W?: number };
 export type PinLimits = Limits & { high?: number; low?: number };
 /** A part with pins: its supply, and the most that each of its pins can stand. */
 export type Part = { volts: number | null; max: PinLimits; line: number };
-export type Element = { ref: string; kind: Kind; nets: [string, string, ...string[]]; value: number | null; ohms: number | null; amps: number | null; volts: number | null; max: Limits; assumed: boolean; p: boolean; note: string; line: number };
+export type Element = { ref: string; kind: Kind; nets: [string, string, ...string[]]; value: number | null; ohms: number | null; amps: number | null; volts: number | null; max: Limits; assumed: boolean; p: boolean; chip?: Chip; /** Set by the layout alone. */ block?: Block; note: string; line: number };
 export const isTransistor = (e: Element): boolean => e.kind === "Q" || e.kind === "M";
 /** The two nets its current goes between: of a transistor, not the base or gate; of a potentiometer, not the wiper. */
 export const endsOf = (e: Element): [string, string] => [e.nets[0], e.nets[2] ?? e.nets[1]];
@@ -55,7 +59,7 @@ export type Doc = {
 };
 
 export const GND = "GND";
-const PREFIX: Kind[] = ["LOAD", "LED", "SW", "VR", "R", "C", "L", "D", "Q", "M"];
+const PREFIX = { LOAD: "LOAD", LED: "LED", SW: "SW", VR: "VR", R: "R", C: "C", L: "L", D: "D", Q: "Q", M: "M", OP: "OP", CMP: "OP", NOT: "GATE", BUF: "GATE", AND: "GATE", OR: "GATE", NAND: "GATE", NOR: "GATE", XOR: "GATE", XNOR: "GATE", REG: "REG", PC: "PC" } as const satisfies Record<string, Kind>;
 const PINS: PinKind[] = ["open-drain", "output", "input", "analog", "power"];
 /** The bits of an analog pin that does not say. */
 const BITS = 12;
@@ -100,6 +104,8 @@ function pinLimits(texts: string[]): PinLimits | null {
   const both = rest.length ? limits(rest, "VA") : out.high || out.low ? {} : null;
   return both && !(both.A && (out.high || out.low)) ? { ...both, ...out } : null;
 }
+/** Nothing in it ever changes, and no time is given in which it might by itself. */
+export const isSteady = (doc: Doc): boolean => !doc.drives.length && !doc.frees.length && doc.time === null;
 /** How long what moves goes on. */
 export const endOf = (doc: Doc): number => doc.time ?? 1.25 * Math.max(0, ...[...doc.drives, ...doc.frees].flatMap((d) => d.on.map((r) => r[1])));
 /** The author's words in another language, by what they are for. Zooms, notes and captions go in their order. */
@@ -209,9 +215,14 @@ export function parse(source: string, lang?: Lang): Doc {
       }
       doc.pins.push({ part: m[1]!, name: m[2]!, net: on, kind: w[3] as PinKind, ohms, volts, ...(bits && { bits }), note: notes[0] ?? "", line });
     } else {
-      const kind = PREFIX.find((p) => new RegExp(`^${p}\\d`).test(head));
-      if (!kind) return error(`${head || "this"} is no part: names begin with ${PREFIX.join(", ")} and a number, or the line with title, power, part, pin or port`);
+      const form = /^([A-Z]+)\d/.exec(head)?.[1] ?? "", kind: Kind | undefined = Object.hasOwn(PREFIX, form) ? PREFIX[form as keyof typeof PREFIX] : undefined;
+      if (!kind) return error(`${head || "this"} is no part: names begin with ${Object.keys(PREFIX).join(", ")} and a number, or the line with title, power, part, pin or port`);
       if (names.has(head)) return error(`${head} is already on line ${names.get(head)}`);
+      if (kind === "OP" || kind === "GATE" || kind === "REG" || kind === "PC") {
+        const chip = readChip(head, kind, form, w.slice(1), net, notes[0] ?? "", line, error);
+        if (chip) { names.set(head, line); doc.elements.push(chip); }
+        return;
+      }
       const count = ["Q", "M", "VR"].includes(kind) ? 3 : 2, a = net(w[1]), b = net(w[2]), more = count === 3 ? [net(w[3])] : [];
       if (!a || !b || more.includes(null)) return;
       const nets = [a, b, ...(more as string[])] as Element["nets"], twice = nets.find((x, i) => nets.indexOf(x) !== i);
@@ -361,6 +372,38 @@ function readShow(doc: Doc, line: number, w: string[], notes: string[], say: Say
   }
   say("warning", 'a line here is slider NAME ... FROM..TO, toggle NAME, wave NAME ..., zoom FROM..TO "NAME", at TIME ["ZOOM"], note "TEXT", or measure rise|low|high|falls|current NAME, swing NET [FROM..TO], settle NAME PART.PIN, with max, min or is VALUE: passed over');
 }
+/** An op-amp, a gate, a regulator or an optocoupler: its nets, then its values and words. */
+function readChip(ref: string, kind: Kind, form: string, w: string[], net: (name: string | undefined) => string | null, note: string, line: number, error: (message: string) => void): Element | null {
+  const no = (message: string) => { error(message); return null; };
+  const count = kind === "OP" ? 3 : kind === "PC" ? 4 : kind === "REG" || form === "NOT" || form === "BUF" ? 2 : 3, nets: string[] = [];
+  for (const name of Array.from({ length: count }, (_, k) => w[k])) { const n = net(name); if (!n) return null; nets.push(n); }
+  if (kind === "REG") nets.push(GND);
+  const [a, b, c, d] = nets as [string, string, string, string];
+  // an output on its own - input makes a follower, and one line to both inputs of a gate is common
+  const twice = kind === "OP" ? (a === b || b === c ? b : null) : kind === "PC" ? (a === b ? a : c === d ? c : null) : nets.slice(1).includes(a) ? a : b === c ? (kind === "REG" ? b : null) : null;
+  if (twice) return no(`two ends of ${ref} are on ${twice}`);
+  let rest = w.slice(count), value: number | null = null, max: Limits | null = {};
+  const has = (word: string) => { const k = rest.indexOf(word); if (k >= 0) rest.splice(k, 1); return k >= 0; };
+  const after = (word: string): number | null | undefined => { const k = rest.indexOf(word); return k < 0 ? undefined : parseValue(rest.splice(k, 2)[1] ?? "", "V"); };
+  const cut = rest.indexOf("max");
+  if (cut >= 0) { max = limits(rest.slice(cut + 1), "AVW"); rest = rest.slice(0, cut); }
+  if (!max) return no(`max is followed by what ${ref} can stand, with units, such as max 30mA`);
+  const assumed = has("assumed"), chip: Chip = { form, high: null, low: 0, top: null, drop: 0.3, openDrain: (kind === "GATE" || form === "CMP") && has("open-drain"), schmitt: kind === "GATE" && has("schmitt") };
+  const top = kind === "OP" ? after("out") : undefined, drop = kind === "REG" ? after("drop") : undefined;
+  if (top === null || drop === null) return no(`${top === null ? "out" : "drop"} is followed by a voltage, such as ${top === null ? "out 3.5V" : "drop 0.3V"}`);
+  if (top !== undefined) chip.top = top;
+  if (drop !== undefined) chip.drop = drop;
+  if (kind === "REG" || kind === "PC") {
+    value = rest.length === 1 ? parseValue(rest.pop()!, kind === "REG" ? "V" : "%") : kind === "PC" && !rest.length ? 100 : null;
+    if (!value || rest.length) return no(kind === "REG" ? `${ref} needs the voltage it gives, such as 3.3V, and may say by how much its input has to be over that, such as drop 0.3V` : `${ref} may say how much of the current through its LED its transistor carries, such as 100%`);
+  } else {
+    // one voltage is what it is supplied with from 0 V up; two are what it is between
+    const both = rest.length === 1 && /^(±|\+-)/.test(rest[0]!), of = (t: string) => { const v = parseValue(t.replace(/^(±|\+-|-)/, ""), "V"); return v !== null && t.startsWith("-") ? -v : v; }, volts = rest.map(of);
+    if (volts.length > 2 || volts.includes(null) || (volts.length === 2 && !(volts[0]! <= 0)) || volts.at(-1)! <= 0) return no(`${rest.find((t) => of(t) === null) ?? rest.join(" ")} is not understood here: ${ref} takes its supply, such as 5V, ±12V or -5V 5V${kind === "OP" ? ", the most its output comes to, such as out 3.5V" : ""}${kind === "GATE" ? ", open-drain and schmitt" : form === "CMP" ? ", and open-drain" : ""}`);
+    if (volts.length) { chip.high = volts.at(-1)!; chip.low = both ? -volts[0]! : volts.length === 2 ? volts[0]! : 0; }
+  }
+  return { ref, kind, nets: nets as Element["nets"], value, ohms: null, amps: null, volts: null, max, assumed, p: false, chip, note, line };
+}
 /** Drops, told, what names a thing that is not there. */
 function checkMoving(doc: Doc): void {
   const nets = new Set([...doc.elements.flatMap((e) => e.nets), ...doc.pins.map((p) => p.net), ...doc.ports.keys()]), isRef = (n: string) => doc.elements.some((e) => e.ref === n);
@@ -377,12 +420,12 @@ function checkMoving(doc: Doc): void {
   });
   doc.frees = keep(doc.frees, (d) => (pin(d.target)?.kind === "output" ? null : `${d.target} is no output pin: only those are let go by free`));
   const { at } = doc.show, which = doc.show.zooms.findIndex((z) => z.name === at?.name), zoomed = at?.name ? doc.show.zooms[which] : undefined;
-  if (at) doc.show.at = keep([at], () => (at.name && !zoomed ? `there is no zoom "${at.name}"` : zoomed && (at.t < zoomed.from || at.t > zoomed.to) ? "this time is not in that zoom" : doc.drives.length && at.t > endOf(doc) ? "this time is after the end" : null))[0] ?? null;
+  if (at) doc.show.at = keep([at], () => (at.name && !zoomed ? `there is no zoom "${at.name}"` : zoomed && (at.t < zoomed.from || at.t > zoomed.to) ? "this time is not in that zoom" : !isSteady(doc) && at.t > endOf(doc) ? "this time is after the end" : null))[0] ?? null;
   if (doc.show.at && zoomed) doc.show.at.zoom = which;
   doc.show.toggles = keep(doc.show.toggles, (v) => (isRef(v.ref) ? null : `there is no ${v.ref}`));
   doc.show.waves = keep(doc.show.waves, (v) => (nets.has(v.name) || isRef(v.name) || (pin(v.name) && !["power", "analog"].includes(pin(v.name)!.kind)) ? null : pin(v.name) ? (pin(v.name)!.kind === "analog" ? `${v.name} reads the voltage of ${pin(v.name)!.net}: that is the wave to ask for` : `${v.name} is a power pin: it reads nothing`) : `there is no ${v.name}`));
   doc.show.measures = keep(doc.show.measures, (m) => {
-    if (m.within && doc.drives.length && m.within.from >= endOf(doc)) return "this time is after the end";
+    if (m.within && !isSteady(doc) && m.within.from >= endOf(doc)) return "this time is after the end";
     if (m.what === "rise" || m.what === "low" || m.what === "high" || m.what === "swing") return nets.has(m.of) ? null : `there is no net ${m.of}`;
     if (m.what === "current") return isRef(m.of) || ["output", "open-drain"].includes(pin(m.of)?.kind ?? "") ? null : pin(m.of) ? `the current of ${m.of}, ${pin(m.of)!.kind === "power" ? "a power pin" : "one that only reads"}, is not worked out` : `there is no ${m.of}`;
     if (!["input", "open-drain"].includes(pin(m.of)?.kind ?? "")) return `${m.of} is no pin that reads High and Low: an input or an open drain`;

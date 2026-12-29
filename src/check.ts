@@ -1,3 +1,4 @@
+import { endsAll } from "./blocks.ts";
 import { GND, type Doc } from "./parse.ts";
 import { labelBox, type Layout } from "./layout.ts";
 
@@ -25,20 +26,20 @@ export function connectionsHold(doc: Doc, l: Layout): boolean {
   // supplies and ground are joined by their names
   const named = new Map<string, string>();
   for (const s of l.supplies) {
-    const k = at(s.x, s.y);
-    if (named.has(k) && named.get(k) !== s.net) return false;
-    named.set(k, s.net);
+    const k = at(s.x, s.y), net = l.aka.size ? s.net : s.of ?? s.net; // where a line still goes by a name of its own, that
+    if (named.has(k) && named.get(k) !== net) return false;
+    named.set(k, net);
   }
   const place = (x: number, y: number) => named.get(at(x, y)) ?? at(x, y);
 
   const wanted = new Map<string, string>();
-  for (const e of doc.elements) e.nets.forEach((net, k) => wanted.set(`${e.ref}/${k}`, net));
+  for (const e of doc.elements) for (const [k, net] of endsAll(e)) wanted.set(`${e.ref}/${k}`, net);
   for (const p of doc.pins) wanted.set(`${p.part}.${p.name}/0`, p.net);
   const netOf = new Map<string, string>(), placeOf = new Map<string, string>();
   const drawn = new Set<string>();
   for (const t of l.terminals) {
     const el = doc.elements.find((e) => e.ref === t.ref);
-    const key = `${t.ref}/${el ? el.nets.indexOf(t.net) : 0}`;
+    const key = `${t.ref}/${t.k ?? (el ? el.nets.indexOf(t.net) : 0)}`;
     if (wanted.get(key) !== t.net) return false;
     drawn.add(key);
     const p = place(t.x, t.y);

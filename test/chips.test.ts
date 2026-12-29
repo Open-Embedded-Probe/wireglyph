@@ -1,0 +1,133 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { connectionsHold } from "../src/check.ts";
+import { layout } from "../src/layout.ts";
+import { valueAt } from "../src/measure.ts";
+import { momentOf } from "../src/moving.ts";
+import { GND, parse } from "../src/parse.ts";
+import { render } from "../src/render.ts";
+import { MODEL, simulate, type Run } from "../src/sim.ts";
+import "../src/languages.ts";
+import { clash } from "./clash.ts";
+import { chips, chipTangle } from "./random.ts";
+
+const errors = (text: string) => parse(text).diagnostics.map((d) => `${d.line} ${d.severity} ${d.message}`);
+const run = (text: string): Run => { const doc = parse(text); assert.deepEqual(doc.diagnostics, [], text); return simulate(doc); };
+const v = (r: Run, net: string, t = r.end / 2) => valueAt(r, r.v.get(net)!, t), i = (r: Run, id: string, t = r.end / 2) => valueAt(r, r.i.get(id)!, t);
+const near = (a: number, b: number, by = 0.005, what = "") => assert.ok(Math.abs(a - b) <= by * Math.max(1e-3, Math.abs(b)), `${what} ${a}, not ${b}`);
+
+test("chips are read, and what is wrong with one is told", () => {
+  const [op, cmp, reg, pc, nand] = parse("OP1 O P N ±12V\nCMP1 C P N 5V open-drain\nREG1 V I 3.3V drop 1V\nPC1 A K C2 E 50%\nNAND1 X A B 3.3V schmitt").elements;
+  assert.deepEqual([op!.chip!.low, op!.chip!.high, cmp!.chip!.openDrain, reg!.nets, reg!.value, reg!.chip!.drop, pc!.value, nand!.chip!.schmitt], [-12, 12, true, ["V", "I", GND], 3.3, 1, 50, true]);
+  assert.deepEqual(["OP1 O P N -5V 5V", "OP1 O P N +-5V"].map((t) => { const c = parse(t).elements[0]!.chip!; return [c.low, c.high]; }), [[-5, 5], [-5, 5]]);
+  assert.deepEqual(errors("OP1 O P O\nNAND1 X A A\nPC1 A K C E"), []); // a follower, a gate that is a NOT, and the usual share
+  assert.match(errors("OP1 A A B")[0]!, /^1 error two ends of OP1 are on A/);
+  assert.match(errors("NOT1 X X")[0]!, /^1 error two ends of NOT1 are on X/);
+  assert.match(errors("REG1 V I")[0]!, /^1 error REG1 needs the voltage it gives/);
+  assert.match(errors("OP1 O P N 5V open-drain")[0]!, /^1 error open-drain is not understood here: OP1 takes its supply/);
+  assert.match(errors("OP1 O P N 5V out x")[0]!, /^1 error out is followed by a voltage/);
+  assert.match(errors("OP1 O P N 5V max 3")[0]!, /^1 error max is followed by/);
+});
+
+test("op-amps do what the formulas say", () => {
+  const held = "power S 0.3\npower S2 2\npower S5 2.1\npower REF 2.5\n";
+  near(v(run(`${held}OP1 O S O 5V\nR1 O GND 1k`), "O"), 0.3);
+  near(v(run(`${held}OP1 O S FB 5V\nR1 O FB 10k\nR2 FB GND 1k`), "O"), 0.3 * 11);
+  near(v(run(`${held}OP1 O REF FB 5V\nR1 S2 FB 1k\nR2 FB O 2k`), "O"), 2.5 - 2 * (2 - 2.5));
+  near(v(run(`${held}OP1 O P N ±12V\nR1 S5 P 10k\nR2 P GND 100k\nR3 S2 N 10k\nR4 N O 100k`), "O"), 10 * 0.1);
+  near(v(run(`${held}OP1 O GND N ±12V\nR1 S2 N 10k\nR2 S5 N 10k\nR3 N O 10k`), "O"), -4.1);
+  // as far as its supply lets it, or as is said of it
+  near(v(run(`${held}OP1 O S2 FB 5V\nR1 O FB 10k\nR2 FB GND 1k`), "O"), 5);
+  near(v(run(`${held}OP1 O S2 FB 5V out 3.5V\nR1 O FB 10k\nR2 FB GND 1k`), "O"), 3.5);
+  near(v(run("power VDD 5\nOP1 O VDD FB\nR1 O FB 10k\nR2 FB GND 1k"), "O"), 5); // without one of its own, the circuit's
+  // so many times less fast as it amplifies more: up to 63 % in 11 / (2 pi 1 MHz)
+  const r = run("OP1 O S FB 5V\nR1 O FB 10k\nR2 FB GND 1k\npin D.A S output 0.2V\n@drive\ntime 40u\nD.A on 10u..30u"), tau = 11 / (2 * Math.PI * MODEL.bandOp);
+  near(v(r, "O", 10e-6 + tau), 2.2 * (1 - Math.exp(-1)), 0.02);
+  near(v(r, "O", 29e-6), 2.2);
+});
+
+test("a low-pass filter of the second order goes by its formula", () => {
+  const w = 1e4, q = run("OP1 O P O 5V\nR1 S X 10k\nR2 X P 10k\nC1 X O 10n\nC2 P GND 10n\npin D.A S output 3V\n@drive\ntime 1m\nD.A on 0.1m..1m");
+  for (const t of [1e-4, 3e-4, 6e-4]) near(v(q, "O", 1e-4 + t), 3 * (1 - (1 + w * t) * Math.exp(-w * t)), 0.01, `at ${t}`);
+});
+
+test("comparators, with an output that only pulls down and with hysteresis", () => {
+  const held = "power A 2\npower B 3\npower VDD 5\n";
+  assert.deepEqual([["A B", 0], ["B A", 5]].map(([ins, want]) => Math.abs(v(run(`${held}CMP1 O ${ins} 5V`), "O") - (want as number)) < 0.01), [true, true]);
+  near(v(run(`${held}CMP1 O B A 5V open-drain\nR1 VDD O 10k`), "O"), 5);
+  near(v(run(`${held}CMP1 O A B 5V open-drain\nR1 VDD O 10k`), "O"), (5 * MODEL.pullOhms) / (10e3 + MODEL.pullOhms));
+  // a ramp by a capacitor: it goes over at other voltages up than down
+  const r = run("power VDD 5\nCMP1 O P REF 5V\nR1 IN P 10k\nR2 O P 90k\nR3 VDD REF 1k\nR4 REF GND 1k\nR5 S IN 1k\nC1 IN GND 1u\npin D.A S output 5V\n@drive\ntime 20m\nD.A on 0..10m"), at: number[] = [];
+  r.t.forEach((t, k) => { if (k && (r.v.get("O")![k]! > 2.5) !== (r.v.get("O")![k - 1]! > 2.5) && t > 1e-3) at.push(r.v.get("IN")![k]!); });
+  near(at.at(-1)!, (2.5 - 0.1 * 5) / 0.9, 0.02);
+});
+
+test("gates: every one by its table", () => {
+  const tables = { NAND: [1, 1, 1, 0], NOR: [1, 0, 0, 0], AND: [0, 0, 0, 1], OR: [0, 1, 1, 1], XOR: [0, 1, 1, 0], XNOR: [1, 0, 0, 1] };
+  for (const [kind, table] of Object.entries(tables)) for (const how of ["", " schmitt", " open-drain"]) {
+    const r = run(`power VDD 3.3\n${kind}1 X A B 3.3V${how}\nR1 X VDD 100k\npin D.A A output\npin D.B B output\n@drive\ntime 10u\nD.A on 3u..5u 7u..9u\nD.B on 5u..9u`);
+    assert.deepEqual([2e-6, 4e-6, 6e-6, 8e-6].map((t) => Number(v(r, "X", t) > 1.65)), table, kind + how);
+  }
+  const latch = run("NOR1 Q R N 3.3V\nNOR2 N S Q 3.3V\npin D.R R output\npin D.S S output\n@drive\ntime 7u\nD.R on 1u..2u 5u..6u\nD.S on 3u..4u");
+  assert.deepEqual([2.5e-6, 4.5e-6, 6.5e-6].map((t) => Math.round(v(latch, "Q", t) / 3.3)), [0, 1, 0]);
+  assert.doesNotThrow(() => run("XNOR1 X A A 3.3V\nR1 X GND 1k\npin D.A A input"));
+});
+
+test("a gate with hysteresis, a resistor and a capacitor go on by themselves, as often as the formula says", () => {
+  const r = run("NOT1 O IN 3.3V schmitt\nR1 O IN 10k\nC1 IN GND 100n\n@drive\ntime 10m"), y = r.v.get("O")!, ups: number[] = [];
+  y.forEach((u, k) => { if (k && u > 1.65 && y[k - 1]! <= 1.65 && r.t[k]! > 1e-3) ups.push(r.t[k]!); });
+  const [low, high] = MODEL.schmitt as [number, number], one = (10e3 + MODEL.pullOhms) * 100e-9 * Math.log(((1 - low) / (1 - high)) * (high / low));
+  assert.ok(ups.length >= 7);
+  near((ups.at(-1)! - ups[0]!) / (ups.length - 1), one, 0.01);
+});
+
+test("a regulator holds its voltage, until its input is too low", () => {
+  const of = (volts: number) => run(`power VIN ${volts}\nREG1 O VIN 3.3V drop 0.5V\nR1 O GND 33`), full = of(5);
+  near(v(full, "O"), 3.3); near(i(full, "REG1"), 0.1); near(v(of(3), "O"), 2.5);
+  const doc = parse("REG1 O IN 3.3V\nR1 O GND 100\nC1 O GND 1u\npin D.A IN output 5V\n@drive\ntime 1m\nD.A on 0..0.5m");
+  near(valueAt(simulate(doc), simulate(doc).v.get("IN")!, 0.9e-3), 0, 0.01); // nothing goes back through it
+});
+
+test("an optocoupler carries so much of the current through its LED", () => {
+  const on = (more: string) => run(`power V24 24\npower VDD 3.3\nR1 V24 A 11.4k\nPC1 A GND O GND ${more}\nR2 VDD O 330`);
+  near(i(on("100%"), "PC1"), 2e-3, 0.02); near(i(on("50%"), "PC1/C"), 1e-3, 0.02);
+  assert.ok(v(run("power VDD 3.3\nPC1 A GND O GND\nR1 A GND 1k\nR2 VDD O 10k"), "O") > 3.29);
+  assert.ok(v(run("power V24 24\npower VDD 3.3\nR1 V24 A 2.2k\nPC1 A GND O GND 100%\nR2 VDD O 10k"), "O") < 0.1);
+});
+
+test("chips wired as they usually are, among anything and on any net: all are drawn, right and with nothing over anything", () => {
+  for (let seed = 1; seed <= 700; seed++) {
+    const text = chips(seed), doc = parse(text), { layout: l, diagnostics } = layout(doc, seed % 2 === 0);
+    assert.deepEqual([...doc.diagnostics, ...diagnostics].filter((d) => d.severity === "error"), [], text);
+    assert.ok(connectionsHold(doc, l!), text);
+    assert.equal(clash(l!), null, text);
+  }
+  for (const seed of [...Array.from({ length: 1000 }, (_, k) => k + 1), 1128, 1446, 1926, 4139, 4152, 4459]) {
+    const text = chipTangle(seed), doc = parse(text), { layout: l, diagnostics } = layout(doc, seed % 2 === 0);
+    assert.deepEqual(doc.diagnostics, [], text);
+    if (!l) { assert.match(diagnostics.at(-1)!.message, /^there is nothing on /, text); continue; }
+    assert.ok(connectionsHold(doc, l), text);
+    assert.equal(clash(l), null, text);
+  }
+});
+
+test("circuits with chips are worked out, what flows into a net flows out of it, and they are drawn at any time in both kinds of symbols", () => {
+  for (let seed = 1; seed <= 60; seed++) {
+    const bare = parse(chips(seed)), driven = bare.pins.filter((p) => p.kind === "output" || p.kind === "open-drain");
+    const text = `${chips(seed)}\n@drive\ntime 10m\n${driven.map((p, k) => `${p.part}.${p.name} on ${1 + k * 0.7}m..${5 + k}m`).join("\n")}`, doc = parse(text), r = simulate(doc), sum = new Map<string, number[]>();
+    const add = (net: string, id: string, way: number) => { const all = sum.get(net) ?? sum.set(net, r.t.map(() => 0)).get(net)!; r.i.get(id)!.forEach((x, k) => { all[k]! += way * x; }); };
+    for (const e of doc.elements) {
+      const [a, b, c, d] = e.nets as [string, string, string, string];
+      if (e.kind === "Q" || e.kind === "M") { add(a, e.ref, 1); add(b, `${e.ref}/B`, 1); add(c, e.ref, -1); add(c, `${e.ref}/B`, -1); }
+      else if (e.kind === "PC") { add(a, e.ref, 1); add(b, e.ref, -1); add(c, `${e.ref}/C`, 1); add(d, `${e.ref}/C`, -1); }
+      else if (e.chip) { add(a, e.ref, -1); if (e.kind === "REG") add(b, e.ref, 1); }
+      else { add(a, e.ref, 1); add(b, e.ref, -1); }
+    }
+    for (const p of driven) add(p.net, `${p.part}.${p.name}`, -1);
+    for (const [net, all] of sum) if (net !== GND && !doc.power.has(net) && !doc.elements.some((e) => e.kind === "C" && e.nets.includes(net)))
+      assert.ok(all.filter((x, k) => k && Math.abs(x) > 2e-4 && r.t[k]! - r.t[k - 1]! > 1e-7).length < 4, `${net}\n${text}`);
+    const l = layout(doc, true).layout!;
+    for (const t of [0, 2e-3, 6e-3]) assert.doesNotMatch(Object.values(momentOf(doc, l, r, t)).flatMap((x) => (Array.isArray(x) ? x : [])).join(""), /NaN|undefined/, text);
+    for (const symbols of ["iec", "ansi"] as const) assert.doesNotMatch(render(doc, layout(doc).layout!, { symbols }), /NaN|undefined/, text);
+  }
+});

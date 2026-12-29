@@ -246,3 +246,58 @@ export function tangle(seed: number): string {
   if (r() < 0.2) lines.push(`port ${any()}`);
   return lines.join("\n");
 }
+
+/** Chips wired as they usually are, one after another, with other things on the lines between them. */
+export function chips(seed: number): string {
+  const r = numbers(seed + 8e6), int = (n: number) => Math.floor(r() * n), of = <T,>(a: T[]) => a[int(a.length)]!, word = () => of(["", "", "", ' "a longer note"', " assumed"]);
+  const lines = ["power VDD 3.3", "power VBUS 5"], values: Record<string, string> = { R: "4.7k", C: "100n", L: "10u", LED: "2V", LOAD: "10mA 3.3V", D: "", SW: "" };
+  let n = 0, pins = 0;
+  const put = (kind: string, rest: string) => { lines.push(`${kind}${++n} ${rest}${word()}`); }, two = (kinds: string[], a: string, b: string) => { const kind = of(kinds); put(kind, `${r() < 0.5 ? `${a} ${b}` : `${b} ${a}`} ${values[kind]}`); };
+  const pin = (net: string, kinds: string[], parts = ["MCU", "MCU", "SENSOR"]) => { lines.push(`pin ${of(parts)}.P${++pins} ${net} ${of(kinds)}`); };
+  const rails = () => of(["", " 5V", " 5V", " ±12V", " -5V 5V", " 5V out 3.5V"]);
+  /** A net at some voltage in between: a supply, ground, a divider or a pin. */
+  const level = (): string => {
+    const how = int(5), net = `${of(["REF", "LONG_LEVEL", "基準"])}${n}`;
+    if (how < 2) return ["GND", "VDD"][how]!;
+    if (how === 2) pin(net, ["output", "analog"]); else { two(["R"], "VDD", net); if (how === 3) two(["R", "C", "D"], net, "GND"); else { two(["R"], net, "GND"); two(["C"], net, "GND"); } }
+    return net;
+  };
+  const between = (net: string) => { for (let k = int(3); k > 0; k--) two(["R", "C", "LED", "LOAD"], net, of(["GND", "GND", "VDD"])); };
+  for (let row = 1 + int(2); row > 0; row--) {
+    let at = `IN${row}`;
+    const start = int(6);
+    if (start < 3) pin(at, ["output", "open-drain"], ["MCU", "SENSOR"]); else if (start === 3) lines.push(`port ${at}`); else if (start === 4) { two(["R", "SW"], "VDD", at); two(["R", "SW"], at, "GND"); } else { two(["C"], `S${row}`, at); two(["R"], at, "GND"); pin(`S${row}`, ["output"], ["SENSOR"]); }
+    for (let left = 1 + int(4); left > 0; left--) {
+      const to = `${of(["OUT", "OUT", "A_LONG_NAME", "信号"])}${row}_${left}`, fb = `FB${n}`, what = int(11);
+      if (what === 0) put("OP", `${to} ${at} ${to}${rails()}`);
+      else if (what === 1) { put("OP", `${to} ${at} ${fb}${rails()}`); two(["R"], to, fb); if (r() < 0.8) two(["R"], fb, of(["GND", "GND", "VDD", `BASE${n}`])); if (r() < 0.3) two(["C", "D"], to, fb); }
+      else if (what === 2) { put("OP", `${to} ${level()} ${fb}${rails()}`); two(["R", "C"], at, fb); for (let k = 1 + int(3); k > 0; k--) two(["R", "C", "D"], fb, to); for (let k = int(3) - 1; k > 0; k--) { const other = `ADD${n}`; two(["R"], other, fb); pin(other, ["output"]); } }
+      else if (what === 3) { const swap = r() < 0.5, ref = level(); put("CMP", `${to} ${swap ? `${at} ${ref}` : `${ref} ${at}`} 5V${of(["", " open-drain"])}`); if (swap && r() < 0.5) two(["R"], to, at); if (r() < 0.6) two(["R"], "VDD", to); }
+      else if (what === 4) put(of(["NOT", "BUF"]), `${to} ${at}${of(["", " 3.3V", " 3.3V schmitt", " 3.3V open-drain"])}`);
+      else if (what === 5) { const other = of([at, `EN${n}`, "VDD"]); if (other.startsWith("EN")) pin(other, ["output"]); put(of(["NAND", "NOR", "AND", "OR", "XOR", "XNOR"]), `${to} ${r() < 0.5 ? `${at} ${other}` : `${other} ${at}`} 3.3V${of(["", " schmitt"])}`); }
+      else if (what === 6) { const a = `AN${n}`; two(["R"], at, a); const low = r() < 0.6; put("PC", `${a} GND ${low ? `${to} GND` : `VDD ${to}`}${of(["", " 50%"])}`); two(["R"], low ? "VDD" : "GND", to); }
+      else if (what === 7) { put("REG", `${to} ${r() < 0.5 ? "VBUS" : at} 3.3V${of(["", " drop 1V"])}`); for (let k = int(3); k > 0; k--) two(["C"], of(["VBUS", to]), "GND"); }
+      else if (what === 8) { const c = `CC${n}`; two(["R"], at, `B${c}`); put("Q", `${to} B${c} GND`); two(["R", "LED", "LOAD"], "VDD", to); }
+      else if (what === 9) { const x = `X${n}`, p = `P${n}`; two(["R"], at, x); two(["R"], x, p); two(["C"], x, to); two(["C"], p, "GND"); put("OP", `${to} ${p} ${to}${rails()}`); }
+      else { two(["R", "L"], at, to); two(["C"], to, "GND"); }
+      between(to); at = to;
+    }
+    const end = int(4);
+    if (end < 2) pin(at, ["input", "analog"], ["MCU", "SENSOR"]); else if (end === 2) lines.push(`port ${at}`);
+  }
+  return lines.join("\n");
+}
+/** Chips among anything, on any net. */
+export function chipTangle(seed: number): string {
+  const r = numbers(seed + 9e6), int = (n: number) => Math.floor(r() * n), of = <T,>(a: T[]) => a[int(a.length)]!;
+  const text = tangle(seed).split("\n"), nets = ["A", "B", "SDA", "LONG_NET_NAME", "信号", "F"].slice(0, 3 + int(4)), any = (not: string[] = []) => of(nets.filter((n) => !not.includes(n))), end = (not: string[] = []) => (r() < 0.75 ? any(not) : of(["VDD", "VBUS", "GND"].filter((n) => !not.includes(n))));
+  for (let k = 1 + int(4); k > 0; k--) {
+    const out = any(), what = int(6), word = of(["", "", "", ' "a longer note"', " assumed"]);
+    if (what < 2) { const p = end([out]); text.push(`${what ? of(["OP", "CMP"]) : "OP"}10${k} ${out} ${p} ${end([p])}${of(["", " 5V", " ±12V"])}${word}`); }
+    else if (what === 2) text.push(`${of(["NOT", "BUF"])}10${k} ${out} ${end([out])} 3.3V${of(["", " schmitt", " open-drain"])}${word}`);
+    else if (what === 3) text.push(`${of(["NAND", "NOR", "AND", "OR", "XOR", "XNOR"])}10${k} ${out} ${end([out])} ${end([out])} 3.3V${word}`);
+    else if (what === 4) text.push(`REG10${k} ${out} ${of(["VDD", "VBUS", any([out])])} 3.3V${word}`);
+    else { const a = end(), c = end(); text.push(`PC10${k} ${a} ${end([a])} ${c} ${end([c])}${word}`); }
+  }
+  return text.join("\n");
+}

@@ -1,7 +1,8 @@
 // A circuit at a time and the waves over all of it, as SVG: for the page that moves and for a still picture of it.
+import { isChip } from "./blocks.ts";
 import { textWidth, type Layout } from "./layout.ts";
 import { holds, measure, oversOf, type Over, reads, valueAt, valueBefore, numberOf } from "./measure.ts";
-import { GND, isTransistor, type Doc, type Measure } from "./parse.ts";
+import { GND, isTransistor, type Doc, type Element, type Measure } from "./parse.ts";
 import { esc, text, type Moment } from "./render.ts";
 import { endOf, isOn, isSteady, MODEL, pinId, vddOf, type Run } from "./sim.ts";
 import { scaleOf, showOf, showValue } from "./value.ts";
@@ -22,7 +23,9 @@ export const windowOf = (doc: Doc, zoom?: number): Window => { const z = doc.sho
 export function startOf(doc: Doc): number {
   if (isSteady(doc)) return 0.5;
   if (doc.show.at) return doc.show.at.t;
-  const lead = doc.drives[0]!, open = doc.pins.find((p) => pinId(p) === lead.target)?.kind === "open-drain";
+  const lead = doc.drives[0];
+  if (!lead) return endOf(doc) / 2; // it moves by itself, or by an output that lets go
+  const open = doc.pins.find((p) => pinId(p) === lead.target)?.kind === "open-drain";
   return open ? lead.on[0]![1] + endOf(doc) * 0.015 : (lead.on[0]![0] + lead.on[0]![1]) / 2;
 }
 
@@ -57,7 +60,6 @@ export const readersOf = (doc: Doc): Doc["pins"] => {
   return doc.pins.filter((p) => (p.kind === "input" && p.net !== GND && !doc.power.has(p.net)) || ((p.kind === "input" || p.kind === "open-drain") && asked.has(pinId(p))));
 };
 
-/** The circuit at the time t. */
 /** What flows in each piece of the lines of a net that has no ring in it, by what comes into it at its ends. */
 function spread(wires: Layout["wires"], ends: { x: number; y: number; i: number }[]): { x1: number; y1: number; x2: number; y2: number; i: number; of: string | undefined }[] {
   const points = wires.flatMap((w) => [[w.x1, w.y1], [w.x2, w.y2]] as [number, number][]), key = (x: number, y: number) => `${x} ${y}`;
@@ -85,17 +87,22 @@ function spread(wires: Layout["wires"], ends: { x: number; y: number; i: number 
   return out;
 }
 
+/** Which current goes in at an end of a chip, and which way: that which is told of an output comes out of it. Null where next to none does. */
+const currentAt = (e: Element, k: number): { id: string; way: 1 | -1 } | null =>
+  e.kind === "PC" ? { id: k < 2 ? e.ref : `${e.ref}/C`, way: k % 2 ? -1 : 1 } : k === 0 ? { id: e.ref, way: -1 } : e.kind === "REG" && k === 1 ? { id: e.ref, way: 1 } : null;
+
+/** The circuit at the time t. */
 export function momentOf(doc: Doc, l: Layout, run: Run, t: number, values: ReadonlyMap<string, number> = new Map(), gone: ReadonlySet<string> = new Set()): Moment {
   const L = wordsOf(doc), ons = new Set<string>(), offs = new Set<string>(), loose = new Set<string>();
   // a current is drawn from 2 % of the most there is: of its own, or of the others where it comes in spikes
   const peaks = new Map<string, number>();
-  for (const e of doc.elements) if (e.kind !== "C" && e.kind !== "SW") for (const id of isTransistor(e) ? [e.ref, `${e.ref}/B`] : e.kind === "VR" ? [e.ref, `${e.ref}/W`] : [e.ref]) peaks.set(id, usual(run, id));
+  for (const e of doc.elements) if (e.kind !== "C" && e.kind !== "SW") for (const id of isTransistor(e) ? [e.ref, `${e.ref}/B`] : e.kind === "VR" ? [e.ref, `${e.ref}/W`] : e.kind === "PC" ? [e.ref, `${e.ref}/C`] : [e.ref]) peaks.set(id, usual(run, id));
   // a pin's goes by that of the parts it is wired to
   for (const p of doc.pins) {
-    const near = doc.elements.flatMap((e) => (e.nets.includes(p.net) ? [peaks.get(e.nets[2] && e.nets[1] === p.net ? `${e.ref}/${e.kind === "VR" ? "W" : "B"}` : e.ref) ?? 0] : []));
+    const near = doc.elements.flatMap((e) => (isChip(e) ? e.nets.flatMap((n, k) => { const at = n === p.net && currentAt(e, k); return at ? [peaks.get(at.id) ?? 0] : []; }) : e.nets.includes(p.net) ? [peaks.get(e.nets[2] && e.nets[1] === p.net ? `${e.ref}/${e.kind === "VR" ? "W" : "B"}` : e.ref) ?? 0] : []));
     if (near.some((v) => v > 0)) peaks.set(pinId(p), Math.max(...near));
   }
-  const most = Math.max(0, ...peaks.values()), quiet = (id: string) => Math.max((peaks.get(id) ?? most) * 0.02, most * 1e-4, 1e-9);
+  const most = Math.max(0, ...peaks.values()), quiet = (id: string) => Math.max((peaks.get(id) ?? most) * 0.02, most * 1e-4, 5e-9);
   const unit = most >= 1e-4 ? { by: 1e3, name: "mA" } : { by: 1e6, name: "µA" };
   const ampText = (i: number, flows: boolean) => i > 100 ? "> 100 A" : flows && unit.by === 1e3 && i < 9.95e-6 ? `${fixed(i * 1e6, 1)} µA` : `${flows ? fixed(i * unit.by, i * unit.by < 10 ? 2 : 1) : L("none")} ${unit.name}`;
   const amps = (id: string) => valueAt(run, run.i.get(id)!, t), flows = (i: number, id: string) => Math.abs(i) > quiet(id);
@@ -112,6 +119,25 @@ export function momentOf(doc: Doc, l: Layout, run: Run, t: number, values: Reado
     faint.set(net, Math.min(faint.get(net) ?? Infinity, quiet(id)));
   };
   for (const p of l.elements) {
+    if (isChip(p.el)) {
+      const { ends, sides } = p.el.block!, turn = p.mirror ? -1 : 1, x = (k: number) => p.x + turn * k, box = p.el.kind === "PC";
+      if (broken.has(p.el.ref)) marks.push(burst(p.x, p.y + (box ? 20 : 0), 42, box ? 52 : 40));
+      const at = (k: number) => { const c = currentAt(p.el, k), i = c ? c.way * amps(c.id) : 0; return { i, id: c?.id ?? p.el.ref, on: c !== null && flows(i, c.id) }; }; // what goes in there
+      ends.forEach((k, side) => {
+        const { i, id, on } = at(k), dir = side ? 1 : -1;
+        into(p.el.nets[side]!, x(30 * dir), -i, id, p.y);
+        if (!on) return;
+        if (!box) paths.push(flow(`M${x(p.el.kind === "REG" ? 0 : 20 * dir)} ${p.y}H${x(30 * dir)}`));
+        if (side || box) paths.push(head(x(40 * dir), p.y, -Math.sign(i) * dir * turn, 0));
+      });
+      if (box) for (const [k, d] of [[0, `M${x(-30)} ${p.y}H${x(-10)}V${p.y + 40}H${x(-30)}`], [2, `M${x(30)} ${p.y}H${x(16)}V${p.y + 8}L${x(8)} ${p.y + 16}V${p.y + 24}L${x(16)} ${p.y + 32}V${p.y + 40}H${x(30)}`]] as const) if (at(k).on) paths.push(flow(d));
+      for (const { k, at: corners } of p.leads ?? []) {
+        const { i, id, on } = at(k), side = sides.find((s) => s.k === k)!, end = corners.at(-1)!;
+        if (side.as === "join" || side.as === "loop") into(p.el.nets[side.as === "loop" ? 1 : 0], end[0], -i, id, p.y);
+        if (on && side.as !== "back") paths.push(flow("M" + corners.map((c) => c.join(" ")).join("L")));
+      }
+      continue;
+    }
     if (broken.has(p.el.ref)) marks.push(p.vertical ? burst(p.x, p.y, p.el.kind === "LOAD" ? 29 : 17, 33) : burst(p.x, p.y, 36, p.el.kind === "LOAD" ? 22 : 19));
     if (isTransistor(p.el)) {
       const c = amps(p.el.ref), b = amps(p.el.ref + "/B"), at = (net: string) => (net === GND ? 0 : valueAt(run, run.v.get(real(net))!, t));
@@ -148,7 +174,7 @@ export function momentOf(doc: Doc, l: Layout, run: Run, t: number, values: Reado
     const line = p.vertical ? undefined : p.round?.y ?? p.y;
     into(p.el.nets[0], p.flip ? x2 : x1, -i, p.el.ref, line); into(p.el.nets[1], p.flip ? x1 : x2, i, p.el.ref, line);
     if (flows(i, p.el.ref)) {
-      if (!p.vertical) paths.push(flow(p.round ? `M${x1} ${p.round.y}V${p.y}H${x2}V${p.round.y}` : `M${x1} ${p.y}H${x2}`), head(p.x + (down > 0 ? 40 : -40), p.y, Math.sign(down), 0));
+      if (!p.vertical) paths.push(flow(p.round?.y1 !== undefined ? (l.webs.includes(p.el.nets[p.flip ? 1 : 0]) ? `M${x1} ${p.y}H${x2}V${p.round.y}` : `M${x1} ${p.round.y}V${p.y}H${x2}`) : p.round ? `M${x1} ${p.round.y}V${p.y}H${x2}V${p.round.y}` : `M${x1} ${p.y}H${x2}`), head(p.x + (down > 0 ? 40 : -40), p.y, Math.sign(down), 0));
       else paths.push(flow(`M${p.x} ${p.span[0]}V${p.span[1]}`), head(p.x, p.arrow, 0, Math.sign(down)));
     }
     if (p.amp && !gone.has(p.el.ref)) live.push(text({ ...p.amp, ...(Math.abs(i) > (p.el.max.A ?? Infinity) && { cls: "amp bad" as "amp" }), text: ampText(Math.abs(i), flows(i, p.el.ref)) }));
@@ -191,7 +217,8 @@ export function momentOf(doc: Doc, l: Layout, run: Run, t: number, values: Reado
     const near = doc.elements.flatMap((e) => (e.nets.includes(net) ? [quiet(e.ref)] : []));
     const ends = l.terminals.flatMap((t) => { // what comes into the net, and where
       if (t.net !== net) return [];
-      const e = doc.elements.find((e) => e.ref === t.ref), pin = e ? undefined : doc.pins.find((p) => pinId(p) === t.ref);
+      const e = doc.elements.find((e) => e.ref === t.ref), pin = e ? undefined : doc.pins.find((p) => pinId(p) === t.ref), chip = e && isChip(e) ? currentAt(e, t.k!) : undefined;
+      if (chip !== undefined) return chip ? [{ x: t.x, y: t.y, i: -chip.way * amps(chip.id) }] : [];
       return e ? [{ x: t.x, y: t.y, i: (e.nets[0] === net ? -1 : 1) * amps(e.ref) }] : pin?.kind === "output" || pin?.kind === "open-drain" ? [{ x: t.x, y: t.y, i: amps(t.ref) }] : [];
     });
     for (const s of spread(l.wires.filter((w) => w.net === net), ends)) if (!s.of && Math.abs(s.i) > Math.min(...near)) paths.push(flow(`M${s.x1} ${s.y1}${s.y1 === s.y2 ? `H${s.x2}` : `V${s.y2}`}`));
@@ -199,7 +226,8 @@ export function momentOf(doc: Doc, l: Layout, run: Run, t: number, values: Reado
   for (const [net, all] of along) {
     const port = l.ports.find((p) => p.net === net);
     // what goes off by the name of the line
-    const named = [...l.aka.values()].includes(net), word = named ? l.netLabels.find((t) => t.text === net && t.of === undefined && Math.abs(t.y - l.rails.get(net)!) < 20) : undefined, off = port && (run.drives.has(net) || l.aka.has(net) || named) ? port.x : word?.x;
+    const named = [...l.aka.values()].includes(net), word = named ? l.netLabels.find((t) => t.text === net && t.of === undefined && Math.abs(t.y - l.rails.get(net)!) < 20) : undefined, from = l.supplies.find((s) => s.of === net), off = from?.x ?? (port && (run.drives.has(net) || l.aka.has(net) || named) ? port.x : word?.x);
+    if (from && Math.abs(all.reduce((s, p) => s + p[1], 0)) > faint.get(net)!) paths.push(flow(`M${from.x} ${l.rails.get(net)!}V${from.y}`));
     if (off !== undefined) all.push([off, -all.reduce((s, p) => s + p[1], 0)]);
     lineOf(net, all, l.rails.get(net)!);
   }

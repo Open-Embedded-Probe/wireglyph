@@ -29,7 +29,26 @@ function netlist(doc: Doc, values: Map<string, number>, out: Set<string>, gently
   };
   for (const [net, v] of doc.power) if (nets.includes(net)) lines.push(`Vs${N(net)} ${N(net)} 0 ${v}`);
   for (const net of doc.ports.keys()) if (doc.drives.some((d) => d.target === net)) lines.push(`Vp${N(net)} ${N(net)} 0 ${source(net, vdd)}`);
+  const chip = (e: Element, k: number) => {
+    const c = e.chip!, [out, p, q, s] = e.nets.map(N) as [string, string, string, string], v = values.get(e.ref) ?? e.value;
+    if (e.kind === "PC") {
+      const [a, cathode, collector, emitter] = [out, p, q, s];
+      lines.push(`Vi${k} ${a} a${k} 0`, `D${k} a${k} ${cathode} DM${k}`, `Vj${k} ${collector} c${k} 0`, `B${k} c${k} ${emitter} I=${v! / 100}*max(i(Vi${k}),0)*(v(c${k},${emitter})<0 ? v(c${k},${emitter})/0.05 : 1-exp(-v(c${k},${emitter})/0.05))`);
+      models.push(`.model DM${k} D(IS=${0.01 / Math.exp(MODEL.couplerVolts / (2 * VT))} N=2 RS=0)`);
+      asked.push([e.ref, `i(Vi${k})`, false], [`${e.ref}/C`, `i(Vj${k})`, false]);
+      return;
+    }
+    lines.push(`Vi${k} a${k} ${out} 0`); // out of it
+    asked.push([e.ref, `i(Vi${k})`, false]);
+    if (e.kind === "REG") { lines.push(`B${k} ${p} a${k} I=max(0,min(${v},v(${p})-${c.drop})-v(a${k}))/${MODEL.regulatorOhms}`); return; }
+    const high = c.high ?? vdd, hi = Math.min(high, c.top ?? high), lo = c.low, u = `u${k}`, fast = c.form === "OP" ? 2 * Math.PI * MODEL.bandOp : e.kind === "OP" ? 5e7 : 2e8, not = ["NOT", "NAND", "NOR", "XNOR"].includes(c.form) ? -1 : 1, span = high - lo;
+    const [low, up] = MODEL.schmitt as [number, number], share = `(v(${u})-${lo})/${span}`, level = `(${lo}+${span}*(${!c.schmitt ? "0.5" : not > 0 ? `${up}-${up - low}*${share}` : `${low}+${up - low}*${share}`}))`;
+    const x = `v(${p})`, y = `v(${q})`, of = e.nets.length < 3 ? `${x}-${level}` : c.form.endsWith("AND") ? `min(${x},${y})-${level}` : c.form[0] === "X" ? `(abs(${x}-${level})<abs(${y}-${level}) ? (${y}>${level} ? -1 : 1)*(${x}-${level}) : (${x}>${level} ? -1 : 1)*(${y}-${level}))` : `max(${x},${y})-${level}`;
+    lines.push(`C${k} ${u} 0 ${1 / fast}`, `B${k} 0 ${u} I=${e.kind === "OP" ? `${x}-${y}` : `${not}*(${of})`}-v(${u})/${MODEL.gainOp}-1e6*max(v(${u})-${hi},0)+1e6*max(${lo}-v(${u}),0)`);
+    if (c.openDrain) lines.push(`Bo${k} 0 a${k} I=-v(a${k})*(1-${share})/${MODEL.pullOhms}`); else lines.push(`E${k} o${k} 0 ${u} 0 1`, `R${k} o${k} a${k} ${e.kind === "OP" ? MODEL.outOhms : MODEL.pullOhms}`);
+  };
   const element = (e: Element, k: number) => {
+    if (e.chip) return chip(e, k);
     const v = values.get(e.ref) ?? e.value, a = `a${k}`, [p, q, s] = e.nets.map(N), sign = e.p ? -1 : 1;
     lines.push(`Vi${k} ${p} ${a} 0`); // its current is measured here
     asked.push([e.ref, `i(Vi${k})`, false]);
@@ -93,7 +112,7 @@ async function compare({ name, source, values, out }: Case, k: number, attempt =
   if (gently && Math.max(...[...own.v.values()].map((y) => greatest(y))) > MODEL.breaks / 2) return `${name.padEnd(26)} ngspice did not get to the end`;
   writeFileSync(`${file}.cir`, [...lines, ".control", "set wr_singlescale", "set numdgt=12", "run", `wrdata ${file}.dat ${asked.map((a) => a[1]).join(" ")}`, "quit", ".endc", ".end"].join("\n"));
   const rows = await run("ngspice", ["-b", `${file}.cir`], { timeout: 15_000, killSignal: "SIGKILL" })
-    .then(() => readFileSync(`${file}.dat`, "utf8").trim().split("\n").map((l) => l.trim().split(/\s+/).map(Number)), (e: NodeJS.ErrnoException) => { if (e.code === "ENOENT") throw new Error("ngspice is not there"); return []; });
+    .then(() => readFileSync(`${file}.dat`, "utf8").trim().split("\n").map((l) => l.trim().split(/\s+/).map(Number))).catch((e: NodeJS.ErrnoException) => { if (e.code === "ENOENT" && e.path === "ngspice") throw new Error("ngspice is not there"); return []; });
   if (!((rows.at(-1)?.[0] ?? 0) > own.end * 0.999)) return attempt + 1 === PICOFARADS.length ? `${name.padEnd(26)} ngspice did not get to the end` : compare({ name, source, values, out }, k, attempt + 1);
   const other: Run = { ...own, t: rows.map((r) => r[0]!), v: new Map(), i: new Map() };
   asked.forEach(([n, , isNet], j) => (isNet ? other.v : other.i).set(n, rows.map((r) => r[j + 1]!)));

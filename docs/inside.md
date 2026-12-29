@@ -40,6 +40,7 @@ Nothing else is needed to run it. A page holds `player.ts` and all it uses, made
 4. **Lines joined by name.** Where that does not do either, as in a ring or with transistors that drive each other, the end of an element or a pin is taken away from its net (a `Parting`) and gets a line of its own with the same name on it. `Layout.aka` says which nets this was done to. If there is nothing to take away, the first reason is the error.
 5. **Key matrices.** Switches between some lines and others are not made into rows but into a `Grid`.
 6. **Rows on top of each other.** Each row has its size worked out, and is then moved up as far as it goes without touching what is already there.
+7. **Nothing over anything else.** Once all is in place, a name that a line down goes through is moved to where there is room on its own line (`slideNames`). Where a line down or the box of a part still lies over something, it is joined by name as in 4. None of this is done to a drawing that `@layout` shifts something in: there the author has the say.
 
 Coordinates are multiples of 10 px. With `live`, room is kept for the values and states that a page that moves writes in.
 

@@ -105,7 +105,7 @@ export function layout(doc: Doc, live = false): { layout: Layout | null; diagnos
         aka.set(own, aka.get(at) ?? at);
         // what is left alone at the other end shows that it goes on, too
         const left = doc.elements.flatMap((x) => x.nets).filter((n) => n === at).length + doc.pins.filter((p) => p.net === at).length - 1, ports = new Map(doc.ports).set(own, 0);
-        if (left < 2 && !ports.has(at)) ports.set(at, 0);
+        if (!left) ports.delete(at); else if (left < 2 && !ports.has(at)) ports.set(at, 0);
         doc = "ref" in part
           ? { ...doc, ports, elements: doc.elements.map((x) => (x === part ? { ...x, nets: x.nets.with(x.nets.lastIndexOf(at), own) as Element["nets"] } : x)) }
           : { ...doc, ports, pins: doc.pins.map((x) => (x === part ? { ...x, net: own } : x)) };
@@ -371,7 +371,7 @@ function placeWith(doc: Doc, diagnostics: Diagnostic[], live: boolean, cuts: Cut
     const stands = xs.length;
     let beyond = 0;
     if (next) { // the base or gate of another, at the height of this line: drawn as a row of its own is, and put there
-      const own = out, n = next.q.nets, l = Math.max(0, ...(next.up[0]?.elements ?? []).map((e) => reach(e)[0]), next.high ? -labelBox(supplyLabel(n[2]!, 0, 0)).x1 : 0);
+      const own = out, n = next.q.nets, l = Math.max(0, ...(next.up[0]?.elements ?? []).map((e) => reach(e)[0]), next.high ? -labelBox(supplyLabel(n[2]!, 0, 0)).x1 : 0, ...(next.foot ? standing(n[2]!, next.high).map((c) => reachAll(c)[0]) : []));
       last = snap(Math.max(last + Math.max(80, need), Math.max(high, low) + 14 + l - HALF, (next.from ?? 0) - HALF));
       xs.push(last);
       out = blank(); upper = next;
@@ -398,7 +398,10 @@ function placeWith(doc: Doc, diagnostics: Diagnostic[], live: boolean, cuts: Cut
       // what goes down from the line of the collector may cross this line, but not what is on it
       if (!over && out.offs.some((o) => under.some((a) => a.y2 - a.y1 > 8 && a.x1 - 6 < o.x && o.x < a.x2 + 6))) throw new CannotDraw(q.line, `what is on ${emitter}, under ${q.ref}, is in the way of what goes down from ${net}: not drawn yet`, emitter.includes(NAMESAKE) ? partOf(out.offs.at(-1)!.cut) : { part: q, at: emitter });
       // so low that it is clear of the line of the collector
-      const hits = (at: number) => [...ahead, ...out.netLabels.filter((t) => t.text === net).map(labelBox)].some((a) => under.some((b) => a.x1 - 10 < b.x2 && b.x1 < a.x2 + 10 && a.y1 - 10 < b.y2 + at - RAIL && b.y1 + at - RAIL < a.y2 + 10));
+      const stub = { cls: "net", x: x + 12, y: DECK + 16, text: net, anchor: "start" } as const; // its name, where nothing goes on from it
+      const named = [...out.netLabels.filter((t) => t.text === net), ...(shown && !over && xs.length < 2 && !pin && !port ? [stub, ...(live ? [{ ...stub, cls: "amp" as const, y: stub.y + 17, text: VOLTS }] : [])] : [])].map(labelBox);
+      const things = [...drawn.layout.elements.map(bodyOf), ...textsOf(drawn.layout).map(labelBox)]; // none of them is on the line that goes on from the collector, either
+      const hits = (at: number) => (!bare && (pin || port) && things.some((b) => b.y1 + at - RAIL < deck + 1 && deck - 1 < b.y2 + at - RAIL)) || [...ahead, ...named].some((a) => under.some((b) => a.x1 - 10 < b.x2 && b.x1 < a.x2 + 10 && a.y1 - 10 < b.y2 + at - RAIL && b.y1 + at - RAIL < a.y2 + 10));
       while (hits(Y(footOf(me)))) me.depth = footOf(me) + 10;
       const at = Y(footOf(me)), e = out.elements.find((e) => e.el === q)!;
       wire(emitter, x, foot, x, at);
@@ -814,10 +817,10 @@ function placeWith(doc: Doc, diagnostics: Diagnostic[], live: boolean, cuts: Cut
     });
   }
   // the line between the two of a pair, and what goes from one pair to the other
-  const drawn = (u: Upper) => all.elements.find((e) => e.el === u.q)!;
+  const drawn = (u: Upper) => all.elements.find((e) => e.el === u.q)!, tall: { x: number; y: number; to: number; u: Upper }[] = [];
   for (const u of uppers) if (u.over) {
     const [top, low] = [drawn(u.over), drawn(u)], net = u.q.nets[0], x = low.x, y = low.span[0];
-    if (top.span[0] !== y) all.wires.push({ net, x1: x, y1: top.span[0], x2: x, y2: y });
+    if (top.span[0] !== y) { all.wires.push({ net, x1: x, y1: top.span[0], x2: x, y2: y }); tall.push({ x, y: top.span[0], to: y, u }); }
     top.span[0] = y;
     all.rails.set(net, y);
   }
@@ -873,9 +876,22 @@ function placeWith(doc: Doc, diagnostics: Diagnostic[], live: boolean, cuts: Cut
     upright(e, x, (TOP + BOTTOM) / 2, !both ? e.nets.find((n) => n !== GND)! : doc.power.get(b)! > doc.power.get(a)! ? b : a, TOP, both ? BOTTOM - 20 : BOTTOM);
     edge = x + r;
   }
+  const moved = doc.hints.some((h) => h.shift);
+  if (!moved) {
+    slideNames(all);
+    // a box may have in it what is over its pin, or between one pin and the next: one of them is drawn by itself then
+    for (const b of all.boxes) {
+      const of = placeOf(b);
+      const inside = [...all.elements.map(bodyOf), ...textsOf(all).map(labelBox), ...all.ports.map((p) => ({ x1: p.x - 5, x2: p.x + 5, y1: p.y - 5, y2: p.y + 5 }))].find((a) => meet(a, of));
+      const pins = inside ? b.pins.filter((p) => !p.pin.net.includes(NAMESAKE) && isSignal(p.pin.net)) : [], pin = (pins.find((p) => p.y > inside!.y1) ?? pins.at(-1))?.pin;
+      if (pin) throw new CannotDraw(pin.line, `something is in the way of the box of ${b.part}: not drawn yet`, { part: pin, at: pin.net });
+    }
+  }
   // a line down to a row crosses others, but nothing else, unless something is shifted there
-  const solid = [...all.elements.map(bodyOf), ...textsOf(all).map(labelBox)];
-  if (!doc.hints.some((h) => h.shift)) for (const o of all.offs) if (solid.some((a) => a.x1 < o.x && o.x < a.x2 && a.y1 < o.to && o.y < a.y2)) throw new CannotDraw(lineOf(o.cut), `something is in the way of what goes down from ${o.net}: not drawn yet`, partOf(o.cut));
+  const solid = [...all.elements.map(bodyOf), ...textsOf(all).map(labelBox), ...all.boxes.map(placeOf)];
+  const crossed = (o: { x: number; y: number; to: number }) => !moved && solid.some((a) => a.x1 - 4 < o.x && o.x < a.x2 + 4 && a.y1 < Math.max(o.y, o.to) && Math.min(o.y, o.to) < a.y2);
+  for (const o of tall) if (crossed(o)) throw new CannotDraw(o.u.q.line, `something is in the way between ${o.u.over!.q.ref} and ${o.u.q.ref}: not drawn yet`, { part: o.u.over!.q, at: o.u.q.nets[0] });
+  for (const o of all.offs) if (crossed(o)) throw new CannotDraw(lineOf(o.cut), `something is in the way of what goes down from ${o.net}: not drawn yet`, partOf(o.cut));
   const m = 28, b = extent(all), x = Math.floor(b.x1 - m), top = Math.floor(b.y1 - m);
   all.bounds = { x, y: top, w: Math.ceil(b.x2 + m) - x, h: Math.ceil(b.y2 + m) - top };
   return all;
@@ -1136,7 +1152,7 @@ function rowsOf(doc: Doc, nets: string[], series: Element[], uppers: Upper[], hi
   const pairsOf = uppers.filter((u) => u.over && !isJoined(u) && sorted.some((r) => holds(r, u))).map((u) => ({ u, low: sorted.find((r) => holds(r, u))!, top: sorted.find((r) => holds(r, u.over!)) }));
   for (let round = 0; round <= pairsOf.length; round++) for (const { u, low, top } of pairsOf) {
     if (top && top !== low && sorted.indexOf(top) === sorted.indexOf(low) - 1) continue;
-    if (!top || top === low || round === pairsOf.length) throw new CannotDraw(u.q.line, `no place for ${u.q.ref} right under ${u.over!.q.ref}: not drawn yet`, u.over!.base.includes(NAMESAKE) ? { part: u.q, at: u.base } : { part: u.over!.q, at: u.over!.base });
+    if (!top || top === low || round === pairsOf.length) throw new CannotDraw(u.q.line, `no place for ${u.q.ref} right under ${u.over!.q.ref}: not drawn yet`, !u.over!.base.includes(NAMESAKE) ? { part: u.over!.q, at: u.over!.base } : !u.base.includes(NAMESAKE) ? { part: u.q, at: u.base } : { part: u.over!.q, at: u.q.nets[0] });
     sorted.splice(sorted.indexOf(top), 1); sorted.splice(sorted.indexOf(low), 0, top);
   }
   for (const r of [...sorted]) sorted.splice(sorted.indexOf(r) + 1, 0, ...under(r));
@@ -1332,6 +1348,23 @@ export function bodyOf(e: Placed): Area {
   if (e.el.kind === "VR") return { x1: e.x - 14, x2: e.x + 30, y1: e.y - 30, y2: e.y + 30 };
   const aside = isTransistor(e.el) ? 30 : e.el.kind === "SW" || e.el.kind === "LED" ? 28 : 14;
   return e.vertical ? { x1: e.x - (e.mirror ? 14 : aside), x2: e.x + (e.mirror ? aside : 14), y1: e.y - 30, y2: e.y + 30 } : isTransistor(e.el) ? { x1: e.x - 30, x2: e.x + 30, y1: e.y - 30, y2: e.y + 26 } : { x1: e.x - 30, x2: e.x + 30, y1: e.y - 14, y2: e.y + aside };
+}
+const placeOf = (b: Box): Area => ({ x1: Math.min(b.edge, b.edge + b.dir * b.width), x2: Math.max(b.edge, b.edge + b.dir * b.width), y1: b.top, y2: b.bottom });
+const meet = (a: Area, b: Area): boolean => a.x1 < b.x2 && b.x1 < a.x2 && a.y1 < b.y2 && b.y1 < a.y2;
+/** A name over a line across that another line goes through is put where on its line there is room for it. */
+function slideNames(l: Layout): void {
+  const lines = l.wires.filter((w) => w.x1 === w.x2).map((w) => ({ x1: w.x1 - 1, x2: w.x1 + 1, y1: Math.min(w.y1, w.y2) - 1, y2: Math.max(w.y1, w.y2) + 1 }));
+  l.netLabels.forEach((t, k) => {
+    if (t.of !== undefined || t.anchor !== "middle") return;
+    const own = [t, ...l.netLabels.slice(k + 1, k + 2).filter((v) => v.of === t.text)], boxes = own.map(labelBox);
+    const on = l.wires.find((w) => w.net === t.text && w.y1 === w.y2 && Math.abs(w.y1 - t.y - 9) < 1 && Math.min(w.x1, w.x2) <= t.x && t.x <= Math.max(w.x1, w.x2));
+    if (!on) return;
+    const half = Math.max(...boxes.map((b) => b.x2 - t.x)), lo = Math.min(on.x1, on.x2) + half, hi = Math.max(on.x1, on.x2) - half;
+    const rest = [...lines, ...l.elements.map(bodyOf), ...textsOf(l).filter((v) => !own.includes(v)).map(labelBox)];
+    if (!boxes.some((b) => rest.some((a) => meet(b, a)))) return;
+    const to = Array.from({ length: Math.max(0, Math.floor((hi - lo) / 5) + 1) }, (_, i) => lo + 5 * i).sort((a, b) => Math.abs(a - t.x) - Math.abs(b - t.x)).find((x) => !boxes.some((b) => rest.some((a) => meet({ ...b, x1: b.x1 + x - t.x - 4, x2: b.x2 + x - t.x + 4 }, a))));
+    if (to !== undefined) for (const v of own) v.x = to;
+  });
 }
 /** The places a row takes, thing by thing. */
 function areasOf(l: Layout): Area[] {

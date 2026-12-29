@@ -18,7 +18,7 @@ export function connectionsHold(doc: Doc, l: Layout): boolean {
       const near = l.wires.map((w, i) => ({ i, d: w.net === net ? far(w) : Infinity })).sort((p, q) => p.d - q.d)[0];
       return near && near.d < 16 ? near.i : -1;
     });
-    if (named.length < 2 || named.includes(-1)) return false;
+    if (named.includes(-1)) return false; // a line without its name is found below: its net is in two places
     for (const i of named) group[find(i)] = find(named[0]!);
   }
   const at = (x: number, y: number) => { const i = l.wires.findIndex((w) => on(x, y, w)); return i < 0 ? `alone ${x},${y}` : `line ${find(i)}`; };

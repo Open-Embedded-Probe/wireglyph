@@ -1,8 +1,8 @@
 import { layout, textWidth } from "./layout.ts";
-import { alertsOf, assumedOf, momentOf, readersOf, resultsOf, startOf, STRIP, stripOf, timeText, wavesOf, windowOf } from "./moving.ts";
+import { alertsOf, assumedOf, axisOf, momentOf, readersOf, resultsOf, startOf, STRIP, stripOf, timeText, wavesOf, windowOf } from "./moving.ts";
 import { parse, type Diagnostic } from "./parse.ts";
 import { esc, frame, picture, type RenderOptions } from "./render.ts";
-import { doubts, endOf, simulate } from "./sim.ts";
+import { doubts, endOf, isSteady, simulate, sweep } from "./sim.ts";
 import { styles } from "./theme.ts";
 import { wordsOf } from "./words.ts";
 import "./languages.ts";
@@ -26,16 +26,25 @@ export function still(source: string, options: RenderOptions = {}): { svg: strin
   let run;
   try { run = simulate(doc); } catch (e) { return { svg: null, diagnostics: [...diagnostics, { line: 0, severity: "error", message: (e as Error).message }] }; }
   diagnostics.push(...doubts(doc));
-  const L = wordsOf(doc), t = Math.min(startOf(doc), endOf(doc) * (1 - 1e-9)), W = Math.max(640, l.bounds.w), m = 24, out: string[] = [];
+  const L = wordsOf(doc), steady = isSteady(doc), t = steady ? 0.5 : Math.min(startOf(doc), endOf(doc) * (1 - 1e-9)), W = Math.max(640, l.bounds.w), m = 24, out: string[] = [];
   out.push(`<g transform="translate(${(W - l.bounds.w) / 2 - l.bounds.x} ${-l.bounds.y})">\n${picture(doc, l, options, momentOf(doc, l, run, t))}\n</g>`);
   let y = l.bounds.h + 4;
   const say = (s: string, cls = "n") => { for (const line of wrap(s, W - 2 * m)) { out.push(`<text class="${cls}" x="${m}" y="${y}">${esc(line)}</text>`); y += 19; } };
-  say(L("when", timeText(doc, t)));
-  const seen = windowOf(doc, doc.show.at?.zoom);
-  if (seen.a > 0 || seen.b < endOf(doc)) { out.push(`<g transform="translate(0 ${y - 6})">${stripOf(doc, run, t, seen, W - 12)}</g>`); y += STRIP; }
-  const waves = wavesOf(doc, l, run, run, t, seen, W - 12);
-  out.push(`<g transform="translate(0 ${y})">\n${waves.inner}\n</g>`);
-  y += waves.height + 22;
+  if (steady) {
+    const s = doc.show.sliders[0];
+    if (s) { // what its first slider does
+      const all = sweep(doc, s.refs, s.from, s.to), first = doc.elements.find((e) => e.ref === s.refs[0])!.value ?? s.from, curves = wavesOf(doc, l, all, all, Math.log10(first / s.from), { a: 0, b: all.end }, W - 12, false, axisOf(doc, 0, W - 12));
+      out.push(`<g transform="translate(0 ${y - 6})">\n${curves.inner}\n</g>`);
+      y += curves.height + 22;
+    } else y += 14;
+  } else {
+    say(L("when", timeText(doc, t)));
+    const seen = windowOf(doc, doc.show.at?.zoom);
+    if (seen.a > 0 || seen.b < endOf(doc)) { out.push(`<g transform="translate(0 ${y - 6})">${stripOf(doc, run, t, seen, W - 12)}</g>`); y += STRIP; }
+    const waves = wavesOf(doc, l, run, run, t, seen, W - 12);
+    out.push(`<g transform="translate(0 ${y})">\n${waves.inner}\n</g>`);
+    y += waves.height + 22;
+  }
   // two columns at the right, as far left as their words need
   const results = resultsOf(doc, run), widest = (k: 1 | 2, cls: "v" | "id") => Math.max(0, ...results.map((r) => textWidth(r[k], cls)));
   const third = Math.min(W * 0.76, W - m - widest(2, "id")), second = Math.min(W * 0.6, third - 16 - widest(1, "v"));

@@ -29,7 +29,7 @@ node build/src/cli.js examples/button.glyph -o button.html    # 動かせるペ�
 | `--symbols ansi\|iec` | 図記号の規格。`ansi` は ANSI と旧 JIS（C 0301）、`iec` は IEC と今の JIS（C 0617）の形 |
 | `--lang ja` | 言語 |
 
-印刷用の 1 枚は `--still --theme print` で作ります。HTML と `--still` には、動きを書く `@drive` が必要です。
+印刷用の 1 枚は `--still --theme print` で作ります。動きを書く `@drive` がない回路では、波形の代わりに、つまみの値と電圧の関係を表す曲線が出ます。
 
 ## 最初の回路
 
@@ -217,6 +217,7 @@ pin MCU.IN  BTN  input
 | Low で光らせる LED | [led-low.glyph](examples/led-low.glyph) | [SVG](examples/led-low.svg) |
 | 1 つの端子に LED を 3 つ | [led-three.glyph](examples/led-three.glyph) | [SVG](examples/led-three.svg) |
 | 分圧 | [divider.glyph](examples/divider.glyph) | [SVG](examples/divider.svg) |
+| サーミスターで温度を読む | [thermistor.glyph](examples/thermistor.glyph) | [SVG](examples/thermistor.svg) |
 | PWM をならす RC フィルター | [rc.glyph](examples/rc.glyph) | [SVG](examples/rc.svg) |
 | I2C のプルアップ | [i2c-pullup.glyph](examples/i2c-pullup.glyph) | [SVG](examples/i2c-pullup.svg) |
 | I2C の通信 | [i2c-bus.glyph](examples/i2c-bus.glyph) | [SVG](examples/i2c-bus.svg) |
@@ -234,7 +235,7 @@ pin MCU.IN  BTN  input
 | 12 V の入り切り | [high-side.glyph](examples/high-side.glyph) | [SVG](examples/high-side.svg) |
 | 電源のスイッチ | [power-switch.glyph](examples/power-switch.glyph) | [SVG](examples/power-switch.svg) |
 
-動く回路には、同じ名前の `.html`（ページ）もあります。[examples/index.html](examples/index.html) をブラウザーで開くと、図を見ながら選べます。
+動く回路や、値を変えられる回路には、同じ名前の `.html`（ページ）もあります。[examples/index.html](examples/index.html) をブラウザーで開くと、図を見ながら選べます。
 
 ## 開発
 

@@ -46,6 +46,7 @@
   "bad.min": "× moins de {0}",
   "bad.is": "× pas {0}",
   "ghost": "Le trait fin en pointillé est l'onde avec les valeurs de départ.",
+  "curve": "Le trait fin en pointillé est la courbe avec les valeurs de départ.",
   "band": "Dans la bande grise (30 à 70 % de l'alimentation), un niveau n'est ni High ni Low ; une entrée y garde sa lecture.",
   "assume": "Hypothèses : ",
   "ohms": "{0} a une sortie de {1}",

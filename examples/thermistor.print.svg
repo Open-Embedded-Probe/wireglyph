@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="604" viewBox="0 0 640 604" role="img" lang="ja">
+<title>サーミスターで温度を読む</title>
+<desc>R1 10 kΩ: VDD - ADC; R2 10 kΩ サーミスター: ADC - GND; MCU.ADC (analog): ADC</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.flow,.grid,.trace,.ghost,.dig,.now{fill:none;stroke-linejoin:round}.flow{stroke-width:4.5;stroke-linecap:round;opacity:.55}.amp,.state,.lane{font-size:13px;font-weight:650}.gate.on{stroke-width:3.4}.burst{fill-opacity:.3;stroke-width:2;stroke-linejoin:round}.warn{font-weight:650}.off{opacity:.38}.gone{opacity:.22}.tick{font-size:12px}.said{paint-order:stroke;stroke-width:4;stroke-linejoin:round}.band{opacity:.13}.trace{stroke-width:2.4}.ghost{stroke-width:1.4;stroke-dasharray:5 4}.dig{stroke-width:2.2}.span{opacity:.1}.tab{opacity:.18}.named{font-size:12.5px;font-weight:650}.whole,.seen{fill-opacity:.16;stroke-width:1.2}.whole{fill:none}.now{stroke-width:1.4}.bg{fill:#ffffff}.w{stroke:#000000}.dot,.net{fill:#000000}.port{fill:#ffffff;stroke:#000000;stroke-width:1.75}.s{stroke:#000000}.si,.id{fill:#000000}.a,.env{stroke:#444444}.load{fill:#f4f4f4}.v,.n,.pin{fill:#444444}.g0{stop-color:#f4f4f4}.g1{stop-color:#444444}.flow,.now{stroke:#000000}.head,.amp,.nowdot{fill:#000000}.bad,.warn{fill:#000000}.burst{fill:#000000;stroke:#000000}.said{stroke:#ffffff}.gate,.dig{stroke:#000000}.state,.lane.g{fill:#000000}.lane.t{fill:#000000}.trace{stroke:#000000}.span,.tab,.named,.seen{fill:#000000}.seen{stroke:#000000}.whole{stroke:#cccccc}.ghost{stroke:#444444}.grid{stroke:#cccccc}.band,.tick{fill:#444444}.w{stroke-width:1.3}.s{stroke-width:2.2}.net{font-style:italic}.burst{fill-opacity:.12}.flow{stroke:#bdbdbd;stroke-width:9;opacity:1}.now{stroke-dasharray:2 3}.trace{stroke-width:2}.dig{stroke-width:1.6}</style>
+<rect class="bg" x="0" y="0" width="640" height="604"/>
+<g transform="translate(219.5 0)">
+<linearGradient id="MCU-fill" gradientUnits="userSpaceOnUse" x1="280" y1="0" x2="190" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="MCU-line" gradientUnits="userSpaceOnUse" x1="280" y1="0" x2="190" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M280 110H118A8 8 0 0 0 110 118V242A8 8 0 0 0 118 250H280" fill="url(#MCU-fill)" stroke="url(#MCU-line)" stroke-width="1.5"/>
+<path class="flow" d="M0 50V180"/>
+<path class="flow" d="M0 180V270"/>
+<path class="head" d="M7 64L-7 64L0 75Z"/>
+<path class="head" d="M7 254L-7 254L0 265Z"/>
+<g id="MCU"><title>MCU</title>
+  <g id="MCU.ADC"><title>MCU.ADC</title>
+  <path class="w" d="M168 180H110"/>
+  <path class="s" d="M168 180L178 167H202V193H178Z"/>
+  <path class="a" d="M202 180H246"/>
+  <text class="n" x="188" y="184.5" text-anchor="middle">AD</text>
+</g>
+  <text x="124" y="135" text-anchor="start"><tspan class="id">MCU</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+  <text class="pin" x="120" y="171" text-anchor="start">ADC</text>
+</g>
+<g id="net-VDD"><title>VDD</title>
+  <path class="w" d="M0 50V85"/>
+</g>
+<g id="net-ADC"><title>ADC</title>
+  <path class="w" d="M0 180H110"/>
+  <path class="w" d="M0 145V180"/>
+  <path class="w" d="M0 180V195"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M0 255V270"/>
+</g>
+<path class="s" d="M-12 50H12"/>
+<text x="0" y="40" text-anchor="middle"><tspan class="id">VDD</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+<path class="s" d="M-11 270H11M-7 275H7M-3 280H3"/>
+<g id="R1"><title>R1</title>
+  <g transform="translate(0 115)"><path class="s" d="M0 -30L9 -25L-9 -15L9 -5L-9 5L9 15L-9 25L0 30"/></g>
+  <text class="id" x="20" y="111" text-anchor="start">R1</text>
+  <text class="v" x="20" y="130" text-anchor="start">10 kΩ</text>
+</g>
+<g id="R2"><title>R2</title>
+  <g transform="translate(0 225)"><path class="s" d="M0 -30L9 -25L-9 -15L9 -5L-9 5L9 15L-9 25L0 30"/></g>
+  <text class="id" x="20" y="221" text-anchor="start">R2</text>
+  <text class="v" x="20" y="240" text-anchor="start">10 kΩ</text>
+  <text class="n" x="20" y="259" text-anchor="start">サーミスター</text>
+</g>
+<circle class="dot" cx="0" cy="180" r="3.6"/>
+<text class="net" x="55" y="171" text-anchor="middle">ADC</text>
+<text class="amp" x="-18" y="120" text-anchor="end">0.17 mA</text>
+<text class="amp" x="-18" y="230" text-anchor="end">0.17 mA</text>
+<text class="amp" x="55" y="195" text-anchor="middle">1.65 V</text>
+<text class="state" x="210" y="171" text-anchor="start">2048</text>
+</g>
+<g transform="translate(0 306)">
+<path class="grid" d="M54.0 22V184"/><text class="tick" x="54" y="200" text-anchor="middle">1 kΩ</text><path class="grid" d="M138.6 22V184"/><text class="tick" x="138.5894287815787" y="200" text-anchor="middle">2 kΩ</text><path class="grid" d="M250.4 22V184"/><text class="tick" x="250.4105712184213" y="200" text-anchor="middle">5 kΩ</text><path class="grid" d="M335.0 22V184"/><text class="tick" x="335" y="200" text-anchor="middle">10 kΩ</text><path class="grid" d="M419.6 22V184"/><text class="tick" x="419.5894287815787" y="200" text-anchor="middle">20 kΩ</text><path class="grid" d="M531.4 22V184"/><text class="tick" x="531.4105712184213" y="200" text-anchor="middle">50 kΩ</text><path class="grid" d="M616.0 22V184"/><text class="tick" x="628" y="200" text-anchor="end">100 kΩ</text><text class="lane t" x="335" y="220" text-anchor="middle">R2 サーミスター</text><text class="lane t" x="54" y="18">ADC–GND 間の電圧</text><path class="grid" d="M54 176H616"/><text class="tick" x="48" y="180" text-anchor="end">0 V</text><path class="grid" d="M54 36H616"/><text class="tick" x="48" y="40" text-anchor="end">3.3 V</text><path class="trace" d="M54 163.27L61.02 162.59L68.05 161.88L75.08 161.13L82.10 160.35L89.13 159.53L96.15 158.67L103.17 157.78L110.20 156.85L117.22 155.88L124.25 154.86L131.28 153.81L138.30 152.71L145.32 151.57L152.35 150.39L159.38 149.16L166.40 147.89L173.43 146.58L180.45 145.22L187.47 143.81L194.50 142.36L201.53 140.87L208.55 139.34L215.57 137.76L222.60 136.14L229.63 134.47L236.65 132.77L243.68 131.03L250.70 129.26L257.73 127.45L264.75 125.61L271.77 123.74L278.80 121.84L285.82 119.92L292.85 117.97L299.88 116.00L306.90 114.02L313.93 112.03L320.95 110.03L327.97 108.01L335.00 106.00L342.02 103.99L349.05 101.97L356.07 99.97L363.10 97.98L370.13 96.00L377.15 94.03L384.18 92.08L391.20 90.16L398.23 88.26L405.25 86.39L412.27 84.55L419.30 82.74L426.32 80.97L433.35 79.23L440.38 77.53L447.40 75.86L454.43 74.24L461.45 72.66L468.48 71.13L475.50 69.64L482.52 68.19L489.55 66.78L496.57 65.42L503.60 64.11L510.63 62.84L517.65 61.61L524.67 60.43L531.70 59.29L538.73 58.19L545.75 57.14L552.77 56.12L559.80 55.15L566.82 54.22L573.85 53.33L580.88 52.47L587.90 51.65L594.93 50.87L601.95 50.12L608.98 49.41L616 48.73"/><path class="now" d="M335 22V184"/><circle class="nowdot" cx="335" cy="106.00000035" r="4.5"/><text class="amp said" x="326" y="96.00000035" text-anchor="end">1.65 V</text>
+</g>
+<path class="grid" d="M24 540H616"/><text class="v" x="384" y="558">1.65 V</text><text class="id" x="486.4" y="558"></text>
+<text class="n" x="24" y="558">ADC–GND 間の電圧</text>
+<text class="n" x="24" y="585">仮定: 入力に流れる電流は 0。MCU.ADC 12 bit: 0–3.3 V → 0–4095。</text>
+</svg>

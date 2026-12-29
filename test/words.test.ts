@@ -5,6 +5,7 @@ import { draw } from "../src/index.ts";
 import { layout } from "../src/layout.ts";
 import { page } from "../src/page.ts";
 import { parse } from "../src/parse.ts";
+import { isLively } from "../src/sim.ts";
 import { still } from "../src/still.ts";
 import { textWidth } from "../src/layout.ts";
 import { langFor, langOf, LANGS, placesIn, WORDS, wordsOf, type Words } from "../src/words.ts";
@@ -17,7 +18,7 @@ const EN = '@text en\ntitle New title\nR1 "resistor"\nSW1 "button"\nU.X "input"\
 test("examples in English are drawn without a word, as they are kept, with nothing Japanese left and no label over another", () => {
   assert.ok(translated.length >= 7);
   for (const { f, text } of translated) {
-    const moving = parse(text).drives.length > 0, { svg, diagnostics } = (moving ? still : draw)(text, { lang: "en" });
+    const moving = isLively(parse(text)), { svg, diagnostics } = (moving ? still : draw)(text, { lang: "en" });
     assert.deepEqual(diagnostics, [], f);
     assert.doesNotMatch(svg!, /[\u3040-\u30ff\u4e00-\u9fff]/, f);
     assert.equal(svg, readFileSync(`examples/${f.replace(".glyph", ".en.svg")}`, "utf8"), `${f}: npm run examples`);
@@ -117,5 +118,5 @@ test("a circuit with no words of its own is there in every language", () => {
 });
 
 test("examples with their parts named in every language: no label over another", () => {
-  for (const { f, text } of translated) for (const lang of LANGS) assert.equal(clash(layout(parse(text, lang), parse(text).drives.length > 0).layout!), null, `${f} in ${lang}`);
+  for (const { f, text } of translated) for (const lang of LANGS) assert.equal(clash(layout(parse(text, lang), isLively(parse(text))).layout!), null, `${f} in ${lang}`);
 });

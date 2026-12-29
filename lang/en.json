@@ -46,6 +46,7 @@
   "bad.min": "× under {0}",
   "bad.is": "× not {0}",
   "ghost": "The thin dashed line is the wave at the first values.",
+  "curve": "The thin dashed line is the curve at the first values.",
   "band": "In the grey band (30 to 70 % of the supply) a level is neither High nor Low; an input keeps its reading there.",
   "assume": "Assumed: ",
   "ohms": "{0} drives with {1}",

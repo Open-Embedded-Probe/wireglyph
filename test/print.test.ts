@@ -6,12 +6,12 @@ import { layout, textWidth } from "../src/layout.ts";
 import { page } from "../src/page.ts";
 import { parse } from "../src/parse.ts";
 import { momentOf, placeFor } from "../src/moving.ts";
-import { simulate } from "../src/sim.ts";
+import { isLively, simulate } from "../src/sim.ts";
 import { still, wrap } from "../src/still.ts";
 
 const examples = readdirSync("examples").filter((f) => f.endsWith(".glyph")).map((f) => ({ f, text: readFileSync(`examples/${f}`, "utf8") }));
-const moving = examples.filter(({ text }) => parse(text).drives.length);
-const printed = (text: string) => (parse(text).drives.length ? still : draw)(text, { theme: "print" });
+const moving = examples.filter(({ text }) => isLively(parse(text)));
+const printed = (text: string) => (isLively(parse(text)) ? still : draw)(text, { theme: "print" });
 
 test("print versions are drawn without a word, and as they are kept", () => {
   assert.ok(moving.length >= 5);
@@ -55,8 +55,8 @@ test("the time of a still picture is the one asked for; a wrong one is told", ()
   }
 });
 
-test("a still picture of what does not move is told, not thrown", () => {
-  const { svg, diagnostics } = still("R1 A GND 1k");
+test("a still picture of what cannot be worked out is told, not thrown", () => {
+  const { svg, diagnostics } = still("power V 5\nR1 V A 1k\nR2 A GND");
   assert.equal(svg, null);
   assert.equal(diagnostics.at(-1)!.severity, "error");
 });

@@ -46,6 +46,7 @@
   "bad.min": "× unter {0}",
   "bad.is": "× nicht {0}",
   "ghost": "Die dünne gestrichelte Linie ist der Verlauf mit den Anfangswerten.",
+  "curve": "Die dünne gestrichelte Linie ist die Kurve mit den Anfangswerten.",
   "band": "Im grauen Band (30 bis 70 % der Versorgung) ist ein Pegel weder High noch Low; ein Eingang behält dort seinen gelesenen Wert.",
   "assume": "Angenommen: ",
   "ohms": "{0} hat einen Ausgang mit {1}",

@@ -36,7 +36,7 @@ export function reads(run: Run, net: string): [number, boolean][] {
 /** The number an analog pin reads its net's voltage as: 0 at 0 V, and all it can be at its own supply and over it. */
 export function numberOf(run: Run, pin: Pin, t: number): number {
   const steps = 2 ** (pin.bits ?? 1), v = pin.net === GND ? 0 : valueAt(run, run.v.get(pin.net)!, t);
-  return Math.max(0, Math.min(steps - 1, Math.floor((v / (pin.volts ?? run.vdd)) * steps + 1e-6)));
+  return Math.max(0, Math.min(steps - 1, Math.floor((v / (pin.volts ?? run.vdd)) * steps + 1e-3)));
 }
 
 /** What was asked for, in SI units; null when it never came to be in the time shown. */

@@ -4,8 +4,8 @@ import { holds, measure, oversOf, reads, valueAt, valueBefore } from "../src/mea
 import { parse } from "../src/parse.ts";
 import { readFileSync } from "node:fs";
 import { layout } from "../src/layout.ts";
-import { alertsOf, momentOf, readersOf, stripOf, wavesOf } from "../src/moving.ts";
-import { doubts, endOf, floating, pinId, simulate } from "../src/sim.ts";
+import { alertsOf, axisOf, momentOf, readersOf, stripOf, wavesOf } from "../src/moving.ts";
+import { doubts, endOf, floating, isLively, isSteady, pinId, simulate, sweep } from "../src/sim.ts";
 import { still } from "../src/still.ts";
 import "../src/languages.ts";
 
@@ -346,4 +346,22 @@ test("an analog pin reads a voltage as a number, of as many bits as it has, and 
   assert.match(parse("pin U.A N analog 50\nR1 N GND 1k").diagnostics[0]!.message, /its bits, such as 12bit/);
   assert.match(parse("pin U.A N analog\nR1 N GND 1k\n@show\nwave U.A").diagnostics[0]!.message, /reads the voltage of N/);
   assert.match(still(readFileSync("examples/current-sense.glyph", "utf8")).svg!, /MCU\.ADC 12 bit: 0–3\.3 V → 0–4095/);
+});
+
+test("a circuit in which nothing changes with time has a page and a picture: curves over the values of a slider", () => {
+  const text = readFileSync("examples/thermistor.glyph", "utf8"), doc = parse(text), l = layout(doc, true).layout!, r = simulate(doc);
+  assert.deepEqual([isSteady(doc), isLively(doc), isLively(parse("R1 A GND 1k")), isSteady(parse(readFileSync("examples/rc.glyph", "utf8")))], [true, true, false, false]);
+  near(r.v.get("ADC")![0]!, 1.65, 1e-6);
+  // two in series tell the same current, and half of the supply is half of the numbers
+  assert.deepEqual(momentOf(doc, l, r, 0.5).live.flatMap((s) => /class="(?:amp|state)"[^>]*>([^<]+)</.exec(s)?.[1] ?? []), ["0.17 mA", "0.17 mA", "1.65 V", "2048"]);
+  const all = sweep(doc, ["R2"], 1e3, 100e3), at = (ohms: number) => valueAt(all, all.v.get("ADC")!, Math.log10(ohms / 1e3));
+  for (const ohms of [1e3, 3.6e3, 34e3, 100e3]) near(at(ohms), (3.3 * ohms) / (ohms + 10e3), 1e-3);
+  const axis = axisOf(doc, 0, 640);
+  assert.deepEqual([axis.name, axis.ticks.map((k) => k[1])], ["R2 サーミスター", ["1 kΩ", "2 kΩ", "5 kΩ", "10 kΩ", "20 kΩ", "50 kΩ", "100 kΩ"]]);
+  const { svg, diagnostics } = still(text);
+  assert.deepEqual(diagnostics, []);
+  assert.ok(svg!.includes('class="trace"') && svg!.includes("R2 サーミスター") && !svg!.includes("ms<"));
+  // a coil lets all through and a capacitor nothing
+  const dc = simulate(parse("power V 5\nL1 V A 1m\nR1 A GND 1k\nR2 V B 1k\nC1 B GND 1u"));
+  near(dc.i.get("R1")![0]!, 5e-3, 1e-6); near(dc.v.get("B")![0]!, 5, 1e-6); near(dc.i.get("C1")![0]!, 0, 1e-12);
 });

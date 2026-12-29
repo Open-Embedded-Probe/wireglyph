@@ -29,7 +29,7 @@ A page is one file that needs nothing else, not even a network. Beside the name 
 | `--symbols ansi\|iec` | The standard of the symbols: ANSI, or IEC 60617 |
 | `--lang en` | Language |
 
-For a sheet to print, use `--still --theme print`. HTML and `--still` need a `@drive` section, which says what moves.
+For a sheet to print, use `--still --theme print`. A circuit without a `@drive` section, which says what moves, has curves in place of waves: how the voltages go with the value of a slider.
 
 ## A first circuit
 
@@ -214,6 +214,7 @@ Before a picture is given out, the connections are read back from the lines as d
 | LED lit with Low | [led-low.glyph](examples/led-low.glyph) | [SVG](examples/led-low.en.svg) |
 | Three LEDs on one pin | [led-three.glyph](examples/led-three.glyph) | [SVG](examples/led-three.en.svg) |
 | Voltage divider | [divider.glyph](examples/divider.glyph) | [SVG](examples/divider.en.svg) |
+| Temperature with a thermistor | [thermistor.glyph](examples/thermistor.glyph) | [SVG](examples/thermistor.en.svg) |
 | RC filter that smooths PWM | [rc.glyph](examples/rc.glyph) | [SVG](examples/rc.en.svg) |
 | Pull-up of I2C | [i2c-pullup.glyph](examples/i2c-pullup.glyph) | [SVG](examples/i2c-pullup.en.svg) |
 | I2C traffic | [i2c-bus.glyph](examples/i2c-bus.glyph) | [SVG](examples/i2c-bus.en.svg) |
@@ -231,7 +232,7 @@ Before a picture is given out, the connections are read back from the lines as d
 | Switching 12 V | [high-side.glyph](examples/high-side.glyph) | [SVG](examples/high-side.en.svg) |
 | Switching a supply | [power-switch.glyph](examples/power-switch.glyph) | [SVG](examples/power-switch.en.svg) |
 
-Those that move also have a page of the same name, `.html`. Open [examples/index.html](examples/index.html) in a browser to choose from pictures.
+Those that move, or have a value to change, also have a page of the same name, `.html`. Open [examples/index.html](examples/index.html) in a browser to choose from pictures.
 
 ## Development
 

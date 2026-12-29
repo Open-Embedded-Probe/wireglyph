@@ -3,6 +3,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { draw } from "../src/index.ts";
 import { parse } from "../src/parse.ts";
+import { isLively } from "../src/sim.ts";
 import { esc } from "../src/render.ts";
 import { pageStyles } from "../src/theme.ts";
 import "../src/languages.ts";
@@ -10,7 +11,7 @@ import "../src/languages.ts";
 const LANGS = ["ja", "en"] as const;
 type Words = Record<(typeof LANGS)[number], string>;
 export const GROUPS: { title: Words; examples: string[] }[] = [
-  { title: { ja: "はじめの一歩", en: "First steps" }, examples: ["led", "led-low", "led-three", "button", "rc"] },
+  { title: { ja: "はじめの一歩", en: "First steps" }, examples: ["led", "led-low", "led-three", "button", "thermistor", "rc"] },
   { title: { ja: "部品と通信する", en: "Talking to other parts" }, examples: ["i2c-pullup", "i2c-bus", "i2c-two", "spi", "spi-two", "sensor-pins"] },
   { title: { ja: "電圧の違う相手とつなぐ", en: "Joining different voltages" }, examples: ["divider", "level-down", "i2c-shift"] },
   { title: { ja: "大きな電流を入り切りする", en: "Switching larger currents" }, examples: ["led-constant", "relay", "motor", "gate-diode", "current-sense", "power-switch", "high-side"] },
@@ -40,7 +41,7 @@ export const first = (note: string): string => /^.*?(?:。|\.(?=\s|$))/.exec(not
 
 export function gallery(): string {
   const card = (name: string) => {
-    const source = readFileSync(`examples/${name}.glyph`, "utf8"), docs = { ja: parse(source, "ja"), en: parse(source, "en") }, moves = docs.ja.drives.length > 0;
+    const source = readFileSync(`examples/${name}.glyph`, "utf8"), docs = { ja: parse(source, "ja"), en: parse(source, "en") }, moves = isLively(docs.ja);
     const images = LANGS.map((k) => {
       const { svg } = draw(source, { lang: k });
       return `<img class="${k}" alt="" loading="lazy" src="data:image/svg+xml;base64,${Buffer.from(svg!).toString("base64")}">`;

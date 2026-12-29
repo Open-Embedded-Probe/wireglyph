@@ -46,6 +46,7 @@
   "bad.min": "× menos de {0}",
   "bad.is": "× no {0}",
   "ghost": "La línea fina discontinua es la onda con los valores iniciales.",
+  "curve": "La línea fina discontinua es la curva con los valores iniciales.",
   "band": "En la banda gris (del 30 al 70 % de la alimentación) un nivel no es ni High ni Low; una entrada conserva allí su lectura.",
   "assume": "Se supone: ",
   "ohms": "{0} tiene una salida de {1}",

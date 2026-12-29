@@ -46,6 +46,7 @@
   "bad.min": "× abaixo de {0}",
   "bad.is": "× não {0}",
   "ghost": "A linha fina tracejada é a onda com os valores iniciais.",
+  "curve": "A linha fina tracejada é a curva com os valores iniciais.",
   "band": "Na faixa cinza (30 a 70 % da alimentação) um nível não é High nem Low; uma entrada mantém ali a sua leitura.",
   "assume": "Supõe-se: ",
   "ohms": "{0} tem uma saída de {1}",

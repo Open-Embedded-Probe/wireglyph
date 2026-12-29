@@ -3,21 +3,24 @@ import { textWidth, type Layout } from "./layout.ts";
 import { holds, measure, oversOf, type Over, reads, valueAt, valueBefore, numberOf } from "./measure.ts";
 import { GND, isTransistor, type Doc, type Measure } from "./parse.ts";
 import { esc, text, type Moment } from "./render.ts";
-import { endOf, isOn, MODEL, pinId, vddOf, type Run } from "./sim.ts";
+import { endOf, isOn, isSteady, MODEL, pinId, vddOf, type Run } from "./sim.ts";
 import { showOf, showValue } from "./value.ts";
 import { wordsOf } from "./words.ts";
 
 const minmax = (v: number[]): [number, number] => { let a = Infinity, b = -Infinity; for (const x of v) { if (x < a) a = x; if (x > b) b = x; } return [a, b]; };
 export type Unit = { by: number; name: string };
 export const timeUnitOf = (end: number): Unit => (end < 2e-6 ? { by: 1e9, name: "ns" } : end < 2e-3 ? { by: 1e6, name: "µs" } : end < 2 ? { by: 1e3, name: "ms" } : { by: 1, name: "s" });
+/** With so many digits after the point; two that differ only by how they were worked out come to the same. */
+const fixed = (v: number, digits: number): string => Number(v.toPrecision(6)).toFixed(digits);
 /** A voltage as it is told beside a net and a wave; what is rounded to nothing has no sign. */
-const voltText = (v: number): string => `${(Math.abs(v) < 0.005 ? 0 : v).toFixed(2)} V`;
+const voltText = (v: number): string => `${fixed(Math.abs(v) < 0.005 ? 0 : v, 2)} V`;
 export const timeText = (doc: Doc, t: number): string => { const u = timeUnitOf(endOf(doc)); return `${(t * u.by).toFixed(2)} ${u.name}`; };
 /** The part of the time that is looked at. */
 export type Window = { a: number; b: number };
 export const windowOf = (doc: Doc, zoom?: number): Window => { const z = doc.show.zooms[zoom ?? -1], end = endOf(doc); return z ? { a: z.from, b: Math.min(z.to, end) } : { a: 0, b: end }; };
 /** The time a page opens at: the one asked for, or one where something is going on. */
 export function startOf(doc: Doc): number {
+  if (isSteady(doc)) return 0.5;
   if (doc.show.at) return doc.show.at.t;
   const lead = doc.drives[0]!, open = doc.pins.find((p) => pinId(p) === lead.target)?.kind === "open-drain";
   return open ? lead.on[0]![1] + endOf(doc) * 0.015 : (lead.on[0]![0] + lead.on[0]![1]) / 2;
@@ -106,7 +109,7 @@ export function momentOf(doc: Doc, l: Layout, run: Run, t: number, values: Reado
       if (!p.vertical) paths.push(flow(p.round ? `M${x1} ${p.round.y}V${p.y}H${x2}V${p.round.y}` : `M${x1} ${p.y}H${x2}`), head(p.x + (down > 0 ? 40 : -40), p.y, Math.sign(down), 0));
       else paths.push(flow(`M${p.x} ${p.span[0]}V${p.span[1]}`), head(p.x, p.arrow, 0, Math.sign(down)));
     }
-    if (p.amp && !gone.has(p.el.ref)) live.push(text({ ...p.amp, ...(Math.abs(i) > (p.el.max.A ?? Infinity) && { cls: "amp bad" as "amp" }), text: flows(i, p.el.ref) ? `${(Math.abs(i) * unit.by).toFixed(Math.abs(i) * unit.by < 10 ? 2 : 1)} ${unit.name}` : `${L("none")} ${unit.name}` }));
+    if (p.amp && !gone.has(p.el.ref)) live.push(text({ ...p.amp, ...(Math.abs(i) > (p.el.max.A ?? Infinity) && { cls: "amp bad" as "amp" }), text: flows(i, p.el.ref) ? `${fixed(Math.abs(i) * unit.by, Math.abs(i) * unit.by < 10 ? 2 : 1)} ${unit.name}` : `${L("none")} ${unit.name}` }));
     if (p.state) {
       const on = isOn(run.drives.get(p.el.ref), t);
       live.push(text({ ...p.state, text: on ? L("closed") : L("open") }));
@@ -173,10 +176,24 @@ const drivenOf = (doc: Doc, l: Layout) => {
   const y = (name: string) => l.boxes.flatMap((b) => b.pins).find((p) => pinId(p.pin) === name)?.y ?? l.elements.find((e) => e.el.ref === name)?.y ?? l.rails.get(name) ?? 0;
   return [...doc.drives, ...doc.frees.filter((f) => !doc.drives.some((d) => d.target === f.target))].sort((a, b) => y(a.target) - y(b.target));
 };
+/** What the waves go along where that is not time but a value: where to say what of it, and what it is. */
+export type Axis = { ticks: [number, string][]; name: string };
+/** Along a slider's values, for what `sweep` works out. */
+export function axisOf(doc: Doc, k: number, W: number): Axis {
+  const { refs, from, to } = doc.show.sliders[k]!, e = doc.elements.find((x) => x.ref === refs[0])!, all: [number, string][] = [];
+  const room = (W - 12 - X0) / Math.log10(to / from); // for each ten times
+  for (let d = Math.floor(Math.log10(from)); d <= Math.log10(to); d++) for (const m of room > 260 ? [1, 2, 5] : room > 75 ? [1] : d % 2 ? [] : [1]) {
+    const v = Number(`${m}e${d}`);
+    if (v >= from * 0.9999 && v <= to * 1.0001) all.push([Math.log10(v / from), showOf(e.kind, v)]);
+  }
+  if (all.length < 2) all.splice(0, Infinity, [0, showOf(e.kind, from)], [Math.log10(to / from), showOf(e.kind, to)]);
+  return { ticks: all, name: `${refs.join(", ")}${e.note ? ` ${e.note}` : ""}` };
+}
+
 /** The waves in a width W, with those of `first` behind them where that is another run. */
-export function wavesOf(doc: Doc, l: Layout, run: Run, first: Run, t: number, { a, b }: Window, W: number, tabs = false): { inner: string; height: number } {
+export function wavesOf(doc: Doc, l: Layout, run: Run, first: Run, t: number, { a, b }: Window, W: number, tabs = false, axis?: Axis): { inner: string; height: number } {
   const L = wordsOf(doc), same = run === first, timeUnit = timeUnitOf(endOf(doc));
-  const asked = doc.show.waves.map((w) => w.name).filter((n) => !doc.pins.some((p) => pinId(p) === n && p.kind !== "output")), readers = readersOf(doc);
+  const asked = doc.show.waves.map((w) => w.name).filter((n) => !doc.pins.some((p) => pinId(p) === n && p.kind !== "output")), readers = axis ? [] : readersOf(doc);
   const names = asked.length ? asked : [...new Set(doc.elements.flatMap((e) => e.nets).filter((n) => n !== GND && !doc.power.has(n) && !n.startsWith("_")))];
   const X1 = W - 12, X = (s: number) => X0 + ((X1 - X0) * (s - a)) / (b - a), out: string[] = [], dots: string[] = [];
   const nowX = Number(X(t).toFixed(2)), tall = names.length < 2 ? 160 : names.length < 3 ? 120 : 90;
@@ -237,9 +254,13 @@ export function wavesOf(doc: Doc, l: Layout, run: Run, first: Run, t: number, { 
   }
   for (const p of readers) digital(L("read", pinId(p)), reads(run, p.net), "High", "Low");
   const step = nice((b - a) * timeUnit.by, Math.floor((X1 - X0) / 80)) / timeUnit.by, ticks: string[] = [];
-  for (let k = Math.ceil(a / step - 1e-6); k * step <= b * 1.000001; k++) { const x = X(k * step), last = (k + 1) * step > b * 1.000001; ticks.push(`<path class="grid" d="M${x} ${top}V${y - 6}"/>`, tick(last ? Math.min(x + 14, W) : x, y + 10, tidy(k * step * timeUnit.by) + (last ? " " + timeUnit.name : ""), last && x > X1 - 30 ? "end" : "middle")); }
+  if (axis) {
+    for (const [at, s] of axis.ticks) { const x = X(at), half = textWidth(s, "n") / 2; ticks.push(`<path class="grid" d="M${x.toFixed(1)} ${top}V${y - 6}"/>`, x + half > W ? tick(W, y + 10, s) : tick(x, y + 10, s, "middle")); }
+    y += 18;
+    ticks.push(`<text class="lane t" x="${(X0 + X1) / 2}" y="${y + 12}" text-anchor="middle">${esc(axis.name)}</text>`);
+  } else for (let k = Math.ceil(a / step - 1e-6); k * step <= b * 1.000001; k++) { const x = X(k * step), last = (k + 1) * step > b * 1.000001; ticks.push(`<path class="grid" d="M${x} ${top}V${y - 6}"/>`, tick(last ? Math.min(x + 14, W) : x, y + 10, tidy(k * step * timeUnit.by) + (last ? " " + timeUnit.name : ""), last && x > X1 - 30 ? "end" : "middle")); }
   const marked = named.map((p) => `<rect class="span" x="${p.x1.toFixed(1)}" y="20" width="${(p.x2 - p.x1).toFixed(1)}" height="${y - 26}"/>${p.room ? `<g class="name" data-part="${p.k}"><rect class="tab" x="${p.x.toFixed(1)}" y="0" width="${p.w.toFixed(1)}" height="20" rx="5"/><text class="named" x="${(p.x + p.w / 2).toFixed(1)}" y="14.5" text-anchor="middle">${esc(p.name)}</text></g>` : ""}`).join("");
-  return { inner: `${marked}${ticks.join("")}${out.join("")}<path class="now" d="M${nowX} ${top}V${y - 6}"/>${dots.join("")}`, height: y + 16 };
+  return { inner: `${marked}${ticks.join("")}${out.join("")}<path class="now" d="M${nowX} ${top}V${y - (axis ? 24 : 6)}"/>${dots.join("")}`, height: y + 16 };
 }
 
 /** How often a line goes from up to down or back, but for what cannot be seen. */
@@ -269,7 +290,7 @@ export function resultsOf(doc: Doc, run: Run): [string, string, string][] {
   const span = (m: Measure) => { const u = timeUnitOf(endOf(doc)), { from, to } = m.within ?? { from: 0, to: run.end }; return `${tidy(from * u.by)}–${tidy(to * u.by)} ${u.name}`; };
   return doc.show.measures.map((q) => {
     const got = measure(doc, run, q), ok = holds(q, got);
-    return [q.caption || (q.what === "settle" ? L("settle", q.from!, q.of) : q.what === "swing" ? L("swing", q.of, span(q)) : L(q.what, q.of)), got === null ? L("never") : quantity(q, got), ok === null ? "" : L(`${ok ? "ok" : "bad"}.${q.limit!.kind}`, quantity(q, q.limit!.value))];
+    return [q.caption || (q.what === "settle" ? L("settle", q.from!, q.of) : q.what === "swing" ? L("swing", q.of, span(q)) : L(isSteady(doc) ? ({ low: "volts", high: "volts", current: "amps" } as Partial<Record<Measure["what"], "volts" | "amps">>)[q.what] ?? q.what : q.what, q.of)), got === null ? L("never") : quantity(q, got), ok === null ? "" : L(`${ok ? "ok" : "bad"}.${q.limit!.kind}`, quantity(q, q.limit!.value))];
   });
 }
 

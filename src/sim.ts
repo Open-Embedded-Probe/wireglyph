@@ -47,11 +47,15 @@ export const isOn = (c: [number, boolean][] | undefined, t: number): boolean => 
 type Branch = { id: string; a: number; b: number; el?: Element; g?: (t: number) => number; c?: number; l?: number; is?: number; nvt?: number };
 type State = { x: Float64Array; vc: Float64Array; il: Float64Array };
 
+/** Nothing in it changes with time: there is one state for each set of values. */
+export const isSteady = (doc: Doc): boolean => !doc.drives.length && !doc.frees.length;
+/** There is something to try in it, or to look at closer than in its drawing alone. */
+export const isLively = (doc: Doc): boolean => !isSteady(doc) || [doc.show.sliders, doc.show.toggles, doc.show.waves, doc.show.measures].some((s) => s.length);
+
 /** The voltages and currents over time, from a steady start. Backward Euler, each step against two half steps and
  *  extrapolated from the two; a step is as long as the difference of the two allows. */
-export function simulate(doc: Doc, values: Map<string, number> = new Map(), out: ReadonlySet<string> = new Set()): Run {
-  const vdd = vddOf(doc), end = endOf(doc);
-  if (!(end > 0)) throw new Error("nothing moves: there is no @drive");
+export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map(), out: ReadonlySet<string> = new Set()): Run {
+  const vdd = vddOf(doc), end = isSteady(doc) ? 1 : endOf(doc);
   const [drives, frees] = [doc.drives, doc.frees].map((all) => new Map(all.map((d) => [d.target, changes(d)]))) as [Run["drives"], Run["drives"]];
   const nets = [...new Set([...doc.elements.flatMap((e) => e.nets), ...doc.pins.map((p) => p.net)])].filter((n) => n !== GND);
   const known = (net: string, t: number): number | null => net === GND ? 0 : doc.power.get(net) ?? (doc.ports.has(net) && drives.has(net) ? (isOn(drives.get(net), t) ? vdd : 0) : null);
@@ -200,6 +204,7 @@ export function simulate(doc: Doc, values: Map<string, number> = new Map(), out:
   let state = solve(zero(), Infinity, 0);
   if (!state) throw new Error("no steady state was found to begin from");
   keep(0, state, null, 0, 0);
+  if (isSteady(doc)) { keep(end, state, null, 0, 0); return run; }
   const stops = [...new Set([...[...drives.values(), ...frees.values()].flat().map((c) => c[0]).filter((t) => t > 0 && t < end), end])].sort((a, b) => a - b);
   const tolV = 3e-4 * vdd, tolX = 2e-3 * vdd;
   let from = 0, most = 1e-9, steps = 0;
@@ -234,6 +239,21 @@ export function simulate(doc: Doc, values: Map<string, number> = new Map(), out:
     from = stop;
   }
   return run;
+}
+
+/** What a circuit that is steady comes to as one or more of its values go from `from` to `to`, all else as it is: a run whose
+ *  "time" is how many times `from` they are, as a power of ten. */
+export function sweep(doc: Doc, refs: string[], from: number, to: number, values: ReadonlyMap<string, number> = new Map(), out: ReadonlySet<string> = new Set()): Run {
+  const end = Math.log10(to / from), steps = 80;
+  let all: Run | undefined;
+  for (let k = 0; k <= steps; k++) {
+    const at = (end * k) / steps, one = simulate(doc, new Map([...values, ...refs.map((r) => [r, from * 10 ** at] as const)]), out);
+    all ??= { ...one, t: [], v: new Map([...one.v.keys()].map((n) => [n, []])), i: new Map([...one.i.keys()].map((n) => [n, []])), end };
+    all.t.push(at);
+    for (const [n, y] of one.v) all.v.get(n)!.push(y[0]!);
+    for (const [n, y] of one.i) all.i.get(n)!.push(y[0]!);
+  }
+  return all!;
 }
 
 function eliminate(A: Float64Array[], n: number): boolean {

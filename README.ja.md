@@ -1,0 +1,222 @@
+# WireGlyph
+
+[English](README.md)
+
+回路をテキストで書くと、読みやすい回路図と、動きを試せるページができます。
+
+マイコンのまわりの回路から一部を切り取り、どう動くかを調べて学ぶための道具です。基板を作るための道具ではありません。
+
+![ボタンとプルアップの回路図](examples/button.svg)
+
+## 使い方
+
+Node.js 22 以上が必要です。
+
+```sh
+npm install
+npm run build
+node build/src/cli.js examples/button.glyph -o button.svg     # 回路図
+node build/src/cli.js examples/button.glyph -o button.html    # 動かせるページ
+```
+
+ページは 1 つのファイルで完結し、ネットにつながっていなくても開けます。
+
+| 指定 | 意味 |
+|---|---|
+| `-o FILE.svg` / `-o FILE.html` | 書き出す先。ないときは SVG を標準出力へ |
+| `--still` | 動く回路を 1 枚の SVG に。回路図、波形、測った値が並びます |
+| `--theme auto\|light\|dark\|print` | 色。`print` は印刷用のグレースケール |
+| `--resistor zigzag\|box` | 抵抗の記号 |
+| `--lang ja` | 言語 |
+
+印刷用の 1 枚は `--still --theme print` で作ります。HTML と `--still` には、動きを書く `@drive` が必要です。
+
+## 最初の回路
+
+```glyph
+title ボタンとプルアップ
+power VDD 3.3
+R1   VDD BTN  10k
+SW1  BTN GND
+C1   BTN GND  100n
+pin MCU.IN  BTN  input
+
+@drive
+  time 60m
+  SW1 on 5m..25m bounce
+
+@show
+  slider R1 1k..100k
+  wave BTN
+  measure falls MCU.IN is 1
+
+@style
+  lang ja
+```
+
+初めの 6 行がつながりです。`R1 VDD BTN 10k` は「R1 は VDD と BTN の間にある 10 kΩ」と読みます。同じ名前の線は、つながっています。場所は書きません。
+
+`@` で始まる行から後ろは、動き、見せ方、見た目です。なくても回路図は描けます。`#` から行の終わりまではメモです。
+
+## つながり
+
+| 書き方 | 意味 |
+|---|---|
+| `title 題` | 題 |
+| `power VDD 3.3` | 電源とその電圧 |
+| `GND`（`0` でも同じ） | 0 V。宣言はいりません |
+| `port SIG` | 図の外へ続く線 |
+| `R1 A B 10k` | 抵抗 |
+| `C1 A B 100n` | コンデンサー |
+| `L1 A B 100m 70` | コイル。2 つ目の値は巻線の抵抗 |
+| `D1 A K` | ダイオード。アノード、カソードの順 |
+| `LED1 A K 2` | LED。値は光っている時の電圧 |
+| `SW1 A B` | スイッチ |
+| `Q1 C B E 100` | トランジスター。コレクター、ベース、エミッターの順。値は hFE。PNP は `pnp` を付けます |
+| `M1 D G S 1.5V 50m` | MOSFET。ドレイン、ゲート、ソースの順。値はしきい値とオンの時の抵抗。P チャネルは `pmos` を付けます |
+| `pin MCU.IN NET input` | 部品の端子 |
+
+部品の行の終わりには、次の 2 つを付けられます。
+
+- `"説明"`：記号の横に出る短い説明。
+- `assumed`：実際に置いた部品ではなく、仮定したもの。配線の容量などに使い、点線で描きます。
+
+値は `4.7k` `4k7` `100n` `100nF` のように書きます。`m` はミリ、`M` はメガです。
+
+### 端子
+
+| 種類 | 動き |
+|---|---|
+| `input` | 読むだけ。電流は流れません |
+| `output` | High か Low を出します |
+| `open-drain` | GND へ引くか、離すかのどちらか |
+
+`output` には、出力の抵抗と High の電圧を書けます（例：`pin SENSOR.OUT SIG output 50 5V`）。`open-drain` には、引く時の抵抗を書けます。
+
+## 動き `@drive`
+
+| 書き方 | 意味 |
+|---|---|
+| `time 60m` | 見る時間の長さ |
+| `SW1 on 5m..25m 30m..40m` | その間だけオン |
+| `MCU.SCL on 3u..4u every 2u times 10` | くり返し |
+| `SW1 on 5m..25m bounce` | 接点がはね返る（スイッチだけ） |
+
+「オン」は、スイッチなら閉じること、`open-drain` なら GND へ引くこと、`output` と `port` なら High です。
+
+## 見せ方 `@show`
+
+| 書き方 | 意味 |
+|---|---|
+| `slider R1 1k..100k` | 値を変えるつまみ。`slider R1 R2 1k..100k` なら一緒に動きます |
+| `toggle C1` | 部品の有無を切り替えます |
+| `wave BTN R1 MCU.SDA` | 波形。線は電圧、部品は電流、端子は読んだ High と Low。ないときは全部の線 |
+| `zoom 4m..8m "押した所"` | 時間の一部を大きく見るボタン |
+| `at 26m "離した所"` | 最初に見せる時刻。名前は `zoom` のもの |
+| `note "説明"` | 説明の文 |
+
+`measure` は値を測ります。`max`、`min`、`is` と値を付けると、合っているかを ○ と × で示します。最後に `"見出し"` も付けられます。
+
+| 書き方 | 測るもの |
+|---|---|
+| `measure rise SDA max 300n` | 立ち上がりの時間（30 → 70 %） |
+| `measure low SDA max 0.4` | いちばん低い電圧 |
+| `measure high COIL max 40` | いちばん高い電圧 |
+| `measure current L1 min 50m` | いちばん大きい電流 |
+| `measure falls MCU.IN is 1` | 端子が Low になったと読んだ回数 |
+| `measure settle SW1 MCU.IN max 20m` | SW1 を離してから、読みが落ち着くまでの時間 |
+
+## 見た目 `@style` と `@layout`
+
+```text
+@style
+  lang ja            # この文章の言語
+  resistor zigzag    # または box
+  theme auto         # light、dark、print も
+
+@layout
+  SENSOR left        # 部品を左か右に置く
+  R1 shift 2,0       # 右へ 2、下へ 0 だけ動かす（1 は 10 px）
+  R1.label shift 0,1 # 文字だけを動かす
+```
+
+部品は自動で並びます。`@layout` は、気になる所だけを直すためのものです。動かせない所を指定すると、警告が出て、その行は使われません。
+
+## ほかの言語 `@text`
+
+ページは、読む人のブラウザーの言語に合わせて切り替わります。その言語がなければ英語になります。
+
+「電圧」や「測った値」のような決まった言葉は、日本語、英語、ドイツ語、フランス語、スペイン語、ポルトガル語、韓国語、中国語（簡体字、繁体字）で用意してあります。日本語と英語のほかは、その言語を母語とする人の確認を受けていません。
+
+自分で書いた言葉は、回路の後ろに訳を並べます。
+
+```text
+@text en
+  title A button and its pull-up
+  C1 "capacitance of the wiring"
+  MCU.SDA "data"
+  zoom "pressed"
+  note "The contacts of a button bounce several times."
+```
+
+`zoom`、`note`、`measure` の訳は、元の文と同じ順に書きます。
+
+決まった言葉を、その回路だけ別の言い方にもできます。キーの一覧は [lang/ja.json](lang/ja.json) にあります。
+
+```text
+@text ja
+  word closed "押した"
+  word open "離した"
+```
+
+## 計算の約束
+
+部品は簡単なモデルで計算します。実物との違いに気をつけてください。使った仮定は、ページと `--still` の図の下にも出ます。
+
+- 抵抗、コンデンサー、コイルの値は、動く回路では必ず書きます。ほかは書かなければ、出力と `open-drain` の抵抗は 50 Ω、LED は 2 V、hFE は 100、MOSFET のしきい値は 1.5 V、オンの抵抗は 0.1 Ω です。
+- 閉じたスイッチは 1 Ω です。
+- 入力は、最初に書いた電源の 70 % で High、30 % で Low と読みます。その間では前の読みを保ちます。
+- トランジスターと MOSFET は、40 V を超えると耐えられずに電流を流します。
+- 電源は、いくら電流を流しても電圧が下がりません。
+- 温度、部品のばらつき、モーターの回転による電圧は扱いません。
+
+## まだ描けないもの
+
+描けない回路では、違う図を出す代わりに、エラーで理由を伝えます。
+
+- 並列につながった部品のうち、線と線の間に並ぶもの（線と GND や電源の間の並列は描けます）
+- エミッターやソースが GND にも電源にもつながっていないトランジスター
+- トランジスターで別のトランジスターを動かす回路
+- 電源や GND に直接つながる端子
+- 2 つの電源の間に置いた部品
+
+図は、描いた線からつながりを読み直し、テキストと同じかを確かめてから出します。
+
+## 例
+
+| 回路 | 書いたもの | 図 |
+|---|---|---|
+| ボタンとプルアップ | [button.glyph](examples/button.glyph) | [SVG](examples/button.svg) |
+| LED | [led.glyph](examples/led.glyph) | [SVG](examples/led.svg) |
+| 分圧 | [divider.glyph](examples/divider.glyph) | [SVG](examples/divider.svg) |
+| RC フィルター | [rc.glyph](examples/rc.glyph) | [SVG](examples/rc.svg) |
+| I2C のプルアップ | [i2c-pullup.glyph](examples/i2c-pullup.glyph) | [SVG](examples/i2c-pullup.svg) |
+| I2C の通信 | [i2c-bus.glyph](examples/i2c-bus.glyph) | [SVG](examples/i2c-bus.svg) |
+| I2C に部品を 2 つ | [i2c-two.glyph](examples/i2c-two.glyph) | [SVG](examples/i2c-two.svg) |
+| SPI | [spi.glyph](examples/spi.glyph) | [SVG](examples/spi.svg) |
+| SPI に部品を 2 つ | [spi-two.glyph](examples/spi-two.glyph) | [SVG](examples/spi-two.svg) |
+| 5 V の信号を 3.3 V で受ける | [level-down.glyph](examples/level-down.glyph) | [SVG](examples/level-down.svg) |
+| リレー | [relay.glyph](examples/relay.glyph) | [SVG](examples/relay.svg) |
+| モーター | [motor.glyph](examples/motor.glyph) | [SVG](examples/motor.svg) |
+| 電源のスイッチ | [power-switch.glyph](examples/power-switch.glyph) | [SVG](examples/power-switch.svg) |
+
+動く回路には、同じ名前の `.html`（ページ）もあります。
+
+## 開発
+
+```sh
+npm test            # すべてのテスト
+npm run examples    # examples/ の図とページを作り直す
+```
+
+ライセンスは [MIT](LICENSE) です。

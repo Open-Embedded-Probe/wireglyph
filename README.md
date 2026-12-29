@@ -1,0 +1,219 @@
+# WireGlyph
+
+[日本語](README.ja.md)
+
+Write a circuit as text; get a schematic that is easy to read and a page where you can try how it behaves.
+
+WireGlyph is for cutting a small part out of the circuits around a microcontroller, looking into it and learning how it works. It is not a tool for making circuit boards.
+
+![Schematic of a button and its pull-up](examples/button.en.svg)
+
+## Using it
+
+Node.js 22 or later is needed.
+
+```sh
+npm install
+npm run build
+node build/src/cli.js examples/button.glyph -o button.svg     # a schematic
+node build/src/cli.js examples/button.glyph -o button.html    # a page to try it on
+```
+
+A page is one file that needs nothing else, not even a network.
+
+| Option | Meaning |
+|---|---|
+| `-o FILE.svg` / `-o FILE.html` | Where to write. Without it, the SVG goes to standard output |
+| `--still` | A circuit that moves as one SVG: schematic, waves and measured values |
+| `--theme auto\|light\|dark\|print` | Colours. `print` is grayscale, for paper |
+| `--resistor zigzag\|box` | The symbol for resistors |
+| `--lang en` | Language |
+
+For a sheet to print, use `--still --theme print`. HTML and `--still` need a `@drive` section, which says what moves.
+
+## A first circuit
+
+```glyph
+title A button and its pull-up
+power VDD 3.3
+R1   VDD BTN  10k
+SW1  BTN GND
+C1   BTN GND  100n
+pin MCU.IN  BTN  input
+
+@drive
+  time 60m
+  SW1 on 5m..25m bounce
+
+@show
+  slider R1 1k..100k
+  wave BTN
+  measure falls MCU.IN is 1
+```
+
+The first six lines are the connections. `R1 VDD BTN 10k` reads "R1 is 10 kΩ between VDD and BTN". Lines (nets) with the same name are connected. You do not say where anything goes.
+
+From the first line that begins with `@` on, the text is about what moves, what is shown and how it looks. A schematic needs none of it. `#` starts a comment.
+
+## Connections
+
+| Line | Meaning |
+|---|---|
+| `title TEXT` | Title |
+| `power VDD 3.3` | A supply and its voltage |
+| `GND` (or `0`) | 0 V. It needs no line of its own |
+| `port SIG` | A net that goes on outside the picture |
+| `R1 A B 10k` | Resistor |
+| `C1 A B 100n` | Capacitor |
+| `L1 A B 100m 70` | Coil. The second value is the resistance of its wire |
+| `D1 A K` | Diode: anode, cathode |
+| `LED1 A K 2` | LED. The value is its voltage when lit |
+| `SW1 A B` | Switch |
+| `Q1 C B E 100` | Transistor: collector, base, emitter. The value is hFE. Add `pnp` for a PNP |
+| `M1 D G S 1.5V 50m` | MOSFET: drain, gate, source. The values are the threshold and the resistance when on. Add `pmos` for a P-channel one |
+| `pin MCU.IN NET input` | A pin of a part |
+
+Two things can follow on the line of an element:
+
+- `"text"`: a short note beside the symbol.
+- `assumed`: not a component you placed but something you assume, such as the capacitance of the wiring. It is drawn dashed.
+
+Values are written like `4.7k`, `4k7`, `100n` or `100nF`. `m` is milli and `M` is mega.
+
+### Pins
+
+| Kind | What it does |
+|---|---|
+| `input` | Only reads. It draws no current |
+| `output` | Drives High or Low |
+| `open-drain` | Pulls to GND or lets go |
+
+An `output` can be given its resistance and the voltage of its High, as in `pin SENSOR.OUT SIG output 50 5V`. An `open-drain` can be given its resistance when it pulls.
+
+## What moves: `@drive`
+
+| Line | Meaning |
+|---|---|
+| `time 60m` | How long to look |
+| `SW1 on 5m..25m 30m..40m` | On during these times only |
+| `MCU.SCL on 3u..4u every 2u times 10` | Repeated |
+| `SW1 on 5m..25m bounce` | The contacts bounce (switches only) |
+
+"On" means closed for a switch, pulling to GND for an `open-drain`, and High for an `output` or a `port`.
+
+## What is shown: `@show`
+
+| Line | Meaning |
+|---|---|
+| `slider R1 1k..100k` | A slider for a value. `slider R1 R2 1k..100k` moves both together |
+| `toggle C1` | Takes a component out and puts it back |
+| `wave BTN R1 MCU.SDA` | Waves: the voltage of a net, the current of an element, the High and Low a pin reads. Without this line, all nets |
+| `zoom 4m..8m "pressed"` | A button that enlarges part of the time |
+| `at 26m "let go"` | The time shown first. The name is that of a `zoom` |
+| `note "TEXT"` | A paragraph of explanation |
+
+`measure` measures a value. With `max`, `min` or `is` and a value, it also shows ○ or × for whether that holds. A `"caption"` can come last.
+
+| Line | What is measured |
+|---|---|
+| `measure rise SDA max 300n` | Rise time (30 → 70 %) |
+| `measure low SDA max 0.4` | Lowest voltage |
+| `measure high COIL max 40` | Highest voltage |
+| `measure current L1 min 50m` | Highest current |
+| `measure falls MCU.IN is 1` | How many times the pin was read going Low |
+| `measure settle SW1 MCU.IN max 20m` | Time from letting go of SW1 until the pin reads steady |
+
+## How it looks: `@style` and `@layout`
+
+```text
+@style
+  lang en            # the language of this text
+  resistor zigzag    # or box
+  theme auto         # or light, dark, print
+
+@layout
+  SENSOR left        # puts a part on the left or the right
+  R1 shift 2,0       # moves it 2 to the right and 0 down (1 is 10 px)
+  R1.label shift 0,1 # moves only the words
+```
+
+Everything is placed for you; `@layout` is for the odd spot you want to change. Where something cannot be moved, a warning says so and the line is passed over.
+
+## Other languages: `@text`
+
+A page follows the language of the reader's browser, and falls back to English.
+
+Fixed words, such as "voltage", come in English, Japanese, German, French, Spanish, Portuguese, Korean and Chinese (simplified and traditional). Apart from English and Japanese, they have not been checked by native speakers.
+
+For your own words, put translations after the circuit:
+
+```text
+@text ja
+  title ボタンとプルアップ
+  C1 "配線の容量"
+  MCU.SDA "データ"
+  zoom "押した所"
+  note "ボタンは、接点が何度もはね返ります。"
+```
+
+Translations of `zoom`, `note` and `measure` go in the same order as the originals.
+
+One circuit can also say the fixed words its own way. The keys are in [lang/en.json](lang/en.json).
+
+```text
+@text en
+  word closed "pressed"
+  word open "let go"
+```
+
+## What the calculation assumes
+
+Components are worked out with simple models, so expect differences from real ones. The assumptions used are also listed on the page and under a `--still` picture.
+
+- Resistors, capacitors and coils must have values in a circuit that moves. The rest have defaults: 50 Ω for an `output` or `open-drain`, 2 V for an LED, hFE 100, and for a MOSFET a threshold of 1.5 V and 0.1 Ω when on.
+- A closed switch is 1 Ω.
+- An input reads High at 70 % and Low at 30 % of the first supply in the text. In between it keeps its last reading.
+- Transistors and MOSFETs give way and conduct above 40 V.
+- Supplies keep their voltage however much current is drawn.
+- Temperature, component tolerances and the voltage a turning motor makes are left out.
+
+## What cannot be drawn yet
+
+For a circuit it cannot draw, WireGlyph gives an error with the reason rather than a wrong picture.
+
+- Elements in parallel between two signal nets (in parallel from a net to GND or a supply is fine)
+- Transistors with their emitter or source on neither GND nor a supply
+- A transistor driving another transistor
+- Pins directly on a supply or GND
+- An element between two supplies
+
+Before a picture is given out, the connections are read back from the lines as drawn and compared with the text.
+
+## Examples
+
+| Circuit | Text | Picture |
+|---|---|---|
+| Button and pull-up | [button.glyph](examples/button.glyph) | [SVG](examples/button.en.svg) |
+| LED | [led.glyph](examples/led.glyph) | [SVG](examples/led.en.svg) |
+| Voltage divider | [divider.glyph](examples/divider.glyph) | [SVG](examples/divider.en.svg) |
+| RC filter | [rc.glyph](examples/rc.glyph) | [SVG](examples/rc.svg) |
+| Pull-up of I2C | [i2c-pullup.glyph](examples/i2c-pullup.glyph) | [SVG](examples/i2c-pullup.en.svg) |
+| I2C traffic | [i2c-bus.glyph](examples/i2c-bus.glyph) | [SVG](examples/i2c-bus.en.svg) |
+| Two parts on one I2C bus | [i2c-two.glyph](examples/i2c-two.glyph) | [SVG](examples/i2c-two.en.svg) |
+| SPI | [spi.glyph](examples/spi.glyph) | [SVG](examples/spi.en.svg) |
+| Two parts on one SPI bus | [spi-two.glyph](examples/spi-two.glyph) | [SVG](examples/spi-two.en.svg) |
+| 5 V signal into 3.3 V | [level-down.glyph](examples/level-down.glyph) | [SVG](examples/level-down.en.svg) |
+| Relay | [relay.glyph](examples/relay.glyph) | [SVG](examples/relay.en.svg) |
+| Motor | [motor.glyph](examples/motor.glyph) | [SVG](examples/motor.en.svg) |
+| Switching a supply | [power-switch.glyph](examples/power-switch.glyph) | [SVG](examples/power-switch.en.svg) |
+
+Those that move also have a page of the same name, `.html`.
+
+## Development
+
+```sh
+npm test            # all tests
+npm run examples    # makes the pictures and pages in examples/ again
+```
+
+The license is [MIT](LICENSE).

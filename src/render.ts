@@ -8,10 +8,12 @@ export type RenderOptions = { theme?: Theme; resistor?: "zigzag" | "box"; /** Th
 export type Moment = {
   flows: string[]; live: string[];
   on: ReadonlySet<string>; off: ReadonlySet<string>; gone: ReadonlySet<string>;
+  /** Outputs that have let go of their lines. */
+  loose: ReadonlySet<string>;
   /** Values other than the text's, as they are shown. */
   values: ReadonlyMap<string, string>;
 };
-const STILL: Moment = { flows: [], live: [], on: new Set(), off: new Set(), gone: new Set(), values: new Map() };
+const STILL: Moment = { flows: [], live: [], on: new Set(), off: new Set(), gone: new Set(), loose: new Set(), values: new Map() };
 
 export const esc = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 const n = (v: number) => String(Math.round(v * 100) / 100);
@@ -54,8 +56,8 @@ function drawBox(b: Box, m: Moment): { back: string; front: string } {
       path("w", `M${x(0)} ${y}H${x(50)}V${y + 26}M${x(50)} ${y + 58}V${y + 90}`), path("s" + fet, `M${x(50)} ${y + 26}H${x(69)}M${x(50)} ${y + 58}H${x(69)}M${x(69)} ${y + 20}V${y + 64}M${x(77)} ${y + 24}V${y + 60}`),
       `<path class="si${fet}" d="M${x(53)} ${y + 58}L${x(62)} ${y + 53.5}V${y + 62.5}Z"/>`, path(m.on.has(name) ? "a gate on" : "a gate", `M${x(77)} ${y + 42}H${x(width - 16)}`), path("s" + fet, ground(edge + dir * 50, y + 90))]));
     else if (pin.kind !== "power") {
-      const [tip, base] = pin.kind === "input" ? [84, 58] : [58, 84];
-      inner.push(group(name, name, [path("w", `M${x(0)} ${y}H${x(58)}`), path("s", `M${x(base)} ${y - 15}V${y + 15}L${x(tip)} ${y}Z`), path("a", `M${x(84)} ${y}H${x(width - 34)}`)]));
+      const [tip, base] = pin.kind === "input" ? [84, 58] : [58, 84], loose = m.loose.has(name) ? " off" : "";
+      inner.push(group(name, name, [path("w", `M${x(0)} ${y}H${x(58)}`), path("s" + loose, `M${x(base)} ${y - 15}V${y + 15}L${x(tip)} ${y}Z`), path("a", `M${x(84)} ${y}H${x(width - 34)}`)]));
     }
   }
   return { back, front: group(b.id, b.part, [...inner, ...b.labels.map(text)]) };

@@ -1,143 +1,166 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="746" height="848" viewBox="-198 0 746 848" role="img" lang="ja">
+<svg xmlns="http://www.w3.org/2000/svg" width="856" height="1028" viewBox="-198 0 856 1028" role="img" lang="ja">
 <title>SPI に部品を 2 つ</title>
-<desc>R1 10 kΩ 起動中も High に保つ: VDD - CS1; R2 10 kΩ 起動中も High に保つ: VDD - CS2; MCU.CS1 (output): CS1; MCU.CS2 (output): CS2; MCU.SCK (output): SCK; MCU.MOSI (output): MOSI; MCU.MISO (input): MISO; FLASH.CS (input): CS1; FLASH.CLK (input): SCK; FLASH.DI (input): MOSI; FLASH.DO (output): MISO; SD.CS (input): CS2; SD.CLK (input): SCK; SD.DI (input): MOSI; SD.DO (output): MISO</desc>
+<desc>R1 10 kΩ 起動中も High に保つ: VDD - CS1; R2 10 kΩ 起動中も High に保つ: VDD - CS2; R3 10 kΩ 返事がない間も High に保つ: VDD - MISO; C1 30 pF 配線の容量（仮定）: MISO - GND; MCU.CS1 (output): CS1; MCU.CS2 (output): CS2; MCU.SCK (output): SCK; MCU.MOSI (output): MOSI; MCU.MISO (input): MISO; FLASH.CS (input): CS1; FLASH.CLK (input): SCK; FLASH.DI (input): MOSI; FLASH.DO (output): MISO; SD.CS (input): CS2; SD.CLK (input): SCK; SD.DI (input): MOSI; SD.DO (output): MISO</desc>
 <style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a{stroke:#6a7280}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a{stroke:#93a0b3}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
-<rect class="bg" x="-198" y="0" width="746" height="848"/>
-<linearGradient id="MCU-fill" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="MCU-line" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M-170 110H-8A8 8 0 0 1 0 118V632A8 8 0 0 1 -8 640H-170" fill="url(#MCU-fill)" stroke="url(#MCU-line)" stroke-width="1.5"/>
-<linearGradient id="FLASH-fill" gradientUnits="userSpaceOnUse" x1="520" y1="0" x2="430" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="FLASH-line" gradientUnits="userSpaceOnUse" x1="520" y1="0" x2="430" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M520 110H358A8 8 0 0 0 350 118V452A8 8 0 0 0 358 460H520" fill="url(#FLASH-fill)" stroke="url(#FLASH-line)" stroke-width="1.5"/>
-<linearGradient id="SD-fill" gradientUnits="userSpaceOnUse" x1="520" y1="0" x2="430" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="SD-line" gradientUnits="userSpaceOnUse" x1="520" y1="0" x2="430" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M520 530H358A8 8 0 0 0 350 538V812A8 8 0 0 0 358 820H520" fill="url(#SD-fill)" stroke="url(#SD-line)" stroke-width="1.5"/>
+<rect class="bg" x="-198" y="0" width="856" height="1028"/>
+<linearGradient id="MCU-fill" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="MCU-line" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M-170 110H-8A8 8 0 0 1 0 118V812A8 8 0 0 1 -8 820H-170" fill="url(#MCU-fill)" stroke="url(#MCU-line)" stroke-width="1.5"/>
+<linearGradient id="FLASH-fill" gradientUnits="userSpaceOnUse" x1="630" y1="0" x2="540" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="FLASH-line" gradientUnits="userSpaceOnUse" x1="630" y1="0" x2="540" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M630 110H468A8 8 0 0 0 460 118V632A8 8 0 0 0 468 640H630" fill="url(#FLASH-fill)" stroke="url(#FLASH-line)" stroke-width="1.5"/>
+<linearGradient id="SD-fill" gradientUnits="userSpaceOnUse" x1="630" y1="0" x2="540" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="SD-line" gradientUnits="userSpaceOnUse" x1="630" y1="0" x2="540" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M630 710H468A8 8 0 0 0 460 718V992A8 8 0 0 0 468 1000H630" fill="url(#SD-fill)" stroke="url(#SD-line)" stroke-width="1.5"/>
 <g id="MCU"><title>MCU</title>
   <g id="MCU.CS1"><title>MCU.CS1</title>
   <path class="w" d="M0 180H-58"/>
   <path class="s" d="M-84 165V195L-58 180Z"/>
   <path class="a" d="M-84 180H-136"/>
 </g>
+  <g id="MCU.MISO"><title>MCU.MISO</title>
+  <path class="w" d="M0 360H-58"/>
+  <path class="s" d="M-58 345V375L-84 360Z"/>
+  <path class="a" d="M-84 360H-136"/>
+</g>
   <g id="MCU.SCK"><title>MCU.SCK</title>
-  <path class="w" d="M0 250H-58"/>
-  <path class="s" d="M-84 235V265L-58 250Z"/>
-  <path class="a" d="M-84 250H-136"/>
+  <path class="w" d="M0 500H-58"/>
+  <path class="s" d="M-84 485V515L-58 500Z"/>
+  <path class="a" d="M-84 500H-136"/>
 </g>
   <g id="MCU.MOSI"><title>MCU.MOSI</title>
-  <path class="w" d="M0 320H-58"/>
-  <path class="s" d="M-84 305V335L-58 320Z"/>
-  <path class="a" d="M-84 320H-136"/>
-</g>
-  <g id="MCU.MISO"><title>MCU.MISO</title>
-  <path class="w" d="M0 390H-58"/>
-  <path class="s" d="M-58 375V405L-84 390Z"/>
-  <path class="a" d="M-84 390H-136"/>
-</g>
-  <g id="MCU.CS2"><title>MCU.CS2</title>
   <path class="w" d="M0 570H-58"/>
   <path class="s" d="M-84 555V585L-58 570Z"/>
   <path class="a" d="M-84 570H-136"/>
 </g>
+  <g id="MCU.CS2"><title>MCU.CS2</title>
+  <path class="w" d="M0 750H-58"/>
+  <path class="s" d="M-84 735V765L-58 750Z"/>
+  <path class="a" d="M-84 750H-136"/>
+</g>
   <text class="id" x="-14" y="135" text-anchor="end">MCU</text>
   <text class="pin" x="-10" y="171" text-anchor="end">CS1</text>
-  <text class="pin" x="-10" y="241" text-anchor="end">SCK</text>
-  <text class="pin" x="-10" y="311" text-anchor="end">MOSI</text>
-  <text class="pin" x="-10" y="381" text-anchor="end">MISO</text>
-  <text class="pin" x="-10" y="561" text-anchor="end">CS2</text>
+  <text class="pin" x="-10" y="351" text-anchor="end">MISO</text>
+  <text class="pin" x="-10" y="491" text-anchor="end">SCK</text>
+  <text class="pin" x="-10" y="561" text-anchor="end">MOSI</text>
+  <text class="pin" x="-10" y="741" text-anchor="end">CS2</text>
 </g>
 <g id="FLASH"><title>FLASH</title>
   <g id="FLASH.CS"><title>FLASH.CS</title>
-  <path class="w" d="M350 180H408"/>
-  <path class="s" d="M408 165V195L434 180Z"/>
-  <path class="a" d="M434 180H486"/>
-</g>
-  <g id="FLASH.CLK"><title>FLASH.CLK</title>
-  <path class="w" d="M350 250H408"/>
-  <path class="s" d="M408 235V265L434 250Z"/>
-  <path class="a" d="M434 250H486"/>
-</g>
-  <g id="FLASH.DI"><title>FLASH.DI</title>
-  <path class="w" d="M350 320H408"/>
-  <path class="s" d="M408 305V335L434 320Z"/>
-  <path class="a" d="M434 320H486"/>
+  <path class="w" d="M460 180H518"/>
+  <path class="s" d="M518 165V195L544 180Z"/>
+  <path class="a" d="M544 180H596"/>
 </g>
   <g id="FLASH.DO"><title>FLASH.DO</title>
-  <path class="w" d="M350 390H408"/>
-  <path class="s" d="M434 375V405L408 390Z"/>
-  <path class="a" d="M434 390H486"/>
+  <path class="w" d="M460 360H518"/>
+  <path class="s" d="M544 345V375L518 360Z"/>
+  <path class="a" d="M544 360H596"/>
 </g>
-  <text class="id" x="364" y="135" text-anchor="start">FLASH</text>
-  <text class="pin" x="360" y="171" text-anchor="start">CS</text>
-  <text class="pin" x="360" y="241" text-anchor="start">CLK</text>
-  <text class="pin" x="360" y="311" text-anchor="start">DI</text>
-  <text class="pin" x="360" y="381" text-anchor="start">DO</text>
+  <g id="FLASH.CLK"><title>FLASH.CLK</title>
+  <path class="w" d="M460 500H518"/>
+  <path class="s" d="M518 485V515L544 500Z"/>
+  <path class="a" d="M544 500H596"/>
+</g>
+  <g id="FLASH.DI"><title>FLASH.DI</title>
+  <path class="w" d="M460 570H518"/>
+  <path class="s" d="M518 555V585L544 570Z"/>
+  <path class="a" d="M544 570H596"/>
+</g>
+  <text class="id" x="474" y="135" text-anchor="start">FLASH</text>
+  <text class="pin" x="470" y="171" text-anchor="start">CS</text>
+  <text class="pin" x="470" y="351" text-anchor="start">DO</text>
+  <text class="pin" x="470" y="491" text-anchor="start">CLK</text>
+  <text class="pin" x="470" y="561" text-anchor="start">DI</text>
 </g>
 <g id="SD"><title>SD</title>
+  <g id="SD.DO"><title>SD.DO</title>
+  <path class="w" d="M460 780H518"/>
+  <path class="s" d="M544 765V795L518 780Z"/>
+  <path class="a" d="M544 780H596"/>
+</g>
   <g id="SD.CLK"><title>SD.CLK</title>
-  <path class="w" d="M350 600H408"/>
-  <path class="s" d="M408 585V615L434 600Z"/>
-  <path class="a" d="M434 600H486"/>
+  <path class="w" d="M460 830H518"/>
+  <path class="s" d="M518 815V845L544 830Z"/>
+  <path class="a" d="M544 830H596"/>
 </g>
   <g id="SD.DI"><title>SD.DI</title>
-  <path class="w" d="M350 650H408"/>
-  <path class="s" d="M408 635V665L434 650Z"/>
-  <path class="a" d="M434 650H486"/>
-</g>
-  <g id="SD.DO"><title>SD.DO</title>
-  <path class="w" d="M350 700H408"/>
-  <path class="s" d="M434 685V715L408 700Z"/>
-  <path class="a" d="M434 700H486"/>
+  <path class="w" d="M460 880H518"/>
+  <path class="s" d="M518 865V895L544 880Z"/>
+  <path class="a" d="M544 880H596"/>
 </g>
   <g id="SD.CS"><title>SD.CS</title>
-  <path class="w" d="M350 750H408"/>
-  <path class="s" d="M408 735V765L434 750Z"/>
-  <path class="a" d="M434 750H486"/>
+  <path class="w" d="M460 930H518"/>
+  <path class="s" d="M518 915V945L544 930Z"/>
+  <path class="a" d="M544 930H596"/>
 </g>
-  <text class="id" x="364" y="555" text-anchor="start">SD</text>
-  <text class="pin" x="360" y="591" text-anchor="start">CLK</text>
-  <text class="pin" x="360" y="641" text-anchor="start">DI</text>
-  <text class="pin" x="360" y="691" text-anchor="start">DO</text>
-  <text class="pin" x="360" y="741" text-anchor="start">CS</text>
+  <text class="id" x="474" y="735" text-anchor="start">SD</text>
+  <text class="pin" x="470" y="771" text-anchor="start">DO</text>
+  <text class="pin" x="470" y="821" text-anchor="start">CLK</text>
+  <text class="pin" x="470" y="871" text-anchor="start">DI</text>
+  <text class="pin" x="470" y="921" text-anchor="start">CS</text>
 </g>
 <g id="net-CS1"><title>CS1</title>
-  <path class="w" d="M240 180H350M0 180H240"/>
+  <path class="w" d="M350 180H460M0 180H350"/>
   <path class="w" d="M80 145V180"/>
 </g>
 <g id="net-VDD"><title>VDD</title>
   <path class="w" d="M80 50V85"/>
-  <path class="w" d="M80 440V475"/>
-</g>
-<g id="net-SCK"><title>SCK</title>
-  <path class="w" d="M240 250H350M0 250H240M328 600H350M328 250V600"/>
-</g>
-<g id="net-MOSI"><title>MOSI</title>
-  <path class="w" d="M240 320H350M0 320H240M306 650H350M306 320V650"/>
+  <path class="w" d="M80 230V265"/>
+  <path class="w" d="M80 620V655"/>
 </g>
 <g id="net-MISO"><title>MISO</title>
-  <path class="w" d="M240 390H350M0 390H240M284 700H350M284 390V700"/>
+  <path class="w" d="M350 360H460M0 360H350M438 780H460M438 360V780"/>
+  <path class="w" d="M80 325V360"/>
+  <path class="a as" d="M190 360V375"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="a as" d="M190 435V450"/>
+</g>
+<g id="net-SCK"><title>SCK</title>
+  <path class="w" d="M350 500H460M0 500H350M416 830H460M416 500V830"/>
+</g>
+<g id="net-MOSI"><title>MOSI</title>
+  <path class="w" d="M350 570H460M0 570H350M394 880H460M394 570V880"/>
 </g>
 <g id="net-CS2"><title>CS2</title>
-  <path class="w" d="M240 570H262M0 570H240M262 750H350M262 570V750"/>
-  <path class="w" d="M80 535V570"/>
+  <path class="w" d="M240 750H372M0 750H240M372 930H460M372 750V930"/>
+  <path class="w" d="M80 715V750"/>
 </g>
 <path class="s" d="M68 50H92"/>
 <text x="80" y="40" text-anchor="middle"><tspan class="id">VDD</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
-<path class="s" d="M68 440H92"/>
-<text x="80" y="430" text-anchor="middle"><tspan class="id">VDD</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+<path class="s" d="M68 230H92"/>
+<text x="80" y="220" text-anchor="middle"><tspan class="id">VDD</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+<path class="a" d="M179 450H201M183 455H197M187 460H193"/>
+<path class="s" d="M68 620H92"/>
+<text x="80" y="610" text-anchor="middle"><tspan class="id">VDD</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
 <g id="R1"><title>R1</title>
   <g transform="translate(80 115)"><path class="s" d="M0 -30L9 -25L-9 -15L9 -5L-9 5L9 15L-9 25L0 30"/></g>
   <text class="id" x="100" y="101" text-anchor="start">R1</text>
   <text class="v" x="100" y="120" text-anchor="start">10 kΩ</text>
   <text class="n" x="100" y="139" text-anchor="start">起動中も High に保つ</text>
 </g>
+<g id="R3"><title>R3</title>
+  <g transform="translate(80 295)"><path class="s" d="M0 -30L9 -25L-9 -15L9 -5L-9 5L9 15L-9 25L0 30"/></g>
+  <text class="id" x="100" y="281" text-anchor="start">R3</text>
+  <text class="v" x="100" y="300" text-anchor="start">10 kΩ</text>
+  <text class="n" x="100" y="319" text-anchor="start">返事がない間も High に保つ</text>
+</g>
+<g id="C1"><title>C1</title>
+  <g transform="translate(190 405)"><path class="a as" d="M0 -30V-4M0 4V30"/><path class="a" d="M-14 -4H14M-14 4H14"/></g>
+  <text class="id" x="214" y="401" text-anchor="start">C1</text>
+  <text class="v" x="214" y="420" text-anchor="start">30 pF</text>
+  <text class="n" x="214" y="439" text-anchor="start">配線の容量（仮定）</text>
+</g>
 <g id="R2"><title>R2</title>
-  <g transform="translate(80 505)"><path class="s" d="M0 -30L9 -25L-9 -15L9 -5L-9 5L9 15L-9 25L0 30"/></g>
-  <text class="id" x="100" y="491" text-anchor="start">R2</text>
-  <text class="v" x="100" y="510" text-anchor="start">10 kΩ</text>
-  <text class="n" x="100" y="529" text-anchor="start">起動中も High に保つ</text>
+  <g transform="translate(80 685)"><path class="s" d="M0 -30L9 -25L-9 -15L9 -5L-9 5L9 15L-9 25L0 30"/></g>
+  <text class="id" x="100" y="671" text-anchor="start">R2</text>
+  <text class="v" x="100" y="690" text-anchor="start">10 kΩ</text>
+  <text class="n" x="100" y="709" text-anchor="start">起動中も High に保つ</text>
 </g>
 <circle class="dot" cx="80" cy="180" r="3.6"/>
-<circle class="dot" cx="80" cy="570" r="3.6"/>
-<circle class="dot" cx="328" cy="250" r="3.6"/>
-<circle class="dot" cx="306" cy="320" r="3.6"/>
-<circle class="dot" cx="284" cy="390" r="3.6"/>
-<text class="net" x="160" y="171" text-anchor="middle">CS1</text>
-<text class="net" x="120" y="241" text-anchor="middle">SCK</text>
-<text class="net" x="120" y="311" text-anchor="middle">MOSI</text>
-<text class="net" x="120" y="381" text-anchor="middle">MISO</text>
-<text class="net" x="160" y="561" text-anchor="middle">CS2</text>
+<circle class="dot" cx="80" cy="360" r="3.6"/>
+<circle class="dot" cx="190" cy="360" r="3.6"/>
+<circle class="dot" cx="80" cy="750" r="3.6"/>
+<circle class="dot" cx="438" cy="360" r="3.6"/>
+<circle class="dot" cx="416" cy="500" r="3.6"/>
+<circle class="dot" cx="394" cy="570" r="3.6"/>
+<text class="net" x="215" y="171" text-anchor="middle">CS1</text>
+<text class="net" x="135" y="351" text-anchor="middle">MISO</text>
+<text class="net" x="175" y="491" text-anchor="middle">SCK</text>
+<text class="net" x="175" y="561" text-anchor="middle">MOSI</text>
+<text class="net" x="160" y="741" text-anchor="middle">CS2</text>
 </svg>

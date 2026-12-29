@@ -1,4 +1,5 @@
-import { endOf, GND, isTransistor, type Doc, type Element, type Pin } from "./parse.ts";
+import { endOf, GND, isTransistor, type Diagnostic, type Doc, type Element, type Pin } from "./parse.ts";
+import { showValue } from "./value.ts";
 export { endOf };
 
 /** What the parts are taken to be. The page says these to the reader. */
@@ -18,6 +19,8 @@ export type Run = {
   highs: Map<string, number>;
   /** When each driven thing changes, [s, on]. */
   drives: Map<string, [number, boolean][]>;
+  /** When each output that can let go does so. */
+  frees: Map<string, [number, boolean][]>;
 };
 
 export const vddOf = (doc: Doc): number => [...doc.power.values()][0] ?? doc.pins.find((p) => p.volts !== null)?.volts ?? MODEL.volts;
@@ -49,7 +52,7 @@ type State = { x: Float64Array; vc: Float64Array; il: Float64Array };
 export function simulate(doc: Doc, values: Map<string, number> = new Map(), out: ReadonlySet<string> = new Set()): Run {
   const vdd = vddOf(doc), end = endOf(doc);
   if (!(end > 0)) throw new Error("nothing moves: there is no @drive");
-  const drives = new Map(doc.drives.map((d) => [d.target, changes(d)]));
+  const [drives, frees] = [doc.drives, doc.frees].map((all) => new Map(all.map((d) => [d.target, changes(d)]))) as [Run["drives"], Run["drives"]];
   const nets = [...new Set([...doc.elements.flatMap((e) => e.nets), ...doc.pins.map((p) => p.net)])].filter((n) => n !== GND);
   const known = (net: string, t: number): number | null => net === GND ? 0 : doc.power.get(net) ?? (doc.ports.has(net) && drives.has(net) ? (isOn(drives.get(net), t) ? vdd : 0) : null);
   const free = nets.filter((n) => known(n, 0) === null), fixed = [GND, ...nets.filter((n) => known(n, 0) !== null)];
@@ -93,9 +96,9 @@ export function simulate(doc: Doc, values: Map<string, number> = new Map(), out:
   const highs = new Map<string, number>(); // pins that drive High: a resistance to a voltage of their own
   for (const p of doc.pins) {
     if (p.kind === "input" || p.kind === "power") continue;
-    const g = 1 / (p.ohms ?? MODEL.pinOhms), c = drives.get(pinId(p));
+    const g = 1 / (p.ohms ?? MODEL.pinOhms), c = drives.get(pinId(p)), f = frees.get(pinId(p));
     if (p.kind === "output") highs.set(pinId(p), p.volts ?? vdd);
-    branches.push({ id: pinId(p), a: node(GND), b: node(p.net), g: p.kind === "output" ? () => g : (t) => (isOn(c, t) ? g : 0) });
+    branches.push({ id: pinId(p), a: node(GND), b: node(p.net), g: p.kind === "output" ? (t) => (isOn(f, t) ? 0 : g) : (t) => (isOn(c, t) ? g : 0) });
   }
   const push = (b: Branch, t: number) => (highs.has(b.id) && isOn(drives.get(b.id), t) ? highs.get(b.id)! : 0);
 
@@ -168,7 +171,7 @@ export function simulate(doc: Doc, values: Map<string, number> = new Map(), out:
     return null;
   }
 
-  const run: Run = { t: [], v: new Map([...nets, ...doc.ports].map((net) => [net, []])), i: new Map([...branches.map((b) => b.id), ...doc.elements.flatMap((e) => (isTransistor(e) ? [e.ref, `${e.ref}/B`] : [e.ref]))].map((id) => [id, []])), end, vdd, highs: new Map([...nets, ...doc.ports].map((net) => [net, highOf(doc, net)])), drives };
+  const run: Run = { t: [], v: new Map([...nets, ...doc.ports].map((net) => [net, []])), i: new Map([...branches.map((b) => b.id), ...doc.elements.flatMap((e) => (isTransistor(e) ? [e.ref, `${e.ref}/B`] : [e.ref]))].map((id) => [id, []])), end, vdd, highs: new Map([...nets, ...doc.ports].map((net) => [net, highOf(doc, net)])), drives, frees };
   const keep = (t: number, s: State, was: State | null, h: number, when: number) => {
     const at = (k: number) => (k < n ? s.x[k]! : known(all[k]!, when)!);
     run.t.push(t);
@@ -194,7 +197,7 @@ export function simulate(doc: Doc, values: Map<string, number> = new Map(), out:
   let state = solve(zero(), Infinity, 0);
   if (!state) throw new Error("no steady state was found to begin from");
   keep(0, state, null, 0, 0);
-  const stops = [...new Set([...[...drives.values()].flat().map((c) => c[0]).filter((t) => t > 0 && t < end), end])].sort((a, b) => a - b);
+  const stops = [...new Set([...[...drives.values(), ...frees.values()].flat().map((c) => c[0]).filter((t) => t > 0 && t < end), end])].sort((a, b) => a - b);
   const tolV = 3e-4 * vdd, tolX = 2e-3 * vdd;
   let from = 0, most = 1e-9, steps = 0;
   for (const stop of stops) {
@@ -249,9 +252,9 @@ function eliminate(A: Float64Array[], n: number): boolean {
   return true;
 }
 
-/** Nets that nothing holds while the switches and open drains are off: their voltage is not known then. */
+/** Nets that nothing holds while the switches and open drains are off and the outputs that can let go do: their voltage is not known then. */
 export function floating(doc: Doc): string[] {
-  const held = new Set([GND, ...doc.power.keys(), ...doc.pins.filter((p) => p.kind === "output").map((p) => p.net), ...doc.drives.map((d) => d.target)]);
+  const held = new Set([GND, ...doc.power.keys(), ...doc.pins.filter((p) => p.kind === "output" && !doc.frees.some((d) => d.target === pinId(p))).map((p) => p.net), ...doc.drives.map((d) => d.target)]);
   for (let more = true; more;) {
     more = false;
     for (const e of doc.elements) {
@@ -261,4 +264,20 @@ export function floating(doc: Doc): string[] {
     }
   }
   return [...new Set([...doc.elements.flatMap((e) => e.nets), ...doc.pins.map((p) => p.net)])].filter((n) => !held.has(n));
+}
+/** Outputs on one net of which one is High while another is Low, and the first time they are. */
+export function fights(doc: Doc): { a: Pin; b: Pin; t: number }[] {
+  const of = (all: Doc["drives"], p: Pin) => { const d = all.find((d) => d.target === pinId(p)); return d && changes(d); };
+  const outs = doc.pins.filter((p) => p.kind === "output").map((p) => ({ p, on: of(doc.drives, p), free: of(doc.frees, p) }));
+  return outs.flatMap((a, k) => outs.slice(k + 1).filter((b) => b.p.net === a.p.net).flatMap((b) => {
+    const t = [0, ...[a.on, a.free, b.on, b.free].flatMap((c) => c?.map((e) => e[0]) ?? [])].sort((x, y) => x - y).find((t) => t < endOf(doc) && !isOn(a.free, t) && !isOn(b.free, t) && isOn(a.on, t) !== isOn(b.on, t));
+    return t === undefined ? [] : [{ a: a.p, b: b.p, t }];
+  }));
+}
+/** What there is to say of a circuit before what is worked out of it is relied on. */
+export function doubts(doc: Doc): Diagnostic[] {
+  return [
+    ...floating(doc).map((net): Diagnostic => ({ line: 0, severity: "warning", message: `nothing holds ${net} while all that can let go of it does: its voltage then is not to be relied on` })),
+    ...fights(doc).map(({ a, b, t }): Diagnostic => ({ line: b.line, severity: "warning", message: `${pinId(a)} and ${pinId(b)} drive ${b.net} against each other at ${showValue(t, "s")}: one of them has to let go (free)` })),
+  ];
 }

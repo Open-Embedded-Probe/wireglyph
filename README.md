@@ -101,8 +101,9 @@ An `input` or a `power` pin can be directly on a supply or GND, as in `pin SENSO
 | `SW1 on 5m..25m 30m..40m` | On during these times only |
 | `MCU.SCL on 3u..4u every 2u times 10` | Repeated |
 | `SW1 on 5m..25m bounce` | The contacts bounce (switches only) |
+| `FLASH.DO free 0..10u` | When an `output` lets go of its line. It goes on a line of its own, apart from `on` |
 
-"On" means closed for a switch, pulling to GND for an `open-drain`, and High for an `output` or a `port`.
+"On" means closed for a switch, pulling to GND for an `open-drain`, and High for an `output` or a `port`. Where two outputs drive one net High and Low at the same time, a warning says so.
 
 ## What is shown: `@show`
 
@@ -110,7 +111,7 @@ An `input` or a `power` pin can be directly on a supply or GND, as in `pin SENSO
 |---|---|
 | `slider R1 1k..100k` | A slider for a value. `slider R1 R2 1k..100k` moves both together |
 | `toggle C1` | Takes a component out and puts it back |
-| `wave BTN R1 MCU.SDA` | Waves: the voltage of a net, the current of an element, the High and Low a pin reads. Without this line, all nets |
+| `wave BTN R1 MCU.SDA` | Waves: the voltage of a net, the current of an element, the High and Low a pin reads. Without this line, all nets; with no pin named, the readings of all inputs |
 | `zoom 4m..8m "pressed"` | A button that enlarges part of the time |
 | `at 26m "let go"` | The time shown first. The name is that of a `zoom` |
 | `note "TEXT"` | A paragraph of explanation |

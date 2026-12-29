@@ -18,6 +18,7 @@
   "fit": "{0} conectado",
   "pull": "ON: tira",
   "free": "OFF: suelta",
+  "loose": "libre",
   "closed": "cerrado",
   "open": "abierto",
   "volts": "{0}, tensión",

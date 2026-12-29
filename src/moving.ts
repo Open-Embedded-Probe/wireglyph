@@ -37,15 +37,17 @@ function usual(run: Run, id: string): number {
   return known.get(id)!;
 }
 
-/** The pins whose reading is shown: the inputs, but for those held at a supply or ground, and what else is asked for by its name. */
+/** The pins whose reading is shown: those asked for by their names; where there are none, the inputs, but for those held at a supply or ground, and what else is measured. */
 export const readersOf = (doc: Doc): Doc["pins"] => {
+  const named = doc.pins.filter((p) => doc.show.waves.some((w) => w.name === pinId(p)));
+  if (named.length) return named;
   const asked = new Set([...doc.show.waves.map((w) => w.name), ...doc.show.measures.map((m) => m.of)]);
   return doc.pins.filter((p) => (p.kind === "input" && p.net !== GND && !doc.power.has(p.net)) || ((p.kind === "input" || p.kind === "open-drain") && asked.has(pinId(p))));
 };
 
 /** The circuit at the time t. */
 export function momentOf(doc: Doc, l: Layout, run: Run, t: number, values: ReadonlyMap<string, number> = new Map(), gone: ReadonlySet<string> = new Set()): Moment {
-  const L = wordsOf(doc), ons = new Set<string>(), offs = new Set<string>();
+  const L = wordsOf(doc), ons = new Set<string>(), offs = new Set<string>(), loose = new Set<string>();
   // a current is drawn from 2 % of the most there is: of its own, or of the others where it comes in spikes
   const peaks = new Map<string, number>();
   for (const e of doc.elements) if (e.kind !== "C" && e.kind !== "SW") for (const id of isTransistor(e) ? [e.ref, `${e.ref}/B`] : [e.ref]) peaks.set(id, usual(run, id));
@@ -103,10 +105,11 @@ export function momentOf(doc: Doc, l: Layout, run: Run, t: number, values: Reado
     const x = (k: number) => b.edge + b.dir * k, id = pinId(b.pin);
     if (b.pin.kind === "power") continue;
     if (b.pin.kind === "input") { live.push(text({ ...b.states[0]!, text: reads(run, b.pin.net).findLast((e) => e[0] <= t)![1] ? "High" : "Low" })); continue; }
-    const i = amps(id), on = isOn(run.drives.get(id), t);
+    const i = amps(id), on = isOn(run.drives.get(id), t), free = isOn(run.frees.get(id), t);
+    if (free) loose.add(id);
     into(b.pin.net, b.via?.x ?? b.edge, i, id);
     (on ? ons : offs).add(id);
-    live.push(text({ ...b.states[0]!, text: on ? "High" : "Low" }), ...(b.states[1] ? [text({ ...b.states[1], text: on ? L("on") : L("off") })] : []));
+    live.push(text({ ...b.states[0]!, text: free ? L("loose") : on ? "High" : "Low" }), ...(b.states[1] ? [text({ ...b.states[1], text: on ? L("on") : L("off") })] : []));
     if (!flows(i, id)) continue;
     if (b.via) paths.push(flow(`M${b.edge} ${at}H${b.via.x}V${b.via.y}`));
     if (b.pin.kind === "output") paths.push(flow(`M${x(0)} ${at}H${x(58)}`), head(x(30), at, -b.dir * Math.sign(i), 0));
@@ -122,7 +125,7 @@ export function momentOf(doc: Doc, l: Layout, run: Run, t: number, values: Reado
   const shown = new Map(doc.elements.filter((e) => values.has(e.ref)).map((e) => [e.ref, showOf(e.kind, values.get(e.ref)!, e.ohms)]));
   // the arrows over all the lines: a line that is not to be seen through would cover them
   const [lines, heads] = [false, true].map((h) => paths.filter((p) => p.startsWith('<path class="head"') === h)) as [string[], string[]];
-  return { flows: [...lines, ...heads], live, on: ons, off: offs, gone, values: shown };
+  return { flows: [...lines, ...heads], live, on: ons, off: offs, gone, loose, values: shown };
 }
 
 const X0 = 54; // where the time begins; the names of the levels stand before it
@@ -160,16 +163,20 @@ export function wavesOf(doc: Doc, run: Run, first: Run, t: number, { a, b }: Win
   let y = 6;
   const tick = (x: number, ty: number, s: string, anchor = "end") => `<text class="tick" x="${x}" y="${ty}" text-anchor="${anchor}">${esc(s)}</text>`;
   const title = (s: string, colour: string) => { y += 12; out.push(`<text class="lane ${colour}" x="${X0}" y="${y}">${esc(s)}</text>`); y += 12; };
-  const digital = (name: string, ev: [number, boolean][], hi: string, lo: string, words?: [string, string]) => {
+  // null: neither, where an output has let go; drawn half-way up
+  type Level = boolean | null;
+  const digital = (name: string, ev: [number, Level][], hi: string, lo: string, words?: [string, string]) => {
+    const levelAt = (s: number): Level => { const e = ev.findLast((e) => e[0] <= s); return e ? e[1] : false; };
     title(name, "g");
-    const h = y + 2, w = y + 30, seen: [number, boolean][] = [[a, isOn(ev, a)], ...ev.filter((e) => e[0] > a && e[0] < b)];
-    out.push(tick(X0 - 6, h + 4, hi), tick(X0 - 6, w + 4, lo), `<path class="dig" d="M${X0} ${seen[0]![1] ? h : w}${seen.slice(1).map((e) => `H${X(e[0]).toFixed(2)}V${e[1] ? h : w}`).join("")}H${X1}"/>`);
-    if (words) seen.forEach((e, k) => { const p = X(e[0]), q = X(seen[k + 1]?.[0] ?? b), s = words[e[1] ? 0 : 1]; if (q - p > textWidth(s, "n") + 8) out.push(tick((p + q) / 2, (h + w) / 2 + 4, s, "middle")); });
-    dots.push(`<circle class="nowdot" cx="${nowX}" cy="${isOn(ev, t) ? h : w}" r="4.5"/>`);
+    const h = y + 2, w = y + 30, at = (v: Level) => (v === null ? (h + w) / 2 : v ? h : w), seen: [number, Level][] = [[a, levelAt(a)], ...ev.filter((e) => e[0] > a && e[0] < b)];
+    out.push(tick(X0 - 6, h + 4, hi), tick(X0 - 6, w + 4, lo), `<path class="dig" d="M${X0} ${at(seen[0]![1])}${seen.slice(1).map((e) => `H${X(e[0]).toFixed(2)}V${at(e[1])}`).join("")}H${X1}"/>`);
+    seen.forEach((e, k) => { const p = X(e[0]), q = X(seen[k + 1]?.[0] ?? b), s = e[1] === null ? L("loose") : words?.[e[1] ? 0 : 1]; if (s && q - p > textWidth(s, "n") + 8) out.push(tick((p + q) / 2, (h + w) / 2 + (e[1] === null ? -4 : 4), s, "middle")); });
+    dots.push(`<circle class="nowdot" cx="${nowX}" cy="${at(levelAt(t))}" r="4.5"/>`);
     y = w + 14;
   };
-  for (const d of doc.drives) {
-    const pin = doc.pins.find((p) => pinId(p) === d.target), ev = run.drives.get(d.target)!;
+  for (const d of [...doc.drives, ...doc.frees.filter((f) => !doc.drives.some((d) => d.target === f.target))]) {
+    const pin = doc.pins.find((p) => pinId(p) === d.target), when = run.drives.get(d.target), free = run.frees.get(d.target);
+    const ev: [number, Level][] = free ? [...new Set([...(when ?? []), ...free].map((e) => e[0]))].sort((p, q) => p - q).map((s) => [s, isOn(free, s) ? null : isOn(when, s)]) : when!;
     if (pin) digital(L("inside", pin.part, pin.note || (pin.kind === "output" ? pin.name : L("signal"))), ev, "High", "Low", pin.kind === "open-drain" ? [L("pull"), L("free")] : undefined);
     else if (doc.ports.has(d.target)) digital(d.target, ev, "High", "Low");
     else digital(L("contact", d.target), ev, L("closed"), L("open"));

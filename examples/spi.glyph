@@ -2,6 +2,8 @@ title SPI でメモリーをつなぐ
 power VDD 3.3
 R1  VDD CS     10k  "起動中も High に保つ"
 R2  SCK SCK_F  33   "揺れを抑える"
+C1  SCK_F GND  30p  assumed "配線の容量"
+R3  VDD MISO   10k  "返事がない間も High に保つ"
 pin MCU.CS      CS     output
 pin MCU.SCK     SCK    output
 pin MCU.MOSI    MOSI   output
@@ -11,6 +13,26 @@ pin FLASH.CLK   SCK_F  input
 pin FLASH.DI    MOSI   input
 pin FLASH.DO    MISO   output
 
+@drive
+  time 20u
+  MCU.CS on 0..1u 18.5u..20u
+  MCU.SCK on 2.5u..3u every 1u times 16
+  MCU.MOSI on 2u..3u 5u..10u
+  FLASH.DO on 10u..13u 14u..18u
+  FLASH.DO free 0..10u 18.5u..20u
+
+@show
+  slider R2 10..47k
+  slider C1 10p..200p
+  wave SCK_F FLASH.CLK MCU.MISO
+  zoom 2u..10u "命令"
+  zoom 10u..18.5u "返事"
+  at 12.7u "返事"
+  measure falls FLASH.CLK is 16 "FLASH が数えたクロック"
+  note "CS を Low にすると、FLASH が選ばれます。MCU が命令 0x9F（部品の番号を聞く）を 1 ビットずつ送り、FLASH が番号の最初の 0xEF を返します。どちらも、クロックが上がる時に読まれます。"
+  note "選ばれていない間や、命令を受けている間、FLASH は返事の線を離しています。その間は R3 が線を High に保ちます。"
+  note "R2 が大きすぎると、クロックの上がり下がりが遅くなり、FLASH がクロックを数えられなくなります。"
+
 @style
   lang ja
 
@@ -18,3 +40,11 @@ pin FLASH.DO    MISO   output
   title Connecting a memory by SPI
   R1 "keeps it High while starting up"
   R2 "calms the ringing"
+  C1 "capacitance of the wiring"
+  R3 "keeps it High without a reply"
+  zoom "command"
+  zoom "reply"
+  measure "Clocks that FLASH counted"
+  note "CS going Low selects FLASH. The MCU sends the command 0x9F (which part are you?) one bit at a time, and FLASH replies with the first byte of its number, 0xEF. Both are read as the clock goes up."
+  note "While it is not selected, or is taking the command, FLASH lets go of the reply line. R3 then keeps the line High."
+  note "If R2 is too large, the clock rises and falls too slowly for FLASH to count it."

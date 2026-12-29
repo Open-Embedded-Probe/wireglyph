@@ -27,6 +27,8 @@ export type Doc = {
   ports: Set<string>;
   hints: Hint[];
   drives: Drive[];
+  /** When an output lets go of its line, as one that is not selected does: `on` then. */
+  frees: Drive[];
   time: number | null;
   show: Show;
   style: { resistor?: "zigzag" | "box"; lang?: Lang; theme?: Theme };
@@ -59,12 +61,12 @@ function tokens(line: string): Token[] | null {
 }
 
 /** How long what moves goes on. */
-export const endOf = (doc: Doc): number => doc.time ?? 1.25 * Math.max(0, ...doc.drives.flatMap((d) => d.on.map((r) => r[1])));
+export const endOf = (doc: Doc): number => doc.time ?? 1.25 * Math.max(0, ...[...doc.drives, ...doc.frees].flatMap((d) => d.on.map((r) => r[1])));
 /** The author's words in another language, by what they are for. Zooms, notes and captions go in their order. */
 type Words = { line: number; fixed: Partial<Fixed>; title?: string; names: Map<string, { text: string; line: number }>; zoom: string[]; note: string[]; measure: string[] };
 /** Reads the text, with the author's words in the language asked for where they are written in it. A line that cannot be read is told in `diagnostics`; the others still count. */
 export function parse(source: string, lang?: Lang): Doc {
-  const doc: Doc = { title: "", power: new Map(), elements: [], pins: [], ports: new Set(), hints: [], drives: [], time: null, show: { sliders: [], toggles: [], waves: [], zooms: [], measures: [], notes: [], at: null }, style: {}, lang: "en", langs: [], words: {}, diagnostics: [] };
+  const doc: Doc = { title: "", power: new Map(), elements: [], pins: [], ports: new Set(), hints: [], drives: [], frees: [], time: null, show: { sliders: [], toggles: [], waves: [], zooms: [], measures: [], notes: [], at: null }, style: {}, lang: "en", langs: [], words: {}, diagnostics: [] };
   const names = new Map<string, number>();
   let section = "", words: Words | null = null;
   const texts = new Map<Lang, Words>();
@@ -248,11 +250,12 @@ function readDrive(doc: Doc, line: number, w: string[], say: Say): void {
   let on = words.slice(2, again ? -4 : undefined).map((t) => range(t, "s"));
   if (!Number.isInteger(times) || times < 1 || times > 1000 || period === null) on = [];
   else on = Array.from({ length: times }, (_, k) => on.map((r): [number, number] | null => r && [r[0] + k * period, r[1] + k * period])).flat();
-  if (w[1] !== "on" || !on.length || on.includes(null)) return say("warning", "a line here is NAME on FROM..TO ... [every PERIOD times N] [bounce], such as SW1 on 5m..25m, or time LENGTH: passed over");
+  if ((w[1] !== "on" && (w[1] !== "free" || bounce)) || !on.length || on.includes(null)) return say("warning", "a line here is NAME on FROM..TO ... [every PERIOD times N] [bounce], such as SW1 on 5m..25m, NAME free FROM..TO ... for an output that lets go, or time LENGTH: passed over");
+  const all = w[1] === "free" ? doc.frees : doc.drives;
   const sorted = (on as [number, number][]).sort((a, b) => a[0] - b[0]);
   if (sorted.some((r, i) => i && r[0] < sorted[i - 1]![1])) return say("warning", "these times overlap: passed over");
-  if (doc.drives.some((d) => d.target === w[0])) return say("warning", `${w[0]} is already driven: passed over`);
-  doc.drives.push({ target: w[0]!, on: sorted, bounce, line });
+  if (all.some((d) => d.target === w[0])) return say("warning", `${w[0]} is already driven: passed over`);
+  all.push({ target: w[0]!, on: sorted, bounce, line });
 }
 function readShow(doc: Doc, line: number, w: string[], notes: string[], say: Say): void {
   const { show } = doc, unitOf = (ref: string) => UNIT[doc.elements.find((e) => e.ref === ref)?.kind ?? "SW"];
@@ -297,6 +300,7 @@ function checkMoving(doc: Doc): void {
     if (d.bounce && !sw) return "only a switch bounces";
     return sw || (p && p.kind !== "input" && p.kind !== "power") || (doc.ports.has(d.target) && d.target !== GND && !doc.power.has(d.target)) ? null : `${d.target} is no switch, output pin or port`;
   });
+  doc.frees = keep(doc.frees, (d) => (pin(d.target)?.kind === "output" ? null : `${d.target} is no output pin: only those are let go by free`));
   const { at } = doc.show, which = doc.show.zooms.findIndex((z) => z.name === at?.name), zoomed = at?.name ? doc.show.zooms[which] : undefined;
   if (at) doc.show.at = keep([at], () => (at.name && !zoomed ? `there is no zoom "${at.name}"` : zoomed && (at.t < zoomed.from || at.t > zoomed.to) ? "this time is not in that zoom" : doc.drives.length && at.t > endOf(doc) ? "this time is after the end" : null))[0] ?? null;
   if (doc.show.at && zoomed) doc.show.at.zoom = which;

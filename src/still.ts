@@ -2,7 +2,7 @@ import { layout, textWidth } from "./layout.ts";
 import { assumedOf, momentOf, readersOf, resultsOf, startOf, timeText, wavesOf, windowOf } from "./moving.ts";
 import { parse, type Diagnostic } from "./parse.ts";
 import { esc, frame, picture, type RenderOptions } from "./render.ts";
-import { endOf, floating, simulate } from "./sim.ts";
+import { doubts, endOf, simulate } from "./sim.ts";
 import { styles } from "./theme.ts";
 import { wordsOf } from "./words.ts";
 import "./languages.ts";
@@ -25,7 +25,7 @@ export function still(source: string, options: RenderOptions = {}): { svg: strin
   if (!l) return { svg: null, diagnostics };
   let run;
   try { run = simulate(doc); } catch (e) { return { svg: null, diagnostics: [...diagnostics, { line: 0, severity: "error", message: (e as Error).message }] }; }
-  for (const net of floating(doc)) diagnostics.push({ line: 0, severity: "warning", message: `nothing holds ${net} while the switches and open drains are off: its voltage then is not to be relied on` });
+  diagnostics.push(...doubts(doc));
   const L = wordsOf(doc), t = Math.min(startOf(doc), endOf(doc) * (1 - 1e-9)), W = Math.max(640, l.bounds.w), m = 24, out: string[] = [];
   out.push(`<g transform="translate(${(W - l.bounds.w) / 2 - l.bounds.x} ${-l.bounds.y})">\n${picture(doc, l, options, momentOf(doc, l, run, t))}\n</g>`);
   let y = l.bounds.h + 4;

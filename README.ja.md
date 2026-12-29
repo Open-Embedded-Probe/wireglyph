@@ -104,8 +104,9 @@ pin MCU.IN  BTN  input
 | `SW1 on 5m..25m 30m..40m` | その間だけオン |
 | `MCU.SCL on 3u..4u every 2u times 10` | くり返し |
 | `SW1 on 5m..25m bounce` | 接点がはね返る（スイッチだけ） |
+| `FLASH.DO free 0..10u` | `output` が線を離している時間。`on` とは別の行に書きます |
 
-「オン」は、スイッチなら閉じること、`open-drain` なら GND へ引くこと、`output` と `port` なら High です。
+「オン」は、スイッチなら閉じること、`open-drain` なら GND へ引くこと、`output` と `port` なら High です。1 本の線で 2 つの `output` が同時に High と Low を出すと、警告が出ます。
 
 ## 見せ方 `@show`
 
@@ -113,7 +114,7 @@ pin MCU.IN  BTN  input
 |---|---|
 | `slider R1 1k..100k` | 値を変えるつまみ。`slider R1 R2 1k..100k` なら一緒に動きます |
 | `toggle C1` | 部品の有無を切り替えます |
-| `wave BTN R1 MCU.SDA` | 波形。線は電圧、部品は電流、端子は読んだ High と Low。ないときは全部の線 |
+| `wave BTN R1 MCU.SDA` | 波形。線は電圧、部品は電流、端子は読んだ High と Low。ないときは全部の線。端子を書かないと、入力の読みは全部出ます |
 | `zoom 4m..8m "押した所"` | 時間の一部を大きく見るボタン |
 | `at 26m "離した所"` | 最初に見せる時刻。名前は `zoom` のもの |
 | `note "説明"` | 説明の文 |

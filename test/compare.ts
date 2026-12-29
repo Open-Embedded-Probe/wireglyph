@@ -19,8 +19,8 @@ function netlist(doc: Doc, values: Map<string, number>, out: Set<string>): Netli
   const end = endOf(doc), vdd = vddOf(doc), lines: string[] = [], models: string[] = [], asked: Netlist["asked"] = [];
   const nets = [...new Set([...doc.elements.flatMap((e) => e.nets), ...doc.pins.map((p) => p.net), ...doc.ports])].filter((n) => n !== GND);
   const N = (net: string) => (net === GND ? "0" : `n${nets.indexOf(net)}`);
-  const source = (name: string, high: number) => {
-    const d = doc.drives.find((d) => d.target === name), points: [number, number][] = [[0, 0]];
+  const source = (name: string, high: number, all = doc.drives) => {
+    const d = all.find((d) => d.target === name), points: [number, number][] = [[0, 0]];
     for (const [t, on] of d ? changes(d).filter((c) => c[0] < end) : []) {
       const was = points.at(-1)![1], now = on ? high : 0;
       if (t <= 0) points[0] = [0, now]; else if (now !== was) points.push([t, was], [t + end * 1e-7, now]);
@@ -51,7 +51,11 @@ function netlist(doc: Doc, values: Map<string, number>, out: Set<string>): Netli
   doc.elements.forEach((e, k) => { if (!out.has(e.ref)) element(e, k); });
   doc.pins.forEach((p, i) => {
     const k = `p${i}`, ohms = p.ohms ?? MODEL.pinOhms;
-    if (p.kind === "output") lines.push(`V${k} o${k} 0 ${source(pinId(p), p.volts ?? vdd)}`, `R${k} o${k} ${N(p.net)} ${ohms}`);
+    if (p.kind === "output") {
+      const frees = doc.frees.some((d) => d.target === pinId(p));
+      lines.push(`V${k} o${k} 0 ${source(pinId(p), p.volts ?? vdd)}`, `R${k} o${k} ${frees ? `r${k}` : N(p.net)} ${ohms}`);
+      if (frees) { lines.push(`Vf${k} f${k} 0 ${source(pinId(p), 1, doc.frees)}`, `S${k} r${k} ${N(p.net)} 0 f${k} SF`); models.push(".model SF SW(VT=-0.5 VH=0 RON=1u ROFF=1e12)"); }
+    }
     if (p.kind === "open-drain") { lines.push(`V${k} o${k} 0 ${source(pinId(p), 1)}`, `S${k} ${N(p.net)} 0 o${k} 0 SW${k}`); models.push(`.model SW${k} SW(VT=0.5 VH=0 RON=${ohms} ROFF=1e12)`); }
   });
   models.push(".model DB D(IS=1e-12 N=1)");

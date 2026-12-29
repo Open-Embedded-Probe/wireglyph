@@ -5,7 +5,7 @@ import { parse } from "../src/parse.ts";
 import { readFileSync } from "node:fs";
 import { layout } from "../src/layout.ts";
 import { momentOf, readersOf } from "../src/moving.ts";
-import { floating, pinId, simulate } from "../src/sim.ts";
+import { doubts, floating, pinId, simulate } from "../src/sim.ts";
 import { still } from "../src/still.ts";
 import "../src/languages.ts";
 
@@ -84,7 +84,7 @@ test("a net that nothing holds is named", () => {
 });
 
 test("an input stays as it was between its two thresholds", () => {
-  const r = { t: [0, 1, 2, 3, 4], v: new Map([["A", [3.3, 1.5, 0.5, 2, 3]]]), i: new Map(), end: 4, vdd: 3.3, highs: new Map([["A", 3.3]]), drives: new Map() };
+  const r = { t: [0, 1, 2, 3, 4], v: new Map([["A", [3.3, 1.5, 0.5, 2, 3]]]), i: new Map(), end: 4, vdd: 3.3, highs: new Map([["A", 3.3]]), drives: new Map(), frees: new Map() };
   assert.deepEqual(reads(r, "A").map((e) => e[1]), [true, false, true]);
 });
 
@@ -98,7 +98,7 @@ test("an open drain reads too, where it is asked for", () => {
   const text = readFileSync("examples/i2c-bus.glyph", "utf8"), with_ = text.replace("wave SDA SCL", "wave SDA SCL MCU.SDA\n  measure falls MCU.SDA").replace(/@text en[^]*/, "");
   const doc = parse(with_);
   assert.deepEqual(doc.diagnostics, []);
-  assert.deepEqual([readersOf(parse(text)).map(pinId), readersOf(doc).map(pinId)], [["SENSOR.SCL"], ["MCU.SDA", "SENSOR.SCL"]]);
+  assert.deepEqual([readersOf(parse(text)).map(pinId), readersOf(doc).map(pinId)], [["SENSOR.SCL"], ["MCU.SDA"]]);
   assert.match(still(with_).svg!, /MCU\.SDA の読み/);
   // Low from 2, 5.8 and 13.3 us on; the short spike before the reply is too low to be read
   assert.equal(measure(doc, simulate(doc), doc.show.measures.find((m) => m.what === "falls")!), 3);
@@ -176,7 +176,7 @@ test("the current through an element beside another is drawn round, along its ow
 test("a pin held at a supply or ground reads that, without a wave of its own unless asked for", () => {
   const base = "power V 3.3\nR1 V A 1k\nSW1 A GND\npin U.A A input\npin U.L GND input\npin U.H V input\npin U.V V power\n@drive\ntime 2m\nSW1 on 1m..2m", { doc, r } = run(base);
   assert.deepEqual([reads(r, "GND"), reads(r, "V")], [[[0, false]], [[0, true]]]);
-  assert.deepEqual([readersOf(doc), readersOf(parse(base + "\n@show\nwave U.L"))].map((ps) => ps.map(pinId)), [["U.A"], ["U.A", "U.L"]]);
+  assert.deepEqual([readersOf(doc), readersOf(parse(base + "\n@show\nwave U.L"))].map((ps) => ps.map(pinId)), [["U.A"], ["U.L"]]);
   assert.match(momentOf(doc, layout(doc, true).layout!, r, 5e-4).live.join(), />Low<.*>High</);
   assert.deepEqual(parse(base + "\n@show\nwave U.V").diagnostics.length, 1);
 });
@@ -195,4 +195,23 @@ test("a net's voltage is followed where it bends: a diode that lets go of a coil
   for (const t of [26e-3, 27e-3, 27.5e-3, 27.8e-3]) near(valueAt(r, r.v.get("COIL")!, t), 5 + 1.752 * 0.02585 * Math.log(1 + i(t) / 2.52e-9), 0.01, `${t}`);
   const gate = parse(readFileSync("examples/high-side.glyph", "utf8")), g = simulate(gate), y = g.v.get("LOAD")!;
   for (let k = 1; k < y.length; k++) if (g.t[k]! > 1.01e-4) assert.ok(Math.abs(y[k]! - y[k - 1]!) < 1.5, `a step of ${y[k]! - y[k - 1]!} V at ${g.t[k]}`);
+});
+
+test("an output that lets go: another drives the line, or the pull-up has it; both at once are told", () => {
+  const text = (free: string) => `power V 3.3\nR1 V M 10k\nC1 M GND 30p\npin A.DO M output\npin B.DO M output\npin U.IN M input\n@drive\ntime 10u\nA.DO on 2u..3u\nA.DO free 4u..10u\nB.DO on 7u..8u\nB.DO free ${free}\n`;
+  const { doc, r } = run(text("0..6u 9u..10u")), at = (t: number) => valueAt(r, r.v.get("M")!, t);
+  for (const [t, v] of [[1, 0.016], [2.5, 3.3], [3.5, 0.016], [5.9, 3.3], [6.5, 0.016], [7.5, 3.3], [8.5, 0.016]] as const) near(at(t * 1e-6), v, 0.01, `${t}`);
+  assert.deepEqual(doubts(doc), []);
+  const now = (t: number) => { const m = momentOf(doc, layout(doc, true).layout!, r, t); return [[...m.loose], (m.live.join().match(/>let go</g) ?? []).length]; };
+  assert.deepEqual([now(1e-6), now(5e-6), now(7.5e-6)], [[["B.DO"], 1], [["A.DO", "B.DO"], 2], [["A.DO"], 1]]);
+  // High against Low, but not Low against Low
+  assert.deepEqual(doubts(parse(text("0..1u"))).map((d) => d.message), ["A.DO and B.DO drive M against each other at 2 µs: one of them has to let go (free)"]);
+  // without its pull-up nothing holds the line
+  assert.match(doubts(parse(text("0..6u 9u..10u").replace("R1 V M 10k\n", "")))[0]!.message, /^nothing holds M /);
+  assert.match(parse("pin U.X A input\nR1 A GND 1k\n@drive\nU.X free 1u..2u").diagnostics[0]!.message, /no output pin/);
+});
+
+test("pins named after wave are the only ones whose readings are shown", () => {
+  const text = "pin U.A A output\npin W.A A input\npin W.B B input\nR1 A B 1k\n@drive\nU.A on 1u..2u\n@show\n";
+  assert.deepEqual([text, text + "wave A", text + "wave A W.B"].map((t) => readersOf(parse(t)).map(pinId)), [["W.A", "W.B"], ["W.A", "W.B"], ["W.B"]]);
 });

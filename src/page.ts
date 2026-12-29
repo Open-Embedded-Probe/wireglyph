@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { layout } from "./layout.ts";
 import { parse, type Diagnostic } from "./parse.ts";
 import { esc, frame, picture, type RenderOptions } from "./render.ts";
-import { floating, simulate } from "./sim.ts";
+import { doubts, simulate } from "./sim.ts";
 import { pageStyles } from "./theme.ts";
 import { WORDS } from "./words.ts";
 import "./languages.ts";
@@ -23,7 +23,7 @@ export function page(source: string, options: RenderOptions = {}): { svg: string
   const { layout: l, diagnostics } = layout(doc, true);
   if (!l) return { svg: null, diagnostics: [...doc.diagnostics, ...diagnostics] };
   try { simulate(doc); } catch (e) { return stop((e as Error).message); }
-  for (const net of floating(doc)) diagnostics.push({ line: 0, severity: "warning", message: `nothing holds ${net} while the switches and open drains are off: its voltage then is not to be relied on` });
+  diagnostics.push(...doubts(doc));
   const script = readFileSync(new URL("../player.js", import.meta.url), "utf8");
   const data = JSON.stringify({ source, options, words: Object.fromEntries([...new Set([...doc.langs, doc.lang])].map((k) => [k, WORDS[k]])) }).replaceAll("<", "\\u003c");
   const html = `<!DOCTYPE html>

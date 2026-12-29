@@ -1,7 +1,9 @@
 title SPI に部品を 2 つ
 power VDD 3.3
-R1  VDD CS1  10k  "起動中も High に保つ"
-R2  VDD CS2  10k  "起動中も High に保つ"
+R1  VDD CS1   10k  "起動中も High に保つ"
+R2  VDD CS2   10k  "起動中も High に保つ"
+R3  VDD MISO  10k  "返事がない間も High に保つ"
+C1  MISO GND  30p  assumed "配線の容量"
 pin MCU.CS1    CS1   output
 pin MCU.CS2    CS2   output
 pin MCU.SCK    SCK   output
@@ -16,6 +18,28 @@ pin SD.CLK     SCK   input
 pin SD.DI      MOSI  input
 pin SD.DO      MISO  output
 
+@drive
+  time 23u
+  MCU.CS1 on 0..1u 10.5u..23u
+  MCU.CS2 on 0..12u 21.5u..23u
+  MCU.SCK on 2.5u..3u 13.5u..14u every 1u times 8
+  MCU.MOSI on 1u..21.5u
+  FLASH.DO on 2u..3u 4u..5u 7u..8u 9u..10u
+  FLASH.DO free 0..1u 10.5u..23u
+  SD.DO on 20u..21u
+  SD.DO free 0..12u 21.5u..23u
+
+@show
+  slider R3 1k..100k
+  slider C1 10p..200p
+  wave MISO MCU.MISO
+  zoom 0.5u..11.5u "FLASH と話す"
+  zoom 11.5u..22.5u "SD と話す"
+  at 4.3u
+  note "SCK、MOSI、MISO は 2 つの部品で共通です。どちらと話すかは、CS1 と CS2 のどちらを Low にするかで決めます。"
+  note "返事の線 MISO を使えるのは、選ばれた部品だけです。もう片方は線を離しています。両方が同時に出すと、High と Low がぶつかって大きな電流が流れます。"
+  note "ここでは返事の 1 バイトだけを見ています。FLASH は 0xA5、SD は 0x01 を返しています（どちらも一例）。"
+
 @style
   lang ja
 
@@ -23,3 +47,10 @@ pin SD.DO      MISO  output
   title Two parts on one SPI bus
   R1 "keeps it High while starting up"
   R2 "keeps it High while starting up"
+  R3 "keeps it High without a reply"
+  C1 "capacitance of the wiring"
+  zoom "talking to FLASH"
+  zoom "talking to SD"
+  note "Both parts share SCK, MOSI and MISO. Which of them is talked to is chosen by taking CS1 or CS2 Low."
+  note "Only the part that is selected may use the reply line, MISO. The other lets go of it. If both drove it at once, High and Low would meet and a large current would flow."
+  note "Only one byte of a reply is shown for each: 0xA5 from FLASH and 0x01 from SD (both are examples)."

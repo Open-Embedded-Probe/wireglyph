@@ -34,12 +34,12 @@
 <text x="0" y="40" text-anchor="middle"><tspan class="id">VDD</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
 <path class="s" d="M-11 270H11M-7 275H7M-3 280H3"/>
 <g id="R1"><title>R1</title>
-  <g transform="translate(0 115)"><path class="s" d="M0 -30L9 -25L-9 -15L9 -5L-9 5L9 15L-9 25L0 30"/></g>
+  <g transform="translate(0 115)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
   <text class="id" x="20" y="111" text-anchor="start">R1</text>
   <text class="v" x="20" y="130" text-anchor="start">10 kΩ</text>
 </g>
 <g id="R2"><title>R2</title>
-  <g transform="translate(0 225)"><path class="s" d="M0 -30L9 -25L-9 -15L9 -5L-9 5L9 15L-9 25L0 30"/></g>
+  <g transform="translate(0 225)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
   <text class="id" x="20" y="221" text-anchor="start">R2</text>
   <text class="v" x="20" y="240" text-anchor="start">10 kΩ</text>
   <text class="n" x="20" y="259" text-anchor="start">サーミスター</text>

@@ -26,11 +26,11 @@
 </g>
 <path class="s" d="M189 270H211M193 275H207M197 280H203"/>
 <g id="R1"><title>R1</title>
-  <g transform="translate(100 180) rotate(-90)"><path class="s" d="M0 -30L9 -25L-9 -15L9 -5L-9 5L9 15L-9 25L0 30"/></g>
+  <g transform="translate(100 180) rotate(-90)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
   <text x="100" y="160" text-anchor="middle"><tspan class="id">R1</tspan><tspan class="v" dx="6">330 Ω</tspan></text>
 </g>
 <g id="LED1"><title>LED1</title>
-  <g transform="translate(200 225)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-11 9H11"/><path class="s" d="M-15 -3L-25 4M-15 6L-25 13"/><path class="si" d="M-28 6l7 -.8l-3.7 -5.3zM-28 15l7 -.8l-3.7 -5.3z"/></g>
+  <g transform="translate(200 225)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-11 9H11"/><path class="w" d="M0 -9V9"/><path class="s" d="M-15 -3L-25 4M-15 6L-25 13"/><path class="si" d="M-28 6l7 -.8l-3.7 -5.3zM-28 15l7 -.8l-3.7 -5.3z"/></g>
   <text class="id" x="158" y="221" text-anchor="end">LED1</text>
   <text class="v" x="158" y="240" text-anchor="end">Vf 2 V (20 mA)</text>
   <text class="n" x="158" y="259" text-anchor="end">最大 30 mA</text>

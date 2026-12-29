@@ -59,34 +59,34 @@
 <path class="s" d="M429 360H451M433 365H447M437 370H443"/>
 <path class="s" d="M689 360H711M693 365H707M697 370H703"/>
 <g id="R1"><title>R1</title>
-  <g transform="translate(180 225)"><path class="s" d="M0 -30L9 -25L-9 -15L9 -5L-9 5L9 15L-9 25L0 30"/></g>
+  <g transform="translate(180 225)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
   <text class="id" x="200" y="221" text-anchor="start">R1</text>
   <text class="v" x="200" y="240" text-anchor="start">220 Ω</text>
 </g>
 <g id="LED1"><title>LED1</title>
-  <g transform="translate(180 315)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-11 9H11"/><path class="s" d="M-15 -3L-25 4M-15 6L-25 13"/><path class="si" d="M-28 6l7 -.8l-3.7 -5.3zM-28 15l7 -.8l-3.7 -5.3z"/></g>
+  <g transform="translate(180 315)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-11 9H11"/><path class="w" d="M0 -9V9"/><path class="s" d="M-15 -3L-25 4M-15 6L-25 13"/><path class="si" d="M-28 6l7 -.8l-3.7 -5.3zM-28 15l7 -.8l-3.7 -5.3z"/></g>
   <text class="id" x="138" y="311" text-anchor="end">LED1</text>
   <text class="v" x="138" y="330" text-anchor="end">Vf 2 V (20 mA)</text>
   <text class="n" x="138" y="349" text-anchor="end">max 30 mA</text>
 </g>
 <g id="R2"><title>R2</title>
-  <g transform="translate(440 225)"><path class="s" d="M0 -30L9 -25L-9 -15L9 -5L-9 5L9 15L-9 25L0 30"/></g>
+  <g transform="translate(440 225)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
   <text class="id" x="460" y="221" text-anchor="start">R2</text>
   <text class="v" x="460" y="240" text-anchor="start">220 Ω</text>
 </g>
 <g id="LED2"><title>LED2</title>
-  <g transform="translate(440 315)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-11 9H11"/><path class="s" d="M-15 -3L-25 4M-15 6L-25 13"/><path class="si" d="M-28 6l7 -.8l-3.7 -5.3zM-28 15l7 -.8l-3.7 -5.3z"/></g>
+  <g transform="translate(440 315)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-11 9H11"/><path class="w" d="M0 -9V9"/><path class="s" d="M-15 -3L-25 4M-15 6L-25 13"/><path class="si" d="M-28 6l7 -.8l-3.7 -5.3zM-28 15l7 -.8l-3.7 -5.3z"/></g>
   <text class="id" x="398" y="311" text-anchor="end">LED2</text>
   <text class="v" x="398" y="330" text-anchor="end">Vf 2 V (20 mA)</text>
   <text class="n" x="398" y="349" text-anchor="end">max 30 mA</text>
 </g>
 <g id="R3"><title>R3</title>
-  <g transform="translate(700 225)"><path class="s" d="M0 -30L9 -25L-9 -15L9 -5L-9 5L9 15L-9 25L0 30"/></g>
+  <g transform="translate(700 225)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
   <text class="id" x="720" y="221" text-anchor="start">R3</text>
   <text class="v" x="720" y="240" text-anchor="start">220 Ω</text>
 </g>
 <g id="LED3"><title>LED3</title>
-  <g transform="translate(700 315)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-11 9H11"/><path class="s" d="M-15 -3L-25 4M-15 6L-25 13"/><path class="si" d="M-28 6l7 -.8l-3.7 -5.3zM-28 15l7 -.8l-3.7 -5.3z"/></g>
+  <g transform="translate(700 315)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-11 9H11"/><path class="w" d="M0 -9V9"/><path class="s" d="M-15 -3L-25 4M-15 6L-25 13"/><path class="si" d="M-28 6l7 -.8l-3.7 -5.3zM-28 15l7 -.8l-3.7 -5.3z"/></g>
   <text class="id" x="658" y="311" text-anchor="end">LED3</text>
   <text class="v" x="658" y="330" text-anchor="end">Vf 2 V (20 mA)</text>
   <text class="n" x="658" y="349" text-anchor="end">max 30 mA</text>

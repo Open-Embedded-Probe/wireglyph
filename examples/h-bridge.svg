@@ -50,22 +50,22 @@
 <text x="550" y="10" text-anchor="middle"><tspan class="id">VM</tspan><tspan class="v" dx="6">5 V</tspan></text>
 <path class="s" d="M539 340H561M543 345H557M547 350H553"/>
 <g id="M1"><title>M1</title>
-  <g transform="translate(140 110) scale(1 -1)"><circle class="env" cx="-8" cy="0" r="21"/><path class="w" d="M-30 0H-17"/><path class="s" d="M-17 -13V13M-11 -17V-7M-11 -4V4M-11 7V17M-11 -12H0V-30M-11 12H0V30M0 12V0H-11"/><path class="si" d="M-1 0L-8 -4V4Z"/></g>
+  <g transform="translate(140 110) scale(1 -1)"><path class="w" d="M-30 0H-17"/><path class="s" d="M-17 -13V13M-11 -17V-7M-11 -4V4M-11 7V17M-11 -12H0V-30M-11 12H0V30M0 12V0H-11"/><path class="si" d="M-1 0L-8 -4V4Z"/></g>
   <text class="id" x="156" y="106" text-anchor="start">M1</text>
   <text class="v" x="156" y="125" text-anchor="start">Vth 1.5 V 50 mΩ</text>
 </g>
 <g id="M2"><title>M2</title>
-  <g transform="translate(140 250)"><circle class="env" cx="-8" cy="0" r="21"/><path class="w" d="M-30 0H-17"/><path class="s" d="M-17 -13V13M-11 -17V-7M-11 -4V4M-11 7V17M-11 -12H0V-30M-11 12H0V30M0 12V0H-11"/><path class="si" d="M-10.5 0L-3.5 -4V4Z"/></g>
+  <g transform="translate(140 250)"><path class="w" d="M-30 0H-17"/><path class="s" d="M-17 -13V13M-11 -17V-7M-11 -4V4M-11 7V17M-11 -12H0V-30M-11 12H0V30M0 12V0H-11"/><path class="si" d="M-10.5 0L-3.5 -4V4Z"/></g>
   <text class="id" x="156" y="246" text-anchor="start">M2</text>
   <text class="v" x="156" y="265" text-anchor="start">Vth 1.5 V 50 mΩ</text>
 </g>
 <g id="M3"><title>M3</title>
-  <g transform="translate(550 110) scale(-1 -1)"><circle class="env" cx="-8" cy="0" r="21"/><path class="w" d="M-30 0H-17"/><path class="s" d="M-17 -13V13M-11 -17V-7M-11 -4V4M-11 7V17M-11 -12H0V-30M-11 12H0V30M0 12V0H-11"/><path class="si" d="M-1 0L-8 -4V4Z"/></g>
+  <g transform="translate(550 110) scale(-1 -1)"><path class="w" d="M-30 0H-17"/><path class="s" d="M-17 -13V13M-11 -17V-7M-11 -4V4M-11 7V17M-11 -12H0V-30M-11 12H0V30M0 12V0H-11"/><path class="si" d="M-1 0L-8 -4V4Z"/></g>
   <text class="id" x="534" y="106" text-anchor="end">M3</text>
   <text class="v" x="534" y="125" text-anchor="end">Vth 1.5 V 50 mΩ</text>
 </g>
 <g id="M4"><title>M4</title>
-  <g transform="translate(550 250) scale(-1 1)"><circle class="env" cx="-8" cy="0" r="21"/><path class="w" d="M-30 0H-17"/><path class="s" d="M-17 -13V13M-11 -17V-7M-11 -4V4M-11 7V17M-11 -12H0V-30M-11 12H0V30M0 12V0H-11"/><path class="si" d="M-10.5 0L-3.5 -4V4Z"/></g>
+  <g transform="translate(550 250) scale(-1 1)"><path class="w" d="M-30 0H-17"/><path class="s" d="M-17 -13V13M-11 -17V-7M-11 -4V4M-11 7V17M-11 -12H0V-30M-11 12H0V30M0 12V0H-11"/><path class="si" d="M-10.5 0L-3.5 -4V4Z"/></g>
   <text class="id" x="534" y="246" text-anchor="end">M4</text>
   <text class="v" x="534" y="265" text-anchor="end">Vth 1.5 V 50 mΩ</text>
 </g>

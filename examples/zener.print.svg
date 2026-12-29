@@ -45,12 +45,12 @@
 </g>
 <path class="s" d="M249 270H271M253 275H267M257 280H263"/>
 <g id="R1"><title>R1</title>
-  <g transform="translate(120 180) rotate(-90)"><path class="s" d="M0 -30L9 -25L-9 -15L9 -5L-9 5L9 15L-9 25L0 30"/></g>
+  <g transform="translate(120 180) rotate(-90)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
   <text x="120" y="160" text-anchor="middle"><tspan class="id">R1</tspan><tspan class="v" dx="6">4.7 kΩ</tspan></text>
   <text class="n" x="120" y="210" text-anchor="middle">最大 250 mW</text>
 </g>
 <g id="D1"><title>D1</title>
-  <g transform="translate(260 225) scale(1 -1)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-15 14L-11 9H11L15 4"/></g>
+  <g transform="translate(260 225) scale(1 -1)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-11 9H11V3"/><path class="w" d="M0 -9V9"/></g>
   <text class="id" x="280" y="221" text-anchor="start">D1</text>
   <text class="v" x="280" y="240" text-anchor="start">Vz 3.3 V</text>
   <text class="n" x="280" y="259" text-anchor="start">最大 500 mW</text>

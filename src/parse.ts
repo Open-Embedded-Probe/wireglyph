@@ -59,7 +59,7 @@ const PREFIX: Kind[] = ["LOAD", "LED", "SW", "VR", "R", "C", "L", "D", "Q", "M"]
 const PINS: PinKind[] = ["open-drain", "output", "input", "analog", "power"];
 /** The bits of an analog pin that does not say. */
 const BITS = 12;
-const STYLE = { symbols: ["ansi", "iec"], lang: LANGS, theme: THEMES } as const;
+const STYLE = { symbols: ["iec", "ansi"], lang: LANGS, theme: THEMES } as const;
 const NAME = /^[\p{L}_][\p{L}\p{N}_+-]*$/u;
 
 type Token = { text: string; quoted: boolean };

@@ -50,7 +50,7 @@
 <path class="s" d="M88 50H112"/>
 <text x="100" y="40" text-anchor="middle"><tspan class="id">VDD</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
 <g id="M1"><title>M1</title>
-  <g transform="translate(290 180) scale(1 -1)"><circle class="env" cx="-8" cy="0" r="21"/><path class="w" d="M-30 0H-17"/><path class="s" d="M-17 -13V13M-11 -17V-7M-11 -4V4M-11 7V17M-11 -12H0V-30M-11 12H0V30M0 12V0H-11"/><path class="si" d="M-1 0L-8 -4V4Z"/></g>
+  <g transform="translate(290 180) scale(1 -1)"><path class="w" d="M-30 0H-17"/><path class="s" d="M-17 -13V13M-11 -17V-7M-11 -4V4M-11 7V17M-11 -12H0V-30M-11 12H0V30M0 12V0H-11"/><path class="si" d="M-1 0L-8 -4V4Z"/></g>
   <text class="id" x="306" y="176" text-anchor="start">M1</text>
   <text class="v" x="306" y="195" text-anchor="start">Vth 1 V 100 mΩ</text>
 </g>
@@ -67,7 +67,7 @@
   <text class="v" x="484" y="330" text-anchor="start">100 nF</text>
 </g>
 <g id="R1"><title>R1</title>
-  <g transform="translate(100 115)"><path class="s" d="M0 -30L9 -25L-9 -15L9 -5L-9 5L9 15L-9 25L0 30"/></g>
+  <g transform="translate(100 115)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
   <text class="id" x="120" y="101" text-anchor="start">R1</text>
   <text class="v" x="120" y="120" text-anchor="start">100 kΩ</text>
   <text class="n" x="120" y="139" text-anchor="start">ふだんはオフに保つ</text>

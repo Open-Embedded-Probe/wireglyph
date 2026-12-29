@@ -25,7 +25,7 @@
 </g>
 <path class="s" d="M179 270H201M183 275H197M187 280H193"/>
 <g id="R1"><title>R1</title>
-  <g transform="translate(100 180) rotate(-90)"><path class="s" d="M0 -30L9 -25L-9 -15L9 -5L-9 5L9 15L-9 25L0 30"/></g>
+  <g transform="translate(100 180) rotate(-90)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
   <text x="100" y="160" text-anchor="middle"><tspan class="id">R1</tspan><tspan class="v" dx="6">1 kΩ</tspan></text>
 </g>
 <g id="C1"><title>C1</title>

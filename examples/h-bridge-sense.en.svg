@@ -78,22 +78,22 @@
 <path class="s" d="M359 440H381M363 445H377M367 450H373"/>
 <path class="s" d="M789 440H811M793 445H807M797 450H803"/>
 <g id="M1"><title>M1</title>
-  <g transform="translate(140 110) scale(1 -1)"><circle class="env" cx="-8" cy="0" r="21"/><path class="w" d="M-30 0H-17"/><path class="s" d="M-17 -13V13M-11 -17V-7M-11 -4V4M-11 7V17M-11 -12H0V-30M-11 12H0V30M0 12V0H-11"/><path class="si" d="M-1 0L-8 -4V4Z"/></g>
+  <g transform="translate(140 110) scale(1 -1)"><path class="w" d="M-30 0H-17"/><path class="s" d="M-17 -13V13M-11 -17V-7M-11 -4V4M-11 7V17M-11 -12H0V-30M-11 12H0V30M0 12V0H-11"/><path class="si" d="M-1 0L-8 -4V4Z"/></g>
   <text class="id" x="156" y="106" text-anchor="start">M1</text>
   <text class="v" x="156" y="125" text-anchor="start">Vth 1.5 V 50 mΩ</text>
 </g>
 <g id="M2"><title>M2</title>
-  <g transform="translate(140 250)"><circle class="env" cx="-8" cy="0" r="21"/><path class="w" d="M-30 0H-17"/><path class="s off" d="M-17 -13V13M-11 -17V-7M-11 -4V4M-11 7V17M-11 -12H0V-30M-11 12H0V30M0 12V0H-11"/><path class="si off" d="M-10.5 0L-3.5 -4V4Z"/></g>
+  <g transform="translate(140 250)"><path class="w" d="M-30 0H-17"/><path class="s off" d="M-17 -13V13M-11 -17V-7M-11 -4V4M-11 7V17M-11 -12H0V-30M-11 12H0V30M0 12V0H-11"/><path class="si off" d="M-10.5 0L-3.5 -4V4Z"/></g>
   <text class="id" x="156" y="246" text-anchor="start">M2</text>
   <text class="v" x="156" y="265" text-anchor="start">Vth 1.5 V 50 mΩ</text>
 </g>
 <g id="M3"><title>M3</title>
-  <g transform="translate(600 110) scale(-1 -1)"><circle class="env" cx="-8" cy="0" r="21"/><path class="w" d="M-30 0H-17"/><path class="s off" d="M-17 -13V13M-11 -17V-7M-11 -4V4M-11 7V17M-11 -12H0V-30M-11 12H0V30M0 12V0H-11"/><path class="si off" d="M-1 0L-8 -4V4Z"/></g>
+  <g transform="translate(600 110) scale(-1 -1)"><path class="w" d="M-30 0H-17"/><path class="s off" d="M-17 -13V13M-11 -17V-7M-11 -4V4M-11 7V17M-11 -12H0V-30M-11 12H0V30M0 12V0H-11"/><path class="si off" d="M-1 0L-8 -4V4Z"/></g>
   <text class="id" x="584" y="106" text-anchor="end">M3</text>
   <text class="v" x="584" y="125" text-anchor="end">Vth 1.5 V 50 mΩ</text>
 </g>
 <g id="M4"><title>M4</title>
-  <g transform="translate(600 250) scale(-1 1)"><circle class="env" cx="-8" cy="0" r="21"/><path class="w" d="M-30 0H-17"/><path class="s" d="M-17 -13V13M-11 -17V-7M-11 -4V4M-11 7V17M-11 -12H0V-30M-11 12H0V30M0 12V0H-11"/><path class="si" d="M-10.5 0L-3.5 -4V4Z"/></g>
+  <g transform="translate(600 250) scale(-1 1)"><path class="w" d="M-30 0H-17"/><path class="s" d="M-17 -13V13M-11 -17V-7M-11 -4V4M-11 7V17M-11 -12H0V-30M-11 12H0V30M0 12V0H-11"/><path class="si" d="M-10.5 0L-3.5 -4V4Z"/></g>
   <text class="id" x="584" y="246" text-anchor="end">M4</text>
   <text class="v" x="584" y="265" text-anchor="end">Vth 1.5 V 50 mΩ</text>
 </g>
@@ -104,11 +104,11 @@
   <text class="n" x="370" y="210" text-anchor="middle">motor</text>
 </g>
 <g id="R2"><title>R2</title>
-  <g transform="translate(690 350) rotate(-90)"><path class="s" d="M0 -30L9 -25L-9 -15L9 -5L-9 5L9 15L-9 25L0 30"/></g>
+  <g transform="translate(690 350) rotate(-90)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
   <text x="690" y="330" text-anchor="middle"><tspan class="id">R2</tspan><tspan class="v" dx="6">1 kΩ</tspan></text>
 </g>
 <g id="R1"><title>R1</title>
-  <g transform="translate(370 395)"><path class="s" d="M0 -30L9 -25L-9 -15L9 -5L-9 5L9 15L-9 25L0 30"/></g>
+  <g transform="translate(370 395)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
   <text class="id" x="390" y="391" text-anchor="start">R1</text>
   <text class="v" x="390" y="410" text-anchor="start">1 Ω</text>
   <text class="n" x="390" y="429" text-anchor="start">max 1 W</text>

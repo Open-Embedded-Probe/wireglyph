@@ -57,11 +57,11 @@
   <text x="110" y="160" text-anchor="middle"><tspan class="id">C1</tspan><tspan class="v" dx="6">1 µF</tspan></text>
 </g>
 <g id="D2"><title>D2</title>
-  <g transform="translate(300 180) rotate(-90)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-11 9H11"/></g>
+  <g transform="translate(300 180) rotate(-90)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-11 9H11"/><path class="w" d="M0 -9V9"/></g>
   <text class="id" x="300" y="160" text-anchor="middle">D2</text>
 </g>
 <g id="D1"><title>D1</title>
-  <g transform="translate(220 115)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-11 9H11"/></g>
+  <g transform="translate(220 115)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-11 9H11"/><path class="w" d="M0 -9V9"/></g>
   <text class="id" x="240" y="120" text-anchor="start">D1</text>
 </g>
 <g id="C2"><title>C2</title>
@@ -70,7 +70,7 @@
   <text class="v" x="434" y="240" text-anchor="start">1 µF</text>
 </g>
 <g id="R1"><title>R1</title>
-  <g transform="translate(560 225)"><path class="s" d="M0 -30L9 -25L-9 -15L9 -5L-9 5L9 15L-9 25L0 30"/></g>
+  <g transform="translate(560 225)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
   <text class="id" x="580" y="221" text-anchor="start">R1</text>
   <text class="v" x="580" y="240" text-anchor="start">10 kΩ</text>
   <text class="n" x="580" y="259" text-anchor="start">what uses it</text>

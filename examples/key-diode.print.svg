@@ -90,46 +90,46 @@
 <path class="s" d="M578 50H602"/>
 <text x="590" y="40" text-anchor="middle"><tspan class="id">VDD</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
 <g id="R1"><title>R1</title>
-  <g transform="translate(320 105)"><path class="s" d="M0 -30L9 -25L-9 -15L9 -5L-9 5L9 15L-9 25L0 30"/></g>
+  <g transform="translate(320 105)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
   <text class="id" x="340" y="101" text-anchor="start">R1</text>
   <text class="v" x="340" y="120" text-anchor="start">10 kΩ</text>
 </g>
 <g id="R2"><title>R2</title>
-  <g transform="translate(590 105)"><path class="s" d="M0 -30L9 -25L-9 -15L9 -5L-9 5L9 15L-9 25L0 30"/></g>
+  <g transform="translate(590 105)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
   <text class="id" x="610" y="101" text-anchor="start">R2</text>
   <text class="v" x="610" y="120" text-anchor="start">10 kΩ</text>
 </g>
 <g id="SW1"><title>SW1</title>
-  <g transform="translate(140 240) rotate(-90)"><path class="w" d="M0 -30V-18M0 18V30"/><path class="s" d="M-4 -20V20M-4 0H-18M-18 -8V8"/><circle class="s" cy="-14" r="4"/><circle class="s" cy="14" r="4"/></g>
+  <g transform="translate(140 240) rotate(-90)"><path class="w" d="M0 -30V-13M0 13V30"/><path class="s" d="M0 13V-13"/><path class="a as" d="M0 0H-22"/><path class="s" d="M-23 -7H-28V7H-23M-28 0H-23"/></g>
   <text class="id" x="140" y="220" text-anchor="middle">SW1</text>
 </g>
 <g id="D1"><title>D1</title>
-  <g transform="translate(260 240) rotate(-90) scale(1 -1)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-11 9H11"/></g>
+  <g transform="translate(260 240) rotate(-90) scale(1 -1)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-11 9H11"/><path class="w" d="M0 -9V9"/></g>
   <text class="id" x="260" y="220" text-anchor="middle">D1</text>
 </g>
 <g id="SW2"><title>SW2</title>
-  <g transform="translate(410 240) rotate(-90)"><path class="w" d="M0 -30V-18M0 18V30"/><path class="s" d="M-4 -20V20M-4 0H-18M-18 -8V8"/><circle class="s" cy="-14" r="4"/><circle class="s" cy="14" r="4"/></g>
+  <g transform="translate(410 240) rotate(-90)"><path class="w" d="M0 -30V-13M0 13V30"/><path class="s" d="M0 13V-13"/><path class="a as" d="M0 0H-22"/><path class="s" d="M-23 -7H-28V7H-23M-28 0H-23"/></g>
   <text class="id" x="410" y="220" text-anchor="middle">SW2</text>
 </g>
 <g id="D2"><title>D2</title>
-  <g transform="translate(530 240) rotate(-90) scale(1 -1)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-11 9H11"/></g>
+  <g transform="translate(530 240) rotate(-90) scale(1 -1)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-11 9H11"/><path class="w" d="M0 -9V9"/></g>
   <text class="id" x="530" y="220" text-anchor="middle">D2</text>
 </g>
 <g id="SW3"><title>SW3</title>
-  <g transform="translate(140 390) rotate(-90)"><path class="w" d="M0 -30V-18M0 18V30"/><path class="s" d="M-4 -20V20M-4 0H-18M-18 -8V8"/><circle class="s" cy="-14" r="4"/><circle class="s" cy="14" r="4"/></g>
+  <g transform="translate(140 390) rotate(-90)"><path class="w" d="M0 -30V-13M0 13V30"/><path class="s" d="M0 13V-13"/><path class="a as" d="M0 0H-22"/><path class="s" d="M-23 -7H-28V7H-23M-28 0H-23"/></g>
   <text class="id" x="140" y="370" text-anchor="middle">SW3</text>
 </g>
 <g id="D3"><title>D3</title>
-  <g transform="translate(260 390) rotate(-90) scale(1 -1)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-11 9H11"/></g>
+  <g transform="translate(260 390) rotate(-90) scale(1 -1)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-11 9H11"/><path class="w" d="M0 -9V9"/></g>
   <text class="id" x="260" y="370" text-anchor="middle">D3</text>
 </g>
 <g id="SW4"><title>SW4</title>
-  <g transform="translate(410 390) rotate(-90)"><path class="w" d="M0 -30V-18M0 18V30"/><path class="s" d="M-14 -20V20M-14 0H-28M-28 -8V8"/><circle class="s" cy="-14" r="4"/><circle class="s" cy="14" r="4"/></g>
+  <g transform="translate(410 390) rotate(-90)"><path class="w" d="M0 -30V-13M0 13V30"/><path class="s" d="M0 13L-12 -13"/><path class="a as" d="M-6 0H-22"/><path class="s" d="M-23 -7H-28V7H-23M-28 0H-23"/></g>
   <text class="id" x="410" y="370" text-anchor="middle">SW4</text>
   <text class="n" x="410" y="434" text-anchor="middle">押していない</text>
 </g>
 <g id="D4"><title>D4</title>
-  <g transform="translate(530 390) rotate(-90) scale(1 -1)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-11 9H11"/></g>
+  <g transform="translate(530 390) rotate(-90) scale(1 -1)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-11 9H11"/><path class="w" d="M0 -9V9"/></g>
   <text class="id" x="530" y="370" text-anchor="middle">D4</text>
 </g>
 <circle class="dot" cx="80" cy="180" r="3.6"/>

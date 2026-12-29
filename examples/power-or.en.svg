@@ -40,15 +40,15 @@
 <path class="s" d="M209 270H231M213 275H227M217 280H223"/>
 <path class="s" d="M399 270H421M403 275H417M407 280H413"/>
 <g id="D1"><title>D1</title>
-  <g transform="translate(110 180) rotate(-90)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-11 9H11"/></g>
+  <g transform="translate(110 180) rotate(-90)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-11 9H11"/><path class="w" d="M0 -9V9"/></g>
   <text class="id" x="110" y="160" text-anchor="middle">D1</text>
 </g>
 <g id="SW1"><title>SW1</title>
-  <g transform="translate(0 115)"><path class="w" d="M0 -30V-18M0 18V30"/><path class="s" d="M-4 -20V20M-4 0H-18M-18 -8V8"/><circle class="s" cy="-14" r="4"/><circle class="s" cy="14" r="4"/></g>
+  <g transform="translate(0 115)"><path class="w" d="M0 -30V-13M0 13V30"/><path class="s" d="M0 13V-13"/><path class="a as" d="M0 0H-22"/><path class="s" d="M-23 -7H-28V7H-23M-28 0H-23"/></g>
   <text class="id" x="-42" y="120" text-anchor="end">SW1</text>
 </g>
 <g id="D2"><title>D2</title>
-  <g transform="translate(220 115)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-11 9H11"/></g>
+  <g transform="translate(220 115)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-11 9H11"/><path class="w" d="M0 -9V9"/></g>
   <text class="id" x="240" y="120" text-anchor="start">D2</text>
 </g>
 <g id="C1"><title>C1</title>

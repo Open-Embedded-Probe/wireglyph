@@ -5,6 +5,7 @@ import { wordsOf, type Lang } from "./words.ts";
 
 /** The standard the symbols are of. `ansi`: ANSI Y32.2, which the old JIS C 0301 is close to; `iec`: IEC 60617, which today's JIS C 0617 takes over. */
 export type Symbols = "ansi" | "iec";
+export const symbolsOf = (doc: Doc, options: RenderOptions): Symbols => options.symbols ?? doc.style.symbols ?? "iec";
 export type RenderOptions = { theme?: Theme; symbols?: Symbols; /** The language of the words, where the text has them in it. */ lang?: Lang };
 /** The circuit at one time. Pins go by PART.PIN. */
 export type Moment = {
@@ -80,7 +81,7 @@ const ground = (x: number, y: number) => `M${n(x - 11)} ${y}H${n(x + 11)}M${n(x 
 
 /** The drawing alone, without its frame. */
 export function picture(doc: Doc, l: Layout, options: RenderOptions = {}, m: Moment = STILL): string {
-  const of = options.symbols ?? doc.style.symbols ?? "ansi", L = wordsOf(doc);
+  const of = symbolsOf(doc, options), L = wordsOf(doc);
   const byNet = Map.groupBy(l.wires, (w) => w.net), boxes = l.boxes.map((b) => drawBox(b, m)), faint = (ref: string) => (m.gone.has(ref) ? " gone" : "");
   const labels = (e: Placed) => {
     const v = m.values.get(e.el.ref);

@@ -2,7 +2,7 @@
 import { layout } from "./layout.ts";
 import { alertsOf, assumedOf, axisOf, joinedOf, momentOf, readersOf, resultsOf, startOf, STRIP, stripOf, timeAt, timeText, wavesOf, windowOf, type Window } from "./moving.ts";
 import { parse } from "./parse.ts";
-import { frame, picture, type RenderOptions, type Symbols } from "./render.ts";
+import { frame, picture, type RenderOptions, symbolsOf, type Symbols } from "./render.ts";
 import { endOf, isSteady, simulate, sweep, type Run } from "./sim.ts";
 import { scaleOf, showOf } from "./value.ts";
 import { addLanguages, langFor, langOf, LANGS, WORDS, wordsOf, type Lang, type Words } from "./words.ts";
@@ -62,8 +62,8 @@ function show(lang: Lang, kept?: Kept): Shown {
   });
   views.setAttribute("aria-label", L("look"));
   views.replaceChildren(...(steady ? [] : [...looks, ...by]));
-  const shape = el("select", {}, new Option(L("ansi"), "ansi"), new Option(L("iec"), "iec"));
-  shape.value = options.symbols ?? doc.style.symbols ?? "ansi";
+  const shape = el("select", {}, new Option(L("iec"), "iec"), new Option(L("ansi"), "ansi"));
+  shape.value = symbolsOf(doc, options);
   const tongue = el("select", { className: "tongue" }, ...langs.map((k) => new Option(WORDS[k]!.self, k, false, k === lang)));
   const reset = el("button", { type: "button" }, L("reset")), grid = el("div", { className: "ctl" });
   const line = (name: string, input: HTMLInputElement, out: HTMLElement) => { input.setAttribute("aria-label", name); grid.append(el("span", {}, name), input, out); };

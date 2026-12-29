@@ -7,7 +7,7 @@ import { still } from "./still.ts";
 import { THEMES } from "./theme.ts";
 import { langOf, LANGS } from "./words.ts";
 
-const USAGE = `usage: wireglyph FILE.glyph [-o FILE.svg|FILE.html] [--theme auto|light|dark|print] [--symbols ansi|iec] [--lang ${LANGS.join("|")}] [--still]\n  --still: one picture of a circuit that moves, with its waves`;
+const USAGE = `usage: wireglyph FILE.glyph [-o FILE.svg|FILE.html] [--theme auto|light|dark|print] [--symbols iec|ansi] [--lang ${LANGS.join("|")}] [--still]\n  --still: one picture of a circuit that moves, with its waves`;
 const pick = <T extends string>(name: string, value: string | undefined, of: readonly T[]): T | undefined => {
   if (value === undefined || of.includes(value as T)) return value as T | undefined;
   throw new Error(`--${name} is one of ${of.join(", ")}`);

@@ -28,7 +28,7 @@ A page is one file that needs nothing else, not even a network. Beside the name 
 | `-o FILE.svg` / `-o FILE.html` | Where to write. Without it, the SVG goes to standard output |
 | `--still` | A circuit that moves as one SVG: schematic, waves and measured values |
 | `--theme auto\|light\|dark\|print` | Colours. `print` is grayscale, for paper |
-| `--symbols ansi\|iec` | The standard of the symbols: ANSI, or IEC 60617 |
+| `--symbols iec\|ansi` | The standard of the symbols: IEC 60617, or ANSI. IEC if it is not given |
 | `--lang en` | Language |
 
 For a sheet to print, use `--still --theme print`. A circuit without a `@drive` section, which says what moves, has curves in place of waves: how the voltages go with the value of a slider.
@@ -147,7 +147,7 @@ A voltage is told even if it is over for an instant. A current or heat is not to
 ```text
 @style
   lang en            # the language of this text
-  symbols ansi       # or iec
+  symbols ansi       # iec if it is not given
   theme auto         # or light, dark, print
 
 @layout

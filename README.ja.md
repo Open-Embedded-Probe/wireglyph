@@ -28,7 +28,7 @@ node build/src/cli.js examples/button.glyph -o button.html    # 動かせるペ�
 | `-o FILE.svg` / `-o FILE.html` | 書き出す先。ないときは SVG を標準出力へ |
 | `--still` | 動く回路を 1 枚の SVG に。回路図、波形、測った値が並びます |
 | `--theme auto\|light\|dark\|print` | 色。`print` は印刷用のグレースケール |
-| `--symbols ansi\|iec` | 図記号の規格。`ansi` は ANSI と旧 JIS（C 0301）、`iec` は IEC と今の JIS（C 0617）の形 |
+| `--symbols iec\|ansi` | 図記号の規格。`iec` は今の JIS（C 0617）と IEC、`ansi` は旧 JIS（C 0301）と ANSI の形。書かなければ `iec` |
 | `--lang ja` | 言語 |
 
 印刷用の 1 枚は `--still --theme print` で作ります。動きを書く `@drive` がない回路では、波形の代わりに、つまみの値と電圧の関係を表す曲線が出ます。
@@ -150,7 +150,7 @@ pin MCU.IN  BTN  input
 ```text
 @style
   lang ja            # この文章の言語
-  symbols ansi       # または iec
+  symbols ansi       # 書かなければ iec
   theme auto         # light、dark、print も
 
 @layout

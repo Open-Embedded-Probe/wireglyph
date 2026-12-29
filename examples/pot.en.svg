@@ -31,7 +31,7 @@
 <text x="0" y="40" text-anchor="middle"><tspan class="id">VDD</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
 <path class="s" d="M-11 270H11M-7 275H7M-3 280H3"/>
 <g id="VR1"><title>VR1</title>
-  <g transform="translate(0 180)"><path class="s" d="M0 -30L9 -25L-9 -15L9 -5L-9 5L9 15L-9 25L0 30"/><path class="w" d="M30 0H13"/><path class="si" d="M4 0l10 -5v10Z"/></g>
+  <g transform="translate(0 180)"><path class="s" d="M-9 -30H9V30H-9Z"/><path class="w" d="M30 0H18"/><path class="si" d="M9.5 0l10 -5v10Z"/></g>
   <text class="id" x="-18" y="176" text-anchor="end">VR1</text>
   <text class="v" x="-18" y="195" text-anchor="end">10 kΩ 30 %</text>
 </g>

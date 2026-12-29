@@ -134,13 +134,13 @@
 <path class="s" d="M88 620H112"/>
 <text x="100" y="610" text-anchor="middle"><tspan class="id">VDD</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
 <g id="R1"><title>R1</title>
-  <g transform="translate(100 115)"><path class="s" d="M0 -30L9 -25L-9 -15L9 -5L-9 5L9 15L-9 25L0 30"/></g>
+  <g transform="translate(100 115)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
   <text class="id" x="120" y="101" text-anchor="start">R1</text>
   <text class="v" x="120" y="120" text-anchor="start">10 kΩ</text>
   <text class="n" x="120" y="139" text-anchor="start">起動中も High に保つ</text>
 </g>
 <g id="R3"><title>R3</title>
-  <g transform="translate(100 295)"><path class="s" d="M0 -30L9 -25L-9 -15L9 -5L-9 5L9 15L-9 25L0 30"/></g>
+  <g transform="translate(100 295)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
   <text class="id" x="120" y="281" text-anchor="start">R3</text>
   <text class="v" x="120" y="300" text-anchor="start">10 kΩ</text>
   <text class="n" x="120" y="319" text-anchor="start">返事がない間も High に保つ</text>
@@ -152,7 +152,7 @@
   <text class="n" x="234" y="439" text-anchor="start">配線の容量（仮定）</text>
 </g>
 <g id="R2"><title>R2</title>
-  <g transform="translate(100 685)"><path class="s" d="M0 -30L9 -25L-9 -15L9 -5L-9 5L9 15L-9 25L0 30"/></g>
+  <g transform="translate(100 685)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
   <text class="id" x="120" y="671" text-anchor="start">R2</text>
   <text class="v" x="120" y="690" text-anchor="start">10 kΩ</text>
   <text class="n" x="120" y="709" text-anchor="start">起動中も High に保つ</text>

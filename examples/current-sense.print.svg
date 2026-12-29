@@ -58,7 +58,7 @@
 <path class="s" d="M99 360H121M103 365H117M107 370H113"/>
 <path class="s" d="M359 360H381M363 365H377M367 370H373"/>
 <g id="M1"><title>M1</title>
-  <g transform="translate(110 180)"><circle class="env" cx="-8" cy="0" r="21"/><path class="w" d="M-30 0H-17"/><path class="s" d="M-17 -13V13M-11 -17V-7M-11 -4V4M-11 7V17M-11 -12H0V-30M-11 12H0V30M0 12V0H-11"/><path class="si" d="M-10.5 0L-3.5 -4V4Z"/></g>
+  <g transform="translate(110 180)"><path class="w" d="M-30 0H-17"/><path class="s" d="M-17 -13V13M-11 -17V-7M-11 -4V4M-11 7V17M-11 -12H0V-30M-11 12H0V30M0 12V0H-11"/><path class="si" d="M-10.5 0L-3.5 -4V4Z"/></g>
   <text class="id" x="126" y="176" text-anchor="start">M1</text>
   <text class="v" x="126" y="195" text-anchor="start">Vth 1.5 V 50 mΩ</text>
 </g>
@@ -70,11 +70,11 @@
   <text class="n" x="142" y="69" text-anchor="start">モーターなど</text>
 </g>
 <g id="R2"><title>R2</title>
-  <g transform="translate(260 270) rotate(-90)"><path class="s" d="M0 -30L9 -25L-9 -15L9 -5L-9 5L9 15L-9 25L0 30"/></g>
+  <g transform="translate(260 270) rotate(-90)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
   <text x="260" y="250" text-anchor="middle"><tspan class="id">R2</tspan><tspan class="v" dx="6">1 kΩ</tspan></text>
 </g>
 <g id="R1"><title>R1</title>
-  <g transform="translate(110 315)"><path class="s" d="M0 -30L9 -25L-9 -15L9 -5L-9 5L9 15L-9 25L0 30"/></g>
+  <g transform="translate(110 315)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
   <text class="id" x="130" y="311" text-anchor="start">R1</text>
   <text class="v" x="130" y="330" text-anchor="start">1 Ω</text>
   <text class="n" x="130" y="349" text-anchor="start">最大 500 mW</text>

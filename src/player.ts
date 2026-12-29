@@ -2,7 +2,7 @@
 import { layout } from "./layout.ts";
 import { alertsOf, assumedOf, momentOf, readersOf, resultsOf, startOf, timeAt, timeText, wavesOf, windowOf } from "./moving.ts";
 import { parse } from "./parse.ts";
-import { frame, picture, type RenderOptions } from "./render.ts";
+import { frame, picture, type RenderOptions, type Symbols } from "./render.ts";
 import { endOf, simulate, type Run } from "./sim.ts";
 import { showOf } from "./value.ts";
 import { addLanguages, langFor, langOf, LANGS, WORDS, wordsOf, type Lang, type Words } from "./words.ts";
@@ -42,14 +42,14 @@ function show(lang: Lang, kept?: Kept): Shown {
   const look = (k: string) => { zoom = k; for (const b of looks) b.setAttribute("aria-pressed", String(b.value === k)); };
   views.setAttribute("aria-label", L("look"));
   views.replaceChildren(...looks);
-  const shape = el("select", {}, new Option(L("zigzag"), "zigzag"), new Option(L("box"), "box"));
-  shape.value = options.resistor ?? doc.style.resistor ?? "zigzag";
+  const shape = el("select", {}, new Option(L("ansi"), "ansi"), new Option(L("iec"), "iec"));
+  shape.value = options.symbols ?? doc.style.symbols ?? "ansi";
   const tongue = el("select", { className: "tongue" }, ...langs.map((k) => new Option(WORDS[k]!.self, k, false, k === lang)));
   const reset = el("button", { type: "button" }, L("reset")), grid = el("div", { className: "ctl" });
   const line = (name: string, input: HTMLInputElement, out: HTMLElement) => { input.setAttribute("aria-label", name); grid.append(el("span", {}, name), input, out); };
   line(L("time"), now, nowOut);
   for (const s of sliders) line(s.refs.join(", ") + (s.e.note ? ` ${s.e.note}` : ""), s.input, s.out);
-  controls.replaceChildren(when, grid, alerts, el("div", { className: "row" }, ...(doc.elements.some((e) => e.kind === "R") ? [el("label", {}, L("symbol") + " ", shape)] : []), ...toggles.map((t) => el("label", {}, t.input, " " + L("fit", t.ref))), ...(sliders.length || toggles.length ? [reset] : []), ...(langs.length > 1 ? [el("label", {}, L("language") + " ", tongue)] : [])), el("table", {}, table), note);
+  controls.replaceChildren(when, grid, alerts, el("div", { className: "row" }, ...(doc.elements.some((e) => e.kind !== "C" && e.kind !== "L") ? [el("label", {}, L("symbol") + " ", shape)] : []), ...toggles.map((t) => el("label", {}, t.input, " " + L("fit", t.ref))), ...(sliders.length || toggles.length ? [reset] : []), ...(langs.length > 1 ? [el("label", {}, L("language") + " ", tongue)] : [])), el("table", {}, table), note);
 
   const ghost = el("p", { className: "ghosted" }, L("ghost"));
   note.append(...[...doc.show.notes, ...(readersOf(doc).length ? [L("band")] : []), ...(sliders.length || toggles.length ? [ghost] : []), assumedOf(doc)].filter(Boolean).map((s) => (typeof s === "string" ? el("p", {}, s) : s)));
@@ -62,7 +62,7 @@ function show(lang: Lang, kept?: Kept): Shown {
     const v = view(), t = Math.min(end * (1 - 1e-9), v.b - (v.b - v.a) * 1e-6, v.a + ((v.b - v.a) * Number(now.value)) / 1000), W = Math.max(300, wave.clientWidth);
     nowOut.value = timeText(doc, t);
     when.textContent = L("when", timeText(doc, t));
-    sch.innerHTML = frame(doc, l, l.bounds, "", picture(doc, l, { ...options, resistor: shape.value as "box" }, momentOf(doc, l, run, t, values(), gone())));
+    sch.innerHTML = frame(doc, l, l.bounds, "", picture(doc, l, { ...options, symbols: shape.value as Symbols }, momentOf(doc, l, run, t, values(), gone())));
     // never larger than it was made, and never so small that its words cannot be read
     Object.assign(sch.querySelector("svg")!.style, { maxWidth: `${l.bounds.w}px`, minWidth: `${Math.min(l.bounds.w, 560)}px` });
     const { inner, height } = wavesOf(doc, l, run, first, t, v, W);

@@ -3,7 +3,9 @@ import type { Box, Label, Layout, Placed } from "./layout.ts";
 import { styles, type Theme } from "./theme.ts";
 import type { Lang } from "./words.ts";
 
-export type RenderOptions = { theme?: Theme; resistor?: "zigzag" | "box"; /** The language of the words, where the text has them in it. */ lang?: Lang };
+/** The standard the symbols are of. `ansi`: ANSI Y32.2, which the old JIS C 0301 is close to; `iec`: IEC 60617, which today's JIS C 0617 takes over. */
+export type Symbols = "ansi" | "iec";
+export type RenderOptions = { theme?: Theme; symbols?: Symbols; /** The language of the words, where the text has them in it. */ lang?: Lang };
 /** The circuit at one time. Pins go by PART.PIN. */
 export type Moment = {
   flows: string[]; live: string[];
@@ -24,19 +26,24 @@ export const text = (l: Label) => l.after
 const group = (id: string, title: string, inner: string[]) => `<g id="${esc(id)}"><title>${esc(title)}</title>\n  ${inner.join("\n  ")}\n</g>`;
 
 /** Symbols stand upright around 0,0, their ends at 0,-30 (the net named first) and 0,30. */
-function symbol(e: Placed["el"], resistor: "zigzag" | "box", m: Moment, lies: boolean): string[] {
+function symbol(e: Placed["el"], of: Symbols, m: Moment, lies: boolean): string[] {
   const off = m.off.has(e.ref) ? " off" : "", lead = e.assumed ? "a as" : "w", s = e.assumed ? "a" : "s", si = e.assumed ? "dot" : "si";
+  // a transistor on its own stands in a circle; IEC leaves it out
+  const round = (x: number, r: number) => (of === "ansi" ? [`<circle class="env" cx="${x}" cy="0" r="${r}"/>`] : []);
   switch (e.kind) {
-    case "R": return [path(s, resistor === "box" ? "M-9 -30H9V30H-9Z" : "M0 -30L9 -25L-9 -15L9 -5L-9 5L9 15L-9 25L0 30")];
+    case "R": return [path(s, of === "iec" ? "M-9 -30H9V30H-9Z" : "M0 -30L9 -25L-9 -15L9 -5L-9 5L9 15L-9 25L0 30")];
     case "C": return [path(lead, "M0 -30V-4M0 4V30"), path(s, "M-14 -4H14M-14 4H14")];
     case "L": return [path(lead, "M0 -30V-24M0 24V30"), path(s, "M0 -24a8 8 0 0 1 0 16a8 8 0 0 1 0 16a8 8 0 0 1 0 16")];
-    case "Q": return [path("w", "M-30 0H-12"), path(s + off, "M-12 -14V14M-12 -7L0 -18V-30M-12 7L0 18V30"), `<path class="${si}${off}" d="${e.p ? "M-9.6 9.2L-6.2 18L-.5 11.8Z" : "M-.5 17.5L-9.1 15L-3.7 9.2Z"}"/>`];
-    case "M": return [path("w", "M-30 0H-17"), path(s + off, "M-17 -13V13M-10 -17V17M-10 -11H0V-30M-10 11H0V30"), `<path class="${si}${off}" d="${e.p ? "M-9.5 11L-1.5 6.5V15.5Z" : "M-.5 11L-8.5 6.5V15.5Z"}"/>`,
+    case "Q": return [...round(-8, 21), path("w", "M-30 0H-12"), path(s + off, "M-12 -14V14M-12 -7L0 -18V-30M-12 7L0 18V30"), `<path class="${si}${off}" d="${e.p ? "M-9.6 9.2L-6.2 18L-.5 11.8Z" : "M-.5 17.5L-9.1 15L-3.7 9.2Z"}"/>`];
+    case "M": return [...(lies ? round(3, 27) : round(-8, 21)), path("w", "M-30 0H-17"), path(s + off, "M-17 -13V13M-11 -17V-7M-11 -4V4M-11 7V17M-11 -12H0V-30M-11 12H0V30M0 12V0H-11"), `<path class="${si}${off}" d="${e.p ? "M-1 0L-8 -4V4Z" : "M-10.5 0L-3.5 -4V4Z"}"/>`,
       // where it lies in a row, a current can go either way: one of them is through the diode in it
       ...(lies ? [path("a", `M0 -20H17V20H0${e.p ? "M10 6H24M10 -6H24L17 6Z" : "M10 -6H24M10 6H24L17 -6Z"}`), `<circle class="dot" cy="-20" r="2.6"/><circle class="dot" cy="20" r="2.6"/>`] : [])];
-    case "SW": return [path(lead, "M0 -30V-18M0 18V30"), path(s, m.on.has(e.ref) ? "M-4 -20V20M-4 0H-18M-18 -8V8" : "M-14 -20V20M-14 0H-28M-28 -8V8"), `<circle class="${s}" cy="-14" r="4"/><circle class="${s}" cy="14" r="4"/>`];
+    case "SW": return of === "iec"
+      // a contact that closes, and what is pushed to close it
+      ? [path(lead, "M0 -30V-13M0 13V30"), path(s, m.on.has(e.ref) ? "M0 13V-13" : "M0 13L-12 -13"), path("a as", `M${m.on.has(e.ref) ? 0 : -6} 0H-22`), path(s, "M-23 -7H-28V7H-23M-28 0H-23")]
+      : [path(lead, "M0 -30V-18M0 18V30"), path(s, m.on.has(e.ref) ? "M-4 -20V20M-4 0H-18M-18 -8V8" : "M-14 -20V20M-14 0H-28M-28 -8V8"), `<circle class="${s}" cy="-14" r="4"/><circle class="${s}" cy="14" r="4"/>`];
     case "LED": case "D": {
-      const body = [path(lead, "M0 -30V-9M0 9V30"), path(s, "M-11 -9H11L0 9ZM-11 9H11")];
+      const body = [path(lead, "M0 -30V-9M0 9V30"), path(s, "M-11 -9H11L0 9ZM-11 9H11"), ...(of === "iec" ? [path(lead, "M0 -9V9")] : [])];
       if (e.kind === "LED") body.push(path(s, "M-15 -3L-25 4M-15 6L-25 13"), `<path class="${si}" d="M-28 6l7 -.8l-3.7 -5.3zM-28 15l7 -.8l-3.7 -5.3z"/>`);
       return body;
     }
@@ -66,7 +73,7 @@ const ground = (x: number, y: number) => `M${n(x - 11)} ${y}H${n(x + 11)}M${n(x 
 
 /** The drawing alone, without its frame. */
 export function picture(doc: Doc, l: Layout, options: RenderOptions = {}, m: Moment = STILL): string {
-  const resistor = options.resistor ?? doc.style.resistor ?? "zigzag";
+  const of = options.symbols ?? doc.style.symbols ?? "ansi";
   const byNet = Map.groupBy(l.wires, (w) => w.net), boxes = l.boxes.map((b) => drawBox(b, m)), faint = (ref: string) => (m.gone.has(ref) ? " gone" : "");
   const labels = (e: Placed) => {
     const v = m.values.get(e.el.ref);
@@ -88,7 +95,7 @@ export function picture(doc: Doc, l: Layout, options: RenderOptions = {}, m: Mom
     ...l.elements.map((e) => {
       // turned over by a mirror, not by half a turn: what an LED or a switch has at its side stays on the side away from the labels
       const lies = !e.vertical && isTransistor(e.el), turn = (e.vertical ? "" : " rotate(-90)") + (lies ? ` scale(-1 ${e.flip ? -1 : 1})` : e.flip ? " scale(1 -1)" : ""); // a gate goes up
-      const drawn = group(e.el.ref, e.el.ref, [`<g transform="translate(${n(e.x)} ${n(e.y)})${turn}">${symbol(e.el, resistor, m, lies).join("")}</g>`, ...labels(e)]);
+      const drawn = group(e.el.ref, e.el.ref, [`<g transform="translate(${n(e.x)} ${n(e.y)})${turn}">${symbol(e.el, of, m, lies).join("")}</g>`, ...labels(e)]);
       return faint(e.el.ref) ? `<g class="gone">${drawn}</g>` : drawn;
     }),
     ...l.dots.map((p) => `<circle class="dot" cx="${n(p.x)}" cy="${n(p.y)}" r="3.6"/>`),

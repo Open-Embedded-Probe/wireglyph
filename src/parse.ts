@@ -37,7 +37,7 @@ export type Doc = {
   frees: Drive[];
   time: number | null;
   show: Show;
-  style: { resistor?: "zigzag" | "box"; lang?: Lang; theme?: Theme };
+  style: { symbols?: "ansi" | "iec"; lang?: Lang; theme?: Theme };
   /** The language the author's words are in here, and all that they are written in, the first being that of the text itself. */
   lang: Lang;
   langs: Lang[];
@@ -49,7 +49,7 @@ export type Doc = {
 export const GND = "GND";
 const PREFIX: Kind[] = ["LED", "SW", "R", "C", "L", "D", "Q", "M"];
 const PINS: PinKind[] = ["open-drain", "output", "input", "power"];
-const STYLE = { resistor: ["zigzag", "box"], lang: LANGS, theme: THEMES } as const;
+const STYLE = { symbols: ["ansi", "iec"], lang: LANGS, theme: THEMES } as const;
 const NAME = /^[\p{L}_][\p{L}\p{N}_+-]*$/u;
 
 type Token = { text: string; quoted: boolean };

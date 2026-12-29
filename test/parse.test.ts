@@ -24,7 +24,7 @@ test("a mistake is told with its line", () => {
 });
 
 test("what is wrong with the look is a warning", () => {
-  const { diagnostics } = parse("R1 A B 1k\n@layout\nR1 up\n@style\nresistor round\ncolour red\n@more\nx");
+  const { diagnostics } = parse("R1 A B 1k\n@layout\nR1 up\n@style\nsymbols round\ncolour red\n@more\nx");
   assert.deepEqual(diagnostics.map((d) => [d.line, d.severity]), [[3, "warning"], [5, "warning"], [6, "warning"], [7, "warning"]]);
 });
 

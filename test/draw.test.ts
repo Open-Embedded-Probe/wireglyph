@@ -53,11 +53,14 @@ test("text cannot become markup", () => {
   assert.ok(svg && !/<script|<b /.test(svg));
 });
 
-test("the choice of a resistor's symbol changes only the symbol", () => {
-  const text = readFileSync("examples/button.glyph", "utf8");
-  const a = draw(text, { resistor: "zigzag" }).svg!.split("\n"), b = draw(text, { resistor: "box" }).svg!.split("\n");
-  assert.equal(a.length, b.length);
-  assert.equal(a.filter((s, i) => s !== b[i]).length, 1);
+test("the choice of a standard changes only the symbols: of resistors, switches and transistors", () => {
+  for (const [f, changed] of [["button", ["R1", "SW1"]], ["relay", ["R1", "R2", "Q1", "D1"]], ["i2c-shift", ["R1", "R2", "M1"]]] as const) {
+    const text = readFileSync(`examples/${f}.glyph`, "utf8");
+    const a = draw(text, { symbols: "ansi" }).svg!.split("\n"), b = draw(text, { symbols: "iec" }).svg!.split("\n");
+    assert.equal(a.length, b.length);
+    const refs = a.flatMap((s, i) => (s === b[i] ? [] : [/id="([^"]+)"/.exec(a.slice(0, i + 1).findLast((t) => t.startsWith("<g id"))!)![1]!]));
+    assert.deepEqual([...new Set(refs)].sort(), changed.filter((r) => text.includes(`\n${r} `)).sort(), f);
+  }
 });
 
 test("more parts than ends of a row: each is there once, with all of its pins, and joined to them", () => {

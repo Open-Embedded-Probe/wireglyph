@@ -11,12 +11,12 @@ const PRINT: Palette = { bg: "#ffffff", ink: "#000000", wire: "#000000", mute: "
 // the same character is drawn differently in Japanese, Chinese and Korean: each needs a font of its own
 const fontOf = (lang: Lang) => `system-ui,-apple-system,'Segoe UI',${{ "zh-Hans": "'PingFang SC','Microsoft YaHei','Noto Sans SC','Noto Sans CJK SC'", "zh-Hant": "'PingFang TC','Microsoft JhengHei','Noto Sans TC','Noto Sans CJK TC'", ko: "'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR','Noto Sans CJK KR'" }[lang as string] ?? "'Noto Sans JP','Yu Gothic UI',Meiryo"},sans-serif`;
 const shape = (lang: Lang) => `text{font-family:${fontOf(lang)};font-size:15px}`
-  + ".w,.s,.a{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}"
+  + ".w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}"
   + ".id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}";
 const MOVING = ".flow,.grid,.trace,.ghost,.dig,.now{fill:none;stroke-linejoin:round}.flow{stroke-width:4.5;stroke-linecap:round;opacity:.55}.amp,.state,.lane{font-size:13px;font-weight:650}.gate.on{stroke-width:3.4}.burst{fill-opacity:.3;stroke-width:2;stroke-linejoin:round}.warn{font-weight:650}.off{opacity:.38}.gone{opacity:.22}"
   + ".tick{font-size:12px}.said{paint-order:stroke;stroke-width:4;stroke-linejoin:round}.band{opacity:.13}.trace{stroke-width:2.4}.ghost{stroke-width:1.4;stroke-dasharray:5 4}.dig{stroke-width:2.2}.now{stroke-width:1.4}";
 const shapeIn = (c: Palette) => `.bg{fill:${c.bg}}.w{stroke:${c.wire}}.dot,.net{fill:${c.wire}}.port{fill:${c.bg};stroke:${c.wire};stroke-width:1.75}.s{stroke:${c.ink}}.si,.id{fill:${c.ink}}`
-  + `.a{stroke:${c.mute}}.v,.n,.pin{fill:${c.mute}}.g0{stop-color:${c.box}}.g1{stop-color:${c.mute}}`;
+  + `.a,.env{stroke:${c.mute}}.v,.n,.pin{fill:${c.mute}}.g0{stop-color:${c.box}}.g1{stop-color:${c.mute}}`;
 const movingIn = (c: Palette) => `.flow,.now{stroke:${c.cur}}.head,.amp,.nowdot{fill:${c.cur}}.bad,.warn{fill:${c.bad}}.burst{fill:${c.bad};stroke:${c.bad}}.said{stroke:${c.bg}}.gate,.dig{stroke:${c.gate}}.state,.lane.g{fill:${c.gate}}.lane.t{fill:${c.wire}}.trace{stroke:${c.wire}}.ghost{stroke:${c.mute}}.grid{stroke:${c.line}}.band,.tick{fill:${c.mute}}`;
 // On paper nothing is told by colour: what a wire is, by a thinner line than a symbol's; a net's name, by its slant;
 // where a current goes, by a broad grey line under the wire and its arrows

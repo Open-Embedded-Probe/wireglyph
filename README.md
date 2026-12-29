@@ -26,7 +26,7 @@ A page is one file that needs nothing else, not even a network.
 | `-o FILE.svg` / `-o FILE.html` | Where to write. Without it, the SVG goes to standard output |
 | `--still` | A circuit that moves as one SVG: schematic, waves and measured values |
 | `--theme auto\|light\|dark\|print` | Colours. `print` is grayscale, for paper |
-| `--resistor zigzag\|box` | The symbol for resistors |
+| `--symbols ansi\|iec` | The standard of the symbols: ANSI, or IEC 60617 |
 | `--lang en` | Language |
 
 For a sheet to print, use `--still --theme print`. HTML and `--still` need a `@drive` section, which says what moves.
@@ -141,7 +141,7 @@ A voltage is told even if it is over for an instant. A current or heat is not to
 ```text
 @style
   lang en            # the language of this text
-  resistor zigzag    # or box
+  symbols ansi       # or iec
   theme auto         # or light, dark, print
 
 @layout

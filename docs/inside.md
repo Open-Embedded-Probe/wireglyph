@@ -76,6 +76,15 @@ npm run compare     # compares the arithmetic with ngspice
 
 `npm run compare` works the examples out with ngspice too and tells how far apart the two are. It needs [ngspice](https://ngspice.sourceforge.io/), so it is not one of the tests. Examples can be picked: `npm run compare -- rc buck`.
 
+Most differences are a few percent at the most. These are large, for reasons that are known:
+
+| Compared | Why they differ |
+|---|---|
+| `motor, most` | The threshold is raised to 3.2 V, so a gate at 3.3 V is only just above it. A MOSFET of WireGlyph starts a little before its threshold and carries that much more |
+| `blink-two` | The LEDs leak a tiny bit differently, which moves the first turn by about 5 ms. The period of the blinking is the same |
+| `bypass, no C1` | The coil of the wiring and the capacitance inside the part swing more than 100 times. The size of the swings is the same, their timing drifts a little |
+| `key-matrix` | Some rows are held by nothing, and leakage alone decides their voltage |
+
 ## Adding an example
 
 1. Write `examples/NAME.glyph`, its texts in Japanese and their English translations under `@text en`.

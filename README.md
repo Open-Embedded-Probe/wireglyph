@@ -207,6 +207,7 @@ For a circuit it cannot draw, WireGlyph gives an error with the reason rather th
 - A potentiometer with its wiper on a supply or on GND
 - A transistor with its base or gate on a supply or on GND, except a MOSFET between two lines with its gate on a supply
 - A transistor with nothing on its emitter or source
+- A very few other circuits in which transistors are tangled up with each other
 
 Before a picture is given out, the connections are read back from the lines as drawn and compared with the text.
 

@@ -19,6 +19,8 @@ pin MCU.OUT  OUT  output
   slider R3 1k..100k
   slider R1 1k..1M
   wave GATE LOAD R4
+  zoom 19.5u..21u "オンにした所"
+  zoom 95u..150u "オフにした所"
   at 60u
   measure current R4 min 450m
   note "MCU の端子は 3.3 V しか出せないので、12 V につながった M1 を直接はオフにできません。そこで Q1 がゲートを GND へ引いて M1 をオンにします。"
@@ -29,6 +31,8 @@ pin MCU.OUT  OUT  output
 
 @text en
   title Switching 12 V with an MCU
+  zoom "switched on"
+  zoom "switched off"
   R2 "keeps it off while starting up"
   R4 "load"
   C1 "capacitance of the gate"

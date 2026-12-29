@@ -15,6 +15,8 @@ pin MCU.EN  GATE  open-drain "オンの指示"
   slider R1 1k..1M
   slider C1 10n..10u
   wave GATE VSENS R2
+  zoom 199u..203u "オンにした所"
+  zoom 580u..800u "オフにした所"
   at 400u
   measure high VSENS min 3.2
   measure current R2
@@ -25,6 +27,8 @@ pin MCU.EN  GATE  open-drain "オンの指示"
 
 @text en
   title Powering a sensor only while it is used
+  zoom "switched on"
+  zoom "switched off"
   R1 "keeps it off by default"
   R2 "sensor"
   MCU.EN "switch-on signal"

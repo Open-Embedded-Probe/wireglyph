@@ -13,17 +13,21 @@ port OUT
   slider R1 100..10k
   slider C1 10n..10u
   wave OUT
-  zoom 7m..7.5m "細かく見る"
-  at 7.03m "細かく見る"
+  zoom 0..1.5m "上がっていく所"
+  zoom 7m..7.5m "揺れの 1 回ずつ"
+  at 7.03m "揺れの 1 回ずつ"
   measure swing OUT 6m..8m max 0.15
   note "端子は High と Low しか出せませんが、速く切り替えて R1 と C1 でならすと、その間の電圧を作れます。半分の時間だけ High なら、3.3 V の半分のあたりです。でも、はじめの値ではまだ大きく揺れています。"
-  note "C1 か R1 を大きくして、揺れの幅を × から ○ に変えてみてください。大きくしすぎると、今度は落ち着くまでに時間がかかり、6 ms をすぎてもまだ上がり続けて × に戻ります。「細かく見る」を押すと、揺れの 1 回ずつが見えます。"
+  note "OUT がすぐに上がらないのは、C1 が R1 を通して少しずつ充電されるからです。「上がっていく所」で見えます。"
+  note "C1 か R1 を大きくして、揺れの幅を × から ○ に変えてみてください。大きくしすぎると、今度は落ち着くまでに時間がかかり、6 ms をすぎてもまだ上がり続けて × に戻ります。"
 
 @style
   lang ja
 
 @text en
   title Turning PWM into a smooth voltage
-  zoom "close up"
+  zoom "climbing"
+  zoom "each swing"
   note "A pin can only be High or Low, but switched quickly and smoothed by R1 and C1 it makes a voltage in between. High for half of the time gives about half of 3.3 V. With the values it starts with, though, the voltage still swings a lot."
-  note "Make C1 or R1 larger until the swing turns from × to ○. Too large, and the voltage takes so long to settle that it is still climbing after 6 ms: back to ×. Press “close up” to see each swing by itself."
+  note "OUT does not rise at once because C1 is charged little by little through R1. “climbing” shows it."
+  note "Make C1 or R1 larger until the swing turns from × to ○. Too large, and the voltage takes so long to settle that it is still climbing after 6 ms: back to ×."

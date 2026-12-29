@@ -20,6 +20,8 @@ pin SENSOR.SDA  SDA5  open-drain "返事"
   slider R1 R2 1k..47k
   slider M1 0.5..4
   wave SDA SDA5 MCU.SDA SENSOR.SDA
+  zoom 1.5u..7u "MCU が引く所"
+  zoom 9.5u..15u "SENSOR が引く所"
   at 4u
   measure falls SENSOR.SDA is 2
   measure falls MCU.SDA is 2
@@ -34,6 +36,8 @@ pin SENSOR.SDA  SDA5  open-drain "返事"
 
 @text en
   title Joining a 3.3 V and a 5 V I2C line
+  zoom "the MCU pulls"
+  zoom "the SENSOR pulls"
   C1 "capacitance of the wiring"
   C2 "capacitance of the wiring"
   MCU.SDA "data"

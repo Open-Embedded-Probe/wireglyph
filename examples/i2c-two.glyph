@@ -24,6 +24,7 @@ pin RTC.SCL   SCL  input
   slider R1 R2 470..47k
   slider C1 C2 10p..400p
   wave SDA SCL
+  zoom 0..6u "始まり"
   zoom 22u..30u "返事と終わり"
   at 24.8u
   measure rise SCL max 300n
@@ -36,12 +37,13 @@ pin RTC.SCL   SCL  input
 
 @text en
   title Two parts on one I2C bus
+  zoom "start"
+  zoom "reply and end"
   C1 "capacitance of the wiring"
   C2 "capacitance of the wiring"
   MCU.SDA "data"
   MCU.SCL "clock"
   TEMP.SDA "reply"
   RTC.SDA "reply"
-  zoom "reply and end"
   note "Both parts are on the same two lines. When the MCU calls address 0x68, only RTC, which has that address, replies; TEMP stays silent."
   note "Every part and every bit of wiring adds capacitance, and the lines rise more slowly. Smaller R1 and R2 make them faster."

@@ -17,6 +17,7 @@ pin MCU.OUT  OUT  output
   slider L1 100u..10m
   toggle D1
   wave DRV L1
+  zoom 0..0.6m "動き始め"
   zoom 2m..3m "落ち着いた後"
   at 2.1m "落ち着いた後"
   measure high DRV max 40
@@ -29,8 +30,9 @@ pin MCU.OUT  OUT  output
 
 @text en
   title Setting the power of a motor with a MOSFET
+  zoom "starting"
+  zoom "once settled"
   R2 "keeps it off while starting up"
   L1 "winding of the motor"
-  zoom "once settled"
   note "Switched on and off quickly, the current of the winding never stops, and settles at a size that goes with the share of time it is on. While it is off, the current keeps flowing round through D1."
   note "A MOSFET whose threshold is close to 3.3 V is not fully on with the High of an MCU. The voltage a turning motor makes itself is left out here."

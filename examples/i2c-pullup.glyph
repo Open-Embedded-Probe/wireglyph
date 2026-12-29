@@ -15,6 +15,8 @@ pin SENSOR.SDA  SDA  input
   slider R1 470..100k
   slider C1 10p..400p
   wave SDA
+  zoom 2.3u..3.3u "引いた所"
+  zoom 4.5u..7.5u "離した所"
   measure rise SDA max 300n
   measure low SDA max 0.4
   note "MCU は、線を GND へ引くか、手を離すかだけです。SDA を上げるのは R1 です。だから SDA は、中の信号と逆に動きます。"
@@ -25,6 +27,8 @@ pin SENSOR.SDA  SDA  input
 
 @text en
   title The pull-up of I2C
+  zoom "pulled down"
+  zoom "let go"
   C1 "capacitance of the wiring"
   MCU.SDA "signal inside"
   note "The MCU can only pull the line to GND or let go of it. It is R1 that brings SDA up. That is why SDA moves the opposite way to the signal inside."

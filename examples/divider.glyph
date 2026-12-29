@@ -16,6 +16,8 @@ pin MCU.ADC     ADC  input
   slider R2 1k..100k
   slider C1 100p..100n
   wave SIG ADC
+  zoom 15u..60u "上がる所"
+  zoom 95u..140u "下がる所"
   at 80u
   measure high ADC max 3.6
   note "2 つの抵抗が、電圧を R1 と R2 の比で分けます。10 kΩ と 20 kΩ なら、5 V の 3 分の 2 で、約 3.3 V です。"
@@ -26,5 +28,7 @@ pin MCU.ADC     ADC  input
 
 @text en
   title Bringing 5 V down to 3.3 V
+  zoom "going up"
+  zoom "going down"
   note "Two resistors share the voltage by the ratio of R1 to R2. With 10 kΩ and 20 kΩ, two thirds of 5 V are left, about 3.3 V."
   note "C1 takes out small ripples, but the voltage then changes later. Larger resistors take less current and make it later still."

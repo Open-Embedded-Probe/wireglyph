@@ -17,6 +17,7 @@ pin MCU.OUT  OUT  output
   slider C1 100p..10n
   toggle D1
   wave GATE DRV
+  zoom 4u..15u "オンにした所"
   zoom 19u..24u "オフにした所"
   at 20.1u
   note "ゲートには容量があるので、電圧は R1 を通ってゆっくり変わります。その間だけ、オンとオフが遅れます。"
@@ -27,8 +28,9 @@ pin MCU.OUT  OUT  output
 
 @text en
   title Turning a MOSFET on gently and off quickly
+  zoom "switched on"
+  zoom "switched off"
   C1 "capacitance of the gate"
   R2 "load"
-  zoom "switched off"
   note "A gate has a capacitance, so its voltage changes slowly through R1, and M1 turns on and off that much later."
   note "To turn on, the current has only R1 to go through. To turn off, it also goes through D1 and is gone at once. Take D1 out and turning off is delayed."

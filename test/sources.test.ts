@@ -139,3 +139,19 @@ test("a changeover switch leads to one end, then to the other, and never to both
     assert.match(render(doc, l), /L[\d-.]+ -1[02]/);
   }
 });
+
+test("a supply under ground is drawn at the foot, and op-amps go down to it", () => {
+  const text = "power VCC 5\npower VEE -5\nR1 A VEE 1k\nR2 VCC A 1k\nQ1 C B VEE\nR3 VCC C 1k\nR4 B GND 10k\nOP1 OUT A OUT\nR5 OUT VEE 10k", doc = parse(text), l = layout(doc).layout!;
+  assert.deepEqual(doc.diagnostics, []);
+  assert.deepEqual([...doc.power], [["VCC", 5], ["VEE", -5]]);
+  assert.ok(connectionsHold(doc, l) && !clash(l));
+  for (const s of l.supplies) if (s.label) assert.equal(s.label.y > s.y, s.net === "VEE", `${s.net} at ${s.ref}`);
+  assert.ok(l.elements.filter((e) => ["R1", "R5"].includes(e.el.ref)).every((e) => !e.flip));
+  const r = run(text);
+  near(v(r, "A"), 0); near(v(r, "OUT"), 0); near(i(r, "R5"), 0.5e-3, 0.001);
+  near(v(run("power VEE -5\npower VCC 5\nR1 VEE A 1k\nR2 A GND 1k"), "A"), -2.5);
+  // from one to the other, and no further
+  const top = run("power VCC 5\npower VEE -5\nV1 IN GND ±1V 100Hz\nOP1 OUT IN N\nR1 N GND 1k\nR2 OUT N 9k\nR3 OUT GND 1k");
+  near(Math.max(...top.v.get("OUT")!), 5, 0.02); near(Math.min(...top.v.get("OUT")!), -5, 0.02);
+  assert.deepEqual([errors("power VEE -x\nR1 VEE GND 1k")[0]], ["1 error power VEE needs a voltage, such as 3.3 or -5"]);
+});

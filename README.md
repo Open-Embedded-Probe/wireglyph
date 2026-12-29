@@ -62,7 +62,7 @@ From the first line that begins with `@` on, the text is about what moves, what 
 | Line | Meaning |
 |---|---|
 | `title TEXT` | Title |
-| `power VDD 3.3` | A supply and its voltage |
+| `power VDD 3.3` | A supply and its voltage. One under 0 V, as in `power VEE -5`, is drawn at the foot, as GND is |
 | `GND` (or `0`) | 0 V. It needs no line of its own |
 | `port SIG` | A net that goes on outside the picture |
 | `R1 A B 10k` | Resistor |
@@ -77,7 +77,7 @@ From the first line that begins with `@` on, the text is about what moves, what 
 | `Q1 C B E 100` | Transistor: collector, base, emitter. The value is hFE. Add `pnp` for a PNP |
 | `M1 D G S 1.5V 50m` | MOSFET: drain, gate, source. The values are the threshold and the resistance when on. Add `pmos` for a P-channel one. It can also stand between two nets, with its gate on a supply. A P-channel and an N-channel one with their drains joined are drawn one over the other |
 | `J1 D G S -2V 5mA` | Junction FET (JFET): drain, gate, source. The values are the voltage of its gate at which the current stops, and the current with its gate at the voltage of its source. Add `pjf` for a P-channel one |
-| `OP1 OUT IN+ IN- 5V` | Op-amp: output, then its two inputs. The value is its supply, from 0 V up; write `±12V` or `-5V 5V` for one with a negative supply. Without it, the first supply in the text. `out 3.5V` is for one whose output does not come up to its supply. With the output on `IN-`, as in `OP1 OUT IN OUT`, it is a voltage follower |
+| `OP1 OUT IN+ IN- 5V` | Op-amp: output, then its two inputs. The value is its supply, from 0 V up; write `±12V` or `-5V 5V` for one with a negative supply. Without it, the first supply in the text, and from the negative one up if there is one. `out 3.5V` is for one whose output does not come up to its supply. With the output on `IN-`, as in `OP1 OUT IN OUT`, it is a voltage follower |
 | `CMP1 OUT IN+ IN- 5V` | Comparator. Add `open-drain` for one that only pulls down |
 | `NAND1 OUT A B 3.3V` | Logic gate: output, then its inputs. `NOT` and `BUF` have one input; `AND`, `OR`, `NAND`, `NOR`, `XOR` and `XNOR` have two. Add `schmitt` for one with hysteresis at its inputs, `open-drain` for one that only pulls down |
 | `REG1 OUT IN 3.3V drop 0.3V` | Regulator: output, input. The values are the voltage it gives and how much higher its input has to be. Its third end is on GND |
@@ -266,6 +266,8 @@ Before a picture is given out, the connections are read back from the lines as d
 | A filter of the second order with an op-amp | [filter-op.glyph](examples/filter-op.glyph) | [SVG](examples/filter-op.en.svg) |
 | The small signal of a microphone | [microphone.glyph](examples/microphone.glyph) | [SVG](examples/microphone.en.svg) |
 | A weak signal and a JFET | [jfet-amplify.glyph](examples/jfet-amplify.glyph) | [SVG](examples/jfet-amplify.en.svg) |
+| A large current from a small one | [push-pull.glyph](examples/push-pull.glyph) | [SVG](examples/push-pull.en.svg) |
+| A large current without distortion | [push-pull-op.glyph](examples/push-pull-op.glyph) | [SVG](examples/push-pull-op.en.svg) |
 | UART | [uart.glyph](examples/uart.glyph) | [SVG](examples/uart.en.svg) |
 | Pull-up of I2C | [i2c-pullup.glyph](examples/i2c-pullup.glyph) | [SVG](examples/i2c-pullup.en.svg) |
 | I2C traffic | [i2c-bus.glyph](examples/i2c-bus.glyph) | [SVG](examples/i2c-bus.en.svg) |

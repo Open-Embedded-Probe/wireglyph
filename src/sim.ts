@@ -30,11 +30,11 @@ export type Run = {
 
 /** How far the gate of a MOSFET or a JFET has to be over its source for it to begin to conduct. */
 export const opensAt = (e: Element, value: number | null): number => (e.kind === "J" ? -(value ?? MODEL.pinch) : value ?? MODEL.threshold);
-export const vddOf = (doc: Doc): number => [...doc.power.values()][0] ?? doc.pins.find((p) => p.volts !== null)?.volts ?? (Math.max(0, ...doc.elements.map((e) => (e.kind !== "V" ? 0 : e.wave ? Math.abs(e.wave.middle) + e.wave.top : e.value!))) || MODEL.volts);
+export const vddOf = (doc: Doc): number => [...doc.power.values()].find((v) => v > 0) ?? doc.pins.find((p) => p.volts !== null)?.volts ?? (Math.max(0, ...doc.elements.map((e) => (e.kind !== "V" ? 0 : e.wave ? Math.abs(e.wave.middle) + e.wave.top : e.value!))) || MODEL.volts);
 /** What a net is High at: the supply of a pin that reads it, that at the other end of its pull-up, or the High of its output; else the first supply. */
 export function highOf(doc: Doc, net: string): number {
   if (doc.power.has(net)) return doc.power.get(net)!;
-  const pins = doc.pins.filter((p) => p.net === net && p.volts !== null), ups = new Set(doc.elements.flatMap((e) => ((e.kind === "R" || e.kind === "LOAD") && e.nets.includes(net) ? e.nets.flatMap((n) => doc.power.get(n) ?? []) : [])));
+  const pins = doc.pins.filter((p) => p.net === net && p.volts !== null), ups = new Set(doc.elements.flatMap((e) => ((e.kind === "R" || e.kind === "LOAD") && e.nets.includes(net) ? e.nets.flatMap((n) => Math.max(0, doc.power.get(n) ?? 0) || []) : [])));
   return pins.find((p) => p.kind !== "output")?.volts ?? (ups.size === 1 ? [...ups][0] : pins[0]?.volts) ?? vddOf(doc);
 }
 export const pinId = (p: Pin): string => `${p.part}.${p.name}`;

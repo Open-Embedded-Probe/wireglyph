@@ -1,4 +1,4 @@
-import { endsOf, GND, isTransistor, type Diagnostic, type Doc, type Element, type Pin } from "./parse.ts";
+import { endsOf, GND, isLow, isTransistor, type Diagnostic, type Doc, type Element, type Pin } from "./parse.ts";
 import { arranged, endsAll, isChip, roomOf } from "./blocks.ts";
 import { showLimits, showOf, showRails, showValue } from "./value.ts";
 import { connectionsHold } from "./check.ts";
@@ -160,6 +160,7 @@ function underNames(l: Layout, aka: Map<string, string>): Layout {
 function placeWith(doc: Doc, diagnostics: Diagnostic[], live: boolean, cuts: Cut[]): Layout {
   const warn = (line: number, message: string) => { if (!diagnostics.some((d) => d.line === line && d.message === message)) diagnostics.push({ line, severity: "warning", message }); };
   const isSignal = (n: string) => n !== GND && !doc.power.has(n);
+  const low = (n: string) => isLow(doc, n);
   const above: Element[] = [], below: Element[] = [], series: Element[] = [], across: Element[] = [];
   // a MOSFET from one signal to another, its gate on a supply, lies in its row
   const lies = (e: Element) => (e.kind === "M" || e.kind === "J") && endsOf(e).every(isSignal) && doc.power.has(e.nets[1]);
@@ -173,7 +174,7 @@ function placeWith(doc: Doc, diagnostics: Diagnostic[], live: boolean, cuts: Cut
   for (const e of doc.elements) if (e.kind === "VR") {
     if (!isSignal(e.nets[1])) throw new CannotDraw(e.line, `${e.ref}: only a potentiometer with its wiper on a net is drawn for now`);
     // of two ends that both go to ground one is on top, and ground is never there
-    const low = (end: string) => end === GND || doc.elements.some((x) => x !== e && !isTransistor(x) && x.nets.includes(end) && x.nets.includes(GND)), lows = endsOf(e).every(low);
+    const lows = endsOf(e).every((end) => low(end) || doc.elements.some((x) => x !== e && !isTransistor(x) && x.nets.includes(end) && x.nets.some(low)));
     for (const end of endsOf(e)) if (isSignal(end)) {
       const [next, ...more] = doc.elements.filter((x) => x !== e && x.nets.includes(end)), pinned = doc.pins.some((p) => p.net === end);
       const leg = next && !lows && !more.length && !pinned && !doc.ports.has(end) && !isTransistor(next) && next.kind !== "VR" && !isChip(next) && !isSignal(endsOf(next).find((n) => n !== end)!) ? next : null;
@@ -185,7 +186,7 @@ function placeWith(doc: Doc, diagnostics: Diagnostic[], live: boolean, cuts: Cut
   for (const e of doc.elements) {
     if (e.kind === "VR") continue; // it is at the beginning of its row
     if (hung.has(e) || uppers.some((u) => u.elements.has(e))) continue;
-    const [s, g] = [e.nets.filter(isSignal).length, e.nets.includes(GND)];
+    const [s, g] = [e.nets.filter(isSignal).length, e.nets.some(low)];
     if (s === 2) series.push(e);
     else if (s === 1) (g ? below : above).push(e);
     else across.push(e);
@@ -293,6 +294,8 @@ function placeWith(doc: Doc, diagnostics: Diagnostic[], live: boolean, cuts: Cut
     if (p && !isTransistor(e)) { const b = labelBox(supplyLabel(p, 0, 0)); l = Math.max(l, -b.x1); r = Math.max(r, b.x2); }
     return [l, r];
   };
+  /** Its words, over its line or, at the foot, under it. */
+  const supplyAt = (net: string, x: number, y: number): Label => { const l = supplyLabel(net, x, y); return low(net) ? { ...l, y: y + 24 } : l; };
   const supplyLabel = (net: string, x: number, y: number): Label => ({ cls: "id", x, y: y - 10, text: net, anchor: "middle", after: { cls: "v", text: showValue(doc.power.get(net)!, "V") } });
 
   /** The supply or ground that a line of its own by that name is on. */
@@ -448,9 +451,9 @@ function placeWith(doc: Doc, diagnostics: Diagnostic[], live: boolean, cuts: Cut
   const tieOf = (p: Pin): { at: number; far: number } => { const half = p.net === GND ? 12 : labelBox(supplyLabel(p.net, 0, 0)).x2, at = snap(half + 12); return { at, far: at + half }; };
   /** A pin at `edge` with its supply or ground beside it, to the right or the left. */
   const tie = (p: Pin, edge: number, y: number, dir: 1 | -1) => {
-    const x = edge + dir * tieOf(p).at, end = p.net === GND ? y + 20 : y - 30, id = `${p.part}.${p.name}`;
+    const x = edge + dir * tieOf(p).at, end = low(p.net) ? y + 20 : y - 30, id = `${p.part}.${p.name}`;
     out.terminals.push({ ref: id, net: p.net, x: edge, y });
-    out.supplies.push({ net: p.net, x, y: end, assumed: false, ref: id, ...(p.net !== GND && { label: supplyLabel(p.net, x, end) }) });
+    out.supplies.push({ net: p.net, x, y: end, assumed: false, ref: id, ...(p.net !== GND && { label: supplyAt(p.net, x, end) }) });
     wire(p.net, edge, y, x, y); wire(p.net, x, y, x, end);
   };
 
@@ -460,11 +463,11 @@ function placeWith(doc: Doc, diagnostics: Diagnostic[], live: boolean, cuts: Cut
     const { q, elements: mine, up: chains, down: hanging, high: over, pin, port, next, foot: row, run, over: mateOver, top } = upper!, me = upper!, net = q.nets[0], emitter = q.nets[2]!, bare = !isSignal(net), shown = !bare && !top && !run && !net.startsWith("_"), need = shown ? nameWidth(net) + 24 : 0;
     const Y = (v: number) => (over ? 2 * RAIL - v : v), deck = Y(DECK), foot = Y(footOf(me));
     for (const e of mine) if (shiftOf.has(e.ref)) unmoved(e);
-    const labels = labelsOf(q, x - 4, RAIL, true), more = liveOf(q, x, RAIL, true), supply: Supply | null = row || me.bridge?.sense === emitter ? null : { net: emitter, x, y: foot, assumed: false, ref: q.ref, ...(over && { label: supplyLabel(emitter, x, foot) }) };
+    const labels = labelsOf(q, x - 4, RAIL, true), more = liveOf(q, x, RAIL, true), supply: Supply | null = row || me.bridge?.sense === emitter ? null : { net: emitter, x, y: foot, assumed: false, ref: q.ref, ...(emitter !== GND && { label: supplyAt(emitter, x, foot) }) };
     out.elements.push({ el: q, x, y: RAIL, vertical: true, flip: over, labels, ...more, span: [deck, foot], arrow: over ? foot + 18 : foot - 12 });
     out.terminals.push({ ref: q.ref, net, x, y: Y(RAIL - HALF) }, { ref: q.ref, net: q.nets[1], x: x - HALF, y: RAIL }, { ref: q.ref, net: emitter, x, y: Y(RAIL + HALF) });
     if (supply) out.supplies.push(supply);
-    if (bare) out.supplies.push({ net, x, y: deck, assumed: false, ref: q.ref, ...(!over && { label: supplyLabel(net, x, deck) }) });
+    if (bare) out.supplies.push({ net, x, y: deck, assumed: false, ref: q.ref, ...(net !== GND && { label: supplyAt(net, x, deck) }) });
     wire(net, x, deck, x, Y(RAIL - HALF)); wire(emitter, x, Y(RAIL + HALF), x, foot);
     if (!bare) out.rails.set(net, deck);
     let high = x + (bare && !over ? labelBox(supplyLabel(net, 0, 0)).x2 : 16), low = Math.max(...[...labels, ...(more.state ? [more.state] : []), ...(supply?.label ? [supply.label] : [])].map((l) => labelBox(l).x2)), last = x;
@@ -492,7 +495,7 @@ function placeWith(doc: Doc, diagnostics: Diagnostic[], live: boolean, cuts: Cut
     const stands = xs.length;
     let beyond = 0;
     if (next) { // the base or gate of another, at the height of this line: drawn as a row of its own is, and put there
-      const own = out, n = next.q.nets, l = Math.max(0, ...(next.up[0]?.elements ?? []).map((e) => reach(e)[0]), next.high ? -labelBox(supplyLabel(n[2]!, 0, 0)).x1 : 0, ...(next.foot ? standing(n[2]!, next.high).map((c) => reachAll(c)[0]) : []));
+      const own = out, n = next.q.nets, l = Math.max(0, ...(next.up[0]?.elements ?? []).map((e) => reach(e)[0]), doc.power.has(n[2]!) ? -labelBox(supplyLabel(n[2]!, 0, 0)).x1 : 0, ...(next.foot ? standing(n[2]!, next.high).map((c) => reachAll(c)[0]) : []));
       last = snap(Math.max(last + Math.max(80, need), Math.max(high, low) + 14 + l - HALF, (next.from ?? 0) - HALF));
       xs.push(last);
       out = blank(); upper = next;
@@ -644,8 +647,8 @@ function placeWith(doc: Doc, diagnostics: Diagnostic[], live: boolean, cuts: Cut
       const portRight = last && !ends.right && !ends.outer && !upper && (doc.ports.has(net) || (!columns.length && !!via && !parts));
       if (doc.ports.has(net) && !portLeft && !portRight) warn(doc.ports.get(net)!, notAtEnd(net));
       const held = portLeft || portRight ? heldAt(net) : undefined, holdAt = (x: number) => { // the row begins or ends at a supply or at ground
-        const end = held === GND ? RAIL + 20 : RAIL - 30;
-        out.supplies.push({ net: held!, x, y: end, assumed: false, ref: "", of: net, ...(held !== GND && { label: supplyLabel(held!, x, end) }) });
+        const end = low(held!) ? RAIL + 20 : RAIL - 30;
+        out.supplies.push({ net: held!, x, y: end, assumed: false, ref: "", of: net, ...(held !== GND && { label: supplyAt(held!, x, end) }) });
         wire(net, x, RAIL, x, end); points.push(x);
       };
       if (portLeft && held) holdAt(0);
@@ -713,7 +716,7 @@ function placeWith(doc: Doc, diagnostics: Diagnostic[], live: boolean, cuts: Cut
         if (low) down = Math.max(down, cx + low);
       } else if (upper) {
         const { q, high, foot } = upper, half = (net: string) => -labelBox(supplyLabel(net, 0, 0)).x1, chain = upper.up[0] ? reachAll(upper.up[0])[0] : !high && !isSignal(q.nets[0]) ? half(q.nets[0]) : 0;
-        const over = foot ? Math.max(0, ...standing(q.nets[2]!, high).map((c) => reachAll(c)[0])) : high ? half(q.nets[2]!) : 0; // what is on its emitter's end
+        const over = foot ? Math.max(0, ...standing(q.nets[2]!, high).map((c) => reachAll(c)[0])) : doc.power.has(q.nets[2]!) ? half(q.nets[2]!) : 0; // what is on its emitter's end
         if (!points.length && !taps.length) points.push(at); // a line of its own, for its name
         const [mine, others] = upper.high ? [down, up] : [up, down]; // what is on the row on the collector's side, and on the emitter's
         hi = snap(Math.max(at + (points.length || taps.length ? Math.max(80, need) : 50), mine + 14 + chain - HALF, others + (over ? 14 + over : 30) - HALF, (upper.from ?? 0) - HALF));
@@ -740,7 +743,7 @@ function placeWith(doc: Doc, diagnostics: Diagnostic[], live: boolean, cuts: Cut
         if (far > hi) { wire(net, hi, RAIL, far, RAIL); at = far; }
         if (ends.right) pinAt(ends.right, at);
       } else if (portRight && held) {
-        at = hi = snap(Math.max(at + 50, held === GND ? down + 25 : up + 14 + textWidth(held, "id")));
+        at = hi = snap(Math.max(at + 50, held === GND ? down + 25 : (low(held) ? down : up) + 14 + textWidth(held, "id")));
         holdAt(hi);
       } else if (portRight) {
         hi = snap(Math.max(at + Math.max(80, need)));
@@ -997,10 +1000,10 @@ function placeWith(doc: Doc, diagnostics: Diagnostic[], live: boolean, cuts: Cut
       at += pin.kind === "open-drain" ? 130 : 50;
     }
     for (const pin of tied.filter((p) => p.part === part)) {
-      if (pin.net !== GND) at += 30; // its supply stands over it
+      if (!low(pin.net)) at += 30; // its supply stands over it
       pins.push({ pin, y: at });
       out = all; tie(pin, brink, at, -1);
-      at += 50;
+      at += low(pin.net) && pin.net !== GND ? 70 : 50; // the words of one at the foot are under it
     }
     const n = (names.get(part) ?? 0) + 1, b = box(n > 1 ? `${part}-${n}` : part, pins, brink, 1);
     names.set(part, n);
@@ -1369,7 +1372,7 @@ function mirrored(l: Layout, edge: number): Layout {
   };
 }
 
-type Upper = { q: Element; base: string; elements: Set<Element>; nets: Set<string>; up: Chain[]; down: Chain[]; /** Its emitter is on a supply. */ high: boolean; pin?: Pin; port: boolean; /** One that its collector drives. */ next?: Upper; /** The line of its emitter, where that is neither on a supply nor on ground. */ foot?: Row; /** How low that line is. */ depth?: number; /** The first element of what goes on from its collector to more than a supply or ground. */ leads?: Element; /** The line of its collector, where that goes on so. */ run?: Row; /** The one on the supply side that is on the same collector. */ over?: Upper; /** It is such a one. */ top?: true; /** Where it is at least, for the two of a pair to be one over the other. */ from?: number; /** What goes from here to the other half of a bridge. */ bridge?: Bridge };
+type Upper = { q: Element; base: string; elements: Set<Element>; nets: Set<string>; up: Chain[]; down: Chain[]; /** Its emitter is on a supply. */ high: boolean; /** It is on ground, or on a supply under that. */ grounded?: boolean; pin?: Pin; port: boolean; /** One that its collector drives. */ next?: Upper; /** The line of its emitter, where that is neither on a supply nor on ground. */ foot?: Row; /** How low that line is. */ depth?: number; /** The first element of what goes on from its collector to more than a supply or ground. */ leads?: Element; /** The line of its collector, where that goes on so. */ run?: Row; /** The one on the supply side that is on the same collector. */ over?: Upper; /** It is such a one. */ top?: true; /** Where it is at least, for the two of a pair to be one over the other. */ from?: number; /** What goes from here to the other half of a bridge. */ bridge?: Bridge };
 /** Two pairs of transistors, one on top of the other each, with an element between them; `width` is what the drawing needs between the parts at its ends. */
 type Bridge = { el: Element; left: Upper; right: Upper; width: number; /** The net under both, where that is not ground. */ sense?: string; /** What is side by side with it. */ beside: Element[]; /** What goes from either end to a supply or to ground. */ on: [Record<"up" | "down", Chain[]>, Record<"up" | "down", Chain[]>]; /** How far each half reaches in from its edge. */ clear: [number, number]; /** Where the right half ends, the last time it was drawn. */ edge: number };
 type Chain = { elements: Element[]; joints: string[] };
@@ -1391,7 +1394,7 @@ function tailsOf(doc: Doc, uppers: Upper[], isSignal: (net: string) => boolean):
       while (next && !isTransistor(next) && !isChip(next)) {
         elements.push(next);
         at = next.nets.find((n) => n !== at)!;
-        if (!isSignal(at)) { if (joints.length && at === GND && !ends(net) && isSource(next)) break; tails.push({ net, up: at !== GND, elements, joints }); break; } // a row begins at a source
+        if (!isSignal(at)) { if (joints.length && isLow(doc, at) && !ends(net) && isSource(next)) break; tails.push({ net, up: !isLow(doc, at), elements, joints }); break; } // a row begins at a source
         const beyond: Element[] = on(at).filter((e) => e !== next);
         if (at === net || beyond.length !== 1 || ends(at)) break;
         joints.push(at);
@@ -1414,7 +1417,7 @@ const holds = (r: Row, u: Upper): boolean => stagesOf(r.upper).includes(u);
 /** How much lower than its row a transistor is. */
 const heightOf = (r: Row, u: Upper): number => { const all = stagesOf(r.upper); return all.slice(0, all.indexOf(u)).reduce((y, v) => y + (isJoined(v) ? APART : 0) + (v.high ? 1 : -1) * APART, 0); };
 /** The line to the gates of two is drawn as one: they take no current, and there is nothing under the lower one. */
-const gatesOnly = (low: Upper): boolean => isJoined(low) && [low, low.over!].every((u) => u.q.kind === "M") && (low.q.nets[2] === GND || !!low.bridge?.sense);
+const gatesOnly = (low: Upper): boolean => isJoined(low) && [low, low.over!].every((u) => u.q.kind === "M") && (!!low.grounded || !!low.bridge?.sense);
 /** Joins each transistor to the one whose collector its base is on. */
 function stages(doc: Doc, uppers: Upper[], cuts: Cut[]): Upper[] {
   const driven = new Set<Upper>();
@@ -1440,7 +1443,7 @@ function stages(doc: Doc, uppers: Upper[], cuts: Cut[]): Upper[] {
 function collectorSide(doc: Doc, q: Element, isSignal: (net: string) => boolean, not: ReadonlySet<Element>, cuts: Cut[]): Upper {
   const elements = new Set<Element>(), nets = new Set<string>(), up: Chain[] = [], down: Chain[] = [];
   let leads: Element | undefined;
-  const [c, b, e] = q.nets as [string, string, string], high = isSignal(e) ? !!q.p : doc.power.has(e), bare = isSignal(e) && (high ? c === GND : doc.power.has(c)), names = q.kind === "Q" ? ["emitter", "base", "collector"] : ["source", "gate", "drain"];
+  const [c, b, e] = q.nets as [string, string, string], tall = (n: string) => doc.power.has(n) && !isLow(doc, n), high = isSignal(e) ? !!q.p : tall(e), bare = isSignal(e) && (high ? isLow(doc, c) : tall(c)), names = q.kind === "Q" ? ["emitter", "base", "collector"] : ["source", "gate", "drain"];
   if ((!isSignal(c) && !bare) || !isSignal(b) || c === e || b === e) throw new CannotDraw(q.line, `${q.ref}: only a transistor with its ${names[1]} on a net of its own and its ${names[2]} on one too is drawn for now, or with its ${names[2]} on a supply (on GND for a ${q.kind === "Q" ? "PNP" : "P channel"}) and its ${names[0]} on a net${q.kind === "M" ? ", or one between two signals with its gate on a supply" : ""}`);
   if (bare) return { q, base: b, elements: new Set([q]), nets, up, down, high, port: false };
   elements.add(q); nets.add(c);
@@ -1456,8 +1459,8 @@ function collectorSide(doc: Doc, q: Element, isSignal: (net: string) => boolean,
       if (isTransistor(here) || here.kind === "VR") throw new CannotDraw(here.line, `${here.ref} is on the collector side of ${q.ref}: not drawn yet`, { part: here, at });
       elements.add(here); chain.elements.push(here);
       const far: string = here.nets.find((n) => n !== at)!;
-      if (high ? far === GND : doc.power.has(far)) { up.push(chain); break; }
-      if (high ? doc.power.has(far) : far === GND) { down.push(chain); break; }
+      if (high ? isLow(doc, far) : tall(far)) { up.push(chain); break; }
+      if (high ? tall(far) : isLow(doc, far)) { down.push(chain); break; }
       const beyond = on(far);
       if (isSignal(far) && far !== b && far !== c && far !== e && (beyond.length !== 1 || beyond[0]!.nets.length > 2 || isChip(beyond[0]!) || beyond[0]!.nets.includes(at) || doc.pins.some((p) => p.net === far) || doc.ports.has(far))) { // a line of its own
         for (const x of chain.elements) elements.delete(x);
@@ -1474,7 +1477,7 @@ function collectorSide(doc: Doc, q: Element, isSignal: (net: string) => boolean,
   if (pins.length > 1 || (pin && pin.net !== c)) throw new CannotDraw(pins.at(-1)!.line, `no place for ${pins.at(-1)!.part}.${pins.at(-1)!.name}: one pin on the ${names[2]} of ${q.ref} is drawn for now`, { net: pins.at(-1)!.net, pin: pins.at(-1)! });
   for (const [n, line] of doc.ports) if (nets.has(n) && n !== c) throw new CannotDraw(line, `the port ${n} is between parts on the ${names[2]} of ${q.ref}: not drawn yet`);
   if (leads && (pin || doc.ports.has(c))) throw new CannotDraw(pin?.line ?? leads.line, `no place for ${pin ? `${pin.part}.${pin.name}` : `the port ${c}`}: ${leads.ref} goes on from the ${names[2]} of ${q.ref} there`, pin ? { net: c, pin } : { port: c });
-  return { q, base: b, elements, nets, up, down, high, port: doc.ports.has(c), ...(leads && { leads }), ...(pin && { pin }) };
+  return { q, base: b, elements, nets, up, down, high, grounded: isLow(doc, e), port: doc.ports.has(c), ...(leads && { leads }), ...(pin && { pin }) };
 }
 
 /** Every transistor with what is on its collector. Of two on one collector, from a supply and from the other side, the lower one has that; two such pairs with an element between them are a bridge. */
@@ -1485,7 +1488,7 @@ function collectorSides(doc: Doc, all: Element[], isSignal: (net: string) => boo
   }
   const pairs = all.flatMap((top) => {
     const net = top.nets[0], low = all.filter((q) => q !== top && q.nets[0] === net);
-    return top.p && isSignal(net) && doc.power.has(top.nets[2]!) && low.length === 1 && !low[0]!.p && !doc.power.has(low[0]!.nets[2]!) ? [{ top, low: low[0]! }] : [];
+    return top.p && isSignal(net) && doc.power.has(top.nets[2]!) && !isLow(doc, top.nets[2]!) && low.length === 1 && !low[0]!.p && (isSignal(low[0]!.nets[2]!) || isLow(doc, low[0]!.nets[2]!)) ? [{ top, low: low[0]! }] : [];
   });
   const pairAt = (net: string) => pairs.find((p) => p.low.nets[0] === net);
   const across = doc.elements.filter((e) => { const [a, b] = endsOf(e).map(pairAt); return !isTransistor(e) && a && b && a !== b; });

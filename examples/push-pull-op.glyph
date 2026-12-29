@@ -1,0 +1,31 @@
+title 大きな電流でも信号を崩さない
+power VCC 5
+power VEE -5
+V1    IN   GND  ±2V 1kHz
+OP1   B    IN   OUT
+Q1    VCC  B    OUT
+Q2    VEE  B    OUT  pnp
+R1    OUT  GND  47
+
+@drive
+  time 2m
+
+@show
+  slider V1 200m..4
+  slider R1 10..1k
+  wave IN B OUT
+  at 250u
+  measure swing IN
+  measure swing OUT
+  note "オペアンプは、IN- につないだ OUT が IN と同じ電圧になるように、B を動かします。トランジスターがベースとエミッターの間で使う 0.7 V ほどを、B が先回りして足しています。"
+  note "0 V を通る所では、B が一気に 1 V あまり動いて、Q1 から Q2 へ仕事を渡します。そのため OUT には平らな所がほとんど残りません。"
+  note "信号が速くなると、オペアンプがこの切り替えに間に合わなくなり、ひずみが戻ってきます。V1 を大きくしすぎると、B が 5 V に届いてしまい、OUT の頭がつぶれます。"
+
+@style
+  lang ja
+
+@text en
+  title A large current with the signal left as it is
+  note "The op-amp moves B so that OUT, which its IN- is on, is at the voltage of IN. The 0.7 V or so that a transistor takes between its base and its emitter is added at B beforehand."
+  note "Where the signal passes 0 V, B goes over by more than 1 V at once, to hand the work from Q1 to Q2. So hardly anything of the flat part is left in OUT."
+  note "With a faster signal the op-amp is too late for that, and the distortion comes back. With too large a V1, B comes up against 5 V, and OUT is flat at its top."

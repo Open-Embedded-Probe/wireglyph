@@ -65,7 +65,7 @@ pin MCU.IN  BTN  input
 | 書き方 | 意味 |
 |---|---|
 | `title 題` | 題 |
-| `power VDD 3.3` | 電源とその電圧 |
+| `power VDD 3.3` | 電源とその電圧。`power VEE -5` のようなマイナスの電源は、GND と同じく下側に描きます |
 | `GND`（`0` でも同じ） | 0 V。宣言はいりません |
 | `port SIG` | 図の外へ続く線 |
 | `R1 A B 10k` | 抵抗 |
@@ -80,7 +80,7 @@ pin MCU.IN  BTN  input
 | `Q1 C B E 100` | トランジスター。コレクター、ベース、エミッターの順。値は hFE。PNP は `pnp` を付けます |
 | `M1 D G S 1.5V 50m` | MOSFET。ドレイン、ゲート、ソースの順。値はしきい値とオンの時の抵抗。P チャネルは `pmos` を付けます。2 本の線の間にも、ゲートを電源につないで置けます。P チャネルと N チャネルのドレインをつなぐと、上下に重ねて描きます |
 | `J1 D G S -2V 5mA` | 接合型の FET（JFET）。ドレイン、ゲート、ソースの順。値は、電流が止まるゲートの電圧と、ゲートとソースが同じ電圧の時の電流。P チャネルは `pjf` を付けます |
-| `OP1 OUT IN+ IN- 5V` | オペアンプ。出力、入力 2 つの順。値は電源の電圧で、0 V からその電圧までです。マイナスの電源もあれば `±12V` や `-5V 5V` と書きます。書かなければ、最初に書いた電源です。出力が電源の電圧まで上がらないものは `out 3.5V` を付けます。`OP1 OUT IN OUT` のように出力を `IN-` につなぐと、ボルテージフォロワーです |
+| `OP1 OUT IN+ IN- 5V` | オペアンプ。出力、入力 2 つの順。値は電源の電圧で、0 V からその電圧までです。マイナスの電源もあれば `±12V` や `-5V 5V` と書きます。書かなければ、最初に書いた電源です。回路にマイナスの電源もあれば、そこから振れます。出力が電源の電圧まで上がらないものは `out 3.5V` を付けます。`OP1 OUT IN OUT` のように出力を `IN-` につなぐと、ボルテージフォロワーです |
 | `CMP1 OUT IN+ IN- 5V` | 比較器（コンパレーター）。Low に引くだけのものは `open-drain` を付けます |
 | `NAND1 OUT A B 3.3V` | 論理ゲート。出力、入力の順。`NOT` と `BUF` は入力が 1 つ、`AND`、`OR`、`NAND`、`NOR`、`XOR`、`XNOR` は 2 つ。入力がシュミットトリガーなら `schmitt`、Low に引くだけなら `open-drain` を付けます |
 | `REG1 OUT IN 3.3V drop 0.3V` | レギュレーター。出力、入力の順。値は、出す電圧と、入力がそれより何 V 高ければ働くか。3 本目の端子は GND につながります |
@@ -269,6 +269,8 @@ pin MCU.IN  BTN  input
 | オペアンプを使う 2 次のフィルター | [filter-op.glyph](examples/filter-op.glyph) | [SVG](examples/filter-op.svg) |
 | マイクの小さな信号を増幅して読む | [microphone.glyph](examples/microphone.glyph) | [SVG](examples/microphone.svg) |
 | 弱い信号を減らさずに受け取る | [jfet-amplify.glyph](examples/jfet-amplify.glyph) | [SVG](examples/jfet-amplify.svg) |
+| 小さな信号で大きな電流を出す | [push-pull.glyph](examples/push-pull.glyph) | [SVG](examples/push-pull.svg) |
+| 大きな電流でも信号を崩さない | [push-pull-op.glyph](examples/push-pull-op.glyph) | [SVG](examples/push-pull-op.svg) |
 | UART | [uart.glyph](examples/uart.glyph) | [SVG](examples/uart.svg) |
 | I2C のプルアップ | [i2c-pullup.glyph](examples/i2c-pullup.glyph) | [SVG](examples/i2c-pullup.svg) |
 | I2C の通信 | [i2c-bus.glyph](examples/i2c-bus.glyph) | [SVG](examples/i2c-bus.svg) |

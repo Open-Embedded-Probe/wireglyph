@@ -27,6 +27,8 @@ export type Wave = { middle: number; top: number; hz: number };
 /** `form`: a kind of its kind, which looks different or behaves so: a Schottky diode, a capacitor with a + end, a battery. `turn`: "Hz" where a slider changes how often a wave goes round, not how high. `beta`: how steeply a thermistor goes with the temperature, in K. */
 export type Element = { ref: string; kind: Kind; nets: [string, string, ...string[]]; value: number | null; ohms: number | null; amps: number | null; volts: number | null; max: Limits; assumed: boolean; p: boolean; form?: "schottky" | "polar" | "battery" | "spdt"; wave?: Wave; turn?: "Hz"; beta?: number; chip?: Chip; /** Set by the layout alone. */ block?: Block; note: string; line: number };
 export const isTransistor = (e: Element): boolean => e.kind === "Q" || e.kind === "M" || e.kind === "J";
+/** What is drawn at the foot of the circuit: ground, or a supply under it. */
+export const isLow = (doc: Doc, net: string): boolean => net === GND || (doc.power.get(net) ?? 0) < 0;
 /** The two nets its current goes between: of a transistor, not the base or gate; of a potentiometer, not the wiper. */
 export const endsOf = (e: Element): [string, string] => [e.nets[0], e.nets[2] ?? e.nets[1]];
 /** `volts`: the High of an output; for one that reads, the supply its levels go by. */
@@ -189,10 +191,10 @@ export function parse(source: string, lang?: Lang): Doc {
       doc.title = notes[0] ?? w.slice(1).join(" ");
     } else if (head === "power") {
       const name = net(w[1]);
-      const volts = parseValue(w[2] ?? "", "V");
+      const under = w[2]?.startsWith("-"), much = parseValue((w[2] ?? "").replace(/^-/, ""), "V"), volts = under && much ? -much : much;
       if (!name) return;
       if (name === GND) return error("GND is the 0 V everything is measured from, not a supply");
-      if (volts === null) return error(`power ${name} needs a voltage, such as 3.3`);
+      if (volts === null) return error(`power ${name} needs a voltage, such as 3.3 or -5`);
       if (doc.power.has(name)) return error(`${name} is already a supply`);
       doc.power.set(name, volts);
     } else if (head === "port") {
@@ -308,6 +310,9 @@ export function parse(source: string, lang?: Lang): Doc {
     if (!own.length) doc.diagnostics.push({ line: part.line, severity: "warning", message: `${name} has no pins: passed over` });
     for (const p of own) if (p.kind !== "power") p.volts ??= part.volts;
   }
+  // with a supply under ground there, an op-amp goes from that to the one over it
+  const under = [...doc.power.values()].find((v) => v < 0), over = [...doc.power.values()].find((v) => v > 0);
+  if (under && over) for (const { kind, chip } of doc.elements) if (kind === "OP" && chip!.high === null) { chip!.high = over; chip!.low = under; }
   checkMoving(doc);
   doc.lang = doc.style.lang ?? "en";
   const fixed = texts.get(lang ?? doc.lang);

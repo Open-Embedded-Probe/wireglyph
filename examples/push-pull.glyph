@@ -1,0 +1,30 @@
+title 小さな信号で大きな電流を出す
+power VCC 5
+power VEE -5
+V1    IN   GND  ±2V 1kHz
+Q1    VCC  IN   OUT
+Q2    VEE  IN   OUT  pnp
+R1    OUT  GND  47
+
+@drive
+  time 2m
+
+@show
+  slider V1 200m..4
+  slider R1 10..1k
+  wave IN OUT R1
+  at 250u
+  measure swing IN
+  measure swing OUT
+  note "IN がプラスの時は Q1 が VCC から電流を流し込み、マイナスの時は Q2 が VEE へ引き出します。R1 に流れる電流のほとんどは電源から来るので、V1 が出す電流はその 100 分の 1 ほどです。"
+  note "0 V の近くで、OUT は平らになります。IN が 0.6 V ほど離れないと、どちらのトランジスターもオンにならないためです。V1 を小さくすると、信号はほとんど出てきません。"
+  note "この平らな所を、クロスオーバーひずみと呼びます。オペアンプで動かし、IN- を OUT につなぐと、オペアンプがこの分を補ってほとんど消えます。"
+
+@style
+  lang ja
+
+@text en
+  title A large current from a small one
+  note "While IN is positive, Q1 brings a current from VCC; while it is negative, Q2 takes one to VEE. Nearly all of the current in R1 comes from the supplies, so V1 has to give only about a hundredth of it."
+  note "Around 0 V, OUT is flat: until IN is about 0.6 V away from it, neither transistor is on. With a smaller V1 hardly anything of the signal comes out."
+  note "The flat part is called crossover distortion. Driven by an op-amp with its IN- on OUT, it all but disappears, as the op-amp makes up for it."

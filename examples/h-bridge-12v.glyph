@@ -1,0 +1,50 @@
+title 12 V のモーターの向きを変える
+power VM 12
+R1  IN1 B1     4.7k
+Q1  G1 B1 GND
+R2  VM G1      1k
+M1  A G1 VM    pmos 2V 50m
+M2  A IN2 GND  1.5V 50m
+R3  IN3 B3     4.7k
+Q3  G3 B3 GND
+R4  VM G3      1k
+M3  B G3 VM    pmos 2V 50m
+M4  B IN4 GND  1.5V 50m
+L1  A B        2m 10  "モーターの巻線"
+part MCU  3.3V
+pin MCU.D5   IN1  output
+pin MCU.D6   IN2  output
+pin MCU.D9   IN3  output
+pin MCU.D10  IN4  output
+
+@drive
+  time 20m
+  MCU.D5 on 2m..8m
+  MCU.D6 on 0..1.9m 8.1m..20m
+  MCU.D9 on 12m..18m
+  MCU.D10 on 0..11.9m 18.1m..20m
+
+@show
+  slider L1 500u..10m
+  wave A B L1
+  zoom 1.5m..4m "回し始め"
+  zoom 7.9m..8.3m "上から下への切り替え"
+  at 5m
+  measure current L1
+  note "P チャネルの M1 をオフにするには、ゲートを 12 V まで上げなければなりません。3.3 V の端子ではできないので、Q1 と R2 を間に入れます。D5 が Low なら Q1 はオフで、R2 がゲートを 12 V に保ちます。D5 が High なら Q1 がゲートを GND へ引き、M1 がオンになります。"
+  note "M2 と M4 は GND 側にあるので、3.3 V の端子から直接動かせます。"
+  note "D5 と D10 が High の間は、電流が M1 から M4 へ、左から右に流れます。D9 と D6 なら、右から左に流れます。モーターを止める時は、下の M2 と M4 を両方オンにします。"
+  note "M1 と M2 が同時にオンにならないように、片方をオフにしてから 0.1 ms 待って、もう片方をオンにしています。待つ間も巻線の電流は止まらず、M2 の中のダイオードを通って流れます。"
+
+@style
+  lang ja
+
+@text en
+  title Turning a 12 V motor either way
+  L1 "winding of a motor"
+  zoom "it starts"
+  zoom "from the upper to the lower"
+  note "To turn the P-channel M1 off, its gate has to go up to 12 V. A pin at 3.3 V cannot do that, so Q1 and R2 stand between. With D5 Low, Q1 is off and R2 keeps the gate at 12 V. With D5 High, Q1 pulls the gate to GND and M1 is on."
+  note "M2 and M4 are on the side of GND, so the 3.3 V pins can drive them directly."
+  note "While D5 and D10 are High, the current goes through M1 and M4, from left to right. With D9 and D6 it goes from right to left. To stop the motor, the two lower ones, M2 and M4, are both on."
+  note "For M1 and M2 never to be on together, one is turned off, and only 0.1 ms later the other is turned on. The current in the winding does not stop meanwhile: it goes through the diode inside M2."

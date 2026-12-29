@@ -173,3 +173,16 @@ test("what goes on from a collector is a line at its height: to a part, or to th
   const both = laid("power V 5\nport I\nC1 I B 1u\nR1 V B 47k\nR2 B GND 10k\nQ1 C B E\nR3 V C 4.7k\nR4 E GND 1k\nC2 E GND 10u\nC3 C O 1u\nR5 O GND 100k\nport O");
   assert.deepEqual(both.diagnostics, []); assert.equal(both.l.ports.length, 2);
 });
+
+test("another transistor drives one of a pair, or both, and in a bridge the same on either side", () => {
+  const half = (n: number, net: string, both: boolean) => `Q${n} G${n} B${n} GND\nR${n} I${n} B${n} 1k\nR${n}0 V G${n} 1k\nM${n}1 ${net} G${n} V pmos\nM${n}2 ${net} ${both ? `G${n}` : `H${n}`} GND\npin U.P${n} I${n} output${both ? "" : `\npin U.H${n} H${n} output`}`;
+  for (const both of [false, true]) {
+    const one = laid(`power V 12\n${half(1, "A", both)}\nR9 A GND 1k`), at = (l: typeof one.l, ref: string) => l.elements.find((e) => e.el.ref === ref)!;
+    assert.deepEqual(one.diagnostics, []); assert.ok(connectionsHold(one.doc, one.l));
+    assert.equal(at(one.l, "M11").x, at(one.l, "M12").x); assert.ok(at(one.l, "Q1").x < at(one.l, "M11").x && at(one.l, "M11").y < at(one.l, "M12").y);
+    const two = laid(`power V 12\n${half(1, "A", both)}\n${half(2, "B", both)}\nL1 A B 1m`);
+    assert.deepEqual(two.diagnostics, []); assert.ok(connectionsHold(two.doc, two.l));
+    for (const k of ["1", "2", "11", "12"]) { const kind = k.length > 1 ? "M" : "Q", [a, b] = k.length > 1 ? [at(two.l, `M1${k[1]}`), at(two.l, `M2${k[1]}`)] : [at(two.l, "Q1"), at(two.l, "Q2")]; assert.ok(a.y === b.y && !a.mirror && b.mirror, kind + k); }
+  }
+  assert.match(draw(`power V 12\n${half(1, "A", false)}\n${half(2, "B", true)}\nL1 A B 1m`).diagnostics.at(-1)!.message, /driven in different ways/);
+});

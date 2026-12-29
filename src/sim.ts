@@ -1,5 +1,6 @@
-import { endOf, GND, isTransistor, type Diagnostic, type Doc, type Element, type Pin } from "./parse.ts";
+import { endOf, endsOf, GND, isTransistor, type Diagnostic, type Doc, type Element, type Pin } from "./parse.ts";
 import { showValue } from "./value.ts";
+import { valueAt } from "./measure.ts";
 export { endOf };
 
 /** What the parts are taken to be. The page says these to the reader. */
@@ -207,7 +208,8 @@ export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map
   if (isSteady(doc)) { keep(end, state, null, 0, 0); return run; }
   const stops = [...new Set([...[...drives.values(), ...frees.values()].flat().map((c) => c[0]).filter((t) => t > 0 && t < end), end])].sort((a, b) => a - b);
   const tolV = 3e-4 * vdd, tolX = 2e-3 * vdd;
-  let from = 0, most = 1e-9, steps = 0;
+  // `most`: the most current a coil has had; from a microamp on, or a leak that is cut off would show as a kick
+  let from = 0, most = 1e-6, steps = 0;
   for (const stop of stops) {
     const mid = (from + stop) / 2; // where the switches are looked at: they stand still from one stop to the next
     let t = from, h = (stop - from) * 1e-6, begun = false;
@@ -275,16 +277,16 @@ function eliminate(A: Float64Array[], n: number): boolean {
   return true;
 }
 
-/** Nets that nothing holds while the switches and open drains are off and the outputs that can let go do: their voltage is not known then. */
-export function floating(doc: Doc): string[] {
+/** Nets that nothing holds while the switches, the open drains and the transistors but for those that are `on` are off and the outputs that can let go do: their voltage is not known then. */
+export function floating(doc: Doc, on: ReadonlySet<Element> = new Set()): string[] {
   const held = new Set([GND, ...doc.power.keys(), ...doc.pins.filter((p) => p.kind === "output" && !doc.frees.some((d) => d.target === pinId(p))).map((p) => p.net), ...doc.drives.map((d) => d.target)]);
   // of two MOSFETs with their gates on one line, one to a supply and one to ground, one is always on
   for (const p of doc.elements) if (p.kind === "M" && p.p && doc.elements.some((q) => q.kind === "M" && !q.p && q.nets[0] === p.nets[0] && q.nets[1] === p.nets[1] && q.nets[2] === GND && doc.power.has(p.nets[2]!))) held.add(p.nets[0]);
   for (let more = true; more;) {
     more = false;
     for (const e of doc.elements) {
-      if (e.kind === "C" || e.kind === "SW" || isTransistor(e)) continue;
-      const [a, b] = e.nets;
+      if (e.kind === "C" || e.kind === "SW" || (isTransistor(e) && !on.has(e))) continue;
+      const [a, b] = endsOf(e);
       if (held.has(a) !== held.has(b)) { held.add(a).add(b); more = true; }
     }
   }
@@ -299,10 +301,24 @@ export function fights(doc: Doc): { a: Pin; b: Pin; t: number }[] {
     return t === undefined ? [] : [{ a: a.p, b: b.p, t }];
   }));
 }
+/** Those of them that nothing holds at some time, as the circuit is driven: just before each change and at the end. */
+function loose(doc: Doc): string[] {
+  const all = floating(doc), transistors = doc.elements.filter(isTransistor);
+  if (!all.length || !transistors.length || !doc.drives.length) return all;
+  const run = simulate(doc), at = (y: number[], t: number) => valueAt(run, y, t), volts = (net: string, t: number) => (net === GND ? 0 : at(run.v.get(net)!, t)), left = new Set<string>();
+  for (const t of new Set([...[...doc.drives, ...doc.frees].flatMap((d) => changes(d).map((c) => c[0])).filter((t) => t > 0 && t < run.end), run.end])) {
+    const s = t - run.end * 1e-6, on = transistors.filter((e) => {
+      const [a, gate, b] = e.nets.map((n) => volts(n, s)) as [number, number, number], way = e.p ? -1 : 1;
+      return e.kind === "Q" ? Math.abs(at(run.i.get(`${e.ref}/B`)!, s)) > 1e-6 : Math.max(way * (gate - a), way * (gate - b)) > (e.value ?? MODEL.threshold);
+    });
+    for (const n of floating(doc, new Set(on))) left.add(n);
+  }
+  return all.filter((n) => left.has(n));
+}
 /** What there is to say of a circuit before what is worked out of it is relied on. */
 export function doubts(doc: Doc): Diagnostic[] {
   return [
-    ...floating(doc).map((net): Diagnostic => ({ line: 0, severity: "warning", message: `nothing holds ${net} while all that can let go of it does: its voltage then is not to be relied on` })),
+    ...loose(doc).map((net): Diagnostic => ({ line: 0, severity: "warning", message: `nothing holds ${net} while all that can let go of it does: its voltage then is not to be relied on` })),
     ...fights(doc).map(({ a, b, t }): Diagnostic => ({ line: b.line, severity: "warning", message: `${pinId(a)} and ${pinId(b)} drive ${b.net} against each other at ${showValue(t, "s")}: one of them has to let go (free)` })),
   ];
 }

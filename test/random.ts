@@ -124,6 +124,29 @@ export function circuit(seed: number, shifts: boolean): string {
     }
     if (w() < 0.6) pins.push(`pin ${any(["SENSOR", "MCU"])}.P${pins.length} ${base} ${any(["input", "analog"])}`); else lines.push("port " + base);
   }
+  // and pairs whose gates others drive, alone or as the halves of a bridge
+  const v = numbers(seed + 3e6), below3 = (n: number) => Math.floor(v() * n);
+  if (v() < 0.35) {
+    const bridge = v() < 0.5, way = below3(4), r1 = v() < 0.4, r2 = v() < 0.4;
+    const put = (ref: string, rest: string) => { refs.push(ref); lines.push(`${ref} ${rest}${v() < 0.2 ? ' "a longer note"' : ""}`); };
+    for (const n of bridge ? [1, 2] : [1]) {
+      const out = `Y${n}`, gate = `GY${n}`, low = way === 1 ? gate : `HY${n}`, kind = way !== 1 && v() < 0.3 ? "Q" : "M", part = () => pins.push(`pin ${v() < 0.8 ? "MCU" : "SENSOR"}.P${pins.length} `);
+      put(`${kind}${n}901`, `${out} ${gate} VBUS ${kind === "Q" ? "pnp" : "pmos"}`); put(`M${n}902`, `${out} ${low} GND`);
+      const driver = (to: string, k: number, series: boolean) => { // on `to` straight, or over a resistor
+        const at = series ? to + "C" : to, base = `BY${n}${k}`;
+        put(`Q${n}91${k}`, `${at} ${base} GND`); put(`R${n}92${k}`, `IY${n}${k} ${base} 4.7k`);
+        if (series) put(`R${n}93${k}`, `${at} ${to} 1k`);
+        for (let i = 1 + below3(2); i > 0; i--) put(`R${n}94${k}${i}`, `VBUS ${to} 10k`);
+        if (v() < 0.85) { part(); pins[pins.length - 1] += `IY${n}${k} output`; }
+      };
+      if (way !== 3) driver(gate, 0, r1);
+      else if (v() < 0.9) { part(); pins[pins.length - 1] += `${gate} output`; }
+      if (way >= 2) driver(low, 1, r2);
+      else if (way === 0 && v() < 0.9) { part(); pins[pins.length - 1] += `${low} output`; }
+      if (!bridge) { for (let i = below3(3); i > 0; i--) put(`LOAD${n}95${i}`, `${out} GND 10mA 3.3V`); if (v() < 0.4) { put(`L${n}960`, `${out} Z${n} 10u`); put(`C${n}961`, `Z${n} GND 1u`); if (v() < 0.5) { part(); pins[pins.length - 1] += `Z${n} input`; } } else if (v() < 0.4) { part(); pins[pins.length - 1] += `${out} input`; } }
+    }
+    if (bridge) put("L970", `${v() < 0.5 ? "Y1 Y2" : "Y2 Y1"} 1m 10`);
+  }
   for (let k = int(2); k > 0; k--) add(["C"], "VDD", "GND");
   for (const part of ["MCU", "SENSOR", "THIRD", "FOURTH", "MODULE"]) if (r() < 0.2) for (let k = 1 + int(3); k > 0; k--) pin(part, of(["VDD", "GND", "VBUS"]), ["power", "power", "input"]);
   lines.push(...pins);

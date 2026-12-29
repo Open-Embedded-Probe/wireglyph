@@ -203,8 +203,8 @@ pin MCU.IN  BTN  input
 描けない回路では、違う図を出す代わりに、エラーで理由を伝えます。
 
 - 1 本の線が部品を通って 3 つ以上の先へ分かれ、その先でさらに分かれるもの。電源か GND へまっすぐ進むだけの枝（抵抗と LED など）は、何本でも描けます
-- 1 つのトランジスターで 2 つ以上のトランジスターを動かす回路、上下の組の片方だけを動かす回路、互いに動かし合う回路
-- 上下の組 2 つの間（H ブリッジ）に、部品を 2 つ以上置いたもの。その両端に、端子やほかの部品をつないだもの
+- 1 つのトランジスターで 2 つ以上のトランジスターを動かす回路（上下の組の両方なら描けます）、互いに動かし合う回路
+- 上下の組 2 つの間（H ブリッジ）に、部品を 2 つ以上置いたもの。その両端に、端子やほかの部品をつないだもの。左右で動かし方が違うもの
 - コレクターやドレインから、部品を通って 2 つ以上の先へ分かれるもの。その線に端子もつないだもの
 - 2 つの電源の間に置いた部品
 
@@ -234,6 +234,7 @@ pin MCU.IN  BTN  input
 | リレー | [relay.glyph](examples/relay.glyph) | [SVG](examples/relay.svg) |
 | モーター | [motor.glyph](examples/motor.glyph) | [SVG](examples/motor.svg) |
 | モーターの向きを変える H ブリッジ | [h-bridge.glyph](examples/h-bridge.glyph) | [SVG](examples/h-bridge.svg) |
+| 12 V のモーターの H ブリッジ | [h-bridge-12v.glyph](examples/h-bridge-12v.glyph) | [SVG](examples/h-bridge-12v.svg) |
 | ゲートの抵抗とダイオード | [gate-diode.glyph](examples/gate-diode.glyph) | [SVG](examples/gate-diode.svg) |
 | 電流を測る | [current-sense.glyph](examples/current-sense.glyph) | [SVG](examples/current-sense.svg) |
 | 12 V の入り切り | [high-side.glyph](examples/high-side.glyph) | [SVG](examples/high-side.svg) |

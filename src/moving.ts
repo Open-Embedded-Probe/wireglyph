@@ -235,7 +235,8 @@ export function wavesOf(doc: Doc, l: Layout, run: Run, first: Run, t: number, { 
     if (volts && hi < 1.02 * vdd) hi = vdd;
     title(volts ? L("volts", name) : L("amps", name), "t");
     const top = y + 6, low = top + tall - 20, Y = (v: number) => low - ((low - top) * (v - lo)) / (hi - lo), at = valueAt(run, ys(run), t);
-    const mark = (v: number, s: string) => out.push(`<path class="grid" d="M${X0} ${Y(v)}H${X1}"/>`, tick(X0 - 6, Y(v) + 4, s));
+    // what is written at a line close to that of nothing keeps clear of it
+    const mark = (v: number, s: string) => { const off = Y(v) - Y(0); out.push(`<path class="grid" d="M${X0} ${Y(v)}H${X1}"/>`, tick(X0 - 6, 4 + (off && Math.abs(off) < 13 ? Y(0) + 13 * Math.sign(off) : Y(v)), s)); };
     if (volts && readers.some((p) => p.net === name)) {
       out.push(`<rect class="band" x="${X0}" y="${Y(MODEL.high * vdd)}" width="${X1 - X0}" height="${Y(MODEL.low * vdd) - Y(MODEL.high * vdd)}"/>`);
       if (hi - lo < 1.5 * vdd) { mark(MODEL.low * vdd, "30 %"); mark(MODEL.high * vdd, "70 %"); }

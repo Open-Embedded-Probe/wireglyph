@@ -394,3 +394,20 @@ test("a step-down converter: its output is the average of what is switched, with
   for (const { high } of [small, large]) near(high, 5 * 0.67, 0.12);
   assert.ok(small.swing > 3 * large.swing);
 });
+
+test("a net between transistors is told to be held by nothing only where they are all off at some time", () => {
+  const source = readFileSync("examples/h-bridge-12v.glyph", "utf8"), doc = parse(source);
+  assert.deepEqual(floating(doc), ["A", "B"]); assert.deepEqual(doubts(doc), []);
+  assert.deepEqual(doubts(parse(source.replace("0..1.9m 8.1m..20m", "12m..18m").replace("0..11.9m 18.1m..20m", "2m..8m"))).map((d) => d.message.split(" ")[2]), ["A", "B"]);
+  // while both of one side are off the current goes on through the diode in the lower one, and a pin at 3.3 V turns 12 V off through another transistor
+  const { r } = run(source), at = (m: Map<string, number[]>, k: string, t: number) => valueAt(r, m.get(k)!, t);
+  near(at(r.v, "A", 8.05e-3), -0.7, 0.05); assert.ok(at(r.i, "L1", 8.05e-3) > 0.8);
+  near(at(r.v, "G1", 1e-3), 12, 0.01); assert.ok(at(r.v, "G1", 5e-3) < 0.2 && at(r.i, "L1", 5e-3) > 1.1 && at(r.i, "L1", 15e-3) < -1.1);
+});
+
+test("a leak that is cut off in a coil does not show as a kick, and what is under nothing by a little has a place of its own beside the wave", () => {
+  const { doc, r } = run(readFileSync("examples/h-bridge-12v.glyph", "utf8")), seen = r.t.flatMap((t, k) => (t < 1.95e-3 ? [Math.abs(r.v.get("A")![k]!)] : []));
+  assert.ok(Math.max(...seen) < 0.01);
+  const { inner } = wavesOf(doc, layout(doc, true).layout!, r, r, 5e-3, { a: 0, b: r.end }, 640), at = (s: string) => Number(new RegExp(`y="([\\d.]+)"[^>]*>${s}</text>`).exec(inner)![1]);
+  assert.ok(at("-719 mV") - at("0 V") >= 13);
+});

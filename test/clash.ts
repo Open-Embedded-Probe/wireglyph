@@ -1,10 +1,7 @@
-import assert from "node:assert/strict";
-import { test } from "node:test";
-import { labelBox, layout, type Layout } from "../src/layout.ts";
-import { parse } from "../src/parse.ts";
-import { circuit } from "./random.ts";
+import { labelBox, type Layout } from "../src/layout.ts";
 
-function clash(l: Layout): string | null {
+/** The first two things of a drawing that lie over each other, or null. */
+export function clash(l: Layout): string | null {
   const own = [...l.netLabels, ...l.elements.flatMap((e) => [...e.labels, ...(e.amp ? [e.amp] : []), ...(e.state ? [e.state] : [])]), ...l.supplies.flatMap((s) => s.label ?? [])], all = [...own, ...l.boxes.flatMap((b) => [...b.labels, ...b.pins.flatMap((p) => p.states)])];
   const over = (a: ReturnType<typeof labelBox>, b: ReturnType<typeof labelBox>) => a.x1 < b.x2 && b.x1 < a.x2 && a.y1 < b.y2 && b.y1 < a.y2;
   for (const [i, a] of all.entries()) {
@@ -22,11 +19,3 @@ function clash(l: Layout): string | null {
   for (const [i, a] of l.elements.entries()) for (const b of l.elements.slice(i + 1)) if (a.vertical === b.vertical && Math.abs(a.x - b.x) < 40 && Math.abs(a.y - b.y) < 40) return `${a.el.ref} over ${b.el.ref}`;
   return null;
 }
-test("random circuits: no label is over another, a wire, a symbol or a part", () => {
-  const bad: string[] = [];
-  for (let seed = 1; seed <= 1500; seed++) {
-    const text = circuit(seed, false), c = clash(layout(parse(text), seed % 2 === 0).layout!);
-    if (c) bad.push(`${seed}: ${c}\n${text}`);
-  }
-  assert.equal(bad.length, 0, `${bad.length} of 1500; the first:\n${bad.slice(0, 3).join("\n\n")}`);
-});

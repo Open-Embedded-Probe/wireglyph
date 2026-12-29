@@ -1,5 +1,6 @@
 import { THEMES, type Theme } from "./theme.ts";
 import { parseValue, UNIT } from "./value.ts";
+import { LANGS, type Lang } from "./words.ts";
 
 export type Kind = "R" | "C" | "L" | "D" | "LED" | "SW" | "Q";
 export type PinKind = "open-drain" | "output" | "input";
@@ -10,7 +11,7 @@ export type Hint = { target: string; label: boolean; side?: "left" | "right"; sh
 /** When something is on: a switch closed, an open drain pulling, an output or a port High. */
 export type Drive = { target: string; on: [number, number][]; bounce: boolean; line: number };
 export type Measure = { what: "rise" | "low" | "high" | "falls" | "settle" | "current"; of: string; from?: string; limit?: { kind: "max" | "min" | "is"; value: number }; caption: string; line: number };
-export type Show = { sliders: { refs: string[]; from: number; to: number; line: number }[]; toggles: { ref: string; line: number }[]; waves: { name: string; line: number }[]; zooms: { name: string; from: number; to: number }[]; measures: Measure[]; notes: string[]; /** The time a page opens at and a still picture shows, and the zoom. */ at: { t: number; zoom?: string; line: number } | null };
+export type Show = { sliders: { refs: string[]; from: number; to: number; line: number }[]; toggles: { ref: string; line: number }[]; waves: { name: string; line: number }[]; zooms: { name: string; from: number; to: number; line: number }[]; measures: Measure[]; notes: string[]; /** The time a page opens at and a still picture shows, and the zoom. */ at: { t: number; name?: string; zoom?: number; line: number } | null };
 export type Diagnostic = { line: number; severity: "error" | "warning"; message: string };
 export type Doc = {
   title: string;
@@ -22,14 +23,17 @@ export type Doc = {
   drives: Drive[];
   time: number | null;
   show: Show;
-  style: { resistor?: "zigzag" | "box"; lang?: "ja" | "en"; theme?: Theme };
+  style: { resistor?: "zigzag" | "box"; lang?: Lang; theme?: Theme };
+  /** The language the author's words are in here, and all that they are written in, the first being that of the text itself. */
+  lang: Lang;
+  langs: Lang[];
   diagnostics: Diagnostic[];
 };
 
 export const GND = "GND";
 const PREFIX: Kind[] = ["LED", "SW", "R", "C", "L", "D", "Q"];
 const PINS: PinKind[] = ["open-drain", "output", "input"];
-const STYLE = { resistor: ["zigzag", "box"], lang: ["ja", "en"], theme: THEMES } as const;
+const STYLE = { resistor: ["zigzag", "box"], lang: LANGS, theme: THEMES } as const;
 const NAME = /^[\p{L}_][\p{L}\p{N}_+-]*$/u;
 
 type Token = { text: string; quoted: boolean };
@@ -48,11 +52,14 @@ function tokens(line: string): Token[] | null {
 
 /** How long what moves goes on. */
 export const endOf = (doc: Doc): number => doc.time ?? 1.25 * Math.max(0, ...doc.drives.flatMap((d) => d.on.map((r) => r[1])));
-/** Reads the text. A line that cannot be read is told in `diagnostics`; the others still count. */
-export function parse(source: string): Doc {
-  const doc: Doc = { title: "", power: new Map(), elements: [], pins: [], ports: new Set(), hints: [], drives: [], time: null, show: { sliders: [], toggles: [], waves: [], zooms: [], measures: [], notes: [], at: null }, style: {}, diagnostics: [] };
+/** The author's words in another language, by what they are for. Zooms, notes and captions go in their order. */
+type Words = { line: number; title?: string; names: Map<string, { text: string; line: number }>; zoom: string[]; note: string[]; measure: string[] };
+/** Reads the text, with the author's words in the language asked for where they are written in it. A line that cannot be read is told in `diagnostics`; the others still count. */
+export function parse(source: string, lang?: Lang): Doc {
+  const doc: Doc = { title: "", power: new Map(), elements: [], pins: [], ports: new Set(), hints: [], drives: [], time: null, show: { sliders: [], toggles: [], waves: [], zooms: [], measures: [], notes: [], at: null }, style: {}, lang: "en", langs: [], diagnostics: [] };
   const names = new Map<string, number>();
-  let section = "";
+  let section = "", words: Words | null = null;
+  const texts = new Map<Lang, Words>();
 
   source.replace(/^\uFEFF/, "").split(/\r?\n/).forEach((raw, k) => {
     const line = k + 1;
@@ -67,7 +74,13 @@ export function parse(source: string): Doc {
 
     if (head.startsWith("@")) {
       section = head.slice(1);
-      if (!["layout", "style", "drive", "show"].includes(section)) say("warning", `unknown section @${section}: passed over`);
+      words = null;
+      if (section === "text") {
+        const to = w[1] as Lang;
+        if (!LANGS.includes(to)) return say("warning", `@text is followed by a language, one of ${LANGS.join(", ")}: passed over`);
+        words = texts.get(to) ?? { line, names: new Map(), zoom: [], note: [], measure: [] };
+        texts.set(to, words);
+      } else if (!["layout", "style", "drive", "show"].includes(section)) say("warning", `unknown section @${section}: passed over`);
       return;
     }
     // what is wrong with the look never stops the circuit from being drawn: warnings only
@@ -84,6 +97,14 @@ export function parse(source: string): Doc {
       if (!allowed) say("warning", `unknown style ${head}: passed over`);
       else if (!allowed.includes(w[1] ?? "")) say("warning", `${head} is one of ${allowed.join(", ")}: passed over`);
       else (doc.style as Record<string, string>)[head] = w[1]!;
+      return;
+    }
+    if (section === "text") {
+      if (!words) return;
+      if (head === "title") words.title = notes[0] ?? w.slice(1).join(" ");
+      else if ((head === "zoom" || head === "note" || head === "measure") && w.length === 1 && notes.length === 1) words[head].push(notes[0]!);
+      else if (head && w.length === 1 && notes.length === 1) words.names.set(head, { text: notes[0]!, line });
+      else say("warning", 'a line here is title TEXT, NAME "TEXT", PART.PIN "TEXT", zoom "TEXT", note "TEXT" or measure "TEXT": passed over');
       return;
     }
     if (section === "drive") return readDrive(doc, line, w, say);
@@ -151,6 +172,15 @@ export function parse(source: string): Doc {
   });
 
   checkMoving(doc);
+  doc.lang = doc.style.lang ?? "en";
+  if (texts.has(doc.lang)) {
+    doc.diagnostics.push({ line: texts.get(doc.lang)!.line, severity: "warning", message: `the text itself is in ${doc.lang}, by its @style: @text ${doc.lang} is passed over` });
+    texts.delete(doc.lang);
+  }
+  doc.langs = [doc.lang, ...texts.keys()];
+  for (const [to, words] of texts) translate(doc, to, words, to === lang);
+  if (lang && !doc.langs.includes(lang)) doc.diagnostics.push({ line: 0, severity: "warning", message: `there is no @text ${lang}: the author's words stay in ${doc.lang}` });
+  if (lang) doc.lang = lang;
   const seen = new Map<string, string>();
   for (const { net, line } of [...doc.elements.flatMap((e) => e.nets.map((net) => ({ net, line: e.line }))), ...doc.pins]) {
     const was = seen.get(net.toLowerCase());
@@ -158,6 +188,25 @@ export function parse(source: string): Doc {
     else seen.set(net.toLowerCase(), net);
   }
   return doc;
+}
+
+/** Tells what a language lacks and, where it is the one asked for, puts its words in place. What is not translated stays as it is. */
+function translate(doc: Doc, to: Lang, words: Words, use: boolean): void {
+  const missing: string[] = [], warn = (line: number, message: string) => { doc.diagnostics.push({ line, severity: "warning", message }); };
+  const put = (what: string, was: string, now: string | undefined, set: (s: string) => void) => { if (!was) return; if (now === undefined) missing.push(what); else if (use) set(now); };
+  put("title", doc.title, words.title, (s) => { doc.title = s; });
+  const named = [...doc.elements.map((e) => [e.ref, e] as const), ...doc.pins.map((p) => [`${p.part}.${p.name}`, p] as const)];
+  for (const [name, it] of named) put(name, it.note, words.names.get(name)?.text, (s) => { it.note = s; });
+  for (const [name, { line }] of words.names) if (!named.some(([n, it]) => n === name && it.note)) warn(line, `${name} has no words of its own to translate: passed over`);
+  const { show } = doc, captioned = show.measures.filter((m) => m.caption);
+  const inOrder = (what: "zoom" | "note" | "measure", was: string[], set: (k: number, s: string) => void) => {
+    was.forEach((s, k) => put(`${what} ${k + 1}`, s, words[what][k], (now) => set(k, now)));
+    if (words[what].length > was.length) warn(words.line, `@text ${to} has more ${what} lines than there are to translate`);
+  };
+  inOrder("zoom", show.zooms.map((z) => z.name), (k, s) => { show.zooms[k]!.name = s; });
+  inOrder("note", [...show.notes], (k, s) => { show.notes[k] = s; });
+  inOrder("measure", captioned.map((m) => m.caption), (k, s) => { captioned[k]!.caption = s; });
+  if (missing.length) warn(words.line, `@text ${to} has nothing for ${missing.join(", ")}: shown in ${doc.langs[0]}`);
 }
 
 type Say = (severity: Diagnostic["severity"], message: string) => void;
@@ -190,11 +239,11 @@ function readShow(doc: Doc, line: number, w: string[], notes: string[], say: Say
   if (w[0] === "wave" && w.length > 1) { show.waves.push(...w.slice(1).map((name) => ({ name, line }))); return; }
   if (w[0] === "at" && w.length === 2) {
     const t = parseValue(w[1]!, "s");
-    if (t !== null) { show.at = { t, ...(notes[0] && { zoom: notes[0] }), line }; return; }
+    if (t !== null) { show.at = { t, ...(notes[0] && { name: notes[0] }), line }; return; }
   }
   if (w[0] === "zoom" && notes[0]) {
     const r = range(w[1] ?? "", "s");
-    if (r) { show.zooms.push({ name: notes[0], from: r[0], to: r[1] }); return; }
+    if (r) { show.zooms.push({ name: notes[0], from: r[0], to: r[1], line }); return; }
   }
   if (w[0] === "slider" && w.length >= 3) {
     const refs = w.slice(1, -1), unit = unitOf(refs[0]!), r = unit !== undefined && refs.every((n) => unitOf(n) === unit) && range(w.at(-1)!, unit);
@@ -226,8 +275,9 @@ function checkMoving(doc: Doc): void {
     if (d.bounce && !sw) return "only a switch bounces";
     return sw || (p && p.kind !== "input") || (doc.ports.has(d.target) && d.target !== GND && !doc.power.has(d.target)) ? null : `${d.target} is no switch, output pin or port`;
   });
-  const { at } = doc.show, zoomed = doc.show.zooms.find((z) => z.name === at?.zoom);
-  if (at) doc.show.at = keep([at], () => (at.zoom && !zoomed ? `there is no zoom "${at.zoom}"` : zoomed && (at.t < zoomed.from || at.t > zoomed.to) ? "this time is not in that zoom" : doc.drives.length && at.t > endOf(doc) ? "this time is after the end" : null))[0] ?? null;
+  const { at } = doc.show, which = doc.show.zooms.findIndex((z) => z.name === at?.name), zoomed = at?.name ? doc.show.zooms[which] : undefined;
+  if (at) doc.show.at = keep([at], () => (at.name && !zoomed ? `there is no zoom "${at.name}"` : zoomed && (at.t < zoomed.from || at.t > zoomed.to) ? "this time is not in that zoom" : doc.drives.length && at.t > endOf(doc) ? "this time is after the end" : null))[0] ?? null;
+  if (doc.show.at && zoomed) doc.show.at.zoom = which;
   doc.show.toggles = keep(doc.show.toggles, (v) => (isRef(v.ref) ? null : `there is no ${v.ref}`));
   doc.show.waves = keep(doc.show.waves, (v) => (nets.has(v.name) || isRef(v.name) ? null : `there is no ${v.name}`));
   doc.show.measures = keep(doc.show.measures, (m) => {

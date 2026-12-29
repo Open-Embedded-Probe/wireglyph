@@ -1,9 +1,10 @@
 import { layout, textWidth } from "./layout.ts";
-import { assumedOf, momentOf, resultsOf, startOf, timeText, wavesOf, windowOf, wordsOf } from "./moving.ts";
+import { assumedOf, momentOf, resultsOf, startOf, timeText, wavesOf, windowOf } from "./moving.ts";
 import { parse, type Diagnostic } from "./parse.ts";
 import { esc, frame, picture, type RenderOptions } from "./render.ts";
 import { endOf, floating, simulate } from "./sim.ts";
 import { styles } from "./theme.ts";
+import { WORDS } from "./words.ts";
 
 /** Lines no wider than a width; words of a script without spaces break anywhere. */
 export function wrap(s: string, width: number): string[] {
@@ -17,14 +18,14 @@ export function wrap(s: string, width: number): string[] {
 }
 /** One picture of a circuit that moves, for paper: the circuit at one time, the waves, and what was measured. */
 export function still(source: string, options: RenderOptions = {}): { svg: string | null; diagnostics: Diagnostic[] } {
-  const doc = parse(source);
+  const doc = parse(source, options.lang);
   if (doc.diagnostics.some((d) => d.severity === "error")) return { svg: null, diagnostics: doc.diagnostics };
   const { layout: l, diagnostics: more } = layout(doc, true), diagnostics = [...doc.diagnostics, ...more];
   if (!l) return { svg: null, diagnostics };
   let run;
   try { run = simulate(doc); } catch (e) { return { svg: null, diagnostics: [...diagnostics, { line: 0, severity: "error", message: (e as Error).message }] }; }
   for (const net of floating(doc)) diagnostics.push({ line: 0, severity: "warning", message: `nothing holds ${net} while the switches and open drains are off: its voltage then is not to be relied on` });
-  const L = wordsOf(doc), t = Math.min(startOf(doc), endOf(doc) * (1 - 1e-9)), W = Math.max(640, l.bounds.w), m = 24, out: string[] = [];
+  const L = WORDS[doc.lang], t = Math.min(startOf(doc), endOf(doc) * (1 - 1e-9)), W = Math.max(640, l.bounds.w), m = 24, out: string[] = [];
   out.push(`<g transform="translate(${(W - l.bounds.w) / 2 - l.bounds.x} ${-l.bounds.y})">\n${picture(doc, l, options, momentOf(doc, l, run, t))}\n</g>`);
   let y = l.bounds.h + 4;
   const say = (s: string) => { for (const line of wrap(s, W - 2 * m)) { out.push(`<text class="n" x="${m}" y="${y}">${esc(line)}</text>`); y += 19; } };

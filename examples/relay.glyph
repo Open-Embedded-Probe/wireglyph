@@ -23,3 +23,10 @@ pin MCU.OUT  OUT  output 3.3V
 
 @style
   lang ja
+
+@text en
+  title Driving a relay with a transistor
+  L1 "coil of the relay"
+  zoom "switched off"
+  note "A small current from the pin controls the large current of the coil. If R1 is too large, the transistor is not fully on and the current does not reach the 50 mA (an example) that moves the relay."
+  note "The current of a coil cannot stop at once. Without D1 it has nowhere to go and pushes the voltage of COIL up to the 40 V the transistor can take. With D1 it goes round through the coil and D1 and dies away."

@@ -6,7 +6,7 @@ import { floating, simulate } from "./sim.ts";
 import { pageStyles } from "./theme.ts";
 
 const CSS = `body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif}
-main{max-width:760px;margin:0 auto;padding:12px}h1{font-size:18px;margin:0 0 4px}
+main{max-width:760px;margin:0 auto;padding:12px}h1{font-size:18px;margin:0 0 4px}h1:empty{display:none}
 #sch{overflow-x:auto}#sch svg{display:block;width:100%;height:auto;margin:0 auto}#wave svg{display:block;max-width:100%;height:auto;touch-action:pan-y;cursor:crosshair}
 .ctl{display:grid;grid-template-columns:minmax(4em,max-content) 1fr 5.5em;gap:6px 12px;align-items:center;margin:10px 0}.ctl output{text-align:right;font-weight:650;font-variant-numeric:tabular-nums}input[type=range]{width:100%;accent-color:var(--wire)}
 .row{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}select,button{font:inherit;color:inherit;background:var(--box);border:1px solid var(--line);border-radius:6px;padding:2px 10px}
@@ -16,7 +16,7 @@ table{border-collapse:collapse;width:100%;margin:12px 0;font-variant-numeric:tab
 
 /** A page that stands alone: the circuit, its waves over time and its sliders. */
 export function page(source: string, options: RenderOptions = {}): { svg: string | null; diagnostics: Diagnostic[] } {
-  const doc = parse(source), stop = (message: string) => ({ svg: null, diagnostics: [...doc.diagnostics, { line: 0, severity: "error" as const, message }] });
+  const doc = parse(source, options.lang), stop = (message: string) => ({ svg: null, diagnostics: [...doc.diagnostics, { line: 0, severity: "error" as const, message }] });
   if (doc.diagnostics.some((d) => d.severity === "error")) return { svg: null, diagnostics: doc.diagnostics };
   const { layout: l, diagnostics } = layout(doc, true);
   if (!l) return { svg: null, diagnostics: [...doc.diagnostics, ...diagnostics] };
@@ -25,10 +25,11 @@ export function page(source: string, options: RenderOptions = {}): { svg: string
   const script = readFileSync(new URL("../player.js", import.meta.url), "utf8");
   const data = JSON.stringify({ source, options }).replaceAll("<", "\\u003c");
   const html = `<!DOCTYPE html>
-<html lang="${doc.style.lang ?? "en"}"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="${doc.lang}"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(doc.title || "Circuit")}</title>
 <style>${pageStyles(options.theme ?? doc.style.theme ?? "auto")}${CSS}</style></head><body><main>
-${doc.title ? `<h1>${esc(doc.title)}</h1>\n` : ""}<div id="sch">${frame(doc, l, l.bounds, "", picture(doc, l, options))}</div>
+<h1>${esc(doc.title)}</h1>
+<div id="sch">${frame(doc, l, l.bounds, "", picture(doc, l, options))}</div>
 <div id="wave"></div><div id="controls"></div>
 </main><script type="application/json" id="data">${data}</script>
 <script>${script.replaceAll("</script", "<\\/script")}</script></body></html>

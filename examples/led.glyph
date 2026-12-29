@@ -15,3 +15,6 @@ pin MCU.OUT  OUT  output
 
 @style
   lang ja
+
+@text en
+  title Lighting an LED

@@ -23,3 +23,9 @@ pin MCU.IN  BTN  input
 
 @style
   lang ja
+
+@text en
+  title A button and its pull-up
+  zoom "pressed"
+  zoom "let go"
+  note "The contacts of a button bounce several times when it is pressed and when it is let go. Each time they close, C1 is emptied at once; each time they open, it fills slowly through R1. If it cannot fill up between the bounces, the MCU sees a single press."

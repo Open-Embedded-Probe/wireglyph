@@ -13,3 +13,8 @@ pin FLASH.DO    MISO   output
 
 @style
   lang ja
+
+@text en
+  title Connecting a memory by SPI
+  R1 "keeps it High while starting up"
+  R2 "calms the ringing"

@@ -4,3 +4,9 @@ R2  ADC GND     20k
 C1  ADC GND     100n
 pin SENSOR.OUT  SIG  output
 pin MCU.ADC     ADC     input
+
+@style
+  lang ja
+
+@text en
+  title Bringing 5 V down to 3.3 V

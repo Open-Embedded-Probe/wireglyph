@@ -1,6 +1,7 @@
 import { GND, type Diagnostic, type Doc, type Element, type Pin } from "./parse.ts";
 import { showOf, showValue } from "./value.ts";
 import { connectionsHold } from "./check.ts";
+import { WORDS } from "./words.ts";
 
 // One line of signals from left to right, supplies above it and ground below it.
 const RAIL = 180, TOP = 50, BOTTOM = 270, ABOVE = 115, BELOW = 225;
@@ -95,9 +96,10 @@ function place(doc: Doc, diagnostics: Diagnostic[], live: boolean): Layout {
   const blank = (): Layout => ({ rails: new Map(), elements: [], boxes: [], wires: [], terminals: [], dots: [], ports: [], supplies: [], netLabels: [], bounds: { x: 0, y: 0, w: 0, h: 0 } });
   let out = blank(), upper: Upper | undefined;
   const wire = (net: string, x1: number, y1: number, x2: number, y2: number, e?: Element) => { if (x1 !== x2 || y1 !== y2) out.wires.push({ net, x1, y1, x2, y2, ...(e && { ref: e.ref, soft: e.assumed }) }); };
+  const L = WORDS[doc.lang], longest = (...of: string[]) => of.reduce((a, b) => (textWidth(b, "state") > textWidth(a, "state") ? b : a));
   const assumedText = (e: Element) => {
     if (!e.assumed) return e.note;
-    return doc.style.lang === "ja" ? (e.note ? `${e.note}（仮定）` : "仮定") : e.note ? `${e.note} (assumed)` : "assumed";
+    return L.assumed(e.note);
   };
   const valueText = (e: Element) => (e.value === null ? "" : showOf(e.kind, e.value, e.ohms));
 
@@ -124,9 +126,9 @@ function place(doc: Doc, diagnostics: Diagnostic[], live: boolean): Layout {
   };
   const liveOf = (e: Element, x: number, y: number, vertical: boolean): { amp?: Label; state?: Label } => {
     if (!live || e.kind === "C") return {};
-    if (e.kind === "Q") return { state: { cls: "state", x: x + 16, y: y + 34, text: "半分オン", anchor: "start" } };
+    if (e.kind === "Q") return { state: { cls: "state", x: x + 16, y: y + 34, text: longest(L.on, L.off, L.partly, L.over), anchor: "start" } };
     const deep = e.kind === "LED" || e.kind === "SW", under = y + (deep ? 44 : 30) + (assumedText(e) ? 16 : 0);
-    if (e.kind === "SW") return { state: vertical ? { cls: "state", x: x - 42, y: y + (assumedText(e) ? 31 : 22), text: "開", anchor: "end" } : { cls: "state", x, y: under, text: "開", anchor: "middle" } };
+    if (e.kind === "SW") return { state: vertical ? { cls: "state", x: x - 42, y: y + (assumedText(e) ? 29 : 22), text: longest(L.closed, L.open), anchor: "end" } : { cls: "state", x, y: under, text: longest(L.closed, L.open), anchor: "middle" } };
     const text = "88.88 mA";
     return { amp: !vertical ? { cls: "amp", x, y: under, text, anchor: "middle" } : e.kind === "LED" ? { cls: "amp", x: x + 20, y: y + 5, text, anchor: "start" } : { cls: "amp", x: x - 18, y: y + 5, text, anchor: "end" } };
   };
@@ -164,7 +166,7 @@ function place(doc: Doc, diagnostics: Diagnostic[], live: boolean): Layout {
       labels.push({ cls: "pin", x: edge + dir * 10, y: y - 9, text: p.name, anchor: inward });
       if (p.note) labels.push({ cls: "n", x: edge + dir * (width - 16), y: y + (od ? 33 : -9), text: p.note, anchor: outward });
       const states: Label[] = !live ? [] : od
-        ? [{ cls: "state", x: edge + dir * (width - 16), y: y + 61, text: "Low", anchor: outward }, { cls: "state", x: edge + dir * 40, y: y + 47, text: "オフ", anchor: outward }]
+        ? [{ cls: "state", x: edge + dir * (width - 16), y: y + 61, text: "Low", anchor: outward }, { cls: "state", x: edge + dir * 40, y: y + 47, text: longest(L.on, L.off), anchor: outward }]
         : [{ cls: "state", x: edge + dir * 92, y: y - 9, text: "High", anchor: inward }];
       return { pin: p, y, states };
     });

@@ -5,23 +5,7 @@ import { GND, type Doc, type Measure } from "./parse.ts";
 import { esc, text, type Moment } from "./render.ts";
 import { endOf, isOn, MODEL, pinId, vddOf, type Run } from "./sim.ts";
 import { showOf, showValue } from "./value.ts";
-
-const JA = {
-  time: "時刻", all: "全体", look: "見る所", symbol: "抵抗の記号", zigzag: "ギザギザ", box: "長方形", reset: "値を戻す", on: "オン", off: "オフ", partly: "半分オン", over: "耐圧超え", fit: (n: string) => `${n} を付ける`, pull: "オン → 引く", free: "オフ → 離す", closed: "閉", open: "開",
-  volts: (n: string) => `${n} の電圧`, amps: (n: string) => `${n} の電流`, read: (n: string) => `${n} の読み`, contact: (n: string) => `${n} の接点`, inside: (p: string, n: string) => `${p} の${/^[ -~]/.test(n) ? " " : ""}${n}`, signal: "中の信号", none: "ほぼ 0", never: "この間には起こらない",
-  rise: (n: string) => `${n} の立ち上がり（30→70 %）`, low: (n: string) => `${n} のいちばん低い電圧`, high: (n: string) => `${n} のいちばん高い電圧`, falls: (n: string) => `${n} が Low と読まれた回数`, settle: (a: string, b: string) => `${a} を離してから、${b} の読みが落ち着くまで`, current: (n: string) => `${n} の電流の最大`, times: "回",
-  ok: { max: (v: string) => `○ ${v} 以内`, min: (v: string) => `○ ${v} 以上`, is: (v: string) => `○ ${v}` }, bad: { max: (v: string) => `× ${v} を超える`, min: (v: string) => `× ${v} に届かない`, is: (v: string) => `× ${v}ではない` },
-  ghost: "細い破線は、はじめの値での波形です。", band: "灰色の帯（電源の 30〜70 %）は、High とも Low とも決まらない範囲です。入力の読みは、この中では前のまま変わりません。", assume: "仮定: ", ohms: (n: string, v: string) => `${n} の出力は ${v}`, sw: "閉じたスイッチは 1 Ω", input: "入力に流れる電流は 0", led: "LED は 10 mA で決まった電圧になる", q: `トランジスターは hFE の倍率で電流を流し、${MODEL.breaks} V を超えると耐えられない`, bounce: "接点のはね返り方は 1 つの例", join: "。", stop: "。", failed: "計算できません: ", when: (t: string) => `回路図は、波形の縦の線（${t}）の時の様子です。`,
-};
-const EN: typeof JA = {
-  time: "Time", all: "All", look: "View", symbol: "Resistors", zigzag: "Zigzag", box: "Box", reset: "Reset values", on: "on", off: "off", partly: "partly on", over: "gives way", fit: (n: string) => `${n} fitted`, pull: "on: pulls", free: "off: lets go", closed: "closed", open: "open",
-  volts: (n: string) => `${n}, voltage`, amps: (n: string) => `${n}, current`, read: (n: string) => `${n} reads`, contact: (n: string) => `${n}, contact`, inside: (p: string, n: string) => `${p}, ${n}`, signal: "signal inside", none: "about 0", never: "not in this time",
-  rise: (n: string) => `${n}, rise time (30→70 %)`, low: (n: string) => `${n}, lowest voltage`, high: (n: string) => `${n}, highest voltage`, falls: (n: string) => `Times ${n} was read going Low`, settle: (a: string, b: string) => `From letting go of ${a} until ${b} reads steady`, current: (n: string) => `${n}, highest current`, times: "",
-  ok: { max: (v: string) => `○ within ${v}`, min: (v: string) => `○ at least ${v}`, is: (v: string) => `○ ${v}` }, bad: { max: (v: string) => `× over ${v}`, min: (v: string) => `× under ${v}`, is: (v: string) => `× not ${v}` },
-  ghost: "The thin dashed line is the wave at the first values.", band: "In the grey band (30 to 70 % of the supply) a level is neither High nor Low; an input keeps its reading there.", assume: "Assumed: ", ohms: (n: string, v: string) => `${n} drives with ${v}`, sw: "a closed switch is 1 Ω", input: "inputs draw no current", led: "an LED has its set voltage at 10 mA", q: `the transistor carries hFE times its base current and gives way over ${MODEL.breaks} V`, bounce: "the bouncing is one example", join: "; ", stop: ".", failed: "Cannot be worked out: ", when: (t: string) => `The circuit is shown as it is at the upright line in the waves (${t}).`,
-};
-export type Words = typeof JA;
-export const wordsOf = (doc: Doc): Words => (doc.style.lang === "ja" ? JA : EN);
+import { WORDS } from "./words.ts";
 
 const minmax = (v: number[]): [number, number] => { let a = Infinity, b = -Infinity; for (const x of v) { if (x < a) a = x; if (x > b) b = x; } return [a, b]; };
 export type Unit = { by: number; name: string };
@@ -29,7 +13,7 @@ export const timeUnitOf = (end: number): Unit => (end < 2e-6 ? { by: 1e9, name: 
 export const timeText = (doc: Doc, t: number): string => { const u = timeUnitOf(endOf(doc)); return `${(t * u.by).toFixed(2)} ${u.name}`; };
 /** The part of the time that is looked at. */
 export type Window = { a: number; b: number };
-export const windowOf = (doc: Doc, name?: string): Window => { const z = doc.show.zooms.find((z) => z.name === name), end = endOf(doc); return z ? { a: z.from, b: Math.min(z.to, end) } : { a: 0, b: end }; };
+export const windowOf = (doc: Doc, zoom?: number): Window => { const z = doc.show.zooms[zoom ?? -1], end = endOf(doc); return z ? { a: z.from, b: Math.min(z.to, end) } : { a: 0, b: end }; };
 /** The time a page opens at: the one asked for, or one where something is going on. */
 export function startOf(doc: Doc): number {
   if (doc.show.at) return doc.show.at.t;
@@ -42,7 +26,7 @@ const flow = (d: string) => `<path class="flow" d="${d}"/>`;
 
 /** The circuit at the time t. */
 export function momentOf(doc: Doc, l: Layout, run: Run, t: number, values: ReadonlyMap<string, number> = new Map(), gone: ReadonlySet<string> = new Set()): Moment {
-  const L = wordsOf(doc), ons = new Set<string>(), offs = new Set<string>();
+  const L = WORDS[doc.lang], ons = new Set<string>(), offs = new Set<string>();
   // a current is drawn from 2 % of the most there is: of its own, or of the others where it comes in spikes
   const peaks = new Map<string, number>();
   for (const e of doc.elements) if (e.kind !== "C" && e.kind !== "SW") for (const id of e.kind === "Q" ? [e.ref, `${e.ref}/B`] : [e.ref]) peaks.set(id, Math.max(...minmax(run.i.get(id)!).map(Math.abs)));
@@ -134,7 +118,7 @@ export function placeFor(points: [number, number][], x: number, y: number, width
 
 /** The waves in a width W, with those of `first` behind them where that is another run. */
 export function wavesOf(doc: Doc, run: Run, first: Run, t: number, { a, b }: Window, W: number): { inner: string; height: number } {
-  const L = wordsOf(doc), same = run === first, timeUnit = timeUnitOf(endOf(doc));
+  const L = WORDS[doc.lang], same = run === first, timeUnit = timeUnitOf(endOf(doc));
   const names = doc.show.waves.length ? doc.show.waves.map((w) => w.name) : [...new Set(doc.elements.flatMap((e) => e.nets).filter((n) => n !== GND && !doc.power.has(n) && !n.startsWith("_")))];
   const X1 = W - 12, X = (s: number) => X0 + ((X1 - X0) * (s - a)) / (b - a), out: string[] = [], dots: string[] = [];
   const nowX = Number(X(t).toFixed(2)), tall = names.length < 2 ? 160 : names.length < 3 ? 120 : 90;
@@ -145,7 +129,7 @@ export function wavesOf(doc: Doc, run: Run, first: Run, t: number, { a, b }: Win
     title(name, "g");
     const h = y + 2, w = y + 30, seen: [number, boolean][] = [[a, isOn(ev, a)], ...ev.filter((e) => e[0] > a && e[0] < b)];
     out.push(tick(X0 - 6, h + 4, hi), tick(X0 - 6, w + 4, lo), `<path class="dig" d="M${X0} ${seen[0]![1] ? h : w}${seen.slice(1).map((e) => `H${X(e[0]).toFixed(2)}V${e[1] ? h : w}`).join("")}H${X1}"/>`);
-    if (words) seen.forEach((e, k) => { const p = X(e[0]), q = X(seen[k + 1]?.[0] ?? b), s = words[e[1] ? 0 : 1]; if (q - p > s.length * (L === JA ? 12 : 7) + 8) out.push(tick((p + q) / 2, (h + w) / 2 + 4, s, "middle")); });
+    if (words) seen.forEach((e, k) => { const p = X(e[0]), q = X(seen[k + 1]?.[0] ?? b), s = words[e[1] ? 0 : 1]; if (q - p > textWidth(s, "n") + 8) out.push(tick((p + q) / 2, (h + w) / 2 + 4, s, "middle")); });
     dots.push(`<circle class="nowdot" cx="${nowX}" cy="${isOn(ev, t) ? h : w}" r="4.5"/>`);
     y = w + 14;
   };
@@ -173,7 +157,7 @@ export function wavesOf(doc: Doc, run: Run, first: Run, t: number, { a, b }: Win
     const trace = (r: Run) => "M" + points(r).map(([x, y], k, all) => `${k && k < all.length - 1 ? x.toFixed(2) : x} ${y.toFixed(2)}`).join("L");
     if (!same) out.push(`<path class="ghost" d="${trace(first)}"/>`);
     out.push(`<path class="trace" d="${trace(run)}"/>`);
-    const said = volts ? `${at.toFixed(2)} V` : showValue(Number(at.toPrecision(3)), "A");
+    const said = volts ? `${at.toFixed(2)} V` : showValue(Math.abs(at) < 1e-5 * hi ? 0 : Number(at.toPrecision(3)), "A");
     const { side, base } = placeFor(points(run), nowX, Y(at), textWidth(said, "id"), { left: X0, right: X1, top, low });
     dots.push(`<circle class="nowdot" cx="${nowX}" cy="${Y(at)}" r="4.5"/>`, `<text class="amp said" x="${nowX + 9 * side}" y="${base}" text-anchor="${side < 0 ? "end" : "start"}">${said}</text>`);
     y = low + 14;
@@ -186,8 +170,8 @@ export function wavesOf(doc: Doc, run: Run, first: Run, t: number, { a, b }: Win
 
 /** What was measured: what it is, how much, and whether it holds. */
 export function resultsOf(doc: Doc, run: Run): [string, string, string][] {
-  const L = wordsOf(doc);
-  const quantity = (m: Measure, v: number) => m.what === "falls" ? `${v}${L === JA ? " " : ""}${L.times}` : showValue(Number(v.toPrecision(3)), { rise: "s", settle: "s", low: "V", high: "V", current: "A" }[m.what]);
+  const L = WORDS[doc.lang];
+  const quantity = (m: Measure, v: number) => m.what === "falls" ? L.times(v) : showValue(Number(v.toPrecision(3)), { rise: "s", settle: "s", low: "V", high: "V", current: "A" }[m.what]);
   return doc.show.measures.map((q) => {
     const got = measure(doc, run, q), ok = holds(q, got);
     return [q.caption || (q.what === "settle" ? L.settle(q.from!, q.of) : L[q.what](q.of)), got === null ? L.never : quantity(q, got), ok === null ? "" : (ok ? L.ok : L.bad)[q.limit!.kind](quantity(q, q.limit!.value))];
@@ -196,7 +180,7 @@ export function resultsOf(doc: Doc, run: Run): [string, string, string][] {
 
 /** What the parts were taken to be, in a sentence. */
 export function assumedOf(doc: Doc): string {
-  const L = wordsOf(doc);
-  const taken = [...doc.pins.filter((p) => p.kind !== "input").map((p) => L.ohms(pinId(p), showValue(p.ohms ?? MODEL.pinOhms, "Ω") + (p.kind === "output" ? `, High ${showValue(p.volts ?? vddOf(doc), "V")}` : ""))), ...(doc.elements.some((e) => e.kind === "SW") ? [L.sw] : []), ...(doc.pins.some((p) => p.kind === "input") ? [L.input] : []), ...(doc.elements.some((e) => e.kind === "LED") ? [L.led] : []), ...(doc.elements.some((e) => e.kind === "Q") ? [L.q] : []), ...(doc.drives.some((d) => d.bounce) ? [L.bounce] : [])];
+  const L = WORDS[doc.lang];
+  const taken = [...doc.pins.filter((p) => p.kind !== "input").map((p) => L.ohms(pinId(p), showValue(p.ohms ?? MODEL.pinOhms, "Ω") + (p.kind === "output" ? `, High ${showValue(p.volts ?? vddOf(doc), "V")}` : ""))), ...(doc.elements.some((e) => e.kind === "SW") ? [L.sw] : []), ...(doc.pins.some((p) => p.kind === "input") ? [L.input] : []), ...(doc.elements.some((e) => e.kind === "LED") ? [L.led] : []), ...(doc.elements.some((e) => e.kind === "Q") ? [L.q(MODEL.breaks)] : []), ...(doc.drives.some((d) => d.bounce) ? [L.bounce] : [])];
   return taken.length ? L.assume + taken.join(L.join) + L.stop : "";
 }

@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="926" height="807" viewBox="0 0 926 807" role="img">
+<title>The pull-up of I2C</title>
+<desc>R1 4.7 kΩ: VDD - SDA; C1 100 pF capacitance of the wiring (assumed): SDA - GND; MCU.SDA (open-drain): SDA; SENSOR.SDA (input): SDA</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.flow,.grid,.trace,.ghost,.dig,.now{fill:none;stroke-linejoin:round}.flow{stroke-width:4.5;stroke-linecap:round;opacity:.55}.amp,.state,.lane{font-size:13px;font-weight:650}.gate.on{stroke-width:3.4}.off{opacity:.38}.gone{opacity:.22}.tick{font-size:12px}.said{paint-order:stroke;stroke-width:4;stroke-linejoin:round}.band{opacity:.13}.trace{stroke-width:2.4}.ghost{stroke-width:1.4;stroke-dasharray:5 4}.dig{stroke-width:2.2}.now{stroke-width:1.4}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a{stroke:#6a7280}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}.flow,.now{stroke:#b45309}.head,.amp,.nowdot{fill:#b45309}.said{stroke:#fbfbfc}.gate,.dig{stroke:#4f46e5}.state,.lane.g{fill:#4f46e5}.lane.t{fill:#0f766e}.trace{stroke:#0f766e}.ghost{stroke:#6a7280}.grid{stroke:#dce0e6}.band,.tick{fill:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a{stroke:#93a0b3}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}.flow,.now{stroke:#fbbf24}.head,.amp,.nowdot{fill:#fbbf24}.said{stroke:#12161f}.gate,.dig{stroke:#a5b4fc}.state,.lane.g{fill:#a5b4fc}.lane.t{fill:#5eead4}.trace{stroke:#5eead4}.ghost{stroke:#93a0b3}.grid{stroke:#2c3442}.band,.tick{fill:#93a0b3}}</style>
+<rect class="bg" x="0" y="0" width="926" height="807"/>
+<g transform="translate(218 0)">
+<linearGradient id="MCU-fill" gradientUnits="userSpaceOnUse" x1="-189.62" y1="0" x2="-99.62" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="MCU-line" gradientUnits="userSpaceOnUse" x1="-189.62" y1="0" x2="-99.62" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M-189.62 110H-8A8 8 0 0 1 0 118V292A8 8 0 0 1 -8 300H-189.62" fill="url(#MCU-fill)" stroke="url(#MCU-line)" stroke-width="1.5"/>
+<linearGradient id="SENSOR-fill" gradientUnits="userSpaceOnUse" x1="680" y1="0" x2="590" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="SENSOR-line" gradientUnits="userSpaceOnUse" x1="680" y1="0" x2="590" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M680 110H518A8 8 0 0 0 510 118V242A8 8 0 0 0 518 250H680" fill="url(#SENSOR-fill)" stroke="url(#SENSOR-line)" stroke-width="1.5"/>
+<path class="flow" d="M100 50V180"/>
+<path class="flow" d="M210 180V270"/>
+<path class="flow" d="M100 180H210"/>
+<path class="head" d="M107 64L93 64L100 75Z"/>
+<path class="head" d="M217 254L203 254L210 265Z"/>
+<g id="MCU"><title>MCU</title>
+  <g id="MCU.SDA"><title>MCU.SDA</title>
+  <path class="w" d="M0 180H-50V206M-50 238V270"/>
+  <path class="s off" d="M-50 206H-69M-50 238H-69M-69 200V244M-77 204V240"/>
+  <path class="si off" d="M-53 238L-62 233.5V242.5Z"/>
+  <path class="a gate" d="M-77 222H-173.62"/>
+  <path class="s off" d="M-61 270H-39M-57 275H-43M-53 280H-47"/>
+</g>
+  <text class="id" x="-14" y="135" text-anchor="end">MCU</text>
+  <text class="pin" x="-10" y="171" text-anchor="end">SDA</text>
+  <text class="n" x="-173.62" y="213" text-anchor="start">signal inside</text>
+</g>
+<g id="SENSOR"><title>SENSOR</title>
+  <g id="SENSOR.SDA"><title>SENSOR.SDA</title>
+  <path class="w" d="M510 180H568"/>
+  <path class="s" d="M568 165V195L594 180Z"/>
+  <path class="a" d="M594 180H646"/>
+</g>
+  <text class="id" x="524" y="135" text-anchor="start">SENSOR</text>
+  <text class="pin" x="520" y="171" text-anchor="start">SDA</text>
+</g>
+<g id="net-VDD"><title>VDD</title>
+  <path class="w" d="M100 50V85"/>
+</g>
+<g id="net-SDA"><title>SDA</title>
+  <path class="w" d="M0 180H510"/>
+  <path class="w" d="M100 145V180"/>
+  <path class="a as" d="M210 180V195"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="a as" d="M210 255V270"/>
+</g>
+<path class="s" d="M88 50H112"/>
+<text x="100" y="40" text-anchor="middle"><tspan class="id">VDD</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+<path class="a" d="M199 270H221M203 275H217M207 280H213"/>
+<g id="R1"><title>R1</title>
+  <g transform="translate(100 115)"><path class="s" d="M0 -30L9 -25L-9 -15L9 -5L-9 5L9 15L-9 25L0 30"/></g>
+  <text class="id" x="120" y="111" text-anchor="start">R1</text>
+  <text class="v" x="120" y="130" text-anchor="start">4.7 kΩ</text>
+</g>
+<g id="C1"><title>C1</title>
+  <g transform="translate(210 225)"><path class="a as" d="M0 -30V-4M0 4V30"/><path class="a" d="M-14 -4H14M-14 4H14"/></g>
+  <text class="id" x="234" y="221" text-anchor="start">C1</text>
+  <text class="v" x="234" y="240" text-anchor="start">100 pF</text>
+  <text class="n" x="234" y="259" text-anchor="start">capacitance of the wiring (assumed)</text>
+</g>
+<circle class="dot" cx="100" cy="180" r="3.6"/>
+<circle class="dot" cx="210" cy="180" r="3.6"/>
+<text class="net" x="155" y="171" text-anchor="middle">SDA</text>
+<text class="amp" x="82" y="120" text-anchor="end">0.42 mA</text>
+<text class="state" x="-173.62" y="241" text-anchor="start">Low</text>
+<text class="state" x="-40" y="227" text-anchor="start">off</text>
+<text class="state" x="602" y="171" text-anchor="start">Low</text>
+</g>
+<text class="n" x="24" y="332">The circuit is shown as it is at the upright line in the waves (5.22 µs).</text>
+<g transform="translate(0 351)">
+<path class="grid" d="M54 22V320"/><text class="tick" x="54" y="336" text-anchor="middle">0</text><path class="grid" d="M167.06666666666666 22V320"/><text class="tick" x="167.06666666666666" y="336" text-anchor="middle">2</text><path class="grid" d="M280.1333333333333 22V320"/><text class="tick" x="280.1333333333333" y="336" text-anchor="middle">4</text><path class="grid" d="M393.20000000000005 22V320"/><text class="tick" x="393.20000000000005" y="336" text-anchor="middle">6</text><path class="grid" d="M506.2666666666667 22V320"/><text class="tick" x="506.2666666666667" y="336" text-anchor="middle">8</text><path class="grid" d="M619.3333333333334 22V320"/><text class="tick" x="619.3333333333334" y="336" text-anchor="middle">10</text><path class="grid" d="M732.4000000000001 22V320"/><text class="tick" x="732.4000000000001" y="336" text-anchor="middle">12</text><path class="grid" d="M845.4666666666668 22V320"/><text class="tick" x="859.4666666666668" y="336" text-anchor="middle">14 µs</text><text class="lane g" x="54" y="18">MCU, signal inside</text><text class="tick" x="48" y="36" text-anchor="end">High</text><text class="tick" x="48" y="64" text-anchor="end">Low</text><path class="dig" d="M54 60H195.33V32H336.67V60H619.33V32H760.67V60H902"/><text class="tick" x="124.66666666666667" y="50" text-anchor="middle">off: lets go</text><text class="tick" x="266" y="50" text-anchor="middle">on: pulls</text><text class="tick" x="478" y="50" text-anchor="middle">off: lets go</text><text class="tick" x="690" y="50" text-anchor="middle">on: pulls</text><text class="tick" x="831.3333333333333" y="50" text-anchor="middle">off: lets go</text><text class="lane t" x="54" y="86">SDA, voltage</text><rect class="band" x="54" y="146" width="848" height="56"/><path class="grid" d="M54 202H902"/><text class="tick" x="48" y="206" text-anchor="end">30 %</text><path class="grid" d="M54 146H902"/><text class="tick" x="48" y="150" text-anchor="end">70 %</text><path class="grid" d="M54 244H902"/><text class="tick" x="48" y="248" text-anchor="end">0 V</text><path class="grid" d="M54 104H902"/><text class="tick" x="48" y="108" text-anchor="end">3.3 V</text><path class="trace" d="M54 104.00L54.00 104.00L54.00 104.00L54.00 104.00L54.01 104.00L54.05 104.00L54.19 104.00L54.77 104.00L57.09 104.00L61.33 104.00L65.57 104.00L69.81 104.00L74.05 104.00L78.29 104.00L82.53 104.00L86.77 104.00L91.01 104.00L95.25 104.00L99.49 104.00L103.73 104.00L107.97 104.00L112.21 104.00L116.45 104.00L120.69 104.00L124.93 104.00L129.17 104.00L133.41 104.00L137.65 104.00L141.89 104.00L146.13 104.00L150.37 104.00L154.61 104.00L158.85 104.00L163.09 104.00L167.33 104.00L171.57 104.00L175.81 104.00L180.05 104.00L184.29 104.00L188.53 104.00L192.77 104.00L195.33 104.00L195.33 104.03L195.33 104.03L195.33 104.13L195.34 104.55L195.35 106.22L195.37 110.45L195.39 114.64L195.42 118.77L195.44 122.83L195.47 126.82L195.49 130.75L195.52 134.60L195.55 138.39L195.57 142.11L195.60 145.76L195.63 149.34L195.66 152.85L195.69 156.29L195.72 159.66L195.75 162.97L195.78 166.21L195.81 169.37L195.84 172.47L195.88 175.50L195.91 178.46L195.95 181.36L195.98 184.18L196.02 186.93L196.06 189.62L196.10 192.24L196.14 194.79L196.18 197.26L196.22 199.68L196.26 202.02L196.31 204.29L196.36 206.49L196.40 208.62L196.45 210.69L196.50 212.68L196.56 214.61L196.61 216.47L196.67 218.26L196.73 219.97L196.79 221.62L196.86 223.20L196.93 224.71L197.00 226.15L197.07 227.52L197.15 228.82L197.24 230.05L197.33 231.22L197.42 232.31L197.52 233.33L197.63 234.28L197.75 235.16L197.88 235.97L198.03 236.70L198.18 237.37L198.36 237.97L198.56 238.49L198.80 238.94L199.08 239.32L199.42 239.62L199.87 239.86L200.48 240.02L201.45 240.11L203.34 240.14L207.58 240.15L211.82 240.15L216.06 240.15L220.30 240.15L224.54 240.15L228.78 240.15L233.02 240.15L237.26 240.15L241.50 240.15L245.74 240.15L249.98 240.15L254.22 240.15L258.46 240.15L262.70 240.15L266.94 240.15L271.18 240.15L275.42 240.15L279.66 240.15L283.90 240.15L288.14 240.15L292.38 240.15L296.62 240.15L300.86 240.15L305.10 240.15L309.34 240.15L313.58 240.15L317.82 240.15L322.06 240.15L326.30 240.15L330.54 240.15L334.78 240.15L336.67 240.15L336.67 240.15L336.67 240.15L336.67 240.14L336.67 240.12L336.69 240.02L336.76 239.65L337.05 238.18L337.90 233.96L338.78 229.76L339.66 225.62L340.57 221.56L341.49 217.56L342.42 213.63L343.38 209.77L344.34 205.98L345.33 202.26L346.34 198.61L347.37 195.03L348.41 191.51L349.48 188.06L350.57 184.68L351.68 181.38L352.82 178.13L353.98 174.96L355.17 171.86L356.39 168.83L357.63 165.86L358.91 162.96L360.21 160.14L361.55 157.38L362.93 154.69L364.34 152.06L365.79 149.51L367.28 147.03L368.82 144.62L370.40 142.27L372.03 139.99L373.71 137.79L375.45 135.65L377.25 133.58L379.11 131.58L381.04 129.65L383.04 127.79L385.12 126.00L387.29 124.27L389.55 122.62L391.92 121.04L394.39 119.52L396.99 118.08L399.72 116.71L402.61 115.40L405.66 114.17L408.90 113.00L412.36 111.91L416.06 110.88L420.04 109.93L424.28 109.05L428.52 108.31L432.76 107.68L437.00 107.14L441.24 106.68L445.48 106.28L449.72 105.95L453.96 105.66L458.20 105.42L462.44 105.21L466.68 105.03L470.92 104.88L475.16 104.75L479.40 104.64L483.64 104.55L487.88 104.47L492.12 104.40L496.36 104.34L500.60 104.29L504.84 104.25L509.08 104.21L513.32 104.18L517.56 104.15L521.80 104.13L526.04 104.11L530.28 104.09L534.52 104.08L538.76 104.07L543.00 104.06L547.24 104.05L551.48 104.04L555.72 104.04L559.96 104.03L564.20 104.03L568.44 104.02L572.68 104.02L576.92 104.02L581.16 104.01L585.40 104.01L589.64 104.01L593.88 104.01L598.12 104.01L602.36 104.01L606.60 104.01L610.84 104.00L615.08 104.00L619.32 104.00L619.33 104.00L619.33 104.03L619.33 104.03L619.33 104.13L619.34 104.55L619.35 106.22L619.37 110.45L619.39 114.65L619.42 118.77L619.44 122.84L619.47 126.83L619.49 130.75L619.52 134.61L619.55 138.39L619.57 142.11L619.60 145.76L619.63 149.34L619.66 152.85L619.69 156.29L619.72 159.67L619.75 162.97L619.78 166.21L619.81 169.38L619.84 172.47L619.88 175.50L619.91 178.47L619.95 181.36L619.98 184.18L620.02 186.94L620.06 189.62L620.10 192.24L620.14 194.79L620.18 197.27L620.22 199.68L620.26 202.02L620.31 204.29L620.36 206.49L620.40 208.63L620.45 210.69L620.50 212.69L620.56 214.61L620.61 216.47L620.67 218.26L620.73 219.98L620.79 221.62L620.86 223.20L620.93 224.71L621.00 226.15L621.07 227.52L621.15 228.82L621.24 230.06L621.33 231.22L621.42 232.31L621.52 233.33L621.63 234.28L621.75 235.16L621.88 235.97L622.03 236.70L622.18 237.37L622.36 237.97L622.56 238.49L622.80 238.94L623.08 239.32L623.42 239.62L623.87 239.86L624.48 240.02L625.45 240.11L627.35 240.14L631.59 240.15L635.83 240.15L640.07 240.15L644.31 240.15L648.55 240.15L652.79 240.15L657.03 240.15L661.27 240.15L665.51 240.15L669.75 240.15L673.99 240.15L678.23 240.15L682.47 240.15L686.71 240.15L690.95 240.15L695.19 240.15L699.43 240.15L703.67 240.15L707.91 240.15L712.15 240.15L716.39 240.15L720.63 240.15L724.87 240.15L729.11 240.15L733.35 240.15L737.59 240.15L741.83 240.15L746.07 240.15L750.31 240.15L754.55 240.15L758.79 240.15L760.67 240.15L760.67 240.15L760.67 240.15L760.67 240.14L760.67 240.13L760.68 240.09L760.71 239.90L760.86 239.16L761.44 236.25L762.30 232.03L763.18 227.86L764.08 223.76L764.99 219.73L765.91 215.76L766.86 211.86L767.82 208.04L768.79 204.28L769.79 200.59L770.81 196.97L771.84 193.41L772.90 189.93L773.98 186.51L775.08 183.17L776.20 179.89L777.35 176.68L778.52 173.54L779.72 170.47L780.95 167.46L782.21 164.53L783.50 161.66L784.82 158.87L786.18 156.14L787.57 153.48L789.00 150.89L790.47 148.37L791.98 145.92L793.53 143.54L795.14 141.22L796.79 138.98L798.50 136.80L800.26 134.70L802.09 132.66L803.98 130.69L805.94 128.79L807.98 126.96L810.10 125.20L812.31 123.51L814.62 121.89L817.03 120.34L819.56 118.86L822.22 117.44L825.02 116.10L827.98 114.83L831.12 113.62L834.45 112.49L838.01 111.43L841.84 110.44L845.96 109.51L850.20 108.70L854.44 108.01L858.68 107.42L862.92 106.92L867.16 106.49L871.40 106.12L875.64 105.81L879.88 105.54L884.12 105.32L888.36 105.12L892.60 104.96L896.84 104.82L901.08 104.70L902 104.67"/><text class="lane g" x="54" y="270">SENSOR.SDA reads</text><text class="tick" x="48" y="288" text-anchor="end">High</text><text class="tick" x="48" y="316" text-anchor="end">Low</text><path class="dig" d="M54 284H196.26V312H367.94V284H620.26V312H791.93V284H902"/><path class="now" d="M349.39 22V320"/><circle class="nowdot" cx="349.39" cy="60" r="4.5"/><circle class="nowdot" cx="349.39" cy="188.3669848588741" r="4.5"/><text class="amp said" x="358.39" y="178.3669848588741" text-anchor="start">1.31 V</text><circle class="nowdot" cx="349.39" cy="312" r="4.5"/>
+</g>
+<path class="grid" d="M24 697H902"/><text class="v" x="555.6" y="715">399 ns</text><text class="id" x="703.76" y="715">× over 300 ns</text>
+<text class="n" x="24" y="715">SDA, rise time (30→70 %)</text>
+<path class="grid" d="M24 724H902"/><text class="v" x="555.6" y="742">90.8 mV</text><text class="id" x="703.76" y="742">○ within 400 mV</text>
+<text class="n" x="24" y="742">SDA, lowest voltage</text>
+<text class="n" x="24" y="769">In the grey band (30 to 70 % of the supply) a level is neither High nor Low; an input keeps its reading there.</text>
+<text class="n" x="24" y="788">Assumed: MCU.SDA drives with 133 Ω; inputs draw no current.</text>
+</svg>

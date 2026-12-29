@@ -1,8 +1,9 @@
 import { GND, type Doc } from "./parse.ts";
 import type { Box, Label, Layout, Placed } from "./layout.ts";
 import { styles, type Theme } from "./theme.ts";
+import type { Lang } from "./words.ts";
 
-export type RenderOptions = { theme?: Theme; resistor?: "zigzag" | "box" };
+export type RenderOptions = { theme?: Theme; resistor?: "zigzag" | "box"; /** The language of the words, where the text has them in it. */ lang?: Lang };
 /** The circuit at one time. Pins go by PART.PIN. */
 export type Moment = {
   flows: string[]; live: string[];

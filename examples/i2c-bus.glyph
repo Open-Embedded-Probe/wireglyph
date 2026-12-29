@@ -28,3 +28,14 @@ pin SENSOR.SCL  SCL  input
 
 @style
   lang ja
+
+@text en
+  title The two lines of I2C
+  C1 "capacitance of the wiring"
+  C2 "capacitance of the wiring"
+  MCU.SDA "data"
+  MCU.SCL "clock"
+  SENSOR.SDA "reply"
+  zoom "start"
+  zoom "reply and end"
+  note "The MCU is calling the sensor at address 0x48. SDA while SCL is High is one bit; the 0 after 1001000 means 'write'. At the 9th clock the MCU lets go of SDA and the sensor pulls it instead, to answer that it is there."

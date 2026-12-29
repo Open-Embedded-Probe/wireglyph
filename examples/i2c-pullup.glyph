@@ -20,3 +20,10 @@ pin SENSOR.SDA  SDA  input
 
 @style
   lang ja
+
+@text en
+  title The pull-up of I2C
+  C1 "capacitance of the wiring"
+  MCU.SDA "signal inside"
+  note "The MCU can only pull the line to GND or let go of it. It is R1 that brings SDA up. That is why SDA moves the opposite way to the signal inside."
+  note "300 ns and 0.4 V are the rules of I2C at 400 kHz. An output of 133 Ω is a part that only just keeps them: it reaches 0.4 V at 3 mA."

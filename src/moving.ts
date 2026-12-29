@@ -93,10 +93,11 @@ export function momentOf(doc: Doc, l: Layout, run: Run, t: number, values: Reado
     const x = (k: number) => b.edge + b.dir * k, id = pinId(b.pin);
     if (b.pin.kind === "input") { live.push(text({ ...b.states[0]!, text: reads(run, b.pin.net).findLast((e) => e[0] <= t)![1] ? "High" : "Low" })); continue; }
     const i = amps(id), on = isOn(run.drives.get(id), t);
-    into(b.pin.net, b.edge, i, id);
+    into(b.pin.net, b.via?.x ?? b.edge, i, id);
     (on ? ons : offs).add(id);
     live.push(text({ ...b.states[0]!, text: on ? "High" : "Low" }), ...(b.states[1] ? [text({ ...b.states[1], text: on ? L("on") : L("off") })] : []));
     if (!flows(i, id)) continue;
+    if (b.via) paths.push(flow(`M${b.edge} ${at}H${b.via.x}V${b.via.y}`));
     if (b.pin.kind === "output") paths.push(flow(`M${x(0)} ${at}H${x(58)}`), head(x(30), at, -b.dir * Math.sign(i), 0));
     else paths.push(flow(`M${x(0)} ${at}H${x(50)}V${at + 26}H${x(69)}V${at + 58}H${x(50)}V${at + 90}`), head(x(50), at + 76, 0, -Math.sign(i)));
   }

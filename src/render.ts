@@ -82,8 +82,9 @@ export function picture(doc: Doc, l: Layout, options: RenderOptions = {}, m: Mom
       return faint(s.ref) ? `<g class="gone">${drawn}</g>` : drawn;
     }),
     ...l.elements.map((e) => {
-      const turn = isTransistor(e.el) ? 0 : (e.vertical ? 0 : -90) + (e.flip ? 180 : 0); // a transistor on the side of a supply is turned over, its base still to the left
-      const drawn = group(e.el.ref, e.el.ref, [`<g transform="translate(${n(e.x)} ${n(e.y)})${turn ? ` rotate(${turn})` : isTransistor(e.el) && e.flip ? " scale(1 -1)" : ""}">${symbol(e.el, resistor, m).join("")}</g>`, ...labels(e)]);
+      // turned over by a mirror, not by half a turn: what an LED or a switch has at its side stays on the side away from the labels
+      const turn = (e.vertical ? "" : " rotate(-90)") + (e.flip ? " scale(1 -1)" : "");
+      const drawn = group(e.el.ref, e.el.ref, [`<g transform="translate(${n(e.x)} ${n(e.y)})${turn}">${symbol(e.el, resistor, m).join("")}</g>`, ...labels(e)]);
       return faint(e.el.ref) ? `<g class="gone">${drawn}</g>` : drawn;
     }),
     ...l.dots.map((p) => `<circle class="dot" cx="${n(p.x)}" cy="${n(p.y)}" r="3.6"/>`),

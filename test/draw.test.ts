@@ -41,7 +41,7 @@ test("a shift moves what it names; one too far stops, told", () => {
 });
 
 test("what cannot be drawn yet is told, not drawn wrong", () => {
-  for (const text of ["R1 A B 1k\nC1 A B 1n", "R1 A B 1k\nR2 B C 1k\nR3 B D 1k", "pin U.A A output\npin V.A A input\npin W.A A input", "R1 A B 1k\nR2 B C 1k\npin U.B B output", "", "power V 5\nQ1 V B GND\nR1 A B 1k", "power V 5\nQ1 C B E\nR1 V C 1k", "power V 5\nR1 A B 1k\nQ1 C B GND\nR2 V D 1k\nR3 D C 1k\npin U.A D input", "power V 5\nR1 A B 1k\nQ1 C B GND\nR2 V C 1k\npin U.A C input\npin W.A C input"]) {
+  for (const text of ["R1 A B 1k\nC1 A B 1n", "R1 A B 1k\nR2 B C 1k\nR3 B D 1k", "R1 A B 1k\nR2 B C 1k\npin U.B B output", "", "power V 5\nQ1 V B GND\nR1 A B 1k", "power V 5\nQ1 C B E\nR1 V C 1k", "power V 5\nR1 A B 1k\nQ1 C B GND\nR2 V D 1k\nR3 D C 1k\npin U.A D input", "power V 5\nR1 A B 1k\nQ1 C B GND\nR2 V C 1k\npin U.A C input\npin W.A C input"]) {
     const { svg, diagnostics } = draw(text);
     assert.equal(svg, null, text);
     assert.equal(diagnostics.at(-1)!.severity, "error");
@@ -58,4 +58,15 @@ test("the choice of a resistor's symbol changes only the symbol", () => {
   const a = draw(text, { resistor: "zigzag" }).svg!.split("\n"), b = draw(text, { resistor: "box" }).svg!.split("\n");
   assert.equal(a.length, b.length);
   assert.equal(a.filter((s, i) => s !== b[i]).length, 1);
+});
+
+test("more parts than ends of a row: each is there once, with all of its pins, and joined to them", () => {
+  for (const f of ["i2c-two", "spi-two"]) {
+    const { doc, l, diagnostics } = laid(readFileSync(`examples/${f}.glyph`, "utf8"));
+    assert.deepEqual(diagnostics, []);
+    assert.equal(l.boxes.length, 3);
+    for (const b of l.boxes) assert.equal(b.pins.length, doc.pins.filter((p) => p.part === b.part).length);
+    // a line that goes down cut off is noticed
+    for (const w of l.wires.filter((w) => !w.ref && w.x1 === w.x2)) assert.equal(connectionsHold(doc, { ...l, wires: l.wires.filter((v) => v !== w) }), false);
+  }
 });

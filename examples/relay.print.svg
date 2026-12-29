@@ -64,7 +64,7 @@
   <text class="n" x="260" y="69" text-anchor="start">リレーのコイル</text>
 </g>
 <g id="D1"><title>D1</title>
-  <g transform="translate(450 45) rotate(180)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-11 9H11"/></g>
+  <g transform="translate(450 45) scale(1 -1)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-11 9H11"/></g>
   <text class="id" x="470" y="50" text-anchor="start">D1</text>
 </g>
 <circle class="dot" cx="240" cy="110" r="3.6"/>

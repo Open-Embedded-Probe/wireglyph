@@ -55,7 +55,7 @@
   <text class="n" x="400" y="69" text-anchor="start">モーターの巻線</text>
 </g>
 <g id="D1"><title>D1</title>
-  <g transform="translate(530 45) rotate(180)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-11 9H11"/></g>
+  <g transform="translate(530 45) scale(1 -1)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-11 9H11"/></g>
   <text class="id" x="550" y="50" text-anchor="start">D1</text>
 </g>
 <g id="R2"><title>R2</title>

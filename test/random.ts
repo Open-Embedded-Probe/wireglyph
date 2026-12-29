@@ -29,6 +29,7 @@ export function circuit(seed: number, shifts: boolean): string {
     }
     if (r() < 0.6) pin(of(["MCU", "MCU", "SENSOR"]), nets[0]!, ["open-drain", "output"]);
     if (!q && r() < 0.6) pin(of(["MCU", "SENSOR", "SENSOR", "DISPLAY"]), nets.at(-1)!, ["input", "input", "open-drain"]);
+    if (!q) for (const part of ["THIRD", "FOURTH"]) if (r() < 0.25) pin(part, nets.at(-1)!, ["input", "input", "open-drain", "output"]);
   }
   for (let k = int(2); k > 0; k--) add(["C"], "VDD", "GND");
   lines.push(...pins);

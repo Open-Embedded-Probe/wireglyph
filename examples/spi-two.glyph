@@ -1,0 +1,25 @@
+title SPI に部品を 2 つ
+power VDD 3.3
+R1  VDD CS1  10k  "起動中も High に保つ"
+R2  VDD CS2  10k  "起動中も High に保つ"
+pin MCU.CS1    CS1   output
+pin MCU.CS2    CS2   output
+pin MCU.SCK    SCK   output
+pin MCU.MOSI   MOSI  output
+pin MCU.MISO   MISO  input
+pin FLASH.CS   CS1   input
+pin FLASH.CLK  SCK   input
+pin FLASH.DI   MOSI  input
+pin FLASH.DO   MISO  output
+pin SD.CS      CS2   input
+pin SD.CLK     SCK   input
+pin SD.DI      MOSI  input
+pin SD.DO      MISO  output
+
+@style
+  lang ja
+
+@text en
+  title Two parts on one SPI bus
+  R1 "keeps it High while starting up"
+  R2 "keeps it High while starting up"

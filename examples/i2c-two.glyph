@@ -1,0 +1,44 @@
+title 1 組の I2C に部品を 2 つ
+power VDD 3.3
+R1  VDD SDA  4.7k
+R2  VDD SCL  4.7k
+C1  SDA GND  100p  assumed "配線の容量"
+C2  SCL GND  100p  assumed "配線の容量"
+pin MCU.SDA   SDA  open-drain "データ"
+pin MCU.SCL   SCL  open-drain "クロック"
+pin TEMP.SDA  SDA  open-drain "返事"
+pin TEMP.SCL  SCL  input
+pin RTC.SDA   SDA  open-drain "返事"
+pin RTC.SCL   SCL  input
+
+@drive
+  time 30u
+  MCU.SCL on 3u..4.3u every 2.5u times 10
+  MCU.SDA on 2u..3.3u 8.3u..10.8u 13.3u..23.3u 25.8u..27.6u
+  RTC.SDA on 23.4u..25.8u
+
+@show
+  slider R1 R2 470..47k
+  slider C1 C2 10p..400p
+  wave SDA SCL
+  zoom 22u..30u "返事と終わり"
+  at 24.8u
+  measure rise SCL max 300n
+  measure low SDA max 0.4
+  note "2 つの部品は、同じ 2 本の線につながっています。MCU が番地 0x68 を呼ぶと、その番地を持つ RTC だけが返事をし、TEMP は黙っています。"
+  note "部品や配線が増えるほど線の容量が増え、立ち上がりが遅くなります。R1 と R2 を小さくすると速くなります。"
+
+@style
+  lang ja
+
+@text en
+  title Two parts on one I2C bus
+  C1 "capacitance of the wiring"
+  C2 "capacitance of the wiring"
+  MCU.SDA "data"
+  MCU.SCL "clock"
+  TEMP.SDA "reply"
+  RTC.SDA "reply"
+  zoom "reply and end"
+  note "Both parts are on the same two lines. When the MCU calls address 0x68, only RTC, which has that address, replies; TEMP stays silent."
+  note "Every part and every bit of wiring adds capacitance, and the lines rise more slowly. Smaller R1 and R2 make them faster."

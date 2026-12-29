@@ -32,6 +32,7 @@
   "rise": "{0}, tiempo de subida (30→70 %)",
   "low": "{0}, tensión mínima",
   "high": "{0}, tensión máxima",
+  "swing": "Oscilación de {0} ({1}, pico a pico)",
   "falls": "Veces que {0} se leyó pasar a Low",
   "settle": "Desde soltar {0} hasta que {1} se lee estable",
   "current": "{0}, corriente máxima",

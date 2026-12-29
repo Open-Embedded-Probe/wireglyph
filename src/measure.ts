@@ -9,6 +9,13 @@ export function valueAt(run: Run, y: number[], t: number): number {
   const a = run.t[lo]!, b = run.t[hi]!;
   return b > a ? y[lo]! + ((y[hi]! - y[lo]!) * (t - a)) / (b - a) : y[hi]!;
 }
+/** The same, but at a change the one just before it: where a wave that is cut off there ends. */
+export function valueBefore(run: Run, y: number[], t: number): number {
+  const k = run.t.findIndex((s) => s >= t * (1 - 1e-9));
+  if (k < 1) return y[k < 0 ? y.length - 1 : 0]!;
+  const a = run.t[k - 1]!, b = run.t[k]!;
+  return b > a ? y[k - 1]! + ((y[k]! - y[k - 1]!) * Math.min(1, (t - a) / (b - a))) : y[k - 1]!;
+}
 const cross = (run: Run, y: number[], k: number, level: number) => {
   const a = y[k - 1]!, b = y[k]!, t = run.t[k - 1]!;
   return a === b ? t : t + ((run.t[k]! - t) * (level - a)) / (b - a);
@@ -32,6 +39,10 @@ export function measure(doc: Doc, run: Run, m: Measure): number | null {
   switch (m.what) {
     case "low": return run.v.get(net)!.reduce((a, b) => Math.min(a, b));
     case "high": return run.v.get(net)!.reduce((a, b) => Math.max(a, b));
+    case "swing": {
+      const y = run.v.get(net)!, { from, to } = m.within ?? { from: 0, to: run.end }, seen = [valueAt(run, y, from), valueBefore(run, y, Math.min(to, run.end)), ...y.filter((_, k) => run.t[k]! > from && run.t[k]! < to * (1 - 1e-9))];
+      return seen.reduce((a, b) => Math.max(a, b)) - seen.reduce((a, b) => Math.min(a, b));
+    }
     case "current": return run.i.get(m.of)!.reduce((a, b) => Math.max(a, Math.abs(b)), 0);
     case "falls": return reads(run, net).filter((e, k) => k && !e[1]).length;
     case "settle": {

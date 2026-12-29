@@ -16,7 +16,7 @@ export type Pin = { part: string; name: string; net: string; kind: PinKind; ohms
 export type Hint = { target: string; label: boolean; side?: "left" | "right"; shift?: [number, number]; line: number };
 /** When something is on: a switch closed, an open drain pulling, an output or a port High. */
 export type Drive = { target: string; on: [number, number][]; bounce: boolean; line: number };
-export type Measure = { what: "rise" | "low" | "high" | "falls" | "settle" | "current"; of: string; from?: string; limit?: { kind: "max" | "min" | "is"; value: number }; caption: string; line: number };
+export type Measure = { what: "rise" | "low" | "high" | "swing" | "falls" | "settle" | "current"; of: string; from?: string; /** The time it is looked at in. */ within?: { from: number; to: number }; limit?: { kind: "max" | "min" | "is"; value: number }; caption: string; line: number };
 export type Show = { sliders: { refs: string[]; from: number; to: number; line: number }[]; toggles: { ref: string; line: number }[]; waves: { name: string; line: number }[]; zooms: { name: string; from: number; to: number; line: number }[]; measures: Measure[]; notes: string[]; /** The time a page opens at and a still picture shows, and the zoom. */ at: { t: number; name?: string; zoom?: number; line: number } | null };
 export type Diagnostic = { line: number; severity: "error" | "warning"; message: string };
 export type Doc = {
@@ -276,15 +276,15 @@ function readShow(doc: Doc, line: number, w: string[], notes: string[], say: Say
   }
   if (w[0] === "toggle" && w.length === 2) { show.toggles.push({ ref: w[1]!, line }); return; }
   if (w[0] === "measure") {
-    const what = w[1] as Measure["what"], unit = { rise: "s", settle: "s", low: "V", high: "V", current: "A", falls: "" }[what];
-    const rest = w.slice(what === "settle" ? 4 : 3), of = what === "settle" ? w[3] : w[2];
+    const what = w[1] as Measure["what"], unit = { rise: "s", settle: "s", low: "V", high: "V", swing: "V", current: "A", falls: "" }[what];
+    const within = what === "swing" ? range(w[3] ?? "", "s") : null, rest = w.slice(what === "settle" || within ? 4 : 3), of = what === "settle" ? w[3] : w[2];
     const value = rest.length === 2 && unit !== undefined ? parseValue(rest[1]!, unit) : null;
     if (unit !== undefined && of && (!rest.length || (["max", "min", "is"].includes(rest[0]!) && value !== null))) {
-      show.measures.push({ what, of, ...(what === "settle" && { from: w[2]! }), ...(value !== null && { limit: { kind: rest[0] as "max", value } }), caption: notes[0] ?? "", line });
+      show.measures.push({ what, of, ...(what === "settle" && { from: w[2]! }), ...(within && { within: { from: within[0], to: within[1] } }), ...(value !== null && { limit: { kind: rest[0] as "max", value } }), caption: notes[0] ?? "", line });
       return;
     }
   }
-  say("warning", 'a line here is slider NAME ... FROM..TO, toggle NAME, wave NAME ..., zoom FROM..TO "NAME", at TIME ["ZOOM"], note "TEXT", or measure rise|low|high|falls|current NAME, settle NAME PART.PIN, with max, min or is VALUE: passed over');
+  say("warning", 'a line here is slider NAME ... FROM..TO, toggle NAME, wave NAME ..., zoom FROM..TO "NAME", at TIME ["ZOOM"], note "TEXT", or measure rise|low|high|falls|current NAME, swing NET [FROM..TO], settle NAME PART.PIN, with max, min or is VALUE: passed over');
 }
 /** Drops, told, what names a thing that is not there. */
 function checkMoving(doc: Doc): void {
@@ -307,7 +307,8 @@ function checkMoving(doc: Doc): void {
   doc.show.toggles = keep(doc.show.toggles, (v) => (isRef(v.ref) ? null : `there is no ${v.ref}`));
   doc.show.waves = keep(doc.show.waves, (v) => (nets.has(v.name) || isRef(v.name) || (pin(v.name) && !["output", "power"].includes(pin(v.name)!.kind)) ? null : pin(v.name) ? `${v.name} is ${pin(v.name)!.kind === "power" ? "a power pin" : "an output"}: it reads nothing` : `there is no ${v.name}`));
   doc.show.measures = keep(doc.show.measures, (m) => {
-    if (m.what === "rise" || m.what === "low" || m.what === "high") return nets.has(m.of) ? null : `there is no net ${m.of}`;
+    if (m.within && doc.drives.length && m.within.from >= endOf(doc)) return "this time is after the end";
+    if (m.what === "rise" || m.what === "low" || m.what === "high" || m.what === "swing") return nets.has(m.of) ? null : `there is no net ${m.of}`;
     if (m.what === "current") return isRef(m.of) ? null : `there is no ${m.of}`;
     if (!pin(m.of) || ["output", "power"].includes(pin(m.of)!.kind)) return `${m.of} is no pin that reads: an input or an open drain`;
     return m.from && !doc.drives.some((d) => d.target === m.from) ? `${m.from} is not driven` : null;

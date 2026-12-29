@@ -27,10 +27,10 @@ for (const file of ["README.md", "README.ja.md"]) {
     assert.equal(elements.length, 12);
     for (const l of elements) assert.deepEqual(parse(l).diagnostics, [], l);
     const drives = lines("`@drive`\n", end), shows = lines("`@show`\n", end);
-    assert.deepEqual([drives.length, shows.length], [5, 12]);
+    assert.deepEqual([drives.length, shows.length], [5, 13]);
     for (const l of drives) assert.deepEqual(parse(`${BASE}@drive\n${l}`).diagnostics, [], l);
     const zooms = '@show\nzoom 20m..30m "離した所"\nzoom 20m..30m "let go"\n';
-    for (const l of shows) assert.deepEqual(parse(`${BASE}@drive\ntime 60m\nSW1 on 5m..25m\n${zooms}${l}`).diagnostics, [], l);
+    for (const l of shows) assert.deepEqual(parse(`${BASE}port OUT\n@drive\ntime 60m\nSW1 on 5m..25m\n${zooms}${l}`).diagnostics, [], l);
   });
 
   test(`${file}: its other pieces of text are understood`, () => {

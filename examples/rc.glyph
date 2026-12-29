@@ -1,6 +1,6 @@
 title PWM をなめらかな電圧に変える
 R1  PWM OUT  1k
-C1  OUT GND  1u
+C1  OUT GND  100n
 pin MCU.PWM  PWM  output 3.3V
 port OUT
 
@@ -10,19 +10,19 @@ port OUT
 
 @show
   slider R1 100..10k
-  slider C1 100n..10u
+  slider C1 10n..10u
   wave PWM OUT
-  zoom 5m..5.5m "落ち着いた後"
-  at 5.03m "落ち着いた後"
-  measure high OUT
-  note "端子は High と Low しか出せませんが、速く切り替えて R1 と C1 でならすと、その間の電圧を作れます。半分の時間だけ High なら、3.3 V の半分です。"
-  note "R1 や C1 を大きくすると、細かな揺れは減りますが、落ち着くまでに時間がかかります。"
+  zoom 7m..7.5m "細かく見る"
+  at 7.03m "細かく見る"
+  measure swing OUT 6m..8m max 0.15
+  note "端子は High と Low しか出せませんが、速く切り替えて R1 と C1 でならすと、その間の電圧を作れます。半分の時間だけ High なら、3.3 V の半分のあたりです。でも、はじめの値ではまだ大きく揺れています。"
+  note "C1 か R1 を大きくして、揺れの幅を × から ○ に変えてみてください。大きくしすぎると、今度は落ち着くまでに時間がかかり、6 ms をすぎてもまだ上がり続けて × に戻ります。「見る所」を「全体」にすると、上がっていく様子が見えます。"
 
 @style
   lang ja
 
 @text en
   title Turning PWM into a smooth voltage
-  zoom "settled"
-  note "A pin can only be High or Low, but switched quickly and smoothed by R1 and C1 it makes a voltage in between. High for half of the time gives half of 3.3 V."
-  note "A larger R1 or C1 leaves less ripple but takes longer to settle."
+  zoom "close up"
+  note "A pin can only be High or Low, but switched quickly and smoothed by R1 and C1 it makes a voltage in between. High for half of the time gives about half of 3.3 V. With the values it starts with, though, the voltage still swings a lot."
+  note "Make C1 or R1 larger until the swing turns from × to ○. Too large, and the voltage takes so long to settle that it is still climbing after 6 ms: back to ×. Set View to All to watch it climb."

@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { measure, reads, valueAt } from "../src/measure.ts";
+import { holds, measure, reads, valueAt, valueBefore } from "../src/measure.ts";
 import { parse } from "../src/parse.ts";
 import { readFileSync } from "node:fs";
 import { layout } from "../src/layout.ts";
-import { momentOf, readersOf } from "../src/moving.ts";
+import { momentOf, readersOf, wavesOf } from "../src/moving.ts";
 import { doubts, floating, pinId, simulate } from "../src/sim.ts";
 import { still } from "../src/still.ts";
 import "../src/languages.ts";
@@ -214,4 +214,21 @@ test("an output that lets go: another drives the line, or the pull-up has it; bo
 test("pins named after wave are the only ones whose readings are shown", () => {
   const text = "pin U.A A output\npin W.A A input\npin W.B B input\nR1 A B 1k\n@drive\nU.A on 1u..2u\n@show\n";
   assert.deepEqual([text, text + "wave A", text + "wave A W.B"].map((t) => readersOf(parse(t)).map(pinId)), [["W.A", "W.B"], ["W.A", "W.B"], ["W.B"]]);
+});
+
+test("a wave that is cut off at a change ends as it was before it", () => {
+  const { doc, r } = run("R1 IN OUT 1k\nC1 OUT GND 100n\nport IN\n@drive\nIN on 1m..2m 3m..4m\ntime 5m\n@show\nwave IN");
+  assert.deepEqual([valueBefore(r, r.v.get("IN")!, 3e-3), valueAt(r, r.v.get("IN")!, 3e-3)].map((v) => Number(v.toFixed(6))), [0, 3.3]);
+  const d = /class="trace" d="([^"]+)"/.exec(wavesOf(doc, r, r, 2.5e-3, { a: 2.2e-3, b: 3e-3 }, 640).inner)![1]!, ys = d.slice(1).split("L").map((p) => p.split(" ")[1]);
+  assert.equal(new Set(ys).size, 1, d);
+});
+
+test("swing: from the lowest to the highest in the time asked for", () => {
+  const text = readFileSync("examples/rc.glyph", "utf8"), doc = parse(text), m = doc.show.measures.find((m) => m.what === "swing")!;
+  assert.deepEqual(m.within, { from: 6e-3, to: 8e-3 });
+  // a square wave through R and C, half of the time High: 3.3 V tanh(T / 4RC)
+  const at = (C: number) => measure(doc, simulate(doc, new Map([["C1", C]])), m)!;
+  near(at(100e-9), 3.3 * Math.tanh(1e-4 / (4 * 1050 * 100e-9)), 5e-3);
+  // too little and too much are both told
+  assert.deepEqual([47e-9, 100e-9, 1e-6, 10e-6].map((C) => holds(m, at(C))), [false, false, true, false]);
 });

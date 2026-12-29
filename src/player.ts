@@ -54,7 +54,7 @@ function show(lang: Lang, kept?: Kept): Shown {
   let run: Run, first: Run;
 
   function drawNow(): void {
-    const v = view(), t = Math.min(end * (1 - 1e-9), v.a + ((v.b - v.a) * Number(now.value)) / 1000), W = Math.max(300, wave.clientWidth);
+    const v = view(), t = Math.min(end * (1 - 1e-9), v.b - (v.b - v.a) * 1e-6, v.a + ((v.b - v.a) * Number(now.value)) / 1000), W = Math.max(300, wave.clientWidth);
     nowOut.value = timeText(doc, t);
     when.textContent = L("when", timeText(doc, t));
     sch.innerHTML = frame(doc, l, l.bounds, "", picture(doc, l, { ...options, resistor: shape.value as "box" }, momentOf(doc, l, run, t, values(), gone())));

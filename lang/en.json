@@ -32,6 +32,7 @@
   "rise": "{0}, rise time (30→70 %)",
   "low": "{0}, lowest voltage",
   "high": "{0}, highest voltage",
+  "swing": "Swing of {0} ({1}, peak to peak)",
   "falls": "Times {0} was read going Low",
   "settle": "From letting go of {0} until {1} reads steady",
   "current": "{0}, highest current",

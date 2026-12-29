@@ -1,6 +1,6 @@
 // A circuit at a time and the waves over all of it, as SVG: for the page that moves and for a still picture of it.
 import { textWidth, type Layout } from "./layout.ts";
-import { holds, measure, reads, valueAt } from "./measure.ts";
+import { holds, measure, reads, valueAt, valueBefore } from "./measure.ts";
 import { GND, isTransistor, type Doc, type Measure } from "./parse.ts";
 import { esc, text, type Moment } from "./render.ts";
 import { endOf, isOn, MODEL, pinId, vddOf, type Run } from "./sim.ts";
@@ -196,7 +196,7 @@ export function wavesOf(doc: Doc, run: Run, first: Run, t: number, { a, b }: Win
     }
     mark(0, volts ? "0 V" : "0"); if (hi > 0) mark(hi, volts ? showValue(Number(hi.toPrecision(3)), "V") : showValue(Number(hi.toPrecision(2)), "A"));
     if (lo < 0) mark(lo, showValue(Number(lo.toPrecision(3)), volts ? "V" : "A"));
-    const points = (r: Run): [number, number][] => { const v = ys(r), p: [number, number][] = [[X0, Y(valueAt(r, v, a))]]; r.t.forEach((s, k) => { if (s > a && s < b) p.push([X(s), Y(v[k]!)]); }); return [...p, [X1, Y(valueAt(r, v, b))]]; };
+    const points = (r: Run): [number, number][] => { const v = ys(r), p: [number, number][] = [[X0, Y(valueAt(r, v, a))]]; r.t.forEach((s, k) => { if (s > a && s < b) p.push([X(s), Y(v[k]!)]); }); return [...p, [X1, Y(valueBefore(r, v, b))]]; };
     const trace = (r: Run) => "M" + points(r).map(([x, y], k, all) => `${k && k < all.length - 1 ? x.toFixed(2) : x} ${y.toFixed(2)}`).join("L");
     if (!same) out.push(`<path class="ghost" d="${trace(first)}"/>`);
     out.push(`<path class="trace" d="${trace(run)}"/>`);
@@ -214,10 +214,11 @@ export function wavesOf(doc: Doc, run: Run, first: Run, t: number, { a, b }: Win
 /** What was measured: what it is, how much, and whether it holds. */
 export function resultsOf(doc: Doc, run: Run): [string, string, string][] {
   const L = wordsOf(doc);
-  const quantity = (m: Measure, v: number) => m.what === "falls" ? L("times", v) : showValue(Number(v.toPrecision(3)), { rise: "s", settle: "s", low: "V", high: "V", current: "A" }[m.what]);
+  const quantity = (m: Measure, v: number) => m.what === "falls" ? L("times", v) : showValue(Number(v.toPrecision(3)), { rise: "s", settle: "s", low: "V", high: "V", swing: "V", current: "A" }[m.what]);
+  const span = (m: Measure) => { const u = timeUnitOf(endOf(doc)), { from, to } = m.within ?? { from: 0, to: run.end }; return `${tidy(from * u.by)}–${tidy(to * u.by)} ${u.name}`; };
   return doc.show.measures.map((q) => {
     const got = measure(doc, run, q), ok = holds(q, got);
-    return [q.caption || (q.what === "settle" ? L("settle", q.from!, q.of) : L(q.what, q.of)), got === null ? L("never") : quantity(q, got), ok === null ? "" : L(`${ok ? "ok" : "bad"}.${q.limit!.kind}`, quantity(q, q.limit!.value))];
+    return [q.caption || (q.what === "settle" ? L("settle", q.from!, q.of) : q.what === "swing" ? L("swing", q.of, span(q)) : L(q.what, q.of)), got === null ? L("never") : quantity(q, got), ok === null ? "" : L(`${ok ? "ok" : "bad"}.${q.limit!.kind}`, quantity(q, q.limit!.value))];
   });
 }
 

@@ -32,6 +32,7 @@
   "rise": "{0}, temps de montée (30→70 %)",
   "low": "{0}, tension minimale",
   "high": "{0}, tension maximale",
+  "swing": "Ondulation de {0} ({1}, crête à crête)",
   "falls": "Nombre de passages à Low lus sur {0}",
   "settle": "Du relâchement de {0} à une lecture stable de {1}",
   "current": "{0}, courant maximal",

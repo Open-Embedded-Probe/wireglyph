@@ -123,6 +123,7 @@ An `input` or a `power` pin can be directly on a supply or GND, as in `pin SENSO
 | `measure rise SDA max 300n` | Rise time (30 → 70 %) |
 | `measure low SDA max 0.4` | Lowest voltage |
 | `measure high COIL max 40` | Highest voltage |
+| `measure swing OUT 6m..8m max 0.15` | Swing: highest minus lowest voltage. Without a time range, over all of it |
 | `measure current L1 min 50m` | Highest current |
 | `measure falls MCU.IN is 1` | How many times the pin was read going Low |
 | `measure settle SW1 MCU.IN max 20m` | Time from letting go of SW1 until the pin reads steady |

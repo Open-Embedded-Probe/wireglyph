@@ -16,7 +16,7 @@ pin MCU.IN  BTN  input
   wave BTN
   zoom 4.5m..8.5m "押した所"
   zoom 24.5m..30.5m "離した所"
-  at 26.4m "離した所"
+  at 4.8m "押した所"
   measure falls MCU.IN is 1
   measure settle SW1 MCU.IN max 20m
   note "ボタンは、押した時と離した時に、接点が何度もはね返ります。閉じると C1 はすぐ空になり、開くと R1 を通ってゆっくりたまります。はね返りの間にたまりきらなければ、MCU には 1 回に見えます。"

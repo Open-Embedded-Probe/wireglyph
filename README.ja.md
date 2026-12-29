@@ -126,6 +126,7 @@ pin MCU.IN  BTN  input
 | `measure rise SDA max 300n` | 立ち上がりの時間（30 → 70 %） |
 | `measure low SDA max 0.4` | いちばん低い電圧 |
 | `measure high COIL max 40` | いちばん高い電圧 |
+| `measure swing OUT 6m..8m max 0.15` | 揺れの幅（いちばん高い電圧といちばん低い電圧の差）。時間を書かないと全体 |
 | `measure current L1 min 50m` | いちばん大きい電流 |
 | `measure falls MCU.IN is 1` | 端子が Low になったと読んだ回数 |
 | `measure settle SW1 MCU.IN max 20m` | SW1 を離してから、読みが落ち着くまでの時間 |

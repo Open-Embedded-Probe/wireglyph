@@ -32,6 +32,7 @@
   "rise": "{0}, Anstiegszeit (30→70 %)",
   "low": "{0}, niedrigste Spannung",
   "high": "{0}, höchste Spannung",
+  "swing": "Schwankung von {0} ({1}, Spitze-Spitze)",
   "falls": "Wie oft {0} einen Wechsel auf Low las",
   "settle": "Vom Loslassen von {0}, bis {1} stabil liest",
   "current": "{0}, höchster Strom",

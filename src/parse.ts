@@ -14,6 +14,7 @@ export type PinKind = "open-drain" | "output" | "input" | "analog" | "power";
 /** A transistor has three nets: collector, base, emitter; a MOSFET (M) drain, gate, source. `p`: a PNP or a P-channel one.
  *  `ohms`: the resistance of a coil's wire, or of a MOSFET that is on. `amps`: the current an LED's voltage is given at. `volts`: the voltage a load takes its current at. A diode with a `value` is a Zener diode: the voltage it lets a current through backwards at.
  *  A potentiometer (VR) has its two ends with its wiper between them; `value` is how far that is turned to the first of them, in percent, and `ohms` what there is from end to end.
+ *  A changeover switch is one with the `form` "spdt" and neither: its moving contact lies at the first end, and at the second while it is on.
  *  `max`: what it can stand. */
 /** The most a part can stand, as its datasheet has it: the current through it, the voltage across it, the heat in it. */
 export type Limits = { A?: number; V?: number; W?: number };
@@ -24,7 +25,7 @@ export type Part = { volts: number | null; max: PinLimits; line: number };
 /** What a source gives as time goes on: a sine wave `top` over and under its `middle`. */
 export type Wave = { middle: number; top: number; hz: number };
 /** `form`: a kind of its kind, which looks different or behaves so: a Schottky diode, a capacitor with a + end, a battery. `turn`: "Hz" where a slider changes how often a wave goes round, not how high. `beta`: how steeply a thermistor goes with the temperature, in K. */
-export type Element = { ref: string; kind: Kind; nets: [string, string, ...string[]]; value: number | null; ohms: number | null; amps: number | null; volts: number | null; max: Limits; assumed: boolean; p: boolean; form?: "schottky" | "polar" | "battery"; wave?: Wave; turn?: "Hz"; beta?: number; chip?: Chip; /** Set by the layout alone. */ block?: Block; note: string; line: number };
+export type Element = { ref: string; kind: Kind; nets: [string, string, ...string[]]; value: number | null; ohms: number | null; amps: number | null; volts: number | null; max: Limits; assumed: boolean; p: boolean; form?: "schottky" | "polar" | "battery" | "spdt"; wave?: Wave; turn?: "Hz"; beta?: number; chip?: Chip; /** Set by the layout alone. */ block?: Block; note: string; line: number };
 export const isTransistor = (e: Element): boolean => e.kind === "Q" || e.kind === "M" || e.kind === "J";
 /** The two nets its current goes between: of a transistor, not the base or gate; of a potentiometer, not the wiper. */
 export const endsOf = (e: Element): [string, string] => [e.nets[0], e.nets[2] ?? e.nets[1]];
@@ -62,7 +63,7 @@ export type Doc = {
 };
 
 export const GND = "GND";
-const PREFIX = { LOAD: "LOAD", LED: "LED", SW: "SW", VR: "VR", R: "R", C: "C", L: "L", D: "D", Q: "Q", M: "M", OP: "OP", CMP: "OP", NOT: "GATE", BUF: "GATE", AND: "GATE", OR: "GATE", NAND: "GATE", NOR: "GATE", XOR: "GATE", XNOR: "GATE", REG: "REG", PC: "PC", V: "V", BAT: "V", I: "I", NTC: "NTC", LDR: "LDR", F: "F", J: "J", T: "T" } as const satisfies Record<string, Kind>;
+const PREFIX = { LOAD: "LOAD", LED: "LED", SW: "SW", SPDT: "VR", VR: "VR", R: "R", C: "C", L: "L", D: "D", Q: "Q", M: "M", OP: "OP", CMP: "OP", NOT: "GATE", BUF: "GATE", AND: "GATE", OR: "GATE", NAND: "GATE", NOR: "GATE", XOR: "GATE", XNOR: "GATE", REG: "REG", PC: "PC", V: "V", BAT: "V", I: "I", NTC: "NTC", LDR: "LDR", F: "F", J: "J", T: "T" } as const satisfies Record<string, Kind>;
 const PINS: PinKind[] = ["open-drain", "output", "input", "analog", "power"];
 /** The bits of an analog pin that does not say. */
 const BITS = 12;
@@ -245,7 +246,8 @@ export function parse(source: string, lang?: Lang): Doc {
         if (at >= 0) volts = parseValue(values.splice(at, 1)[0]!, "V");
         if (!values.length || !volts) return error(`${head} needs the current it takes and at what voltage, such as 10mA 3.3V`);
       }
-      if (kind === "VR") {
+      if (form === "SPDT" && values.length) return error(`${values[0]} is not understood here: ${head} takes no value`);
+      if (kind === "VR" && form !== "SPDT") {
         const at = values.findIndex((t) => t.endsWith("%"));
         value = at < 0 ? 50 : parseValue(values.splice(at, 1)[0]!, "%");
         ohms = values.length === 1 ? parseValue(values.pop()!, "Ω") : null;
@@ -297,7 +299,7 @@ export function parse(source: string, lang?: Lang): Doc {
         if (kind === "D" && (value < 1 || value > 60)) return error(`${head} is a Zener diode by its ${values[0]}: from 1 V to 60 V`);
       }
       names.set(head, line);
-      doc.elements.push({ ref: head, kind, nets, value, ohms, amps, volts, max, assumed, p, ...(is && !p && !isGated(kind) && { form: type as "schottky" }), ...(form === "BAT" && { form: "battery" as const }), ...(wave && { wave }), ...(beta && { beta }), note: notes[0] ?? "", line });
+      doc.elements.push({ ref: head, kind, nets, value, ohms, amps, volts, max, assumed, p, ...(is && !p && !isGated(kind) && { form: type as "schottky" }), ...(form === "BAT" && { form: "battery" as const }), ...(form === "SPDT" && { form: "spdt" as const }), ...(wave && { wave }), ...(beta && { beta }), note: notes[0] ?? "", line });
     }
   });
 
@@ -379,7 +381,7 @@ function readDrive(doc: Doc, line: number, w: string[], say: Say): void {
   if (was) was.on = both; else all.push({ target: w[0]!, on: both, bounce, line });
 }
 function readShow(doc: Doc, line: number, w: string[], notes: string[], say: Say): void {
-  const { show } = doc, unitOf = (ref: string) => { const e = doc.elements.find((e) => e.ref === ref); return !e || (e.kind === "D" && e.value === null) ? undefined : UNIT[e.kind]; };
+  const { show } = doc, unitOf = (ref: string) => { const e = doc.elements.find((e) => e.ref === ref); return !e || e.form === "spdt" || (e.kind === "D" && e.value === null) ? undefined : UNIT[e.kind]; };
   if (w[0] === "note" && notes.length) { show.notes.push(...notes); return; }
   // a net, a part, a pin for what it reads, or an output for its current
   if (w[0] === "wave" && w.length > 1) { show.waves.push(...w.slice(1).map((name) => ({ name, line }))); return; }
@@ -462,7 +464,7 @@ function checkMoving(doc: Doc): void {
     return !why;
   });
   doc.drives = keep(doc.drives, (d) => {
-    const sw = d.target.startsWith("SW") && isRef(d.target), p = pin(d.target);
+    const sw = doc.elements.some((e) => e.ref === d.target && (e.kind === "SW" || e.form === "spdt")), p = pin(d.target);
     if (d.bounce && !sw) return "only a switch bounces";
     return sw || (p && (p.kind === "output" || p.kind === "open-drain")) || (doc.ports.has(d.target) && d.target !== GND && !doc.power.has(d.target)) ? null : `${d.target} is no switch, output pin or port`;
   });

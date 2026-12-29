@@ -10,7 +10,7 @@ import "../src/languages.ts";
 import { measure, valueAt } from "../src/measure.ts";
 import { GND, isSteady, parse, type Doc, type Element } from "../src/parse.ts";
 import { ohmsAt, waveAt } from "../src/value.ts";
-import { changes, endOf, MODEL, pinId, simulate, vddOf, type Run } from "../src/sim.ts";
+import { changes, contacts, endOf, MODEL, pinId, simulate, vddOf, type Run } from "../src/sim.ts";
 
 const VT = 0.02585, CELSIUS = VT / 8.617333262e-5 - 273.15; // the temperature that VT is of
 type Netlist = { lines: string[]; asked: [name: string, vector: string, isNet: boolean][] };
@@ -20,11 +20,11 @@ function netlist(doc: Doc, values: Map<string, number>, out: Set<string>, gently
   const end = endOf(doc), vdd = vddOf(doc), lines: string[] = [], models: string[] = [], asked: Netlist["asked"] = [];
   const nets = [...new Set([...doc.elements.flatMap((e) => e.nets), ...doc.pins.map((p) => p.net), ...doc.ports.keys()])].filter((n) => n !== GND);
   const N = (net: string) => (net === GND ? "0" : `n${nets.indexOf(net)}`);
-  const source = (name: string, high: number, all = doc.drives) => {
+  const source = (name: string, high: number, all = doc.drives, how = changes) => {
     const d = all.find((d) => d.target === name), points: [number, number][] = [[0, 0]];
-    for (const [t, on] of d ? changes(d).filter((c) => c[0] < end) : []) {
+    for (const [t, on] of d ? how(d).filter((c) => c[0] < end) : []) {
       const was = points.at(-1)![1], now = on ? high : 0;
-      if (t <= 0) points[0] = [0, now]; else if (now !== was) points.push([t, was], [t + end * (gently ? 1e-5 : 1e-7), now]);
+      if (t <= 0) points[0] = [0, now]; else if (now !== was) points.push([t, was], [t + end * (gently || how !== changes ? 1e-5 : 1e-7), now]);
     }
     return `PWL(${points.flat().join(" ")})`;
   };
@@ -62,7 +62,12 @@ function netlist(doc: Doc, values: Map<string, number>, out: Set<string>, gently
     const gives = () => gently || lines.push(`Bb${k} ${a} ${s} I=${sign}*0.01*exp(min((${sign}*(v(${a})-v(${s}))-${MODEL.breaks})/0.1,30))`);
     switch (e.kind) {
       case "R": case "C": lines.push(`${e.kind}${k} ${a} ${q} ${v}`); break;
-      case "VR": { const share = v! / 100, r = (part: number) => e.ohms! * Math.max(part, 1e-4); lines.push(`R${k}a ${a} ${q} ${r(1 - share)}`, `R${k}b ${q} ${s} ${r(share)}`); break; }
+      case "VR": if (e.form === "spdt") {
+        const driven = doc.drives.some((d) => d.target === e.ref);
+        lines.push(`Vf${k} far${k} 0 ${source(e.ref, 1, doc.drives, (d) => contacts(d).far)}`, `Vn${k} near${k} 0 ${driven ? source(e.ref, 1, doc.drives, (d) => contacts(d).near) : 1}`, `S${k}a ${a} ${q} near${k} 0 SW${k}`, `S${k}b ${q} ${s} far${k} 0 SW${k}`);
+        models.push(`.model SW${k} SW(VT=0.4 VH=0 RON=${MODEL.switchOhms} ROFF=1e12)`);
+        break;
+      } else { const share = v! / 100, r = (part: number) => e.ohms! * Math.max(part, 1e-4); lines.push(`R${k}a ${a} ${q} ${r(1 - share)}`, `R${k}b ${q} ${s} ${r(share)}`); break; }
       case "LOAD": lines.push(`R${k} ${a} ${q} ${e.volts! / v!}`); break;
       case "L": lines.push(`L${k} ${a} b${k} ${v}`, `R${k} b${k} ${q} ${e.ohms || 1e-6}`); break;
       case "SW": lines.push(`Vc${k} c${k} 0 ${source(e.ref, 1)}`, `S${k} ${a} ${q} c${k} 0 SW${k}`); models.push(`.model SW${k} SW(VT=0.5 VH=0 RON=${MODEL.switchOhms} ROFF=1e12)`); break;

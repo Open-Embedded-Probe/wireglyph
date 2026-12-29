@@ -1,0 +1,35 @@
+title はね返りを読まない切り替えスイッチ
+power VDD 3.3
+R1    VDD  A   10k
+R2    VDD  B   10k
+SPDT1 A    GND B
+NAND1 OUT  A   NOT
+NAND2 NOT  B   OUT
+part MCU  3.3V
+pin MCU.IN  OUT  input
+
+@drive
+  time 40m
+  SPDT1 on 8m..24m bounce
+
+@show
+  wave A B OUT
+  zoom 7m..13m "切り替えた所"
+  zoom 23m..29m "戻した所"
+  at 9.3m "切り替えた所"
+  measure falls MCU.IN is 1
+  measure settle SPDT1 MCU.IN max 2m
+  note "SPDT1 の接点は、A を離れてから B に着くまで、少しの間どちらにも触れません。着いた後は何度もはね返りますが、A まで戻ることはありません。"
+  note "2 つの NAND は、互いの出力を見合って前の状態を覚えています。B に一度でも触れると OUT は Low になり、はね返って離れても Low のままです。次に A に触れるまで変わりません。"
+  note "コンデンサーで遅らせる方法と違い、接点が着いた瞬間に決まります。その代わり、線が 2 本と、切り替え式のスイッチが必要です。"
+
+@style
+  lang ja
+
+@text en
+  title A changeover switch that is read without its bouncing
+  zoom "switched over"
+  zoom "switched back"
+  note "On its way from A to B the contact of SPDT1 touches neither for a moment. Where it arrives it bounces several times, but never as far as back to A."
+  note "The two NAND gates each look at the output of the other, and so keep the state they had. One touch of B makes OUT Low, and it stays Low while the contact bounces, until A is touched."
+  note "Unlike with a capacitor, all is settled as soon as the contact arrives. The price is a second line and a switch that changes over."

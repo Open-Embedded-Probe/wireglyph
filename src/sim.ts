@@ -40,7 +40,7 @@ export function highOf(doc: Doc, net: string): number {
 export const pinId = (p: Pin): string => `${p.part}.${p.name}`;
 
 // one example of how a contact bounces, in ms after it is pressed and after it is let go
-const PRESS = [0, 0.2, 0.45, 0.7, 1.1, 1.4, 1.55, 2, 2.3], RELEASE = [0, 0.4, 0.5, 0.9, 1, 1.6, 1.7];
+const PRESS = [0, 0.2, 0.45, 0.7, 1.1, 1.4, 1.55, 2, 2.3], RELEASE = [0, 0.4, 0.5, 0.9, 1, 1.6, 1.7], TRAVEL = 1e-3;
 export function changes(d: Doc["drives"][number]): [number, boolean][] {
   const out: [number, boolean][] = [];
   for (const [a, b] of d.on) {
@@ -48,6 +48,12 @@ export function changes(d: Doc["drives"][number]): [number, boolean][] {
     if (d.bounce) RELEASE.forEach((ms, k) => out.push([b + ms / 1e3, k % 2 === 1])); else out.push([b, false]);
   }
   return out.sort((p, q) => p[0] - q[0]);
+}
+/** When a changeover switch touches its second end, `far`, and when its first, `near`. One that bounces is on its way for a while, touches neither then, and bounces where it arrives. */
+export function contacts(d: Doc["drives"][number]): { far: [number, boolean][]; near: [number, boolean][] } {
+  const far: [number, boolean][] = [], near: [number, boolean][] = [[0, true]], arrive = (at: [number, boolean][], t: number, until: number) => { if (d.bounce && until - t > 2.3e-3) PRESS.forEach((ms, k) => at.push([t + ms / 1e3, k % 2 === 0])); else if (until > t) at.push([t, true]); };
+  d.on.forEach(([a, b], k) => { const way = d.bounce ? TRAVEL : 0; near.push([a, false]); arrive(far, a + way, b); far.push([b, false]); arrive(near, b + way, d.on[k + 1]?.[0] ?? Infinity); });
+  return { far, near };
 }
 export const isOn = (c: [number, boolean][] | undefined, t: number): boolean => c?.findLast((e) => e[0] <= t)?.[1] ?? false;
 
@@ -62,6 +68,7 @@ export const isLively = (doc: Doc): boolean => !isSteady(doc) || [doc.show.slide
 export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map(), out: ReadonlySet<string> = new Set()): Run {
   const vdd = vddOf(doc), end = isSteady(doc) ? 1 : endOf(doc);
   const [drives, frees] = [doc.drives, doc.frees].map((all) => new Map(all.map((d) => [d.target, changes(d)]))) as [Run["drives"], Run["drives"]];
+  for (const d of doc.drives) if (doc.elements.some((e) => e.ref === d.target && e.form === "spdt")) { const { far, near } = contacts(d); drives.set(d.target, far).set(`${d.target}/near`, near); }
   const nets = [...new Set([...doc.elements.flatMap((e) => e.nets), ...doc.pins.map((p) => p.net)])].filter((n) => n !== GND);
   const known = (net: string, t: number): number | null => net === GND ? 0 : doc.power.get(net) ?? (doc.ports.has(net) && drives.has(net) ? (isOn(drives.get(net), t) ? vdd : 0) : null);
   const free = nets.filter((n) => known(n, 0) === null), fixed = [GND, ...nets.filter((n) => known(n, 0) !== null)];
@@ -108,6 +115,11 @@ export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map
   // a potentiometer: two resistors, neither ever quite nothing
   const turned = doc.elements.filter((e) => e.kind === "VR" && !isGone(e));
   for (const e of turned) {
+    if (e.form === "spdt") {
+      const [a, w, b] = e.nets.map(node) as [number, number, number], near = drives.get(`${e.ref}/near`), far = drives.get(e.ref);
+      branches.push({ id: `${e.ref}/a`, a, b: w, g: (t) => (!near || isOn(near, t) ? 1 / MODEL.switchOhms : 0) }, { id: `${e.ref}/b`, a: w, b, g: (t) => (isOn(far, t) ? 1 / MODEL.switchOhms : 0) });
+      continue;
+    }
     const share = (values.get(e.ref) ?? e.value!) / 100, [a, w, b] = e.nets.map(node) as [number, number, number], g = (part: number) => { const s = 1 / (e.ohms! * Math.max(part, 1e-4)); return () => s; };
     branches.push({ id: `${e.ref}/a`, a, b: w, g: g(1 - share) }, { id: `${e.ref}/b`, a: w, b, g: g(share) });
   }
@@ -450,6 +462,7 @@ export function floating(doc: Doc, on: ReadonlySet<Element> = new Set()): string
     more = false;
     for (const e of doc.elements.flatMap((e) => (e.kind === "T" ? [e, { ...e, nets: [e.nets[2]!, e.nets[3]!] as Element["nets"] }] : [e]))) {
       if (e.kind === "C" || e.kind === "SW" || e.kind === "I" || e.kind === "OP" || e.kind === "GATE" || (isTransistor(e) && !on.has(e))) continue;
+      if (e.form === "spdt") { if (endsOf(e).every((n) => held.has(n)) && !held.has(e.nets[1])) { held.add(e.nets[1]); more = true; } continue; } // it is always at one of them, or on its way
       const own = e.kind === "VR" ? e.nets : e.kind === "REG" || isPaired(e) ? [e.nets[0], e.nets[1]] : endsOf(e);
       if (own.some((n) => held.has(n)) && !own.every((n) => held.has(n))) { for (const n of own) held.add(n); more = true; }
     }

@@ -34,8 +34,12 @@ function symbol(e: Placed["el"], of: Symbols, m: Moment, lies: boolean): string[
   const round = (x: number, r: number) => (of === "ansi" ? [`<circle class="env" cx="${x}" cy="0" r="${r}"/>`] : []);
   switch (e.kind) {
     case "R": return [path(s, of === "iec" ? "M-9 -30H9V30H-9Z" : "M0 -30L9 -25L-9 -15L9 -5L-9 5L9 15L-9 25L0 30")];
+    case "VR": if (e.form === "spdt") { // its moving contact comes from the side, and lies at the end named first
+      const y = m.on.has(e.ref) ? 12 : m.off.has(`${e.ref}/near`) ? 0 : -12, r = of === "ansi" ? 3 : 0;
+      return [path(lead, `M0 -30V${-12 - r}M0 ${12 + r}V30M30 0H${22 + r}`), path(s, `M${22 - r} ${y / 8}L${y ? r : -2} ${y - (r * y) / 24}`), ...(r ? [[0, -12], [0, 12], [22, 0]].map(([x, y]) => `<circle class="${s}" cx="${x}" cy="${y}" r="3"/>`) : [`<circle class="${si}" cx="22" r="2.2"/>`])];
+    }
     // its wiper comes from the side
-    case "VR": return [path(s, of === "iec" ? "M-9 -30H9V30H-9Z" : "M0 -30L9 -25L-9 -15L9 -5L-9 5L9 15L-9 25L0 30"), path(lead, `M30 0H${of === "iec" ? 18 : 13}`), `<path class="${si}" d="M${of === "iec" ? 9.5 : 4} 0l10 -5v10Z"/>`];
+      return [path(s, of === "iec" ? "M-9 -30H9V30H-9Z" : "M0 -30L9 -25L-9 -15L9 -5L-9 5L9 15L-9 25L0 30"), path(lead, `M30 0H${of === "iec" ? 18 : 13}`), `<path class="${si}" d="M${of === "iec" ? 9.5 : 4} 0l10 -5v10Z"/>`];
     // a box with a word in it, which is written over it and not turned with it
     case "LOAD": return [path(lead, lies ? "M0 -30V-25M0 25V30" : "M0 -30V-16M0 16V30"), path(e.assumed ? "a load" : "s load", lies ? "M-16 -25H16V25H-16Z" : "M-25 -16H25V16H-25Z")];
     case "C": return e.form !== "polar" ? [path(lead, "M0 -30V-4M0 4V30"), path(s, "M-14 -4H14M-14 4H14")]

@@ -310,6 +310,7 @@ export function others(seed: number, text: string): string {
   };
   // a base, a gate or a wiper on a supply, on GND or on another end
   const held = (line: string) => { const m = /^((?:Q|M|J|VR)\d+) (\S+) (\S+) (\S+)(.*)$/.exec(line); return m && w() < 0.15 ? `${m[1]} ${m[2]} ${["GND", "VDD", m[2], m[4]][Math.floor(w() * 4)]} ${m[4]}${m[5]}` : line; }, w = numbers(seed + 2e7);
+  const x = numbers(seed + 3e7), over = (line: string) => { const m = /^VR(\d+ \S+ \S+ \S+) [\d.]+k?(?: \d+%)?(.*)$/.exec(line); return m && x() < 0.4 ? `SPDT${m[1]}${m[2]}` : line; };
   return text.split("\n").map((line) => {
     const q = /^(M|PC)(\d+) (\S+ \S+ \S+)( pmos| [\d.]+V.*?pmos)?(.*)$/.exec(line);
     if (q && r() < 0.5) { const words = /( assumed)?( "[^"]*")?\s*$/.exec(line)![0]; return q[1] === "M" ? `J${q[2]} ${q[3]}${q[4] ? " pjf" : ""}${of(["", " -2V", " 1V 3mA"])}${words}` : `T${q[2]} ${line.split(" ").slice(1, 5).join(" ")} ${of(["10:1", "1:2 1m"])}${words}`; }
@@ -317,5 +318,5 @@ export function others(seed: number, text: string): string {
     if (!m || (m[1] === "D" && /^ *\d/.test(m[5]!))) return line; // a Zener diode stays one
     const [, kind, n, a, b, rest] = m as unknown as [string, string, string, string, string, string], [now, ...own] = of(values[kind]!).split(" "), words = /( (assumed|max [^"]*?))*( "[^"]*")?\s*$/.exec(rest)![0];
     return now === kind ? `${line.trimEnd().replace(/( assumed| max| "|$)/, (w) => (own.length ? ` ${own.join(" ")}` : "") + w)}` : `${now}${n} ${a} ${b} ${own.join(" ")}${words}`;
-  }).map(held).join("\n");
+  }).map(held).map(over).join("\n");
 }

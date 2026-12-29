@@ -75,6 +75,7 @@ pin MCU.IN  BTN  input
 | `LED1 A K 2V 20mA` | LED。データシートの Vf（順電圧）と、その時の電流。電流を書かないと 20 mA |
 | `VR1 A W B 10k 30%` | ボリューム（可変抵抗）。片方の端、動く接点、もう片方の端の順。値は両端の間の抵抗と、接点の位置。100 % で初めに書いた端に着きます。位置を書かないと 50 % |
 | `SW1 A B` | スイッチ |
+| `SPDT1 A COM B` | 切り替えスイッチ。片方の端、動く接点、もう片方の端の順。初めは最初に書いた端につながり、オンの間は後の端につながります |
 | `LOAD1 A B 10mA 3.3V` | 負荷。センサーやモーターなど、中身を問わず電流を使うもの。値はその電圧で流れる電流。図では「負荷」と書いた箱になります |
 | `Q1 C B E 100` | トランジスター。コレクター、ベース、エミッターの順。値は hFE。PNP は `pnp` を付けます |
 | `M1 D G S 1.5V 50m` | MOSFET。ドレイン、ゲート、ソースの順。値はしきい値とオンの時の抵抗。P チャネルは `pmos` を付けます。2 本の線の間にも、ゲートを電源につないで置けます。P チャネルと N チャネルのドレインをつなぐと、上下に重ねて描きます |
@@ -134,7 +135,7 @@ pin MCU.IN  BTN  input
 | `SW1 on 5m..25m bounce` | 接点がはね返る（スイッチだけ） |
 | `FLASH.DO free 0..10u` | `output` が線を離している時間。`on` とは別の行に書きます |
 
-「オン」は、スイッチなら閉じること、`open-drain` なら GND へ引くこと、`output` と `port` なら High です。1 本の線で 2 つの `output` が同時に High と Low を出すと、警告が出ます。
+「オン」は、スイッチなら閉じること、切り替えスイッチなら後に書いた端へ切り替わること、`open-drain` なら GND へ引くこと、`output` と `port` なら High です。1 本の線で 2 つの `output` が同時に High と Low を出すと、警告が出ます。
 
 ## 見せ方 `@show`
 
@@ -207,7 +208,7 @@ pin MCU.IN  BTN  input
 部品は簡単なモデルで計算します。実物との違いに気をつけてください。使った仮定は、ページと `--still` の図の下にも出ます。
 
 - 抵抗、コンデンサー、コイルの値は、動く回路では必ず書きます。ほかは書かなければ、出力と `open-drain` の抵抗は 50 Ω、LED は 2 V（20 mA の時）、ボリュームの位置は 50 %、hFE は 100、MOSFET のしきい値は 1.5 V、オンの抵抗は 0.1 Ω、JFET が止まる電圧は 2 V、ゲートとソースが同じ電圧の時の電流は 5 mA、トランスのインダクタンスは 10 H です。
-- 閉じたスイッチは 1 Ω です。
+- 閉じたスイッチは 1 Ω です。切り替えスイッチは、両方の端に同時には触れません。`bounce` を付けると、1 ms の間どちらにも触れずに動き、着いた側だけではね返ります。
 - ショットキーダイオードの Vf は、10 mA で約 0.3 V です。
 - 内部抵抗を書かない電圧源は 0.01 Ω です。電流源が電流を流せるのは 60 V までです。正弦波は、真ん中から上がる所で始まります。
 - 光センサーの抵抗は、明るさが 10 倍になると約 5 分の 1 になります（γ = 0.7）。
@@ -238,6 +239,7 @@ pin MCU.IN  BTN  input
 | 回路 | 書いたもの | 図 |
 |---|---|---|
 | ボタンとプルアップ | [button.glyph](examples/button.glyph) | [SVG](examples/button.svg) |
+| はね返りを読まない切り替えスイッチ | [debounce-latch.glyph](examples/debounce-latch.glyph) | [SVG](examples/debounce-latch.svg) |
 | ロータリーエンコーダー | [encoder.glyph](examples/encoder.glyph) | [SVG](examples/encoder.svg) |
 | 1 本の端子でボタンを 3 つ | [keys-adc.glyph](examples/keys-adc.glyph) | [SVG](examples/keys-adc.svg) |
 | キーマトリクス | [key-matrix.glyph](examples/key-matrix.glyph) | [SVG](examples/key-matrix.svg) |
@@ -286,6 +288,7 @@ pin MCU.IN  BTN  input
 | 赤外線リモコンの LED | [ir.glyph](examples/ir.glyph) | [SVG](examples/ir.svg) |
 | リレー | [relay.glyph](examples/relay.glyph) | [SVG](examples/relay.svg) |
 | モーター | [motor.glyph](examples/motor.glyph) | [SVG](examples/motor.svg) |
+| スイッチでモーターの向きを選ぶ | [select.glyph](examples/select.glyph) | [SVG](examples/select.svg) |
 | モーターの向きを変える H ブリッジ | [h-bridge.glyph](examples/h-bridge.glyph) | [SVG](examples/h-bridge.svg) |
 | 12 V のモーターの H ブリッジ | [h-bridge-12v.glyph](examples/h-bridge-12v.glyph) | [SVG](examples/h-bridge-12v.svg) |
 | H ブリッジの電流を測る | [h-bridge-sense.glyph](examples/h-bridge-sense.glyph) | [SVG](examples/h-bridge-sense.svg) |

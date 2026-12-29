@@ -5,7 +5,7 @@ import { layout } from "../src/layout.ts";
 import { valueAt } from "../src/measure.ts";
 import { endOf, parse } from "../src/parse.ts";
 import { render } from "../src/render.ts";
-import { doubts, MODEL, simulate, sweep, type Run } from "../src/sim.ts";
+import { contacts, doubts, isOn, MODEL, simulate, sweep, type Run } from "../src/sim.ts";
 import { ohmsAt, showOf } from "../src/value.ts";
 import "../src/languages.ts";
 import { clash } from "./clash.ts";
@@ -119,4 +119,23 @@ test("a transformer goes by its turns, passes on what it takes, and no direct cu
   const f = run("power VDD 12\nT1 VDD D GND S 1:1 100u\nM1 D G GND 1.5V 10m\nD1 S OUT schottky\nC1 OUT GND 10u\nR1 OUT GND 200\npin MCU.PWM G output 5V\n@drive\ntime 5m\nMCU.PWM on 2u..5u every 10u times 499"), top = (12 * 3e-6) / 100e-6;
   const out = v(f, "OUT", 4.9e-3);
   near((out * (out + 0.35)) / 200, 0.5 * 100e-6 * top ** 2 * 1e5, 0.03);
+});
+
+test("a changeover switch leads to one end, then to the other, and never to both", () => {
+  const r = run("power VDD 5\nSPDT1 GND W VDD\nR1 W GND 1k\n@drive\ntime 40m\nSPDT1 on 10m..20m 30m..35m");
+  for (const [t, volts] of [[5, 0], [15, 5], [25, 0], [32, 5], [38, 0]] as const) near(v(r, "W", t / 1e3), volts);
+  near(i(r, "SPDT1/W", 15e-3), 0.005);
+  assert.ok(Math.max(...r.i.get("SPDT1/b")!.map(Math.abs)) < 0.006); // no short on the way
+  near(v(run("power VDD 5\nSPDT1 VDD W GND\nR1 W GND 1k"), "W"), 5); // where nothing moves it
+  // one that bounces: a while at neither, then only at the one it comes to
+  const { far, near: by } = contacts({ target: "SPDT1", on: [[0.01, 0.02]], bounce: true, line: 1 }), at = (ms: number) => [isOn(by, ms / 1e3), isOn(far, ms / 1e3)];
+  assert.deepEqual([5, 10.5, 11.1, 11.3, 15, 20.5, 21.1, 21.3, 30].map(at), [[true, false], [false, false], [false, true], [false, false], [false, true], [false, false], [true, false], [false, false], [true, false]]);
+  assert.deepEqual([errors("SPDT1 A B C 10k")[0], errors("SPDT1 A B C\nSW1 A B\n@show\nslider SPDT1 0%..100%").length], ["1 error 10k is not understood here: SPDT1 takes no value", 1]);
+  // what it joins is held, as it is at one end or the other
+  assert.deepEqual(doubts(parse("power VDD 5\nSPDT1 GND W VDD\nR1 W A 1k\npin MCU.IN A input\n@drive\nSPDT1 on 1m..2m\ntime 3m")), []);
+  for (const symbols of ["iec", "ansi"]) for (const [ends, first] of [["VDD W GND", 1], ["GND W VDD", -1]] as const) { // it lies on the side of the one named first
+    const doc = parse(`power VDD 5\nSPDT1 ${ends}\nR1 W GND 1k\n@style\nsymbols ${symbols}`), l = layout(doc).layout!, e = l.elements.find((e) => e.el.form === "spdt")!;
+    assert.deepEqual([e.flip ? -1 : 1, connectionsHold(doc, l)], [first, true]);
+    assert.match(render(doc, l), /L[\d-.]+ -1[02]/);
+  }
 });

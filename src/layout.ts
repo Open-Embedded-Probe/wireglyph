@@ -255,8 +255,8 @@ function placeWith(doc: Doc, diagnostics: Diagnostic[], live: boolean, cuts: Cut
       if (note) ls.push({ cls: "n", x, y: y + 62, text: note, anchor: "middle" });
     } else if (e.kind === "VR") { // on the side away from its wiper
       Object.assign(id, { anchor: "end", x: x - 18, y: y - 4 });
-      ls.push({ cls: "v", x: x - 18, y: y + 15, text: v, anchor: "end" });
-      if (note) ls.push({ cls: "n", x: x - 18, y: y + 34, text: note, anchor: "end" });
+      if (v) ls.push({ cls: "v", x: x - 18, y: y + 15, text: v, anchor: "end" });
+      if (note) ls.push({ cls: "n", x: x - 18, y: y + (v ? 34 : 15), text: note, anchor: "end" });
     } else if (!vertical) {
       Object.assign(id, { anchor: "middle", y: y - 20 });
       if (v) id.after = { cls: "v", text: v };
@@ -282,7 +282,7 @@ function placeWith(doc: Doc, diagnostics: Diagnostic[], live: boolean, cuts: Cut
     const deep = isDeep(e), under = y + (deep ? 44 : 30) + (assumedText(e) ? 16 : 0);
     if (e.kind === "SW") return { state: vertical ? { cls: "state", x: x - 42, y: y + (assumedText(e) ? 29 : 22), text: longest(L("closed"), L("open")), anchor: "end" } : { cls: "state", x, y: under, text: longest(L("closed"), L("open")), anchor: "middle" } };
     const text = "88.88 mA";
-    if (e.kind === "VR") return { amp: { cls: "amp", x: x - 18, y: y + (assumedText(e) ? 52 : 34), text, anchor: "end" } };
+    if (e.kind === "VR") return { amp: { cls: "amp", x: x - 18, y: y + (assumedText(e) ? 52 : 34) - (valueText(e) ? 0 : 19), text, anchor: "end" } };
     return { amp: !vertical ? { cls: "amp", x, y: under, text, anchor: "middle" } : deep ? { cls: "amp", x: x + 20, y: y + 5, text, anchor: "start" } : { cls: "amp", x: x - (e.kind === "LOAD" ? 30 : 18), y: y + 5, text, anchor: "end" } };
   };
   /** How far an upright element and its labels reach to either side of its wire. */

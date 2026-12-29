@@ -11,12 +11,12 @@ import "../src/languages.ts";
 const LANGS = ["ja", "en"] as const;
 type Words = Record<(typeof LANGS)[number], string>;
 export const GROUPS: { title: Words; examples: string[] }[] = [
-  { title: { ja: "はじめの一歩", en: "First steps" }, examples: ["led", "led-low", "led-three", "button", "encoder", "keys-adc", "key-matrix", "key-ghost", "key-diode", "pot", "pot-range", "thermistor", "night-light", "diodes", "touch", "rc", "rc-two", "blink-two", "output-pin"] },
+  { title: { ja: "はじめの一歩", en: "First steps" }, examples: ["led", "led-low", "led-three", "button", "debounce-latch", "encoder", "keys-adc", "key-matrix", "key-ghost", "key-diode", "pot", "pot-range", "thermistor", "night-light", "diodes", "touch", "rc", "rc-two", "blink-two", "output-pin"] },
   { title: { ja: "部品と通信する", en: "Talking to other parts" }, examples: ["uart", "i2c-pullup", "i2c-bus", "i2c-two", "spi", "spi-two", "sensor-pins", "one-wire", "auto-reset"] },
   { title: { ja: "電圧の違う相手とつなぐ", en: "Joining different voltages" }, examples: ["divider", "level-down", "zener", "i2c-shift", "optocoupler"] },
   { title: { ja: "オペアンプと論理ゲートを使う", en: "Op-amps and logic gates" }, examples: ["follower", "amplify", "hysteresis", "clock", "interlock", "photodiode"] },
   { title: { ja: "波の形をした信号を扱う", en: "Signals that swing" }, examples: ["filter", "filter-op", "microphone", "jfet-amplify"] },
-  { title: { ja: "大きな電流を入り切りする", en: "Switching larger currents" }, examples: ["led-constant", "jfet-constant", "two-switches", "ir", "relay", "motor", "h-bridge", "h-bridge-12v", "h-bridge-sense", "gate-diode", "current-sense", "current-set"] },
+  { title: { ja: "大きな電流を入り切りする", en: "Switching larger currents" }, examples: ["led-constant", "jfet-constant", "two-switches", "ir", "relay", "motor", "select", "h-bridge", "h-bridge-12v", "h-bridge-sense", "gate-diode", "current-sense", "current-set"] },
   { title: { ja: "電源を作る、切り替える", en: "Making and switching supplies" }, examples: ["bypass", "rectifier", "rectifier-bridge", "regulator", "coin-cell", "power-or", "power-switch", "soft-latch", "high-side", "buck", "flyback", "charge-pump"] },
 ];
 const WORDS = {

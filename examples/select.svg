@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="461" height="578" viewBox="-93 0 461 578" role="img" lang="ja">
+<title>スイッチでモーターの向きを選ぶ</title>
+<desc>SPDT1 右: GND - A - VDD; SPDT2 左: GND - B - VDD; LOAD1 200 mA (5 V) モーター: A - B</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env{stroke:#6a7280}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env{stroke:#93a0b3}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="-93" y="0" width="461" height="578"/>
+<g id="net-VDD"><title>VDD</title>
+  <path class="w" d="M0 50V150"/>
+  <path class="w" d="M0 320V420"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M0 210V270"/>
+  <path class="w" d="M0 480V540"/>
+</g>
+<g id="net-A"><title>A</title>
+  <path class="w" d="M30 180H140"/>
+</g>
+<g id="net-B"><title>B</title>
+  <path class="w" d="M200 180H340M30 450H110"/>
+</g>
+<path class="s" d="M-12 50H12"/>
+<text x="0" y="40" text-anchor="middle"><tspan class="id">VDD</tspan><tspan class="v" dx="6">5 V</tspan></text>
+<path class="s" d="M-11 270H11M-7 275H7M-3 280H3"/>
+<path class="s" d="M-12 320H12"/>
+<text x="0" y="310" text-anchor="middle"><tspan class="id">VDD</tspan><tspan class="v" dx="6">5 V</tspan></text>
+<path class="s" d="M-11 540H11M-7 545H7M-3 550H3"/>
+<g id="SPDT1"><title>SPDT1</title>
+  <g transform="translate(0 180) scale(1 -1)"><path class="w" d="M0 -30V-12M0 12V30M30 0H22"/><path class="s" d="M22 -1.5L0 -12"/><circle class="si" cx="22" r="2.2"/></g>
+  <text class="id" x="-18" y="176" text-anchor="end">SPDT1</text>
+  <text class="n" x="-18" y="195" text-anchor="end">右</text>
+</g>
+<g id="LOAD1"><title>LOAD1</title>
+  <g transform="translate(170 180) rotate(-90)"><path class="w" d="M0 -30V-25M0 25V30"/><path class="s load" d="M-16 -25H16V25H-16Z"/></g>
+  <text class="n" x="170" y="184.5" text-anchor="middle">負荷</text>
+  <text x="170" y="160" text-anchor="middle"><tspan class="id">LOAD1</tspan><tspan class="v" dx="6">200 mA (5 V)</tspan></text>
+  <text class="n" x="170" y="210" text-anchor="middle">モーター</text>
+</g>
+<g id="SPDT2"><title>SPDT2</title>
+  <g transform="translate(0 450) scale(1 -1)"><path class="w" d="M0 -30V-12M0 12V30M30 0H22"/><path class="s" d="M22 -1.5L0 -12"/><circle class="si" cx="22" r="2.2"/></g>
+  <text class="id" x="-18" y="446" text-anchor="end">SPDT2</text>
+  <text class="n" x="-18" y="465" text-anchor="end">左</text>
+</g>
+<circle class="port" cx="340" cy="180" r="4"/>
+<circle class="port" cx="110" cy="450" r="4"/>
+<text class="net" x="74.04" y="171" text-anchor="middle">A</text>
+<text class="net" x="270" y="171" text-anchor="middle">B</text>
+<text class="net" x="70" y="441" text-anchor="middle">B</text>
+</svg>

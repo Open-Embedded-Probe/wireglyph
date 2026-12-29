@@ -1,0 +1,35 @@
+title スイッチでモーターの向きを選ぶ
+power VDD 5
+SPDT1 GND  A   VDD  "右"
+SPDT2 GND  B   VDD  "左"
+LOAD1 A    B   200mA 5V  "モーター"
+
+@drive
+  time 40m
+  SPDT1 on 5m..15m 30m..38m
+  SPDT2 on 20m..38m
+
+@show
+  wave A B LOAD1
+  zoom 4m..16m "右"
+  zoom 19m..29m "左"
+  zoom 29m..39m "両方"
+  at 10m
+  note "どちらも押していない時は、モーターの両端が GND につながります。SPDT1 を押すと A だけが VDD につながり、電流は A から B へ流れます。SPDT2 を押すと逆に流れます。"
+  note "両方を押すと、両端が同じ VDD になるので電流は流れません。切り替えスイッチは VDD と GND の両方に同時には触れないため、どう押してもショートしません。"
+  note "1 本の線をつなぐか離すだけのスイッチ 4 つで同じことをすると、押し方によっては VDD と GND が直接つながります。"
+
+@style
+  lang ja
+
+@text en
+  title Choosing which way a motor turns, with switches
+  SPDT1 "right"
+  SPDT2 "left"
+  LOAD1 "motor"
+  zoom "right"
+  zoom "left"
+  zoom "both"
+  note "With neither pressed, both ends of the motor are on GND. SPDT1 puts A on VDD, and the current goes from A to B. SPDT2 makes it go the other way."
+  note "With both pressed, both ends are on VDD, and no current flows. As a changeover switch never touches VDD and GND at the same time, there is no way to press them that shorts the supply."
+  note "With four switches that only open and close, some ways of pressing them would join VDD directly to GND."

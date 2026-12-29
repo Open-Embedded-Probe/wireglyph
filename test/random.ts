@@ -13,7 +13,10 @@ export function circuit(seed: number, shifts: boolean): string {
   const pin = (part: string, net: string, kinds: string[]) => pins.push(`pin ${part}.P${pins.length} ${net} ${of(kinds)} ${of(["", "", '"中の信号"'])}`);
   for (let row = 1 + int(seed % 3 === 0 ? 5 : 1); row > 0; row--) {
     const nets = Array.from({ length: 1 + int(4) }, (_, i) => `${of(["A", "SDA", "LONG_NET_NAME", "信号"])}${row}_${i}`), before = refs.length;
-    for (let i = 1; i < nets.length; i++) add(["R", "C", "L", "D", "LED", "SW"], nets[i - 1]!, nets[i]!);
+    for (let i = 1; i < nets.length; i++) if (r() < 0.12) { // a MOSFET that lies between two lines
+      const ref = "M" + (100 + refs.length), [a, b] = r() < 0.5 ? [i, i - 1] : [i - 1, i];
+      refs.push(ref); lines.push([ref, nets[a], of(["VDD", "VBUS"]), nets[b], of(["", "1.5V", "1.5V 50m"]), of(["", "", "pmos"]), of(["", "", '"a longer note"'])].join(" "));
+    } else add(["R", "C", "L", "D", "LED", "SW"], nets[i - 1]!, nets[i]!);
     const bare = r() < 0.3; // a wire from one part to another
     if (!bare) nets.forEach((n) => { for (let k = int(3); k > 0; k--) add(["R", "D", "SW", "LED"], of(["VDD", "VBUS"]), n); for (let k = int(3); k > 0; k--) add(["R", "C", "SW", "LED"], n, "GND"); });
     if (refs.length === before) add(["R"], nets[0]!, "GND");

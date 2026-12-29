@@ -67,13 +67,22 @@ export function momentOf(doc: Doc, l: Layout, run: Run, t: number, values: Reado
     if (isTransistor(p.el)) {
       const c = amps(p.el.ref), b = amps(p.el.ref + "/B"), at = (net: string) => (net === GND ? 0 : valueAt(run, run.v.get(net)!, t));
       const y = (k: number) => p.y + (p.flip ? -k : k), [from, , to] = p.el.nets as [string, string, string];
-      const driven = p.el.kind === "Q" ? flows(b, p.el.ref + "/B") : (p.el.p ? -1 : 1) * (at(p.el.nets[1]) - at(to)) > (values.get(p.el.ref) ?? p.el.value ?? MODEL.threshold) - 0.1;
+      // a MOSFET's channel goes by the end that is nearer to being on; against its arrow a current also gets through the diode in it
+      const way = p.el.p ? -1 : 1, over = Math.max(way * (at(p.el.nets[1]) - at(from)), way * (at(p.el.nets[1]) - at(to)));
+      const driven = p.el.kind === "Q" ? flows(b, p.el.ref + "/B") : over > (values.get(p.el.ref) ?? p.el.value ?? MODEL.threshold) - 0.1;
       const across = Math.abs(at(from) - at(to)), on = flows(c, p.el.ref) || (driven && across < 0.5);
+      const diode = p.el.kind === "M" && !driven && c * way < 0;
+      live.push(text({ ...p.state!, text: !on ? L("off") : diode ? L("diode") : !driven ? L("over") : across < 0.5 ? L("on") : L("partly") }));
+      if (!on || diode) offs.add(p.el.ref);
+      if (!p.vertical) {
+        const side = p.flip ? 1 : -1; // of its drain
+        into(from, p.x + side * 30, -c, p.el.ref); into(to, p.x - side * 30, c, p.el.ref);
+        if (flows(c, p.el.ref)) paths.push(flow(`M${p.x - 30} ${p.y}H${p.x - (diode ? 20 : 11)}V${p.y + (diode ? 17 : -10)}H${p.x + (diode ? 20 : 11)}V${p.y}H${p.x + 30}`), head(p.x - side * Math.sign(c) * 40, p.y, -side * Math.sign(c), 0));
+        continue;
+      }
       into(p.el.nets[0], p.x, -c, p.el.ref); into(p.el.nets[1], p.x - 30, -b, p.el.ref + "/B");
       if (flows(b, p.el.ref + "/B")) paths.push(flow(`M${p.x - 30} ${p.y}H${p.x - 12}`));
       if (flows(c, p.el.ref)) paths.push(flow(p.el.kind === "Q" ? `M${p.x} ${p.span[0]}V${y(-18)}L${p.x - 12} ${y(-7)}V${y(7)}L${p.x} ${y(18)}V${p.span[1]}` : `M${p.x} ${p.span[0]}V${y(-11)}H${p.x - 10}V${y(11)}H${p.x}V${p.span[1]}`), head(p.x, p.arrow, 0, Math.sign(c) * (p.flip ? -1 : 1)));
-      live.push(text({ ...p.state!, text: !on ? L("off") : !driven ? L("over") : across < 0.5 ? L("on") : L("partly") }));
-      if (!on) offs.add(p.el.ref);
       continue;
     }
     const i = amps(p.el.ref), down = p.flip ? -i : i; // from its upper or left end to the other
@@ -164,17 +173,17 @@ export function wavesOf(doc: Doc, run: Run, first: Run, t: number, { a, b }: Win
     else digital(L("contact", d.target), ev, L("closed"), L("open"));
   }
   for (const name of names) {
-    const volts = run.v.has(name), back = doc.elements.some((e) => e.ref === name && e.p), ys = (r: Run) => (volts ? r.v.get(name)! : back ? r.i.get(name)!.map((v) => -v) : r.i.get(name)!), wanted = [...ys(run), ...(same ? [] : ys(first))];
-    let lo = Math.min(0, ...minmax(wanted)), hi = Math.max(volts ? run.vdd : 1e-9, ...minmax(wanted));
-    if (lo > -0.02 * (volts ? run.vdd : hi)) lo = 0;
+    const volts = run.v.has(name), vdd = run.highs.get(name) ?? run.vdd, back = doc.elements.some((e) => e.ref === name && e.p), ys = (r: Run) => (volts ? r.v.get(name)! : back ? r.i.get(name)!.map((v) => -v) : r.i.get(name)!), wanted = [...ys(run), ...(same ? [] : ys(first))];
+    let lo = Math.min(0, ...minmax(wanted)), hi = Math.max(volts ? vdd : 1e-9, ...minmax(wanted));
+    if (lo > -0.02 * (volts ? vdd : hi)) lo = 0;
     if (!volts && hi < -0.02 * lo) hi = 0;
-    if (volts && hi < 1.02 * run.vdd) hi = run.vdd;
+    if (volts && hi < 1.02 * vdd) hi = vdd;
     title(volts ? L("volts", name) : L("amps", name), "t");
     const top = y + 6, low = top + tall - 20, Y = (v: number) => low - ((low - top) * (v - lo)) / (hi - lo), at = valueAt(run, ys(run), t);
     const mark = (v: number, s: string) => out.push(`<path class="grid" d="M${X0} ${Y(v)}H${X1}"/>`, tick(X0 - 6, Y(v) + 4, s));
     if (volts && readers.some((p) => p.net === name)) {
-      out.push(`<rect class="band" x="${X0}" y="${Y(MODEL.high * run.vdd)}" width="${X1 - X0}" height="${Y(MODEL.low * run.vdd) - Y(MODEL.high * run.vdd)}"/>`);
-      if (hi - lo < 1.5 * run.vdd) { mark(MODEL.low * run.vdd, "30 %"); mark(MODEL.high * run.vdd, "70 %"); }
+      out.push(`<rect class="band" x="${X0}" y="${Y(MODEL.high * vdd)}" width="${X1 - X0}" height="${Y(MODEL.low * vdd) - Y(MODEL.high * vdd)}"/>`);
+      if (hi - lo < 1.5 * vdd) { mark(MODEL.low * vdd, "30 %"); mark(MODEL.high * vdd, "70 %"); }
     }
     mark(0, volts ? "0 V" : "0"); if (hi > 0) mark(hi, volts ? showValue(Number(hi.toPrecision(3)), "V") : showValue(Number(hi.toPrecision(2)), "A"));
     if (lo < 0) mark(lo, showValue(Number(lo.toPrecision(3)), volts ? "V" : "A"));

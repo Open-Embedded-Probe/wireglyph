@@ -1,0 +1,41 @@
+title 3.3 V と 5 V の I2C をつなぐ
+power VDD 3.3
+power VCC 5
+R1  VDD SDA   4.7k
+R2  VCC SDA5  4.7k
+M1  SDA5 VDD SDA  1.5V 1
+C1  SDA GND   50p  assumed "配線の容量"
+C2  SDA5 GND  50p  assumed "配線の容量"
+pin MCU.SDA     SDA   open-drain "データ"
+pin SENSOR.SDA  SDA5  open-drain "返事"
+
+@drive
+  time 20u
+  MCU.SDA on 2u..5u
+  SENSOR.SDA on 10u..13u
+
+@show
+  slider R1 R2 1k..47k
+  slider M1 0.5..4
+  wave SDA SDA5 MCU.SDA SENSOR.SDA
+  at 4u
+  measure falls SENSOR.SDA is 2
+  measure falls MCU.SDA is 2
+  measure high SDA max 3.6
+  measure rise SDA5 max 1u
+  note "どちらの部品も線を離している間、M1 はオフです。R1 が SDA を 3.3 V へ、R2 が SDA5 を 5 V へ、別々に引き上げます。3.3 V の側に 5 V は届きません。"
+  note "どちらかが線を GND へ引くと、M1 がオンになり、反対側も Low になります。向きを切り替える信号はいりません。"
+  note "M1 のしきい値が高すぎると、十分にオンになりません。MCU の Low が SENSOR に届かなくなり、中のダイオードを通る向きだけが残ります。3.3 V のゲートでしっかりオンになる MOSFET を選びます。"
+
+@style
+  lang ja
+
+@text en
+  title Joining a 3.3 V and a 5 V I2C line
+  C1 "capacitance of the wiring"
+  C2 "capacitance of the wiring"
+  MCU.SDA "data"
+  SENSOR.SDA "reply"
+  note "While both parts let go of the line, M1 is off. R1 brings SDA up to 3.3 V and R2 brings SDA5 up to 5 V, each on its own. The 5 V never reaches the 3.3 V side."
+  note "When either part pulls its line to GND, M1 turns on and the other side goes Low too. No signal is needed to say which way."
+  note "If the threshold of M1 is too high, it does not turn on enough. A Low from the MCU no longer reaches SENSOR, and only the way through the diode in M1 is left. Choose a MOSFET that is well on with 3.3 V at its gate."

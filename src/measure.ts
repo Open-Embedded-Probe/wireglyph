@@ -14,10 +14,10 @@ const cross = (run: Run, y: number[], k: number, level: number) => {
   return a === b ? t : t + ((run.t[k]! - t) * (level - a)) / (b - a);
 };
 
-/** How an input reads its net, [s, High]: it changes above 70 % and below 30 %, and stays as it was in between. */
+/** How an input reads its net, [s, High]: it changes above 70 % and below 30 % of the net's own High, and stays as it was in between. */
 export function reads(run: Run, net: string): [number, boolean][] {
-  const y = run.v.get(net)!, hi = MODEL.high * run.vdd, lo = MODEL.low * run.vdd;
-  const out: [number, boolean][] = [[0, y[0]! >= run.vdd / 2]];
+  const y = run.v.get(net)!, vdd = run.highs.get(net)!, hi = MODEL.high * vdd, lo = MODEL.low * vdd;
+  const out: [number, boolean][] = [[0, y[0]! >= vdd / 2]];
   let high = out[0]![1];
   for (let k = 1; k < y.length; k++) {
     if (high ? y[k]! < lo : y[k]! > hi) { high = !high; out.push([cross(run, y, k, high ? hi : lo), high]); }
@@ -38,7 +38,7 @@ export function measure(doc: Doc, run: Run, m: Measure): number | null {
       return last[0] > off && last[1] !== r.findLast((e) => e[0] <= off)![1] ? last[0] - off : null;
     }
     case "rise": {
-      const y = run.v.get(net)!, lo = MODEL.low * run.vdd, hi = MODEL.high * run.vdd;
+      const y = run.v.get(net)!, vdd = run.highs.get(net)!, lo = MODEL.low * vdd, hi = MODEL.high * vdd;
       let from: number | null = null;
       for (let k = 1; k < y.length; k++) {
         if (y[k]! <= lo) from = null;

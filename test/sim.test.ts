@@ -3,7 +3,8 @@ import { test } from "node:test";
 import { measure, reads, valueAt } from "../src/measure.ts";
 import { parse } from "../src/parse.ts";
 import { readFileSync } from "node:fs";
-import { readersOf } from "../src/moving.ts";
+import { layout } from "../src/layout.ts";
+import { momentOf, readersOf } from "../src/moving.ts";
 import { floating, pinId, simulate } from "../src/sim.ts";
 import { still } from "../src/still.ts";
 import "../src/languages.ts";
@@ -83,7 +84,7 @@ test("a net that nothing holds is named", () => {
 });
 
 test("an input stays as it was between its two thresholds", () => {
-  const r = { t: [0, 1, 2, 3, 4], v: new Map([["A", [3.3, 1.5, 0.5, 2, 3]]]), i: new Map(), end: 4, vdd: 3.3, drives: new Map() };
+  const r = { t: [0, 1, 2, 3, 4], v: new Map([["A", [3.3, 1.5, 0.5, 2, 3]]]), i: new Map(), end: 4, vdd: 3.3, highs: new Map([["A", 3.3]]), drives: new Map() };
   assert.deepEqual(reads(r, "A").map((e) => e[1]), [true, false, true]);
 });
 
@@ -136,3 +137,26 @@ test("a MOSFET: its resistance when on, its current when half on, the diode in i
 });
 
 test("a gate that nothing holds is named", () => assert.deepEqual(floating(parse("power V 5\nM1 D G GND\nR1 V D 1k\npin U.X G open-drain")), ["G"]));
+
+test("a MOSFET between two lines: either side pulls both Low, and each comes up to its own supply", () => {
+  const text = (vth: string) => `power VDD 3.3\npower VCC 5\nR1 VDD A 4.7k\nR2 VCC B 4.7k\nM1 B VDD A ${vth} 1\nC1 A GND 50p\nC2 B GND 50p\npin MCU.X A open-drain\npin SENSOR.X B open-drain\n@drive\ntime 20u\nMCU.X on 2u..5u\nSENSOR.X on 10u..13u\n@show\nwave MCU.X SENSOR.X`;
+  const doc = parse(text("1.5V")), run = simulate(doc), at = (net: string, t: number) => valueAt(run, run.v.get(net)!, t);
+  assert.ok(Math.max(...run.v.get("A")!) < 3.31, "5 V stays on its side");
+  for (const t of [1e-6, 9e-6, 19e-6]) { near(at("A", t), 3.3, 0.01); near(at("B", t), 5, 0.01); }
+  for (const t of [4e-6, 12e-6]) for (const net of ["A", "B"]) near(at(net, t), 50 * (3.3 / 4750 + 5 / 4750), 0.03);
+  // its levels go by its own supply: 70 % of 5 V and of 3.3 V
+  assert.deepEqual([run.highs.get("A"), run.highs.get("B")], [3.3, 5]);
+  // the current goes through it towards the side that pulls
+  assert.ok(valueAt(run, run.i.get("M1")!, 4e-6) > 1e-3 && valueAt(run, run.i.get("M1")!, 12e-6) < -0.6e-3);
+  const states = (d: typeof doc, t: number) => momentOf(d, layout(d, true).layout!, simulate(d), t).live.join();
+  assert.match(states(doc, 1e-6), />off</);
+  // with a threshold that the gate never reaches, only the diode in it is left: from the source to the drain
+  const high = parse(text("4V")), weak = simulate(high);
+  assert.ok(valueAt(weak, weak.v.get("B")!, 4e-6) > 4.9 && valueAt(weak, weak.v.get("A")!, 12e-6) > 0.4);
+  assert.match(states(high, 12e-6), />via its diode</);
+});
+
+test("the levels of a pin that reads go by the voltage it is given", () => {
+  const run = simulate(parse("power V 3.3\nR1 A B 1k\nport A\npin U.X B input 5V\n@drive\ntime 2m\nA on 1m..2m"));
+  assert.deepEqual([run.highs.get("A"), run.highs.get("B"), reads(run, "B").length], [3.3, 5, 1]);
+});

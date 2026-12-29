@@ -41,7 +41,7 @@ test("a shift moves what it names; one too far stops, told", () => {
 });
 
 test("what cannot be drawn yet is told, not drawn wrong", () => {
-  for (const text of ["R1 A B 1k\nC1 A B 1n", "R1 A B 1k\nR2 B C 1k\nR3 B D 1k", "R1 A B 1k\nR2 B C 1k\npin U.B B output", "", "power V 5\nQ1 V B GND\nR1 A B 1k", "power V 5\nQ1 C B E\nR1 V C 1k", "power V 5\nR1 A B 1k\nQ1 C B GND\nR2 V D 1k\nR3 D C 1k\npin U.A D input", "power V 5\nR1 A B 1k\nQ1 C B GND\nR2 V C 1k\npin U.A C input\npin W.A C input"]) {
+  for (const text of ["R1 A B 1k\nC1 A B 1n", "R1 A B 1k\nR2 B C 1k\nR3 B D 1k", "R1 A B 1k\nR2 B C 1k\npin U.B B output", "", "power V 5\nQ1 V B GND\nR1 A B 1k", "power V 5\nQ1 C B E\nR1 V C 1k", "power V 5\nM1 A G B\nR1 V A 1k\nR2 V B 1k\nport G", "power V 5\nQ1 A V B\nR1 V A 1k", "power V 5\nR1 A B 1k\nQ1 C B GND\nR2 V D 1k\nR3 D C 1k\npin U.A D input", "power V 5\nR1 A B 1k\nQ1 C B GND\nR2 V C 1k\npin U.A C input\npin W.A C input"]) {
     const { svg, diagnostics } = draw(text);
     assert.equal(svg, null, text);
     assert.equal(diagnostics.at(-1)!.severity, "error");
@@ -68,5 +68,16 @@ test("more parts than ends of a row: each is there once, with all of its pins, a
     for (const b of l.boxes) assert.equal(b.pins.length, doc.pins.filter((p) => p.part === b.part).length);
     // a line that goes down cut off is noticed
     for (const w of l.wires.filter((w) => !w.ref && w.x1 === w.x2)) assert.equal(connectionsHold(doc, { ...l, wires: l.wires.filter((v) => v !== w) }), false);
+  }
+});
+
+test("a MOSFET between two lines lies in their row, its gate up to its supply, whichever end is on the left", () => {
+  for (const ends of ["B VDD A", "A VDD B"]) {
+    const { doc, l, diagnostics } = laid(`power VDD 3.3\nR1 VDD A 1k\nM1 ${ends}\nR2 VDD B 1k\npin U.X A open-drain\npin W.X B open-drain`);
+    const m = l.elements.find((e) => e.el.ref === "M1")!, ends3 = l.terminals.filter((t) => t.ref === "M1");
+    assert.deepEqual([diagnostics, m.vertical, m.flip, ends3.length], [[], false, ends[0] === "B", 3]);
+    assert.ok(ends3.find((t) => t.net === "A")!.x < ends3.find((t) => t.net === "B")!.x && ends3.find((t) => t.net === "VDD")!.y < m.y);
+    // without the line to its gate it is not what the text says
+    assert.equal(connectionsHold(doc, { ...l, wires: l.wires.filter((w) => w.ref !== "M1") }), false);
   }
 });

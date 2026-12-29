@@ -8,6 +8,9 @@ export type PinKind = "open-drain" | "output" | "input";
  *  `ohms`: the resistance of a coil's wire, or of a MOSFET that is on. */
 export type Element = { ref: string; kind: Kind; nets: [string, string, ...string[]]; value: number | null; ohms: number | null; assumed: boolean; p: boolean; note: string; line: number };
 export const isTransistor = (e: Element): boolean => e.kind === "Q" || e.kind === "M";
+/** The two nets its current goes between: of a transistor, not the base or gate. */
+export const endsOf = (e: Element): [string, string] => [e.nets[0], isTransistor(e) ? e.nets[2]! : e.nets[1]];
+/** `volts`: the High of an output; for one that reads, the supply its levels go by. */
 export type Pin = { part: string; name: string; net: string; kind: PinKind; ohms: number | null; volts: number | null; note: string; line: number };
 export type Hint = { target: string; label: boolean; side?: "left" | "right"; shift?: [number, number]; line: number };
 /** When something is on: a switch closed, an open drain pulling, an output or a port High. */
@@ -150,7 +153,7 @@ export function parse(source: string, lang?: Lang): Doc {
       let ohms: number | null = null, volts: number | null = null;
       for (const text of w.slice(4)) {
         const v = /V$/.test(text) ? parseValue(text, "V") : null, o = v === null ? parseValue(text, "Ω") : null;
-        if (w[3] === "input" || (v === null && !o)) return error(`${text} is not understood here: an output takes its resistance, such as 50, and its High, such as 3.3V`);
+        if (v === null && (w[3] === "input" || !o)) return error(`${text} is not understood here: a pin takes its voltage, such as 3.3V, and one that drives its resistance, such as 50`);
         if (v !== null) volts = v; else ohms = o;
       }
       doc.pins.push({ part: m[1]!, name: m[2]!, net: on, kind: w[3] as PinKind, ohms, volts, note: notes[0] ?? "", line });

@@ -14,11 +14,18 @@ export type Run = {
    *  the collector (the drain), and as Q1/B into the base. */
   i: Map<string, number[]>;
   end: number; vdd: number;
+  /** The voltage a net's High and Low go by. */
+  highs: Map<string, number>;
   /** When each driven thing changes, [s, on]. */
   drives: Map<string, [number, boolean][]>;
 };
 
 export const vddOf = (doc: Doc): number => [...doc.power.values()][0] ?? doc.pins.find((p) => p.volts !== null)?.volts ?? MODEL.volts;
+/** What a net is High at: the supply of a pin that reads it, that at the other end of its pull-up, or the High of its output; else the first supply. */
+export function highOf(doc: Doc, net: string): number {
+  const pins = doc.pins.filter((p) => p.net === net && p.volts !== null), ups = new Set(doc.elements.flatMap((e) => (e.kind === "R" && e.nets.includes(net) ? e.nets.flatMap((n) => doc.power.get(n) ?? []) : [])));
+  return pins.find((p) => p.kind !== "output")?.volts ?? (ups.size === 1 ? [...ups][0] : pins[0]?.volts) ?? vddOf(doc);
+}
 export const pinId = (p: Pin): string => `${p.part}.${p.name}`;
 
 // one example of how a contact bounces, in ms after it is pressed and after it is let go
@@ -160,7 +167,7 @@ export function simulate(doc: Doc, values: Map<string, number> = new Map(), out:
     return null;
   }
 
-  const run: Run = { t: [], v: new Map([...nets, ...doc.ports].map((net) => [net, []])), i: new Map([...branches.map((b) => b.id), ...doc.elements.flatMap((e) => (isTransistor(e) ? [e.ref, `${e.ref}/B`] : [e.ref]))].map((id) => [id, []])), end, vdd, drives };
+  const run: Run = { t: [], v: new Map([...nets, ...doc.ports].map((net) => [net, []])), i: new Map([...branches.map((b) => b.id), ...doc.elements.flatMap((e) => (isTransistor(e) ? [e.ref, `${e.ref}/B`] : [e.ref]))].map((id) => [id, []])), end, vdd, highs: new Map([...nets, ...doc.ports].map((net) => [net, highOf(doc, net)])), drives };
   const keep = (t: number, s: State, was: State | null, h: number, when: number) => {
     const at = (k: number) => (k < n ? s.x[k]! : known(all[k]!, when)!);
     run.t.push(t);

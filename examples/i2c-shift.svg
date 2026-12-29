@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1166" height="328" viewBox="-198 0 1166 328" role="img" lang="ja">
+<title>3.3 V と 5 V の I2C をつなぐ</title>
+<desc>R1 4.7 kΩ: VDD - SDA; R2 4.7 kΩ: VCC - SDA5; M1 Vth 1.5 V 1 Ω: SDA5 - VDD - SDA; C1 50 pF 配線の容量（仮定）: SDA - GND; C2 50 pF 配線の容量（仮定）: SDA5 - GND; MCU.SDA (open-drain): SDA; SENSOR.SDA (open-drain): SDA5</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a{stroke:#6a7280}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a{stroke:#93a0b3}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="-198" y="0" width="1166" height="328"/>
+<linearGradient id="MCU-fill" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="MCU-line" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M-170 110H-8A8 8 0 0 1 0 118V292A8 8 0 0 1 -8 300H-170" fill="url(#MCU-fill)" stroke="url(#MCU-line)" stroke-width="1.5"/>
+<linearGradient id="SENSOR-fill" gradientUnits="userSpaceOnUse" x1="940" y1="0" x2="850" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="SENSOR-line" gradientUnits="userSpaceOnUse" x1="940" y1="0" x2="850" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M940 110H778A8 8 0 0 0 770 118V292A8 8 0 0 0 778 300H940" fill="url(#SENSOR-fill)" stroke="url(#SENSOR-line)" stroke-width="1.5"/>
+<g id="MCU"><title>MCU</title>
+  <g id="MCU.SDA"><title>MCU.SDA</title>
+  <path class="w" d="M0 180H-50V206M-50 238V270"/>
+  <path class="s" d="M-50 206H-69M-50 238H-69M-69 200V244M-77 204V240"/>
+  <path class="si" d="M-53 238L-62 233.5V242.5Z"/>
+  <path class="a gate" d="M-77 222H-154"/>
+  <path class="s" d="M-61 270H-39M-57 275H-43M-53 280H-47"/>
+</g>
+  <text class="id" x="-14" y="135" text-anchor="end">MCU</text>
+  <text class="pin" x="-10" y="171" text-anchor="end">SDA</text>
+  <text class="n" x="-154" y="213" text-anchor="start">データ</text>
+</g>
+<g id="SENSOR"><title>SENSOR</title>
+  <g id="SENSOR.SDA"><title>SENSOR.SDA</title>
+  <path class="w" d="M770 180H820V206M820 238V270"/>
+  <path class="s" d="M820 206H839M820 238H839M839 200V244M847 204V240"/>
+  <path class="si" d="M823 238L832 233.5V242.5Z"/>
+  <path class="a gate" d="M847 222H924"/>
+  <path class="s" d="M809 270H831M813 275H827M817 280H823"/>
+</g>
+  <text class="id" x="784" y="135" text-anchor="start">SENSOR</text>
+  <text class="pin" x="780" y="171" text-anchor="start">SDA</text>
+  <text class="n" x="924" y="213" text-anchor="end">返事</text>
+</g>
+<g id="net-VDD"><title>VDD</title>
+  <path class="w" d="M410 50V150"/>
+  <path class="w" d="M80 50V85"/>
+</g>
+<g id="net-SDA"><title>SDA</title>
+  <path class="w" d="M0 180H380"/>
+  <path class="w" d="M80 145V180"/>
+  <path class="a as" d="M190 180V195"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="a as" d="M190 255V270"/>
+  <path class="a as" d="M610 255V270"/>
+</g>
+<g id="net-VCC"><title>VCC</title>
+  <path class="w" d="M500 50V85"/>
+</g>
+<g id="net-SDA5"><title>SDA5</title>
+  <path class="w" d="M440 180H770"/>
+  <path class="w" d="M500 145V180"/>
+  <path class="a as" d="M610 180V195"/>
+</g>
+<path class="s" d="M398 50H422"/>
+<text x="410" y="40" text-anchor="middle"><tspan class="id">VDD</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+<path class="s" d="M68 50H92"/>
+<text x="80" y="40" text-anchor="middle"><tspan class="id">VDD</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+<path class="a" d="M179 270H201M183 275H197M187 280H193"/>
+<path class="s" d="M488 50H512"/>
+<text x="500" y="40" text-anchor="middle"><tspan class="id">VCC</tspan><tspan class="v" dx="6">5 V</tspan></text>
+<path class="a" d="M599 270H621M603 275H617M607 280H613"/>
+<g id="M1"><title>M1</title>
+  <g transform="translate(410 180) rotate(-90) scale(-1 -1)"><path class="w" d="M-30 0H-17"/><path class="s" d="M-17 -13V13M-10 -17V17M-10 -11H0V-30M-10 11H0V30"/><path class="si" d="M-.5 11L-8.5 6.5V15.5Z"/><path class="a" d="M0 -20H17V20H0M10 -6H24M10 6H24L17 -6Z"/><circle class="dot" cy="-20" r="2.6"/><circle class="dot" cy="20" r="2.6"/></g>
+  <text x="410" y="224" text-anchor="middle"><tspan class="id">M1</tspan><tspan class="v" dx="6">Vth 1.5 V 1 Ω</tspan></text>
+</g>
+<g id="R1"><title>R1</title>
+  <g transform="translate(80 115)"><path class="s" d="M0 -30L9 -25L-9 -15L9 -5L-9 5L9 15L-9 25L0 30"/></g>
+  <text class="id" x="100" y="111" text-anchor="start">R1</text>
+  <text class="v" x="100" y="130" text-anchor="start">4.7 kΩ</text>
+</g>
+<g id="C1"><title>C1</title>
+  <g transform="translate(190 225)"><path class="a as" d="M0 -30V-4M0 4V30"/><path class="a" d="M-14 -4H14M-14 4H14"/></g>
+  <text class="id" x="214" y="221" text-anchor="start">C1</text>
+  <text class="v" x="214" y="240" text-anchor="start">50 pF</text>
+  <text class="n" x="214" y="259" text-anchor="start">配線の容量（仮定）</text>
+</g>
+<g id="R2"><title>R2</title>
+  <g transform="translate(500 115)"><path class="s" d="M0 -30L9 -25L-9 -15L9 -5L-9 5L9 15L-9 25L0 30"/></g>
+  <text class="id" x="520" y="111" text-anchor="start">R2</text>
+  <text class="v" x="520" y="130" text-anchor="start">4.7 kΩ</text>
+</g>
+<g id="C2"><title>C2</title>
+  <g transform="translate(610 225)"><path class="a as" d="M0 -30V-4M0 4V30"/><path class="a" d="M-14 -4H14M-14 4H14"/></g>
+  <text class="id" x="634" y="221" text-anchor="start">C2</text>
+  <text class="v" x="634" y="240" text-anchor="start">50 pF</text>
+  <text class="n" x="634" y="259" text-anchor="start">配線の容量（仮定）</text>
+</g>
+<circle class="dot" cx="80" cy="180" r="3.6"/>
+<circle class="dot" cx="190" cy="180" r="3.6"/>
+<circle class="dot" cx="500" cy="180" r="3.6"/>
+<circle class="dot" cx="610" cy="180" r="3.6"/>
+<text class="net" x="135" y="171" text-anchor="middle">SDA</text>
+<text class="net" x="555" y="171" text-anchor="middle">SDA5</text>
+</svg>

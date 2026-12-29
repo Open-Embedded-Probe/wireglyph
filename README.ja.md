@@ -73,7 +73,7 @@ pin MCU.IN  BTN  input
 | `LED1 A K 2` | LED。値は光っている時の電圧 |
 | `SW1 A B` | スイッチ |
 | `Q1 C B E 100` | トランジスター。コレクター、ベース、エミッターの順。値は hFE。PNP は `pnp` を付けます |
-| `M1 D G S 1.5V 50m` | MOSFET。ドレイン、ゲート、ソースの順。値はしきい値とオンの時の抵抗。P チャネルは `pmos` を付けます |
+| `M1 D G S 1.5V 50m` | MOSFET。ドレイン、ゲート、ソースの順。値はしきい値とオンの時の抵抗。P チャネルは `pmos` を付けます。2 本の線の間にも、ゲートを電源につないで置けます |
 | `pin MCU.IN NET input` | 部品の端子 |
 
 部品の行の終わりには、次の 2 つを付けられます。
@@ -91,7 +91,7 @@ pin MCU.IN  BTN  input
 | `output` | High か Low を出します |
 | `open-drain` | GND へ引くか、離すかのどちらか |
 
-`output` には、出力の抵抗と High の電圧を書けます（例：`pin SENSOR.OUT SIG output 50 5V`）。`open-drain` には、引く時の抵抗を書けます。
+`output` には、出力の抵抗と High の電圧を書けます（例：`pin SENSOR.OUT SIG output 50 5V`）。`open-drain` には、引く時の抵抗を書けます。`input` と `open-drain` に電圧を書くと、読みの High と Low をその電圧で決めます。
 
 ## 動き `@drive`
 
@@ -175,7 +175,7 @@ pin MCU.IN  BTN  input
 
 - 抵抗、コンデンサー、コイルの値は、動く回路では必ず書きます。ほかは書かなければ、出力と `open-drain` の抵抗は 50 Ω、LED は 2 V、hFE は 100、MOSFET のしきい値は 1.5 V、オンの抵抗は 0.1 Ω です。
 - 閉じたスイッチは 1 Ω です。
-- 入力は、最初に書いた電源の 70 % で High、30 % で Low と読みます。その間では前の読みを保ちます。
+- 入力は、その線の High の電圧の 70 % で High、30 % で Low と読みます。その間では前の読みを保ちます。High の電圧は、端子に書いた電圧、プルアップの先の電源、出力の電圧の順で決まり、どれもなければ最初に書いた電源です。
 - トランジスターと MOSFET は、40 V を超えると耐えられずに電流を流します。
 - 電源は、いくら電流を流しても電圧が下がりません。
 - 温度、部品のばらつき、モーターの回転による電圧は扱いません。
@@ -185,7 +185,7 @@ pin MCU.IN  BTN  input
 描けない回路では、違う図を出す代わりに、エラーで理由を伝えます。
 
 - 並列につながった部品のうち、線と線の間に並ぶもの（線と GND や電源の間の並列は描けます）
-- エミッターやソースが GND にも電源にもつながっていないトランジスター
+- エミッターやソースが GND にも電源にもつながっていないトランジスター（ゲートを電源につないで 2 本の線の間に置く MOSFET は描けます）
 - トランジスターで別のトランジスターを動かす回路
 - 電源や GND に直接つながる端子
 - 2 つの電源の間に置いた部品
@@ -205,6 +205,7 @@ pin MCU.IN  BTN  input
 | I2C に部品を 2 つ | [i2c-two.glyph](examples/i2c-two.glyph) | [SVG](examples/i2c-two.svg) |
 | SPI | [spi.glyph](examples/spi.glyph) | [SVG](examples/spi.svg) |
 | SPI に部品を 2 つ | [spi-two.glyph](examples/spi-two.glyph) | [SVG](examples/spi-two.svg) |
+| 3.3 V と 5 V の I2C をつなぐ | [i2c-shift.glyph](examples/i2c-shift.glyph) | [SVG](examples/i2c-shift.svg) |
 | 5 V の信号を 3.3 V で受ける | [level-down.glyph](examples/level-down.glyph) | [SVG](examples/level-down.svg) |
 | リレー | [relay.glyph](examples/relay.glyph) | [SVG](examples/relay.svg) |
 | モーター | [motor.glyph](examples/motor.glyph) | [SVG](examples/motor.svg) |

@@ -1,4 +1,4 @@
-import { GND, isTransistor, type Diagnostic, type Doc, type Element, type Pin } from "./parse.ts";
+import { endsOf, GND, isTransistor, type Diagnostic, type Doc, type Element, type Pin } from "./parse.ts";
 import { showOf, showValue } from "./value.ts";
 import { connectionsHold } from "./check.ts";
 import { wordsOf } from "./words.ts";
@@ -69,7 +69,9 @@ function place(doc: Doc, diagnostics: Diagnostic[], live: boolean): Layout {
   const warn = (line: number, message: string) => { if (!diagnostics.some((d) => d.line === line && d.message === message)) diagnostics.push({ line, severity: "warning", message }); };
   const isSignal = (n: string) => n !== GND && !doc.power.has(n);
   const above: Element[] = [], below: Element[] = [], series: Element[] = [], across: Element[] = [];
-  const uppers = doc.elements.filter(isTransistor).map((q) => collectorSide(doc, q, isSignal)), aloft = new Set(uppers.flatMap((u) => [...u.nets]));
+  // a MOSFET from one signal to another, its gate on a supply, lies in its row
+  const lies = (e: Element) => e.kind === "M" && endsOf(e).every(isSignal) && doc.power.has(e.nets[1]);
+  const uppers = doc.elements.filter((e) => isTransistor(e) && !lies(e)).map((q) => collectorSide(doc, q, isSignal)), aloft = new Set(uppers.flatMap((u) => [...u.nets]));
   for (const e of doc.elements) {
     if (uppers.some((u) => u.elements.has(e))) continue;
     const [s, g] = [e.nets.filter(isSignal).length, e.nets.includes(GND)];
@@ -112,7 +114,10 @@ function place(doc: Doc, diagnostics: Diagnostic[], live: boolean): Layout {
     const v = valueText(e), note = assumedText(e), [dx, dy] = shiftOf.get(e.ref + ".label") ?? [0, 0];
     const id: Label = { cls: "id", x, y, text: e.ref, anchor: "start" };
     const ls: Label[] = [id];
-    if (!vertical) {
+    if (!vertical && isTransistor(e)) { // its gate goes up
+      Object.assign(id, { anchor: "middle", y: y + 44, ...(v && { after: { cls: "v", text: v } }) });
+      if (note) ls.push({ cls: "n", x, y: y + 62, text: note, anchor: "middle" });
+    } else if (!vertical) {
       Object.assign(id, { anchor: "middle", y: y - 20 });
       if (v) id.after = { cls: "v", text: v };
       if (note) ls.push({ cls: "n", x, y: y + (e.kind === "LED" || e.kind === "SW" ? 44 : 30), text: note, anchor: "middle" });
@@ -132,7 +137,8 @@ function place(doc: Doc, diagnostics: Diagnostic[], live: boolean): Layout {
   };
   const liveOf = (e: Element, x: number, y: number, vertical: boolean): { amp?: Label; state?: Label } => {
     if (!live || e.kind === "C") return {};
-    if (isTransistor(e)) return { state: { cls: "state", x: x + 16, y: y + (assumedText(e) ? (valueText(e) ? 39 : 31) : 34), text: longest(L("on"), L("off"), L("partly"), L("over")), anchor: "start" } };
+    const states = longest(L("on"), L("off"), L("partly"), L("over"), ...(e.kind === "M" ? [L("diode")] : []));
+    if (isTransistor(e)) return { state: vertical ? { cls: "state", x: x + 16, y: y + (assumedText(e) ? (valueText(e) ? 39 : 31) : 34), text: states, anchor: "start" } : { cls: "state", x, y: y + (assumedText(e) ? 80 : 62), text: states, anchor: "middle" } };
     const deep = e.kind === "LED" || e.kind === "SW", under = y + (deep ? 44 : 30) + (assumedText(e) ? 16 : 0);
     if (e.kind === "SW") return { state: vertical ? { cls: "state", x: x - 42, y: y + (assumedText(e) ? 29 : 22), text: longest(L("closed"), L("open")), anchor: "end" } : { cls: "state", x, y: under, text: longest(L("closed"), L("open")), anchor: "middle" } };
     const text = "88.88 mA";
@@ -267,15 +273,22 @@ function place(doc: Doc, diagnostics: Diagnostic[], live: boolean): Layout {
       // the net's right end: a series element, a part or a port
       let hi: number | null = null;
       if (next) {
-        const half = Math.max(HALF, labelBox({ cls: "id", x: 0, y: 0, text: next.ref, anchor: "start", ...(valueText(next) ? { after: { cls: "v" as const, text: valueText(next) } } : {}) }).x2 / 2 + 8);
+        const gate = isTransistor(next) ? next.nets[1] : null, over = gate ? labelBox(supplyLabel(gate, 0, 0)).x2 : 0;
+        const half = gate ? HALF : Math.max(HALF, labelBox({ cls: "id", x: 0, y: 0, text: next.ref, anchor: "start", ...(valueText(next) ? { after: { cls: "v" as const, text: valueText(next) } } : {}) }).x2 / 2 + 8);
         const room = columns.length + (lo === null && !portLeft ? 0 : 1) > 1; // the net's name has a place already
-        const note = Math.max(textWidth(assumedText(next), "n"), ...Object.values(liveOf(next, 0, 0, false)).map((l) => textWidth(l.text, l.cls))) / 2;
-        const x = snap(Math.max(at + (room ? 50 : Math.max(50, need)) + half, note ? down + 14 + note : 0));
+        const note = Math.max(textWidth(assumedText(next), "n"), ...Object.values(liveOf(next, 0, 0, false)).map((l) => textWidth(l.text, l.cls)), gate ? 2 * labelBox(labelsOf(next, 0, 0, false)[0]!).x2 : 0) / 2;
+        const x = snap(Math.max(at + (room ? 50 : Math.max(50, need)) + half, note ? down + 14 + note : 0, gate ? up + 14 + over : 0));
         const cx = within(next, x + (shiftOf.get(next.ref)?.[0] ?? 0), at + HALF + 10, Infinity);
         hi = cx - HALF;
         const flip = next.nets[0] !== net;
         out.elements.push({ el: next, x: cx, y: RAIL, vertical: false, flip, labels: labelsOf(next, cx, RAIL, false), ...liveOf(next, cx, RAIL, false), span: [RAIL, RAIL], arrow: RAIL });
-        out.terminals.push({ ref: next.ref, net, x: cx - HALF, y: RAIL }, { ref: next.ref, net: next.nets[flip ? 0 : 1], x: cx + HALF, y: RAIL });
+        out.terminals.push({ ref: next.ref, net, x: cx - HALF, y: RAIL }, { ref: next.ref, net: endsOf(next)[flip ? 0 : 1], x: cx + HALF, y: RAIL });
+        if (gate) {
+          out.terminals.push({ ref: next.ref, net: gate, x: cx, y: RAIL - HALF });
+          out.supplies.push({ net: gate, x: cx, y: TOP, label: supplyLabel(gate, cx, TOP), assumed: false, ref: next.ref });
+          wire(gate, cx, TOP, cx, RAIL - HALF, next);
+          up = cx + over;
+        }
         points.push(hi);
         at = cx + half; seriesEnd = cx + HALF; gap = 50;
         if (note) down = cx + note;
@@ -422,7 +435,7 @@ function rowsOf(doc: Doc, nets: string[], series: Element[], uppers: Upper[], hi
     if (seen.has(n)) continue;
     const group = [n];
     seen.add(n);
-    for (const at of group) for (const e of joins.get(at)!) for (const m of e.nets) if (!seen.has(m)) { seen.add(m); group.push(m); }
+    for (const at of group) for (const e of joins.get(at)!) for (const m of endsOf(e)) if (!seen.has(m)) { seen.add(m); group.push(m); }
     const pins = doc.pins.filter((p) => group.includes(p.net)), at = uppers.filter((u) => group.includes(u.base)), out = at[0]?.pin;
     if (at.length > 1) throw new CannotDraw(at[1]!.q.line, `${at[0]!.q.ref} and ${at[1]!.q.ref} have their bases in one row: not drawn yet`);
     if (at.length && pins.length > 1) throw new CannotDraw(pins.at(-1)!.line, `no place for ${pins.at(-1)!.part}.${pins.at(-1)!.name}: a row that ends in a transistor has one pin`);
@@ -473,7 +486,7 @@ function rowsOf(doc: Doc, nets: string[], series: Element[], uppers: Upper[], hi
       steps.push(via ? { net, via } : { net });
       const here: string = net, next: Element | undefined = joins.get(here)!.find((e) => e !== via);
       via = next;
-      net = next?.nets.find((n) => n !== here);
+      net = next && endsOf(next).find((n) => n !== here);
       if (net && steps.some((r) => r.net === net)) throw new CannotDraw(next!.line, `${next!.ref} is beside another element between the same nets: not drawn yet`);
     }
     if (left && steps[0]!.net !== left.net) throw new CannotDraw(left.line, `${left.part}.${left.name} is on ${left.net}, which is not at the left end of its row: not drawn yet`);
@@ -505,7 +518,7 @@ type Chain = { elements: Element[]; joints: string[] };
 function collectorSide(doc: Doc, q: Element, isSignal: (net: string) => boolean): Upper {
   const elements = new Set<Element>(), nets = new Set<string>(), up: Chain[] = [], down: Element[] = [];
   const [c, b, e] = q.nets as [string, string, string], high = doc.power.has(e), names = q.kind === "Q" ? ["emitter", "base", "collector"] : ["source", "gate", "drain"];
-  if ((e !== GND && !high) || !isSignal(c) || !isSignal(b)) throw new CannotDraw(q.line, `${q.ref}: only a transistor with its ${names[0]} on GND or a supply, and its ${names[1]} and ${names[2]} on nets of their own, is drawn for now`);
+  if ((e !== GND && !high) || !isSignal(c) || !isSignal(b)) throw new CannotDraw(q.line, `${q.ref}: only a transistor with its ${names[0]} on GND or a supply, and its ${names[1]} and ${names[2]} on nets of their own${q.kind === "M" ? ", or one between two signals with its gate on a supply," : ""} is drawn for now`);
   elements.add(q); nets.add(c);
   const on = (net: string) => doc.elements.filter((x) => !elements.has(x) && x.nets.includes(net));
   for (const first of on(c)) {
@@ -532,10 +545,10 @@ function collectorSide(doc: Doc, q: Element, isSignal: (net: string) => boolean)
 }
 
 type Area = { x1: number; y1: number; x2: number; y2: number };
-/** The place of a symbol, with the light of an LED and the button of a switch: to the left, or below where it lies. */
+/** The place of a symbol, with the gate of a MOSFET that lies and the diode in it, with the light of an LED and the button of a switch: to the left, or below where it lies. */
 export function bodyOf(e: Placed): Area {
   const aside = isTransistor(e.el) ? 30 : e.el.kind === "SW" || e.el.kind === "LED" ? 28 : 14;
-  return e.vertical ? { x1: e.x - aside, x2: e.x + 14, y1: e.y - 30, y2: e.y + 30 } : { x1: e.x - 30, x2: e.x + 30, y1: e.y - 14, y2: e.y + aside };
+  return e.vertical ? { x1: e.x - aside, x2: e.x + 14, y1: e.y - 30, y2: e.y + 30 } : isTransistor(e.el) ? { x1: e.x - 30, x2: e.x + 30, y1: e.y - 30, y2: e.y + 26 } : { x1: e.x - 30, x2: e.x + 30, y1: e.y - 14, y2: e.y + aside };
 }
 /** The places a row takes, thing by thing. */
 function areasOf(l: Layout): Area[] {

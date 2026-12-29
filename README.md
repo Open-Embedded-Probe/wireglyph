@@ -70,7 +70,7 @@ From the first line that begins with `@` on, the text is about what moves, what 
 | `LED1 A K 2` | LED. The value is its voltage when lit |
 | `SW1 A B` | Switch |
 | `Q1 C B E 100` | Transistor: collector, base, emitter. The value is hFE. Add `pnp` for a PNP |
-| `M1 D G S 1.5V 50m` | MOSFET: drain, gate, source. The values are the threshold and the resistance when on. Add `pmos` for a P-channel one |
+| `M1 D G S 1.5V 50m` | MOSFET: drain, gate, source. The values are the threshold and the resistance when on. Add `pmos` for a P-channel one. It can also stand between two nets, with its gate on a supply |
 | `pin MCU.IN NET input` | A pin of a part |
 
 Two things can follow on the line of an element:
@@ -88,7 +88,7 @@ Values are written like `4.7k`, `4k7`, `100n` or `100nF`. `m` is milli and `M` i
 | `output` | Drives High or Low |
 | `open-drain` | Pulls to GND or lets go |
 
-An `output` can be given its resistance and the voltage of its High, as in `pin SENSOR.OUT SIG output 50 5V`. An `open-drain` can be given its resistance when it pulls.
+An `output` can be given its resistance and the voltage of its High, as in `pin SENSOR.OUT SIG output 50 5V`. An `open-drain` can be given its resistance when it pulls. A voltage on an `input` or `open-drain` is the one its High and Low are read by.
 
 ## What moves: `@drive`
 
@@ -172,7 +172,7 @@ Components are worked out with simple models, so expect differences from real on
 
 - Resistors, capacitors and coils must have values in a circuit that moves. The rest have defaults: 50 Ω for an `output` or `open-drain`, 2 V for an LED, hFE 100, and for a MOSFET a threshold of 1.5 V and 0.1 Ω when on.
 - A closed switch is 1 Ω.
-- An input reads High at 70 % and Low at 30 % of the first supply in the text. In between it keeps its last reading.
+- An input reads High at 70 % and Low at 30 % of what its net is at when High. In between it keeps its last reading. That voltage is the one given with the pin, else the supply of the pull-up, else that of the output, else the first supply in the text.
 - Transistors and MOSFETs give way and conduct above 40 V.
 - Supplies keep their voltage however much current is drawn.
 - Temperature, component tolerances and the voltage a turning motor makes are left out.
@@ -182,7 +182,7 @@ Components are worked out with simple models, so expect differences from real on
 For a circuit it cannot draw, WireGlyph gives an error with the reason rather than a wrong picture.
 
 - Elements in parallel between two signal nets (in parallel from a net to GND or a supply is fine)
-- Transistors with their emitter or source on neither GND nor a supply
+- Transistors with their emitter or source on neither GND nor a supply (a MOSFET between two nets with its gate on a supply is fine)
 - A transistor driving another transistor
 - Pins directly on a supply or GND
 - An element between two supplies
@@ -202,6 +202,7 @@ Before a picture is given out, the connections are read back from the lines as d
 | Two parts on one I2C bus | [i2c-two.glyph](examples/i2c-two.glyph) | [SVG](examples/i2c-two.en.svg) |
 | SPI | [spi.glyph](examples/spi.glyph) | [SVG](examples/spi.en.svg) |
 | Two parts on one SPI bus | [spi-two.glyph](examples/spi-two.glyph) | [SVG](examples/spi-two.en.svg) |
+| Joining 3.3 V and 5 V I2C | [i2c-shift.glyph](examples/i2c-shift.glyph) | [SVG](examples/i2c-shift.en.svg) |
 | 5 V signal into 3.3 V | [level-down.glyph](examples/level-down.glyph) | [SVG](examples/level-down.en.svg) |
 | Relay | [relay.glyph](examples/relay.glyph) | [SVG](examples/relay.en.svg) |
 | Motor | [motor.glyph](examples/motor.glyph) | [SVG](examples/motor.en.svg) |

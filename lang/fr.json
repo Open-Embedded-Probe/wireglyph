@@ -64,6 +64,7 @@
   "m": "un MOSFET a sa résistance ({0} si elle n'est pas donnée) avec la grille 2 V au-dessus du seuil, sa grille ne consomme pas de courant et il claque au-delà de {1} V",
   "bounce": "les rebonds sont un exemple",
   "join": " ; ",
+  "same": "Les fils de même nom ({0}) sont reliés, même s’ils sont dessinés séparément.",
   "stop": ".",
   "failed": "Calcul impossible : ",
   "when": "Le circuit est montré à l'instant du trait vertical des ondes ({0})."

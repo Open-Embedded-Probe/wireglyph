@@ -101,6 +101,7 @@ export function momentOf(doc: Doc, l: Layout, run: Run, t: number, values: Reado
   const amps = (id: string) => valueAt(run, run.i.get(id)!, t), flows = (i: number, id: string) => Math.abs(i) > quiet(id);
   const broken = new Set(overs(doc, run).filter((o) => o.from <= t).map((o) => o.id)), marks: string[] = [];
   const valueAtNet = (net: string) => (net === GND ? 0 : valueAt(run, run.v.get(net)!, t));
+  const real = (net: string) => l.aka.get(net) ?? net;
   const paths: string[] = [], live: string[] = [], along = new Map<string, [number, number][]>(), faint = new Map<string, number>();
   // what is on the line of a branch comes down to it, or goes up from it, where that leaves the line of its net
   const branches = new Map(l.offs.map((o) => [o, [] as [number, number][]]));
@@ -113,7 +114,7 @@ export function momentOf(doc: Doc, l: Layout, run: Run, t: number, values: Reado
   for (const p of l.elements) {
     if (broken.has(p.el.ref)) marks.push(p.vertical ? burst(p.x, p.y, p.el.kind === "LOAD" ? 29 : 17, 33) : burst(p.x, p.y, 36, p.el.kind === "LOAD" ? 22 : 19));
     if (isTransistor(p.el)) {
-      const c = amps(p.el.ref), b = amps(p.el.ref + "/B"), at = (net: string) => (net === GND ? 0 : valueAt(run, run.v.get(net)!, t));
+      const c = amps(p.el.ref), b = amps(p.el.ref + "/B"), at = (net: string) => (net === GND ? 0 : valueAt(run, run.v.get(real(net))!, t));
       const y = (k: number) => p.y + (p.flip ? -k : k), x = (k: number) => p.x + (p.mirror ? k : -k), [from, , to] = p.el.nets as [string, string, string];
       // a MOSFET's channel goes by the end that is nearer to being on; against its arrow a current also gets through the diode in it
       const way = p.el.p ? -1 : 1, over = Math.max(way * (at(p.el.nets[1]) - at(from)), way * (at(p.el.nets[1]) - at(to)));
@@ -162,8 +163,8 @@ export function momentOf(doc: Doc, l: Layout, run: Run, t: number, values: Reado
     const x = (k: number) => b.edge + b.dir * k, id = pinId(b.pin);
     if (broken.has(id)) marks.push(b.pin.kind === "power" ? burst(b.edge, at) : b.pin.kind === "open-drain" ? burst(x(62), at + 42) : burst(x(71), at));
     if (b.pin.kind === "power") continue;
-    if (b.pin.kind === "analog") { live.push(text({ ...b.states[0]!, text: String(numberOf(run, b.pin, t)) })); continue; }
-    if (b.pin.kind === "input") { live.push(text({ ...b.states[0]!, text: reads(run, b.pin.net).findLast((e) => e[0] <= t)![1] ? "High" : "Low" })); continue; }
+    if (b.pin.kind === "analog") { live.push(text({ ...b.states[0]!, text: String(numberOf(run, { ...b.pin, net: real(b.pin.net) }, t)) })); continue; }
+    if (b.pin.kind === "input") { live.push(text({ ...b.states[0]!, text: reads(run, real(b.pin.net)).findLast((e) => e[0] <= t)![1] ? "High" : "Low" })); continue; }
     const i = amps(id), on = isOn(run.drives.get(id), t), free = isOn(run.frees.get(id), t);
     if (free) loose.add(id);
     into(b.pin.net, b.via?.x ?? b.edge, i, id, b.via?.y ?? at);
@@ -197,7 +198,9 @@ export function momentOf(doc: Doc, l: Layout, run: Run, t: number, values: Reado
   }
   for (const [net, all] of along) {
     const port = l.ports.find((p) => p.net === net);
-    if (port && run.drives.has(net)) all.push([port.x, -all.reduce((s, p) => s + p[1], 0)]);
+    // what goes off by the name of the line
+    const word = [...l.aka.values()].includes(net) ? l.netLabels.find((t) => t.text === net && t.of === undefined && Math.abs(t.y - l.rails.get(net)!) < 20) : undefined, off = port && (run.drives.has(net) || l.aka.has(net)) ? port.x : word?.x;
+    if (off !== undefined) all.push([off, -all.reduce((s, p) => s + p[1], 0)]);
     lineOf(net, all, l.rails.get(net)!);
   }
   const shown = new Map(doc.elements.filter((e) => values.has(e.ref)).map((e) => [e.ref, showOf(e.kind, values.get(e.ref)!, e.ohms, e.amps, e.volts)]));
@@ -362,6 +365,8 @@ export function resultsOf(doc: Doc, run: Run): [string, string, string][] {
 }
 
 /** What the parts were taken to be, in a sentence. */
+/** The lines that are joined by their names alone. */
+export const joinedOf = (doc: Doc, l: Layout): string => (l.aka.size ? wordsOf(doc)("same", [...new Set(l.aka.values())].join(", ")) : "");
 export function assumedOf(doc: Doc): string {
   const L = wordsOf(doc);
   const taken = [...doc.pins.filter((p) => p.kind === "output" || p.kind === "open-drain").map((p) => L("ohms", pinId(p), showValue(p.ohms ?? MODEL.pinOhms, "Ω") + (p.kind === "output" ? `, High ${showValue(p.volts ?? vddOf(doc), "V")}` : ""))), ...(doc.elements.some((e) => e.kind === "SW") ? [L("sw")] : []), ...(doc.pins.some((p) => p.kind === "input" || p.kind === "analog") ? [L("input")] : []), ...doc.pins.flatMap((p) => (p.bits ? [`${pinId(p)} ${p.bits} bit: 0–${showValue(p.volts ?? vddOf(doc), "V")} → 0–${2 ** p.bits - 1}`] : [])), ...(doc.pins.some((p) => p.kind === "power") ? [L("supply")] : []), ...(doc.elements.some((e) => e.kind === "LED") ? [L("led", [...new Set(doc.elements.flatMap((e) => (e.kind === "LED" ? [showValue(e.amps ?? MODEL.ledAmps, "A")] : [])))].join(", "))] : []), ...(doc.elements.some((e) => e.kind === "D" && e.value !== null) ? [L("zener", showValue(MODEL.zenerAmps, "A"))] : []), ...(doc.elements.some((e) => e.kind === "LOAD") ? [L("loadAs")] : []), ...(doc.elements.some((e) => e.kind === "Q") ? [L("q", MODEL.breaks)] : []), ...(doc.elements.some((e) => e.kind === "M") ? [L("m", showValue(MODEL.channelOhms, "Ω"), MODEL.breaks)] : []), ...(doc.drives.some((d) => d.bounce) ? [L("bounce")] : [])];

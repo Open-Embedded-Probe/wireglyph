@@ -64,6 +64,7 @@
   "m": "un MOSFET tiene su resistencia ({0} si no se indica) con la puerta 2 V por encima del umbral, su puerta no consume corriente y se rompe por encima de {1} V",
   "bounce": "los rebotes son un ejemplo",
   "join": "; ",
+  "same": "Las líneas con el mismo nombre ({0}) están conectadas, aunque se dibujen separadas.",
   "stop": ".",
   "failed": "No se puede calcular: ",
   "when": "El circuito se muestra en el instante de la línea vertical de las ondas ({0})."

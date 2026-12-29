@@ -156,7 +156,7 @@ A voltage is told even if it is over for an instant. A current or heat is not to
   R1.label shift 0,1 # moves only the words
 ```
 
-Everything is placed for you. Where a line parts, the way that goes on longest runs straight to the right and the others go down to lines of their own. `@layout` is for the odd spot you want to change. Where something cannot be moved, a warning says so and the line is passed over.
+Everything is placed for you. Where a line parts, the way that goes on longest runs straight to the right and the others go down to lines of their own. Where no line can be drawn from one place to another, as in a ring, both ends carry the name of the net: lines of the same name are joined, and a page that moves says so. `@layout` is for the odd spot you want to change. Where something cannot be moved, a warning says so and the line is passed over.
 
 ## Other languages: `@text`
 
@@ -204,11 +204,9 @@ The arithmetic is checked against the circuit simulator ngspice. With the same c
 
 For a circuit it cannot draw, WireGlyph gives an error with the reason rather than a wrong picture.
 
-- Elements that lead round in a ring, back to the net they began at (side by side with another is fine, and so is a matrix of keys)
-- Transistors driving each other
-- Two or more elements in series between two such pairs (an H-bridge; side by side is fine), pins at the ends of what is between them, or other parts of the circuit that go on from there, halves that are driven in different ways, or lower transistors that go to GND through a resistor each
-- A line that parts, in the rows of a bridge or of a pair whose two transistors are driven apart
 - A potentiometer with an end that is on neither a supply nor GND
+- A transistor with its base or gate on a supply or on GND, except a MOSFET between two lines with its gate on a supply
+- A transistor with nothing on its emitter or source
 
 Before a picture is given out, the connections are read back from the lines as drawn and compared with the text.
 

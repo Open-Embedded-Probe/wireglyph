@@ -230,3 +230,19 @@ export function circuit(seed: number, shifts: boolean): string {
   if (shifts) lines.push("@layout", ...refs.map((x) => `${x} shift ${int(61) - 30},${int(21) - 10}`));
   return lines.join("\n");
 }
+
+/** Anything on any net, which may not be drawn; but what is drawn is to be right. */
+export function tangle(seed: number): string {
+  const r = numbers(seed + 7e6), int = (n: number) => Math.floor(r() * n), of = <T,>(a: T[]) => a[int(a.length)]!;
+  const nets = ["A", "B", "SDA", "LONG_NET_NAME", "信号", "F"].slice(0, 3 + int(4)), any = (not: string[] = []) => of(nets.filter((n) => !not.includes(n)));
+  const lines = ["power VDD 3.3", "power VBUS 5"], word = () => of(["", "", "", ' "a longer note"']);
+  for (let k = 1; k <= 3 + int(7); k++) {
+    const kind = r(), a = any(), b = any([a]);
+    if (kind < 0.3) { const up = r() < 0.3, q = r() < 0.5; lines.push(`${q ? "Q" : "M"}${k} ${a} ${b} ${r() < 0.2 ? any([a, b]) : up ? "VDD" : "GND"}${up ? (q ? " pnp" : " pmos") : ""}${word()}`); }
+    else if (kind < 0.34) lines.push(`VR${k} VDD ${a} GND 10k${word()}`);
+    else { const [name, value] = of([["R", "4.7k"], ["R", "1k"], ["C", "100n"], ["L", "10u"], ["D", ""], ["LED", "2V"], ["SW", ""], ["LOAD", "10mA 3.3V"]]) as [string, string], to = r() < 0.55 ? b : of(["VDD", "VBUS", "GND", "GND"]); lines.push(`${name}${k} ${r() < 0.5 ? `${a} ${to}` : `${to} ${a}`} ${value}${word()}`); }
+  }
+  for (let k = int(4); k > 0; k--) lines.push(`pin ${of(["MCU", "MCU", "SENSOR"])}.P${k} ${any()} ${of(["input", "input", "output", "analog", "open-drain"])}`);
+  if (r() < 0.2) lines.push(`port ${any()}`);
+  return lines.join("\n");
+}

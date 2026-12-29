@@ -35,6 +35,8 @@ export type Layout = {
   offs: { cut: Cut; net: string; x: number; y: number; to: number }[];
   /** The nets of a matrix of keys, whose lines are more than one across. */
   webs: string[];
+  /** Lines that are joined to another by their name alone, which stands on both: what they go by here, and the net they are of. */
+  aka: Map<string, string>;
   bounds: { x: number; y: number; w: number; h: number };
 };
 
@@ -52,8 +54,13 @@ export function labelBox(l: Label): { x1: number; y1: number; x2: number; y2: nu
 }
 /** What is taken off a net that too much is on for one line, to begin a line of its own under it: an element with all that is beyond it, a pin, or a transistor whose base or gate is there. */
 type Cut = { net: string; el?: Element; pin?: Pin; q?: Element };
-/** `cut`: what may be taken off for the rest to be drawn. */
-class CannotDraw extends Error { line: number; cut?: Cut | undefined; constructor(line: number, message: string, cut?: Cut) { super(message); this.line = line; this.cut = cut; } }
+/** An end of an element, or a pin, that is taken away from its net altogether: it gets a line of its own, joined to the net by its name. */
+type Parting = { part: Element | Pin; at: string };
+/** A net whose port there is no place for: its name is there all the same. */
+type Bare = { port: string };
+/** `way`: what may be taken off for the rest to be drawn. */
+class CannotDraw extends Error { line: number; way?: Cut | Parting | Bare | undefined; constructor(line: number, message: string, way?: Cut | Parting | Bare) { super(message); this.line = line; this.way = way; } }
+const partOf = (c: Cut): Parting => ({ part: c.el ?? c.pin ?? c.q!, at: c.net }), lineOf = (c: Cut): number => partOf(c).part.line;
 const alike = (a: Element, b: Element) => endsOf(a).toSorted().join(" ") === endsOf(b).toSorted().join(" ");
 const isCut = (cuts: Cut[], x: Element | Pin, net: string): boolean => cuts.some((c) => c.net === net && (c.pin === x || c.q === x || (c.el && "ref" in x && !isTransistor(x) && alike(c.el, x)) || c.el === x));
 
@@ -61,14 +68,45 @@ const isCut = (cuts: Cut[], x: Element | Pin, net: string): boolean => cuts.some
 /** `live` keeps room for what a moving page writes in: currents, and what is on or off. */
 export function layout(doc: Doc, live = false): { layout: Layout | null; diagnostics: Diagnostic[] } {
   const diagnostics: Diagnostic[] = [];
-  /** A branch is taken off only where the circuit cannot be drawn without. What is told is why not even so. */
+  /** A branch is taken off only where the circuit cannot be drawn without, and a line is joined by its name only where that does not do either. */
   const place = (doc: Doc, told: Diagnostic[], live: boolean): Layout => {
-    for (const cuts: Cut[] = []; ;) {
+    const aka = new Map<string, string>();
+    const written = doc, bare: Diagnostic[] = [];
+    let first: CannotDraw | undefined;
+    for (let cuts: Cut[] = []; ;) {
       const own: Diagnostic[] = [];
-      try { const l = placeWith(doc, own, live, cuts); told.push(...own); return l; } catch (e) {
+      try {
+        const l = placeWith(doc, own, live, cuts), last = cuts.at(-1);
+        // where a line of its own comes out wrong, a name does instead; what is shifted too far is seen to later
+        if (last && !doc.hints.some((h) => h.shift) && !connectionsHold(doc, l)) throw new CannotDraw(lineOf(last), `what is on ${last.net} parts in a place where that is not drawn yet`, partOf(last));
+        if (aka.size) {
+          const whole = underNames(l, aka);
+          if (!connectionsHold(doc, l) || !connectionsHold(written, whole)) { first!.way = undefined; throw first!; }
+          told.push(...own.filter((d) => d.line || [...written.ports].some((n) => ![...aka.values()].includes(n) && d.message.startsWith(`${n} `))), ...bare);
+          return whole;
+        }
+        told.push(...own, ...bare);
+        return l;
+      } catch (e) {
         if (!(e instanceof CannotDraw)) throw e;
-        if (!e.cut || cuts.length > 30) throw e;
-        cuts.push(e.cut);
+        if (e.way && "net" in e.way && cuts.length <= 30) { cuts.push(e.way); continue; }
+        if (e.way && "port" in e.way) {
+          const { port } = e.way;
+          if (!port.includes(NAMESAKE) && written.ports.has(port)) bare.push({ line: 0, severity: "warning", message: `${port} is not at an end of the row: its port is not drawn` });
+          doc = { ...doc, ports: new Set([...doc.ports].filter((n) => n !== port)) };
+          continue;
+        }
+        first ??= e;
+        // a line without a name of its own cannot be found again by it
+        if (!e.way || "net" in e.way || aka.size > 15 || e.way.at.startsWith("_")) throw first;
+        const { part, at } = e.way, own = at + NAMESAKE.repeat(aka.size + 1);
+        aka.set(own, aka.get(at) ?? at);
+        // what is left alone at the other end shows that it goes on, too
+        const left = doc.elements.flatMap((x) => x.nets).filter((n) => n === at).length + doc.pins.filter((p) => p.net === at).length - 1, ports = new Set([...doc.ports, own, ...(left < 2 ? [at] : [])]);
+        doc = "ref" in part
+          ? { ...doc, ports, elements: doc.elements.map((x) => (x === part ? { ...x, nets: x.nets.with(x.nets.lastIndexOf(at), own) as Element["nets"] } : x)) }
+          : { ...doc, ports, pins: doc.pins.map((x) => (x === part ? { ...x, net: own } : x)) };
+        cuts = [];
       }
     }
   };
@@ -86,6 +124,14 @@ export function layout(doc: Doc, live = false): { layout: Layout | null; diagnos
     diagnostics.push({ line: e.line, severity: "error", message: e.message });
     return { layout: null, diagnostics };
   }
+}
+
+const NAMESAKE = "\u2060"; // of no width: it tells lines of one name apart
+/** The drawing with every line under the name of its net again. */
+function underNames(l: Layout, aka: Map<string, string>): Layout {
+  const real = (net: string) => aka.get(net) ?? net;
+  return { ...l, aka, wires: l.wires.map((w) => ({ ...w, net: real(w.net) })), terminals: l.terminals.map((t) => ({ ...t, net: real(t.net) })),
+    netLabels: l.netLabels.map((t) => ({ ...t, text: real(t.text), ...(t.of !== undefined && { of: real(t.of) }) })) };
 }
 
 function placeWith(doc: Doc, diagnostics: Diagnostic[], live: boolean, cuts: Cut[]): Layout {
@@ -109,7 +155,7 @@ function placeWith(doc: Doc, diagnostics: Diagnostic[], live: boolean, cuts: Cut
   }
   for (const { bridge } of uppers) {
     const up = bridge?.sense && (above.find((e) => e.nets.includes(bridge.sense!)) ?? tails.find((t) => t.up && t.net === bridge.sense)?.elements[0]);
-    if (up) throw new CannotDraw(up.line, `${up.ref} goes from ${bridge.sense}, under ${bridge.left.q.ref} and ${bridge.right.q.ref}, to a supply: not drawn yet`);
+    if (up) throw new CannotDraw(up.line, `${up.ref} goes from ${bridge.sense}, under ${bridge.left.q.ref} and ${bridge.right.q.ref}, to a supply: not drawn yet`, { part: up, at: bridge.sense! });
   }
   const grids = gridsOf(doc, series, above, below), meshed = new Set(grids.flatMap((g) => [...g.across, ...g.down, ...g.cells.flatMap((c) => c.joint ?? [])]));
   for (const g of grids) {
@@ -118,7 +164,7 @@ function placeWith(doc: Doc, diagnostics: Diagnostic[], live: boolean, cuts: Cut
   }
   const nets = [...new Set([...doc.elements.flatMap((e) => e.nets), ...doc.pins.map((p) => p.net), ...doc.ports].filter((n) => isSignal(n) && !aloft.has(n) && !meshed.has(n)))];
   const tied = doc.pins.filter((p) => !isSignal(p.net)); // held at a supply or at ground
-  if (!nets.length && !across.length && !tied.length && !grids.length) throw new CannotDraw(0, "there is no circuit here");
+  if (!nets.length && !across.length && !tied.length && !grids.length && !uppers.length) throw new CannotDraw(0, "there is no circuit here");
   for (const p of tied) if (p.kind === "output" || p.kind === "open-drain") throw new CannotDraw(p.line, `${p.part}.${p.name} is on ${p.net}, which nothing can drive: such a pin is an input, analog or power`);
 
   // hints
@@ -139,7 +185,7 @@ function placeWith(doc: Doc, diagnostics: Diagnostic[], live: boolean, cuts: Cut
     const nets = u.foot.steps.map((s) => s.net), stood = Math.max(0, ...(u.high ? below : above).filter((e) => e.nets.some((n) => nets.includes(n))).map(() => 1), ...tails.filter((t) => t.up !== u.high && nets.includes(t.net)).map((t) => t.elements.length));
     u.depth = Math.max(BOTTOM + (u.down.length ? 60 + CHAIN * Math.max(...u.down.map((c) => c.joints.length)) : 0), (u.pin || u.port) && stood ? DECK + 100 + CHAIN * stood : 0);
   }
-  const blank = (): Layout => ({ rails: new Map(), elements: [], boxes: [], wires: [], terminals: [], dots: [], ports: [], supplies: [], netLabels: [], offs: [], webs: [], bounds: { x: 0, y: 0, w: 0, h: 0 } });
+  const blank = (): Layout => ({ rails: new Map(), elements: [], boxes: [], wires: [], terminals: [], dots: [], ports: [], supplies: [], netLabels: [], offs: [], webs: [], aka: new Map(), bounds: { x: 0, y: 0, w: 0, h: 0 } });
   let out = blank(), upper: Upper | undefined;
   const wire = (net: string, x1: number, y1: number, x2: number, y2: number, e?: Element) => { if (x1 !== x2 || y1 !== y2) out.wires.push({ net, x1, y1, x2, y2, ...(e && { ref: e.ref, soft: e.assumed }) }); };
   /** Puts a net's name in its place and, where the circuit moves, room for its voltage: under it, or under the line where the name is over that, or after it where there is no room lower down. */
@@ -330,12 +376,14 @@ function placeWith(doc: Doc, diagnostics: Diagnostic[], live: boolean, cuts: Cut
     if (row) { // the line of its emitter goes on from under it as a row does
       const own = out, clear = Math.max(high, low);
       // a box at its end that goes on down is clear of what is there, and any of the lines that go down
-      const more = row.right ? tied.filter((p) => p.part === row.right!.part).map((p) => tieOf(p).far) : [], lines = [...out.offs.map((o) => o.x), ...(over && more.length ? ahead.map((a) => a.x2) : [])];
-      if (over && run && row.steps.some((s) => offsAt(s.net).length)) throw new CannotDraw(q.line, `what is on ${emitter} goes on two ways over what goes on from ${net}: not drawn yet`);
+      const more = row.right ? tied.filter((p) => p.part === row.right!.part).map((p) => tieOf(p).far) : [], lines = [...out.offs.map((o) => o.x), ...(over && row.right && (more.length || row.right.kind === "open-drain" || doc.pins.some((p) => p !== row.right && p.part === row.right!.part)) ? ahead.map((a) => a.x2) : [])];
+      if (over && run && row.steps.some((s) => offsAt(s.net).length)) throw new CannotDraw(q.line, `what is on ${emitter} goes on two ways over what goes on from ${net}: not drawn yet`, partOf(cuts.find((c) => row.steps.some((s) => s.net === c.net))!));
       const drawn = placeRow(row, Math.max(rightAt, snap(clear + 14), lines.length ? snap(Math.max(...lines) + 28 + Math.max(0, ...more)) : 0), far, { at: x, up: over ? x : clear, down: over ? clear : x, high: over }), under = areasOf(drawn.layout);
       out = own;
+      // what goes down from the line of the collector may cross this line, but not what is on it
+      if (!over && out.offs.some((o) => under.some((a) => a.y2 - a.y1 > 8 && a.x1 - 6 < o.x && o.x < a.x2 + 6))) throw new CannotDraw(q.line, `what is on ${emitter}, under ${q.ref}, is in the way of what goes down from ${net}: not drawn yet`, emitter.includes(NAMESAKE) ? partOf(out.offs.at(-1)!.cut) : { part: q, at: emitter });
       // so low that it is clear of the line of the collector
-      const hits = (at: number) => ahead.some((a) => under.some((b) => a.x1 - 10 < b.x2 && b.x1 < a.x2 + 10 && a.y1 - 10 < b.y2 + at - RAIL && b.y1 + at - RAIL < a.y2 + 10));
+      const hits = (at: number) => [...ahead, ...out.netLabels.filter((t) => t.text === net).map(labelBox)].some((a) => under.some((b) => a.x1 - 10 < b.x2 && b.x1 < a.x2 + 10 && a.y1 - 10 < b.y2 + at - RAIL && b.y1 + at - RAIL < a.y2 + 10));
       while (hits(Y(footOf(me)))) me.depth = footOf(me) + 10;
       const at = Y(footOf(me)), e = out.elements.find((e) => e.el === q)!;
       wire(emitter, x, foot, x, at);
@@ -443,7 +491,7 @@ function placeWith(doc: Doc, diagnostics: Diagnostic[], live: boolean, cuts: Cut
       }
       const last = k === row.length - 1;
       const parts = offsAt(net).length > 0 && !off(k); // the rest of it goes on under it
-      const portLeft = k === 0 && !ends.left && !ends.pot && !under && (doc.ports.has(net) || (!columns.length && !!next && !parts)) && !(last && !upper && doc.ports.has(net));
+      const portLeft = k === 0 && !ends.left && !ends.pot && !under && (doc.ports.has(net) || (!columns.length && !!next && !parts)) && !(last && !upper && !ends.right && !ends.outer && doc.ports.has(net));
       const portRight = last && !ends.right && !ends.outer && !upper && (doc.ports.has(net) || (!columns.length && !!via && !parts));
       if (doc.ports.has(net) && !portLeft && !portRight) warn(0, `${net} is not at an end of the row: its port is not drawn`);
       if (portLeft) { out.ports.push({ net, x: 0, y: RAIL }); points.push(0); }
@@ -610,6 +658,7 @@ function placeWith(doc: Doc, diagnostics: Diagnostic[], live: boolean, cuts: Cut
 
   // the two of a pair are one over the other
   const each = [...rows, ...rows.flatMap((r) => r.mate ?? [])], apart = uppers.filter((u) => u.over && !isJoined(u));
+  for (const u of apart) for (const v of [u.over!, u]) if (!each.some((r) => holds(r, v))) throw new CannotDraw(v.q.line, `no place for ${u.q.ref} right under ${u.over!.q.ref}: not drawn yet`, { part: v.q, at: v.base });
   for (let round = 0, moved = true; moved && round <= apart.length; round++) {
     moved = false;
     for (const u of apart) {
@@ -800,6 +849,9 @@ function placeWith(doc: Doc, diagnostics: Diagnostic[], live: boolean, cuts: Cut
     upright(e, x, (TOP + BOTTOM) / 2, !both ? e.nets.find((n) => n !== GND)! : doc.power.get(b)! > doc.power.get(a)! ? b : a, TOP, both ? BOTTOM - 20 : BOTTOM);
     edge = x + r;
   }
+  // a line down to a row crosses others, but nothing else, unless something is shifted there
+  const solid = [...all.elements.map(bodyOf), ...textsOf(all).map(labelBox)];
+  if (!doc.hints.some((h) => h.shift)) for (const o of all.offs) if (solid.some((a) => a.x1 < o.x && o.x < a.x2 && a.y1 < o.to && o.y < a.y2)) throw new CannotDraw(lineOf(o.cut), `something is in the way of what goes down from ${o.net}: not drawn yet`, partOf(o.cut));
   const m = 28, b = extent(all), x = Math.floor(b.x1 - m), top = Math.floor(b.y1 - m);
   all.bounds = { x, y: top, w: Math.ceil(b.x2 + m) - x, h: Math.ceil(b.y2 + m) - top };
   return all;
@@ -865,7 +917,7 @@ function gridsOf(doc: Doc, series: Element[], above: Element[], below: Element[]
 function rowsOf(doc: Doc, nets: string[], series: Element[], uppers: Upper[], hinted: Map<string, "left" | "right">, tied: Pin[], cuts: Cut[], grids: Grid[], warn: (line: number, message: string) => void): Row[] {
   // of those between the same two nets one is in the row, a MOSFET before others, and the rest are beside it
   const between = [...Map.groupBy(series, (e) => endsOf(e).toSorted().join(" ")).values()].map((es) => es.toSorted((a, b) => Number(isTransistor(b)) - Number(isTransistor(a))));
-  for (const [, second] of between) if (second && isTransistor(second)) throw new CannotDraw(second.line, `${second.ref} is beside another MOSFET between the same nets: not drawn yet`);
+  for (const [, second] of between) if (second && isTransistor(second)) throw new CannotDraw(second.line, `${second.ref} is beside another MOSFET between the same nets: not drawn yet`, { part: second, at: second.nets[0] });
   const besides = new Map(between.map(([first, ...others]) => [first!, others]));
   const joins = new Map(nets.map((n) => [n, [...besides.keys()].filter((e) => e.nets.includes(n))]));
   /** The way between two nets, both of them with it. */
@@ -881,7 +933,7 @@ function rowsOf(doc: Doc, nets: string[], series: Element[], uppers: Upper[], hi
   const least = (net: string): Cut => {
     const all = joins.get(net)!.map((el, k) => {
       const far = endsOf(el).find((n) => n !== net)!, own = nets.filter((n) => wayTo(far, n, el).length);
-      if (own.includes(net)) throw new CannotDraw(el.line, "the elements in series go round in a ring: not drawn yet");
+      if (own.includes(net)) throw new CannotDraw(el.line, "the elements in series go round in a ring: not drawn yet", { part: el, at: net });
       return { el, k, much: own.length, drives: doc.pins.some((p) => own.includes(p.net) && (p.kind === "output" || p.kind === "open-drain")) || doc.elements.some((e) => e.kind === "VR" && own.includes(e.nets[1])) };
     });
     return { net, el: all.sort((a, b) => Number(a.drives) - Number(b.drives) || a.much - b.much || b.k - a.k)[0]!.el };
@@ -891,7 +943,7 @@ function rowsOf(doc: Doc, nets: string[], series: Element[], uppers: Upper[], hi
   for (const cut of cuts) if (cut.el) {
     const el = [...besides.keys()].find((e) => alike(e, cut.el!))!, far = endsOf(el).find((n) => n !== cut.net)!;
     for (const n of [cut.net, far]) if (joins.has(n)) joins.set(n, joins.get(n)!.filter((e) => e !== el));
-    if (offAt.has(far) || wayTo(far, cut.net).length) throw new CannotDraw(el.line, "the elements in series go round in a ring: not drawn yet");
+    if (offAt.has(far) || wayTo(far, cut.net).length) throw new CannotDraw(el.line, "the elements in series go round in a ring: not drawn yet", { part: el, at: cut.net });
     offAt.set(far, cut);
   }
   for (const [n, es] of joins) if (es.length > 2) throw new CannotDraw(es[2]!.line, `three elements in series meet at ${n}: not drawn yet`, least(n));
@@ -909,13 +961,13 @@ function rowsOf(doc: Doc, nets: string[], series: Element[], uppers: Upper[], hi
       const [one, two] = [at[0]!, at.find((u) => u.base !== at[0]!.base) ?? at[1]!], lead = uppers.find((u) => u.leads && group.includes(u.q.nets[0]))?.q.nets[0] ?? (pins.find((p) => p.kind === "output" || p.kind === "open-drain") ?? pins[0])?.net ?? one.base, way = wayTo(one.base, two.base);
       const from = way.reduce((a, b) => (wayTo(lead, b).length < wayTo(lead, a).length ? b : a)), next = way[way.indexOf(from) + 1], paired = (u: Upper) => !!u.over || !!u.top;
       const cut: Cut | undefined = next ? { net: from, el: joins.get(from)!.find((e) => e.nets.includes(next))! } : !paired(two) ? { net: from, q: two.q } : one.base === two.base && !paired(one) ? { net: from, q: one.q } : undefined;
-      throw new CannotDraw(at[1]!.q.line, `${at[0]!.q.ref} and ${at[1]!.q.ref} have their bases in one row: not drawn yet`, cut);
+      throw new CannotDraw(at[1]!.q.line, `${at[0]!.q.ref} and ${at[1]!.q.ref} have their bases in one row: not drawn yet`, cut ?? { part: two.q, at: two.base });
     }
     const off = group.map((n) => offAt.get(n)).find((c) => c), spare = pins.findLast((p) => p.kind !== "output" && p.kind !== "open-drain") ?? pins.at(-1);
     if (at.length && pins.length > (off ? 0 : 1)) throw new CannotDraw(pins.at(-1)!.line, `no place for ${pins.at(-1)!.part}.${pins.at(-1)!.name}: a row that ends in a transistor has one pin`, { net: spare!.net, pin: spare! });
     const [pot, other] = doc.elements.filter((e) => e.kind === "VR" && group.includes(e.nets[1]));
-    if (other) throw new CannotDraw(other.line, `${pot!.ref} and ${other.ref} have their wipers in one row: not drawn yet`);
-    if (pot && off) throw new CannotDraw(pot.line, `the wiper of ${pot.ref} is not at the beginning of its row: not drawn yet`);
+    if (other) throw new CannotDraw(other.line, `${pot!.ref} and ${other.ref} have their wipers in one row: not drawn yet`, { part: other, at: other.nets[1] });
+    if (pot && off) throw new CannotDraw(pot.line, `the wiper of ${pot.ref} is not at the beginning of its row: not drawn yet`, { part: pot, at: pot.nets[1] });
     if (pot && at.length && pins.length) throw new CannotDraw(pins[0]!.line, `no place for ${pins[0]!.part}.${pins[0]!.name}: a row that begins at ${pot.ref} and ends in a transistor has no pin`, { net: pins[0]!.net, pin: pins[0]! });
     if (pot && joins.get(pot.nets[1])!.length > 1) throw new CannotDraw(pot.line, `what is on ${pot.nets[1]} goes on two ways from the wiper of ${pot.ref}: not drawn yet`, least(pot.nets[1]));
     if (out) pins.push(out); // after the pin on the base, if there is one
@@ -934,21 +986,21 @@ function rowsOf(doc: Doc, nets: string[], series: Element[], uppers: Upper[], hi
       const here: string = net, next: Element | undefined = joins.get(here)!.find((e) => e !== via);
       via = next;
       net = next && endsOf(next).find((n) => n !== here);
-      if (net && steps.some((r) => r.net === net)) throw new CannotDraw(next!.line, "the elements in series go round in a ring: not drawn yet");
+      if (net && steps.some((r) => r.net === net)) throw new CannotDraw(next!.line, "the elements in series go round in a ring: not drawn yet", { part: next!, at: net });
     }
     return steps;
   };
   // the line under a bridge is a row right under it, with a part at its right end
   const unders: Row[] = [];
   for (const of of new Set(uppers.flatMap((u) => (u.bridge?.sense ? [u.bridge] : [])))) {
-    const net = of.sense!, k = groups.findIndex((g) => g.nets.includes(net)), g = groups[k], both = `${of.left.q.ref} and ${of.right.q.ref}`, no = (line: number, why: string) => new CannotDraw(line, `${why}: not drawn yet`);
+    const net = of.sense!, k = groups.findIndex((g) => g.nets.includes(net)), g = groups[k], both = `${of.left.q.ref} and ${of.right.q.ref}`, no = (line: number, why: string, part?: Element | Pin, at = net) => new CannotDraw(line, `${why}: not drawn yet`, part && { part, at });
     const met = g?.upper ?? uppers.find((u) => u !== of.left && u !== of.right && ((u.leads && g?.nets.includes(u.q.nets[0])) || g?.nets.includes(u.q.nets[2]!)));
-    if (!g || met) throw no(of.left.q.line, `what is on ${net}, under ${both}, goes to ${met?.q.ref ?? "another transistor"} too`);
-    if (g.pot) throw no(g.pot.line, `${g.pot.ref} is under ${both}`);
-    if (joins.get(net)!.length > 1) throw no(of.left.q.line, `${net}, under ${both}, goes on two ways`);
+    if (!g || met) throw no(of.left.q.line, `what is on ${net}, under ${both}, goes to ${met?.q.ref ?? "another transistor"} too`, met && (met === g?.upper ? met.q : met.leads && g?.nets.includes(met.q.nets[0]) ? met.leads : met.q), met && (met === g?.upper ? met.base : met.leads && g?.nets.includes(met.q.nets[0]) ? met.q.nets[0] : met.q.nets[2]!));
+    if (g.pot) throw no(g.pot.line, `${g.pot.ref} is under ${both}`, g.pot, g.pot.nets[1]);
+    if (joins.get(net)!.length > 1) throw no(of.left.q.line, `${net}, under ${both}, goes on two ways`, least(net).el);
     const steps = walk(net), [right, second] = g.pins;
-    if (second) throw no(second.line, `no place for ${second.part}.${second.name} beside ${right!.part}.${right!.name}`);
-    if (right && right.net !== steps.at(-1)!.net) throw no(right.line, `${right.part}.${right.name} is on ${right.net}, which is not at the end of what is on ${net}`);
+    if (second) throw no(second.line, `no place for ${second.part}.${second.name} beside ${right!.part}.${right!.name}`, second, second.net);
+    if (right && right.net !== steps.at(-1)!.net) throw no(right.line, `${right.part}.${right.name} is on ${right.net}, which is not at the end of what is on ${net}`, right, right.net);
     if (right && hinted.get(right.part) === "left") warn(right.line, `${right.part}.${right.name} is drawn on the right: the other side is taken here`);
     unders.push({ steps, of, ...(right && { right }) });
     groups.splice(k, 1);
@@ -958,13 +1010,15 @@ function rowsOf(doc: Doc, nets: string[], series: Element[], uppers: Upper[], hi
     const net = u.q.nets[run ? 0 : 2]!, k = groups.findIndex((g) => g.nets.includes(net)), g = groups[k];
     if (!g || (run && !u.leads)) continue;
     const met = uppers.find((v) => (v.leads && !(run && v === u) && g.nets.includes(v.q.nets[0])) || ((run || v !== u) && g.nets.includes(v.q.nets[2]!)));
-    if (met) throw new CannotDraw((u.leads ?? u.q).line, `what is on ${net} goes from ${u.q.ref} ${met === u ? "back to it" : `to ${met.q.ref}`}: not drawn yet`);
+    // what leads on from it is joined by its name instead; under it, its own end
+    const apart: Parting = { part: run ? u.leads! : u.q, at: net };
+    if (met) throw new CannotDraw((u.leads ?? u.q).line, `what is on ${net} goes from ${u.q.ref} ${met === u ? "back to it" : `to ${met.q.ref}`}: not drawn yet`, apart);
     const no = (line: number, why: string) => new CannotDraw(line, `${why}: not drawn yet`), whole = groups.find((h) => stagesOf(h.upper).includes(u));
-    if (!whole || whole === g) throw no(u.q.line, `what is on ${net} goes back to the base of ${u.q.ref}`);
-    if (g.off) throw no(u.q.line, `what is on ${net} goes on two ways`);
-    if (g.upper && !run) throw new CannotDraw(g.upper.q.line, `${u.q.ref} drives ${g.upper.q.ref} from ${net}: not drawn yet`, g.upper.over || g.upper.top ? undefined : { net: g.upper.base, q: g.upper.q });
+    if (!whole || whole === g) throw new CannotDraw(u.q.line, `what is on ${net} goes back to the base of ${u.q.ref}: not drawn yet`, apart);
+    if (g.off) throw new CannotDraw(u.q.line, `what is on ${net} goes on two ways: not drawn yet`, apart);
+    if (g.upper && !run) throw new CannotDraw(g.upper.q.line, `${u.q.ref} drives ${g.upper.q.ref} from ${net}: not drawn yet`, g.upper.over || g.upper.top ? apart : { net: g.upper.base, q: g.upper.q });
     if (u.next) throw new CannotDraw(u.q.line, `${u.q.ref} drives ${u.next.q.ref}, and ${net} is neither a supply nor ground: not drawn yet`, { net: u.next.base, q: u.next.q });
-    if (g.pot) throw no(g.pot.line, `the wiper of ${g.pot.ref} is on what goes on from ${u.q.ref}`);
+    if (g.pot) throw new CannotDraw(g.pot.line, `the wiper of ${g.pot.ref} is on what goes on from ${u.q.ref}: not drawn yet`, apart);
     if (joins.get(net)!.length > 1) throw new CannotDraw(u.q.line, `${net}, ${run ? "on" : "under"} ${u.q.ref}, goes on two ways: not drawn yet`, least(net));
     const steps = walk(net), end = steps.at(-1)!.net;
     if (g.upper) { // it goes on to the base of another; the pin that is after that one is none of this row's
@@ -1026,18 +1080,18 @@ function rowsOf(doc: Doc, nets: string[], series: Element[], uppers: Upper[], hi
     const far = off?.el && endsOf(off.el).find((n) => n !== off.net)!; // where what is taken off goes to
     if (far && joins.get(far)!.length > 1) throw new CannotDraw(off.el!.line, `${far} goes on two ways: not drawn yet`, least(far));
     const start = off ? far ?? off.net : tips.find((n) => n === (pot ? pot.nets[1] : left?.net)) ?? tips.find((n) => n !== (upper?.base ?? right?.net ?? beyond)) ?? tips[0];
-    if (!start) throw new CannotDraw(joins.get(group[0]!)![0]!.line, "the elements in series go round in a ring: not drawn yet");
+    if (!start) throw new CannotDraw(joins.get(group[0]!)![0]!.line, "the elements in series go round in a ring: not drawn yet", { part: joins.get(group[0]!)![0]!, at: group[0]! });
     const steps = off ? [{ net: off.net }, ...(far ? walk(far).map((s, k) => (k ? s : { net: far, via: [...besides.keys()].find((e) => alike(e, off.el!))!, beside: besides.get([...besides.keys()].find((e) => alike(e, off.el!))!)! })) : [])] : walk(start);
     if (left && steps[0]!.net !== left.net) throw new CannotDraw(left.line, `${left.part}.${left.name} is on ${left.net}, which is not at the left end of its row: not drawn yet`, { net: left.net, pin: left });
     if (right && !upper && steps.at(-1)!.net !== right.net) throw new CannotDraw(right.line, `${right.part}.${right.name} is on ${right.net}, which is not at the right end of its row: not drawn yet`, { net: right.net, pin: right });
-    if (upper && steps.at(-1)!.net !== upper.base) throw new CannotDraw(upper.q.line, `the base of ${upper.q.ref} is not at the right end of its row: not drawn yet`, { net: upper.base, q: upper.q });
+    if (upper && steps.at(-1)!.net !== upper.base) throw new CannotDraw(upper.q.line, `the base of ${upper.q.ref} is not at the right end of its row: not drawn yet`, upper.over || upper.top ? { part: upper.q, at: upper.base } : { net: upper.base, q: upper.q });
     for (const p of outer) if (p.net !== steps.at(-1)!.net) throw new CannotDraw(p.line, `${p.part}.${p.name} is on ${p.net}, which is not at the right end of its row: not drawn yet`, { net: p.net, pin: p });
     return { steps, ...(outer.length && { outer }), ...(upper && { upper }), ...(pot && { pot }), ...(off && { off }), ...(left && { left }), ...(right && { right }) };
   });
   // the two halves of a bridge are one row, or two; and the row of the upper transistor of a pair is right over that of the lower
   for (const { right } of new Set(uppers.flatMap((u) => u.bridge ?? []))) for (const u of [right, right.over!]) {
     const { left } = right.bridge!, other = u === right ? left : left.over!, k = rows.findIndex((r) => holds(r, u)), l = rows.find((r) => holds(r, other));
-    if ((k < 0) !== !l || (l && (l.mate || l === rows[k] || heightOf(l, other) !== heightOf(rows[k]!, u)))) throw new CannotDraw(right.q.line, `${left.q.ref} and ${right.q.ref} are driven in different ways, ${right.bridge!.el.ref} between them: not drawn yet`);
+    if ((k < 0) !== !l || (l && (l.mate || l === rows[k] || heightOf(l, other) !== heightOf(rows[k]!, u)))) throw new CannotDraw(right.q.line, `${left.q.ref} and ${right.q.ref} are driven in different ways, ${right.bridge!.el.ref} between them: not drawn yet`, { part: right.bridge!.el, at: left.q.nets[0] });
     if (k < 0) continue;
     const [mate] = rows.splice(k, 1);
     l!.mate = mate!;
@@ -1048,7 +1102,7 @@ function rowsOf(doc: Doc, nets: string[], series: Element[], uppers: Upper[], hi
   const branches = rows.filter((r) => r.off), under = (row: Row): Row[] => {
     const own = inOrder(row), kids = branches.filter((r) => !r.from && own.includes(r.off!.net));
     for (const r of kids) r.from = { row };
-    if (kids.length && (row.mate || row.of || stagesOf(row.upper).some((u) => u.bridge || (u.over && !isJoined(u)) || u.top))) throw new CannotDraw(0, "a branch there is not drawn yet");
+    if (kids.length && (row.mate || row.of || stagesOf(row.upper).some((u) => u.bridge || (u.over && !isJoined(u)) || u.top))) throw new CannotDraw(lineOf(kids[0]!.off!), `what is on ${kids[0]!.off!.net} parts beside a pair of transistors: not drawn yet`, partOf(kids[0]!.off!));
     return kids.map((r, k) => ({ r, k, at: own.indexOf(r.off!.net) })).sort((a, b) => b.at - a.at || a.k - b.k).flatMap(({ r }) => [r, ...under(r)]);
   };
   for (const r of branches) rows.splice(rows.indexOf(r), 1);
@@ -1058,11 +1112,12 @@ function rowsOf(doc: Doc, nets: string[], series: Element[], uppers: Upper[], hi
   const pairsOf = uppers.filter((u) => u.over && !isJoined(u) && sorted.some((r) => holds(r, u))).map((u) => ({ u, low: sorted.find((r) => holds(r, u))!, top: sorted.find((r) => holds(r, u.over!)) }));
   for (let round = 0; round <= pairsOf.length; round++) for (const { u, low, top } of pairsOf) {
     if (top && top !== low && sorted.indexOf(top) === sorted.indexOf(low) - 1) continue;
-    if (!top || top === low || round === pairsOf.length) throw new CannotDraw(u.q.line, `no place for ${u.q.ref} right under ${u.over!.q.ref}: not drawn yet`);
+    if (!top || top === low || round === pairsOf.length) throw new CannotDraw(u.q.line, `no place for ${u.q.ref} right under ${u.over!.q.ref}: not drawn yet`, u.over!.base.includes(NAMESAKE) ? { part: u.q, at: u.base } : { part: u.over!.q, at: u.over!.base });
     sorted.splice(sorted.indexOf(top), 1); sorted.splice(sorted.indexOf(low), 0, top);
   }
   for (const r of [...sorted]) sorted.splice(sorted.indexOf(r) + 1, 0, ...under(r));
-  if (branches.some((r) => !r.from)) throw new CannotDraw(0, "a branch there is not drawn yet");
+  const lone = branches.find((r) => !r.from)?.off;
+  if (lone) throw new CannotDraw(lineOf(lone), `what is on ${lone.net} parts in a place where that is not drawn yet`, partOf(lone));
   const pinOn = (net: string) => doc.pins.find((p) => p.net === net);
   for (const grid of grids) sorted.push(
     ...grid.across.map((net, row): Row => { const left = pinOn(net); return { steps: [{ net }], grid: { grid, row }, ...(left && { left }) }; }),
@@ -1090,7 +1145,7 @@ function add(to: Layout, l: Layout, dy: number): void {
   to.wires.push(...l.wires.map((w) => ({ ...w, y1: w.y1 + dy, y2: w.y2 + dy })));
   to.terminals.push(...l.terminals.map(at)); to.dots.push(...l.dots.map(at)); to.ports.push(...l.ports.map(at));
   to.supplies.push(...l.supplies.map((v) => ({ ...at(v), ...(v.label && { label: low(v.label) }) })));
-  to.netLabels.push(...l.netLabels.map(low)); to.webs.push(...l.webs); to.offs.push(...l.offs.map((o) => ({ ...at(o), to: o.to + dy })));
+  to.netLabels.push(...l.netLabels.map(low)); for (const [a, b] of l.aka) to.aka.set(a, b); to.webs.push(...l.webs); to.offs.push(...l.offs.map((o) => ({ ...at(o), to: o.to + dy })));
 }
 
 /** The same drawing from right to left: what was at 0 is at `edge`. */
@@ -1158,17 +1213,17 @@ function stages(uppers: Upper[], cuts: Cut[]): Upper[] {
     if (u.top) continue; // the other of the pair says it
     const c = u.q.nets[0], on = uppers.filter((v) => v.base === c && !isCut(cuts, v.q, c));
     const low = on.find((v) => v.over && on.includes(v.over)), both = low && on.length === 2 && gatesOnly(low);
-    if (on.length > 1 && !both) throw new CannotDraw(on[1]!.q.line, `${u.q.ref} drives both ${on[0]!.q.ref} and ${on[1]!.q.ref}: not drawn yet`, on.some((v) => v.over || v.top) ? undefined : { net: c, q: on[1]!.q });
+    if (on.length > 1 && !both) throw new CannotDraw(on[1]!.q.line, `${u.q.ref} drives both ${on[0]!.q.ref} and ${on[1]!.q.ref}: not drawn yet`, on.some((v) => v.over || v.top) ? { part: on[1]!.q, at: c } : { net: c, q: on[1]!.q });
     if (!on[0]) continue;
     if (u.leads) throw new CannotDraw(u.leads.line, `${u.q.ref} drives ${on[0].q.ref} from ${u.q.nets[0]}, and ${u.leads.ref} goes on from there too: not drawn yet`, { net: c, el: u.leads });
-    if (u.bridge) throw new CannotDraw(on[0].q.line, `${u.q.ref} is of a bridge, and drives ${on[0].q.ref} too: not drawn yet`);
-    if (u.pin || u.port) throw new CannotDraw(u.pin?.line ?? 0, `no place for ${u.pin ? `${u.pin.part}.${u.pin.name}` : `the port ${u.q.nets[0]}`}: ${u.q.ref} drives ${on[0].q.ref} there`, u.pin && { net: c, pin: u.pin });
+    if (u.bridge) throw new CannotDraw(on[0].q.line, `${u.q.ref} is of a bridge, and drives ${on[0].q.ref} too: not drawn yet`, { part: on[0].q, at: c });
+    if (u.pin || u.port) throw new CannotDraw(u.pin?.line ?? 0, `no place for ${u.pin ? `${u.pin.part}.${u.pin.name}` : `the port ${u.q.nets[0]}`}: ${u.q.ref} drives ${on[0].q.ref} there`, u.pin ? { net: c, pin: u.pin } : { port: c });
     if (both) u.run = { steps: [{ net: u.q.nets[0] }], upper: low }; else u.next = on[0]; // the line to the gates of two is a row
     for (const v of on) driven.add(v);
   }
   const seen = new Set(uppers.filter((u) => !driven.has(u)).flatMap((u) => stagesOf(u)).flatMap((u) => (isJoined(u) ? [u, u.over!] : [u])));
   const lost = uppers.find((u) => !seen.has(u));
-  if (lost) throw new CannotDraw(lost.q.line, `${lost.q.ref} and others drive each other in a ring: not drawn yet`);
+  if (lost) throw new CannotDraw(lost.q.line, `${lost.q.ref} and others drive each other in a ring: not drawn yet`, { part: lost.q, at: lost.base });
   return uppers;
 }
 /** A transistor's collector and all that is on it: chains up to a supply, and elements down to ground; or the other way, where
@@ -1178,7 +1233,6 @@ function collectorSide(doc: Doc, q: Element, isSignal: (net: string) => boolean,
   let leads: Element | undefined;
   const [c, b, e] = q.nets as [string, string, string], high = isSignal(e) ? !!q.p : doc.power.has(e), bare = isSignal(e) && (high ? c === GND : doc.power.has(c)), names = q.kind === "Q" ? ["emitter", "base", "collector"] : ["source", "gate", "drain"];
   if ((!isSignal(c) && !bare) || !isSignal(b) || c === e || b === e) throw new CannotDraw(q.line, `${q.ref}: only a transistor with its ${names[1]} on a net of its own and its ${names[2]} on one too is drawn for now, or with its ${names[2]} on a supply (on GND for a ${q.kind === "Q" ? "PNP" : "P channel"}) and its ${names[0]} on a net${q.kind === "M" ? ", or one between two signals with its gate on a supply" : ""}`);
-  if (isSignal(e) && !doc.elements.some((x) => x !== q && x.nets.includes(e)) && !doc.pins.some((p) => p.net === e)) throw new CannotDraw(q.line, `there is nothing on ${e}, the ${names[0]} of ${q.ref}`);
   if (bare) return { q, base: b, elements: new Set([q]), nets, up, down, high, port: false };
   elements.add(q); nets.add(c);
   const on = (net: string) => doc.elements.filter((x) => !elements.has(x) && !not.has(x) && x.nets.includes(net) && !(x.kind !== "Q" && isCut(cuts, x, net)));
@@ -1188,7 +1242,7 @@ function collectorSide(doc: Doc, q: Element, isSignal: (net: string) => boolean,
     let at = c, next: Element | undefined = first;
     while (next) {
       const here: Element = next;
-      if (isTransistor(here) || here.kind === "VR") throw new CannotDraw(here.line, `${here.ref} is on the collector side of ${q.ref}: not drawn yet`);
+      if (isTransistor(here) || here.kind === "VR") throw new CannotDraw(here.line, `${here.ref} is on the collector side of ${q.ref}: not drawn yet`, { part: here, at });
       elements.add(here); chain.elements.push(here);
       const far: string = here.nets.find((n) => n !== at)!;
       if (high ? far === GND : doc.power.has(far)) { up.push(chain); break; }
@@ -1200,7 +1254,7 @@ function collectorSide(doc: Doc, q: Element, isSignal: (net: string) => boolean,
         leads ??= first;
         break;
       }
-      if (!isSignal(far) || far === b || far === c || far === e) throw new CannotDraw(here.line, `${here.ref}: only what goes from the ${names[2]} of ${q.ref} straight to a supply or to ground is drawn for now`);
+      if (!isSignal(far) || far === b || far === c || far === e) throw new CannotDraw(here.line, `${here.ref}: only what goes from the ${names[2]} of ${q.ref} straight to a supply or to ground is drawn for now`, isSignal(far) ? { part: here, at: far } : undefined);
       nets.add(far); chain.joints.push(far);
       at = far; next = beyond[0];
     }
@@ -1208,12 +1262,16 @@ function collectorSide(doc: Doc, q: Element, isSignal: (net: string) => boolean,
   const pins = doc.pins.filter((p) => nets.has(p.net) && !isCut(cuts, p, p.net)), pin = pins[0];
   if (pins.length > 1 || (pin && pin.net !== c)) throw new CannotDraw(pins.at(-1)!.line, `no place for ${pins.at(-1)!.part}.${pins.at(-1)!.name}: one pin on the ${names[2]} of ${q.ref} is drawn for now`, { net: pins.at(-1)!.net, pin: pins.at(-1)! });
   for (const n of doc.ports) if (nets.has(n) && n !== c) throw new CannotDraw(0, `the port ${n} is between parts on the ${names[2]} of ${q.ref}: not drawn yet`);
-  if (leads && (pin || doc.ports.has(c))) throw new CannotDraw(pin?.line ?? leads.line, `no place for ${pin ? `${pin.part}.${pin.name}` : `the port ${c}`}: ${leads.ref} goes on from the ${names[2]} of ${q.ref} there`, pin && { net: c, pin });
+  if (leads && (pin || doc.ports.has(c))) throw new CannotDraw(pin?.line ?? leads.line, `no place for ${pin ? `${pin.part}.${pin.name}` : `the port ${c}`}: ${leads.ref} goes on from the ${names[2]} of ${q.ref} there`, pin ? { net: c, pin } : { port: c });
   return { q, base: b, elements, nets, up, down, high, port: doc.ports.has(c), ...(leads && { leads }), ...(pin && { pin }) };
 }
 
 /** Every transistor with what is on its collector. Of two on one collector, from a supply and from the other side, the lower one has that; two such pairs with an element between them are a bridge. */
 function collectorSides(doc: Doc, all: Element[], isSignal: (net: string) => boolean, cuts: Cut[]): Upper[] {
+  for (const q of all) {
+    const e = q.nets[2]!;
+    if (isSignal(e) && !doc.elements.some((x) => x !== q && x.nets.includes(e)) && !doc.pins.some((p) => p.net === e) && !doc.ports.has(e)) throw new CannotDraw(q.line, `there is nothing on ${e}, the ${q.kind === "Q" ? "emitter" : "source"} of ${q.ref}`);
+  }
   const pairs = all.flatMap((top) => {
     const net = top.nets[0], low = all.filter((q) => q !== top && q.nets[0] === net);
     return top.p && isSignal(net) && doc.power.has(top.nets[2]!) && low.length === 1 && !low[0]!.p && !doc.power.has(low[0]!.nets[2]!) ? [{ top, low: low[0]! }] : [];
@@ -1232,9 +1290,9 @@ function collectorSides(doc: Doc, all: Element[], isSignal: (net: string) => boo
     if (left.bridge && left.bridge === right.bridge) { left.bridge.beside.push(el); left.elements.add(el); continue; }
     const under = left.q.nets[2]!, sense = left.q.nets[2] === right.q.nets[2] && isSignal(under) ? under : undefined;
     for (const u of [left, right]) {
-      if (u.bridge) throw new CannotDraw(el.line, `${el.ref} is beside ${u.bridge.el.ref} in a bridge: not drawn yet`);
+      if (u.bridge) throw new CannotDraw(el.line, `${el.ref} is beside ${u.bridge.el.ref} in a bridge: not drawn yet`, { part: el, at: u.q.nets[0] });
       const other = u.leads, line = u.pin?.line ?? other?.line ?? u.q.line;
-      if (other || u.pin || u.port || (isSignal(u.q.nets[2]!) && !sense)) throw new CannotDraw(line, `${u.pin ? `${u.pin.part}.${u.pin.name}` : other?.ref ?? (u.port ? `the port ${u.q.nets[0]}` : u.q.nets[2])} in a bridge, besides the transistors and ${el.ref}: not drawn yet`);
+      if (other || u.pin || u.port || (isSignal(u.q.nets[2]!) && !sense)) throw new CannotDraw(line, `${u.pin ? `${u.pin.part}.${u.pin.name}` : other?.ref ?? (u.port ? `the port ${u.q.nets[0]}` : u.q.nets[2])} in a bridge, besides the transistors and ${el.ref}: not drawn yet`, { part: u.pin ?? other ?? el, at: u.q.nets[0] });
     }
     const bridge: Bridge = { el, left, right, width: 0, beside: [], on: [{ up: left.up, down: left.down }, { up: right.up, down: right.down }], clear: [0, 0], edge: 0, ...(sense && { sense }) };
     for (const u of [left, right]) { u.up = []; u.down = []; // they are not over the transistor but between the halves
@@ -1258,9 +1316,10 @@ function areasOf(l: Layout): Area[] {
     ...l.elements.map((e) => bodyOf(e)),
     ...l.supplies.map((s) => ({ x1: s.x - 12, x2: s.x + 12, y1: s.y, y2: s.y + (s.net === GND ? 12 : 0) })),
     ...l.ports.map((p) => ({ x1: p.x - 5, x2: p.x + 5, y1: p.y - 5, y2: p.y + 5 })),
-    ...[...l.netLabels, ...l.elements.flatMap((e) => [...e.labels, ...(e.amp ? [e.amp] : []), ...(e.state ? [e.state] : [])]), ...l.supplies.flatMap((s) => s.label ?? [])].map(labelBox),
+    ...textsOf(l).map(labelBox),
   ];
 }
+const textsOf = (l: Layout): Label[] => [...l.netLabels, ...l.elements.flatMap((e) => [...e.labels, ...(e.amp ? [e.amp] : []), ...(e.state ? [e.state] : [])]), ...l.supplies.flatMap((s) => s.label ?? [])];
 
 function extent(l: Layout): { x1: number; y1: number; x2: number; y2: number } {
   let x1 = Infinity, y1 = Infinity, x2 = -Infinity, y2 = -Infinity;

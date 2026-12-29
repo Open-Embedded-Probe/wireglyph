@@ -4,7 +4,8 @@ import { connectionsHold } from "../src/check.ts";
 import { layout } from "../src/layout.ts";
 import { parse } from "../src/parse.ts";
 import "../src/languages.ts";
-import { circuit } from "./random.ts";
+import { clash } from "./clash.ts";
+import { circuit, tangle } from "./random.ts";
 
 test("random circuits, shifted at random: the drawing's connections are the text's", () => {
   for (let seed = 1; seed <= 1500; seed++) {
@@ -12,4 +13,18 @@ test("random circuits, shifted at random: the drawing's connections are the text
     assert.deepEqual([...doc.diagnostics, ...diagnostics].filter((d) => d.severity === "error"), [], text);
     assert.ok(l && connectionsHold(doc, l), text);
   }
+});
+
+test("anything on any net: nearly all is drawn, right and with nothing over anything else, and what is not has a reason", () => {
+  let drawn = 0;
+  const most = 1500;
+  for (let seed = 1; seed <= most; seed++) {
+    const text = tangle(seed), doc = parse(text), { layout: l, diagnostics } = layout(doc, seed % 2 === 0);
+    assert.deepEqual(doc.diagnostics, [], text);
+    if (!l) { assert.match(diagnostics.at(-1)!.message, /^there is nothing on /, text); assert.ok(diagnostics.at(-1)!.line, text); continue; }
+    drawn++;
+    assert.ok(connectionsHold(doc, l), text);
+    assert.equal(clash(l), null, text);
+  }
+  assert.ok(drawn > most * 0.95, `${drawn} of ${most}`);
 });

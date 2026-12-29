@@ -64,6 +64,7 @@
   "m": "um MOSFET tem a sua resistência ({0} se não indicada) com a porta 2 V acima do limiar, a porta não consome corrente e ele rompe acima de {1} V",
   "bounce": "os repiques são um exemplo",
   "join": "; ",
+  "same": "Os fios com o mesmo nome ({0}) estão ligados, mesmo que desenhados separados.",
   "stop": ".",
   "failed": "Não é possível calcular: ",
   "when": "O circuito é mostrado no instante da linha vertical das ondas ({0})."

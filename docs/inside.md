@@ -36,15 +36,16 @@ Nothing else is needed to run it. A page holds `player.ts` and all it uses, made
 
 1. **Rows.** Signal nets joined by elements in series, from left to right, are a row. What goes to a supply stands on it, and what goes to GND hangs from it. Parts with pins, such as an MCU, are at its ends.
 2. **Transistors.** One stands at the right end of the row that its base or gate is on, with what is on its collector or drain piled on top. With its emitter on a supply (PNP, P channel) the same is drawn upside down. Two that share a drain stand one over the other, and two such pairs side by side are an H-bridge.
-3. **Lines that part.** Where a row cannot hold everything, the element, pin or transistor in the way is taken off (a `Cut`) and it all begins again. What was taken off becomes a row of its own underneath. If nothing more can be taken off, the last reason is the error.
-4. **Key matrices.** Switches between some lines and others are not made into rows but into a `Grid`.
-5. **Rows on top of each other.** Each row has its size worked out, and is then moved up as far as it goes without touching what is already there.
+3. **Lines that part.** Where a row cannot hold everything, the element, pin or transistor in the way is taken off (a `Cut`) and it all begins again. What was taken off becomes a row of its own underneath.
+4. **Lines joined by name.** Where that does not do either, as in a ring or with transistors that drive each other, the end of an element or a pin is taken away from its net (a `Parting`) and gets a line of its own with the same name on it. `Layout.aka` says which nets this was done to. If there is nothing to take away, the first reason is the error.
+5. **Key matrices.** Switches between some lines and others are not made into rows but into a `Grid`.
+6. **Rows on top of each other.** Each row has its size worked out, and is then moved up as far as it goes without touching what is already there.
 
 Coordinates are multiples of 10 px. With `live`, room is kept for the values and states that a page that moves writes in.
 
 ### Checking the connections
 
-[check.ts](../src/check.ts) uses nothing of what the layout knew, only where the finished lines are. Lines whose ends touch are joined, lines that merely cross are not, and what comes of that is compared with the text. If the two differ, no picture is given out. That way a mistake in the layout never becomes a wrong circuit diagram in someone's hands.
+[check.ts](../src/check.ts) uses nothing of what the layout knew, only where the finished lines are. Lines whose ends touch are joined, lines that merely cross are not, lines with the same name on them are where the layout says it relied on that, and what comes of that is compared with the text. If the two differ, no picture is given out. That way a mistake in the layout never becomes a wrong circuit diagram in someone's hands.
 
 ## Working the circuit out
 

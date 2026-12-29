@@ -64,6 +64,7 @@
   "m": "ein MOSFET hat seinen Widerstand ({0}, wenn nicht angegeben) bei 2 V Gatespannung über der Schwelle, sein Gate zieht keinen Strom, und er bricht über {1} V durch",
   "bounce": "das Prellen ist ein Beispiel",
   "join": "; ",
+  "same": "Leitungen mit demselben Namen ({0}) sind verbunden, auch wenn sie getrennt gezeichnet sind.",
   "stop": ".",
   "failed": "Nicht berechenbar: ",
   "when": "Die Schaltung ist zum Zeitpunkt der senkrechten Linie im Verlauf ({0}) gezeigt."

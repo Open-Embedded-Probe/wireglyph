@@ -114,7 +114,7 @@ export function picture(doc: Doc, l: Layout, options: RenderOptions = {}, m: Mom
 /** The circuit in words, for who does not see it. */
 export function inWords(doc: Doc, l: Layout): string {
   return [...doc.elements.map((e) => {
-    const p = l.elements.find((q) => q.el === e)!, v = p.labels.flatMap((t) => [t.cls === "id" ? "" : t.text, t.after?.text ?? ""]).filter(Boolean).join(" ");
+    const p = l.elements.find((q) => q.el.ref === e.ref)!, v = p.labels.flatMap((t) => [t.cls === "id" ? "" : t.text, t.after?.text ?? ""]).filter(Boolean).join(" ");
     return `${e.ref}${v ? " " + v : ""}: ${e.nets.join(" - ")}`;
   }), ...doc.pins.map((p) => `${p.part}.${p.name} (${p.kind}): ${p.net}`)].join("; ");
 }

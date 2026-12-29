@@ -115,7 +115,7 @@ function show(lang: Lang, kept?: Kept): Shown {
     try { run = same && first ? first : simulate(doc, values(), gone()); } catch (e) { wave.textContent = L("failed") + (e as Error).message; table.replaceChildren(); return; }
     first ??= run;
     ghost.classList.toggle("none", run === first); // not told on paper where there is no such line
-    table.replaceChildren(...resultsOf(doc, run).map((r) => el("tr", {}, ...r.map((s) => el("td", {}, s)))));
+    table.replaceChildren(...resultsOf(doc, run).map((r) => el("tr", {}, ...r.map((s) => el("td", {}, s.replace(/(\d) (?=[pnµmkMG]?[VAWsΩ](?![a-z]))/g, "$1\u00a0"))))));
     // told only when it changes, for it is read aloud
     const told = alertsOf(doc, run);
     if (told.join() !== [...alerts.children].map((p) => p.textContent).join()) alerts.replaceChildren(...told.map((s) => el("p", {}, s)));

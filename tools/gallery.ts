@@ -11,10 +11,10 @@ import "../src/languages.ts";
 const LANGS = ["ja", "en"] as const;
 type Words = Record<(typeof LANGS)[number], string>;
 export const GROUPS: { title: Words; examples: string[] }[] = [
-  { title: { ja: "はじめの一歩", en: "First steps" }, examples: ["led", "led-low", "led-three", "button", "thermistor", "rc", "output-pin"] },
-  { title: { ja: "部品と通信する", en: "Talking to other parts" }, examples: ["i2c-pullup", "i2c-bus", "i2c-two", "spi", "spi-two", "sensor-pins"] },
+  { title: { ja: "はじめの一歩", en: "First steps" }, examples: ["led", "led-low", "led-three", "button", "encoder", "keys-adc", "thermistor", "rc", "output-pin"] },
+  { title: { ja: "部品と通信する", en: "Talking to other parts" }, examples: ["uart", "i2c-pullup", "i2c-bus", "i2c-two", "spi", "spi-two", "sensor-pins", "one-wire"] },
   { title: { ja: "電圧の違う相手とつなぐ", en: "Joining different voltages" }, examples: ["divider", "level-down", "i2c-shift"] },
-  { title: { ja: "大きな電流を入り切りする", en: "Switching larger currents" }, examples: ["led-constant", "relay", "motor", "h-bridge", "h-bridge-12v", "h-bridge-sense", "gate-diode", "current-sense", "power-switch", "high-side", "buck"] },
+  { title: { ja: "大きな電流を入り切りする", en: "Switching larger currents" }, examples: ["led-constant", "ir", "relay", "motor", "h-bridge", "h-bridge-12v", "h-bridge-sense", "gate-diode", "current-sense", "power-switch", "high-side", "buck"] },
 ];
 const WORDS = {
   title: { ja: "回路の例", en: "Example circuits" },

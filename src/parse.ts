@@ -314,9 +314,11 @@ function readDrive(doc: Doc, line: number, w: string[], say: Say): void {
   if ((w[1] !== "on" && (w[1] !== "free" || bounce)) || !on.length || on.includes(null)) return say("warning", "a line here is NAME on FROM..TO ... [every PERIOD times N] [bounce], such as SW1 on 5m..25m, NAME free FROM..TO ... for an output that lets go, or time LENGTH: passed over");
   const all = w[1] === "free" ? doc.frees : doc.drives;
   const sorted = (on as [number, number][]).sort((a, b) => a[0] - b[0]);
-  if (sorted.some((r, i) => i && r[0] < sorted[i - 1]![1])) return say("warning", "these times overlap: passed over");
-  if (all.some((d) => d.target === w[0])) return say("warning", `${w[0]} is already driven: passed over`);
-  all.push({ target: w[0]!, on: sorted, bounce, line });
+  // more lines for the same one add up
+  const was = all.find((d) => d.target === w[0]), both = [...(was?.on ?? []), ...sorted].sort((a, b) => a[0] - b[0]);
+  if (both.some((r, i) => i && r[0] < both[i - 1]![1])) return say("warning", was && !sorted.some((r, i) => i && r[0] < sorted[i - 1]![1]) ? `these times overlap those of ${w[0]} on line ${was.line}: passed over` : "these times overlap: passed over");
+  if (was && was.bounce !== bounce) return say("warning", `${w[0]} bounces in all of its lines or in none: passed over`);
+  if (was) was.on = both; else all.push({ target: w[0]!, on: both, bounce, line });
 }
 function readShow(doc: Doc, line: number, w: string[], notes: string[], say: Say): void {
   const { show } = doc, unitOf = (ref: string) => UNIT[doc.elements.find((e) => e.ref === ref)?.kind ?? "SW"];

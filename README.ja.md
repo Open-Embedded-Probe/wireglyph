@@ -113,6 +113,7 @@ pin MCU.IN  BTN  input
 | `time 60m` | 見る時間の長さ |
 | `SW1 on 5m..25m 30m..40m` | その間だけオン |
 | `MCU.SCL on 3u..4u every 2u times 10` | くり返し |
+| `MCU.SCL on 20u..520u` と `MCU.SCL on 1.6m..1.61m every 75u times 8` | 同じ名前の行は、時間が重ならなければ何行でも書けます |
 | `SW1 on 5m..25m bounce` | 接点がはね返る（スイッチだけ） |
 | `FLASH.DO free 0..10u` | `output` が線を離している時間。`on` とは別の行に書きます |
 
@@ -215,6 +216,8 @@ pin MCU.IN  BTN  input
 | 回路 | 書いたもの | 図 |
 |---|---|---|
 | ボタンとプルアップ | [button.glyph](examples/button.glyph) | [SVG](examples/button.svg) |
+| ロータリーエンコーダー | [encoder.glyph](examples/encoder.glyph) | [SVG](examples/encoder.svg) |
+| 1 本の端子でボタンを 3 つ | [keys-adc.glyph](examples/keys-adc.glyph) | [SVG](examples/keys-adc.svg) |
 | LED | [led.glyph](examples/led.glyph) | [SVG](examples/led.svg) |
 | Low で光らせる LED | [led-low.glyph](examples/led-low.glyph) | [SVG](examples/led-low.svg) |
 | 1 つの端子に LED を 3 つ | [led-three.glyph](examples/led-three.glyph) | [SVG](examples/led-three.svg) |
@@ -222,15 +225,18 @@ pin MCU.IN  BTN  input
 | 分圧 | [divider.glyph](examples/divider.glyph) | [SVG](examples/divider.svg) |
 | サーミスターで温度を読む | [thermistor.glyph](examples/thermistor.glyph) | [SVG](examples/thermistor.svg) |
 | PWM をならす RC フィルター | [rc.glyph](examples/rc.glyph) | [SVG](examples/rc.svg) |
+| UART | [uart.glyph](examples/uart.glyph) | [SVG](examples/uart.svg) |
 | I2C のプルアップ | [i2c-pullup.glyph](examples/i2c-pullup.glyph) | [SVG](examples/i2c-pullup.svg) |
 | I2C の通信 | [i2c-bus.glyph](examples/i2c-bus.glyph) | [SVG](examples/i2c-bus.svg) |
 | I2C に部品を 2 つ | [i2c-two.glyph](examples/i2c-two.glyph) | [SVG](examples/i2c-two.svg) |
 | センサーのすべての端子 | [sensor-pins.glyph](examples/sensor-pins.glyph) | [SVG](examples/sensor-pins.svg) |
+| 1-Wire | [one-wire.glyph](examples/one-wire.glyph) | [SVG](examples/one-wire.svg) |
 | SPI | [spi.glyph](examples/spi.glyph) | [SVG](examples/spi.svg) |
 | SPI に部品を 2 つ | [spi-two.glyph](examples/spi-two.glyph) | [SVG](examples/spi-two.svg) |
 | 3.3 V と 5 V の I2C をつなぐ | [i2c-shift.glyph](examples/i2c-shift.glyph) | [SVG](examples/i2c-shift.svg) |
 | 5 V の信号を 3.3 V で受ける | [level-down.glyph](examples/level-down.glyph) | [SVG](examples/level-down.svg) |
 | LED の電流を一定に | [led-constant.glyph](examples/led-constant.glyph) | [SVG](examples/led-constant.svg) |
+| 赤外線リモコンの LED | [ir.glyph](examples/ir.glyph) | [SVG](examples/ir.svg) |
 | リレー | [relay.glyph](examples/relay.glyph) | [SVG](examples/relay.svg) |
 | モーター | [motor.glyph](examples/motor.glyph) | [SVG](examples/motor.svg) |
 | モーターの向きを変える H ブリッジ | [h-bridge.glyph](examples/h-bridge.glyph) | [SVG](examples/h-bridge.svg) |

@@ -110,6 +110,7 @@ A voltage is told even if it is over for an instant. A current or heat is not to
 | `time 60m` | How long to look |
 | `SW1 on 5m..25m 30m..40m` | On during these times only |
 | `MCU.SCL on 3u..4u every 2u times 10` | Repeated |
+| `MCU.SCL on 20u..520u` and `MCU.SCL on 1.6m..1.61m every 75u times 8` | More lines for the same name add up, as long as their times do not overlap |
 | `SW1 on 5m..25m bounce` | The contacts bounce (switches only) |
 | `FLASH.DO free 0..10u` | When an `output` lets go of its line. It goes on a line of its own, apart from `on` |
 
@@ -212,6 +213,8 @@ Before a picture is given out, the connections are read back from the lines as d
 | Circuit | Text | Picture |
 |---|---|---|
 | Button and pull-up | [button.glyph](examples/button.glyph) | [SVG](examples/button.en.svg) |
+| Rotary encoder | [encoder.glyph](examples/encoder.glyph) | [SVG](examples/encoder.en.svg) |
+| Three buttons on one pin | [keys-adc.glyph](examples/keys-adc.glyph) | [SVG](examples/keys-adc.en.svg) |
 | LED | [led.glyph](examples/led.glyph) | [SVG](examples/led.en.svg) |
 | LED lit with Low | [led-low.glyph](examples/led-low.glyph) | [SVG](examples/led-low.en.svg) |
 | Three LEDs on one pin | [led-three.glyph](examples/led-three.glyph) | [SVG](examples/led-three.en.svg) |
@@ -219,15 +222,18 @@ Before a picture is given out, the connections are read back from the lines as d
 | Voltage divider | [divider.glyph](examples/divider.glyph) | [SVG](examples/divider.en.svg) |
 | Temperature with a thermistor | [thermistor.glyph](examples/thermistor.glyph) | [SVG](examples/thermistor.en.svg) |
 | RC filter that smooths PWM | [rc.glyph](examples/rc.glyph) | [SVG](examples/rc.en.svg) |
+| UART | [uart.glyph](examples/uart.glyph) | [SVG](examples/uart.en.svg) |
 | Pull-up of I2C | [i2c-pullup.glyph](examples/i2c-pullup.glyph) | [SVG](examples/i2c-pullup.en.svg) |
 | I2C traffic | [i2c-bus.glyph](examples/i2c-bus.glyph) | [SVG](examples/i2c-bus.en.svg) |
 | Two parts on one I2C bus | [i2c-two.glyph](examples/i2c-two.glyph) | [SVG](examples/i2c-two.en.svg) |
 | Every pin of a sensor | [sensor-pins.glyph](examples/sensor-pins.glyph) | [SVG](examples/sensor-pins.en.svg) |
+| 1-Wire | [one-wire.glyph](examples/one-wire.glyph) | [SVG](examples/one-wire.en.svg) |
 | SPI | [spi.glyph](examples/spi.glyph) | [SVG](examples/spi.en.svg) |
 | Two parts on one SPI bus | [spi-two.glyph](examples/spi-two.glyph) | [SVG](examples/spi-two.en.svg) |
 | Joining 3.3 V and 5 V I2C | [i2c-shift.glyph](examples/i2c-shift.glyph) | [SVG](examples/i2c-shift.en.svg) |
 | 5 V signal into 3.3 V | [level-down.glyph](examples/level-down.glyph) | [SVG](examples/level-down.en.svg) |
 | Constant current for LEDs | [led-constant.glyph](examples/led-constant.glyph) | [SVG](examples/led-constant.en.svg) |
+| LED of a remote control | [ir.glyph](examples/ir.glyph) | [SVG](examples/ir.en.svg) |
 | Relay | [relay.glyph](examples/relay.glyph) | [SVG](examples/relay.en.svg) |
 | Motor | [motor.glyph](examples/motor.glyph) | [SVG](examples/motor.en.svg) |
 | H-bridge that turns a motor either way | [h-bridge.glyph](examples/h-bridge.glyph) | [SVG](examples/h-bridge.en.svg) |

@@ -1,0 +1,41 @@
+title UART で文字を送り合う
+C1  TXD GND  50p  assumed "配線の容量"
+C2  RXD GND  50p  assumed "配線の容量"
+part MCU  3.3V
+part GPS  3.3V
+pin MCU.TX  TXD  output
+pin MCU.RX  RXD  input
+pin GPS.RX  TXD  input
+pin GPS.TX  RXD  output
+
+@drive
+  time 220u
+  MCU.TX on 0..20u 28.68u..37.36u 80.76u..89.44u 98.12u..220u
+  GPS.TX on 0..120u 128.68u..146.04u 154.72u..163.4u 180.76u..189.44u 198.12u..220u
+
+@show
+  slider C1 C2 10p..100n
+  wave TXD RXD
+  zoom 10u..110u "MCU が A を送る"
+  zoom 110u..210u "GPS が K を返す"
+  at 33u "MCU が A を送る"
+  measure rise TXD max 1u
+  measure falls GPS.RX is 3
+  note "MCU の TX（送る端子）は相手の RX（受ける端子）へ、相手の TX は MCU の RX へつなぎます。TX どうしをつなぐと、出力がぶつかります。"
+  note "何も送らない間、線は High です。Low が 1 ビット続くと始まりの合図で、その後に 8 ビットが下の桁から並び、最後は High に戻ります。A は 0x41 なので、1 0 0 0 0 0 1 0 の順です。"
+  note "クロックの線がないので、1 ビットの長さを両方で同じにしておきます。115200 bps なら 8.68 µs です。受ける側は、始まりの合図から時間を数えて、各ビットの真ん中を読みます。長さが 5 % も違うと、最後の方で隣のビットを読んでしまいます。"
+  note "2 つの部品の GND もつないでおきます。電圧の違う相手とは、そのままつながず、分圧などで合わせます。"
+
+@style
+  lang ja
+
+@text en
+  title Sending letters both ways with a UART
+  C1 "capacitance of the wiring"
+  C2 "capacitance of the wiring"
+  zoom "the MCU sends A"
+  zoom "GPS sends back K"
+  note "TX, the pin that sends, goes to RX of the other part, the pin that receives, and the other way round. Join TX to TX and two outputs fight."
+  note "While nothing is sent the line is High. One bit of Low tells that a letter starts; its 8 bits follow, the lowest first, and the line goes back to High. A is 0x41, so its bits are 1 0 0 0 0 0 1 0."
+  note "There is no clock, so both parts are set to the same length of a bit: 8.68 µs at 115200 bps. The receiver counts the time from the start and reads in the middle of each bit. If the lengths differ by as much as 5 %, it reads the neighbour of one of the last bits."
+  note "The GND of the two parts is joined as well. A part with another voltage is not connected directly, but through a divider or the like."

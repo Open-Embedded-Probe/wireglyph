@@ -34,3 +34,14 @@ test("comments, 0 for ground, nets that differ in case", () => {
   assert.equal(doc.elements[1]!.note, "a # b");
   assert.match(doc.diagnostics[0]!.message, /differ in case/);
 });
+
+test("more lines that drive the same thing add up", () => {
+  const read = (lines: string) => parse(`R1 A GND 1k\nSW1 A GND\n@drive\ntime 9m\n${lines}`), on = (lines: string) => read(lines).drives.map((d) => d.on);
+  assert.deepEqual(on("SW1 on 4..5 every 2 times 2\nSW1 on 1..2"), [[[1, 2], [4, 5], [6, 7]]]);
+  for (const [lines, message] of [["SW1 on 1..3\nSW1 on 2..4", /overlap those of SW1 on line 5/], ["SW1 on 1..2\nSW1 on 3..5 4..6", /these times overlap: /], ["SW1 on 1..2 bounce\nSW1 on 3..4", /in all of its lines/]] as const) {
+    const { drives, diagnostics } = read(lines);
+    assert.equal(drives[0]!.on.length, 1);
+    assert.match(diagnostics[0]!.message, message);
+    assert.equal(diagnostics[0]!.line, 6);
+  }
+});

@@ -1,0 +1,47 @@
+title 1 本の線で通信する 1-Wire
+power VDD 3.3
+R1  VDD DQ  4.7k
+C1  DQ GND  500p  assumed "配線の容量"
+part MCU   3.3V
+part TEMP  3.3V
+pin MCU.D2   DQ  open-drain 50 "命令"
+pin TEMP.DQ  DQ  open-drain 100 "返事"
+
+@drive
+  time 2.3m
+  MCU.D2 on 20u..520u
+  MCU.D2 on 1010u..1016u 1085u..1091u 1160u..1222u 1235u..1297u every 300u times 2
+  MCU.D2 on 1610u..1613u every 75u times 8
+  TEMP.DQ on 550u..670u
+  TEMP.DQ on 1611u..1640u 1686u..1715u 1761u..1790u 1911u..1940u 2061u..2090u 2136u..2165u
+
+@show
+  slider R1 1k..47k
+  slider C1 100p..10n
+  wave DQ MCU.D2 TEMP.DQ
+  zoom 0..750u "呼びかけと返事"
+  zoom 1.07m..1.24m "1 と 0 を送る"
+  zoom 1.82m..1.96m "1 と 0 を読む"
+  at 1.92m "1 と 0 を読む"
+  measure rise DQ max 8u
+  measure falls TEMP.DQ is 18
+  note "MCU と温度センサーが、1 本の線を交代で GND へ引いて話します。どちらも引くか離すかだけで、離すと R1 が線を High に戻します。クロックの線はなく、1 と 0 は引いている時間の長さで分けます。"
+  note "初めに MCU が 0.5 ms 引いて呼びかけ、センサーが少し後に引いて「いるよ」と返事をします。続けて MCU が 0x33（番号を教えて）を送ります。短く引くと 1、長く引くと 0 で、下の桁からです。"
+  note "読む時も、始めの合図は MCU が出します。MCU が 3 µs だけ引いて離し、センサーは 0 なら代わりに引き続け、1 なら何もしません。ここでは、DS18B20 の種類を表す 0x28 が返っています。"
+  note "MCU は、引き始めから 15 µs 以内に読みます。R1 や C1 が大きいと、それまでに線が上がりきらず、1 を 0 と読み違えます。線を長くする時は、R1 を小さくします。"
+
+@style
+  lang ja
+
+@text en
+  title Talking over a single line: 1-Wire
+  C1 "capacitance of the wiring"
+  MCU.D2 "command"
+  TEMP.DQ "reply"
+  zoom "call and answer"
+  zoom "sending a 1 and a 0"
+  zoom "reading a 1 and a 0"
+  note "The MCU and a temperature sensor take turns at pulling one line to GND. Each can only pull it or let go; when both let go, R1 brings it back to High. There is no clock: how long the line is pulled tells a 1 from a 0."
+  note "First the MCU calls by pulling for 0.5 ms, and the sensor pulls a little later to answer that it is there. Then the MCU sends 0x33, which asks for the sensor's number. A short pull is a 1 and a long one a 0, the lowest bit first."
+  note "When it reads, the MCU still gives the start. It pulls for only 3 µs; for a 0 the sensor goes on pulling in its place, and for a 1 it does nothing. What comes back here is 0x28, the kind of part that a DS18B20 is."
+  note "The MCU reads within 15 µs of its pull. If R1 or C1 is large, the line has not come up by then and a 1 is taken for a 0. For a long cable, choose a smaller R1."

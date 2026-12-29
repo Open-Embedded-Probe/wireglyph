@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="636" height="346" viewBox="-198 82 636 346" role="img" lang="ja">
+<title>UART で文字を送り合う</title>
+<desc>C1 50 pF 配線の容量（仮定）: TXD - GND; C2 50 pF 配線の容量（仮定）: RXD - GND; MCU.TX (output): TXD; MCU.RX (input): RXD; GPS.RX (input): TXD; GPS.TX (output): RXD</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env{stroke:#6a7280}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env{stroke:#93a0b3}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="-198" y="82" width="636" height="346"/>
+<linearGradient id="MCU-fill" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="MCU-line" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M-170 110H-8A8 8 0 0 1 0 118V362A8 8 0 0 1 -8 370H-170" fill="url(#MCU-fill)" stroke="url(#MCU-line)" stroke-width="1.5"/>
+<linearGradient id="GPS-fill" gradientUnits="userSpaceOnUse" x1="410" y1="0" x2="320" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="GPS-line" gradientUnits="userSpaceOnUse" x1="410" y1="0" x2="320" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M410 110H248A8 8 0 0 0 240 118V362A8 8 0 0 0 248 370H410" fill="url(#GPS-fill)" stroke="url(#GPS-line)" stroke-width="1.5"/>
+<g id="MCU"><title>MCU</title>
+  <g id="MCU.TX"><title>MCU.TX</title>
+  <path class="w" d="M0 180H-58"/>
+  <path class="s" d="M-84 165V195L-58 180Z"/>
+  <path class="a" d="M-84 180H-136"/>
+</g>
+  <g id="MCU.RX"><title>MCU.RX</title>
+  <path class="w" d="M0 300H-58"/>
+  <path class="s" d="M-58 285V315L-84 300Z"/>
+  <path class="a" d="M-84 300H-136"/>
+</g>
+  <text x="-14" y="135" text-anchor="end"><tspan class="id">MCU</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+  <text class="pin" x="-10" y="171" text-anchor="end">TX</text>
+  <text class="pin" x="-10" y="291" text-anchor="end">RX</text>
+</g>
+<g id="GPS"><title>GPS</title>
+  <g id="GPS.RX"><title>GPS.RX</title>
+  <path class="w" d="M240 180H298"/>
+  <path class="s" d="M298 165V195L324 180Z"/>
+  <path class="a" d="M324 180H376"/>
+</g>
+  <g id="GPS.TX"><title>GPS.TX</title>
+  <path class="w" d="M240 300H298"/>
+  <path class="s" d="M324 285V315L298 300Z"/>
+  <path class="a" d="M324 300H376"/>
+</g>
+  <text x="254" y="135" text-anchor="start"><tspan class="id">GPS</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+  <text class="pin" x="250" y="171" text-anchor="start">RX</text>
+  <text class="pin" x="250" y="291" text-anchor="start">TX</text>
+</g>
+<g id="net-TXD"><title>TXD</title>
+  <path class="w" d="M0 180H240"/>
+  <path class="a as" d="M80 180V195"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="a as" d="M80 255V270"/>
+  <path class="a as" d="M80 375V390"/>
+</g>
+<g id="net-RXD"><title>RXD</title>
+  <path class="w" d="M0 300H240"/>
+  <path class="a as" d="M80 300V315"/>
+</g>
+<path class="a" d="M69 270H91M73 275H87M77 280H83"/>
+<path class="a" d="M69 390H91M73 395H87M77 400H83"/>
+<g id="C1"><title>C1</title>
+  <g transform="translate(80 225)"><path class="a as" d="M0 -30V-4M0 4V30"/><path class="a" d="M-14 -4H14M-14 4H14"/></g>
+  <text class="id" x="104" y="221" text-anchor="start">C1</text>
+  <text class="v" x="104" y="240" text-anchor="start">50 pF</text>
+  <text class="n" x="104" y="259" text-anchor="start">配線の容量（仮定）</text>
+</g>
+<g id="C2"><title>C2</title>
+  <g transform="translate(80 345)"><path class="a as" d="M0 -30V-4M0 4V30"/><path class="a" d="M-14 -4H14M-14 4H14"/></g>
+  <text class="id" x="104" y="341" text-anchor="start">C2</text>
+  <text class="v" x="104" y="360" text-anchor="start">50 pF</text>
+  <text class="n" x="104" y="379" text-anchor="start">配線の容量（仮定）</text>
+</g>
+<circle class="dot" cx="80" cy="180" r="3.6"/>
+<circle class="dot" cx="80" cy="300" r="3.6"/>
+<text class="net" x="160" y="171" text-anchor="middle">TXD</text>
+<text class="net" x="160" y="291" text-anchor="middle">RXD</text>
+</svg>

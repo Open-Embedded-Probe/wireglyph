@@ -1,0 +1,41 @@
+title 1 本の端子で 3 つのボタンを読む
+power VDD 3.3
+R1   VDD KEY  10k
+SW1  KEY GND
+SW2  KEY N2
+R2   N2 GND   4.7k
+SW3  KEY N3
+R3   N3 GND   15k
+C1   KEY GND  10n
+part MCU  3.3V
+pin MCU.A0  KEY  analog 12bit
+
+@drive
+  time 100m
+  SW1 on 5m..20m bounce
+  SW2 on 30m..45m 80m..95m bounce
+  SW3 on 55m..70m 80m..95m bounce
+
+@show
+  slider R2 470..47k
+  slider R3 470..47k
+  wave KEY
+  zoom 25m..75m "SW2 と SW3"
+  zoom 75m..99m "2 つ一緒に"
+  at 40m
+  note "ボタンごとに抵抗が違うので、押したボタンによって KEY の電圧が変わります。MCU は、その電圧を数字で読んで、どれが押されたかを見分けます。"
+  note "数字は、何も押さないと 4095、SW1 で約 1、SW2 で約 1309、SW3 で約 2457 です。プログラムでは、ぴったりの数ではなく、間で区切って見分けます。抵抗のばらつきで少しずれるからです。"
+  note "SW2 と SW3 を一緒に押すと約 1079 で、SW2 だけの時に近い数字になります。SW1 を押している間は、ほかのボタンは見えません。いくつも同時に押すなら、端子を分けます。"
+  note "R2 と R3 を近い値にすると、2 つのボタンの区別がつきにくくなります。"
+
+@style
+  lang ja
+
+@text en
+  title Reading three buttons with a single pin
+  zoom "SW2 and SW3"
+  zoom "both at once"
+  note "Each button has a resistor of its own, so the voltage of KEY depends on which one is pressed. The MCU reads it as a number and tells the buttons apart by it."
+  note "The number is 4095 with none pressed, about 1 with SW1, 1309 with SW2 and 2457 with SW3. A program does not look for these very numbers but for ranges around them, because no resistor is exact."
+  note "SW2 and SW3 together give about 1079, close to SW2 alone. While SW1 is pressed the others cannot be seen. Buttons that are pressed at the same time need a pin each."
+  note "Bring R2 and R3 close to each other and their buttons are hard to tell apart."

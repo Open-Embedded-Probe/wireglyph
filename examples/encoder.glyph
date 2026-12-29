@@ -1,0 +1,42 @@
+title ロータリーエンコーダーの向きを読む
+power VDD 3.3
+R1   VDD A  10k
+R2   VDD B  10k
+SW1  A GND
+SW2  B GND
+C1   A GND  100n
+C2   B GND  100n
+part MCU  3.3V
+pin MCU.D2  A  input
+pin MCU.D3  B  input
+
+@drive
+  time 80m
+  SW1 on 5m..11m 17m..23m 47m..53m 59m..65m bounce
+  SW2 on 8m..14m 20m..26m 44m..50m 56m..62m bounce
+
+@show
+  slider R1 R2 1k..100k
+  slider C1 C2 10n..1u
+  toggle C1
+  toggle C2
+  wave A B
+  zoom 3m..28m "右に回す"
+  zoom 42m..67m "左に回す"
+  at 7.7m "右に回す"
+  measure falls MCU.D2 is 4
+  measure falls MCU.D3 is 4
+  note "つまみの中には接点が 2 つあり、回すと少しずれて開いたり閉じたりします。A と B のどちらが先に Low になるかで、回した向きがわかります。"
+  note "プログラムでは、A が Low に変わった時に B を読みます。B が High なら右、Low なら左です。A が Low に変わった回数が、回した量です。"
+  note "接点なので、ボタンと同じようにはね返ります。C1 と C2 がないと、1 回が何回にも数えられます。大きくし過ぎると、早く回した時に A と B のずれが消えてしまいます。"
+
+@style
+  lang ja
+
+@text en
+  title Reading which way a rotary encoder turns
+  zoom "turned right"
+  zoom "turned left"
+  note "Inside the knob are two contacts that open and close a little apart from each other as it turns. Which of A and B goes Low first tells which way it is turned."
+  note "A program reads B each time A goes Low: High means right, Low means left. How often A goes Low tells how far it is turned."
+  note "They are contacts, so they bounce as those of a button do. Without C1 and C2, one step is counted as several. If they are too large, A and B no longer follow a knob that is turned fast."

@@ -5,7 +5,7 @@ import { valueAt } from "./measure.ts";
 export { endOf, isSteady };
 
 /** What the parts are taken to be. The page says these to the reader. */
-export const MODEL = { pinOhms: 50, switchOhms: 1, /** How long the current in the winding of a motor takes to come up. */ motorLag: 2e-4, /** What there is of a crystal that is only drawn. */ crystalFarads: 5e-12, /** At what share of the current that moves it a relay lets go. */ release: 0.3, volts: 3.3, ledVolts: 2, ledAmps: 0.02, gain: 100, breaks: 40, threshold: 1.5, channelOhms: 0.1, overdrive: 2, low: 0.3, high: 0.7, zenerAmps: 5e-3,
+export const MODEL = { pinOhms: 50, switchOhms: 1, /** How long the current in the winding of a motor takes to come up. */ motorLag: 2e-4, /** What there is of a crystal that is only drawn. */ crystalFarads: 5e-12, /** At what share of the current that moves it a relay lets go. */ release: 0.3, /** Of a thyristor or a triac: the current of its gate that turns it on, the one it needs to stay on, the voltage left across it, its resistance, and what it can stand. */ fires: 5e-3, stays: 10e-3, leftVolts: 0.9, leftOhms: 0.05, most: 600, /** Of a shunt reference: its voltage, the least that is left across it, and how many amperes it takes for each volt over. */ refVolts: 2.5, refLeast: 1.9, refGain: 2, volts: 3.3, ledVolts: 2, ledAmps: 0.02, gain: 100, breaks: 40, threshold: 1.5, channelOhms: 0.1, overdrive: 2, low: 0.3, high: 0.7, zenerAmps: 5e-3,
   /** Of an op-amp: how many times it amplifies, up to what frequency it does so once, and the resistance of its output. */
   gainOp: 1e5, bandOp: 1e6, outOhms: 10, /** Of the output of a comparator that only pulls down. */ pullOhms: 50, /** Between what shares of its supply the input of a gate with hysteresis changes. */ schmitt: [0.35, 0.6], /** Of the LED in an optocoupler. */ couplerVolts: 1.2, regulatorOhms: 0.05,
   /** Of a source of voltage that does not say. */ sourceOhms: 0.01, /** The most a source of current gives. */ sourceVolts: 60, /** What a fuse takes at the current it is made for. */ fuseVolts: 0.1, /** Of a Schottky diode. */ /** Of a JFET that does not say: the voltage of its gate at which it stops, and what it carries with none. */ pinch: 2, pinchAmps: 5e-3, /** Of the first coil of a transformer that does not say, and what is lost in the second. */ coil: 10, coilOhms: 0.01, schottkyAmps: 2e-7, schottkyN: 1.04 };
@@ -91,7 +91,10 @@ export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map
   // the contacts that a coil moves
   const relays = new Map(doc.elements.flatMap((e) => (e.by && !isGone(e) ? [[e.ref, { ...e.by, on: false }] as [string, { coil: string; amps: number; on: boolean }]] : [])));
   for (const e of doc.elements) if (relays.has(e.ref)) { drives.set(e.ref, []); if (e.form === "spdt") drives.set(`${e.ref}/near`, [[0, true]]); }
-  const branches: Branch[] = doc.elements.filter((e) => !isTransistor(e) && !isChip(e) && e.kind !== "VR" && !isGone(e)).map((e) => {
+  // a thyristor is on from when its gate is given enough until its own current is as good as gone; a triac either way
+  type Latch = { /** Which way it carries a current: 0 while it is off. */ way: number; both: boolean; fires: number; stays: number; first: number };
+  const latches = new Map(doc.elements.flatMap((e): [string, Latch][] => (e.kind === "TH" && !isGone(e) ? [[e.ref, { way: 0, both: e.form === "triac", fires: values.get(e.ref) ?? e.value ?? MODEL.fires, stays: e.amps ?? MODEL.stays, first: 0 }]] : [])));
+  const branches: Branch[] = doc.elements.filter((e) => !isTransistor(e) && !isChip(e) && e.kind !== "VR" && e.kind !== "REF" && !isGone(e)).map((e) => {
     const b: Branch = { id: e.ref, a: node(e.nets[0]), b: node(e.nets[1]), el: e }, value = values.get(e.ref) ?? e.value;
     const relay = relays.get(e.ref);
     if (e.kind === "SW") return { ...b, g: (t) => ((relay ? relay.on : isOn(drives.get(e.ref), t)) ? 1 / MODEL.switchOhms : 0) };
@@ -119,6 +122,11 @@ export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map
     const [a, b] = e.nets.map(node) as [number, number], most = Math.max(1e-9, Math.abs(e.wave?.middle ?? 0) + (e.wave?.top ?? 0), e.wave ? 0 : values.get(e.ref) ?? e.value!), is = most / Math.exp(MODEL.sourceVolts / 0.1);
     branches.push({ id: `${e.ref}/a`, a, b, is, nvt: 0.1 }, { id: `${e.ref}/b`, a: b, b: a, is, nvt: 0.1 });
   }
+  for (const e of doc.elements) if (e.kind === "TH" && !isGone(e)) {
+    const [a, g, k] = e.nets.map(node) as [number, number, number], q = latches.get(e.ref)!, over = { is: 0.01 / Math.exp(MODEL.most / 2), nvt: 2 }, gate = { is: 1e-14, nvt: VT };
+    q.first = branches.length;
+    branches.push({ id: e.ref, a, b: k, g: () => (q.way ? 1 / MODEL.leftOhms : 0), volts: () => q.way * MODEL.leftVolts }, { id: `${e.ref}/g`, a: g, b: k, ...gate }, ...(q.both ? [{ id: `${e.ref}/h`, a: k, b: g, ...gate }] : []), { id: `${e.ref}/o`, a, b: k, ...over }, { id: `${e.ref}/u`, a: k, b: a, ...over });
+  }
   // a potentiometer: two resistors, neither ever quite nothing
   const turned = doc.elements.filter((e) => e.kind === "VR" && !isGone(e));
   for (const e of turned) {
@@ -142,19 +150,23 @@ export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map
     return { ref: e.ref, c, b, e: emitter, first, s: e.p ? -1 : 1 };
   });
   // a MOSFET: its channel, the diode every one has from source to drain, and the voltage it cannot stand
-  const mosfets = doc.elements.filter((e) => (e.kind === "M" || e.kind === "J") && !isGone(e)).map((e) => {
-    const [d, g, s] = [node(e.nets[0]), node(e.nets[1]), node(e.nets[2]!)], first = branches.length;
+  const mosfets = doc.elements.filter((e) => (e.kind === "M" || e.kind === "J" || e.kind === "REF") && !isGone(e)).map((e) => {
+    const [d, g, s] = [node(e.nets[0]), node(e.nets[2] ? e.nets[1] : e.nets[0]), node(endsOf(e)[1])], first = branches.length;
     const way = (a: number, b: number) => (e.p ? { a: b, b: a } : { a, b });
     if (e.kind === "J") { // what its gate has to its channel is a diode
       const vp = values.get(e.ref) ?? e.value ?? MODEL.pinch;
       branches.push({ id: `${e.ref}/gs`, ...way(g, s), is: 1e-14, nvt: VT }, { id: `${e.ref}/gd`, ...way(g, d), is: 1e-14, nvt: VT }, { id: `${e.ref}/ds`, ...way(d, s), is: 0.01 / Math.exp(MODEL.breaks / 0.1), nvt: 0.1 });
-      return { ref: e.ref, d, g, s, first, sign: e.p ? -1 : 1, vt: -vp, k: (2 * (e.amps ?? MODEL.pinchAmps)) / vp ** 2, gate: true };
+      return { ref: e.ref, d, g, s, first, sign: e.p ? -1 : 1, shunt: false, vt: -vp, k: (2 * (e.amps ?? MODEL.pinchAmps)) / vp ** 2, gate: true };
     }
     branches.push({ id: `${e.ref}/sd`, ...way(s, d), is: 1e-12, nvt: VT }, { id: `${e.ref}/ds`, ...way(d, s), is: 0.01 / Math.exp(MODEL.breaks / 0.1), nvt: 0.1 });
-    return { ref: e.ref, d, g, s, first, sign: e.p ? -1 : 1, vt: values.get(e.ref) ?? e.value ?? MODEL.threshold, k: 1 / (e.ohms || MODEL.channelOhms) / MODEL.overdrive, gate: false };
+    return { ref: e.ref, d, g, s, first, sign: e.p ? -1 : 1, shunt: e.kind === "REF", vt: values.get(e.ref) ?? e.value ?? (e.kind === "REF" ? MODEL.refVolts : MODEL.threshold), k: 1 / (e.ohms || MODEL.channelOhms) / MODEL.overdrive, gate: false };
   });
   /** The current through a channel for the voltages of its gate and drain over its source, and how it goes with each. */
   const channel = (q: (typeof mosfets)[number], vgs: number, vds: number): [i: number, gm: number, gds: number] => {
+    if (q.shunt) { // as much as holds its middle end at its voltage, for as long as there is enough across it
+      const soft = 1e-3, x = (vgs - q.vt) / soft, i = MODEL.refGain * soft * (x > 40 ? x : Math.log1p(Math.exp(x))), left = vds - MODEL.refLeast, more = Math.exp(-left / 0.05);
+      return left <= 0 ? [0, 0, 0] : [i * (1 - more), (MODEL.refGain * (1 - more)) / (1 + Math.exp(-x)), (i * more) / 0.05];
+    }
     if (vds < 0) { const [i, gm, gds] = channel(q, vgs - vds, -vds); return [-i, -gm, gm + gds]; }
     const soft = 0.04, x = (vgs - q.vt) / soft, over = x > 40 ? x * soft : soft * Math.log1p(Math.exp(x)), slope = 1 / (1 + Math.exp(-x));
     return vds < over ? [q.k * (over - vds / 2) * vds, q.k * vds * slope, q.k * (over - vds)] : [(q.k * over * over) / 2, q.k * over * slope, 0];
@@ -362,6 +374,11 @@ export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map
     });
     branches.forEach((b, k) => { if (b.motor) run.i.get(`${b.id}/made`)!.push(s.vc[k]!); });
     for (const { ref } of turned) { const [i, on] = ["a", "b"].map((k) => run.i.get(`${ref}/${k}`)!.at(-1)!) as [number, number]; run.i.get(ref)!.push(i); run.i.get(`${ref}/W`)!.push(i - on); }
+    for (const [ref, q] of latches) { // what goes over the most it can stand is its own too
+      const last = (id: string) => run.i.get(`${ref}/${id}`)!.at(-1)!, all = run.i.get(ref)!;
+      all[all.length - 1]! += last("o") - last("u");
+      run.i.get(`${ref}/B`)!.push(last("g") - (q.both ? last("h") : 0));
+    }
     for (const { ref } of zeners) { const all = run.i.get(ref)!; all[all.length - 1]! -= run.i.get(`${ref}/z`)!.at(-1)!; }
     for (const { ref } of limited) { const all = run.i.get(ref)!; all[all.length - 1]! += run.i.get(`${ref}/a`)!.at(-1)! - run.i.get(`${ref}/b`)!.at(-1)!; }
     for (const q of transistors) {
@@ -372,7 +389,7 @@ export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map
     for (const q of mosfets) {
       const now = (id: string) => run.i.get(`${q.ref}/${id}`)!.at(-1)!;
       run.i.get(q.ref)!.push(q.sign * (channel(q, q.sign * (at(q.g) - at(q.s)), q.sign * (at(q.d) - at(q.s)))[0] - now(q.gate ? "gd" : "sd") + now("ds")));
-      run.i.get(`${q.ref}/B`)!.push(q.gate ? q.sign * (now("gs") + now("gd")) : 0);
+      run.i.get(`${q.ref}/B`)?.push(q.gate ? q.sign * (now("gs") + now("gd")) : 0);
     }
     for (const q of ampsAt) { const v = at(q.out), u = at(q.u); run.i.get(q.e.ref)!.push(q.e.chip!.openDrain ? (-v * (1 - (u - q.lo) / (q.hi - q.lo))) / q.ohms : (u - v) / q.ohms); }
     for (const q of regulators) { const way = stateOf(q, at); run.i.get(q.e.ref)!.push(way ? (Math.min(q.volts, at(q.from) - q.drop) - at(q.out)) / MODEL.regulatorOhms : 0); }
@@ -388,9 +405,19 @@ export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map
   if (!state) throw new Error("no steady state was found to begin from");
   /** Those that go over with these currents in their coils, and that they do, from `t` on. */
   const coils = new Map([...relays].map(([ref, r]) => [ref, branches.findIndex((b) => b.id === r.coil)]));
-  const moved = (s: State) => [...relays].filter(([ref, r]) => { const i = Math.abs(s.il[coils.get(ref)!] ?? 0); return r.on ? i < MODEL.release * r.amps : i >= r.amps; });
-  const go = (those: ReturnType<typeof moved>, t: number) => { for (const [ref, r] of those) { r.on = !r.on; drives.get(ref)!.push([t, r.on]); drives.get(`${ref}/near`)?.push([t, !r.on]); } };
-  for (let k = 0, those = moved(state); those.length && k <= relays.size; those = moved(state), k++) { go(those, 0); state = solve(state, Infinity, 0) ?? slide(state, Infinity, 0) ?? state; }
+  /** Those thyristors that turn on or off with these voltages. */
+  const fired = (s: State, t: number) => [...latches].flatMap(([ref, q]) => {
+    const at = (k: number) => (k < n ? s.x[k]! : known(all[k]!, t)!), [main, g, h] = [0, 1, 2].map((k) => branches[q.first + k]!) as [Branch, Branch, Branch], over = (b: Branch) => b.is! * (Math.exp((at(b.a) - at(b.b)) / b.nvt!) - 1);
+    const gate = q.both ? Math.max(over(g), over(h)) : over(g), across = at(main.a) - at(main.b), i = q.way * (across - q.way * MODEL.leftVolts) / MODEL.leftOhms;
+    const way = q.way ? (i <= 0 || (i < q.stays && gate < q.fires) ? 0 : q.way) : gate >= q.fires && (q.both ? Math.abs(across) : across) > MODEL.leftVolts * 1.05 ? Math.sign(across) : 0;
+    return way === q.way ? [] : [{ q, way }];
+  });
+  const moved = (s: State, t: number): ((at: number) => void)[] => [
+    ...[...relays].filter(([ref, r]) => { const i = Math.abs(s.il[coils.get(ref)!] ?? 0); return r.on ? i < MODEL.release * r.amps : i >= r.amps; })
+      .map(([ref, r]) => (at: number) => { r.on = !r.on; drives.get(ref)!.push([at, r.on]); drives.get(`${ref}/near`)?.push([at, !r.on]); }),
+    ...fired(s, t).map(({ q, way }) => () => { q.way = way; })];
+  const go = (those: ReturnType<typeof moved>, t: number) => { for (const one of those) one(t); };
+  for (let k = 0, those = moved(state, 0); those.length && k <= relays.size + latches.size; those = moved(state, 0), k++) { go(those, 0); state = solve(state, Infinity, 0) ?? slide(state, Infinity, 0) ?? state; }
   keep(0, state, null, 0, 0);
   if (isSteady(doc)) { keep(end, state, null, 0, 0); return run; }
   const stops = [...new Set([...[...drives.values(), ...frees.values()].flat().map((c) => c[0]).filter((t) => t > 0 && t < end), ...doc.elements.flatMap((e) => (e.wave && !isGone(e) ? cornersOf(waveAt(e, values.get(e.ref) ?? e.value!), end) : [])), end])].sort((a, b) => a - b)
@@ -423,7 +450,7 @@ export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map
       if (!(one && half && two) && dt < (stop - from) * 1e-6) { one = slide(state, dt, mid, t + dt); half = one && slide(state, dt / 2, mid, t + dt / 2); two = half && slide(half, dt / 2, mid, t + dt); if (two) { over = true; off = 1; } }
       if (!over && off > 1 && dt > (stop - from) * 1e-12) { h = dt * Math.max(0.1, Number.isFinite(off) ? 0.9 / Math.sqrt(off) : 0.1); continue; }
       if (!one || !two || !half) throw new Error("the voltages did not settle: this circuit cannot be worked out");
-      const those = moved(two);
+      const those = moved(two, mid);
       if (those.length && dt > (stop - from) * 1e-7 && dt > end * 1e-9) { h = dt / 4; continue; } // up to the time it goes over
       const mix = (a: Float64Array, b: Float64Array) => a.map((v, k) => 2 * v - b[k]!);
       const next: State = { x: two.x.map((v, k) => (Math.abs(v - one.x[k]!) < 10 * tolV ? 2 * v - one.x[k]! : v)), vc: mix(two.vc, one.vc), il: mix(two.il, one.il) };
@@ -508,6 +535,7 @@ function loose(doc: Doc): string[] {
   for (const t of new Set([...[...doc.drives, ...doc.frees].flatMap((d) => changes(d).map((c) => c[0])).filter((t) => t > 0 && t < run.end), run.end])) {
     const s = t - run.end * 1e-6, on = transistors.filter((e) => {
       const [a, gate, b] = e.nets.map((n) => volts(n, s)) as [number, number, number], way = e.p ? -1 : 1;
+      if (e.kind === "TH" || e.kind === "REF") return Math.abs(at(run.i.get(e.ref)!, s)) > 1e-6;
       return e.kind === "Q" ? Math.abs(at(run.i.get(`${e.ref}/B`)!, s)) > 1e-6 : Math.max(way * (gate - a), way * (gate - b)) > opensAt(e, e.value);
     });
     for (const n of floating(doc, new Set(on))) left.add(n);

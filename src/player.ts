@@ -5,6 +5,9 @@ import { parse, slidOf } from "./parse.ts";
 import { frame, picture, type RenderOptions, symbolsOf, type Symbols } from "./render.ts";
 import { endOf, isSteady, simulate, sweep, type Run } from "./sim.ts";
 import { isEven, scaleOf, showOf, showTurn } from "./value.ts";
+import { choose, chosen } from "./choice.ts";
+import { pageStyles, THEMES, type Theme } from "./theme.ts";
+import { writtenIn } from "./written.ts";
 import { addLanguages, langFor, langOf, LANGS, WORDS, wordsOf, type Lang, type Words } from "./words.ts";
 
 const { source, options, words } = JSON.parse(document.getElementById("data")!.textContent!) as { source: string; options: RenderOptions; words: Record<Lang, Words> };
@@ -17,7 +20,7 @@ const E12 = [1, 1.2, 1.5, 1.8, 2.2, 2.7, 3.3, 3.9, 4.7, 5.6, 6.8, 8.2];
 const sch = document.getElementById("sch")!, wave = document.getElementById("wave")!, views = document.getElementById("views")!, strip = document.getElementById("strip")!, controls = document.getElementById("controls")!;
 
 /** What a reader has set: it stays when the language changes. */
-type Kept = { sliders: string[]; toggles: boolean[]; t: number; seen: Window; shape: string; along: number };
+type Kept = { sliders: string[]; toggles: boolean[]; t: number; seen: Window; along: number };
 type Shown = { point: (e: PointerEvent) => void; part: (k: number) => void; pan: (e: PointerEvent) => void; draw: () => void };
 
 function show(lang: Lang, kept?: Kept): Shown {
@@ -68,16 +71,36 @@ function show(lang: Lang, kept?: Kept): Shown {
   views.setAttribute("aria-label", L(steady ? "axis" : "look"));
   views.replaceChildren(...(!steady ? [...looks, ...by] : lines.length > 1 ? [el("span", {}, L("axis")), ...lines] : []));
   const shape = el("select", {}, new Option(L("iec"), "iec"), new Option(L("ansi"), "ansi"));
-  shape.value = symbolsOf(doc, options);
+  const themes = el("select", {}, ...THEMES.map((k) => new Option(L(k), k)));
+  // what was chosen on any page stands for this one too
+  const restyle = () => {
+    const { symbols, theme } = chosen();
+    shape.value = symbols === "iec" || symbols === "ansi" ? symbols : symbolsOf(doc, options);
+    themes.value = THEMES.find((k) => k === theme) ?? options.theme ?? doc.style.theme ?? "auto";
+    document.getElementById("look")!.textContent = pageStyles(themes.value as Theme, doc.lang, doc.langs);
+  };
+  restyle();
   const tongue = el("select", { className: "tongue" }, ...langs.map((k) => new Option(WORDS[k]!.self, k, false, k === lang)));
   const reset = el("button", { type: "button" }, L("reset")), grid = el("div", { className: "ctl" });
   const line = (name: string, input: HTMLInputElement, out: HTMLElement) => { input.setAttribute("aria-label", name); grid.append(el("span", {}, name), input, out); };
   if (!steady) line(L("time"), now, nowOut);
   for (const s of sliders) line(s.refs.join(", ") + (s.e.note ? ` ${s.e.note}` : ""), s.input, s.out);
-  controls.replaceChildren(when, grid, alerts, el("div", { className: "row" }, ...(doc.elements.some((e) => !["C", "L", "LOAD", "F", "MOT", "X"].includes(e.kind) && e.form !== "battery") ? [el("label", {}, L("symbol") + " ", shape)] : []), ...toggles.map((t) => el("label", {}, t.input, " " + L("fit", t.ref))), ...(sliders.length || toggles.length ? [reset] : []), ...(langs.length > 1 ? [el("label", {}, L("language") + " ", tongue)] : [])), el("table", {}, table), note);
+  controls.replaceChildren(when, grid, alerts, el("div", { className: "row" }, ...(doc.elements.some((e) => !["C", "L", "LOAD", "F", "MOT", "X"].includes(e.kind) && e.form !== "battery") ? [el("label", {}, L("symbol") + " ", shape)] : []), el("label", {}, L("style") + " ", themes), ...toggles.map((t) => el("label", {}, t.input, " " + L("fit", t.ref))), ...(sliders.length || toggles.length ? [reset] : []), ...(langs.length > 1 ? [el("label", {}, L("language") + " ", tongue)] : [])), el("table", {}, table), note);
 
   const ghost = el("p", { className: "ghosted" }, L(steady ? "curve" : "ghost"));
   note.append(...[...doc.show.notes, ...(readersOf(doc).length && (!steady || sliders.length) ? [L("band")] : []), ...(sliders.length || toggles.length ? [ghost] : []), joinedOf(doc, l), assumedOf(doc)].filter(Boolean).map((s) => (typeof s === "string" ? el("p", {}, s) : s)));
+
+  // how the circuit is written, in the language it is read in; it stays open when that changes
+  const box = document.getElementById("written");
+  if (box) {
+    const { circuit, rest } = writtenIn(source, lang), copy = el("button", { type: "button" }, L("copy")), both = el("div", {}, el("p", {}, L("circuitText")), el("pre", {}, circuit), ...(rest ? [el("p", {}, L("restText")), el("pre", {}, rest)] : []));
+    copy.addEventListener("click", () => {
+      const all = rest ? `${circuit}\n\n${rest}\n` : `${circuit}\n`;
+      // where a page may not do that itself, the text is at least chosen for the reader to copy
+      (navigator.clipboard ? navigator.clipboard.writeText(all) : Promise.reject()).then(() => { copy.textContent = L("copied"); setTimeout(() => { copy.textContent = L("copy"); }, 2000); }, () => getSelection()!.selectAllChildren(both));
+    });
+    box.replaceChildren(el("summary", {}, L("written")), both, copy);
+  }
 
   const values = () => new Map(sliders.flatMap((s) => s.refs.map((ref) => [ref, s.value()] as const))), gone = () => new Set(toggles.filter((t) => !t.input.checked).map((t) => t.ref));
   let run: Run, first: Run;
@@ -129,15 +152,22 @@ function show(lang: Lang, kept?: Kept): Shown {
   if (kept) {
     sliders.forEach((s, k) => { s.input.value = kept.sliders[k]!; });
     toggles.forEach((t, k) => { t.input.checked = kept.toggles[k]!; });
-    t = kept.t; seen = kept.seen; shape.value = kept.shape; along = kept.along;
+    t = kept.t; seen = kept.seen; along = kept.along;
     first = simulate(doc);
   }
   now.addEventListener("input", () => { t = seen.a + ((seen.b - seen.a) * Number(now.value)) / 1000; drawNow(); });
-  shape.addEventListener("input", drawNow);
+  shape.addEventListener("input", () => { choose({ symbols: shape.value }); drawNow(); });
+  themes.addEventListener("input", () => { choose({ theme: themes.value }); restyle(); });
   for (const s of [...sliders, ...toggles]) s.input.addEventListener("input", change);
   reset.addEventListener("click", () => { for (const s of sliders) s.input.value = String(s.start); for (const t of toggles) t.input.checked = true; change(); });
-  const state = (): Kept => ({ sliders: sliders.map((s) => s.input.value), toggles: toggles.map((t) => t.input.checked), t, seen, shape: shape.value, along });
-  tongue.addEventListener("input", () => { shown = show(tongue.value as Lang, state()); controls.querySelector<HTMLElement>(".tongue")!.focus(); });
+  const state = (): Kept => ({ sliders: sliders.map((s) => s.input.value), toggles: toggles.map((t) => t.input.checked), t, seen, along });
+  tongue.addEventListener("input", () => {
+    choose({ lang: tongue.value });
+    // a language in the address would come back with the page
+    const to = new URL(location.href);
+    if (to.searchParams.has("lang")) { to.searchParams.delete("lang"); try { history.replaceState(null, "", to); } catch { /* a page opened as a file */ } }
+    shown = show(tongue.value as Lang, state()); controls.querySelector<HTMLElement>(".tongue")!.focus();
+  });
   change();
   const at = (e: PointerEvent, box: HTMLElement, w: Window) => timeAt(e.clientX - box.getBoundingClientRect().left, box.clientWidth, w);
   return {
@@ -154,14 +184,18 @@ function show(lang: Lang, kept?: Kept): Shown {
 }
 
 const written = parse(source), langs = LANGS.filter((k) => written.langs.includes(k) || k === options.lang);
-// the language asked for when the page was made, or else what suits the reader
-const asked = langOf(new URLSearchParams(location.search).get("lang") ?? ""); // as from a page of examples
-const wanted = options.lang ?? langs.find((k) => k === asked) ?? langFor(navigator.languages, langs, written.lang);
+// the language in the address, the one chosen on any page, the one asked for when the page was made, or else what suits the reader
+const asked = langOf(new URLSearchParams(location.search).get("lang") ?? "");
+const wanted = [asked, chosen().lang].map((t) => langs.find((k) => k === t)).find(Boolean) ?? options.lang ?? langFor(navigator.languages, langs, written.lang);
 let shown = show(wanted);
 wave.addEventListener("pointermove", (e) => shown.point(e));
 wave.addEventListener("pointerdown", (e) => { const tab = (e.target as Element).closest<SVGElement>(".name"); if (tab) shown.part(Number(tab.dataset.part)); else shown.point(e); });
 // the whole in little: the part that is seen goes where it is pressed or dragged
 strip.addEventListener("pointerdown", (e) => { strip.setPointerCapture(e.pointerId); shown.pan(e); });
 strip.addEventListener("pointermove", (e) => { if (e.buttons) shown.pan(e); });
+// come back to, a page may have been left before something else was chosen on another
+let left = "";
+addEventListener("pagehide", () => { left = JSON.stringify(chosen()); });
+addEventListener("pageshow", (e) => { if (e.persisted && JSON.stringify(chosen()) !== left) location.reload(); });
 let width = wave.clientWidth;
 new ResizeObserver(() => { if (wave.clientWidth !== width) { width = wave.clientWidth; shown.draw(); } }).observe(wave);

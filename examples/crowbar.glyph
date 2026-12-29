@@ -1,0 +1,30 @@
+title 電圧が上がりすぎたら短絡して守る
+V1    IN  GND  4V..8V 5Hz triangle 1  "壊れかけの電源"
+F1    IN  VCC  1A
+SCR1  VCC G    GND  5mA
+D1    G   VCC  5.6V
+R1    G   GND  100
+LOAD1 VCC GND  100mA 5V  max 7V
+
+@drive
+  time 100m
+
+@show
+  slider D1 4.3V..7.5V
+  toggle SCR1
+  wave IN VCC F1
+  at 20m
+  measure high VCC max 7
+  note "VCC が D1 の電圧を超えると、D1 を通った電流が SCR1 のゲートに入ります。SCR1 はオンになると、VCC を 1 V ほどまで引き下げ、LOAD1 を守ります。"
+  note "SCR1 は一度オンになると、電流がなくなるまで戻りません。大きな電流が流れ続けるので、実物ではヒューズ F1 が切れて、電源が離れます。ここでは切れる所までは計算せず、赤い印だけを付けます。"
+  note "SCR1 を外すと、LOAD1 にそのままの電圧がかかります。"
+
+@style
+  lang ja
+
+@text en
+  title Shorting the supply when its voltage gets too high
+  V1 "a supply about to fail"
+  note "Where VCC goes over the voltage of D1, a current goes through D1 into the gate of SCR1. That turns on, pulls VCC down to about 1 V and saves LOAD1."
+  note "Once on, SCR1 stays so until its current is gone. The current is large and goes on, so in a real circuit the fuse F1 blows and cuts the supply off. That is not worked out here: F1 only gets its red mark."
+  note "Without SCR1, LOAD1 gets all of the voltage."

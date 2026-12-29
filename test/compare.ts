@@ -98,6 +98,13 @@ function netlist(doc: Doc, values: Map<string, number>, out: Set<string>, gently
       case "LED": lines.push(`Vl${k} ${a} b${k} ${(v ?? MODEL.ledVolts) - 1.2}`, `D${k} b${k} ${q} DM${k}`); models.push(`.model DM${k} D(IS=${(e.amps ?? MODEL.ledAmps) / Math.exp(1.2 / (2 * VT))} N=2 RS=0)`); break;
       case "Q": lines.push(`Q${k} ${a} ${q} ${s} QM${k}`); models.push(`.model QM${k} ${e.p ? "PNP" : "NPN"}(IS=1e-14 BF=${v ?? MODEL.gain} BR=5)`); gives(); break;
       case "J": { const vp = v ?? MODEL.pinch; lines.push(`J${k} ${a} ${q} ${s} JM${k}`); models.push(`.model JM${k} ${e.p ? "PJF" : "NJF"}(VTO=${-vp} BETA=${(e.amps ?? MODEL.pinchAmps) / vp ** 2} LAMBDA=0 IS=1e-14 CGS=0 CGD=0)`); gives(); break; }
+      case "TH": { // a switch that turns on where the gate has enough, and off where its own current is as good as gone
+        const both = e.form === "triac", way = (x: string) => (both ? `abs(${x})` : x);
+        lines.push(`Vj${k} ${q} g${k} 0`, `D${k} g${k} ${s} DG`, ...(both ? [`De${k} ${s} g${k} DG`] : []), `S${k} ${a} m${k} c${k} 0 SW${k}`, both ? `Bm${k} m${k} ${s} V=${MODEL.leftVolts}*tanh(i(Vi${k})/1e-4)` : `Vm${k} m${k} ${s} ${MODEL.leftVolts}`);
+        lines.push(`Rc${k} t${k} c${k} 1`, `Cc${k} c${k} 0 ${end * 1e-6}`, `Bc${k} t${k} 0 V=(${way(`i(Vj${k})`)}>${v ?? MODEL.fires}) && (${way(`v(${a},${s})`)}>${MODEL.leftVolts}) ? 1 : (${way(`i(Vi${k})`)}>${e.amps ?? MODEL.stays} ? 0 : -1)`);
+        models.push(".model DG D(IS=1e-14 N=1)", `.model SW${k} SW(VT=0 VH=0.5 RON=${MODEL.leftOhms} ROFF=1e12)`); asked.push([`${e.ref}/B`, `i(Vj${k})`, false]); break;
+      }
+      case "REF": lines.push(`B${k} ${a} ${s ?? q} I=${MODEL.refGain}*0.001*ln(1+exp(min((v(${s ? q : a},${s ?? q})-${v ?? MODEL.refVolts})/0.001,500)))*(v(${a},${s ?? q})>${MODEL.refLeast} ? 1-exp(-(v(${a},${s ?? q})-${MODEL.refLeast})/0.05) : 0)`, `D${k} ${s ?? q} ${a} DB`); break;
       case "M":
         lines.push(`M${k} ${a} ${q} ${s} ${s} MM${k} W=100u L=100u`, e.p ? `D${k} ${a} ${s} DB` : `D${k} ${s} ${a} DB`);
         models.push(`.model MM${k} ${e.p ? "PMOS" : "NMOS"}(LEVEL=1 VTO=${sign * (v ?? MODEL.threshold)} KP=${1 / (e.ohms || MODEL.channelOhms) / MODEL.overdrive} GAMMA=0 LAMBDA=0 IS=1e-30)`);

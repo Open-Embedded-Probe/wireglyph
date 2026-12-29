@@ -3,8 +3,8 @@ import { THEMES, type Theme } from "./theme.ts";
 import { LUX, parseValue, UNIT } from "./value.ts";
 import { langOf, LANGS, placesIn, WORDS, type Key, type Lang, type Words as Fixed } from "./words.ts";
 
-/** LOAD: something that takes a current, whatever is in it. OP, GATE, REG and PC are chips: OP an op-amp or a comparator, GATE a logic gate, REG a regulator, PC an optocoupler. V a source of voltage and I one of current, NTC a thermistor, LDR a resistor that goes by the light on it, F a fuse, J a JFET. T, a transformer, is drawn as a chip too. */
-export type Kind = "R" | "C" | "L" | "D" | "LED" | "SW" | "Q" | "M" | "LOAD" | "VR" | "OP" | "GATE" | "REG" | "PC" | "V" | "I" | "NTC" | "LDR" | "F" | "J" | "T" | "MOT" | "X";
+/** LOAD: something that takes a current, whatever is in it. OP, GATE, REG and PC are chips: OP an op-amp or a comparator, GATE a logic gate, REG a regulator, PC an optocoupler. V a source of voltage and I one of current, NTC a thermistor, LDR a resistor that goes by the light on it, F a fuse, J a JFET. T, a transformer, is drawn as a chip too. TH a thyristor or a triac, REF what holds the voltage of its middle end by the current it takes, such as a TL431: both are drawn as transistors are. */
+export type Kind = "R" | "C" | "L" | "D" | "LED" | "SW" | "Q" | "M" | "LOAD" | "VR" | "OP" | "GATE" | "REG" | "PC" | "V" | "I" | "NTC" | "LDR" | "F" | "J" | "T" | "MOT" | "X" | "TH" | "REF";
 /** What a chip is beside its nets. Those are, of an op-amp or a comparator: output, + input, - input; of a gate: output, inputs; of a regulator: output, input, ground; of an optocoupler: anode, cathode, collector, emitter; of a transformer: the ends of one coil, then those of the other, the first of each going the same way.
  *  `form`: what its name begins with, such as NAND. `high`, `low`: what its output goes between, its supply where that is null. `top`: the most its output comes to, where that is less. `drop`: by how much the input of a regulator has to be over its output. `coil`: the inductance of the first coil of a transformer. */
 export type Chip = { form: string; high: number | null; low: number; top: number | null; drop: number; openDrain: boolean; schmitt: boolean; coil?: number };
@@ -24,9 +24,9 @@ export type PinLimits = Limits & { high?: number; low?: number };
 export type Part = { volts: number | null; max: PinLimits; line: number };
 /** What a source gives as time goes on: a sine wave `top` over and under its `middle`, or one of another shape. `duty`: for what share of the time a square one is at its top. */
 export type Wave = { middle: number; top: number; hz: number; shape?: "square" | "triangle"; duty?: number };
-/** `form`: a kind of its kind, which looks different or behaves so: a Schottky diode, a capacitor with a + end, a battery. `turn`: "Hz" where a slider changes how often a wave goes round, not how high, "%" where it changes the `duty` of a square one. `by`: the coil that moves this contact, and from what current on. `start`: about how long a motor takes to come up to speed. `beta`: how steeply a thermistor goes with the temperature, in K. */
-export type Element = { ref: string; kind: Kind; nets: [string, string, ...string[]]; value: number | null; ohms: number | null; amps: number | null; volts: number | null; max: Limits; assumed: boolean; p: boolean; form?: "schottky" | "polar" | "battery" | "spdt" | "relay" | "lamp" | "buzzer" | "speaker"; start?: number; by?: { coil: string; amps: number }; wave?: Wave; turn?: "Hz" | "%"; beta?: number; chip?: Chip; /** Set by the layout alone. */ block?: Block; note: string; line: number };
-export const isTransistor = (e: Element): boolean => e.kind === "Q" || e.kind === "M" || e.kind === "J";
+/** `form`: a kind of its kind, which looks different or behaves so: a Schottky diode, a capacitor with a + end, a battery. `turn`: "Hz" where a slider changes how often a wave goes round, not how high, "%" where it changes the `duty` of a square one, "s" where it changes when a pin goes on. `by`: the coil that moves this contact, and from what current on. `start`: about how long a motor takes to come up to speed. `beta`: how steeply a thermistor goes with the temperature, in K. */
+export type Element = { ref: string; kind: Kind; nets: [string, string, ...string[]]; value: number | null; ohms: number | null; amps: number | null; volts: number | null; max: Limits; assumed: boolean; p: boolean; form?: "schottky" | "polar" | "battery" | "spdt" | "relay" | "lamp" | "buzzer" | "speaker" | "scr" | "triac"; start?: number; by?: { coil: string; amps: number }; wave?: Wave; turn?: "Hz" | "%" | "s"; beta?: number; chip?: Chip; /** Set by the layout alone. */ block?: Block; note: string; line: number };
+export const isTransistor = (e: Element): boolean => e.kind === "Q" || e.kind === "M" || e.kind === "J" || e.kind === "TH" || (e.kind === "REF" && e.nets.length > 2);
 /** What is drawn at the foot of the circuit: ground, or a supply under it. */
 export const isLow = (doc: Doc, net: string): boolean => net === GND || (doc.power.get(net) ?? 0) < 0;
 /** It is drawn as a box with a word in it. */
@@ -41,7 +41,7 @@ export type Hint = { target: string; label: boolean; side?: "left" | "right"; sh
 /** When something is on: a switch closed, an open drain pulling, an output or a port High. */
 export type Drive = { target: string; on: [number, number][]; bounce: boolean; line: number; /** Where it is one time over and over: how often. */ every?: { period: number; times: number } };
 export type Measure = { what: "rise" | "low" | "high" | "swing" | "falls" | "settle" | "current"; of: string; from?: string; /** The time it is looked at in. */ within?: { from: number; to: number }; limit?: { kind: "max" | "min" | "is"; value: number }; caption: string; line: number };
-export type Show = { sliders: { refs: string[]; from: number; to: number; line: number }[]; toggles: { ref: string; line: number }[]; waves: { name: string; line: number }[]; zooms: { name: string; from: number; to: number; line: number }[]; measures: Measure[]; notes: string[]; /** The time a page opens at and a still picture shows, and the zoom. */ at: { t: number; name?: string; zoom?: number; line: number } | null };
+export type Show = { /** `late`: it changes when a pin goes on, and not for how long. */ sliders: { refs: string[]; from: number; to: number; late?: true; line: number }[]; toggles: { ref: string; line: number }[]; waves: { name: string; line: number }[]; zooms: { name: string; from: number; to: number; line: number }[]; measures: Measure[]; notes: string[]; /** The time a page opens at and a still picture shows, and the zoom. */ at: { t: number; name?: string; zoom?: number; line: number } | null };
 export type Diagnostic = { line: number; severity: "error" | "warning"; message: string };
 export type Doc = {
   title: string;
@@ -69,8 +69,8 @@ export type Doc = {
 };
 
 export const GND = "GND";
-const PREFIX = { LOAD: "LOAD", LAMP: "LOAD", BZ: "LOAD", MOT: "MOT", SPK: "R", X: "X", LED: "LED", SW: "SW", SPDT: "VR", VR: "VR", R: "R", C: "C", L: "L", D: "D", Q: "Q", M: "M", OP: "OP", CMP: "OP", NOT: "GATE", BUF: "GATE", AND: "GATE", OR: "GATE", NAND: "GATE", NOR: "GATE", XOR: "GATE", XNOR: "GATE", REG: "REG", PC: "PC", V: "V", BAT: "V", I: "I", NTC: "NTC", LDR: "LDR", F: "F", J: "J", T: "T" } as const satisfies Record<string, Kind>;
-const LOOKS = { LAMP: "lamp", BZ: "buzzer", SPK: "speaker" } as const;
+const PREFIX = { LOAD: "LOAD", LAMP: "LOAD", BZ: "LOAD", MOT: "MOT", SCR: "TH", TRIAC: "TH", REF: "REF", SPK: "R", X: "X", LED: "LED", SW: "SW", SPDT: "VR", VR: "VR", R: "R", C: "C", L: "L", D: "D", Q: "Q", M: "M", OP: "OP", CMP: "OP", NOT: "GATE", BUF: "GATE", AND: "GATE", OR: "GATE", NAND: "GATE", NOR: "GATE", XOR: "GATE", XNOR: "GATE", REG: "REG", PC: "PC", V: "V", BAT: "V", I: "I", NTC: "NTC", LDR: "LDR", F: "F", J: "J", T: "T" } as const satisfies Record<string, Kind>;
+const LOOKS = { LAMP: "lamp", BZ: "buzzer", SPK: "speaker", SCR: "scr", TRIAC: "triac" } as const;
 const PINS: PinKind[] = ["open-drain", "output", "input", "analog", "power"];
 /** How long a motor takes to come up to speed where it does not say. */
 const RUN_UP = 50e-3;
@@ -238,7 +238,8 @@ export function parse(source: string, lang?: Lang): Doc {
         if (chip) { names.set(head, line); doc.elements.push(chip); }
         return;
       }
-      const count = ["Q", "M", "J", "VR"].includes(kind) ? 3 : 2, a = net(w[1]), b = net(w[2]), more = count === 3 ? [net(w[3])] : [];
+      const known = (n: string | undefined) => n !== undefined && !/^[\d.]+m?V?$|^(max|assumed|".*)$/.test(n); // a shunt reference with its middle end left out has that at its first
+      const count = ["Q", "M", "J", "VR", "TH"].includes(kind) || (kind === "REF" && (known(w[3]) || w[3] === "0")) ? 3 : 2, a = net(w[1]), b = net(w[2]), more = count === 3 ? [net(w[3])] : [];
       if (!a || !b || more.includes(null)) return;
       const nets = [a, b, ...(more as string[])] as Element["nets"], twice = nets.find((x, i) => nets.indexOf(x) !== i && !(count === 3 && a !== nets[2])); // a base, a gate or a wiper may be joined to another end
       if (twice) return error(`${count === 2 ? "both" : "two"} ends of ${head} are on ${twice}`);
@@ -314,6 +315,11 @@ export function parse(source: string, lang?: Lang): Doc {
         const at = values.findIndex((t) => /A$/.test(t));
         if (at >= 0) { amps = parseValue(values.splice(at, 1)[0]!, "A"); if (!amps) return error(`${head} may say what it carries with its gate at its source, such as 5mA`); }
         if (values[0]) { value = parseValue(values.shift()!.replace(/^-/, ""), "V"); if (!value) return error(`${head} may say at what voltage of its gate it stops, such as -2V`); }
+      }
+      if (kind === "REF" && nets[1] === nets[0]) nets.splice(1, 1);
+      if (kind === "TH" && values.length === 2) { // and the current it takes to stay on
+        amps = /A$/.test(values[1]!) ? parseValue(values.pop()!, "A") : null;
+        if (!amps) return error(`${head} may say what its gate takes to turn it on and what it needs to stay on, such as 5mA 10mA`);
       }
       if (kind === "LED" && values.length === 2) {
         amps = parseValue(values[1]!, "A");
@@ -438,6 +444,8 @@ function readShow(doc: Doc, line: number, w: string[], notes: string[], say: Say
     // for what share of its time a pin that goes on and off over and over is on
     const share = /%$/.test(w.at(-1)!) && range(w.at(-1)!, "%"), pulsed = w.slice(1, -1);
     if (share && share[1] <= 100 && pulsed.some((n) => n.includes("."))) { show.sliders.push({ refs: pulsed, from: share[0], to: share[1], line }); return; }
+    const when = pulsed.some((n) => n.includes(".")) && range(w.at(-1)!, "s");
+    if (when) { show.sliders.push({ refs: pulsed, from: when[0], to: when[1], late: true, line }); return; }
     const refs = w.slice(1, -1), of = refs.map((n) => doc.elements.find((e) => e.ref === n)), kind = of[0]?.kind, waves = of.every((e) => e?.wave) && /Hz$/.test(w.at(-1)!) && range(w.at(-1)!, "Hz");
     if (waves && waves[0] > 0 && of.every((e) => !show.sliders.some((s) => s.refs.includes(e!.ref)))) {
       for (const e of of) { e!.turn = "Hz"; e!.value = e!.wave!.hz; }
@@ -464,12 +472,14 @@ function readShow(doc: Doc, line: number, w: string[], notes: string[], say: Say
   }
   say("warning", 'a line here is slider NAME ... FROM..TO, toggle NAME, wave NAME ..., zoom FROM..TO "NAME", at TIME ["ZOOM"], note "TEXT", or measure rise|low|high|falls|current NAME, swing NET [FROM..TO], settle NAME PART.PIN, with max, min or is VALUE: passed over');
 }
-/** What a slider changes: an element, or for what share of the time a pin is on. */
-export const slidOf = (doc: Doc, ref: string): Element => doc.elements.find((e) => e.ref === ref) ?? { ref, kind: "SW", nets: ["", ""], value: dutyOf(doc.drives.find((d) => d.target === ref)!), ohms: null, amps: null, volts: null, max: {}, assumed: false, p: false, turn: "%", note: doc.pins.find((p) => `${p.part}.${p.name}` === ref)?.note ?? "", line: 0 };
+/** What a slider changes: an element, or for what share of the time a pin is on, or when it goes on. */
+export const slidOf = (doc: Doc, ref: string): Element => doc.elements.find((e) => e.ref === ref) ?? { ref, kind: "SW", nets: ["", ""], value: (isLate(doc, ref) ? (d: Drive) => d.on[0]![0] : dutyOf)(doc.drives.find((d) => d.target === ref)!), ohms: null, amps: null, volts: null, max: {}, assumed: false, p: false, turn: isLate(doc, ref) ? "s" : "%", note: doc.pins.find((p) => `${p.part}.${p.name}` === ref)?.note ?? "", line: 0 };
+const isLate = (doc: Doc, ref: string): boolean => doc.show.sliders.some((s) => s.late && s.refs.includes(ref));
 const dutyOf = ({ on, every }: Drive): number => Number((((on[0]![1] - on[0]![0]) / every!.period) * 100).toPrecision(6));
 /** What is driven, with those that a slider changes as it has them. */
 export const drivesAt = (doc: Doc, values: ReadonlyMap<string, number>): Drive[] => doc.drives.map((d) => {
   const share = d.every && values.get(d.target);
+  if (share !== undefined && isLate(doc, d.target)) return { ...d, on: d.on.map(([a, b]) => [a - d.on[0]![0] + share, b - d.on[0]![0] + share]) };
   return share === undefined || share === dutyOf(d) ? d : { ...d, on: d.on.map(([from]) => [from, from + (d.every!.period * share) / 100]) };
 });
 /** One whose kind word says which way its current goes. */

@@ -25,10 +25,10 @@ for (const file of ["README.md", "README.ja.md"]) {
   test(`${file}: every line of its tables is understood`, () => {
     const end = "\n## ", connections = text.match(/^## .*/gm)![2]!;
     const elements = lines(`${connections}\n`, "\n### ").filter((l) => /^[A-Z]+1 |^p|^t/.test(l));
-    assert.equal(elements.length, 36);
+    assert.equal(elements.length, 38);
     for (const l of elements) assert.deepEqual(parse(l.startsWith("part") ? `${l}\npin MCU.IN A input` : l.includes(" by L1") ? `${l}\nL1 C D 1m` : l).diagnostics, [], l);
     const drives = lines("`@drive`\n", end), shows = lines("`@show`\n", end);
-    assert.deepEqual([drives.length, shows.length], [6, 14]);
+    assert.deepEqual([drives.length, shows.length], [6, 15]);
     for (const l of drives) assert.deepEqual(parse(`${BASE}@drive\n${l}`).diagnostics, [], l);
     const zooms = '@show\nzoom 20m..30m "離した所"\nzoom 20m..30m "let go"\n';
     for (const l of shows) assert.deepEqual(parse(`${BASE}port OUT\npin MCU.PWM OUT output\n@drive\ntime 60m\nMCU.PWM on 0..1m every 2m times 10\nSW1 on 5m..25m\n${zooms}${l}`).diagnostics, [], l);

@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="809" height="337" viewBox="-198 61 809 337" role="img" lang="ja">
+<title>交流のランプの明るさを変える</title>
+<desc>V1 ±34 V 50 Hz 交流 24 V: L - GND; LAMP1 500 mA (24 V): L - T; TRIAC1 Igt 5 mA (10 mA): T - G - GND; R1 220 Ω: OUT - G; MCU.OUT (output): OUT</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env{stroke:#6a7280}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env{stroke:#93a0b3}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="-198" y="61" width="809" height="337"/>
+<linearGradient id="MCU-fill" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="MCU-line" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M-170 110H-8A8 8 0 0 1 0 118V242A8 8 0 0 1 -8 250H-170" fill="url(#MCU-fill)" stroke="url(#MCU-line)" stroke-width="1.5"/>
+<g id="MCU"><title>MCU</title>
+  <g id="MCU.OUT"><title>MCU.OUT</title>
+  <path class="w" d="M0 180H-58"/>
+  <path class="s" d="M-84 165V195L-58 180Z"/>
+  <path class="a" d="M-84 180H-136"/>
+</g>
+  <text x="-14" y="135" text-anchor="end"><tspan class="id">MCU</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+  <text class="n" x="-14" y="152" text-anchor="end">端子 最大 25 mA</text>
+  <text class="pin" x="-10" y="171" text-anchor="end">OUT</text>
+</g>
+<g id="net-OUT"><title>OUT</title>
+  <path class="w" d="M0 180H70"/>
+</g>
+<g id="net-T"><title>T</title>
+  <path class="w" d="M260 110V150M260 110H450"/>
+  <path class="w" d="M450 110V170"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M260 210V270"/>
+  <path class="w" d="M450 320V360"/>
+</g>
+<g id="net-L"><title>L</title>
+  <path class="w" d="M450 230V245"/>
+  <path class="w" d="M450 245V260"/>
+</g>
+<g id="net-G"><title>G</title>
+  <path class="w" d="M130 180H230"/>
+</g>
+<path class="s" d="M249 270H271M253 275H267M257 280H263"/>
+<path class="s" d="M439 360H461M443 365H457M447 370H453"/>
+<g id="R1"><title>R1</title>
+  <g transform="translate(100 180) rotate(-90)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text x="100" y="160" text-anchor="middle"><tspan class="id">R1</tspan><tspan class="v" dx="6">220 Ω</tspan></text>
+</g>
+<g id="TRIAC1"><title>TRIAC1</title>
+  <g transform="translate(260 180)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="w" d="M-30 0H-23L-12 9"/><path class="s" d="M-12 -9H12M-12 9H12M-12 -9L-6 9L0 -9M0 9L6 -9L12 9"/></g>
+  <text class="id" x="282" y="176" text-anchor="start">TRIAC1</text>
+  <text class="v" x="282" y="195" text-anchor="start">Igt 5 mA (10 mA)</text>
+</g>
+<g id="LAMP1"><title>LAMP1</title>
+  <g transform="translate(450 200) scale(1 -1)"><path class="w" d="M0 -30V-13M0 13V30"/><circle class="s" cy="0" r="13"/><path class="s" d="M-9.2 -9.2L9.2 9.2M-9.2 9.2L9.2 -9.2"/></g>
+  <text class="id" x="470" y="196" text-anchor="start">LAMP1</text>
+  <text class="v" x="470" y="215" text-anchor="start">500 mA (24 V)</text>
+</g>
+<g id="V1"><title>V1</title>
+  <g transform="translate(450 290)"><path class="w" d="M0 -30V-13M0 13V30"/><circle class="s" cy="0" r="13"/><path class="s" d="M-8 0C-8 -7 0 -7 0 0S8 7 8 0"/><path class="s" d="M5 -21H12M8.5 -24.5V-17.5"/></g>
+  <text class="id" x="470" y="286" text-anchor="start">V1</text>
+  <text class="v" x="470" y="305" text-anchor="start">±34 V 50 Hz</text>
+  <text class="n" x="470" y="324" text-anchor="start">交流 24 V</text>
+</g>
+<text class="net" x="35" y="171" text-anchor="middle">OUT</text>
+<text class="net" x="460" y="250" text-anchor="start">L</text>
+<text class="net" x="355" y="101" text-anchor="middle">T</text>
+<text class="net" x="180" y="171" text-anchor="middle">G</text>
+</svg>

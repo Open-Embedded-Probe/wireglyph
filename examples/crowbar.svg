@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="726" height="348" viewBox="-58 50 726 348" role="img" lang="ja">
+<title>電圧が上がりすぎたら短絡して守る</title>
+<desc>V1 4 V–8 V 5 Hz 壊れかけの電源: IN - GND; F1 1 A: IN - VCC; SCR1 Igt 5 mA: VCC - G - GND; D1 Vz 5.6 V: G - VCC; R1 100 Ω: G - GND; LOAD1 100 mA (5 V) 最大 7 V: VCC - GND</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env{stroke:#6a7280}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env{stroke:#93a0b3}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="-58" y="50" width="726" height="348"/>
+<g id="net-VCC"><title>VCC</title>
+  <path class="w" d="M110 110V150M390 110H470M110 110H390"/>
+  <path class="w" d="M230 110V170"/>
+  <path class="w" d="M390 110V170"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M110 210V270"/>
+  <path class="w" d="M230 320V360"/>
+  <path class="w" d="M390 230V270"/>
+  <path class="w" d="M0 255V270"/>
+</g>
+<g id="net-IN"><title>IN</title>
+  <path class="w" d="M230 230V245"/>
+  <path class="w" d="M230 245V260"/>
+</g>
+<g id="net-G"><title>G</title>
+  <path class="w" d="M530 110H640M0 180H80"/>
+  <path class="w" d="M0 180V195"/>
+</g>
+<path class="s" d="M99 270H121M103 275H117M107 280H113"/>
+<path class="s" d="M219 360H241M223 365H237M227 370H233"/>
+<path class="s" d="M379 270H401M383 275H397M387 280H393"/>
+<path class="s" d="M-11 270H11M-7 275H7M-3 280H3"/>
+<g id="SCR1"><title>SCR1</title>
+  <g transform="translate(110 180)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="w" d="M-30 0H-21L-10 9"/><path class="s" d="M-10 -9H10L0 9ZM-10 9H10"/></g>
+  <text class="id" x="126" y="176" text-anchor="start">SCR1</text>
+  <text class="v" x="126" y="195" text-anchor="start">Igt 5 mA</text>
+</g>
+<g id="F1"><title>F1</title>
+  <g transform="translate(230 200) scale(1 -1)"><path class="w" d="M0 -30V30"/><path class="s" d="M-7 -20H7V20H-7Z"/></g>
+  <text class="id" x="250" y="196" text-anchor="start">F1</text>
+  <text class="v" x="250" y="215" text-anchor="start">1 A</text>
+</g>
+<g id="V1"><title>V1</title>
+  <g transform="translate(230 290)"><path class="w" d="M0 -30V-13M0 13V30"/><circle class="s" cy="0" r="13"/><path class="s" d="M-8 0L-4 -5L4 5L8 0"/><path class="s" d="M5 -21H12M8.5 -24.5V-17.5"/></g>
+  <text class="id" x="250" y="286" text-anchor="start">V1</text>
+  <text class="v" x="250" y="305" text-anchor="start">4 V–8 V 5 Hz</text>
+  <text class="n" x="250" y="324" text-anchor="start">壊れかけの電源</text>
+</g>
+<g id="LOAD1"><title>LOAD1</title>
+  <g transform="translate(390 200)"><path class="w" d="M0 -30V-16M0 16V30"/><path class="s load" d="M-25 -16H25V16H-25Z"/></g>
+  <text class="n" x="390" y="204.5" text-anchor="middle">負荷</text>
+  <text class="id" x="422" y="196" text-anchor="start">LOAD1</text>
+  <text class="v" x="422" y="215" text-anchor="start">100 mA (5 V)</text>
+  <text class="n" x="422" y="234" text-anchor="start">最大 7 V</text>
+</g>
+<g id="D1"><title>D1</title>
+  <g transform="translate(500 110) rotate(-90) scale(1 -1)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-11 9H11V3"/><path class="w" d="M0 -9V9"/></g>
+  <text x="500" y="90" text-anchor="middle"><tspan class="id">D1</tspan><tspan class="v" dx="6">Vz 5.6 V</tspan></text>
+</g>
+<g id="R1"><title>R1</title>
+  <g transform="translate(0 225)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="20" y="221" text-anchor="start">R1</text>
+  <text class="v" x="20" y="240" text-anchor="start">100 Ω</text>
+</g>
+<circle class="dot" cx="230" cy="110" r="3.6"/>
+<circle class="dot" cx="390" cy="110" r="3.6"/>
+<circle class="port" cx="640" cy="110" r="4"/>
+<text class="net" x="240" y="250" text-anchor="start">IN</text>
+<text class="net" x="430" y="101" text-anchor="middle">VCC</text>
+<text class="net" x="585" y="101" text-anchor="middle">G</text>
+<text class="net" x="40" y="171" text-anchor="middle">G</text>
+</svg>

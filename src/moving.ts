@@ -106,7 +106,7 @@ export function momentOf(doc: Doc, l: Layout, run: Run, t: number, values: Reado
   }
   const most = Math.max(0, ...peaks.values()), quiet = (id: string) => Math.max((peaks.get(id) ?? most) * 0.02, most * 1e-4, 5e-9);
   const unit = most >= 1e-4 ? { by: 1e3, name: "mA" } : { by: 1e6, name: "µA" };
-  const ampText = (i: number, flows: boolean) => i > 100 ? "> 100 A" : flows && unit.by === 1e3 && i < 9.95e-6 ? `${fixed(i * 1e6, 1)} µA` : `${flows ? fixed(i * unit.by, i * unit.by < 10 ? 2 : 1) : L("none")} ${unit.name}`;
+  const ampText = (i: number, flows: boolean) => i > 100 ? "> 100 A" : i >= 9.9995 ? `${fixed(i, 1)} A` : flows && unit.by === 1e3 && i < 9.95e-6 ? `${fixed(i * 1e6, 1)} µA` : `${flows ? fixed(i * unit.by, i * unit.by < 10 ? 2 : 1) : L("none")} ${unit.name}`;
   const amps = (id: string) => valueAt(run, run.i.get(id)!, t), flows = (i: number, id: string) => Math.abs(i) > quiet(id);
   const broken = new Set(overs(doc, run).filter((o) => o.from <= t).map((o) => o.id)), marks: string[] = [];
   const valueAtNet = (net: string) => (net === GND ? 0 : valueAt(run, run.v.get(net)!, t));
@@ -146,10 +146,11 @@ export function momentOf(doc: Doc, l: Layout, run: Run, t: number, values: Reado
       const y = (k: number) => p.y + (p.flip ? -k : k), x = (k: number) => p.x + (p.mirror ? k : -k), [from, , to] = p.el.nets as [string, string, string];
       // a MOSFET's channel goes by the end that is nearer to being on; against its arrow a current also gets through the diode in it
       const way = p.el.p ? -1 : 1, over = Math.max(way * (at(p.el.nets[1]) - at(from)), way * (at(p.el.nets[1]) - at(to)));
-      const driven = p.el.kind === "Q" ? flows(b, p.el.ref + "/B") : over > opensAt(p.el, values.get(p.el.ref) ?? p.el.value) - 0.1;
+      const plain = p.el.kind === "TH" || p.el.kind === "REF"; // its current goes straight down
+      const driven = plain ? flows(c, p.el.ref) : p.el.kind === "Q" ? flows(b, p.el.ref + "/B") : over > opensAt(p.el, values.get(p.el.ref) ?? p.el.value) - 0.1;
       const across = Math.abs(at(from) - at(to)), on = flows(c, p.el.ref) || (driven && across < 0.5);
       const diode = p.el.kind === "M" && !driven && c * way < 0, breaks = !driven && across > MODEL.breaks - 2;
-      live.push(text({ ...p.state!, text: !on ? L("off") : diode ? L("diode") : breaks ? L("over") : across < 0.5 ? L("on") : L("partly") }));
+      live.push(text({ ...p.state!, text: !on ? L("off") : p.el.kind === "TH" ? L("on") : diode ? L("diode") : breaks ? L("over") : across < 0.5 ? L("on") : L("partly") }));
       if (!on || diode) offs.add(p.el.ref);
       if (!p.vertical) {
         const side = p.flip ? 1 : -1; // of its drain
@@ -158,8 +159,8 @@ export function momentOf(doc: Doc, l: Layout, run: Run, t: number, values: Reado
         continue;
       }
       into(p.el.nets[0], p.x, -c, p.el.ref); into(p.el.nets[1], x(30), -b, p.el.ref + "/B", p.y); into(p.el.nets[2]!, p.x, c + b, p.el.ref);
-      if (flows(b, p.el.ref + "/B")) paths.push(flow(`M${x(30)} ${p.y}H${x(12)}`));
-      if (flows(c, p.el.ref)) paths.push(flow(p.el.kind === "Q" ? `M${p.x} ${p.span[0]}V${y(-18)}L${x(12)} ${y(-7)}V${y(7)}L${p.x} ${y(18)}V${p.span[1]}` : `M${p.x} ${p.span[0]}V${y(-11)}H${x(10)}V${y(11)}H${p.x}V${p.span[1]}`), head(p.x, p.arrow, 0, Math.sign(c) * (p.flip ? -1 : 1)));
+      if (flows(b, p.el.ref + "/B")) paths.push(flow(p.el.kind === "TH" ? `M${x(30)} ${p.y}H${x(p.el.form === "triac" ? 23 : 21)}L${x(p.el.form === "triac" ? 12 : 10)} ${y(9)}` : `M${x(30)} ${p.y}H${x(12)}`));
+      if (flows(c, p.el.ref)) paths.push(flow(plain ? `M${p.x} ${p.span[0]}V${p.span[1]}` : p.el.kind === "Q" ? `M${p.x} ${p.span[0]}V${y(-18)}L${x(12)} ${y(-7)}V${y(7)}L${p.x} ${y(18)}V${p.span[1]}` : `M${p.x} ${p.span[0]}V${y(-11)}H${x(10)}V${y(11)}H${p.x}V${p.span[1]}`), head(p.x, p.arrow, 0, Math.sign(c) * (p.flip ? -1 : 1)));
       continue;
     }
     if (p.el.form === "spdt") {
@@ -426,7 +427,7 @@ export function assumedOf(doc: Doc): string {
   const L = wordsOf(doc), has = (is: (e: Element) => boolean) => doc.elements.some(is);
   const taken = [...doc.pins.filter((p) => p.kind === "output" || p.kind === "open-drain").map((p) => L("ohms", pinId(p), showValue(p.ohms ?? MODEL.pinOhms, "Ω") + (p.kind === "output" ? `, High ${showValue(p.volts ?? vddOf(doc), "V")}` : ""))), ...(doc.elements.some((e) => e.kind === "SW" || e.form === "spdt") ? [L("sw")] : []), ...(doc.elements.some((e) => e.kind === "MOT") ? [L("motor")] : []), ...(doc.elements.some((e) => e.kind === "X") ? [L("crystal")] : []), ...(doc.elements.some((e) => e.by) ? [L("relay", MODEL.release * 100)] : []), ...(doc.pins.some((p) => p.kind === "input" || p.kind === "analog") ? [L("input")] : []), ...doc.pins.flatMap((p) => (p.bits ? [`${pinId(p)} ${p.bits} bit: 0–${showValue(p.volts ?? vddOf(doc), "V")} → 0–${2 ** p.bits - 1}`] : [])), ...(doc.pins.some((p) => p.kind === "power") ? [L("supply")] : []), ...(doc.elements.some((e) => e.kind === "LED") ? [L("led", [...new Set(doc.elements.flatMap((e) => (e.kind === "LED" ? [showValue(e.amps ?? MODEL.ledAmps, "A")] : [])))].join(", "))] : []), ...(doc.elements.some((e) => e.kind === "D" && e.value !== null) ? [L("zener", showValue(MODEL.zenerAmps, "A"))] : []), ...(doc.elements.some((e) => e.kind === "LOAD") ? [L("loadAs")] : []), ...(doc.elements.some((e) => e.kind === "Q") ? [L("q", MODEL.breaks)] : []), ...(doc.elements.some((e) => e.kind === "M") ? [L("m", showValue(MODEL.channelOhms, "Ω"), MODEL.breaks)] : []),
     ...(has((e) => e.kind === "OP") ? [L("opamp", showValue(MODEL.bandOp, "Hz"))] : []), ...(has((e) => e.kind === "GATE" && !e.chip!.schmitt) ? [L("gate")] : []), ...(has((e) => e.kind === "GATE" && e.chip!.schmitt) ? [L("schmitt", MODEL.schmitt[1]! * 100, MODEL.schmitt[0]! * 100)] : []),
-    ...(has((e) => e.kind === "REG") ? [L("regulator")] : []), ...(has((e) => e.kind === "PC") ? [L("coupler", showValue(MODEL.couplerVolts, "V"))] : []), ...(has((e) => e.kind === "J") ? [L("j", MODEL.breaks)] : []), ...(has((e) => e.kind === "T") ? [L("transformer", showValue(MODEL.coil, "H"))] : []), ...(has((e) => e.form === "schottky") ? [L("schottky")] : []), ...(has((e) => e.kind === "I") ? [L("source", MODEL.sourceVolts)] : []),
+    ...(has((e) => e.kind === "REG") ? [L("regulator")] : []), ...(has((e) => e.kind === "PC") ? [L("coupler", showValue(MODEL.couplerVolts, "V"))] : []), ...(has((e) => e.kind === "TH") ? [L("thyristor", `${MODEL.leftVolts} V`, MODEL.most)] : []), ...(has((e) => e.kind === "REF") ? [L("reference", showValue(MODEL.refLeast, "V"))] : []), ...(has((e) => e.kind === "J") ? [L("j", MODEL.breaks)] : []), ...(has((e) => e.kind === "T") ? [L("transformer", showValue(MODEL.coil, "H"))] : []), ...(has((e) => e.form === "schottky") ? [L("schottky")] : []), ...(has((e) => e.kind === "I") ? [L("source", MODEL.sourceVolts)] : []),
     ...[...new Set(doc.elements.flatMap((e) => e.beta ?? []))].map((b) => L("ntc", b)), ...(has((e) => e.kind === "LDR") ? [L("ldr", LUX)] : []), ...(has((e) => e.kind === "F") ? [L("fuse")] : []), ...(doc.drives.some((d) => d.bounce) ? [L("bounce")] : [])];
   return taken.length ? L("assume") + taken.join(L("join")) + L("stop") : "";
 }

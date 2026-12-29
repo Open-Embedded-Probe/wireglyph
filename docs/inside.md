@@ -25,6 +25,8 @@ text ─ parse ─→ Doc ─ layout ─→ Layout ─ render ─→ SVG (the ci
 | [src/measure.ts](../src/measure.ts) | Takes from those the values of `measure`, what the inputs read, and where a maximum rating is exceeded |
 | [src/moving.ts](../src/moving.ts) | Draws the waves, and what lies over the circuit at a moment: currents, values, on and off |
 | [src/page.ts](../src/page.ts), [src/player.ts](../src/player.ts) | The page in one file, and the program that runs in it |
+| [src/written.ts](../src/written.ts) | The text of a picture as the pages of the examples show it, with the words of the language it is read in |
+| [src/choice.ts](../src/choice.ts) | Keeps the symbols, the style and the language a reader chose, for all pages |
 | [src/still.ts](../src/still.ts) | The circuit, its waves and what was measured in one SVG |
 | [src/words.ts](../src/words.ts), [src/languages.ts](../src/languages.ts) | The fixed words in [lang/](../lang/), and which language is chosen |
 | [src/cli.ts](../src/cli.ts), [src/index.ts](../src/index.ts) | The command, and the way in for other programs |
@@ -60,6 +62,7 @@ Coordinates are multiples of 10 px. With `live`, room is kept for the values and
 - The bent curves of diodes and transistors are matched by Newton's method. Where all goes over at once, as with transistors that drive each other, no small changes lead there. Then the nets are held lightly to the voltages they have, and let go bit by bit until they come to rest (`slide`).
 - There is always a stop where a switch or a pin changes. That time is in the results twice, with the values before and after.
 - The contact of a relay goes over where the current in its coil passes a limit. When that will be is not known beforehand, so a step that would pass it is tried again shorter, and there is a stop at that time (`relays`). The times are in `Run.drives`, like those of a switch.
+- A thyristor or a triac is a voltage with a resistance while it is on, and nothing while it is off (`latches`). The current of its gate and its own are looked at after each step (`fired`), and there is a stop at the time it changes, as with a relay.
 - Sources that give a sine wave are taken as they are at the time a step ends (`now` in `solve`). A step is at most a sixtieth of the time a wave takes to go round, as the waves are drawn with straight lines between the steps.
 - The output of an op-amp, a comparator or a gate is an unknown of its own, `REF/out`. Its speed goes by the difference of the inputs, and it stops at either end of its range (`zones`). A balance that the least push would upset, as in an oscillator, does not count as a state to begin from (`holdsStill`): such a circuit begins with its capacitors empty.
 - For a transformer, the current in its second coil is an unknown too (`REF/turns`), and the ratio of the two voltages is an equation. A coil of the given inductance lies beside the first one. The steps are as fine as the side with the lower voltage needs.

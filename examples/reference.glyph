@@ -1,0 +1,35 @@
+title 電源が揺れても変わらない電圧を作る
+V1   VDD  GND  3.3V ±0.2V 1kHz  "揺れる電源"
+R1   VDD  VREF 330
+REF1 VREF GND  2.5V             "TL431"
+C1   VREF GND  100n
+R2   VDD  HALF 10k
+R3   HALF GND  10k
+part MCU 3.3V
+pin MCU.VREF  VREF  analog 12bit
+pin MCU.AIN   HALF  analog 12bit
+
+@drive
+  time 4m
+
+@show
+  slider R1 100..4.7k
+  slider V1 50mV..0.8V
+  wave VDD VREF HALF
+  at 1.75m
+  measure swing VREF max 10m
+  measure swing HALF
+  note "REF1 は、上の端子がちょうど 2.5 V になるだけの電流を流します。電源が上がると多く流し、下がると少なく流すので、VREF は動きません。R2 と R3 で分けただけの HALF は、電源と一緒に揺れます。"
+  note "VREF を測れば、マイコンはその時の電源の電圧を逆算できます。電源が低いほど、2.5 V の読みは大きくなります。"
+  note "R1 が大きすぎたり、電源が 2.5 V 近くまで下がったりすると、REF1 に流す電流が残らず、VREF も下がります。実物の TL431 は 1 mA ほどを流し続ける必要があるので、R1 はそこから決めます。"
+
+@style
+  lang ja
+
+@text en
+  title A voltage that stays when the supply does not
+  V1 "a supply that swings"
+  REF1 "TL431"
+  note "REF1 takes just as much current as keeps its upper end at 2.5 V: more when the supply goes up, less when it goes down, so VREF does not move. HALF, which R2 and R3 only divide, swings with the supply."
+  note "By measuring VREF the MCU can tell what its supply is at the moment: the lower the supply, the larger the number for the 2.5 V."
+  note "With R1 too large, or the supply down near 2.5 V, no current is left for REF1 and VREF goes down too. A real TL431 needs about 1 mA at all times, which is what R1 is chosen by."

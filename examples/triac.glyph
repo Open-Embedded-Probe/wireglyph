@@ -1,0 +1,31 @@
+title 交流のランプの明るさを変える
+V1      L   GND  ±34V 50Hz    "交流 24 V"
+LAMP1   L   T    500mA 24V
+TRIAC1  T   G    GND  5mA 10mA
+R1      OUT G    220
+part MCU  3.3V  max 25mA
+pin MCU.OUT  OUT  output
+
+@drive
+  time 40m
+  MCU.OUT on 5m..5.5m every 10m times 4
+
+@show
+  slider MCU.OUT 1m..9m
+  slider R1 100..1k
+  wave L LAMP1 T
+  at 7m
+  measure current MCU.OUT
+  note "TRIAC1 は、ゲートに短い電流を流すとオンになり、信号が Low に戻ってもオンのままです。交流の向きが変わる所で自分の電流がなくなり、そこでオフに戻ります。"
+  note "交流は 1 秒に 100 回 0 V を通ります。そこから待って合図を出すほど、ランプに電流が流れる時間は短くなり、暗くなります。MCU.OUT のつまみは、合図を出す時刻です。0 V を通る時刻をマイコンに知らせる回路は、ここには描いていません。"
+  note "R1 を大きくしすぎると、ゲートの電流が 5 mA に届かず、オンになりません。コンセントの 100 V などをつなぐ時は、感電を防ぐため、フォトトライアックでマイコンと切り離します。"
+
+@style
+  lang ja
+
+@text en
+  title Dimming a lamp on alternating current
+  V1 "24 V AC"
+  note "A short current into its gate turns TRIAC1 on, and it stays on after the signal is Low again. Where the alternating current changes its way, its own current is gone, and there it turns off."
+  note "The voltage passes 0 V 100 times a second. The longer the MCU waits from there, the shorter the time the lamp has its current, and the dimmer it is. The slider of MCU.OUT is when the pulse comes. The circuit that tells the MCU when the voltage passes 0 V is left out here."
+  note "With R1 too large, the gate gets less than its 5 mA and nothing turns on. For the voltage of a wall socket, a phototriac has to keep the MCU apart from it, against electric shock."

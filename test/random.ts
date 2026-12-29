@@ -319,6 +319,8 @@ export function others(seed: number, text: string): string {
   const y = numbers(seed + 6e7), wired: Record<string, string[]> = { LOAD: ["MOT 6V 100mA 1A", "MOT 3V 80mA 800mA 20ms", "LAMP 100mA 5V", "BZ 20mA 5V"], R: ["SPK 8"], C: ["X 16MHz"], L: ["MOT 6V 100mA 1A"] };
   const used = (line: string, _k: number, all: string[]) => { const m = /^(R|C|L|LOAD)(\d\S*) (\S+ \S+)(.*)$/.exec(line); if (!m || y() >= (m[1] === "LOAD" || m[1] === "L" ? 0.5 : 0.1) || all.some((l) => l.includes(`by ${m[1]}${m[2]} `))) return line; const [now, ...own] = wired[m[1]!]![Math.floor(y() * wired[m[1]!]!.length)]!.split(" "); return `${now}${m[2]} ${m[3]} ${own.join(" ")}${/( "[^"]*")?\s*$/.exec(m[4]!)![0]}`; };
   return text.split("\n").map((line) => {
+    const g = /^Q(\d\S*) (\S+ \S+ \S+)(?: npn)?(( "[^"]*")?)\s*$/.exec(line);
+    if (g && y() < 0.25) return `${["SCR", "TRIAC", "REF"][Math.floor(y() * 3)]}${g[1]} ${g[2]}${g[3]}`;
     const q = /^(M|PC)(\d+) (\S+ \S+ \S+)( pmos| [\d.]+V.*?pmos)?(.*)$/.exec(line);
     if (q && r() < 0.5) { const words = /( assumed)?( "[^"]*")?\s*$/.exec(line)![0]; return q[1] === "M" ? `J${q[2]} ${q[3]}${q[4] ? " pjf" : ""}${of(["", " -2V", " 1V 3mA"])}${words}` : `T${q[2]} ${line.split(" ").slice(1, 5).join(" ")} ${of(["10:1", "1:2 1m"])}${words}`; }
     const m = /^(R|C|D|L|LOAD|LED|SW)(\d\S*) (\S+) (\S+)(.*)$/.exec(line);

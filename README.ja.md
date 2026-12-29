@@ -29,7 +29,10 @@ node build/src/cli.js examples/button.glyph -o button.html    # 動かせるペ�
 | `--still` | 動く回路を 1 枚の SVG に。回路図、波形、測った値が並びます |
 | `--theme auto\|light\|dark\|print` | 色。`print` は印刷用のグレースケール |
 | `--symbols iec\|ansi` | 図記号の規格。`iec` は今の JIS（C 0617）と IEC、`ansi` は旧 JIS（C 0301）と ANSI の形。書かなければ `iec` |
+| `--source` | ページに「この図の書き方」を付け、元のテキストも見せます。例のページはこれで作っています |
 | `--lang ja` | 言語 |
+
+ページでは、図記号、スタイル（明るい、暗い、印刷用の白黒）、言語を選べます。選んだものはブラウザーの中（`localStorage`）に残り、同じサイトのほかのページにも効きます。
 
 印刷用の 1 枚は `--still --theme print` で作ります。動きを書く `@drive` がない回路では、波形の代わりに、つまみの値と電圧の関係を表す曲線が出ます。つまみがいくつかあるページでは、曲線の横軸にするつまみを、そのすぐ上で選べます。
 
@@ -85,6 +88,8 @@ pin MCU.IN  BTN  input
 | `Q1 C B E 100` | トランジスター。コレクター、ベース、エミッターの順。値は hFE。PNP は `pnp` を付けます |
 | `M1 D G S 1.5V 50m` | MOSFET。ドレイン、ゲート、ソースの順。値はしきい値とオンの時の抵抗。P チャネルは `pmos` を付けます。2 本の線の間にも、ゲートを電源につないで置けます。P チャネルと N チャネルのドレインをつなぐと、上下に重ねて描きます |
 | `J1 D G S -2V 5mA` | 接合型の FET（JFET）。ドレイン、ゲート、ソースの順。値は、電流が止まるゲートの電圧と、ゲートとソースが同じ電圧の時の電流。P チャネルは `pjf` を付けます |
+| `SCR1 A G K 5mA 10mA` | サイリスター。アノード、ゲート、カソードの順。値は、オンにするゲートの電流と、オンのままでいるのに要る電流。書かないとこの値です。`TRIAC1 T2 G T1 5mA` はトライアックで、どちら向きの電流も流します |
+| `REF1 K R A 2.5V` | TL431 のような基準電圧 IC。カソード、基準の端子、アノードの順。値は基準の端子が保つ電圧。`REF1 K A` のように 2 つだけ書くと、基準の端子をカソードにつないだ使い方になります |
 | `OP1 OUT IN+ IN- 5V` | オペアンプ。出力、入力 2 つの順。値は電源の電圧で、0 V からその電圧までです。マイナスの電源もあれば `±12V` や `-5V 5V` と書きます。書かなければ、最初に書いた電源です。回路にマイナスの電源もあれば、そこから振れます。出力が電源の電圧まで上がらないものは `out 3.5V` を付けます。`OP1 OUT IN OUT` のように出力を `IN-` につなぐと、ボルテージフォロワーです |
 | `CMP1 OUT IN+ IN- 5V` | 比較器（コンパレーター）。Low に引くだけのものは `open-drain` を付けます |
 | `NAND1 OUT A B 3.3V` | 論理ゲート。出力、入力の順。`NOT` と `BUF` は入力が 1 つ、`AND`、`OR`、`NAND`、`NOR`、`XOR`、`XNOR` は 2 つ。入力がシュミットトリガーなら `schmitt`、Low に引くだけなら `open-drain` を付けます |
@@ -149,6 +154,7 @@ pin MCU.IN  BTN  input
 |---|---|
 | `slider R1 1k..100k` | 値を変えるつまみ。`slider R1 R2 1k..100k` なら一緒に動きます。ボリュームは `slider VR1 0%..100%` のように位置を、フォトカプラは CTR を、レギュレーターは電圧を変えます。電圧源は `slider V1 0V..5V` のように電圧を、正弦波なら振れる大きさか、`slider V1 100Hz..10kHz` のように周波数を変えます。矩形波は `slider V1 10%..90%` のように高い時間の割合も変えられます。サーミスターは `slider NTC1 0C..60C` のように温度を、光センサーは `slider LDR1 1lx..1000lx` のように明るさを変えます |
 | `slider MCU.PWM 10%..90%` | `every` でくり返す端子の、オンの割合（デューティ比）を変えるつまみ |
+| `slider MCU.PWM 1m..9m` | `every` でくり返す端子の、最初にオンになる時刻を変えるつまみ。オンの長さは変わりません |
 | `toggle C1` | 部品の有無を切り替えます |
 | `wave BTN R1 MCU.SDA` | 波形。線は GND から見た電圧、部品は電流、`input` と `open-drain` の端子は読んだ High と Low、`output` の端子は電流。ないときは全部の線。端子を書かないと、入力の読みは全部出ます |
 | `zoom 4m..8m "押した所"` | 大きく見られる所。全体の波形の上に、色と名前で出ます |
@@ -224,6 +230,8 @@ pin MCU.IN  BTN  input
 - ツェナーダイオードの電圧は、逆向きに 5 mA 流した時の値です。電流が 10 分の 1 になると、約 0.2 V 下がります。
 - 入力は、その線の High の電圧の 70 % で High、30 % で Low と読みます。その間では前の読みを保ちます。High の電圧は、端子に書いた電圧、プルアップの先の電源、出力の電圧の順で決まり、どれもなければ最初に書いた電源です。
 - トランジスター、MOSFET、JFET は、40 V を超えると耐えられずに電流を流します。
+- サイリスターとトライアックは、オンの間も両端に約 0.9 V が残ります。600 V まで耐えます。急な電圧の変化で勝手にオンになることと、電流を止めた直後の回復の遅れは扱いません。
+- 基準電圧 IC の両端は、約 1.9 V より低くなりません。働くために要る最小の電流（TL431 なら約 1 mA）は扱わないので、抵抗は余裕を見て決めてください。
 - オペアンプは、入力の差を最大 10 万倍にします。周波数が高いほど倍率は下がり、1 MHz で 1 倍になります。出力の抵抗は 10 Ω で、`out` を書かなければ電源の電圧いっぱいまで動きます。入力に電流は流れません。入力のずれ（オフセット）と、出力電流の限界は扱いません。
 - 論理ゲートは、電源の半分の電圧を境に切り替わります。`schmitt` を付けると、上がる時は 60 %、下がる時は 35 % が境目です。出力の抵抗は 50 Ω です。
 - レギュレーターが自分で使う電流はなく、出せる電流に限りはありません。フォトカプラの LED の Vf は約 1.2 V で、切り替わりの遅れは扱いません。
@@ -300,6 +308,7 @@ pin MCU.IN  BTN  input
 | 赤外線リモコンの LED | [ir.glyph](examples/ir.glyph) | [SVG](examples/ir.svg) |
 | リレー | [relay.glyph](examples/relay.glyph) | [SVG](examples/relay.svg) |
 | 押した後も動き続けるリレー | [relay-hold.glyph](examples/relay-hold.glyph) | [SVG](examples/relay-hold.svg) |
+| 交流のランプの明るさを変える | [triac.glyph](examples/triac.glyph) | [SVG](examples/triac.svg) |
 | モーターが回り始める時の電流 | [motor-start.glyph](examples/motor-start.glyph) | [SVG](examples/motor-start.svg) |
 | モーター | [motor.glyph](examples/motor.glyph) | [SVG](examples/motor.svg) |
 | スピーカーを鳴らす | [speaker.glyph](examples/speaker.glyph) | [SVG](examples/speaker.svg) |
@@ -317,13 +326,15 @@ pin MCU.IN  BTN  input
 | 部品のそばのコンデンサー | [bypass.glyph](examples/bypass.glyph) | [SVG](examples/bypass.svg) |
 | 交流から直流を作る | [rectifier.glyph](examples/rectifier.glyph) | [SVG](examples/rectifier.svg) |
 | トランスとダイオード 4 本で直流を作る | [rectifier-bridge.glyph](examples/rectifier-bridge.glyph) | [SVG](examples/rectifier-bridge.svg) |
+| 電圧が上がりすぎたら短絡して守る | [crowbar.glyph](examples/crowbar.glyph) | [SVG](examples/crowbar.svg) |
+| 電源が揺れても変わらない電圧を作る | [reference.glyph](examples/reference.glyph) | [SVG](examples/reference.svg) |
 | コイン電池で無線を使う | [coin-cell.glyph](examples/coin-cell.glyph) | [SVG](examples/coin-cell.svg) |
 | 電源が切れてから止まるまで | [regulator.glyph](examples/regulator.glyph) | [SVG](examples/regulator.svg) |
 | 5 V から 3.3 V を作る | [buck.glyph](examples/buck.glyph) | [SVG](examples/buck.svg) |
 | 絶縁した電源を作る | [flyback.glyph](examples/flyback.glyph) | [SVG](examples/flyback.svg) |
 | コンデンサーで高い電圧を作る | [charge-pump.glyph](examples/charge-pump.glyph) | [SVG](examples/charge-pump.svg) |
 
-動く回路や、値を変えられる回路には、同じ名前の `.html`（ページ）もあります。[examples/index.html](examples/index.html) をブラウザーで開くと、図を見ながら選べます。
+どの例にも、同じ名前の `.html`（ページ）があります。[examples/index.html](examples/index.html) をブラウザーで開くと、図を見ながら選べます。ページの「この図の書き方」を開くと、図の元のテキストが出ます。
 
 ## 開発
 

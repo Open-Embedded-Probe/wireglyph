@@ -3,27 +3,27 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { draw } from "../src/index.ts";
 import { parse } from "../src/parse.ts";
-import { isLively } from "../src/sim.ts";
+import { choose, chosen } from "../src/choice.ts";
 import { esc } from "../src/render.ts";
-import { pageStyles } from "../src/theme.ts";
+import { pageStyles, THEMES } from "../src/theme.ts";
+import { WORDS as FIXED } from "../src/words.ts";
 import "../src/languages.ts";
 
 const LANGS = ["ja", "en"] as const;
 type Words = Record<(typeof LANGS)[number], string>;
 export const GROUPS: { title: Words; examples: string[] }[] = [
-  { title: { ja: "はじめの一歩", en: "First steps" }, examples: ["minimal", "led", "led-low", "led-three", "button", "debounce-latch", "encoder", "keys-adc", "key-matrix", "key-ghost", "key-diode", "pot", "pot-range", "thermistor", "night-light", "diodes", "touch", "rc", "rc-two", "blink-two", "output-pin"] },
+  { title: { ja: "はじめの一歩", en: "First steps" }, examples: ["led", "led-low", "led-three", "button", "debounce-latch", "encoder", "keys-adc", "key-matrix", "key-ghost", "key-diode", "pot", "pot-range", "thermistor", "night-light", "diodes", "touch", "rc", "rc-two", "blink-two", "output-pin", "minimal"] },
   { title: { ja: "部品と通信する", en: "Talking to other parts" }, examples: ["uart", "i2c-pullup", "i2c-bus", "i2c-two", "spi", "spi-two", "sensor-pins", "one-wire", "auto-reset"] },
   { title: { ja: "電圧の違う相手とつなぐ", en: "Joining different voltages" }, examples: ["divider", "level-down", "zener", "i2c-shift", "optocoupler"] },
   { title: { ja: "オペアンプと論理ゲートを使う", en: "Op-amps and logic gates" }, examples: ["follower", "amplify", "hysteresis", "clock", "interlock", "photodiode"] },
   { title: { ja: "波の形をした信号を扱う", en: "Signals that swing" }, examples: ["filter", "filter-op", "microphone", "pwm-make", "jfet-amplify", "push-pull", "push-pull-op"] },
-  { title: { ja: "大きな電流を入り切りする", en: "Switching larger currents" }, examples: ["led-constant", "jfet-constant", "two-switches", "ir", "relay", "relay-hold", "motor-start", "motor", "speaker", "select", "h-bridge", "h-bridge-12v", "h-bridge-sense", "gate-diode", "current-sense", "current-set"] },
-  { title: { ja: "電源を作る、切り替える", en: "Making and switching supplies" }, examples: ["bypass", "rectifier", "rectifier-bridge", "regulator", "coin-cell", "power-or", "power-switch", "soft-latch", "high-side", "buck", "flyback", "charge-pump"] },
+  { title: { ja: "大きな電流を入り切りする", en: "Switching larger currents" }, examples: ["led-constant", "jfet-constant", "two-switches", "ir", "relay", "relay-hold", "triac", "motor-start", "motor", "speaker", "select", "h-bridge", "h-bridge-12v", "h-bridge-sense", "gate-diode", "current-sense", "current-set"] },
+  { title: { ja: "電源を作る、切り替える", en: "Making and switching supplies" }, examples: ["bypass", "rectifier", "rectifier-bridge", "regulator", "reference", "crowbar", "coin-cell", "power-or", "power-switch", "soft-latch", "high-side", "buck", "flyback", "charge-pump"] },
 ];
 const WORDS = {
   title: { ja: "回路の例", en: "Example circuits" },
   lead: { ja: "図を選ぶと、その回路のページが開きます。値を変えたり部品を外したりして、動きがどう変わるかを試せます。", en: "Choose a picture to open its page. There you can change values, take parts out and see what becomes of the circuit." },
   still: { ja: "図だけ", en: "Picture only" },
-  language: { ja: "言語", en: "Language" },
 } satisfies Record<string, Words>;
 
 const CSS = `body{margin:0;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.6}main{max-width:1120px;margin:0 auto;padding:20px 16px 48px}
@@ -32,11 +32,14 @@ select{font:inherit;color:inherit;background:var(--box);border:1px solid var(--l
 h2{font-size:18px;margin:36px 0 12px}ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:28px 24px}
 li a{display:block;color:inherit;text-decoration:none}img{display:block;width:100%;height:200px;object-fit:contain;border:1px solid var(--line);border-radius:8px;box-sizing:border-box;padding:4px}
 a:hover img,a:focus-visible img{border-color:var(--wire)}a:focus-visible{outline:2px solid var(--wire);outline-offset:4px;border-radius:8px}h3{font-size:15px;margin:8px 0 0}a:hover h3{text-decoration:underline}
-li p{margin:2px 0 0;font-size:13px;color:var(--mute)}p,h3{word-break:auto-phrase;text-wrap:pretty}html[lang=ja] .en,html[lang=en] .ja{display:none}`;
-// what suits the reader, or English; the pages opened from here are asked for in the same language
-const SCRIPT = `const s=document.querySelector("select"),q=new URLSearchParams(location.search).get("lang"),known=["ja","en"];
-function set(l){document.documentElement.lang=s.value=l;document.title=s.dataset[l];for(const a of document.querySelectorAll("a[data-page]"))a.href=a.dataset.page+"?lang="+l}
-s.onchange=()=>set(s.value);set([q,...navigator.languages.map(l=>l.slice(0,2))].find(l=>known.includes(l))||"en")`;
+li p{margin:2px 0 0;font-size:13px;color:var(--mute)}p,h3{word-break:auto-phrase;text-wrap:pretty}html[lang=ja] .en,html[lang=en] .ja,html[data-symbols=ansi] .iec,html:not([data-symbols=ansi]) .ansi{display:none}html[data-theme=print] img{filter:grayscale(1) contrast(1.4)}header div{display:flex;flex-wrap:wrap;gap:6px 16px}`;
+// what was chosen on any of the pages, or what suits the reader, or English
+const SCRIPT = `${chosen}${choose}
+const root=document.documentElement,$=(id)=>document.getElementById(id),at=(list,...some)=>some.find((s)=>list.includes(s)),q=new URLSearchParams(location.search).get("lang");
+function set(){const c=chosen(),l=root.lang=$("lang").value=at(["ja","en"],q,c.lang,...navigator.languages.map((l)=>l.slice(0,2)))||"en",t=$("theme").value=at(Object.keys(LOOKS),c.theme)||"auto",s=root.dataset.symbols=$("symbols").value=at(["iec","ansi"],c.symbols)||"iec";
+root.dataset.theme=t;$("look").textContent=LOOKS[t];document.title=SAYS[l].title;for(const o of document.querySelectorAll("option[data-word]"))o.textContent=SAYS[l][o.dataset.word]}
+for(const id of ["lang","theme","symbols"])$(id).onchange=(e)=>{choose({[id]:e.target.value});if(id==="lang"&&q)location.search="";else set()};
+addEventListener("pageshow",set);set()`;
 
 const both = (tag: string, w: Words) => LANGS.map((k) => `<${tag} class="${k}" lang="${k}">${esc(w[k])}</${tag}>`).join("");
 /** The first sentence of what is said about a circuit. */
@@ -44,24 +47,26 @@ export const first = (note: string): string => /^.*?(?:。|\.(?=\s|$))/.exec(not
 
 export function gallery(): string {
   const card = (name: string) => {
-    const source = readFileSync(`examples/${name}.glyph`, "utf8"), docs = { ja: parse(source, "ja"), en: parse(source, "en") }, moves = isLively(docs.ja);
-    const images = LANGS.map((k) => {
-      const { svg } = draw(source, { lang: k });
-      return `<img class="${k}" alt="" loading="lazy" src="data:image/svg+xml;base64,${Buffer.from(svg!).toString("base64")}">`;
+    const source = readFileSync(`examples/${name}.glyph`, "utf8"), docs = { ja: parse(source, "ja"), en: parse(source, "en") };
+    const images = LANGS.flatMap((lang) => {
+      const [iec, ansi] = (["iec", "ansi"] as const).map((symbols) => draw(source, { lang, symbols }).svg!) as [string, string];
+      const image = (svg: string, of: string) => `<img class="${lang}${of}" alt="" loading="lazy" src="data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}">`;
+      return iec === ansi ? [image(iec, "")] : [image(iec, " iec"), image(ansi, " ansi")];
     });
-    const said = moves ? { ja: first(docs.ja.show.notes[0] ?? ""), en: first(docs.en.show.notes[0] ?? "") } : WORDS.still, title = { ja: docs.ja.title, en: docs.en.title };
-    // a picture is one file for each language
-    return moves ? `<li><a data-page="${name}.html" href="${name}.html">${images.join("")}${both("h3", title)}${both("p", said)}</a></li>`
-      : `<li>${LANGS.map((k, i) => `<a class="${k}" href="${name}${k === "en" ? ".en" : ""}.svg">${images[i]}<h3 lang="${k}">${esc(title[k])}</h3><p lang="${k}">${esc(said[k])}</p></a>`).join("")}</li>`;
+    const said = docs.ja.show.notes.length ? { ja: first(docs.ja.show.notes[0]!), en: first(docs.en.show.notes[0]!) } : WORDS.still, title = { ja: docs.ja.title, en: docs.en.title };
+    return `<li><a href="${name}.html">${images.join("")}${both("h3", title)}${both("p", said)}</a></li>`;
   };
+  const says = Object.fromEntries(LANGS.map((k) => [k, { title: WORDS.title[k], ...Object.fromEntries((["iec", "ansi", ...THEMES] as const).map((w) => [w, FIXED[k]![w]])) }]));
+  const pick = (id: string, word: "symbol" | "style" | "language", of: readonly string[]) => `<label>${both("span", { ja: FIXED.ja![word], en: FIXED.en![word] })} <select id="${id}">${of.map((v) => `<option value="${v}" data-word="${v}"></option>`).join("")}</select></label>`;
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(WORDS.title.en)}</title>
-<style>${pageStyles("auto", "en", LANGS)}${CSS}</style></head><body><main>
-<header>${both("h1", WORDS.title)}<label>${both("span", WORDS.language)} <select ${LANGS.map((k) => `data-${k}="${esc(WORDS.title[k])}"`).join(" ")}><option value="ja">日本語</option><option value="en">English</option></select></label></header>
+<style id="look">${pageStyles("auto", "en", LANGS)}</style><style>${CSS}</style></head><body><main>
+<header>${both("h1", WORDS.title)}<div>${pick("symbols", "symbol", ["iec", "ansi"])}${pick("theme", "style", THEMES)}<label>${both("span", { ja: FIXED.ja!.language, en: FIXED.en!.language })} <select id="lang"><option value="ja">日本語</option><option value="en">English</option></select></label></div></header>
 ${both("p", WORDS.lead).replaceAll('<p class="', '<p class="lead ')}
 ${GROUPS.map((g) => `<section>${both("h2", g.title)}<ul>\n${g.examples.map(card).join("\n")}\n</ul></section>`).join("\n")}
-</main><script>${SCRIPT}</script></body></html>
+</main><script>const LOOKS=${JSON.stringify(Object.fromEntries(THEMES.map((t) => [t, pageStyles(t, "en", LANGS)])))},SAYS=${JSON.stringify(says)};
+${SCRIPT}</script></body></html>
 `;
 }
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) writeFileSync("examples/index.html", gallery());

@@ -7,7 +7,7 @@ import { wordsOf, type Lang } from "./words.ts";
 /** The standard the symbols are of. `ansi`: ANSI Y32.2, which the old JIS C 0301 is close to; `iec`: IEC 60617, which today's JIS C 0617 takes over. */
 export type Symbols = "ansi" | "iec";
 export const symbolsOf = (doc: Doc, options: RenderOptions): Symbols => options.symbols ?? doc.style.symbols ?? "iec";
-export type RenderOptions = { theme?: Theme; symbols?: Symbols; /** The language of the words, where the text has them in it. */ lang?: Lang };
+export type RenderOptions = { theme?: Theme; symbols?: Symbols; /** The language of the words, where the text has them in it. */ lang?: Lang; /** A page shows the text it is made from too, as an example of how to write one. */ source?: true };
 /** The circuit at one time. Pins go by PART.PIN. */
 export type Moment = {
   flows: string[]; live: string[];
@@ -71,6 +71,9 @@ function symbol(e: Placed["el"], of: Symbols, m: Moment, lies: boolean): string[
       // where it lies in a row, a current can go either way: one of them is through the diode in it
       ...(lies ? [path("a", `M0 -20H17V20H0${e.p ? "M10 6H24M10 -6H24L17 6Z" : "M10 -6H24M10 6H24L17 -6Z"}`), `<circle class="dot" cy="-20" r="2.6"/><circle class="dot" cy="20" r="2.6"/>`] : [])];
     case "J": return [...(lies ? round(3, 27) : round(-8, 21)), path("w", "M-30 0H-11"), path(s + off, "M-11 -13V13M-11 -9H0V-30M-11 9H0V30"), `<path class="${si}${off}" d="${e.p ? "M-20 0l8 -4v8Z" : "M-12 0l-8 -4v8Z"}"/>`];
+    case "TH": return e.form === "triac" ? [path(lead, "M0 -30V-9M0 9V30"), path("w", "M-30 0H-23L-12 9"), path(s + off, "M-12 -9H12M-12 9H12M-12 -9L-6 9L0 -9M0 9L6 -9L12 9")]
+      : [path(lead, "M0 -30V-9M0 9V30"), path("w", "M-30 0H-21L-10 9"), path(s + off, "M-10 -9H10L0 9ZM-10 9H10")];
+    case "REF": return [path(lead, "M0 -30V-9M0 9V30"), path("w", e.nets.length > 2 ? "M-30 0H-5" : "M-5 0H-16V-20H0"), ...(e.nets.length > 2 ? [] : [`<circle class="dot" cy="-20" r="2.6"/>`]), path(s + off, "M-10 9H10L0 -9ZM-10 -4V-9H10V-14")];
     case "SW": { // a contact that closes, and what is pushed to close it, where that is not a coil
       const on = m.on.has(e.ref), push = !e.by;
       return of === "iec"

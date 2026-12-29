@@ -264,7 +264,7 @@ function placeWith(doc: Doc, diagnostics: Diagnostic[], live: boolean, cuts: Cut
       if (note) ls.push({ cls: "n", x, y: y + (isDeep(e) ? 44 : 30), text: note, anchor: "middle" });
     } else {
       const left = isDeep(e);
-      const lx = left ? x - 42 : x + (e.kind === "C" ? 24 : isBox(e) ? 32 : 20), lines: Label[] = [];
+      const lx = left ? x - 42 : x + (e.kind === "C" ? 24 : isBox(e) ? 32 : e.form === "triac" ? 26 : 20), lines: Label[] = [];
       if (v) lines.push({ cls: "v", x: lx, y: y + 15, text: v, anchor: "start" });
       if (note) lines.push({ cls: "n", x: lx, y: y + (v ? 34 : 14), text: note, anchor: "start" });
       Object.assign(id, { x: lx, y: lines.length ? y - 4 : y + 5 });
@@ -279,13 +279,13 @@ function placeWith(doc: Doc, diagnostics: Diagnostic[], live: boolean, cuts: Cut
   const liveOf = (e: Element, x: number, y: number, vertical: boolean): { amp?: Label; state?: Label } => {
     if (!live || e.kind === "C" || isChip(e)) return {};
     const states = longest(L("on"), L("off"), L("partly"), L("over"), ...(e.kind === "M" ? [L("diode")] : []));
-    if (isTransistor(e)) return { state: vertical ? { cls: "state", x: x + 16, y: y + (assumedText(e) ? (valueText(e) ? 39 : 31) : 34), text: states, anchor: "start" } : { cls: "state", x, y: y + (assumedText(e) ? 80 : 62), text: states, anchor: "middle" } };
+    if (isTransistor(e)) return { state: vertical ? { cls: "state", x: x + (e.form === "triac" ? 22 : 16), y: y + (assumedText(e) ? (valueText(e) ? 39 : 31) : 34), text: states, anchor: "start" } : { cls: "state", x, y: y + (assumedText(e) ? 80 : 62), text: states, anchor: "middle" } };
     const deep = isDeep(e), under = y + (deep ? 44 : 30) + (assumedText(e) ? 16 : 0);
     if (e.kind === "SW") return { state: vertical ? { cls: "state", x: x - (e.by ? 20 : 42), y: y + (e.by ? 5 : assumedText(e) ? 29 : 22), text: longest(L("closed"), L("open")), anchor: "end" } : { cls: "state", x, y: under, text: longest(L("closed"), L("open")), anchor: "middle" } };
     const text = "88.88 mA";
     if (e.kind === "MOT") return vertical ? { amp: { cls: "amp", x: x - 18, y: y - 4, text, anchor: "end" }, state: { cls: "state", x: x - 18, y: y + 15, text: L("turns", 100), anchor: "end" } } : { amp: { cls: "amp", x, y: under, text, anchor: "middle" }, state: { cls: "state", x, y: under + 17, text: L("turns", 100), anchor: "middle" } };
     if (e.kind === "VR") return { amp: { cls: "amp", x: x - 18, y: y + (assumedText(e) ? 52 : 34) - (valueText(e) ? 0 : 19), text, anchor: "end" } };
-    return { amp: !vertical ? { cls: "amp", x, y: under, text, anchor: "middle" } : deep ? { cls: "amp", x: x + 20, y: y + 5, text, anchor: "start" } : { cls: "amp", x: x - (isBox(e) ? 30 : 18), y: y + 5, text, anchor: "end" } };
+    return { amp: !vertical ? { cls: "amp", x, y: under, text, anchor: "middle" } : deep ? { cls: "amp", x: x + 20, y: y + 5, text, anchor: "start" } : { cls: "amp", x: x - (isBox(e) ? 30 : e.kind === "REF" ? 24 : 18), y: y + 5, text, anchor: "end" } };
   };
   /** How far an upright element and its labels reach to either side of its wire. */
   const reach = (e: Element): [number, number] => {

@@ -29,7 +29,10 @@ A page is one file that needs nothing else, not even a network. Beside the name 
 | `--still` | A circuit that moves as one SVG: schematic, waves and measured values |
 | `--theme auto\|light\|dark\|print` | Colours. `print` is grayscale, for paper |
 | `--symbols iec\|ansi` | The standard of the symbols: IEC 60617, or ANSI. IEC if it is not given |
+| `--source` | The page also shows the text it is made from. The pages of the examples are made with it |
 | `--lang en` | Language |
+
+On a page the reader can choose the symbols, the style (light, dark, or grayscale for print) and the language. What is chosen stays in the browser (`localStorage`) and holds for the other pages of the same site.
 
 For a sheet to print, use `--still --theme print`. A circuit without a `@drive` section, which says what moves, has curves in place of waves: how the voltages go with the value of a slider. On a page with more than one slider, the one the curves go along is chosen right above them.
 
@@ -82,6 +85,8 @@ From the first line that begins with `@` on, the text is about what moves, what 
 | `Q1 C B E 100` | Transistor: collector, base, emitter. The value is hFE. Add `pnp` for a PNP |
 | `M1 D G S 1.5V 50m` | MOSFET: drain, gate, source. The values are the threshold and the resistance when on. Add `pmos` for a P-channel one. It can also stand between two nets, with its gate on a supply. A P-channel and an N-channel one with their drains joined are drawn one over the other |
 | `J1 D G S -2V 5mA` | Junction FET (JFET): drain, gate, source. The values are the voltage of its gate at which the current stops, and the current with its gate at the voltage of its source. Add `pjf` for a P-channel one |
+| `SCR1 A G K 5mA 10mA` | Thyristor: anode, gate, cathode. The values are the current of its gate that turns it on and the one it needs to stay on; these are what it has if they are left out. `TRIAC1 T2 G T1 5mA` is a triac, which carries a current either way |
+| `REF1 K R A 2.5V` | Shunt reference such as a TL431: cathode, reference, anode. The value is the voltage its reference terminal is held at. With two names, as in `REF1 K A`, the reference terminal is on the cathode |
 | `OP1 OUT IN+ IN- 5V` | Op-amp: output, then its two inputs. The value is its supply, from 0 V up; write `±12V` or `-5V 5V` for one with a negative supply. Without it, the first supply in the text, and from the negative one up if there is one. `out 3.5V` is for one whose output does not come up to its supply. With the output on `IN-`, as in `OP1 OUT IN OUT`, it is a voltage follower |
 | `CMP1 OUT IN+ IN- 5V` | Comparator. Add `open-drain` for one that only pulls down |
 | `NAND1 OUT A B 3.3V` | Logic gate: output, then its inputs. `NOT` and `BUF` have one input; `AND`, `OR`, `NAND`, `NOR`, `XOR` and `XNOR` have two. Add `schmitt` for one with hysteresis at its inputs, `open-drain` for one that only pulls down |
@@ -146,6 +151,7 @@ A voltage is told even if it is over for an instant. A current or heat is not to
 |---|---|
 | `slider R1 1k..100k` | A slider for a value. `slider R1 R2 1k..100k` moves both together. For a potentiometer it is the place of the wiper, as in `slider VR1 0%..100%`, for an optocoupler its CTR, for a regulator its voltage. For a voltage source it is the voltage, as in `slider V1 0V..5V`, or, for a sine wave, how far it goes or how often, as in `slider V1 100Hz..10kHz`. A square wave can also have its share of time changed, as in `slider V1 10%..90%`. A thermistor goes by its temperature, as in `slider NTC1 0C..60C`, and a light sensor by its light, as in `slider LDR1 1lx..1000lx` |
 | `slider MCU.PWM 10%..90%` | A slider for what share of the time a pin with an `every` is on (its duty cycle) |
+| `slider MCU.PWM 1m..9m` | A slider for when a pin with an `every` first goes on. How long it is on stays the same |
 | `toggle C1` | Takes a component out and puts it back |
 | `wave BTN R1 MCU.SDA` | Waves: the voltage from a net to GND, the current of an element, the High and Low an `input` or `open-drain` pin reads, the current of an `output`. Without this line, all nets; with no pin named, the readings of all inputs |
 | `zoom 4m..8m "pressed"` | A part of the time to look at closer. It is marked, with its name, over the waves |
@@ -221,6 +227,8 @@ Components are worked out with simple models, so expect differences from real on
 - The voltage of a Zener diode is the one at 5 mA backwards. With a tenth of the current it is about 0.2 V less.
 - An input reads High at 70 % and Low at 30 % of what its net is at when High. In between it keeps its last reading. That voltage is the one given with the pin, else the supply of the pull-up, else that of the output, else the first supply in the text.
 - Transistors, MOSFETs and JFETs give way and conduct above 40 V.
+- A thyristor or a triac that is on has about 0.9 V left across it, and it stands 600 V. That a fast change of voltage can turn it on, and that it takes time to recover, is left out.
+- A shunt reference never has less than about 1.9 V across it. The least current it needs to work, about 1 mA for a TL431, is left out, so choose its resistor with that in mind.
 - An op-amp amplifies the difference of its inputs up to 100,000 times. The higher the frequency, the less it does, and at 1 MHz it no longer amplifies. Its output has 10 Ω and goes all the way to its supply if no `out` is given. Its inputs draw no current. Offset voltage and a limit to the output current are left out.
 - A logic gate goes over at half its supply. With `schmitt` it does so at 60 % on the way up and at 35 % on the way down. Its output has 50 Ω.
 - A regulator uses no current of its own and has no limit to what it gives. The LED in an optocoupler has a Vf of about 1.2 V, and how long an optocoupler takes to switch is left out.
@@ -297,6 +305,7 @@ Before a picture is given out, the connections are read back from the lines as d
 | LED of a remote control | [ir.glyph](examples/ir.glyph) | [SVG](examples/ir.en.svg) |
 | Relay | [relay.glyph](examples/relay.glyph) | [SVG](examples/relay.en.svg) |
 | A relay that keeps itself on | [relay-hold.glyph](examples/relay-hold.glyph) | [SVG](examples/relay-hold.en.svg) |
+| Dimming a lamp on alternating current | [triac.glyph](examples/triac.glyph) | [SVG](examples/triac.en.svg) |
 | The current of a motor as it starts | [motor-start.glyph](examples/motor-start.glyph) | [SVG](examples/motor-start.en.svg) |
 | Motor | [motor.glyph](examples/motor.glyph) | [SVG](examples/motor.en.svg) |
 | Sounding a speaker | [speaker.glyph](examples/speaker.glyph) | [SVG](examples/speaker.en.svg) |
@@ -314,13 +323,15 @@ Before a picture is given out, the connections are read back from the lines as d
 | A capacitor close to a part | [bypass.glyph](examples/bypass.glyph) | [SVG](examples/bypass.en.svg) |
 | Direct current of alternating current | [rectifier.glyph](examples/rectifier.glyph) | [SVG](examples/rectifier.en.svg) |
 | A transformer and four diodes | [rectifier-bridge.glyph](examples/rectifier-bridge.glyph) | [SVG](examples/rectifier-bridge.en.svg) |
+| Shorting the supply when its voltage gets too high | [crowbar.glyph](examples/crowbar.glyph) | [SVG](examples/crowbar.en.svg) |
+| A voltage that stays when the supply does not | [reference.glyph](examples/reference.glyph) | [SVG](examples/reference.en.svg) |
 | A radio on a coin cell | [coin-cell.glyph](examples/coin-cell.glyph) | [SVG](examples/coin-cell.en.svg) |
 | From the supply going off to the stop | [regulator.glyph](examples/regulator.glyph) | [SVG](examples/regulator.en.svg) |
 | Making 3.3 V from 5 V | [buck.glyph](examples/buck.glyph) | [SVG](examples/buck.en.svg) |
 | An isolated supply | [flyback.glyph](examples/flyback.glyph) | [SVG](examples/flyback.en.svg) |
 | A higher voltage with capacitors | [charge-pump.glyph](examples/charge-pump.glyph) | [SVG](examples/charge-pump.en.svg) |
 
-Those that move, or have a value to change, also have a page of the same name, `.html`. Open [examples/index.html](examples/index.html) in a browser to choose from pictures.
+Each has a page of the same name, `.html`. Open [examples/index.html](examples/index.html) in a browser to choose from pictures. On a page, "How this picture is written" shows the text it is made from.
 
 ## Development
 

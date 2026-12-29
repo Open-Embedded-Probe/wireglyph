@@ -220,3 +220,29 @@ test("a lamp and a buzzer are loads, a speaker is a resistor, and a crystal is o
   assert.ok(!/X[IO] to GND|MCU\.X[IO] reads/.test(seen)); assert.match(seen, /a crystal is only drawn/);
   for (const line of ["wave XI", "wave X1", "wave MCU.XI", "measure high XO"]) assert.match(errors(`X1 XI XO 16MHz\npin MCU.XI XI input\nC1 XI XO 1p\n@show\n${line}`).join(), /how a crystal swings is not worked out/, line);
 });
+
+test("a thyristor stays on until its current is gone, and a triac does so either way", () => {
+  const text = "V1 A GND ±34V 50Hz\nR1 A T 48\nTRIAC1 T G GND 5mA 10mA\nR2 P G 220\npower VDD 3.3\npin MCU.OUT P output\n@drive\ntime 40m\nMCU.OUT on 5m..5.5m every 10m times 4\n@show\nslider MCU.OUT 1m..9m", doc = parse(text), r = simulate(doc), left = (ms: number, run_ = r) => v(run_, "T", ms / 1e3);
+  const wave = (ms: number) => 34 * Math.sin(2 * Math.PI * 50 * (ms / 1e3)), on = (ms: number) => Math.sign(wave(ms)) * (0.9 + (0.05 * (Math.abs(wave(ms)) - 0.9)) / 48.05);
+  assert.deepEqual([doc.diagnostics, doubts(doc)], [[], []]);
+  for (const ms of [3, 13, 23]) near(left(ms), wave(ms), 0.005, `off at ${ms}`);
+  for (const ms of [7, 9, 17, 27]) near(left(ms), on(ms), 0.005, `on at ${ms}`);
+  // the slider is when the pulse comes
+  assert.deepEqual([slidOf(doc, "MCU.OUT").value, slidOf(doc, "MCU.OUT").turn], [5e-3, "s"]);
+  const late = simulate(doc, new Map([["MCU.OUT", 8e-3]])); near(left(7, late), wave(7), 0.005); near(left(9, late), on(9), 0.005);
+  // a thyristor only one way, not with too little for its gate, and for good on a steady supply
+  const one = run(text.replace("TRIAC1 T", "SCR1 T").replace(/@show[^]*/, "")); near(left(7, one), on(7), 0.005); near(left(17, one), wave(17), 0.005);
+  const weak = run(text.replace("5mA 10mA", "20mA").replace(/@show[^]*/, "")); near(left(7, weak), wave(7), 0.005);
+  const held = (ohms: string) => run(`power VCC 5\nR1 VCC A ${ohms}\nSCR1 A G GND\nR2 P G 220\npin MCU.OUT P output\n@drive\ntime 10m\nMCU.OUT on 2m..3m`);
+  near(v(held("100"), "A", 1e-3), 5); near(v(held("100"), "A", 9e-3), 0.9, 0.01); near(v(held("1k"), "A", 2.5e-3), 0.9, 0.01); near(v(held("1k"), "A", 9e-3), 5); // 4 mA are not enough to stay on
+  for (const line of ["SCR1 A G", "SCR1 A G K 5V", "TRIAC1 A G K 5mA 3V", "SCR1 A G A"]) assert.equal(errors(line).filter((e) => e.includes("error")).length, 1, line);
+});
+
+test("a shunt reference holds its voltage by the current it takes", () => {
+  const r = run("power VCC 5\nR1 VCC A 1k\nREF1 A GND\nR2 VCC B 1k\nREF2 B B GND 1.24V\nR3 VCC C 330\nREF3 C S GND 2.495V\nR4 C S 1k\nR5 S GND 2k\nR6 VCC D 1k\nREF4 D VCC GND");
+  near(v(r, "A"), 2.5, 0.002); near(i(r, "REF1"), 2.5e-3, 0.005); near(v(r, "C"), 2.495 * 1.5, 0.002); near(v(r, "D"), 1.9, 0.01); // with its reference held high it goes down as far as it can
+  near(v(r, "B"), 1.9, 0.01); // and no further, whatever it is asked for
+  assert.deepEqual(parse("REF1 A A GND 2.5V").elements[0]!.nets, ["A", "GND"]);
+  const doc = parse("power VCC 5\nR1 VCC A 1k\nREF1 A A GND"), l = layout(doc, true).layout!;
+  assert.deepEqual([doubts(doc), connectionsHold(doc, l), Boolean(clash(l))], [[], true, false]);
+});

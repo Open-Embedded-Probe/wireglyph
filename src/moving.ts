@@ -10,6 +10,8 @@ import { wordsOf } from "./words.ts";
 const minmax = (v: number[]): [number, number] => { let a = Infinity, b = -Infinity; for (const x of v) { if (x < a) a = x; if (x > b) b = x; } return [a, b]; };
 export type Unit = { by: number; name: string };
 export const timeUnitOf = (end: number): Unit => (end < 2e-6 ? { by: 1e9, name: "ns" } : end < 2e-3 ? { by: 1e6, name: "µs" } : end < 2 ? { by: 1e3, name: "ms" } : { by: 1, name: "s" });
+/** A voltage as it is told beside a net and a wave; what is rounded to nothing has no sign. */
+const voltText = (v: number): string => `${(Math.abs(v) < 0.005 ? 0 : v).toFixed(2)} V`;
 export const timeText = (doc: Doc, t: number): string => { const u = timeUnitOf(endOf(doc)); return `${(t * u.by).toFixed(2)} ${u.name}`; };
 /** The part of the time that is looked at. */
 export type Window = { a: number; b: number };
@@ -67,6 +69,7 @@ export function momentOf(doc: Doc, l: Layout, run: Run, t: number, values: Reado
   const unit = most >= 1e-4 ? { by: 1e3, name: "mA" } : { by: 1e6, name: "µA" };
   const amps = (id: string) => valueAt(run, run.i.get(id)!, t), flows = (i: number, id: string) => Math.abs(i) > quiet(id);
   const broken = new Set(overs(doc, run).filter((o) => o.from <= t).map((o) => o.id)), marks: string[] = [];
+  const valueAtNet = (net: string) => (net === GND ? 0 : valueAt(run, run.v.get(net)!, t));
   const paths: string[] = [], live: string[] = [], along = new Map<string, [number, number][]>(), faint = new Map<string, number>();
   const into = (net: string, x: number, i: number, id: string) => {
     if (!l.rails.has(net)) return;
@@ -110,6 +113,7 @@ export function momentOf(doc: Doc, l: Layout, run: Run, t: number, values: Reado
       if (on) ons.add(p.el.ref);
     }
   }
+  for (const t of l.netLabels) if (t.of !== undefined) live.push(text({ ...t, text: voltText(valueAtNet(t.of)) }));
   for (const [b, at] of l.boxes.flatMap((box) => box.pins.map((p) => [{ ...box, ...p }, p.y] as const))) {
     const x = (k: number) => b.edge + b.dir * k, id = pinId(b.pin);
     if (broken.has(id)) marks.push(b.pin.kind === "power" ? burst(b.edge, at) : b.pin.kind === "open-drain" ? burst(x(62), at + 42) : burst(x(71), at));
@@ -225,7 +229,7 @@ export function wavesOf(doc: Doc, l: Layout, run: Run, first: Run, t: number, { 
     const own = points(run);
     if (!same) { const was = points(first); out.push(`<path class="ghost" d="${trace(was)}"${thin(turnsOf(was), 1.4)}/>`); }
     out.push(`<path class="trace" d="${trace(own)}"${thin(turnsOf(own), 2.4)}/>`);
-    const said = volts ? `${at.toFixed(2)} V` : showValue(Math.abs(at) < 1e-5 * (hi - lo) ? 0 : Number(at.toPrecision(3)), "A");
+    const said = volts ? voltText(at) : showValue(Math.abs(at) < 1e-5 * (hi - lo) ? 0 : Number(at.toPrecision(3)), "A");
     const { side, base } = placeFor(own, nowX, Y(at), textWidth(said, "id"), { left: X0, right: X1, top, low });
     dots.push(`<circle class="nowdot" cx="${nowX}" cy="${Y(at)}" r="4.5"/>`, `<text class="amp said" x="${nowX + 9 * side}" y="${base}" text-anchor="${side < 0 ? "end" : "start"}">${said}</text>`);
     y = low + 14;

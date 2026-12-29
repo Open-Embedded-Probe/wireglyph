@@ -65,7 +65,7 @@
 <circle class="dot" cx="60" cy="180" r="3.6"/>
 <circle class="dot" cx="180" cy="180" r="3.6"/>
 <circle class="dot" cx="240" cy="180" r="3.6"/>
-<text class="net" x="45" y="171" text-anchor="middle">OUT</text>
+<text class="net" x="40.98" y="171" text-anchor="middle">OUT</text>
 <text class="net" x="432" y="126" text-anchor="start">DRV</text>
 <text class="net" x="315" y="171" text-anchor="middle">GATE</text>
 </svg>

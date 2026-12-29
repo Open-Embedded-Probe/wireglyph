@@ -61,6 +61,7 @@
 <circle class="dot" cx="210" cy="180" r="3.6"/>
 <text class="net" x="155" y="171" text-anchor="middle">SDA</text>
 <text class="amp" x="82" y="120" text-anchor="end">0.42 mA</text>
+<text class="amp" x="155" y="195" text-anchor="middle">1.31 V</text>
 <text class="state" x="-173.62" y="241" text-anchor="start">Low</text>
 <text class="state" x="-40" y="227" text-anchor="start">off</text>
 <text class="state" x="602" y="171" text-anchor="start">Low</text>

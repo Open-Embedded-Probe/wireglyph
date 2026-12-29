@@ -172,6 +172,11 @@
 <text class="amp" x="82" y="120" text-anchor="end">0.33 mA</text>
 <text class="amp" x="82" y="300" text-anchor="end">ほぼ 0 mA</text>
 <text class="amp" x="82" y="690" text-anchor="end">ほぼ 0 mA</text>
+<text class="amp" x="235" y="195" text-anchor="middle">0.02 V</text>
+<text class="amp" x="155" y="375" text-anchor="middle">3.30 V</text>
+<text class="amp" x="185" y="515" text-anchor="middle">0.00 V</text>
+<text class="amp" x="185" y="585" text-anchor="middle">3.30 V</text>
+<text class="amp" x="180" y="765" text-anchor="middle">3.30 V</text>
 <text class="state" x="-92" y="171" text-anchor="end">Low</text>
 <text class="state" x="-92" y="351" text-anchor="end">High</text>
 <text class="state" x="-92" y="491" text-anchor="end">Low</text>

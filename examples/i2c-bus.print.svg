@@ -110,6 +110,8 @@
 <text class="net" x="155" y="351" text-anchor="middle">SCL</text>
 <text class="amp" x="82" y="120" text-anchor="end">1.47 mA</text>
 <text class="amp" x="82" y="300" text-anchor="end">0.38 mA</text>
+<text class="amp" x="155" y="195" text-anchor="middle">0.07 V</text>
+<text class="amp" x="155" y="375" text-anchor="middle">2.47 V</text>
 <text class="state" x="-154" y="241" text-anchor="start">Low</text>
 <text class="state" x="-40" y="227" text-anchor="start">オフ</text>
 <text class="state" x="-154" y="421" text-anchor="start">Low</text>

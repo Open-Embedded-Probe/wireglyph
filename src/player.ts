@@ -86,7 +86,7 @@ function show(lang: Lang, kept?: Kept): Shown {
     when.textContent = L("when", timeText(doc, t));
     sch.innerHTML = frame(doc, l, l.bounds, "", picture(doc, l, { ...options, symbols: shape.value as Symbols }, momentOf(doc, l, run, t, values(), gone())));
     // never larger than it was made, and never so small that its words cannot be read
-    Object.assign(sch.querySelector("svg")!.style, { maxWidth: `${l.bounds.w}px`, minWidth: `${Math.min(l.bounds.w, 560)}px` });
+    Object.assign(sch.querySelector("svg")!.style, { maxWidth: `${l.bounds.w}px`, minWidth: `${Math.min(0.69 * l.bounds.w, 560)}px` });
     const { inner, height } = wavesOf(doc, l, run, first, t, v, W, whole);
     strip.innerHTML = whole ? "" : `<svg width="${W}" height="${STRIP}" viewBox="0 0 ${W} ${STRIP}" role="img" aria-label="${L("all")}">${stripOf(doc, run, t, v, W)}</svg>`;
     wave.innerHTML = `<svg width="${W}" height="${height}" viewBox="0 0 ${W} ${height}" role="img">${inner}</svg>`;

@@ -36,6 +36,6 @@
   <text class="id" x="300" y="111" text-anchor="start">R1</text>
   <text class="v" x="300" y="130" text-anchor="start">510 Ω</text>
 </g>
-<text class="net" x="38.88" y="171" text-anchor="middle">OUT</text>
-<text class="net" x="236.78" y="171" text-anchor="middle">VA</text>
+<text class="net" x="32.88" y="171" text-anchor="middle">OUT</text>
+<text class="net" x="242.78" y="171" text-anchor="middle">VA</text>
 </svg>

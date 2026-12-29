@@ -5,7 +5,7 @@ import { parse } from "../src/parse.ts";
 import { readFileSync } from "node:fs";
 import { layout } from "../src/layout.ts";
 import { alertsOf, momentOf, readersOf, stripOf, wavesOf } from "../src/moving.ts";
-import { doubts, floating, pinId, simulate } from "../src/sim.ts";
+import { doubts, endOf, floating, pinId, simulate } from "../src/sim.ts";
 import { still } from "../src/still.ts";
 import "../src/languages.ts";
 
@@ -308,4 +308,16 @@ test("a load takes its current at its voltage, and is a box with a word in it", 
   assert.equal(doc.elements[1]!.note, "pump");
   assert.match(still("LOAD1 A GND 10mA 3.3V\npin M.P A output\n@drive\nM.P on 1m..2m\n@style\nlang ja").svg!, />負荷</);
   for (const wrong of ["LOAD1 A GND", "LOAD1 A GND 10mA", "LOAD1 A GND 5V", "LOAD1 A GND 10 5V 3V"]) assert.ok(parse(wrong).diagnostics.some((d) => d.severity === "error"), wrong);
+});
+
+test("the circuit tells the voltage of each net at the time that is looked at, and has no place for it where nothing moves", () => {
+  const doc = parse(readFileSync("examples/rc.glyph", "utf8")), l = layout(doc, true).layout!, r = simulate(doc);
+  const told = (t: number) => momentOf(doc, l, r, t).live.flatMap((s) => /class="amp"[^>]*>(-?[\d.]+ V)</.exec(s)?.[1] ?? []);
+  assert.deepEqual(told(0), ["0.00 V", "0.00 V"]);
+  const [pwm, out] = told(7.03e-3).map(parseFloat);
+  near(pwm!, valueAt(r, r.v.get("PWM")!, 7.03e-3), 0.005); near(out!, valueAt(r, r.v.get("OUT")!, 7.03e-3), 0.005);
+  assert.deepEqual(l.netLabels.filter((t) => t.of !== undefined).map((t) => t.of), ["PWM", "OUT"]);
+  assert.ok(layout(doc).layout!.netLabels.every((t) => t.of === undefined));
+  assert.ok(!still(readFileSync("examples/rc.glyph", "utf8")).svg!.includes("88.88 V"));
+  for (const f of ["led", "spi"]) { const d = parse(readFileSync(`examples/${f}.glyph`, "utf8")), m = layout(d, true).layout!, q = simulate(d); for (let k = 0; k <= 40; k++) { const at = (endOf(d) * k) / 40; assert.ok(!(momentOf(d, m, q, at).live.join("") + wavesOf(d, m, q, q, at, { a: 0, b: endOf(d) }, 640).inner).includes("-0.00 V")); } }
 });

@@ -79,6 +79,8 @@
 <text class="state" x="346" y="214" text-anchor="start">on</text>
 <text class="amp" x="300" y="320" text-anchor="end">10.00 mA</text>
 <text class="amp" x="82" y="120" text-anchor="end">0.03 mA</text>
+<text class="amp" x="415" y="265" text-anchor="middle">3.30 V</text>
+<text class="amp" x="200" y="195" text-anchor="middle">0.00 V</text>
 <text class="state" x="-204" y="241" text-anchor="start">High</text>
 <text class="state" x="-40" y="227" text-anchor="start">on</text>
 </g>

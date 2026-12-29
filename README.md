@@ -19,7 +19,7 @@ node build/src/cli.js examples/button.glyph -o button.svg     # a schematic
 node build/src/cli.js examples/button.glyph -o button.html    # a page to try it on
 ```
 
-A page is one file that needs nothing else, not even a network.
+A page is one file that needs nothing else, not even a network. Beside the name of each net, the schematic shows its voltage at the time you are looking at in the waves.
 
 | Option | Meaning |
 |---|---|

@@ -3,15 +3,15 @@
 <desc>R1 510 Ω: VDD - VA; LED1 Vf 2 V (20 mA) max 30 mA: VA - OUT; STM32.PC13 (output): OUT</desc>
 <style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.flow,.grid,.trace,.ghost,.dig,.now{fill:none;stroke-linejoin:round}.flow{stroke-width:4.5;stroke-linecap:round;opacity:.55}.amp,.state,.lane{font-size:13px;font-weight:650}.gate.on{stroke-width:3.4}.burst{fill-opacity:.3;stroke-width:2;stroke-linejoin:round}.warn{font-weight:650}.off{opacity:.38}.gone{opacity:.22}.tick{font-size:12px}.said{paint-order:stroke;stroke-width:4;stroke-linejoin:round}.band{opacity:.13}.trace{stroke-width:2.4}.ghost{stroke-width:1.4;stroke-dasharray:5 4}.dig{stroke-width:2.2}.span{opacity:.1}.tab{opacity:.18}.named{font-size:12.5px;font-weight:650}.whole,.seen{fill-opacity:.16;stroke-width:1.2}.whole{fill:none}.now{stroke-width:1.4}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env{stroke:#6a7280}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}.flow,.now{stroke:#b45309}.head,.amp,.nowdot{fill:#b45309}.bad,.warn{fill:#c81e1e}.burst{fill:#c81e1e;stroke:#c81e1e}.said{stroke:#fbfbfc}.gate,.dig{stroke:#4f46e5}.state,.lane.g{fill:#4f46e5}.lane.t{fill:#0f766e}.trace{stroke:#0f766e}.span,.tab,.named,.seen{fill:#0f766e}.seen{stroke:#0f766e}.whole{stroke:#dce0e6}.ghost{stroke:#6a7280}.grid{stroke:#dce0e6}.band,.tick{fill:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env{stroke:#93a0b3}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}.flow,.now{stroke:#fbbf24}.head,.amp,.nowdot{fill:#fbbf24}.bad,.warn{fill:#f87171}.burst{fill:#f87171;stroke:#f87171}.said{stroke:#12161f}.gate,.dig{stroke:#a5b4fc}.state,.lane.g{fill:#a5b4fc}.lane.t{fill:#5eead4}.trace{stroke:#5eead4}.span,.tab,.named,.seen{fill:#5eead4}.seen{stroke:#5eead4}.whole{stroke:#2c3442}.ghost{stroke:#93a0b3}.grid{stroke:#2c3442}.band,.tick{fill:#93a0b3}}</style>
 <rect class="bg" x="0" y="0" width="640" height="747"/>
-<g transform="translate(238 0)">
+<g transform="translate(208 0)">
 <linearGradient id="STM32-fill" gradientUnits="userSpaceOnUse" x1="-178.25" y1="0" x2="-88.25" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="STM32-line" gradientUnits="userSpaceOnUse" x1="-178.25" y1="0" x2="-88.25" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M-178.25 110H-8A8 8 0 0 1 0 118V242A8 8 0 0 1 -8 250H-178.25" fill="url(#STM32-fill)" stroke="url(#STM32-line)" stroke-width="1.5"/>
-<path class="flow" d="M110 180H170"/>
-<path class="flow" d="M280 50V180"/>
+<path class="flow" d="M140 180H200"/>
+<path class="flow" d="M340 50V180"/>
 <path class="flow" d="M0 180H-58"/>
-<path class="flow" d="M170 180H280"/>
-<path class="flow" d="M0 180H110"/>
-<path class="head" d="M104 187L104 173L93 180Z"/>
-<path class="head" d="M287 64L273 64L280 75Z"/>
+<path class="flow" d="M200 180H340"/>
+<path class="flow" d="M0 180H140"/>
+<path class="head" d="M134 187L134 173L123 180Z"/>
+<path class="head" d="M347 64L333 64L340 75Z"/>
 <path class="head" d="M-26 187L-26 173L-37 180Z"/>
 <g id="STM32"><title>STM32</title>
   <g id="STM32.PC13"><title>STM32.PC13</title>
@@ -24,31 +24,33 @@
   <text class="pin" x="-10" y="171" text-anchor="end">PC13</text>
 </g>
 <g id="net-OUT"><title>OUT</title>
-  <path class="w" d="M0 180H110"/>
+  <path class="w" d="M0 180H140"/>
 </g>
 <g id="net-VDD"><title>VDD</title>
-  <path class="w" d="M280 50V85"/>
+  <path class="w" d="M340 50V85"/>
 </g>
 <g id="net-VA"><title>VA</title>
-  <path class="w" d="M170 180H280"/>
-  <path class="w" d="M280 145V180"/>
+  <path class="w" d="M200 180H340"/>
+  <path class="w" d="M340 145V180"/>
 </g>
-<path class="s" d="M268 50H292"/>
-<text x="280" y="40" text-anchor="middle"><tspan class="id">VDD</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+<path class="s" d="M328 50H352"/>
+<text x="340" y="40" text-anchor="middle"><tspan class="id">VDD</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
 <g id="LED1"><title>LED1</title>
-  <g transform="translate(140 180) rotate(-90) scale(1 -1)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-11 9H11"/><path class="s" d="M-15 -3L-25 4M-15 6L-25 13"/><path class="si" d="M-28 6l7 -.8l-3.7 -5.3zM-28 15l7 -.8l-3.7 -5.3z"/></g>
-  <text x="140" y="160" text-anchor="middle"><tspan class="id">LED1</tspan><tspan class="v" dx="6">Vf 2 V (20 mA)</tspan></text>
-  <text class="n" x="140" y="224" text-anchor="middle">max 30 mA</text>
+  <g transform="translate(170 180) rotate(-90) scale(1 -1)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-11 9H11"/><path class="s" d="M-15 -3L-25 4M-15 6L-25 13"/><path class="si" d="M-28 6l7 -.8l-3.7 -5.3zM-28 15l7 -.8l-3.7 -5.3z"/></g>
+  <text x="170" y="160" text-anchor="middle"><tspan class="id">LED1</tspan><tspan class="v" dx="6">Vf 2 V (20 mA)</tspan></text>
+  <text class="n" x="170" y="224" text-anchor="middle">max 30 mA</text>
 </g>
 <g id="R1"><title>R1</title>
-  <g transform="translate(280 115)"><path class="s" d="M0 -30L9 -25L-9 -15L9 -5L-9 5L9 15L-9 25L0 30"/></g>
-  <text class="id" x="300" y="111" text-anchor="start">R1</text>
-  <text class="v" x="300" y="130" text-anchor="start">510 Ω</text>
+  <g transform="translate(340 115)"><path class="s" d="M0 -30L9 -25L-9 -15L9 -5L-9 5L9 15L-9 25L0 30"/></g>
+  <text class="id" x="360" y="111" text-anchor="start">R1</text>
+  <text class="v" x="360" y="130" text-anchor="start">510 Ω</text>
 </g>
-<text class="net" x="38.88" y="171" text-anchor="middle">OUT</text>
-<text class="net" x="236.78" y="171" text-anchor="middle">VA</text>
-<text class="amp" x="140" y="240" text-anchor="middle">2.51 mA</text>
-<text class="amp" x="262" y="120" text-anchor="end">2.51 mA</text>
+<text class="net" x="51.46" y="171" text-anchor="middle">OUT</text>
+<text class="net" x="288.54" y="171" text-anchor="middle">VA</text>
+<text class="amp" x="170" y="240" text-anchor="middle">2.51 mA</text>
+<text class="amp" x="322" y="120" text-anchor="end">2.51 mA</text>
+<text class="amp" x="51.46" y="195" text-anchor="middle">0.13 V</text>
+<text class="amp" x="288.54" y="195" text-anchor="middle">2.02 V</text>
 <text class="state" x="-92" y="171" text-anchor="end">Low</text>
 </g>
 <text class="n" x="24" y="282">The circuit is shown as it is at the upright line in the waves (15.00 ms).</text>

@@ -19,7 +19,7 @@ node build/src/cli.js examples/button.glyph -o button.svg     # 回路図
 node build/src/cli.js examples/button.glyph -o button.html    # 動かせるページ
 ```
 
-ページは 1 つのファイルで完結し、ネットにつながっていなくても開けます。
+ページは 1 つのファイルで完結し、ネットにつながっていなくても開けます。回路図の線の名前のそばには、波形で見ている時刻の電圧が出ます。
 
 | 指定 | 意味 |
 |---|---|

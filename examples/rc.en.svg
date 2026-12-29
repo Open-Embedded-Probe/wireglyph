@@ -3,15 +3,15 @@
 <desc>R1 1 kΩ: PWM - OUT; C1 100 nF: OUT - GND; MCU.PWM (output): PWM</desc>
 <style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.flow,.grid,.trace,.ghost,.dig,.now{fill:none;stroke-linejoin:round}.flow{stroke-width:4.5;stroke-linecap:round;opacity:.55}.amp,.state,.lane{font-size:13px;font-weight:650}.gate.on{stroke-width:3.4}.burst{fill-opacity:.3;stroke-width:2;stroke-linejoin:round}.warn{font-weight:650}.off{opacity:.38}.gone{opacity:.22}.tick{font-size:12px}.said{paint-order:stroke;stroke-width:4;stroke-linejoin:round}.band{opacity:.13}.trace{stroke-width:2.4}.ghost{stroke-width:1.4;stroke-dasharray:5 4}.dig{stroke-width:2.2}.span{opacity:.1}.tab{opacity:.18}.named{font-size:12.5px;font-weight:650}.whole,.seen{fill-opacity:.16;stroke-width:1.2}.whole{fill:none}.now{stroke-width:1.4}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env{stroke:#6a7280}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}.flow,.now{stroke:#b45309}.head,.amp,.nowdot{fill:#b45309}.bad,.warn{fill:#c81e1e}.burst{fill:#c81e1e;stroke:#c81e1e}.said{stroke:#fbfbfc}.gate,.dig{stroke:#4f46e5}.state,.lane.g{fill:#4f46e5}.lane.t{fill:#0f766e}.trace{stroke:#0f766e}.span,.tab,.named,.seen{fill:#0f766e}.seen{stroke:#0f766e}.whole{stroke:#dce0e6}.ghost{stroke:#6a7280}.grid{stroke:#dce0e6}.band,.tick{fill:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env{stroke:#93a0b3}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}.flow,.now{stroke:#fbbf24}.head,.amp,.nowdot{fill:#fbbf24}.bad,.warn{fill:#f87171}.burst{fill:#f87171;stroke:#f87171}.said{stroke:#12161f}.gate,.dig{stroke:#a5b4fc}.state,.lane.g{fill:#a5b4fc}.lane.t{fill:#5eead4}.trace{stroke:#5eead4}.span,.tab,.named,.seen{fill:#5eead4}.seen{stroke:#5eead4}.whole{stroke:#2c3442}.ghost{stroke:#93a0b3}.grid{stroke:#2c3442}.band,.tick{fill:#93a0b3}}</style>
 <rect class="bg" x="0" y="0" width="640" height="637"/>
-<g transform="translate(270 -82)">
+<g transform="translate(255 -82)">
 <linearGradient id="MCU-fill" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="MCU-line" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M-170 110H-8A8 8 0 0 1 0 118V242A8 8 0 0 1 -8 250H-170" fill="url(#MCU-fill)" stroke="url(#MCU-line)" stroke-width="1.5"/>
-<path class="flow" d="M70 180H130"/>
-<path class="flow" d="M190 180V270"/>
+<path class="flow" d="M80 180H140"/>
+<path class="flow" d="M220 180V270"/>
 <path class="flow" d="M0 180H-58"/>
-<path class="flow" d="M0 180H70"/>
-<path class="flow" d="M130 180H190"/>
-<path class="head" d="M136 173L136 187L147 180Z"/>
-<path class="head" d="M197 254L183 254L190 265Z"/>
+<path class="flow" d="M0 180H80"/>
+<path class="flow" d="M140 180H220"/>
+<path class="head" d="M146 173L146 187L157 180Z"/>
+<path class="head" d="M227 254L213 254L220 265Z"/>
 <path class="head" d="M-34 173L-34 187L-23 180Z"/>
 <g id="MCU"><title>MCU</title>
   <g id="MCU.PWM"><title>MCU.PWM</title>
@@ -23,30 +23,32 @@
   <text class="pin" x="-10" y="171" text-anchor="end">PWM</text>
 </g>
 <g id="net-PWM"><title>PWM</title>
-  <path class="w" d="M0 180H70"/>
+  <path class="w" d="M0 180H80"/>
 </g>
 <g id="net-OUT"><title>OUT</title>
-  <path class="w" d="M130 180H270"/>
-  <path class="w" d="M190 180V195"/>
+  <path class="w" d="M140 180H300"/>
+  <path class="w" d="M220 180V195"/>
 </g>
 <g id="net-GND"><title>GND</title>
-  <path class="w" d="M190 255V270"/>
+  <path class="w" d="M220 255V270"/>
 </g>
-<path class="s" d="M179 270H201M183 275H197M187 280H193"/>
+<path class="s" d="M209 270H231M213 275H227M217 280H223"/>
 <g id="R1"><title>R1</title>
-  <g transform="translate(100 180) rotate(-90)"><path class="s" d="M0 -30L9 -25L-9 -15L9 -5L-9 5L9 15L-9 25L0 30"/></g>
-  <text x="100" y="160" text-anchor="middle"><tspan class="id">R1</tspan><tspan class="v" dx="6">1 kΩ</tspan></text>
+  <g transform="translate(110 180) rotate(-90)"><path class="s" d="M0 -30L9 -25L-9 -15L9 -5L-9 5L9 15L-9 25L0 30"/></g>
+  <text x="110" y="160" text-anchor="middle"><tspan class="id">R1</tspan><tspan class="v" dx="6">1 kΩ</tspan></text>
 </g>
 <g id="C1"><title>C1</title>
-  <g transform="translate(190 225)"><path class="w" d="M0 -30V-4M0 4V30"/><path class="s" d="M-14 -4H14M-14 4H14"/></g>
-  <text class="id" x="214" y="221" text-anchor="start">C1</text>
-  <text class="v" x="214" y="240" text-anchor="start">100 nF</text>
+  <g transform="translate(220 225)"><path class="w" d="M0 -30V-4M0 4V30"/><path class="s" d="M-14 -4H14M-14 4H14"/></g>
+  <text class="id" x="244" y="221" text-anchor="start">C1</text>
+  <text class="v" x="244" y="240" text-anchor="start">100 nF</text>
 </g>
-<circle class="dot" cx="190" cy="180" r="3.6"/>
-<circle class="port" cx="270" cy="180" r="4"/>
-<text class="net" x="35" y="171" text-anchor="middle">PWM</text>
-<text class="net" x="230" y="171" text-anchor="middle">OUT</text>
-<text class="amp" x="100" y="210" text-anchor="middle">1.46 mA</text>
+<circle class="dot" cx="220" cy="180" r="3.6"/>
+<circle class="port" cx="300" cy="180" r="4"/>
+<text class="net" x="40" y="171" text-anchor="middle">PWM</text>
+<text class="net" x="180" y="171" text-anchor="middle">OUT</text>
+<text class="amp" x="110" y="210" text-anchor="middle">1.46 mA</text>
+<text class="amp" x="40" y="195" text-anchor="middle">3.23 V</text>
+<text class="amp" x="180" y="195" text-anchor="middle">1.77 V</text>
 <text class="state" x="-92" y="171" text-anchor="end">High</text>
 </g>
 <text class="n" x="24" y="230">The circuit is shown as it is at the upright line in the waves (7.03 ms).</text>

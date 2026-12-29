@@ -102,7 +102,7 @@ export function picture(doc: Doc, l: Layout, options: RenderOptions = {}, m: Mom
     }),
     ...l.dots.map((p) => `<circle class="dot" cx="${n(p.x)}" cy="${n(p.y)}" r="3.6"/>`),
     ...l.ports.map((p) => `<circle class="port" cx="${n(p.x)}" cy="${n(p.y)}" r="4"/>`),
-    ...l.netLabels.map(text),
+    ...l.netLabels.filter((t) => t.of === undefined).map(text),
     ...m.live,
   ].join("\n");
 }

@@ -8,7 +8,11 @@ export function clash(l: Layout): string | null {
     const box = labelBox(a);
     for (const b of all.slice(i + 1)) if (over(box, labelBox(b))) return `${a.text} over ${b.text}`;
     for (const w of l.wires) if (over(box, { x1: Math.min(w.x1, w.x2) - 1, x2: Math.max(w.x1, w.x2) + 1, y1: Math.min(w.y1, w.y2) - 1, y2: Math.max(w.y1, w.y2) + 1 })) return `${a.text} over a wire of ${w.net}`;
-    for (const e of l.elements) if (over(box, bodyOf(e))) return `${a.text} over ${e.el.ref}`;
+    for (const e of l.elements) {
+      // what is wide in an upright LED, switch or load begins under its lead
+      const body = bodyOf(e), parts = e.vertical && ["LED", "SW", "LOAD"].includes(e.el.kind) ? [{ ...body, y1: e.y - 22 }, { ...body, x1: e.x - 14, x2: e.x + 14 }] : [body];
+      if (parts.some((b) => over(box, b))) return `${a.text} over ${e.el.ref}`;
+    }
   }
   for (const a of own) for (const b of l.boxes) if (over(labelBox(a), { x1: Math.min(b.edge, b.edge + b.dir * b.width), x2: Math.max(b.edge, b.edge + b.dir * b.width), y1: b.top, y2: b.bottom })) return `${a.text} over ${b.part}`;
   const area = (b: Layout["boxes"][number]) => ({ x1: Math.min(b.edge, b.edge + b.dir * b.width), x2: Math.max(b.edge, b.edge + b.dir * b.width), y1: b.top, y2: b.bottom });

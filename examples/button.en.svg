@@ -50,6 +50,7 @@
 <text class="net" x="55" y="171" text-anchor="middle">BTN</text>
 <text class="amp" x="-18" y="120" text-anchor="end">about 0 mA</text>
 <text class="state" x="-42" y="247" text-anchor="end">open</text>
+<text class="amp" x="55" y="195" text-anchor="middle">3.30 V</text>
 <text class="state" x="302" y="171" text-anchor="start">High</text>
 </g>
 <text class="n" x="24" y="312">The circuit is shown as it is at the upright line in the waves (4.80 ms).</text>

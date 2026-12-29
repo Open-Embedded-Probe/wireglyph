@@ -106,6 +106,8 @@
 <text class="state" x="430" y="242" text-anchor="middle">オン</text>
 <text class="amp" x="82" y="120" text-anchor="end">0.68 mA</text>
 <text class="amp" x="542" y="120" text-anchor="end">1.05 mA</text>
+<text class="amp" x="155" y="195" text-anchor="middle">0.09 V</text>
+<text class="amp" x="615" y="195" text-anchor="middle">0.09 V</text>
 <text class="state" x="-154" y="241" text-anchor="start">High</text>
 <text class="state" x="-40" y="227" text-anchor="start">オン</text>
 <text class="state" x="984" y="241" text-anchor="end">Low</text>

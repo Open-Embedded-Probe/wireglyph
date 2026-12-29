@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="316" height="188" viewBox="-28 120 316 188" role="img">
+<title>Circuit</title>
+<desc>R1 1 kΩ: IN - OUT; C1 100 nF: OUT - GND</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.bg{fill:#ffffff}.w{stroke:#000000}.dot,.net{fill:#000000}.port{fill:#ffffff;stroke:#000000;stroke-width:1.75}.s{stroke:#000000}.si,.id{fill:#000000}.a{stroke:#444444}.v,.n,.pin{fill:#444444}.g0{stop-color:#f4f4f4}.g1{stop-color:#444444}.w{stroke-width:1.3}.s{stroke-width:2.2}.net{font-style:italic}</style>
+<rect class="bg" x="-28" y="120" width="316" height="188"/>
+<g id="net-IN"><title>IN</title>
+  <path class="w" d="M0 180H60"/>
+</g>
+<g id="net-OUT"><title>OUT</title>
+  <path class="w" d="M120 180H260"/>
+  <path class="w" d="M180 180V195"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M180 255V270"/>
+</g>
+<path class="s" d="M169 270H191M173 275H187M177 280H183"/>
+<g id="R1"><title>R1</title>
+  <g transform="translate(90 180) rotate(-90)"><path class="s" d="M0 -30L9 -25L-9 -15L9 -5L-9 5L9 15L-9 25L0 30"/></g>
+  <text x="90" y="160" text-anchor="middle"><tspan class="id">R1</tspan><tspan class="v" dx="6">1 kΩ</tspan></text>
+</g>
+<g id="C1"><title>C1</title>
+  <g transform="translate(180 225)"><path class="w" d="M0 -30V-4M0 4V30"/><path class="s" d="M-14 -4H14M-14 4H14"/></g>
+  <text class="id" x="204" y="221" text-anchor="start">C1</text>
+  <text class="v" x="204" y="240" text-anchor="start">100 nF</text>
+</g>
+<circle class="dot" cx="180" cy="180" r="3.6"/>
+<circle class="port" cx="0" cy="180" r="4"/>
+<circle class="port" cx="260" cy="180" r="4"/>
+<text class="net" x="30" y="171" text-anchor="middle">IN</text>
+<text class="net" x="220" y="171" text-anchor="middle">OUT</text>
+</svg>

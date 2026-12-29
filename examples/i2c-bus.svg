@@ -3,23 +3,22 @@
 <desc>R1 2.2 kΩ: VDD - SDA; R2 2.2 kΩ: VDD - SCL; C1 100 pF 配線の容量（仮定）: SDA - GND; C2 100 pF 配線の容量（仮定）: SCL - GND; MCU.SDA (open-drain): SDA; MCU.SCL (open-drain): SCL; SENSOR.SDA (open-drain): SDA; SENSOR.SCL (input): SCL</desc>
 <style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a{stroke:#6a7280}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a{stroke:#93a0b3}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
 <rect class="bg" x="-198" y="0" width="746" height="608"/>
+<linearGradient id="MCU-fill" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="MCU-line" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M-170 110H-8A8 8 0 0 1 0 118V572A8 8 0 0 1 -8 580H-170" fill="url(#MCU-fill)" stroke="url(#MCU-line)" stroke-width="1.5"/>
+<linearGradient id="SENSOR-fill" gradientUnits="userSpaceOnUse" x1="520" y1="0" x2="430" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="SENSOR-line" gradientUnits="userSpaceOnUse" x1="520" y1="0" x2="430" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M520 110H358A8 8 0 0 0 350 118V522A8 8 0 0 0 358 530H520" fill="url(#SENSOR-fill)" stroke="url(#SENSOR-line)" stroke-width="1.5"/>
 <g id="MCU"><title>MCU</title>
-  <linearGradient id="MCU-fill" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient>
-  <linearGradient id="MCU-line" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient>
-  <path d="M-170 110H-8A8 8 0 0 1 0 118V572A8 8 0 0 1 -8 580H-170" fill="url(#MCU-fill)" stroke="url(#MCU-line)" stroke-width="1.5"/>
   <g id="MCU.SDA"><title>MCU.SDA</title>
   <path class="w" d="M0 180H-50V206M-50 238V270"/>
-  <path class="s fet" d="M-50 206H-69M-50 238H-69M-69 200V244M-77 204V240"/>
-  <path class="si fet" d="M-53 238L-62 233.5V242.5Z"/>
+  <path class="s" d="M-50 206H-69M-50 238H-69M-69 200V244M-77 204V240"/>
+  <path class="si" d="M-53 238L-62 233.5V242.5Z"/>
   <path class="a gate" d="M-77 222H-154"/>
-  <path class="s fet" d="M-61 270H-39M-57 275H-43M-53 280H-47"/>
+  <path class="s" d="M-61 270H-39M-57 275H-43M-53 280H-47"/>
 </g>
   <g id="MCU.SCL"><title>MCU.SCL</title>
   <path class="w" d="M0 460H-50V486M-50 518V550"/>
-  <path class="s fet" d="M-50 486H-69M-50 518H-69M-69 480V524M-77 484V520"/>
-  <path class="si fet" d="M-53 518L-62 513.5V522.5Z"/>
+  <path class="s" d="M-50 486H-69M-50 518H-69M-69 480V524M-77 484V520"/>
+  <path class="si" d="M-53 518L-62 513.5V522.5Z"/>
   <path class="a gate" d="M-77 502H-154"/>
-  <path class="s fet" d="M-61 550H-39M-57 555H-43M-53 560H-47"/>
+  <path class="s" d="M-61 550H-39M-57 555H-43M-53 560H-47"/>
 </g>
   <text class="id" x="-14" y="135" text-anchor="end">MCU</text>
   <text class="pin" x="-10" y="171" text-anchor="end">SDA</text>
@@ -28,15 +27,12 @@
   <text class="n" x="-154" y="493" text-anchor="start">クロック</text>
 </g>
 <g id="SENSOR"><title>SENSOR</title>
-  <linearGradient id="SENSOR-fill" gradientUnits="userSpaceOnUse" x1="520" y1="0" x2="430" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient>
-  <linearGradient id="SENSOR-line" gradientUnits="userSpaceOnUse" x1="520" y1="0" x2="430" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient>
-  <path d="M520 110H358A8 8 0 0 0 350 118V522A8 8 0 0 0 358 530H520" fill="url(#SENSOR-fill)" stroke="url(#SENSOR-line)" stroke-width="1.5"/>
   <g id="SENSOR.SDA"><title>SENSOR.SDA</title>
   <path class="w" d="M350 180H400V206M400 238V270"/>
-  <path class="s fet" d="M400 206H419M400 238H419M419 200V244M427 204V240"/>
-  <path class="si fet" d="M403 238L412 233.5V242.5Z"/>
+  <path class="s" d="M400 206H419M400 238H419M419 200V244M427 204V240"/>
+  <path class="si" d="M403 238L412 233.5V242.5Z"/>
   <path class="a gate" d="M427 222H504"/>
-  <path class="s fet" d="M389 270H411M393 275H407M397 280H403"/>
+  <path class="s" d="M389 270H411M393 275H407M397 280H403"/>
 </g>
   <g id="SENSOR.SCL"><title>SENSOR.SCL</title>
   <path class="w" d="M350 460H408"/>
@@ -49,29 +45,29 @@
   <text class="pin" x="360" y="451" text-anchor="start">SCL</text>
 </g>
 <g id="net-VDD"><title>VDD</title>
-  <path class="w" data-for="R1" d="M80 50V85"/>
-  <path class="w" data-for="R2" d="M80 330V365"/>
+  <path class="w" d="M80 50V85"/>
+  <path class="w" d="M80 330V365"/>
 </g>
 <g id="net-SDA"><title>SDA</title>
   <path class="w" d="M0 180H350"/>
-  <path class="w" data-for="R1" d="M80 145V180"/>
-  <path class="a as" data-for="C1" d="M190 180V195"/>
+  <path class="w" d="M80 145V180"/>
+  <path class="a as" d="M190 180V195"/>
 </g>
 <g id="net-GND"><title>GND</title>
-  <path class="a as" data-for="C1" d="M190 255V270"/>
-  <path class="a as" data-for="C2" d="M190 535V550"/>
+  <path class="a as" d="M190 255V270"/>
+  <path class="a as" d="M190 535V550"/>
 </g>
 <g id="net-SCL"><title>SCL</title>
   <path class="w" d="M0 460H350"/>
-  <path class="w" data-for="R2" d="M80 425V460"/>
-  <path class="a as" data-for="C2" d="M190 460V475"/>
+  <path class="w" d="M80 425V460"/>
+  <path class="a as" d="M190 460V475"/>
 </g>
-<g data-for="R1"><path class="s" d="M68 50H92"/>
-<text x="80" y="40" text-anchor="middle"><tspan class="id">VDD</tspan><tspan class="v" dx="6">3.3 V</tspan></text></g>
-<g data-for="C1"><path class="a" d="M179 270H201M183 275H197M187 280H193"/></g>
-<g data-for="R2"><path class="s" d="M68 330H92"/>
-<text x="80" y="320" text-anchor="middle"><tspan class="id">VDD</tspan><tspan class="v" dx="6">3.3 V</tspan></text></g>
-<g data-for="C2"><path class="a" d="M179 550H201M183 555H197M187 560H193"/></g>
+<path class="s" d="M68 50H92"/>
+<text x="80" y="40" text-anchor="middle"><tspan class="id">VDD</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+<path class="a" d="M179 270H201M183 275H197M187 280H193"/>
+<path class="s" d="M68 330H92"/>
+<text x="80" y="320" text-anchor="middle"><tspan class="id">VDD</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+<path class="a" d="M179 550H201M183 555H197M187 560H193"/>
 <g id="R1"><title>R1</title>
   <g transform="translate(80 115)"><path class="s" d="M0 -30L9 -25L-9 -15L9 -5L-9 5L9 15L-9 25L0 30"/></g>
   <text class="id" x="100" y="111" text-anchor="start">R1</text>

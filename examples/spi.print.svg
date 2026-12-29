@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="636" height="508" viewBox="-198 0 636 508" role="img">
+<title>SPI でメモリーをつなぐ</title>
+<desc>R1 10 kΩ 起動中も High に保つ: VDD - CS; R2 33 Ω 揺れを抑える: SCK - SCK_F; MCU.CS (output): CS; MCU.SCK (output): SCK; MCU.MOSI (output): MOSI; MCU.MISO (input): MISO; FLASH.CS (input): CS; FLASH.CLK (input): SCK_F; FLASH.DI (input): MOSI; FLASH.DO (output): MISO</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.bg{fill:#ffffff}.w{stroke:#000000}.dot,.net{fill:#000000}.port{fill:#ffffff;stroke:#000000;stroke-width:1.75}.s{stroke:#000000}.si,.id{fill:#000000}.a{stroke:#444444}.v,.n,.pin{fill:#444444}.g0{stop-color:#f4f4f4}.g1{stop-color:#444444}.w{stroke-width:1.3}.s{stroke-width:2.2}.net{font-style:italic}</style>
+<rect class="bg" x="-198" y="0" width="636" height="508"/>
+<linearGradient id="MCU-fill" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="MCU-line" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M-170 110H-8A8 8 0 0 1 0 118V472A8 8 0 0 1 -8 480H-170" fill="url(#MCU-fill)" stroke="url(#MCU-line)" stroke-width="1.5"/>
+<linearGradient id="FLASH-fill" gradientUnits="userSpaceOnUse" x1="410" y1="0" x2="320" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="FLASH-line" gradientUnits="userSpaceOnUse" x1="410" y1="0" x2="320" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M410 110H248A8 8 0 0 0 240 118V472A8 8 0 0 0 248 480H410" fill="url(#FLASH-fill)" stroke="url(#FLASH-line)" stroke-width="1.5"/>
+<g id="MCU"><title>MCU</title>
+  <g id="MCU.CS"><title>MCU.CS</title>
+  <path class="w" d="M0 180H-58"/>
+  <path class="s" d="M-84 165V195L-58 180Z"/>
+  <path class="a" d="M-84 180H-136"/>
+</g>
+  <g id="MCU.SCK"><title>MCU.SCK</title>
+  <path class="w" d="M0 260H-58"/>
+  <path class="s" d="M-84 245V275L-58 260Z"/>
+  <path class="a" d="M-84 260H-136"/>
+</g>
+  <g id="MCU.MOSI"><title>MCU.MOSI</title>
+  <path class="w" d="M0 340H-58"/>
+  <path class="s" d="M-84 325V355L-58 340Z"/>
+  <path class="a" d="M-84 340H-136"/>
+</g>
+  <g id="MCU.MISO"><title>MCU.MISO</title>
+  <path class="w" d="M0 410H-58"/>
+  <path class="s" d="M-58 395V425L-84 410Z"/>
+  <path class="a" d="M-84 410H-136"/>
+</g>
+  <text class="id" x="-14" y="135" text-anchor="end">MCU</text>
+  <text class="pin" x="-10" y="171" text-anchor="end">CS</text>
+  <text class="pin" x="-10" y="251" text-anchor="end">SCK</text>
+  <text class="pin" x="-10" y="331" text-anchor="end">MOSI</text>
+  <text class="pin" x="-10" y="401" text-anchor="end">MISO</text>
+</g>
+<g id="FLASH"><title>FLASH</title>
+  <g id="FLASH.CS"><title>FLASH.CS</title>
+  <path class="w" d="M240 180H298"/>
+  <path class="s" d="M298 165V195L324 180Z"/>
+  <path class="a" d="M324 180H376"/>
+</g>
+  <g id="FLASH.CLK"><title>FLASH.CLK</title>
+  <path class="w" d="M240 260H298"/>
+  <path class="s" d="M298 245V275L324 260Z"/>
+  <path class="a" d="M324 260H376"/>
+</g>
+  <g id="FLASH.DI"><title>FLASH.DI</title>
+  <path class="w" d="M240 340H298"/>
+  <path class="s" d="M298 325V355L324 340Z"/>
+  <path class="a" d="M324 340H376"/>
+</g>
+  <g id="FLASH.DO"><title>FLASH.DO</title>
+  <path class="w" d="M240 410H298"/>
+  <path class="s" d="M324 395V425L298 410Z"/>
+  <path class="a" d="M324 410H376"/>
+</g>
+  <text class="id" x="254" y="135" text-anchor="start">FLASH</text>
+  <text class="pin" x="250" y="171" text-anchor="start">CS</text>
+  <text class="pin" x="250" y="251" text-anchor="start">CLK</text>
+  <text class="pin" x="250" y="331" text-anchor="start">DI</text>
+  <text class="pin" x="250" y="401" text-anchor="start">DO</text>
+</g>
+<g id="net-VDD"><title>VDD</title>
+  <path class="w" d="M80 50V85"/>
+</g>
+<g id="net-CS"><title>CS</title>
+  <path class="w" d="M0 180H240"/>
+  <path class="w" d="M80 145V180"/>
+</g>
+<g id="net-SCK"><title>SCK</title>
+  <path class="w" d="M0 260H60"/>
+</g>
+<g id="net-SCK_F"><title>SCK_F</title>
+  <path class="w" d="M120 260H240"/>
+</g>
+<g id="net-MOSI"><title>MOSI</title>
+  <path class="w" d="M0 340H240"/>
+</g>
+<g id="net-MISO"><title>MISO</title>
+  <path class="w" d="M0 410H240"/>
+</g>
+<path class="s" d="M68 50H92"/>
+<text x="80" y="40" text-anchor="middle"><tspan class="id">VDD</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+<g id="R1"><title>R1</title>
+  <g transform="translate(80 115)"><path class="s" d="M0 -30L9 -25L-9 -15L9 -5L-9 5L9 15L-9 25L0 30"/></g>
+  <text class="id" x="100" y="101" text-anchor="start">R1</text>
+  <text class="v" x="100" y="120" text-anchor="start">10 kΩ</text>
+  <text class="n" x="100" y="139" text-anchor="start">起動中も High に保つ</text>
+</g>
+<g id="R2"><title>R2</title>
+  <g transform="translate(90 260) rotate(-90)"><path class="s" d="M0 -30L9 -25L-9 -15L9 -5L-9 5L9 15L-9 25L0 30"/></g>
+  <text x="90" y="240" text-anchor="middle"><tspan class="id">R2</tspan><tspan class="v" dx="6">33 Ω</tspan></text>
+  <text class="n" x="90" y="290" text-anchor="middle">揺れを抑える</text>
+</g>
+<circle class="dot" cx="80" cy="180" r="3.6"/>
+<text class="net" x="160" y="171" text-anchor="middle">CS</text>
+<text class="net" x="30" y="251" text-anchor="middle">SCK</text>
+<text class="net" x="180" y="251" text-anchor="middle">SCK_F</text>
+<text class="net" x="120" y="331" text-anchor="middle">MOSI</text>
+<text class="net" x="120" y="401" text-anchor="middle">MISO</text>
+</svg>

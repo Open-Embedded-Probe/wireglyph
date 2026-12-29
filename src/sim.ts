@@ -1,4 +1,5 @@
-import { GND, type Doc, type Element, type Pin } from "./parse.ts";
+import { endOf, GND, type Doc, type Element, type Pin } from "./parse.ts";
+export { endOf };
 
 /** What the parts are taken to be. The page says these to the reader. */
 export const MODEL = { pinOhms: 50, switchOhms: 1, volts: 3.3, ledVolts: 2, gain: 100, breaks: 40, low: 0.3, high: 0.7 };
@@ -19,7 +20,6 @@ export type Run = {
 
 export const vddOf = (doc: Doc): number => [...doc.power.values()][0] ?? doc.pins.find((p) => p.volts !== null)?.volts ?? MODEL.volts;
 export const pinId = (p: Pin): string => `${p.part}.${p.name}`;
-export const endOf = (doc: Doc): number => doc.time ?? 1.25 * Math.max(0, ...doc.drives.flatMap((d) => d.on.map((r) => r[1])));
 
 // one example of how a contact bounces, in ms after it is pressed and after it is let go
 const PRESS = [0, 0.2, 0.45, 0.7, 1.1, 1.4, 1.55, 2, 2.3], RELEASE = [0, 0.4, 0.5, 0.9, 1, 1.6, 1.7];

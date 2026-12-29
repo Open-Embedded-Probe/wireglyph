@@ -8,12 +8,12 @@
 </g>
 <g id="net-OUT"><title>OUT</title>
   <path class="w" d="M120 180H260"/>
-  <path class="w" data-for="C1" d="M180 180V195"/>
+  <path class="w" d="M180 180V195"/>
 </g>
 <g id="net-GND"><title>GND</title>
-  <path class="w" data-for="C1" d="M180 255V270"/>
+  <path class="w" d="M180 255V270"/>
 </g>
-<g data-for="C1"><path class="s" d="M169 270H191M173 275H187M177 280H183"/></g>
+<path class="s" d="M169 270H191M173 275H187M177 280H183"/>
 <g id="R1"><title>R1</title>
   <g transform="translate(90 180) rotate(-90)"><path class="s" d="M0 -30L9 -25L-9 -15L9 -5L-9 5L9 15L-9 25L0 30"/></g>
   <text x="90" y="160" text-anchor="middle"><tspan class="id">R1</tspan><tspan class="v" dx="6">1 kΩ</tspan></text>

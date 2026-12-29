@@ -21,6 +21,7 @@ pin SENSOR.SCL  SCL  input
   wave SDA SCL
   zoom 0..6u "始まり"
   zoom 22u..30u "返事と終わり"
+  at 24.6u
   measure rise SCL max 300n
   measure low SDA max 0.4
   note "MCU が、番地 0x48 のセンサーを呼んでいます。SCL が High の間の SDA が 1 ビットで、1001000 の後の 0 は「書く」の意味です。9 回目のクロックでは MCU が SDA を離し、センサーが代わりに引いて「いるよ」と返事をします。"

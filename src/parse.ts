@@ -1,3 +1,4 @@
+import { THEMES, type Theme } from "./theme.ts";
 import { parseValue, UNIT } from "./value.ts";
 
 export type Kind = "R" | "C" | "L" | "D" | "LED" | "SW" | "Q";
@@ -9,7 +10,7 @@ export type Hint = { target: string; label: boolean; side?: "left" | "right"; sh
 /** When something is on: a switch closed, an open drain pulling, an output or a port High. */
 export type Drive = { target: string; on: [number, number][]; bounce: boolean; line: number };
 export type Measure = { what: "rise" | "low" | "high" | "falls" | "settle" | "current"; of: string; from?: string; limit?: { kind: "max" | "min" | "is"; value: number }; caption: string; line: number };
-export type Show = { sliders: { refs: string[]; from: number; to: number; line: number }[]; toggles: { ref: string; line: number }[]; waves: { name: string; line: number }[]; zooms: { name: string; from: number; to: number }[]; measures: Measure[]; notes: string[] };
+export type Show = { sliders: { refs: string[]; from: number; to: number; line: number }[]; toggles: { ref: string; line: number }[]; waves: { name: string; line: number }[]; zooms: { name: string; from: number; to: number }[]; measures: Measure[]; notes: string[]; /** The time a page opens at and a still picture shows, and the zoom. */ at: { t: number; zoom?: string; line: number } | null };
 export type Diagnostic = { line: number; severity: "error" | "warning"; message: string };
 export type Doc = {
   title: string;
@@ -21,14 +22,14 @@ export type Doc = {
   drives: Drive[];
   time: number | null;
   show: Show;
-  style: { resistor?: "zigzag" | "box"; lang?: "ja" | "en"; theme?: "auto" | "light" | "dark" };
+  style: { resistor?: "zigzag" | "box"; lang?: "ja" | "en"; theme?: Theme };
   diagnostics: Diagnostic[];
 };
 
 export const GND = "GND";
 const PREFIX: Kind[] = ["LED", "SW", "R", "C", "L", "D", "Q"];
 const PINS: PinKind[] = ["open-drain", "output", "input"];
-const STYLE = { resistor: ["zigzag", "box"], lang: ["ja", "en"], theme: ["auto", "light", "dark"] } as const;
+const STYLE = { resistor: ["zigzag", "box"], lang: ["ja", "en"], theme: THEMES } as const;
 const NAME = /^[\p{L}_][\p{L}\p{N}_+-]*$/u;
 
 type Token = { text: string; quoted: boolean };
@@ -45,9 +46,11 @@ function tokens(line: string): Token[] | null {
   return out;
 }
 
+/** How long what moves goes on. */
+export const endOf = (doc: Doc): number => doc.time ?? 1.25 * Math.max(0, ...doc.drives.flatMap((d) => d.on.map((r) => r[1])));
 /** Reads the text. A line that cannot be read is told in `diagnostics`; the others still count. */
 export function parse(source: string): Doc {
-  const doc: Doc = { title: "", power: new Map(), elements: [], pins: [], ports: new Set(), hints: [], drives: [], time: null, show: { sliders: [], toggles: [], waves: [], zooms: [], measures: [], notes: [] }, style: {}, diagnostics: [] };
+  const doc: Doc = { title: "", power: new Map(), elements: [], pins: [], ports: new Set(), hints: [], drives: [], time: null, show: { sliders: [], toggles: [], waves: [], zooms: [], measures: [], notes: [], at: null }, style: {}, diagnostics: [] };
   const names = new Map<string, number>();
   let section = "";
 
@@ -185,6 +188,10 @@ function readShow(doc: Doc, line: number, w: string[], notes: string[], say: Say
   const { show } = doc, unitOf = (ref: string) => UNIT[doc.elements.find((e) => e.ref === ref)?.kind ?? "SW"];
   if (w[0] === "note" && notes.length) { show.notes.push(...notes); return; }
   if (w[0] === "wave" && w.length > 1) { show.waves.push(...w.slice(1).map((name) => ({ name, line }))); return; }
+  if (w[0] === "at" && w.length === 2) {
+    const t = parseValue(w[1]!, "s");
+    if (t !== null) { show.at = { t, ...(notes[0] && { zoom: notes[0] }), line }; return; }
+  }
   if (w[0] === "zoom" && notes[0]) {
     const r = range(w[1] ?? "", "s");
     if (r) { show.zooms.push({ name: notes[0], from: r[0], to: r[1] }); return; }
@@ -203,7 +210,7 @@ function readShow(doc: Doc, line: number, w: string[], notes: string[], say: Say
       return;
     }
   }
-  say("warning", 'a line here is slider NAME ... FROM..TO, toggle NAME, wave NAME ..., zoom FROM..TO "NAME", note "TEXT", or measure rise|low|high|falls|current NAME, settle NAME PART.PIN, with max, min or is VALUE: passed over');
+  say("warning", 'a line here is slider NAME ... FROM..TO, toggle NAME, wave NAME ..., zoom FROM..TO "NAME", at TIME ["ZOOM"], note "TEXT", or measure rise|low|high|falls|current NAME, settle NAME PART.PIN, with max, min or is VALUE: passed over');
 }
 /** Drops, told, what names a thing that is not there. */
 function checkMoving(doc: Doc): void {
@@ -219,6 +226,8 @@ function checkMoving(doc: Doc): void {
     if (d.bounce && !sw) return "only a switch bounces";
     return sw || (p && p.kind !== "input") || (doc.ports.has(d.target) && d.target !== GND && !doc.power.has(d.target)) ? null : `${d.target} is no switch, output pin or port`;
   });
+  const { at } = doc.show, zoomed = doc.show.zooms.find((z) => z.name === at?.zoom);
+  if (at) doc.show.at = keep([at], () => (at.zoom && !zoomed ? `there is no zoom "${at.zoom}"` : zoomed && (at.t < zoomed.from || at.t > zoomed.to) ? "this time is not in that zoom" : doc.drives.length && at.t > endOf(doc) ? "this time is after the end" : null))[0] ?? null;
   doc.show.toggles = keep(doc.show.toggles, (v) => (isRef(v.ref) ? null : `there is no ${v.ref}`));
   doc.show.waves = keep(doc.show.waves, (v) => (nets.has(v.name) || isRef(v.name) ? null : `there is no ${v.name}`));
   doc.show.measures = keep(doc.show.measures, (m) => {

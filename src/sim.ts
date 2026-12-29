@@ -118,8 +118,9 @@ export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map
   const push = (b: Branch, t: number) => (highs.has(b.id) && isOn(drives.get(b.id), t) ? highs.get(b.id)! : 0);
 
   const A = Array.from({ length: n }, () => new Float64Array(n + 1)), volts = new Float64Array(all.length);
-  /** The nets' voltages a time h after `s`; h = Infinity is the steady state. Null when it does not settle. */
-  function solve(s: State, h: number, t: number): State | null {
+  let sums = 0; // so many times the voltages have been worked out
+  /** The nets' voltages a time h after `s`; h = Infinity is the steady state. Null when it does not settle. `held`: every net is held to where it was by so much. */
+  function solve(s: State, h: number, t: number, held = 0): State | null {
     const x = Float64Array.from(s.x), steady = h === Infinity;
     const at = (k: number) => (k < n ? x[k]! : volts[k]!);
     fixed.forEach((f, k) => { volts[n + k] = known(f, t)!; });
@@ -128,7 +129,8 @@ export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map
     const junction = branches.map((b) => { if (b.is === undefined) return 0; const v = at(b.a) - at(b.b), crit = steep(b); return v > crit + 10 * b.nvt! ? crit : v; });
     const gates = mosfets.map((q) => [q.sign * (at(q.g) - at(q.s)), q.sign * (at(q.d) - at(q.s))] as [number, number]);
     for (let round = 0; round < 200; round++) {
-      for (let k = 0; k < n; k++) { A[k]!.fill(0); A[k]![k] = GMIN; }
+      if (++sums > 1_000_000) throw new Error("this circuit moves too fast for the time shown");
+      for (let k = 0; k < n; k++) { A[k]!.fill(0); A[k]![k] = GMIN + held; A[k]![n] = held * s.x[k]!; }
       branches.forEach((b, k) => {
         let g = 0, i0 = 0; // i = g * (va - vb) + i0
         if (b.g) { g = b.g(t); i0 = g * push(b, t); }
@@ -188,6 +190,21 @@ export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map
     return null;
   }
 
+  /** Where transistors drive each other all goes over at once from one state to another, and there is no way there by small
+   *  changes. Then the nets are held to where they are, as if each had a little capacitance, and let go bit by bit. */
+  function slide(s: State, h: number, t: number): State | null {
+    let now = s, held = 0.1;
+    for (let round = 0; round < 400; round++) {
+      const next = solve(now, h, t, held);
+      if (!next) { held *= 8; if (held > 1e6) return null; continue; }
+      // what the time that passes changes is counted from where it began
+      now = { ...s, x: next.x };
+      if (held < 1e-9) return solve(now, h, t);
+      held /= 2;
+    }
+    return null;
+  }
+
   const run: Run = { t: [], v: new Map([...nets, ...doc.ports].map((net) => [net, []])), i: new Map([...branches.map((b) => b.id), ...doc.elements.flatMap((e) => (isTransistor(e) ? [e.ref, `${e.ref}/B`] : e.kind === "VR" ? [e.ref, `${e.ref}/W`] : [e.ref]))].map((id) => [id, []])), end, vdd, highs: new Map([...nets, ...doc.ports].map((net) => [net, highOf(doc, net)])), drives, frees };
   const keep = (t: number, s: State, was: State | null, h: number, when: number) => {
     const at = (k: number) => (k < n ? s.x[k]! : known(all[k]!, when)!);
@@ -213,7 +230,7 @@ export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map
   };
 
   const zero = (): State => ({ x: new Float64Array(n), vc: new Float64Array(branches.length), il: new Float64Array(branches.length) });
-  let state = solve(zero(), Infinity, 0);
+  let state = solve(zero(), Infinity, 0) ?? slide(zero(), Infinity, 0);
   if (!state) throw new Error("no steady state was found to begin from");
   keep(0, state, null, 0, 0);
   if (isSteady(doc)) { keep(end, state, null, 0, 0); return run; }
@@ -228,7 +245,7 @@ export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map
     while (t < stop) {
       if (++steps > 100_000) throw new Error("this circuit moves too fast for the time shown");
       const last = t + h >= stop * (1 - 1e-12), dt = last ? stop - t : h;
-      const one = solve(state, dt, mid), half = one && solve(state, dt / 2, mid), two = half && solve(half, dt / 2, mid);
+      let one = solve(state, dt, mid), half = one && solve(state, dt / 2, mid), two = half && solve(half, dt / 2, mid);
       let off = Infinity;
       if (one && half && two) {
         off = 0;
@@ -239,7 +256,10 @@ export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map
       }
       // so does a bend in a net's voltage, as where a transistor turns on or a diode lets go: followed down to what can be seen
       if (one && half && two && dt > end / 20_000) for (let k = 0; k < n; k++) off = Math.max(off, Math.abs(2 * half.x[k]! - (begun ? state : one).x[k]! - two.x[k]!) / (4 * tolX), Math.abs(one.x[k]! - two.x[k]!) / tolX);
-      if (off > 1 && dt > (stop - from) * 1e-12) { h = dt * Math.max(0.1, Number.isFinite(off) ? 0.9 / Math.sqrt(off) : 0.1); continue; }
+      // all goes over at once: before the steps are so short that the sums are not exact enough for it
+      let over = false;
+      if (!(one && half && two) && dt < (stop - from) * 1e-6) { one = slide(state, dt, mid); half = one && slide(state, dt / 2, mid); two = half && slide(half, dt / 2, mid); if (two) { over = true; off = 1; } }
+      if (!over && off > 1 && dt > (stop - from) * 1e-12) { h = dt * Math.max(0.1, Number.isFinite(off) ? 0.9 / Math.sqrt(off) : 0.1); continue; }
       if (!one || !two || !half) throw new Error("the voltages did not settle: this circuit cannot be worked out");
       const mix = (a: Float64Array, b: Float64Array) => a.map((v, k) => 2 * v - b[k]!);
       const next: State = { x: two.x.map((v, k) => (Math.abs(v - one.x[k]!) < 10 * tolV ? 2 * v - one.x[k]! : v)), vc: mix(two.vc, one.vc), il: mix(two.il, one.il) };

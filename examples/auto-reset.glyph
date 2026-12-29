@@ -1,0 +1,45 @@
+title USB から書き込みモードで起動させる
+power VDD 3.3
+R1  DTR B1       10k
+Q1  EN B1 RTS
+R3  VDD EN       10k
+C1  EN GND       1u
+R2  RTS B2       10k
+Q2  IO0 B2 DTR
+R4  VDD IO0      10k
+part USB  3.3V
+part ESP32  3.3V
+pin USB.DTR    DTR  output
+pin USB.RTS    RTS  output
+pin ESP32.EN   EN   input   "リセット"
+pin ESP32.IO0  IO0  input   "起動モード"
+
+@drive
+  time 220m
+  USB.DTR on 0..120m 171m..220m
+  USB.RTS on 0..20m 121m..220m
+
+@show
+  slider C1 100n..10u
+  wave EN IO0 ESP32.EN ESP32.IO0
+  zoom 110m..180m "起動する時"
+  at 140m
+  measure low EN max 0.4
+  measure low IO0 max 0.4
+  note "ESP32 は、EN が Low から High に変わった時に IO0 を見ます。IO0 が Low なら、書き込みモードで起動します。この回路は、USB シリアル変換 IC の 2 つの端子だけで、その順番を作ります。書き込みソフトが DTR や RTS を「有効」にすると、端子は Low になります。"
+  note "まず RTS だけを Low にすると、Q1 がオンになって EN が Low になります。次に DTR を Low、RTS を High に入れかえると、EN は C1 のためにゆっくり上がり、その間に IO0 が Low になります。"
+  note "2 つのトランジスターは、互いに相手の信号線へエミッターをつないでいます。そのため、DTR と RTS が両方 High でも両方 Low でも、どちらもオフのままです。シリアル通信を始めただけではリセットされません。"
+  note "C1 を大きくすると EN の上がり方が遅くなります。IO0 が High に戻った後で起動すると、書き込みモードになりません。"
+
+@style
+  lang ja
+
+@text en
+  title Starting in download mode from USB
+  zoom "starting up"
+  ESP32.EN "reset"
+  ESP32.IO0 "boot mode"
+  note "An ESP32 looks at IO0 at the moment EN goes from Low to High. With IO0 Low it starts in download mode. This circuit puts the two in that order with nothing but two pins of a USB serial converter. When the flashing tool sets DTR or RTS, the pin goes Low."
+  note "With only RTS Low, Q1 turns on and EN is Low. Then DTR goes Low and RTS High: EN rises slowly because of C1, and IO0 is Low in the meantime."
+  note "Each transistor has its emitter on the signal of the other. With DTR and RTS both High, or both Low, neither turns on: opening the serial port alone does not reset the chip."
+  note "A larger C1 makes EN rise more slowly. If the chip starts only after IO0 is High again, it is not in download mode."

@@ -447,3 +447,22 @@ test("changes that are the same time but for the last digit are one", () => {
   const two = simulate(parse("R1 A B 1k\nC1 B GND 10n\npin U.O A output 50 5V\npin U.P B open-drain\n@drive\ntime 1m\nU.O on 0.1m..0.2m every 0.1m times 3\nU.P on 0.3m..0.4m"));
   assert.ok(two.t.length < 5000);
 });
+
+test("two transistors that drive each other go over at once, stay where they are, or go to and fro as their capacitors have it", () => {
+  // two buttons and a memory: what was pressed last stays, long after it is let go
+  const { r: held } = run("power V 5\nR1 V P 1k\nR2 V N 1k\nR3 N A 10k\nR4 P B 10k\nQ1 P A GND\nQ2 N B GND\nSW1 A GND\nSW2 B GND\n@drive\ntime 60m\nSW1 on 5m..10m 45m..50m\nSW2 on 25m..30m"), at = (net: string, t: number) => valueAt(held, held.v.get(net)!, t);
+  for (const [t, up] of [[8e-3, "P"], [20e-3, "P"], [28e-3, "N"], [40e-3, "N"], [55e-3, "P"]] as const) { assert.ok(at(up, t) > 4, `${up} at ${t}`); assert.ok(at(up === "P" ? "N" : "P", t) < 0.2, `not ${up} at ${t}`); }
+  // two that take turns: a base that was pushed down comes up through its resistor, and the next turn begins when it is there
+  for (const [ohms, farads] of [[47_000, 10e-6], [68_000, 10e-6], [22_000, 47e-6]] as const) {
+    const { r } = run(readFileSync("examples/blink-two.glyph", "utf8"), { R2: ohms, R3: ohms, C1: farads, C2: farads }), a = r.v.get("OUT1")!, b = r.v.get("B2")!;
+    const falls = r.t.flatMap((t, k) => (k && a[k - 1]! > 1.5 && a[k]! < 1.5 ? [k] : [])), rises = r.t.flatMap((t, k) => (k && a[k - 1]! < 1.5 && a[k]! > 1.5 ? [k] : []));
+    assert.ok(falls.length > 1);
+    for (const k of falls) {
+      const next = rises.find((m) => m > k);
+      if (next === undefined) continue;
+      const from = Math.min(...b.slice(k, next)), until = r.t.findIndex((_, m) => m > k && b[m]! > 0.55);
+      // the other end of the capacitor comes up by a tenth of a volt meanwhile, which the formula leaves out
+      near((r.t[until]! - r.t[k]!) / (ohms * farads * Math.log((5 - from) / (5 - 0.55))), 1, 0.03, `the turn that begins at ${r.t[k]}`);
+    }
+  }
+});

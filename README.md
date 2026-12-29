@@ -230,12 +230,14 @@ Before a picture is given out, the connections are read back from the lines as d
 | Telling a touch | [touch.glyph](examples/touch.glyph) | [SVG](examples/touch.en.svg) |
 | RC filter that smooths PWM | [rc.glyph](examples/rc.glyph) | [SVG](examples/rc.en.svg) |
 | Smoothing PWM twice | [rc-two.glyph](examples/rc-two.glyph) | [SVG](examples/rc-two.en.svg) |
+| Two LEDs that take turns | [blink-two.glyph](examples/blink-two.glyph) | [SVG](examples/blink-two.en.svg) |
 | UART | [uart.glyph](examples/uart.glyph) | [SVG](examples/uart.en.svg) |
 | Pull-up of I2C | [i2c-pullup.glyph](examples/i2c-pullup.glyph) | [SVG](examples/i2c-pullup.en.svg) |
 | I2C traffic | [i2c-bus.glyph](examples/i2c-bus.glyph) | [SVG](examples/i2c-bus.en.svg) |
 | Two parts on one I2C bus | [i2c-two.glyph](examples/i2c-two.glyph) | [SVG](examples/i2c-two.en.svg) |
 | Every pin of a sensor | [sensor-pins.glyph](examples/sensor-pins.glyph) | [SVG](examples/sensor-pins.en.svg) |
 | 1-Wire | [one-wire.glyph](examples/one-wire.glyph) | [SVG](examples/one-wire.en.svg) |
+| Starting in download mode from USB | [auto-reset.glyph](examples/auto-reset.glyph) | [SVG](examples/auto-reset.en.svg) |
 | SPI | [spi.glyph](examples/spi.glyph) | [SVG](examples/spi.en.svg) |
 | Two parts on one SPI bus | [spi-two.glyph](examples/spi-two.glyph) | [SVG](examples/spi-two.en.svg) |
 | Joining 3.3 V and 5 V I2C | [i2c-shift.glyph](examples/i2c-shift.glyph) | [SVG](examples/i2c-shift.en.svg) |

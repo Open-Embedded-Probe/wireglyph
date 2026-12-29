@@ -233,12 +233,14 @@ pin MCU.IN  BTN  input
 | 指で触れたことを読む | [touch.glyph](examples/touch.glyph) | [SVG](examples/touch.svg) |
 | PWM をならす RC フィルター | [rc.glyph](examples/rc.glyph) | [SVG](examples/rc.svg) |
 | PWM を 2 段でならす | [rc-two.glyph](examples/rc-two.glyph) | [SVG](examples/rc-two.svg) |
+| 2 つの LED が交互に光る | [blink-two.glyph](examples/blink-two.glyph) | [SVG](examples/blink-two.svg) |
 | UART | [uart.glyph](examples/uart.glyph) | [SVG](examples/uart.svg) |
 | I2C のプルアップ | [i2c-pullup.glyph](examples/i2c-pullup.glyph) | [SVG](examples/i2c-pullup.svg) |
 | I2C の通信 | [i2c-bus.glyph](examples/i2c-bus.glyph) | [SVG](examples/i2c-bus.svg) |
 | I2C に部品を 2 つ | [i2c-two.glyph](examples/i2c-two.glyph) | [SVG](examples/i2c-two.svg) |
 | センサーのすべての端子 | [sensor-pins.glyph](examples/sensor-pins.glyph) | [SVG](examples/sensor-pins.svg) |
 | 1-Wire | [one-wire.glyph](examples/one-wire.glyph) | [SVG](examples/one-wire.svg) |
+| USB から書き込みモードで起動させる | [auto-reset.glyph](examples/auto-reset.glyph) | [SVG](examples/auto-reset.svg) |
 | SPI | [spi.glyph](examples/spi.glyph) | [SVG](examples/spi.svg) |
 | SPI に部品を 2 つ | [spi-two.glyph](examples/spi-two.glyph) | [SVG](examples/spi-two.svg) |
 | 3.3 V と 5 V の I2C をつなぐ | [i2c-shift.glyph](examples/i2c-shift.glyph) | [SVG](examples/i2c-shift.svg) |

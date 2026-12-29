@@ -45,7 +45,7 @@ Coordinates are multiples of 10 px. With `live`, room is kept for the values and
 
 ### Checking the connections
 
-[check.ts](../src/check.ts) uses nothing of what the layout knew, only where the finished lines are. Lines whose ends touch are joined, lines that merely cross are not, lines with the same name on them are where the layout says it relied on that, and what comes of that is compared with the text. If the two differ, no picture is given out. That way a mistake in the layout never becomes a wrong circuit diagram in someone's hands.
+[check.ts](../src/check.ts) uses nothing of what the layout knew, only where the finished lines are. Lines whose ends touch are joined, lines that merely cross are not, lines that the layout joined by name are joined where their names are the same, and what comes of that is compared with the text. If the two differ, no picture is given out. That way a mistake in the layout never becomes a wrong circuit diagram in someone's hands.
 
 ## Working the circuit out
 
@@ -53,7 +53,7 @@ Coordinates are multiples of 10 px. With `live`, room is kept for the values and
 
 - Time goes on by the backward Euler method. For the length of a step, a capacitor or a coil is taken to be a resistance and a source of current.
 - One step is compared with two half steps, and made shorter where they differ too much. Where they are close, a better value is estimated from the two.
-- The bent curves of diodes and transistors are matched by Newton's method.
+- The bent curves of diodes and transistors are matched by Newton's method. Where all goes over at once, as with transistors that drive each other, no small changes lead there. Then the nets are held lightly to the voltages they have, and let go bit by bit until they come to rest (`slide`).
 - There is always a stop where a switch or a pin changes. That time is in the results twice, with the values before and after.
 - A circuit without `@drive` is solved only once. If it has a slider, its range is solved point by point for the curve (`sweep`).
 

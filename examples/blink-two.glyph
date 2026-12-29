@@ -1,0 +1,39 @@
+title 2 つの LED が交互に光る
+power VCC 5
+LED1  VCC L1    2V 20mA
+R1  L1 OUT1     330
+R2  VCC B1      47k
+R3  VCC B2      47k
+LED2  VCC L2    2V 20mA
+R4  L2 OUT2     330
+C1  OUT1 B2     10u
+C2  OUT2 B1     10u
+Q1  OUT1 B1 GND 200
+Q2  OUT2 B2 GND 200
+SW1  B1 GND     "押すと止まる"
+
+@drive
+  time 3s
+  SW1 on 0..200m
+
+@show
+  slider R2 R3 10k..68k
+  slider C1 C2 4.7u..47u
+  wave LED1 LED2 OUT1 B2
+  zoom 850m..1.4s "入れかわる 1 回分"
+  at 1.1s
+  measure current LED1 max 20m
+  note "マイコンを使わない点滅です。2 つのトランジスターが、相手のベースをコンデンサー越しに押し下げ合います。片方がオンになると、もう片方は必ずオフになります。"
+  note "オフにされた側のベースは、一度 0 V よりずっと低くなり、そこから 47 kΩ を通してゆっくり上がります。0.6 V ほどに届くとオンになり、今度は相手をオフにします。光る長さは、この抵抗とコンデンサーで決まります。"
+  note "切り替わりは一瞬です。片方が少しオンになると相手がオフに向かい、それがさらに自分をオンにするからです。同じ名前の線をたどると、この輪が見えます。"
+
+@style
+  lang ja
+
+@text en
+  title Two LEDs that take turns
+  zoom "one turn"
+  SW1 "press to stop"
+  note "Blinking without an MCU. Two transistors push down each other's base through a capacitor: whenever one turns on, the other goes off."
+  note "The base of the one that goes off is first pushed far below 0 V, and rises slowly from there through its 47 kΩ. At about 0.6 V it turns on and puts the other off in turn. The resistor and the capacitor set how long each LED shines."
+  note "The change itself takes no time: as one begins to turn on, the other begins to go off, which turns the first on still more. Follow the lines of the same name to see the ring."

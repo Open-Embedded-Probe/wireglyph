@@ -14,8 +14,8 @@ import { changes, endOf, MODEL, pinId, simulate, vddOf, type Run } from "../src/
 const VT = 0.02585, CELSIUS = VT / 8.617333262e-5 - 273.15; // the temperature that VT is of
 type Netlist = { lines: string[]; asked: [name: string, vector: string, isNet: boolean][] };
 
-/** The same circuit with the same models. Outputs and switches take a ten-millionth of the time to change. */
-function netlist(doc: Doc, values: Map<string, number>, out: Set<string>): Netlist {
+/** The same circuit with the same models. Outputs and switches take a ten-millionth of the time to change; gently, a hundred-thousandth, with coarser limits and no breakdown. */
+function netlist(doc: Doc, values: Map<string, number>, out: Set<string>, gently: boolean): Netlist {
   const end = endOf(doc), vdd = vddOf(doc), lines: string[] = [], models: string[] = [], asked: Netlist["asked"] = [];
   const nets = [...new Set([...doc.elements.flatMap((e) => e.nets), ...doc.pins.map((p) => p.net), ...doc.ports])].filter((n) => n !== GND);
   const N = (net: string) => (net === GND ? "0" : `n${nets.indexOf(net)}`);
@@ -23,7 +23,7 @@ function netlist(doc: Doc, values: Map<string, number>, out: Set<string>): Netli
     const d = all.find((d) => d.target === name), points: [number, number][] = [[0, 0]];
     for (const [t, on] of d ? changes(d).filter((c) => c[0] < end) : []) {
       const was = points.at(-1)![1], now = on ? high : 0;
-      if (t <= 0) points[0] = [0, now]; else if (now !== was) points.push([t, was], [t + end * 1e-7, now]);
+      if (t <= 0) points[0] = [0, now]; else if (now !== was) points.push([t, was], [t + end * (gently ? 1e-5 : 1e-7), now]);
     }
     return `PWL(${points.flat().join(" ")})`;
   };
@@ -33,7 +33,7 @@ function netlist(doc: Doc, values: Map<string, number>, out: Set<string>): Netli
     const v = values.get(e.ref) ?? e.value, a = `a${k}`, [p, q, s] = e.nets.map(N), sign = e.p ? -1 : 1;
     lines.push(`Vi${k} ${p} ${a} 0`); // its current is measured here
     asked.push([e.ref, `i(Vi${k})`, false]);
-    const gives = () => lines.push(`Bb${k} ${a} ${s} I=${sign}*0.01*exp(min((${sign}*(v(${a})-v(${s}))-${MODEL.breaks})/0.1,30))`);
+    const gives = () => gently || lines.push(`Bb${k} ${a} ${s} I=${sign}*0.01*exp(min((${sign}*(v(${a})-v(${s}))-${MODEL.breaks})/0.1,30))`);
     switch (e.kind) {
       case "R": case "C": lines.push(`${e.kind}${k} ${a} ${q} ${v}`); break;
       case "LOAD": lines.push(`R${k} ${a} ${q} ${e.volts! / v!}`); break;
@@ -60,7 +60,7 @@ function netlist(doc: Doc, values: Map<string, number>, out: Set<string>): Netli
     if (p.kind === "open-drain") { lines.push(`V${k} o${k} 0 ${source(pinId(p), 1)}`, `S${k} ${N(p.net)} 0 o${k} 0 SW${k}`); models.push(`.model SW${k} SW(VT=0.5 VH=0 RON=${ohms} ROFF=1e12)`); }
   });
   models.push(".model DB D(IS=1e-12 N=1)");
-  const how = `.options temp=${CELSIUS} tnom=${CELSIUS} reltol=1e-5 abstol=1e-13 vntol=1e-8 gmin=1e-13 method=gear`;
+  const how = `.options temp=${CELSIUS} tnom=${CELSIUS} reltol=1e-5 ${gently ? "abstol=1e-9 vntol=1e-6" : "abstol=1e-13 vntol=1e-8"} gmin=1e-13 method=gear`;
   return { lines: ["compare", ...lines, ...models, how, `.tran ${end / 4000} ${end} 0 ${end / 4000}`], asked: [...nets.map((n): Netlist["asked"][number] => [n, `v(${N(n)})`, true]), ...asked] };
 }
 
@@ -80,12 +80,14 @@ function apart(own: Run, a: number[], other: Run, b: number[], floor: number): n
 
 type Case = { name: string; source: string; values: Map<string, number>; out: Set<string> };
 const folder = mkdtempSync(join(tmpdir(), "wireglyph-")), run = promisify(execFile);
-const PICOFARADS = [0, 100, 10, 1000]; // where a coil is cut off ngspice may find no way on: then with a little capacitance on every net, for both
+// where a coil is cut off ngspice may find no way on: then with a little capacitance on every net, for both; at last gently, where nothing comes near the breakdown that is left out
+const PICOFARADS = [0, 100, 10, 1000, 0];
 async function compare({ name, source, values, out }: Case, k: number, attempt = 0): Promise<string> {
-  const pf = PICOFARADS[attempt]!;
+  const pf = PICOFARADS[attempt]!, gently = attempt === PICOFARADS.length - 1;
   const bare = parse(source), nets = [...new Set(bare.elements.flatMap((e) => e.nets))].filter((n) => n !== GND && !bare.power.has(n));
   const doc = pf ? parse(`${nets.map((n, i) => `C${9000 + i} ${n} GND ${pf}p`).join("\n")}\n${source}`) : bare, file = join(folder, `${k}`);
-  const { lines, asked } = netlist(doc, values, out), own = simulate(doc, values, out);
+  const { lines, asked } = netlist(doc, values, out, gently), own = simulate(doc, values, out);
+  if (gently && Math.max(...[...own.v.values()].map((y) => greatest(y))) > MODEL.breaks / 2) return `${name.padEnd(26)} ngspice did not get to the end`;
   writeFileSync(`${file}.cir`, [...lines, ".control", "set wr_singlescale", "set numdgt=12", "run", `wrdata ${file}.dat ${asked.map((a) => a[1]).join(" ")}`, "quit", ".endc", ".end"].join("\n"));
   const rows = await run("ngspice", ["-b", `${file}.cir`], { timeout: 15_000, killSignal: "SIGKILL" })
     .then(() => readFileSync(`${file}.dat`, "utf8").trim().split("\n").map((l) => l.trim().split(/\s+/).map(Number)), (e: NodeJS.ErrnoException) => { if (e.code === "ENOENT") throw new Error("ngspice is not there"); return []; });
@@ -95,7 +97,7 @@ async function compare({ name, source, values, out }: Case, k: number, attempt =
   const flows = [...other.i].filter(([n]) => !n.startsWith("C")), most = greatest(flows.map(([, y]) => greatest(y)));
   const volts = Math.max(0, ...[...other.v].map(([n, y]) => apart(own, own.v.get(n)!, other, y, 0.1))), amps = Math.max(0, ...flows.map(([n, y]) => apart(own, own.i.get(n)!, other, y, most * 0.01)));
   const unlike = doc.show.measures.filter((m) => m.what !== "current" || other.i.has(m.of)).flatMap((m) => { const a = measure(doc, own, m), b = measure(doc, other, m); return a === b || (a !== null && b !== null && Math.abs(a - b) <= Math.max(1e-9, 0.01 * Math.abs(b))) ? [] : [`${m.what} ${m.of} ${a}, ngspice ${b}`]; });
-  return `${name.padEnd(26)} voltages ${(volts * 100).toFixed(2).padStart(5)} %  currents ${(amps * 100).toFixed(2).padStart(5)} %  ${unlike.join("; ")}${pf ? ` (with ${pf} pF on every net)` : ""}`;
+  return `${name.padEnd(26)} voltages ${(volts * 100).toFixed(2).padStart(5)} %  currents ${(amps * 100).toFixed(2).padStart(5)} %  ${unlike.join("; ")}${pf ? ` (with ${pf} pF on every net)` : gently ? " (gently)" : ""}`;
 }
 
 const wanted = process.argv.slice(2), cases: Case[] = [];

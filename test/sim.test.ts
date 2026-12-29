@@ -365,3 +365,20 @@ test("a circuit in which nothing changes with time has a page and a picture: cur
   const dc = simulate(parse("power V 5\nL1 V A 1m\nR1 A GND 1k\nR2 V B 1k\nC1 B GND 1u"));
   near(dc.i.get("R1")![0]!, 5e-3, 1e-6); near(dc.v.get("B")![0]!, 5, 1e-6); near(dc.i.get("C1")![0]!, 0, 1e-12);
 });
+
+test("a bridge sends the current either way, and stops it while both of its sides are the same", () => {
+  const { doc, r } = run("power V 5\nM1 A G V pmos 1.5V 50m\nM2 A G GND 1.5V 50m\nM3 B H V pmos 1.5V 50m\nM4 B H GND 1.5V 50m\nL1 A B 1m 10\npart U 5V\npin U.G G output\npin U.H H output\n@drive\ntime 8m\nU.H on 1m..3m\nU.G on 5m..7m"), i = (t: number) => valueAt(r, r.i.get("L1")!, t);
+  // each of the two on its way has 50 milliohms or less, for its gate is far over the threshold
+  for (const [t, way] of [[2.9e-3, 1], [6.9e-3, -1]] as const) assert.ok(way * i(t) > 5 / 10.1 && way * i(t) < 0.5, `at ${t}`);
+  for (const t of [0.9e-3, 4.9e-3, 7.99e-3]) near(i(t), 0, 1e-4);
+  const l = layout(doc, true).layout!, right = l.elements.find((e) => e.el.ref === "M4")!;
+  assert.ok(right.mirror && right.x > l.elements.find((e) => e.el.ref === "M2")!.x);
+  // one of a pair always holds the line between them; two that are driven apart may both let go
+  assert.deepEqual(floating(doc), []);
+});
+
+test("an output pin made of its two switches: under the supply while it gives a current, over ground while it takes one", () => {
+  const { r } = run("power V 3.3\nport I\nM1 O I V pmos 1V 50\nM2 O I GND 1V 50\nR1 O A 330\nLED1 A GND 2V\nR2 V K 330\nLED2 K O 2V\n@drive\ntime 4m\nI on 2m..4m"), at = (m: Map<string, number[]>, k: string, t: number) => valueAt(r, m.get(k)!, t);
+  near(3.3 - at(r.v, "O", 1e-3), at(r.v, "O", 3e-3), 1e-3, "as far from the one as from the other");
+  near(at(r.i, "LED1", 1e-3), at(r.i, "LED2", 3e-3), 1e-5); assert.ok(at(r.v, "O", 3e-3) > 0.1 && at(r.i, "LED1", 3e-3) < 1e-5);
+});

@@ -135,3 +135,27 @@ test("pins at a supply or at ground: each beside its part, after the others, wit
   assert.equal(laid("power V 5\npin U.V V power\npin U.G GND power").l.boxes.length, 1);
   assert.match(draw("power V 5\nR1 V A 1k\npin U.A V output").diagnostics[0]!.message, /nothing can drive/);
 });
+
+const BRIDGE = "power V 5\nM1 A G V pmos\nM2 A G GND\nM3 B H V pmos\nM4 B H GND\nL1 A B 1m 10\npin U.G G output\npin U.H H output";
+
+test("two transistors on one net, from a supply and from ground, stand one over the other", () => {
+  for (const q of ["M1 A G V pmos\nM2 A G GND\npin U.G G output", "M1 A G V pmos\nM2 A H GND\npin U.G G output\npin U.H H output", "Q1 A G V pnp\nQ2 A H GND\nR1 I G 1k\nR2 J H 1k\npin U.G I output\npin U.H J output"]) {
+    const { doc, l, diagnostics } = laid(`power V 5\n${q}\nR3 A B 1k\nC1 B GND 1n\npin W.I A input`), [over, under] = l.elements.filter((e) => /^[QM]/.test(e.el.ref));
+    assert.deepEqual(diagnostics, []);
+    assert.equal(over!.x, under!.x); assert.ok(over!.y < l.rails.get("A")! && l.rails.get("A")! < under!.y);
+    assert.ok(connectionsHold(doc, l));
+  }
+});
+
+test("a bridge is a letter H: its right half the left one mirrored, with what is between them in the middle", () => {
+  const { doc, l, diagnostics } = laid(BRIDGE), at = (ref: string) => l.elements.find((e) => e.el.ref === ref)!;
+  assert.deepEqual(diagnostics, []);
+  assert.deepEqual(["M1", "M2", "M3", "M4"].map((r) => Boolean(at(r).mirror)), [false, false, true, true]);
+  assert.deepEqual([at("M1").x, at("M3").x, at("M1").y, at("M2").y], [at("M2").x, at("M4").x, at("M3").y, at("M4").y]);
+  assert.ok(Math.abs(at("L1").x - (at("M1").x + at("M3").x) / 2) <= 5, "in the middle, but for the grid");
+  for (let k = 0; k < l.wires.length; k++) assert.equal(connectionsHold(doc, { ...l, wires: l.wires.filter((_, i) => i !== k) }), false, `without wire ${k}`);
+  for (const [more, told] of [["R1 A B 1k", /beside/], ["pin W.I A input", /W\.I in a bridge/], ["port B", /port B in a bridge/], ["C1 A GND 1n", /C1 in a bridge/]] as const) {
+    const { svg, diagnostics: d } = draw(`${BRIDGE}\n${more}`);
+    assert.equal(svg, null, more); assert.match(d.at(-1)!.message, told);
+  }
+});

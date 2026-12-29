@@ -1,0 +1,40 @@
+title モーターの向きを変える
+power VM 5
+M1  A IN1 VM   pmos 1.5V 50m
+M2  A IN1 GND  1.5V 50m
+M3  B IN2 VM   pmos 1.5V 50m
+M4  B IN2 GND  1.5V 50m
+L1  A B        2m 10  "モーターの巻線"
+part MCU  5V
+pin MCU.D5  IN1  output
+pin MCU.D6  IN2  output
+
+@drive
+  time 20m
+  MCU.D6 on 2m..8m
+  MCU.D5 on 12m..18m
+
+@show
+  slider L1 500u..10m
+  wave A B L1
+  zoom 1.5m..4m "回し始め"
+  zoom 7.5m..10m "止める所"
+  at 5m
+  measure current L1
+  note "4 つのトランジスターが H の形に並ぶので、H ブリッジと呼びます。D5 が Low で D6 が High の時は、M1 と M4 がオンになり、電流は左から右へ流れます。D5 と D6 を入れ替えると、M3 と M2 がオンになり、右から左へ流れて、モーターは逆に回ります。"
+  note "D5 と D6 が同じ時は、モーターの両端が同じ電圧になり、電流は止まります。"
+  note "M1 と M2 が同時にオンになると、電源から GND へ大きな電流が流れて壊れます。この図では 1 つの端子で両方を動かし、どちらか片方だけがオンになるようにしています。実際には切り替わる一瞬に両方がオンになるので、それを防ぐ専用の IC（モータードライバー）を使うのが普通です。"
+  note "MCU の電圧は VM と同じ 5 V です。3.3 V の MCU では、M1 と M3 を直接はオフにできません。"
+
+@style
+  lang ja
+
+@text en
+  title Turning a motor either way
+  zoom "it starts"
+  zoom "it stops"
+  L1 "winding of a motor"
+  note "The four transistors stand like the letter H, so this is called an H-bridge. With D5 Low and D6 High, M1 and M4 are on and the current flows from left to right. With D5 and D6 the other way round, M3 and M2 are on, it flows from right to left, and the motor turns the other way."
+  note "While D5 and D6 are the same, both ends of the motor are at the same voltage and the current dies away."
+  note "If M1 and M2 were on together, a large current would flow from the supply to GND and break them. Here one pin works both, so that only one of the two is on. In real parts both are on for an instant as they change over, so a motor driver, an IC that prevents this, is what is normally used."
+  note "The MCU runs at 5 V, the same as VM. One at 3.3 V could not turn M1 and M3 off by itself."

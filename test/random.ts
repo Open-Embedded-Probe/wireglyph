@@ -72,6 +72,28 @@ export function circuit(seed: number, shifts: boolean): string {
     const to = some(4);
     if (to === 0) out(one(["MCU", "SENSOR"]), end, ["input", "analog"]); else if (to === 1) lines.push("port " + end); else if (to === 2 && !bare) out("SENSOR", c, ["input"]);
   }
+  if (s() < 0.35) { // two on one collector, or a bridge of four
+    const one_ = s() < 0.5, bridge = s() < 0.5, kinds = one_ ? ["M"] : ["M", "Q"];
+    const pair = (n: number, x: string) => {
+      const up = one_ ? `IN${n}` : `UP${n}`, low = one_ ? up : `LOW${n}`, kind = one(kinds), other = one(kinds);
+      refs.push(`${kind}${n}1`, `${other}${n}2`);
+      lines.push(`${kind}${n}1 ${x} ${up} VDD ${kind === "Q" ? "pnp" : "pmos"}${one(["", ' "a longer note"'])}`, `${other}${n}2 ${x} ${low} GND${one(["", ' "a longer note"'])}`);
+      if (s() < 0.4) more(["R"], "VDD", up);
+      if (s() < 0.4) more(["R", "C"], low, "GND");
+      if (s() < 0.3) { more(["R"], low, `S${n}`); if (s() < 0.8) out(one(["MCU", "SENSOR"]), `S${n}`, ["output", "open-drain"]); }
+      else if (s() < 0.8) out("MCU", low, ["output"]);
+      if (!one_ && s() < 0.8) out("MCU", up, ["output", "open-drain"]);
+    };
+    pair(70, "XA");
+    if (bridge) { pair(80, "XB"); more(["R", "LOAD", "LED", "SW"], "XA", "XB"); }
+    else {
+      for (let k = some(3); k > 0; k--) more(["R", "LED", "LOAD", "C"], "XA", "GND");
+      for (let k = some(3); k > 0; k--) more(["R", "LED"], "VDD", "XA");
+      chains("XA", 3);
+      const to = some(3);
+      if (to === 0) out("SENSOR", "XA", ["input"]); else if (to === 1) lines.push("port XA");
+    }
+  }
   for (let k = int(2); k > 0; k--) add(["C"], "VDD", "GND");
   for (const part of ["MCU", "SENSOR", "THIRD", "FOURTH", "MODULE"]) if (r() < 0.2) for (let k = 1 + int(3); k > 0; k--) pin(part, of(["VDD", "GND", "VBUS"]), ["power", "power", "input"]);
   lines.push(...pins);

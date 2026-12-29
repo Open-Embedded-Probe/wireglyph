@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="589" height="558" viewBox="-28 -90 589 558" role="img" lang="ja">
+<title>出力端子の中身</title>
+<desc>M1 Vth 1 V 50 Ω: OUT - IN - VDD; M2 Vth 1 V 50 Ω: OUT - IN - GND; R1 330 Ω: OUT - A; LED1 Vf 2 V: A - GND; R2 330 Ω: VDD - K; LED2 Vf 2 V: K - OUT</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env{stroke:#6a7280}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env{stroke:#93a0b3}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="-28" y="-90" width="589" height="558"/>
+<g id="net-OUT"><title>OUT</title>
+  <path class="w" d="M140 180V140M140 180V220M140 180H470"/>
+  <path class="w" d="M360 145V180"/>
+  <path class="w" d="M470 180V240"/>
+</g>
+<g id="net-VDD"><title>VDD</title>
+  <path class="w" d="M140 80V20"/>
+  <path class="w" d="M360 -40V-5"/>
+</g>
+<g id="net-IN"><title>IN</title>
+  <path class="w" d="M80 180V110M80 110H110M80 180V250M80 250H110M0 180H80"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M140 280V340"/>
+  <path class="w" d="M470 390V430"/>
+</g>
+<g id="net-K"><title>K</title>
+  <path class="w" d="M360 70V85"/>
+  <path class="w" d="M360 55V70"/>
+</g>
+<g id="net-A"><title>A</title>
+  <path class="w" d="M470 300V315"/>
+  <path class="w" d="M470 315V330"/>
+</g>
+<path class="s" d="M128 20H152"/>
+<text x="140" y="10" text-anchor="middle"><tspan class="id">VDD</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+<path class="s" d="M129 340H151M133 345H147M137 350H143"/>
+<path class="s" d="M348 -40H372"/>
+<text x="360" y="-50" text-anchor="middle"><tspan class="id">VDD</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+<path class="s" d="M459 430H481M463 435H477M467 440H473"/>
+<g id="M1"><title>M1</title>
+  <g transform="translate(140 110) scale(1 -1)"><circle class="env" cx="-8" cy="0" r="21"/><path class="w" d="M-30 0H-17"/><path class="s" d="M-17 -13V13M-11 -17V-7M-11 -4V4M-11 7V17M-11 -12H0V-30M-11 12H0V30M0 12V0H-11"/><path class="si" d="M-1 0L-8 -4V4Z"/></g>
+  <text class="id" x="156" y="106" text-anchor="start">M1</text>
+  <text class="v" x="156" y="125" text-anchor="start">Vth 1 V 50 Ω</text>
+</g>
+<g id="M2"><title>M2</title>
+  <g transform="translate(140 250)"><circle class="env" cx="-8" cy="0" r="21"/><path class="w" d="M-30 0H-17"/><path class="s" d="M-17 -13V13M-11 -17V-7M-11 -4V4M-11 7V17M-11 -12H0V-30M-11 12H0V30M0 12V0H-11"/><path class="si" d="M-10.5 0L-3.5 -4V4Z"/></g>
+  <text class="id" x="156" y="246" text-anchor="start">M2</text>
+  <text class="v" x="156" y="265" text-anchor="start">Vth 1 V 50 Ω</text>
+</g>
+<g id="LED2"><title>LED2</title>
+  <g transform="translate(360 115)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-11 9H11"/><path class="s" d="M-15 -3L-25 4M-15 6L-25 13"/><path class="si" d="M-28 6l7 -.8l-3.7 -5.3zM-28 15l7 -.8l-3.7 -5.3z"/></g>
+  <text class="id" x="318" y="111" text-anchor="end">LED2</text>
+  <text class="v" x="318" y="130" text-anchor="end">Vf 2 V</text>
+</g>
+<g id="R2"><title>R2</title>
+  <g transform="translate(360 25)"><path class="s" d="M0 -30L9 -25L-9 -15L9 -5L-9 5L9 15L-9 25L0 30"/></g>
+  <text class="id" x="380" y="21" text-anchor="start">R2</text>
+  <text class="v" x="380" y="40" text-anchor="start">330 Ω</text>
+</g>
+<g id="R1"><title>R1</title>
+  <g transform="translate(470 270)"><path class="s" d="M0 -30L9 -25L-9 -15L9 -5L-9 5L9 15L-9 25L0 30"/></g>
+  <text class="id" x="490" y="266" text-anchor="start">R1</text>
+  <text class="v" x="490" y="285" text-anchor="start">330 Ω</text>
+</g>
+<g id="LED1"><title>LED1</title>
+  <g transform="translate(470 360)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-11 9H11"/><path class="s" d="M-15 -3L-25 4M-15 6L-25 13"/><path class="si" d="M-28 6l7 -.8l-3.7 -5.3zM-28 15l7 -.8l-3.7 -5.3z"/></g>
+  <text class="id" x="428" y="356" text-anchor="end">LED1</text>
+  <text class="v" x="428" y="375" text-anchor="end">Vf 2 V</text>
+</g>
+<circle class="dot" cx="140" cy="180" r="3.6"/>
+<circle class="dot" cx="360" cy="180" r="3.6"/>
+<circle class="dot" cx="80" cy="180" r="3.6"/>
+<circle class="port" cx="0" cy="180" r="4"/>
+<text class="net" x="370" y="75" text-anchor="start">K</text>
+<text class="net" x="480" y="320" text-anchor="start">A</text>
+<text class="net" x="250" y="171" text-anchor="middle">OUT</text>
+<text class="net" x="40" y="171" text-anchor="middle">IN</text>
+</svg>

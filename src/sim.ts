@@ -278,6 +278,8 @@ function eliminate(A: Float64Array[], n: number): boolean {
 /** Nets that nothing holds while the switches and open drains are off and the outputs that can let go do: their voltage is not known then. */
 export function floating(doc: Doc): string[] {
   const held = new Set([GND, ...doc.power.keys(), ...doc.pins.filter((p) => p.kind === "output" && !doc.frees.some((d) => d.target === pinId(p))).map((p) => p.net), ...doc.drives.map((d) => d.target)]);
+  // of two MOSFETs with their gates on one line, one to a supply and one to ground, one is always on
+  for (const p of doc.elements) if (p.kind === "M" && p.p && doc.elements.some((q) => q.kind === "M" && !q.p && q.nets[0] === p.nets[0] && q.nets[1] === p.nets[1] && q.nets[2] === GND && doc.power.has(p.nets[2]!))) held.add(p.nets[0]);
   for (let more = true; more;) {
     more = false;
     for (const e of doc.elements) {

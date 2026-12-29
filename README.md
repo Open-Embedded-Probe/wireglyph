@@ -71,7 +71,7 @@ From the first line that begins with `@` on, the text is about what moves, what 
 | `SW1 A B` | Switch |
 | `LOAD1 A B 10mA 3.3V` | A load: anything that takes a current, such as a sensor or a motor, whatever is in it. The values are its current and the voltage it takes it at. It is drawn as a box that says so |
 | `Q1 C B E 100` | Transistor: collector, base, emitter. The value is hFE. Add `pnp` for a PNP |
-| `M1 D G S 1.5V 50m` | MOSFET: drain, gate, source. The values are the threshold and the resistance when on. Add `pmos` for a P-channel one. It can also stand between two nets, with its gate on a supply |
+| `M1 D G S 1.5V 50m` | MOSFET: drain, gate, source. The values are the threshold and the resistance when on. Add `pmos` for a P-channel one. It can also stand between two nets, with its gate on a supply. A P-channel and an N-channel one with their drains joined are drawn one over the other |
 | `pin MCU.IN NET input` | A pin of a part |
 | `part MCU 3.3V` | The supply voltage of a part with pins. It is shown beside its name |
 
@@ -200,7 +200,9 @@ The arithmetic is checked against the circuit simulator ngspice. With the same c
 For a circuit it cannot draw, WireGlyph gives an error with the reason rather than a wrong picture.
 
 - A net from which elements lead on to three or more nets that branch again. Any number of branches that go straight to a supply or to GND, such as a resistor and an LED, are fine
-- A transistor driving two or more others, transistors driving each other, or one on top of another
+- A transistor driving two or more others or only one of a pair that stand one over the other, or transistors driving each other
+- Two or more elements between two such pairs (an H-bridge), or pins and other elements at the ends of the one between them
+- Pins or other elements beyond an element on a collector or a drain
 - An element between two supplies
 
 Before a picture is given out, the connections are read back from the lines as drawn and compared with the text.
@@ -213,6 +215,7 @@ Before a picture is given out, the connections are read back from the lines as d
 | LED | [led.glyph](examples/led.glyph) | [SVG](examples/led.en.svg) |
 | LED lit with Low | [led-low.glyph](examples/led-low.glyph) | [SVG](examples/led-low.en.svg) |
 | Three LEDs on one pin | [led-three.glyph](examples/led-three.glyph) | [SVG](examples/led-three.en.svg) |
+| Inside an output pin | [output-pin.glyph](examples/output-pin.glyph) | [SVG](examples/output-pin.en.svg) |
 | Voltage divider | [divider.glyph](examples/divider.glyph) | [SVG](examples/divider.en.svg) |
 | Temperature with a thermistor | [thermistor.glyph](examples/thermistor.glyph) | [SVG](examples/thermistor.en.svg) |
 | RC filter that smooths PWM | [rc.glyph](examples/rc.glyph) | [SVG](examples/rc.en.svg) |
@@ -227,6 +230,7 @@ Before a picture is given out, the connections are read back from the lines as d
 | Constant current for LEDs | [led-constant.glyph](examples/led-constant.glyph) | [SVG](examples/led-constant.en.svg) |
 | Relay | [relay.glyph](examples/relay.glyph) | [SVG](examples/relay.en.svg) |
 | Motor | [motor.glyph](examples/motor.glyph) | [SVG](examples/motor.en.svg) |
+| H-bridge that turns a motor either way | [h-bridge.glyph](examples/h-bridge.glyph) | [SVG](examples/h-bridge.en.svg) |
 | Gate resistor and diode | [gate-diode.glyph](examples/gate-diode.glyph) | [SVG](examples/gate-diode.en.svg) |
 | Measuring a current | [current-sense.glyph](examples/current-sense.glyph) | [SVG](examples/current-sense.en.svg) |
 | Switching 12 V | [high-side.glyph](examples/high-side.glyph) | [SVG](examples/high-side.en.svg) |

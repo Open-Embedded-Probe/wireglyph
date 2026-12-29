@@ -99,7 +99,7 @@ export function picture(doc: Doc, l: Layout, options: RenderOptions = {}, m: Mom
     }),
     ...l.elements.map((e) => {
       // turned over by a mirror, not by half a turn: what an LED or a switch has at its side stays on the side away from the labels
-      const lies = !e.vertical, turn = (e.vertical ? "" : " rotate(-90)") + (lies && isTransistor(e.el) ? ` scale(-1 ${e.flip ? -1 : 1})` : e.flip ? " scale(1 -1)" : ""); // a gate goes up
+      const lies = !e.vertical, turn = (e.vertical ? "" : " rotate(-90)") + (lies && isTransistor(e.el) ? ` scale(-1 ${e.flip ? -1 : 1})` : e.flip || e.mirror ? ` scale(${e.mirror ? -1 : 1} ${e.flip ? -1 : 1})` : ""); // a gate goes up
       const drawn = group(e.el.ref, e.el.ref, [`<g transform="translate(${n(e.x)} ${n(e.y)})${turn}">${symbol(e.el, of, m, lies).join("")}</g>`, ...(e.el.kind === "LOAD" ? [text({ cls: "n", x: e.x, y: e.y + 4.5, text: L("load"), anchor: "middle" })] : []), ...labels(e)]);
       return faint(e.el.ref) ? `<g class="gone">${drawn}</g>` : drawn;
     }),

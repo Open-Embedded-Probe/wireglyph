@@ -1,0 +1,31 @@
+title 出力端子の中身
+power VDD 3.3
+port IN
+M1    OUT IN VDD  pmos 1V 50
+M2    OUT IN GND  1V 50
+R1    OUT A       330
+LED1  A GND       2V
+R2    VDD K       330
+LED2  K OUT       2V
+
+@drive
+  time 40m
+  IN on 10m..20m 30m..40m
+
+@show
+  slider R1 R2 47..1k
+  wave OUT LED1 LED2
+  measure high OUT
+  measure low OUT
+  note "マイコンの出力端子の中には、上下 2 つのスイッチがあります。High を出す時は上の M1 が電源へ、Low を出す時は下の M2 が GND へつなぎます。IN は中の信号で、OUT とは High と Low が逆になります。"
+  note "OUT が High の間は、電流が M1 から出て LED1 が光ります。Low の間は、LED2 を通った電流が M2 へ流れ込みます。端子は、電流を流し出すことも引き込むこともできます。"
+  note "スイッチには抵抗があります（ここでは約 50 Ω）。R1 と R2 を小さくして電流を増やすと、High は 3.3 V より下がり、Low は 0 V より上がります。"
+
+@style
+  lang ja
+
+@text en
+  title Inside an output pin
+  note "Inside an output pin of an MCU there are two switches, one over the other. For High the upper one, M1, joins the pin to the supply; for Low the lower one, M2, joins it to GND. IN is the signal inside, and OUT is High where that is Low."
+  note "While OUT is High, a current comes out through M1 and lights LED1. While it is Low, the current through LED2 goes into M2. A pin can both give a current and take one in."
+  note "These switches have a resistance, about 50 Ω here. Make R1 and R2 smaller for more current, and High drops under 3.3 V while Low rises over 0 V."

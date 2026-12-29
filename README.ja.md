@@ -74,7 +74,7 @@ pin MCU.IN  BTN  input
 | `SW1 A B` | スイッチ |
 | `LOAD1 A B 10mA 3.3V` | 負荷。センサーやモーターなど、中身を問わず電流を使うもの。値はその電圧で流れる電流。図では「負荷」と書いた箱になります |
 | `Q1 C B E 100` | トランジスター。コレクター、ベース、エミッターの順。値は hFE。PNP は `pnp` を付けます |
-| `M1 D G S 1.5V 50m` | MOSFET。ドレイン、ゲート、ソースの順。値はしきい値とオンの時の抵抗。P チャネルは `pmos` を付けます。2 本の線の間にも、ゲートを電源につないで置けます |
+| `M1 D G S 1.5V 50m` | MOSFET。ドレイン、ゲート、ソースの順。値はしきい値とオンの時の抵抗。P チャネルは `pmos` を付けます。2 本の線の間にも、ゲートを電源につないで置けます。P チャネルと N チャネルのドレインをつなぐと、上下に重ねて描きます |
 | `pin MCU.IN NET input` | 部品の端子 |
 | `part MCU 3.3V` | 端子を持つ部品の電源の電圧。名前の横に出ます |
 
@@ -203,7 +203,9 @@ pin MCU.IN  BTN  input
 描けない回路では、違う図を出す代わりに、エラーで理由を伝えます。
 
 - 1 本の線が部品を通って 3 つ以上の先へ分かれ、その先でさらに分かれるもの。電源か GND へまっすぐ進むだけの枝（抵抗と LED など）は、何本でも描けます
-- 1 つのトランジスターで 2 つ以上のトランジスターを動かす回路、互いに動かし合う回路、上下に重ねた回路
+- 1 つのトランジスターで 2 つ以上のトランジスターを動かす回路、上下の組の片方だけを動かす回路、互いに動かし合う回路
+- 上下の組 2 つの間（H ブリッジ）に、部品を 2 つ以上置いたもの。その両端に、端子やほかの部品をつないだもの
+- コレクターやドレインから部品を通った先に、端子やほかの部品をつないだもの
 - 2 つの電源の間に置いた部品
 
 図は、描いた線からつながりを読み直し、テキストと同じかを確かめてから出します。
@@ -216,6 +218,7 @@ pin MCU.IN  BTN  input
 | LED | [led.glyph](examples/led.glyph) | [SVG](examples/led.svg) |
 | Low で光らせる LED | [led-low.glyph](examples/led-low.glyph) | [SVG](examples/led-low.svg) |
 | 1 つの端子に LED を 3 つ | [led-three.glyph](examples/led-three.glyph) | [SVG](examples/led-three.svg) |
+| 出力端子の中身 | [output-pin.glyph](examples/output-pin.glyph) | [SVG](examples/output-pin.svg) |
 | 分圧 | [divider.glyph](examples/divider.glyph) | [SVG](examples/divider.svg) |
 | サーミスターで温度を読む | [thermistor.glyph](examples/thermistor.glyph) | [SVG](examples/thermistor.svg) |
 | PWM をならす RC フィルター | [rc.glyph](examples/rc.glyph) | [SVG](examples/rc.svg) |
@@ -230,6 +233,7 @@ pin MCU.IN  BTN  input
 | LED の電流を一定に | [led-constant.glyph](examples/led-constant.glyph) | [SVG](examples/led-constant.svg) |
 | リレー | [relay.glyph](examples/relay.glyph) | [SVG](examples/relay.svg) |
 | モーター | [motor.glyph](examples/motor.glyph) | [SVG](examples/motor.svg) |
+| モーターの向きを変える H ブリッジ | [h-bridge.glyph](examples/h-bridge.glyph) | [SVG](examples/h-bridge.svg) |
 | ゲートの抵抗とダイオード | [gate-diode.glyph](examples/gate-diode.glyph) | [SVG](examples/gate-diode.svg) |
 | 電流を測る | [current-sense.glyph](examples/current-sense.glyph) | [SVG](examples/current-sense.svg) |
 | 12 V の入り切り | [high-side.glyph](examples/high-side.glyph) | [SVG](examples/high-side.svg) |

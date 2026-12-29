@@ -83,7 +83,7 @@ export function momentOf(doc: Doc, l: Layout, run: Run, t: number, values: Reado
     if (broken.has(p.el.ref)) marks.push(p.vertical ? burst(p.x, p.y, p.el.kind === "LOAD" ? 29 : 17, 33) : burst(p.x, p.y, 36, p.el.kind === "LOAD" ? 22 : 19));
     if (isTransistor(p.el)) {
       const c = amps(p.el.ref), b = amps(p.el.ref + "/B"), at = (net: string) => (net === GND ? 0 : valueAt(run, run.v.get(net)!, t));
-      const y = (k: number) => p.y + (p.flip ? -k : k), [from, , to] = p.el.nets as [string, string, string];
+      const y = (k: number) => p.y + (p.flip ? -k : k), x = (k: number) => p.x + (p.mirror ? k : -k), [from, , to] = p.el.nets as [string, string, string];
       // a MOSFET's channel goes by the end that is nearer to being on; against its arrow a current also gets through the diode in it
       const way = p.el.p ? -1 : 1, over = Math.max(way * (at(p.el.nets[1]) - at(from)), way * (at(p.el.nets[1]) - at(to)));
       const driven = p.el.kind === "Q" ? flows(b, p.el.ref + "/B") : over > (values.get(p.el.ref) ?? p.el.value ?? MODEL.threshold) - 0.1;
@@ -97,9 +97,9 @@ export function momentOf(doc: Doc, l: Layout, run: Run, t: number, values: Reado
         if (flows(c, p.el.ref)) paths.push(flow(`M${p.x - 30} ${p.y}H${p.x - (diode ? 20 : 11)}V${p.y + (diode ? 17 : -10)}H${p.x + (diode ? 20 : 11)}V${p.y}H${p.x + 30}`), head(p.x - side * Math.sign(c) * 40, p.y, -side * Math.sign(c), 0));
         continue;
       }
-      into(p.el.nets[0], p.x, -c, p.el.ref); into(p.el.nets[1], p.x - 30, -b, p.el.ref + "/B"); into(p.el.nets[2]!, p.x, c + b, p.el.ref);
-      if (flows(b, p.el.ref + "/B")) paths.push(flow(`M${p.x - 30} ${p.y}H${p.x - 12}`));
-      if (flows(c, p.el.ref)) paths.push(flow(p.el.kind === "Q" ? `M${p.x} ${p.span[0]}V${y(-18)}L${p.x - 12} ${y(-7)}V${y(7)}L${p.x} ${y(18)}V${p.span[1]}` : `M${p.x} ${p.span[0]}V${y(-11)}H${p.x - 10}V${y(11)}H${p.x}V${p.span[1]}`), head(p.x, p.arrow, 0, Math.sign(c) * (p.flip ? -1 : 1)));
+      into(p.el.nets[0], p.x, -c, p.el.ref); into(p.el.nets[1], x(30), -b, p.el.ref + "/B"); into(p.el.nets[2]!, p.x, c + b, p.el.ref);
+      if (flows(b, p.el.ref + "/B")) paths.push(flow(`M${x(30)} ${p.y}H${x(12)}`));
+      if (flows(c, p.el.ref)) paths.push(flow(p.el.kind === "Q" ? `M${p.x} ${p.span[0]}V${y(-18)}L${x(12)} ${y(-7)}V${y(7)}L${p.x} ${y(18)}V${p.span[1]}` : `M${p.x} ${p.span[0]}V${y(-11)}H${x(10)}V${y(11)}H${p.x}V${p.span[1]}`), head(p.x, p.arrow, 0, Math.sign(c) * (p.flip ? -1 : 1)));
       continue;
     }
     const i = amps(p.el.ref), down = p.flip ? -i : i; // from its upper or left end to the other

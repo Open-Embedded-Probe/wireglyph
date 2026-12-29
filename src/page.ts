@@ -27,7 +27,7 @@ export function page(source: string, options: RenderOptions = {}): { svg: string
   const html = `<!DOCTYPE html>
 <html lang="${doc.lang}"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(doc.title || "Circuit")}</title>
-<style>${pageStyles(options.theme ?? doc.style.theme ?? "auto")}${CSS}</style></head><body><main>
+<style>${pageStyles(options.theme ?? doc.style.theme ?? "auto", doc.lang, doc.langs)}${CSS}</style></head><body><main>
 <h1>${esc(doc.title)}</h1>
 <div id="sch">${frame(doc, l, l.bounds, "", picture(doc, l, options))}</div>
 <div id="wave"></div><div id="controls"></div>

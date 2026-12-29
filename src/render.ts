@@ -99,9 +99,9 @@ export function inWords(doc: Doc, l: Layout): string {
   }), ...doc.pins.map((p) => `${p.part}.${p.name} (${p.kind}): ${p.net}`)].join("; ");
 }
 export const frame = (doc: Doc, l: Layout, view: { x: number; y: number; w: number; h: number }, css: string, inner: string) =>
-  `<svg xmlns="http://www.w3.org/2000/svg" width="${view.w}" height="${view.h}" viewBox="${view.x} ${view.y} ${view.w} ${view.h}" role="img">\n<title>${esc(doc.title || "Circuit")}</title>\n<desc>${esc(inWords(doc, l))}</desc>\n`
+  `<svg xmlns="http://www.w3.org/2000/svg" width="${view.w}" height="${view.h}" viewBox="${view.x} ${view.y} ${view.w} ${view.h}" role="img" lang="${doc.lang}">\n<title>${esc(doc.title || "Circuit")}</title>\n<desc>${esc(inWords(doc, l))}</desc>\n`
   + `${css && `<style>${css}</style>\n`}<rect class="bg" x="${view.x}" y="${view.y}" width="${view.w}" height="${view.h}"/>\n${inner}\n</svg>\n`;
 
 export function render(doc: Doc, l: Layout, options: RenderOptions = {}): string {
-  return frame(doc, l, l.bounds, styles(options.theme ?? doc.style.theme ?? "auto"), picture(doc, l, options));
+  return frame(doc, l, l.bounds, styles(options.theme ?? doc.style.theme ?? "auto", doc.lang), picture(doc, l, options));
 }

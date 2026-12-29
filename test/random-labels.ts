@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { layout } from "../src/layout.ts";
 import { parse } from "../src/parse.ts";
+import { LANGS } from "../src/words.ts";
 import { clash } from "./clash.ts";
 import { circuit } from "./random.ts";
 
@@ -8,7 +9,7 @@ import { circuit } from "./random.ts";
 export function labelsClear(from: number, to: number): void {
   const bad: string[] = [];
   for (let seed = from; seed <= to; seed++) {
-    const text = circuit(seed, false), c = clash(layout(parse(text, seed % 4 < 2 ? "ja" : "en"), seed % 2 === 0).layout!);
+    const text = circuit(seed, false), c = clash(layout(parse(text, LANGS[(seed >> 1) % LANGS.length]), seed % 2 === 0).layout!);
     if (c) bad.push(`${seed}: ${c}\n${text}`);
   }
   assert.equal(bad.length, 0, `${bad.length} of ${to - from + 1}; the first:\n${bad.slice(0, 3).join("\n\n")}`);

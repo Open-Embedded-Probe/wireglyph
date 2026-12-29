@@ -1,3 +1,5 @@
+import type { Lang } from "./words.ts";
+
 export type Theme = "auto" | "light" | "dark" | "print";
 export const THEMES: readonly Theme[] = ["auto", "light", "dark", "print"];
 type Palette = { bg: string; ink: string; wire: string; mute: string; box: string; line: string; cur: string; gate: string };
@@ -6,7 +8,9 @@ const LIGHT: Palette = { bg: "#fbfbfc", ink: "#1d222b", wire: "#0f766e", mute: "
 const DARK: Palette = { bg: "#12161f", ink: "#e4e8ef", wire: "#5eead4", mute: "#93a0b3", box: "#1b212d", line: "#2c3442", cur: "#fbbf24", gate: "#a5b4fc" };
 const PRINT: Palette = { bg: "#ffffff", ink: "#000000", wire: "#000000", mute: "#444444", box: "#f4f4f4", line: "#cccccc", cur: "#000000", gate: "#000000" };
 
-const SHAPE = "text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}"
+// the same character is drawn differently in Japanese, Chinese and Korean: each needs a font of its own
+const fontOf = (lang: Lang) => `system-ui,-apple-system,'Segoe UI',${{ "zh-Hans": "'PingFang SC','Microsoft YaHei','Noto Sans SC','Noto Sans CJK SC'", "zh-Hant": "'PingFang TC','Microsoft JhengHei','Noto Sans TC','Noto Sans CJK TC'", ko: "'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR','Noto Sans CJK KR'" }[lang as string] ?? "'Noto Sans JP','Yu Gothic UI',Meiryo"},sans-serif`;
+const shape = (lang: Lang) => `text{font-family:${fontOf(lang)};font-size:15px}`
   + ".w,.s,.a{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}"
   + ".id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}";
 const MOVING = ".flow,.grid,.trace,.ghost,.dig,.now{fill:none;stroke-linejoin:round}.flow{stroke-width:4.5;stroke-linecap:round;opacity:.55}.amp,.state,.lane{font-size:13px;font-weight:650}.gate.on{stroke-width:3.4}.off{opacity:.38}.gone{opacity:.22}"
@@ -21,13 +25,13 @@ const PAPER_MOVING = ".flow{stroke:#bdbdbd;stroke-width:9;opacity:1}.now{stroke-
 
 const inks = (c: Palette, moving: boolean) => shapeIn(c) + (moving ? movingIn(c) : "") + (c === PRINT ? PAPER + (moving ? PAPER_MOVING : "") : "");
 /** The styles of a picture; `moving` adds those of currents and waves. */
-export function styles(theme: Theme, moving = false): string {
+export function styles(theme: Theme, lang: Lang, moving = false): string {
   const first = theme === "dark" ? DARK : theme === "print" ? PRINT : LIGHT;
-  return SHAPE + (moving ? MOVING : "") + inks(first, moving) + (theme === "auto" ? `@media (prefers-color-scheme:dark){${inks(DARK, moving)}}` : "");
+  return shape(lang) + (moving ? MOVING : "") + inks(first, moving) + (theme === "auto" ? `@media (prefers-color-scheme:dark){${inks(DARK, moving)}}` : "");
 }
 /** The same for a page, which prints as the print theme does whatever it is on the screen. */
-export function pageStyles(theme: Theme): string {
+export function pageStyles(theme: Theme, own: Lang, langs: readonly Lang[]): string {
   const vars = (c: Palette) => `:root{${Object.entries(c).map(([k, v]) => `--${k}:${v}`).join(";")}}`;
   const first = theme === "dark" ? DARK : theme === "print" ? PRINT : LIGHT;
-  return `:root{color-scheme:${theme === "auto" ? "light dark" : theme === "dark" ? "dark" : "light"}}${vars(first)}${theme === "auto" ? `@media (prefers-color-scheme:dark){${vars(DARK)}}` : ""}${styles(theme, true)}@media print{:root{color-scheme:light}${vars(PRINT)}${inks(PRINT, true)}}`;
+  return `:root{color-scheme:${theme === "auto" ? "light dark" : theme === "dark" ? "dark" : "light"}}${vars(first)}${theme === "auto" ? `@media (prefers-color-scheme:dark){${vars(DARK)}}` : ""}${styles(theme, own, true)}${[own, ...langs.filter((k) => fontOf(k) !== fontOf(own))].map((k) => `:lang(${k}){font-family:${fontOf(k)}}`).join("")}@media print{:root{color-scheme:light}${vars(PRINT)}${inks(PRINT, true)}}`;
 }

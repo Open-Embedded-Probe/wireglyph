@@ -1,6 +1,6 @@
 import { THEMES, type Theme } from "./theme.ts";
 import { parseValue, UNIT } from "./value.ts";
-import { LANGS, type Lang } from "./words.ts";
+import { langOf, LANGS, type Lang } from "./words.ts";
 
 export type Kind = "R" | "C" | "L" | "D" | "LED" | "SW" | "Q";
 export type PinKind = "open-drain" | "output" | "input";
@@ -76,8 +76,8 @@ export function parse(source: string, lang?: Lang): Doc {
       section = head.slice(1);
       words = null;
       if (section === "text") {
-        const to = w[1] as Lang;
-        if (!LANGS.includes(to)) return say("warning", `@text is followed by a language, one of ${LANGS.join(", ")}: passed over`);
+        const to = langOf(w[1] ?? "");
+        if (!to) return say("warning", `@text is followed by a language, one of ${LANGS.join(", ")}: passed over`);
         words = texts.get(to) ?? { line, names: new Map(), zoom: [], note: [], measure: [] };
         texts.set(to, words);
       } else if (!["layout", "style", "drive", "show"].includes(section)) say("warning", `unknown section @${section}: passed over`);
@@ -95,6 +95,7 @@ export function parse(source: string, lang?: Lang): Doc {
     if (section === "style") {
       const allowed = STYLE[head as keyof typeof STYLE] as readonly string[] | undefined;
       if (!allowed) say("warning", `unknown style ${head}: passed over`);
+      else if (head === "lang" && langOf(w[1] ?? "")) doc.style.lang = langOf(w[1]!)!;
       else if (!allowed.includes(w[1] ?? "")) say("warning", `${head} is one of ${allowed.join(", ")}: passed over`);
       else (doc.style as Record<string, string>)[head] = w[1]!;
       return;
@@ -177,9 +178,13 @@ export function parse(source: string, lang?: Lang): Doc {
     doc.diagnostics.push({ line: texts.get(doc.lang)!.line, severity: "warning", message: `the text itself is in ${doc.lang}, by its @style: @text ${doc.lang} is passed over` });
     texts.delete(doc.lang);
   }
-  doc.langs = [doc.lang, ...texts.keys()];
-  for (const [to, words] of texts) translate(doc, to, words, to === lang);
-  if (lang && !doc.langs.includes(lang)) doc.diagnostics.push({ line: 0, severity: "warning", message: `there is no @text ${lang}: the author's words stay in ${doc.lang}` });
+  const own = doc.lang, inEnglish = texts.has("en") ? "en" : own; // what stands in for words that are missing
+  const said = !!doc.title || [...doc.elements, ...doc.pins].some((e) => e.note) || doc.show.zooms.length + doc.show.notes.length > 0 || doc.show.measures.some((m) => m.caption);
+  doc.langs = said ? [own, ...texts.keys()] : [own, ...LANGS.filter((k) => k !== own)]; // with no words of the author's there is nothing to translate
+  // English first, the language asked for over it
+  const order = [...texts].sort(([a], [b]) => Number(a === lang) - Number(b === lang) || Number(b === "en") - Number(a === "en"));
+  for (const [to, words] of order) translate(doc, to, words, !!lang && lang !== own && (to === lang || to === "en"), to === "en" ? own : inEnglish);
+  if (lang && !doc.langs.includes(lang)) doc.diagnostics.push({ line: 0, severity: "warning", message: `there is no @text ${lang}: the author's words stay in ${inEnglish}` });
   if (lang) doc.lang = lang;
   const seen = new Map<string, string>();
   for (const { net, line } of [...doc.elements.flatMap((e) => e.nets.map((net) => ({ net, line: e.line }))), ...doc.pins]) {
@@ -191,7 +196,7 @@ export function parse(source: string, lang?: Lang): Doc {
 }
 
 /** Tells what a language lacks and, where it is the one asked for, puts its words in place. What is not translated stays as it is. */
-function translate(doc: Doc, to: Lang, words: Words, use: boolean): void {
+function translate(doc: Doc, to: Lang, words: Words, use: boolean, instead: Lang): void {
   const missing: string[] = [], warn = (line: number, message: string) => { doc.diagnostics.push({ line, severity: "warning", message }); };
   const put = (what: string, was: string, now: string | undefined, set: (s: string) => void) => { if (!was) return; if (now === undefined) missing.push(what); else if (use) set(now); };
   put("title", doc.title, words.title, (s) => { doc.title = s; });
@@ -206,7 +211,7 @@ function translate(doc: Doc, to: Lang, words: Words, use: boolean): void {
   inOrder("zoom", show.zooms.map((z) => z.name), (k, s) => { show.zooms[k]!.name = s; });
   inOrder("note", [...show.notes], (k, s) => { show.notes[k] = s; });
   inOrder("measure", captioned.map((m) => m.caption), (k, s) => { captioned[k]!.caption = s; });
-  if (missing.length) warn(words.line, `@text ${to} has nothing for ${missing.join(", ")}: shown in ${doc.langs[0]}`);
+  if (missing.length) warn(words.line, `@text ${to} has nothing for ${missing.join(", ")}: shown in ${instead}`);
 }
 
 type Say = (severity: Diagnostic["severity"], message: string) => void;

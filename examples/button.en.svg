@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="640" height="825" viewBox="0 0 640 825" role="img">
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="806" viewBox="0 0 640 806" role="img" lang="en">
 <title>A button and its pull-up</title>
 <desc>R1 10 kΩ: VDD - BTN; SW1: BTN - GND; C1 100 nF: BTN - GND; MCU.IN (input): BTN</desc>
 <style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.flow,.grid,.trace,.ghost,.dig,.now{fill:none;stroke-linejoin:round}.flow{stroke-width:4.5;stroke-linecap:round;opacity:.55}.amp,.state,.lane{font-size:13px;font-weight:650}.gate.on{stroke-width:3.4}.off{opacity:.38}.gone{opacity:.22}.tick{font-size:12px}.said{paint-order:stroke;stroke-width:4;stroke-linejoin:round}.band{opacity:.13}.trace{stroke-width:2.4}.ghost{stroke-width:1.4;stroke-dasharray:5 4}.dig{stroke-width:2.2}.now{stroke-width:1.4}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a{stroke:#6a7280}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}.flow,.now{stroke:#b45309}.head,.amp,.nowdot{fill:#b45309}.said{stroke:#fbfbfc}.gate,.dig{stroke:#4f46e5}.state,.lane.g{fill:#4f46e5}.lane.t{fill:#0f766e}.trace{stroke:#0f766e}.ghost{stroke:#6a7280}.grid{stroke:#dce0e6}.band,.tick{fill:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a{stroke:#93a0b3}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}.flow,.now{stroke:#fbbf24}.head,.amp,.nowdot{fill:#fbbf24}.said{stroke:#12161f}.gate,.dig{stroke:#a5b4fc}.state,.lane.g{fill:#a5b4fc}.lane.t{fill:#5eead4}.trace{stroke:#5eead4}.ghost{stroke:#93a0b3}.grid{stroke:#2c3442}.band,.tick{fill:#93a0b3}}</style>
-<rect class="bg" x="0" y="0" width="640" height="825"/>
+<rect class="bg" x="0" y="0" width="640" height="806"/>
 <g transform="translate(173.5 0)">
 <linearGradient id="MCU-fill" gradientUnits="userSpaceOnUse" x1="380" y1="0" x2="290" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="MCU-line" gradientUnits="userSpaceOnUse" x1="380" y1="0" x2="290" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M380 110H218A8 8 0 0 0 210 118V242A8 8 0 0 0 218 250H380" fill="url(#MCU-fill)" stroke="url(#MCU-line)" stroke-width="1.5"/>
 <path class="flow" d="M0 50V180"/>
@@ -64,9 +64,8 @@
 <path class="grid" d="M24 677H616"/><text class="v" x="384" y="695">1</text><text class="id" x="486.4" y="695">○ 1</text>
 <text class="n" x="24" y="695">Times MCU.IN was read going Low</text>
 <path class="grid" d="M24 704H616"/><text class="v" x="384" y="722">2.9 ms</text><text class="id" x="486.4" y="722">○ within 20 ms</text>
-<text class="n" x="24" y="722">From letting go of SW1 until MCU.IN reads</text>
-<text class="n" x="24" y="741">steady</text>
-<text class="n" x="24" y="768">In the grey band (30 to 70 % of the supply) a level is neither High nor Low; an input</text>
-<text class="n" x="24" y="787">keeps its reading there.</text>
-<text class="n" x="24" y="806">Assumed: a closed switch is 1 Ω; inputs draw no current; the bouncing is one example.</text>
+<text class="n" x="24" y="722">From letting go of SW1 until MCU.IN reads steady</text>
+<text class="n" x="24" y="749">In the grey band (30 to 70 % of the supply) a level is neither High nor Low; an input</text>
+<text class="n" x="24" y="768">keeps its reading there.</text>
+<text class="n" x="24" y="787">Assumed: a closed switch is 1 Ω; inputs draw no current; the bouncing is one example.</text>
 </svg>

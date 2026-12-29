@@ -5,7 +5,7 @@ import { parse } from "./parse.ts";
 import { frame, picture, type RenderOptions } from "./render.ts";
 import { endOf, simulate, type Run } from "./sim.ts";
 import { showOf } from "./value.ts";
-import { LANGS, WORDS, type Lang } from "./words.ts";
+import { langFor, LANGS, WORDS, type Lang } from "./words.ts";
 
 const { source, options } = JSON.parse(document.getElementById("data")!.textContent!) as { source: string; options: RenderOptions };
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, props: Partial<HTMLElementTagNameMap[K]> = {}, ...kids: (Node | string)[]): HTMLElementTagNameMap[K] => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
@@ -93,8 +93,8 @@ function show(lang: Lang, kept?: Kept): Shown {
 }
 
 const written = parse(source), langs = LANGS.filter((k) => written.langs.includes(k) || k === options.lang);
-// the language asked for when the page was made, or the first of the reader's that the text is in, or the text's own
-const wanted = options.lang ?? navigator.languages.map((k) => k.split("-")[0] as Lang).find((k) => langs.includes(k)) ?? written.lang;
+// the language asked for when the page was made, or else what suits the reader
+const wanted = options.lang ?? langFor(navigator.languages, langs, written.lang);
 let shown = show(wanted);
 wave.addEventListener("pointermove", (e) => shown.point(e));
 wave.addEventListener("pointerdown", (e) => shown.point(e));

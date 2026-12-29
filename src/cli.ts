@@ -5,7 +5,7 @@ import { draw, type RenderOptions } from "./index.ts";
 import { page } from "./page.ts";
 import { still } from "./still.ts";
 import { THEMES } from "./theme.ts";
-import { LANGS } from "./words.ts";
+import { langOf, LANGS } from "./words.ts";
 
 const USAGE = `usage: wireglyph FILE.glyph [-o FILE.svg|FILE.html] [--theme auto|light|dark|print] [--resistor zigzag|box] [--lang ${LANGS.join("|")}] [--still]\n  --still: one picture of a circuit that moves, with its waves`;
 const pick = <T extends string>(name: string, value: string | undefined, of: readonly T[]): T | undefined => {
@@ -16,7 +16,7 @@ try {
   const { values, positionals } = parseArgs({ allowPositionals: true, options: { output: { type: "string", short: "o" }, theme: { type: "string" }, resistor: { type: "string" }, still: { type: "boolean" }, lang: { type: "string" } } });
   const [file, ...more] = positionals;
   if (!file || more.length) throw new Error(USAGE);
-  const theme = pick("theme", values.theme, THEMES), lang = pick("lang", values.lang, LANGS), resistor = pick("resistor", values.resistor, ["zigzag", "box"] as const);
+  const theme = pick("theme", values.theme, THEMES), lang = values.lang === undefined ? undefined : langOf(values.lang) ?? pick("lang", values.lang, LANGS), resistor = pick("resistor", values.resistor, ["zigzag", "box"] as const);
   const html = values.output?.endsWith(".html");
   if (html && values.still) throw new Error("--still makes an SVG, not a page");
   const options: RenderOptions = { ...(theme && { theme }), ...(resistor && { resistor }), ...(lang && { lang }) };

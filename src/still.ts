@@ -10,7 +10,7 @@ import { WORDS } from "./words.ts";
 export function wrap(s: string, width: number): string[] {
   const out: string[] = [];
   let line = "";
-  for (const piece of s.match(/(?:[\u2e80-\uffef]|[^\s\u2e80-\uffef]+)[、。）」]*\s*|\s+/gu) ?? []) {
+  for (const piece of s.match(/(?:[\u2e80-\uffef]|[^\s\u2e80-\uffef]+)[、。）」，；：]*\s*|\s+/gu) ?? []) {
     if (line && textWidth(line + piece.trimEnd(), "n") > width) { out.push(line.trimEnd()); line = ""; }
     line += piece;
   }
@@ -33,13 +33,16 @@ export function still(source: string, options: RenderOptions = {}): { svg: strin
   const waves = wavesOf(doc, run, run, t, windowOf(doc, doc.show.at?.zoom), W - 12);
   out.push(`<g transform="translate(0 ${y})">\n${waves.inner}\n</g>`);
   y += waves.height + 22;
-  for (const [what, much, holds] of resultsOf(doc, run)) {
-    const lines = wrap(what, W * 0.55 - m);
-    out.push(`<path class="grid" d="M${m} ${y - 18}H${W - m}"/><text class="v" x="${W * 0.6}" y="${y}">${esc(much)}</text><text class="id" x="${W * 0.76}" y="${y}">${esc(holds)}</text>`);
+  // two columns at the right, as far left as their words need
+  const results = resultsOf(doc, run), widest = (k: 1 | 2, cls: "v" | "id") => Math.max(0, ...results.map((r) => textWidth(r[k], cls)));
+  const third = Math.min(W * 0.76, W - m - widest(2, "id")), second = Math.min(W * 0.6, third - 16 - widest(1, "v"));
+  for (const [what, much, holds] of results) {
+    const lines = wrap(what, second - 16 - m);
+    out.push(`<path class="grid" d="M${m} ${y - 18}H${W - m}"/><text class="v" x="${second}" y="${y}">${esc(much)}</text><text class="id" x="${third}" y="${y}">${esc(holds)}</text>`);
     for (const line of lines) { out.push(`<text class="n" x="${m}" y="${y}">${esc(line)}</text>`); y += 19; }
     y += 8;
   }
   if (doc.pins.some((p) => p.kind === "input")) say(L.band);
   say(assumedOf(doc));
-  return { svg: frame(doc, l, { x: 0, y: 0, w: W, h: y }, styles(options.theme ?? doc.style.theme ?? "auto", true), out.join("\n")), diagnostics };
+  return { svg: frame(doc, l, { x: 0, y: 0, w: W, h: y }, styles(options.theme ?? doc.style.theme ?? "auto", doc.lang, true), out.join("\n")), diagnostics };
 }

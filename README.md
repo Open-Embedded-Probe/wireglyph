@@ -120,8 +120,8 @@ A voltage is told even if it is over for an instant. A current or heat is not to
 | `slider R1 1k..100k` | A slider for a value. `slider R1 R2 1k..100k` moves both together |
 | `toggle C1` | Takes a component out and puts it back |
 | `wave BTN R1 MCU.SDA` | Waves: the voltage of a net, the current of an element, the High and Low a pin reads. Without this line, all nets; with no pin named, the readings of all inputs |
-| `zoom 4m..8m "pressed"` | A button above the waves that enlarges part of the time |
-| `at 26m "let go"` | The time shown first. The name is that of a `zoom` |
+| `zoom 4m..8m "pressed"` | A part of the time to look at closer. It is marked, with its name, over the waves |
+| `at 26m "let go"` | The time shown first. With the name of a `zoom`, a `--still` picture shows that part larger |
 | `note "TEXT"` | A paragraph of explanation |
 
 `measure` measures a value. With `max`, `min` or `is` and a value, it also shows ○ or × for whether that holds. A `"caption"` can come last.

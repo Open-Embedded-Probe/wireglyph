@@ -4,7 +4,7 @@ import { holds, measure, oversOf, reads, valueAt, valueBefore } from "../src/mea
 import { parse } from "../src/parse.ts";
 import { readFileSync } from "node:fs";
 import { layout } from "../src/layout.ts";
-import { alertsOf, momentOf, readersOf, wavesOf } from "../src/moving.ts";
+import { alertsOf, momentOf, readersOf, stripOf, wavesOf } from "../src/moving.ts";
 import { doubts, floating, pinId, simulate } from "../src/sim.ts";
 import { still } from "../src/still.ts";
 import "../src/languages.ts";
@@ -269,4 +269,25 @@ test("what is driven stands over the waves in the order it has in the circuit", 
   assert.equal(doc.drives[0]!.target, "MCU.SCL");
   const lanes = [...wavesOf(doc, l, r, r, 1e-5, { a: 0, b: 3e-5 }, 640).inner.matchAll(/class="lane g"[^>]*>([^<]+)/g)].map((m) => m[1]);
   assert.deepEqual(lanes.slice(0, 3), ["MCU のデータ", "SENSOR の返事", "MCU のクロック"]);
+});
+
+test("the whole of the time marks the parts to look at closer; over such a part the whole stays in little", () => {
+  const text = readFileSync("examples/button.glyph", "utf8"), doc = parse(text), l = layout(doc, true).layout!, r = simulate(doc);
+  const names = (svg: string) => [...svg.matchAll(/class="named"[^>]*>([^<]+)/g)].map((m) => m[1]);
+  assert.deepEqual(names(wavesOf(doc, l, r, r, 4.8e-3, { a: 0, b: 60e-3 }, 760, true).inner), ["押した所", "離した所"]);
+  // where two names would lie over each other the second is left out: there are buttons for them too
+  const near = parse(text.replace("zoom 24.5m..30.5m", "zoom 8.5m..12m"));
+  assert.deepEqual(names(wavesOf(near, l, r, r, 4.8e-3, { a: 0, b: 60e-3 }, 360, true).inner), ["押した所"]);
+  const [, x, w] = /class="seen" x="([\d.]+)"[^>]* width="([\d.]+)"/.exec(stripOf(doc, r, 27e-3, { a: 24e-3, b: 30e-3 }, 666))!.map(Number);
+  near_(x!, 54 + 600 * 0.4); near_(w!, 60);
+  assert.ok(still(text).svg!.includes('class="seen"'), "a still picture of a part has the whole over it");
+  assert.ok(!still(text.replace('at 4.8m "押した所"', "at 4.8m")).svg!.includes('class="seen"'));
+});
+const near_ = (got: number, want: number) => near(got, want, 0.11);
+
+test("a wave of many ups and downs is drawn thinner than one of few", () => {
+  const doc = parse(readFileSync("examples/rc.glyph", "utf8")), l = layout(doc, true).layout!, r = simulate(doc);
+  const widths = (b: number) => [...wavesOf(doc, l, r, r, 1e-3, { a: 0, b }, 360).inner.matchAll(/class="(?:dig|trace)" [^>]*?(?:stroke-width:([\d.]+)|\/>)/g)].map((m) => Number(m[1] ?? 9));
+  assert.ok(widths(8e-3).every((w) => w < 1), String(widths(8e-3)));
+  assert.ok(widths(0.5e-3).every((w) => w === 9), String(widths(0.5e-3)));
 });

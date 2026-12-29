@@ -1,6 +1,6 @@
 // The page that moves: its sliders, and drawing again what they change. Runs in the browser.
 import { layout } from "./layout.ts";
-import { alertsOf, assumedOf, momentOf, readersOf, resultsOf, startOf, timeAt, timeText, wavesOf, windowOf } from "./moving.ts";
+import { alertsOf, assumedOf, momentOf, readersOf, resultsOf, startOf, STRIP, stripOf, timeAt, timeText, wavesOf, windowOf, type Window } from "./moving.ts";
 import { parse } from "./parse.ts";
 import { frame, picture, type RenderOptions, type Symbols } from "./render.ts";
 import { endOf, simulate, type Run } from "./sim.ts";
@@ -14,11 +14,11 @@ const range = (max: number) => el("input", { type: "range", min: "0", max: Strin
 
 // sliders go through the values parts are sold in
 const E12 = [1, 1.2, 1.5, 1.8, 2.2, 2.7, 3.3, 3.9, 4.7, 5.6, 6.8, 8.2];
-const sch = document.getElementById("sch")!, wave = document.getElementById("wave")!, views = document.getElementById("views")!, controls = document.getElementById("controls")!;
+const sch = document.getElementById("sch")!, wave = document.getElementById("wave")!, views = document.getElementById("views")!, strip = document.getElementById("strip")!, controls = document.getElementById("controls")!;
 
 /** What a reader has set: it stays when the language changes. */
-type Kept = { sliders: string[]; toggles: boolean[]; now: string; zoom: string; shape: string };
-type Shown = { point: (e: PointerEvent) => void; draw: () => void };
+type Kept = { sliders: string[]; toggles: boolean[]; t: number; seen: Window; shape: string };
+type Shown = { point: (e: PointerEvent) => void; part: (k: number) => void; pan: (e: PointerEvent) => void; draw: () => void };
 
 function show(lang: Lang, kept?: Kept): Shown {
   const doc = parse(source, lang), l = layout(doc, true).layout!, end = endOf(doc), L = wordsOf(doc);
@@ -36,12 +36,30 @@ function show(lang: Lang, kept?: Kept): Shown {
   });
   const toggles = doc.show.toggles.map((t) => ({ ref: t.ref, input: el("input", { type: "checkbox", checked: true }) }));
   const now = range(1000), nowOut = el("output"), when = el("p", { className: "when" }), alerts = el("div", { className: "alerts", role: "status" }), note = el("div", { className: "note" }), table = el("tbody");
-  // which part of the time is seen: buttons right over the waves, for they are what changes
-  let zoom = "";
-  const looks = doc.show.zooms.length ? [["", L("all")], ...doc.show.zooms.map((z, k) => [String(k), z.name])].map(([k, name]) => { const b = el("button", { type: "button", value: k! }, name!); b.addEventListener("click", () => { look(k!); drawNow(); }); return b; }) : [];
-  const look = (k: string) => { zoom = k; for (const b of looks) b.setAttribute("aria-pressed", String(b.value === k)); };
+  // The page opens with the whole of the time. What part of it is seen is chosen right over the waves: one that has a
+  // name, or closer and further around the time that is looked at.
+  let t = startOf(doc), seen: Window = windowOf(doc);
+  const parts = [windowOf(doc), ...doc.show.zooms.map((_, k) => windowOf(doc, k))], least = end / 200;
+  const looks = parts.map((w, k) => { const b = el("button", { type: "button" }, k ? doc.show.zooms[k - 1]!.name : L("all")); b.addEventListener("click", () => part(k - 1)); return b; });
+  const part = (k: number) => {
+    seen = parts[k + 1]!;
+    const at = doc.show.at;
+    if (t < seen.a || t > seen.b) t = at && at.t >= seen.a && at.t <= seen.b ? at.t : seen.a + (seen.b - seen.a) * 0.1;
+    drawNow();
+  };
+  const by = ([["−", "zoomOut", 2], ["＋", "zoomIn", 0.5]] as const).map(([sign, word, k]) => {
+    const b = el("button", { type: "button", className: "by", title: L(word) }, sign);
+    b.setAttribute("aria-label", L(word));
+    b.addEventListener("click", () => {
+      // the time that is looked at stays where it is on the page
+      const long = Math.min(end, Math.max(least, (seen.b - seen.a) * k)), a = Math.max(0, Math.min(end - long, t - ((t - seen.a) / (seen.b - seen.a)) * long));
+      seen = { a, b: a + long };
+      drawNow();
+    });
+    return b;
+  });
   views.setAttribute("aria-label", L("look"));
-  views.replaceChildren(...looks);
+  views.replaceChildren(...looks, ...by);
   const shape = el("select", {}, new Option(L("ansi"), "ansi"), new Option(L("iec"), "iec"));
   shape.value = options.symbols ?? doc.style.symbols ?? "ansi";
   const tongue = el("select", { className: "tongue" }, ...langs.map((k) => new Option(WORDS[k]!.self, k, false, k === lang)));
@@ -55,17 +73,22 @@ function show(lang: Lang, kept?: Kept): Shown {
   note.append(...[...doc.show.notes, ...(readersOf(doc).length ? [L("band")] : []), ...(sliders.length || toggles.length ? [ghost] : []), assumedOf(doc)].filter(Boolean).map((s) => (typeof s === "string" ? el("p", {}, s) : s)));
 
   const values = () => new Map(sliders.flatMap((s) => s.refs.map((ref) => [ref, s.value()] as const))), gone = () => new Set(toggles.filter((t) => !t.input.checked).map((t) => t.ref));
-  const view = () => windowOf(doc, zoom ? Number(zoom) : undefined);
   let run: Run, first: Run;
 
   function drawNow(): void {
-    const v = view(), t = Math.min(end * (1 - 1e-9), v.b - (v.b - v.a) * 1e-6, v.a + ((v.b - v.a) * Number(now.value)) / 1000), W = Math.max(300, wave.clientWidth);
+    const v = seen, whole = v.b - v.a >= end * (1 - 1e-9), W = Math.max(300, wave.clientWidth);
+    t = Math.max(v.a, Math.min(t, end * (1 - 1e-9), v.b - (v.b - v.a) * 1e-6));
+    now.value = String(Math.round((1000 * (t - v.a)) / (v.b - v.a)));
+    looks.forEach((b, k) => b.setAttribute("aria-pressed", String(k ? Math.abs(parts[k]!.a - v.a) + Math.abs(parts[k]!.b - v.b) < end * 1e-9 : whole)));
+    by[0]!.disabled = whole;
+    by[1]!.disabled = v.b - v.a <= least * 1.001;
     nowOut.value = timeText(doc, t);
     when.textContent = L("when", timeText(doc, t));
     sch.innerHTML = frame(doc, l, l.bounds, "", picture(doc, l, { ...options, symbols: shape.value as Symbols }, momentOf(doc, l, run, t, values(), gone())));
     // never larger than it was made, and never so small that its words cannot be read
     Object.assign(sch.querySelector("svg")!.style, { maxWidth: `${l.bounds.w}px`, minWidth: `${Math.min(l.bounds.w, 560)}px` });
-    const { inner, height } = wavesOf(doc, l, run, first, t, v, W);
+    const { inner, height } = wavesOf(doc, l, run, first, t, v, W, whole);
+    strip.innerHTML = whole ? "" : `<svg width="${W}" height="${STRIP}" viewBox="0 0 ${W} ${STRIP}" role="img" aria-label="${L("all")}">${stripOf(doc, run, t, v, W)}</svg>`;
     wave.innerHTML = `<svg width="${W}" height="${height}" viewBox="0 0 ${W} ${height}" role="img">${inner}</svg>`;
   }
   function change(): void {
@@ -80,24 +103,24 @@ function show(lang: Lang, kept?: Kept): Shown {
     if (told.join() !== [...alerts.children].map((p) => p.textContent).join()) alerts.replaceChildren(...told.map((s) => el("p", {}, s)));
     drawNow();
   }
-  function go(t: number): void { const { a, b } = view(); now.value = String(Math.max(0, Math.min(1000, (1000 * (t - a)) / (b - a)))); }
   if (kept) {
     sliders.forEach((s, k) => { s.input.value = kept.sliders[k]!; });
     toggles.forEach((t, k) => { t.input.checked = kept.toggles[k]!; });
-    now.value = kept.now; look(kept.zoom); shape.value = kept.shape;
+    t = kept.t; seen = kept.seen; shape.value = kept.shape;
     first = simulate(doc);
-  } else {
-    look(String(doc.show.at?.zoom ?? ""));
-    go(startOf(doc));
   }
-  now.addEventListener("input", drawNow);
+  now.addEventListener("input", () => { t = seen.a + ((seen.b - seen.a) * Number(now.value)) / 1000; drawNow(); });
   shape.addEventListener("input", drawNow);
   for (const s of [...sliders, ...toggles]) s.input.addEventListener("input", change);
   reset.addEventListener("click", () => { for (const s of sliders) s.input.value = String(s.start); for (const t of toggles) t.input.checked = true; change(); });
-  const state = (): Kept => ({ sliders: sliders.map((s) => s.input.value), toggles: toggles.map((t) => t.input.checked), now: now.value, zoom, shape: shape.value });
+  const state = (): Kept => ({ sliders: sliders.map((s) => s.input.value), toggles: toggles.map((t) => t.input.checked), t, seen, shape: shape.value });
   tongue.addEventListener("input", () => { shown = show(tongue.value as Lang, state()); controls.querySelector<HTMLElement>(".tongue")!.focus(); });
   change();
-  return { point: (e) => { go(timeAt(e.clientX - wave.getBoundingClientRect().left, wave.clientWidth, view())); drawNow(); }, draw: drawNow };
+  const at = (e: PointerEvent, box: HTMLElement, w: Window) => timeAt(e.clientX - box.getBoundingClientRect().left, box.clientWidth, w);
+  return {
+    point: (e) => { t = at(e, wave, seen); drawNow(); }, part, draw: drawNow,
+    pan: (e) => { const long = seen.b - seen.a, a = Math.max(0, Math.min(end - long, at(e, strip, windowOf(doc)) - long / 2)); t += a - seen.a; seen = { a, b: a + long }; drawNow(); },
+  };
 }
 
 const written = parse(source), langs = LANGS.filter((k) => written.langs.includes(k) || k === options.lang);
@@ -106,6 +129,9 @@ const asked = langOf(new URLSearchParams(location.search).get("lang") ?? ""); //
 const wanted = options.lang ?? langs.find((k) => k === asked) ?? langFor(navigator.languages, langs, written.lang);
 let shown = show(wanted);
 wave.addEventListener("pointermove", (e) => shown.point(e));
-wave.addEventListener("pointerdown", (e) => shown.point(e));
+wave.addEventListener("pointerdown", (e) => { const tab = (e.target as Element).closest<SVGElement>(".name"); if (tab) shown.part(Number(tab.dataset.part)); else shown.point(e); });
+// the whole in little: the part that is seen goes where it is pressed or dragged
+strip.addEventListener("pointerdown", (e) => { strip.setPointerCapture(e.pointerId); shown.pan(e); });
+strip.addEventListener("pointermove", (e) => { if (e.buttons) shown.pan(e); });
 let width = wave.clientWidth;
 new ResizeObserver(() => { if (wave.clientWidth !== width) { width = wave.clientWidth; shown.draw(); } }).observe(wave);

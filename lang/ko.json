@@ -6,6 +6,8 @@
   "time": "시각",
   "all": "전체",
   "look": "보기",
+  "zoomIn": "확대",
+  "zoomOut": "축소",
   "symbol": "기호",
   "ansi": "ANSI",
   "iec": "IEC",

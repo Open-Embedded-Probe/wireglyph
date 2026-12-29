@@ -169,13 +169,22 @@ const drivenOf = (doc: Doc, l: Layout) => {
   return [...doc.drives, ...doc.frees.filter((f) => !doc.drives.some((d) => d.target === f.target))].sort((a, b) => y(a.target) - y(b.target));
 };
 /** The waves in a width W, with those of `first` behind them where that is another run. */
-export function wavesOf(doc: Doc, l: Layout, run: Run, first: Run, t: number, { a, b }: Window, W: number): { inner: string; height: number } {
+export function wavesOf(doc: Doc, l: Layout, run: Run, first: Run, t: number, { a, b }: Window, W: number, tabs = false): { inner: string; height: number } {
   const L = wordsOf(doc), same = run === first, timeUnit = timeUnitOf(endOf(doc));
   const asked = doc.show.waves.map((w) => w.name).filter((n) => !doc.pins.some((p) => pinId(p) === n)), readers = readersOf(doc);
   const names = asked.length ? asked : [...new Set(doc.elements.flatMap((e) => e.nets).filter((n) => n !== GND && !doc.power.has(n) && !n.startsWith("_")))];
   const X1 = W - 12, X = (s: number) => X0 + ((X1 - X0) * (s - a)) / (b - a), out: string[] = [], dots: string[] = [];
   const nowX = Number(X(t).toFixed(2)), tall = names.length < 2 ? 160 : names.length < 3 ? 120 : 90;
-  let y = 6;
+  // the parts of the time that have a name, to be looked at closer
+  const parts = tabs ? doc.show.zooms.map((z, k) => ({ k, name: z.name, x1: X(z.from), x2: X(Math.min(z.to, b)) })) : [];
+  let y = parts.length ? 26 : 6, said = -Infinity;
+  const top = y + 16, named = parts.map((p) => {
+    const w = textWidth(p.name, "n") + 16, x = Math.max(X0, Math.min(X1 - w, (p.x1 + p.x2 - w) / 2)), room = x >= said + 4;
+    if (room) said = x + w;
+    return { ...p, x, w, room };
+  });
+  // a wave that goes up and down many times in little room is drawn thinner, or it would be one block
+  const thin = (turns: number, most: number) => { const w = (X1 - X0) / Math.max(1, turns) / 3; return w < most ? ` style="stroke-width:${Math.max(0.6, w).toFixed(1)}"` : ""; };
   const tick = (x: number, ty: number, s: string, anchor = "end") => `<text class="tick" x="${x}" y="${ty}" text-anchor="${anchor}">${esc(s)}</text>`;
   const title = (s: string, colour: string) => { y += 12; out.push(`<text class="lane ${colour}" x="${X0}" y="${y}">${esc(s)}</text>`); y += 12; };
   // null: neither, where an output has let go; drawn half-way up
@@ -184,7 +193,7 @@ export function wavesOf(doc: Doc, l: Layout, run: Run, first: Run, t: number, { 
     const levelAt = (s: number): Level => { const e = ev.findLast((e) => e[0] <= s); return e ? e[1] : false; };
     title(name, "g");
     const h = y + 2, w = y + 30, at = (v: Level) => (v === null ? (h + w) / 2 : v ? h : w), seen: [number, Level][] = [[a, levelAt(a)], ...ev.filter((e) => e[0] > a && e[0] < b)];
-    out.push(tick(X0 - 6, h + 4, hi), tick(X0 - 6, w + 4, lo), `<path class="dig" d="M${X0} ${at(seen[0]![1])}${seen.slice(1).map((e) => `H${X(e[0]).toFixed(2)}V${at(e[1])}`).join("")}H${X1}"/>`);
+    out.push(tick(X0 - 6, h + 4, hi), tick(X0 - 6, w + 4, lo), `<path class="dig" d="M${X0} ${at(seen[0]![1])}${seen.slice(1).map((e) => `H${X(e[0]).toFixed(2)}V${at(e[1])}`).join("")}H${X1}"${thin(seen.length, 2.2)}/>`);
     seen.forEach((e, k) => { const p = X(e[0]), q = X(seen[k + 1]?.[0] ?? b), s = e[1] === null ? L("loose") : words?.[e[1] ? 0 : 1]; if (s && q - p > textWidth(s, "n") + 8) out.push(tick((p + q) / 2, (h + w) / 2 + (e[1] === null ? -4 : 4), s, "middle")); });
     dots.push(`<circle class="nowdot" cx="${nowX}" cy="${at(levelAt(t))}" r="4.5"/>`);
     y = w + 14;
@@ -212,18 +221,40 @@ export function wavesOf(doc: Doc, l: Layout, run: Run, first: Run, t: number, { 
     mark(0, volts ? "0 V" : "0"); if (hi > 0) mark(hi, volts ? showValue(Number(hi.toPrecision(3)), "V") : showValue(Number(hi.toPrecision(2)), "A"));
     if (lo < 0) mark(lo, showValue(Number(lo.toPrecision(3)), volts ? "V" : "A"));
     const points = (r: Run): [number, number][] => { const v = ys(r), p: [number, number][] = [[X0, Y(valueAt(r, v, a))]]; r.t.forEach((s, k) => { if (s > a && s < b) p.push([X(s), Y(v[k]!)]); }); return [...p, [X1, Y(valueBefore(r, v, b))]]; };
-    const trace = (r: Run) => "M" + points(r).map(([x, y], k, all) => `${k && k < all.length - 1 ? x.toFixed(2) : x} ${y.toFixed(2)}`).join("L");
-    if (!same) out.push(`<path class="ghost" d="${trace(first)}"/>`);
-    out.push(`<path class="trace" d="${trace(run)}"/>`);
+    const trace = (p: [number, number][]) => "M" + p.map(([x, y], k, all) => `${k && k < all.length - 1 ? x.toFixed(2) : x} ${y.toFixed(2)}`).join("L");
+    const own = points(run);
+    if (!same) { const was = points(first); out.push(`<path class="ghost" d="${trace(was)}"${thin(turnsOf(was), 1.4)}/>`); }
+    out.push(`<path class="trace" d="${trace(own)}"${thin(turnsOf(own), 2.4)}/>`);
     const said = volts ? `${at.toFixed(2)} V` : showValue(Math.abs(at) < 1e-5 * (hi - lo) ? 0 : Number(at.toPrecision(3)), "A");
-    const { side, base } = placeFor(points(run), nowX, Y(at), textWidth(said, "id"), { left: X0, right: X1, top, low });
+    const { side, base } = placeFor(own, nowX, Y(at), textWidth(said, "id"), { left: X0, right: X1, top, low });
     dots.push(`<circle class="nowdot" cx="${nowX}" cy="${Y(at)}" r="4.5"/>`, `<text class="amp said" x="${nowX + 9 * side}" y="${base}" text-anchor="${side < 0 ? "end" : "start"}">${said}</text>`);
     y = low + 14;
   }
   for (const p of readers) digital(L("read", pinId(p)), reads(run, p.net), "High", "Low");
   const step = nice((b - a) * timeUnit.by, Math.floor((X1 - X0) / 80)) / timeUnit.by, ticks: string[] = [];
-  for (let k = Math.ceil(a / step - 1e-6); k * step <= b * 1.000001; k++) { const x = X(k * step), last = (k + 1) * step > b * 1.000001; ticks.push(`<path class="grid" d="M${x} 22V${y - 6}"/>`, tick(last ? Math.min(x + 14, W) : x, y + 10, tidy(k * step * timeUnit.by) + (last ? " " + timeUnit.name : ""), last && x > X1 - 30 ? "end" : "middle")); }
-  return { inner: `${ticks.join("")}${out.join("")}<path class="now" d="M${nowX} 22V${y - 6}"/>${dots.join("")}`, height: y + 16 };
+  for (let k = Math.ceil(a / step - 1e-6); k * step <= b * 1.000001; k++) { const x = X(k * step), last = (k + 1) * step > b * 1.000001; ticks.push(`<path class="grid" d="M${x} ${top}V${y - 6}"/>`, tick(last ? Math.min(x + 14, W) : x, y + 10, tidy(k * step * timeUnit.by) + (last ? " " + timeUnit.name : ""), last && x > X1 - 30 ? "end" : "middle")); }
+  const marked = named.map((p) => `<rect class="span" x="${p.x1.toFixed(1)}" y="20" width="${(p.x2 - p.x1).toFixed(1)}" height="${y - 26}"/>${p.room ? `<g class="name" data-part="${p.k}"><rect class="tab" x="${p.x.toFixed(1)}" y="0" width="${p.w.toFixed(1)}" height="20" rx="5"/><text class="named" x="${(p.x + p.w / 2).toFixed(1)}" y="14.5" text-anchor="middle">${esc(p.name)}</text></g>` : ""}`).join("");
+  return { inner: `${marked}${ticks.join("")}${out.join("")}<path class="now" d="M${nowX} ${top}V${y - 6}"/>${dots.join("")}`, height: y + 16 };
+}
+
+/** How often a line goes from up to down or back, but for what cannot be seen. */
+function turnsOf(points: [number, number][]): number {
+  let n = 0, way = 0, last = points[0]![1];
+  for (const [, y] of points) { if (Math.abs(y - last) < 2) continue; const now = Math.sign(y - last); if (now !== way) n++; way = now; last = y; }
+  return n;
+}
+export const STRIP = 46;
+/** The whole of the time in little, and where in it the part is that is looked at: over the waves of that part. */
+export function stripOf(doc: Doc, run: Run, t: number, { a, b }: Window, W: number): string {
+  const X1 = W - 12, X = (s: number) => X0 + ((X1 - X0) * s) / run.end, top = 6, low = STRIP - 10, L = wordsOf(doc);
+  // of the voltages shown, the one that says most with the fewest ups and downs
+  const asked = doc.show.waves.map((w) => w.name).filter((n) => run.v.has(n)), nets = asked.length ? asked : [...run.v.keys()].filter((n) => n !== GND && !doc.power.has(n) && !n.startsWith("_"));
+  const lines = nets.map((n) => { const v = run.v.get(n)!, [lo, hi] = minmax([0, run.highs.get(n) ?? run.vdd, ...v]); return run.t.map((s, k): [number, number] => [X(s), low - ((low - top) * (v[k]! - lo)) / (hi - lo)]); });
+  const line = lines.map((p) => ({ p, n: turnsOf(p) })).reduce<{ p: [number, number][]; n: number } | null>((m, q) => (m && m.n <= q.n ? m : q), null);
+  const width = line && Math.max(0.5, Math.min(1.5, (X1 - X0) / Math.max(1, line.n) / 3));
+  return `<rect class="whole" x="${X0}" y="2" width="${X1 - X0}" height="${STRIP - 8}" rx="4"/><text class="tick" x="${X0 - 6}" y="${STRIP / 2 + 2}" text-anchor="end">${esc(L("all"))}</text>`
+    + (line ? `<path class="trace" style="stroke-width:${width!.toFixed(1)}" d="M${line.p.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join("L")}"/>` : "")
+    + `<rect class="seen" x="${X(a).toFixed(1)}" y="2" width="${Math.max(3, X(b) - X(a)).toFixed(1)}" height="${STRIP - 8}" rx="4"/><path class="now" d="M${X(t).toFixed(1)} 2V${STRIP - 6}"/>`;
 }
 
 /** What was measured: what it is, how much, and whether it holds. */

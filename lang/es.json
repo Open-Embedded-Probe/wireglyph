@@ -19,6 +19,7 @@
   "copied": "Copiado",
   "index": "Todos los circuitos",
   "copyPicture": "Copiar el esquema",
+  "copyWaves": "Copiar la gráfica",
   "savePicture": "Guardar como SVG",
   "zoomIn": "Ampliar",
   "zoomOut": "Reducir",

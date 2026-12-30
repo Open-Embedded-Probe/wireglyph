@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="755" height="1102" viewBox="0 0 755 1102" role="img" lang="ja">
+<svg xmlns="http://www.w3.org/2000/svg" width="755" height="1083" viewBox="0 0 755 1083" role="img" lang="ja">
 <title>マイクの小さな信号を増幅して読む</title>
 <desc>V1 ±20 mV 1 kHz マイク: MIC - GND; C1 1 µF: MIC - P; R1 100 kΩ: VDD - P; R2 100 kΩ: P - GND; OP1 3.3 V: OUT - P - FB; R3 47 kΩ: OUT - FB; R4 1 kΩ: FB - G; C2 10 µF: G - GND; MCU.ADC (analog): OUT</desc>
 <style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.flow,.grid,.trace,.ghost,.dig,.now{fill:none;stroke-linejoin:round}.flow{stroke-width:4.5;stroke-linecap:round;opacity:.55}.amp,.state,.lane{font-size:13px;font-weight:650}.gate.on{stroke-width:3.4}.burst{fill-opacity:.3;stroke-width:2;stroke-linejoin:round}.warn{font-weight:650}.off{opacity:.38}.gone{opacity:.22}.tick{font-size:12px}.said{paint-order:stroke;stroke-width:4;stroke-linejoin:round}.band{opacity:.13}.trace{stroke-width:2.4}.ghost{stroke-width:1.4;stroke-dasharray:5 4}.dig{stroke-width:2.2}.lamp{stroke-width:1.5}.span{opacity:.1}.tab{opacity:.18}.named{font-size:12.5px;font-weight:650}.whole,.seen{fill-opacity:.16;stroke-width:1.2}.whole{fill:none}.now{stroke-width:1.4}.bg{fill:#ffffff}.w{stroke:#000000}.dot,.net{fill:#000000}.port{fill:#ffffff;stroke:#000000;stroke-width:1.75}.s{stroke:#000000}.si,.id{fill:#000000}.a,.env{stroke:#444444}.load{fill:#f4f4f4}.v,.n,.pin{fill:#444444}.g0{stop-color:#f4f4f4}.g1{stop-color:#444444}.flow,.now{stroke:#000000}.head,.amp,.nowdot{fill:#000000}.bad,.warn{fill:#000000}.burst{fill:#000000;stroke:#000000}.said{stroke:#ffffff}.gate,.dig,.lamp{stroke:#000000}.state,.lane.g{fill:#000000}.lane.t{fill:#000000}.trace{stroke:#000000}.span,.tab,.named,.seen{fill:#000000}.seen{stroke:#000000}.whole{stroke:#cccccc}.ghost{stroke:#444444}.grid{stroke:#cccccc}.band,.tick{fill:#444444}.w{stroke-width:1.3}.s{stroke-width:2.2}.net{font-style:italic}.burst{fill-opacity:.12}.flow{stroke:#bdbdbd;stroke-width:9;opacity:1}.now{stroke-dasharray:2 3}.trace{stroke-width:2}.dig{stroke-width:1.6}.lamp{filter:grayscale(1)}</style>
-<rect class="bg" x="0" y="0" width="755" height="1102"/>
+<rect class="bg" x="0" y="0" width="755" height="1083"/>
 <g transform="translate(107 -20)">
 <linearGradient id="MCU-fill" gradientUnits="userSpaceOnUse" x1="620" y1="0" x2="530" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="MCU-line" gradientUnits="userSpaceOnUse" x1="620" y1="0" x2="530" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M620 110H458A8 8 0 0 0 450 118V242A8 8 0 0 0 458 250H620" fill="url(#MCU-fill)" stroke="url(#MCU-line)" stroke-width="1.5"/>
 <path class="flow" d="M90 180H150"/>
@@ -12,12 +12,14 @@
 <path class="flow" d="M0 420V510"/>
 <path class="flow" d="M220 290V420"/>
 <path class="flow" d="M220 420V510"/>
+<path class="flow" d="M140 420H150"/>
+<path class="flow" d="M220 385V420"/>
+<path class="flow" d="M220 435V420"/>
+<path class="flow" d="M220 420H150"/>
 <path class="flow" d="M150 180H230"/>
 <path class="flow" d="M0 180H90"/>
 <path class="flow" d="M320 180H350"/>
 <path class="flow" d="M0 420H80"/>
-<path class="flow" d="M140 420H180"/>
-<path class="flow" d="M180 420H220"/>
 <path class="head" d="M84 187L84 173L73 180Z"/>
 <path class="head" d="M7 254L-7 254L0 265Z"/>
 <path class="head" d="M326 173L326 187L337 180Z"/>
@@ -53,7 +55,7 @@
   <path class="w" d="M320 80H350"/>
 </g>
 <g id="net-P"><title>P</title>
-  <path class="w" d="M260 192H246M246 192V216M140 420H220"/>
+  <path class="w" d="M260 192H246M246 192V216M140 420H220M246 216V260M246 260H130M130 260V370M130 370H150M150 370V420"/>
   <path class="w" d="M220 385V420"/>
   <path class="w" d="M220 420V435"/>
 </g>
@@ -109,9 +111,8 @@
 <circle class="dot" cx="230" cy="180" r="3.6"/>
 <circle class="dot" cx="350" cy="180" r="3.6"/>
 <circle class="dot" cx="220" cy="420" r="3.6"/>
-<circle class="port" cx="246" cy="216" r="4"/>
+<circle class="dot" cx="150" cy="420" r="3.6"/>
 <text class="net" x="45" y="171" text-anchor="middle">G</text>
-<text class="net" x="246" y="235" text-anchor="middle">P</text>
 <text class="net" x="199.56" y="171" text-anchor="middle">FB</text>
 <text class="net" x="385" y="171" text-anchor="middle">OUT</text>
 <text class="net" x="40" y="411" text-anchor="middle">MIC</text>
@@ -122,7 +123,6 @@
 <text class="amp" x="202" y="360" text-anchor="end">16.3 µA</text>
 <text class="amp" x="202" y="470" text-anchor="end">16.7 µA</text>
 <text class="amp" x="45" y="195" text-anchor="middle">1.65 V</text>
-<text class="amp" x="246" y="252" text-anchor="middle">1.67 V</text>
 <text class="amp" x="199.56" y="195" text-anchor="middle">1.67 V</text>
 <text class="amp" x="385" y="195" text-anchor="middle">2.59 V</text>
 <text class="amp" x="40" y="435" text-anchor="middle">0.02 V</text>
@@ -141,7 +141,6 @@
 <text class="n" x="24" y="991">OUT のいちばん高い電圧</text>
 <path class="grid" d="M24 1000H731"/><text class="v" x="453" y="1018">675 mV</text><text class="id" x="573.8" y="1018"></text>
 <text class="n" x="24" y="1018">OUT のいちばん低い電圧</text>
-<text class="n" x="24" y="1045">同じ名前の線（P）は、離れて描いてあってもつながっています。</text>
-<text class="n" x="24" y="1064">仮定: 入力に流れる電流は 0。MCU.ADC 12 bit: 0–3.3 V → 0–4095。オペアンプと比較器の入力に電流は流れず、オペアン</text>
-<text class="n" x="24" y="1083">プが 1 倍で追いつけるのは 1 MHz まで。</text>
+<text class="n" x="24" y="1045">仮定: 入力に流れる電流は 0。MCU.ADC 12 bit: 0–3.3 V → 0–4095。オペアンプと比較器の入力に電流は流れず、オペアン</text>
+<text class="n" x="24" y="1064">プが 1 倍で追いつけるのは 1 MHz まで。</text>
 </svg>

@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="541" height="598" viewBox="-93 0 541 598" role="img" lang="ja">
+<svg xmlns="http://www.w3.org/2000/svg" width="541" height="548" viewBox="-93 0 541 548" role="img" lang="ja">
 <title>はね返りを読まない切り替えスイッチ</title>
 <desc>R1 10 kΩ: VDD - A; R2 10 kΩ: VDD - B; SPDT1: A - GND - B; NAND1: OUT - A - NOT; NAND2: NOT - B - OUT; MCU.IN (input): OUT</desc>
 <style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env{stroke:#6a7280}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env{stroke:#93a0b3}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
-<rect class="bg" x="-93" y="0" width="541" height="598"/>
+<rect class="bg" x="-93" y="0" width="541" height="548"/>
 <linearGradient id="MCU-fill" gradientUnits="userSpaceOnUse" x1="420" y1="0" x2="330" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="MCU-line" gradientUnits="userSpaceOnUse" x1="420" y1="0" x2="330" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M420 110H258A8 8 0 0 0 250 118V242A8 8 0 0 0 258 250H420" fill="url(#MCU-fill)" stroke="url(#MCU-line)" stroke-width="1.5"/>
 <g id="MCU"><title>MCU</title>
   <g id="MCU.IN"><title>MCU.IN</title>
@@ -14,24 +14,24 @@
   <text class="pin" x="260" y="171" text-anchor="start">IN</text>
 </g>
 <g id="net-NOT"><title>NOT</title>
-  <path class="w" d="M80 192H66M66 192V216M140 360H230"/>
+  <path class="w" d="M80 192H66M66 192V216M140 360H150M66 216V290M66 290H150M150 290V360"/>
 </g>
 <g id="net-VDD"><title>VDD</title>
   <path class="w" d="M0 50V85"/>
   <path class="w" d="M0 230V265"/>
 </g>
 <g id="net-A"><title>A</title>
-  <path class="w" d="M0 180H80"/>
+  <path class="w" d="M0 180H80M0 180H-50M-50 180V390M-50 390H0"/>
   <path class="w" d="M0 145V180"/>
   <path class="w" d="M0 390V450"/>
 </g>
 <g id="net-OUT"><title>OUT</title>
-  <path class="w" d="M140 180H250M80 372H66M66 372V396"/>
+  <path class="w" d="M140 180H250M80 372H66M66 372V396M170 180V410M170 410H66M66 410V396"/>
 </g>
 <g id="net-B"><title>B</title>
-  <path class="w" d="M0 360H80"/>
+  <path class="w" d="M0 360H80M40 360V520M40 520H0"/>
   <path class="w" d="M0 325V360"/>
-  <path class="w" d="M0 510V570"/>
+  <path class="w" d="M0 510V520"/>
 </g>
 <g id="net-GND"><title>GND</title>
   <path class="w" d="M80 480V500M30 480H80"/>
@@ -65,17 +65,11 @@
   <g transform="translate(0 480)"><path class="w" d="M0 -30V-12M0 12V30M30 0H22"/><path class="s" d="M22 -1.5L0 -12"/><circle class="si" cx="22" r="2.2"/></g>
   <text class="id" x="-18" y="476" text-anchor="end">SPDT1</text>
 </g>
-<circle class="port" cx="66" cy="216" r="4"/>
-<circle class="port" cx="66" cy="396" r="4"/>
-<circle class="port" cx="230" cy="360" r="4"/>
-<circle class="port" cx="0" cy="390" r="4"/>
-<circle class="port" cx="0" cy="570" r="4"/>
-<text class="net" x="66" y="235" text-anchor="middle">NOT</text>
-<text class="net" x="40" y="171" text-anchor="middle">A</text>
-<text class="net" x="195" y="171" text-anchor="middle">OUT</text>
-<text class="net" x="66" y="415" text-anchor="middle">OUT</text>
-<text class="net" x="40" y="351" text-anchor="middle">B</text>
-<text class="net" x="185" y="351" text-anchor="middle">NOT</text>
+<circle class="dot" cx="40" cy="360" r="3.6"/>
+<circle class="dot" cx="0" cy="180" r="3.6"/>
+<circle class="dot" cx="170" cy="180" r="3.6"/>
+<text class="net" x="108.02" y="281" text-anchor="middle">NOT</text>
+<text class="net" x="197.02" y="171" text-anchor="middle">OUT</text>
 <text class="net" x="10" y="407" text-anchor="start">A</text>
-<text class="net" x="10" y="563" text-anchor="start">B</text>
+<text class="net" x="38.34" y="351" text-anchor="middle">B</text>
 </svg>

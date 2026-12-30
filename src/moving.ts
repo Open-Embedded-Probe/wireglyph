@@ -119,7 +119,16 @@ export function momentOf(doc: Doc, l: Layout, run: Run, t: number, values: Reado
   const paths: string[] = [], live: string[] = [], along = new Map<string, [number, number][]>(), faint = new Map<string, number>();
   // what is on the line of a branch comes down to it, or goes up from it, where that leaves the line of its net
   const branches = new Map(l.offs.map((o) => [o, [] as [number, number][]]));
+  // on a line that was led round afterwards, what comes in at each end of something goes the way the line does
+  const led = new Map(l.joined.map((net) => [net, { ends: [] as { x: number; y: number; i: number }[], least: Infinity }]));
   const into = (net: string, x: number, i: number, id: string, y?: number) => {
+    const by = led.get(net);
+    if (by) {
+      const ref = id.split("/")[0]!, away = (t: Layout["terminals"][number]) => Math.abs(t.x - x) + (y === undefined ? 0 : Math.abs(t.y - y));
+      const at = l.terminals.filter((t) => t.net === net && t.ref === ref).sort((a, b) => away(a) - away(b))[0];
+      if (at) { by.ends.push({ x: at.x, y: at.y, i }); by.least = Math.min(by.least, quiet(id)); }
+      return;
+    }
     if (!l.rails.has(net) || l.webs.includes(net)) return;
     const off = l.offs.find((o) => o.net === net && o.to === y);
     if (off) branches.get(off)!.push([x, i]); else along.set(net, [...(along.get(net) ?? []), [x, i]]);
@@ -142,6 +151,7 @@ export function momentOf(doc: Doc, l: Layout, run: Run, t: number, values: Reado
       for (const { k, at: corners } of p.leads ?? []) {
         const { i, id, on } = at(k), side = sides.find((s) => s.k === k)!, end = corners.at(-1)!;
         if (side.as === "join" || side.as === "loop") into(p.el.nets[side.as === "loop" ? 1 : 0], end[0], -i, id, p.y);
+        else if (led.has(side.net)) into(side.net, end[0], -i, id, end[1]);
         if (on && side.as !== "back") paths.push(flow("M" + corners.map((c) => c.join(" ")).join("L")));
       }
       continue;
@@ -181,6 +191,7 @@ export function momentOf(doc: Doc, l: Layout, run: Run, t: number, values: Reado
     if (p.el.kind === "VR") { // what comes in at one end goes out at the other, but for what leaves by the wiper
       const [w, turn] = [`${p.el.ref}/W`, p.flip ? -1 : 1], i = amps(p.el.ref) * turn, out = amps(w), [top, low] = p.flip ? [i + out, i] : [i, i - out];
       into(p.el.nets[1], p.x + 30, out, w);
+      for (const [k, i] of [[0, -amps(p.el.ref)], [2, amps(p.el.ref) - out]] as const) if (led.has(p.el.nets[k]!)) into(p.el.nets[k]!, p.x, i, p.el.ref, p.y + ((k === 0) === !p.flip ? -30 : 30));
       if (flows(top, p.el.ref)) paths.push(flow(`M${p.x} ${p.span[0]}V${p.y}`));
       if (flows(low, p.el.ref)) paths.push(flow(`M${p.x} ${p.y}V${p.span[1]}`), head(p.x, p.arrow, 0, Math.sign(low)));
       if (flows(out, w)) paths.push(flow(`M${p.x} ${p.y}H${p.x + 30}`));
@@ -264,7 +275,7 @@ export function momentOf(doc: Doc, l: Layout, run: Run, t: number, values: Reado
     if (Math.abs(all) > faint.get(o.net)!) paths.push(flow(`M${o.x} ${o.y}V${o.to}`));
     lineOf(o.net, [[o.x, -all], ...own], o.to);
   }
-  for (const net of l.webs) {
+  for (const net of l.webs) if (!led.has(net)) {
     const near = doc.elements.flatMap((e) => (e.nets.includes(net) ? [quiet(e.ref)] : []));
     const ends = l.terminals.flatMap((t) => { // what comes into the net, and where
       if (t.net !== net) return [];
@@ -273,6 +284,11 @@ export function momentOf(doc: Doc, l: Layout, run: Run, t: number, values: Reado
       return e ? [{ x: t.x, y: t.y, i: (e.nets[0] === net ? -1 : 1) * amps(e.ref) }] : pin?.kind === "output" || pin?.kind === "open-drain" ? [{ x: t.x, y: t.y, i: amps(t.ref) }] : [];
     });
     for (const s of spread(l.wires.filter((w) => w.net === net), ends)) if (!s.of && Math.abs(s.i) > Math.min(...near)) paths.push(flow(`M${s.x1} ${s.y1}${s.y1 === s.y2 ? `H${s.x2}` : `V${s.y2}`}`));
+  }
+  for (const [net, { ends, least }] of led) {
+    const port = l.ports.find((p) => p.net === net);
+    if (port && run.drives.has(net)) ends.push({ x: port.x, y: port.y, i: -ends.reduce((s, e) => s + e.i, 0) });
+    for (const s of spread(l.wires.filter((w) => w.net === net), ends)) if (Math.abs(s.i) > least) paths.push(flow(`M${s.x1} ${s.y1}${s.y1 === s.y2 ? `H${s.x2}` : `V${s.y2}`}`));
   }
   for (const [net, all] of along) {
     const port = l.ports.find((p) => p.net === net);
@@ -337,9 +353,9 @@ export function axisOf(doc: Doc, k: number, W: number): Axis {
   return { ticks: all, name };
 }
 
-/** The waves in a width W, with those of `first` behind them where that is another run. */
-export function wavesOf(doc: Doc, l: Layout, run: Run, first: Run, t: number, { a, b }: Window, W: number, tabs = false, axis?: Axis): { inner: string; height: number } {
-  const L = wordsOf(doc), same = run === first, timeUnit = timeUnitOf(endOf(doc));
+/** The waves in a width W, with those of `first` behind them where that is another run, and what there is at the time `when`, if any. */
+export function wavesOf(doc: Doc, l: Layout, run: Run, first: Run, when: number | null, { a, b }: Window, W: number, tabs = false, axis?: Axis): { inner: string; height: number } {
+  const L = wordsOf(doc), same = run === first, timeUnit = timeUnitOf(endOf(doc)), t = when ?? a;
   const asked = doc.show.waves.map((w) => w.name).filter((n) => !doc.pins.some((p) => pinId(p) === n && p.kind !== "output")), readers = axis ? [] : readersOf(doc);
   const names = asked.length ? asked : [...new Set(doc.elements.flatMap((e) => e.nets).filter((n) => n !== GND && !doc.power.has(n) && !n.startsWith("_") && !isSwung(doc, n)))];
   const X1 = W - 12, X = (s: number) => X0 + ((X1 - X0) * (s - a)) / (b - a), out: string[] = [], dots: string[] = [];
@@ -431,7 +447,7 @@ export function wavesOf(doc: Doc, l: Layout, run: Run, first: Run, t: number, { 
     ticks.push(`<text class="lane t" x="${(X0 + X1) / 2}" y="${y + 12}" text-anchor="middle">${esc(axis.name)}</text>`);
   } else for (let k = Math.ceil(a / step - 1e-6); k * step <= b * 1.000001; k++) { const x = X(k * step), last = (k + 1) * step > b * 1.000001; ticks.push(`<path class="grid" d="M${x} ${top}V${y - 6}"/>`, tick(last ? Math.min(x + 14, W) : x, y + 10, tidy(k * step * timeUnit.by) + (last ? " " + timeUnit.name : ""), last && x > X1 - 30 ? "end" : "middle")); }
   const marked = named.map((p) => `<rect class="span" x="${p.x1.toFixed(1)}" y="20" width="${(p.x2 - p.x1).toFixed(1)}" height="${y - 26}"/>${p.room ? `<g class="name" data-part="${p.k}"><rect class="tab" x="${p.x.toFixed(1)}" y="0" width="${p.w.toFixed(1)}" height="20" rx="5"/><text class="named" x="${(p.x + p.w / 2).toFixed(1)}" y="14.5" text-anchor="middle">${esc(p.name)}</text></g>` : ""}`).join("");
-  return { inner: `${marked}${ticks.join("")}${out.join("")}<path class="now" d="M${nowX} ${top}V${y - (axis ? 24 : 6)}"/>${dots.join("")}`, height: y + 16 };
+  return { inner: `${marked}${ticks.join("")}${out.join("")}${when === null ? "" : `<path class="now" d="M${nowX} ${top}V${y - (axis ? 24 : 6)}"/>${dots.join("")}`}`, height: y + 16 };
 }
 
 /** Where a line goes from up to down or back, but for what cannot be seen. */

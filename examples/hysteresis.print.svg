@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1186" height="1398" viewBox="0 0 1186 1398" role="img" lang="ja">
+<svg xmlns="http://www.w3.org/2000/svg" width="1186" height="1379" viewBox="0 0 1186 1379" role="img" lang="ja">
 <title>境目でのばたつきを止める</title>
 <desc>R1 10 kΩ: SIG - IN; C1 1 µF: IN - GND; C2 22 nF まぎれ込む雑音（仮定）: NOISE - IN; VR1 10 kΩ 50 %: VDD - REF - GND; R2 10 kΩ: IN - P; R3 220 kΩ ヒステリシス: P - OUT; CMP1 3.3 V: OUT - P - REF; SENSOR.OUT (output): SIG; MOTOR.PWM (output): NOISE; MCU.D2 (input): OUT</desc>
 <style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.flow,.grid,.trace,.ghost,.dig,.now{fill:none;stroke-linejoin:round}.flow{stroke-width:4.5;stroke-linecap:round;opacity:.55}.amp,.state,.lane{font-size:13px;font-weight:650}.gate.on{stroke-width:3.4}.burst{fill-opacity:.3;stroke-width:2;stroke-linejoin:round}.warn{font-weight:650}.off{opacity:.38}.gone{opacity:.22}.tick{font-size:12px}.said{paint-order:stroke;stroke-width:4;stroke-linejoin:round}.band{opacity:.13}.trace{stroke-width:2.4}.ghost{stroke-width:1.4;stroke-dasharray:5 4}.dig{stroke-width:2.2}.lamp{stroke-width:1.5}.span{opacity:.1}.tab{opacity:.18}.named{font-size:12.5px;font-weight:650}.whole,.seen{fill-opacity:.16;stroke-width:1.2}.whole{fill:none}.now{stroke-width:1.4}.bg{fill:#ffffff}.w{stroke:#000000}.dot,.net{fill:#000000}.port{fill:#ffffff;stroke:#000000;stroke-width:1.75}.s{stroke:#000000}.si,.id{fill:#000000}.a,.env{stroke:#444444}.load{fill:#f4f4f4}.v,.n,.pin{fill:#444444}.g0{stop-color:#f4f4f4}.g1{stop-color:#444444}.flow,.now{stroke:#000000}.head,.amp,.nowdot{fill:#000000}.bad,.warn{fill:#000000}.burst{fill:#000000;stroke:#000000}.said{stroke:#ffffff}.gate,.dig,.lamp{stroke:#000000}.state,.lane.g{fill:#000000}.lane.t{fill:#000000}.trace{stroke:#000000}.span,.tab,.named,.seen{fill:#000000}.seen{stroke:#000000}.whole{stroke:#cccccc}.ghost{stroke:#444444}.grid{stroke:#cccccc}.band,.tick{fill:#444444}.w{stroke-width:1.3}.s{stroke-width:2.2}.net{font-style:italic}.burst{fill-opacity:.12}.flow{stroke:#bdbdbd;stroke-width:9;opacity:1}.now{stroke-dasharray:2 3}.trace{stroke-width:2}.dig{stroke-width:1.6}.lamp{filter:grayscale(1)}</style>
-<rect class="bg" x="0" y="0" width="1186" height="1398"/>
+<rect class="bg" x="0" y="0" width="1186" height="1379"/>
 <g transform="translate(198 -82)">
 <linearGradient id="SENSOR-fill" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="SENSOR-line" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M-170 110H-8A8 8 0 0 1 0 118V242A8 8 0 0 1 -8 250H-170" fill="url(#SENSOR-fill)" stroke="url(#SENSOR-line)" stroke-width="1.5"/>
 <linearGradient id="MOTOR-fill" gradientUnits="userSpaceOnUse" x1="770" y1="0" x2="680" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="MOTOR-line" gradientUnits="userSpaceOnUse" x1="770" y1="0" x2="680" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M770 110H608A8 8 0 0 0 600 118V242A8 8 0 0 0 608 250H770" fill="url(#MOTOR-fill)" stroke="url(#MOTOR-line)" stroke-width="1.5"/>
@@ -80,7 +80,7 @@
   <path class="w" d="M660 300H690"/>
 </g>
 <g id="net-REF"><title>REF</title>
-  <path class="w" d="M600 422H586M586 422V446M30 590H110"/>
+  <path class="w" d="M600 422H586M586 422V446M30 590H110M586 446V590M586 590H110"/>
 </g>
 <g id="net-VDD"><title>VDD</title>
   <path class="w" d="M0 460V560"/>
@@ -125,12 +125,9 @@
 <circle class="dot" cx="240" cy="180" r="3.6"/>
 <circle class="dot" cx="570" cy="410" r="3.6"/>
 <circle class="dot" cx="690" cy="410" r="3.6"/>
-<circle class="port" cx="586" cy="446" r="4"/>
-<circle class="port" cx="110" cy="590" r="4"/>
 <text class="net" x="45" y="171" text-anchor="middle">SIG</text>
 <text class="net" x="295" y="171" text-anchor="middle">IN</text>
 <text class="net" x="540" y="171" text-anchor="middle">NOISE</text>
-<text class="net" x="586" y="465" text-anchor="middle">REF</text>
 <text class="net" x="539.56" y="401" text-anchor="middle">P</text>
 <text class="net" x="725" y="401" text-anchor="middle">OUT</text>
 <text class="net" x="70" y="581" text-anchor="middle">REF</text>
@@ -141,7 +138,6 @@
 <text class="amp" x="45" y="195" text-anchor="middle">3.29 V</text>
 <text class="amp" x="295" y="195" text-anchor="middle">1.62 V</text>
 <text class="amp" x="540" y="195" text-anchor="middle">0.00 V</text>
-<text class="amp" x="586" y="482" text-anchor="middle">1.65 V</text>
 <text class="amp" x="539.56" y="425" text-anchor="middle">1.55 V</text>
 <text class="amp" x="725" y="425" text-anchor="middle">0.00 V</text>
 <text class="amp" x="70" y="605" text-anchor="middle">1.65 V</text>
@@ -157,7 +153,6 @@
 <path class="grid" d="M24 1277H1162"/><text class="v" x="711.6" y="1295">1 回</text><text class="id" x="901.36" y="1295">○ 1 回</text>
 <text class="n" x="24" y="1295">MCU.D2 が Low と読まれた回数</text>
 <text class="n" x="24" y="1322">灰色の帯（電源の 30〜70 %）は、High とも Low とも決まらない範囲です。入力の読みは、この中では前のまま変わりません。</text>
-<text class="n" x="24" y="1341">同じ名前の線（REF）は、離れて描いてあってもつながっています。</text>
-<text class="n" x="24" y="1360">仮定: SENSOR.OUT の出力は 50 Ω, High 3.3 V。MOTOR.PWM の出力は 50 Ω, High 3.3 V。入力に流れる電流は 0。オペアンプと比較器の入力に電流は流れず、オペアンプが 1 倍で追いつけるのは 1</text>
-<text class="n" x="24" y="1379">MHz まで。</text>
+<text class="n" x="24" y="1341">仮定: SENSOR.OUT の出力は 50 Ω, High 3.3 V。MOTOR.PWM の出力は 50 Ω, High 3.3 V。入力に流れる電流は 0。オペアンプと比較器の入力に電流は流れず、オペアンプが 1 倍で追いつけるのは 1</text>
+<text class="n" x="24" y="1360">MHz まで。</text>
 </svg>

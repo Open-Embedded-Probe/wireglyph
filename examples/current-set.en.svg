@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="640" height="979" viewBox="0 0 640 979" role="img" lang="en">
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="960" viewBox="0 0 640 960" role="img" lang="en">
 <title>Setting the current of an LED with a knob</title>
 <desc>R1 390 kΩ: VDD - TOP; VR1 100 kΩ 50 %: TOP - SET - GND; OP1 5 V: B - SET - S; Q1 hFE 200: C - B - S; R2 47 Ω: S - GND; LED1 Vf 2 V (20 mA) max 30 mA: VDD - C</desc>
 <style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.flow,.grid,.trace,.ghost,.dig,.now{fill:none;stroke-linejoin:round}.flow{stroke-width:4.5;stroke-linecap:round;opacity:.55}.amp,.state,.lane{font-size:13px;font-weight:650}.gate.on{stroke-width:3.4}.burst{fill-opacity:.3;stroke-width:2;stroke-linejoin:round}.warn{font-weight:650}.off{opacity:.38}.gone{opacity:.22}.tick{font-size:12px}.said{paint-order:stroke;stroke-width:4;stroke-linejoin:round}.band{opacity:.13}.trace{stroke-width:2.4}.ghost{stroke-width:1.4;stroke-dasharray:5 4}.dig{stroke-width:2.2}.lamp{stroke-width:1.5}.span{opacity:.1}.tab{opacity:.18}.named{font-size:12.5px;font-weight:650}.whole,.seen{fill-opacity:.16;stroke-width:1.2}.whole{fill:none}.now{stroke-width:1.4}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env{stroke:#6a7280}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}.flow,.now{stroke:#b45309}.head,.amp,.nowdot{fill:#b45309}.bad,.warn{fill:#c81e1e}.burst{fill:#c81e1e;stroke:#c81e1e}.said{stroke:#fbfbfc}.gate,.dig,.lamp{stroke:#4f46e5}.state,.lane.g{fill:#4f46e5}.lane.t{fill:#0f766e}.trace{stroke:#0f766e}.span,.tab,.named,.seen{fill:#0f766e}.seen{stroke:#0f766e}.whole{stroke:#dce0e6}.ghost{stroke:#6a7280}.grid{stroke:#dce0e6}.band,.tick{fill:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env{stroke:#93a0b3}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}.flow,.now{stroke:#fbbf24}.head,.amp,.nowdot{fill:#fbbf24}.bad,.warn{fill:#f87171}.burst{fill:#f87171;stroke:#f87171}.said{stroke:#12161f}.gate,.dig,.lamp{stroke:#a5b4fc}.state,.lane.g{fill:#a5b4fc}.lane.t{fill:#5eead4}.trace{stroke:#5eead4}.span,.tab,.named,.seen{fill:#5eead4}.seen{stroke:#5eead4}.whole{stroke:#2c3442}.ghost{stroke:#93a0b3}.grid{stroke:#2c3442}.band,.tick{fill:#93a0b3}}</style>
-<rect class="bg" x="0" y="0" width="640" height="979"/>
+<rect class="bg" x="0" y="0" width="640" height="960"/>
 <g transform="translate(151.5 70)">
 <path class="flow" d="M0 130V180"/>
 <path class="flow" d="M0 180V270"/>
@@ -12,6 +12,9 @@
 <path class="flow" d="M360 110V162L348 173V187L360 198V270"/>
 <path class="flow" d="M360 -20V110"/>
 <path class="flow" d="M360 270V360"/>
+<path class="flow" d="M360 210V230"/>
+<path class="flow" d="M360 285V270"/>
+<path class="flow" d="M360 270V230"/>
 <path class="flow" d="M180 180H330"/>
 <path class="head" d="M7 254L-7 254L0 265Z"/>
 <path class="head" d="M7 29L-7 29L0 40Z"/>
@@ -32,7 +35,7 @@
   <path class="w" d="M360 345V360"/>
 </g>
 <g id="net-S"><title>S</title>
-  <path class="w" d="M120 192H106M106 192V216M360 210V270"/>
+  <path class="w" d="M120 192H106M106 192V216M360 210V270M106 216V230M106 230H360"/>
   <path class="w" d="M360 270V285"/>
 </g>
 <g id="net-SET"><title>SET</title>
@@ -81,11 +84,10 @@
   <text class="id" x="380" y="311" text-anchor="start">R2</text>
   <text class="v" x="380" y="330" text-anchor="start">47 Ω</text>
 </g>
-<circle class="port" cx="106" cy="216" r="4"/>
+<circle class="dot" cx="360" cy="230" r="3.6"/>
 <text class="net" x="10" y="135" text-anchor="start">TOP</text>
-<text class="net" x="106" y="235" text-anchor="middle">S</text>
+<text class="net" x="234.44" y="221" text-anchor="middle">S</text>
 <text class="net" x="75" y="171" text-anchor="middle">SET</text>
-<text class="net" x="372" y="275" text-anchor="start">S</text>
 <text class="net" x="372" y="126" text-anchor="start">C</text>
 <text class="net" x="255" y="171" text-anchor="middle">B</text>
 <text class="amp" x="-18" y="214" text-anchor="end">0.01 mA</text>
@@ -94,9 +96,8 @@
 <text class="amp" x="380" y="50" text-anchor="start">10.8 mA</text>
 <text class="amp" x="342" y="320" text-anchor="end">10.9 mA</text>
 <text class="amp" x="43.04" y="135" text-anchor="start">1.02 V</text>
-<text class="amp" x="106" y="252" text-anchor="middle">0.51 V</text>
+<text class="amp" x="234.44" y="245" text-anchor="middle">0.51 V</text>
 <text class="amp" x="75" y="195" text-anchor="middle">0.51 V</text>
-<text class="amp" x="387.68" y="275" text-anchor="start">0.51 V</text>
 <text class="amp" x="372" y="143" text-anchor="start">3.03 V</text>
 <text class="amp" x="255" y="195" text-anchor="middle">1.23 V</text>
 </g>
@@ -105,8 +106,7 @@
 </g>
 <path class="grid" d="M24 858H616"/><text class="v" x="384" y="876">10.8 mA</text><text class="id" x="486.4" y="876">○ within 20 mA</text>
 <text class="n" x="24" y="876">LED1, current</text>
-<text class="n" x="24" y="903">Lines of the same name (S) are joined, however far apart they are drawn.</text>
-<text class="n" x="24" y="922">Assumed: Vf of an LED is its voltage at 20 mA; the transistor carries hFE times its</text>
-<text class="n" x="24" y="941">base current and gives way over 40 V; the inputs of op-amps and comparators draw no</text>
-<text class="n" x="24" y="960">current, and an op-amp follows up to 1 MHz where it does not amplify.</text>
+<text class="n" x="24" y="903">Assumed: Vf of an LED is its voltage at 20 mA; the transistor carries hFE times its</text>
+<text class="n" x="24" y="922">base current and gives way over 40 V; the inputs of op-amps and comparators draw no</text>
+<text class="n" x="24" y="941">current, and an op-amp follows up to 1 MHz where it does not amplify.</text>
 </svg>

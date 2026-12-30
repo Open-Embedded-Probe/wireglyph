@@ -19,6 +19,7 @@
   "copied": "コピーしました",
   "index": "回路の一覧",
   "copyPicture": "回路図をコピー",
+  "copyWaves": "グラフをコピー",
   "savePicture": "SVG で保存",
   "zoomIn": "拡大",
   "zoomOut": "縮小",

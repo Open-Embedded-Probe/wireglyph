@@ -35,7 +35,7 @@ A page is one file that needs nothing else, not even a network. Beside the name 
 
 On a page the reader can choose the symbols, the style (light, dark, or grayscale for print) and the language. What is chosen stays in the browser (`localStorage`) and holds for the other pages of the same site.
 
-“Copy the schematic” under the picture copies the schematic alone, without currents and voltages, as an image (PNG). It has the values set with the sliders and the symbols chosen. Its background is white if the style is “Auto” or “Light”. “Save as SVG” makes a file of the same picture.
+“Copy the schematic” under the picture copies the schematic alone, without currents and voltages, as an image (PNG). It has the values set with the sliders and the symbols chosen. Its background is white if the style is “Auto” or “Light”. “Save as SVG” makes a file of the same picture. The same buttons under the graph take the waves alone, for the part of the time that is seen, without the line of the time and the values there.
 
 For a sheet to print, use `--still --theme print`. A circuit without a `@drive` section, which says what moves, has curves in place of waves: how the voltages go with the value of a slider. On a page with more than one slider, the one the curves go along is chosen right above them.
 
@@ -652,7 +652,7 @@ The bytes that these send stand in frames over the wave of their line. They are 
   R1.label shift 0,1 # moves only the words
 ```
 
-Everything is placed for you. Where a line parts, the way that goes on longest runs straight to the right and the others go down to lines of their own. Where no line can be drawn from one place to another, as in a ring or to a gate that is on another end of its own part, both ends carry the name of the net: lines of the same name are joined, and a page that moves says so. `@layout` is for the odd spot you want to change. Where something cannot be moved, a warning says so and the line is passed over.
+Everything is placed for you. Where a line parts, the way that goes on longest runs straight to the right and the others go down to lines of their own. What does not fit into these rows, as in a ring or a line back from an output, is joined by a line round what is there. Only where there is no way for one, or it would have to go across more than three others, do both ends carry the name of the net instead: lines of the same name are joined, and a page that moves says so. `@layout` is for the odd spot you want to change. Where something cannot be moved, a warning says so and the line is passed over.
 
 ## Other languages: `@text`
 

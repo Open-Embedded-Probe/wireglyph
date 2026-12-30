@@ -1,14 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="674" height="517" viewBox="-58 41 674 517" role="img" lang="ja">
+<svg xmlns="http://www.w3.org/2000/svg" width="674" height="496" viewBox="-58 62 674 496" role="img" lang="ja">
 <title>高すぎる電圧から守って切り離す</title>
 <desc>V1 5 V つないだ電源: IN - GND; M1 Vth 1.5 V 50 mΩ: OUT - G - IN; R1 100 kΩ: G - GND; Q1: G - B - IN; R2 10 kΩ: IN - B; R3 1 kΩ: B - Z; D1 Vz 5.6 V: GND - Z; LOAD1 100 mA (5 V) 最大 6 V: OUT - GND</desc>
 <style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env{stroke:#6a7280}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env{stroke:#93a0b3}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
-<rect class="bg" x="-58" y="41" width="674" height="517"/>
+<rect class="bg" x="-58" y="62" width="674" height="496"/>
 <g id="net-G"><title>G</title>
   <path class="w" d="M250 250V210M250 250H340M340 320H420M340 250V320"/>
   <path class="w" d="M250 250V285"/>
 </g>
 <g id="net-IN"><title>IN</title>
-  <path class="w" d="M250 150V90M250 90H330M450 290V230M450 230H530"/>
+  <path class="w" d="M250 150V90M250 90H330M450 290V230M330 90H450M450 90V230M250 140H-30M-30 140V270M-30 270H0"/>
   <path class="w" d="M0 255V270"/>
   <path class="w" d="M0 270V285"/>
 </g>
@@ -79,13 +79,11 @@
 </g>
 <circle class="dot" cx="250" cy="250" r="3.6"/>
 <circle class="dot" cx="130" cy="180" r="3.6"/>
-<circle class="port" cx="330" cy="90" r="4"/>
-<circle class="port" cx="530" cy="230" r="4"/>
-<text class="net" x="290" y="81" text-anchor="middle">IN</text>
+<circle class="dot" cx="250" cy="140" r="3.6"/>
+<circle class="dot" cx="0" cy="270" r="3.6"/>
 <text class="net" x="295" y="241" text-anchor="middle">G</text>
 <text class="net" x="10" y="275" text-anchor="start">IN</text>
 <text class="net" x="140" y="275" text-anchor="start">Z</text>
 <text class="net" x="65" y="171" text-anchor="middle">B</text>
-<text class="net" x="490" y="221" text-anchor="middle">IN</text>
 <text class="net" x="462" y="406" text-anchor="start">OUT</text>
 </svg>

@@ -1,13 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="903" height="974" viewBox="0 0 903 974" role="img" lang="en">
+<svg xmlns="http://www.w3.org/2000/svg" width="903" height="934" viewBox="0 0 903 934" role="img" lang="en">
 <title>Cutting off a voltage that is too high</title>
 <desc>V1 5 V what is plugged in: IN - GND; M1 Vth 1.5 V 50 mΩ: OUT - G - IN; R1 100 kΩ: G - GND; Q1: G - B - IN; R2 10 kΩ: IN - B; R3 1 kΩ: B - Z; D1 Vz 5.6 V: GND - Z; LOAD1 100 mA (5 V) max 6 V: OUT - GND</desc>
 <style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.flow,.grid,.trace,.ghost,.dig,.now{fill:none;stroke-linejoin:round}.flow{stroke-width:4.5;stroke-linecap:round;opacity:.55}.amp,.state,.lane{font-size:13px;font-weight:650}.gate.on{stroke-width:3.4}.burst{fill-opacity:.3;stroke-width:2;stroke-linejoin:round}.warn{font-weight:650}.off{opacity:.38}.gone{opacity:.22}.tick{font-size:12px}.said{paint-order:stroke;stroke-width:4;stroke-linejoin:round}.band{opacity:.13}.trace{stroke-width:2.4}.ghost{stroke-width:1.4;stroke-dasharray:5 4}.dig{stroke-width:2.2}.lamp{stroke-width:1.5}.span{opacity:.1}.tab{opacity:.18}.named{font-size:12.5px;font-weight:650}.whole,.seen{fill-opacity:.16;stroke-width:1.2}.whole{fill:none}.now{stroke-width:1.4}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env{stroke:#6a7280}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}.flow,.now{stroke:#b45309}.head,.amp,.nowdot{fill:#b45309}.bad,.warn{fill:#c81e1e}.burst{fill:#c81e1e;stroke:#c81e1e}.said{stroke:#fbfbfc}.gate,.dig,.lamp{stroke:#4f46e5}.state,.lane.g{fill:#4f46e5}.lane.t{fill:#0f766e}.trace{stroke:#0f766e}.span,.tab,.named,.seen{fill:#0f766e}.seen{stroke:#0f766e}.whole{stroke:#dce0e6}.ghost{stroke:#6a7280}.grid{stroke:#dce0e6}.band,.tick{fill:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env{stroke:#93a0b3}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}.flow,.now{stroke:#fbbf24}.head,.amp,.nowdot{fill:#fbbf24}.bad,.warn{fill:#f87171}.burst{fill:#f87171;stroke:#f87171}.said{stroke:#12161f}.gate,.dig,.lamp{stroke:#a5b4fc}.state,.lane.g{fill:#a5b4fc}.lane.t{fill:#5eead4}.trace{stroke:#5eead4}.span,.tab,.named,.seen{fill:#5eead4}.seen{stroke:#5eead4}.whole{stroke:#2c3442}.ghost{stroke:#93a0b3}.grid{stroke:#2c3442}.band,.tick{fill:#93a0b3}}</style>
-<rect class="bg" x="0" y="0" width="903" height="974"/>
-<g transform="translate(107 -41)">
+<rect class="bg" x="0" y="0" width="903" height="934"/>
+<g transform="translate(107 -62)">
 <path class="flow" d="M0 270V360"/>
 <path class="flow" d="M630 390V331H620V309H630V230"/>
 <path class="flow" d="M630 390V520"/>
-<path class="flow" d="M630 230H710"/>
+<path class="flow" d="M630 290V230"/>
+<path class="flow" d="M630 230V90"/>
+<path class="flow" d="M630 90H500"/>
+<path class="flow" d="M500 90H420"/>
+<path class="flow" d="M420 90V140"/>
+<path class="flow" d="M0 285V270"/>
+<path class="flow" d="M0 270H70"/>
+<path class="flow" d="M70 270V140"/>
+<path class="flow" d="M70 140H420"/>
 <path class="head" d="M-7 352L7 352L0 341Z"/>
 <path class="head" d="M637 244L623 244L630 255Z"/>
 <path class="head" d="M637 504L623 504L630 515Z"/>
@@ -16,7 +24,7 @@
   <path class="w" d="M420 250V285"/>
 </g>
 <g id="net-IN"><title>IN</title>
-  <path class="w" d="M420 150V90M420 90H500M630 290V230M630 230H710"/>
+  <path class="w" d="M420 150V90M420 90H500M630 290V230M500 90H630M630 90V230M420 140H70M70 140V270M70 270H0"/>
   <path class="w" d="M0 255V270"/>
   <path class="w" d="M0 270V285"/>
 </g>
@@ -87,14 +95,12 @@
 </g>
 <circle class="dot" cx="420" cy="250" r="3.6"/>
 <circle class="dot" cx="240" cy="180" r="3.6"/>
-<circle class="port" cx="500" cy="90" r="4"/>
-<circle class="port" cx="710" cy="230" r="4"/>
-<text class="net" x="460" y="81" text-anchor="middle">IN</text>
+<circle class="dot" cx="420" cy="140" r="3.6"/>
+<circle class="dot" cx="0" cy="270" r="3.6"/>
 <text class="net" x="470" y="241" text-anchor="middle">G</text>
-<text class="net" x="10" y="275" text-anchor="start">IN</text>
+<text class="net" x="243.44" y="131" text-anchor="middle">IN</text>
 <text class="net" x="250" y="275" text-anchor="start">Z</text>
 <text class="net" x="120" y="171" text-anchor="middle">B</text>
-<text class="net" x="670" y="221" text-anchor="middle">IN</text>
 <text class="net" x="642" y="406" text-anchor="start">OUT</text>
 <text class="state" x="436" y="214" text-anchor="start">off</text>
 <text class="amp" x="402" y="320" text-anchor="end">about 0 mA</text>
@@ -104,21 +110,18 @@
 <text class="amp" x="222" y="320" text-anchor="end">about 0 mA</text>
 <text class="state" x="646" y="354" text-anchor="start">on</text>
 <text class="amp" x="600" y="460" text-anchor="end">99.9 mA</text>
-<text class="amp" x="460" y="105" text-anchor="middle">5.00 V</text>
 <text class="amp" x="470" y="265" text-anchor="middle">0.00 V</text>
-<text class="amp" x="30.3" y="275" text-anchor="start">5.00 V</text>
+<text class="amp" x="243.44" y="155" text-anchor="middle">5.00 V</text>
 <text class="amp" x="265.68" y="275" text-anchor="start">4.93 V</text>
 <text class="amp" x="120" y="195" text-anchor="middle">4.94 V</text>
-<text class="amp" x="670" y="245" text-anchor="middle">5.00 V</text>
 <text class="amp" x="675.04" y="406" text-anchor="start">5.00 V</text>
 </g>
-<g transform="translate(0 515)">
+<g transform="translate(0 494)">
 <path class="grid" d="M54.0 22V288"/><text class="tick" x="54" y="304" text-anchor="middle">0 V</text><path class="grid" d="M164.0 22V288"/><text class="tick" x="164" y="304" text-anchor="middle">2 V</text><path class="grid" d="M274.0 22V288"/><text class="tick" x="274" y="304" text-anchor="middle">4 V</text><path class="grid" d="M384.0 22V288"/><text class="tick" x="384" y="304" text-anchor="middle">6 V</text><path class="grid" d="M494.0 22V288"/><text class="tick" x="494" y="304" text-anchor="middle">8 V</text><path class="grid" d="M604.0 22V288"/><text class="tick" x="604" y="304" text-anchor="middle">10 V</text><path class="grid" d="M714.0 22V288"/><text class="tick" x="714" y="304" text-anchor="middle">12 V</text><path class="grid" d="M824.0 22V288"/><text class="tick" x="824" y="304" text-anchor="middle">14 V</text><text class="lane t" x="466.5" y="324" text-anchor="middle">V1 what is plugged in</text><text class="lane t" x="54" y="18">OUT to GND, voltage</text><path class="grid" d="M54 136H879"/><text class="tick" x="48" y="140" text-anchor="end">0 V</text><path class="grid" d="M54 36.000000000000014H879"/><text class="tick" x="48" y="40.000000000000014" text-anchor="end">5.62 V</text><path class="trace" d="M54 136.00L64.31 136.00L74.63 136.00L84.94 136.00L95.25 136.00L105.56 136.00L115.88 136.00L126.19 136.00L136.50 132.59L146.81 106.32L157.13 102.83L167.44 99.45L177.75 96.09L188.06 92.74L198.38 89.39L208.69 86.05L219.00 82.71L229.31 79.37L239.63 76.03L249.94 72.70L260.25 69.36L270.56 66.02L280.88 62.69L291.19 59.35L301.50 56.01L311.81 52.68L322.13 49.34L332.44 46.01L342.75 42.67L353.06 39.34L363.38 36.00L373.69 136.00L384.00 136.00L394.31 136.00L404.63 136.00L414.94 136.00L425.25 136.00L435.56 136.00L445.88 136.00L456.19 136.00L466.50 136.00L476.81 136.00L487.13 136.00L497.44 136.00L507.75 136.00L518.06 136.00L528.38 136.00L538.69 136.00L549.00 136.00L559.31 136.00L569.63 136.00L579.94 136.00L590.25 136.00L600.56 136.00L610.88 136.00L621.19 136.00L631.50 136.00L641.81 136.00L652.13 136.00L662.44 136.00L672.75 136.00L683.06 136.00L693.38 136.00L703.69 136.00L714.00 136.00L724.31 136.00L734.63 136.00L744.94 136.00L755.25 136.00L765.56 136.00L775.88 136.00L786.19 136.00L796.50 136.00L806.81 136.00L817.13 136.00L827.44 136.00L837.75 136.00L848.06 136.00L858.38 136.00L868.69 136.00L879 136.00"/><text class="lane t" x="54" y="162">IN to GND, voltage</text><path class="grid" d="M54 280H879"/><text class="tick" x="48" y="284" text-anchor="end">0 V</text><path class="grid" d="M54 180H879"/><text class="tick" x="48" y="184" text-anchor="end">15 V</text><path class="trace" d="M54 280.00L64.31 278.75L74.63 277.50L84.94 276.25L95.25 275.00L105.56 273.75L115.88 272.50L126.19 271.25L136.50 270.00L146.81 268.75L157.13 267.50L167.44 266.25L177.75 265.00L188.06 263.75L198.38 262.50L208.69 261.25L219.00 260.00L229.31 258.75L239.63 257.50L249.94 256.25L260.25 255.00L270.56 253.76L280.88 252.51L291.19 251.26L301.50 250.01L311.81 248.76L322.13 247.51L332.44 246.26L342.75 245.01L353.06 243.76L363.38 242.51L373.69 241.25L384.00 240.00L394.31 238.75L404.63 237.50L414.94 236.25L425.25 235.00L435.56 233.75L445.88 232.50L456.19 231.25L466.50 230.00L476.81 228.75L487.13 227.50L497.44 226.25L507.75 225.00L518.06 223.75L528.38 222.50L538.69 221.25L549.00 220.00L559.31 218.75L569.63 217.50L579.94 216.25L590.25 215.00L600.56 213.75L610.88 212.50L621.19 211.25L631.50 210.00L641.81 208.75L652.13 207.50L662.44 206.25L672.75 205.00L683.06 203.75L693.38 202.50L703.69 201.25L714.00 200.00L724.31 198.75L734.63 197.50L744.94 196.25L755.25 195.00L765.56 193.75L775.88 192.50L786.19 191.25L796.50 190.00L806.81 188.75L817.13 187.50L827.44 186.25L837.75 185.00L848.06 183.75L858.38 182.50L868.69 181.25L879 180.00"/><path class="now" d="M329 22V288"/><circle class="nowdot" cx="329" cy="47.11843200784776" r="4.5"/><text class="amp said" x="338" y="67.11843200784776" text-anchor="start">5.00 V</text><circle class="nowdot" cx="329" cy="246.67313443747338" r="4.5"/><text class="amp said" x="320" y="236.67313443747338" text-anchor="end">5.00 V</text>
 </g>
-<path class="grid" d="M24 853H879"/><text class="v" x="541.8" y="871">5 V</text><text class="id" x="686.28" y="871">○ within 6 V</text>
-<text class="n" x="24" y="871">OUT to GND, voltage</text>
-<text class="n" x="24" y="898">Lines of the same name (IN) are joined, however far apart they are drawn.</text>
-<text class="n" x="24" y="917">Assumed: Vz of a Zener diode is its voltage at 5 mA backwards; a load is a resistance that takes its current at its voltage;</text>
-<text class="n" x="24" y="936">the transistor carries hFE times its base current and gives way over 40 V; a MOSFET has its resistance (100 mΩ if not</text>
-<text class="n" x="24" y="955">given) with its gate 2 V over the threshold, its gate draws no current, and it gives way over 40 V.</text>
+<path class="grid" d="M24 832H879"/><text class="v" x="541.8" y="850">5 V</text><text class="id" x="686.28" y="850">○ within 6 V</text>
+<text class="n" x="24" y="850">OUT to GND, voltage</text>
+<text class="n" x="24" y="877">Assumed: Vz of a Zener diode is its voltage at 5 mA backwards; a load is a resistance that takes its current at its voltage;</text>
+<text class="n" x="24" y="896">the transistor carries hFE times its base current and gives way over 40 V; a MOSFET has its resistance (100 mΩ if not</text>
+<text class="n" x="24" y="915">given) with its gate 2 V over the threshold, its gate draws no current, and it gives way over 40 V.</text>
 </svg>

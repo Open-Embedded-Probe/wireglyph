@@ -23,7 +23,7 @@
   <path class="w" d="M150 50V85"/>
 </g>
 <g id="net-SAFE"><title>SAFE</title>
-  <path class="w" d="M0 180H150M80 442H66M66 442V466"/>
+  <path class="w" d="M0 180H150M80 442H66M66 442V450M10 180V450M10 450H66"/>
   <path class="w" d="M150 145V180"/>
   <path class="w" d="M150 180V195"/>
 </g>
@@ -78,9 +78,8 @@
   <text class="n" x="302" y="319" text-anchor="start">ヒーター</text>
 </g>
 <circle class="dot" cx="150" cy="180" r="3.6"/>
-<circle class="port" cx="66" cy="466" r="4"/>
-<text class="net" x="75" y="171" text-anchor="middle">SAFE</text>
-<text class="net" x="66" y="485" text-anchor="middle">SAFE</text>
+<circle class="dot" cx="10" cy="180" r="3.6"/>
+<text class="net" x="76.36" y="171" text-anchor="middle">SAFE</text>
 <text class="net" x="37.06" y="421" text-anchor="middle">PWM</text>
 <text class="net" x="282" y="376" text-anchor="start">D</text>
 <text class="net" x="190" y="421" text-anchor="middle">G</text>

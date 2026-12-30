@@ -1,13 +1,23 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="843" height="974" viewBox="0 0 843 974" role="img" lang="ja">
+<svg xmlns="http://www.w3.org/2000/svg" width="843" height="934" viewBox="0 0 843 934" role="img" lang="ja">
 <title>高すぎる電圧から守って切り離す</title>
 <desc>V1 5 V つないだ電源: IN - GND; M1 Vth 1.5 V 50 mΩ: OUT - G - IN; R1 100 kΩ: G - GND; Q1: G - B - IN; R2 10 kΩ: IN - B; R3 1 kΩ: B - Z; D1 Vz 5.6 V: GND - Z; LOAD1 100 mA (5 V) 最大 6 V: OUT - GND</desc>
 <style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.flow,.grid,.trace,.ghost,.dig,.now{fill:none;stroke-linejoin:round}.flow{stroke-width:4.5;stroke-linecap:round;opacity:.55}.amp,.state,.lane{font-size:13px;font-weight:650}.gate.on{stroke-width:3.4}.burst{fill-opacity:.3;stroke-width:2;stroke-linejoin:round}.warn{font-weight:650}.off{opacity:.38}.gone{opacity:.22}.tick{font-size:12px}.said{paint-order:stroke;stroke-width:4;stroke-linejoin:round}.band{opacity:.13}.trace{stroke-width:2.4}.ghost{stroke-width:1.4;stroke-dasharray:5 4}.dig{stroke-width:2.2}.lamp{stroke-width:1.5}.span{opacity:.1}.tab{opacity:.18}.named{font-size:12.5px;font-weight:650}.whole,.seen{fill-opacity:.16;stroke-width:1.2}.whole{fill:none}.now{stroke-width:1.4}.bg{fill:#ffffff}.w{stroke:#000000}.dot,.net{fill:#000000}.port{fill:#ffffff;stroke:#000000;stroke-width:1.75}.s{stroke:#000000}.si,.id{fill:#000000}.a,.env{stroke:#444444}.load{fill:#f4f4f4}.v,.n,.pin{fill:#444444}.g0{stop-color:#f4f4f4}.g1{stop-color:#444444}.flow,.now{stroke:#000000}.head,.amp,.nowdot{fill:#000000}.bad,.warn{fill:#000000}.burst{fill:#000000;stroke:#000000}.said{stroke:#ffffff}.gate,.dig,.lamp{stroke:#000000}.state,.lane.g{fill:#000000}.lane.t{fill:#000000}.trace{stroke:#000000}.span,.tab,.named,.seen{fill:#000000}.seen{stroke:#000000}.whole{stroke:#cccccc}.ghost{stroke:#444444}.grid{stroke:#cccccc}.band,.tick{fill:#444444}.w{stroke-width:1.3}.s{stroke-width:2.2}.net{font-style:italic}.burst{fill-opacity:.12}.flow{stroke:#bdbdbd;stroke-width:9;opacity:1}.now{stroke-dasharray:2 3}.trace{stroke-width:2}.dig{stroke-width:1.6}.lamp{filter:grayscale(1)}</style>
-<rect class="bg" x="0" y="0" width="843" height="974"/>
-<g transform="translate(107 -41)">
+<rect class="bg" x="0" y="0" width="843" height="934"/>
+<g transform="translate(107 -62)">
 <path class="flow" d="M0 270V360"/>
 <path class="flow" d="M570 390V331H560V309H570V230"/>
 <path class="flow" d="M570 390V520"/>
-<path class="flow" d="M570 230H650"/>
+<path class="flow" d="M570 290V230"/>
+<path class="flow" d="M570 230H450"/>
+<path class="flow" d="M450 230V90"/>
+<path class="flow" d="M450 90H370"/>
+<path class="flow" d="M370 90V140"/>
+<path class="flow" d="M0 285V270"/>
+<path class="flow" d="M0 270H70"/>
+<path class="flow" d="M70 270V210"/>
+<path class="flow" d="M70 210H130"/>
+<path class="flow" d="M130 210V140"/>
+<path class="flow" d="M130 140H370"/>
 <path class="head" d="M-7 352L7 352L0 341Z"/>
 <path class="head" d="M577 244L563 244L570 255Z"/>
 <path class="head" d="M577 504L563 504L570 515Z"/>
@@ -16,7 +26,7 @@
   <path class="w" d="M370 250V285"/>
 </g>
 <g id="net-IN"><title>IN</title>
-  <path class="w" d="M370 150V90M370 90H450M570 290V230M570 230H650"/>
+  <path class="w" d="M370 150V90M370 90H450M570 290V230M450 90V230M450 230H570M370 140H130M130 140V210M130 210H70M70 210V270M70 270H0"/>
   <path class="w" d="M0 255V270"/>
   <path class="w" d="M0 270V285"/>
 </g>
@@ -87,14 +97,12 @@
 </g>
 <circle class="dot" cx="370" cy="250" r="3.6"/>
 <circle class="dot" cx="190" cy="180" r="3.6"/>
-<circle class="port" cx="450" cy="90" r="4"/>
-<circle class="port" cx="650" cy="230" r="4"/>
-<text class="net" x="410" y="81" text-anchor="middle">IN</text>
+<circle class="dot" cx="370" cy="140" r="3.6"/>
+<circle class="dot" cx="0" cy="270" r="3.6"/>
 <text class="net" x="415" y="241" text-anchor="middle">G</text>
-<text class="net" x="10" y="275" text-anchor="start">IN</text>
+<text class="net" x="248.44" y="131" text-anchor="middle">IN</text>
 <text class="net" x="200" y="275" text-anchor="start">Z</text>
 <text class="net" x="95" y="171" text-anchor="middle">B</text>
-<text class="net" x="610" y="221" text-anchor="middle">IN</text>
 <text class="net" x="582" y="406" text-anchor="start">OUT</text>
 <text class="state" x="386" y="214" text-anchor="start">オフ</text>
 <text class="amp" x="352" y="320" text-anchor="end">ほぼ 0 mA</text>
@@ -104,21 +112,18 @@
 <text class="amp" x="172" y="320" text-anchor="end">ほぼ 0 mA</text>
 <text class="state" x="586" y="354" text-anchor="start">オン</text>
 <text class="amp" x="540" y="460" text-anchor="end">99.9 mA</text>
-<text class="amp" x="410" y="105" text-anchor="middle">5.00 V</text>
 <text class="amp" x="415" y="265" text-anchor="middle">0.00 V</text>
-<text class="amp" x="30.3" y="275" text-anchor="start">5.00 V</text>
+<text class="amp" x="248.44" y="155" text-anchor="middle">5.00 V</text>
 <text class="amp" x="215.68" y="275" text-anchor="start">4.93 V</text>
 <text class="amp" x="95" y="195" text-anchor="middle">4.94 V</text>
-<text class="amp" x="610" y="245" text-anchor="middle">5.00 V</text>
 <text class="amp" x="615.04" y="406" text-anchor="start">5.00 V</text>
 </g>
-<g transform="translate(0 515)">
+<g transform="translate(0 494)">
 <path class="grid" d="M54.0 22V288"/><text class="tick" x="54" y="304" text-anchor="middle">0 V</text><path class="grid" d="M156.0 22V288"/><text class="tick" x="156" y="304" text-anchor="middle">2 V</text><path class="grid" d="M258.0 22V288"/><text class="tick" x="258" y="304" text-anchor="middle">4 V</text><path class="grid" d="M360.0 22V288"/><text class="tick" x="360" y="304" text-anchor="middle">6 V</text><path class="grid" d="M462.0 22V288"/><text class="tick" x="462" y="304" text-anchor="middle">8 V</text><path class="grid" d="M564.0 22V288"/><text class="tick" x="564" y="304" text-anchor="middle">10 V</text><path class="grid" d="M666.0 22V288"/><text class="tick" x="666" y="304" text-anchor="middle">12 V</text><path class="grid" d="M768.0 22V288"/><text class="tick" x="768" y="304" text-anchor="middle">14 V</text><text class="lane t" x="436.5" y="324" text-anchor="middle">V1 つないだ電源</text><text class="lane t" x="54" y="18">OUT–GND 間の電圧</text><path class="grid" d="M54 136H819"/><text class="tick" x="48" y="140" text-anchor="end">0 V</text><path class="grid" d="M54 36.000000000000014H819"/><text class="tick" x="48" y="40.000000000000014" text-anchor="end">5.62 V</text><path class="trace" d="M54 136.00L63.56 136.00L73.13 136.00L82.69 136.00L92.25 136.00L101.81 136.00L111.38 136.00L120.94 136.00L130.50 132.59L140.06 106.32L149.63 102.83L159.19 99.45L168.75 96.09L178.31 92.74L187.88 89.39L197.44 86.05L207.00 82.71L216.56 79.37L226.13 76.03L235.69 72.70L245.25 69.36L254.81 66.02L264.38 62.69L273.94 59.35L283.50 56.01L293.06 52.68L302.63 49.34L312.19 46.01L321.75 42.67L331.31 39.34L340.88 36.00L350.44 136.00L360.00 136.00L369.56 136.00L379.13 136.00L388.69 136.00L398.25 136.00L407.81 136.00L417.38 136.00L426.94 136.00L436.50 136.00L446.06 136.00L455.63 136.00L465.19 136.00L474.75 136.00L484.31 136.00L493.88 136.00L503.44 136.00L513.00 136.00L522.56 136.00L532.13 136.00L541.69 136.00L551.25 136.00L560.81 136.00L570.38 136.00L579.94 136.00L589.50 136.00L599.06 136.00L608.63 136.00L618.19 136.00L627.75 136.00L637.31 136.00L646.88 136.00L656.44 136.00L666.00 136.00L675.56 136.00L685.13 136.00L694.69 136.00L704.25 136.00L713.81 136.00L723.38 136.00L732.94 136.00L742.50 136.00L752.06 136.00L761.63 136.00L771.19 136.00L780.75 136.00L790.31 136.00L799.88 136.00L809.44 136.00L819 136.00"/><text class="lane t" x="54" y="162">IN–GND 間の電圧</text><path class="grid" d="M54 280H819"/><text class="tick" x="48" y="284" text-anchor="end">0 V</text><path class="grid" d="M54 180H819"/><text class="tick" x="48" y="184" text-anchor="end">15 V</text><path class="trace" d="M54 280.00L63.56 278.75L73.13 277.50L82.69 276.25L92.25 275.00L101.81 273.75L111.38 272.50L120.94 271.25L130.50 270.00L140.06 268.75L149.63 267.50L159.19 266.25L168.75 265.00L178.31 263.75L187.88 262.50L197.44 261.25L207.00 260.00L216.56 258.75L226.13 257.50L235.69 256.25L245.25 255.00L254.81 253.76L264.38 252.51L273.94 251.26L283.50 250.01L293.06 248.76L302.63 247.51L312.19 246.26L321.75 245.01L331.31 243.76L340.88 242.51L350.44 241.25L360.00 240.00L369.56 238.75L379.13 237.50L388.69 236.25L398.25 235.00L407.81 233.75L417.38 232.50L426.94 231.25L436.50 230.00L446.06 228.75L455.63 227.50L465.19 226.25L474.75 225.00L484.31 223.75L493.88 222.50L503.44 221.25L513.00 220.00L522.56 218.75L532.13 217.50L541.69 216.25L551.25 215.00L560.81 213.75L570.38 212.50L579.94 211.25L589.50 210.00L599.06 208.75L608.63 207.50L618.19 206.25L627.75 205.00L637.31 203.75L646.88 202.50L656.44 201.25L666.00 200.00L675.56 198.75L685.13 197.50L694.69 196.25L704.25 195.00L713.81 193.75L723.38 192.50L732.94 191.25L742.50 190.00L752.06 188.75L761.63 187.50L771.19 186.25L780.75 185.00L790.31 183.75L799.88 182.50L809.44 181.25L819 180.00"/><path class="now" d="M309 22V288"/><circle class="nowdot" cx="309" cy="47.11843200784776" r="4.5"/><text class="amp said" x="318" y="67.11843200784776" text-anchor="start">5.00 V</text><circle class="nowdot" cx="309" cy="246.67313443747338" r="4.5"/><text class="amp said" x="300" y="236.67313443747338" text-anchor="end">5.00 V</text>
 </g>
-<path class="grid" d="M24 853H819"/><text class="v" x="505.79999999999995" y="871">5 V</text><text class="id" x="640.6800000000001" y="871">○ 6 V 以内</text>
-<text class="n" x="24" y="871">OUT–GND 間の電圧</text>
-<text class="n" x="24" y="898">同じ名前の線（IN）は、離れて描いてあってもつながっています。</text>
-<text class="n" x="24" y="917">仮定: Vz（ツェナー電圧）は、逆向きに 5 mA 流した時の電圧。負荷は、書いた電圧でその電流が流れる抵抗と同じ。トランジスターは hFE</text>
-<text class="n" x="24" y="936">の倍率で電流を流し、40 V を超えると耐えられない。MOSFET のオン抵抗は、ゲートがしきい値を 2 V 超えた時の値（書いていなければ</text>
-<text class="n" x="24" y="955">100 mΩ）で、ゲートに電流は流れず、40 V を超えると耐えられない。</text>
+<path class="grid" d="M24 832H819"/><text class="v" x="505.79999999999995" y="850">5 V</text><text class="id" x="640.6800000000001" y="850">○ 6 V 以内</text>
+<text class="n" x="24" y="850">OUT–GND 間の電圧</text>
+<text class="n" x="24" y="877">仮定: Vz（ツェナー電圧）は、逆向きに 5 mA 流した時の電圧。負荷は、書いた電圧でその電流が流れる抵抗と同じ。トランジスターは hFE</text>
+<text class="n" x="24" y="896">の倍率で電流を流し、40 V を超えると耐えられない。MOSFET のオン抵抗は、ゲートがしきい値を 2 V 超えた時の値（書いていなければ</text>
+<text class="n" x="24" y="915">100 mΩ）で、ゲートに電流は流れず、40 V を超えると耐えられない。</text>
 </svg>

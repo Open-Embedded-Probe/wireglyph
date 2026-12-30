@@ -14,7 +14,7 @@
   <text class="pin" x="-10" y="171" text-anchor="end">CLK</text>
 </g>
 <g id="net-N1"><title>N1</title>
-  <path class="w" d="M60 220H46M46 220V274M120 220H134M134 220V256M134 256H46M0 350H50"/>
+  <path class="w" d="M60 220H46M46 220V274M120 220H134M134 220V256M134 256H46M30 350H50M46 274H30M30 274V350"/>
 </g>
 <g id="net-CLK"><title>CLK</title>
   <path class="w" d="M0 180H60"/>
@@ -77,13 +77,10 @@
   <text class="n" x="268" y="429" text-anchor="end">2 の位</text>
 </g>
 <circle class="dot" cx="46" cy="256" r="3.6"/>
-<circle class="port" cx="46" cy="274" r="4"/>
-<circle class="port" cx="0" cy="350" r="4"/>
-<text class="net" x="46" y="293" text-anchor="middle">N1</text>
 <text class="net" x="30" y="171" text-anchor="middle">CLK</text>
 <text class="net" x="155" y="171" text-anchor="middle">Q1</text>
 <text class="net" x="285" y="171" text-anchor="middle">A1</text>
-<text class="net" x="25" y="341" text-anchor="middle">N1</text>
+<text class="net" x="40" y="304" text-anchor="start">N1</text>
 <text class="net" x="145" y="341" text-anchor="middle">Q2</text>
 <text class="net" x="275" y="341" text-anchor="middle">A2</text>
 </svg>

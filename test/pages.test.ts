@@ -2,10 +2,13 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { choose, chosen } from "../src/choice.ts";
-import { clean } from "../src/clean.ts";
+import { clean, cleanWaves } from "../src/clean.ts";
 import { draw } from "../src/index.ts";
+import { layout } from "../src/layout.ts";
+import { wavesOf } from "../src/moving.ts";
 import { page } from "../src/page.ts";
 import { parse } from "../src/parse.ts";
+import { simulate } from "../src/sim.ts";
 import "../src/languages.ts";
 import { writtenIn } from "../src/written.ts";
 
@@ -54,4 +57,14 @@ test("the circuit that is copied is the one drawn alone, with the values and sym
   assert.equal(inner(clean(doc, { symbols: "ansi" }).svg), inner(draw(text, { symbols: "ansi" }).svg!));
   assert.match(clean(doc, { theme: "auto" }).svg, /\.bg,\.port\{fill:#fff\}/); // on white, whatever the screen has
   assert.doesNotMatch(clean(doc, { theme: "auto" }).svg, /prefers-color-scheme/);
+});
+
+test("the waves that are copied are those on the page, with nothing of the time that is looked at", () => {
+  const text = readFileSync("examples/button.glyph", "utf8"), doc = parse(text), l = layout(doc, true).layout!, run = simulate(doc), of = (t: number | null) => wavesOf(doc, l, run, run, t, { a: 0, b: run.end }, 640), { svg, w, h } = cleanWaves(doc, of(null), 640, "auto");
+  assert.match(of(1e-3).inner, /class="now"/);
+  assert.doesNotMatch(svg, /class="(?:now|nowdot|amp said|name|tab)"|prefers-color-scheme|NaN|undefined/);
+  const traces = (s: string) => [...s.matchAll(/class="(?:trace|dig)" d="[^"]+"/g)].map((m) => m[0]);
+  assert.deepEqual(traces(svg), traces(of(1e-3).inner)); assert.ok(traces(svg).length);
+  assert.ok(svg.includes(`viewBox="-12 -12 ${w} ${h}"`)); assert.match(svg, /\.bg,\.port\{fill:#fff\}/);
+  assert.match(cleanWaves(doc, of(null), 640, "dark").svg, /\.bg\{fill:#12161f\}/);
 });

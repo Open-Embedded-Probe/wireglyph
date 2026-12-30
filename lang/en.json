@@ -19,6 +19,7 @@
   "copied": "Copied",
   "index": "All circuits",
   "copyPicture": "Copy the schematic",
+  "copyWaves": "Copy the graph",
   "savePicture": "Save as SVG",
   "zoomIn": "Zoom in",
   "zoomOut": "Zoom out",

@@ -1,13 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="975" height="195" viewBox="-28 113 975 195" role="img" lang="ja">
+<svg xmlns="http://www.w3.org/2000/svg" width="917" height="217" viewBox="30 91 917 217" role="img" lang="ja">
 <title>トランスとダイオード 4 本で直流を作る</title>
 <desc>V1 ±141 V 50 Hz 100 V の交流: L - N; T1 11:1 50 H: L - N - S1 - S2; D1: S1 - VIN; D2: S2 - VIN; D3: GND - S1; D4: GND - S2; C1 1000 µF: VIN - GND; LOAD1 100 mA (12 V): VIN - GND</desc>
 <style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env{stroke:#6a7280}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env{stroke:#93a0b3}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
-<rect class="bg" x="-28" y="113" width="975" height="195"/>
+<rect class="bg" x="30" y="91" width="917" height="217"/>
 <g id="net-N"><title>N</title>
-  <path class="w" d="M0 180H90M270 220H256M256 220V244"/>
+  <path class="w" d="M70 180H90M270 220H256M70 180V220M70 220H256"/>
 </g>
 <g id="net-S2"><title>S2</title>
-  <path class="w" d="M330 220H344M344 220V244M810 180H880"/>
+  <path class="w" d="M330 220H344M810 180H880M344 220H360M360 220V140M360 140H820M820 140V180"/>
   <path class="w" d="M880 180V195"/>
 </g>
 <g id="net-L"><title>L</title>
@@ -71,14 +71,10 @@
 <circle class="dot" cx="410" cy="180" r="3.6"/>
 <circle class="dot" cx="570" cy="180" r="3.6"/>
 <circle class="dot" cx="700" cy="180" r="3.6"/>
-<circle class="port" cx="0" cy="180" r="4"/>
-<circle class="port" cx="256" cy="244" r="4"/>
-<circle class="port" cx="344" cy="244" r="4"/>
-<text class="net" x="40.08" y="171" text-anchor="middle">N</text>
-<text class="net" x="256" y="263" text-anchor="middle">N</text>
-<text class="net" x="344" y="263" text-anchor="middle">S2</text>
+<circle class="dot" cx="820" cy="180" r="3.6"/>
+<text class="net" x="173.34" y="211" text-anchor="middle">N</text>
+<text class="net" x="587.68" y="131" text-anchor="middle">S2</text>
 <text class="net" x="210" y="171" text-anchor="middle">L</text>
 <text class="net" x="374.68" y="171" text-anchor="middle">S1</text>
 <text class="net" x="635" y="171" text-anchor="middle">VIN</text>
-<text class="net" x="845" y="171" text-anchor="middle">S2</text>
 </svg>

@@ -1,17 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="640" height="966" viewBox="0 0 640 966" role="img" lang="en">
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="947" viewBox="0 0 640 947" role="img" lang="en">
 <title>A large current from a small one</title>
 <desc>V1 ±2 V 1 kHz: IN - GND; Q1: VCC - IN - OUT; Q2: VEE - IN - OUT; R1 47 Ω: OUT - GND</desc>
 <style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.flow,.grid,.trace,.ghost,.dig,.now{fill:none;stroke-linejoin:round}.flow{stroke-width:4.5;stroke-linecap:round;opacity:.55}.amp,.state,.lane{font-size:13px;font-weight:650}.gate.on{stroke-width:3.4}.burst{fill-opacity:.3;stroke-width:2;stroke-linejoin:round}.warn{font-weight:650}.off{opacity:.38}.gone{opacity:.22}.tick{font-size:12px}.said{paint-order:stroke;stroke-width:4;stroke-linejoin:round}.band{opacity:.13}.trace{stroke-width:2.4}.ghost{stroke-width:1.4;stroke-dasharray:5 4}.dig{stroke-width:2.2}.lamp{stroke-width:1.5}.span{opacity:.1}.tab{opacity:.18}.named{font-size:12.5px;font-weight:650}.whole,.seen{fill-opacity:.16;stroke-width:1.2}.whole{fill:none}.now{stroke-width:1.4}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env{stroke:#6a7280}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}.flow,.now{stroke:#b45309}.head,.amp,.nowdot{fill:#b45309}.bad,.warn{fill:#c81e1e}.burst{fill:#c81e1e;stroke:#c81e1e}.said{stroke:#fbfbfc}.gate,.dig,.lamp{stroke:#4f46e5}.state,.lane.g{fill:#4f46e5}.lane.t{fill:#0f766e}.trace{stroke:#0f766e}.span,.tab,.named,.seen{fill:#0f766e}.seen{stroke:#0f766e}.whole{stroke:#dce0e6}.ghost{stroke:#6a7280}.grid{stroke:#dce0e6}.band,.tick{fill:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env{stroke:#93a0b3}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}.flow,.now{stroke:#fbbf24}.head,.amp,.nowdot{fill:#fbbf24}.bad,.warn{fill:#f87171}.burst{fill:#f87171;stroke:#f87171}.said{stroke:#12161f}.gate,.dig,.lamp{stroke:#a5b4fc}.state,.lane.g{fill:#a5b4fc}.lane.t{fill:#5eead4}.trace{stroke:#5eead4}.span,.tab,.named,.seen{fill:#5eead4}.seen{stroke:#5eead4}.whole{stroke:#2c3442}.ghost{stroke:#93a0b3}.grid{stroke:#2c3442}.band,.tick{fill:#93a0b3}}</style>
-<rect class="bg" x="0" y="0" width="640" height="966"/>
+<rect class="bg" x="0" y="0" width="640" height="947"/>
 <g transform="translate(128 -60)">
 <path class="flow" d="M200 180H218"/>
 <path class="flow" d="M230 110V162L218 173V187L230 198V270"/>
 <path class="flow" d="M0 180V270"/>
 <path class="flow" d="M410 310V400"/>
+<path class="flow" d="M410 325V310"/>
+<path class="flow" d="M410 310H310"/>
+<path class="flow" d="M310 310V270"/>
+<path class="flow" d="M310 270H230"/>
+<path class="flow" d="M230 270V210"/>
 <path class="flow" d="M0 180H120"/>
 <path class="flow" d="M120 180H200"/>
-<path class="flow" d="M230 270H310"/>
-<path class="flow" d="M320 310H410"/>
 <path class="head" d="M237 254L223 254L230 265Z"/>
 <path class="head" d="M-7 262L7 262L0 251Z"/>
 <path class="head" d="M417 384L403 384L410 395Z"/>
@@ -19,7 +22,7 @@
   <path class="w" d="M230 110V150"/>
 </g>
 <g id="net-OUT"><title>OUT</title>
-  <path class="w" d="M230 210V270M230 270H310M230 370V310M230 310H410"/>
+  <path class="w" d="M230 210V270M230 270H310M230 370V310M230 310H410M310 270V310"/>
   <path class="w" d="M410 310V325"/>
 </g>
 <g id="net-IN"><title>IN</title>
@@ -58,17 +61,15 @@
   <text class="v" x="430" y="370" text-anchor="start">47 Ω</text>
 </g>
 <circle class="dot" cx="120" cy="180" r="3.6"/>
-<circle class="port" cx="310" cy="270" r="4"/>
+<circle class="dot" cx="310" cy="310" r="3.6"/>
 <text class="net" x="270" y="261" text-anchor="middle">OUT</text>
 <text class="net" x="60" y="171" text-anchor="middle">IN</text>
-<text class="net" x="320" y="301" text-anchor="middle">OUT</text>
 <text class="state" x="246" y="214" text-anchor="start">partly on</text>
 <text class="amp" x="-18" y="230" text-anchor="end">0.27 mA</text>
 <text class="state" x="246" y="434" text-anchor="start">off</text>
 <text class="amp" x="392" y="360" text-anchor="end">26.8 mA</text>
 <text class="amp" x="270" y="285" text-anchor="middle">1.26 V</text>
 <text class="amp" x="60" y="195" text-anchor="middle">2.00 V</text>
-<text class="amp" x="320" y="325" text-anchor="middle">1.26 V</text>
 </g>
 <text class="n" x="24" y="469">The circuit is shown as it is at the upright line in the waves (0.25 ms).</text>
 <g transform="translate(0 488)">
@@ -78,6 +79,5 @@
 <text class="n" x="24" y="874">Swing of IN (0–2 ms, peak to peak)</text>
 <path class="grid" d="M24 883H616"/><text class="v" x="384" y="901">2.52 V</text><text class="id" x="486.4" y="901"></text>
 <text class="n" x="24" y="901">Swing of OUT (0–2 ms, peak to peak)</text>
-<text class="n" x="24" y="928">Lines of the same name (OUT) are joined, however far apart they are drawn.</text>
-<text class="n" x="24" y="947">Assumed: the transistor carries hFE times its base current and gives way over 40 V.</text>
+<text class="n" x="24" y="928">Assumed: the transistor carries hFE times its base current and gives way over 40 V.</text>
 </svg>

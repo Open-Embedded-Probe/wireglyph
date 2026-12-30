@@ -4,7 +4,7 @@
 <style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env{stroke:#6a7280}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env{stroke:#93a0b3}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
 <rect class="bg" x="-103" y="0" width="531" height="578"/>
 <g id="net-CAP"><title>CAP</title>
-  <path class="w" d="M90 220H76M76 220V274M150 220H164M164 220V256M164 256H76"/>
+  <path class="w" d="M90 220H76M76 220V274M150 220H164M164 220V256M164 256H76M76 274H90M90 274V430M90 430H0"/>
   <path class="w" d="M0 415V450"/>
   <path class="w" d="M0 450V465"/>
 </g>
@@ -75,10 +75,9 @@
 </g>
 <circle class="dot" cx="76" cy="256" r="3.6"/>
 <circle class="dot" cx="0" cy="180" r="3.6"/>
-<circle class="port" cx="76" cy="274" r="4"/>
-<text class="net" x="76" y="293" text-anchor="middle">CAP</text>
+<circle class="dot" cx="0" cy="430" r="3.6"/>
 <text class="net" x="45" y="171" text-anchor="middle">TRIG</text>
 <text class="net" x="195" y="171" text-anchor="middle">OUT</text>
 <text class="net" x="335" y="171" text-anchor="middle">AN</text>
-<text class="net" x="12" y="455" text-anchor="start">CAP</text>
+<text class="net" x="47.02" y="421" text-anchor="middle">CAP</text>
 </svg>

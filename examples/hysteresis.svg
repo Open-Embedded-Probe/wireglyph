@@ -56,7 +56,7 @@
   <path class="w" d="M600 300H630"/>
 </g>
 <g id="net-REF"><title>REF</title>
-  <path class="w" d="M540 412H526M526 412V436M30 580H110"/>
+  <path class="w" d="M540 412H526M526 412V436M30 580H110M526 436V580M526 580H110"/>
 </g>
 <g id="net-VDD"><title>VDD</title>
   <path class="w" d="M0 450V550"/>
@@ -101,12 +101,9 @@
 <circle class="dot" cx="200" cy="180" r="3.6"/>
 <circle class="dot" cx="510" cy="400" r="3.6"/>
 <circle class="dot" cx="630" cy="400" r="3.6"/>
-<circle class="port" cx="526" cy="436" r="4"/>
-<circle class="port" cx="110" cy="580" r="4"/>
 <text class="net" x="35" y="171" text-anchor="middle">SIG</text>
 <text class="net" x="255" y="171" text-anchor="middle">IN</text>
 <text class="net" x="500" y="171" text-anchor="middle">NOISE</text>
-<text class="net" x="526" y="455" text-anchor="middle">REF</text>
 <text class="net" x="490" y="391" text-anchor="middle">P</text>
 <text class="net" x="665" y="391" text-anchor="middle">OUT</text>
 <text class="net" x="70" y="571" text-anchor="middle">REF</text>

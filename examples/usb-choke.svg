@@ -20,7 +20,7 @@
   <text class="pin" x="-10" y="291" text-anchor="end">D-</text>
 </g>
 <g id="net-DM"><title>DM</title>
-  <path class="w" d="M260 220H246M246 220V244M0 300H80"/>
+  <path class="w" d="M260 220H246M246 220V244M0 300H80M246 244V300M246 300H80"/>
   <path class="w" d="M80 300V315"/>
 </g>
 <g id="net-RM"><title>RM</title>
@@ -73,8 +73,7 @@
   <text class="n" x="100" y="379" text-anchor="start">ノイズ</text>
 </g>
 <circle class="dot" cx="80" cy="180" r="3.6"/>
-<circle class="port" cx="246" cy="244" r="4"/>
-<text class="net" x="246" y="263" text-anchor="middle">DM</text>
+<circle class="dot" cx="80" cy="300" r="3.6"/>
 <text class="net" x="344" y="245" text-anchor="start">RM</text>
 <text class="net" x="170" y="171" text-anchor="middle">DP</text>
 <text class="net" x="384.68" y="171" text-anchor="middle">RP</text>

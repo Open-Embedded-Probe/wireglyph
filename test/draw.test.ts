@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { connectionsHold } from "../src/check.ts";
+import { clash } from "./clash.ts";
 import { draw } from "../src/index.ts";
 import { layout } from "../src/layout.ts";
 import { momentOf } from "../src/moving.ts";
@@ -81,39 +82,54 @@ test("a line that goes on more ways than one parts: what is on it from there is 
   for (const [k, o] of downs.entries()) for (const below of downs.slice(k + 1)) assert.ok(below.x < o.x);
 });
 
-test("where no line can be drawn from one to the other, both have the name of the net", () => {
+test("what the rows leave apart is joined by a line round what is there, not by its name", () => {
   const pair = (n: number, net: string, gate = "G", low = "GND") => `M${n}1 ${net} ${gate}${n} V pmos\nM${n}2 ${net} ${gate}${n} ${low}\npin U.G${n} ${gate}${n} output`, two = `${pair(1, "A")}\n${pair(2, "B")}`;
-  for (const [text, names] of [
+  for (const text of [
     // rings, and transistors that drive each other
-    ["R1 A B 1k\nR2 B C 1k\nR3 C A 1k", 1],
-    ["Q1 A B GND\nQ2 B A GND\nR1 V A 1k\nR2 V B 1k", 1],
-    ["Q1 Q A GND\nQ2 R B GND\nR1 V Q 1k\nR2 V R 1k\nR3 R A 10k\nR4 Q B 10k\nSW1 A GND\nSW2 B GND\npin U.Q Q input", 1],
-    ["Q1 A B E\nR1 V A 1k\nR2 E B 1k", 1],
-    ["Q1 A B GND\nR1 A N 1k\nR2 N V 1k\nQ2 D E GND\nR3 D N 1k\nport B\nport E", 1],
-    ["M1 V G A\nM2 A H GND\nport G\nport H", 1],
-    ["M1 A V B\nM2 A V B", 1],
+    "R1 A B 1k\nR2 B C 1k\nR3 C A 1k",
+    "Q1 A B GND\nQ2 B A GND\nR1 V A 1k\nR2 V B 1k",
+    "Q1 Q A GND\nQ2 R B GND\nR1 V Q 1k\nR2 V R 1k\nR3 R A 10k\nR4 Q B 10k\nSW1 A GND\nSW2 B GND\npin U.Q Q input",
+    "Q1 A B E\nR1 V A 1k\nR2 E B 1k",
+    "Q1 A B GND\nR1 A N 1k\nR2 N V 1k\nQ2 D E GND\nR3 D N 1k\nport B\nport E",
+    "M1 V G A\nM2 A H GND\nport G\nport H",
+    "M1 A V B\nM2 A V B",
     // round a bridge: a pin, a port, what goes on from there, more in series, a third pair, two resistors under it
-    [`${two}\nL1 A B 1m\npin W.I A input`, 1],
-    [`${two}\nL1 A B 1m\nport B`, 1],
-    [`${two}\nL1 A B 1m\nR1 A D 1k\nC1 D GND 1n\npin W.I D input`, 1],
-    [`${two}\nL1 A N 1m\nR1 N B 1`, 1],
-    [`${two}\n${pair(3, "C")}\nR1 A B 100\nR2 B C 100\nR3 C A 100`, 3],
-    [`${pair(1, "A", "G", "S")}\n${pair(2, "B", "G", "T")}\nR1 S GND 1\nR2 T GND 1\nL1 A B 1m`, 3],
-    [`${pair(1, "A")}\nM21 B G2 V pmos\nM22 B H2 GND\npin U.G2 G2 output\npin U.H2 H2 output\nL1 A B 1m`, 1],
-    [`${two}\nL1 A B 1m\nR1 G1 X 1k\nR2 G1 Y 1k\nC1 X GND 1n\nC2 Y GND 1n\npin W.X X input\npin W.Y Y input`, 3],
-  ] as const) {
+    `${two}\nL1 A B 1m\npin W.I A input`,
+    `${two}\nL1 A B 1m\nport B`,
+    `${two}\nL1 A B 1m\nR1 A D 1k\nC1 D GND 1n\npin W.I D input`,
+    `${two}\nL1 A N 1m\nR1 N B 1`,
+    `${two}\n${pair(3, "C")}\nR1 A B 100\nR2 B C 100\nR3 C A 100`,
+    `${pair(1, "A", "G", "S")}\n${pair(2, "B", "G", "T")}\nR1 S GND 1\nR2 T GND 1\nL1 A B 1m`,
+    `${pair(1, "A")}\nM21 B G2 V pmos\nM22 B H2 GND\npin U.G2 G2 output\npin U.H2 H2 output\nL1 A B 1m`,
+    `${two}\nL1 A B 1m\nR1 G1 X 1k\nR2 G1 Y 1k\nC1 X GND 1n\nC2 Y GND 1n\npin W.X X input\npin W.Y Y input`,
+  ]) {
     const { doc, l, diagnostics } = laid(`power V 5\n${text}`);
     assert.deepEqual(diagnostics, [], text);
-    assert.equal(l.aka.size, names, text);
+    assert.equal(l.aka.size, 0, text); assert.ok(l.joined.length, text);
     assert.equal(l.elements.length, doc.elements.length, text);
-    for (const net of new Set(l.aka.values())) {
-      const labels = l.netLabels.filter((t) => t.text === net);
-      assert.ok(labels.length > 1, text);
-      for (const t of labels) assert.equal(connectionsHold(doc, { ...l, netLabels: l.netLabels.filter((o) => o !== t) }), false, `${text}: without the name ${net}`);
-      assert.equal(connectionsHold(doc, { ...l, netLabels: l.netLabels.map((o) => (o === labels[0] ? { ...o, text: "else" } : o)) }), false, text);
+    assert.deepEqual(l.ports.map((p) => p.net).sort(), [...doc.ports.keys()].sort(), text); // no circle is left where its name went on
+    for (const net of l.joined) {
+      assert.equal(l.netLabels.filter((t) => t.text === net).length, 1, `${text}: ${net} has one name`);
+      for (const w of l.wires.filter((w) => w.net === net)) assert.equal(connectionsHold(doc, { ...l, wires: l.wires.filter((v) => v !== w) }), false, `${text}: each line of ${net} is needed`);
     }
+    assert.equal(clash(l), null, text);
     for (const w of l.wires) assert.ok(!w.net.includes("\u2060"), text);
   }
+});
+
+test("where there is no room for a line from one to the other, or it would go across too many, both have the name of the net", () => {
+  // a net in many pieces is easier to read by its names than by lines all over the drawing
+  const text = "pin U.O A output\n" + [1, 2, 3, 4, 5, 6, 7, 8].map((k) => `VR${k} A W${k} GND 10k\npin U.A${k} W${k} analog`).join("\n"), { doc, l } = laid(text);
+  assert.ok(l.aka.size > 5 && [...l.aka.values()].every((n) => n === "A")); assert.ok(connectionsHold(doc, l));
+  const labels = l.netLabels.filter((t) => t.text === "A");
+  assert.ok(labels.length > 6);
+  for (const t of labels) assert.equal(connectionsHold(doc, { ...l, netLabels: l.netLabels.filter((o) => o !== t) }), false);
+  assert.equal(connectionsHold(doc, { ...l, netLabels: l.netLabels.map((o) => (o === labels[0] ? { ...o, text: "else" } : o)) }), false);
+});
+
+test("the current goes along a line that was led round, too", () => {
+  const { doc, l } = laid("power V 5\nR1 A B 1k\nR2 B C 1k\nR3 C A 1k\nV1 A GND 5V\nR4 B GND 1k"), run = simulate(doc), net = l.joined[0]!, m = momentOf(doc, l, run, run.t.at(-1)!);
+  for (const w of l.wires.filter((w) => w.net === net && !w.ref && w.y1 !== w.y2)) assert.ok(m.flows.some((f) => f.includes(`M${w.x1} ${w.y1}V${w.y2}`) || f.includes(`M${w.x1} ${w.y2}V${w.y1}`)), `${net}: ${JSON.stringify(w)}`);
 });
 
 test("keys between lines that are pulled and lines that are read are drawn as a matrix, by themselves or with a diode each", () => {
@@ -302,8 +318,8 @@ test("the line under both halves of a bridge is a row right under it, from one t
   assert.ok(Math.abs(at("R1").x - (at("M2").x + at("M4").x) / 2) <= 5 && at("R1").y > l.rails.get("S")! && at("M4").x < at("R2").x && at("R2").x < at("C1").x);
   assert.deepEqual(l.boxes.map((b) => [b.dir, b.pins.map((p) => p.pin.name).join()]), [[-1, "G"], [1, "H,A"]]);
   assert.deepEqual(laid(text).diagnostics, []);
-  // what there is no place for is joined by its name
-  for (const more of ["R3 V S 1k", "R2 S D 1k\nport D\npin U.A S analog", "R2 S D 1k\nQ1 E D GND\nR3 V E 1k"]) { const r = laid(`${text}\n${more}`); assert.deepEqual(r.diagnostics, [], more); assert.ok(r.l.aka.size, more); }
+  // what the rows have no place for is drawn all the same
+  for (const more of ["R3 V S 1k", "R2 S D 1k\nport D\npin U.A S analog", "R2 S D 1k\nQ1 E D GND\nR3 V E 1k"]) { const r = laid(`${text}\n${more}`); assert.deepEqual(r.diagnostics, [], more); assert.ok(connectionsHold(r.doc, r.l), more); }
 });
 
 test("a potentiometer stands at the beginning of the line of its wiper, the higher of its ends up", () => {
@@ -316,18 +332,18 @@ test("a potentiometer stands at the beginning of the line of its wiper, the high
   for (const [text, told] of [["VR1 V W GND", /from end to end/], ["VR1 V W GND 10k 120%", /from end to end/]] as const) assert.match(draw(`power V 5\n${text}`).diagnostics.at(-1)!.message, told, text);
 });
 
-test("a base, a gate or a wiper on a supply, on ground or on another end of its own is joined by its name", () => {
+test("a base, a gate or a wiper on a supply, on ground or on another end of its own is drawn, too", () => {
   for (const text of ["VR1 V GND W 10k\nR1 W GND 1k", "R1 V A 1k\nVR1 A A B 10k\nR2 B GND 1k", "VR1 V W W 10k\nR1 W GND 1k", "J1 D S S\nR1 V D 1k\nR2 S GND 1k", "J1 V GND S\nR1 S GND 1k", "Q1 B B GND\nR1 V B 1k", "Q1 C GND E\nR1 V C 1k\nR2 E N 1k\nV1 GND N 3V", "M1 D V GND\nR1 V D 1k"]) for (const live of [false, true]) {
     const doc = parse(`power V 5\n${text}`), { layout: l, diagnostics } = layout(doc, live);
     assert.deepEqual([...doc.diagnostics, ...diagnostics], [], text);
     assert.ok(connectionsHold(doc, l!), text);
-    assert.equal(l!.aka.size, 1, text);
+    assert.equal(l!.aka.size + l!.joined.length, 1, text); assert.ok([...l!.aka.values()].every((n) => n === "GND" || n === "V"), text); // only those that have their symbol there
     for (const k of l!.wires.keys()) if (l!.wires[k]!.x1 !== l!.wires[k]!.x2 || l!.wires[k]!.y1 !== l!.wires[k]!.y2) assert.equal(connectionsHold(doc, { ...l!, wires: l!.wires.filter((_, i) => i !== k) }), false, `${text}: without wire ${k}`);
   }
   assert.match(parse("Q1 C B C").diagnostics[0]!.message, /two ends of Q1 are on C/);
 });
 
-test("what goes on from an end of a potentiometer to a supply or to ground is in line with it; anything else is joined by its name", () => {
+test("what goes on from an end of a potentiometer to a supply or to ground is in line with it; anything else has a line round it", () => {
   const text = "power V 5\nR1 V A 1k\nVR1 A W B 10k 40%\nR2 B GND 2.2k\npin U.A W analog", { doc, l, diagnostics } = laid(text), at = (ref: string) => l.elements.find((e) => e.el.ref === ref)!;
   assert.deepEqual(diagnostics, []); assert.equal(l.aka.size, 0);
   assert.ok(at("R1").y < at("VR1").y && at("VR1").y < at("R2").y && at("R1").x === at("VR1").x && at("R2").x === at("VR1").x);
@@ -335,9 +351,9 @@ test("what goes on from an end of a potentiometer to a supply or to ground is in
   // the higher end is up, however it is written
   const other = laid("power V 5\nR1 V A 1k\nVR1 GND W A 10k 40%\npin U.A W analog"), vr = other.l.elements.find((e) => e.el.ref === "VR1")!;
   assert.ok(vr.flip && other.l.elements.find((e) => e.el.ref === "R1")!.y < vr.y);
-  for (const [more, names] of [["R1 V A 1k\nR3 A GND 1k\nVR1 A W GND 10k", 1], ["pin U.O A output\npin U.P B output\nVR1 A W B 10k", 2], ["C1 B GND 100n\nVR1 B W GND 10k", 1]] as const) {
+  for (const more of ["R1 V A 1k\nR3 A GND 1k\nVR1 A W GND 10k", "pin U.O A output\npin U.P B output\nVR1 A W B 10k", "C1 B GND 100n\nVR1 B W GND 10k"]) {
     const r = laid(`power V 5\n${more}\npin U.A W analog`);
-    assert.deepEqual(r.diagnostics, [], more); assert.equal(r.l.aka.size, names, more);
+    assert.deepEqual(r.diagnostics, [], more); assert.equal(r.l.aka.size, 0, more); assert.ok(r.l.joined.length, more);
   }
 });
 

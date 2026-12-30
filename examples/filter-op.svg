@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="736" height="275" viewBox="-58 103 736 275" role="img" lang="ja">
+<svg xmlns="http://www.w3.org/2000/svg" width="666" height="275" viewBox="-58 103 666 275" role="img" lang="ja">
 <title>オペアンプを使う 2 次のフィルター</title>
 <desc>V1 ±1 V 10 kHz: IN - GND; R1 10 kΩ: IN - X; R2 10 kΩ: X - P; C1 2.2 nF: X - OUT; C2 1 nF: P - GND; OP1 ±5 V: OUT - P - OUT</desc>
 <style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env{stroke:#6a7280}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env{stroke:#93a0b3}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
-<rect class="bg" x="-58" y="103" width="736" height="275"/>
+<rect class="bg" x="-58" y="103" width="666" height="275"/>
 <g id="net-IN"><title>IN</title>
   <path class="w" d="M0 180H70"/>
   <path class="w" d="M0 180V195"/>
@@ -15,7 +15,7 @@
   <path class="w" d="M130 180H270M200 320H270M200 180V320"/>
 </g>
 <g id="net-OUT"><title>OUT</title>
-  <path class="w" d="M490 192H476M476 192V226M476 226H570M570 226V180M550 180H650M330 320H430"/>
+  <path class="w" d="M490 192H476M476 192V226M476 226H570M570 226V180M550 180H580M330 320H430M580 180V320M580 320H430"/>
 </g>
 <g id="net-P"><title>P</title>
   <path class="w" d="M330 180H490"/>
@@ -52,11 +52,8 @@
 <circle class="dot" cx="200" cy="180" r="3.6"/>
 <circle class="dot" cx="570" cy="180" r="3.6"/>
 <circle class="dot" cx="400" cy="180" r="3.6"/>
-<circle class="port" cx="650" cy="180" r="4"/>
-<circle class="port" cx="430" cy="320" r="4"/>
 <text class="net" x="35" y="171" text-anchor="middle">IN</text>
 <text class="net" x="165" y="171" text-anchor="middle">X</text>
 <text class="net" x="445" y="171" text-anchor="middle">P</text>
-<text class="net" x="600" y="171" text-anchor="middle">OUT</text>
 <text class="net" x="380" y="311" text-anchor="middle">OUT</text>
 </svg>

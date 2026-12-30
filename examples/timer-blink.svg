@@ -1,13 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="696" height="308" viewBox="-58 0 696 308" role="img" lang="ja">
+<svg xmlns="http://www.w3.org/2000/svg" width="696" height="328" viewBox="-58 0 696 328" role="img" lang="ja">
 <title>555 タイマーで点滅させる</title>
 <desc>R1 10 kΩ: VCC - DIS; R2 68 kΩ: DIS - CAP; C1 10 µF: CAP - GND; TMR1 5 V 555: OUT - CAP - CAP - DIS; R3 330 Ω: OUT - AN; LED1 Vf 2 V (20 mA): AN - GND</desc>
 <style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env{stroke:#6a7280}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env{stroke:#93a0b3}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
-<rect class="bg" x="-58" y="0" width="696" height="308"/>
+<rect class="bg" x="-58" y="0" width="696" height="328"/>
 <g id="net-VCC"><title>VCC</title>
   <path class="w" d="M0 50V85"/>
 </g>
 <g id="net-DIS"><title>DIS</title>
-  <path class="w" d="M0 180H70M360 220H374M374 220V244"/>
+  <path class="w" d="M0 180H70M360 220H374M374 220V244M60 180V300M60 300H374M374 300V244"/>
   <path class="w" d="M0 145V180"/>
 </g>
 <g id="net-CAP"><title>CAP</title>
@@ -63,9 +63,8 @@
 </g>
 <circle class="dot" cx="286" cy="180" r="3.6"/>
 <circle class="dot" cx="200" cy="180" r="3.6"/>
-<circle class="port" cx="374" cy="244" r="4"/>
+<circle class="dot" cx="60" cy="180" r="3.6"/>
 <text class="net" x="35" y="171" text-anchor="middle">DIS</text>
-<text class="net" x="374" y="263" text-anchor="middle">DIS</text>
 <text class="net" x="250" y="171" text-anchor="middle">CAP</text>
 <text class="net" x="405" y="171" text-anchor="middle">OUT</text>
 <text class="net" x="545" y="171" text-anchor="middle">AN</text>

@@ -5,7 +5,7 @@ import { parse, slidOf, type Element as Part } from "./parse.ts";
 import { frame, picture, type RenderOptions, symbolsOf, type Symbols } from "./render.ts";
 import { endOf, isSteady, simulate, sweep, type Run } from "./sim.ts";
 import { isEven, scaleOf, showOf, showTurn } from "./value.ts";
-import { clean } from "./clean.ts";
+import { clean, cleanWaves } from "./clean.ts";
 import { choose, chosen } from "./choice.ts";
 import { pageStyles, THEMES, type Theme } from "./theme.ts";
 import { writtenIn } from "./written.ts";
@@ -94,26 +94,34 @@ function show(lang: Lang, kept?: Kept): Shown {
   const ghost = el("p", { className: "ghosted" }, L(steady ? "curve" : "ghost"));
   note.append(...[...doc.show.notes, ...(readersOf(doc).length && (!steady || sliders.length) ? [L("band")] : []), bytesNote(doc), ...(sliders.length || toggles.length ? [ghost] : []), joinedOf(doc, l), assumedOf(doc)].filter(Boolean).map((s) => (typeof s === "string" ? el("p", {}, s) : s)));
 
-  // the circuit alone, to copy as an image or to save
+  // the circuit alone, and its waves alone, to copy as an image or to save
   const back = document.getElementById("index");
   if (back) back.textContent = `← ${L("index")}`;
-  const alone = () => clean(doc, { ...options, symbols: shape.value as Symbols, theme: themes.value as Theme }, values(), gone()), called = decodeURIComponent(location.pathname.split("/").at(-1)!).replace(/\.html?$/, "") || "circuit";
-  const save = (blob: Blob, kind: string) => { const a = el("a", { href: URL.createObjectURL(blob), download: `${called}.${kind}` }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 10_000); };
-  const drawn = async (): Promise<Blob> => {
-    const { svg, w, h } = alone(), image = new Image(), canvas = el("canvas", { width: Math.round(3 * w), height: Math.round(3 * h) });
+  const called = decodeURIComponent(location.pathname.split("/").at(-1)!).replace(/\.html?$/, "") || "circuit";
+  type Alone = { svg: string; w: number; h: number };
+  const drawn = async ({ svg, w, h }: Alone): Promise<Blob> => {
+    const image = new Image(), canvas = el("canvas", { width: Math.round(3 * w), height: Math.round(3 * h) });
     image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
     await image.decode();
     canvas.getContext("2d")!.drawImage(image, 0, 0, canvas.width, canvas.height);
     return new Promise((ok, no) => canvas.toBlob((b) => (b ? ok(b) : no(new Error("no image"))), "image/png"));
   };
-  const copyIt = el("button", { type: "button" }, L("copyPicture")), saveIt = el("button", { type: "button" }, L("savePicture"));
-  copyIt.addEventListener("click", async () => {
-    const image = drawn();
-    // where a page may not put an image there, it is saved
-    try { await navigator.clipboard.write([new ClipboardItem({ "image/png": image })]); copyIt.textContent = L("copied"); setTimeout(() => { copyIt.textContent = L("copyPicture"); }, 2000); } catch { save(await image, "png"); }
-  });
-  saveIt.addEventListener("click", () => save(new Blob([alone().svg], { type: "image/svg+xml" }), "svg"));
-  document.getElementById("take")!.replaceChildren(copyIt, saveIt);
+  const take = (id: string, word: "copyPicture" | "copyWaves", name: string, alone: () => Alone | null) => {
+    const save = (blob: Blob, kind: string) => { const a = el("a", { href: URL.createObjectURL(blob), download: `${name}.${kind}` }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 10_000); };
+    const copyIt = el("button", { type: "button" }, L(word)), saveIt = el("button", { type: "button" }, L("savePicture"));
+    copyIt.addEventListener("click", async () => {
+      const own = alone();
+      if (!own) return;
+      const image = drawn(own);
+      // where a page may not put an image there, it is saved
+      try { await navigator.clipboard.write([new ClipboardItem({ "image/png": image })]); copyIt.textContent = L("copied"); setTimeout(() => { copyIt.textContent = L(word); }, 2000); } catch { save(await image, "png"); }
+    });
+    saveIt.addEventListener("click", () => { const own = alone(); if (own) save(new Blob([own.svg], { type: "image/svg+xml" }), "svg"); });
+    document.getElementById(id)!.replaceChildren(copyIt, saveIt);
+  };
+  take("take", "copyPicture", called, () => clean(doc, { ...options, symbols: shape.value as Symbols, theme: themes.value as Theme }, values(), gone()));
+  // never narrower than its words need, as it is on a telephone
+  if (!steady || sliders.length) take("takeWave", "copyWaves", `${called}-graph`, () => { const W = Math.max(640, wave.clientWidth), drawnNow = wavesIn(W, true); return drawnNow && cleanWaves(doc, drawnNow, W, themes.value as Theme); });
 
   // how the circuit is written, in the language it is read in; it stays open when that changes
   const box = document.getElementById("written");
@@ -135,13 +143,12 @@ function show(lang: Lang, kept?: Kept): Shown {
     if (!curves.has(key)) { if (curves.size > 20) curves.clear(); curves.set(key, sweep(doc, refs, steps[0]!, steps.at(-1)!, with_, out)); }
     return curves.get(key)!;
   };
-  function drawCurves(): void {
-    const s = sliders[along], W = Math.max(300, wave.clientWidth);
-    if (!s) return;
-    try {
-      const { inner, height } = wavesOf(doc, l, curve(values(), gone()), curve(started, new Set()), s.scale.of(s.value()), { a: 0, b: s.scale.long }, W, false, axisOf(doc, along, W));
-      wave.innerHTML = `<svg width="${W}" height="${height}" viewBox="0 0 ${W} ${height}" role="img">${inner}</svg>`;
-    } catch { wave.replaceChildren(); } // somewhere along it there is no answer
+  /** The waves, or what a slider does; `alone`: without what there is at the time that is looked at. Null where somewhere along it there is no answer. */
+  function wavesIn(W: number, alone = false): { inner: string; height: number } | null {
+    if (!steady) return wavesOf(doc, l, run, first, alone ? null : t, seen, W, !alone && seen.b - seen.a >= end * (1 - 1e-9));
+    const s = sliders[along];
+    if (!s) return null;
+    try { return wavesOf(doc, l, curve(values(), gone()), curve(started, new Set()), alone ? null : s.scale.of(s.value()), { a: 0, b: s.scale.long }, W, false, axisOf(doc, along, W)); } catch { return null; }
   }
 
   function drawNow(): void {
@@ -157,10 +164,10 @@ function show(lang: Lang, kept?: Kept): Shown {
     sch.innerHTML = frame(doc, l, l.bounds, "", picture(doc, l, { ...options, symbols: shape.value as Symbols }, momentOf(doc, l, run, t, values(), gone())));
     // never larger than it was made, and never so small that its words cannot be read
     Object.assign(sch.querySelector("svg")!.style, { maxWidth: `${l.bounds.w}px`, minWidth: `${Math.min(0.69 * l.bounds.w, 560)}px` });
-    if (steady) { lines.forEach((b, k) => b.setAttribute("aria-pressed", String(k === along))); drawCurves(); return; }
-    const { inner, height } = wavesOf(doc, l, run, first, t, v, W, whole);
-    strip.innerHTML = whole ? "" : `<svg width="${W}" height="${STRIP}" viewBox="0 0 ${W} ${STRIP}" role="img" aria-label="${L("all")}">${stripOf(doc, run, t, v, W)}</svg>`;
-    wave.innerHTML = `<svg width="${W}" height="${height}" viewBox="0 0 ${W} ${height}" role="img">${inner}</svg>`;
+    if (steady) { lines.forEach((b, k) => b.setAttribute("aria-pressed", String(k === along))); }
+    const waves = wavesIn(W);
+    strip.innerHTML = whole || steady ? "" : `<svg width="${W}" height="${STRIP}" viewBox="0 0 ${W} ${STRIP}" role="img" aria-label="${L("all")}">${stripOf(doc, run, t, v, W)}</svg>`;
+    wave.innerHTML = waves ? `<svg width="${W}" height="${waves.height}" viewBox="0 0 ${W} ${waves.height}" role="img">${waves.inner}</svg>` : "";
   }
   function change(): void {
     for (const s of sliders) s.out.value = sayOf(s.e, s.value());

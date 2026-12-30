@@ -19,6 +19,7 @@
   "copied": "已复制",
   "index": "电路一览",
   "copyPicture": "复制电路图",
+  "copyWaves": "复制图表",
   "savePicture": "保存为 SVG",
   "zoomIn": "放大",
   "zoomOut": "缩小",

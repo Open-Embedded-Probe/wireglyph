@@ -7,7 +7,7 @@
   <path class="w" d="M230 110V150"/>
 </g>
 <g id="net-OUT"><title>OUT</title>
-  <path class="w" d="M230 210V270M230 270H310M230 370V310M230 310H310"/>
+  <path class="w" d="M230 210V270M230 270H284M230 370V310M230 310H310M284 270V310"/>
   <path class="w" d="M310 310V325"/>
 </g>
 <g id="net-IN"><title>IN</title>
@@ -46,8 +46,7 @@
   <text class="v" x="330" y="370" text-anchor="start">47 Ω</text>
 </g>
 <circle class="dot" cx="120" cy="180" r="3.6"/>
-<circle class="port" cx="310" cy="270" r="4"/>
+<circle class="dot" cx="284" cy="310" r="3.6"/>
 <text class="net" x="270" y="261" text-anchor="middle">OUT</text>
 <text class="net" x="60" y="171" text-anchor="middle">IN</text>
-<text class="net" x="270" y="301" text-anchor="middle">OUT</text>
 </svg>

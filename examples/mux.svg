@@ -25,11 +25,11 @@
   <text class="pin" x="220" y="351" text-anchor="start">ADC</text>
 </g>
 <g id="net-A"><title>A</title>
-  <path class="w" d="M30 620H110"/>
-  <path class="w" d="M0 270V330"/>
+  <path class="w" d="M30 620H50M0 320H50M50 320V620"/>
+  <path class="w" d="M0 320V330"/>
 </g>
 <g id="net-B"><title>B</title>
-  <path class="w" d="M30 890H110"/>
+  <path class="w" d="M30 890H70M0 450V460M0 460H70M70 460V890"/>
   <path class="w" d="M0 390V450"/>
 </g>
 <g id="net-Y"><title>Y</title>
@@ -76,14 +76,8 @@
   <text class="n" x="-18" y="924" text-anchor="end">つまみ 2</text>
 </g>
 <circle class="dot" cx="110" cy="360" r="3.6"/>
-<circle class="port" cx="0" cy="270" r="4"/>
-<circle class="port" cx="0" cy="450" r="4"/>
-<circle class="port" cx="110" cy="620" r="4"/>
-<circle class="port" cx="110" cy="890" r="4"/>
 <text class="net" x="12" y="185" text-anchor="start">SEL</text>
-<text class="net" x="10" y="287" text-anchor="start">A</text>
+<text class="net" x="23.34" y="311" text-anchor="middle">A</text>
 <text class="net" x="10" y="443" text-anchor="start">B</text>
 <text class="net" x="160" y="351" text-anchor="middle">Y</text>
-<text class="net" x="70" y="611" text-anchor="middle">A</text>
-<text class="net" x="70" y="881" text-anchor="middle">B</text>
 </svg>

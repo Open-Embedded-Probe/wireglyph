@@ -1,120 +1,119 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1023" height="846" viewBox="-198 82 1023 846" role="img" lang="ja">
+<svg xmlns="http://www.w3.org/2000/svg" width="1173" height="698" viewBox="-198 -70 1173 698" role="img" lang="ja">
 <title>USB から書き込みモードで起動させる</title>
 <desc>R1 10 kΩ: DTR - B1; Q1: EN - B1 - RTS; R3 10 kΩ: VDD - EN; C1 1 µF: EN - GND; R2 10 kΩ: RTS - B2; Q2: IO0 - B2 - DTR; R4 10 kΩ: VDD - IO0; USB.DTR (output): DTR; USB.RTS (output): RTS; ESP32.EN (input): EN; ESP32.IO0 (input): IO0</desc>
 <style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env{stroke:#6a7280}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env{stroke:#93a0b3}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
-<rect class="bg" x="-198" y="82" width="1023" height="846"/>
-<linearGradient id="USB-fill" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="USB-line" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M-170 110H-8A8 8 0 0 1 0 118V312A8 8 0 0 1 -8 320H-170" fill="url(#USB-fill)" stroke="url(#USB-line)" stroke-width="1.5"/>
-<linearGradient id="ESP32-fill" gradientUnits="userSpaceOnUse" x1="796.5" y1="0" x2="706.5" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="ESP32-line" gradientUnits="userSpaceOnUse" x1="796.5" y1="0" x2="706.5" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M796.5 360H628A8 8 0 0 0 620 368V742A8 8 0 0 0 628 750H796.5" fill="url(#ESP32-fill)" stroke="url(#ESP32-line)" stroke-width="1.5"/>
+<rect class="bg" x="-198" y="-70" width="1173" height="698"/>
+<linearGradient id="USB-fill" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="USB-line" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M-170 110H-8A8 8 0 0 1 0 118V242A8 8 0 0 1 -8 250H-170" fill="url(#USB-fill)" stroke="url(#USB-line)" stroke-width="1.5"/>
+<linearGradient id="USB-2-fill" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="USB-2-line" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M-170 460H-8A8 8 0 0 1 0 468V592A8 8 0 0 1 -8 600H-170" fill="url(#USB-2-fill)" stroke="url(#USB-2-line)" stroke-width="1.5"/>
+<linearGradient id="ESP32-fill" gradientUnits="userSpaceOnUse" x1="946.5" y1="0" x2="856.5" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="ESP32-line" gradientUnits="userSpaceOnUse" x1="946.5" y1="0" x2="856.5" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M946.5 40H778A8 8 0 0 0 770 48V422A8 8 0 0 0 778 430H946.5" fill="url(#ESP32-fill)" stroke="url(#ESP32-line)" stroke-width="1.5"/>
 <g id="USB"><title>USB</title>
   <g id="USB.RTS"><title>USB.RTS</title>
   <path class="w" d="M0 180H-58"/>
   <path class="s" d="M-84 165V195L-58 180Z"/>
   <path class="a" d="M-84 180H-136"/>
 </g>
-  <g id="USB.DTR"><title>USB.DTR</title>
-  <path class="w" d="M0 250H-58"/>
-  <path class="s" d="M-84 235V265L-58 250Z"/>
-  <path class="a" d="M-84 250H-136"/>
-</g>
   <text x="-14" y="135" text-anchor="end"><tspan class="id">USB</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
   <text class="pin" x="-10" y="171" text-anchor="end">RTS</text>
-  <text class="pin" x="-10" y="241" text-anchor="end">DTR</text>
+</g>
+<g id="USB-2"><title>USB</title>
+  <g id="USB.DTR"><title>USB.DTR</title>
+  <path class="w" d="M0 530H-58"/>
+  <path class="s" d="M-84 515V545L-58 530Z"/>
+  <path class="a" d="M-84 530H-136"/>
+</g>
+  <text x="-14" y="485" text-anchor="end"><tspan class="id">USB</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+  <text class="pin" x="-10" y="521" text-anchor="end">DTR</text>
 </g>
 <g id="ESP32"><title>ESP32</title>
   <g id="ESP32.IO0"><title>ESP32.IO0</title>
-  <path class="w" d="M620 430H678"/>
-  <path class="s" d="M678 415V445L704 430Z"/>
-  <path class="a" d="M704 430H762.5"/>
+  <path class="w" d="M770 110H828"/>
+  <path class="s" d="M828 95V125L854 110Z"/>
+  <path class="a" d="M854 110H912.5"/>
 </g>
   <g id="ESP32.EN"><title>ESP32.EN</title>
-  <path class="w" d="M620 680H678"/>
-  <path class="s" d="M678 665V695L704 680Z"/>
-  <path class="a" d="M704 680H762.5"/>
+  <path class="w" d="M770 360H828"/>
+  <path class="s" d="M828 345V375L854 360Z"/>
+  <path class="a" d="M854 360H912.5"/>
 </g>
-  <text x="634" y="385" text-anchor="start"><tspan class="id">ESP32</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
-  <text class="pin" x="630" y="421" text-anchor="start">IO0</text>
-  <text class="n" x="780.5" y="421" text-anchor="end">起動モード</text>
-  <text class="pin" x="630" y="671" text-anchor="start">EN</text>
-  <text class="n" x="780.5" y="671" text-anchor="end">リセット</text>
+  <text x="784" y="65" text-anchor="start"><tspan class="id">ESP32</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+  <text class="pin" x="780" y="101" text-anchor="start">IO0</text>
+  <text class="n" x="930.5" y="101" text-anchor="end">起動モード</text>
+  <text class="pin" x="780" y="351" text-anchor="start">EN</text>
+  <text class="n" x="930.5" y="351" text-anchor="end">リセット</text>
 </g>
 <g id="net-RTS"><title>RTS</title>
-  <path class="w" d="M0 180H70M420 780V900M420 900H500"/>
-</g>
-<g id="net-B2"><title>B2</title>
-  <path class="w" d="M130 180H230M0 500H80"/>
-</g>
-<g id="net-DTR"><title>DTR</title>
-  <path class="w" d="M0 250H80M110 530V590M110 590H180"/>
+  <path class="w" d="M0 180H70M570 460V580M60 180V580M60 580H570"/>
 </g>
 <g id="net-IO0"><title>IO0</title>
-  <path class="w" d="M110 430V470M110 430H620"/>
-  <path class="w" d="M110 395V430"/>
+  <path class="w" d="M260 110V150M260 110H770"/>
+  <path class="w" d="M260 75V110"/>
+</g>
+<g id="net-DTR"><title>DTR</title>
+  <path class="w" d="M260 210V270M260 270H330M0 530H80M260 270H80M80 270V530"/>
 </g>
 <g id="net-VDD"><title>VDD</title>
-  <path class="w" d="M110 300V335"/>
-  <path class="w" d="M420 550V585"/>
+  <path class="w" d="M260 -20V15"/>
+  <path class="w" d="M570 230V265"/>
 </g>
 <g id="net-B1"><title>B1</title>
-  <path class="w" d="M240 590H310M310 750H390M310 590V750"/>
+  <path class="w" d="M390 270H460M460 430H540M460 270V430"/>
+</g>
+<g id="net-B2"><title>B2</title>
+  <path class="w" d="M130 180H230"/>
 </g>
 <g id="net-EN"><title>EN</title>
-  <path class="w" d="M420 680V720M420 680H620"/>
-  <path class="w" d="M420 645V680"/>
-  <path class="w" d="M530 680V740"/>
+  <path class="w" d="M570 360V400M570 360H770"/>
+  <path class="w" d="M570 325V360"/>
+  <path class="w" d="M680 360V420"/>
 </g>
 <g id="net-GND"><title>GND</title>
-  <path class="w" d="M530 800V840"/>
+  <path class="w" d="M680 480V520"/>
 </g>
-<path class="s" d="M98 300H122"/>
-<text x="110" y="290" text-anchor="middle"><tspan class="id">VDD</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
-<path class="s" d="M408 550H432"/>
-<text x="420" y="540" text-anchor="middle"><tspan class="id">VDD</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
-<path class="s" d="M519 840H541M523 845H537M527 850H533"/>
+<path class="s" d="M248 -20H272"/>
+<text x="260" y="-30" text-anchor="middle"><tspan class="id">VDD</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+<path class="s" d="M558 230H582"/>
+<text x="570" y="220" text-anchor="middle"><tspan class="id">VDD</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+<path class="s" d="M669 520H691M673 525H687M677 530H683"/>
 <g id="R2"><title>R2</title>
   <g transform="translate(100 180) rotate(-90)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
   <text x="100" y="160" text-anchor="middle"><tspan class="id">R2</tspan><tspan class="v" dx="6">10 kΩ</tspan></text>
 </g>
 <g id="Q2"><title>Q2</title>
-  <g transform="translate(110 500)"><path class="w" d="M-30 0H-12"/><path class="s" d="M-12 -14V14M-12 -7L0 -18V-30M-12 7L0 18V30"/><path class="si" d="M-.5 17.5L-9.1 15L-3.7 9.2Z"/></g>
-  <text class="id" x="126" y="505" text-anchor="start">Q2</text>
+  <g transform="translate(260 180)"><path class="w" d="M-30 0H-12"/><path class="s" d="M-12 -14V14M-12 -7L0 -18V-30M-12 7L0 18V30"/><path class="si" d="M-.5 17.5L-9.1 15L-3.7 9.2Z"/></g>
+  <text class="id" x="276" y="185" text-anchor="start">Q2</text>
 </g>
 <g id="R4"><title>R4</title>
-  <g transform="translate(110 365)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
-  <text class="id" x="130" y="361" text-anchor="start">R4</text>
-  <text class="v" x="130" y="380" text-anchor="start">10 kΩ</text>
+  <g transform="translate(260 45)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="280" y="41" text-anchor="start">R4</text>
+  <text class="v" x="280" y="60" text-anchor="start">10 kΩ</text>
 </g>
 <g id="R1"><title>R1</title>
-  <g transform="translate(210 590) rotate(-90)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
-  <text x="210" y="570" text-anchor="middle"><tspan class="id">R1</tspan><tspan class="v" dx="6">10 kΩ</tspan></text>
+  <g transform="translate(360 270) rotate(-90)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text x="360" y="250" text-anchor="middle"><tspan class="id">R1</tspan><tspan class="v" dx="6">10 kΩ</tspan></text>
 </g>
 <g id="Q1"><title>Q1</title>
-  <g transform="translate(420 750)"><path class="w" d="M-30 0H-12"/><path class="s" d="M-12 -14V14M-12 -7L0 -18V-30M-12 7L0 18V30"/><path class="si" d="M-.5 17.5L-9.1 15L-3.7 9.2Z"/></g>
-  <text class="id" x="436" y="755" text-anchor="start">Q1</text>
+  <g transform="translate(570 430)"><path class="w" d="M-30 0H-12"/><path class="s" d="M-12 -14V14M-12 -7L0 -18V-30M-12 7L0 18V30"/><path class="si" d="M-.5 17.5L-9.1 15L-3.7 9.2Z"/></g>
+  <text class="id" x="586" y="435" text-anchor="start">Q1</text>
 </g>
 <g id="R3"><title>R3</title>
-  <g transform="translate(420 615)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
-  <text class="id" x="440" y="611" text-anchor="start">R3</text>
-  <text class="v" x="440" y="630" text-anchor="start">10 kΩ</text>
+  <g transform="translate(570 295)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="590" y="291" text-anchor="start">R3</text>
+  <text class="v" x="590" y="310" text-anchor="start">10 kΩ</text>
 </g>
 <g id="C1"><title>C1</title>
-  <g transform="translate(530 770)"><path class="w" d="M0 -30V-4M0 4V30"/><path class="s" d="M-14 -4H14M-14 4H14"/></g>
-  <text class="id" x="554" y="766" text-anchor="start">C1</text>
-  <text class="v" x="554" y="785" text-anchor="start">1 µF</text>
+  <g transform="translate(680 450)"><path class="w" d="M0 -30V-4M0 4V30"/><path class="s" d="M-14 -4H14M-14 4H14"/></g>
+  <text class="id" x="704" y="446" text-anchor="start">C1</text>
+  <text class="v" x="704" y="465" text-anchor="start">1 µF</text>
 </g>
-<circle class="dot" cx="110" cy="430" r="3.6"/>
-<circle class="dot" cx="420" cy="680" r="3.6"/>
-<circle class="dot" cx="530" cy="680" r="3.6"/>
-<circle class="port" cx="230" cy="180" r="4"/>
-<circle class="port" cx="80" cy="250" r="4"/>
-<circle class="port" cx="0" cy="500" r="4"/>
-<circle class="port" cx="500" cy="900" r="4"/>
+<circle class="dot" cx="260" cy="110" r="3.6"/>
+<circle class="dot" cx="570" cy="360" r="3.6"/>
+<circle class="dot" cx="680" cy="360" r="3.6"/>
+<circle class="dot" cx="260" cy="270" r="3.6"/>
+<circle class="dot" cx="60" cy="180" r="3.6"/>
 <text class="net" x="35" y="171" text-anchor="middle">RTS</text>
+<text class="net" x="425" y="261" text-anchor="middle">B1</text>
+<text class="net" x="515" y="101" text-anchor="middle">IO0</text>
 <text class="net" x="180" y="171" text-anchor="middle">B2</text>
-<text class="net" x="40" y="241" text-anchor="middle">DTR</text>
-<text class="net" x="145" y="581" text-anchor="middle">DTR</text>
-<text class="net" x="275" y="581" text-anchor="middle">B1</text>
-<text class="net" x="365" y="421" text-anchor="middle">IO0</text>
-<text class="net" x="40" y="491" text-anchor="middle">B2</text>
-<text class="net" x="460" y="891" text-anchor="middle">RTS</text>
-<text class="net" x="475" y="671" text-anchor="middle">EN</text>
+<text class="net" x="625" y="351" text-anchor="middle">EN</text>
+<text class="net" x="40" y="521" text-anchor="middle">DTR</text>
 </svg>

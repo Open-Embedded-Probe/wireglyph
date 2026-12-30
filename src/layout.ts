@@ -2,6 +2,7 @@ import { endsOf, GND, isBox, isLow, isChannel, isTransistor, type Diagnostic, ty
 import { arranged, endsAll, isChip, isWide, roomOf } from "./blocks.ts";
 import { aboutPart, showLimits, showOf, showRails, showValue } from "./value.ts";
 import { connectionsHold } from "./check.ts";
+import { join } from "./join.ts";
 import { saidOf, timerOf } from "./logic.ts";
 import { wordsOf } from "./words.ts";
 
@@ -40,6 +41,8 @@ export type Layout = {
   webs: string[];
   /** Lines that are joined to another by their name alone, which stands on both: what they go by here, and the net they are of. */
   aka: Map<string, string>;
+  /** The nets whose lines would have been joined so, but for the room there was for a line between them. */
+  joined: string[];
   bounds: { x: number; y: number; w: number; h: number };
 };
 
@@ -60,6 +63,12 @@ export function labelBox(l: Label): { x1: number; y1: number; x2: number; y2: nu
 type Cut = { net: string; el?: Element; pin?: Pin; q?: Element };
 /** An end of an element, or a pin, that is taken away from its net altogether: it gets a line of its own, joined to the net by its name. */
 type Parting = { part: Element | Pin; at: string };
+/** The same, told by names, which stay the same as others are taken away: of an element or of a pin, and the net as the text has it. */
+type Spot = { ref: string; pin?: string; net: string };
+/** How many times other places for the names of lines are tried, once a circuit can be drawn: there may be some with which it needs fewer. So many for each of its parts, in all: what is large takes longer each time. */
+const TRIES = 1500;
+/** In how many of them lines are led round in place of the names, to see how it looks, again for each of its parts: that takes longer. */
+const LOOKS = 250;
 /** A net whose port there is no place for: its name is there all the same. */
 type Bare = { port: string };
 const notAtEnd = (port: string): string => `${port} is not at an end of the row: its port is not drawn`;
@@ -85,10 +94,71 @@ export function layout(doc: Doc, live = false): { layout: Layout | null; diagnos
     }
   };
   const placeAs = (doc: Doc, told: Diagnostic[], live: boolean, alone: ReadonlySet<string>): Layout => {
-    const { written, doc: drawn, aka } = arranged(doc, NAMESAKE, alone), most = aka.size + 15;
-    doc = drawn;
-    const bare: Diagnostic[] = [];
+    const { written, doc: drawn, aka } = arranged(doc, NAMESAKE, alone);
+    const first = placeFrom(drawn, written, aka, live, [], Infinity)!;
+    let tries = 0, best = first;
+    const size = drawn.elements.length + drawn.pins.length;
+    const spots = (nets: Set<string>): Spot[] => [...drawn.elements.flatMap((e) => e.nets.filter((n) => nets.has(n)).map((net): Spot => ({ ref: e.ref, net }))), ...drawn.pins.filter((p) => nets.has(p.net)).map((p): Spot => ({ ref: p.part, pin: p.name, net: p.net }))];
+    const same = (a: Spot, b: Spot) => a.ref === b.ref && a.pin === b.pin && a.net === b.net;
+    // one name less: without one of them, or with one that takes the place of two
+    for (let better = true; better && best.spots.length > 1;) {
+      better = false;
+      const now = best.spots, others = spots(new Set(now.map((x) => x.net))).filter((x) => !now.some((y) => same(x, y)));
+      const ways = [...now.map((_, i) => now.filter((_, k) => k !== i)), ...now.flatMap((_, i) => now.slice(i + 1).flatMap((_, j) => others.map((x) => [...now.filter((_, k) => k !== i && k !== i + 1 + j), x])))];
+      for (const start of ways) {
+        if (tries++ >= TRIES / size) break;
+        try { const next = placeFrom(drawn, written, aka, live, start, now.length - 1); if (next) { best = next; better = true; break; } } catch (e) { if (!(e instanceof CannotDraw)) throw e; }
+      }
+    }
+    // then with lines after all, where there is room for them between what is drawn
+    const held = new Set(written.ports.keys()), lined = (b: typeof best) => ({ by: b, l: join(written, b.layout, held) });
+    let { by, l } = lined(best);
+    if (first !== best && l.aka.size) { const more = lined(first); if (more.l.aka.size < l.aka.size) ({ by, l } = more); }
+    // a part that is drawn in more than one place may be in one with other ends apart, or a few more, and lines to those
+    const parts = new Set(l.boxes.map((b) => b.part)).size;
+    if (l.joined.length && l.boxes.length > parts) {
+      const ends = spots(new Set(drawn.elements.flatMap((e) => e.nets).filter((n) => n !== GND && !doc.power.has(n))));
+      let now = { by, l }, looked = 0, led = 0;
+      for (let better = true; better && now.l.boxes.length > parts;) {
+        better = false;
+        if (led >= LOOKS / size) break;
+        const has = now.by.spots, others = ends.filter((x) => !has.some((y) => same(x, y)));
+        for (const start of [...others.map((x) => [...has, x]), ...has.flatMap((_, k) => others.map((x) => has.with(k, x)))]) {
+          if (looked++ >= TRIES / 2 / size) break;
+          try {
+            const next = placeFrom(drawn, written, aka, live, start, has.length + 1);
+            if (!next || next.layout.boxes.length > now.l.boxes.length || easeOf(next.layout) >= easeOf(now.l)) continue; // its lines are still to come
+            if (led++ >= LOOKS / size) break;
+            const more = lined(next);
+            if (more.l.aka.size <= now.l.aka.size && easeOf(more.l) < easeOf(now.l)) { now = more; better = true; break; }
+          } catch (e) { if (!(e instanceof CannotDraw)) throw e; }
+        }
+      }
+      if (now.l.boxes.length < l.boxes.length) ({ by, l } = now);
+    }
+    told.push(...by.told);
+    return l.joined.length ? { ...l, bounds: boundsOf(l) } : l;
+  };
+  /** The circuit with names at these ends of lines, and at as many more as it takes; null where that comes to more than `most`. */
+  const placeFrom = (doc: Doc, written: Doc, first_: ReadonlyMap<string, string>, live: boolean, start: Spot[], fewest: number): { layout: Layout; told: Diagnostic[]; spots: Spot[] } | null => {
+    const aka = new Map(first_), most = aka.size + 15, bare: Diagnostic[] = [], spots: Spot[] = [], told: Diagnostic[] = [], drawn = doc;
     let first: CannotDraw | undefined;
+    const part = ({ part, at }: Parting) => {
+      const own = at + NAMESAKE.repeat(aka.size + 1), net = aka.get(at) ?? at;
+      spots.push({ ref: "ref" in part ? part.ref : part.part, ...(!("ref" in part) && { pin: part.name }), net: at.includes(NAMESAKE) && drawn.elements.some((e) => e.nets.includes(at)) ? at : net });
+      aka.set(own, net);
+      // what is left alone at the other end shows that it goes on, too
+      const left = doc.elements.flatMap((x) => x.nets).filter((n) => n === at).length + doc.pins.filter((p) => p.net === at).length - 1, ports = new Map(doc.ports).set(own, 0);
+      if (!left) ports.delete(at); else if (left < 2 && !ports.has(at)) ports.set(at, 0);
+      doc = "ref" in part
+        ? { ...doc, ports, elements: apartIn(doc.elements, part, at, own) }
+        : { ...doc, ports, pins: doc.pins.map((x) => (x === part ? { ...x, net: own } : x)) };
+    };
+    for (const { ref, pin, net } of start) {
+      const its = pin === undefined ? doc.elements.find((e) => e.ref === ref && e.nets.includes(net)) : doc.pins.find((p) => p.part === ref && p.name === pin && p.net === net);
+      if (!its) return null;
+      part({ part: its, at: net });
+    }
     for (let cuts: Cut[] = []; ;) {
       const own: Diagnostic[] = [];
       try {
@@ -99,10 +169,10 @@ export function layout(doc: Doc, live = false): { layout: Layout | null; diagnos
           const whole = underNames(l, aka);
           if (!connectionsHold(doc, l) || !connectionsHold(written, whole)) { first ??= new CannotDraw(0, "the drawing does not match the connections (a fault in WireGlyph)"); first.way = undefined; throw first; }
           told.push(...own.filter((d) => ![...aka].flat().some((n) => d.message === notAtEnd(n))), ...bare); // a name says where such a one goes on
-          return whole;
+          return { layout: whole, told, spots };
         }
         told.push(...own, ...bare);
-        return l;
+        return { layout: l, told, spots };
       } catch (e) {
         if (!(e instanceof CannotDraw)) throw e;
         if (e.way && "net" in e.way && cuts.length <= 30) { cuts.push(e.way); continue; }
@@ -115,14 +185,8 @@ export function layout(doc: Doc, live = false): { layout: Layout | null; diagnos
         first ??= e;
         // a line without a name of its own cannot be found again by it
         if (!e.way || "net" in e.way || aka.size > most || e.way.at.startsWith("_")) throw first;
-        const { part, at } = e.way, own = at + NAMESAKE.repeat(aka.size + 1);
-        aka.set(own, aka.get(at) ?? at);
-        // what is left alone at the other end shows that it goes on, too
-        const left = doc.elements.flatMap((x) => x.nets).filter((n) => n === at).length + doc.pins.filter((p) => p.net === at).length - 1, ports = new Map(doc.ports).set(own, 0);
-        if (!left) ports.delete(at); else if (left < 2 && !ports.has(at)) ports.set(at, 0);
-        doc = "ref" in part
-          ? { ...doc, ports, elements: apartIn(doc.elements, part, at, own) }
-          : { ...doc, ports, pins: doc.pins.map((x) => (x === part ? { ...x, net: own } : x)) };
+        if (spots.length >= fewest) return null;
+        part(e.way);
         cuts = [];
       }
     }
@@ -224,7 +288,7 @@ function placeWith(doc: Doc, diagnostics: Diagnostic[], live: boolean, cuts: Cut
     const nets = u.foot.steps.map((s) => s.net), stood = Math.max(0, ...(u.high ? below : above).filter((e) => e.nets.some((n) => nets.includes(n))).map(() => 1), ...tails.filter((t) => t.up !== u.high && nets.includes(t.net)).map((t) => t.elements.length));
     u.depth = Math.max(BOTTOM + (u.down.length ? 60 + CHAIN * Math.max(...u.down.map((c) => c.joints.length)) : 0), (u.pin || u.port) && stood ? DECK + 100 + CHAIN * stood : 0);
   }
-  const blank = (): Layout => ({ rails: new Map(), elements: [], boxes: [], wires: [], terminals: [], dots: [], ports: [], supplies: [], netLabels: [], offs: [], webs: [], aka: new Map(), bounds: { x: 0, y: 0, w: 0, h: 0 } });
+  const blank = (): Layout => ({ rails: new Map(), elements: [], boxes: [], wires: [], terminals: [], dots: [], ports: [], supplies: [], netLabels: [], offs: [], webs: [], aka: new Map(), joined: [], bounds: { x: 0, y: 0, w: 0, h: 0 } });
   let out = blank(), upper: Upper | undefined;
   const wire = (net: string, x1: number, y1: number, x2: number, y2: number, e?: Element) => { if (x1 !== x2 || y1 !== y2) out.wires.push({ net, x1, y1, x2, y2, ...(e && { ref: e.ref, soft: e.assumed }) }); };
   /** Puts a net's name in its place and, where the circuit moves, room for its voltage: under it, or under the line where the name is over that, or after it where there is no room lower down. */
@@ -1050,9 +1114,18 @@ function placeWith(doc: Doc, diagnostics: Diagnostic[], live: boolean, cuts: Cut
   const crossed = (o: { x: number; y: number; to: number }) => !moved && solid.some((a) => a.x1 - 4 < o.x && o.x < a.x2 + 4 && a.y1 < Math.max(o.y, o.to) && Math.min(o.y, o.to) < a.y2);
   for (const o of tall) if (crossed(o)) throw new CannotDraw(o.u.q.line, `something is in the way between ${o.u.over!.q.ref} and ${o.u.q.ref}: not drawn yet`, { part: o.u.over!.q, at: o.u.q.nets[0] });
   for (const o of all.offs) if (crossed(o)) throw new CannotDraw(lineOf(o.cut), `something is in the way of what goes down from ${o.net}: not drawn yet`, partOf(o.cut));
-  const m = 28, b = extent(all), x = Math.floor(b.x1 - m), top = Math.floor(b.y1 - m);
-  all.bounds = { x, y: top, w: Math.ceil(b.x2 + m) - x, h: Math.ceil(b.y2 + m) - top };
+  all.bounds = boundsOf(all);
   return all;
+}
+/** How hard a drawing is to follow: by the length of its lines, how often they cross, and how many boxes there are to look at. */
+function easeOf(l: Layout): number {
+  const [across, down] = [l.wires.filter((w) => w.y1 === w.y2), l.wires.filter((w) => w.x1 === w.x2)], inside = (v: number, a: number, b: number) => Math.min(a, b) < v && v < Math.max(a, b);
+  const crossings = across.reduce((n, a) => n + down.filter((d) => d.net !== a.net && inside(d.x1, a.x1, a.x2) && inside(a.y1, d.y1, d.y2)).length, 0);
+  return l.wires.reduce((s, w) => s + Math.abs(w.x2 - w.x1) + Math.abs(w.y2 - w.y1), 0) + 70 * crossings + 150 * l.boxes.length;
+}
+function boundsOf(l: Layout): Layout["bounds"] {
+  const m = 28, b = extent(l), x = Math.floor(b.x1 - m), y = Math.floor(b.y1 - m);
+  return { x, y, w: Math.ceil(b.x2 + m) - x, h: Math.ceil(b.y2 + m) - y };
 }
 
 /** What a row goes on from: where it begins, how far what is there already reaches over and under it, and whether that is the emitter of a transistor on a supply. */
@@ -1160,7 +1233,7 @@ function rowsOf(doc: Doc, nets: string[], series: Element[], uppers: Upper[], hi
     if (seen.has(n)) continue;
     const group = [n];
     seen.add(n);
-    for (const at of group) for (const e of joins.get(at)!) for (const m of endsOf(e)) if (!seen.has(m)) { seen.add(m); group.push(m); }
+    for (const at of group) for (const e of joins.get(at)!) for (const m of endsOf(e)) if (!seen.has(m)) { if (!joins.has(m)) throw new CannotDraw(e.line, `${e.ref} goes on from ${m}, which is over or under a row: not drawn yet`); seen.add(m); group.push(m); }
     const pins = doc.pins.filter((p) => group.includes(p.net) && !isCut(cuts, p, p.net)), at = uppers.filter((u) => group.includes(u.base) && !isCut(cuts, u.q, u.base)), out = at.find((u) => u.pin)?.pin ?? (at[0] && pinOf(at[0]));
     if (at.length === 2 && at[1]!.over === at[0]) at.reverse();
     const both = at.length === 2 && at[0]!.over === at[1] && gatesOnly(at[0]!);
@@ -1546,7 +1619,7 @@ export function bodyOf(e: Placed): Area {
   const aside = isTransistor(e.el) ? 30 : isDeep(e.el) ? 28 : 14;
   return e.vertical ? { x1: e.x - (e.mirror ? 14 : aside), x2: e.x + (e.mirror ? aside : 14), y1: e.y - 30, y2: e.y + 30 } : isTransistor(e.el) ? { x1: e.x - 30, x2: e.x + 30, y1: e.y - 30, y2: e.y + 26 } : { x1: e.x - 30, x2: e.x + 30, y1: e.y - 14, y2: e.y + aside };
 }
-const placeOf = (b: Box): Area => ({ x1: Math.min(b.edge, b.edge + b.dir * b.width), x2: Math.max(b.edge, b.edge + b.dir * b.width), y1: b.top, y2: b.bottom });
+export const placeOf = (b: Box): Area => ({ x1: Math.min(b.edge, b.edge + b.dir * b.width), x2: Math.max(b.edge, b.edge + b.dir * b.width), y1: b.top, y2: b.bottom });
 const meet = (a: Area, b: Area): boolean => a.x1 < b.x2 && b.x1 < a.x2 && a.y1 < b.y2 && b.y1 < a.y2;
 /** A name over a line across that another line goes through is put where on its line there is room for it. */
 function slideNames(l: Layout): void {
@@ -1564,7 +1637,7 @@ function slideNames(l: Layout): void {
   });
 }
 /** The places a row takes, thing by thing. */
-function areasOf(l: Layout): Area[] {
+export function areasOf(l: Layout): Area[] {
   return [
     ...l.wires.map((w) => ({ x1: Math.min(w.x1, w.x2), x2: Math.max(w.x1, w.x2), y1: Math.min(w.y1, w.y2), y2: Math.max(w.y1, w.y2) })),
     ...l.elements.map((e) => bodyOf(e)),
@@ -1573,7 +1646,7 @@ function areasOf(l: Layout): Area[] {
     ...textsOf(l).map(labelBox),
   ];
 }
-const textsOf = (l: Layout): Label[] => [...l.netLabels, ...l.elements.flatMap((e) => [...e.labels, ...(e.amp ? [e.amp] : []), ...(e.state ? [e.state] : [])]), ...l.supplies.flatMap((s) => s.label ?? [])];
+export const textsOf = (l: Layout): Label[] => [...l.netLabels, ...l.elements.flatMap((e) => [...e.labels, ...(e.amp ? [e.amp] : []), ...(e.state ? [e.state] : [])]), ...l.supplies.flatMap((s) => s.label ?? [])];
 
 function extent(l: Layout): { x1: number; y1: number; x2: number; y2: number } {
   let x1 = Infinity, y1 = Infinity, x2 = -Infinity, y2 = -Infinity;

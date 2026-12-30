@@ -1,17 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="640" height="976" viewBox="0 0 640 976" role="img" lang="ja">
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="957" viewBox="0 0 640 957" role="img" lang="ja">
 <title>小さな信号で大きな電流を出す</title>
 <desc>V1 ±2 V 1 kHz: IN - GND; Q1: VCC - IN - OUT; Q2: VEE - IN - OUT; R1 47 Ω: OUT - GND</desc>
 <style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.flow,.grid,.trace,.ghost,.dig,.now{fill:none;stroke-linejoin:round}.flow{stroke-width:4.5;stroke-linecap:round;opacity:.55}.amp,.state,.lane{font-size:13px;font-weight:650}.gate.on{stroke-width:3.4}.burst{fill-opacity:.3;stroke-width:2;stroke-linejoin:round}.warn{font-weight:650}.off{opacity:.38}.gone{opacity:.22}.tick{font-size:12px}.said{paint-order:stroke;stroke-width:4;stroke-linejoin:round}.band{opacity:.13}.trace{stroke-width:2.4}.ghost{stroke-width:1.4;stroke-dasharray:5 4}.dig{stroke-width:2.2}.lamp{stroke-width:1.5}.span{opacity:.1}.tab{opacity:.18}.named{font-size:12.5px;font-weight:650}.whole,.seen{fill-opacity:.16;stroke-width:1.2}.whole{fill:none}.now{stroke-width:1.4}.bg{fill:#ffffff}.w{stroke:#000000}.dot,.net{fill:#000000}.port{fill:#ffffff;stroke:#000000;stroke-width:1.75}.s{stroke:#000000}.si,.id{fill:#000000}.a,.env{stroke:#444444}.load{fill:#f4f4f4}.v,.n,.pin{fill:#444444}.g0{stop-color:#f4f4f4}.g1{stop-color:#444444}.flow,.now{stroke:#000000}.head,.amp,.nowdot{fill:#000000}.bad,.warn{fill:#000000}.burst{fill:#000000;stroke:#000000}.said{stroke:#ffffff}.gate,.dig,.lamp{stroke:#000000}.state,.lane.g{fill:#000000}.lane.t{fill:#000000}.trace{stroke:#000000}.span,.tab,.named,.seen{fill:#000000}.seen{stroke:#000000}.whole{stroke:#cccccc}.ghost{stroke:#444444}.grid{stroke:#cccccc}.band,.tick{fill:#444444}.w{stroke-width:1.3}.s{stroke-width:2.2}.net{font-style:italic}.burst{fill-opacity:.12}.flow{stroke:#bdbdbd;stroke-width:9;opacity:1}.now{stroke-dasharray:2 3}.trace{stroke-width:2}.dig{stroke-width:1.6}.lamp{filter:grayscale(1)}</style>
-<rect class="bg" x="0" y="0" width="640" height="976"/>
+<rect class="bg" x="0" y="0" width="640" height="957"/>
 <g transform="translate(133 -60)">
 <path class="flow" d="M200 180H218"/>
 <path class="flow" d="M230 110V162L218 173V187L230 198V270"/>
 <path class="flow" d="M0 180V270"/>
 <path class="flow" d="M400 320V410"/>
+<path class="flow" d="M400 335V320"/>
+<path class="flow" d="M400 320H310"/>
+<path class="flow" d="M310 320V270"/>
+<path class="flow" d="M310 270H230"/>
+<path class="flow" d="M230 270V210"/>
 <path class="flow" d="M0 180H120"/>
 <path class="flow" d="M120 180H200"/>
-<path class="flow" d="M230 270H310"/>
-<path class="flow" d="M315 320H400"/>
 <path class="head" d="M237 254L223 254L230 265Z"/>
 <path class="head" d="M-7 262L7 262L0 251Z"/>
 <path class="head" d="M407 394L393 394L400 405Z"/>
@@ -19,7 +22,7 @@
   <path class="w" d="M230 110V150"/>
 </g>
 <g id="net-OUT"><title>OUT</title>
-  <path class="w" d="M230 210V270M230 270H310M230 380V320M230 320H400"/>
+  <path class="w" d="M230 210V270M230 270H310M230 380V320M230 320H400M310 270V320"/>
   <path class="w" d="M400 320V335"/>
 </g>
 <g id="net-IN"><title>IN</title>
@@ -58,17 +61,15 @@
   <text class="v" x="420" y="380" text-anchor="start">47 Ω</text>
 </g>
 <circle class="dot" cx="120" cy="180" r="3.6"/>
-<circle class="port" cx="310" cy="270" r="4"/>
+<circle class="dot" cx="310" cy="320" r="3.6"/>
 <text class="net" x="270" y="261" text-anchor="middle">OUT</text>
 <text class="net" x="60" y="171" text-anchor="middle">IN</text>
-<text class="net" x="315" y="311" text-anchor="middle">OUT</text>
 <text class="state" x="246" y="214" text-anchor="start">半分オン</text>
 <text class="amp" x="-18" y="230" text-anchor="end">0.27 mA</text>
 <text class="state" x="246" y="444" text-anchor="start">オフ</text>
 <text class="amp" x="382" y="370" text-anchor="end">26.8 mA</text>
 <text class="amp" x="270" y="285" text-anchor="middle">1.26 V</text>
 <text class="amp" x="60" y="195" text-anchor="middle">2.00 V</text>
-<text class="amp" x="315" y="335" text-anchor="middle">1.26 V</text>
 </g>
 <text class="n" x="24" y="479">回路図は、波形の縦の線（0.25 ms）の時の様子です。</text>
 <g transform="translate(0 498)">
@@ -78,6 +79,5 @@
 <text class="n" x="24" y="884">IN の揺れの幅（0–2 ms）</text>
 <path class="grid" d="M24 893H616"/><text class="v" x="384" y="911">2.52 V</text><text class="id" x="486.4" y="911"></text>
 <text class="n" x="24" y="911">OUT の揺れの幅（0–2 ms）</text>
-<text class="n" x="24" y="938">同じ名前の線（OUT）は、離れて描いてあってもつながっています。</text>
-<text class="n" x="24" y="957">仮定: トランジスターは hFE の倍率で電流を流し、40 V を超えると耐えられない。</text>
+<text class="n" x="24" y="938">仮定: トランジスターは hFE の倍率で電流を流し、40 V を超えると耐えられない。</text>
 </svg>

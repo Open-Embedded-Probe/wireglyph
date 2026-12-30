@@ -4,7 +4,7 @@
 <style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env{stroke:#6a7280}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env{stroke:#93a0b3}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
 <rect class="bg" x="-58" y="60" width="609" height="465"/>
 <g id="net-OUT"><title>OUT</title>
-  <path class="w" d="M150 192H136M136 192V216M390 210V270M390 270H470M390 370V310M390 310H470"/>
+  <path class="w" d="M150 192H136M136 192V216M390 210V270M390 370V310M390 310H470M136 216V270M136 270H390M390 270V310"/>
   <path class="w" d="M470 310V325"/>
 </g>
 <g id="net-IN"><title>IN</title>
@@ -53,11 +53,9 @@
   <text class="v" x="490" y="370" text-anchor="start">47 Ω</text>
 </g>
 <circle class="dot" cx="280" cy="180" r="3.6"/>
-<circle class="port" cx="136" cy="216" r="4"/>
-<circle class="port" cx="470" cy="270" r="4"/>
-<text class="net" x="136" y="235" text-anchor="middle">OUT</text>
+<circle class="dot" cx="390" cy="270" r="3.6"/>
+<circle class="dot" cx="390" cy="310" r="3.6"/>
+<text class="net" x="258.02" y="261" text-anchor="middle">OUT</text>
 <text class="net" x="75" y="171" text-anchor="middle">IN</text>
-<text class="net" x="430" y="261" text-anchor="middle">OUT</text>
 <text class="net" x="320" y="171" text-anchor="middle">B</text>
-<text class="net" x="430" y="301" text-anchor="middle">OUT</text>
 </svg>

@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="596" height="636" viewBox="-109 62 596 636" role="img" lang="ja">
+<svg xmlns="http://www.w3.org/2000/svg" width="605" height="598" viewBox="-118 100 605 598" role="img" lang="ja">
 <title>押した後も動き続けるリレー</title>
 <desc>SPDT1 停止ボタン: RUN - VCC - OFF; R1 10 kΩ: OFF - GND; SW1 始動ボタン: RUN - COIL; SW2 L1 50 mA: RUN - COIL; L1 200 mH 160 Ω: COIL - GND; D1: GND - COIL; SW3 L1 50 mA: VCC - M; LOAD1 500 mA (12 V) モーター: M - GND</desc>
 <style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env{stroke:#6a7280}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env{stroke:#93a0b3}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
-<rect class="bg" x="-109" y="62" width="596" height="636"/>
+<rect class="bg" x="-118" y="100" width="605" height="598"/>
 <g id="net-OFF"><title>OFF</title>
   <path class="w" d="M0 230V250"/>
   <path class="w" d="M0 210V230"/>
@@ -14,8 +14,8 @@
   <path class="w" d="M0 645V660"/>
 </g>
 <g id="net-RUN"><title>RUN</title>
-  <path class="w" d="M0 380H100"/>
-  <path class="w" d="M0 90V150"/>
+  <path class="w" d="M0 380H100M0 140H-90M-90 140V380M-90 380H0"/>
+  <path class="w" d="M0 140V150"/>
   <path class="w" d="M60 380V470M60 470H100"/>
 </g>
 <g id="net-VCC"><title>VCC</title>
@@ -83,11 +83,8 @@
 <circle class="dot" cx="60" cy="380" r="3.6"/>
 <circle class="dot" cx="200" cy="380" r="3.6"/>
 <circle class="dot" cx="260" cy="380" r="3.6"/>
-<circle class="port" cx="0" cy="90" r="4"/>
-<circle class="port" cx="0" cy="380" r="4"/>
-<text class="net" x="10" y="107" text-anchor="start">RUN</text>
+<text class="net" x="52.02" y="371" text-anchor="middle">RUN</text>
 <text class="net" x="10" y="235" text-anchor="start">OFF</text>
-<text class="net" x="40.98" y="371" text-anchor="middle">RUN</text>
 <text class="net" x="340" y="371" text-anchor="middle">COIL</text>
 <text class="net" x="12" y="575" text-anchor="start">M</text>
 </svg>

@@ -113,7 +113,7 @@
   <path class="w" d="M80 350H874M0 350H80M758 1050H874M758 350V1050"/>
 </g>
 <g id="net-NOISE"><title>NOISE</title>
-  <path class="w" d="M0 410H80"/>
+  <path class="w" d="M20 410H80M20 410V540M20 540H440M440 540V500M440 500H480"/>
   <path class="a as" d="M480 485V500"/>
   <path class="w" d="M480 500V515"/>
 </g>
@@ -169,12 +169,11 @@
 <circle class="dot" cx="780" cy="730" r="3.6"/>
 <circle class="dot" cx="758" cy="350" r="3.6"/>
 <circle class="dot" cx="736" cy="830" r="3.6"/>
-<circle class="port" cx="0" cy="410" r="4"/>
+<circle class="dot" cx="480" cy="500" r="3.6"/>
 <text class="net" x="50" y="171" text-anchor="middle">DI</text>
 <text class="net" x="50" y="241" text-anchor="middle">DE</text>
 <text class="net" x="40" y="341" text-anchor="middle">RO</text>
 <text class="net" x="40" y="401" text-anchor="middle">NOISE</text>
 <text class="net" x="299.66" y="401" text-anchor="middle">A</text>
-<text class="net" x="490" y="505" text-anchor="start">NOISE</text>
 <text class="net" x="575" y="401" text-anchor="middle">B</text>
 </svg>

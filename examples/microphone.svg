@@ -32,7 +32,7 @@
   <path class="w" d="M270 100H300"/>
 </g>
 <g id="net-P"><title>P</title>
-  <path class="w" d="M210 192H196M196 192V216M120 400H180"/>
+  <path class="w" d="M210 192H196M196 192V216M120 400H180M196 216H130M130 216V400"/>
   <path class="w" d="M180 365V400"/>
   <path class="w" d="M180 400V415"/>
 </g>
@@ -88,9 +88,8 @@
 <circle class="dot" cx="180" cy="180" r="3.6"/>
 <circle class="dot" cx="300" cy="180" r="3.6"/>
 <circle class="dot" cx="180" cy="400" r="3.6"/>
-<circle class="port" cx="196" cy="216" r="4"/>
+<circle class="dot" cx="130" cy="400" r="3.6"/>
 <text class="net" x="30" y="171" text-anchor="middle">G</text>
-<text class="net" x="196" y="235" text-anchor="middle">P</text>
 <text class="net" x="165" y="171" text-anchor="middle">FB</text>
 <text class="net" x="335" y="171" text-anchor="middle">OUT</text>
 <text class="net" x="30" y="391" text-anchor="middle">MIC</text>

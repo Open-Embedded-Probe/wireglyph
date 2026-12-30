@@ -128,6 +128,7 @@
   "takes": "{0} donne les valeurs du moment où on lui a demandé de mesurer ; cela prend {1}, pendant lesquels il signale qu'il n'a pas fini ; les erreurs ne sont pas traitées",
   "gates": "un interrupteur de {0} fait {1} lorsqu'il est fermé. Il ne laisse passer que jusqu'à environ {2} ; la résistance de rappel de l'autre côté fait le reste",
   "lets": "une sortie de {0} est reliée à {2} par {1} lorsqu'elle est active, et à rien sinon",
+  "lifts": "{0} tire en interne les deux côtés vers leur alimentation ({1}) ; le fait qu'il accélère brièvement les fronts n'est pas traité",
   "looks": "{0} a une valeur {1} après la demande de mesure, ou {2} pour une mesure grossière ; d'ici là il donne la précédente, 0 au début. Les erreurs sont négligées",
   "dated": "{0} est au départ à minuit le 1er janvier 2000 et compte exactement ; les broches 32kHz et RST ne sont pas là",
   "charge": "{0} charge avec {1} ÷ la résistance à {2} (en Ω) ampères, jusqu’à {3}. Tant que la batterie est sous {5}, seuls {4} passent. À {3} il s’arrête quand le courant est tombé à {6}, et recommence sous {7}",

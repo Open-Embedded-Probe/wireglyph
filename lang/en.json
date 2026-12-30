@@ -128,6 +128,7 @@
   "takes": "{0} gives what there was when it was told to measure; that takes {1}, during which it says that it is not done yet; errors are left out",
   "gates": "a switch of {0} is {1} while it is on. It lets no more than about {2} through; the pull-up resistor on the other side does the rest",
   "lets": "an output of {0} is joined to {2} through {1} while it is on, and to nothing while it is off",
+  "lifts": "{0} pulls both sides up to their supplies inside ({1}); that it helps an edge along for a moment is left out",
   "looks": "{0} has a value {1} after it was asked to measure, or {2} for a rough one; until then it gives the one before, at first 0. Errors are left out",
   "dated": "{0} is taken to be at midnight of 1 January 2000 at first and to count exactly; of its other pins, 32kHz and RST are left out",
   "charge": "{0} charges with {1} ÷ the resistor at {2} (in Ω) amperes, up to {3}. While the battery is under {5}, only {4} of that flows. At {3} it stops once the current has gone down to {6}, and begins again under {7}",

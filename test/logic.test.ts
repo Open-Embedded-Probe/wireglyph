@@ -217,6 +217,40 @@ test("a 74HC4060 makes its own clock with a resistor and a capacitor, and a 74HC
   assert.ok(Math.abs(at(0.5e-3)) < 1e-6 && Math.abs(at(1.5e-3) - 1.9) < 1e-3);
 });
 
+test("a one-shot gives a pulse as long as its resistor and capacitor say, and begins anew when asked again", () => {
+  const ends = (type: string, drive: string, more = "pin U1.1A A input") => run(`power VCC 5\npart MCU 5V\npart U1 5V ${type}\npin MCU.D A output\n${more}\npin U1.1RCEXT X open-drain\npin U1.1Q Q0 output\nR1 VCC X 100k\nC1 X GND 100n\nR2 Q0 GND 10k\n@drive\ntime 30m\n${drive}`).r.drives.get("U1.1Q")!.map((e) => e[0] * 1e3);
+  const near = (got: number[], want: number[], what: string) => { assert.equal(got.length, want.length, `${what}: ${got}`); got.forEach((v, k) => assert.ok(Math.abs(v - want[k]!) < 0.02 * want[k]!, `${what}: ${got}`)); };
+  near(ends("74HC4538", "MCU.D on 1m..1.2m"), [1, 7.94], "4538");
+  near(ends("74HC4538", "MCU.D on 0..1m 1.2m..30m", "pin U1.1B A input"), [1, 7.94], "4538 by B");
+  near(ends("74HC123", "MCU.D on 1m..1.2m"), [1.2, 5.71], "123");
+  near(ends("74HC123", "MCU.D on 1m..1.2m", "pin U1.1B A input"), [1, 5.51], "123 by B");
+  near(ends("74HC4538", "MCU.D on 1m..1.2m 5m..5.2m"), [1, 11.94], "again");
+  near(ends("74HC123", "MCU.D on 1m..3m", "pin U1.1CLR A input"), [1, 3], "cut off"); // it begins as CLR goes up, too
+});
+
+test("a line goes on to one of another supply, and what flows in at one end of a switch comes out at the other", () => {
+  const got = (part: string, volts: string, pins: string, more: string) => { const { r, doc } = run(`power V3 3.3\npower V5 5\npart MCU ${volts}\npart U1 3.3V ${part}\npin MCU.D X ${more.includes("RX") ? "open-drain" : "output"}\n${pins}\n${more}\n@drive\ntime 2m\nMCU.D on 1m..2m`); assert.deepEqual(doc.diagnostics, []); return { at: (id: string, t: number) => valueAt(r, (r.v.get(id) ?? r.i.get(id))!, t), r }; };
+  const near = (a: number, b: number, by = 0.02) => assert.ok(Math.abs(a - b) < by, `${a} ${b}`), both = "pin U1.VCCA V3 power\npin U1.VCCB V5 power";
+  for (const [part, a, b] of [["SN74LVC1T45", "A", "B"], ["74LVC8T245", "A3", "B3"]] as const) for (const up of [true, false]) {
+    const { at } = got(part, up ? "3.3V" : "5V", `pin U1.${up ? a : b} X input\npin U1.${up ? b : a} Y output\npin U1.DIR ${up ? "V3" : "GND"} input\n${both}`, "R1 Y GND 1M");
+    near(at("Y", 0.5e-3), 0); near(at("Y", 1.5e-3), up ? 5 : 3.3);
+  }
+  for (const part of ["TXS0102", "TXS0104E", "TXS0108E"]) { const { at } = got(part, "3.3V", `pin U1.A2 X input\npin U1.B2 Y output\n${both}`, "R1 Y GND 10M"); assert.ok(at("Y", 0.5e-3) < 0.1); near(at("Y", 1.5e-3), 5); near(at("X", 1.5e-3), 3.3); }
+  const { at } = got("PCA9306", "3.3V", "pin U1.SDA1 X input\npin U1.SDA2 Y output\npin U1.VREF1 V3 power\npin U1.VREF2 V5 power", "RX V3 X 4.7k\nR2 V5 Y 4.7k".replace("RX", "R1") + "\nR3 RX GND 1k");
+  near(at("X", 0.5e-3), 3.3); near(at("Y", 0.5e-3), 5); assert.ok(at("Y", 1.5e-3) < 0.12);
+  near(at("U1.SDA1", 1.5e-3), 1.04e-3, 2e-5); near(at("U1.SDA1", 1.5e-3) + at("U1.SDA2", 1.5e-3), 0, 1e-9); // out towards what pulls
+  assert.match(parse("power V3 3.3\npart U1 3.3V TXS0102\npin U1.A1 A input\npin U1.B1 B output\npin U1.VCCA V3 power\nR1 A GND 1k\nR2 B GND 1k").diagnostics.map((d) => d.message).join(), /U1 needs its VCCB/);
+  // the ways of a switch for analog voltages too
+  const { r } = run("power VCC 5\npart U1 5V 74HC4051\npin U1.A GND input\npin U1.B GND input\npin U1.C GND input\npin U1.X0 IN input\npin U1.X OUT output\nR1 VCC IN 1k\nR2 OUT GND 1k"), i = (id: string) => valueAt(r, r.i.get(id)!, 0);
+  assert.ok(i("U1.X") > 2e-3 && Math.abs(i("U1.X0") + i("U1.X")) < 1e-9);
+});
+
+test("a switch for USB leads each of its common pins to the one that is chosen", () => {
+  const on = (type: string, step: string) => { const l = logicOf(type)!, s = after(type, step)[0]!; return l.outputs.filter((_, k) => s[k] === "1").join(" "); };
+  assert.deepEqual([on("CH442E", ""), on("CH442E", "IN"), on("CH442E", "EN# IN")], ["DB S1B DC S1C", "DB S2B DC S2C", ""]);
+  assert.deepEqual([on("CH443K", "SEL"), on("CH444G", "IN1"), on("CH444G", "IN0 IN1"), on("CH440G", "IN")], ["COM CH1", "YA S3A YB S3B", "YA S4A YB S4B", "DA S2A DB S2B DC S2C DD S2D"]);
+});
+
 /** What two inputs make of a motor's ends: H, L or - for one that has let go; both have a resistor to half of the supply. */
 const halves = (type: string, inputs: string[], outs: [string, string], levels: string) => {
   const drive = inputs.flatMap((n, k) => (levels[k] === "1" ? [`MCU.${n} on 0..1m`] : [])), text = ["power VM 6", "power VCC 3.3", "part MCU 3.3V", `part U1 3.3V ${type}`, "pin U1.VM VM power", ...inputs.flatMap((n, k) => [`pin MCU.${n} N${k} output`, `pin U1.${n} N${k} input`]),
@@ -410,7 +444,7 @@ test("on a CAN bus a Low of any wins", () => {
 test("an analog switch joins the one that is chosen, either way", () => {
   const ways = Array.from({ length: 8 }, (_, k) => `R${k} V${k} S${k} 1k\npower V${k} ${(k + 1) / 2}\npin U1.X${k} S${k} input`).join("\n"), lines = "part MCU 5V\npart U1 5V CD4051BE\npin MCU.A A output\npin MCU.B B output\npin MCU.C C output\npin MCU.I I output\npin U1.A A input\npin U1.B B input\npin U1.C C input\npin U1.INH I input";
   const { r } = run(`${lines}\n${ways}\npin U1.X OUT output\nR10 OUT GND 1k\n@drive\ntime 9m\nMCU.A on 1m..2m 3m..4m 5m..6m 7m..8m\nMCU.B on 2m..4m 6m..8m\nMCU.C on 4m..8m\nMCU.I on 8m..9m`), at = (n: string, t: number) => valueAt(r, r.v.get(n)!, t);
-  for (let k = 0; k < 8; k++) { const t = (k + 0.5) * 1e-3; assert.ok(Math.abs(at("OUT", t) - ((k + 1) / 2 / 2080) * 1000) < 1e-3, `${k}: ${at("OUT", t)}`); assert.ok(Math.abs(valueAt(r, r.i.get(`U1.X${k}`)!, t) - valueAt(r, r.i.get("U1.X")!, t)) < 1e-9); }
+  for (let k = 0; k < 8; k++) { const t = (k + 0.5) * 1e-3; assert.ok(Math.abs(at("OUT", t) - ((k + 1) / 2 / 2080) * 1000) < 1e-3, `${k}: ${at("OUT", t)}`); assert.ok(Math.abs(valueAt(r, r.i.get(`U1.X${k}`)!, t) + valueAt(r, r.i.get("U1.X")!, t)) < 1e-9); } // in at one, out at the other
   assert.ok(Math.abs(at("OUT", 8.5e-3)) < 1e-4);
   // out to one of two, each by a bit of its own
   const two = run("power V 3\npart MCU 5V\npart U1 5V 74HC4053\npin MCU.B B output\npin U1.B B input\npin U1.Y V1 input\nR3 V V1 100\npin U1.Y0 P output\npin U1.Y1 Q output\nR1 P GND 820\nR2 Q GND 820\n@drive\nMCU.B on 1m..2m\ntime 2m").r;

@@ -27,7 +27,7 @@ export type Logic = {
   /** Two pins for a line that goes by the voltage between them, each an input or an output, as is written. `at("BUS")` is High from the second of `levels` on, and Low again under the first; `drives` is the resistance of what drives them, and `loads` that from each to `rest` of the supply. */
   pair?: { plus: string; minus: string; levels: [number, number]; drives: number; loads: number; rest: number };
   /** Switches that join one of some pins to another: `chosen` says which of the k-th. A current goes either way, so each pin is an input or an output, as is written. */
-  mux?: { ohms: number; groups: { common: string; ways: string[] }[]; chosen: (at: (pin: string) => boolean, k: number) => number | null };
+  mux?: { ohms: number; groups: { common: string; ways: string[] }[]; /** They let a voltage through only up to that at this pin. */ most?: string; chosen: (at: (pin: string) => boolean, k: number) => number | null };
   /** Switches from one of its lines to others, each of which is an output here: on, one lets a current go either way, up to the voltage that `most` gives for its supply. `clamp`: a diode from ground to each of the others. */
   passes?: { ohms: number; from: Record<string, string>; most?: (supply: number) => number; clamp?: { volts: number; amps: number } };
   /** What asks a charger for a voltage, by the resistor from `set` to ground: the one of `volts` whose ohms are closest, or `open` without one. The charger gives `first`, after `wait` goes up to what was asked for, so many volts a second, and has so many ohms. `at("OSC")` is High once it is there. */
@@ -60,6 +60,14 @@ export type Logic = {
   plain?: string[];
   /** What it sees of the voltage at one of its pins: `at` of that name is High once it is over `more`, until it is under `less`. */
   sees?: Record<string, [pin: string, less: number, more: number]>;
+  /** Pins that belong to a supply of their own: a High is that of it, and an input goes by it. */
+  sides?: Record<string, string>;
+  /** What is pulled up inside to the supply of its side while its switch is on: by so much while it is High, and while it is Low. */
+  lifts?: { pins: string[]; ohms: { high: number; low: number } };
+  /** Those voltages are shares of its supply. */
+  shares?: true;
+  /** The resistance of those that only pull to ground, where that is less than of most. */
+  pulls?: number;
   /** What watches a cell. The third of what it remembers is that too much has flowed. */
   watch?: Watch;
   /** Of an output that goes with a supply: the pin that its Low is the voltage of, where that is not ground. */
@@ -302,19 +310,19 @@ const holds = (volts: number, high: boolean): Logic => ({
   out: (held) => held[0] !== high,
   wakes: (held, at, _, turned) => (at("VDD") && !held[0] ? turned + RESET : null),
 });
-/** A memory that is written and read over I2C: its first bytes. Its memory there: which one comes next, whether some were written since it was asked, and what is in them; behind that, until when it is busy, in microseconds. */
-const store = (page: number): Logic => {
+/** A memory that is written and read over I2C: its first bytes. Its memory there: which one comes next, whether some were written since it was asked, and what is in them; behind that, until when it is busy, in microseconds. `wide`: where to write takes two bytes, not one. */
+const store = (page: number, wide = true): Logic => {
   const SIZE = 128, BUSY = 5e-3, MARK = 16;
   const bus = onBus({
     address: (at) => (at("BUSY") ? -1 : 0x50 + Number(at("A0")) + 2 * Number(at("A1")) + 4 * Number(at("A2"))),
     fresh: Array<boolean>(MARK + 1 + 8 * SIZE).fill(true),
     write: (memory, byte, k) => {
       const to = numberOf(memory.slice(0, MARK)), all = [...memory];
-      if (k < 2) { all.splice(k ? 0 : 8, 8, ...bitsOf(byte, 8)); return [...all.slice(0, MARK), false, ...all.slice(MARK + 1)]; }
+      if (k < (wide ? 2 : 1)) { all.splice(0, MARK, ...bitsOf(!wide ? byte : k ? (to & 0xff00) | byte : (to & 255) | (byte << 8), MARK)); return [...all.slice(0, MARK), false, ...all.slice(MARK + 1)]; }
       if (to < SIZE) all.splice(MARK + 1 + 8 * to, 8, ...bitsOf(byte, 8));
       return [...bitsOf(to - (to % page) + ((to + 1) % page), MARK), true, ...all.slice(MARK + 1)];
     },
-    read: (memory) => { const from = numberOf(memory.slice(0, MARK)); return [from < SIZE ? numberOf(memory.slice(MARK + 1 + 8 * from, MARK + 9 + 8 * from)) : 255, [...bitsOf((from + 1) & 0xffff, MARK), ...memory.slice(MARK)]]; },
+    read: (memory) => { const from = numberOf(memory.slice(0, MARK)); return [from < SIZE ? numberOf(memory.slice(MARK + 1 + 8 * from, MARK + 9 + 8 * from)) : 255, [...bitsOf((from + 1) & (wide ? 0xffff : 255), MARK), ...memory.slice(MARK)]]; },
   });
   return {
     inputs: ["SCL", "A0", "A1", "A2", "WP"], outputs: ["SDA"], both: ["SDA"], idle: { A0: false, A1: false, A2: false, WP: false }, bits: bus.bits + 32, keeps: { bytes: SIZE, busy: BUSY },
@@ -396,9 +404,9 @@ const damper = (): Logic => {
   };
 };
 /** A converter of four voltages over I2C. Its memory: which register comes next, how it is set, whether it is to begin, the last number and the one before. After that: until when it measures, in µs. */
-const quadConverter = (): Logic => {
-  const HOW = 2, GO = 18, NEW = 19, OLD = 35, RATES = [8, 16, 32, 64, 128, 250, 475, 860], SPANS = [6.144, 4.096, 2.048, 1.024, 0.512, 0.256, 0.256, 0.256], PAIRS = [[0, 1], [0, 3], [1, 3], [2, 3]] as const;
-  const found = (m: boolean[], share: (name: string) => number) => { const how = numberOf(m.slice(HOW, GO)), way = (how >> 12) & 7, [a, b] = way > 3 ? [way - 4, null] : PAIRS[way]!; return bitsOf(within(Math.round(((share(`AIN${a}`) - (b === null ? 0 : share(`AIN${b}`))) / SPANS[(how >> 9) & 7]!) * 32768), 16), 16); };
+const quadConverter = (fine = true): Logic => {
+  const HOW = 2, GO = 18, NEW = 19, OLD = 35, RATES = fine ? [8, 16, 32, 64, 128, 250, 475, 860] : [128, 250, 490, 920, 1600, 2400, 3300, 3300], STEP = fine ? 1 : 16, SPANS = [6.144, 4.096, 2.048, 1.024, 0.512, 0.256, 0.256, 0.256], PAIRS = [[0, 1], [0, 3], [1, 3], [2, 3]] as const;
+  const found = (m: boolean[], share: (name: string) => number) => { const how = numberOf(m.slice(HOW, GO)), way = (how >> 12) & 7, [a, b] = way > 3 ? [way - 4, null] : PAIRS[way]!; return bitsOf(within(Math.round(((share(`AIN${a}`) - (b === null ? 0 : share(`AIN${b}`))) / SPANS[(how >> 9) & 7]!) * (32768 / STEP)), fine ? 16 : 12) * STEP, 16); };
   const bus = onBus({
     address: (at) => 0x48 + Number(at("ADDR")), fresh: [...bitsOf(0, 2), ...bitsOf(0x8583, 16), ...bitsOf(0, 33)],
     write: (memory, byte, k) => (!k ? [...bitsOf(byte & 3, 2), ...memory.slice(2)] : numberOf(memory.slice(0, 2)) !== 1 || k > 2 ? memory : k === 1 ? [...memory.slice(0, HOW + 8), ...bitsOf(byte, 8), ...memory.slice(GO)] : [...memory.slice(0, HOW), ...bitsOf(byte, 8), ...memory.slice(HOW + 8, GO), memory[HOW + 15]!, ...memory.slice(NEW)]),
@@ -410,7 +418,7 @@ const quadConverter = (): Logic => {
     },
   });
   return {
-    inputs: ["SCL", "ADDR"], outputs: ["SDA"], both: ["SDA"], idle: { ADDR: false }, bits: bus.bits + 32, reads: { pins: numbers(4, "AIN"), bits: 16, against: "", own: 1 }, takes: [1 / 860, 1 / 8],
+    inputs: ["SCL", "ADDR"], outputs: ["SDA"], both: ["SDA"], idle: { ADDR: false }, bits: bus.bits + 32, reads: { pins: numbers(4, "AIN"), bits: 16, against: "", own: 1 }, takes: fine ? [1 / 860, 1 / 8] : [1 / 3300, 1 / 128],
     next: (held, at, rose, fell, share) => {
       const now = Math.round(share("now") * 1e6), until = numberOf(held.slice(bus.bits)), busy = now < until, all = bus.next(held.slice(0, bus.bits), (pin) => (pin === "BUSY" ? busy : at(pin)), rose, fell, share), m = bus.memory(all);
       if (!m[GO]) return [...all, ...held.slice(bus.bits)];
@@ -512,6 +520,17 @@ const turners = (pre: boolean): Logic => ({
   inputs: ["1", "2"].flatMap((x) => ["J", "K", "CLK", ...(pre ? ["PRE"] : []), "CLR"].map((n) => x + n)), outputs: ["1Q", "1Q'", "2Q", "2Q'"], by: (o) => ["J", "K", "CLK"].map((n) => o[0]! + n), idle: { "1CLR": true, "2CLR": true, ...(pre && { "1PRE": true, "2PRE": true }) }, bits: 2,
   next: (held, at, _, fell) => ["1", "2"].map((x, j) => (!at(`${x}CLR`) ? false : pre && !at(`${x}PRE`) ? true : fell(`${x}CLK`) ? (held[j]! ? !at(`${x}K`) : at(`${x}J`)) : held[j]!)), out: (held, _, k) => held[k >> 1]! !== !!(k & 1),
 });
+/** Two that give one pulse each time they are asked: its capacitor is emptied down to the first share of the supply, and the pulse goes on until a resistor has filled it up to the second. Asked again in between, it begins anew. */
+const pulses = (low: number, high: number, asked: (at: (pin: string) => boolean, rose: (pin: string) => boolean, fell: (pin: string) => boolean) => boolean): Logic => ({
+  inputs: ["1", "2"].flatMap((x) => ["A", "B", "CLR"].map((n) => x + n)), outputs: ["1", "2"].flatMap((x) => ["Q", "Q'", "RCEXT"].map((n) => x + n)), both: ["1RCEXT", "2RCEXT"], by: (o) => [`${o[0]}RCEXT`], pulls: 30, shares: true,
+  idle: { "1A": false, "2A": false, "1B": true, "2B": true, "1CLR": true, "2CLR": true }, bits: 4,
+  sees: Object.fromEntries(["1", "2"].flatMap((x) => [[`${x}LEFT`, [`${x}RCEXT`, low, low + 0.01]], [`${x}FULL`, [`${x}RCEXT`, high - 0.01, high]]])),
+  next: (held, at, rose, fell) => ["1", "2"].flatMap((x, j) => { // whether it is on, and whether its capacitor is being emptied
+    const of = (f: (pin: string) => boolean) => (n: string) => f(x + n), [on, empties] = [held[2 * j]!, held[2 * j + 1]!];
+    return !at(`${x}CLR`) ? [false, false] : asked(of(at), of(rose), of(fell)) ? [true, true] : !on ? [false, false] : empties ? [true, at(`${x}LEFT`)] : [!at(`${x}FULL`), false];
+  }),
+  out: (held, _, k) => { const j = k < 3 ? 0 : 2, of = k % 3; return of === 2 ? held[j]! && held[j + 1]! : held[j]! !== (of === 1); },
+});
 /** Counts up to 9 or to 15 and down again, by one clock and a pin that says which way. */
 const elevator = (many: 10 | 16): Logic => ({
   inputs: ["CLK", "D/U", "CTEN", "LOAD", ...letters(4)], outputs: [...letters(4, "Q"), "MAX/MIN", "RCO"], idle: { "D/U": false, CTEN: false, LOAD: true, ...Object.fromEntries(letters(4).map((n) => [n, false])) }, bits: 4,
@@ -593,6 +612,23 @@ const muxer = (groups: string[], many: number, each = false): Logic => {
 };
 /** Switches with two ends, each on while its own C is High. */
 const switches = (names: string[], ohms: number): Logic => ({ inputs: names.map((n) => `${n}C`), outputs: names.flatMap((n) => [`${n}A`, `${n}B`]), by: (o) => [`${o.slice(0, -1)}C`], idle: {}, bits: 0, mux: { ohms, groups: names.map((n) => ({ common: `${n}A`, ways: [`${n}B`] })), chosen: (at, k) => (at(`${names[k]}C`) ? 0 : null) }, out: (_, at, k) => at(`${names[k >> 1]}C`) || null });
+/** Analog switches for signals such as those of USB: each common pin goes on to one of several, all by the same pins. */
+const router = (groups: [string, string[]][], inputs: string[], off: string | null): Logic => {
+  const all = groups.map(([common, ways]) => ({ common, ways })), size = all[0]!.ways.length + 1, chosen = (at: (pin: string) => boolean): number | null => (off && at(off) ? null : numberOf(inputs.map(at)));
+  return { inputs: [...inputs, ...(off ? [off] : [])], outputs: all.flatMap((g) => [g.common, ...g.ways]), idle: off ? { [off]: false } : {}, levels: [1, 2], bits: 0, mux: { ohms: 5, groups: all, chosen }, out: (_, at, k) => { const way = (k % size) - 1, is = chosen(at); return is === null || (way >= 0 && way !== is) ? null : true; } };
+};
+/** So much under the lower supply such a switch is off: else what drives a High there would hold down the other side too. */
+export const SHY = 0.25;
+/** Two or more lines, each joined to one of another supply by a switch that lets through no more than the lower of the two. `lifts`: with pull-ups inside on both sides. */
+const shifter = (pairs: [string, string][], [low, high, on]: [string, string, string], ohms: number, lifts?: { high: number; low: number }): Logic => {
+  const pins = pairs.flat(), sides = Object.fromEntries([...pairs.flatMap(([a, b]) => [[a, low], [b, high]]), [on, low]]);
+  return { inputs: [on], outputs: pins, idle: { [on]: true }, bits: 0, sides, mux: { ohms, most: low, groups: pairs.map(([a, b]) => ({ common: a, ways: [b] })), chosen: (at) => (at(on) ? 0 : null) }, ...(lifts && { lifts: { pins, ohms: lifts } }), out: (_, at) => at(on) || null };
+};
+/** So many lines that go on from one side to the other, which has a supply of its own, as DIR says. */
+const crossing = (as: string[], bs: string[], more: string[]): Logic => {
+  const n = as.length, pins = [...as, ...bs];
+  return { inputs: ["DIR", ...more], outputs: pins, idle: Object.fromEntries(more.map((x) => [x, false])), bits: 0, ports: { pins, ups: () => false }, sides: Object.fromEntries([...as, "DIR", ...more].map((x) => [x, "VCCA"]).concat(bs.map((x) => [x, "VCCB"]))), out: (_, at, k) => (more.some(at) || at("DIR") !== k >= n ? null : at(pins[(k + n) % (2 * n)]!)) };
+};
 const pump = (values: Required<Logic>["pump"]): Logic => ({ inputs: [], outputs: ["CAP+", "CAP-", "VOUT"], idle: {}, bits: 0, pump: values, out: (_, at, k) => (k < 2 ? at("OSC") : at("OSC") ? null : true) });
 // a switch that turns on slowly: these are its times at 3.3 V, and its resistance at 5 V
 const slowly = { ohms: 0.063, most: Infinity, own: [110e-9, 65e-9] as [number, number], wait: 85e-6, rise: 160e-6, back: true };
@@ -703,8 +739,8 @@ const stepper = ({ round, steps, size, lets, sleep, reset, outputs, senses, refs
 };
 const LOGIC: Record<string, Logic> = {
   WS2812: lamp(), MCP4725: giver(), PCF8574: quasi(0x20), PCF8574A: quasi(0x38), PCA9685: dimmer(),
-  "24LC64": store(32), "24LC256": store(64), "24LC512": store(128),
-  ...Object.fromEntries([["01", 8], ["11", 10], ["21", 12]].flatMap(([n, bits]) => [[`MCP49${n}`, writer(["VOUT"], bits as number, ["VREF"])], [`MCP49${Number(n) + 1}`.replace(/49(\d)$/, "490$1"), writer(["VOUTA", "VOUTB"], bits as number, ["VREFA", "VREFB"], true)], [`MCP48${Number(n) + 1}`.replace(/48(\d)$/, "480$1"), writer(["VOUTA", "VOUTB"], bits as number, 2.048)]])),
+  "24LC02": store(8, false), "24LC16": store(16, false), "24LC64": store(32), "24LC256": store(64), "24LC512": store(128),
+  ...Object.fromEntries([["01", 8], ["11", 10], ["21", 12]].flatMap(([n, bits]) => [[`MCP49${n}`, writer(["VOUT"], bits as number, ["VREF"])], [`MCP49${Number(n) + 1}`.replace(/49(\d)$/, "490$1"), writer(["VOUTA", "VOUTB"], bits as number, ["VREFA", "VREFB"], true)], [`MCP48${n}`, writer(["VOUT"], bits as number, 2.048, true)], [`MCP48${Number(n) + 1}`.replace(/48(\d)$/, "480$1"), writer(["VOUTA", "VOUTB"], bits as number, 2.048)]])),
   ...Object.fromEntries(Object.entries(TRIPS).flatMap(([n, v]) => [[`MCP100-${n}`, holds(v, false)], [`MCP101-${n}`, holds(v, true)]])),
   "00": gates((a, b) => !(a && b)), "02": gates((a, b) => !(a || b)), "08": gates((a, b) => a && b), 32: gates((a, b) => a || b), 86: gates((a, b) => a !== b),
   "04": several(6, ["A"], ["Y"], {}, (at) => !at("A")), 14: { ...several(6, ["A"], ["Y"], {}, (at) => !at("A")), reach: [0.35, 0.6] },
@@ -744,9 +780,15 @@ const LOGIC: Record<string, Logic> = {
   "1G04": alone(["A"], (at) => !at("A")), "1G14": { ...alone(["A"], (at) => !at("A")), reach: [0.35, 0.6] }, "1G17": { ...alone(["A"], (at) => at("A")), reach: [0.35, 0.6] }, "1G34": alone(["A"], (at) => at("A")), "1G06": pulling(alone(["A"], (at) => at("A"))), "1G07": pulling(alone(["A"], (at) => !at("A"))),
   "1G125": alone(["OE", "A"], (at) => (at("OE") ? null : at("A")), { OE: false }), "1G126": alone(["OE", "A"], (at) => (at("OE") ? at("A") : null), { OE: true }),
   "1G79": { inputs: ["D", "CLK"], outputs: ["Q"], idle: {}, bits: 1, next: (held, at, rose) => (rose("CLK") ? [at("D")] : held), out: (held) => held[0]! },
+  CH440: router(["A", "B", "C", "D"].map((x) => [`D${x}`, [`S1${x}`, `S2${x}`]]), ["IN"], "EN#"), CH442: router(["B", "C"].map((x) => [`D${x}`, [`S1${x}`, `S2${x}`]]), ["IN"], "EN#"), CH443: router([["COM", ["CH0", "CH1"]]], ["SEL"], null), CH444: router(["A", "B"].map((x) => [`Y${x}`, [1, 2, 3, 4].map((n) => `S${n}${x}`)]), ["IN0", "IN1"], "EN#"),
+  // lines from one supply to another
+  "1T45": crossing(["A"], ["B"], []), "2T45": crossing(["A1", "A2"], ["B1", "B2"], []), "8T245": crossing(numbers(9, "A").slice(1), numbers(9, "B").slice(1), ["OE"]),
+  PCA9306: shifter([["SCL1", "SCL2"], ["SDA1", "SDA2"]], ["VREF1", "VREF2", "EN"], 5), TXS0102: shifter([["A1", "B1"], ["A2", "B2"]], ["VCCA", "VCCB", "OE"], 100, { high: 1e4, low: 1e4 }), TXS0104: shifter([1, 2, 3, 4].map((n) => [`A${n}`, `B${n}`]), ["VCCA", "VCCB", "OE"], 100, { high: 1e4, low: 1e4 }), TXS0108: shifter([1, 2, 3, 4, 5, 6, 7, 8].map((n) => [`A${n}`, `B${n}`]), ["VCCA", "VCCB", "OE"], 400, { high: 4e3, low: 4e4 }),
   // switches that let a signal through either way
   4066: switches(["1", "2", "3", "4"], 50), "1G66": switches([""], 6),
   112: turners(true), 73: turners(false),
+  // 0.7 RC as it is a third and two thirds; 0.45 RC, for which its datasheet does not say between what
+  4538: pulses(1 / 3, 2 / 3, (at, rose, fell) => (rose("A") && at("B")) || (fell("B") && !at("A"))), 123: pulses(0.216, 0.5, (at, rose, fell) => (fell("A") && at("B")) || (rose("B") && !at("A")) || (rose("CLR") && !at("A") && at("B"))),
   4013: { inputs: ["1", "2"].flatMap((x) => ["D", "CLOCK", "SET", "RESET"].map((n) => n + x)), outputs: ["Q1", "Q1'", "Q2", "Q2'"], by: (o) => [`D${o[1]}`, `CLOCK${o[1]}`], idle: lows(["SET1", "RESET1", "SET2", "RESET2"]), bits: 2, next: (held, at, rose) => ["1", "2"].map((x, j) => (at(`RESET${x}`) ? at(`SET${x}`) : at(`SET${x}`) ? true : rose(`CLOCK${x}`) ? at(`D${x}`) : held[j]!)), out: (held, at, k) => { const x = k < 2 ? 1 : 2; return at(`SET${x}`) && at(`RESET${x}`) ? true : held[k >> 1]! !== !!(k & 1); } },
   // which of two numbers is the larger
   85: {
@@ -881,7 +923,7 @@ const LOGIC: Record<string, Logic> = {
     guard: { from: "VIN", to: "VOUT", set: "ISET", flag: "FLAG#", ohms: 0.07, volts: 60e3, least: 22e3, short: 0.6, opens: [2, 2.2], after: 8e-3 },
     out: (_, at, k) => (k === 0 ? (at("EN#") ? null : true) : false),
   },
-  MCP23017: expander(), ADT7410: thermometer(), MCP3425: slowConverter(), SHT31: hygrometer(), LM75: watchdog(), TMP102: watchdog(true), BH1750: lightMeter(), AHT20: damper(), ADS1115: quadConverter(), DS3231: calendar(), TCA9548: branching(8), TCA9546: branching(4),
+  MCP23017: expander(), ADT7410: thermometer(), MCP3425: slowConverter(), SHT31: hygrometer(), LM75: watchdog(), TMP102: watchdog(true), BH1750: lightMeter(), AHT20: damper(), ADS1115: quadConverter(), ADS1015: quadConverter(false), DS3231: calendar(), TCA9548: branching(8), TCA9546: branching(4),
   // the 555, with transistors or with MOSFETs; its values are those at 5 V
   NE555: timer({ share: 5e3, high: { ohms: 1, volts: 1.3 }, low: 20, empties: 19 }),
   LMC555: timer({ share: 100e3, high: { ohms: 150 }, low: 38, empties: 15 }),
@@ -915,18 +957,18 @@ const LOGIC: Record<string, Logic> = {
 export type Meter = { plus: string; minus: string; shunt: { step: number; most: number }; bus: { step: number; most: number; /** Where it has a pin of its own for that. */ at?: string }; pins: Record<string, "open-drain" | "input" | "analog"> };
 const METERS: Record<string, Meter> = { INA219: { plus: "VIN+", minus: "VIN-", shunt: { step: 1e-5, most: 0.32 }, bus: { step: 4e-3, most: 26 }, pins: { SDA: "open-drain", SCL: "input", A0: "input", A1: "input" } }, INA226: { plus: "IN+", minus: "IN-", shunt: { step: 2.5e-6, most: 0.0819175 }, bus: { step: 1.25e-3, most: 36, at: "VBUS" }, pins: { VBUS: "analog", SDA: "open-drain", SCL: "input", A0: "input", A1: "input", ALERT: "open-drain" } } };
 /** Those there are, by the names they are sold under. */
-export const TYPES = [...Object.keys(LOGIC), ...Object.keys(METERS)].map((n) => (["4013", "4017", "4021", "4072", "4511"].includes(n) ? `CD${n}` : n === "47" ? "74LS47" : n.startsWith("1G") ? `74LVC${n}` : /^\d+$/.test(n) ? `74HC${n}` : n));
+export const TYPES = [...Object.keys(LOGIC), ...Object.keys(METERS)].map((n) => (["4013", "4017", "4021", "4072", "4511"].includes(n) ? `CD${n}` : n === "47" ? "74LS47" : /^(?:1G|\dT)/.test(n) ? `74LVC${n}` : /^\d+$/.test(n) ? `74HC${n}` : n));
 /** A name without the letters for what it is made in, or for its case: those make no difference here. */
-const plain = (name: string): string => /^MCP10[01]-\d{3}/.exec(name)?.[0] ?? (/^PCF8574A?/.exec(name)?.[0] ?? (/^24(?:AA|LC|FC|C)(?:32|64|128|256|512)\b/.test(name) ? (/32|64/.test(name) ? "24LC64" : /512/.test(name) ? "24LC512" : "24LC256") : null) ?? older(name));
+const plain = (name: string): string => /^MCP10[01]-\d{3}/.exec(name)?.[0] ?? (/^PCF8574A?/.exec(name)?.[0] ?? (/^24(?:AA|LC|FC|C)(?:01|02|04|08|16|32|64|128|256|512)(?!\d)/.test(name) ? (/^24[A-Z]+0[12]/.test(name) ? "24LC02" : /^24[A-Z]+(?:0[48]|16)/.test(name) ? "24LC16" : /32|64/.test(name) ? "24LC64" : /512/.test(name) ? "24LC512" : "24LC256") : null) ?? older(name));
 /** Gates of the 4000 series and others that do what one with another number does, their pins named as on that one. */
 const SAME: Record<string, string> = { "4001": "02", "4011": "00", "4012": "20", "4023": "10", "4025": "27", "4030": "86", "4049": "04", "4069": "04", "4070": "86", "4071": "32", "4073": "11", "4077": "7266", "4081": "08", "4082": "21", "4093": "132", "40106": "14", "06": "05" };
 const numbered = (name: string): string | undefined => {
   const one = /^(?:74[A-Z]+1G|TC7S[A-Z]*)(\d+)[A-Z]*$/.exec(name)?.[1], few = /^(?:74[A-Z]+[23]G|TC7W[A-Z]*)(00|02|04|06|07|08|14|32|34|86|125|126)[A-Z]*$/.exec(name)?.[1], n = few === "34" ? "4050" : few ?? /^(?:74[A-Z]*|CD|HEF|HCF|MC1|TC)(\d+)[A-Z]*$/.exec(name)?.[1];
   return one ? `1G${one}` : n && (SAME[n] ?? n);
 };
-const older = (name: string): string => /^TMP102/.test(name) ? "TMP102" : /^BH1750/.test(name) ? "BH1750" : /^(?:TCA|PCA)954[68]/.test(name) ? `TCA${name.slice(3, 7)}` : /^SHT3[015]/.test(name) ? "SHT31" : /^(?:AHT2[015]|DHT20)/.test(name) ? "AHT20" : /^LM75/.test(name) ? "LM75" : /^ADS1115/.test(name) ? "ADS1115" : /^TP4056/.test(name) ? "TP4056" : /^MAX7219/.test(name) ? "MAX7219" : /^L298/.test(name) ? "L298" : /^TPIC6B595/.test(name) ? "TPIC6B595" : /^DW01A/.test(name) ? "DW01A" : /^(?:TJ|ICL|NJU|MAX|TC|LMC)7660/.test(name) ? "TJ7660" : /^(?:LTC|MAX|ADM|SN75LBC|SN75HVD|UTRS)3?485/.test(name) ? "MAX485" : /^MCP25(?:51|6[12])/.test(name) ? "MCP2561" : /^(?:WS281[1-3]|SK6812)/.test(name) ? "WS2812" : /^(?:NE|NA|SA|SE|LM|NJM)555/.test(name) ? "NE555" : /^LMC555/.test(name) ? "LMC555" : /^(?:MC3[34]063|NJM2360)/.test(name) ? "MC34063" : numbered(name) ?? /^(?:ULN|TBD?|DRV|A|INA|MCP|PCA|CH|TCK|MIC|RT|ADT|DS)\d+(?:H\d+)?/.exec(name)?.[0] ?? "";
-/** Without the letters of who makes it: SN74HC00 is a 74HC00. */
-const bare = (name: string): string => name.replace(/^(?:SN|TC|MC|CD|HD|MM|M)(?=74)/, "");
+const older = (name: string): string => /^74[A-Z]+(?:[12]T45|8T245)(?!\d)/.test(name) ? /(?:[12]T45|8T245)/.exec(name)![0] : /^PCA9306/.test(name) ? "PCA9306" : /^TXS010[248]/.test(name) ? name.slice(0, 7) : /^TMP102/.test(name) ? "TMP102" : /^BH1750/.test(name) ? "BH1750" : /^(?:TCA|PCA)954[68]/.test(name) ? `TCA${name.slice(3, 7)}` : /^SHT3[015]/.test(name) ? "SHT31" : /^(?:AHT2[015]|DHT20)/.test(name) ? "AHT20" : /^LM75/.test(name) ? "LM75" : /^ADS1[01]15/.test(name) ? name.slice(0, 7) : /^TP4056/.test(name) ? "TP4056" : /^MAX7219/.test(name) ? "MAX7219" : /^L298/.test(name) ? "L298" : /^TPIC6B595/.test(name) ? "TPIC6B595" : /^DW01A/.test(name) ? "DW01A" : /^(?:TJ|ICL|NJU|MAX|TC|LMC)7660/.test(name) ? "TJ7660" : /^(?:LTC|MAX|ADM|SN75LBC|SN75HVD|UTRS)3?485/.test(name) ? "MAX485" : /^MCP25(?:51|6[12])/.test(name) ? "MCP2561" : /^(?:WS281[1-3]|SK6812)/.test(name) ? "WS2812" : /^(?:NE|NA|SA|SE|LM|NJM)555/.test(name) ? "NE555" : /^LMC555/.test(name) ? "LMC555" : /^(?:MC3[34]063|NJM2360)/.test(name) ? "MC34063" : numbered(name) ?? /^(?:ULN|TBD?|DRV|A|INA|MCP|PCA|CH|TCK|MIC|RT|ADT|DS)\d+(?:H\d+)?/.exec(name)?.[0] ?? "";
+/** Without the letters of who makes it: SN74HC00 is a 74HC00, and AT24C02 a 24C02. */
+const bare = (name: string): string => name.replace(/^(?:SN|TC|MC|CD|HD|MM|M)(?=74)|^AT(?=24C)/, "");
 const find = <T>(all: Record<string, T>, name: string | undefined): T | undefined => { const n = plain(bare(name ?? "")); return Object.hasOwn(all, n) ? all[n] : undefined; };
 /** Whether a pin is an input or an output as is written. */
 export const isEither = (logic: Logic | undefined, pin: string): boolean => !!logic && (!!logic.ports?.pins.includes(pin) || logic.pair?.plus === pin || logic.pair?.minus === pin || !!logic.mux?.groups.some((g) => g.common === pin || g.ways.includes(pin)));

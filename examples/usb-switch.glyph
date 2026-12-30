@@ -1,0 +1,46 @@
+title 1 つの USB 端子を、2 つの相手で切り替える
+power V5 5
+part PC   3.3V
+part MCU  3.3V
+part U1   5V CH442E
+part DEV  3.3V
+pin PC.D+     DP   output 45
+pin PC.D-     DM   output 45
+pin MCU.SEL   SEL  output
+pin MCU.D+    AP   input
+pin MCU.D-    AM   input
+pin U1.DB     DP   input
+pin U1.DC     DM   input
+pin U1.IN     SEL  input
+pin U1.S1B    AP   output
+pin U1.S1C    AM   output
+pin U1.S2B    BP   output
+pin U1.S2C    BM   output
+pin DEV.D+    BP   input
+pin DEV.D-    BM   input
+
+@drive
+  time 4u
+  PC.D+ on 0..167n 333n..667n 833n..1000n 1333n..1500n 2167n..2333n 2500n..2833n 3000n..3167n 3333n..3667n
+  PC.D- on 167n..333n 667n..833n 1000n..1333n 1500n..2167n 2333n..2500n 2833n..3000n 3167n..3333n 3667n..4u
+  MCU.SEL on 2u..4u
+
+@show
+  wave DP AP BP
+  zoom 0..1.9u "MCU とつながる"
+  zoom 2.1u..4u "DEV とつながる"
+  at 0.1u
+  note "CH442E は、2 本の線をまとめて 2 つの相手に切り替える IC です。1 つの USB 端子を、書き込み用の IC と MCU 自身の USB とで使い分ける時などに使います。IN が Low なら S1、High なら S2 の側につながります。"
+  note "中身は、どちら向きにも通すスイッチです。オンの時は約 5 Ω で、D+ と D- を同じように切り替えます。論理ゲートと違って信号を作り直さないので、USB のように送る向きが入れかわる線にも使えます。"
+  note "切り替える時は、相手から見ると USB を抜いて別の物を差したのと同じです。片方の通信が終わってから切り替えます。EN# を High にすると、どちらからも切り離せます。"
+
+@style
+  lang ja
+
+@text en
+  title One USB port for two parts in turn
+  zoom "the MCU has it"
+  zoom "DEV has it"
+  note "A CH442E leads two lines together to one of two places. With it, one USB port can serve both the IC that loads a program and the MCU with its own USB. With IN Low it is joined to the S1 side, with it High to S2."
+  note "Inside are switches that let a signal through either way, with some 5 Ω while they are on, alike for D+ and D-. Unlike a gate they do not make the signal anew, so they suit lines such as those of USB on which both sides send in turn."
+  note "To the other side, changing over is the same as pulling the plug and putting in something else. Do it once nothing is being sent. With EN# High the port is cut off from both."

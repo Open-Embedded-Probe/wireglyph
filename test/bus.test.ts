@@ -143,6 +143,8 @@ test("a DAC on SPI makes a voltage of the last 16 bits, as LDAC and its settings
   assert.deepEqual([4e-6, 40e-6, 80e-6, 120e-6, 160e-6].map((t) => one(t)[0]), [0, 1024, 2048, 2048, 0]);
   assert.deepEqual(of("MCP4911", "pin U1.VREF REF power", spi(5, "0x34", "0x00"), ["VOUT"])(1e-4), [1024]);
   assert.deepEqual(of("MCP4822", "", [spi(5, "0x34", "0x00"), spi(45, "0x9F", "0xFF")].join("\n"), ["VOUTA", "VOUTB"])(1e-4), [512, 4095]);
+  assert.deepEqual(of("MCP4821", "", [spi(5, "0x34", "0x00"), spi(45, "0x1F", "0xFF")].join("\n"), ["VOUT"])(1e-4), [4095]);
+  assert.deepEqual(of("MCP4821", "pin U1.SHDN GND input", spi(5, "0x34", "0x00"), ["VOUT"])(1e-4), [0]);
   assert.deepEqual(of("MCP4921", "pin U1.VREF VDD power", spi(5, "0x1F", "0xFF"), ["VOUT"])(1e-4), [5000]); // never over its supply
   const both = of("MCP4922", "pin U1.VREFA REF power\npin U1.VREFB VDD power\npin U1.LDAC L input\npin MCU.L L output", ["MCU.L on 0..100u", spi(5, "0x34", "0x00"), spi(45, "0xB8", "0x00")].join("\n"), ["VOUTA", "VOUTB"]);
   assert.deepEqual([both(9e-5), both(1.5e-4)], [[0, 0], [1024, 2500]]);
@@ -182,6 +184,10 @@ test("a 24LC256 keeps what is written to it, a page at a time, and is busy for a
     ["0x50 W ×", "0x50 W", "0x00", "0x3F", "0x50 R", "0x11", "0xFF ×", "0x50 W", "0x00", "0x00", "0x50 R", "0x22", "0xFF ×"]);
   // to say where is not to write: it answers at once. With WP High it keeps what it has, and is never busy
   assert.deepEqual(of("24LC64", "pin U1.WP VDD input\npin U1.A0 VDD input", "600u", ["5u 400kHz write 0x51 0x00 0x01 0x33", "200u 400kHz write 0x51 0x00 0x01 read 0x51 1"]).slice(4), ["0x51 W", "0x00", "0x01", "0x51 R", "0xFF ×"]);
+  // a small one is told in one byte where to write, eight of them a page, or sixteen
+  const small = ["5u 400kHz write 0x50 0x07 0x11 0x22", "5.5m 400kHz write 0x50 0x07 read 0x50 2", "5.8m 400kHz write 0x50 0x00 read 0x50 1"];
+  assert.deepEqual(of("AT24C02", "", "6m", small).slice(4), ["0x50 W", "0x07", "0x50 R", "0x11", "0xFF ×", "0x50 W", "0x00", "0x50 R", "0x22 ×"]);
+  assert.deepEqual(of("24LC16B", "", "6m", small).slice(4), ["0x50 W", "0x07", "0x50 R", "0x11", "0x22 ×", "0x50 W", "0x00", "0x50 R", "0xFF ×"]);
 });
 
 test("LEDs in a row each take a colour, and hand on what is left", () => {
@@ -293,6 +299,9 @@ test("an ADS1115 measures one of its voltages, or between two, and tells when it
   assert.deepEqual(got([[1e-3, begin("0xC3")], [5e-3, result]]), [0, 0]);
   assert.deepEqual(got([[1e-3, "write 0x48 1 0x42 0x83"], [2e-3, result]]), [0x33, 0x90]); // on and on
   assert.deepEqual(got([[1e-3, "write 0x49 1 read 0x49 1"]], "\npin U1.ADDR VDD input"), [0x85]);
+  // the one with 12 bits has zeros at the end, and is done sooner
+  const rough = (how: string, late: number) => later("ADS1015", own, [[1e-3, `write 0x48 1 ${how} 0x83`], [1e-3 + late, result]], 12e-3).read;
+  assert.deepEqual([rough("0xC3", 2e-3), rough("0xD3", 2e-3)], [[0x33, 0x90], [0x22, 0x60]]);
   assert.match(parse("part U1 3.3V ADS1115\npin U1.SDA A open-drain\npin U1.SCL B input").diagnostics.map((d) => d.message).join(), /U1 needs one of its AIN0, AIN1, AIN2, AIN3/);
 });
 

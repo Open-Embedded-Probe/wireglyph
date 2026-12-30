@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="644" height="616" viewBox="-198 82 644 616" role="img" lang="ja">
+<title>信号が途切れたら知らせる</title>
+<desc>R1 100 kΩ: VCC - RC; C1 1 µF: RC - GND; R2 1 kΩ: WARN - A1; LED1 Vf 2 V: A1 - GND; MCU.ALIVE (output): BEAT; U1.1A (input): BEAT; U1.1RCEXT (open-drain): RC; U1.1Q' (output): WARN</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env{stroke:#6a7280}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env{stroke:#93a0b3}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="-198" y="82" width="644" height="616"/>
+<linearGradient id="MCU-fill" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="MCU-line" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M-170 110H-8A8 8 0 0 1 0 118V242A8 8 0 0 1 -8 250H-170" fill="url(#MCU-fill)" stroke="url(#MCU-line)" stroke-width="1.5"/>
+<linearGradient id="U1-fill" gradientUnits="userSpaceOnUse" x1="417.5" y1="0" x2="327.5" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="U1-line" gradientUnits="userSpaceOnUse" x1="417.5" y1="0" x2="327.5" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M417.5 110H238A8 8 0 0 0 230 118V632A8 8 0 0 0 238 640H417.5" fill="url(#U1-fill)" stroke="url(#U1-line)" stroke-width="1.5"/>
+<g id="MCU"><title>MCU</title>
+  <g id="MCU.ALIVE"><title>MCU.ALIVE</title>
+  <path class="w" d="M0 180H-58"/>
+  <path class="s" d="M-84 165V195L-58 180Z"/>
+  <path class="a" d="M-84 180H-136"/>
+</g>
+  <text x="-14" y="135" text-anchor="end"><tspan class="id">MCU</tspan><tspan class="v" dx="6">5 V</tspan></text>
+  <text class="pin" x="-10" y="171" text-anchor="end">ALIVE</text>
+</g>
+<g id="U1"><title>U1</title>
+  <g id="U1.1A"><title>U1.1A</title>
+  <path class="w" d="M230 180H288"/>
+  <path class="s" d="M288 165V195L314 180Z"/>
+  <path class="a" d="M314 180H383.5"/>
+</g>
+  <g id="U1.1RCEXT"><title>U1.1RCEXT</title>
+  <path class="w" d="M230 420H280V446M280 478V510"/>
+  <path class="s" d="M280 446H299M280 478H299M299 440V484M307 444V480"/>
+  <path class="si" d="M283 478L292 473.5V482.5Z"/>
+  <path class="a gate" d="M307 462H401.5"/>
+  <path class="s" d="M269 510H291M273 515H287M277 520H283"/>
+</g>
+  <g id="U1.1Q'"><title>U1.1Q'</title>
+  <path class="w" d="M230 570H288"/>
+  <path class="s" d="M314 555V585L288 570Z"/>
+  <path class="a" d="M314 570H383.5"/>
+</g>
+  <text x="244" y="135" text-anchor="start"><tspan class="id">U1</tspan><tspan class="v" dx="6">74HC4538 5 V</tspan></text>
+  <text class="pin" x="240" y="171" text-anchor="start">1A</text>
+  <text class="pin" x="240" y="411" text-anchor="start">1RCEXT</text>
+  <text class="pin" x="240" y="561" text-anchor="start">1Q'</text>
+</g>
+<g id="net-BEAT"><title>BEAT</title>
+  <path class="w" d="M0 180H230"/>
+</g>
+<g id="net-VCC"><title>VCC</title>
+  <path class="w" d="M0 290V325"/>
+</g>
+<g id="net-RC"><title>RC</title>
+  <path class="w" d="M0 420H230"/>
+  <path class="w" d="M0 385V420"/>
+  <path class="w" d="M0 420V435"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M0 495V510"/>
+  <path class="w" d="M0 645V660"/>
+</g>
+<g id="net-A1"><title>A1</title>
+  <path class="w" d="M0 570H60"/>
+  <path class="w" d="M0 570V585"/>
+</g>
+<g id="net-WARN"><title>WARN</title>
+  <path class="w" d="M120 570H230"/>
+</g>
+<path class="s" d="M-12 290H12"/>
+<text x="0" y="280" text-anchor="middle"><tspan class="id">VCC</tspan><tspan class="v" dx="6">5 V</tspan></text>
+<path class="s" d="M-11 510H11M-7 515H7M-3 520H3"/>
+<path class="s" d="M-11 660H11M-7 665H7M-3 670H3"/>
+<g id="R1"><title>R1</title>
+  <g transform="translate(0 355)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="20" y="351" text-anchor="start">R1</text>
+  <text class="v" x="20" y="370" text-anchor="start">100 kΩ</text>
+</g>
+<g id="C1"><title>C1</title>
+  <g transform="translate(0 465)"><path class="w" d="M0 -30V-4M0 4V30"/><path class="s" d="M-14 -4H14M-14 4H14"/></g>
+  <text class="id" x="24" y="461" text-anchor="start">C1</text>
+  <text class="v" x="24" y="480" text-anchor="start">1 µF</text>
+</g>
+<g id="R2"><title>R2</title>
+  <g transform="translate(90 570) rotate(-90) scale(1 -1)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text x="90" y="550" text-anchor="middle"><tspan class="id">R2</tspan><tspan class="v" dx="6">1 kΩ</tspan></text>
+</g>
+<g id="LED1"><title>LED1</title>
+  <g transform="translate(0 615)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-11 9H11"/><path class="w" d="M0 -9V9"/><path class="s" d="M-15 -3L-25 4M-15 6L-25 13"/><path class="si" d="M-28 6l7 -.8l-3.7 -5.3zM-28 15l7 -.8l-3.7 -5.3z"/></g>
+  <text class="id" x="-42" y="611" text-anchor="end">LED1</text>
+  <text class="v" x="-42" y="630" text-anchor="end">Vf 2 V</text>
+</g>
+<circle class="dot" cx="0" cy="420" r="3.6"/>
+<text class="net" x="115" y="171" text-anchor="middle">BEAT</text>
+<text class="net" x="115" y="411" text-anchor="middle">RC</text>
+<text class="net" x="30" y="561" text-anchor="middle">A1</text>
+<text class="net" x="175" y="561" text-anchor="middle">WARN</text>
+</svg>

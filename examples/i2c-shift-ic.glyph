@@ -1,0 +1,44 @@
+title 3.3 V と 5 V の I2C を、IC でつなぐ
+power V33 3.3
+power V5  5
+R1    V33 SDA  4.7k
+R2    V33 SCL  4.7k
+R3    V5  SDA5 4.7k
+R4    V5  SCL5 4.7k
+part MCU  3.3V
+part U1   3.3V PCA9306
+part U2   5V   24LC256
+pin MCU.SDA    SDA  open-drain
+pin MCU.SCL    SCL  open-drain
+pin U1.SDA1    SDA  input
+pin U1.SCL1    SCL  input
+pin U1.SDA2    SDA5 output
+pin U1.SCL2    SCL5 output
+pin U1.VREF1   V33  power
+pin U1.VREF2   V5   power
+pin U2.SDA     SDA5 open-drain
+pin U2.SCL     SCL5 input
+
+@drive
+  time 200u
+  MCU.SCL MCU.SDA i2c 10u 400kHz write 0x50 0x00 0x10 read 0x50 1
+
+@show
+  slider R3 R4 1k..47k
+  wave SDA SDA5 SCL5
+  zoom 8u..34u "はじめのバイト"
+  at 14u
+  measure low SDA5 max 0.4
+  note "I2C の線は、どの部品も Low に引くだけで、High にするのは抵抗です。だから、電圧の違う 2 組の線は、間にスイッチを 1 つ置くだけでつなげます。PCA9306 は、そのスイッチが 2 本分入った IC です。"
+  note "スイッチは、低い側の電源（VREF1）に近い電圧までしか通しません。Low の間はオンなので、どちらの側が引いても、もう一方も Low になります。線が上がると自然に切れて、それぞれの抵抗が 3.3 V と 5 V まで上げます。"
+  note "MOSFET を 2 つ使う回路と、しくみは同じです。EN を Low にすると両側を切り離せます。5 V の部品だけ電源を切る時に使います。"
+
+@style
+  lang ja
+
+@text en
+  title Joining I2C at 3.3 V and at 5 V with an IC
+  zoom "the first byte"
+  note "On an I2C bus every part only pulls the lines Low, and resistors make them High. So one switch between them is enough to join two buses of different voltages. A PCA9306 has one for each of the two lines."
+  note "The switch lets a voltage through only up to near the lower supply, VREF1. It is on while a line is Low, so whichever side pulls, the other goes Low too. As the line rises it goes off by itself, and each side is taken up to its own 3.3 V or 5 V by its resistors."
+  note "It works as the circuit with two MOSFETs does. With EN Low the two sides are cut apart, as for when only the parts at 5 V are powered down."

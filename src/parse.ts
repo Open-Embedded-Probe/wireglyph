@@ -423,7 +423,7 @@ export function parse(source: string, lang?: Lang): Doc {
       const { from, to, set, volts } = logic.charge, [supply, end, prog] = [from, to, set].map((n) => own.find((p) => p.name === n));
       if (supply?.kind !== "power" || !end || !prog) { wrong(part.line, `${name} needs its ${from}, ${to} and ${set}, the first of them as a power pin`); continue; }
       delete prog.bits; prog.sets = true; end.gated = true; end.volts = volts;
-      for (const p of own) if (p.name === "STAT" || logic.drains?.includes(p.name)) p.ohms ??= 100;
+      for (const p of own) if (p.name === "STAT" || logic.drains?.includes(p.name)) p.ohms ??= 100; else if (logic.pulls && logic.both?.includes(p.name)) p.ohms ??= logic.pulls;
       if (!doc.elements.some((e) => e.kind === "R" && e.nets.includes(prog.net) && e.nets.includes(GND))) { wrong(prog.line, `${name} needs a resistor from ${prog.net} to GND: that says with how much it charges`); continue; }
     }
     if (logic.grid) {
@@ -443,7 +443,12 @@ export function parse(source: string, lang?: Lang): Doc {
       const one = own.find((p) => p.name === common), all = own.filter((p) => ways.includes(p.name));
       if (!one && !all.length) continue;
       if (!one || !all.length || all.some((p) => p.kind === one.kind)) { wrong((one ?? all[0]!).line, `${name} needs its ${common} and some of ${ways[0]} to ${ways.at(-1)}, that one an output and those inputs, or the other way round`); continue; }
-      for (const p of all) p.gated = true;
+      for (const p of ways.length > 1 ? all : [one, ...all]) p.gated = true;
+    }
+    if (logic.sides) {
+      const lone = [...new Set(own.flatMap((p) => logic.sides![p.name] ?? []))].find((n) => { const one = own.find((p) => p.name === n); return one?.kind !== "power" || !doc.power.has(one.net); });
+      if (lone) { wrong(part.line, `${name} needs its ${lone}, as a power pin on a supply: that is what one side of it goes by`); continue; }
+      for (const p of own) if (logic.sides[p.name]) p.volts = doc.power.get(own.find((o) => o.name === logic.sides![p.name])!.net)!;
     }
     if (logic.gives) {
       const { pins, against, ohms } = logic.gives, top = (name: string | undefined) => own.find((p) => p.name === name);

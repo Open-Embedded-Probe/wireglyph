@@ -319,7 +319,7 @@ export function others(seed: number, text: string): string {
   const y = numbers(seed + 6e7), wired: Record<string, string[]> = { LOAD: ["MOT 6V 100mA 1A", "MOT 3V 80mA 800mA 20ms", "LAMP 100mA 5V", "BZ 20mA 5V"], R: ["SPK 8"], C: ["X 16MHz"], L: ["MOT 6V 100mA 1A"] };
   const used = (line: string, _k: number, all: string[]) => { const m = /^(R|C|L|LOAD)(\d\S*) (\S+ \S+)(.*)$/.exec(line); if (!m || y() >= (m[1] === "LOAD" || m[1] === "L" ? 0.5 : 0.1) || all.some((l) => l.includes(`by ${m[1]}${m[2]} `))) return line; const [now, ...own] = wired[m[1]!]![Math.floor(y() * wired[m[1]!]!.length)]!.split(" "); return `${now}${m[2]} ${m[3]} ${own.join(" ")}${/( "[^"]*")?\s*$/.exec(m[4]!)![0]}`; };
   // and what a voltage or light moves
-  const p = numbers(seed + 7e7), nets = [...new Set([...text.matchAll(/^(?:pin \S+|[RC]\d\S*) (\S+)/gm)].map((m) => m[1]!))], later = (line: string, _k: number, all: string[]) => {
+  const p = numbers(seed + 7e7), nets = [...new Set([...text.matchAll(/^(?:pin \S+|[RC]\d\S*) (\S+)/gm)].map((m) => m[1]!).filter((n) => n !== "GND"))], later = (line: string, _k: number, all: string[]) => {
     const m = /^([A-Z]+)(\d\S*) (.*)$/.exec(line), words = /( "[^"]*")?\s*$/.exec(line)![0];
     if (!m || p() >= (/^(N?AND|N?OR|XOR|PC)$/.test(m[1]!) ? 0.6 : 0.25)) return line;
     const [, kind, n, rest] = m as unknown as [string, string, string, string], [a, b, c, d] = rest.split(" ");

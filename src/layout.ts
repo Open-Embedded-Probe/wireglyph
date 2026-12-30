@@ -800,7 +800,7 @@ function placeWith(doc: Doc, diagnostics: Diagnostic[], live: boolean, cuts: Cut
     const [from, to] = on.map((s, k) => columnsOf(s, !!k)) as [ReturnType<typeof columnsOf>, ReturnType<typeof columnsOf>];
     const lo = clear[0] + from.width, hi = edge - clear[1] - to.width, mid = snap(from.all.length || to.all.length ? (lo + hi) / 2 : (x1 + x2) / 2), flip = el.nets[0] !== a, alone = beside.length ? undefined : el;
     // in the middle, as far as the words of the transistors on either side let it
-    const words = Math.max(HALF, ...[...labelsOf(el, 0, 0, false), ...Object.values(liveOf(el, 0, 0, false))].map((l) => labelBox(l).x2)) + 4, cx = Math.max(Math.min(mid, Math.floor((hi - words) / 10) * 10), snap(lo + words) > hi - words ? mid : snap(lo + words));
+    const words = Math.max(HALF, beside.length ? roundOf(half.bridge!) + 6 : 0, ...[...labelsOf(el, 0, 0, false), ...Object.values(liveOf(el, 0, 0, false))].map((l) => labelBox(l).x2)) + 4, cx = Math.max(Math.min(mid, Math.floor((hi - words) / 10) * 10), snap(lo + words) > hi - words ? mid : snap(lo + words));
     out = l;
     out.elements.push({ el, x: cx, y, vertical: false, flip, labels: labelsOf(el, cx, y, false), ...liveOf(el, cx, y, false), span: [y, y], arrow: y });
     out.terminals.push({ ref: el.ref, net: a, x: cx - HALF, y }, { ref: el.ref, net: b, x: cx + HALF, y });
@@ -878,12 +878,12 @@ function placeWith(doc: Doc, diagnostics: Diagnostic[], live: boolean, cuts: Cut
   }
   /** Where in a column of a matrix the middle of a key and of its diode are from the line across, and how far the line down is. */
   function spotsOf(grid: Grid, column: number): { at: number[]; end: number } {
-    const cells = grid.cells.filter((c) => c.column === column), at: number[] = [];
+    const cells = grid.cells.filter((c) => c.column === column), at: number[] = [], wordsOn = (e: Element) => Math.max(...[...labelsOf(e, 0, 0, false), ...Object.values(liveOf(e, 0, 0, false))].map((l) => labelBox(l).x2));
     let end = 0;
     for (let i = 0; i < Math.max(...cells.map((c) => c.elements.length)); i++) {
-      const here = cells.flatMap((c) => c.elements[i] ?? []), half = Math.max(2 * HALF, ...here.flatMap((e) => [...labelsOf(e, 0, 0, false), ...Object.values(liveOf(e, 0, 0, false))].map((l) => labelBox(l).x2 + 8)));
-      const word = i ? Math.max(0, ...cells.map((c) => (c.joint && !c.joint.startsWith("_") ? nameWidth(c.joint) + 12 : 0))) : 0; // the name between the two is clear of what is on either side
-      at.push(snap(Math.max(end + half, i ? at[i - 1]! + 2 * HALF + word : 0)));
+      const here = cells.flatMap((c) => c.elements[i] ?? []), half = Math.max(2 * HALF, ...here.map((e) => wordsOn(e) + 8));
+      const apart = i ? Math.max(0, ...cells.map((c) => (c.joint && !c.joint.startsWith("_") ? 2 * Math.max(HALF, ...c.elements.map(wordsOn)) + nameWidth(c.joint) + 12 : 0))) : 0; // the name in the middle between the two is clear of what is on either side
+      at.push(snap(Math.max(end + half, i ? at[i - 1]! + apart : 0)));
       end = at[i]! + half;
     }
     return { at, end: snap(end) };

@@ -222,7 +222,7 @@ export function parse(source: string, lang?: Lang): Doc {
       const name = net(w[1]);
       if (name && !doc.ports.has(name)) doc.ports.set(name, line);
     } else if (head === "part") {
-      const cut = w.indexOf("max"), words = w.slice(2, cut < 0 ? undefined : cut), type = words.find((t) => /^(74[A-Z]*|[A-Z]{2,})\d+/.test(t)), degrees = logicOf(type)?.warm ? words.find((t) => parseValue(t, "°C") !== null) : undefined, own = words.filter((t) => t !== type && t !== degrees), max = cut < 0 ? {} : pinLimits(w.slice(cut + 1)), volts = own[0] === undefined ? null : parseValue(own[0], "V");
+      const cut = w.indexOf("max"), words = w.slice(2, cut < 0 ? undefined : cut), type = words.find((t) => /^(?:(?:74[A-Z]*|[A-Z]{2,})\d+|24[A-Z]+\d+)/.test(t)), degrees = logicOf(type)?.warm ? words.find((t) => parseValue(t, "°C") !== null) : undefined, own = words.filter((t) => t !== type && t !== degrees), max = cut < 0 ? {} : pinLimits(w.slice(cut + 1)), volts = own[0] === undefined ? null : parseValue(own[0], "V");
       if (!w[1] || w[1].includes(".") || own.length > 1 || (own.length && !volts) || !max || w.length < 3) return error("a part is PART VOLTS max VALUES, such as part MCU 3.3V max 3.6V 30mA, or max High 10mA Low 20mA");
       if (doc.parts.has(w[1])) return error(`${w[1]} is already on line ${doc.parts.get(w[1])!.line}`);
       if (type && !logicOf(type) && !meterOf(type)) return error(`what is inside a ${type} is not known here: there are ${TYPES.join(", ")}`);
@@ -412,6 +412,13 @@ export function parse(source: string, lang?: Lang): Doc {
       for (const p of own) if (p.name === flag) p.ohms ??= 100;
       if (!doc.elements.some((e) => e.kind === "R" && e.nets.includes(iset.net) && e.nets.includes(GND))) { wrong(iset.line, `${name} needs a resistor from ${iset.net} to GND: that says how much it lets through`); continue; }
     }
+    if (logic.charge) {
+      const { from, to, set, volts } = logic.charge, [supply, end, prog] = [from, to, set].map((n) => own.find((p) => p.name === n));
+      if (supply?.kind !== "power" || !end || !prog) { wrong(part.line, `${name} needs its ${from}, ${to} and ${set}, the first of them as a power pin`); continue; }
+      delete prog.bits; prog.sets = true; end.gated = true; end.volts = volts;
+      for (const p of own) if (p.name === "STAT") p.ohms ??= 100;
+      if (!doc.elements.some((e) => e.kind === "R" && e.nets.includes(prog.net) && e.nets.includes(GND))) { wrong(prog.line, `${name} needs a resistor from ${prog.net} to GND: that says with how much it charges`); continue; }
+    }
     if (logic.pair) {
       const { plus, minus, drives } = logic.pair, [one, two] = [plus, minus].map((n) => own.find((p) => p.name === n));
       if (!one || !two || one.kind !== two.kind) { wrong((one ?? two ?? part).line, `${name} needs both ${plus} and ${minus}, two inputs or two outputs: it goes by the voltage between them`); continue; }
@@ -456,10 +463,10 @@ export function parse(source: string, lang?: Lang): Doc {
     }
     const { power } = logic, from = power && own.find((p) => p.name === power.from);
     if (power && !from && !isSink(power)) wrong(part.line, `${name} needs its ${power.from} too, such as pin ${name}.${power.from} VCC power: that is where its outputs get their High from`);
-    if (power && isSink(power)) for (const p of own) if (p.kind === "open-drain") p.npn = true;
+    if (power && isSink(power) && !power.mos) for (const p of own) if (p.kind === "open-drain") p.npn = true;
     if (from && doc.power.has(from.net)) for (const p of own) if (p.kind === "output") p.volts = doc.power.get(from.net)!;
     for (const p of own) if (p.kind !== "power") {
-      const kind = isEither(logic, p.name) && p.kind === "input" ? "input" : logic.both?.includes(p.name) ? "open-drain" : logic.inputs.includes(p.name) ? "input" : logic.reads?.pins.includes(p.name) || p.name === logic.guard?.set || p.name === logic.asks?.set || (logic.timer && p.name === "CONT") || (logic.switcher && p.name === "CT") ? "analog" : logic.outputs.includes(p.name) ? ((power && isSink(power)) || p.name === logic.guard?.flag || (logic.asks && p.name === "PG") || logic.drains?.includes(p.name) || (logic.timer && p.name === "DISCH") || (logic.switcher && p.name === "SWC") || (logic.pump && p.name === "CAP-") ? "open-drain" : "output") : null;
+      const kind = isEither(logic, p.name) && p.kind === "input" ? "input" : logic.both?.includes(p.name) ? "open-drain" : logic.inputs.includes(p.name) ? "input" : logic.reads?.pins.includes(p.name) || p.name === logic.guard?.set || p.name === logic.asks?.set || p.name === logic.charge?.set || (logic.timer && p.name === "CONT") || (logic.switcher && p.name === "CT") ? "analog" : logic.outputs.includes(p.name) ? ((power && isSink(power)) || p.name === logic.guard?.flag || (logic.asks && p.name === "PG") || logic.drains?.includes(p.name) || (logic.timer && p.name === "DISCH") || (logic.switcher && p.name === "SWC") || (logic.pump && p.name === "CAP-") ? "open-drain" : "output") : null;
       if (!kind) wrong(p.line, `a ${part.type} has no ${p.name}: it has ${[...logic.inputs, ...logic.outputs, ...(logic.reads?.pins ?? []), ...(logic.timer ? ["CONT"] : [])].join(", ")}`); else if (p.kind !== kind) wrong(p.line, `${p.name} of a ${part.type} is an ${isEither(logic, p.name) ? "input or an output" : kind}`);
     }
     const { by } = logic, left = logic.inputs.filter((n) => (!by || own.some((p) => logic.outputs.includes(p.name) && by(p.name).includes(n))) && !Object.hasOwn(logic.idle, n) && !own.some((p) => p.name === n));

@@ -175,6 +175,15 @@ test("a PCA9685 gives its pulses on its own, once it is awake", () => {
   const all = of([...WAKE, "0xFB 0x10 0x00 0x00"]); assert.ok(["P", "Q"].every((n) => valueAt(all, all.v.get(n)!, 4e-3) > 3.2));
 });
 
+test("a 24LC256 keeps what is written to it, a page at a time, and is busy for a while", () => {
+  const of = (chip: string, own: string, time: string, lines: string[]) => { const doc = parse(`power VDD 3.3\nR1 VDD SDA 2.2k\nR2 VDD SCL 2.2k\n${own}\npart MCU 3.3V\npart U1 3.3V ${chip}\npin MCU.SDA SDA open-drain\npin MCU.SCL SCL open-drain\npin U1.SDA SDA open-drain\npin U1.SCL SCL input\n@drive\ntime ${time}\n${lines.map((l) => `MCU.SCL MCU.SDA i2c ${l}`).join("\n")}`); assert.deepEqual(doc.diagnostics, []); return bytesOf(doc, simulate(doc)).get("SDA")!.map((b) => b.told[0]!); };
+  // over the end of a page it goes on at its beginning; nothing answers for 5 ms; what was never written is 0xFF
+  assert.deepEqual(of("24LC256", "", "6m", ["5u 400kHz write 0x50 0x00 0x3F 0x11 0x22", "4.9m 400kHz write 0x50", "5.2m 400kHz write 0x50 0x00 0x3F read 0x50 2", "5.5m 400kHz write 0x50 0x00 0x00 read 0x50 2"]).slice(5),
+    ["0x50 W ×", "0x50 W", "0x00", "0x3F", "0x50 R", "0x11", "0xFF ×", "0x50 W", "0x00", "0x00", "0x50 R", "0x22", "0xFF ×"]);
+  // to say where is not to write: it answers at once. With WP High it keeps what it has, and is never busy
+  assert.deepEqual(of("24LC64", "pin U1.WP VDD input\npin U1.A0 VDD input", "600u", ["5u 400kHz write 0x51 0x00 0x01 0x33", "200u 400kHz write 0x51 0x00 0x01 read 0x51 1"]).slice(4), ["0x51 W", "0x00", "0x01", "0x51 R", "0xFF ×"]);
+});
+
 test("LEDs in a row each take a colour, and hand on what is left", () => {
   const row = (volts: string, type: string, drive: string) => { const doc = parse(`part MCU ${volts}\npart A 5V ${type}\npart B 5V ${type}\npin MCU.D N0 output\npin A.DIN N0 input\npin A.DOUT N1 output\npin B.DIN N1 input\n@drive\ntime 300u\n${drive}`); assert.deepEqual(doc.diagnostics, []); const r = simulate(doc); return { doc, r, said: ["A", "B"].map((n) => r.colours.get(n)!.map((c) => c[1].toString(16))) }; };
   const one = row("5V", "WS2812B", "MCU.D ws2812 5u 0x123456 0xFF8001\nMCU.D ws2812 150u 0x00FF00");

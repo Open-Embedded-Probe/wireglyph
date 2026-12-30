@@ -299,6 +299,24 @@ pin U1.LED0  PWM0  output
   MCU.SCL MCU.SDA i2c 800u 400kHz write 0x40 0x06 0x00 0x00 0x33 0x01
 ```
 
+### 記憶の IC
+
+`24LC64`、`24LC256`、`24LC512` は、I2C で書いたものを覚えます。番地（`0x50` に `A0`〜`A2` を足したもの）の後に、場所を 2 バイトで送り、中身を続けます（例：`write 0x50 0x00 0x10 0x41`）。読む時は、場所を書いてから `read` を続けます（例：`write 0x50 0x00 0x10 read 0x50 1`）。書いた後の 5 ms は返事をしません。`WP` が High だと、返事はしますが、中身は変わりません。中身は初めの 128 バイトだけで、初めはどれも `0xFF` です。
+
+### 電池を充電する IC
+
+`MCP73831` は、リチウムイオン電池を 4.2 V まで充電します。電流は、`PROG` から GND への抵抗で決まり、1000 ÷ 抵抗（Ω）が電流（A）です。`STAT` は、充電の間は Low、終わると High です。`MCP73832` の `STAT` は、終わると離すので、`open-drain` と書きます。
+
+```text
+part U2  MCP73831
+pin U2.VDD   VCC   power
+pin U2.STAT  STAT  output
+pin U2.PROG  PROG  analog
+pin U2.VBAT  VB    output
+R21   PROG GND 5k
+BAT2  VB   GND 3.7V 0.2
+```
+
 ### リセット IC
 
 `MCP100` は、電源が十分な電圧になってからしばらくたつまで、`RESET` を Low にして MCU を止めます。`MCP101` は、High で止めます。型番の後の数字が電圧を表し、`270` `300` `315` `450` `460` `475` `485` があります。
@@ -377,8 +395,9 @@ pin DR1.AO2   M2   output
 | `DRV8835` | 同じ。`MODE` を High にすると、`AIN1` が向き、`AIN2` が入り切りになる | `AIN1` `AIN2` `BIN1` `BIN2`（`MODE`） | `AOUT1` `AOUT2` `BOUT1` `BOUT2` | `VM` |
 | `TB67H450` | モーター 1 つを両方向に回す | `IN1` `IN2` | `OUT1` `OUT2` | `VM` |
 | `ULN2003` | 7 つの線を GND へ引く。出力は `open-drain` と書く | `1B`〜`7B` | `1C`〜`7C` | （`COM`） |
+| `TBD62083` | 8 つの線を、MOSFET で GND へ引く。出力は `open-drain` と書く | `I1`〜`I8` | `O1`〜`O8` | （`COMMON`） |
 
-入力は、使う出力に関わるものだけを書きます。`VM` は `power` の端子で、出力の High はここから来ます。`ULN2003` の `COM` は、コイルの電圧を逃がすダイオードの行き先です。
+入力は、使う出力に関わるものだけを書きます。`VM` は `power` の端子で、出力の High はここから来ます。`ULN2003` の `COM` と `TBD62083` の `COMMON` は、コイルの電圧を逃がすダイオードの行き先です。
 
 ### DC/DC コンバーターの IC
 
@@ -608,6 +627,9 @@ R6  LOAD GND  10
 - `PCF8574` の離した端子には、33 kΩ のプルアップがあるとみなします（3.3 V で 0.1 mA）。データシートにあるのは、0.03〜0.3 mA という範囲だけです。1 を書いた直後に短く強く引く働きと、`INT` の遅れは扱いません。
 - `PCA9685` の時計は 25 MHz ちょうどで、見始めた時から数えているとみなします。実物は数 % ずれ、動かし始めた時から数えます。出力の抵抗は 50 Ω で、I2C の区切り（ストップ）で変わります。
 - `MCP100` は、データシートの標準の電圧（`270` なら 2.625 V）で働き、0.05 V 上で戻り始めて、350 ms 待ちます。実物では 150〜700 ms です。気づくまでの約 10 µs と、働くのに 1 V 要ることは扱いません。
+- `TBD62083` の出力は 2 Ω です。ダイオードは、データシートの最大の 2 V とします。入力は 2.5 V から High、0.6 V までが Low です。入力の電流（実物は 0.1 mA 以下）は扱いません。
+- 記憶の IC は、書いたものを残すのに、データシートの最大の 5 ms をいつも使います。実物は、もっと早く終わることが多いです。
+- `MCP73831` は、名前に `-2AC` が付くもので、標準の値を使います。電源が 3.45 V を超えると働きます。IC が使う電流（約 0.5 mA）と、熱くなると電流を減らす働きは扱いません。電池は、充電しても増えず、書いた電圧のままです。
 - `MAX485` は、1 本ごとに 30 Ω で駆動し、各端子に GND への 15 kΩ があります。`A` と `B` の差が 10 mV を上回ると High、−10 mV を下回ると Low と読み、間では前の読みを保ちます。データシートが約束するのは ±200 mV からです。`MCP2561` は 45 Ω で駆動し（60 Ω の両端で 2 V）、各端子に電源の半分への 30 kΩ があります。差が 0.75 V を上回ると `RXD` を Low に、0.65 V を下回ると High にします。どちらも、遅れ、耐えられる電圧、送りすぎを止める働き、線の端での反射は扱いません。
 - `MC34063` のスイッチには、1 A を流した時、線と GND の間なら約 1.05 V、電源と線の間なら約 1.5 V が残ります。オンの長さは、データシートの式（`CT` のコンデンサー ÷ 40 µF 秒）に合わせました。放電は、その 6 分の 1 の時間です。切り替わりの遅れと、IC 自身が使う電流は扱いません。
 - `74HC4051`、`74HC4052`、`74HC4053` は、選んだ端子どうしを 80 Ω でつなぎます（電源が 4.5 V の時の標準値）。電源が低いほど増えること、切り替わりの遅れ、中の容量は扱いません。
@@ -699,6 +721,7 @@ R6  LOAD GND  10
 | 電源が下がったら MCU を止める | [reset-ic.glyph](examples/reset-ic.glyph) | [SVG](examples/reset-ic.svg) |
 | I2C の AD 変換 IC で、小さな差を読む | [adc-i2c.glyph](examples/adc-i2c.glyph) | [SVG](examples/adc-i2c.svg) |
 | I2C で好きな電圧を作る | [dac-i2c.glyph](examples/dac-i2c.glyph) | [SVG](examples/dac-i2c.svg) |
+| 電源を切っても残る記憶を、I2C で使う | [eeprom.glyph](examples/eeprom.glyph) | [SVG](examples/eeprom.svg) |
 | SPI の DA 変換 IC で波を作る | [dac-spi.glyph](examples/dac-spi.glyph) | [SVG](examples/dac-spi.svg) |
 | I2C でサーボを何台も動かす | [servo-i2c.glyph](examples/servo-i2c.glyph) | [SVG](examples/servo-i2c.svg) |
 | 1 本の線で、つないだ LED の色を変える | [ws2812.glyph](examples/ws2812.glyph) | [SVG](examples/ws2812.svg) |
@@ -718,6 +741,7 @@ R6  LOAD GND  10
 | 赤外線リモコンの LED | [ir.glyph](examples/ir.glyph) | [SVG](examples/ir.svg) |
 | リレー | [relay.glyph](examples/relay.glyph) | [SVG](examples/relay.svg) |
 | リレーを IC で動かす | [relay-ic.glyph](examples/relay-ic.glyph) | [SVG](examples/relay-ic.svg) |
+| 3.3 V の電源だけで、リレーを動かす | [relay-mos.glyph](examples/relay-mos.glyph) | [SVG](examples/relay-mos.svg) |
 | 押した後も動き続けるリレー | [relay-hold.glyph](examples/relay-hold.glyph) | [SVG](examples/relay-hold.svg) |
 | 交流のランプの明るさを変える | [triac.glyph](examples/triac.glyph) | [SVG](examples/triac.svg) |
 | 高い電圧のヒーターを IGBT で入り切りする | [igbt.glyph](examples/igbt.glyph) | [SVG](examples/igbt.svg) |
@@ -757,6 +781,7 @@ R6  LOAD GND  10
 | マイナスの電圧を作る | [inverter.glyph](examples/inverter.glyph) | [SVG](examples/inverter.svg) |
 | USB Type-C の CC で、もらえる電流を知る | [usb-c.glyph](examples/usb-c.glyph) | [SVG](examples/usb-c.svg) |
 | USB PD の充電器から 12 V をもらう | [usb-pd.glyph](examples/usb-pd.glyph) | [SVG](examples/usb-pd.svg) |
+| リチウムイオン電池を充電する | [li-ion.glyph](examples/li-ion.glyph) | [SVG](examples/li-ion.svg) |
 | USB の差し込み口の電源を守る | [usb-port.glyph](examples/usb-port.glyph) | [SVG](examples/usb-port.svg) |
 | USB を差した瞬間の高い電圧を抑える | [usb-plug.glyph](examples/usb-plug.glyph) | [SVG](examples/usb-plug.svg) |
 | USB の信号線を静電気から守る | [usb-esd.glyph](examples/usb-esd.glyph) | [SVG](examples/usb-esd.svg) |

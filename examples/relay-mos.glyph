@@ -1,0 +1,45 @@
+title 3.3 V の電源だけで、リレーを動かす
+power VCC 3.3
+L1    VCC C1   100m 120  "3 V のリレーのコイル"
+LOAD1 VCC C2   100mA 3.3V  "ランプなど"
+part MCU  3.3V
+part DR1  TBD62083  max 50V 500mA
+pin MCU.D5      IN1  output
+pin MCU.D6      IN2  output
+pin DR1.I1      IN1  input
+pin DR1.I2      IN2  input
+pin DR1.O1      C1   open-drain
+pin DR1.O2      C2   open-drain
+pin DR1.COMMON  VCC  power
+
+@drive
+  time 40m
+  MCU.D5 on 5m..25m
+  MCU.D6 on 15m..35m
+
+@show
+  slider L1 10m..1
+  wave C1 L1 C2
+  zoom 4m..13m "リレーを入れた所"
+  zoom 24.5m..30m "リレーを切った所"
+  at 20m
+  measure current L1 min 20m
+  measure high C1 max 50
+  note "TBD62083 は、GND へ引く MOSFET が 8 つ入った IC です。使い方は ULN2003 とほぼ同じで、出力の側だけが違います。"
+  note "ULN2003 は、オンでも 0.8 V ほど残ります。電源が 3.3 V だと、コイルに届くのは 2.5 V ほどで、3 V のリレーは動かないことがあります。TBD62083 で残るのは、電流 × 2 Ω だけです。27 mA なら 0.05 V なので、コイルには 3.2 V が届きます。"
+  note "電流が大きいほど、残る電圧も増えます。100 mA で 0.2 V、350 mA で 0.7 V です。ほとんど変わらない ULN2003 との差は、小さな電流で大きくなります。"
+  note "COMMON はコイルの電源につなぎます。コイルを切った時に起きる電圧を、中のダイオードがそこへ逃がします。"
+
+@style
+  lang ja
+
+@text en
+  title Driving a relay from 3.3 V alone
+  L1 "coil of a 3 V relay"
+  LOAD1 "a lamp, say"
+  zoom "relay switched on"
+  zoom "relay switched off"
+  note "A TBD62083 holds eight MOSFETs that pull to GND. It is used in nearly the same way as a ULN2003. What differs is its outputs."
+  note "A ULN2003 leaves about 0.8 V even when it is on. With a supply of 3.3 V the coil gets some 2.5 V, with which a 3 V relay may not move. A TBD62083 leaves only the current × 2 Ω. With 27 mA that is 0.05 V, so the coil gets 3.2 V."
+  note "More current leaves more: 0.2 V at 100 mA and 0.7 V at 350 mA. A ULN2003 leaves about the same at any current, so the two differ most with small ones."
+  note "COMMON goes to the supply of the coil. The diodes inside lead there what the coil makes as it is switched off."

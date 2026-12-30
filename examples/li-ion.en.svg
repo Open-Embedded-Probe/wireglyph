@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="1162" viewBox="0 0 640 1162" role="img" lang="en">
+<title>Charging a lithium-ion battery</title>
+<desc>R1 5 kΩ says with how much: PROG - GND; R2 1 kΩ: VBUS - LA; LED1 Vf 2 V: LA - STAT; BAT1 3.7 V 200 mΩ lithium-ion battery: VB - GND; U1.VDD (power): VBUS; U1.STAT (output): STAT; U1.PROG (analog): PROG; U1.VBAT (output): VB</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.flow,.grid,.trace,.ghost,.dig,.now{fill:none;stroke-linejoin:round}.flow{stroke-width:4.5;stroke-linecap:round;opacity:.55}.amp,.state,.lane{font-size:13px;font-weight:650}.gate.on{stroke-width:3.4}.burst{fill-opacity:.3;stroke-width:2;stroke-linejoin:round}.warn{font-weight:650}.off{opacity:.38}.gone{opacity:.22}.tick{font-size:12px}.said{paint-order:stroke;stroke-width:4;stroke-linejoin:round}.band{opacity:.13}.trace{stroke-width:2.4}.ghost{stroke-width:1.4;stroke-dasharray:5 4}.dig{stroke-width:2.2}.lamp{stroke-width:1.5}.span{opacity:.1}.tab{opacity:.18}.named{font-size:12.5px;font-weight:650}.whole,.seen{fill-opacity:.16;stroke-width:1.2}.whole{fill:none}.now{stroke-width:1.4}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env{stroke:#6a7280}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}.flow,.now{stroke:#b45309}.head,.amp,.nowdot{fill:#b45309}.bad,.warn{fill:#c81e1e}.burst{fill:#c81e1e;stroke:#c81e1e}.said{stroke:#fbfbfc}.gate,.dig,.lamp{stroke:#4f46e5}.state,.lane.g{fill:#4f46e5}.lane.t{fill:#0f766e}.trace{stroke:#0f766e}.span,.tab,.named,.seen{fill:#0f766e}.seen{stroke:#0f766e}.whole{stroke:#dce0e6}.ghost{stroke:#6a7280}.grid{stroke:#dce0e6}.band,.tick{fill:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env{stroke:#93a0b3}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}.flow,.now{stroke:#fbbf24}.head,.amp,.nowdot{fill:#fbbf24}.bad,.warn{fill:#f87171}.burst{fill:#f87171;stroke:#f87171}.said{stroke:#12161f}.gate,.dig,.lamp{stroke:#a5b4fc}.state,.lane.g{fill:#a5b4fc}.lane.t{fill:#5eead4}.trace{stroke:#5eead4}.span,.tab,.named,.seen{fill:#5eead4}.seen{stroke:#5eead4}.whole{stroke:#2c3442}.ghost{stroke:#93a0b3}.grid{stroke:#2c3442}.band,.tick{fill:#93a0b3}}</style>
+<rect class="bg" x="0" y="0" width="640" height="1162"/>
+<g transform="translate(261 -82)">
+<linearGradient id="U1-fill" gradientUnits="userSpaceOnUse" x1="-194.58" y1="0" x2="-104.58" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="U1-line" gradientUnits="userSpaceOnUse" x1="-194.58" y1="0" x2="-104.58" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M-194.58 110H-8A8 8 0 0 1 0 118V732A8 8 0 0 1 -8 740H-194.58" fill="url(#U1-fill)" stroke="url(#U1-line)" stroke-width="1.5"/>
+<path class="flow" d="M100 430H160"/>
+<path class="flow" d="M260 300V430"/>
+<path class="flow" d="M100 500V590"/>
+<path class="flow" d="M0 500H-58"/>
+<path class="flow" d="M160 430H260"/>
+<path class="flow" d="M0 500H100"/>
+<path class="head" d="M94 437L94 423L83 430Z"/>
+<path class="head" d="M267 314L253 314L260 325Z"/>
+<path class="head" d="M107 574L93 574L100 585Z"/>
+<path class="head" d="M-34 493L-34 507L-23 500Z"/>
+<g id="U1"><title>U1</title>
+  <g id="U1.PROG"><title>U1.PROG</title>
+  <path class="w" d="M-58 180H0"/>
+  <path class="s" d="M-58 180L-68 167H-92V193H-68Z"/>
+  <path class="a" d="M-92 180H-160.58"/>
+</g>
+  <g id="U1.STAT"><title>U1.STAT</title>
+  <path class="w" d="M0 430H-58"/>
+  <path class="s" d="M-84 415V445L-58 430Z"/>
+  <path class="a" d="M-84 430H-160.58"/>
+</g>
+  <g id="U1.VBAT"><title>U1.VBAT</title>
+  <path class="w" d="M0 500H-54"/>
+  <path class="s" d="M-54 500H-88H-160.58"/>
+  <circle class="si" cx="-54" cy="500" r="2.4"/>
+</g>
+  <text x="-14" y="135" text-anchor="end"><tspan class="id">U1</tspan><tspan class="v" dx="6">MCP73831</tspan></text>
+  <text class="pin" x="-10" y="171" text-anchor="end">PROG</text>
+  <text class="pin" x="-10" y="421" text-anchor="end">STAT</text>
+  <text class="pin" x="-10" y="491" text-anchor="end">VBAT</text>
+  <text class="pin" x="-10" y="675" text-anchor="end">VDD</text>
+</g>
+<g id="net-PROG"><title>PROG</title>
+  <path class="w" d="M0 180H100"/>
+  <path class="w" d="M100 180V195"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M100 255V270"/>
+  <path class="w" d="M100 575V590"/>
+</g>
+<g id="net-STAT"><title>STAT</title>
+  <path class="w" d="M0 430H100"/>
+</g>
+<g id="net-VBUS"><title>VBUS</title>
+  <path class="w" d="M0 670H50M50 670V640"/>
+  <path class="w" d="M260 300V335"/>
+</g>
+<g id="net-LA"><title>LA</title>
+  <path class="w" d="M160 430H260"/>
+  <path class="w" d="M260 395V430"/>
+</g>
+<g id="net-VB"><title>VB</title>
+  <path class="w" d="M0 500H100"/>
+  <path class="w" d="M100 500V515"/>
+</g>
+<path class="s" d="M89 270H111M93 275H107M97 280H103"/>
+<path class="s" d="M248 300H272"/>
+<text x="260" y="290" text-anchor="middle"><tspan class="id">VBUS</tspan><tspan class="v" dx="6">5 V</tspan></text>
+<path class="s" d="M89 590H111M93 595H107M97 600H103"/>
+<path class="s" d="M38 640H62"/>
+<text x="50" y="630" text-anchor="middle"><tspan class="id">VBUS</tspan><tspan class="v" dx="6">5 V</tspan></text>
+<g id="R1"><title>R1</title>
+  <g transform="translate(100 225)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="120" y="221" text-anchor="start">R1</text>
+  <text class="v" x="120" y="240" text-anchor="start">5 kΩ</text>
+  <text class="n" x="120" y="259" text-anchor="start">says with how much</text>
+</g>
+<g id="LED1"><title>LED1</title>
+  <g transform="translate(130 430) rotate(-90) scale(1 -1)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-11 9H11"/><path class="w" d="M0 -9V9"/><path class="s" d="M-15 -3L-25 4M-15 6L-25 13"/><path class="si" d="M-28 6l7 -.8l-3.7 -5.3zM-28 15l7 -.8l-3.7 -5.3z"/></g>
+  <text x="130" y="410" text-anchor="middle"><tspan class="id">LED1</tspan><tspan class="v" dx="6">Vf 2 V</tspan></text>
+</g>
+<g id="R2"><title>R2</title>
+  <g transform="translate(260 365)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="280" y="361" text-anchor="start">R2</text>
+  <text class="v" x="280" y="380" text-anchor="start">1 kΩ</text>
+</g>
+<g id="BAT1"><title>BAT1</title>
+  <g transform="translate(100 545)"><path class="w" d="M0 -30V-4M0 4V30"/><path class="s" d="M-14 -4H14M5 -11H12M8.5 -14.5V-7.5"/><path class="si" d="M-7 2.5H7V6H-7Z"/></g>
+  <text class="id" x="120" y="541" text-anchor="start">BAT1</text>
+  <text class="v" x="120" y="560" text-anchor="start">3.7 V 200 mΩ</text>
+  <text class="n" x="120" y="579" text-anchor="start">lithium-ion battery</text>
+</g>
+<text class="net" x="50" y="171" text-anchor="middle">PROG</text>
+<text class="net" x="46.41" y="421" text-anchor="middle">STAT</text>
+<text class="net" x="213.59" y="421" text-anchor="middle">LA</text>
+<text class="net" x="50" y="491" text-anchor="middle">VB</text>
+<text class="amp" x="130" y="474" text-anchor="middle">2.82 mA</text>
+<text class="amp" x="242" y="370" text-anchor="end">2.82 mA</text>
+<text class="amp" x="82" y="550" text-anchor="end">200.0 mA</text>
+<text class="amp" x="46.41" y="445" text-anchor="middle">0.28 V</text>
+<text class="amp" x="213.59" y="445" text-anchor="middle">2.18 V</text>
+<text class="amp" x="50" y="515" text-anchor="middle">3.74 V</text>
+<text class="state" x="-100" y="171" text-anchor="end">200 mA</text>
+<text class="state" x="-92" y="421" text-anchor="end">Low</text>
+<text class="state" x="-92" y="491" text-anchor="end">on</text>
+</g>
+<g transform="translate(0 684)">
+<path class="grid" d="M54.0 22V288"/><text class="tick" x="54.00000000000014" y="304" text-anchor="middle">2.4 V</text><path class="grid" d="M116.4 22V288"/><text class="tick" x="116.44444444444463" y="304" text-anchor="middle">2.6 V</text><path class="grid" d="M178.9 22V288"/><text class="tick" x="178.8888888888891" y="304" text-anchor="middle">2.8 V</text><path class="grid" d="M241.3 22V288"/><text class="tick" x="241.33333333333363" y="304" text-anchor="middle">3 V</text><path class="grid" d="M303.8 22V288"/><text class="tick" x="303.7777777777781" y="304" text-anchor="middle">3.2 V</text><path class="grid" d="M366.2 22V288"/><text class="tick" x="366.2222222222226" y="304" text-anchor="middle">3.4 V</text><path class="grid" d="M428.7 22V288"/><text class="tick" x="428.6666666666671" y="304" text-anchor="middle">3.6 V</text><path class="grid" d="M491.1 22V288"/><text class="tick" x="491.1111111111116" y="304" text-anchor="middle">3.8 V</text><path class="grid" d="M553.6 22V288"/><text class="tick" x="553.5555555555561" y="304" text-anchor="middle">4 V</text><path class="grid" d="M616.0 22V288"/><text class="tick" x="628" y="304" text-anchor="end">4.2 V</text><text class="lane t" x="335" y="324" text-anchor="middle">BAT1 lithium-ion battery</text><text class="lane t" x="54" y="18">BAT1, current</text><path class="grid" d="M54 136H616"/><text class="tick" x="48" y="140" text-anchor="end">0</text><path class="grid" d="M54 36H616"/><text class="tick" x="48" y="40" text-anchor="end">200 mA</text><path class="trace" d="M54 126.00L61.02 126.00L68.05 126.00L75.08 126.00L82.10 126.00L89.13 126.00L96.15 126.00L103.18 126.00L110.20 126.00L117.22 126.00L124.25 126.00L131.28 126.00L138.30 126.00L145.32 126.00L152.35 126.00L159.38 126.00L166.40 126.00L173.43 126.00L180.45 36.00L187.47 36.00L194.50 36.00L201.52 36.00L208.55 36.00L215.57 36.00L222.60 36.00L229.63 36.00L236.65 36.00L243.68 36.00L250.70 36.00L257.73 36.00L264.75 36.00L271.77 36.00L278.80 36.00L285.82 36.00L292.85 36.00L299.88 36.00L306.90 36.00L313.93 36.00L320.95 36.00L327.98 36.00L335.00 36.00L342.02 36.00L349.05 36.00L356.07 36.00L363.10 36.00L370.13 36.00L377.15 36.00L384.17 36.00L391.20 36.00L398.23 36.00L405.25 36.00L412.27 36.00L419.30 36.00L426.33 36.00L433.35 36.00L440.38 36.00L447.40 36.00L454.43 36.00L461.45 36.00L468.47 36.00L475.50 36.00L482.52 36.00L489.55 36.00L496.57 36.00L503.60 36.00L510.62 36.00L517.65 36.00L524.67 36.00L531.70 36.00L538.72 36.00L545.75 36.00L552.78 36.00L559.80 36.00L566.82 36.00L573.85 36.00L580.88 36.00L587.90 36.00L594.93 36.00L601.95 47.13L608.98 91.00L616 136.00"/><text class="lane t" x="54" y="162">LED1, current</text><path class="grid" d="M54 280H616"/><text class="tick" x="48" y="284" text-anchor="end">0</text><path class="grid" d="M54 180H616"/><text class="tick" x="48" y="184" text-anchor="end">2.82 mA</text><path class="trace" d="M54 180.00L61.02 180.00L68.05 180.00L75.08 180.00L82.10 180.00L89.13 180.00L96.15 180.00L103.18 180.00L110.20 180.00L117.22 180.00L124.25 180.00L131.28 180.00L138.30 180.00L145.32 180.00L152.35 180.00L159.38 180.00L166.40 180.00L173.43 180.00L180.45 180.00L187.47 180.00L194.50 180.00L201.52 180.00L208.55 180.00L215.57 180.00L222.60 180.00L229.63 180.00L236.65 180.00L243.68 180.00L250.70 180.00L257.73 180.00L264.75 180.00L271.77 180.00L278.80 180.00L285.82 180.00L292.85 180.00L299.88 180.00L306.90 180.00L313.93 180.00L320.95 180.00L327.98 180.00L335.00 180.00L342.02 180.00L349.05 180.00L356.07 180.00L363.10 180.00L370.13 180.00L377.15 180.00L384.17 180.00L391.20 180.00L398.23 180.00L405.25 180.00L412.27 180.00L419.30 180.00L426.33 180.00L433.35 180.00L440.38 180.00L447.40 180.00L454.43 180.00L461.45 180.00L468.47 180.00L475.50 180.00L482.52 180.00L489.55 180.00L496.57 180.00L503.60 180.00L510.62 180.00L517.65 180.00L524.67 180.00L531.70 180.00L538.72 180.00L545.75 180.00L552.78 180.00L559.80 180.00L566.82 180.00L573.85 180.00L580.88 180.00L587.90 180.00L594.93 180.00L601.95 180.00L608.98 180.00L616 280.00"/><path class="now" d="M459.89 22V288"/><circle class="nowdot" cx="459.89" cy="36.0000000015701" r="4.5"/><text class="amp said" x="468.89" y="56.0000000015701" text-anchor="start">200 mA</text><circle class="nowdot" cx="459.89" cy="180" r="4.5"/><text class="amp said" x="468.89" y="200" text-anchor="start">2.82 mA</text>
+</g>
+<path class="grid" d="M24 1022H616"/><text class="v" x="384" y="1040">200 mA</text><text class="id" x="486.4" y="1040">○ within 250 mA</text>
+<text class="n" x="24" y="1040">BAT1, current</text>
+<text class="n" x="24" y="1067">Assumed: U1 drives with 100 Ω, High 5 V; U1 charges with 1000 ÷ the resistor at PROG</text>
+<text class="n" x="24" y="1086">(in Ω) amperes, up to 4.2 V. While the battery is under 2.79 V, only 10 % of that flows.</text>
+<text class="n" x="24" y="1105">At 4.2 V it stops once the current has gone down to 7.5 %, and begins again under 4.05</text>
+<text class="n" x="24" y="1124">V; inputs draw no current; what parts take from their supplies is left out; Vf of an</text>
+<text class="n" x="24" y="1143">LED is its voltage at 20 mA.</text>
+</svg>

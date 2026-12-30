@@ -296,6 +296,24 @@ pin U1.LED0  PWM0  output
   MCU.SCL MCU.SDA i2c 800u 400kHz write 0x40 0x06 0x00 0x00 0x33 0x01
 ```
 
+### Memories
+
+A `24LC64`, `24LC256` or `24LC512` keeps what is written to it over I2C. After its address, `0x50` plus `A0` to `A2`, two bytes say where, and what goes there follows, as in `write 0x50 0x00 0x10 0x41`. To read, write where and go on with `read`, as in `write 0x50 0x00 0x10 read 0x50 1`. For 5 ms after being written it does not answer. With `WP` High it answers, but keeps what it has. Only the first 128 bytes are there, all `0xFF` at first.
+
+### Battery chargers
+
+An `MCP73831` charges a lithium-ion battery up to 4.2 V. The resistor from `PROG` to GND says with how much: 1000 ÷ its ohms, in amperes. `STAT` is Low while it charges and High in the end. That of an `MCP73832` lets go in the end, and is written as `open-drain`.
+
+```text
+part U2  MCP73831
+pin U2.VDD   VCC   power
+pin U2.STAT  STAT  output
+pin U2.PROG  PROG  analog
+pin U2.VBAT  VB    output
+R21   PROG GND 5k
+BAT2  VB   GND 3.7V 0.2
+```
+
 ### Reset ICs
 
 An `MCP100` holds an MCU in reset with a Low at `RESET` until its supply has been high enough for a while. An `MCP101` does so with a High. The number behind the name is for the voltage: `270` `300` `315` `450` `460` `475` or `485`.
@@ -374,8 +392,9 @@ pin DR1.AO2   M2   output
 | `DRV8835` | The same; with `MODE` High, `AIN1` is the direction and `AIN2` turns it on | `AIN1` `AIN2` `BIN1` `BIN2` (`MODE`) | `AOUT1` `AOUT2` `BOUT1` `BOUT2` | `VM` |
 | `TB67H450` | Turns one motor either way | `IN1` `IN2` | `OUT1` `OUT2` | `VM` |
 | `ULN2003` | Pulls seven lines to GND; its outputs are written as `open-drain` | `1B` to `7B` | `1C` to `7C` | (`COM`) |
+| `TBD62083` | Pulls eight lines to GND, with MOSFETs; `open-drain` as well | `I1` to `I8` | `O1` to `O8` | (`COMMON`) |
 
-Only the inputs that the outputs in use go by are needed. `VM` is a `power` pin: the High of the outputs comes from there. `COM` of a `ULN2003` is where its diodes lead what a coil makes as it is switched off.
+Only the inputs that the outputs in use go by are needed. `VM` is a `power` pin: the High of the outputs comes from there. `COM` of a `ULN2003`, or `COMMON` of a `TBD62083`, is where its diodes lead what a coil makes as it is switched off.
 
 ### DC/DC converter ICs
 
@@ -605,6 +624,9 @@ Components are worked out with simple models, so expect differences from real on
 - A pin of a `PCF8574` that is let go of has a pull-up of 33 kΩ, which gives 0.1 mA at 3.3 V. The datasheet only says that it is between 0.03 and 0.3 mA. The short, strong pull just after a 1 was written, and the delay of `INT`, are left out.
 - A `PCA9685` has a clock of 25 MHz sharp, which has counted from the beginning. A real one is off by some percent and begins to count as it wakes up. Its outputs have 50 Ω, and change over with the stop on I2C.
 - An `MCP100` acts at the typical voltage of its datasheet, as at 2.625 V for a `270`, lets go 0.05 V over that, and waits for 350 ms. Real ones wait for 150 to 700 ms. That it needs some 10 µs to notice, and 1 V to work, is left out.
+- An output of a `TBD62083` has 2 Ω, and its diodes leave 2 V, the most in its datasheet. Its inputs are High from 2.5 V on and Low under 0.6 V, and take nothing, where a real one takes up to 0.1 mA.
+- A memory takes the whole 5 ms that its datasheet allows for keeping what was written. Many are done sooner.
+- An `MCP73831` is the one with `-2AC` in its name, with the typical values. It works from 3.45 V on. What it takes for itself (about 0.5 mA), and that it gives less when it is too hot, are left out. The battery does not fill up: its voltage is the one that is written.
 - A `MAX485` drives each line through 30 Ω, and has 15 kΩ from each to GND. It reads High once `A` is 10 mV over `B` and Low once it is 10 mV under, and keeps its last reading in between. Its datasheet promises that only from ±200 mV on. An `MCP2561` drives each through 45 Ω, which is 2 V over 60 Ω, and has 30 kΩ from each to half its supply. Its `RXD` goes Low with more than 0.75 V between the lines, and High under 0.65 V. Their delays, the voltages they stand, what stops one that sends for too long, and reflections at the ends of a line are left out.
 - At 1 A the switch of an `MC34063` leaves about 1.05 V between a line and GND, and about 1.5 V between a supply and a line. How long it is on follows the formula in its datasheet, the capacitor at `CT` ÷ 40 µF, in seconds. Emptying that takes a sixth of the time. Its delays, and the current it uses itself, are left out.
 - A `74HC4051`, `74HC4052` or `74HC4053` joins the pins that are chosen through 80 Ω, the typical value with a supply of 4.5 V. That it has more with a lower supply, takes a moment to change over, and has a capacitance inside, is left out.
@@ -696,6 +718,7 @@ Before a picture is given out, the connections are read back from the lines as d
 | Stopping an MCU when its supply goes down | [reset-ic.glyph](examples/reset-ic.glyph) | [SVG](examples/reset-ic.en.svg) |
 | Reading a small difference with a converter IC on I2C | [adc-i2c.glyph](examples/adc-i2c.glyph) | [SVG](examples/adc-i2c.en.svg) |
 | Making any voltage over I2C | [dac-i2c.glyph](examples/dac-i2c.glyph) | [SVG](examples/dac-i2c.en.svg) |
+| A memory on I2C that lasts without a supply | [eeprom.glyph](examples/eeprom.glyph) | [SVG](examples/eeprom.en.svg) |
 | Making a wave with a DAC on SPI | [dac-spi.glyph](examples/dac-spi.glyph) | [SVG](examples/dac-spi.en.svg) |
 | Moving many servos over I2C | [servo-i2c.glyph](examples/servo-i2c.glyph) | [SVG](examples/servo-i2c.en.svg) |
 | Telling LEDs their colours over one line | [ws2812.glyph](examples/ws2812.glyph) | [SVG](examples/ws2812.en.svg) |
@@ -715,6 +738,7 @@ Before a picture is given out, the connections are read back from the lines as d
 | LED of a remote control | [ir.glyph](examples/ir.glyph) | [SVG](examples/ir.en.svg) |
 | Relay | [relay.glyph](examples/relay.glyph) | [SVG](examples/relay.en.svg) |
 | A relay driven by an IC | [relay-ic.glyph](examples/relay-ic.glyph) | [SVG](examples/relay-ic.en.svg) |
+| Driving a relay from 3.3 V alone | [relay-mos.glyph](examples/relay-mos.glyph) | [SVG](examples/relay-mos.en.svg) |
 | A relay that keeps itself on | [relay-hold.glyph](examples/relay-hold.glyph) | [SVG](examples/relay-hold.en.svg) |
 | Dimming a lamp on alternating current | [triac.glyph](examples/triac.glyph) | [SVG](examples/triac.en.svg) |
 | Switching a heater on a high voltage with an IGBT | [igbt.glyph](examples/igbt.glyph) | [SVG](examples/igbt.en.svg) |
@@ -754,6 +778,7 @@ Before a picture is given out, the connections are read back from the lines as d
 | Making a voltage below zero | [inverter.glyph](examples/inverter.glyph) | [SVG](examples/inverter.en.svg) |
 | What the CC line of USB Type-C says about the current | [usb-c.glyph](examples/usb-c.glyph) | [SVG](examples/usb-c.en.svg) |
 | Getting 12 V from a USB PD charger | [usb-pd.glyph](examples/usb-pd.glyph) | [SVG](examples/usb-pd.en.svg) |
+| Charging a lithium-ion battery | [li-ion.glyph](examples/li-ion.glyph) | [SVG](examples/li-ion.en.svg) |
 | Guarding the supply of a USB port | [usb-port.glyph](examples/usb-port.glyph) | [SVG](examples/usb-port.en.svg) |
 | Holding down the voltage as USB is plugged in | [usb-plug.glyph](examples/usb-plug.glyph) | [SVG](examples/usb-plug.en.svg) |
 | Guarding a data line of USB against static electricity | [usb-esd.glyph](examples/usb-esd.glyph) | [SVG](examples/usb-esd.en.svg) |

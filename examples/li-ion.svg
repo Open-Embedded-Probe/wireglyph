@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="509" height="686" viewBox="-198 82 509 686" role="img" lang="ja">
+<title>リチウムイオン電池を充電する</title>
+<desc>R1 5 kΩ 充電の電流を決める: PROG - GND; R2 1 kΩ: VBUS - LA; LED1 Vf 2 V: LA - STAT; BAT1 3.7 V 200 mΩ リチウムイオン電池: VB - GND; U1.VDD (power): VBUS; U1.STAT (output): STAT; U1.PROG (analog): PROG; U1.VBAT (output): VB</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env{stroke:#6a7280}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env{stroke:#93a0b3}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="-198" y="82" width="509" height="686"/>
+<linearGradient id="U1-fill" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="U1-line" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M-170 110H-8A8 8 0 0 1 0 118V732A8 8 0 0 1 -8 740H-170" fill="url(#U1-fill)" stroke="url(#U1-line)" stroke-width="1.5"/>
+<g id="U1"><title>U1</title>
+  <g id="U1.PROG"><title>U1.PROG</title>
+  <path class="w" d="M-58 180H0"/>
+  <path class="s" d="M-58 180L-68 167H-92V193H-68Z"/>
+  <path class="a" d="M-92 180H-136"/>
+</g>
+  <g id="U1.STAT"><title>U1.STAT</title>
+  <path class="w" d="M0 430H-58"/>
+  <path class="s" d="M-84 415V445L-58 430Z"/>
+  <path class="a" d="M-84 430H-136"/>
+</g>
+  <g id="U1.VBAT"><title>U1.VBAT</title>
+  <path class="w" d="M0 500H-54"/>
+  <path class="s" d="M-54 500L-84 485M-88 500H-136"/>
+  <circle class="si" cx="-54" cy="500" r="2.4"/>
+</g>
+  <text x="-14" y="135" text-anchor="end"><tspan class="id">U1</tspan><tspan class="v" dx="6">MCP73831</tspan></text>
+  <text class="pin" x="-10" y="171" text-anchor="end">PROG</text>
+  <text class="pin" x="-10" y="421" text-anchor="end">STAT</text>
+  <text class="pin" x="-10" y="491" text-anchor="end">VBAT</text>
+  <text class="pin" x="-10" y="675" text-anchor="end">VDD</text>
+</g>
+<g id="net-PROG"><title>PROG</title>
+  <path class="w" d="M0 180H80"/>
+  <path class="w" d="M80 180V195"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M80 255V270"/>
+  <path class="w" d="M80 575V590"/>
+</g>
+<g id="net-STAT"><title>STAT</title>
+  <path class="w" d="M0 430H90"/>
+</g>
+<g id="net-VBUS"><title>VBUS</title>
+  <path class="w" d="M0 670H50M50 670V640"/>
+  <path class="w" d="M230 300V335"/>
+</g>
+<g id="net-LA"><title>LA</title>
+  <path class="w" d="M150 430H230"/>
+  <path class="w" d="M230 395V430"/>
+</g>
+<g id="net-VB"><title>VB</title>
+  <path class="w" d="M0 500H80"/>
+  <path class="w" d="M80 500V515"/>
+</g>
+<path class="s" d="M69 270H91M73 275H87M77 280H83"/>
+<path class="s" d="M218 300H242"/>
+<text x="230" y="290" text-anchor="middle"><tspan class="id">VBUS</tspan><tspan class="v" dx="6">5 V</tspan></text>
+<path class="s" d="M69 590H91M73 595H87M77 600H83"/>
+<path class="s" d="M38 640H62"/>
+<text x="50" y="630" text-anchor="middle"><tspan class="id">VBUS</tspan><tspan class="v" dx="6">5 V</tspan></text>
+<g id="R1"><title>R1</title>
+  <g transform="translate(80 225)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="100" y="221" text-anchor="start">R1</text>
+  <text class="v" x="100" y="240" text-anchor="start">5 kΩ</text>
+  <text class="n" x="100" y="259" text-anchor="start">充電の電流を決める</text>
+</g>
+<g id="LED1"><title>LED1</title>
+  <g transform="translate(120 430) rotate(-90) scale(1 -1)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-11 9H11"/><path class="w" d="M0 -9V9"/><path class="s" d="M-15 -3L-25 4M-15 6L-25 13"/><path class="si" d="M-28 6l7 -.8l-3.7 -5.3zM-28 15l7 -.8l-3.7 -5.3z"/></g>
+  <text x="120" y="410" text-anchor="middle"><tspan class="id">LED1</tspan><tspan class="v" dx="6">Vf 2 V</tspan></text>
+</g>
+<g id="R2"><title>R2</title>
+  <g transform="translate(230 365)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="250" y="361" text-anchor="start">R2</text>
+  <text class="v" x="250" y="380" text-anchor="start">1 kΩ</text>
+</g>
+<g id="BAT1"><title>BAT1</title>
+  <g transform="translate(80 545)"><path class="w" d="M0 -30V-4M0 4V30"/><path class="s" d="M-14 -4H14M5 -11H12M8.5 -14.5V-7.5"/><path class="si" d="M-7 2.5H7V6H-7Z"/></g>
+  <text class="id" x="100" y="541" text-anchor="start">BAT1</text>
+  <text class="v" x="100" y="560" text-anchor="start">3.7 V 200 mΩ</text>
+  <text class="n" x="100" y="579" text-anchor="start">リチウムイオン電池</text>
+</g>
+<text class="net" x="40" y="171" text-anchor="middle">PROG</text>
+<text class="net" x="43.49" y="421" text-anchor="middle">STAT</text>
+<text class="net" x="190" y="421" text-anchor="middle">LA</text>
+<text class="net" x="40" y="491" text-anchor="middle">VB</text>
+</svg>

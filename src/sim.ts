@@ -1,6 +1,6 @@
 import { drivesAt, endOf, endsOf, GND, IGBT_KNEE, isSteady, isTransistor, isSwung, resistorOf, type Diagnostic, type Doc, type Element, type Pin } from "./parse.ts";
 import { isChip, isPaired, isThrough } from "./blocks.ts";
-import { askedFor, heldBack, isEither, isSink, logicOf, RESETS, switched, switcherOf, timerGives, timerOf, type Guard, type Level, type Logic, type Timer } from "./logic.ts";
+import { askedFor, heldBack, isEither, isSink, logicOf, RESETS, switched, switcherOf, timerGives, timerOf, type Charge, type Guard, type Level, type Logic, type Timer } from "./logic.ts";
 import { cornersOf, idealMost, IDEALS, regulated, regulatorOf, litAmps, ohmsAt, scaleOf, showValue, warmVolts, waveAt, waveOf } from "./value.ts";
 import { valueAt } from "./measure.ts";
 export { endOf, isSteady };
@@ -13,6 +13,8 @@ export const MODEL = { pinOhms: 50, switchOhms: 1, /** How long the current in t
 const GMIN = 1e-12; // siemens from every net to ground, so that a net left alone still has an answer
 const VT = 0.02585;
 
+/** What goes from the supply to a battery that is charged, and how that goes with their voltages. */
+export const chargeOf = (c: Charge & { most: number }, slow: boolean, vi: number, vo: number): [number, number, number] => regulated(c.volts, { drop: 0, ohms: c.ohms, most: c.most * (slow ? c.slow[0] : 1), own: 0 }, MODEL.regulatorOhms, vi, vo);
 export type Run = {
   /** Times; between two of them everything is taken as a straight line. A time stands twice where something switches. */
   t: number[];
@@ -96,7 +98,7 @@ export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map
   for (const e of wound) all.splice(n + wound.indexOf(e), 0, `${e.ref}/wire`); // between a coil and the resistance of its wire
   n += wound.length;
   // the outputs of drivers that pull through a junction, and their inputs, have a net of their own before it
-  const sinks = doc.pins.flatMap((p) => { const power = logicOf(doc.parts.get(p.part)?.type)?.power; return power && isSink(power) && p.kind !== "power" ? [{ p, power }] : []; });
+  const sinks = doc.pins.flatMap((p) => { const power = logicOf(doc.parts.get(p.part)?.type)?.power; return power && isSink(power) && !power.mos && p.kind !== "power" ? [{ p, power }] : []; });
   for (const { p } of sinks) all.splice(n++, 0, `${pinId(p)}/in`);
   // the contacts that a coil or a voltage moves
   const relays = new Map(doc.elements.flatMap((e) => (e.by && !isGone(e) ? [[e.ref, { ...e.by, on: false }] as [string, NonNullable<Element["by"]> & { on: boolean }]] : [])));
@@ -155,9 +157,9 @@ export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map
     if (last !== undefined) branches.push(q.e.kind === "FF" ? { id: `${q.e.ref}/n`, a: last, b: ground, ...gives(false) } : { id: `${q.e.ref}/n`, a: last, b: ground, g: () => (q.on ? 0 : 1 / (timerOf(q.e.chip!.form)?.empties ?? MODEL.emptyOhms)), volts: () => q.lo });
   }
   // a logic IC: the levels of its inputs as they were last, what it remembers, and what its outputs are
-  type Inside = { /** How warm it is. */ warm?: number; /** Of a switch for a supply: the most it lets through, whether its supply is enough, since when it holds the current back, and whether it tells so. */ guard?: Guard & { most: number; up: boolean; since: number | null; told: boolean }; /** Since when what passes a supply on does. */ since?: number; /** When one of its inputs last changed. */ turned: number; /** When it goes on by itself. */ wake?: number; logic: Logic; pins: Map<string, Pin>; volts: number; at: Map<string, boolean>; held: boolean[]; outs?: Level[] };
-  const mostOf = (part: string, { set, volts, least }: Guard): number => { const net = doc.pins.find((p) => p.part === part && p.name === set)!.net, r = doc.elements.find((e) => e.kind === "R" && e.nets.includes(net) && e.nets.includes(GND))!; return isGone(r) ? volts / 1e9 : volts / Math.max(least, values.get(r.ref) ?? r.value!); };
-  const insides = [...doc.parts].flatMap(([name, part]): Inside[] => { const logic = logicOf(part.type); return logic ? [{ logic, ...(part.warm !== undefined && { warm: values.get(name) ?? part.warm }), pins: new Map(doc.pins.filter((p) => p.part === name).map((p) => [p.name, p])), volts: part.volts ?? vdd, at: new Map(), turned: -Infinity, held: Array<boolean>(logic.bits).fill(false), ...(logic.guard && { guard: { ...logic.guard, most: mostOf(name, logic.guard), up: false, since: null, told: false } }) }] : []; });
+  type Inside = { /** With how much it charges. */ charge?: Charge & { most: number }; /** How warm it is. */ warm?: number; /** Of a switch for a supply: the most it lets through, whether its supply is enough, since when it holds the current back, and whether it tells so. */ guard?: Guard & { most: number; up: boolean; since: number | null; told: boolean }; /** Since when what passes a supply on does. */ since?: number; /** When one of its inputs last changed. */ turned: number; /** When it goes on by itself. */ wake?: number; logic: Logic; pins: Map<string, Pin>; volts: number; at: Map<string, boolean>; held: boolean[]; outs?: Level[] };
+  const mostOf = (part: string, { set, volts, least }: Pick<Guard, "set" | "volts" | "least">): number => { const net = doc.pins.find((p) => p.part === part && p.name === set)!.net, r = doc.elements.find((e) => e.kind === "R" && e.nets.includes(net) && e.nets.includes(GND))!; return isGone(r) ? volts / 1e9 : volts / Math.max(least, values.get(r.ref) ?? r.value!); };
+  const insides = [...doc.parts].flatMap(([name, part]): Inside[] => { const logic = logicOf(part.type); return logic ? [{ logic, ...(part.warm !== undefined && { warm: values.get(name) ?? part.warm }), pins: new Map(doc.pins.filter((p) => p.part === name).map((p) => [p.name, p])), volts: part.volts ?? vdd, ...(logic.charge && { charge: { ...logic.charge, most: mostOf(name, { ...logic.charge, volts: logic.charge.per }) } }), at: new Map(), turned: -Infinity, held: Array<boolean>(logic.bits).fill(false), ...(logic.guard && { guard: { ...logic.guard, most: mostOf(name, logic.guard), up: false, since: null, told: false } }) }] : []; });
   const codes = new Map(insides.flatMap((q): [string, [number, number][]][] => (q.logic.gives?.pins ?? []).flatMap((n, k): [string, [number, number][]][] => { const p = q.pins.get(n), c = q.logic.gives!.code(q.held, k); return p ? [[pinId(p), [[0, c.off ? -1 : c.code]]]] : []; })));
   const colours = new Map(insides.flatMap((q): [string, [number, number][]][] => (q.logic.lamp && q.pins.size ? [[[...q.pins.values()][0]!.part, []]] : [])));
   const levels = new Map(insides.flatMap((q) => q.logic.outputs.flatMap((name, k) => { const p = q.pins.get(name); return p && (p.kind !== "input" || p.gated) ? [[pinId(p), (): Level => q.outs?.[k] ?? null] as const] : []; })));
@@ -281,6 +283,8 @@ export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map
       passes.push({ id: pinId(p), from: node(inside.pins.get(guard.from)!.net), to: node(p.net), way: (vi, vo) => (level() ? heldBack(vi, vo, guard.ohms, guard.most * guard.short + more * Math.max(0, Math.min(5, vo)), vo > 0 && vo < 5 ? more : 0, false) : [0, 0, 0]) });
       continue;
     }
+    const charge = level && inside!.charge;
+    if (charge && p.gated) { const q = inside!, own = pinId(p); passes.push({ id: own, from: node(q.pins.get(charge.from)!.net), to: node(p.net), way: (vi, vo) => (level() ? chargeOf(charge, !!q.at.get("SLOW"), vi, vo) : [0, 0, 0]) }); continue; }
     const feed = level && inside!.logic.feed;
     if (feed) {
       const id = pinId(p), q = inside!, from = node(q.pins.get(feed.from)!.net), to = node(p.net), ground = node(GND);
@@ -302,7 +306,7 @@ export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map
     if (level && inside!.logic.mux) continue;
     const gives = level && inside!.logic.gives, nth = gives ? gives.pins.indexOf(p.name) : -1;
     if (gives && nth >= 0) { const q = inside!, top = gives.own ?? doc.power.get(q.pins.get(gives.against?.[nth] ?? "")?.net ?? "") ?? q.volts; branches.push({ id: pinId(p), a: node(GND), b: node(p.net), g: () => 1 / (gives.code(q.held, nth).off ?? gives.ohms), volts: () => -Math.min(q.volts, gives.code(q.held, nth).share * top) }); continue; }
-    if (level && inside!.logic.follows) { branches.push({ id: pinId(p), a: node(GND), b: node(p.net), g: () => (level() ? 0 : g) }); passes.push(joined(`${pinId(p)}/h`, node(inside!.pins.get(inside!.logic.follows)!.net), node(p.net), 1 / g, () => !!level())); continue; }
+    if (level && inside!.logic.follows && p.kind === "output") { branches.push({ id: pinId(p), a: node(GND), b: node(p.net), g: () => (level() ? 0 : g) }); passes.push(joined(`${pinId(p)}/h`, node(inside!.pins.get(inside!.logic.follows)!.net), node(p.net), 1 / g, () => !!level())); continue; }
     const want = wants.get(pinId(p));
     if (want) { branches.push({ id: pinId(p), a: node(GND), b: node(p.net), g: () => g, volts: (now) => -want(now) }); continue; }
     if (level && inside!.logic.pump && p.gated) { passes.push(joined(pinId(p), node(inside!.pins.get("CAP-")!.net), node(p.net), p.ohms!, () => !!level())); continue; }
@@ -316,7 +320,8 @@ export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map
     const power = level && logicOf(doc.parts.get(p.part)?.type)?.power;
     if (power) {
       const id = pinId(p), to = node(p.net), ground = node(GND), from = doc.pins.find((q) => q.part === p.part && q.name === power.from), drop = { is: power.amps / Math.exp(power.drop / (2 * VT)), nvt: 2 * VT };
-      if (isSink(power)) {
+      if (isSink(power) && power.mos) branches.push({ id, a: ground, b: to, g: () => (level() ? 1 / power.ohms : 0) }, { id: `${id}/o`, a: to, b: ground, is: 0.01 / Math.exp(power.breaks / 0.1), nvt: 0.1 }, ...(from ? [{ id: `${id}/u`, a: to, b: node(from.net), ...drop }] : []));
+      else if (isSink(power)) {
         const inner = node(`${id}/in`);
         branches.push({ id, a: inner, b: to, g: () => (level() ? 1 / power.ohms : 0) }, { id: `${id}/j`, a: inner, b: ground, is: 0.1 / Math.exp(power.left / (2 * VT)), nvt: 2 * VT }, { id: `${id}/o`, a: to, b: ground, is: 0.01 / Math.exp(power.breaks / 0.1), nvt: 0.1 }, ...(from ? [{ id: `${id}/u`, a: to, b: node(from.net), ...drop }] : []));
       } else branches.push({ id, a: ground, b: to, g: () => (level() === false ? 1 / power.ohms : 0) }, { id: `${id}/h`, a: node(from!.net), b: to, g: () => (level() ? 1 / power.ohms : 0) }, { id: `${id}/u`, a: to, b: node(from!.net), ...drop }, { id: `${id}/l`, a: ground, b: to, ...drop });
@@ -492,7 +497,7 @@ export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map
     return null;
   }
 
-  const run: Run = { t: [], v: new Map([...nets, ...doc.ports.keys()].map((net) => [net, []])), i: new Map([...branches.map((b) => b.id), ...passes.map((q) => q.id), ...insides.flatMap((q) => (q.logic.switcher ? [`${[...q.pins.values()][0]!.part}.SWC`] : q.logic.feed ? [`${q.pins.get(q.logic.feed.to)!.part}.${q.logic.feed.from}`] : q.logic.pump ? [`${q.pins.get("VOUT")!.part}.${q.logic.pump.from}`] : q.logic.mux ? q.logic.mux.groups.flatMap((g) => { const p = q.pins.get(g.common); return p ? [pinId(p)] : []; }) : q.guard ? [q.guard.from, `${q.guard.set}/set`].map((n) => `${q.pins.get(q.guard!.to)!.part}.${n}`) : [])), ...doc.elements.flatMap((e) => (isTransistor(e) ? [e.ref, `${e.ref}/B`] : e.kind === "VR" ? [e.ref, `${e.ref}/W`] : isPaired(e) || e.kind === "FF" || e.kind === "TMR" ? [e.ref, `${e.ref}/C`] : e.kind === "MOT" ? [e.ref, `${e.ref}/made`] : e.kind === "REG" && regulatorOf(e.chip!.form) ? [e.ref, `${e.ref}/G`, `${e.ref}/I`] : [e.ref]))].map((id) => [id, []])), end, vdd, highs: new Map([...nets, ...doc.ports.keys()].map((net) => [net, highOf(doc, net)])), drives, frees, colours, codes };
+  const run: Run = { t: [], v: new Map([...nets, ...doc.ports.keys()].map((net) => [net, []])), i: new Map([...branches.map((b) => b.id), ...passes.map((q) => q.id), ...insides.flatMap((q) => (q.logic.switcher ? [`${[...q.pins.values()][0]!.part}.SWC`] : q.logic.feed ? [`${q.pins.get(q.logic.feed.to)!.part}.${q.logic.feed.from}`] : q.logic.pump ? [`${q.pins.get("VOUT")!.part}.${q.logic.pump.from}`] : q.logic.mux ? q.logic.mux.groups.flatMap((g) => { const p = q.pins.get(g.common); return p ? [pinId(p)] : []; }) : q.charge ? [q.charge.from, `${q.charge.set}/set`].map((n) => `${q.pins.get(q.charge!.to)!.part}.${n}`) : q.guard ? [q.guard.from, `${q.guard.set}/set`].map((n) => `${q.pins.get(q.guard!.to)!.part}.${n}`) : [])), ...doc.elements.flatMap((e) => (isTransistor(e) ? [e.ref, `${e.ref}/B`] : e.kind === "VR" ? [e.ref, `${e.ref}/W`] : isPaired(e) || e.kind === "FF" || e.kind === "TMR" ? [e.ref, `${e.ref}/C`] : e.kind === "MOT" ? [e.ref, `${e.ref}/made`] : e.kind === "REG" && regulatorOf(e.chip!.form) ? [e.ref, `${e.ref}/G`, `${e.ref}/I`] : [e.ref]))].map((id) => [id, []])), end, vdd, highs: new Map([...nets, ...doc.ports.keys()].map((net) => [net, highOf(doc, net)])), drives, frees, colours, codes };
   const keep = (t: number, s: State, was: State | null, h: number, when: number, now = when) => {
     moment = t;
     const at = (k: number) => (k < n ? s.x[k]! : known(all[k]!, when)!);
@@ -530,10 +535,11 @@ export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map
     for (const { e } of named) run.i.get(`${e.ref}/I`)!.push(run.i.get(e.ref)!.at(-1)! + run.i.get(`${e.ref}/G`)!.at(-1)!);
     for (const { logic, pins } of insides) { const e = pins.get("SWE"); if (logic.switcher && e?.kind === "output") run.i.get(pinId(pins.get("SWC")!))!.push(-run.i.get(pinId(e))!.at(-1)!); }
     for (const { logic: { feed }, pins } of insides) if (feed) { const out = pins.get(feed.to)!, id = pinId(out), at = (end: string) => run.i.get(`${id}/${end}`)?.at(-1) ?? 0; const all = run.i.get(id)!; all[all.length - 1]! -= at("back") + at("off"); run.i.get(`${out.part}.${feed.from}`)!.push(-all.at(-1)! - at("off") - at("own")); }
-    for (const { logic: { follows, outputs }, pins } of insides) if (follows) for (const n of outputs) { const p = pins.get(n); if (p) { const all = run.i.get(pinId(p))!; all[all.length - 1]! += run.i.get(`${pinId(p)}/h`)!.at(-1)!; } }
+    for (const { logic: { follows, outputs }, pins } of insides) if (follows) for (const n of outputs) { const p = pins.get(n); if (p && run.i.has(`${pinId(p)}/h`)) { const all = run.i.get(pinId(p))!; all[all.length - 1]! += run.i.get(`${pinId(p)}/h`)!.at(-1)!; } }
     // what its first capacitor gives to its output goes through CAP-
     for (const { logic: { pump }, pins } of insides) if (pump) { const [plus, minus, out] = ["CAP+", "CAP-", "VOUT"].map((n) => run.i.get(pinId(pins.get(n)!))!) as [number[], number[], number[]], one = pins.get("VOUT")!; minus[minus.length - 1]! -= out.at(-1)!; run.i.get(`${one.part}.${pump.from}`)!.push(-(levels.get(`${one.part}.CAP+`)!() ? plus.at(-1)! : 0) - pump.own); }
     for (const { logic: { mux }, pins } of insides) for (const { common, ways } of mux?.groups ?? []) { const one = pins.get(common); if (one) run.i.get(pinId(one))!.push(ways.reduce((s, n) => { const p = pins.get(n); return s + (p ? run.i.get(pinId(p))!.at(-1)! : 0); }, 0)); }
+    for (const { charge, pins } of insides) if (charge) { const { part } = pins.get(charge.to)!; run.i.get(`${part}.${charge.from}`)!.push(-run.i.get(`${part}.${charge.to}`)!.at(-1)!); run.i.get(`${part}.${charge.set}/set`)!.push(charge.most); }
     for (const { guard, pins } of insides) if (guard) { const { part } = pins.get(guard.to)!; run.i.get(`${part}.${guard.from}`)!.push(-run.i.get(`${part}.${guard.to}`)!.at(-1)!); run.i.get(`${part}.${guard.set}/set`)!.push(guard.most); }
     for (const q of regulators) { const way = stateOf(q, at); run.i.get(q.e.ref)!.push(way ? (Math.min(q.volts, at(q.from) - q.drop) - at(q.out)) / MODEL.regulatorOhms : 0); }
     for (const q of couplers) { const b = branches[q.first]!; run.i.get(`${q.ref}/C`)!.push(q.share * lit(b, at(b.a) - at(b.b)) * opens(at(q.c) - at(q.e))[0] + run.i.get(`${q.ref}/ce`)!.at(-1)!); }
@@ -558,6 +564,7 @@ export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map
   });
   /** Those that go over with these voltages and currents, and that they do, from `t` on. */
   type Going = ((at: number) => void) & { /** At what share of the step since `before` it was due, where that can be told. */ share?: number };
+  const n_ = n;
   const moved = (s: State, t: number, clock = t, before?: State): Going[] => [
     ...[...relays].filter(([ref, r]) => { const k = movers.get(ref)!, much = r.unit === "A" ? Math.abs(s.il[k] ?? 0) : k >= 0 && k < n ? s.x[k]! : known(r.of, t) ?? 0; return r.on ? much < (r.unit === "A" ? MODEL.release : MODEL.lets) * r.at : much >= r.at; })
       .map(([ref, r]) => (at: number) => { r.on = !r.on; drives.get(ref)!.push([at, r.on]); drives.get(`${ref}/near`)?.push([at, !r.on]); }),
@@ -573,8 +580,12 @@ export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map
     ...insides.flatMap((q) => {
       const switcherAt = ({ logic, pins }: Inside, name: string): [number, number] => { const { from, to, ref, sense } = logic.switcher!; if (name === "CT") return [from, to]; if (name === "FB") return [ref, ref]; const k = node(pins.get("VCC")!.net), at = (k < n ? s.x[k]! : known(all[k]!, t)!) - sense; return [at, at]; };
       const timerAt = ({ pins, volts }: Inside, name: string): [number, number] => { const p = pins.get("CONT"), k = p ? node(p.net) : -1, at = name === "RESET" ? RESETS : (p ? (k < n ? s.x[k]! : known(p.net, t)!) : (2 / 3) * volts) * (name === "TRIG" ? 0.5 : 1); return [at, at]; };
-      const [low, up] = MODEL.clock as [number, number], now = new Map([...q.logic.inputs, ...(q.logic.both ?? []), ...(q.logic.ports?.pins ?? []), ...(q.logic.switcher ? ["CT"] : []), ...(q.logic.pair ? ["BUS"] : []), ...(q.logic.pump || q.logic.asks ? ["OSC"] : [])].map((name): [string, boolean] => {
+      const [low, up] = MODEL.clock as [number, number], now = new Map([...q.logic.inputs, ...(q.logic.both ?? []), ...(q.logic.ports?.pins ?? []), ...(q.logic.switcher ? ["CT"] : []), ...(q.logic.pair ? ["BUS"] : []), ...(q.logic.charge ? ["UP", "SLOW", "FULL"] : []), ...(q.logic.pump || q.logic.asks ? ["OSC"] : [])].map((name): [string, boolean] => {
         if (name === "OSC") return [name, isOn(drives.get(`${[...q.pins.values()][0]!.part}.OSC`), t)];
+        if (q.charge) { // by the voltages of its supply and of the battery, and what goes into that
+          const { from, to, starts, slow: [, under, back], volts, again, full, most } = q.charge, [vi, vb] = [from, to].map((n) => { const { net } = q.pins.get(n)!, k = node(net); return k < n_ ? s.x[k]! : known(net, t)!; }) as [number, number], was = q.at.get(name), up = vi > starts[q.at.get("UP") ? 0 : 1]! && vi > vb + (q.at.get("UP") ? 0.02 : 0.05), slow = vb < volts * under - (q.at.get("SLOW") ?? true ? 0 : back);
+          return [name, name === "UP" ? up : name === "SLOW" ? slow : up && (was ? vb >= volts * again : !slow && vb > volts * 0.97 && chargeOf(q.charge, false, vi, vb)[0] < full * most)];
+        }
         if (name === "BUS") { // the voltage between two of its pins; with nothing there at first, a line is High where that will do
           const { plus, minus, levels: [less, more] } = q.logic.pair!, [one, two] = [plus, minus].map((pin) => { const { net } = q.pins.get(pin)!, k = node(net); return k < n ? s.x[k]! : known(net, t)!; }) as [number, number];
           return [name, one - two > (q.at.get(name) ?? true ? less : more)];

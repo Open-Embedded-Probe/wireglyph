@@ -1,0 +1,40 @@
+title 電源を切っても残る記憶を、I2C で使う
+power VDD 3.3
+R1    VDD SDA  4.7k
+R2    VDD SCL  4.7k
+part MCU  3.3V
+part U1   3.3V 24LC256
+pin MCU.SDA  SDA  open-drain
+pin MCU.SCL  SCL  open-drain
+pin U1.SDA   SDA  open-drain
+pin U1.SCL   SCL  input
+
+@drive
+  time 6.5m
+  MCU.SCL MCU.SDA i2c 20u   400kHz write 0x50 0x00 0x10 0x41 0x42
+  MCU.SCL MCU.SDA i2c 2m    400kHz write 0x50
+  MCU.SCL MCU.SDA i2c 5.6m  400kHz write 0x50 0x00 0x10 read 0x50 2
+
+@show
+  wave SDA
+  zoom 0..150u "書く"
+  zoom 1.95m..2.1m "返事がない"
+  zoom 5.55m..5.8m "読む"
+  at 5.7m
+  note "24LC256 は、電源を切っても中身が残る 32 KB の記憶（EEPROM）です。設定や、最後の状態を残しておくのに使います。"
+  note "書く時は、IC の番地 0x50 の後に、記憶の中の場所を 2 バイトで送り、続けて中身を送ります。ここでは、0x0010 から 0x41 と 0x42 を書いています。"
+  note "書いたものを残す作業は、通信が終わってから始まり、最大で 5 ms かかります。その間は番地を呼んでも返事がなく、0x50 W の後に × が付きます。MCU は、返事が来るまで呼び直すか、5 ms 待ちます。"
+  note "読む時は、まず場所だけを書き、続けて読む向きで始め直します。場所は 1 バイトごとに自動で進みます。続けて書けるのは 64 バイトの区切りの中だけで、端を越えると、その区切りの初めに戻って上書きします。"
+
+@style
+  lang ja
+
+@text en
+  title A memory on I2C that lasts without a supply
+  zoom "it is written"
+  zoom "no answer"
+  zoom "it is read"
+  note "A 24LC256 is a memory of 32 KB that keeps what it has without a supply (an EEPROM). It is for settings, or for how things were when all was switched off."
+  note "To write, the MCU sends the address of the IC, 0x50, then the place in the memory as two bytes, and then what goes there. Here 0x41 and 0x42 go to 0x0010 and on."
+  note "The IC begins to keep them once the talk has ended, which takes up to 5 ms. Meanwhile it does not answer to its address, so there is an × after 0x50 W. The MCU calls again until there is an answer, or waits for 5 ms."
+  note "To read, the MCU writes the place alone, and begins anew in the other direction. The place moves on with each byte. Writing on works only within a page of 64 bytes: beyond its end it goes back to the beginning of the page and writes over what is there."

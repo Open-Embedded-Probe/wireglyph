@@ -6,7 +6,7 @@ import { layout } from "../src/layout.ts";
 import { isSink, logicOf, TYPES } from "../src/logic.ts";
 import { readingOf, reads, valueAt } from "../src/measure.ts";
 import { parse } from "../src/parse.ts";
-import { fights, pinId, simulate, type Run } from "../src/sim.ts";
+import { fights, MODEL, pinId, simulate, type Run } from "../src/sim.ts";
 import { still } from "../src/still.ts";
 import "../src/languages.ts";
 import { clash } from "./clash.ts";
@@ -123,12 +123,12 @@ test("what cannot be such a part is told", () => {
     ["part U1 5V 74HC595\npin U1.SER D input", "U1 needs its SRCLK, RCLK too"],
     [`part U1 5V 74HC595\n${pins}\npin U1.QA X output\n@drive\nU1.QA on 0..1m`, "U1.QA goes by the inputs of U1"],
   ] as const) assert.ok(errors(text).some((e) => e.includes(want)), `${want}: ${errors(text)}`);
-  for (const n of TYPES) { const l = logicOf(n); if (!l || l.switcher || l.ports || l.feed || l.mux || l.pump || l.pair || l.both || l.asks || l.gives || l.follows || l.clocked) continue; assert.equal(new Set([...l.inputs, ...l.outputs]).size, l.inputs.length + l.outputs.length); assert.ok(Object.keys(l.idle).every((k) => l.inputs.includes(k))); }
+  for (const n of TYPES) { const l = logicOf(n); if (!l || l.switcher || l.ports || l.feed || l.mux || l.pump || l.pair || l.both || l.asks || l.gives || l.follows || l.clocked || l.keeps) continue; assert.equal(new Set([...l.inputs, ...l.outputs]).size, l.inputs.length + l.outputs.length); assert.ok(Object.keys(l.idle).every((k) => l.inputs.includes(k))); }
 });
 
 test("they are drawn right, whatever the length of their names, and do not fight", () => {
   for (const n of TYPES) {
-    const l = logicOf(n); if (!l || l.switcher || l.ports || l.feed || l.mux || l.pump || l.pair || l.both || l.asks || l.gives || l.follows || l.clocked) continue;
+    const l = logicOf(n); if (!l || l.switcher || l.ports || l.feed || l.mux || l.pump || l.pair || l.both || l.asks || l.gives || l.follows || l.clocked || l.keeps) continue;
     const sinks = l.power && isSink(l.power), name = `A_LONG_NAME`, text = [`part ${name} 3.3V ${n.replace("HC", "HCT")} max 60V 3.5A`, "part MCU 3.3V", ...l.inputs.flatMap((p, k) => [`pin ${name}.${p} N${k} input`, `pin MCU.${p} N${k} output`]), ...l.outputs.flatMap((p, k) => [`pin ${name}.${p} Q${k} ${(sinks || p === l.guard?.flag || p === "DISCH") ? "open-drain" : "output"}`, `R${k} Q${k} A${k} 330`, (sinks || p === l.guard?.flag || p === "DISCH") ? `LED${k} VCC A${k} 2V` : `LED${k} A${k} GND 2V`]), ...(l.power ? ["power VCC 5", `pin ${name}.${l.power.from} VCC power`] : []), ...(l.guard ? ["power VCC 5", `pin ${name}.${l.guard.from} VCC power`, `pin ${name}.${l.guard.set} SET analog`, "R99 SET GND 56k"] : []), "@drive", `MCU.${l.inputs[0]} on 1m..2m`].join("\n"), doc = parse(text);
     assert.deepEqual(doc.diagnostics, []);
     const { layout: drawn, diagnostics } = layout(doc, true);
@@ -378,4 +378,22 @@ test("a reset IC holds until its supply has been up for a while", () => {
   assert.ok(Math.abs(valueAt(high.r, high.r.v.get("Q0")!, 0.15) - valueAt(high.r, high.r.v.get("VDD")!, 0.15)) < 2e-3); // its High is its supply
   assert.deepEqual(of("MCP100-300", "SW1 on 0..1m").r.drives.get("U1.RESET")!.at(-1)![1], true);
   assert.match(parse("part U1 3V MCP100-270\npin U1.RESET Q output\nR1 Q GND 1k").diagnostics.map((d) => d.message).join(), /U1 needs its VDD, as a power pin/);
+});
+
+test("a TBD62083 leaves only what its resistance does, and takes nothing at its inputs", () => {
+  const { r } = run(["power VCC 5", "part MCU 3.3V", "part U1 TBD62083", "pin MCU.A N1 output", "pin U1.I8 N1 input", "pin U1.O8 Q open-drain", "pin U1.COMMON VCC power", "L1 VCC Q 100m 48", "@drive", "time 40m", "MCU.A on 0..30m"].join("\n"));
+  assert.ok(Math.abs(valueAt(r, r.v.get("Q")!, 29e-3) - 0.2) < 1e-3); // 100 mA through 2 Ω
+  assert.ok(Math.max(...r.v.get("Q")!) < 7.2 && Math.max(...r.v.get("Q")!) > 6); // what the coil makes goes to its supply
+  assert.ok(!r.i.has("U1.I8"));
+});
+
+test("a charger goes by the voltage of the battery, and tells when it is done", () => {
+  const at = (volts: number, type = "MCP73831", supply = 5, ohms = "5k") => { const { r } = run(`power VBUS ${supply}\nR1 PROG GND ${ohms}\nBAT1 VB GND ${volts}V 0.2\nR2 VBUS STAT 10k\npart U1 ${type}\npin U1.VDD VBUS power\npin U1.STAT STAT ${type === "MCP73831" ? "output" : "open-drain"}\npin U1.PROG PROG analog\npin U1.VBAT VB output`); return [Math.round(r.i.get("U1.VBAT")!.at(-1)! * 1e4) / 10, r.v.get("STAT")!.at(-1)! > supply / 2]; };
+  assert.deepEqual([2.5, 3.7].map((v) => at(v)), [[20, false], [200, false]]);
+  const [last, busy] = at(4.18); assert.ok(Math.abs((last as number) - 20 / (0.2 + MODEL.regulatorOhms)) < 1 && busy === false, `${last}`); // held at 4.2 V: 20 mV over the battery and the IC
+  assert.deepEqual(at(4.199), [0, true]);
+  assert.deepEqual([at(3.7, "MCP73832"), at(4.199, "MCP73832")], [[200, false], [0, true]]);
+  assert.deepEqual(at(3.7, "MCP73831", 5, "2k"), [500, false]);
+  assert.equal(at(3, "MCP73831", 3.3)[0], 0); // with too low a supply it does not begin
+  assert.match(parse("power VBUS 5\npart U1 MCP73831\npin U1.VDD VBUS power\npin U1.PROG P analog\npin U1.VBAT B output\nC1 B GND 1u\nC2 P GND 1n").diagnostics.map((d) => d.message).join(), /U1 needs a resistor from P to GND/);
 });

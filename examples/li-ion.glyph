@@ -1,0 +1,33 @@
+title リチウムイオン電池を充電する
+power VBUS 5
+R1    PROG GND 5k   "充電の電流を決める"
+R2    VBUS LA  1k
+LED1  LA  STAT 2V
+BAT1  VB  GND  3.7V 0.2  "リチウムイオン電池"
+part U1  MCP73831
+pin U1.VDD   VBUS  power
+pin U1.STAT  STAT  output
+pin U1.PROG  PROG  analog
+pin U1.VBAT  VB    output
+
+@show
+  slider BAT1 2.4V..4.2V
+  slider R1 2k..20k
+  wave BAT1 LED1
+  measure current BAT1 max 250m
+  note "リチウムイオン電池は、4.2 V を超えて充電すると危険です。充電 IC は、電流と電圧の両方を抑えて、安全な順に充電します。曲線は、電池の電圧が上がるにつれて、流れる電流がどう変わるかです。"
+  note "使い切って 2.8 V を下回った電池には、はじめは 10 % の電流だけを流します。2.8 V を超えると、R1 で決めた電流を流し続けます。R1 が 5 kΩ なら、1000 ÷ 5000 で 200 mA です。"
+  note "4.2 V に近づくと、電圧を 4.2 V に保ち、電流が減っていきます。7.5 % まで減ると、充電を終えます。STAT は、充電の間は Low で LED1 が光り、終わると High になって消えます。"
+  note "電流は、電池の容量（mAh）と同じ数の半分から 1 倍（mA）までが目安です。使う前に、電池の説明書を確かめます。IC で熱になるのは、(5 V − 電池の電圧) × 電流です。"
+
+@style
+  lang ja
+
+@text en
+  title Charging a lithium-ion battery
+  R1 "says with how much"
+  BAT1 "lithium-ion battery"
+  note "It is dangerous to charge a lithium-ion battery beyond 4.2 V. A charger IC holds back both the current and the voltage, in the order that is safe. The curves are for how the current changes as the voltage of the battery goes up."
+  note "A battery that was used up, under 2.8 V, gets only 10 % of the current at first. Over 2.8 V it gets the whole of what R1 says. With 5 kΩ that is 1000 ÷ 5000, or 200 mA."
+  note "Near 4.2 V the IC holds the voltage there, and the current goes down. At 7.5 % of the whole it stops. STAT is Low while it charges, so LED1 is lit, and goes High in the end, so it goes out."
+  note "The current is mostly from half to all of the number of mAh of the battery, in mA. Look into its papers first. What the IC turns into heat is (5 V − the voltage of the battery) × the current."

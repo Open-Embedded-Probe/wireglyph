@@ -105,6 +105,8 @@
   "regulatorOf": "un {0} consume {1}, necesita {2} más en la entrada que en la salida con 100 mA y deja pasar como máximo {3}; no se incluye la parada por calor",
   "switcher": "{0} cierra su interruptor cuando FB está por debajo de {1} mientras CT se carga, y lo abre cuando CT empieza a descargarse; antes, si IPK queda {2} por debajo de VCC; en el interruptor quedan {3} con 1 A",
   "ports": "los pines GPA y GPB de {0} son todos entradas al principio, con los pull-ups internos ({1}) apagados hasta que se activan; no se tratan las interrupciones",
+  "feed": "{0} tiene {1} cuando está encendido; la salida empieza a subir unos {2} después de encenderlo y tarda unos {3}; aun apagado, la corriente vuelve si la salida está más alta que la entrada; no limita la corriente",
+  "empties": "{0}, cuando está apagado, conecta la salida a GND con {1}",
   "coupler": "Vf del LED de un optoacoplador es de unos {0}, y su transistor deja pasar como máximo el CTR por la corriente de este",
   "schottky": "Vf de un diodo Schottky es de unos 0,3 V",
   "source": "una fuente de corriente la da hasta {0} V",

@@ -16,39 +16,39 @@
 <path class="head" d="M107 1444L93 1444L100 1455Z"/>
 <g id="SR1"><title>SR1</title>
   <g id="SR1.SH/LD"><title>SR1.SH/LD</title>
-  <path class="w" d="M0 180H-58"/>
-  <path class="s" d="M-58 165V195L-84 180Z"/>
-  <path class="a" d="M-84 180H-167.75"/>
+  <path class="w" d="M0 180H-59"/>
+  <path class="s" d="M-59 165V195L-85 180Z"/>
+  <path class="a" d="M-85 180H-167.75"/>
 </g>
   <g id="SR1.CLK"><title>SR1.CLK</title>
-  <path class="w" d="M0 250H-58"/>
-  <path class="s" d="M-58 235V265L-84 250Z"/>
-  <path class="a" d="M-84 250H-167.75"/>
+  <path class="w" d="M0 250H-59"/>
+  <path class="s" d="M-59 235V265L-85 250Z"/>
+  <path class="a" d="M-85 250H-167.75"/>
 </g>
   <g id="SR1.QH"><title>SR1.QH</title>
-  <path class="w" d="M0 320H-58"/>
-  <path class="s" d="M-84 305V335L-58 320Z"/>
-  <path class="a" d="M-84 320H-167.75"/>
+  <path class="w" d="M0 320H-59"/>
+  <path class="s" d="M-85 305V335L-59 320Z"/>
+  <path class="a" d="M-85 320H-167.75"/>
 </g>
   <g id="SR1.E"><title>SR1.E</title>
-  <path class="w" d="M0 560H-58"/>
-  <path class="s" d="M-58 545V575L-84 560Z"/>
-  <path class="a" d="M-84 560H-167.75"/>
+  <path class="w" d="M0 560H-59"/>
+  <path class="s" d="M-59 545V575L-85 560Z"/>
+  <path class="a" d="M-85 560H-167.75"/>
 </g>
   <g id="SR1.F"><title>SR1.F</title>
-  <path class="w" d="M0 830H-58"/>
-  <path class="s" d="M-58 815V845L-84 830Z"/>
-  <path class="a" d="M-84 830H-167.75"/>
+  <path class="w" d="M0 830H-59"/>
+  <path class="s" d="M-59 815V845L-85 830Z"/>
+  <path class="a" d="M-85 830H-167.75"/>
 </g>
   <g id="SR1.G"><title>SR1.G</title>
-  <path class="w" d="M0 1100H-58"/>
-  <path class="s" d="M-58 1085V1115L-84 1100Z"/>
-  <path class="a" d="M-84 1100H-167.75"/>
+  <path class="w" d="M0 1100H-59"/>
+  <path class="s" d="M-59 1085V1115L-85 1100Z"/>
+  <path class="a" d="M-85 1100H-167.75"/>
 </g>
   <g id="SR1.H"><title>SR1.H</title>
-  <path class="w" d="M0 1370H-58"/>
-  <path class="s" d="M-58 1355V1385L-84 1370Z"/>
-  <path class="a" d="M-84 1370H-167.75"/>
+  <path class="w" d="M0 1370H-59"/>
+  <path class="s" d="M-59 1355V1385L-85 1370Z"/>
+  <path class="a" d="M-85 1370H-167.75"/>
 </g>
   <text x="-14" y="135" text-anchor="end"><tspan class="id">SR1</tspan><tspan class="v" dx="6">74HC165 3.3 V</tspan></text>
   <text class="pin" x="-10" y="171" text-anchor="end">SH/LD</text>
@@ -197,13 +197,13 @@
 <text class="amp" x="39.44" y="845" text-anchor="middle">0.00 V</text>
 <text class="amp" x="39.44" y="1115" text-anchor="middle">3.30 V</text>
 <text class="amp" x="39.44" y="1385" text-anchor="middle">0.00 V</text>
-<text class="state" x="-92" y="171" text-anchor="end">High</text>
-<text class="state" x="-92" y="241" text-anchor="end">Low</text>
-<text class="state" x="-92" y="311" text-anchor="end">Low</text>
-<text class="state" x="-92" y="551" text-anchor="end">High</text>
-<text class="state" x="-92" y="821" text-anchor="end">Low</text>
-<text class="state" x="-92" y="1091" text-anchor="end">High</text>
-<text class="state" x="-92" y="1361" text-anchor="end">Low</text>
+<text class="state" x="-93" y="171" text-anchor="end">High</text>
+<text class="state" x="-93" y="241" text-anchor="end">Low</text>
+<text class="state" x="-93" y="311" text-anchor="end">Low</text>
+<text class="state" x="-93" y="551" text-anchor="end">High</text>
+<text class="state" x="-93" y="821" text-anchor="end">Low</text>
+<text class="state" x="-93" y="1091" text-anchor="end">High</text>
+<text class="state" x="-93" y="1361" text-anchor="end">Low</text>
 <text class="state" x="192" y="171" text-anchor="start">High</text>
 <text class="state" x="192" y="241" text-anchor="start">Low</text>
 <text class="state" x="192" y="311" text-anchor="start">Low</text>

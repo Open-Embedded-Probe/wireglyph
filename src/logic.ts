@@ -7,6 +7,8 @@ export type Bridge = { from: string; ohms: number; drop: number; amps: number };
 export type Sink = { from: string; ohms: number; left: number; drop: number; amps: number; breaks: number; input: { ohms: number; volts: number } };
 /** A switch from a supply to a line that carries no more than so much: `volts` over the resistance at `set`, of at least `least`; `short` of that with the line at 0 V and all of it at 5 V. It is off under the first of two voltages of its supply, and on again from the second. `flag` goes Low when it has held the current back for as long as `after`. */
 export type Guard = { from: string; to: string; set: string; flag: string; ohms: number; volts: number; least: number; short: number; opens: [number, number]; after: number };
+/** What passes a supply on while it is told to: a switch, or, with `drop`, a regulator, whose input has to be so much over its output. `most`: what it lets through at the most; `own`: what it takes for itself, on and off; `empties`: the resistance to ground that it puts to its output while it is off; `wait` and `rise`: how long after it is told to its output begins to go up, and how long that takes; `back`: whether there is a diode from its output to its input. */
+export type Feed = { from: string; to: string; ohms: number; drop?: number; most: number; own: [number, number]; empties?: number; wait: number; rise: number; back: boolean };
 /** A 555: the resistance of each of the three that share out its supply, what is under its supply at its output (`volts` at 1 mA over a junction, and a resistance), and the resistances of its output to ground and of what empties a capacitor. */
 export type Timer = { share: number; high: { ohms: number; volts?: number }; low: number; empties: number };
 /** A switching regulator: what charges and empties the capacitor that times it, between which voltages; the voltage it holds its FB at; how far IPK may be under VCC; and what is left over its transistors (`volts` at 1 mA over junctions, and a resistance) between a line and ground, or between its supply and a line. */
@@ -26,6 +28,8 @@ export type Logic = {
   levels?: [number, number];
   /** A switch between two of its pins, where it is made for that. */
   guard?: Guard;
+  /** What passes a supply on, where that is what it is made for. */
+  feed?: Feed;
   timer?: Timer;
   switcher?: Switcher;
   /** What its outputs are, where they are made for more than another IC. */
@@ -116,7 +120,14 @@ const timer = (t: Timer): Logic => ({
   next: (held, at) => (!at("RESET") ? [false] : !at("TRIG") ? [true] : at("THRES") ? [false] : held),
   out: (held, _, k) => held[0]! === (k === 0),
 });
+const feed = (input: string, output: string, low: boolean, levels: [number, number], values: Omit<Feed, "from" | "to">, supply = "VIN"): Logic => ({ inputs: [input], outputs: [output], idle: {}, levels, bits: 0, feed: { from: supply, to: output, ...values }, out: (_, at) => (at(input) !== low ? true : null) });
+// a switch that turns on slowly: these are its times at 3.3 V, and its resistance at 5 V
+const slowly = { ohms: 0.063, most: Infinity, own: [110e-9, 65e-9] as [number, number], wait: 85e-6, rise: 160e-6, back: true };
 const LOGIC: Record<string, Logic> = {
+  TCK106: feed("CONTROL", "VOUT", false, [0.4, 0.9], slowly), TCK107: feed("CONTROL", "VOUT", false, [0.4, 0.9], { ...slowly, empties: 100 }), TCK108: feed("CONTROL", "VOUT", true, [0.4, 0.9], { ...slowly, empties: 100 }),
+  // regulators that can be turned off
+  MIC5219: feed("EN", "OUT", false, [0.4, 2], { ohms: 0.5, drop: 0.1, most: 0.7, own: [80e-6, 50e-9], wait: 0, rise: 0, back: false }, "IN"),
+  RT9080: feed("EN", "VOUT", false, [0.4, 0.9], { ohms: 0.52, drop: 0, most: 1.1, own: [2e-6, 100e-9], empties: 80, wait: 0, rise: 0, back: false }),
   MCP3208: converter(8, 12), MCP3204: converter(4, 12), MCP3008: converter(8, 10), MCP3004: converter(4, 10),
   // eight bits in, one after the other, and out all at once: the first half of the bits is what is shifted, the other what is shown
   595: {
@@ -189,11 +200,14 @@ const METERS: Record<string, Meter> = { INA219: { plus: "VIN+", minus: "VIN-", s
 /** Those there are, by the names they are sold under. */
 export const TYPES = [...Object.keys(LOGIC), ...Object.keys(METERS)].map((n) => (n === "4017" ? "CD4017" : /^\d/.test(n) ? `74HC${n}` : n));
 /** A name without the letters for what it is made in, or for its case: those make no difference here. */
-const plain = (name: string): string => /^(?:NE|NA|SA|SE|LM|NJM)555/.test(name) ? "NE555" : /^LMC555/.test(name) ? "LMC555" : /^(?:MC3[34]063|NJM2360)/.test(name) ? "MC34063" : /^(?:74[A-Z]*|CD)(\d+)$/.exec(name)?.[1] ?? /^(?:ULN|TB|DRV|INA|MCP|CH)\d+(?:H\d+)?/.exec(name)?.[0] ?? "";
+const plain = (name: string): string => /^(?:NE|NA|SA|SE|LM|NJM)555/.test(name) ? "NE555" : /^LMC555/.test(name) ? "LMC555" : /^(?:MC3[34]063|NJM2360)/.test(name) ? "MC34063" : /^(?:74[A-Z]*|CD)(\d+)$/.exec(name)?.[1] ?? /^(?:ULN|TB|DRV|INA|MCP|CH|TCK|MIC|RT)\d+(?:H\d+)?/.exec(name)?.[0] ?? "";
 const find = <T>(all: Record<string, T>, name: string | undefined): T | undefined => { const n = plain(name ?? ""); return Object.hasOwn(all, n) ? all[n] : undefined; };
 /** What is inside a part of this name, such as 74HC595. */
 export const logicOf = (name: string | undefined): Logic | undefined => find(LOGIC, name);
 export const meterOf = (name: string | undefined): Meter | undefined => find(METERS, name);
+export const feedOf = (name: string | undefined): Feed | undefined => logicOf(name)?.feed;
+/** The voltage in the name of a regulator: 3.3 V of MIC5219-3.3YM5 or RT9080-33GJ5. */
+export const namedVolts = (name: string): number | null => { const m = /-(\d)\.?(\d)/.exec(name); return m ? Number(`${m[1]}.${m[2]}`) : null; };
 export const timerOf = (name: string | undefined): Timer | undefined => logicOf(name)?.timer;
 /** What a comparator in a 555 says of its pin, under where it changes and over that; null for other pins. */
 export const saidOf = (type: string | undefined, pin: string, cont: boolean): [string, string] | null => { const how = switcherOf(type); if (how) return pin === "FB" ? [`< ${how.ref} V`, `> ${how.ref} V`] : pin === "IPK" ? [`> ${how.sense * 1e3} mV`, `< ${how.sense * 1e3} mV`] : null; const at = !timerOf(type) ? "" : pin === "TRIG" ? (cont ? "CONT/2" : "1/3") : pin === "THRES" ? (cont ? "CONT" : "2/3") : ""; return at ? [`< ${at}`, `> ${at}`] : null; };

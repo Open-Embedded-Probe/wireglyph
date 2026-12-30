@@ -1,0 +1,44 @@
+title 使わない時はレギュレーターごと切る
+BAT1   VB GND    3.7V 200m  "電池"
+C1     VOUT GND  1u
+LOAD1  VOUT GND  80mA 3.3V  "無線モジュール"
+R1     EN GND    100k  "始めはオフ"
+part MCU  3.3V
+part U1   RT9080-33GJ5
+pin MCU.D5   EN    output
+pin U1.EN    EN    input
+pin U1.VIN   VB    power
+pin U1.VOUT  VOUT  output
+
+@drive
+  time 3m
+  MCU.D5 on 0.5m..2m
+
+@show
+  slider BAT1 3V..4.2V
+  slider C1 1u..47u
+  wave EN VOUT U1.VOUT
+  zoom 0.45m..0.6m "オンにした所"
+  zoom 1.9m..2.6m "オフにした所"
+  at 1m
+  measure high VOUT
+  measure current U1.VOUT
+  note "EN の端子があるレギュレーターは、電圧を作るのと、電源を入り切りするのを、1 つでこなします。RT9080 は、オンの間も自分では 2 µA しか使わず、オフなら 0.1 µA です。"
+  note "R1 は、MCU が端子をまだ動かしていない間、EN を Low に保ちます。R1 がないと、電源を入れた直後に、オンともオフとも決まりません。"
+  note "BAT1 を下げていくと、VOUT も 3.3 V を保てなくなります。80 mA では、入力が出力より約 0.04 V 高ければ足ります。"
+  note "オンにした瞬間は、空の C1 をためるために、限界の約 1.1 A まで流れます。C1 を増やすとそれが長く続きます。この電流で困るなら、電圧をゆっくり上げるものを選びます。"
+
+@style
+  lang ja
+
+@text en
+  title Turning off a regulator while it is not in use
+  BAT1 "the battery"
+  LOAD1 "a radio module"
+  R1 "off at first"
+  zoom "turned on"
+  zoom "turned off"
+  note "A regulator with an EN pin makes a voltage and turns it on and off, all in one. The RT9080 takes a mere 2 µA for itself while it is on, and 0.1 µA while it is off."
+  note "R1 keeps EN Low while the MCU does not drive its pin yet. Without it, nothing decides whether the regulator is on just after power comes."
+  note "As BAT1 goes down, there comes a point where VOUT no longer stays at 3.3 V. At 80 mA, it is enough for the input to be some 0.04 V over the output."
+  note "As it is turned on, up to its limit of some 1.1 A flows to fill the empty C1, and with a larger C1 for longer. Where that much is a problem, choose one that brings its voltage up slowly."

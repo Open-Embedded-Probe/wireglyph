@@ -105,6 +105,8 @@
   "regulatorOf": "the {0} uses {1} itself, needs its input {2} over its output at 100 mA, and lets no more than {3} through; that it stops when it is too hot is left out",
   "switcher": "{0} turns its switch on when FB is under {1} while CT charges, and off as CT begins to empty; it ends that early when IPK is {2} under VCC; {3} are left over its switch at 1 A",
   "ports": "the GPA and GPB pins of {0} are all inputs at first, with the pull-ups inside ({1}) off until they are set; interrupts are left out",
+  "feed": "{0} has {1} while it is on; its output begins to go up some {2} after it is turned on and takes some {3} for that; even while it is off, a current goes back from an output that is higher than its input; it does not limit the current",
+  "empties": "while {0} is off, it puts {1} from its output to GND",
   "coupler": "Vf of the LED in an optocoupler is about {0}, and its transistor carries up to its CTR times the current there",
   "schottky": "Vf of a Schottky diode is about 0.3 V",
   "source": "a source of current gives it up to {0} V",

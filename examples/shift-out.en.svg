@@ -12,9 +12,9 @@
 <path class="flow" d="M0 530V620"/>
 <path class="flow" d="M100 770H160"/>
 <path class="flow" d="M0 770V860"/>
-<path class="flow" d="M280 410H338"/>
-<path class="flow" d="M280 530H338"/>
-<path class="flow" d="M280 770H338"/>
+<path class="flow" d="M280 410H339"/>
+<path class="flow" d="M280 530H339"/>
+<path class="flow" d="M280 770H339"/>
 <path class="flow" d="M160 410H280"/>
 <path class="flow" d="M0 410H100"/>
 <path class="flow" d="M160 530H280"/>
@@ -56,39 +56,39 @@
 </g>
 <g id="SR1"><title>SR1</title>
   <g id="SR1.SER"><title>SR1.SER</title>
-  <path class="w" d="M280 180H338"/>
-  <path class="s" d="M338 165V195L364 180Z"/>
-  <path class="a" d="M364 180H447.75"/>
+  <path class="w" d="M280 180H339"/>
+  <path class="s" d="M339 165V195L365 180Z"/>
+  <path class="a" d="M365 180H447.75"/>
 </g>
   <g id="SR1.SRCLK"><title>SR1.SRCLK</title>
-  <path class="w" d="M280 250H338"/>
-  <path class="s" d="M338 235V265L364 250Z"/>
-  <path class="a" d="M364 250H447.75"/>
+  <path class="w" d="M280 250H339"/>
+  <path class="s" d="M339 235V265L365 250Z"/>
+  <path class="a" d="M365 250H447.75"/>
 </g>
   <g id="SR1.RCLK"><title>SR1.RCLK</title>
-  <path class="w" d="M280 320H338"/>
-  <path class="s" d="M338 305V335L364 320Z"/>
-  <path class="a" d="M364 320H447.75"/>
+  <path class="w" d="M280 320H339"/>
+  <path class="s" d="M339 305V335L365 320Z"/>
+  <path class="a" d="M365 320H447.75"/>
 </g>
   <g id="SR1.QA"><title>SR1.QA</title>
-  <path class="w" d="M280 410H338"/>
-  <path class="s" d="M364 395V425L338 410Z"/>
-  <path class="a" d="M364 410H447.75"/>
+  <path class="w" d="M280 410H339"/>
+  <path class="s" d="M365 395V425L339 410Z"/>
+  <path class="a" d="M365 410H447.75"/>
 </g>
   <g id="SR1.QB"><title>SR1.QB</title>
-  <path class="w" d="M280 530H338"/>
-  <path class="s" d="M364 515V545L338 530Z"/>
-  <path class="a" d="M364 530H447.75"/>
+  <path class="w" d="M280 530H339"/>
+  <path class="s" d="M365 515V545L339 530Z"/>
+  <path class="a" d="M365 530H447.75"/>
 </g>
   <g id="SR1.QC"><title>SR1.QC</title>
-  <path class="w" d="M280 650H338"/>
-  <path class="s" d="M364 635V665L338 650Z"/>
-  <path class="a" d="M364 650H447.75"/>
+  <path class="w" d="M280 650H339"/>
+  <path class="s" d="M365 635V665L339 650Z"/>
+  <path class="a" d="M365 650H447.75"/>
 </g>
   <g id="SR1.QD"><title>SR1.QD</title>
-  <path class="w" d="M280 770H338"/>
-  <path class="s" d="M364 755V785L338 770Z"/>
-  <path class="a" d="M364 770H447.75"/>
+  <path class="w" d="M280 770H339"/>
+  <path class="s" d="M365 755V785L339 770Z"/>
+  <path class="a" d="M365 770H447.75"/>
 </g>
   <text x="294" y="135" text-anchor="start"><tspan class="id">SR1</tspan><tspan class="v" dx="6">74HC595 3.3 V</tspan></text>
   <text class="n" x="294" y="152" text-anchor="start">pins: max 35 mA</text>
@@ -216,13 +216,13 @@
 <text class="state" x="-92" y="171" text-anchor="end">Low</text>
 <text class="state" x="-92" y="241" text-anchor="end">Low</text>
 <text class="state" x="-92" y="311" text-anchor="end">Low</text>
-<text class="state" x="372" y="171" text-anchor="start">Low</text>
-<text class="state" x="372" y="241" text-anchor="start">Low</text>
-<text class="state" x="372" y="311" text-anchor="start">Low</text>
-<text class="state" x="372" y="401" text-anchor="start">High</text>
-<text class="state" x="372" y="521" text-anchor="start">High</text>
-<text class="state" x="372" y="641" text-anchor="start">Low</text>
-<text class="state" x="372" y="761" text-anchor="start">High</text>
+<text class="state" x="373" y="171" text-anchor="start">Low</text>
+<text class="state" x="373" y="241" text-anchor="start">Low</text>
+<text class="state" x="373" y="311" text-anchor="start">Low</text>
+<text class="state" x="373" y="401" text-anchor="start">High</text>
+<text class="state" x="373" y="521" text-anchor="start">High</text>
+<text class="state" x="373" y="641" text-anchor="start">Low</text>
+<text class="state" x="373" y="761" text-anchor="start">High</text>
 </g>
 <text class="n" x="24" y="820">The circuit is shown as it is at the upright line in the waves (11.00 ms).</text>
 <g transform="translate(0 839)">

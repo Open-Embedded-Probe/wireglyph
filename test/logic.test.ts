@@ -69,12 +69,12 @@ test("what cannot be such a part is told", () => {
     ["part U1 5V 74HC595\npin U1.SER D input", "U1 needs its SRCLK, RCLK too"],
     [`part U1 5V 74HC595\n${pins}\npin U1.QA X output\n@drive\nU1.QA on 0..1m`, "U1.QA goes by the inputs of U1"],
   ] as const) assert.ok(errors(text).some((e) => e.includes(want)), `${want}: ${errors(text)}`);
-  for (const n of TYPES) { const l = logicOf(n); if (!l || l.switcher || l.ports) continue; assert.equal(new Set([...l.inputs, ...l.outputs]).size, l.inputs.length + l.outputs.length); assert.ok(Object.keys(l.idle).every((k) => l.inputs.includes(k))); }
+  for (const n of TYPES) { const l = logicOf(n); if (!l || l.switcher || l.ports || l.feed) continue; assert.equal(new Set([...l.inputs, ...l.outputs]).size, l.inputs.length + l.outputs.length); assert.ok(Object.keys(l.idle).every((k) => l.inputs.includes(k))); }
 });
 
 test("they are drawn right, whatever the length of their names, and do not fight", () => {
   for (const n of TYPES) {
-    const l = logicOf(n); if (!l || l.switcher || l.ports) continue;
+    const l = logicOf(n); if (!l || l.switcher || l.ports || l.feed) continue;
     const sinks = l.power && isSink(l.power), name = `A_LONG_NAME`, text = [`part ${name} 3.3V ${n.replace("HC", "HCT")} max 60V 3.5A`, "part MCU 3.3V", ...l.inputs.flatMap((p, k) => [`pin ${name}.${p} N${k} input`, `pin MCU.${p} N${k} output`]), ...l.outputs.flatMap((p, k) => [`pin ${name}.${p} Q${k} ${(sinks || p === l.guard?.flag || p === "DISCH") ? "open-drain" : "output"}`, `R${k} Q${k} A${k} 330`, (sinks || p === l.guard?.flag || p === "DISCH") ? `LED${k} VCC A${k} 2V` : `LED${k} A${k} GND 2V`]), ...(l.power ? ["power VCC 5", `pin ${name}.${l.power.from} VCC power`] : []), ...(l.guard ? ["power VCC 5", `pin ${name}.${l.guard.from} VCC power`, `pin ${name}.${l.guard.set} SET analog`, "R99 SET GND 56k"] : []), "@drive", `MCU.${l.inputs[0]} on 1m..2m`].join("\n"), doc = parse(text);
     assert.deepEqual(doc.diagnostics, []);
     const { layout: drawn, diagnostics } = layout(doc, true);
@@ -232,4 +232,35 @@ test("a switching regulator goes by its capacitor, holds its FB at 1.25 V, and e
   assert.match(errors(buck.replace(/pin U1.VCC.*/, "")), /U1 needs its VCC/);
   assert.match(errors(buck.replace(/pin U1.FB.*/, "")), /U1 needs its FB too/);
   assert.match(errors(buck.replace("wave VOUT", "wave U1.FB")), /reads the voltage of FB: that is the wave to ask for/);
+});
+
+test("a load switch turns on slowly by its pin, empties its output, and does not hold back what comes from there", () => {
+  const of = (type: string, more = "", drive = "MCU.EN on 0.5m..3m") => run(`power V33 3.3\nC1 OUT GND 4.7u\nR1 OUT GND 500\npart MCU 3.3V\npart U1 ${type}\npin MCU.EN EN output\npin U1.CONTROL EN input\npin U1.VIN V33 power\npin U1.VOUT OUT output\n${more}@drive\ntime 6m\n${drive}`).r, at = (r: ReturnType<typeof of>, n: string, t: number) => valueAt(r, r.v.get(n)!, t);
+  const r = of("TCK107AF"), i = r.i.get("U1.VOUT")!;
+  // 85 us with nothing, 160 us for the way up, and then all but what is lost over 63 mΩ
+  assert.ok(Math.abs(at(r, "OUT", 0.58e-3)) < 1e-3 && Math.abs(at(r, "OUT", 0.665e-3) - 1.65) < 0.02 && Math.abs(at(r, "OUT", 2e-3) - (3.3 * 500) / 500.063) < 1e-4);
+  // as in its datasheet: 4.7 uF takes some 100 mA
+  assert.ok(Math.abs(Math.max(...i) - (4.7e-6 * 3.3) / 160e-6 - 6.6e-3) < 3e-3, `${Math.max(...i)}`);
+  // what goes in is what comes out, but for 110 nA
+  assert.ok(Math.abs(valueAt(r, r.i.get("U1.VIN")!, 2e-3) + valueAt(r, i, 2e-3) + 110e-9) < 20e-9);
+  // 100 Ω beside the 500 Ω, or none, empty it
+  for (const [type, ohms] of [["TCK107AF", 1 / (1 / 500 + 1 / 100)], ["TCK106AF", 500]] as const) assert.ok(Math.abs(at(of(type), "OUT", 3.4e-3) - 3.3 * Math.exp(-0.4e-3 / (ohms * 4.7e-6))) < 0.02, type);
+  assert.ok(at(of("TCK108AF"), "OUT", 2.9e-3) < 0.02 && at(of("TCK108AF"), "OUT", 5e-3) > 3.29); // the other way round
+  // off, but its output is higher: the diode inside
+  const back = of("TCK106AF", "V1 HIGH GND 5V\nR2 HIGH OUT 10\n", "MCU.EN on 5.5m..6m");
+  assert.ok(Math.abs(at(back, "OUT", 5e-3) - 3.3 - 0.67) < 0.1, `${at(back, "OUT", 5e-3)}`);
+});
+
+test("a regulator with EN gives the voltage in its name while that is High, and takes little else", () => {
+  const of = (type: string, supply: number, load: number, names = ["VIN", "VOUT"]) => run(`power VB ${supply}\nR1 OUT GND ${load}\nC1 OUT GND 1u\npart MCU 3.3V\npart U1 ${type}\npin MCU.EN EN output\npin U1.EN EN input\npin U1.${names[0]} VB power\npin U1.${names[1]} OUT output\n@drive\ntime 4m\nMCU.EN on 0..2m`).r, at = (r: ReturnType<typeof of>, t: number) => valueAt(r, r.v.get("OUT")!, t), mic = ["IN", "OUT"];
+  for (const [type, names, want] of [["RT9080-33GJ5", undefined, 3.3], ["RT9080-18GJ5", undefined, 1.8], ["3V RT9080", undefined, 3], ["MIC5219-3.3YM5", mic, 3.3], ["2.5V MIC5219", mic, 2.5]] as const) assert.ok(Math.abs(at(of(type, 5, 100, names as string[]), 1e-3) - want) < 0.01, type);
+  // with too low an input it gives what is left: 0.31 V at 600 mA for the one, 0.35 V at 500 mA for the other
+  assert.ok(Math.abs(3.3 - at(of("RT9080-33GJ5", 3.3, 5), 1e-3) - 0.31) < 0.02);
+  assert.ok(Math.abs(3.3 - at(of("MIC5219-3.3YM5", 3.3, 5.9, mic), 1e-3) - 0.35) < 0.02);
+  const r = of("RT9080-33GJ5", 5, 33e3), taken = (t: number) => -valueAt(r, r.i.get("U1.VIN")!, t);
+  assert.ok(Math.abs(taken(1e-3) - 102e-6) < 1e-6 && Math.abs(taken(3.9e-3) - 100e-9) < 20e-9 && at(r, 3.9e-3) < 1e-3, `${taken(1e-3)} ${taken(3.9e-3)}`);
+  const errors = (text: string) => parse(text).diagnostics.map((d) => d.message).join();
+  assert.match(errors("power VB 5\npart U1 RT9080\npin U1.VIN VB power\npin U1.VOUT O output\npin U1.EN VB input\nR1 O GND 1k"), /U1 needs the voltage it gives/);
+  assert.match(errors("power VB 5\npart U1 RT9080-33\npin U1.VOUT O output\npin U1.EN VB input\nR1 O GND 1k"), /U1 needs its VIN, as a power pin, and its VOUT/);
+  assert.match(errors("power VB 5\npart U1 RT9080-33\npin U1.VIN VB power\npin U1.VOUT O output\nR1 O GND 1k"), /U1 needs its EN too/);
 });

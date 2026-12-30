@@ -31,39 +31,39 @@
 </g>
 <g id="SR1"><title>SR1</title>
   <g id="SR1.SER"><title>SR1.SER</title>
-  <path class="w" d="M250 180H308"/>
-  <path class="s" d="M308 165V195L334 180Z"/>
-  <path class="a" d="M334 180H417.75"/>
+  <path class="w" d="M250 180H309"/>
+  <path class="s" d="M309 165V195L335 180Z"/>
+  <path class="a" d="M335 180H417.75"/>
 </g>
   <g id="SR1.SRCLK"><title>SR1.SRCLK</title>
-  <path class="w" d="M250 250H308"/>
-  <path class="s" d="M308 235V265L334 250Z"/>
-  <path class="a" d="M334 250H417.75"/>
+  <path class="w" d="M250 250H309"/>
+  <path class="s" d="M309 235V265L335 250Z"/>
+  <path class="a" d="M335 250H417.75"/>
 </g>
   <g id="SR1.RCLK"><title>SR1.RCLK</title>
-  <path class="w" d="M250 320H308"/>
-  <path class="s" d="M308 305V335L334 320Z"/>
-  <path class="a" d="M334 320H417.75"/>
+  <path class="w" d="M250 320H309"/>
+  <path class="s" d="M309 305V335L335 320Z"/>
+  <path class="a" d="M335 320H417.75"/>
 </g>
   <g id="SR1.QA"><title>SR1.QA</title>
-  <path class="w" d="M250 410H308"/>
-  <path class="s" d="M334 395V425L308 410Z"/>
-  <path class="a" d="M334 410H417.75"/>
+  <path class="w" d="M250 410H309"/>
+  <path class="s" d="M335 395V425L309 410Z"/>
+  <path class="a" d="M335 410H417.75"/>
 </g>
   <g id="SR1.QB"><title>SR1.QB</title>
-  <path class="w" d="M250 530H308"/>
-  <path class="s" d="M334 515V545L308 530Z"/>
-  <path class="a" d="M334 530H417.75"/>
+  <path class="w" d="M250 530H309"/>
+  <path class="s" d="M335 515V545L309 530Z"/>
+  <path class="a" d="M335 530H417.75"/>
 </g>
   <g id="SR1.QC"><title>SR1.QC</title>
-  <path class="w" d="M250 650H308"/>
-  <path class="s" d="M334 635V665L308 650Z"/>
-  <path class="a" d="M334 650H417.75"/>
+  <path class="w" d="M250 650H309"/>
+  <path class="s" d="M335 635V665L309 650Z"/>
+  <path class="a" d="M335 650H417.75"/>
 </g>
   <g id="SR1.QD"><title>SR1.QD</title>
-  <path class="w" d="M250 770H308"/>
-  <path class="s" d="M334 755V785L308 770Z"/>
-  <path class="a" d="M334 770H417.75"/>
+  <path class="w" d="M250 770H309"/>
+  <path class="s" d="M335 755V785L309 770Z"/>
+  <path class="a" d="M335 770H417.75"/>
 </g>
   <text x="264" y="135" text-anchor="start"><tspan class="id">SR1</tspan><tspan class="v" dx="6">74HC595 3.3 V</tspan></text>
   <text class="n" x="264" y="152" text-anchor="start">端子 最大 35 mA</text>

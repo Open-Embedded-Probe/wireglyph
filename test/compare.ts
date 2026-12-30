@@ -7,7 +7,7 @@ import { availableParallelism, tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import "../src/languages.ts";
-import { isSink, logicOf, timerOf, type Switcher, type Timer } from "../src/logic.ts";
+import { isSink, logicOf, type Feed, timerOf, type Switcher, type Timer } from "../src/logic.ts";
 import { measure, valueAt } from "../src/measure.ts";
 import { drivesAt, GND, isSteady, parse, type Doc, type Element, type Pin, type Wave } from "../src/parse.ts";
 import { cornersOf, IDEALS, litAmps, ohmsAt, regulatorOf, warmVolts, waveAt } from "../src/value.ts";
@@ -15,9 +15,15 @@ import { changes, contacts, endOf, MODEL, pinId, simulate, vddOf, type Run } fro
 
 const VT = 0.02585, CELSIUS = VT / 8.617333262e-5 - 273.15; // the temperature that VT is of
 /** Switches for a supply, as `driven` leaves them: between which nets, when they are on, and the most they let through. */
-type Guarded = Doc & { /** The switch of a regulator between two nets, and what goes into the capacitor that times it. */ switches?: { id: string; from: string; to: string; over: Switcher["below"]; ground: boolean; ct: string; how: Switcher; hurry: [number, boolean][] }[];  /** Outputs of a 555, and what shares out its supply. */ timers?: { id: string; to: string; of: Timer; volts: number }[]; shares?: { net: string; ohms: number; volts: number }[]; guards?: { id: string; from: string; to: string; ohms: number; short: number; most: number }[] };
+type Guarded = Doc & { /** What passes a supply on while it is told to. */ feeds?: { id: string; from: string; to: string; how: Feed; volts: number; on: [number, number][] }[]; /** The switch of a regulator between two nets, and what goes into the capacitor that times it. */ switches?: { id: string; from: string; to: string; over: Switcher["below"]; ground: boolean; ct: string; how: Switcher; hurry: [number, boolean][] }[];  /** Outputs of a 555, and what shares out its supply. */ timers?: { id: string; to: string; of: Timer; volts: number }[]; shares?: { net: string; ohms: number; volts: number }[]; guards?: { id: string; from: string; to: string; ohms: number; short: number; most: number }[] };
 /** What goes from one to the other through something that holds the current back to `most`. */
 const heldBack = (x: string, ohms: number, most: string) => `(${x})/${ohms}*(1+min(1e30,abs((${x})/${ohms}/(${most}))**8))**-0.125`;
+/** What a regulator gives to `out`: the least of three, which are what holds its output, what its input allows, and what it can. */
+const regulator = (from: string, out: string, v: number, its: { drop: number; ohms: number; most: number }): string => {
+  const soft = (x: string, by: number) => `(${x} > ${by * 40} ? ${x} : ${by}*ln(1+exp(max((${x})/${by},-200)))+1e-30)`, hold = `${soft(`(${v}-v(${out}))`, 1e-5)}/${MODEL.regulatorOhms}`, allow = `${soft(`(v(${from})-v(${out})-${its.drop})`, 1e-3)}/${its.ohms}`;
+  const least = `min((${hold}),min((${allow}),${its.most}))`, share = (x: string) => `(${least}/(${x}))**8`;
+  return `${least}*(${share(hold)}+${share(allow)}+${share(`${its.most}`)})**-0.125`;
+};
 type Netlist = { lines: string[]; asked: [name: string, vector: string, isNet: boolean][] };
 
 /** The same circuit with the same models. Outputs and switches take a ten-millionth of the time to change; gently, a hundred-thousandth, with coarser limits and no breakdown. */
@@ -66,10 +72,8 @@ function netlist(doc: Guarded, values: Map<string, number>, out: Set<string>, ge
     lines.push(`Vi${k} a${k} ${out} 0`); // out of it
     asked.push([e.ref, `i(Vi${k})`, false]);
     const its = e.kind === "REG" && regulatorOf(c.form);
-    if (its) { // the least of three: what holds its output, what its input allows, what it can
-      const soft = (x: string, by: number) => `(${x} > ${by * 40} ? ${x} : ${by}*ln(1+exp(max((${x})/${by},-200)))+1e-30)`, hold = `${soft(`(${v}-v(a${k}))`, 1e-5)}/${MODEL.regulatorOhms}`, allow = `${soft(`(v(${p})-v(a${k})-${its.drop})`, 1e-3)}/${its.ohms}`;
-      const least = `min((${hold}),min((${allow}),${its.most}))`, share = (x: string) => `(${least}/(${x}))**8`;
-      lines.push(`.nodeset v(a${k})=${v} v(${p})=${v! + 2}` /* where to begin looking: it finds a false balance else */, `B${k} ${p} a${k} I=${least}*(${share(hold)}+${share(allow)}+${share(`${its.most}`)})**-0.125`, `Bg${k} ${p} ${q} I=v(${p},${q})>0 ? ${its.own}*tanh(v(${p},${q})) : 0`);
+    if (its) {
+      lines.push(`.nodeset v(a${k})=${v} v(${p})=${v! + 2}` /* where to begin looking: it finds a false balance else */, `B${k} ${p} a${k} I=${regulator(p, `a${k}`, v!, its)}`, `Bg${k} ${p} ${q} I=v(${p},${q})>0 ? ${its.own}*tanh(v(${p},${q})) : 0`);
       return;
     }
     if (e.kind === "REG" || e.kind === "TS") { lines.push(`B${k} ${p} a${k} I=max(0,min(${e.kind === "TS" ? warmVolts(e, v!) : v},v(${p})-${c.drop})-v(a${k}))/${MODEL.regulatorOhms}`); return; }
@@ -174,6 +178,18 @@ function netlist(doc: Guarded, values: Map<string, number>, out: Set<string>, ge
     lines.push(`Vg${k} g${k} 0 ${source(id, 1)}`, `Vq${k} q${k} ${N(to)} 0`, `Bg${k} ${N(from)} q${k} I=v(g${k})*${heldBack(`v(${N(from)})-v(q${k})`, ohms, `${most}*(${short}+${(1 - short) / 5}*max(0,min(5,v(q${k}))))`)}`);
     asked.push([id, `i(Vq${k})`, false]);
   });
+  doc.feeds?.forEach(({ id, from, to, how, volts, on }, i) => {
+    const k = `f${i}`, [p, q] = [N(from), `q${k}`], fast = end * 1e-7;
+    // how far it has been turned on: at once, or slowly
+    const steps = on.flatMap(([a, b]): [number, number][] => [...(a <= 0 ? [[0, 1] as [number, number]] : how.rise ? [[a + how.wait, 0], [a + how.wait + how.rise, 1]] as [number, number][] : [[a, 0], [a + fast, 1]] as [number, number][]), [b, 1], [b + fast, 0]]).filter(([t], j, all) => !j || t > all[j - 1]![0]);
+    lines.push(`Vb${k} b${k} 0 ${source(id, 1)}`, `Vs${k} s${k} 0 PWL(${(steps[0]?.[0] === 0 ? steps : [[0, 0], ...steps]).map((s) => s.join(" ")).join(" ")})`, `Vq${k} ${q} ${N(to)} 0`);
+    const x = `(v(${p})*v(s${k})-v(${q}))`;
+    lines.push(`B${k} ${p} ${q} I=v(b${k})>0.5 ? ${how.drop === undefined ? `(v(s${k})>0.999999 ? (v(${p})-v(${q}))/${how.ohms} : (${x} < 1e-3 ? 500*max(0,${x})**2 : ${x}-5e-4)/${how.ohms})` : `(${regulator(p, q, volts, { drop: how.drop, ohms: how.ohms, most: how.most })})`} : 0`);
+    lines.push(`Bo${k} ${p} 0 I=v(${p},${q})>0 ? (v(b${k})>0.5 ? ${how.own[0]} : ${how.own[1]})*tanh(v(${p},${q})) : 0`);
+    if (how.empties) lines.push(`Be${k} ${q} 0 I=v(b${k})>0.5 ? 0 : v(${q})/${how.empties}`);
+    if (how.back) lines.push(`Db${k} ${q} ${p} DB`);
+    asked.push([id, `i(Vq${k})`, false]);
+  });
   models.push(".model DB D(IS=1e-12 N=1)");
   const how = `.options temp=${CELSIUS} tnom=${CELSIUS} reltol=1e-5 ${gently ? `abstol=1e-9 vntol=1e-6${held ? " cshunt=1e-12" : ""}` : "abstol=1e-13 vntol=1e-8"} gmin=1e-13 method=gear`;
   return { lines: ["compare", ...lines, ...models, how, `.tran ${end / 4000} ${end} 0 ${end / (doc.elements.some((e) => e.kind === "TMR") ? 100_000 : 4000)}`], asked };
@@ -195,7 +211,7 @@ function apart(own: Run, a: number[], other: Run, b: number[], floor: number): n
 
 /** The logic ICs in a circuit taken for pins that go as they went in the own run, and the outputs of drivers for switches and diodes: what is compared is all around them. */
 function driven(source: string, values: Map<string, number>, out: Set<string>): Guarded {
-  const doc = parse(source), guards: NonNullable<Guarded["guards"]> = [], timers: NonNullable<Guarded["timers"]> = [], shares: NonNullable<Guarded["shares"]> = [], switches: NonNullable<Guarded["switches"]> = [], logic = (p: Pin) => logicOf(doc.parts.get(p.part)?.type), pins = doc.pins.filter((p) => p.kind !== "power" && logic(p) && (p.kind !== "input" || logic(p)!.power || logic(p)!.ports?.pins.includes(p.name))), end = endOf(doc) * 2;
+  const doc = parse(source), guards: NonNullable<Guarded["guards"]> = [], feeds: NonNullable<Guarded["feeds"]> = [], timers: NonNullable<Guarded["timers"]> = [], shares: NonNullable<Guarded["shares"]> = [], switches: NonNullable<Guarded["switches"]> = [], logic = (p: Pin) => logicOf(doc.parts.get(p.part)?.type), pins = doc.pins.filter((p) => p.kind !== "power" && logic(p) && (p.kind !== "input" || logic(p)!.power || logic(p)!.ports?.pins.includes(p.name))), end = endOf(doc) * 2;
   if (!pins.length) return doc;
   const run = simulate(doc, values, out), spans = (e: [number, boolean][], is = true): [number, number][] => (e[0]?.[0] === 0 ? e : [[0, false] as [number, boolean], ...e]).flatMap(([t, on], k, all): [number, number][] => (on === is ? [[t, all[k + 1]?.[0] ?? end]] : [])).filter(([a, b]) => b > a);
   const lines: string[] = [], drives: Doc["drives"] = [], frees: Doc["drives"] = [], drive = (to: Doc["drives"], target: string, on: [number, number][]) => { if (on.length) to.push({ target, on, bounce: false, line: 0 }); };
@@ -215,7 +231,8 @@ function driven(source: string, values: Map<string, number>, out: Set<string>): 
       switches.push({ id, from: ground ? GND : own("SWC")!, to: p.net, over: ground ? how.below : how.above, ground, ct: own("CT")!, how, hurry: run.t.flatMap((t, k): [number, boolean][] => { const at = (k: number) => v(own("IPK"), k) < v(own("VCC"), k) - how.sense; return at(k) !== (k > 0 && at(k - 1)) ? [[t, at(k)]] : []; }) });
       return;
     }
-    const timer = logic(p)!.timer, volts = p.volts ?? vddOf(doc);
+    const timer = logic(p)!.timer, volts = p.volts ?? vddOf(doc), feed = p.gated && logic(p)!.feed;
+    if (feed) { feeds.push({ id, from: doc.pins.find((q) => q.part === p.part && q.name === feed.from)!.net, to: p.net, how: feed, volts, on: spans(ons) }); drive(drives, id, spans(ons)); return; }
     if (timer && p.name === "CONT") { shares.push({ net: p.net, ohms: timer.share / 1.5, volts: (2 / 3) * volts }); return; }
     if (timer && p.kind === "output") { timers.push({ id, to: p.net, of: timer, volts }); drive(drives, id, spans(ons)); return; }
     if (guard) { guards.push({ id, from: doc.pins.find((q) => q.part === p.part && q.name === guard.from)!.net, to: p.net, ohms: guard.ohms, short: guard.short, most: run.i.get(`${p.part}.${guard.set}/set`)![0]! }); drive(drives, id, spans(ons)); return; }
@@ -232,7 +249,7 @@ function driven(source: string, values: Map<string, number>, out: Set<string>): 
   });
   const whole = parse(`${lines.join("\n")}\n${source}`), gone = (p: Pin) => !!logic(p)?.power || !!p.gated || (!!logic(p)?.timer && p.kind === "output") || !!logic(p)?.switcher;
   for (const e of whole.elements) e.ohms = ohms.get(e.ref) ?? e.ohms;
-  return { ...whole, guards, timers, shares, switches, time: endOf(doc), parts: new Map([...whole.parts].map(([n, { type, ...p }]) => [n, p])), pins: whole.pins.filter((p) => !gone(p)), drives: [...whole.drives, ...drives], frees: [...whole.frees, ...frees] };
+  return { ...whole, guards, feeds, timers, shares, switches, time: endOf(doc), parts: new Map([...whole.parts].map(([n, { type, ...p }]) => [n, p])), pins: whole.pins.filter((p) => !gone(p)), drives: [...whole.drives, ...drives], frees: [...whole.frees, ...frees] };
 }
 type Case = { name: string; source: string; values: Map<string, number>; out: Set<string> };
 const folder = mkdtempSync(join(tmpdir(), "wireglyph-")), run = promisify(execFile);

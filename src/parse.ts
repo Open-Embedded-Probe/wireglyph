@@ -1,7 +1,7 @@
 import type { Block } from "./blocks.ts";
 import { THEMES, type Theme } from "./theme.ts";
 import { busOf, readSend, wiresOf, type Send, type Wire } from "./bus.ts";
-import { isSink, logicOf, meterOf, switcherOf, timerOf, TYPES } from "./logic.ts";
+import { isSink, logicOf, meterOf, namedVolts, switcherOf, timerOf, TYPES } from "./logic.ts";
 import { LIT, LUX, parseValue, UNIT, IDEALS, REGULATORS, regulatorOf, SENSORS } from "./value.ts";
 import { langOf, LANGS, placesIn, WORDS, type Key, type Lang, type Words as Fixed } from "./words.ts";
 
@@ -391,6 +391,13 @@ export function parse(source: string, lang?: Lang): Doc {
     if (logic.reads) { // a converter: its numbers go up to the voltage it is told
       const { pins, bits, against } = logic.reads, top = own.find((p) => p.name === against)?.net;
       for (const p of own) if (pins.includes(p.name)) { p.bits = bits; if (top !== undefined && doc.power.has(top)) p.volts = doc.power.get(top)!; }
+    }
+    if (logic.feed) { // its input is a supply or a net that holds one; a regulator is told by its name or its voltage what it gives
+      const { from, to, drop } = logic.feed, [supply, end] = [from, to].map((n) => own.find((p) => p.name === n));
+      if (supply?.kind !== "power" || !end) { wrong((supply ?? part).line, `${name} needs its ${from}, as a power pin, and its ${to}`); continue; }
+      end.gated = true;
+      end.volts = drop === undefined ? doc.power.get(supply.net) ?? null : namedVolts(part.type!) ?? part.volts;
+      if (drop !== undefined && !end.volts) { wrong(part.line, `${name} needs the voltage it gives, as in ${part.type}-3.3 or part ${name} 3.3V ${part.type}`); continue; }
     }
     if (logic.guard) {
       const { from, to, set, flag } = logic.guard, [supply, end, iset] = [from, to, set].map((n) => own.find((p) => p.name === n));

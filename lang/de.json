@@ -105,6 +105,8 @@
   "regulatorOf": "ein {0} braucht selbst {1}, sein Eingang muss bei 100 mA {2} über dem Ausgang liegen, und er lässt höchstens {3} durch; die Abschaltung bei Hitze fehlt",
   "switcher": "{0} schaltet ein, wenn FB unter {1} liegt, während CT lädt, und aus, sobald CT entladen wird; früher, wenn IPK {2} unter VCC liegt; am Schalter bleiben bei 1 A {3}",
   "ports": "die Pins GPA und GPB von {0} sind anfangs alle Eingänge, die internen Pull-ups ({1}) bleiben aus, bis sie gesetzt werden; Interrupts sind weggelassen",
+  "feed": "{0} hat eingeschaltet {1}; der Ausgang beginnt etwa {2} nach dem Einschalten zu steigen und braucht dafür etwa {3}; auch ausgeschaltet fließt Strom zurück, wenn der Ausgang höher liegt als der Eingang; der Strom wird nicht begrenzt",
+  "empties": "{0} legt ausgeschaltet {1} vom Ausgang nach GND",
   "coupler": "Vf der LED im Optokoppler ist etwa {0}, und sein Transistor führt höchstens das CTR-Fache ihres Stroms",
   "schottky": "Vf einer Schottky-Diode ist etwa 0,3 V",
   "source": "eine Stromquelle liefert ihren Strom bis {0} V",

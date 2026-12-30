@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="693" height="466" viewBox="-198 82 693 466" role="img" lang="ja">
+<title>使わない時はレギュレーターごと切る</title>
+<desc>BAT1 3.7 V 200 mΩ 電池: VB - GND; C1 1 µF: VOUT - GND; LOAD1 80 mA (3.3 V) 無線モジュール: VOUT - GND; R1 100 kΩ 始めはオフ: EN - GND; MCU.D5 (output): EN; U1.EN (input): EN; U1.VIN (power): VB; U1.VOUT (output): VOUT</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env{stroke:#6a7280}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env{stroke:#93a0b3}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="-198" y="82" width="693" height="466"/>
+<linearGradient id="MCU-fill" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="MCU-line" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M-170 110H-8A8 8 0 0 1 0 118V242A8 8 0 0 1 -8 250H-170" fill="url(#MCU-fill)" stroke="url(#MCU-line)" stroke-width="1.5"/>
+<linearGradient id="U1-fill" gradientUnits="userSpaceOnUse" x1="466.2" y1="0" x2="376.2" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="U1-line" gradientUnits="userSpaceOnUse" x1="466.2" y1="0" x2="376.2" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M466.2 110H278A8 8 0 0 0 270 118V482A8 8 0 0 0 278 490H466.2" fill="url(#U1-fill)" stroke="url(#U1-line)" stroke-width="1.5"/>
+<g id="MCU"><title>MCU</title>
+  <g id="MCU.D5"><title>MCU.D5</title>
+  <path class="w" d="M0 180H-58"/>
+  <path class="s" d="M-84 165V195L-58 180Z"/>
+  <path class="a" d="M-84 180H-136"/>
+</g>
+  <text x="-14" y="135" text-anchor="end"><tspan class="id">MCU</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+  <text class="pin" x="-10" y="171" text-anchor="end">D5</text>
+</g>
+<g id="U1"><title>U1</title>
+  <g id="U1.EN"><title>U1.EN</title>
+  <path class="w" d="M270 180H328"/>
+  <path class="s" d="M328 165V195L354 180Z"/>
+  <path class="a" d="M354 180H432.2"/>
+</g>
+  <g id="U1.VOUT"><title>U1.VOUT</title>
+  <path class="w" d="M270 420H324"/>
+  <path class="s" d="M324 420L354 405M358 420H432.2"/>
+  <circle class="si" cx="324" cy="420" r="2.4"/>
+</g>
+  <text x="284" y="135" text-anchor="start"><tspan class="id">U1</tspan><tspan class="v" dx="6">RT9080-33GJ5</tspan></text>
+  <text class="pin" x="280" y="171" text-anchor="start">EN</text>
+  <text class="pin" x="280" y="305" text-anchor="start">VIN</text>
+  <text class="pin" x="280" y="411" text-anchor="start">VOUT</text>
+</g>
+<g id="net-EN"><title>EN</title>
+  <path class="w" d="M0 180H270"/>
+  <path class="w" d="M80 180V195"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M80 255V270"/>
+  <path class="w" d="M0 375V390"/>
+  <path class="w" d="M0 495V510"/>
+  <path class="w" d="M110 495V510"/>
+</g>
+<g id="net-VB"><title>VB</title>
+  <path class="w" d="M0 300H270"/>
+  <path class="w" d="M0 300V315"/>
+</g>
+<g id="net-VOUT"><title>VOUT</title>
+  <path class="w" d="M0 420H270"/>
+  <path class="w" d="M0 420V435"/>
+  <path class="w" d="M110 420V435"/>
+</g>
+<path class="s" d="M69 270H91M73 275H87M77 280H83"/>
+<path class="s" d="M-11 390H11M-7 395H7M-3 400H3"/>
+<path class="s" d="M-11 510H11M-7 515H7M-3 520H3"/>
+<path class="s" d="M99 510H121M103 515H117M107 520H113"/>
+<g id="R1"><title>R1</title>
+  <g transform="translate(80 225)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="100" y="221" text-anchor="start">R1</text>
+  <text class="v" x="100" y="240" text-anchor="start">100 kΩ</text>
+  <text class="n" x="100" y="259" text-anchor="start">始めはオフ</text>
+</g>
+<g id="BAT1"><title>BAT1</title>
+  <g transform="translate(0 345)"><path class="w" d="M0 -30V-4M0 4V30"/><path class="s" d="M-14 -4H14M5 -11H12M8.5 -14.5V-7.5"/><path class="si" d="M-7 2.5H7V6H-7Z"/></g>
+  <text class="id" x="20" y="341" text-anchor="start">BAT1</text>
+  <text class="v" x="20" y="360" text-anchor="start">3.7 V 200 mΩ</text>
+  <text class="n" x="20" y="379" text-anchor="start">電池</text>
+</g>
+<g id="C1"><title>C1</title>
+  <g transform="translate(0 465)"><path class="w" d="M0 -30V-4M0 4V30"/><path class="s" d="M-14 -4H14M-14 4H14"/></g>
+  <text class="id" x="24" y="461" text-anchor="start">C1</text>
+  <text class="v" x="24" y="480" text-anchor="start">1 µF</text>
+</g>
+<g id="LOAD1"><title>LOAD1</title>
+  <g transform="translate(110 465)"><path class="w" d="M0 -30V-16M0 16V30"/><path class="s load" d="M-25 -16H25V16H-25Z"/></g>
+  <text class="n" x="110" y="469.5" text-anchor="middle">負荷</text>
+  <text class="id" x="142" y="461" text-anchor="start">LOAD1</text>
+  <text class="v" x="142" y="480" text-anchor="start">80 mA (3.3 V)</text>
+  <text class="n" x="142" y="499" text-anchor="start">無線モジュール</text>
+</g>
+<circle class="dot" cx="80" cy="180" r="3.6"/>
+<circle class="dot" cx="110" cy="420" r="3.6"/>
+<text class="net" x="175" y="171" text-anchor="middle">EN</text>
+<text class="net" x="135" y="291" text-anchor="middle">VB</text>
+<text class="net" x="55" y="411" text-anchor="middle">VOUT</text>
+</svg>

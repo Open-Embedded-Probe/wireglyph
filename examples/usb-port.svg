@@ -7,14 +7,14 @@
 <linearGradient id="U1-fill" gradientUnits="userSpaceOnUse" x1="640" y1="0" x2="550" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="U1-line" gradientUnits="userSpaceOnUse" x1="640" y1="0" x2="550" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M640 110H478A8 8 0 0 0 470 118V682A8 8 0 0 0 478 690H640" fill="url(#U1-fill)" stroke="url(#U1-line)" stroke-width="1.5"/>
 <g id="HUB"><title>HUB</title>
   <g id="HUB.OVCUR#"><title>HUB.OVCUR#</title>
-  <path class="w" d="M0 180H-65"/>
-  <path class="s" d="M-65 165V195L-91 180Z"/>
-  <path class="a" d="M-91 180H-136"/>
+  <path class="w" d="M0 180H-70"/>
+  <path class="s" d="M-70 165V195L-96 180Z"/>
+  <path class="a" d="M-96 180H-136"/>
 </g>
   <g id="HUB.PWREN#"><title>HUB.PWREN#</title>
-  <path class="w" d="M0 330H-65"/>
-  <path class="s" d="M-91 315V345L-65 330Z"/>
-  <path class="a" d="M-91 330H-136"/>
+  <path class="w" d="M0 330H-70"/>
+  <path class="s" d="M-96 315V345L-70 330Z"/>
+  <path class="a" d="M-96 330H-136"/>
 </g>
   <text x="-14" y="135" text-anchor="end"><tspan class="id">HUB</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
   <text class="pin" x="-10" y="171" text-anchor="end">OVCUR#</text>

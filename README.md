@@ -250,6 +250,25 @@ pin U1.FB   FB   input
 
 The last one, `DRC` (the collector of its driver), counts as joined to `SWC`.
 
+### Supplies turned on and off by EN
+
+`TCK106AF`, `TCK107AF` and `TCK108AF` are load switches, which turn a supply on and off. `MIC5219` and `RT9080` are regulators that can be turned off.
+
+```text
+part U1   TCK107AF
+pin U1.VIN      V33   power
+pin U1.VOUT     V3S   output
+pin U1.CONTROL  EN1   input
+part U2   RT9080-33GJ5
+pin U2.VIN      VCC   power
+pin U2.VOUT     VRF   output
+pin U2.EN       EN2   input
+```
+
+- They are on while `CONTROL` or `EN` is High, but for the `TCK108AF`, which is on while it is Low.
+- The pins of the `MIC5219` are called `IN`, `OUT` and `EN`.
+- What a regulator gives is read from its name, from the `-3.3` or `-33` in it. Where the name does not say, write it as in `part U2 3.3V RT9080`.
+
 ### Switches for the supply of USB
 
 A `CH217` turns the supply of a USB port on and off, and keeps too much from flowing.
@@ -397,6 +416,8 @@ Components are worked out with simple models, so expect differences from real on
 - An `INA219` reads the difference in steps of 10 µV up to ±320 mV, and the voltage in steps of 4 mV up to 26 V. Its errors, and the time it takes, are left out.
 - A converter IC makes a number of the voltage there is at the one moment its clock says. The time it needs to take that in, and its errors, are left out.
 - At 1 A the switch of an `MC34063` leaves about 1.05 V between a line and GND, and about 1.5 V between a supply and a line. How long it is on follows the formula in its datasheet, the capacitor at `CT` ÷ 40 µF, in seconds. Emptying that takes a sixth of the time. Its delays, and the current it uses itself, are left out.
+- `TCK106AF`, `TCK107AF` and `TCK108AF` have 63 mΩ while on, which is their value with a supply of 5 V. Some 85 µs after being turned on, their output begins to go up, and takes some 160 µs for that. Those are the times at 3.3 V; how they go with the supply is left out. Even while off, a current flows back through a diode inside where the output is higher than the input. While they are off, `TCK107AF` and `TCK108AF` put 100 Ω from the output to GND.
+- A `MIC5219` needs its input 0.1 V + 0.5 Ω × its current over its output, gives no more than 0.7 A, and takes 80 µA for itself. For an `RT9080` that is 0.52 Ω × its current, 1.1 A and 2 µA, and it puts 80 Ω from its output to GND while it is off. All of these are the typical values in the datasheets. That they stop when they are too hot is left out.
 - A `CH217` has 70 mΩ while on. It holds the current to what was set with its output at 5 V, to 60 % of that at 0 V, and evenly between. It begins to work with 2.2 V at its supply and stops under 2.0 V. A `CH213` has 160 mΩ and holds the current to 1.3 A, or to 0.25 A with its output under 0.95 V. That they stop when they are too hot, take a moment to turn on, or discharge their output once off, is left out.
 - A regulator with a name follows the typical values of its datasheet. The most a `NJU7223` gives is its absolute maximum of 0.7 A, and for an `MCP1703` it is the 0.4 A it gives into a short. That one uses more itself the more it gives (an `LP2950` about 8 mA at 100 mA), and stops when it is too hot, is left out.
 - A regulator without a name uses no current of its own and has no limit to what it gives. The LED in an optocoupler has a Vf of about 1.2 V, and how long an optocoupler takes to switch is left out.
@@ -518,6 +539,8 @@ Before a picture is given out, the connections are read back from the lines as d
 | A radio on a coin cell | [coin-cell.glyph](examples/coin-cell.glyph) | [SVG](examples/coin-cell.en.svg) |
 | From the supply going off to the stop | [regulator.glyph](examples/regulator.glyph) | [SVG](examples/regulator.en.svg) |
 | What drains a battery while the MCU sleeps | [sleep-regulator.glyph](examples/sleep-regulator.glyph) | [SVG](examples/sleep-regulator.en.svg) |
+| Turning off a regulator while it is not in use | [ldo-enable.glyph](examples/ldo-enable.glyph) | [SVG](examples/ldo-enable.en.svg) |
+| Turning a supply on slowly by EN | [load-switch.glyph](examples/load-switch.glyph) | [SVG](examples/load-switch.en.svg) |
 | Making 3.3 V from 5 V | [buck.glyph](examples/buck.glyph) | [SVG](examples/buck.en.svg) |
 | 5 V from 12 V with a DC/DC converter IC | [buck-ic.glyph](examples/buck-ic.glyph) | [SVG](examples/buck-ic.en.svg) |
 | 12 V from 5 V with a DC/DC converter IC | [boost-ic.glyph](examples/boost-ic.glyph) | [SVG](examples/boost-ic.en.svg) |

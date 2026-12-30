@@ -16,19 +16,19 @@
 </g>
 <g id="U1"><title>U1</title>
   <g id="U1.RESET"><title>U1.RESET</title>
-  <path class="w" d="M542 770H600"/>
-  <path class="s" d="M600 755V785L626 770Z"/>
-  <path class="a" d="M626 770H678"/>
+  <path class="w" d="M542 770H601"/>
+  <path class="s" d="M601 755V785L627 770Z"/>
+  <path class="a" d="M627 770H678"/>
 </g>
   <g id="U1.TRIG"><title>U1.TRIG</title>
-  <path class="w" d="M542 820H600"/>
-  <path class="s" d="M600 805V835L626 820Z"/>
-  <path class="a" d="M626 820H678"/>
+  <path class="w" d="M542 820H601"/>
+  <path class="s" d="M601 805V835L627 820Z"/>
+  <path class="a" d="M627 820H678"/>
 </g>
   <g id="U1.THRES"><title>U1.THRES</title>
-  <path class="w" d="M542 870H600"/>
-  <path class="s" d="M600 855V885L626 870Z"/>
-  <path class="a" d="M626 870H678"/>
+  <path class="w" d="M542 870H601"/>
+  <path class="s" d="M601 855V885L627 870Z"/>
+  <path class="a" d="M627 870H678"/>
 </g>
   <g id="U1.DISCH"><title>U1.DISCH</title>
   <path class="w" d="M542 920H592V946M592 978V1010"/>
@@ -38,14 +38,14 @@
   <path class="s" d="M581 1010H603M585 1015H599M589 1020H595"/>
 </g>
   <g id="U1.CONT"><title>U1.CONT</title>
-  <path class="w" d="M600 1050H542"/>
-  <path class="s" d="M600 1050L610 1037H634V1063H610Z"/>
-  <path class="a" d="M634 1050H678"/>
+  <path class="w" d="M601 1050H542"/>
+  <path class="s" d="M601 1050L611 1037H635V1063H611Z"/>
+  <path class="a" d="M635 1050H678"/>
 </g>
   <g id="U1.OUT"><title>U1.OUT</title>
-  <path class="w" d="M542 1100H600"/>
-  <path class="s" d="M626 1085V1115L600 1100Z"/>
-  <path class="a" d="M626 1100H678"/>
+  <path class="w" d="M542 1100H601"/>
+  <path class="s" d="M627 1085V1115L601 1100Z"/>
+  <path class="a" d="M627 1100H678"/>
 </g>
   <text x="556" y="725" text-anchor="start"><tspan class="id">U1</tspan><tspan class="v" dx="6">NE555 5 V</tspan></text>
   <text class="pin" x="552" y="761" text-anchor="start">RESET</text>

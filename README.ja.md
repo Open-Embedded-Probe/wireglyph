@@ -253,6 +253,25 @@ pin U1.FB   FB   input
 
 残りの `DRC`（ドライバーのコレクター）は、`SWC` につないだものとみなします。
 
+### EN で入り切りする電源
+
+`TCK106AF`、`TCK107AF`、`TCK108AF` は、電源を入り切りするロードスイッチです。`MIC5219` と `RT9080` は、入り切りできるレギュレーターです。
+
+```text
+part U1   TCK107AF
+pin U1.VIN      V33   power
+pin U1.VOUT     V3S   output
+pin U1.CONTROL  EN1   input
+part U2   RT9080-33GJ5
+pin U2.VIN      VCC   power
+pin U2.VOUT     VRF   output
+pin U2.EN       EN2   input
+```
+
+- `CONTROL` か `EN` が High の間オンになります。`TCK108AF` だけは、Low の間オンです。
+- `MIC5219` の端子の名前は `IN` `OUT` `EN` です。
+- レギュレーターが出す電圧は、型番の `-3.3` や `-33` から読みます。型番にない時は、`part U2 3.3V RT9080` のように書きます。
+
 ### USB の電源スイッチ
 
 `CH217` は、USB の差し込み口の電源を入り切りして、流れすぎを防ぐ IC です。
@@ -400,6 +419,8 @@ R6  LOAD GND  10
 - `INA219` は、差を 10 µV ずつ ±320 mV まで、電圧を 4 mV ずつ 26 V まで読みます。誤差と、測るのにかかる時間は扱いません。
 - AD 変換 IC は、クロックの決まった瞬間の電圧を、そのまま数にします。取り込みにかかる時間と誤差は扱いません。
 - `MC34063` のスイッチには、1 A を流した時、線と GND の間なら約 1.05 V、電源と線の間なら約 1.5 V が残ります。オンの長さは、データシートの式（`CT` のコンデンサー ÷ 40 µF 秒）に合わせました。放電は、その 6 分の 1 の時間です。切り替わりの遅れと、IC 自身が使う電流は扱いません。
+- `TCK106AF`、`TCK107AF`、`TCK108AF` は、オンの時 63 mΩ（電源が 5 V の時の値）です。オンにしてから約 85 µs 待ち、約 160 µs かけて電圧を上げます（3.3 V の時の値）。電源の電圧による違いは扱いません。オフの時も、出力の方が高ければ、中のダイオードを通って入力へ流れます。`TCK107AF` と `TCK108AF` は、オフの間、出力を 100 Ω で GND へつなぎます。
+- `MIC5219` は、入力が出力より 0.1 V + 0.5 Ω × 電流だけ高い必要があり、流せるのは 0.7 A まで、自分で使うのは 80 µA です。`RT9080` は 0.52 Ω × 電流、1.1 A まで、2 µA で、オフの間は出力を 80 Ω で GND へつなぎます。どれも、データシートの代表値に合わせました。熱で止まる働きは扱いません。
 - `CH217` はオンの時 70 mΩ です。抑える電流は、出力が 5 V なら決めた値、0 V ならその 60 % とし、間はまっすぐ結びます。電源が 2.2 V に届くまでは働かず、2.0 V を下回ると切れます。`CH213` は 160 mΩ で、1.3 A までに抑えます（出力が 0.95 V より低ければ 0.25 A）。どちらも、熱で止まる働き、オンになる時の遅れ、切れた後に出力を放電する働きは扱いません。
 - 型番を書いたレギュレーターは、データシートの代表値に合わせます。`NJU7223` の流せる電流は、最大定格の 0.7 A です。`MCP1703` は、出力をショートした時の 0.4 A です。電流が増えた時に自分で使う電流も増えること（`LP2950` は 100 mA で約 8 mA）と、熱で止まる働きは扱いません。
 - 型番のないレギュレーターが自分で使う電流はなく、出せる電流に限りはありません。フォトカプラの LED の Vf は約 1.2 V で、切り替わりの遅れは扱いません。
@@ -521,6 +542,8 @@ R6  LOAD GND  10
 | コイン電池で無線を使う | [coin-cell.glyph](examples/coin-cell.glyph) | [SVG](examples/coin-cell.svg) |
 | 電源が切れてから止まるまで | [regulator.glyph](examples/regulator.glyph) | [SVG](examples/regulator.svg) |
 | 眠っている間の電池は、レギュレーターが減らす | [sleep-regulator.glyph](examples/sleep-regulator.glyph) | [SVG](examples/sleep-regulator.svg) |
+| 使わない時はレギュレーターごと切る | [ldo-enable.glyph](examples/ldo-enable.glyph) | [SVG](examples/ldo-enable.svg) |
+| EN で電源をゆっくり入れる | [load-switch.glyph](examples/load-switch.glyph) | [SVG](examples/load-switch.svg) |
 | 5 V から 3.3 V を作る | [buck.glyph](examples/buck.glyph) | [SVG](examples/buck.svg) |
 | DC/DC コンバーターの IC で 12 V から 5 V を作る | [buck-ic.glyph](examples/buck-ic.glyph) | [SVG](examples/buck-ic.svg) |
 | DC/DC コンバーターの IC で 5 V から 12 V を作る | [boost-ic.glyph](examples/boost-ic.glyph) | [SVG](examples/boost-ic.svg) |

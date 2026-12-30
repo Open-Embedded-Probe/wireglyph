@@ -105,6 +105,8 @@
   "regulatorOf": "un {0} consomme {1}, il lui faut à l’entrée {2} de plus qu’à la sortie à 100 mA, et il laisse passer au plus {3} ; l’arrêt dû à la chaleur est omis",
   "switcher": "{0} ferme son interrupteur quand FB est sous {1} pendant la charge de CT, et l’ouvre quand CT commence à se décharger ; plus tôt si IPK est {2} sous VCC ; il reste {3} sur l’interrupteur à 1 A",
   "ports": "les broches GPA et GPB de {0} sont toutes des entrées au départ, avec les pull-ups internes ({1}) coupés tant qu’ils ne sont pas activés ; les interruptions ne sont pas traitées",
+  "feed": "{0} a {1} quand il est passant ; sa sortie commence à monter environ {2} après la mise en marche et met environ {3} ; même coupé, le courant revient si la sortie est plus haute que l’entrée ; il ne limite pas le courant",
+  "empties": "{0}, une fois coupé, relie sa sortie à GND par {1}",
   "coupler": "Vf de la LED d’un optocoupleur est d’environ {0}, et son transistor laisse passer au plus le CTR fois le courant de celle-ci",
   "schottky": "Vf d’une diode Schottky est d’environ 0,3 V",
   "source": "une source de courant le fournit jusqu’à {0} V",

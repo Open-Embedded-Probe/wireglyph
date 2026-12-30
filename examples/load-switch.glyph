@@ -1,0 +1,39 @@
+title EN で電源をゆっくり入れる
+power V33 3.3
+C1     VOUT GND  4.7u
+LOAD1  VOUT GND  50mA 3.3V  "センサーなど"
+part MCU  3.3V
+part U1   TCK107AF
+pin MCU.D5      EN    output
+pin U1.CONTROL  EN    input
+pin U1.VIN      V33   power
+pin U1.VOUT     VOUT  output
+
+@drive
+  time 5m
+  MCU.D5 on 0.5m..3m
+
+@show
+  slider C1 1u..47u
+  wave EN VOUT U1.VOUT
+  zoom 0.4m..1m "オンにした所"
+  zoom 2.8m..5m "オフにした所"
+  at 0.65m "オンにした所"
+  measure current U1.VOUT max 1
+  note "ロードスイッチは、MCU の信号 1 本で、ほかの部品の電源を入り切りする IC です。使わない間のセンサーや無線の部品を、電源ごと切れます。端子の名前は CONTROL のほかに、EN や ON もあります。"
+  note "TCK107AF は、オンにしてもすぐには電圧を上げず、約 0.16 ms かけて上げます。C1 をためる電流は、容量 × 電圧 ÷ 時間なので、4.7 µF でも約 0.1 A です。MOSFET 1 つで急に入れると、これが何 A にもなり、V33 が下がって MCU がリセットすることがあります。"
+  note "C1 を増やすと、オンにした時の電流が増えます。47 µF では、流せる 1 A を超えます。"
+  note "オフにすると、中の 100 Ω が C1 を空にします。電圧が半端に残ると、次に入れた時に、つないだ部品が正しく始まらないことがあるためです。"
+
+@style
+  lang ja
+
+@text en
+  title Turning a supply on slowly by EN
+  LOAD1 "a sensor or so"
+  zoom "turned on"
+  zoom "turned off"
+  note "A load switch is an IC that turns the supply of other parts on and off by one signal from the MCU. A sensor or a radio that is not in use can be cut off altogether. The pin is called CONTROL here, and EN or ON on others."
+  note "Turned on, the TCK107AF does not give the whole voltage at once, but takes some 0.16 ms for it. What fills C1 is its capacitance × the voltage ÷ that time: a mere 0.1 A or so for 4.7 µF. A MOSFET alone, turned on fast, would make that many amperes. V33 might drop, and the MCU reset."
+  note "The more C1 has, the more current flows as it is turned on. With 47 µF it goes over the 1 A that the switch can carry."
+  note "Turned off, 100 Ω inside empty C1. With some voltage left there, the parts behind it may not start right the next time."

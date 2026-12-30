@@ -321,7 +321,7 @@ function placeWith(doc: Doc, diagnostics: Diagnostic[], live: boolean, cuts: Cut
     /** The longest it shows. */
     const number = (p: Pin) => (p.sets ? "888.8 mA" : p.reads ? (p.reads.from === undefined ? "88.888 V" : "-888.88 mV") : String(2 ** (p.bits ?? 1) - 1));
     const said = (p: Pin) => (p.kind === "input" ? saidOf(doc.parts.get(p.part)?.type, p.name, doc.pins.some((q) => q.part === p.part && q.name === "CONT"))?.[1] : undefined) ?? "High";
-    const inset = Math.ceil(Math.max(0, ...pins.map(({ pin: p }) => (p.kind === "power" || p.kind === "open-drain" ? 0 : textWidth(p.name, "pin") - 45))));
+    const inset = Math.ceil(Math.max(0, ...pins.map(({ pin: p }) => (p.kind === "power" || p.kind === "open-drain" ? 0 : textWidth(p.name, "pin") - 40))));
     const inner = (p: Pin) => (p.kind === "power" ? 20 + textWidth(p.name, "pin") : p.kind === "open-drain" ? 77 : p.kind === "analog" ? 92 + inset + (live ? 12 + textWidth(number(p), "state") : 0) : 84 + inset + (live && (p.note || said(p) !== "High") ? 12 + Math.max(28, textWidth(said(p), "state")) : 0)), part = pins[0]!.pin.part;
     const about = doc.parts.get(part), supply = [about?.type ?? "", about?.volts ? showValue(about.volts, "V") : ""].filter(Boolean).join(" "), rated = about && showLimits(about.max) ? L("ratedPins", showLimits(about.max)) : "";
     const width = Math.max(170, textWidth(part, "id") + (supply ? 6 + textWidth(supply, "v") : 0) + 60, textWidth(rated, "n") + 50, ...pins.map(({ pin: p }) => inner(p) + textWidth(p.note, "n") + 30));

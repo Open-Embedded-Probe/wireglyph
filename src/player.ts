@@ -1,7 +1,7 @@
 // The page that moves: its sliders, and drawing again what they change. Runs in the browser.
-import { layout } from "./layout.ts";
+import { layout, textWidth } from "./layout.ts";
 import { alertsOf, assumedOf, axisOf, joinedOf, momentOf, nice, readersOf, resultsOf, startOf, STRIP, stripOf, timeAt, timeText, wavesOf, windowOf, type Window } from "./moving.ts";
-import { parse, slidOf } from "./parse.ts";
+import { parse, slidOf, type Element as Part } from "./parse.ts";
 import { frame, picture, type RenderOptions, symbolsOf, type Symbols } from "./render.ts";
 import { endOf, isSteady, simulate, sweep, type Run } from "./sim.ts";
 import { isEven, scaleOf, showOf, showTurn } from "./value.ts";
@@ -41,6 +41,7 @@ function show(lang: Lang, kept?: Kept): Shown {
     input.value = String(start);
     return { e, refs: s.refs, steps, scale: scaleOf(e, steps[0]!, steps.at(-1)!), start, input, out: el("output"), value: () => steps[Number(input.value)]! };
   });
+  const sayOf = (e: Part, v: number) => (e.kind === "VR" || e.wave || e.beta ? showTurn : showOf)(e, v);
   const toggles = doc.show.toggles.map((t) => ({ ref: t.ref, input: el("input", { type: "checkbox", checked: true }) }));
   const now = range(1000), nowOut = el("output"), when = el("p", { className: "when" }), alerts = el("div", { className: "alerts", role: "status" }), note = el("div", { className: "note" }), table = el("tbody");
   // The page opens with the whole of the time. What part of it is seen is chosen right over the waves: one that has a
@@ -85,6 +86,8 @@ function show(lang: Lang, kept?: Kept): Shown {
   const reset = el("button", { type: "button" }, L("reset")), grid = el("div", { className: "ctl" });
   const line = (name: string, input: HTMLInputElement, out: HTMLElement) => { input.setAttribute("aria-label", name); grid.append(el("span", {}, name), input, out); };
   if (!steady) line(L("time"), now, nowOut);
+  // room for the longest of its values from the start, or the sliders would change their length as they are moved
+  for (const s of sliders) s.out.style.minWidth = `${(Math.max(...s.steps.map((v) => textWidth(sayOf(s.e, v), "v"))) / 15).toFixed(1)}em`;
   for (const s of sliders) line(s.refs.join(", ") + (s.e.note ? ` ${s.e.note}` : ""), s.input, s.out);
   controls.replaceChildren(when, grid, alerts, el("div", { className: "row" }, ...(doc.elements.some((e) => !["C", "L", "LOAD", "F", "MOT", "X", "FB"].includes(e.kind) && e.form !== "battery") ? [el("label", {}, L("symbol") + " ", shape)] : []), el("label", {}, L("style") + " ", themes), ...toggles.map((t) => el("label", {}, t.input, " " + L("fit", t.ref))), ...(sliders.length || toggles.length ? [reset] : []), ...(langs.length > 1 ? [el("label", {}, L("language") + " ", tongue)] : [])), el("table", {}, table), note);
 
@@ -160,7 +163,7 @@ function show(lang: Lang, kept?: Kept): Shown {
     wave.innerHTML = `<svg width="${W}" height="${height}" viewBox="0 0 ${W} ${height}" role="img">${inner}</svg>`;
   }
   function change(): void {
-    for (const s of sliders) s.out.value = (s.e.kind === "VR" || s.e.wave || s.e.beta ? showTurn : showOf)(s.e, s.value());
+    for (const s of sliders) s.out.value = sayOf(s.e, s.value());
     const same = sliders.every((s) => Number(s.input.value) === s.start) && !gone().size;
     try { run = same && first ? first : simulate(doc, values(), gone()); } catch (e) { wave.textContent = L("failed") + (e as Error).message; table.replaceChildren(); return; }
     first ??= run;

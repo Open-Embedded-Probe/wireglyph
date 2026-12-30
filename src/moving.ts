@@ -402,9 +402,11 @@ export function stripOf(doc: Doc, run: Run, t: number, { a, b }: Window, W: numb
   const lines = nets.map((n) => { const v = run.v.get(n)!, [lo, hi] = minmax([0, run.highs.get(n) ?? run.vdd, ...v]); return run.t.map((s, k): [number, number] => [X(s), low - ((low - top) * (v[k]! - lo)) / (hi - lo)]); });
   const line = lines.map((p) => ({ p, n: turnsOf(p) })).reduce<{ p: [number, number][]; n: number } | null>((m, q) => (m && m.n <= q.n ? m : q), null);
   const width = line && Math.max(0.5, Math.min(1.5, (X1 - X0) / Math.max(1, line.n) / 3));
+  // the part that is seen is marked wide enough to be found, however short it is
+  const marked = Math.max(10, X(b) - X(a)), from = Math.max(X0, Math.min(X1 - marked, (X(a) + X(b) - marked) / 2));
   return `<rect class="whole" x="${X0}" y="2" width="${X1 - X0}" height="${STRIP - 8}" rx="4"/><text class="tick" x="${X0 - 6}" y="${STRIP / 2 + 2}" text-anchor="end">${esc(L("all"))}</text>`
     + (line ? `<path class="trace" style="stroke-width:${width!.toFixed(1)}" d="M${line.p.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join("L")}"/>` : "")
-    + `<rect class="seen" x="${X(a).toFixed(1)}" y="2" width="${Math.max(3, X(b) - X(a)).toFixed(1)}" height="${STRIP - 8}" rx="4"/><path class="now" d="M${X(t).toFixed(1)} 2V${STRIP - 6}"/>`;
+    + `<rect class="seen" x="${from.toFixed(1)}" y="2" width="${marked.toFixed(1)}" height="${STRIP - 8}" rx="4"/><path class="now" d="M${X(t).toFixed(1)} 2V${STRIP - 6}"/>`;
 }
 
 /** What was measured: what it is, how much, and whether it holds. */

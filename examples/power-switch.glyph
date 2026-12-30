@@ -16,7 +16,7 @@ pin MCU.EN  GATE  open-drain "オンの指示"
   slider C1 10n..10u
   slider LOAD1 1m..100m
   wave GATE VSENS LOAD1
-  zoom 199u..203u "オンにした所"
+  zoom 190u..230u "オンにした所"
   zoom 580u..800u "オフにした所"
   at 400u
   measure high VSENS min 3.2

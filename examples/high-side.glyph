@@ -19,7 +19,7 @@ pin MCU.OUT  OUT  output
   slider R3 1k..100k
   slider R1 1k..1M
   wave GATE LOAD LOAD1
-  zoom 19.5u..21u "オンにした所"
+  zoom 18u..24u "オンにした所"
   zoom 95u..150u "オフにした所"
   at 60u
   measure current LOAD1 min 450m

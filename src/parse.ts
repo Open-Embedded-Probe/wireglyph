@@ -1,5 +1,6 @@
 import type { Block } from "./blocks.ts";
 import { THEMES, type Theme } from "./theme.ts";
+import { logicOf, NUMBERS } from "./logic.ts";
 import { LIT, LUX, parseValue, UNIT } from "./value.ts";
 import { langOf, LANGS, placesIn, WORDS, type Key, type Lang, type Words as Fixed } from "./words.ts";
 
@@ -21,7 +22,7 @@ export type Limits = { A?: number; V?: number; W?: number };
 /** The same for a pin, whose current may have two limits: out of it while High, and into it while Low. */
 export type PinLimits = Limits & { high?: number; low?: number };
 /** A part with pins: its supply, and the most that each of its pins can stand. */
-export type Part = { volts: number | null; max: PinLimits; line: number };
+export type Part = { volts: number | null; max: PinLimits; /** The logic IC it is, such as 74HC595: its outputs go by its inputs. */ logic?: string; line: number };
 /** What a source gives as time goes on: a sine wave `top` over and under its `middle`, or one of another shape. `duty`: for what share of the time a square one is at its top. */
 export type Wave = { middle: number; top: number; hz: number; shape?: "square" | "triangle"; duty?: number };
 /** `form`: a kind of its kind, which looks different or behaves so: a Schottky diode, a capacitor with a + end, a battery. `turn`: "Hz" where a slider changes how often a wave goes round, not how high, "%" where it changes the `duty` of a square one, "s" where it changes when a pin goes on. `by`: the coil that moves this contact and from what current on, or the net that does, as in an analog switch, and from what voltage on. `start`: about how long a motor takes to come up to speed. `beta`: how steeply a thermistor goes with the temperature, in K. */
@@ -212,10 +213,11 @@ export function parse(source: string, lang?: Lang): Doc {
       const name = net(w[1]);
       if (name && !doc.ports.has(name)) doc.ports.set(name, line);
     } else if (head === "part") {
-      const cut = w.indexOf("max"), own = w.slice(2, cut < 0 ? undefined : cut), max = cut < 0 ? {} : pinLimits(w.slice(cut + 1)), volts = own[0] === undefined ? null : parseValue(own[0], "V");
+      const cut = w.indexOf("max"), words = w.slice(2, cut < 0 ? undefined : cut), logic = words.find((t) => /^(74[A-Z]*|CD)\d+$/.test(t)), own = words.filter((t) => t !== logic), max = cut < 0 ? {} : pinLimits(w.slice(cut + 1)), volts = own[0] === undefined ? null : parseValue(own[0], "V");
       if (!w[1] || w[1].includes(".") || own.length > 1 || (own.length && !volts) || !max || w.length < 3) return error("a part is PART VOLTS max VALUES, such as part MCU 3.3V max 3.6V 30mA, or max High 10mA Low 20mA");
       if (doc.parts.has(w[1])) return error(`${w[1]} is already on line ${doc.parts.get(w[1])!.line}`);
-      doc.parts.set(w[1], { volts, max, line });
+      if (logic && !logicOf(logic)) return error(`what is inside a ${logic} is not known here: there are ${NUMBERS.map((n) => (n === "4017" ? "CD4017" : `74HC${n}`)).join(", ")}`);
+      doc.parts.set(w[1], { volts, max, ...(logic && { logic }), line });
     } else if (head === "pin") {
       const m = /^([^.]+)\.([^.]+)$/.exec(w[1] ?? "");
       if (!m) return error("a pin is PART.PIN NET KIND, such as pin MCU.SDA SDA open-drain");
@@ -368,6 +370,14 @@ export function parse(source: string, lang?: Lang): Doc {
     const own = doc.pins.filter((p) => p.part === name);
     if (!own.length) doc.diagnostics.push({ line: part.line, severity: "warning", message: `${name} has no pins: passed over` });
     for (const p of own) if (p.kind !== "power") p.volts ??= part.volts;
+    const logic = logicOf(part.logic), wrong = (line: number, message: string) => { doc.diagnostics.push({ line, severity: "error", message }); };
+    if (!logic || !own.length) continue;
+    for (const p of own) if (p.kind !== "power") {
+      const kind = logic.inputs.includes(p.name) ? "input" : logic.outputs.includes(p.name) ? "output" : null;
+      if (!kind) wrong(p.line, `a ${part.logic} has no ${p.name}: it has ${[...logic.inputs, ...logic.outputs].join(", ")}`); else if (p.kind !== kind) wrong(p.line, `${p.name} of a ${part.logic} is an ${kind}`);
+    }
+    const left = logic.inputs.filter((n) => !Object.hasOwn(logic.idle, n) && !own.some((p) => p.name === n));
+    if (left.length) wrong(part.line, `${name} needs its ${left.join(", ")} too: a ${part.logic} goes by ${left.length > 1 ? "those" : "that"}`);
   }
   // with a supply under ground there, an op-amp goes from that to the one over it
   const under = [...doc.power.values()].find((v) => v < 0), over = [...doc.power.values()].find((v) => v > 0);
@@ -568,6 +578,7 @@ function checkMoving(doc: Doc): void {
     if (d.bounce && !sw) return "only a switch bounces";
     const by = doc.elements.find((e) => e.ref === d.target)?.by;
     if (by) return `${d.target} is moved by ${by.of}`;
+    if (p?.kind === "output" && logicOf(doc.parts.get(p.part)?.logic)) return `${d.target} goes by the inputs of ${p.part}`;
     return sw || (p && (p.kind === "output" || p.kind === "open-drain")) || (doc.ports.has(d.target) && d.target !== GND && !doc.power.has(d.target)) ? null : `${d.target} is no switch, output pin or port`;
   });
   doc.frees = keep(doc.frees, (d) => (pin(d.target)?.kind === "output" ? null : `${d.target} is no output pin: only those are let go by free`));

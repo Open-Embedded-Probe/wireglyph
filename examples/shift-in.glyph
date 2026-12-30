@@ -1,0 +1,51 @@
+title 端子 3 本でボタンをいくつも読む
+power VDD 3.3
+R1    VDD SA   10k
+SW1   SA  GND
+R2    VDD SB   10k
+SW2   SB  GND
+R3    VDD SC   10k
+SW3   SC  GND
+R4    VDD SD   10k
+SW4   SD  GND
+part MCU  3.3V
+part SR1  3.3V 74HC165
+pin SR1.E      SA     input
+pin SR1.F      SB     input
+pin SR1.G      SC     input
+pin SR1.H      SD     input
+pin SR1.SH/LD  LOAD   input
+pin SR1.CLK    CLK    input
+pin SR1.QH     DATA   output
+pin MCU.D8     LOAD   output  "取り込み"
+pin MCU.D13    CLK    output  "クロック"
+pin MCU.D12    DATA   input
+
+@drive
+  time 10m
+  SW2 on 0..1.7m
+  SW4 on 0..10m
+  MCU.D8  on 0..1m 1.2m..10m
+  MCU.D13 on 2m..2.5m every 1m times 4
+
+@show
+  wave DATA
+  zoom 0.8m..6m "読む所"
+  at 1.5m
+  note "74HC165 は、いくつもの High と Low を同時に取り込んで、1 本の線で順に渡す IC です。74HC595 の逆の働きをします。"
+  note "D8 を一瞬 Low にすると、その時のボタンの状態をまとめて取り込みます。あとは D13 を High にするたびに、次のボタンの分が D12 に出ます。順番は H、G、F、E です。"
+  note "ここでは SW2 と SW4 を押しています。押すと Low になるので、D12 には Low、High、Low、High の順に出ます。取り込んだ後にボタンを離しても、読む値は変わりません。"
+  note "入力は A から H まで 8 つあり、ここでは 4 つだけ使っています。使わない入力は、実物では必ず GND か電源につなぎます。何もつながないと、値が決まりません。"
+
+@style
+  lang ja
+
+@text en
+  title Reading many buttons on three pins
+  MCU.D8 "load"
+  MCU.D13 "clock"
+  zoom "reading"
+  note "A 74HC165 takes in several Highs and Lows at the same moment and hands them on one after the other on a single wire: the opposite of a 74HC595."
+  note "D8 going Low for a moment takes in how all the buttons are. Then, each time D13 goes High, the next button comes out at D12. The order is H, G, F, E."
+  note "Here SW2 and SW4 are pressed. A pressed one is Low, so D12 sees Low, High, Low, High. Letting go of a button after that does not change what is read."
+  note "It has eight inputs, A to H, of which four are used here. In a real circuit those not used have to go to GND or to the supply: with nothing on them their level is undefined."

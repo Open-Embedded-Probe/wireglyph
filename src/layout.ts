@@ -318,7 +318,7 @@ function placeWith(doc: Doc, diagnostics: Diagnostic[], live: boolean, cuts: Cut
   };
   const box = (id: string, pins: { pin: Pin; y: number; via?: { x: number; y: number } }[], edge: number, dir: 1 | -1): Box => {
     const inner = (p: Pin) => (p.kind === "power" ? 20 + textWidth(p.name, "pin") : p.kind === "open-drain" ? 77 : p.bits ? 92 + (live ? 12 + textWidth(String(2 ** p.bits - 1), "state") : 0) : 84 + (live && p.note ? 40 : 0)), part = pins[0]!.pin.part;
-    const about = doc.parts.get(part), supply = about?.volts ? showValue(about.volts, "V") : "", rated = about && showLimits(about.max) ? L("ratedPins", showLimits(about.max)) : "";
+    const about = doc.parts.get(part), supply = [about?.logic ?? "", about?.volts ? showValue(about.volts, "V") : ""].filter(Boolean).join(" "), rated = about && showLimits(about.max) ? L("ratedPins", showLimits(about.max)) : "";
     const width = Math.max(170, textWidth(part, "id") + (supply ? 6 + textWidth(supply, "v") : 0) + 60, textWidth(rated, "n") + 50, ...pins.map(({ pin: p }) => inner(p) + textWidth(p.note, "n") + 30));
     const inward = dir < 0 ? "end" : "start", outward = dir < 0 ? "start" : "end", top = pins[0]!.y - PAD, end = pins.at(-1)!;
     const labels: Label[] = [{ cls: "id", x: edge + dir * 14, y: top + 25, text: part, anchor: inward, ...(supply && { after: { cls: "v", text: supply } }) }];

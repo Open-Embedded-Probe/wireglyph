@@ -138,6 +138,27 @@ The voltage of a `part` sets the High of its `output` pins and the levels its Hi
 
 An `input`, an `analog` or a `power` pin can be directly on a supply or GND, as in `pin SENSOR.AD0 GND input` or `pin SENSOR.VDD VDD power`.
 
+### Logic ICs
+
+With the name of one of these on its `part` line, what is inside a part is worked out too: its `output` pins go by the High and Low at its `input` pins.
+
+```text
+part SR1  3.3V 74HC595
+pin SR1.SER    DATA   input
+pin SR1.SRCLK  CLK    input
+pin SR1.RCLK   LATCH  input
+pin SR1.QA     QA     output
+```
+
+| Name | What it does | Inputs | Outputs |
+|---|---|---|---|
+| `74HC595` | Takes in bits one after the other and shows them all at once | `SER` `SRCLK` `RCLK` (`OE` `SRCLR`) | `QA` to `QH`, `QH'` |
+| `74HC165` | Takes in bits all at once and hands them on one after the other | `SH/LD` `CLK` (`INH` `SER` `A` to `H`) | `QH` `QH'` |
+| `74HC138` | Makes one of eight Low, by three bits | `A` `B` `C` (`G1` `G2A` `G2B`) | `Y0` to `Y7` |
+| `CD4017` | Makes one of ten High, the next with each clock | `CLK` (`INH` `CLR`) | `Q0` to `Q9`, `CO` |
+
+The pins in brackets can be left out: `SRCLR` and `G1` then count as High, the others as Low. So can outputs that are not used. Other letters in the middle, as in `74HCT595`, make no difference.
+
 ### Maximum ratings
 
 A `max` on a part is shown in the drawing. In a circuit that moves, the part gets a red mark from the moment it goes over, and a sentence says what is over and by how much. `part MCU 3.3V max 3.6V 30mA` gives the most voltage and current for each of its pins. Where the current out of a pin (High) and into it (Low) have different limits, write `max High 10mA Low 20mA`.
@@ -247,6 +268,7 @@ Components are worked out with simple models, so expect differences from real on
 - An op-amp amplifies the difference of its inputs up to 100,000 times. The higher the frequency, the less it does, and at 1 MHz it no longer amplifies. Its output has 10 Ω and goes all the way to its supply if no `out` is given. Its inputs draw no current. Offset voltage and a limit to the output current are left out. An amplifier with a fixed gain (`AMP1`) follows up to 1 MHz, and works with inputs above its supply.
 - A logic gate goes over at half its supply. With `schmitt` it does so at 60 % on the way up and at 35 % on the way down. Its output has 50 Ω.
 - The output of a flip-flop is Low at first. In a real one nothing is certain just after the supply comes on. Its clock is High over half the supply. A 555 timer goes all the way to its supply, as a CMOS one does, and pulls `DIS` down with 10 Ω. The outputs of both have 50 Ω, and their delays are left out.
+- An input of a logic IC is High over half its supply. All it remembers is Low at first. Its outputs have 50 Ω. Its delays, and what supply it can take, are left out.
 - A regulator uses no current of its own and has no limit to what it gives. The LED in an optocoupler has a Vf of about 1.2 V, and how long an optocoupler takes to switch is left out.
 - A transformer has no losses, and its two coils are perfectly coupled. It passes no direct current. Its core does not saturate, so the current in a coil can grow without end.
 - A MOSFET begins to carry a little current just before its threshold, within about 0.1 V.
@@ -319,6 +341,8 @@ Before a picture is given out, the connections are read back from the lines as d
 | SPI | [spi.glyph](examples/spi.glyph) | [SVG](examples/spi.en.svg) |
 | Two parts on one SPI bus | [spi-two.glyph](examples/spi-two.glyph) | [SVG](examples/spi-two.en.svg) |
 | Calming the ringing of a fast signal | [damping.glyph](examples/damping.glyph) | [SVG](examples/damping.en.svg) |
+| Lighting many LEDs from three pins | [shift-out.glyph](examples/shift-out.glyph) | [SVG](examples/shift-out.en.svg) |
+| Reading many buttons on three pins | [shift-in.glyph](examples/shift-in.glyph) | [SVG](examples/shift-in.en.svg) |
 | Joining 3.3 V and 5 V I2C | [i2c-shift.glyph](examples/i2c-shift.glyph) | [SVG](examples/i2c-shift.en.svg) |
 | 5 V signal into 3.3 V | [level-down.glyph](examples/level-down.glyph) | [SVG](examples/level-down.en.svg) |
 | Protecting a pin from a high voltage | [zener.glyph](examples/zener.glyph) | [SVG](examples/zener.en.svg) |

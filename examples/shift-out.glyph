@@ -1,0 +1,55 @@
+title 端子 3 本で LED をいくつも光らせる
+R1    QA A1   470
+LED1  A1 GND  2V
+R2    QB A2   470
+LED2  A2 GND  2V
+R3    QC A3   470
+LED3  A3 GND  2V
+R4    QD A4   470
+LED4  A4 GND  2V
+part MCU  3.3V
+part SR1  3.3V 74HC595  max 35mA
+pin MCU.D11    DATA   output  "データ"
+pin MCU.D13    CLK    output  "クロック"
+pin MCU.D10    LATCH  output  "ラッチ"
+pin SR1.SER    DATA   input
+pin SR1.SRCLK  CLK    input
+pin SR1.RCLK   LATCH  input
+pin SR1.QA     QA     output
+pin SR1.QB     QB     output
+pin SR1.QC     QC     output
+pin SR1.QD     QD     output
+
+@drive
+  time 24m
+  MCU.D11 on 1m..3m 5m..9m 15m..17m
+  MCU.D13 on 2m..2.5m every 2m times 4
+  MCU.D13 on 12m..12.5m every 2m times 4
+  MCU.D10 on 10m..10.5m 20m..20.5m
+
+@show
+  slider R1 R2 R3 R4 220..2k
+  wave QA QB QC QD
+  zoom 0..11m "1 回目"
+  zoom 11m..21m "2 回目"
+  at 11m
+  measure current SR1.QA max 35m
+  note "74HC595 は、1 本の線で順に受け取ったデータを、まとめて出す IC です。クロックが上がるたびに、D11 の High か Low を 1 つ取り込み、前に取り込んだ分を A から B、B から C へと 1 つずつ送ります。"
+  note "取り込んでいる間、LED は変わりません。4 つ送り終えて D10 を High にすると、そこで初めて、いっせいに切り替わります。この線をラッチと呼びます。1 回目は 1、0、1、1 の順に送るので、最初に送った 1 は、いちばん遠い QD に出ます。"
+  note "出力は QA から QH まで 8 つあり、ここでは 4 つだけ使っています。QH' を次の 74HC595 の SER につなぐと、マイコンの端子は 3 本のまま、16 個、24 個と増やせます。"
+  note "R1 から R4 は LED の電流を決めます。1 つの出力は 35 mA まで耐えますが、IC 全体では 70 mA までなので、8 個を同時に光らせる時は 1 個 8 mA ほどまでにします。"
+
+@style
+  lang ja
+
+@text en
+  title Lighting many LEDs from three pins
+  MCU.D11 "data"
+  MCU.D13 "clock"
+  MCU.D10 "latch"
+  zoom "first time"
+  zoom "second time"
+  note "A 74HC595 takes in data one after the other on a single wire and gives them out all at once. Each time the clock goes up it takes in one High or Low from D11 and passes on what it had before: from A to B, from B to C."
+  note "While it takes them in, the LEDs stay as they are. Only when all four are sent and D10 goes High do they change, all together. That line is called the latch. The first time 1, 0, 1, 1 are sent in this order, so the 1 sent first comes out furthest away, at QD."
+  note "It has eight outputs, QA to QH, of which four are used here. With QH' led to the SER of the next 74HC595 there are 16 of them or 24, still from three pins of the MCU."
+  note "R1 to R4 set the current of the LEDs. One output stands 35 mA, but all of the IC only 70 mA: with eight LEDs lit at once, about 8 mA for each is the most."

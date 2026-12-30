@@ -16,7 +16,7 @@ const VT = 0.02585, CELSIUS = VT / 8.617333262e-5 - 273.15; // the temperature t
 type Netlist = { lines: string[]; asked: [name: string, vector: string, isNet: boolean][] };
 
 /** The same circuit with the same models. Outputs and switches take a ten-millionth of the time to change; gently, a hundred-thousandth, with coarser limits and no breakdown. */
-function netlist(doc: Doc, values: Map<string, number>, out: Set<string>, gently: boolean): Netlist {
+function netlist(doc: Doc, values: Map<string, number>, out: Set<string>, gently: boolean, held = false): Netlist {
   doc = { ...doc, drives: drivesAt(doc, values) };
   const end = endOf(doc), vdd = vddOf(doc), lines: string[] = [], models: string[] = [], asked: Netlist["asked"] = [];
   const nets = [...new Set([...doc.elements.flatMap((e) => e.nets), ...doc.pins.map((p) => p.net), ...doc.ports.keys()])].filter((n) => n !== GND);
@@ -142,7 +142,7 @@ function netlist(doc: Doc, values: Map<string, number>, out: Set<string>, gently
     if (p.kind === "open-drain") { lines.push(`V${k} o${k} 0 ${source(pinId(p), 1)}`, `S${k} ${N(p.net)} 0 o${k} 0 SW${k}`); models.push(`.model SW${k} SW(VT=0.5 VH=0 RON=${ohms} ROFF=1e12)`); }
   });
   models.push(".model DB D(IS=1e-12 N=1)");
-  const how = `.options temp=${CELSIUS} tnom=${CELSIUS} reltol=1e-5 ${gently ? "abstol=1e-9 vntol=1e-6" : "abstol=1e-13 vntol=1e-8"} gmin=1e-13 method=gear`;
+  const how = `.options temp=${CELSIUS} tnom=${CELSIUS} reltol=1e-5 ${gently ? `abstol=1e-9 vntol=1e-6${held ? " cshunt=1e-12" : ""}` : "abstol=1e-13 vntol=1e-8"} gmin=1e-13 method=gear`;
   return { lines: ["compare", ...lines, ...models, how, `.tran ${end / 4000} ${end} 0 ${end / (doc.elements.some((e) => e.kind === "TMR") ? 100_000 : 4000)}`], asked: [...nets.map((n): Netlist["asked"][number] => [n, `v(${N(n)})`, true]), ...asked] };
 }
 
@@ -160,15 +160,22 @@ function apart(own: Run, a: number[], other: Run, b: number[], floor: number): n
   return worst;
 }
 
+/** The logic ICs in it taken for pins that go as they went in the own run: what is compared is all around them. */
+function driven(doc: Doc, values: Map<string, number>, out: Set<string>): Doc {
+  const pins = doc.pins.filter((p) => p.kind === "output" && doc.parts.get(p.part)?.logic).map(pinId);
+  if (!pins.length) return doc;
+  const run = simulate(doc, values, out), as = (all: Run["drives"]) => pins.map((target) => { const e = all.get(target)!; return { target, on: e.flatMap(([t, on], k): [number, number][] => (on ? [[t, e[k + 1]?.[0] ?? run.end * 2]] : [])), bounce: false, line: 0 }; }).filter((d) => d.on.length);
+  return { ...doc, time: endOf(doc), parts: new Map([...doc.parts].map(([n, { logic, ...p }]) => [n, p])), drives: [...doc.drives, ...as(run.drives)], frees: [...doc.frees, ...as(run.frees)] };
+}
 type Case = { name: string; source: string; values: Map<string, number>; out: Set<string> };
 const folder = mkdtempSync(join(tmpdir(), "wireglyph-")), run = promisify(execFile);
 // where a coil is cut off ngspice may find no way on: then with a little capacitance on every net, for both; at last gently, where nothing comes near the breakdown that is left out
-const PICOFARADS = [0, 100, 10, 1000, 0];
+const PICOFARADS = [0, 100, 10, 1000, 0, 0], GENTLY = 4; // and the last time with 1 pF on every node, in ngspice alone
 async function compare({ name, source, values, out }: Case, k: number, attempt = 0): Promise<string> {
-  const pf = PICOFARADS[attempt]!, gently = attempt === PICOFARADS.length - 1;
-  const bare = parse(source), nets = [...new Set(bare.elements.flatMap((e) => e.nets))].filter((n) => n !== GND && !bare.power.has(n));
-  const doc = pf ? parse(`${nets.map((n, i) => `C${9000 + i} ${n} GND ${pf}p`).join("\n")}\n${source}`) : bare, file = join(folder, `${k}`);
-  const { lines, asked } = netlist(doc, values, out, gently), next = () => (attempt + 1 === PICOFARADS.length ? `${name.padEnd(26)} ngspice did not get to the end` : compare({ name, source, values, out }, k, attempt + 1));
+  const pf = PICOFARADS[attempt]!, gently = attempt >= GENTLY;
+  const bare = driven(parse(source), values, out), nets = [...new Set(bare.elements.flatMap((e) => e.nets))].filter((n) => n !== GND && !bare.power.has(n));
+  const doc = pf ? driven(parse(`${nets.map((n, i) => `C${9000 + i} ${n} GND ${pf}p`).join("\n")}\n${source}`), values, out) : bare, file = join(folder, `${k}`);
+  const { lines, asked } = netlist(doc, values, out, gently, attempt > GENTLY), next = () => (attempt + 1 === PICOFARADS.length ? `${name.padEnd(26)} ngspice did not get to the end` : compare({ name, source, values, out }, k, attempt + 1));
   let own: Run;
   try { own = simulate(doc, values, out); } catch (e) { if (!pf) throw e; return next(); } // a coil rings on and on with what was put on its nets
   if (gently && Math.max(...[...own.v.values()].map((y) => greatest(y))) > MODEL.breaks / 2) return `${name.padEnd(26)} ngspice did not get to the end`;

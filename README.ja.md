@@ -141,6 +141,27 @@ pin MCU.IN  BTN  input
 
 `input`、`analog`、`power` は、電源や GND に直接つなげます（例：`pin SENSOR.AD0 GND input`、`pin SENSOR.VDD VDD power`）。
 
+### ロジック IC
+
+`part` の行に型番を書くと、中の働きまで計算します。`output` の端子は、`input` の端子の High と Low に従って動きます。
+
+```text
+part SR1  3.3V 74HC595
+pin SR1.SER    DATA   input
+pin SR1.SRCLK  CLK    input
+pin SR1.RCLK   LATCH  input
+pin SR1.QA     QA     output
+```
+
+| 型番 | 働き | 入力 | 出力 |
+|---|---|---|---|
+| `74HC595` | 1 本の線で順に受け取り、まとめて出す | `SER` `SRCLK` `RCLK`（`OE` `SRCLR`） | `QA`〜`QH` `QH'` |
+| `74HC165` | まとめて取り込み、1 本の線で順に渡す | `SH/LD` `CLK`（`INH` `SER` `A`〜`H`） | `QH` `QH'` |
+| `74HC138` | 3 本の線で、8 つのうち 1 つを Low にする | `A` `B` `C`（`G1` `G2A` `G2B`） | `Y0`〜`Y7` |
+| `CD4017` | クロックのたびに、10 のうち 1 つを順に High にする | `CLK`（`INH` `CLR`） | `Q0`〜`Q9` `CO` |
+
+かっこの中の端子は書かなくてもかまいません。`SRCLR` と `G1` は High、ほかは Low とみなします。使わない出力も省けます。`74HCT595` のように、間の文字が違っても同じ働きです。
+
 ### 最大定格
 
 部品の行に `max` を付けると、図に出ます。動く図では、超えた時から部品に赤い印が付き、何をどれだけ超えたかも文で出ます。`part MCU 3.3V max 3.6V 30mA` は、端子 1 本ごとの電圧と電流の最大です。流し出す電流（High の時）と引き込む電流（Low の時）で違うなら、`max High 10mA Low 20mA` と分けて書きます。
@@ -250,6 +271,7 @@ pin MCU.IN  BTN  input
 - オペアンプは、入力の差を最大 10 万倍にします。周波数が高いほど倍率は下がり、1 MHz で 1 倍になります。出力の抵抗は 10 Ω で、`out` を書かなければ電源の電圧いっぱいまで動きます。入力に電流は流れません。入力のずれ（オフセット）と、出力電流の限界は扱いません。倍率の決まった増幅器（`AMP1`）は、1 MHz までついていき、入力の電圧が電源より高くても働きます。
 - 論理ゲートは、電源の半分の電圧を境に切り替わります。`schmitt` を付けると、上がる時は 60 %、下がる時は 35 % が境目です。出力の抵抗は 50 Ω です。
 - フリップフロップの出力は、初めは Low です。実物では、電源を入れた直後の出力は決まっていません。クロックは電源の半分を超えると High です。555 タイマーは CMOS 版と同じく電源の電圧いっぱいまで動き、`DIS` は 10 Ω で引きます。どちらも出力の抵抗は 50 Ω で、遅れは扱いません。
+- ロジック IC の入力は、電源の半分を超えると High です。中に覚えているものは、初めはすべて Low です。出力の抵抗は 50 Ω で、遅れと、電源の電圧の範囲は扱いません。
 - レギュレーターが自分で使う電流はなく、出せる電流に限りはありません。フォトカプラの LED の Vf は約 1.2 V で、切り替わりの遅れは扱いません。
 - トランスに損失はなく、2 つのコイルは完全に結び付いています。直流は伝わりません。鉄心の飽和は扱わないので、コイルの電流はどこまでも増えます。
 - MOSFET は、しきい値の少し手前（0.1 V ほど）から、わずかに電流を流し始めます。
@@ -322,6 +344,8 @@ pin MCU.IN  BTN  input
 | SPI | [spi.glyph](examples/spi.glyph) | [SVG](examples/spi.svg) |
 | SPI に部品を 2 つ | [spi-two.glyph](examples/spi-two.glyph) | [SVG](examples/spi-two.svg) |
 | 速い信号の揺れを抵抗で抑える | [damping.glyph](examples/damping.glyph) | [SVG](examples/damping.svg) |
+| 端子 3 本で LED をいくつも光らせる | [shift-out.glyph](examples/shift-out.glyph) | [SVG](examples/shift-out.svg) |
+| 端子 3 本でボタンをいくつも読む | [shift-in.glyph](examples/shift-in.glyph) | [SVG](examples/shift-in.svg) |
 | 3.3 V と 5 V の I2C をつなぐ | [i2c-shift.glyph](examples/i2c-shift.glyph) | [SVG](examples/i2c-shift.svg) |
 | 5 V の信号を 3.3 V で受ける | [level-down.glyph](examples/level-down.glyph) | [SVG](examples/level-down.svg) |
 | 端子を高い電圧から守る | [zener.glyph](examples/zener.glyph) | [SVG](examples/zener.svg) |

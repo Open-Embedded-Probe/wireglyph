@@ -417,3 +417,16 @@ test("an A4988 steps the currents of its windings, and holds each by the resisto
   assert.ok(Math.abs(ons[first + 1]![0] - ons[first]![0] - 30e-6) < 2e-8); assert.ok(Math.abs(valueAt(r, r.v.get("S1")!, ons[first]![0] - 1e-9) - 0.0707) < 2e-4);
   assert.match(parse(text("").replace("pin DR1.SENSE1 S1 analog\n", "")).diagnostics.map((d) => d.message).join(), /DR1 needs its SENSE1 too, as analog pins/);
 });
+
+test("a DRV8825 does the same with steps down to 1/32, and turns its currents on at a beat", () => {
+  const text = (modes: string, times: number, volts = 12) => [`power VM ${volts}`, "power VCC 3.3", "power REF 0.5", "L1 A1 B1 2.8m 1.5", "L2 A2 B2 2.8m 1.5", "R1 S1 GND 0.1", "R2 S2 GND 0.1", "part MCU 3.3V", "part DR1 DRV8825", "pin MCU.STEP STEP output", "pin DR1.STEP STEP input", ...["DIR", "nSLEEP", "nRESET", ...modes.split(" ").filter(Boolean)].map((n) => `pin DR1.${n} VCC input`),
+    ...["AVREF", "BVREF"].map((n) => `pin DR1.${n} REF analog`), ...["AOUT1 A1", "AOUT2 B1", "BOUT1 A2", "BOUT2 B2"].map((n) => `pin DR1.${n} output`), "pin DR1.ISENA S1 analog", "pin DR1.ISENB S2 analog", "pin DR1.VMA VM power", "@drive", "time 1.2m", `MCU.STEP on 200u..205u every 10u times ${times}`].join("\n");
+  const top = (modes: string, times: number) => { const { r } = run(text(modes, times)); return ["L1", "L2"].map((l) => { const y = r.i.get(l)!; return Math.round(100 * r.t.flatMap((t, k) => (t > 1e-3 ? [y[k]!] : [])).reduce((a, b) => (Math.abs(b) > Math.abs(a) ? b : a))); }); };
+  // so many steps of each size, each of which comes to the same: 45° on, where the first winding has none and the second all
+  for (const [modes, times] of [["MODE0", 1], ["MODE1", 2], ["MODE0 MODE1", 4], ["MODE2", 8], ["MODE0 MODE2", 16]] as const) { const [one, two] = top(modes, times) as [number, number]; assert.ok(Math.abs(one) <= 1 && Math.abs(two - 100) <= 2, `${modes}: ${one} ${two}`); }
+  const [one, two] = top("", 1) as [number, number]; assert.ok(Math.abs(one + 71) <= 2 && Math.abs(two - 71) <= 2, `${one} ${two}`);
+  // what it lets through before it looks can be more than what goes away until the next beat
+  assert.ok(Math.max(...run(text("MODE0", 1, 24)).r.i.get("L2")!) > 1.15);
+  const { r } = run(text("MODE0", 1)), ons = r.drives.get("DR1.BOUT1")!.filter(([t, up]) => up && t > 6e-4).map(([t]) => t);
+  assert.ok(ons.length > 10 && ons.every((t) => Math.abs(t * 30e3 - Math.round(t * 30e3)) < 1e-3), `${ons}`);
+});

@@ -38,7 +38,7 @@ export function showOf(e: Valued, value: number): string {
 export const UNIT: Record<string, string | undefined> = { R: "Ω", C: "F", L: "H", LED: "V", D: "V", Q: "", M: "V", LOAD: "A", VR: "%", REG: "V", PC: "%", V: "V", I: "A", NTC: "°C", LDR: "lx", F: "A", J: "V", T: "", MOT: "A", X: "Hz", TH: "A", REF: "V", PT: "lx", PD: "lx", OP: "", FB: "Ω", TS: "°C" };
 type Valued = Pick<Element, "kind" | "form" | "value" | "ohms" | "amps" | "volts" | "wave" | "turn" | "beta" | "p" | "chip">;
 /** What stands beside the name of a part: what it is, its supply, and how warm it is. */
-export const aboutPart = (p: Part | undefined, warm = p?.warm): string => [p?.type ?? "", p?.volts ? showValue(p.volts, "V") : "", warm === undefined ? "" : showValue(warm, "°C")].filter(Boolean).join(" ");
+export const aboutPart = (p: Part | undefined, warm = p?.warm): string => [p?.type ?? "", p?.volts ? showValue(p.volts, "V") : "", warm === undefined ? "" : showValue(warm, "°C"), p?.damp === undefined ? "" : `${p.damp} %RH`].filter(Boolean).join(" ");
 /** What a slider changes of it. */
 export const showTurn = (e: Valued, value: number): string => (e.kind === "VR" || e.turn === "%" ? `${Math.round(value)} %` : e.kind === "T" ? (value < 0.99999 ? `1:${Number((1 / value).toPrecision(3))}` : `${Number(value.toPrecision(3))}:1`) : (e.wave && !e.turn ? "±" : "") + showValue(value, e.turn ?? UNIT[e.kind]!));
 /** A sine wave as it is with this value in the place of what a slider changes of it. */

@@ -1,0 +1,41 @@
+title 時計の IC で、1 秒ごとの合図を作る
+power VDD 3.3
+R1    VDD SDA  4.7k
+R2    VDD SCL  4.7k
+R3    VDD TICK 10k
+part MCU  3.3V
+part U1   3.3V DS3231 25C
+pin MCU.SDA     SDA   open-drain
+pin MCU.SCL     SCL   open-drain
+pin MCU.D2      TICK  input
+pin U1.SDA      SDA   open-drain
+pin U1.SCL      SCL   input
+pin U1.INT/SQW  TICK  open-drain
+
+@drive
+  time 1.2
+  MCU.SCL MCU.SDA i2c 10m   10kHz write 0x68 0x0E 0x00
+  MCU.SCL MCU.SDA i2c 20m   10kHz write 0x68 0x00 0x59 0x59 0x23
+  MCU.SCL MCU.SDA i2c 1.1   10kHz write 0x68 0x00 read 0x68 3
+
+@show
+  wave TICK SDA
+  zoom 5m..35m "合図と時刻を決める"
+  zoom 1.095..1.125 "時刻を読む"
+  at 1.11
+  note "DS3231 は、水晶の入った時計の IC です。電池をつないでおけば、MCU の電源を切っても時刻が進みます。"
+  note "時刻は、0x00 番から秒、分、時の順に並びます。1 つの桁を 4 bit で表すので（BCD）、59 秒は 0x59 です。ここでは 23:59:59 に合わせています。約 1.1 秒後に読むと、0x00 0x00 0x00、つまり 0 時ちょうどを過ぎた所です。"
+  note "INT/SQW は、GND へ引くだけの端子なので、プルアップの抵抗が要ります。0x0E 番に 0x00 を書くと、1 秒ごとにくり返す合図が出ます。秒が進むのは、High から Low に落ちる所です。"
+  note "この合図か、決めた時刻に Low になるアラームで MCU を起こせば、ふだんは眠らせておけます。電池で長く動かす時によく使う方法です。"
+
+@style
+  lang ja
+
+@text en
+  title A tick every second from a clock IC
+  zoom "the tick and the time are set"
+  zoom "the time is read"
+  note "A DS3231 is a clock with its crystal inside. With a battery beside it, it goes on while the MCU is without a supply."
+  note "The time is there from register 0x00 on: seconds, minutes, hours. Each digit takes four bits (BCD), so 59 seconds are 0x59. Here it is set to 23:59:59. Read some 1.1 s later it is 0x00 0x00 0x00: just past midnight."
+  note "INT/SQW only pulls to GND, so it needs a pull-up resistor. With 0x00 in register 0x0E it goes to and fro once a second. The seconds go on where it falls from High to Low."
+  note "With this tick, or an alarm that goes Low at a time that was set, the MCU can be woken up and sleep otherwise. That is a common way to run on a battery for long."

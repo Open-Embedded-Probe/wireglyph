@@ -39,8 +39,8 @@ export function readSend(bus: Bus, all: { text: string; quoted: boolean }[], lin
     if (address === null) return `${rest[j - 1]?.text ?? "nothing"} is no address: ${way} needs one from 0 to 0x7F, without the bit that says which way`;
     const own: number[] = [];
     for (; j < rest.length && !["write", "read"].includes(rest[j]!.text); j++) { const v = byteOf(rest[j]!.text); if (v === null) return `${rest[j]!.text} is no byte: those go from 0 to 255, such as 65, 0x41 or 0b01000001`; own.push(v); }
-    if (way === "read" && (own.length !== 1 || !own[0])) return "read needs an address and how many bytes, such as read 0x20 1";
-    send.talks.push({ address, bytes: way === "read" ? [] : own, read: way === "read" ? own[0]! : null });
+    if (way === "read" && (own.length > 1 || own[0] === 0)) return "read needs an address and how many bytes, such as read 0x20 1; the address alone asks whether there is an answer";
+    send.talks.push({ address, bytes: way === "read" ? [] : own, read: way === "read" ? own[0] ?? 0 : null });
   }
   return send.talks.reduce((s, t) => s + (t.read ?? t.bytes.length), 0) > 256 ? "no more than 256 bytes go in one line" : send;
 }

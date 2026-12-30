@@ -1,0 +1,42 @@
+title 温度と湿度を、測り終わるのを待って読む
+power VDD 3.3
+R1    VDD SDA  4.7k
+R2    VDD SCL  4.7k
+part MCU  3.3V
+part U1   3.3V SHT31 25C 50%
+pin MCU.SDA  SDA  open-drain
+pin MCU.SCL  SCL  open-drain
+pin U1.SDA   SDA  open-drain
+pin U1.SCL   SCL  input
+pin U1.ADDR  GND  input
+
+@drive
+  time 20m
+  MCU.SCL MCU.SDA i2c 200u   100kHz write 0x44 0x24 0x00
+  MCU.SCL MCU.SDA i2c 8m     100kHz read 0x44
+  MCU.SCL MCU.SDA i2c 16.5m  100kHz read 0x44 6
+
+@show
+  slider U1 -40C..125C
+  wave SDA SCL
+  zoom 0..700u "測るように頼む"
+  zoom 7.8m..8.3m "まだ返事がない"
+  zoom 16.4m..17.2m "読む"
+  at 16.8m
+  note "SHT31 は、温度と湿度を I2C で返すセンサーです。まず 0x24 0x00 を送って、測るように頼みます。番地は、ADDR が GND なら 0x44、電源なら 0x45 です。"
+  note "測り終わるまで、最大で 15 ms かかります。その間に読もうとしても返事はなく、0x44 R の後に × が付きます。15 ms 待つか、返事が来るまでくり返し呼びます。"
+  note "読むと、温度が 2 バイト、確かめるための 1 バイト（CRC）、湿度が 2 バイト、また CRC の順に届きます。温度は -45 ＋ 175 × 値 ÷ 65535 で、0x6666 なら 25 ℃ です。湿度は 100 × 値 ÷ 65535 で、0x8000 なら 50 % です。"
+  note "CRC は、送る途中で値が化けていないかを確かめるためのものです。同じ計算を MCU でもして、合わなければその値は使わずに読み直します。"
+
+@style
+  lang ja
+
+@text en
+  title Reading temperature and humidity once they have been measured
+  zoom "it is told to measure"
+  zoom "no answer yet"
+  zoom "it is read"
+  note "An SHT31 gives the temperature and the humidity over I2C. The MCU first sends 0x24 0x00, which tells it to measure. Its address is 0x44 with ADDR at GND, and 0x45 with it at the supply."
+  note "Measuring takes up to 15 ms. Meanwhile the sensor does not answer when it is asked, so there is an × after 0x44 R. Wait for 15 ms, or ask again until there is an answer."
+  note "What comes back is the temperature in two bytes, one byte to check it by (a CRC), the humidity in two bytes, and another CRC. The temperature is -45 + 175 × the number ÷ 65535, so 0x6666 is 25 °C. The humidity is 100 × the number ÷ 65535, so 0x8000 is 50 %."
+  note "A CRC tells whether a number was changed on its way. The MCU works it out as well, and where the two differ it reads again and does not use what it got."

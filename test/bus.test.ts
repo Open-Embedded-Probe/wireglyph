@@ -5,7 +5,7 @@ import { bytesOf, tellsBytes } from "../src/decode.ts";
 import { layout } from "../src/layout.ts";
 import { valueAt } from "../src/measure.ts";
 import { parse } from "../src/parse.ts";
-import { fights, simulate } from "../src/sim.ts";
+import { fights, simulate, type Run } from "../src/sim.ts";
 import { still } from "../src/still.ts";
 import "../src/languages.ts";
 import { readFileSync } from "node:fs";
@@ -41,7 +41,7 @@ test("SDA changes only while SCL is Low, but for a start and a stop", () => {
 test("a line of bytes that cannot be is told", () => {
   for (const [line, want] of [
     ["MCU.TX uart 0 9600", "a line like this is TX uart START"], ["MCU.TX uart 0 9600 0x100", "0x100 is no byte"], ["MCU.TX uart 0 0 1", "a line like this"], ["MCU.SCL i2c 0 100kHz write 0x48", "a line like this is SCL SDA i2c"],
-    ["MCU.SCL MCU.SDA i2c 0 100kHz write 0x90", "0x90 is no address"], ["MCU.SCL MCU.SDA i2c 0 100kHz read 0x48", "read needs an address and how many"], ["MCU.CK MCU.CK spi 0 1MHz 1", "a line like this is SCK MOSI [CS]"],
+    ["MCU.SCL MCU.SDA i2c 0 100kHz write 0x90", "0x90 is no address"], ["MCU.SCL MCU.SDA i2c 0 100kHz read 0x48 1 2", "read needs an address and how many"], ["MCU.CK MCU.CK spi 0 1MHz 1", "a line like this is SCK MOSI [CS]"],
     ["MCU.TX uart 0 9600 1\nMCU.TX uart 1m 9600 2", "line 12 still goes on over MCU.TX then"], ["MCU.TX on 0..1m\nMCU.TX uart 2m 9600 2", "MCU.TX is on at the times of line 12 already"], ["MCU.XX uart 0 9600 1", "MCU.XX is no switch, output pin or port"],
     ["MCU.CK MCU.TX spi 0 1MHz 1\nMCU.TX uart 1m 9600 2", "MCU.TX rests at another level on line 12"],
   ] as const) { const told = parse(PINS + line).diagnostics; assert.ok(told.some((d) => d.severity === "warning" && d.message.includes(want)), `${line}: ${told.map((d) => d.message)}`); }
@@ -210,4 +210,42 @@ test("the bytes on a line are read back from its voltage, and what comes back is
   assert.notDeepEqual((bytesOf(weak, simulate(weak, new Map([["R1", 47e3], ["R2", 47e3], ["C1", 4e-10], ["C2", 4e-10]]))).get("SDA") ?? []).map((b) => b.told[0]), ["0x48 W"]);
   assert.equal(tellsBytes(parse(readFileSync("examples/rs485.glyph", "utf8").replace("wave A B", "wave DI A B"))), true);
   assert.equal(tellsBytes(parse(readFileSync("examples/led.glyph", "utf8"))), false);
+});
+
+/** What is read by the last of some lines, each `every` seconds after the one before. */
+const later = (chip: string, own: string, lines: [number, string][], time: number): { read: number[]; r: Run } => {
+  const doc = parse(`power VDD 3.3\nR1 VDD SDA 2.2k\nR2 VDD SCL 2.2k\n${own}\npart MCU 3.3V\npart U1 3.3V ${chip}\npin MCU.SDA SDA open-drain\npin MCU.SCL SCL open-drain\npin U1.SDA SDA open-drain\npin U1.SCL SCL input\n@drive\ntime ${time}\n${lines.map(([at, l]) => `MCU.SCL MCU.SDA i2c ${at} 400kHz ${l}`).join("\n")}`);
+  assert.deepEqual(doc.diagnostics, []);
+  const r = simulate(doc), all = bytesOf(doc, r).get("SDA")!, from = all.findLastIndex((b) => b.told[0]!.includes(" R"));
+  return { read: all.slice(from + 1).map((b) => parseInt(b.told[0]!)), r };
+};
+
+test("an SHT31 answers once it has measured, with bytes to check it by, and only once", () => {
+  const got = (chip: string, lines: [number, string][], own = "") => later(chip, own, lines, 25e-3).read, tell = "write 0x44 0x24 0x00";
+  assert.deepEqual(got("SHT31", [[1e-3, tell], [17e-3, "read 0x44 6"]]), [0x66, 0x66, 0x93, 0x80, 0, 0xa2]); // 25 °C and 50 %; the CRC is that of the datasheet
+  assert.deepEqual(got("SHT31 -45C 100%", [[1e-3, tell], [17e-3, "read 0x44 6"]]), [0, 0, 0x81, 0xff, 0xff, 0xac]);
+  assert.deepEqual(got("SHT31", [[1e-3, tell], [15e-3, "read 0x44 1"]]), [0xff]); // too early: nobody pulls
+  assert.deepEqual(got("SHT31", [[1e-3, "write 0x44 0x24 0x16"], [6e-3, "read 0x44 2"]]), [0x66, 0x66]); // roughly, but soon
+  assert.deepEqual(got("SHT31", [[1e-3, tell], [17e-3, "read 0x44 2"], [19e-3, "read 0x44 2"]]), [0xff, 0xff]); // it is gone
+  assert.deepEqual(got("SHT35", [[1e-3, "write 0x45 0x24 0x00"], [17e-3, "read 0x45 2"]], "pin U1.ADDR VDD input"), [0x66, 0x66]);
+  assert.match(parse("part U1 SHT31 120%").diagnostics[0]!.message, /120% is not how damp it can be/);
+});
+
+test("a DS3231 counts on, over midnight and the end of a month, and tells by its pin", () => {
+  const set = (...r: number[]) => `write 0x68 0 ${r.join(" ")}`, own = "R3 VDD Q 10k\npin U1.INT/SQW Q open-drain", got = (lines: [number, string][], time = 1.2) => later("DS3231 25.25C", own, lines, time);
+  assert.deepEqual(got([[1e-3, "write 0x68 0"], [2e-3, "read 0x68 19"]], 4e-3).read, [0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0x1c, 0x88, 0, 25, 0x40]);
+  for (const [from, to] of [
+    [[0x59, 0x59, 0x23, 7, 0x28, 2, 0x24], [0, 0, 0, 1, 0x29, 2, 0x24]], // there is a 29th in 2024
+    [[0x59, 0x59, 0x23, 1, 0x28, 2, 0x25], [0, 0, 0, 2, 1, 3, 0x25]],
+    [[0x59, 0x59, 0x23, 3, 0x31, 0x12, 0x99], [0, 0, 0, 4, 1, 0x81, 0]], // another century
+    [[0x59, 0x59, 0x71, 3, 9, 9, 0x10], [0, 0, 0x52, 4, 0x10, 9, 0x10]], // from 11 PM to 12 AM
+    [[0x59, 0x59, 0x51, 3, 9, 9, 0x10], [0, 0, 0x72, 3, 9, 9, 0x10]], // and from 11 AM to 12 PM
+    [[0x58, 0x09, 0x19, 3, 9, 9, 0x10], [0x59, 0x09, 0x19, 3, 9, 9, 0x10]],
+  ] as const) assert.deepEqual(got([[1e-3, set(...from)], [1.1, "write 0x68 0 read 0x68 7"]]).read, [...to]);
+  // once a second: High half a second after its seconds were written, and Low as they go on
+  const { r } = got([[1e-3, "write 0x68 0x0E 0"], [2e-3, set(0x10)]], 2.3), edges = r.drives.get("U1.INT/SQW")!.filter(([t]) => t > 0.1);
+  assert.deepEqual(edges.map(([t, pulls]) => [Math.round(t * 100) / 100, pulls]), [[0.5, false], [1, true], [1.5, false], [2, true]]);
+  // an alarm at so many seconds, until its flag is taken back
+  const rings = got([[1e-3, set(0x57, 0, 0, 1, 1, 1, 0, 0x59, 0x80, 0x80, 0x80)], [2e-3, "write 0x68 0x0E 0x05 0x08"], [2.5, "write 0x68 0x0F 0x08"]], 2.8).r.drives.get("U1.INT/SQW")!.filter(([t]) => t > 0.1);
+  assert.deepEqual(rings.map(([t, pulls]) => [Math.round(t * 100) / 100, pulls]), [[2, true], [2.5, false]]);
 });

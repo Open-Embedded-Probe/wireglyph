@@ -324,9 +324,9 @@ pin U1.VDD    VDD  power
 pin U1.RESET  RST  output
 ```
 
-### Temperature sensors and converters on I2C
+### Sensors, converters and clocks on I2C
 
-An `ADT7410` gives a temperature over I2C, and an `MCP3425` the voltage between its two inputs.
+Over I2C an `ADT7410` gives a temperature, an `SHT31` a temperature and a humidity, an `MCP3425` the voltage between its two inputs, and a `DS3231` the time.
 
 ```text
 part U1   3.3V ADT7410 25C
@@ -346,6 +346,8 @@ pin U2.VIN-  M    analog
 ```
 
 - The temperature of an `ADT7410` goes on the line of its `part`, and a `slider` can change it. Without one it is 25 °C. `A0` and `A1` choose its address, `0x48` where they are left out. There is no `INT` or `CT`.
+- Write the temperature and the humidity of an `SHT31` as in `part U1 3.3V SHT31 25C 50%`. Without them it is 25 °C and 50 %, and a `slider` can change the temperature. Its address is `0x44` with `ADDR` Low and `0x45` with it High. It takes only the commands to measure that begin with `0x24`, and does not answer when it is asked before it is done. An `SHT30` and an `SHT35` do the same.
+- The address of a `DS3231` is `0x68`. It has the time, two alarms, a temperature, and what comes out of its `INT/SQW`, from 1 Hz to 8.192 kHz. That pin is an `open-drain`.
 - The address of an `MCP3425` is `0x68`. Without its `VIN-` that counts as being on GND. The one byte that is written to it says how many bits it gives (12, 14 or 16) and its gain (1, 2, 4 or 8).
 
 ### ICs that send over a pair of lines
@@ -392,12 +394,13 @@ pin DR1.AO2   M2   output
 | `DRV8835` | The same; with `MODE` High, `AIN1` is the direction and `AIN2` turns it on | `AIN1` `AIN2` `BIN1` `BIN2` (`MODE`) | `AOUT1` `AOUT2` `BOUT1` `BOUT2` | `VM` |
 | `TB67H450` | Turns one motor either way | `IN1` `IN2` | `OUT1` `OUT2` | `VM` |
 | `A4988` | Turns a stepper motor by a step each time `STEP` goes up | `STEP` `DIR` `SLEEP` `RESET` (`MS1` `MS2` `MS3` `ENABLE`) | `OUT1A` `OUT1B` `OUT2A` `OUT2B` | `VBB` |
+| `DRV8825` | The same, with steps as fine as 1/32 | `STEP` `DIR` `nSLEEP` `nRESET` (`MODE0` `MODE1` `MODE2` `nENBL`) | `AOUT1` `AOUT2` `BOUT1` `BOUT2` | `VMA` |
 | `ULN2003` | Pulls seven lines to GND; its outputs are written as `open-drain` | `1B` to `7B` | `1C` to `7C` | (`COM`) |
 | `TBD62083` | Pulls eight lines to GND, with MOSFETs; `open-drain` as well | `I1` to `I8` | `O1` to `O8` | (`COMMON`) |
 
 Only the inputs that the outputs in use go by are needed. `VM` is a `power` pin: the High of the outputs comes from there. `COM` of a `ULN2003`, or `COMMON` of a `TBD62083`, is where its diodes lead what a coil makes as it is switched off.
 
-An `A4988` also needs its `REF`, which sets the current, and its `SENSE1` and `SENSE2`, which measure it. All of them are `analog` pins, and a resistor of some 0.1 Ω goes from each `SENSE` to GND. Write a winding of the motor as a coil with a resistance, such as `L1 A1 B1 2.8m 1.5`.
+An `A4988` also needs its `REF`, which sets the current, and its `SENSE1` and `SENSE2`, which measure it. All of them are `analog` pins, and a resistor of some 0.1 Ω goes from each `SENSE` to GND. On a `DRV8825` they are `AVREF` and `BVREF`, and `ISENA` and `ISENB`. Write a winding of the motor as a coil with a resistance, such as `L1 A1 B1 2.8m 1.5`.
 
 ### DC/DC converter ICs
 
@@ -519,7 +522,7 @@ A voltage is told even if it is over for an instant. A current or heat is not to
 | `MCU.SCK MCU.MOSI spi 2u 1MHz 0x9F 0x00` | Sends over SPI (mode 0), with the pins for the clock and the data in that order. A third one is CS, which is Low while it sends |
 | `MCU.D6 ws2812 5u 0xFF4000 0x0040FF` | Sends colours to a row of `WS2812B`: when it starts, and one for each LED, with two digits each for red, green and blue |
 | `MCU.SCL MCU.SDA i2c 5u 100kHz write 0x20 0x12 0x01` | Writes over I2C. After `write` come the address, of 7 bits, and what is sent |
-| `MCU.SCL MCU.SDA i2c 5u 100kHz write 0x20 0x13 read 0x20 1` | Goes on to read. After `read` come the address and how many bytes to take. It starts again without a stop in between |
+| `MCU.SCL MCU.SDA i2c 5u 100kHz write 0x20 0x13 read 0x20 1` | Goes on to read. After `read` come the address and how many bytes to take. The address alone only asks whether there is an answer. It starts again without a stop in between |
 
 The bytes that these send stand in frames over the wave of their line. They are read from the voltages that were worked out, so what an IC answers is there too, and so is the harm done by a wave that is too bad to be read. What comes back over SPI is read at an `input` of the sending part with `MISO`, `DOUT` or `SDO` in its name or in that of its line.
 
@@ -620,6 +623,8 @@ Components are worked out with simple models, so expect differences from real on
 - The resistances and diodes of driver ICs are the typical ones of their datasheets. One output has 0.25 Ω in a `TB6612FNG`, about 0.15 Ω in a `DRV8835` and 0.3 Ω in a `TB67H450`, and a diode leaves 1 V at 1 A. A `ULN2003` leaves about 0.9 V at 100 mA. That they stop when they are too hot or carry too much, and that a `TB67H450` can limit its current, is left out.
 - An `INA219` reads the difference in steps of 10 µV up to ±320 mV, and the voltage in steps of 4 mV up to 26 V. Its errors, and the time it takes, are left out.
 - A converter IC makes a number of the voltage there is at the one moment its clock says. The time it needs to take that in, and its errors, are left out.
+- An `SHT31` gives what there was when it was told to measure. That takes as long as its datasheet says at the most (15 ms, 6 ms or 4 ms), and its errors are left out. So are the commands that begin with `0x2C`, with which it holds SCL until it is done, those to measure again and again, its heater, and `ALERT`.
+- A `DS3231` is taken to be at midnight of 1 January 2000 at first, and to count exactly. There is no `VBAT`, `32kHz` or `RST`.
 - An `ADT7410` and an `MCP3425` give the value of the moment they are read. The time they take to measure is left out, and so are their errors. That time is 240 ms for an `ADT7410`, and for an `MCP3425` some 4 ms with 12 bits and 67 ms with 16.
 - A `WS2812B` reads a High of more than 0.6 µs as 1 and a shorter one as 0. It changes its colour once nothing has come for 50 µs; newer ones wait for 280 µs. The current it takes, its delay, and what supply it needs are left out. `@drive` sends a 1 as 0.85 µs of High and a 0 as 0.4 µs, with 1.25 µs for each bit.
 - An `MCP4725` has 1 Ω at its output, and 1 kΩ, 100 kΩ or 500 kΩ to GND while it is off. It changes as soon as the number has come, where a real one takes some 6 µs. What it writes into its memory for good, and its errors, are left out.
@@ -628,6 +633,7 @@ Components are worked out with simple models, so expect differences from real on
 - A `PCA9685` has a clock of 25 MHz sharp, which has counted from the beginning. A real one is off by some percent and begins to count as it wakes up. Its outputs have 50 Ω, and change over with the stop on I2C.
 - An `MCP100` acts at the typical voltage of its datasheet, as at 2.625 V for a `270`, lets go 0.05 V over that, and waits for 350 ms. Real ones wait for 150 to 700 ms. That it needs some 10 µs to notice, and 1 V to work, is left out.
 - The most current an `A4988` lets through is the voltage at `REF` ÷ (8 × the resistor it is measured by). One output has 0.32 Ω, and a diode leaves 1.2 V at 1.5 A. The current is off for 30 µs at a time, and is not looked at for 1 µs after it is on again. `ROSC` is taken to be at VDD. How the shaft turns, the voltage a turning motor makes, the 1 ms it needs to wake up, and that it stops when it is too hot or carries too much are left out.
+- The most current a `DRV8825` lets through is the voltage at `AVREF` or `BVREF` ÷ (5 × the resistor it is measured by). The current is turned on again every 33 µs (30 kHz), and is not looked at for 3.75 µs after that. So with a high voltage and a winding of little inductance it can go over what is set. One output has 0.2 Ω, as at 25 °C. `DECAY` is taken to be left open. The voltage of its diodes is not in the datasheet: it is taken as 1 V at 1 A.
 - An output of a `TBD62083` has 2 Ω, and its diodes leave 2 V, the most in its datasheet. Its inputs are High from 2.5 V on and Low under 0.6 V, and take nothing, where a real one takes up to 0.1 mA.
 - A memory takes the whole 5 ms that its datasheet allows for keeping what was written. Many are done sooner.
 - An `MCP73831` is the one with `-2AC` in its name, with the typical values. It works from 3.45 V on. What it takes for itself (about 0.5 mA), and that it gives less when it is too hot, are left out. The battery does not fill up: its voltage is the one that is written.
@@ -723,6 +729,8 @@ Before a picture is given out, the connections are read back from the lines as d
 | Reading a small difference with a converter IC on I2C | [adc-i2c.glyph](examples/adc-i2c.glyph) | [SVG](examples/adc-i2c.en.svg) |
 | Making any voltage over I2C | [dac-i2c.glyph](examples/dac-i2c.glyph) | [SVG](examples/dac-i2c.en.svg) |
 | A memory on I2C that lasts without a supply | [eeprom.glyph](examples/eeprom.glyph) | [SVG](examples/eeprom.en.svg) |
+| Reading temperature and humidity once they have been measured | [humidity.glyph](examples/humidity.glyph) | [SVG](examples/humidity.en.svg) |
+| A tick every second from a clock IC | [rtc.glyph](examples/rtc.glyph) | [SVG](examples/rtc.en.svg) |
 | Making a wave with a DAC on SPI | [dac-spi.glyph](examples/dac-spi.glyph) | [SVG](examples/dac-spi.en.svg) |
 | Moving many servos over I2C | [servo-i2c.glyph](examples/servo-i2c.glyph) | [SVG](examples/servo-i2c.en.svg) |
 | Telling LEDs their colours over one line | [ws2812.glyph](examples/ws2812.glyph) | [SVG](examples/ws2812.en.svg) |

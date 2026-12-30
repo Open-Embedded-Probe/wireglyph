@@ -47,8 +47,8 @@ export type Logic = {
   follows?: string;
   /** What holds a reset: under which voltage, and how long after it is over that again. */
   resets?: { volts: number; after: number; high: boolean };
-  /** What holds the current of windings by turning them on and off: `at` of the k-th of `senses` is High where `over` says it is looked at, from so much of the voltage at `ref` on, or, for "back", while a current still comes back through its resistor; for "wait" it stays as it was. */
-  chops?: { senses: string[]; ref: string; over: (held: boolean[], k: number, now: number) => number | "back" | "wait" | null; /** What the datasheet gives: the share of `ref` at its most, how long it is off, how long it looks away after it is on, and how much of being off is against the current. */ share: number; off: number; blank: number; fast: number };
+  /** What holds the current of windings by turning them on and off: `at` of the k-th of `senses` is High where `over` says it is looked at, from so much of the voltage at the k-th of `refs` on, or, for "back", while a current still comes back through its resistor; for "wait" it stays as it was. */
+  chops?: { senses: string[]; refs: string[]; over: (held: boolean[], k: number) => number | "back" | "wait" | null; /** What the datasheet gives: the share of `refs` at its most, how long it is off, how long it looks away after it is on, and how much of being off is against the current; and whether it goes on again at a beat instead, which `off` is then the time of. */ share: number; off: number; blank: number; fast: number; beats?: boolean };
   /** What charges a battery from a supply: with `per` ÷ the resistor at `set` amperes, up to its voltage; with a share of that while the battery is under a share of the voltage; not any more once what it takes is under a share, until its voltage has gone back to one. `at` has UP, SLOW and FULL of it. */
   charge?: Charge;
   /** A memory: how many of its bytes are there, and how long it takes to keep what it was told. */
@@ -73,6 +73,12 @@ export type Logic = {
   reads?: { pins: string[]; bits: number; against: string; /** Its own reference, where it has one: it measures the voltage between its two pins up to this either way. */ own?: number };
   /** It measures how warm it is, which `share("°C")` gives. */
   warm?: true;
+  /** It measures how damp it is too, which `share("%RH")` gives. */
+  damp?: true;
+  /** How long it measures before it can be asked, finely, less so, and roughly. */
+  measures?: [number, number, number];
+  /** It counts the seconds. */
+  dated?: true;
   /** The k-th of its outputs; of one that only pulls, whether it does. */
   out: (held: boolean[], at: (pin: string) => boolean, k: number) => Level;
 };
@@ -94,11 +100,11 @@ const converter = (channels: number, bits: number): Logic => ({
   },
   out: (held, at) => { const n = numberOf(held.slice(0, 5)) - Number(at("CLK")), number = held.slice(9); return at("CS") || n < 6 ? null : n > 6 && (number[Math.abs(bits + 6 - n)] ?? false); },
 });
-/** A part that is asked and told over I2C. `address` is its own; `size` is of how many bits its memory is, which begins as `fresh`. What it is told goes to `write` byte by byte, the 0th first after its address; what it is asked for comes from `read`, by which byte that is since it was asked. */
-type Device = { address: (at: (pin: string) => boolean) => number; fresh: boolean[]; write: (memory: boolean[], byte: number, k: number) => boolean[]; read: (memory: boolean[], at: (pin: string) => boolean, share: (pin: string) => number, k: number) => [byte: number, memory: boolean[]] };
+/** A part that is asked and told over I2C. `silent`: whether it does not answer where it is asked for something. `address` is its own; `size` is of how many bits its memory is, which begins as `fresh`. What it is told goes to `write` byte by byte, the 0th first after its address; what it is asked for comes from `read`, by which byte that is since it was asked. */
+type Device = { address: (at: (pin: string) => boolean) => number; silent?: (memory: boolean[]) => boolean; fresh: boolean[]; write: (memory: boolean[], byte: number, k: number) => boolean[]; read: (memory: boolean[], at: (pin: string) => boolean, share: (pin: string) => number, k: number) => [byte: number, memory: boolean[]] };
 /** It remembers whether it is not `new` any more, since otherwise its memory is to be set up; whether it pulls SDA; what goes on (0: nothing that is for it, 1: an address, 2: it is told, 3: it is asked); how many clocks of a byte there were; the byte; whether that was not the first; and its memory. */
 const HEAD = 1 + 1 + 2 + 4 + 8 + 2;
-const onBus = ({ address, fresh, write, read }: Device): Required<Pick<Logic, "bits" | "next">> & { memory: (held: boolean[]) => boolean[]; pulls: (held: boolean[]) => boolean } => ({
+const onBus = ({ address, silent, fresh, write, read }: Device): Required<Pick<Logic, "bits" | "next">> & { memory: (held: boolean[]) => boolean[]; pulls: (held: boolean[]) => boolean } => ({
   bits: HEAD + fresh.length,
   memory: (held) => (held[0] ? held.slice(HEAD) : fresh), pulls: (held) => held[1]!,
   next: (held, at, rose, fell, share) => {
@@ -112,7 +118,7 @@ const onBus = ({ address, fresh, write, read }: Device): Required<Pick<Logic, "b
       n++;
     } else if (now && fell("SCL")) {
       if (n === 8) {
-        if (now === 1 && byte >> 1 !== address(at)) now = 0;
+        if (now === 1 && (byte >> 1 !== address(at) || (byte & 1 && silent?.(memory)))) now = 0;
         if (now === 2) { memory = write(memory, byte, k); k = Math.min(3, k + 1); }
         pull = now === 1 || now === 2;
       } else if (n === 9) {
@@ -303,6 +309,77 @@ const store = (page: number): Logic => {
   };
 };
 const RESET = 0.35, TRIPS: Record<string, number> = { 270: 2.625, 300: 2.925, 315: 3.075, 450: 4.375, 460: 4.475, 475: 4.625, 485: 4.725 };
+/** What tells how warm and how damp it is. It is told to measure, and does not answer until it has; and once it has been asked for what it found, that is gone. Its memory: the first byte of what it is told, whether that was a command to measure and how finely, whether there is something to ask for, which byte of that comes next, and the two numbers. */
+const hygrometer = (): Logic => {
+  const TIMES: [number, number, number] = [15e-3, 6e-3, 4e-3], HOW = [0x00, 0x0b, 0x16], MARK = 8, THERE = 11, NTH = 12, FOUND = 15;
+  const check = (bytes: number[]) => bytes.reduce((c, b) => { c ^= b; for (let j = 0; j < 8; j++) c = c & 0x80 ? ((c << 1) ^ 0x31) & 255 : (c << 1) & 255; return c; }, 0xff);
+  const bus = onBus({
+    address: (at) => (at("BUSY") ? -1 : 0x44 + Number(at("ADDR"))), silent: (memory) => !memory[THERE],
+    fresh: Array<boolean>(FOUND + 32).fill(false),
+    write: (memory, byte, k) => { const how = k === 1 && numberOf(memory.slice(0, 8)) === 0x24 ? HOW.indexOf(byte) + 1 : 0; return [...(k ? memory.slice(0, 8) : bitsOf(byte, 8)), ...bitsOf(how, 2), false, !how && memory[THERE]!, ...memory.slice(NTH)]; },
+    read: (memory, _, __, k) => {
+      const nth = k ? numberOf(memory.slice(NTH, FOUND)) : 0, two = (j: number) => { const v = numberOf(memory.slice(FOUND + 16 * j, FOUND + 16 * (j + 1))); return [v >> 8, v & 255]; }, all = [0, 1].flatMap((j) => [...two(j), check(two(j))]);
+      return [all[nth] ?? 255, [...memory.slice(0, THERE), false, ...bitsOf(Math.min(6, nth + 1), 3), ...memory.slice(FOUND)]];
+    },
+  });
+  return {
+    inputs: ["SCL", "ADDR"], outputs: ["SDA"], both: ["SDA"], idle: { ADDR: false }, bits: bus.bits + 32, warm: true, damp: true, measures: TIMES,
+    next: (held, at, rose, fell, share) => {
+      const now = share("now") * 1e6, until = numberOf(held.slice(bus.bits)), all = bus.next(held.slice(0, bus.bits), (pin) => (pin === "BUSY" ? now < until : at(pin)), rose, fell, share), m = bus.memory(all), how = numberOf(m.slice(MARK, MARK + 2)), raw = (v: number) => bitsOf(Math.max(0, Math.min(65535, Math.round(v * 65535))), 16);
+      if (!how) return [...all, ...held.slice(bus.bits)];
+      return [...all.slice(0, HEAD), ...m.slice(0, MARK), false, false, false, true, ...m.slice(NTH, FOUND), ...raw((share("°C") + 45) / 175), ...raw(share("%RH") / 100), ...bitsOf(Math.round(now + TIMES[how - 1]! * 1e6), 32)];
+    },
+    out: (held) => bus.pulls(held.slice(0, bus.bits)),
+  };
+};
+/** What counts the seconds, and tells and is told the time over I2C. Its memory: which register comes next, the registers from 0x00 to 0x12, the time as it was when it was asked for, and whether its seconds were just written. After that: since when it counts, in µs; how many seconds it has counted since; and whether its square wave is High. */
+const calendar = (): Logic => {
+  const FRESH = [0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0x1c, 0x88, 0, 0, 0], N = FRESH.length, KEPT = 8 + 8 * N, MARK = KEPT + 56, HZ = [1, 1024, 4096, 8192];
+  const bcd = (v: number) => (Math.floor(v / 10) << 4) | v % 10, of = (b: number) => (b >> 4) * 10 + (b & 15), register = (memory: boolean[], k: number) => numberOf(memory.slice(8 + 8 * k, 16 + 8 * k));
+  const second = (r: number[]): void => { // the registers one second later
+    const up = (k: number, to: number, from = 0) => { const v = of(r[k]!) + 1; r[k] = bcd(v >= to ? from : v); return v >= to; };
+    if (up(0, 60) && up(1, 60)) {
+      const h = r[2]!, twelve = !!(h & 0x40), hour = twelve ? (of(h & 0x1f) % 12) + (h & 0x20 ? 12 : 0) : of(h), next = (hour + 1) % 24;
+      r[2] = twelve ? 0x40 | (next >= 12 ? 0x20 : 0) | bcd(next % 12 || 12) : bcd(next);
+      if (!next) {
+        r[3] = (r[3]! % 7) + 1;
+        const month = of(r[5]! & 0x1f), days = [31, of(r[6]!) % 4 ? 28 : 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][month - 1] ?? 31;
+        if (up(4, days + 1, 1)) { r[5] = (r[5]! & 0x80) | bcd((month % 12) + 1); if (month === 12 && up(6, 100)) r[5]! ^= 0x80; }
+      }
+    }
+    // an alarm goes by those of its registers whose highest bit is Low; the second has none for the seconds
+    const day = (v: number) => (v & 0x40 ? r[3] === (v & 15) : r[4] === (v & 0x3f)), meets = (first: number, k: number) => [...[0, 1, 2].slice(k).map((j) => !!(r[first + j - k]! & 0x80) || r[first + j - k] === r[j]), !!(r[first + 3 - k]! & 0x80) || day(r[first + 3 - k]!)].every(Boolean);
+    if (meets(7, 0)) r[15]! |= 1;
+    if (r[0] === 0 && meets(11, 1)) r[15]! |= 2;
+  };
+  const bus = onBus({
+    address: () => 0x68,
+    fresh: [...[0, ...FRESH].flatMap((v) => bitsOf(v, 8)), ...Array<boolean>(57).fill(false)],
+    write: (memory, byte, k) => {
+      if (!k) return [...bitsOf(byte % N, 8), ...memory.slice(8)];
+      const to = numberOf(memory.slice(0, 8)), all = [...memory], was = register(memory, to);
+      if (to < 0x11) all.splice(8 + 8 * to, 8, ...bitsOf(to === 0x0f ? (byte & was & 0x83) | (byte & 8) : to === 0x0e ? byte & 0xdf : byte, 8)); // its flags can only be taken back
+      return [...bitsOf((to + 1) % N, 8), ...all.slice(8, MARK), to === 0 || memory[MARK]!];
+    },
+    read: (memory, _, share, k) => {
+      const from = numberOf(memory.slice(0, 8)), m = !k || !from ? [...memory.slice(0, KEPT), ...memory.slice(8, 64), memory[MARK]!] : memory, warm = Math.max(-512, Math.min(511, Math.round(share("°C") * 4))) & 1023;
+      return [from < 7 ? numberOf(m.slice(KEPT + 8 * from, KEPT + 8 + 8 * from)) : from === 0x11 ? warm >> 2 : from === 0x12 ? (warm & 3) << 6 : register(m, from), [...bitsOf((from + 1) % N, 8), ...m.slice(8)]];
+    },
+  });
+  const TIME = bus.bits, hz = (control: number) => (control & 4 ? 0 : HZ[(control >> 3) & 3]!);
+  return {
+    inputs: ["SCL"], outputs: ["SDA", "INT/SQW"], both: ["SDA"], drains: ["INT/SQW"], idle: {}, bits: TIME + 65, warm: true, dated: true,
+    next: (held, at, rose, fell, share) => {
+      const all = bus.next(held.slice(0, TIME), at, rose, fell, share), m = [...bus.memory(all)], now = Math.round(share("now") * 1e6), anew = m[MARK]!, from = anew ? now : numberOf(held.slice(TIME, TIME + 32)), counted = Math.floor((now - from) / 1e6 + 1e-6);
+      m[MARK] = false;
+      let done = anew ? 0 : numberOf(held.slice(TIME + 32, TIME + 64));
+      if (done < counted) { const r = FRESH.map((_, k) => register(m, k)); for (; done < counted; done++) second(r); m.splice(8, 8 * N, ...r.flatMap((v) => bitsOf(v, 8))); }
+      return [...all.slice(0, HEAD), ...m, ...bitsOf(from, 32), ...bitsOf(done, 32), Math.floor(((now - from) / 1e6) * 2 * hz(register(m, 0x0e)) + 0.02) % 2 === 1];
+    },
+    wakes: (held, _, now) => { const m = bus.memory(held.slice(0, TIME)), from = numberOf(held.slice(TIME, TIME + 32)) / 1e6, twice = 2 * (hz(register(m, 0x0e)) || 0.5); return from + (Math.floor((now - from) * twice + 0.02) + 1) / twice; },
+    out: (held, _, k) => { if (!k) return bus.pulls(held.slice(0, TIME)); const m = bus.memory(held.slice(0, TIME)), control = register(m, 0x0e); return control & 4 ? !!(control & register(m, 0x0f) & 3) : !held[TIME + 64]; },
+  };
+};
 /** An LED with three colours that takes the first 24 bits that come to it, and hands on the others. A High that is longer than 0.6 µs is a 1. It remembers how many it has had, and them. */
 const lamp = (): Logic => ({
   inputs: ["DIN"], outputs: ["DOUT"], idle: {}, reach: [0.3, 0.7], bits: 5 + 24,
@@ -364,33 +441,43 @@ const charges = (tristate: boolean): Logic => ({
   charge: { from: "VDD", to: "VBAT", set: "PROG", volts: 4.2, per: 1000, least: 2000, ohms: 0.35, slow: [0.1, 0.665, 0.11], full: 0.075, again: 0.965, starts: [3.38, 3.45] },
   out: (_, at, k) => (!at("UP") ? null : k === 0 ? (at("FULL") ? null : true) : at("FULL") === tristate), // an open-drain one pulls while this is so
 });
-/** What turns a stepper motor a step on at each clock, and holds the current of its two windings. It remembers how far it is from where it begins, in 64ths of a round of its currents; and for each winding what goes on (0: it is driven, 1: against its current, 2: around through ground, 3: let go), whether it only goes around while it is off, and until when, in 10 ns. */
-const stepper = (): Logic => {
-  const EACH = 2 + 1 + 31, OFF = 30e-6, BLANK = 1e-6, FAST = 0.3125, SHARE = 1 / 8, TICK = 1e-8, SENSES = ["SENSE1", "SENSE2"], sizes = [16, 8, 4, 2];
-  const wanted = (at: number, k: number): number => { const v = Math.cos(((at + 8 - 16 * k) * Math.PI) / 32); return Math.abs(v) < 1e-9 ? 0 : v; };
-  const of = (held: boolean[], k: number) => { const own = held.slice(6 + EACH * k, 6 + EACH * (k + 1)); return { phase: numberOf(own.slice(0, 2)), slow: own[2]!, until: numberOf(own.slice(3)) }; };
+/** What is different between the ICs for stepper motors. `round`: into how many parts a round of its currents is divided; `size`: how many of those a step is; `cycle`: at a time when a current is cut, until when it is driven back, and until when it is off. The pins are those for the first winding and then for the second. */
+type Stepper = { round: number; steps: Record<string, boolean>; size: (at: (pin: string) => boolean) => number; lets: string; sleep: string; reset: string; outputs: [string, string, string, string]; senses: [string, string]; refs: [string, string]; levels?: [number, number]; bridge: Omit<Bridge, "below">; share: number; blank: number; off: number; fast: number; beats?: boolean };
+/** What turns a stepper motor a step on at each clock, and holds the current of its two windings. It remembers how far it is from where it begins; and for each winding what goes on (0: it is driven, 1: against its current, 2: around through ground, 3: let go, 4: just turned against its current), whether it only goes around while it is off, and until when, in 10 ns. */
+const stepper = ({ round, steps, size, lets, sleep, reset, outputs, senses, refs, levels, bridge, share: most, blank, off, fast, beats }: Stepper): Logic => {
+  const PLACE = Math.log2(round), PHASE = 3, EACH = PHASE + 1 + 31, TICK = 1e-8;
+  const wanted = (at: number, k: number): number => { const v = Math.cos((2 * Math.PI * (at + round / 8 - (k * round) / 4)) / round); return Math.abs(v) < 1e-9 ? 0 : v; }, placed = (held: boolean[]) => numberOf(held.slice(0, PLACE));
+  const of = (held: boolean[], k: number) => { const own = held.slice(PLACE + EACH * k, PLACE + EACH * (k + 1)); return { phase: numberOf(own.slice(0, PHASE)), slow: own[PHASE]!, until: numberOf(own.slice(PHASE + 1)) }; };
+  // with a beat, all goes by the one it is in
+  const begun = (now: number) => Math.floor(now / off + 1e-6) * off;
   return {
-    inputs: ["STEP", "DIR", "MS1", "MS2", "MS3", "ENABLE", "SLEEP", "RESET"], outputs: ["OUT1A", "OUT1B", "OUT2A", "OUT2B"], idle: { MS1: false, MS2: false, MS3: false, ENABLE: false }, bits: 6 + 2 * EACH,
-    power: { from: "VBB", ohms: 0.32, drop: 1.2, amps: 1.5, below: { OUT1A: "SENSE1", OUT1B: "SENSE1", OUT2A: "SENSE2", OUT2B: "SENSE2" } },
-    chops: { senses: SENSES, ref: "REF", share: SHARE, off: OFF, blank: BLANK, fast: FAST, over: (held, k, now) => { const { phase, until } = of(held, k), much = Math.abs(wanted(numberOf(held.slice(0, 6)), k)); return phase === 1 ? (until * TICK - now > OFF * FAST - BLANK ? "wait" : "back") : phase === 0 && !until && much ? SHARE * much : null; } },
+    inputs: ["STEP", "DIR", ...Object.keys(steps), lets, sleep, reset], outputs, idle: { ...steps, [lets]: false }, bits: PLACE + 2 * EACH, ...(levels && { levels }),
+    power: { ...bridge, below: Object.fromEntries(outputs.map((n, k) => [n, senses[k >> 1]!])) },
+    chops: { senses, refs, share: most, off, blank, fast, ...(beats && { beats }), over: (held, k) => { const { phase, until } = of(held, k), much = Math.abs(wanted(placed(held), k)); return phase === 4 ? "wait" : phase === 1 ? "back" : phase === 0 && !until && much ? most * much : null; } },
     next: (held, at, rose, _, share) => {
-      if (!at("RESET") || !at("SLEEP")) return held.map(() => false);
-      const now = share("now"), was = numberOf(held.slice(0, 6)), size = at("MS3") ? 1 : sizes[Number(at("MS1")) + 2 * Number(at("MS2"))]!, is = rose("STEP") ? (was + (at("DIR") ? size : 64 - size)) % 64 : was, after = (t: number) => Math.ceil((now + t) / TICK - 1e-6);
-      return [...bitsOf(is, 6), ...SENSES.flatMap((sense, k) => {
+      if (!at(reset) || !at(sleep)) return held.map(() => false);
+      const now = share("now"), was = placed(held), by = size(at), is = rose("STEP") ? (was + (at("DIR") ? by : round - by)) % round : was, tick = (t: number) => Math.ceil(t / TICK - 1e-6);
+      return [...bitsOf(is, PLACE), ...senses.flatMap((sense, k) => {
         let { phase, slow, until } = of(held, k);
-        if (now <= 0) return [...bitsOf(2, 2), slow, ...bitsOf(after(BLANK), 31)]; // at first there is no current, and then it begins
-        const [before, next] = [wanted(was, k), wanted(is, k)];
-        if (is !== was) { slow = size === 16 || Math.abs(next) >= Math.abs(before) - 1e-9; if (Math.sign(before) !== Math.sign(next)) { phase = 0; until = after(BLANK); } }
-        if (until && now >= until * TICK * (1 - 1e-9)) { if (phase === 0) until = 0; else if (phase === 2) { phase = 0; until = after(BLANK); } else { phase = 2; until = after(OFF * (1 - FAST)); } }
-        else if (phase === 0 && !until && at(sense)) { phase = slow ? 2 : 1; until = after(slow ? OFF : OFF * FAST); }
-        else if (phase === 1 && !at(sense)) phase = 3;
-        return [...bitsOf(phase, 2), slow, ...bitsOf(until, 31)];
+        const go = (to: number, t: number) => { phase = to; until = tick(t); }, [before, next] = [wanted(was, k), wanted(is, k)];
+        if (now <= 0) go(2, blank); // at first there is no current, and then it begins
+        else {
+          if (is !== was) { slow = Math.abs(next) >= Math.abs(before) - 1e-9; if (Math.sign(before) !== Math.sign(next)) go(0, now + blank); }
+          const due = !!until && now >= until * TICK * (1 - 1e-9);
+          if (due && phase === 0) until = 0;
+          else if (due && phase === 2) go(0, now + blank);
+          else if (due && phase === 4 && (!beats || begun(now) + fast * off > now + TICK)) go(1, beats ? begun(now) + fast * off : now + fast * off - blank);
+          else if (due) go(2, beats ? begun(now) + off : now + (1 - fast) * off);
+          else if (phase === 0 && !until && at(sense)) { const back = beats ? begun(now) + fast * off - now : fast * off; if (slow || back < TICK) go(2, beats ? begun(now) + off : now + off); else go(4, now + Math.min(blank, back)); }
+          else if (phase === 1 && !at(sense)) phase = 3;
+        }
+        return [...bitsOf(phase, PHASE), slow, ...bitsOf(until, 31)];
       })];
     },
-    wakes: (held) => { const all = SENSES.flatMap((_, k) => of(held, k).until || []); return all.length ? Math.min(...all) * TICK : null; },
+    wakes: (held) => { const all = senses.flatMap((_, k) => of(held, k).until || []); return all.length ? Math.min(...all) * TICK : null; },
     out: (held, at, k) => {
-      const one = k >> 1, { phase } = of(held, one), way = wanted(numberOf(held.slice(0, 6)), one);
-      return at("ENABLE") || !at("RESET") || !at("SLEEP") || phase === 3 || !way ? null : phase === 2 ? false : (way > 0) === (k % 2 === 0) === (phase === 0);
+      const one = k >> 1, { phase } = of(held, one), way = wanted(placed(held), one);
+      return at(lets) || !at(reset) || !at(sleep) || phase === 3 || !way ? null : phase === 2 ? false : (way > 0) === (k % 2 === 0) === (phase === 0);
     },
   };
 };
@@ -463,7 +550,15 @@ const LOGIC: Record<string, Logic> = {
     power: { from: "VM", ohms: 0.1525, drop: 1, amps: 1 },
     out: (_, at, k) => { const x = k < 2 ? "A" : "B", one = at(`${x}IN1`), two = at(`${x}IN2`); return at("MODE") ? two && one === !!(k % 2) : half(one, two, k % 2); },
   },
-  A4988: stepper(),
+  // for the windings of a stepper motor: the one is off for so long at a time, the other goes on again at each beat
+  A4988: stepper({
+    round: 64, steps: { MS1: false, MS2: false, MS3: false }, size: (at) => (at("MS3") ? 1 : [16, 8, 4, 2][Number(at("MS1")) + 2 * Number(at("MS2"))]!), lets: "ENABLE", sleep: "SLEEP", reset: "RESET",
+    outputs: ["OUT1A", "OUT1B", "OUT2A", "OUT2B"], senses: ["SENSE1", "SENSE2"], refs: ["REF", "REF"], bridge: { from: "VBB", ohms: 0.32, drop: 1.2, amps: 1.5 }, share: 1 / 8, off: 30e-6, blank: 1e-6, fast: 0.3125,
+  }),
+  DRV8825: stepper({
+    round: 128, steps: { MODE0: false, MODE1: false, MODE2: false }, size: (at) => (at("MODE2") ? (at("MODE0") || at("MODE1") ? 1 : 2) : [32, 16, 8, 4][Number(at("MODE0")) + 2 * Number(at("MODE1"))]!), lets: "nENBL", sleep: "nSLEEP", reset: "nRESET", levels: [0.7, 2.2],
+    outputs: ["AOUT1", "AOUT2", "BOUT1", "BOUT2"], senses: ["ISENA", "ISENB"], refs: ["AVREF", "BVREF"], bridge: { from: "VMA", ohms: 0.2, drop: 1, amps: 1 }, share: 1 / 5, off: 1 / 30e3, blank: 3.75e-6, fast: 0.75, beats: true,
+  }),
   // one bridge
   TB67H450: {
     inputs: ["IN1", "IN2"], outputs: ["OUT1", "OUT2"], idle: {}, levels: [0.8, 2], bits: 0,
@@ -476,7 +571,7 @@ const LOGIC: Record<string, Logic> = {
     guard: { from: "VIN", to: "VOUT", set: "ISET", flag: "FLAG#", ohms: 0.07, volts: 60e3, least: 22e3, short: 0.6, opens: [2, 2.2], after: 8e-3 },
     out: (_, at, k) => (k === 0 ? (at("EN#") ? null : true) : false),
   },
-  MCP23017: expander(), ADT7410: thermometer(), MCP3425: slowConverter(),
+  MCP23017: expander(), ADT7410: thermometer(), MCP3425: slowConverter(), SHT31: hygrometer(), DS3231: calendar(),
   // the 555, with transistors or with MOSFETs; its values are those at 5 V
   NE555: timer({ share: 5e3, high: { ohms: 1, volts: 1.3 }, low: 20, empties: 19 }),
   LMC555: timer({ share: 100e3, high: { ohms: 150 }, low: 38, empties: 15 }),
@@ -507,7 +602,7 @@ const METERS: Record<string, Meter> = { INA219: { plus: "VIN+", minus: "VIN-", s
 export const TYPES = [...Object.keys(LOGIC), ...Object.keys(METERS)].map((n) => (n === "4017" || n === "4511" ? `CD${n}` : /^\d+$/.test(n) ? `74HC${n}` : n));
 /** A name without the letters for what it is made in, or for its case: those make no difference here. */
 const plain = (name: string): string => /^MCP10[01]-\d{3}/.exec(name)?.[0] ?? (/^PCF8574A?/.exec(name)?.[0] ?? (/^24(?:AA|LC|FC|C)(?:32|64|128|256|512)\b/.test(name) ? (/32|64/.test(name) ? "24LC64" : /512/.test(name) ? "24LC512" : "24LC256") : null) ?? older(name));
-const older = (name: string): string => /^(?:TJ|ICL|NJU|MAX|TC|LMC)7660/.test(name) ? "TJ7660" : /^(?:LTC|MAX|ADM|SN75LBC|SN75HVD|UTRS)3?485/.test(name) ? "MAX485" : /^MCP25(?:51|6[12])/.test(name) ? "MCP2561" : /^(?:WS281[1-3]|SK6812)/.test(name) ? "WS2812" : /^(?:NE|NA|SA|SE|LM|NJM)555/.test(name) ? "NE555" : /^LMC555/.test(name) ? "LMC555" : /^(?:MC3[34]063|NJM2360)/.test(name) ? "MC34063" : /^(?:74[A-Z]*|CD)(\d+)[A-Z]*$/.exec(name)?.[1] ?? /^(?:ULN|TBD?|DRV|A|INA|MCP|PCA|CH|TCK|MIC|RT|ADT)\d+(?:H\d+)?/.exec(name)?.[0] ?? "";
+const older = (name: string): string => /^SHT3[015]/.test(name) ? "SHT31" : /^(?:TJ|ICL|NJU|MAX|TC|LMC)7660/.test(name) ? "TJ7660" : /^(?:LTC|MAX|ADM|SN75LBC|SN75HVD|UTRS)3?485/.test(name) ? "MAX485" : /^MCP25(?:51|6[12])/.test(name) ? "MCP2561" : /^(?:WS281[1-3]|SK6812)/.test(name) ? "WS2812" : /^(?:NE|NA|SA|SE|LM|NJM)555/.test(name) ? "NE555" : /^LMC555/.test(name) ? "LMC555" : /^(?:MC3[34]063|NJM2360)/.test(name) ? "MC34063" : /^(?:74[A-Z]*|CD)(\d+)[A-Z]*$/.exec(name)?.[1] ?? /^(?:ULN|TBD?|DRV|A|INA|MCP|PCA|CH|TCK|MIC|RT|ADT|DS)\d+(?:H\d+)?/.exec(name)?.[0] ?? "";
 const find = <T>(all: Record<string, T>, name: string | undefined): T | undefined => { const n = plain(name ?? ""); return Object.hasOwn(all, n) ? all[n] : undefined; };
 /** Whether a pin is an input or an output as is written. */
 export const isEither = (logic: Logic | undefined, pin: string): boolean => !!logic && (!!logic.ports?.pins.includes(pin) || logic.pair?.plus === pin || logic.pair?.minus === pin || !!logic.mux?.groups.some((g) => g.common === pin || g.ways.includes(pin)));

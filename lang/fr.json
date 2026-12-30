@@ -125,6 +125,8 @@
   "measures": "{0} donne les valeurs du moment où on lui a demandé de mesurer ; cela prend {1}, {2} ou {3} (du plus fin au plus grossier, au plus), pendant lesquels il ne répond pas à la lecture ; les erreurs ne sont pas traitées",
   "dated": "{0} est au départ à minuit le 1er janvier 2000 et compte exactement ; les broches 32kHz et RST ne sont pas là",
   "charge": "{0} charge avec {1} ÷ la résistance à {2} (en Ω) ampères, jusqu’à {3}. Tant que la batterie est sous {5}, seuls {4} passent. À {3} il s’arrête quand le courant est tombé à {6}, et recommence sous {7}",
+  "watch": "{0} surveille la batterie sur VCC. Après {3} au-dessus de {1}, il met OC à Low, jusqu’à ce qu’elle passe sous {2}, ou sous {1} pendant une décharge. Après {6} sous {4}, il met OD à Low, jusqu’à ce qu’elle dépasse {5}. Il met aussi OD à Low après {8} avec CS au-dessus de {7}, ou {10} au-dessus de {9}, jusqu’à ce que la charge soit retirée",
+  "grid": "{0} allume un chiffre après l’autre, {1} chacun. Le courant d’un segment dépend de la résistance entre {2} et {3} ({5} avec {4}, {7} avec {6}). La broche du chiffre allumé est reliée à GND par {8}",
   "feed": "{0} a {1} quand il est passant ; sa sortie commence à monter environ {2} après la mise en marche et met environ {3} ; même coupé, le courant revient si la sortie est plus haute que l’entrée ; il ne limite pas le courant",
   "empties": "{0}, une fois coupé, relie sa sortie à GND par {1}",
   "coupler": "Vf de la LED d’un optocoupleur est d’environ {0}, et son transistor laisse passer au plus le CTR fois le courant de celle-ci",

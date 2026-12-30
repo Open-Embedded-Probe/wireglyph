@@ -387,6 +387,50 @@ test("a TBD62083 leaves only what its resistance does, and takes nothing at its 
   assert.ok(!r.i.has("U1.I8"));
 });
 
+test("a MAX7219 lights one digit after the other, by what it was told over SPI", () => {
+  const told = (words: number[]) => ["time 1.2m", `MCU.CS on 0..5u ${words.map((_, k) => `${25 * k + 25}u..${k === words.length - 1 ? "1.2m" : `${25 * k + 30}u`}`).join(" ")}`, ...words.map((w, k) => `MCU.SCK MCU.MOSI spi ${25 * k + 7}u 1MHz 0x${(w >> 8).toString(16).padStart(2, "0")} 0x${(w & 255).toString(16).padStart(2, "0")}`)].join("\n");
+  const lit = (words: number[], more = "", ohms = "28k") => run(`power V5 5\nR1 V5 ISET ${ohms}\n${["A", "B", "G"].flatMap((x, k) => [0, 1].map((d) => `LED${k}${d} ${x} D${d} 1.8V`)).join("\n")}\npart MCU 5V\npart U1 5V MAX7219\npin MCU.CS LOAD output\npin MCU.SCK SCK output\npin MCU.MOSI MOSI output\npin U1.LOAD LOAD input\npin U1.CLK SCK input\npin U1.DIN MOSI input\npin U1.V+ V5 power\npin U1.ISET ISET analog\npin U1.SEGA A output\npin U1.SEGB B output\npin U1.SEGG G output\npin U1.DIG0 D0 output\npin U1.DIG1 D1 output${more}\n@drive\n${told(words)}`).r;
+  const at = (r: Run, t: number) => ["LED00", "LED10", "LED20", "LED01", "LED11", "LED21"].map((n) => Math.round(valueAt(r, r.i.get(n)!, t) * 1e3) || 0), slot = 156.25e-6;
+  // 1 in digit 0 and 4 in digit 1, which are read as numbers; half as bright as can be
+  const r = lit([0x0b01, 0x0903, 0x0a07, 0x0101, 0x0204, 0x0c01]);
+  assert.deepEqual([at(r, 2.3 * slot), at(r, 3.3 * slot)], [[0, 20, 0, 0, 0, 0], [0, 0, 0, 0, 20, 20]]);
+  assert.deepEqual([at(r, 2.01 * slot), at(r, 2.6 * slot), at(r, 100e-6)], Array(3).fill([0, 0, 0, 0, 0, 0])); // dark between two, for the rest of its time, and before it is told to be on
+  // what a pin gives is what goes through its LED
+  assert.ok(Math.abs(valueAt(r, r.i.get("U1.SEGB")!, 2.3 * slot) - valueAt(r, r.i.get("LED10")!, 2.3 * slot)) < 1e-6);
+  // bit by bit as it is sent (D6 is A, D0 is G), as bright as can be, with more current; and all of them as a test
+  const bare = lit([0x0b00, 0x0a0f, 0x0141, 0x0c01], "", "11.8k"); assert.deepEqual([at(bare, 1.99 * slot), at(bare, 2.99 * slot)], [[40, 0, 40, 0, 0, 0], [40, 0, 40, 0, 0, 0]]);
+  assert.deepEqual(at(lit([0x0f01]), 1.5 * slot), [0, 0, 0, 20, 20, 20]);
+  // what it gives on is what came 16 clocks before
+  const next = lit([0x1234, 0x0000], "\npin U1.DOUT OUT output"); assert.deepEqual(Array.from({ length: 16 }, (_, k) => Number(valueAt(next, next.v.get("OUT")!, 32.2e-6 + k * 1e-6) > 2.5)).join(""), (0x1234).toString(2).padStart(16, "0"));
+  assert.match(parse("power V5 5\npart U1 5V MAX7219\npin U1.V+ V5 power\npin U1.ISET I analog\nR1 I GND 28k\npin U1.SEGA A output\nR2 A GND 100").diagnostics.map((d) => d.message).join(), /U1 needs a resistor from its ISET to its V\+/);
+});
+test("what an output gives that goes with its supply is told once", () => {
+  const { r } = run("BAT1 VDD GND 3V\nR1 RST GND 1k\npart U1 3V MCP100-270\npin U1.VDD VDD power\npin U1.RESET RST output\n@drive\ntime 500m"), i = r.i.get("U1.RESET")!;
+  assert.ok(i.every((x) => Number.isFinite(x))); assert.ok(Math.abs(i.at(-1)! - r.i.get("R1")!.at(-1)!) < 1e-6 && i.at(-1)! > 2.5e-3);
+});
+test("a TP4056 charges while CE is High, and has an output for each of charging and done", () => {
+  const at = (volts: number, { supply = 5, ohms = "2k", ce = "VBUS" } = {}) => { const { r } = run(`power VBUS ${supply}\nR1 PROG GND ${ohms}\nBAT1 VB GND ${volts}V 0.1\nR2 VBUS CH 10k\nR3 VBUS ST 10k\npart U1 TP4056\npin U1.VCC VBUS power\npin U1.CE ${ce} input\npin U1.CHRG CH open-drain\npin U1.STDBY ST open-drain\npin U1.PROG PROG analog\npin U1.BAT VB output`); return [Math.round(r.i.get("U1.BAT")!.at(-1)! * 1e3), ...["CH", "ST"].map((n) => r.v.get(n)!.at(-1)! < 0.5)]; };
+  assert.deepEqual([at(2.5), at(3.7), at(3.7, { ohms: "1.2k" })], [[60, true, false], [600, true, false], [1000, true, false]]);
+  assert.deepEqual(at(4.199), [0, false, true]);
+  assert.deepEqual([at(3.7, { ce: "GND" }), at(3, { supply: 3.7 })], [[0, false, false], [0, false, false]]);
+  assert.match(parse("power VBUS 5\nR1 P GND 2k\nC1 B GND 1u\npart U1 TP4056\npin U1.VCC VBUS power\npin U1.PROG P analog\npin U1.BAT B output").diagnostics.map((d) => d.message).join(), /U1 needs its CE too/);
+});
+test("a DW01A cuts a battery off when it is too full, too empty or gives too much, and lets it back", () => {
+  const cell = (volts: string, drive: string, more = "R3 PP A 10\nSW1 A PM\nR4 PP B 0.5\nSW2 B PM", ohms = "50m") => run(`BAT1 PP GND ${volts} 50m\nR1 PP VC 470\nC1 VC GND 100n\nM1 MID OD GND 1V ${ohms}\nM2 MID OC PM 1V ${ohms}\nR2 PM CS 1k\n${more}\npart U1 DW01A\npin U1.VCC VC power\npin U1.CS CS analog\npin U1.OD OD output\npin U1.OC OC output\n@drive\n${drive}`).r;
+  const turns = (r: Run, pin: string) => r.drives.get(`U1.${pin}`)!.map(([t, on]) => [Math.round(t * 1e4) / 10, on]), near = (r: Run, net: string, t: number) => valueAt(r, r.v.get(net)!, t);
+  // 10 ms of too much, and back as soon as both loads are gone
+  const much = cell("3.7V", "time 100m\nSW1 on 10m..60m 80m..100m\nSW2 on 30m..60m");
+  assert.deepEqual(turns(much, "OD").filter(([t]) => (t as number) > 0), [[40, false], [60, true]]); assert.deepEqual(turns(much, "OC").filter(([t]) => (t as number) > 0), []);
+  assert.ok(Math.abs(much.i.get("BAT1")![much.t.findIndex((t) => t > 0.05)]!) < 1e-3); // the 20 kΩ inside take some
+  // a short cuts off long before that
+  const short = cell("3.7V", "time 5m\nSW2 on 1m..3m", "R4 PP B 0.1\nSW2 B PM", "500m").drives.get("U1.OD")!.filter(([t]) => t > 0); assert.ok(Math.abs(short[0]![0] - 1e-3 - 5e-6) < 1e-6 && !short[0]![1], `${short}`);
+  // too empty: 40 ms after the beginning, whatever flows, and it stays so
+  const empty = cell("2.3V", "time 100m\nSW1 on 10m..60m"); assert.deepEqual(turns(empty, "OD").filter(([t]) => (t as number) > 0), [[40, false]]);
+  // too full: 80 ms after the beginning; the gate then has the voltage at CS, and it is back once something is taken out
+  const full = cell("4.305V", "time 150m\nSW1 on 120m..150m"), at = turns(full, "OC").filter(([t]) => (t as number) > 0); assert.deepEqual(at.slice(0, 2), [[80, false], [120, true]]);
+  assert.ok(near(full, "OC", 0.1) < 0.1); assert.ok(near(full, "PM", 0.13) < 0.1);
+  assert.match(parse("BAT1 PP GND 3.7V\npart U1 DW01A\npin U1.VCC PP power\npin U1.OD G output\nM1 A G GND\nR1 PP A 10").diagnostics.map((d) => d.message).join(), /U1 needs its CS too/);
+});
 test("a charger goes by the voltage of the battery, and tells when it is done", () => {
   const at = (volts: number, type = "MCP73831", supply = 5, ohms = "5k") => { const { r } = run(`power VBUS ${supply}\nR1 PROG GND ${ohms}\nBAT1 VB GND ${volts}V 0.2\nR2 VBUS STAT 10k\npart U1 ${type}\npin U1.VDD VBUS power\npin U1.STAT STAT ${type === "MCP73831" ? "output" : "open-drain"}\npin U1.PROG PROG analog\npin U1.VBAT VB output`); return [Math.round(r.i.get("U1.VBAT")!.at(-1)! * 1e4) / 10, r.v.get("STAT")!.at(-1)! > supply / 2]; };
   assert.deepEqual([2.5, 3.7].map((v) => at(v)), [[20, false], [200, false]]);

@@ -15,7 +15,7 @@ import { changes, contacts, endOf, MODEL, pinId, simulate, vddOf, type Run } fro
 
 const VT = 0.02585, CELSIUS = VT / 8.617333262e-5 - 273.15; // the temperature that VT is of
 /** Switches for a supply, as `driven` leaves them: between which nets, when they are on, and the most they let through. */
-type Guarded = Doc & { /** What charges a battery, and the most it gives as it is. */ fills?: { id: string; from: string; to: string; limit: number }[]; /** What a charger gives, by the time. */ chargers?: { to: string; ohms: number; at: [number, number][] }[]; /** What passes a supply on while it is told to. */ feeds?: { id: string; from: string; to: string; how: Feed; volts: number; on: [number, number][] }[]; /** The switch of a regulator between two nets, and what goes into the capacitor that times it. */ switches?: { id: string; from: string; to: string; over: Switcher["below"]; ground: boolean; ct: string; how: Switcher; hurry: [number, boolean][] }[];  /** Outputs of a 555, and what shares out its supply. */ timers?: { id: string; to: string; of: Timer; volts: number }[]; shares?: { net: string; ohms: number; volts: number }[]; guards?: { id: string; from: string; to: string; ohms: number; short: number; most: number }[] };
+type Guarded = Doc & { /** What charges a battery, and the most it gives as it is. */ fills?: { id: string; from: string; to: string; limit: number; ohms: number }[]; /** What a charger gives, by the time. */ chargers?: { to: string; ohms: number; at: [number, number][] }[]; /** What passes a supply on while it is told to. */ feeds?: { id: string; from: string; to: string; how: Feed; volts: number; on: [number, number][] }[]; /** The switch of a regulator between two nets, and what goes into the capacitor that times it. */ switches?: { id: string; from: string; to: string; over: Switcher["below"]; ground: boolean; ct: string; how: Switcher; hurry: [number, boolean][] }[];  /** Outputs of a 555, and what shares out its supply. */ timers?: { id: string; to: string; of: Timer; volts: number }[]; shares?: { net: string; ohms: number; volts: number }[]; guards?: { id: string; from: string; to: string; ohms: number; short: number; most: number }[] };
 /** What goes from one to the other through something that holds the current back to `most`. */
 const heldBack = (x: string, ohms: number, most: string) => `(${x})/${ohms}*(1+min(1e30,abs((${x})/${ohms}/(${most}))**8))**-0.125`;
 /** What a regulator gives to `out`: the least of three, which are what holds its output, what its input allows, and what it can. */
@@ -179,7 +179,7 @@ function netlist(doc: Guarded, values: Map<string, number>, out: Set<string>, ge
     asked.push([id, `i(Vq${k})`, false]);
   });
   doc.chargers?.forEach(({ to, ohms, at }, i) => lines.push(`Vask${i} ask${i} 0 pwl(${at.flat().join(" ")})`, `Rask${i} ask${i} ${N(to)} ${ohms}`));
-  doc.fills?.forEach(({ id, from, to, limit }, k) => { lines.push(`Vfill${k} fill${k} ${N(to)} 0`, `Bfill${k} ${N(from)} fill${k} I=${regulator(N(from), `fill${k}`, 4.2, { drop: 0, ohms: 0.35, most: limit })}`); asked.push([id, `i(Vfill${k})`, false]); });
+  doc.fills?.forEach(({ id, from, to, limit, ohms }, k) => { lines.push(`Vfill${k} fill${k} ${N(to)} 0`, `Von${k} on${k} 0 ${source(id, 1)}`, `Bfill${k} ${N(from)} fill${k} I=v(on${k})*(${regulator(N(from), `fill${k}`, 4.2, { drop: 0, ohms, most: limit })})`); asked.push([id, `i(Vfill${k})`, false]); });
   doc.feeds?.forEach(({ id, from, to, how, volts, on }, i) => {
     const k = `f${i}`, [p, q] = [N(from), `q${k}`], fast = end * 1e-7;
     // how far it has been turned on: at once, or slowly
@@ -224,8 +224,8 @@ function driven(source: string, values: Map<string, number>, out: Set<string>): 
     if (mux) { const group = mux.groups.find((g) => g.ways.includes(p.name)); if (group) { lines.push(sw(n, p.net, other(group.common), mux.ohms)); drive(drives, `SW${n}`, spans(ons)); } return; }
     if (pump && p.name !== "CAP+") { lines.push(sw(n, p.net, p.name === "VOUT" ? other("CAP-") : GND, p.ohms!)); drive(drives, `SW${n}`, spans(ons)); return; }
     const { asks, gives, charge } = logic(p)!;
-    if (charge && p.name === charge.to) { // only at rest: in its steady state
-      const on = spans(ons).length > 0; if (on) fills.push({ id, from: other(charge.from), to: p.net, limit: run.i.get(`${p.part}.${charge.set}/set`)![0]! * (run.v.get(p.net)!.at(-1)! < charge.volts * charge.slow[1] ? charge.slow[0] : 1) }); return;
+    if (charge && p.name === charge.to) { // with one voltage of the battery throughout
+      drive(drives, id, spans(off, false).length ? spans(off, false) : spans(ons)); fills.push({ id, from: other(charge.from), to: p.net, limit: run.i.get(`${p.part}.${charge.set}/set`)![0]! * (run.v.get(p.net)!.at(-1)! < charge.volts * charge.slow[1] ? charge.slow[0] : 1), ohms: charge.ohms }); return;
     }
     if (gives?.pins.includes(p.name)) { // a step wherever its number changes
       const all = run.codes.get(id)!, level = (code: number) => (Math.max(0, code) / 4096) * (p.volts ?? vddOf(doc));
@@ -255,8 +255,13 @@ function driven(source: string, values: Map<string, number>, out: Set<string>): 
     if (timer && p.name === "CONT") { shares.push({ net: p.net, ohms: timer.share / 1.5, volts: (2 / 3) * volts }); return; }
     if (timer && p.kind === "output") { timers.push({ id, to: p.net, of: timer, volts }); drive(drives, id, spans(ons)); return; }
     if (guard) { guards.push({ id, from: doc.pins.find((q) => q.part === p.part && q.name === guard.from)!.net, to: p.net, ohms: guard.ohms, short: guard.short, most: run.i.get(`${p.part}.${guard.set}/set`)![0]! }); drive(drives, id, spans(ons)); return; }
-    const { follows } = logic(p)!;
-    if (follows && p.kind === "output") { if (off.length && off.at(-1)![1]) return; lines.push(sw(n, other(follows), p.net, p.ohms ?? MODEL.pinOhms), sw(n + 1, p.net, GND, p.ohms ?? MODEL.pinOhms)); drive(drives, `SW${n}`, spans(ons)); drive(drives, `SW${n + 1}`, spans(ons, false)); return; }
+    const { follows, sinks, grid } = logic(p)!;
+    if (grid && p.name !== "DOUT") { // a current from the supply, or a way to ground
+      const gives = grid.sources.includes(p.name);
+      if (gives) { guards.push({ id, from: other(follows!), to: p.net, ohms: grid.ohms, short: 1, most: run.i.get(`${p.part}.${grid.set}/set`)![0]! }); drive(drives, id, spans(ons)); } else { lines.push(sw(n, other(follows!), p.net, grid.high)); drive(drives, `SW${n}`, spans(ons)); }
+      lines.push(sw(n + 1, p.net, GND, gives ? grid.off : grid.low)); drive(drives, `SW${n + 1}`, spans(ons, false)); return;
+    }
+    if (follows && p.kind === "output") { if (off.length && off.at(-1)![1]) return; const watch = logic(p)!.watch; if (watch && p.name === "OD") { lines.push(sw(n + 2, `HOLD${n}`, GND, 1), `R${n} ${other(watch.at)} HOLD${n} ${watch.holds}`); drive(drives, `SW${n + 2}`, spans(ons, false)); } lines.push(sw(n, other(follows), p.net, p.ohms ?? MODEL.pinOhms), sw(n + 1, p.net, sinks?.[p.name] ? other(sinks[p.name]!) : GND, p.ohms ?? MODEL.pinOhms)); drive(drives, `SW${n}`, spans(ons)); drive(drives, `SW${n + 1}`, spans(ons, false)); return; }
     if (!power) { drive(drives, id, spans(ons)); drive(frees, id, spans(off)); return; }
     if (isSink(power) && power.mos) {
       if (p.kind === "input") return;
@@ -273,7 +278,7 @@ function driven(source: string, values: Map<string, number>, out: Set<string>): 
     const high = spans(ons), free = spans(off), cuts = [...new Set([0, end, ...high.flat(), ...free.flat()])].sort((a, b) => a - b), within = (all: [number, number][], t: number) => all.some(([a, b]) => t >= a && t < b);
     drive(drives, `SW${n}`, high); drive(drives, `SW${n + 1}`, cuts.slice(1).flatMap((b, k): [number, number][] => { const a = cuts[k]!, mid = (a + b) / 2; return within(high, mid) || within(free, mid) ? [] : [[a, b]]; }));
   });
-  const whole = parse(`${lines.join("\n")}\n${source}`), gone = (p: Pin) => !!logic(p)?.power || !!p.gated || (!!logic(p)?.mux && isEither(logic(p), p.name)) || (!!logic(p)?.pump && p.name === "CAP-") || (!!logic(p)?.asks && p.name === logic(p)!.asks!.to) || !!logic(p)?.gives?.pins.includes(p.name) || !!logic(p)?.follows || (!!logic(p)?.timer && p.kind === "output") || !!logic(p)?.switcher;
+  const whole = parse(`${lines.join("\n")}\n${source}`), gone = (p: Pin) => !!logic(p)?.power || !!p.gated || (!!logic(p)?.mux && isEither(logic(p), p.name)) || (!!logic(p)?.pump && p.name === "CAP-") || (!!logic(p)?.asks && p.name === logic(p)!.asks!.to) || !!logic(p)?.gives?.pins.includes(p.name) || (!!logic(p)?.follows && p.kind === "output") || (!!logic(p)?.timer && p.kind === "output") || !!logic(p)?.switcher;
   for (const e of whole.elements) e.ohms = ohms.get(e.ref) ?? e.ohms;
   return { ...whole, chargers, fills, guards, feeds, timers, shares, switches, time: endOf(doc), parts: new Map([...whole.parts].map(([n, { type, ...p }]) => [n, p])), pins: whole.pins.filter((p) => !gone(p)), drives: [...whole.drives, ...drives], frees: [...whole.frees, ...frees] };
 }
@@ -301,6 +306,7 @@ async function compare({ name, source, values, out }: Case, k: number, attempt =
   if (!((rows.at(-1)?.[0] ?? 0) > own.end * 0.999)) return next();
   const other: Run = { ...own, t: rows.map((r) => r[0]!), v: new Map(), i: new Map() };
   asked.forEach(([n, , isNet], j) => (isNet ? own.v : own.i).has(n) && (isNet ? other.v : other.i).set(n, rows.map((r) => r[j + 1]!)));
+  for (const p of doc.pins) if (p.sets) { other.v.delete(p.net); for (const e of doc.elements) if (e.nets.includes(p.net)) other.i.delete(e.ref); } // what is on such a line is not worked out
   const flows = [...other.i].filter(([n]) => !n.startsWith("C")), most = greatest(flows.map(([, y]) => greatest(y)), 1e-6); // less than a microamp is none
   const volts = Math.max(0, ...[...other.v].map(([n, y]) => apart(own, own.v.get(n)!, other, y, 0.1))), amps = Math.max(0, ...flows.map(([n, y]) => apart(own, own.i.get(n)!, other, y, most * 0.01)));
   if (process.env.EACH) console.log(name, [...other.v].map(([n, y]) => `${n} ${(apart(own, own.v.get(n)!, other, y, 0.1) * 100).toFixed(1)}%`).join(", "), flows.map(([n, y]) => `${n} ${(apart(own, own.i.get(n)!, other, y, most * 0.01) * 100).toFixed(1)}% of ${greatest(y).toPrecision(3)}`).join(", "));

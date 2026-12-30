@@ -243,6 +243,38 @@ pin LED2.DIN  NEXT  input
 
 The colour it shows is drawn at `DIN`. That input is High only over 70 % of its supply and Low under 30 %, as in its datasheet.
 
+### Lighting LEDs in turn
+
+A `MAX7219` lights eight seven-segment digits, or eight by eight LEDs, as it is told over SPI.
+
+```text
+part U1  5V MAX7219
+pin U1.LOAD  LOAD  input
+pin U1.CLK   SCK   input
+pin U1.DIN   MOSI  input
+pin U1.V+    V5    power
+pin U1.ISET  ISET  analog
+pin U1.SEGA  A     output
+pin U1.SEGB  B     output
+pin U1.DIG0  D0    output
+R4    V5  ISET  28k
+LED1  A   D0    1.8V
+LED2  B   D0    1.8V
+```
+
+Its pins are `SEGA` to `SEGG` and `SEGDP` for the segments, `DIG0` to `DIG7` for the digits, and `DOUT` for the next one of its kind. Write only those that are used. It needs a resistor between `ISET` and `V+`, which sets the current. As `LOAD` goes High it takes the 16 bits before that, as an address and what goes there.
+
+| Address | What goes there |
+|---|---|
+| `0x01` to `0x08` | What digits 0 to 7 show |
+| `0x09` | For each digit, whether that is read as a number (1) or goes to the segments bit by bit (0; from the top DP, A, B, … G) |
+| `0x0A` | How bright, from `0x00` to `0x0F` |
+| `0x0B` | How many digits there are, less one |
+| `0x0C` | `0x01` lights them. At first they are off |
+| `0x0F` | `0x01` lights everything, as a test |
+
+The LEDs are drawn in a grid, as the keys of a matrix are.
+
 ### ICs that make a voltage of a number
 
 An `MCP4725` makes a voltage at `VOUT`, an `output`, from a number between 0 and 4095. Its supply counts as 4096. Write the number as two bytes, as in `write 0x60 0x04 0x00` for 1024. With `A0` High its address is `0x61`. It begins with 2048, which is what a new one has in its memory.
@@ -313,6 +345,35 @@ pin U2.VBAT  VB    output
 R21   PROG GND 5k
 BAT2  VB   GND 3.7V 0.2
 ```
+
+A `TP4056` charges with 1200 ÷ the ohms, in amperes, and at most with 1 A. Its pins are `VCC` (`power`), `CE` (`input`, High to charge), `PROG` (`analog`), `BAT` (`output`), and `CHRG` and `STDBY` (`open-drain`). `CHRG` pulls to Low while it charges, and `STDBY` once it is done.
+
+### Guarding a battery
+
+A `DW01A` watches one lithium-ion cell, and turns off N-channel MOSFETs beside it when the cell is used up too far, charged too far, or gives too much.
+
+| Pin | Written as | What it does |
+| --- | --- | --- |
+| `VCC` | `power` | The voltage of the battery, through 470 Ω and 0.1 µF |
+| `CS` | `analog` | The voltage left over both MOSFETs, through 1 kΩ from the minus side of the load |
+| `OD` | `output` | The gate of the MOSFET that cuts what flows out |
+| `OC` | `output` | The gate of the MOSFET that cuts what flows in |
+
+```text
+part U3  DW01A
+pin U3.VCC  VC  power
+pin U3.CS   CS  analog
+pin U3.OD   OD  output
+pin U3.OC   OC  output
+BAT3  PP  GND  3.7V 50m
+R31   PP  VC   470
+C31   VC  GND  100n
+M31   MID OD   GND  1V 50m
+M32   MID OC   PM   1V 50m
+R32   PM  CS   1k
+```
+
+The load goes between `PP` and `PM`.
 
 ### Reset ICs
 
@@ -637,6 +698,9 @@ Components are worked out with simple models, so expect differences from real on
 - An output of a `TBD62083` has 2 Ω, and its diodes leave 2 V, the most in its datasheet. Its inputs are High from 2.5 V on and Low under 0.6 V, and take nothing, where a real one takes up to 0.1 mA.
 - A memory takes the whole 5 ms that its datasheet allows for keeping what was written. Many are done sooner.
 - An `MCP73831` is the one with `-2AC` in its name, with the typical values. It works from 3.45 V on. What it takes for itself (about 0.5 mA), and that it gives less when it is too hot, are left out. The battery does not fill up: its voltage is the one that is written.
+- A `TP4056` has the typical values too. It works with a supply over 3.8 V that is 0.1 V over the battery. The 1200 it goes by is 1000 or 1100 for some, by maker and by year. `TEMP` is taken to be at GND, so that it does not look at how warm the battery is, and cannot be written.
+- A `MAX7219` has the typical values. Each digit has 1/6400 s, the first 1/32 of which is dark. The current of a segment comes from the resistor by a formula that goes with the table in the datasheet for LEDs of 2 V; under 9.53 kΩ it is no more. It is less once there is less than about 1 V between the pin and the supply. As the datasheet has it, an input is High over 3.5 V and Low under 0.8 V. The digits are taken to be all 0 at first. What the IC takes for itself is left out.
+- A `DW01A` has the typical values. It cuts off 80 ms after the battery is over 4.3 V, 40 ms after it is under 2.4 V, 10 ms after `CS` is over 0.15 V, and 5 µs after that is over 1.35 V. To see that the load is gone after too much has flowed, it is taken to pull `CS` to GND with 20 kΩ inside. The datasheet does not give that: it is made up to go with what it says, that a load of more than some 500 kΩ counts as none. Left out are that it does not charge a cell that is all but empty, and the 3 µA it takes for itself.
 - A `MAX485` drives each line through 30 Ω, and has 15 kΩ from each to GND. It reads High once `A` is 10 mV over `B` and Low once it is 10 mV under, and keeps its last reading in between. Its datasheet promises that only from ±200 mV on. An `MCP2561` drives each through 45 Ω, which is 2 V over 60 Ω, and has 30 kΩ from each to half its supply. Its `RXD` goes Low with more than 0.75 V between the lines, and High under 0.65 V. Their delays, the voltages they stand, what stops one that sends for too long, and reflections at the ends of a line are left out.
 - At 1 A the switch of an `MC34063` leaves about 1.05 V between a line and GND, and about 1.5 V between a supply and a line. How long it is on follows the formula in its datasheet, the capacitor at `CT` ÷ 40 µF, in seconds. Emptying that takes a sixth of the time. Its delays, and the current it uses itself, are left out.
 - A `74HC4051`, `74HC4052` or `74HC4053` joins the pins that are chosen through 80 Ω, the typical value with a supply of 4.5 V. That it has more with a lower supply, takes a moment to change over, and has a capacitance inside, is left out.
@@ -734,6 +798,7 @@ Before a picture is given out, the connections are read back from the lines as d
 | Making a wave with a DAC on SPI | [dac-spi.glyph](examples/dac-spi.glyph) | [SVG](examples/dac-spi.en.svg) |
 | Moving many servos over I2C | [servo-i2c.glyph](examples/servo-i2c.glyph) | [SVG](examples/servo-i2c.en.svg) |
 | Telling LEDs their colours over one line | [ws2812.glyph](examples/ws2812.glyph) | [SVG](examples/ws2812.en.svg) |
+| Lighting a seven-segment display digit by digit | [max7219.glyph](examples/max7219.glyph) | [SVG](examples/max7219.en.svg) |
 | RS-485, past a source of noise | [rs485.glyph](examples/rs485.glyph) | [SVG](examples/rs485.en.svg) |
 | CAN, with two that send at once | [can.glyph](examples/can.glyph) | [SVG](examples/can.en.svg) |
 | Calming the ringing of a fast signal | [damping.glyph](examples/damping.glyph) | [SVG](examples/damping.en.svg) |
@@ -792,6 +857,8 @@ Before a picture is given out, the connections are read back from the lines as d
 | What the CC line of USB Type-C says about the current | [usb-c.glyph](examples/usb-c.glyph) | [SVG](examples/usb-c.en.svg) |
 | Getting 12 V from a USB PD charger | [usb-pd.glyph](examples/usb-pd.glyph) | [SVG](examples/usb-pd.en.svg) |
 | Charging a lithium-ion battery | [li-ion.glyph](examples/li-ion.glyph) | [SVG](examples/li-ion.en.svg) |
+| Two LEDs that tell charging from done | [li-ion-leds.glyph](examples/li-ion-leds.glyph) | [SVG](examples/li-ion-leds.en.svg) |
+| Cutting off a lithium-ion battery to guard it | [li-ion-guard.glyph](examples/li-ion-guard.glyph) | [SVG](examples/li-ion-guard.en.svg) |
 | Guarding the supply of a USB port | [usb-port.glyph](examples/usb-port.glyph) | [SVG](examples/usb-port.en.svg) |
 | Holding down the voltage as USB is plugged in | [usb-plug.glyph](examples/usb-plug.glyph) | [SVG](examples/usb-plug.en.svg) |
 | Guarding a data line of USB against static electricity | [usb-esd.glyph](examples/usb-esd.glyph) | [SVG](examples/usb-esd.en.svg) |

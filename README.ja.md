@@ -246,6 +246,38 @@ pin LED2.DIN  NEXT  input
 
 光っている色は、`DIN` の所に描きます。この入力は、データシートのとおり、電源の 70 % を超えると High、30 % を下回ると Low です。
 
+### LED を順に光らせる IC
+
+`MAX7219` は、7 セグメント LED 8 桁か、8×8 の LED を、SPI で受け取ったとおりに光らせます。
+
+```text
+part U1  5V MAX7219
+pin U1.LOAD  LOAD  input
+pin U1.CLK   SCK   input
+pin U1.DIN   MOSI  input
+pin U1.V+    V5    power
+pin U1.ISET  ISET  analog
+pin U1.SEGA  A     output
+pin U1.SEGB  B     output
+pin U1.DIG0  D0    output
+R4    V5  ISET  28k
+LED1  A   D0    1.8V
+LED2  B   D0    1.8V
+```
+
+端子は、セグメントが `SEGA`〜`SEGG` と `SEGDP`、桁が `DIG0`〜`DIG7`、次の IC へ渡すのが `DOUT` です。使うものだけを書きます。`ISET` と `V+` の間には、電流を決める抵抗が要ります。`LOAD` が High になった時に、その前の 16 bit を、番地と中身として受け取ります。
+
+| 番地 | 中身 |
+|---|---|
+| `0x01`〜`0x08` | 0〜7 桁目に出すもの |
+| `0x09` | 桁ごとに、数字として読む（1）か、1 bit ずつセグメントに出す（0、上から DP、A、B、…、G）か |
+| `0x0A` | 明るさ。`0x00`〜`0x0F` |
+| `0x0B` | 使う桁の数 − 1 |
+| `0x0C` | `0x01` で光らせる。初めは消えている |
+| `0x0F` | `0x01` ですべてを光らせる（試験用） |
+
+LED は、キーマトリクスのように、格子に並べて描きます。
+
 ### 数を電圧にする IC
 
 `MCP4725` は、0〜4095 の数を、`VOUT`（`output`）の電圧にします。電源の電圧が 4096 にあたります。数は 2 バイトで書きます（例：1024 なら `write 0x60 0x04 0x00`）。`A0` を High にすると、番地は `0x61` です。初めは、新品の記憶にある 2048 です。
@@ -316,6 +348,35 @@ pin U2.VBAT  VB    output
 R21   PROG GND 5k
 BAT2  VB   GND 3.7V 0.2
 ```
+
+`TP4056` は、1200 ÷ 抵抗（Ω）の電流（A）で、最大 1 A まで充電します。端子は `VCC`（`power`）、`CE`（`input`、High で充電する）、`PROG`（`analog`）、`BAT`（`output`）、`CHRG` と `STDBY`（`open-drain`）です。`CHRG` は充電の間に、`STDBY` は終わると、Low に引きます。
+
+### 電池を守る IC
+
+`DW01A` は、1 つのリチウムイオン電池を見張り、使いすぎ、充電しすぎ、流しすぎの時に、外の N チャネルの MOSFET を切ります。
+
+| 端子 | 書き方 | 働き |
+| --- | --- | --- |
+| `VCC` | `power` | 電池の電圧。470 Ω と 0.1 µF を通してつなぐ |
+| `CS` | `analog` | MOSFET 2 つに残る電圧。1 kΩ を通して、負荷のマイナス側につなぐ |
+| `OD` | `output` | 出ていく電流を切る MOSFET のゲート |
+| `OC` | `output` | 入ってくる電流を切る MOSFET のゲート |
+
+```text
+part U3  DW01A
+pin U3.VCC  VC  power
+pin U3.CS   CS  analog
+pin U3.OD   OD  output
+pin U3.OC   OC  output
+BAT3  PP  GND  3.7V 50m
+R31   PP  VC   470
+C31   VC  GND  100n
+M31   MID OD   GND  1V 50m
+M32   MID OC   PM   1V 50m
+R32   PM  CS   1k
+```
+
+負荷は、`PP` と `PM` の間につなぎます。
 
 ### リセット IC
 
@@ -640,6 +701,9 @@ R6  LOAD GND  10
 - `TBD62083` の出力は 2 Ω です。ダイオードは、データシートの最大の 2 V とします。入力は 2.5 V から High、0.6 V までが Low です。入力の電流（実物は 0.1 mA 以下）は扱いません。
 - 記憶の IC は、書いたものを残すのに、データシートの最大の 5 ms をいつも使います。実物は、もっと早く終わることが多いです。
 - `MCP73831` は、名前に `-2AC` が付くもので、標準の値を使います。電源が 3.45 V を超えると働きます。IC が使う電流（約 0.5 mA）と、熱くなると電流を減らす働きは扱いません。電池は、充電しても増えず、書いた電圧のままです。
+- `TP4056` も標準の値を使います。電源が 3.8 V を超え、電池より 0.1 V 高いと働きます。電流の式の 1200 は、作った会社や年によって 1000 や 1100 のことがあります。`TEMP` は GND につないだ（温度を見ない）とみなし、書けません。
+- `MAX7219` は標準の値を使います。1 桁は 1/6400 秒で、その初めの 1/32 は暗くします。セグメントの電流は、データシートの表（2 V の LED）に合う式で抵抗から求め、9.53 kΩ より小さくしても増えません。セグメントの端子と電源の間が約 1 V より小さくなると減ります。入力は、データシートのとおり 3.5 V を超えると High、0.8 V を下回ると Low です。桁の中身は、初めはすべて 0 とみなします。IC が使う電流は扱いません。
+- `DW01A` は標準の値を使います。充電しすぎは 4.3 V を超えて 80 ms、使いすぎは 2.4 V を下回って 40 ms、流しすぎは `CS` が 0.15 V を超えて 10 ms、ショートは 1.35 V を超えて 5 µs で切ります。負荷が外れたことは、流しすぎで切った後の `CS` を中の 20 kΩ で GND に引いて調べるとみなします。この値は資料になく、負荷が約 500 kΩ より大きければ外れたとみなす、という説明に合わせた仮のものです。電池がほとんど空の時に充電を止める働きと、IC が使う電流（約 3 µA）は扱いません。
 - `MAX485` は、1 本ごとに 30 Ω で駆動し、各端子に GND への 15 kΩ があります。`A` と `B` の差が 10 mV を上回ると High、−10 mV を下回ると Low と読み、間では前の読みを保ちます。データシートが約束するのは ±200 mV からです。`MCP2561` は 45 Ω で駆動し（60 Ω の両端で 2 V）、各端子に電源の半分への 30 kΩ があります。差が 0.75 V を上回ると `RXD` を Low に、0.65 V を下回ると High にします。どちらも、遅れ、耐えられる電圧、送りすぎを止める働き、線の端での反射は扱いません。
 - `MC34063` のスイッチには、1 A を流した時、線と GND の間なら約 1.05 V、電源と線の間なら約 1.5 V が残ります。オンの長さは、データシートの式（`CT` のコンデンサー ÷ 40 µF 秒）に合わせました。放電は、その 6 分の 1 の時間です。切り替わりの遅れと、IC 自身が使う電流は扱いません。
 - `74HC4051`、`74HC4052`、`74HC4053` は、選んだ端子どうしを 80 Ω でつなぎます（電源が 4.5 V の時の標準値）。電源が低いほど増えること、切り替わりの遅れ、中の容量は扱いません。
@@ -737,6 +801,7 @@ R6  LOAD GND  10
 | SPI の DA 変換 IC で波を作る | [dac-spi.glyph](examples/dac-spi.glyph) | [SVG](examples/dac-spi.svg) |
 | I2C でサーボを何台も動かす | [servo-i2c.glyph](examples/servo-i2c.glyph) | [SVG](examples/servo-i2c.svg) |
 | 1 本の線で、つないだ LED の色を変える | [ws2812.glyph](examples/ws2812.glyph) | [SVG](examples/ws2812.svg) |
+| 7 セグメント LED を順に光らせる | [max7219.glyph](examples/max7219.glyph) | [SVG](examples/max7219.svg) |
 | RS-485 で、雑音のある所を通す | [rs485.glyph](examples/rs485.glyph) | [SVG](examples/rs485.svg) |
 | CAN で、2 台が同時に送る | [can.glyph](examples/can.glyph) | [SVG](examples/can.svg) |
 | 速い信号の揺れを抵抗で抑える | [damping.glyph](examples/damping.glyph) | [SVG](examples/damping.svg) |
@@ -795,6 +860,8 @@ R6  LOAD GND  10
 | USB Type-C の CC で、もらえる電流を知る | [usb-c.glyph](examples/usb-c.glyph) | [SVG](examples/usb-c.svg) |
 | USB PD の充電器から 12 V をもらう | [usb-pd.glyph](examples/usb-pd.glyph) | [SVG](examples/usb-pd.svg) |
 | リチウムイオン電池を充電する | [li-ion.glyph](examples/li-ion.glyph) | [SVG](examples/li-ion.svg) |
+| 充電中と充電終わりを 2 つの LED で知らせる | [li-ion-leds.glyph](examples/li-ion-leds.glyph) | [SVG](examples/li-ion-leds.svg) |
+| リチウムイオン電池を切り離して守る | [li-ion-guard.glyph](examples/li-ion-guard.glyph) | [SVG](examples/li-ion-guard.svg) |
 | USB の差し込み口の電源を守る | [usb-port.glyph](examples/usb-port.glyph) | [SVG](examples/usb-port.svg) |
 | USB を差した瞬間の高い電圧を抑える | [usb-plug.glyph](examples/usb-plug.glyph) | [SVG](examples/usb-plug.svg) |
 | USB の信号線を静電気から守る | [usb-esd.glyph](examples/usb-esd.glyph) | [SVG](examples/usb-esd.svg) |

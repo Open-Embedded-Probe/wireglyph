@@ -125,6 +125,8 @@
   "measures": "{0} gives what there was when it was told to measure; that takes {1}, {2} or {3} (from fine to rough, at the most), during which it does not answer when asked; errors are left out",
   "dated": "{0} is taken to be at midnight of 1 January 2000 at first and to count exactly; of its other pins, 32kHz and RST are left out",
   "charge": "{0} charges with {1} ÷ the resistor at {2} (in Ω) amperes, up to {3}. While the battery is under {5}, only {4} of that flows. At {3} it stops once the current has gone down to {6}, and begins again under {7}",
+  "watch": "{0} watches the battery at VCC. After {3} over {1} it makes OC Low, until it is under {2}, or under {1} with something taken out. After {6} under {4} it makes OD Low, until it is over {5}. After {8} with CS over {7}, or {10} over {9}, it makes OD Low too, until the load is gone",
+  "grid": "{0} lights one digit after the other, for {1} each. The current of a segment goes by the resistor between {2} and {3} ({5} with {4}, {7} with {6}). The pin of the digit that is lit is joined to GND with {8}",
   "feed": "{0} has {1} while it is on; its output begins to go up some {2} after it is turned on and takes some {3} for that; even while it is off, a current goes back from an output that is higher than its input; it does not limit the current",
   "empties": "while {0} is off, it puts {1} from its output to GND",
   "coupler": "Vf of the LED in an optocoupler is about {0}, and its transistor carries up to its CTR times the current there",

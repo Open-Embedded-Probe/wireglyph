@@ -1,0 +1,155 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="823" height="1098" viewBox="-198 0 823 1098" role="img" lang="ja">
+<title>充電中と充電終わりを 2 つの LED で知らせる</title>
+<desc>C1 10 µF: VBUS - GND; R1 2 kΩ 充電の電流を決める: PROG - GND; R2 1 kΩ: VBUS - LA; LED1 Vf 1.8 V 充電中: LA - CHRG; R3 1 kΩ: VBUS - LB; LED2 Vf 2.1 V 充電終わり: LB - DONE; BAT1 3.7 V 100 mΩ リチウムイオン電池: VB - GND; C2 10 µF: VB - GND; MCU.D5 (output): CE; U1.CE (input): CE; U1.VCC (power): VBUS; U1.PROG (analog): PROG; U1.BAT (output): VB; U1.CHRG (open-drain): CHRG; U1.STDBY (open-drain): DONE</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env{stroke:#6a7280}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env{stroke:#93a0b3}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="-198" y="0" width="823" height="1098"/>
+<linearGradient id="MCU-fill" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="MCU-line" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M-170 110H-8A8 8 0 0 1 0 118V242A8 8 0 0 1 -8 250H-170" fill="url(#MCU-fill)" stroke="url(#MCU-line)" stroke-width="1.5"/>
+<linearGradient id="U1-fill" gradientUnits="userSpaceOnUse" x1="460" y1="0" x2="370" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="U1-line" gradientUnits="userSpaceOnUse" x1="460" y1="0" x2="370" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M460 110H298A8 8 0 0 0 290 118V1062A8 8 0 0 0 298 1070H460" fill="url(#U1-fill)" stroke="url(#U1-line)" stroke-width="1.5"/>
+<g id="MCU"><title>MCU</title>
+  <g id="MCU.D5"><title>MCU.D5</title>
+  <path class="w" d="M0 180H-58"/>
+  <path class="s" d="M-84 165V195L-58 180Z"/>
+  <path class="a" d="M-84 180H-136"/>
+</g>
+  <text x="-14" y="135" text-anchor="end"><tspan class="id">MCU</tspan><tspan class="v" dx="6">5 V</tspan></text>
+  <text class="pin" x="-10" y="171" text-anchor="end">D5</text>
+</g>
+<g id="U1"><title>U1</title>
+  <g id="U1.CE"><title>U1.CE</title>
+  <path class="w" d="M290 180H348"/>
+  <path class="s" d="M348 165V195L374 180Z"/>
+  <path class="a" d="M374 180H426"/>
+</g>
+  <g id="U1.PROG"><title>U1.PROG</title>
+  <path class="w" d="M348 270H290"/>
+  <path class="s" d="M348 270L358 257H382V283H358Z"/>
+  <path class="a" d="M382 270H426"/>
+</g>
+  <g id="U1.CHRG"><title>U1.CHRG</title>
+  <path class="w" d="M290 540H340V566M340 598V630"/>
+  <path class="s" d="M340 566H359M340 598H359M359 560V604M367 564V600"/>
+  <path class="si" d="M343 598L352 593.5V602.5Z"/>
+  <path class="a gate" d="M367 582H444"/>
+  <path class="s" d="M329 630H351M333 635H347M337 640H343"/>
+</g>
+  <g id="U1.STDBY"><title>U1.STDBY</title>
+  <path class="w" d="M290 720H340V746M340 778V810"/>
+  <path class="s" d="M340 746H359M340 778H359M359 740V784M367 744V780"/>
+  <path class="si" d="M343 778L352 773.5V782.5Z"/>
+  <path class="a gate" d="M367 762H444"/>
+  <path class="s" d="M329 810H351M333 815H347M337 820H343"/>
+</g>
+  <g id="U1.BAT"><title>U1.BAT</title>
+  <path class="w" d="M290 870H344"/>
+  <path class="s" d="M344 870L374 855M378 870H426"/>
+  <circle class="si" cx="344" cy="870" r="2.4"/>
+</g>
+  <text x="304" y="135" text-anchor="start"><tspan class="id">U1</tspan><tspan class="v" dx="6">TP4056</tspan></text>
+  <text class="pin" x="300" y="171" text-anchor="start">CE</text>
+  <text class="pin" x="300" y="261" text-anchor="start">PROG</text>
+  <text class="pin" x="300" y="531" text-anchor="start">CHRG</text>
+  <text class="pin" x="300" y="711" text-anchor="start">STDBY</text>
+  <text class="pin" x="300" y="861" text-anchor="start">BAT</text>
+  <text class="pin" x="300" y="1005" text-anchor="start">VCC</text>
+</g>
+<g id="net-CE"><title>CE</title>
+  <path class="w" d="M0 180H290"/>
+</g>
+<g id="net-PROG"><title>PROG</title>
+  <path class="w" d="M0 270H290"/>
+  <path class="w" d="M0 270V285"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M0 345V360"/>
+  <path class="w" d="M0 945V960"/>
+  <path class="w" d="M170 945V960"/>
+  <path class="w" d="M530 190V270"/>
+</g>
+<g id="net-VBUS"><title>VBUS</title>
+  <path class="w" d="M290 1000H240M240 1000V970"/>
+  <path class="w" d="M0 410V445"/>
+  <path class="w" d="M0 590V625"/>
+  <path class="w" d="M530 50V130"/>
+</g>
+<g id="net-LA"><title>LA</title>
+  <path class="w" d="M0 540H90"/>
+  <path class="w" d="M0 505V540"/>
+</g>
+<g id="net-CHRG"><title>CHRG</title>
+  <path class="w" d="M150 540H290"/>
+</g>
+<g id="net-LB"><title>LB</title>
+  <path class="w" d="M0 720H90"/>
+  <path class="w" d="M0 685V720"/>
+</g>
+<g id="net-DONE"><title>DONE</title>
+  <path class="w" d="M150 720H290"/>
+</g>
+<g id="net-VB"><title>VB</title>
+  <path class="w" d="M0 870H290"/>
+  <path class="w" d="M0 870V885"/>
+  <path class="w" d="M170 870V885"/>
+</g>
+<path class="s" d="M-11 360H11M-7 365H7M-3 370H3"/>
+<path class="s" d="M-12 410H12"/>
+<text x="0" y="400" text-anchor="middle"><tspan class="id">VBUS</tspan><tspan class="v" dx="6">5 V</tspan></text>
+<path class="s" d="M-12 590H12"/>
+<text x="0" y="580" text-anchor="middle"><tspan class="id">VBUS</tspan><tspan class="v" dx="6">5 V</tspan></text>
+<path class="s" d="M-11 960H11M-7 965H7M-3 970H3"/>
+<path class="s" d="M159 960H181M163 965H177M167 970H173"/>
+<path class="s" d="M228 970H252"/>
+<text x="240" y="960" text-anchor="middle"><tspan class="id">VBUS</tspan><tspan class="v" dx="6">5 V</tspan></text>
+<path class="s" d="M518 50H542"/>
+<text x="530" y="40" text-anchor="middle"><tspan class="id">VBUS</tspan><tspan class="v" dx="6">5 V</tspan></text>
+<path class="s" d="M519 270H541M523 275H537M527 280H533"/>
+<g id="R1"><title>R1</title>
+  <g transform="translate(0 315)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="20" y="311" text-anchor="start">R1</text>
+  <text class="v" x="20" y="330" text-anchor="start">2 kΩ</text>
+  <text class="n" x="20" y="349" text-anchor="start">充電の電流を決める</text>
+</g>
+<g id="LED1"><title>LED1</title>
+  <g transform="translate(120 540) rotate(-90)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-11 9H11"/><path class="w" d="M0 -9V9"/><path class="s" d="M-15 -3L-25 4M-15 6L-25 13"/><path class="si" d="M-28 6l7 -.8l-3.7 -5.3zM-28 15l7 -.8l-3.7 -5.3z"/></g>
+  <text x="120" y="520" text-anchor="middle"><tspan class="id">LED1</tspan><tspan class="v" dx="6">Vf 1.8 V</tspan></text>
+  <text class="n" x="120" y="584" text-anchor="middle">充電中</text>
+</g>
+<g id="R2"><title>R2</title>
+  <g transform="translate(0 475)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="20" y="471" text-anchor="start">R2</text>
+  <text class="v" x="20" y="490" text-anchor="start">1 kΩ</text>
+</g>
+<g id="LED2"><title>LED2</title>
+  <g transform="translate(120 720) rotate(-90)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-11 9H11"/><path class="w" d="M0 -9V9"/><path class="s" d="M-15 -3L-25 4M-15 6L-25 13"/><path class="si" d="M-28 6l7 -.8l-3.7 -5.3zM-28 15l7 -.8l-3.7 -5.3z"/></g>
+  <text x="120" y="700" text-anchor="middle"><tspan class="id">LED2</tspan><tspan class="v" dx="6">Vf 2.1 V</tspan></text>
+  <text class="n" x="120" y="764" text-anchor="middle">充電終わり</text>
+</g>
+<g id="R3"><title>R3</title>
+  <g transform="translate(0 655)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="20" y="651" text-anchor="start">R3</text>
+  <text class="v" x="20" y="670" text-anchor="start">1 kΩ</text>
+</g>
+<g id="BAT1"><title>BAT1</title>
+  <g transform="translate(0 915)"><path class="w" d="M0 -30V-4M0 4V30"/><path class="s" d="M-14 -4H14M5 -11H12M8.5 -14.5V-7.5"/><path class="si" d="M-7 2.5H7V6H-7Z"/></g>
+  <text class="id" x="20" y="911" text-anchor="start">BAT1</text>
+  <text class="v" x="20" y="930" text-anchor="start">3.7 V 100 mΩ</text>
+  <text class="n" x="20" y="949" text-anchor="start">リチウムイオン電池</text>
+</g>
+<g id="C2"><title>C2</title>
+  <g transform="translate(170 915)"><path class="w" d="M0 -30V-4M0 4V30"/><path class="s" d="M-14 -4H14M-14 4H14"/></g>
+  <text class="id" x="194" y="911" text-anchor="start">C2</text>
+  <text class="v" x="194" y="930" text-anchor="start">10 µF</text>
+</g>
+<g id="C1"><title>C1</title>
+  <g transform="translate(530 160)"><path class="w" d="M0 -30V-4M0 4V30"/><path class="s" d="M-14 -4H14M-14 4H14"/></g>
+  <text class="id" x="554" y="156" text-anchor="start">C1</text>
+  <text class="v" x="554" y="175" text-anchor="start">10 µF</text>
+</g>
+<circle class="dot" cx="170" cy="870" r="3.6"/>
+<text class="net" x="145" y="171" text-anchor="middle">CE</text>
+<text class="net" x="145" y="261" text-anchor="middle">PROG</text>
+<text class="net" x="45" y="531" text-anchor="middle">LA</text>
+<text class="net" x="220" y="531" text-anchor="middle">CHRG</text>
+<text class="net" x="45" y="711" text-anchor="middle">LB</text>
+<text class="net" x="220" y="711" text-anchor="middle">DONE</text>
+<text class="net" x="85" y="861" text-anchor="middle">VB</text>
+</svg>

@@ -1,0 +1,195 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1045" height="1248" viewBox="-211 0 1045 1248" role="img" lang="ja">
+<title>7 セグメント LED を順に光らせる</title>
+<desc>C1 100 nF: V5 - GND; R1 28 kΩ LED の電流を決める: V5 - ISET; LED1 Vf 1.8 V 0 桁目の A: A - D0; LED2 Vf 1.8 V 0 桁目の B: B - D0; LED3 Vf 1.8 V 0 桁目の C: C - D0; LED4 Vf 1.8 V 1 桁目の A: A - D1; LED5 Vf 1.8 V 1 桁目の B: B - D1; LED6 Vf 1.8 V 1 桁目の C: C - D1; MCU.CS (output): LOAD; MCU.SCK (output): SCK; MCU.MOSI (output): MOSI; U1.LOAD (input): LOAD; U1.CLK (input): SCK; U1.DIN (input): MOSI; U1.V+ (power): V5; U1.ISET (analog): ISET; U1.SEGA (output): A; U1.SEGB (output): B; U1.SEGC (output): C; U1.DIG0 (output): D0; U1.DIG1 (output): D1</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env{stroke:#6a7280}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env{stroke:#93a0b3}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="-211" y="0" width="1045" height="1248"/>
+<linearGradient id="MCU-fill" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="MCU-line" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M-170 110H-8A8 8 0 0 1 0 118V382A8 8 0 0 1 -8 390H-170" fill="url(#MCU-fill)" stroke="url(#MCU-line)" stroke-width="1.5"/>
+<linearGradient id="U1-fill" gradientUnits="userSpaceOnUse" x1="-182.4" y1="0" x2="-92.4" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="U1-line" gradientUnits="userSpaceOnUse" x1="-182.4" y1="0" x2="-92.4" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M-182.4 590H-8A8 8 0 0 1 0 598V962A8 8 0 0 1 -8 970H-182.4" fill="url(#U1-fill)" stroke="url(#U1-line)" stroke-width="1.5"/>
+<linearGradient id="U1-2-fill" gradientUnits="userSpaceOnUse" x1="332.4" y1="0" x2="242.4" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="U1-2-line" gradientUnits="userSpaceOnUse" x1="332.4" y1="0" x2="242.4" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M332.4 110H158A8 8 0 0 0 150 118V622A8 8 0 0 0 158 630H332.4" fill="url(#U1-2-fill)" stroke="url(#U1-2-line)" stroke-width="1.5"/>
+<linearGradient id="U1-3-fill" gradientUnits="userSpaceOnUse" x1="672.4" y1="0" x2="582.4" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="U1-3-line" gradientUnits="userSpaceOnUse" x1="672.4" y1="0" x2="582.4" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M672.4 930H498A8 8 0 0 0 490 938V1212A8 8 0 0 0 498 1220H672.4" fill="url(#U1-3-fill)" stroke="url(#U1-3-line)" stroke-width="1.5"/>
+<g id="MCU"><title>MCU</title>
+  <g id="MCU.CS"><title>MCU.CS</title>
+  <path class="w" d="M0 180H-58"/>
+  <path class="s" d="M-84 165V195L-58 180Z"/>
+  <path class="a" d="M-84 180H-136"/>
+</g>
+  <g id="MCU.SCK"><title>MCU.SCK</title>
+  <path class="w" d="M0 250H-58"/>
+  <path class="s" d="M-84 235V265L-58 250Z"/>
+  <path class="a" d="M-84 250H-136"/>
+</g>
+  <g id="MCU.MOSI"><title>MCU.MOSI</title>
+  <path class="w" d="M0 320H-58"/>
+  <path class="s" d="M-84 305V335L-58 320Z"/>
+  <path class="a" d="M-84 320H-136"/>
+</g>
+  <text x="-14" y="135" text-anchor="end"><tspan class="id">MCU</tspan><tspan class="v" dx="6">5 V</tspan></text>
+  <text class="pin" x="-10" y="171" text-anchor="end">CS</text>
+  <text class="pin" x="-10" y="241" text-anchor="end">SCK</text>
+  <text class="pin" x="-10" y="311" text-anchor="end">MOSI</text>
+</g>
+<g id="U1"><title>U1</title>
+  <g id="U1.SEGA"><title>U1.SEGA</title>
+  <path class="w" d="M0 660H-58"/>
+  <path class="s" d="M-84 645V675L-58 660Z"/>
+  <path class="a" d="M-84 660H-148.4"/>
+</g>
+  <g id="U1.SEGB"><title>U1.SEGB</title>
+  <path class="w" d="M0 780H-58"/>
+  <path class="s" d="M-84 765V795L-58 780Z"/>
+  <path class="a" d="M-84 780H-148.4"/>
+</g>
+  <g id="U1.SEGC"><title>U1.SEGC</title>
+  <path class="w" d="M0 900H-58"/>
+  <path class="s" d="M-84 885V915L-58 900Z"/>
+  <path class="a" d="M-84 900H-148.4"/>
+</g>
+  <text x="-14" y="615" text-anchor="end"><tspan class="id">U1</tspan><tspan class="v" dx="6">MAX7219 5 V</tspan></text>
+  <text class="pin" x="-10" y="651" text-anchor="end">SEGA</text>
+  <text class="pin" x="-10" y="771" text-anchor="end">SEGB</text>
+  <text class="pin" x="-10" y="891" text-anchor="end">SEGC</text>
+</g>
+<g id="U1-2"><title>U1</title>
+  <g id="U1.LOAD"><title>U1.LOAD</title>
+  <path class="w" d="M150 180H208"/>
+  <path class="s" d="M208 165V195L234 180Z"/>
+  <path class="a" d="M234 180H298.4"/>
+</g>
+  <g id="U1.CLK"><title>U1.CLK</title>
+  <path class="w" d="M150 250H208"/>
+  <path class="s" d="M208 235V265L234 250Z"/>
+  <path class="a" d="M234 250H298.4"/>
+</g>
+  <g id="U1.DIN"><title>U1.DIN</title>
+  <path class="w" d="M150 320H208"/>
+  <path class="s" d="M208 305V335L234 320Z"/>
+  <path class="a" d="M234 320H298.4"/>
+</g>
+  <g id="U1.ISET"><title>U1.ISET</title>
+  <path class="w" d="M208 560H150"/>
+  <path class="s" d="M208 560L218 547H242V573H218Z"/>
+  <path class="a" d="M242 560H298.4"/>
+</g>
+  <text x="164" y="135" text-anchor="start"><tspan class="id">U1</tspan><tspan class="v" dx="6">MAX7219 5 V</tspan></text>
+  <text class="pin" x="160" y="171" text-anchor="start">LOAD</text>
+  <text class="pin" x="160" y="241" text-anchor="start">CLK</text>
+  <text class="pin" x="160" y="311" text-anchor="start">DIN</text>
+  <text class="pin" x="160" y="551" text-anchor="start">ISET</text>
+</g>
+<g id="U1-3"><title>U1</title>
+  <g id="U1.DIG1"><title>U1.DIG1</title>
+  <path class="w" d="M490 1000H548"/>
+  <path class="s" d="M574 985V1015L548 1000Z"/>
+  <path class="a" d="M574 1000H638.4"/>
+</g>
+  <g id="U1.DIG0"><title>U1.DIG0</title>
+  <path class="w" d="M490 1070H548"/>
+  <path class="s" d="M574 1055V1085L548 1070Z"/>
+  <path class="a" d="M574 1070H638.4"/>
+</g>
+  <text x="504" y="955" text-anchor="start"><tspan class="id">U1</tspan><tspan class="v" dx="6">MAX7219 5 V</tspan></text>
+  <text class="pin" x="500" y="991" text-anchor="start">DIG1</text>
+  <text class="pin" x="500" y="1061" text-anchor="start">DIG0</text>
+  <text class="pin" x="500" y="1155" text-anchor="start">V+</text>
+</g>
+<g id="net-LOAD"><title>LOAD</title>
+  <path class="w" d="M0 180H150"/>
+</g>
+<g id="net-SCK"><title>SCK</title>
+  <path class="w" d="M0 250H150"/>
+</g>
+<g id="net-MOSI"><title>MOSI</title>
+  <path class="w" d="M0 320H150"/>
+</g>
+<g id="net-V5"><title>V5</title>
+  <path class="w" d="M490 1150H450M450 1150V1120"/>
+  <path class="w" d="M0 430V465"/>
+  <path class="w" d="M730 50V130"/>
+</g>
+<g id="net-ISET"><title>ISET</title>
+  <path class="w" d="M0 560H150"/>
+  <path class="w" d="M0 525V560"/>
+</g>
+<g id="net-A"><title>A</title>
+  <path class="w" d="M80 660V720M80 720H120M250 660V720M250 720H290M0 660H250"/>
+</g>
+<g id="net-D0"><title>D0</title>
+  <path class="w" d="M180 720H220M180 840H220M180 960H220M220 1070H490M220 720V1070"/>
+</g>
+<g id="net-D1"><title>D1</title>
+  <path class="w" d="M350 720H390M350 840H390M350 960H390M390 1000H490M390 720V1000"/>
+</g>
+<g id="net-B"><title>B</title>
+  <path class="w" d="M80 780V840M80 840H120M250 780V840M250 840H290M0 780H250"/>
+</g>
+<g id="net-C"><title>C</title>
+  <path class="w" d="M80 900V960M80 960H120M250 900V960M250 960H290M0 900H250"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M730 190V270"/>
+</g>
+<path class="s" d="M-12 430H12"/>
+<text x="0" y="420" text-anchor="middle"><tspan class="id">V5</tspan><tspan class="v" dx="6">5 V</tspan></text>
+<path class="s" d="M438 1120H462"/>
+<text x="450" y="1110" text-anchor="middle"><tspan class="id">V5</tspan><tspan class="v" dx="6">5 V</tspan></text>
+<path class="s" d="M718 50H742"/>
+<text x="730" y="40" text-anchor="middle"><tspan class="id">V5</tspan><tspan class="v" dx="6">5 V</tspan></text>
+<path class="s" d="M719 270H741M723 275H737M727 280H733"/>
+<g id="R1"><title>R1</title>
+  <g transform="translate(0 495)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="20" y="481" text-anchor="start">R1</text>
+  <text class="v" x="20" y="500" text-anchor="start">28 kΩ</text>
+  <text class="n" x="20" y="519" text-anchor="start">LED の電流を決める</text>
+</g>
+<g id="LED1"><title>LED1</title>
+  <g transform="translate(150 720) rotate(-90)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-11 9H11"/><path class="w" d="M0 -9V9"/><path class="s" d="M-15 -3L-25 4M-15 6L-25 13"/><path class="si" d="M-28 6l7 -.8l-3.7 -5.3zM-28 15l7 -.8l-3.7 -5.3z"/></g>
+  <text x="150" y="700" text-anchor="middle"><tspan class="id">LED1</tspan><tspan class="v" dx="6">Vf 1.8 V</tspan></text>
+  <text class="n" x="150" y="764" text-anchor="middle">0 桁目の A</text>
+</g>
+<g id="LED4"><title>LED4</title>
+  <g transform="translate(320 720) rotate(-90)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-11 9H11"/><path class="w" d="M0 -9V9"/><path class="s" d="M-15 -3L-25 4M-15 6L-25 13"/><path class="si" d="M-28 6l7 -.8l-3.7 -5.3zM-28 15l7 -.8l-3.7 -5.3z"/></g>
+  <text x="320" y="700" text-anchor="middle"><tspan class="id">LED4</tspan><tspan class="v" dx="6">Vf 1.8 V</tspan></text>
+  <text class="n" x="320" y="764" text-anchor="middle">1 桁目の A</text>
+</g>
+<g id="LED2"><title>LED2</title>
+  <g transform="translate(150 840) rotate(-90)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-11 9H11"/><path class="w" d="M0 -9V9"/><path class="s" d="M-15 -3L-25 4M-15 6L-25 13"/><path class="si" d="M-28 6l7 -.8l-3.7 -5.3zM-28 15l7 -.8l-3.7 -5.3z"/></g>
+  <text x="150" y="820" text-anchor="middle"><tspan class="id">LED2</tspan><tspan class="v" dx="6">Vf 1.8 V</tspan></text>
+  <text class="n" x="150" y="884" text-anchor="middle">0 桁目の B</text>
+</g>
+<g id="LED5"><title>LED5</title>
+  <g transform="translate(320 840) rotate(-90)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-11 9H11"/><path class="w" d="M0 -9V9"/><path class="s" d="M-15 -3L-25 4M-15 6L-25 13"/><path class="si" d="M-28 6l7 -.8l-3.7 -5.3zM-28 15l7 -.8l-3.7 -5.3z"/></g>
+  <text x="320" y="820" text-anchor="middle"><tspan class="id">LED5</tspan><tspan class="v" dx="6">Vf 1.8 V</tspan></text>
+  <text class="n" x="320" y="884" text-anchor="middle">1 桁目の B</text>
+</g>
+<g id="LED3"><title>LED3</title>
+  <g transform="translate(150 960) rotate(-90)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-11 9H11"/><path class="w" d="M0 -9V9"/><path class="s" d="M-15 -3L-25 4M-15 6L-25 13"/><path class="si" d="M-28 6l7 -.8l-3.7 -5.3zM-28 15l7 -.8l-3.7 -5.3z"/></g>
+  <text x="150" y="940" text-anchor="middle"><tspan class="id">LED3</tspan><tspan class="v" dx="6">Vf 1.8 V</tspan></text>
+  <text class="n" x="150" y="1004" text-anchor="middle">0 桁目の C</text>
+</g>
+<g id="LED6"><title>LED6</title>
+  <g transform="translate(320 960) rotate(-90)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-11 9H11"/><path class="w" d="M0 -9V9"/><path class="s" d="M-15 -3L-25 4M-15 6L-25 13"/><path class="si" d="M-28 6l7 -.8l-3.7 -5.3zM-28 15l7 -.8l-3.7 -5.3z"/></g>
+  <text x="320" y="940" text-anchor="middle"><tspan class="id">LED6</tspan><tspan class="v" dx="6">Vf 1.8 V</tspan></text>
+  <text class="n" x="320" y="1004" text-anchor="middle">1 桁目の C</text>
+</g>
+<g id="C1"><title>C1</title>
+  <g transform="translate(730 160)"><path class="w" d="M0 -30V-4M0 4V30"/><path class="s" d="M-14 -4H14M-14 4H14"/></g>
+  <text class="id" x="754" y="156" text-anchor="start">C1</text>
+  <text class="v" x="754" y="175" text-anchor="start">100 nF</text>
+</g>
+<circle class="dot" cx="80" cy="660" r="3.6"/>
+<circle class="dot" cx="80" cy="780" r="3.6"/>
+<circle class="dot" cx="80" cy="900" r="3.6"/>
+<circle class="dot" cx="220" cy="840" r="3.6"/>
+<circle class="dot" cx="220" cy="960" r="3.6"/>
+<circle class="dot" cx="390" cy="840" r="3.6"/>
+<circle class="dot" cx="390" cy="960" r="3.6"/>
+<text class="net" x="75" y="171" text-anchor="middle">LOAD</text>
+<text class="net" x="75" y="241" text-anchor="middle">SCK</text>
+<text class="net" x="75" y="311" text-anchor="middle">MOSI</text>
+<text class="net" x="75" y="551" text-anchor="middle">ISET</text>
+<text class="net" x="40" y="651" text-anchor="middle">A</text>
+<text class="net" x="40" y="771" text-anchor="middle">B</text>
+<text class="net" x="40" y="891" text-anchor="middle">C</text>
+<text class="net" x="440" y="991" text-anchor="middle">D1</text>
+<text class="net" x="355" y="1061" text-anchor="middle">D0</text>
+</svg>

@@ -184,7 +184,7 @@ export function parse(source: string, lang?: Lang): Doc {
       if (head === "word") {
         const key = w[1] as Key, was = LANGS.map((k) => WORDS[k]![key])[0], now = notes[0];
         if (was === undefined || now === undefined || w.length !== 2) return say("warning", was === undefined && w[1] ? `there is no fixed word ${w[1]}: passed over` : 'a word line is word KEY "TEXT", with a KEY of lang/en.json: passed over');
-        if (placesIn(now) !== placesIn(was)) return say("warning", `${key} has to hold ${[...placesIn(was)].map((k) => `{${k}}`).join(" and ") || "no {0}"}, as in lang/en.json: passed over`);
+        if (placesIn(now) !== placesIn(was)) return say("warning", `${key} has to hold ${placesIn(was).split(",").filter(Boolean).map((k) => `{${k}}`).join(" and ") || "no {0}"}, as in lang/en.json: passed over`);
         words.fixed[key] = now; words.at.set(key, line);
       } else if (head === "title") words.title = notes[0] ?? w.slice(1).join(" ");
       else if ((head === "zoom" || head === "note" || head === "measure") && w.length === 1 && notes.length === 1) words[head].push(notes[0]!);
@@ -418,9 +418,16 @@ export function parse(source: string, lang?: Lang): Doc {
       const { from, to, set, volts } = logic.charge, [supply, end, prog] = [from, to, set].map((n) => own.find((p) => p.name === n));
       if (supply?.kind !== "power" || !end || !prog) { wrong(part.line, `${name} needs its ${from}, ${to} and ${set}, the first of them as a power pin`); continue; }
       delete prog.bits; prog.sets = true; end.gated = true; end.volts = volts;
-      for (const p of own) if (p.name === "STAT") p.ohms ??= 100;
+      for (const p of own) if (p.name === "STAT" || logic.drains?.includes(p.name)) p.ohms ??= 100;
       if (!doc.elements.some((e) => e.kind === "R" && e.nets.includes(prog.net) && e.nets.includes(GND))) { wrong(prog.line, `${name} needs a resistor from ${prog.net} to GND: that says with how much it charges`); continue; }
     }
+    if (logic.grid) {
+      const set = own.find((p) => p.name === logic.grid!.set), supply = own.find((p) => p.name === logic.follows);
+      if (!set || !supply || !doc.elements.some((e) => e.kind === "R" && e.nets.includes(set.net) && e.nets.includes(supply.net))) { wrong((set ?? part).line, `${name} needs a resistor from its ${logic.grid.set} to its ${logic.follows}: that says with how much it lights`); continue; }
+      delete set.bits; set.sets = true;
+    }
+    if (logic.watch) { const cs = own.find((p) => p.name === logic.watch!.at); if (cs) { delete cs.bits; cs.reads = { step: 1e-3, most: 100 }; } }
+    if (logic.watch && !own.some((p) => p.name === "CS")) { wrong(part.line, `${name} needs its CS too: that is where it sees how much flows`); continue; }
     if (logic.pair) {
       const { plus, minus, drives } = logic.pair, [one, two] = [plus, minus].map((n) => own.find((p) => p.name === n));
       if (!one || !two || one.kind !== two.kind) { wrong((one ?? two ?? part).line, `${name} needs both ${plus} and ${minus}, two inputs or two outputs: it goes by the voltage between them`); continue; }
@@ -473,8 +480,8 @@ export function parse(source: string, lang?: Lang): Doc {
     if (power && isSink(power) && !power.mos) for (const p of own) if (p.kind === "open-drain") p.npn = true;
     if (from && doc.power.has(from.net)) for (const p of own) if (p.kind === "output") p.volts = doc.power.get(from.net)!;
     for (const p of own) if (p.kind !== "power") {
-      const kind = isEither(logic, p.name) && p.kind === "input" ? "input" : logic.both?.includes(p.name) ? "open-drain" : logic.inputs.includes(p.name) ? "input" : logic.reads?.pins.includes(p.name) || p.name === logic.guard?.set || p.name === logic.asks?.set || p.name === logic.charge?.set || logic.chops?.refs.includes(p.name) || logic.chops?.senses.includes(p.name) || (logic.timer && p.name === "CONT") || (logic.switcher && p.name === "CT") ? "analog" : logic.outputs.includes(p.name) ? ((power && isSink(power)) || p.name === logic.guard?.flag || (logic.asks && p.name === "PG") || logic.drains?.includes(p.name) || (logic.timer && p.name === "DISCH") || (logic.switcher && p.name === "SWC") || (logic.pump && p.name === "CAP-") ? "open-drain" : "output") : null;
-      if (!kind) wrong(p.line, `a ${part.type} has no ${p.name}: it has ${[...logic.inputs, ...logic.outputs, ...(logic.reads?.pins ?? []), ...(logic.chops ? [...logic.chops.senses, ...new Set(logic.chops.refs)] : []), ...(logic.timer ? ["CONT"] : [])].join(", ")}`); else if (p.kind !== kind) wrong(p.line, `${p.name} of a ${part.type} is an ${isEither(logic, p.name) ? "input or an output" : kind}`);
+      const kind = isEither(logic, p.name) && p.kind === "input" ? "input" : logic.both?.includes(p.name) ? "open-drain" : logic.inputs.includes(p.name) ? "input" : logic.reads?.pins.includes(p.name) || p.name === logic.guard?.set || p.name === logic.asks?.set || p.name === logic.charge?.set || p.name === logic.grid?.set || logic.chops?.refs.includes(p.name) || logic.chops?.senses.includes(p.name) || (logic.timer && p.name === "CONT") || (logic.switcher && p.name === "CT") || (logic.watch && p.name === "CS") ? "analog" : logic.outputs.includes(p.name) ? ((power && isSink(power)) || p.name === logic.guard?.flag || (logic.asks && p.name === "PG") || logic.drains?.includes(p.name) || (logic.timer && p.name === "DISCH") || (logic.switcher && p.name === "SWC") || (logic.pump && p.name === "CAP-") ? "open-drain" : "output") : null;
+      if (!kind) wrong(p.line, `a ${part.type} has no ${p.name}: it has ${[...logic.inputs, ...logic.outputs, ...(logic.reads?.pins ?? []), ...(logic.chops ? [...logic.chops.senses, ...new Set(logic.chops.refs)] : []), ...(logic.timer ? ["CONT"] : []), ...(logic.watch ? ["CS"] : [])].join(", ")}`); else if (p.kind !== kind) wrong(p.line, `${p.name} of a ${part.type} is an ${isEither(logic, p.name) ? "input or an output" : kind}`);
     }
     const { by } = logic, left = logic.inputs.filter((n) => (!by || own.some((p) => logic.outputs.includes(p.name) && by(p.name).includes(n))) && !Object.hasOwn(logic.idle, n) && !own.some((p) => p.name === n));
     if (left.length) wrong(part.line, `${name} needs its ${left.join(", ")} too: a ${part.type} goes by ${left.length > 1 ? "those" : "that"}`);

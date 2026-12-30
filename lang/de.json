@@ -125,6 +125,8 @@
   "measures": "{0} liefert die Werte vom Augenblick des Messbefehls; das Messen dauert {1}, {2} oder {3} (von fein bis grob, höchstens), so lange antwortet es auf Lesen nicht; Fehler sind weggelassen",
   "dated": "{0} steht zu Beginn auf Mitternacht des 1. Januar 2000 und zählt genau; die Anschlüsse 32kHz und RST sind weggelassen",
   "charge": "{0} lädt mit {1} ÷ dem Widerstand an {2} (in Ω) Ampere bis {3}. Solange der Akku unter {5} ist, fließen nur {4} davon. Bei {3} hört er auf, sobald der Strom auf {6} gefallen ist, und beginnt unter {7} wieder",
+  "watch": "{0} überwacht den Akku an VCC. Nach {3} über {1} wird OC Low, bis er unter {2} ist, oder unter {1}, während entladen wird. Nach {6} unter {4} wird OD Low, bis er über {5} ist. Auch nach {8} mit CS über {7} oder {10} über {9} wird OD Low, bis die Last weg ist",
+  "grid": "{0} lässt eine Stelle nach der anderen leuchten, jede für {1}. Der Strom eines Segments richtet sich nach dem Widerstand zwischen {2} und {3} ({5} bei {4}, {7} bei {6}). Der Anschluss der leuchtenden Stelle ist über {8} mit GND verbunden",
   "feed": "{0} hat eingeschaltet {1}; der Ausgang beginnt etwa {2} nach dem Einschalten zu steigen und braucht dafür etwa {3}; auch ausgeschaltet fließt Strom zurück, wenn der Ausgang höher liegt als der Eingang; der Strom wird nicht begrenzt",
   "empties": "{0} legt ausgeschaltet {1} vom Ausgang nach GND",
   "coupler": "Vf der LED im Optokoppler ist etwa {0}, und sein Transistor führt höchstens das CTR-Fache ihres Stroms",

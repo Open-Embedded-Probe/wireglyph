@@ -4,7 +4,9 @@ export type Level = boolean | null;
 /** Outputs that go to the supply of the motor or to ground through so many ohms, each with a diode to either: `drop` volts at `amps`. */
 export type Bridge = { from: string; ohms: number; drop: number; amps: number; /** Where an output goes instead of to ground, as to a resistor that its current is measured by. */ below?: Record<string, string> };
 /** Outputs that pull to ground, each by a pair of transistors: `left` volts at 100 mA before the resistance; with a diode to `from`, where that is wired; what its inputs take goes through a resistor to a junction. */
-export type Charge = { from: string; to: string; set: string; volts: number; per: number; least: number; ohms: number; slow: [share: number, under: number, back: number]; full: number; again: number; starts: [number, number] };
+export type Charge = { from: string; to: string; set: string; volts: number; per: number; least: number; ohms: number; slow: [share: number, under: number, back: number]; full: number; again: number; starts: [number, number]; /** How far its supply has to be over the battery for it to begin, and to go on. */ lead: [number, number] };
+/** What watches one cell: from which voltage of it on it may not be charged any more, under which it may again, and after how long; the same the other way for what is taken out; and at which voltages at its sense pin too much flows, each with how long that may be. */
+export type Watch = { over: [from: number, back: number, after: number]; under: [from: number, back: number, after: number]; much: [volts: number, after: number]; short: [volts: number, after: number]; /** The pin for that, and what holds it to ground while the MOSFET is off for too much: with a load still there that does not get it down. */ at: string; holds: number };
 export type Sink = { from: string; ohms: number; left: number; drop: number; amps: number; breaks: number; input: { ohms: number; volts: number }; /** It is made of MOSFETs: a resistance alone, and nothing goes in at its inputs. */ mos?: boolean };
 /** A switch from a supply to a line that carries no more than so much: `volts` over the resistance at `set`, of at least `least`; `short` of that with the line at 0 V and all of it at 5 V. It is off under the first of two voltages of its supply, and on again from the second. `flag` goes Low when it has held the current back for as long as `after`. */
 export type Guard = { from: string; to: string; set: string; flag: string; ohms: number; volts: number; least: number; short: number; opens: [number, number]; after: number };
@@ -51,6 +53,14 @@ export type Logic = {
   chops?: { senses: string[]; refs: string[]; over: (held: boolean[], k: number) => number | "back" | "wait" | null; /** What the datasheet gives: the share of `refs` at its most, how long it is off, how long it looks away after it is on, and how much of being off is against the current; and whether it goes on again at a beat instead, which `off` is then the time of. */ share: number; off: number; blank: number; fast: number; beats?: boolean };
   /** What charges a battery from a supply: with `per` ÷ the resistor at `set` amperes, up to its voltage; with a share of that while the battery is under a share of the voltage; not any more once what it takes is under a share, until its voltage has gone back to one. `at` has UP, SLOW and FULL of it. */
   charge?: Charge;
+  /** What it sees of the voltage at one of its pins: `at` of that name is High once it is over `more`, until it is under `less`. */
+  sees?: Record<string, [pin: string, less: number, more: number]>;
+  /** What watches a cell. The third of what it remembers is that too much has flowed. */
+  watch?: Watch;
+  /** Of an output that goes with a supply: the pin that its Low is the voltage of, where that is not ground. */
+  sinks?: Record<string, string>;
+  /** What lights LEDs that stand in a grid, one of `sinks` after the other for so long each: `sources` give a current that goes by the resistor from `set` to the supply, less than `least` of which makes no difference, and that much less once there is less than `ohms` leave over them. Both have a resistance while they are off, too. */
+  grid?: { sources: string[]; sinks: string[]; set: string; amps: (ohms: number) => number; least: number; ohms: number; off: number; low: number; high: number; each: number };
   /** A memory: how many of its bytes are there, and how long it takes to keep what it was told. */
   keeps?: { bytes: number; busy: number };
   /** Its outputs go by a clock of its own. */
@@ -438,9 +448,69 @@ const pump = (values: Required<Logic>["pump"]): Logic => ({ inputs: [], outputs:
 const slowly = { ohms: 0.063, most: Infinity, own: [110e-9, 65e-9] as [number, number], wait: 85e-6, rise: 160e-6, back: true };
 const charges = (tristate: boolean): Logic => ({
   inputs: [], outputs: ["VBAT", "STAT"], idle: {}, bits: 0, follows: "VDD", ...(!tristate && { drains: ["STAT"] }),
-  charge: { from: "VDD", to: "VBAT", set: "PROG", volts: 4.2, per: 1000, least: 2000, ohms: 0.35, slow: [0.1, 0.665, 0.11], full: 0.075, again: 0.965, starts: [3.38, 3.45] },
+  charge: { from: "VDD", to: "VBAT", set: "PROG", volts: 4.2, per: 1000, least: 2000, ohms: 0.35, slow: [0.1, 0.665, 0.11], full: 0.075, again: 0.965, starts: [3.38, 3.45], lead: [0.05, 0.02] },
   out: (_, at, k) => (!at("UP") ? null : k === 0 ? (at("FULL") ? null : true) : at("FULL") === tristate), // an open-drain one pulls while this is so
 });
+/** A charger with a pin that turns it on, and two outputs: one pulls while it charges, the other once it is done. */
+const TP4056: Logic = {
+  inputs: ["CE"], outputs: ["BAT", "CHRG", "STDBY"], idle: {}, levels: [0.8, 0.9], bits: 0, follows: "VCC", drains: ["CHRG", "STDBY"],
+  charge: { from: "VCC", to: "BAT", set: "PROG", volts: 4.2, per: 1200, least: 1200, ohms: 0.5, slow: [0.1, 2.9 / 4.2, 0.08], full: 0.1, again: 4.1 / 4.2, starts: [3.6, 3.8], lead: [0.1, 0.03] },
+  out: (_, at, k) => (!at("UP") || !at("CE") ? null : k === 0 ? (at("FULL") ? null : true) : at("FULL") === (k === 2)),
+};
+/** What watches a lithium-ion cell and turns off a MOSFET for what flows out of it (OD) or into it (OC). It remembers which of the three it holds back for, and since when each of the four has been too much, in 0.1 µs. */
+const watches = (watch: Watch): Logic => {
+  const { over, under, much, short } = watch, TICK = 1e-7, EACH = 31, NEAR = 5e-3, waits = [over[2], under[2], much[1], short[1]];
+  const since = (held: boolean[], k: number) => numberOf(held.slice(3 + EACH * k, 3 + EACH * (k + 1)));
+  return {
+    inputs: [], outputs: ["OD", "OC"], idle: {}, bits: 3 + 4 * EACH, follows: "VCC", watch, sinks: { OC: "CS" },
+    sees: { HIGH: ["VCC", over[0] - NEAR, over[0]], STILL: ["VCC", over[1], over[1] + NEAR], ENOUGH: ["VCC", under[0], under[0] + NEAR], GOOD: ["VCC", under[1] - NEAR, under[1]], MUCH: ["CS", much[0] * 0.9, much[0]], SHORT: ["CS", short[0] * 0.95, short[0]] },
+    next: (held, at, _, __, share) => {
+      const now = share("now"), was = held as [boolean, boolean, boolean], from: number[] = [];
+      // whether something has gone on for as long as it may
+      const long = (on: boolean): boolean => { const k = from.length, t = on ? since(held, k) || Math.max(1, Math.round(now / TICK)) : 0, due = t > 0 && now >= (t * TICK + waits[k]!) * (1 - 1e-9); from.push(due ? 0 : t); return due; };
+      // what was too full may be charged again once something is taken out of it, which shows at CS
+      const full = long(!was[0] && at("HIGH")) || (was[0] && at("STILL") && (at("HIGH") || !at("MUCH"))), empty = long(!was[1] && !at("ENOUGH")) || (was[1] && !at("GOOD")), flows = !empty && !was[2];
+      const [one, two] = [long(flows && !full && at("MUCH")), long(flows && at("SHORT"))];
+      return [full, empty, one || two || (was[2] && at("MUCH")), ...from.flatMap((t) => bitsOf(t, EACH))];
+    },
+    out: (held, _, k) => (k === 0 ? !held[1] && !held[2] : !held[0]),
+    wakes: (held) => { const all = waits.flatMap((wait, k) => { const t = since(held, k); return t ? [t * TICK + wait] : []; }); return all.length ? Math.min(...all) : null; },
+  };
+};
+/** Eight digits of seven segments and a dot, or eight by eight LEDs, told by 16 bits over SPI. It remembers the last 16 bits, what it gives on from them, what each digit has, how that is read, how bright, how many digits there are, and whether it is on or tests all; and which digit it is at, and whether that and its segments are lit. */
+const MAX7219 = ((): Logic => {
+  const sources = [...letters(7), "DP"].map((x) => `SEG${x}`), sinks = numbers(8, "DIG"), OUT = 16, DIGITS = 17, HOW = DIGITS + 64, BRIGHT = HOW + 8, LAST = BRIGHT + 4, ON = LAST + 3, AT = ON + 2, EACH = 1 / 6400;
+  // for A to G from the upper bit on: 0 to 9, a dash, E, H, L, P and nothing
+  const FONT = [0x7e, 0x30, 0x6d, 0x79, 0x33, 0x5b, 0x5f, 0x70, 0x7f, 0x7b, 0x01, 0x4f, 0x37, 0x0e, 0x67, 0];
+  // of the time for a digit, 1/32 is dark; then its segments are lit for 1/32 to 31/32
+  const lit = (m: boolean[]) => (m[ON + 1] ? 32 : 2 * numberOf(m.slice(BRIGHT, LAST)) + 2) / 32, goes = (m: boolean[]) => !!(m[ON] || m[ON + 1]);
+  return {
+    inputs: ["DIN", "CLK", "LOAD"], outputs: ["DOUT", ...sinks, ...sources], idle: {}, levels: [0.8, 3.5], bits: AT + 5, follows: "V+",
+    grid: { sources, sinks, set: "ISET", amps: (ohms) => 0.04 * (11.8e3 / ohms) ** 0.822, least: 9.53e3, ohms: 25, off: 60, low: 2, high: 150, each: EACH },
+    next: (held, at, rose, fell, share) => {
+      const m = [...held], put = (from: number, bits: boolean[]) => { m.splice(from, bits.length, ...bits); };
+      if (rose("CLK")) put(0, [at("DIN"), ...m.slice(0, 15)]);
+      if (fell("CLK")) m[OUT] = m[15]!;
+      if (rose("LOAD")) {
+        const which = numberOf(m.slice(8, 12)), what = m.slice(0, 8);
+        if (which >= 1 && which <= 8) put(DIGITS + 8 * (which - 1), what);
+        else if (which === 9) put(HOW, what); else if (which === 10) put(BRIGHT, what.slice(0, 4)); else if (which === 11) put(LAST, what.slice(0, 3)); else if (which === 12) m[ON] = what[0]!; else if (which === 15) m[ON + 1] = what[0]!;
+      }
+      const now = share("now") / EACH, turn = Math.floor(now + 1e-6), part = now - turn + 1e-6;
+      put(AT, [...bitsOf(turn % (m[ON + 1] ? 8 : numberOf(m.slice(LAST, ON)) + 1), 3), part >= 1 / 32, part >= 1 / 32 && part < lit(m)]);
+      return m;
+    },
+    out: (held, _, k) => {
+      if (k === 0) return held[OUT]!;
+      const digit = numberOf(held.slice(AT, AT + 3));
+      if (k <= 8) return !(goes(held) && held[AT + 3] && digit === k - 1);
+      if (!goes(held) || !held[AT + 4]) return false;
+      const own = held.slice(DIGITS + 8 * digit, DIGITS + 8 * digit + 8);
+      return held[ON + 1]! || (k === 16 ? own[7]! : held[HOW + digit] ? !!((FONT[numberOf(own.slice(0, 4))]! >> (15 - k)) & 1) : own[15 - k]!);
+    },
+    wakes: (held, _, now) => { if (!goes(held)) return null; const turn = Math.floor(now / EACH + 1e-6), part = now / EACH - turn + 1e-6; return (turn + [1 / 32, lit(held), 1].find((x) => x > part + 1e-5)!) * EACH; },
+  };
+})();
 /** What is different between the ICs for stepper motors. `round`: into how many parts a round of its currents is divided; `size`: how many of those a step is; `cycle`: at a time when a current is cut, until when it is driven back, and until when it is off. The pins are those for the first winding and then for the second. */
 type Stepper = { round: number; steps: Record<string, boolean>; size: (at: (pin: string) => boolean) => number; lets: string; sleep: string; reset: string; outputs: [string, string, string, string]; senses: [string, string]; refs: [string, string]; levels?: [number, number]; bridge: Omit<Bridge, "below">; share: number; blank: number; off: number; fast: number; beats?: boolean };
 /** What turns a stepper motor a step on at each clock, and holds the current of its two windings. It remembers how far it is from where it begins; and for each winding what goes on (0: it is driven, 1: against its current, 2: around through ground, 3: let go, 4: just turned against its current), whether it only goes around while it is off, and until when, in 10 ns. */
@@ -508,7 +578,8 @@ const LOGIC: Record<string, Logic> = {
   // such that its output has 60 Ω with 10 µF and 20 mA
   TJ7660: pump({ from: "V+", ohms: 7, hz: 5e3, own: 100e-6 }),
   CH224: { inputs: [], outputs: ["VBUS", "PG"], idle: {}, bits: 0, asks: { to: "VBUS", set: "CFG1", volts: [[6.8e3, 9], [24e3, 12], [56e3, 15]], open: 20, first: 5, wait: 0.1, rate: 3e4, ohms: 0.1 }, out: (_, at, k) => k === 0 || at("OSC") },
-  MCP73831: charges(true), MCP73832: charges(false),
+  MCP73831: charges(true), MCP73832: charges(false), TP4056, MAX7219,
+  DW01A: watches({ over: [4.3, 4.1, 0.08], under: [2.4, 3, 0.04], much: [0.15, 0.01], short: [1.35, 5e-6], at: "CS", holds: 20e3 }),
   MAX485: rs485, MCP2561: can,
   TCK106: feed("CONTROL", "VOUT", false, [0.4, 0.9], slowly), TCK107: feed("CONTROL", "VOUT", false, [0.4, 0.9], { ...slowly, empties: 100 }), TCK108: feed("CONTROL", "VOUT", true, [0.4, 0.9], { ...slowly, empties: 100 }),
   // regulators that can be turned off
@@ -602,7 +673,7 @@ const METERS: Record<string, Meter> = { INA219: { plus: "VIN+", minus: "VIN-", s
 export const TYPES = [...Object.keys(LOGIC), ...Object.keys(METERS)].map((n) => (n === "4017" || n === "4511" ? `CD${n}` : /^\d+$/.test(n) ? `74HC${n}` : n));
 /** A name without the letters for what it is made in, or for its case: those make no difference here. */
 const plain = (name: string): string => /^MCP10[01]-\d{3}/.exec(name)?.[0] ?? (/^PCF8574A?/.exec(name)?.[0] ?? (/^24(?:AA|LC|FC|C)(?:32|64|128|256|512)\b/.test(name) ? (/32|64/.test(name) ? "24LC64" : /512/.test(name) ? "24LC512" : "24LC256") : null) ?? older(name));
-const older = (name: string): string => /^SHT3[015]/.test(name) ? "SHT31" : /^(?:TJ|ICL|NJU|MAX|TC|LMC)7660/.test(name) ? "TJ7660" : /^(?:LTC|MAX|ADM|SN75LBC|SN75HVD|UTRS)3?485/.test(name) ? "MAX485" : /^MCP25(?:51|6[12])/.test(name) ? "MCP2561" : /^(?:WS281[1-3]|SK6812)/.test(name) ? "WS2812" : /^(?:NE|NA|SA|SE|LM|NJM)555/.test(name) ? "NE555" : /^LMC555/.test(name) ? "LMC555" : /^(?:MC3[34]063|NJM2360)/.test(name) ? "MC34063" : /^(?:74[A-Z]*|CD)(\d+)[A-Z]*$/.exec(name)?.[1] ?? /^(?:ULN|TBD?|DRV|A|INA|MCP|PCA|CH|TCK|MIC|RT|ADT|DS)\d+(?:H\d+)?/.exec(name)?.[0] ?? "";
+const older = (name: string): string => /^SHT3[015]/.test(name) ? "SHT31" : /^TP4056/.test(name) ? "TP4056" : /^MAX7219/.test(name) ? "MAX7219" : /^DW01A/.test(name) ? "DW01A" : /^(?:TJ|ICL|NJU|MAX|TC|LMC)7660/.test(name) ? "TJ7660" : /^(?:LTC|MAX|ADM|SN75LBC|SN75HVD|UTRS)3?485/.test(name) ? "MAX485" : /^MCP25(?:51|6[12])/.test(name) ? "MCP2561" : /^(?:WS281[1-3]|SK6812)/.test(name) ? "WS2812" : /^(?:NE|NA|SA|SE|LM|NJM)555/.test(name) ? "NE555" : /^LMC555/.test(name) ? "LMC555" : /^(?:MC3[34]063|NJM2360)/.test(name) ? "MC34063" : /^(?:74[A-Z]*|CD)(\d+)[A-Z]*$/.exec(name)?.[1] ?? /^(?:ULN|TBD?|DRV|A|INA|MCP|PCA|CH|TCK|MIC|RT|ADT|DS)\d+(?:H\d+)?/.exec(name)?.[0] ?? "";
 const find = <T>(all: Record<string, T>, name: string | undefined): T | undefined => { const n = plain(name ?? ""); return Object.hasOwn(all, n) ? all[n] : undefined; };
 /** Whether a pin is an input or an output as is written. */
 export const isEither = (logic: Logic | undefined, pin: string): boolean => !!logic && (!!logic.ports?.pins.includes(pin) || logic.pair?.plus === pin || logic.pair?.minus === pin || !!logic.mux?.groups.some((g) => g.common === pin || g.ways.includes(pin)));

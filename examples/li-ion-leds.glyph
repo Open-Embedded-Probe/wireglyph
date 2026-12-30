@@ -1,0 +1,50 @@
+title 充電中と充電終わりを 2 つの LED で知らせる
+power VBUS 5
+C1    VBUS GND 10u
+R1    PROG GND 2k   "充電の電流を決める"
+R2    VBUS LA  1k
+LED1  LA  CHRG 1.8V       "充電中"
+R3    VBUS LB  1k
+LED2  LB  DONE 2.1V        "充電終わり"
+BAT1  VB  GND  3.7V 0.1  "リチウムイオン電池"
+C2    VB  GND  10u
+part MCU 5V
+part U1  TP4056
+pin MCU.D5    CE    output
+pin U1.CE     CE    input
+pin U1.VCC    VBUS  power
+pin U1.PROG   PROG  analog
+pin U1.BAT    VB    output
+pin U1.CHRG   CHRG  open-drain
+pin U1.STDBY  DONE  open-drain
+
+@drive
+  time 10m
+  MCU.D5 on 2m..8m
+
+@show
+  slider BAT1 2.4V..4.2V
+  slider R1 1.2k..10k
+  wave CE BAT1 LED1 LED2
+  at 5m
+  measure current BAT1 max 1
+  note "TP4056 は、市販の充電モジュールでよく見る IC です。電流は 1200 ÷ R1 の抵抗（Ω）で、2 kΩ なら 0.6 A、1.2 kΩ なら上限の 1 A です。電池の容量（mAh）と同じ数（mA）を超えないように選びます。"
+  note "充電の間は CHRG が、終わると STDBY が、Low に引きます。どちらもオープンドレインなので、LED をつなぐほかに、プルアップして MCU で読むこともできます。BAT1 を 4.2 V 近くまで上げると、LED1 が消えて LED2 が光ります。"
+  note "CE を Low にすると、充電を止めます。両方の LED が消えます。MCU で止めないなら、CE は VBUS につなぎます。"
+  note "IC で熱になるのは、(5 V − 電池の電圧) × 電流です。0.6 A で約 0.8 W、1 A では約 1.3 W になります。熱くなると、本物は電流を減らします。放熱のため、IC の裏を基板の広い面につけます。"
+  note "同じ名前でも、作った会社や年によって、1200 が 1000 や 1100 のことがあります。使う物の資料で確かめます。"
+
+@style
+  lang ja
+
+@text en
+  title Two LEDs that tell charging from done
+  R1 "says with how much"
+  LED1 "charging"
+  LED2 "done"
+  BAT1 "lithium-ion battery"
+  note "A TP4056 is what most charger modules have. It charges with 1200 ÷ the ohms of R1: 0.6 A with 2 kΩ, and with 1.2 kΩ the 1 A that is its most. Choose no more mA than the battery has mAh."
+  note "CHRG pulls to Low while it charges, and STDBY once it is done. Both are open-drain, so beside an LED they may have a pull-up and be read by an MCU. Bring BAT1 near 4.2 V: LED1 goes out and LED2 lights."
+  note "With CE Low it does not charge, and both LEDs are out. Where no MCU is to stop it, CE goes to VBUS."
+  note "What the IC turns into heat is (5 V − the voltage of the battery) × the current: some 0.8 W at 0.6 A, and 1.3 W at 1 A. A real one gives less once it is hot. The pad under it goes on a wide area of the board to get rid of that."
+  note "Under the same name, some have 1000 or 1100 in place of 1200, by maker and by year. Look into the papers of the one you use."

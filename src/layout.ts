@@ -1076,11 +1076,12 @@ function runsOf(rows: Row[], side: "left" | "right"): Run[] {
 }
 
 /** The signal nets in rows: those joined by elements in series are one row, with a pin at each end at most. */
-/** Matrices of keys: what goes round in a ring between some lines and others, each of which has nothing but its pin and, on one side, what holds it at a supply. */
+/** Matrices of keys or of LEDs: what goes round in a ring between some lines and others, each of which has nothing but its pin and, on one side, what holds it at a supply. */
 function gridsOf(doc: Doc, series: Element[], above: Element[], below: Element[]): Grid[] {
   const on = (net: string, es: Element[]) => es.filter((e) => e.nets.includes(net)), other = (e: Element, net: string) => endsOf(e).find((n) => n !== net)!;
   const pins = (net: string) => doc.pins.filter((p) => p.net === net), bare = (net: string) => !pins(net).length && !doc.ports.has(net) && !on(net, above).length && !on(net, below).length;
-  if (!series.some((e) => e.kind === "SW")) return [];
+  const isCell = (e: Element) => e.kind === "SW" || e.kind === "LED";
+  if (!series.some(isCell)) return [];
   const joints = new Set(series.flatMap((e) => endsOf(e)).filter((n) => { const es = on(n, series); return bare(n) && es.length === 2 && es.some((e) => e.kind === "SW") && es.some((e) => e.kind === "D"); }));
   const links: { from: string; to: string; elements: Element[]; joint?: string }[] = [];
   for (const e of series) {
@@ -1099,7 +1100,7 @@ function gridsOf(doc: Doc, series: Element[], above: Element[], below: Element[]
     for (const n of kind.keys()) for (const l of links) if (l.from === n || l.to === n) { const m = l.from === n ? l.to : l.from; if (!kind.has(m)) kind.set(m, 1 - kind.get(n)!); else fits &&= kind.get(m) !== kind.get(n); }
     for (const n of kind.keys()) seen.add(n);
     const own = links.filter((l) => kind.has(l.from)), order = [...new Set([...doc.pins.map((p) => p.net), ...kind.keys()])].filter((n) => kind.has(n));
-    if (!fits || own.length < kind.size || own.some((l) => !l.elements.some((e) => e.kind === "SW")) || new Set(own.map((l) => [l.from, l.to].sort().join(" "))).size < own.length) continue;
+    if (!fits || own.length < kind.size || own.some((l) => !l.elements.some(isCell)) || new Set(own.map((l) => [l.from, l.to].sort().join(" "))).size < own.length) continue;
     if (order.some((n) => pins(n).length > 1 || on(n, below).length || on(n, above).length > 1 || doc.elements.some((e) => (isTransistor(e) || e.kind === "VR") && e.nets.includes(n)))) continue;
     const sides = [0, 1].map((k) => order.filter((n) => kind.get(n) === k)) as [string[], string[]], held = sides.map((ns) => ns.some((n) => on(n, above).length)), drives = sides.map((ns) => ns.filter((n) => pins(n).some((p) => p.kind === "output" || p.kind === "open-drain")).length);
     if (held[0] && held[1]) continue;

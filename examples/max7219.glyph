@@ -1,0 +1,68 @@
+title 7 セグメント LED を順に光らせる
+power V5 5
+C1    V5   GND 100n
+R1    V5   ISET 28k  "LED の電流を決める"
+LED1  A  D0  1.8V  "0 桁目の A"
+LED2  B  D0  1.8V  "0 桁目の B"
+LED3  C  D0  1.8V  "0 桁目の C"
+LED4  A  D1  1.8V  "1 桁目の A"
+LED5  B  D1  1.8V  "1 桁目の B"
+LED6  C  D1  1.8V  "1 桁目の C"
+part MCU  5V
+part U1   5V MAX7219
+pin MCU.CS    LOAD  output
+pin MCU.SCK   SCK   output
+pin MCU.MOSI  MOSI  output
+pin U1.LOAD   LOAD  input
+pin U1.CLK    SCK   input
+pin U1.DIN    MOSI  input
+pin U1.V+     V5    power
+pin U1.ISET   ISET  analog
+pin U1.SEGA   A     output
+pin U1.SEGB   B     output
+pin U1.SEGC   C     output
+pin U1.DIG0   D0    output
+pin U1.DIG1   D1    output
+
+@drive
+  time 1.5m
+  MCU.CS on 0..5u 25u..30u 50u..55u 75u..80u 100u..105u 125u..130u 150u..1.5m
+  MCU.SCK MCU.MOSI spi 7u 1MHz 0x0B 0x01
+  MCU.SCK MCU.MOSI spi 32u 1MHz 0x09 0x03
+  MCU.SCK MCU.MOSI spi 57u 1MHz 0x0A 0x07
+  MCU.SCK MCU.MOSI spi 82u 1MHz 0x01 0x01
+  MCU.SCK MCU.MOSI spi 107u 1MHz 0x02 0x07
+  MCU.SCK MCU.MOSI spi 132u 1MHz 0x0C 0x01
+
+@show
+  slider R1 12k..100k
+  wave LOAD D0 D1 LED1 LED2 LED4
+  zoom 0..155u "設定を送る"
+  zoom 156u..800u "順に光る"
+  at 350u "順に光る"
+  measure current LED5 max 20m
+  note "7 セグメント LED やドットマトリクスを 64 個まで、3 本の線で光らせる IC です。すべてを同時にではなく、1 桁ずつ順に光らせます。8 桁でも 1 秒に約 800 回まわるので、目にはずっと光って見えます。"
+  note "セグメントの端子（SEGA〜SEGG、SEGDP）が電流を流し込み、桁の端子（DIG0〜DIG7）が GND に引きます。両方がそろった所の LED だけが光ります。R1 で電流が決まるので、LED ごとの抵抗はいりません。"
+  note "16 ビットずつ、番地と中身を送ります。順に、桁の数（0x0B）を 2 桁、数字のまま送る設定（0x09）、明るさ（0x0A）を 16 段の 8 番目、0 桁目に 1、1 桁目に 7、最後に点灯（0x0C）です。電源を入れた直後は消えているので、0x0C を送るまで光りません。"
+  note "明るさは、1 桁の時間のうち、どれだけ光らせるかで変えます。桁の数が 3 つ以下なら、電流も減らします。2 桁では 20 mA までなので、R1 は 28 kΩ です。"
+  note "5 V で使う時、入力は 3.5 V 以上でないと High と決まりません。3.3 V の MCU からは、74HCT の IC などを通すと確実です。"
+
+@style
+  lang ja
+
+@text en
+  title Lighting a seven-segment display digit by digit
+  R1 "says how bright"
+  LED1 "A of digit 0"
+  LED2 "B of digit 0"
+  LED3 "C of digit 0"
+  LED4 "A of digit 1"
+  LED5 "B of digit 1"
+  LED6 "C of digit 1"
+  zoom "setting it up"
+  zoom "one after the other"
+  note "This IC lights up to 64 LEDs, as seven-segment digits or a dot matrix, over three lines. Not all at once, but one digit after the other. Even eight digits go round some 800 times a second, so they look lit all the time."
+  note "The pins for the segments (SEGA to SEGG and SEGDP) give a current, and those for the digits (DIG0 to DIG7) pull to GND. Only the LEDs where both meet are lit. R1 sets the current, so no LED needs a resistor of its own."
+  note "It is told 16 bits at a time: an address and what goes there. Here those are two digits (0x0B), numbers to be sent as they are (0x09), the 8th of 16 steps of brightness (0x0A), 1 for digit 0, 7 for digit 1, and in the end on (0x0C). It is off at first, so nothing is lit before 0x0C."
+  note "How bright it is goes by how much of the time for a digit it is lit. With three digits or fewer the current has to be less, too: at most 20 mA with two, so R1 is 28 kΩ."
+  note "At 5 V an input is only sure to be High from 3.5 V on. From an MCU at 3.3 V, a 74HCT gate or the like in between makes it sure."

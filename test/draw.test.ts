@@ -126,6 +126,9 @@ test("keys between lines that are pulled and lines that are read are drawn as a 
     // lines that only cross are not joined, and each that goes down is needed
     for (const w of l.wires.filter((w) => l.webs.includes(w.net))) assert.equal(connectionsHold(doc, { ...l, wires: l.wires.filter((v) => v !== w) }), false);
   }
+  // LEDs in a grid stand in the same way, whichever way round their lines are
+  const lit = laid([...cells.map(([r, c]) => `LED${r}${c} R${r} C${c} 1.8V`), ...[1, 2, 3].map((r) => `pin U.R${r} R${r} output`), ...[1, 2].map((c) => `pin U.C${c} C${c} open-drain`)].join("\n")), one = (ref: string) => lit.l.elements.find((e) => e.el.ref === ref)!;
+  for (const [r, c] of cells) { assert.equal(one(`LED${r}${c}`).x, one(`LED1${c}`).x); assert.equal(one(`LED${r}${c}`).y, one(`LED${r}1`).y); }
   // the current finds its way round over three keys that are pressed, and what comes to each parting leaves it
   const doc = parse(readFileSync("examples/key-ghost.glyph", "utf8")), { layout: l } = layout(doc, true), { flows } = momentOf(doc, l!, simulate(doc), 1.5e-3), x = (ref: string) => l!.elements.find((e) => e.el.ref === ref)!.x;
   const rail = l!.rails.get("ROW1")!, tap = (ref: string) => l!.wires.find((w) => w.net === "ROW1" && w.x1 === w.x2 && w.x1 < x(ref) && w.x1 > x(ref) - 90)!.x1;

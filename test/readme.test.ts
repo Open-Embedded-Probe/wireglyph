@@ -35,7 +35,7 @@ for (const file of ["README.md", "README.ja.md"]) {
   });
 
   test(`${file}: its other pieces of text are understood`, () => {
-    assert.equal(blocks("text").length, 20);
+    assert.equal(blocks("text").length, 22);
     for (const b of blocks("text")) {
       // translations stand beside a text in the other language, other fixed words in one of the same
       const to = /^@text (\w+)/.exec(b)?.[1], lang = b.includes("  word ") ? to : to === "ja" ? "en" : "ja";

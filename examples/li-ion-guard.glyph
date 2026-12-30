@@ -1,0 +1,52 @@
+title リチウムイオン電池を切り離して守る
+M1    MID OD  GND  1V 50m  "出ていく電流を切る"
+M2    MID OC  PM   1V 50m  "入ってくる電流を切る"
+R2    PM  CS   1k
+BAT1  PP  GND  3.7V 50m  "リチウムイオン電池"
+R1    PP  VC   470
+C1    VC  GND  100n
+SW1   PP  A
+R3    A   PM   10        "ふつうの負荷"
+SW2   PP  B
+R4    B   PM   0.5       "流しすぎ"
+part U1  DW01A
+pin U1.VCC  VC   power
+pin U1.CS   CS   analog
+pin U1.OD   OD   output
+pin U1.OC   OC   output
+
+@drive
+  time 150m
+  SW1 on 10m..80m 100m..150m
+  SW2 on 30m..80m
+
+@show
+  slider BAT1 2V..4.4V
+  slider R4 0.1..10
+  wave BAT1 CS OD OC
+  zoom 25m..45m "流しすぎて切れる"
+  zoom 75m..110m "負荷を外すと戻る"
+  at 35m "流しすぎて切れる"
+  note "リチウムイオン電池は、使いすぎても、充電しすぎても、一度に流しすぎても傷み、火が出ることもあります。DW01A は、電池の電圧と電流を見張り、危ない時に 2 つの MOSFET で電池を切り離します。市販の充電モジュールや、保護回路付きの電池に、よく入っています。"
+  note "電流は、2 つの MOSFET で落ちる電圧として、CS で測ります。R3 だけの 0.3 A では約 25 mV です。R4 もつなぐと約 2.6 A になり、CS が 0.15 V を超えます。10 ms 続くと OD が Low になり、M1 が切れます。負荷をすべて外すと、元に戻ります。"
+  note "切れる電流は、0.15 V ÷ MOSFET 2 つ分の抵抗です。抵抗の小さい MOSFET を選ぶと、多く流せます。"
+  note "BAT1 を 2.4 V より下げると、使いすぎとして、40 ms で OD が Low になります。4.3 V より上げると、充電しすぎとして、80 ms で OC が Low になります。その時も放電はでき、4.3 V を下回れば元に戻ります。"
+  note "MOSFET を 2 つ向かい合わせにするのは、中のダイオードのためです。1 つだけでは、切っても片方の向きに流れてしまいます。"
+
+@style
+  lang ja
+
+@text en
+  title Cutting off a lithium-ion battery to guard it
+  BAT1 "lithium-ion battery"
+  M1 "cuts what flows out"
+  M2 "cuts what flows in"
+  R3 "a usual load"
+  R4 "too much"
+  zoom "too much, so it is cut off"
+  zoom "back once the load is gone"
+  note "A lithium-ion battery is harmed, and may catch fire, when it is used up too far, charged too far, or made to give too much at once. A DW01A watches its voltage and its current, and cuts the battery off with two MOSFETs when there is danger. Many charger modules, and batteries sold as protected, have one inside."
+  note "The current is measured at CS, as the voltage that is left over the two MOSFETs. For the 0.3 A of R3 alone that is some 25 mV. With R4 it is some 2.6 A, and CS goes over 0.15 V. After 10 ms of that OD goes Low and M1 turns off. It is all back once every load is taken off."
+  note "It cuts off at 0.15 V ÷ the resistance of both MOSFETs. With ones of less resistance more may flow."
+  note "With BAT1 under 2.4 V, it is used up too far, and OD goes Low after 40 ms. Over 4.3 V it is charged too far, and OC goes Low after 80 ms. Something can still be taken out then, and once that brings it under 4.3 V it is all back."
+  note "There are two MOSFETs, facing each other, because of the diodes inside them. A single one that is off would still let the current through one way."

@@ -125,6 +125,8 @@
   "measures": "{0} dá os valores do momento em que lhe foi pedido para medir; demora {1}, {2} ou {3} (do mais fino ao mais grosseiro, no máximo) e entretanto não responde à leitura; os erros não são tratados",
   "dated": "{0} começa à meia-noite de 1 de janeiro de 2000 e conta com exatidão; os pinos 32kHz e RST não existem aqui",
   "charge": "{0} carrega com {1} ÷ a resistência em {2} (em Ω) amperes, até {3}. Enquanto a bateria está abaixo de {5}, só passa {4}. Em {3} para quando a corrente desce a {6}, e recomeça abaixo de {7}",
+  "watch": "{0} vigia a bateria em VCC. Depois de {3} acima de {1}, põe OC em Low, até ela descer de {2}, ou de {1} enquanto descarrega. Depois de {6} abaixo de {4}, põe OD em Low, até ela passar de {5}. Também põe OD em Low depois de {8} com CS acima de {7}, ou {10} acima de {9}, até a carga ser retirada",
+  "grid": "{0} acende um dígito de cada vez, {1} cada um. A corrente de um segmento depende da resistência entre {2} e {3} ({5} com {4}, {7} com {6}). O pino do dígito aceso liga-se a GND com {8}",
   "feed": "{0} tem {1} quando está ligado; a saída começa a subir cerca de {2} depois de ligar e demora cerca de {3}; mesmo desligado, a corrente volta se a saída estiver mais alta do que a entrada; não limita a corrente",
   "empties": "{0}, quando desligado, liga a saída a GND com {1}",
   "coupler": "Vf do LED de um optoacoplador é cerca de {0}, e o seu transístor conduz no máximo o CTR vezes a corrente deste",

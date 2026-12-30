@@ -165,6 +165,7 @@
   "ntc": "the resistance of the thermistor is given at 25 °C and goes by B = {0} K",
   "ldr": "the resistance of the light sensor is given at {0} lx and falls to a fifth with ten times the light",
   "fuse": "a fuse takes 0.1 V at the current it is made for; over that it is marked, but does not blow",
+  "polyfuse": "a resettable fuse trips from about {0} times its current on, once it has got hot enough, with 25 °C around it",
   "j": "a JFET carries its current with its gate at its source, less and less until Vp, and gives way over {0} V",
   "transformer": "a transformer loses nothing and passes on no direct current; its first coil has {0} if not given",
   "choke": "a common-mode choke loses nothing, and its two coils are fully coupled",

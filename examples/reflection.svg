@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="938" height="188" viewBox="-58 120 938 188" role="img" lang="ja">
+<title>長い線の反射を、終端抵抗で止める</title>
+<desc>V1 0 V–3.3 V 5 MHz: S - GND; R1 10 Ω: S - A; TL1 50 Ω 5 ns 約 1 m のケーブル: A - B; R2 50 Ω 終端抵抗: B - GND; R3 10 Ω: S - D; TL2 50 Ω 5 ns 同じケーブル: D - E; C1 5 pF 相手の入力だけ: E - GND</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.frame rect{stroke-width:1.4;stroke-dasharray:6 4}.frame text{font-weight:650}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env,.frame rect{stroke:#6a7280}.frame rect{fill:#f1f4f6}.frame .pin{fill:#1d222b}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env,.frame rect{stroke:#93a0b3}.frame rect{fill:#1b212d}.frame .pin{fill:#e4e8ef}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="-58" y="120" width="938" height="188"/>
+<g id="net-B"><title>B</title>
+  <path class="w" d="M0 180H110"/>
+  <path class="w" d="M0 180V195"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M0 255V270"/>
+  <path class="w" d="M380 255V270"/>
+  <path class="w" d="M740 255V270"/>
+</g>
+<g id="net-A"><title>A</title>
+  <path class="w" d="M170 180H260"/>
+</g>
+<g id="net-S"><title>S</title>
+  <path class="w" d="M320 180H440"/>
+  <path class="w" d="M380 180V195"/>
+</g>
+<g id="net-D"><title>D</title>
+  <path class="w" d="M500 180H590"/>
+</g>
+<g id="net-E"><title>E</title>
+  <path class="w" d="M650 180H740"/>
+  <path class="w" d="M740 180V195"/>
+</g>
+<path class="s" d="M-11 270H11M-7 275H7M-3 280H3"/>
+<path class="s" d="M369 270H391M373 275H387M377 280H383"/>
+<path class="s" d="M729 270H751M733 275H747M737 280H743"/>
+<g id="TL1"><title>TL1</title>
+  <g transform="translate(140 180) rotate(-90) scale(1 -1)"><path class="w" d="M0 -30V-23M0 20V30"/><path class="s" d="M-7 -20A7 3 0 0 1 7 -20V20A7 3 0 0 1 -7 20ZM-7 20A7 3 0 0 1 7 20"/></g>
+  <text x="140" y="160" text-anchor="middle"><tspan class="id">TL1</tspan><tspan class="v" dx="6">50 Ω 5 ns</tspan></text>
+  <text class="n" x="140" y="210" text-anchor="middle">約 1 m のケーブル</text>
+</g>
+<g id="R2"><title>R2</title>
+  <g transform="translate(0 225)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="20" y="221" text-anchor="start">R2</text>
+  <text class="v" x="20" y="240" text-anchor="start">50 Ω</text>
+  <text class="n" x="20" y="259" text-anchor="start">終端抵抗</text>
+</g>
+<g id="R1"><title>R1</title>
+  <g transform="translate(290 180) rotate(-90) scale(1 -1)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text x="290" y="160" text-anchor="middle"><tspan class="id">R1</tspan><tspan class="v" dx="6">10 Ω</tspan></text>
+</g>
+<g id="R3"><title>R3</title>
+  <g transform="translate(470 180) rotate(-90)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text x="470" y="160" text-anchor="middle"><tspan class="id">R3</tspan><tspan class="v" dx="6">10 Ω</tspan></text>
+</g>
+<g id="V1"><title>V1</title>
+  <g transform="translate(380 225)"><path class="w" d="M0 -30V-13M0 13V30"/><circle class="s" cy="0" r="13"/><path class="s" d="M-8 5V-5H0V5H8V-5"/><path class="s" d="M5 -21H12M8.5 -24.5V-17.5"/></g>
+  <text class="id" x="400" y="221" text-anchor="start">V1</text>
+  <text class="v" x="400" y="240" text-anchor="start">0 V–3.3 V 5 MHz</text>
+</g>
+<g id="TL2"><title>TL2</title>
+  <g transform="translate(620 180) rotate(-90)"><path class="w" d="M0 -30V-23M0 20V30"/><path class="s" d="M-7 -20A7 3 0 0 1 7 -20V20A7 3 0 0 1 -7 20ZM-7 20A7 3 0 0 1 7 20"/></g>
+  <text x="620" y="160" text-anchor="middle"><tspan class="id">TL2</tspan><tspan class="v" dx="6">50 Ω 5 ns</tspan></text>
+  <text class="n" x="620" y="210" text-anchor="middle">同じケーブル</text>
+</g>
+<g id="C1"><title>C1</title>
+  <g transform="translate(740 225)"><path class="w" d="M0 -30V-4M0 4V30"/><path class="s" d="M-14 -4H14M-14 4H14"/></g>
+  <text class="id" x="764" y="221" text-anchor="start">C1</text>
+  <text class="v" x="764" y="240" text-anchor="start">5 pF</text>
+  <text class="n" x="764" y="259" text-anchor="start">相手の入力だけ</text>
+</g>
+<circle class="dot" cx="380" cy="180" r="3.6"/>
+<text class="net" x="55" y="171" text-anchor="middle">B</text>
+<text class="net" x="215" y="171" text-anchor="middle">A</text>
+<text class="net" x="350" y="171" text-anchor="middle">S</text>
+<text class="net" x="545" y="171" text-anchor="middle">D</text>
+<text class="net" x="695" y="171" text-anchor="middle">E</text>
+</svg>

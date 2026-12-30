@@ -165,6 +165,7 @@
   "ntc": "a resistência do termístor é a que tem a 25 °C e varia com B = {0} K",
   "ldr": "a resistência do sensor de luz é a que tem a {0} lx e cai para um quinto com dez vezes mais luz",
   "fuse": "num fusível caem 0,1 V à corrente nominal; acima dela fica marcado, mas não funde",
+  "polyfuse": "um fusível rearmável dispara a partir de cerca de {0} vezes a sua corrente, quando aquece o suficiente, com 25 °C à volta",
   "j": "um JFET conduz a sua corrente com a porta à tensão da fonte, e cada vez menos até Vp; acima de {0} V não aguenta",
   "transformer": "um transformador não tem perdas nem transmite corrente contínua; a sua primeira bobina tem {0} se não for indicado",
   "choke": "um choque de modo comum não tem perdas e as suas duas bobinas estão totalmente acopladas",

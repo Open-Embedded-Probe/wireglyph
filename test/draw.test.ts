@@ -421,3 +421,15 @@ test("one voltage or current is drawn over another where that is asked for", () 
   assert.match(graph("xy IN OUT 9m..10m").said[0]!, /after the end/);
   assert.match(still("V1 IN GND 5V\nR1 IN GND 1k\n@show\nxy IN R1").diagnostics[0]!.message, /nothing moves here/);
 });
+
+test("two transistors that share only the line of their emitters face each other", () => {
+  const half = (k: number, more = "") => `R${k} VCC C${k} 10k\nR${k + 4} IN${k} B${k} 1k\nQ${k} C${k} B${k} E 100\nV${k} IN${k} GND 1V\n${more}`, T = "power VCC 5\npower VEE -5\n";
+  const pair = (text: string) => { const { l } = laid(text), at = (ref: string) => l.elements.find((e) => e.el.ref === ref)!; return { l, one: at("Q1"), other: at("Q2") }; };
+  for (const tail of ["R3 E VEE 10k", "I1 E VEE 1mA", "Q3 E B3 VEE 100\nR9 GND B3 10k", "R3 E VEE 10k\nC1 E GND 1u"]) for (const live of [false, true]) {
+    const doc = parse(`${T}${half(1)}${half(2)}${tail}`), { layout: l } = layout(doc, live), at = (ref: string) => l!.elements.find((e) => e.el.ref === ref)!;
+    assert.deepEqual(doc.diagnostics, []); assert.ok(l && connectionsHold(doc, l), tail); assert.equal(clash(l), null, tail);
+    assert.ok(at("Q2").mirror && !at("Q1").mirror && at("Q1").y === at("Q2").y && at("Q1").x < at("Q2").x && l.aka.size === 0, tail);
+  }
+  // not where something else goes from one side to the other, nor where they are of two kinds
+  for (const text of [`${T}${half(1)}${half(2)}R3 E VEE 10k\nR4 C1 C2 1k`, `${T}${half(1)}${half(2).replace("E 100", "E 100 pnp")}R3 E VEE 10k`]) assert.ok(!pair(text).other.mirror, text);
+});

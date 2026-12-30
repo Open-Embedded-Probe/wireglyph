@@ -97,7 +97,7 @@ From the first line that begins with `@` on, the text is about what moves, what 
 | `REF1 K R A 2.5V` | Shunt reference such as a TL431: cathode, reference, anode. The value is the voltage its reference terminal is held at. With two names, as in `REF1 K A`, the reference terminal is on the cathode |
 | `OP1 OUT IN+ IN- 5V` | Op-amp: output, then its two inputs. The value is its supply, from 0 V up; write `±12V` or `-5V 5V` for one with a negative supply. Without it, the first supply in the text, and from the negative one up if there is one. `out 3.5V` is for one whose output does not come up to its supply. With the output on `IN-`, as in `OP1 OUT IN OUT`, it is a voltage follower |
 | `CMP1 OUT IN+ IN- 5V` | Comparator. Add `open-drain` for one that only pulls down |
-| `AMP1 OUT IN+ IN- 50 3.3V` | An amplifier with a fixed gain, such as a current-sense amplifier: its output is so many times the difference of its inputs. Its supply is written as that of an op-amp. In place of the number it may say which one it is, `INA180A1` to `INA180A4` (20, 50, 100 or 200 times) |
+| `AMP1 OUT IN+ IN- 50 3.3V` | An amplifier with a fixed gain, such as a current-sense amplifier: its output is so many times the difference of its inputs. Its supply is written as that of an op-amp. In place of the number it may say which one it is, `INA180A1` to `INA180A4` (20, 50, 100 or 200 times). The `LM386` is for a speaker and amplifies 20 times; `AMP1 OUT IN GND LM386 100 9V` has it do up to 200 |
 | `NAND1 OUT A B 3.3V` | Logic gate: output, then its inputs. `NOT` and `BUF` have one input; `AND`, `OR`, `NAND`, `NOR`, `XOR` and `XNOR` have two. Add `schmitt` for one with hysteresis at its inputs, `open-drain` for one that only pulls down |
 | `DFF1 Q D CLK NQ 3.3V` | D flip-flop: output, D, clock, and the output that is the opposite. It keeps what D is at the moment its clock goes from Low to High. The opposite output may be left out |
 | `TMR1 OUT TRIG THR DIS 5V` | 555 timer: output, trigger, threshold, discharge. It goes High when `TRIG` is under a third of its supply, and Low when `THR` is over two thirds. While it is Low, `DIS` is pulled to GND. `DIS` may be left out. With `NE555` or `LMC555` its output is more like that of the one named. To use `RESET` and `CONT` too, draw it as under "555 timers" below |
@@ -116,9 +116,11 @@ From the first line that begins with `@` on, the text is about what moves, what 
 | `LDR1 A B 10k 100lx` | Light sensor (CdS cell): its resistance at 10 lx, and the light on it. Without the last, 10 lx |
 | `PT1 C E 30uA 300lx` | Phototransistor: collector, emitter. The values are its current at 100 lx, and the light on it. Without the last, 100 lx |
 | `PV1 A B 6V 100mA 50%` | Solar cell or panel, + first: its voltage with nothing connected, its current into a short, and how much of the full sun there is (100 % if not given) |
+| `PTC1 A B 500mA` | Resettable fuse (PolySwitch). The value is the current it lets through for ever. With too much its own heat raises its resistance, and it comes back once it is cool |
 | `E1 A B C D 10` | Voltage source that goes by a voltage elsewhere: it gives 10 times that between C and D. The order is that of SPICE |
 | `G1 A B C D 40mS` | Current source that goes by a voltage elsewhere: for each volt between C and D it sends 40 mA from A to B |
 | `H1 A B R1 1k`, `F1 A B R1 100` | A voltage and a current source that go by the current through the resistor R1, from its first net to its second: H1 gives 1 V for each mA, F1 carries 100 times as much. Without the name of a resistor `F1` is a fuse |
+| `TL1 A B 50 5ns` | Long line (transmission line): its characteristic impedance, and how long a signal takes from end to end, about 5 ns for each metre. Its other wire is GND |
 | `PD1 A K 1uA 300lx` | Photodiode: anode, cathode. Its values are the same, and its current goes against its arrow |
 | `F1 A B 500mA` | Fuse, and the current it is made for |
 | `pin MCU.IN NET input` | A pin of a part |
@@ -858,6 +860,8 @@ Components are worked out with simple models, so expect differences from real on
 
 - Resistors, capacitors and coils must have values in a circuit that moves. The rest have defaults: 50 Ω for an `output` or `open-drain`, 2 V at 20 mA for an LED, the middle for a potentiometer, hFE 100, for a MOSFET a threshold of 1.5 V and 0.1 Ω when on, for a JFET 2 V to stop it and 5 mA with its gate at the voltage of its source, and 10 H for a transformer.
 - A common-mode choke loses nothing either, and its two coils are fully coupled. In a real one a little is not, which slows the signal slightly too.
+- A resettable fuse of 500 mA has 0.6 Ω while cold, takes about 0.15 s at 8 A, and gives off some 0.5 W once tripped. Those for other currents go in proportion. These are typical values with 25 °C around it; that its resistance stays a little higher after it has tripped once is left out.
+- A long line (`TL1`) loses nothing and leaks nothing into others. The current drawn in either half of it is that at its own end.
 - A closed switch is 1 Ω. A changeover switch never touches both of its ends at once. With `bounce` it is on its way for 1 ms, touching neither, and bounces only where it arrives. The contact of a relay goes over at once when its coil has the current given, and back at 30 % of it; the time that takes and its bouncing are left out.
 - An analog switch closes at once at the voltage given, and opens under 90 % of it. It passes any voltage; a real one passes only what lies within its own supply.
 - A ferrite bead is worked out as a coil with a resistor beside it that come to its value at 100 MHz. That it does less with a large steady current through it is left out.
@@ -888,6 +892,7 @@ Components are worked out with simple models, so expect differences from real on
 - An `HT16K33` has 1.056 ms for each digit and nine such times in a round, the last of which is for reading keys, with nothing lit. Keys and `INT` are left out. A `ROW` gives 30 mA with 3 V left to the supply, and 25 mA with 2 V. Its address is the one with `A0` to `A2` not wired.
 - An `INA219` reads the difference in steps of 10 µV up to ±320 mV, and the voltage in steps of 4 mV up to 26 V. Its errors, and the time it takes, are left out.
 - An `INA226` reads the difference in steps of 2.5 µV up to ±81.92 mV, and the voltage in steps of 1.25 mV up to 36 V. The rest is as for an `INA219`.
+- The output of an `LM386` rests at half its supply while there is no sound, and comes to about 0.8 V from the supply and from 0 V. The 50 kΩ at its input, how much current it can give, and the 4 mA that it takes itself are left out.
 - An `INA180` follows up to the frequency typical in its datasheet, from 350 kHz for the A1 to 105 kHz for the A4. The 0.02 V that it stays under its supply, and its offset, are left out.
 - An `ACS712` has 1.2 mΩ in the way of the current, and follows up to 80 kHz. Its noise (some 20 mV in the version for 5 A), its errors and `FILTER` are left out.
 - How far the resistance of an `MCP4131` and those like it is off (±20 %), how that of its wiper changes, and its capacitance, are left out. The wiper has 75 Ω.
@@ -1064,6 +1069,7 @@ The difficulty goes from 1 to 5. ★1 has a few parts and a single thing to see,
 | RS-485, past a source of noise | ★★★★☆ | [rs485.glyph](examples/rs485.glyph) | [SVG](examples/rs485.en.svg) |
 | CAN, with two that send at once | ★★★★☆ | [can.glyph](examples/can.glyph) | [SVG](examples/can.en.svg) |
 | Calming the ringing of a fast signal | ★★★☆☆ | [damping.glyph](examples/damping.glyph) | [SVG](examples/damping.en.svg) |
+| 長い線の反射を、終端抵抗で止める | ★★★☆☆ | [reflection.glyph](examples/reflection.glyph) | [SVG](examples/reflection.en.svg) |
 | Receiving the signal of a remote control, and reading it | ★★★☆☆ | [ir-receive.glyph](examples/ir-receive.glyph) | [SVG](examples/ir-receive.en.svg) |
 | Starting in download mode from USB | ★★★★☆ | [auto-reset.glyph](examples/auto-reset.glyph) | [SVG](examples/auto-reset.en.svg) |
 | More analog inputs with an IC on SPI | ★★★☆☆ | [adc-spi.glyph](examples/adc-spi.glyph) | [SVG](examples/adc-spi.en.svg) |
@@ -1139,6 +1145,7 @@ The difficulty goes from 1 to 5. ★1 has a few parts and a single thing to see,
 | 差動対：オペアンプの入り口 | ★★★★☆ | [diff-pair.glyph](examples/diff-pair.glyph) | [SVG](examples/diff-pair.en.svg) |
 | A large current from a small one | ★★★☆☆ | [push-pull.glyph](examples/push-pull.glyph) | [SVG](examples/push-pull.en.svg) |
 | A large current without distortion | ★★★★☆ | [push-pull-op.glyph](examples/push-pull-op.glyph) | [SVG](examples/push-pull-op.en.svg) |
+| LM386 で、マイコンの音をスピーカーから出す | ★★★☆☆ | [amp-386.glyph](examples/amp-386.glyph) | [SVG](examples/amp-386.en.svg) |
 | マイコンの音を、スピーカーで大きく鳴らす | ★★★★★ | [amp-audio.glyph](examples/amp-audio.glyph) | [SVG](examples/amp-audio.en.svg) |
 | PWM のまま電力にする：D 級アンプ | ★★★★★ | [amp-switching.glyph](examples/amp-switching.glyph) | [SVG](examples/amp-switching.en.svg) |
 | CMOS インバーター：ロジック IC の中身 | ★★★☆☆ | [cmos-inverter.glyph](examples/cmos-inverter.glyph) | [SVG](examples/cmos-inverter.en.svg) |
@@ -1293,6 +1300,7 @@ The difficulty goes from 1 to 5. ★1 has a few parts and a single thing to see,
 | Two LEDs that tell charging from done | ★★★☆☆ | [li-ion-leds.glyph](examples/li-ion-leds.glyph) | [SVG](examples/li-ion-leds.en.svg) |
 | Cutting off a lithium-ion battery to guard it | ★★★★☆ | [li-ion-guard.glyph](examples/li-ion-guard.glyph) | [SVG](examples/li-ion-guard.en.svg) |
 | Surviving a supply connected the wrong way round | ★★★☆☆ | [reverse.glyph](examples/reverse.glyph) | [SVG](examples/reverse.en.svg) |
+| リセッタブルヒューズ：熱くなると切れ、冷えると戻る | ★★☆☆☆ | [polyfuse.glyph](examples/polyfuse.glyph) | [SVG](examples/polyfuse.en.svg) |
 | Cutting off a voltage that is too high | ★★★★☆ | [over-voltage.glyph](examples/over-voltage.glyph) | [SVG](examples/over-voltage.en.svg) |
 | Shorting the supply when its voltage gets too high | ★★★★☆ | [crowbar.glyph](examples/crowbar.glyph) | [SVG](examples/crowbar.en.svg) |
 | Stopping an MCU when its supply goes down | ★★★☆☆ | [reset-ic.glyph](examples/reset-ic.glyph) | [SVG](examples/reset-ic.en.svg) |

@@ -198,7 +198,7 @@ export function layout(doc: Doc, live = false): { layout: Layout | null; diagnos
   try {
     const shifted = doc.hints.some((h) => h.shift);
     let out: Layout | null = null;
-    try { out = place(doc, diagnostics, live); } catch (e) { if (!shifted || !(e instanceof CannotDraw)) throw e; } // it may be the shifts that keep it from being drawn
+    try { out = (shifted ? null : facing(doc, live, place)) ?? place(doc, diagnostics, live); } catch (e) { if (!shifted || !(e instanceof CannotDraw)) throw e; } // it may be the shifts that keep it from being drawn
     if (!out || !connectionsHold(doc, out)) {
       // hints move things about; they never change what is connected
       const unshifted = place({ ...doc, hints: doc.hints.filter((h) => !h.shift) }, [], live);
@@ -215,6 +215,45 @@ export function layout(doc: Doc, live = false): { layout: Layout | null; diagnos
   }
 }
 
+/** Two transistors that share nothing but the line of their emitters, as in a differential pair, face each other: one side is drawn as ever, the other is turned over and stands to its right. Null where a circuit is not like that. */
+function facing(doc: Doc, live: boolean, place: (doc: Doc, told: Diagnostic[], live: boolean) => Layout): Layout | null {
+  const isSignal = (n: string) => n !== GND && !doc.power.has(n), all = doc.elements.filter((e) => e.kind === "Q" || (e.kind === "M" && e.nets.length > 2));
+  for (const [k, one] of all.entries()) for (const other of all.slice(k + 1)) {
+    const net = one.nets[2]!;
+    if (other.nets[2] !== net || !isSignal(net) || one.kind !== other.kind || one.p !== other.p || one.nets[1] === other.nets[1] || doc.ports.has(net) || doc.pins.some((p) => p.net === net)) continue;
+    // all that hangs together with the other one, without that line
+    const nets = new Set<string>(), half = new Set<Element>([other]);
+    for (let more = true; more;) {
+      more = false;
+      for (const e of half) for (const n of [...e.nets, ...(e.from?.nets ?? [])]) if (isSignal(n) && n !== net && !nets.has(n)) { nets.add(n); more = true; }
+      for (const e of doc.elements) if (!half.has(e) && [...e.nets, ...(e.from?.nets ?? [])].some((n) => nets.has(n))) { half.add(e); more = true; }
+    }
+    if (half.has(one) || [...half].some((e) => e !== other && e.nets.includes(net)) || doc.pins.some((p) => nets.has(p.net))) continue;
+    const part = (keep: (e: Element) => boolean, ports: Doc["ports"]): Doc => ({ ...doc, elements: doc.elements.filter(keep), ports, frames: [], pins: keep(other) ? [] : doc.pins });
+    const mine = new Map([...doc.ports].filter(([n]) => nets.has(n))), rest = new Map([...doc.ports].filter(([n]) => !nets.has(n)));
+    let left: Layout, right: Layout;
+    try { left = place(part((e) => !half.has(e), rest), [], live); right = place(part((e) => half.has(e), new Map([...mine, [net, 0]])), [], live); } catch (e) { if (e instanceof CannotDraw) return null; throw e; }
+    const isIts = (t: Label) => (t.cls === "net" && t.text === net) || t.of === net;
+    const end = right.ports.find((p) => p.net === net), low = left.rails.get(net), from = left.terminals.find((t) => t.ref === one.ref && t.net === net);
+    if (!end || low === undefined || !from || left.aka.size || right.aka.size || left.boxes.some((b) => b.dir > 0)) continue;
+    const place_ = mirrored(right, Math.ceil((extent(left).x2 + 40 + extent(right).x2) / 10) * 10), dy = low - end.y;
+    const out: Layout = { ...left, rails: new Map(left.rails), elements: [...left.elements], wires: [...left.wires], terminals: [...left.terminals], dots: [...left.dots], ports: [...left.ports], supplies: [...left.supplies], netLabels: left.netLabels.filter((t) => !isIts(t)), offs: [...left.offs], webs: [...left.webs], aka: new Map() };
+    const port = place_.ports.find((p) => p.net === net)!, begins = Math.max(...left.wires.filter((w) => w.net === net && w.y1 === low && w.y2 === low).flatMap((w) => [w.x1, w.x2]), from.x);
+    const solid = [...left.elements.map(bodyOf), ...textsOf(left).filter((t) => !isIts(t)).map(labelBox), ...left.wires.filter((w) => w.net !== net).map((w) => ({ x1: Math.min(w.x1, w.x2), x2: Math.max(w.x1, w.x2), y1: Math.min(w.y1, w.y2), y2: Math.max(w.y1, w.y2) }))];
+    if (solid.some((a) => a.x2 > begins + 4 && a.x1 < port.x && a.y1 - 4 < low && low < a.y2 + 4)) continue;
+    place_.ports = place_.ports.filter((p) => p !== port);
+    place_.netLabels = place_.netLabels.filter((t) => !isIts(t));
+    add(out, place_, dy);
+    out.wires.push({ net, x1: begins, y1: low, x2: port.x, y2: low });
+    const x = (begins + port.x) / 2, volts = left.netLabels.find((t) => t.of === net);
+    if (!net.startsWith("_")) out.netLabels.push({ cls: "net", x, y: low - 9, text: net, anchor: "middle" });
+    if (volts) out.netLabels.push({ ...volts, x, y: low + 15, anchor: "middle" });
+    if (left.wires.some((w) => w.net === net && w.x1 === w.x2 && w.x1 === begins && Math.max(w.y1, w.y2) > low) && !out.dots.some((d) => d.x === begins && d.y === low)) out.dots.push({ x: begins, y: low });
+    out.bounds = boundsOf(out);
+    if (connectionsHold(doc, out)) return out;
+  }
+  return null;
+}
 /** One element with one of its ends on another net; what is drawn round a chip goes with it. */
 function apartIn(all: Element[], part: Element, at: string, own: string): Element[] {
   const onto = (x: Element): Element => ({ ...x, nets: x.nets.with(x.nets.lastIndexOf(at), own) as Element["nets"] }), k = part.nets.lastIndexOf(at);

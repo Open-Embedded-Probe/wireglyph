@@ -7,7 +7,7 @@ import { respond, type Response, type Swinging } from "./response.ts";
 export { endOf, isSteady };
 
 /** What the parts are taken to be. The page says these to the reader. */
-export const MODEL = { pinOhms: 50, switchOhms: 1, /** How long the current in the winding of a motor takes to come up. */ motorLag: 2e-4, /** What there is of a crystal that is only drawn. */ crystalFarads: 5e-12, /** At what share of the current that moves it a relay lets go, and of the voltage an analog switch does. */ release: 0.3, lets: 0.9, /** How soon a phototransistor carries all it can as the voltage across it goes up, and what leaks in a photodiode. */ litVolts: 0.05, /** Of what discharges in a timer. */ emptyOhms: 10, /** At what share of its supply the clock of a flip-flop is High, and Low again. */ clock: [0.4, 0.5], litLeak: 1e-11, /** Of a thyristor or a triac: the current of its gate that turns it on, the one it needs to stay on, the voltage left across it, its resistance, and what it can stand. */ fires: 5e-3, stays: 10e-3, leftVolts: 0.9, leftOhms: 0.05, most: 600, /** Of a shunt reference: its voltage, the least that is left across it, and how many amperes it takes for each volt over. */ refVolts: 2.5, refLeast: 1.9, refGain: 2, volts: 3.3, ledVolts: 2, ledAmps: 0.02, gain: 100, breaks: 40, /** Of an IGBT: the voltage of its gate at which it begins, what is left across it and at what current with that of its gate, and what it can stand. */ igbt: { opens: 5, left: 1.7, amps: 20, gate: 15, breaks: 600 }, threshold: 1.5, channelOhms: 0.1, overdrive: 2, low: 0.3, high: 0.7, zenerAmps: 5e-3,
+export const MODEL = { pinOhms: 50, switchOhms: 1, /** How long the current in the winding of a motor takes to come up. */ motorLag: 2e-4, /** A fuse that comes back, for each ampere it lets through for ever: its resistance while it is cold, the heat it gives away for each kelvin, and that which warms it by one; by how much warmer it goes over, and how steeply. */ ptc: { ohms: 0.3, gives: 8.8e-3, holds: 0.12, over: 95, soft: 5 }, /** What there is of a crystal that is only drawn. */ crystalFarads: 5e-12, /** At what share of the current that moves it a relay lets go, and of the voltage an analog switch does. */ release: 0.3, lets: 0.9, /** How soon a phototransistor carries all it can as the voltage across it goes up, and what leaks in a photodiode. */ litVolts: 0.05, /** Of what discharges in a timer. */ emptyOhms: 10, /** At what share of its supply the clock of a flip-flop is High, and Low again. */ clock: [0.4, 0.5], litLeak: 1e-11, /** Of a thyristor or a triac: the current of its gate that turns it on, the one it needs to stay on, the voltage left across it, its resistance, and what it can stand. */ fires: 5e-3, stays: 10e-3, leftVolts: 0.9, leftOhms: 0.05, most: 600, /** Of a shunt reference: its voltage, the least that is left across it, and how many amperes it takes for each volt over. */ refVolts: 2.5, refLeast: 1.9, refGain: 2, volts: 3.3, ledVolts: 2, ledAmps: 0.02, gain: 100, breaks: 40, /** Of an IGBT: the voltage of its gate at which it begins, what is left across it and at what current with that of its gate, and what it can stand. */ igbt: { opens: 5, left: 1.7, amps: 20, gate: 15, breaks: 600 }, threshold: 1.5, channelOhms: 0.1, overdrive: 2, low: 0.3, high: 0.7, zenerAmps: 5e-3,
   /** Of an op-amp: how many times it amplifies, up to what frequency it does so once, and the resistance of its output. */
   gainOp: 1e5, bandOp: 1e6, outOhms: 10, /** Of the output of a comparator that only pulls down. */ pullOhms: 50, /** Between what shares of its supply the input of a gate with hysteresis changes. */ schmitt: [0.35, 0.6], /** Of the LED in an optocoupler. */ couplerVolts: 1.2, regulatorOhms: 0.05,
   /** How many times what it takes for a solar cell to carry e times as much goes into its voltage. */ sunShare: 20, /** What sets off an oscillator that is in balance. */ noiseVolts: 1e-3, /** The same for a coil, as a share of the current there is. */ noiseAmps: 1e-3, /** Of a source of voltage that does not say. */ sourceOhms: 0.01, /** The most a source of current gives. */ sourceVolts: 60, /** What a fuse takes at the current it is made for. */ fuseVolts: 0.1, /** Of a Schottky diode. */ /** Of a JFET that does not say: the voltage of its gate at which it stops, and what it carries with none. */ pinch: 2, pinchAmps: 5e-3, /** Of the first coil of a transformer that does not say, and what is lost in the second. */ coil: 10, coilOhms: 0.01, schottkyAmps: 2e-7, schottkyN: 1.04 };
@@ -98,7 +98,8 @@ export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map
   const amps = [...doc.elements.filter((e) => (e.kind === "OP" || e.kind === "GATE") && !out.has(e.ref)), ...inParts].map((e, k) => {
     const c = e.chip!, high = c.high ?? vdd, gain = values.get(e.ref) ?? e.value ?? MODEL.gainOp, fast = c.form === "OP" ? 2 * Math.PI * MODEL.bandOp : c.form === "AMP" ? 2 * Math.PI * (c.band ?? MODEL.bandOp) * gain : e.kind === "OP" ? 5e7 : 2e8;
     all.splice(n, 0, `${e.ref}/out`); n++;
-    return { e, u: free.length + k, lo: c.low, hi: Math.min(high, c.top ?? high), high, fast, ohms: e.kind === "OP" && !c.openDrain ? MODEL.outOhms : MODEL.pullOhms, gain };
+    if (c.loud) middles.set(e.ref, (c.low + high) / 2 / gain);
+    return { e, u: free.length + k, lo: c.low + (c.loud?.short ?? 0), hi: Math.min(high, c.top ?? high) - (c.loud?.short ?? 0), high, fast, ohms: c.loud ? c.loud.ohms : e.kind === "OP" && !c.openDrain ? MODEL.outOhms : MODEL.pullOhms, gain };
   });
   const isGone = (e: Element) => out.has(e.ref);
   // the current in the second coil of a transformer, or of a choke of two lines, which has as many turns on both
@@ -106,6 +107,9 @@ export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map
   const wound = doc.elements.filter((e) => e.kind === "L" && e.ohms && !isGone(e));
   for (const e of wound) all.splice(n + wound.indexOf(e), 0, `${e.ref}/wire`); // between a coil and the resistance of its wire
   n += wound.length;
+  // how much warmer than what is round it such a fuse is, in hundreds of kelvin
+  const warmers = doc.elements.filter((e) => e.kind === "PTC" && !isGone(e));
+  for (const e of warmers) all.splice(n++, 0, `${e.ref}/heat`);
   // the outputs of drivers that pull through a junction, and their inputs, have a net of their own before it
   const sinks = doc.pins.flatMap((p) => { const power = logicOf(doc.parts.get(p.part)?.type)?.power; return power && isSink(power) && !power.mos && p.kind !== "power" ? [{ p, power }] : []; });
   for (const { p } of sinks) all.splice(n++, 0, `${pinId(p)}/in`);
@@ -115,6 +119,18 @@ export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map
   // a thyristor is on from when its gate is given enough until its own current is as good as gone; a triac either way
   type Latch = { /** Which way it carries a current: 0 while it is off. */ way: number; both: boolean; fires: number; stays: number; first: number };
   const latches = new Map(doc.elements.flatMap((e): [string, Latch][] => (e.kind === "TH" && !isGone(e) ? [[e.ref, { way: 0, both: e.form === "triac", fires: values.get(e.ref) ?? e.value ?? MODEL.fires, stays: e.amps ?? MODEL.stays, first: 0 }]] : [])));
+  // a long line: to each of its ends it is a resistor, and behind that what set out from its other end a while ago; while nothing moves, a wire
+  const cables = doc.elements.filter((e) => e.kind === "TL" && !isGone(e)), lateOf = (e: Element) => values.get(e.ref) ?? e.value!;
+  let running = false;
+  const arrives = (e: Element, from: 0 | 1, now: number): number => {
+    if (!running) return 0;
+    const at = now - lateOf(e), { t } = run, u = run.v.get(e.nets[from]!), i = run.i.get(from ? `${e.ref}/C` : e.ref)!, sent = (k: number) => (u?.[k] ?? 0) + e.ohms! * i[k]!;
+    let lo = 0, hi = i.length - 1;
+    if (at <= 0) return sent(0);
+    while (lo < hi) { const m = (lo + hi + 1) >> 1; if (t[m]! <= at) lo = m; else hi = m - 1; }
+    const next = i[lo + 1] === undefined ? 0 : (at - t[lo]!) / (t[lo + 1]! - t[lo]!);
+    return sent(lo) + (next && next * (sent(lo + 1) - sent(lo)));
+  };
   const branches: Branch[] = doc.elements.filter((e) => !isTransistor(e) && !isChip(e) && e.kind !== "VR" && e.kind !== "REF" && !isGone(e)).map((e) => {
     const b: Branch = { id: e.ref, a: node(e.nets[0]), b: node(e.nets[1]), el: e }, value = values.get(e.ref) ?? e.value;
     const relay = relays.get(e.ref);
@@ -123,6 +139,8 @@ export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map
       const w = e.wave && waveAt(e, value!), at = w ? (now: number, mid: number) => waveOf(w, now, mid) : () => value!;
       return e.kind === "V" ? { ...b, g: () => 1 / (e.ohms || MODEL.sourceOhms), volts: at } : { ...b, amps: at };
     }
+    if (e.kind === "PTC") return { ...b, amps: () => 0 };
+    if (e.kind === "TL") return { ...b, b: node(GND), g: () => (running ? 1 / e.ohms! : 0), volts: (now) => arrives(e, 1, now) };
     if (e.from) return e.kind === "E" || e.kind === "H" ? { ...b, g: () => 1 / MODEL.sourceOhms } : { ...b, amps: () => 0 };
     if (e.kind === "NTC" || e.kind === "LDR") { const g = 1 / ohmsAt(e, value!); return { ...b, g: () => g }; }
     if (e.kind === "F") return { ...b, g: () => e.value! / MODEL.fuseVolts };
@@ -143,6 +161,10 @@ export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map
   });
   for (const e of wound) branches.push({ id: `${e.ref}/wire`, a: node(`${e.ref}/wire`), b: node(e.nets[1]), g: () => 1 / e.ohms! });
   for (const { e, l, ends } of windings) branches.push({ id: `${e.ref}/m`, a: node(ends[0]), b: node(ends[1]), l });
+  for (const e of cables) branches.push({ id: `${e.ref}/C`, a: node(e.nets[1]), b: node(GND), g: () => (running ? 1 / e.ohms! : 0), volts: (now) => arrives(e, 0, now) }, { id: `${e.ref}/wire`, a: node(e.nets[0]), b: node(e.nets[1]), g: () => (running ? 0 : 1e4) });
+  /** What it lets through for each volt, that warm, and how that changes with it. */
+  const letsBy = (much: number, warm: number): [number, number] => { const { ohms, over, soft } = MODEL.ptc, x = Math.exp(Math.min(60, (100 * warm - over) / soft)), y = much / ohms / (1 + x); return [y, (-y * x * 100) / soft / (1 + x)]; };
+  const fuses = warmers.map((e) => { const much = values.get(e.ref) ?? e.value!, heat = node(`${e.ref}/heat`), { gives, holds } = MODEL.ptc; branches.push({ id: `${e.ref}/holds`, a: heat, b: node(GND), c: 100 * holds * much }, { id: `${e.ref}/gives`, a: heat, b: node(GND), g: () => 100 * gives * much }); return { ref: e.ref, much, a: node(e.nets[0]), b: node(e.nets[1]), heat }; });
   // what sources that go by another voltage add to their own current, for each volt there
   const steered = doc.elements.filter((e) => e.from && !isGone(e)).map((e) => {
     const { nets, ref } = e.from!, r = ref && doc.elements.find((c) => c.ref === ref)!, times = (values.get(e.ref) ?? e.value!) / (r ? values.get(r.ref) ?? r.value! : 1), volts = e.kind === "E" || e.kind === "H";
@@ -415,7 +437,7 @@ export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map
     // where the output of each amplifier is: at its lowest, on its way, at its highest; and by what it goes there
     const zones = ampsAt.map((q) => (x[q.u]! >= q.hi - 1e-9 ? 1 : x[q.u]! <= q.lo + 1e-9 ? -1 : 0)), slow = (q: Amp) => (steady ? 0 : 1 / (h * q.fast)) + held;
     let turns = 0;
-    const ways = regulators.map((q) => stateOf(q, at)), across = couplers.map((q) => at(q.c) - at(q.e)), ends = passes.map((q) => [at(q.from), at(q.to)] as [number, number]);
+    const ways = regulators.map((q) => stateOf(q, at)), across = couplers.map((q) => at(q.c) - at(q.e)), warm = fuses.map((q) => [at(q.a) - at(q.b), at(q.heat)] as [number, number]), ends = passes.map((q) => [at(q.from), at(q.to)] as [number, number]);
     for (let round = 0; round < 200; round++) {
       if (++sums > 1_000_000) throw new Error("this circuit moves too fast for the time shown");
       for (let k = 0; k < n; k++) { A[k]!.fill(0); A[k]![k] = GMIN + held; A[k]![n] = held * s.x[k]!; }
@@ -464,6 +486,12 @@ export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map
           if (ways[k] === 1) { put(row, q.from, -sign * g); give(row, -sign * g * q.drop); } else give(row, sign * g * q.volts);
         }
       });
+      fuses.forEach((q, k) => { // i = v * y(warm), and all of v * i makes it warm
+        const [v, w] = warm[k]!, [y, dy] = letsBy(q.much, w);
+        put(q.a, q.a, y); put(q.a, q.b, -y); put(q.a, q.heat, v * dy); give(q.a, v * dy * w);
+        put(q.b, q.a, -y); put(q.b, q.b, y); put(q.b, q.heat, -v * dy); give(q.b, -v * dy * w);
+        put(q.heat, q.a, -2 * v * y); put(q.heat, q.b, 2 * v * y); put(q.heat, q.heat, -v * v * dy); give(q.heat, -v * v * y - v * v * dy * w);
+      });
       couplers.forEach((q, k) => {
         const b = branches[q.first]!, v = junction[q.first]!, [open, more] = opens(across[k]!), i = q.share * lit(b, v), g = i > 0 ? (q.share * b.is! * Math.exp(v / b.nvt!)) / b.nvt! : 0;
         for (const [row, sign] of [[q.c, 1], [q.e, -1]] as const) { // i(v, w) = share * lit(v) * open(w)
@@ -507,6 +535,7 @@ export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map
       });
       if (turns > 24 * ampsAt.length + 12) return null; // it goes round
       regulators.forEach((q, k) => { const now = stateOf(q, at); if (now !== ways[k] && ((now && ways[k]) || Math.abs(at(q.out) - Math.min(q.volts, at(q.from) - q.drop)) > 1e-9)) { ways[k] = now; settled = false; } });
+      fuses.forEach((q, k) => [at(q.a) - at(q.b), at(q.heat)].forEach((now, j) => { const was = warm[k]![j]!, most = j ? 0.03 : Infinity; if (Math.abs(now - was) > 1e-6) { warm[k]![j] = was + Math.max(-most, Math.min(most, now - was)); settled = false; } }));
       couplers.forEach((q, k) => { const now = at(q.c) - at(q.e); if (Math.abs(now - across[k]!) > 1e-7) { across[k] = across[k]! + Math.max(-0.5, Math.min(0.5, now - across[k]!)); settled = false; } });
       passes.forEach((q, k) => { const was = ends[k]!, want = [at(q.from), at(q.to)] as const, next = want.map((v, j) => was[j]! + Math.max(-0.5, Math.min(0.5, v - was[j]!))) as [number, number]; const i = q.way(...want)[0]; if (Math.abs(i - q.way(...was)[0]) > 1e-9 + 1e-5 * Math.abs(i) /* beside a large capacitor and over a very short time the sums themselves are not more exact */ || want.some((v, j) => Math.abs(v - was[j]!) > 1e-6)) settled = false; ends[k] = next; });
       branches.forEach((b, k) => {
@@ -620,6 +649,8 @@ export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map
     for (const { charge, pins } of insides) if (charge) { const { part } = pins.get(charge.to)!; run.i.get(`${part}.${charge.from}`)!.push(-run.i.get(`${part}.${charge.to}`)!.at(-1)!); run.i.get(`${part}.${charge.set}/set`)!.push(charge.most); }
     for (const { lights, logic, pins } of insides) if (lights && logic.grid!.set) run.i.get(`${pinId(pins.get(logic.grid!.set)!)}/set`)!.push(lights);
     for (const { guard, pins } of insides) if (guard) { const { part } = pins.get(guard.to)!; run.i.get(`${part}.${guard.from}`)!.push(-run.i.get(`${part}.${guard.to}`)!.at(-1)!); run.i.get(`${part}.${guard.set}/set`)!.push(guard.most); }
+    for (const { ref } of cables) { const [a, b, wire] = ["", "/C", "/wire"].map((end) => run.i.get(ref + end)!) as [number[], number[], number[]], last = a.length - 1; if (!running) { a[last] = wire[last]!; b[last] = -wire[last]!; } }
+    for (const q of fuses) { const i = run.i.get(q.ref)!; i[i.length - 1]! += (at(q.a) - at(q.b)) * letsBy(q.much, at(q.heat))[0]; }
     for (const q of steered) { const i = run.i.get(q.ref)!; i[i.length - 1]! += q.g * (at(q.c) - at(q.d)); }
     for (const q of regulators) { const way = stateOf(q, at); run.i.get(q.e.ref)!.push(way ? (Math.min(q.volts, at(q.from) - q.drop) - at(q.out)) / MODEL.regulatorOhms : 0); }
     for (const q of couplers) { const b = branches[q.first]!; run.i.get(`${q.ref}/C`)!.push(q.share * lit(b, at(b.a) - at(b.b)) * opens(at(q.c) - at(q.e))[0] + run.i.get(`${q.ref}/ce`)!.at(-1)!); }
@@ -643,6 +674,10 @@ export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map
       return c !== undefined ? [{ a, b: to, y: (w) => [0, w * c] }] : l !== undefined ? [{ a, b: to, y: (w) => [-1e4, -1 / (w * l)] }] : [];
     });
     for (const q of ampsAt) if (B[q.u]!.some((v, k) => k < n && k !== q.u && v)) swinging.push({ a: q.u, b: Infinity, y: (w) => [0, w / q.fast] }); // one that is at an end of its supply stays there
+    for (const e of cables) { // the wire it is while nothing moves is taken away again
+      const [a, b] = e.nets.map(node) as [number, number], late = lateOf(e), z = e.ohms!;
+      swinging.push({ a, b, y: (w) => [-1e4, -1 / (z * Math.sin(w * late))] }, ...[a, b].map((k) => ({ a: k, b: Infinity, y: (w: number): [number, number] => [0, Math.tan((w * late) / 2) / z] })));
+    }
     const into = new Float64Array(n), g = source.g!(0);
     if (source.a < n) into[source.a] = g;
     if (source.b < n) into[source.b] = -g;
@@ -756,13 +791,19 @@ export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map
   const calm = balanced && !isSteady(doc) && !doc.drives.length && !doc.elements.some((e) => e.wave && !isGone(e)) && (ampsAt.length || doc.elements.some((e) => isTransistor(e) && !isGone(e))) ? { vc: state.vc, il: state.il, amps: Math.max(1e-6, ...state.il.map(Math.abs)) } : null;
   if (calm) state = { ...state, il: calm.il.map((v, k) => (branches[k]!.l === undefined || branches[k]!.motor ? v : v + MODEL.noiseAmps * calm.amps)), vc: calm.vc.map((v, k) => (branches[k]!.c === undefined || branches[k]!.motor ? v : v + MODEL.noiseVolts * (1 + (k % 7) / 10))) };
   keep(0, state, null, 0, 0);
+  running = true;
   if (isSteady(doc)) { keep(end, state, null, 0, 0); return run; }
-  const stops = [...new Set([...[...drives.values(), ...frees.values()].flat().map((c) => c[0]).filter((t) => t > 0 && t < end), ...doc.elements.flatMap((e) => (e.wave && !isGone(e) ? cornersOf(waveAt(e, values.get(e.ref) ?? e.value!), end) : [])), end])].sort((a, b) => a - b)
+  const stops = [...new Set([...[...drives.values(), ...frees.values()].flat().map((c) => c[0]).filter((t) => t > 0 && t < end), ...doc.elements.flatMap((e) => (e.wave && !isGone(e) ? cornersOf(waveAt(e, values.get(e.ref) ?? e.value!), end) : [])), ...(cables.length ? [0] : []), end])].flatMap((at) => {
+    // what jumps comes out of a long line later, and is thrown back and forth in it
+    const all = [at];
+    for (const late of new Set(cables.map(lateOf))) for (let k = 1; k <= 40 && at + k * late < end; k++) all.push(at + k * late - end * 1e-10);
+    return at < end ? all : [at];
+  }).filter((t) => t > 0).sort((a, b) => a - b)
     .filter((t, k, all) => k === all.length - 1 || all[k + 1]! - t > end * 1e-9); // two that are the same but for the sums they come from are one
   // as fine as the lower side of a transformer needs
   const least = vdd / Math.max(1, ...windings.map((w) => w.turns)), exactly = [3e-4 * least, 2e-3 * least] as const;
   // `most`: the most current a coil has had; from a microamp on, or a leak that is cut off would show as a kick
-  const longest = Math.min(end / 200, ...doc.elements.flatMap((e) => (e.wave && e.wave.shape !== "square" && !isGone(e) ? [1 / (60 * waveAt(e, values.get(e.ref) ?? e.value!).hz)] : []))); // a sine wave is drawn by straight lines
+  const longest = Math.min(end / 200, ...cables.map(lateOf), ...doc.elements.flatMap((e) => (e.wave && e.wave.shape !== "square" && !isGone(e) ? [1 / (60 * waveAt(e, values.get(e.ref) ?? e.value!).hz)] : []))); // a sine wave is drawn by straight lines
   // each stretch begins with a very short step, but where currents are chopped there are too many of them for that
   const soon = insides.some((q) => q.logic.chops) ? 0.03 : 1e-6;
   let from = 0, most = 1e-6, steps = 0;

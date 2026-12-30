@@ -21,6 +21,7 @@ export function showOf(e: Valued, value: number): string {
   const { kind, ohms, amps, volts } = e, own = showTurn(e, value);
   if (kind === "VR") return `${showValue(ohms!, "Ω")} ${own}`;
   if (e.from) return `${kind === "E" || kind === "CF" ? "×" : ""}${own} ${kind === "E" || kind === "CF" ? "" : "× "}${e.from.ref ? `I(${e.from.ref})` : `V(${e.from.nets.filter((n, k) => !k || n !== "GND").join(", ")})`}`;
+  if (kind === "TL") return `${showValue(ohms!, "Ω")} ${own}`;
   if (kind === "PV") return `${showValue(volts!, "V")} ${showValue(amps!, "A")}${value === 100 ? "" : ` (${own})`}`;
   if (kind === "J") return `Vp ${e.p ? "" : "-"}${own}${amps === null ? "" : ` (${showValue(amps, "A")})`}`;
   if (kind === "T") return own + (e.chip!.coil ? ` ${showValue(e.chip!.coil, "H")}` : "");
@@ -38,7 +39,7 @@ export function showOf(e: Valued, value: number): string {
   }
   return e.form === "tvs" ? `Vbr ${own}` : (({ M: "Vth ", LED: "Vf ", D: "Vz ", PC: "CTR ", TH: "Igt ", REF: "Vref " } as Record<string, string>)[kind] ?? "") + own + (ohms === null ? "" : ` ${showValue(ohms, "Ω")}`) + (amps === null ? "" : ` (${showValue(amps, "A")})`) + (volts === null ? "" : ` (${showValue(volts, "V")})`);
 }
-export const UNIT: Record<string, string | undefined> = { R: "Ω", C: "F", L: "H", LED: "V", D: "V", Q: "", M: "V", LOAD: "A", VR: "%", REG: "V", PC: "%", V: "V", I: "A", NTC: "°C", LDR: "lx", F: "A", J: "V", T: "", MOT: "A", X: "Hz", TH: "A", REF: "V", PT: "lx", PD: "lx", OP: "", FB: "Ω", TS: "°C", CMC: "H", PV: "%", E: "", G: "S", H: "Ω", CF: "" };
+export const UNIT: Record<string, string | undefined> = { R: "Ω", C: "F", L: "H", LED: "V", D: "V", Q: "", M: "V", LOAD: "A", VR: "%", REG: "V", PC: "%", V: "V", I: "A", NTC: "°C", LDR: "lx", F: "A", J: "V", T: "", MOT: "A", X: "Hz", TH: "A", REF: "V", PT: "lx", PD: "lx", OP: "", FB: "Ω", TS: "°C", CMC: "H", PV: "%", E: "", G: "S", H: "Ω", CF: "", TL: "s", PTC: "A" };
 type Valued = Pick<Element, "kind" | "form" | "value" | "ohms" | "amps" | "volts" | "wave" | "turn" | "beta" | "p" | "chip" | "from">;
 /** What stands beside the name of a part: what it is, its supply, and how warm it is. */
 /** What the value on the line of a part is in, where it measures something. */
@@ -93,8 +94,9 @@ export const IDEALS: Record<string, { ohms: number; most: number; short: number;
 export const idealMost = (e: Valued, vo: number): [number, number] => { const { most, short, under } = IDEALS[e.chip!.form]!, up = 1 / (1 + Math.exp(-(vo - under) / 0.03)); return [short + (most - short) * up, ((most - short) * up * (1 - up)) / 0.03]; };
 /** Sensors that give a voltage for the temperature: that at 0 °C, and how much more for each °C. */
 /** Amplifiers for the voltage across a small resistor, by the letters at the end of their names: by how many times, and up to what frequency. */
-const AMPS: Record<string, { gain: number; band: number }> = { INA180A1: { gain: 20, band: 350e3 }, INA180A2: { gain: 50, band: 210e3 }, INA180A3: { gain: 100, band: 150e3 }, INA180A4: { gain: 200, band: 105e3 } };
-export const ampOf = (name: string): { gain: number; band: number } | undefined => AMPS[Object.keys(AMPS).find((n) => name.startsWith(n)) ?? ""];
+type Amp = { gain: number; band: number; /** For a speaker: its output rests at half its supply, comes so close to either end, has this resistance, and it needs from this to that. */ loud?: { short: number; ohms: number; least: number; most: number } };
+const AMPS: Record<string, Amp> = { LM386: { gain: 20, band: 300e3, loud: { short: 0.8, ohms: 0.5, least: 4, most: 12 } }, INA180A1: { gain: 20, band: 350e3 }, INA180A2: { gain: 50, band: 210e3 }, INA180A3: { gain: 100, band: 150e3 }, INA180A4: { gain: 200, band: 105e3 } };
+export const ampOf = (name: string): Amp | undefined => AMPS[Object.keys(AMPS).find((n) => name.startsWith(n)) ?? ""];
 export const SENSORS: Record<string, { at0: number; per: number }> = { MCP9700: { at0: 0.5, per: 0.01 }, MCP9701: { at0: 0.4, per: 0.0195 }, LM35: { at0: 0, per: 0.01 }, LM61: { at0: 0.6, per: 0.01 }, TMP36: { at0: 0.5, per: 0.01 } };
 export const warmVolts = (e: Valued, value: number): number => { const { at0, per } = SENSORS[e.chip!.form]!; return Math.max(0, Number((at0 + per * value).toPrecision(9))); };
 

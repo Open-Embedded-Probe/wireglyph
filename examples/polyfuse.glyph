@@ -1,0 +1,35 @@
+title リセッタブルヒューズ：熱くなると切れ、冷えると戻る
+power VBUS 5
+PTC1  VBUS OUT 500mA
+C1    OUT  GND 100u
+LOAD1 OUT  GND 200mA 5V "つないだ機器"
+SW1   OUT  GND "ショート"
+
+@drive
+  time 12s
+  SW1 on 1s..5s
+
+@show
+  slider PTC1 200mA..2A
+  slider LOAD1 50mA..1.5A
+  wave OUT PTC1
+  zoom 0.9s..3s "ショートした時"
+  at 4s
+  measure current PTC1
+  note "リセッタブルヒューズは、電流が流れすぎると自分の熱で抵抗が急に増え、電流を絞ります。ポリスイッチという商品名でも呼ばれます。USB の電源の線や、電池の出口によく入っています。"
+  note "書いてある 500 mA は、ずっと流しても切れない電流です。切れるのはもっと大きな電流で、しかも熱がたまるまで時間がかかります。ショートの電流が大きいほど速く切れます。0.1 秒単位の動きなので、IC を守るほど速くはありません。"
+  note "切れた後も、0 にはなりません。小さな電流が流れ続けて、自分を熱いままに保ちます。ショートをやめると、冷えて元に戻ります。つないだ機器が電流を取り続けていると、戻るのは遅くなります。"
+  note "切れていない時にも抵抗があります。ここでは約 0.6 Ω で、200 mA で 0.1 V ほど下がります。LOAD1 を 1 A 以上にすると、ショートしなくても切れたままになります。"
+
+@style
+  lang ja
+
+@text en
+  title A resettable fuse: trips when hot, comes back when cool
+  LOAD1 "what is plugged in"
+  SW1 "short circuit"
+  zoom "as it is shorted"
+  note "With too much current a resettable fuse gets hot all by itself; its resistance then rises steeply and holds the current back. It also goes by names such as PolySwitch. It is often found in the supply line of USB and at the output of a battery."
+  note "The 500 mA it is marked with it lets through for ever. It takes more than that to trip it, and time for the heat to gather: the larger the current of the short circuit, the less. With its tenths of a second it is too slow to save an IC."
+  note "Once tripped it still lets a little through, and that keeps it hot. When the short circuit is gone, it cools down and comes back. If what is plugged in goes on drawing current, that takes longer."
+  note "It has some resistance before it trips, too: here about 0.6 Ω, which takes some 0.1 V at 200 mA. With LOAD1 at 1 A or more it stays tripped even with no short circuit."

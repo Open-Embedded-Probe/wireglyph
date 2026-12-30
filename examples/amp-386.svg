@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="631" height="488" viewBox="-126 120 631 488" role="img" lang="ja">
+<title>LM386 で、マイコンの音をスピーカーから出す</title>
+<desc>V1 1.65 V ±600 mV 1 kHz MCU の DA 変換: SIG - GND; C1 1 µF: SIG - P; VR1 10 kΩ 12 % 音量: P - IN - GND; AMP1 LM386 ×20: OUT - IN - GND; C2 220 µF: OUT - SP; SPK1 8 Ω: SP - GND; R1 10 Ω: OUT - Z; C3 47 nF: Z - GND</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.frame rect{stroke-width:1.4;stroke-dasharray:6 4}.frame text{font-weight:650}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env,.frame rect{stroke:#6a7280}.frame rect{fill:#f1f4f6}.frame .pin{fill:#1d222b}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env,.frame rect{stroke:#93a0b3}.frame rect{fill:#1b212d}.frame .pin{fill:#e4e8ef}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="-126" y="120" width="631" height="488"/>
+<g id="net-SIG"><title>SIG</title>
+  <path class="w" d="M0 180H60"/>
+  <path class="w" d="M0 180V195"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M130 402H116M116 402V430"/>
+  <path class="w" d="M0 255V270"/>
+  <path class="w" d="M0 420V480"/>
+  <path class="w" d="M300 555V570"/>
+  <path class="w" d="M410 555V570"/>
+</g>
+<g id="net-P"><title>P</title>
+  <path class="w" d="M120 180H190M190 180V300M190 300H0"/>
+  <path class="w" d="M0 300V360"/>
+</g>
+<g id="net-IN"><title>IN</title>
+  <path class="w" d="M30 390H130"/>
+</g>
+<g id="net-OUT"><title>OUT</title>
+  <path class="w" d="M190 390H410"/>
+  <path class="w" d="M300 390V405"/>
+  <path class="w" d="M410 390V405"/>
+</g>
+<g id="net-SP"><title>SP</title>
+  <path class="w" d="M300 465V480"/>
+  <path class="w" d="M300 480V495"/>
+</g>
+<g id="net-Z"><title>Z</title>
+  <path class="w" d="M410 465V480"/>
+  <path class="w" d="M410 480V495"/>
+</g>
+<path class="s" d="M-11 270H11M-7 275H7M-3 280H3"/>
+<path class="s" d="M-11 480H11M-7 485H7M-3 490H3"/>
+<path class="s" d="M105 430H127M109 435H123M113 440H119"/>
+<path class="s" d="M289 570H311M293 575H307M297 580H303"/>
+<path class="s" d="M399 570H421M403 575H417M407 580H413"/>
+<g id="C1"><title>C1</title>
+  <g transform="translate(90 180) rotate(-90)"><path class="w" d="M0 -30V-4M0 4V30"/><path class="s" d="M-14 -4H14M-14 4H14"/></g>
+  <text x="90" y="160" text-anchor="middle"><tspan class="id">C1</tspan><tspan class="v" dx="6">1 µF</tspan></text>
+</g>
+<g id="V1"><title>V1</title>
+  <g transform="translate(0 225)"><path class="w" d="M0 -30V-13M0 13V30"/><circle class="s" cy="0" r="13"/><path class="s" d="M-8 0C-8 -7 0 -7 0 0S8 7 8 0"/><path class="s" d="M5 -21H12M8.5 -24.5V-17.5"/></g>
+  <text class="id" x="20" y="221" text-anchor="start">V1</text>
+  <text class="v" x="20" y="240" text-anchor="start">1.65 V ±600 mV 1 kHz</text>
+  <text class="n" x="20" y="259" text-anchor="start">MCU の DA 変換</text>
+</g>
+<g id="VR1"><title>VR1</title>
+  <g transform="translate(0 390)"><path class="s" d="M-9 -30H9V30H-9Z"/><path class="w" d="M30 0H18"/><path class="si" d="M9.5 0l10 -5v10Z"/></g>
+  <text class="id" x="-18" y="386" text-anchor="end">VR1</text>
+  <text class="v" x="-18" y="405" text-anchor="end">10 kΩ 12 %</text>
+  <text class="n" x="-18" y="424" text-anchor="end">音量</text>
+</g>
+<g id="AMP1"><title>AMP1</title>
+  <g transform="translate(160 390)"><path class="w" d="M-30 0V-12H-20M-20 12H-30"/><path class="w" d="M24 0H30"/><path class="s" d="M-20 -28V28L24 0ZM-16 -12H-8M-12 -16V-8M-16 12H-8"/></g>
+  <text x="160" y="353" text-anchor="middle"><tspan class="id">AMP1</tspan><tspan class="v" dx="6">LM386 ×20</tspan></text>
+</g>
+<g id="C2"><title>C2</title>
+  <g transform="translate(300 435)"><path class="w" d="M0 -30V-4M0 4V30"/><path class="s" d="M-14 -4H14M-14 4H14"/></g>
+  <text class="id" x="324" y="431" text-anchor="start">C2</text>
+  <text class="v" x="324" y="450" text-anchor="start">220 µF</text>
+</g>
+<g id="SPK1"><title>SPK1</title>
+  <g transform="translate(300 525)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-5 -9H4V9H-5ZM4 -9L13 -16V16L4 9"/></g>
+  <text class="id" x="320" y="521" text-anchor="start">SPK1</text>
+  <text class="v" x="320" y="540" text-anchor="start">8 Ω</text>
+</g>
+<g id="R1"><title>R1</title>
+  <g transform="translate(410 435)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="430" y="431" text-anchor="start">R1</text>
+  <text class="v" x="430" y="450" text-anchor="start">10 Ω</text>
+</g>
+<g id="C3"><title>C3</title>
+  <g transform="translate(410 525)"><path class="w" d="M0 -30V-4M0 4V30"/><path class="s" d="M-14 -4H14M-14 4H14"/></g>
+  <text class="id" x="434" y="521" text-anchor="start">C3</text>
+  <text class="v" x="434" y="540" text-anchor="start">47 nF</text>
+</g>
+<circle class="dot" cx="300" cy="390" r="3.6"/>
+<text class="net" x="30" y="171" text-anchor="middle">SIG</text>
+<text class="net" x="10" y="317" text-anchor="start">P</text>
+<text class="net" x="67.35" y="381" text-anchor="middle">IN</text>
+<text class="net" x="310" y="485" text-anchor="start">SP</text>
+<text class="net" x="420" y="485" text-anchor="start">Z</text>
+<text class="net" x="355" y="381" text-anchor="middle">OUT</text>
+</svg>

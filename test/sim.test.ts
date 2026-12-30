@@ -535,3 +535,34 @@ test("a source that goes by a voltage or a current elsewhere gives so many times
   assert.equal(parse("F1 A B 500mA").elements[0]!.kind, "F");
   for (const [line, message] of [["E1 A B IN GND", /needs the two nets/], ["E1 A B IN IN 3", /needs the two nets/], ["G1 A B Z GND 1mS", /there is no net Z/], ["H1 A B 5k", /needs the resistor/], ["F1 A B C1 5", /C1 is no resistor/], ["F1 A B R9 5", /R9 is no resistor/], ["G1 A B IN GND 5V", /5V is not a value in S/]] as const) assert.match(parse(`R1 IN GND 1k\nC1 IN GND 1n\n${line}`).diagnostics[0]!.message, message, line);
 });
+
+test("an LM386 rests at half its supply, amplifies 20 to 200 times, and stops short of its supply", () => {
+  const out = (more: string, top: string) => { const { r } = run(`power VCC 5\nV1 IN GND ±${top} 1kHz\nAMP1 OUT IN GND LM386${more}\nR1 OUT GND 1M\n@drive\ntime 2m`), v = r.v.get("OUT")!; return [Math.min(...v), Math.max(...v)] as const; };
+  near(out("", "50mV")[0], 1.5, 0.01); near(out("", "50mV")[1], 3.5, 0.01);
+  near(out(" 100", "10mV")[1], 3.5, 0.01); near(out("", "1V")[0], 0.8, 0.01); near(out("", "1V")[1], 4.2, 0.01);
+  near(out(" 9V", "1mV")[1], 4.52, 0.01);
+  for (const [line, message] of [["LM386 3.3V", /needs a supply from 4 V to 12 V/], ["LM386 ±5V", /over ground/], ["LM386 300 5V", /amplifies 20 times, or up to 200/], ["INA180A1 50 5V", /amplifies 20 times: not 50/]] as const) assert.match(parse(`R1 OUT IN 1k\nAMP1 OUT IN GND ${line}`).diagnostics[0]!.message, message, line);
+});
+
+test("a long line brings what goes in to its other end later, and throws back what is not taken there", () => {
+  const T = "V1 S GND 0V..2V 1MHz square\nR1 S A 50\nTL1 A B 50 10ns\n", at = (rest: string) => { const { r } = run(`${T}${rest}\n@drive\ntime 900n`); return (net: string, t: number) => valueAt(r, r.v.get(net) ?? r.i.get(net)!, t); };
+  const same = at("R2 B GND 50"), open = at("R2 B GND 1G"), short = at("R2 B GND 1m"), J = 500e-9; // it goes down there, and up at once at the beginning
+  near(same("A", 5e-9), 1, 1e-3); near(same("B", 9.9e-9), 0, 1e-3); near(same("B", 10.2e-9), 1, 1e-3); near(same("A", 400e-9), 1, 1e-3);
+  near(open("A", 19.8e-9), 1, 1e-3); near(open("B", 10.2e-9), 2, 1e-3); near(open("A", 20.2e-9), 2, 1e-3); near(open("TL1", 5e-9), 0.02, 1e-5); near(open("TL1", 30e-9), 0, 1e-5);
+  near(short("B", 15e-9), 0, 1e-3); near(short("A", 5e-9), 1, 1e-3); near(short("A", 20.2e-9), 0, 1e-3); near(short("TL1", 30e-9), 0.04, 1e-5);
+  near(open("B", J + 9.8e-9), 2, 1e-3); near(open("B", J + 10.2e-9), 0, 1e-3);
+  // while nothing moves it is a wire
+  const { r } = run("V1 A GND 5V\nTL1 A B 50 10ns\nR1 B GND 100"); near(r.v.get("B")![0]!, 5, 1e-3); near(r.i.get("TL1")![0]!, 0.05, 1e-4);
+  // a quarter of a wave long and open at its end it is a short at the other, and half a wave long it is as if it were not there
+  const { r: tone } = run("V1 S GND ±1V 1MHz\nR1 S A 50\nTL1 A B 50 10ns\nR2 B GND 1M\n@drive\ntime 2u\n@show\nresponse V1 A B 1MHz..100MHz"), { hz, of } = tone.response!, k = hz.reduce((m, f, i) => (Math.abs(f - 25e6) < Math.abs(hz[m]! - 25e6) ? i : m), 0);
+  assert.ok(of.get("A")!.gain[k]! < -25, String(of.get("A")!.gain[k])); near(of.get("B")!.gain[k]!, 0, 0.1); near(of.get("A")!.gain[0]!, 0, 0.1);
+  for (const [line, message] of [["TL1 A B 50", /needs its impedance and how long/], ["TL1 A B 5ns", /needs its impedance/]] as const) assert.match(parse(line).diagnostics[0]!.message, message);
+});
+
+test("a resettable fuse trips by its own heat, sooner with more current, and comes back once it is cool", () => {
+  const with_ = (amps: number) => { const { r } = run(`I1 GND A 0A..${amps}A 10mHz square\nR1 A B 1m\nPTC1 B GND 500mA\n@drive\ntime 40s`); return r; }, volts = (amps: number, t: number) => { const r = with_(amps); return valueAt(r, r.v.get("A")!, t); };
+  assert.ok(volts(0.5, 39) < 0.4, "what it is made for it lets through for ever"); assert.ok(volts(0.7, 39) < 0.6); assert.ok(volts(1, 39) > 1.2, "twice that trips it");
+  const { r } = run("V1 S GND 5V\nR1 S A 100m\nPTC1 A B 500mA\nSW1 B GND\nR2 B GND 100\n@drive\ntime 30s\nSW1 on 1s..5s"), i = (t: number) => valueAt(r, r.i.get("PTC1")!, t);
+  assert.ok(i(1.05) > 2.5 && i(4.9) < 0.2 && i(4.9) > 0.05, `${i(1.05)} ${i(4.9)}`); near(i(29), 0.0497, 5e-4, "as before");
+  assert.match(parse("PTC1 A B").diagnostics[0]!.message, /needs the current it lets through/);
+});

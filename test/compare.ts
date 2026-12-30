@@ -87,11 +87,11 @@ function netlist(doc: Guarded, values: Map<string, number>, out: Set<string>, ge
       if (s) { lines.push(`Vn${k} b${k} ${s} 0`); asked.push([`${e.ref}/C`, `i(Vn${k})`, false]); if (e.kind === "FF") lines.push(`Bn${k} x${k} 0 V=${lo}+${span}*(v(t${k})>0.5 ? 0 : 1)`, `Rn${k} x${k} b${k} ${MODEL.pullOhms}`); else lines.push(`Bn${k} 0 b${k} I=(v(t${k})>0.5 ? 0 : 1)*(${lo}-v(b${k}))/${type?.empties ?? MODEL.emptyOhms}`); }
       return;
     }
-    const high = c.high ?? vdd, hi = Math.min(high, c.top ?? high), lo = c.low, u = `u${k}`, fast = c.form === "OP" ? 2 * Math.PI * MODEL.bandOp : c.form === "AMP" ? 2 * Math.PI * MODEL.bandOp * v! : e.kind === "OP" ? 5e7 : 2e8, not = ["NOT", "NAND", "NOR", "XNOR"].includes(c.form) ? -1 : 1, span = high - lo;
+    const high = c.high ?? vdd, hi = Math.min(high, c.top ?? high) - (c.loud?.short ?? 0), lo = c.low + (c.loud?.short ?? 0), u = `u${k}`, fast = c.form === "OP" ? 2 * Math.PI * MODEL.bandOp : c.form === "AMP" ? 2 * Math.PI * (c.band ?? MODEL.bandOp) * v! : e.kind === "OP" ? 5e7 : 2e8, not = ["NOT", "NAND", "NOR", "XNOR"].includes(c.form) ? -1 : 1, span = high - lo;
     const [low, up] = MODEL.schmitt as [number, number], share = `(v(${u})-${lo})/${span}`, level = `(${lo}+${span}*(${!c.schmitt ? "0.5" : not > 0 ? `${up}-${up - low}*${share}` : `${low}+${up - low}*${share}`}))`;
     const x = `v(${p})`, y = `v(${q})`, of = e.nets.length < 3 ? `${x}-${level}` : c.form.endsWith("AND") ? `min(${x},${y})-${level}` : c.form[0] === "X" ? `(abs(${x}-${level})<abs(${y}-${level}) ? (${y}>${level} ? -1 : 1)*(${x}-${level}) : (${x}>${level} ? -1 : 1)*(${y}-${level}))` : `max(${x},${y})-${level}`;
-    lines.push(`C${k} ${u} 0 ${1 / fast}`, `B${k} 0 ${u} I=${e.kind === "OP" ? `${x}-${y}` : `${not}*(${of})`}-v(${u})/${v ?? MODEL.gainOp}-1e6*max(v(${u})-${hi},0)+1e6*max(${lo}-v(${u}),0)`);
-    if (c.openDrain) lines.push(`Bo${k} 0 a${k} I=-v(a${k})*(1-${share})/${MODEL.pullOhms}`); else lines.push(`E${k} o${k} 0 ${u} 0 1`, `R${k} o${k} a${k} ${e.kind === "OP" ? MODEL.outOhms : MODEL.pullOhms}`);
+    lines.push(`C${k} ${u} 0 ${1 / fast}`, `B${k} 0 ${u} I=${e.kind === "OP" ? `${x}-${y}${c.loud ? `+${high / 2 / v!}` : ""}` : `${not}*(${of})`}-v(${u})/${v ?? MODEL.gainOp}-1e6*max(v(${u})-${hi},0)+1e6*max(${lo}-v(${u}),0)`);
+    if (c.openDrain) lines.push(`Bo${k} 0 a${k} I=-v(a${k})*(1-${share})/${MODEL.pullOhms}`); else lines.push(`E${k} o${k} 0 ${u} 0 1`, `R${k} o${k} a${k} ${c.loud ? c.loud.ohms : e.kind === "OP" ? MODEL.outOhms : MODEL.pullOhms}`);
   };
   const element = (e: Element, k: number) => {
     if (e.chip) return chip(e, k);
@@ -130,6 +130,8 @@ function netlist(doc: Guarded, values: Map<string, number>, out: Set<string>, ge
       case "PT": lines.push(`B${k} ${a} ${q} I=${litAmps(e, v!)}*(1-exp(min((v(${q})-v(${a}))/${MODEL.litVolts},30)))`); break;
       case "E": case "G": lines.push(e.kind === "E" ? `E${k} ${a} b${k} ${e.from!.nets.map(N).join(" ")} ${v}` : `G${k} ${a} ${q} ${e.from!.nets.map(N).join(" ")} ${v}`, ...(e.kind === "E" ? [`R${k} b${k} ${q} ${MODEL.sourceOhms}`] : [])); break;
       case "H": case "CF": { const r = doc.elements.find((c) => c.ref === e.from!.ref)!, g = v! / (values.get(r.ref) ?? r.value!), [c, d] = e.from!.nets.map(N); lines.push(e.kind === "H" ? `E${k} ${a} b${k} ${c} ${d} ${g}` : `G${k} ${a} ${q} ${c} ${d} ${g}`, ...(e.kind === "H" ? [`R${k} b${k} ${q} ${MODEL.sourceOhms}`] : [])); break; }
+      case "PTC": { const { ohms, gives, holds, over, soft } = MODEL.ptc, y = `${v! / ohms}/(1+exp(min(60,(v(h${k})-${over})/${soft})))`; lines.push(`B${k} ${a} ${q} I=v(${a},${q})*${y}`, `Bh${k} 0 h${k} I=v(${a},${q})*v(${a},${q})*${y}`, `Ch${k} h${k} 0 ${holds * v!}`, `Rh${k} h${k} 0 ${1 / (gives * v!)}`); break; }
+      case "TL": lines.push(`T${k} ${a} 0 ${q} 0 Z0=${e.ohms} TD=${v}`); break;
       case "PV": lines.push(`D${k} ${a} ${q} DM${k}`, `I${k} ${q} ${a} ${(e.amps! * v!) / 100}`); models.push(`.model DM${k} D(IS=${e.amps! / (Math.exp(MODEL.sunShare) - 1)} N=${e.volts! / MODEL.sunShare / VT} RS=0)`); break;
       case "PD": lines.push(`D${k} ${a} ${q} DP`, `I${k} ${q} ${a} ${litAmps(e, v!)}`); models.push(`.model DP D(IS=${MODEL.litLeak} N=1 RS=0)`); break;
       case "D": if (e.form === "tvs") { lines.push(`B${k} ${a} ${q} I=${MODEL.zenerAmps}*(exp(min((v(${a})-v(${q})-${v})/0.1,30))-exp(min((v(${q})-v(${a})-${v})/0.1,30)))`); break; }

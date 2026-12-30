@@ -165,6 +165,7 @@
   "ntc": "der Widerstand des Thermistors gilt bei 25 °C und ändert sich mit B = {0} K",
   "ldr": "der Widerstand des Lichtsensors gilt bei {0} lx und fällt bei zehnfachem Licht auf ein Fünftel",
   "fuse": "an einer Sicherung fallen beim Nennstrom 0,1 V ab; darüber wird sie markiert, brennt aber nicht durch",
+  "polyfuse": "eine rückstellende Sicherung löst bei 25 °C Umgebung ab etwa dem {0}-Fachen ihres Stroms aus, sobald sie heiß genug ist",
   "j": "ein JFET führt seinen Strom, wenn Gate und Source gleich liegen, und bis Vp immer weniger; über {0} V hält er nicht stand",
   "transformer": "ein Transformator hat keine Verluste und überträgt keinen Gleichstrom; seine erste Spule hat ohne Angabe {0}",
   "choke": "eine stromkompensierte Drossel hat keine Verluste, und ihre beiden Spulen sind vollständig gekoppelt",

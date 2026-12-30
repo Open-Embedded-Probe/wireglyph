@@ -91,6 +91,8 @@ Coordinates are multiples of 10 px. With `live`, room is kept for the values and
 - A motor is solved as one branch: the coil of its winding, the resistance of the winding, and a capacitor with a resistor beside it that stand for its turning (`back`). That capacitor comes to several mF. Between nets of its own, what leaks would be lost beside it in the sums as soon as a transistor lets the motor go.
 - For the graph of `response` the equations are made straight lines at the state the circuit begins from. Capacitors and coils become complex resistances that go with the frequency, and all is solved once for each frequency (`respond` in [response.ts](../src/response.ts)). The straight lines are those of the last step of Newton's method, so no part has to be described twice.
 - A source that goes by a voltage or a current elsewhere (`E1`, `G1`, `H1`, `F1`) only adds a factor of that voltage to the equations. One that goes by the current of a resistor goes by the voltage across that / its resistance. A voltage source has a very small resistance, as the others have.
+- At each of its ends a long line (`TL1`) is a resistor of its characteristic impedance with a voltage source behind it. That gives what the voltage at the other end + the current there × the impedance were as long ago as a signal takes. This is read from what has been worked out so far, so no step is longer than that time. From where a signal jumps, the times at which its reflections arrive are worked out beforehand, and steps end there.
+- How much hotter than what is around it a resettable fuse (`PTC1`) is, is solved for like the voltage of a net. The power in it gathers as heat and leaks away, and its resistance rises steeply once it is some 95 degrees hotter.
 - A circuit without `@drive` is solved only once. If it has a slider, its range is solved point by point for the curve (`sweep`).
 
 The numbers the models use are together in `MODEL`. If you change them, change “What the calculation assumes” in the README too. The assumptions at the foot of a page (`assumedOf`) come from the same numbers.
@@ -134,6 +136,7 @@ Most differences are a few percent at the most. These are large, for reasons tha
 | `relay-hold` | While the stop button is pressed, nothing decides the voltage of `RUN`, which has only open contacts around it |
 | `key-matrix` | Some rows are held by nothing, and leakage alone decides their voltage |
 | `load-switch, least` | In ngspice the current goes some 5 % too far at the corner where the voltage has come up |
+| `reflection` | The steps of ngspice are too coarse for the corners of 0.25 ns on the reflections. E comes to 6.28 V by the formula and here, and to 6.55 V in ngspice |
 | `io-expander`, `io-expander-in`, `key-expander` | Until the IC has been set up, nothing decides the voltage of `LED`, `BTN` and the columns, nor ever that of a row that is not chosen |
 
 ## Adding an example

@@ -1,0 +1,42 @@
+title 長い線の反射を、終端抵抗で止める
+V1    S   GND 0V..3.3V 5MHz square
+R1    S   A   10
+TL1   A   B   50 5ns "約 1 m のケーブル"
+R2    B   GND 50   "終端抵抗"
+R3    S   D   10
+TL2   D   E   50 5ns "同じケーブル"
+C1    E   GND 5p   "相手の入力だけ"
+
+@drive
+  time 400n
+
+@show
+  slider TL1 TL2 200p..15n
+  slider R2 10..1k
+  slider R1 R3 10..100
+  wave A D together
+  wave B E together
+  zoom 195n..275n "立ち上がった後"
+  at 204n "立ち上がった後"
+  measure high B
+  measure high E
+  measure low E
+  note "信号は、ケーブルの中を 1 m あたり約 5 ns で進みます。入れた直後の信号には、先に何がつながっているかはまだ分かりません。そのため、線の太さと間隔で決まる 50 Ω の抵抗をつないだのと同じ電流が流れます。この値を特性インピーダンスと呼びます。"
+  note "先に同じ 50 Ω があれば、信号はすべて R2 に吸い込まれて終わります。何もない E では、信号がそのままはね返り、電圧は 2 倍近くまで上がります。はね返りは行き来して、E は 3.3 V の上下に揺れ続けます。"
+  note "R2 があると、High の間ずっと約 55 mA が流れます。流したくなければ、出す側の R3 を 40 Ω から 50 Ω ほどにします。はね返りは R3 に吸い込まれて、1 往復で終わります。基板の速い信号では、こちらをよく使います。"
+  note "線を短くすると、揺れは細かく、早く終わります。信号の変わる時間より、行って帰る時間がずっと短ければ、線の長さは気にしなくて済みます。CAN や RS-485 の両端に 120 Ω を付けるのも、同じ理由です。"
+
+@style
+  lang ja
+
+@text en
+  title Stopping the reflections of a long line with a resistor
+  TL1 "about 1 m of cable"
+  TL2 "the same cable"
+  R2 "termination"
+  C1 "just an input"
+  zoom "after going up"
+  note "A signal goes through a cable at about 5 ns for each metre. What has just gone in cannot know yet what is at the other end. So as much current flows as into a resistor of 50 Ω, which goes by how thick the wires are and how far apart. This is called the characteristic impedance."
+  note "Where it meets the same 50 Ω at the end, R2 takes all of it. At E there is nothing, and all is thrown back: the voltage rises to nearly twice as much. The reflections run to and fro, and E goes on swinging around 3.3 V."
+  note "With R2 some 55 mA flow all the time the signal is High. To avoid that, make R3 at the sending end some 40 Ω to 50 Ω: the reflection ends there after one round. On a board this is the usual way for fast signals."
+  note "With a shorter line the swings are faster and sooner over. Where the way there and back takes much less time than the signal does to change, the length does not matter. The 120 Ω at both ends of CAN and RS-485 are there for the same reason."

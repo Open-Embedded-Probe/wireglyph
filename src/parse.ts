@@ -2,14 +2,14 @@ import type { Block } from "./blocks.ts";
 import { THEMES, type Theme } from "./theme.ts";
 import { busOf, readSend, wiresOf, type Send, type Wire } from "./bus.ts";
 import { askedFor, isEither, isSink, logicOf, meterOf, namedVolts, switcherOf, timerOf, TYPES } from "./logic.ts";
-import { LIT, LUX, parseValue, UNIT, IDEALS, REGULATORS, regulatorOf, SENSORS, ampOf, unitOfPart } from "./value.ts";
+import { LIT, LUX, parseValue, UNIT, showValue, IDEALS, REGULATORS, regulatorOf, SENSORS, ampOf, unitOfPart } from "./value.ts";
 import { langOf, LANGS, placesIn, WORDS, type Key, type Lang, type Words as Fixed } from "./words.ts";
 
 /** LOAD: something that takes a current, whatever is in it. OP, GATE, REG and PC are chips: OP an op-amp, a comparator or an amplifier of so many times, GATE a logic gate, REG a regulator, PC an optocoupler. V a source of voltage and I one of current, NTC a thermistor, LDR a resistor that goes by the light on it, F a fuse, J a JFET. T, a transformer, is drawn as a chip too. FF a D flip-flop and TMR a 555 timer are chips as well. FB a ferrite bead, PT a phototransistor and PD a photodiode, whose current goes by the light on them. TH a thyristor or a triac, REF what holds the voltage of its middle end by the current it takes, such as a TL431: both are drawn as transistors are. */
-export type Kind = "R" | "C" | "L" | "D" | "LED" | "SW" | "Q" | "M" | "LOAD" | "VR" | "OP" | "GATE" | "REG" | "PC" | "V" | "I" | "NTC" | "LDR" | "F" | "J" | "T" | "MOT" | "X" | "TH" | "REF" | "PT" | "PD" | "FF" | "TMR" | "FB" | "TS" | "ID" | "CMC" | "PV" | "E" | "G" | "H" | "CF";
+export type Kind = "R" | "C" | "L" | "D" | "LED" | "SW" | "Q" | "M" | "LOAD" | "VR" | "OP" | "GATE" | "REG" | "PC" | "V" | "I" | "NTC" | "LDR" | "F" | "J" | "T" | "MOT" | "X" | "TH" | "REF" | "PT" | "PD" | "FF" | "TMR" | "FB" | "TS" | "ID" | "CMC" | "PV" | "E" | "G" | "H" | "CF" | "TL" | "PTC";
 /** What a chip is beside its nets. Those are, of an op-amp or a comparator: output, + input, - input; of a gate: output, inputs; of a regulator: output, input, ground; of an optocoupler: anode, cathode, collector, emitter; of a flip-flop: output, data, clock, and the output the other way up; of a timer: output, trigger, threshold, and what discharges; of a transformer: the ends of one coil, then those of the other, the first of each going the same way.
  *  `form`: what its name begins with, such as NAND. `high`, `low`: what its output goes between, its supply where that is null. `top`: the most its output comes to, where that is less. `drop`: by how much the input of a regulator has to be over its output. `coil`: the inductance of the first coil of a transformer. */
-export type Chip = { form: string; high: number | null; low: number; top: number | null; drop: number; openDrain: boolean; schmitt: boolean; coil?: number; /** Of an amplifier: which IC it is, and up to what frequency it follows. */ name?: string; band?: number };
+export type Chip = { form: string; high: number | null; low: number; top: number | null; drop: number; openDrain: boolean; schmitt: boolean; coil?: number; /** Of an amplifier: which IC it is, and up to what frequency it follows. */ name?: string; band?: number; /** Of one for a speaker. */ loud?: { short: number; ohms: number; least: number; most: number } };
 /** `power`: where a part gets its supply or its ground. */
 /** An `analog` pin reads a voltage as a number. */
 export type PinKind = "open-drain" | "output" | "input" | "analog" | "power";
@@ -79,7 +79,7 @@ export type Doc = {
 };
 
 export const GND = "GND";
-const PREFIX = { LOAD: "LOAD", LAMP: "LOAD", BZ: "LOAD", MOT: "MOT", SCR: "TH", TRIAC: "TH", REF: "REF", SPK: "R", X: "X", LED: "LED", SW: "SW", SPDT: "VR", VR: "VR", R: "R", C: "C", L: "L", D: "D", Q: "Q", M: "M", IGBT: "M", OP: "OP", CMP: "OP", AMP: "OP", NOT: "GATE", BUF: "GATE", AND: "GATE", OR: "GATE", NAND: "GATE", NOR: "GATE", XOR: "GATE", XNOR: "GATE", REG: "REG", PV: "PV", TS: "TS", ID: "ID", PC: "PC", DFF: "FF", TMR: "TMR", V: "V", BAT: "V", I: "I", NTC: "NTC", LDR: "LDR", PT: "PT", PD: "PD", TVS: "D", FB: "FB", F: "F", J: "J", T: "T", CMC: "CMC", E: "E", G: "G", H: "H" } as const satisfies Record<string, Kind>;
+const PREFIX = { LOAD: "LOAD", LAMP: "LOAD", BZ: "LOAD", MOT: "MOT", SCR: "TH", TRIAC: "TH", REF: "REF", SPK: "R", X: "X", LED: "LED", SW: "SW", SPDT: "VR", VR: "VR", R: "R", C: "C", L: "L", D: "D", Q: "Q", M: "M", IGBT: "M", OP: "OP", CMP: "OP", AMP: "OP", NOT: "GATE", BUF: "GATE", AND: "GATE", OR: "GATE", NAND: "GATE", NOR: "GATE", XOR: "GATE", XNOR: "GATE", REG: "REG", PV: "PV", TS: "TS", ID: "ID", PC: "PC", DFF: "FF", TMR: "TMR", V: "V", BAT: "V", I: "I", NTC: "NTC", LDR: "LDR", PT: "PT", PD: "PD", TVS: "D", FB: "FB", F: "F", J: "J", T: "T", CMC: "CMC", E: "E", G: "G", H: "H", TL: "TL", PTC: "PTC" } as const satisfies Record<string, Kind>;
 const LOOKS = { LAMP: "lamp", BZ: "buzzer", SPK: "speaker", SCR: "scr", TRIAC: "triac", TVS: "tvs", IGBT: "igbt" } as const;
 const PINS: PinKind[] = ["open-drain", "output", "input", "analog", "power"];
 /** What an IGBT has across it before it carries anything, in V. */
@@ -360,6 +360,16 @@ export function parse(source: string, lang?: Lang): Doc {
         value = values.some((t) => t.endsWith("%")) ? take(/%$/, "%") : 100; volts = take(/V$/, "V"); amps = take(/A$/, "A");
         if (value === null || value > 100 || !volts || !amps || values.length) return error(`${head} needs its voltage with nothing connected and its current into a short, and may say how much light there is, such as 6V 100mA 50%`);
       }
+      if (kind === "TL") {
+        // what it is like to a wave, and how long one takes to its other end
+        const at = values.findIndex((t) => /s$/.test(t));
+        value = at < 0 ? null : parseValue(values.splice(at, 1)[0]!, "s"); ohms = values.length === 1 ? parseValue(values.pop()!, "Ω") : null;
+        if (!value || !ohms || values.length) return error(`${head} needs its impedance and how long a wave takes through it, such as 50 5ns`);
+      }
+      if (kind === "PTC") {
+        value = values.length === 1 ? parseValue(values.pop()!, "A") : null;
+        if (!value) return error(`${head} needs the current it lets through for ever, such as 500mA`);
+      }
       if (kind === "F") {
         const amps = values.length === 1 ? parseValue(values.pop()!, "A") : null;
         if (!amps) return error(`${head} needs the current it is made for, such as 500mA`);
@@ -534,6 +544,10 @@ export function parse(source: string, lang?: Lang): Doc {
   // with a supply under ground there, an op-amp goes from that to the one over it
   const under = [...doc.power.values()].find((v) => v < 0), over = [...doc.power.values()].find((v) => v > 0);
   if (under && over) for (const { kind, chip } of doc.elements) if (kind === "OP" && chip!.high === null) { chip!.high = over; chip!.low = under; }
+  for (const { ref, line, chip } of doc.elements) if (chip?.loud) {
+    const volts = chip.high ?? over ?? doc.pins.find((p) => p.volts !== null)?.volts ?? 3.3, { least, most } = chip.loud;
+    if (volts < least || volts > most || chip.low) doc.diagnostics.push({ line, severity: "error", message: `${ref} needs a supply from ${least} V to ${most} V over ground, as an ${chip.name} does: not ${showValue(volts, "V")}` });
+  }
   for (const e of doc.elements) if (e.by) {
     const { of, unit } = e.by;
     if (unit === "V") {
@@ -754,7 +768,12 @@ function readChip(ref: string, kind: Kind, form: string, w: string[], net: (name
   } else {
     if (kind === "TMR") { const at = rest.findIndex((t) => timerOf(t)); if (at >= 0) chip.form = rest.splice(at, 1)[0]!; }
     const own = form === "AMP" ? rest.findIndex((t) => ampOf(t)) : -1;
-    if (own >= 0) { chip.name = rest.splice(own, 1)[0]!; ({ gain: value, band: chip.band } = ampOf(chip.name)!); }
+    if (own >= 0) {
+      chip.name = rest.splice(own, 1)[0]!;
+      const { gain, band, loud } = ampOf(chip.name)!, at = rest.findIndex((t) => /^[\d.]+$/.test(t)), more = at < 0 ? gain : Number(rest.splice(at, 1)[0]!);
+      if (more !== gain && !(loud && more > gain && more <= 10 * gain)) return no(`${chip.name} amplifies ${gain} times${loud ? `, or up to ${10 * gain} with what is between its pins 1 and 8` : ""}: not ${more}`);
+      value = more; chip.band = band; if (loud) chip.loud = loud;
+    }
     else if (form === "AMP") {
       const at = rest.findIndex((t) => /^[\d.]+$/.test(t));
       value = at < 0 ? null : parseValue(rest.splice(at, 1)[0]!, "");

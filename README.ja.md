@@ -100,7 +100,7 @@ pin MCU.IN  BTN  input
 | `REF1 K R A 2.5V` | TL431 のような基準電圧 IC。カソード、基準の端子、アノードの順。値は基準の端子が保つ電圧。`REF1 K A` のように 2 つだけ書くと、基準の端子をカソードにつないだ使い方になります |
 | `OP1 OUT IN+ IN- 5V` | オペアンプ。出力、入力 2 つの順。値は電源の電圧で、0 V からその電圧までです。マイナスの電源もあれば `±12V` や `-5V 5V` と書きます。書かなければ、最初に書いた電源です。回路にマイナスの電源もあれば、そこから振れます。出力が電源の電圧まで上がらないものは `out 3.5V` を付けます。`OP1 OUT IN OUT` のように出力を `IN-` につなぐと、ボルテージフォロワーです |
 | `CMP1 OUT IN+ IN- 5V` | 比較器（コンパレーター）。Low に引くだけのものは `open-drain` を付けます |
-| `AMP1 OUT IN+ IN- 50 3.3V` | 倍率の決まった増幅器。2 つの入力の差を、書いた倍率にして出します。電流検出アンプなどに使います。電源の書き方はオペアンプと同じです。倍率の代わりに `INA180A1`〜`INA180A4`（20、50、100、200 倍）とも書けます |
+| `AMP1 OUT IN+ IN- 50 3.3V` | 倍率の決まった増幅器。2 つの入力の差を、書いた倍率にして出します。電流検出アンプなどに使います。電源の書き方はオペアンプと同じです。倍率の代わりに `INA180A1`〜`INA180A4`（20、50、100、200 倍）とも書けます。`LM386` はスピーカー用で、20 倍です。`AMP1 OUT IN GND LM386 100 9V` のように 200 倍まで書けます |
 | `NAND1 OUT A B 3.3V` | 論理ゲート。出力、入力の順。`NOT` と `BUF` は入力が 1 つ、`AND`、`OR`、`NAND`、`NOR`、`XOR`、`XNOR` は 2 つ。入力がシュミットトリガーなら `schmitt`、Low に引くだけなら `open-drain` を付けます |
 | `DFF1 Q D CLK NQ 3.3V` | D フリップフロップ。出力、D、クロック、逆の出力の順。クロックが Low から High に変わる瞬間の D を覚えます。逆の出力は書かなくてもかまいません |
 | `TMR1 OUT TRIG THR DIS 5V` | 555 タイマー。出力、トリガー、スレッショルド、ディスチャージの順。`TRIG` が電源の 1/3 を下回ると High、`THR` が 2/3 を超えると Low になり、Low の間は `DIS` を GND へ引きます。`DIS` は書かなくてもかまいません。`NE555` か `LMC555` を付けると、出力がその IC に近くなります。`RESET` と `CONT` も使うなら、下の「555 タイマー」のように描きます |
@@ -119,9 +119,11 @@ pin MCU.IN  BTN  input
 | `LDR1 A B 10k 100lx` | 光センサー（CdS セル）。10 lx での抵抗と、今の明るさ。明るさを書かないと 10 lx |
 | `PT1 C E 30uA 300lx` | フォトトランジスター。コレクター、エミッターの順。値は 100 lx で流れる電流と、今の明るさ。明るさを書かないと 100 lx |
 | `PV1 A B 6V 100mA 50%` | 太陽電池。＋の側が先。値は、何もつながない時の電圧、短絡した時の電流、直射日光に対する明るさ（書かなければ 100 %） |
+| `PTC1 A B 500mA` | リセッタブルヒューズ（ポリスイッチ）。値は、ずっと流しても切れない電流。流れすぎると熱で抵抗が増え、冷えると戻る |
 | `E1 A B C D 10` | よその電圧で決まる電圧源（制御電源）。A と B の間に、C と D の間の電圧の 10 倍を出す。並びは SPICE と同じ |
 | `G1 A B C D 40mS` | よその電圧で決まる電流源。C と D の間の 1 V につき 40 mA を、A から B へ流す |
 | `H1 A B R1 1k`, `F1 A B R1 100` | 抵抗 R1 を通る電流で決まる電圧源と電流源。H1 は 1 mA につき 1 V を出し、F1 は 100 倍の電流を流す。抵抗の電流は、R1 の 1 つ目の線から 2 つ目の線への向き。`F1` は、抵抗の名前がなければヒューズ |
+| `TL1 A B 50 5ns` | 長い線（伝送線路）。値は特性インピーダンスと、端から端まで信号が進む時間。1 m で約 5 ns が目安。戻りの線は GND |
 | `PD1 A K 1uA 300lx` | フォトダイオード。アノード、カソードの順。値は同じで、電流は矢印と逆向きに流れます |
 | `F1 A B 500mA` | ヒューズと、その定格の電流 |
 | `pin MCU.IN NET input` | 部品の端子 |
@@ -890,6 +892,7 @@ R6  LOAD GND  10
 - `HT16K33` は、1 桁に 1.056 ms、9 桁分で 1 周です。最後の 1 桁分はキーを読む時間で、何も光りません。キーと `INT` は扱いません。`ROW` の電流は、電源との間に 3 V あれば 30 mA、2 V なら 25 mA です。番地は、`A0`〜`A2` をつながない時のものです。
 - `INA219` は、差を 10 µV ずつ ±320 mV まで、電圧を 4 mV ずつ 26 V まで読みます。誤差と、測るのにかかる時間は扱いません。
 - `INA226` は、差を 2.5 µV ずつ ±81.92 mV まで、電圧を 1.25 mV ずつ 36 V まで読みます。ほかは `INA219` と同じ扱いです。
+- `LM386` の出力は、音がない時に電源の半分になり、電源と 0 V のそれぞれ約 0.8 V 手前まで動きます。入力の 50 kΩ、流せる電流の上限、自分で使う 4 mA は扱いません。
 - `INA180` は、データシートの標準の周波数（A1 は 350 kHz、A4 は 105 kHz）までついていきます。電源のすぐ近くまで出ない 0.02 V と、入力のずれは扱いません。
 - `ACS712` は、電流の通り道が 1.2 mΩ で、80 kHz までついていきます。雑音（5 A 用で 20 mV ほど）、誤差、`FILTER` は扱いません。
 - `MCP4131` などの抵抗のばらつき（±20 %）、つまみの抵抗の変化、中の容量は扱いません。つまみの抵抗は 75 Ω です。
@@ -948,6 +951,8 @@ R6  LOAD GND  10
 - 型番のないレギュレーターが自分で使う電流はなく、出せる電流に限りはありません。フォトカプラの LED の Vf は約 1.2 V で、切り替わりの遅れは扱いません。
 - トランスに損失はなく、2 つのコイルは完全に結び付いています。直流は伝わりません。鉄心の飽和は扱わないので、コイルの電流はどこまでも増えます。
 - コモンモードチョークにも損失はなく、2 つのコイルは完全に結び付いています。実物ではわずかに結び付いていない分があり、信号も少しだけ遅れます。
+- リセッタブルヒューズは、500 mA のもので冷えた時 0.6 Ω、8 A で約 0.15 秒、切れた後の熱は約 0.5 W です。ほかの電流のものは、これに比例させています。どれも代表的な値で、周りの温度は 25 ℃ とし、一度切れた後に抵抗が少し増えたままになることは扱いません。
+- 長い線（`TL1`）には損失がなく、ほかの線への漏れもありません。図の電流は、線の左半分と右半分で、それぞれの端を出入りする分です。
 - MOSFET は、しきい値の少し手前（0.1 V ほど）から、わずかに電流を流し始めます。
 - 電源は、いくら電流を流しても電圧が下がりません。
 - サーミスターのほかの部品の温度と、部品のばらつきは扱いません。
@@ -1067,6 +1072,7 @@ R6  LOAD GND  10
 | RS-485 で、雑音のある所を通す | ★★★★☆ | [rs485.glyph](examples/rs485.glyph) | [SVG](examples/rs485.svg) |
 | CAN で、2 台が同時に送る | ★★★★☆ | [can.glyph](examples/can.glyph) | [SVG](examples/can.svg) |
 | 速い信号の揺れを抵抗で抑える | ★★★☆☆ | [damping.glyph](examples/damping.glyph) | [SVG](examples/damping.svg) |
+| 長い線の反射を、終端抵抗で止める | ★★★☆☆ | [reflection.glyph](examples/reflection.glyph) | [SVG](examples/reflection.svg) |
 | リモコンの信号を受けて、読み取る | ★★★☆☆ | [ir-receive.glyph](examples/ir-receive.glyph) | [SVG](examples/ir-receive.svg) |
 | USB から書き込みモードで起動させる | ★★★★☆ | [auto-reset.glyph](examples/auto-reset.glyph) | [SVG](examples/auto-reset.svg) |
 | アナログ入力を SPI の IC で増やす | ★★★☆☆ | [adc-spi.glyph](examples/adc-spi.glyph) | [SVG](examples/adc-spi.svg) |
@@ -1142,6 +1148,7 @@ R6  LOAD GND  10
 | 差動対：オペアンプの入り口 | ★★★★☆ | [diff-pair.glyph](examples/diff-pair.glyph) | [SVG](examples/diff-pair.svg) |
 | 小さな信号で大きな電流を出す | ★★★☆☆ | [push-pull.glyph](examples/push-pull.glyph) | [SVG](examples/push-pull.svg) |
 | 大きな電流でも信号を崩さない | ★★★★☆ | [push-pull-op.glyph](examples/push-pull-op.glyph) | [SVG](examples/push-pull-op.svg) |
+| LM386 で、マイコンの音をスピーカーから出す | ★★★☆☆ | [amp-386.glyph](examples/amp-386.glyph) | [SVG](examples/amp-386.svg) |
 | マイコンの音を、スピーカーで大きく鳴らす | ★★★★★ | [amp-audio.glyph](examples/amp-audio.glyph) | [SVG](examples/amp-audio.svg) |
 | PWM のまま電力にする：D 級アンプ | ★★★★★ | [amp-switching.glyph](examples/amp-switching.glyph) | [SVG](examples/amp-switching.svg) |
 | CMOS インバーター：ロジック IC の中身 | ★★★☆☆ | [cmos-inverter.glyph](examples/cmos-inverter.glyph) | [SVG](examples/cmos-inverter.svg) |
@@ -1296,6 +1303,7 @@ R6  LOAD GND  10
 | 充電中と充電終わりを 2 つの LED で知らせる | ★★★☆☆ | [li-ion-leds.glyph](examples/li-ion-leds.glyph) | [SVG](examples/li-ion-leds.svg) |
 | リチウムイオン電池を切り離して守る | ★★★★☆ | [li-ion-guard.glyph](examples/li-ion-guard.glyph) | [SVG](examples/li-ion-guard.svg) |
 | 電源を逆につないでも壊れないようにする | ★★★☆☆ | [reverse.glyph](examples/reverse.glyph) | [SVG](examples/reverse.svg) |
+| リセッタブルヒューズ：熱くなると切れ、冷えると戻る | ★★☆☆☆ | [polyfuse.glyph](examples/polyfuse.glyph) | [SVG](examples/polyfuse.svg) |
 | 高すぎる電圧から守って切り離す | ★★★★☆ | [over-voltage.glyph](examples/over-voltage.glyph) | [SVG](examples/over-voltage.svg) |
 | 電圧が上がりすぎたら短絡して守る | ★★★★☆ | [crowbar.glyph](examples/crowbar.glyph) | [SVG](examples/crowbar.svg) |
 | 電源が下がったら MCU を止める | ★★★☆☆ | [reset-ic.glyph](examples/reset-ic.glyph) | [SVG](examples/reset-ic.svg) |

@@ -139,6 +139,7 @@ midi 3 serial guard
 rs485 4 serial
 can 4 serial
 damping 3
+reflection 3 guard
 ir-receive 3 wire1
 auto-reset 4 serial usb
 adc-spi 3 spi adc
@@ -202,6 +203,7 @@ mirror 3 current inside
 diff-pair 4 amplify inside
 push-pull 3 amplify
 push-pull-op 4 amplify
+amp-386 3 amplify sound
 amp-audio 5 amplify sound
 amp-switching 5 amplify sound pwm
 cmos-inverter 3 gate inside
@@ -336,6 +338,7 @@ li-ion 3 battery supply
 li-ion-leds 3 battery supply
 li-ion-guard 4 battery guard
 reverse 3 guard supply
+polyfuse 2 guard usb
 over-voltage 4 guard supply
 crowbar 4 guard supply
 reset-ic 3 guard supply` },

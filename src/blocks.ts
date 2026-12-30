@@ -11,8 +11,8 @@ export type Block = { ends: [number, number]; sides: Side[] };
 export const isChip = (e: Element): boolean => e.chip !== undefined;
 /** Each of an element's ends, as the text has it or as the layout does: which it is, and its net. */
 export const endsAll = (e: Element): [number, string][] => (e.block ? [...e.nets.map((n, i): [number, string] => [e.block!.ends[i]!, n]), ...e.block.sides.map((s): [number, string] => [s.k, s.as === "loop" ? e.nets[1] : s.as === "join" ? e.nets[0] : s.net])] : e.nets.map((n, k): [number, string] => [k, n]));
-/** Its third end is under it, on ground: a regulator or a temperature sensor. */
-export const isThrough = (e: Element): boolean => e.kind === "REG" || e.kind === "TS";
+/** Its third end is under it, on ground: a regulator, a temperature sensor or an ideal diode. */
+export const isThrough = (e: Element): boolean => e.kind === "REG" || e.kind === "TS" || e.kind === "ID";
 /** It has two ends on either side: an optocoupler or a transformer. */
 export const isPaired = (e: Element): boolean => e.kind === "PC" || e.kind === "T";
 /** It is a box with ends at its four corners, or three of them: one of those that are paired, a flip-flop or a timer. */

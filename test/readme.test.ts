@@ -25,7 +25,7 @@ for (const file of ["README.md", "README.ja.md"]) {
   test(`${file}: every line of its tables is understood`, () => {
     const end = "\n## ", connections = text.match(/^## .*/gm)![2]!;
     const elements = lines(`${connections}\n`, "\n### ").filter((l) => /^[A-Z]+1 |^p|^t/.test(l));
-    assert.equal(elements.length, 48);
+    assert.equal(elements.length, 49);
     for (const l of elements) assert.deepEqual(parse(l.startsWith("part") ? `${l}\npin MCU.IN A input` : l.includes(" by ") ? `${l}\nL1 C D 1m\npin MCU.SEL SEL output` : l).diagnostics, [], l);
     const drives = lines("`@drive`\n", end), shows = lines("`@show`\n", end);
     assert.deepEqual([drives.length, shows.length], [6, 15]);
@@ -35,7 +35,7 @@ for (const file of ["README.md", "README.ja.md"]) {
   });
 
   test(`${file}: its other pieces of text are understood`, () => {
-    assert.equal(blocks("text").length, 6);
+    assert.equal(blocks("text").length, 8);
     for (const b of blocks("text")) {
       // translations stand beside a text in the other language, other fixed words in one of the same
       const to = /^@text (\w+)/.exec(b)?.[1], lang = b.includes("  word ") ? to : to === "ja" ? "en" : "ja";

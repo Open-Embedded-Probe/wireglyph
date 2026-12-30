@@ -1,0 +1,46 @@
+title 555 で音を出し、マイコンで止める
+power VCC 5
+R1    VCC DIS   10k
+R2    DIS CAP   47k
+C1    CAP GND   10n
+C2    CONT GND  10n
+R3    CONT GND  1M  "音の高さを変える"
+C3    OUT SND   10u polar
+R4    SND SP    100
+SPK1  SP GND    8
+part MCU 3.3V
+part U1  5V NE555
+pin MCU.EN    EN    output
+pin U1.RESET  EN    input
+pin U1.TRIG   CAP   input
+pin U1.THRES  CAP   input
+pin U1.DISCH  DIS   open-drain
+pin U1.CONT   CONT  analog
+pin U1.OUT    OUT   output
+
+@drive
+  time 10m
+  MCU.EN on 1m..7.2m
+
+@show
+  slider R3 2.2k..1M
+  slider R2 10k..470k
+  slider C1 4.7n..100n
+  wave CAP OUT SPK1
+  at 5m
+  measure current U1.OUT max 200m
+  note "RESET を Low にすると、555 は止まり、OUT も Low のままになります。0.7 V を超えれば動くので、3.3 V のマイコンからそのまま動かせます。使わない時は、電源につないでおきます。"
+  note "TRIG と THRES が切り替わる電圧は、CONT の電圧で決まります。何もつながなければ、中の 5 kΩ 3 本で電源の 2/3 になります。ふつうは、雑音を受けないように 10 nF だけを付けます。"
+  note "R3 を小さくすると CONT が下がり、C1 が上下する幅が狭くなって、音が高くなります。ここに別の信号をつなぐと、音の高さや、パルスの幅を外から変えられます。"
+  note "NE555 の OUT は、電源より 1.3 V ほど低い所までしか上がりませんが、200 mA まで流せます。LMC555 のような CMOS のものは、電源の近くまで上がって、使う電流も少ない代わりに、大きな電流は流せません。"
+
+@style
+  lang ja
+
+@text en
+  title A tone from a 555, stopped by an MCU
+  R3 "changes the pitch"
+  note "With RESET Low the 555 stops, and OUT stays Low. Over 0.7 V it runs, so an MCU at 3.3 V can drive it directly. Where RESET is not used, connect it to the supply."
+  note "The voltages at which TRIG and THRES act go by the one at CONT. With nothing there, three resistors of 5 kΩ inside make it two thirds of the supply. Usually it only gets 10 nF, to keep noise out."
+  note "A smaller R3 brings CONT down, C1 goes up and down by less, and the pitch rises. Another signal there changes the pitch, or the width of a pulse, from outside."
+  note "OUT of an NE555 comes up only to about 1.3 V under its supply, but it can carry 200 mA. A CMOS one such as the LMC555 comes up close to its supply and uses less current, but cannot carry as much."

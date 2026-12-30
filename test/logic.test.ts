@@ -74,7 +74,7 @@ test("what cannot be such a part is told", () => {
 test("they are drawn right, whatever the length of their names, and do not fight", () => {
   for (const n of TYPES) {
     const l = logicOf(n); if (!l) continue;
-    const sinks = l.power && isSink(l.power), name = `A_LONG_NAME`, text = [`part ${name} 3.3V ${n.replace("HC", "HCT")} max 60V 3.5A`, "part MCU 3.3V", ...l.inputs.flatMap((p, k) => [`pin ${name}.${p} N${k} input`, `pin MCU.${p} N${k} output`]), ...l.outputs.flatMap((p, k) => [`pin ${name}.${p} Q${k} ${sinks ? "open-drain" : "output"}`, `R${k} Q${k} A${k} 330`, sinks ? `LED${k} VCC A${k} 2V` : `LED${k} A${k} GND 2V`]), ...(l.power ? ["power VCC 5", `pin ${name}.${l.power.from} VCC power`] : []), "@drive", `MCU.${l.inputs[0]} on 1m..2m`].join("\n"), doc = parse(text);
+    const sinks = l.power && isSink(l.power), name = `A_LONG_NAME`, text = [`part ${name} 3.3V ${n.replace("HC", "HCT")} max 60V 3.5A`, "part MCU 3.3V", ...l.inputs.flatMap((p, k) => [`pin ${name}.${p} N${k} input`, `pin MCU.${p} N${k} output`]), ...l.outputs.flatMap((p, k) => [`pin ${name}.${p} Q${k} ${(sinks || p === l.guard?.flag || p === "DISCH") ? "open-drain" : "output"}`, `R${k} Q${k} A${k} 330`, (sinks || p === l.guard?.flag || p === "DISCH") ? `LED${k} VCC A${k} 2V` : `LED${k} A${k} GND 2V`]), ...(l.power ? ["power VCC 5", `pin ${name}.${l.power.from} VCC power`] : []), ...(l.guard ? ["power VCC 5", `pin ${name}.${l.guard.from} VCC power`, `pin ${name}.${l.guard.set} SET analog`, "R99 SET GND 56k"] : []), "@drive", `MCU.${l.inputs[0]} on 1m..2m`].join("\n"), doc = parse(text);
     assert.deepEqual(doc.diagnostics, []);
     const { layout: drawn, diagnostics } = layout(doc, true);
     assert.deepEqual([diagnostics, connectionsHold(doc, drawn!), clash(drawn!), fights(doc)], [[], true, null, []]);
@@ -159,4 +159,54 @@ test("a converter answers with its number, one bit at a time, for the input it i
   assert.equal(answer("MCP3208", "1000", "", 24, 5), `${free}0${twelve(4095)}`);
   // with more clocks the same again from the other end, and then nothing
   assert.equal(answer("MCP3208", "1000", "", 38, 1), `${free}0${twelve(1241)}${[...twelve(1241)].reverse().slice(1).join("")}000`);
+});
+
+test("a switch for the supply of USB holds the current back, and tells so when that goes on", () => {
+  const text = (ohms: string, set = "60k", more = "", drive = "MCU.EN on 0..5m\nSW1 on 20m..40m") => ["power V5 5", "power V33 3.3", "part MCU 3.3V", "part U1 CH217K", "pin MCU.EN EN output", "pin U1.EN# EN input", "pin U1.VIN V5 power", "pin U1.VOUT VBUS output", "pin U1.FLAG# OVC open-drain", "pin U1.ISET SET analog", `R1 SET GND ${set}`, "R2 V33 OVC 10k", `R3 VBUS GND ${ohms}`, `SW1 VBUS GND`, more, "@drive", "time 60m", drive].join("\n");
+  const { r } = run(text("10")), v = (net: string, t: number) => valueAt(r, r.v.get(net)!, t), out = (q: typeof r, t: number) => -valueAt(q, q.i.get("U1.VOUT")!, t) * Math.sign(-valueAt(q, q.i.get("U1.VOUT")!, t));
+  assert.ok(Math.abs(v("VBUS", 2e-3)) < 1e-3 && Math.abs(v("VBUS", 15e-3) - (5 * 10) / 10.07) < 5e-3, `${v("VBUS", 15e-3)}`);
+  const short = out(r, 30e-3), low = v("VBUS", 30e-3); // 60 % of 1 A, and a little for the voltage left over 1 Ω
+  assert.ok(Math.abs(short - (0.6 + 0.08 * low)) < 2e-3 && Math.abs(low - short / 1.1) < 0.01, `${short} ${low}`);
+  const told = r.drives.get("U1.FLAG#")!; // 8 ms after the short, and until it is over
+  assert.deepEqual(told.map(([t, on]) => [Math.round(t * 1e4) / 10, on]), [[28, true], [40, false]]);
+  assert.ok(v("OVC", 25e-3) > 3.29 && v("OVC", 35e-3) < 0.1);
+  // a resistor too small counts as 22 kΩ; the voltage where a load asks for more than it gives
+  const least = run(text("1", "1k", "", "MCU.EN on 0..1m")).r, amps = out(least, 0.05);
+  assert.ok(Math.abs(amps - (60 / 22) * (0.6 + 0.08 * amps)) < 0.01, `${amps}`);
+  // off with too little at its supply
+  assert.ok(Math.abs(valueAt(run(text("10").replace("power V5 5", "power V5 2.1")).r, run(text("10").replace("power V5 5", "power V5 2.1")).r.v.get("VBUS")!, 15e-3)) < 1e-3);
+  const errors = (t: string) => parse(t).diagnostics.map((d) => d.message).join();
+  assert.match(errors(text("10").replace("R1 SET GND 60k\n", "")), /U1 needs a resistor from SET to GND/);
+  assert.match(errors(text("10").replace("pin U1.VIN V5 power\n", "")), /VIN/);
+  // names that long do not run into the symbols of the pins
+  const doc = parse(text("10")), { layout: drawn } = layout(doc, true);
+  assert.deepEqual([connectionsHold(doc, drawn!), clash(drawn!)], [true, null]);
+});
+
+test("a 555 with all of its pins goes round as the one drawn on its own, stops by RESET and goes by CONT", () => {
+  const parts = "power VCC 5\nR1 VCC DIS 10k\nR2 DIS CAP 47k\nC1 CAP GND 10n\nR3 OUT GND 1k\n", drive = "@drive\ntime 10m", pins = (type: string, more = "") => `${parts}part U1 5V ${type}\npin U1.TRIG CAP input\npin U1.THRES CAP input\npin U1.DISCH DIS open-drain\npin U1.OUT OUT output\n${more}`;
+  const rises = (r: ReturnType<typeof run>["r"], id: string) => r.drives.get(id)!.filter(([t, on]) => on && t > 0).map(([t]) => t), period = (t: number[]) => (t.at(-1)! - t[1]!) / (t.length - 2);
+  for (const [type, high, empties] of [["NE555", 3.63, 19], ["LMC555", 5 / 1.15, 15]] as const) {
+    const { r } = run(pins(type) + drive), alone = run(`${parts}TMR1 OUT CAP CAP DIS 5V ${type}\n${drive}`).r, all = rises(r, "U1.OUT");
+    // R1 and R2 charge it from a third to two thirds; R2 and the pin, with what comes through R1, take it back
+    const under = (5 * empties) / (10e3 + empties), want = Math.LN2 * 57e3 * 10e-9 + 47e3 * 10e-9 * Math.log((10 / 3 - under) / (5 / 3 - under));
+    assert.ok(Math.abs(period(all) / want - 1) < 1e-3, `${type} ${period(all)} ${want}`);
+    for (const t of [2.05e-3, 5.13e-3, 8.4e-3]) assert.ok(Math.abs(valueAt(r, r.v.get("CAP")!, t) - valueAt(alone, alone.v.get("CAP")!, t)) < 0.01);
+    const v = r.v.get("OUT")!, top = Math.max(...v);
+    assert.ok(Math.abs(top - high) < 0.02, `${type} ${top}`);
+    assert.ok(Math.min(...v.slice(5)) < 1e-3);
+  }
+  // half a volt at RESET is Low, and it begins again from an empty capacitor
+  const c = run(`${pins("NE555", "part MCU 3.3V\npin MCU.EN EN output\npin U1.RESET EN input\n")}${drive}\nMCU.EN on 1m..5m`).r, on = rises(c, "U1.OUT");
+  assert.ok(Math.abs(on[0]! - 1e-3) < 1e-6 && on.at(-1)! < 5e-3 && Math.abs(valueAt(c, c.v.get("OUT")!, 9e-3)) < 1e-3);
+  // 10 kΩ at CONT, with the 3.33 kΩ of what is inside: three quarters of two thirds; it goes round between that and half of it
+  const at = run(`${pins("NE555", "pin U1.CONT CONT analog\nR4 CONT GND 10k\n")}${drive}`).r, cap = at.v.get("CAP")!.filter((_, k) => at.t[k]! > 3e-3);
+  assert.ok(Math.abs(valueAt(at, at.v.get("CONT")!, 1e-3) - 2.5) < 1e-3 && Math.abs(Math.max(...cap) - 2.5) < 0.01 && Math.abs(Math.min(...cap) - 1.25) < 0.01);
+  // the high end gives only what its junctions let through: 1.6 V are gone at 100 mA
+  const full = simulate(parse("power VCC 5\npart U1 5V NE555\npin U1.TRIG GND input\npin U1.THRES GND input\npin U1.OUT OUT output\nR1 OUT GND 34")), out = full.v.get("OUT")![0]!;
+  assert.ok(Math.abs(5 - out - 1.64) < 0.03 && Math.abs(out / 34 - 0.1) < 0.002, `${out}`);
+  const errors = (t: string) => parse(t).diagnostics.map((d) => d.message).join();
+  assert.match(errors(pins("NE555").replace("DIS open-drain", "DIS output")), /DISCH of a NE555 is an open-drain/);
+  assert.match(errors(`${pins("NE555")}@drive\ntime 1m\n@show\nwave U1.TRIG`), /reads the voltage of CAP: that is the wave to ask for/);
+  assert.match(errors("part U1 5V NE556\npin U1.OUT OUT output"), /what is inside a NE556 is not known/);
 });

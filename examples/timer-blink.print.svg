@@ -95,6 +95,6 @@
 <path class="grid" d="M24 648H942"/><text class="v" x="579.6" y="666">8.02 mA</text><text class="id" x="734.16" y="666">○ 20 mA 以内</text>
 <text class="n" x="24" y="666">LED1 の電流の最大</text>
 <text class="n" x="24" y="693">同じ名前の線（DIS）は、離れて描いてあってもつながっています。</text>
-<text class="n" x="24" y="712">仮定: LED の Vf は 20 mA 流した時の電圧。555 タイマーは、TR が電源の 1/3 を下回ると High、TH が 2/3 を超えると Low になり、Low の間は DIS を GND</text>
-<text class="n" x="24" y="731">へ引く。</text>
+<text class="n" x="24" y="712">仮定: LED の Vf は 20 mA 流した時の電圧。555 タイマーは、TR が電源の 1/3 を下回ると High、TH が 2/3 を超えると Low になり、Low の間は放電の端子</text>
+<text class="n" x="24" y="731">を GND へ引く。</text>
 </svg>

@@ -143,3 +143,11 @@ test("a temperature sensor gives a voltage for how warm it is", () => {
   assert.deepEqual([doc.diagnostics, doc.show.sliders[0]!.from], [[], -40]);
   assert.equal(showOf(doc.elements[0]!, 100), "MCP9700 1.5 V (100 °C)");
 });
+
+test("an ideal diode loses hardly any voltage, holds a current back and blocks the other way", () => {
+  const at = (volts: number, load: string) => { const doc = parse(`V1 ${volts < 0 ? "GND IN" : "IN GND"} ${Math.abs(volts)}V\nID1 OUT IN CH213K\nR1 OUT GND ${load}\n@show\nslider V1 -5V..5V`); assert.deepEqual(doc.diagnostics, []); const r = simulate(doc); return [r.v.get("OUT")![0]!, r.i.get("ID1")![0]!, r.v.get("IN")![0]!] as const; };
+  const [out, amps, from] = at(5, "24.84"); near(amps, 0.2, 1e-3); near(from - out, 0.032, 2.5e-3);
+  near(at(5, "2")[1], 1.3, 0.02); near(at(5, "1m")[1], 0.25, 1e-3);
+  assert.ok(Math.abs(at(-5, "10")[0]) < 1e-3);
+  assert.match(errors("ID1 OUT IN CH999")[0]!, /ID1/);
+});

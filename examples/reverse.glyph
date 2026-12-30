@@ -1,0 +1,29 @@
+title 電源を逆につないでも壊れないようにする
+V1     IN GND   5V
+D1     IN OUT1  schottky
+LOAD1  OUT1 GND 200mA 5V  "ダイオードの先"
+M1     IN GND OUT2  pmos 1.5V 50m
+LOAD2  OUT2 GND 200mA 5V  "MOSFET の先"
+ID1    OUT3 IN  CH213K
+LOAD3  OUT3 GND 200mA 5V  "IC の先"
+
+@show
+  slider V1 -5V..5V
+  wave OUT1 OUT2 OUT3
+  note "電源のプラスとマイナスを逆につなぐと、IC はすぐに壊れます。3 つの守り方を並べました。V1 をマイナスにしてみてください。どれも、負荷に逆の電圧はかかりません。"
+  note "いちばん簡単なのは、ダイオード D1 を 1 つ入れる方法です。ただし、つねに 0.3 V から 0.4 V 失われます。5 V なら我慢できても、電池や 3.3 V では大きな損です。"
+  note "M1 は、P チャネルの MOSFET を普通と逆の向き、ドレインを電源の側にして使います。正しくつなぐとゲートがソースより低くなってオンになり、ほとんど電圧が落ちません。逆につなぐとオフのままです。電圧が低いと十分にオンにならず、ゲートが耐えられる電圧（多くは ±8 V から ±20 V）を超える電源では、ゲートを守る部品も足します。"
+  note "ID1 の CH213 は、中のスイッチでダイオードの代わりをする IC です（理想ダイオード）。失われるのは 200 mA で約 0.03 V で、流れすぎも 1.3 A ほどに抑えます。使えるのは 5.5 V までです。"
+
+@style
+  lang ja
+
+@text en
+  title Surviving a supply connected the wrong way round
+  LOAD1 "behind the diode"
+  LOAD2 "behind the MOSFET"
+  LOAD3 "behind the IC"
+  note "With plus and minus of its supply swapped, an IC is destroyed at once. Here are three ways to prevent that. Make V1 negative: none of the loads gets a voltage the wrong way round."
+  note "The simplest is one diode, D1. But it always takes 0.3 V to 0.4 V away. That may do at 5 V, but is a large loss with a battery or at 3.3 V."
+  note "M1 is a P-channel MOSFET the other way round than usual, with its drain at the supply. Connected rightly, its gate is lower than its source, it turns on and hardly any voltage is lost. The wrong way round it stays off. At a low voltage it does not turn on fully, and where the supply is over what its gate can stand, often ±8 V to ±20 V, the gate needs protection too."
+  note "ID1, a CH213, is an IC that does the work of a diode with a switch inside (an ideal diode). It takes about 0.03 V away at 200 mA, and also holds the current to about 1.3 A. It is for up to 5.5 V."

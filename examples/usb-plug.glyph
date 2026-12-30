@@ -1,0 +1,36 @@
+title USB を差した瞬間の高い電圧を抑える
+L1     PLUG VBUS  1u 100m  "ケーブル"
+TVS1   VBUS GND   6V
+C1     VBUS GND   10u
+LOAD1  VBUS GND   100mA 5V  max 7V
+part PC  5V
+pin PC.VBUS  PLUG  output 50m
+
+@drive
+  time 100u
+  PC.VBUS on 5u..100u
+
+@show
+  toggle TVS1
+  slider C1 1u..100u
+  slider L1 100n..5u
+  wave VBUS L1
+  zoom 4u..40u "差した所"
+  at 14u
+  measure high VBUS max 7
+  note "USB ケーブルを差すと、空の C1 へ大きな電流が一気に流れます。ケーブルはコイルのようにも働くので、C1 が 5 V になっても電流は止まらず、VBUS は 5 V を通り越して上がります。"
+  note "TVS1 を外すと、5 V の電源なのに 7 V を超えます。最大が 7 V の IC なら、差しただけで壊れることがあります。TVS1 は、高くなった分だけを GND へ逃がします。"
+  note "跳ね上がりは、抵抗の小さいセラミックコンデンサーほど大きくなります。電解コンデンサーを並べるか、C1 と直列に 1 Ω ほどの抵抗を入れたコンデンサーを足しても抑えられます。"
+  note "USB の決まりでは、差した時に見えるコンデンサーは 10 µF までです。もっと大きな容量が要る時は、CH217 のような、電流を抑えるスイッチの先に置きます。"
+
+@style
+  lang ja
+
+@text en
+  title Holding down the voltage as USB is plugged in
+  L1 "the cable"
+  zoom "plugged in"
+  note "As a USB cable is plugged in, a large current rushes into the empty C1. The cable is also something of a coil, so the current does not stop when C1 has come to 5 V, and VBUS goes on up beyond that."
+  note "Take TVS1 away, and a supply of 5 V gives more than 7 V. An IC with a maximum of 7 V may be destroyed just by plugging in. TVS1 leads away to GND only what is too much."
+  note "The lower the resistance of C1, as in a ceramic capacitor, the higher it goes. An electrolytic capacitor beside it helps, or another one with a resistor of about 1 Ω in series."
+  note "By the rules of USB, no more than 10 µF may be seen as it is plugged in. Where more is needed, put it behind a switch that holds the current back, such as a CH217."

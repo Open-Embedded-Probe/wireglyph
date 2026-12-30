@@ -95,6 +95,6 @@
 <path class="grid" d="M24 648H942"/><text class="v" x="579.6" y="666">8.02 mA</text><text class="id" x="734.16" y="666">○ within 20 mA</text>
 <text class="n" x="24" y="666">LED1, highest current</text>
 <text class="n" x="24" y="693">Lines of the same name (DIS) are joined, however far apart they are drawn.</text>
-<text class="n" x="24" y="712">Assumed: Vf of an LED is its voltage at 20 mA; a 555 timer goes High when its trigger is under a third of its supply, and Low when its</text>
-<text class="n" x="24" y="731">threshold is over two thirds.</text>
+<text class="n" x="24" y="712">Assumed: Vf of an LED is its voltage at 20 mA; a 555 timer goes High when TR is under a third of its supply, and Low when TH is over</text>
+<text class="n" x="24" y="731">two thirds; while Low it pulls its discharge pin to GND.</text>
 </svg>

@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="604" viewBox="0 0 640 604" role="img" lang="ja">
+<title>USB Type-C の CC で、もらえる電流を知る</title>
+<desc>R1 56 kΩ 電源の側の抵抗: V5 - CC; R2 5.1 kΩ この基板の抵抗: CC - GND; MCU.ADC (analog): CC</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.flow,.grid,.trace,.ghost,.dig,.now{fill:none;stroke-linejoin:round}.flow{stroke-width:4.5;stroke-linecap:round;opacity:.55}.amp,.state,.lane{font-size:13px;font-weight:650}.gate.on{stroke-width:3.4}.burst{fill-opacity:.3;stroke-width:2;stroke-linejoin:round}.warn{font-weight:650}.off{opacity:.38}.gone{opacity:.22}.tick{font-size:12px}.said{paint-order:stroke;stroke-width:4;stroke-linejoin:round}.band{opacity:.13}.trace{stroke-width:2.4}.ghost{stroke-width:1.4;stroke-dasharray:5 4}.dig{stroke-width:2.2}.span{opacity:.1}.tab{opacity:.18}.named{font-size:12.5px;font-weight:650}.whole,.seen{fill-opacity:.16;stroke-width:1.2}.whole{fill:none}.now{stroke-width:1.4}.bg{fill:#ffffff}.w{stroke:#000000}.dot,.net{fill:#000000}.port{fill:#ffffff;stroke:#000000;stroke-width:1.75}.s{stroke:#000000}.si,.id{fill:#000000}.a,.env{stroke:#444444}.load{fill:#f4f4f4}.v,.n,.pin{fill:#444444}.g0{stop-color:#f4f4f4}.g1{stop-color:#444444}.flow,.now{stroke:#000000}.head,.amp,.nowdot{fill:#000000}.bad,.warn{fill:#000000}.burst{fill:#000000;stroke:#000000}.said{stroke:#ffffff}.gate,.dig{stroke:#000000}.state,.lane.g{fill:#000000}.lane.t{fill:#000000}.trace{stroke:#000000}.span,.tab,.named,.seen{fill:#000000}.seen{stroke:#000000}.whole{stroke:#cccccc}.ghost{stroke:#444444}.grid{stroke:#cccccc}.band,.tick{fill:#444444}.w{stroke-width:1.3}.s{stroke-width:2.2}.net{font-style:italic}.burst{fill-opacity:.12}.flow{stroke:#bdbdbd;stroke-width:9;opacity:1}.now{stroke-dasharray:2 3}.trace{stroke-width:2}.dig{stroke-width:1.6}</style>
+<rect class="bg" x="0" y="0" width="640" height="604"/>
+<g transform="translate(209.5 0)">
+<linearGradient id="MCU-fill" gradientUnits="userSpaceOnUse" x1="300" y1="0" x2="210" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="MCU-line" gradientUnits="userSpaceOnUse" x1="300" y1="0" x2="210" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M300 110H138A8 8 0 0 0 130 118V242A8 8 0 0 0 138 250H300" fill="url(#MCU-fill)" stroke="url(#MCU-line)" stroke-width="1.5"/>
+<path class="flow" d="M0 50V180"/>
+<path class="flow" d="M0 180V270"/>
+<path class="head" d="M7 64L-7 64L0 75Z"/>
+<path class="head" d="M7 254L-7 254L0 265Z"/>
+<g id="MCU"><title>MCU</title>
+  <g id="MCU.ADC"><title>MCU.ADC</title>
+  <path class="w" d="M188 180H130"/>
+  <path class="s" d="M188 180L198 167H222V193H198Z"/>
+  <path class="a" d="M222 180H266"/>
+  <text class="n" x="208" y="184.5" text-anchor="middle">AD</text>
+</g>
+  <text x="144" y="135" text-anchor="start"><tspan class="id">MCU</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+  <text class="pin" x="140" y="171" text-anchor="start">ADC</text>
+</g>
+<g id="net-V5"><title>V5</title>
+  <path class="w" d="M0 50V85"/>
+</g>
+<g id="net-CC"><title>CC</title>
+  <path class="w" d="M0 180H130"/>
+  <path class="w" d="M0 145V180"/>
+  <path class="w" d="M0 180V195"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M0 255V270"/>
+</g>
+<path class="s" d="M-12 50H12"/>
+<text x="0" y="40" text-anchor="middle"><tspan class="id">V5</tspan><tspan class="v" dx="6">5 V</tspan></text>
+<path class="s" d="M-11 270H11M-7 275H7M-3 280H3"/>
+<g id="R1"><title>R1</title>
+  <g transform="translate(0 115)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="20" y="101" text-anchor="start">R1</text>
+  <text class="v" x="20" y="120" text-anchor="start">56 kΩ</text>
+  <text class="n" x="20" y="139" text-anchor="start">電源の側の抵抗</text>
+</g>
+<g id="R2"><title>R2</title>
+  <g transform="translate(0 225)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="20" y="221" text-anchor="start">R2</text>
+  <text class="v" x="20" y="240" text-anchor="start">5.1 kΩ</text>
+  <text class="n" x="20" y="259" text-anchor="start">この基板の抵抗</text>
+</g>
+<circle class="dot" cx="0" cy="180" r="3.6"/>
+<text class="net" x="65" y="171" text-anchor="middle">CC</text>
+<text class="amp" x="-18" y="120" text-anchor="end">81.8 µA</text>
+<text class="amp" x="-18" y="230" text-anchor="end">81.8 µA</text>
+<text class="amp" x="65" y="195" text-anchor="middle">0.42 V</text>
+<text class="state" x="230" y="171" text-anchor="start">518</text>
+</g>
+<g transform="translate(0 306)">
+<path class="grid" d="M54.0 22V184"/><text class="tick" x="54" y="200" text-anchor="middle">10 kΩ</text><path class="grid" d="M280.1 22V184"/><text class="tick" x="280.1181032796124" y="200" text-anchor="middle">20 kΩ</text><path class="grid" d="M579.0 22V184"/><text class="tick" x="579.0299767675742" y="200" text-anchor="middle">50 kΩ</text><text class="lane t" x="335" y="220" text-anchor="middle">R1 電源の側の抵抗</text><text class="lane t" x="54" y="18">CC–GND 間の電圧</text><path class="grid" d="M54 176H616"/><text class="tick" x="48" y="180" text-anchor="end">0 V</text><path class="grid" d="M54 36H616"/><text class="tick" x="48" y="40" text-anchor="end">3.3 V</text><path class="trace" d="M54 104.36L61.02 105.37L68.05 106.39L75.08 107.39L82.10 108.38L89.13 109.37L96.15 110.35L103.17 111.32L110.20 112.29L117.22 113.24L124.25 114.19L131.27 115.13L138.30 116.06L145.33 116.98L152.35 117.90L159.38 118.80L166.40 119.70L173.43 120.58L180.45 121.46L187.47 122.33L194.50 123.19L201.53 124.03L208.55 124.87L215.57 125.71L222.60 126.53L229.63 127.34L236.65 128.14L243.68 128.94L250.70 129.72L257.73 130.49L264.75 131.26L271.77 132.01L278.80 132.76L285.82 133.50L292.85 134.22L299.88 134.94L306.90 135.65L313.93 136.35L320.95 137.04L327.97 137.72L335.00 138.39L342.02 139.05L349.05 139.70L356.07 140.35L363.10 140.98L370.13 141.61L377.15 142.22L384.18 142.83L391.20 143.43L398.23 144.02L405.25 144.60L412.28 145.17L419.30 145.73L426.33 146.29L433.35 146.83L440.38 147.37L447.40 147.90L454.43 148.42L461.45 148.93L468.48 149.44L475.50 149.93L482.52 150.42L489.55 150.90L496.57 151.38L503.60 151.84L510.63 152.30L517.65 152.75L524.67 153.19L531.70 153.62L538.73 154.05L545.75 154.47L552.77 154.88L559.80 155.29L566.83 155.69L573.85 156.08L580.88 156.47L587.90 156.85L594.92 157.22L601.95 157.58L608.98 157.94L616 158.29"/><path class="now" d="M616 22V184"/><circle class="nowdot" cx="616" cy="158.29430152599943" r="4.5"/><text class="amp said" x="607" y="148.29430152599943" text-anchor="end">0.42 V</text>
+</g>
+<path class="grid" d="M24 540H616"/><text class="v" x="384" y="558">417 mV</text><text class="id" x="486.4" y="558"></text>
+<text class="n" x="24" y="558">CC–GND 間の電圧</text>
+<text class="n" x="24" y="585">仮定: 入力に流れる電流は 0。MCU.ADC 12 bit: 0–3.3 V → 0–4095。</text>
+</svg>

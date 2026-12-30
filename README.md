@@ -61,7 +61,7 @@ pin MCU.IN  BTN  input
 
 The first six lines are the connections. `R1 VDD BTN 10k` reads "R1 is 10 kΩ between VDD and BTN". Lines (nets) with the same name are connected. You do not say where anything goes.
 
-From the first line that begins with `@` on, the text is about what moves, what is shown and how it looks. A schematic needs none of it. `#` starts a comment.
+From the first line that begins with `@` on, the text is about what moves, what is shown and how it looks. A schematic needs none of it. `#` starts a comment, at the beginning of a line or after a space.
 
 ## Connections
 
@@ -99,9 +99,10 @@ From the first line that begins with `@` on, the text is about what moves, what 
 | `AMP1 OUT IN+ IN- 50 3.3V` | An amplifier with a fixed gain, such as a current-sense amplifier: its output is so many times the difference of its inputs. Its supply is written as that of an op-amp |
 | `NAND1 OUT A B 3.3V` | Logic gate: output, then its inputs. `NOT` and `BUF` have one input; `AND`, `OR`, `NAND`, `NOR`, `XOR` and `XNOR` have two. Add `schmitt` for one with hysteresis at its inputs, `open-drain` for one that only pulls down |
 | `DFF1 Q D CLK NQ 3.3V` | D flip-flop: output, D, clock, and the output that is the opposite. It keeps what D is at the moment its clock goes from Low to High. The opposite output may be left out |
-| `TMR1 OUT TRIG THR DIS 5V` | 555 timer: output, trigger, threshold, discharge. It goes High when `TRIG` is under a third of its supply, and Low when `THR` is over two thirds. While it is Low, `DIS` is pulled to GND. `DIS` may be left out |
+| `TMR1 OUT TRIG THR DIS 5V` | 555 timer: output, trigger, threshold, discharge. It goes High when `TRIG` is under a third of its supply, and Low when `THR` is over two thirds. While it is Low, `DIS` is pulled to GND. `DIS` may be left out. With `NE555` or `LMC555` its output is more like that of the one named. To use `RESET` and `CONT` too, draw it as under "555 timers" below |
 | `REG1 OUT IN 3.3V drop 0.3V` | Regulator: output, input. The values are the voltage it gives and how much higher its input has to be. Its third end is on GND |
 | `TS1 OUT IN MCP9700 25C` | Temperature sensor IC: output, supply. The values are which one it is and how warm it is; it gives a voltage for that. There are `MCP9700`, `MCP9701`, `LM35`, `LM61` and `TMP36`; 25 °C where none is written. Its third end is on GND |
+| `ID1 OUT IN CH213` | Ideal diode IC: output, input. It lets a current through one way only, with hardly any voltage lost, and holds back too much of it. It guards against a supply connected the wrong way round. Its third end is on GND |
 | `PC1 A K C E 50%` | Optocoupler: anode and cathode of its LED, collector and emitter of its transistor. The value is the CTR, how much of the current in the LED the transistor carries. Without it, 100 % |
 | `T1 A B C D 10:1 1m` | Transformer: both ends of its first coil, then both ends of its second. `A` and `C` are the ends that go the same way, and have a dot in the picture. The values are the ratio of turns and the inductance of the first coil, which can be left out |
 | `V1 A B 5V` | Voltage source, + first. For what is no supply of the whole circuit, or is to be changed by a slider |
@@ -160,6 +161,22 @@ pin SR1.QA     QA     output
 
 The pins in brackets can be left out: `SRCLR` and `G1` then count as High, the others as Low. So can outputs that are not used. Other letters in the middle, as in `74HCT595`, make no difference.
 
+### 555 timers
+
+To use all of its pins, a 555 can be drawn as a `part` too. It is an `NE555` (an `NJM555` or `LM555` is the same) or an `LMC555`.
+
+```text
+part U1   5V NE555
+pin U1.TRIG   CAP   input
+pin U1.THRES  CAP   input
+pin U1.RESET  EN    input
+pin U1.DISCH  DIS   open-drain
+pin U1.CONT   CONT  analog
+pin U1.OUT    OUT   output
+```
+
+`RESET` acts under 0.7 V; where it is left out, it counts as being on the supply. `TRIG` goes over at half the voltage of `CONT`, and `THRES` at that voltage. With nothing on `CONT` that is two thirds of the supply.
+
 ### Converter ICs
 
 An `MCP3208`, `MCP3204`, `MCP3008` or `MCP3004` reads the input it is asked for over `CLK`, `DIN` and `CS`, and answers with the number on `DOUT`, one bit at a time. Its inputs, from `CH0` on, are `analog`, and `DOUT` is `output`. With `VREF` as a `power` pin on a supply it reads up to that voltage, and up to that of its `part` where it is left out.
@@ -187,6 +204,22 @@ pin DR1.AO2   M2   output
 | `ULN2003` | Pulls seven lines to GND; its outputs are written as `open-drain` | `1B` to `7B` | `1C` to `7C` | (`COM`) |
 
 Only the inputs that the outputs in use go by are needed. `VM` is a `power` pin: the High of the outputs comes from there. `COM` of a `ULN2003` is where its diodes lead what a coil makes as it is switched off.
+
+### Switches for the supply of USB
+
+A `CH217` turns the supply of a USB port on and off, and keeps too much from flowing.
+
+```text
+part U1   CH217K
+pin U1.VIN    V5    power
+pin U1.VOUT   VBUS  output
+pin U1.EN#    EN    input
+pin U1.FLAG#  OVC   open-drain
+pin U1.ISET   SET   analog
+R7  SET GND  56k
+```
+
+It joins `VIN` to `VOUT` while `EN#` is Low. How much may flow is set by the resistor from `ISET` to GND: 60000 ÷ its resistance, which counts as no less than 22 kΩ. When it has held the current back for 8 ms, it makes `FLAG#` Low. `FLAG#` may be left out.
 
 ### ICs that measure a current
 
@@ -223,7 +256,7 @@ A voltage is told even if it is over for an instant. A current or heat is not to
 
 | Line | Meaning |
 |---|---|
-| `slider R1 1k..100k` | A slider for a value. `slider R1 R2 1k..100k` moves both together. For a potentiometer it is the place of the wiper, as in `slider VR1 0%..100%`, for an optocoupler its CTR, for a regulator its voltage. For a voltage source it is the voltage, as in `slider V1 0V..5V`, or, for a sine wave, how far it goes or how often, as in `slider V1 100Hz..10kHz`. A square wave can also have its share of time changed, as in `slider V1 10%..90%`. A thermistor or a temperature sensor goes by its temperature, as in `slider NTC1 0C..60C`, and a light sensor by its light, as in `slider LDR1 1lx..1000lx` |
+| `slider R1 1k..100k` | A slider for a value. `slider R1 R2 1k..100k` moves both together. For a potentiometer it is the place of the wiper, as in `slider VR1 0%..100%`, for an optocoupler its CTR, for a regulator its voltage. For a voltage source it is the voltage, as in `slider V1 0V..5V` or `slider V1 -5V..5V`, or, for a sine wave, how far it goes or how often, as in `slider V1 100Hz..10kHz`. A square wave can also have its share of time changed, as in `slider V1 10%..90%`. A thermistor or a temperature sensor goes by its temperature, as in `slider NTC1 0C..60C`, and a light sensor by its light, as in `slider LDR1 1lx..1000lx` |
 | `slider MCU.PWM 10%..90%` | A slider for what share of the time a pin with an `every` is on (its duty cycle) |
 | `slider MCU.PWM 1m..9m` | A slider for when a pin with an `every` first goes on. How long it is on stays the same |
 | `toggle C1` | Takes a component out and puts it back |
@@ -309,9 +342,12 @@ Components are worked out with simple models, so expect differences from real on
 - An op-amp amplifies the difference of its inputs up to 100,000 times. The higher the frequency, the less it does, and at 1 MHz it no longer amplifies. Its output has 10 Ω and goes all the way to its supply if no `out` is given. Its inputs draw no current. Offset voltage and a limit to the output current are left out. An amplifier with a fixed gain (`AMP1`) follows up to 1 MHz, and works with inputs above its supply.
 - A logic gate goes over at half its supply. With `schmitt` it does so at 60 % on the way up and at 35 % on the way down. Its output has 50 Ω.
 - The output of a flip-flop is Low at first. In a real one nothing is certain just after the supply comes on. Its clock is High over half the supply. A 555 timer goes all the way to its supply, as a CMOS one does, and pulls `DIS` down with 10 Ω. The outputs of both have 50 Ω, and their delays are left out.
+- The High of an `NE555` is 1.3 V under its supply at 1 mA and 1.6 V at 100 mA. Its Low has 20 Ω and its `DISCH` 19 Ω. An `LMC555` has 150 Ω when High, 38 Ω when Low and 15 Ω at its `DISCH`. These follow the typical values at 5 V in their datasheets. The current of their inputs, and their delays, are left out.
 - An input of a logic IC is High over half its supply. All it remembers is Low at first. Its outputs have 50 Ω. Its delays, and what supply it can take, are left out.
 - The resistances and diodes of driver ICs are the typical ones of their datasheets. One output has 0.25 Ω in a `TB6612FNG`, about 0.15 Ω in a `DRV8835` and 0.3 Ω in a `TB67H450`, and a diode leaves 1 V at 1 A. A `ULN2003` leaves about 0.9 V at 100 mA. That they stop when they are too hot or carry too much, and that a `TB67H450` can limit its current, is left out.
 - An `INA219` reads the difference in steps of 10 µV up to ±320 mV, and the voltage in steps of 4 mV up to 26 V. Its errors, and the time it takes, are left out.
+- A converter IC makes a number of the voltage there is at the one moment its clock says. The time it needs to take that in, and its errors, are left out.
+- A `CH217` has 70 mΩ while on. It holds the current to what was set with its output at 5 V, to 60 % of that at 0 V, and evenly between. It begins to work with 2.2 V at its supply and stops under 2.0 V. A `CH213` has 160 mΩ and holds the current to 1.3 A, or to 0.25 A with its output under 0.95 V. That they stop when they are too hot, take a moment to turn on, or discharge their output once off, is left out.
 - A regulator uses no current of its own and has no limit to what it gives. The LED in an optocoupler has a Vf of about 1.2 V, and how long an optocoupler takes to switch is left out.
 - A transformer has no losses, and its two coils are perfectly coupled. It passes no direct current. Its core does not saturate, so the current in a coil can grow without end.
 - A MOSFET begins to carry a little current just before its threshold, within about 0.1 V.
@@ -365,6 +401,7 @@ Before a picture is given out, the connections are read back from the lines as d
 | A condition to stop, added in the circuit | [interlock.glyph](examples/interlock.glyph) | [SVG](examples/interlock.en.svg) |
 | Blinking with a 555 timer | [timer-blink.glyph](examples/timer-blink.glyph) | [SVG](examples/timer-blink.en.svg) |
 | A light that goes off some time after a press | [timer-once.glyph](examples/timer-once.glyph) | [SVG](examples/timer-once.en.svg) |
+| A tone from a 555, stopped by an MCU | [timer-reset.glyph](examples/timer-reset.glyph) | [SVG](examples/timer-reset.en.svg) |
 | Counting pulses with flip-flops | [counter.glyph](examples/counter.glyph) | [SVG](examples/counter.en.svg) |
 | The small current of light, as a voltage | [photodiode.glyph](examples/photodiode.glyph) | [SVG](examples/photodiode.en.svg) |
 | Holding a moving voltage while it is read | [sample-hold.glyph](examples/sample-hold.glyph) | [SVG](examples/sample-hold.en.svg) |
@@ -430,6 +467,11 @@ Before a picture is given out, the connections are read back from the lines as d
 | Making 3.3 V from 5 V | [buck.glyph](examples/buck.glyph) | [SVG](examples/buck.en.svg) |
 | An isolated supply | [flyback.glyph](examples/flyback.glyph) | [SVG](examples/flyback.en.svg) |
 | A higher voltage with capacitors | [charge-pump.glyph](examples/charge-pump.glyph) | [SVG](examples/charge-pump.en.svg) |
+| What the CC line of USB Type-C says about the current | [usb-c.glyph](examples/usb-c.glyph) | [SVG](examples/usb-c.en.svg) |
+| Guarding the supply of a USB port | [usb-port.glyph](examples/usb-port.glyph) | [SVG](examples/usb-port.en.svg) |
+| Holding down the voltage as USB is plugged in | [usb-plug.glyph](examples/usb-plug.glyph) | [SVG](examples/usb-plug.en.svg) |
+| Surviving a supply connected the wrong way round | [reverse.glyph](examples/reverse.glyph) | [SVG](examples/reverse.en.svg) |
+| Cutting off a voltage that is too high | [over-voltage.glyph](examples/over-voltage.glyph) | [SVG](examples/over-voltage.en.svg) |
 
 Each has a page of the same name, `.html`. Open [examples/index.html](examples/index.html) in a browser to choose from pictures. On a page, "How this picture is written" shows the text it is made from.
 

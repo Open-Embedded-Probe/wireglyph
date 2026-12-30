@@ -2,6 +2,7 @@ import { endsOf, GND, isBox, isLow, isChannel, isTransistor, type Diagnostic, ty
 import { arranged, endsAll, isChip, isWide, roomOf } from "./blocks.ts";
 import { showLimits, showOf, showRails, showValue } from "./value.ts";
 import { connectionsHold } from "./check.ts";
+import { saidOf, timerOf } from "./logic.ts";
 import { wordsOf } from "./words.ts";
 
 // Rows of signals from left to right, supplies above them and ground below. How it goes about it: docs/inside.md.
@@ -27,7 +28,7 @@ export type Supply = { net: string; x: number; y: number; label?: Label; assumed
 /** `via`: where the line of a pin that is not at the end of its row leaves the row. */
 export type BoxPin = { pin: Pin; y: number; states: Label[]; via?: { x: number; y: number } };
 /** `id` is the part's name; a part drawn in more than one place has a number after it from the second on. */
-export type Box = { id: string; part: string; pins: BoxPin[]; edge: number; dir: 1 | -1; width: number; top: number; bottom: number; labels: Label[] };
+export type Box = { /** How much further in the symbols of its pins are, for the names of those to have room. */ inset: number; id: string; part: string; pins: BoxPin[]; edge: number; dir: 1 | -1; width: number; top: number; bottom: number; labels: Label[] };
 export type Layout = {
   /** The height of each net's line across. */
   rails: Map<string, number>;
@@ -241,7 +242,7 @@ function placeWith(doc: Doc, diagnostics: Diagnostic[], live: boolean, cuts: Cut
     const most = showLimits(e.kind === "F" && e.max.A === e.value ? { ...e.max, A: undefined } as Element["max"] : e.max);
     return [!e.assumed ? e.note : e.note ? L("assumedNote", e.note) : L("assumed"), most && L("rated", most)].filter(Boolean).join(" / ");
   };
-  const valueText = (e: Element) => (e.by ? `${e.by.of} ${e.by.unit === "V" ? "≥ " : ""}${showValue(e.by.at, e.by.unit)}${e.ohms ? ` (${showValue(e.ohms, "Ω")})` : ""}` : e.value !== null ? showOf(e, e.value) : e.chip?.high ? showRails(e.chip.low, e.chip.high) : "");
+  const valueText = (e: Element) => (e.by ? `${e.by.of} ${e.by.unit === "V" ? "≥ " : ""}${showValue(e.by.at, e.by.unit)}${e.ohms ? ` (${showValue(e.ohms, "Ω")})` : ""}` : e.value !== null ? showOf(e, e.value) : e.kind === "ID" ? e.chip!.form : [timerOf(e.chip?.form) ? e.chip!.form : "", e.chip?.high ? showRails(e.chip.low, e.chip.high) : ""].filter(Boolean).join(" "));
 
   const labelsOf = (e: Element, x: number, y: number, vertical: boolean): Label[] => {
     const v = valueText(e), note = assumedText(e), [dx, dy] = shiftOf.get(e.ref + ".label") ?? [0, 0];
@@ -318,8 +319,10 @@ function placeWith(doc: Doc, diagnostics: Diagnostic[], live: boolean, cuts: Cut
   };
   const box = (id: string, pins: { pin: Pin; y: number; via?: { x: number; y: number } }[], edge: number, dir: 1 | -1): Box => {
     /** The longest it shows. */
-    const number = (p: Pin) => (p.reads ? (p.reads.from === undefined ? "88.888 V" : "-888.88 mV") : String(2 ** (p.bits ?? 1) - 1));
-    const inner = (p: Pin) => (p.kind === "power" ? 20 + textWidth(p.name, "pin") : p.kind === "open-drain" ? 77 : p.kind === "analog" ? 92 + (live ? 12 + textWidth(number(p), "state") : 0) : 84 + (live && p.note ? 40 : 0)), part = pins[0]!.pin.part;
+    const number = (p: Pin) => (p.sets ? "888.8 mA" : p.reads ? (p.reads.from === undefined ? "88.888 V" : "-888.88 mV") : String(2 ** (p.bits ?? 1) - 1));
+    const said = (p: Pin) => (p.kind === "input" ? saidOf(doc.parts.get(p.part)?.type, p.name, doc.pins.some((q) => q.part === p.part && q.name === "CONT"))?.[1] : undefined) ?? "High";
+    const inset = Math.ceil(Math.max(0, ...pins.map(({ pin: p }) => (p.kind === "power" || p.kind === "open-drain" ? 0 : textWidth(p.name, "pin") - 45))));
+    const inner = (p: Pin) => (p.kind === "power" ? 20 + textWidth(p.name, "pin") : p.kind === "open-drain" ? 77 : p.kind === "analog" ? 92 + inset + (live ? 12 + textWidth(number(p), "state") : 0) : 84 + inset + (live && (p.note || said(p) !== "High") ? 12 + Math.max(28, textWidth(said(p), "state")) : 0)), part = pins[0]!.pin.part;
     const about = doc.parts.get(part), supply = [about?.type ?? "", about?.volts ? showValue(about.volts, "V") : ""].filter(Boolean).join(" "), rated = about && showLimits(about.max) ? L("ratedPins", showLimits(about.max)) : "";
     const width = Math.max(170, textWidth(part, "id") + (supply ? 6 + textWidth(supply, "v") : 0) + 60, textWidth(rated, "n") + 50, ...pins.map(({ pin: p }) => inner(p) + textWidth(p.note, "n") + 30));
     const inward = dir < 0 ? "end" : "start", outward = dir < 0 ? "start" : "end", top = pins[0]!.y - PAD, end = pins.at(-1)!;
@@ -331,10 +334,10 @@ function placeWith(doc: Doc, diagnostics: Diagnostic[], live: boolean, cuts: Cut
       if (p.note) labels.push({ cls: "n", x: edge + dir * (width - 16), y: y + (od ? 33 : up), text: p.note, anchor: outward });
       const states: Label[] = !live || p.kind === "power" ? [] : od
         ? [{ cls: "state", x: edge + dir * (width - 16), y: y + 61, text: "Low", anchor: outward }, { cls: "state", x: edge + dir * 40, y: y + 47, text: longest(L("on"), L("off")), anchor: outward }]
-        : [{ cls: "state", x: edge + dir * (p.kind === "analog" ? 100 : 92), y: y - 9, text: p.kind === "analog" ? number(p) : "High", anchor: inward }];
+        : [{ cls: "state", x: edge + dir * ((p.kind === "analog" ? 100 : 92) + inset), y: y - 9, text: p.kind === "analog" ? number(p) : said(p), anchor: inward }];
       return { pin: p, y, states, ...(via && { via }) };
     });
-    return { id, part, pins: placed, edge, dir, width, top, bottom: end.y + (end.pin.kind === "open-drain" ? 120 : PAD), labels };
+    return { id, part, inset, pins: placed, edge, dir, width, top, bottom: end.y + (end.pin.kind === "open-drain" ? 120 : PAD), labels };
   };
 
   /** How far a chain and the names in it reach to either side. */

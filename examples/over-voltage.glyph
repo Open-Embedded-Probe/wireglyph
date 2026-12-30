@@ -1,0 +1,30 @@
+title 高すぎる電圧から守って切り離す
+V1     IN GND   5V  "つないだ電源"
+M1     OUT G IN  pmos 1.5V 50m
+R1     G GND    100k
+Q1     G B IN   pnp
+R2     IN B     10k
+R3     B Z      1k
+D1     GND Z    5.6V
+LOAD1  OUT GND  100mA 5V  max 6V
+
+@show
+  slider V1 0V..15V
+  slider D1 3.3V..12V
+  wave OUT IN
+  measure high OUT max 6
+  note "5 V のつもりで 9 V や 12 V のアダプターをつないでも、負荷に届かないようにする回路です。V1 を上げていくと、6 V 近くで M1 が切れます。"
+  note "ふだんは、R1 が M1 のゲートを GND に引いて、M1 をオンに保ちます。電圧がツェナーダイオード D1 の 5.6 V を超えると、R3 と D1 に電流が流れます。R2 の両端に 0.6 V ほどかかると Q1 がオンになり、M1 のゲートを電源まで引き上げてオフにします。"
+  note "TVS やツェナーダイオードで電圧を抑える方法は、一瞬の高い電圧には向きますが、高い電圧がずっと続くと熱で壊れます。この回路は切り離すだけなので、つないだままでも熱くなりません。"
+  note "M1 と Q1 は、つなぐかもしれない電圧に耐えるものを選びます。M1 は、ゲートとソースの間に耐えられる電圧も確かめます。切れるまでには少し時間がかかるので、静電気などの速いものには TVS も入れます。"
+
+@style
+  lang ja
+
+@text en
+  title Cutting off a voltage that is too high
+  V1 "what is plugged in"
+  note "This keeps 9 V or 12 V from the load when the wrong adapter is plugged in where 5 V belongs. Turn V1 up: near 6 V, M1 cuts off."
+  note "Usually R1 pulls the gate of M1 to GND and keeps it on. Once the voltage goes over the 5.6 V of the Zener diode D1, a current flows in R3 and D1. With about 0.6 V over R2, Q1 turns on, pulls the gate of M1 up to the supply and turns it off."
+  note "Holding the voltage down with a TVS or a Zener diode is good for a short spike, but with a high voltage that stays it is destroyed by heat. This circuit only cuts off, and stays cool however long that lasts."
+  note "Choose M1 and Q1 for the highest voltage that may be plugged in, and check what M1 can stand between gate and source. It takes a little time to cut off, so for fast things such as static electricity put a TVS there too."

@@ -5,7 +5,7 @@
 <rect class="bg" x="0" y="0" width="640" height="2083"/>
 <g transform="translate(276 -82)">
 <linearGradient id="SR1-fill" gradientUnits="userSpaceOnUse" x1="-201.75" y1="0" x2="-111.75" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="SR1-line" gradientUnits="userSpaceOnUse" x1="-201.75" y1="0" x2="-111.75" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M-201.75 110H-8A8 8 0 0 1 0 118V1432A8 8 0 0 1 -8 1440H-201.75" fill="url(#SR1-fill)" stroke="url(#SR1-line)" stroke-width="1.5"/>
-<linearGradient id="MCU-fill" gradientUnits="userSpaceOnUse" x1="289.13" y1="0" x2="199.13" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="MCU-line" gradientUnits="userSpaceOnUse" x1="289.13" y1="0" x2="199.13" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M289.13 110H108A8 8 0 0 0 100 118V382A8 8 0 0 0 108 390H289.13" fill="url(#MCU-fill)" stroke="url(#MCU-line)" stroke-width="1.5"/>
+<linearGradient id="MCU-fill" gradientUnits="userSpaceOnUse" x1="289.6" y1="0" x2="199.6" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="MCU-line" gradientUnits="userSpaceOnUse" x1="289.6" y1="0" x2="199.6" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M289.6 110H108A8 8 0 0 0 100 118V382A8 8 0 0 0 108 390H289.6" fill="url(#MCU-fill)" stroke="url(#MCU-line)" stroke-width="1.5"/>
 <path class="flow" d="M110 700V830"/>
 <path class="flow" d="M110 830V920"/>
 <path class="flow" d="M110 1240V1370"/>
@@ -63,23 +63,23 @@
   <g id="MCU.D8"><title>MCU.D8</title>
   <path class="w" d="M100 180H158"/>
   <path class="s" d="M184 165V195L158 180Z"/>
-  <path class="a" d="M184 180H255.13"/>
+  <path class="a" d="M184 180H255.6"/>
 </g>
   <g id="MCU.D13"><title>MCU.D13</title>
   <path class="w" d="M100 250H158"/>
   <path class="s" d="M184 235V265L158 250Z"/>
-  <path class="a" d="M184 250H255.13"/>
+  <path class="a" d="M184 250H255.6"/>
 </g>
   <g id="MCU.D12"><title>MCU.D12</title>
   <path class="w" d="M100 320H158"/>
   <path class="s" d="M158 305V335L184 320Z"/>
-  <path class="a" d="M184 320H255.13"/>
+  <path class="a" d="M184 320H255.6"/>
 </g>
   <text x="114" y="135" text-anchor="start"><tspan class="id">MCU</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
   <text class="pin" x="110" y="171" text-anchor="start">D8</text>
-  <text class="n" x="273.13" y="171" text-anchor="end">load</text>
+  <text class="n" x="273.6" y="171" text-anchor="end">load</text>
   <text class="pin" x="110" y="241" text-anchor="start">D13</text>
-  <text class="n" x="273.13" y="241" text-anchor="end">clock</text>
+  <text class="n" x="273.6" y="241" text-anchor="end">clock</text>
   <text class="pin" x="110" y="311" text-anchor="start">D12</text>
 </g>
 <g id="net-LOAD"><title>LOAD</title>

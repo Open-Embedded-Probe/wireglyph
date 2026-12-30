@@ -101,7 +101,7 @@ function chip(e: Placed["el"], of: Symbols): string[] {
   const two = path("w", "M-30 0V-12H-20M-20 12H-30"), sign = (y: number, plus: boolean) => `M-16 ${y}H-8${plus ? `M-12 ${y - 4}V${y + 4}` : ""}`;
   const mark = (x: number) => [...(openDrain ? [path("s", `M${x} -5L${x + 5} 0L${x} 5L${x - 5} 0ZM${x - 5} 8H${x + 5}`)] : []), ...(schmitt ? [path("s", form === "NOT" || form === "BUF" ? "M-13 5H-4V-5M-8 5V-5H1" : "M-13 6H-4V-4M-8 6V-4H1")] : [])];
   if (e.kind === "OP") return [two, path("w", "M24 0H30"), path("s", `M-20 -28V28L24 0Z${sign(-12, main === 1)}${sign(12, main !== 1)}`), ...mark(4)];
-  if (isThrough(e)) return [path("w", "M-30 0H-22M22 0H30M0 22V30"), path("s", "M-22 -18H22V22H-22Z")];
+  if (isThrough(e)) return [path("w", "M-30 0H-22M22 0H30M0 22V30"), path("s", `M-22 -18H22V22H-22Z${e.kind === "ID" ? "M-22 0H-7M7 0H22M-7 -9V9L7 0ZM7 -9V9" : ""}`)];
   if (e.kind === "FF" || e.kind === "TMR") { // its clock is where the wedge is
     const y = main === 2 ? 0 : 40;
     return [path("w", `M-30 0H-27M-30 40H-27M27 0H30${e.block!.sides.length > 1 ? "M27 40H30" : ""}`), path("s", `M-27 -20H27V60H-27Z${e.kind === "FF" ? `M-27 ${y - 6}L-17 ${y}L-27 ${y + 6}` : ""}`), ...(e.kind === "FF" && e.block!.sides.length > 1 ? [path("a", "M12.5 32.5H21.5")] : [])]; // the line over a Q is drawn: few fonts have it
@@ -123,6 +123,7 @@ function chip(e: Placed["el"], of: Symbols): string[] {
 /** What is written in a chip: it is not turned over with it. */
 const inChip = (e: Placed["el"], of: Symbols): [number, number, string][] => {
   const { form, schmitt } = e.chip!;
+  if (e.kind === "ID") return [];
   if (isThrough(e)) return [[0, 16, e.kind === "REG" ? "REG" : "°C"]];
   if (e.kind === "FF" || e.kind === "TMR") {
     const { ends, sides } = e.block!, all = sides.length > 1, main = ends[0] === 1 ? 4.5 : 44.5, other = 49 - main;
@@ -149,11 +150,14 @@ function drawBox(b: Box, m: Moment): { back: string; front: string } {
       path("w", `M${x(0)} ${y}H${x(50)}V${y + 26}M${x(50)} ${y + 58}V${y + 90}`), path("s" + fet, `M${x(50)} ${y + 26}H${x(69)}M${x(50)} ${y + 58}H${x(69)}M${x(69)} ${y + 20}V${y + 64}M${x(77)} ${y + 24}V${y + 60}`),
       `<path class="si${fet}" d="M${x(53)} ${y + 58}L${x(62)} ${y + 53.5}V${y + 62.5}Z"/>`, path(m.on.has(name) ? "a gate on" : "a gate", `M${x(77)} ${y + 42}H${x(width - 16)}`), path("s" + fet, ground(edge + dir * 50, y + 90))]));
     else if (pin.kind === "analog") { // a converter: its point is where the voltage comes in
-      const p = [x(58), x(68), x(92)];
-      inner.push(group(name, name, [path("w", `M${p[0]} ${y}H${x(0)}`), path("s", `M${p[0]} ${y}L${p[1]} ${y - 13}H${p[2]}V${y + 13}H${p[1]}Z`), path("a", `M${p[2]} ${y}H${x(width - 34)}`), text({ cls: "n", x: edge + dir * 78, y: y + 4.5, text: "AD", anchor: "middle" })]));
+      const p = [x(58 + b.inset), x(68 + b.inset), x(92 + b.inset)];
+      inner.push(group(name, name, [path("w", `M${p[0]} ${y}H${x(0)}`), path("s", `M${p[0]} ${y}L${p[1]} ${y - 13}H${p[2]}V${y + 13}H${p[1]}Z`), path("a", `M${p[2]} ${y}H${x(width - 34)}`), ...(pin.sets || pin.name === "CONT" ? [] : [text({ cls: "n", x: edge + dir * (78 + b.inset), y: y + 4.5, text: "AD", anchor: "middle" })])]));
+    } else if (pin.gated) { // a switch, as it is on or off
+      const shut = m.on.has(name);
+      inner.push(group(name, name, [path("w", `M${x(0)} ${y}H${x(54 + b.inset)}`), path("s", `M${x(54 + b.inset)} ${y}${shut ? `H${x(88 + b.inset)}` : `L${x(84 + b.inset)} ${y - 15}M${x(88 + b.inset)} ${y}`}H${x(width - 34)}`), `<circle class="si" cx="${x(54 + b.inset)}" cy="${y}" r="2.4"/>`]));
     } else if (pin.kind !== "power") {
-      const [tip, base] = pin.kind === "input" ? [84, 58] : [58, 84], loose = m.loose.has(name) ? " off" : "";
-      inner.push(group(name, name, [path("w", `M${x(0)} ${y}H${x(58)}`), path("s" + loose, `M${x(base)} ${y - 15}V${y + 15}L${x(tip)} ${y}Z`), path("a", `M${x(84)} ${y}H${x(width - 34)}`)]));
+      const [tip, base] = pin.kind === "input" ? [84 + b.inset, 58 + b.inset] : [58 + b.inset, 84 + b.inset], loose = m.loose.has(name) ? " off" : "";
+      inner.push(group(name, name, [path("w", `M${x(0)} ${y}H${x(58 + b.inset)}`), path("s" + loose, `M${x(base)} ${y - 15}V${y + 15}L${x(tip)} ${y}Z`), path("a", `M${x(84 + b.inset)} ${y}H${x(width - 34)}`)]));
     }
   }
   return { back, front: group(b.id, b.part, [...inner, ...b.labels.map(text)]) };

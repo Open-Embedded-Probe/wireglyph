@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="841" height="226" viewBox="-198 82 841 226" role="img" lang="ja">
+<title>USB を差した瞬間の高い電圧を抑える</title>
+<desc>L1 1 µH 100 mΩ ケーブル: PLUG - VBUS; TVS1 Vbr 6 V: VBUS - GND; C1 10 µF: VBUS - GND; LOAD1 100 mA (5 V) 最大 7 V: VBUS - GND; PC.VBUS (output): PLUG</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env{stroke:#6a7280}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env{stroke:#93a0b3}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="-198" y="82" width="841" height="226"/>
+<linearGradient id="PC-fill" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="PC-line" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M-170 110H-8A8 8 0 0 1 0 118V242A8 8 0 0 1 -8 250H-170" fill="url(#PC-fill)" stroke="url(#PC-line)" stroke-width="1.5"/>
+<g id="PC"><title>PC</title>
+  <g id="PC.VBUS"><title>PC.VBUS</title>
+  <path class="w" d="M0 180H-58"/>
+  <path class="s" d="M-84 165V195L-58 180Z"/>
+  <path class="a" d="M-84 180H-136"/>
+</g>
+  <text x="-14" y="135" text-anchor="end"><tspan class="id">PC</tspan><tspan class="v" dx="6">5 V</tspan></text>
+  <text class="pin" x="-10" y="171" text-anchor="end">VBUS</text>
+</g>
+<g id="net-PLUG"><title>PLUG</title>
+  <path class="w" d="M0 180H100"/>
+</g>
+<g id="net-VBUS"><title>VBUS</title>
+  <path class="w" d="M160 180H480"/>
+  <path class="w" d="M260 180V195"/>
+  <path class="w" d="M370 180V195"/>
+  <path class="w" d="M480 180V195"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M260 255V270"/>
+  <path class="w" d="M370 255V270"/>
+  <path class="w" d="M480 255V270"/>
+</g>
+<path class="s" d="M249 270H271M253 275H267M257 280H263"/>
+<path class="s" d="M359 270H381M363 275H377M367 280H373"/>
+<path class="s" d="M469 270H491M473 275H487M477 280H483"/>
+<g id="L1"><title>L1</title>
+  <g transform="translate(130 180) rotate(-90)"><path class="w" d="M0 -30V-24M0 24V30"/><path class="s" d="M0 -24a8 8 0 0 1 0 16a8 8 0 0 1 0 16a8 8 0 0 1 0 16"/></g>
+  <text x="130" y="160" text-anchor="middle"><tspan class="id">L1</tspan><tspan class="v" dx="6">1 µH 100 mΩ</tspan></text>
+  <text class="n" x="130" y="210" text-anchor="middle">ケーブル</text>
+</g>
+<g id="TVS1"><title>TVS1</title>
+  <g transform="translate(260 225)"><path class="w" d="M0 -30V-15M0 15V30"/><path class="s" d="M-10 -15H10L0 0ZM-10 15H10L0 0ZM-13 5V0H13V-5"/></g>
+  <text class="id" x="280" y="221" text-anchor="start">TVS1</text>
+  <text class="v" x="280" y="240" text-anchor="start">Vbr 6 V</text>
+</g>
+<g id="C1"><title>C1</title>
+  <g transform="translate(370 225)"><path class="w" d="M0 -30V-4M0 4V30"/><path class="s" d="M-14 -4H14M-14 4H14"/></g>
+  <text class="id" x="394" y="221" text-anchor="start">C1</text>
+  <text class="v" x="394" y="240" text-anchor="start">10 µF</text>
+</g>
+<g id="LOAD1"><title>LOAD1</title>
+  <g transform="translate(480 225)"><path class="w" d="M0 -30V-16M0 16V30"/><path class="s load" d="M-25 -16H25V16H-25Z"/></g>
+  <text class="n" x="480" y="229.5" text-anchor="middle">負荷</text>
+  <text class="id" x="512" y="221" text-anchor="start">LOAD1</text>
+  <text class="v" x="512" y="240" text-anchor="start">100 mA (5 V)</text>
+  <text class="n" x="512" y="259" text-anchor="start">最大 7 V</text>
+</g>
+<circle class="dot" cx="260" cy="180" r="3.6"/>
+<circle class="dot" cx="370" cy="180" r="3.6"/>
+<text class="net" x="39.61" y="171" text-anchor="middle">PLUG</text>
+<text class="net" x="315" y="171" text-anchor="middle">VBUS</text>
+</svg>

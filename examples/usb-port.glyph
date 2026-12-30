@@ -1,0 +1,50 @@
+title USB の差し込み口の電源を守る
+power V5 5
+power V33 3.3
+C1     VBUS GND  100u polar
+LOAD1  VBUS GND  500mA 5V  "差した機器"
+SW1    VBUS GND  "ショート"
+R1     ISET GND  56k  "流せる電流を決める"
+R2     V33 OVC   10k
+part HUB  3.3V
+part U1   CH217K
+pin HUB.PWREN#  EN    output
+pin U1.EN#      EN    input
+pin HUB.OVCUR#  OVC   input
+pin U1.FLAG#    OVC   open-drain
+pin U1.VOUT     VBUS  output
+pin U1.ISET     ISET  analog
+pin U1.VIN      V5    power
+
+@drive
+  time 80m
+  HUB.PWREN# on 0..5m
+  SW1 on 40m..60m
+
+@show
+  slider R1 22k..150k
+  slider C1 1u..470u
+  wave VBUS U1.VOUT OVC
+  zoom 4.5m..8m "オンにした所"
+  zoom 38m..52m "ショートした所"
+  at 30m
+  measure current U1.VOUT
+  note "CH217 は、USB の差し込み口ごとに電源を入り切りして、流れすぎも防ぐスイッチの IC です。ハブの IC が PWREN# を Low にすると、オンになります。名前の最後の # は、Low で働く端子という印です。"
+  note "差した機器がショートしても、電流は決めた値までに抑えられます。ほかの差し込み口や、パソコンの電源は落ちません。値は 60000 ÷ R1 で、56 kΩ なら約 1.07 A です。出力が 0 V に近いほど、さらに小さく抑えます。"
+  note "抑えたまま 8 ms ほどたつと、FLAG# が Low になってハブに知らせます。一瞬だけ多く流れても知らせないのは、オンにした時に C1 を充電する電流が流れるからです。C1 を大きくすると、充電にかかる時間が延びます。"
+  note "オンの抵抗は約 70 mΩ なので、500 mA で下がるのは 0.035 V だけです。ヒューズと違い、ショートがなくなれば元に戻ります。ショートが続くと IC が熱くなり、実物は自分で切れたり入ったりします。"
+
+@style
+  lang ja
+
+@text en
+  title Guarding the supply of a USB port
+  LOAD1 "what is plugged in"
+  SW1 "a short"
+  R1 "sets how much may flow"
+  zoom "switched on"
+  zoom "a short"
+  note "A CH217 is a switch that turns the supply of each USB port on and off, and keeps too much from flowing. It is on when the IC of the hub makes PWREN# Low. The # at the end of a name says that the pin works when it is Low."
+  note "Even with a short in what is plugged in, the current is held to what was set, and the other ports and the supply of the computer stay up. It is 60000 ÷ R1: about 1.07 A with 56 kΩ. The nearer the output is to 0 V, the less it lets through."
+  note "When it has held the current back for about 8 ms, FLAG# goes Low and tells the hub. It says nothing of a short burst, as there is one each time it turns on, to charge C1. The larger C1 is, the longer that takes."
+  note "It has about 70 mΩ while it is on, so 500 mA take only 0.035 V away. Unlike a fuse it goes back to normal once the short is gone. If it stays, the IC gets hot, and a real one then turns itself off and on again."

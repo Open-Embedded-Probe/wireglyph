@@ -1,0 +1,28 @@
+title USB Type-C の CC で、もらえる電流を知る
+power V5 5
+R1   V5 CC   56k   "電源の側の抵抗"
+R2   CC GND  5.1k  "この基板の抵抗"
+part MCU 3.3V
+pin MCU.ADC CC analog 12bit
+
+@show
+  slider R1 10k..56k
+  slider R2 1k..20k
+  wave CC
+  measure high CC
+  note "USB Type-C の差し込み口は、CC の線に 5.1 kΩ をつないで GND に落とさないと、5 V が出てきません。R2 がその抵抗です。電源の側は、CC の電圧が下がったのを見て、相手がつながったと知ります。"
+  note "電源の側の抵抗は、出せる電流を表します。56 kΩ なら USB の標準の電流、22 kΩ なら 1.5 A、10 kΩ なら 3 A です。CC の電圧は、約 0.4 V、0.9 V、1.7 V と変わるので、マイコンで読むと、どこまで使えるか分かります。"
+  note "差し込み口には CC1 と CC2 があり、それぞれに 5.1 kΩ を 1 つずつ付けます。ケーブルの向きによって、どちらか片方だけがつながるからです。2 本をまとめて 1 つの抵抗で済ませると、ケーブルによっては電源が出ません。"
+  note "9 V や 20 V をもらう USB PD は、同じ CC の線で通信して決めます。CH224K のような専用の IC を使います。"
+
+@style
+  lang ja
+
+@text en
+  title What the CC line of USB Type-C says about the current
+  R1 "resistor at the supply"
+  R2 "resistor on this board"
+  note "A USB Type-C socket gets no 5 V unless its CC line has 5.1 kΩ to GND. That is R2. The supply sees the voltage of CC go down and knows that something is plugged in."
+  note "The resistor at the supply says how much it can give: 56 kΩ for the usual current of USB, 22 kΩ for 1.5 A, 10 kΩ for 3 A. CC is then at about 0.4 V, 0.9 V or 1.7 V, and an MCU that reads it knows how much it may take."
+  note "A socket has both CC1 and CC2, and each needs 5.1 kΩ of its own, as only one of them is connected, whichever way round the cable is. With both on one resistor, some cables give no power."
+  note "For 9 V or 20 V by USB PD the two sides talk over the same CC line. That takes an IC made for it, such as a CH224K."

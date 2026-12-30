@@ -64,7 +64,7 @@ pin MCU.IN  BTN  input
 
 初めの 6 行がつながりです。`R1 VDD BTN 10k` は「R1 は VDD と BTN の間にある 10 kΩ」と読みます。同じ名前の線は、つながっています。場所は書きません。
 
-`@` で始まる行から後ろは、動き、見せ方、見た目です。なくても回路図は描けます。`#` から行の終わりまではメモです。
+`@` で始まる行から後ろは、動き、見せ方、見た目です。なくても回路図は描けます。行の頭か空白の後の `#` から、行の終わりまではメモです。
 
 ## つながり
 
@@ -102,9 +102,10 @@ pin MCU.IN  BTN  input
 | `AMP1 OUT IN+ IN- 50 3.3V` | 倍率の決まった増幅器。2 つの入力の差を、書いた倍率にして出します。電流検出アンプなどに使います。電源の書き方はオペアンプと同じです |
 | `NAND1 OUT A B 3.3V` | 論理ゲート。出力、入力の順。`NOT` と `BUF` は入力が 1 つ、`AND`、`OR`、`NAND`、`NOR`、`XOR`、`XNOR` は 2 つ。入力がシュミットトリガーなら `schmitt`、Low に引くだけなら `open-drain` を付けます |
 | `DFF1 Q D CLK NQ 3.3V` | D フリップフロップ。出力、D、クロック、逆の出力の順。クロックが Low から High に変わる瞬間の D を覚えます。逆の出力は書かなくてもかまいません |
-| `TMR1 OUT TRIG THR DIS 5V` | 555 タイマー。出力、トリガー、スレッショルド、ディスチャージの順。`TRIG` が電源の 1/3 を下回ると High、`THR` が 2/3 を超えると Low になり、Low の間は `DIS` を GND へ引きます。`DIS` は書かなくてもかまいません |
+| `TMR1 OUT TRIG THR DIS 5V` | 555 タイマー。出力、トリガー、スレッショルド、ディスチャージの順。`TRIG` が電源の 1/3 を下回ると High、`THR` が 2/3 を超えると Low になり、Low の間は `DIS` を GND へ引きます。`DIS` は書かなくてもかまいません。`NE555` か `LMC555` を付けると、出力がその IC に近くなります。`RESET` と `CONT` も使うなら、下の「555 タイマー」のように描きます |
 | `REG1 OUT IN 3.3V drop 0.3V` | レギュレーター。出力、入力の順。値は、出す電圧と、入力がそれより何 V 高ければ働くか。3 本目の端子は GND につながります |
 | `TS1 OUT IN MCP9700 25C` | 温度センサーの IC。出力、電源の順。値は型番と、今の温度。温度に応じた電圧を出します。型番は `MCP9700`、`MCP9701`、`LM35`、`LM61`、`TMP36`。温度を書かなければ 25 ℃。3 本目の端子は GND につながります |
+| `ID1 OUT IN CH213` | 理想ダイオードの IC。出力、入力の順。ほとんど電圧を落とさずに一方向にだけ流し、流れすぎも抑えます。電源の逆接を防ぐのに使います。3 本目の端子は GND につながります |
 | `PC1 A K C E 50%` | フォトカプラ。LED のアノードとカソード、トランジスターのコレクターとエミッターの順。値は CTR で、LED の電流の何 % をトランジスターが流せるか。書かなければ 100 % |
 | `T1 A B C D 10:1 1m` | トランス。1 つ目のコイルの両端、2 つ目のコイルの両端の順。`A` と `C` が同じ向きの端で、図では点が付きます。値は巻数の比と、1 つ目のコイルのインダクタンス。インダクタンスは書かなくてもかまいません |
 | `V1 A B 5V` | 電圧源。＋の側が先。回路全体の電源ではない電圧や、つまみで変えたい電圧に使います |
@@ -163,6 +164,22 @@ pin SR1.QA     QA     output
 
 かっこの中の端子は書かなくてもかまいません。`SRCLR` と `G1` は High、ほかは Low とみなします。使わない出力も省けます。`74HCT595` のように、間の文字が違っても同じ働きです。
 
+### 555 タイマー
+
+端子をすべて使うなら、555 も `part` で描けます。型番は `NE555`（`NJM555` と `LM555` も同じ）か `LMC555` です。
+
+```text
+part U1   5V NE555
+pin U1.TRIG   CAP   input
+pin U1.THRES  CAP   input
+pin U1.RESET  EN    input
+pin U1.DISCH  DIS   open-drain
+pin U1.CONT   CONT  analog
+pin U1.OUT    OUT   output
+```
+
+`RESET` は 0.7 V を下回ると働きます。書かなければ、電源につないだものとみなします。`TRIG` は `CONT` の半分、`THRES` は `CONT` の電圧で切り替わります。`CONT` に何もつながなければ、電源の 2/3 です。
+
 ### AD 変換 IC
 
 `MCP3208`、`MCP3204`、`MCP3008`、`MCP3004` は、`CLK` `DIN` `CS` に送られたとおりに入力を読み、その数を `DOUT` に 1 ビットずつ返します。`CH0` からの入力は `analog`、`DOUT` は `output` です。`VREF` を `power` の端子として電源につなぐと、その電圧までを読みます。書かなければ `part` の電圧までです。
@@ -190,6 +207,22 @@ pin DR1.AO2   M2   output
 | `ULN2003` | 7 つの線を GND へ引く。出力は `open-drain` と書く | `1B`〜`7B` | `1C`〜`7C` | （`COM`） |
 
 入力は、使う出力に関わるものだけを書きます。`VM` は `power` の端子で、出力の High はここから来ます。`ULN2003` の `COM` は、コイルの電圧を逃がすダイオードの行き先です。
+
+### USB の電源スイッチ
+
+`CH217` は、USB の差し込み口の電源を入り切りして、流れすぎを防ぐ IC です。
+
+```text
+part U1   CH217K
+pin U1.VIN    V5    power
+pin U1.VOUT   VBUS  output
+pin U1.EN#    EN    input
+pin U1.FLAG#  OVC   open-drain
+pin U1.ISET   SET   analog
+R7  SET GND  56k
+```
+
+`EN#` が Low の間だけ、`VIN` から `VOUT` へ流します。流せる電流は、`ISET` と GND の間の抵抗で決まります（60000 ÷ 抵抗。22 kΩ が下限）。抑えた状態が 8 ms 続くと、`FLAG#` を Low にします。`FLAG#` は省けます。
 
 ### 電流を測る IC
 
@@ -226,7 +259,7 @@ R6  LOAD GND  10
 
 | 書き方 | 意味 |
 |---|---|
-| `slider R1 1k..100k` | 値を変えるつまみ。`slider R1 R2 1k..100k` なら一緒に動きます。ボリュームは `slider VR1 0%..100%` のように位置を、フォトカプラは CTR を、レギュレーターは電圧を変えます。電圧源は `slider V1 0V..5V` のように電圧を、正弦波なら振れる大きさか、`slider V1 100Hz..10kHz` のように周波数を変えます。矩形波は `slider V1 10%..90%` のように高い時間の割合も変えられます。サーミスターと温度センサーは `slider NTC1 0C..60C` のように温度を、光センサーは `slider LDR1 1lx..1000lx` のように明るさを変えます |
+| `slider R1 1k..100k` | 値を変えるつまみ。`slider R1 R2 1k..100k` なら一緒に動きます。ボリュームは `slider VR1 0%..100%` のように位置を、フォトカプラは CTR を、レギュレーターは電圧を変えます。電圧源は `slider V1 0V..5V` や `slider V1 -5V..5V` のように電圧を、正弦波なら振れる大きさか、`slider V1 100Hz..10kHz` のように周波数を変えます。矩形波は `slider V1 10%..90%` のように高い時間の割合も変えられます。サーミスターと温度センサーは `slider NTC1 0C..60C` のように温度を、光センサーは `slider LDR1 1lx..1000lx` のように明るさを変えます |
 | `slider MCU.PWM 10%..90%` | `every` でくり返す端子の、オンの割合（デューティ比）を変えるつまみ |
 | `slider MCU.PWM 1m..9m` | `every` でくり返す端子の、最初にオンになる時刻を変えるつまみ。オンの長さは変わりません |
 | `toggle C1` | 部品の有無を切り替えます |
@@ -312,9 +345,12 @@ R6  LOAD GND  10
 - オペアンプは、入力の差を最大 10 万倍にします。周波数が高いほど倍率は下がり、1 MHz で 1 倍になります。出力の抵抗は 10 Ω で、`out` を書かなければ電源の電圧いっぱいまで動きます。入力に電流は流れません。入力のずれ（オフセット）と、出力電流の限界は扱いません。倍率の決まった増幅器（`AMP1`）は、1 MHz までついていき、入力の電圧が電源より高くても働きます。
 - 論理ゲートは、電源の半分の電圧を境に切り替わります。`schmitt` を付けると、上がる時は 60 %、下がる時は 35 % が境目です。出力の抵抗は 50 Ω です。
 - フリップフロップの出力は、初めは Low です。実物では、電源を入れた直後の出力は決まっていません。クロックは電源の半分を超えると High です。555 タイマーは CMOS 版と同じく電源の電圧いっぱいまで動き、`DIS` は 10 Ω で引きます。どちらも出力の抵抗は 50 Ω で、遅れは扱いません。
+- `NE555` の High は、1 mA で電源より 1.3 V 低く、100 mA で 1.6 V 低くなります。Low は 20 Ω、`DISCH` は 19 Ω です。`LMC555` は High が 150 Ω、Low が 38 Ω、`DISCH` が 15 Ω です。どれも、データシートの 5 V の代表値に合わせました。入力の電流と、切り替わりの遅れは扱いません。
 - ロジック IC の入力は、電源の半分を超えると High です。中に覚えているものは、初めはすべて Low です。出力の抵抗は 50 Ω で、遅れと、電源の電圧の範囲は扱いません。
 - ドライバー IC の抵抗とダイオードは、データシートの代表値です。1 つの出力は、`TB6612FNG` が 0.25 Ω、`DRV8835` が約 0.15 Ω、`TB67H450` が 0.3 Ω で、ダイオードは 1 A で 1 V です。`ULN2003` は、100 mA で約 0.9 V が残ります。過熱や過電流で止まる働きと、`TB67H450` の電流を抑える働きは扱いません。
 - `INA219` は、差を 10 µV ずつ ±320 mV まで、電圧を 4 mV ずつ 26 V まで読みます。誤差と、測るのにかかる時間は扱いません。
+- AD 変換 IC は、クロックの決まった瞬間の電圧を、そのまま数にします。取り込みにかかる時間と誤差は扱いません。
+- `CH217` はオンの時 70 mΩ です。抑える電流は、出力が 5 V なら決めた値、0 V ならその 60 % とし、間はまっすぐ結びます。電源が 2.2 V に届くまでは働かず、2.0 V を下回ると切れます。`CH213` は 160 mΩ で、1.3 A までに抑えます（出力が 0.95 V より低ければ 0.25 A）。どちらも、熱で止まる働き、オンになる時の遅れ、切れた後に出力を放電する働きは扱いません。
 - レギュレーターが自分で使う電流はなく、出せる電流に限りはありません。フォトカプラの LED の Vf は約 1.2 V で、切り替わりの遅れは扱いません。
 - トランスに損失はなく、2 つのコイルは完全に結び付いています。直流は伝わりません。鉄心の飽和は扱わないので、コイルの電流はどこまでも増えます。
 - MOSFET は、しきい値の少し手前（0.1 V ほど）から、わずかに電流を流し始めます。
@@ -368,6 +404,7 @@ R6  LOAD GND  10
 | 止める条件を回路で足す | [interlock.glyph](examples/interlock.glyph) | [SVG](examples/interlock.svg) |
 | 555 タイマーで点滅させる | [timer-blink.glyph](examples/timer-blink.glyph) | [SVG](examples/timer-blink.svg) |
 | 押すと、しばらく点いて消えるライト | [timer-once.glyph](examples/timer-once.glyph) | [SVG](examples/timer-once.svg) |
+| 555 で音を出し、マイコンで止める | [timer-reset.glyph](examples/timer-reset.glyph) | [SVG](examples/timer-reset.svg) |
 | フリップフロップでパルスを数える | [counter.glyph](examples/counter.glyph) | [SVG](examples/counter.svg) |
 | 光の小さな電流を電圧に変える | [photodiode.glyph](examples/photodiode.glyph) | [SVG](examples/photodiode.svg) |
 | 動く電圧を、読む間だけ止めておく | [sample-hold.glyph](examples/sample-hold.glyph) | [SVG](examples/sample-hold.svg) |
@@ -433,6 +470,11 @@ R6  LOAD GND  10
 | 5 V から 3.3 V を作る | [buck.glyph](examples/buck.glyph) | [SVG](examples/buck.svg) |
 | 絶縁した電源を作る | [flyback.glyph](examples/flyback.glyph) | [SVG](examples/flyback.svg) |
 | コンデンサーで高い電圧を作る | [charge-pump.glyph](examples/charge-pump.glyph) | [SVG](examples/charge-pump.svg) |
+| USB Type-C の CC で、もらえる電流を知る | [usb-c.glyph](examples/usb-c.glyph) | [SVG](examples/usb-c.svg) |
+| USB の差し込み口の電源を守る | [usb-port.glyph](examples/usb-port.glyph) | [SVG](examples/usb-port.svg) |
+| USB を差した瞬間の高い電圧を抑える | [usb-plug.glyph](examples/usb-plug.glyph) | [SVG](examples/usb-plug.svg) |
+| 電源を逆につないでも壊れないようにする | [reverse.glyph](examples/reverse.glyph) | [SVG](examples/reverse.svg) |
+| 高すぎる電圧から守って切り離す | [over-voltage.glyph](examples/over-voltage.glyph) | [SVG](examples/over-voltage.svg) |
 
 どの例にも、同じ名前の `.html`（ページ）があります。[examples/index.html](examples/index.html) をブラウザーで開くと、図を見ながら選べます。ページの「この図の書き方」を開くと、図の元のテキストが出ます。
 

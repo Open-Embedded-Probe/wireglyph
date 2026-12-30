@@ -59,6 +59,10 @@ export const LUX = 10, GAMMA = 0.7;
 export const LIT = 100;
 export const litAmps = (e: Valued, value: number): number => (e.amps! * value) / LIT;
 
+/** Diodes that are a switch in truth: their resistance, the most they let through, and what is left of that with their output under so many volts. */
+export const IDEALS: Record<string, { ohms: number; most: number; short: number; under: number }> = { CH213: { ohms: 0.16, most: 1.3, short: 0.25, under: 0.95 } };
+/** The most one lets through at this voltage of its output, and how that goes with it. */
+export const idealMost = (e: Valued, vo: number): [number, number] => { const { most, short, under } = IDEALS[e.chip!.form]!, up = 1 / (1 + Math.exp(-(vo - under) / 0.03)); return [short + (most - short) * up, ((most - short) * up * (1 - up)) / 0.03]; };
 /** Sensors that give a voltage for the temperature: that at 0 °C, and how much more for each °C. */
 export const SENSORS: Record<string, { at0: number; per: number }> = { MCP9700: { at0: 0.5, per: 0.01 }, MCP9701: { at0: 0.4, per: 0.0195 }, LM35: { at0: 0, per: 0.01 }, LM61: { at0: 0.6, per: 0.01 }, TMP36: { at0: 0.5, per: 0.01 } };
 export const warmVolts = (e: Valued, value: number): number => { const { at0, per } = SENSORS[e.chip!.form]!; return Math.max(0, Number((at0 + per * value).toPrecision(9))); };

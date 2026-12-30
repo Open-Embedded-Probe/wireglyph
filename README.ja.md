@@ -162,6 +162,42 @@ pin SR1.QA     QA     output
 
 かっこの中の端子は書かなくてもかまいません。`SRCLR` と `G1` は High、ほかは Low とみなします。使わない出力も省けます。`74HCT595` のように、間の文字が違っても同じ働きです。
 
+### ドライバー IC
+
+モーターやリレーを動かす IC も、型番を書けば出力まで計算します。
+
+```text
+part DR1  3.3V TB6612FNG
+pin DR1.AIN1  X1   input
+pin DR1.AIN2  X2   input
+pin DR1.PWMA  X3   input
+pin DR1.STBY  VDD  input
+pin DR1.VM    VCC  power
+pin DR1.AO1   M1   output
+pin DR1.AO2   M2   output
+```
+
+| 型番 | 働き | 入力 | 出力 | 電源 |
+|---|---|---|---|---|
+| `TB6612FNG` | モーター 2 つを両方向に回す | `AIN1` `AIN2` `PWMA` `BIN1` `BIN2` `PWMB` `STBY` | `AO1` `AO2` `BO1` `BO2` | `VM` |
+| `DRV8835` | 同じ。`MODE` を High にすると、`AIN1` が向き、`AIN2` が入り切りになる | `AIN1` `AIN2` `BIN1` `BIN2`（`MODE`） | `AOUT1` `AOUT2` `BOUT1` `BOUT2` | `VM` |
+| `TB67H450` | モーター 1 つを両方向に回す | `IN1` `IN2` | `OUT1` `OUT2` | `VM` |
+| `ULN2003` | 7 つの線を GND へ引く。出力は `open-drain` と書く | `1B`〜`7B` | `1C`〜`7C` | （`COM`） |
+
+入力は、使う出力に関わるものだけを書きます。`VM` は `power` の端子で、出力の High はここから来ます。`ULN2003` の `COM` は、コイルの電圧を逃がすダイオードの行き先です。
+
+### 電流を測る IC
+
+`INA219` は、`VIN+` と `VIN-` の間の電圧と、`VIN-` の電圧を測ります。2 つの端子は `analog` と書きます。動く図では、IC が読む値が端子の横に出ます。`SDA` は `open-drain`、`SCL` と `A0` `A1` は `input` です。通信でやり取りする中身は扱いません。
+
+```text
+part CS1  3.3V INA219
+pin CS1.VIN+  VCC   analog
+pin CS1.VIN-  LOAD  analog
+R5  VCC LOAD  0.1
+R6  LOAD GND  10
+```
+
 ### 最大定格
 
 部品の行に `max` を付けると、図に出ます。動く図では、超えた時から部品に赤い印が付き、何をどれだけ超えたかも文で出ます。`part MCU 3.3V max 3.6V 30mA` は、端子 1 本ごとの電圧と電流の最大です。流し出す電流（High の時）と引き込む電流（Low の時）で違うなら、`max High 10mA Low 20mA` と分けて書きます。
@@ -272,6 +308,8 @@ pin SR1.QA     QA     output
 - 論理ゲートは、電源の半分の電圧を境に切り替わります。`schmitt` を付けると、上がる時は 60 %、下がる時は 35 % が境目です。出力の抵抗は 50 Ω です。
 - フリップフロップの出力は、初めは Low です。実物では、電源を入れた直後の出力は決まっていません。クロックは電源の半分を超えると High です。555 タイマーは CMOS 版と同じく電源の電圧いっぱいまで動き、`DIS` は 10 Ω で引きます。どちらも出力の抵抗は 50 Ω で、遅れは扱いません。
 - ロジック IC の入力は、電源の半分を超えると High です。中に覚えているものは、初めはすべて Low です。出力の抵抗は 50 Ω で、遅れと、電源の電圧の範囲は扱いません。
+- ドライバー IC の抵抗とダイオードは、データシートの代表値です。1 つの出力は、`TB6612FNG` が 0.25 Ω、`DRV8835` が約 0.15 Ω、`TB67H450` が 0.3 Ω で、ダイオードは 1 A で 1 V です。`ULN2003` は、100 mA で約 0.9 V が残ります。過熱や過電流で止まる働きと、`TB67H450` の電流を抑える働きは扱いません。
+- `INA219` は、差を 10 µV ずつ ±320 mV まで、電圧を 4 mV ずつ 26 V まで読みます。誤差と、測るのにかかる時間は扱いません。
 - レギュレーターが自分で使う電流はなく、出せる電流に限りはありません。フォトカプラの LED の Vf は約 1.2 V で、切り替わりの遅れは扱いません。
 - トランスに損失はなく、2 つのコイルは完全に結び付いています。直流は伝わりません。鉄心の飽和は扱わないので、コイルの電流はどこまでも増えます。
 - MOSFET は、しきい値の少し手前（0.1 V ほど）から、わずかに電流を流し始めます。
@@ -356,11 +394,13 @@ pin SR1.QA     QA     output
 | 1 つの端子で 2 つを入り切り | [two-switches.glyph](examples/two-switches.glyph) | [SVG](examples/two-switches.svg) |
 | 赤外線リモコンの LED | [ir.glyph](examples/ir.glyph) | [SVG](examples/ir.svg) |
 | リレー | [relay.glyph](examples/relay.glyph) | [SVG](examples/relay.svg) |
+| リレーを IC で動かす | [relay-ic.glyph](examples/relay-ic.glyph) | [SVG](examples/relay-ic.svg) |
 | 押した後も動き続けるリレー | [relay-hold.glyph](examples/relay-hold.glyph) | [SVG](examples/relay-hold.svg) |
 | 交流のランプの明るさを変える | [triac.glyph](examples/triac.glyph) | [SVG](examples/triac.svg) |
 | 高い電圧のヒーターを IGBT で入り切りする | [igbt.glyph](examples/igbt.glyph) | [SVG](examples/igbt.svg) |
 | モーターが回り始める時の電流 | [motor-start.glyph](examples/motor-start.glyph) | [SVG](examples/motor-start.svg) |
 | モーター | [motor.glyph](examples/motor.glyph) | [SVG](examples/motor.svg) |
+| モーターを専用の IC で動かす | [motor-driver.glyph](examples/motor-driver.glyph) | [SVG](examples/motor-driver.svg) |
 | スピーカーを鳴らす | [speaker.glyph](examples/speaker.glyph) | [SVG](examples/speaker.svg) |
 | スイッチでモーターの向きを選ぶ | [select.glyph](examples/select.glyph) | [SVG](examples/select.svg) |
 | モーターの向きを変える H ブリッジ | [h-bridge.glyph](examples/h-bridge.glyph) | [SVG](examples/h-bridge.svg) |
@@ -369,6 +409,7 @@ pin SR1.QA     QA     output
 | ゲートの抵抗とダイオード | [gate-diode.glyph](examples/gate-diode.glyph) | [SVG](examples/gate-diode.svg) |
 | 電流を測る | [current-sense.glyph](examples/current-sense.glyph) | [SVG](examples/current-sense.svg) |
 | 電源側の小さな抵抗で電流を測る | [current-amp.glyph](examples/current-amp.glyph) | [SVG](examples/current-amp.svg) |
+| 電流を測る IC を I2C でつなぐ | [current-ic.glyph](examples/current-ic.glyph) | [SVG](examples/current-ic.svg) |
 | つまみで LED の電流を決める | [current-set.glyph](examples/current-set.glyph) | [SVG](examples/current-set.svg) |
 | 12 V の入り切り | [high-side.glyph](examples/high-side.glyph) | [SVG](examples/high-side.svg) |
 | 電源のスイッチ | [power-switch.glyph](examples/power-switch.glyph) | [SVG](examples/power-switch.svg) |

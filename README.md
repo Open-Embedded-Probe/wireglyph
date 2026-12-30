@@ -159,6 +159,42 @@ pin SR1.QA     QA     output
 
 The pins in brackets can be left out: `SRCLR` and `G1` then count as High, the others as Low. So can outputs that are not used. Other letters in the middle, as in `74HCT595`, make no difference.
 
+### Driver ICs
+
+With the name of an IC that drives motors or relays, its outputs are worked out too.
+
+```text
+part DR1  3.3V TB6612FNG
+pin DR1.AIN1  X1   input
+pin DR1.AIN2  X2   input
+pin DR1.PWMA  X3   input
+pin DR1.STBY  VDD  input
+pin DR1.VM    VCC  power
+pin DR1.AO1   M1   output
+pin DR1.AO2   M2   output
+```
+
+| Name | What it does | Inputs | Outputs | Supply |
+|---|---|---|---|---|
+| `TB6612FNG` | Turns two motors either way | `AIN1` `AIN2` `PWMA` `BIN1` `BIN2` `PWMB` `STBY` | `AO1` `AO2` `BO1` `BO2` | `VM` |
+| `DRV8835` | The same; with `MODE` High, `AIN1` is the direction and `AIN2` turns it on | `AIN1` `AIN2` `BIN1` `BIN2` (`MODE`) | `AOUT1` `AOUT2` `BOUT1` `BOUT2` | `VM` |
+| `TB67H450` | Turns one motor either way | `IN1` `IN2` | `OUT1` `OUT2` | `VM` |
+| `ULN2003` | Pulls seven lines to GND; its outputs are written as `open-drain` | `1B` to `7B` | `1C` to `7C` | (`COM`) |
+
+Only the inputs that the outputs in use go by are needed. `VM` is a `power` pin: the High of the outputs comes from there. `COM` of a `ULN2003` is where its diodes lead what a coil makes as it is switched off.
+
+### ICs that measure a current
+
+An `INA219` measures the voltage between `VIN+` and `VIN-`, and that of `VIN-`. Both are `analog` pins, and in a circuit that moves the values it reads stand beside them. `SDA` is `open-drain`; `SCL`, `A0` and `A1` are `input`. What is said over I2C is left out.
+
+```text
+part CS1  3.3V INA219
+pin CS1.VIN+  VCC   analog
+pin CS1.VIN-  LOAD  analog
+R5  VCC LOAD  0.1
+R6  LOAD GND  10
+```
+
 ### Maximum ratings
 
 A `max` on a part is shown in the drawing. In a circuit that moves, the part gets a red mark from the moment it goes over, and a sentence says what is over and by how much. `part MCU 3.3V max 3.6V 30mA` gives the most voltage and current for each of its pins. Where the current out of a pin (High) and into it (Low) have different limits, write `max High 10mA Low 20mA`.
@@ -269,6 +305,8 @@ Components are worked out with simple models, so expect differences from real on
 - A logic gate goes over at half its supply. With `schmitt` it does so at 60 % on the way up and at 35 % on the way down. Its output has 50 Ω.
 - The output of a flip-flop is Low at first. In a real one nothing is certain just after the supply comes on. Its clock is High over half the supply. A 555 timer goes all the way to its supply, as a CMOS one does, and pulls `DIS` down with 10 Ω. The outputs of both have 50 Ω, and their delays are left out.
 - An input of a logic IC is High over half its supply. All it remembers is Low at first. Its outputs have 50 Ω. Its delays, and what supply it can take, are left out.
+- The resistances and diodes of driver ICs are the typical ones of their datasheets. One output has 0.25 Ω in a `TB6612FNG`, about 0.15 Ω in a `DRV8835` and 0.3 Ω in a `TB67H450`, and a diode leaves 1 V at 1 A. A `ULN2003` leaves about 0.9 V at 100 mA. That they stop when they are too hot or carry too much, and that a `TB67H450` can limit its current, is left out.
+- An `INA219` reads the difference in steps of 10 µV up to ±320 mV, and the voltage in steps of 4 mV up to 26 V. Its errors, and the time it takes, are left out.
 - A regulator uses no current of its own and has no limit to what it gives. The LED in an optocoupler has a Vf of about 1.2 V, and how long an optocoupler takes to switch is left out.
 - A transformer has no losses, and its two coils are perfectly coupled. It passes no direct current. Its core does not saturate, so the current in a coil can grow without end.
 - A MOSFET begins to carry a little current just before its threshold, within about 0.1 V.
@@ -353,11 +391,13 @@ Before a picture is given out, the connections are read back from the lines as d
 | Two loads switched by one pin | [two-switches.glyph](examples/two-switches.glyph) | [SVG](examples/two-switches.en.svg) |
 | LED of a remote control | [ir.glyph](examples/ir.glyph) | [SVG](examples/ir.en.svg) |
 | Relay | [relay.glyph](examples/relay.glyph) | [SVG](examples/relay.en.svg) |
+| A relay driven by an IC | [relay-ic.glyph](examples/relay-ic.glyph) | [SVG](examples/relay-ic.en.svg) |
 | A relay that keeps itself on | [relay-hold.glyph](examples/relay-hold.glyph) | [SVG](examples/relay-hold.en.svg) |
 | Dimming a lamp on alternating current | [triac.glyph](examples/triac.glyph) | [SVG](examples/triac.en.svg) |
 | Switching a heater on a high voltage with an IGBT | [igbt.glyph](examples/igbt.glyph) | [SVG](examples/igbt.en.svg) |
 | The current of a motor as it starts | [motor-start.glyph](examples/motor-start.glyph) | [SVG](examples/motor-start.en.svg) |
 | Motor | [motor.glyph](examples/motor.glyph) | [SVG](examples/motor.en.svg) |
+| A motor driven by an IC made for it | [motor-driver.glyph](examples/motor-driver.glyph) | [SVG](examples/motor-driver.en.svg) |
 | Sounding a speaker | [speaker.glyph](examples/speaker.glyph) | [SVG](examples/speaker.en.svg) |
 | Choosing which way a motor turns | [select.glyph](examples/select.glyph) | [SVG](examples/select.en.svg) |
 | H-bridge that turns a motor either way | [h-bridge.glyph](examples/h-bridge.glyph) | [SVG](examples/h-bridge.en.svg) |
@@ -366,6 +406,7 @@ Before a picture is given out, the connections are read back from the lines as d
 | Gate resistor and diode | [gate-diode.glyph](examples/gate-diode.glyph) | [SVG](examples/gate-diode.en.svg) |
 | Measuring a current | [current-sense.glyph](examples/current-sense.glyph) | [SVG](examples/current-sense.en.svg) |
 | A current by a small resistor at the supply | [current-amp.glyph](examples/current-amp.glyph) | [SVG](examples/current-amp.en.svg) |
+| A current monitor over I2C | [current-ic.glyph](examples/current-ic.glyph) | [SVG](examples/current-ic.en.svg) |
 | Setting the current of an LED with a knob | [current-set.glyph](examples/current-set.glyph) | [SVG](examples/current-set.en.svg) |
 | Switching 12 V | [high-side.glyph](examples/high-side.glyph) | [SVG](examples/high-side.en.svg) |
 | Switching a supply | [power-switch.glyph](examples/power-switch.glyph) | [SVG](examples/power-switch.en.svg) |

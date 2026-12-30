@@ -1,0 +1,51 @@
+title モーターを専用の IC で動かす
+power VM 6
+power VDD 3.3
+MOT1  A1 A2  6V 150mA 1A 20ms
+part MCU  3.3V
+part DR1  3.3V TB6612FNG  max 15V 1.2A
+pin MCU.D7    IN1  output
+pin MCU.D8    IN2  output
+pin MCU.D9    PWM  output
+pin DR1.AIN1  IN1  input
+pin DR1.AIN2  IN2  input
+pin DR1.PWMA  PWM  input
+pin DR1.AO1   A1   output
+pin DR1.AO2   A2   output
+pin DR1.STBY  VDD  input
+pin DR1.VM    VM   power
+
+@drive
+  time 600m
+  MCU.D7 on 20m..150m 450m..600m
+  MCU.D8 on 300m..600m
+  MCU.D9 on 0..600m
+
+@show
+  wave MOT1 A1 A2
+  zoom 0..150m "正転"
+  zoom 150m..300m "手を離す"
+  zoom 300m..450m "逆転"
+  zoom 450m..600m "ブレーキ"
+  at 120m
+  measure current MOT1 max 1.2
+  note "TB6612FNG は、モーターを両方向に回す 4 つのトランジスター（H ブリッジ）と、それを正しい順に動かす回路が入った IC です。図では DR1 が左右に分かれていますが、1 つの IC です。"
+  note "AIN1 だけを High にすると AO1 から AO2 へ、AIN2 だけなら逆向きに流れて、反対に回ります。どちらも Low なら出力が離れ、モーターは惰性で回ってから止まります。どちらも High なら両端が GND につながり、モーター自身が起こす電流で早く止まります。"
+  note "PWMA を細かく入り切りすると、速さを変えられます。Low の間は、向きの指示が残っていてもブレーキです。STBY を Low にすると、すべての出力が離れます。"
+  note "モーターの電源 VM と、信号の電源は別です。3.3 V のマイコンから、VM が 6 V や 12 V のモーターを動かせます。出力には、トランジスターの抵抗の分だけ、VM より少し低い電圧が出ます。"
+  note "回り始めは、止めた時と同じ 1 A 近くが流れます。1 つの出力に流し続けられる 1.2 A に収まるモーターを選びます。回っている向きを急に逆にすると、さらに大きな電流が流れるので、一度止めてから逆にします。"
+
+@style
+  lang ja
+
+@text en
+  title Driving a motor with an IC made for it
+  zoom "forward"
+  zoom "let go"
+  zoom "reverse"
+  zoom "brake"
+  note "A TB6612FNG holds the four transistors that turn a motor either way (an H-bridge) and what drives them in the right order. DR1 is drawn on both sides, but it is one IC."
+  note "With AIN1 alone High the current goes from AO1 to AO2; with AIN2 alone the other way, and the motor turns the other way round. With both Low the outputs let go and the motor runs on until it stops. With both High both its ends are on GND and the current it makes itself stops it sooner."
+  note "Switching PWMA quickly changes the speed. While it is Low the motor is braked, whichever way it is told to turn. With STBY Low all the outputs let go."
+  note "The supply of the motor, VM, is not that of the signals: an MCU on 3.3 V can drive a motor on 6 V or 12 V. What comes out is a little under VM, by the resistance of the transistors."
+  note "As it begins to turn it takes nearly 1 A, as much as when it is held still. Choose a motor that stays within the 1.2 A one output can carry on and on. Reversing it at full speed takes even more, so let it stop first."

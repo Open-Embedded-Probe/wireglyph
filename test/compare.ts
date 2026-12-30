@@ -7,8 +7,9 @@ import { availableParallelism, tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import "../src/languages.ts";
+import { isSink, logicOf } from "../src/logic.ts";
 import { measure, valueAt } from "../src/measure.ts";
-import { drivesAt, GND, isSteady, parse, type Doc, type Element, type Wave } from "../src/parse.ts";
+import { drivesAt, GND, isSteady, parse, type Doc, type Element, type Pin, type Wave } from "../src/parse.ts";
 import { cornersOf, litAmps, ohmsAt, waveAt } from "../src/value.ts";
 import { changes, contacts, endOf, MODEL, pinId, simulate, vddOf, type Run } from "../src/sim.ts";
 
@@ -93,7 +94,7 @@ function netlist(doc: Doc, values: Map<string, number>, out: Set<string>, gently
       case "LOAD": lines.push(`R${k} ${a} ${q} ${e.volts! / v!}`); break;
       case "L": lines.push(`L${k} ${a} b${k} ${v}`, `R${k} b${k} ${q} ${e.ohms || 1e-6}`); break;
       case "SW": if (e.by) { const { model, sense } = relay(e, k); lines.push(`Bc${k} by${k} 0 V=${sense}`, `S${k} ${a} ${q} by${k} 0 SW${k}`); models.push(model); break; }
-        lines.push(`Vc${k} c${k} 0 ${source(e.ref, 1)}`, `S${k} ${a} ${q} c${k} 0 SW${k}`); models.push(`.model SW${k} SW(VT=0.5 VH=0 RON=${MODEL.switchOhms} ROFF=1e12)`); break;
+        lines.push(`Vc${k} c${k} 0 ${source(e.ref, 1)}`, `S${k} ${a} ${q} c${k} 0 SW${k}`); models.push(`.model SW${k} SW(VT=0.5 VH=0 RON=${e.ohms ?? MODEL.switchOhms} ROFF=1e12)`); break;
       case "NTC": case "LDR": lines.push(`R${k} ${a} ${q} ${ohmsAt(e, v!)}`); break;
       case "F": lines.push(`R${k} ${a} ${q} ${MODEL.fuseVolts / e.value!}`); break;
       case "V": case "I": {
@@ -160,12 +161,29 @@ function apart(own: Run, a: number[], other: Run, b: number[], floor: number): n
   return worst;
 }
 
-/** The logic ICs in it taken for pins that go as they went in the own run: what is compared is all around them. */
-function driven(doc: Doc, values: Map<string, number>, out: Set<string>): Doc {
-  const pins = doc.pins.filter((p) => p.kind === "output" && doc.parts.get(p.part)?.logic).map(pinId);
+/** The logic ICs in a circuit taken for pins that go as they went in the own run, and the outputs of drivers for switches and diodes: what is compared is all around them. */
+function driven(source: string, values: Map<string, number>, out: Set<string>): Doc {
+  const doc = parse(source), logic = (p: Pin) => logicOf(doc.parts.get(p.part)?.type), pins = doc.pins.filter((p) => p.kind !== "power" && logic(p) && (p.kind !== "input" || logic(p)!.power)), end = endOf(doc) * 2;
   if (!pins.length) return doc;
-  const run = simulate(doc, values, out), as = (all: Run["drives"]) => pins.map((target) => { const e = all.get(target)!; return { target, on: e.flatMap(([t, on], k): [number, number][] => (on ? [[t, e[k + 1]?.[0] ?? run.end * 2]] : [])), bounce: false, line: 0 }; }).filter((d) => d.on.length);
-  return { ...doc, time: endOf(doc), parts: new Map([...doc.parts].map(([n, { logic, ...p }]) => [n, p])), drives: [...doc.drives, ...as(run.drives)], frees: [...doc.frees, ...as(run.frees)] };
+  const run = simulate(doc, values, out), spans = (e: [number, boolean][], is = true): [number, number][] => (e[0]?.[0] === 0 ? e : [[0, false] as [number, boolean], ...e]).flatMap(([t, on], k, all): [number, number][] => (on === is ? [[t, all[k + 1]?.[0] ?? end]] : [])).filter(([a, b]) => b > a);
+  const lines: string[] = [], drives: Doc["drives"] = [], frees: Doc["drives"] = [], drive = (to: Doc["drives"], target: string, on: [number, number][]) => { if (on.length) to.push({ target, on, bounce: false, line: 0 }); };
+  const ohms = new Map<string, number>(), sw = (n: number, a: string, b: string, r: number) => { ohms.set(`SW${n}`, r); return `SW${n} ${a} ${b}`; }; // how much a switch has is not for the text to say
+  pins.forEach((p, k) => {
+    const n = 8000 + 10 * k, id = pinId(p), power = logic(p)!.power, from = power && doc.pins.find((q) => q.part === p.part && q.name === power.from)?.net, ons = run.drives.get(id) ?? [], off = run.frees.get(id) ?? [];
+    if (!power) { drive(drives, id, spans(ons)); drive(frees, id, spans(off)); return; }
+    if (isSink(power)) {
+      if (p.kind === "input") { lines.push(`R${n} ${p.net} Y${n} ${power.input.ohms}`, `LED${n} Y${n} GND ${power.input.volts}V 1mA`); return; }
+      lines.push(sw(n, p.net, `Y${n}`, power.ohms), `LED${n} Y${n} GND ${power.left}V 100mA`, ...(from ? [`LED${n + 1} ${p.net} ${from} ${power.drop}V ${power.amps}A`] : []));
+      drive(drives, `SW${n}`, spans(ons)); return;
+    }
+    if (p.kind === "input") return;
+    lines.push(sw(n, from!, p.net, power.ohms), sw(n + 1, p.net, GND, power.ohms), `LED${n} ${p.net} ${from} ${power.drop}V ${power.amps}A`, `LED${n + 1} GND ${p.net} ${power.drop}V ${power.amps}A`);
+    const high = spans(ons), free = spans(off), cuts = [...new Set([0, end, ...high.flat(), ...free.flat()])].sort((a, b) => a - b), within = (all: [number, number][], t: number) => all.some(([a, b]) => t >= a && t < b);
+    drive(drives, `SW${n}`, high); drive(drives, `SW${n + 1}`, cuts.slice(1).flatMap((b, k): [number, number][] => { const a = cuts[k]!, mid = (a + b) / 2; return within(high, mid) || within(free, mid) ? [] : [[a, b]]; }));
+  });
+  const whole = parse(`${lines.join("\n")}\n${source}`), gone = (p: Pin) => !!logic(p)?.power;
+  for (const e of whole.elements) e.ohms = ohms.get(e.ref) ?? e.ohms;
+  return { ...whole, time: endOf(doc), parts: new Map([...whole.parts].map(([n, { type, ...p }]) => [n, p])), pins: whole.pins.filter((p) => !gone(p)), drives: [...whole.drives, ...drives], frees: [...whole.frees, ...frees] };
 }
 type Case = { name: string; source: string; values: Map<string, number>; out: Set<string> };
 const folder = mkdtempSync(join(tmpdir(), "wireglyph-")), run = promisify(execFile);
@@ -173,11 +191,11 @@ const folder = mkdtempSync(join(tmpdir(), "wireglyph-")), run = promisify(execFi
 const PICOFARADS = [0, 100, 10, 1000, 0, 0], GENTLY = 4; // and the last time with 1 pF on every node, in ngspice alone
 async function compare({ name, source, values, out }: Case, k: number, attempt = 0): Promise<string> {
   const pf = PICOFARADS[attempt]!, gently = attempt >= GENTLY;
-  const bare = driven(parse(source), values, out), nets = [...new Set(bare.elements.flatMap((e) => e.nets))].filter((n) => n !== GND && !bare.power.has(n));
-  const doc = pf ? driven(parse(`${nets.map((n, i) => `C${9000 + i} ${n} GND ${pf}p`).join("\n")}\n${source}`), values, out) : bare, file = join(folder, `${k}`);
+  const bare = driven(source, values, out), nets = [...new Set(bare.elements.flatMap((e) => e.nets))].filter((n) => n !== GND && !bare.power.has(n));
+  const text = pf ? `${nets.map((n, i) => `C${9000 + i} ${n} GND ${pf}p`).join("\n")}\n${source}` : source, doc = pf ? driven(text, values, out) : bare, file = join(folder, `${k}`);
   const { lines, asked } = netlist(doc, values, out, gently, attempt > GENTLY), next = () => (attempt + 1 === PICOFARADS.length ? `${name.padEnd(26)} ngspice did not get to the end` : compare({ name, source, values, out }, k, attempt + 1));
   let own: Run;
-  try { own = simulate(doc, values, out); } catch (e) { if (!pf) throw e; return next(); } // a coil rings on and on with what was put on its nets
+  try { own = simulate(parse(text), values, out); } catch (e) { if (!pf) throw e; return next(); } // a coil rings on and on with what was put on its nets
   if (gently && Math.max(...[...own.v.values()].map((y) => greatest(y))) > MODEL.breaks / 2) return `${name.padEnd(26)} ngspice did not get to the end`;
   // a timer that goes round by itself is High as it begins, with all capacitors empty
   if (doc.elements.some((e) => e.kind === "TMR" && own.v.get(e.nets[0])![0]! > vddOf(doc) / 2)) lines.push(`${lines.pop()!} uic`);
@@ -188,7 +206,7 @@ async function compare({ name, source, values, out }: Case, k: number, attempt =
     .then(() => readFileSync(`${file}.dat`, "utf8").trim().split("\n").map((l) => l.trim().split(/\s+/).map(Number))).catch((e: NodeJS.ErrnoException) => { if (e.code === "ENOENT" && e.path === "ngspice") throw new Error("ngspice is not there"); return []; });
   if (!((rows.at(-1)?.[0] ?? 0) > own.end * 0.999)) return next();
   const other: Run = { ...own, t: rows.map((r) => r[0]!), v: new Map(), i: new Map() };
-  asked.forEach(([n, , isNet], j) => (isNet ? other.v : other.i).set(n, rows.map((r) => r[j + 1]!)));
+  asked.forEach(([n, , isNet], j) => (isNet ? own.v : own.i).has(n) && (isNet ? other.v : other.i).set(n, rows.map((r) => r[j + 1]!)));
   const flows = [...other.i].filter(([n]) => !n.startsWith("C")), most = greatest(flows.map(([, y]) => greatest(y)), 1e-6); // less than a microamp is none
   const volts = Math.max(0, ...[...other.v].map(([n, y]) => apart(own, own.v.get(n)!, other, y, 0.1))), amps = Math.max(0, ...flows.map(([n, y]) => apart(own, own.i.get(n)!, other, y, most * 0.01)));
   if (process.env.EACH) console.log(name, [...other.v].map(([n, y]) => `${n} ${(apart(own, own.v.get(n)!, other, y, 0.1) * 100).toFixed(1)}%`).join(", "), flows.map(([n, y]) => `${n} ${(apart(own, own.i.get(n)!, other, y, most * 0.01) * 100).toFixed(1)}% of ${greatest(y).toPrecision(3)}`).join(", "));

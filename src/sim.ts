@@ -1,6 +1,6 @@
 import { drivesAt, endOf, endsOf, GND, IGBT_KNEE, isSteady, isTransistor, isSwung, type Diagnostic, type Doc, type Element, type Pin } from "./parse.ts";
 import { isChip, isPaired } from "./blocks.ts";
-import { logicOf, type Level, type Logic } from "./logic.ts";
+import { isSink, logicOf, type Level, type Logic } from "./logic.ts";
 import { cornersOf, litAmps, ohmsAt, scaleOf, showValue, waveAt, waveOf } from "./value.ts";
 import { valueAt } from "./measure.ts";
 export { endOf, isSteady };
@@ -91,6 +91,9 @@ export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map
   const wound = doc.elements.filter((e) => e.kind === "L" && e.ohms && !isGone(e));
   for (const e of wound) all.splice(n + wound.indexOf(e), 0, `${e.ref}/wire`); // between a coil and the resistance of its wire
   n += wound.length;
+  // the outputs of drivers that pull through a junction, and their inputs, have a net of their own before it
+  const sinks = doc.pins.flatMap((p) => { const power = logicOf(doc.parts.get(p.part)?.type)?.power; return power && isSink(power) && p.kind !== "power" ? [{ p, power }] : []; });
+  for (const { p } of sinks) all.splice(n++, 0, `${pinId(p)}/in`);
   // the contacts that a coil or a voltage moves
   const relays = new Map(doc.elements.flatMap((e) => (e.by && !isGone(e) ? [[e.ref, { ...e.by, on: false }] as [string, NonNullable<Element["by"]> & { on: boolean }]] : [])));
   for (const e of doc.elements) if (relays.has(e.ref)) { drives.set(e.ref, []); if (e.form === "spdt") drives.set(`${e.ref}/near`, [[0, true]]); }
@@ -149,7 +152,7 @@ export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map
   }
   // a logic IC: the levels of its inputs as they were last, what it remembers, and what its outputs are
   type Inside = { logic: Logic; pins: Map<string, Pin>; volts: number; at: Map<string, boolean>; held: boolean[]; outs?: Level[] };
-  const insides = [...doc.parts].flatMap(([name, part]): Inside[] => { const logic = logicOf(part.logic); return logic ? [{ logic, pins: new Map(doc.pins.filter((p) => p.part === name).map((p) => [p.name, p])), volts: part.volts ?? vdd, at: new Map(), held: Array<boolean>(logic.bits).fill(false) }] : []; });
+  const insides = [...doc.parts].flatMap(([name, part]): Inside[] => { const logic = logicOf(part.type); return logic ? [{ logic, pins: new Map(doc.pins.filter((p) => p.part === name).map((p) => [p.name, p])), volts: part.volts ?? vdd, at: new Map(), held: Array<boolean>(logic.bits).fill(false) }] : []; });
   const levels = new Map(insides.flatMap((q) => q.logic.outputs.flatMap((name, k) => { const p = q.pins.get(name); return p ? [[pinId(p), (): Level => q.outs?.[k] ?? null] as const] : []; })));
   for (const id of levels.keys()) { drives.set(id, []); frees.set(id, []); }
   // a potentiometer: two resistors, neither ever quite nothing
@@ -239,10 +242,20 @@ export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map
     if (p.kind !== "output" && p.kind !== "open-drain") continue;
     const g = 1 / (p.ohms ?? MODEL.pinOhms), c = drives.get(pinId(p)), f = frees.get(pinId(p));
     const level = levels.get(pinId(p)), high = p.volts ?? vdd;
+    const power = level && logicOf(doc.parts.get(p.part)?.type)?.power;
+    if (power) {
+      const id = pinId(p), to = node(p.net), ground = node(GND), from = doc.pins.find((q) => q.part === p.part && q.name === power.from), drop = { is: power.amps / Math.exp(power.drop / (2 * VT)), nvt: 2 * VT };
+      if (isSink(power)) {
+        const inner = node(`${id}/in`);
+        branches.push({ id, a: inner, b: to, g: () => (level() ? 1 / power.ohms : 0) }, { id: `${id}/j`, a: inner, b: ground, is: 0.1 / Math.exp(power.left / (2 * VT)), nvt: 2 * VT }, { id: `${id}/o`, a: to, b: ground, is: 0.01 / Math.exp(power.breaks / 0.1), nvt: 0.1 }, ...(from ? [{ id: `${id}/u`, a: to, b: node(from.net), ...drop }] : []));
+      } else branches.push({ id, a: ground, b: to, g: () => (level() === false ? 1 / power.ohms : 0) }, { id: `${id}/h`, a: node(from!.net), b: to, g: () => (level() ? 1 / power.ohms : 0) }, { id: `${id}/u`, a: to, b: node(from!.net), ...drop }, { id: `${id}/l`, a: ground, b: to, ...drop });
+      continue;
+    }
     if (level) { branches.push({ id: pinId(p), a: node(GND), b: node(p.net), g: () => (level() === null ? 0 : g), volts: () => (level() ? -high : 0) }); continue; }
     if (p.kind === "output") highs.set(pinId(p), high);
     branches.push({ id: pinId(p), a: node(GND), b: node(p.net), g: p.kind === "output" ? (t) => (isOn(f, t) ? 0 : g) : (t) => (isOn(c, t) ? g : 0) });
   }
+  for (const { p, power } of sinks) if (p.kind === "input") branches.push({ id: pinId(p), a: node(`${pinId(p)}/in`), b: node(p.net), g: () => 1 / power.input.ohms }, { id: `${pinId(p)}/j`, a: node(`${pinId(p)}/in`), b: node(GND), is: 1e-3 / Math.exp(power.input.volts / (2 * VT)), nvt: 2 * VT });
   /** A motor over a step: the resistance it shows, and the voltage behind it. */
   const back = ({ l, motor }: Branch, s: State, h: number, k: number): [number, number] => {
     const { wire, c, load } = motor!, beside = 1 / (c / h + 1 / load);
@@ -416,6 +429,7 @@ export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map
       run.i.get(`${ref}/B`)!.push(last("g") - (q.both ? last("h") : 0));
     }
     for (const { ref } of zeners) { const all = run.i.get(ref)!; all[all.length - 1]! -= run.i.get(`${ref}/z`)!.at(-1)!; }
+    for (const id of levels.keys()) for (const [part, way] of [["h", 1], ["l", 1], ["u", -1], ["o", -1]] as const) { const more = run.i.get(`${id}/${part}`), all = run.i.get(id)!; if (more) all[all.length - 1]! += way * more.at(-1)!; } // all that goes through the output of a driver
     for (const { ref } of lit_) { const all = run.i.get(ref)!; all[all.length - 1]! += run.i.get(`${ref}/lit`)!.at(-1)!; }
     for (const { ref, kind } of doc.elements) if (kind === "PT" && !out.has(ref)) { const all = run.i.get(ref)!; all[all.length - 1]! *= -1; }
     for (const { ref } of beads) { const all = run.i.get(ref)!; all[all.length - 1]! += run.i.get(`${ref}/r`)!.at(-1)!; }
@@ -468,9 +482,9 @@ export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map
     ...insides.flatMap((q) => {
       const [low, up] = MODEL.clock as [number, number], now = new Map(q.logic.inputs.map((name): [string, boolean] => {
         const p = q.pins.get(name);
-        if (!p) return [name, q.logic.idle[name]!];
-        const k = node(p.net), v = k < n ? s.x[k]! : known(p.net, t)!;
-        return [name, v / q.volts > (q.at.get(name) ? low : up)];
+        if (!p) return [name, q.logic.idle[name] ?? false];
+        const k = node(p.net), v = k < n ? s.x[k]! : known(p.net, t)!, [less, more] = q.logic.levels ?? [low * q.volts, up * q.volts];
+        return [name, v > (q.at.get(name) ? less : more)];
       }));
       if (q.outs && [...now].every(([name, v]) => q.at.get(name) === v)) return [];
       const at = (name: string) => now.get(name)!, held = q.logic.next?.(q.held, at, (name) => awake && at(name) && !q.at.get(name)) ?? q.held, outs = q.logic.outputs.map((_, k) => q.logic.out(held, at, k));
@@ -593,7 +607,7 @@ export function floating(doc: Doc, on: ReadonlySet<Element> = new Set()): string
 /** Outputs on one net of which one is High while another is Low, and the first time they are. */
 export function fights(doc: Doc): { a: Pin; b: Pin; t: number }[] {
   const of = (all: Doc["drives"], p: Pin) => { const d = all.find((d) => d.target === pinId(p)); return d && changes(d); };
-  const outs = doc.pins.filter((p) => p.kind === "output" && !logicOf(doc.parts.get(p.part)?.logic)).map((p) => ({ p, on: of(doc.drives, p), free: of(doc.frees, p) }));
+  const outs = doc.pins.filter((p) => p.kind === "output" && !logicOf(doc.parts.get(p.part)?.type)).map((p) => ({ p, on: of(doc.drives, p), free: of(doc.frees, p) }));
   return outs.flatMap((a, k) => outs.slice(k + 1).filter((b) => b.p.net === a.p.net).flatMap((b) => {
     const t = [0, ...[a.on, a.free, b.on, b.free].flatMap((c) => c?.map((e) => e[0]) ?? [])].sort((x, y) => x - y).find((t) => t < endOf(doc) && !isOn(a.free, t) && !isOn(b.free, t) && isOn(a.on, t) !== isOn(b.on, t));
     return t === undefined ? [] : [{ a: a.p, b: b.p, t }];

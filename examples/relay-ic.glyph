@@ -1,0 +1,47 @@
+title リレーを IC で動かす
+power VCC 5
+L1    VCC C1   100m 125  "リレーのコイル"
+LOAD1 VCC C2   100mA 5V  "ランプなど"
+part MCU  3.3V
+part DR1  ULN2003  max 50V 500mA
+pin MCU.D5   IN1  output
+pin MCU.D6   IN2  output
+pin DR1.1B   IN1  input
+pin DR1.2B   IN2  input
+pin DR1.1C   C1   open-drain
+pin DR1.2C   C2   open-drain
+pin DR1.COM  VCC  power
+
+@drive
+  time 40m
+  MCU.D5 on 5m..25m
+  MCU.D6 on 15m..35m
+
+@show
+  slider L1 10m..1
+  wave C1 L1 C2
+  zoom 4m..13m "リレーを入れた所"
+  zoom 24.5m..30m "リレーを切った所"
+  at 20m
+  measure current L1 min 30m
+  measure high C1 max 50
+  note "ULN2003 は、GND へ引くトランジスターが 7 つ入った IC です。1B を High にすると 1C が GND へ引かれ、コイルに電流が流れます。1 つずつトランジスターと抵抗とダイオードを並べる代わりに、これ 1 つで足ります。"
+  note "ベースの抵抗も中に入っているので、マイコンの端子をそのままつなげます。端子から出る電流は 0.7 mA ほどです。"
+  note "オンにしても 1C は 0 V にならず、0.8 V から 1 V ほど残ります。大きな電流を動かすために、中でトランジスターを 2 つ重ねているからです。5 V のリレーのコイルに届くのは 4.2 V ほどなので、リレーが動く電圧（5 V 用なら 3.75 V ほど）より高いことを確かめます。"
+  note "COM は、コイルの電源につなぎます。コイルを切った時に起きる電圧を、中のダイオードがそこへ逃がします。つなぎ忘れると、1C の電圧が 50 V を超え、IC が壊れることがあります。"
+  note "COM は 7 つに共通です。12 V と 5 V の負荷を混ぜる時は、いちばん高い 12 V につなぎます。5 V につなぐと、12 V の側から 5 V へ、オフの時も電流が流れ込みます。"
+
+@style
+  lang ja
+
+@text en
+  title Driving a relay with an IC
+  L1 "coil of the relay"
+  LOAD1 "a lamp, say"
+  zoom "relay switched on"
+  zoom "relay switched off"
+  note "A ULN2003 holds seven transistors that pull to GND. With 1B High, 1C is pulled to GND and a current flows in the coil. It takes the place of a transistor, a resistor and a diode for each."
+  note "The base resistors are inside, so a pin of the MCU can be joined directly. About 0.7 mA comes out of it."
+  note "Even when it is on, 1C does not come to 0 V: about 0.8 V to 1 V is left, as inside two transistors work one after the other to move a large current. The coil of a 5 V relay gets about 4.2 V. Check that this is more than the relay needs to move, about 3.75 V for one of 5 V."
+  note "COM goes to the supply of the coil. The diodes inside lead there what the coil makes as it is switched off. If it is left out, the voltage of 1C goes over 50 V, which may destroy the IC."
+  note "There is one COM for all seven. With loads on 12 V and on 5 V, join it to the highest, 12 V. On 5 V, a current would flow from the 12 V side into the 5 V supply even while all is off."

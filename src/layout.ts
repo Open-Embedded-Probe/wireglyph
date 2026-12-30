@@ -317,8 +317,10 @@ function placeWith(doc: Doc, diagnostics: Diagnostic[], live: boolean, cuts: Cut
     return Math.min(hi, Math.max(lo, value));
   };
   const box = (id: string, pins: { pin: Pin; y: number; via?: { x: number; y: number } }[], edge: number, dir: 1 | -1): Box => {
-    const inner = (p: Pin) => (p.kind === "power" ? 20 + textWidth(p.name, "pin") : p.kind === "open-drain" ? 77 : p.bits ? 92 + (live ? 12 + textWidth(String(2 ** p.bits - 1), "state") : 0) : 84 + (live && p.note ? 40 : 0)), part = pins[0]!.pin.part;
-    const about = doc.parts.get(part), supply = [about?.logic ?? "", about?.volts ? showValue(about.volts, "V") : ""].filter(Boolean).join(" "), rated = about && showLimits(about.max) ? L("ratedPins", showLimits(about.max)) : "";
+    /** The longest it shows. */
+    const number = (p: Pin) => (p.reads ? (p.reads.from === undefined ? "88.888 V" : "-888.88 mV") : String(2 ** (p.bits ?? 1) - 1));
+    const inner = (p: Pin) => (p.kind === "power" ? 20 + textWidth(p.name, "pin") : p.kind === "open-drain" ? 77 : p.kind === "analog" ? 92 + (live ? 12 + textWidth(number(p), "state") : 0) : 84 + (live && p.note ? 40 : 0)), part = pins[0]!.pin.part;
+    const about = doc.parts.get(part), supply = [about?.type ?? "", about?.volts ? showValue(about.volts, "V") : ""].filter(Boolean).join(" "), rated = about && showLimits(about.max) ? L("ratedPins", showLimits(about.max)) : "";
     const width = Math.max(170, textWidth(part, "id") + (supply ? 6 + textWidth(supply, "v") : 0) + 60, textWidth(rated, "n") + 50, ...pins.map(({ pin: p }) => inner(p) + textWidth(p.note, "n") + 30));
     const inward = dir < 0 ? "end" : "start", outward = dir < 0 ? "start" : "end", top = pins[0]!.y - PAD, end = pins.at(-1)!;
     const labels: Label[] = [{ cls: "id", x: edge + dir * 14, y: top + 25, text: part, anchor: inward, ...(supply && { after: { cls: "v", text: supply } }) }];
@@ -329,7 +331,7 @@ function placeWith(doc: Doc, diagnostics: Diagnostic[], live: boolean, cuts: Cut
       if (p.note) labels.push({ cls: "n", x: edge + dir * (width - 16), y: y + (od ? 33 : up), text: p.note, anchor: outward });
       const states: Label[] = !live || p.kind === "power" ? [] : od
         ? [{ cls: "state", x: edge + dir * (width - 16), y: y + 61, text: "Low", anchor: outward }, { cls: "state", x: edge + dir * 40, y: y + 47, text: longest(L("on"), L("off")), anchor: outward }]
-        : [{ cls: "state", x: edge + dir * (p.bits ? 100 : 92), y: y - 9, text: p.bits ? String(2 ** p.bits - 1) : "High", anchor: inward }];
+        : [{ cls: "state", x: edge + dir * (p.kind === "analog" ? 100 : 92), y: y - 9, text: p.kind === "analog" ? number(p) : "High", anchor: inward }];
       return { pin: p, y, states, ...(via && { via }) };
     });
     return { id, part, pins: placed, edge, dir, width, top, bottom: end.y + (end.pin.kind === "open-drain" ? 120 : PAD), labels };
@@ -1340,14 +1342,22 @@ function rowsOf(doc: Doc, nets: string[], series: Element[], uppers: Upper[], hi
     ...grid.down.map((net, column): Row => { const right = pinOn(net); return { steps: [{ net }], grid: { grid, column }, ...(right && { right }) }; }).reverse(),
   );
   for (const r of unders) sorted.splice(sorted.findIndex((s) => holds(s, r.of!.left)) + 1, 0, r);
-  // tied pins come after the others of their part, those of a part on the left beside those of one on the right
+  // tied pins come after the others of their part, those of a part on the left beside those of one on the right; one that is named before another of its part is over that, where nothing keeps rows together there
   const after = new Map<number, { left: Pin[]; right: Pin[] }>();
   for (const part of parts) {
     const own = tied.filter((p) => p.part === part), first = sides.get(part)!;
     if (!own.length || sorted.some((r) => r.outer?.some((p) => p.part === part))) continue;
+    const rest = own.filter((p) => {
+      const next = doc.pins.find((q) => q.part === part && q.line > p.line && !own.includes(q)), k = next ? sorted.findIndex((r) => r.left === next || r.right === next) : -1, r = sorted[k];
+      if (!r || r.off || r.of || r.from || r.upper || r.grid || r.mate) return true;
+      if (!after.has(k - 1)) after.set(k - 1, { left: [], right: [] });
+      after.get(k - 1)![r.left === next ? "left" : "right"].push(p);
+      return false;
+    });
+    if (!rest.length) continue;
     const at = (s: "left" | "right") => sorted.findLastIndex((r) => r[s]?.part === part), s = at(first) >= 0 || at(other(first)) < 0 ? first : other(first), k = at(s) < 0 ? sorted.length - 1 : at(s);
     if (!after.has(k)) after.set(k, { left: [], right: [] });
-    after.get(k)![s].push(...own);
+    after.get(k)![s].push(...rest);
   }
   const pairs = (k: number): Row[] => { const { left, right } = after.get(k) ?? { left: [], right: [] }; return Array.from({ length: Math.max(left.length, right.length) }, (_, i) => ({ steps: [], tied: true, ...(left[i] && { left: left[i] }), ...(right[i] && { right: right[i] }) })); };
   return [...pairs(-1), ...sorted.flatMap((r, k) => [r, ...pairs(k)])];

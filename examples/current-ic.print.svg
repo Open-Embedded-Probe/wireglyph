@@ -1,0 +1,154 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="719" height="1254" viewBox="0 0 719 1254" role="img" lang="ja">
+<title>電流を測る IC を I2C でつなぐ</title>
+<desc>R1 100 mΩ シャント抵抗 / 最大 2 W: VBAT - LOW; LOAD1 1 A (12 V) モーターなど: LOW - GND; R2 4.7 kΩ: VDD - SDA; R3 4.7 kΩ: VDD - SCL; MCU.SDA (open-drain): SDA; MCU.SCL (open-drain): SCL; CS1.SDA (open-drain): SDA; CS1.SCL (input): SCL; CS1.VIN+ (analog): VBAT; CS1.VIN- (analog): LOW</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.flow,.grid,.trace,.ghost,.dig,.now{fill:none;stroke-linejoin:round}.flow{stroke-width:4.5;stroke-linecap:round;opacity:.55}.amp,.state,.lane{font-size:13px;font-weight:650}.gate.on{stroke-width:3.4}.burst{fill-opacity:.3;stroke-width:2;stroke-linejoin:round}.warn{font-weight:650}.off{opacity:.38}.gone{opacity:.22}.tick{font-size:12px}.said{paint-order:stroke;stroke-width:4;stroke-linejoin:round}.band{opacity:.13}.trace{stroke-width:2.4}.ghost{stroke-width:1.4;stroke-dasharray:5 4}.dig{stroke-width:2.2}.span{opacity:.1}.tab{opacity:.18}.named{font-size:12.5px;font-weight:650}.whole,.seen{fill-opacity:.16;stroke-width:1.2}.whole{fill:none}.now{stroke-width:1.4}.bg{fill:#ffffff}.w{stroke:#000000}.dot,.net{fill:#000000}.port{fill:#ffffff;stroke:#000000;stroke-width:1.75}.s{stroke:#000000}.si,.id{fill:#000000}.a,.env{stroke:#444444}.load{fill:#f4f4f4}.v,.n,.pin{fill:#444444}.g0{stop-color:#f4f4f4}.g1{stop-color:#444444}.flow,.now{stroke:#000000}.head,.amp,.nowdot{fill:#000000}.bad,.warn{fill:#000000}.burst{fill:#000000;stroke:#000000}.said{stroke:#ffffff}.gate,.dig{stroke:#000000}.state,.lane.g{fill:#000000}.lane.t{fill:#000000}.trace{stroke:#000000}.span,.tab,.named,.seen{fill:#000000}.seen{stroke:#000000}.whole{stroke:#cccccc}.ghost{stroke:#444444}.grid{stroke:#cccccc}.band,.tick{fill:#444444}.w{stroke-width:1.3}.s{stroke-width:2.2}.net{font-style:italic}.burst{fill-opacity:.12}.flow{stroke:#bdbdbd;stroke-width:9;opacity:1}.now{stroke-dasharray:2 3}.trace{stroke-width:2}.dig{stroke-width:1.6}</style>
+<rect class="bg" x="0" y="0" width="719" height="1254"/>
+<g transform="translate(198 0)">
+<linearGradient id="MCU-fill" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="MCU-line" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M-170 110H-8A8 8 0 0 1 0 118V472A8 8 0 0 1 -8 480H-170" fill="url(#MCU-fill)" stroke="url(#MCU-line)" stroke-width="1.5"/>
+<linearGradient id="CS1-fill" gradientUnits="userSpaceOnUse" x1="492.83" y1="0" x2="402.83" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="CS1-line" gradientUnits="userSpaceOnUse" x1="492.83" y1="0" x2="402.83" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M492.83 110H208A8 8 0 0 0 200 118V712A8 8 0 0 0 208 720H492.83" fill="url(#CS1-fill)" stroke="url(#CS1-line)" stroke-width="1.5"/>
+<path class="flow" d="M0 520V650"/>
+<path class="flow" d="M0 650V740"/>
+<path class="head" d="M7 534L-7 534L0 545Z"/>
+<path class="head" d="M7 724L-7 724L0 735Z"/>
+<g id="MCU"><title>MCU</title>
+  <g id="MCU.SDA"><title>MCU.SDA</title>
+  <path class="w" d="M0 180H-50V206M-50 238V270"/>
+  <path class="s off" d="M-50 206H-69M-50 238H-69M-69 200V244M-77 204V240"/>
+  <path class="si off" d="M-53 238L-62 233.5V242.5Z"/>
+  <path class="a gate" d="M-77 222H-154"/>
+  <path class="s off" d="M-61 270H-39M-57 275H-43M-53 280H-47"/>
+</g>
+  <g id="MCU.SCL"><title>MCU.SCL</title>
+  <path class="w" d="M0 360H-50V386M-50 418V450"/>
+  <path class="s off" d="M-50 386H-69M-50 418H-69M-69 380V424M-77 384V420"/>
+  <path class="si off" d="M-53 418L-62 413.5V422.5Z"/>
+  <path class="a gate" d="M-77 402H-154"/>
+  <path class="s off" d="M-61 450H-39M-57 455H-43M-53 460H-47"/>
+</g>
+  <text x="-14" y="135" text-anchor="end"><tspan class="id">MCU</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+  <text class="pin" x="-10" y="171" text-anchor="end">SDA</text>
+  <text class="pin" x="-10" y="351" text-anchor="end">SCL</text>
+</g>
+<g id="CS1"><title>CS1</title>
+  <g id="CS1.SDA"><title>CS1.SDA</title>
+  <path class="w" d="M200 180H250V206M250 238V270"/>
+  <path class="s off" d="M250 206H269M250 238H269M269 200V244M277 204V240"/>
+  <path class="si off" d="M253 238L262 233.5V242.5Z"/>
+  <path class="a gate" d="M277 222H476.83"/>
+  <path class="s off" d="M239 270H261M243 275H257M247 280H253"/>
+</g>
+  <g id="CS1.SCL"><title>CS1.SCL</title>
+  <path class="w" d="M200 360H258"/>
+  <path class="s" d="M258 345V375L284 360Z"/>
+  <path class="a" d="M284 360H458.83"/>
+</g>
+  <g id="CS1.VIN+"><title>CS1.VIN+</title>
+  <path class="w" d="M258 440H200"/>
+  <path class="s" d="M258 440L268 427H292V453H268Z"/>
+  <path class="a" d="M292 440H458.83"/>
+  <text class="n" x="278" y="444.5" text-anchor="middle">AD</text>
+</g>
+  <g id="CS1.VIN-"><title>CS1.VIN-</title>
+  <path class="w" d="M258 650H200"/>
+  <path class="s" d="M258 650L268 637H292V663H268Z"/>
+  <path class="a" d="M292 650H458.83"/>
+  <text class="n" x="278" y="654.5" text-anchor="middle">AD</text>
+</g>
+  <text x="214" y="135" text-anchor="start"><tspan class="id">CS1</tspan><tspan class="v" dx="6">INA219 3.3 V</tspan></text>
+  <text class="pin" x="210" y="171" text-anchor="start">SDA</text>
+  <text class="pin" x="210" y="351" text-anchor="start">SCL</text>
+  <text class="pin" x="210" y="431" text-anchor="start">VIN+</text>
+  <text class="n" x="476.83" y="431" text-anchor="end">R1 の両端の差</text>
+  <text class="pin" x="210" y="641" text-anchor="start">VIN-</text>
+  <text class="n" x="476.83" y="641" text-anchor="end">負荷の電圧</text>
+</g>
+<g id="net-VDD"><title>VDD</title>
+  <path class="w" d="M100 50V85"/>
+  <path class="w" d="M100 230V265"/>
+</g>
+<g id="net-SDA"><title>SDA</title>
+  <path class="w" d="M0 180H200"/>
+  <path class="w" d="M100 145V180"/>
+</g>
+<g id="net-SCL"><title>SCL</title>
+  <path class="w" d="M0 360H200"/>
+  <path class="w" d="M100 325V360"/>
+</g>
+<g id="net-VBAT"><title>VBAT</title>
+  <path class="w" d="M200 440H140M140 440V410"/>
+  <path class="w" d="M0 520V555"/>
+</g>
+<g id="net-LOW"><title>LOW</title>
+  <path class="w" d="M0 650H200"/>
+  <path class="w" d="M0 615V650"/>
+  <path class="w" d="M0 650V665"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M0 725V740"/>
+</g>
+<path class="s" d="M88 50H112"/>
+<text x="100" y="40" text-anchor="middle"><tspan class="id">VDD</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+<path class="s" d="M88 230H112"/>
+<text x="100" y="220" text-anchor="middle"><tspan class="id">VDD</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+<path class="s" d="M128 410H152"/>
+<text x="140" y="400" text-anchor="middle"><tspan class="id">VBAT</tspan><tspan class="v" dx="6">12 V</tspan></text>
+<path class="s" d="M-12 520H12"/>
+<text x="0" y="510" text-anchor="middle"><tspan class="id">VBAT</tspan><tspan class="v" dx="6">12 V</tspan></text>
+<path class="s" d="M-11 740H11M-7 745H7M-3 750H3"/>
+<g id="R2"><title>R2</title>
+  <g transform="translate(100 115)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="120" y="111" text-anchor="start">R2</text>
+  <text class="v" x="120" y="130" text-anchor="start">4.7 kΩ</text>
+</g>
+<g id="R3"><title>R3</title>
+  <g transform="translate(100 295)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="120" y="291" text-anchor="start">R3</text>
+  <text class="v" x="120" y="310" text-anchor="start">4.7 kΩ</text>
+</g>
+<g id="R1"><title>R1</title>
+  <g transform="translate(0 585)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="20" y="571" text-anchor="start">R1</text>
+  <text class="v" x="20" y="590" text-anchor="start">100 mΩ</text>
+  <text class="n" x="20" y="609" text-anchor="start">シャント抵抗 / 最大 2 W</text>
+</g>
+<g id="LOAD1"><title>LOAD1</title>
+  <g transform="translate(0 695)"><path class="w" d="M0 -30V-16M0 16V30"/><path class="s load" d="M-25 -16H25V16H-25Z"/></g>
+  <text class="n" x="0" y="699.5" text-anchor="middle">負荷</text>
+  <text class="id" x="32" y="691" text-anchor="start">LOAD1</text>
+  <text class="v" x="32" y="710" text-anchor="start">1 A (12 V)</text>
+  <text class="n" x="32" y="729" text-anchor="start">モーターなど</text>
+</g>
+<circle class="dot" cx="100" cy="180" r="3.6"/>
+<circle class="dot" cx="100" cy="360" r="3.6"/>
+<circle class="dot" cx="0" cy="650" r="3.6"/>
+<text class="net" x="50" y="171" text-anchor="middle">SDA</text>
+<text class="net" x="50" y="351" text-anchor="middle">SCL</text>
+<text class="net" x="100" y="641" text-anchor="middle">LOW</text>
+<text class="amp" x="82" y="120" text-anchor="end">ほぼ 0 mA</text>
+<text class="amp" x="82" y="300" text-anchor="end">ほぼ 0 mA</text>
+<text class="amp" x="-18" y="590" text-anchor="end">991.7 mA</text>
+<text class="amp" x="-30" y="700" text-anchor="end">991.7 mA</text>
+<text class="amp" x="50" y="195" text-anchor="middle">3.30 V</text>
+<text class="amp" x="50" y="375" text-anchor="middle">3.30 V</text>
+<text class="amp" x="100" y="665" text-anchor="middle">11.90 V</text>
+<text class="state" x="-154" y="241" text-anchor="start">Low</text>
+<text class="state" x="-40" y="227" text-anchor="start">オフ</text>
+<text class="state" x="-154" y="421" text-anchor="start">Low</text>
+<text class="state" x="-40" y="407" text-anchor="start">オフ</text>
+<text class="state" x="476.83" y="241" text-anchor="end">Low</text>
+<text class="state" x="240" y="227" text-anchor="end">オフ</text>
+<text class="state" x="292" y="351" text-anchor="start">High</text>
+<text class="state" x="300" y="431" text-anchor="start">99.17 mV</text>
+<text class="state" x="300" y="641" text-anchor="start">11.900 V</text>
+</g>
+<g transform="translate(0 776)">
+<path class="grid" d="M54.0 22V288"/><text class="tick" x="54" y="304" text-anchor="middle">10 mA</text><path class="grid" d="M291.5 22V288"/><text class="tick" x="291.4980081179873" y="304" text-anchor="middle">100 mA</text><path class="grid" d="M529.0 22V288"/><text class="tick" x="528.9960162359746" y="304" text-anchor="middle">1 A</text><text class="lane t" x="374.5" y="324" text-anchor="middle">LOAD1 モーターなど</text><text class="lane t" x="54" y="18">R1 の電流</text><path class="grid" d="M54 136H695"/><text class="tick" x="48" y="140" text-anchor="end">0</text><path class="grid" d="M54 36H695"/><text class="tick" x="48" y="40" text-anchor="end">4.8 A</text><path class="trace" d="M54 135.79L62.01 135.77L70.03 135.76L78.04 135.74L86.05 135.72L94.06 135.69L102.08 135.67L110.09 135.64L118.10 135.61L126.11 135.58L134.13 135.55L142.14 135.51L150.15 135.47L158.16 135.43L166.18 135.38L174.19 135.33L182.20 135.28L190.21 135.22L198.22 135.16L206.24 135.09L214.25 135.02L222.26 134.94L230.28 134.85L238.29 134.76L246.30 134.66L254.31 134.55L262.33 134.43L270.34 134.30L278.35 134.17L286.36 134.02L294.38 133.86L302.39 133.69L310.40 133.50L318.41 133.30L326.43 133.08L334.44 132.84L342.45 132.59L350.46 132.32L358.47 132.02L366.49 131.70L374.50 131.35L382.51 130.98L390.53 130.57L398.54 130.13L406.55 129.66L414.56 129.15L422.57 128.60L430.59 128.00L438.60 127.36L446.61 126.66L454.63 125.91L462.64 125.10L470.65 124.22L478.66 123.28L486.67 122.25L494.69 121.15L502.70 119.96L510.71 118.67L518.73 117.28L526.74 115.78L534.75 114.16L542.76 112.42L550.78 110.53L558.79 108.50L566.80 106.30L574.81 103.93L582.83 101.38L590.84 98.62L598.85 95.65L606.86 92.45L614.88 89.00L622.89 85.28L630.90 81.27L638.91 76.95L646.93 72.31L654.94 67.30L662.95 61.92L670.96 56.12L678.98 49.89L686.99 43.20L695 36.00"/><text class="lane t" x="54" y="162">LOW–GND 間の電圧</text><path class="grid" d="M54 280H695"/><text class="tick" x="48" y="284" text-anchor="end">0 V</text><path class="grid" d="M54 180H695"/><text class="tick" x="48" y="184" text-anchor="end">12 V</text><path class="trace" d="M54 180.00L62.01 180.00L70.03 180.00L78.04 180.00L86.05 180.00L94.06 180.00L102.08 180.00L110.09 180.01L118.10 180.01L126.11 180.01L134.13 180.01L142.14 180.01L150.15 180.01L158.16 180.01L166.18 180.02L174.19 180.02L182.20 180.02L190.21 180.02L198.22 180.03L206.24 180.03L214.25 180.03L222.26 180.03L230.28 180.04L238.29 180.04L246.30 180.05L254.31 180.05L262.33 180.05L270.34 180.06L278.35 180.06L286.36 180.07L294.38 180.08L302.39 180.08L310.40 180.09L318.41 180.10L326.43 180.11L334.44 180.12L342.45 180.13L350.46 180.14L358.47 180.15L366.49 180.16L374.50 180.18L382.51 180.19L390.53 180.21L398.54 180.23L406.55 180.25L414.56 180.27L422.57 180.29L430.59 180.31L438.60 180.34L446.61 180.37L454.63 180.40L462.64 180.43L470.65 180.46L478.66 180.50L486.67 180.54L494.69 180.59L502.70 180.63L510.71 180.68L518.73 180.74L526.74 180.80L534.75 180.87L542.76 180.94L550.78 181.01L558.79 181.09L566.80 181.18L574.81 181.27L582.83 181.38L590.84 181.49L598.85 181.61L606.86 181.73L614.88 181.87L622.89 182.02L630.90 182.18L638.91 182.35L646.93 182.54L654.94 182.74L662.95 182.96L670.96 183.19L678.98 183.44L686.99 183.70L695 183.99"/><path class="now" d="M529 22V288"/><circle class="nowdot" cx="529" cy="115.32639840336046" r="4.5"/><text class="amp said" x="520" y="105.32639840336046" text-anchor="end">992 mA</text><circle class="nowdot" cx="529" cy="180.81867964252956" r="4.5"/><text class="amp said" x="538" y="200.81867964252956" text-anchor="start">11.90 V</text>
+</g>
+<path class="grid" d="M24 1114H695"/><text class="v" x="431.4" y="1132">992 mA</text><text class="id" x="546.44" y="1132"></text>
+<text class="n" x="24" y="1132">R1 の電流</text>
+<text class="n" x="24" y="1159">灰色の帯（電源の 30〜70 %）は、High とも Low とも決まらない範囲です。入力の読みは、この中では前のまま変わ</text>
+<text class="n" x="24" y="1178">りません。</text>
+<text class="n" x="24" y="1197">仮定: MCU.SDA の出力は 50 Ω。MCU.SCL の出力は 50 Ω。CS1.SDA の出力は 50 Ω。CS1 は、VIN+ と VIN- の差を</text>
+<text class="n" x="24" y="1216">10 µV ずつ ±320 mV まで、VIN- の電圧を 4 mV ずつ 26 V まで読む。入力に流れる電流は 0。負荷は、書いた電圧で</text>
+<text class="n" x="24" y="1235">その電流が流れる抵抗と同じ。</text>
+</svg>

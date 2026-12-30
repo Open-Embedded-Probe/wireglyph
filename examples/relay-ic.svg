@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="567" height="836" viewBox="-198 82 567 836" role="img" lang="ja">
+<title>リレーを IC で動かす</title>
+<desc>L1 100 mH 125 Ω リレーのコイル: VCC - C1; LOAD1 100 mA (5 V) ランプなど: VCC - C2; MCU.D5 (output): IN1; MCU.D6 (output): IN2; DR1.1B (input): IN1; DR1.2B (input): IN2; DR1.1C (open-drain): C1; DR1.2C (open-drain): C2; DR1.COM (power): VCC</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env{stroke:#6a7280}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env{stroke:#93a0b3}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="-198" y="82" width="567" height="836"/>
+<linearGradient id="MCU-fill" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="MCU-line" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M-170 110H-8A8 8 0 0 1 0 118V312A8 8 0 0 1 -8 320H-170" fill="url(#MCU-fill)" stroke="url(#MCU-line)" stroke-width="1.5"/>
+<linearGradient id="DR1-fill" gradientUnits="userSpaceOnUse" x1="340.25" y1="0" x2="250.25" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="DR1-line" gradientUnits="userSpaceOnUse" x1="340.25" y1="0" x2="250.25" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M340.25 110H158A8 8 0 0 0 150 118V882A8 8 0 0 0 158 890H340.25" fill="url(#DR1-fill)" stroke="url(#DR1-line)" stroke-width="1.5"/>
+<g id="MCU"><title>MCU</title>
+  <g id="MCU.D5"><title>MCU.D5</title>
+  <path class="w" d="M0 180H-58"/>
+  <path class="s" d="M-84 165V195L-58 180Z"/>
+  <path class="a" d="M-84 180H-136"/>
+</g>
+  <g id="MCU.D6"><title>MCU.D6</title>
+  <path class="w" d="M0 250H-58"/>
+  <path class="s" d="M-84 235V265L-58 250Z"/>
+  <path class="a" d="M-84 250H-136"/>
+</g>
+  <text x="-14" y="135" text-anchor="end"><tspan class="id">MCU</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+  <text class="pin" x="-10" y="171" text-anchor="end">D5</text>
+  <text class="pin" x="-10" y="241" text-anchor="end">D6</text>
+</g>
+<g id="DR1"><title>DR1</title>
+  <g id="DR1.1B"><title>DR1.1B</title>
+  <path class="w" d="M150 180H208"/>
+  <path class="s" d="M208 165V195L234 180Z"/>
+  <path class="a" d="M234 180H306.25"/>
+</g>
+  <g id="DR1.2B"><title>DR1.2B</title>
+  <path class="w" d="M150 250H208"/>
+  <path class="s" d="M208 235V265L234 250Z"/>
+  <path class="a" d="M234 250H306.25"/>
+</g>
+  <g id="DR1.1C"><title>DR1.1C</title>
+  <path class="w" d="M150 490H200V516M200 548V580"/>
+  <path class="s" d="M200 516L216 526M216 538L200 548M216 516V548"/>
+  <path class="si" d="M203 546.1L207.8 538.4L212.1 545.2Z"/>
+  <path class="a gate" d="M216 532H324.25"/>
+  <path class="s" d="M189 580H211M193 585H207M197 590H203"/>
+</g>
+  <g id="DR1.2C"><title>DR1.2C</title>
+  <path class="w" d="M150 670H200V696M200 728V760"/>
+  <path class="s" d="M200 696L216 706M216 718L200 728M216 696V728"/>
+  <path class="si" d="M203 726.1L207.8 718.4L212.1 725.2Z"/>
+  <path class="a gate" d="M216 712H324.25"/>
+  <path class="s" d="M189 760H211M193 765H207M197 770H203"/>
+</g>
+  <text x="164" y="135" text-anchor="start"><tspan class="id">DR1</tspan><tspan class="v" dx="6">ULN2003</tspan></text>
+  <text class="n" x="164" y="152" text-anchor="start">端子 最大 50 V, 500 mA</text>
+  <text class="pin" x="160" y="171" text-anchor="start">1B</text>
+  <text class="pin" x="160" y="241" text-anchor="start">2B</text>
+  <text class="pin" x="160" y="481" text-anchor="start">1C</text>
+  <text class="pin" x="160" y="661" text-anchor="start">2C</text>
+  <text class="pin" x="160" y="825" text-anchor="start">COM</text>
+</g>
+<g id="net-IN1"><title>IN1</title>
+  <path class="w" d="M0 180H150"/>
+</g>
+<g id="net-IN2"><title>IN2</title>
+  <path class="w" d="M0 250H150"/>
+</g>
+<g id="net-VCC"><title>VCC</title>
+  <path class="w" d="M150 820H100M100 820V790"/>
+  <path class="w" d="M0 360V395"/>
+  <path class="w" d="M0 540V575"/>
+</g>
+<g id="net-C1"><title>C1</title>
+  <path class="w" d="M0 490H150"/>
+  <path class="w" d="M0 455V490"/>
+</g>
+<g id="net-C2"><title>C2</title>
+  <path class="w" d="M0 670H150"/>
+  <path class="w" d="M0 635V670"/>
+</g>
+<path class="s" d="M-12 360H12"/>
+<text x="0" y="350" text-anchor="middle"><tspan class="id">VCC</tspan><tspan class="v" dx="6">5 V</tspan></text>
+<path class="s" d="M-12 540H12"/>
+<text x="0" y="530" text-anchor="middle"><tspan class="id">VCC</tspan><tspan class="v" dx="6">5 V</tspan></text>
+<path class="s" d="M88 790H112"/>
+<text x="100" y="780" text-anchor="middle"><tspan class="id">VCC</tspan><tspan class="v" dx="6">5 V</tspan></text>
+<g id="L1"><title>L1</title>
+  <g transform="translate(0 425)"><path class="w" d="M0 -30V-24M0 24V30"/><path class="s" d="M0 -24a8 8 0 0 1 0 16a8 8 0 0 1 0 16a8 8 0 0 1 0 16"/></g>
+  <text class="id" x="20" y="411" text-anchor="start">L1</text>
+  <text class="v" x="20" y="430" text-anchor="start">100 mH 125 Ω</text>
+  <text class="n" x="20" y="449" text-anchor="start">リレーのコイル</text>
+</g>
+<g id="LOAD1"><title>LOAD1</title>
+  <g transform="translate(0 605)"><path class="w" d="M0 -30V-16M0 16V30"/><path class="s load" d="M-25 -16H25V16H-25Z"/></g>
+  <text class="n" x="0" y="609.5" text-anchor="middle">負荷</text>
+  <text class="id" x="32" y="591" text-anchor="start">LOAD1</text>
+  <text class="v" x="32" y="610" text-anchor="start">100 mA (5 V)</text>
+  <text class="n" x="32" y="629" text-anchor="start">ランプなど</text>
+</g>
+<text class="net" x="75" y="171" text-anchor="middle">IN1</text>
+<text class="net" x="75" y="241" text-anchor="middle">IN2</text>
+<text class="net" x="75" y="481" text-anchor="middle">C1</text>
+<text class="net" x="75" y="661" text-anchor="middle">C2</text>
+</svg>

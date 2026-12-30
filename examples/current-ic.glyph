@@ -1,0 +1,41 @@
+title 電流を測る IC を I2C でつなぐ
+power VBAT 12
+power VDD 3.3
+R1     VBAT LOW   0.1  max 2W  "シャント抵抗"
+LOAD1  LOW GND    1A 12V  "モーターなど"
+R2     VDD SDA    4.7k
+R3     VDD SCL    4.7k
+part MCU  3.3V
+part CS1  3.3V INA219
+pin MCU.SDA   SDA   open-drain
+pin MCU.SCL   SCL   open-drain
+pin CS1.SDA   SDA   open-drain
+pin CS1.SCL   SCL   input
+pin CS1.VIN+  VBAT  analog  "R1 の両端の差"
+pin CS1.VIN-  LOW   analog  "負荷の電圧"
+
+@show
+  slider LOAD1 10m..5
+  slider R1 10m..1
+  wave R1 LOW
+  measure current R1
+  note "INA219 は、小さな抵抗 R1 の両端の差を測って、数にして I2C で返す IC です。電流は、差を R1 で割ると分かります。差が 100 mV で R1 が 0.1 Ω なら、1 A です。"
+  note "差を大きくするアンプと、電圧を数に変える回路が、どちらも中に入っています。マイコンのアナログ入力は使いません。差は 10 µV ずつなので、0.1 Ω なら 0.1 mA ずつ読めます。"
+  note "読めるのは、差が 320 mV になるまでです。0.1 Ω なら 3.2 A で頭打ちになります。R1 を小さくすると大きな電流まで読めますが、読み方は粗くなります。R1 の熱は、1 A で 0.1 W、3 A で 0.9 W と、電流の 2 乗で増えます。"
+  note "負荷にかかる電圧も VIN- で測るので、電力も計算できます。VIN+ と VIN- には、IC の電源が 3.3 V でも、26 V までの電圧をつなげます。"
+  note "I2C のアドレスは A0 と A1 で決まり、どちらも GND なら 0x40 です。ここでは信号のやり取りは計算せず、IC が測る値だけを出しています。"
+
+@style
+  lang ja
+
+@text en
+  title Joining a current monitor over I2C
+  R1 "shunt resistor"
+  LOAD1 "a motor, say"
+  CS1.VIN+ "across R1"
+  CS1.VIN- "at the load"
+  note "An INA219 measures the voltage across a small resistor, R1, and gives it back as a number over I2C. That voltage divided by R1 is the current: 100 mV over 0.1 Ω is 1 A."
+  note "The amplifier that makes the difference larger and the converter that makes a number of it are both inside, so no analog input of the MCU is needed. It reads in steps of 10 µV, which with 0.1 Ω are steps of 0.1 mA."
+  note "It reads up to 320 mV. With 0.1 Ω it goes no higher than 3.2 A. A smaller R1 lets larger currents be read, but more coarsely. The heat in R1 grows with the square of the current: 0.1 W at 1 A, 0.9 W at 3 A."
+  note "It measures the voltage of the load at VIN- too, from which the power can be worked out. VIN+ and VIN- stand up to 26 V, even where the IC itself runs on 3.3 V."
+  note "Its I2C address is set by A0 and A1: 0x40 with both on GND. What goes over the two lines is not worked out here, only what the IC measures."

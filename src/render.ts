@@ -142,7 +142,10 @@ function drawBox(b: Box, m: Moment): { back: string; front: string } {
   const back = [fade("fill", "g0"), fade("line", "g1"), `<path d="${d}" fill="url(#${esc(b.id)}-fill)" stroke="url(#${esc(b.id)}-line)" stroke-width="1.5"/>`].join(""), inner: string[] = [];
   for (const { pin, y } of b.pins) {
     const name = `${pin.part}.${pin.name}`, fet = m.off.has(name) ? " off" : "";
-    if (pin.kind === "open-drain") inner.push(group(name, name, [
+    if (pin.npn) inner.push(group(name, name, [
+      path("w", `M${x(0)} ${y}H${x(50)}V${y + 26}M${x(50)} ${y + 58}V${y + 90}`), path("s" + fet, `M${x(50)} ${y + 26}L${x(66)} ${y + 36}M${x(66)} ${y + 48}L${x(50)} ${y + 58}M${x(66)} ${y + 26}V${y + 58}`),
+      `<path class="si${fet}" d="M${x(53)} ${y + 56.1}L${x(57.8)} ${y + 48.4}L${x(62.1)} ${y + 55.2}Z"/>`, path(m.on.has(name) ? "a gate on" : "a gate", `M${x(66)} ${y + 42}H${x(width - 16)}`), path("s" + fet, ground(edge + dir * 50, y + 90))]));
+    else if (pin.kind === "open-drain") inner.push(group(name, name, [
       path("w", `M${x(0)} ${y}H${x(50)}V${y + 26}M${x(50)} ${y + 58}V${y + 90}`), path("s" + fet, `M${x(50)} ${y + 26}H${x(69)}M${x(50)} ${y + 58}H${x(69)}M${x(69)} ${y + 20}V${y + 64}M${x(77)} ${y + 24}V${y + 60}`),
       `<path class="si${fet}" d="M${x(53)} ${y + 58}L${x(62)} ${y + 53.5}V${y + 62.5}Z"/>`, path(m.on.has(name) ? "a gate on" : "a gate", `M${x(77)} ${y + 42}H${x(width - 16)}`), path("s" + fet, ground(edge + dir * 50, y + 90))]));
     else if (pin.kind === "analog") { // a converter: its point is where the voltage comes in

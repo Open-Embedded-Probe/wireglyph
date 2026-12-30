@@ -40,6 +40,11 @@ export function numberOf(run: Run, pin: Pin, t: number): number {
   return Math.max(0, Math.min(steps - 1, Math.floor((v / (pin.volts ?? run.vdd)) * steps + 1e-3)));
 }
 
+/** What a pin that measures shows, by the voltage it has: in its steps, and no more than it can. */
+export function readingOf(run: Run, { step, most, from }: NonNullable<Pin["reads"]>, volts: number, t: number): string {
+  const v = volts - (from === undefined || from === GND ? 0 : valueAt(run, run.v.get(from)!, t)), read = Math.max(from === undefined ? 0 : -most, Math.min(most, Math.round(v / step) * step));
+  return from === undefined ? `${read.toFixed(3)} V` : `${(read * 1e3 || 0).toFixed(2)} mV`;
+}
 /** What was asked for, in SI units; null when it never came to be in the time shown. */
 export function measure(doc: Doc, run: Run, m: Measure): number | null {
   const net = doc.pins.find((p) => `${p.part}.${p.name}` === m.of)?.net ?? m.of;

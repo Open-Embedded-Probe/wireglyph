@@ -22,7 +22,7 @@ text ─ parse ─→ Doc ─ layout ─→ Layout ─ render ─→ SVG (the ci
 | [src/render.ts](../src/render.ts) | Turns a `Layout` into SVG; the shapes of the symbols are here |
 | [src/theme.ts](../src/theme.ts) | Colours and line widths |
 | [src/sim.ts](../src/sim.ts) | Works out the voltages and currents |
-| [src/logic.ts](../src/logic.ts) | What goes on inside the logic ICs |
+| [src/logic.ts](../src/logic.ts) | What goes on inside the logic ICs and drivers, and how a current monitor reads |
 | [src/measure.ts](../src/measure.ts) | Takes from those the values of `measure`, what the inputs read, and where a maximum rating is exceeded |
 | [src/moving.ts](../src/moving.ts) | Draws the waves, and what lies over the circuit at a moment: currents, values, on and off |
 | [src/page.ts](../src/page.ts), [src/player.ts](../src/player.ts) | The page in one file, and the program that runs in it |
@@ -65,7 +65,7 @@ Coordinates are multiples of 10 px. With `live`, room is kept for the values and
 - The contact of a relay goes over where the current in its coil passes a limit. When that will be is not known beforehand, so a step that would pass it is tried again shorter, and there is a stop at that time (`relays`). The times are in `Run.drives`, like those of a switch. An analog switch goes by the voltage of a net in the same way.
 - A thyristor or a triac is a voltage with a resistance while it is on, and nothing while it is off (`latches`). The current of its gate and its own are looked at after each step (`fired`), and there is a stop at the time it changes, as with a relay.
 - What a flip-flop or a 555 timer has kept is not an unknown but a state (`machines`). After each step the levels at its inputs are looked at, and there is a stop where it goes over. All of them look at the same step before any of them changes, so that a row of flip-flops on one clock passes its values on one by one. A timer that never comes to rest begins with its capacitors empty.
-- A logic IC is drawn as a part with its pins; only what goes on inside is written down, in [logic.ts](../src/logic.ts) (`insides`). There is a stop where the level of an input changes, and there the High and Low of its outputs are settled anew.
+- A logic IC is drawn as a part with its pins; only what goes on inside is written down, in [logic.ts](../src/logic.ts) (`insides`). There is a stop where the level of an input changes, and there the High and Low of its outputs are settled anew. A driver IC (`power`) works the same way, but its outputs are resistances and diodes to its supply and to GND. For a current monitor the pins only say how they read (`reads`).
 - Sources that give a sine wave are taken as they are at the time a step ends (`now` in `solve`). A step is at most a sixtieth of the time a wave takes to go round, as the waves are drawn with straight lines between the steps.
 - The output of an op-amp, a comparator or a gate is an unknown of its own, `REF/out`. Its speed goes by the difference of the inputs, and it stops at either end of its range (`zones`). A balance that the least push would upset, as in an oscillator, does not count as a state to begin from (`holdsStill`): such a circuit begins with its capacitors empty.
 - For a transformer, the current in its second coil is an unknown too (`REF/turns`), and the ratio of the two voltages is an equation. A coil of the given inductance lies beside the first one. The steps are as fine as the side with the lower voltage needs.
@@ -130,4 +130,4 @@ These need to change:
 6. `test/compare.ts`: the same element for ngspice
 7. The tables in the READMEs, `test/random.ts`, and an example
 
-A logic IC needs only an entry in the table of [logic.ts](../src/logic.ts): the names of its pins, what those left out count as, how many bits it remembers, what it remembers next, and its outputs. Nothing changes in how it is drawn. Then add it to the tables in the READMEs and to `test/logic.test.ts`.
+A logic IC needs only an entry in the table of [logic.ts](../src/logic.ts): the names of its pins, what those left out count as, how many bits it remembers, what it remembers next, and its outputs. One that moves large currents also has the values of its resistances and diodes in `power`. Nothing changes in how it is drawn. Then add it to the tables in the READMEs and to `test/logic.test.ts`.

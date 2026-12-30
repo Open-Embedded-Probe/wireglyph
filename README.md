@@ -158,8 +158,25 @@ pin SR1.QA     QA     output
 | `74HC165` | Takes in bits all at once and hands them on one after the other | `SH/LD` `CLK` (`INH` `SER` `A` to `H`) | `QH` `QH'` |
 | `74HC138` | Makes one of eight Low, by three bits | `A` `B` `C` (`G1` `G2A` `G2B`) | `Y0` to `Y7` |
 | `CD4017` | Makes one of ten High, the next with each clock | `CLK` (`INH` `CLR`) | `Q0` to `Q9`, `CO` |
+| `74HC00` `74HC02` `74HC08` `74HC32` `74HC86` | Four gates: NAND, NOR, AND, OR, XOR | `1A` `1B` to `4A` `4B` | `1Y` to `4Y` |
+| `74HC04` `74HC14` | Six inverters. Those of the `74HC14` have two thresholds | `1A` to `6A` | `1Y` to `6Y` |
+| `74HC125` `74HC126` | Four lines that are let go of with `OE` High, or with it Low in a `74HC126` | `1A` to `4A` (`1OE` to `4OE`) | `1Y` to `4Y` |
+| `74HC540` `74HC541` | Passes on eight lines, turned over in a `74HC540` | `A1` to `A8` (`OE1` `OE2`) | `Y1` to `Y8` |
+| `74HC245` | Passes on eight lines either way: from `A` to `B` with `DIR` High | `DIR` (`OE`) | `A1` to `A8`, `B1` to `B8` |
+| `74HC573` `74HC574` | Holds eight bits: while `LE` is Low, or from when `CLK` goes up | `LE` or `CLK` (`OE` `D1` to `D8`) | `Q1` to `Q8` |
+| `74HC74` | Two flip-flops | `1D` `1CLK` `2D` `2CLK` (`1PRE` `1CLR` `2PRE` `2CLR`) | `1Q` `1Q'` `2Q` `2Q'` |
+| `74HC164` | Takes in bits one after the other and shows each at once | `A` `CLK` (`B` `CLR`) | `QA` to `QH` |
+| `74HC161` `74HC163` | Counts to 15. `CLR` acts at once, or with the clock in a `74HC163` | `CLK` (`CLR` `LOAD` `ENP` `ENT` `A` to `D`) | `QA` to `QD`, `RCO` |
+| `74HC393` | Two that count to 15 | `1CLK` `2CLK` (`1CLR` `2CLR`) | `1QA` to `1QD`, `2QA` to `2QD` |
+| `74HC4040` | Counts to 4095 | `CLK` (`CLR`) | `QA` to `QL` |
+| `74HC139` | Makes one of four Low, twice | `1A` `1B` `2A` `2B` (`1G` `2G`) | `1Y0` to `1Y3`, `2Y0` to `2Y3` |
+| `74HC151` | Passes on one of eight | `A` `B` `C` (`G` `D0` to `D7`) | `Y`, and `W` turned over |
+| `74HC157` | Passes on one of two, four times: `B` with `A/B` High | `A/B` `1A` `1B` to `4A` `4B` (`G`) | `1Y` to `4Y` |
+| `CD4511` | Shows a digit on seven segments that light with a High | `A` to `D` (`LT` `BI` `LE`) | `a` to `g` |
 
-The pins in brackets can be left out: `SRCLR` and `G1` then count as High, the others as Low. So can outputs that are not used. Other letters in the middle, as in `74HCT595`, make no difference.
+The pins in brackets can be left out: they then count as what lets the part work, and data as Low. So can outputs that are not used. The lines of a `74HC245` are written as `input` or `output`, as `DIR` has them.
+
+With a `T` in the middle, as in `74HCT125`, an input goes by 0.8 V and 2 V in place of half the supply. So an MCU of 3.3 V can talk to a part of 5 V. Other letters make no difference.
 
 ### 555 timers
 
@@ -202,6 +219,33 @@ pin U1.X   ADC  output
 | `74HC4053` | `A` for `X`, `B` for `Y`, `C` for `Z` | `X0` `X1` and `X`, `Y0` `Y1` and `Y`, `Z0` `Z1` and `Z` |
 
 Other makers have other names for these pins. Write `X` as `output` and those it is joined to as `input`, or the other way round; a current goes either way. With `INH` High nothing is joined, and where it is left out it counts as being on GND. `VEE` is taken to be GND.
+
+### LEDs that are told their colour
+
+A `WS2812B` (or `WS2811` to `WS2813`, or `SK6812`) takes a colour over one line, and hands on what comes after it to the next.
+
+```text
+part MCU   3.3V
+part U1    5V 74HCT125
+part LED1  5V WS2812B
+part LED2  5V WS2812B
+pin MCU.D6    DATA  output
+pin U1.1A     DATA  input
+pin U1.1Y     D5V   output
+pin LED1.DIN  D5V   input
+pin LED1.DOUT NEXT  output
+pin LED2.DIN  NEXT  input
+
+@drive
+  time 200u
+  MCU.D6 ws2812 5u 0xFF4000 0x0040FF
+```
+
+The colour it shows is drawn at `DIN`. That input is High only over 70 % of its supply and Low under 30 %, as in its datasheet.
+
+### A voltage over I2C
+
+An `MCP4725` makes a voltage at `VOUT`, an `output`, from a number between 0 and 4095. Its supply counts as 4096. Write the number as two bytes, as in `write 0x60 0x04 0x00` for 1024. With `A0` High its address is `0x61`. It begins with 2048, which is what a new one has in its memory.
 
 ### More pins over I2C
 
@@ -414,10 +458,11 @@ A voltage is told even if it is over for an instant. A current or heat is not to
 | `FLASH.DO free 0..10u` | When an `output` lets go of its line. It goes on a line of its own, apart from `on` |
 | `MCU.TX uart 20u 115200 "A"` | Sends over UART: when it starts, how fast, and what. That is `"TEXT"`, or numbers from 0 to 255, such as `65`, `0x41` or `0b01000001` |
 | `MCU.SCK MCU.MOSI spi 2u 1MHz 0x9F 0x00` | Sends over SPI (mode 0), with the pins for the clock and the data in that order. A third one is CS, which is Low while it sends |
+| `MCU.D6 ws2812 5u 0xFF4000 0x0040FF` | Sends colours to a row of `WS2812B`: when it starts, and one for each LED, with two digits each for red, green and blue |
 | `MCU.SCL MCU.SDA i2c 5u 100kHz write 0x20 0x12 0x01` | Writes over I2C. After `write` come the address, of 7 bits, and what is sent |
 | `MCU.SCL MCU.SDA i2c 5u 100kHz write 0x20 0x13 read 0x20 1` | Goes on to read. After `read` come the address and how many bytes to take. It starts again without a stop in between |
 
-The bytes that these three send stand in frames over the wave of their line. They are read from the voltages that were worked out, so what an IC answers is there too, and so is the harm done by a wave that is too bad to be read. What comes back over SPI is read at an `input` of the sending part with `MISO`, `DOUT` or `SDO` in its name or in that of its line.
+The bytes that these send stand in frames over the wave of their line. They are read from the voltages that were worked out, so what an IC answers is there too, and so is the harm done by a wave that is too bad to be read. What comes back over SPI is read at an `input` of the sending part with `MISO`, `DOUT` or `SDO` in its name or in that of its line.
 
 "On" means closed for a switch, over at its last named end for a changeover switch, pulling to GND for an `open-drain`, and High for an `output` or a `port`. Where two outputs drive one net High and Low at the same time, a warning says so.
 
@@ -512,11 +557,13 @@ Components are worked out with simple models, so expect differences from real on
 - A logic gate goes over at half its supply. With `schmitt` it does so at 60 % on the way up and at 35 % on the way down. Its output has 50 Ω.
 - The output of a flip-flop is Low at first. In a real one nothing is certain just after the supply comes on. Its clock is High over half the supply. A 555 timer goes all the way to its supply, as a CMOS one does, and pulls `DIS` down with 10 Ω. The outputs of both have 50 Ω, and their delays are left out.
 - The High of an `NE555` is 1.3 V under its supply at 1 mA and 1.6 V at 100 mA. Its Low has 20 Ω and its `DISCH` 19 Ω. An `LMC555` has 150 Ω when High, 38 Ω when Low and 15 Ω at its `DISCH`. These follow the typical values at 5 V in their datasheets. The current of their inputs, and their delays, are left out.
-- An input of a logic IC is High over half its supply. All it remembers is Low at first. Its outputs have 50 Ω. Its delays, and what supply it can take, are left out.
+- An input of a logic IC is High over half its supply. That of a `74HC14` goes over at 60 % on the way up and at 35 % on the way down, and that of a `74HCT` at 2 V and at 0.8 V. All it remembers is Low at first. Its outputs have 50 Ω. Its delays, and what supply it can take, are left out.
 - The resistances and diodes of driver ICs are the typical ones of their datasheets. One output has 0.25 Ω in a `TB6612FNG`, about 0.15 Ω in a `DRV8835` and 0.3 Ω in a `TB67H450`, and a diode leaves 1 V at 1 A. A `ULN2003` leaves about 0.9 V at 100 mA. That they stop when they are too hot or carry too much, and that a `TB67H450` can limit its current, is left out.
 - An `INA219` reads the difference in steps of 10 µV up to ±320 mV, and the voltage in steps of 4 mV up to 26 V. Its errors, and the time it takes, are left out.
 - A converter IC makes a number of the voltage there is at the one moment its clock says. The time it needs to take that in, and its errors, are left out.
 - An `ADT7410` and an `MCP3425` give the value of the moment they are read. The time they take to measure is left out, and so are their errors. That time is 240 ms for an `ADT7410`, and for an `MCP3425` some 4 ms with 12 bits and 67 ms with 16.
+- A `WS2812B` reads a High of more than 0.6 µs as 1 and a shorter one as 0. It changes its colour once nothing has come for 50 µs; newer ones wait for 280 µs. The current it takes, its delay, and what supply it needs are left out. `@drive` sends a 1 as 0.85 µs of High and a 0 as 0.4 µs, with 1.25 µs for each bit.
+- An `MCP4725` has 1 Ω at its output, and 1 kΩ, 100 kΩ or 500 kΩ to GND while it is off. It changes as soon as the number has come, where a real one takes some 6 µs. What it writes into its memory for good, and its errors, are left out.
 - A `MAX485` drives each line through 30 Ω, and has 15 kΩ from each to GND. It reads High once `A` is 10 mV over `B` and Low once it is 10 mV under, and keeps its last reading in between. Its datasheet promises that only from ±200 mV on. An `MCP2561` drives each through 45 Ω, which is 2 V over 60 Ω, and has 30 kΩ from each to half its supply. Its `RXD` goes Low with more than 0.75 V between the lines, and High under 0.65 V. Their delays, the voltages they stand, what stops one that sends for too long, and reflections at the ends of a line are left out.
 - At 1 A the switch of an `MC34063` leaves about 1.05 V between a line and GND, and about 1.5 V between a supply and a line. How long it is on follows the formula in its datasheet, the capacitor at `CT` ÷ 40 µF, in seconds. Emptying that takes a sixth of the time. Its delays, and the current it uses itself, are left out.
 - A `74HC4051`, `74HC4052` or `74HC4053` joins the pins that are chosen through 80 Ω, the typical value with a supply of 4.5 V. That it has more with a lower supply, takes a moment to change over, and has a capacitance inside, is left out.
@@ -605,6 +652,8 @@ Before a picture is given out, the connections are read back from the lines as d
 | More output pins, with an IC on I2C | [io-expander.glyph](examples/io-expander.glyph) | [SVG](examples/io-expander.en.svg) |
 | More input pins, with an IC on I2C | [io-expander-in.glyph](examples/io-expander-in.glyph) | [SVG](examples/io-expander-in.en.svg) |
 | Reading a small difference with a converter IC on I2C | [adc-i2c.glyph](examples/adc-i2c.glyph) | [SVG](examples/adc-i2c.en.svg) |
+| Making any voltage over I2C | [dac-i2c.glyph](examples/dac-i2c.glyph) | [SVG](examples/dac-i2c.en.svg) |
+| Telling LEDs their colours over one line | [ws2812.glyph](examples/ws2812.glyph) | [SVG](examples/ws2812.en.svg) |
 | RS-485, past a source of noise | [rs485.glyph](examples/rs485.glyph) | [SVG](examples/rs485.en.svg) |
 | CAN, with two that send at once | [can.glyph](examples/can.glyph) | [SVG](examples/can.en.svg) |
 | Calming the ringing of a fast signal | [damping.glyph](examples/damping.glyph) | [SVG](examples/damping.en.svg) |

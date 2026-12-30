@@ -1,4 +1,5 @@
 // What goes over the wires of a bus, read from the voltages that were worked out: what a part answers is in it too.
+import { logicOf } from "./logic.js";
 import { reads } from "./measure.ts";
 import { GND, type Doc } from "./parse.ts";
 import type { Run } from "./sim.ts";
@@ -9,8 +10,10 @@ const hex = (v: number, n = 2) => "0x" + v.toString(16).toUpperCase().padStart(n
 const netOf = (doc: Doc, id: string) => doc.pins.find((p) => `${p.part}.${p.name}` === id)?.net ?? id;
 /** What an SPI part answers on, by the pins of the one that asks. */
 const answersOn = (doc: Doc, sck: string) => doc.pins.filter((p) => p.part === sck.split(".")[0] && p.kind === "input" && [p.name, p.net].some((n) => /MISO|DOUT|SDO|SO$/.test(n))).map((p) => p.net);
+/** The lines that bring LEDs their colours. */
+const lampsOf = (doc: Doc): string[] => doc.pins.filter((p) => p.name === "DIN" && logicOf(doc.parts.get(p.part)?.type)?.lamp).map((p) => p.net);
 /** Whether bytes are told over one of the waves of this circuit. */
-export const tellsBytes = (doc: Doc): boolean => { const asked = doc.show.waves.map((w) => w.name).filter((n) => !n.includes(".")); return doc.sends.some(({ bus, pins }) => { const nets = [netOf(doc, pins[bus === "uart" ? 0 : 1]!), ...(bus === "spi" ? answersOn(doc, pins[0]!) : [])]; return !asked.length || nets.some((n) => asked.includes(n)); }); };
+export const tellsBytes = (doc: Doc): boolean => { const asked = doc.show.waves.map((w) => w.name).filter((n) => !n.includes(".")); return doc.sends.some(({ bus, pins }) => { const nets = [netOf(doc, pins[bus === "uart" || bus === "ws2812" ? 0 : 1]!), ...(bus === "spi" ? answersOn(doc, pins[0]!) : []), ...(bus === "ws2812" ? lampsOf(doc) : [])]; return !asked.length || nets.some((n) => asked.includes(n)); }); };
 const known = new WeakMap<Run, Map<string, Byte[]>>();
 
 /** The bytes on each net that a line of @drive sends some over, and on that they come back over. */
@@ -24,7 +27,22 @@ export function bytesOf(doc: Doc, run: Run): Map<string, Byte[]> {
   for (const { bus, pins, at, rate, bytes } of doc.sends) {
     const nets = pins.map((p) => netOf(doc, p)), T = 1 / rate;
     if (!nets.every(seen)) continue;
-    if (bus === "uart") {
+    if (bus === "ws2812") { // on this line, and on all that come to such an LED, as behind a buffer or from the one before
+      for (const net of new Set([nets[0]!, ...lampsOf(doc)])) {
+        if (!seen(net) || done.has(net)) continue;
+        done.add(net);
+        const e = edges(net).filter((x) => !x.first), out: Byte[] = [];
+        let own: { t: number; v: number }[] = [];
+        e.forEach((x, k) => {
+          const last = e[k - 1];
+          if (x.high && last && x.t - last.t >= 50e-6) own = [];
+          if (x.high || !last) return;
+          own.push({ t: last.t, v: Number(x.t - last.t > 0.6e-6) });
+          if (own.length === 24) { const v = own.reduce((s, b) => (s << 1) | b.v, 0); out.push({ from: own[0]!.t, to: x.t + 0.4e-6, told: [...[hex(((v >> 8) & 255) << 16 | (v >> 16) << 8 | (v & 255), 6)].flatMap((s) => [s, s.slice(2)])] }); own = []; }
+        });
+        add(net, out);
+      }
+    } else if (bus === "uart") {
       const e = edges(nets[0]!);
       add(nets[0]!, bytes.map((_, k): Byte => {
         const from = at + 10 * k * T, v = Array.from({ length: 8 }, (_, j) => Number(levelAt(e, from + (j + 1.5) * T)) << j).reduce((a, b) => a + b);

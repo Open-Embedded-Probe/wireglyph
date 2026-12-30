@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="558" height="586" viewBox="-229 82 558 586" role="img" lang="ja">
+<title>1 本の線で、つないだ LED の色を変える</title>
+<desc>MCU.D6 (output): DATA; U1.1A (input): DATA; U1.1OE (input): GND; U1.1Y (output): D5V; LED1.DIN (input): D5V; LED1.DOUT (output): NEXT; LED2.DIN (input): NEXT</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env{stroke:#6a7280}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env{stroke:#93a0b3}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="-229" y="82" width="558" height="586"/>
+<linearGradient id="MCU-fill" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="MCU-line" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M-170 110H-8A8 8 0 0 1 0 118V242A8 8 0 0 1 -8 250H-170" fill="url(#MCU-fill)" stroke="url(#MCU-line)" stroke-width="1.5"/>
+<linearGradient id="LED1-fill" gradientUnits="userSpaceOnUse" x1="-201" y1="0" x2="-111" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="LED1-line" gradientUnits="userSpaceOnUse" x1="-201" y1="0" x2="-111" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M-201 270H-8A8 8 0 0 1 0 278V632A8 8 0 0 1 -8 640H-201" fill="url(#LED1-fill)" stroke="url(#LED1-line)" stroke-width="1.5"/>
+<linearGradient id="U1-fill" gradientUnits="userSpaceOnUse" x1="287.5" y1="0" x2="197.5" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="U1-line" gradientUnits="userSpaceOnUse" x1="287.5" y1="0" x2="197.5" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M287.5 110H108A8 8 0 0 0 100 118V472A8 8 0 0 0 108 480H287.5" fill="url(#U1-fill)" stroke="url(#U1-line)" stroke-width="1.5"/>
+<linearGradient id="LED2-fill" gradientUnits="userSpaceOnUse" x1="301" y1="0" x2="211" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="LED2-line" gradientUnits="userSpaceOnUse" x1="301" y1="0" x2="211" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M301 500H108A8 8 0 0 0 100 508V632A8 8 0 0 0 108 640H301" fill="url(#LED2-fill)" stroke="url(#LED2-line)" stroke-width="1.5"/>
+<g id="MCU"><title>MCU</title>
+  <g id="MCU.D6"><title>MCU.D6</title>
+  <path class="w" d="M0 180H-58"/>
+  <path class="s" d="M-84 165V195L-58 180Z"/>
+  <path class="a" d="M-84 180H-136"/>
+</g>
+  <text x="-14" y="135" text-anchor="end"><tspan class="id">MCU</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+  <text class="pin" x="-10" y="171" text-anchor="end">D6</text>
+</g>
+<g id="LED1"><title>LED1</title>
+  <g id="LED1.DIN"><title>LED1.DIN</title>
+  <path class="w" d="M0 340H-58"/>
+  <path class="s" d="M-58 325V355L-84 340Z"/>
+  <path class="a" d="M-84 340H-167"/>
+</g>
+  <g id="LED1.DOUT"><title>LED1.DOUT</title>
+  <path class="w" d="M0 570H-58"/>
+  <path class="s" d="M-84 555V585L-58 570Z"/>
+  <path class="a" d="M-84 570H-167"/>
+</g>
+  <text x="-14" y="295" text-anchor="end"><tspan class="id">LED1</tspan><tspan class="v" dx="6">WS2812B 5 V</tspan></text>
+  <text class="pin" x="-10" y="331" text-anchor="end">DIN</text>
+  <text class="pin" x="-10" y="561" text-anchor="end">DOUT</text>
+</g>
+<g id="U1"><title>U1</title>
+  <g id="U1.1A"><title>U1.1A</title>
+  <path class="w" d="M100 180H158"/>
+  <path class="s" d="M158 165V195L184 180Z"/>
+  <path class="a" d="M184 180H253.5"/>
+</g>
+  <g id="U1.1Y"><title>U1.1Y</title>
+  <path class="w" d="M100 340H158"/>
+  <path class="s" d="M184 325V355L158 340Z"/>
+  <path class="a" d="M184 340H253.5"/>
+</g>
+  <g id="U1.1OE"><title>U1.1OE</title>
+  <path class="w" d="M100 410H158"/>
+  <path class="s" d="M158 395V425L184 410Z"/>
+  <path class="a" d="M184 410H253.5"/>
+</g>
+  <text x="114" y="135" text-anchor="start"><tspan class="id">U1</tspan><tspan class="v" dx="6">74HCT125 5 V</tspan></text>
+  <text class="pin" x="110" y="171" text-anchor="start">1A</text>
+  <text class="pin" x="110" y="331" text-anchor="start">1Y</text>
+  <text class="pin" x="110" y="401" text-anchor="start">1OE</text>
+</g>
+<g id="LED2"><title>LED2</title>
+  <g id="LED2.DIN"><title>LED2.DIN</title>
+  <path class="w" d="M100 570H158"/>
+  <path class="s" d="M158 555V585L184 570Z"/>
+  <path class="a" d="M184 570H267"/>
+</g>
+  <text x="114" y="525" text-anchor="start"><tspan class="id">LED2</tspan><tspan class="v" dx="6">WS2812B 5 V</tspan></text>
+  <text class="pin" x="110" y="561" text-anchor="start">DIN</text>
+</g>
+<g id="net-DATA"><title>DATA</title>
+  <path class="w" d="M0 180H100"/>
+</g>
+<g id="net-D5V"><title>D5V</title>
+  <path class="w" d="M0 340H100"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M100 410H70M70 410V430"/>
+</g>
+<g id="net-NEXT"><title>NEXT</title>
+  <path class="w" d="M0 570H100"/>
+</g>
+<path class="s" d="M59 430H81M63 435H77M67 440H73"/>
+<text class="net" x="50" y="171" text-anchor="middle">DATA</text>
+<text class="net" x="50" y="331" text-anchor="middle">D5V</text>
+<text class="net" x="50" y="561" text-anchor="middle">NEXT</text>
+</svg>

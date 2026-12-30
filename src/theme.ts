@@ -14,14 +14,14 @@ const shape = (lang: Lang) => `text{font-family:${fontOf(lang)};font-size:15px}`
   + ".w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}"
   + ".id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}";
 const MOVING = ".flow,.grid,.trace,.ghost,.dig,.now{fill:none;stroke-linejoin:round}.flow{stroke-width:4.5;stroke-linecap:round;opacity:.55}.amp,.state,.lane{font-size:13px;font-weight:650}.gate.on{stroke-width:3.4}.burst{fill-opacity:.3;stroke-width:2;stroke-linejoin:round}.warn{font-weight:650}.off{opacity:.38}.gone{opacity:.22}"
-  + ".tick{font-size:12px}.said{paint-order:stroke;stroke-width:4;stroke-linejoin:round}.band{opacity:.13}.trace{stroke-width:2.4}.ghost{stroke-width:1.4;stroke-dasharray:5 4}.dig{stroke-width:2.2}.span{opacity:.1}.tab{opacity:.18}.named{font-size:12.5px;font-weight:650}.whole,.seen{fill-opacity:.16;stroke-width:1.2}.whole{fill:none}.now{stroke-width:1.4}";
+  + ".tick{font-size:12px}.said{paint-order:stroke;stroke-width:4;stroke-linejoin:round}.band{opacity:.13}.trace{stroke-width:2.4}.ghost{stroke-width:1.4;stroke-dasharray:5 4}.dig{stroke-width:2.2}.lamp{stroke-width:1.5}.span{opacity:.1}.tab{opacity:.18}.named{font-size:12.5px;font-weight:650}.whole,.seen{fill-opacity:.16;stroke-width:1.2}.whole{fill:none}.now{stroke-width:1.4}";
 const shapeIn = (c: Palette) => `.bg{fill:${c.bg}}.w{stroke:${c.wire}}.dot,.net{fill:${c.wire}}.port{fill:${c.bg};stroke:${c.wire};stroke-width:1.75}.s{stroke:${c.ink}}.si,.id{fill:${c.ink}}`
   + `.a,.env{stroke:${c.mute}}.load{fill:${c.box}}.v,.n,.pin{fill:${c.mute}}.g0{stop-color:${c.box}}.g1{stop-color:${c.mute}}`;
-const movingIn = (c: Palette) => `.flow,.now{stroke:${c.cur}}.head,.amp,.nowdot{fill:${c.cur}}.bad,.warn{fill:${c.bad}}.burst{fill:${c.bad};stroke:${c.bad}}.said{stroke:${c.bg}}.gate,.dig{stroke:${c.gate}}.state,.lane.g{fill:${c.gate}}.lane.t{fill:${c.wire}}.trace{stroke:${c.wire}}.span,.tab,.named,.seen{fill:${c.wire}}.seen{stroke:${c.wire}}.whole{stroke:${c.line}}.ghost{stroke:${c.mute}}.grid{stroke:${c.line}}.band,.tick{fill:${c.mute}}`;
+const movingIn = (c: Palette) => `.flow,.now{stroke:${c.cur}}.head,.amp,.nowdot{fill:${c.cur}}.bad,.warn{fill:${c.bad}}.burst{fill:${c.bad};stroke:${c.bad}}.said{stroke:${c.bg}}.gate,.dig,.lamp{stroke:${c.gate}}.state,.lane.g{fill:${c.gate}}.lane.t{fill:${c.wire}}.trace{stroke:${c.wire}}.span,.tab,.named,.seen{fill:${c.wire}}.seen{stroke:${c.wire}}.whole{stroke:${c.line}}.ghost{stroke:${c.mute}}.grid{stroke:${c.line}}.band,.tick{fill:${c.mute}}`;
 // On paper nothing is told by colour: what a wire is, by a thinner line than a symbol's; a net's name, by its slant;
 // where a current goes, by a broad grey line under the wire and its arrows
 const PAPER = ".w{stroke-width:1.3}.s{stroke-width:2.2}.net{font-style:italic}";
-const PAPER_MOVING = ".burst{fill-opacity:.12}.flow{stroke:#bdbdbd;stroke-width:9;opacity:1}.now{stroke-dasharray:2 3}.trace{stroke-width:2}.dig{stroke-width:1.6}";
+const PAPER_MOVING = ".burst{fill-opacity:.12}.flow{stroke:#bdbdbd;stroke-width:9;opacity:1}.now{stroke-dasharray:2 3}.trace{stroke-width:2}.dig{stroke-width:1.6}.lamp{filter:grayscale(1)}";
 
 const inks = (c: Palette, moving: boolean) => shapeIn(c) + (moving ? movingIn(c) : "") + (c === PRINT ? PAPER + (moving ? PAPER_MOVING : "") : "");
 /** The styles of a picture; `moving` adds those of currents and waves. */

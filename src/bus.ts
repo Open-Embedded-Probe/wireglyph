@@ -1,5 +1,5 @@
 // Bytes that go over some wires, each written on one line of @drive, as the times at which those wires are High and Low.
-export type Bus = "i2c" | "uart" | "spi";
+export type Bus = "i2c" | "uart" | "spi" | "ws2812";
 /** For I2C: to or from which address, and what is written or how many bytes are read. */
 type Talk = { address: number; bytes: number[]; read: number | null };
 export type Send = { bus: Bus; pins: string[]; at: number; rate: number; bytes: number[]; talks: Talk[]; line: number };
@@ -9,6 +9,7 @@ export type Wire = { name: string; rests: boolean; away: [number, number][]; fro
 const USAGE: Record<Bus, string> = {
   i2c: "SCL SDA i2c START SPEED write ADDRESS BYTE ... read ADDRESS HOW-MANY, such as MCU.SCL MCU.SDA i2c 5u 100kHz write 0x20 0x12 read 0x20 1",
   uart: 'TX uart START SPEED BYTE ... or "TEXT", such as MCU.TX uart 20u 115200 "A"',
+  ws2812: "DIN ws2812 START COLOUR ..., such as MCU.D6 ws2812 5u 0xFF0000 0x00FF00",
   spi: "SCK MOSI [CS] spi START SPEED BYTE ..., such as MCU.SCK MCU.MOSI MCU.CS spi 2u 1MHz 0x06 0x00",
 };
 export const busOf = (words: string[]): Bus | null => words.slice(1, 4).find((t): t is Bus => Object.hasOwn(USAGE, t)) ?? null;
@@ -16,10 +17,14 @@ const byteOf = (t: string, most = 255): number | null => { const v = /^(0x[\da-f
 
 /** One such line, or what it should have been. */
 export function readSend(bus: Bus, all: { text: string; quoted: boolean }[], line: number, valueOf: (text: string, unit: string) => number | null): Send | string {
-  const no = `a line like this is ${USAGE[bus]}`, k = all.findIndex((t) => !t.quoted && t.text === bus), pins = all.slice(0, k).map((t) => t.text), [from, speed, ...rest] = all.slice(k + 1);
+  const no = `a line like this is ${USAGE[bus]}`, k = all.findIndex((t) => !t.quoted && t.text === bus), pins = all.slice(0, k).map((t) => t.text), from = all[k + 1], speed = bus === "ws2812" ? { text: "800kHz" } : all[k + 2], rest = all.slice(k + (bus === "ws2812" ? 2 : 3));
   const at = from ? (from.text === "0" ? 0 : valueOf(from.text, "s")) : null, rate = speed ? valueOf(speed.text, bus === "uart" ? "" : "Hz") : null;
-  if (at === null || !rate || !rest.length || !(bus === "uart" ? [1] : bus === "i2c" ? [2] : [2, 3]).includes(pins.length) || new Set(pins).size < pins.length) return no;
+  if (at === null || !rate || !rest.length || !(bus === "uart" || bus === "ws2812" ? [1] : bus === "i2c" ? [2] : [2, 3]).includes(pins.length) || new Set(pins).size < pins.length) return no;
   const send: Send = { bus, pins, at, rate, bytes: [], talks: [], line };
+  if (bus === "ws2812") { // red, green and blue in one number; they go out with green first
+    for (const t of rest) { const v = /^0x[\da-f]{6}$/i.test(t.text) ? Number(t.text) : NaN; if (Number.isNaN(v)) return `${t.text} is no colour: those go as 0xFF8000, with two digits each for red, green and blue`; send.bytes.push((v >> 8) & 255, v >> 16, v & 255); }
+    return send.bytes.length > 768 ? "no more than 256 colours go in one line" : send;
+  }
   if (bus !== "i2c") {
     for (const t of rest) {
       const got = t.quoted ? [...new TextEncoder().encode(t.text)] : [byteOf(t.text)];
@@ -56,6 +61,7 @@ export function wiresOf({ bus, pins, at, rate, bytes, talks }: Send): Wire[] {
     const all = bytes.flatMap((b) => [false, ...bits(b).reverse(), true]);
     return [wire(pins[0]!, true, all.map((v, k) => [at + k * T, v]), at, at + all.length * T)];
   }
+  if (bus === "ws2812") { const all = bytes.flatMap(bits); return [wire(pins[0]!, false, all.flatMap((v, k): [number, boolean][] => [[at + k * T, true], [at + k * T + (v ? 0.85e-6 : 0.4e-6), false]]), at, at + all.length * T)]; }
   if (bus === "spi") { // the data is there half a clock before the clock goes up
     const all = bytes.flatMap(bits), end = at + (all.length + 0.5) * T;
     return [

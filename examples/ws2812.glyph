@@ -1,0 +1,40 @@
+title 1 本の線で、つないだ LED の色を変える
+power VCC 5
+part MCU   3.3V
+part U1    5V 74HCT125
+part LED1  5V WS2812B
+part LED2  5V WS2812B
+pin MCU.D6    DATA  output
+pin U1.1A     DATA  input
+pin U1.1OE    GND   input
+pin U1.1Y     D5V   output
+pin LED1.DIN  D5V   input
+pin LED1.DOUT NEXT  output
+pin LED2.DIN  NEXT  input
+
+@drive
+  time 260u
+  MCU.D6 ws2812 5u   0xFF4000 0x0040FF
+  MCU.D6 ws2812 125u 0x00FF00 0xFF00FF
+
+@show
+  wave D5V NEXT
+  zoom 0..70u "2 つ分の色を送る"
+  zoom 4u..12u "1 と 0 の幅"
+  at 120u
+  note "WS2812B は、LED と、その色を覚える IC が 1 つになった部品です。1 本の線で、緑、赤、青を 8 bit ずつ、合わせて 24 bit を受け取ります。"
+  note "1 も 0 も、始めは High です。High が長ければ 1、短ければ 0 です。1 bit は 1.25 µs なので、MCU の普通の命令では間に合わせにくく、SPI や専用の回路で送ることが多くなります。"
+  note "LED1 は、初めの 24 bit を自分の色として受け取り、それより後だけを DOUT から出します。だから NEXT には、2 つ目の色だけが出ています。線が 50 µs 以上 Low のままになると、受け取った色で光り、次はまた LED1 からです。"
+  note "DIN が High と読むのは、電源の 70 % からです。5 V なら 3.5 V なので、3.3 V の MCU を直接つなぐと足りません。74HCT125 は 2 V から High と読み、5 V で出し直します。"
+
+@style
+  lang ja
+
+@text en
+  title Telling LEDs their colours over one line
+  zoom "the colours of both"
+  zoom "how long a 1 and a 0 are"
+  note "A WS2812B is an LED together with an IC that keeps its colour. Over one line it takes 24 bits: 8 each for green, red and blue."
+  note "Both a 1 and a 0 begin with a High. A long one is a 1 and a short one a 0. A bit takes 1.25 µs, which is hard to keep to with the usual commands of an MCU, so it is mostly done with its SPI or with a circuit made for such things."
+  note "LED1 takes the first 24 bits as its own colour and hands on only what comes after them at DOUT. So there is only the second colour on NEXT. Once the line has been Low for 50 µs or more they show what they were told, and the next bits are for LED1 again."
+  note "DIN takes a voltage for High from 70 % of its supply on. With 5 V that is 3.5 V, too much for an MCU of 3.3 V on its own. A 74HCT125 reads a High from 2 V on and gives it out again with 5 V."

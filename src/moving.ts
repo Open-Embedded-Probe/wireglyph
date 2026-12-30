@@ -207,12 +207,18 @@ export function momentOf(doc: Doc, l: Layout, run: Run, t: number, values: Reado
   }
   const told = new Set(doc.pins.filter((p) => p.sets).map((p) => p.net)); // what is on such a line is not worked out
   for (const t of l.netLabels) if (t.of !== undefined && !told.has(real(t.of)) && !isSwung(doc, real(t.of))) live.push(text({ ...t, text: voltText(valueAtNet(t.of)) }));
-  /** What the charger gives by now. */
-  const ofCharger = (p: Doc["pins"][number]): string | null => { const asks = logicOf(doc.parts.get(p.part)?.type)?.asks; if (!asks || p.name !== asks.to) return null; const r = resistorOf(doc, p.part); return showValue(isOn(run.drives.get(`${p.part}.OSC`), t) ? askedFor(asks, !r || gone.has(r.ref) ? null : values.get(r.ref) ?? r.value!) : asks.first, "V"); };
+  const colourOf = (part: string) => run.colours.get(part)?.findLast((c) => c[0] <= t)?.[1] ?? 0;
+  for (const b of l.boxes) for (const { pin, y } of b.pins) if (pin.name === "DIN" && logicOf(doc.parts.get(b.part)?.type)?.lamp) { // as it looks: what is sent goes by the light, not by how bright it seems
+    const v = colourOf(b.part), rgb = [16, 8, 0].map((k) => Math.round(255 * (((v >> k) & 255) / 255) ** (1 / 2.2)));
+    live.push(`<circle class="lamp" cx="${b.edge + b.dir * (b.width - 22)}" cy="${y}" r="12" style="fill:rgb(${rgb.join(" ")})"/>`);
+  }
+  /** What the charger gives by now, or the number a voltage is made of. */
+  const ofCharger = (p: Doc["pins"][number]): string | null => { const code = run.codes.get(p.part)?.findLast((c) => c[0] <= t)?.[1]; if (code !== undefined && logicOf(doc.parts.get(p.part)?.type)?.gives?.pin === p.name) return code < 0 ? L("off") : String(code); const asks = logicOf(doc.parts.get(p.part)?.type)?.asks; if (!asks || p.name !== asks.to) return null; const r = resistorOf(doc, p.part); return showValue(isOn(run.drives.get(`${p.part}.OSC`), t) ? askedFor(asks, !r || gone.has(r.ref) ? null : values.get(r.ref) ?? r.value!) : asks.first, "V"); };
   const ofMux = (p: Doc["pins"][number]): boolean => !!logicOf(doc.parts.get(p.part)?.type)?.mux;
   /** What a 555 makes of the voltage at this pin of it. */
   const ofTimer = (p: Doc["pins"][number]): string | null => {
     const type = doc.parts.get(p.part)?.type, how = switcherOf(type), pair = logicOf(type)?.pair;
+    if (logicOf(type)?.lamp && p.name === "DIN") return `#${colourOf(p.part).toString(16).toUpperCase().padStart(6, "0")}`;
     if (pair && (p.name === pair.plus || p.name === pair.minus)) { // what counts is the voltage between the two
       const at = (n: string) => valueAtNet(real(doc.pins.find((q) => q.part === p.part && q.name === n)!.net));
       return p.name === pair.plus ? `${pair.plus} − ${pair.minus} ${voltText(at(pair.plus) - at(pair.minus))}` : "";
@@ -347,6 +353,8 @@ export function wavesOf(doc: Doc, l: Layout, run: Run, first: Run, t: number, { 
   });
   // a wave that goes up and down many times in little room is drawn thinner, or it would be one block
   const thin = (turns: number, most: number) => { const w = (X1 - X0) / Math.max(1, turns) / 3; return w < most ? ` style="stroke-width:${Math.max(0.6, w).toFixed(1)}"` : ""; };
+  /** How many turns there would be were it everywhere as busy as in its busiest eighth. */
+  const busy = (at: number[], whole: number) => { let j = 0, most = 0; const w = whole / 8; at.forEach((t, k) => { while (at[j]! < t - w) j++; most = Math.max(most, k - j + 1); }); return most * 8; };
   const tick = (x: number, ty: number, s: string, anchor = "end") => `<text class="tick" x="${x}" y="${ty}" text-anchor="${anchor}">${esc(s)}</text>`;
   const title = (s: string, colour: string) => { y += 12; out.push(`<text class="lane ${colour}" x="${X0}" y="${y}">${esc(s)}</text>`); y += 12; };
   // null: neither, where an output has let go; drawn half-way up
@@ -355,7 +363,7 @@ export function wavesOf(doc: Doc, l: Layout, run: Run, first: Run, t: number, { 
     const levelAt = (s: number): Level => { const e = ev.findLast((e) => e[0] <= s); return e ? e[1] : false; };
     title(name, "g");
     const h = y + 2, w = y + 30, at = (v: Level) => (v === null ? (h + w) / 2 : v ? h : w), seen: [number, Level][] = [[a, levelAt(a)], ...ev.filter((e) => e[0] > a && e[0] < b)];
-    out.push(tick(X0 - 6, h + 4, hi), tick(X0 - 6, w + 4, lo), `<path class="dig" d="M${X0} ${at(seen[0]![1])}${seen.slice(1).map((e) => `H${X(e[0]).toFixed(2)}V${at(e[1])}`).join("")}H${X1}"${thin(seen.length, 2.2)}/>`);
+    out.push(tick(X0 - 6, h + 4, hi), tick(X0 - 6, w + 4, lo), `<path class="dig" d="M${X0} ${at(seen[0]![1])}${seen.slice(1).map((e) => `H${X(e[0]).toFixed(2)}V${at(e[1])}`).join("")}H${X1}"${thin(busy(seen.map((e) => e[0]), b - a), 2.2)}/>`);
     seen.forEach((e, k) => { const p = X(e[0]), q = X(seen[k + 1]?.[0] ?? b), s = e[1] === null ? words?.[2] ?? L("loose") : words?.[e[1] ? 0 : 1]; if (s && q - p > textWidth(s, "n") + 8) out.push(tick((p + q) / 2, (h + w) / 2 + (e[1] === null ? -4 : 4), s, "middle")); });
     dots.push(`<circle class="nowdot" cx="${nowX}" cy="${at(levelAt(t))}" r="4.5"/>`);
     y = w + 14;
@@ -407,8 +415,8 @@ export function wavesOf(doc: Doc, l: Layout, run: Run, first: Run, t: number, { 
     const points = (r: Run): [number, number][] => { const v = ys(r), p: [number, number][] = [[X0, Y(valueAt(r, v, a))]]; r.t.forEach((s, k) => { if (s > a && s < b) p.push([X(s), Y(v[k]!)]); }); return [...p, [X1, Y(valueBefore(r, v, b))]]; };
     const trace = (p: [number, number][]) => "M" + p.map(([x, y], k, all) => `${k && k < all.length - 1 ? x.toFixed(2) : x} ${y.toFixed(2)}`).join("L");
     const own = points(run);
-    if (!same) { const was = points(first); out.push(`<path class="ghost" d="${trace(was)}"${thin(turnsOf(was), 1.4)}/>`); }
-    out.push(`<path class="trace" d="${trace(own)}"${thin(turnsOf(own), 2.4)}/>`);
+    if (!same) { const was = points(first); out.push(`<path class="ghost" d="${trace(was)}"${thin(busy(turnsAt(was), X1 - X0), 1.4)}/>`); }
+    out.push(`<path class="trace" d="${trace(own)}"${thin(busy(turnsAt(own), X1 - X0), 2.4)}/>`);
     const said = volts ? voltText(at) : showValue(Math.abs(at) < 1e-5 * (hi - lo) ? 0 : Number(at.toPrecision(3)), "A");
     const { side, base } = placeFor(own, nowX, Y(at), textWidth(said, "id"), { left: X0, right: X1, top, low });
     dots.push(`<circle class="nowdot" cx="${nowX}" cy="${Y(at)}" r="4.5"/>`, `<text class="amp said" x="${nowX + 9 * side}" y="${base}" text-anchor="${side < 0 ? "end" : "start"}">${said}</text>`);
@@ -425,11 +433,12 @@ export function wavesOf(doc: Doc, l: Layout, run: Run, first: Run, t: number, { 
   return { inner: `${marked}${ticks.join("")}${out.join("")}<path class="now" d="M${nowX} ${top}V${y - (axis ? 24 : 6)}"/>${dots.join("")}`, height: y + 16 };
 }
 
-/** How often a line goes from up to down or back, but for what cannot be seen. */
-function turnsOf(points: [number, number][]): number {
-  let n = 0, way = 0, last = points[0]![1];
-  for (const [, y] of points) { if (Math.abs(y - last) < 2) continue; const now = Math.sign(y - last); if (now !== way) n++; way = now; last = y; }
-  return n;
+/** Where a line goes from up to down or back, but for what cannot be seen. */
+function turnsAt(points: [number, number][]): number[] {
+  const at: number[] = [];
+  let way = 0, last = points[0]![1];
+  for (const [x, y] of points) { if (Math.abs(y - last) < 2) continue; const now = Math.sign(y - last); if (now !== way) at.push(x); way = now; last = y; }
+  return at;
 }
 export const STRIP = 46;
 /** The whole of the time in little, and where in it the part is that is looked at: over the waves of that part. */
@@ -438,7 +447,7 @@ export function stripOf(doc: Doc, run: Run, t: number, { a, b }: Window, W: numb
   // of the voltages shown, the one that says most with the fewest ups and downs
   const asked = doc.show.waves.map((w) => w.name).filter((n) => run.v.has(n)), nets = asked.length ? asked : [...run.v.keys()].filter((n) => n !== GND && !doc.power.has(n) && !n.startsWith("_") && !isSwung(doc, n));
   const lines = nets.map((n) => { const v = run.v.get(n)!, [lo, hi] = minmax([0, run.highs.get(n) ?? run.vdd, ...v]); return run.t.map((s, k): [number, number] => [X(s), low - ((low - top) * (v[k]! - lo)) / (hi - lo)]); });
-  const line = lines.map((p) => ({ p, n: turnsOf(p) })).reduce<{ p: [number, number][]; n: number } | null>((m, q) => (m && m.n <= q.n ? m : q), null);
+  const line = lines.map((p) => ({ p, n: turnsAt(p).length })).reduce<{ p: [number, number][]; n: number } | null>((m, q) => (m && m.n <= q.n ? m : q), null);
   const width = line && Math.max(0.5, Math.min(1.5, (X1 - X0) / Math.max(1, line.n) / 3));
   // the part that is seen is marked wide enough to be found, however short it is
   const marked = Math.max(10, X(b) - X(a)), from = Math.max(X0, Math.min(X1 - marked, (X(a) + X(b) - marked) / 2));
@@ -460,7 +469,7 @@ export function resultsOf(doc: Doc, run: Run): [string, string, string][] {
 
 /** What the parts were taken to be, in a sentence. */
 /** What the frames over a wave say, where there are any. */
-export const bytesNote = (doc: Doc): string => { const L = wordsOf(doc); return tellsBytes(doc) ? L("bytes") + (doc.sends.some((s) => s.bus === "i2c") ? (/^(ja|zh)/.test(doc.lang) ? "" : " ") + L("bytesI2c") : "") : ""; };
+export const bytesNote = (doc: Doc): string => { const L = wordsOf(doc); return tellsBytes(doc) ? (doc.sends.every((s) => s.bus === "ws2812") ? L("colours") : L("bytes")) + (doc.sends.some((s) => s.bus === "i2c") ? (/^(ja|zh)/.test(doc.lang) ? "" : " ") + L("bytesI2c") : "") : ""; };
 /** The lines that are joined by their names alone. */
 export function joinedOf(doc: Doc, l: Layout): string {
   const names = [...new Set(l.aka.values())].filter((n) => n !== GND && !doc.power.has(n)); // those have symbols of their own
@@ -490,15 +499,17 @@ export function assumedOf(doc: Doc): string {
     if (pair) return [L("pair", name, pair.plus, pair.minus, ...[pair.levels[1], pair.levels[0], pair.drives, pair.loads].map((v, k) => showValue(v, k < 2 ? "V" : "Ω")), pair.rest ? showValue(pair.rest * (volts ?? vddOf(doc)), "V") : GND)];
     const { mux, pump } = logicOf(type) ?? {};
     const asks = logicOf(type)?.asks;
+    if (logicOf(type)?.lamp) return [...doc.parts].find(([, o]) => logicOf(o.type)?.lamp)![0] === name ? [L("lamp", type!)] : [];
+    if (logicOf(type)?.gives) return [L("gives", name, showValue(logicOf(type)!.gives!.ohms, "Ω"))];
     if (asks) return [L("asks", name, showValue(asks.first, "V"), showValue(asks.wait, "s"), showValue(asks.ohms, "Ω"))];
     if (mux) return [L("mux", name, showValue(mux.ohms, "Ω"))];
     if (pump) return [L("pump", name, showValue(pump.hz, "Hz"), showValue(pump.ohms, "Ω"), showValue(pump.own, "A"))];
     if (logicOf(type)?.warm || logicOf(type)?.reads?.own) return [L("atOnce", name)];
-    if (ports) return [L("ports", name, showValue(ports.ohms, "Ω"))];
+    if (ports?.ohms) return [L("ports", name, showValue(ports.ohms, "Ω"))];
     if (!power) return [];
     return [isSink(power) ? L("sink", name, showValue(Number((power.left + power.ohms / 10).toPrecision(2)), "V"), showValue(logicOf(type)!.levels![1], "V"), showValue(power.input.ohms, "Ω"), showValue(power.input.volts, "V")) : L("bridge", name, showValue(power.ohms, "Ω"), power.from, showValue(power.amps, "A"), showValue(power.drop, "V"))];
   });
-  const taken = [...doc.pins.filter((p, _, all) => (p.kind === "output" || p.kind === "open-drain") && !drives(p) && !p.gated && !isPair(p) && !logicOf(doc.parts.get(p.part)?.type)?.mux && !logicOf(doc.parts.get(p.part)?.type)?.pump && !logicOf(doc.parts.get(p.part)?.type)?.asks && !inTimer(p) && !inSwitcher(p) && !(inLogic(p) && all.find((q) => q.part === p.part && q.kind === p.kind && q.ohms === p.ohms && q.volts === p.volts) !== p)).map((p) => L("ohms", inLogic(p) ? p.part : pinId(p), showValue(p.ohms ?? MODEL.pinOhms, "Ω") + (p.kind === "output" ? `, High ${showValue(p.volts ?? vddOf(doc), "V")}` : ""))), ...(doc.elements.some((e) => (e.kind === "SW" || e.form === "spdt") && !e.ohms) ? [L("sw")] : []), ...(doc.elements.some((e) => e.kind === "MOT") ? [L("motor")] : []), ...(doc.elements.some((e) => e.kind === "X") ? [L("crystal")] : []), ...(doc.elements.some((e) => e.by?.unit === "A") ? [L("relay", MODEL.release * 100)] : []), ...(doc.elements.some((e) => e.by?.unit === "V") ? [L("byVolts", MODEL.lets * 100)] : []), ...known, ...[...timers].map(([name, { high, low, empties }]) => (high.volts ? L("bipolar", name, `${high.volts} V`, showValue(low, "Ω"), showValue(empties, "Ω")) : L("cmos", name, showValue(high.ohms, "Ω"), showValue(low, "Ω"), showValue(empties, "Ω")))), ...(doc.pins.some((p) => { const power = drives(p); return p.kind === "analog" || (p.kind === "input" && !(power && isSink(power))); }) ? [L("input")] : []), ...doc.pins.flatMap((p) => (p.bits ? [`${pinId(p)} ${p.bits} bit: 0–${showValue(p.volts ?? vddOf(doc), "V")} → 0–${2 ** p.bits - 1}`] : [])), ...(doc.pins.some((p) => p.kind === "power" && !feedOf(doc.parts.get(p.part)?.type) && !logicOf(doc.parts.get(p.part)?.type)?.pump) ? [L("supply")] : []), ...(doc.elements.some((e) => e.kind === "LED") ? [L("led", [...new Set(doc.elements.flatMap((e) => (e.kind === "LED" ? [showValue(e.amps ?? MODEL.ledAmps, "A")] : [])))].join(", "))] : []), ...(doc.elements.some((e) => e.kind === "D" && e.value !== null && !e.form) ? [L("zener", showValue(MODEL.zenerAmps, "A"))] : []), ...(doc.elements.some((e) => e.kind === "LOAD") ? [L("loadAs")] : []), ...(doc.elements.some((e) => e.kind === "Q") ? [L("q", MODEL.breaks)] : []), ...(doc.elements.some((e) => e.kind === "M" && e.form !== "igbt") ? [L("m", showValue(MODEL.channelOhms, "Ω"), MODEL.breaks)] : []),
+  const taken = [...doc.pins.filter((p, _, all) => (p.kind === "output" || p.kind === "open-drain") && !drives(p) && !p.gated && !isPair(p) && logicOf(doc.parts.get(p.part)?.type)?.gives?.pin !== p.name && !logicOf(doc.parts.get(p.part)?.type)?.mux && !logicOf(doc.parts.get(p.part)?.type)?.pump && !logicOf(doc.parts.get(p.part)?.type)?.asks && !inTimer(p) && !inSwitcher(p) && !(inLogic(p) && all.find((q) => q.part === p.part && q.kind === p.kind && q.ohms === p.ohms && q.volts === p.volts) !== p)).map((p) => L("ohms", inLogic(p) ? p.part : pinId(p), showValue(p.ohms ?? MODEL.pinOhms, "Ω") + (p.kind === "output" ? `, High ${showValue(p.volts ?? vddOf(doc), "V")}` : ""))), ...(doc.elements.some((e) => (e.kind === "SW" || e.form === "spdt") && !e.ohms) ? [L("sw")] : []), ...(doc.elements.some((e) => e.kind === "MOT") ? [L("motor")] : []), ...(doc.elements.some((e) => e.kind === "X") ? [L("crystal")] : []), ...(doc.elements.some((e) => e.by?.unit === "A") ? [L("relay", MODEL.release * 100)] : []), ...(doc.elements.some((e) => e.by?.unit === "V") ? [L("byVolts", MODEL.lets * 100)] : []), ...known, ...[...timers].map(([name, { high, low, empties }]) => (high.volts ? L("bipolar", name, `${high.volts} V`, showValue(low, "Ω"), showValue(empties, "Ω")) : L("cmos", name, showValue(high.ohms, "Ω"), showValue(low, "Ω"), showValue(empties, "Ω")))), ...(doc.pins.some((p) => { const power = drives(p); return p.kind === "analog" || (p.kind === "input" && !(power && isSink(power))); }) ? [L("input")] : []), ...doc.pins.flatMap((p) => (p.bits ? [`${pinId(p)} ${p.bits} bit: 0–${showValue(p.volts ?? vddOf(doc), "V")} → 0–${2 ** p.bits - 1}`] : [])), ...(doc.pins.some((p) => p.kind === "power" && !feedOf(doc.parts.get(p.part)?.type) && !logicOf(doc.parts.get(p.part)?.type)?.pump) ? [L("supply")] : []), ...(doc.elements.some((e) => e.kind === "LED") ? [L("led", [...new Set(doc.elements.flatMap((e) => (e.kind === "LED" ? [showValue(e.amps ?? MODEL.ledAmps, "A")] : [])))].join(", "))] : []), ...(doc.elements.some((e) => e.kind === "D" && e.value !== null && !e.form) ? [L("zener", showValue(MODEL.zenerAmps, "A"))] : []), ...(doc.elements.some((e) => e.kind === "LOAD") ? [L("loadAs")] : []), ...(doc.elements.some((e) => e.kind === "Q") ? [L("q", MODEL.breaks)] : []), ...(doc.elements.some((e) => e.kind === "M" && e.form !== "igbt") ? [L("m", showValue(MODEL.channelOhms, "Ω"), MODEL.breaks)] : []),
     ...(has((e) => e.kind === "OP" && e.value === null) ? [L("opamp", showValue(MODEL.bandOp, "Hz"))] : []), ...(has((e) => e.kind === "OP" && e.value !== null) ? [L("amplifier", showValue(MODEL.bandOp, "Hz"))] : []), ...(has((e) => e.form === "tvs") ? [L("tvs", showValue(MODEL.zenerAmps, "A"))] : []), ...(has((e) => e.kind === "GATE" && !e.chip!.schmitt) ? [L("gate")] : []), ...(has((e) => e.kind === "GATE" && e.chip!.schmitt) ? [L("schmitt", MODEL.schmitt[1]! * 100, MODEL.schmitt[0]! * 100)] : []),
     ...(has((e) => e.kind === "REG" && !isNamed(e)) ? [L("regulator")] : []), ...[...new Set(doc.elements.flatMap((e) => (isNamed(e) ? [e.chip!.form] : [])))].map((n) => { const d = regulatorOf(n)!; return L("regulatorOf", n, showValue(d.own, "A"), showValue(Number((d.drop + d.ohms * 0.1).toPrecision(2)), "V"), showValue(d.most, "A")); }), ...[...new Set(doc.elements.flatMap((e) => (e.kind === "ID" ? [e.chip!.form] : [])))].map((n) => { const d = IDEALS[n]!; return L("ideal", n, showValue(d.ohms, "Ω"), showValue(d.most, "A"), showValue(d.under, "V"), showValue(d.short, "A")); }), ...[...new Set(doc.elements.flatMap((e) => (e.kind === "TS" ? [e.chip!.form] : [])))].map((n) => L("warmth", n, showValue(SENSORS[n]!.at0, "V"), showValue(SENSORS[n]!.per, "V"))), ...(has((e) => e.kind === "PC") ? [L("coupler", showValue(MODEL.couplerVolts, "V"))] : []), ...(has((e) => e.kind === "TH") ? [L("thyristor", `${MODEL.leftVolts} V`, MODEL.most)] : []), ...(has((e) => e.kind === "REF") ? [L("reference", showValue(MODEL.refLeast, "V"))] : []), ...(has((e) => e.form === "igbt") ? [L("igbt", MODEL.igbt.gate, MODEL.igbt.breaks)] : []), ...(has((e) => e.kind === "FB") ? [L("bead")] : []), ...(has((e) => e.kind === "TMR") ? [L("timer", "TR", "TH")] : []), ...(doc.pins.some(inTimer) ? [L("timer", "TRIG", "THRES")] : []), ...(has((e) => e.kind === "FF") ? [L("flipflop")] : []), ...(has((e) => e.kind === "J") ? [L("j", MODEL.breaks)] : []), ...(has((e) => e.kind === "T") ? [L("transformer", showValue(MODEL.coil, "H"))] : []), ...(has((e) => e.form === "schottky") ? [L("schottky")] : []), ...(has((e) => e.kind === "I") ? [L("source", MODEL.sourceVolts)] : []),
     ...[...new Set(doc.elements.flatMap((e) => e.beta ?? []))].map((b) => L("ntc", b)), ...(has((e) => e.kind === "LDR") ? [L("ldr", LUX)] : []), ...(has((e) => e.kind === "PT" || e.kind === "PD") ? [L("photo", LIT)] : []), ...(has((e) => e.kind === "F") ? [L("fuse")] : []), ...(doc.drives.some((d) => d.bounce) ? [L("bounce")] : [])];

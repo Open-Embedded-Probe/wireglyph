@@ -60,5 +60,8 @@ export function still(source: string, options: RenderOptions = {}): { svg: strin
   if (bytesNote(doc)) say(bytesNote(doc));
   if (l.aka.size) say(joinedOf(doc, l));
   say(assumedOf(doc));
-  return { svg: frame(doc, l, { x: 0, y: 0, w: W, h: y }, styles(options.theme ?? doc.style.theme ?? "auto", doc.lang, true), out.join("\n")), diagnostics };
+  const theme = options.theme ?? doc.style.theme ?? "auto";
+  // the colour of an LED is grey on paper, as light as it is
+  const inner = theme === "print" ? out.join("\n").replace(/fill:rgb\((\d+) (\d+) (\d+)\)/g, (_, r, g, b) => { const v = Math.round(0.299 * r + 0.587 * g + 0.114 * b).toString(16).padStart(2, "0"); return `fill:#${v}${v}${v}`; }) : out.join("\n");
+  return { svg: frame(doc, l, { x: 0, y: 0, w: W, h: y }, styles(theme, doc.lang, true), inner), diagnostics };
 }

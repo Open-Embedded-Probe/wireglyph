@@ -423,6 +423,7 @@ export function parse(source: string, lang?: Lang): Doc {
       if (!one || !all.length || all.some((p) => p.kind === one.kind)) { wrong((one ?? all[0]!).line, `${name} needs its ${common} and some of ${ways[0]} to ${ways.at(-1)}, that one an output and those inputs, or the other way round`); continue; }
       for (const p of all) p.gated = true;
     }
+    if (logic.gives) for (const p of own) if (p.name === logic.gives.pin) p.ohms ??= logic.gives.ohms;
     if (logic.asks) {
       const { to, set, ohms } = logic.asks, end = own.find((p) => p.name === to), told = own.find((p) => p.name === set);
       if (!end) { wrong(part.line, `${name} needs its ${to}, as an output: that is what the charger gives`); continue; }
@@ -533,7 +534,7 @@ function readDrive(doc: Doc, line: number, w: string[], say: Say): void {
   let on = words.slice(2, again ? -4 : undefined).map((t) => range(t, "s"));
   if (!Number.isInteger(times) || times < 1 || times > 1000 || period === null) on = [];
   else on = Array.from({ length: times }, (_, k) => on.map((r): [number, number] | null => r && [r[0] + k * period, r[1] + k * period])).flat();
-  if ((w[1] !== "on" && (w[1] !== "free" || bounce)) || !on.length || on.includes(null)) return say("warning", 'a line here is NAME on FROM..TO ... [every PERIOD times N] [bounce], such as SW1 on 5m..25m, NAME free FROM..TO ... for an output that lets go, or time LENGTH; bytes go as in MCU.TX uart 20u 115200 "A", MCU.SCL MCU.SDA i2c 5u 100kHz write 0x20 0x12, or MCU.SCK MCU.MOSI spi 2u 1MHz 0x06: passed over');
+  if ((w[1] !== "on" && (w[1] !== "free" || bounce)) || !on.length || on.includes(null)) return say("warning", 'a line here is NAME on FROM..TO ... [every PERIOD times N] [bounce], such as SW1 on 5m..25m, NAME free FROM..TO ... for an output that lets go, or time LENGTH; bytes go as in MCU.TX uart 20u 115200 "A", MCU.SCL MCU.SDA i2c 5u 100kHz write 0x20 0x12, MCU.SCK MCU.MOSI spi 2u 1MHz 0x06, or MCU.D6 ws2812 5u 0xFF0000: passed over');
   const all = w[1] === "free" ? doc.frees : doc.drives;
   const sorted = (on as [number, number][]).sort((a, b) => a[0] - b[0]);
   // more lines for the same one add up

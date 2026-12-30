@@ -85,7 +85,7 @@ test("a net that nothing holds is named", () => {
 });
 
 test("an input stays as it was between its two thresholds", () => {
-  const r = { t: [0, 1, 2, 3, 4], v: new Map([["A", [3.3, 1.5, 0.5, 2, 3]]]), i: new Map(), end: 4, vdd: 3.3, highs: new Map([["A", 3.3]]), drives: new Map(), frees: new Map() };
+  const r = { t: [0, 1, 2, 3, 4], v: new Map([["A", [3.3, 1.5, 0.5, 2, 3]]]), i: new Map(), end: 4, vdd: 3.3, highs: new Map([["A", 3.3]]), drives: new Map(), frees: new Map(), colours: new Map(), codes: new Map() };
   assert.deepEqual(reads(r, "A").map((e) => e[1]), [true, false, true]);
 });
 

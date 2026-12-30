@@ -57,6 +57,60 @@ test("one of ten is High, the next with each clock", () => {
   assert.equal(seen(c, 11, 15.8e-3), "10000000001");
 });
 
+test("gates, and those that let go of their lines, go by their tables", () => {
+  const two = "time 4m\nMCU.1A on 1m..2m 3m..4m\nMCU.1B on 2m..4m", at = [0.5, 1.5, 2.5, 3.5].map((t) => t * 1e-3), of = (name: string, ins: string[], drive = two) => { const c = run(circuit(name, ins, ["1Y"], drive)); return at.map((t) => seen(c, 1, t)).join(""); };
+  for (const [name, want] of [["74HC00", "1110"], ["74HC02", "1000"], ["74HC08", "0001"], ["74HC32", "0111"], ["74HC86", "0110"]] as const) assert.equal(of(name, ["1A", "1B"]), want, name);
+  const one = "time 4m\nMCU.1A on 1m..2m 3m..4m";
+  for (const [name, want] of [["74HC04", "1010"], ["74HC14", "1010"], ["74HC125", "0101"], ["74HC126", "0101"]] as const) assert.equal(of(name, ["1A"], one), want, name);
+  for (const [name, away] of [["74HC125", "2m..4m"], ["74HC126", "0..2m"]] as const) assert.deepEqual(run(circuit(name, ["1A", "1OE"], ["1Y"], `${one}\nMCU.1OE on ${away}`)).r.frees.get("U1.1Y")!.map((e) => [Math.round(e[0] * 1e3), e[1]]), [[2, true]], name);
+  const Y = Array.from({ length: 8 }, (_, k) => `Y${k + 1}`), A = Y.map((y) => `A${y[1]}`);
+  for (const [name, want] of [["74HC541", "10000001"], ["74HC540", "01111110"]] as const) { const c = run(circuit(name, [...A, "OE2"], Y, "time 4m\nMCU.A1 on 0..4m\nMCU.A8 on 0..4m\nMCU.OE2 on 2m..4m")); assert.equal(seen(c, 8, 1e-3), want); assert.equal(seen(c, 8, 3e-3), "00000000"); }
+});
+
+test("eight lines go on the way they are told", () => {
+  const text = (a: string, b: string, dir: string) => ["power VCC 5", "part MCU 5V", "part U1 5V 74HC245", `pin U1.DIR ${dir} input`, `pin U1.${a}3 IN input`, "pin MCU.D IN output", `pin U1.${b}3 Q0 output`, "R1 Q0 GND 10k", "@drive", "time 2m", "MCU.D on 1m..2m"].join("\n");
+  for (const [a, b, dir] of [["A", "B", "VCC"], ["B", "A", "GND"]] as const) { const c = run(text(a, b, dir)); assert.equal([0.5e-3, 1.5e-3].map((t) => seen(c, 1, t)).join(""), "01"); assert.equal([0.5e-3, 1.5e-3].map((t) => seen(run(text(a, b, dir === "VCC" ? "GND" : "VCC")), 1, t)).join(""), "00"); }
+  assert.ok(still(`title x\n${text("A", "B", "VCC")}`).svg);
+});
+
+test("an input goes by the levels of its kind", () => {
+  // 0 V to 5 V and back in 10 ms: when the output of an inverter falls and when it rises again
+  const at = (name: string) => { const c = run(["part U1 5V " + name, "V1 IN GND 2.5V ±2.5V 100Hz", "pin U1.1A IN input", "pin U1.1Y Q0 output", "R1 Q0 GND 10k", "@drive", "time 10m"].join("\n")); return c.r.drives.get("U1.1Y")!.filter((e) => e[0] > 0).slice(0, 3).map((e) => valueAt(c.r, c.r.v.get("IN")!, e[0])); };
+  for (const [name, up, down] of [["74HC04", 2.5, 2.5], ["74HC14", 3, 1.75], ["74HCT04", 2, 0.8]] as const) { const v = at(name); assert.ok(v.some((x) => Math.abs(x - up) < 0.08) && v.some((x) => Math.abs(x - down) < 0.08), `${name} ${v}`); }
+});
+
+test("those that hold bits and those that count", () => {
+  const D = Array.from({ length: 8 }, (_, k) => `D${k + 1}`), Q = D.map((d) => `Q${d[1]}`), data = "time 6m\nMCU.D1 on 0..2m\nMCU.D8 on 2m..6m";
+  const latch = run(circuit("74HC573", ["LE", ...D], Q, `${data}\nMCU.LE on 1m..3m`)), edge = run(circuit("74HC574", ["CLK", ...D], Q, `${data}\nMCU.CLK on 1m..3m`));
+  assert.deepEqual([0.5, 1.5, 2.5, 4].map((t) => seen(latch, 8, t * 1e-3)), ["00000000", "10000000", "00000001", "00000001"]);
+  assert.deepEqual([0.5, 1.5, 2.5, 4].map((t) => seen(edge, 8, t * 1e-3)), ["00000000", "10000000", "10000000", "10000000"]);
+  const clock = "time 20m\nMCU.CLK on 1m..1.5m every 1m times 18", number = (c: ReturnType<typeof run>, many: number, t: number) => parseInt([...seen(c, many, t)].reverse().join(""), 2), four = ["QA", "QB", "QC", "QD"];
+  const c161 = run(circuit("74HC161", ["CLK", "CLR"], [...four, "RCO"], `${clock}\nMCU.CLR on 0..17.7m`)), c163 = run(circuit("74HC163", ["CLK", "CLR"], four, `${clock}\nMCU.CLR on 0..17.7m`));
+  assert.deepEqual([0.5, 5.2, 15.2, 16.2, 17.2, 17.8].map((t) => number(c161, 4, t * 1e-3)), [0, 5, 15, 0, 1, 0]);
+  assert.deepEqual([5.2, 15.2].map((t) => seen(c161, 5, t * 1e-3)[4]), ["0", "1"]);
+  assert.deepEqual([17.2, 17.8, 18.2].map((t) => number(c163, 4, t * 1e-3)), [1, 1, 0]);
+  const load = run(circuit("74HC161", ["CLK", "LOAD", "A", "D"], four, `${clock}\nMCU.LOAD on 0..2.8m 3.2m..20m\nMCU.A on 0..20m\nMCU.D on 0..20m`));
+  assert.deepEqual([2.9, 3.1, 4.1].map((t) => number(load, 4, t * 1e-3)), [2, 9, 10]);
+  const c393 = run(circuit("74HC393", ["1CLK"], ["1QA", "1QB", "1QC", "1QD"], clock.replace("MCU.CLK", "MCU.1CLK"))), c4040 = run(circuit("74HC4040", ["CLK", "CLR"], [...four, "QE", "QF", "QG", "QH", "QI", "QJ", "QK", "QL"], `${clock}\nMCU.CLR on 19m..19.2m`));
+  assert.deepEqual([1.2, 1.7, 16.7].map((t) => number(c393, 4, t * 1e-3)), [0, 1, 0]); // as the clock goes down
+  assert.deepEqual([1.2, 1.7, 16.7, 18.7, 19.1].map((t) => number(c4040, 12, t * 1e-3)), [0, 1, 16, 18, 0]);
+  const shift = run(circuit("74HC164", ["A", "CLK", "CLR"], eight, "time 9m\nMCU.A on 0..2m\nMCU.CLK on 1m..1.5m every 1m times 4\nMCU.CLR on 0..7m"));
+  assert.deepEqual([1.2, 2.2, 4.2, 7.5].map((t) => seen(shift, 8, t * 1e-3)), ["10000000", "01000000", "00010000", "00000000"]);
+  const flip = run(circuit("74HC74", ["1D", "1CLK", "1PRE", "1CLR"], ["1Q", "1Q'"], "time 8m\nMCU.1D on 0.5m..1.5m\nMCU.1CLK on 1m..1.2m 2m..2.2m\nMCU.1PRE on 0..3m 3.5m..8m\nMCU.1CLR on 0..5m 5.5m..8m"));
+  assert.deepEqual([0.8, 1.8, 2.8, 4, 6].map((t) => seen(flip, 2, t * 1e-3)), ["01", "10", "01", "10", "01"]);
+});
+
+test("those that choose, and the digits of a CD4511", () => {
+  const four = ["1Y0", "1Y1", "1Y2", "1Y3"], bits = "time 5m\nMCU.1A on 1m..2m 3m..4m\nMCU.1B on 2m..4m", one = run(circuit("74HC139", ["1A", "1B", "1G"], four, `${bits}\nMCU.1G on 4m..5m`));
+  assert.deepEqual([0.5, 1.5, 2.5, 3.5, 4.5].map((t) => seen(one, 4, t * 1e-3)), ["0111", "1011", "1101", "1110", "1111"]);
+  const D = Array.from({ length: 8 }, (_, k) => `D${k}`), of8 = run(circuit("74HC151", ["A", "B", "C", "G", ...D], ["Y", "W"], "time 10m\nMCU.A on 1m..2m 3m..4m 5m..6m 7m..8m\nMCU.B on 2m..4m 6m..8m\nMCU.C on 4m..8m\nMCU.G on 8m..10m\nMCU.D0 on 0..10m\nMCU.D3 on 0..10m\nMCU.D6 on 0..10m"));
+  assert.equal(Array.from({ length: 9 }, (_, k) => seen(of8, 2, (k + 0.5) * 1e-3)[0]).join(""), "100100100"); assert.equal(seen(of8, 2, 9e-3), "01");
+  const of2 = run(circuit("74HC157", ["A/B", "1A", "1B"], ["1Y"], "time 4m\nMCU.A/B on 2m..4m\nMCU.1A on 0..1m\nMCU.1B on 3m..4m"));
+  assert.equal([0.5, 1.5, 2.5, 3.5].map((t) => seen(of2, 1, t * 1e-3)).join(""), "1001");
+  const digit = run(circuit("CD4511", ["A", "B", "C", "D"], [..."abcdefg"], "time 11m\nMCU.A on 1m..2m 3m..4m 5m..6m 7m..8m 9m..10m\nMCU.B on 2m..4m 6m..8m 10m..11m\nMCU.C on 4m..8m\nMCU.D on 8m..11m"));
+  assert.deepEqual(Array.from({ length: 11 }, (_, k) => seen(digit, 7, (k + 0.5) * 1e-3)), ["1111110", "0110000", "1101101", "1111001", "0110011", "1011011", "0011111", "1110000", "1111111", "1110011", "0000000"]);
+});
+
 test("what cannot be such a part is told", () => {
   const errors = (text: string) => parse(text).diagnostics.map((d) => `${d.severity}: ${d.message}`);
   const pins = "pin U1.SER D input\npin U1.SRCLK C input\npin U1.RCLK L input";
@@ -69,12 +123,12 @@ test("what cannot be such a part is told", () => {
     ["part U1 5V 74HC595\npin U1.SER D input", "U1 needs its SRCLK, RCLK too"],
     [`part U1 5V 74HC595\n${pins}\npin U1.QA X output\n@drive\nU1.QA on 0..1m`, "U1.QA goes by the inputs of U1"],
   ] as const) assert.ok(errors(text).some((e) => e.includes(want)), `${want}: ${errors(text)}`);
-  for (const n of TYPES) { const l = logicOf(n); if (!l || l.switcher || l.ports || l.feed || l.mux || l.pump || l.pair || l.both || l.asks) continue; assert.equal(new Set([...l.inputs, ...l.outputs]).size, l.inputs.length + l.outputs.length); assert.ok(Object.keys(l.idle).every((k) => l.inputs.includes(k))); }
+  for (const n of TYPES) { const l = logicOf(n); if (!l || l.switcher || l.ports || l.feed || l.mux || l.pump || l.pair || l.both || l.asks || l.gives) continue; assert.equal(new Set([...l.inputs, ...l.outputs]).size, l.inputs.length + l.outputs.length); assert.ok(Object.keys(l.idle).every((k) => l.inputs.includes(k))); }
 });
 
 test("they are drawn right, whatever the length of their names, and do not fight", () => {
   for (const n of TYPES) {
-    const l = logicOf(n); if (!l || l.switcher || l.ports || l.feed || l.mux || l.pump || l.pair || l.both || l.asks) continue;
+    const l = logicOf(n); if (!l || l.switcher || l.ports || l.feed || l.mux || l.pump || l.pair || l.both || l.asks || l.gives) continue;
     const sinks = l.power && isSink(l.power), name = `A_LONG_NAME`, text = [`part ${name} 3.3V ${n.replace("HC", "HCT")} max 60V 3.5A`, "part MCU 3.3V", ...l.inputs.flatMap((p, k) => [`pin ${name}.${p} N${k} input`, `pin MCU.${p} N${k} output`]), ...l.outputs.flatMap((p, k) => [`pin ${name}.${p} Q${k} ${(sinks || p === l.guard?.flag || p === "DISCH") ? "open-drain" : "output"}`, `R${k} Q${k} A${k} 330`, (sinks || p === l.guard?.flag || p === "DISCH") ? `LED${k} VCC A${k} 2V` : `LED${k} A${k} GND 2V`]), ...(l.power ? ["power VCC 5", `pin ${name}.${l.power.from} VCC power`] : []), ...(l.guard ? ["power VCC 5", `pin ${name}.${l.guard.from} VCC power`, `pin ${name}.${l.guard.set} SET analog`, "R99 SET GND 56k"] : []), "@drive", `MCU.${l.inputs[0]} on 1m..2m`].join("\n"), doc = parse(text);
     assert.deepEqual(doc.diagnostics, []);
     const { layout: drawn, diagnostics } = layout(doc, true);

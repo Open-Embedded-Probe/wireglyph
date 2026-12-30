@@ -122,6 +122,30 @@ test("an MCP3425 tells the voltage between its pins, by the bits and the gain it
   assert.deepEqual(of("R3 VDD A 2k\nR4 A GND 1k\npin U1.VIN+ A analog"), [1100, 0x10]);
 });
 
+test("an MCP4725 makes a voltage of its number, however it is told, and can be off", () => {
+  const of = (...lines: string[]) => { const doc = parse(`power VDD 4.096\nR1 VDD SDA 2.2k\nR2 VDD SCL 2.2k\nR3 OUT GND 1k\npart MCU 4.096V\npart U1 4.096V MCP4725\npin MCU.SDA SDA open-drain\npin MCU.SCL SCL open-drain\npin U1.SDA SDA open-drain\npin U1.SCL SCL input\npin U1.VOUT OUT output\n@drive\ntime ${20 + 150 * lines.length}u\n${lines.map((l, k) => `MCU.SCL MCU.SDA i2c ${5 + 150 * k}u 400kHz ${l}`).join("\n")}`); assert.deepEqual(doc.diagnostics, []); const r = simulate(doc); return Math.round((r.v.get("OUT")!.at(-1)! * 1001)); };
+  assert.equal(of("write 0x55 1 2"), 2048);
+  assert.equal(of("write 0x60 0x04 0x00"), 1024);
+  assert.equal(of("write 0x60 0x04 0x00 0x0F 0xFF"), 4095); // one after the other
+  assert.equal(of("write 0x60 0x40 0x12 0x30"), 0x123);
+  assert.equal(of("write 0x60 0x60 0xAB 0xC0"), 0xabc);
+  assert.equal(of("write 0x60 0x04 0x00", "write 0x60 0x14 0x00"), 0); // off
+  assert.equal(of("write 0x60 0x14 0x00", "write 0x60 0x04 0x00"), 1024);
+  assert.deepEqual(answers("MCP4725", "pin U1.VOUT OUT output\nR3 OUT GND 10k", ["write 0x60 0x0A 0xBC", "read 0x60 3"]).slice(1), [0xab, 0xc0]);
+  assert.deepEqual(answers("MCP4725", "pin U1.VOUT OUT output\nR3 OUT GND 10k\npin U1.A0 VDD input", ["read 0x61 3"]).slice(1), [0x80, 0]);
+});
+
+test("LEDs in a row each take a colour, and hand on what is left", () => {
+  const row = (volts: string, type: string, drive: string) => { const doc = parse(`part MCU ${volts}\npart A 5V ${type}\npart B 5V ${type}\npin MCU.D N0 output\npin A.DIN N0 input\npin A.DOUT N1 output\npin B.DIN N1 input\n@drive\ntime 300u\n${drive}`); assert.deepEqual(doc.diagnostics, []); const r = simulate(doc); return { doc, r, said: ["A", "B"].map((n) => r.colours.get(n)!.map((c) => c[1].toString(16))) }; };
+  const one = row("5V", "WS2812B", "MCU.D ws2812 5u 0x123456 0xFF8001\nMCU.D ws2812 150u 0x00FF00");
+  assert.deepEqual(one.said, [["123456", "ff00"], ["ff8001"]]);
+  const read = bytesOf(one.doc, one.r);
+  assert.deepEqual([read.get("N0")!, read.get("N1")!].map((all) => all.map((b) => b.told[0])), [["0x123456", "0xFF8001", "0x00FF00"], ["0xFF8001"]]);
+  assert.deepEqual(row("3.3V", "SK6812", "MCU.D ws2812 5u 0x123456").said, [[], []]); // under 70 % of 5 V
+  assert.deepEqual(row("5V", "WS2812B", "MCU.D ws2812 5u 0x000001\nMCU.D ws2812 60u 0x000002").said, [["1"], ["2"]]); // too soon after the first to begin anew
+  for (const [line, want] of [["MCU.D ws2812 5u red", /red is no colour/], ["MCU.D ws2812 5u", /a line like this is DIN ws2812/], ["MCU.D ws2812 5u 0xFFF", /0xFFF is no colour/]] as const) assert.match(parse(`part MCU 5V\npin MCU.D N0 output\nR1 N0 GND 1k\n@drive\n${line}`).diagnostics.map((d) => d.message).join(), want);
+});
+
 test("the bytes on a line are read back from its voltage, and what comes back is among them", () => {
   const told = (name: string, net: string, values: [string, number][] = []) => { const doc = parse(readFileSync(`examples/${name}.glyph`, "utf8")); return (bytesOf(doc, simulate(doc, new Map(values))).get(net) ?? []).map((b) => b.told[0]); };
   assert.deepEqual(told("temperature-i2c", "SDA"), ["0x48 R", "0x0C", "0x80 ×"]);

@@ -15,6 +15,7 @@ text ─ parse ─→ Doc ─ layout ─→ Layout ─ render ─→ SVG (the ci
 | File | What it does |
 |---|---|
 | [src/parse.ts](../src/parse.ts) | Turns the text into a `Doc`: components, pins, supplies, what happens and what is shown. Mistakes are told with the number of their line |
+| [src/bus.ts](../src/bus.ts) | Turns the lines of `@drive` for I2C, UART and SPI into the times at which the wires are High and Low |
 | [src/value.ts](../src/value.ts) | Reads and writes values such as `4.7k` |
 | [src/layout.ts](../src/layout.ts) | Decides where the symbols, the lines and the words of a `Doc` go |
 | [src/blocks.ts](../src/blocks.ts) | Gets chips, such as op-amps, gates and optocouplers, ready for their row |
@@ -66,6 +67,9 @@ Coordinates are multiples of 10 px. With `live`, room is kept for the values and
 - A thyristor or a triac is a voltage with a resistance while it is on, and nothing while it is off (`latches`). The current of its gate and its own are looked at after each step (`fired`), and there is a stop at the time it changes, as with a relay.
 - What a flip-flop or a 555 timer has kept is not an unknown but a state (`machines`). After each step the levels at its inputs are looked at, and there is a stop where it goes over. All of them look at the same step before any of them changes, so that a row of flip-flops on one clock passes its values on one by one. A timer that never comes to rest begins with its capacitors empty.
 - A logic IC is drawn as a part with its pins; only what goes on inside is written down, in [logic.ts](../src/logic.ts) (`insides`). There is a stop where the level of an input changes, and there the High and Low of its outputs are settled anew. A driver IC (`power`) works the same way, but its outputs are resistances and diodes to its supply and to GND. For a switch of a supply (`guard`) and an ideal diode, a formula says how much goes from one net to the other (`passes`), and is solved together with the transistors. For a current monitor the pins only say how they read (`reads`).
+- A 555 with all of its pins (`timer`) and a DC/DC converter IC (`switcher`) are logic ICs as well, with comparators inside. Where in a step one of them goes over is estimated from the voltages at both ends of the step (`share` in `moved`), and the step is tried again up to just there, not a quarter at a time. The switch of the converter IC keeps a voltage and a resistance while it is on.
+- An IC that answers over I2C is made by `onBus`, from how its address comes about and what it does as it is written to and read. A pin that pulls and is looked at as well, as SDA, goes in `both`, and pins that are inputs or outputs as they are set go in `ports`. What has been set is kept as in any other logic IC, as a row of bits.
+- A linear regulator goes by its name to what is known of it, in [value.ts](../src/value.ts) (`REGULATORS`): how much higher its input has to be, how much it can give, and what it takes for itself. The last one is in `Run.i` as `REF/G`, and all that goes into its input as `REF/I`.
 - Sources that give a sine wave are taken as they are at the time a step ends (`now` in `solve`). A step is at most a sixtieth of the time a wave takes to go round, as the waves are drawn with straight lines between the steps.
 - The output of an op-amp, a comparator or a gate is an unknown of its own, `REF/out`. Its speed goes by the difference of the inputs, and it stops at either end of its range (`zones`). A balance that the least push would upset, as in an oscillator, does not count as a state to begin from (`holdsStill`): such a circuit begins with its capacitors empty.
 - For a transformer, the current in its second coil is an unknown too (`REF/turns`), and the ratio of the two voltages is an equation. A coil of the given inductance lies beside the first one. The steps are as fine as the side with the lower voltage needs.
@@ -99,10 +103,12 @@ Most differences are a few percent at the most. These are large, for reasons tha
 | `blink-two` | The LEDs leak a tiny bit differently, which moves the first turn by about 5 ms. The period of the blinking is the same |
 | `clock` | ngspice stays at the point of balance, which the smallest push would make it leave, and never begins to swing. Where it does (`clock, least`), the timing drifts over some 450 swings |
 | `timer-blink, least` | It goes round some 80 times a second. The timing of the two drifts apart a little, and between High and Low that counts as all |
+| `boost-ic` | With its values as written ngspice finds no way on where the current of the coil is cut off. With its sliders at either end the two agree |
 | `bypass, no C1` | The coil of the wiring and the capacitance inside the part swing more than 100 times. The size of the swings is the same, their timing drifts a little |
 | `rectifier` | Just after it is switched on, the current of the regulator drops at once when the capacitor after it is full. The times of that differ a little |
 | `relay-hold` | While the stop button is pressed, nothing decides the voltage of `RUN`, which has only open contacts around it |
 | `key-matrix` | Some rows are held by nothing, and leakage alone decides their voltage |
+| `io-expander`, `io-expander-in` | Until the IC has been set up, nothing decides the voltage of `LED` and `BTN` |
 
 ## Adding an example
 

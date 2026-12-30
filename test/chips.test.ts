@@ -151,3 +151,18 @@ test("an ideal diode loses hardly any voltage, holds a current back and blocks t
   assert.ok(Math.abs(at(-5, "10")[0]) < 1e-3);
   assert.match(errors("ID1 OUT IN CH999")[0]!, /ID1/);
 });
+
+test("a regulator with a name has the limits of its datasheet, and uses a current itself", () => {
+  const at = (which: string, volts: number, load: string) => { const doc = parse(`power VIN ${volts}\nREG1 O VIN ${which}\nR1 O GND ${load}`); assert.deepEqual(doc.diagnostics, [], which); const r = simulate(doc), i = (id: string) => r.i.get(id)![0]!; return { out: r.v.get("O")![0]!, i: i("REG1"), own: i("REG1/G"), all: i("REG1/I") }; };
+  for (const [which, own] of [["3.3V AMS1117", 5e-3], ["3.3V MCP1703A", 2e-6], ["LP2950L 3.3V", 75e-6], ["3.3V NJU7223F33", 30e-6], ["L7805CV", 5e-3], ["NJM7805", 5e-3]] as const) {
+    const full = at(which, 9, "1k"), volts = which.includes("78") ? 5 : 3.3;
+    near(full.out, volts, 1e-3); near(full.own, own, 1e-3); near(full.all, full.i + own, 1e-6);
+  }
+  // how much higher its input has to be: 1.15 V at 500 mA, 0.525 V at 250 mA
+  near(at("3.3V LM1117", 4, "5.7").out, 4 - 1.15, 0.01); near(at("3.3V MCP1703", 3.3, "11.1").out, 3.3 - 0.525, 0.01);
+  near(at("3.3V LM1117", 9, "10m").i, 1.2, 0.01); near(at("3.3V LP2950", 9, "1").i, 0.16, 0.01);
+  assert.ok(Math.abs(at("3.3V LM1117", 0, "1k").all) < 1e-9);
+  assert.match(errors("REG1 O I 3.3V LM1117 drop 1V")[0]!, /leave out drop/);
+  assert.match(errors("REG1 O I LM1117")[0]!, /REG1 needs the voltage it gives/);
+  assert.equal(showOf(parse("REG1 O I 7812").elements[0]!, 12), "7812 12 V");
+});

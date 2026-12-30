@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="826" viewBox="0 0 640 826" role="img" lang="en">
+<title>What drains a battery while the MCU sleeps</title>
+<desc>BAT1 4.5 V 500 mΩ three AA cells: VB1 - GND; REG1 AMS1117 3.3 V: OUT1 - VB1 - GND; LOAD1 10 µA (3.3 V) a sleeping MCU: OUT1 - GND; BAT2 4.5 V 500 mΩ three AA cells: VB2 - GND; REG2 MCP1703 3.3 V: OUT2 - VB2 - GND; LOAD2 10 µA (3.3 V) a sleeping MCU: OUT2 - GND</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.flow,.grid,.trace,.ghost,.dig,.now{fill:none;stroke-linejoin:round}.flow{stroke-width:4.5;stroke-linecap:round;opacity:.55}.amp,.state,.lane{font-size:13px;font-weight:650}.gate.on{stroke-width:3.4}.burst{fill-opacity:.3;stroke-width:2;stroke-linejoin:round}.warn{font-weight:650}.off{opacity:.38}.gone{opacity:.22}.tick{font-size:12px}.said{paint-order:stroke;stroke-width:4;stroke-linejoin:round}.band{opacity:.13}.trace{stroke-width:2.4}.ghost{stroke-width:1.4;stroke-dasharray:5 4}.dig{stroke-width:2.2}.span{opacity:.1}.tab{opacity:.18}.named{font-size:12.5px;font-weight:650}.whole,.seen{fill-opacity:.16;stroke-width:1.2}.whole{fill:none}.now{stroke-width:1.4}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env{stroke:#6a7280}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}.flow,.now{stroke:#b45309}.head,.amp,.nowdot{fill:#b45309}.bad,.warn{fill:#c81e1e}.burst{fill:#c81e1e;stroke:#c81e1e}.said{stroke:#fbfbfc}.gate,.dig{stroke:#4f46e5}.state,.lane.g{fill:#4f46e5}.lane.t{fill:#0f766e}.trace{stroke:#0f766e}.span,.tab,.named,.seen{fill:#0f766e}.seen{stroke:#0f766e}.whole{stroke:#dce0e6}.ghost{stroke:#6a7280}.grid{stroke:#dce0e6}.band,.tick{fill:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env{stroke:#93a0b3}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}.flow,.now{stroke:#fbbf24}.head,.amp,.nowdot{fill:#fbbf24}.bad,.warn{fill:#f87171}.burst{fill:#f87171;stroke:#f87171}.said{stroke:#12161f}.gate,.dig{stroke:#a5b4fc}.state,.lane.g{fill:#a5b4fc}.lane.t{fill:#5eead4}.trace{stroke:#5eead4}.span,.tab,.named,.seen{fill:#5eead4}.seen{stroke:#5eead4}.whole{stroke:#2c3442}.ghost{stroke:#93a0b3}.grid{stroke:#2c3442}.band,.tick{fill:#93a0b3}}</style>
+<rect class="bg" x="0" y="0" width="640" height="826"/>
+<g transform="translate(121.5 -115)">
+<path class="flow" d="M170 180H140"/>
+<path class="flow" d="M170 180H200"/>
+<path class="flow" d="M170 210L170 224"/>
+<path class="flow" d="M0 180V270"/>
+<path class="flow" d="M340 180V270"/>
+<path class="flow" d="M170 310H140"/>
+<path class="flow" d="M170 310H200"/>
+<path class="flow" d="M170 340L170 354"/>
+<path class="flow" d="M0 310V400"/>
+<path class="flow" d="M340 310V400"/>
+<path class="flow" d="M0 180H140"/>
+<path class="flow" d="M200 180H340"/>
+<path class="flow" d="M0 310H140"/>
+<path class="flow" d="M200 310H340"/>
+<path class="head" d="M206 173L206 187L217 180Z"/>
+<path class="head" d="M-7 262L7 262L0 251Z"/>
+<path class="head" d="M347 254L333 254L340 265Z"/>
+<path class="head" d="M206 303L206 317L217 310Z"/>
+<path class="head" d="M-7 392L7 392L0 381Z"/>
+<path class="head" d="M347 384L333 384L340 395Z"/>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M170 210V224M170 340V354"/>
+  <path class="w" d="M0 255V270"/>
+  <path class="w" d="M340 255V270"/>
+  <path class="w" d="M0 385V400"/>
+  <path class="w" d="M340 385V400"/>
+</g>
+<g id="net-VB1"><title>VB1</title>
+  <path class="w" d="M0 180H140"/>
+  <path class="w" d="M0 180V195"/>
+</g>
+<g id="net-OUT1"><title>OUT1</title>
+  <path class="w" d="M200 180H340"/>
+  <path class="w" d="M340 180V195"/>
+</g>
+<g id="net-VB2"><title>VB2</title>
+  <path class="w" d="M0 310H140"/>
+  <path class="w" d="M0 310V325"/>
+</g>
+<g id="net-OUT2"><title>OUT2</title>
+  <path class="w" d="M200 310H340"/>
+  <path class="w" d="M340 310V325"/>
+</g>
+<path class="s" d="M159 224H181M163 229H177M167 234H173"/>
+<path class="s" d="M-11 270H11M-7 275H7M-3 280H3"/>
+<path class="s" d="M329 270H351M333 275H347M337 280H343"/>
+<path class="s" d="M159 354H181M163 359H177M167 364H173"/>
+<path class="s" d="M-11 400H11M-7 405H7M-3 410H3"/>
+<path class="s" d="M329 400H351M333 405H347M337 410H343"/>
+<g id="REG1"><title>REG1</title>
+  <g transform="translate(170 180)"><path class="w" d="M-30 0H-22M22 0H30M0 22V30"/><path class="s" d="M-22 -18H22V22H-22Z"/></g>
+  <text class="n" x="170" y="196" text-anchor="middle">REG</text>
+  <text x="170" y="155" text-anchor="middle"><tspan class="id">REG1</tspan><tspan class="v" dx="6">AMS1117 3.3 V</tspan></text>
+</g>
+<g id="BAT1"><title>BAT1</title>
+  <g transform="translate(0 225)"><path class="w" d="M0 -30V-4M0 4V30"/><path class="s" d="M-14 -4H14M5 -11H12M8.5 -14.5V-7.5"/><path class="si" d="M-7 2.5H7V6H-7Z"/></g>
+  <text class="id" x="20" y="221" text-anchor="start">BAT1</text>
+  <text class="v" x="20" y="240" text-anchor="start">4.5 V 500 mΩ</text>
+  <text class="n" x="20" y="259" text-anchor="start">three AA cells</text>
+</g>
+<g id="LOAD1"><title>LOAD1</title>
+  <g transform="translate(340 225)"><path class="w" d="M0 -30V-16M0 16V30"/><path class="s load" d="M-25 -16H25V16H-25Z"/></g>
+  <text class="n" x="340" y="229.5" text-anchor="middle">load</text>
+  <text class="id" x="372" y="221" text-anchor="start">LOAD1</text>
+  <text class="v" x="372" y="240" text-anchor="start">10 µA (3.3 V)</text>
+  <text class="n" x="372" y="259" text-anchor="start">a sleeping MCU</text>
+</g>
+<g id="REG2"><title>REG2</title>
+  <g transform="translate(170 310)"><path class="w" d="M-30 0H-22M22 0H30M0 22V30"/><path class="s" d="M-22 -18H22V22H-22Z"/></g>
+  <text class="n" x="170" y="326" text-anchor="middle">REG</text>
+  <text x="170" y="285" text-anchor="middle"><tspan class="id">REG2</tspan><tspan class="v" dx="6">MCP1703 3.3 V</tspan></text>
+</g>
+<g id="BAT2"><title>BAT2</title>
+  <g transform="translate(0 355)"><path class="w" d="M0 -30V-4M0 4V30"/><path class="s" d="M-14 -4H14M5 -11H12M8.5 -14.5V-7.5"/><path class="si" d="M-7 2.5H7V6H-7Z"/></g>
+  <text class="id" x="20" y="351" text-anchor="start">BAT2</text>
+  <text class="v" x="20" y="370" text-anchor="start">4.5 V 500 mΩ</text>
+  <text class="n" x="20" y="389" text-anchor="start">three AA cells</text>
+</g>
+<g id="LOAD2"><title>LOAD2</title>
+  <g transform="translate(340 355)"><path class="w" d="M0 -30V-16M0 16V30"/><path class="s load" d="M-25 -16H25V16H-25Z"/></g>
+  <text class="n" x="340" y="359.5" text-anchor="middle">load</text>
+  <text class="id" x="372" y="351" text-anchor="start">LOAD2</text>
+  <text class="v" x="372" y="370" text-anchor="start">10 µA (3.3 V)</text>
+  <text class="n" x="372" y="389" text-anchor="start">a sleeping MCU</text>
+</g>
+<text class="net" x="49.56" y="171" text-anchor="middle">VB1</text>
+<text class="net" x="290.44" y="171" text-anchor="middle">OUT1</text>
+<text class="net" x="49.56" y="301" text-anchor="middle">VB2</text>
+<text class="net" x="290.44" y="301" text-anchor="middle">OUT2</text>
+<text class="amp" x="-18" y="230" text-anchor="end">5.01 mA</text>
+<text class="amp" x="310" y="230" text-anchor="end">0.01 mA</text>
+<text class="amp" x="-18" y="360" text-anchor="end">0.01 mA</text>
+<text class="amp" x="310" y="360" text-anchor="end">0.01 mA</text>
+<text class="amp" x="49.56" y="195" text-anchor="middle">4.50 V</text>
+<text class="amp" x="290.44" y="195" text-anchor="middle">3.30 V</text>
+<text class="amp" x="49.56" y="325" text-anchor="middle">4.50 V</text>
+<text class="amp" x="290.44" y="325" text-anchor="middle">3.30 V</text>
+</g>
+<g transform="translate(0 321)">
+<path class="grid" d="M54.0 22V288"/><text class="tick" x="54" y="304" text-anchor="middle">1 µA</text><path class="grid" d="M160.0 22V288"/><text class="tick" x="160.01713260624678" y="304" text-anchor="middle">10 µA</text><path class="grid" d="M266.0 22V288"/><text class="tick" x="266.03426521249355" y="304" text-anchor="middle">100 µA</text><path class="grid" d="M372.1 22V288"/><text class="tick" x="372.05139781874027" y="304" text-anchor="middle">1 mA</text><path class="grid" d="M478.1 22V288"/><text class="tick" x="478.06853042498705" y="304" text-anchor="middle">10 mA</text><path class="grid" d="M584.1 22V288"/><text class="tick" x="584.0856630312338" y="304" text-anchor="middle">100 mA</text><text class="lane t" x="335" y="324" text-anchor="middle">LOAD1, LOAD2 a sleeping MCU</text><text class="lane t" x="54" y="18">OUT1 to GND, voltage</text><path class="grid" d="M54 136H616"/><text class="tick" x="48" y="140" text-anchor="end">0 V</text><path class="grid" d="M54 36H616"/><text class="tick" x="48" y="40" text-anchor="end">4.5 V</text><path class="trace" d="M54 62.67L61.02 62.67L68.05 62.67L75.08 62.67L82.10 62.67L89.13 62.67L96.15 62.67L103.18 62.67L110.20 62.67L117.23 62.67L124.25 62.67L131.28 62.67L138.30 62.67L145.32 62.67L152.35 62.67L159.38 62.67L166.40 62.67L173.43 62.67L180.45 62.67L187.47 62.67L194.50 62.67L201.53 62.67L208.55 62.67L215.57 62.67L222.60 62.67L229.63 62.67L236.65 62.67L243.67 62.67L250.70 62.67L257.73 62.67L264.75 62.67L271.78 62.67L278.80 62.67L285.82 62.67L292.85 62.67L299.88 62.67L306.90 62.67L313.93 62.67L320.95 62.67L327.98 62.67L335.00 62.67L342.02 62.67L349.05 62.67L356.07 62.67L363.10 62.67L370.13 62.67L377.15 62.67L384.18 62.67L391.20 62.67L398.22 62.67L405.25 62.67L412.28 62.67L419.30 62.67L426.32 62.67L433.35 62.67L440.38 62.67L447.40 62.67L454.42 62.67L461.45 62.67L468.48 62.68L475.50 62.68L482.52 62.68L489.55 62.68L496.58 62.68L503.60 62.69L510.63 62.69L517.65 62.69L524.68 62.70L531.70 62.70L538.72 62.71L545.75 62.71L552.78 62.72L559.80 62.73L566.82 62.74L573.85 62.76L580.88 62.77L587.90 62.79L594.92 62.81L601.95 62.83L608.98 62.86L616 63.11"/><text class="lane t" x="54" y="162">OUT2 to GND, voltage</text><path class="grid" d="M54 280H616"/><text class="tick" x="48" y="284" text-anchor="end">0 V</text><path class="grid" d="M54 180H616"/><text class="tick" x="48" y="184" text-anchor="end">4.5 V</text><path class="trace" d="M54 206.67L61.02 206.67L68.05 206.67L75.08 206.67L82.10 206.67L89.13 206.67L96.15 206.67L103.18 206.67L110.20 206.67L117.23 206.67L124.25 206.67L131.28 206.67L138.30 206.67L145.32 206.67L152.35 206.67L159.38 206.67L166.40 206.67L173.43 206.67L180.45 206.67L187.47 206.67L194.50 206.67L201.53 206.67L208.55 206.67L215.57 206.67L222.60 206.67L229.63 206.67L236.65 206.67L243.67 206.67L250.70 206.67L257.73 206.67L264.75 206.67L271.78 206.67L278.80 206.67L285.82 206.67L292.85 206.67L299.88 206.67L306.90 206.67L313.93 206.67L320.95 206.67L327.98 206.67L335.00 206.67L342.02 206.67L349.05 206.67L356.07 206.67L363.10 206.67L370.13 206.67L377.15 206.67L384.18 206.67L391.20 206.67L398.22 206.67L405.25 206.67L412.28 206.67L419.30 206.67L426.32 206.67L433.35 206.67L440.38 206.67L447.40 206.67L454.42 206.67L461.45 206.67L468.48 206.68L475.50 206.68L482.52 206.68L489.55 206.68L496.58 206.68L503.60 206.69L510.63 206.69L517.65 206.69L524.68 206.70L531.70 206.70L538.72 206.71L545.75 206.71L552.78 206.72L559.80 206.73L566.82 206.74L573.85 206.76L580.88 206.77L587.90 206.79L594.92 206.81L601.95 206.83L608.98 206.86L616 206.89"/><path class="now" d="M160.02 22V288"/><circle class="nowdot" cx="160.02" cy="62.66600653491224" r="4.5"/><text class="amp said" x="169.02" y="82.66600653491224" text-anchor="start">3.30 V</text><circle class="nowdot" cx="160.02" cy="206.66600653491224" r="4.5"/><text class="amp said" x="169.02" y="226.66600653491224" text-anchor="start">3.30 V</text>
+</g>
+<path class="grid" d="M24 659H616"/><text class="v" x="384" y="677">5.01 mA</text><text class="id" x="486.4" y="677"></text>
+<text class="n" x="24" y="677">BAT1, current</text>
+<path class="grid" d="M24 686H616"/><text class="v" x="384" y="704">12 µA</text><text class="id" x="486.4" y="704"></text>
+<text class="n" x="24" y="704">BAT2, current</text>
+<text class="n" x="24" y="731">Assumed: a load is a resistance that takes its current at its voltage; the AMS1117</text>
+<text class="n" x="24" y="750">uses 5 mA itself, needs its input 1.1 V over its output at 100 mA, and lets no more than</text>
+<text class="n" x="24" y="769">1.2 A through; that it stops when it is too hot is left out; the MCP1703 uses 2 µA</text>
+<text class="n" x="24" y="788">itself, needs its input 210 mV over its output at 100 mA, and lets no more than 400 mA</text>
+<text class="n" x="24" y="807">through; that it stops when it is too hot is left out.</text>
+</svg>

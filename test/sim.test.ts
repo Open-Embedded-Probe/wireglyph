@@ -101,7 +101,7 @@ test("an open drain reads too, where it is asked for", () => {
   assert.deepEqual(doc.diagnostics, []);
   assert.deepEqual([readersOf(parse(text)).map(pinId), readersOf(doc).map(pinId)], [["SENSOR.SCL"], ["MCU.SDA"]]);
   assert.match(still(with_).svg!, /MCU\.SDA の読み/);
-  // Low from 2, 5.8 and 13.3 us on; the short spike before the reply is too low to be read
+  // Low from 2, 6 and 13.6 us on; the short spike before the reply is too low to be read
   assert.equal(measure(doc, simulate(doc), doc.show.measures.find((m) => m.what === "falls")!), 3);
   assert.match(parse("power V 5\npin A.X V power\nR1 V GND 1k\n@show\nwave A.X").diagnostics[0]!.message, /reads nothing/);
   assert.match(parse("pin A.X N input\nR1 N GND 1k\n@show\nmeasure current A.X").diagnostics[0]!.message, /one that only reads, is not worked out/);

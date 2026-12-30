@@ -18,8 +18,7 @@ pin AD1.VREF   VDD   power
 @drive
   time 28u
   MCU.D10 on 0..1u 27u..28u
-  MCU.D13 on 2.5u..3u every 1u times 24
-  MCU.D11 on 7u..9u
+  MCU.D13 MCU.D11 spi 2u 1MHz 0x06 0x00 0x00
 
 @show
   slider VR1 0%..100%

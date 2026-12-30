@@ -1,0 +1,46 @@
+title DC/DC コンバーターの IC で 12 V から 5 V を作る
+power VIN 12
+R1    VIN IPK   0.33  "電流を見る"
+D1    GND SW    schottky
+L1    SW VOUT   220u 0.1
+C1    VOUT GND  47u polar
+R2    VOUT FB   3.6k
+R3    FB GND    1.2k
+C2    CT GND    470p  "速さを決める"
+LOAD1 VOUT GND  300mA 5V
+part U1  MC34063A
+pin U1.SWC  IPK  power
+pin U1.SWE  SW   output
+pin U1.CT   CT   analog
+pin U1.VCC  VIN  power
+pin U1.IPK  IPK  input
+pin U1.FB   FB   input
+
+@drive
+  time 1.5m
+
+@show
+  slider R2 1.2k..10k
+  slider LOAD1 10m..600m
+  slider L1 47u..470u
+  wave VOUT SW L1
+  zoom 1.2m..1.35m "細かく見る"
+  at 1.215m "細かく見る"
+  measure current L1 max 1.5
+  note "余分な電圧を熱にするリニアレギュレーターと違い、スイッチのオンとオフで、必要な分だけを L1 に渡します。12 V から 5 V、300 mA をリニアで作ると 2.1 W が熱になりますが、この回路なら約 0.3 W です。"
+  note "MC34063 は、FB が 1.25 V より低い間だけ、スイッチを入り切りします。VOUT は 1.25 V × (1 + R2 ÷ R3) に落ち着くので、R2 と R3 で好きな電圧を選べます。十分に高くなると、何回か休みます。"
+  note "スイッチがオンの間は L1 の電流が増え、オフの間は、L1 が D1 を通して流し続けます。C1 が、その波をならします。オンの長さは C2 が決めます。"
+  note "R1 の両端が 0.3 V になると、その回のオンを早く終えます。ここでは約 0.9 A で止まるので、スイッチの限界の 1.5 A を超えません。始めの、C1 が空の間に働いています。"
+
+@style
+  lang ja
+
+@text en
+  title 5 V from 12 V with a DC/DC converter IC
+  R1 "watches the current"
+  C2 "sets how fast it goes"
+  zoom "a closer look"
+  note "A linear regulator turns the voltage that is too much into heat. This one switches on and off and hands only what is needed to L1. From 12 V to 5 V at 300 mA a linear one makes 2.1 W of heat, and this circuit about 0.3 W."
+  note "An MC34063 switches only while FB is under 1.25 V. So VOUT comes to 1.25 V × (1 + R2 ÷ R3), and R2 and R3 choose the voltage. When it is high enough, the IC skips a few turns."
+  note "While the switch is on, the current in L1 rises. While it is off, L1 keeps it going through D1, and C1 evens out the waves. C2 sets how long the switch is on."
+  note "When there are 0.3 V across R1, that turn ends early. Here that is at about 0.9 A, so the switch stays under the 1.5 A it can carry. It happens at the beginning, while C1 is still empty."

@@ -9,9 +9,15 @@ export type Sink = { from: string; ohms: number; left: number; drop: number; amp
 export type Guard = { from: string; to: string; set: string; flag: string; ohms: number; volts: number; least: number; short: number; opens: [number, number]; after: number };
 /** A 555: the resistance of each of the three that share out its supply, what is under its supply at its output (`volts` at 1 mA over a junction, and a resistance), and the resistances of its output to ground and of what empties a capacitor. */
 export type Timer = { share: number; high: { ohms: number; volts?: number }; low: number; empties: number };
+/** A switching regulator: what charges and empties the capacitor that times it, between which voltages; the voltage it holds its FB at; how far IPK may be under VCC; and what is left over its transistors (`volts` at 1 mA over junctions, and a resistance) between a line and ground, or between its supply and a line. */
+export type Switcher = { charge: number; empty: number; from: number; to: number; ref: number; sense: number; below: { volts: number; ohms: number }; above: { volts: number; ohms: number } };
 export const isSink = (p: Bridge | Sink): p is Sink => "input" in p;
 export type Logic = {
   inputs: string[]; outputs: string[];
+  /** Pins that pull to ground and are looked at as well, as SDA. They are among its outputs. */
+  both?: string[];
+  /** Pins that are an input or an output, as is written, by what it remembers. Those written as inputs never drive. `ups`: whether there is a resistor of so many ohms to the supply at the k-th. */
+  ports?: { pins: string[]; ohms: number; ups: (held: boolean[], k: number) => boolean };
   /** The inputs that one of its outputs goes by, where that is not all of them. */
   by?: (output: string) => string[];
   /** What an input that is left out counts as; those not here are needed. */
@@ -21,6 +27,7 @@ export type Logic = {
   /** A switch between two of its pins, where it is made for that. */
   guard?: Guard;
   timer?: Timer;
+  switcher?: Switcher;
   /** What its outputs are, where they are made for more than another IC. */
   power?: Bridge | Sink;
   /** How many bits it remembers. */
@@ -50,6 +57,59 @@ const converter = (channels: number, bits: number): Logic => ({
   },
   out: (held, at) => { const n = numberOf(held.slice(0, 5)) - Number(at("CLK")), number = held.slice(9); return at("CS") || n < 6 ? null : n > 6 && (number[Math.abs(bits + 6 - n)] ?? false); },
 });
+/** A part that is asked and told over I2C. `address` is its own; `size` is of how many bits its memory is, which begins as `fresh`. What it is told goes to `write` byte by byte, the 0th first after its address; what it is asked for comes from `read`. */
+type Device = { address: (at: (pin: string) => boolean) => number; fresh: boolean[]; write: (memory: boolean[], byte: number, k: number) => boolean[]; read: (memory: boolean[], at: (pin: string) => boolean) => [byte: number, memory: boolean[]] };
+/** It remembers whether it is not `new` any more, since otherwise its memory is to be set up; whether it pulls SDA; what goes on (0: nothing that is for it, 1: an address, 2: it is told, 3: it is asked); how many clocks of a byte there were; the byte; whether that was not the first; and its memory. */
+const HEAD = 1 + 1 + 2 + 4 + 8 + 2;
+const onBus = ({ address, fresh, write, read }: Device): Required<Pick<Logic, "bits" | "next">> & { memory: (held: boolean[]) => boolean[]; pulls: (held: boolean[]) => boolean } => ({
+  bits: HEAD + fresh.length,
+  memory: (held) => (held[0] ? held.slice(HEAD) : fresh), pulls: (held) => held[1]!,
+  next: (held, at, rose, fell) => {
+    let pull = held[1]!, now = numberOf(held.slice(2, 4)), n = numberOf(held.slice(4, 8)), byte = numberOf(held.slice(8, 16)), k = numberOf(held.slice(16, 18)), memory = held[0] ? held.slice(HEAD) : fresh;
+    const give = () => { [byte, memory] = read(memory, at); pull = byte < 128; };
+    if (fell("SDA") && at("SCL") && !rose("SCL")) { now = 1; n = 0; pull = false; } // SDA goes down while SCL is High: it starts
+    else if (rose("SDA") && at("SCL") && !rose("SCL")) { now = 0; pull = false; } // and up: it stops
+    else if (now && rose("SCL")) {
+      if (n < 8 && now < 3) byte = ((byte << 1) & 255) | Number(at("SDA"));
+      if (n === 8 && now === 3 && at("SDA")) now = 0; // no answer: that was the last it was asked for
+      n++;
+    } else if (now && fell("SCL")) {
+      if (n === 8) {
+        if (now === 1 && byte >> 1 !== address(at)) now = 0;
+        if (now === 2) { memory = write(memory, byte, k); k = Math.min(3, k + 1); }
+        pull = now === 1 || now === 2;
+      } else if (n === 9) {
+        n = 0; pull = false;
+        if (now === 1) { now = byte & 1 ? 3 : 2; k = 0; }
+        if (now === 3) give();
+      } else if (now === 3 && n) pull = !((byte >> (7 - n)) & 1);
+    }
+    return [true, pull, ...bitsOf(now, 2), ...bitsOf(n, 4), ...bitsOf(byte, 8), ...bitsOf(k, 2), ...memory];
+  },
+});
+/** Sixteen pins that are set and read over I2C. Its memory: which register comes next, and the registers from IODIRA to OLATB. Those for interrupts are kept but do nothing. */
+const expander = (): Logic => {
+  const REGISTERS = 0x16, pins = ["A", "B"].flatMap((x) => numbers(8, `GP${x}`)), of = (memory: boolean[], register: number) => memory.slice(8 + 8 * register, 16 + 8 * register), next = (memory: boolean[], to: number) => [...bitsOf(to % REGISTERS, 8), ...memory.slice(8)];
+  const bus = onBus({
+    address: (at) => 0x20 + Number(at("A0")) + 2 * Number(at("A1")) + 4 * Number(at("A2")),
+    fresh: [...bitsOf(0, 8), ...bitsOf(0xffff, 16), ...bitsOf(0, 8 * (REGISTERS - 2))],
+    write: (memory, byte, k) => {
+      if (!k) return next(memory, byte);
+      const to = numberOf(memory.slice(0, 8)), own = to === 0x12 || to === 0x13 ? to + 2 : to, all = next(memory, to + 1); // what is written to GPIO goes to OLAT
+      return [...all.slice(0, 8 + 8 * own), ...bitsOf(byte, 8), ...all.slice(16 + 8 * own)];
+    },
+    read: (memory, at) => {
+      const from = numberOf(memory.slice(0, 8)), side = from & 1, out = of(memory, side), turned = of(memory, 2 + side), kept = of(memory, 0x14 + side);
+      return [from >> 1 === 9 ? numberOf(out.map((input, k) => (input ? at(pins[8 * side + k]!) !== turned[k] : kept[k]!))) : numberOf(of(memory, from)), next(memory, from + 1)];
+    },
+  });
+  return {
+    inputs: ["SCL", "A0", "A1", "A2", "RESET"], outputs: ["SDA", ...pins], both: ["SDA"], idle: { A0: false, A1: false, A2: false, RESET: true, ...Object.fromEntries(pins.map((n) => [n, false])) }, bits: bus.bits,
+    ports: { pins, ohms: 100e3, ups: (held, k) => bus.memory(held)[8 + 8 * 0x0c + k]! },
+    next: (held, at, rose, fell, share) => (at("RESET") ? bus.next(held, at, rose, fell, share) : held.map(() => false)),
+    out: (held, _, k) => (k === 0 ? bus.pulls(held) : bus.memory(held)[8 + k - 1] ? null : bus.memory(held)[8 + 8 * 0x14 + k - 1]!),
+  };
+};
 /** On from when its trigger is under half of what is at CONT until its threshold is over that; RESET comes before both. */
 const timer = (t: Timer): Logic => ({
   inputs: ["TRIG", "THRES", "RESET"], outputs: ["OUT", "DISCH"], idle: { RESET: true }, bits: 1, timer: t,
@@ -105,9 +165,17 @@ const LOGIC: Record<string, Logic> = {
     guard: { from: "VIN", to: "VOUT", set: "ISET", flag: "FLAG#", ohms: 0.07, volts: 60e3, least: 22e3, short: 0.6, opens: [2, 2.2], after: 8e-3 },
     out: (_, at, k) => (k === 0 ? (at("EN#") ? null : true) : false),
   },
+  MCP23017: expander(),
   // the 555, with transistors or with MOSFETs; its values are those at 5 V
   NE555: timer({ share: 5e3, high: { ohms: 1, volts: 1.3 }, low: 20, empties: 19 }),
   LMC555: timer({ share: 100e3, high: { ohms: 150 }, low: 38, empties: 15 }),
+  // turns on while its capacitor charges, if its output is too low then; and off as that is emptied. The capacitor goes by the formula in the datasheet, 40 µF for each second it is on
+  MC34063: {
+    inputs: ["FB", "IPK"], outputs: ["SWC", "SWE", "CT"], idle: { IPK: true }, bits: 2,
+    switcher: { charge: 20e-6, empty: 120e-6, from: 0.75, to: 1.25, ref: 1.25, sense: 0.3, below: { volts: 0.459, ohms: 0.234 }, above: { volts: 1.105, ohms: 0.068 } },
+    next: (held, at) => { const empties = at("CT"); return [!empties && (!at("FB") || held[0]!), empties]; },
+    out: (held, _, k) => held[k === 2 ? 1 : 0]!,
+  },
   // seven that pull to ground
   ULN2003: {
     inputs: numbers(8, "").slice(1).map((n) => `${n}B`), outputs: numbers(8, "").slice(1).map((n) => `${n}C`), by: (o) => [`${o[0]}B`], idle: {}, levels: [1.5, 2.4], bits: 0,
@@ -121,29 +189,35 @@ const METERS: Record<string, Meter> = { INA219: { plus: "VIN+", minus: "VIN-", s
 /** Those there are, by the names they are sold under. */
 export const TYPES = [...Object.keys(LOGIC), ...Object.keys(METERS)].map((n) => (n === "4017" ? "CD4017" : /^\d/.test(n) ? `74HC${n}` : n));
 /** A name without the letters for what it is made in, or for its case: those make no difference here. */
-const plain = (name: string): string => /^(?:NE|NA|SA|SE|LM|NJM)555/.test(name) ? "NE555" : /^LMC555/.test(name) ? "LMC555" : /^(?:74[A-Z]*|CD)(\d+)$/.exec(name)?.[1] ?? /^(?:ULN|TB|DRV|INA|MCP|CH)\d+(?:H\d+)?/.exec(name)?.[0] ?? "";
+const plain = (name: string): string => /^(?:NE|NA|SA|SE|LM|NJM)555/.test(name) ? "NE555" : /^LMC555/.test(name) ? "LMC555" : /^(?:MC3[34]063|NJM2360)/.test(name) ? "MC34063" : /^(?:74[A-Z]*|CD)(\d+)$/.exec(name)?.[1] ?? /^(?:ULN|TB|DRV|INA|MCP|CH)\d+(?:H\d+)?/.exec(name)?.[0] ?? "";
 const find = <T>(all: Record<string, T>, name: string | undefined): T | undefined => { const n = plain(name ?? ""); return Object.hasOwn(all, n) ? all[n] : undefined; };
 /** What is inside a part of this name, such as 74HC595. */
 export const logicOf = (name: string | undefined): Logic | undefined => find(LOGIC, name);
 export const meterOf = (name: string | undefined): Meter | undefined => find(METERS, name);
 export const timerOf = (name: string | undefined): Timer | undefined => logicOf(name)?.timer;
 /** What a comparator in a 555 says of its pin, under where it changes and over that; null for other pins. */
-export const saidOf = (type: string | undefined, pin: string, cont: boolean): [string, string] | null => { const at = !timerOf(type) ? "" : pin === "TRIG" ? (cont ? "CONT/2" : "1/3") : pin === "THRES" ? (cont ? "CONT" : "2/3") : ""; return at ? [`< ${at}`, `> ${at}`] : null; };
+export const saidOf = (type: string | undefined, pin: string, cont: boolean): [string, string] | null => { const how = switcherOf(type); if (how) return pin === "FB" ? [`< ${how.ref} V`, `> ${how.ref} V`] : pin === "IPK" ? [`> ${how.sense * 1e3} mV`, `< ${how.sense * 1e3} mV`] : null; const at = !timerOf(type) ? "" : pin === "TRIG" ? (cont ? "CONT/2" : "1/3") : pin === "THRES" ? (cont ? "CONT" : "2/3") : ""; return at ? [`< ${at}`, `> ${at}`] : null; };
 /** The voltages between which RESET of a 555 changes. */
 export const RESETS = 0.7;
+/** What goes through some junctions, `volts` over them at 1 mA, and a resistance, with `x` volts over it all, and how that goes with them. */
+function through(x: number, volts: number, ohms: number): [number, number] {
+  const by = 0.0517, is = 1e-3 / Math.exp(volts / by); // of two junctions
+  if (x <= 0) return [is * (Math.exp(x / by) - 1), (is / by) * Math.exp(x / by)];
+  let u = Math.min(x, by * Math.log1p(x / ohms / is)); // no more than this, and from above it comes down evenly
+  for (let k = 0; k < 60; k++) { const i = is * (Math.exp(u / by) - 1), off = u + i * ohms - x, step = off / (1 + ((is * ohms) / by) * Math.exp(u / by)); u -= step; if (Math.abs(step) < 1e-13) break; }
+  const g = (is / by) * Math.exp(u / by);
+  return [is * (Math.exp(u / by) - 1), g / (1 + g * ohms)];
+}
 /** What comes out of a 555 with its output at `v`, on a supply of `volts`, and how that goes with `v`. */
 export function timerGives({ high, low }: Timer, on: boolean, volts: number, v: number): [number, number] {
   if (!on) return [-v / low, -1 / low];
-  const x = volts - v, by = 0.0517; // of two junctions
-  if (high.volts === undefined) return [x / high.ohms, -1 / high.ohms];
-  const is = 1e-3 / Math.exp(high.volts / by);
-  if (x <= 0) return [is * (Math.exp(x / by) - 1), (-is / by) * Math.exp(x / by)];
-  // what is left over the resistance goes over the junctions
-  let u = Math.min(x, by * Math.log1p(x / high.ohms / is)); // no more than this, and from above it comes down evenly
-  for (let k = 0; k < 60; k++) { const i = is * (Math.exp(u / by) - 1), off = u + i * high.ohms - x, step = off / (1 + ((is * high.ohms) / by) * Math.exp(u / by)); u -= step; if (Math.abs(step) < 1e-13) break; }
-  const g = (is / by) * Math.exp(u / by);
-  return [is * (Math.exp(u / by) - 1), -g / (1 + g * high.ohms)];
+  if (high.volts === undefined) return [(volts - v) / high.ohms, -1 / high.ohms];
+  const [i, g] = through(volts - v, high.volts, high.ohms);
+  return [i, -g];
 }
+/** What the transistors of a switching regulator let through with `x` volts over them. */
+export const switched = ({ volts, ohms }: Switcher["below"], x: number): [number, number] => through(x, volts, ohms);
+export const switcherOf = (name: string | undefined): Switcher | undefined => logicOf(name)?.switcher;
 /** How much goes from `vi` to `vo` through what holds a current back, and how that goes with each: as through `ohms` up to near `limit`, and no more than that. `one`: only that way. */
 export function heldBack(vi: number, vo: number, ohms: number, limit: number, more: number, one: boolean): [i: number, byIn: number, byOut: number] {
   const soft = 2e-3, x = (vi - vo) / soft, across = !one || x > 40 ? vi - vo : soft * Math.log1p(Math.exp(x)), slope = one ? 1 / (1 + Math.exp(-x)) : 1;

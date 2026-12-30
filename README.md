@@ -100,7 +100,7 @@ From the first line that begins with `@` on, the text is about what moves, what 
 | `NAND1 OUT A B 3.3V` | Logic gate: output, then its inputs. `NOT` and `BUF` have one input; `AND`, `OR`, `NAND`, `NOR`, `XOR` and `XNOR` have two. Add `schmitt` for one with hysteresis at its inputs, `open-drain` for one that only pulls down |
 | `DFF1 Q D CLK NQ 3.3V` | D flip-flop: output, D, clock, and the output that is the opposite. It keeps what D is at the moment its clock goes from Low to High. The opposite output may be left out |
 | `TMR1 OUT TRIG THR DIS 5V` | 555 timer: output, trigger, threshold, discharge. It goes High when `TRIG` is under a third of its supply, and Low when `THR` is over two thirds. While it is Low, `DIS` is pulled to GND. `DIS` may be left out. With `NE555` or `LMC555` its output is more like that of the one named. To use `RESET` and `CONT` too, draw it as under "555 timers" below |
-| `REG1 OUT IN 3.3V drop 0.3V` | Regulator: output, input. The values are the voltage it gives and how much higher its input has to be. Its third end is on GND |
+| `REG1 OUT IN 3.3V drop 0.3V` | Regulator: output, input. The values are the voltage it gives and how much higher its input has to be. With a name, as in `REG1 OUT IN 3.3V AMS1117`, how much higher that is, the most it gives and what it uses itself are those of that IC. There are `LM1117` (`AMS1117`, `AZ1117` and `LD1117` are the same), the 78 series such as `7805`, `NJU7223`, `LP2950` and `MCP1703`. Its third end is on GND |
 | `TS1 OUT IN MCP9700 25C` | Temperature sensor IC: output, supply. The values are which one it is and how warm it is; it gives a voltage for that. There are `MCP9700`, `MCP9701`, `LM35`, `LM61` and `TMP36`; 25 °C where none is written. Its third end is on GND |
 | `ID1 OUT IN CH213` | Ideal diode IC: output, input. It lets a current through one way only, with hardly any voltage lost, and holds back too much of it. It guards against a supply connected the wrong way round. Its third end is on GND |
 | `PC1 A K C E 50%` | Optocoupler: anode and cathode of its LED, collector and emitter of its transistor. The value is the CTR, how much of the current in the LED the transistor carries. Without it, 100 % |
@@ -181,6 +181,28 @@ pin U1.OUT    OUT   output
 
 An `MCP3208`, `MCP3204`, `MCP3008` or `MCP3004` reads the input it is asked for over `CLK`, `DIN` and `CS`, and answers with the number on `DOUT`, one bit at a time. Its inputs, from `CH0` on, are `analog`, and `DOUT` is `output`. With `VREF` as a `power` pin on a supply it reads up to that voltage, and up to that of its `part` where it is left out.
 
+### More pins over I2C
+
+An `MCP23017` sets its sixteen pins as it is told over I2C, and answers with what is at them.
+
+```text
+part MCU  3.3V
+part U1   3.3V MCP23017
+pin MCU.SDA  SDA  open-drain
+pin MCU.SCL  SCL  open-drain
+pin U1.SDA   SDA  open-drain
+pin U1.SCL   SCL  input
+pin U1.GPA0  LED  output
+pin U1.GPB0  BTN  input
+
+@drive
+  MCU.SCL MCU.SDA i2c 20u 100kHz write 0x20 0x00 0xFE
+```
+
+Write each of `GPA0` to `GPA7` and `GPB0` to `GPB7` as the `output` or `input` it is used as. As in the real IC, all of them are inputs at first. Even one written as `output` does nothing until a 0 is sent for it to `IODIRA` (0x00) or `IODIRB` (0x01). One written as `input` never drives its line, whatever is sent.
+
+`A0`, `A1` and `A2` choose the address. Those left out count as being on GND, and with none of them it is `0x20`. `RESET` counts as being on the supply where it is left out. There is no `INTA` or `INTB`.
+
 ### Driver ICs
 
 With the name of an IC that drives motors or relays, its outputs are worked out too.
@@ -204,6 +226,29 @@ pin DR1.AO2   M2   output
 | `ULN2003` | Pulls seven lines to GND; its outputs are written as `open-drain` | `1B` to `7B` | `1C` to `7C` | (`COM`) |
 
 Only the inputs that the outputs in use go by are needed. `VM` is a `power` pin: the High of the outputs comes from there. `COM` of a `ULN2003` is where its diodes lead what a coil makes as it is switched off.
+
+### DC/DC converter ICs
+
+With a coil, an `MC34063` (an `NJM2360` is the same) makes a voltage lower or higher than its supply.
+
+```text
+part U1   MC34063A
+pin U1.SWC  IPK  power
+pin U1.SWE  SW   output
+pin U1.CT   CT   analog
+pin U1.VCC  VIN  power
+pin U1.IPK  IPK  input
+pin U1.FB   FB   input
+```
+
+| Pin | What it does |
+|---|---|
+| `SWC` `SWE` | Both ends of its switch (collector and emitter). Written as above it is a switch between a supply and a line. For one that pulls a line to GND, write `SWC` as `open-drain` and leave `SWE` out |
+| `CT` | Where the capacitor goes that sets how fast it is |
+| `FB` | The input it compares with 1.25 V |
+| `IPK` | The input that watches the current. At 0.3 V under `VCC` it ends that turn early. Where it is left out, nothing holds the current back |
+
+The last one, `DRC` (the collector of its driver), counts as joined to `SWC`.
 
 ### Switches for the supply of USB
 
@@ -249,6 +294,10 @@ A voltage is told even if it is over for an instant. A current or heat is not to
 | `MCU.SCL on 20u..520u` and `MCU.SCL on 1.6m..1.61m every 75u times 8` | More lines for the same name add up, as long as their times do not overlap |
 | `SW1 on 5m..25m bounce` | The contacts bounce (switches only) |
 | `FLASH.DO free 0..10u` | When an `output` lets go of its line. It goes on a line of its own, apart from `on` |
+| `MCU.TX uart 20u 115200 "A"` | Sends over UART: when it starts, how fast, and what. That is `"TEXT"`, or numbers from 0 to 255, such as `65`, `0x41` or `0b01000001` |
+| `MCU.SCK MCU.MOSI spi 2u 1MHz 0x9F 0x00` | Sends over SPI (mode 0), with the pins for the clock and the data in that order. A third one is CS, which is Low while it sends |
+| `MCU.SCL MCU.SDA i2c 5u 100kHz write 0x20 0x12 0x01` | Writes over I2C. After `write` come the address, of 7 bits, and what is sent |
+| `MCU.SCL MCU.SDA i2c 5u 100kHz write 0x20 0x13 read 0x20 1` | Goes on to read. After `read` come the address and how many bytes to take. It starts again without a stop in between |
 
 "On" means closed for a switch, over at its last named end for a changeover switch, pulling to GND for an `open-drain`, and High for an `output` or a `port`. Where two outputs drive one net High and Low at the same time, a warning says so.
 
@@ -347,8 +396,10 @@ Components are worked out with simple models, so expect differences from real on
 - The resistances and diodes of driver ICs are the typical ones of their datasheets. One output has 0.25 Ω in a `TB6612FNG`, about 0.15 Ω in a `DRV8835` and 0.3 Ω in a `TB67H450`, and a diode leaves 1 V at 1 A. A `ULN2003` leaves about 0.9 V at 100 mA. That they stop when they are too hot or carry too much, and that a `TB67H450` can limit its current, is left out.
 - An `INA219` reads the difference in steps of 10 µV up to ±320 mV, and the voltage in steps of 4 mV up to 26 V. Its errors, and the time it takes, are left out.
 - A converter IC makes a number of the voltage there is at the one moment its clock says. The time it needs to take that in, and its errors, are left out.
+- At 1 A the switch of an `MC34063` leaves about 1.05 V between a line and GND, and about 1.5 V between a supply and a line. How long it is on follows the formula in its datasheet, the capacitor at `CT` ÷ 40 µF, in seconds. Emptying that takes a sixth of the time. Its delays, and the current it uses itself, are left out.
 - A `CH217` has 70 mΩ while on. It holds the current to what was set with its output at 5 V, to 60 % of that at 0 V, and evenly between. It begins to work with 2.2 V at its supply and stops under 2.0 V. A `CH213` has 160 mΩ and holds the current to 1.3 A, or to 0.25 A with its output under 0.95 V. That they stop when they are too hot, take a moment to turn on, or discharge their output once off, is left out.
-- A regulator uses no current of its own and has no limit to what it gives. The LED in an optocoupler has a Vf of about 1.2 V, and how long an optocoupler takes to switch is left out.
+- A regulator with a name follows the typical values of its datasheet. The most a `NJU7223` gives is its absolute maximum of 0.7 A, and for an `MCP1703` it is the 0.4 A it gives into a short. That one uses more itself the more it gives (an `LP2950` about 8 mA at 100 mA), and stops when it is too hot, is left out.
+- A regulator without a name uses no current of its own and has no limit to what it gives. The LED in an optocoupler has a Vf of about 1.2 V, and how long an optocoupler takes to switch is left out.
 - A transformer has no losses, and its two coils are perfectly coupled. It passes no direct current. Its core does not saturate, so the current in a coil can grow without end.
 - A MOSFET begins to carry a little current just before its threshold, within about 0.1 V.
 - Supplies keep their voltage however much current is drawn.
@@ -422,6 +473,8 @@ Before a picture is given out, the connections are read back from the lines as d
 | SPI | [spi.glyph](examples/spi.glyph) | [SVG](examples/spi.en.svg) |
 | Two parts on one SPI bus | [spi-two.glyph](examples/spi-two.glyph) | [SVG](examples/spi-two.en.svg) |
 | More analog inputs with an IC on SPI | [adc-spi.glyph](examples/adc-spi.glyph) | [SVG](examples/adc-spi.en.svg) |
+| More output pins, with an IC on I2C | [io-expander.glyph](examples/io-expander.glyph) | [SVG](examples/io-expander.en.svg) |
+| More input pins, with an IC on I2C | [io-expander-in.glyph](examples/io-expander-in.glyph) | [SVG](examples/io-expander-in.en.svg) |
 | Calming the ringing of a fast signal | [damping.glyph](examples/damping.glyph) | [SVG](examples/damping.en.svg) |
 | Lighting many LEDs from three pins | [shift-out.glyph](examples/shift-out.glyph) | [SVG](examples/shift-out.en.svg) |
 | Reading many buttons on three pins | [shift-in.glyph](examples/shift-in.glyph) | [SVG](examples/shift-in.en.svg) |
@@ -464,12 +517,17 @@ Before a picture is given out, the connections are read back from the lines as d
 | A voltage that stays when the supply does not | [reference.glyph](examples/reference.glyph) | [SVG](examples/reference.en.svg) |
 | A radio on a coin cell | [coin-cell.glyph](examples/coin-cell.glyph) | [SVG](examples/coin-cell.en.svg) |
 | From the supply going off to the stop | [regulator.glyph](examples/regulator.glyph) | [SVG](examples/regulator.en.svg) |
+| What drains a battery while the MCU sleeps | [sleep-regulator.glyph](examples/sleep-regulator.glyph) | [SVG](examples/sleep-regulator.en.svg) |
 | Making 3.3 V from 5 V | [buck.glyph](examples/buck.glyph) | [SVG](examples/buck.en.svg) |
+| 5 V from 12 V with a DC/DC converter IC | [buck-ic.glyph](examples/buck-ic.glyph) | [SVG](examples/buck-ic.en.svg) |
+| 12 V from 5 V with a DC/DC converter IC | [boost-ic.glyph](examples/boost-ic.glyph) | [SVG](examples/boost-ic.en.svg) |
 | An isolated supply | [flyback.glyph](examples/flyback.glyph) | [SVG](examples/flyback.en.svg) |
 | A higher voltage with capacitors | [charge-pump.glyph](examples/charge-pump.glyph) | [SVG](examples/charge-pump.en.svg) |
 | What the CC line of USB Type-C says about the current | [usb-c.glyph](examples/usb-c.glyph) | [SVG](examples/usb-c.en.svg) |
 | Guarding the supply of a USB port | [usb-port.glyph](examples/usb-port.glyph) | [SVG](examples/usb-port.en.svg) |
 | Holding down the voltage as USB is plugged in | [usb-plug.glyph](examples/usb-plug.glyph) | [SVG](examples/usb-plug.en.svg) |
+| Guarding a data line of USB against static electricity | [usb-esd.glyph](examples/usb-esd.glyph) | [SVG](examples/usb-esd.en.svg) |
+| The capacitance of what guards USB slows its signal | [usb-slow.glyph](examples/usb-slow.glyph) | [SVG](examples/usb-slow.en.svg) |
 | Surviving a supply connected the wrong way round | [reverse.glyph](examples/reverse.glyph) | [SVG](examples/reverse.en.svg) |
 | Cutting off a voltage that is too high | [over-voltage.glyph](examples/over-voltage.glyph) | [SVG](examples/over-voltage.en.svg) |
 

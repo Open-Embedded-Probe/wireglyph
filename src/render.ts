@@ -151,7 +151,7 @@ function drawBox(b: Box, m: Moment): { back: string; front: string } {
       `<path class="si${fet}" d="M${x(53)} ${y + 58}L${x(62)} ${y + 53.5}V${y + 62.5}Z"/>`, path(m.on.has(name) ? "a gate on" : "a gate", `M${x(77)} ${y + 42}H${x(width - 16)}`), path("s" + fet, ground(edge + dir * 50, y + 90))]));
     else if (pin.kind === "analog") { // a converter: its point is where the voltage comes in
       const p = [x(58 + b.inset), x(68 + b.inset), x(92 + b.inset)];
-      inner.push(group(name, name, [path("w", `M${p[0]} ${y}H${x(0)}`), path("s", `M${p[0]} ${y}L${p[1]} ${y - 13}H${p[2]}V${y + 13}H${p[1]}Z`), path("a", `M${p[2]} ${y}H${x(width - 34)}`), ...(pin.sets || pin.name === "CONT" ? [] : [text({ cls: "n", x: edge + dir * (78 + b.inset), y: y + 4.5, text: "AD", anchor: "middle" })])]));
+      inner.push(group(name, name, [path("w", `M${p[0]} ${y}H${x(0)}`), path("s", `M${p[0]} ${y}L${p[1]} ${y - 13}H${p[2]}V${y + 13}H${p[1]}Z`), path("a", `M${p[2]} ${y}H${x(width - 34)}`), ...(pin.sets || (pin.reads && !pin.reads.from && (pin.name === "CONT" || pin.name === "CT")) ? [] : [text({ cls: "n", x: edge + dir * (78 + b.inset), y: y + 4.5, text: "AD", anchor: "middle" })])]));
     } else if (pin.gated) { // a switch, as it is on or off
       const shut = m.on.has(name);
       inner.push(group(name, name, [path("w", `M${x(0)} ${y}H${x(54 + b.inset)}`), path("s", `M${x(54 + b.inset)} ${y}${shut ? `H${x(88 + b.inset)}` : `L${x(84 + b.inset)} ${y - 15}M${x(88 + b.inset)} ${y}`}H${x(width - 34)}`), `<circle class="si" cx="${x(54 + b.inset)}" cy="${y}" r="2.4"/>`]));

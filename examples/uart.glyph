@@ -10,8 +10,8 @@ pin GPS.TX  RXD  output
 
 @drive
   time 220u
-  MCU.TX on 0..20u 28.68u..37.36u 80.76u..89.44u 98.12u..220u
-  GPS.TX on 0..120u 128.68u..146.04u 154.72u..163.4u 180.76u..189.44u 198.12u..220u
+  MCU.TX uart 20u 115200 "A"
+  GPS.TX uart 120u 115200 "K"
 
 @show
   slider C1 C2 10p..100n

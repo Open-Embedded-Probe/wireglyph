@@ -1,0 +1,46 @@
+title I2C の IC で入力の端子を増やす
+power VDD 3.3
+R1    VDD SDA  4.7k
+R2    VDD SCL  4.7k
+SW1   BTN GND
+C1    BTN GND  30p  assumed "配線の容量"
+part MCU  3.3V
+part U1   3.3V MCP23017
+pin MCU.SDA  SDA  open-drain
+pin MCU.SCL  SCL  open-drain
+pin U1.SDA   SDA  open-drain
+pin U1.SCL   SCL  input
+pin U1.GPB0  BTN  input
+
+@drive
+  time 1.5m
+  SW1 on 850u..1.5m
+  MCU.SCL MCU.SDA i2c 20u  100kHz write 0x20 0x0D 0x01
+  MCU.SCL MCU.SDA i2c 400u 100kHz write 0x20 0x13 read 0x20 1
+  MCU.SCL MCU.SDA i2c 1m   100kHz write 0x20 0x13 read 0x20 1
+
+@show
+  wave SDA SCL BTN
+  zoom 0..380u "プルアップを入れる"
+  zoom 670u..810u "離している時の値"
+  zoom 1.27m..1.41m "押している時の値"
+  at 760u "離している時の値"
+  measure high BTN
+  note "MCP23017 の端子は、電源を入れた時から入力です。ボタンをつなぐなら、0x0D 番の GPPUB へ 0x01 を書いて、GPB0 の中のプルアップ（約 100 kΩ）を入れます。それまで BTN は、どちらとも決まりません。"
+  note "読む時は、まず 0x13 番の GPIOB を読むと書いて伝えます。続けて、止めずにもう一度始め、今度は読む向きで番地を送ります。すると IC が、クロックに合わせて 8 bit を上の桁から返します。"
+  note "ボタンを離している時の返事は 0000 0001、押している時は 0000 0000 です。MCU は返事を 1 バイト受け取ったら、SDA を High のままにして、もう要らないと伝えます。"
+  note "MCU から読みに行くまで、ボタンの変化は分かりません。実物には、変わった時に知らせる INTA と INTB の端子もあります。"
+
+@style
+  lang ja
+
+@text en
+  title More input pins, with an IC on I2C
+  C1 "of the wiring"
+  zoom "the pull-up is set"
+  zoom "read, not pressed"
+  zoom "read, pressed"
+  note "The pins of the MCP23017 are inputs from the start. For a button, 0x01 is written to GPPUB, at 0x0D, which turns on the pull-up inside at GPB0, of about 100 kΩ. Until then BTN is neither High nor Low."
+  note "To read, the MCU first writes which register it wants: GPIOB, at 0x13. Without a stop it starts again, and sends the address with the bit for reading. The IC then gives eight bits, the highest first, one at each clock."
+  note "The answer is 0000 0001 with the button up, and 0000 0000 with it pressed. After the one byte the MCU leaves SDA High, which says that it wants no more."
+  note "The MCU learns of a button only as it asks. The real IC has two more pins, INTA and INTB, that tell when something has changed."

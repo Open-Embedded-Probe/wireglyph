@@ -1,0 +1,93 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { connectionsHold } from "../src/check.ts";
+import { layout } from "../src/layout.ts";
+import { valueAt } from "../src/measure.ts";
+import { parse } from "../src/parse.ts";
+import { fights, simulate } from "../src/sim.ts";
+import { still } from "../src/still.ts";
+import "../src/languages.ts";
+import { clash } from "./clash.ts";
+
+const PINS = "part MCU 3.3V\npin MCU.SDA SDA open-drain\npin MCU.SCL SCL open-drain\npin MCU.TX TXD output\npin MCU.CK CK output\npin MCU.DO DO output\npin MCU.CS CS output\npower VDD 3.3\nR1 VDD SDA 2.2k\nR2 VDD SCL 2.2k\n@drive\n";
+const on = (lines: string, pin: string) => { const doc = parse(PINS + lines); assert.deepEqual(doc.diagnostics, [], lines); return doc.drives.find((d) => d.target === pin)!.on.map((r) => r.map((t) => Number((t * 1e6).toFixed(2)))); };
+
+test("bytes on one line become the times at which the wires of a bus are on", () => {
+  // the A of examples/uart.glyph: a Low, 1 0 0 0 0 0 1 0, and High from then on
+  const a = [[0, 20], [28.68, 37.36], [80.76, 89.44], [98.12, 220]];
+  for (const what of ['"A"', "65", "0x41", "0b01000001"]) assert.deepEqual(on(`time 220u\nMCU.TX uart 20u 115200 ${what}`, "MCU.TX").map((r) => r.map((t) => Math.round(t * 10))), a.map((r) => r.map((t) => Math.round(t * 10))));
+  // the clock goes up in the middle of each bit, and CS is Low all along
+  const spi = "time 20u\nMCU.CK MCU.DO MCU.CS spi 1u 1MHz 0x06 1";
+  assert.deepEqual(on(spi, "MCU.CK"), Array.from({ length: 16 }, (_, k) => [1.5 + k, 2 + k]));
+  assert.deepEqual(on(spi, "MCU.DO"), [[6, 8], [16, 17]]);
+  assert.deepEqual(on(spi, "MCU.CS"), [[0, 1], [17.5, 20]]);
+  // an open drain is on while the line is Low: the start, 1001 0000, and a stop; the answer is left to the other end
+  assert.deepEqual(on("MCU.SCL MCU.SDA i2c 5u 100kHz write 0x48", "MCU.SDA"), [[5, 11.25], [21.25, 41.25], [51.25, 91.25], [101.25, 110.5]]);
+  assert.equal(on("MCU.SCL MCU.SDA i2c 5u 100kHz write 0x48 1 read 0x48 2", "MCU.SCL").length, 9 * 5 + 2);
+  // more lines for the same wires add up, and an end is found where none is given
+  assert.equal(on("MCU.TX uart 0 9600 1\nMCU.TX uart 2m 9600 2", "MCU.TX").at(-1)![1], parse(`${PINS}MCU.TX uart 0 9600 1\nMCU.TX uart 2m 9600 2`).time! * 1e6);
+});
+
+test("SDA changes only while SCL is Low, but for a start and a stop", () => {
+  for (const rate of ["100kHz", "400kHz", "1MHz"]) {
+    const doc = parse(`${PINS}MCU.SCL MCU.SDA i2c 5u ${rate} write 0x55 0xAA 0x0F read 0x55 2`), of = (n: string) => doc.drives.find((d) => d.target === n)!.on, low = of("MCU.SCL");
+    const high = of("MCU.SDA").flatMap(([from, to]) => [["down", from], ["up", to]] as const).filter(([, t]) => !low.some(([a, b]) => t > a && t < b));
+    assert.deepEqual(high.map(([way]) => way), ["down", "down", "up"], rate); // it starts, starts again, and stops
+  }
+});
+
+test("a line of bytes that cannot be is told", () => {
+  for (const [line, want] of [
+    ["MCU.TX uart 0 9600", "a line like this is TX uart START"], ["MCU.TX uart 0 9600 0x100", "0x100 is no byte"], ["MCU.TX uart 0 0 1", "a line like this"], ["MCU.SCL i2c 0 100kHz write 0x48", "a line like this is SCL SDA i2c"],
+    ["MCU.SCL MCU.SDA i2c 0 100kHz write 0x90", "0x90 is no address"], ["MCU.SCL MCU.SDA i2c 0 100kHz read 0x48", "read needs an address and how many"], ["MCU.CK MCU.CK spi 0 1MHz 1", "a line like this is SCK MOSI [CS]"],
+    ["MCU.TX uart 0 9600 1\nMCU.TX uart 1m 9600 2", "line 12 still goes on over MCU.TX then"], ["MCU.TX on 0..1m\nMCU.TX uart 2m 9600 2", "MCU.TX is on at the times of line 12 already"], ["MCU.XX uart 0 9600 1", "MCU.XX is no switch, output pin or port"],
+    ["MCU.CK MCU.TX spi 0 1MHz 1\nMCU.TX uart 1m 9600 2", "MCU.TX rests at another level on line 12"],
+  ] as const) { const told = parse(PINS + line).diagnostics; assert.ok(told.some((d) => d.severity === "warning" && d.message.includes(want)), `${line}: ${told.map((d) => d.message)}`); }
+});
+
+/** An MCP23017 with a button at some of its pins and a resistor at others, and what the MCU says to it. */
+const expander = (own: string, says: string, address = "") => parse(`power VDD 3.3\nR1 VDD SDA 2.2k\nR2 VDD SCL 2.2k\npart MCU 3.3V\npart U1 3.3V MCP23017\npin MCU.SDA SDA open-drain\npin MCU.SCL SCL open-drain\npin U1.SDA SDA open-drain\npin U1.SCL SCL input\n${address}${own}\n@drive\n${says}`);
+/** What comes back over SDA in the n-th byte, looked at in the middle of each High of SCL; null where it is not answered. */
+const byteAt = (doc: ReturnType<typeof parse>, n: number): [number, boolean] => {
+  const r = simulate(doc), low = doc.drives.find((d) => d.target === "MCU.SCL")!.on, bits = Array.from({ length: 9 }, (_, k) => { const j = 9 * n + k; return valueAt(r, r.v.get("SDA")!, (low[j]![1] + low[j + 1]![0]) / 2) > 1.65; });
+  return [bits.slice(0, 8).reduce((s, b) => 2 * s + Number(b), 0), !bits[8]];
+};
+
+test("an MCP23017 answers at its address and sets the pins it is told to", () => {
+  const out = "pin U1.GPA0 QA output\nR3 QA GND 1k\npin U1.GPB7 QB output\nR4 QB GND 1k", say = (lines: string) => { const doc = expander(out, lines); assert.deepEqual(doc.diagnostics, [], lines); const r = simulate(doc); return ["QA", "QB"].map((n) => Number(r.v.get(n)!.at(-1)! > 2)).join(""); };
+  const line = (at: string, ...bytes: string[]) => `MCU.SCL MCU.SDA i2c ${at} 400kHz write 0x20 ${bytes.join(" ")}\n`;
+  assert.equal(say(line("5u", "0x12", "0x01", "0x80")), "00"); // all of them are inputs at first
+  assert.equal(say(line("5u", "0", "0", "0") + line("200u", "0x12", "0x01", "0x80")), "11"); // one register after the other
+  assert.equal(say(line("5u", "0", "0", "0") + line("200u", "0x14", "0x01")), "10");
+  assert.equal(say(line("5u", "0", "0", "0") + line("200u", "0x12", "1", "0x80") + line("400u", "0x12", "0")), "01");
+  const reset = expander(`${out}\npin U1.RESET RST input\npin MCU.R RST output`, `MCU.R on 0..400u\n${line("5u", "0", "0", "0")}${line("200u", "0x12", "1", "0x80")}time 500u`), r = simulate(reset);
+  assert.deepEqual([3.9e-4, 4.5e-4].map((t) => valueAt(r, r.v.get("QA")!, t) > 2), [true, false]);
+  // there is an answer only at its own address, which A0 to A2 choose
+  for (const [address, a2, yes] of [["0x20", "GND", true], ["0x24", "GND", false], ["0x24", "VDD", true], ["0x20", "VDD", false]] as const)
+    assert.equal(byteAt(expander("pin U1.GPA0 QA output\nR3 QA GND 1k", `MCU.SCL MCU.SDA i2c 5u 400kHz write ${address} 0`, `pin U1.A2 ${a2} input\n`), 0)[1], yes, `${address} ${a2}`);
+});
+
+test("an MCP23017 tells what is at its pins, and holds them High where it is told to", () => {
+  const own = "pin U1.GPB0 BA input\npin U1.GPB1 BB input\nSW1 BA GND\nSW2 BB GND", read = "MCU.SCL MCU.SDA i2c 200u 400kHz write 0x20 0x13 read 0x20 2\ntime 400u";
+  const ask = (before: string, closed: string) => { const doc = expander(own, `${closed}MCU.SCL MCU.SDA i2c 5u 400kHz write 0x20 ${before}\n${read}`); assert.deepEqual(doc.diagnostics, []); return doc; };
+  const seen = (doc: ReturnType<typeof parse>, before: number, k: number) => { // the clocks of what was written first, then two bytes, a new start and an address
+    const r = simulate(doc), low = doc.drives.find((d) => d.target === "MCU.SCL")!.on.slice(9 * before + 1 + 18 + 1 + 9 + 9 * k);
+    return low.slice(0, 8).reduce((s, x, j) => 2 * s + Number(valueAt(r, r.v.get("SDA")!, (x[1] + low[j + 1]![0]) / 2) > 1.65), 0);
+  };
+  assert.equal(seen(ask("0x0D 0x03", ""), 3, 0), 3);
+  assert.equal(seen(ask("0x0D 0x03", "SW2 on 0..400u\n"), 3, 0), 1);
+  assert.equal(seen(ask("0x0D 0x01", ""), 3, 0), 1); // nothing holds the other
+  assert.equal(seen(ask("0x03 0x03", "SW1 on 0..400u\n"), 3, 0), 3); // turned over: neither is High
+  assert.equal(seen(ask("0x14 0x5A", ""), 3, 1), 0x5a); // the register after GPIOB is OLATA
+});
+
+test("an MCP23017 is drawn right with all of its pins, and errors about them are told", () => {
+  const all = ["A", "B"].flatMap((x, j) => Array.from({ length: 8 }, (_, k) => (j ? `pin U1.GP${x}${k} I${k} input\nSW${k} I${k} GND` : `pin U1.GP${x}${k} O${k} output\nR1${k} O${k} GND 1k`))).join("\n");
+  const doc = expander(all, "MCU.SCL MCU.SDA i2c 5u 400kHz write 0x20 0 0", "pin U1.A0 VDD input\npin U1.A1 GND input\n"), { layout: drawn, diagnostics } = layout(doc, true);
+  assert.deepEqual([doc.diagnostics, diagnostics, connectionsHold(doc, drawn!), clash(drawn!), fights(doc)], [[], [], true, null, []]);
+  const errors = (text: string) => expander(text, "time 1m").diagnostics.map((d) => d.message).join();
+  assert.match(errors("pin U1.GPA0 X open-drain"), /GPA0 of a MCP23017 is an input or an output/);
+  assert.match(errors("pin U1.GPA8 X output"), /has no GPA8/);
+  assert.match(parse("part U1 3.3V MCP23017\npin U1.SDA X input\npin U1.SCL Y input").diagnostics.map((d) => d.message).join(), /SDA of a MCP23017 is an open-drain/);
+  assert.ok(still("title x\n" + ["part MCU 3.3V", "part U1 3.3V MCP23017", "pin MCU.SCL SCL output", "pin U1.SCL SCL input", "pin U1.GPA0 Q output", "R1 Q GND 1k", "@drive", "MCU.SCL on 0..1u"].join("\n")).svg);
+});

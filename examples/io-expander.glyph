@@ -1,0 +1,42 @@
+title I2C の IC で出力の端子を増やす
+power VDD 3.3
+R1    VDD SDA  4.7k
+R2    VDD SCL  4.7k
+LED1  LED A1   2V
+R3    A1 GND   470
+part MCU  3.3V
+part U1   3.3V MCP23017 max 25mA
+pin MCU.SDA  SDA  open-drain
+pin MCU.SCL  SCL  open-drain
+pin U1.SDA   SDA  open-drain
+pin U1.SCL   SCL  input
+pin U1.GPA0  LED  output
+
+@drive
+  time 700u
+  MCU.SCL MCU.SDA i2c 20u 100kHz write 0x20 0x00 0xFE
+  MCU.SCL MCU.SDA i2c 350u 100kHz write 0x20 0x12 0x01
+
+@show
+  slider R3 100..10k
+  wave SDA SCL LED
+  zoom 0..320u "GPA0 を出力にする"
+  zoom 330u..650u "High にする"
+  at 630u "High にする"
+  measure current LED1 max 25m
+  note "MCP23017 は、I2C の 2 本の線で、入力にも出力にも使える端子を 16 本増やす IC です。A0 から A2 で番地を変えると、同じ 2 本に 8 個までつなげます。3 本とも GND なら 0x20 番地です。"
+  note "MCU は、番地、中の場所（レジスター）の番号、入れる値の順に送ります。1 バイトごとに、IC が SDA を Low に引いて返事をします。返事がない時は、番地か配線が違っています。"
+  note "電源を入れた時、端子はどれも入力です。初めに 0x00 番の IODIRA へ 0xFE を書いて、GPA0 だけを出力にします。続けて 0x12 番の GPIOA へ 0x01 を書くと、返事のクロックが下がった所で LED が光ります。"
+  note "100 kHz では、端子を 1 回変えるのに約 0.3 ms かかります。ボタンや LED には十分ですが、速い信号や PWM には向きません。"
+
+@style
+  lang ja
+
+@text en
+  title More output pins, with an IC on I2C
+  zoom "GPA0 made an output"
+  zoom "set High"
+  note "The MCP23017 adds sixteen pins, each an input or an output, over the two wires of I2C. A0 to A2 change its address, so that up to eight of them share the wires. With all three at GND it is 0x20."
+  note "The MCU sends the address, the number of a place inside (a register), and what to put there. After each byte the IC answers by pulling SDA Low. Where no answer comes, the address or the wiring is wrong."
+  note "At first all of its pins are inputs. 0xFE written to IODIRA, at 0x00, makes GPA0 an output. Then 0x01 is written to GPIOA, at 0x12, and as the clock of the last answer goes down, the LED lights up."
+  note "At 100 kHz it takes some 0.3 ms to change a pin once. That will do for buttons and LEDs, but not for fast signals or for PWM."

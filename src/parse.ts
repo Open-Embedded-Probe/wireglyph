@@ -1,7 +1,8 @@
 import type { Block } from "./blocks.ts";
 import { THEMES, type Theme } from "./theme.ts";
-import { isSink, logicOf, meterOf, timerOf, TYPES } from "./logic.ts";
-import { LIT, LUX, parseValue, UNIT, IDEALS, SENSORS } from "./value.ts";
+import { busOf, readSend, wiresOf, type Send, type Wire } from "./bus.ts";
+import { isSink, logicOf, meterOf, switcherOf, timerOf, TYPES } from "./logic.ts";
+import { LIT, LUX, parseValue, UNIT, IDEALS, REGULATORS, regulatorOf, SENSORS } from "./value.ts";
 import { langOf, LANGS, placesIn, WORDS, type Key, type Lang, type Words as Fixed } from "./words.ts";
 
 /** LOAD: something that takes a current, whatever is in it. OP, GATE, REG and PC are chips: OP an op-amp, a comparator or an amplifier of so many times, GATE a logic gate, REG a regulator, PC an optocoupler. V a source of voltage and I one of current, NTC a thermistor, LDR a resistor that goes by the light on it, F a fuse, J a JFET. T, a transformer, is drawn as a chip too. FF a D flip-flop and TMR a 555 timer are chips as well. FB a ferrite bead, PT a phototransistor and PD a photodiode, whose current goes by the light on them. TH a thyristor or a triac, REF what holds the voltage of its middle end by the current it takes, such as a TL431: both are drawn as transistors are. */
@@ -58,6 +59,8 @@ export type Doc = {
   drives: Drive[];
   /** When an output lets go of its line, as one that is not selected does: `on` then. */
   frees: Drive[];
+  /** Bytes that go over some wires; `drives` has when each of those is on, too. */
+  sends: Send[];
   time: number | null;
   show: Show;
   style: { symbols?: "ansi" | "iec"; lang?: Lang; theme?: Theme };
@@ -132,7 +135,7 @@ export const endOf = (doc: Doc): number => doc.time ?? Math.max(...doc.elements.
 type Words = { line: number; fixed: Partial<Fixed>; at: Map<string, number>; title?: string; names: Map<string, { text: string; line: number }>; zoom: string[]; note: string[]; measure: string[] };
 /** Reads the text, with the author's words in the language asked for where they are written in it. A line that cannot be read is told in `diagnostics`; the others still count. */
 export function parse(source: string, lang?: Lang): Doc {
-  const doc: Doc = { title: "", power: new Map(), elements: [], pins: [], parts: new Map(), ports: new Map(), hints: [], drives: [], frees: [], time: null, show: { sliders: [], toggles: [], waves: [], zooms: [], measures: [], notes: [], at: null }, style: {}, lang: "en", langs: [], words: {}, wordLines: new Map(), diagnostics: [] };
+  const doc: Doc = { title: "", power: new Map(), elements: [], pins: [], parts: new Map(), ports: new Map(), hints: [], drives: [], frees: [], sends: [], time: null, show: { sliders: [], toggles: [], waves: [], zooms: [], measures: [], notes: [], at: null }, style: {}, lang: "en", langs: [], words: {}, wordLines: new Map(), diagnostics: [] };
   const names = new Map<string, number>();
   let section = "", words: Words | null = null;
   const texts = new Map<Lang, Words>();
@@ -189,7 +192,13 @@ export function parse(source: string, lang?: Lang): Doc {
       else say("warning", 'a line here is title TEXT, NAME "TEXT", PART.PIN "TEXT", zoom "TEXT", note "TEXT", measure "TEXT" or word KEY "TEXT": passed over');
       return;
     }
-    if (section === "drive") return readDrive(doc, line, w, say);
+    if (section === "drive") {
+      const bus = busOf(w);
+      if (!bus) return readDrive(doc, line, w, say);
+      const send = readSend(bus, all, line, parseValue);
+      if (typeof send === "string") say("warning", `${send}: passed over`); else doc.sends.push(send);
+      return;
+    }
     if (section === "show") return readShow(doc, line, w, notes, say);
     if (section) return;
 
@@ -394,13 +403,21 @@ export function parse(source: string, lang?: Lang): Doc {
       if (p.name === "DISCH") { p.ohms ??= logic.timer.empties; if (logic.timer.high.volts) p.npn = true; }
       if (p.name === "CONT") { delete p.bits; p.reads = { step: 1e-3, most: 100 }; }
     }
+    if (logic.switcher) {
+      const [vcc, c, e] = ["VCC", "SWC", "SWE"].map((n) => own.find((p) => p.name === n)), above = e?.kind === "output";
+      if (vcc?.kind !== "power") { wrong(part.line, `${name} needs its VCC, as a power pin`); continue; }
+      if (!own.some((p) => p.name === "CT")) { wrong(part.line, `${name} needs its CT, an analog pin with the capacitor that times it`); continue; }
+      if (!c || (c.kind === "power") !== above || (e && !above && (e.kind !== "power" || e.net !== GND))) { wrong((c ?? e ?? part).line, `the switch of ${name} is either between a line and GND, with SWC an open-drain and no SWE, or between a supply and a line, with SWC a power pin and SWE an output`); continue; }
+      if (above) { e.gated = true; e.volts = doc.power.get(c.net) ?? doc.power.get(vcc.net) ?? null; } else c.npn = true;
+      for (const p of own) if (p.name === "CT") { delete p.bits; p.reads = { step: 1e-3, most: 100 }; }
+    }
     const { power } = logic, from = power && own.find((p) => p.name === power.from);
     if (power && !from && !isSink(power)) wrong(part.line, `${name} needs its ${power.from} too, such as pin ${name}.${power.from} VCC power: that is where its outputs get their High from`);
     if (power && isSink(power)) for (const p of own) if (p.kind === "open-drain") p.npn = true;
     if (from && doc.power.has(from.net)) for (const p of own) if (p.kind === "output") p.volts = doc.power.get(from.net)!;
     for (const p of own) if (p.kind !== "power") {
-      const kind = logic.inputs.includes(p.name) ? "input" : logic.reads?.pins.includes(p.name) || p.name === logic.guard?.set || (logic.timer && p.name === "CONT") ? "analog" : logic.outputs.includes(p.name) ? ((power && isSink(power)) || p.name === logic.guard?.flag || (logic.timer && p.name === "DISCH") ? "open-drain" : "output") : null;
-      if (!kind) wrong(p.line, `a ${part.type} has no ${p.name}: it has ${[...logic.inputs, ...logic.outputs, ...(logic.reads?.pins ?? []), ...(logic.timer ? ["CONT"] : [])].join(", ")}`); else if (p.kind !== kind) wrong(p.line, `${p.name} of a ${part.type} is an ${kind}`);
+      const kind = logic.ports?.pins.includes(p.name) && p.kind === "input" ? "input" : logic.both?.includes(p.name) ? "open-drain" : logic.inputs.includes(p.name) ? "input" : logic.reads?.pins.includes(p.name) || p.name === logic.guard?.set || (logic.timer && p.name === "CONT") || (logic.switcher && p.name === "CT") ? "analog" : logic.outputs.includes(p.name) ? ((power && isSink(power)) || p.name === logic.guard?.flag || (logic.timer && p.name === "DISCH") || (logic.switcher && p.name === "SWC") ? "open-drain" : "output") : null;
+      if (!kind) wrong(p.line, `a ${part.type} has no ${p.name}: it has ${[...logic.inputs, ...logic.outputs, ...(logic.reads?.pins ?? []), ...(logic.timer ? ["CONT"] : [])].join(", ")}`); else if (p.kind !== kind) wrong(p.line, `${p.name} of a ${part.type} is an ${logic.ports?.pins.includes(p.name) ? "input or an output" : kind}`);
     }
     const { by } = logic, left = logic.inputs.filter((n) => (!by || own.some((p) => logic.outputs.includes(p.name) && by(p.name).includes(n))) && !Object.hasOwn(logic.idle, n) && !own.some((p) => p.name === n));
     if (left.length) wrong(part.line, `${name} needs its ${left.join(", ")} too: a ${part.type} goes by ${left.length > 1 ? "those" : "that"}`);
@@ -480,7 +497,7 @@ function readDrive(doc: Doc, line: number, w: string[], say: Say): void {
   let on = words.slice(2, again ? -4 : undefined).map((t) => range(t, "s"));
   if (!Number.isInteger(times) || times < 1 || times > 1000 || period === null) on = [];
   else on = Array.from({ length: times }, (_, k) => on.map((r): [number, number] | null => r && [r[0] + k * period, r[1] + k * period])).flat();
-  if ((w[1] !== "on" && (w[1] !== "free" || bounce)) || !on.length || on.includes(null)) return say("warning", "a line here is NAME on FROM..TO ... [every PERIOD times N] [bounce], such as SW1 on 5m..25m, NAME free FROM..TO ... for an output that lets go, or time LENGTH: passed over");
+  if ((w[1] !== "on" && (w[1] !== "free" || bounce)) || !on.length || on.includes(null)) return say("warning", 'a line here is NAME on FROM..TO ... [every PERIOD times N] [bounce], such as SW1 on 5m..25m, NAME free FROM..TO ... for an output that lets go, or time LENGTH; bytes go as in MCU.TX uart 20u 115200 "A", MCU.SCL MCU.SDA i2c 5u 100kHz write 0x20 0x12, or MCU.SCK MCU.MOSI spi 2u 1MHz 0x06: passed over');
   const all = w[1] === "free" ? doc.frees : doc.drives;
   const sorted = (on as [number, number][]).sort((a, b) => a[0] - b[0]);
   // more lines for the same one add up
@@ -584,8 +601,15 @@ function readChip(ref: string, kind: Kind, form: string, w: string[], net: (name
     if (!name || rest.length !== 1 || warm <= -273) return no(`${ref} needs which sensor it is, one of ${Object.keys(SENSORS).join(", ")}, and may say how warm it is, such as MCP9700 25C`);
     chip.form = name; chip.drop = 0.1; value = warm;
   } else if (kind === "REG" || kind === "PC") {
+    const at = kind === "REG" ? rest.findIndex((t) => regulatorOf(t)) : -1;
+    if (at >= 0) {
+      if (drop !== undefined) return no(`how much higher the input of a ${rest[at]} has to be is known: leave out drop`);
+      chip.form = rest.splice(at, 1)[0]!;
+      const own = /^[A-Z]*78(\d\d)/.exec(chip.form)?.[1]; // its voltage is in its name
+      if (own && !rest.length) rest.push(`${Number(own)}V`);
+    }
     value = rest.length === 1 ? parseValue(rest.pop()!, kind === "REG" ? "V" : "%") : kind === "PC" && !rest.length ? 100 : null;
-    if (!value || rest.length) return no(kind === "REG" ? `${ref} needs the voltage it gives, such as 3.3V, and may say by how much its input has to be over that, such as drop 0.3V` : `${ref} may say how much of the current through its LED its transistor carries, such as 100%`);
+    if (!value || rest.length) return no(kind === "REG" ? `${ref} needs the voltage it gives, such as 3.3V, and may say by how much its input has to be over that, such as drop 0.3V, or which one it is, such as ${Object.keys(REGULATORS).join(", ").replace("LM7800", "LM7805")}` : `${ref} may say how much of the current through its LED its transistor carries, such as 100%`);
   } else {
     if (kind === "TMR") { const at = rest.findIndex((t) => timerOf(t)); if (at >= 0) chip.form = rest.splice(at, 1)[0]!; }
     if (form === "AMP") {
@@ -600,8 +624,31 @@ function readChip(ref: string, kind: Kind, form: string, w: string[], net: (name
   }
   return { ref, kind, nets: nets as Element["nets"], value, ohms: null, amps: null, volts: null, max, assumed, p: false, chip, note, line };
 }
+/** Puts what goes over a bus to the times at which its wires are on. */
+function driveSends(doc: Doc): void {
+  const wires = new Map<string, { wire: Wire; line: number }[]>(), warn = (line: number, message: string) => { doc.diagnostics.push({ line, severity: "warning", message: `${message}: passed over` }); };
+  doc.sends = doc.sends.filter((s) => {
+    const own = wiresOf(s);
+    for (const w of own) {
+      const hand = doc.drives.find((d) => d.target === w.name), other = wires.get(w.name)?.find((o) => o.wire.rests !== w.rests || (o.wire.from < w.to && w.from < o.wire.to));
+      if (hand || other) { warn(s.line, hand ? `${w.name} is on at the times of line ${hand.line} already` : other!.wire.rests === w.rests ? `line ${other!.line} still goes on over ${w.name} then` : `${w.name} rests at another level on line ${other!.line}`); return false; }
+    }
+    for (const w of own) wires.set(w.name, [...(wires.get(w.name) ?? []), { wire: w, line: s.line }]);
+    return true;
+  });
+  if (!wires.size) return;
+  const end = doc.time ??= Number((1.25 * Math.max(...[...wires.values()].flat().map((o) => o.wire.to), ...[...doc.drives, ...doc.frees].flatMap((d) => d.on.map((r) => r[1])))).toPrecision(3));
+  for (const [target, all] of wires) {
+    const away = all.flatMap((o) => o.wire.away).sort((a, b) => a[0] - b[0]), open = doc.pins.some((p) => `${p.part}.${p.name}` === target && p.kind === "open-drain");
+    // an open drain is on while its line is Low, all else while it is High
+    const on = all[0]!.wire.rests === open ? away : [0, ...away.flat(), Math.max(end, away.at(-1)?.[1] ?? 0)].reduce<[number, number][]>((out, t, k) => { if (k % 2) { if (t > out.at(-1)![0]) out.at(-1)![1] = t; else out.pop(); } else out.push([t, t]); return out; }, []);
+    if (on.length) doc.drives.push({ target, on, bounce: false, line: all[0]!.line });
+  }
+  doc.drives.sort((a, b) => a.line - b.line);
+}
 /** Drops, told, what names a thing that is not there. */
 function checkMoving(doc: Doc): void {
+  driveSends(doc);
   const nets = new Set([...doc.elements.flatMap((e) => e.nets), ...doc.pins.map((p) => p.net), ...doc.ports.keys()]), isRef = (n: string) => doc.elements.some((e) => e.ref === n);
   const pin = (n: string) => doc.pins.find((p) => `${p.part}.${p.name}` === n);
   const keep = <T extends { line: number }>(all: T[], wrong: (t: T) => string | null) => all.filter((t) => {
@@ -623,7 +670,7 @@ function checkMoving(doc: Doc): void {
   if (doc.show.at && zoomed) doc.show.at.zoom = which;
   doc.show.sliders = keep(doc.show.sliders, (s) => { const no = s.refs.find((n) => n.includes(".") ? !doc.drives.some((d) => d.target === n && d.every) : !isRef(n)); return no === undefined ? null : `${no} does not go on once every so often, as in ${no} on 0..3u every 10u times 100`; });
   doc.show.toggles = keep(doc.show.toggles, (v) => (isRef(v.ref) ? null : `there is no ${v.ref}`));
-  const compared = (n: string) => { const p = pin(n); return p?.kind === "input" && !!timerOf(doc.parts.get(p.part)?.type); }; // it goes by more than High and Low
+  const compared = (n: string) => { const p = pin(n); const type = p && doc.parts.get(p.part)?.type; return p?.kind === "input" && !!(timerOf(type) || switcherOf(type)); }; // it goes by more than High and Low
   doc.show.waves = keep(doc.show.waves, (v) => (isSwung(doc, pin(v.name)?.net ?? v.name) || doc.elements.some((e) => e.ref === v.name && e.kind === "X") ? `how a crystal swings is not worked out: there is no wave for ${v.name}` : nets.has(v.name) || isRef(v.name) || (pin(v.name) && !["power", "analog"].includes(pin(v.name)!.kind) && !compared(v.name)) ? null : pin(v.name) ? (pin(v.name)!.kind !== "power" ? `${v.name} reads the voltage of ${pin(v.name)!.net}: that is the wave to ask for` : `${v.name} is a power pin: it reads nothing`) : `there is no ${v.name}`));
   doc.show.measures = keep(doc.show.measures, (m) => {
     if (isSwung(doc, pin(m.of)?.net ?? m.of) || doc.elements.some((e) => e.ref === m.of && e.kind === "X")) return `how a crystal swings is not worked out: there is nothing to measure at ${m.of}`;

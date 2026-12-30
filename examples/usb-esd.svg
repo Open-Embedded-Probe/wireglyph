@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1242" height="468" viewBox="-58 0 1242 468" role="img" lang="ja">
+<title>USB の信号線を静電気から守る</title>
+<desc>V1 4 kV たまった静電気: HV - GND; R1 10 MΩ: HV - BODY; C1 100 pF 人の体: BODY - GND; SW1 端子に触れる: BODY - HAND; R2 1.5 kΩ 指: HAND - DP; R3 15 kΩ: DP - GND; D1: DP - VBUS; D2: GND - DP; D3 Vz 6 V: GND - VBUS; C2 100 nF: VBUS - GND; R4 1 Ω ケーブル: USB - VBUS; MCU.D+ (input): DP</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env{stroke:#6a7280}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env{stroke:#93a0b3}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="-58" y="0" width="1242" height="468"/>
+<linearGradient id="MCU-fill" gradientUnits="userSpaceOnUse" x1="1070" y1="0" x2="980" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="MCU-line" gradientUnits="userSpaceOnUse" x1="1070" y1="0" x2="980" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M1070 300H908A8 8 0 0 0 900 308V432A8 8 0 0 0 908 440H1070" fill="url(#MCU-fill)" stroke="url(#MCU-line)" stroke-width="1.5"/>
+<g id="MCU"><title>MCU</title>
+  <g id="MCU.D+"><title>MCU.D+</title>
+  <path class="w" d="M900 370H958"/>
+  <path class="s" d="M958 355V385L984 370Z"/>
+  <path class="a" d="M984 370H1036"/>
+</g>
+  <text x="914" y="325" text-anchor="start"><tspan class="id">MCU</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+  <text class="pin" x="910" y="361" text-anchor="start">D+</text>
+</g>
+<g id="net-HV"><title>HV</title>
+  <path class="w" d="M0 180H70"/>
+  <path class="w" d="M0 180V195"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M0 255V270"/>
+  <path class="w" d="M210 255V270"/>
+  <path class="w" d="M580 255V270"/>
+  <path class="w" d="M690 255V270"/>
+  <path class="w" d="M970 255V270"/>
+  <path class="w" d="M1080 255V270"/>
+</g>
+<g id="net-BODY"><title>BODY</title>
+  <path class="w" d="M130 180H310"/>
+  <path class="w" d="M210 180V195"/>
+</g>
+<g id="net-HAND"><title>HAND</title>
+  <path class="w" d="M370 180H450"/>
+</g>
+<g id="net-DP"><title>DP</title>
+  <path class="w" d="M510 180H850M800 370H900M800 180V370"/>
+  <path class="w" d="M580 180V195"/>
+  <path class="w" d="M690 180V195"/>
+</g>
+<g id="net-USB"><title>USB</title>
+  <path class="w" d="M970 50V85"/>
+</g>
+<g id="net-VBUS"><title>VBUS</title>
+  <path class="w" d="M910 180H1080"/>
+  <path class="w" d="M970 145V180"/>
+  <path class="w" d="M970 180V195"/>
+  <path class="w" d="M1080 180V195"/>
+</g>
+<path class="s" d="M-11 270H11M-7 275H7M-3 280H3"/>
+<path class="s" d="M199 270H221M203 275H217M207 280H213"/>
+<path class="s" d="M569 270H591M573 275H587M577 280H583"/>
+<path class="s" d="M679 270H701M683 275H697M687 280H693"/>
+<path class="s" d="M958 50H982"/>
+<text x="970" y="40" text-anchor="middle"><tspan class="id">USB</tspan><tspan class="v" dx="6">5 V</tspan></text>
+<path class="s" d="M959 270H981M963 275H977M967 280H973"/>
+<path class="s" d="M1069 270H1091M1073 275H1087M1077 280H1083"/>
+<g id="R1"><title>R1</title>
+  <g transform="translate(100 180) rotate(-90)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text x="100" y="160" text-anchor="middle"><tspan class="id">R1</tspan><tspan class="v" dx="6">10 MΩ</tspan></text>
+</g>
+<g id="V1"><title>V1</title>
+  <g transform="translate(0 225)"><path class="w" d="M0 -30V30"/><circle class="s" cy="0" r="13"/><path class="s" d="M5 -21H12M8.5 -24.5V-17.5"/></g>
+  <text class="id" x="20" y="221" text-anchor="start">V1</text>
+  <text class="v" x="20" y="240" text-anchor="start">4 kV</text>
+  <text class="n" x="20" y="259" text-anchor="start">たまった静電気</text>
+</g>
+<g id="SW1"><title>SW1</title>
+  <g transform="translate(340 180) rotate(-90)"><path class="w" d="M0 -30V-13M0 13V30"/><path class="s" d="M0 13L-12 -13"/><path class="a as" d="M-6 0H-22"/><path class="s" d="M-23 -7H-28V7H-23M-28 0H-23"/></g>
+  <text class="id" x="340" y="160" text-anchor="middle">SW1</text>
+  <text class="n" x="340" y="224" text-anchor="middle">端子に触れる</text>
+</g>
+<g id="C1"><title>C1</title>
+  <g transform="translate(210 225)"><path class="w" d="M0 -30V-4M0 4V30"/><path class="s" d="M-14 -4H14M-14 4H14"/></g>
+  <text class="id" x="234" y="221" text-anchor="start">C1</text>
+  <text class="v" x="234" y="240" text-anchor="start">100 pF</text>
+  <text class="n" x="234" y="259" text-anchor="start">人の体</text>
+</g>
+<g id="R2"><title>R2</title>
+  <g transform="translate(480 180) rotate(-90)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text x="480" y="160" text-anchor="middle"><tspan class="id">R2</tspan><tspan class="v" dx="6">1.5 kΩ</tspan></text>
+  <text class="n" x="480" y="210" text-anchor="middle">指</text>
+</g>
+<g id="D1"><title>D1</title>
+  <g transform="translate(880 180) rotate(-90)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-11 9H11"/><path class="w" d="M0 -9V9"/></g>
+  <text class="id" x="880" y="160" text-anchor="middle">D1</text>
+</g>
+<g id="R3"><title>R3</title>
+  <g transform="translate(580 225)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="600" y="221" text-anchor="start">R3</text>
+  <text class="v" x="600" y="240" text-anchor="start">15 kΩ</text>
+</g>
+<g id="D2"><title>D2</title>
+  <g transform="translate(690 225) scale(1 -1)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-11 9H11"/><path class="w" d="M0 -9V9"/></g>
+  <text class="id" x="710" y="230" text-anchor="start">D2</text>
+</g>
+<g id="R4"><title>R4</title>
+  <g transform="translate(970 115)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="990" y="101" text-anchor="start">R4</text>
+  <text class="v" x="990" y="120" text-anchor="start">1 Ω</text>
+  <text class="n" x="990" y="139" text-anchor="start">ケーブル</text>
+</g>
+<g id="D3"><title>D3</title>
+  <g transform="translate(970 225) scale(1 -1)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-11 9H11V3"/><path class="w" d="M0 -9V9"/></g>
+  <text class="id" x="990" y="221" text-anchor="start">D3</text>
+  <text class="v" x="990" y="240" text-anchor="start">Vz 6 V</text>
+</g>
+<g id="C2"><title>C2</title>
+  <g transform="translate(1080 225)"><path class="w" d="M0 -30V-4M0 4V30"/><path class="s" d="M-14 -4H14M-14 4H14"/></g>
+  <text class="id" x="1104" y="221" text-anchor="start">C2</text>
+  <text class="v" x="1104" y="240" text-anchor="start">100 nF</text>
+</g>
+<circle class="dot" cx="210" cy="180" r="3.6"/>
+<circle class="dot" cx="800" cy="180" r="3.6"/>
+<circle class="dot" cx="580" cy="180" r="3.6"/>
+<circle class="dot" cx="690" cy="180" r="3.6"/>
+<circle class="dot" cx="970" cy="180" r="3.6"/>
+<text class="net" x="35" y="171" text-anchor="middle">HV</text>
+<text class="net" x="260" y="171" text-anchor="middle">BODY</text>
+<text class="net" x="410" y="171" text-anchor="middle">HAND</text>
+<text class="net" x="635" y="171" text-anchor="middle">DP</text>
+<text class="net" x="1025" y="171" text-anchor="middle">VBUS</text>
+</svg>

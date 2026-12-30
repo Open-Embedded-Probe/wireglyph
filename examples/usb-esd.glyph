@@ -1,0 +1,50 @@
+title USB の信号線を静電気から守る
+V1    HV GND    4kV   "たまった静電気"
+R1    HV BODY   10M
+C1    BODY GND  100p  "人の体"
+SW1   BODY HAND       "端子に触れる"
+R2    HAND DP   1.5k  "指"
+R3    DP GND    15k
+D1    DP VBUS
+D2    GND DP
+D3    GND VBUS  6V
+C2    VBUS GND  100n
+R4    USB VBUS  1     "ケーブル"
+power USB 5V
+part MCU 3.3V
+pin MCU.D+ DP input
+
+@drive
+  time 1u
+  SW1 on 200n..1u
+
+@show
+  slider V1 -8kV..8kV
+  slider C2 1n..10u
+  toggle D1
+  toggle D2
+  toggle D3
+  wave DP VBUS D1 D2
+  at 220n
+  measure high DP
+  measure low DP
+  measure current D1
+  note "乾いた日の人の体には、数千 V の静電気がたまります。差し込み口の端子に触れると、それが一瞬で流れ込みます。C1 と R2 は、部品の静電気への強さを試験する時に使う、人の体の代わりです。"
+  note "DP が VBUS より高くなると、D1 が VBUS へ逃がします。流れ込んだ分は C2 が受け止め、それでも VBUS が上がると、D3 が GND へ流します。4 kV でも、DP は 10 V に届きません。"
+  note "V1 をマイナスにすると、今度は D2 が働き、DP は約 -1 V で止まります。D1 か D2 を外すと、マイコンの端子は、その向きの静電気を自分だけで受けることになります。"
+  note "USBLC6-2 のような USB 用の保護部品は、D1、D2、D3 の組を 1 つにまとめたものです。守りたい部品より、差し込み口の近くに置きます。実物は、大きな電流が流れている間は 10 V を少し超えます。"
+
+@style
+  lang ja
+
+@text en
+  title Guarding a data line of USB against static electricity
+  V1 "the static charge"
+  C1 "a person"
+  SW1 "touching a contact"
+  R2 "a finger"
+  R4 "the cable"
+  note "On a dry day a person may be charged to several thousand volts. Touch a contact of the connector, and all of it goes in at once. C1 and R2 stand for a person, as in the tests of how much static a part can take."
+  note "As DP goes above VBUS, D1 leads the charge away to VBUS. C2 takes it in, and where VBUS goes up all the same, D3 lets it through to GND. Even with 4 kV, DP does not come to 10 V."
+  note "Slide V1 below zero, and it is D2 that works: DP stops at about -1 V. Without D1 or D2, the pin of the microcontroller has to take the static of that direction all by itself."
+  note "A part made to guard USB, such as the USBLC6-2, has D1, D2 and D3 in one package. Put it near the connector rather than near what it guards. While a large current flows, a real one goes somewhat above 10 V."

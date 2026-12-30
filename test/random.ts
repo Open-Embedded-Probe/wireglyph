@@ -296,7 +296,7 @@ export function chipTangle(seed: number): string {
     if (what < 2) { const p = end([out]); text.push(`${what ? of(["OP", "CMP"]) : "OP"}10${k} ${out} ${p} ${end([p])}${of(["", " 5V", " ±12V"])}${word}`); }
     else if (what === 2) text.push(`${of(["NOT", "BUF"])}10${k} ${out} ${end([out])} 3.3V${of(["", " schmitt", " open-drain"])}${word}`);
     else if (what === 3) text.push(`${of(["NAND", "NOR", "AND", "OR", "XOR", "XNOR"])}10${k} ${out} ${end([out])} ${end([out])} 3.3V${word}`);
-    else if (what === 4) text.push(`${["TS", "REG", "ID"][k % 3]}10${k} ${out} ${of(["VDD", "VBUS", any([out])])} ${["MCP9700", "3.3V", "CH213"][k % 3]}${word}`);
+    else if (what === 4) text.push(`${["TS", "REG", "ID"][k % 3]}10${k} ${out} ${of(["VDD", "VBUS", any([out])])} ${["MCP9700", of(["3.3V", "3.3V LM1117", "7805"]), "CH213"][k % 3]}${word}`);
     else { const a = end(), c = end(); text.push(`PC10${k} ${a} ${end([a])} ${c} ${end([c])}${word}`); }
   }
   return text.join("\n");

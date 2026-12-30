@@ -26,6 +26,7 @@ export function showOf(e: Valued, value: number): string {
   if (kind === "NTC" || kind === "LDR") return `${showValue(Number(ohmsAt(e, value).toPrecision(3)), "Ω")} (${own})`;
   if (kind === "TS") return `${e.chip!.form} ${showValue(warmVolts(e, value), "V")} (${own})`;
   if (kind === "PT" || kind === "PD") return `${showValue(Number(litAmps(e, value).toPrecision(3)), "A")} (${own})`;
+  if (kind === "REG" && e.chip!.form !== "REG") return `${e.chip!.form} ${own}`;
   if (e.form === "igbt") return `Vth ${own}${volts === null ? "" : `, ${showValue(volts, "V")} (${showValue(amps!, "A")})`}`;
   if (kind === "FB") return `${own} (100 MHz)`;
   if (kind === "OP") return `×${own}${e.chip!.high === null ? "" : ` (${showRails(e.chip!.low, e.chip!.high)})`}`;
@@ -59,6 +60,19 @@ export const LUX = 10, GAMMA = 0.7;
 export const LIT = 100;
 export const litAmps = (e: Valued, value: number): number => (e.amps! * value) / LIT;
 
+/** Regulators by their names: how much higher their input has to be, over that so much for each ampere, the most they let through, and what they use themselves. */
+export const REGULATORS: Record<string, { drop: number; ohms: number; most: number; own: number }> = {
+  LM1117: { drop: 1.09, ohms: 0.14, most: 1.2, own: 5e-3 }, LM7800: { drop: 1.4, ohms: 0.45, most: 2.4, own: 5e-3 }, NJU7223: { drop: 0, ohms: 1.33, most: 0.7, own: 30e-6 },
+  LP2950: { drop: 0.05, ohms: 3.3, most: 0.16, own: 75e-6 }, MCP1703: { drop: 0, ohms: 2.1, most: 0.4, own: 2e-6 },
+};
+/** Which of them a name is; and the voltage that is in it, as in 7805. */
+export const regulatorOf = (name: string | undefined): (typeof REGULATORS)[string] | undefined => (/^(?:LM|AMS|AZ|LD|NCP)1117/.test(name ?? "") ? REGULATORS.LM1117 : /^[A-Z]*78\d\d/.test(name ?? "") ? REGULATORS.LM7800 : Object.entries(REGULATORS).find(([n]) => name?.startsWith(n))?.[1]);
+/** What such a one lets through from its input to its output, and how that goes with each: what is needed to hold its output, no more than its input allows, and no more than it can. */
+export function regulated(volts: number, { drop, ohms, most }: (typeof REGULATORS)[string], stiff: number, vi: number, vo: number): [number, number, number] {
+  const over = (x: number, by: number): [number, number] => (x > 40 * by ? [x, 1] : [by * Math.log1p(Math.exp(x / by)) + 1e-300, 1 / (1 + Math.exp(-x / by))]);
+  const [a, da] = over(volts - vo, 1e-5), [b, db] = over(vi - drop - vo, 1e-3), x = [a / stiff, b / ohms, most], m = Math.min(...x), i = m * x.reduce((s, v) => s + (m / v) ** 8, 0) ** -0.125, by = x.map((v) => (i / v) ** 9);
+  return [i, (by[1]! * db) / ohms, (-by[0]! * da) / stiff - (by[1]! * db) / ohms];
+}
 /** Diodes that are a switch in truth: their resistance, the most they let through, and what is left of that with their output under so many volts. */
 export const IDEALS: Record<string, { ohms: number; most: number; short: number; under: number }> = { CH213: { ohms: 0.16, most: 1.3, short: 0.25, under: 0.95 } };
 /** The most one lets through at this voltage of its output, and how that goes with it. */

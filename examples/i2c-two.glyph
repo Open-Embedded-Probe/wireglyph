@@ -16,9 +16,8 @@ pin RTC.SCL   SCL  input
 
 @drive
   time 30u
-  MCU.SCL on 3u..4.3u every 2.5u times 10
-  MCU.SDA on 2u..3.3u 8.3u..10.8u 13.3u..23.3u 25.8u..27.6u
-  RTC.SDA on 23.4u..25.8u
+  MCU.SCL MCU.SDA i2c 2u 400kHz write 0x68
+  RTC.SDA on 23.25u..25.9u
 
 @show
   slider R1 R2 470..47k
@@ -26,7 +25,7 @@ pin RTC.SCL   SCL  input
   wave SDA SCL
   zoom 0..6u "始まり"
   zoom 22u..30u "返事と終わり"
-  at 24.8u
+  at 25.6u
   measure rise SCL max 300n
   measure low SDA max 0.4
   note "2 つの部品は、同じ 2 本の線につながっています。MCU が番地 0x68 を呼ぶと、その番地を持つ RTC だけが返事をし、TEMP は黙っています。"

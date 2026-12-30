@@ -18,8 +18,7 @@ pin FLASH.DO    MISO   output
 @drive
   time 20u
   MCU.CS on 0..1u 18.5u..20u
-  MCU.SCK on 2.5u..3u every 1u times 16
-  MCU.MOSI on 2u..3u 5u..10u
+  MCU.SCK MCU.MOSI spi 2u 1MHz 0x9F 0x00
   FLASH.DO on 10u..13u 14u..18u
   FLASH.DO free 0..10u 18.5u..20u
 

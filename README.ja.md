@@ -103,7 +103,7 @@ pin MCU.IN  BTN  input
 | `NAND1 OUT A B 3.3V` | 論理ゲート。出力、入力の順。`NOT` と `BUF` は入力が 1 つ、`AND`、`OR`、`NAND`、`NOR`、`XOR`、`XNOR` は 2 つ。入力がシュミットトリガーなら `schmitt`、Low に引くだけなら `open-drain` を付けます |
 | `DFF1 Q D CLK NQ 3.3V` | D フリップフロップ。出力、D、クロック、逆の出力の順。クロックが Low から High に変わる瞬間の D を覚えます。逆の出力は書かなくてもかまいません |
 | `TMR1 OUT TRIG THR DIS 5V` | 555 タイマー。出力、トリガー、スレッショルド、ディスチャージの順。`TRIG` が電源の 1/3 を下回ると High、`THR` が 2/3 を超えると Low になり、Low の間は `DIS` を GND へ引きます。`DIS` は書かなくてもかまいません。`NE555` か `LMC555` を付けると、出力がその IC に近くなります。`RESET` と `CONT` も使うなら、下の「555 タイマー」のように描きます |
-| `REG1 OUT IN 3.3V drop 0.3V` | レギュレーター。出力、入力の順。値は、出す電圧と、入力がそれより何 V 高ければ働くか。3 本目の端子は GND につながります |
+| `REG1 OUT IN 3.3V drop 0.3V` | レギュレーター。出力、入力の順。値は、出す電圧と、入力がそれより何 V 高ければ働くか。`REG1 OUT IN 3.3V AMS1117` のように型番を書くと、必要な電圧差、流せる電流、自分で使う電流がその IC に合います。型番は `LM1117`（`AMS1117`、`AZ1117`、`LD1117` も同じ）、`7805` などの 78 シリーズ、`NJU7223`、`LP2950`、`MCP1703`。3 本目の端子は GND につながります |
 | `TS1 OUT IN MCP9700 25C` | 温度センサーの IC。出力、電源の順。値は型番と、今の温度。温度に応じた電圧を出します。型番は `MCP9700`、`MCP9701`、`LM35`、`LM61`、`TMP36`。温度を書かなければ 25 ℃。3 本目の端子は GND につながります |
 | `ID1 OUT IN CH213` | 理想ダイオードの IC。出力、入力の順。ほとんど電圧を落とさずに一方向にだけ流し、流れすぎも抑えます。電源の逆接を防ぐのに使います。3 本目の端子は GND につながります |
 | `PC1 A K C E 50%` | フォトカプラ。LED のアノードとカソード、トランジスターのコレクターとエミッターの順。値は CTR で、LED の電流の何 % をトランジスターが流せるか。書かなければ 100 % |
@@ -184,6 +184,28 @@ pin U1.OUT    OUT   output
 
 `MCP3208`、`MCP3204`、`MCP3008`、`MCP3004` は、`CLK` `DIN` `CS` に送られたとおりに入力を読み、その数を `DOUT` に 1 ビットずつ返します。`CH0` からの入力は `analog`、`DOUT` は `output` です。`VREF` を `power` の端子として電源につなぐと、その電圧までを読みます。書かなければ `part` の電圧までです。
 
+### I2C で端子を増やす IC
+
+`MCP23017` は、I2C で送られたとおりに 16 本の端子を動かし、読まれた値を返します。
+
+```text
+part MCU  3.3V
+part U1   3.3V MCP23017
+pin MCU.SDA  SDA  open-drain
+pin MCU.SCL  SCL  open-drain
+pin U1.SDA   SDA  open-drain
+pin U1.SCL   SCL  input
+pin U1.GPA0  LED  output
+pin U1.GPB0  BTN  input
+
+@drive
+  MCU.SCL MCU.SDA i2c 20u 100kHz write 0x20 0x00 0xFE
+```
+
+`GPA0`〜`GPA7` と `GPB0`〜`GPB7` は、使い方に合わせて `output` か `input` と書きます。実物と同じく、どれも初めは入力です。`output` と書いた端子も、`IODIRA`（0x00）か `IODIRB`（0x01）の、その端子の桁に 0 を送るまでは働きません。`input` と書いた端子は、何を送っても出力になりません。
+
+番地は `A0` `A1` `A2` で決まります。書かない端子は GND につないだものとし、3 つとも書かなければ `0x20` です。`RESET` は、書かなければ電源につないだものとします。`INTA` と `INTB` はありません。
+
 ### ドライバー IC
 
 モーターやリレーを動かす IC も、型番を書けば出力まで計算します。
@@ -207,6 +229,29 @@ pin DR1.AO2   M2   output
 | `ULN2003` | 7 つの線を GND へ引く。出力は `open-drain` と書く | `1B`〜`7B` | `1C`〜`7C` | （`COM`） |
 
 入力は、使う出力に関わるものだけを書きます。`VM` は `power` の端子で、出力の High はここから来ます。`ULN2003` の `COM` は、コイルの電圧を逃がすダイオードの行き先です。
+
+### DC/DC コンバーターの IC
+
+`MC34063`（`NJM2360` も同じ）は、コイルと組み合わせて、電源より低い電圧も高い電圧も作れます。
+
+```text
+part U1   MC34063A
+pin U1.SWC  IPK  power
+pin U1.SWE  SW   output
+pin U1.CT   CT   analog
+pin U1.VCC  VIN  power
+pin U1.IPK  IPK  input
+pin U1.FB   FB   input
+```
+
+| 端子 | 働き |
+|---|---|
+| `SWC` `SWE` | スイッチの両端（コレクターとエミッター）。上のように書くと、電源と線の間のスイッチです。線を GND へ引くスイッチにするなら、`SWC` を `open-drain` と書き、`SWE` は書きません |
+| `CT` | 速さを決めるコンデンサーをつなぐ端子 |
+| `FB` | 1.25 V と比べる入力 |
+| `IPK` | 電流を見る入力。`VCC` より 0.3 V 低くなると、その回のオンを早く終えます。書かなければ、抑えません |
+
+残りの `DRC`（ドライバーのコレクター）は、`SWC` につないだものとみなします。
 
 ### USB の電源スイッチ
 
@@ -252,6 +297,10 @@ R6  LOAD GND  10
 | `MCU.SCL on 20u..520u` と `MCU.SCL on 1.6m..1.61m every 75u times 8` | 同じ名前の行は、時間が重ならなければ何行でも書けます |
 | `SW1 on 5m..25m bounce` | 接点がはね返る（スイッチだけ） |
 | `FLASH.DO free 0..10u` | `output` が線を離している時間。`on` とは別の行に書きます |
+| `MCU.TX uart 20u 115200 "A"` | UART で送る。始まりの時刻、速さ、送るものの順。送るものは、`"文字"` か、`65` `0x41` `0b01000001` のような 0 から 255 の数を並べます |
+| `MCU.SCK MCU.MOSI spi 2u 1MHz 0x9F 0x00` | SPI（モード 0）で送る。クロック、データの順に端子を書きます。3 つ目に CS の端子も書くと、送る間だけ Low にします |
+| `MCU.SCL MCU.SDA i2c 5u 100kHz write 0x20 0x12 0x01` | I2C で書く。`write` の後は、7 bit の番地、送る値の順 |
+| `MCU.SCL MCU.SDA i2c 5u 100kHz write 0x20 0x13 read 0x20 1` | 続けて読む。`read` の後は、番地と、受け取るバイト数。途中で止めず、もう一度始めます |
 
 「オン」は、スイッチなら閉じること、切り替えスイッチなら後に書いた端へ切り替わること、`open-drain` なら GND へ引くこと、`output` と `port` なら High です。1 本の線で 2 つの `output` が同時に High と Low を出すと、警告が出ます。
 
@@ -350,8 +399,10 @@ R6  LOAD GND  10
 - ドライバー IC の抵抗とダイオードは、データシートの代表値です。1 つの出力は、`TB6612FNG` が 0.25 Ω、`DRV8835` が約 0.15 Ω、`TB67H450` が 0.3 Ω で、ダイオードは 1 A で 1 V です。`ULN2003` は、100 mA で約 0.9 V が残ります。過熱や過電流で止まる働きと、`TB67H450` の電流を抑える働きは扱いません。
 - `INA219` は、差を 10 µV ずつ ±320 mV まで、電圧を 4 mV ずつ 26 V まで読みます。誤差と、測るのにかかる時間は扱いません。
 - AD 変換 IC は、クロックの決まった瞬間の電圧を、そのまま数にします。取り込みにかかる時間と誤差は扱いません。
+- `MC34063` のスイッチには、1 A を流した時、線と GND の間なら約 1.05 V、電源と線の間なら約 1.5 V が残ります。オンの長さは、データシートの式（`CT` のコンデンサー ÷ 40 µF 秒）に合わせました。放電は、その 6 分の 1 の時間です。切り替わりの遅れと、IC 自身が使う電流は扱いません。
 - `CH217` はオンの時 70 mΩ です。抑える電流は、出力が 5 V なら決めた値、0 V ならその 60 % とし、間はまっすぐ結びます。電源が 2.2 V に届くまでは働かず、2.0 V を下回ると切れます。`CH213` は 160 mΩ で、1.3 A までに抑えます（出力が 0.95 V より低ければ 0.25 A）。どちらも、熱で止まる働き、オンになる時の遅れ、切れた後に出力を放電する働きは扱いません。
-- レギュレーターが自分で使う電流はなく、出せる電流に限りはありません。フォトカプラの LED の Vf は約 1.2 V で、切り替わりの遅れは扱いません。
+- 型番を書いたレギュレーターは、データシートの代表値に合わせます。`NJU7223` の流せる電流は、最大定格の 0.7 A です。`MCP1703` は、出力をショートした時の 0.4 A です。電流が増えた時に自分で使う電流も増えること（`LP2950` は 100 mA で約 8 mA）と、熱で止まる働きは扱いません。
+- 型番のないレギュレーターが自分で使う電流はなく、出せる電流に限りはありません。フォトカプラの LED の Vf は約 1.2 V で、切り替わりの遅れは扱いません。
 - トランスに損失はなく、2 つのコイルは完全に結び付いています。直流は伝わりません。鉄心の飽和は扱わないので、コイルの電流はどこまでも増えます。
 - MOSFET は、しきい値の少し手前（0.1 V ほど）から、わずかに電流を流し始めます。
 - 電源は、いくら電流を流しても電圧が下がりません。
@@ -425,6 +476,8 @@ R6  LOAD GND  10
 | SPI | [spi.glyph](examples/spi.glyph) | [SVG](examples/spi.svg) |
 | SPI に部品を 2 つ | [spi-two.glyph](examples/spi-two.glyph) | [SVG](examples/spi-two.svg) |
 | アナログ入力を SPI の IC で増やす | [adc-spi.glyph](examples/adc-spi.glyph) | [SVG](examples/adc-spi.svg) |
+| I2C の IC で出力の端子を増やす | [io-expander.glyph](examples/io-expander.glyph) | [SVG](examples/io-expander.svg) |
+| I2C の IC で入力の端子を増やす | [io-expander-in.glyph](examples/io-expander-in.glyph) | [SVG](examples/io-expander-in.svg) |
 | 速い信号の揺れを抵抗で抑える | [damping.glyph](examples/damping.glyph) | [SVG](examples/damping.svg) |
 | 端子 3 本で LED をいくつも光らせる | [shift-out.glyph](examples/shift-out.glyph) | [SVG](examples/shift-out.svg) |
 | 端子 3 本でボタンをいくつも読む | [shift-in.glyph](examples/shift-in.glyph) | [SVG](examples/shift-in.svg) |
@@ -467,12 +520,17 @@ R6  LOAD GND  10
 | 電源が揺れても変わらない電圧を作る | [reference.glyph](examples/reference.glyph) | [SVG](examples/reference.svg) |
 | コイン電池で無線を使う | [coin-cell.glyph](examples/coin-cell.glyph) | [SVG](examples/coin-cell.svg) |
 | 電源が切れてから止まるまで | [regulator.glyph](examples/regulator.glyph) | [SVG](examples/regulator.svg) |
+| 眠っている間の電池は、レギュレーターが減らす | [sleep-regulator.glyph](examples/sleep-regulator.glyph) | [SVG](examples/sleep-regulator.svg) |
 | 5 V から 3.3 V を作る | [buck.glyph](examples/buck.glyph) | [SVG](examples/buck.svg) |
+| DC/DC コンバーターの IC で 12 V から 5 V を作る | [buck-ic.glyph](examples/buck-ic.glyph) | [SVG](examples/buck-ic.svg) |
+| DC/DC コンバーターの IC で 5 V から 12 V を作る | [boost-ic.glyph](examples/boost-ic.glyph) | [SVG](examples/boost-ic.svg) |
 | 絶縁した電源を作る | [flyback.glyph](examples/flyback.glyph) | [SVG](examples/flyback.svg) |
 | コンデンサーで高い電圧を作る | [charge-pump.glyph](examples/charge-pump.glyph) | [SVG](examples/charge-pump.svg) |
 | USB Type-C の CC で、もらえる電流を知る | [usb-c.glyph](examples/usb-c.glyph) | [SVG](examples/usb-c.svg) |
 | USB の差し込み口の電源を守る | [usb-port.glyph](examples/usb-port.glyph) | [SVG](examples/usb-port.svg) |
 | USB を差した瞬間の高い電圧を抑える | [usb-plug.glyph](examples/usb-plug.glyph) | [SVG](examples/usb-plug.svg) |
+| USB の信号線を静電気から守る | [usb-esd.glyph](examples/usb-esd.glyph) | [SVG](examples/usb-esd.svg) |
+| 保護素子の容量で USB の信号がなまる | [usb-slow.glyph](examples/usb-slow.glyph) | [SVG](examples/usb-slow.svg) |
 | 電源を逆につないでも壊れないようにする | [reverse.glyph](examples/reverse.glyph) | [SVG](examples/reverse.svg) |
 | 高すぎる電圧から守って切り離す | [over-voltage.glyph](examples/over-voltage.glyph) | [SVG](examples/over-voltage.svg) |
 

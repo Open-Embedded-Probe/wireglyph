@@ -1,0 +1,45 @@
+title DC/DC コンバーターの IC で 5 V から 12 V を作る
+power VIN 5
+R1    VIN IPK   0.22  "電流を見る"
+L1    IPK SW    100u 0.1
+D1    SW VOUT   schottky
+C1    VOUT GND  47u polar
+R2    VOUT FB   47k
+R3    FB GND    5.6k
+C2    CT GND    680p  "速さを決める"
+LOAD1 VOUT GND  100mA 12V
+part U1  NJM2360
+pin U1.FB   FB   input
+pin U1.CT   CT   analog
+pin U1.IPK  IPK  input
+pin U1.SWC  SW   open-drain
+pin U1.VCC  VIN  power
+
+@drive
+  time 2.5m
+
+@show
+  slider R2 22k..100k
+  slider LOAD1 10m..600m
+  slider L1 47u..470u
+  wave VOUT SW L1
+  zoom 2.2m..2.35m "細かく見る"
+  at 2.25m "細かく見る"
+  measure high SW max 40
+  note "コイルを使うと、電源より高い電圧も作れます。スイッチがオンの間に L1 へ電流をため、オフにすると、L1 は電流を流し続けようとして SW の電圧を上げ、D1 を通して C1 へ送ります。"
+  note "NJM2360 は、FB が 1.25 V より低い間だけスイッチを入り切りします。VOUT は 1.25 V × (1 + R2 ÷ R3) で、この値では約 11.7 V です。中身は MC34063 と同じ働きです。"
+  note "高い電圧と引き換えに、電源からは大きな電流を取ります。12 V で 100 mA は 1.2 W なので、5 V では、損も入れて約 290 mA です。LOAD1 を増やしていくと、電流の限界に当たって VOUT を保てなくなります。"
+  note "スイッチを止めても、L1 と D1 を通してつながったままなので、VOUT は 0 V になりません。始めに L1 へ流れる大きな電流も、IC には止められません。完全に切りたい時は、手前にスイッチを入れます。"
+
+@style
+  lang ja
+
+@text en
+  title 12 V from 5 V with a DC/DC converter IC
+  R1 "watches the current"
+  C2 "sets how fast it goes"
+  zoom "a closer look"
+  note "With a coil a voltage can be made that is higher than the supply. While the switch is on, a current builds up in L1. When it turns off, L1 keeps that current going, lifts SW and sends it through D1 into C1."
+  note "An NJM2360 switches only while FB is under 1.25 V. VOUT comes to 1.25 V × (1 + R2 ÷ R3), about 11.7 V here. It works just as an MC34063 does."
+  note "The higher voltage is paid for with a larger current from the supply. 100 mA at 12 V are 1.2 W, so at 5 V, losses included, it takes about 290 mA. Turn LOAD1 up, and in the end the limit of the current is reached and VOUT can no longer be held."
+  note "With the switch at rest, L1 and D1 still join the two sides, so VOUT does not go to 0 V. Nor can the IC stop the large current that rushes through L1 at the beginning. To cut it off entirely, put a switch before it."

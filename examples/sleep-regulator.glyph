@@ -1,0 +1,32 @@
+title 眠っている間の電池は、レギュレーターが減らす
+BAT1   VB1 GND   4.5V 0.5  "単 3 を 3 本"
+REG1   OUT1 VB1  3.3V AMS1117
+LOAD1  OUT1 GND  10uA 3.3V  "眠っているマイコン"
+BAT2   VB2 GND   4.5V 0.5  "単 3 を 3 本"
+REG2   OUT2 VB2  3.3V MCP1703
+LOAD2  OUT2 GND  10uA 3.3V  "眠っているマイコン"
+
+@show
+  slider LOAD1 LOAD2 1u..200m
+  slider BAT1 BAT2 2.5V..6V
+  wave OUT1 OUT2
+  measure current BAT1
+  measure current BAT2
+  note "マイコンを眠らせて電流を 10 µA にしても、電池から流れる電流は同じにはなりません。レギュレーターが、自分で使う電流があるからです。"
+  note "AMS1117 は、負荷がなくても約 5 mA 使います。2000 mAh の電池なら 17 日ほどでなくなります。MCP1703 は 2 µA なので、合わせて 12 µA です。計算上は 10 年を超え、電池の自然な減りの方が先に来ます。"
+  note "働くのに必要な電圧の差も違います。BAT1 と BAT2 を下げていくと、AMS1117 は 4.4 V を切った所で 3.3 V を出せなくなります。MCP1703 は、電流が少なければ 3.3 V のすぐ上まで使えます。"
+  note "その代わり、MCP1703 が流せるのは 250 mA までです。Wi-Fi のように一瞬大きな電流が要るものでは、流せる電流も確かめて選びます。"
+
+@style
+  lang ja
+
+@text en
+  title What drains a battery while the MCU sleeps
+  BAT1 "three AA cells"
+  LOAD1 "a sleeping MCU"
+  BAT2 "three AA cells"
+  LOAD2 "a sleeping MCU"
+  note "Put an MCU to sleep at 10 µA, and still that is not what the battery gives, for the regulator needs a current of its own."
+  note "An AMS1117 takes about 5 mA even with no load. That empties a battery of 2000 mAh in some 17 days. An MCP1703 takes 2 µA, so 12 µA in all. By the numbers that is more than 10 years: the battery runs down by itself sooner."
+  note "They also differ in how much higher their input has to be. Turn BAT1 and BAT2 down: under 4.4 V the AMS1117 can no longer give 3.3 V. The MCP1703 goes on to just above 3.3 V when the current is small."
+  note "In return the MCP1703 is made for no more than 250 mA. For something that takes a large current for a moment, such as Wi-Fi, check that as well."

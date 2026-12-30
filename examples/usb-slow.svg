@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="706" height="226" viewBox="-198 82 706 226" role="img" lang="ja">
+<title>保護素子の容量で USB の信号がなまる</title>
+<desc>R1 33 Ω: OUT - DP; C1 3.5 pF 保護素子の容量: DP - GND; HOST.D+ (output): OUT; MCU.D+ (input): DP</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env{stroke:#6a7280}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env{stroke:#93a0b3}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="-198" y="82" width="706" height="226"/>
+<linearGradient id="HOST-fill" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="HOST-line" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M-170 110H-8A8 8 0 0 1 0 118V242A8 8 0 0 1 -8 250H-170" fill="url(#HOST-fill)" stroke="url(#HOST-line)" stroke-width="1.5"/>
+<linearGradient id="MCU-fill" gradientUnits="userSpaceOnUse" x1="480" y1="0" x2="390" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="MCU-line" gradientUnits="userSpaceOnUse" x1="480" y1="0" x2="390" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M480 110H318A8 8 0 0 0 310 118V242A8 8 0 0 0 318 250H480" fill="url(#MCU-fill)" stroke="url(#MCU-line)" stroke-width="1.5"/>
+<g id="HOST"><title>HOST</title>
+  <g id="HOST.D+"><title>HOST.D+</title>
+  <path class="w" d="M0 180H-58"/>
+  <path class="s" d="M-84 165V195L-58 180Z"/>
+  <path class="a" d="M-84 180H-136"/>
+</g>
+  <text x="-14" y="135" text-anchor="end"><tspan class="id">HOST</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+  <text class="pin" x="-10" y="171" text-anchor="end">D+</text>
+</g>
+<g id="MCU"><title>MCU</title>
+  <g id="MCU.D+"><title>MCU.D+</title>
+  <path class="w" d="M310 180H368"/>
+  <path class="s" d="M368 165V195L394 180Z"/>
+  <path class="a" d="M394 180H446"/>
+</g>
+  <text x="324" y="135" text-anchor="start"><tspan class="id">MCU</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+  <text class="pin" x="320" y="171" text-anchor="start">D+</text>
+</g>
+<g id="net-OUT"><title>OUT</title>
+  <path class="w" d="M0 180H60"/>
+</g>
+<g id="net-DP"><title>DP</title>
+  <path class="w" d="M120 180H310"/>
+  <path class="w" d="M180 180V195"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M180 255V270"/>
+</g>
+<path class="s" d="M169 270H191M173 275H187M177 280H183"/>
+<g id="R1"><title>R1</title>
+  <g transform="translate(90 180) rotate(-90)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text x="90" y="160" text-anchor="middle"><tspan class="id">R1</tspan><tspan class="v" dx="6">33 Ω</tspan></text>
+</g>
+<g id="C1"><title>C1</title>
+  <g transform="translate(180 225)"><path class="w" d="M0 -30V-4M0 4V30"/><path class="s" d="M-14 -4H14M-14 4H14"/></g>
+  <text class="id" x="204" y="221" text-anchor="start">C1</text>
+  <text class="v" x="204" y="240" text-anchor="start">3.5 pF</text>
+  <text class="n" x="204" y="259" text-anchor="start">保護素子の容量</text>
+</g>
+<circle class="dot" cx="180" cy="180" r="3.6"/>
+<text class="net" x="30" y="171" text-anchor="middle">OUT</text>
+<text class="net" x="245" y="171" text-anchor="middle">DP</text>
+</svg>

@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { connectionsHold } from "../src/check.ts";
 import { layout } from "../src/layout.ts";
@@ -68,12 +69,12 @@ test("what cannot be such a part is told", () => {
     ["part U1 5V 74HC595\npin U1.SER D input", "U1 needs its SRCLK, RCLK too"],
     [`part U1 5V 74HC595\n${pins}\npin U1.QA X output\n@drive\nU1.QA on 0..1m`, "U1.QA goes by the inputs of U1"],
   ] as const) assert.ok(errors(text).some((e) => e.includes(want)), `${want}: ${errors(text)}`);
-  for (const n of TYPES) { const l = logicOf(n); if (!l) continue; assert.equal(new Set([...l.inputs, ...l.outputs]).size, l.inputs.length + l.outputs.length); assert.ok(Object.keys(l.idle).every((k) => l.inputs.includes(k))); }
+  for (const n of TYPES) { const l = logicOf(n); if (!l || l.switcher || l.ports) continue; assert.equal(new Set([...l.inputs, ...l.outputs]).size, l.inputs.length + l.outputs.length); assert.ok(Object.keys(l.idle).every((k) => l.inputs.includes(k))); }
 });
 
 test("they are drawn right, whatever the length of their names, and do not fight", () => {
   for (const n of TYPES) {
-    const l = logicOf(n); if (!l) continue;
+    const l = logicOf(n); if (!l || l.switcher || l.ports) continue;
     const sinks = l.power && isSink(l.power), name = `A_LONG_NAME`, text = [`part ${name} 3.3V ${n.replace("HC", "HCT")} max 60V 3.5A`, "part MCU 3.3V", ...l.inputs.flatMap((p, k) => [`pin ${name}.${p} N${k} input`, `pin MCU.${p} N${k} output`]), ...l.outputs.flatMap((p, k) => [`pin ${name}.${p} Q${k} ${(sinks || p === l.guard?.flag || p === "DISCH") ? "open-drain" : "output"}`, `R${k} Q${k} A${k} 330`, (sinks || p === l.guard?.flag || p === "DISCH") ? `LED${k} VCC A${k} 2V` : `LED${k} A${k} GND 2V`]), ...(l.power ? ["power VCC 5", `pin ${name}.${l.power.from} VCC power`] : []), ...(l.guard ? ["power VCC 5", `pin ${name}.${l.guard.from} VCC power`, `pin ${name}.${l.guard.set} SET analog`, "R99 SET GND 56k"] : []), "@drive", `MCU.${l.inputs[0]} on 1m..2m`].join("\n"), doc = parse(text);
     assert.deepEqual(doc.diagnostics, []);
     const { layout: drawn, diagnostics } = layout(doc, true);
@@ -209,4 +210,26 @@ test("a 555 with all of its pins goes round as the one drawn on its own, stops b
   assert.match(errors(pins("NE555").replace("DIS open-drain", "DIS output")), /DISCH of a NE555 is an open-drain/);
   assert.match(errors(`${pins("NE555")}@drive\ntime 1m\n@show\nwave U1.TRIG`), /reads the voltage of CAP: that is the wave to ask for/);
   assert.match(errors("part U1 5V NE556\npin U1.OUT OUT output"), /what is inside a NE556 is not known/);
+});
+
+test("a switching regulator goes by its capacitor, holds its FB at 1.25 V, and ends a turn early when too much flows", () => {
+  const file = (name: string) => readFileSync(`examples/${name}.glyph`, "utf8"), mean = (r: ReturnType<typeof run>["r"], y: number[], from: number) => { let s = 0, all = 0; for (let k = 1; k < y.length; k++) if (r.t[k - 1]! >= from) { const d = r.t[k]! - r.t[k - 1]!; s += (d * (y[k]! + y[k - 1]!)) / 2; all += d; } return s / all; };
+  for (const [name, volts, from, id] of [["buck-ic", 1.25 * (1 + 3.6 / 1.2), 0.5e-3, "U1.SWE"], ["boost-ic", 1.25 * (1 + 47 / 5.6), 1e-3, "U1.SWC"]] as const) {
+    const { r, doc } = run(file(name)), out = mean(r, r.v.get("VOUT")!, from);
+    assert.ok(out > volts * 0.995 && out < volts * 1.02, `${name} ${out}`);
+    // no turn is longer than half a volt over 20 µA, but where it begins from an empty capacitor
+    const c = doc.elements.find((e) => e.ref === "C2")!.value!, ons = r.drives.get(id)!, turns = ons.flatMap(([t, on], k) => (on && ons[k + 1] && t > 1e-4 ? [ons[k + 1]![0] - t] : []));
+    assert.ok(turns.length > 15 && Math.max(...turns) < ((0.5 * c) / 20e-6) * 1.01 && Math.max(...turns) > ((0.5 * c) / 20e-6) * 0.98, `${Math.max(...turns)}`);
+    // the coil's current is cut at 0.3 V over R1, but for what goes on through the diode of the one that steps up
+    if (name === "buck-ic") { const top = Math.max(...r.i.get("L1")!); assert.ok(top > 0.3 / 0.33 && top < 0.3 / 0.33 + 0.03, `${top}`); assert.ok(Math.abs(mean(r, r.i.get("U1.SWC")!, from) + mean(r, r.i.get("U1.SWE")!, from)) < 1e-9); }
+  }
+  // what is left over its switch: 1.05 V at 1 A to ground, 1.35 V at 0.1 A from a supply
+  const still = (text: string, net: string) => { const { r } = run(`power VIN 5\npart U1 NJM2360\npin U1.VCC VIN power\npin U1.FB GND input\npin U1.CT CT analog\nC1 CT GND 1u\n${text}\n@drive\ntime 1m`); return valueAt(r, r.v.get(net)!, 0.9e-3); };
+  assert.ok(Math.abs(still("R1 VIN C 3.95\npin U1.SWC C open-drain", "C") - 1.05) < 0.01 && Math.abs(5 - still("R1 E GND 36.5\npin U1.SWC VIN power\npin U1.SWE E output", "E") - 1.35) < 0.01);
+  const errors = (t: string) => parse(t).diagnostics.map((d) => d.message).join(), buck = file("buck-ic");
+  assert.match(errors(buck.replace("SW   output", "SW   open-drain")), /the switch of U1 is either between a line and GND/);
+  assert.match(errors(buck.replace(/pin U1.CT.*/, "")), /U1 needs its CT/);
+  assert.match(errors(buck.replace(/pin U1.VCC.*/, "")), /U1 needs its VCC/);
+  assert.match(errors(buck.replace(/pin U1.FB.*/, "")), /U1 needs its FB too/);
+  assert.match(errors(buck.replace("wave VOUT", "wave U1.FB")), /reads the voltage of FB: that is the wave to ask for/);
 });

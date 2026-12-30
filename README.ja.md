@@ -163,6 +163,10 @@ pin SR1.QA     QA     output
 
 かっこの中の端子は書かなくてもかまいません。`SRCLR` と `G1` は High、ほかは Low とみなします。使わない出力も省けます。`74HCT595` のように、間の文字が違っても同じ働きです。
 
+### AD 変換 IC
+
+`MCP3208`、`MCP3204`、`MCP3008`、`MCP3004` は、`CLK` `DIN` `CS` に送られたとおりに入力を読み、その数を `DOUT` に 1 ビットずつ返します。`CH0` からの入力は `analog`、`DOUT` は `output` です。`VREF` を `power` の端子として電源につなぐと、その電圧までを読みます。書かなければ `part` の電圧までです。
+
 ### ドライバー IC
 
 モーターやリレーを動かす IC も、型番を書けば出力まで計算します。
@@ -383,6 +387,7 @@ R6  LOAD GND  10
 | USB から書き込みモードで起動させる | [auto-reset.glyph](examples/auto-reset.glyph) | [SVG](examples/auto-reset.svg) |
 | SPI | [spi.glyph](examples/spi.glyph) | [SVG](examples/spi.svg) |
 | SPI に部品を 2 つ | [spi-two.glyph](examples/spi-two.glyph) | [SVG](examples/spi-two.svg) |
+| アナログ入力を SPI の IC で増やす | [adc-spi.glyph](examples/adc-spi.glyph) | [SVG](examples/adc-spi.svg) |
 | 速い信号の揺れを抵抗で抑える | [damping.glyph](examples/damping.glyph) | [SVG](examples/damping.svg) |
 | 端子 3 本で LED をいくつも光らせる | [shift-out.glyph](examples/shift-out.glyph) | [SVG](examples/shift-out.svg) |
 | 端子 3 本でボタンをいくつも読む | [shift-in.glyph](examples/shift-in.glyph) | [SVG](examples/shift-in.svg) |

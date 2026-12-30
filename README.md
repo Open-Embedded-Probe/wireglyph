@@ -160,6 +160,10 @@ pin SR1.QA     QA     output
 
 The pins in brackets can be left out: `SRCLR` and `G1` then count as High, the others as Low. So can outputs that are not used. Other letters in the middle, as in `74HCT595`, make no difference.
 
+### Converter ICs
+
+An `MCP3208`, `MCP3204`, `MCP3008` or `MCP3004` reads the input it is asked for over `CLK`, `DIN` and `CS`, and answers with the number on `DOUT`, one bit at a time. Its inputs, from `CH0` on, are `analog`, and `DOUT` is `output`. With `VREF` as a `power` pin on a supply it reads up to that voltage, and up to that of its `part` where it is left out.
+
 ### Driver ICs
 
 With the name of an IC that drives motors or relays, its outputs are worked out too.
@@ -380,6 +384,7 @@ Before a picture is given out, the connections are read back from the lines as d
 | Starting in download mode from USB | [auto-reset.glyph](examples/auto-reset.glyph) | [SVG](examples/auto-reset.en.svg) |
 | SPI | [spi.glyph](examples/spi.glyph) | [SVG](examples/spi.en.svg) |
 | Two parts on one SPI bus | [spi-two.glyph](examples/spi-two.glyph) | [SVG](examples/spi-two.en.svg) |
+| More analog inputs with an IC on SPI | [adc-spi.glyph](examples/adc-spi.glyph) | [SVG](examples/adc-spi.en.svg) |
 | Calming the ringing of a fast signal | [damping.glyph](examples/damping.glyph) | [SVG](examples/damping.en.svg) |
 | Lighting many LEDs from three pins | [shift-out.glyph](examples/shift-out.glyph) | [SVG](examples/shift-out.en.svg) |
 | Reading many buttons on three pins | [shift-in.glyph](examples/shift-in.glyph) | [SVG](examples/shift-in.en.svg) |

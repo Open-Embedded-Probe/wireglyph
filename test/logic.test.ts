@@ -138,3 +138,25 @@ test("a current monitor reads the voltage across a resistor and that of the load
   assert.deepEqual(drawn!.boxes[0]!.pins.map((p) => p.pin.name), ["VIN+", "VIN-"]);
   assert.deepEqual([connectionsHold(doc, drawn!), clash(drawn!)], [true, null]);
 });
+
+test("a converter answers with its number, one bit at a time, for the input it is asked for", () => {
+  // the four bits after the start: alone or against its neighbour, and which input
+  const answer = (type: string, asked: string, more = "", clocks = 24, v0 = 1.32, v1 = 0.5) => {
+    const sent = `000001${asked}`, text = ["power VCC 3.3", "part MCU 3.3V", `part U1 3.3V ${type}`, ...["CS", "CLK", "DIN"].flatMap((n) => [`pin MCU.${n} ${n} output`, `pin U1.${n} ${n} input`]), "pin U1.DOUT OUT output", "R1 VCC OUT 10k", `V1 A GND ${v0}V`, `V2 B GND ${v1}V`, "pin U1.CH0 A analog", "pin U1.CH1 B analog", more,
+      "@drive", "time 50u", "MCU.CS on 0..1u 48u..50u", `MCU.CLK on 2.5u..3u every 1u times ${clocks}`, ...[...sent].flatMap((b, k) => (b === "1" ? [`MCU.DIN on ${k + 2}u..${k + 3}u`] : []))].join("\n"), { r, doc } = run(text);
+    assert.deepEqual(doc.pins.filter((p) => p.kind === "analog").map((p) => p.bits), type.startsWith("MCP32") ? [12, 12] : [10, 10]);
+    return Array.from({ length: clocks }, (_, k) => (valueAt(r, r.v.get("OUT")!, (k + 2.5) * 1e-6 - 5e-9) > 1.65 ? "1" : "0")).join(""); // as the clock goes up
+  };
+  const twelve = (n: number) => n.toString(2).padStart(12, "0"), free = "1".repeat(11); // the resistor holds it until the Low before the number
+  assert.equal(answer("MCP3208", "1000"), `${free}0${twelve(1638)}`);
+  assert.equal(answer("MCP3208", "1001"), `${free}0${twelve(620)}`);
+  assert.equal(answer("MCP3208", "0000"), `${free}0${twelve(1017)}`); // 0.82 V between them
+  assert.equal(answer("MCP3208", "0001"), `${free}0${twelve(0)}`); // the other way round there is nothing under 0
+  assert.equal(answer("MCP3208", "1010"), `${free}0${twelve(0)}`); // nothing is wired there
+  assert.equal(answer("MCP3204", "1100"), `${free}0${twelve(1638)}`); // four inputs: the first bit makes no difference
+  assert.equal(answer("MCP3008", "1000", "", 22), `${free}0${(409).toString(2).padStart(10, "0")}`);
+  assert.equal(answer("MCP3208", "1000", "power REF 2\npin U1.VREF REF power"), `${free}0${twelve(2703)}`);
+  assert.equal(answer("MCP3208", "1000", "", 24, 5), `${free}0${twelve(4095)}`);
+  // with more clocks the same again from the other end, and then nothing
+  assert.equal(answer("MCP3208", "1000", "", 38, 1), `${free}0${twelve(1241)}${[...twelve(1241)].reverse().slice(1).join("")}000`);
+});

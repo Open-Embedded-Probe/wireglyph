@@ -487,7 +487,8 @@ export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map
         return [name, v > (q.at.get(name) ? less : more)];
       }));
       if (q.outs && [...now].every(([name, v]) => q.at.get(name) === v)) return [];
-      const at = (name: string) => now.get(name)!, held = q.logic.next?.(q.held, at, (name) => awake && at(name) && !q.at.get(name)) ?? q.held, outs = q.logic.outputs.map((_, k) => q.logic.out(held, at, k));
+      const volts = (name: string): number => { const p = q.pins.get(name), k = p ? node(p.net) : -1; return p ? (k < n ? s.x[k]! : known(p.net, t)!) : 0; }, { reads } = q.logic, top = reads && q.pins.has(reads.against) ? volts(reads.against) : q.volts;
+      const at = (name: string) => now.get(name)!, held = q.logic.next?.(q.held, at, (name) => awake && at(name) && !q.at.get(name), (name) => awake && !at(name) && !!q.at.get(name), (name) => volts(name) / top) ?? q.held, outs = q.logic.outputs.map((_, k) => q.logic.out(held, at, k));
       return [(at: number) => {
         q.logic.outputs.forEach((name, k) => {
           const p = q.pins.get(name), was = q.outs?.[k], is = outs[k]!;

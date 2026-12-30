@@ -1,0 +1,47 @@
+title アナログ入力を SPI の IC で増やす
+power VDD 3.3
+VR1  VDD POT GND  10k 40%  "ボリューム"
+R1   VDD MISO     10k  "返事がない間も High に保つ"
+part MCU  3.3V
+part AD1  3.3V MCP3208
+pin MCU.D10    CS    output
+pin MCU.D13    SCK   output
+pin MCU.D11    MOSI  output
+pin MCU.D12    MISO  input
+pin AD1.CS     CS    input
+pin AD1.CLK    SCK   input
+pin AD1.DIN    MOSI  input
+pin AD1.DOUT   MISO  output
+pin AD1.CH0    POT   analog
+pin AD1.VREF   VDD   power
+
+@drive
+  time 28u
+  MCU.D10 on 0..1u 27u..28u
+  MCU.D13 on 2.5u..3u every 1u times 24
+  MCU.D11 on 7u..9u
+
+@show
+  slider VR1 0%..100%
+  wave MISO MCU.D12
+  zoom 6u..14u "命令"
+  zoom 12.8u..27u "返事"
+  at 15.7u "返事"
+  note "MCP3208 は、8 つのアナログ入力を持ち、読んだ電圧を 12 bit の数にして SPI で返す IC です。アナログ入力のないマイコンや、足りないマイコンで使います。"
+  note "CS を Low にして、最初に High を送った所が始まりです（6 つ目のクロック）。続けて、入力を 1 つずつ使うという High、入力の番号の 0、0、0 を送ります。ここでは CH0 です。"
+  note "番号を受け取ると、その時の電圧を中に取り込みます。次に Low を 1 つ返してから、数を上の桁から 1 つずつ返します。VR1 が 40 % なら 1638 で、2 進数では 0110 0110 0110 です。VR1 を動かすと、MISO の波が変わります。"
+  note "数は、電圧 ÷ VREF × 4096 です。VREF を 3.3 V につなぐと、3.3 V までを 0.8 mV ずつ読めます。電源が 2.7 V の時、クロックは 1 MHz までです。入力につなぐ抵抗が大きいと、取り込みが間に合わず、低めに読むことがあります。"
+
+@style
+  lang ja
+
+@text en
+  title More analog inputs with an IC on SPI
+  VR1 "potentiometer"
+  R1 "keeps it High without a reply"
+  zoom "command"
+  zoom "reply"
+  note "An MCP3208 has eight analog inputs and gives the voltage it reads as a number of 12 bits over SPI. It is for an MCU that has no analog inputs, or too few."
+  note "With CS Low, the first High that is sent is the start (the 6th clock). After it comes a High, for inputs that are used one by one, and then the number of the input, 0, 0, 0: here that is CH0."
+  note "Once it has the number it takes in the voltage there is at that time. Then it answers with one Low and after that with the number, the highest bit first. With VR1 at 40 % that is 1638, or 0110 0110 0110 in binary. Turn VR1 and the wave on MISO changes."
+  note "The number is the voltage ÷ VREF × 4096. With VREF on 3.3 V it reads up to 3.3 V in steps of 0.8 mV. On a supply of 2.7 V the clock may go up to 1 MHz. With a large resistance before an input it has too little time to take the voltage in and may read low."

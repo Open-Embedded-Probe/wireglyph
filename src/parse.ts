@@ -379,13 +379,17 @@ export function parse(source: string, lang?: Lang): Doc {
       one.reads = { ...meter.shunt, from: two.net }; two.reads = meter.bus;
     }
     if (!logic || !own.length) continue;
+    if (logic.reads) { // a converter: its numbers go up to the voltage it is told
+      const { pins, bits, against } = logic.reads, top = own.find((p) => p.name === against)?.net;
+      for (const p of own) if (pins.includes(p.name)) { p.bits = bits; if (top !== undefined && doc.power.has(top)) p.volts = doc.power.get(top)!; }
+    }
     const { power } = logic, from = power && own.find((p) => p.name === power.from);
     if (power && !from && !isSink(power)) wrong(part.line, `${name} needs its ${power.from} too, such as pin ${name}.${power.from} VCC power: that is where its outputs get their High from`);
     if (power && isSink(power)) for (const p of own) if (p.kind === "open-drain") p.npn = true;
     if (from && doc.power.has(from.net)) for (const p of own) if (p.kind === "output") p.volts = doc.power.get(from.net)!;
     for (const p of own) if (p.kind !== "power") {
-      const kind = logic.inputs.includes(p.name) ? "input" : logic.outputs.includes(p.name) ? (power && isSink(power) ? "open-drain" : "output") : null;
-      if (!kind) wrong(p.line, `a ${part.type} has no ${p.name}: it has ${[...logic.inputs, ...logic.outputs].join(", ")}`); else if (p.kind !== kind) wrong(p.line, `${p.name} of a ${part.type} is an ${kind}`);
+      const kind = logic.inputs.includes(p.name) ? "input" : logic.reads?.pins.includes(p.name) ? "analog" : logic.outputs.includes(p.name) ? (power && isSink(power) ? "open-drain" : "output") : null;
+      if (!kind) wrong(p.line, `a ${part.type} has no ${p.name}: it has ${[...logic.inputs, ...logic.outputs, ...(logic.reads?.pins ?? [])].join(", ")}`); else if (p.kind !== kind) wrong(p.line, `${p.name} of a ${part.type} is an ${kind}`);
     }
     const { by } = logic, left = logic.inputs.filter((n) => (!by || own.some((p) => logic.outputs.includes(p.name) && by(p.name).includes(n))) && !Object.hasOwn(logic.idle, n) && !own.some((p) => p.name === n));
     if (left.length) wrong(part.line, `${name} needs its ${left.join(", ")} too: a ${part.type} goes by ${left.length > 1 ? "those" : "that"}`);

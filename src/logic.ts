@@ -18,15 +18,33 @@ export type Logic = {
   power?: Bridge | Sink;
   /** How many bits it remembers. */
   bits: number;
-  /** What it remembers next. `at`: the level of an input, `rose`: it has just gone up. */
-  next?: (held: boolean[], at: (pin: string) => boolean, rose: (pin: string) => boolean) => boolean[];
+  /** What it remembers next. `at`: the level of an input, `rose` and `fell`: it has just gone up or down, `share`: how much of its reference an analog input has. */
+  next?: (held: boolean[], at: (pin: string) => boolean, rose: (pin: string) => boolean, fell: (pin: string) => boolean, share: (pin: string) => number) => boolean[];
+  /** What it reads as numbers of so many bits, against the voltage of `against`, or that of its supply where that is left out. */
+  reads?: { pins: string[]; bits: number; against: string };
   /** The k-th of its outputs; of one that only pulls, whether it does. */
   out: (held: boolean[], at: (pin: string) => boolean, k: number) => Level;
 };
 const letters = (n: number, before = ""): string[] => Array.from({ length: n }, (_, k) => before + String.fromCharCode(65 + k)), numbers = (n: number, before: string): string[] => Array.from({ length: n }, (_, k) => before + k);
 /** One half of a bridge by its two inputs: both High is a brake, both Low lets go. */
 const half = (one: boolean, two: boolean, second: number): Level => (one && two ? false : one || two ? one === !second : null);
+const bitsOf = (v: number, n: number): boolean[] => Array.from({ length: n }, (_, k) => !!((v >> k) & 1)), numberOf = (b: boolean[]): number => b.reduce((s, x, k) => s + (x ? 2 ** k : 0), 0);
+/** A converter that is asked and answers one bit at a time. It remembers how many clocks there were since the start bit, with that; the four bits after it; and the number, which it gives after a Low, the highest bit first, and then once more from the lowest on. */
+const converter = (channels: number, bits: number): Logic => ({
+  inputs: ["CLK", "DIN", "CS"], outputs: ["DOUT"], idle: {}, bits: 9 + bits, reads: { pins: numbers(channels, "CH"), bits, against: "VREF" },
+  next: (held, at, rose, fell, share) => {
+    if (at("CS")) return held.map(() => false);
+    const n = numberOf(held.slice(0, 5)), asked = held.slice(5, 9), now = rose("CLK") ? (n ? Math.min(31, n + 1) : Number(at("DIN"))) : n;
+    if (rose("CLK") && now > 1 && now < 6) asked[now - 2] = at("DIN");
+    if (!fell("CLK") || n !== 6) return [...bitsOf(now, 5), ...asked, ...held.slice(9)];
+    // the first of them: alone, or against the one beside it
+    const [alone, high, middle, low] = asked as [boolean, boolean, boolean, boolean], one = (4 * Number(high) + 2 * Number(middle) + Number(low)) % channels, v = share(`CH${one}`) - (alone ? 0 : share(`CH${one ^ 1}`));
+    return [...bitsOf(now, 5), ...asked, ...bitsOf(Math.max(0, Math.min(2 ** bits - 1, Math.floor(v * 2 ** bits + 1e-3))), bits)];
+  },
+  out: (held, at) => { const n = numberOf(held.slice(0, 5)) - Number(at("CLK")), number = held.slice(9); return at("CS") || n < 6 ? null : n > 6 && (number[Math.abs(bits + 6 - n)] ?? false); },
+});
 const LOGIC: Record<string, Logic> = {
+  MCP3208: converter(8, 12), MCP3204: converter(4, 12), MCP3008: converter(8, 10), MCP3004: converter(4, 10),
   // eight bits in, one after the other, and out all at once: the first half of the bits is what is shifted, the other what is shown
   595: {
     inputs: ["SER", "SRCLK", "RCLK", "OE", "SRCLR"], outputs: [...letters(8, "Q"), "QH'"], idle: { OE: false, SRCLR: true }, bits: 16,
@@ -81,7 +99,7 @@ const METERS: Record<string, Meter> = { INA219: { plus: "VIN+", minus: "VIN-", s
 /** Those there are, by the names they are sold under. */
 export const TYPES = [...Object.keys(LOGIC), ...Object.keys(METERS)].map((n) => (n === "4017" ? "CD4017" : /^\d/.test(n) ? `74HC${n}` : n));
 /** A name without the letters for what it is made in, or for its case: those make no difference here. */
-const plain = (name: string): string => /^(?:74[A-Z]*|CD)(\d+)$/.exec(name)?.[1] ?? /^(?:ULN|TB|DRV|INA)\d+(?:H\d+)?/.exec(name)?.[0] ?? "";
+const plain = (name: string): string => /^(?:74[A-Z]*|CD)(\d+)$/.exec(name)?.[1] ?? /^(?:ULN|TB|DRV|INA|MCP)\d+(?:H\d+)?/.exec(name)?.[0] ?? "";
 const find = <T>(all: Record<string, T>, name: string | undefined): T | undefined => { const n = plain(name ?? ""); return Object.hasOwn(all, n) ? all[n] : undefined; };
 /** What is inside a part of this name, such as 74HC595. */
 export const logicOf = (name: string | undefined): Logic | undefined => find(LOGIC, name);

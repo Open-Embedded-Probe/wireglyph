@@ -1,0 +1,31 @@
+title コイルで、マイナスの電圧を作る（反転型）
+power VIN 5
+M1    SW  G  VIN  pmos 1.5V 50m
+L1    SW  GND  100u
+D1    OUT SW   schottky
+C1    OUT GND  47u
+R1    OUT GND  20   "使う側"
+part CTRL 5V
+pin CTRL.G G output 5
+
+@drive
+  time 2m
+  CTRL.G on 0..5u every 10u times 200
+
+@show
+  slider CTRL.G 20%..80%
+  wave SW OUT L1
+  at 1.903m
+  note "M1 がオンの間、L1 に電流がたまります。M1 を切ると、電流は同じ向きに流れ続けようとして、GND から L1 へ、そして L1 の上へ戻る道を探します。それが D1 で、C1 から電流を引き抜くので、OUT は 0 V より低くなります。"
+  note "オンの割合を D とすると、OUT は −VIN × D ÷ (1 − D) です。半分なら −5 V で、D1 で失う分だけ 0 V に近くなります。M1 は G が Low の間オンなので、つまみで High の割合を減らすと、OUT はもっと低くなります。"
+  note "D が半分より小さければ電源より低い電圧、大きければ高い電圧になります。オペアンプの負の電源や、液晶の電圧を作るのに使います。"
+
+@style
+  lang ja
+
+@text en
+  title A coil makes a voltage below zero
+  R1 "what uses it"
+  note "While M1 is on, a current builds up in L1. When M1 is turned off, that current goes on the same way and needs a path back to the top of L1. That is D1, and it draws the current out of C1, so OUT goes below 0 V."
+  note "With D for the share of time M1 is on, OUT is −VIN × D / (1 − D). At a half that is −5 V, less what is lost in D1. M1 is on while G is Low, so with a smaller share of High OUT goes lower still."
+  note "Below a half the voltage is less than that of the supply, over a half it is more. It is used for the negative supply of op-amps and for displays."

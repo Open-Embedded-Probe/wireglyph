@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="793" height="529" viewBox="-198 -70 793 529" role="img" lang="ja">
+<title>ダーリントン接続：わずかな電流で、大きな電流を動かす</title>
+<desc>LOAD1 1 A (12 V) モーターなど: VCC - C; Q1 hFE 100: C - B - M; Q2 hFE 100 最大 15 W: C - M - GND; R1 4.7 kΩ: PIN - B; R2 10 kΩ: M - GND; MCU.D5 (output): PIN; ダーリントントランジスター: Q1, Q2, R2</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.frame rect{stroke-width:1.4;stroke-dasharray:6 4}.frame text{font-weight:650}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env,.frame rect{stroke:#6a7280}.frame rect{fill:#f1f4f6}.frame .pin{fill:#1d222b}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env,.frame rect{stroke:#93a0b3}.frame rect{fill:#1b212d}.frame .pin{fill:#e4e8ef}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="-198" y="-70" width="793" height="529"/>
+<g class="frame"><rect x="220" y="148" width="346.75" height="264" rx="6"/><text class="pin" x="393" y="428" text-anchor="middle">ダーリントントランジスター</text></g>
+<linearGradient id="MCU-fill" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="MCU-line" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M-170 110H-8A8 8 0 0 1 0 118V242A8 8 0 0 1 -8 250H-170" fill="url(#MCU-fill)" stroke="url(#MCU-line)" stroke-width="1.5"/>
+<g id="MCU"><title>MCU</title>
+  <g id="MCU.D5"><title>MCU.D5</title>
+  <path class="w" d="M0 180H-58"/>
+  <path class="s" d="M-84 165V195L-58 180Z"/>
+  <path class="a" d="M-84 180H-136"/>
+</g>
+  <text x="-14" y="135" text-anchor="end"><tspan class="id">MCU</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+  <text class="pin" x="-10" y="171" text-anchor="end">D5</text>
+</g>
+<g id="net-PIN"><title>PIN</title>
+  <path class="w" d="M0 180H70"/>
+</g>
+<g id="net-C"><title>C</title>
+  <path class="w" d="M260 110V150M480 230V270M260 140H480M480 140V230"/>
+  <path class="w" d="M260 75V110"/>
+</g>
+<g id="net-M"><title>M</title>
+  <path class="w" d="M260 210V270M260 270H370M370 300H450M370 270V300"/>
+  <path class="w" d="M260 270V285"/>
+</g>
+<g id="net-VCC"><title>VCC</title>
+  <path class="w" d="M260 -20V15"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M480 330V390"/>
+  <path class="w" d="M260 345V360"/>
+</g>
+<g id="net-B"><title>B</title>
+  <path class="w" d="M130 180H230"/>
+</g>
+<path class="s" d="M248 -20H272"/>
+<text x="260" y="-30" text-anchor="middle"><tspan class="id">VCC</tspan><tspan class="v" dx="6">12 V</tspan></text>
+<path class="s" d="M249 360H271M253 365H267M257 370H263"/>
+<path class="s" d="M469 390H491M473 395H487M477 400H483"/>
+<g id="R1"><title>R1</title>
+  <g transform="translate(100 180) rotate(-90)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text x="100" y="160" text-anchor="middle"><tspan class="id">R1</tspan><tspan class="v" dx="6">4.7 kΩ</tspan></text>
+</g>
+<g id="Q1"><title>Q1</title>
+  <g transform="translate(260 180)"><path class="w" d="M-30 0H-12"/><path class="s" d="M-12 -14V14M-12 -7L0 -18V-30M-12 7L0 18V30"/><path class="si" d="M-.5 17.5L-9.1 15L-3.7 9.2Z"/></g>
+  <text class="id" x="276" y="176" text-anchor="start">Q1</text>
+  <text class="v" x="276" y="195" text-anchor="start">hFE 100</text>
+</g>
+<g id="LOAD1"><title>LOAD1</title>
+  <g transform="translate(260 45)"><path class="w" d="M0 -30V-16M0 16V30"/><path class="s load" d="M-25 -16H25V16H-25Z"/></g>
+  <text class="n" x="260" y="49.5" text-anchor="middle">負荷</text>
+  <text class="id" x="292" y="31" text-anchor="start">LOAD1</text>
+  <text class="v" x="292" y="50" text-anchor="start">1 A (12 V)</text>
+  <text class="n" x="292" y="69" text-anchor="start">モーターなど</text>
+</g>
+<g id="R2"><title>R2</title>
+  <g transform="translate(260 315)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="280" y="311" text-anchor="start">R2</text>
+  <text class="v" x="280" y="330" text-anchor="start">10 kΩ</text>
+</g>
+<g id="Q2"><title>Q2</title>
+  <g transform="translate(480 300)"><path class="w" d="M-30 0H-12"/><path class="s" d="M-12 -14V14M-12 -7L0 -18V-30M-12 7L0 18V30"/><path class="si" d="M-.5 17.5L-9.1 15L-3.7 9.2Z"/></g>
+  <text class="id" x="496" y="284" text-anchor="start">Q2</text>
+  <text class="v" x="496" y="303" text-anchor="start">hFE 100</text>
+  <text class="n" x="496" y="322" text-anchor="start">最大 15 W</text>
+</g>
+<circle class="dot" cx="260" cy="270" r="3.6"/>
+<circle class="dot" cx="260" cy="140" r="3.6"/>
+<text class="net" x="35" y="171" text-anchor="middle">PIN</text>
+<text class="net" x="315" y="261" text-anchor="middle">M</text>
+<text class="net" x="272" y="126" text-anchor="start">C</text>
+<text class="net" x="180" y="171" text-anchor="middle">B</text>
+</svg>

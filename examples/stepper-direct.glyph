@@ -3,6 +3,7 @@ power VM  6
 power VCC 3.3
 L1    A1 A2  2.8m 1.7  "巻線 1"
 L2    B1 B2  2.8m 1.7  "巻線 2"
+frame "ステッピングモーター" L1 L2
 R1    SA GND 0.4
 R2    SB GND 0.4
 part MCU  3.3V
@@ -50,6 +51,7 @@ pin DR1.VM      VM    power
 
 @text en
   title Driving the windings of a stepper motor with a DRV8833
+  frame "the stepper motor"
   L1 "winding 1"
   L2 "winding 2"
   zoom "up to 0.5 A"

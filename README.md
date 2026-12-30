@@ -71,6 +71,7 @@ From the first line that begins with `@` on, the text is about what moves, what 
 | `power VDD 3.3` | A supply and its voltage. One under 0 V, as in `power VEE -5`, is drawn at the foot, as GND is |
 | `GND` (or `0`) | 0 V. It needs no line of its own |
 | `port SIG` | A net that goes on outside the picture |
+| `frame "TVS diode" D1 C1` | A dashed frame with a name round some elements. It is for what is really one part, or a cable, drawn as what goes on inside it. With another element among them there can be no frame, so write them one after the other |
 | `R1 A B 10k` | Resistor |
 | `C1 A B 100n` | Capacitor. `C1 A B 100u polar` is one with a + end, the first named |
 | `L1 A B 100m 70` | Coil. The second value is the resistance of its wire |
@@ -114,6 +115,7 @@ From the first line that begins with `@` on, the text is about what moves, what 
 | `NTC1 A B 10k 25C B3950` | Thermistor: its resistance at 25 °C, how warm it is, and its B constant. Without the last two, 25 °C and 3950 |
 | `LDR1 A B 10k 100lx` | Light sensor (CdS cell): its resistance at 10 lx, and the light on it. Without the last, 10 lx |
 | `PT1 C E 30uA 300lx` | Phototransistor: collector, emitter. The values are its current at 100 lx, and the light on it. Without the last, 100 lx |
+| `PV1 A B 6V 100mA 50%` | Solar cell or panel, + first: its voltage with nothing connected, its current into a short, and how much of the full sun there is (100 % if not given) |
 | `PD1 A K 1uA 300lx` | Photodiode: anode, cathode. Its values are the same, and its current goes against its arrow |
 | `F1 A B 500mA` | Fuse, and the current it is made for |
 | `pin MCU.IN NET input` | A pin of a part |
@@ -783,6 +785,8 @@ The bytes that these send stand in frames over the wave of their line. They are 
 | `slider MCU.PWM 1m..9m` | A slider for when a pin with an `every` first goes on. How long it is on stays the same |
 | `toggle C1` | Takes a component out and puts it back |
 | `wave BTN R1 MCU.SDA` | Waves: the voltage from a net to GND, the current of an element, the High and Low an `input` or `open-drain` pin reads, the current of an `output`. Without this line, all nets; with no pin named, the readings of all inputs |
+| `wave SWING OUT together` | Two to four waves in one frame: voltages with voltages, or currents with currents |
+| `response V1 OUT 10Hz..1MHz` | A graph over frequency: how many times as large as the sine wave of `V1` the one at `OUT` is, and how far behind or ahead, over the range given. It takes any number of nets. It holds for small waves |
 | `zoom 4m..8m "pressed"` | A part of the time to look at closer. It is marked, with its name, over the waves |
 | `at 26m "let go"` | The time shown first. With the name of a `zoom`, a `--still` picture shows that part larger |
 | `note "TEXT"` | A paragraph of explanation |
@@ -832,7 +836,7 @@ For your own words, put translations after the circuit:
   note "ボタンは、接点が何度もはね返ります。"
 ```
 
-Translations of `zoom`, `note` and `measure` go in the same order as the originals.
+Translations of `zoom`, `note`, `measure` and `frame` go in the same order as the originals.
 
 One circuit can also say the fixed words its own way. The keys are in [lang/en.json](lang/en.json).
 
@@ -854,6 +858,8 @@ Components are worked out with simple models, so expect differences from real on
 - A Schottky diode has a Vf of about 0.3 V at 10 mA.
 - The speed of a motor is 100 % with nothing to move. It makes a voltage that goes with its speed, and the more it has to move, the slower it is and the more current it takes. A motor drawn as a `LOAD1` or an `L1` has none of that voltage. A lamp and a buzzer always have the same resistance, so the large current of a lamp just switched on is left out.
 - A voltage source with no resistance given has 0.01 Ω. A current source gives its current up to 60 V. A sine or a triangle wave begins in its middle, going up; a square one at its foot, about to go up.
+- The graph of `response` is worked out for very small waves around the voltages and currents that the circuit has with no wave. It does not fit a wave so large that an output comes to its supply or a transistor goes off.
+- A circuit that oscillates is moved a little at the start, so that it does not stay in balance: each capacitor by about 1 mV, each coil by 0.1 % of the current. In a real one the noise of its parts and the supply coming on do that.
 - A light sensor has a fifth of its resistance with ten times the light (γ = 0.7). The current of a phototransistor or a photodiode goes evenly with the light. How long they take to respond is left out.
 - A fuse takes 0.1 V at the current it is made for. Over that it gets its red mark, but it does not blow.
 - The voltage of a Zener diode is the one at 5 mA backwards. With a tenth of the current it is about 0.2 V less. The same goes for a TVS diode.
@@ -948,185 +954,334 @@ Before a picture is given out, the connections are read back from the lines as d
 
 ## Examples
 
-| Circuit | Text | Picture |
-|---|---|---|
-| Button and pull-up | [button.glyph](examples/button.glyph) | [SVG](examples/button.en.svg) |
-| A changeover switch without bouncing | [debounce-latch.glyph](examples/debounce-latch.glyph) | [SVG](examples/debounce-latch.en.svg) |
-| A button that turns a light on and off by turns | [toggle.glyph](examples/toggle.glyph) | [SVG](examples/toggle.en.svg) |
-| Rotary encoder | [encoder.glyph](examples/encoder.glyph) | [SVG](examples/encoder.en.svg) |
-| Three buttons on one pin | [keys-adc.glyph](examples/keys-adc.glyph) | [SVG](examples/keys-adc.en.svg) |
-| Reading two voltages with one pin | [mux.glyph](examples/mux.glyph) | [SVG](examples/mux.en.svg) |
-| A matrix of keys | [key-matrix.glyph](examples/key-matrix.glyph) | [SVG](examples/key-matrix.en.svg) |
-| Keys that look pressed and are not | [key-ghost.glyph](examples/key-ghost.glyph) | [SVG](examples/key-ghost.en.svg) |
-| A diode for each key | [key-diode.glyph](examples/key-diode.glyph) | [SVG](examples/key-diode.en.svg) |
-| Fewer pins for a matrix of keys, with a 74HC138 | [key-decoder.glyph](examples/key-decoder.glyph) | [SVG](examples/key-decoder.en.svg) |
-| Reading a matrix of keys over the two lines of I2C | [key-expander.glyph](examples/key-expander.glyph) | [SVG](examples/key-expander.en.svg) |
-| A matrix of LEDs: nine LEDs on six pins | [led-matrix.glyph](examples/led-matrix.glyph) | [SVG](examples/led-matrix.en.svg) |
-| Six LEDs on three pins (charlieplexing) | [led-charlie.glyph](examples/led-charlie.glyph) | [SVG](examples/led-charlie.en.svg) |
-| Two seven-segment digits lit in turn by an MCU | [led-digits.glyph](examples/led-digits.glyph) | [SVG](examples/led-digits.en.svg) |
-| Lighting a matrix of LEDs over three lines | [led-matrix-shift.glyph](examples/led-matrix-shift.glyph) | [SVG](examples/led-matrix-shift.en.svg) |
-| Showing a digit on seven segments over four lines | [segment-decoder.glyph](examples/segment-decoder.glyph) | [SVG](examples/segment-decoder.en.svg) |
-| What an MCU needs to run | [minimal.glyph](examples/minimal.glyph) | [SVG](examples/minimal.en.svg) |
-| LED | [led.glyph](examples/led.glyph) | [SVG](examples/led.en.svg) |
-| LED lit with Low | [led-low.glyph](examples/led-low.glyph) | [SVG](examples/led-low.en.svg) |
-| Three LEDs on one pin | [led-three.glyph](examples/led-three.glyph) | [SVG](examples/led-three.en.svg) |
-| Inside an output pin | [output-pin.glyph](examples/output-pin.glyph) | [SVG](examples/output-pin.en.svg) |
-| Voltage divider | [divider.glyph](examples/divider.glyph) | [SVG](examples/divider.en.svg) |
-| Position of a knob | [pot.glyph](examples/pot.glyph) | [SVG](examples/pot.en.svg) |
-| Narrowing the range of a knob | [pot-range.glyph](examples/pot-range.glyph) | [SVG](examples/pot-range.en.svg) |
-| Reading many voltages with one converter pin | [analog-mux.glyph](examples/analog-mux.glyph) | [SVG](examples/analog-mux.en.svg) |
-| Temperature with a thermistor | [thermistor.glyph](examples/thermistor.glyph) | [SVG](examples/thermistor.en.svg) |
-| A temperature from a sensor IC | [temperature.glyph](examples/temperature.glyph) | [SVG](examples/temperature.en.svg) |
-| Reading a temperature over I2C | [temperature-i2c.glyph](examples/temperature-i2c.glyph) | [SVG](examples/temperature-i2c.en.svg) |
-| A light that comes on in the dark | [night-light.glyph](examples/night-light.glyph) | [SVG](examples/night-light.en.svg) |
-| Reading how bright it is with a phototransistor | [phototransistor.glyph](examples/phototransistor.glyph) | [SVG](examples/phototransistor.en.svg) |
-| The forward voltage of three kinds of diode | [diodes.glyph](examples/diodes.glyph) | [SVG](examples/diodes.en.svg) |
-| Telling a touch | [touch.glyph](examples/touch.glyph) | [SVG](examples/touch.en.svg) |
-| RC filter that smooths PWM | [rc.glyph](examples/rc.glyph) | [SVG](examples/rc.en.svg) |
-| Smoothing PWM twice | [rc-two.glyph](examples/rc-two.glyph) | [SVG](examples/rc-two.en.svg) |
-| Two LEDs that take turns | [blink-two.glyph](examples/blink-two.glyph) | [SVG](examples/blink-two.en.svg) |
-| Voltage follower | [follower.glyph](examples/follower.glyph) | [SVG](examples/follower.en.svg) |
-| Making a small voltage larger to read it | [amplify.glyph](examples/amplify.glyph) | [SVG](examples/amplify.en.svg) |
-| No wavering at the threshold | [hysteresis.glyph](examples/hysteresis.glyph) | [SVG](examples/hysteresis.en.svg) |
-| A clock from a Schmitt trigger | [clock.glyph](examples/clock.glyph) | [SVG](examples/clock.en.svg) |
-| A condition to stop, added in the circuit | [interlock.glyph](examples/interlock.glyph) | [SVG](examples/interlock.en.svg) |
-| Blinking with a 555 timer | [timer-blink.glyph](examples/timer-blink.glyph) | [SVG](examples/timer-blink.en.svg) |
-| A light that goes off some time after a press | [timer-once.glyph](examples/timer-once.glyph) | [SVG](examples/timer-once.en.svg) |
-| A tone from a 555, stopped by an MCU | [timer-reset.glyph](examples/timer-reset.glyph) | [SVG](examples/timer-reset.en.svg) |
-| Telling when a signal stops | [watchdog.glyph](examples/watchdog.glyph) | [SVG](examples/watchdog.en.svg) |
-| Counting pulses with flip-flops | [counter.glyph](examples/counter.glyph) | [SVG](examples/counter.en.svg) |
-| Two buttons count up and down | [up-down.glyph](examples/up-down.glyph) | [SVG](examples/up-down.en.svg) |
-| Counting something fast to blink slowly | [divider-clock.glyph](examples/divider-clock.glyph) | [SVG](examples/divider-clock.en.svg) |
-| The small current of light, as a voltage | [photodiode.glyph](examples/photodiode.glyph) | [SVG](examples/photodiode.en.svg) |
-| Holding a moving voltage while it is read | [sample-hold.glyph](examples/sample-hold.glyph) | [SVG](examples/sample-hold.en.svg) |
-| An RC filter and the frequency | [filter.glyph](examples/filter.glyph) | [SVG](examples/filter.en.svg) |
-| A filter of the second order with an op-amp | [filter-op.glyph](examples/filter-op.glyph) | [SVG](examples/filter-op.en.svg) |
-| The small signal of a microphone | [microphone.glyph](examples/microphone.glyph) | [SVG](examples/microphone.en.svg) |
-| PWM from a triangle wave | [pwm-make.glyph](examples/pwm-make.glyph) | [SVG](examples/pwm-make.en.svg) |
-| A weak signal and a JFET | [jfet-amplify.glyph](examples/jfet-amplify.glyph) | [SVG](examples/jfet-amplify.en.svg) |
-| A large current from a small one | [push-pull.glyph](examples/push-pull.glyph) | [SVG](examples/push-pull.en.svg) |
-| A large current without distortion | [push-pull-op.glyph](examples/push-pull-op.glyph) | [SVG](examples/push-pull-op.en.svg) |
-| UART | [uart.glyph](examples/uart.glyph) | [SVG](examples/uart.en.svg) |
-| Pull-up of I2C | [i2c-pullup.glyph](examples/i2c-pullup.glyph) | [SVG](examples/i2c-pullup.en.svg) |
-| I2C traffic | [i2c-bus.glyph](examples/i2c-bus.glyph) | [SVG](examples/i2c-bus.en.svg) |
-| Two parts on one I2C bus | [i2c-two.glyph](examples/i2c-two.glyph) | [SVG](examples/i2c-two.en.svg) |
-| Two sensors that have the same address | [i2c-switch.glyph](examples/i2c-switch.glyph) | [SVG](examples/i2c-switch.en.svg) |
-| Every pin of a sensor | [sensor-pins.glyph](examples/sensor-pins.glyph) | [SVG](examples/sensor-pins.en.svg) |
-| 1-Wire | [one-wire.glyph](examples/one-wire.glyph) | [SVG](examples/one-wire.en.svg) |
-| Having a DS18B20 measure, and reading the temperature | [one-wire-sensor.glyph](examples/one-wire-sensor.glyph) | [SVG](examples/one-wire-sensor.en.svg) |
-| Reading temperature and humidity from a DHT22 over one line | [humidity-one.glyph](examples/humidity-one.glyph) | [SVG](examples/humidity-one.en.svg) |
-| Measuring a distance by how long a sound takes to come back | [distance.glyph](examples/distance.glyph) | [SVG](examples/distance.en.svg) |
-| Turning a servo by how long its pulses are | [servo.glyph](examples/servo.glyph) | [SVG](examples/servo.en.svg) |
-| Starting in download mode from USB | [auto-reset.glyph](examples/auto-reset.glyph) | [SVG](examples/auto-reset.en.svg) |
-| SPI | [spi.glyph](examples/spi.glyph) | [SVG](examples/spi.en.svg) |
-| Two parts on one SPI bus | [spi-two.glyph](examples/spi-two.glyph) | [SVG](examples/spi-two.en.svg) |
-| More analog inputs with an IC on SPI | [adc-spi.glyph](examples/adc-spi.glyph) | [SVG](examples/adc-spi.en.svg) |
-| More output pins, with an IC on I2C | [io-expander.glyph](examples/io-expander.glyph) | [SVG](examples/io-expander.en.svg) |
-| More input pins, with an IC on I2C | [io-expander-in.glyph](examples/io-expander-in.glyph) | [SVG](examples/io-expander-in.en.svg) |
-| More pins over I2C that go either way | [io-expander-quasi.glyph](examples/io-expander-quasi.glyph) | [SVG](examples/io-expander-quasi.en.svg) |
-| Stopping an MCU when its supply goes down | [reset-ic.glyph](examples/reset-ic.glyph) | [SVG](examples/reset-ic.en.svg) |
-| Reading a small difference with a converter IC on I2C | [adc-i2c.glyph](examples/adc-i2c.glyph) | [SVG](examples/adc-i2c.en.svg) |
-| Reading the small voltage of strain gauges with an HX711 | [load-cell.glyph](examples/load-cell.glyph) | [SVG](examples/load-cell.en.svg) |
-| Reading a joystick with a converter over I2C | [joystick.glyph](examples/joystick.glyph) | [SVG](examples/joystick.en.svg) |
-| Making any voltage over I2C | [dac-i2c.glyph](examples/dac-i2c.glyph) | [SVG](examples/dac-i2c.en.svg) |
-| A memory on I2C that lasts without a supply | [eeprom.glyph](examples/eeprom.glyph) | [SVG](examples/eeprom.en.svg) |
-| Reading temperature and humidity once they have been measured | [humidity.glyph](examples/humidity.glyph) | [SVG](examples/humidity.en.svg) |
-| Measuring temperature, humidity and air pressure with a BME280 | [air.glyph](examples/air.glyph) | [SVG](examples/air.en.svg) |
-| Measuring how far something leans with an accelerometer | [tilt.glyph](examples/tilt.glyph) | [SVG](examples/tilt.en.svg) |
-| Turning the small voltage of a thermocouple into a temperature with a MAX31855 | [thermocouple.glyph](examples/thermocouple.glyph) | [SVG](examples/thermocouple.en.svg) |
-| Measuring how much light there is | [light-sensor.glyph](examples/light-sensor.glyph) | [SVG](examples/light-sensor.en.svg) |
-| A fan that runs above a set temperature | [thermostat.glyph](examples/thermostat.glyph) | [SVG](examples/thermostat.en.svg) |
-| A tick every second from a clock IC | [rtc.glyph](examples/rtc.glyph) | [SVG](examples/rtc.en.svg) |
-| Making a wave with a DAC on SPI | [dac-spi.glyph](examples/dac-spi.glyph) | [SVG](examples/dac-spi.en.svg) |
-| Moving many servos over I2C | [servo-i2c.glyph](examples/servo-i2c.glyph) | [SVG](examples/servo-i2c.en.svg) |
-| Telling LEDs their colours over one line | [ws2812.glyph](examples/ws2812.glyph) | [SVG](examples/ws2812.en.svg) |
-| Lighting a seven-segment display digit by digit | [max7219.glyph](examples/max7219.glyph) | [SVG](examples/max7219.en.svg) |
-| Lighting many LEDs over the two lines of I2C | [matrix-i2c.glyph](examples/matrix-i2c.glyph) | [SVG](examples/matrix-i2c.en.svg) |
-| Writing on a small display over I2C | [lcd-i2c.glyph](examples/lcd-i2c.glyph) | [SVG](examples/lcd-i2c.en.svg) |
-| Driving a display of two lines with 16 letters over six wires | [lcd.glyph](examples/lcd.glyph) | [SVG](examples/lcd.en.svg) |
-| An IC that calls the MCU only when a button is pressed | [io-expander-int.glyph](examples/io-expander-int.glyph) | [SVG](examples/io-expander-int.en.svg) |
-| Writing to a flash memory over SPI, and reading it | [flash.glyph](examples/flash.glyph) | [SVG](examples/flash.en.svg) |
-| Turning a potentiometer from an MCU | [digital-pot.glyph](examples/digital-pot.glyph) | [SVG](examples/digital-pot.en.svg) |
-| Joining an RS-232 device, with its voltages put right | [rs232.glyph](examples/rs232.glyph) | [SVG](examples/rs232.en.svg) |
-| RS-485, past a source of noise | [rs485.glyph](examples/rs485.glyph) | [SVG](examples/rs485.en.svg) |
-| CAN, with two that send at once | [can.glyph](examples/can.glyph) | [SVG](examples/can.en.svg) |
-| Calming the ringing of a fast signal | [damping.glyph](examples/damping.glyph) | [SVG](examples/damping.en.svg) |
-| Lighting many LEDs from three pins | [shift-out.glyph](examples/shift-out.glyph) | [SVG](examples/shift-out.en.svg) |
-| Reading many buttons on three pins | [shift-in.glyph](examples/shift-in.glyph) | [SVG](examples/shift-in.en.svg) |
-| Joining 3.3 V and 5 V I2C | [i2c-shift.glyph](examples/i2c-shift.glyph) | [SVG](examples/i2c-shift.en.svg) |
-| Joining I2C at 3.3 V and at 5 V with an IC | [i2c-shift-ic.glyph](examples/i2c-shift-ic.glyph) | [SVG](examples/i2c-shift-ic.en.svg) |
-| Changing the voltage of signals that go either way | [level-both.glyph](examples/level-both.glyph) | [SVG](examples/level-both.en.svg) |
-| 5 V signal into 3.3 V | [level-down.glyph](examples/level-down.glyph) | [SVG](examples/level-down.en.svg) |
-| Protecting a pin from a high voltage | [zener.glyph](examples/zener.glyph) | [SVG](examples/zener.en.svg) |
-| Protecting a line that goes both above and below ground | [tvs.glyph](examples/tvs.glyph) | [SVG](examples/tvs.en.svg) |
-| Taking in a 24 V signal, kept apart | [optocoupler.glyph](examples/optocoupler.glyph) | [SVG](examples/optocoupler.en.svg) |
-| Constant current for LEDs | [led-constant.glyph](examples/led-constant.glyph) | [SVG](examples/led-constant.en.svg) |
-| The same current with a single part | [jfet-constant.glyph](examples/jfet-constant.glyph) | [SVG](examples/jfet-constant.en.svg) |
-| Two loads switched by one pin | [two-switches.glyph](examples/two-switches.glyph) | [SVG](examples/two-switches.en.svg) |
-| LED of a remote control | [ir.glyph](examples/ir.glyph) | [SVG](examples/ir.en.svg) |
-| Receiving the signal of a remote control, and reading it | [ir-receive.glyph](examples/ir-receive.glyph) | [SVG](examples/ir-receive.en.svg) |
-| Relay | [relay.glyph](examples/relay.glyph) | [SVG](examples/relay.en.svg) |
-| A relay driven by an IC | [relay-ic.glyph](examples/relay-ic.glyph) | [SVG](examples/relay-ic.en.svg) |
-| Driving a relay from 3.3 V alone | [relay-mos.glyph](examples/relay-mos.glyph) | [SVG](examples/relay-mos.en.svg) |
-| A relay that keeps itself on | [relay-hold.glyph](examples/relay-hold.glyph) | [SVG](examples/relay-hold.en.svg) |
-| Switching up to eight parts at 12 V over three lines | [shift-sink.glyph](examples/shift-sink.glyph) | [SVG](examples/shift-sink.en.svg) |
-| Switching parts at 12 V on the side of the supply | [high-side-array.glyph](examples/high-side-array.glyph) | [SVG](examples/high-side-array.en.svg) |
-| Dimming a lamp on alternating current | [triac.glyph](examples/triac.glyph) | [SVG](examples/triac.en.svg) |
-| Switching a heater on a high voltage with an IGBT | [igbt.glyph](examples/igbt.glyph) | [SVG](examples/igbt.en.svg) |
-| The current of a motor as it starts | [motor-start.glyph](examples/motor-start.glyph) | [SVG](examples/motor-start.en.svg) |
-| Motor | [motor.glyph](examples/motor.glyph) | [SVG](examples/motor.en.svg) |
-| A motor driven by an IC made for it | [motor-driver.glyph](examples/motor-driver.glyph) | [SVG](examples/motor-driver.en.svg) |
-| A motor driver that takes much of the voltage (L298N) | [motor-bipolar.glyph](examples/motor-bipolar.glyph) | [SVG](examples/motor-bipolar.en.svg) |
-| Turning a stepper motor with an A4988 | [stepper.glyph](examples/stepper.glyph) | [SVG](examples/stepper.en.svg) |
-| Driving the windings of a stepper motor with a DRV8833 | [stepper-direct.glyph](examples/stepper-direct.glyph) | [SVG](examples/stepper-direct.en.svg) |
-| Sounding a speaker | [speaker.glyph](examples/speaker.glyph) | [SVG](examples/speaker.en.svg) |
-| Choosing which way a motor turns | [select.glyph](examples/select.glyph) | [SVG](examples/select.en.svg) |
-| H-bridge that turns a motor either way | [h-bridge.glyph](examples/h-bridge.glyph) | [SVG](examples/h-bridge.en.svg) |
-| H-bridge for a 12 V motor | [h-bridge-12v.glyph](examples/h-bridge-12v.glyph) | [SVG](examples/h-bridge-12v.en.svg) |
-| Current of an H-bridge | [h-bridge-sense.glyph](examples/h-bridge-sense.glyph) | [SVG](examples/h-bridge-sense.en.svg) |
-| Gate resistor and diode | [gate-diode.glyph](examples/gate-diode.glyph) | [SVG](examples/gate-diode.en.svg) |
-| Driving the gate of a MOSFET with an IC made for it | [gate-driver.glyph](examples/gate-driver.glyph) | [SVG](examples/gate-driver.en.svg) |
-| Measuring a current | [current-sense.glyph](examples/current-sense.glyph) | [SVG](examples/current-sense.en.svg) |
-| A current by a small resistor at the supply | [current-amp.glyph](examples/current-amp.glyph) | [SVG](examples/current-amp.en.svg) |
-| Measuring a current by its magnetic field with an ACS712 | [current-hall.glyph](examples/current-hall.glyph) | [SVG](examples/current-hall.en.svg) |
-| A current monitor over I2C | [current-ic.glyph](examples/current-ic.glyph) | [SVG](examples/current-ic.en.svg) |
-| Setting the current of an LED with a knob | [current-set.glyph](examples/current-set.glyph) | [SVG](examples/current-set.en.svg) |
-| Switching 12 V | [high-side.glyph](examples/high-side.glyph) | [SVG](examples/high-side.en.svg) |
-| Switching a supply | [power-switch.glyph](examples/power-switch.glyph) | [SVG](examples/power-switch.en.svg) |
-| On by a button, off by the MCU itself | [soft-latch.glyph](examples/soft-latch.glyph) | [SVG](examples/soft-latch.en.svg) |
-| Changing between USB and a battery | [power-or.glyph](examples/power-or.glyph) | [SVG](examples/power-or.en.svg) |
-| A capacitor close to a part | [bypass.glyph](examples/bypass.glyph) | [SVG](examples/bypass.en.svg) |
-| Keeping noise out of an analog supply | [bead.glyph](examples/bead.glyph) | [SVG](examples/bead.en.svg) |
-| Direct current of alternating current | [rectifier.glyph](examples/rectifier.glyph) | [SVG](examples/rectifier.en.svg) |
-| A transformer and four diodes | [rectifier-bridge.glyph](examples/rectifier-bridge.glyph) | [SVG](examples/rectifier-bridge.en.svg) |
-| Shorting the supply when its voltage gets too high | [crowbar.glyph](examples/crowbar.glyph) | [SVG](examples/crowbar.en.svg) |
-| A voltage that stays when the supply does not | [reference.glyph](examples/reference.glyph) | [SVG](examples/reference.en.svg) |
-| A radio on a coin cell | [coin-cell.glyph](examples/coin-cell.glyph) | [SVG](examples/coin-cell.en.svg) |
-| From the supply going off to the stop | [regulator.glyph](examples/regulator.glyph) | [SVG](examples/regulator.en.svg) |
-| What drains a battery while the MCU sleeps | [sleep-regulator.glyph](examples/sleep-regulator.glyph) | [SVG](examples/sleep-regulator.en.svg) |
-| Turning off a regulator while it is not in use | [ldo-enable.glyph](examples/ldo-enable.glyph) | [SVG](examples/ldo-enable.en.svg) |
-| Turning a supply on slowly by EN | [load-switch.glyph](examples/load-switch.glyph) | [SVG](examples/load-switch.en.svg) |
-| Making 3.3 V from 5 V | [buck.glyph](examples/buck.glyph) | [SVG](examples/buck.en.svg) |
-| 5 V from 12 V with a DC/DC converter IC | [buck-ic.glyph](examples/buck-ic.glyph) | [SVG](examples/buck-ic.en.svg) |
-| 12 V from 5 V with a DC/DC converter IC | [boost-ic.glyph](examples/boost-ic.glyph) | [SVG](examples/boost-ic.en.svg) |
-| An isolated supply | [flyback.glyph](examples/flyback.glyph) | [SVG](examples/flyback.en.svg) |
-| A higher voltage with capacitors | [charge-pump.glyph](examples/charge-pump.glyph) | [SVG](examples/charge-pump.en.svg) |
-| Making a voltage below zero | [inverter.glyph](examples/inverter.glyph) | [SVG](examples/inverter.en.svg) |
-| What the CC line of USB Type-C says about the current | [usb-c.glyph](examples/usb-c.glyph) | [SVG](examples/usb-c.en.svg) |
-| Getting 12 V from a USB PD charger | [usb-pd.glyph](examples/usb-pd.glyph) | [SVG](examples/usb-pd.en.svg) |
-| Charging a lithium-ion battery | [li-ion.glyph](examples/li-ion.glyph) | [SVG](examples/li-ion.en.svg) |
-| Two LEDs that tell charging from done | [li-ion-leds.glyph](examples/li-ion-leds.glyph) | [SVG](examples/li-ion-leds.en.svg) |
-| Cutting off a lithium-ion battery to guard it | [li-ion-guard.glyph](examples/li-ion-guard.glyph) | [SVG](examples/li-ion-guard.en.svg) |
-| Guarding the supply of a USB port | [usb-port.glyph](examples/usb-port.glyph) | [SVG](examples/usb-port.en.svg) |
-| Holding down the voltage as USB is plugged in | [usb-plug.glyph](examples/usb-plug.glyph) | [SVG](examples/usb-plug.en.svg) |
-| Guarding a data line of USB against static electricity | [usb-esd.glyph](examples/usb-esd.glyph) | [SVG](examples/usb-esd.en.svg) |
-| The capacitance of what guards USB slows its signal | [usb-slow.glyph](examples/usb-slow.glyph) | [SVG](examples/usb-slow.en.svg) |
-| A choke stops the noise that two lines pick up alike | [usb-choke.glyph](examples/usb-choke.glyph) | [SVG](examples/usb-choke.en.svg) |
-| One USB port for two parts in turn | [usb-switch.glyph](examples/usb-switch.glyph) | [SVG](examples/usb-switch.en.svg) |
-| Surviving a supply connected the wrong way round | [reverse.glyph](examples/reverse.glyph) | [SVG](examples/reverse.en.svg) |
-| Cutting off a voltage that is too high | [over-voltage.glyph](examples/over-voltage.glyph) | [SVG](examples/over-voltage.en.svg) |
+The difficulty goes from 1 to 5. ★1 has a few parts and a single thing to see, ★3 uses the basics of transistors, op-amps or a bus, and in ★5 several things are at work at once, to be followed step by step.
 
-Each has a page of the same name, `.html`. Open [examples/index.html](examples/index.html) in a browser to choose from pictures. On a page, "How this picture is written" shows the text it is made from.
+### First steps
+
+| Circuit | Difficulty | Text | Picture |
+|---|---|---|---|
+| LED | ★☆☆☆☆ | [led.glyph](examples/led.glyph) | [SVG](examples/led.en.svg) |
+| LED lit with Low | ★☆☆☆☆ | [led-low.glyph](examples/led-low.glyph) | [SVG](examples/led-low.en.svg) |
+| Three LEDs on one pin | ★☆☆☆☆ | [led-three.glyph](examples/led-three.glyph) | [SVG](examples/led-three.en.svg) |
+| Button and pull-up | ★☆☆☆☆ | [button.glyph](examples/button.glyph) | [SVG](examples/button.en.svg) |
+| Position of a knob | ★☆☆☆☆ | [pot.glyph](examples/pot.glyph) | [SVG](examples/pot.en.svg) |
+| Voltage divider | ★☆☆☆☆ | [divider.glyph](examples/divider.glyph) | [SVG](examples/divider.en.svg) |
+| 電源と抵抗のまとまりを、1 つの電池と抵抗に置き換える | ★★☆☆☆ | [thevenin.glyph](examples/thevenin.glyph) | [SVG](examples/thevenin.en.svg) |
+| 2 つの電源の効き目は、別々に求めて足せる | ★★☆☆☆ | [superposition.glyph](examples/superposition.glyph) | [SVG](examples/superposition.en.svg) |
+| The forward voltage of three kinds of diode | ★☆☆☆☆ | [diodes.glyph](examples/diodes.glyph) | [SVG](examples/diodes.en.svg) |
+| RC filter that smooths PWM | ★★☆☆☆ | [rc.glyph](examples/rc.glyph) | [SVG](examples/rc.en.svg) |
+| Smoothing PWM twice | ★★☆☆☆ | [rc-two.glyph](examples/rc-two.glyph) | [SVG](examples/rc-two.en.svg) |
+| 動かない電圧を止めて、揺れだけを通す | ★★☆☆☆ | [highpass.glyph](examples/highpass.glyph) | [SVG](examples/highpass.en.svg) |
+| コイルの電流は、急には変われない | ★★☆☆☆ | [coil-current.glyph](examples/coil-current.glyph) | [SVG](examples/coil-current.en.svg) |
+| Inside an output pin | ★★☆☆☆ | [output-pin.glyph](examples/output-pin.glyph) | [SVG](examples/output-pin.en.svg) |
+| What an MCU needs to run | ★★☆☆☆ | [minimal.glyph](examples/minimal.glyph) | [SVG](examples/minimal.en.svg) |
+
+### Buttons and knobs
+
+| Circuit | Difficulty | Text | Picture |
+|---|---|---|---|
+| A button that turns a light on and off by turns | ★★★☆☆ | [toggle.glyph](examples/toggle.glyph) | [SVG](examples/toggle.en.svg) |
+| A changeover switch without bouncing | ★★★☆☆ | [debounce-latch.glyph](examples/debounce-latch.glyph) | [SVG](examples/debounce-latch.en.svg) |
+| Rotary encoder | ★★☆☆☆ | [encoder.glyph](examples/encoder.glyph) | [SVG](examples/encoder.en.svg) |
+| Three buttons on one pin | ★★☆☆☆ | [keys-adc.glyph](examples/keys-adc.glyph) | [SVG](examples/keys-adc.en.svg) |
+| Reading two voltages with one pin | ★★☆☆☆ | [mux.glyph](examples/mux.glyph) | [SVG](examples/mux.en.svg) |
+| Reading many voltages with one converter pin | ★★★☆☆ | [analog-mux.glyph](examples/analog-mux.glyph) | [SVG](examples/analog-mux.en.svg) |
+| Narrowing the range of a knob | ★★☆☆☆ | [pot-range.glyph](examples/pot-range.glyph) | [SVG](examples/pot-range.en.svg) |
+| A matrix of keys | ★★☆☆☆ | [key-matrix.glyph](examples/key-matrix.glyph) | [SVG](examples/key-matrix.en.svg) |
+| Keys that look pressed and are not | ★★★☆☆ | [key-ghost.glyph](examples/key-ghost.glyph) | [SVG](examples/key-ghost.en.svg) |
+| A diode for each key | ★★★☆☆ | [key-diode.glyph](examples/key-diode.glyph) | [SVG](examples/key-diode.en.svg) |
+| Fewer pins for a matrix of keys, with a 74HC138 | ★★★★☆ | [key-decoder.glyph](examples/key-decoder.glyph) | [SVG](examples/key-decoder.en.svg) |
+| Reading a matrix of keys over the two lines of I2C | ★★★★☆ | [key-expander.glyph](examples/key-expander.glyph) | [SVG](examples/key-expander.en.svg) |
+| Reading many buttons on three pins | ★★★☆☆ | [shift-in.glyph](examples/shift-in.glyph) | [SVG](examples/shift-in.en.svg) |
+| Reading a joystick with a converter over I2C | ★★★☆☆ | [joystick.glyph](examples/joystick.glyph) | [SVG](examples/joystick.en.svg) |
+| Telling a touch | ★★★☆☆ | [touch.glyph](examples/touch.glyph) | [SVG](examples/touch.en.svg) |
+| AD 変換のない端子で、温度を読む | ★★★☆☆ | [rc-timing.glyph](examples/rc-timing.glyph) | [SVG](examples/rc-timing.en.svg) |
+
+### Showing things with LEDs and displays
+
+| Circuit | Difficulty | Text | Picture |
+|---|---|---|---|
+| Constant current for LEDs | ★★★☆☆ | [led-constant.glyph](examples/led-constant.glyph) | [SVG](examples/led-constant.en.svg) |
+| A matrix of LEDs: nine LEDs on six pins | ★★★☆☆ | [led-matrix.glyph](examples/led-matrix.glyph) | [SVG](examples/led-matrix.en.svg) |
+| Six LEDs on three pins (charlieplexing) | ★★★☆☆ | [led-charlie.glyph](examples/led-charlie.glyph) | [SVG](examples/led-charlie.en.svg) |
+| Two seven-segment digits lit in turn by an MCU | ★★★☆☆ | [led-digits.glyph](examples/led-digits.glyph) | [SVG](examples/led-digits.en.svg) |
+| Lighting a matrix of LEDs over three lines | ★★★★☆ | [led-matrix-shift.glyph](examples/led-matrix-shift.glyph) | [SVG](examples/led-matrix-shift.en.svg) |
+| Showing a digit on seven segments over four lines | ★★★☆☆ | [segment-decoder.glyph](examples/segment-decoder.glyph) | [SVG](examples/segment-decoder.en.svg) |
+| Lighting many LEDs from three pins | ★★★☆☆ | [shift-out.glyph](examples/shift-out.glyph) | [SVG](examples/shift-out.en.svg) |
+| Lighting a seven-segment display digit by digit | ★★★★☆ | [max7219.glyph](examples/max7219.glyph) | [SVG](examples/max7219.en.svg) |
+| Lighting many LEDs over the two lines of I2C | ★★★★☆ | [matrix-i2c.glyph](examples/matrix-i2c.glyph) | [SVG](examples/matrix-i2c.en.svg) |
+| Telling LEDs their colours over one line | ★★★☆☆ | [ws2812.glyph](examples/ws2812.glyph) | [SVG](examples/ws2812.en.svg) |
+| Writing on a small display over I2C | ★★★★☆ | [lcd-i2c.glyph](examples/lcd-i2c.glyph) | [SVG](examples/lcd-i2c.en.svg) |
+| Driving a display of two lines with 16 letters over six wires | ★★★★☆ | [lcd.glyph](examples/lcd.glyph) | [SVG](examples/lcd.en.svg) |
+
+### Measuring with sensors
+
+| Circuit | Difficulty | Text | Picture |
+|---|---|---|---|
+| Temperature with a thermistor | ★☆☆☆☆ | [thermistor.glyph](examples/thermistor.glyph) | [SVG](examples/thermistor.en.svg) |
+| A temperature from a sensor IC | ★☆☆☆☆ | [temperature.glyph](examples/temperature.glyph) | [SVG](examples/temperature.en.svg) |
+| Reading a temperature over I2C | ★★★☆☆ | [temperature-i2c.glyph](examples/temperature-i2c.glyph) | [SVG](examples/temperature-i2c.en.svg) |
+| Reading how bright it is with a phototransistor | ★☆☆☆☆ | [phototransistor.glyph](examples/phototransistor.glyph) | [SVG](examples/phototransistor.en.svg) |
+| A light that comes on in the dark | ★★☆☆☆ | [night-light.glyph](examples/night-light.glyph) | [SVG](examples/night-light.en.svg) |
+| 測る時だけ、電池の電圧を分ける | ★★★☆☆ | [battery-sense.glyph](examples/battery-sense.glyph) | [SVG](examples/battery-sense.en.svg) |
+| Measuring how much light there is | ★★★☆☆ | [light-sensor.glyph](examples/light-sensor.glyph) | [SVG](examples/light-sensor.en.svg) |
+| The small current of light, as a voltage | ★★★☆☆ | [photodiode.glyph](examples/photodiode.glyph) | [SVG](examples/photodiode.en.svg) |
+| Reading temperature and humidity once they have been measured | ★★★☆☆ | [humidity.glyph](examples/humidity.glyph) | [SVG](examples/humidity.en.svg) |
+| Reading temperature and humidity from a DHT22 over one line | ★★★☆☆ | [humidity-one.glyph](examples/humidity-one.glyph) | [SVG](examples/humidity-one.en.svg) |
+| Having a DS18B20 measure, and reading the temperature | ★★★☆☆ | [one-wire-sensor.glyph](examples/one-wire-sensor.glyph) | [SVG](examples/one-wire-sensor.en.svg) |
+| Measuring temperature, humidity and air pressure with a BME280 | ★★★★☆ | [air.glyph](examples/air.glyph) | [SVG](examples/air.en.svg) |
+| Turning the small voltage of a thermocouple into a temperature with a MAX31855 | ★★★★☆ | [thermocouple.glyph](examples/thermocouple.glyph) | [SVG](examples/thermocouple.en.svg) |
+| A fan that runs above a set temperature | ★★★☆☆ | [thermostat.glyph](examples/thermostat.glyph) | [SVG](examples/thermostat.en.svg) |
+| Measuring how far something leans with an accelerometer | ★★★☆☆ | [tilt.glyph](examples/tilt.glyph) | [SVG](examples/tilt.en.svg) |
+| Measuring a distance by how long a sound takes to come back | ★★☆☆☆ | [distance.glyph](examples/distance.glyph) | [SVG](examples/distance.en.svg) |
+| Reading the small voltage of strain gauges with an HX711 | ★★★★☆ | [load-cell.glyph](examples/load-cell.glyph) | [SVG](examples/load-cell.en.svg) |
+| ホイートストンブリッジ：抵抗のわずかな変化を読む | ★★★☆☆ | [wheatstone.glyph](examples/wheatstone.glyph) | [SVG](examples/wheatstone.en.svg) |
+| Every pin of a sensor | ★★☆☆☆ | [sensor-pins.glyph](examples/sensor-pins.glyph) | [SVG](examples/sensor-pins.en.svg) |
+
+### Talking to other parts
+
+| Circuit | Difficulty | Text | Picture |
+|---|---|---|---|
+| UART | ★★☆☆☆ | [uart.glyph](examples/uart.glyph) | [SVG](examples/uart.en.svg) |
+| Pull-up of I2C | ★★☆☆☆ | [i2c-pullup.glyph](examples/i2c-pullup.glyph) | [SVG](examples/i2c-pullup.en.svg) |
+| いくつもの部品で、1 本の割り込みの線を使う | ★★☆☆☆ | [interrupt.glyph](examples/interrupt.glyph) | [SVG](examples/interrupt.en.svg) |
+| I2C traffic | ★★☆☆☆ | [i2c-bus.glyph](examples/i2c-bus.glyph) | [SVG](examples/i2c-bus.en.svg) |
+| Two parts on one I2C bus | ★★★☆☆ | [i2c-two.glyph](examples/i2c-two.glyph) | [SVG](examples/i2c-two.en.svg) |
+| Two sensors that have the same address | ★★★★☆ | [i2c-switch.glyph](examples/i2c-switch.glyph) | [SVG](examples/i2c-switch.en.svg) |
+| SPI | ★★★☆☆ | [spi.glyph](examples/spi.glyph) | [SVG](examples/spi.en.svg) |
+| Two parts on one SPI bus | ★★★☆☆ | [spi-two.glyph](examples/spi-two.glyph) | [SVG](examples/spi-two.en.svg) |
+| 1-Wire | ★★★☆☆ | [one-wire.glyph](examples/one-wire.glyph) | [SVG](examples/one-wire.en.svg) |
+| Joining an RS-232 device, with its voltages put right | ★★★☆☆ | [rs232.glyph](examples/rs232.glyph) | [SVG](examples/rs232.en.svg) |
+| MIDI の信号を受ける | ★★★☆☆ | [midi.glyph](examples/midi.glyph) | [SVG](examples/midi.en.svg) |
+| RS-485, past a source of noise | ★★★★☆ | [rs485.glyph](examples/rs485.glyph) | [SVG](examples/rs485.en.svg) |
+| CAN, with two that send at once | ★★★★☆ | [can.glyph](examples/can.glyph) | [SVG](examples/can.en.svg) |
+| Calming the ringing of a fast signal | ★★★☆☆ | [damping.glyph](examples/damping.glyph) | [SVG](examples/damping.en.svg) |
+| Receiving the signal of a remote control, and reading it | ★★★☆☆ | [ir-receive.glyph](examples/ir-receive.glyph) | [SVG](examples/ir-receive.en.svg) |
+| Starting in download mode from USB | ★★★★☆ | [auto-reset.glyph](examples/auto-reset.glyph) | [SVG](examples/auto-reset.en.svg) |
+| More analog inputs with an IC on SPI | ★★★☆☆ | [adc-spi.glyph](examples/adc-spi.glyph) | [SVG](examples/adc-spi.en.svg) |
+| Reading a small difference with a converter IC on I2C | ★★★☆☆ | [adc-i2c.glyph](examples/adc-i2c.glyph) | [SVG](examples/adc-i2c.en.svg) |
+| Making any voltage over I2C | ★★★☆☆ | [dac-i2c.glyph](examples/dac-i2c.glyph) | [SVG](examples/dac-i2c.en.svg) |
+| 抵抗だけの DA 変換（R-2R ラダー） | ★★★☆☆ | [dac-r2r.glyph](examples/dac-r2r.glyph) | [SVG](examples/dac-r2r.en.svg) |
+| Making a wave with a DAC on SPI | ★★★☆☆ | [dac-spi.glyph](examples/dac-spi.glyph) | [SVG](examples/dac-spi.en.svg) |
+| Turning a potentiometer from an MCU | ★★★☆☆ | [digital-pot.glyph](examples/digital-pot.glyph) | [SVG](examples/digital-pot.en.svg) |
+| A memory on I2C that lasts without a supply | ★★★☆☆ | [eeprom.glyph](examples/eeprom.glyph) | [SVG](examples/eeprom.en.svg) |
+| Writing to a flash memory over SPI, and reading it | ★★★★☆ | [flash.glyph](examples/flash.glyph) | [SVG](examples/flash.en.svg) |
+| A tick every second from a clock IC | ★★★☆☆ | [rtc.glyph](examples/rtc.glyph) | [SVG](examples/rtc.en.svg) |
+| More output pins, with an IC on I2C | ★★★☆☆ | [io-expander.glyph](examples/io-expander.glyph) | [SVG](examples/io-expander.en.svg) |
+| More input pins, with an IC on I2C | ★★★☆☆ | [io-expander-in.glyph](examples/io-expander-in.glyph) | [SVG](examples/io-expander-in.en.svg) |
+| An IC that calls the MCU only when a button is pressed | ★★★★☆ | [io-expander-int.glyph](examples/io-expander-int.glyph) | [SVG](examples/io-expander-int.en.svg) |
+| More pins over I2C that go either way | ★★★☆☆ | [io-expander-quasi.glyph](examples/io-expander-quasi.glyph) | [SVG](examples/io-expander-quasi.en.svg) |
+
+### Joining different voltages
+
+| Circuit | Difficulty | Text | Picture |
+|---|---|---|---|
+| 5 V signal into 3.3 V | ★★☆☆☆ | [level-down.glyph](examples/level-down.glyph) | [SVG](examples/level-down.en.svg) |
+| Protecting a pin from a high voltage | ★★☆☆☆ | [zener.glyph](examples/zener.glyph) | [SVG](examples/zener.en.svg) |
+| Protecting a line that goes both above and below ground | ★★★☆☆ | [tvs.glyph](examples/tvs.glyph) | [SVG](examples/tvs.en.svg) |
+| 決まった大きさで頭を切る | ★★☆☆☆ | [clip.glyph](examples/clip.glyph) | [SVG](examples/clip.en.svg) |
+| Joining 3.3 V and 5 V I2C | ★★★★☆ | [i2c-shift.glyph](examples/i2c-shift.glyph) | [SVG](examples/i2c-shift.en.svg) |
+| Joining I2C at 3.3 V and at 5 V with an IC | ★★★★☆ | [i2c-shift-ic.glyph](examples/i2c-shift-ic.glyph) | [SVG](examples/i2c-shift-ic.en.svg) |
+| Changing the voltage of signals that go either way | ★★★☆☆ | [level-both.glyph](examples/level-both.glyph) | [SVG](examples/level-both.en.svg) |
+| Taking in a 24 V signal, kept apart | ★★★☆☆ | [optocoupler.glyph](examples/optocoupler.glyph) | [SVG](examples/optocoupler.en.svg) |
+
+### Op-amps
+
+| Circuit | Difficulty | Text | Picture |
+|---|---|---|---|
+| Voltage follower | ★★☆☆☆ | [follower.glyph](examples/follower.glyph) | [SVG](examples/follower.en.svg) |
+| Making a small voltage larger to read it | ★★★☆☆ | [amplify.glyph](examples/amplify.glyph) | [SVG](examples/amplify.en.svg) |
+| 反転増幅：入力の何倍かを、上下逆に出す | ★★☆☆☆ | [amp-invert.glyph](examples/amp-invert.glyph) | [SVG](examples/amp-invert.en.svg) |
+| 加算：いくつかの信号を足し合わせる | ★★★☆☆ | [amp-sum.glyph](examples/amp-sum.glyph) | [SVG](examples/amp-sum.en.svg) |
+| 差動増幅：2 本の線の差だけを大きくする | ★★★☆☆ | [amp-difference.glyph](examples/amp-difference.glyph) | [SVG](examples/amp-difference.en.svg) |
+| 計装アンプ：センサーに触らずに、わずかな差を読む | ★★★★☆ | [amp-instrument.glyph](examples/amp-instrument.glyph) | [SVG](examples/amp-instrument.en.svg) |
+| 電源 1 つで、上下に振れる信号を扱う | ★★★★☆ | [virtual-ground.glyph](examples/virtual-ground.glyph) | [SVG](examples/virtual-ground.en.svg) |
+| The small signal of a microphone | ★★★★☆ | [microphone.glyph](examples/microphone.glyph) | [SVG](examples/microphone.en.svg) |
+| 積分：流れ込んだ分をため続ける | ★★★☆☆ | [integrator.glyph](examples/integrator.glyph) | [SVG](examples/integrator.en.svg) |
+| 微分：変わる速さを電圧にする | ★★★☆☆ | [differentiator.glyph](examples/differentiator.glyph) | [SVG](examples/differentiator.en.svg) |
+| 対数増幅：桁の違う大きさを、1 つの範囲に収める | ★★★★☆ | [amp-log.glyph](examples/amp-log.glyph) | [SVG](examples/amp-log.en.svg) |
+| 小さな信号を、ダイオードの電圧に邪魔されずに整流する | ★★★★☆ | [rectifier-precise.glyph](examples/rectifier-precise.glyph) | [SVG](examples/rectifier-precise.en.svg) |
+| いちばん高い所を覚えておく | ★★★☆☆ | [peak-hold.glyph](examples/peak-hold.glyph) | [SVG](examples/peak-hold.en.svg) |
+| Holding a moving voltage while it is read | ★★★☆☆ | [sample-hold.glyph](examples/sample-hold.glyph) | [SVG](examples/sample-hold.en.svg) |
+| No wavering at the threshold | ★★★☆☆ | [hysteresis.glyph](examples/hysteresis.glyph) | [SVG](examples/hysteresis.en.svg) |
+| 決めた範囲に入っているかを知る | ★★★☆☆ | [window.glyph](examples/window.glyph) | [SVG](examples/window.en.svg) |
+| 比較器を並べて、一度に電圧を数にする | ★★★☆☆ | [adc-flash.glyph](examples/adc-flash.glyph) | [SVG](examples/adc-flash.en.svg) |
+| 上がっていく電圧と比べて、時間で電圧を測る | ★★★★☆ | [adc-slope.glyph](examples/adc-slope.glyph) | [SVG](examples/adc-slope.en.svg) |
+| High の割合で電圧を表す：デルタシグマ変換 | ★★★★★ | [adc-sigma.glyph](examples/adc-sigma.glyph) | [SVG](examples/adc-sigma.en.svg) |
+
+### Basics of transistors and MOSFETs
+
+| Circuit | Difficulty | Text | Picture |
+|---|---|---|---|
+| エミッター接地：トランジスター 1 つで電圧を増幅する | ★★★★☆ | [amp-emitter.glyph](examples/amp-emitter.glyph) | [SVG](examples/amp-emitter.en.svg) |
+| カスコード：速い信号まで増幅する | ★★★★★ | [cascode.glyph](examples/cascode.glyph) | [SVG](examples/cascode.en.svg) |
+| トランジスターの特性：電圧を変えても電流はほぼ同じ | ★★★☆☆ | [curves.glyph](examples/curves.glyph) | [SVG](examples/curves.en.svg) |
+| MOSFET の特性：抵抗のように働く所と、電流が決まる所 | ★★★☆☆ | [curves-mos.glyph](examples/curves-mos.glyph) | [SVG](examples/curves-mos.en.svg) |
+| エミッターフォロワー：電圧はそのまま、電流だけを増やす | ★★☆☆☆ | [emitter-follower.glyph](examples/emitter-follower.glyph) | [SVG](examples/emitter-follower.en.svg) |
+| 1 つの信号から、上下が逆の 2 つを作る | ★★★☆☆ | [phase-split.glyph](examples/phase-split.glyph) | [SVG](examples/phase-split.en.svg) |
+| ソース接地：MOSFET 1 つで電圧を増幅する | ★★★★☆ | [amp-source.glyph](examples/amp-source.glyph) | [SVG](examples/amp-source.en.svg) |
+| A weak signal and a JFET | ★★★☆☆ | [jfet-amplify.glyph](examples/jfet-amplify.glyph) | [SVG](examples/jfet-amplify.en.svg) |
+| ダーリントン接続：わずかな電流で、大きな電流を動かす | ★★★☆☆ | [darlington.glyph](examples/darlington.glyph) | [SVG](examples/darlington.en.svg) |
+| カレントミラー：片方の電流を、もう片方に写す | ★★★☆☆ | [mirror.glyph](examples/mirror.glyph) | [SVG](examples/mirror.en.svg) |
+| 差動対：オペアンプの入り口 | ★★★★☆ | [diff-pair.glyph](examples/diff-pair.glyph) | [SVG](examples/diff-pair.en.svg) |
+| A large current from a small one | ★★★☆☆ | [push-pull.glyph](examples/push-pull.glyph) | [SVG](examples/push-pull.en.svg) |
+| A large current without distortion | ★★★★☆ | [push-pull-op.glyph](examples/push-pull-op.glyph) | [SVG](examples/push-pull-op.en.svg) |
+| CMOS インバーター：ロジック IC の中身 | ★★★☆☆ | [cmos-inverter.glyph](examples/cmos-inverter.glyph) | [SVG](examples/cmos-inverter.en.svg) |
+| CMOS の NAND：4 つの MOSFET で作る論理 | ★★★☆☆ | [cmos-nand.glyph](examples/cmos-nand.glyph) | [SVG](examples/cmos-nand.en.svg) |
+| MOSFET 2 つで作る、両方向に通すスイッチ | ★★★☆☆ | [switch-cmos.glyph](examples/switch-cmos.glyph) | [SVG](examples/switch-cmos.en.svg) |
+| 2 つのトランジスターで、1 ビットを覚える | ★★★☆☆ | [flip-flop.glyph](examples/flip-flop.glyph) | [SVG](examples/flip-flop.en.svg) |
+| 境目を 2 つ持つスイッチ：シュミットトリガーの中身 | ★★★★☆ | [trigger-two.glyph](examples/trigger-two.glyph) | [SVG](examples/trigger-two.en.svg) |
+| 押すと、決まった時間だけ出る | ★★★★☆ | [one-shot.glyph](examples/one-shot.glyph) | [SVG](examples/one-shot.en.svg) |
+
+### Filters and waves
+
+| Circuit | Difficulty | Text | Picture |
+|---|---|---|---|
+| An RC filter and the frequency | ★★☆☆☆ | [filter.glyph](examples/filter.glyph) | [SVG](examples/filter.en.svg) |
+| A filter of the second order with an op-amp | ★★★☆☆ | [filter-op.glyph](examples/filter-op.glyph) | [SVG](examples/filter-op.en.svg) |
+| 遅い揺れを急に弱める、2 次のハイパスフィルター | ★★★☆☆ | [filter-high.glyph](examples/filter-high.glyph) | [SVG](examples/filter-high.en.svg) |
+| 決まった高さの音だけを通す | ★★★★☆ | [filter-band.glyph](examples/filter-band.glyph) | [SVG](examples/filter-band.en.svg) |
+| 電源の 50 Hz だけを取り除く | ★★★★☆ | [filter-notch.glyph](examples/filter-notch.glyph) | [SVG](examples/filter-notch.en.svg) |
+| コイルとコンデンサーで、損をせずに速い揺れを除く | ★★★☆☆ | [filter-lc.glyph](examples/filter-lc.glyph) | [SVG](examples/filter-lc.en.svg) |
+| 共振：ある周波数だけがよく通る | ★★★☆☆ | [resonance.glyph](examples/resonance.glyph) | [SVG](examples/resonance.en.svg) |
+| トランスで、電力がいちばん多く伝わるようにする | ★★★☆☆ | [matching.glyph](examples/matching.glyph) | [SVG](examples/matching.en.svg) |
+| 波の形を変えずに、高さだけをずらす | ★★☆☆☆ | [clamp.glyph](examples/clamp.glyph) | [SVG](examples/clamp.en.svg) |
+| 速い波の大きさだけを取り出す | ★★★☆☆ | [envelope.glyph](examples/envelope.glyph) | [SVG](examples/envelope.en.svg) |
+
+### Oscillators, timers and counters
+
+| Circuit | Difficulty | Text | Picture |
+|---|---|---|---|
+| Two LEDs that take turns | ★★★☆☆ | [blink-two.glyph](examples/blink-two.glyph) | [SVG](examples/blink-two.en.svg) |
+| A clock from a Schmitt trigger | ★★☆☆☆ | [clock.glyph](examples/clock.glyph) | [SVG](examples/clock.en.svg) |
+| 奇数個の NOT を輪にすると発振する | ★★★☆☆ | [ring.glyph](examples/ring.glyph) | [SVG](examples/ring.en.svg) |
+| Blinking with a 555 timer | ★★★☆☆ | [timer-blink.glyph](examples/timer-blink.glyph) | [SVG](examples/timer-blink.en.svg) |
+| A light that goes off some time after a press | ★★★☆☆ | [timer-once.glyph](examples/timer-once.glyph) | [SVG](examples/timer-once.en.svg) |
+| 555 とつまみで、明るさを変える | ★★★★☆ | [timer-pwm.glyph](examples/timer-pwm.glyph) | [SVG](examples/timer-pwm.en.svg) |
+| A tone from a 555, stopped by an MCU | ★★★☆☆ | [timer-reset.glyph](examples/timer-reset.glyph) | [SVG](examples/timer-reset.en.svg) |
+| 電圧で音の高さを変える：555 の警報音 | ★★★★☆ | [siren.glyph](examples/siren.glyph) | [SVG](examples/siren.en.svg) |
+| Telling when a signal stops | ★★★☆☆ | [watchdog.glyph](examples/watchdog.glyph) | [SVG](examples/watchdog.en.svg) |
+| 三角波と矩形波を作る | ★★★★☆ | [wave-triangle.glyph](examples/wave-triangle.glyph) | [SVG](examples/wave-triangle.en.svg) |
+| 正弦波を作る：ウィーンブリッジ発振 | ★★★★★ | [wave-sine.glyph](examples/wave-sine.glyph) | [SVG](examples/wave-sine.en.svg) |
+| 遅れを重ねて発振させる：移相発振 | ★★★★☆ | [wave-shift.glyph](examples/wave-shift.glyph) | [SVG](examples/wave-shift.en.svg) |
+| コルピッツ発振：コイルとコンデンサーで高い周波数を作る | ★★★★★ | [colpitts.glyph](examples/colpitts.glyph) | [SVG](examples/colpitts.en.svg) |
+| ハートレー発振：途中から引き出したコイルで発振させる | ★★★★★ | [hartley.glyph](examples/hartley.glyph) | [SVG](examples/hartley.en.svg) |
+| PWM from a triangle wave | ★★★☆☆ | [pwm-make.glyph](examples/pwm-make.glyph) | [SVG](examples/pwm-make.en.svg) |
+| Counting pulses with flip-flops | ★★★☆☆ | [counter.glyph](examples/counter.glyph) | [SVG](examples/counter.en.svg) |
+| Counting something fast to blink slowly | ★★★★☆ | [divider-clock.glyph](examples/divider-clock.glyph) | [SVG](examples/divider-clock.en.svg) |
+| Two buttons count up and down | ★★★★☆ | [up-down.glyph](examples/up-down.glyph) | [SVG](examples/up-down.en.svg) |
+| A condition to stop, added in the circuit | ★★☆☆☆ | [interlock.glyph](examples/interlock.glyph) | [SVG](examples/interlock.en.svg) |
+| ダイオードだけで作る OR と AND | ★★☆☆☆ | [diode-logic.glyph](examples/diode-logic.glyph) | [SVG](examples/diode-logic.en.svg) |
+| 2 つの NAND で、押したことを覚える | ★★☆☆☆ | [latch.glyph](examples/latch.glyph) | [SVG](examples/latch.en.svg) |
+| 開いている間だけ通し、閉じると覚える | ★★★☆☆ | [d-latch.glyph](examples/d-latch.glyph) | [SVG](examples/d-latch.en.svg) |
+| 1 ビットの足し算 | ★★★☆☆ | [adder.glyph](examples/adder.glyph) | [SVG](examples/adder.en.svg) |
+| 変わった瞬間だけ、短い信号を作る | ★★★☆☆ | [edge-pulse.glyph](examples/edge-pulse.glyph) | [SVG](examples/edge-pulse.en.svg) |
+| フリップフロップを並べて、1 ビットずつ送る | ★★★☆☆ | [shift-chain.glyph](examples/shift-chain.glyph) | [SVG](examples/shift-chain.en.svg) |
+| 逆にして戻すカウンター | ★★★☆☆ | [johnson.glyph](examples/johnson.glyph) | [SVG](examples/johnson.en.svg) |
+
+### Motors and larger currents
+
+| Circuit | Difficulty | Text | Picture |
+|---|---|---|---|
+| Two loads switched by one pin | ★★☆☆☆ | [two-switches.glyph](examples/two-switches.glyph) | [SVG](examples/two-switches.en.svg) |
+| Switching parts at 12 V on the side of the supply | ★★★☆☆ | [high-side-array.glyph](examples/high-side-array.glyph) | [SVG](examples/high-side-array.en.svg) |
+| Switching up to eight parts at 12 V over three lines | ★★★★☆ | [shift-sink.glyph](examples/shift-sink.glyph) | [SVG](examples/shift-sink.en.svg) |
+| LED of a remote control | ★★☆☆☆ | [ir.glyph](examples/ir.glyph) | [SVG](examples/ir.en.svg) |
+| Sounding a speaker | ★★☆☆☆ | [speaker.glyph](examples/speaker.glyph) | [SVG](examples/speaker.en.svg) |
+| Relay | ★★☆☆☆ | [relay.glyph](examples/relay.glyph) | [SVG](examples/relay.en.svg) |
+| A relay driven by an IC | ★★☆☆☆ | [relay-ic.glyph](examples/relay-ic.glyph) | [SVG](examples/relay-ic.en.svg) |
+| Driving a relay from 3.3 V alone | ★★☆☆☆ | [relay-mos.glyph](examples/relay-mos.glyph) | [SVG](examples/relay-mos.en.svg) |
+| A relay that keeps itself on | ★★★☆☆ | [relay-hold.glyph](examples/relay-hold.glyph) | [SVG](examples/relay-hold.en.svg) |
+| Dimming a lamp on alternating current | ★★★★☆ | [triac.glyph](examples/triac.glyph) | [SVG](examples/triac.en.svg) |
+| 交流が 0 V を通る時を知る | ★★★☆☆ | [zero-cross.glyph](examples/zero-cross.glyph) | [SVG](examples/zero-cross.en.svg) |
+| Switching a heater on a high voltage with an IGBT | ★★★★☆ | [igbt.glyph](examples/igbt.glyph) | [SVG](examples/igbt.en.svg) |
+| Motor | ★★★☆☆ | [motor.glyph](examples/motor.glyph) | [SVG](examples/motor.en.svg) |
+| The current of a motor as it starts | ★★★☆☆ | [motor-start.glyph](examples/motor-start.glyph) | [SVG](examples/motor-start.en.svg) |
+| Turning a servo by how long its pulses are | ★★☆☆☆ | [servo.glyph](examples/servo.glyph) | [SVG](examples/servo.en.svg) |
+| Moving many servos over I2C | ★★★☆☆ | [servo-i2c.glyph](examples/servo-i2c.glyph) | [SVG](examples/servo-i2c.en.svg) |
+| A motor driven by an IC made for it | ★★★☆☆ | [motor-driver.glyph](examples/motor-driver.glyph) | [SVG](examples/motor-driver.en.svg) |
+| A motor driver that takes much of the voltage (L298N) | ★★★★☆ | [motor-bipolar.glyph](examples/motor-bipolar.glyph) | [SVG](examples/motor-bipolar.en.svg) |
+| Turning a stepper motor with an A4988 | ★★★★☆ | [stepper.glyph](examples/stepper.glyph) | [SVG](examples/stepper.en.svg) |
+| Driving the windings of a stepper motor with a DRV8833 | ★★★★☆ | [stepper-direct.glyph](examples/stepper-direct.glyph) | [SVG](examples/stepper-direct.en.svg) |
+| 5 本線のステッピングモーターを ULN2003 で回す | ★★★☆☆ | [stepper-unipolar.glyph](examples/stepper-unipolar.glyph) | [SVG](examples/stepper-unipolar.en.svg) |
+| Choosing which way a motor turns | ★★☆☆☆ | [select.glyph](examples/select.glyph) | [SVG](examples/select.en.svg) |
+| H-bridge that turns a motor either way | ★★★☆☆ | [h-bridge.glyph](examples/h-bridge.glyph) | [SVG](examples/h-bridge.en.svg) |
+| H-bridge for a 12 V motor | ★★★★★ | [h-bridge-12v.glyph](examples/h-bridge-12v.glyph) | [SVG](examples/h-bridge-12v.en.svg) |
+| N チャネルだけで電源側を入り切りする（ブートストラップ） | ★★★★★ | [bootstrap.glyph](examples/bootstrap.glyph) | [SVG](examples/bootstrap.en.svg) |
+| Current of an H-bridge | ★★★★☆ | [h-bridge-sense.glyph](examples/h-bridge-sense.glyph) | [SVG](examples/h-bridge-sense.en.svg) |
+| Gate resistor and diode | ★★★★☆ | [gate-diode.glyph](examples/gate-diode.glyph) | [SVG](examples/gate-diode.en.svg) |
+| Driving the gate of a MOSFET with an IC made for it | ★★★★☆ | [gate-driver.glyph](examples/gate-driver.glyph) | [SVG](examples/gate-driver.en.svg) |
+| The same current with a single part | ★★☆☆☆ | [jfet-constant.glyph](examples/jfet-constant.glyph) | [SVG](examples/jfet-constant.en.svg) |
+| Setting the current of an LED with a knob | ★★★★☆ | [current-set.glyph](examples/current-set.glyph) | [SVG](examples/current-set.en.svg) |
+| 電圧を電流に変えて、遠くへ送る（4–20 mA） | ★★★☆☆ | [current-loop.glyph](examples/current-loop.glyph) | [SVG](examples/current-loop.en.svg) |
+| 片側が GND の相手に、決めた電流を流す | ★★★★☆ | [current-ground.glyph](examples/current-ground.glyph) | [SVG](examples/current-ground.en.svg) |
+| 流れすぎを、トランジスター 2 つで抑える | ★★★★☆ | [current-limit.glyph](examples/current-limit.glyph) | [SVG](examples/current-limit.en.svg) |
+| 短絡した時に、電流をもっと絞る | ★★★★★ | [foldback.glyph](examples/foldback.glyph) | [SVG](examples/foldback.en.svg) |
+| Measuring a current | ★★☆☆☆ | [current-sense.glyph](examples/current-sense.glyph) | [SVG](examples/current-sense.en.svg) |
+| A current by a small resistor at the supply | ★★★☆☆ | [current-amp.glyph](examples/current-amp.glyph) | [SVG](examples/current-amp.en.svg) |
+| どちら向きに流れる電流も測る | ★★★★☆ | [current-both.glyph](examples/current-both.glyph) | [SVG](examples/current-both.en.svg) |
+| Measuring a current by its magnetic field with an ACS712 | ★★☆☆☆ | [current-hall.glyph](examples/current-hall.glyph) | [SVG](examples/current-hall.en.svg) |
+| A current monitor over I2C | ★★★★☆ | [current-ic.glyph](examples/current-ic.glyph) | [SVG](examples/current-ic.en.svg) |
+
+### Making and switching supplies
+
+| Circuit | Difficulty | Text | Picture |
+|---|---|---|---|
+| A capacitor close to a part | ★★★☆☆ | [bypass.glyph](examples/bypass.glyph) | [SVG](examples/bypass.en.svg) |
+| Keeping noise out of an analog supply | ★★★☆☆ | [bead.glyph](examples/bead.glyph) | [SVG](examples/bead.en.svg) |
+| From the supply going off to the stop | ★★☆☆☆ | [regulator.glyph](examples/regulator.glyph) | [SVG](examples/regulator.en.svg) |
+| What drains a battery while the MCU sleeps | ★★☆☆☆ | [sleep-regulator.glyph](examples/sleep-regulator.glyph) | [SVG](examples/sleep-regulator.en.svg) |
+| Turning off a regulator while it is not in use | ★★★☆☆ | [ldo-enable.glyph](examples/ldo-enable.glyph) | [SVG](examples/ldo-enable.en.svg) |
+| A voltage that stays when the supply does not | ★★☆☆☆ | [reference.glyph](examples/reference.glyph) | [SVG](examples/reference.en.svg) |
+| ツェナーダイオードで一定の電圧を作る | ★★☆☆☆ | [supply-zener.glyph](examples/supply-zener.glyph) | [SVG](examples/supply-zener.en.svg) |
+| ツェナーダイオードにトランジスターを足した電源 | ★★★☆☆ | [supply-transistor.glyph](examples/supply-transistor.glyph) | [SVG](examples/supply-transistor.en.svg) |
+| Direct current of alternating current | ★★★☆☆ | [rectifier.glyph](examples/rectifier.glyph) | [SVG](examples/rectifier.en.svg) |
+| A transformer and four diodes | ★★★☆☆ | [rectifier-bridge.glyph](examples/rectifier-bridge.glyph) | [SVG](examples/rectifier-bridge.en.svg) |
+| 中点のあるトランスとダイオード 2 本で直流を作る | ★★★☆☆ | [rectifier-center.glyph](examples/rectifier-center.glyph) | [SVG](examples/rectifier-center.en.svg) |
+| 交流から、2 倍の高さの直流を作る | ★★★☆☆ | [doubler.glyph](examples/doubler.glyph) | [SVG](examples/doubler.en.svg) |
+| ダイオードとコンデンサーを重ねて、4 倍の電圧を作る | ★★★★☆ | [multiplier.glyph](examples/multiplier.glyph) | [SVG](examples/multiplier.en.svg) |
+| A higher voltage with capacitors | ★★★☆☆ | [charge-pump.glyph](examples/charge-pump.glyph) | [SVG](examples/charge-pump.en.svg) |
+| Making a voltage below zero | ★★★☆☆ | [inverter.glyph](examples/inverter.glyph) | [SVG](examples/inverter.en.svg) |
+| Making 3.3 V from 5 V | ★★★★☆ | [buck.glyph](examples/buck.glyph) | [SVG](examples/buck.en.svg) |
+| コイルで、電源より高い電圧を作る | ★★★★☆ | [boost.glyph](examples/boost.glyph) | [SVG](examples/boost.en.svg) |
+| コイルで、マイナスの電圧を作る（反転型） | ★★★★☆ | [buck-boost.glyph](examples/buck-boost.glyph) | [SVG](examples/buck-boost.en.svg) |
+| 高い電池でも低い電池でも、同じ電圧を作る（SEPIC） | ★★★★★ | [sepic.glyph](examples/sepic.glyph) | [SVG](examples/sepic.en.svg) |
+| 5 V from 12 V with a DC/DC converter IC | ★★★★★ | [buck-ic.glyph](examples/buck-ic.glyph) | [SVG](examples/buck-ic.en.svg) |
+| 12 V from 5 V with a DC/DC converter IC | ★★★★★ | [boost-ic.glyph](examples/boost-ic.glyph) | [SVG](examples/boost-ic.en.svg) |
+| An isolated supply | ★★★★★ | [flyback.glyph](examples/flyback.glyph) | [SVG](examples/flyback.en.svg) |
+| 使い終わりの電池 1 本で LED を光らせる | ★★★★★ | [joule-thief.glyph](examples/joule-thief.glyph) | [SVG](examples/joule-thief.en.svg) |
+| A radio on a coin cell | ★★★☆☆ | [coin-cell.glyph](examples/coin-cell.glyph) | [SVG](examples/coin-cell.en.svg) |
+| 電気二重層コンデンサーで、停電の間だけ時計を動かす | ★★☆☆☆ | [supercap.glyph](examples/supercap.glyph) | [SVG](examples/supercap.en.svg) |
+| 太陽電池：つなぐ相手で、取り出せる電力が変わる | ★★☆☆☆ | [solar.glyph](examples/solar.glyph) | [SVG](examples/solar.en.svg) |
+| 昼は太陽電池でため、夜は電池から使う | ★★☆☆☆ | [solar-charge.glyph](examples/solar-charge.glyph) | [SVG](examples/solar-charge.en.svg) |
+| Changing between USB and a battery | ★★★☆☆ | [power-or.glyph](examples/power-or.glyph) | [SVG](examples/power-or.en.svg) |
+| Switching a supply | ★★☆☆☆ | [power-switch.glyph](examples/power-switch.glyph) | [SVG](examples/power-switch.en.svg) |
+| Turning a supply on slowly by EN | ★★★☆☆ | [load-switch.glyph](examples/load-switch.glyph) | [SVG](examples/load-switch.en.svg) |
+| 電源を入れた瞬間に流れ込む電流を抑える | ★★★★☆ | [inrush.glyph](examples/inrush.glyph) | [SVG](examples/inrush.en.svg) |
+| On by a button, off by the MCU itself | ★★★★☆ | [soft-latch.glyph](examples/soft-latch.glyph) | [SVG](examples/soft-latch.en.svg) |
+| Switching 12 V | ★★★☆☆ | [high-side.glyph](examples/high-side.glyph) | [SVG](examples/high-side.en.svg) |
+
+### USB, and guarding a supply
+
+| Circuit | Difficulty | Text | Picture |
+|---|---|---|---|
+| What the CC line of USB Type-C says about the current | ★★☆☆☆ | [usb-c.glyph](examples/usb-c.glyph) | [SVG](examples/usb-c.en.svg) |
+| Getting 12 V from a USB PD charger | ★★★☆☆ | [usb-pd.glyph](examples/usb-pd.glyph) | [SVG](examples/usb-pd.en.svg) |
+| Guarding the supply of a USB port | ★★★☆☆ | [usb-port.glyph](examples/usb-port.glyph) | [SVG](examples/usb-port.en.svg) |
+| Holding down the voltage as USB is plugged in | ★★★☆☆ | [usb-plug.glyph](examples/usb-plug.glyph) | [SVG](examples/usb-plug.en.svg) |
+| Guarding a data line of USB against static electricity | ★★★☆☆ | [usb-esd.glyph](examples/usb-esd.glyph) | [SVG](examples/usb-esd.en.svg) |
+| The capacitance of what guards USB slows its signal | ★★☆☆☆ | [usb-slow.glyph](examples/usb-slow.glyph) | [SVG](examples/usb-slow.en.svg) |
+| A choke stops the noise that two lines pick up alike | ★★★☆☆ | [usb-choke.glyph](examples/usb-choke.glyph) | [SVG](examples/usb-choke.en.svg) |
+| One USB port for two parts in turn | ★★★☆☆ | [usb-switch.glyph](examples/usb-switch.glyph) | [SVG](examples/usb-switch.en.svg) |
+| Charging a lithium-ion battery | ★★★☆☆ | [li-ion.glyph](examples/li-ion.glyph) | [SVG](examples/li-ion.en.svg) |
+| Two LEDs that tell charging from done | ★★★☆☆ | [li-ion-leds.glyph](examples/li-ion-leds.glyph) | [SVG](examples/li-ion-leds.en.svg) |
+| Cutting off a lithium-ion battery to guard it | ★★★★☆ | [li-ion-guard.glyph](examples/li-ion-guard.glyph) | [SVG](examples/li-ion-guard.en.svg) |
+| Surviving a supply connected the wrong way round | ★★★☆☆ | [reverse.glyph](examples/reverse.glyph) | [SVG](examples/reverse.en.svg) |
+| Cutting off a voltage that is too high | ★★★★☆ | [over-voltage.glyph](examples/over-voltage.glyph) | [SVG](examples/over-voltage.en.svg) |
+| Shorting the supply when its voltage gets too high | ★★★★☆ | [crowbar.glyph](examples/crowbar.glyph) | [SVG](examples/crowbar.en.svg) |
+| Stopping an MCU when its supply goes down | ★★★☆☆ | [reset-ic.glyph](examples/reset-ic.glyph) | [SVG](examples/reset-ic.en.svg) |
+
+Each has a page of the same name, `.html`. Open [examples/index.html](examples/index.html) in a browser to choose from pictures. There you can narrow them down by words, difficulty, category and tags. On a page, "How this picture is written" shows the text it is made from.
 
 ## Development
 

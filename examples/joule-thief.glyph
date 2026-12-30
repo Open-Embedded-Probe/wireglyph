@@ -1,0 +1,31 @@
+title 使い終わりの電池 1 本で LED を光らせる
+power VBAT 1.2
+T1   VBAT X  C  VBAT  1:1 100u
+R1   X    B  2.2k
+Q1   C    B  GND  100
+LED1 C    GND  3V 20mA
+
+@drive
+  time 200u
+
+@show
+  slider R1 1k..4.7k
+  wave C X LED1
+  zoom 140u..200u "くり返している所"
+  at 170u
+  measure high C
+  note "白い LED には約 3 V が要り、1.2 V の電池では光りません。そこで、コイルにためた電流の勢いで電圧を持ち上げます。"
+  note "Q1 がオンになると、T1 の片側に電流がたまっていきます。その間、もう片側は X を電池より高く持ち上げ、Q1 をしっかりオンにします。"
+  note "電流が増えて Q1 が流しきれなくなると、C が上がり始めます。すると X が下がって Q1 がオフになり、行き場を失った電流が C を LED の光る高さまで押し上げます。たまった分が出きると、初めに戻ります。"
+  note "これを 1 秒に約 10 万回くり返すので、目には光り続けて見えます。ジュールシーフと呼ばれる回路です。"
+
+@style
+  lang ja
+
+@text en
+  title Lighting an LED from one battery that is nearly empty
+  zoom "over and over"
+  note "A white LED needs about 3 V and stays dark on a battery of 1.2 V. So the push of the current in a coil is used to lift the voltage."
+  note "While Q1 is on, a current builds up in one side of T1. The other side lifts X over the battery meanwhile, which keeps Q1 well on."
+  note "When the current has grown to more than Q1 can carry, C begins to go up. That takes X down and Q1 off, and the current, with nowhere to go, pushes C up to where the LED lights. Once it has run out, all begins again."
+  note "This happens about a hundred thousand times a second, so the eye sees a steady light. The circuit is known as a joule thief."

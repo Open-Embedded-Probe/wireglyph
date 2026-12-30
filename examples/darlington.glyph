@@ -1,0 +1,37 @@
+title ダーリントン接続：わずかな電流で、大きな電流を動かす
+power VCC 12
+LOAD1 VCC C    1A 12V  "モーターなど"
+Q1    C   B    M    100
+Q2    C   M    GND  100  max 15W
+R1    PIN B    4.7k
+R2    M   GND  10k
+frame "ダーリントントランジスター" Q1 Q2 R2
+part MCU 3.3V
+pin MCU.D5  PIN  output
+
+@drive
+  time 4m
+  MCU.D5 on 1m..3m
+
+@show
+  slider R1 1k..47k
+  slider LOAD1 100m..3
+  wave PIN B C LOAD1
+  at 2m
+  measure current R1
+  measure current LOAD1
+  measure low C
+  note "Q1 が増やした電流が、そのまま Q2 のベースに入ります。倍率は掛け算になり、100 × 100 で約 1 万倍です。端子から 0.4 mA ほど出すだけで、1 A 近くを流せます。"
+  note "その代わり、オンの時も C が 0.9 V ほど残ります。1 A なら約 0.8 W が熱になります。オンにするのに要る電圧も、2 つ分の約 1.5 V です。"
+  note "ULN2003 の中は、この形が 7 つ並んだものです。電圧をほとんど失いたくない時は、MOSFET を使います。"
+
+@style
+  lang ja
+
+@text en
+  title Darlington pair: a large current moved by a tiny one
+  frame "a Darlington transistor"
+  LOAD1 "such as a motor"
+  note "What Q1 amplifies goes straight into the base of Q2. The two multiply: 100 × 100, about ten thousand times. The pin gives only about 0.4 mA for close to 1 A."
+  note "The price is that about 0.9 V stay at C while it is on. At 1 A that is about 0.8 W of heat. Turning it on takes the voltage of two bases as well, about 1.5 V."
+  note "A ULN2003 holds seven of these. Where hardly any voltage may be lost, use a MOSFET."

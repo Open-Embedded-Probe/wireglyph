@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="886" height="308" viewBox="-58 0 886 308" role="img" lang="ja">
+<title>交流が 0 V を通る時を知る</title>
+<desc>V1 ±141 V 50 Hz: L - GND; R1 47 kΩ 最大 500 mW: L - A; PC1 CTR 100 %: A - GND - OUT - GND; D1: GND - A; R2 10 kΩ: VDD - OUT; MCU.IN (input): OUT</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.frame rect{stroke-width:1.4;stroke-dasharray:6 4}.frame text{font-weight:650}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env,.frame rect{stroke:#6a7280}.frame rect{fill:#f1f4f6}.frame .pin{fill:#1d222b}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env,.frame rect{stroke:#93a0b3}.frame rect{fill:#1b212d}.frame .pin{fill:#e4e8ef}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="-58" y="0" width="886" height="308"/>
+<linearGradient id="MCU-fill" gradientUnits="userSpaceOnUse" x1="800" y1="0" x2="710" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="MCU-line" gradientUnits="userSpaceOnUse" x1="800" y1="0" x2="710" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M800 110H638A8 8 0 0 0 630 118V242A8 8 0 0 0 638 250H800" fill="url(#MCU-fill)" stroke="url(#MCU-line)" stroke-width="1.5"/>
+<g id="MCU"><title>MCU</title>
+  <g id="MCU.IN"><title>MCU.IN</title>
+  <path class="w" d="M630 180H688"/>
+  <path class="s" d="M688 165V195L714 180Z"/>
+  <path class="a" d="M714 180H766"/>
+</g>
+  <text x="644" y="135" text-anchor="start"><tspan class="id">MCU</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+  <text class="pin" x="640" y="171" text-anchor="start">IN</text>
+</g>
+<g id="net-L"><title>L</title>
+  <path class="w" d="M0 180H150"/>
+  <path class="w" d="M0 180V195"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M370 220H356M356 220V248M430 220H444M444 220V248"/>
+  <path class="w" d="M0 255V270"/>
+  <path class="w" d="M280 255V270"/>
+</g>
+<g id="net-A"><title>A</title>
+  <path class="w" d="M210 180H370"/>
+  <path class="w" d="M280 180V195"/>
+</g>
+<g id="net-VDD"><title>VDD</title>
+  <path class="w" d="M530 50V85"/>
+</g>
+<g id="net-OUT"><title>OUT</title>
+  <path class="w" d="M430 180H630"/>
+  <path class="w" d="M530 145V180"/>
+</g>
+<path class="s" d="M-11 270H11M-7 275H7M-3 280H3"/>
+<path class="s" d="M345 248H367M349 253H363M353 258H359"/>
+<path class="s" d="M433 248H455M437 253H451M441 258H447"/>
+<path class="s" d="M269 270H291M273 275H287M277 280H283"/>
+<path class="s" d="M518 50H542"/>
+<text x="530" y="40" text-anchor="middle"><tspan class="id">VDD</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+<g id="R1"><title>R1</title>
+  <g transform="translate(180 180) rotate(-90)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text x="180" y="160" text-anchor="middle"><tspan class="id">R1</tspan><tspan class="v" dx="6">47 kΩ</tspan></text>
+  <text class="n" x="180" y="210" text-anchor="middle">最大 500 mW</text>
+</g>
+<g id="V1"><title>V1</title>
+  <g transform="translate(0 225)"><path class="w" d="M0 -30V-13M0 13V30"/><circle class="s" cy="0" r="13"/><path class="s" d="M-8 0C-8 -7 0 -7 0 0S8 7 8 0"/><path class="s" d="M5 -21H12M8.5 -24.5V-17.5"/></g>
+  <text class="id" x="20" y="221" text-anchor="start">V1</text>
+  <text class="v" x="20" y="240" text-anchor="start">±141 V 50 Hz</text>
+</g>
+<g id="PC1"><title>PC1</title>
+  <g transform="translate(400 180)"><path class="w" d="M-30 0H-10V14M-10 26V40H-30M30 0H16V8M16 32V40H30"/><path class="s" d="M-24 -14H24V54H-24ZM-17 14H-3L-10 26ZM-17 26H-3M8 11V29M8 16L16 8M8 24L16 32"/><path class="si" d="M16 32l-6 -1.4l4.4 -4.6Z"/><path class="s" d="M-2 17H4M-2 23H4"/><path class="si" d="M6 17l-4 -2v4zM6 23l-4 -2v4z"/></g>
+  <text x="400" y="153" text-anchor="middle"><tspan class="id">PC1</tspan><tspan class="v" dx="6">CTR 100 %</tspan></text>
+</g>
+<g id="D1"><title>D1</title>
+  <g transform="translate(280 225) scale(1 -1)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-11 9H11"/><path class="w" d="M0 -9V9"/></g>
+  <text class="id" x="300" y="230" text-anchor="start">D1</text>
+</g>
+<g id="R2"><title>R2</title>
+  <g transform="translate(530 115)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="550" y="111" text-anchor="start">R2</text>
+  <text class="v" x="550" y="130" text-anchor="start">10 kΩ</text>
+</g>
+<circle class="dot" cx="280" cy="180" r="3.6"/>
+<circle class="dot" cx="530" cy="180" r="3.6"/>
+<text class="net" x="75" y="171" text-anchor="middle">L</text>
+<text class="net" x="319.66" y="171" text-anchor="middle">A</text>
+<text class="net" x="489.02" y="171" text-anchor="middle">OUT</text>
+</svg>

@@ -1,0 +1,29 @@
+title 速い波の大きさだけを取り出す
+V1   M   GND  ±1V 20kHz
+V2   IN  M    ±1V 21kHz
+D1   IN  OUT  schottky
+C1   OUT GND  10n
+R1   OUT GND  10k
+
+@drive
+  time 3m
+
+@show
+  slider R1 1k..220k
+  slider C1 1n..100n
+  wave IN OUT together
+  at 1m
+  note "周波数の少し違う 2 つの波を足すと、そろう時に大きく、ずれる時に小さくなる波ができます。ここでは 1 秒に 1000 回、大きさが変わります。"
+  note "D1 が高い所だけを通して C1 にため、R1 がゆっくり放電させます。速い揺れはならされ、大きさの変わり方だけが OUT に残ります。"
+  note "R1 か C1 を大きくしすぎると、小さくなる速さに追いつけません。小さくしすぎると、速い揺れが残ります。"
+  note "AM ラジオは、音をこのように波の大きさにして送ります。赤外線リモコンの受光 IC の中でも、点滅があるかどうかを同じように調べています。"
+
+@style
+  lang ja
+
+@text en
+  title Taking only the size out of a fast wave
+  note "Two waves of slightly different frequencies add up to one that is large where they agree and small where they do not. Here its size changes 1000 times a second."
+  note "D1 lets only the tops through to C1, and R1 lets that go slowly. The fast swing is smoothed out, and only how the size changes is left at OUT."
+  note "With R1 or C1 too large it cannot follow as the wave becomes smaller. With them too small, some of the fast swing is left."
+  note "AM radio sends sound as the size of a wave like this. The receiver for an infrared remote control tells in the same way whether there is any blinking."

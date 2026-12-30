@@ -1,0 +1,30 @@
+title 奇数個の NOT を輪にすると発振する
+NOT1 A  F  3.3V
+R1   A  B  1k
+C1   B  GND 1n
+NOT2 D  B  3.3V
+R2   D  E  1k
+C2   E  GND 1n
+NOT3 G  E  3.3V
+R3   G  F  1k
+C3   F  GND 1n
+
+@drive
+  time 20u
+
+@show
+  slider C1 C2 C3 100p..2.2n
+  wave B E F
+  at 15u
+  note "NOT を奇数個つないで輪にすると、1 周したところで必ず逆になります。どの電圧にしても自分と食い違うので、止まることができず、High と Low を繰り返します。偶数個なら、落ち着いてしまいます。"
+  note "1 周にかかる時間で、速さが決まります。ここでは抵抗とコンデンサーで遅らせているので、約 240 kHz です。C1、C2、C3 を小さくすると速くなります。"
+  note "IC の中では、NOT そのものの遅れだけで回します。電源の電圧や温度で遅れが変わるので、速さを測れば、その IC の出来や温度が分かります。マイコンの中の発振にも使われます。"
+
+@style
+  lang ja
+
+@text en
+  title An odd number of NOTs in a ring oscillates
+  note "With an odd number of NOTs in a ring, once round always comes out as the opposite. No voltage agrees with itself, so it can never come to rest and goes on between High and Low. With an even number it would settle."
+  note "How long once round takes sets how fast it goes. Here resistors and capacitors slow it down to about 240 kHz. Make C1, C2 and C3 smaller and it is faster."
+  note "Inside an IC the delay of the NOTs alone is enough. It changes with the supply and the temperature, so its speed tells how well the IC turned out, or how warm it is. Some of the clocks inside MCUs are made this way."

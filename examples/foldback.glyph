@@ -1,0 +1,30 @@
+title 短絡した時に、電流をもっと絞る
+power VIN 12
+R1   VIN B   470
+D1   GND B   6.3V
+Q1   VIN B   E   100 max 20W
+R2   E   OUT 2.2
+R3   E   X   220
+R4   X   GND 1k
+Q2   B   X   OUT 100
+R5   OUT GND 47 "使う側"
+
+@show
+  slider R5 1..1k
+  slider R3 10..470
+  wave OUT R5 Q1
+  note "D1 が B を約 6.4 V に保ち、Q1 がそれより 0.7 V ほど低い電圧を出します。電流は R2 を通り、流れすぎると Q2 が Q1 のベースから電流を抜きます。"
+  note "R3 と R4 が、E の電圧を少し下げてから Q2 に伝えます。OUT が高い間は下げる分も大きいので、0.75 A ほどまで流せます。短絡して OUT が下がると下げる分がなくなり、電流は 0.5 A より少なくなります。"
+  note "短絡した時は、電源の電圧がほぼすべて Q1 にかかります。電流を絞るほど、Q1 の熱が減ります。R3 を 10 Ω まで下げると、どこでも同じ電流で止まる、ふつうの制限に近づきます。"
+  note "絞りすぎると、電源を入れた時に、電流を多く引く相手を立ち上げられないことがあります。"
+
+@style
+  lang ja
+
+@text en
+  title Holding the current back even more once it is shorted
+  R5 "what uses it"
+  note "D1 holds B at about 6.4 V, and Q1 gives some 0.7 V less. The current goes through R2, and when there is too much of it Q2 takes current away from the base of Q1."
+  note "R3 and R4 take a little off the voltage of E before Q2 gets it. While OUT is high they take off more, and about 0.75 A can flow. Shorted, OUT goes down, they take off next to nothing, and less than 0.5 A flows."
+  note "Shorted, Q1 has nearly all of the supply across it, so the less current flows the less heat it gives off. With R3 down to 10 Ω it comes close to an ordinary limit, which stops at the same current everywhere."
+  note "Held back too far, it may fail to start something that takes a lot of current when the supply comes on."

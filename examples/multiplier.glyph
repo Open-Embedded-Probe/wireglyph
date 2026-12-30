@@ -1,0 +1,39 @@
+title ダイオードとコンデンサーを重ねて、4 倍の電圧を作る
+V1   IN  GND  ±5V 1kHz
+C1   IN  A    10u
+D1   GND A
+D2   A   B
+C2   GND B    10u
+D3   B   C
+C3   A   C    10u
+D4   C   OUT
+C4   B   OUT  10u
+R1   OUT GND  100k   "使う側"
+
+@drive
+  time 40m
+
+@show
+  slider R1 4.7k..1M
+  slider V1 100Hz..10kHz
+  wave IN OUT together
+  wave B
+  zoom 0..8m "たまっていく所"
+  at 38.25m
+  measure high B
+  measure high OUT
+  measure swing OUT 35m..40m
+  note "倍電圧の回路を 2 段重ねたものです。1 段目が B に約 8.7 V を作り、2 段目がその上にもう 8.7 V を足します。"
+  note "段を増やせば、何千 V でも作れます。どのダイオードとコンデンサーにも、揺れの幅の 10 V ほどしかかからないので、高い電圧に耐える部品が要りません。"
+  note "ダイオードを通るたびに 0.6 V ほど失い、段を重ねるほど、取り出せる電流は減ります。V1 の周波数を上げると、1 秒に運ぶ回数が増えて、少しましになります。"
+
+@style
+  lang ja
+
+@text en
+  title Diodes and capacitors stacked up to four times the voltage
+  R1 "what uses it"
+  zoom "filling up"
+  note "It is two voltage doublers, one on top of the other. The first makes about 8.7 V at B, the second puts 8.7 V more on that."
+  note "With more stages it gets to thousands of volts. No diode or capacitor has more than about 10 V across it, the whole of the swing, so none has to stand a high voltage."
+  note "Each diode takes some 0.6 V, and the more stages, the less current can be had. A higher frequency of V1 carries more often in a second, and that helps a little."

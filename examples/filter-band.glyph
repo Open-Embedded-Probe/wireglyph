@@ -1,0 +1,33 @@
+title 決まった高さの音だけを通す
+V1   IN  GND  ±500mV 1kHz
+R1   IN  X    8.2k
+R2   X   GND  910
+C1   X   OUT  33n
+C2   X   N    33n
+R3   OUT N    27k
+OP1  OUT GND  N    ±5V
+
+@drive
+  time 10m
+
+@show
+  slider V1 100Hz..10kHz
+  slider R2 330..3.3k
+  wave IN OUT
+  response V1 OUT 10Hz..100kHz
+  at 8.3m
+  measure swing OUT 7m..10m
+  note "1 kHz あたりの揺れだけを約 1.6 倍にして通し、それより遅いものも速いものも弱めるバンドパスフィルターです。"
+  note "R2 を変えると、大きさと幅をほとんど変えずに、通す周波数だけを動かせます。"
+  note "山が鋭いほど、大きさが落ち着くまでに時間がかかります。ここでも、はじめの数周期は育っていく途中です。"
+  note "決まった音の合図を聞き分ける時や、赤外線や超音波のセンサーで、送った速さの信号だけを拾う時に使います。"
+
+@style
+  lang ja
+
+@text en
+  title Letting through only a tone of one height
+  note "It is a band-pass filter: what swings at about 1 kHz comes out about 1.6 times as large, and what is slower or faster becomes smaller."
+  note "R2 moves the frequency that gets through, and hardly changes how large it comes out or how wide the peak is."
+  note "The sharper the peak, the longer the size takes to settle. Here, too, the first few periods are still growing."
+  note "It tells a signal of a given tone from others. In infrared and ultrasonic sensors, it picks up only what swings as fast as what was sent."

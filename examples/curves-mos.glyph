@@ -1,0 +1,27 @@
+title MOSFET の特性：抵抗のように働く所と、電流が決まる所
+V1  VDS GND 5V "ドレインの電圧"
+V2  G1  GND 2V
+V3  G2  GND 2.5V
+V4  G3  GND 3V
+M1  VDS G1  GND 1.5 1
+M2  VDS G2  GND 1.5 1
+M3  VDS G3  GND 1.5 1
+
+@show
+  slider V1 0..5
+  wave M1 M2 M3 together
+  note "ゲートの電圧を 2 V、2.5 V、3 V に決めて、ドレインの電圧を変えています。しきい値は 1.5 V です。"
+  note "左の傾いた所では、電圧に比例して電流が増え、小さな抵抗のように働きます。スイッチに使うのはこちらです。ゲートの電圧が高いほど傾きが急で、抵抗が小さくなります。"
+  note "ドレインの電圧が、ゲートの電圧からしきい値を引いた値を超えると、電流は頭打ちになります。しきい値より 0.5 V、1 V、1.5 V 高いゲートで、電流は 1 倍、4 倍、9 倍です。差の 2 乗で増えます。"
+  note "オンにしたつもりでも、ゲートの電圧が足りないと平らな所に入り、ドレインに大きな電圧が残って熱くなります。マイコンの 3.3 V で動かすなら、しきい値の低いものを選びます。"
+
+@style
+  lang ja
+
+@text en
+  title What a MOSFET does: a resistor at first, a set current then
+  V1 "the voltage at the drain"
+  note "The voltages at the gates are set to 2, 2.5 and 3 V, and the one at the drains changes. The threshold is 1.5 V."
+  note "On the slope at the left the current grows with the voltage, like that of a small resistor. This is the part used for switching. The higher the gate, the steeper the slope and the lower the resistance."
+  note "Once the drain is higher than the gate less the threshold, the current grows no more. With the gate 0.5, 1 and 1.5 V over the threshold it is 1, 4 and 9 times as large: it goes with the square of that."
+  note "With too little voltage at the gate, one that is meant to be on ends up on the flat part, is left with a large voltage at its drain and gets hot. To drive one with the 3.3 V of an MCU, choose one with a low threshold."

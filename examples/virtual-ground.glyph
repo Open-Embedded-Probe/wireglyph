@@ -1,0 +1,32 @@
+title 電源 1 つで、上下に振れる信号を扱う
+power VDD 5
+R1   VDD H    10k
+R2   H   GND  10k
+OP1  VG  H    VG   5V
+V1   SIG VG   ±500mV 1kHz
+R3   SIG N    10k
+R4   OUT N    33k
+OP2  OUT VG   N    5V
+part MCU 5V
+pin MCU.ADC  OUT  analog
+
+@show
+  slider V1 100mV..1V
+  slider R4 10k..100k
+  wave VG OUT together
+  wave SIG
+  at 1.25m
+  measure swing SIG
+  measure swing OUT
+  note "5 V の電源 1 つでは、0 V より下の電圧を出せません。そこで R1 と R2 で電源の半分の 2.5 V を作り、そこを信号の真ん中にします。"
+  note "R1 と R2 だけでは、電流を取るたびに 2.5 V が動いてしまいます。OP1 がボルテージフォロワーになって電流を受け持つので、VG は動きません。これを仮想 GND と呼びます。"
+  note "OP2 は VG を中心に、SIG を R4 ÷ R3 = 3.3 倍にします。OUT は 0 V から 5 V の間に収まり、そのままマイコンで読めます。"
+
+@style
+  lang ja
+
+@text en
+  title A signal that goes both ways, from a single supply
+  note "A single supply of 5 V cannot give anything under 0 V. So R1 and R2 make half of it, 2.5 V, and that is taken as the middle of the signal."
+  note "With R1 and R2 alone, those 2.5 V would move with every current taken from them. OP1, as a voltage follower, supplies that current, and VG stays where it is. This is called a virtual ground."
+  note "OP2 makes SIG R4 / R3 = 3.3 times as large around VG. OUT stays between 0 V and 5 V, and the MCU can read it as it is."

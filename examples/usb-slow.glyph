@@ -1,8 +1,10 @@
-title 保護素子の容量で USB の信号がなまる
+title 保護素子を付けると、USB の信号がなまる
 part HOST 3.3V
 pin HOST.D+ OUT output
-R1    OUT DP   33
-C1    DP GND   3.5p  "保護素子の容量"
+R1    OUT DP   33      "相手側の抵抗"
+D1    GND DP   6V
+C1    DP  GND  300p    assumed "D1 の容量"
+frame "保護素子 1 個" D1 C1
 part MCU 3.3V
 pin MCU.D+ DP input
 
@@ -16,8 +18,9 @@ pin MCU.D+ DP input
   at 90n
   measure rise DP max 7.7n
   measure high DP
-  note "保護素子は、つなぐだけで小さなコンデンサーにもなります。C1 を増やすと、DP の角が丸くなっていきます。フルスピード（12 Mbps）の USB では、1 ビットはたった 83 ns です。"
-  note "USB 用の USBLC6-2 は 3.5 pF 以下で、波形はほとんど変わりません。電源用の TVS ダイオードには 1 nF を超えるものもあり、信号線に使うと、立ち上がりが間に合わなくなります。立ち上がりの決まりは 20 ns（10 → 90 %）までで、ここでの測り方（30 → 70 %）では約 7.7 ns です。"
+  note "破線の中が保護素子です。静電気が来た時は D1 が受け止めます。ふだんの D1 は何もしませんが、その構造のために、小さなコンデンサー C1 が並んでいるのと同じになります。C1 という部品を付けるわけではありません。"
+  note "R1 と C1 が RC フィルターになるので、C1 が大きいほど DP の角が丸くなります。300 pF では、フルスピード（12 Mbps）の USB の 1 ビット 83 ns のうち、立ち上がりだけで 20 ns を超え、決まりに合いません。電源用の保護素子には、1 nF を超えるものもあります。"
+  note "C1 を、USB 用の保護素子 USBLC6-2 の 3.5 pF まで下げてみてください。角はほとんど立ったままです。立ち上がりの決まりは 20 ns（10 → 90 %）までで、ここでの測り方（30 → 70 %）では約 7.7 ns です。"
   note "ハイスピード（480 Mbps）では 1 ビットが約 2 ns しかないので、数十 pF でも通りません。静電気から守る部品は、信号の速さに合わせて、容量の小さいものを選びます。"
 
 @style
@@ -25,7 +28,10 @@ pin MCU.D+ DP input
 
 @text en
   title The capacitance of what guards USB slows its signal
-  C1 "of the part that guards"
-  note "A part that guards a line is a small capacitor as well. As C1 goes up, the corners of DP are rounded off. In full-speed USB (12 Mbps), one bit is a mere 83 ns."
-  note "The USBLC6-2, made for USB, has 3.5 pF at most, and the wave stays much as it was. A TVS diode made for a supply may have more than 1 nF. On a data line, DP would no longer go up in time. The rule is 20 ns at most, from 10 to 90 %, which comes to about 7.7 ns the way it is measured here, from 30 to 70 %."
+  R1 "of the host"
+  C1 "of D1 itself"
+  frame "one part that guards the line"
+  note "What is in the dashed frame is one part that guards the line. D1 takes a discharge of static electricity. At all other times D1 does nothing, but the way it is made is as if a small capacitor, C1, stood beside it. No such capacitor is fitted."
+  note "R1 and C1 are an RC filter, so the larger C1 is, the more the corners of DP are rounded off. With 300 pF, going up takes over 20 ns of the 83 ns that one bit has in full-speed USB (12 Mbps), which is against the rules. Some parts made to guard a supply have more than 1 nF."
+  note "Take C1 down to 3.5 pF, which is what a USBLC6-2 has, a part made for USB: the corners stay nearly as sharp as they were. The rule is 20 ns at most, from 10 to 90 %, which comes to about 7.7 ns the way it is measured here, from 30 to 70 %."
   note "In high-speed USB (480 Mbps), one bit is only about 2 ns, and even some tens of pF are too much. Choose what guards a line by how fast its signal is: the faster, the less capacitance."

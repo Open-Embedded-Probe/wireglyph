@@ -1,0 +1,32 @@
+title CMOS の NAND：4 つの MOSFET で作る論理
+power VDD 5
+M1   OUT A   VDD  1.5V 100 pmos
+M2   OUT B   VDD  1.5V 100 pmos
+M3   OUT A   X    1.5V 100
+M4   X   B   GND  1.5V 100
+frame "IC の中の NAND 1 個" M1 M2 M3 M4
+part MCU 5V
+pin MCU.D1  A  output
+pin MCU.D2  B  output
+
+@drive
+  time 4m
+  MCU.D1 on 1m..3m
+  MCU.D2 on 2m..4m
+
+@show
+  wave A B OUT
+  at 2.5m
+  note "GND の側では M3 と M4 が縦に並んでいます。A と B の両方が High の時だけ道がつながり、OUT が Low になります。"
+  note "電源の側では M1 と M2 が横に並んでいます。どちらか 1 つでも Low なら、そちらの MOSFET がオンになり、OUT が High になります。"
+  note "縦と横の並びを入れ替えると NOR になります。NAND だけを組み合わせれば、ほかのどんな論理も作れます。"
+
+@style
+  lang ja
+
+@text en
+  title A CMOS NAND: logic made of four MOSFETs
+  frame "one NAND inside an IC"
+  note "On the side of GND, M3 and M4 stand one over the other. Only with A and B both High is that way open, and OUT goes Low."
+  note "On the side of the supply, M1 and M2 stand beside each other. If only one of A and B is Low, its MOSFET goes on, and OUT is High."
+  note "With the two arrangements exchanged it is a NOR. Any other logic can be put together from NANDs alone."

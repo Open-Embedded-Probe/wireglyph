@@ -15,7 +15,7 @@ pin MCU.AIN   HALF  analog 12bit
 @show
   slider R1 100..4.7k
   slider V1 50mV..0.8V
-  wave VDD VREF HALF
+  wave VDD VREF HALF together
   at 1.75m
   measure swing VREF max 10m
   measure swing HALF

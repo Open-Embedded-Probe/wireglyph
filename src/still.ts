@@ -3,6 +3,7 @@ import { alertsOf, assumedOf, axisOf, bytesNote, joinedOf, momentOf, readersOf, 
 import { parse, type Diagnostic } from "./parse.ts";
 import { esc, frame, picture, type RenderOptions } from "./render.ts";
 import { doubts, endOf, isSteady, simulate, sweep } from "./sim.ts";
+import { toneOf, tunedOf } from "./response.ts";
 import { styles } from "./theme.ts";
 import { scaleOf } from "./value.ts";
 import { wordsOf } from "./words.ts";
@@ -45,6 +46,11 @@ export function still(source: string, options: RenderOptions = {}): { svg: strin
     const waves = wavesOf(doc, l, run, run, t, seen, W - 12);
     out.push(`<g transform="translate(0 ${y})">\n${waves.inner}\n</g>`);
     y += waves.height + 22;
+    if (run.response) {
+      const tone = toneOf(doc, run.response, run.response, tunedOf(doc), W - 12);
+      out.push(`<g transform="translate(0 ${y - 14})">\n${tone.inner}\n</g>`);
+      y += tone.height + 14;
+    }
   }
   // two columns at the right, as far left as their words need
   const results = resultsOf(doc, run), widest = (k: 1 | 2, cls: "v" | "id") => Math.max(0, ...results.map((r) => textWidth(r[k], cls)));
@@ -58,6 +64,7 @@ export function still(source: string, options: RenderOptions = {}): { svg: strin
   for (const s of alertsOf(doc, run)) say(s, "n warn");
   if (readersOf(doc).length) say(L("band"));
   if (bytesNote(doc)) say(bytesNote(doc));
+  if (run.response) say(L("small"));
   if (l.aka.size) say(joinedOf(doc, l));
   say(assumedOf(doc));
   const theme = options.theme ?? doc.style.theme ?? "auto";

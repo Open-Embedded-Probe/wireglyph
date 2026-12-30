@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="825" viewBox="0 0 640 825" role="img" lang="ja">
+<title>対数増幅：桁の違う大きさを、1 つの範囲に収める</title>
+<desc>V1 1 V: IN - GND; R1 10 kΩ: IN - N; Q1 hFE 200: N - GND - OUT; OP1 ±5 V: OUT - GND - N</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.frame rect{stroke-width:1.4;stroke-dasharray:6 4}.frame text{font-weight:650}.flow,.grid,.trace,.ghost,.dig,.now{fill:none;stroke-linejoin:round}.flow{stroke-width:4.5;stroke-linecap:round;opacity:.55}.amp,.state,.lane{font-size:13px;font-weight:650}.gate.on{stroke-width:3.4}.burst{fill-opacity:.3;stroke-width:2;stroke-linejoin:round}.warn{font-weight:650}.off{opacity:.38}.gone{opacity:.22}.tick{font-size:12px}.said{paint-order:stroke;stroke-width:4;stroke-linejoin:round}.band{opacity:.13}.trace{stroke-width:2.4}.two{stroke-dasharray:9 4}.three{stroke-dasharray:2 3.5}.four{stroke-dasharray:11 3 2 3}.key{font-size:13px;font-weight:600}.ghost{stroke-width:1.4;stroke-dasharray:5 4}.dig{stroke-width:2.2}.lamp{stroke-width:1.5}.span{opacity:.1}.tab{opacity:.18}.named{font-size:12.5px;font-weight:650}.whole,.seen{fill-opacity:.16;stroke-width:1.2}.whole{fill:none}.now{stroke-width:1.4}.bg{fill:#ffffff}.w{stroke:#000000}.dot,.net{fill:#000000}.port{fill:#ffffff;stroke:#000000;stroke-width:1.75}.s{stroke:#000000}.si,.id{fill:#000000}.a,.env,.frame rect{stroke:#444444}.frame rect{fill:#f4f4f4}.frame .pin{fill:#000000}.load{fill:#f4f4f4}.v,.n,.pin{fill:#444444}.g0{stop-color:#f4f4f4}.g1{stop-color:#444444}.flow,.now{stroke:#000000}.head,.amp,.nowdot{fill:#000000}.bad,.warn{fill:#000000}.burst{fill:#000000;stroke:#000000}.said{stroke:#ffffff}.gate,.dig,.lamp{stroke:#000000}.state,.lane.g{fill:#000000}.lane.t{fill:#000000}.trace{stroke:#000000}.two,.four{stroke:#000000}.three{stroke:#000000}.key{fill:#000000}.span,.tab,.named,.seen{fill:#000000}.seen{stroke:#000000}.whole{stroke:#cccccc}.ghost{stroke:#444444}.grid{stroke:#cccccc}.band,.tick{fill:#444444}.w{stroke-width:1.3}.s{stroke-width:2.2}.net{font-style:italic}.burst{fill-opacity:.12}.flow{stroke:#bdbdbd;stroke-width:9;opacity:1}.now{stroke-dasharray:2 3}.trace{stroke-width:2}.dig{stroke-width:1.6}.lamp{filter:grayscale(1)}</style>
+<rect class="bg" x="0" y="0" width="640" height="825"/>
+<g transform="translate(91 -33)">
+<path class="flow" d="M80 180H98"/>
+<path class="flow" d="M110 110V162L98 173V187L110 198V420"/>
+<path class="flow" d="M280 110V245"/>
+<path class="flow" d="M280 245V360"/>
+<path class="flow" d="M450 110H460"/>
+<path class="flow" d="M460 110H470"/>
+<path class="flow" d="M470 110V420"/>
+<path class="flow" d="M470 420H190"/>
+<path class="flow" d="M190 420H110"/>
+<path class="flow" d="M110 420V210"/>
+<path class="flow" d="M110 110H280"/>
+<path class="flow" d="M0 180V200"/>
+<path class="flow" d="M0 180H80"/>
+<path class="head" d="M117 404L103 404L110 415Z"/>
+<path class="head" d="M273 242L287 242L280 231Z"/>
+<path class="head" d="M273 352L287 352L280 341Z"/>
+<path class="head" d="M474 117L474 103L463 110Z"/>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M0 180V200M400 122H386M386 122V150M0 180H80"/>
+  <path class="w" d="M280 320V360"/>
+</g>
+<g id="net-N"><title>N</title>
+  <path class="w" d="M110 110V150M280 110H400M110 110H280"/>
+  <path class="w" d="M280 110V170"/>
+</g>
+<g id="net-OUT"><title>OUT</title>
+  <path class="w" d="M110 210V420M460 110H470M110 420H190M190 420H470M470 420V110"/>
+</g>
+<g id="net-IN"><title>IN</title>
+  <path class="w" d="M280 230V245"/>
+  <path class="w" d="M280 245V260"/>
+</g>
+<path class="s" d="M-11 200H11M-7 205H7M-3 210H3"/>
+<path class="s" d="M269 360H291M273 365H287M277 370H283"/>
+<path class="s" d="M375 150H397M379 155H393M383 160H389"/>
+<g id="Q1"><title>Q1</title>
+  <g transform="translate(110 180)"><path class="w" d="M-30 0H-12"/><path class="s" d="M-12 -14V14M-12 -7L0 -18V-30M-12 7L0 18V30"/><path class="si" d="M-.5 17.5L-9.1 15L-3.7 9.2Z"/></g>
+  <text class="id" x="126" y="176" text-anchor="start">Q1</text>
+  <text class="v" x="126" y="195" text-anchor="start">hFE 200</text>
+</g>
+<g id="R1"><title>R1</title>
+  <g transform="translate(280 200) scale(1 -1)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="300" y="196" text-anchor="start">R1</text>
+  <text class="v" x="300" y="215" text-anchor="start">10 kΩ</text>
+</g>
+<g id="V1"><title>V1</title>
+  <g transform="translate(280 290)"><path class="w" d="M0 -30V30"/><circle class="s" cy="0" r="13"/><path class="s" d="M5 -21H12M8.5 -24.5V-17.5"/></g>
+  <text class="id" x="300" y="286" text-anchor="start">V1</text>
+  <text class="v" x="300" y="305" text-anchor="start">1 V</text>
+</g>
+<g id="OP1"><title>OP1</title>
+  <g transform="translate(430 110)"><path class="w" d="M-30 0V-12H-20M-20 12H-30"/><path class="w" d="M24 0H30"/><path class="s" d="M-20 -28V28L24 0ZM-16 -12H-8M-16 12H-8M-12 8V16"/></g>
+  <text x="430" y="73" text-anchor="middle"><tspan class="id">OP1</tspan><tspan class="v" dx="6">±5 V</tspan></text>
+</g>
+<circle class="dot" cx="280" cy="110" r="3.6"/>
+<text class="net" x="290" y="250" text-anchor="start">IN</text>
+<text class="net" x="340" y="101" text-anchor="middle">N</text>
+<text class="net" x="150" y="411" text-anchor="middle">OUT</text>
+<text class="state" x="126" y="214" text-anchor="start">半分オン</text>
+<text class="amp" x="262" y="205" text-anchor="end">0.10 mA</text>
+<text class="amp" x="262" y="295" text-anchor="end">0.10 mA</text>
+<text class="amp" x="310.3" y="250" text-anchor="start">1.00 V</text>
+<text class="amp" x="340" y="125" text-anchor="middle">0.00 V</text>
+<text class="amp" x="150" y="435" text-anchor="middle">-0.60 V</text>
+</g>
+<g transform="translate(0 431)">
+<path class="grid" d="M165.9 22V288"/><text class="tick" x="165.94994994994994" y="304" text-anchor="middle">2 V</text><path class="grid" d="M278.5 22V288"/><text class="tick" x="278.46246246246244" y="304" text-anchor="middle">4 V</text><path class="grid" d="M391.0 22V288"/><text class="tick" x="390.974974974975" y="304" text-anchor="middle">6 V</text><path class="grid" d="M503.5 22V288"/><text class="tick" x="503.4874874874875" y="304" text-anchor="middle">8 V</text><path class="grid" d="M616.0 22V288"/><text class="tick" x="628" y="304" text-anchor="end">10 V</text><text class="lane t" x="335" y="324" text-anchor="middle">V1</text><text class="lane t" x="54" y="18">IN–GND 間の電圧</text><path class="grid" d="M54 136H616"/><text class="tick" x="48" y="140" text-anchor="end">0 V</text><path class="grid" d="M54 36H616"/><text class="tick" x="48" y="40" text-anchor="end">10 V</text><path class="trace" d="M54 135.90L61.02 134.65L68.05 133.40L75.08 132.15L82.10 130.90L89.13 129.66L96.15 128.41L103.18 127.16L110.20 125.91L117.22 124.66L124.25 123.41L131.28 122.16L138.30 120.91L145.32 119.67L152.35 118.42L159.38 117.17L166.40 115.92L173.43 114.67L180.45 113.42L187.47 112.17L194.50 110.92L201.53 109.68L208.55 108.43L215.58 107.18L222.60 105.93L229.63 104.68L236.65 103.43L243.68 102.18L250.70 100.93L257.72 99.69L264.75 98.44L271.77 97.19L278.80 95.94L285.82 94.69L292.85 93.44L299.88 92.19L306.90 90.94L313.93 89.70L320.95 88.45L327.97 87.20L335.00 85.95L342.03 84.70L349.05 83.45L356.07 82.20L363.10 80.95L370.13 79.71L377.15 78.46L384.18 77.21L391.20 75.96L398.22 74.71L405.25 73.46L412.27 72.21L419.30 70.96L426.32 69.72L433.35 68.47L440.38 67.22L447.40 65.97L454.43 64.72L461.45 63.47L468.47 62.22L475.50 60.97L482.52 59.73L489.55 58.48L496.57 57.23L503.60 55.98L510.63 54.73L517.65 53.48L524.68 52.23L531.70 50.98L538.73 49.74L545.75 48.49L552.77 47.24L559.80 45.99L566.82 44.74L573.85 43.49L580.88 42.24L587.90 40.99L594.93 39.75L601.95 38.50L608.98 37.25L616 36.00"/><text class="lane t" x="54" y="162">OUT–GND 間の電圧</text><path class="grid" d="M54 240.43245361769684H616"/><text class="tick" x="48" y="244.43245361769684" text-anchor="end">0 V</text><path class="grid" d="M54 180H616"/><text class="tick" x="48" y="184" text-anchor="end">1 V</text><path class="grid" d="M54 280H616"/><text class="tick" x="48" y="284" text-anchor="end">-655 mV</text><path class="trace" d="M54 269.21L61.02 273.27L68.05 274.30L75.08 274.91L82.10 275.35L89.13 275.69L96.15 275.97L103.18 276.21L110.20 276.42L117.22 276.60L124.25 276.76L131.28 276.91L138.30 277.05L145.32 277.17L152.35 277.28L159.38 277.39L166.40 277.49L173.43 277.59L180.45 277.68L187.47 277.76L194.50 277.84L201.53 277.91L208.55 277.99L215.58 278.06L222.60 278.12L229.63 278.19L236.65 278.25L243.68 278.31L250.70 278.36L257.72 278.42L264.75 278.47L271.77 278.52L278.80 278.57L285.82 278.62L292.85 278.67L299.88 278.71L306.90 278.75L313.93 278.80L320.95 278.84L327.97 278.88L335.00 278.92L342.03 278.96L349.05 278.99L356.07 279.03L363.10 279.07L370.13 279.10L377.15 279.14L384.18 279.17L391.20 279.20L398.22 279.24L405.25 279.27L412.27 279.30L419.30 279.33L426.32 279.36L433.35 279.39L440.38 279.42L447.40 279.44L454.43 279.47L461.45 279.50L468.47 279.52L475.50 279.55L482.52 279.58L489.55 279.60L496.57 279.63L503.60 279.65L510.63 279.68L517.65 279.70L524.68 279.72L531.70 279.75L538.73 279.77L545.75 279.79L552.77 279.81L559.80 279.84L566.82 279.86L573.85 279.88L580.88 279.90L587.90 279.92L594.93 279.94L601.95 279.96L608.98 279.98L616 280.00"/><path class="now" d="M109.69 22V288"/><circle class="nowdot" cx="109.69" cy="125.99999999994702" r="4.5"/><text class="amp said" x="118.69" y="115.99999999994702" text-anchor="start">1.00 V</text><circle class="nowdot" cx="109.69" cy="276.4020635833349" r="4.5"/><text class="amp said" x="118.69" y="266.4020635833349" text-anchor="start">-0.60 V</text>
+</g>
+<text class="n" x="24" y="787">仮定: トランジスターは hFE の倍率で電流を流し、40 V を超えると耐えられない。オペアンプと比較器</text>
+<text class="n" x="24" y="806">の入力に電流は流れず、オペアンプが 1 倍で追いつけるのは 1 MHz まで。</text>
+</svg>

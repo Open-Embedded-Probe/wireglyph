@@ -1,0 +1,34 @@
+title 中点のあるトランスとダイオード 2 本で直流を作る
+V1   A   B    ±141V 50Hz
+T1   A   B    P    GND  16:1
+T2   A   B    GND  N    16:1
+frame "中点のあるトランス 1 個" T1 T2
+D1   P   OUT
+D2   N   OUT
+C1   OUT GND  1000u
+R1   OUT GND  100    "使う側"
+
+@drive
+  time 60m
+
+@show
+  slider C1 100u..4.7m
+  slider R1 22..1k
+  wave P N OUT D1 D2
+  at 45m
+  measure high OUT
+  measure swing OUT 40m..60m
+  note "トランスの 2 次側のまん中を GND につなぐと、両端の P と N は、いつも逆に動きます。ここでは、まん中で分けた 2 つの巻線を、T1 と T2 で描いています。"
+  note "P が高い間は D1 が、N が高い間は D2 が流します。どちらの半分も使うので、C1 は 1 秒に 100 回充電されます。"
+  note "ダイオード 4 本のブリッジでは、電流がいつも 2 本を通りますが、この形では 1 本だけです。失う電圧が半分で済みます。その代わり、2 次側の巻線が 2 倍要ります。"
+
+@style
+  lang ja
+
+@text en
+  title Direct current from a transformer with a centre tap and two diodes
+  frame "one transformer with a tap in its middle"
+  R1 "what uses it"
+  note "With the middle of its second coil on GND, the two ends of a transformer, P and N, always go opposite ways. The two halves of that coil are drawn as T1 and T2 here."
+  note "While P is high D1 carries the current, while N is high D2 does. Both halves of the wave are used, and C1 is charged 100 times a second."
+  note "In a bridge of four diodes the current always goes through two of them, here through only one: half the voltage is lost. In return it takes twice as much winding."

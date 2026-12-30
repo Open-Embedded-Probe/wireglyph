@@ -1,0 +1,34 @@
+title 高い電池でも低い電池でも、同じ電圧を作る（SEPIC）
+V1    VIN GND  5V
+L1    VIN SW   100u
+M1    SW  G GND 1.5V 50m
+C1    SW  X    10u
+L2    X   GND  100u
+D1    X   OUT  schottky
+C2    OUT GND  100u
+R1    OUT GND  20 "使う側"
+part CTRL 5V
+pin CTRL.G G output 5
+
+@drive
+  time 3m
+  CTRL.G on 5u..10u every 10u times 299
+
+@show
+  slider CTRL.G 20%..70%
+  slider V1 3V..9V
+  wave SW X OUT
+  at 2.907m
+  note "リチウムイオン電池 1 本から 3.3 V を作る時のように、入力が出力より高いことも低いこともある場合に使います。昇圧の回路に、C1 と L2 を足した形です。"
+  note "オンの割合を D とすると、OUT は V1 × D ÷ (1 − D) です。半分なら V1 と同じ 5 V で、D1 で失う分だけ下がります。V1 を動かしたら、割合も動かして OUT を戻してみてください。IC はこれを自動でします。"
+  note "C1 が直流を止めるので、止めている間に OUT へ電流が漏れません。ふつうの昇圧では、止めても L1 と D1 を通って入力がそのまま出てしまいます。"
+
+@style
+  lang ja
+
+@text en
+  title The same voltage from a battery that is higher or lower: SEPIC
+  R1 "what uses it"
+  note "This is for an input that may be over or under the output, as when 3.3 V are made from one lithium-ion cell. It is a boost converter with C1 and L2 added."
+  note "With D for the share of time M1 is on, OUT is V1 × D / (1 − D). At a half it is the same 5 V as V1, less what is lost in D1. Move V1, then bring OUT back with the share: an IC does that by itself."
+  note "C1 stops direct current, so nothing gets to OUT while it is turned off. In a plain boost converter the input still comes out through L1 and D1."

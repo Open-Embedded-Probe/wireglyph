@@ -1,0 +1,43 @@
+title カスコード：速い信号まで増幅する
+power VCC 12
+power VB 4
+V1   IN  GND ±10mV 100kHz
+R1   IN  A   1k "信号源の抵抗"
+C1   A   B   1u
+R2   VCC B   82k
+R3   B   GND 10k
+R4   E   GND 680
+C2   E   GND 10u
+Q1   M   B   E 200
+C3   M   B   10p "Q1 の中の容量"
+Q2   OUT VB  M 200
+C4   OUT VB  10p "Q2 の中の容量"
+R5   VCC OUT 4.7k
+
+@drive
+  time 100u
+
+@show
+  slider R5 1k..6.8k
+  slider R1 50..10k
+  wave IN M OUT
+  response V1 OUT 100Hz..100MHz
+  at 60u
+  measure swing OUT 50u..100u
+  note "トランジスターの中では、コレクターとベースの間に小さなコンデンサーができています。Q1 だけで 100 倍以上に増幅すると、コレクターが大きく逆に動くので、わずか 10 pF が、ベースからは 100 倍以上の大きさに見えます。速い信号は、そこで弱まります。ミラー効果と呼びます。"
+  note "ここでは Q2 が間に入ります。Q2 のベースは VB に止まっているので、エミッターの M もほとんど動きません。C3 の両端の揺れが小さいままなので、10 pF は 10 pF に近いままです。電流は Q2 をそのまま通り、R5 で大きな揺れになります。"
+  note "倍率は約 130 倍で、3 MHz あたりまで届きます。Q2 を省いて Q1 のコレクターを直接 R5 につなぐと、倍率は同じでも 120 kHz ほどで弱まり始めます。"
+  note "代わりに、Q2 の分だけ OUT が下がれる範囲が狭くなります。R5 を大きくしすぎると、波の下が頭打ちになります。"
+
+@style
+  lang ja
+
+@text en
+  title Cascode: amplifying fast signals too
+  R1 "resistance of the source"
+  C3 "the capacitance in Q1"
+  C4 "the capacitance in Q2"
+  note "Inside a transistor there is a small capacitor from collector to base. With Q1 alone amplifying over 100 times, its collector would swing far the other way, and those mere 10 pF would look over 100 times as large from the base. Fast signals are lost there. This is known as the Miller effect."
+  note "Here Q2 stands in between. Its base stays at VB, so its emitter M hardly moves either. What is across C3 swings little, and the 10 pF stay close to 10 pF. The current goes straight on through Q2 and becomes a large swing at R5."
+  note "It amplifies about 130 times, up to some 3 MHz. Without Q2, with the collector of Q1 straight at R5, it amplifies just as much but begins to fail at about 120 kHz."
+  note "In return OUT cannot go down as far, by what Q2 needs. With R5 too large the bottom of the wave is cut off."

@@ -1,0 +1,25 @@
+title 動かない電圧を止めて、揺れだけを通す
+V1   IN  GND  1V ±500mV 1kHz
+C1   IN  OUT  100n
+R1   OUT GND  10k
+
+@show
+  slider V1 10Hz..10kHz
+  slider R1 1k..100k
+  slider C1 10n..1u
+  wave IN OUT
+  response V1 OUT 1Hz..100kHz
+  measure swing IN
+  measure swing OUT
+  note "C1 は、いちどたまると直流を通しません。IN の真ん中は 1 V ですが、OUT は 0 V をはさんで揺れます。"
+  note "揺れが遅いと、C1 が充電や放電をする時間があるので、OUT に届く前に消えます。境目は 1 ÷ (2π × R1 × C1)、ここでは約 160 Hz で、その時の大きさは 0.71 倍（−3 dB）です。"
+  note "マイクや音の信号を次の回路へ渡す時、真ん中の電圧の違いを切り離すのに使います。R と C を入れ替えると、遅い方だけを通す回路になります。"
+
+@style
+  lang ja
+
+@text en
+  title Holding back what stands still, letting through what swings
+  note "Once C1 is filled it passes no direct current. The middle of IN is at 1 V, but OUT swings around 0 V."
+  note "When it swings slowly C1 has time to charge and discharge, and it is gone before it gets to OUT. That begins at 1 / (2π × R1 × C1), here about 160 Hz, where 0.71 times as much gets through (−3 dB)."
+  note "This is used where the signal of a microphone or some sound goes on to the next circuit, to keep their different middles apart. With R and C exchanged it lets only slow signals through."

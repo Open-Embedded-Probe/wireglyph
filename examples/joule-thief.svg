@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="751" height="227" viewBox="7 81 751 227" role="img" lang="ja">
+<title>使い終わりの電池 1 本で LED を光らせる</title>
+<desc>T1 1:1 100 µH: VBAT - X - C - VBAT; R1 2.2 kΩ: X - B; Q1 hFE 100: C - B - GND; LED1 Vf 3 V (20 mA): C - GND</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.frame rect{stroke-width:1.4;stroke-dasharray:6 4}.frame text{font-weight:650}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env,.frame rect{stroke:#6a7280}.frame rect{fill:#f1f4f6}.frame .pin{fill:#1d222b}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env,.frame rect{stroke:#93a0b3}.frame rect{fill:#1b212d}.frame .pin{fill:#e4e8ef}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="7" y="81" width="751" height="227"/>
+<g id="net-VBAT"><title>VBAT</title>
+  <path class="w" d="M150 220H164M164 220V248M90 220H76M76 220V248"/>
+</g>
+<g id="net-C"><title>C</title>
+  <path class="w" d="M60 180H90M450 110V150M450 110H700M60 180V130M60 130H450"/>
+  <path class="w" d="M700 110V170"/>
+</g>
+<g id="net-X"><title>X</title>
+  <path class="w" d="M150 180H260"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M450 210V270"/>
+  <path class="w" d="M700 230V270"/>
+</g>
+<g id="net-B"><title>B</title>
+  <path class="w" d="M320 180H420"/>
+</g>
+<path class="s" d="M152 248H176"/>
+<text x="164" y="272" text-anchor="middle"><tspan class="id">VBAT</tspan><tspan class="v" dx="6">1.2 V</tspan></text>
+<path class="s" d="M64 248H88"/>
+<text x="76" y="272" text-anchor="middle"><tspan class="id">VBAT</tspan><tspan class="v" dx="6">1.2 V</tspan></text>
+<path class="s" d="M439 270H461M443 275H457M447 280H453"/>
+<path class="s" d="M689 270H711M693 275H707M697 280H703"/>
+<g id="T1"><title>T1</title>
+  <g transform="translate(120 180) scale(-1 1)"><path class="w" d="M-30 0H-14M-30 40H-14M30 0H14M30 40H14"/><path class="s" d="M-14 0a6.67 6.67 0 0 1 0 13.33a6.67 6.67 0 0 1 0 13.34a6.67 6.67 0 0 1 0 13.33M14 0a6.67 6.67 0 0 0 0 13.33a6.67 6.67 0 0 0 0 13.34a6.67 6.67 0 0 0 0 13.33M-2.5 -2V42M2.5 -2V42"/><circle class="si" cx="-14" cy="47" r="2.4"/><circle class="si" cx="14" cy="-7" r="2.4"/></g>
+  <text x="120" y="153" text-anchor="middle"><tspan class="id">T1</tspan><tspan class="v" dx="6">1:1 100 µH</tspan></text>
+</g>
+<g id="R1"><title>R1</title>
+  <g transform="translate(290 180) rotate(-90)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text x="290" y="160" text-anchor="middle"><tspan class="id">R1</tspan><tspan class="v" dx="6">2.2 kΩ</tspan></text>
+</g>
+<g id="Q1"><title>Q1</title>
+  <g transform="translate(450 180)"><path class="w" d="M-30 0H-12"/><path class="s" d="M-12 -14V14M-12 -7L0 -18V-30M-12 7L0 18V30"/><path class="si" d="M-.5 17.5L-9.1 15L-3.7 9.2Z"/></g>
+  <text class="id" x="466" y="176" text-anchor="start">Q1</text>
+  <text class="v" x="466" y="195" text-anchor="start">hFE 100</text>
+</g>
+<g id="LED1"><title>LED1</title>
+  <g transform="translate(700 200)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-11 9H11"/><path class="w" d="M0 -9V9"/><path class="s" d="M-15 -3L-25 4M-15 6L-25 13"/><path class="si" d="M-28 6l7 -.8l-3.7 -5.3zM-28 15l7 -.8l-3.7 -5.3z"/></g>
+  <text class="id" x="658" y="196" text-anchor="end">LED1</text>
+  <text class="v" x="658" y="215" text-anchor="end">Vf 3 V (20 mA)</text>
+</g>
+<circle class="dot" cx="450" cy="130" r="3.6"/>
+<text class="net" x="253.34" y="121" text-anchor="middle">C</text>
+<text class="net" x="205" y="171" text-anchor="middle">X</text>
+<text class="net" x="370" y="171" text-anchor="middle">B</text>
+</svg>

@@ -4,6 +4,7 @@ power VCC 5
 VR1   VCC REF GND 10k 16%  "電流の設定"
 L1    A1 B1  2.8m 1.5  "巻線 1"
 L2    A2 B2  2.8m 1.5  "巻線 2"
+frame "ステッピングモーター" L1 L2
 R1    S1 GND 0.1
 R2    S2 GND 0.1
 part MCU  5V
@@ -46,6 +47,7 @@ pin DR1.VBB     VM    power
 
 @text en
   title Turning a stepper motor with an A4988
+  frame "the stepper motor"
   VR1 "sets the current"
   L1 "winding 1"
   L2 "winding 2"

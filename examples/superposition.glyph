@@ -1,0 +1,28 @@
+title 2 つの電源の効き目は、別々に求めて足せる
+V1 A GND ±3V 200Hz
+V2 B GND ±3V 2kHz square
+R1 A OUT 10k
+R2 B OUT 20k
+R3 OUT GND 20k
+
+@drive
+  time 10m
+
+@show
+  slider V1 0..5
+  slider V2 0..5
+  slider R1 R2 1k..100k
+  wave A B OUT
+  at 1.3m
+  note "OUT の波は、ゆっくりした V1 の波に、速い V2 の波を乗せた形です。V1 の効き目は V1 × 0.5、V2 の効き目は V2 × 0.25 で、OUT はその 2 つの和です。"
+  note "1 つずつ求める時は、もう一方の電源を 0 V、つまり線に置き換えます。V1 だけなら、R2 と R3 が並んで 10 kΩ になり、R1 とで半分に分けます。つまみで片方を 0 にすると、残った方だけの波が見えます。"
+  note "抵抗、コンデンサー、コイルだけの回路なら、いつでも足し算で済みます。重ね合わせの理と呼びます。ダイオードやトランジスターのように、電圧で通しやすさが変わる部品があると成り立ちません。"
+
+@style
+  lang ja
+
+@text en
+  title What two supplies do can be worked out one by one and added
+  note "OUT is the fast wave of V2 riding on the slow one of V1. V1 counts for V1 × 0.5 and V2 for V2 × 0.25, and OUT is the sum of the two."
+  note "To work out one, replace the other supply by 0 V, that is by a wire. For V1 alone, R2 and R3 side by side are 10 kΩ and halve it with R1. Set one of them to 0 to see the wave of the other alone."
+  note "Adding works for any circuit of nothing but resistors, capacitors and coils. This is known as superposition. It does not hold with diodes or transistors, which carry current more or less easily depending on the voltage."

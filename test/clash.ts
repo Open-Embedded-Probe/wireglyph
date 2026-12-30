@@ -28,5 +28,11 @@ export function clash(l: Layout): string | null {
     for (const s of l.supplies) if (over(inner, { x1: s.x - 11, x2: s.x + 11, y1: s.net === "GND" ? s.y : s.y - 1, y2: s.net === "GND" ? s.y + 11 : s.y + 1 })) return `${s.net} over ${c.el.ref}`;
     for (const w of l.wires) if (over(inner, { x1: Math.min(w.x1, w.x2) - 1, x2: Math.max(w.x1, w.x2) + 1, y1: Math.min(w.y1, w.y2) - 1, y2: Math.max(w.y1, w.y2) + 1 })) return `a wire of ${w.net} over ${c.el.ref}`;
   }
+  for (const f of l.frames) {
+    const edge = (a: ReturnType<typeof labelBox>) => over(a, f) && !(a.x1 >= f.x1 && a.x2 <= f.x2 && a.y1 >= f.y1 && a.y2 <= f.y2), name = labelBox(f.label);
+    for (const a of all) if (edge(labelBox(a)) || over(name, labelBox(a))) return `the frame ${f.label.text} over ${a.text}`;
+    for (const e of l.elements) if (!f.refs.includes(e.el.ref) && over(f, bodyOf(e)) || over(name, bodyOf(e))) return `the frame ${f.label.text} over ${e.el.ref}`;
+    for (const b of l.boxes) if (over(f, area(b)) || over(name, area(b))) return `the frame ${f.label.text} over ${b.part}`;
+  }
   return null;
 }

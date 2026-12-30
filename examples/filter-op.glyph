@@ -13,6 +13,7 @@ OP1  OUT P    OUT  ±5V
   slider V1 1kHz..100kHz
   slider R1 R2 1k..100k
   wave IN OUT
+  response V1 OUT 100Hz..1MHz
   measure swing IN 200u..400u
   measure swing OUT 200u..400u
   note "抵抗とコンデンサーを 2 組にして、速い信号をより強く弱めるローパスフィルターです。C1 の先を OUT につなぐのが特徴で、サレンキー型と呼びます。"

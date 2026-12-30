@@ -220,6 +220,27 @@ test("an output that lets go: another drives the line, or the pull-up has it; bo
   assert.match(parse("pin U.X A input\nR1 A GND 1k\n@drive\nU.X free 1u..2u").diagnostics[0]!.message, /no output pin/);
 });
 
+test("waves asked for together share a frame and its scale, and are told apart by more than colour", () => {
+  const text = "V1 A GND -5V..5V 1kHz triangle\nR1 A B 10k\nR2 B GND 10k\n@show\nwave ", drawn = (asked: string) => { const { doc, r } = run(text + asked); return wavesOf(doc, layout(doc, true).layout!, r, r, 0.25e-3, { a: 0, b: 1e-3 }, 640).inner; };
+  const both = drawn("A B together"), highest = (cls: string) => Math.min(...new RegExp(`class="${cls}" d="(M[^"]+L[^"]+)"`).exec(both)![1]!.slice(1).split("L").map((p) => Number(p.split(" ")[1])));
+  assert.equal(both.match(/class="lane t"/g)!.length, 1);
+  assert.deepEqual([...both.matchAll(/class="key said"[^>]*>([^<]+)/g)].map((m) => m[1]), ["A: 5.00 V", "B: 2.50 V"]);
+  const zero = Number(/class="trace" d="M[\d.]+ ([\d.]+)L/.exec(both)![1]);
+  near((zero - highest("trace two")) / (zero - highest("trace")), 0.5, 0.01);
+  assert.equal(drawn("A B").match(/class="lane t"/g)!.length, 2);
+  const told = (asked: string) => parse(text + asked).diagnostics.map((d) => d.message);
+  assert.match(told("A R1 together")[0]!, /^R1 cannot be drawn together with A: /);
+  assert.match(told("A together")[0]!, /^two to four waves/);
+});
+
+test("between two transistors a net needs nothing to hold it, not even with the capacitance of one of them drawn", () => {
+  const text = "power V 12\nR1 V OUT 4.7k\nR2 V VB 10k\nR3 VB GND 5k\nR4 V B 82k\nR5 B GND 10k\nR6 E GND 680\nQ2 OUT VB M 200\nQ1 M B E 200\n";
+  for (const more of ["", "C1 M B 10p\n"]) assert.deepEqual(doubts(parse(text + more)), []);
+  assert.deepEqual(doubts(parse("power V 5\nI1 GND B 10uA\nQ1 V B GND")), []); // nor does a base that a source of current feeds
+  // a capacitor behind a single transistor keeps what it has, and nothing says how much that is
+  assert.deepEqual(doubts(parse("power V 5\npin U.X G output\nM1 V G D\nC1 D GND 1u")).map((d) => d.message.split(" ")[2]), ["D"]);
+});
+
 test("pins named after wave are the only ones whose readings are shown", () => {
   const text = "pin U.A A output\npin W.A A input\npin W.B B input\nR1 A B 1k\n@drive\nU.A on 1u..2u\n@show\n";
   assert.deepEqual([text, text + "wave A", text + "wave A W.B"].map((t) => readersOf(parse(t)).map(pinId)), [["W.A", "W.B"], ["W.A", "W.B"], ["W.B"]]);
@@ -473,4 +494,31 @@ test("two transistors that drive each other go over at once, stay where they are
       near((r.t[until]! - r.t[k]!) / (ohms * farads * Math.log((5 - from - valueAt(r, a, (r.t[k]! + r.t[until]!) / 2) + a[k]!) / (5 - 0.55))), 1, 0.015, `the turn that begins at ${r.t[k]}`);
     }
   }
+});
+
+test("how a small wave gets through is told for every frequency, as the waves themselves have it", () => {
+  const gain = (text: string, net: string, hz: number, values = {}) => {
+    const { r } = run(`${text}\n@drive\ntime ${20 / hz}\n@show\nresponse V1 ${net} ${hz / 10}Hz..${hz * 10}Hz`, values), { hz: f, of } = r.response!, k = f.findIndex((x) => x >= hz * 0.9999), v = r.v.get(net)!;
+    const late = r.t.flatMap((t, j) => (t > 15 / hz ? [v[j]!] : [])), { gain: g, turn } = of.get(net)!;
+    return { g: 10 ** (g[k]! / 20), turn: turn[k]!, wave: (Math.max(...late) - Math.min(...late)) / 2 };
+  };
+  // by the formula: at the corner of an RC filter 0.707 and 45 degrees late
+  const corner = 1 / (2 * Math.PI * 1e3 * 1e-7), rc = gain(`V1 IN GND ±1V ${corner}Hz\nR1 IN OUT 1k\nC1 OUT GND 100n`, "OUT", corner);
+  near(rc.g, Math.SQRT1_2, 0.02, "RC"); near(rc.wave, Math.SQRT1_2, 0.02, "its wave");
+  // against the waves: a coil, a transformer, an op-amp at its limit, a transistor
+  for (const [name, text, net, hz, high] of [
+    ["LC", "V1 IN GND ±1V 5kHz\nR1 IN A 10\nL1 A OUT 1m\nC1 OUT GND 1u\nR2 OUT GND 100", "OUT", 5000, 1],
+    ["transformer", "V1 IN GND ±1V 1kHz\nR1 IN A 100\nT1 A GND OUT GND 1:2 10m\nR2 OUT GND 1k", "OUT", 1000, 1],
+    ["op-amp", "power VP 5\nV1 IN GND ±10mV 100kHz\nR1 IN N 1k\nR2 OUT N 10k\nOP1 OUT GND N ±5V", "OUT", 1e5, 0.01],
+    ["transistor", "power VCC 5\nV1 IN GND ±1mV 1kHz\nC1 IN B 10u\nR1 VCC B 47k\nR2 B GND 10k\nR3 VCC C 4.7k\nR4 E GND 470\nQ1 C B E 200", "C", 1000, 1e-3],
+  ] as const) { const { g, wave } = gain(text, net, hz); near(wave / high / g, 1, 0.03, name); }
+});
+
+test("an oscillator in balance is set off by itself, and grows or dies as its gain has it", () => {
+  const swing = (name: string, values = {}) => { const doc = parse(readFileSync(`examples/${name}.glyph`, "utf8")), r = simulate(doc, new Map(Object.entries(values))), v = r.v.get("OUT")!, of = v.filter((_, k) => r.t[k]! > r.end * 0.7); return Math.max(...of) - Math.min(...of); };
+  assert.ok(swing("wave-sine") > 1);
+  assert.ok(swing("wave-sine", { R4: 9000 }) < 0.01, "a gain under 3 is too little");
+  // what rests as it should is not disturbed
+  const { r } = run("power VDD 5\nR1 VDD OUT 1k\nC1 OUT GND 1u\nQ1 OUT B GND\nR2 VDD B 1M\n@drive\ntime 10m"), v = r.v.get("OUT")!;
+  near(v.at(-1)!, v[0]!, 1e-3);
 });

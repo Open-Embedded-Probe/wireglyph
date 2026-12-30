@@ -1,0 +1,43 @@
+title どちら向きに流れる電流も測る
+power VDD 3.3
+V1   A   GND  ±1V 100Hz      "充電と放電"
+R9   A   S    2              "電池とモーター"
+R1   S   GND  0.1
+R2   S   P    1k
+R3   P   REF  20k
+R4   GND N    1k
+R5   OUT N    20k
+OP1  OUT P    N    3.3V
+R6   VDD H    10k
+R7   H   GND  10k
+OP2  REF H    REF  3.3V
+part MCU 3.3V
+pin MCU.ADC  OUT  analog
+
+@drive
+  time 20m
+
+@show
+  slider V1 0V..2V
+  slider R3 R5 4.7k..47k
+  wave R1 S OUT
+  at 2.5m
+  measure swing S
+  measure high OUT
+  measure low OUT
+  note "モーターを回す時とブレーキで電気を戻す時、電池を使う時と充電する時では、電流の向きが逆です。R1 の電圧 S も、0 V をはさんで上下します。"
+  note "マイコンは 0 V より下を読めません。そこで R3 の先を GND ではなく、電源の半分の REF（1.65 V）につなぎます。電流が 0 なら OUT は 1.65 V で、向きによって上か下へ動きます。"
+  note "OUT は 1.65 V + S × R5 ÷ R4 です。R1 が 0.1 Ω、R5 ÷ R4 が 20 なので、1 A あたり 2 V 動きます。"
+  note "4 つの抵抗の比（R3 ÷ R2 と R5 ÷ R4）は、そろえておく必要があります。"
+
+@style
+  lang ja
+
+@text en
+  title Measuring a current that flows either way
+  V1 "charging and discharging"
+  R9 "battery and motor"
+  note "A motor that is driven and one that brakes, a battery that is used and one that is charged: the current goes the other way. S, the voltage across R1, goes up and down around 0 V with it."
+  note "An MCU cannot read under 0 V. So R3 goes not to GND but to REF, half the supply (1.65 V). With no current OUT is at 1.65 V, and it moves up or down with the direction."
+  note "OUT is 1.65 V + S × R5 / R4. With 0.1 Ω for R1 and 20 for R5 / R4, it moves 2 V for each ampere."
+  note "The two ratios, R3 / R2 and R5 / R4, have to be the same."

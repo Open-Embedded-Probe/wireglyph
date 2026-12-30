@@ -1,0 +1,26 @@
+title 波の形を変えずに、高さだけをずらす
+V1   IN  GND  ±2V 1kHz
+C1   IN  OUT  1u
+D1   GND OUT
+R1   OUT GND  100k
+
+@show
+  slider V1 200mV..5V
+  slider R1 1k..1M
+  slider C1 10n..10u
+  wave IN OUT together
+  at 2.25m
+  measure high OUT
+  measure swing OUT 1m..4m
+  note "はじめて IN が下がった時、D1 が OUT を −0.6 V あたりで止め、その間に C1 が充電されます。"
+  note "次に IN が上がると、C1 にたまった電圧が上に足されます。D1 はもう流さないので、波の形はそのままで、いちばん低い所が −0.6 V にそろいます。"
+  note "R1 が小さすぎると、1 回の波の間に C1 が放電してしまい、形が崩れます。R1 × C1 を、波の周期よりずっと長くします。この後ろにダイオードとコンデンサーを足すと、倍の電圧の直流になります。"
+
+@style
+  lang ja
+
+@text en
+  title Moving a wave up without changing its shape
+  note "The first time IN goes down, D1 stops OUT at about −0.6 V, and C1 is charged meanwhile."
+  note "When IN goes up again, what is in C1 comes on top. D1 carries nothing any more, so the wave keeps its shape, with its lowest point at −0.6 V."
+  note "With too small an R1, C1 runs empty within one wave, and the shape is lost. R1 × C1 has to be much longer than a period. With one more diode and capacitor behind it, it gives a direct voltage twice as high."

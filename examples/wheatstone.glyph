@@ -1,0 +1,28 @@
+title ホイートストンブリッジ：抵抗のわずかな変化を読む
+power VCC 5
+R1    VCC A    1k
+R2    A   GND  100
+R3    VCC B    1k
+R4    B   GND  110   "白金の測温抵抗体 Pt100"
+AMP1  OUT B    A     20 5V
+part MCU 5V
+pin MCU.ADC  OUT  analog
+
+@show
+  slider R4 100..140
+  wave A B OUT
+  note "Pt100 は、0 ℃ で 100 Ω、100 ℃ で約 138.5 Ω になる抵抗です。R3 と R4 で分けただけの B は、0.45 V から 0.61 V までしか動きません。"
+  note "そこで、同じ割合で分けた A を並べて作り、その差だけを取ります。0 ℃ なら差は 0 です。動かない 0.45 V が消えるので、20 倍に増幅しても電源の範囲に収まります。"
+  note "電源の電圧が少し変わっても、A と B が同じように動くので、差が 0 の所はずれません。ひずみゲージや圧力センサーの中も、4 本の抵抗によるこの形です。"
+  note "R3 は、流れる電流を約 4.5 mA に抑えています。多く流すと、測る抵抗が自分の熱で温まります。実際には 1 mA ほどにすることが多いです。"
+
+@style
+  lang ja
+
+@text en
+  title Wheatstone bridge: reading a small change of a resistance
+  R4 "a Pt100, platinum for temperatures"
+  note "A Pt100 has 100 Ω at 0 °C and about 138.5 Ω at 100 °C. B, just divided by R3 and R4, moves only from 0.45 V to 0.61 V."
+  note "So A is made beside it, divided in the same ratio, and only the difference is taken. At 0 °C that is nothing. With the 0.45 V that never move out of the way, it stays within the supply even 20 times as large."
+  note "When the supply changes a little A and B move alike, and where there is no difference there still is none. A strain gauge or a pressure sensor is four resistors like these inside."
+  note "R3 keeps the current at about 4.5 mA. More would warm up the very resistor that is measured. Often it is only about 1 mA."

@@ -15,7 +15,9 @@ LOAD1 VIN  GND  100mA 12V
   slider C1 100u..4.7m
   slider LOAD1 5m..500m
   slider T1 5..20
-  wave S1 S2 VIN D1 D2
+  wave S1 S2 together
+  wave VIN
+  wave D1 D2 together
   zoom 38m..72m "落ち着いた後"
   at 44m "落ち着いた後"
   measure swing VIN 40m..80m

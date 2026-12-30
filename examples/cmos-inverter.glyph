@@ -1,0 +1,23 @@
+title CMOS インバーター：ロジック IC の中身
+power VDD 5
+V1   IN  GND  0V
+M1   OUT IN   VDD  1.5V 100 pmos
+M2   OUT IN   GND  1.5V 100
+frame "IC の中のインバーター 1 個" M1 M2
+
+@show
+  slider V1 0V..5V
+  wave OUT M2
+  note "IN が Low なら M1 だけがオンで、OUT は電源につながって High です。IN が High なら M2 だけがオンで、OUT は GND につながって Low です。"
+  note "どちらかが必ずオフなので、止まっている間は電源から GND へ電流が流れません。マイコンが眠っている時に電流をほとんど使わないのは、中がこの形だからです。"
+  note "IN が真ん中にあると、両方が半分オンになり、電流が電源から GND へ抜けます。入力の端子をどこにもつながずに放っておくと、こうなることがあります。使わない入力は、High か Low に決めておきます。"
+
+@style
+  lang ja
+
+@text en
+  title CMOS inverter: inside a logic IC
+  frame "one inverter inside an IC"
+  note "With IN Low only M1 is on, and joins OUT to the supply: High. With IN High only M2 is on, and joins OUT to GND: Low."
+  note "One of them is always off, so at rest no current flows from the supply to GND. That is why an MCU that sleeps takes hardly any."
+  note "With IN in the middle both are half on, and a current goes from the supply right through to GND. That can happen when an input is left open, joined to nothing. Give each input that is not used a High or a Low."

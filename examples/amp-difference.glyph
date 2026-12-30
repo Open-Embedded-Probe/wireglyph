@@ -1,0 +1,32 @@
+title 差動増幅：2 本の線の差だけを大きくする
+V1   A   GND  2V ±100mV 1kHz
+V2   B   GND  2V
+R1   B   N    10k
+R2   OUT N    100k
+R3   A   P    10k
+R4   P   GND  100k
+OP1  OUT P    N   ±5V
+
+@drive
+  time 2m
+
+@show
+  slider V2 1.8V..2.2V
+  slider R4 47k..220k
+  slider V1 0V..400mV
+  wave A B OUT
+  at 250u
+  measure swing A
+  measure swing OUT
+  note "A と B はどちらも 2 V ほどの所にありますが、OUT に出るのは差だけです。R1 = R3、R2 = R4 の時、OUT は (A − B) × R2 ÷ R1、ここでは差の 10 倍になります。"
+  note "長い線に乗るノイズは、2 本に同じように乗ります。差を取れば消えるので、離れた所の小さな電圧を測るのに向いています。"
+  note "R4 を 100 kΩ からずらすと、差がない所でも OUT が 0 V から離れます。2 組の抵抗の比がそろっていないと、2 本に共通の電圧まで出てしまうからです。"
+
+@style
+  lang ja
+
+@text en
+  title Difference amplifier: only what two lines differ by
+  note "A and B are both at about 2 V, but only their difference comes out. With R1 = R3 and R2 = R4, OUT is (A − B) × R2 / R1, here ten times the difference."
+  note "Noise on a long cable gets onto both of its wires alike. It is gone once the difference is taken, which makes this good for measuring small voltages from afar."
+  note "Move R4 away from 100 kΩ and OUT leaves 0 V even where there is no difference. Unless both pairs of resistors have the same ratio, some of what the two lines have in common comes out too."

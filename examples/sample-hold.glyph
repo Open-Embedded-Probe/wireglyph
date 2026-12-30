@@ -14,7 +14,7 @@ pin MCU.ADC  OUT     analog 12bit
 @show
   slider V1 10Hz..500Hz
   slider C1 1n..1u
-  wave IN OUT
+  wave IN OUT together
   at 4.1m
   note "マイコンが電圧を読むには、少し時間がかかります。その間に電圧が動くと、正しく読めません。そこで、ある瞬間の電圧をコンデンサーに写し取って、読み終わるまで止めておきます。サンプルホールドと呼ばれ、マイコンのアナログ入力の中にも同じ仕組みがあります。"
   note "SAMPLE が High の間は SW1 が閉じ、C1 の電圧は IN についていきます。Low になると SW1 が開き、C1 はその時の電圧のまま残ります。"

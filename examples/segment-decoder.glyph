@@ -13,6 +13,7 @@ R6    Pf  Sf   470
 LED6  Sf  GND  1.8V
 R7    Pg  Sg   470
 LED7  Sg  GND  1.8V
+frame "7 セグメント LED" LED1 LED2 LED3 LED4 LED5 LED6 LED7
 part MCU  5V
 part U1   5V CD4511
 pin MCU.D2  A   output
@@ -55,6 +56,7 @@ pin U1.g  Pg  output
 
 @text en
   title Showing a digit on seven segments over four lines
+  frame "the seven-segment LED"
   zoom "counting 2, 3, 4"
   note "The seven bars of a seven-segment LED are named a to f, clockwise from the top, and g in the middle. A CD4511 takes a number from 0 to 9 over the four lines A to D and lights the bars that make its shape."
   note "A counts 1, B 2, C 4 and D 8. Now only C is High, which is 4: b, c, f and g are lit. Move the time to count from 0 to 9."

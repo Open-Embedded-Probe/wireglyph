@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="1010" viewBox="0 0 640 1010" role="img" lang="ja">
+<title>いくつもの部品で、1 本の割り込みの線を使う</title>
+<desc>R1 10 kΩ: VDD - INT; MCU.IRQ (input): INT; A.INT (open-drain): INT; B.INT (open-drain): INT</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.frame rect{stroke-width:1.4;stroke-dasharray:6 4}.frame text{font-weight:650}.flow,.grid,.trace,.ghost,.dig,.now{fill:none;stroke-linejoin:round}.flow{stroke-width:4.5;stroke-linecap:round;opacity:.55}.amp,.state,.lane{font-size:13px;font-weight:650}.gate.on{stroke-width:3.4}.burst{fill-opacity:.3;stroke-width:2;stroke-linejoin:round}.warn{font-weight:650}.off{opacity:.38}.gone{opacity:.22}.tick{font-size:12px}.said{paint-order:stroke;stroke-width:4;stroke-linejoin:round}.band{opacity:.13}.trace{stroke-width:2.4}.two{stroke-dasharray:9 4}.three{stroke-dasharray:2 3.5}.four{stroke-dasharray:11 3 2 3}.key{font-size:13px;font-weight:600}.ghost{stroke-width:1.4;stroke-dasharray:5 4}.dig{stroke-width:2.2}.lamp{stroke-width:1.5}.span{opacity:.1}.tab{opacity:.18}.named{font-size:12.5px;font-weight:650}.whole,.seen{fill-opacity:.16;stroke-width:1.2}.whole{fill:none}.now{stroke-width:1.4}.bg{fill:#ffffff}.w{stroke:#000000}.dot,.net{fill:#000000}.port{fill:#ffffff;stroke:#000000;stroke-width:1.75}.s{stroke:#000000}.si,.id{fill:#000000}.a,.env,.frame rect{stroke:#444444}.frame rect{fill:#f4f4f4}.frame .pin{fill:#000000}.load{fill:#f4f4f4}.v,.n,.pin{fill:#444444}.g0{stop-color:#f4f4f4}.g1{stop-color:#444444}.flow,.now{stroke:#000000}.head,.amp,.nowdot{fill:#000000}.bad,.warn{fill:#000000}.burst{fill:#000000;stroke:#000000}.said{stroke:#ffffff}.gate,.dig,.lamp{stroke:#000000}.state,.lane.g{fill:#000000}.lane.t{fill:#000000}.trace{stroke:#000000}.two,.four{stroke:#000000}.three{stroke:#000000}.key{fill:#000000}.span,.tab,.named,.seen{fill:#000000}.seen{stroke:#000000}.whole{stroke:#cccccc}.ghost{stroke:#444444}.grid{stroke:#cccccc}.band,.tick{fill:#444444}.w{stroke-width:1.3}.s{stroke-width:2.2}.net{font-style:italic}.burst{fill-opacity:.12}.flow{stroke:#bdbdbd;stroke-width:9;opacity:1}.now{stroke-dasharray:2 3}.trace{stroke-width:2}.dig{stroke-width:1.6}.lamp{filter:grayscale(1)}</style>
+<rect class="bg" x="0" y="0" width="640" height="1010"/>
+<g transform="translate(198 0)">
+<linearGradient id="A-fill" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="A-line" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M-170 110H-8A8 8 0 0 1 0 118V292A8 8 0 0 1 -8 300H-170" fill="url(#A-fill)" stroke="url(#A-line)" stroke-width="1.5"/>
+<linearGradient id="MCU-fill" gradientUnits="userSpaceOnUse" x1="414" y1="0" x2="324" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="MCU-line" gradientUnits="userSpaceOnUse" x1="414" y1="0" x2="324" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M414 110H252A8 8 0 0 0 244 118V242A8 8 0 0 0 252 250H414" fill="url(#MCU-fill)" stroke="url(#MCU-line)" stroke-width="1.5"/>
+<linearGradient id="B-fill" gradientUnits="userSpaceOnUse" x1="414" y1="0" x2="324" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="B-line" gradientUnits="userSpaceOnUse" x1="414" y1="0" x2="324" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M414 280H252A8 8 0 0 0 244 288V462A8 8 0 0 0 252 470H414" fill="url(#B-fill)" stroke="url(#B-line)" stroke-width="1.5"/>
+<path class="flow" d="M100 50V180"/>
+<path class="flow" d="M0 180H-50V206H-69V238H-50V270"/>
+<path class="flow" d="M244 350H222V180"/>
+<path class="flow" d="M244 350H294V376H313V408H294V440"/>
+<path class="flow" d="M0 180H100"/>
+<path class="flow" d="M100 180H222"/>
+<path class="head" d="M107 64L93 64L100 75Z"/>
+<path class="head" d="M-43 252L-57 252L-50 263Z"/>
+<path class="head" d="M301 422L287 422L294 433Z"/>
+<g id="A"><title>A</title>
+  <g id="A.INT"><title>A.INT</title>
+  <path class="w" d="M0 180H-50V206M-50 238V270"/>
+  <path class="s" d="M-50 206H-69M-50 238H-69M-69 200V244M-77 204V240"/>
+  <path class="si" d="M-53 238L-62 233.5V242.5Z"/>
+  <path class="a gate on" d="M-77 222H-154"/>
+  <path class="s" d="M-61 270H-39M-57 275H-43M-53 280H-47"/>
+</g>
+  <text x="-14" y="135" text-anchor="end"><tspan class="id">A</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+  <text class="pin" x="-10" y="171" text-anchor="end">INT</text>
+</g>
+<g id="MCU"><title>MCU</title>
+  <g id="MCU.IRQ"><title>MCU.IRQ</title>
+  <path class="w" d="M244 180H302"/>
+  <path class="s" d="M302 165V195L328 180Z"/>
+  <path class="a" d="M328 180H380"/>
+</g>
+  <text x="258" y="135" text-anchor="start"><tspan class="id">MCU</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+  <text class="pin" x="254" y="171" text-anchor="start">IRQ</text>
+</g>
+<g id="B"><title>B</title>
+  <g id="B.INT"><title>B.INT</title>
+  <path class="w" d="M244 350H294V376M294 408V440"/>
+  <path class="s" d="M294 376H313M294 408H313M313 370V414M321 374V410"/>
+  <path class="si" d="M297 408L306 403.5V412.5Z"/>
+  <path class="a gate on" d="M321 392H398"/>
+  <path class="s" d="M283 440H305M287 445H301M291 450H297"/>
+</g>
+  <text x="258" y="305" text-anchor="start"><tspan class="id">B</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+  <text class="pin" x="254" y="341" text-anchor="start">INT</text>
+</g>
+<g id="net-INT"><title>INT</title>
+  <path class="w" d="M200 180H244M0 180H200M222 350H244M222 180V350"/>
+  <path class="w" d="M100 145V180"/>
+</g>
+<g id="net-VDD"><title>VDD</title>
+  <path class="w" d="M100 50V85"/>
+</g>
+<path class="s" d="M88 50H112"/>
+<text x="100" y="40" text-anchor="middle"><tspan class="id">VDD</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+<g id="R1"><title>R1</title>
+  <g transform="translate(100 115)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="120" y="111" text-anchor="start">R1</text>
+  <text class="v" x="120" y="130" text-anchor="start">10 kΩ</text>
+</g>
+<circle class="dot" cx="100" cy="180" r="3.6"/>
+<circle class="dot" cx="222" cy="180" r="3.6"/>
+<text class="net" x="50" y="171" text-anchor="middle">INT</text>
+<text class="amp" x="82" y="120" text-anchor="end">0.33 mA</text>
+<text class="amp" x="50" y="195" text-anchor="middle">0.01 V</text>
+<text class="state" x="-154" y="241" text-anchor="start">High</text>
+<text class="state" x="-40" y="227" text-anchor="start">オン</text>
+<text class="state" x="336" y="171" text-anchor="start">Low</text>
+<text class="state" x="398" y="411" text-anchor="end">High</text>
+<text class="state" x="284" y="397" text-anchor="end">オン</text>
+</g>
+<text class="n" x="24" y="502">回路図は、波形の縦の線（350.00 µs）の時の様子です。</text>
+<g transform="translate(0 521)">
+<path class="grid" d="M54 22V388"/><text class="tick" x="54" y="404" text-anchor="middle">0</text><path class="grid" d="M166.39999999999998 22V388"/><text class="tick" x="166.39999999999998" y="404" text-anchor="middle">200</text><path class="grid" d="M278.79999999999995 22V388"/><text class="tick" x="278.79999999999995" y="404" text-anchor="middle">400</text><path class="grid" d="M391.20000000000005 22V388"/><text class="tick" x="391.20000000000005" y="404" text-anchor="middle">600</text><path class="grid" d="M503.59999999999997 22V388"/><text class="tick" x="503.59999999999997" y="404" text-anchor="middle">800</text><path class="grid" d="M616 22V388"/><text class="tick" x="628" y="404" text-anchor="end">1000 µs</text><text class="lane g" x="54" y="18">A の中の信号</text><text class="tick" x="48" y="36" text-anchor="end">High</text><text class="tick" x="48" y="64" text-anchor="end">Low</text><path class="dig" d="M54 60H166.40V32H278.80V60H616"/><text class="tick" x="110.19999999999999" y="50" text-anchor="middle">オフ → 離す</text><text class="tick" x="222.59999999999997" y="50" text-anchor="middle">オン → 引く</text><text class="tick" x="447.4" y="50" text-anchor="middle">オフ → 離す</text><text class="lane g" x="54" y="86">B の中の信号</text><text class="tick" x="48" y="104" text-anchor="end">High</text><text class="tick" x="48" y="132" text-anchor="end">Low</text><path class="dig" d="M54 128H222.60V100H447.40V128H616"/><text class="tick" x="138.29999999999998" y="118" text-anchor="middle">オフ → 離す</text><text class="tick" x="335" y="118" text-anchor="middle">オン → 引く</text><text class="tick" x="531.7" y="118" text-anchor="middle">オフ → 離す</text><text class="lane t" x="54" y="154">INT–GND 間の電圧</text><rect class="band" x="54" y="214" width="562" height="56"/><path class="grid" d="M54 270H616"/><text class="tick" x="48" y="274" text-anchor="end">30 %</text><path class="grid" d="M54 214H616"/><text class="tick" x="48" y="218" text-anchor="end">70 %</text><path class="grid" d="M54 312H616"/><text class="tick" x="48" y="316" text-anchor="end">0 V</text><path class="grid" d="M54 172H616"/><text class="tick" x="48" y="176" text-anchor="end">3.3 V</text><path class="trace" d="M54 172.00L54.00 172.00L54.00 172.00L54.00 172.00L54.01 172.00L54.04 172.00L54.15 172.00L54.61 172.00L56.46 172.00L59.27 172.00L62.08 172.00L64.89 172.00L67.70 172.00L70.51 172.00L73.32 172.00L76.13 172.00L78.94 172.00L81.75 172.00L84.56 172.00L87.37 172.00L90.18 172.00L92.99 172.00L95.80 172.00L98.61 172.00L101.42 172.00L104.23 172.00L107.04 172.00L109.85 172.00L112.66 172.00L115.47 172.00L118.28 172.00L121.09 172.00L123.90 172.00L126.71 172.00L129.52 172.00L132.33 172.00L135.14 172.00L137.95 172.00L140.76 172.00L143.57 172.00L146.38 172.00L149.19 172.00L152.00 172.00L154.81 172.00L157.62 172.00L160.43 172.00L163.24 172.00L166.05 172.00L166.40 172.00L166.40 311.30L166.40 311.30L166.40 311.30L166.40 311.30L166.40 311.30L166.42 311.30L166.48 311.30L166.71 311.30L167.63 311.30L170.44 311.30L173.25 311.30L176.06 311.30L178.87 311.30L181.68 311.30L184.49 311.30L187.30 311.30L190.11 311.30L192.92 311.30L195.73 311.30L198.54 311.30L201.35 311.30L204.16 311.30L206.97 311.30L209.78 311.30L212.59 311.30L215.40 311.30L218.21 311.30L221.02 311.30L222.60 311.30L222.60 311.65L222.60 311.65L222.60 311.65L222.60 311.65L222.60 311.65L222.62 311.65L222.68 311.65L222.91 311.65L223.83 311.65L226.64 311.65L229.45 311.65L232.26 311.65L235.07 311.65L237.88 311.65L240.69 311.65L243.50 311.65L246.31 311.65L249.12 311.65L251.93 311.65L254.74 311.65L257.55 311.65L260.36 311.65L263.17 311.65L265.98 311.65L268.79 311.65L271.60 311.65L274.41 311.65L277.22 311.65L278.80 311.65L278.80 311.30L278.80 311.30L278.80 311.30L278.80 311.30L278.81 311.30L278.86 311.30L279.03 311.30L279.72 311.30L282.48 311.30L285.29 311.30L288.10 311.30L290.91 311.30L293.72 311.30L296.53 311.30L299.34 311.30L302.15 311.30L304.96 311.30L307.77 311.30L310.58 311.30L313.39 311.30L316.20 311.30L319.01 311.30L321.82 311.30L324.63 311.30L327.44 311.30L330.25 311.30L333.06 311.30L335.87 311.30L338.68 311.30L341.49 311.30L344.30 311.30L347.11 311.30L349.92 311.30L352.73 311.30L355.54 311.30L358.35 311.30L361.16 311.30L363.97 311.30L366.78 311.30L369.59 311.30L372.40 311.30L375.21 311.30L378.02 311.30L380.83 311.30L383.64 311.30L386.45 311.30L389.26 311.30L392.07 311.30L394.88 311.30L397.69 311.30L400.50 311.30L403.31 311.30L406.12 311.30L408.93 311.30L411.74 311.30L414.55 311.30L417.36 311.30L420.17 311.30L422.98 311.30L425.79 311.30L428.60 311.30L431.41 311.30L434.22 311.30L437.03 311.30L439.84 311.30L442.65 311.30L445.46 311.30L447.40 311.30L447.40 172.00L447.40 172.00L447.40 172.00L447.40 172.00L447.41 172.00L447.46 172.00L447.63 172.00L448.32 172.00L451.08 172.00L453.89 172.00L456.70 172.00L459.51 172.00L462.32 172.00L465.13 172.00L467.94 172.00L470.75 172.00L473.56 172.00L476.37 172.00L479.18 172.00L481.99 172.00L484.80 172.00L487.61 172.00L490.42 172.00L493.23 172.00L496.04 172.00L498.85 172.00L501.66 172.00L504.47 172.00L507.28 172.00L510.09 172.00L512.90 172.00L515.71 172.00L518.52 172.00L521.33 172.00L524.14 172.00L526.95 172.00L529.76 172.00L532.57 172.00L535.38 172.00L538.19 172.00L541.00 172.00L543.81 172.00L546.62 172.00L549.43 172.00L552.24 172.00L555.05 172.00L557.86 172.00L560.67 172.00L563.48 172.00L566.29 172.00L569.10 172.00L571.91 172.00L574.72 172.00L577.53 172.00L580.34 172.00L583.15 172.00L585.96 172.00L588.77 172.00L591.58 172.00L594.39 172.00L597.20 172.00L600.01 172.00L602.82 172.00L605.63 172.00L608.44 172.00L611.25 172.00L614.06 172.00L616 172.00"/><text class="lane g" x="54" y="338">MCU.IRQ の読み</text><text class="tick" x="48" y="356" text-anchor="end">High</text><text class="tick" x="48" y="384" text-anchor="end">Low</text><path class="dig" d="M54 352H166.40V380H447.40V352H616"/><path class="now" d="M250.7 22V388"/><circle class="nowdot" cx="250.7" cy="32" r="4.5"/><circle class="nowdot" cx="250.7" cy="100" r="4.5"/><circle class="nowdot" cx="250.7" cy="311.65087281796383" r="4.5"/><text class="amp said" x="259.7" y="301.65087281796383" text-anchor="start">0.01 V</text><circle class="nowdot" cx="250.7" cy="380" r="4.5"/>
+</g>
+<text class="n" x="24" y="953">灰色の帯（電源の 30〜70 %）は、High とも Low とも決まらない範囲です。入力の読みは、この中では</text>
+<text class="n" x="24" y="972">前のまま変わりません。</text>
+<text class="n" x="24" y="991">仮定: A.INT の出力は 50 Ω。B.INT の出力は 50 Ω。入力に流れる電流は 0。</text>
+</svg>

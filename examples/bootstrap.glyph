@@ -1,0 +1,37 @@
+title N チャネルだけで電源側を入り切りする（ブートストラップ）
+power VCC 12
+D1    VCC BST
+C1    BST SW   100n
+M1    VCC HG SW  2V 50m
+M2    SW  LG GND 2V 50m
+R1    BST HG   1k
+Q1    HG  B  GND 100
+R2    PWM B    1k
+LOAD1 SW  GND  1A 12V
+part MCU 5V
+pin MCU.PWM PWM output
+pin MCU.LO  LG  output
+
+@drive
+  time 200u
+  MCU.PWM on 0..50u 100u..150u
+  MCU.LO on 1u..49u 101u..149u
+
+@show
+  slider C1 1n..1u
+  wave BST SW HG
+  at 70u
+  note "N チャネルの M1 をオンにするには、ゲートを SW より高くしなければなりません。M1 がオンになると SW は 12 V まで上がるので、電源より高い電圧が要ります。"
+  note "M2 がオンで SW が 0 V の間に、D1 を通って C1 が約 11.3 V までたまります。M1 がオンになると、C1 の下側が SW と一緒に持ち上がり、上側の BST は約 23 V になります。これがゲートの電源です。"
+  note "C1 は少しずつ減るので、ときどき M2 をオンにしてため直す必要があります。だから、この方法では M1 をずっとオンにはできません。モーター用の IC に BST や BOOT の端子があるのは、このコンデンサーのためです。"
+  note "M1 と M2 が同時にオンになると、電源が短絡します。入れ替わる所に、1 µs ほど両方を切る時間を空けています。"
+
+@style
+  lang ja
+
+@text en
+  title Only N channel MOSFETs, also on the side of the supply
+  note "To turn on M1, an N channel MOSFET, its gate has to be over SW. But with M1 on SW is at 12 V, so a voltage higher than the supply is needed."
+  note "While M2 is on and SW at 0 V, C1 charges through D1 to about 11.3 V. When M1 goes on, the lower end of C1 is lifted along with SW, and its upper end, BST, comes to about 23 V. That is the supply for the gate."
+  note "C1 slowly empties, so now and then M2 has to be on to fill it again. M1 cannot stay on for good this way. The BST or BOOT pin of an IC for motors is there for this capacitor."
+  note "With M1 and M2 on at once the supply would be shorted. Between one and the other both are off, here for about 1 µs."

@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="426" height="627" viewBox="-58 61 426 627" role="img" lang="ja">
+<title>トランジスターの特性：電圧を変えても電流はほぼ同じ</title>
+<desc>V1 5 V コレクターの電圧: VCE - GND; I1 10 µA: GND - B1; I2 20 µA: GND - B2; I3 30 µA: GND - B3; Q1 hFE 100: VCE - B1 - GND; Q2 hFE 100: VCE - B2 - GND; Q3 hFE 100: VCE - B3 - GND</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.frame rect{stroke-width:1.4;stroke-dasharray:6 4}.frame text{font-weight:650}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env,.frame rect{stroke:#6a7280}.frame rect{fill:#f1f4f6}.frame .pin{fill:#1d222b}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env,.frame rect{stroke:#93a0b3}.frame rect{fill:#1b212d}.frame .pin{fill:#e4e8ef}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="-58" y="61" width="426" height="627"/>
+<g id="net-VCE"><title>VCE</title>
+  <path class="w" d="M110 110V150M110 110H220M110 300V340M110 490V530M110 490H200M110 140H70M70 140V300M70 300H110M110 330H200M200 330V490"/>
+  <path class="w" d="M220 110V170"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M110 210V270M110 400V460M110 590V650"/>
+  <path class="w" d="M220 230V270"/>
+  <path class="w" d="M0 255V270"/>
+  <path class="w" d="M0 445V460"/>
+  <path class="w" d="M0 635V650"/>
+</g>
+<g id="net-B1"><title>B1</title>
+  <path class="w" d="M0 180H80"/>
+  <path class="w" d="M0 180V195"/>
+</g>
+<g id="net-B2"><title>B2</title>
+  <path class="w" d="M0 370H80"/>
+  <path class="w" d="M0 370V385"/>
+</g>
+<g id="net-B3"><title>B3</title>
+  <path class="w" d="M0 560H80"/>
+  <path class="w" d="M0 560V575"/>
+</g>
+<path class="s" d="M99 270H121M103 275H117M107 280H113"/>
+<path class="s" d="M209 270H231M213 275H227M217 280H223"/>
+<path class="s" d="M-11 270H11M-7 275H7M-3 280H3"/>
+<path class="s" d="M99 460H121M103 465H117M107 470H113"/>
+<path class="s" d="M-11 460H11M-7 465H7M-3 470H3"/>
+<path class="s" d="M99 650H121M103 655H117M107 660H113"/>
+<path class="s" d="M-11 650H11M-7 655H7M-3 660H3"/>
+<g id="Q1"><title>Q1</title>
+  <g transform="translate(110 180)"><path class="w" d="M-30 0H-12"/><path class="s" d="M-12 -14V14M-12 -7L0 -18V-30M-12 7L0 18V30"/><path class="si" d="M-.5 17.5L-9.1 15L-3.7 9.2Z"/></g>
+  <text class="id" x="126" y="176" text-anchor="start">Q1</text>
+  <text class="v" x="126" y="195" text-anchor="start">hFE 100</text>
+</g>
+<g id="V1"><title>V1</title>
+  <g transform="translate(220 200)"><path class="w" d="M0 -30V30"/><circle class="s" cy="0" r="13"/><path class="s" d="M5 -21H12M8.5 -24.5V-17.5"/></g>
+  <text class="id" x="240" y="196" text-anchor="start">V1</text>
+  <text class="v" x="240" y="215" text-anchor="start">5 V</text>
+  <text class="n" x="240" y="234" text-anchor="start">コレクターの電圧</text>
+</g>
+<g id="I1"><title>I1</title>
+  <g transform="translate(0 225) scale(1 -1)"><path class="w" d="M0 -30V-13M0 13V30"/><circle class="s" cy="0" r="13"/><path class="s" d="M-13 0H13"/><path class="si" d="M0 27l-5 -9h10Z"/></g>
+  <text class="id" x="20" y="221" text-anchor="start">I1</text>
+  <text class="v" x="20" y="240" text-anchor="start">10 µA</text>
+</g>
+<g id="Q2"><title>Q2</title>
+  <g transform="translate(110 370)"><path class="w" d="M-30 0H-12"/><path class="s" d="M-12 -14V14M-12 -7L0 -18V-30M-12 7L0 18V30"/><path class="si" d="M-.5 17.5L-9.1 15L-3.7 9.2Z"/></g>
+  <text class="id" x="126" y="366" text-anchor="start">Q2</text>
+  <text class="v" x="126" y="385" text-anchor="start">hFE 100</text>
+</g>
+<g id="I2"><title>I2</title>
+  <g transform="translate(0 415) scale(1 -1)"><path class="w" d="M0 -30V-13M0 13V30"/><circle class="s" cy="0" r="13"/><path class="s" d="M-13 0H13"/><path class="si" d="M0 27l-5 -9h10Z"/></g>
+  <text class="id" x="20" y="411" text-anchor="start">I2</text>
+  <text class="v" x="20" y="430" text-anchor="start">20 µA</text>
+</g>
+<g id="Q3"><title>Q3</title>
+  <g transform="translate(110 560)"><path class="w" d="M-30 0H-12"/><path class="s" d="M-12 -14V14M-12 -7L0 -18V-30M-12 7L0 18V30"/><path class="si" d="M-.5 17.5L-9.1 15L-3.7 9.2Z"/></g>
+  <text class="id" x="126" y="556" text-anchor="start">Q3</text>
+  <text class="v" x="126" y="575" text-anchor="start">hFE 100</text>
+</g>
+<g id="I3"><title>I3</title>
+  <g transform="translate(0 605) scale(1 -1)"><path class="w" d="M0 -30V-13M0 13V30"/><circle class="s" cy="0" r="13"/><path class="s" d="M-13 0H13"/><path class="si" d="M0 27l-5 -9h10Z"/></g>
+  <text class="id" x="20" y="601" text-anchor="start">I3</text>
+  <text class="v" x="20" y="620" text-anchor="start">30 µA</text>
+</g>
+<circle class="dot" cx="110" cy="140" r="3.6"/>
+<circle class="dot" cx="110" cy="330" r="3.6"/>
+<text class="net" x="40" y="171" text-anchor="middle">B1</text>
+<text class="net" x="167.02" y="101" text-anchor="middle">VCE</text>
+<text class="net" x="40" y="361" text-anchor="middle">B2</text>
+<text class="net" x="40" y="551" text-anchor="middle">B3</text>
+</svg>

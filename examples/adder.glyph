@@ -1,0 +1,32 @@
+title 1 ビットの足し算
+XOR1  X   A  B    3.3V
+XOR2  SUM X  CIN  3.3V
+AND1  P   A  B    3.3V
+AND2  R   X  CIN  3.3V
+OR1   COUT P R    3.3V
+part MCU 3.3V
+pin MCU.A   A   output
+pin MCU.B   B   output
+pin MCU.C   CIN output
+
+@drive
+  time 8m
+  MCU.A on 1m..2m 3m..4m 5m..6m 7m..8m
+  MCU.B on 2m..4m 6m..8m
+  MCU.C on 4m..8m
+
+@show
+  wave A B CIN SUM COUT
+  at 7.5m
+  note "A と B と、下の桁から来た繰り上がり CIN の 3 つを足します。SUM は、High が 1 つか 3 つの時に High です。COUT は、2 つ以上が High の時に High になり、上の桁へ渡します。"
+  note "XOR は、2 つの入力が違う時だけ High になります。1 + 1 は 10 なので、その桁は 0、繰り上がりが 1 です。XOR が桁を、AND が繰り上がりを受け持ちます。"
+  note "これを 8 つ並べれば 8 ビットの足し算になります。繰り上がりは下の桁から順に伝わるので、桁が多いほど時間がかかります。マイコンの速さを決める要因の 1 つです。"
+
+@style
+  lang ja
+
+@text en
+  title Adding with one bit
+  note "This adds three bits: A, B and what is carried over from the digit below, CIN. SUM is High when one or three of them are High. COUT is High when two or more are, and goes on to the next digit."
+  note "An XOR is High only when its inputs differ. 1 + 1 is 10 in binary: this digit is 0, and 1 is carried over. The XORs make the digit, the ANDs what is carried."
+  note "Eight of these side by side add 8 bits. What is carried goes from digit to digit, so the more digits, the longer it takes. That is one of the things that set how fast an MCU can run."

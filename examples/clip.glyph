@@ -1,0 +1,25 @@
+title 決まった大きさで頭を切る
+V1   IN  GND  ±5V 1kHz
+R1   IN  OUT  1k
+D1   OUT GND
+D2   GND OUT
+
+@show
+  slider V1 200mV..10V
+  slider R1 100..100k
+  wave IN OUT together
+  at 1.25m
+  measure high OUT
+  measure low OUT
+  note "OUT が約 0.6 V を超えると D1 が、−0.6 V を下回ると D2 が電流を流し、それ以上は動きません。残りの電圧は R1 が受け持ちます。"
+  note "V1 が小さい間は、どちらのダイオードも働かず、波はそのまま通ります。小さな信号を傷つけずに、大きすぎる電圧だけを止めます。"
+  note "オペアンプの入力の保護に使います。ギターの音をわざと歪ませる回路も、これと同じです。ダイオードの先を GND ではなく電源につなぐと、0 V から電源までに収める回路になり、マイコンの端子の中にも入っています。"
+
+@style
+  lang ja
+
+@text en
+  title Cutting off the top at a fixed height
+  note "When OUT gets over about 0.6 V D1 carries a current, and under −0.6 V D2 does, so it goes no further. R1 takes the rest of the voltage."
+  note "While V1 is small neither diode does anything, and the wave gets through as it is. Small signals are left alone and only too high a voltage is stopped."
+  note "It guards the inputs of an op-amp, and the same circuit distorts the sound of a guitar on purpose. With one diode led to the supply instead of GND, it keeps a line between 0 V and the supply. The pins of an MCU have that inside."

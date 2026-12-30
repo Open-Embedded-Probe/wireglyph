@@ -60,6 +60,7 @@ function symbol(e: Placed["el"], of: Symbols, m: Moment, lies: boolean): string[
       const tip = `<path class="${si}" d="${inside ? "M0 27l-5 -9h10Z" : "M0 9l-5 -9h10Z"}"/>`; // the way a positive current goes
       return [path(lead, "M0 -30V-13M0 13V30"), round, ...wave, ...(e.wave ? [] : [path(s, of === "iec" ? "M-13 0H13" : "M0 -9V0")]), tip];
     }
+    case "PV": return [path(lead, "M0 -30V-3.5M0 3.5V30"), `<circle class="${s}" cy="0" r="13"/>`, path(s, "M-8 -3.5H8M-4.5 3.5H4.5M5 -21H12M8.5 -24.5V-17.5M-34 -13L-24 -6M-34 0L-24 7"), `<path class="${si}" d="M-17.5 -1.5l-7 -.8l3.7 -5.3zM-17.5 11.5l-7 -.8l3.7 -5.3z"/>`]; // light falls on a cell
     case "NTC": case "LDR": case "F": {
       const box = e.kind === "F" ? [path(lead, "M0 -30V30"), path(s, "M-7 -20H7V20H-7Z")] : [path(s, of === "iec" ? "M-9 -30H9V30H-9Z" : "M0 -30L9 -25L-9 -15L9 -5L-9 5L9 15L-9 25L0 30")];
       if (e.kind === "NTC") box.push(path(s, "M-14 24V17L14 -20"));
@@ -196,6 +197,7 @@ export function picture(doc: Doc, l: Layout, options: RenderOptions = {}, m: Mom
     return e.labels.map((t) => text(v === undefined ? t : t.cls === "v" ? { ...t, text: v } : t.after?.cls === "v" ? { ...t, after: { ...t.after, text: v } } : t));
   };
   return [
+    ...l.frames.map((f) => `<g class="frame${f.refs.every((r) => m.gone.has(r)) ? " gone" : ""}"><rect x="${n(f.x1)}" y="${n(f.y1)}" width="${n(f.x2 - f.x1)}" height="${n(f.y2 - f.y1)}" rx="6"/>${text(f.label)}</g>`),
     ...boxes.map((b) => b.back),
     ...m.flows,
     ...boxes.map((b) => b.front),
@@ -226,7 +228,7 @@ export function inWords(doc: Doc, l: Layout): string {
   return [...doc.elements.map((e) => {
     const p = l.elements.find((q) => q.el.ref === e.ref)!, v = p.labels.flatMap((t) => [t.cls === "id" ? "" : t.text, t.after?.text ?? ""]).filter(Boolean).join(" ");
     return `${e.ref}${v ? " " + v : ""}: ${e.nets.join(" - ")}`;
-  }), ...doc.pins.map((p) => `${p.part}.${p.name} (${p.kind}): ${p.net}`)].join("; ");
+  }), ...doc.pins.map((p) => `${p.part}.${p.name} (${p.kind}): ${p.net}`), ...doc.frames.map((f) => `${f.name}: ${f.refs.join(", ")}`)].join("; ");
 }
 export const frame = (doc: Doc, l: Layout, view: { x: number; y: number; w: number; h: number }, css: string, inner: string) =>
   `<svg xmlns="http://www.w3.org/2000/svg" width="${view.w}" height="${view.h}" viewBox="${view.x} ${view.y} ${view.w} ${view.h}" role="img" lang="${doc.lang}">\n<title>${esc(doc.title || "Circuit")}</title>\n<desc>${esc(inWords(doc, l))}</desc>\n`

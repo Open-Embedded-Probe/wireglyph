@@ -1,0 +1,33 @@
+title 決めた範囲に入っているかを知る
+power VDD 3.3
+R1   VDD  HI   10k
+R2   HI   LO   10k
+R3   LO   GND  10k
+V1   IN   GND  0V..3.3V 100Hz triangle "センサー"
+CMP1 OUT  HI   IN   3.3V open-drain
+CMP2 OUT  IN   LO   3.3V open-drain
+R4   VDD  OUT  10k
+part MCU  3.3V
+pin MCU.OK  OUT  input
+
+@drive
+  time 20m
+
+@show
+  slider R2 1k..47k
+  slider V1 0V..1.65V
+  wave IN OUT
+  at 2.5m
+  note "R1、R2、R3 が、上の境目 HI（2.2 V）と下の境目 LO（1.1 V）を作ります。CMP1 は IN が HI より高い時に、CMP2 は IN が LO より低い時に、OUT を Low に引きます。"
+  note "どちらも引いていない時、つまり IN が 2 つの境目の間にある時だけ、R4 が OUT を High にします。Low に引くだけの出力なので、2 つを 1 本の線にまとめられます。"
+  note "温度や電池の電圧が正しい範囲にあるかを、マイコンは端子 1 本で知ることができます。R2 を大きくすると、範囲が広がります。"
+
+@style
+  lang ja
+
+@text en
+  title Telling whether it is within a range
+  V1 "sensor"
+  note "R1, R2 and R3 make an upper threshold HI (2.2 V) and a lower one LO (1.1 V). CMP1 pulls OUT Low when IN is over HI, CMP2 when it is under LO."
+  note "Only when neither pulls, that is while IN lies between the two, does R4 hold OUT High. Outputs that only pull down can share one line."
+  note "So the MCU can tell with one pin whether a temperature or the voltage of a battery is as it should be. A larger R2 makes the range wider."

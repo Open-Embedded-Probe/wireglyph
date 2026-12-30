@@ -1,0 +1,34 @@
+title 交流から、2 倍の高さの直流を作る
+V1   IN  GND  ±5V 1kHz
+C1   IN  X    10u
+D1   GND X
+D2   X   OUT
+C2   OUT GND  10u
+R1   OUT GND  10k   "使う側"
+
+@drive
+  time 10m
+
+@show
+  slider R1 220..100k
+  slider C1 1u..100u
+  wave IN OUT together
+  wave X
+  zoom 7m..10m "落ち着いた後"
+  at 9.25m "落ち着いた後"
+  measure high OUT
+  measure swing OUT 8m..10m
+  note "IN が下がっている間に、C1 が D1 を通って約 4.4 V までたまります。IN が上がると、その電圧が上に足されて X は 9 V あまりになり、D2 を通って C2 へ移ります。"
+  note "整流するだけなら 4.4 V ほどですが、ここでは約 8.5 V になります。ダイオード 2 つ分を引いた、揺れの幅そのものです。"
+  note "2 倍になる代わりに、取り出せる電流は半分より少なくなります。R1 を小さくすると、OUT はすぐに下がります。"
+
+@style
+  lang ja
+
+@text en
+  title A direct voltage twice as high, from an alternating one
+  R1 "what uses it"
+  zoom "once settled"
+  note "While IN is down, C1 fills to about 4.4 V through D1. When IN goes up that comes on top: X gets to over 9 V, and through D2 it goes on to C2."
+  note "Just rectified it would be about 4.4 V. Here it is about 8.5 V: all the way from the bottom of the wave to its top, less two diodes."
+  note "For twice the voltage there is less than half the current. With a smaller R1, OUT soon goes down."

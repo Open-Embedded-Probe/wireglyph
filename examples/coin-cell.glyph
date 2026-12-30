@@ -1,6 +1,7 @@
 title コイン電池で無線を使う
 BAT1  CELL GND  3V          "CR2032"
 R1    CELL VB   30 assumed  "電池の内部抵抗"
+frame "コイン電池" BAT1 R1
 C1    VB   GND  100u
 SW1   VB   TX               "送信の間だけ"
 LOAD1 TX   GND  20mA 3V     "無線"
@@ -25,6 +26,7 @@ LOAD1 TX   GND  20mA 3V     "無線"
 
 @text en
   title A radio on a coin cell
+  frame "the coin cell"
   BAT1 "CR2032"
   R1 "inside the cell"
   SW1 "while it sends"

@@ -1,0 +1,35 @@
+title MIDI の信号を受ける
+power VDD 3.3
+power V5 5
+R1  V5  P  220
+R2  P   A  220
+PC1 A   K  RX GND 100%
+R3  K   OUT 220
+D1  K A
+R4  VDD RX 1k
+part KEY 5V
+part MCU 3.3V
+pin KEY.TX OUT open-drain
+pin MCU.RX RX input
+
+@drive
+  time 400u
+  KEY.TX uart 20u 31250 0x90
+
+@show
+  wave OUT RX PC1
+  at 30u
+  note "鍵盤とこちらの機器は、光だけでつながっています。電流が流れると PC1 の LED が光り、RX が Low になります。地面がつながらないので、音にうなりが混じりません。"
+  note "MIDI では、0 を電流あり、1 を電流なしで送ります。流れるのは約 5 mA で、220 Ω の抵抗 3 本で決まります。1 本ずつ別の場所にあるのは、どこで短絡しても壊れないようにするためです。"
+  note "速さは 31250 bps で、マイコンのシリアル通信の端子でそのまま読めます。ここで届いた 0x90 は、鍵盤を押したという知らせの始まりです。"
+  note "D1 は、ケーブルを逆につないだ時に LED を守ります。実物では、PC1 に 6N138 のような速いものを使います。遅いものでは波形がなまり、文字が化けます。"
+
+@style
+  lang ja
+
+@text en
+  title Receiving MIDI
+  note "The keyboard and this device are joined by light alone. While current flows, the LED in PC1 is lit and RX is Low. The grounds are not joined, so no hum gets into the sound."
+  note "In MIDI, 0 is sent as current and 1 as none. It is about 5 mA, set by three resistors of 220 Ω. They stand in different places so that nothing breaks wherever there is a short."
+  note "It runs at 31250 bps and can be read by an ordinary serial pin of an MCU. The 0x90 that arrives here is the beginning of the message that a key was pressed."
+  note "D1 guards the LED if the cable is wired the wrong way round. In a real one PC1 is a fast one such as a 6N138. With a slow one the edges are rounded off and the bytes come out wrong."

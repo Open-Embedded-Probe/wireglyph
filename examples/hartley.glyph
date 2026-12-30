@@ -1,0 +1,41 @@
+title ハートレー発振：途中から引き出したコイルで発振させる
+power VDD 5
+L1   T  S   10u
+L2   S  GND 3.3u
+C1   T  GND 1n
+R2   T  GND 4.7k "使う側"
+C2   T  G   100p
+R1   G  GND 47k
+J1   VDD G  S  -2V 5mA
+
+@drive
+  time 60u
+
+@show
+  slider C1 470p..2.2n
+  slider L2 1u..10u
+  slider R2 1k..22k
+  wave T S G
+  zoom 0..30u "育っていく所"
+  zoom 56u..60u "落ち着いた後"
+  at 58u "落ち着いた後"
+  measure swing T 56u..60u
+  note "L1 と L2 を合わせたものと C1 の間で、電気が行ったり来たりします。その速さは約 1.4 MHz です。L1 と L2 は、1 本のコイルを途中から引き出したものと考えられます。"
+  note "揺れは C2 を通って J1 のゲートに届きます。J1 はそれに合わせて VDD から引き出し口の S へ電流を足し、失われる分を補います。"
+  note "波が大きくなると、ゲートから少し電流が流れて C2 がたまり、G の平均がマイナスへ下がります。J1 は波の頂上でだけオンになるので、大きさが落ち着きます。R1 は、C2 にたまった分を少しずつ逃がします。"
+  note "L2 を小さくすると、S へ戻る揺れが減り、波が育つのに時間がかかります。コイルを 2 つに分ける代わりに、コンデンサーを 2 つに分けたものがコルピッツ発振です。"
+  note "R2 が電気を使う分より、J1 が足せる分が多い間だけ、波は育ちます。R2 を 1 kΩ まで下げると、発振しません。"
+
+@style
+  lang ja
+
+@text en
+  title Hartley oscillator: a coil with a tap keeps it swinging
+  R2 "what uses it"
+  zoom "as it grows"
+  zoom "once settled"
+  note "Charge goes to and fro between C1 and L1 and L2 together, about 1.4 million times a second. L1 and L2 can be thought of as one coil with a tap."
+  note "The swing gets to the gate of J1 through C2. In step with it, J1 adds current from VDD at the tap S, which makes up for what is lost."
+  note "As the wave grows a little current flows into the gate and charges C2, and the average of G goes below 0 V. J1 is then on only at the tops of the wave, which settles how large it gets. R1 slowly lets go of what is in C2."
+  note "With L2 smaller, less of the swing gets to S and the wave takes longer to grow. The Colpitts oscillator divides the capacitor in two instead of the coil."
+  note "The wave only grows while J1 can add more than R2 uses. With R2 down to 1 kΩ it does not swing at all."

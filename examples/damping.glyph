@@ -2,6 +2,7 @@ title 速い信号の揺れを抵抗で抑える
 R1     CLK  A     100   "ダンピング抵抗"
 L1     A    SCK   100n  "10 cm の配線"
 C1     SCK  GND   20p   assumed "配線と入力の容量"
+frame "10 cm の配線と、相手の入力" L1 C1
 part MCU    3.3V
 part FLASH  3.3V
 pin MCU.CLK    CLK  output 20
@@ -30,6 +31,7 @@ pin FLASH.CLK  SCK  input
 
 @text en
   title Calming the ringing of a fast signal with a resistor
+  frame "10 cm of wire and the input at its end"
   R1 "damping resistor"
   L1 "10 cm of wire"
   C1 "wire and input"

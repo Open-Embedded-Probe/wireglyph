@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="976" height="266" viewBox="-58 112 976 266" role="img" lang="ja">
+<title>ダイオードとコンデンサーを重ねて、4 倍の電圧を作る</title>
+<desc>V1 ±5 V 1 kHz: IN - GND; C1 10 µF: IN - A; D1: GND - A; D2: A - B; C2 10 µF: GND - B; D3: B - C; C3 10 µF: A - C; D4: C - OUT; C4 10 µF: B - OUT; R1 100 kΩ 使う側: OUT - GND</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.frame rect{stroke-width:1.4;stroke-dasharray:6 4}.frame text{font-weight:650}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env,.frame rect{stroke:#6a7280}.frame rect{fill:#f1f4f6}.frame .pin{fill:#1d222b}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env,.frame rect{stroke:#93a0b3}.frame rect{fill:#1b212d}.frame .pin{fill:#e4e8ef}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="-58" y="112" width="976" height="266"/>
+<g id="net-IN"><title>IN</title>
+  <path class="w" d="M0 180H70"/>
+  <path class="w" d="M0 180V195"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M0 255V270"/>
+  <path class="w" d="M200 255V270"/>
+  <path class="w" d="M570 255V270"/>
+  <path class="w" d="M770 255V270"/>
+</g>
+<g id="net-A"><title>A</title>
+  <path class="w" d="M130 180H270M880 180H890M260 180V140M260 140H890M890 140V180"/>
+  <path class="w" d="M200 180V195"/>
+</g>
+<g id="net-C"><title>C</title>
+  <path class="w" d="M330 180H450M400 320H450M400 180V320"/>
+</g>
+<g id="net-OUT"><title>OUT</title>
+  <path class="w" d="M510 180H640"/>
+  <path class="w" d="M570 180V195"/>
+</g>
+<g id="net-B"><title>B</title>
+  <path class="w" d="M700 180H820M510 320H590M710 180V320M710 320H590"/>
+  <path class="w" d="M770 180V195"/>
+</g>
+<path class="s" d="M-11 270H11M-7 275H7M-3 280H3"/>
+<path class="s" d="M189 270H211M193 275H207M197 280H203"/>
+<path class="s" d="M559 270H581M563 275H577M567 280H573"/>
+<path class="s" d="M759 270H781M763 275H777M767 280H773"/>
+<g id="C1"><title>C1</title>
+  <g transform="translate(100 180) rotate(-90)"><path class="w" d="M0 -30V-4M0 4V30"/><path class="s" d="M-14 -4H14M-14 4H14"/></g>
+  <text x="100" y="160" text-anchor="middle"><tspan class="id">C1</tspan><tspan class="v" dx="6">10 µF</tspan></text>
+</g>
+<g id="V1"><title>V1</title>
+  <g transform="translate(0 225)"><path class="w" d="M0 -30V-13M0 13V30"/><circle class="s" cy="0" r="13"/><path class="s" d="M-8 0C-8 -7 0 -7 0 0S8 7 8 0"/><path class="s" d="M5 -21H12M8.5 -24.5V-17.5"/></g>
+  <text class="id" x="20" y="221" text-anchor="start">V1</text>
+  <text class="v" x="20" y="240" text-anchor="start">±5 V 1 kHz</text>
+</g>
+<g id="C3"><title>C3</title>
+  <g transform="translate(300 180) rotate(-90)"><path class="w" d="M0 -30V-4M0 4V30"/><path class="s" d="M-14 -4H14M-14 4H14"/></g>
+  <text x="300" y="160" text-anchor="middle"><tspan class="id">C3</tspan><tspan class="v" dx="6">10 µF</tspan></text>
+</g>
+<g id="D1"><title>D1</title>
+  <g transform="translate(200 225) scale(1 -1)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-11 9H11"/><path class="w" d="M0 -9V9"/></g>
+  <text class="id" x="220" y="230" text-anchor="start">D1</text>
+</g>
+<g id="D4"><title>D4</title>
+  <g transform="translate(480 180) rotate(-90)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-11 9H11"/><path class="w" d="M0 -9V9"/></g>
+  <text class="id" x="480" y="160" text-anchor="middle">D4</text>
+</g>
+<g id="C4"><title>C4</title>
+  <g transform="translate(670 180) rotate(-90) scale(1 -1)"><path class="w" d="M0 -30V-4M0 4V30"/><path class="s" d="M-14 -4H14M-14 4H14"/></g>
+  <text x="670" y="160" text-anchor="middle"><tspan class="id">C4</tspan><tspan class="v" dx="6">10 µF</tspan></text>
+</g>
+<g id="R1"><title>R1</title>
+  <g transform="translate(570 225)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="590" y="221" text-anchor="start">R1</text>
+  <text class="v" x="590" y="240" text-anchor="start">100 kΩ</text>
+  <text class="n" x="590" y="259" text-anchor="start">使う側</text>
+</g>
+<g id="D2"><title>D2</title>
+  <g transform="translate(850 180) rotate(-90) scale(1 -1)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-11 9H11"/><path class="w" d="M0 -9V9"/></g>
+  <text class="id" x="850" y="160" text-anchor="middle">D2</text>
+</g>
+<g id="C2"><title>C2</title>
+  <g transform="translate(770 225) scale(1 -1)"><path class="w" d="M0 -30V-4M0 4V30"/><path class="s" d="M-14 -4H14M-14 4H14"/></g>
+  <text class="id" x="794" y="221" text-anchor="start">C2</text>
+  <text class="v" x="794" y="240" text-anchor="start">10 µF</text>
+</g>
+<g id="D3"><title>D3</title>
+  <g transform="translate(480 320) rotate(-90) scale(1 -1)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-11 9H11"/><path class="w" d="M0 -9V9"/></g>
+  <text class="id" x="480" y="300" text-anchor="middle">D3</text>
+</g>
+<circle class="dot" cx="200" cy="180" r="3.6"/>
+<circle class="dot" cx="400" cy="180" r="3.6"/>
+<circle class="dot" cx="570" cy="180" r="3.6"/>
+<circle class="dot" cx="770" cy="180" r="3.6"/>
+<circle class="dot" cx="710" cy="180" r="3.6"/>
+<circle class="dot" cx="260" cy="180" r="3.6"/>
+<text class="net" x="35" y="171" text-anchor="middle">IN</text>
+<text class="net" x="165" y="171" text-anchor="middle">A</text>
+<text class="net" x="365" y="171" text-anchor="middle">C</text>
+<text class="net" x="605" y="171" text-anchor="middle">OUT</text>
+<text class="net" x="550" y="311" text-anchor="middle">B</text>
+</svg>

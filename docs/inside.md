@@ -26,6 +26,7 @@ text ─ parse ─→ Doc ─ layout ─→ Layout ─ render ─→ SVG (the ci
 | [src/theme.ts](../src/theme.ts) | Colours and line widths |
 | [src/sim.ts](../src/sim.ts) | Works out the voltages and currents |
 | [src/logic.ts](../src/logic.ts) | What goes on inside the logic ICs and drivers, and how a current monitor reads |
+| [src/response.ts](../src/response.ts) | Works out for each frequency how small waves get through, and makes that the graph of `response` |
 | [src/measure.ts](../src/measure.ts) | Takes from those the values of `measure`, what the inputs read, and where a maximum rating is exceeded |
 | [src/moving.ts](../src/moving.ts) | Draws the waves, and what lies over the circuit at a moment: currents, values, on and off |
 | [src/page.ts](../src/page.ts), [src/player.ts](../src/player.ts) | The page in one file, and the program that runs in it |
@@ -49,6 +50,7 @@ Nothing else is needed to run it. A page holds `player.ts` and all it uses, made
 6. **Rows on top of each other.** Each row has its size worked out, and is then moved up as far as it goes without touching what is already there.
 7. **Nothing over anything else.** Once all is in place, a name that a line down goes through is moved to where there is room on its own line (`slideNames`). Where a line down or the box of a part still lies over something, it is joined by name as in 4. None of this is done to a drawing that `@layout` shifts something in: there the author has the say.
 8. **Lines in place of names.** What 4 took apart is joined again by lines in the finished drawing (`join` in [join.ts](../src/join.ts)). It looks for the best way on a grid: short, with few corners, across three lines at the most, and never over a symbol, a word or a box, nor along another line. The circle at the end and all names of the net but one go, and that one is moved if it is in the way. The net is in `Layout.joined` then, no longer in `aka`, and its currents go along the lines as they are drawn (`spread` in `moving.ts`). A net in more than six pieces, or without such a way, keeps its names. Where a part is in more than one box after that, other ends are tried apart: with a line to them it may be in one box (`easeOf` says which drawing is the easier to follow).
+9. **Frames.** What `frame` goes round is found once all is in place: the rectangle that holds its symbols and words (`framed`). It does not change where anything is. With another element among them there is no frame, but a warning.
 
 **Chips.** To the rows, an op-amp, a gate, a regulator or an optocoupler is an element of two ends: the input that a signal comes to, and the output. [blocks.ts](../src/blocks.ts) chooses that input and says what becomes of each other end (`Side`): it loops round to the output, goes to a supply, has what leads back from the output drawn around the chip, or carries the name of its net. `chipOf` in `layout.ts` then draws all of that as one piece. Where a chip cannot be drawn like that, it stands on its own with names at all its ends.
 
@@ -83,9 +85,10 @@ Coordinates are multiples of 10 px. With `live`, room is kept for the values and
 - Outputs made of bipolar transistors, as those of an `L298`, have in `bare` of `power` what is left over the one to the supply and the one to ground. Where a plain output is among those for large currents, its name goes in `plain`.
 - A linear regulator goes by its name to what is known of it, in [value.ts](../src/value.ts) (`REGULATORS`): how much higher its input has to be, how much it can give, and what it takes for itself. The last one is in `Run.i` as `REF/G`, and all that goes into its input as `REF/I`.
 - Sources that give a sine wave are taken as they are at the time a step ends (`now` in `solve`). A step is at most a sixtieth of the time a wave takes to go round, as the waves are drawn with straight lines between the steps.
-- The output of an op-amp, a comparator or a gate is an unknown of its own, `REF/out`. Its speed goes by the difference of the inputs, and it stops at either end of its range (`zones`). A balance that the least push would upset, as in an oscillator, does not count as a state to begin from (`holdsStill`): such a circuit begins with its capacitors empty.
+- The output of an op-amp, a comparator or a gate is an unknown of its own, `REF/out`. Its speed goes by the difference of the inputs, and it stops at either end of its range (`zones`). A balance that the least push would upset, as in an oscillator, does not count as a state to begin from (`holdsStill`): such a circuit begins with its capacitors empty. Where it is in balance even so, its capacitors and coils are moved a little at the start (`calm`, `MODEL.noiseVolts`, `MODEL.noiseAmps`). While the wave is small the steps are finer, so that the error of the calculation does not wear it away.
 - For a transformer, the current in its second coil is an unknown too (`REF/turns`), and the ratio of the two voltages is an equation. A coil of the given inductance lies beside the first one. The steps are as fine as the side with the lower voltage needs. A common-mode choke is worked out as a transformer of 1:1, with a coil in each of the two lines.
 - A motor is solved as one branch: the coil of its winding, the resistance of the winding, and a capacitor with a resistor beside it that stand for its turning (`back`). That capacitor comes to several mF. Between nets of its own, what leaks would be lost beside it in the sums as soon as a transistor lets the motor go.
+- For the graph of `response` the equations are made straight lines at the state the circuit begins from. Capacitors and coils become complex resistances that go with the frequency, and all is solved once for each frequency (`respond` in [response.ts](../src/response.ts)). The straight lines are those of the last step of Newton's method, so no part has to be described twice.
 - A circuit without `@drive` is solved only once. If it has a slider, its range is solved point by point for the curve (`sweep`).
 
 The numbers the models use are together in `MODEL`. If you change them, change “What the calculation assumes” in the README too. The assumptions at the foot of a page (`assumedOf`) come from the same numbers.
@@ -105,7 +108,7 @@ npm run compare     # compares the arithmetic with ngspice
 - **The arithmetic**, against circuits whose answer is known from a formula.
 - **The READMEs.** Every line in their tables is understood without a warning, and every example is listed.
 
-`npm run compare` works the examples out with ngspice too and tells how far apart the two are. It needs [ngspice](https://ngspice.sourceforge.io/), so it is not one of the tests. Examples can be picked: `npm run compare -- rc buck`.
+`npm run compare` works the examples out with ngspice too and tells how far apart the two are. It needs [ngspice](https://ngspice.sourceforge.io/), so it is not one of the tests. Examples can be picked: `npm run compare -- rc buck`. Examples in which nothing changes with time are left as they are for 1 ms.
 
 Most differences are a few percent at the most. These are large, for reasons that are known:
 
@@ -113,9 +116,17 @@ Most differences are a few percent at the most. These are large, for reasons tha
 |---|---|
 | `motor, most` | The threshold is raised to 3.2 V, so a gate at 3.3 V is only just above it. A MOSFET of WireGlyph starts a little before its threshold and carries that much more |
 | `blink-two` | The LEDs leak a tiny bit differently, which moves the first turn by about 5 ms. The period of the blinking is the same |
-| `clock` | ngspice stays at the point of balance, which the smallest push would make it leave, and never begins to swing. Where it does (`clock, least`), the timing drifts over some 450 swings |
+| `clock`, `hartley`, `ring`, `wave-shift`, `wave-sine`, `wave-triangle` | When the wave begins to grow, and the slightest difference of its period over tens of rounds, all count as a difference. How far it swings agrees within 1 % |
+| `colpitts`, `joule-thief` | The time shifts here too. For `colpitts` less is looked at than the 0.5 ms that the voltage of the base takes to settle, so how it begins still tells by about 10 % in how far it swings |
+| `amp-source` | Its gate is just over the threshold, and what flows from a little under that on makes some 7 % of difference in how much it amplifies |
+| `peak-hold` | What it has kept goes away through the tiny leakage of a diode alone |
+| `latch` | Until the first press nothing decides which of `Q` and `N` is High. In WireGlyph `Q` begins Low |
+| `cmos-nand` | Nothing decides the voltage of `X`, between two MOSFETs, while both are off |
+| `photodiode, least` | It is all but dark, and the output is 1.8 mV against 1.1 mV. What the output of an op-amp does right at 0 V differs a little |
+| `adc-sigma, least` | The 100 pF added to get ngspice through are at the source V2 too, and only the current at the moments its clock changes differs |
 | `timer-blink, least` | It goes round some 80 times a second. The timing of the two drifts apart a little, and between High and Low that counts as all |
 | `boost-ic` | With its values as written ngspice finds no way on where the current of the coil is cut off. With its sliders at either end the two agree |
+| `boost, most`, `bootstrap, most`, `buck-boost, least`, `sepic, most` | The same: ngspice gets no further. With their other values the two are within 2 % |
 | `bypass, no C1` | The coil of the wiring and the capacitance inside the part swing more than 100 times. The size of the swings is the same, their timing drifts a little |
 | `rectifier` | Just after it is switched on, the current of the regulator drops at once when the capacitor after it is full. The times of that differ a little |
 | `relay-hold` | While the stop button is pressed, nothing decides the voltage of `RUN`, which has only open contacts around it |
@@ -126,10 +137,12 @@ Most differences are a few percent at the most. These are large, for reasons tha
 ## Adding an example
 
 1. Write `examples/NAME.glyph`, its texts in Japanese and their English translations under `@text en`.
-2. Add the name to `GROUPS` in [tools/gallery.ts](../tools/gallery.ts).
-3. Add a line to the table in both READMEs.
-4. Run `npm run examples` and look at the page in a browser.
+2. Add a line to `GROUPS` in [tools/catalog.ts](../tools/catalog.ts): its name, how hard it is (1 to 5, by `LEVELS`) and its tags. Tags that its parts tell, such as LEDs or transistors, come by themselves and are left out.
+3. Run `node build/tools/list.js`, which puts it into the tables of both READMEs.
+4. Run `npm run examples`, which makes its pictures, its page and the page of all examples, and look at them in a browser.
 5. Run `npm test` and `npm run compare -- NAME`.
+
+The search on the page of all examples is in [tools/search.ts](../tools/search.ts). It looks through titles, tags, categories and names of parts, and through the notes only where none of those fits. It makes no difference between hiragana and katakana, wide and narrow letters, or with and without a long mark at the end.
 
 A good example shows one thing only. What it is about is happening at the moment first shown, and moving a slider tells why a value is what it is. Its notes give reasons and what changes with other values, not what the picture says already.
 

@@ -1,0 +1,29 @@
+title 変わった瞬間だけ、短い信号を作る
+part MCU 3.3V
+pin MCU.OUT SIG output
+R1   SIG D   10k
+C1   D   GND 1n
+NOT1 N   D   3.3V schmitt
+AND1 UP  SIG N 3.3V
+port UP
+
+@drive
+  time 200u
+  MCU.OUT on 20u..120u
+
+@show
+  slider R1 1k..47k
+  wave SIG D N UP
+  at 25u
+  note "SIG が High になった瞬間、C1 はまだ空なので、NOT1 の出力 N は High のままです。両方が High の間だけ、AND1 の出力 UP が High になります。C1 が充電されると N が Low になり、UP は終わります。"
+  note "SIG が Low に戻る時は、AND1 の入力がすぐ Low になるので、何も出ません。上がる瞬間だけを取り出せます。"
+  note "信号の長さは、R1 × C1 のおよそ 0.9 倍、ここでは約 9 µs です。長く押されるボタンから 1 回だけの合図を作る時や、リセットの信号を作る時に使います。"
+
+@style
+  lang ja
+
+@text en
+  title A short pulse at the moment something changes
+  note "At the moment SIG goes High, C1 is still empty and N, the output of NOT1, is still High. While both are High, so is UP, the output of AND1. Once C1 has charged N goes Low, and UP ends."
+  note "When SIG goes back to Low, an input of AND1 is Low at once, so nothing comes out. Only the way up counts."
+  note "The pulse lasts about 0.9 times R1 × C1, here some 9 µs. It is used to make a single signal from a button that is held, or a reset."

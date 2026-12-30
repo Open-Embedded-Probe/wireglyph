@@ -1,0 +1,29 @@
+title 微分：変わる速さを電圧にする
+V1   IN  GND  ±1V 1kHz triangle
+R1   IN  X    1k
+C1   X   N    10n
+R2   OUT N    47k
+OP1  OUT GND  N   ±5V
+
+@drive
+  time 3m
+
+@show
+  slider V1 200Hz..2kHz
+  slider R2 10k..100k
+  slider R1 10..10k
+  wave IN OUT
+  at 1.4m
+  measure swing OUT
+  note "C1 に流れる電流は、IN の電圧ではなく、変わる速さで決まります。その電流が R2 を通るので、OUT は −(R2 × C1) × (IN の変わる速さ) です。三角波の坂はどこも同じ傾きなので、OUT は矩形波になります。"
+  note "V1 の周波数を上げると、同じ高さでも坂が急になり、OUT が大きくなります。動かない電圧は、いくら高くても出てきません。"
+  note "細かいノイズは小さくても速く変わるので、そのままでは大きく出ます。R1 が速い成分を抑え、OP1 が揺れ続けるのも防ぎます。R1 を 10 Ω にすると、角ごとに OUT が大きく揺れます。"
+
+@style
+  lang ja
+
+@text en
+  title Differentiator: how fast it changes, as a voltage
+  note "The current in C1 depends not on the voltage of IN but on how fast it changes. It goes on through R2, so OUT is −(R2 × C1) × (how fast IN changes). The slopes of a triangle are the same everywhere, so OUT is a square wave."
+  note "At a higher frequency of V1 the slopes are steeper though the height is the same, and OUT becomes larger. A voltage that does not move does not come out, however high it is."
+  note "Fine noise is small but changes fast, and would come out large. R1 holds back what is fast, and keeps OP1 from ringing. With R1 at 10 Ω, OUT swings widely at each corner."

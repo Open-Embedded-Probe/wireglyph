@@ -1,0 +1,35 @@
+title ソース接地：MOSFET 1 つで電圧を増幅する
+power VCC 12
+V1   IN  GND  ±20mV 1kHz
+C1   IN  G    100n
+R1   VCC G    1M
+R2   G   GND  270k
+R3   VCC D    2.2k
+R4   S   GND  330
+C2   S   GND  100u
+M1   D   G    S    2V 2
+C3   D   OUT  1u
+R5   OUT GND  100k  "次の回路"
+
+@show
+  slider V1 2mV..100mV
+  slider R3 470..3.3k
+  toggle C2
+  wave IN D OUT
+  response V1 OUT 1Hz..100kHz
+  at 1.25m
+  measure swing IN
+  measure swing OUT
+  note "MOSFET も、しきい値を少し超えた所では、ゲートの電圧で電流を加減できます。R1 と R2 がゲートをその高さに置き、R4 が、部品ごとのしきい値の違いをならします。"
+  note "ゲートには電流が流れないので、R1 と R2 をとても大きくできます。信号源からほとんど電流を取らないのが、トランジスターとの違いです。"
+  note "V1 を大きくすると、上と下で波の形が変わります。電流が、ゲートの電圧の 2 乗で増えるからです。"
+
+@style
+  lang ja
+
+@text en
+  title Common source: amplifying a voltage with one MOSFET
+  R5 "the next circuit"
+  note "A little over its threshold a MOSFET, too, carries more or less current by the voltage of its gate. R1 and R2 put the gate at that height, and R4 evens out that no two have the same threshold."
+  note "No current goes into the gate, so R1 and R2 may be very large. Unlike a bipolar transistor it draws hardly any current from the source of the signal."
+  note "With V1 larger the wave is not the same at the top and at the bottom any more, for the current grows with the square of the gate's voltage."

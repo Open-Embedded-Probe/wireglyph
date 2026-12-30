@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="846" height="468" viewBox="-198 0 846 468" role="img" lang="ja">
+<title>ダイオードだけで作る OR と AND</title>
+<desc>D1: A - ANY; D2: B - ANY; R1 10 kΩ: ANY - GND; D3: ALL - A; D4: ALL - B; R2 10 kΩ: VDD - ALL; MCU.D1 (output): A; MCU.D2 (output): B</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.frame rect{stroke-width:1.4;stroke-dasharray:6 4}.frame text{font-weight:650}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env,.frame rect{stroke:#6a7280}.frame rect{fill:#f1f4f6}.frame .pin{fill:#1d222b}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env,.frame rect{stroke:#93a0b3}.frame rect{fill:#1b212d}.frame .pin{fill:#e4e8ef}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="-198" y="0" width="846" height="468"/>
+<linearGradient id="MCU-fill" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="MCU-line" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M-170 110H-8A8 8 0 0 1 0 118V242A8 8 0 0 1 -8 250H-170" fill="url(#MCU-fill)" stroke="url(#MCU-line)" stroke-width="1.5"/>
+<linearGradient id="MCU-2-fill" gradientUnits="userSpaceOnUse" x1="600" y1="0" x2="510" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="MCU-2-line" gradientUnits="userSpaceOnUse" x1="600" y1="0" x2="510" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M600 300H438A8 8 0 0 0 430 308V432A8 8 0 0 0 438 440H600" fill="url(#MCU-2-fill)" stroke="url(#MCU-2-line)" stroke-width="1.5"/>
+<g id="MCU"><title>MCU</title>
+  <g id="MCU.D1"><title>MCU.D1</title>
+  <path class="w" d="M0 180H-58"/>
+  <path class="s" d="M-84 165V195L-58 180Z"/>
+  <path class="a" d="M-84 180H-136"/>
+</g>
+  <text x="-14" y="135" text-anchor="end"><tspan class="id">MCU</tspan><tspan class="v" dx="6">5 V</tspan></text>
+  <text class="pin" x="-10" y="171" text-anchor="end">D1</text>
+</g>
+<g id="MCU-2"><title>MCU</title>
+  <g id="MCU.D2"><title>MCU.D2</title>
+  <path class="w" d="M430 370H488"/>
+  <path class="s" d="M514 355V385L488 370Z"/>
+  <path class="a" d="M514 370H566"/>
+</g>
+  <text x="444" y="325" text-anchor="start"><tspan class="id">MCU</tspan><tspan class="v" dx="6">5 V</tspan></text>
+  <text class="pin" x="440" y="361" text-anchor="start">D2</text>
+</g>
+<g id="net-A"><title>A</title>
+  <path class="w" d="M0 180H50M610 180H620M40 180V210M40 210H290M290 210V140M290 140H620M620 140V180"/>
+</g>
+<g id="net-VDD"><title>VDD</title>
+  <path class="w" d="M170 50V85"/>
+</g>
+<g id="net-ALL"><title>ALL</title>
+  <path class="w" d="M110 180H220"/>
+  <path class="w" d="M170 145V180"/>
+</g>
+<g id="net-B"><title>B</title>
+  <path class="w" d="M280 180H380M330 370H430M330 180V370"/>
+</g>
+<g id="net-ANY"><title>ANY</title>
+  <path class="w" d="M440 180H550"/>
+  <path class="w" d="M500 180V195"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M500 255V270"/>
+</g>
+<path class="s" d="M158 50H182"/>
+<text x="170" y="40" text-anchor="middle"><tspan class="id">VDD</tspan><tspan class="v" dx="6">5 V</tspan></text>
+<path class="s" d="M489 270H511M493 275H507M497 280H503"/>
+<g id="D3"><title>D3</title>
+  <g transform="translate(80 180) rotate(-90) scale(1 -1)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-11 9H11"/><path class="w" d="M0 -9V9"/></g>
+  <text class="id" x="80" y="160" text-anchor="middle">D3</text>
+</g>
+<g id="D4"><title>D4</title>
+  <g transform="translate(250 180) rotate(-90)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-11 9H11"/><path class="w" d="M0 -9V9"/></g>
+  <text class="id" x="250" y="160" text-anchor="middle">D4</text>
+</g>
+<g id="R2"><title>R2</title>
+  <g transform="translate(170 115)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="190" y="111" text-anchor="start">R2</text>
+  <text class="v" x="190" y="130" text-anchor="start">10 kΩ</text>
+</g>
+<g id="D2"><title>D2</title>
+  <g transform="translate(410 180) rotate(-90)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-11 9H11"/><path class="w" d="M0 -9V9"/></g>
+  <text class="id" x="410" y="160" text-anchor="middle">D2</text>
+</g>
+<g id="D1"><title>D1</title>
+  <g transform="translate(580 180) rotate(-90) scale(1 -1)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-11 9H11"/><path class="w" d="M0 -9V9"/></g>
+  <text class="id" x="580" y="160" text-anchor="middle">D1</text>
+</g>
+<g id="R1"><title>R1</title>
+  <g transform="translate(500 225)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="520" y="221" text-anchor="start">R1</text>
+  <text class="v" x="520" y="240" text-anchor="start">10 kΩ</text>
+</g>
+<circle class="dot" cx="170" cy="180" r="3.6"/>
+<circle class="dot" cx="330" cy="180" r="3.6"/>
+<circle class="dot" cx="500" cy="180" r="3.6"/>
+<circle class="dot" cx="40" cy="180" r="3.6"/>
+<text class="net" x="25" y="171" text-anchor="middle">A</text>
+<text class="net" x="140" y="171" text-anchor="middle">ALL</text>
+<text class="net" x="305" y="171" text-anchor="middle">B</text>
+<text class="net" x="470" y="171" text-anchor="middle">ANY</text>
+</svg>

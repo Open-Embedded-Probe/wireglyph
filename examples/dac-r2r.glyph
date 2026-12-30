@@ -1,0 +1,37 @@
+title 抵抗だけの DA 変換（R-2R ラダー）
+R1   N0  GND  20k
+R2   D0  N0   20k
+R3   N0  N1   10k
+R4   D1  N1   20k
+R5   N1  N2   10k
+R6   D2  N2   20k
+R7   N2  OUT  10k
+R8   D3  OUT  20k
+part MCU 3.3V
+pin MCU.D0 D0 output
+pin MCU.D1 D1 output
+pin MCU.D2 D2 output
+pin MCU.D3 D3 output
+
+@drive
+  time 16m
+  MCU.D0 on 1m..2m every 2m times 8
+  MCU.D1 on 2m..4m every 4m times 4
+  MCU.D2 on 4m..8m every 8m times 2
+  MCU.D3 on 8m..16m
+
+@show
+  wave D0 D3 OUT
+  at 10.5m
+  note "端子 4 本の High と Low の組み合わせで、OUT に 16 段の電圧を作ります。D3 が電源の 1/2、D2 が 1/4、D1 が 1/8、D0 が 1/16 を受け持ち、High のものだけが足されます。"
+  note "10 kΩ と 20 kΩ の 2 種類しか使いません。どの継ぎ目から左を見ても、合わせて 20 kΩ に見えるので、1 つ進むたびに電圧がちょうど半分になります。"
+  note "OUT の先に抵抗の小さいものをつなぐと、電圧が下がります。ボルテージフォロワーを間に入れてください。抵抗のばらつきがそのまま段の不ぞろいになるので、8 ビットを超えるなら専用の IC を使います。"
+
+@style
+  lang ja
+
+@text en
+  title A D/A converter of resistors alone, the R-2R ladder
+  note "Four pins, High or Low, make 16 steps of voltage at OUT. D3 is worth 1/2 of the supply, D2 1/4, D1 1/8 and D0 1/16, and those that are High are added up."
+  note "It takes only two values, 10 kΩ and 20 kΩ. Seen from any joint, all that is to its left comes to 20 kΩ, so that the voltage is halved exactly at each step."
+  note "Anything of low resistance on OUT pulls the voltage down: put a voltage follower in between. Any error of the resistors shows in the steps, so for more than 8 bits an IC is the better choice."

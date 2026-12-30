@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="513" height="338" viewBox="-58 60 513 338" role="img" lang="ja">
+<title>エミッターフォロワー：電圧はそのまま、電流だけを増やす</title>
+<desc>V1 2.5 V ±1 V 1 kHz: IN - GND; R1 1 kΩ 信号源の抵抗: IN - B; Q1 hFE 200: VCC - B - OUT; R2 470 Ω 使う側: OUT - GND; 信号源: V1, R1</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.frame rect{stroke-width:1.4;stroke-dasharray:6 4}.frame text{font-weight:650}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env,.frame rect{stroke:#6a7280}.frame rect{fill:#f1f4f6}.frame .pin{fill:#1d222b}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env,.frame rect{stroke:#93a0b3}.frame rect{fill:#1b212d}.frame .pin{fill:#e4e8ef}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="-58" y="60" width="513" height="338"/>
+<g class="frame"><rect x="-24" y="138" width="271.5" height="154" rx="6"/><text class="pin" x="112" y="308" text-anchor="middle">信号源</text></g>
+<g id="net-IN"><title>IN</title>
+  <path class="w" d="M0 180H170"/>
+  <path class="w" d="M0 180V195"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M0 255V270"/>
+  <path class="w" d="M350 345V360"/>
+</g>
+<g id="net-VCC"><title>VCC</title>
+  <path class="w" d="M350 110V150"/>
+</g>
+<g id="net-OUT"><title>OUT</title>
+  <path class="w" d="M350 210V270"/>
+  <path class="w" d="M350 270V285"/>
+</g>
+<g id="net-B"><title>B</title>
+  <path class="w" d="M230 180H320"/>
+</g>
+<path class="s" d="M-11 270H11M-7 275H7M-3 280H3"/>
+<path class="s" d="M338 110H362"/>
+<text x="350" y="100" text-anchor="middle"><tspan class="id">VCC</tspan><tspan class="v" dx="6">5 V</tspan></text>
+<path class="s" d="M339 360H361M343 365H357M347 370H353"/>
+<g id="R1"><title>R1</title>
+  <g transform="translate(200 180) rotate(-90)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text x="200" y="160" text-anchor="middle"><tspan class="id">R1</tspan><tspan class="v" dx="6">1 kΩ</tspan></text>
+  <text class="n" x="200" y="210" text-anchor="middle">信号源の抵抗</text>
+</g>
+<g id="V1"><title>V1</title>
+  <g transform="translate(0 225)"><path class="w" d="M0 -30V-13M0 13V30"/><circle class="s" cy="0" r="13"/><path class="s" d="M-8 0C-8 -7 0 -7 0 0S8 7 8 0"/><path class="s" d="M5 -21H12M8.5 -24.5V-17.5"/></g>
+  <text class="id" x="20" y="221" text-anchor="start">V1</text>
+  <text class="v" x="20" y="240" text-anchor="start">2.5 V ±1 V 1 kHz</text>
+</g>
+<g id="Q1"><title>Q1</title>
+  <g transform="translate(350 180)"><path class="w" d="M-30 0H-12"/><path class="s" d="M-12 -14V14M-12 -7L0 -18V-30M-12 7L0 18V30"/><path class="si" d="M-.5 17.5L-9.1 15L-3.7 9.2Z"/></g>
+  <text class="id" x="366" y="176" text-anchor="start">Q1</text>
+  <text class="v" x="366" y="195" text-anchor="start">hFE 200</text>
+</g>
+<g id="R2"><title>R2</title>
+  <g transform="translate(350 315)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="370" y="311" text-anchor="start">R2</text>
+  <text class="v" x="370" y="330" text-anchor="start">470 Ω</text>
+  <text class="n" x="370" y="349" text-anchor="start">使う側</text>
+</g>
+<text class="net" x="85" y="171" text-anchor="middle">IN</text>
+<text class="net" x="362" y="275" text-anchor="start">OUT</text>
+<text class="net" x="275" y="171" text-anchor="middle">B</text>
+</svg>

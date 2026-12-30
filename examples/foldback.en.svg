@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="915" viewBox="0 0 1160 915" role="img" lang="en">
+<title>Holding the current back even more once it is shorted</title>
+<desc>R1 470 Ω: VIN - B; D1 Vz 6.3 V: GND - B; Q1 hFE 100 max 20 W: VIN - B - E; R2 2.2 Ω: E - OUT; R3 220 Ω: E - X; R4 1 kΩ: X - GND; Q2 hFE 100: B - X - OUT; R5 47 Ω what uses it: OUT - GND</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.frame rect{stroke-width:1.4;stroke-dasharray:6 4}.frame text{font-weight:650}.flow,.grid,.trace,.ghost,.dig,.now{fill:none;stroke-linejoin:round}.flow{stroke-width:4.5;stroke-linecap:round;opacity:.55}.amp,.state,.lane{font-size:13px;font-weight:650}.gate.on{stroke-width:3.4}.burst{fill-opacity:.3;stroke-width:2;stroke-linejoin:round}.warn{font-weight:650}.off{opacity:.38}.gone{opacity:.22}.tick{font-size:12px}.said{paint-order:stroke;stroke-width:4;stroke-linejoin:round}.band{opacity:.13}.trace{stroke-width:2.4}.two{stroke-dasharray:9 4}.three{stroke-dasharray:2 3.5}.four{stroke-dasharray:11 3 2 3}.key{font-size:13px;font-weight:600}.ghost{stroke-width:1.4;stroke-dasharray:5 4}.dig{stroke-width:2.2}.lamp{stroke-width:1.5}.span{opacity:.1}.tab{opacity:.18}.named{font-size:12.5px;font-weight:650}.whole,.seen{fill-opacity:.16;stroke-width:1.2}.whole{fill:none}.now{stroke-width:1.4}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env,.frame rect{stroke:#6a7280}.frame rect{fill:#f1f4f6}.frame .pin{fill:#1d222b}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}.flow,.now{stroke:#b45309}.head,.amp,.nowdot{fill:#b45309}.bad,.warn{fill:#c81e1e}.burst{fill:#c81e1e;stroke:#c81e1e}.said{stroke:#fbfbfc}.gate,.dig,.lamp{stroke:#4f46e5}.state,.lane.g{fill:#4f46e5}.lane.t{fill:#0f766e}.trace{stroke:#0f766e}.two,.four{stroke:#4f46e5}.three{stroke:#1d222b}.key{fill:#1d222b}.span,.tab,.named,.seen{fill:#0f766e}.seen{stroke:#0f766e}.whole{stroke:#dce0e6}.ghost{stroke:#6a7280}.grid{stroke:#dce0e6}.band,.tick{fill:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env,.frame rect{stroke:#93a0b3}.frame rect{fill:#1b212d}.frame .pin{fill:#e4e8ef}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}.flow,.now{stroke:#fbbf24}.head,.amp,.nowdot{fill:#fbbf24}.bad,.warn{fill:#f87171}.burst{fill:#f87171;stroke:#f87171}.said{stroke:#12161f}.gate,.dig,.lamp{stroke:#a5b4fc}.state,.lane.g{fill:#a5b4fc}.lane.t{fill:#5eead4}.trace{stroke:#5eead4}.two,.four{stroke:#a5b4fc}.three{stroke:#e4e8ef}.key{fill:#e4e8ef}.span,.tab,.named,.seen{fill:#5eead4}.seen{stroke:#5eead4}.whole{stroke:#2c3442}.ghost{stroke:#93a0b3}.grid{stroke:#2c3442}.band,.tick{fill:#93a0b3}}</style>
+<rect class="bg" x="0" y="0" width="1160" height="915"/>
+<g transform="translate(107 70)">
+<path class="flow" d="M120 180H180"/>
+<path class="flow" d="M0 180V270"/>
+<path class="flow" d="M280 180H340"/>
+<path class="flow" d="M550 -20V110"/>
+<path class="flow" d="M730 110V270"/>
+<path class="flow" d="M440 180V270"/>
+<path class="flow" d="M910 300H928"/>
+<path class="flow" d="M940 230V282L928 293V307L940 318V390"/>
+<path class="flow" d="M830 110V300"/>
+<path class="flow" d="M830 300H910"/>
+<path class="flow" d="M0 195V180"/>
+<path class="flow" d="M120 180H110"/>
+<path class="flow" d="M110 180H0"/>
+<path class="flow" d="M280 180H270"/>
+<path class="flow" d="M940 330V390"/>
+<path class="flow" d="M940 390H270"/>
+<path class="flow" d="M270 390V180"/>
+<path class="flow" d="M270 180H180"/>
+<path class="flow" d="M340 180H440"/>
+<path class="flow" d="M550 110H730"/>
+<path class="flow" d="M730 110H830"/>
+<path class="head" d="M114 187L114 173L103 180Z"/>
+<path class="head" d="M7 254L-7 254L0 265Z"/>
+<path class="head" d="M346 173L346 187L357 180Z"/>
+<path class="head" d="M557 -6L543 -6L550 5Z"/>
+<path class="head" d="M737 254L723 254L730 265Z"/>
+<path class="head" d="M447 254L433 254L440 265Z"/>
+<path class="head" d="M947 374L933 374L940 385Z"/>
+<g id="net-OUT"><title>OUT</title>
+  <path class="w" d="M0 180H120M550 210V330M110 180V240M110 240H410M410 240V330M410 330H550"/>
+  <path class="w" d="M0 180V195"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M0 255V270"/>
+  <path class="w" d="M730 230V270"/>
+  <path class="w" d="M440 255V270"/>
+</g>
+<g id="net-E"><title>E</title>
+  <path class="w" d="M180 180H280M940 330V390M270 180V390M270 390H940"/>
+</g>
+<g id="net-B"><title>B</title>
+  <path class="w" d="M550 110V150M550 110H830M830 300H910M830 110V300"/>
+  <path class="w" d="M550 75V110"/>
+  <path class="w" d="M730 110V170"/>
+</g>
+<g id="net-VIN"><title>VIN</title>
+  <path class="w" d="M940 230V270"/>
+  <path class="w" d="M550 -20V15"/>
+</g>
+<g id="net-X"><title>X</title>
+  <path class="w" d="M340 180H520"/>
+  <path class="w" d="M440 180V195"/>
+</g>
+<path class="s" d="M-11 270H11M-7 275H7M-3 280H3"/>
+<path class="s" d="M538 -20H562"/>
+<text x="550" y="-30" text-anchor="middle"><tspan class="id">VIN</tspan><tspan class="v" dx="6">12 V</tspan></text>
+<path class="s" d="M719 270H741M723 275H737M727 280H733"/>
+<path class="s" d="M429 270H451M433 275H447M437 280H443"/>
+<path class="s" d="M928 230H952"/>
+<text x="940" y="220" text-anchor="middle"><tspan class="id">VIN</tspan><tspan class="v" dx="6">12 V</tspan></text>
+<g id="R2"><title>R2</title>
+  <g transform="translate(150 180) rotate(-90) scale(1 -1)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text x="150" y="160" text-anchor="middle"><tspan class="id">R2</tspan><tspan class="v" dx="6">2.2 Ω</tspan></text>
+</g>
+<g id="R5"><title>R5</title>
+  <g transform="translate(0 225)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="20" y="221" text-anchor="start">R5</text>
+  <text class="v" x="20" y="240" text-anchor="start">47 Ω</text>
+  <text class="n" x="20" y="259" text-anchor="start">what uses it</text>
+</g>
+<g id="R3"><title>R3</title>
+  <g transform="translate(310 180) rotate(-90)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text x="310" y="160" text-anchor="middle"><tspan class="id">R3</tspan><tspan class="v" dx="6">220 Ω</tspan></text>
+</g>
+<g id="Q2"><title>Q2</title>
+  <g transform="translate(550 180)"><path class="w" d="M-30 0H-12"/><path class="s off" d="M-12 -14V14M-12 -7L0 -18V-30M-12 7L0 18V30"/><path class="si off" d="M-.5 17.5L-9.1 15L-3.7 9.2Z"/></g>
+  <text class="id" x="566" y="176" text-anchor="start">Q2</text>
+  <text class="v" x="566" y="195" text-anchor="start">hFE 100</text>
+</g>
+<g id="R1"><title>R1</title>
+  <g transform="translate(550 45)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="570" y="41" text-anchor="start">R1</text>
+  <text class="v" x="570" y="60" text-anchor="start">470 Ω</text>
+</g>
+<g id="D1"><title>D1</title>
+  <g transform="translate(730 200) scale(1 -1)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-11 9H11V3"/><path class="w" d="M0 -9V9"/></g>
+  <text class="id" x="750" y="196" text-anchor="start">D1</text>
+  <text class="v" x="750" y="215" text-anchor="start">Vz 6.3 V</text>
+</g>
+<g id="R4"><title>R4</title>
+  <g transform="translate(440 225)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="460" y="221" text-anchor="start">R4</text>
+  <text class="v" x="460" y="240" text-anchor="start">1 kΩ</text>
+</g>
+<g id="Q1"><title>Q1</title>
+  <g transform="translate(940 300)"><path class="w" d="M-30 0H-12"/><path class="s" d="M-12 -14V14M-12 -7L0 -18V-30M-12 7L0 18V30"/><path class="si" d="M-.5 17.5L-9.1 15L-3.7 9.2Z"/></g>
+  <text class="id" x="956" y="284" text-anchor="start">Q1</text>
+  <text class="v" x="956" y="303" text-anchor="start">hFE 100</text>
+  <text class="n" x="956" y="322" text-anchor="start">max 20 W</text>
+</g>
+<circle class="dot" cx="550" cy="110" r="3.6"/>
+<circle class="dot" cx="730" cy="110" r="3.6"/>
+<circle class="dot" cx="440" cy="180" r="3.6"/>
+<circle class="dot" cx="110" cy="180" r="3.6"/>
+<circle class="dot" cx="270" cy="180" r="3.6"/>
+<text class="net" x="60" y="171" text-anchor="middle">OUT</text>
+<text class="net" x="230" y="171" text-anchor="middle">E</text>
+<text class="net" x="640" y="101" text-anchor="middle">B</text>
+<text class="net" x="390" y="171" text-anchor="middle">X</text>
+<text class="amp" x="150" y="210" text-anchor="middle">113.8 mA</text>
+<text class="amp" x="-18" y="230" text-anchor="end">113.8 mA</text>
+<text class="amp" x="310" y="210" text-anchor="middle">4.59 mA</text>
+<text class="state" x="566" y="214" text-anchor="start">off</text>
+<text class="amp" x="532" y="50" text-anchor="end">12.0 mA</text>
+<text class="amp" x="712" y="205" text-anchor="end">10.8 mA</text>
+<text class="amp" x="422" y="230" text-anchor="end">4.59 mA</text>
+<text class="state" x="956" y="339" text-anchor="start">partly on</text>
+<text class="amp" x="60" y="195" text-anchor="middle">5.35 V</text>
+<text class="amp" x="230" y="195" text-anchor="middle">5.60 V</text>
+<text class="amp" x="640" y="125" text-anchor="middle">6.38 V</text>
+<text class="amp" x="390" y="195" text-anchor="middle">4.59 V</text>
+</g>
+<g transform="translate(0 486)">
+<path class="grid" d="M54.0 22V342"/><text class="tick" x="54" y="358" text-anchor="middle">1 Ω</text><path class="grid" d="M162.6 22V342"/><text class="tick" x="162.57148510280922" y="358" text-anchor="middle">2 Ω</text><path class="grid" d="M306.1 22V342"/><text class="tick" x="306.0951815638575" y="358" text-anchor="middle">5 Ω</text><path class="grid" d="M414.7 22V342"/><text class="tick" x="414.6666666666667" y="358" text-anchor="middle">10 Ω</text><path class="grid" d="M523.2 22V342"/><text class="tick" x="523.238151769476" y="358" text-anchor="middle">20 Ω</text><path class="grid" d="M666.8 22V342"/><text class="tick" x="666.7618482305242" y="358" text-anchor="middle">50 Ω</text><path class="grid" d="M775.3 22V342"/><text class="tick" x="775.3333333333334" y="358" text-anchor="middle">100 Ω</text><path class="grid" d="M883.9 22V342"/><text class="tick" x="883.9048184361426" y="358" text-anchor="middle">200 Ω</text><path class="grid" d="M1027.4 22V342"/><text class="tick" x="1027.4285148971908" y="358" text-anchor="middle">500 Ω</text><path class="grid" d="M1136.0 22V342"/><text class="tick" x="1148" y="358" text-anchor="end">1 kΩ</text><text class="lane t" x="595" y="378" text-anchor="middle">R5 what uses it</text><text class="lane t" x="54" y="18">OUT to GND, voltage</text><path class="grid" d="M54 106H1136"/><text class="tick" x="48" y="110" text-anchor="end">0 V</text><path class="grid" d="M54 36H1136"/><text class="tick" x="48" y="40" text-anchor="end">12 V</text><path class="trace" d="M54 103.18L67.53 102.90L81.05 102.59L94.58 102.24L108.10 101.85L121.63 101.42L135.15 100.93L148.68 100.38L162.20 99.77L175.73 99.07L189.25 98.28L202.78 97.37L216.30 96.33L229.83 95.13L243.35 93.74L256.88 92.11L270.40 90.19L283.92 87.91L297.45 85.25L310.98 83.69L324.50 83.03L338.02 82.44L351.55 81.88L365.07 81.34L378.60 80.83L392.13 80.33L405.65 79.87L419.17 79.42L432.70 79.00L446.22 78.61L459.75 78.23L473.28 77.88L486.80 77.55L500.33 77.23L513.85 76.94L527.38 76.67L540.90 76.41L554.42 76.17L567.95 75.95L581.48 75.74L595.00 75.54L608.52 75.36L622.05 75.19L635.58 75.03L649.10 74.88L662.63 74.74L676.15 74.62L689.67 74.50L703.20 74.39L716.73 74.28L730.25 74.19L743.78 74.10L757.30 74.01L770.82 73.94L784.35 73.86L797.88 73.80L811.40 73.73L824.93 73.67L838.45 73.62L851.97 73.57L865.50 73.52L879.03 73.47L892.55 73.43L906.07 73.39L919.60 73.36L933.13 73.32L946.65 73.29L960.18 73.26L973.70 73.23L987.22 73.20L1000.75 73.18L1014.28 73.15L1027.80 73.13L1041.32 73.11L1054.85 73.09L1068.38 73.07L1081.90 73.05L1095.42 73.03L1108.95 73.02L1122.47 73.00L1136 72.99"/><text class="lane t" x="54" y="132">R5, current</text><path class="grid" d="M54 220H1136"/><text class="tick" x="48" y="224" text-anchor="end">0</text><path class="grid" d="M54 150H1136"/><text class="tick" x="48" y="154" text-anchor="end">752 mA</text><path class="trace" d="M54 175.00L67.53 174.60L81.05 174.15L94.58 173.65L108.10 173.10L121.63 172.48L135.15 171.78L148.68 171.00L162.20 170.12L175.73 169.13L189.25 168.00L202.78 166.71L216.30 165.24L229.83 163.54L243.35 161.58L256.88 159.29L270.40 156.62L283.92 153.47L297.45 150.00L310.98 150.94L324.50 154.78L338.02 158.65L351.55 162.38L365.07 165.97L378.60 169.40L392.13 172.68L405.65 175.81L419.17 178.78L432.70 181.59L446.22 184.25L459.75 186.76L473.28 189.12L486.80 191.34L500.33 193.42L513.85 195.37L527.38 197.20L540.90 198.90L554.42 200.49L567.95 201.97L581.48 203.34L595.00 204.62L608.52 205.81L622.05 206.91L635.58 207.93L649.10 208.88L662.63 209.75L676.15 210.56L689.67 211.31L703.20 212.00L716.73 212.64L730.25 213.23L743.78 213.77L757.30 214.27L770.82 214.73L784.35 215.16L797.88 215.55L811.40 215.91L824.93 216.24L838.45 216.54L851.97 216.83L865.50 217.08L879.03 217.32L892.55 217.54L906.07 217.74L919.60 217.93L933.13 218.09L946.65 218.25L960.18 218.39L973.70 218.53L987.22 218.65L1000.75 218.76L1014.28 218.86L1027.80 218.95L1041.32 219.04L1054.85 219.12L1068.38 219.19L1081.90 219.26L1095.42 219.32L1108.95 219.37L1122.47 219.43L1136 219.47"/><text class="lane t" x="54" y="246">Q1, current</text><path class="grid" d="M54 334H1136"/><text class="tick" x="48" y="338" text-anchor="end">0</text><path class="grid" d="M54 264H1136"/><text class="tick" x="48" y="268" text-anchor="end">744 mA</text><path class="trace" d="M54 290.34L67.53 289.91L81.05 289.44L94.58 288.92L108.10 288.33L121.63 287.68L135.15 286.95L148.68 286.13L162.20 285.20L175.73 284.16L189.25 282.97L202.78 281.62L216.30 280.07L229.83 278.29L243.35 276.22L256.88 273.82L270.40 271.00L283.92 267.69L297.45 264.00L310.98 264.52L324.50 268.31L338.02 272.17L351.55 275.91L365.07 279.50L378.60 282.93L392.13 286.22L405.65 289.34L419.17 292.31L432.70 295.13L446.22 297.79L459.75 300.30L473.28 302.67L486.80 304.89L500.33 306.97L513.85 308.92L527.38 310.75L540.90 312.45L554.42 314.04L567.95 315.52L581.48 316.90L595.00 318.18L608.52 319.37L622.05 320.47L635.58 321.49L649.10 322.44L662.63 323.32L676.15 324.13L689.67 324.87L703.20 325.56L716.73 326.20L730.25 326.79L743.78 327.33L757.30 327.84L770.82 328.30L784.35 328.72L797.88 329.11L811.40 329.47L824.93 329.81L838.45 330.11L851.97 330.39L865.50 330.65L879.03 330.89L892.55 331.11L906.07 331.31L919.60 331.49L933.13 331.66L946.65 331.82L960.18 331.96L973.70 332.09L987.22 332.21L1000.75 332.32L1014.28 332.43L1027.80 332.52L1041.32 332.61L1054.85 332.68L1068.38 332.76L1081.90 332.82L1095.42 332.88L1108.95 332.94L1122.47 332.99L1136 333.04"/><path class="now" d="M657.07 22V342"/><circle class="nowdot" cx="657.07" cy="74.80054868345199" r="4.5"/><text class="amp said" x="666.07" y="64.80054868345199" text-anchor="start">5.35 V</text><circle class="nowdot" cx="657.07" cy="209.3936214847883" r="4.5"/><text class="amp said" x="666.07" y="199.3936214847883" text-anchor="start">114 mA</text><circle class="nowdot" cx="657.07" cy="322.955833283248" r="4.5"/><text class="amp said" x="666.07" y="312.955833283248" text-anchor="start">117 mA</text>
+</g>
+<text class="n" x="24" y="896">Assumed: Vz of a Zener diode is its voltage at 5 mA backwards; the transistor carries hFE times its base current and gives way over 40 V.</text>
+</svg>

@@ -56,14 +56,14 @@ function joined(l: Layout, net: string, held: ReadonlySet<string>, moves: boolea
     const stop = way < 0 ? Math.max(...stops) : Math.min(...stops);
     piece.stub = { wire, from: across ? { x: stop, y } : { x, y: stop }, port: { x, y } };
   }
-  const wires = [...l.wires], dots = [...l.dots], grown: Piece[] = pieces;
+  const wires = [...l.wires], dots = [...l.dots], grown: Piece[] = pieces, cut: { port: Point; end: Point }[] = [];
   while (grown.length > 1) {
     const a = grown[0]!, way = wayFrom({ ...now, wires, dots, ...(moves && { netLabels: netLabels.filter((t) => t !== first && t.of !== net) }) }, net, a, grown.slice(1), below - cost);
     if (!way) return null;
     const { corners } = way, b = grown[way.to + 1]!, fresh = corners.slice(1).map((p, i): Wire => ({ net, x1: corners[i]!.x, y1: corners[i]!.y, x2: p.x, y2: p.y }));
     for (const [piece, end] of [[a, corners[0]!], [b, corners.at(-1)!]] as const) if (piece.stub) {
       const { wire, port } = piece.stub, short = { ...wire, ...(wire.x1 === port.x && wire.y1 === port.y ? { x1: end.x, y1: end.y } : { x2: end.x, y2: end.y }) }, rest = short.x1 === short.x2 && short.y1 === short.y2 ? [] : [short];
-      wires.splice(wires.indexOf(wire), 1, ...rest); piece.wires.splice(piece.wires.indexOf(wire), 1, ...rest);
+      cut.push({ port, end }); wires.splice(wires.indexOf(wire), 1, ...rest); piece.wires.splice(piece.wires.indexOf(wire), 1, ...rest);
     }
     wires.push(...fresh); cost += way.cost;
     const whole: Piece = { wires: [...a.wires, ...b.wires, ...fresh] };
@@ -78,7 +78,7 @@ function joined(l: Layout, net: string, held: ReadonlySet<string>, moves: boolea
   for (const [n, y] of l.rails) if (!own.has(n) || !rails.has(net)) rails.set(real(n), y);
   now = {
     ...now, wires, dots, rails,
-    elements: l.elements.map((e) => ({ ...e, el: named(e.el, real) })),
+    elements: l.elements.map((e) => ({ ...e, el: named(e.el, real), ...(e.leads && { leads: e.leads.map((d) => { const [x, y] = d.at.at(-1)!, c = cut.find((c) => c.port.x === x && c.port.y === y); return c ? { ...d, at: [...d.at.slice(0, -1), [c.end.x, c.end.y] as [number, number]] } : d; }) }) })),
     boxes: l.boxes.map((b) => ({ ...b, pins: b.pins.map((p) => ({ ...p, pin: { ...p.pin, net: real(p.pin.net) } })) })),
     offs: l.offs.filter((o) => !own.has(o.net)), webs: [...l.webs.filter((n) => !own.has(n)), net], joined: [...l.joined, net],
     aka: new Map([...l.aka].filter(([, n]) => n !== net)),

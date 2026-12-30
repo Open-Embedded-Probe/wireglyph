@@ -1,0 +1,39 @@
+title コルピッツ発振：コイルとコンデンサーで高い周波数を作る
+power VCC 5
+R1   VCC B    10k
+R2   B   GND  10k
+C3   B   GND  100n
+L1   VCC C    10u
+C1   C   E    1n
+C2   E   GND  4.7n
+R3   E   GND  1k
+Q1   C   B    E    200
+
+@drive
+  time 12u
+
+@show
+  slider L1 4.7u..47u
+  slider C1 470p..4.7n
+  slider R3 470..10k
+  wave C E
+  zoom 0..4u "育っていく所"
+  zoom 9u..12u "落ち着いた後"
+  at 10u "落ち着いた後"
+  measure swing C 9u..12u
+  note "L1 と、C1 と C2 を直列にしたもの（約 820 pF）の間で、電気が行ったり来たりします。その速さは 1 ÷ (2π × √(L × C)) で、ここでは約 1.75 MHz です。"
+  note "行き来するうちに抵抗で失われる分を、Q1 が補います。C1 と C2 で分けた揺れの一部が E に戻り、Q1 の電流をちょうどよい時に増やすので、波が続きます。"
+  note "C は、電源の 5 V より高くなります。L1 は直流では線と同じなので、C は電源を中心に上下するからです。"
+  note "R3 を大きくして Q1 の電流を減らしすぎると、失う分を補えず、波は育ちません。"
+
+@style
+  lang ja
+
+@text en
+  title Colpitts oscillator: a high frequency from a coil and capacitors
+  zoom "as it grows"
+  zoom "once settled"
+  note "Charge goes to and fro between L1 and C1 and C2 in a row (about 820 pF). It does so 1 / (2π × √(L × C)) times a second, here about 1.75 MHz."
+  note "Q1 makes up for what is lost on the way. Part of the swing, divided by C1 and C2, gets back to E and has Q1 carry more current at just the right moment, so the wave goes on."
+  note "C goes higher than the supply of 5 V. To a direct current L1 is just a wire, so C swings around the voltage of the supply."
+  note "With R3 so large that Q1 carries too little current, it cannot make up for what is lost, and the wave does not grow."

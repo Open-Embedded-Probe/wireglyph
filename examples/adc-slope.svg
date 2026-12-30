@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="796" height="717" viewBox="-198 61 796 717" role="img" lang="ja">
+<title>上がっていく電圧と比べて、時間で電圧を測る</title>
+<desc>V1 1.5 V 測る電圧: IN - GND; R1 1 kΩ: VDD - E; R2 4.7 kΩ: VDD - B; R3 15 kΩ: B - GND; Q1 hFE 200: RAMP - B - E; C1 1 µF: RAMP - GND; M1 Vth 1.5 V: RAMP - RST - GND; CMP1 5 V: STOP - RAMP - IN; MCU.D2 (output): RST; MCU.D3 (input): STOP</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.frame rect{stroke-width:1.4;stroke-dasharray:6 4}.frame text{font-weight:650}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env,.frame rect{stroke:#6a7280}.frame rect{fill:#f1f4f6}.frame .pin{fill:#1d222b}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env,.frame rect{stroke:#93a0b3}.frame rect{fill:#1b212d}.frame .pin{fill:#e4e8ef}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="-198" y="61" width="796" height="717"/>
+<linearGradient id="MCU-fill" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="MCU-line" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M-170 110H-8A8 8 0 0 1 0 118V242A8 8 0 0 1 -8 250H-170" fill="url(#MCU-fill)" stroke="url(#MCU-line)" stroke-width="1.5"/>
+<linearGradient id="MCU-2-fill" gradientUnits="userSpaceOnUse" x1="570" y1="0" x2="480" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="MCU-2-line" gradientUnits="userSpaceOnUse" x1="570" y1="0" x2="480" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M570 540H408A8 8 0 0 0 400 548V672A8 8 0 0 0 408 680H570" fill="url(#MCU-2-fill)" stroke="url(#MCU-2-line)" stroke-width="1.5"/>
+<g id="MCU"><title>MCU</title>
+  <g id="MCU.D2"><title>MCU.D2</title>
+  <path class="w" d="M0 180H-58"/>
+  <path class="s" d="M-84 165V195L-58 180Z"/>
+  <path class="a" d="M-84 180H-136"/>
+</g>
+  <text x="-14" y="135" text-anchor="end"><tspan class="id">MCU</tspan><tspan class="v" dx="6">5 V</tspan></text>
+  <text class="pin" x="-10" y="171" text-anchor="end">D2</text>
+</g>
+<g id="MCU-2"><title>MCU</title>
+  <g id="MCU.D3"><title>MCU.D3</title>
+  <path class="w" d="M400 610H458"/>
+  <path class="s" d="M458 595V625L484 610Z"/>
+  <path class="a" d="M484 610H536"/>
+</g>
+  <text x="414" y="565" text-anchor="start"><tspan class="id">MCU</tspan><tspan class="v" dx="6">5 V</tspan></text>
+  <text class="pin" x="410" y="601" text-anchor="start">D3</text>
+</g>
+<g id="net-RAMP"><title>RAMP</title>
+  <path class="w" d="M110 110V150M110 110H210M110 610V570M110 610H220M210 110V550M210 550H200M200 550V610"/>
+  <path class="w" d="M110 610V645"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M110 210V270"/>
+  <path class="w" d="M110 705V740"/>
+  <path class="w" d="M206 722V737"/>
+  <path class="w" d="M0 615V630"/>
+</g>
+<g id="net-RST"><title>RST</title>
+  <path class="w" d="M0 180H80"/>
+</g>
+<g id="net-E"><title>E</title>
+  <path class="w" d="M110 510V450"/>
+  <path class="w" d="M110 415V450"/>
+</g>
+<g id="net-IN"><title>IN</title>
+  <path class="w" d="M220 622H206M206 622V642"/>
+  <path class="w" d="M206 642V662"/>
+</g>
+<g id="net-STOP"><title>STOP</title>
+  <path class="w" d="M280 610H400"/>
+</g>
+<g id="net-VDD"><title>VDD</title>
+  <path class="w" d="M110 320V355"/>
+  <path class="w" d="M0 410V445"/>
+</g>
+<g id="net-B"><title>B</title>
+  <path class="w" d="M0 540H80"/>
+  <path class="w" d="M0 505V540"/>
+  <path class="w" d="M0 540V555"/>
+</g>
+<path class="s" d="M99 270H121M103 275H117M107 280H113"/>
+<path class="s" d="M99 740H121M103 745H117M107 750H113"/>
+<path class="s" d="M195 737H217M199 742H213M203 747H209"/>
+<path class="s" d="M98 320H122"/>
+<text x="110" y="310" text-anchor="middle"><tspan class="id">VDD</tspan><tspan class="v" dx="6">5 V</tspan></text>
+<path class="s" d="M-12 410H12"/>
+<text x="0" y="400" text-anchor="middle"><tspan class="id">VDD</tspan><tspan class="v" dx="6">5 V</tspan></text>
+<path class="s" d="M-11 630H11M-7 635H7M-3 640H3"/>
+<g id="M1"><title>M1</title>
+  <g transform="translate(110 180)"><path class="w" d="M-30 0H-17"/><path class="s" d="M-17 -13V13M-11 -17V-7M-11 -4V4M-11 7V17M-11 -12H0V-30M-11 12H0V30M0 12V0H-11"/><path class="si" d="M-10.5 0L-3.5 -4V4Z"/></g>
+  <text class="id" x="126" y="176" text-anchor="start">M1</text>
+  <text class="v" x="126" y="195" text-anchor="start">Vth 1.5 V</text>
+</g>
+<g id="Q1"><title>Q1</title>
+  <g transform="translate(110 540) scale(1 -1)"><path class="w" d="M-30 0H-12"/><path class="s" d="M-12 -14V14M-12 -7L0 -18V-30M-12 7L0 18V30"/><path class="si" d="M-9.6 9.2L-6.2 18L-.5 11.8Z"/></g>
+  <text class="id" x="126" y="536" text-anchor="start">Q1</text>
+  <text class="v" x="126" y="555" text-anchor="start">hFE 200</text>
+</g>
+<g id="C1"><title>C1</title>
+  <g transform="translate(110 675)"><path class="w" d="M0 -30V-4M0 4V30"/><path class="s" d="M-14 -4H14M-14 4H14"/></g>
+  <text class="id" x="134" y="671" text-anchor="start">C1</text>
+  <text class="v" x="134" y="690" text-anchor="start">1 µF</text>
+</g>
+<g id="CMP1"><title>CMP1</title>
+  <g transform="translate(250 610)"><path class="w" d="M-30 0V-12H-20M-20 12H-30"/><path class="w" d="M24 0H30"/><path class="s" d="M-20 -28V28L24 0ZM-16 -12H-8M-12 -16V-8M-16 12H-8"/></g>
+  <text x="250" y="573" text-anchor="middle"><tspan class="id">CMP1</tspan><tspan class="v" dx="6">5 V</tspan></text>
+</g>
+<g id="V1"><title>V1</title>
+  <g transform="translate(206 692)"><path class="w" d="M0 -30V30"/><circle class="s" cy="0" r="13"/><path class="s" d="M5 -21H12M8.5 -24.5V-17.5"/></g>
+  <text class="id" x="226" y="688" text-anchor="start">V1</text>
+  <text class="v" x="226" y="707" text-anchor="start">1.5 V</text>
+  <text class="n" x="226" y="726" text-anchor="start">測る電圧</text>
+</g>
+<g id="R1"><title>R1</title>
+  <g transform="translate(110 385)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="130" y="381" text-anchor="start">R1</text>
+  <text class="v" x="130" y="400" text-anchor="start">1 kΩ</text>
+</g>
+<g id="R2"><title>R2</title>
+  <g transform="translate(0 475)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="20" y="471" text-anchor="start">R2</text>
+  <text class="v" x="20" y="490" text-anchor="start">4.7 kΩ</text>
+</g>
+<g id="R3"><title>R3</title>
+  <g transform="translate(0 585)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="20" y="581" text-anchor="start">R3</text>
+  <text class="v" x="20" y="600" text-anchor="start">15 kΩ</text>
+</g>
+<circle class="dot" cx="110" cy="610" r="3.6"/>
+<circle class="dot" cx="0" cy="540" r="3.6"/>
+<circle class="dot" cx="200" cy="610" r="3.6"/>
+<text class="net" x="165" y="101" text-anchor="middle">RAMP</text>
+<text class="net" x="40" y="171" text-anchor="middle">RST</text>
+<text class="net" x="196" y="647" text-anchor="end">IN</text>
+<text class="net" x="340" y="601" text-anchor="middle">STOP</text>
+<text class="net" x="122" y="455" text-anchor="start">E</text>
+<text class="net" x="40" y="531" text-anchor="middle">B</text>
+</svg>

@@ -1,0 +1,29 @@
+title 開いている間だけ通し、閉じると覚える
+NAND1 S  D  EN 3.3V
+NAND2 R  S  EN 3.3V
+NAND3 Q  S  N  3.3V
+NAND4 N  R  Q  3.3V
+part MCU 3.3V
+pin MCU.D2 D  output
+pin MCU.D3 EN output
+
+@drive
+  time 7m
+  MCU.D2 on 500u..1m 1.5m..2.5m 3m..3.5m 4.6m..5m 5.5m..5.8m
+  MCU.D3 on 0..2.2m 4.2m..6.2m
+
+@show
+  wave D EN Q
+  at 3.2m
+  note "EN が High の間は、D の変化がそのまま Q に出ます。EN が Low になると、その時の値を覚え、D が動いても Q は変わりません。"
+  note "NAND3 と NAND4 が、値を覚える SR ラッチです。NAND1 と NAND2 は門の役で、EN が Low の間は S も R も High にして、ラッチに何も伝えません。"
+  note "開いている間は通り抜けるので、出力を入力へ戻すと何度も変わってしまいます。これを 2 つつなぎ、逆の時に開くようにすると、クロックの瞬間だけ取り込む D フリップフロップになります。74HC573 には、これが 8 個入っています。"
+
+@style
+  lang ja
+
+@text en
+  title Passes while it is open and remembers once it is closed
+  note "While EN is High, Q follows D. When EN goes Low it remembers what there was, and Q stays as it is whatever D does."
+  note "NAND3 and NAND4 are an SR latch, which remembers. NAND1 and NAND2 are its gate: while EN is Low they keep both S and R High, and nothing gets to the latch."
+  note "While open it lets everything through, so with its output led back to its input it would change over and over. Two of them in a row, open at opposite times, make a D flip-flop, which takes over only at the moment of the clock. A 74HC573 holds eight of these latches."

@@ -1,0 +1,33 @@
+title トランスで、電力がいちばん多く伝わるようにする
+V1   S   GND  ±5V 1kHz
+R1   S   X    800    "信号源の抵抗"
+frame "信号源" V1 R1
+T1   X   GND  Y  GND  10:1 1
+SPK1 Y   GND  8
+
+@drive
+  time 5m
+
+@show
+  slider T1 1..100
+  slider R1 50..5k
+  wave X Y SPK1
+  at 4.2m
+  measure swing X 3m..5m
+  measure swing Y 3m..5m
+  note "8 Ω のスピーカーを、800 Ω の信号源に直につなぐと、電圧のほとんどを R1 が取ってしまい、スピーカーには約 100 分の 1 しか届きません。"
+  note "10:1 のトランスを通すと、電圧は 10 分の 1、電流は 10 倍になります。信号源から見たスピーカーは、10 × 10 = 100 倍の 800 Ω に見えます。"
+  note "信号源と使う側の抵抗が同じ時に、伝わる電力がいちばん多くなります。T1 の比を 10 からどちらへ動かしても、Y の揺れは小さくなります。"
+  note "アンテナと無線の IC の間でも、同じ理由で、コイルやコンデンサーを使って 50 Ω にそろえます。"
+
+@style
+  lang ja
+
+@text en
+  title Getting the most power across with a transformer
+  frame "the source"
+  R1 "resistance of the source"
+  note "With a speaker of 8 Ω right on a source of 800 Ω, R1 takes nearly all of the voltage, and only about a hundredth gets to the speaker."
+  note "Through a transformer of 10:1 the voltage is a tenth and the current ten times as large. Seen from the source, the speaker has 10 × 10 = 100 times its resistance: 800 Ω."
+  note "The most power gets across when the resistance of the source and that of the load are the same. Move the ratio of T1 away from 10 either way, and Y swings less."
+  note "Between an antenna and a radio IC it is the same: coils and capacitors bring both to 50 Ω."

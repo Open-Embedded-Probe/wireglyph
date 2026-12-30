@@ -1,0 +1,30 @@
+title 555 とつまみで、明るさを変える
+power VCC 5
+R1   VCC DIS 1k
+D1   DIS X
+VR1  X   CAP Y 100k 50%
+D2   Y DIS
+C1   CAP GND 10n
+TMR1 OUT CAP CAP DIS 5V
+R2   OUT A 330
+LED1 A GND 2V 20mA
+
+@drive
+  time 5m
+
+@show
+  slider VR1 10%..90%
+  slider C1 1n..100n
+  wave CAP OUT
+  note "C1 を充電する時は D1 と VR1 の片側を、放電する時は VR1 の反対側と D2 を通ります。つまみを回すと、片方が長くなった分だけもう片方が短くなるので、くり返す速さはほとんど変わらず、High の割合だけが変わります。"
+  note "ここでは 1 秒に約 1100 回くり返します。目には点滅が見えず、High の割合が明るさになります。つまみを端まで回すと、約 10 % から 90 % まで変わります。"
+  note "マイコンがなくても、モーターの速さやヒーターの強さを変えられます。大きな電流を動かすなら、OUT の先に MOSFET を付けます。"
+
+@style
+  lang ja
+
+@text en
+  title A 555 and a knob that set how bright an LED is
+  note "C1 charges through D1 and one side of VR1, and empties through the other side and D2. As the knob turns, one gets longer by as much as the other gets shorter. So how often it repeats hardly changes, only the share of time that OUT is High."
+  note "Here it repeats some 1100 times a second. The eye sees no flicker, only a brightness that goes with the share of High. From end to end the knob changes that from about 10 % to 90 %."
+  note "It changes the speed of a motor or the power of a heater without an MCU. For larger currents add a MOSFET at OUT."

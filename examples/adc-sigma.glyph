@@ -1,0 +1,37 @@
+title High の割合で電圧を表す：デルタシグマ変換
+power VDD 3.3
+power VREF 1.65
+V1   IN GND 0.5V..2.8V 500Hz
+R1   IN N  10k
+R2   Q  N  10k
+C1   INT N 10n
+OP1  INT VREF N 3.3V
+V2   CLK GND 0V..3.3V 50kHz square
+DFF1 Q INT CLK NQ 3.3V
+R3   NQ OUT 10k
+C2   OUT GND 10n
+
+@drive
+  time 2m
+
+@show
+  slider V1 200m..1.5
+  wave IN OUT together
+  wave INT NQ
+  zoom 400u..600u "高い所"
+  zoom 1.4m..1.6m "低い所"
+  at 500u
+  note "NQ は High と Low しかありませんが、IN が高いほど High の割合が増えます。R3 と C2 でならすと、OUT に IN に近い波が戻ります。"
+  note "OP1 と C1 は、IN と Q の、中央の 1.65 V からのずれを足し合わせて、INT にため続けます。たまった分が中央より上か下かで、クロックのたびに Q の High と Low が決まり、ずれを打ち消す向きに戻します。"
+  note "High の回数を長く数えるほど、細かく測れます。IC の中では毎秒何万回から何百万回も比べ、それを数えて 16 ビットや 24 ビットの値にします。HX711 や ADS1115 も、この方法です。"
+
+@style
+  lang ja
+
+@text en
+  title A voltage as the share of High: delta-sigma conversion
+  zoom "near the top"
+  zoom "near the bottom"
+  note "NQ is only ever High or Low, but the higher IN is, the larger the share of High. Evened out by R3 and C2, a wave close to IN comes back at OUT."
+  note "OP1 and C1 add up how far IN and Q are from the middle, 1.65 V, and keep the sum in INT. At each clock, whether the sum is above or below the middle decides if Q is High or Low, which takes it back the other way."
+  note "The longer the Highs are counted, the finer it measures. An IC compares tens of thousands to millions of times a second and counts them up to a value of 16 or 24 bits. The HX711 and the ADS1115 work this way."

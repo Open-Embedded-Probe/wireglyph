@@ -5,8 +5,8 @@ pin HOST.D- DM output 45
 CMC1  DP DM RP RM 140nH  "コモンモードチョーク"
 I1    GND DP   ±6mA 100MHz  "ノイズ"
 I2    GND DM   ±6mA 100MHz  "ノイズ"
-R1    RP GND   45
-R2    RM GND   45
+R1    RP GND   45    "受ける側"
+R2    RM GND   45    "受ける側"
 
 @drive
   time 100n
@@ -27,6 +27,8 @@ R2    RM GND   45
 
 @text en
   title A choke stops the noise that two lines pick up alike
+  R1 "receiving end"
+  R2 "receiving end"
   CMC1 "common-mode choke"
   I1 "noise"
   I2 "noise"

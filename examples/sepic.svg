@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1044" height="348" viewBox="-198 50 1044 348" role="img" lang="ja">
+<title>高い電池でも低い電池でも、同じ電圧を作る（SEPIC）</title>
+<desc>V1 5 V: VIN - GND; L1 100 µH: VIN - SW; M1 Vth 1.5 V 50 mΩ: SW - G - GND; C1 10 µF: SW - X; L2 100 µH: X - GND; D1: X - OUT; C2 100 µF: OUT - GND; R1 20 Ω 使う側: OUT - GND; CTRL.G (output): G</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.frame rect{stroke-width:1.4;stroke-dasharray:6 4}.frame text{font-weight:650}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env,.frame rect{stroke:#6a7280}.frame rect{fill:#f1f4f6}.frame .pin{fill:#1d222b}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env,.frame rect{stroke:#93a0b3}.frame rect{fill:#1b212d}.frame .pin{fill:#e4e8ef}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="-198" y="50" width="1044" height="348"/>
+<linearGradient id="CTRL-fill" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="CTRL-line" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M-170 110H-8A8 8 0 0 1 0 118V242A8 8 0 0 1 -8 250H-170" fill="url(#CTRL-fill)" stroke="url(#CTRL-line)" stroke-width="1.5"/>
+<g id="CTRL"><title>CTRL</title>
+  <g id="CTRL.G"><title>CTRL.G</title>
+  <path class="w" d="M0 180H-58"/>
+  <path class="s" d="M-84 165V195L-58 180Z"/>
+  <path class="a" d="M-84 180H-136"/>
+</g>
+  <text x="-14" y="135" text-anchor="end"><tspan class="id">CTRL</tspan><tspan class="v" dx="6">5 V</tspan></text>
+  <text class="pin" x="-10" y="171" text-anchor="end">G</text>
+</g>
+<g id="net-SW"><title>SW</title>
+  <path class="w" d="M110 110V150M280 110H350M110 110H280"/>
+  <path class="w" d="M280 110V170"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M110 210V270"/>
+  <path class="w" d="M280 320V360"/>
+  <path class="w" d="M480 185V200"/>
+  <path class="w" d="M650 185V200"/>
+  <path class="w" d="M760 185V200"/>
+</g>
+<g id="net-VIN"><title>VIN</title>
+  <path class="w" d="M280 230V245"/>
+  <path class="w" d="M280 245V260"/>
+</g>
+<g id="net-X"><title>X</title>
+  <path class="w" d="M410 110H530"/>
+  <path class="w" d="M480 110V125"/>
+</g>
+<g id="net-OUT"><title>OUT</title>
+  <path class="w" d="M590 110H760"/>
+  <path class="w" d="M650 110V125"/>
+  <path class="w" d="M760 110V125"/>
+</g>
+<g id="net-G"><title>G</title>
+  <path class="w" d="M0 180H80"/>
+</g>
+<path class="s" d="M99 270H121M103 275H117M107 280H113"/>
+<path class="s" d="M269 360H291M273 365H287M277 370H283"/>
+<path class="s" d="M469 200H491M473 205H487M477 210H483"/>
+<path class="s" d="M639 200H661M643 205H657M647 210H653"/>
+<path class="s" d="M749 200H771M753 205H767M757 210H763"/>
+<g id="M1"><title>M1</title>
+  <g transform="translate(110 180)"><path class="w" d="M-30 0H-17"/><path class="s" d="M-17 -13V13M-11 -17V-7M-11 -4V4M-11 7V17M-11 -12H0V-30M-11 12H0V30M0 12V0H-11"/><path class="si" d="M-10.5 0L-3.5 -4V4Z"/></g>
+  <text class="id" x="126" y="176" text-anchor="start">M1</text>
+  <text class="v" x="126" y="195" text-anchor="start">Vth 1.5 V 50 mΩ</text>
+</g>
+<g id="L1"><title>L1</title>
+  <g transform="translate(280 200) scale(1 -1)"><path class="w" d="M0 -30V-24M0 24V30"/><path class="s" d="M0 -24a8 8 0 0 1 0 16a8 8 0 0 1 0 16a8 8 0 0 1 0 16"/></g>
+  <text class="id" x="300" y="196" text-anchor="start">L1</text>
+  <text class="v" x="300" y="215" text-anchor="start">100 µH</text>
+</g>
+<g id="V1"><title>V1</title>
+  <g transform="translate(280 290)"><path class="w" d="M0 -30V30"/><circle class="s" cy="0" r="13"/><path class="s" d="M5 -21H12M8.5 -24.5V-17.5"/></g>
+  <text class="id" x="300" y="286" text-anchor="start">V1</text>
+  <text class="v" x="300" y="305" text-anchor="start">5 V</text>
+</g>
+<g id="C1"><title>C1</title>
+  <g transform="translate(380 110) rotate(-90)"><path class="w" d="M0 -30V-4M0 4V30"/><path class="s" d="M-14 -4H14M-14 4H14"/></g>
+  <text x="380" y="90" text-anchor="middle"><tspan class="id">C1</tspan><tspan class="v" dx="6">10 µF</tspan></text>
+</g>
+<g id="D1"><title>D1</title>
+  <g transform="translate(560 110) rotate(-90)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-7 14H-11V9H11V4H7"/><path class="w" d="M0 -9V9"/></g>
+  <text class="id" x="560" y="90" text-anchor="middle">D1</text>
+</g>
+<g id="L2"><title>L2</title>
+  <g transform="translate(480 155)"><path class="w" d="M0 -30V-24M0 24V30"/><path class="s" d="M0 -24a8 8 0 0 1 0 16a8 8 0 0 1 0 16a8 8 0 0 1 0 16"/></g>
+  <text class="id" x="500" y="151" text-anchor="start">L2</text>
+  <text class="v" x="500" y="170" text-anchor="start">100 µH</text>
+</g>
+<g id="C2"><title>C2</title>
+  <g transform="translate(650 155)"><path class="w" d="M0 -30V-4M0 4V30"/><path class="s" d="M-14 -4H14M-14 4H14"/></g>
+  <text class="id" x="674" y="151" text-anchor="start">C2</text>
+  <text class="v" x="674" y="170" text-anchor="start">100 µF</text>
+</g>
+<g id="R1"><title>R1</title>
+  <g transform="translate(760 155)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="780" y="151" text-anchor="start">R1</text>
+  <text class="v" x="780" y="170" text-anchor="start">20 Ω</text>
+  <text class="n" x="780" y="189" text-anchor="start">使う側</text>
+</g>
+<circle class="dot" cx="480" cy="110" r="3.6"/>
+<circle class="dot" cx="650" cy="110" r="3.6"/>
+<circle class="dot" cx="280" cy="110" r="3.6"/>
+<text class="net" x="290" y="250" text-anchor="start">VIN</text>
+<text class="net" x="315" y="101" text-anchor="middle">SW</text>
+<text class="net" x="445" y="101" text-anchor="middle">X</text>
+<text class="net" x="705" y="101" text-anchor="middle">OUT</text>
+<text class="net" x="40" y="171" text-anchor="middle">G</text>
+</svg>

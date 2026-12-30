@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="778" height="344" viewBox="30 103 778 344" role="img" lang="ja">
+<title>中点のあるトランスとダイオード 2 本で直流を作る</title>
+<desc>V1 ±141 V 50 Hz: A - B; T1 16:1: A - B - P - GND; T2 16:1: A - B - GND - N; D1: P - OUT; D2: N - OUT; C1 1000 µF: OUT - GND; R1 100 Ω 使う側: OUT - GND; 中点のあるトランス 1 個: T1, T2</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.frame rect{stroke-width:1.4;stroke-dasharray:6 4}.frame text{font-weight:650}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env,.frame rect{stroke:#6a7280}.frame rect{fill:#f1f4f6}.frame .pin{fill:#1d222b}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env,.frame rect{stroke:#93a0b3}.frame rect{fill:#1b212d}.frame .pin{fill:#e4e8ef}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="30" y="103" width="778" height="344"/>
+<g class="frame"><rect x="290" y="131" width="110.34" height="269" rx="6"/><text class="pin" x="345" y="416" text-anchor="middle">中点のあるトランス 1 個</text></g>
+<g id="net-B"><title>B</title>
+  <path class="w" d="M80 180H90M300 220H286M300 350H286M80 180V220M80 220H286M286 220V350"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M360 220H374M374 220V248M360 350H374M374 350V378"/>
+  <path class="w" d="M540 255V270"/>
+  <path class="w" d="M660 255V270"/>
+</g>
+<g id="net-A"><title>A</title>
+  <path class="w" d="M150 180H300M240 310H300M240 180V310"/>
+</g>
+<g id="net-N"><title>N</title>
+  <path class="w" d="M360 180H420"/>
+</g>
+<g id="net-OUT"><title>OUT</title>
+  <path class="w" d="M480 180H710"/>
+  <path class="w" d="M540 180V195"/>
+  <path class="w" d="M660 180V195"/>
+</g>
+<g id="net-P"><title>P</title>
+  <path class="w" d="M770 180H780M360 310H450M780 180V310M780 310H450"/>
+</g>
+<path class="s" d="M363 248H385M367 253H381M371 258H377"/>
+<path class="s" d="M529 270H551M533 275H547M537 280H543"/>
+<path class="s" d="M649 270H671M653 275H667M657 280H663"/>
+<path class="s" d="M363 378H385M367 383H381M371 388H377"/>
+<g id="V1"><title>V1</title>
+  <g transform="translate(120 180) rotate(-90) scale(1 -1)"><path class="w" d="M0 -30V-13M0 13V30"/><circle class="s" cy="0" r="13"/><path class="s" d="M0 -8C-7 -8 -7 0 0 0S7 8 0 8"/><path class="s" d="M5 -21H12M8.5 -24.5V-17.5"/></g>
+  <text x="120" y="160" text-anchor="middle"><tspan class="id">V1</tspan><tspan class="v" dx="6">±141 V 50 Hz</tspan></text>
+</g>
+<g id="T2"><title>T2</title>
+  <g transform="translate(330 180)"><path class="w" d="M-30 0H-14M-30 40H-14M30 0H14M30 40H14"/><path class="s" d="M-14 0a6.67 6.67 0 0 1 0 13.33a6.67 6.67 0 0 1 0 13.34a6.67 6.67 0 0 1 0 13.33M14 0a6.67 6.67 0 0 0 0 13.33a6.67 6.67 0 0 0 0 13.34a6.67 6.67 0 0 0 0 13.33M-2.5 -2V42M2.5 -2V42"/><circle class="si" cx="-14" cy="-7" r="2.4"/><circle class="si" cx="14" cy="47" r="2.4"/></g>
+  <text x="330" y="153" text-anchor="middle"><tspan class="id">T2</tspan><tspan class="v" dx="6">16:1</tspan></text>
+</g>
+<g id="D2"><title>D2</title>
+  <g transform="translate(450 180) rotate(-90)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-11 9H11"/><path class="w" d="M0 -9V9"/></g>
+  <text class="id" x="450" y="160" text-anchor="middle">D2</text>
+</g>
+<g id="D1"><title>D1</title>
+  <g transform="translate(740 180) rotate(-90) scale(1 -1)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-11 9H11"/><path class="w" d="M0 -9V9"/></g>
+  <text class="id" x="740" y="160" text-anchor="middle">D1</text>
+</g>
+<g id="C1"><title>C1</title>
+  <g transform="translate(540 225)"><path class="w" d="M0 -30V-4M0 4V30"/><path class="s" d="M-14 -4H14M-14 4H14"/></g>
+  <text class="id" x="564" y="221" text-anchor="start">C1</text>
+  <text class="v" x="564" y="240" text-anchor="start">1000 µF</text>
+</g>
+<g id="R1"><title>R1</title>
+  <g transform="translate(660 225)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="680" y="221" text-anchor="start">R1</text>
+  <text class="v" x="680" y="240" text-anchor="start">100 Ω</text>
+  <text class="n" x="680" y="259" text-anchor="start">使う側</text>
+</g>
+<g id="T1"><title>T1</title>
+  <g transform="translate(330 310)"><path class="w" d="M-30 0H-14M-30 40H-14M30 0H14M30 40H14"/><path class="s" d="M-14 0a6.67 6.67 0 0 1 0 13.33a6.67 6.67 0 0 1 0 13.34a6.67 6.67 0 0 1 0 13.33M14 0a6.67 6.67 0 0 0 0 13.33a6.67 6.67 0 0 0 0 13.34a6.67 6.67 0 0 0 0 13.33M-2.5 -2V42M2.5 -2V42"/><circle class="si" cx="-14" cy="-7" r="2.4"/><circle class="si" cx="14" cy="-7" r="2.4"/></g>
+  <text x="330" y="283" text-anchor="middle"><tspan class="id">T1</tspan><tspan class="v" dx="6">16:1</tspan></text>
+</g>
+<circle class="dot" cx="240" cy="180" r="3.6"/>
+<circle class="dot" cx="540" cy="180" r="3.6"/>
+<circle class="dot" cx="660" cy="180" r="3.6"/>
+<circle class="dot" cx="286" cy="220" r="3.6"/>
+<text class="net" x="183.34" y="211" text-anchor="middle">B</text>
+<text class="net" x="199.92" y="171" text-anchor="middle">A</text>
+<text class="net" x="390" y="171" text-anchor="middle">N</text>
+<text class="net" x="600" y="171" text-anchor="middle">OUT</text>
+<text class="net" x="405" y="301" text-anchor="middle">P</text>
+</svg>

@@ -1,0 +1,26 @@
+title 逆にして戻すカウンター
+part MCU 3.3V
+pin MCU.CLK CLK output
+DFF1 Q1 N3 CLK
+DFF2 Q2 Q1 CLK
+DFF3 Q3 Q2 CLK N3
+
+@drive
+  time 14m
+  MCU.CLK on 1m..1.5m every 1m times 13
+
+@show
+  wave CLK Q1 Q2 Q3
+  at 5.2m
+  note "フリップフロップを並べ、最後の出力を逆にして最初に戻します。High が 1 つずつ右へ広がり、全部が High になると、今度は Low が広がります。6 回の CLK で元に戻ります。"
+  note "Q1、Q2、Q3 は、形が同じで、1/6 周ずつずれた波になります。3 相モーターや、少しずつずらした信号が要る時に使います。"
+  note "一度に変わる出力は 1 つだけなので、途中で別の数に見えることがありません。ジョンソンカウンターと呼びます。CD4017 の中身も、この仲間です。"
+
+@style
+  lang ja
+
+@text en
+  title A counter that feeds back the opposite
+  note "The last of a row of flip-flops goes back to the first as its opposite. High spreads to the right one by one, and once all are High, Low spreads the same way. After six clocks it is where it began."
+  note "Q1, Q2 and Q3 have the same shape, each a sixth of a round behind the last. It is used for motors with three phases, and wherever signals are to follow one another."
+  note "Only one output changes at a time, so it never looks like another number on the way. This is a Johnson counter. A CD4017 has one of these inside."

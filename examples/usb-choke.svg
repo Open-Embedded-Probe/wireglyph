@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="699" height="346" viewBox="-198 82 699 346" role="img" lang="ja">
+<svg xmlns="http://www.w3.org/2000/svg" width="736" height="346" viewBox="-198 82 736 346" role="img" lang="ja">
 <title>2 本の線に同じように乗ったノイズを、チョークで止める</title>
-<desc>CMC1 140 nH コモンモードチョーク: DP - DM - RP - RM; I1 ±6 mA 100 MHz ノイズ: GND - DP; I2 ±6 mA 100 MHz ノイズ: GND - DM; R1 45 Ω: RP - GND; R2 45 Ω: RM - GND; HOST.D+ (output): DP; HOST.D- (output): DM</desc>
-<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env{stroke:#6a7280}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env{stroke:#93a0b3}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
-<rect class="bg" x="-198" y="82" width="699" height="346"/>
+<desc>CMC1 140 nH コモンモードチョーク: DP - DM - RP - RM; I1 ±6 mA 100 MHz ノイズ: GND - DP; I2 ±6 mA 100 MHz ノイズ: GND - DM; R1 45 Ω 受ける側: RP - GND; R2 45 Ω 受ける側: RM - GND; HOST.D+ (output): DP; HOST.D- (output): DM</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.frame rect{stroke-width:1.4;stroke-dasharray:6 4}.frame text{font-weight:650}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env,.frame rect{stroke:#6a7280}.frame rect{fill:#f1f4f6}.frame .pin{fill:#1d222b}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env,.frame rect{stroke:#93a0b3}.frame rect{fill:#1b212d}.frame .pin{fill:#e4e8ef}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="-198" y="82" width="736" height="346"/>
 <linearGradient id="HOST-fill" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="HOST-line" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M-170 110H-8A8 8 0 0 1 0 118V362A8 8 0 0 1 -8 370H-170" fill="url(#HOST-fill)" stroke="url(#HOST-line)" stroke-width="1.5"/>
 <g id="HOST"><title>HOST</title>
   <g id="HOST.D+"><title>HOST.D+</title>
@@ -30,7 +30,7 @@
 <g id="net-GND"><title>GND</title>
   <path class="w" d="M334 320V335"/>
   <path class="w" d="M80 255V270"/>
-  <path class="w" d="M420 255V270"/>
+  <path class="w" d="M440 255V270"/>
   <path class="w" d="M80 375V390"/>
 </g>
 <g id="net-DP"><title>DP</title>
@@ -38,12 +38,12 @@
   <path class="w" d="M80 180V195"/>
 </g>
 <g id="net-RP"><title>RP</title>
-  <path class="w" d="M320 180H420"/>
-  <path class="w" d="M420 180V195"/>
+  <path class="w" d="M320 180H440"/>
+  <path class="w" d="M440 180V195"/>
 </g>
 <path class="s" d="M323 335H345M327 340H341M331 345H337"/>
 <path class="s" d="M69 270H91M73 275H87M77 280H83"/>
-<path class="s" d="M409 270H431M413 275H427M417 280H423"/>
+<path class="s" d="M429 270H451M433 275H447M437 280H443"/>
 <path class="s" d="M69 390H91M73 395H87M77 400H83"/>
 <g id="CMC1"><title>CMC1</title>
   <g transform="translate(290 180)"><path class="w" d="M-30 0H-20M-30 40H-20M20 0H30M20 40H30"/><path class="s" d="M-20 0a6.67 6.67 0 0 1 13.33 0a6.67 6.67 0 0 1 13.33 0a6.67 6.67 0 0 1 13.33 0M-20 40a6.67 6.67 0 0 0 13.33 0a6.67 6.67 0 0 0 13.33 0a6.67 6.67 0 0 0 13.33 0M-20 17.5H20M-20 22.5H20"/><circle class="si" cx="-20" cy="8" r="2.4"/><circle class="si" cx="-20" cy="32" r="2.4"/></g>
@@ -54,6 +54,7 @@
   <g transform="translate(334 290)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
   <text class="id" x="354" y="286" text-anchor="start">R2</text>
   <text class="v" x="354" y="305" text-anchor="start">45 Ω</text>
+  <text class="n" x="354" y="324" text-anchor="start">受ける側</text>
 </g>
 <g id="I1"><title>I1</title>
   <g transform="translate(80 225) scale(1 -1)"><path class="w" d="M0 -30V-13M0 13V30"/><circle class="s" cy="0" r="13"/><path class="s" d="M-8 0C-8 -7 0 -7 0 0S8 7 8 0"/><path class="si" d="M0 27l-5 -9h10Z"/></g>
@@ -62,9 +63,10 @@
   <text class="n" x="100" y="259" text-anchor="start">ノイズ</text>
 </g>
 <g id="R1"><title>R1</title>
-  <g transform="translate(420 225)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
-  <text class="id" x="440" y="221" text-anchor="start">R1</text>
-  <text class="v" x="440" y="240" text-anchor="start">45 Ω</text>
+  <g transform="translate(440 225)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="460" y="221" text-anchor="start">R1</text>
+  <text class="v" x="460" y="240" text-anchor="start">45 Ω</text>
+  <text class="n" x="460" y="259" text-anchor="start">受ける側</text>
 </g>
 <g id="I2"><title>I2</title>
   <g transform="translate(80 345) scale(1 -1)"><path class="w" d="M0 -30V-13M0 13V30"/><circle class="s" cy="0" r="13"/><path class="s" d="M-8 0C-8 -7 0 -7 0 0S8 7 8 0"/><path class="si" d="M0 27l-5 -9h10Z"/></g>

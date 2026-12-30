@@ -1,0 +1,35 @@
+title 境目を 2 つ持つスイッチ：シュミットトリガーの中身
+power VCC 5
+V1   IN  GND  0V..5V 100Hz triangle
+R1   VCC C1   4.7k
+R2   VCC OUT  1k
+R3   C1  B2   10k
+R4   B2  GND  47k
+R5   E   GND  220
+R6   IN  B1   10k
+Q1   C1  B1   E    200
+Q2   OUT B2   E    200
+
+@drive
+  time 20m
+
+@show
+  slider R5 47..470
+  slider R2 470..4.7k
+  wave IN E together
+  wave OUT
+  zoom 7m..10.5m "上がる所"
+  at 8m
+  note "IN が低い間は Q2 がオンで、R5 に流れるその電流が E を約 1 V に持ち上げています。Q1 がオンになるには、IN がそれより 0.6 V ほど高くならなければなりません。"
+  note "Q1 がオンになり始めると、Q2 のベースが下がって電流が減り、E も下がります。すると Q1 がもっとオンになるので、一気に切り替わります。"
+  note "切り替わった後は Q1 の少ない電流だけが R5 を流れ、E は低い所にいます。だから、IN がずっと下がるまで元に戻りません。ノイズで行ったり来たりしないのは、上がる時と下がる時の境目が違うからです。"
+
+@style
+  lang ja
+
+@text en
+  title A switch with two thresholds: inside a Schmitt trigger
+  zoom "going up"
+  note "While IN is low Q2 is on, and its current through R5 lifts E to about 1 V. To turn Q1 on, IN has to be some 0.6 V over that."
+  note "As Q1 begins to go on, the base of Q2 goes down, its current becomes less, and E goes down as well. That turns Q1 on even more, and all goes over at once."
+  note "After that only the small current of Q1 goes through R5, and E is lower. So it does not go back until IN is much further down. As the thresholds for going up and for going down differ, noise does not make it waver."

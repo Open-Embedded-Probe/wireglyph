@@ -1,0 +1,30 @@
+title いくつもの部品で、1 本の割り込みの線を使う
+power VDD 3.3
+R1 VDD INT 10k
+part MCU 3.3V
+part A 3.3V
+part B 3.3V
+pin MCU.IRQ INT input
+pin A.INT INT open-drain
+pin B.INT INT open-drain
+
+@drive
+  time 1m
+  A.INT on 200u..400u
+  B.INT on 300u..700u
+
+@show
+  wave INT
+  at 350u
+  note "A も B も、自分が知らせたい時だけ INT を Low に引き、ふだんは手を離しています。誰も引いていなければ、R1 が High にします。だから、1 本の線をいくつもの部品で使えます。"
+  note "1 つでも引いていれば Low です。A が離しても、B がまだ引いているので、INT は Low のままです。MCU は、INT が Low になったら、両方に順に尋ねて、どちらが呼んだのかを調べます。"
+  note "High を押し出す出力をつなぐと、片方が High、もう片方が Low の時に、大きな電流が流れます。1 本の線を分け合えるのは、オープンドレインの出力だけです。"
+
+@style
+  lang ja
+
+@text en
+  title One interrupt line for several parts
+  note "A and B pull INT Low only when they have something to say, and let go of it otherwise. With no one pulling, R1 makes it High. That is why several parts can share one line."
+  note "With even one of them pulling, it is Low. After A has let go B still pulls, so INT stays Low. When INT goes Low, the MCU asks both of them in turn to learn which one called."
+  note "With outputs that drive High, a large current would flow while one is High and another Low. Only open-drain outputs can share a line."

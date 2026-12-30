@@ -1,0 +1,34 @@
+title 測る時だけ、電池の電圧を分ける
+power VBAT 4.2
+M1  TOP G VBAT pmos 1V 1
+R1  VBAT G 1M
+Q1  G B GND
+R2  EN B 100k
+R3  TOP ADC 100k
+R4  ADC GND 100k
+C1  ADC GND 100n
+part MCU 3.3V
+pin MCU.EN  EN  output
+pin MCU.ADC ADC analog
+
+@drive
+  time 300m
+  MCU.EN on 50m..150m
+
+@show
+  slider R3 R4 10k..1M
+  slider C1 1n..1u
+  wave EN TOP ADC
+  at 140m
+  note "電池は 4.2 V まで上がるので、3.3 V のマイコンでは直に読めません。R3 と R4 で半分にします。つないだままだと、読まない時も電池が減り続けるので、測る時だけ M1 で電源を入れます。"
+  note "M1 のゲートを 4.2 V まで上げないと切れないのに、マイコンは 3.3 V までしか出せません。そこで Q1 を間に入れ、R1 でゲートを電池の電圧まで引き上げます。"
+  note "C1 は、AD 変換が一瞬に取り込む電気を受け持ちます。その代わり、EN を High にしてから値が落ち着くまで、R3 と R4 を並べた 50 kΩ × C1 の 5 倍、ここでは約 25 ms 待ってから読みます。"
+
+@style
+  lang ja
+
+@text en
+  title Dividing the voltage of a battery only while it is read
+  note "A battery goes up to 4.2 V, which an MCU at 3.3 V cannot read directly, so R3 and R4 halve it. Left connected they would drain the battery all the time. M1 lets the current through only while it is read."
+  note "The gate of M1 has to go up to 4.2 V to turn it off, but the MCU gives no more than 3.3 V. So Q1 stands in between, and R1 pulls the gate up to the voltage of the battery."
+  note "C1 supplies what an A/D converter takes in at one moment. In return, after EN goes High the value takes time to settle: wait 5 times C1 × 50 kΩ, which is R3 and R4 side by side, here about 25 ms."

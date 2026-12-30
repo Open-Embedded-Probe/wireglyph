@@ -3,6 +3,7 @@ import { layout, textWidth } from "./layout.ts";
 import { alertsOf, assumedOf, axisOf, bytesNote, joinedOf, momentOf, nice, readersOf, resultsOf, startOf, STRIP, stripOf, timeAt, timeText, wavesOf, windowOf, type Window } from "./moving.ts";
 import { parse, slidOf, type Element as Part } from "./parse.ts";
 import { frame, picture, type RenderOptions, symbolsOf, type Symbols } from "./render.ts";
+import { toneOf, tuneAt, tunedOf } from "./response.ts";
 import { endOf, isSteady, simulate, sweep, type Run } from "./sim.ts";
 import { isEven, scaleOf, showOf, showTurn } from "./value.ts";
 import { clean, cleanWaves } from "./clean.ts";
@@ -18,11 +19,11 @@ const range = (max: number) => el("input", { type: "range", min: "0", max: Strin
 
 // sliders go through the values parts are sold in
 const E12 = [1, 1.2, 1.5, 1.8, 2.2, 2.7, 3.3, 3.9, 4.7, 5.6, 6.8, 8.2];
-const sch = document.getElementById("sch")!, wave = document.getElementById("wave")!, views = document.getElementById("views")!, strip = document.getElementById("strip")!, controls = document.getElementById("controls")!;
+const sch = document.getElementById("sch")!, wave = document.getElementById("wave")!, tone = document.getElementById("tone")!, views = document.getElementById("views")!, strip = document.getElementById("strip")!, controls = document.getElementById("controls")!;
 
 /** What a reader has set: it stays when the language changes. */
 type Kept = { sliders: string[]; toggles: boolean[]; t: number; seen: Window; along: number };
-type Shown = { point: (e: PointerEvent) => void; part: (k: number) => void; pan: (e: PointerEvent) => void; draw: () => void };
+type Shown = { point: (e: PointerEvent) => void; tune: (e: PointerEvent) => void; part: (k: number) => void; pan: (e: PointerEvent) => void; draw: () => void };
 
 function show(lang: Lang, kept?: Kept): Shown {
   const doc = parse(source, lang), l = layout(doc, true).layout!, end = endOf(doc), L = wordsOf(doc), steady = isSteady(doc);
@@ -32,7 +33,7 @@ function show(lang: Lang, kept?: Kept): Shown {
   const sliders = doc.show.sliders.map((s) => {
     const e = slidOf(doc, s.refs[0]!), steps: number[] = [], first = e.value ?? s.from;
     const near = (a: number, b: number) => Math.abs(a - b) <= 1e-6 * Math.max(Math.abs(a), Math.abs(b));
-    if (e.kind === "VR" || e.turn === "%") for (let v = Math.ceil(s.from); v <= s.to; v++) steps.push(v);
+    if (e.kind === "VR" || e.kind === "PV" || e.turn === "%") for (let v = Math.ceil(s.from); v <= s.to; v++) steps.push(v);
     else if (isEven(e)) { const step = nice(s.to - s.from, 60); for (let k = Math.ceil(s.from / step - 1e-6); k * step <= s.to + step * 1e-6; k++) steps.push(Number((k * step).toPrecision(6))); }
     else for (let d = Math.floor(Math.log10(s.from)) - 1; d <= Math.log10(s.to); d++) for (const m of E12) { const v = Number(`${m}e${d}`); if (v >= s.from * 0.9999 && v <= s.to * 1.0001) steps.push(v); }
     for (const v of [s.from, s.to, first]) if (!steps.some((w) => near(w, v))) steps.push(v);
@@ -41,7 +42,7 @@ function show(lang: Lang, kept?: Kept): Shown {
     input.value = String(start);
     return { e, refs: s.refs, steps, scale: scaleOf(e, steps[0]!, steps.at(-1)!), start, input, out: el("output"), value: () => steps[Number(input.value)]! };
   });
-  const sayOf = (e: Part, v: number) => (e.kind === "VR" || e.wave || e.beta ? showTurn : showOf)(e, v);
+  const sayOf = (e: Part, v: number) => (e.kind === "VR" || e.kind === "PV" || e.wave || e.beta ? showTurn : showOf)(e, v);
   const toggles = doc.show.toggles.map((t) => ({ ref: t.ref, input: el("input", { type: "checkbox", checked: true }) }));
   const now = range(1000), nowOut = el("output"), when = el("p", { className: "when" }), alerts = el("div", { className: "alerts", role: "status" }), note = el("div", { className: "note" }), table = el("tbody");
   // The page opens with the whole of the time. What part of it is seen is chosen right over the waves: one that has a
@@ -89,10 +90,10 @@ function show(lang: Lang, kept?: Kept): Shown {
   // room for the longest of its values from the start, or the sliders would change their length as they are moved
   for (const s of sliders) s.out.style.minWidth = `${(Math.max(...s.steps.map((v) => textWidth(sayOf(s.e, v), "v"))) / 15).toFixed(1)}em`;
   for (const s of sliders) line(s.refs.join(", ") + (s.e.note ? ` ${s.e.note}` : ""), s.input, s.out);
-  controls.replaceChildren(when, grid, alerts, el("div", { className: "row" }, ...(doc.elements.some((e) => !["C", "L", "LOAD", "F", "MOT", "X", "FB", "CMC"].includes(e.kind) && e.form !== "battery") ? [el("label", {}, L("symbol") + " ", shape)] : []), el("label", {}, L("style") + " ", themes), ...toggles.map((t) => el("label", {}, t.input, " " + L("fit", t.ref))), ...(sliders.length || toggles.length ? [reset] : []), ...(langs.length > 1 ? [el("label", {}, L("language") + " ", tongue)] : [])), el("table", {}, table), note);
+  controls.replaceChildren(when, grid, alerts, el("div", { className: "row" }, ...(doc.elements.some((e) => !["C", "L", "LOAD", "F", "MOT", "X", "FB", "CMC", "PV"].includes(e.kind) && e.form !== "battery") ? [el("label", {}, L("symbol") + " ", shape)] : []), el("label", {}, L("style") + " ", themes), ...toggles.map((t) => el("label", {}, t.input, " " + L("fit", t.ref))), ...(sliders.length || toggles.length ? [reset] : []), ...(langs.length > 1 ? [el("label", {}, L("language") + " ", tongue)] : [])), el("table", {}, table), note);
 
   const ghost = el("p", { className: "ghosted" }, L(steady ? "curve" : "ghost"));
-  note.append(...[...doc.show.notes, ...(readersOf(doc).length && (!steady || sliders.length) ? [L("band")] : []), bytesNote(doc), ...(sliders.length || toggles.length ? [ghost] : []), joinedOf(doc, l), assumedOf(doc)].filter(Boolean).map((s) => (typeof s === "string" ? el("p", {}, s) : s)));
+  note.append(...[...doc.show.notes, ...(readersOf(doc).length && (!steady || sliders.length) ? [L("band")] : []), bytesNote(doc), ...(sliders.length || toggles.length ? [ghost] : []), doc.show.response ? L("small") : "", joinedOf(doc, l), assumedOf(doc)].filter(Boolean).map((s) => (typeof s === "string" ? el("p", {}, s) : s)));
 
   // the circuit alone, and its waves alone, to copy as an image or to save
   const back = document.getElementById("index");
@@ -121,7 +122,7 @@ function show(lang: Lang, kept?: Kept): Shown {
   };
   take("take", "copyPicture", called, () => clean(doc, { ...options, symbols: shape.value as Symbols, theme: themes.value as Theme }, values(), gone()));
   // never narrower than its words need, as it is on a telephone
-  if (!steady || sliders.length) take("takeWave", "copyWaves", `${called}-graph`, () => { const W = Math.max(640, wave.clientWidth), drawnNow = wavesIn(W, true); return drawnNow && cleanWaves(doc, drawnNow, W, themes.value as Theme); });
+  if (!steady || sliders.length) take("takeWave", "copyWaves", `${called}-graph`, () => { const W = Math.max(640, wave.clientWidth), waves = wavesIn(W, true), below = toneIn(W, true), drawnNow = waves && below ? { inner: `${waves.inner}\n<g transform="translate(0 ${waves.height + 10})">${below.inner}</g>`, height: waves.height + 10 + below.height } : waves; return drawnNow && cleanWaves(doc, drawnNow, W, themes.value as Theme); });
 
   // how the circuit is written, in the language it is read in; it stays open when that changes
   const box = document.getElementById("written");
@@ -150,6 +151,8 @@ function show(lang: Lang, kept?: Kept): Shown {
     if (!s) return null;
     try { return wavesOf(doc, l, curve(values(), gone()), curve(started, new Set()), alone ? null : s.scale.of(s.value()), { a: 0, b: s.scale.long }, W, false, axisOf(doc, along, W)); } catch { return null; }
   }
+  /** How what is small comes through at each frequency, where that is asked for. */
+  const toneIn = (W: number, alone = false) => (run.response ? toneOf(doc, run.response, first.response ?? run.response, alone ? null : tunedOf(doc, values()), W) : null);
 
   function drawNow(): void {
     if (steady) t = 0.5;
@@ -168,6 +171,8 @@ function show(lang: Lang, kept?: Kept): Shown {
     const waves = wavesIn(W);
     strip.innerHTML = whole || steady ? "" : `<svg width="${W}" height="${STRIP}" viewBox="0 0 ${W} ${STRIP}" role="img" aria-label="${L("all")}">${stripOf(doc, run, t, v, W)}</svg>`;
     wave.innerHTML = waves ? `<svg width="${W}" height="${waves.height}" viewBox="0 0 ${W} ${waves.height}" role="img">${waves.inner}</svg>` : "";
+    const own = toneIn(W);
+    tone.innerHTML = own ? `<svg width="${W}" height="${own.height}" viewBox="0 0 ${W} ${own.height}" role="img">${own.inner}</svg>` : "";
   }
   function change(): void {
     for (const s of sliders) s.out.value = sayOf(s.e, s.value());
@@ -211,6 +216,14 @@ function show(lang: Lang, kept?: Kept): Shown {
       s.input.value = String(s.steps.reduce((best, v, k) => (Math.abs(s.scale.of(v) - want) < Math.abs(s.scale.of(s.steps[best]!) - want) ? k : best), 0));
       change();
     }, part, draw: drawNow,
+    // the frequency goes where it is pressed or dragged, if there is a slider for it
+    tune: (e) => {
+      const s = sliders.find((s) => s.e.turn === "Hz" && s.refs.includes(doc.show.response?.of ?? ""));
+      if (!s || !run.response || (e.type === "pointermove" && !e.buttons)) return;
+      const want = Math.log(tuneAt(e.clientX - tone.getBoundingClientRect().left, tone.clientWidth, run.response));
+      s.input.value = String(s.steps.reduce((best, v, k) => (Math.abs(Math.log(v) - want) < Math.abs(Math.log(s.steps[best]!) - want) ? k : best), 0));
+      change();
+    },
     pan: (e) => { const long = seen.b - seen.a, a = Math.max(0, Math.min(end - long, at(e, strip, windowOf(doc)) - long / 2)); t += a - seen.a; seen = { a, b: a + long }; drawNow(); },
   };
 }
@@ -220,6 +233,8 @@ const written = parse(source), langs = LANGS.filter((k) => written.langs.include
 const asked = langOf(new URLSearchParams(location.search).get("lang") ?? "");
 const wanted = [asked, chosen().lang].map((t) => langs.find((k) => k === t)).find(Boolean) ?? options.lang ?? langFor(navigator.languages, langs, written.lang);
 let shown = show(wanted);
+tone.addEventListener("pointerdown", (e) => shown.tune(e));
+tone.addEventListener("pointermove", (e) => shown.tune(e));
 wave.addEventListener("pointermove", (e) => shown.point(e));
 wave.addEventListener("pointerdown", (e) => { const tab = (e.target as Element).closest<SVGElement>(".name"); if (tab) shown.part(Number(tab.dataset.part)); else shown.point(e); });
 // the whole in little: the part that is seen goes where it is pressed or dragged

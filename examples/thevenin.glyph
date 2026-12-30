@@ -1,0 +1,28 @@
+title 電源と抵抗のまとまりを、1 つの電池と抵抗に置き換える
+V1 A GND 9V
+R1 A OUT 1k
+R2 OUT GND 2k
+R3 OUT GND 1k "つなぐ相手"
+V2 B GND 6V "V1、R1、R2 の代わり"
+R4 B OUT2 667
+R5 OUT2 GND 1k "つなぐ相手"
+
+@show
+  slider R3 R5 100..100k
+  wave OUT OUT2 together
+  wave R3 R5 together
+  note "上の回路の V1、R1、R2 は、OUT から見ると、6 V の電池と 667 Ω の抵抗 1 本と見分けがつきません。つなぐ相手を 100 Ω から 100 kΩ まで変えても、2 つの線は重なったままです。"
+  note "6 V は、何もつながない時の OUT の電圧です（9 V × 2 ÷ 3）。667 Ω は、V1 を線に置き換えた時に OUT から見える抵抗で、R1 と R2 を並べた値です。"
+  note "分圧の出力につなぐ相手が 667 Ω の 10 倍より大きければ、電圧は 1 割も下がりません。複雑な回路でも、つなぐ相手に影響するのはこの 2 つの数だけです。テブナンの定理と呼びます。"
+
+@style
+  lang ja
+
+@text en
+  title A supply and its resistors stand for one battery and one resistor
+  V2 "stands for V1, R1 and R2"
+  R3 "what is connected"
+  R5 "what is connected"
+  note "Seen from OUT, V1, R1 and R2 of the circuit above cannot be told from one battery of 6 V and one resistor of 667 Ω. Change what is connected from 100 Ω to 100 kΩ: both give the same all the way."
+  note "The 6 V are what OUT has with nothing connected: 9 V × 2 / 3. The 667 Ω are what is seen from OUT with V1 replaced by a wire: R1 and R2 side by side."
+  note "If what is connected to a divider has over 10 times those 667 Ω, the voltage drops by less than a tenth. However complicated a circuit is, these two numbers are all that matters to what is connected. This is known as Thévenin's theorem."

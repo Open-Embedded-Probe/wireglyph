@@ -374,3 +374,29 @@ test("a port that is not drawn is told with the line it is on", () => {
   const { diagnostics } = laid("power V 5\nR1 V C 1k\nR2 A B 1k\nQ1 C B GND npn\nport C\nport B\nport A");
   assert.deepEqual(diagnostics, [{ line: 6, severity: "warning", message: "B is not at an end of the row: its port is not drawn" }]);
 });
+
+test("a frame goes round what is one part in truth, with its name, and round nothing else", () => {
+  const T = "power VDD 3.3\npart MCU 3.3V\npin MCU.A SIG output\nR1 SIG OUT 1k\nD1 GND OUT 5V\nC1 OUT GND 100p\nR2 OUT GND 10k\n";
+  const { l, diagnostics } = laid(`${T}frame "guard" D1 C1`), [f] = l.frames, at = (ref: string) => l.elements.find((e) => e.el.ref === ref)!;
+  assert.deepEqual(diagnostics, []);
+  for (const ref of ["D1", "C1"]) assert.ok(at(ref).x > f!.x1 && at(ref).x < f!.x2 && at(ref).y > f!.y1 && at(ref).y < f!.y2, ref);
+  for (const ref of ["R1", "R2"]) assert.ok(!(at(ref).x > f!.x1 && at(ref).x < f!.x2 && at(ref).y > f!.y1 && at(ref).y < f!.y2), ref);
+  assert.equal(clash(l), null);
+  assert.match(draw(`${T}frame "guard" D1 C1`).svg!, /<g class="frame"><rect [^>]*><text [^>]*>guard</);
+  // the circuit is where it was
+  assert.deepEqual(l.elements, laid(T).l.elements);
+  const among = laid(`${T}frame "guard" D1 R2`);
+  assert.deepEqual([among.l.frames.length, among.diagnostics.map((d) => d.message)], [0, ['C1 stands among what the frame "guard" is round: it is left out']]);
+  assert.match(parse(`${T}frame "guard" D9`).diagnostics[0]!.message, /there is no D9/);
+  assert.match(parse(`${T}frame "a" D1\nframe "b" D1 C1`).diagnostics[0]!.message, /D1 is in a frame already/);
+  assert.match(parse(`${T}frame D1`).diagnostics[0]!.message, /a frame is/);
+  const put = `${T}frame "guard" D1 C1\n@text ja\nframe "保護"`;
+  assert.deepEqual([parse(put).diagnostics, parse(put, "ja").frames[0]!.name], [[], "保護"]);
+});
+
+test("the frames of the examples have nothing of others on them, whether they move or not", () => {
+  for (const f of examples) for (const lang of ["ja", "en"] as const) for (const live of [false, true]) {
+    const doc = parse(readFileSync(`examples/${f}`, "utf8"), lang);
+    if (doc.frames.length) assert.equal(clash(layout(doc, live).layout!), null, `${f} ${lang} ${live}`);
+  }
+});

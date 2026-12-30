@@ -6,7 +6,7 @@ import type { Lang } from "./words.ts";
 export function writtenIn(source: string, lang: Lang): { circuit: string; rest: string } {
   const own = parse(source), put = parse(source, lang), words = new Map<string, string>();
   const pair = (a: (string | undefined)[], b: (string | undefined)[]) => a.forEach((s, k) => { if (s && b[k]) words.set(s, b[k]); });
-  if (own.langs.includes(lang)) for (const of of [(d: typeof own) => [d.title], (d: typeof own) => d.elements.map((e) => e.note), (d: typeof own) => d.pins.map((p) => p.note), (d: typeof own) => d.show.zooms.map((z) => z.name), (d: typeof own) => d.show.notes, (d: typeof own) => d.show.measures.map((m) => m.caption)]) pair(of(own), of(put));
+  if (own.langs.includes(lang)) for (const of of [(d: typeof own) => [d.title], (d: typeof own) => d.frames.map((f) => f.name), (d: typeof own) => d.elements.map((e) => e.note), (d: typeof own) => d.pins.map((p) => p.note), (d: typeof own) => d.show.zooms.map((z) => z.name), (d: typeof own) => d.show.notes, (d: typeof own) => d.show.measures.map((m) => m.caption)]) pair(of(own), of(put));
   const lines: string[] = [];
   let part = "";
   for (const line of source.split(/\r?\n/)) {

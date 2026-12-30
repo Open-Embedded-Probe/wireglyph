@@ -1,0 +1,35 @@
+title 計装アンプ：センサーに触らずに、わずかな差を読む
+V1   A   GND  2.505V    "センサーの＋"
+V2   B   GND  2.5V      "センサーの−"
+OP1  X   A    FA  ±5V
+OP2  Y   B    FB  ±5V
+R1   X   FA   10k
+R2   Y   FB   10k
+R3   FA  FB   220
+R4   X   P    10k
+R5   P   GND  10k
+R6   Y   N    10k
+R7   OUT N    10k
+OP3  OUT P    N   ±5V
+
+@show
+  slider V1 2.48V..2.52V
+  slider R3 100..10k
+  slider V2 2.48V..2.52V
+  wave X Y OUT
+  note "A と B は、それぞれ OP1 と OP2 の入力だけにつながります。電流が流れないので、内部の抵抗が大きいセンサーでも電圧が下がりません。"
+  note "FA は A と、FB は B と同じ電圧になるので、R3 には A と B の差だけがかかります。その電流が R1 と R2 も通り、X と Y の差は A と B の差の (1 + 2 × R1 ÷ R3) 倍、ここでは約 92 倍になります。"
+  note "OP3 が X と Y の差を取り、A と B に共通の 2.5 V を消します。わずか 5 mV の差が、OUT では約 0.46 V です。"
+  note "倍率は R3 の 1 本だけで決まります。INA128 のような計装アンプの IC は、R3 だけを外に付けるようにした、この回路です。"
+
+@style
+  lang ja
+
+@text en
+  title Instrumentation amplifier: a tiny difference, leaving the sensor alone
+  V1 "+ of the sensor"
+  V2 "− of the sensor"
+  note "A and B go to nothing but an input of OP1 and of OP2. No current flows there, so even a sensor with a large resistance inside keeps its voltage."
+  note "FA has the voltage of A and FB that of B, so R3 has just their difference across it. Its current goes through R1 and R2 too, and X and Y differ by (1 + 2 × R1 / R3) times as much as A and B, here about 92 times."
+  note "OP3 takes the difference of X and Y, and with it the 2.5 V that A and B have in common are gone. A difference of only 5 mV comes to about 0.46 V at OUT."
+  note "R3 alone sets how many times it amplifies. ICs such as the INA128 are this circuit with only R3 left outside."

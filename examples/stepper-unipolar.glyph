@@ -1,0 +1,53 @@
+title 5 本線のステッピングモーターを ULN2003 で回す
+power VM 5
+L1 VM A 10m 50 "巻線 1"
+L2 VM B 10m 50 "巻線 2"
+L3 VM C 10m 50 "巻線 3"
+L4 VM D 10m 50 "巻線 4"
+part MCU 3.3V
+part DR1 ULN2003 max 50V 500mA
+pin MCU.D2 I1 output
+pin MCU.D3 I2 output
+pin MCU.D4 I3 output
+pin MCU.D5 I4 output
+pin DR1.1B I1 input
+pin DR1.2B I2 input
+pin DR1.3B I3 input
+pin DR1.4B I4 input
+pin DR1.1C A open-drain
+pin DR1.2C B open-drain
+pin DR1.3C C open-drain
+pin DR1.4C D open-drain
+pin DR1.COM VM power
+frame "ステッピングモーター（28BYJ-48 など）" L1 L2 L3 L4
+
+@drive
+  time 16m
+  MCU.D2 on 0..4m 12m..16m
+  MCU.D3 on 0..8m
+  MCU.D4 on 4m..12m
+  MCU.D5 on 8m..16m
+
+@show
+  slider L1 L2 L3 L4 2m..50m
+  wave L1 L2 L3 L4 A
+  at 6m
+  note "4 つの巻線の片側が、中でまとめて電源につながっています。もう片側を ULN2003 が順に GND へ引くと、電流の流れる巻線が移っていき、軸が 1 段ずつ回ります。"
+  note "隣り合う 2 つに同時に流しています。1 つずつより力が出ます。順を逆にすると、逆に回ります。"
+  note "電流の向きを変える必要がないので、トランジスターは GND へ引く 4 つで済みます。4 本線のモーターでは向きも変えるため、H ブリッジが 2 つ要ります。その代わり、いつも巻線の半分しか使えず、力は弱くなります。"
+  note "巻線の電流を切ると、A の電圧が電源より上へ跳ね上がります。COM を電源につないであるので、ULN2003 の中のダイオードがそれを逃がします。"
+
+@style
+  lang ja
+
+@text en
+  title Turning a stepper motor with five wires by a ULN2003
+  L1 "winding 1"
+  L2 "winding 2"
+  L3 "winding 3"
+  L4 "winding 4"
+  frame "stepper motor, such as a 28BYJ-48"
+  note "One end of all four windings is joined to the supply inside. The ULN2003 pulls the other ends to GND in turn, so the current moves on from winding to winding and the shaft turns step by step."
+  note "Two neighbours carry current at the same time, which gives more force than one alone. In the opposite order it turns the other way."
+  note "The current always flows the same way, so four transistors that pull to GND are enough. A motor with four wires needs its current reversed, which takes two H-bridges. In return, only half of the windings are in use at a time, and the force is less."
+  note "When the current of a winding is cut, the voltage at A jumps over the supply. COM is joined to the supply, so the diodes inside the ULN2003 lead that away."

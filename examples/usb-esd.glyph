@@ -4,6 +4,7 @@ R1    HV BODY   10M
 C1    BODY GND  100p  "人の体"
 SW1   BODY HAND       "端子に触れる"
 R2    HAND DP   1.5k  "指"
+frame "帯電した人" V1 R1 C1 SW1 R2
 R3    DP GND    15k
 D1    DP VBUS
 D2    GND DP
@@ -39,6 +40,7 @@ pin MCU.D+ DP input
 
 @text en
   title Guarding a data line of USB against static electricity
+  frame "a person with a charge"
   V1 "the static charge"
   C1 "a person"
   SW1 "touching a contact"

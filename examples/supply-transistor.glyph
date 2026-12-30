@@ -1,0 +1,23 @@
+title ツェナーダイオードにトランジスターを足した電源
+power VIN 9
+R1    VIN B    470
+D1    GND B    5.6V
+Q1    VIN B    OUT  100  max 1W
+LOAD1 OUT GND  100mA 5V
+
+@show
+  slider LOAD1 1m..1
+  slider D1 3.3V..7.5V
+  wave OUT Q1
+  note "D1 が B を約 5.6 V に保ち、OUT はそこから Q1 の約 0.7 V を引いた約 4.9 V になります。OUT が下がると、Q1 のベースとエミッターの間の電圧が増え、Q1 がもっと流して引き戻します。"
+  note "使う電流は Q1 が受け持ちます。B から取るのはその 100 分の 1 なので、100 mA 使っても D1 の電流はほとんど変わりません。"
+  note "入力と出力の差は、すべて Q1 の熱になります。9 V から 5 V を 100 mA で作ると約 0.4 W です。レギュレーター IC の中でも同じことが起きていて、IC には、流しすぎと熱を防ぐ仕組みが加わっています。"
+
+@style
+  lang ja
+
+@text en
+  title A supply from a Zener diode and a transistor
+  note "D1 holds B at about 5.6 V, and OUT is that less about 0.7 V of Q1, about 4.9 V. When OUT goes down there is more between the base and the emitter of Q1, which lets more through and pulls it back."
+  note "Q1 carries the current that is used. It takes a hundredth of it from B, so even at 100 mA the current of D1 hardly changes."
+  note "All that the input is higher than the output becomes heat in Q1: about 0.4 W for 100 mA at 5 V from 9 V. The same happens inside a regulator IC, which also guards itself against too much current and heat."

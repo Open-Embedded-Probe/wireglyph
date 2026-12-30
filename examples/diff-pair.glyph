@@ -1,0 +1,34 @@
+title 差動対：オペアンプの入り口
+power VCC 5
+power VEE -5
+V1   A    GND  ±20mV 1kHz
+V2   B    GND  0V
+R1   VCC  C1   10k
+R2   VCC  C2   10k
+Q1   C1   A    E    200
+Q2   C2   B    E    200
+R3   E    VEE  10k
+
+@show
+  slider V1 5mV..200mV
+  slider V2 -100mV..100mV
+  slider R3 4.7k..47k
+  wave A
+  wave C1 C2 together
+  wave Q1 Q2 together
+  at 1.25m
+  measure swing C1
+  note "R3 が、2 つのトランジスターを合わせた電流を約 0.44 mA に決めています。A と B が同じ電圧なら、半分ずつ流れます。"
+  note "A が B よりわずかに高くなると、電流は Q1 へ寄り、その分 Q2 から減ります。合計は変わりません。C1 と C2 は、A と B の差の約 40 倍で、互いに逆に動きます。"
+  note "A と B を一緒に動かしても、出てくるものはほとんど変わりません。2 つに共通のノイズや、温度による変化が消えます。オペアンプの中の、最初の段はこの形です。"
+  note "差が 100 mV を超えると、電流はすべて片方へ移り、それ以上は変わりません。"
+
+@style
+  lang ja
+
+@text en
+  title Differential pair: the way into an op-amp
+  note "R3 sets the current of the two transistors together, about 0.44 mA. With A and B at the same voltage each of them carries half."
+  note "When A gets a little higher than B, current moves over to Q1, and Q2 has that much less. The sum stays. C1 and C2 go opposite ways, by about 40 times what A and B differ by."
+  note "When A and B move together, hardly anything comes out. Noise that both have in common is gone, and so is what the temperature changes. The first stage inside an op-amp looks like this."
+  note "Once they differ by over 100 mV all of the current has moved to one side, and nothing more changes."

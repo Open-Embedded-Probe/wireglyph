@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="726" height="268" viewBox="-58 40 726 268" role="img" lang="ja">
+<title>決まった高さの音だけを通す</title>
+<desc>V1 ±500 mV 1 kHz: IN - GND; R1 8.2 kΩ: IN - X; R2 910 Ω: X - GND; C1 33 nF: X - OUT; C2 33 nF: X - N; R3 27 kΩ: OUT - N; OP1 ±5 V: OUT - GND - N</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.frame rect{stroke-width:1.4;stroke-dasharray:6 4}.frame text{font-weight:650}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env,.frame rect{stroke:#6a7280}.frame rect{fill:#f1f4f6}.frame .pin{fill:#1d222b}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env,.frame rect{stroke:#93a0b3}.frame rect{fill:#1b212d}.frame .pin{fill:#e4e8ef}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="-58" y="40" width="726" height="268"/>
+<g id="net-IN"><title>IN</title>
+  <path class="w" d="M0 180H70"/>
+  <path class="w" d="M0 180V195"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M540 192H526M526 192V220"/>
+  <path class="w" d="M0 255V270"/>
+  <path class="w" d="M200 255V270"/>
+</g>
+<g id="net-X"><title>X</title>
+  <path class="w" d="M130 180H380M310 250H380M310 180V250"/>
+  <path class="w" d="M200 180V195"/>
+</g>
+<g id="net-N"><title>N</title>
+  <path class="w" d="M510 180V100M440 180H540"/>
+  <path class="w" d="M510 100H540"/>
+</g>
+<g id="net-OUT"><title>OUT</title>
+  <path class="w" d="M630 180V100M600 180H640M440 250H540M640 180V250M640 250H540"/>
+  <path class="w" d="M600 100H630"/>
+</g>
+<path class="s" d="M-11 270H11M-7 275H7M-3 280H3"/>
+<path class="s" d="M189 270H211M193 275H207M197 280H203"/>
+<path class="s" d="M515 220H537M519 225H533M523 230H529"/>
+<g id="R1"><title>R1</title>
+  <g transform="translate(100 180) rotate(-90)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text x="100" y="160" text-anchor="middle"><tspan class="id">R1</tspan><tspan class="v" dx="6">8.2 kΩ</tspan></text>
+</g>
+<g id="V1"><title>V1</title>
+  <g transform="translate(0 225)"><path class="w" d="M0 -30V-13M0 13V30"/><circle class="s" cy="0" r="13"/><path class="s" d="M-8 0C-8 -7 0 -7 0 0S8 7 8 0"/><path class="s" d="M5 -21H12M8.5 -24.5V-17.5"/></g>
+  <text class="id" x="20" y="221" text-anchor="start">V1</text>
+  <text class="v" x="20" y="240" text-anchor="start">±500 mV 1 kHz</text>
+</g>
+<g id="C2"><title>C2</title>
+  <g transform="translate(410 180) rotate(-90)"><path class="w" d="M0 -30V-4M0 4V30"/><path class="s" d="M-14 -4H14M-14 4H14"/></g>
+  <text x="410" y="160" text-anchor="middle"><tspan class="id">C2</tspan><tspan class="v" dx="6">33 nF</tspan></text>
+</g>
+<g id="R2"><title>R2</title>
+  <g transform="translate(200 225)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="220" y="221" text-anchor="start">R2</text>
+  <text class="v" x="220" y="240" text-anchor="start">910 Ω</text>
+</g>
+<g id="OP1"><title>OP1</title>
+  <g transform="translate(570 180)"><path class="w" d="M-30 0V-12H-20M-20 12H-30"/><path class="w" d="M24 0H30"/><path class="s" d="M-20 -28V28L24 0ZM-16 -12H-8M-16 12H-8M-12 8V16"/></g>
+  <text x="570" y="143" text-anchor="middle"><tspan class="id">OP1</tspan><tspan class="v" dx="6">±5 V</tspan></text>
+</g>
+<g id="R3"><title>R3</title>
+  <g transform="translate(570 100) rotate(-90) scale(1 -1)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text x="570" y="80" text-anchor="middle"><tspan class="id">R3</tspan><tspan class="v" dx="6">27 kΩ</tspan></text>
+</g>
+<g id="C1"><title>C1</title>
+  <g transform="translate(410 250) rotate(-90)"><path class="w" d="M0 -30V-4M0 4V30"/><path class="s" d="M-14 -4H14M-14 4H14"/></g>
+  <text x="410" y="230" text-anchor="middle"><tspan class="id">C1</tspan><tspan class="v" dx="6">33 nF</tspan></text>
+</g>
+<circle class="dot" cx="310" cy="180" r="3.6"/>
+<circle class="dot" cx="200" cy="180" r="3.6"/>
+<circle class="dot" cx="510" cy="180" r="3.6"/>
+<circle class="dot" cx="630" cy="180" r="3.6"/>
+<text class="net" x="35" y="171" text-anchor="middle">IN</text>
+<text class="net" x="255" y="171" text-anchor="middle">X</text>
+<text class="net" x="490" y="171" text-anchor="middle">N</text>
+<text class="net" x="490" y="241" text-anchor="middle">OUT</text>
+</svg>

@@ -1,0 +1,26 @@
+title トランジスターの特性：電圧を変えても電流はほぼ同じ
+V1  VCE GND 5V "コレクターの電圧"
+I1  GND B1  10uA
+I2  GND B2  20uA
+I3  GND B3  30uA
+Q1  VCE B1  GND 100
+Q2  VCE B2  GND 100
+Q3  VCE B3  GND 100
+
+@show
+  slider V1 0..5
+  slider I1 I2 I3 1uA..100uA
+  wave Q1 Q2 Q3 together
+  note "ベースの電流を 10 µA、20 µA、30 µA に決めて、コレクターの電圧を 0 V から 5 V まで変えています。0.3 V ほどを超えると、電流はベースの電流の 100 倍で止まり、それ以上は電圧を上げてもほとんど増えません。"
+  note "平らな所では、電流はベースで決まります。増幅や、決まった電流を流すのに使います。左端の急な所では、コレクターの電圧がほとんど残りません。スイッチとしてオンにしている時は、この状態です。"
+  note "実物では、平らな所も右へ少し上がります。ベースの電流に対する倍率も、同じ型番の中で 2 倍以上違います。"
+
+@style
+  lang ja
+
+@text en
+  title What a transistor does: the current hardly depends on the voltage
+  V1 "the voltage at the collector"
+  note "The currents into the bases are set to 10, 20 and 30 µA, and the voltage at the collectors goes from 0 V to 5 V. Above some 0.3 V the current stops at 100 times that of the base, and more voltage makes hardly any difference."
+  note "Where it is flat the base decides the current. That is used to amplify and to set a current. On the steep part at the left hardly any voltage is left at the collector: this is where a transistor used as a switch is while it is on."
+  note "In a real one the flat part climbs a little to the right, and how many times the current of the base it carries differs by more than twice among parts of the same type."

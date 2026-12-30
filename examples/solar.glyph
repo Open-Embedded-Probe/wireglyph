@@ -1,0 +1,22 @@
+title 太陽電池：つなぐ相手で、取り出せる電力が変わる
+PV1 P GND 6V 100mA "太陽電池"
+R1  P GND 47 "使う側"
+
+@show
+  slider R1 5..1k
+  slider PV1 5%..100%
+  wave P R1
+  note "太陽電池は、明るさで決まる電流を流そうとします。R1 が小さい間は、電流が約 100 mA のままで、電圧だけが R1 に比例して上がります。6 V に近づくと、電流が急に減ります。"
+  note "電力は電圧 × 電流です。R1 が 5 Ω だと 0.05 W、1 kΩ だと 0.04 W しか取り出せませんが、55 Ω あたりでは約 0.48 W になります。曲がり角のあたりが、いちばん多く取り出せる所です。"
+  note "PV1 のつまみで明るさを半分にすると、電流は半分になりますが、つながない時の電圧はほとんど下がりません。いちばんよい R1 は約 2 倍になります。明るさに合わせていつも曲がり角で使うように調べ続けるのが、MPPT と呼ばれる充電器です。"
+
+@style
+  lang ja
+
+@text en
+  title A solar cell: how much power it gives depends on what is connected
+  PV1 "solar panel"
+  R1 "what uses it"
+  note "A solar cell tries to give a current that is set by the light. While R1 is small it stays at about 100 mA, and only the voltage goes up with R1. Close to 6 V the current falls off fast."
+  note "Power is voltage × current. With R1 at 5 Ω it is just 0.05 W and at 1 kΩ 0.04 W, but at some 55 Ω it is about 0.48 W. The most is to be had around the bend."
+  note "Set PV1 to half the light: the current is halved, but the voltage with nothing connected hardly drops, and the best R1 is about twice as large. Chargers that keep looking for the bend as the light changes are said to have MPPT."

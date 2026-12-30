@@ -23,7 +23,8 @@ pin MCU.D2      OUT    input
   slider VR1 30%..70%
   toggle R3
   toggle C2
-  wave IN REF OUT
+  wave IN REF together
+  wave OUT
   zoom 6m..12m "上がって境目を越える所"
   zoom 28m..34m "下がって境目を越える所"
   at 9.2m "上がって境目を越える所"

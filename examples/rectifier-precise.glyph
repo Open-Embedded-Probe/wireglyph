@@ -1,0 +1,28 @@
+title 小さな信号を、ダイオードの電圧に邪魔されずに整流する
+V1   IN  GND  ±300mV 1kHz
+OP1  X   IN   OUT  ±5V
+D1   X   OUT
+R1   OUT GND  10k
+D2   IN  DIO      "ダイオードだけの時"
+R2   DIO GND  10k
+
+@show
+  slider V1 200Hz..20kHz
+  wave IN OUT together
+  wave X DIO
+  at 1.25m
+  measure high OUT
+  measure high DIO
+  note "ダイオードは 0.6 V ほどないと電流を流しません。D2 だけでは、0.3 V の信号は DIO にほとんど出ません。"
+  note "OP1 は、OUT が IN と同じ電圧になるように X を動かします。D1 で失う分だけ X を高くするので、OUT には IN のプラスの側がそのまま出ます。"
+  note "IN がマイナスの間は D1 が電流を止め、X は −5 V に張りつきます。次にプラスになった時、X がそこから戻るまでの間だけ OUT が遅れます。V1 の周波数を上げると、遅れが目立ちます。"
+
+@style
+  lang ja
+
+@text en
+  title Rectifying a small signal in spite of the diode's voltage
+  D2 "a diode alone"
+  note "A diode carries next to nothing under about 0.6 V. With D2 alone, hardly any of a signal of 0.3 V gets to DIO."
+  note "OP1 moves X until OUT has the voltage of IN. X goes higher by what D1 takes, so the positive half of IN comes out at OUT just as it is."
+  note "While IN is negative D1 blocks, and X sits at −5 V. When IN becomes positive again, OUT is late until X has come back from there. At a higher frequency of V1 that shows."

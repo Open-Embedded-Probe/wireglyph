@@ -18,6 +18,7 @@ pin MCU.ADC  OUT  analog
   slider V1 1mV..50mV
   slider R3 1k..220k
   wave MIC P OUT
+  response V1 OUT 1Hz..1MHz
   measure swing MIC
   measure swing OUT
   measure high OUT

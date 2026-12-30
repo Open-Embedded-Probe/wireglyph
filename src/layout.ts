@@ -45,6 +45,8 @@ export type Layout = {
   aka: Map<string, string>;
   /** The nets whose lines would have been joined so, but for the room there was for a line between them. */
   joined: string[];
+  /** Round what stands together for one thing, with its name. */
+  frames: (Area & { refs: string[]; label: Label })[];
   bounds: { x: number; y: number; w: number; h: number };
 };
 
@@ -204,6 +206,7 @@ export function layout(doc: Doc, live = false): { layout: Layout | null; diagnos
       out = unshifted;
       if (!connectionsHold(doc, out)) throw new CannotDraw(0, "the drawing does not match the connections (a fault in WireGlyph)");
     }
+    if (doc.frames.length) { out = { ...out, frames: framed(doc, out, diagnostics) }; out.bounds = boundsOf(out); }
     return { layout: out, diagnostics };
   } catch (e) {
     if (!(e instanceof CannotDraw)) throw e;
@@ -294,7 +297,7 @@ function placeWith(doc: Doc, diagnostics: Diagnostic[], live: boolean, cuts: Cut
     const nets = u.foot.steps.map((s) => s.net), stood = Math.max(0, ...(u.high ? below : above).filter((e) => e.nets.some((n) => nets.includes(n))).map(() => 1), ...tails.filter((t) => t.up !== u.high && nets.includes(t.net)).map((t) => t.elements.length));
     u.depth = Math.max(BOTTOM + (u.down.length ? 60 + CHAIN * Math.max(...u.down.map((c) => c.joints.length)) : 0), (u.pin || u.port) && stood ? DECK + 100 + CHAIN * stood : 0);
   }
-  const blank = (): Layout => ({ rails: new Map(), elements: [], boxes: [], wires: [], terminals: [], dots: [], ports: [], supplies: [], netLabels: [], offs: [], webs: [], aka: new Map(), joined: [], bounds: { x: 0, y: 0, w: 0, h: 0 } });
+  const blank = (): Layout => ({ rails: new Map(), elements: [], boxes: [], wires: [], terminals: [], dots: [], ports: [], supplies: [], netLabels: [], offs: [], webs: [], aka: new Map(), joined: [], frames: [], bounds: { x: 0, y: 0, w: 0, h: 0 } });
   let out = blank(), upper: Upper | undefined;
   const wire = (net: string, x1: number, y1: number, x2: number, y2: number, e?: Element) => { if (x1 !== x2 || y1 !== y2) out.wires.push({ net, x1, y1, x2, y2, ...(e && { ref: e.ref, soft: e.assumed }) }); };
   /** Puts a net's name in its place and, where the circuit moves, room for its voltage: under it, or under the line where the name is over that, or after it where there is no room lower down. */
@@ -1624,9 +1627,9 @@ function collectorSides(doc: Doc, all: Element[], isSignal: (net: string) => boo
   return [...uppers.values()];
 }
 
-const isSource = (e: Element): boolean => e.kind === "V" || e.kind === "I";
+const isSource = (e: Element): boolean => e.kind === "V" || e.kind === "I" || e.kind === "PV";
 /** It has something at its side: the light of an LED or on a sensor, the button of a switch. */
-const isDeep = (e: Element): boolean => (e.kind === "SW" && !e.by) || e.kind === "LED" || e.kind === "LDR" || e.kind === "PT" || e.kind === "PD";
+const isDeep = (e: Element): boolean => (e.kind === "SW" && !e.by) || e.kind === "LED" || e.kind === "LDR" || e.kind === "PT" || e.kind === "PD" || e.kind === "PV";
 type Area = { x1: number; y1: number; x2: number; y2: number };
 /** The place of a symbol, with the gate of a MOSFET that lies and the diode in it, with the light of an LED and the button of a switch: to the left, or below where it lies. */
 export function bodyOf(e: Placed): Area {
@@ -1665,12 +1668,44 @@ export function areasOf(l: Layout): Area[] {
 }
 export const textsOf = (l: Layout): Label[] => [...l.netLabels, ...l.elements.flatMap((e) => [...e.labels, ...(e.amp ? [e.amp] : []), ...(e.state ? [e.state] : [])]), ...l.supplies.flatMap((s) => s.label ?? [])];
 
+/** A frame as near round its elements as there is room for between those and all else, its name where nothing is. */
+function framed(doc: Doc, l: Layout, diagnostics: Diagnostic[]): Layout["frames"] {
+  const MOST = 10, LEAST = 3, done: Layout["frames"] = [];
+  for (const { name, refs, line } of doc.frames) {
+    const own = l.elements.filter((e) => refs.includes(e.el.ref)), labels = (e: Placed) => [...e.labels, ...(e.amp ? [e.amp] : []), ...(e.state ? [e.state] : [])], foot = (s: Supply): Area[] => [{ x1: s.x - 12, x2: s.x + 12, y1: s.y, y2: s.y + (s.net === GND ? 12 : 0) }, ...(s.label ? [labelBox(s.label)] : [])];
+    // the leads of a symbol may go through a frame
+    const core = (e: Placed): Area => { const b = bodyOf(e); return isChip(e.el) ? b : e.vertical ? { ...b, y1: b.y1 + 8, y2: b.y2 - 8 } : { ...b, x1: b.x1 + 8, x2: b.x2 - 8 }; };
+    const inside = [...own.flatMap((e) => [core(e), ...labels(e).map(labelBox)]), ...l.supplies.filter((s) => refs.includes(s.ref)).flatMap(foot)];
+    const others = l.elements.filter((e) => !own.includes(e)), rest = [...others.flatMap((e) => [bodyOf(e), ...labels(e).map(labelBox)]), ...l.boxes.map(placeOf), ...l.supplies.filter((s) => !refs.includes(s.ref)).flatMap(foot), ...l.ports.map((p) => ({ x1: p.x - 5, x2: p.x + 5, y1: p.y - 5, y2: p.y + 5 })), ...done, ...done.map((f) => labelBox(f.label))];
+    const nets = new Set(own.flatMap((e) => e.el.nets.map((net) => l.aka.get(net) ?? net))), names = l.netLabels.map((t) => ({ net: t.of ?? t.text, ...labelBox(t) }));
+    // the names of its own lines may stand in it, whole
+    const around = (): Area => ({ x1: Math.min(...inside.map((a) => a.x1)) - LEAST, y1: Math.min(...inside.map((a) => a.y1)) - LEAST, x2: Math.max(...inside.map((a) => a.x2)) + LEAST, y2: Math.max(...inside.map((a) => a.y2)) + LEAST });
+    for (let k: number; (k = names.findIndex((t) => nets.has(t.net) && meet(around(), t))) >= 0;) inside.push(...names.splice(k, 1));
+    rest.push(...names);
+    const free = (a: Area) => !rest.some((b) => meet(a, b)), round = around();
+    if (!free(round)) {
+      const among = others.find((e) => meet(round, bodyOf(e))) ?? l.boxes.find((b) => meet(round, placeOf(b)));
+      const words = textsOf(l).filter((t) => !own.some((e) => labels(e).includes(t)) && !nets.has(t.of ?? t.text)).find((t) => meet(round, labelBox(t)))?.text;
+      diagnostics.push({ line, severity: "warning", message: `${among ? ("el" in among ? among.el.ref : among.part) : words ? `the name ${words}` : "something else"} stands among what the frame "${name}" is round: it is left out` });
+      continue;
+    }
+    for (const [side, way] of [["x1", -1], ["x2", 1], ["y1", -1], ["y2", 1]] as const) for (let more = LEAST; more < MOST && free({ ...round, [side]: round[side] + way }); more++) round[side] += way;
+    const lines = l.wires.map((w) => ({ x1: Math.min(w.x1, w.x2) - 2, x2: Math.max(w.x1, w.x2) + 2, y1: Math.min(w.y1, w.y2) - 2, y2: Math.max(w.y1, w.y2) + 2 })), middle = (round.x1 + round.x2) / 2;
+    const at = (x: number, y: number, anchor: Label["anchor"]): Label => ({ cls: "pin", x: Math.round(x), y: Math.round(y), text: name, anchor });
+    const places = [...[round.y2 + 16, round.y1 - 6].flatMap((y) => [at(middle, y, "middle"), at(round.x1, y, "start"), at(round.x2, y, "end")]), at(round.x2 + 6, (round.y1 + round.y2) / 2 + 4, "start"), at(round.x1 - 6, (round.y1 + round.y2) / 2 + 4, "end"), ...[32, 48, 64].map((d) => at(middle, round.y2 + d, "middle"))];
+    const label = places.find((p) => free(labelBox(p)) && !lines.some((w) => meet(labelBox(p), w))) ?? places.find((p) => free(labelBox(p))) ?? places[0]!;
+    done.push({ ...round, refs, label });
+  }
+  return done;
+}
+
 function extent(l: Layout): { x1: number; y1: number; x2: number; y2: number } {
   let x1 = Infinity, y1 = Infinity, x2 = -Infinity, y2 = -Infinity;
   const add = (ax: number, ay: number, bx = ax, by = ay) => { x1 = Math.min(x1, ax, bx); y1 = Math.min(y1, ay, by); x2 = Math.max(x2, ax, bx); y2 = Math.max(y2, ay, by); };
   for (const w of l.wires) add(w.x1, w.y1, w.x2, w.y2);
   for (const e of l.elements) add(e.x - 30, e.y - 30, e.x + 30, e.y + 30);
   for (const s of l.supplies) add(s.x - 12, s.y, s.x + 12, s.y + 10);
+  for (const f of l.frames) { const b = labelBox(f.label); add(f.x1, f.y1, f.x2, f.y2); add(b.x1, b.y1, b.x2, b.y2); }
   for (const b of l.boxes) add(b.edge, b.top, b.edge + b.dir * b.width, b.bottom);
   for (const t of [...l.netLabels, ...l.elements.flatMap((e) => [...e.labels, ...(e.amp ? [e.amp] : []), ...(e.state ? [e.state] : [])]), ...l.boxes.flatMap((b) => b.labels), ...l.supplies.flatMap((s) => s.label ?? [])]) { const b = labelBox(t); add(b.x1, b.y1, b.x2, b.y2); }
   return { x1, y1, x2, y2 };

@@ -1,0 +1,26 @@
+title 片側が GND の相手に、決めた電流を流す
+V1   IN GND 1V
+R1   IN P   1k
+R2   P  OUT 1k
+R3   N  GND 1k
+R4   OUT N  1k
+OP1  OUT P  N ±12V
+R5   P  GND 1k "使う側"
+
+@show
+  slider V1 -5V..5V
+  slider R5 100..5k
+  wave P OUT R5
+  note "R5 に流れる電流は、IN ÷ R1 で決まります。ここでは 1 V で 1 mA です。R5 を変えると P の電圧は変わりますが、電流は変わりません。"
+  note "R3 と R4 が、OUT をいつも P の 2 倍にします。P が上がると R1 から来る電流は減りますが、OUT も上がって R2 から来る電流が同じだけ増えます。足すと、P の電圧に関係なく一定です。"
+  note "つり合いは 4 本の抵抗がそろっていることで保たれます。1 % ずれた抵抗を使うと、相手の抵抗によって電流が少し変わります。OUT は電源を超えられないので、P は電源の半分ほどまでです。ハウランド電流源と呼びます。"
+
+@style
+  lang ja
+
+@text en
+  title A set current into something that has one end at GND
+  R5 "what uses it"
+  note "The current through R5 is IN / R1, here 1 mA for 1 V. With another R5 the voltage at P changes, but not the current."
+  note "R3 and R4 keep OUT at twice P. As P goes up less comes through R1, but OUT goes up too and just as much more comes through R2. Together it is always the same, whatever P is."
+  note "It balances only while the four resistors match. With resistors 1 % off, the current depends a little on what it goes through. OUT gets no further than the supply, so P reaches about half of it. This is known as a Howland current source."

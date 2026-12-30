@@ -4,6 +4,7 @@ R1    VDD SDA  4.7k
 R2    VDD SCL  4.7k
 VR1   VDD X GND  10k 50%  "左右"
 VR2   VDD Y GND  10k 80%  "上下"
+frame "ジョイスティック" VR1 VR2
 part MCU  3.3V
 part U1   3.3V ADS1115
 pin MCU.SDA  SDA  open-drain
@@ -39,6 +40,7 @@ pin U1.AIN1  Y    analog
 
 @text en
   title Reading a joystick with a converter over I2C
+  frame "the joystick"
   VR1 "left and right"
   VR2 "up and down"
   zoom "it is told to measure AIN0"

@@ -1,0 +1,33 @@
+title 押すと、決まった時間だけ出る
+power VCC 5
+R1   VCC X    1k
+R2   VCC B2   47k
+R3   VCC OUT  1k
+R4   OUT B1   10k
+C1   X   B2   1u
+Q1   X   B1   GND 100
+Q2   OUT B2   GND 100
+SW1  VCC P
+R5   P   B1   10k
+
+@drive
+  time 100m
+  SW1 on 10m..12m
+
+@show
+  slider R2 10k..100k
+  slider C1 100n..2.2u
+  wave X B2 OUT
+  at 25m
+  note "いつもは R2 が Q2 をオンにしていて、OUT は Low です。C1 には約 4.3 V がたまっています。"
+  note "SW1 を押すと Q1 がオンになり、X が 0 V に落ちます。C1 の電圧はすぐには変わらないので、反対側の B2 が約 −4 V まで押し下げられ、Q2 がオフになります。OUT は High になり、R4 が Q1 をオンに保ちます。"
+  note "B2 は R2 を通して少しずつ上がり、約 0.7 V に着いた所で Q2 が再びオンになって終わります。長さは約 0.7 × R2 × C1、ここでは約 35 ms で、押していた長さには関わりません。"
+
+@style
+  lang ja
+
+@text en
+  title A press gives a pulse of a fixed length
+  note "At rest R2 keeps Q2 on, and OUT is Low. C1 is filled to about 4.3 V."
+  note "Pressing SW1 turns Q1 on, and X falls to 0 V. The voltage of C1 cannot change at once, so its other side, B2, is pushed down to about −4 V, and Q2 goes off. OUT goes High, and R4 keeps Q1 on."
+  note "B2 comes up bit by bit through R2. As it gets to about 0.7 V, Q2 goes on again and it is over. That takes about 0.7 × R2 × C1, here some 35 ms, however long the button was pressed."

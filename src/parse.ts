@@ -6,7 +6,7 @@ import { LIT, LUX, parseValue, UNIT, IDEALS, REGULATORS, regulatorOf, SENSORS, a
 import { langOf, LANGS, placesIn, WORDS, type Key, type Lang, type Words as Fixed } from "./words.ts";
 
 /** LOAD: something that takes a current, whatever is in it. OP, GATE, REG and PC are chips: OP an op-amp, a comparator or an amplifier of so many times, GATE a logic gate, REG a regulator, PC an optocoupler. V a source of voltage and I one of current, NTC a thermistor, LDR a resistor that goes by the light on it, F a fuse, J a JFET. T, a transformer, is drawn as a chip too. FF a D flip-flop and TMR a 555 timer are chips as well. FB a ferrite bead, PT a phototransistor and PD a photodiode, whose current goes by the light on them. TH a thyristor or a triac, REF what holds the voltage of its middle end by the current it takes, such as a TL431: both are drawn as transistors are. */
-export type Kind = "R" | "C" | "L" | "D" | "LED" | "SW" | "Q" | "M" | "LOAD" | "VR" | "OP" | "GATE" | "REG" | "PC" | "V" | "I" | "NTC" | "LDR" | "F" | "J" | "T" | "MOT" | "X" | "TH" | "REF" | "PT" | "PD" | "FF" | "TMR" | "FB" | "TS" | "ID" | "CMC";
+export type Kind = "R" | "C" | "L" | "D" | "LED" | "SW" | "Q" | "M" | "LOAD" | "VR" | "OP" | "GATE" | "REG" | "PC" | "V" | "I" | "NTC" | "LDR" | "F" | "J" | "T" | "MOT" | "X" | "TH" | "REF" | "PT" | "PD" | "FF" | "TMR" | "FB" | "TS" | "ID" | "CMC" | "PV";
 /** What a chip is beside its nets. Those are, of an op-amp or a comparator: output, + input, - input; of a gate: output, inputs; of a regulator: output, input, ground; of an optocoupler: anode, cathode, collector, emitter; of a flip-flop: output, data, clock, and the output the other way up; of a timer: output, trigger, threshold, and what discharges; of a transformer: the ends of one coil, then those of the other, the first of each going the same way.
  *  `form`: what its name begins with, such as NAND. `high`, `low`: what its output goes between, its supply where that is null. `top`: the most its output comes to, where that is less. `drop`: by how much the input of a regulator has to be over its output. `coil`: the inductance of the first coil of a transformer. */
 export type Chip = { form: string; high: number | null; low: number; top: number | null; drop: number; openDrain: boolean; schmitt: boolean; coil?: number; /** Of an amplifier: which IC it is, and up to what frequency it follows. */ name?: string; band?: number };
@@ -45,7 +45,7 @@ export type Hint = { target: string; label: boolean; side?: "left" | "right"; sh
 /** When something is on: a switch closed, an open drain pulling, an output or a port High. */
 export type Drive = { target: string; on: [number, number][]; bounce: boolean; line: number; /** Where it is one time over and over: how often. */ every?: { period: number; times: number } };
 export type Measure = { what: "rise" | "low" | "high" | "swing" | "falls" | "settle" | "current"; of: string; from?: string; /** The time it is looked at in. */ within?: { from: number; to: number }; limit?: { kind: "max" | "min" | "is"; value: number }; caption: string; line: number };
-export type Show = { /** `late`: it changes when a pin goes on, and not for how long. */ sliders: { refs: string[]; from: number; to: number; late?: true; line: number }[]; toggles: { ref: string; line: number }[]; waves: { name: string; line: number }[]; zooms: { name: string; from: number; to: number; line: number }[]; measures: Measure[]; notes: string[]; /** The time a page opens at and a still picture shows, and the zoom. */ at: { t: number; name?: string; zoom?: number; line: number } | null };
+export type Show = { /** `late`: it changes when a pin goes on, and not for how long. */ sliders: { refs: string[]; from: number; to: number; late?: true; line: number }[]; toggles: { ref: string; line: number }[]; waves: { name: string; /** Those with the same number share a frame. */ together?: number; line: number }[]; zooms: { name: string; from: number; to: number; line: number }[]; measures: Measure[]; notes: string[]; /** How a small wave of each frequency gets from a source to some nets. */ response: { of: string; nets: string[]; from: number; to: number; line: number } | null; /** The time a page opens at and a still picture shows, and the zoom. */ at: { t: number; name?: string; zoom?: number; line: number } | null };
 export type Diagnostic = { line: number; severity: "error" | "warning"; message: string };
 export type Doc = {
   title: string;
@@ -55,6 +55,8 @@ export type Doc = {
   parts: Map<string, Part>;
   /** Each with the line it is on. */
   ports: Map<string, number>;
+  /** What stands together for one thing, such as the diode and the capacitance of a part that guards a line. */
+  frames: { name: string; refs: string[]; line: number }[];
   hints: Hint[];
   drives: Drive[];
   /** When an output lets go of its line, as one that is not selected does: `on` then. */
@@ -75,7 +77,7 @@ export type Doc = {
 };
 
 export const GND = "GND";
-const PREFIX = { LOAD: "LOAD", LAMP: "LOAD", BZ: "LOAD", MOT: "MOT", SCR: "TH", TRIAC: "TH", REF: "REF", SPK: "R", X: "X", LED: "LED", SW: "SW", SPDT: "VR", VR: "VR", R: "R", C: "C", L: "L", D: "D", Q: "Q", M: "M", IGBT: "M", OP: "OP", CMP: "OP", AMP: "OP", NOT: "GATE", BUF: "GATE", AND: "GATE", OR: "GATE", NAND: "GATE", NOR: "GATE", XOR: "GATE", XNOR: "GATE", REG: "REG", TS: "TS", ID: "ID", PC: "PC", DFF: "FF", TMR: "TMR", V: "V", BAT: "V", I: "I", NTC: "NTC", LDR: "LDR", PT: "PT", PD: "PD", TVS: "D", FB: "FB", F: "F", J: "J", T: "T", CMC: "CMC" } as const satisfies Record<string, Kind>;
+const PREFIX = { LOAD: "LOAD", LAMP: "LOAD", BZ: "LOAD", MOT: "MOT", SCR: "TH", TRIAC: "TH", REF: "REF", SPK: "R", X: "X", LED: "LED", SW: "SW", SPDT: "VR", VR: "VR", R: "R", C: "C", L: "L", D: "D", Q: "Q", M: "M", IGBT: "M", OP: "OP", CMP: "OP", AMP: "OP", NOT: "GATE", BUF: "GATE", AND: "GATE", OR: "GATE", NAND: "GATE", NOR: "GATE", XOR: "GATE", XNOR: "GATE", REG: "REG", PV: "PV", TS: "TS", ID: "ID", PC: "PC", DFF: "FF", TMR: "TMR", V: "V", BAT: "V", I: "I", NTC: "NTC", LDR: "LDR", PT: "PT", PD: "PD", TVS: "D", FB: "FB", F: "F", J: "J", T: "T", CMC: "CMC" } as const satisfies Record<string, Kind>;
 const LOOKS = { LAMP: "lamp", BZ: "buzzer", SPK: "speaker", SCR: "scr", TRIAC: "triac", TVS: "tvs", IGBT: "igbt" } as const;
 const PINS: PinKind[] = ["open-drain", "output", "input", "analog", "power"];
 /** What an IGBT has across it before it carries anything, in V. */
@@ -132,10 +134,10 @@ export const isSteady = (doc: Doc): boolean => !doc.elements.some((e) => e.wave)
 /** How long what moves goes on: of a wave alone, four times round. */
 export const endOf = (doc: Doc): number => doc.time ?? Math.max(...doc.elements.map((e) => (e.wave ? 4 / e.wave.hz : 0)), 1.25 * Math.max(0, ...[...doc.drives, ...doc.frees].flatMap((d) => d.on.map((r) => r[1]))));
 /** The author's words in another language, by what they are for. Zooms, notes and captions go in their order. */
-type Words = { line: number; fixed: Partial<Fixed>; at: Map<string, number>; title?: string; names: Map<string, { text: string; line: number }>; zoom: string[]; note: string[]; measure: string[] };
+type Words = { line: number; fixed: Partial<Fixed>; at: Map<string, number>; title?: string; names: Map<string, { text: string; line: number }>; zoom: string[]; note: string[]; measure: string[]; frame: string[] };
 /** Reads the text, with the author's words in the language asked for where they are written in it. A line that cannot be read is told in `diagnostics`; the others still count. */
 export function parse(source: string, lang?: Lang): Doc {
-  const doc: Doc = { title: "", power: new Map(), elements: [], pins: [], parts: new Map(), ports: new Map(), hints: [], drives: [], frees: [], sends: [], time: null, show: { sliders: [], toggles: [], waves: [], zooms: [], measures: [], notes: [], at: null }, style: {}, lang: "en", langs: [], words: {}, wordLines: new Map(), diagnostics: [] };
+  const doc: Doc = { title: "", power: new Map(), elements: [], pins: [], parts: new Map(), ports: new Map(), frames: [], hints: [], drives: [], frees: [], sends: [], time: null, show: { sliders: [], toggles: [], waves: [], zooms: [], measures: [], notes: [], response: null, at: null }, style: {}, lang: "en", langs: [], words: {}, wordLines: new Map(), diagnostics: [] };
   const names = new Map<string, number>();
   let section = "", words: Words | null = null;
   const texts = new Map<Lang, Words>();
@@ -157,7 +159,7 @@ export function parse(source: string, lang?: Lang): Doc {
       if (section === "text") {
         const to = langOf(w[1] ?? "");
         if (!to) return say("warning", `@text is followed by a language, one of ${LANGS.join(", ")}: passed over`);
-        words = texts.get(to) ?? { line, fixed: {}, at: new Map(), names: new Map(), zoom: [], note: [], measure: [] };
+        words = texts.get(to) ?? { line, fixed: {}, at: new Map(), names: new Map(), zoom: [], note: [], measure: [], frame: [] };
         texts.set(to, words);
       } else if (!["layout", "style", "drive", "show"].includes(section)) say("warning", `unknown section @${section}: passed over`);
       return;
@@ -187,9 +189,9 @@ export function parse(source: string, lang?: Lang): Doc {
         if (placesIn(now) !== placesIn(was)) return say("warning", `${key} has to hold ${placesIn(was).split(",").filter(Boolean).map((k) => `{${k}}`).join(" and ") || "no {0}"}, as in lang/en.json: passed over`);
         words.fixed[key] = now; words.at.set(key, line);
       } else if (head === "title") words.title = notes[0] ?? w.slice(1).join(" ");
-      else if ((head === "zoom" || head === "note" || head === "measure") && w.length === 1 && notes.length === 1) words[head].push(notes[0]!);
+      else if ((head === "zoom" || head === "note" || head === "measure" || head === "frame") && w.length === 1 && notes.length === 1) words[head].push(notes[0]!);
       else if (head && w.length === 1 && notes.length === 1) words.names.set(head, { text: notes[0]!, line });
-      else say("warning", 'a line here is title TEXT, NAME "TEXT", PART.PIN "TEXT", zoom "TEXT", note "TEXT", measure "TEXT" or word KEY "TEXT": passed over');
+      else say("warning", 'a line here is title TEXT, NAME "TEXT", PART.PIN "TEXT", zoom "TEXT", note "TEXT", measure "TEXT", frame "TEXT" or word KEY "TEXT": passed over');
       return;
     }
     if (section === "drive") {
@@ -221,6 +223,9 @@ export function parse(source: string, lang?: Lang): Doc {
     } else if (head === "port") {
       const name = net(w[1]);
       if (name && !doc.ports.has(name)) doc.ports.set(name, line);
+    } else if (head === "frame") {
+      if (notes.length !== 1 || !notes[0] || w.length < 2) return error('a frame is frame "NAME" and what it is round, such as frame "TVS diode" D1 C1');
+      doc.frames.push({ name: notes[0], refs: w.slice(1), line });
     } else if (head === "part") {
       const cut = w.indexOf("max"), words = w.slice(2, cut < 0 ? undefined : cut), type = words.find((t) => /^(?:(?:74[A-Z]*|[A-Z]{2,})\d+|24[A-Z]+\d+|W25Q\d+|HC-SR04|A\d{4}|L\d{3})/.test(t)), far = !!logicOf(type)?.far, tilt = !!logicOf(type)?.tilt, sensed = unitOfPart({ ...(logicOf(type)?.lit && { lit: true }), ...(far && { far: true }), ...(tilt && { tilt: true }) }), degrees = logicOf(type)?.warm || logicOf(type)?.lit || far || tilt ? words.find((t) => parseValue(t, sensed) !== null && !/V$/.test(t)) : undefined, share = logicOf(type)?.damp ? words.find((t) => parseValue(t, "%") !== null && t.endsWith("%")) : undefined, air = logicOf(type)?.press ? words.find((t) => /^\d+(?:\.\d+)?hPa$/.test(t)) : undefined, sees = logicOf(type)?.eye ? words.find((t) => t !== type && NAME.test(t) && parseValue(t, "V") === null) : undefined, own = words.filter((t) => t !== type && t !== sees && t !== degrees && t !== share && t !== air), max = cut < 0 ? {} : pinLimits(w.slice(cut + 1)), volts = own[0] === undefined ? null : parseValue(own[0], "V");
       if (!w[1] || w[1].includes(".") || own.length > 1 || (own.length && !volts) || !max || w.length < 3) return error("a part is PART VOLTS max VALUES, such as part MCU 3.3V max 3.6V 30mA, or max High 10mA Low 20mA");
@@ -335,6 +340,12 @@ export function parse(source: string, lang?: Lang): Doc {
         value = at < 0 ? LIT : parseValue(values.splice(at, 1)[0]!, "lx");
         amps = values.length === 1 ? parseValue(values.pop()!, "A") : null;
         if (!value || !amps || values.length) return error(`${head} needs the current it gives at ${LIT} lx, and may say how much light there is, such as 30uA 500lx`);
+      }
+      if (kind === "PV") {
+        // what it has with nothing connected, what it gives into a short, and how much of the full sun there is
+        const take = (is: RegExp, unit: string) => { const at = values.findIndex((t) => is.test(t)); return at < 0 ? null : parseValue(values.splice(at, 1)[0]!, unit); };
+        value = values.some((t) => t.endsWith("%")) ? take(/%$/, "%") : 100; volts = take(/V$/, "V"); amps = take(/A$/, "A");
+        if (value === null || value > 100 || !volts || !amps || values.length) return error(`${head} needs its voltage with nothing connected and its current into a short, and may say how much light there is, such as 6V 100mA 50%`);
       }
       if (kind === "F") {
         const amps = values.length === 1 ? parseValue(values.pop()!, "A") : null;
@@ -519,17 +530,21 @@ export function parse(source: string, lang?: Lang): Doc {
     const coil = doc.elements.find((c) => c.ref === of);
     if (coil?.kind === "L") coil.form = "relay"; else doc.diagnostics.push({ line: e.line, severity: "error", message: `${of} is no coil: ${e.ref} is moved by one, such as L1` });
   }
+  doc.frames.forEach((f, k) => {
+    const no = f.refs.find((r) => !doc.elements.some((e) => e.ref === r)), twice = f.refs.find((r, i) => f.refs.indexOf(r) < i || doc.frames.slice(0, k).some((g) => g.refs.includes(r)));
+    if (no !== undefined || twice !== undefined) doc.diagnostics.push({ line: f.line, severity: "error", message: no !== undefined ? `there is no ${no} for a frame to be round` : `${twice} is in a frame already` });
+  });
   checkMoving(doc);
   doc.lang = doc.style.lang ?? "en";
   const fixed = texts.get(lang ?? doc.lang);
   if (fixed) { doc.words = fixed.fixed; doc.wordLines = fixed.at; }
   const same = texts.get(doc.lang);
   if (same) {
-    if (same.title !== undefined || same.names.size + same.zoom.length + same.note.length + same.measure.length) doc.diagnostics.push({ line: same.line, severity: "warning", message: `the text itself is in ${doc.lang}, by its @style: of @text ${doc.lang} only the word lines count` });
+    if (same.title !== undefined || same.names.size + same.zoom.length + same.note.length + same.measure.length + same.frame.length) doc.diagnostics.push({ line: same.line, severity: "warning", message: `the text itself is in ${doc.lang}, by its @style: of @text ${doc.lang} only the word lines count` });
     texts.delete(doc.lang);
   }
   const own = doc.lang, inEnglish = texts.has("en") ? "en" : own; // what stands in for words that are missing
-  const said = !!doc.title || [...doc.elements, ...doc.pins].some((e) => e.note) || doc.show.zooms.length + doc.show.notes.length > 0 || doc.show.measures.some((m) => m.caption);
+  const said = !!doc.title || doc.frames.length > 0 || [...doc.elements, ...doc.pins].some((e) => e.note) || doc.show.zooms.length + doc.show.notes.length > 0 || doc.show.measures.some((m) => m.caption);
   doc.langs = said ? [own, ...texts.keys()] : [own, ...LANGS.filter((k) => k !== own)]; // with no words of the author's there is nothing to translate
   // English first, the language asked for over it
   const order = [...texts].sort(([a], [b]) => Number(a === lang) - Number(b === lang) || Number(b === "en") - Number(a === "en"));
@@ -554,10 +569,11 @@ function translate(doc: Doc, to: Lang, words: Words, use: boolean, instead: Lang
   for (const [name, it] of named) put(name, it.note, words.names.get(name)?.text, (s) => { it.note = s; });
   for (const [name, { line }] of words.names) if (!named.some(([n, it]) => n === name && it.note)) warn(line, `${name} has no words of its own to translate: passed over`);
   const { show } = doc, captioned = show.measures.filter((m) => m.caption);
-  const inOrder = (what: "zoom" | "note" | "measure", was: string[], set: (k: number, s: string) => void) => {
+  const inOrder = (what: "zoom" | "note" | "measure" | "frame", was: string[], set: (k: number, s: string) => void) => {
     was.forEach((s, k) => put(`${what} ${k + 1}`, s, words[what][k], (now) => set(k, now)));
     if (words[what].length > was.length) warn(words.line, `@text ${to} has more ${what} lines than there are to translate`);
   };
+  inOrder("frame", doc.frames.map((f) => f.name), (k, s) => { doc.frames[k]!.name = s; });
   inOrder("zoom", show.zooms.map((z) => z.name), (k, s) => { show.zooms[k]!.name = s; });
   inOrder("note", [...show.notes], (k, s) => { show.notes[k] = s; });
   inOrder("measure", captioned.map((m) => m.caption), (k, s) => { captioned[k]!.caption = s; });
@@ -595,7 +611,11 @@ function readShow(doc: Doc, line: number, w: string[], notes: string[], say: Say
   const { show } = doc, unitOf = (ref: string) => { if (doc.parts.get(ref)?.warm !== undefined) return unitOfPart(doc.parts.get(ref)); const e = doc.elements.find((e) => e.ref === ref); return !e || e.form === "spdt" || ((e.kind === "D" || e.kind === "OP") && e.value === null) ? undefined : UNIT[e.kind]; };
   if (w[0] === "note" && notes.length) { show.notes.push(...notes); return; }
   // a net, a part, a pin for what it reads, or an output for its current
-  if (w[0] === "wave" && w.length > 1) { show.waves.push(...w.slice(1).map((name) => ({ name, line }))); return; }
+  if (w[0] === "wave" && w.length > 1) {
+    const both = w.length > 2 && w.at(-1) === "together", names = w.slice(1, both ? -1 : undefined);
+    if (both && (names.length < 2 || names.length > 4)) return say("warning", "two to four waves go together: passed over");
+    show.waves.push(...names.map((name) => ({ name, line, ...(both && { together: line }) }))); return;
+  }
   if (w[0] === "at" && w.length === 2) {
     const t = parseValue(w[1]!, "s");
     if (t !== null) { show.at = { t, ...(notes[0] && { name: notes[0] }), line }; return; }
@@ -622,7 +642,11 @@ function readShow(doc: Doc, line: number, w: string[], notes: string[], say: Say
       return;
     }
     const unit = of.some((e) => e?.turn) ? undefined : unitOf(refs[0]!), r = unit !== undefined && refs.every((n) => unitOf(n) === unit) && range(w.at(-1)!, unit);
-    if (r && (kind === "VR" ? r[1] <= 100 : unit === "°" ? r[0] >= -180 && r[1] <= 180 : unit === "°C" || kind === "TS" ? r[0] > -273 : kind === "V" || kind === "I" || r[0] > 0)) { show.sliders.push({ refs, from: r[0], to: r[1], line }); return; }
+    if (r && (kind === "VR" || kind === "PV" ? r[1] <= 100 : unit === "°" ? r[0] >= -180 && r[1] <= 180 : unit === "°C" || kind === "TS" ? r[0] > -273 : kind === "V" || kind === "I" || r[0] > 0)) { show.sliders.push({ refs, from: r[0], to: r[1], line }); return; }
+  }
+  if (w[0] === "response" && w.length > 3) {
+    const r = range(w.at(-1)!, "Hz");
+    if (r && r[0] > 0) { show.response = { of: w[1]!, nets: w.slice(2, -1), from: r[0], to: r[1], line }; return; }
   }
   if (w[0] === "toggle" && w.length === 2) { show.toggles.push({ ref: w[1]!, line }); return; }
   if (w[0] === "measure") {
@@ -634,7 +658,7 @@ function readShow(doc: Doc, line: number, w: string[], notes: string[], say: Say
       return;
     }
   }
-  say("warning", 'a line here is slider NAME ... FROM..TO, toggle NAME, wave NAME ..., zoom FROM..TO "NAME", at TIME ["ZOOM"], note "TEXT", or measure rise|low|high|falls|current NAME, swing NET [FROM..TO], settle NAME PART.PIN, with max, min or is VALUE: passed over');
+  say("warning", 'a line here is slider NAME ... FROM..TO, toggle NAME, wave NAME ... [together], response SOURCE NET ... FROM..TO, zoom FROM..TO "NAME", at TIME ["ZOOM"], note "TEXT", or measure rise|low|high|falls|current NAME, swing NET [FROM..TO], settle NAME PART.PIN, with max, min or is VALUE: passed over');
 }
 /** What a slider changes: an element, or for what share of the time a pin is on, or when it goes on. */
 /** The resistor to ground that a part goes by for what it asks a charger for. */
@@ -766,6 +790,16 @@ function checkMoving(doc: Doc): void {
   doc.show.toggles = keep(doc.show.toggles, (v) => (isRef(v.ref) ? null : `there is no ${v.ref}`));
   const compared = (n: string) => { const p = pin(n); const type = p && doc.parts.get(p.part)?.type; return p?.kind === "input" && !!(timerOf(type) || switcherOf(type)); }; // it goes by more than High and Low
   doc.show.waves = keep(doc.show.waves, (v) => (isSwung(doc, pin(v.name)?.net ?? v.name) || doc.elements.some((e) => e.ref === v.name && e.kind === "X") ? `how a crystal swings is not worked out: there is no wave for ${v.name}` : nets.has(v.name) || isRef(v.name) || (pin(v.name) && !["power", "analog"].includes(pin(v.name)!.kind) && !compared(v.name)) ? null : pin(v.name) ? (pin(v.name)!.kind !== "power" ? `${v.name} reads the voltage of ${pin(v.name)!.net}: that is the wave to ask for` : `${v.name} is a power pin: it reads nothing`) : `there is no ${v.name}`));
+  // only what is measured in the same goes in one frame
+  const inVolts = (name: string) => nets.has(name) || (!!pin(name) && pin(name)!.kind !== "output");
+  doc.show.waves = keep(doc.show.waves, (v) => (v.together === undefined || (!(pin(v.name) && pin(v.name)!.kind !== "output") && inVolts(v.name) === inVolts(doc.show.waves.find((w) => w.together === v.together)!.name)) ? null : `${v.name} cannot be drawn together with ${doc.show.waves.find((w) => w.together === v.together)!.name}: voltages go with voltages, currents with currents`));
+  const { response } = doc.show;
+  if (response) doc.show.response = keep([response], (r) => {
+    const wave = doc.elements.find((e) => e.ref === r.of && e.kind === "V")?.wave;
+    if (!wave || wave.shape) return `${r.of} is no sine wave, as in V1 IN GND ±1V 1kHz: there is nothing whose frequency could change`;
+    const no = r.nets.find((n) => !nets.has(n) || n === GND || doc.power.has(n) || (doc.ports.has(n) && doc.drives.some((d) => d.target === n)));
+    return no === undefined ? null : nets.has(no) ? `the voltage of ${no} is fixed` : `there is no net ${no}`;
+  })[0] ?? null;
   doc.show.measures = keep(doc.show.measures, (m) => {
     if (isSwung(doc, pin(m.of)?.net ?? m.of) || doc.elements.some((e) => e.ref === m.of && e.kind === "X")) return `how a crystal swings is not worked out: there is nothing to measure at ${m.of}`;
     if (m.within && !isSteady(doc) && m.within.from >= endOf(doc)) return "this time is after the end";

@@ -1,0 +1,33 @@
+title 遅れを重ねて発振させる：移相発振
+C1   OUT A    10n
+R1   A   GND  10k
+C2   A   B    10n
+R2   B   GND  10k
+C3   B   C    10n
+R3   C   N    10k
+R4   OUT N    390k
+OP1  OUT GND  N   ±5V
+
+@drive
+  time 40m
+
+@show
+  slider R4 220k..1M
+  slider C1 C2 C3 4.7n..22n
+  wave OUT A B
+  zoom 36m..40m "育った後"
+  at 38m "育った後"
+  measure swing OUT 36m..40m
+  note "OP1 は上下を逆にして出します。C と R の組は、1 つごとに波を少しずらします。3 組で合わせて半周期ずれる周波数では、もう一度逆になって元にそろい、波が回り続けます。"
+  note "その周波数は 1 ÷ (2π × √6 × R × C) で、ここでは約 650 Hz です。3 組を通る間に波は 29 分の 1 になるので、OP1 には 29 倍より大きい倍率（R4 ÷ R3）が要ります。"
+  note "ここでは 39 倍なので、波は回るたびに少しずつ育ち、電源の端で頭打ちになって止まります。頭打ちになると、周波数は計算より 1 割ほど低くなります。R4 を 270 kΩ より小さくすると、波は育たずに消えます。"
+
+@style
+  lang ja
+
+@text en
+  title Oscillating by adding up shifts
+  zoom "once grown"
+  note "OP1 turns what it gives upside down. Each pair of C and R shifts the wave a little. At the frequency where three pairs come to half a period, it is turned over once more, fits what it began as, and goes round and round."
+  note "That frequency is 1 / (2π × √6 × R × C), here about 650 Hz. On its way through the three pairs the wave comes down to a 29th, so OP1 has to amplify more than 29 times (R4 / R3)."
+  note "Here that is 39 times: the wave grows a little each time round, until the ends of the supply stop it, which also makes it about a tenth slower. With R4 under 270 kΩ it does not grow but dies away."

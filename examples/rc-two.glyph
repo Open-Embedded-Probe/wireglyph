@@ -16,7 +16,7 @@ pin MCU.A1   TWO  analog 12bit
   slider R1 100..10k
   slider R2 1k..100k
   slider C2 10n..1u
-  wave ONE TWO
+  wave ONE TWO together
   zoom 0..4m "上がっていく所"
   zoom 10m..10.5m "揺れの 1 回ずつ"
   at 10.1m "揺れの 1 回ずつ"

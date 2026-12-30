@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="696" height="518" viewBox="-58 40 696 518" role="img" lang="ja">
+<title>High の割合で電圧を表す：デルタシグマ変換</title>
+<desc>V1 1.65 V ±1.15 V 500 Hz: IN - GND; R1 10 kΩ: IN - N; R2 10 kΩ: Q - N; C1 10 nF: INT - N; OP1 3.3 V: INT - VREF - N; V2 0 V–3.3 V 50 kHz: CLK - GND; DFF1 3.3 V: Q - INT - CLK - NQ; R3 10 kΩ: NQ - OUT; C2 10 nF: OUT - GND</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.frame rect{stroke-width:1.4;stroke-dasharray:6 4}.frame text{font-weight:650}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env,.frame rect{stroke:#6a7280}.frame rect{fill:#f1f4f6}.frame .pin{fill:#1d222b}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env,.frame rect{stroke:#93a0b3}.frame rect{fill:#1b212d}.frame .pin{fill:#e4e8ef}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="-58" y="40" width="696" height="518"/>
+<g id="net-IN"><title>IN</title>
+  <path class="w" d="M0 180H70"/>
+  <path class="w" d="M0 180V195"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M0 255V270"/>
+  <path class="w" d="M436 320V335"/>
+  <path class="w" d="M200 505V520"/>
+</g>
+<g id="net-N"><title>N</title>
+  <path class="w" d="M260 180V100M130 180H290M200 370H270M200 180V370"/>
+  <path class="w" d="M260 100H290"/>
+</g>
+<g id="net-INT"><title>INT</title>
+  <path class="w" d="M380 180V100M350 180H450"/>
+  <path class="w" d="M350 100H380"/>
+</g>
+<g id="net-VREF"><title>VREF</title>
+  <path class="w" d="M290 192H276M276 192V220"/>
+</g>
+<g id="net-CLK"><title>CLK</title>
+  <path class="w" d="M450 220H436M436 220V240"/>
+  <path class="w" d="M436 240V260"/>
+</g>
+<g id="net-NQ"><title>NQ</title>
+  <path class="w" d="M510 220H524M524 220V244M60 430H70M524 244H610M610 244V400M610 400H140M140 400V390M140 390H60M60 390V430"/>
+</g>
+<g id="net-Q"><title>Q</title>
+  <path class="w" d="M510 180H590M330 370H430M590 180V370M590 370H430"/>
+</g>
+<g id="net-OUT"><title>OUT</title>
+  <path class="w" d="M130 430H200"/>
+  <path class="w" d="M200 430V445"/>
+</g>
+<path class="s" d="M-11 270H11M-7 275H7M-3 280H3"/>
+<path class="s" d="M264 220H288"/>
+<text x="276" y="244" text-anchor="middle"><tspan class="id">VREF</tspan><tspan class="v" dx="6">1.65 V</tspan></text>
+<path class="s" d="M425 335H447M429 340H443M433 345H439"/>
+<path class="s" d="M189 520H211M193 525H207M197 530H203"/>
+<g id="R1"><title>R1</title>
+  <g transform="translate(100 180) rotate(-90)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text x="100" y="160" text-anchor="middle"><tspan class="id">R1</tspan><tspan class="v" dx="6">10 kΩ</tspan></text>
+</g>
+<g id="V1"><title>V1</title>
+  <g transform="translate(0 225)"><path class="w" d="M0 -30V-13M0 13V30"/><circle class="s" cy="0" r="13"/><path class="s" d="M-8 0C-8 -7 0 -7 0 0S8 7 8 0"/><path class="s" d="M5 -21H12M8.5 -24.5V-17.5"/></g>
+  <text class="id" x="20" y="221" text-anchor="start">V1</text>
+  <text class="v" x="20" y="240" text-anchor="start">1.65 V ±1.15 V 500 Hz</text>
+</g>
+<g id="OP1"><title>OP1</title>
+  <g transform="translate(320 180)"><path class="w" d="M-30 0V-12H-20M-20 12H-30"/><path class="w" d="M24 0H30"/><path class="s" d="M-20 -28V28L24 0ZM-16 -12H-8M-16 12H-8M-12 8V16"/></g>
+  <text x="320" y="143" text-anchor="middle"><tspan class="id">OP1</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+</g>
+<g id="C1"><title>C1</title>
+  <g transform="translate(320 100) rotate(-90) scale(1 -1)"><path class="w" d="M0 -30V-4M0 4V30"/><path class="s" d="M-14 -4H14M-14 4H14"/></g>
+  <text x="320" y="80" text-anchor="middle"><tspan class="id">C1</tspan><tspan class="v" dx="6">10 nF</tspan></text>
+</g>
+<g id="DFF1"><title>DFF1</title>
+  <g transform="translate(480 180)"><path class="w" d="M-30 0H-27M-30 40H-27M27 0H30M27 40H30"/><path class="s" d="M-27 -20H27V60H-27ZM-27 34L-17 40L-27 46"/><path class="a" d="M12.5 32.5H21.5"/></g>
+  <text class="n" x="463" y="184.5" text-anchor="middle">D</text>
+  <text class="n" x="497" y="184.5" text-anchor="middle">Q</text>
+  <text class="n" x="497" y="224.5" text-anchor="middle">Q</text>
+  <text x="480" y="153" text-anchor="middle"><tspan class="id">DFF1</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+</g>
+<g id="V2"><title>V2</title>
+  <g transform="translate(436 290)"><path class="w" d="M0 -30V-13M0 13V30"/><circle class="s" cy="0" r="13"/><path class="s" d="M-8 5V-5H0V5H8V-5"/><path class="s" d="M5 -21H12M8.5 -24.5V-17.5"/></g>
+  <text class="id" x="456" y="286" text-anchor="start">V2</text>
+  <text class="v" x="456" y="305" text-anchor="start">0 V–3.3 V 50 kHz</text>
+</g>
+<g id="R2"><title>R2</title>
+  <g transform="translate(300 370) rotate(-90) scale(1 -1)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text x="300" y="350" text-anchor="middle"><tspan class="id">R2</tspan><tspan class="v" dx="6">10 kΩ</tspan></text>
+</g>
+<g id="R3"><title>R3</title>
+  <g transform="translate(100 430) rotate(-90)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text x="100" y="410" text-anchor="middle"><tspan class="id">R3</tspan><tspan class="v" dx="6">10 kΩ</tspan></text>
+</g>
+<g id="C2"><title>C2</title>
+  <g transform="translate(200 475)"><path class="w" d="M0 -30V-4M0 4V30"/><path class="s" d="M-14 -4H14M-14 4H14"/></g>
+  <text class="id" x="224" y="471" text-anchor="start">C2</text>
+  <text class="v" x="224" y="490" text-anchor="start">10 nF</text>
+</g>
+<circle class="dot" cx="260" cy="180" r="3.6"/>
+<circle class="dot" cx="380" cy="180" r="3.6"/>
+<circle class="dot" cx="200" cy="180" r="3.6"/>
+<text class="net" x="35" y="171" text-anchor="middle">IN</text>
+<text class="net" x="245" y="171" text-anchor="middle">N</text>
+<text class="net" x="426" y="245" text-anchor="end">CLK</text>
+<text class="net" x="400" y="171" text-anchor="middle">INT</text>
+<text class="net" x="380" y="361" text-anchor="middle">Q</text>
+<text class="net" x="372.68" y="391" text-anchor="middle">NQ</text>
+<text class="net" x="165" y="421" text-anchor="middle">OUT</text>
+</svg>

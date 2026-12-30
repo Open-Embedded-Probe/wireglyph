@@ -1,0 +1,28 @@
+title 昼は太陽電池でため、夜は電池から使う
+PV1   P    GND 6V 100mA "太陽電池"
+D1    P    VBAT schottky "逆流を防ぐ"
+BAT1  VBAT GND 3.6V 500m "ニッケル水素 3 本"
+LOAD1 VBAT GND 20mA 3.6V "使う側"
+
+@show
+  slider PV1 0%..100%
+  wave P VBAT together
+  wave D1 BAT1 LOAD1 together
+  note "つまみは、太陽電池に当たる光の強さです。D1 は太陽電池から来る電流、LOAD1 は使う側の電流で、その差が BAT1 に入ります。BAT1 がマイナスの時は、電池から出ています。"
+  note "使う側は 20 mA なので、直射日光の 2 割ほどの明るさでつり合います。それより暗いと、電池が少しずつ減ります。曇りの日は 1 割ほどまで下がることもあるので、昼の余りで夜と曇りの日を賄えるように、太陽電池は大きめに選びます。"
+  note "暗くなると、太陽電池はただのダイオードと同じになり、電池から逆に電流が流れ込みます。D1 がそれを止めます。"
+  note "電池は電圧をほぼ一定に保つので、太陽電池も 4 V ほどで動きます。この形は、入り続けても傷みにくい小さな電流のニッケル水素電池に限ります。リチウムイオン電池には、必ず充電 IC を使います。"
+
+@style
+  lang ja
+
+@text en
+  title The sun fills a battery by day, and the battery feeds it by night
+  PV1 "solar panel"
+  D1 "nothing goes back"
+  BAT1 "three NiMH cells"
+  LOAD1 "what uses it"
+  note "The slider is how much light there is on the panel. D1 is the current from the panel, LOAD1 what is used, and BAT1 gets the difference. While BAT1 is below 0 the current comes out of the battery."
+  note "20 mA are used, so it is even at about a fifth of the full sun. With less light the battery slowly runs down. On a cloudy day it may be down to a tenth, so the panel is chosen large enough for what is left over by day to do for the night and for dull days."
+  note "In the dark a solar panel is just like diodes, and current from the battery would flow back into it. D1 stops that."
+  note "The battery holds its voltage, so the panel works at about 4 V. This is only for NiMH cells and for a current so small that it does them no harm when it never stops. A lithium-ion cell always needs a charging IC."

@@ -10,7 +10,7 @@ import "./languages.ts";
 // figures of one width (tabular-nums) are not asked for: together with bold, a font of Windows then shows an Ω as another letter
 const CSS = `body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif}
 main{max-width:760px;margin:0 auto;padding:12px}h1{font-size:18px;margin:0 0 4px}h1:empty{display:none}
-#sch{overflow-x:auto}#sch svg{display:block;width:100%;height:auto;margin:0 auto}#wave svg,#strip svg{display:block;max-width:100%;height:auto;touch-action:pan-y;cursor:crosshair}#strip svg{touch-action:none;cursor:ew-resize}#strip:empty{display:none}#wave .name{cursor:zoom-in}#wave .name:hover .tab{opacity:.35}
+#sch{overflow-x:auto}#sch svg{display:block;width:100%;height:auto;margin:0 auto}#wave svg,#tone svg,#strip svg{display:block;max-width:100%;height:auto;touch-action:pan-y;cursor:crosshair}#strip svg{touch-action:none;cursor:ew-resize}#strip:empty{display:none}#wave .name{cursor:zoom-in}#wave .name:hover .tab{opacity:.35}
 .ctl{display:grid;grid-template-columns:minmax(4em,max-content) 1fr minmax(7.5em,max-content);gap:6px 12px;align-items:center;margin:10px 0}.ctl output{text-align:right;white-space:nowrap}input[type=range]{width:100%;accent-color:var(--wire)}
 #views{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 2px}#views:empty{display:none}#views span{align-self:center;margin-right:4px}#views button{padding:4px 14px;border-radius:999px;border-color:var(--mute)}#views .by{padding:4px 12px;font-weight:650}#views .by:first-of-type{margin-left:auto}#views button:disabled{opacity:.4}#views button[aria-pressed=true]{background:var(--wire);border-color:var(--wire);color:var(--bg);font-weight:650}
 #index{display:inline-block;margin:0 0 6px;color:var(--wire);font-size:14px}.take{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;margin:8px 0}.take button{font-size:13px}
@@ -38,7 +38,7 @@ export function page(source: string, options: RenderOptions = {}): { svg: string
 ${options.index ? `<a id="index" href="${esc(options.index)}">← ${esc(wordsOf(doc)("index"))}</a>\n` : ""}<h1>${esc(doc.title)}</h1>
 <div id="sch">${frame(doc, l, l.bounds, "", picture(doc, l, options))}</div>
 <div id="take" class="take"></div>${options.source ? '\n<details id="written"></details>' : ""}
-<div id="views" role="group"></div><div id="strip"></div><div id="wave"></div><div id="takeWave" class="take"></div><div id="controls"></div>
+<div id="views" role="group"></div><div id="strip"></div><div id="wave"></div><div id="tone"></div><div id="takeWave" class="take"></div><div id="controls"></div>
 </main><script type="application/json" id="data">${data}</script>
 <script>${script.replaceAll("</script", "<\\/script")}</script></body></html>
 `;

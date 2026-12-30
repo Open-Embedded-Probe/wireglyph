@@ -3,13 +3,14 @@ import { isChip, isPaired, isThrough } from "./blocks.ts";
 import { SHY, askedFor, heldBack, isEither, isSink, logicOf, RESETS, switched, switcherOf, timerGives, timerOf, type Charge, type Guard, type Level, type Logic, type Timer } from "./logic.ts";
 import { cornersOf, idealMost, IDEALS, regulated, regulatorOf, litAmps, ohmsAt, scaleOf, showValue, warmVolts, waveAt, waveOf } from "./value.ts";
 import { valueAt } from "./measure.ts";
+import { respond, type Response, type Swinging } from "./response.ts";
 export { endOf, isSteady };
 
 /** What the parts are taken to be. The page says these to the reader. */
 export const MODEL = { pinOhms: 50, switchOhms: 1, /** How long the current in the winding of a motor takes to come up. */ motorLag: 2e-4, /** What there is of a crystal that is only drawn. */ crystalFarads: 5e-12, /** At what share of the current that moves it a relay lets go, and of the voltage an analog switch does. */ release: 0.3, lets: 0.9, /** How soon a phototransistor carries all it can as the voltage across it goes up, and what leaks in a photodiode. */ litVolts: 0.05, /** Of what discharges in a timer. */ emptyOhms: 10, /** At what share of its supply the clock of a flip-flop is High, and Low again. */ clock: [0.4, 0.5], litLeak: 1e-11, /** Of a thyristor or a triac: the current of its gate that turns it on, the one it needs to stay on, the voltage left across it, its resistance, and what it can stand. */ fires: 5e-3, stays: 10e-3, leftVolts: 0.9, leftOhms: 0.05, most: 600, /** Of a shunt reference: its voltage, the least that is left across it, and how many amperes it takes for each volt over. */ refVolts: 2.5, refLeast: 1.9, refGain: 2, volts: 3.3, ledVolts: 2, ledAmps: 0.02, gain: 100, breaks: 40, /** Of an IGBT: the voltage of its gate at which it begins, what is left across it and at what current with that of its gate, and what it can stand. */ igbt: { opens: 5, left: 1.7, amps: 20, gate: 15, breaks: 600 }, threshold: 1.5, channelOhms: 0.1, overdrive: 2, low: 0.3, high: 0.7, zenerAmps: 5e-3,
   /** Of an op-amp: how many times it amplifies, up to what frequency it does so once, and the resistance of its output. */
   gainOp: 1e5, bandOp: 1e6, outOhms: 10, /** Of the output of a comparator that only pulls down. */ pullOhms: 50, /** Between what shares of its supply the input of a gate with hysteresis changes. */ schmitt: [0.35, 0.6], /** Of the LED in an optocoupler. */ couplerVolts: 1.2, regulatorOhms: 0.05,
-  /** Of a source of voltage that does not say. */ sourceOhms: 0.01, /** The most a source of current gives. */ sourceVolts: 60, /** What a fuse takes at the current it is made for. */ fuseVolts: 0.1, /** Of a Schottky diode. */ /** Of a JFET that does not say: the voltage of its gate at which it stops, and what it carries with none. */ pinch: 2, pinchAmps: 5e-3, /** Of the first coil of a transformer that does not say, and what is lost in the second. */ coil: 10, coilOhms: 0.01, schottkyAmps: 2e-7, schottkyN: 1.04 };
+  /** How many times what it takes for a solar cell to carry e times as much goes into its voltage. */ sunShare: 20, /** What sets off an oscillator that is in balance. */ noiseVolts: 1e-3, /** The same for a coil, as a share of the current there is. */ noiseAmps: 1e-3, /** Of a source of voltage that does not say. */ sourceOhms: 0.01, /** The most a source of current gives. */ sourceVolts: 60, /** What a fuse takes at the current it is made for. */ fuseVolts: 0.1, /** Of a Schottky diode. */ /** Of a JFET that does not say: the voltage of its gate at which it stops, and what it carries with none. */ pinch: 2, pinchAmps: 5e-3, /** Of the first coil of a transformer that does not say, and what is lost in the second. */ coil: 10, coilOhms: 0.01, schottkyAmps: 2e-7, schottkyN: 1.04 };
 const GMIN = 1e-12; // siemens from every net to ground, so that a net left alone still has an answer
 const VT = 0.02585;
 
@@ -19,6 +20,8 @@ export type Run = {
   /** Times; between two of them everything is taken as a straight line. A time stands twice where something switches. */
   t: number[];
   v: Map<string, number[]>;
+  /** What becomes of a small wave of each frequency, where that is asked for. */
+  response?: Response;
   /** Through an element from the net named first to the second; out of a pin into its net. Of a transistor Q1, into
    *  the collector (the drain), and as Q1/B into the base. */
   i: Map<string, number[]>;
@@ -123,6 +126,7 @@ export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map
     if (e.kind === "NTC" || e.kind === "LDR") { const g = 1 / ohmsAt(e, value!); return { ...b, g: () => g }; }
     if (e.kind === "F") return { ...b, g: () => e.value! / MODEL.fuseVolts };
     if (e.kind === "PT") return { ...b, a: b.b, b: b.a, is: litAmps(e, value!), nvt: MODEL.litVolts }; // as much as the light has it carry, once there is a little across it
+    if (e.kind === "PV") return { ...b, is: e.amps! / (Math.exp(MODEL.sunShare) - 1), nvt: e.volts! / MODEL.sunShare };
     if (e.kind === "PD") return { ...b, is: MODEL.litLeak, nvt: VT };
     if (e.form === "tvs") return { ...b, is: MODEL.zenerAmps / Math.exp(value! / 0.1), nvt: 0.1 };
     if (e.form === "schottky") return { ...b, is: MODEL.schottkyAmps, nvt: MODEL.schottkyN * VT };
@@ -147,8 +151,8 @@ export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map
   const beads = doc.elements.filter((e) => e.kind === "FB" && !isGone(e));
   for (const e of beads) { const g = 1 / (Math.SQRT2 * (values.get(e.ref) ?? e.value!)); branches.push({ id: `${e.ref}/r`, a: node(e.nets[0]), b: node(e.nets[1]), g: () => g }); }
   // what the light on a photodiode sends through it, against the way its arrow points
-  const lit_ = doc.elements.filter((e) => e.kind === "PD" && !isGone(e));
-  for (const e of lit_) { const much = -litAmps(e, values.get(e.ref) ?? e.value!); branches.push({ id: `${e.ref}/lit`, a: node(e.nets[0]), b: node(e.nets[1]), amps: () => much }); }
+  const lit_ = doc.elements.filter((e) => (e.kind === "PD" || e.kind === "PV") && !isGone(e));
+  for (const e of lit_) { const now = values.get(e.ref) ?? e.value!, much = -(e.kind === "PV" ? (e.amps! * now) / 100 : litAmps(e, now)); branches.push({ id: `${e.ref}/lit`, a: node(e.nets[0]), b: node(e.nets[1]), amps: () => much }); }
   for (const e of doc.elements) if (e.kind === "TH" && !isGone(e)) {
     const [a, g, k] = e.nets.map(node) as [number, number, number], q = latches.get(e.ref)!, over = { is: 0.01 / Math.exp(MODEL.most / 2), nvt: 2 }, gate = { is: 1e-14, nvt: VT };
     q.first = branches.length;
@@ -389,7 +393,7 @@ export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map
   };
   const push = (b: Branch, t: number, now: number) => (b.volts ? -b.volts(now, t) : highs.has(b.id) && isOn(drives.get(b.id), t) ? highs.get(b.id)! : 0);
 
-  const matrix = () => Array.from({ length: n }, () => new Float64Array(n + 1)), A = matrix(), B = amps.length ? matrix() : A, volts = new Float64Array(all.length);
+  const matrix = () => Array.from({ length: n }, () => new Float64Array(n + 1)), A = matrix(), B = amps.length || doc.show.response ? matrix() : A, volts = new Float64Array(all.length);
   let sums = 0; // so many times the voltages have been worked out
   /** The nets' voltages a time h after `s`; h = Infinity is the steady state. What is switched is as it is at `t`; what a source gives, as it is `now`. Null when it does not settle. `held`: every net is held to where it was by so much. */
   function solve(s: State, h: number, t: number, now = t, held = 0): State | null {
@@ -480,7 +484,7 @@ export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map
           put(q.out, q.out, g * share); put(q.out, q.u, (-g * v) / span); give(q.out, (-g * v * at(q.u)) / span);
         } else { put(q.out, q.out, g); put(q.out, q.u, -g); }
       });
-      if (amps.length) A.forEach((row, k) => B[k]!.set(row));
+      if (B !== A) A.forEach((row, k) => B[k]!.set(row));
       const was = ampsAt.map((q) => [at(q.u), at(q.out)] as const);
       if (!eliminate(A, n)) return null;
       for (let k = 0; k < n; k++) x[k] = A[k]![n]!;
@@ -618,8 +622,23 @@ export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map
   const zero = (): State => ({ x: new Float64Array(n), vc: new Float64Array(branches.length), il: new Float64Array(branches.length) });
   let state = solve(zero(), Infinity, 0) ?? slide(zero(), Infinity, 0) ?? (isSteady(doc) ? null : slide(zero(), 1e-12, 0));
   // one that is there only as long as nothing moves at all, as of an oscillator: it begins with all its capacitors empty, as when it is switched on
-  if (state && ampsAt.some((q) => state!.x[q.u]! > q.lo && state!.x[q.u]! < q.hi) && !isSteady(doc) && !solve(state, 1e-6, 0)) state = slide(zero(), 1e-12, 0);
+  let balanced = true;
+  if (state && ampsAt.some((q) => state!.x[q.u]! > q.lo && state!.x[q.u]! < q.hi) && !isSteady(doc) && !solve(state, 1e-6, 0)) { state = slide(zero(), 1e-12, 0); balanced = !!state?.x.every((v) => Math.abs(v) < 1e-9); }
   if (!state) throw new Error("no steady state was found to begin from");
+  // around where it rests, all goes in proportion as long as the wave is small
+  const asked = doc.show.response, source = asked && branches.find((b) => b.id === asked.of);
+  if (asked && source && solve(state, Infinity, 0)) {
+    const swinging = branches.flatMap((b): Swinging[] => {
+      const { a, b: to, c, l, motor } = b;
+      if (motor) { const { wire, c, load } = motor, still = 1 / (wire + load); return [{ a, b: to, y: (w) => { const d = 1 / (load * load) + w * w * c * c, r = wire + 1 / load / d, x = w * l! - (w * c) / d, all = r * r + x * x; return [r / all - still, -x / all]; } }]; }
+      return c !== undefined ? [{ a, b: to, y: (w) => [0, w * c] }] : l !== undefined ? [{ a, b: to, y: (w) => [-1e4, -1 / (w * l)] }] : [];
+    });
+    for (const q of ampsAt) if (B[q.u]!.some((v, k) => k < n && k !== q.u && v)) swinging.push({ a: q.u, b: Infinity, y: (w) => [0, w / q.fast] }); // one that is at an end of its supply stays there
+    const into = new Float64Array(n), g = source.g!(0);
+    if (source.a < n) into[source.a] = g;
+    if (source.b < n) into[source.b] = -g;
+    run.response = respond(B, n, swinging, into, asked.nets.map((net) => [net, node(net)]), asked.from, asked.to);
+  }
   /** What moves them: the current in a coil, or the voltage of a net. */
   const movers = new Map([...relays].map(([ref, r]) => [ref, r.unit === "V" ? node(r.of) : branches.findIndex((b) => b.id === r.of)]));
   /** Those thyristors that turn on or off with these voltages. */
@@ -724,12 +743,15 @@ export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map
   // a timer that never comes to rest begins with all capacitors empty, as when it is switched on
   if (those.length && (machines.some((q) => q.e.kind === "TMR") || insides.some((q) => q.logic.timer || q.logic.switcher)) && !isSteady(doc)) { for (const q of machines) q.on = false; for (const q of insides) if (q.logic.timer || q.logic.switcher) { q.held = q.held.map(() => false); q.at = new Map(); } state = slide(zero(), 1e-12, 0) ?? state; for (let k = 0; k <= machines.length + 2 * insides.length && (those = moved(state, 0)).length; k++) { go(those, 0); state = slide(zero(), 1e-12, 0) ?? state; } }
   awake = true;
+  // an oscillator could stay forever where all is in balance: what noise does to a real one, a millivolt at each capacitor does here
+  const calm = balanced && !isSteady(doc) && !doc.drives.length && !doc.elements.some((e) => e.wave && !isGone(e)) && (ampsAt.length || doc.elements.some((e) => isTransistor(e) && !isGone(e))) ? { vc: state.vc, il: state.il, amps: Math.max(1e-6, ...state.il.map(Math.abs)) } : null;
+  if (calm) state = { ...state, il: calm.il.map((v, k) => (branches[k]!.l === undefined || branches[k]!.motor ? v : v + MODEL.noiseAmps * calm.amps)), vc: calm.vc.map((v, k) => (branches[k]!.c === undefined || branches[k]!.motor ? v : v + MODEL.noiseVolts * (1 + (k % 7) / 10))) };
   keep(0, state, null, 0, 0);
   if (isSteady(doc)) { keep(end, state, null, 0, 0); return run; }
   const stops = [...new Set([...[...drives.values(), ...frees.values()].flat().map((c) => c[0]).filter((t) => t > 0 && t < end), ...doc.elements.flatMap((e) => (e.wave && !isGone(e) ? cornersOf(waveAt(e, values.get(e.ref) ?? e.value!), end) : [])), end])].sort((a, b) => a - b)
     .filter((t, k, all) => k === all.length - 1 || all[k + 1]! - t > end * 1e-9); // two that are the same but for the sums they come from are one
   // as fine as the lower side of a transformer needs
-  const least = vdd / Math.max(1, ...windings.map((w) => w.turns)), tolV = 3e-4 * least, tolX = 2e-3 * least;
+  const least = vdd / Math.max(1, ...windings.map((w) => w.turns)), exactly = [3e-4 * least, 2e-3 * least] as const;
   // `most`: the most current a coil has had; from a microamp on, or a leak that is cut off would show as a kick
   const longest = Math.min(end / 200, ...doc.elements.flatMap((e) => (e.wave && e.wave.shape !== "square" && !isGone(e) ? [1 / (60 * waveAt(e, values.get(e.ref) ?? e.value!).hz)] : []))); // a sine wave is drawn by straight lines
   // each stretch begins with a very short step, but where currents are chopped there are too many of them for that
@@ -743,6 +765,9 @@ export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map
     const mid = (from + stop) / 2; // where the switches are looked at: they stand still from one stop to the next
     let anew = false, t = from, h = Math.min((stop - from) * soon, longest), begun = false, tries = 0;
     while (t < stop) {
+      // as long as an oscillator has not got far from where it was in balance, by how far it has: with coarse steps it would come to rest there
+      const gone = (is: Float64Array, was: Float64Array, what: "c" | "l") => was.reduce((m, v, k) => (branches[k]![what] === undefined ? m : Math.max(m, Math.abs(is[k]! - v))), 0);
+      const share = calm ? Math.max(3e-3, Math.min(1, Math.max((10 / vdd) * gone(state.vc, calm.vc, "c"), (3 / calm.amps) * gone(state.il, calm.il, "l")))) : 1, tolV = exactly[0] * share, tolX = exactly[1] * share;
       if (++steps > 100_000) throw new Error("this circuit moves too fast for the time shown");
       const last = t + h >= stop * (1 - 1e-12), dt = last ? stop - t : h;
       let one = solve(state, dt, mid, t + dt), half = one && solve(state, dt / 2, mid, t + dt / 2), two = half && solve(half, dt / 2, mid, t + dt);
@@ -877,7 +902,9 @@ export function doubts(doc: Doc): Diagnostic[] {
     ...loose(doc).filter((net) => !own.has(net) && !isSwung(doc, net)).filter((net) => { // a line with one driver and nothing but switches is read at their other ends
       const pins = doc.pins.filter((p) => p.net === net), on = doc.elements.filter((e) => e.nets.includes(net));
       if (pins.some((p) => logicOf(doc.parts.get(p.part)?.type)?.pump)) return false; // one of its switches always holds it, or its capacitor does
-      if (!pins.length && on.every((e) => e.kind === "SW" || e.form === "spdt" || (e.kind === "M" && e.nets[1] !== net))) return false; // between contacts, or MOSFETs, alone it makes no difference
+      if (on.some((e) => e.kind === "I") && on.some((e) => e.kind === "Q" && e.nets[1] === net)) return false; // the current goes on through the base
+      const between = on.filter((e) => e.kind !== "C"); // what a transistor has of a capacitor in it does not count
+      if (!pins.length && (on.length === between.length || between.length > 1) && between.every((e) => e.kind === "SW" || e.form === "spdt" || (isTransistor(e) && e.nets[1] !== net))) return false; // between contacts, or transistors, alone it makes no difference
       if (on.some((e) => e.kind === "C") && on.some((e) => e.by?.unit === "V")) return false; // a capacitor that an analog switch charges is there to hold it
       return pins.length !== 1 || pins[0]!.kind === "input" || pins[0]!.kind === "analog" || !on.length || on.some((e) => e.kind !== "SW");
     }).map((net): Diagnostic => ({ line: Math.min(...[...doc.pins.filter((p) => p.net === net), ...doc.elements.filter((e) => e.nets.includes(net))].map((x) => x.line)), severity: "warning", message: `nothing holds ${net} while all that can let go of it does: its voltage then is not to be relied on` })),

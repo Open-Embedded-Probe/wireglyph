@@ -1,0 +1,27 @@
+title 電圧を電流に変えて、遠くへ送る（4–20 mA）
+power V24 24
+V1   SET GND 1V
+OP1  B SET FBK 5V
+Q1   LOOP B FBK 200
+R1   FBK GND 100
+R2   V24 X 250 "受ける側の抵抗"
+R3   X LOOP 100 "長い線"
+
+@show
+  slider V1 0.4V..2V
+  slider R3 10..500
+  wave FBK R2 X
+  note "OP1 は、R1 の電圧が SET と同じになるまで Q1 を開きます。R1 は 100 Ω なので、SET が 1 V なら 10 mA です。電圧を電流に変える回路です。"
+  note "長い線の抵抗 R3 を動かしても、流れる電流は変わりません。電圧で送ると線の分だけ下がりますが、電流は途中で減らないので、受ける側の R2 には正しい値が出ます。"
+  note "工場のセンサーでは、いちばん小さい値を 0 mA ではなく 4 mA にします。0 mA なら線が切れていると分かるからです。R2 が 250 Ω なら、4〜20 mA が 1〜5 V になります。"
+
+@style
+  lang ja
+
+@text en
+  title A voltage sent far away as a current, 4–20 mA
+  R2 "resistor at the receiving end"
+  R3 "the long wire"
+  note "OP1 opens Q1 until the voltage across R1 is the same as SET. R1 is 100 Ω, so 1 V at SET makes 10 mA. The circuit turns a voltage into a current."
+  note "Moving R3, the resistance of the long wire, does not change the current. A voltage would lose some on its way. A current does not, so R2 at the receiving end shows the right value."
+  note "Sensors in factories have their least value at 4 mA and not at 0. So 0 mA tells that the line is broken. With 250 Ω for R2, 4 to 20 mA become 1 to 5 V."

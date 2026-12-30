@@ -1,0 +1,31 @@
+title 遅い揺れを急に弱める、2 次のハイパスフィルター
+V1   IN  GND  ±1V 2kHz
+C1   IN  X    10n
+C2   X   P    10n
+R1   X   OUT  11k
+R2   P   GND  22k
+OP1  OUT P    OUT  ±5V
+
+@drive
+  time 4m
+
+@show
+  slider V1 50Hz..20kHz
+  slider R1 R2 4.7k..47k
+  wave IN OUT
+  response V1 OUT 10Hz..1MHz
+  measure swing OUT 2m..4m
+  note "ローパスのサレンキー型の、抵抗とコンデンサーを入れ替えた形です。境目は 1 ÷ (2π × √(R1 × R2 × C1 × C2)) で、ここでは約 1 kHz です。"
+  note "境目より遅い揺れは、周波数が 10 分の 1 になるごとに 100 分の 1 になります。コンデンサーと抵抗が 1 組だけなら 10 分の 1 です。"
+  note "電源の 50 Hz のうなりや、手で触れた時のゆっくりした揺れを、音の信号から取り除くのに使います。"
+  note "1 MHz に近づくと、また通りにくくなります。オペアンプが追いつけなくなるためです。"
+
+@style
+  lang ja
+
+@text en
+  title A high-pass filter of the second order, steep towards slow signals
+  note "It is a low-pass filter after Sallen and Key with its resistors and capacitors exchanged. It begins at 1 / (2π × √(R1 × R2 × C1 × C2)), here about 1 kHz."
+  note "Of what is slower, a hundredth is left each time the frequency is a tenth. With a single capacitor and resistor it would be a tenth."
+  note "It takes the hum of 50 Hz from the mains out of a sound, or the slow movements from a hand that touches something."
+  note "Close to 1 MHz less gets through again, for the op-amp cannot keep up any more."

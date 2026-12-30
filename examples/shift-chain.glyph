@@ -1,0 +1,28 @@
+title フリップフロップを並べて、1 ビットずつ送る
+part MCU 3.3V
+pin MCU.DAT DAT output
+pin MCU.CLK CLK output
+DFF1 Q1 DAT CLK
+DFF2 Q2 Q1 CLK
+DFF3 Q3 Q2 CLK
+
+@drive
+  time 10m
+  MCU.CLK on 1m..1.5m every 1m times 8
+  MCU.DAT on 0.7m..1.7m 3.7m..5.7m
+
+@show
+  wave CLK DAT Q1 Q2 Q3
+  at 5.2m
+  note "CLK が上がるたびに、どのフリップフロップも、その瞬間に左隣が出していた値を覚えます。DAT の値が、1 回ごとに Q1、Q2、Q3 と右へ 1 つずつ送られていきます。"
+  note "線 1 本で順に送った 3 ビットが、3 回の CLK の後には、3 本の線に並んで出ます。74HC595 の中身は、これを 8 つ並べたものです。"
+  note "DAT は、CLK が上がる少し前から決まっていなければなりません。CLK と同時に変えると、前の値と新しい値のどちらを覚えるか分かりません。"
+
+@style
+  lang ja
+
+@text en
+  title Flip-flops in a row pass a bit along
+  note "Each time CLK goes up, every flip-flop keeps what the one on its left gave at that moment. So what DAT was moves on by one each time: to Q1, to Q2, to Q3."
+  note "Three bits sent one after another over one line stand side by side on three lines after three clocks. Inside a 74HC595 there are eight of these."
+  note "DAT has to be settled a little before CLK goes up. If it changes together with it, there is no telling whether the old or the new value is kept."

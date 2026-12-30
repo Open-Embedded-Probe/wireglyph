@@ -1,0 +1,22 @@
+title 対数増幅：桁の違う大きさを、1 つの範囲に収める
+V1   IN  GND  1V
+R1   IN  N    10k
+Q1   N   GND  OUT  200
+OP1  OUT GND  N    ±5V
+
+@show
+  slider V1 10mV..10V
+  slider R1 1k..100k
+  wave IN OUT
+  note "N はほぼ 0 V なので、R1 には IN ÷ R1 の電流が流れ、そのまま Q1 のコレクターに入ります。トランジスターの電流は、ベースとエミッターの間の電圧が 60 mV 増えるごとに 10 倍になります。"
+  note "だから OUT は、IN が 10 倍になるごとに 60 mV ずつ下がります。IN が 10 mV から 10 V まで 1000 倍変わっても、OUT は 0.18 V しか動きません。"
+  note "音や光のように、とても小さい所からとても大きい所まで変わるものを、1 つの範囲で読めます。実物では温度でも OUT が動くので、もう 1 つのトランジスターで打ち消します。"
+
+@style
+  lang ja
+
+@text en
+  title Logarithmic amplifier: very different sizes in one range
+  note "N stays at about 0 V, so a current of IN / R1 flows through R1 and on into the collector of Q1. The current of a transistor grows tenfold for each 60 mV more between its base and its emitter."
+  note "OUT therefore goes down by 60 mV each time IN grows tenfold. While IN goes from 10 mV to 10 V, a thousand times as much, OUT moves by only 0.18 V."
+  note "Things that range from very small to very large, such as sound or light, can so be read in one range. In a real one OUT also moves with the temperature, which a second transistor is used to cancel."

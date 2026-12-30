@@ -1,0 +1,30 @@
+title AD 変換のない端子で、温度を読む
+power VDD 3.3
+NTC1 VDD CAP 10k
+C1   CAP GND 100n
+R1   CAP P   220   "端子を守る"
+part MCU 3.3V
+pin MCU.D2 P open-drain
+
+@drive
+  time 5m
+  MCU.D2 on 0..500u
+
+@show
+  slider NTC1 0C..60C
+  slider C1 10n..220n
+  wave CAP
+  at 1.2m
+  note "端子で CAP を Low に引いて C1 を空にし、それから離します。C1 は NTC1 を通して充電されるので、CAP が High と読めるまでの時間は、NTC1 の抵抗に比例します。MCU はその時間を数えます。"
+  note "温度が上がるとサーミスターの抵抗は減り、High になるのが早くなります。NTC1 のつまみで温度を変えて、曲がり方を見てください。"
+  note "High と Low の境目は、マイコンごとに違い、電源や温度でも動きます。値の分かっている抵抗でも同じように測り、その時間との比で計算すると、境目と C1 の誤差が消えます。"
+
+@style
+  lang ja
+
+@text en
+  title Reading a temperature with a pin that has no A/D converter
+  R1 "guards the pin"
+  note "The pin pulls CAP Low to empty C1 and then lets go. C1 charges through NTC1, so the time until CAP reads High goes with the resistance of NTC1. The MCU counts that time."
+  note "The warmer it is, the less resistance the thermistor has, and the sooner CAP is High. Change the temperature with NTC1 and see how the curve changes."
+  note "Where High begins differs from MCU to MCU, and moves with the supply and the temperature. Time a resistor of a known value the same way and go by the ratio of the two: then neither that nor the error of C1 matters."

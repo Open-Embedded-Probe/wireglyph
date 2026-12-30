@@ -1,0 +1,24 @@
+title カレントミラー：片方の電流を、もう片方に写す
+power VCC 5
+R1   VCC B   4.3k
+Q1   B   B   GND  200
+Q2   C   B   GND  200
+R2   VCC C   1k     "使う側"
+
+@show
+  slider R2 100..10k
+  slider R1 1k..22k
+  wave R1 R2 C
+  note "Q1 はベースとコレクターをつないであるので、R1 で決まる電流（約 1 mA）を流すのにちょうどよいベースの電圧に、自分で落ち着きます。"
+  note "Q2 のベースは同じ電圧なので、同じトランジスターなら同じ電流を流します。R2 を変えても、電流はほとんど変わりません。R2 が大きすぎて C が 0 V 近くまで下がると、流しきれなくなります。"
+  note "IC の中では、1 つの基準の電流をあちこちに配るのに、この形をいくつも使います。別々に買ったトランジスターでは特性がそろわず、温度の差でも電流がずれます。2 つを 1 つに収めた部品を使うか、それぞれのエミッターに抵抗を入れます。"
+
+@style
+  lang ja
+
+@text en
+  title Current mirror: the current of one side copied to the other
+  R2 "what uses it"
+  note "Q1 has its base joined to its collector. So it settles by itself at just the voltage of the base that lets the current set by R1 through, about 1 mA."
+  note "The base of Q2 has the same voltage, so an equal transistor carries an equal current. R2 hardly changes it, until R2 is so large that C comes down close to 0 V."
+  note "Inside of ICs many of these hand one reference current out to all places. Transistors bought one by one are not equal, and a difference in temperature is enough to make the currents differ. Take a part with two in one case, or put a resistor at each emitter."

@@ -1,0 +1,30 @@
+title MOSFET 2 つで作る、両方向に通すスイッチ
+power VDD 5
+V1   IN  GND 2.5V ±2.4V 1kHz
+M1   IN  EN  OUT 1V 50
+M2   OUT NEN IN  pmos 1V 50
+NOT1 NEN EN 5V
+R1   OUT GND 10k
+part MCU 5V
+pin MCU.EN EN output
+
+@drive
+  time 4m
+  MCU.EN on 1m..3m
+
+@show
+  toggle M2
+  wave IN EN OUT
+  at 1.75m
+  note "N チャネルの M1 だけでは、IN が電源に近づくと、ゲートとの差がなくなって通せません。P チャネルの M2 は逆に、0 V の近くを通せません。2 つを並べると、0 V から電源まで、どこでも必ずどちらかが通します。"
+  note "EN が High の間だけ、IN がそのまま OUT に出ます。M2 には逆の信号が要るので、NOT1 で作ります。"
+  note "74HC4066 や 74HC4051、マイコンの中で AD 変換の端子を選ぶ所は、この回路でできています。通せるのは 0 V から電源までの信号だけです。"
+
+@style
+  lang ja
+
+@text en
+  title Two MOSFETs as a switch that passes signals both ways
+  note "M1, an N channel MOSFET, cannot pass a voltage near its supply on its own, for then nothing is left between it and the gate. M2, a P channel one, cannot pass voltages near 0 V. Side by side, one of them always conducts, from 0 V up to the supply."
+  note "While EN is High, IN comes out at OUT as it is. M2 needs the opposite signal, which NOT1 makes."
+  note "A 74HC4066, a 74HC4051 and what chooses among the A/D pins inside an MCU are made of this. It passes only signals between 0 V and its supply."

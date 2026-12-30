@@ -1,0 +1,22 @@
+title ツェナーダイオードで一定の電圧を作る
+power VIN 12
+R1    VIN OUT  330   max 0.5W
+D1    GND OUT  5.1V  max 0.5W
+LOAD1 OUT GND  10mA 5V
+
+@show
+  slider LOAD1 1m..50m
+  slider R1 100..1k
+  wave OUT R1 D1
+  note "D1 は、OUT が 5.1 V を超えようとすると電流を流して抑えます。R1 には、いつも約 21 mA が流れています。使う側が取った残りを、D1 が捨てています。"
+  note "使う側が 21 mA より多く取ると、D1 の分がなくなり、OUT は下がり始めます。R1 は、いちばん多く使う時でも D1 に少し残るように決めます。"
+  note "使わない時も同じだけ電流を使うので、小さな電流の基準の電圧に向いています。大きな電流には、トランジスターを足すかレギュレーターを使います。"
+
+@style
+  lang ja
+
+@text en
+  title A constant voltage from a Zener diode
+  note "When OUT is about to go over 5.1 V, D1 lets a current through and holds it down. About 21 mA go through R1 all the time, and D1 throws away what the load leaves of them."
+  note "When the load takes more than those 21 mA nothing is left for D1, and OUT begins to go down. R1 is chosen so that D1 keeps a little even when the most is used."
+  note "It takes as much when nothing is used, so it is good for a reference at a small current. For more, add a transistor or use a regulator."

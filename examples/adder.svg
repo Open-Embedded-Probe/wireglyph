@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="656" height="526" viewBox="-198 82 656 526" role="img" lang="ja">
+<title>1 ビットの足し算</title>
+<desc>XOR1 3.3 V: X - A - B; XOR2 3.3 V: SUM - X - CIN; AND1 3.3 V: P - A - B; AND2 3.3 V: R - X - CIN; OR1 3.3 V: COUT - P - R; MCU.A (output): A; MCU.B (output): B; MCU.C (output): CIN</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.frame rect{stroke-width:1.4;stroke-dasharray:6 4}.frame text{font-weight:650}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env,.frame rect{stroke:#6a7280}.frame rect{fill:#f1f4f6}.frame .pin{fill:#1d222b}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env,.frame rect{stroke:#93a0b3}.frame rect{fill:#1b212d}.frame .pin{fill:#e4e8ef}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="-198" y="82" width="656" height="526"/>
+<linearGradient id="MCU-fill" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="MCU-line" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M-170 110H-8A8 8 0 0 1 0 118V402A8 8 0 0 1 -8 410H-170" fill="url(#MCU-fill)" stroke="url(#MCU-line)" stroke-width="1.5"/>
+<g id="MCU"><title>MCU</title>
+  <g id="MCU.A"><title>MCU.A</title>
+  <path class="w" d="M0 180H-58"/>
+  <path class="s" d="M-84 165V195L-58 180Z"/>
+  <path class="a" d="M-84 180H-136"/>
+</g>
+  <g id="MCU.B"><title>MCU.B</title>
+  <path class="w" d="M0 270H-58"/>
+  <path class="s" d="M-84 255V285L-58 270Z"/>
+  <path class="a" d="M-84 270H-136"/>
+</g>
+  <g id="MCU.C"><title>MCU.C</title>
+  <path class="w" d="M0 340H-58"/>
+  <path class="s" d="M-84 325V355L-58 340Z"/>
+  <path class="a" d="M-84 340H-136"/>
+</g>
+  <text x="-14" y="135" text-anchor="end"><tspan class="id">MCU</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+  <text class="pin" x="-10" y="171" text-anchor="end">A</text>
+  <text class="pin" x="-10" y="261" text-anchor="end">B</text>
+  <text class="pin" x="-10" y="331" text-anchor="end">C</text>
+</g>
+<g id="net-B"><title>B</title>
+  <path class="w" d="M70 192H56M56 192V216M0 270H56M70 442H56M56 442V450M56 216V270M20 270V450M20 450H56"/>
+</g>
+<g id="net-A"><title>A</title>
+  <path class="w" d="M0 180H70M10 430H70M10 180V430"/>
+</g>
+<g id="net-R"><title>R</title>
+  <path class="w" d="M220 192H206M206 192V216M330 550H350M206 216V320M206 320H350M350 320V550"/>
+</g>
+<g id="net-P"><title>P</title>
+  <path class="w" d="M130 180H220"/>
+</g>
+<g id="net-COUT"><title>COUT</title>
+  <path class="w" d="M280 180H380"/>
+</g>
+<g id="net-CIN"><title>CIN</title>
+  <path class="w" d="M0 340H80M270 442H256M270 562H256M80 340H240M240 340V442M240 442H256M240 442V562M240 562H256"/>
+</g>
+<g id="net-X"><title>X</title>
+  <path class="w" d="M130 430H270M200 550H270M200 430V550"/>
+</g>
+<g id="net-SUM"><title>SUM</title>
+  <path class="w" d="M330 430H430"/>
+</g>
+<g id="AND1"><title>AND1</title>
+  <g transform="translate(100 180)"><path class="w" d="M-30 0V-12H-20M-20 12H-30"/><path class="w" d="M18 0H30"/><path class="s" d="M-20 -26H18V26H-20Z"/></g>
+  <text class="n" x="99" y="185" text-anchor="middle">&#38;</text>
+  <text x="100" y="143" text-anchor="middle"><tspan class="id">AND1</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+</g>
+<g id="OR1"><title>OR1</title>
+  <g transform="translate(250 180)"><path class="w" d="M-30 0V-12H-20M-20 12H-30"/><path class="w" d="M18 0H30"/><path class="s" d="M-20 -26H18V26H-20Z"/></g>
+  <text class="n" x="249" y="185" text-anchor="middle">≥1</text>
+  <text x="250" y="143" text-anchor="middle"><tspan class="id">OR1</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+</g>
+<g id="XOR1"><title>XOR1</title>
+  <g transform="translate(100 430)"><path class="w" d="M-30 0V-12H-20M-20 12H-30"/><path class="w" d="M18 0H30"/><path class="s" d="M-20 -26H18V26H-20Z"/></g>
+  <text class="n" x="99" y="435" text-anchor="middle">=1</text>
+  <text x="100" y="393" text-anchor="middle"><tspan class="id">XOR1</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+</g>
+<g id="XOR2"><title>XOR2</title>
+  <g transform="translate(300 430)"><path class="w" d="M-30 0V-12H-20M-20 12H-30"/><path class="w" d="M18 0H30"/><path class="s" d="M-20 -26H18V26H-20Z"/></g>
+  <text class="n" x="299" y="435" text-anchor="middle">=1</text>
+  <text x="300" y="393" text-anchor="middle"><tspan class="id">XOR2</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+</g>
+<g id="AND2"><title>AND2</title>
+  <g transform="translate(300 550)"><path class="w" d="M-30 0V-12H-20M-20 12H-30"/><path class="w" d="M18 0H30"/><path class="s" d="M-20 -26H18V26H-20Z"/></g>
+  <text class="n" x="299" y="555" text-anchor="middle">&#38;</text>
+  <text x="300" y="513" text-anchor="middle"><tspan class="id">AND2</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+</g>
+<circle class="dot" cx="200" cy="430" r="3.6"/>
+<circle class="dot" cx="20" cy="270" r="3.6"/>
+<circle class="dot" cx="10" cy="180" r="3.6"/>
+<circle class="dot" cx="240" cy="442" r="3.6"/>
+<circle class="port" cx="380" cy="180" r="4"/>
+<circle class="port" cx="430" cy="430" r="4"/>
+<text class="net" x="35" y="171" text-anchor="middle">A</text>
+<text class="net" x="279.34" y="311" text-anchor="middle">R</text>
+<text class="net" x="175" y="171" text-anchor="middle">P</text>
+<text class="net" x="330" y="171" text-anchor="middle">COUT</text>
+<text class="net" x="40" y="261" text-anchor="middle">B</text>
+<text class="net" x="40" y="331" text-anchor="middle">CIN</text>
+<text class="net" x="165" y="421" text-anchor="middle">X</text>
+<text class="net" x="380" y="421" text-anchor="middle">SUM</text>
+</svg>

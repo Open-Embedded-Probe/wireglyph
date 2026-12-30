@@ -1,0 +1,34 @@
+title 電源の 50 Hz だけを取り除く
+V1   IN  GND  ±1V 50Hz
+R1   IN  A    68k
+R2   A   P    68k
+C1   A   GND  94n
+C2   IN  B    47n
+C3   B   P    47n
+R3   B   GND  34k
+OP1  OUT P    OUT  ±5V
+
+@drive
+  time 200m
+
+@show
+  slider V1 5Hz..500Hz
+  slider R3 22k..47k
+  wave IN OUT
+  response V1 OUT 1Hz..10kHz
+  at 185m
+  measure swing OUT 100m..200m
+  note "信号は 2 つの道を通ります。R1、R2、C1 の道は遅い揺れを、C2、C3、R3 の道は速い揺れをよく通します。形が T の字 2 つなので、ツイン T と呼びます。"
+  note "1 ÷ (2π × R1 × C2)、ここでは約 50 Hz で、2 つの道から来る揺れがちょうど逆になって打ち消し合います。それより遅いものも速いものも、離れるほどそのまま通ります。"
+  note "R1 = R2、C2 = C3、R3 は R1 の半分、C1 は C2 の 2 倍にそろえます。R3 を少しずらすだけで、谷が浅くなります。"
+  note "心電図のように小さな信号を測る時、部屋の配線から入る 50 Hz のうなりを消すのに使います。西日本や北米では 60 Hz に合わせます。"
+
+@style
+  lang ja
+
+@text en
+  title Taking out just the 50 Hz of the mains
+  note "The signal goes two ways. That through R1, R2 and C1 lets slow swings through well, that through C2, C3 and R3 fast ones. For their shape, two letters T, it is called a twin-T."
+  note "At 1 / (2π × R1 × C2), here about 50 Hz, what comes the two ways is just opposite and cancels out. The further away from there, slower or faster, the more gets through as it is."
+  note "R1 = R2, C2 = C3, R3 half of R1, and C1 twice C2 have to match. Move R3 only a little, and the notch is not deep any more."
+  note "Where small signals are measured, as those of a heart, it takes out the hum of 50 Hz that comes in from the wiring of the room. In North America and in the west of Japan it is made for 60 Hz."

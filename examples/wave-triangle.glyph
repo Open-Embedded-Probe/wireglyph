@@ -1,0 +1,32 @@
+title 三角波と矩形波を作る
+OP1  SQ  P    GND  ±5V
+R1   TRI P    10k
+R2   SQ  P    22k
+R3   SQ  N    10k
+C1   TRI N    10n
+OP2  TRI GND  N    ±5V
+
+@drive
+  time 1m
+
+@show
+  slider R3 4.7k..100k
+  slider R1 4.7k..20k
+  slider C1 4.7n..47n
+  wave SQ TRI
+  at 500u
+  measure swing TRI
+  note "OP2 は積分回路です。SQ が High の間は TRI がまっすぐ下がり、Low の間はまっすぐ上がります。"
+  note "OP1 は、P が 0 V を超えたかどうかで SQ を上か下の端に振り切ります。R2 が SQ を P に戻しているので、TRI が ±5 V × R1 ÷ R2（約 ±2.3 V）に達するまで、SQ は切り替わりません。切り替わると TRI が向きを変え、これがずっと続きます。"
+  note "周波数は R2 ÷ (4 × R1 × R3 × C1) で、ここでは約 5 kHz です。R3 か C1 で、大きさを変えずに速さだけを変えられます。R1 を変えると、大きさも速さも変わります。"
+  note "三角波は、PWM を作る時や、部品の特性を調べる時の、まっすぐ動く電圧として使います。"
+
+@style
+  lang ja
+
+@text en
+  title Making a triangle and a square wave
+  note "OP2 is an integrator. While SQ is High, TRI goes straight down; while it is Low, straight up."
+  note "OP1 sends SQ to its upper or its lower end by whether P is over 0 V. As R2 leads SQ back to P, SQ does not go over until TRI has reached ±5 V × R1 / R2, about ±2.3 V. Then TRI turns around, and so on forever."
+  note "The frequency is R2 / (4 × R1 × R3 × C1), here about 5 kHz. R3 and C1 change how fast it goes and leave its height. R1 changes both."
+  note "A triangle is used to make PWM, and wherever a voltage that moves in a straight line is needed to try out a part."

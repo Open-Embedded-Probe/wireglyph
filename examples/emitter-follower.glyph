@@ -1,0 +1,33 @@
+title エミッターフォロワー：電圧はそのまま、電流だけを増やす
+power VCC 5
+V1   IN  GND  2.5V ±1V 1kHz
+R1   IN  B    1k     "信号源の抵抗"
+frame "信号源" V1 R1
+Q1   VCC B    OUT  200
+R2   OUT GND  470    "使う側"
+
+@show
+  slider R2 47..10k
+  slider V1 200mV..2.4V
+  wave IN OUT together
+  wave R1 R2 together
+  at 1.25m
+  measure swing IN
+  measure swing OUT
+  measure current R1
+  measure current R2
+  note "OUT は、いつも B より約 0.7 V 低い所を、B と同じように動きます。電圧は大きくなりません。"
+  note "増えるのは電流です。R2 には 6 mA ほど流れますが、信号源から出るのはその約 200 分の 1（hFE 分の 1）です。だから、内部の抵抗が 1 kΩ もある信号源でも、電圧がほとんど下がりません。"
+  note "V1 を大きくすると、IN が 0.7 V より低い間は Q1 が電流を流せず、OUT の下側が平らになります。"
+
+@style
+  lang ja
+
+@text en
+  title Emitter follower: the same voltage, only more current
+  frame "the source"
+  R1 "resistance of the source"
+  R2 "what uses it"
+  note "OUT goes just as B does, always about 0.7 V lower. The voltage does not become larger."
+  note "What becomes larger is the current. Some 6 mA go through R2, and the source gives only about a 200th of that (one over hFE). So even a source with 1 kΩ inside hardly loses any voltage."
+  note "With V1 larger, Q1 cannot carry a current while IN is under 0.7 V, and OUT is flat at the bottom."

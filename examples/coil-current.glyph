@@ -1,0 +1,29 @@
+title コイルの電流は、急には変われない
+power VCC 5
+SW1  VCC A
+R1   A   B    100
+L1   B   GND  100m
+D1   GND A
+
+@drive
+  time 10m
+  SW1 on 1m..6m
+
+@show
+  slider L1 10m..470m
+  slider R1 33..470
+  wave A L1 D1
+  at 2m
+  measure current L1
+  note "SW1 を閉じると、コイルははじめ電流を通しません。L1 ÷ R1、ここでは約 1 ms で 63 % に達し、その 5 倍ほどの時間で、R1 だけで決まる約 50 mA に落ち着きます。"
+  note "SW1 を開いても、コイルの電流はすぐには止まりません。流れ続けようとして A を GND より低く引き下げ、D1 を通って回りながら、少しずつ減ります。"
+  note "D1 がないと、電流の行き場がなくなり、A はマイナス何百 V にもなって、接点に火花が飛ぶか、つないだ部品が壊れます。リレーやモーターに必ずダイオードを付けるのは、このためです。"
+
+@style
+  lang ja
+
+@text en
+  title The current in a coil cannot change at once
+  note "When SW1 closes, the coil passes no current at first. After L1 / R1, here about 1 ms, it is at 63 %, and after some five times as long it has settled at what R1 alone would allow, about 50 mA."
+  note "When SW1 opens, the current does not stop at once. The coil keeps it going: it pulls A under GND, and the current goes round through D1 and dies away."
+  note "Without D1 the current has nowhere to go. A gets to minus hundreds of volts, and either a spark jumps at the contact or something that is joined to it breaks. That is why a relay or a motor always gets a diode."

@@ -9,7 +9,8 @@ LED1  A     GND  2V
 @show
   slider VR1 0%..100%
   slider V1 500Hz..5kHz
-  wave TRI SET PWM
+  wave TRI SET together
+  wave PWM
   at 1.75m
   note "比較器は、2 つの入力のどちらが高いかだけを答えます。三角波 TRI が SET より低い間は PWM が High、高い間は Low になります。"
   note "VR1 で SET を上げると、三角波が SET より低い時間が増え、PWM が High の割合も同じだけ増えます。LED1 は、その割合に応じた明るさに見えます。"

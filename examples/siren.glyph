@@ -1,0 +1,43 @@
+title 電圧で音の高さを変える：555 の警報音
+power VCC 5
+V1    MOD GND 1.5V..4V 10Hz triangle "高さを決める電圧"
+R3    MOD CONT 100
+part U1 5V LMC555
+pin U1.CONT  CONT analog
+pin U1.TRIG  CAP  input
+pin U1.THRES CAP  input
+pin U1.DISCH DIS  open-drain
+pin U1.OUT   OUT  output
+R1    VCC DIS 4.7k
+R2    DIS CAP 47k
+C1    CAP GND 10n
+C2    OUT X   10u
+R4    X   SP  100
+SPK1  SP  GND 8
+
+@drive
+  time 100m
+
+@show
+  slider C1 4.7n..22n
+  slider V1 100mV..1.2V
+  wave MOD CAP together
+  wave OUT
+  zoom 20m..30m "低い音"
+  zoom 72m..78m "高い音"
+  at 25m "低い音"
+  note "555 は、CAP が CONT の電圧まで上がると Low に、その半分まで下がると High に切り替わります。CONT に何もつながなければ電源の 2/3 ですが、ここでは V1 で動かしています。"
+  note "CONT が低いほど、CAP は少し動くだけで切り替わるので、音が高くなります。4 V で約 1100 Hz、1.5 V で約 2300 Hz です。"
+  note "V1 の代わりに、もう 1 つの 555 やマイコンの出力をつなぐと、高さの揺れる警報音になります。電圧で速さが変わる発振を VCO と呼び、無線機やシンセサイザーに使われています。"
+
+@style
+  lang ja
+
+@text en
+  title A voltage sets the pitch: an alarm from a 555
+  V1 "the voltage that sets the pitch"
+  zoom "low tone"
+  zoom "high tone"
+  note "A 555 goes Low when CAP gets up to the voltage of CONT and High when it gets down to half of that. With nothing at CONT that is 2/3 of the supply, but here V1 moves it."
+  note "The lower CONT is, the less CAP has to move before it goes over, and the higher the tone: about 1100 Hz at 4 V and 2300 Hz at 1.5 V."
+  note "With another 555 or an output of an MCU in place of V1 it makes an alarm that goes up and down. An oscillator whose speed is set by a voltage is called a VCO, and is found in radios and synthesizers."

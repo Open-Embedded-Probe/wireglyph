@@ -1,0 +1,34 @@
+title 2 つのトランジスターで、1 ビットを覚える
+power VCC 5
+R1   VCC Q   1k
+R2   VCC NQ  1k
+R3   Q   B2  10k
+R4   NQ  B1  10k
+Q1   Q   B1  GND 100
+Q2   NQ  B2  GND 100
+SW1  B1  GND  "Q を High に"
+SW2  B2  GND  "Q を Low に"
+
+@drive
+  time 10m
+  SW1 on 0..0.5m 6m..7m
+  SW2 on 3m..4m
+
+@show
+  slider R3 R4 2.2k..470k
+  wave Q NQ
+  at 2m
+  note "Q1 がオンなら Q は Low で、Q2 にはベースの電流が来ません。Q2 がオフなら NQ は High で、R4 が Q1 をオンに保ちます。互いに相手を今のままにするので、手を離しても変わりません。"
+  note "SW1 で Q1 のベースを GND につなぐと、Q1 がオフになって Q が上がり、Q2 がオンになります。離しても、そのまま覚えています。SW2 では逆になります。"
+  note "これがフリップフロップの元の形で、覚えられるのは 1 か 0 の 1 つだけです。電源を切ると消えます。マイコンの中の RAM も、1 ビットごとに同じ仕組みを MOSFET で作っています。"
+
+@style
+  lang ja
+
+@text en
+  title Two transistors that remember one bit
+  SW1 "Q goes High"
+  SW2 "Q goes Low"
+  note "While Q1 is on, Q is Low and Q2 gets no current into its base. While Q2 is off, NQ is High and R4 keeps Q1 on. Each keeps the other as it is, so nothing changes when the buttons are let go."
+  note "SW1 joins the base of Q1 to GND: Q1 goes off, Q goes up, and Q2 goes on. It remembers that after the button is let go. SW2 does the opposite."
+  note "This is where the flip-flop comes from. It remembers one thing, 1 or 0, and forgets it without its supply. The RAM of an MCU is made of the same with MOSFETs, one for each bit."

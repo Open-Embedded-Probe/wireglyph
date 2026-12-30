@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="620" height="498" viewBox="-198 0 620 498" role="img" lang="ja">
+<title>いくつもの部品で、1 本の割り込みの線を使う</title>
+<desc>R1 10 kΩ: VDD - INT; MCU.IRQ (input): INT; A.INT (open-drain): INT; B.INT (open-drain): INT</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.frame rect{stroke-width:1.4;stroke-dasharray:6 4}.frame text{font-weight:650}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env,.frame rect{stroke:#6a7280}.frame rect{fill:#f1f4f6}.frame .pin{fill:#1d222b}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env,.frame rect{stroke:#93a0b3}.frame rect{fill:#1b212d}.frame .pin{fill:#e4e8ef}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="-198" y="0" width="620" height="498"/>
+<linearGradient id="A-fill" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="A-line" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M-170 110H-8A8 8 0 0 1 0 118V292A8 8 0 0 1 -8 300H-170" fill="url(#A-fill)" stroke="url(#A-line)" stroke-width="1.5"/>
+<linearGradient id="MCU-fill" gradientUnits="userSpaceOnUse" x1="394" y1="0" x2="304" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="MCU-line" gradientUnits="userSpaceOnUse" x1="394" y1="0" x2="304" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M394 110H232A8 8 0 0 0 224 118V242A8 8 0 0 0 232 250H394" fill="url(#MCU-fill)" stroke="url(#MCU-line)" stroke-width="1.5"/>
+<linearGradient id="B-fill" gradientUnits="userSpaceOnUse" x1="394" y1="0" x2="304" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="B-line" gradientUnits="userSpaceOnUse" x1="394" y1="0" x2="304" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M394 280H232A8 8 0 0 0 224 288V462A8 8 0 0 0 232 470H394" fill="url(#B-fill)" stroke="url(#B-line)" stroke-width="1.5"/>
+<g id="A"><title>A</title>
+  <g id="A.INT"><title>A.INT</title>
+  <path class="w" d="M0 180H-50V206M-50 238V270"/>
+  <path class="s" d="M-50 206H-69M-50 238H-69M-69 200V244M-77 204V240"/>
+  <path class="si" d="M-53 238L-62 233.5V242.5Z"/>
+  <path class="a gate" d="M-77 222H-154"/>
+  <path class="s" d="M-61 270H-39M-57 275H-43M-53 280H-47"/>
+</g>
+  <text x="-14" y="135" text-anchor="end"><tspan class="id">A</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+  <text class="pin" x="-10" y="171" text-anchor="end">INT</text>
+</g>
+<g id="MCU"><title>MCU</title>
+  <g id="MCU.IRQ"><title>MCU.IRQ</title>
+  <path class="w" d="M224 180H282"/>
+  <path class="s" d="M282 165V195L308 180Z"/>
+  <path class="a" d="M308 180H360"/>
+</g>
+  <text x="238" y="135" text-anchor="start"><tspan class="id">MCU</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+  <text class="pin" x="234" y="171" text-anchor="start">IRQ</text>
+</g>
+<g id="B"><title>B</title>
+  <g id="B.INT"><title>B.INT</title>
+  <path class="w" d="M224 350H274V376M274 408V440"/>
+  <path class="s" d="M274 376H293M274 408H293M293 370V414M301 374V410"/>
+  <path class="si" d="M277 408L286 403.5V412.5Z"/>
+  <path class="a gate" d="M301 392H378"/>
+  <path class="s" d="M263 440H285M267 445H281M271 450H277"/>
+</g>
+  <text x="238" y="305" text-anchor="start"><tspan class="id">B</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+  <text class="pin" x="234" y="341" text-anchor="start">INT</text>
+</g>
+<g id="net-INT"><title>INT</title>
+  <path class="w" d="M180 180H224M0 180H180M202 350H224M202 180V350"/>
+  <path class="w" d="M80 145V180"/>
+</g>
+<g id="net-VDD"><title>VDD</title>
+  <path class="w" d="M80 50V85"/>
+</g>
+<path class="s" d="M68 50H92"/>
+<text x="80" y="40" text-anchor="middle"><tspan class="id">VDD</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+<g id="R1"><title>R1</title>
+  <g transform="translate(80 115)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="100" y="111" text-anchor="start">R1</text>
+  <text class="v" x="100" y="130" text-anchor="start">10 kΩ</text>
+</g>
+<circle class="dot" cx="80" cy="180" r="3.6"/>
+<circle class="dot" cx="202" cy="180" r="3.6"/>
+<text class="net" x="130" y="171" text-anchor="middle">INT</text>
+</svg>

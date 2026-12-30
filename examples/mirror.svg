@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="293" height="448" viewBox="42 -140 293 448" role="img" lang="ja">
+<title>カレントミラー：片方の電流を、もう片方に写す</title>
+<desc>R1 4.3 kΩ: VCC - B; Q1 hFE 200: B - B - GND; Q2 hFE 200: C - B - GND; R2 1 kΩ 使う側: VCC - C</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.frame rect{stroke-width:1.4;stroke-dasharray:6 4}.frame text{font-weight:650}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env,.frame rect{stroke:#6a7280}.frame rect{fill:#f1f4f6}.frame .pin{fill:#1d222b}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env,.frame rect{stroke:#93a0b3}.frame rect{fill:#1b212d}.frame .pin{fill:#e4e8ef}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="42" y="-140" width="293" height="448"/>
+<g id="net-B"><title>B</title>
+  <path class="w" d="M110 110V150M110 110H200M70 180H80M110 140H70M70 140V180"/>
+  <path class="w" d="M110 75V110"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M110 210V270M230 140V200"/>
+</g>
+<g id="net-VCC"><title>VCC</title>
+  <path class="w" d="M110 -20V15"/>
+  <path class="w" d="M230 -90V-55"/>
+</g>
+<g id="net-C"><title>C</title>
+  <path class="w" d="M230 40V80"/>
+  <path class="w" d="M230 5V40"/>
+</g>
+<path class="s" d="M99 270H121M103 275H117M107 280H113"/>
+<path class="s" d="M98 -20H122"/>
+<text x="110" y="-30" text-anchor="middle"><tspan class="id">VCC</tspan><tspan class="v" dx="6">5 V</tspan></text>
+<path class="s" d="M219 200H241M223 205H237M227 210H233"/>
+<path class="s" d="M218 -90H242"/>
+<text x="230" y="-100" text-anchor="middle"><tspan class="id">VCC</tspan><tspan class="v" dx="6">5 V</tspan></text>
+<g id="Q1"><title>Q1</title>
+  <g transform="translate(110 180)"><path class="w" d="M-30 0H-12"/><path class="s" d="M-12 -14V14M-12 -7L0 -18V-30M-12 7L0 18V30"/><path class="si" d="M-.5 17.5L-9.1 15L-3.7 9.2Z"/></g>
+  <text class="id" x="126" y="176" text-anchor="start">Q1</text>
+  <text class="v" x="126" y="195" text-anchor="start">hFE 200</text>
+</g>
+<g id="R1"><title>R1</title>
+  <g transform="translate(110 45)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="130" y="41" text-anchor="start">R1</text>
+  <text class="v" x="130" y="60" text-anchor="start">4.3 kΩ</text>
+</g>
+<g id="Q2"><title>Q2</title>
+  <g transform="translate(230 110)"><path class="w" d="M-30 0H-12"/><path class="s" d="M-12 -14V14M-12 -7L0 -18V-30M-12 7L0 18V30"/><path class="si" d="M-.5 17.5L-9.1 15L-3.7 9.2Z"/></g>
+  <text class="id" x="246" y="106" text-anchor="start">Q2</text>
+  <text class="v" x="246" y="125" text-anchor="start">hFE 200</text>
+</g>
+<g id="R2"><title>R2</title>
+  <g transform="translate(230 -25)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="250" y="-39" text-anchor="start">R2</text>
+  <text class="v" x="250" y="-20" text-anchor="start">1 kΩ</text>
+  <text class="n" x="250" y="-1" text-anchor="start">使う側</text>
+</g>
+<circle class="dot" cx="110" cy="110" r="3.6"/>
+<circle class="dot" cx="110" cy="140" r="3.6"/>
+<text class="net" x="242" y="56" text-anchor="start">C</text>
+<text class="net" x="153.34" y="101" text-anchor="middle">B</text>
+</svg>

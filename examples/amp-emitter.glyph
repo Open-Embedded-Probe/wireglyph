@@ -1,0 +1,39 @@
+title エミッター接地：トランジスター 1 つで電圧を増幅する
+power VCC 5
+V1   IN  GND  ±10mV 1kHz
+C1   IN  B    10u
+R1   VCC B    47k
+R2   B   GND  10k
+R3   VCC C    4.7k
+R4   E   GND  470
+R5   E   X    47
+C2   X   GND  100u
+Q1   C   B    E    200
+C3   C   OUT  10u
+R6   OUT GND  100k  "次の回路"
+
+@show
+  slider V1 1mV..100mV
+  slider R5 10..1k
+  slider R3 1k..10k
+  toggle C2
+  wave IN C OUT
+  response V1 OUT 1Hz..100kHz
+  at 1.25m
+  measure swing IN 1m..4m
+  measure swing OUT 1m..4m
+  note "R1 と R2 が、B をいつも約 0.86 V にしておきます。信号がない時でも Q1 に約 0.5 mA が流れ、C は電源と 0 V の間の、上にも下にも動ける所にいます。これをバイアスと呼びます。"
+  note "C1 を通った揺れが B を動かすと、Q1 の電流が揺れ、R3 での電圧の下がり方が変わります。電流が増えると C は下がるので、上下が逆になります。C3 は揺れだけを OUT へ通します。"
+  note "倍率は、コレクター側の抵抗 ÷ エミッター側の抵抗で決まります。揺れにとって、エミッター側は R5 と R4 を並べたものに、Q1 自身の約 55 Ω を足した約 100 Ω で、倍率は約 46 倍です。C2 を外すと R4 がそのまま効き、9 倍ほどに下がります。"
+  note "V1 を大きくすると、C が電源と 0 V の近くで頭打ちになり、波の形が崩れます。"
+
+@style
+  lang ja
+
+@text en
+  title Common emitter: amplifying a voltage with one transistor
+  R6 "the next circuit"
+  note "R1 and R2 hold B at about 0.86 V all the time. Even without a signal about 0.5 mA flow through Q1, and C stands somewhere between the supply and 0 V, where it can go up as well as down. This is called the bias."
+  note "What swings gets through C1 and moves B, the current of Q1 swings with it, and so does what R3 takes of the voltage. With more current C goes down, so it is upside down. C3 passes only what swings on to OUT."
+  note "It amplifies by the resistance at the collector over that at the emitter. For what swings, the latter is R5 and R4 side by side and about 55 Ω of Q1 itself: about 100 Ω, which makes about 46 times. Without C2 all of R4 counts, and it is only some 9 times."
+  note "With V1 larger, C gets no further than close to the supply and to 0 V, and the wave loses its shape."

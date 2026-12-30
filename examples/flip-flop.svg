@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="703" height="448" viewBox="32 -140 703 448" role="img" lang="ja">
+<title>2 つのトランジスターで、1 ビットを覚える</title>
+<desc>R1 1 kΩ: VCC - Q; R2 1 kΩ: VCC - NQ; R3 10 kΩ: Q - B2; R4 10 kΩ: NQ - B1; Q1 hFE 100: Q - B1 - GND; Q2 hFE 100: NQ - B2 - GND; SW1 Q を High に: B1 - GND; SW2 Q を Low に: B2 - GND</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.frame rect{stroke-width:1.4;stroke-dasharray:6 4}.frame text{font-weight:650}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env,.frame rect{stroke:#6a7280}.frame rect{fill:#f1f4f6}.frame .pin{fill:#1d222b}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env,.frame rect{stroke:#93a0b3}.frame rect{fill:#1b212d}.frame .pin{fill:#e4e8ef}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="32" y="-140" width="703" height="448"/>
+<g id="net-NQ"><title>NQ</title>
+  <path class="w" d="M60 180H70M630 40V80M60 180V130M60 130H370M370 130V70M370 70H630"/>
+  <path class="w" d="M630 5V40"/>
+</g>
+<g id="net-Q"><title>Q</title>
+  <path class="w" d="M310 110V150M310 110H380"/>
+  <path class="w" d="M310 75V110"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M310 210V270M630 140V200"/>
+  <path class="w" d="M520 185V200"/>
+  <path class="w" d="M200 255V270"/>
+</g>
+<g id="net-VCC"><title>VCC</title>
+  <path class="w" d="M310 -20V15"/>
+  <path class="w" d="M630 -90V-55"/>
+</g>
+<g id="net-B2"><title>B2</title>
+  <path class="w" d="M440 110H600"/>
+  <path class="w" d="M520 110V125"/>
+</g>
+<g id="net-B1"><title>B1</title>
+  <path class="w" d="M130 180H280"/>
+  <path class="w" d="M200 180V195"/>
+</g>
+<path class="s" d="M299 270H321M303 275H317M307 280H313"/>
+<path class="s" d="M298 -20H322"/>
+<text x="310" y="-30" text-anchor="middle"><tspan class="id">VCC</tspan><tspan class="v" dx="6">5 V</tspan></text>
+<path class="s" d="M619 200H641M623 205H637M627 210H633"/>
+<path class="s" d="M618 -90H642"/>
+<text x="630" y="-100" text-anchor="middle"><tspan class="id">VCC</tspan><tspan class="v" dx="6">5 V</tspan></text>
+<path class="s" d="M509 200H531M513 205H527M517 210H523"/>
+<path class="s" d="M189 270H211M193 275H207M197 280H203"/>
+<g id="R4"><title>R4</title>
+  <g transform="translate(100 180) rotate(-90)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text x="100" y="160" text-anchor="middle"><tspan class="id">R4</tspan><tspan class="v" dx="6">10 kΩ</tspan></text>
+</g>
+<g id="Q1"><title>Q1</title>
+  <g transform="translate(310 180)"><path class="w" d="M-30 0H-12"/><path class="s" d="M-12 -14V14M-12 -7L0 -18V-30M-12 7L0 18V30"/><path class="si" d="M-.5 17.5L-9.1 15L-3.7 9.2Z"/></g>
+  <text class="id" x="326" y="176" text-anchor="start">Q1</text>
+  <text class="v" x="326" y="195" text-anchor="start">hFE 100</text>
+</g>
+<g id="R1"><title>R1</title>
+  <g transform="translate(310 45)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="330" y="41" text-anchor="start">R1</text>
+  <text class="v" x="330" y="60" text-anchor="start">1 kΩ</text>
+</g>
+<g id="R3"><title>R3</title>
+  <g transform="translate(410 110) rotate(-90)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text x="410" y="90" text-anchor="middle"><tspan class="id">R3</tspan><tspan class="v" dx="6">10 kΩ</tspan></text>
+</g>
+<g id="Q2"><title>Q2</title>
+  <g transform="translate(630 110)"><path class="w" d="M-30 0H-12"/><path class="s" d="M-12 -14V14M-12 -7L0 -18V-30M-12 7L0 18V30"/><path class="si" d="M-.5 17.5L-9.1 15L-3.7 9.2Z"/></g>
+  <text class="id" x="646" y="106" text-anchor="start">Q2</text>
+  <text class="v" x="646" y="125" text-anchor="start">hFE 100</text>
+</g>
+<g id="R2"><title>R2</title>
+  <g transform="translate(630 -25)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="650" y="-29" text-anchor="start">R2</text>
+  <text class="v" x="650" y="-10" text-anchor="start">1 kΩ</text>
+</g>
+<g id="SW2"><title>SW2</title>
+  <g transform="translate(520 155)"><path class="w" d="M0 -30V-13M0 13V30"/><path class="s" d="M0 13L-12 -13"/><path class="a as" d="M-6 0H-22"/><path class="s" d="M-23 -7H-28V7H-23M-28 0H-23"/></g>
+  <text class="id" x="478" y="151" text-anchor="end">SW2</text>
+  <text class="n" x="478" y="169" text-anchor="end">Q を Low に</text>
+</g>
+<g id="SW1"><title>SW1</title>
+  <g transform="translate(200 225)"><path class="w" d="M0 -30V-13M0 13V30"/><path class="s" d="M0 13L-12 -13"/><path class="a as" d="M-6 0H-22"/><path class="s" d="M-23 -7H-28V7H-23M-28 0H-23"/></g>
+  <text class="id" x="158" y="221" text-anchor="end">SW1</text>
+  <text class="n" x="158" y="239" text-anchor="end">Q を High に</text>
+</g>
+<circle class="dot" cx="520" cy="110" r="3.6"/>
+<circle class="dot" cx="310" cy="110" r="3.6"/>
+<circle class="dot" cx="200" cy="180" r="3.6"/>
+<circle class="dot" cx="630" cy="70" r="3.6"/>
+<text class="net" x="212.68" y="121" text-anchor="middle">NQ</text>
+<text class="net" x="345" y="101" text-anchor="middle">Q</text>
+<text class="net" x="480" y="101" text-anchor="middle">B2</text>
+<text class="net" x="240" y="171" text-anchor="middle">B1</text>
+</svg>

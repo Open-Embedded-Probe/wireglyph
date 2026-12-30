@@ -1,0 +1,25 @@
+title 流れすぎを、トランジスター 2 つで抑える
+power VIN 12
+R1   VIN B    1k
+Q1   VIN B    E    100  max 20W
+Q2   B   E    OUT  100
+R2   E   OUT  1.2
+R3   OUT GND  47   "使う側"
+
+@show
+  slider R3 1..1k
+  slider R2 470m..10
+  wave OUT R3 Q1
+  note "いつもは R1 が Q1 をオンにしていて、電源がほぼそのまま OUT に出ます。"
+  note "電流は R2 を通ります。R2 の両端が約 0.65 V に達すると Q2 がオンになり始め、Q1 のベースから電流を抜きます。電流は約 0.65 ÷ R2 より増えなくなります。"
+  note "R3 を 1 Ω まで下げて短絡に近づけても、電流は 0.6 A ほどで止まります。ただしその間、Q1 にはほぼ電源の電圧がかかり、6 W ほどの熱が出ます。長く続くなら、放熱するか、電源を切る仕組みが要ります。"
+
+@style
+  lang ja
+
+@text en
+  title Too much current held back by two transistors
+  R3 "what uses it"
+  note "Usually R1 keeps Q1 on, and nearly all of the supply gets to OUT."
+  note "The current goes through R2. When there are about 0.65 V across it, Q2 begins to go on and takes current away from the base of Q1. The current does not grow past about 0.65 / R2."
+  note "Even with R3 down to 1 Ω, close to a short, it stops at some 0.6 A. Q1 then has nearly all of the supply across it, though, and gives off about 6 W. If that may last it needs cooling, or something that switches it off."

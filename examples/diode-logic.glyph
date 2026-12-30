@@ -1,0 +1,34 @@
+title ダイオードだけで作る OR と AND
+power VDD 5
+D1   A   ANY
+D2   B   ANY
+R1   ANY GND  10k
+D3   ALL A
+D4   ALL B
+R2   VDD ALL  10k
+part MCU 5V
+pin MCU.D1  A  output
+pin MCU.D2  B  output
+
+@drive
+  time 4m
+  MCU.D1 on 1m..3m
+  MCU.D2 on 2m..3.5m
+
+@show
+  wave A B ANY ALL
+  at 1.5m
+  measure high ANY
+  measure low ALL
+  note "ANY は、A か B のどちらかが High なら、ダイオードを通して High になります。どちらも Low なら、R1 が Low に引きます（OR）。"
+  note "ALL は R2 で High に引いてあります。A か B のどちらかが Low なら、ダイオードを通してそちらへ引かれます。両方が High の時だけ High です（AND）。"
+  note "ダイオードを通るたびに 0.5 V ほどずれるので、何段もつなぐと High と Low が分からなくなります。いくつかの信号を 1 つの端子にまとめる時などに、1 段だけ使います。"
+
+@style
+  lang ja
+
+@text en
+  title OR and AND made of diodes alone
+  note "ANY is High through a diode if either A or B is High. If both are Low, R1 pulls it Low (OR)."
+  note "ALL is held High by R2. If either A or B is Low, it is pulled down there through a diode. Only if both are High is it High (AND)."
+  note "Each diode shifts it by about 0.5 V, so after several of them High and Low cannot be told apart any more. Use just one, for example to bring some signals together at one pin."

@@ -1,0 +1,32 @@
+title コイルで、電源より高い電圧を作る
+power VIN 5
+L1    VIN SW   100u
+M1    SW  G   GND 1.5V 50m
+D1    SW  OUT  schottky
+C1    OUT GND  47u
+LOAD1 OUT GND  300mA 12V
+part CTRL 5V
+pin CTRL.G G output 5
+
+@drive
+  time 3m
+  CTRL.G on 5u..11u every 10u times 299
+
+@show
+  slider CTRL.G 10%..75%
+  wave SW OUT L1
+  zoom 2.9m..2.96m "落ち着いた後"
+  at 2.907m "落ち着いた後"
+  note "M1 がオンの間、L1 の電流は増え続け、電気がたまります。M1 を切っても、コイルの電流は急に止まれません。行き場は D1 だけなので、SW が OUT より高くなるまで押し上げて、C1 へ流れ込みます。"
+  note "オンの割合を D とすると、OUT は VIN ÷ (1 − D) です。60 % なら 5 V が 12.5 V になり、D1 などで失う分だけ下がります。つまみで割合を増やすと OUT が上がります。"
+  note "電圧が 2.4 倍になる代わりに、電源からは 2.4 倍を超える電流を取ります。割合が決まっていても負荷で電圧が動くので、実際の IC は OUT を測りながら割合を変え続けます。"
+
+@style
+  lang ja
+
+@text en
+  title A coil makes a voltage higher than the supply
+  zoom "settled"
+  note "While M1 is on, the current in L1 keeps growing. When M1 is turned off that current cannot stop at once. Its only way is through D1, so it pushes SW up over OUT and flows into C1."
+  note "With D for the share of time M1 is on, OUT is VIN / (1 − D). At 60 % the 5 V become 12.5 V, less what is lost in D1 and the rest. A larger share gives more at OUT."
+  note "For 2.4 times the voltage it takes over 2.4 times the current from the supply. Even at a fixed share the voltage moves with the load, so a real IC measures OUT and keeps changing the share."

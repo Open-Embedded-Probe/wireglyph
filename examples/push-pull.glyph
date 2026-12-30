@@ -12,7 +12,8 @@ R1    OUT  GND  47
 @show
   slider V1 200m..4
   slider R1 10..1k
-  wave IN OUT R1
+  wave IN OUT together
+  wave R1
   at 250u
   measure swing IN
   measure swing OUT

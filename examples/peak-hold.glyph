@@ -1,0 +1,36 @@
+title いちばん高い所を覚えておく
+V1   IN  GND  1V ±800mV 1kHz
+OP1  X   IN   OUT  5V
+D1   X   OUT  schottky
+C1   OUT GND  100n
+part MCU 5V
+pin MCU.RST  R    open-drain
+pin MCU.ADC  OUT  analog
+R1   OUT R    1k
+
+@drive
+  time 8m
+  MCU.RST on 0..0.5m 4.5m..5m
+
+@show
+  slider V1 200mV..1V
+  slider C1 10n..2.2u
+  wave IN OUT together
+  wave MCU.RST
+  at 1.1m
+  measure high IN
+  measure high OUT
+  note "IN が OUT より高い間だけ、OP1 が D1 を通して C1 を充電します。IN が下がると D1 が止め、C1 にいちばん高かった電圧が残ります。"
+  note "速い波の頂上を、マイコンがその瞬間に読むのは難しいことです。覚えておけば、後でゆっくり読めます。"
+  note "次を測る前に、MCU が RST を Low に引いて C1 を空にします。空にしないと、前より低い頂上は分かりません。R1 は、その時に流れる電流を抑えます。"
+  note "C1 を大きくすると、OP1 が 1 回の頂上の間に充電しきれなくなります。小さくすると、読む入力に流れるわずかな電流で早く下がります（この計算では、入力に電流は流れません）。"
+
+@style
+  lang ja
+
+@text en
+  title Remembering the highest point
+  note "Only while IN is higher than OUT does OP1 charge C1 through D1. When IN goes down D1 blocks, and the highest voltage there was stays in C1."
+  note "For an MCU it is hard to read the top of a fast wave just as it happens. Once it is held, it can be read later at leisure."
+  note "Before the next one is measured the MCU pulls RST Low and empties C1. Without that, a top lower than the last could not be seen. R1 limits the current then."
+  note "With a larger C1, OP1 cannot charge it during a single top any more. A smaller one goes down sooner by the little current that the input reading it takes. (In these sums inputs take none.)"

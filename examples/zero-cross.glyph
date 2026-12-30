@@ -1,0 +1,33 @@
+title 交流が 0 V を通る時を知る
+V1   L GND ±141V 50Hz
+R1   L A  47k max 0.5W
+PC1  A GND OUT GND 100%
+D1   GND A
+R2   VDD OUT 10k
+power VDD 3.3
+part MCU 3.3V
+pin MCU.IN OUT input
+
+@drive
+  time 60m
+
+@show
+  slider R1 22k..220k
+  wave L OUT
+  zoom 9m..11m "0 V を通る所"
+  at 25m
+  note "交流がプラスの間だけ PC1 の LED が光り、OUT が Low になります。OUT が切り替わる時が、0 V を通る時です。マイコンは、それを合図に時間を数えます。"
+  note "トライアックで明るさを変える時は、0 V からどれだけ待ってオンにするかで明るさが決まるので、この合図が要ります。0 V の所で入り切りすれば、火花や雑音も減ります。"
+  note "D1 は、マイナスの間に LED に逆向きの高い電圧がかかるのを防ぎます。LED は弱い光では Low にできないので、OUT は実際の 0 V より少し遅れて下がり、少し早く上がります。"
+  note "左の GND は交流の片側、右の GND はマイコンの 0 V で、実物では決してつなぎません。交流 100 V は命に関わります。試すなら、部品として売られている組み立て済みのものを使ってください。"
+
+@style
+  lang ja
+
+@text en
+  title Telling when the mains goes through 0 V
+  zoom "going through 0 V"
+  note "The LED in PC1 is lit only while the mains is positive, and OUT is Low then. OUT goes over when the mains goes through 0 V, and the MCU counts time from there."
+  note "Dimming a lamp with a triac goes by how long after 0 V it is turned on, so this signal is needed. Switching right at 0 V also makes fewer sparks and less noise."
+  note "D1 keeps the high reverse voltage off the LED while the mains is negative. A faintly lit LED cannot pull OUT Low, so OUT goes down a little after 0 V and up a little before it."
+  note "The GND on the left is one side of the mains, the one on the right the 0 V of the MCU. In a real circuit they are never joined. Mains voltage can kill: to try this, use a module that is sold ready made."

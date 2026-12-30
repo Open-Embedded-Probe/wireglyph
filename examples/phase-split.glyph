@@ -1,0 +1,33 @@
+title 1 つの信号から、上下が逆の 2 つを作る
+power VCC 9
+V1   IN   GND  ±500mV 1kHz
+C1   IN   B    1u
+R1   VCC  B    68k
+R2   B    GND  27k
+R3   VCC  C    1k
+R4   E    GND  1k
+Q1   C    B    E    200
+C2   C    OUTN 1u
+C3   E    OUTP 1u
+R5   OUTN GND  100k
+R6   OUTP GND  100k
+
+@show
+  slider V1 100mV..3V
+  slider R3 220..4.7k
+  wave IN OUTN OUTP
+  at 1.25m
+  measure swing OUTP
+  measure swing OUTN
+  note "R3 と R4 には、同じ Q1 の電流が流れます（ベースの電流はわずかです）。抵抗が同じなら、電圧の揺れも同じ大きさになります。"
+  note "E は B と同じ向きに動きます。電流が増えると C は下がるので、C は逆に動きます。2 つを合わせると、同じ信号の 2 倍の揺れになります。"
+  note "2 本の線の差で送る時や、2 つのトランジスターを交互に働かせる時に使います。R3 を変えると、逆の側の大きさだけが変わります。"
+
+@style
+  lang ja
+
+@text en
+  title Two signals from one, one of them upside down
+  note "The same current of Q1 goes through R3 and R4 (that of the base is small). With equal resistors the swing of the voltage is equal too."
+  note "E goes the way B does. C goes down as the current grows, so it goes the other way. Taken together, the two swing twice as far as one."
+  note "This is for sending a signal as the difference of two lines, or for two transistors that work in turn. R3 changes only the size of the one that is upside down."

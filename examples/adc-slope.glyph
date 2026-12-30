@@ -1,0 +1,37 @@
+title 上がっていく電圧と比べて、時間で電圧を測る
+power VDD 5
+V1   IN GND 1.5V "測る電圧"
+R1   VDD E 1k
+R2   VDD B 4.7k
+R3   B GND 15k
+Q1   RAMP B E 200 pnp
+C1   RAMP GND 1u
+M1   RAMP RST GND 1.5
+CMP1 STOP RAMP IN 5V
+part MCU 5V
+pin MCU.D2 RST output
+pin MCU.D3 STOP input
+
+@drive
+  time 10m
+  MCU.D2 on 0..1m 9m..10m
+
+@show
+  slider V1 200m..3
+  slider C1 470n..1.5u
+  wave IN RAMP together
+  wave STOP
+  at 4m
+  note "Q1 が約 0.54 mA の決まった電流を C1 に流し込むので、RAMP はまっすぐ上がります。IN を超えた瞬間に、STOP が High になります。MCU は、RST を Low にしてから STOP が High になるまでの時間を数えます。"
+  note "時間は IN に比例します。ここでは 1 V あたり約 1.85 ms です。測り終えたら RST を High にして、M1 で C1 を空にします。"
+  note "C1 が 1 割大きいと、時間も 1 割延びます。そこで、分かっている電圧でも測って比べるか、同じ C1 を決まった電流で放電する時間も測って、誤差を打ち消します。後の方法は二重積分型と呼ばれ、テスターに使われています。"
+
+@style
+  lang ja
+
+@text en
+  title A voltage measured as a time, against one that climbs
+  V1 "the voltage to measure"
+  note "Q1 pushes a set current of about 0.54 mA into C1, so RAMP climbs in a straight line. The moment it passes IN, STOP goes High. The MCU counts the time from taking RST Low to STOP going High."
+  note "The time is proportional to IN, here about 1.85 ms for each volt. Once it has measured, the MCU takes RST High and M1 empties C1."
+  note "With C1 a tenth larger the time is a tenth longer too. So a known voltage is measured as well and compared, or the time that the same C1 takes to empty at a set current, which cancels the error. The latter is called dual slope and is used in multimeters."

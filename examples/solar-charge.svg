@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="663" height="188" viewBox="-155 120 663 188" role="img" lang="ja">
+<title>昼は太陽電池でため、夜は電池から使う</title>
+<desc>PV1 6 V 100 mA 太陽電池: P - GND; D1 逆流を防ぐ: P - VBAT; BAT1 3.6 V 500 mΩ ニッケル水素 3 本: VBAT - GND; LOAD1 20 mA (3.6 V) 使う側: VBAT - GND</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.frame rect{stroke-width:1.4;stroke-dasharray:6 4}.frame text{font-weight:650}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env,.frame rect{stroke:#6a7280}.frame rect{fill:#f1f4f6}.frame .pin{fill:#1d222b}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env,.frame rect{stroke:#93a0b3}.frame rect{fill:#1b212d}.frame .pin{fill:#e4e8ef}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="-155" y="120" width="663" height="188"/>
+<g id="net-P"><title>P</title>
+  <path class="w" d="M0 180H50"/>
+  <path class="w" d="M0 180V195"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M0 255V270"/>
+  <path class="w" d="M170 255V270"/>
+  <path class="w" d="M340 255V270"/>
+</g>
+<g id="net-VBAT"><title>VBAT</title>
+  <path class="w" d="M110 180H340"/>
+  <path class="w" d="M170 180V195"/>
+  <path class="w" d="M340 180V195"/>
+</g>
+<path class="s" d="M-11 270H11M-7 275H7M-3 280H3"/>
+<path class="s" d="M159 270H181M163 275H177M167 280H173"/>
+<path class="s" d="M329 270H351M333 275H347M337 280H343"/>
+<g id="D1"><title>D1</title>
+  <g transform="translate(80 180) rotate(-90)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-7 14H-11V9H11V4H7"/><path class="w" d="M0 -9V9"/></g>
+  <text class="id" x="80" y="160" text-anchor="middle">D1</text>
+  <text class="n" x="80" y="210" text-anchor="middle">逆流を防ぐ</text>
+</g>
+<g id="PV1"><title>PV1</title>
+  <g transform="translate(0 225)"><path class="w" d="M0 -30V-3.5M0 3.5V30"/><circle class="s" cy="0" r="13"/><path class="s" d="M-8 -3.5H8M-4.5 3.5H4.5M5 -21H12M8.5 -24.5V-17.5M-34 -13L-24 -6M-34 0L-24 7"/><path class="si" d="M-17.5 -1.5l-7 -.8l3.7 -5.3zM-17.5 11.5l-7 -.8l3.7 -5.3z"/></g>
+  <text class="id" x="-42" y="221" text-anchor="end">PV1</text>
+  <text class="v" x="-42" y="240" text-anchor="end">6 V 100 mA</text>
+  <text class="n" x="-42" y="259" text-anchor="end">太陽電池</text>
+</g>
+<g id="BAT1"><title>BAT1</title>
+  <g transform="translate(170 225)"><path class="w" d="M0 -30V-4M0 4V30"/><path class="s" d="M-14 -4H14M5 -11H12M8.5 -14.5V-7.5"/><path class="si" d="M-7 2.5H7V6H-7Z"/></g>
+  <text class="id" x="190" y="221" text-anchor="start">BAT1</text>
+  <text class="v" x="190" y="240" text-anchor="start">3.6 V 500 mΩ</text>
+  <text class="n" x="190" y="259" text-anchor="start">ニッケル水素 3 本</text>
+</g>
+<g id="LOAD1"><title>LOAD1</title>
+  <g transform="translate(340 225)"><path class="w" d="M0 -30V-16M0 16V30"/><path class="s load" d="M-25 -16H25V16H-25Z"/></g>
+  <text class="n" x="340" y="229.5" text-anchor="middle">負荷</text>
+  <text class="id" x="372" y="221" text-anchor="start">LOAD1</text>
+  <text class="v" x="372" y="240" text-anchor="start">20 mA (3.6 V)</text>
+  <text class="n" x="372" y="259" text-anchor="start">使う側</text>
+</g>
+<circle class="dot" cx="170" cy="180" r="3.6"/>
+<text class="net" x="25" y="171" text-anchor="middle">P</text>
+<text class="net" x="255" y="171" text-anchor="middle">VBAT</text>
+</svg>

@@ -1,0 +1,30 @@
+title 電源を入れた瞬間に流れ込む電流を抑える
+V1    IN GND  12V 0.1
+SW1   IN VS
+M1    OUT G  VS  pmos 2V 50m
+C1    VS G   100n
+R1    G  GND 100k
+R2    VS G   100k
+C2    OUT GND 470u
+LOAD1 OUT GND 500mA 12V
+
+@drive
+  time 60m
+  SW1 on 5m..60m
+
+@show
+  slider C1 1n..470n
+  wave VS G OUT M1
+  at 12m
+  note "C2 のような大きなコンデンサーは、空の時は短絡と同じです。スイッチを入れた瞬間に大きな電流が流れ、接点が傷んだり、元の電源の電圧が下がったりします。"
+  note "C1 が、M1 のゲートを電源と同じ電圧に引き止めます。R1 が C1 を充電するにつれてゲートが下がり、M1 はゆっくりオンになります。C1 を 1 nF まで減らすと、電流の山が高くなるのが分かります。"
+  note "M1 は、半分オンの間に熱を受け持ちます。ゆっくりにしすぎると M1 が壊れるので、データシートの安全動作領域（SOA）の図で確かめます。"
+
+@style
+  lang ja
+
+@text en
+  title Holding back the rush of current when the supply comes on
+  note "An empty capacitor as large as C2 is like a short. The moment the switch closes a large current flows, which harms the contact and pulls the supply down."
+  note "C1 holds the gate of M1 at the voltage of the supply. As R1 charges C1 the gate goes down, and M1 comes on slowly. Take C1 down to 1 nF to see the peak of the current go up."
+  note "While M1 is only partly on, it takes the heat. Too slow, and it is destroyed: see the graph of its safe operating area (SOA) in its datasheet."

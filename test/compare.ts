@@ -128,6 +128,7 @@ function netlist(doc: Guarded, values: Map<string, number>, out: Set<string>, ge
       }
       case "FB": lines.push(`L${k} ${a} ${q} ${(Math.SQRT2 * v!) / (2 * Math.PI * 100e6)}`, `R${k} ${a} ${q} ${Math.SQRT2 * v!}`); break;
       case "PT": lines.push(`B${k} ${a} ${q} I=${litAmps(e, v!)}*(1-exp(min((v(${q})-v(${a}))/${MODEL.litVolts},30)))`); break;
+      case "PV": lines.push(`D${k} ${a} ${q} DM${k}`, `I${k} ${q} ${a} ${(e.amps! * v!) / 100}`); models.push(`.model DM${k} D(IS=${e.amps! / (Math.exp(MODEL.sunShare) - 1)} N=${e.volts! / MODEL.sunShare / VT} RS=0)`); break;
       case "PD": lines.push(`D${k} ${a} ${q} DP`, `I${k} ${q} ${a} ${litAmps(e, v!)}`); models.push(`.model DP D(IS=${MODEL.litLeak} N=1 RS=0)`); break;
       case "D": if (e.form === "tvs") { lines.push(`B${k} ${a} ${q} I=${MODEL.zenerAmps}*(exp(min((v(${a})-v(${q})-${v})/0.1,30))-exp(min((v(${q})-v(${a})-${v})/0.1,30)))`); break; }
         lines.push(`D${k} ${a} ${q} DM${k}`); models.push(e.form === "schottky" ? `.model DM${k} D(IS=${MODEL.schottkyAmps} N=${MODEL.schottkyN} RS=0)` : `.model DM${k} D(IS=2.52e-9 N=1.752 RS=0)`);
@@ -302,9 +303,16 @@ async function compare({ name, source, values, out }: Case, k: number, attempt =
   try { own = simulate(parse(text), values, out); } catch (e) { if (!pf) throw e; return next(); } // a coil rings on and on with what was put on its nets
   if (gently && Math.max(...[...own.v.values()].map((y) => greatest(y))) > MODEL.breaks / 2) return `${name.padEnd(26)} ngspice did not get to the end`;
   // a timer that goes round by itself is High as it begins, with all capacitors empty; so are they with a switching regulator
-  if (doc.switches?.length || doc.elements.some((e) => e.kind === "TMR" && own.v.get(e.nets[0])![0]! > vddOf(doc) / 2)) lines.push(`${lines.pop()!} uic`);
+  const first = (n: string) => (n === GND ? 0 : doc.power.get(n) ?? own.v.get(n)![0]!), empty = doc.elements.every((e) => e.kind !== "C" || Math.abs(first(e.nets[0]) - first(e.nets[1])) < 0.01);
+  if (doc.switches?.length || (doc.timers?.length && empty) || doc.elements.some((e) => e.kind === "TMR" && own.v.get(e.nets[0])![0]! > vddOf(doc) / 2)) lines.push(`${lines.pop()!} uic`);
   // a gate with hysteresis before a flip-flop: ngspice needs to be told what it begins with
   if (doc.elements.some((e) => e.kind === "FF")) lines.splice(-1, 0, ...doc.elements.flatMap((e, n) => (e.kind === "GATE" && e.chip!.schmitt && !e.chip!.openDrain && !out.has(e.ref) ? [`.ic v(u${n})=${own.v.get(e.nets[0])![0]}`] : [])));
+  // what goes by itself, in balance or nearly so, is set off alike in both
+  if (!doc.drives.length && !doc.switches?.length && !doc.elements.some((e) => e.wave || e.kind === "TMR" || e.kind === "FF")) {
+    const own0 = asked.filter((a) => a[2] && own.v.has(a[0]) && !doc.power.has(a[0])).map((a) => [a[1], own.v.get(a[0])![0]!] as const);
+    if (own0.some(([, v]) => Math.abs(v) > 0.01)) lines.splice(-1, 0, ...own0.map(([n, v]) => `.ic ${n}=${v}`));
+    else { let k = 0; lines.push(`${lines.pop()!} uic`); lines.forEach((l, i) => { if (/^C\d+ /.test(l)) lines[i] = `${l} ic=${MODEL.noiseVolts * (1 + k++ / 10)}`; }); doc.elements.forEach((e, k) => { const i = lines.findIndex((l) => l.startsWith(`L${k} `)); if (e.kind === "L") lines[i] += ` ic=${own.i.get(e.ref)![0]}`; }); }
+  }
   writeFileSync(`${file}.cir`, [...lines, ".control", "set wr_singlescale", "set numdgt=12", "run", `wrdata ${file}.dat ${asked.map((a) => a[1]).join(" ")}`, "quit", ".endc", ".end"].join("\n"));
   const rows = await run("ngspice", ["-b", `${file}.cir`], { timeout: 15_000, killSignal: "SIGKILL" })
     .then(() => readFileSync(`${file}.dat`, "utf8").trim().split("\n").map((l) => l.trim().split(/\s+/).map(Number))).catch((e: NodeJS.ErrnoException) => { if (e.code === "ENOENT" && e.path === "ngspice") throw new Error("ngspice is not there"); return []; });
@@ -321,8 +329,8 @@ async function compare({ name, source, values, out }: Case, k: number, attempt =
 
 const wanted = process.argv.slice(2), cases: Case[] = [];
 for (const f of readdirSync("examples").filter((f) => f.endsWith(".glyph") && (!wanted.length || wanted.includes(f.slice(0, -6))))) {
-  const source = readFileSync(`examples/${f}`, "utf8"), doc = parse(source), name = f.slice(0, -6);
-  if (isSteady(doc)) continue;
+  const kept = readFileSync(`examples/${f}`, "utf8"), doc = parse(kept), name = f.slice(0, -6);
+  const source = isSteady(doc) ? kept.replace("\n@", "\n@drive\n  time 1m\n\n@") : kept; // what does not move is looked at for a while
   const at = (end: "from" | "to") => new Map(doc.show.sliders.flatMap((s) => s.refs.map((r) => [r, s[end]] as const))), none = new Set<string>();
   cases.push({ name, source, values: new Map(), out: none });
   if (doc.show.sliders.length) cases.push({ name: `${name}, least`, source, values: at("from"), out: none }, { name: `${name}, most`, source, values: at("to"), out: none });

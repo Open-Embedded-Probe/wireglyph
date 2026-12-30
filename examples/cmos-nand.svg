@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="845" viewBox="-198 13 480 845" role="img" lang="ja">
+<title>CMOS の NAND：4 つの MOSFET で作る論理</title>
+<desc>M1 Vth 1.5 V 100 Ω: OUT - A - VDD; M2 Vth 1.5 V 100 Ω: OUT - B - VDD; M3 Vth 1.5 V 100 Ω: OUT - A - X; M4 Vth 1.5 V 100 Ω: X - B - GND; MCU.D1 (output): A; MCU.D2 (output): B; IC の中の NAND 1 個: M1, M2, M3, M4</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.frame rect{stroke-width:1.4;stroke-dasharray:6 4}.frame text{font-weight:650}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env,.frame rect{stroke:#6a7280}.frame rect{fill:#f1f4f6}.frame .pin{fill:#1d222b}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env,.frame rect{stroke:#93a0b3}.frame rect{fill:#1b212d}.frame .pin{fill:#e4e8ef}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="-198" y="13" width="480" height="845"/>
+<g class="frame"><rect x="70" y="58" width="183.75" height="734" rx="6"/><text class="pin" x="162" y="52" text-anchor="middle">IC の中の NAND 1 個</text></g>
+<linearGradient id="MCU-fill" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="MCU-line" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M-170 260H-8A8 8 0 0 1 0 268V592A8 8 0 0 1 -8 600H-170" fill="url(#MCU-fill)" stroke="url(#MCU-line)" stroke-width="1.5"/>
+<g id="MCU"><title>MCU</title>
+  <g id="MCU.D1"><title>MCU.D1</title>
+  <path class="w" d="M0 330H-58"/>
+  <path class="s" d="M-84 315V345L-58 330Z"/>
+  <path class="a" d="M-84 330H-136"/>
+</g>
+  <g id="MCU.D2"><title>MCU.D2</title>
+  <path class="w" d="M0 530H-58"/>
+  <path class="s" d="M-84 515V545L-58 530Z"/>
+  <path class="a" d="M-84 530H-136"/>
+</g>
+  <text x="-14" y="285" text-anchor="end"><tspan class="id">MCU</tspan><tspan class="v" dx="6">5 V</tspan></text>
+  <text class="pin" x="-10" y="321" text-anchor="end">D1</text>
+  <text class="pin" x="-10" y="521" text-anchor="end">D2</text>
+</g>
+<g id="net-OUT"><title>OUT</title>
+  <path class="w" d="M110 250V210M110 260V300M110 830V790M110 830H250M110 250V260M110 290H250M250 290V830"/>
+</g>
+<g id="net-VDD"><title>VDD</title>
+  <path class="w" d="M110 150V90M110 730V670"/>
+</g>
+<g id="net-A"><title>A</title>
+  <path class="w" d="M10 180H80M0 330H80M10 180V330"/>
+</g>
+<g id="net-X"><title>X</title>
+  <path class="w" d="M110 360V420M110 420H155M110 460V500M110 460H155M155 420V460"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M110 560V620"/>
+</g>
+<g id="net-B"><title>B</title>
+  <path class="w" d="M0 530H80M70 760H80M70 530V760"/>
+</g>
+<path class="s" d="M98 90H122"/>
+<text x="110" y="80" text-anchor="middle"><tspan class="id">VDD</tspan><tspan class="v" dx="6">5 V</tspan></text>
+<path class="s" d="M99 620H121M103 625H117M107 630H113"/>
+<path class="s" d="M98 670H122"/>
+<text x="110" y="660" text-anchor="middle"><tspan class="id">VDD</tspan><tspan class="v" dx="6">5 V</tspan></text>
+<g id="M1"><title>M1</title>
+  <g transform="translate(110 180) scale(1 -1)"><path class="w" d="M-30 0H-17"/><path class="s" d="M-17 -13V13M-11 -17V-7M-11 -4V4M-11 7V17M-11 -12H0V-30M-11 12H0V30M0 12V0H-11"/><path class="si" d="M-1 0L-8 -4V4Z"/></g>
+  <text class="id" x="126" y="176" text-anchor="start">M1</text>
+  <text class="v" x="126" y="195" text-anchor="start">Vth 1.5 V 100 Ω</text>
+</g>
+<g id="M3"><title>M3</title>
+  <g transform="translate(110 330)"><path class="w" d="M-30 0H-17"/><path class="s" d="M-17 -13V13M-11 -17V-7M-11 -4V4M-11 7V17M-11 -12H0V-30M-11 12H0V30M0 12V0H-11"/><path class="si" d="M-10.5 0L-3.5 -4V4Z"/></g>
+  <text class="id" x="126" y="326" text-anchor="start">M3</text>
+  <text class="v" x="126" y="345" text-anchor="start">Vth 1.5 V 100 Ω</text>
+</g>
+<g id="M4"><title>M4</title>
+  <g transform="translate(110 530)"><path class="w" d="M-30 0H-17"/><path class="s" d="M-17 -13V13M-11 -17V-7M-11 -4V4M-11 7V17M-11 -12H0V-30M-11 12H0V30M0 12V0H-11"/><path class="si" d="M-10.5 0L-3.5 -4V4Z"/></g>
+  <text class="id" x="126" y="526" text-anchor="start">M4</text>
+  <text class="v" x="126" y="545" text-anchor="start">Vth 1.5 V 100 Ω</text>
+</g>
+<g id="M2"><title>M2</title>
+  <g transform="translate(110 760) scale(1 -1)"><path class="w" d="M-30 0H-17"/><path class="s" d="M-17 -13V13M-11 -17V-7M-11 -4V4M-11 7V17M-11 -12H0V-30M-11 12H0V30M0 12V0H-11"/><path class="si" d="M-1 0L-8 -4V4Z"/></g>
+  <text class="id" x="126" y="756" text-anchor="start">M2</text>
+  <text class="v" x="126" y="775" text-anchor="start">Vth 1.5 V 100 Ω</text>
+</g>
+<circle class="dot" cx="10" cy="330" r="3.6"/>
+<circle class="dot" cx="70" cy="530" r="3.6"/>
+<circle class="dot" cx="110" cy="290" r="3.6"/>
+<text class="net" x="40" y="171" text-anchor="middle">A</text>
+<text class="net" x="150" y="411" text-anchor="middle">X</text>
+<text class="net" x="122" y="276" text-anchor="start">OUT</text>
+<text class="net" x="40" y="521" text-anchor="middle">B</text>
+</svg>

@@ -1,0 +1,34 @@
+title コイルとコンデンサーで、損をせずに速い揺れを除く
+V1   IN  GND  ±1V 20kHz
+R1   IN  A    1      "コイルの抵抗など"
+L1   A   OUT  1m
+frame "コイル 1 個" R1 L1
+C1   OUT GND  1u
+R2   OUT GND  33     "使う側"
+
+@drive
+  time 800u
+
+@show
+  slider V1 500Hz..100kHz
+  slider R2 10..1k
+  slider C1 100n..10u
+  wave IN OUT
+  response V1 OUT 100Hz..1MHz
+  at 712u
+  measure swing OUT 600u..800u
+  note "L1 は速い揺れを通しにくく、C1 は残った速い揺れを GND へ逃がします。境目の約 5 kHz を超えると、周波数が 10 倍になるごとに 100 分の 1 になります。抵抗とコンデンサー 1 組の 10 分の 1 よりずっと急です。"
+  note "R の代わりに L を使うので、直流はほとんど失われません。DC/DC コンバーターの出口や、D 級アンプの出口は、この形です。"
+  note "R2 を大きくする（使う電流を減らす）と、境目のあたりに山ができます。L と C だけでは揺れを止めるものがなく、共振するからです。"
+
+@style
+  lang ja
+
+@text en
+  title Taking out fast swings with a coil and a capacitor, at no loss
+  frame "one coil"
+  R1 "such as that of the coil"
+  R2 "what uses it"
+  note "L1 lets little through that swings fast, and C1 leads what is left of it to GND. Past about 5 kHz, a hundredth is left each time the frequency is ten times as high: far steeper than the tenth of a resistor and a capacitor."
+  note "With L in place of R hardly any direct current is lost. The output of a DC/DC converter looks like this, and so does that of a class D amplifier."
+  note "With a larger R2, that is with less current used, there is a peak where it begins. L and C alone have nothing to stop them from swinging, and they resonate."

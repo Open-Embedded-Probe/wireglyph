@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="732" height="505" viewBox="-64 103 732 505" role="img" lang="ja">
+<title>比較器を並べて、一度に電圧を数にする</title>
+<desc>V1 0 V–3.3 V 100 Hz: IN - GND; R1 10 kΩ: VDD - T3; R2 10 kΩ: T3 - T2; R3 10 kΩ: T2 - T1; R4 10 kΩ: T1 - GND; CMP1 3.3 V: Q1 - IN - T1; CMP2 3.3 V: Q2 - IN - T2; CMP3 3.3 V: Q3 - IN - T3</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.frame rect{stroke-width:1.4;stroke-dasharray:6 4}.frame text{font-weight:650}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env,.frame rect{stroke:#6a7280}.frame rect{fill:#f1f4f6}.frame .pin{fill:#1d222b}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env,.frame rect{stroke:#93a0b3}.frame rect{fill:#1b212d}.frame .pin{fill:#e4e8ef}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="-64" y="103" width="732" height="505"/>
+<g id="net-T1"><title>T1</title>
+  <path class="w" d="M140 192H154M154 192V216M270 480H340M154 216H190M190 216V440M190 440H280M280 440V480"/>
+  <path class="w" d="M340 480V495"/>
+</g>
+<g id="net-Q1"><title>Q1</title>
+  <path class="w" d="M0 180H80"/>
+</g>
+<g id="net-T2"><title>T2</title>
+  <path class="w" d="M470 192H456M456 192V216M130 480H210M456 216H410M410 216V280M410 280H250M250 280V420M250 420H200M200 420V480"/>
+</g>
+<g id="net-IN"><title>IN</title>
+  <path class="w" d="M140 180H470M390 300H470M390 180V300"/>
+  <path class="w" d="M220 180V195"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M220 255V270"/>
+  <path class="w" d="M340 555V570"/>
+</g>
+<g id="net-Q2"><title>Q2</title>
+  <path class="w" d="M530 180H640"/>
+</g>
+<g id="net-T3"><title>T3</title>
+  <path class="w" d="M470 312H456M456 312V336M0 480H70M456 336H300M300 336V510M300 510H60M60 510V480"/>
+  <path class="w" d="M0 445V480"/>
+</g>
+<g id="net-Q3"><title>Q3</title>
+  <path class="w" d="M530 300H640"/>
+</g>
+<g id="net-VDD"><title>VDD</title>
+  <path class="w" d="M0 350V385"/>
+</g>
+<path class="s" d="M209 270H231M213 275H227M217 280H223"/>
+<path class="s" d="M-12 350H12"/>
+<text x="0" y="340" text-anchor="middle"><tspan class="id">VDD</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+<path class="s" d="M329 570H351M333 575H347M337 580H343"/>
+<g id="CMP1"><title>CMP1</title>
+  <g transform="translate(110 180) scale(-1 1)"><path class="w" d="M-30 0V-12H-20M-20 12H-30"/><path class="w" d="M24 0H30"/><path class="s" d="M-20 -28V28L24 0ZM-16 -12H-8M-12 -16V-8M-16 12H-8"/></g>
+  <text x="110" y="143" text-anchor="middle"><tspan class="id">CMP1</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+</g>
+<g id="CMP2"><title>CMP2</title>
+  <g transform="translate(500 180)"><path class="w" d="M-30 0V-12H-20M-20 12H-30"/><path class="w" d="M24 0H30"/><path class="s" d="M-20 -28V28L24 0ZM-16 -12H-8M-12 -16V-8M-16 12H-8"/></g>
+  <text x="500" y="143" text-anchor="middle"><tspan class="id">CMP2</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+</g>
+<g id="V1"><title>V1</title>
+  <g transform="translate(220 225)"><path class="w" d="M0 -30V-13M0 13V30"/><circle class="s" cy="0" r="13"/><path class="s" d="M-8 0L-4 -5L4 5L8 0"/><path class="s" d="M5 -21H12M8.5 -24.5V-17.5"/></g>
+  <text class="id" x="240" y="221" text-anchor="start">V1</text>
+  <text class="v" x="240" y="240" text-anchor="start">0 V–3.3 V 100 Hz</text>
+</g>
+<g id="CMP3"><title>CMP3</title>
+  <g transform="translate(500 300)"><path class="w" d="M-30 0V-12H-20M-20 12H-30"/><path class="w" d="M24 0H30"/><path class="s" d="M-20 -28V28L24 0ZM-16 -12H-8M-12 -16V-8M-16 12H-8"/></g>
+  <text x="500" y="263" text-anchor="middle"><tspan class="id">CMP3</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+</g>
+<g id="R2"><title>R2</title>
+  <g transform="translate(100 480) rotate(-90)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text x="100" y="460" text-anchor="middle"><tspan class="id">R2</tspan><tspan class="v" dx="6">10 kΩ</tspan></text>
+</g>
+<g id="R1"><title>R1</title>
+  <g transform="translate(0 415)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="20" y="411" text-anchor="start">R1</text>
+  <text class="v" x="20" y="430" text-anchor="start">10 kΩ</text>
+</g>
+<g id="R3"><title>R3</title>
+  <g transform="translate(240 480) rotate(-90)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text x="240" y="460" text-anchor="middle"><tspan class="id">R3</tspan><tspan class="v" dx="6">10 kΩ</tspan></text>
+</g>
+<g id="R4"><title>R4</title>
+  <g transform="translate(340 525)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="360" y="521" text-anchor="start">R4</text>
+  <text class="v" x="360" y="540" text-anchor="start">10 kΩ</text>
+</g>
+<circle class="dot" cx="390" cy="180" r="3.6"/>
+<circle class="dot" cx="220" cy="180" r="3.6"/>
+<circle class="dot" cx="280" cy="480" r="3.6"/>
+<circle class="dot" cx="60" cy="480" r="3.6"/>
+<circle class="dot" cx="200" cy="480" r="3.6"/>
+<circle class="port" cx="0" cy="180" r="4"/>
+<circle class="port" cx="640" cy="180" r="4"/>
+<circle class="port" cx="640" cy="300" r="4"/>
+<text class="net" x="154" y="235" text-anchor="middle">T1</text>
+<text class="net" x="35.32" y="171" text-anchor="middle">Q1</text>
+<text class="net" x="305" y="171" text-anchor="middle">IN</text>
+<text class="net" x="585" y="171" text-anchor="middle">Q2</text>
+<text class="net" x="585" y="291" text-anchor="middle">Q3</text>
+<text class="net" x="35" y="471" text-anchor="middle">T3</text>
+<text class="net" x="170" y="471" text-anchor="middle">T2</text>
+</svg>

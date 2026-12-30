@@ -1,0 +1,30 @@
+title 共振：ある周波数だけがよく通る
+V1   IN  GND  ±1V 5kHz
+L1   IN  X    10m
+C1   X   OUT  100n
+R1   OUT GND  50
+
+@drive
+  time 2m
+
+@show
+  slider V1 500Hz..50kHz
+  slider R1 10..1k
+  slider C1 10n..1u
+  wave IN X OUT
+  response V1 OUT 100Hz..1MHz
+  at 1.65m
+  measure swing X 1m..2m
+  measure swing OUT 1m..2m
+  note "コイルは速い揺れほど、コンデンサーは遅い揺れほど通しにくくなります。1 ÷ (2π × √(L1 × C1))、ここでは約 5 kHz で 2 つがちょうど打ち消し合い、残るのは R1 だけになります。"
+  note "この時、L1 と C1 の間の X は、IN の 6 倍ほどまで揺れます。電圧を足す部品は何もなく、行き来する電気が何度も重なって大きくなったものです。落ち着くまで何周期もかかります。"
+  note "R1 を小さくすると山が鋭くなり、大きくするとなだらかになります。ラジオで局を選ぶのも、無線の IC の出口で決まった周波数だけを通すのも、この性質です。"
+
+@style
+  lang ja
+
+@text en
+  title Resonance: one frequency gets through best
+  note "A coil lets through less the faster it swings, a capacitor the slower it does. At 1 / (2π × √(L1 × C1)), here about 5 kHz, the two just cancel, and only R1 is left."
+  note "X, between L1 and C1, then swings about six times as far as IN. Nothing there adds any voltage: it is charge going to and fro, a little more each time. It takes many periods to settle."
+  note "A smaller R1 makes the peak sharper, a larger one flatter. This is how a radio picks a station, and how the output of a radio IC lets only its own frequency through."

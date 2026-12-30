@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="370" height="449" viewBox="-58 -40 370 449" role="img" lang="ja">
+<title>CMOS インバーター：ロジック IC の中身</title>
+<desc>V1 0 V: IN - GND; M1 Vth 1.5 V 100 Ω: OUT - IN - VDD; M2 Vth 1.5 V 100 Ω: OUT - IN - GND; IC の中のインバーター 1 個: M1, M2</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.frame rect{stroke-width:1.4;stroke-dasharray:6 4}.frame text{font-weight:650}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env,.frame rect{stroke:#6a7280}.frame rect{fill:#f1f4f6}.frame .pin{fill:#1d222b}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env,.frame rect{stroke:#93a0b3}.frame rect{fill:#1b212d}.frame .pin{fill:#e4e8ef}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="-58" y="-40" width="370" height="449"/>
+<g class="frame"><rect x="100" y="-12" width="183.75" height="374" rx="6"/><text class="pin" x="192" y="378" text-anchor="middle">IC の中のインバーター 1 個</text></g>
+<g id="net-OUT"><title>OUT</title>
+  <path class="w" d="M140 180V140M140 180V220"/>
+</g>
+<g id="net-VDD"><title>VDD</title>
+  <path class="w" d="M140 80V20"/>
+</g>
+<g id="net-IN"><title>IN</title>
+  <path class="w" d="M80 180V110M80 110H110M80 180V250M80 250H110M0 180H80"/>
+  <path class="w" d="M0 180V195"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M140 280V340"/>
+  <path class="w" d="M0 255V270"/>
+</g>
+<path class="s" d="M128 20H152"/>
+<text x="140" y="10" text-anchor="middle"><tspan class="id">VDD</tspan><tspan class="v" dx="6">5 V</tspan></text>
+<path class="s" d="M129 340H151M133 345H147M137 350H143"/>
+<path class="s" d="M-11 270H11M-7 275H7M-3 280H3"/>
+<g id="M1"><title>M1</title>
+  <g transform="translate(140 110) scale(1 -1)"><path class="w" d="M-30 0H-17"/><path class="s" d="M-17 -13V13M-11 -17V-7M-11 -4V4M-11 7V17M-11 -12H0V-30M-11 12H0V30M0 12V0H-11"/><path class="si" d="M-1 0L-8 -4V4Z"/></g>
+  <text class="id" x="156" y="106" text-anchor="start">M1</text>
+  <text class="v" x="156" y="125" text-anchor="start">Vth 1.5 V 100 Ω</text>
+</g>
+<g id="M2"><title>M2</title>
+  <g transform="translate(140 250)"><path class="w" d="M-30 0H-17"/><path class="s" d="M-17 -13V13M-11 -17V-7M-11 -4V4M-11 7V17M-11 -12H0V-30M-11 12H0V30M0 12V0H-11"/><path class="si" d="M-10.5 0L-3.5 -4V4Z"/></g>
+  <text class="id" x="156" y="246" text-anchor="start">M2</text>
+  <text class="v" x="156" y="265" text-anchor="start">Vth 1.5 V 100 Ω</text>
+</g>
+<g id="V1"><title>V1</title>
+  <g transform="translate(0 225)"><path class="w" d="M0 -30V30"/><circle class="s" cy="0" r="13"/><path class="s" d="M5 -21H12M8.5 -24.5V-17.5"/></g>
+  <text class="id" x="20" y="221" text-anchor="start">V1</text>
+  <text class="v" x="20" y="240" text-anchor="start">0 V</text>
+</g>
+<circle class="dot" cx="80" cy="180" r="3.6"/>
+<text class="net" x="152" y="196" text-anchor="start">OUT</text>
+<text class="net" x="40" y="171" text-anchor="middle">IN</text>
+</svg>

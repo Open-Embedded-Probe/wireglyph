@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1026" height="237" viewBox="22 71 1026 237" role="img" lang="ja">
+<title>奇数個の NOT を輪にすると発振する</title>
+<desc>NOT1 3.3 V: A - F; R1 1 kΩ: A - B; C1 1 nF: B - GND; NOT2 3.3 V: D - B; R2 1 kΩ: D - E; C2 1 nF: E - GND; NOT3 3.3 V: G - E; R3 1 kΩ: G - F; C3 1 nF: F - GND</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.frame rect{stroke-width:1.4;stroke-dasharray:6 4}.frame text{font-weight:650}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env,.frame rect{stroke:#6a7280}.frame rect{fill:#f1f4f6}.frame .pin{fill:#1d222b}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env,.frame rect{stroke:#93a0b3}.frame rect{fill:#1b212d}.frame .pin{fill:#e4e8ef}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="22" y="71" width="1026" height="237"/>
+<g id="net-A"><title>A</title>
+  <path class="w" d="M50 180H60M1000 180H1020M50 180V120M50 120H1020M1020 120V180"/>
+</g>
+<g id="net-B"><title>B</title>
+  <path class="w" d="M120 180H260"/>
+  <path class="w" d="M180 180V195"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M180 255V270"/>
+  <path class="w" d="M520 255V270"/>
+  <path class="w" d="M860 255V270"/>
+</g>
+<g id="net-D"><title>D</title>
+  <path class="w" d="M320 180H400"/>
+</g>
+<g id="net-E"><title>E</title>
+  <path class="w" d="M460 180H600"/>
+  <path class="w" d="M520 180V195"/>
+</g>
+<g id="net-G"><title>G</title>
+  <path class="w" d="M660 180H740"/>
+</g>
+<g id="net-F"><title>F</title>
+  <path class="w" d="M800 180H940"/>
+  <path class="w" d="M860 180V195"/>
+</g>
+<path class="s" d="M169 270H191M173 275H187M177 280H183"/>
+<path class="s" d="M509 270H531M513 275H527M517 280H523"/>
+<path class="s" d="M849 270H871M853 275H867M857 280H863"/>
+<g id="R1"><title>R1</title>
+  <g transform="translate(90 180) rotate(-90)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text x="90" y="160" text-anchor="middle"><tspan class="id">R1</tspan><tspan class="v" dx="6">1 kΩ</tspan></text>
+</g>
+<g id="NOT2"><title>NOT2</title>
+  <g transform="translate(290 180)"><path class="w" d="M-30 0H-20"/><path class="w" d="M26 0H30"/><path class="s" d="M-20 -26H18V26H-20Z"/><circle class="s" cx="22" cy="0" r="4"/></g>
+  <text class="n" x="289" y="185" text-anchor="middle">1</text>
+  <text x="290" y="143" text-anchor="middle"><tspan class="id">NOT2</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+</g>
+<g id="C1"><title>C1</title>
+  <g transform="translate(180 225)"><path class="w" d="M0 -30V-4M0 4V30"/><path class="s" d="M-14 -4H14M-14 4H14"/></g>
+  <text class="id" x="204" y="221" text-anchor="start">C1</text>
+  <text class="v" x="204" y="240" text-anchor="start">1 nF</text>
+</g>
+<g id="R2"><title>R2</title>
+  <g transform="translate(430 180) rotate(-90)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text x="430" y="160" text-anchor="middle"><tspan class="id">R2</tspan><tspan class="v" dx="6">1 kΩ</tspan></text>
+</g>
+<g id="NOT3"><title>NOT3</title>
+  <g transform="translate(630 180)"><path class="w" d="M-30 0H-20"/><path class="w" d="M26 0H30"/><path class="s" d="M-20 -26H18V26H-20Z"/><circle class="s" cx="22" cy="0" r="4"/></g>
+  <text class="n" x="629" y="185" text-anchor="middle">1</text>
+  <text x="630" y="143" text-anchor="middle"><tspan class="id">NOT3</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+</g>
+<g id="C2"><title>C2</title>
+  <g transform="translate(520 225)"><path class="w" d="M0 -30V-4M0 4V30"/><path class="s" d="M-14 -4H14M-14 4H14"/></g>
+  <text class="id" x="544" y="221" text-anchor="start">C2</text>
+  <text class="v" x="544" y="240" text-anchor="start">1 nF</text>
+</g>
+<g id="R3"><title>R3</title>
+  <g transform="translate(770 180) rotate(-90)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text x="770" y="160" text-anchor="middle"><tspan class="id">R3</tspan><tspan class="v" dx="6">1 kΩ</tspan></text>
+</g>
+<g id="NOT1"><title>NOT1</title>
+  <g transform="translate(970 180)"><path class="w" d="M-30 0H-20"/><path class="w" d="M26 0H30"/><path class="s" d="M-20 -26H18V26H-20Z"/><circle class="s" cx="22" cy="0" r="4"/></g>
+  <text class="n" x="969" y="185" text-anchor="middle">1</text>
+  <text x="970" y="143" text-anchor="middle"><tspan class="id">NOT1</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+</g>
+<g id="C3"><title>C3</title>
+  <g transform="translate(860 225)"><path class="w" d="M0 -30V-4M0 4V30"/><path class="s" d="M-14 -4H14M-14 4H14"/></g>
+  <text class="id" x="884" y="221" text-anchor="start">C3</text>
+  <text class="v" x="884" y="240" text-anchor="start">1 nF</text>
+</g>
+<circle class="dot" cx="180" cy="180" r="3.6"/>
+<circle class="dot" cx="520" cy="180" r="3.6"/>
+<circle class="dot" cx="860" cy="180" r="3.6"/>
+<text class="net" x="533.34" y="111" text-anchor="middle">A</text>
+<text class="net" x="220" y="171" text-anchor="middle">B</text>
+<text class="net" x="360" y="171" text-anchor="middle">D</text>
+<text class="net" x="560" y="171" text-anchor="middle">E</text>
+<text class="net" x="700" y="171" text-anchor="middle">G</text>
+<text class="net" x="900" y="171" text-anchor="middle">F</text>
+</svg>

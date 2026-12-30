@@ -1,0 +1,35 @@
+title 押すと、しばらく点いて消えるライト
+power VCC 5
+R1    VCC TRIG  10k
+SW1   TRIG GND
+R2    VCC CAP   470k
+C1    CAP GND   10u
+TMR1  OUT TRIG CAP CAP  5V  "555"
+R3    OUT AN    330
+LED1  AN GND    2V 20mA
+
+@drive
+  time 10
+  SW1 on 1..1.2
+
+@show
+  slider R2 47k..1M
+  slider C1 1u..47u
+  wave CAP OUT
+  at 3
+  measure high CAP
+  note "ボタンを一瞬押すだけで、LED が決まった時間だけ点きます。"
+  note "SW1 で TRIG が電源の 1/3 より下がると、OUT が High になり、DIS が C1 を放します。C1 は R2 を通って充電され、2/3 に届くと OUT は Low に戻り、DIS が C1 を空にします。"
+  note "点いている時間は、およそ 1.1 × R2 × C1 です。この値では約 5 秒です。ボタンを離してからではなく、押した時から数えます。"
+  note "ボタンを押し続けている間は、時間が過ぎても消えません。C1 の漏れ電流があるので、実物では R2 を 1 MΩ より大きくしない方が確実です。"
+
+@style
+  lang ja
+
+@text en
+  title A light that goes off by itself some time after a press
+  TMR1 "555"
+  note "One short press, and the LED is lit for a set time."
+  note "When SW1 takes TRIG under a third of the supply, OUT goes High and DIS lets go of C1. C1 charges through R2, and at two thirds OUT goes back to Low and DIS empties C1."
+  note "The LED is lit for about 1.1 × R2 × C1, about 5 seconds here. That counts from when the button is pressed, not from when it is let go."
+  note "For as long as the button is held down, the LED stays lit even after that time. As C1 leaks a little, it is safer in a real circuit to keep R2 at 1 MΩ or less."

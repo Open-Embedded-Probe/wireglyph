@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="821" height="308" viewBox="-103 0 821 308" role="img" lang="ja">
+<title>押すたびに点いたり消えたりするボタン</title>
+<desc>R1 10 kΩ: VDD - BTN; SW1: BTN - GND; C1 100 nF: BTN - GND; NOT1: CLK - BTN; DFF1 D フリップフロップ: Q - NQ - CLK - NQ; R2 330 Ω: Q - AN; LED1 Vf 2 V (20 mA): AN - GND</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env{stroke:#6a7280}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env{stroke:#93a0b3}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="-103" y="0" width="821" height="308"/>
+<g id="net-VDD"><title>VDD</title>
+  <path class="w" d="M0 50V85"/>
+</g>
+<g id="net-BTN"><title>BTN</title>
+  <path class="w" d="M0 180H200"/>
+  <path class="w" d="M0 145V180"/>
+  <path class="w" d="M0 180V195"/>
+  <path class="w" d="M110 180V195"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M0 255V270"/>
+  <path class="w" d="M110 255V270"/>
+  <path class="w" d="M660 255V270"/>
+</g>
+<g id="net-NQ"><title>NQ</title>
+  <path class="w" d="M360 220H346M346 220V256M420 220H434M434 220V256M434 256H346"/>
+</g>
+<g id="net-CLK"><title>CLK</title>
+  <path class="w" d="M260 180H360"/>
+</g>
+<g id="net-Q"><title>Q</title>
+  <path class="w" d="M420 180H530"/>
+</g>
+<g id="net-AN"><title>AN</title>
+  <path class="w" d="M590 180H660"/>
+  <path class="w" d="M660 180V195"/>
+</g>
+<path class="s" d="M-12 50H12"/>
+<text x="0" y="40" text-anchor="middle"><tspan class="id">VDD</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+<path class="s" d="M-11 270H11M-7 275H7M-3 280H3"/>
+<path class="s" d="M99 270H121M103 275H117M107 280H113"/>
+<path class="s" d="M649 270H671M653 275H667M657 280H663"/>
+<g id="NOT1"><title>NOT1</title>
+  <g transform="translate(230 180)"><path class="w" d="M-30 0H-20"/><path class="w" d="M26 0H30"/><path class="s" d="M-20 -26H18V26H-20Z"/><circle class="s" cx="22" cy="0" r="4"/><path class="s" d="M-13 5H-4V-5M-8 5V-5H1"/></g>
+  <text class="n" x="229" y="169" text-anchor="middle">1</text>
+  <text class="id" x="230" y="143" text-anchor="middle">NOT1</text>
+</g>
+<g id="R1"><title>R1</title>
+  <g transform="translate(0 115)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="20" y="111" text-anchor="start">R1</text>
+  <text class="v" x="20" y="130" text-anchor="start">10 kΩ</text>
+</g>
+<g id="SW1"><title>SW1</title>
+  <g transform="translate(0 225)"><path class="w" d="M0 -30V-13M0 13V30"/><path class="s" d="M0 13L-12 -13"/><path class="a as" d="M-6 0H-22"/><path class="s" d="M-23 -7H-28V7H-23M-28 0H-23"/></g>
+  <text class="id" x="-42" y="230" text-anchor="end">SW1</text>
+</g>
+<g id="C1"><title>C1</title>
+  <g transform="translate(110 225)"><path class="w" d="M0 -30V-4M0 4V30"/><path class="s" d="M-14 -4H14M-14 4H14"/></g>
+  <text class="id" x="134" y="221" text-anchor="start">C1</text>
+  <text class="v" x="134" y="240" text-anchor="start">100 nF</text>
+</g>
+<g id="DFF1"><title>DFF1</title>
+  <g transform="translate(390 180)"><path class="w" d="M-30 0H-27M-30 40H-27M27 0H30M27 40H30"/><path class="s" d="M-27 -20H27V60H-27ZM-27 -6L-17 0L-27 6"/><path class="a" d="M12.5 32.5H21.5"/></g>
+  <text class="n" x="373" y="224.5" text-anchor="middle">D</text>
+  <text class="n" x="407" y="184.5" text-anchor="middle">Q</text>
+  <text class="n" x="407" y="224.5" text-anchor="middle">Q</text>
+  <text class="id" x="390" y="136" text-anchor="middle">DFF1</text>
+  <text class="n" x="390" y="153" text-anchor="middle">D フリップフロップ</text>
+</g>
+<g id="R2"><title>R2</title>
+  <g transform="translate(560 180) rotate(-90)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text x="560" y="160" text-anchor="middle"><tspan class="id">R2</tspan><tspan class="v" dx="6">330 Ω</tspan></text>
+</g>
+<g id="LED1"><title>LED1</title>
+  <g transform="translate(660 225)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-11 9H11"/><path class="w" d="M0 -9V9"/><path class="s" d="M-15 -3L-25 4M-15 6L-25 13"/><path class="si" d="M-28 6l7 -.8l-3.7 -5.3zM-28 15l7 -.8l-3.7 -5.3z"/></g>
+  <text class="id" x="618" y="221" text-anchor="end">LED1</text>
+  <text class="v" x="618" y="240" text-anchor="end">Vf 2 V (20 mA)</text>
+</g>
+<circle class="dot" cx="0" cy="180" r="3.6"/>
+<circle class="dot" cx="110" cy="180" r="3.6"/>
+<text class="net" x="55" y="171" text-anchor="middle">BTN</text>
+<text class="net" x="300.98" y="171" text-anchor="middle">CLK</text>
+<text class="net" x="475" y="171" text-anchor="middle">Q</text>
+<text class="net" x="625" y="171" text-anchor="middle">AN</text>
+</svg>

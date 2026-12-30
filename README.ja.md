@@ -99,6 +99,8 @@ pin MCU.IN  BTN  input
 | `CMP1 OUT IN+ IN- 5V` | 比較器（コンパレーター）。Low に引くだけのものは `open-drain` を付けます |
 | `AMP1 OUT IN+ IN- 50 3.3V` | 倍率の決まった増幅器。2 つの入力の差を、書いた倍率にして出します。電流検出アンプなどに使います。電源の書き方はオペアンプと同じです |
 | `NAND1 OUT A B 3.3V` | 論理ゲート。出力、入力の順。`NOT` と `BUF` は入力が 1 つ、`AND`、`OR`、`NAND`、`NOR`、`XOR`、`XNOR` は 2 つ。入力がシュミットトリガーなら `schmitt`、Low に引くだけなら `open-drain` を付けます |
+| `DFF1 Q D CLK NQ 3.3V` | D フリップフロップ。出力、D、クロック、逆の出力の順。クロックが Low から High に変わる瞬間の D を覚えます。逆の出力は書かなくてもかまいません |
+| `TMR1 OUT TRIG THR DIS 5V` | 555 タイマー。出力、トリガー、スレッショルド、ディスチャージの順。`TRIG` が電源の 1/3 を下回ると High、`THR` が 2/3 を超えると Low になり、Low の間は `DIS` を GND へ引きます。`DIS` は書かなくてもかまいません |
 | `REG1 OUT IN 3.3V drop 0.3V` | レギュレーター。出力、入力の順。値は、出す電圧と、入力がそれより何 V 高ければ働くか。3 本目の端子は GND につながります |
 | `PC1 A K C E 50%` | フォトカプラ。LED のアノードとカソード、トランジスターのコレクターとエミッターの順。値は CTR で、LED の電流の何 % をトランジスターが流せるか。書かなければ 100 % |
 | `T1 A B C D 10:1 1m` | トランス。1 つ目のコイルの両端、2 つ目のコイルの両端の順。`A` と `C` が同じ向きの端で、図では点が付きます。値は巻数の比と、1 つ目のコイルのインダクタンス。インダクタンスは書かなくてもかまいません |
@@ -243,6 +245,7 @@ pin MCU.IN  BTN  input
 - 基準電圧 IC の両端は、約 1.9 V より低くなりません。働くために要る最小の電流（TL431 なら約 1 mA）は扱わないので、抵抗は余裕を見て決めてください。
 - オペアンプは、入力の差を最大 10 万倍にします。周波数が高いほど倍率は下がり、1 MHz で 1 倍になります。出力の抵抗は 10 Ω で、`out` を書かなければ電源の電圧いっぱいまで動きます。入力に電流は流れません。入力のずれ（オフセット）と、出力電流の限界は扱いません。倍率の決まった増幅器（`AMP1`）は、1 MHz までついていき、入力の電圧が電源より高くても働きます。
 - 論理ゲートは、電源の半分の電圧を境に切り替わります。`schmitt` を付けると、上がる時は 60 %、下がる時は 35 % が境目です。出力の抵抗は 50 Ω です。
+- フリップフロップの出力は、初めは Low です。実物では、電源を入れた直後の出力は決まっていません。クロックは電源の半分を超えると High です。555 タイマーは CMOS 版と同じく電源の電圧いっぱいまで動き、`DIS` は 10 Ω で引きます。どちらも出力の抵抗は 50 Ω で、遅れは扱いません。
 - レギュレーターが自分で使う電流はなく、出せる電流に限りはありません。フォトカプラの LED の Vf は約 1.2 V で、切り替わりの遅れは扱いません。
 - トランスに損失はなく、2 つのコイルは完全に結び付いています。直流は伝わりません。鉄心の飽和は扱わないので、コイルの電流はどこまでも増えます。
 - MOSFET は、しきい値の少し手前（0.1 V ほど）から、わずかに電流を流し始めます。
@@ -265,6 +268,7 @@ pin MCU.IN  BTN  input
 |---|---|---|
 | ボタンとプルアップ | [button.glyph](examples/button.glyph) | [SVG](examples/button.svg) |
 | はね返りを読まない切り替えスイッチ | [debounce-latch.glyph](examples/debounce-latch.glyph) | [SVG](examples/debounce-latch.svg) |
+| 押すたびに点いたり消えたりするボタン | [toggle.glyph](examples/toggle.glyph) | [SVG](examples/toggle.svg) |
 | ロータリーエンコーダー | [encoder.glyph](examples/encoder.glyph) | [SVG](examples/encoder.svg) |
 | 1 本の端子でボタンを 3 つ | [keys-adc.glyph](examples/keys-adc.glyph) | [SVG](examples/keys-adc.svg) |
 | 2 つの電圧を 1 つの端子で読む | [mux.glyph](examples/mux.glyph) | [SVG](examples/mux.svg) |
@@ -292,6 +296,9 @@ pin MCU.IN  BTN  input
 | 境目でのばたつきを止める | [hysteresis.glyph](examples/hysteresis.glyph) | [SVG](examples/hysteresis.svg) |
 | シュミットトリガーで発振させる | [clock.glyph](examples/clock.glyph) | [SVG](examples/clock.svg) |
 | 止める条件を回路で足す | [interlock.glyph](examples/interlock.glyph) | [SVG](examples/interlock.svg) |
+| 555 タイマーで点滅させる | [timer-blink.glyph](examples/timer-blink.glyph) | [SVG](examples/timer-blink.svg) |
+| 押すと、しばらく点いて消えるライト | [timer-once.glyph](examples/timer-once.glyph) | [SVG](examples/timer-once.svg) |
+| フリップフロップでパルスを数える | [counter.glyph](examples/counter.glyph) | [SVG](examples/counter.svg) |
 | 光の小さな電流を電圧に変える | [photodiode.glyph](examples/photodiode.glyph) | [SVG](examples/photodiode.svg) |
 | 動く電圧を、読む間だけ止めておく | [sample-hold.glyph](examples/sample-hold.glyph) | [SVG](examples/sample-hold.svg) |
 | 周波数で変わる RC フィルター | [filter.glyph](examples/filter.glyph) | [SVG](examples/filter.svg) |

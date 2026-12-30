@@ -1,0 +1,34 @@
+title 555 タイマーで点滅させる
+power VCC 5
+R1    VCC DIS  10k
+R2    DIS CAP  68k
+C1    CAP GND  10u
+TMR1  OUT CAP CAP DIS  5V  "555"
+R3    OUT AN   330
+LED1  AN GND   2V 20mA
+
+@drive
+  time 5
+
+@show
+  slider R2 10k..470k
+  slider C1 1u..100u
+  slider R1 1k..100k
+  wave CAP OUT
+  at 2
+  measure current LED1 max 20m
+  note "555 は 50 年以上使われているタイマー IC です。プログラムがなくても、抵抗 2 本とコンデンサー 1 つで点滅の速さが決まります。"
+  note "OUT が High の間、C1 は R1 と R2 を通って充電されます。CAP が電源の 2/3 に届くと、OUT は Low になり、DIS が GND につながって、C1 は R2 を通って放電します。1/3 まで下がると、また初めに戻ります。"
+  note "点滅 1 回の時間は、およそ 0.7 × (R1 + 2 × R2) × C1 です。この値では約 1 秒です。初めの 1 回だけは、0 V から充電するので長くなります。"
+  note "充電は R1 と R2、放電は R2 だけを通るので、点いている時間の方が長くなります。R1 を小さくすると半分ずつに近づきますが、DIS が GND につながっている間に R1 を流れる電流が増えます。"
+
+@style
+  lang ja
+
+@text en
+  title Blinking with a 555 timer
+  TMR1 "555"
+  note "The 555 is a timer IC that has been in use for more than 50 years. It needs no program: two resistors and a capacitor set how fast it blinks."
+  note "While OUT is High, C1 charges through R1 and R2. When CAP gets to two thirds of the supply, OUT goes Low and DIS is joined to GND, so C1 discharges through R2. At one third it all begins again."
+  note "One blink takes about 0.7 × (R1 + 2 × R2) × C1, which is about 1 second here. Only the first takes longer, as C1 charges from 0 V."
+  note "C1 charges through R1 and R2 but discharges through R2 alone, so the LED is on for longer than it is off. A smaller R1 brings the two closer, but more current goes through it while DIS is joined to GND."

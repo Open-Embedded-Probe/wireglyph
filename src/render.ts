@@ -1,4 +1,4 @@
-import { isChip } from "./blocks.ts";
+import { isChip, isWide } from "./blocks.ts";
 import { isBox, isTransistor, GND, type Doc } from "./parse.ts";
 import type { Box, Label, Layout, Placed } from "./layout.ts";
 import { styles, type Theme } from "./theme.ts";
@@ -100,6 +100,10 @@ function chip(e: Placed["el"], of: Symbols): string[] {
   const mark = (x: number) => [...(openDrain ? [path("s", `M${x} -5L${x + 5} 0L${x} 5L${x - 5} 0ZM${x - 5} 8H${x + 5}`)] : []), ...(schmitt ? [path("s", form === "NOT" || form === "BUF" ? "M-13 5H-4V-5M-8 5V-5H1" : "M-13 6H-4V-4M-8 6V-4H1")] : [])];
   if (e.kind === "OP") return [two, path("w", "M24 0H30"), path("s", `M-20 -28V28L24 0Z${sign(-12, main === 1)}${sign(12, main !== 1)}`), ...mark(4)];
   if (e.kind === "REG") return [path("w", "M-30 0H-22M22 0H30M0 22V30"), path("s", "M-22 -18H22V22H-22Z")];
+  if (e.kind === "FF" || e.kind === "TMR") { // its clock is where the wedge is
+    const y = main === 2 ? 0 : 40;
+    return [path("w", `M-30 0H-27M-30 40H-27M27 0H30${e.block!.sides.length > 1 ? "M27 40H30" : ""}`), path("s", `M-27 -20H27V60H-27Z${e.kind === "FF" ? `M-27 ${y - 6}L-17 ${y}L-27 ${y + 6}` : ""}`), ...(e.kind === "FF" && e.block!.sides.length > 1 ? [path("a", "M12.5 32.5H21.5")] : [])]; // the line over a Q is drawn: few fonts have it
+  }
   if (e.kind === "T") { // a dot is where both coils go up together
     const coil = (x: number, way: number) => `M${x} 0a6.67 6.67 0 0 ${way} 0 13.33a6.67 6.67 0 0 ${way} 0 13.34a6.67 6.67 0 0 ${way} 0 13.33`, dot = (x: number, up: boolean) => `<circle class="si" cx="${x}" cy="${up ? -7 : 47}" r="2.4"/>`;
     return [path("w", "M-30 0H-14M-30 40H-14M30 0H14M30 40H14"), path("s", `${coil(-14, 1)}${coil(14, 0)}M-2.5 -2V42M2.5 -2V42`), dot(-14, main === 0), dot(14, out === 2)];
@@ -118,6 +122,10 @@ function chip(e: Placed["el"], of: Symbols): string[] {
 const inChip = (e: Placed["el"], of: Symbols): [number, number, string][] => {
   const { form, schmitt } = e.chip!;
   if (e.kind === "REG") return [[0, 16, "REG"]];
+  if (e.kind === "FF" || e.kind === "TMR") {
+    const { ends, sides } = e.block!, all = sides.length > 1, main = ends[0] === 1 ? 4.5 : 44.5, other = 49 - main;
+    return e.kind === "FF" ? [[-17, main, "D"], [17, 4.5, "Q"], ...(all ? [[17, 44.5, "Q"] as [number, number, string]] : [])] : [[-16, main, "TR"], [-16, other, "TH"], [12, 4.5, "OUT"], ...(all ? [[14, 44.5, "DIS"] as [number, number, string]] : [])];
+  }
   if (e.kind !== "GATE" || of !== "iec") return [];
   const what = form === "NOT" || form === "BUF" ? "1" : form.endsWith("AND") ? "&" : form[0] === "X" ? "=1" : "≥1";
   return [[-1, schmitt ? -11 : 5, what]];
@@ -171,7 +179,7 @@ export function picture(doc: Doc, l: Layout, options: RenderOptions = {}, m: Mom
     ...l.elements.map((e) => {
       // turned over by a mirror, not by half a turn: what an LED or a switch has at its side stays on the side away from the labels
       const lies = !e.vertical, turn = (e.vertical ? "" : " rotate(-90)") + (lies && isTransistor(e.el) ? ` scale(-1 ${e.flip ? -1 : 1})` : e.flip || e.mirror ? ` scale(${e.mirror ? -1 : 1} ${e.flip ? -1 : 1})` : ""); // a gate goes up
-      if (isChip(e.el)) return group(e.el.ref, e.el.ref, [`<g transform="translate(${n(e.x)} ${n(e.y)})${e.mirror ? " scale(-1 1)" : ""}">${chip(e.el, of).join("")}</g>`, ...inChip(e.el, of).map(([x, y, what]) => text({ cls: "n", x: e.x + x, y: e.y + y, text: what, anchor: "middle" })), ...labels(e)]);
+      if (isChip(e.el)) return group(e.el.ref, e.el.ref, [`<g transform="translate(${n(e.x)} ${n(e.y)})${e.mirror ? " scale(-1 1)" : ""}">${chip(e.el, of).join("")}</g>`, ...inChip(e.el, of).map(([x, y, what]) => text({ cls: "n", x: e.x + (e.mirror && isWide(e.el) ? -x : x), y: e.y + y, text: what, anchor: "middle" })), ...labels(e)]);
       const drawn = group(e.el.ref, e.el.ref, [`<g transform="translate(${n(e.x)} ${n(e.y)})${turn}">${symbol(e.el, of, m, lies).join("")}</g>`, ...(isBox(e.el) || e.el.kind === "MOT" ? [text({ cls: isBox(e.el) ? "n" : "v", x: e.x, y: e.y + (isBox(e.el) ? 4.5 : 5), text: isBox(e.el) ? L("load") : "M", anchor: "middle" })] : []), ...labels(e)]);
       return faint(e.el.ref) ? `<g class="gone">${drawn}</g>` : drawn;
     }),

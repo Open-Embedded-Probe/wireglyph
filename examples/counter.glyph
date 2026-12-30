@@ -1,0 +1,35 @@
+title フリップフロップでパルスを数える
+part MCU 3.3V
+power VDD 3.3
+DFF1  Q1 N1 CLK N1
+DFF2  Q2 N2 N1 N2
+R1    Q1 A1   330
+LED1  A1 GND  2V 20mA  "1 の位"
+R2    Q2 A2   330
+LED2  A2 GND  2V 20mA  "2 の位"
+pin MCU.CLK  CLK  output
+
+@drive
+  time 9
+  MCU.CLK on 500m..1 every 1 times 8
+
+@show
+  slider MCU.CLK 10%..90%
+  wave Q1 Q2
+  at 2.7
+  note "D に自分の逆の出力をつないだフリップフロップは、CLK が上がるたびに切り替わります。CLK が 2 回上がると Q1 が 1 回上がるので、周波数は半分になります。"
+  note "DFF1 の逆の出力を次の CLK につなぐと、もう半分になります。LED2 と LED1 を並べて読むと、00、01、10、11 と 2 進数で数えています。11 の次は 00 に戻ります。"
+  note "時計の IC は、1 秒に 32768 回振れる水晶の信号を、同じように 15 回半分にして、ちょうど 1 秒を作っています。"
+  note "マイコンの中のタイマーも、これをたくさん並べたものです。CLK が High の時間の割合を変えても、数え方は変わりません。上がる瞬間だけを見ているからです。"
+
+@style
+  lang ja
+
+@text en
+  title Counting pulses with flip-flops
+  LED1 "ones"
+  LED2 "twos"
+  note "A flip-flop with its opposite output wired to D goes over each time CLK goes up. Q1 goes up once for every two times CLK does, so the frequency is halved."
+  note "With the opposite output of DFF1 as the clock of the next one, it is halved again. Read LED2 and LED1 side by side, and they count in binary: 00, 01, 10, 11, and then 00 again."
+  note "Clock ICs make exactly one second this way: they halve the signal of a crystal that swings 32768 times a second, 15 times over."
+  note "The timers inside an MCU are many of these in a row. For how long CLK is High makes no difference to the count: only the moment it goes up matters."

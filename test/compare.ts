@@ -55,6 +55,14 @@ function netlist(doc: Doc, values: Map<string, number>, out: Set<string>, gently
     lines.push(`Vi${k} a${k} ${out} 0`); // out of it
     asked.push([e.ref, `i(Vi${k})`, false]);
     if (e.kind === "REG") { lines.push(`B${k} ${p} a${k} I=max(0,min(${v},v(${p})-${c.drop})-v(a${k}))/${MODEL.regulatorOhms}`); return; }
+    if (e.kind === "FF" || e.kind === "TMR") { // what it remembers is the voltage of a small capacitor; a flip-flop has two, one before the other
+      const lo = c.low, span = (c.high ?? vdd) - lo, share = (n: string) => `(v(${n})-${lo})/${span}`, keep = (n: string, I: string) => lines.push(`C${n} ${n} 0 1e-9`, `R${n} ${n} 0 1e12`, `B${n} 0 ${n} I=${I}`), slack = end * 1e-6, to = (n: string, want: string) => `(${want}-v(${n}))*1e-9/${slack}`;
+      if (e.kind === "TMR") keep(`t${k}`, `${share(p)}<1/3 ? ${to(`t${k}`, "1")} : (${share(q)}>2/3 ? ${to(`t${k}`, "0")} : (v(t${k})>0.5 ? ${to(`t${k}`, "1")} : ${to(`t${k}`, "0")}))`);
+      else { const [low, up] = MODEL.clock as [number, number]; keep(`m${k}`, `${share(q)}<${low} ? (${share(p)}>0.5 ? ${to(`m${k}`, "1")} : ${to(`m${k}`, "0")}) : 0`); keep(`t${k}`, `(time>${end * 1e-5}) && (${share(q)}>${up}) ? ${to(`t${k}`, `v(m${k})`)} : 0`); lines.push(`.ic v(t${k})=0`); }
+      lines.push(`Bo${k} o${k} 0 V=${lo}+${span}*(v(t${k})>0.5 ? 1 : 0)`, `R${k} o${k} a${k} ${MODEL.pullOhms}`);
+      if (s) { lines.push(`Vn${k} b${k} ${s} 0`); asked.push([`${e.ref}/C`, `i(Vn${k})`, false]); if (e.kind === "FF") lines.push(`Bn${k} x${k} 0 V=${lo}+${span}*(v(t${k})>0.5 ? 0 : 1)`, `Rn${k} x${k} b${k} ${MODEL.pullOhms}`); else lines.push(`Bn${k} 0 b${k} I=(v(t${k})>0.5 ? 0 : 1)*(${lo}-v(b${k}))/${MODEL.emptyOhms}`); }
+      return;
+    }
     const high = c.high ?? vdd, hi = Math.min(high, c.top ?? high), lo = c.low, u = `u${k}`, fast = c.form === "OP" ? 2 * Math.PI * MODEL.bandOp : c.form === "AMP" ? 2 * Math.PI * MODEL.bandOp * v! : e.kind === "OP" ? 5e7 : 2e8, not = ["NOT", "NAND", "NOR", "XNOR"].includes(c.form) ? -1 : 1, span = high - lo;
     const [low, up] = MODEL.schmitt as [number, number], share = `(v(${u})-${lo})/${span}`, level = `(${lo}+${span}*(${!c.schmitt ? "0.5" : not > 0 ? `${up}-${up - low}*${share}` : `${low}+${up - low}*${share}`}))`;
     const x = `v(${p})`, y = `v(${q})`, of = e.nets.length < 3 ? `${x}-${level}` : c.form.endsWith("AND") ? `min(${x},${y})-${level}` : c.form[0] === "X" ? `(abs(${x}-${level})<abs(${y}-${level}) ? (${y}>${level} ? -1 : 1)*(${x}-${level}) : (${x}>${level} ? -1 : 1)*(${y}-${level}))` : `max(${x},${y})-${level}`;
@@ -129,7 +137,7 @@ function netlist(doc: Doc, values: Map<string, number>, out: Set<string>, gently
   });
   models.push(".model DB D(IS=1e-12 N=1)");
   const how = `.options temp=${CELSIUS} tnom=${CELSIUS} reltol=1e-5 ${gently ? "abstol=1e-9 vntol=1e-6" : "abstol=1e-13 vntol=1e-8"} gmin=1e-13 method=gear`;
-  return { lines: ["compare", ...lines, ...models, how, `.tran ${end / 4000} ${end} 0 ${end / 4000}`], asked: [...nets.map((n): Netlist["asked"][number] => [n, `v(${N(n)})`, true]), ...asked] };
+  return { lines: ["compare", ...lines, ...models, how, `.tran ${end / 4000} ${end} 0 ${end / (doc.elements.some((e) => e.kind === "TMR") ? 100_000 : 4000)}`], asked: [...nets.map((n): Netlist["asked"][number] => [n, `v(${N(n)})`, true]), ...asked] };
 }
 
 const greatest = (y: number[], floor = 0) => y.reduce((m, v) => Math.max(m, Math.abs(v)), floor);
@@ -158,6 +166,10 @@ async function compare({ name, source, values, out }: Case, k: number, attempt =
   let own: Run;
   try { own = simulate(doc, values, out); } catch (e) { if (!pf) throw e; return next(); } // a coil rings on and on with what was put on its nets
   if (gently && Math.max(...[...own.v.values()].map((y) => greatest(y))) > MODEL.breaks / 2) return `${name.padEnd(26)} ngspice did not get to the end`;
+  // a timer that goes round by itself is High as it begins, with all capacitors empty
+  if (doc.elements.some((e) => e.kind === "TMR" && own.v.get(e.nets[0])![0]! > vddOf(doc) / 2)) lines.push(`${lines.pop()!} uic`);
+  // a gate with hysteresis before a flip-flop: ngspice needs to be told what it begins with
+  if (doc.elements.some((e) => e.kind === "FF")) lines.splice(-1, 0, ...doc.elements.flatMap((e, n) => (e.kind === "GATE" && e.chip!.schmitt && !e.chip!.openDrain && !out.has(e.ref) ? [`.ic v(u${n})=${own.v.get(e.nets[0])![0]}`] : [])));
   writeFileSync(`${file}.cir`, [...lines, ".control", "set wr_singlescale", "set numdgt=12", "run", `wrdata ${file}.dat ${asked.map((a) => a[1]).join(" ")}`, "quit", ".endc", ".end"].join("\n"));
   const rows = await run("ngspice", ["-b", `${file}.cir`], { timeout: 15_000, killSignal: "SIGKILL" })
     .then(() => readFileSync(`${file}.dat`, "utf8").trim().split("\n").map((l) => l.trim().split(/\s+/).map(Number))).catch((e: NodeJS.ErrnoException) => { if (e.code === "ENOENT" && e.path === "ngspice") throw new Error("ngspice is not there"); return []; });
@@ -166,7 +178,7 @@ async function compare({ name, source, values, out }: Case, k: number, attempt =
   asked.forEach(([n, , isNet], j) => (isNet ? other.v : other.i).set(n, rows.map((r) => r[j + 1]!)));
   const flows = [...other.i].filter(([n]) => !n.startsWith("C")), most = greatest(flows.map(([, y]) => greatest(y)), 1e-6); // less than a microamp is none
   const volts = Math.max(0, ...[...other.v].map(([n, y]) => apart(own, own.v.get(n)!, other, y, 0.1))), amps = Math.max(0, ...flows.map(([n, y]) => apart(own, own.i.get(n)!, other, y, most * 0.01)));
-  if (process.env.EACH) console.log(name, flows.map(([n, y]) => `${n} ${(apart(own, own.i.get(n)!, other, y, most * 0.01) * 100).toFixed(1)}% of ${greatest(y).toPrecision(3)}`).join(", "));
+  if (process.env.EACH) console.log(name, [...other.v].map(([n, y]) => `${n} ${(apart(own, own.v.get(n)!, other, y, 0.1) * 100).toFixed(1)}%`).join(", "), flows.map(([n, y]) => `${n} ${(apart(own, own.i.get(n)!, other, y, most * 0.01) * 100).toFixed(1)}% of ${greatest(y).toPrecision(3)}`).join(", "));
   const unlike = doc.show.measures.filter((m) => m.what !== "current" || other.i.has(m.of)).flatMap((m) => { const a = measure(doc, own, m), b = measure(doc, other, m); return a === b || (a !== null && b !== null && Math.abs(a - b) <= Math.max(1e-9, 0.01 * Math.abs(b))) ? [] : [`${m.what} ${m.of} ${a}, ngspice ${b}`]; });
   return `${name.padEnd(26)} voltages ${(volts * 100).toFixed(2).padStart(5)} %  currents ${(amps * 100).toFixed(2).padStart(5)} %  ${unlike.join("; ")}${pf ? ` (with ${pf} pF on every net)` : gently ? " (gently)" : ""}`;
 }
@@ -184,4 +196,4 @@ try {
   const said: string[] = [], left = [...cases.entries()];
   await Promise.all(Array.from({ length: Math.max(1, availableParallelism() - 1) }, async () => { for (let c; (c = left.shift());) said[c[0]] = await compare(c[1], c[0]); }));
   console.log(said.join("\n"));
-} finally { rmSync(folder, { recursive: true }); }
+} finally { if (process.env.KEEP) console.log(folder); else rmSync(folder, { recursive: true }); }

@@ -96,6 +96,8 @@ From the first line that begins with `@` on, the text is about what moves, what 
 | `CMP1 OUT IN+ IN- 5V` | Comparator. Add `open-drain` for one that only pulls down |
 | `AMP1 OUT IN+ IN- 50 3.3V` | An amplifier with a fixed gain, such as a current-sense amplifier: its output is so many times the difference of its inputs. Its supply is written as that of an op-amp |
 | `NAND1 OUT A B 3.3V` | Logic gate: output, then its inputs. `NOT` and `BUF` have one input; `AND`, `OR`, `NAND`, `NOR`, `XOR` and `XNOR` have two. Add `schmitt` for one with hysteresis at its inputs, `open-drain` for one that only pulls down |
+| `DFF1 Q D CLK NQ 3.3V` | D flip-flop: output, D, clock, and the output that is the opposite. It keeps what D is at the moment its clock goes from Low to High. The opposite output may be left out |
+| `TMR1 OUT TRIG THR DIS 5V` | 555 timer: output, trigger, threshold, discharge. It goes High when `TRIG` is under a third of its supply, and Low when `THR` is over two thirds. While it is Low, `DIS` is pulled to GND. `DIS` may be left out |
 | `REG1 OUT IN 3.3V drop 0.3V` | Regulator: output, input. The values are the voltage it gives and how much higher its input has to be. Its third end is on GND |
 | `PC1 A K C E 50%` | Optocoupler: anode and cathode of its LED, collector and emitter of its transistor. The value is the CTR, how much of the current in the LED the transistor carries. Without it, 100 % |
 | `T1 A B C D 10:1 1m` | Transformer: both ends of its first coil, then both ends of its second. `A` and `C` are the ends that go the same way, and have a dot in the picture. The values are the ratio of turns and the inductance of the first coil, which can be left out |
@@ -240,6 +242,7 @@ Components are worked out with simple models, so expect differences from real on
 - A shunt reference never has less than about 1.9 V across it. The least current it needs to work, about 1 mA for a TL431, is left out, so choose its resistor with that in mind.
 - An op-amp amplifies the difference of its inputs up to 100,000 times. The higher the frequency, the less it does, and at 1 MHz it no longer amplifies. Its output has 10 Ω and goes all the way to its supply if no `out` is given. Its inputs draw no current. Offset voltage and a limit to the output current are left out. An amplifier with a fixed gain (`AMP1`) follows up to 1 MHz, and works with inputs above its supply.
 - A logic gate goes over at half its supply. With `schmitt` it does so at 60 % on the way up and at 35 % on the way down. Its output has 50 Ω.
+- The output of a flip-flop is Low at first. In a real one nothing is certain just after the supply comes on. Its clock is High over half the supply. A 555 timer goes all the way to its supply, as a CMOS one does, and pulls `DIS` down with 10 Ω. The outputs of both have 50 Ω, and their delays are left out.
 - A regulator uses no current of its own and has no limit to what it gives. The LED in an optocoupler has a Vf of about 1.2 V, and how long an optocoupler takes to switch is left out.
 - A transformer has no losses, and its two coils are perfectly coupled. It passes no direct current. Its core does not saturate, so the current in a coil can grow without end.
 - A MOSFET begins to carry a little current just before its threshold, within about 0.1 V.
@@ -262,6 +265,7 @@ Before a picture is given out, the connections are read back from the lines as d
 |---|---|---|
 | Button and pull-up | [button.glyph](examples/button.glyph) | [SVG](examples/button.en.svg) |
 | A changeover switch without bouncing | [debounce-latch.glyph](examples/debounce-latch.glyph) | [SVG](examples/debounce-latch.en.svg) |
+| A button that turns a light on and off by turns | [toggle.glyph](examples/toggle.glyph) | [SVG](examples/toggle.en.svg) |
 | Rotary encoder | [encoder.glyph](examples/encoder.glyph) | [SVG](examples/encoder.en.svg) |
 | Three buttons on one pin | [keys-adc.glyph](examples/keys-adc.glyph) | [SVG](examples/keys-adc.en.svg) |
 | Reading two voltages with one pin | [mux.glyph](examples/mux.glyph) | [SVG](examples/mux.en.svg) |
@@ -289,6 +293,9 @@ Before a picture is given out, the connections are read back from the lines as d
 | No wavering at the threshold | [hysteresis.glyph](examples/hysteresis.glyph) | [SVG](examples/hysteresis.en.svg) |
 | A clock from a Schmitt trigger | [clock.glyph](examples/clock.glyph) | [SVG](examples/clock.en.svg) |
 | A condition to stop, added in the circuit | [interlock.glyph](examples/interlock.glyph) | [SVG](examples/interlock.en.svg) |
+| Blinking with a 555 timer | [timer-blink.glyph](examples/timer-blink.glyph) | [SVG](examples/timer-blink.en.svg) |
+| A light that goes off some time after a press | [timer-once.glyph](examples/timer-once.glyph) | [SVG](examples/timer-once.en.svg) |
+| Counting pulses with flip-flops | [counter.glyph](examples/counter.glyph) | [SVG](examples/counter.en.svg) |
 | The small current of light, as a voltage | [photodiode.glyph](examples/photodiode.glyph) | [SVG](examples/photodiode.en.svg) |
 | Holding a moving voltage while it is read | [sample-hold.glyph](examples/sample-hold.glyph) | [SVG](examples/sample-hold.en.svg) |
 | An RC filter and the frequency | [filter.glyph](examples/filter.glyph) | [SVG](examples/filter.en.svg) |

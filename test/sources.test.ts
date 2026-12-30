@@ -294,3 +294,33 @@ test("a TVS diode stops either way at its voltage", () => {
   for (const text of ["TVS1 A B", "TVS1 A B schottky"]) assert.ok(errors(text)[0]?.includes("TVS1 needs the voltage it holds back"), text);
   assert.ok(errors("TVS1 A B 0.5V")[0]?.includes("from 1 V to 60 V"));
 });
+
+test("a 555 timer goes round by the formula, and gives one pulse for a press", () => {
+  const edges = (r: Run, net: string) => { const y = r.v.get(net)!; return r.t.filter((_, k) => k && Math.abs(y[k]! - y[k - 1]!) > 2); };
+  const r = run("power VCC 5\nR1 VCC D 10k\nR2 D C 68k\nC1 C GND 10u\nTMR1 OUT C C D 5V\nR3 OUT GND 10k\n@drive\ntime 4"), on = Math.LN2 * 0.78, off = Math.LN2 * 0.68;
+  [0.78 * Math.log(3), off, on, off, on].reduce((t, long, k) => { near(edges(r, "OUT")[k]!, t + long, 0.002); return t + long; }, 0); // the first from 0 V
+  const once = run("power VCC 5\nR1 VCC T 10k\nSW1 T GND\nR2 VCC C 470k\nC1 C GND 10u\nTMR1 OUT T C C\nR3 OUT GND 10k\n@drive\nSW1 on 1..1.2\ntime 8");
+  assert.equal(edges(once, "OUT").length, 2); near(edges(once, "OUT")[1]! - 1, 4.7 * Math.log(3), 0.001);
+  assert.ok(Math.abs(v(once, "C", 0.5)) < 0.01);
+});
+
+test("a flip-flop takes over D as its clock goes up, and at no other time", () => {
+  const drive = "@drive\nM.CLK on 10u..20u every 20u times 6\ntime 130u", at = (r: Run, net: string) => [15, 25, 35, 55, 75, 95, 115].map((us) => Number(v(r, net, us * 1e-6) > 1.6)).join("");
+  const count = run(`power VDD 3.3\nDFF1 A NA CLK NA\nDFF2 B NB NA NB\npin M.CLK CLK output\nR1 A GND 10k\nR2 B GND 10k\n${drive}`);
+  assert.deepEqual([at(count, "A"), at(count, "B")], ["1101010", "0011001"]);
+  // both on one clock: the second gets what the first had before
+  const row = run(`power VDD 3.3\nDFF1 A D CLK\nDFF2 B A CLK\npin M.CLK CLK output\npin M.D D output\nR1 A GND 10k\nR2 B GND 10k\n${drive}\nM.D on 5u..22u 65u..69u`);
+  assert.deepEqual([at(row, "A"), at(row, "B")], ["1100000", "0010000"]);
+  // a clock that is High from the start has not gone up
+  assert.ok(v(run("power VDD 3.3\nDFF1 A VDD VDD\nR1 A GND 10k"), "A") < 0.01);
+  for (const [text, want] of [["DFF1 A A B", "two ends of DFF1 are on A"], ["DFF1 A B", "a net is missing"], ["TMR1 A B C D x", "x is not understood"]] as const) assert.ok(errors(text)[0]?.includes(want), `${text}: ${errors(text)[0]}`);
+  assert.deepEqual(parse("TMR1 OUT T T 5V\nDFF1 Q D C max 5V").elements.map((e) => e.nets.length), [3, 3]);
+});
+
+test("what goes back from the lower end of a box goes round under it", () => {
+  for (const [text, dots] of [["DFF1 Q N C N", 0], ["DFF1 Q N C N\nR2 N GND 1k", 1], ["TMR1 Q C D D", 0], ["TMR1 Q C D D\nR2 D GND 1k", 1]] as const) {
+    const doc = parse(`power VDD 5\nR1 VDD C 1k\nSW1 C GND\nR3 Q GND 1k\n${text}`), { layout: l } = layout(doc), chip = l!.elements.find((e) => e.el.chip)!;
+    assert.ok(connectionsHold(doc, l!) && !clash(l!), text);
+    assert.deepEqual([chip.el.block!.sides.filter((s) => s.as === "round").length, l!.dots.filter((d) => d.y > chip.y + 60).length], [2 - dots, dots], text);
+  }
+});

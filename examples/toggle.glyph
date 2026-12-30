@@ -1,0 +1,35 @@
+title 押すたびに点いたり消えたりするボタン
+power VDD 3.3
+R1    VDD BTN   10k
+SW1   BTN GND
+C1    BTN GND   100n
+NOT1  CLK BTN   schmitt
+DFF1  Q NQ CLK NQ  "D フリップフロップ"
+R2    Q AN      330
+LED1  AN GND    2V 20mA
+
+@drive
+  time 200m
+  SW1 on 10m..40m 70m..100m 130m..160m bounce
+
+@show
+  slider C1 1n..1u
+  wave BTN CLK Q
+  zoom 8m..16m "押した所"
+  at 25m
+  note "D フリップフロップは、1 か 0 を 1 つ覚えておく部品です。CLK が Low から High に変わる瞬間に、D の電圧を見て覚え、Q に出します。それ以外の時に D が変わっても、Q は変わりません。"
+  note "Q の逆が出る端子を D につなぐと、CLK が上がるたびに、今と逆を覚えます。だから、押すたびに LED が点いたり消えたりします。"
+  note "ボタンの接点ははね返るので、そのまま CLK につなぐと、1 回押しただけで何度も切り替わります。R1 と C1 で細かい動きをならし、シュミットトリガーの NOT1 で一度だけの変化にします。C1 を 1 nF にすると、ならしきれずに Q が何度も切り替わります。"
+  note "電源を入れた直後の Q は、実物では High と Low のどちらになるか決まっていません。決めたい時は、リセットの端子がある部品を使います。"
+
+@style
+  lang ja
+
+@text en
+  title A button that turns a light on and off by turns
+  DFF1 "D flip-flop"
+  zoom "where it is pressed"
+  note "A D flip-flop keeps a single 1 or 0. At the moment CLK goes from Low to High it looks at the voltage of D, keeps that and gives it at Q. If D changes at any other time, Q does not."
+  note "With the output that is the opposite of Q wired to D, it takes the opposite of what it has each time CLK goes up. So the LED goes on and off by turns, press by press."
+  note "The contacts of a button bounce. Wired straight to CLK, one press would count as many. R1 and C1 smooth that, and the Schmitt trigger NOT1 makes it a single change. With C1 at 1 nF it is not smooth enough, and Q goes over many times."
+  note "Whether Q is High or Low just after the supply comes on is not certain in a real circuit. Where it matters, use a part that has a reset pin."

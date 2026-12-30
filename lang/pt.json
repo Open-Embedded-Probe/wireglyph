@@ -70,6 +70,8 @@
   "amplifier": "as entradas de um amplificador de ganho fixo não consomem corrente, e ele acompanha até {0}",
   "photo": "a corrente do fototransistor e do fotodíodo é a que dão a {0} lx e é proporcional à luz",
   "tvs": "um díodo TVS conduz {0} à sua tensão, nos dois sentidos",
+  "timer": "um temporizador 555 passa a High quando TR desce abaixo de um terço da alimentação, e a Low quando TH passa de dois terços",
+  "flipflop": "um flip-flop D toma o valor de D no momento em que o seu relógio passa de Low a High, e no início está em Low",
   "turns": "gira a {0} %",
   "motor": "um motor gera uma tensão ao girar, 100 % é sua velocidade em vazio, e a carga o freia na mesma medida",
   "crystal": "um cristal é só desenhado: sua oscilação não é calculada",

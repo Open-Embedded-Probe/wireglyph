@@ -301,7 +301,7 @@ export function chipTangle(seed: number): string {
   }
   return text.join("\n");
 }
-/** The same circuit with some of its two-ended parts others of the kind: sources, a battery, a sensor, a fuse, a Schottky diode, a capacitor with a + end, a JFET, a transformer, a motor, a lamp, a buzzer, a speaker, a crystal, an analog switch, an amplifier of a fixed gain, a TVS diode, a phototransistor, a photodiode. */
+/** The same circuit with some of its two-ended parts others of the kind: sources, a battery, a sensor, a fuse, a Schottky diode, a capacitor with a + end, a JFET, a transformer, a motor, a lamp, a buzzer, a speaker, a crystal, an analog switch, an amplifier of a fixed gain, a TVS diode, a phototransistor, a photodiode, a flip-flop, a timer. */
 export function others(seed: number, text: string): string {
   const r = numbers(seed + 1e7), of = <T,>(a: T[]) => a[Math.floor(r() * a.length)]!;
   const values: Record<string, string[]> = {
@@ -321,10 +321,12 @@ export function others(seed: number, text: string): string {
   // and what a voltage or light moves
   const p = numbers(seed + 7e7), nets = [...new Set([...text.matchAll(/^(?:pin \S+|[RC]\d\S*) (\S+)/gm)].map((m) => m[1]!))], later = (line: string) => {
     const m = /^([A-Z]+)(\d\S*) (.*)$/.exec(line), words = /( "[^"]*")?\s*$/.exec(line)![0];
-    if (!m || p() >= 0.25) return line;
-    const [, kind, n, rest] = m as unknown as [string, string, string, string], [a, b, c] = rest.split(" ");
+    if (!m || p() >= (/^(N?AND|N?OR|XOR|PC)$/.test(m[1]!) ? 0.6 : 0.25)) return line;
+    const [, kind, n, rest] = m as unknown as [string, string, string, string], [a, b, c, d] = rest.split(" ");
     if ((kind === "SW" || kind === "SPDT") && nets.length && !rest.includes(" by ")) return `${kind}${n} ${a} ${b}${kind === "SPDT" ? ` ${c}` : ""} by ${nets[Math.floor(p() * nets.length)]} 1.5V${p() < 0.5 ? " 70" : ""}${words}`;
     if (kind === "OP") return `AMP${n} ${a} ${b} ${c} 50${p() < 0.5 ? " 3.3V" : ""}${words}`;
+    if (kind === "NAND" || kind === "NOR" || kind === "AND" || kind === "XOR") { const last = p() < 0.7 && nets.length ? ` ${[b, c, nets[Math.floor(p() * nets.length)]][Math.floor(p() * 3)]}` : ""; return `${p() < 0.5 ? "TMR" : "DFF"}${n} ${a} ${b} ${c}${last}${words}`; }
+    if (kind === "PC") return /^(GND|V\w+)$/.test(c!) || c === a || c === b ? line : `${p() < 0.5 ? "TMR" : "DFF"}${n} ${c} ${a} ${b} ${p() < 0.5 ? d : p() < 0.5 ? a : b}${words}`;
     if (kind === "D") return `${p() < 0.5 ? `TVS${n} ${a} ${b} 6V` : `PD${n} ${a} ${b} 1uA 300lx`}${words}`;
     return kind === "LED" || (kind === "R" && p() < 0.3) ? `PT${n} ${a} ${b} 30uA${words}` : line;
   };

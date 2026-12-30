@@ -3,9 +3,9 @@ import { THEMES, type Theme } from "./theme.ts";
 import { LIT, LUX, parseValue, UNIT } from "./value.ts";
 import { langOf, LANGS, placesIn, WORDS, type Key, type Lang, type Words as Fixed } from "./words.ts";
 
-/** LOAD: something that takes a current, whatever is in it. OP, GATE, REG and PC are chips: OP an op-amp, a comparator or an amplifier of so many times, GATE a logic gate, REG a regulator, PC an optocoupler. V a source of voltage and I one of current, NTC a thermistor, LDR a resistor that goes by the light on it, F a fuse, J a JFET. T, a transformer, is drawn as a chip too. PT a phototransistor and PD a photodiode, whose current goes by the light on them. TH a thyristor or a triac, REF what holds the voltage of its middle end by the current it takes, such as a TL431: both are drawn as transistors are. */
-export type Kind = "R" | "C" | "L" | "D" | "LED" | "SW" | "Q" | "M" | "LOAD" | "VR" | "OP" | "GATE" | "REG" | "PC" | "V" | "I" | "NTC" | "LDR" | "F" | "J" | "T" | "MOT" | "X" | "TH" | "REF" | "PT" | "PD";
-/** What a chip is beside its nets. Those are, of an op-amp or a comparator: output, + input, - input; of a gate: output, inputs; of a regulator: output, input, ground; of an optocoupler: anode, cathode, collector, emitter; of a transformer: the ends of one coil, then those of the other, the first of each going the same way.
+/** LOAD: something that takes a current, whatever is in it. OP, GATE, REG and PC are chips: OP an op-amp, a comparator or an amplifier of so many times, GATE a logic gate, REG a regulator, PC an optocoupler. V a source of voltage and I one of current, NTC a thermistor, LDR a resistor that goes by the light on it, F a fuse, J a JFET. T, a transformer, is drawn as a chip too. FF a D flip-flop and TMR a 555 timer are chips as well. PT a phototransistor and PD a photodiode, whose current goes by the light on them. TH a thyristor or a triac, REF what holds the voltage of its middle end by the current it takes, such as a TL431: both are drawn as transistors are. */
+export type Kind = "R" | "C" | "L" | "D" | "LED" | "SW" | "Q" | "M" | "LOAD" | "VR" | "OP" | "GATE" | "REG" | "PC" | "V" | "I" | "NTC" | "LDR" | "F" | "J" | "T" | "MOT" | "X" | "TH" | "REF" | "PT" | "PD" | "FF" | "TMR";
+/** What a chip is beside its nets. Those are, of an op-amp or a comparator: output, + input, - input; of a gate: output, inputs; of a regulator: output, input, ground; of an optocoupler: anode, cathode, collector, emitter; of a flip-flop: output, data, clock, and the output the other way up; of a timer: output, trigger, threshold, and what discharges; of a transformer: the ends of one coil, then those of the other, the first of each going the same way.
  *  `form`: what its name begins with, such as NAND. `high`, `low`: what its output goes between, its supply where that is null. `top`: the most its output comes to, where that is less. `drop`: by how much the input of a regulator has to be over its output. `coil`: the inductance of the first coil of a transformer. */
 export type Chip = { form: string; high: number | null; low: number; top: number | null; drop: number; openDrain: boolean; schmitt: boolean; coil?: number };
 /** `power`: where a part gets its supply or its ground. */
@@ -69,7 +69,7 @@ export type Doc = {
 };
 
 export const GND = "GND";
-const PREFIX = { LOAD: "LOAD", LAMP: "LOAD", BZ: "LOAD", MOT: "MOT", SCR: "TH", TRIAC: "TH", REF: "REF", SPK: "R", X: "X", LED: "LED", SW: "SW", SPDT: "VR", VR: "VR", R: "R", C: "C", L: "L", D: "D", Q: "Q", M: "M", OP: "OP", CMP: "OP", AMP: "OP", NOT: "GATE", BUF: "GATE", AND: "GATE", OR: "GATE", NAND: "GATE", NOR: "GATE", XOR: "GATE", XNOR: "GATE", REG: "REG", PC: "PC", V: "V", BAT: "V", I: "I", NTC: "NTC", LDR: "LDR", PT: "PT", PD: "PD", TVS: "D", F: "F", J: "J", T: "T" } as const satisfies Record<string, Kind>;
+const PREFIX = { LOAD: "LOAD", LAMP: "LOAD", BZ: "LOAD", MOT: "MOT", SCR: "TH", TRIAC: "TH", REF: "REF", SPK: "R", X: "X", LED: "LED", SW: "SW", SPDT: "VR", VR: "VR", R: "R", C: "C", L: "L", D: "D", Q: "Q", M: "M", OP: "OP", CMP: "OP", AMP: "OP", NOT: "GATE", BUF: "GATE", AND: "GATE", OR: "GATE", NAND: "GATE", NOR: "GATE", XOR: "GATE", XNOR: "GATE", REG: "REG", PC: "PC", DFF: "FF", TMR: "TMR", V: "V", BAT: "V", I: "I", NTC: "NTC", LDR: "LDR", PT: "PT", PD: "PD", TVS: "D", F: "F", J: "J", T: "T" } as const satisfies Record<string, Kind>;
 const LOOKS = { LAMP: "lamp", BZ: "buzzer", SPK: "speaker", SCR: "scr", TRIAC: "triac", TVS: "tvs" } as const;
 const PINS: PinKind[] = ["open-drain", "output", "input", "analog", "power"];
 /** How long a motor takes to come up to speed where it does not say. */
@@ -233,7 +233,7 @@ export function parse(source: string, lang?: Lang): Doc {
       const form = /^([A-Z]+)\d/.exec(head)?.[1] ?? "", kind: Kind | undefined = Object.hasOwn(PREFIX, form) ? PREFIX[form as keyof typeof PREFIX] : undefined;
       if (!kind) return error(`${head || "this"} is no part: names begin with ${Object.keys(PREFIX).join(", ")} and a number, or the line with title, power, part, pin or port`);
       if (names.has(head)) return error(`${head} is already on line ${names.get(head)}`);
-      if (kind === "OP" || kind === "GATE" || kind === "REG" || kind === "PC" || kind === "T") {
+      if (kind === "OP" || kind === "GATE" || kind === "REG" || kind === "PC" || kind === "T" || kind === "FF" || kind === "TMR") {
         const chip = readChip(head, kind, form, w.slice(1), net, notes[0] ?? "", line, error);
         if (chip) { names.set(head, line); doc.elements.push(chip); }
         return;
@@ -506,11 +506,13 @@ function readChip(ref: string, kind: Kind, form: string, w: string[], net: (name
   const count = kind === "OP" ? 3 : kind === "PC" || kind === "T" ? 4 : kind === "REG" || form === "NOT" || form === "BUF" ? 2 : 3, nets: string[] = [];
   for (const name of Array.from({ length: count }, (_, k) => w[k])) { const n = net(name); if (!n) return null; nets.push(n); }
   if (kind === "REG") nets.push(GND);
+  const wide = kind === "FF" || kind === "TMR", last = wide && w[3] !== undefined && NAME.test(w[3]) && w[3] !== "assumed" && w[3] !== "max"; // that one may be left out
+  if (last) nets.push(w[3]!);
   const [a, b, c, d] = nets as [string, string, string, string];
   // an output on its own - input makes a follower, and one line to both inputs of a gate is common
-  const twice = kind === "OP" ? (a === b || b === c ? b : null) : kind === "PC" || kind === "T" ? (a === b ? a : c === d ? c : null) : nets.slice(1).includes(a) ? a : b === c ? (kind === "REG" ? b : null) : null;
+  const twice = kind === "OP" ? (a === b || b === c ? b : null) : kind === "PC" || kind === "T" ? (a === b ? a : c === d ? c : null) : (wide ? nets.slice(1, 3) : nets.slice(1)).includes(a) ? a : b === c ? (kind === "REG" ? b : null) : null;
   if (twice) return no(`two ends of ${ref} are on ${twice}`);
-  let rest = w.slice(count), value: number | null = null, max: Limits | null = {};
+  let rest = w.slice(count + Number(last)), value: number | null = null, max: Limits | null = {};
   const has = (word: string) => { const k = rest.indexOf(word); if (k >= 0) rest.splice(k, 1); return k >= 0; };
   const after = (word: string): number | null | undefined => { const k = rest.indexOf(word); return k < 0 ? undefined : parseValue(rest.splice(k, 2)[1] ?? "", "V"); };
   const cut = rest.indexOf("max");

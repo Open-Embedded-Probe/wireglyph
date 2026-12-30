@@ -1,5 +1,5 @@
 import { endsOf, GND, isBox, isLow, isTransistor, type Diagnostic, type Doc, type Element, type Pin } from "./parse.ts";
-import { arranged, endsAll, isChip, roomOf } from "./blocks.ts";
+import { arranged, endsAll, isChip, isWide, roomOf } from "./blocks.ts";
 import { showLimits, showOf, showRails, showValue } from "./value.ts";
 import { connectionsHold } from "./check.ts";
 import { wordsOf } from "./words.ts";
@@ -413,8 +413,12 @@ function placeWith(doc: Doc, diagnostics: Diagnostic[], live: boolean, cuts: Cut
         upright(x, x1, mid, s.net, top, end === GND ? mid + HALF + 15 : mid + HALF + 15);
         if (shiftOf.has(x.ref)) unmoved(x);
         if (!s.net.startsWith("_")) name({ cls: "net", x: x1 + (dir || -1) * 10, y: top + (live ? -5 : 5), text: s.net, anchor: dir > 0 ? "start" : "end" });
+      } else if (s.as === "round") { // both go down to one line under the chip
+        lead([x1, y0], [x1, low + 16], ...(dir > 0 ? [[-x1, low + 16] as [number, number]] : []));
+        const met = dir > 0 && sides.find((o) => o.k !== s.k && o.x < 0)!;
+        if (met && met.as === "name") out.dots.push({ x: -x1, y: low + 16 });
       } else if (s.as === "name") {
-        const at = below(y0 + 24, (y) => ({ cls: "net", x: x1, y: y + 19, text: s.net, anchor: "middle" }));
+        const at = below(sides.some((o) => o.as === "round") ? low + 34 : y0 + 24, (y) => ({ cls: "net", x: x1, y: y + 19, text: s.net, anchor: "middle" }));
         lead([x1, y0], [x1, at]);
         out.ports.push({ net: s.net, x: x1, y: at });
         name({ cls: "net", x: x1, y: at + 19, text: s.net, anchor: "middle" }, false, 17);

@@ -24,6 +24,7 @@ export function showOf(e: Valued, value: number): string {
   if (kind === "MOT") return `${showValue(volts!, "V")} ${own} (${showValue(amps!, "A")})`;
   if (kind === "Q") return `hFE ${own}`;
   if (kind === "NTC" || kind === "LDR") return `${showValue(Number(ohmsAt(e, value).toPrecision(3)), "Ω")} (${own})`;
+  if (kind === "TS") return `${e.chip!.form} ${showValue(warmVolts(e, value), "V")} (${own})`;
   if (kind === "PT" || kind === "PD") return `${showValue(Number(litAmps(e, value).toPrecision(3)), "A")} (${own})`;
   if (e.form === "igbt") return `Vth ${own}${volts === null ? "" : `, ${showValue(volts, "V")} (${showValue(amps!, "A")})`}`;
   if (kind === "FB") return `${own} (100 MHz)`;
@@ -33,7 +34,7 @@ export function showOf(e: Valued, value: number): string {
   }
   return e.form === "tvs" ? `Vbr ${own}` : (({ M: "Vth ", LED: "Vf ", D: "Vz ", PC: "CTR ", TH: "Igt ", REF: "Vref " } as Record<string, string>)[kind] ?? "") + own + (ohms === null ? "" : ` ${showValue(ohms, "Ω")}`) + (amps === null ? "" : ` (${showValue(amps, "A")})`) + (volts === null ? "" : ` (${showValue(volts, "V")})`);
 }
-export const UNIT: Record<string, string | undefined> = { R: "Ω", C: "F", L: "H", LED: "V", D: "V", Q: "", M: "V", LOAD: "A", VR: "%", REG: "V", PC: "%", V: "V", I: "A", NTC: "°C", LDR: "lx", F: "A", J: "V", T: "", MOT: "A", X: "Hz", TH: "A", REF: "V", PT: "lx", PD: "lx", OP: "", FB: "Ω" };
+export const UNIT: Record<string, string | undefined> = { R: "Ω", C: "F", L: "H", LED: "V", D: "V", Q: "", M: "V", LOAD: "A", VR: "%", REG: "V", PC: "%", V: "V", I: "A", NTC: "°C", LDR: "lx", F: "A", J: "V", T: "", MOT: "A", X: "Hz", TH: "A", REF: "V", PT: "lx", PD: "lx", OP: "", FB: "Ω", TS: "°C" };
 type Valued = Pick<Element, "kind" | "form" | "value" | "ohms" | "amps" | "volts" | "wave" | "turn" | "beta" | "p" | "chip">;
 /** What a slider changes of it. */
 export const showTurn = (e: Valued, value: number): string => (e.kind === "VR" || e.turn === "%" ? `${Math.round(value)} %` : e.kind === "T" ? (value < 0.99999 ? `1:${Number((1 / value).toPrecision(3))}` : `${Number(value.toPrecision(3))}:1`) : (e.wave && !e.turn ? "±" : "") + showValue(value, e.turn ?? UNIT[e.kind]!));
@@ -58,8 +59,12 @@ export const LUX = 10, GAMMA = 0.7;
 export const LIT = 100;
 export const litAmps = (e: Valued, value: number): number => (e.amps! * value) / LIT;
 
+/** Sensors that give a voltage for the temperature: that at 0 °C, and how much more for each °C. */
+export const SENSORS: Record<string, { at0: number; per: number }> = { MCP9700: { at0: 0.5, per: 0.01 }, MCP9701: { at0: 0.4, per: 0.0195 }, LM35: { at0: 0, per: 0.01 }, LM61: { at0: 0.6, per: 0.01 }, TMP36: { at0: 0.5, per: 0.01 } };
+export const warmVolts = (e: Valued, value: number): number => { const { at0, per } = SENSORS[e.chip!.form]!; return Math.max(0, Number((at0 + per * value).toPrecision(9))); };
+
 /** How the values of a slider lie side by side: `of` a value to its place, and back from there. By how many times `from` they are, as a power of ten; what goes evenly, or from nothing, as it is. */
-export const isEven = (e: Valued): boolean => e.kind === "VR" || e.kind === "NTC" || e.turn === "%" || e.turn === "s" || ((e.kind === "V" || e.kind === "I") && e.turn !== "Hz");
+export const isEven = (e: Valued): boolean => e.kind === "VR" || e.kind === "NTC" || e.kind === "TS" || e.turn === "%" || e.turn === "s" || ((e.kind === "V" || e.kind === "I") && e.turn !== "Hz");
 export const scaleOf = (e: Valued, from: number, to: number): { long: number; of: (value: number) => number; at: (place: number) => number } =>
   isEven(e) ? { long: to - from, of: (v) => v - from, at: (x) => from + x } : { long: Math.log10(to / from), of: (v) => Math.log10(v / from), at: (x) => from * 10 ** x };
 

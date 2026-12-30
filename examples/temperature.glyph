@@ -1,0 +1,24 @@
+title 温度センサーの IC で温度を読む
+power VDD 3.3
+TS1  OUT VDD  MCP9700A 25C
+part MCU  3.3V
+pin MCU.ADC  OUT  analog 12bit
+
+@show
+  slider TS1 -40C..125C
+  wave OUT
+  measure high OUT
+  note "MCP9700A は、温度を電圧に変えて出す IC です。0 ℃ で 0.5 V、そこから 1 ℃ ごとに 10 mV 増えます。25 ℃ なら 0.75 V です。"
+  note "温度は、読んだ電圧から 0.5 V を引いて 10 mV で割れば求められます。サーミスターと違って、電圧がまっすぐに変わり、組み合わせる抵抗もいりません。0 ℃ が 0 V ではないので、氷点下も読めます。"
+  note "12 bit の AD 変換を 3.3 V で使うと、1 段は 0.8 mV で、0.08 ℃ にあたります。ただし、IC 自身の誤差は 0 ℃ から 70 ℃ で最大 ±2 ℃ あります。"
+  note "LM35 は 0 ℃ で 0 V なので、そのままでは氷点下を読めず、電源も 4 V 以上が必要です。型番ごとの違いを、データシートで確かめてから使います。"
+
+@style
+  lang ja
+
+@text en
+  title Reading a temperature from a sensor IC
+  note "An MCP9700A gives a voltage for the temperature: 0.5 V at 0 °C and 10 mV more for each °C, which is 0.75 V at 25 °C."
+  note "Take 0.5 V from the voltage you read and divide by 10 mV to get the temperature. Unlike that of a thermistor, the voltage goes in a straight line, and no resistor is needed beside it. As 0 °C is not at 0 V, it can read below freezing too."
+  note "With a 12-bit converter on 3.3 V one step is 0.8 mV, or 0.08 °C. But the IC itself may be off by up to ±2 °C between 0 °C and 70 °C."
+  note "An LM35 gives 0 V at 0 °C, so it cannot read below freezing as it stands, and it needs a supply of at least 4 V. See the datasheet for how each of them differs."

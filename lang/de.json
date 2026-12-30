@@ -71,6 +71,7 @@
   "photo": "der Strom von Fototransistor und Fotodiode gilt bei {0} lx und ist proportional zum Licht",
   "tvs": "eine TVS-Diode führt bei ihrer Spannung {0}, in beiden Richtungen",
   "timer": "ein 555-Timer geht auf High, wenn TR unter ein Drittel der Versorgung fällt, und auf Low, wenn TH über zwei Drittel steigt",
+  "warmth": "{0} gibt bei 0 °C {1} und je °C {2} mehr ab und braucht selbst keinen Strom",
   "bridge": "die Ausgänge von {0} gehen über {1} an {2} oder an Masse, mit je einer Diode dorthin ({4} bei {3})",
   "sink": "die Ausgänge von {0} ziehen nur nach Masse und lassen bei 100 mA {1} übrig; die Eingänge sind ab {2} High und nehmen Strom über {3} und eine Diode mit {4} auf",
   "meter": "{0} misst die Spannung zwischen {1} und {2} in Schritten von {3} bis ±{4} und die an {2} in Schritten von {5} bis {6}",

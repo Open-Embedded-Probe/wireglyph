@@ -296,7 +296,7 @@ export function chipTangle(seed: number): string {
     if (what < 2) { const p = end([out]); text.push(`${what ? of(["OP", "CMP"]) : "OP"}10${k} ${out} ${p} ${end([p])}${of(["", " 5V", " ±12V"])}${word}`); }
     else if (what === 2) text.push(`${of(["NOT", "BUF"])}10${k} ${out} ${end([out])} 3.3V${of(["", " schmitt", " open-drain"])}${word}`);
     else if (what === 3) text.push(`${of(["NAND", "NOR", "AND", "OR", "XOR", "XNOR"])}10${k} ${out} ${end([out])} ${end([out])} 3.3V${word}`);
-    else if (what === 4) text.push(`REG10${k} ${out} ${of(["VDD", "VBUS", any([out])])} 3.3V${word}`);
+    else if (what === 4) text.push(`${k % 2 ? "REG" : "TS"}10${k} ${out} ${of(["VDD", "VBUS", any([out])])} ${k % 2 ? "3.3V" : "MCP9700"}${word}`);
     else { const a = end(), c = end(); text.push(`PC10${k} ${a} ${end([a])} ${c} ${end([c])}${word}`); }
   }
   return text.join("\n");

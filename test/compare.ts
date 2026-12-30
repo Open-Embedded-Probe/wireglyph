@@ -10,7 +10,7 @@ import "../src/languages.ts";
 import { isSink, logicOf } from "../src/logic.ts";
 import { measure, valueAt } from "../src/measure.ts";
 import { drivesAt, GND, isSteady, parse, type Doc, type Element, type Pin, type Wave } from "../src/parse.ts";
-import { cornersOf, litAmps, ohmsAt, waveAt } from "../src/value.ts";
+import { cornersOf, litAmps, ohmsAt, warmVolts, waveAt } from "../src/value.ts";
 import { changes, contacts, endOf, MODEL, pinId, simulate, vddOf, type Run } from "../src/sim.ts";
 
 const VT = 0.02585, CELSIUS = VT / 8.617333262e-5 - 273.15; // the temperature that VT is of
@@ -55,7 +55,7 @@ function netlist(doc: Doc, values: Map<string, number>, out: Set<string>, gently
     }
     lines.push(`Vi${k} a${k} ${out} 0`); // out of it
     asked.push([e.ref, `i(Vi${k})`, false]);
-    if (e.kind === "REG") { lines.push(`B${k} ${p} a${k} I=max(0,min(${v},v(${p})-${c.drop})-v(a${k}))/${MODEL.regulatorOhms}`); return; }
+    if (e.kind === "REG" || e.kind === "TS") { lines.push(`B${k} ${p} a${k} I=max(0,min(${e.kind === "TS" ? warmVolts(e, v!) : v},v(${p})-${c.drop})-v(a${k}))/${MODEL.regulatorOhms}`); return; }
     if (e.kind === "FF" || e.kind === "TMR") { // what it remembers is the voltage of a small capacitor; a flip-flop has two, one before the other
       const lo = c.low, span = (c.high ?? vdd) - lo, share = (n: string) => `(v(${n})-${lo})/${span}`, keep = (n: string, I: string) => lines.push(`C${n} ${n} 0 1e-9`, `R${n} ${n} 0 1e12`, `B${n} 0 ${n} I=${I}`), slack = end * 1e-6, to = (n: string, want: string) => `(${want}-v(${n}))*1e-9/${slack}`;
       if (e.kind === "TMR") keep(`t${k}`, `${share(p)}<1/3 ? ${to(`t${k}`, "1")} : (${share(q)}>2/3 ? ${to(`t${k}`, "0")} : (v(t${k})>0.5 ? ${to(`t${k}`, "1")} : ${to(`t${k}`, "0")}))`);

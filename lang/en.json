@@ -71,6 +71,7 @@
   "photo": "the current of a phototransistor or a photodiode is given at {0} lx and goes evenly with the light",
   "tvs": "a TVS diode carries {0} at its voltage, either way",
   "timer": "a 555 timer goes High when its trigger is under a third of its supply, and Low when its threshold is over two thirds",
+  "warmth": "{0} gives {1} at 0 °C and {2} more for each °C, and takes no current itself",
   "bridge": "the outputs of {0} go to {2} or to ground through {1}, with a diode to each ({4} at {3})",
   "sink": "the outputs of {0} only pull to ground and leave {1} at 100 mA; its inputs are High from {2} on and take a current through {3} and a diode of {4}",
   "meter": "{0} reads the voltage between {1} and {2} in steps of {3} up to ±{4}, and that of {2} in steps of {5} up to {6}",

@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="672" height="511" viewBox="0 0 672 511" role="img" lang="ja">
+<title>温度センサーの IC で温度を読む</title>
+<desc>TS1 MCP9700 750 mV (25 °C): OUT - VDD - GND; MCU.ADC (analog): OUT</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.flow,.grid,.trace,.ghost,.dig,.now{fill:none;stroke-linejoin:round}.flow{stroke-width:4.5;stroke-linecap:round;opacity:.55}.amp,.state,.lane{font-size:13px;font-weight:650}.gate.on{stroke-width:3.4}.burst{fill-opacity:.3;stroke-width:2;stroke-linejoin:round}.warn{font-weight:650}.off{opacity:.38}.gone{opacity:.22}.tick{font-size:12px}.said{paint-order:stroke;stroke-width:4;stroke-linejoin:round}.band{opacity:.13}.trace{stroke-width:2.4}.ghost{stroke-width:1.4;stroke-dasharray:5 4}.dig{stroke-width:2.2}.span{opacity:.1}.tab{opacity:.18}.named{font-size:12.5px;font-weight:650}.whole,.seen{fill-opacity:.16;stroke-width:1.2}.whole{fill:none}.now{stroke-width:1.4}.bg{fill:#ffffff}.w{stroke:#000000}.dot,.net{fill:#000000}.port{fill:#ffffff;stroke:#000000;stroke-width:1.75}.s{stroke:#000000}.si,.id{fill:#000000}.a,.env{stroke:#444444}.load{fill:#f4f4f4}.v,.n,.pin{fill:#444444}.g0{stop-color:#f4f4f4}.g1{stop-color:#444444}.flow,.now{stroke:#000000}.head,.amp,.nowdot{fill:#000000}.bad,.warn{fill:#000000}.burst{fill:#000000;stroke:#000000}.said{stroke:#ffffff}.gate,.dig{stroke:#000000}.state,.lane.g{fill:#000000}.lane.t{fill:#000000}.trace{stroke:#000000}.span,.tab,.named,.seen{fill:#000000}.seen{stroke:#000000}.whole{stroke:#cccccc}.ghost{stroke:#444444}.grid{stroke:#cccccc}.band,.tick{fill:#444444}.w{stroke-width:1.3}.s{stroke-width:2.2}.net{font-style:italic}.burst{fill-opacity:.12}.flow{stroke:#bdbdbd;stroke-width:9;opacity:1}.now{stroke-dasharray:2 3}.trace{stroke-width:2}.dig{stroke-width:1.6}</style>
+<rect class="bg" x="0" y="0" width="672" height="511"/>
+<g transform="translate(64 -82)">
+<linearGradient id="MCU-fill" gradientUnits="userSpaceOnUse" x1="580" y1="0" x2="490" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="MCU-line" gradientUnits="userSpaceOnUse" x1="580" y1="0" x2="490" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M580 110H418A8 8 0 0 0 410 118V242A8 8 0 0 0 418 250H580" fill="url(#MCU-fill)" stroke="url(#MCU-line)" stroke-width="1.5"/>
+<g id="MCU"><title>MCU</title>
+  <g id="MCU.ADC"><title>MCU.ADC</title>
+  <path class="w" d="M468 180H410"/>
+  <path class="s" d="M468 180L478 167H502V193H478Z"/>
+  <path class="a" d="M502 180H546"/>
+  <text class="n" x="488" y="184.5" text-anchor="middle">AD</text>
+</g>
+  <text x="424" y="135" text-anchor="start"><tspan class="id">MCU</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+  <text class="pin" x="420" y="171" text-anchor="start">ADC</text>
+</g>
+<g id="net-VDD"><title>VDD</title>
+  <path class="w" d="M0 180V150M0 180H150"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M180 210V224"/>
+</g>
+<g id="net-OUT"><title>OUT</title>
+  <path class="w" d="M210 180H410"/>
+</g>
+<path class="s" d="M-12 150H12"/>
+<text x="0" y="140" text-anchor="middle"><tspan class="id">VDD</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+<path class="s" d="M169 224H191M173 229H187M177 234H183"/>
+<g id="TS1"><title>TS1</title>
+  <g transform="translate(180 180)"><path class="w" d="M-30 0H-22M22 0H30M0 22V30"/><path class="s" d="M-22 -18H22V22H-22Z"/></g>
+  <text class="n" x="180" y="196" text-anchor="middle">°C</text>
+  <text x="180" y="155" text-anchor="middle"><tspan class="id">TS1</tspan><tspan class="v" dx="6">MCP9700 750 mV (25 °C)</tspan></text>
+</g>
+<text class="net" x="340.44" y="171" text-anchor="middle">OUT</text>
+<text class="amp" x="340.44" y="195" text-anchor="middle">0.75 V</text>
+<text class="state" x="510" y="171" text-anchor="start">930</text>
+</g>
+<g transform="translate(0 194)">
+<path class="grid" d="M54.0 22V184"/><text class="tick" x="54" y="200" text-anchor="middle">-40 °C</text><path class="grid" d="M126.0 22V184"/><text class="tick" x="126" y="200" text-anchor="middle">-20 °C</text><path class="grid" d="M198.0 22V184"/><text class="tick" x="198" y="200" text-anchor="middle">0 °C</text><path class="grid" d="M270.0 22V184"/><text class="tick" x="270" y="200" text-anchor="middle">20 °C</text><path class="grid" d="M342.0 22V184"/><text class="tick" x="342" y="200" text-anchor="middle">40 °C</text><path class="grid" d="M414.0 22V184"/><text class="tick" x="414" y="200" text-anchor="middle">60 °C</text><path class="grid" d="M486.0 22V184"/><text class="tick" x="486" y="200" text-anchor="middle">80 °C</text><path class="grid" d="M558.0 22V184"/><text class="tick" x="558" y="200" text-anchor="middle">100 °C</text><path class="grid" d="M630.0 22V184"/><text class="tick" x="630" y="200" text-anchor="middle">120 °C</text><text class="lane t" x="351" y="220" text-anchor="middle">TS1</text><text class="lane t" x="54" y="18">OUT–GND 間の電圧</text><path class="grid" d="M54 176H648"/><text class="tick" x="48" y="180" text-anchor="end">0 V</text><path class="grid" d="M54 36H648"/><text class="tick" x="48" y="40" text-anchor="end">3.3 V</text><path class="trace" d="M54 171.76L61.42 170.88L68.85 170.01L76.28 169.13L83.70 168.26L91.13 167.38L98.55 166.51L105.97 165.63L113.40 164.76L120.83 163.88L128.25 163.01L135.68 162.13L143.10 161.26L150.53 160.38L157.95 159.51L165.38 158.63L172.80 157.76L180.22 156.88L187.65 156.01L195.07 155.13L202.50 154.26L209.93 153.38L217.35 152.51L224.78 151.63L232.20 150.76L239.63 149.88L247.05 149.01L254.47 148.13L261.90 147.26L269.32 146.38L276.75 145.51L284.18 144.63L291.60 143.76L299.02 142.88L306.45 142.01L313.88 141.13L321.30 140.26L328.73 139.38L336.15 138.51L343.57 137.63L351.00 136.76L358.43 135.88L365.85 135.01L373.27 134.13L380.70 133.26L388.13 132.38L395.55 131.51L402.98 130.63L410.40 129.76L417.82 128.88L425.25 128.01L432.68 127.13L440.10 126.26L447.52 125.38L454.95 124.51L462.38 123.63L469.80 122.76L477.23 121.88L484.65 121.01L492.07 120.13L499.50 119.26L506.93 118.38L514.35 117.51L521.77 116.63L529.20 115.76L536.63 114.88L544.05 114.01L551.48 113.13L558.90 112.26L566.33 111.38L573.75 110.51L581.17 109.63L588.60 108.76L596.02 107.88L603.45 107.01L610.88 106.13L618.30 105.26L625.73 104.38L633.15 103.51L640.58 102.63L648 101.76"/><path class="now" d="M288 22V184"/><circle class="nowdot" cx="288" cy="144.18181818181978" r="4.5"/><text class="amp said" x="279" y="134.18181818181978" text-anchor="end">0.75 V</text>
+</g>
+<path class="grid" d="M24 428H648"/><text class="v" x="403.2" y="446">750 mV</text><text class="id" x="510.72" y="446"></text>
+<text class="n" x="24" y="446">OUT–GND 間の電圧</text>
+<text class="n" x="24" y="473">仮定: 入力に流れる電流は 0。MCU.ADC 12 bit: 0–3.3 V → 0–4095。MCP9700 は、0 ℃ で 500 mV、1 ℃ ご</text>
+<text class="n" x="24" y="492">とに 10 mV 増える電圧を出し、自身が使う電流は 0。</text>
+</svg>

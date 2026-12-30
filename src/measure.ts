@@ -1,4 +1,4 @@
-import { isPaired, isChip } from "./blocks.ts";
+import { isPaired, isChip, isThrough } from "./blocks.ts";
 import { endsOf, GND, type Doc, type Limits, type Measure, type Pin } from "./parse.ts";
 import { MODEL, pinId, type Run } from "./sim.ts";
 
@@ -93,7 +93,7 @@ export function oversOf(doc: Doc, run: Run): Over[] {
   };
   for (const e of doc.elements) {
     // of a regulator, and of the transistor of an optocoupler, from what goes in there to what comes out
-    const [a, b] = e.kind === "REG" ? [e.nets[1], e.nets[0]] : isPaired(e) ? [e.nets[0], e.nets[1]] : isChip(e) ? [e.nets[0], GND] : endsOf(e), i = run.i.get(e.form === "spdt" ? `${e.ref}/W` : e.ref);
+    const [a, b] = isThrough(e) ? [e.nets[1], e.nets[0]] : isPaired(e) ? [e.nets[0], e.nets[1]] : isChip(e) ? [e.nets[0], GND] : endsOf(e), i = run.i.get(e.form === "spdt" ? `${e.ref}/W` : e.ref);
     if (!i) continue;
     look(e.ref, "V", e.max.V, (k) => volts(a, k) - volts(b, k));
     look(e.ref, "A", e.max.A, (k) => i[k]!);

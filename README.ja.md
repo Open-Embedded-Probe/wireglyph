@@ -104,6 +104,7 @@ pin MCU.IN  BTN  input
 | `DFF1 Q D CLK NQ 3.3V` | D フリップフロップ。出力、D、クロック、逆の出力の順。クロックが Low から High に変わる瞬間の D を覚えます。逆の出力は書かなくてもかまいません |
 | `TMR1 OUT TRIG THR DIS 5V` | 555 タイマー。出力、トリガー、スレッショルド、ディスチャージの順。`TRIG` が電源の 1/3 を下回ると High、`THR` が 2/3 を超えると Low になり、Low の間は `DIS` を GND へ引きます。`DIS` は書かなくてもかまいません |
 | `REG1 OUT IN 3.3V drop 0.3V` | レギュレーター。出力、入力の順。値は、出す電圧と、入力がそれより何 V 高ければ働くか。3 本目の端子は GND につながります |
+| `TS1 OUT IN MCP9700 25C` | 温度センサーの IC。出力、電源の順。値は型番と、今の温度。温度に応じた電圧を出します。型番は `MCP9700`、`MCP9701`、`LM35`、`LM61`、`TMP36`。温度を書かなければ 25 ℃。3 本目の端子は GND につながります |
 | `PC1 A K C E 50%` | フォトカプラ。LED のアノードとカソード、トランジスターのコレクターとエミッターの順。値は CTR で、LED の電流の何 % をトランジスターが流せるか。書かなければ 100 % |
 | `T1 A B C D 10:1 1m` | トランス。1 つ目のコイルの両端、2 つ目のコイルの両端の順。`A` と `C` が同じ向きの端で、図では点が付きます。値は巻数の比と、1 つ目のコイルのインダクタンス。インダクタンスは書かなくてもかまいません |
 | `V1 A B 5V` | 電圧源。＋の側が先。回路全体の電源ではない電圧や、つまみで変えたい電圧に使います |
@@ -221,7 +222,7 @@ R6  LOAD GND  10
 
 | 書き方 | 意味 |
 |---|---|
-| `slider R1 1k..100k` | 値を変えるつまみ。`slider R1 R2 1k..100k` なら一緒に動きます。ボリュームは `slider VR1 0%..100%` のように位置を、フォトカプラは CTR を、レギュレーターは電圧を変えます。電圧源は `slider V1 0V..5V` のように電圧を、正弦波なら振れる大きさか、`slider V1 100Hz..10kHz` のように周波数を変えます。矩形波は `slider V1 10%..90%` のように高い時間の割合も変えられます。サーミスターは `slider NTC1 0C..60C` のように温度を、光センサーは `slider LDR1 1lx..1000lx` のように明るさを変えます |
+| `slider R1 1k..100k` | 値を変えるつまみ。`slider R1 R2 1k..100k` なら一緒に動きます。ボリュームは `slider VR1 0%..100%` のように位置を、フォトカプラは CTR を、レギュレーターは電圧を変えます。電圧源は `slider V1 0V..5V` のように電圧を、正弦波なら振れる大きさか、`slider V1 100Hz..10kHz` のように周波数を変えます。矩形波は `slider V1 10%..90%` のように高い時間の割合も変えられます。サーミスターと温度センサーは `slider NTC1 0C..60C` のように温度を、光センサーは `slider LDR1 1lx..1000lx` のように明るさを変えます |
 | `slider MCU.PWM 10%..90%` | `every` でくり返す端子の、オンの割合（デューティ比）を変えるつまみ |
 | `slider MCU.PWM 1m..9m` | `every` でくり返す端子の、最初にオンになる時刻を変えるつまみ。オンの長さは変わりません |
 | `toggle C1` | 部品の有無を切り替えます |
@@ -348,6 +349,7 @@ R6  LOAD GND  10
 | ボリュームの位置を読む | [pot.glyph](examples/pot.glyph) | [SVG](examples/pot.svg) |
 | 調整できる範囲を絞る | [pot-range.glyph](examples/pot-range.glyph) | [SVG](examples/pot-range.svg) |
 | サーミスターで温度を読む | [thermistor.glyph](examples/thermistor.glyph) | [SVG](examples/thermistor.svg) |
+| 温度センサーの IC で温度を読む | [temperature.glyph](examples/temperature.glyph) | [SVG](examples/temperature.svg) |
 | 暗くなると点くライト | [night-light.glyph](examples/night-light.glyph) | [SVG](examples/night-light.svg) |
 | 明るさをフォトトランジスターで読む | [phototransistor.glyph](examples/phototransistor.glyph) | [SVG](examples/phototransistor.svg) |
 | ダイオード 3 種類の順電圧 | [diodes.glyph](examples/diodes.glyph) | [SVG](examples/diodes.svg) |

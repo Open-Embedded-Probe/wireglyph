@@ -71,6 +71,7 @@
   "photo": "a corrente do fototransistor e do fotodíodo é a que dão a {0} lx e é proporcional à luz",
   "tvs": "um díodo TVS conduz {0} à sua tensão, nos dois sentidos",
   "timer": "um temporizador 555 passa a High quando TR desce abaixo de um terço da alimentação, e a Low quando TH passa de dois terços",
+  "warmth": "{0} dá {1} a 0 °C e mais {2} por cada °C, e não consome corrente",
   "bridge": "as saídas de {0} vão a {2} ou à massa através de {1}, com um diodo para cada lado ({4} a {3})",
   "sink": "as saídas de {0} só puxam para a massa e deixam {1} a 100 mA; as entradas estão em High a partir de {2} e recebem corrente através de {3} e de um diodo de {4}",
   "meter": "{0} lê a tensão entre {1} e {2} em passos de {3} até ±{4}, e a de {2} em passos de {5} até {6}",

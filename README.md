@@ -101,6 +101,7 @@ From the first line that begins with `@` on, the text is about what moves, what 
 | `DFF1 Q D CLK NQ 3.3V` | D flip-flop: output, D, clock, and the output that is the opposite. It keeps what D is at the moment its clock goes from Low to High. The opposite output may be left out |
 | `TMR1 OUT TRIG THR DIS 5V` | 555 timer: output, trigger, threshold, discharge. It goes High when `TRIG` is under a third of its supply, and Low when `THR` is over two thirds. While it is Low, `DIS` is pulled to GND. `DIS` may be left out |
 | `REG1 OUT IN 3.3V drop 0.3V` | Regulator: output, input. The values are the voltage it gives and how much higher its input has to be. Its third end is on GND |
+| `TS1 OUT IN MCP9700 25C` | Temperature sensor IC: output, supply. The values are which one it is and how warm it is; it gives a voltage for that. There are `MCP9700`, `MCP9701`, `LM35`, `LM61` and `TMP36`; 25 °C where none is written. Its third end is on GND |
 | `PC1 A K C E 50%` | Optocoupler: anode and cathode of its LED, collector and emitter of its transistor. The value is the CTR, how much of the current in the LED the transistor carries. Without it, 100 % |
 | `T1 A B C D 10:1 1m` | Transformer: both ends of its first coil, then both ends of its second. `A` and `C` are the ends that go the same way, and have a dot in the picture. The values are the ratio of turns and the inductance of the first coil, which can be left out |
 | `V1 A B 5V` | Voltage source, + first. For what is no supply of the whole circuit, or is to be changed by a slider |
@@ -218,7 +219,7 @@ A voltage is told even if it is over for an instant. A current or heat is not to
 
 | Line | Meaning |
 |---|---|
-| `slider R1 1k..100k` | A slider for a value. `slider R1 R2 1k..100k` moves both together. For a potentiometer it is the place of the wiper, as in `slider VR1 0%..100%`, for an optocoupler its CTR, for a regulator its voltage. For a voltage source it is the voltage, as in `slider V1 0V..5V`, or, for a sine wave, how far it goes or how often, as in `slider V1 100Hz..10kHz`. A square wave can also have its share of time changed, as in `slider V1 10%..90%`. A thermistor goes by its temperature, as in `slider NTC1 0C..60C`, and a light sensor by its light, as in `slider LDR1 1lx..1000lx` |
+| `slider R1 1k..100k` | A slider for a value. `slider R1 R2 1k..100k` moves both together. For a potentiometer it is the place of the wiper, as in `slider VR1 0%..100%`, for an optocoupler its CTR, for a regulator its voltage. For a voltage source it is the voltage, as in `slider V1 0V..5V`, or, for a sine wave, how far it goes or how often, as in `slider V1 100Hz..10kHz`. A square wave can also have its share of time changed, as in `slider V1 10%..90%`. A thermistor or a temperature sensor goes by its temperature, as in `slider NTC1 0C..60C`, and a light sensor by its light, as in `slider LDR1 1lx..1000lx` |
 | `slider MCU.PWM 10%..90%` | A slider for what share of the time a pin with an `every` is on (its duty cycle) |
 | `slider MCU.PWM 1m..9m` | A slider for when a pin with an `every` first goes on. How long it is on stays the same |
 | `toggle C1` | Takes a component out and puts it back |
@@ -345,6 +346,7 @@ Before a picture is given out, the connections are read back from the lines as d
 | Position of a knob | [pot.glyph](examples/pot.glyph) | [SVG](examples/pot.en.svg) |
 | Narrowing the range of a knob | [pot-range.glyph](examples/pot-range.glyph) | [SVG](examples/pot-range.en.svg) |
 | Temperature with a thermistor | [thermistor.glyph](examples/thermistor.glyph) | [SVG](examples/thermistor.en.svg) |
+| A temperature from a sensor IC | [temperature.glyph](examples/temperature.glyph) | [SVG](examples/temperature.en.svg) |
 | A light that comes on in the dark | [night-light.glyph](examples/night-light.glyph) | [SVG](examples/night-light.en.svg) |
 | Reading how bright it is with a phototransistor | [phototransistor.glyph](examples/phototransistor.glyph) | [SVG](examples/phototransistor.en.svg) |
 | The forward voltage of three kinds of diode | [diodes.glyph](examples/diodes.glyph) | [SVG](examples/diodes.en.svg) |

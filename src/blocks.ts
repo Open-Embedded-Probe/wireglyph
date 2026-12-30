@@ -11,12 +11,14 @@ export type Block = { ends: [number, number]; sides: Side[] };
 export const isChip = (e: Element): boolean => e.chip !== undefined;
 /** Each of an element's ends, as the text has it or as the layout does: which it is, and its net. */
 export const endsAll = (e: Element): [number, string][] => (e.block ? [...e.nets.map((n, i): [number, string] => [e.block!.ends[i]!, n]), ...e.block.sides.map((s): [number, string] => [s.k, s.as === "loop" ? e.nets[1] : s.as === "join" ? e.nets[0] : s.net])] : e.nets.map((n, k): [number, string] => [k, n]));
+/** Its third end is under it, on ground: a regulator or a temperature sensor. */
+export const isThrough = (e: Element): boolean => e.kind === "REG" || e.kind === "TS";
 /** It has two ends on either side: an optocoupler or a transformer. */
 export const isPaired = (e: Element): boolean => e.kind === "PC" || e.kind === "T";
 /** It is a box with ends at its four corners, or three of them: one of those that are paired, a flip-flop or a timer. */
 export const isWide = (e: Element): boolean => isPaired(e) || e.kind === "FF" || e.kind === "TMR";
 /** What a chip and its leads take, around its middle on the row. */
-export const roomOf = (e: Element): { x1: number; x2: number; y1: number; y2: number } => (isWide(e) ? { x1: -30, x2: 30, y1: -20, y2: 60 } : e.kind === "REG" ? { x1: -30, x2: 30, y1: -18, y2: 22 } : { x1: -30, x2: 30, y1: -30, y2: 30 });
+export const roomOf = (e: Element): { x1: number; x2: number; y1: number; y2: number } => (isWide(e) ? { x1: -30, x2: 30, y1: -20, y2: 60 } : isThrough(e) ? { x1: -30, x2: 30, y1: -18, y2: 22 } : { x1: -30, x2: 30, y1: -30, y2: 30 });
 
 /** The text's circuit with each chip as an element of two ends, those on its row. `written`: every end on its own net; `doc`: those that are joined to it by name alone on a line of their own, `aka`. Of those that are to stand `alone` that is each. */
 export function arranged(doc: Doc, mark: string, alone: ReadonlySet<string> = new Set()): { written: Doc; doc: Doc; aka: Map<string, string> } {
@@ -51,7 +53,7 @@ export function arranged(doc: Doc, mark: string, alone: ReadonlySet<string> = ne
     const main = mainOf(e), out = isPaired(e) ? (isSignal(e.nets[2]!) || !isSignal(e.nets[3]!) ? 2 : 3) : 0, paired = isPaired(e), box = isWide(e), nets: Element["nets"] = [e.nets[main]!, e.nets[out]!];
     const sides = e.nets.flatMap((net, k): Side[] => {
       if (k === main || k === out) return [];
-      const place = { k, net, ...(e.kind === "REG" ? { x: 0, y: 30 } : { x: box && (paired ? k > 1 : k > 2) ? 30 : -30, y: box ? 40 : 12 }) }, as = (as: Side["as"], own: Element[] = []): Side[] => { for (const x of own) used.add(x); return [{ ...place, as, own }]; };
+      const place = { k, net, ...(isThrough(e) ? { x: 0, y: 30 } : { x: box && (paired ? k > 1 : k > 2) ? 30 : -30, y: box ? 40 : 12 }) }, as = (as: Side["as"], own: Element[] = []): Side[] => { for (const x of own) used.add(x); return [{ ...place, as, own }]; };
       if (net === nets[1] && !paired && (!box || e.nets.length < 4)) return as("loop");
       if (net === nets[0] && !paired && k < 3) return as("join");
       if (!isSignal(net)) return as("tie");
@@ -68,7 +70,7 @@ export function arranged(doc: Doc, mark: string, alone: ReadonlySet<string> = ne
     return [e, { written, drawn: { ...written, nets: nets.map((n, i) => (isSignal(n) && !(i === 1 && n === nets[0]) && !(alone.has(e.ref) && (held(n) || on(n, e).length)) ? n : apart(n))) as Element["nets"], block: { ends: [main, out], sides: named(sides) } } }];
   }));
   // what holds the input of a regulator steady is on its row, where that begins at a supply
-  const inputs = new Map([...made].flatMap(([e, { drawn }]) => (e.kind === "REG" && drawn.nets[0] !== e.nets[1] ? [[e.nets[1], drawn.nets[0]]] : []) as [string, string][]).reverse());
+  const inputs = new Map([...made].flatMap(([e, { drawn }]) => (isThrough(e) && drawn.nets[0] !== e.nets[1] ? [[e.nets[1], drawn.nets[0]]] : []) as [string, string][]).reverse());
   const beside = (e: Element): Element => (e.kind === "C" && e.nets.includes(GND) ? { ...e, nets: e.nets.map((n) => inputs.get(n) ?? n) as Element["nets"] } : e);
   const as = (which: "written" | "drawn"): Element[] => doc.elements.map((e) => made.get(e)?.[which] ?? (which === "drawn" && inputs.size ? beside(e) : e)), elements = as("drawn").map((e) => (middle.has(e) ? { ...e, nets: e.nets.with(1, apart(e.nets[1])) as Element["nets"] } : e)), ports = new Map(doc.ports);
   for (const e of elements) if (!isChip(e) && e.nets[2] && aka.has(e.nets[1])) ports.set(e.nets[1], 0);

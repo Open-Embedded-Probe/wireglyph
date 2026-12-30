@@ -1342,13 +1342,13 @@ function rowsOf(doc: Doc, nets: string[], series: Element[], uppers: Upper[], hi
     ...grid.down.map((net, column): Row => { const right = pinOn(net); return { steps: [{ net }], grid: { grid, column }, ...(right && { right }) }; }).reverse(),
   );
   for (const r of unders) sorted.splice(sorted.findIndex((s) => holds(s, r.of!.left)) + 1, 0, r);
-  // tied pins come after the others of their part, those of a part on the left beside those of one on the right; one that is named before another of its part is over that, where nothing keeps rows together there
+  // tied pins come after the others of their part, those of a part on the left beside those of one on the right; one that measures and is named before the other is over that, where nothing keeps rows together there
   const after = new Map<number, { left: Pin[]; right: Pin[] }>();
   for (const part of parts) {
     const own = tied.filter((p) => p.part === part), first = sides.get(part)!;
     if (!own.length || sorted.some((r) => r.outer?.some((p) => p.part === part))) continue;
     const rest = own.filter((p) => {
-      const next = doc.pins.find((q) => q.part === part && q.line > p.line && !own.includes(q)), k = next ? sorted.findIndex((r) => r.left === next || r.right === next) : -1, r = sorted[k];
+      const next = p.reads && doc.pins.find((q) => q.part === part && q.line > p.line && !own.includes(q)), k = next ? sorted.findIndex((r) => r.left === next || r.right === next) : -1, r = sorted[k];
       if (!r || r.off || r.of || r.from || r.upper || r.grid || r.mate) return true;
       if (!after.has(k - 1)) after.set(k - 1, { left: [], right: [] });
       after.get(k - 1)![r.left === next ? "left" : "right"].push(p);

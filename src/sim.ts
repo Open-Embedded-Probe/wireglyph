@@ -1,7 +1,7 @@
 import { drivesAt, endOf, endsOf, GND, IGBT_KNEE, isSteady, isTransistor, isSwung, type Diagnostic, type Doc, type Element, type Pin } from "./parse.ts";
-import { isChip, isPaired } from "./blocks.ts";
+import { isChip, isPaired, isThrough } from "./blocks.ts";
 import { isSink, logicOf, type Level, type Logic } from "./logic.ts";
-import { cornersOf, litAmps, ohmsAt, scaleOf, showValue, waveAt, waveOf } from "./value.ts";
+import { cornersOf, litAmps, ohmsAt, scaleOf, showValue, warmVolts, waveAt, waveOf } from "./value.ts";
 import { valueAt } from "./measure.ts";
 export { endOf, isSteady };
 
@@ -225,7 +225,7 @@ export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map
     return one((form.endsWith("AND") ? x <= y : x >= y) ? a : b, 1);
   };
   // a regulator lets through what its output needs, as long as its input is so much over it
-  const regulators = doc.elements.filter((e) => e.kind === "REG" && !isGone(e)).map((e) => ({ e, out: node(e.nets[0]), from: node(e.nets[1]), volts: values.get(e.ref) ?? e.value!, drop: e.chip!.drop }));
+  const regulators = doc.elements.filter((e) => isThrough(e) && !isGone(e)).map((e) => ({ e, out: node(e.nets[0]), from: node(e.nets[1]), volts: e.kind === "TS" ? warmVolts(e, values.get(e.ref) ?? e.value!) : values.get(e.ref) ?? e.value!, drop: e.chip!.drop }));
   type Regulator = (typeof regulators)[number];
   const stateOf = (q: Regulator, v: (k: number) => number): number => { const most = Math.min(q.volts, v(q.from) - q.drop); return v(q.out) >= most ? 0 : v(q.from) - q.drop < q.volts ? 1 : 2; };
   // an optocoupler: the diode of its LED, and a transistor that carries so much of the current there
@@ -598,7 +598,7 @@ export function floating(doc: Doc, on: ReadonlySet<Element> = new Set()): string
     for (const e of doc.elements.flatMap((e) => (e.kind === "T" ? [e, { ...e, nets: [e.nets[2]!, e.nets[3]!] as Element["nets"] }] : [e]))) {
       if (e.kind === "C" || e.kind === "SW" || e.kind === "I" || e.kind === "OP" || e.kind === "GATE" || e.kind === "FF" || e.kind === "TMR" || (isTransistor(e) && !on.has(e))) continue;
       if (e.form === "spdt") { if (endsOf(e).every((n) => held.has(n)) && !held.has(e.nets[1])) { held.add(e.nets[1]); more = true; } continue; } // it is always at one of them, or on its way
-      const own = e.kind === "VR" ? e.nets : e.kind === "REG" || isPaired(e) ? [e.nets[0], e.nets[1]] : endsOf(e);
+      const own = e.kind === "VR" ? e.nets : isThrough(e) || isPaired(e) ? [e.nets[0], e.nets[1]] : endsOf(e);
       if (own.some((n) => held.has(n)) && !own.every((n) => held.has(n))) { for (const n of own) held.add(n); more = true; }
     }
   }

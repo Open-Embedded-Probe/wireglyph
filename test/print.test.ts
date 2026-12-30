@@ -38,7 +38,7 @@ test("on paper everything is grey, and words are dark", () => {
 
 test("arrows lie over the lines of the currents", () => {
   for (const { f, text } of moving) {
-    if (f === "uart.glyph") continue; // a current only for some ns after each edge
+    if (f === "uart.glyph" || f === "temperature.glyph") continue; // a current only for some ns after each edge, or none at all
     // the button starts open, and the changeover switch on its way, with no current anywhere: at another moment
     const svg = still(text.replace("at 4.8m", "at 7.5m").replace("at 9.3m", "at 9.1m"), { theme: "print" }).svg!;
     assert.ok(svg.includes('class="head"') && svg.lastIndexOf('class="flow"') < svg.indexOf('class="head"'), f);

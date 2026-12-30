@@ -1,11 +1,11 @@
 import type { Block } from "./blocks.ts";
 import { THEMES, type Theme } from "./theme.ts";
 import { isSink, logicOf, meterOf, TYPES } from "./logic.ts";
-import { LIT, LUX, parseValue, UNIT } from "./value.ts";
+import { LIT, LUX, parseValue, UNIT, SENSORS } from "./value.ts";
 import { langOf, LANGS, placesIn, WORDS, type Key, type Lang, type Words as Fixed } from "./words.ts";
 
 /** LOAD: something that takes a current, whatever is in it. OP, GATE, REG and PC are chips: OP an op-amp, a comparator or an amplifier of so many times, GATE a logic gate, REG a regulator, PC an optocoupler. V a source of voltage and I one of current, NTC a thermistor, LDR a resistor that goes by the light on it, F a fuse, J a JFET. T, a transformer, is drawn as a chip too. FF a D flip-flop and TMR a 555 timer are chips as well. FB a ferrite bead, PT a phototransistor and PD a photodiode, whose current goes by the light on them. TH a thyristor or a triac, REF what holds the voltage of its middle end by the current it takes, such as a TL431: both are drawn as transistors are. */
-export type Kind = "R" | "C" | "L" | "D" | "LED" | "SW" | "Q" | "M" | "LOAD" | "VR" | "OP" | "GATE" | "REG" | "PC" | "V" | "I" | "NTC" | "LDR" | "F" | "J" | "T" | "MOT" | "X" | "TH" | "REF" | "PT" | "PD" | "FF" | "TMR" | "FB";
+export type Kind = "R" | "C" | "L" | "D" | "LED" | "SW" | "Q" | "M" | "LOAD" | "VR" | "OP" | "GATE" | "REG" | "PC" | "V" | "I" | "NTC" | "LDR" | "F" | "J" | "T" | "MOT" | "X" | "TH" | "REF" | "PT" | "PD" | "FF" | "TMR" | "FB" | "TS";
 /** What a chip is beside its nets. Those are, of an op-amp or a comparator: output, + input, - input; of a gate: output, inputs; of a regulator: output, input, ground; of an optocoupler: anode, cathode, collector, emitter; of a flip-flop: output, data, clock, and the output the other way up; of a timer: output, trigger, threshold, and what discharges; of a transformer: the ends of one coil, then those of the other, the first of each going the same way.
  *  `form`: what its name begins with, such as NAND. `high`, `low`: what its output goes between, its supply where that is null. `top`: the most its output comes to, where that is less. `drop`: by how much the input of a regulator has to be over its output. `coil`: the inductance of the first coil of a transformer. */
 export type Chip = { form: string; high: number | null; low: number; top: number | null; drop: number; openDrain: boolean; schmitt: boolean; coil?: number };
@@ -72,7 +72,7 @@ export type Doc = {
 };
 
 export const GND = "GND";
-const PREFIX = { LOAD: "LOAD", LAMP: "LOAD", BZ: "LOAD", MOT: "MOT", SCR: "TH", TRIAC: "TH", REF: "REF", SPK: "R", X: "X", LED: "LED", SW: "SW", SPDT: "VR", VR: "VR", R: "R", C: "C", L: "L", D: "D", Q: "Q", M: "M", IGBT: "M", OP: "OP", CMP: "OP", AMP: "OP", NOT: "GATE", BUF: "GATE", AND: "GATE", OR: "GATE", NAND: "GATE", NOR: "GATE", XOR: "GATE", XNOR: "GATE", REG: "REG", PC: "PC", DFF: "FF", TMR: "TMR", V: "V", BAT: "V", I: "I", NTC: "NTC", LDR: "LDR", PT: "PT", PD: "PD", TVS: "D", FB: "FB", F: "F", J: "J", T: "T" } as const satisfies Record<string, Kind>;
+const PREFIX = { LOAD: "LOAD", LAMP: "LOAD", BZ: "LOAD", MOT: "MOT", SCR: "TH", TRIAC: "TH", REF: "REF", SPK: "R", X: "X", LED: "LED", SW: "SW", SPDT: "VR", VR: "VR", R: "R", C: "C", L: "L", D: "D", Q: "Q", M: "M", IGBT: "M", OP: "OP", CMP: "OP", AMP: "OP", NOT: "GATE", BUF: "GATE", AND: "GATE", OR: "GATE", NAND: "GATE", NOR: "GATE", XOR: "GATE", XNOR: "GATE", REG: "REG", TS: "TS", PC: "PC", DFF: "FF", TMR: "TMR", V: "V", BAT: "V", I: "I", NTC: "NTC", LDR: "LDR", PT: "PT", PD: "PD", TVS: "D", FB: "FB", F: "F", J: "J", T: "T" } as const satisfies Record<string, Kind>;
 const LOOKS = { LAMP: "lamp", BZ: "buzzer", SPK: "speaker", SCR: "scr", TRIAC: "triac", TVS: "tvs", IGBT: "igbt" } as const;
 const PINS: PinKind[] = ["open-drain", "output", "input", "analog", "power"];
 /** What an IGBT has across it before it carries anything, in V. */
@@ -239,7 +239,7 @@ export function parse(source: string, lang?: Lang): Doc {
       const form = /^([A-Z]+)\d/.exec(head)?.[1] ?? "", kind: Kind | undefined = Object.hasOwn(PREFIX, form) ? PREFIX[form as keyof typeof PREFIX] : undefined;
       if (!kind) return error(`${head || "this"} is no part: names begin with ${Object.keys(PREFIX).join(", ")} and a number, or the line with title, power, part, pin or port`);
       if (names.has(head)) return error(`${head} is already on line ${names.get(head)}`);
-      if (kind === "OP" || kind === "GATE" || kind === "REG" || kind === "PC" || kind === "T" || kind === "FF" || kind === "TMR") {
+      if (kind === "OP" || kind === "GATE" || kind === "REG" || kind === "PC" || kind === "T" || kind === "FF" || kind === "TMR" || kind === "TS") {
         const chip = readChip(head, kind, form, w.slice(1), net, notes[0] ?? "", line, error);
         if (chip) { names.set(head, line); doc.elements.push(chip); }
         return;
@@ -505,7 +505,7 @@ function readShow(doc: Doc, line: number, w: string[], notes: string[], say: Say
       return;
     }
     const unit = of.some((e) => e?.turn) ? undefined : unitOf(refs[0]!), r = unit !== undefined && refs.every((n) => unitOf(n) === unit) && range(w.at(-1)!, unit);
-    if (r && (kind === "VR" ? r[1] <= 100 : kind === "NTC" ? r[0] > -273 : kind === "V" || kind === "I" || r[0] > 0)) { show.sliders.push({ refs, from: r[0], to: r[1], line }); return; }
+    if (r && (kind === "VR" ? r[1] <= 100 : kind === "NTC" || kind === "TS" ? r[0] > -273 : kind === "V" || kind === "I" || r[0] > 0)) { show.sliders.push({ refs, from: r[0], to: r[1], line }); return; }
   }
   if (w[0] === "toggle" && w.length === 2) { show.toggles.push({ ref: w[1]!, line }); return; }
   if (w[0] === "measure") {
@@ -534,14 +534,14 @@ const isGated = (kind: Kind): boolean => kind === "Q" || kind === "M" || kind ==
 /** An op-amp, a gate, a regulator, an optocoupler or a transformer: its nets, then its values and words. */
 function readChip(ref: string, kind: Kind, form: string, w: string[], net: (name: string | undefined) => string | null, note: string, line: number, error: (message: string) => void): Element | null {
   const no = (message: string) => { error(message); return null; };
-  const count = kind === "OP" ? 3 : kind === "PC" || kind === "T" ? 4 : kind === "REG" || form === "NOT" || form === "BUF" ? 2 : 3, nets: string[] = [];
+  const count = kind === "OP" ? 3 : kind === "PC" || kind === "T" ? 4 : kind === "REG" || kind === "TS" || form === "NOT" || form === "BUF" ? 2 : 3, nets: string[] = [];
   for (const name of Array.from({ length: count }, (_, k) => w[k])) { const n = net(name); if (!n) return null; nets.push(n); }
-  if (kind === "REG") nets.push(GND);
+  if (kind === "REG" || kind === "TS") nets.push(GND);
   const wide = kind === "FF" || kind === "TMR", last = wide && w[3] !== undefined && NAME.test(w[3]) && w[3] !== "assumed" && w[3] !== "max"; // that one may be left out
   if (last) nets.push(w[3]!);
   const [a, b, c, d] = nets as [string, string, string, string];
   // an output on its own - input makes a follower, and one line to both inputs of a gate is common
-  const twice = kind === "OP" ? (a === b || b === c ? b : null) : kind === "PC" || kind === "T" ? (a === b ? a : c === d ? c : null) : (wide ? nets.slice(1, 3) : nets.slice(1)).includes(a) ? a : b === c ? (kind === "REG" ? b : null) : null;
+  const twice = kind === "OP" ? (a === b || b === c ? b : null) : kind === "PC" || kind === "T" ? (a === b ? a : c === d ? c : null) : (wide ? nets.slice(1, 3) : nets.slice(1)).includes(a) ? a : b === c ? (kind === "REG" || kind === "TS" ? b : null) : null;
   if (twice) return no(`two ends of ${ref} are on ${twice}`);
   let rest = w.slice(count + Number(last)), value: number | null = null, max: Limits | null = {};
   const has = (word: string) => { const k = rest.indexOf(word); if (k >= 0) rest.splice(k, 1); return k >= 0; };
@@ -559,6 +559,11 @@ function readChip(ref: string, kind: Kind, form: string, w: string[], net: (name
     if (!one || !two || coil === null || coil === 0 || rest.length) return no(`${ref} needs how many turns one coil has for those of the other, and may have the inductance of the first, such as 10:1 1m`);
     value = one / two;
     if (coil) chip.coil = coil;
+  } else if (kind === "TS") {
+    // the letters for its case, or for how exact it is, make no difference
+    const at = rest.findIndex((t) => parseValue(t, "°C") !== null), warm = at < 0 ? 25 : parseValue(rest.splice(at, 1)[0]!, "°C")!, name = Object.keys(SENSORS).find((n) => rest[0]?.startsWith(n));
+    if (!name || rest.length !== 1 || warm <= -273) return no(`${ref} needs which sensor it is, one of ${Object.keys(SENSORS).join(", ")}, and may say how warm it is, such as MCP9700 25C`);
+    chip.form = name; chip.drop = 0.1; value = warm;
   } else if (kind === "REG" || kind === "PC") {
     value = rest.length === 1 ? parseValue(rest.pop()!, kind === "REG" ? "V" : "%") : kind === "PC" && !rest.length ? 100 : null;
     if (!value || rest.length) return no(kind === "REG" ? `${ref} needs the voltage it gives, such as 3.3V, and may say by how much its input has to be over that, such as drop 0.3V` : `${ref} may say how much of the current through its LED its transistor carries, such as 100%`);

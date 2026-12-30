@@ -1,4 +1,4 @@
-import { isChip, isWide } from "./blocks.ts";
+import { isChip, isWide, isThrough } from "./blocks.ts";
 import { isBox, isTransistor, GND, type Doc } from "./parse.ts";
 import type { Box, Label, Layout, Placed } from "./layout.ts";
 import { styles, type Theme } from "./theme.ts";
@@ -101,7 +101,7 @@ function chip(e: Placed["el"], of: Symbols): string[] {
   const two = path("w", "M-30 0V-12H-20M-20 12H-30"), sign = (y: number, plus: boolean) => `M-16 ${y}H-8${plus ? `M-12 ${y - 4}V${y + 4}` : ""}`;
   const mark = (x: number) => [...(openDrain ? [path("s", `M${x} -5L${x + 5} 0L${x} 5L${x - 5} 0ZM${x - 5} 8H${x + 5}`)] : []), ...(schmitt ? [path("s", form === "NOT" || form === "BUF" ? "M-13 5H-4V-5M-8 5V-5H1" : "M-13 6H-4V-4M-8 6V-4H1")] : [])];
   if (e.kind === "OP") return [two, path("w", "M24 0H30"), path("s", `M-20 -28V28L24 0Z${sign(-12, main === 1)}${sign(12, main !== 1)}`), ...mark(4)];
-  if (e.kind === "REG") return [path("w", "M-30 0H-22M22 0H30M0 22V30"), path("s", "M-22 -18H22V22H-22Z")];
+  if (isThrough(e)) return [path("w", "M-30 0H-22M22 0H30M0 22V30"), path("s", "M-22 -18H22V22H-22Z")];
   if (e.kind === "FF" || e.kind === "TMR") { // its clock is where the wedge is
     const y = main === 2 ? 0 : 40;
     return [path("w", `M-30 0H-27M-30 40H-27M27 0H30${e.block!.sides.length > 1 ? "M27 40H30" : ""}`), path("s", `M-27 -20H27V60H-27Z${e.kind === "FF" ? `M-27 ${y - 6}L-17 ${y}L-27 ${y + 6}` : ""}`), ...(e.kind === "FF" && e.block!.sides.length > 1 ? [path("a", "M12.5 32.5H21.5")] : [])]; // the line over a Q is drawn: few fonts have it
@@ -123,7 +123,7 @@ function chip(e: Placed["el"], of: Symbols): string[] {
 /** What is written in a chip: it is not turned over with it. */
 const inChip = (e: Placed["el"], of: Symbols): [number, number, string][] => {
   const { form, schmitt } = e.chip!;
-  if (e.kind === "REG") return [[0, 16, "REG"]];
+  if (isThrough(e)) return [[0, 16, e.kind === "REG" ? "REG" : "°C"]];
   if (e.kind === "FF" || e.kind === "TMR") {
     const { ends, sides } = e.block!, all = sides.length > 1, main = ends[0] === 1 ? 4.5 : 44.5, other = 49 - main;
     return e.kind === "FF" ? [[-17, main, "D"], [17, 4.5, "Q"], ...(all ? [[17, 44.5, "Q"] as [number, number, string]] : [])] : [[-16, main, "TR"], [-16, other, "TH"], [12, 4.5, "OUT"], ...(all ? [[14, 44.5, "DIS"] as [number, number, string]] : [])];

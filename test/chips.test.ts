@@ -7,6 +7,7 @@ import { momentOf } from "../src/moving.ts";
 import { GND, parse } from "../src/parse.ts";
 import { render } from "../src/render.ts";
 import { MODEL, simulate, type Run } from "../src/sim.ts";
+import { showOf } from "../src/value.ts";
 import "../src/languages.ts";
 import { clash } from "./clash.ts";
 import { chips, chipTangle } from "./random.ts";
@@ -130,4 +131,15 @@ test("circuits with chips are worked out, what flows into a net flows out of it,
     for (const t of [0, 2e-3, 6e-3]) assert.doesNotMatch(Object.values(momentOf(doc, l, r, t)).flatMap((x) => (Array.isArray(x) ? x : [])).join(""), /NaN|undefined/, text);
     for (const symbols of ["iec", "ansi"] as const) assert.doesNotMatch(render(doc, layout(doc).layout!, { symbols }), /NaN|undefined/, text);
   }
+});
+
+test("a temperature sensor gives a voltage for how warm it is", () => {
+  const out = (which: string, load = "") => { const doc = parse(`power VDD 5\nTS1 O VDD ${which}\n${load}pin MCU.ADC O analog 3.3V`); assert.deepEqual(doc.diagnostics, [], which); return simulate(doc).v.get("O")![0]!; };
+  near(out("MCP9700"), 0.75); near(out("MCP9700A 0C"), 0.5); near(out("MCP9700 -40C"), 0.1); near(out("MCP9701 25C"), 0.8875); near(out("LM35DZ 25C"), 0.25); near(out("LM61 -10C"), 0.5); near(out("TMP36 25C"), 0.75);
+  assert.ok(Math.abs(out("LM35 -10C")) < 1e-6); // no lower than ground
+  assert.match(errors("TS1 O VDD 25C")[0]!, /TS1 needs which sensor it is, one of MCP9700/);
+  assert.match(errors("TS1 O VDD MCP9999")[0]!, /TS1 needs which sensor/);
+  const doc = parse("power VDD 5\nTS1 O VDD MCP9700\npin MCU.ADC O analog 3.3V\n@show\nslider TS1 -40C..125C");
+  assert.deepEqual([doc.diagnostics, doc.show.sliders[0]!.from], [[], -40]);
+  assert.equal(showOf(doc.elements[0]!, 100), "MCP9700 1.5 V (100 °C)");
 });

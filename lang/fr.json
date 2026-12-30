@@ -73,6 +73,7 @@
   "timer": "un temporisateur 555 passe à High quand TR descend sous un tiers de son alimentation, et à Low quand TH dépasse les deux tiers",
   "flipflop": "une bascule D reprend D au moment où son horloge passe de Low à High, et est à Low au début",
   "bead": "la résistance d’une perle de ferrite est celle à 100 MHz ; en courant continu elle est presque nulle",
+  "igbt": "la tension restant sur un IGBT vaut pour {0} V sur sa grille ; il ne conduit pas en sens inverse et supporte {1} V",
   "turns": "tourne à {0} %",
   "motor": "un moteur produit une tension en tournant, 100 % est sa vitesse à vide, et sa charge le ralentit d’autant",
   "crystal": "un quartz est seulement dessiné : son oscillation n’est pas calculée",

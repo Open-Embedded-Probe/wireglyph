@@ -184,7 +184,7 @@
 <text class="state" x="794" y="144" text-anchor="end">オフ</text>
 <text class="state" x="416" y="344" text-anchor="start">オフ</text>
 <text class="state" x="794" y="344" text-anchor="end">オン</text>
-<text class="amp" x="610" y="286" text-anchor="middle">1192.0 mA</text>
+<text class="amp" x="610" y="286" text-anchor="middle">1.19 A</text>
 <text class="amp" x="45" y="195" text-anchor="middle">3.27 V</text>
 <text class="amp" x="325" y="125" text-anchor="middle">0.05 V</text>
 <text class="amp" x="200" y="195" text-anchor="middle">0.72 V</text>

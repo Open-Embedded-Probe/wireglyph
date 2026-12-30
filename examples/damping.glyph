@@ -1,0 +1,40 @@
+title 速い信号の揺れを抵抗で抑える
+R1     CLK  A     100   "ダンピング抵抗"
+L1     A    SCK   100n  "10 cm の配線"
+C1     SCK  GND   20p   assumed "配線と入力の容量"
+part MCU    3.3V
+part FLASH  3.3V
+pin MCU.CLK    CLK  output 20
+pin FLASH.CLK  SCK  input
+
+@drive
+  time 200n
+  MCU.CLK on 20n..100n
+
+@show
+  slider R1 1..470
+  slider L1 10n..300n
+  slider C1 5p..50p
+  wave CLK SCK
+  zoom 15n..60n "立ち上がり"
+  at 24n
+  measure high SCK max 3.6
+  measure rise SCK
+  note "長い配線は、小さなコイルとしても働きます。信号が急に変わると、配線の L1 と、受け側の容量 C1 の間で電流が行き来し、電圧が 3.3 V を通りすぎて揺れます。"
+  note "R1 を小さくすると、揺れが大きくなります。FLASH の入力は 3.6 V までなので、それを超えると壊れることがあります。下へ揺れて High と Low の境目を横切ると、クロックを余分に数えます。"
+  note "R1 を 100 Ω ほどにすると、揺れはほぼなくなります。33 Ω でも、行きすぎは半分ほどに減ります。大きくしすぎると、今度は立ち上がりが遅くなります。R1 は、信号を出す側の端子のすぐ近くに置きます。"
+  note "配線を短くするのがいちばん効きます。L1 を小さくすると、揺れは細かく、小さくなります。実際の出力は変わるのに数 ns かかるので、揺れはここより少し小さくなります。"
+
+@style
+  lang ja
+
+@text en
+  title Calming the ringing of a fast signal with a resistor
+  R1 "damping resistor"
+  L1 "10 cm of wire"
+  C1 "wire and input"
+  zoom "rising edge"
+  note "A long wire is a small coil as well. When the signal changes fast, a current goes to and fro between the L1 of the wire and the C1 of what is at its end, and the voltage shoots past 3.3 V and rings."
+  note "The smaller R1, the more it rings. The input of FLASH stands 3.6 V, and more can break it. Where the voltage swings back across the border between High and Low, a clock is counted once too often."
+  note "With about 100 Ω for R1 the ringing is as good as gone, and 33 Ω already take away about half of what shoots past. With much more, the signal comes up slowly instead. R1 belongs close to the pin that sends the signal."
+  note "A short wire helps most: with a smaller L1 the ringing is quicker and smaller. A real output takes a few ns to change, so it rings a little less than here."

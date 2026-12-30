@@ -70,7 +70,8 @@ function symbol(e: Placed["el"], of: Symbols, m: Moment, lies: boolean): string[
     case "L": if (e.form === "relay" && of === "iec") return [path(lead, "M0 -30V-9M0 9V30"), path(s, "M-15 -9H15V9H-15Z")]; // the coil of a relay
       return [path(lead, "M0 -30V-24M0 24V30"), path(s, "M0 -24a8 8 0 0 1 0 16a8 8 0 0 1 0 16a8 8 0 0 1 0 16")];
     case "Q": return [...round(-8, 21), path("w", "M-30 0H-12"), path(s + off, "M-12 -14V14M-12 -7L0 -18V-30M-12 7L0 18V30"), `<path class="${si}${off}" d="${e.p ? "M-9.6 9.2L-6.2 18L-.5 11.8Z" : "M-.5 17.5L-9.1 15L-3.7 9.2Z"}"/>`];
-    case "M": return [...(lies ? round(3, 27) : round(-8, 21)), path("w", "M-30 0H-17"), path(s + off, "M-17 -13V13M-11 -17V-7M-11 -4V4M-11 7V17M-11 -12H0V-30M-11 12H0V30M0 12V0H-11"), `<path class="${si}${off}" d="${e.p ? "M-1 0L-8 -4V4Z" : "M-10.5 0L-3.5 -4V4Z"}"/>`,
+    case "M": if (e.form === "igbt") return [...round(-8, 21), path("w", "M-30 0H-17"), path(s + off, "M-17 -11V11M-12 -14V14M-12 -7L0 -18V-30M-12 7L0 18V30"), `<path class="${si}${off}" d="M-.5 17.5L-9.1 15L-3.7 9.2Z"/>`];
+      return [...(lies ? round(3, 27) : round(-8, 21)), path("w", "M-30 0H-17"), path(s + off, "M-17 -13V13M-11 -17V-7M-11 -4V4M-11 7V17M-11 -12H0V-30M-11 12H0V30M0 12V0H-11"), `<path class="${si}${off}" d="${e.p ? "M-1 0L-8 -4V4Z" : "M-10.5 0L-3.5 -4V4Z"}"/>`,
       // where it lies in a row, a current can go either way: one of them is through the diode in it
       ...(lies ? [path("a", `M0 -20H17V20H0${e.p ? "M10 6H24M10 -6H24L17 6Z" : "M10 -6H24M10 6H24L17 -6Z"}`), `<circle class="dot" cy="-20" r="2.6"/><circle class="dot" cy="20" r="2.6"/>`] : [])];
     case "J": return [...(lies ? round(3, 27) : round(-8, 21)), path("w", "M-30 0H-11"), path(s + off, "M-11 -13V13M-11 -9H0V-30M-11 9H0V30"), `<path class="${si}${off}" d="${e.p ? "M-20 0l8 -4v8Z" : "M-12 0l-8 -4v8Z"}"/>`];

@@ -94,6 +94,7 @@ pin MCU.IN  BTN  input
 | `Q1 C B E 100` | トランジスター。コレクター、ベース、エミッターの順。値は hFE。PNP は `pnp` を付けます |
 | `M1 D G S 1.5V 50m` | MOSFET。ドレイン、ゲート、ソースの順。値はしきい値とオンの時の抵抗。P チャネルは `pmos` を付けます。2 本の線の間にも、ゲートを電源につないで置けます。P チャネルと N チャネルのドレインをつなぐと、上下に重ねて描きます |
 | `J1 D G S -2V 5mA` | 接合型の FET（JFET）。ドレイン、ゲート、ソースの順。値は、電流が止まるゲートの電圧と、ゲートとソースが同じ電圧の時の電流。P チャネルは `pjf` を付けます |
+| `IGBT1 C G E 5V 1.7V 20A` | IGBT。コレクター、ゲート、エミッターの順。値は、流れ始めるゲートの電圧と、その電流を流している時に残る電圧（ゲート 15 V の時）。書かないとこの値です |
 | `SCR1 A G K 5mA 10mA` | サイリスター。アノード、ゲート、カソードの順。値は、オンにするゲートの電流と、オンのままでいるのに要る電流。書かないとこの値です。`TRIAC1 T2 G T1 5mA` はトライアックで、どちら向きの電流も流します |
 | `REF1 K R A 2.5V` | TL431 のような基準電圧 IC。カソード、基準の端子、アノードの順。値は基準の端子が保つ電圧。`REF1 K A` のように 2 つだけ書くと、基準の端子をカソードにつないだ使い方になります |
 | `OP1 OUT IN+ IN- 5V` | オペアンプ。出力、入力 2 つの順。値は電源の電圧で、0 V からその電圧までです。マイナスの電源もあれば `±12V` や `-5V 5V` と書きます。書かなければ、最初に書いた電源です。回路にマイナスの電源もあれば、そこから振れます。出力が電源の電圧まで上がらないものは `out 3.5V` を付けます。`OP1 OUT IN OUT` のように出力を `IN-` につなぐと、ボルテージフォロワーです |
@@ -243,6 +244,7 @@ pin MCU.IN  BTN  input
 - ツェナーダイオードの電圧は、逆向きに 5 mA 流した時の値です。電流が 10 分の 1 になると、約 0.2 V 下がります。TVS ダイオードも同じです。
 - 入力は、その線の High の電圧の 70 % で High、30 % で Low と読みます。その間では前の読みを保ちます。High の電圧は、端子に書いた電圧、プルアップの先の電源、出力の電圧の順で決まり、どれもなければ最初に書いた電源です。
 - トランジスター、MOSFET、JFET は、40 V を超えると耐えられずに電流を流します。
+- IGBT は、オンの間も約 0.8 V が残り、電流が増えるとその分だけ上がります。逆向きには流れず、600 V まで耐えます。ゲートの容量と、切る時に少し遅れて止まる電流は扱いません。
 - サイリスターとトライアックは、オンの間も両端に約 0.9 V が残ります。600 V まで耐えます。急な電圧の変化で勝手にオンになることと、電流を止めた直後の回復の遅れは扱いません。
 - 基準電圧 IC の両端は、約 1.9 V より低くなりません。働くために要る最小の電流（TL431 なら約 1 mA）は扱わないので、抵抗は余裕を見て決めてください。
 - オペアンプは、入力の差を最大 10 万倍にします。周波数が高いほど倍率は下がり、1 MHz で 1 倍になります。出力の抵抗は 10 Ω で、`out` を書かなければ電源の電圧いっぱいまで動きます。入力に電流は流れません。入力のずれ（オフセット）と、出力電流の限界は扱いません。倍率の決まった増幅器（`AMP1`）は、1 MHz までついていき、入力の電圧が電源より高くても働きます。
@@ -319,6 +321,7 @@ pin MCU.IN  BTN  input
 | USB から書き込みモードで起動させる | [auto-reset.glyph](examples/auto-reset.glyph) | [SVG](examples/auto-reset.svg) |
 | SPI | [spi.glyph](examples/spi.glyph) | [SVG](examples/spi.svg) |
 | SPI に部品を 2 つ | [spi-two.glyph](examples/spi-two.glyph) | [SVG](examples/spi-two.svg) |
+| 速い信号の揺れを抵抗で抑える | [damping.glyph](examples/damping.glyph) | [SVG](examples/damping.svg) |
 | 3.3 V と 5 V の I2C をつなぐ | [i2c-shift.glyph](examples/i2c-shift.glyph) | [SVG](examples/i2c-shift.svg) |
 | 5 V の信号を 3.3 V で受ける | [level-down.glyph](examples/level-down.glyph) | [SVG](examples/level-down.svg) |
 | 端子を高い電圧から守る | [zener.glyph](examples/zener.glyph) | [SVG](examples/zener.svg) |
@@ -331,6 +334,7 @@ pin MCU.IN  BTN  input
 | リレー | [relay.glyph](examples/relay.glyph) | [SVG](examples/relay.svg) |
 | 押した後も動き続けるリレー | [relay-hold.glyph](examples/relay-hold.glyph) | [SVG](examples/relay-hold.svg) |
 | 交流のランプの明るさを変える | [triac.glyph](examples/triac.glyph) | [SVG](examples/triac.svg) |
+| 高い電圧のヒーターを IGBT で入り切りする | [igbt.glyph](examples/igbt.glyph) | [SVG](examples/igbt.svg) |
 | モーターが回り始める時の電流 | [motor-start.glyph](examples/motor-start.glyph) | [SVG](examples/motor-start.svg) |
 | モーター | [motor.glyph](examples/motor.glyph) | [SVG](examples/motor.svg) |
 | スピーカーを鳴らす | [speaker.glyph](examples/speaker.glyph) | [SVG](examples/speaker.svg) |

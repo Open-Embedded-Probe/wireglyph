@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="782" height="770" viewBox="0 0 782 770" role="img" lang="en">
+<title>Switching a heater on a high voltage with an IGBT</title>
+<desc>V1 15 V output of a gate driver: DRV - GND; R1 10 Ω: DRV - G; R2 10 kΩ: G - GND; IGBT1 Vth 5 V, 1.7 V (20 A): C - G - GND; LOAD1 10 A (140 V) heater: VBUS - C</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.flow,.grid,.trace,.ghost,.dig,.now{fill:none;stroke-linejoin:round}.flow{stroke-width:4.5;stroke-linecap:round;opacity:.55}.amp,.state,.lane{font-size:13px;font-weight:650}.gate.on{stroke-width:3.4}.burst{fill-opacity:.3;stroke-width:2;stroke-linejoin:round}.warn{font-weight:650}.off{opacity:.38}.gone{opacity:.22}.tick{font-size:12px}.said{paint-order:stroke;stroke-width:4;stroke-linejoin:round}.band{opacity:.13}.trace{stroke-width:2.4}.ghost{stroke-width:1.4;stroke-dasharray:5 4}.dig{stroke-width:2.2}.span{opacity:.1}.tab{opacity:.18}.named{font-size:12.5px;font-weight:650}.whole,.seen{fill-opacity:.16;stroke-width:1.2}.whole{fill:none}.now{stroke-width:1.4}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env{stroke:#6a7280}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}.flow,.now{stroke:#b45309}.head,.amp,.nowdot{fill:#b45309}.bad,.warn{fill:#c81e1e}.burst{fill:#c81e1e;stroke:#c81e1e}.said{stroke:#fbfbfc}.gate,.dig{stroke:#4f46e5}.state,.lane.g{fill:#4f46e5}.lane.t{fill:#0f766e}.trace{stroke:#0f766e}.span,.tab,.named,.seen{fill:#0f766e}.seen{stroke:#0f766e}.whole{stroke:#dce0e6}.ghost{stroke:#6a7280}.grid{stroke:#dce0e6}.band,.tick{fill:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env{stroke:#93a0b3}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}.flow,.now{stroke:#fbbf24}.head,.amp,.nowdot{fill:#fbbf24}.bad,.warn{fill:#f87171}.burst{fill:#f87171;stroke:#f87171}.said{stroke:#12161f}.gate,.dig{stroke:#a5b4fc}.state,.lane.g{fill:#a5b4fc}.lane.t{fill:#5eead4}.trace{stroke:#5eead4}.span,.tab,.named,.seen{fill:#5eead4}.seen{stroke:#5eead4}.whole{stroke:#2c3442}.ghost{stroke:#93a0b3}.grid{stroke:#2c3442}.band,.tick{fill:#93a0b3}}</style>
+<rect class="bg" x="0" y="0" width="782" height="770"/>
+<g transform="translate(107 70)">
+<path class="flow" d="M200 180H260"/>
+<path class="flow" d="M0 180V270"/>
+<path class="flow" d="M470 110V162L458 173V187L470 198V270"/>
+<path class="flow" d="M470 -20V110"/>
+<path class="flow" d="M360 180V270"/>
+<path class="flow" d="M0 180H200"/>
+<path class="flow" d="M260 180H360"/>
+<path class="head" d="M266 173L266 187L277 180Z"/>
+<path class="head" d="M-7 262L7 262L0 251Z"/>
+<path class="head" d="M477 254L463 254L470 265Z"/>
+<path class="head" d="M477 -6L463 -6L470 5Z"/>
+<path class="head" d="M367 254L353 254L360 265Z"/>
+<g id="net-DRV"><title>DRV</title>
+  <path class="w" d="M0 180H200"/>
+  <path class="w" d="M0 180V195"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M470 210V270"/>
+  <path class="w" d="M0 255V270"/>
+  <path class="w" d="M360 255V270"/>
+</g>
+<g id="net-C"><title>C</title>
+  <path class="w" d="M470 110V150"/>
+  <path class="w" d="M470 75V110"/>
+</g>
+<g id="net-VBUS"><title>VBUS</title>
+  <path class="w" d="M470 -20V15"/>
+</g>
+<g id="net-G"><title>G</title>
+  <path class="w" d="M260 180H440"/>
+  <path class="w" d="M360 180V195"/>
+</g>
+<path class="s" d="M-11 270H11M-7 275H7M-3 280H3"/>
+<path class="s" d="M459 270H481M463 275H477M467 280H473"/>
+<path class="s" d="M458 -20H482"/>
+<text x="470" y="-30" text-anchor="middle"><tspan class="id">VBUS</tspan><tspan class="v" dx="6">140 V</tspan></text>
+<path class="s" d="M349 270H371M353 275H367M357 280H363"/>
+<g id="R1"><title>R1</title>
+  <g transform="translate(230 180) rotate(-90)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text x="230" y="160" text-anchor="middle"><tspan class="id">R1</tspan><tspan class="v" dx="6">10 Ω</tspan></text>
+</g>
+<g id="V1"><title>V1</title>
+  <g transform="translate(0 225)"><path class="w" d="M0 -30V30"/><circle class="s" cy="0" r="13"/><path class="s" d="M5 -21H12M8.5 -24.5V-17.5"/></g>
+  <text class="id" x="20" y="221" text-anchor="start">V1</text>
+  <text class="v" x="20" y="240" text-anchor="start">15 V</text>
+  <text class="n" x="20" y="259" text-anchor="start">output of a gate driver</text>
+</g>
+<g id="IGBT1"><title>IGBT1</title>
+  <g transform="translate(470 180)"><path class="w" d="M-30 0H-17"/><path class="s" d="M-17 -11V11M-12 -14V14M-12 -7L0 -18V-30M-12 7L0 18V30"/><path class="si" d="M-.5 17.5L-9.1 15L-3.7 9.2Z"/></g>
+  <text class="id" x="486" y="176" text-anchor="start">IGBT1</text>
+  <text class="v" x="486" y="195" text-anchor="start">Vth 5 V, 1.7 V (20 A)</text>
+</g>
+<g id="LOAD1"><title>LOAD1</title>
+  <g transform="translate(470 45)"><path class="w" d="M0 -30V-16M0 16V30"/><path class="s load" d="M-25 -16H25V16H-25Z"/></g>
+  <text class="n" x="470" y="49.5" text-anchor="middle">load</text>
+  <text class="id" x="502" y="31" text-anchor="start">LOAD1</text>
+  <text class="v" x="502" y="50" text-anchor="start">10 A (140 V)</text>
+  <text class="n" x="502" y="69" text-anchor="start">heater</text>
+</g>
+<g id="R2"><title>R2</title>
+  <g transform="translate(360 225)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="380" y="221" text-anchor="start">R2</text>
+  <text class="v" x="380" y="240" text-anchor="start">10 kΩ</text>
+</g>
+<circle class="dot" cx="360" cy="180" r="3.6"/>
+<text class="net" x="100" y="171" text-anchor="middle">DRV</text>
+<text class="net" x="482" y="126" text-anchor="start">C</text>
+<text class="net" x="310" y="171" text-anchor="middle">G</text>
+<text class="amp" x="230" y="210" text-anchor="middle">1.50 mA</text>
+<text class="amp" x="-18" y="230" text-anchor="end">1.50 mA</text>
+<text class="state" x="486" y="214" text-anchor="start">on</text>
+<text class="amp" x="440" y="50" text-anchor="end">9.91 A</text>
+<text class="amp" x="342" y="230" text-anchor="end">1.50 mA</text>
+<text class="amp" x="100" y="195" text-anchor="middle">15.00 V</text>
+<text class="amp" x="482" y="143" text-anchor="start">1.24 V</text>
+<text class="amp" x="310" y="195" text-anchor="middle">14.98 V</text>
+</g>
+<g transform="translate(0 376)">
+<path class="grid" d="M54.0 22V288"/><text class="tick" x="54" y="304" text-anchor="middle">0 V</text><path class="grid" d="M132.2 22V288"/><text class="tick" x="132.22222222222223" y="304" text-anchor="middle">2 V</text><path class="grid" d="M210.4 22V288"/><text class="tick" x="210.44444444444446" y="304" text-anchor="middle">4 V</text><path class="grid" d="M288.7 22V288"/><text class="tick" x="288.66666666666663" y="304" text-anchor="middle">6 V</text><path class="grid" d="M366.9 22V288"/><text class="tick" x="366.8888888888889" y="304" text-anchor="middle">8 V</text><path class="grid" d="M445.1 22V288"/><text class="tick" x="445.1111111111111" y="304" text-anchor="middle">10 V</text><path class="grid" d="M523.3 22V288"/><text class="tick" x="523.3333333333333" y="304" text-anchor="middle">12 V</text><path class="grid" d="M601.6 22V288"/><text class="tick" x="601.5555555555555" y="304" text-anchor="middle">14 V</text><path class="grid" d="M679.8 22V288"/><text class="tick" x="679.7777777777778" y="304" text-anchor="middle">16 V</text><path class="grid" d="M758.0 22V288"/><text class="tick" x="770" y="304" text-anchor="end">18 V</text><text class="lane t" x="406" y="324" text-anchor="middle">V1 output of a gate driver</text><text class="lane t" x="54" y="18">C to GND, voltage</text><path class="grid" d="M54 136H758"/><text class="tick" x="48" y="140" text-anchor="end">0 V</text><path class="grid" d="M54 36H758"/><text class="tick" x="48" y="40" text-anchor="end">140 V</text><path class="trace" d="M54 36.00L62.80 36.00L71.60 36.00L80.40 36.00L89.20 36.00L98.00 36.00L106.80 36.00L115.60 36.00L124.40 36.00L133.20 36.00L142.00 36.00L150.80 36.00L159.60 36.00L168.40 36.00L177.20 36.00L186.00 36.00L194.80 36.00L203.60 36.00L212.40 36.00L221.20 36.00L230.00 36.00L238.80 36.00L247.60 36.00L256.40 36.34L265.20 37.81L274.00 40.46L282.80 44.29L291.60 49.29L300.40 55.47L309.20 62.83L318.00 71.36L326.80 81.06L335.60 91.94L344.40 104.00L353.20 117.23L362.00 131.64L370.80 133.98L379.60 134.20L388.40 134.34L397.20 134.45L406.00 134.53L414.80 134.60L423.60 134.65L432.40 134.70L441.20 134.74L450.00 134.78L458.80 134.81L467.60 134.84L476.40 134.87L485.20 134.89L494.00 134.91L502.80 134.93L511.60 134.95L520.40 134.97L529.20 134.98L538.00 135.00L546.80 135.01L555.60 135.02L564.40 135.04L573.20 135.05L582.00 135.06L590.80 135.07L599.60 135.08L608.40 135.09L617.20 135.10L626.00 135.10L634.80 135.11L643.60 135.12L652.40 135.13L661.20 135.13L670.00 135.14L678.80 135.15L687.60 135.15L696.40 135.16L705.20 135.16L714.00 135.17L722.80 135.17L731.60 135.18L740.40 135.18L749.20 135.19L758 135.19"/><text class="lane t" x="54" y="162">LOAD1, current</text><path class="grid" d="M54 280H758"/><text class="tick" x="48" y="284" text-anchor="end">0</text><path class="grid" d="M54 180H758"/><text class="tick" x="48" y="184" text-anchor="end">9.92 A</text><path class="trace" d="M54 280.00L62.80 280.00L71.60 280.00L80.40 280.00L89.20 280.00L98.00 280.00L106.80 280.00L115.60 280.00L124.40 280.00L133.20 280.00L142.00 280.00L150.80 280.00L159.60 280.00L168.40 280.00L177.20 280.00L186.00 280.00L194.80 280.00L203.60 280.00L212.40 280.00L221.20 280.00L230.00 280.00L238.80 280.00L247.60 280.00L256.40 279.66L265.20 278.17L274.00 275.50L282.80 271.64L291.60 266.60L300.40 260.37L309.20 252.95L318.00 244.35L326.80 234.57L335.60 223.60L344.40 211.44L353.20 198.10L362.00 183.58L370.80 181.22L379.60 181.00L388.40 180.85L397.20 180.75L406.00 180.67L414.80 180.60L423.60 180.54L432.40 180.50L441.20 180.45L450.00 180.42L458.80 180.38L467.60 180.35L476.40 180.33L485.20 180.30L494.00 180.28L502.80 180.26L511.60 180.24L520.40 180.23L529.20 180.21L538.00 180.19L546.80 180.18L555.60 180.17L564.40 180.16L573.20 180.14L582.00 180.13L590.80 180.12L599.60 180.11L608.40 180.10L617.20 180.10L626.00 180.09L634.80 180.08L643.60 180.07L652.40 180.07L661.20 180.06L670.00 180.05L678.80 180.05L687.60 180.04L696.40 180.03L705.20 180.03L714.00 180.02L722.80 180.02L731.60 180.01L740.40 180.01L749.20 180.00L758 180.00"/><path class="now" d="M640.67 22V288"/><circle class="nowdot" cx="640.67" cy="135.1170180214479" r="4.5"/><text class="amp said" x="649.67" y="125.1170180214479" text-anchor="start">1.24 V</text><circle class="nowdot" cx="640.67" cy="180.07457257232062" r="4.5"/><text class="amp said" x="649.67" y="200.07457257232062" text-anchor="start">9.91 A</text>
+</g>
+<text class="n" x="24" y="732">Assumed: a load is a resistance that takes its current at its voltage; what is left across an IGBT is with</text>
+<text class="n" x="24" y="751">its gate at 15 V; it carries nothing backwards and stands 600 V.</text>
+</svg>

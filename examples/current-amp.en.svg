@@ -60,8 +60,8 @@
 <circle class="dot" cx="0" cy="180" r="3.6"/>
 <text class="net" x="89.56" y="171" text-anchor="middle">LOW</text>
 <text class="net" x="350.44" y="171" text-anchor="middle">OUT</text>
-<text class="amp" x="-18" y="120" text-anchor="end">1996.7 mA</text>
-<text class="amp" x="-30" y="230" text-anchor="end">1996.7 mA</text>
+<text class="amp" x="-18" y="120" text-anchor="end">2.00 A</text>
+<text class="amp" x="-30" y="230" text-anchor="end">2.00 A</text>
 <text class="amp" x="89.56" y="195" text-anchor="middle">11.98 V</text>
 <text class="amp" x="350.44" y="195" text-anchor="middle">1.00 V</text>
 <text class="state" x="520" y="171" text-anchor="start">1239</text>

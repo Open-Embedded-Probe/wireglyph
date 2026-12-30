@@ -121,6 +121,11 @@ function netlist(doc: Doc, values: Map<string, number>, out: Set<string>, gently
       }
       case "REF": lines.push(`B${k} ${a} ${s ?? q} I=${MODEL.refGain}*0.001*ln(1+exp(min((v(${s ? q : a},${s ?? q})-${v ?? MODEL.refVolts})/0.001,500)))*(v(${a},${s ?? q})>${MODEL.refLeast} ? 1-exp(-(v(${a},${s ?? q})-${MODEL.refLeast})/0.05) : 0)`, `D${k} ${s ?? q} ${a} DB`); break;
       case "M":
+        if (e.form === "igbt") { // its channel behind a junction, as one formula
+          const m = MODEL.igbt, vt = v ?? m.opens, u = (e.volts ?? m.left) - 0.8, kp = (e.amps ?? m.amps) / u / Math.max(1, m.gate - vt - u / 2), soft = (x: string, by: number) => `(${x} > ${by * 100} ? ${x} : ${by}*ln(1+exp(min((${x})/${by},100))))`; // its exp() goes on as a straight line from 228
+          const over = soft(`v(${q},${s})-${vt}`, 0.04), at = soft(`v(${a},${s})-0.8`, 0.03);
+          lines.push(`B${k} ${a} ${s} I=${kp}*(${at} < ${over} ? (${over}-${at}/2)*${at} : ${over}*${over}/2)`); break;
+        }
         lines.push(`M${k} ${a} ${q} ${s} ${s} MM${k} W=100u L=100u`, e.p ? `D${k} ${a} ${s} DB` : `D${k} ${s} ${a} DB`);
         models.push(`.model MM${k} ${e.p ? "PMOS" : "NMOS"}(LEVEL=1 VTO=${sign * (v ?? MODEL.threshold)} KP=${1 / (e.ohms || MODEL.channelOhms) / MODEL.overdrive} GAMMA=0 LAMBDA=0 IS=1e-30)`);
         gives();

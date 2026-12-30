@@ -1,5 +1,5 @@
 // Chips in a row: a line comes in on the left and goes on from the right, and their other ends are seen to here, before the rows are made.
-import { endsOf, GND, isTransistor, type Doc, type Element } from "./parse.ts";
+import { endsOf, GND, isChannel, isTransistor, type Doc, type Element } from "./parse.ts";
 
 /** An end of a chip that is not on its row. `k`: which of the element's nets it is; where its lead ends, from the middle of the chip; and what becomes of it there:
  *  `loop`: round to the net that goes on from the chip, `join`: up to the one that comes in, `tie`: to a supply or to ground, `leg`: to an element that goes from there to one,
@@ -23,7 +23,7 @@ export function arranged(doc: Doc, mark: string, alone: ReadonlySet<string> = ne
   const aka = new Map<string, string>(), chips = doc.elements.filter(isChip);
   const isSignal = (n: string) => n !== GND && !doc.power.has(n);
   // a base, a gate or a wiper that is on a supply, or on one of the other two ends, has a line of its own too; but for a MOSFET that lies between two lines
-  const middle = new Set(doc.elements.filter((e) => (isTransistor(e) || e.kind === "VR") && ((!isSignal(e.nets[1]) && !((e.kind === "M" || e.kind === "J") && endsOf(e).every(isSignal) && doc.power.has(e.nets[1]))) || endsOf(e).includes(e.nets[1]))));
+  const middle = new Set(doc.elements.filter((e) => (isTransistor(e) || e.kind === "VR") && ((!isSignal(e.nets[1]) && !(isChannel(e) && endsOf(e).every(isSignal) && doc.power.has(e.nets[1]))) || endsOf(e).includes(e.nets[1]))));
   if (!chips.length && !middle.size) return { written: doc, doc, aka };
   const used = new Set<Element>();
   const plain = (e: Element) => !isChip(e) && !isTransistor(e) && e.kind !== "VR";

@@ -332,3 +332,15 @@ test("a ferrite bead has its value at 100 MHz, and lets a steady current through
   near(v(run("power VDD 3.3\nFB1 VDD A 600\nR1 A GND 1k"), "A"), 3.3, 0.001);
   assert.deepEqual(parse("FB1 A B 600").elements.map((e) => showOf(e, e.value!)), ["600 Ω (100 MHz)"]);
 });
+
+test("an IGBT keeps its voltage at a current, carries nothing backwards, and needs enough at its gate", () => {
+  const at = (amps: number) => v(run(`power VBUS 140\nV1 G GND 15V\nR1 VBUS C ${(140 - 1.7) / amps}\nIGBT1 C G GND 5V 1.7V 20A`), "C");
+  near(at(20), 1.7, 0.001);
+  assert.ok(at(1) > 0.8 && at(1) < 0.95);
+  const load = (gate: number, volts: number) => run(`V2 VBUS GND ${volts}V\nV1 G GND ${gate}V\nR1 VBUS C 14\nIGBT1 C G GND`);
+  assert.ok(i(load(3.3, 140), "IGBT1") < 1e-6);
+  near(i(load(7, 140), "IGBT1"), ((20 / 0.9 / 9.55) * 2 ** 2) / 2, 0.01); // held back by its gate
+  assert.ok(Math.abs(i(run("V2 GND VBUS 100V\nV1 G GND 15V\nR1 VBUS C 14\nIGBT1 C G GND"), "IGBT1")) < 1e-6);
+  assert.deepEqual(parse("IGBT1 C G E 5V 1.7V 20A\nIGBT2 C G E 4V\nIGBT3 C G E").elements.map((e) => (e.value === null ? "" : showOf(e, e.value))), ["Vth 5 V, 1.7 V (20 A)", "Vth 4 V", ""]);
+  for (const line of ["IGBT1 C G", "IGBT1 C G E pmos", "IGBT1 C G E 5V 20A", "IGBT1 C G E 5V 0.5V 20A", "IGBT1 C G E 5V 1.7V", "IGBT1 C G E 5V 1.7V 20A 3"]) assert.equal(errors(line).filter((e) => e.includes("error")).length, 1, line);
+});

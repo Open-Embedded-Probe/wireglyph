@@ -73,6 +73,7 @@
   "timer": "a 555 timer goes High when its trigger is under a third of its supply, and Low when its threshold is over two thirds",
   "flipflop": "a D flip-flop takes over what D is at the moment its clock goes from Low to High, and is Low at first",
   "bead": "a ferrite bead has the resistance given at 100 MHz, and next to none for a steady current",
+  "igbt": "what is left across an IGBT is with its gate at {0} V; it carries nothing backwards and stands {1} V",
   "turns": "speed {0} %",
   "motor": "a motor makes a voltage as it turns, 100 % is its speed with nothing to move, and its load slows it evenly",
   "crystal": "a crystal is only drawn: how it swings is not worked out",

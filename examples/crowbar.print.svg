@@ -78,8 +78,8 @@
 <text class="net" x="775" y="101" text-anchor="middle">G</text>
 <text class="net" x="40" y="171" text-anchor="middle">G</text>
 <text class="state" x="126" y="214" text-anchor="start">オン</text>
-<text class="amp bad" x="272" y="205" text-anchor="end">5131.4 mA</text>
-<text class="amp" x="272" y="295" text-anchor="end">5131.4 mA</text>
+<text class="amp bad" x="272" y="205" text-anchor="end">5.13 A</text>
+<text class="amp" x="272" y="295" text-anchor="end">5.13 A</text>
 <text class="amp" x="480" y="205" text-anchor="end">23.1 mA</text>
 <text class="amp" x="690" y="140" text-anchor="middle">ほぼ 0 mA</text>
 <text class="amp" x="-18" y="230" text-anchor="end">ほぼ 0 mA</text>

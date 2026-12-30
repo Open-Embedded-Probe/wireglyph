@@ -25,6 +25,7 @@ export function showOf(e: Valued, value: number): string {
   if (kind === "Q") return `hFE ${own}`;
   if (kind === "NTC" || kind === "LDR") return `${showValue(Number(ohmsAt(e, value).toPrecision(3)), "Ω")} (${own})`;
   if (kind === "PT" || kind === "PD") return `${showValue(Number(litAmps(e, value).toPrecision(3)), "A")} (${own})`;
+  if (e.form === "igbt") return `Vth ${own}${volts === null ? "" : `, ${showValue(volts, "V")} (${showValue(amps!, "A")})`}`;
   if (kind === "FB") return `${own} (100 MHz)`;
   if (kind === "OP") return `×${own}${e.chip!.high === null ? "" : ` (${showRails(e.chip!.low, e.chip!.high)})`}`;
   if (e.wave) { const w = waveAt(e, value), unit = UNIT[kind]!; const share = w.duty === undefined || (w.duty === 0.5 && !e.turn) ? "" : ` ${Math.round(w.duty * 100)} %`;

@@ -1,0 +1,30 @@
+title 高い電圧のヒーターを IGBT で入り切りする
+power VBUS 140
+V1     DRV GND  15V   "ゲートドライバーの出力"
+R1     DRV G    10
+R2     G   GND  10k
+IGBT1  C   G    GND   5V 1.7V 20A
+LOAD1  VBUS C   10A 140V  "ヒーター"
+
+@show
+  slider V1 0V..18V
+  slider LOAD1 1A..30A
+  wave C LOAD1
+  note "IGBT は、MOSFET のようにゲートの電圧で動かし、トランジスターのように電流を流す部品です。数百 V で何 A も流す所、たとえば IH 調理器やエアコン、大きなモーターに使います。"
+  note "オンの間に残る電圧は 1〜2 V で、電流が増えてもあまり変わりません。電圧の低い回路では、もっと小さくできる MOSFET の方が向いています。"
+  note "ゲートには 15 V ほど要ります。V1 をマイコンの 3.3 V に下げると、オンになりません。8 V あたりでは電流は流れますが、残る電圧が大きくなり、LOAD1 を増やすと急に熱くなります。間にゲートドライバーを入れて、15 V を作ります。"
+  note "R2 は、ゲートドライバーがつながっていない時に、ゲートを 0 V に保ちます。"
+  note "140 V は、コンセントの 100 V を整流した電圧です。触ると命に関わります。実物では、マイコンの側をフォトカプラなどで切り離します。"
+
+@style
+  lang ja
+
+@text en
+  title Switching a heater on a high voltage with an IGBT
+  V1 "output of a gate driver"
+  LOAD1 "heater"
+  note "An IGBT is moved by the voltage of its gate, as a MOSFET is, and carries its current as a bipolar transistor does. It is found where several amperes are switched at hundreds of volts: induction cookers, air conditioners, large motors."
+  note "What is left across it while it is on is 1 to 2 V, and hardly goes up with the current. On a low voltage a MOSFET, which can leave much less, does better."
+  note "Its gate needs about 15 V. With V1 down at the 3.3 V of an MCU it does not turn on. At about 8 V it carries the current, but more is left across it, and with a larger LOAD1 it soon gets hot. A gate driver in between makes the 15 V."
+  note "R2 keeps the gate at 0 V while no gate driver is connected."
+  note "140 V is what the 100 V of a Japanese wall socket come to once rectified. Touching it can kill. In a real circuit an optocoupler or the like keeps the MCU apart from it."

@@ -1,11 +1,11 @@
-import { drivesAt, endOf, endsOf, GND, isSteady, isTransistor, isSwung, type Diagnostic, type Doc, type Element, type Pin } from "./parse.ts";
+import { drivesAt, endOf, endsOf, GND, IGBT_KNEE, isSteady, isTransistor, isSwung, type Diagnostic, type Doc, type Element, type Pin } from "./parse.ts";
 import { isChip, isPaired } from "./blocks.ts";
 import { cornersOf, litAmps, ohmsAt, scaleOf, showValue, waveAt, waveOf } from "./value.ts";
 import { valueAt } from "./measure.ts";
 export { endOf, isSteady };
 
 /** What the parts are taken to be. The page says these to the reader. */
-export const MODEL = { pinOhms: 50, switchOhms: 1, /** How long the current in the winding of a motor takes to come up. */ motorLag: 2e-4, /** What there is of a crystal that is only drawn. */ crystalFarads: 5e-12, /** At what share of the current that moves it a relay lets go, and of the voltage an analog switch does. */ release: 0.3, lets: 0.9, /** How soon a phototransistor carries all it can as the voltage across it goes up, and what leaks in a photodiode. */ litVolts: 0.05, /** Of what discharges in a timer. */ emptyOhms: 10, /** At what share of its supply the clock of a flip-flop is High, and Low again. */ clock: [0.4, 0.5], litLeak: 1e-11, /** Of a thyristor or a triac: the current of its gate that turns it on, the one it needs to stay on, the voltage left across it, its resistance, and what it can stand. */ fires: 5e-3, stays: 10e-3, leftVolts: 0.9, leftOhms: 0.05, most: 600, /** Of a shunt reference: its voltage, the least that is left across it, and how many amperes it takes for each volt over. */ refVolts: 2.5, refLeast: 1.9, refGain: 2, volts: 3.3, ledVolts: 2, ledAmps: 0.02, gain: 100, breaks: 40, threshold: 1.5, channelOhms: 0.1, overdrive: 2, low: 0.3, high: 0.7, zenerAmps: 5e-3,
+export const MODEL = { pinOhms: 50, switchOhms: 1, /** How long the current in the winding of a motor takes to come up. */ motorLag: 2e-4, /** What there is of a crystal that is only drawn. */ crystalFarads: 5e-12, /** At what share of the current that moves it a relay lets go, and of the voltage an analog switch does. */ release: 0.3, lets: 0.9, /** How soon a phototransistor carries all it can as the voltage across it goes up, and what leaks in a photodiode. */ litVolts: 0.05, /** Of what discharges in a timer. */ emptyOhms: 10, /** At what share of its supply the clock of a flip-flop is High, and Low again. */ clock: [0.4, 0.5], litLeak: 1e-11, /** Of a thyristor or a triac: the current of its gate that turns it on, the one it needs to stay on, the voltage left across it, its resistance, and what it can stand. */ fires: 5e-3, stays: 10e-3, leftVolts: 0.9, leftOhms: 0.05, most: 600, /** Of a shunt reference: its voltage, the least that is left across it, and how many amperes it takes for each volt over. */ refVolts: 2.5, refLeast: 1.9, refGain: 2, volts: 3.3, ledVolts: 2, ledAmps: 0.02, gain: 100, breaks: 40, /** Of an IGBT: the voltage of its gate at which it begins, what is left across it and at what current with that of its gate, and what it can stand. */ igbt: { opens: 5, left: 1.7, amps: 20, gate: 15, breaks: 600 }, threshold: 1.5, channelOhms: 0.1, overdrive: 2, low: 0.3, high: 0.7, zenerAmps: 5e-3,
   /** Of an op-amp: how many times it amplifies, up to what frequency it does so once, and the resistance of its output. */
   gainOp: 1e5, bandOp: 1e6, outOhms: 10, /** Of the output of a comparator that only pulls down. */ pullOhms: 50, /** Between what shares of its supply the input of a gate with hysteresis changes. */ schmitt: [0.35, 0.6], /** Of the LED in an optocoupler. */ couplerVolts: 1.2, regulatorOhms: 0.05,
   /** Of a source of voltage that does not say. */ sourceOhms: 0.01, /** The most a source of current gives. */ sourceVolts: 60, /** What a fuse takes at the current it is made for. */ fuseVolts: 0.1, /** Of a Schottky diode. */ /** Of a JFET that does not say: the voltage of its gate at which it stops, and what it carries with none. */ pinch: 2, pinchAmps: 5e-3, /** Of the first coil of a transformer that does not say, and what is lost in the second. */ coil: 10, coilOhms: 0.01, schottkyAmps: 2e-7, schottkyN: 1.04 };
@@ -29,7 +29,9 @@ export type Run = {
 };
 
 /** How far the gate of a MOSFET or a JFET has to be over its source for it to begin to conduct. */
-export const opensAt = (e: Element, value: number | null): number => (e.kind === "J" ? -(value ?? MODEL.pinch) : value ?? MODEL.threshold);
+export const opensAt = (e: Element, value: number | null): number => (e.kind === "J" ? -(value ?? MODEL.pinch) : e.form === "igbt" ? value ?? MODEL.igbt.opens : value ?? MODEL.threshold);
+/** What a transistor can stand from end to end. */
+export const breaksAt = (e: Element): number => (e.form === "igbt" ? MODEL.igbt.breaks : MODEL.breaks);
 export const vddOf = (doc: Doc): number => [...doc.power.values()].find((v) => v > 0) ?? doc.pins.find((p) => p.volts !== null)?.volts ?? (Math.max(0, ...doc.elements.map((e) => (e.kind !== "V" ? 0 : e.wave ? Math.abs(e.wave.middle) + e.wave.top : e.value!))) || MODEL.volts);
 /** What a net is High at: the supply of a pin that reads it, that at the other end of its pull-up, or the High of its output; else the first supply. */
 export function highOf(doc: Doc, net: string): number {
@@ -173,16 +175,25 @@ export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map
     if (e.kind === "J") { // what its gate has to its channel is a diode
       const vp = values.get(e.ref) ?? e.value ?? MODEL.pinch;
       branches.push({ id: `${e.ref}/gs`, ...way(g, s), is: 1e-14, nvt: VT }, { id: `${e.ref}/gd`, ...way(g, d), is: 1e-14, nvt: VT }, { id: `${e.ref}/ds`, ...way(d, s), is: 0.01 / Math.exp(MODEL.breaks / 0.1), nvt: 0.1 });
-      return { ref: e.ref, d, g, s, first, sign: e.p ? -1 : 1, shunt: false, vt: -vp, k: (2 * (e.amps ?? MODEL.pinchAmps)) / vp ** 2, gate: true };
+      return { ref: e.ref, d, g, s, first, sign: e.p ? -1 : 1, shunt: false, vt: -vp, k: (2 * (e.amps ?? MODEL.pinchAmps)) / vp ** 2, gate: true, knee: 0 };
+    }
+    if (e.form === "igbt") { // nothing goes through it backwards
+      const vt = opensAt(e, values.get(e.ref) ?? e.value), u = (e.volts ?? MODEL.igbt.left) - IGBT_KNEE, hard = 2;
+      branches.push({ id: `${e.ref}/sd`, a: s, b: d, g: () => 0 }, { id: `${e.ref}/ds`, a: d, b: s, is: 0.01 / Math.exp(MODEL.igbt.breaks / hard), nvt: hard });
+      return { ref: e.ref, d, g, s, first, sign: 1, shunt: false, vt, k: (e.amps ?? MODEL.igbt.amps) / u / Math.max(1, MODEL.igbt.gate - vt - u / 2), gate: false, knee: IGBT_KNEE };
     }
     branches.push({ id: `${e.ref}/sd`, ...way(s, d), is: 1e-12, nvt: VT }, { id: `${e.ref}/ds`, ...way(d, s), is: 0.01 / Math.exp(MODEL.breaks / 0.1), nvt: 0.1 });
-    return { ref: e.ref, d, g, s, first, sign: e.p ? -1 : 1, shunt: e.kind === "REF", vt: values.get(e.ref) ?? e.value ?? (e.kind === "REF" ? MODEL.refVolts : MODEL.threshold), k: 1 / (e.ohms || MODEL.channelOhms) / MODEL.overdrive, gate: false };
+    return { ref: e.ref, d, g, s, first, sign: e.p ? -1 : 1, shunt: e.kind === "REF", vt: values.get(e.ref) ?? e.value ?? (e.kind === "REF" ? MODEL.refVolts : MODEL.threshold), k: 1 / (e.ohms || MODEL.channelOhms) / MODEL.overdrive, gate: false, knee: 0 };
   });
   /** The current through a channel for the voltages of its gate and drain over its source, and how it goes with each. */
   const channel = (q: (typeof mosfets)[number], vgs: number, vds: number): [i: number, gm: number, gds: number] => {
     if (q.shunt) { // as much as holds its middle end at its voltage, for as long as there is enough across it
       const soft = 1e-3, x = (vgs - q.vt) / soft, i = MODEL.refGain * soft * (x > 40 ? x : Math.log1p(Math.exp(x))), left = vds - MODEL.refLeast, more = Math.exp(-left / 0.05);
       return left <= 0 ? [0, 0, 0] : [i * (1 - more), (MODEL.refGain * (1 - more)) / (1 + Math.exp(-x)), (i * more) / 0.05];
+    }
+    if (q.knee) { // a junction in the way: what is over it is all its channel has
+      const soft = 0.03, x = (vds - q.knee) / soft, [i, gm, gds] = channel({ ...q, knee: 0 }, vgs, x > 40 ? x * soft : soft * Math.log1p(Math.exp(x)));
+      return [i, gm, gds / (1 + Math.exp(-x))];
     }
     if (vds < 0) { const [i, gm, gds] = channel(q, vgs - vds, -vds); return [-i, -gm, gm + gds]; }
     const soft = 0.04, x = (vgs - q.vt) / soft, over = x > 40 ? x * soft : soft * Math.log1p(Math.exp(x)), slope = 1 / (1 + Math.exp(-x));

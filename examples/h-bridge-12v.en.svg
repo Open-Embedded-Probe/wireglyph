@@ -184,7 +184,7 @@
 <text class="state" x="834" y="144" text-anchor="end">off</text>
 <text class="state" x="426" y="344" text-anchor="start">off</text>
 <text class="state" x="834" y="344" text-anchor="end">on</text>
-<text class="amp" x="630" y="286" text-anchor="middle">1192.0 mA</text>
+<text class="amp" x="630" y="286" text-anchor="middle">1.19 A</text>
 <text class="amp" x="45" y="195" text-anchor="middle">3.27 V</text>
 <text class="amp" x="330" y="125" text-anchor="middle">0.05 V</text>
 <text class="amp" x="200" y="195" text-anchor="middle">0.72 V</text>

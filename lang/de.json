@@ -73,6 +73,7 @@
   "timer": "ein 555-Timer geht auf High, wenn TR unter ein Drittel der Versorgung fällt, und auf Low, wenn TH über zwei Drittel steigt",
   "flipflop": "ein D-Flipflop übernimmt D in dem Moment, in dem sein Takt von Low auf High geht, und ist anfangs Low",
   "bead": "der Widerstand einer Ferritperle gilt bei 100 MHz; für Gleichstrom ist er fast null",
+  "igbt": "die Spannung über einem leitenden IGBT gilt bei {0} V am Gate; rückwärts leitet er nicht, und er hält {1} V aus",
   "turns": "dreht {0} %",
   "motor": "ein Motor erzeugt beim Drehen eine Spannung, 100 % ist seine Drehzahl ohne Last, und die Last bremst ihn gleichmäßig",
   "crystal": "ein Quarz ist nur gezeichnet: sein Schwingen wird nicht berechnet",

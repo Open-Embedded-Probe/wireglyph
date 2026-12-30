@@ -25,7 +25,9 @@ export type Part = { volts: number | null; max: PinLimits; line: number };
 /** What a source gives as time goes on: a sine wave `top` over and under its `middle`, or one of another shape. `duty`: for what share of the time a square one is at its top. */
 export type Wave = { middle: number; top: number; hz: number; shape?: "square" | "triangle"; duty?: number };
 /** `form`: a kind of its kind, which looks different or behaves so: a Schottky diode, a capacitor with a + end, a battery. `turn`: "Hz" where a slider changes how often a wave goes round, not how high, "%" where it changes the `duty` of a square one, "s" where it changes when a pin goes on. `by`: the coil that moves this contact and from what current on, or the net that does, as in an analog switch, and from what voltage on. `start`: about how long a motor takes to come up to speed. `beta`: how steeply a thermistor goes with the temperature, in K. */
-export type Element = { ref: string; kind: Kind; nets: [string, string, ...string[]]; value: number | null; ohms: number | null; amps: number | null; volts: number | null; max: Limits; assumed: boolean; p: boolean; form?: "schottky" | "polar" | "battery" | "spdt" | "relay" | "lamp" | "buzzer" | "speaker" | "scr" | "triac" | "tvs"; start?: number; by?: { of: string; at: number; unit: "A" | "V" }; wave?: Wave; turn?: "Hz" | "%" | "s"; beta?: number; chip?: Chip; /** Set by the layout alone. */ block?: Block; note: string; line: number };
+export type Element = { ref: string; kind: Kind; nets: [string, string, ...string[]]; value: number | null; ohms: number | null; amps: number | null; volts: number | null; max: Limits; assumed: boolean; p: boolean; form?: "schottky" | "polar" | "battery" | "spdt" | "relay" | "lamp" | "buzzer" | "speaker" | "scr" | "triac" | "tvs" | "igbt"; start?: number; by?: { of: string; at: number; unit: "A" | "V" }; wave?: Wave; turn?: "Hz" | "%" | "s"; beta?: number; chip?: Chip; /** Set by the layout alone. */ block?: Block; note: string; line: number };
+/** One whose channel carries a current either way, so that it may lie between two lines. */
+export const isChannel = (e: Element): boolean => e.kind === "J" || (e.kind === "M" && e.form !== "igbt");
 export const isTransistor = (e: Element): boolean => e.kind === "Q" || e.kind === "M" || e.kind === "J" || e.kind === "TH" || (e.kind === "REF" && e.nets.length > 2);
 /** What is drawn at the foot of the circuit: ground, or a supply under it. */
 export const isLow = (doc: Doc, net: string): boolean => net === GND || (doc.power.get(net) ?? 0) < 0;
@@ -69,9 +71,11 @@ export type Doc = {
 };
 
 export const GND = "GND";
-const PREFIX = { LOAD: "LOAD", LAMP: "LOAD", BZ: "LOAD", MOT: "MOT", SCR: "TH", TRIAC: "TH", REF: "REF", SPK: "R", X: "X", LED: "LED", SW: "SW", SPDT: "VR", VR: "VR", R: "R", C: "C", L: "L", D: "D", Q: "Q", M: "M", OP: "OP", CMP: "OP", AMP: "OP", NOT: "GATE", BUF: "GATE", AND: "GATE", OR: "GATE", NAND: "GATE", NOR: "GATE", XOR: "GATE", XNOR: "GATE", REG: "REG", PC: "PC", DFF: "FF", TMR: "TMR", V: "V", BAT: "V", I: "I", NTC: "NTC", LDR: "LDR", PT: "PT", PD: "PD", TVS: "D", FB: "FB", F: "F", J: "J", T: "T" } as const satisfies Record<string, Kind>;
-const LOOKS = { LAMP: "lamp", BZ: "buzzer", SPK: "speaker", SCR: "scr", TRIAC: "triac", TVS: "tvs" } as const;
+const PREFIX = { LOAD: "LOAD", LAMP: "LOAD", BZ: "LOAD", MOT: "MOT", SCR: "TH", TRIAC: "TH", REF: "REF", SPK: "R", X: "X", LED: "LED", SW: "SW", SPDT: "VR", VR: "VR", R: "R", C: "C", L: "L", D: "D", Q: "Q", M: "M", IGBT: "M", OP: "OP", CMP: "OP", AMP: "OP", NOT: "GATE", BUF: "GATE", AND: "GATE", OR: "GATE", NAND: "GATE", NOR: "GATE", XOR: "GATE", XNOR: "GATE", REG: "REG", PC: "PC", DFF: "FF", TMR: "TMR", V: "V", BAT: "V", I: "I", NTC: "NTC", LDR: "LDR", PT: "PT", PD: "PD", TVS: "D", FB: "FB", F: "F", J: "J", T: "T" } as const satisfies Record<string, Kind>;
+const LOOKS = { LAMP: "lamp", BZ: "buzzer", SPK: "speaker", SCR: "scr", TRIAC: "triac", TVS: "tvs", IGBT: "igbt" } as const;
 const PINS: PinKind[] = ["open-drain", "output", "input", "analog", "power"];
+/** What an IGBT has across it before it carries anything, in V. */
+export const IGBT_KNEE = 0.8;
 /** How long a motor takes to come up to speed where it does not say. */
 const RUN_UP = 50e-3;
 /** The bits of an analog pin that does not say. */
@@ -326,6 +330,12 @@ export function parse(source: string, lang?: Lang): Doc {
         if (at >= 0) { amps = parseValue(values.splice(at, 1)[0]!, "A"); if (!amps) return error(`${head} may say what it carries with its gate at its source, such as 5mA`); }
         if (values[0]) { value = parseValue(values.shift()!.replace(/^-/, ""), "V"); if (!value) return error(`${head} may say at what voltage of its gate it stops, such as -2V`); }
       }
+      if (form === "IGBT") {
+        // the voltage of its gate at which it begins, and what is left across it at a current
+        const at = values.findIndex((t) => /A$/.test(t)), many = at < 0 ? undefined : parseValue(values.splice(at, 1)[0]!, "A"), left = many === undefined ? undefined : parseValue(values.splice(1, 1)[0] ?? "", "V");
+        if (p || many === null || many === 0 || left === null || (left !== undefined && left <= IGBT_KNEE)) return error(`${head} may say at what voltage of its gate it begins, and what is left across it at what current, more than ${IGBT_KNEE} V, such as 5V 1.7V 20A`);
+        if (many && left) { amps = many; volts = left; }
+      }
       if (kind === "REF" && nets[1] === nets[0]) nets.splice(1, 1);
       if (kind === "TH" && values.length === 2) { // and the current it takes to stay on
         amps = /A$/.test(values[1]!) ? parseValue(values.pop()!, "A") : null;
@@ -336,7 +346,7 @@ export function parse(source: string, lang?: Lang): Doc {
         if (!amps) return error(`${values[1]} is not a current in A, at which ${head} has its voltage`);
         values.pop();
       }
-      if ((kind === "L" || kind === "M") && values.length === 2) {
+      if ((kind === "L" || (kind === "M" && form !== "IGBT")) && values.length === 2) {
         ohms = parseValue(values[1]!, "Ω");
         if (ohms === null) return error(`${values[1]} is not a value in Ω`);
         values.pop();

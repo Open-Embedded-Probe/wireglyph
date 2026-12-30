@@ -1,4 +1,4 @@
-import { endsOf, GND, isBox, isLow, isTransistor, type Diagnostic, type Doc, type Element, type Pin } from "./parse.ts";
+import { endsOf, GND, isBox, isLow, isChannel, isTransistor, type Diagnostic, type Doc, type Element, type Pin } from "./parse.ts";
 import { arranged, endsAll, isChip, isWide, roomOf } from "./blocks.ts";
 import { showLimits, showOf, showRails, showValue } from "./value.ts";
 import { connectionsHold } from "./check.ts";
@@ -163,7 +163,7 @@ function placeWith(doc: Doc, diagnostics: Diagnostic[], live: boolean, cuts: Cut
   const low = (n: string) => isLow(doc, n);
   const above: Element[] = [], below: Element[] = [], series: Element[] = [], across: Element[] = [];
   // a MOSFET from one signal to another, its gate on a supply, lies in its row
-  const lies = (e: Element) => (e.kind === "M" || e.kind === "J") && endsOf(e).every(isSignal) && doc.power.has(e.nets[1]);
+  const lies = (e: Element) => isChannel(e) && endsOf(e).every(isSignal) && doc.power.has(e.nets[1]);
   const uppers = stages(doc, collectorSides(doc, doc.elements.filter((e) => isTransistor(e) && !lies(e)), isSignal, cuts), cuts), aloft = new Set(uppers.flatMap((u) => [...u.nets]));
   for (const u of uppers) if (u.leads) aloft.delete(u.q.nets[0]);
   const tails = tailsOf(doc, uppers, isSignal), hung = new Set([...tails.flatMap((t) => t.elements), ...doc.elements.flatMap((e) => e.block?.sides.flatMap((s) => s.own) ?? [])]); // the last are drawn round a chip
@@ -278,7 +278,7 @@ function placeWith(doc: Doc, diagnostics: Diagnostic[], live: boolean, cuts: Cut
   };
   const liveOf = (e: Element, x: number, y: number, vertical: boolean): { amp?: Label; state?: Label } => {
     if (!live || e.kind === "C" || isChip(e)) return {};
-    const states = longest(L("on"), L("off"), L("partly"), L("over"), ...(e.kind === "M" ? [L("diode")] : []));
+    const states = longest(L("on"), L("off"), L("partly"), L("over"), ...(e.kind === "M" && isChannel(e) ? [L("diode")] : []));
     if (isTransistor(e)) return { state: vertical ? { cls: "state", x: x + (e.form === "triac" ? 22 : 16), y: y + (assumedText(e) ? (valueText(e) ? 39 : 31) : 34), text: states, anchor: "start" } : { cls: "state", x, y: y + (assumedText(e) ? 80 : 62), text: states, anchor: "middle" } };
     const deep = isDeep(e), under = y + (deep ? 44 : 30) + (assumedText(e) ? 16 : 0);
     if (e.kind === "SW") return { state: vertical ? { cls: "state", x: x - (e.by ? 20 : 42), y: y + (e.by ? 5 : assumedText(e) ? 29 : 22), text: longest(L("closed"), L("open")), anchor: "end" } : { cls: "state", x, y: under, text: longest(L("closed"), L("open")), anchor: "middle" } };

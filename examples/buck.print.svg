@@ -80,8 +80,8 @@
 <text class="net" x="40" y="171" text-anchor="middle">G</text>
 <text class="state" x="156" y="144" text-anchor="start">オン</text>
 <text class="state" x="156" y="284" text-anchor="start">オフ</text>
-<text class="amp" x="330" y="210" text-anchor="middle">1001.3 mA</text>
-<text class="amp" x="600" y="230" text-anchor="end">1004.5 mA</text>
+<text class="amp" x="330" y="210" text-anchor="middle">1.00 A</text>
+<text class="amp" x="600" y="230" text-anchor="end">1.00 A</text>
 <text class="amp" x="220" y="195" text-anchor="middle">4.97 V</text>
 <text class="amp" x="540" y="195" text-anchor="middle">3.31 V</text>
 <text class="amp" x="40" y="195" text-anchor="middle">0.00 V</text>

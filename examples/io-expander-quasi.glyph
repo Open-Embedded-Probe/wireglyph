@@ -1,0 +1,44 @@
+title 向きを決めずに使える端子を I2C で増やす
+power VDD 3.3
+R1    VDD SDA  4.7k
+R2    VDD SCL  4.7k
+R3    VDD INT  10k
+R4    VDD LA   330
+LED1  LA  LED  2V
+SW1   BTN GND
+part MCU  3.3V
+part U1   3.3V PCF8574
+pin MCU.SDA  SDA  open-drain
+pin MCU.SCL  SCL  open-drain
+pin MCU.IRQ  INT  input
+pin U1.SDA   SDA  open-drain
+pin U1.SCL   SCL  input
+pin U1.INT   INT  open-drain
+pin U1.P0    LED  output
+pin U1.P7    BTN  input
+
+@drive
+  time 500u
+  MCU.SCL MCU.SDA i2c 20u 400kHz write 0x20 0xFE
+  SW1 on 150u..400u
+  MCU.SCL MCU.SDA i2c 250u 400kHz read 0x20 1
+
+@show
+  wave SDA BTN INT
+  zoom 0..100u "LED を点ける"
+  zoom 230u..330u "ボタンを読む"
+  at 200u
+  note "PCF8574 の端子には、入力か出力かの設定がありません。0 を書いた端子は GND へ強く引き、1 を書いた端子は離して、中の弱いプルアップで High になります。入力として使う端子には、1 を書いておきます。"
+  note "0xFE を書くと、P0 だけが 0 です。P0 が電流を引いて、LED1 が光ります。High の側は 0.1 mA ほどしか出せないので、LED は電源と端子の間につなぎます。"
+  note "SW1 を押すと、P7 が Low になります。端子が前に読んだ時と違うと、INT が Low になって知らせます。MCU はそれから読めばよく、何度も読みに行かずに済みます。読むと、INT は High に戻ります。"
+
+@style
+  lang ja
+
+@text en
+  title More pins over I2C that go either way
+  zoom "the LED is turned on"
+  zoom "the button is read"
+  note "The pins of a PCF8574 are not set to be inputs or outputs. One with a 0 written to it pulls hard to GND, and one with a 1 is let go of, for a weak pull-up inside to make it High. Those that are used as inputs have to have a 1."
+  note "With 0xFE only P0 has a 0. It takes the current of LED1, which lights. A High gives no more than about 0.1 mA, so an LED goes between the supply and a pin."
+  note "Pressing SW1 makes P7 Low. When a pin is not as it was when last read, INT goes Low to tell so. The MCU can wait for that in place of asking again and again. Once it has read them, INT is High again."

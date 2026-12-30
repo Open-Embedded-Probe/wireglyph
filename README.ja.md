@@ -246,9 +246,17 @@ pin LED2.DIN  NEXT  input
 
 光っている色は、`DIN` の所に描きます。この入力は、データシートのとおり、電源の 70 % を超えると High、30 % を下回ると Low です。
 
-### I2C で電圧を出す IC
+### 数を電圧にする IC
 
 `MCP4725` は、0〜4095 の数を、`VOUT`（`output`）の電圧にします。電源の電圧が 4096 にあたります。数は 2 バイトで書きます（例：1024 なら `write 0x60 0x04 0x00`）。`A0` を High にすると、番地は `0x61` です。初めは、新品の記憶にある 2048 です。
+
+次の IC は、`SCK` `SDI` `CS` の SPI で 16 bit を受け取ります。上の 4 bit は設定で、順に、どちらの出力か、使わない桁、倍率（0 なら 2 倍）、出力を使うかです。残りが、上の桁からの数です。出力は、`CS` が High になった時に変わります。`LDAC` を描けば、それに従います。
+
+| 型番 | 出力 | 一番上の電圧 |
+|---|---|---|
+| `MCP4901` `MCP4911` `MCP4921`（8、10、12 bit） | `VOUT` | `VREF`（`power` で電源につなぐ）の電圧 |
+| `MCP4902` `MCP4912` `MCP4922` | `VOUTA` `VOUTB` | `VREFA` と `VREFB` の電圧 |
+| `MCP4802` `MCP4812` `MCP4822` | `VOUTA` `VOUTB` | 中にある 2.048 V |
 
 ### I2C で端子を増やす IC
 
@@ -271,6 +279,35 @@ pin U1.GPB0  BTN  input
 `GPA0`〜`GPA7` と `GPB0`〜`GPB7` は、使い方に合わせて `output` か `input` と書きます。実物と同じく、どれも初めは入力です。`output` と書いた端子も、`IODIRA`（0x00）か `IODIRB`（0x01）の、その端子の桁に 0 を送るまでは働きません。`input` と書いた端子は、何を送っても出力になりません。
 
 番地は `A0` `A1` `A2` で決まります。書かない端子は GND につないだものとし、3 つとも書かなければ `0x20` です。`RESET` は、書かなければ電源につないだものとします。`INTA` と `INTB` はありません。
+
+`PCF8574` の `P0`〜`P7` には、向きの設定がありません。0 を書いた端子は GND へ引き、1 を書いた端子は離して、読めるようになります（例：`write 0x20 0xFE`、`read 0x20 1`）。初めはどれも 1 です。`INT` は `open-drain` で、入力が前に読んだ時と違う間 Low になります。番地は `0x20`（`PCF8574A` は `0x38`）に、`A0`〜`A2` を足したものです。
+
+### PWM を出し続ける IC
+
+`PCA9685` は、I2C で送られたとおりに、`LED0`〜`LED15`（`output`）から PWM を出し続けます。番地は `0x40` に `A0`〜`A5` を足したものです。初めは止まっているので、`0xFE` に周期を書き、`0x00` で動かしてから、`0x06` からの、出力ごとに 4 つある番号へ書きます。`EXTCLK` と、すべての IC に共通の番地はありません。
+
+```text
+part U1   3.3V PCA9685
+pin U1.SDA   SDA   open-drain
+pin U1.SCL   SCL   input
+pin U1.LED0  PWM0  output
+
+@drive
+  time 45m
+  MCU.SCL MCU.SDA i2c 100u 400kHz write 0x40 0xFE 0x79
+  MCU.SCL MCU.SDA i2c 200u 400kHz write 0x40 0x00 0x20
+  MCU.SCL MCU.SDA i2c 800u 400kHz write 0x40 0x06 0x00 0x00 0x33 0x01
+```
+
+### リセット IC
+
+`MCP100` は、電源が十分な電圧になってからしばらくたつまで、`RESET` を Low にして MCU を止めます。`MCP101` は、High で止めます。型番の後の数字が電圧を表し、`270` `300` `315` `450` `460` `475` `485` があります。
+
+```text
+part U1  3V MCP100-270
+pin U1.VDD    VDD  power
+pin U1.RESET  RST  output
+```
 
 ### I2C の温度センサーと AD 変換 IC
 
@@ -567,6 +604,10 @@ R6  LOAD GND  10
 - `ADT7410` と `MCP3425` は、読まれた瞬間の値を返します。測るのにかかる時間（`ADT7410` は 240 ms、`MCP3425` は 12 bit で約 4 ms、16 bit で約 67 ms）と誤差は扱いません。
 - `WS2812B` は、0.6 µs より長い High を 1、短い High を 0 と読み、50 µs 途切れた所で色を変えます（新しいものは 280 µs 待ちます）。使う電流、遅れ、電源の電圧の範囲は扱いません。`@drive` は、1 bit を 1.25 µs とし、1 なら 0.85 µs、0 なら 0.4 µs の間 High にします。
 - `MCP4725` の出力の抵抗は 1 Ω で、止めている間は GND へ 1 kΩ、100 kΩ、500 kΩ のどれかです。数が届くとすぐに変わります（実物では落ち着くまで約 6 µs）。電源を切っても残る記憶と、誤差は扱いません。
+- `MCP4921` などの出力の抵抗も 1 Ω とみなします。止めている間は GND へ 500 kΩ です。実物では、落ち着くまで約 4.5 µs かかります。出力は、電源の電圧を超えません。
+- `PCF8574` の離した端子には、33 kΩ のプルアップがあるとみなします（3.3 V で 0.1 mA）。データシートにあるのは、0.03〜0.3 mA という範囲だけです。1 を書いた直後に短く強く引く働きと、`INT` の遅れは扱いません。
+- `PCA9685` の時計は 25 MHz ちょうどで、見始めた時から数えているとみなします。実物は数 % ずれ、動かし始めた時から数えます。出力の抵抗は 50 Ω で、I2C の区切り（ストップ）で変わります。
+- `MCP100` は、データシートの標準の電圧（`270` なら 2.625 V）で働き、0.05 V 上で戻り始めて、350 ms 待ちます。実物では 150〜700 ms です。気づくまでの約 10 µs と、働くのに 1 V 要ることは扱いません。
 - `MAX485` は、1 本ごとに 30 Ω で駆動し、各端子に GND への 15 kΩ があります。`A` と `B` の差が 10 mV を上回ると High、−10 mV を下回ると Low と読み、間では前の読みを保ちます。データシートが約束するのは ±200 mV からです。`MCP2561` は 45 Ω で駆動し（60 Ω の両端で 2 V）、各端子に電源の半分への 30 kΩ があります。差が 0.75 V を上回ると `RXD` を Low に、0.65 V を下回ると High にします。どちらも、遅れ、耐えられる電圧、送りすぎを止める働き、線の端での反射は扱いません。
 - `MC34063` のスイッチには、1 A を流した時、線と GND の間なら約 1.05 V、電源と線の間なら約 1.5 V が残ります。オンの長さは、データシートの式（`CT` のコンデンサー ÷ 40 µF 秒）に合わせました。放電は、その 6 分の 1 の時間です。切り替わりの遅れと、IC 自身が使う電流は扱いません。
 - `74HC4051`、`74HC4052`、`74HC4053` は、選んだ端子どうしを 80 Ω でつなぎます（電源が 4.5 V の時の標準値）。電源が低いほど増えること、切り替わりの遅れ、中の容量は扱いません。
@@ -654,8 +695,12 @@ R6  LOAD GND  10
 | アナログ入力を SPI の IC で増やす | [adc-spi.glyph](examples/adc-spi.glyph) | [SVG](examples/adc-spi.svg) |
 | I2C の IC で出力の端子を増やす | [io-expander.glyph](examples/io-expander.glyph) | [SVG](examples/io-expander.svg) |
 | I2C の IC で入力の端子を増やす | [io-expander-in.glyph](examples/io-expander-in.glyph) | [SVG](examples/io-expander-in.svg) |
+| 向きを決めずに使える端子を I2C で増やす | [io-expander-quasi.glyph](examples/io-expander-quasi.glyph) | [SVG](examples/io-expander-quasi.svg) |
+| 電源が下がったら MCU を止める | [reset-ic.glyph](examples/reset-ic.glyph) | [SVG](examples/reset-ic.svg) |
 | I2C の AD 変換 IC で、小さな差を読む | [adc-i2c.glyph](examples/adc-i2c.glyph) | [SVG](examples/adc-i2c.svg) |
 | I2C で好きな電圧を作る | [dac-i2c.glyph](examples/dac-i2c.glyph) | [SVG](examples/dac-i2c.svg) |
+| SPI の DA 変換 IC で波を作る | [dac-spi.glyph](examples/dac-spi.glyph) | [SVG](examples/dac-spi.svg) |
+| I2C でサーボを何台も動かす | [servo-i2c.glyph](examples/servo-i2c.glyph) | [SVG](examples/servo-i2c.svg) |
 | 1 本の線で、つないだ LED の色を変える | [ws2812.glyph](examples/ws2812.glyph) | [SVG](examples/ws2812.svg) |
 | RS-485 で、雑音のある所を通す | [rs485.glyph](examples/rs485.glyph) | [SVG](examples/rs485.svg) |
 | CAN で、2 台が同時に送る | [can.glyph](examples/can.glyph) | [SVG](examples/can.svg) |

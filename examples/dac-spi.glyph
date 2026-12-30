@@ -1,0 +1,52 @@
+title SPI の DA 変換 IC で波を作る
+power VDD 3.3
+R1    STEP OUT  1k
+C1    OUT  GND  100n
+part MCU  3.3V
+part U1   3.3V MCP4921
+pin MCU.SCK   SCK   output
+pin MCU.MOSI  SDI   output
+pin MCU.CS    CS    output
+pin U1.SCK    SCK   input
+pin U1.SDI    SDI   input
+pin U1.CS     CS    input
+pin U1.VREF   VDD   power
+pin U1.VOUT   STEP  output
+
+@drive
+  time 2m
+  MCU.SCK MCU.MOSI MCU.CS spi 10u   1MHz 0x38 0x00
+  MCU.SCK MCU.MOSI MCU.CS spi 135u  1MHz 0x3D 0xA8
+  MCU.SCK MCU.MOSI MCU.CS spi 260u  1MHz 0x3F 0xFF
+  MCU.SCK MCU.MOSI MCU.CS spi 385u  1MHz 0x3D 0xA8
+  MCU.SCK MCU.MOSI MCU.CS spi 510u  1MHz 0x38 0x00
+  MCU.SCK MCU.MOSI MCU.CS spi 635u  1MHz 0x32 0x58
+  MCU.SCK MCU.MOSI MCU.CS spi 760u  1MHz 0x30 0x00
+  MCU.SCK MCU.MOSI MCU.CS spi 885u  1MHz 0x32 0x58
+  MCU.SCK MCU.MOSI MCU.CS spi 1010u 1MHz 0x38 0x00
+  MCU.SCK MCU.MOSI MCU.CS spi 1135u 1MHz 0x3D 0xA8
+  MCU.SCK MCU.MOSI MCU.CS spi 1260u 1MHz 0x3F 0xFF
+  MCU.SCK MCU.MOSI MCU.CS spi 1385u 1MHz 0x3D 0xA8
+  MCU.SCK MCU.MOSI MCU.CS spi 1510u 1MHz 0x38 0x00
+  MCU.SCK MCU.MOSI MCU.CS spi 1635u 1MHz 0x32 0x58
+  MCU.SCK MCU.MOSI MCU.CS spi 1760u 1MHz 0x30 0x00
+  MCU.SCK MCU.MOSI MCU.CS spi 1885u 1MHz 0x32 0x58
+
+@show
+  slider C1 10n..1u
+  wave SDI STEP OUT
+  zoom 1.25m..1.3m "1 回分を送る"
+  at 1.15m
+  note "MCP4921 は、SPI で送った 12 bit の数を電圧にする IC です。次々に違う数を送ると、好きな形の波を作れます。ここでは 125 µs ごとに送り、8 つで 1 周期にして、1 kHz のサイン波に近づけています。"
+  note "送る 16 bit のうち、上の 4 bit は設定です。0x3 は、倍率 1 倍で、出力を使うという意味です。残りの 12 bit が数で、0x800 なら 2048、つまり VREF の半分です。CS が High に戻った時に、出力が変わります。"
+  note "STEP は階段の形です。R1 と C1 のローパスフィルターを通すと、OUT は角が取れて、サイン波に近づきます。C1 を大きくすると、よりなめらかになりますが、波も小さくなります。"
+
+@style
+  lang ja
+
+@text en
+  title Making a wave with a DAC on SPI
+  zoom "how one is sent"
+  note "An MCP4921 makes a voltage from a number of 12 bits that is sent over SPI. With one number after the other it makes a wave of any shape. Here one is sent every 125 µs, eight of them for each round, to come close to a sine wave of 1 kHz."
+  note "Of the 16 bits that are sent, the upper four are settings. 0x3 says that the gain is 1 and that the output is on. The other 12 are the number: 0x800 is 2048, or half of VREF. The output changes as CS goes back to High."
+  note "STEP looks like stairs. Behind the low-pass filter of R1 and C1 the corners are gone, and OUT is closer to a sine wave. A larger C1 makes it smoother, but smaller too."

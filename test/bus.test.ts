@@ -135,6 +135,46 @@ test("an MCP4725 makes a voltage of its number, however it is told, and can be o
   assert.deepEqual(answers("MCP4725", "pin U1.VOUT OUT output\nR3 OUT GND 10k\npin U1.A0 VDD input", ["read 0x61 3"]).slice(1), [0x80, 0]);
 });
 
+test("a DAC on SPI makes a voltage of the last 16 bits, as LDAC and its settings have it", () => {
+  const of = (type: string, own: string, drive: string, outs: string[]) => { const doc = parse(`power VDD 5\npower REF 4.096\npart MCU 5V\npart U1 5V ${type}\npin MCU.C C output\npin MCU.D D output\npin MCU.S S output\npin U1.SCK C input\npin U1.SDI D input\npin U1.CS S input\n${outs.map((n, k) => `pin U1.${n} O${k} output\nR${k + 1} O${k} GND 10k`).join("\n")}\n${own}\n@drive\ntime 200u\n${drive}`); assert.deepEqual(doc.diagnostics, []); const r = simulate(doc); return (t: number) => outs.map((_, k) => Math.round(valueAt(r, r.v.get(`O${k}`)!, t) * 1000)); };
+  const spi = (at: number, ...bytes: string[]) => `MCU.C MCU.D MCU.S spi ${at}u 1MHz ${bytes.join(" ")}`;
+  const one = of("MCP4921", "pin U1.VREF REF power", [spi(5, "0x34", "0x00"), spi(45, "0x14", "0x00"), spi(85, "0xB1", "0x00"), spi(125, "0x21", "0x00"), spi(165, "0x32")].join("\n"), ["VOUT"]);
+  // off at first; 1024; twice that; one for the other output is left alone; off again
+  assert.deepEqual([4e-6, 40e-6, 80e-6, 120e-6, 160e-6].map((t) => one(t)[0]), [0, 1024, 2048, 2048, 0]);
+  assert.deepEqual(of("MCP4911", "pin U1.VREF REF power", spi(5, "0x34", "0x00"), ["VOUT"])(1e-4), [1024]);
+  assert.deepEqual(of("MCP4822", "", [spi(5, "0x34", "0x00"), spi(45, "0x9F", "0xFF")].join("\n"), ["VOUTA", "VOUTB"])(1e-4), [512, 4095]);
+  assert.deepEqual(of("MCP4921", "pin U1.VREF VDD power", spi(5, "0x1F", "0xFF"), ["VOUT"])(1e-4), [5000]); // never over its supply
+  const both = of("MCP4922", "pin U1.VREFA REF power\npin U1.VREFB VDD power\npin U1.LDAC L input\npin MCU.L L output", ["MCU.L on 0..100u", spi(5, "0x34", "0x00"), spi(45, "0xB8", "0x00")].join("\n"), ["VOUTA", "VOUTB"]);
+  assert.deepEqual([both(9e-5), both(1.5e-4)], [[0, 0], [1024, 2500]]);
+  assert.match(parse("part U1 5V MCP4921\npin U1.SCK C input\npin U1.SDI D input\npin U1.CS S input\npin U1.VOUT O output\nR1 O GND 1k").diagnostics.map((d) => d.message).join(), /U1 needs its VREF, as a power pin on a supply/);
+});
+
+test("the pins of a PCF8574 are let go of or pulled down, and INT tells of a change", () => {
+  const text = (type: string, address: string) => `power VDD 3.3\nR1 VDD SDA 2.2k\nR2 VDD SCL 2.2k\nR3 VDD INT 10k\nR4 Q GND 1M\nSW1 B GND\npart MCU 3.3V\npart U1 3.3V ${type}\npin MCU.SDA SDA open-drain\npin MCU.SCL SCL open-drain\npin U1.SDA SDA open-drain\npin U1.SCL SCL input\npin U1.INT INT open-drain\npin U1.P0 Q output\npin U1.P7 B input\n@drive\ntime 600u\nSW1 on 100u..450u\nMCU.SCL MCU.SDA i2c 5u 400kHz write ${address} 0xFE\nMCU.SCL MCU.SDA i2c 200u 400kHz read ${address} 1\nMCU.SCL MCU.SDA i2c 300u 400kHz write ${address} 0xFF`;
+  for (const [type, address] of [["PCF8574", "0x20"], ["PCF8574A", "0x38"]] as const) {
+    const doc = parse(text(type, address)); assert.deepEqual(doc.diagnostics, []); const r = simulate(doc), high = (net: string, t: number) => valueAt(r, r.v.get(net)!, t) > 1.65;
+    assert.deepEqual([4e-6, 9e-5, 3.9e-4].map((t) => high("Q", t)), [true, false, true]);
+    assert.ok(Math.abs(valueAt(r, r.v.get("Q")!, 3.9e-4) - (3.3 * 1000) / 1033) < 1e-3);
+    // Low from when the button is pressed until it is read, and again once it is let go of
+    assert.deepEqual([9e-5, 1.5e-4, 2.8e-4, 4e-4, 5e-4].map((t) => high("INT", t)), [true, false, true, true, false], type);
+    assert.deepEqual(bytesOf(doc, r).get("SDA")!.map((b) => b.told.at(-1)), [`${address} W`, "0xFE", `${address} R`, "0x7E", `${address} W`, "0xFF"]);
+  }
+});
+
+test("a PCA9685 gives its pulses on its own, once it is awake", () => {
+  const text = (lines: string[], own = "") => `power VDD 3.3\nR1 VDD SDA 2.2k\nR2 VDD SCL 2.2k\nR3 VDD Q 10k\nR4 P GND 10k\npart MCU 3.3V\npart U1 3.3V PCA9685\npin MCU.SDA SDA open-drain\npin MCU.SCL SCL open-drain\npin U1.SDA SDA open-drain\npin U1.SCL SCL input\npin U1.LED0 P output\npin U1.LED15 Q output\n${own}\n@drive\ntime 5m\n${lines.map((l, k) => `MCU.SCL MCU.SDA i2c ${5 + 150 * k}u 1MHz write 0x40 ${l}`).join("\n")}`;
+  const of = (lines: string[], own = "") => { const doc = parse(text(lines, own)); assert.deepEqual(doc.diagnostics, []); return simulate(doc); }, turns = (r: ReturnType<typeof of>, pin: string) => r.drives.get(pin)!.filter((e) => e[0] > 1e-3).slice(0, 5);
+  const WAKE = ["0xFE 0x03", "0x00 0x20"], step = 4 / 25e6, round = 4096 * step; // about 1.5 kHz
+  const r = of([...WAKE, "0x06 0x00 0x00 0x00 0x04", "0x42 0x00 0x0C 0x00 0x04"]); // from 0 to 1024; from 3072 on to 1024
+  for (const [t, high] of turns(r, "U1.LED0")) { const c = (t / step) % 4096, want = high ? 0 : 1024; assert.ok(Math.min(Math.abs(c - want), 4096 - Math.abs(c - want)) < 0.01, `${c}`); }
+  for (const [t, high] of turns(r, "U1.LED15")) assert.ok(Math.abs(((t / step) % 4096) - (high ? 3072 : 1024)) < 0.01);
+  assert.ok(Math.abs(turns(r, "U1.LED0")[2]![0] - turns(r, "U1.LED0")[0]![0] - round) < 1e-9);
+  assert.deepEqual(turns(of(["0xFE 0x03", "0x06 0x00 0x00 0x00 0x04"]), "U1.LED0"), []); // it sleeps
+  const on = of([...WAKE, "0x07 0x10 0x00 0x00", "0x01 0x00"]), at = (net: string, t: number) => valueAt(on, on.v.get(net)!, t); // always on; and with outputs that only pull
+  assert.ok(at("P", 4.4e-4) > 3.2 && at("Q", 4.4e-4) < 0.1 && at("P", 4e-3) < 0.1);
+  const all = of([...WAKE, "0xFB 0x10 0x00 0x00"]); assert.ok(["P", "Q"].every((n) => valueAt(all, all.v.get(n)!, 4e-3) > 3.2));
+});
+
 test("LEDs in a row each take a colour, and hand on what is left", () => {
   const row = (volts: string, type: string, drive: string) => { const doc = parse(`part MCU ${volts}\npart A 5V ${type}\npart B 5V ${type}\npin MCU.D N0 output\npin A.DIN N0 input\npin A.DOUT N1 output\npin B.DIN N1 input\n@drive\ntime 300u\n${drive}`); assert.deepEqual(doc.diagnostics, []); const r = simulate(doc); return { doc, r, said: ["A", "B"].map((n) => r.colours.get(n)!.map((c) => c[1].toString(16))) }; };
   const one = row("5V", "WS2812B", "MCU.D ws2812 5u 0x123456 0xFF8001\nMCU.D ws2812 150u 0x00FF00");

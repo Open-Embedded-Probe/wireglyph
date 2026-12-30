@@ -123,12 +123,12 @@ test("what cannot be such a part is told", () => {
     ["part U1 5V 74HC595\npin U1.SER D input", "U1 needs its SRCLK, RCLK too"],
     [`part U1 5V 74HC595\n${pins}\npin U1.QA X output\n@drive\nU1.QA on 0..1m`, "U1.QA goes by the inputs of U1"],
   ] as const) assert.ok(errors(text).some((e) => e.includes(want)), `${want}: ${errors(text)}`);
-  for (const n of TYPES) { const l = logicOf(n); if (!l || l.switcher || l.ports || l.feed || l.mux || l.pump || l.pair || l.both || l.asks || l.gives) continue; assert.equal(new Set([...l.inputs, ...l.outputs]).size, l.inputs.length + l.outputs.length); assert.ok(Object.keys(l.idle).every((k) => l.inputs.includes(k))); }
+  for (const n of TYPES) { const l = logicOf(n); if (!l || l.switcher || l.ports || l.feed || l.mux || l.pump || l.pair || l.both || l.asks || l.gives || l.follows || l.clocked) continue; assert.equal(new Set([...l.inputs, ...l.outputs]).size, l.inputs.length + l.outputs.length); assert.ok(Object.keys(l.idle).every((k) => l.inputs.includes(k))); }
 });
 
 test("they are drawn right, whatever the length of their names, and do not fight", () => {
   for (const n of TYPES) {
-    const l = logicOf(n); if (!l || l.switcher || l.ports || l.feed || l.mux || l.pump || l.pair || l.both || l.asks || l.gives) continue;
+    const l = logicOf(n); if (!l || l.switcher || l.ports || l.feed || l.mux || l.pump || l.pair || l.both || l.asks || l.gives || l.follows || l.clocked) continue;
     const sinks = l.power && isSink(l.power), name = `A_LONG_NAME`, text = [`part ${name} 3.3V ${n.replace("HC", "HCT")} max 60V 3.5A`, "part MCU 3.3V", ...l.inputs.flatMap((p, k) => [`pin ${name}.${p} N${k} input`, `pin MCU.${p} N${k} output`]), ...l.outputs.flatMap((p, k) => [`pin ${name}.${p} Q${k} ${(sinks || p === l.guard?.flag || p === "DISCH") ? "open-drain" : "output"}`, `R${k} Q${k} A${k} 330`, (sinks || p === l.guard?.flag || p === "DISCH") ? `LED${k} VCC A${k} 2V` : `LED${k} A${k} GND 2V`]), ...(l.power ? ["power VCC 5", `pin ${name}.${l.power.from} VCC power`] : []), ...(l.guard ? ["power VCC 5", `pin ${name}.${l.guard.from} VCC power`, `pin ${name}.${l.guard.set} SET analog`, "R99 SET GND 56k"] : []), "@drive", `MCU.${l.inputs[0]} on 1m..2m`].join("\n"), doc = parse(text);
     assert.deepEqual(doc.diagnostics, []);
     const { layout: drawn, diagnostics } = layout(doc, true);
@@ -367,4 +367,15 @@ test("a regulator with EN gives the voltage in its name while that is High, and 
 
 test("the same part under other names", () => {
   for (const [name, of] of [["LTC485", "MAX485"], ["MAX3485", "MAX485"], ["MCP2551", "MCP2561"], ["MCP2562", "MCP2561"], ["ICL7660", "TJ7660"], ["NJU7660", "TJ7660"], ["CD4051BE", "74HC4051"]] as const) assert.ok(logicOf(name) && logicOf(name) === logicOf(of), name);
+});
+
+test("a reset IC holds until its supply has been up for a while", () => {
+  const of = (type: string, drive: string) => run(`BAT1 VDD GND 3V 3\nSW1 VDD M\nR1 M GND 12\npart U1 3V ${type}\npin U1.VDD VDD power\npin U1.RESET Q0 output\nR2 Q0 GND 100k\n@drive\ntime 1.5\n${drive}`);
+  // 3 V falls to 2.32 V while the switch is on: under 2.625 V. It is down again before the time is up
+  const low = of("MCP100-270", "SW1 on 100m..200m 400m..500m"), high = of("MCP101-270", "SW1 on 100m..200m");
+  assert.deepEqual(low.r.drives.get("U1.RESET")!.filter((e) => e[0] > 0).map((e) => [Math.round(e[0] * 1e4) / 1e4, e[1]]), [[0.1, false], [0.85, true]]);
+  assert.deepEqual(high.r.drives.get("U1.RESET")!.filter((e) => e[0] > 0).map((e) => [Math.round(e[0] * 1e4) / 1e4, e[1]]), [[0.1, true], [0.55, false]]);
+  assert.ok(Math.abs(valueAt(high.r, high.r.v.get("Q0")!, 0.15) - valueAt(high.r, high.r.v.get("VDD")!, 0.15)) < 2e-3); // its High is its supply
+  assert.deepEqual(of("MCP100-300", "SW1 on 0..1m").r.drives.get("U1.RESET")!.at(-1)![1], true);
+  assert.match(parse("part U1 3V MCP100-270\npin U1.RESET Q output\nR1 Q GND 1k").diagnostics.map((d) => d.message).join(), /U1 needs its VDD, as a power pin/);
 });

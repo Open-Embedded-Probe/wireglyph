@@ -243,9 +243,17 @@ pin LED2.DIN  NEXT  input
 
 The colour it shows is drawn at `DIN`. That input is High only over 70 % of its supply and Low under 30 %, as in its datasheet.
 
-### A voltage over I2C
+### ICs that make a voltage of a number
 
 An `MCP4725` makes a voltage at `VOUT`, an `output`, from a number between 0 and 4095. Its supply counts as 4096. Write the number as two bytes, as in `write 0x60 0x04 0x00` for 1024. With `A0` High its address is `0x61`. It begins with 2048, which is what a new one has in its memory.
+
+These take 16 bits over SPI, at `SCK`, `SDI` and `CS`. The upper four are settings: which output, one that is left out, the gain (0 for twice), and on. The number follows, its highest bit first. The output changes as `CS` goes High, or with `LDAC` where that is drawn.
+
+| Name | Outputs | Full scale |
+|---|---|---|
+| `MCP4901` `MCP4911` `MCP4921` (8, 10 and 12 bits) | `VOUT` | The voltage at `VREF`, a `power` pin on a supply |
+| `MCP4902` `MCP4912` `MCP4922` | `VOUTA` `VOUTB` | That at `VREFA` and `VREFB` |
+| `MCP4802` `MCP4812` `MCP4822` | `VOUTA` `VOUTB` | 2.048 V, from inside |
 
 ### More pins over I2C
 
@@ -268,6 +276,35 @@ pin U1.GPB0  BTN  input
 Write each of `GPA0` to `GPA7` and `GPB0` to `GPB7` as the `output` or `input` it is used as. As in the real IC, all of them are inputs at first. Even one written as `output` does nothing until a 0 is sent for it to `IODIRA` (0x00) or `IODIRB` (0x01). One written as `input` never drives its line, whatever is sent.
 
 `A0`, `A1` and `A2` choose the address. Those left out count as being on GND, and with none of them it is `0x20`. `RESET` counts as being on the supply where it is left out. There is no `INTA` or `INTB`.
+
+The pins `P0` to `P7` of a `PCF8574` have no direction to be set. One with a 0 written to it pulls to GND, and one with a 1 is let go of and can be read, as in `write 0x20 0xFE` and `read 0x20 1`. At first all of them have a 1. `INT` is an `open-drain` that is Low while an input is not as it was when last read. The address is `0x20`, or `0x38` for a `PCF8574A`, plus `A0` to `A2`.
+
+### PWM that goes on by itself
+
+A `PCA9685` gives PWM at `LED0` to `LED15`, which are `output`, as it is told over I2C. Its address is `0x40` plus `A0` to `A5`. It sleeps at first, so write how often its PWM comes to `0xFE`, then wake it up through `0x00`, and then write to the registers from `0x06` on, four for each output. There is no `EXTCLK`, and nothing answers at the address for all of them at once.
+
+```text
+part U1   3.3V PCA9685
+pin U1.SDA   SDA   open-drain
+pin U1.SCL   SCL   input
+pin U1.LED0  PWM0  output
+
+@drive
+  time 45m
+  MCU.SCL MCU.SDA i2c 100u 400kHz write 0x40 0xFE 0x79
+  MCU.SCL MCU.SDA i2c 200u 400kHz write 0x40 0x00 0x20
+  MCU.SCL MCU.SDA i2c 800u 400kHz write 0x40 0x06 0x00 0x00 0x33 0x01
+```
+
+### Reset ICs
+
+An `MCP100` holds an MCU in reset with a Low at `RESET` until its supply has been high enough for a while. An `MCP101` does so with a High. The number behind the name is for the voltage: `270` `300` `315` `450` `460` `475` or `485`.
+
+```text
+part U1  3V MCP100-270
+pin U1.VDD    VDD  power
+pin U1.RESET  RST  output
+```
 
 ### Temperature sensors and converters on I2C
 
@@ -564,6 +601,10 @@ Components are worked out with simple models, so expect differences from real on
 - An `ADT7410` and an `MCP3425` give the value of the moment they are read. The time they take to measure is left out, and so are their errors. That time is 240 ms for an `ADT7410`, and for an `MCP3425` some 4 ms with 12 bits and 67 ms with 16.
 - A `WS2812B` reads a High of more than 0.6 µs as 1 and a shorter one as 0. It changes its colour once nothing has come for 50 µs; newer ones wait for 280 µs. The current it takes, its delay, and what supply it needs are left out. `@drive` sends a 1 as 0.85 µs of High and a 0 as 0.4 µs, with 1.25 µs for each bit.
 - An `MCP4725` has 1 Ω at its output, and 1 kΩ, 100 kΩ or 500 kΩ to GND while it is off. It changes as soon as the number has come, where a real one takes some 6 µs. What it writes into its memory for good, and its errors, are left out.
+- An `MCP4921` and those like it also have 1 Ω at their outputs, which is an assumption, and 500 kΩ to GND while they are off. A real one takes some 4.5 µs to settle. No output goes over the supply.
+- A pin of a `PCF8574` that is let go of has a pull-up of 33 kΩ, which gives 0.1 mA at 3.3 V. The datasheet only says that it is between 0.03 and 0.3 mA. The short, strong pull just after a 1 was written, and the delay of `INT`, are left out.
+- A `PCA9685` has a clock of 25 MHz sharp, which has counted from the beginning. A real one is off by some percent and begins to count as it wakes up. Its outputs have 50 Ω, and change over with the stop on I2C.
+- An `MCP100` acts at the typical voltage of its datasheet, as at 2.625 V for a `270`, lets go 0.05 V over that, and waits for 350 ms. Real ones wait for 150 to 700 ms. That it needs some 10 µs to notice, and 1 V to work, is left out.
 - A `MAX485` drives each line through 30 Ω, and has 15 kΩ from each to GND. It reads High once `A` is 10 mV over `B` and Low once it is 10 mV under, and keeps its last reading in between. Its datasheet promises that only from ±200 mV on. An `MCP2561` drives each through 45 Ω, which is 2 V over 60 Ω, and has 30 kΩ from each to half its supply. Its `RXD` goes Low with more than 0.75 V between the lines, and High under 0.65 V. Their delays, the voltages they stand, what stops one that sends for too long, and reflections at the ends of a line are left out.
 - At 1 A the switch of an `MC34063` leaves about 1.05 V between a line and GND, and about 1.5 V between a supply and a line. How long it is on follows the formula in its datasheet, the capacitor at `CT` ÷ 40 µF, in seconds. Emptying that takes a sixth of the time. Its delays, and the current it uses itself, are left out.
 - A `74HC4051`, `74HC4052` or `74HC4053` joins the pins that are chosen through 80 Ω, the typical value with a supply of 4.5 V. That it has more with a lower supply, takes a moment to change over, and has a capacitance inside, is left out.
@@ -651,8 +692,12 @@ Before a picture is given out, the connections are read back from the lines as d
 | More analog inputs with an IC on SPI | [adc-spi.glyph](examples/adc-spi.glyph) | [SVG](examples/adc-spi.en.svg) |
 | More output pins, with an IC on I2C | [io-expander.glyph](examples/io-expander.glyph) | [SVG](examples/io-expander.en.svg) |
 | More input pins, with an IC on I2C | [io-expander-in.glyph](examples/io-expander-in.glyph) | [SVG](examples/io-expander-in.en.svg) |
+| More pins over I2C that go either way | [io-expander-quasi.glyph](examples/io-expander-quasi.glyph) | [SVG](examples/io-expander-quasi.en.svg) |
+| Stopping an MCU when its supply goes down | [reset-ic.glyph](examples/reset-ic.glyph) | [SVG](examples/reset-ic.en.svg) |
 | Reading a small difference with a converter IC on I2C | [adc-i2c.glyph](examples/adc-i2c.glyph) | [SVG](examples/adc-i2c.en.svg) |
 | Making any voltage over I2C | [dac-i2c.glyph](examples/dac-i2c.glyph) | [SVG](examples/dac-i2c.en.svg) |
+| Making a wave with a DAC on SPI | [dac-spi.glyph](examples/dac-spi.glyph) | [SVG](examples/dac-spi.en.svg) |
+| Moving many servos over I2C | [servo-i2c.glyph](examples/servo-i2c.glyph) | [SVG](examples/servo-i2c.en.svg) |
 | Telling LEDs their colours over one line | [ws2812.glyph](examples/ws2812.glyph) | [SVG](examples/ws2812.en.svg) |
 | RS-485, past a source of noise | [rs485.glyph](examples/rs485.glyph) | [SVG](examples/rs485.en.svg) |
 | CAN, with two that send at once | [can.glyph](examples/can.glyph) | [SVG](examples/can.en.svg) |

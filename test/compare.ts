@@ -223,8 +223,8 @@ function driven(source: string, values: Map<string, number>, out: Set<string>): 
     if (mux) { const group = mux.groups.find((g) => g.ways.includes(p.name)); if (group) { lines.push(sw(n, p.net, other(group.common), mux.ohms)); drive(drives, `SW${n}`, spans(ons)); } return; }
     if (pump && p.name !== "CAP+") { lines.push(sw(n, p.net, p.name === "VOUT" ? other("CAP-") : GND, p.ohms!)); drive(drives, `SW${n}`, spans(ons)); return; }
     const { asks, gives } = logic(p)!;
-    if (gives && p.name === gives.pin) { // a step wherever its number changes
-      const all = run.codes.get(p.part)!, level = (code: number) => (Math.max(0, code) / 4096) * (p.volts ?? vddOf(doc));
+    if (gives?.pins.includes(p.name)) { // a step wherever its number changes
+      const all = run.codes.get(id)!, level = (code: number) => (Math.max(0, code) / 4096) * (p.volts ?? vddOf(doc));
       chargers.push({ to: p.net, ohms: p.ohms!, at: all.flatMap(([t, code], k): [number, number][] => (k ? [[t, level(all[k - 1]![1])], [t + endOf(doc) * 1e-7, level(code)]] : [[0, level(code)]])) }); return;
     }
     if (asks && p.name === asks.to) { const [[from], [there]] = run.drives.get(`${p.part}.OSC`)! as [[number, boolean], [number, boolean]]; chargers.push({ to: p.net, ohms: p.ohms!, at: [[0, asks.first], [from, asks.first], [there, asks.first + (there - from) * asks.rate]] }); return; }
@@ -251,6 +251,8 @@ function driven(source: string, values: Map<string, number>, out: Set<string>): 
     if (timer && p.name === "CONT") { shares.push({ net: p.net, ohms: timer.share / 1.5, volts: (2 / 3) * volts }); return; }
     if (timer && p.kind === "output") { timers.push({ id, to: p.net, of: timer, volts }); drive(drives, id, spans(ons)); return; }
     if (guard) { guards.push({ id, from: doc.pins.find((q) => q.part === p.part && q.name === guard.from)!.net, to: p.net, ohms: guard.ohms, short: guard.short, most: run.i.get(`${p.part}.${guard.set}/set`)![0]! }); drive(drives, id, spans(ons)); return; }
+    const { follows } = logic(p)!;
+    if (follows) { lines.push(sw(n, other(follows), p.net, p.ohms ?? MODEL.pinOhms), sw(n + 1, p.net, GND, p.ohms ?? MODEL.pinOhms)); drive(drives, `SW${n}`, spans(ons)); drive(drives, `SW${n + 1}`, spans(ons, false)); return; }
     if (!power) { drive(drives, id, spans(ons)); drive(frees, id, spans(off)); return; }
     if (isSink(power)) {
       if (p.kind === "input") { lines.push(`R${n} ${p.net} Y${n} ${power.input.ohms}`, `LED${n} Y${n} GND ${power.input.volts}V 1mA`); return; }
@@ -262,7 +264,7 @@ function driven(source: string, values: Map<string, number>, out: Set<string>): 
     const high = spans(ons), free = spans(off), cuts = [...new Set([0, end, ...high.flat(), ...free.flat()])].sort((a, b) => a - b), within = (all: [number, number][], t: number) => all.some(([a, b]) => t >= a && t < b);
     drive(drives, `SW${n}`, high); drive(drives, `SW${n + 1}`, cuts.slice(1).flatMap((b, k): [number, number][] => { const a = cuts[k]!, mid = (a + b) / 2; return within(high, mid) || within(free, mid) ? [] : [[a, b]]; }));
   });
-  const whole = parse(`${lines.join("\n")}\n${source}`), gone = (p: Pin) => !!logic(p)?.power || !!p.gated || (!!logic(p)?.mux && isEither(logic(p), p.name)) || (!!logic(p)?.pump && p.name === "CAP-") || (!!logic(p)?.asks && p.name === logic(p)!.asks!.to) || logic(p)?.gives?.pin === p.name || (!!logic(p)?.timer && p.kind === "output") || !!logic(p)?.switcher;
+  const whole = parse(`${lines.join("\n")}\n${source}`), gone = (p: Pin) => !!logic(p)?.power || !!p.gated || (!!logic(p)?.mux && isEither(logic(p), p.name)) || (!!logic(p)?.pump && p.name === "CAP-") || (!!logic(p)?.asks && p.name === logic(p)!.asks!.to) || !!logic(p)?.gives?.pins.includes(p.name) || !!logic(p)?.follows || (!!logic(p)?.timer && p.kind === "output") || !!logic(p)?.switcher;
   for (const e of whole.elements) e.ohms = ohms.get(e.ref) ?? e.ohms;
   return { ...whole, chargers, guards, feeds, timers, shares, switches, time: endOf(doc), parts: new Map([...whole.parts].map(([n, { type, ...p }]) => [n, p])), pins: whole.pins.filter((p) => !gone(p)), drives: [...whole.drives, ...drives], frees: [...whole.frees, ...frees] };
 }

@@ -14,7 +14,7 @@ const LANGS = ["ja", "en"] as const;
 type Words = Record<(typeof LANGS)[number], string>;
 export const GROUPS: { title: Words; examples: string[] }[] = [
   { title: { ja: "はじめの一歩", en: "First steps" }, examples: ["led", "led-low", "led-three", "button", "debounce-latch", "toggle", "encoder", "keys-adc", "mux", "key-matrix", "key-ghost", "key-diode", "pot", "pot-range", "analog-mux", "thermistor", "temperature", "temperature-i2c", "night-light", "phototransistor", "diodes", "touch", "rc", "rc-two", "blink-two", "output-pin", "minimal"] },
-  { title: { ja: "部品と通信する", en: "Talking to other parts" }, examples: ["uart", "i2c-pullup", "i2c-bus", "i2c-two", "spi", "spi-two", "adc-spi", "adc-i2c", "dac-i2c", "ws2812", "io-expander", "io-expander-in", "rs485", "can", "damping", "shift-out", "shift-in", "sensor-pins", "one-wire", "auto-reset"] },
+  { title: { ja: "部品と通信する", en: "Talking to other parts" }, examples: ["uart", "i2c-pullup", "i2c-bus", "i2c-two", "spi", "spi-two", "adc-spi", "adc-i2c", "dac-i2c", "dac-spi", "servo-i2c", "ws2812", "io-expander", "io-expander-in", "io-expander-quasi", "reset-ic", "rs485", "can", "damping", "shift-out", "shift-in", "sensor-pins", "one-wire", "auto-reset"] },
   { title: { ja: "電圧の違う相手とつなぐ", en: "Joining different voltages" }, examples: ["divider", "level-down", "zener", "tvs", "i2c-shift", "optocoupler"] },
   { title: { ja: "オペアンプと論理ゲートを使う", en: "Op-amps and logic gates" }, examples: ["follower", "amplify", "hysteresis", "clock", "interlock", "timer-blink", "timer-once", "timer-reset", "counter", "photodiode", "sample-hold"] },
   { title: { ja: "波の形をした信号を扱う", en: "Signals that swing" }, examples: ["filter", "filter-op", "microphone", "pwm-make", "jfet-amplify", "push-pull", "push-pull-op"] },

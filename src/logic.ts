@@ -39,7 +39,17 @@ export type Logic = {
   /** An LED that is told its colour over one line. `share("since")` is for how long that has not changed; the colour of the bits it has counts once nothing has come for `wait`. */
   lamp?: { wait: number; colour: (held: boolean[]) => number | null };
   /** An output with a voltage of its own: a share of its supply, or, off, only a resistance to ground. */
-  gives?: { pin: string; ohms: number; code: (held: boolean[]) => { share: number; code: number; off?: number } };
+  gives?: { pins: string[]; ohms: number; /** How long a real one takes to get there. */ settles: number; /** Of its supply, of the voltage at one of `against` for each, or of one of its `own`; never over its supply. */ code: (held: boolean[], k: number) => { share: number; code: number; off?: number }; against?: string[]; own?: number };
+  /** Outputs that only pull to ground. */
+  drains?: string[];
+  /** The supply that its High goes with. */
+  follows?: string;
+  /** What holds a reset: under which voltage, and how long after it is over that again. */
+  resets?: { volts: number; after: number; high: boolean };
+  /** Its outputs go by a clock of its own. */
+  clocked?: boolean;
+  /** When it is to be looked at again, though nothing at its inputs changes: `turned` is when that last did. `share("now")` is the time. */
+  wakes?: (held: boolean[], at: (pin: string) => boolean, now: number, turned: number) => number | null;
   /** A switch between two of its pins, where it is made for that. */
   guard?: Guard;
   /** What passes a supply on, where that is what it is made for. */
@@ -182,8 +192,85 @@ const giver = (): Logic => {
     read: (memory, _, __, k) => { const code = numberOf(memory.slice(2, 14)); return [k === 0 ? 0xc0 | (numberOf(memory.slice(0, 2)) << 1) : k === 1 ? code >> 4 : (code & 15) << 4, memory]; },
   });
   return { inputs: ["SCL", "A0"], outputs: ["SDA", "VOUT"], both: ["SDA"], idle: { A0: false }, bits: bus.bits, next: bus.next, out: (held, _, k) => k === 1 || bus.pulls(held),
-    gives: { pin: "VOUT", ohms: 1, code: (held) => { const m = bus.memory(held), off = [undefined, 1e3, 1e5, 5e5][numberOf(m.slice(0, 2))], code = numberOf(m.slice(2, 14)); return { share: off ? 0 : code / 4096, code, ...(off && { off }) }; } } };
+    gives: { pins: ["VOUT"], ohms: 1, settles: 6e-6, code: (held) => { const m = bus.memory(held), off = [undefined, 1e3, 1e5, 5e5][numberOf(m.slice(0, 2))], code = numberOf(m.slice(2, 14)); return { share: off ? 0 : code / 4096, code, ...(off && { off }) }; } } };
 };
+/** What gives one voltage or two by 16 bits over SPI: which of the two, one that is left out, a factor of two while that is Low, on, and the number. They are taken over as CS goes up, and shown while LDAC is Low. It remembers how many clocks there were, those bits, what it took over, what it shows, and whether it is let work. */
+const writer = (outs: string[], bits: number, against: string[] | number, shut = false): Logic => {
+  const m = outs.length, all = (held: boolean[]) => [0, 1].map((x) => held.slice(21 + 14 * m * x, 21 + 14 * m * (x + 1)));
+  return {
+    inputs: ["SCK", "SDI", "CS", "LDAC", ...(shut ? ["SHDN"] : [])], outputs: outs, idle: { LDAC: false, ...(shut && { SHDN: true }) }, bits: 22 + 28 * m,
+    next: (held, at, rose, fell) => {
+      let n = fell("CS") ? 0 : numberOf(held.slice(0, 5)), told = held.slice(5, 21), [taken, shown] = all(held) as [boolean[], boolean[]];
+      if (!at("CS") && rose("SCK") && n < 16) { n++; told = [at("SDI"), ...told.slice(0, 15)]; }
+      const which = Number(told[15]);
+      if (rose("CS") && n === 16 && which < m) taken = [...taken.slice(0, 14 * which), ...told.slice(0, 14), ...taken.slice(14 * (which + 1))];
+      if (!at("LDAC")) shown = taken;
+      return [...bitsOf(n, 5), ...told, ...taken, ...shown, !shut || at("SHDN")];
+    },
+    out: () => true,
+    gives: { pins: outs, ohms: 1, settles: 4.5e-6, ...(typeof against === "number" ? { own: against } : { against }), code: (held, k) => { const w = all(held)[1]!.slice(14 * k, 14 * (k + 1)), code = numberOf(w.slice(12 - bits, 12)), on = w[12]! && held.at(-1)!; return { share: on ? (code / 2 ** bits) * (w[13] ? 1 : 2) : 0, code, ...(!on && { off: 5e5 }) }; } },
+  };
+};
+/** Eight pins, each pulled to ground by a bit, or let go of with a weak pull-up inside: then it can be read. Its memory: what it was told, what was there when it was last asked, and whether it was just told. */
+const quasi = (first: number): Logic => {
+  const pins = numbers(8, "P"), bus = onBus({
+    address: (at) => first + Number(at("A0")) + 2 * Number(at("A1")) + 4 * Number(at("A2")),
+    fresh: [...bitsOf(0xffff, 16), false],
+    write: (memory, byte) => [...bitsOf(byte, 8), ...memory.slice(8, 16), true],
+    read: (_, at) => { const now = pins.map(at); return [numberOf(now), [..._.slice(0, 8), ...now, false]]; },
+  });
+  return {
+    inputs: ["SCL", "A0", "A1", "A2"], outputs: ["SDA", "INT", ...pins], both: ["SDA"], drains: ["INT"], idle: { A0: false, A1: false, A2: false, ...Object.fromEntries(pins.map((n) => [n, true])) }, bits: bus.bits,
+    ports: { pins, ohms: 33e3, ups: (held, k) => bus.memory(held)[k]! },
+    next: (held, at, rose, fell, share) => {
+      const all = bus.next(held, at, rose, fell, share), before = bus.memory(held), m = bus.memory(all);
+      return m[16] ? [...all.slice(0, HEAD), ...m.slice(0, 8), ...pins.map((p, k) => !before[k] || at(p)), false] : all;
+    },
+    out: (held, at, k) => { const m = bus.memory(held); return k === 0 ? bus.pulls(held) : k === 1 ? pins.some((p, j) => m[j]! && at(p) !== m[8 + j]) : m[k - 2] ? null : false; },
+  };
+};
+/** Sixteen outputs that go High and Low on their own, by two numbers for each up to 4095. Its memory: which register comes next, those from MODE1 to LED15_OFF_H, how the clock is divided; the registers of the outputs as they were at the last stop, since when they count; and what they make of its pins now. */
+const dimmer = (): Logic => {
+  const pins = numbers(16, "LED"), FRESH = [0x11, 0x04, 0xe2, 0xe4, 0xe8, 0xe0, ...pins.flatMap(() => [0, 0, 0, 0x10]), 30], N = FRESH.length, HZ = 25e6;
+  const slot = (register: number): number[] => (register === 0xfe ? [N - 1] : register >= 0xfa && register < 0xfe ? pins.map((_, k) => 6 + 4 * k + register - 0xfa) : register < N - 1 ? [register] : []);
+  const bus = onBus({
+    address: (at) => 0x40 + numberOf(numbers(6, "A").map(at)),
+    fresh: [0, ...FRESH].flatMap((v) => bitsOf(v, 8)),
+    write: (memory, byte, k) => {
+      if (!k) return [...bitsOf(byte, 8), ...memory.slice(8)];
+      const all = [...memory], to = numberOf(memory.slice(0, 8)), asleep = memory[8 + 4]!, on = memory[8 + 5]!;
+      if (to !== 0xfe || asleep) for (const s of slot(to)) all.splice(8 + 8 * s, 8, ...bitsOf(to === 0xfe ? Math.max(3, byte) : to ? byte : byte & 0x7f, 8));
+      return on ? [...bitsOf((to + 1) & 255, 8), ...all.slice(8)] : all;
+    },
+    read: (memory) => { const from = numberOf(memory.slice(0, 8)), s = slot(from)[0]; return [s === undefined ? 0 : numberOf(memory.slice(8 + 8 * s, 16 + 8 * s)), memory[8 + 5] ? [...bitsOf((from + 1) & 255, 8), ...memory.slice(8)] : memory]; },
+  });
+  const LEDS = bus.bits, NOW = LEDS + 16 * 32, of = (held: boolean[], register: number) => numberOf(bus.memory(held).slice(8 + 8 * register, 16 + 8 * register));
+  /** One step of its counter; and from when to when a pin is High, or whether it always is. */
+  const step = (held: boolean[]) => (of(held, N - 1) + 1) / HZ, turns = (held: boolean[], k: number): boolean | [number, number] => { const own = held.slice(LEDS + 32 * k, LEDS + 32 * (k + 1)), [on, off] = [numberOf(own.slice(0, 12)), numberOf(own.slice(16, 28))]; return !own[28] && (own[12] || (on === off ? false : [on, off])); };
+  const asleep = (held: boolean[]) => bus.memory(held)[8 + 4]!;
+  return {
+    inputs: ["SCL", "OE", ...numbers(6, "A")], outputs: ["SDA", ...pins], both: ["SDA"], idle: { OE: false, ...Object.fromEntries(numbers(6, "A").map((n) => [n, false])) }, bits: NOW + 16, clocked: true,
+    next: (held, at, rose, fell, share) => {
+      const all = bus.next(held.slice(0, LEDS), at, rose, fell, share), m = bus.memory(all), stopped = !held[0] || (rose("SDA") && at("SCL") && !rose("SCL"));
+      const own = [...all, ...(stopped ? m.slice(8 + 48, 8 + 48 + 512) : held.slice(LEDS, NOW))], count = Math.floor(share("now") / step(own) + 1e-3) % 4096;
+      return [...own, ...pins.map((_, k) => { const t = turns(own, k); return !asleep(own) && (typeof t === "boolean" ? t : t[0] < t[1] ? count >= t[0] && count < t[1] : count >= t[0] || count < t[1]); })];
+    },
+    out: (held, at, k) => { if (k === 0) return bus.pulls(held); const m = bus.memory(held), high = !at("OE") && held[NOW + k - 1]! !== m[16 + 4]!; return !high ? false : m[16 + 2] ? true : null; },
+    wakes: (held, _, now) => {
+      if (!held[0] || asleep(held)) return null;
+      const one = step(held), all = pins.flatMap((_, k) => { const t = turns(held, k); return typeof t === "boolean" ? [] : t; }), round = 4096 * one;
+      return all.length ? Math.min(...all.map((c) => { const t = Math.floor(now / round) * round + c * one; return t > now + one / 100 ? t : t + round; })) : null;
+    },
+  };
+};
+/** What holds a reset until its supply has been over a voltage for a while. It remembers whether it has let go. */
+const holds = (volts: number, high: boolean): Logic => ({
+  inputs: ["VDD"], outputs: ["RESET"], idle: {}, levels: [volts, volts + 0.05], bits: 1, follows: "VDD", resets: { volts, after: RESET, high },
+  next: (held, at, _, __, share) => [at("VDD") && (held[0]! || share("since") >= RESET * (1 - 1e-9))],
+  out: (held) => held[0] !== high,
+  wakes: (held, at, _, turned) => (at("VDD") && !held[0] ? turned + RESET : null),
+});
+const RESET = 0.35, TRIPS: Record<string, number> = { 270: 2.625, 300: 2.925, 315: 3.075, 450: 4.375, 460: 4.475, 475: 4.625, 485: 4.725 };
 /** An LED with three colours that takes the first 24 bits that come to it, and hands on the others. A High that is longer than 0.6 µs is a 1. It remembers how many it has had, and them. */
 const lamp = (): Logic => ({
   inputs: ["DIN"], outputs: ["DOUT"], idle: {}, reach: [0.3, 0.7], bits: 5 + 24,
@@ -241,7 +328,9 @@ const pump = (values: Required<Logic>["pump"]): Logic => ({ inputs: [], outputs:
 // a switch that turns on slowly: these are its times at 3.3 V, and its resistance at 5 V
 const slowly = { ohms: 0.063, most: Infinity, own: [110e-9, 65e-9] as [number, number], wait: 85e-6, rise: 160e-6, back: true };
 const LOGIC: Record<string, Logic> = {
-  WS2812: lamp(), MCP4725: giver(),
+  WS2812: lamp(), MCP4725: giver(), PCF8574: quasi(0x20), PCF8574A: quasi(0x38), PCA9685: dimmer(),
+  ...Object.fromEntries([["01", 8], ["11", 10], ["21", 12]].flatMap(([n, bits]) => [[`MCP49${n}`, writer(["VOUT"], bits as number, ["VREF"])], [`MCP49${Number(n) + 1}`.replace(/49(\d)$/, "490$1"), writer(["VOUTA", "VOUTB"], bits as number, ["VREFA", "VREFB"], true)], [`MCP48${Number(n) + 1}`.replace(/48(\d)$/, "480$1"), writer(["VOUTA", "VOUTB"], bits as number, 2.048)]])),
+  ...Object.fromEntries(Object.entries(TRIPS).flatMap(([n, v]) => [[`MCP100-${n}`, holds(v, false)], [`MCP101-${n}`, holds(v, true)]])),
   "00": gates((a, b) => !(a && b)), "02": gates((a, b) => !(a || b)), "08": gates((a, b) => a && b), 32: gates((a, b) => a || b), 86: gates((a, b) => a !== b),
   "04": several(6, ["A"], ["Y"], {}, (at) => !at("A")), 14: { ...several(6, ["A"], ["Y"], {}, (at) => !at("A")), reach: [0.35, 0.6] },
   125: several(4, ["OE", "A"], ["Y"], { OE: false }, (at) => (at("OE") ? null : at("A"))), 126: several(4, ["OE", "A"], ["Y"], { OE: true }, (at) => (at("OE") ? at("A") : null)),
@@ -341,7 +430,8 @@ const METERS: Record<string, Meter> = { INA219: { plus: "VIN+", minus: "VIN-", s
 /** Those there are, by the names they are sold under. */
 export const TYPES = [...Object.keys(LOGIC), ...Object.keys(METERS)].map((n) => (n === "4017" || n === "4511" ? `CD${n}` : /^\d/.test(n) ? `74HC${n}` : n));
 /** A name without the letters for what it is made in, or for its case: those make no difference here. */
-const plain = (name: string): string => /^(?:TJ|ICL|NJU|MAX|TC|LMC)7660/.test(name) ? "TJ7660" : /^(?:LTC|MAX|ADM|SN75LBC|SN75HVD|UTRS)3?485/.test(name) ? "MAX485" : /^MCP25(?:51|6[12])/.test(name) ? "MCP2561" : /^(?:WS281[1-3]|SK6812)/.test(name) ? "WS2812" : /^(?:NE|NA|SA|SE|LM|NJM)555/.test(name) ? "NE555" : /^LMC555/.test(name) ? "LMC555" : /^(?:MC3[34]063|NJM2360)/.test(name) ? "MC34063" : /^(?:74[A-Z]*|CD)(\d+)[A-Z]*$/.exec(name)?.[1] ?? /^(?:ULN|TB|DRV|INA|MCP|CH|TCK|MIC|RT|ADT)\d+(?:H\d+)?/.exec(name)?.[0] ?? "";
+const plain = (name: string): string => /^MCP10[01]-\d{3}/.exec(name)?.[0] ?? (/^PCF8574A?/.exec(name)?.[0] ?? older(name));
+const older = (name: string): string => /^(?:TJ|ICL|NJU|MAX|TC|LMC)7660/.test(name) ? "TJ7660" : /^(?:LTC|MAX|ADM|SN75LBC|SN75HVD|UTRS)3?485/.test(name) ? "MAX485" : /^MCP25(?:51|6[12])/.test(name) ? "MCP2561" : /^(?:WS281[1-3]|SK6812)/.test(name) ? "WS2812" : /^(?:NE|NA|SA|SE|LM|NJM)555/.test(name) ? "NE555" : /^LMC555/.test(name) ? "LMC555" : /^(?:MC3[34]063|NJM2360)/.test(name) ? "MC34063" : /^(?:74[A-Z]*|CD)(\d+)[A-Z]*$/.exec(name)?.[1] ?? /^(?:ULN|TB|DRV|INA|MCP|PCA|CH|TCK|MIC|RT|ADT)\d+(?:H\d+)?/.exec(name)?.[0] ?? "";
 const find = <T>(all: Record<string, T>, name: string | undefined): T | undefined => { const n = plain(name ?? ""); return Object.hasOwn(all, n) ? all[n] : undefined; };
 /** Whether a pin is an input or an output as is written. */
 export const isEither = (logic: Logic | undefined, pin: string): boolean => !!logic && (!!logic.ports?.pins.includes(pin) || logic.pair?.plus === pin || logic.pair?.minus === pin || !!logic.mux?.groups.some((g) => g.common === pin || g.ways.includes(pin)));

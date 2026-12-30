@@ -1,0 +1,37 @@
+title 電源が下がったら MCU を止める
+BAT1  VDD GND  3V 3    "弱った電池"
+C1    VDD GND  10u
+SW1   VDD M
+LOAD1 M   GND  200mA 3V  "モーターなど"
+part U1   3V MCP100-270
+part MCU  3V
+pin U1.VDD     VDD  power
+pin U1.RESET   RST  output
+pin MCU.RESET  RST  input
+
+@drive
+  time 800m
+  SW1 on 100m..250m
+
+@show
+  slider BAT1 2.6V..3.3V
+  wave VDD RST
+  zoom 90m..270m "電源が下がる"
+  at 180m
+  note "MCU は、電源が低すぎると命令を読み違え、思わぬ動きをします。リセット IC は、電源がある電圧を下回ると MCU を止め、戻ってからしばらく待って、初めから動かし直します。"
+  note "弱った電池は、中の抵抗が大きくなっています。SW1 でモーターを動かすと約 160 mA が流れ、3 Ω で約 0.5 V 下がって、VDD は 2.53 V です。MCP100-270 の境目（標準 2.625 V）を下回るので、RST が Low になります。"
+  note "モーターを止めると、VDD はすぐに 3 V へ戻ります。RST はそこから約 350 ms 待って High になります。電源やクロックが落ち着く前に動き出すのを防ぐためです。"
+  note "多くの MCU には、同じ働き（ブラウンアウトリセット）が入っています。設定で切れていることもあるので、使う前に確かめます。"
+
+@style
+  lang ja
+
+@text en
+  title Stopping an MCU when its supply goes down
+  BAT1 "a weak battery"
+  LOAD1 "a motor, say"
+  zoom "the supply goes down"
+  note "With too low a supply an MCU misreads its program and does what nobody meant. A reset IC stops the MCU once the supply is under some voltage, and lets it begin anew a while after the supply is back."
+  note "A weak battery has more resistance inside. With the motor on by SW1 some 160 mA flow, which takes about 0.5 V at 3 Ω, so VDD is 2.53 V. That is under the 2.625 V at which an MCP100-270 typically acts, and RST goes Low."
+  note "Once the motor stops, VDD is back at 3 V at once. RST waits for some 350 ms more before it goes High, such that nothing runs before the supply and the clock have settled."
+  note "Many MCUs have the same inside, as a brown-out reset. It may be turned off by a setting, so look before you count on it."

@@ -1,0 +1,47 @@
+title 12 V の部品を、3 本の線で 8 個まで入り切りする
+power V12 12
+power V5  5
+L1     V12 D0  300m 400  "リレーのコイル"
+LOAD1  V12 D1  100mA 12V "LED テープ"
+part MCU  5V
+part U1   5V TPIC6B595
+pin MCU.CS      RCK   output
+pin MCU.SCK     SCK   output
+pin MCU.MOSI    MOSI  output
+pin U1.RCK      RCK   input
+pin U1.SRCK     SCK   input
+pin U1.SER      MOSI  input
+pin U1.DRAIN0   D0    open-drain
+pin U1.DRAIN1   D1    open-drain
+
+@drive
+  time 5m
+  MCU.CS on 0..0.99m 1.02m..2.99m 3.02m..5m
+  MCU.SCK MCU.MOSI spi 1m 1MHz 0x03
+  MCU.SCK MCU.MOSI spi 3m 1MHz 0x02
+
+@show
+  slider L1 50m..500m
+  wave RCK D0 D1 L1 LOAD1
+  zoom 0.95m..1.07m "0x03 を送る"
+  zoom 2.98m..3.3m "0x02 を送る"
+  at 2m
+  measure high D0
+  note "TPIC6B595 は、74HC595 と同じように、1 ビットずつ受け取って 8 本の端子に並べる IC です。違うのは出力で、GND へ引くだけの MOSFET になっています。1 本に 150 mA まで流せて、50 V まで耐えるので、12 V や 24 V の部品をそのままつなげます。"
+  note "1 を送った端子が GND に引き、つないだ部品に電流が流れます。0 なら離します。RCK が High になった時に、8 本がいっせいに変わります。SEROUT を次の IC の SER につなぐと、3 本の線のまま、16 個、24 個と増やせます。"
+  note "リレーのコイルは、切った瞬間に高い電圧を出します。この IC は、中で約 50 V に抑えるので、小さなリレーならダイオードなしで使えます。その間、IC の中で熱になります。"
+  note "入力は、電源の 85 % を超えないと High と決まりません。5 V なら 4.25 V です。3.3 V の MCU からは、74HCT の IC などを通します。電源を入れた直後の中身は決まっていないので、G を High にして出力を止めておくか、SRCLR で消してから使います。"
+
+@style
+  lang ja
+
+@text en
+  title Switching up to eight parts at 12 V over three lines
+  L1 "the coil of a relay"
+  LOAD1 "an LED strip"
+  zoom "0x03 is sent"
+  zoom "0x02 is sent"
+  note "A TPIC6B595 takes one bit after the other and puts them on eight pins, as a 74HC595 does. What is different are its outputs: MOSFETs that only pull to GND. Each stands 150 mA and 50 V, so parts at 12 V or 24 V are joined to it as they are."
+  note "A pin that was sent a 1 pulls to GND, and current flows through what is on it. With a 0 it lets go. All eight change together as RCK goes High. Join SEROUT to the SER of the next one, and the same three lines do for 16, 24 and more."
+  note "The coil of a relay makes a high voltage at the moment it is cut off. This IC holds that at some 50 V inside, so a small relay needs no diode. While it does, that turns into heat inside."
+  note "An input is only sure to be High over 85 % of the supply, 4.25 V at 5 V. From an MCU at 3.3 V, put a 74HCT gate or the like in between. What is in it is not known as it is powered up: keep the outputs off with G High, or clear it with SRCLR first."

@@ -155,6 +155,7 @@ pin SR1.QA     QA     output
 | Name | What it does | Inputs | Outputs |
 |---|---|---|---|
 | `74HC595` | Takes in bits one after the other and shows them all at once | `SER` `SRCLK` `RCLK` (`OE` `SRCLR`) | `QA` to `QH`, `QH'` |
+| `TPIC6B595` | The same, with outputs that only pull to GND (`open-drain`), for larger currents | `SER` `SRCK` `RCK` (`G` `SRCLR`) | `DRAIN0` to `DRAIN7`, `SEROUT` |
 | `74HC165` | Takes in bits all at once and hands them on one after the other | `SH/LD` `CLK` (`INH` `SER` `A` to `H`) | `QH` `QH'` |
 | `74HC138` | Makes one of eight Low, by three bits | `A` `B` `C` (`G1` `G2A` `G2B`) | `Y0` to `Y7` |
 | `CD4017` | Makes one of ten High, the next with each clock | `CLK` (`INH` `CLR`) | `Q0` to `Q9`, `CO` |
@@ -454,12 +455,15 @@ pin DR1.AO2   M2   output
 | `TB6612FNG` | Turns two motors either way | `AIN1` `AIN2` `PWMA` `BIN1` `BIN2` `PWMB` `STBY` | `AO1` `AO2` `BO1` `BO2` | `VM` |
 | `DRV8835` | The same; with `MODE` High, `AIN1` is the direction and `AIN2` turns it on | `AIN1` `AIN2` `BIN1` `BIN2` (`MODE`) | `AOUT1` `AOUT2` `BOUT1` `BOUT2` | `VM` |
 | `TB67H450` | Turns one motor either way | `IN1` `IN2` | `OUT1` `OUT2` | `VM` |
+| `L298N` | Turns two motors either way, with bipolar transistors and no diodes | `IN1` `IN2` `ENA` `IN3` `IN4` `ENB` | `OUT1` to `OUT4` | `VS` |
 | `A4988` | Turns a stepper motor by a step each time `STEP` goes up | `STEP` `DIR` `SLEEP` `RESET` (`MS1` `MS2` `MS3` `ENABLE`) | `OUT1A` `OUT1B` `OUT2A` `OUT2B` | `VBB` |
 | `DRV8825` | The same, with steps as fine as 1/32 | `STEP` `DIR` `nSLEEP` `nRESET` (`MODE0` `MODE1` `MODE2` `nENBL`) | `AOUT1` `AOUT2` `BOUT1` `BOUT2` | `VMA` |
 | `ULN2003` | Pulls seven lines to GND; its outputs are written as `open-drain` | `1B` to `7B` | `1C` to `7C` | (`COM`) |
 | `TBD62083` | Pulls eight lines to GND, with MOSFETs; `open-drain` as well | `I1` to `I8` | `O1` to `O8` | (`COMMON`) |
 
 Only the inputs that the outputs in use go by are needed. `VM` is a `power` pin: the High of the outputs comes from there. `COM` of a `ULN2003`, or `COMMON` of a `TBD62083`, is where its diodes lead what a coil makes as it is switched off.
+
+An `L298N` may have `VSS` too, a `power` pin for the 5 V of its logic. Resistors to measure a current go to `SENSEA` and `SENSEB`, which are `analog`; left out, they are taken to be at GND. Put diodes beside it for a motor or a coil.
 
 An `A4988` also needs its `REF`, which sets the current, and its `SENSE1` and `SENSE2`, which measure it. All of them are `analog` pins, and a resistor of some 0.1 Ω goes from each `SENSE` to GND. On a `DRV8825` they are `AVREF` and `BVREF`, and `ISENA` and `ISENB`. Write a winding of the motor as a coil with a resistance, such as `L1 A1 B1 2.8m 1.5`.
 
@@ -696,6 +700,8 @@ Components are worked out with simple models, so expect differences from real on
 - The most current an `A4988` lets through is the voltage at `REF` ÷ (8 × the resistor it is measured by). One output has 0.32 Ω, and a diode leaves 1.2 V at 1.5 A. The current is off for 30 µs at a time, and is not looked at for 1 µs after it is on again. `ROSC` is taken to be at VDD. How the shaft turns, the voltage a turning motor makes, the 1 ms it needs to wake up, and that it stops when it is too hot or carries too much are left out.
 - The most current a `DRV8825` lets through is the voltage at `AVREF` or `BVREF` ÷ (5 × the resistor it is measured by). The current is turned on again every 33 µs (30 kHz), and is not looked at for 3.75 µs after that. So with a high voltage and a winding of little inductance it can go over what is set. One output has 0.2 Ω, as at 25 °C. `DECAY` is taken to be left open. The voltage of its diodes is not in the datasheet: it is taken as 1 V at 1 A.
 - An output of a `TBD62083` has 2 Ω, and its diodes leave 2 V, the most in its datasheet. Its inputs are High from 2.5 V on and Low under 0.6 V, and take nothing, where a real one takes up to 0.1 mA.
+- An output of a `TPIC6B595` has 4.2 Ω, and one that is let go of is held at 50 V at most. Its inputs are High from 85 % of the supply on and Low under 15 %. That it holds a current back at some 0.5 A is left out. All that is in it is taken to be 0 at first.
+- At 1 A, High of an `L298N` is some 1.35 V under `VS`, and Low some 1.2 V over ground. Its inputs are High from 2.3 V on and Low under 1.5 V. What it takes for itself (some tens of mA), and that it stops when it is too hot, are left out. Without diodes beside it a real one breaks. Here a coil is taken to stop at 50 V.
 - A memory takes the whole 5 ms that its datasheet allows for keeping what was written. Many are done sooner.
 - An `MCP73831` is the one with `-2AC` in its name, with the typical values. It works from 3.45 V on. What it takes for itself (about 0.5 mA), and that it gives less when it is too hot, are left out. The battery does not fill up: its voltage is the one that is written.
 - A `TP4056` has the typical values too. It works with a supply over 3.8 V that is 0.1 V over the battery. The 1200 it goes by is 1000 or 1100 for some, by maker and by year. `TEMP` is taken to be at GND, so that it does not look at how warm the battery is, and cannot be written.
@@ -817,11 +823,13 @@ Before a picture is given out, the connections are read back from the lines as d
 | A relay driven by an IC | [relay-ic.glyph](examples/relay-ic.glyph) | [SVG](examples/relay-ic.en.svg) |
 | Driving a relay from 3.3 V alone | [relay-mos.glyph](examples/relay-mos.glyph) | [SVG](examples/relay-mos.en.svg) |
 | A relay that keeps itself on | [relay-hold.glyph](examples/relay-hold.glyph) | [SVG](examples/relay-hold.en.svg) |
+| Switching up to eight parts at 12 V over three lines | [shift-sink.glyph](examples/shift-sink.glyph) | [SVG](examples/shift-sink.en.svg) |
 | Dimming a lamp on alternating current | [triac.glyph](examples/triac.glyph) | [SVG](examples/triac.en.svg) |
 | Switching a heater on a high voltage with an IGBT | [igbt.glyph](examples/igbt.glyph) | [SVG](examples/igbt.en.svg) |
 | The current of a motor as it starts | [motor-start.glyph](examples/motor-start.glyph) | [SVG](examples/motor-start.en.svg) |
 | Motor | [motor.glyph](examples/motor.glyph) | [SVG](examples/motor.en.svg) |
 | A motor driven by an IC made for it | [motor-driver.glyph](examples/motor-driver.glyph) | [SVG](examples/motor-driver.en.svg) |
+| A motor driver that takes much of the voltage (L298N) | [motor-bipolar.glyph](examples/motor-bipolar.glyph) | [SVG](examples/motor-bipolar.en.svg) |
 | Turning a stepper motor with an A4988 | [stepper.glyph](examples/stepper.glyph) | [SVG](examples/stepper.en.svg) |
 | Sounding a speaker | [speaker.glyph](examples/speaker.glyph) | [SVG](examples/speaker.en.svg) |
 | Choosing which way a motor turns | [select.glyph](examples/select.glyph) | [SVG](examples/select.en.svg) |

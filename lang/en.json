@@ -119,6 +119,7 @@
   "clocked": "the clock of {0} is taken to be 25 MHz sharp and to have counted from the beginning; new numbers count from the stop on I2C on",
   "quasi": "a pin of {0} pulls to GND after a 0 and is let go of after a 1, with a weak pull-up inside (taken as {1}); at first all are 1",
   "pulls": "the outputs of {0} only pull to ground, through {1}; its inputs are High from {2} on, and what they take (0.1 mA at most) is left out",
+  "bipolar": "the outputs of {0} are bipolar transistors: at {4}, High is {2} under {1}, and Low is {3} over ground. There are no diodes inside. Without any beside it, a coil that is cut off is taken to go up to {5}",
   "keeps": "only the first {1} bytes of {0} are there, and all are 0xFF at first; for {2} after being written it does not answer",
   "chops": "{0} turns the current of a winding off at the voltage of {1} ÷ ({2} × the resistor it is measured by) × the share of the step, and on again {3} later, and does not look at it for {4} after that; in a step to less current the voltage is turned around for the first {5}; what a turning motor makes is left out",
   "beats": "{0} turns the current of a winding off at the voltage of {1} ÷ ({2} × the resistor it is measured by) × the share of the step, and on again at a beat of {3}, and does not look at it for {4} after that; in a step to less current the voltage is turned around until {5} after the beat; what a turning motor makes is left out",

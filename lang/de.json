@@ -119,6 +119,7 @@
   "clocked": "der Takt von {0} gilt als genau 25 MHz und zählt vom Anfang an; neue Zahlen gelten ab dem Stopp auf I2C",
   "quasi": "ein Pin von {0} zieht nach einer 0 auf GND und wird nach einer 1 losgelassen, mit einem schwachen Pull-up innen (als {1} angenommen); anfangs sind alle 1",
   "pulls": "die Ausgänge von {0} ziehen nur nach Masse, über {1}; die Eingänge sind ab {2} High, ihr Strom (höchstens 0,1 mA) ist weggelassen",
+  "bipolar": "die Ausgänge von {0} sind Bipolartransistoren: bei {4} liegt High {2} unter {1}, und Low {3} über Masse. Dioden sind nicht eingebaut. Ohne äußere Dioden geht eine abgeschaltete Spule bis {5}",
   "keeps": "von {0} gibt es nur die ersten {1} Bytes, anfangs alle 0xFF; nach dem Schreiben antwortet es {2} lang nicht",
   "chops": "{0} schaltet den Strom einer Wicklung bei der Spannung von {1} ÷ ({2} × Messwiderstand) × Anteil des Schritts ab und nach {3} wieder ein und beachtet ihn danach {4} lang nicht; bei einem Schritt zu weniger Strom wird die Spannung für die ersten {5} umgekehrt; was ein drehender Motor erzeugt, ist weggelassen",
   "beats": "{0} schaltet den Strom einer Wicklung bei der Spannung von {1} ÷ ({2} × Messwiderstand) × Anteil des Schritts ab und im Takt von {3} wieder ein und beachtet ihn danach {4} lang nicht; bei einem Schritt zu weniger Strom ist die Spannung bis {5} nach dem Takt umgekehrt; was ein drehender Motor erzeugt, ist weggelassen",

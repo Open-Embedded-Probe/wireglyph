@@ -1,0 +1,53 @@
+title 電圧を多く失うモーター用 IC（L298N）
+power VM 6
+power V5 5
+MOT1  A1 A2  6V 150mA 1A 20ms
+D1    A1 VM  schottky
+D2    A2 VM  schottky
+D3    GND A1 schottky
+D4    GND A2 schottky
+part MCU  5V
+part DR1  5V L298N
+pin MCU.D7    IN1  output
+pin MCU.D8    IN2  output
+pin MCU.D9    PWM  output
+pin DR1.IN1   IN1  input
+pin DR1.IN2   IN2  input
+pin DR1.ENA   PWM  input
+pin DR1.OUT1  A1   output
+pin DR1.OUT2  A2   output
+pin DR1.VS    VM   power
+pin DR1.VSS   V5   power
+
+@drive
+  time 600m
+  MCU.D7 on 20m..150m 450m..600m
+  MCU.D8 on 300m..600m
+  MCU.D9 on 0..600m
+
+@show
+  wave MOT1 A1 A2
+  zoom 0..150m "正転"
+  zoom 150m..300m "手を離す"
+  zoom 300m..450m "逆転"
+  zoom 450m..600m "ブレーキ"
+  at 120m
+  measure current MOT1 max 2
+  note "L298N は、古くからあるモーター用の IC で、安いモジュールでよく見ます。IN1 と IN2 で向きを、ENA で動かすかどうかを決めます。4 つの出力で、モーターを 2 つ動かせます。"
+  note "新しい IC との違いは、中身が MOSFET ではなく、普通のトランジスターであることです。電源の側と GND の側で、それぞれ 0.7 V 以上を失います。1 A では、合わせて約 2.5 V です。6 V の電源でも、モーターには 4.6 V ほどしかかかりません。"
+  note "失った電圧は、熱になります。1 A を流し続けると約 2.5 W なので、大きな放熱板が付いています。電池や低い電圧で使うなら、TB6612FNG や DRV8835 のような MOSFET のものが向いています。"
+  note "モーターを切った瞬間の電流を逃がすダイオードは、中に入っていません。D1〜D4 を必ず付けます。市販のモジュールには付いています。"
+
+@style
+  lang ja
+
+@text en
+  title A motor driver that takes much of the voltage (L298N)
+  zoom "forward"
+  zoom "let go"
+  zoom "reverse"
+  zoom "brake"
+  note "The L298N is an old IC for motors, found on many cheap modules. IN1 and IN2 say which way, and ENA whether at all. With its four outputs it drives two motors."
+  note "Unlike newer ones it has bipolar transistors inside, not MOSFETs. The one to the supply and the one to ground each take 0.7 V or more. At 1 A that is some 2.5 V together. With a supply of 6 V the motor gets only about 4.6 V."
+  note "The voltage it takes turns into heat: with 1 A all the time some 2.5 W, hence the large heat sink. For batteries, or a low voltage, one with MOSFETs such as a TB6612FNG or a DRV8835 does better."
+  note "There are no diodes inside for the current of the motor as it is turned off. D1 to D4 have to be there. Modules come with them."

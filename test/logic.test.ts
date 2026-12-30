@@ -123,12 +123,12 @@ test("what cannot be such a part is told", () => {
     ["part U1 5V 74HC595\npin U1.SER D input", "U1 needs its SRCLK, RCLK too"],
     [`part U1 5V 74HC595\n${pins}\npin U1.QA X output\n@drive\nU1.QA on 0..1m`, "U1.QA goes by the inputs of U1"],
   ] as const) assert.ok(errors(text).some((e) => e.includes(want)), `${want}: ${errors(text)}`);
-  for (const n of TYPES) { const l = logicOf(n); if (!l || l.switcher || l.ports || l.feed || l.mux || l.pump || l.pair || l.both || l.asks || l.gives || l.follows || l.clocked || l.keeps || l.chops) continue; assert.equal(new Set([...l.inputs, ...l.outputs]).size, l.inputs.length + l.outputs.length); assert.ok(Object.keys(l.idle).every((k) => l.inputs.includes(k))); }
+  for (const n of TYPES) { const l = logicOf(n); if (!l || l.switcher || l.ports || l.feed || l.mux || l.pump || l.pair || l.both || l.asks || l.gives || l.follows || l.clocked || l.keeps || l.chops || l.plain || (l.power && !isSink(l.power) && l.power.bare)) continue; assert.equal(new Set([...l.inputs, ...l.outputs]).size, l.inputs.length + l.outputs.length); assert.ok(Object.keys(l.idle).every((k) => l.inputs.includes(k))); }
 });
 
 test("they are drawn right, whatever the length of their names, and do not fight", () => {
   for (const n of TYPES) {
-    const l = logicOf(n); if (!l || l.switcher || l.ports || l.feed || l.mux || l.pump || l.pair || l.both || l.asks || l.gives || l.follows || l.clocked || l.keeps || l.chops) continue;
+    const l = logicOf(n); if (!l || l.switcher || l.ports || l.feed || l.mux || l.pump || l.pair || l.both || l.asks || l.gives || l.follows || l.clocked || l.keeps || l.chops || l.plain || (l.power && !isSink(l.power) && l.power.bare)) continue;
     const sinks = l.power && isSink(l.power), name = `A_LONG_NAME`, text = [`part ${name} 3.3V ${n.replace("HC", "HCT")} max 60V 3.5A`, "part MCU 3.3V", ...l.inputs.flatMap((p, k) => [`pin ${name}.${p} N${k} input`, `pin MCU.${p} N${k} output`]), ...l.outputs.flatMap((p, k) => [`pin ${name}.${p} Q${k} ${(sinks || p === l.guard?.flag || p === "DISCH") ? "open-drain" : "output"}`, `R${k} Q${k} A${k} 330`, (sinks || p === l.guard?.flag || p === "DISCH") ? `LED${k} VCC A${k} 2V` : `LED${k} A${k} GND 2V`]), ...(l.power ? ["power VCC 5", `pin ${name}.${l.power.from} VCC power`] : []), ...(l.guard ? ["power VCC 5", `pin ${name}.${l.guard.from} VCC power`, `pin ${name}.${l.guard.set} SET analog`, "R99 SET GND 56k"] : []), "@drive", `MCU.${l.inputs[0]} on 1m..2m`].join("\n"), doc = parse(text);
     assert.deepEqual(doc.diagnostics, []);
     const { layout: drawn, diagnostics } = layout(doc, true);
@@ -387,6 +387,24 @@ test("a TBD62083 leaves only what its resistance does, and takes nothing at its 
   assert.ok(!r.i.has("U1.I8"));
 });
 
+test("an L298 leaves the voltage of its transistors, and has no diodes of its own", () => {
+  const at = (load: string, inputs = "10", more = "") => run(`power VS 12\npower VCC 5\nR1 A B ${load}\npart U1 5V L298N\npin U1.IN1 ${inputs[0] === "1" ? "VCC" : "GND"} input\npin U1.IN2 ${inputs[1] === "1" ? "VCC" : "GND"} input\npin U1.ENA ${inputs[2] ?? "VCC"} input\npin U1.OUT1 A output\npin U1.OUT2 B output\npin U1.VS VS power\npin U1.VSS VCC power${more}`).r, end = (r: Run, net: string) => r.v.get(net)!.at(-1)!;
+  // 1 A: the datasheet has 1.35 V and 1.2 V
+  const one = at("9.45"), i = one.i.get("R1")!.at(-1)!; assert.ok(Math.abs(i - 1) < 0.01); assert.ok(Math.abs(12 - end(one, "A") - 1.35) < 0.02 && Math.abs(end(one, "B") - 1.2) < 0.02, `${end(one, "A")} ${end(one, "B")}`);
+  assert.ok(Math.abs(one.i.get("U1.OUT1")!.at(-1)! - i) < 1e-3 && Math.abs(one.i.get("U1.OUT2")!.at(-1)! + i) < 1e-3);
+  assert.ok(Math.abs(at("9.45", "01").i.get("R1")!.at(-1)! + i) < 1e-3); assert.ok(Math.abs(at("9.45", "11").i.get("R1")!.at(-1)!) < 1e-6);
+  // through a resistor that the current is measured by
+  const seen = at("9.45", "10", "\npin U1.SENSEA S analog\nR2 S GND 0.5"); assert.ok(Math.abs(end(seen, "S") - 0.5 * seen.i.get("R1")!.at(-1)!) < 1e-3 && end(seen, "S") > 0.45);
+  // a coil that is let go of goes on through diodes beside it, and without them as far as is taken to be
+  const coil = (more: string) => run(`power VS 12\npower VCC 5\nL1 A GND 10m 24\npart MCU 5V\npart U1 5V L298N\npin MCU.D EN output\npin U1.IN1 VCC input\npin U1.ENA EN input\npin U1.OUT1 A output\npin U1.VS VS power${more}\n@drive\ntime 4m\nMCU.D on 0..2m`).r.v.get("A")!.reduce((a, b) => Math.min(a, b));
+  assert.ok(coil("\nD1 GND A schottky") > -0.6); assert.ok(coil("") < -30 && coil("") > -45);
+});
+test("a TPIC6B595 takes its bits as a 74HC595 does, and pulls to ground", () => {
+  const doc = `power V12 12\npower VCC 5\nL1 V12 D0 100m 400\nR2 V12 D1 120\npart MCU 5V\npart U1 5V TPIC6B595\npin MCU.CS RCK output\npin MCU.SCK SCK output\npin MCU.MOSI MOSI output\npin MCU.G G output\npin U1.RCK RCK input\npin U1.SRCK SCK input\npin U1.SER MOSI input\npin U1.G G input\npin U1.DRAIN0 D0 open-drain\npin U1.DRAIN1 D1 open-drain\npin U1.SEROUT OUT output\n@drive\ntime 3m\nMCU.CS on 0..5u 0.2m..1u`.replace("0.2m..1u", "0.2m..1.9m 2m..3m"), { r } = run(`${doc}\nMCU.SCK MCU.MOSI spi 20u 1MHz 0x83\nMCU.SCK MCU.MOSI spi 1.92m 1MHz 0x02\nMCU.G on 1m..1.2m`), at = (net: string, t: number) => valueAt(r, r.v.get(net)!, t);
+  assert.ok(at("D1", 0.1e-3) > 11.9 && Math.abs(at("D1", 0.9e-3) - (12 * 4.2) / 124.2) < 1e-3); assert.ok(at("D1", 1.1e-3) > 11.9 && at("D1", 1.5e-3) < 0.5); // G lets go of all
+  assert.ok(at("OUT", 0.5e-3) > 4.9); assert.ok(at("OUT", 2.5e-3) < 0.1);
+  assert.ok(at("D0", 1.8e-3) < 0.2); assert.ok(Math.max(...r.v.get("D0")!) > 49 && Math.max(...r.v.get("D0")!) < 51); // the coil, held inside
+});
 test("a MAX7219 lights one digit after the other, by what it was told over SPI", () => {
   const told = (words: number[]) => ["time 1.2m", `MCU.CS on 0..5u ${words.map((_, k) => `${25 * k + 25}u..${k === words.length - 1 ? "1.2m" : `${25 * k + 30}u`}`).join(" ")}`, ...words.map((w, k) => `MCU.SCK MCU.MOSI spi ${25 * k + 7}u 1MHz 0x${(w >> 8).toString(16).padStart(2, "0")} 0x${(w & 255).toString(16).padStart(2, "0")}`)].join("\n");
   const lit = (words: number[], more = "", ohms = "28k") => run(`power V5 5\nR1 V5 ISET ${ohms}\n${["A", "B", "G"].flatMap((x, k) => [0, 1].map((d) => `LED${k}${d} ${x} D${d} 1.8V`)).join("\n")}\npart MCU 5V\npart U1 5V MAX7219\npin MCU.CS LOAD output\npin MCU.SCK SCK output\npin MCU.MOSI MOSI output\npin U1.LOAD LOAD input\npin U1.CLK SCK input\npin U1.DIN MOSI input\npin U1.V+ V5 power\npin U1.ISET ISET analog\npin U1.SEGA A output\npin U1.SEGB B output\npin U1.SEGG G output\npin U1.DIG0 D0 output\npin U1.DIG1 D1 output${more}\n@drive\n${told(words)}`).r;

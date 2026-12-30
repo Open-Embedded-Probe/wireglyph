@@ -119,6 +119,7 @@
   "clocked": "o relógio de {0} é tomado como 25 MHz exatos e conta desde o início; os números novos valem a partir do stop no I2C",
   "quasi": "um pino de {0} puxa para GND após um 0 e é solto após um 1, com um pull-up interno fraco (tomado como {1}); no início todos são 1",
   "pulls": "as saídas de {0} só puxam para a massa, através de {1}; as entradas estão em High a partir de {2}, e a sua corrente (0,1 mA no máximo) não é tratada",
+  "bipolar": "as saídas de {0} são transistores bipolares: com {4}, High fica {2} abaixo de {1} e Low {3} acima do terra. Não há diodos dentro. Sem diodos externos, supõe-se que uma bobina desligada suba até {5}",
   "keeps": "de {0} só existem os primeiros {1} bytes, todos 0xFF no início; após uma escrita não responde durante {2}",
   "chops": "{0} corta a corrente de um enrolamento à tensão de {1} ÷ ({2} × a resistência de medida) × a parte do passo, volta a ligá-la {3} depois e não olha para ela durante {4}; num passo para menos corrente, a tensão é invertida nos primeiros {5}; o que um motor a rodar produz não é tratado",
   "beats": "{0} corta a corrente de um enrolamento à tensão de {1} ÷ ({2} × a resistência de medida) × a parte do passo, volta a ligá-la ao ritmo de {3} e não olha para ela durante {4}; num passo para menos corrente, a tensão é invertida até {5} após cada início; o que um motor a rodar produz não é tratado",

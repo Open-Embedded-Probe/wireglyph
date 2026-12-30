@@ -2,7 +2,7 @@
 /** Null: the output has let go. */
 export type Level = boolean | null;
 /** Outputs that go to the supply of the motor or to ground through so many ohms, each with a diode to either: `drop` volts at `amps`. */
-export type Bridge = { from: string; ohms: number; drop: number; amps: number; /** Where an output goes instead of to ground, as to a resistor that its current is measured by. */ below?: Record<string, string> };
+export type Bridge = { from: string; ohms: number; drop: number; amps: number; /** Where an output goes instead of to ground, as to a resistor that its current is measured by. */ below?: Record<string, string>; /** It is made of bipolar transistors: what is left over the one to the supply and the one to ground, as with a switching regulator. There are no diodes, and over this voltage something flows all the same. */ bare?: { above: Switcher["below"]; below: Switcher["below"]; breaks: number } };
 /** Outputs that pull to ground, each by a pair of transistors: `left` volts at 100 mA before the resistance; with a diode to `from`, where that is wired; what its inputs take goes through a resistor to a junction. */
 export type Charge = { from: string; to: string; set: string; volts: number; per: number; least: number; ohms: number; slow: [share: number, under: number, back: number]; full: number; again: number; starts: [number, number]; /** How far its supply has to be over the battery for it to begin, and to go on. */ lead: [number, number] };
 /** What watches one cell: from which voltage of it on it may not be charged any more, under which it may again, and after how long; the same the other way for what is taken out; and at which voltages at its sense pin too much flows, each with how long that may be. */
@@ -53,6 +53,8 @@ export type Logic = {
   chops?: { senses: string[]; refs: string[]; over: (held: boolean[], k: number) => number | "back" | "wait" | null; /** What the datasheet gives: the share of `refs` at its most, how long it is off, how long it looks away after it is on, and how much of being off is against the current; and whether it goes on again at a beat instead, which `off` is then the time of. */ share: number; off: number; blank: number; fast: number; beats?: boolean };
   /** What charges a battery from a supply: with `per` ÷ the resistor at `set` amperes, up to its voltage; with a share of that while the battery is under a share of the voltage; not any more once what it takes is under a share, until its voltage has gone back to one. `at` has UP, SLOW and FULL of it. */
   charge?: Charge;
+  /** Outputs that are like those of other ICs, though the rest are made for more. */
+  plain?: string[];
   /** What it sees of the voltage at one of its pins: `at` of that name is High once it is over `more`, until it is under `less`. */
   sees?: Record<string, [pin: string, less: number, more: number]>;
   /** What watches a cell. The third of what it remembers is that too much has flowed. */
@@ -485,7 +487,7 @@ const MAX7219 = ((): Logic => {
   // of the time for a digit, 1/32 is dark; then its segments are lit for 1/32 to 31/32
   const lit = (m: boolean[]) => (m[ON + 1] ? 32 : 2 * numberOf(m.slice(BRIGHT, LAST)) + 2) / 32, goes = (m: boolean[]) => !!(m[ON] || m[ON + 1]);
   return {
-    inputs: ["DIN", "CLK", "LOAD"], outputs: ["DOUT", ...sinks, ...sources], idle: {}, levels: [0.8, 3.5], bits: AT + 5, follows: "V+",
+    inputs: ["DIN", "CLK", "LOAD"], outputs: ["DOUT", ...sinks, ...sources], plain: ["DOUT"], idle: {}, levels: [0.8, 3.5], bits: AT + 5, follows: "V+",
     grid: { sources, sinks, set: "ISET", amps: (ohms) => 0.04 * (11.8e3 / ohms) ** 0.822, least: 9.53e3, ohms: 25, off: 60, low: 2, high: 150, each: EACH },
     next: (held, at, rose, fell, share) => {
       const m = [...held], put = (from: number, bits: boolean[]) => { m.splice(from, bits.length, ...bits); };
@@ -592,6 +594,13 @@ const LOGIC: Record<string, Logic> = {
     next: (held, at, rose) => { const was = held.slice(0, 8); return [...(!at("SRCLR") ? was.map(() => false) : rose("SRCLK") ? [at("SER"), ...was.slice(0, 7)] : was), ...(rose("RCLK") ? was : held.slice(8))]; },
     out: (held, at, k) => (k === 8 ? held[7]! : at("OE") ? null : held[8 + k]!),
   },
+  // the same with eight that only pull to ground, for more current and voltage
+  TPIC6B595: {
+    inputs: ["SER", "SRCK", "RCK", "G", "SRCLR"], outputs: [...numbers(8, "DRAIN"), "SEROUT"], plain: ["SEROUT"], idle: { G: false, SRCLR: true }, reach: [0.15, 0.85], bits: 16,
+    next: (held, at, rose) => { if (!at("SRCLR")) return held.map(() => false); const was = held.slice(0, 8); return [...(rose("SRCK") ? [at("SER"), ...was.slice(0, 7)] : was), ...(rose("RCK") ? was : held.slice(8))]; },
+    out: (held, at, k) => (k === 8 ? held[7]! : !at("G") && held[8 + k]!),
+    power: { from: "", ohms: 4.2, left: 0, drop: 2, amps: 0.35, breaks: 50, input: { ohms: 0, volts: 0 }, mos: true },
+  },
   // eight in at once, and out one after the other
   165: {
     inputs: ["SH/LD", "CLK", "INH", "SER", ...letters(8)], outputs: ["QH", "QH'"], idle: { INH: false, SER: false, ...Object.fromEntries(letters(8).map((n) => [n, false])) }, bits: 8,
@@ -620,6 +629,12 @@ const LOGIC: Record<string, Logic> = {
     inputs: ["AIN1", "AIN2", "BIN1", "BIN2", "MODE"], outputs: ["AOUT1", "AOUT2", "BOUT1", "BOUT2"], by: (o) => [`${o[0]}IN1`, `${o[0]}IN2`, "MODE"], idle: { MODE: false }, bits: 0,
     power: { from: "VM", ohms: 0.1525, drop: 1, amps: 1 },
     out: (_, at, k) => { const x = k < 2 ? "A" : "B", one = at(`${x}IN1`), two = at(`${x}IN2`); return at("MODE") ? two && one === !!(k % 2) : half(one, two, k % 2); },
+  },
+  // two bridges of bipolar transistors, with nothing beside them
+  L298: {
+    inputs: ["IN1", "IN2", "IN3", "IN4", "ENA", "ENB"], outputs: numbers(5, "OUT").slice(1), by: (o) => [`IN${o[3]}`, Number(o[3]) < 3 ? "ENA" : "ENB"], idle: {}, levels: [1.5, 2.3], bits: 0,
+    power: { from: "VS", ohms: 0, drop: 0, amps: 2, below: { OUT1: "SENSEA", OUT2: "SENSEA", OUT3: "SENSEB", OUT4: "SENSEB" }, bare: { above: { volts: 0.379, ohms: 0.614 }, below: { volts: 0.379, ohms: 0.464 }, breaks: 50 } },
+    out: (_, at, k) => (at(k < 2 ? "ENA" : "ENB") ? at(`IN${k + 1}`) : null),
   },
   // for the windings of a stepper motor: the one is off for so long at a time, the other goes on again at each beat
   A4988: stepper({
@@ -673,7 +688,7 @@ const METERS: Record<string, Meter> = { INA219: { plus: "VIN+", minus: "VIN-", s
 export const TYPES = [...Object.keys(LOGIC), ...Object.keys(METERS)].map((n) => (n === "4017" || n === "4511" ? `CD${n}` : /^\d+$/.test(n) ? `74HC${n}` : n));
 /** A name without the letters for what it is made in, or for its case: those make no difference here. */
 const plain = (name: string): string => /^MCP10[01]-\d{3}/.exec(name)?.[0] ?? (/^PCF8574A?/.exec(name)?.[0] ?? (/^24(?:AA|LC|FC|C)(?:32|64|128|256|512)\b/.test(name) ? (/32|64/.test(name) ? "24LC64" : /512/.test(name) ? "24LC512" : "24LC256") : null) ?? older(name));
-const older = (name: string): string => /^SHT3[015]/.test(name) ? "SHT31" : /^TP4056/.test(name) ? "TP4056" : /^MAX7219/.test(name) ? "MAX7219" : /^DW01A/.test(name) ? "DW01A" : /^(?:TJ|ICL|NJU|MAX|TC|LMC)7660/.test(name) ? "TJ7660" : /^(?:LTC|MAX|ADM|SN75LBC|SN75HVD|UTRS)3?485/.test(name) ? "MAX485" : /^MCP25(?:51|6[12])/.test(name) ? "MCP2561" : /^(?:WS281[1-3]|SK6812)/.test(name) ? "WS2812" : /^(?:NE|NA|SA|SE|LM|NJM)555/.test(name) ? "NE555" : /^LMC555/.test(name) ? "LMC555" : /^(?:MC3[34]063|NJM2360)/.test(name) ? "MC34063" : /^(?:74[A-Z]*|CD)(\d+)[A-Z]*$/.exec(name)?.[1] ?? /^(?:ULN|TBD?|DRV|A|INA|MCP|PCA|CH|TCK|MIC|RT|ADT|DS)\d+(?:H\d+)?/.exec(name)?.[0] ?? "";
+const older = (name: string): string => /^SHT3[015]/.test(name) ? "SHT31" : /^TP4056/.test(name) ? "TP4056" : /^MAX7219/.test(name) ? "MAX7219" : /^L298/.test(name) ? "L298" : /^TPIC6B595/.test(name) ? "TPIC6B595" : /^DW01A/.test(name) ? "DW01A" : /^(?:TJ|ICL|NJU|MAX|TC|LMC)7660/.test(name) ? "TJ7660" : /^(?:LTC|MAX|ADM|SN75LBC|SN75HVD|UTRS)3?485/.test(name) ? "MAX485" : /^MCP25(?:51|6[12])/.test(name) ? "MCP2561" : /^(?:WS281[1-3]|SK6812)/.test(name) ? "WS2812" : /^(?:NE|NA|SA|SE|LM|NJM)555/.test(name) ? "NE555" : /^LMC555/.test(name) ? "LMC555" : /^(?:MC3[34]063|NJM2360)/.test(name) ? "MC34063" : /^(?:74[A-Z]*|CD)(\d+)[A-Z]*$/.exec(name)?.[1] ?? /^(?:ULN|TBD?|DRV|A|INA|MCP|PCA|CH|TCK|MIC|RT|ADT|DS)\d+(?:H\d+)?/.exec(name)?.[0] ?? "";
 const find = <T>(all: Record<string, T>, name: string | undefined): T | undefined => { const n = plain(name ?? ""); return Object.hasOwn(all, n) ? all[n] : undefined; };
 /** Whether a pin is an input or an output as is written. */
 export const isEither = (logic: Logic | undefined, pin: string): boolean => !!logic && (!!logic.ports?.pins.includes(pin) || logic.pair?.plus === pin || logic.pair?.minus === pin || !!logic.mux?.groups.some((g) => g.common === pin || g.ways.includes(pin)));

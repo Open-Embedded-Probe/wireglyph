@@ -158,6 +158,7 @@ pin SR1.QA     QA     output
 | 型番 | 働き | 入力 | 出力 |
 |---|---|---|---|
 | `74HC595` | 1 本の線で順に受け取り、まとめて出す | `SER` `SRCLK` `RCLK`（`OE` `SRCLR`） | `QA`〜`QH` `QH'` |
+| `TPIC6B595` | 同じ。出力は、GND へ引くだけの `open-drain` で、大きな電流を流せる | `SER` `SRCK` `RCK`（`G` `SRCLR`） | `DRAIN0`〜`DRAIN7` `SEROUT` |
 | `74HC165` | まとめて取り込み、1 本の線で順に渡す | `SH/LD` `CLK`（`INH` `SER` `A`〜`H`） | `QH` `QH'` |
 | `74HC138` | 3 本の線で、8 つのうち 1 つを Low にする | `A` `B` `C`（`G1` `G2A` `G2B`） | `Y0`〜`Y7` |
 | `CD4017` | クロックのたびに、10 のうち 1 つを順に High にする | `CLK`（`INH` `CLR`） | `Q0`〜`Q9` `CO` |
@@ -457,12 +458,15 @@ pin DR1.AO2   M2   output
 | `TB6612FNG` | モーター 2 つを両方向に回す | `AIN1` `AIN2` `PWMA` `BIN1` `BIN2` `PWMB` `STBY` | `AO1` `AO2` `BO1` `BO2` | `VM` |
 | `DRV8835` | 同じ。`MODE` を High にすると、`AIN1` が向き、`AIN2` が入り切りになる | `AIN1` `AIN2` `BIN1` `BIN2`（`MODE`） | `AOUT1` `AOUT2` `BOUT1` `BOUT2` | `VM` |
 | `TB67H450` | モーター 1 つを両方向に回す | `IN1` `IN2` | `OUT1` `OUT2` | `VM` |
+| `L298N` | モーター 2 つを両方向に回す。中身は普通のトランジスターで、ダイオードはない | `IN1` `IN2` `ENA` `IN3` `IN4` `ENB` | `OUT1`〜`OUT4` | `VS` |
 | `A4988` | ステッピングモーターを、`STEP` が上がるたびに 1 段回す | `STEP` `DIR` `SLEEP` `RESET`（`MS1` `MS2` `MS3` `ENABLE`） | `OUT1A` `OUT1B` `OUT2A` `OUT2B` | `VBB` |
 | `DRV8825` | 同じ。1 段を 32 分の 1 まで細かくできる | `STEP` `DIR` `nSLEEP` `nRESET`（`MODE0` `MODE1` `MODE2` `nENBL`） | `AOUT1` `AOUT2` `BOUT1` `BOUT2` | `VMA` |
 | `ULN2003` | 7 つの線を GND へ引く。出力は `open-drain` と書く | `1B`〜`7B` | `1C`〜`7C` | （`COM`） |
 | `TBD62083` | 8 つの線を、MOSFET で GND へ引く。出力は `open-drain` と書く | `I1`〜`I8` | `O1`〜`O8` | （`COMMON`） |
 
 入力は、使う出力に関わるものだけを書きます。`VM` は `power` の端子で、出力の High はここから来ます。`ULN2003` の `COM` と `TBD62083` の `COMMON` は、コイルの電圧を逃がすダイオードの行き先です。
+
+`L298N` には、`power` の端子として `VSS`（信号の側の 5 V）も書けます。電流を測る抵抗は、`analog` の `SENSEA` と `SENSEB` につなぎます。書かなければ、どちらも GND につないだとみなします。モーターやコイルには、ダイオードを外に付けます。
 
 `A4988` には、電流を決める `REF` と、電流を測る `SENSE1` `SENSE2` も要ります。どれも `analog` の端子です。`SENSE1` と `SENSE2` は、それぞれ 0.1 Ω ほどの抵抗で GND につなぎます。`DRV8825` では、`AVREF` `BVREF` と `ISENA` `ISENB` です。モーターの巻線は、`L1 A1 B1 2.8m 1.5` のように、抵抗のあるコイルとして書きます。
 
@@ -699,6 +703,8 @@ R6  LOAD GND  10
 - `A4988` の電流の上限は、`REF` の電圧 ÷（8 × 測る抵抗）です。1 つの出力は 0.32 Ω、ダイオードは 1.5 A で 1.2 V です。電流は 30 µs だけ切り、入れてから 1 µs は見ません。`ROSC` は VDD につないだとみなします。軸の回り方、回るモーターが起こす電圧、起きるまでの 1 ms、過熱や過電流で止まる働きは扱いません。
 - `DRV8825` の電流の上限は、`AVREF` と `BVREF` の電圧 ÷（5 × 測る抵抗）です。電流は 33 µs ごと（30 kHz）に入れ直し、入れてから 3.75 µs は見ません。そのため、電源の電圧が高くて巻線のインダクタンスが小さいと、決めた値を超えることがあります。1 つの出力は 0.2 Ω（25 ℃の値）です。`DECAY` はつながないとみなします。ダイオードの電圧はデータシートに無いので、1 A で 1 V とします。
 - `TBD62083` の出力は 2 Ω です。ダイオードは、データシートの最大の 2 V とします。入力は 2.5 V から High、0.6 V までが Low です。入力の電流（実物は 0.1 mA 以下）は扱いません。
+- `TPIC6B595` の出力は 4.2 Ω で、離した端子は 50 V に抑えます。入力は、電源の 85 % から High、15 % までが Low です。約 0.5 A で電流を抑える働きは扱いません。中身は、初めはすべて 0 とみなします。
+- `L298N` の出力は、1 A を流すと、High では `VS` より約 1.35 V 低く、Low では約 1.2 V 残ります。入力は 2.3 V から High、1.5 V までが Low です。IC が使う電流（数十 mA）と、過熱で止まる働きは扱いません。外にダイオードがないと、実物は壊れます。ここでは、コイルの電圧を 50 V で止めるとみなします。
 - 記憶の IC は、書いたものを残すのに、データシートの最大の 5 ms をいつも使います。実物は、もっと早く終わることが多いです。
 - `MCP73831` は、名前に `-2AC` が付くもので、標準の値を使います。電源が 3.45 V を超えると働きます。IC が使う電流（約 0.5 mA）と、熱くなると電流を減らす働きは扱いません。電池は、充電しても増えず、書いた電圧のままです。
 - `TP4056` も標準の値を使います。電源が 3.8 V を超え、電池より 0.1 V 高いと働きます。電流の式の 1200 は、作った会社や年によって 1000 や 1100 のことがあります。`TEMP` は GND につないだ（温度を見ない）とみなし、書けません。
@@ -820,11 +826,13 @@ R6  LOAD GND  10
 | リレーを IC で動かす | [relay-ic.glyph](examples/relay-ic.glyph) | [SVG](examples/relay-ic.svg) |
 | 3.3 V の電源だけで、リレーを動かす | [relay-mos.glyph](examples/relay-mos.glyph) | [SVG](examples/relay-mos.svg) |
 | 押した後も動き続けるリレー | [relay-hold.glyph](examples/relay-hold.glyph) | [SVG](examples/relay-hold.svg) |
+| 12 V の部品を、3 本の線で 8 個まで入り切りする | [shift-sink.glyph](examples/shift-sink.glyph) | [SVG](examples/shift-sink.svg) |
 | 交流のランプの明るさを変える | [triac.glyph](examples/triac.glyph) | [SVG](examples/triac.svg) |
 | 高い電圧のヒーターを IGBT で入り切りする | [igbt.glyph](examples/igbt.glyph) | [SVG](examples/igbt.svg) |
 | モーターが回り始める時の電流 | [motor-start.glyph](examples/motor-start.glyph) | [SVG](examples/motor-start.svg) |
 | モーター | [motor.glyph](examples/motor.glyph) | [SVG](examples/motor.svg) |
 | モーターを専用の IC で動かす | [motor-driver.glyph](examples/motor-driver.glyph) | [SVG](examples/motor-driver.svg) |
+| 電圧を多く失うモーター用 IC（L298N） | [motor-bipolar.glyph](examples/motor-bipolar.glyph) | [SVG](examples/motor-bipolar.svg) |
 | ステッピングモーターを A4988 で回す | [stepper.glyph](examples/stepper.glyph) | [SVG](examples/stepper.svg) |
 | スピーカーを鳴らす | [speaker.glyph](examples/speaker.glyph) | [SVG](examples/speaker.svg) |
 | スイッチでモーターの向きを選ぶ | [select.glyph](examples/select.glyph) | [SVG](examples/select.svg) |

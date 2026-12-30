@@ -92,8 +92,8 @@ export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map
     return { e, u: free.length + k, lo: c.low, hi: Math.min(high, c.top ?? high), high, fast, ohms: e.kind === "OP" && !c.openDrain ? MODEL.outOhms : MODEL.pullOhms, gain };
   });
   const isGone = (e: Element) => out.has(e.ref);
-  // the current in the second coil of a transformer
-  const windings = doc.elements.filter((e) => e.kind === "T" && !isGone(e)).map((e) => { all.splice(n, 0, `${e.ref}/turns`); return { e, u: n++, turns: values.get(e.ref) ?? e.value! }; });
+  // the current in the second coil of a transformer, or of a choke of two lines, which has as many turns on both
+  const windings = doc.elements.filter((e) => (e.kind === "T" || e.kind === "CMC") && !isGone(e)).map((e) => { all.splice(n, 0, `${e.ref}/turns`); const [a, b, c, d] = e.nets as string[] as [string, string, string, string], own = values.get(e.ref) ?? e.value!; return e.kind === "T" ? { e, u: n++, turns: own, l: e.chip!.coil ?? MODEL.coil, ends: [a, b, c, d] as const } : { e, u: n++, turns: 1, l: own, ends: [a, c, b, d] as const }; });
   const wound = doc.elements.filter((e) => e.kind === "L" && e.ohms && !isGone(e));
   for (const e of wound) all.splice(n + wound.indexOf(e), 0, `${e.ref}/wire`); // between a coil and the resistance of its wire
   n += wound.length;
@@ -131,7 +131,7 @@ export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map
     return e.kind === "R" ? { ...b, g: () => 1 / value } : e.kind === "C" ? { ...b, c: value } : { ...b, l: value };
   });
   for (const e of wound) branches.push({ id: `${e.ref}/wire`, a: node(`${e.ref}/wire`), b: node(e.nets[1]), g: () => 1 / e.ohms! });
-  for (const { e } of windings) branches.push({ id: `${e.ref}/m`, a: node(e.nets[0]), b: node(e.nets[1]), l: e.chip!.coil ?? MODEL.coil });
+  for (const { e, l, ends } of windings) branches.push({ id: `${e.ref}/m`, a: node(ends[0]), b: node(ends[1]), l });
   // a source of current gives it up to some voltage, either way
   const limited = doc.elements.filter((e) => e.kind === "I" && !isGone(e));
   for (const e of limited) {
@@ -308,7 +308,7 @@ export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map
     const gives = level && inside!.logic.gives, nth = gives ? gives.pins.indexOf(p.name) : -1;
     if (gives && nth >= 0) { const q = inside!, top = gives.own ?? doc.power.get(q.pins.get(gives.against?.[nth] ?? "")?.net ?? "") ?? q.volts; branches.push({ id: pinId(p), a: node(GND), b: node(p.net), g: () => 1 / (gives.code(q.held, nth).off ?? gives.ohms), volts: () => -Math.min(q.volts, gives.code(q.held, nth).share * top) }); continue; }
     if (level && inside!.logic.follows && p.kind === "output") { const low = inside!.logic.sinks?.[p.name], { grid } = inside!.logic;
-      if (grid && p.name !== "DOUT") { // a current from the supply, or a way to ground
+      if (grid && !inside!.logic.plain?.includes(p.name)) { // a current from the supply, or a way to ground
         const gives = grid.sources.includes(p.name), from = node(inside!.pins.get(inside!.logic.follows)!.net);
         branches.push({ id: pinId(p), a: node(GND), b: node(p.net), g: () => (level() ? 0 : 1 / (gives ? grid.off : grid.low)) });
         passes.push(gives ? { id: `${pinId(p)}/h`, from, to: node(p.net), way: (vi, vo) => (level() ? heldBack(vi, vo, grid.ohms, inside!.lights!, 0, false) : [0, 0, 0]) } : joined(`${pinId(p)}/h`, from, node(p.net), grid.high, () => !!level())); continue;
@@ -323,7 +323,13 @@ export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map
       continue;
     }
     if (level && inside!.logic.timer) { passes.push(timed(pinId(p), node(p.net), inside!.logic.timer, () => !!level(), 0, inside!.volts)); continue; }
-    const power = level && logicOf(doc.parts.get(p.part)?.type)?.power;
+    const power = level && !inside!.logic.plain?.includes(p.name) && logicOf(doc.parts.get(p.part)?.type)?.power;
+    if (power && !isSink(power) && power.bare) { // each of its transistors only one way
+      const id = pinId(p), to = node(p.net), from = node(doc.pins.find((q) => q.part === p.part && q.name === power.from)!.net), foot = inside!.pins.get(power.below?.[p.name] ?? ""), { above, below, breaks } = power.bare, over = { is: 0.01 / Math.exp(breaks / 0.1), nvt: 0.1 };
+      passes.push({ id, from: foot ? node(foot.net) : node(GND), to, way: (vi, vo) => { if (level() !== false) return [0, 0, 0]; const [i, g] = switched(below, vo - vi); return [-i, g, -g]; } }, { id: `${id}/h`, from, to, way: (vi, vo) => { if (!level()) return [0, 0, 0]; const [i, g] = switched(above, vi - vo); return [i, g, -g]; } });
+      branches.push({ id: `${id}/o`, a: to, b: node(GND), ...over }, { id: `${id}/l`, a: from, b: to, ...over });
+      continue;
+    }
     if (power) {
       const id = pinId(p), to = node(p.net), ground = node(GND), from = doc.pins.find((q) => q.part === p.part && q.name === power.from), drop = { is: power.amps / Math.exp(power.drop / (2 * VT)), nvt: 2 * VT };
       if (isSink(power) && power.mos) branches.push({ id, a: ground, b: to, g: () => (level() ? 1 / power.ohms : 0) }, { id: `${id}/o`, a: to, b: ground, is: 0.01 / Math.exp(power.breaks / 0.1), nvt: 0.1 }, ...(from ? [{ id: `${id}/u`, a: to, b: node(from.net), ...drop }] : []));
@@ -423,8 +429,8 @@ export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map
         const [vi, vo] = ends[k]!, [i, byIn, byOut] = q.way(vi, vo);
         for (const [row, sign] of [[q.to, 1], [q.from, -1]] as const) { put(row, q.from, -sign * byIn); put(row, q.to, -sign * byOut); give(row, sign * (i - byIn * vi - byOut * vo)); }
       });
-      for (const { e, u, turns } of windings) {
-        const [a, b, c, d] = e.nets.map(node) as [number, number, number, number];
+      for (const { ends, u, turns } of windings) {
+        const [a, b, c, d] = ends.map(node) as [number, number, number, number];
         put(a, u, -1 / turns); put(b, u, 1 / turns); put(c, u, 1); put(d, u, -1);
         put(u, a, 1); put(u, b, -1); put(u, c, -turns); put(u, d, turns); put(u, u, turns * MODEL.coilOhms);
       }
@@ -543,7 +549,7 @@ export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map
     for (const { e } of named) run.i.get(`${e.ref}/I`)!.push(run.i.get(e.ref)!.at(-1)! + run.i.get(`${e.ref}/G`)!.at(-1)!);
     for (const { logic, pins } of insides) { const e = pins.get("SWE"); if (logic.switcher && e?.kind === "output") run.i.get(pinId(pins.get("SWC")!))!.push(-run.i.get(pinId(e))!.at(-1)!); }
     for (const { logic: { feed }, pins } of insides) if (feed) { const out = pins.get(feed.to)!, id = pinId(out), at = (end: string) => run.i.get(`${id}/${end}`)?.at(-1) ?? 0; const all = run.i.get(id)!; all[all.length - 1]! -= at("back") + at("off"); run.i.get(`${out.part}.${feed.from}`)!.push(-all.at(-1)! - at("off") - at("own")); }
-    for (const { logic: { follows, outputs }, pins } of insides) if (follows) for (const n of outputs) { const p = pins.get(n); if (p && run.i.has(`${pinId(p)}/h`)) { const all = run.i.get(pinId(p))!; all[all.length - 1]! += run.i.get(`${pinId(p)}/h`)!.at(-1)!; } }
+    for (const { logic: { follows, outputs, power }, pins } of insides) if (follows || (power && !isSink(power) && power.bare)) for (const n of outputs) { const p = pins.get(n); if (p && run.i.has(`${pinId(p)}/h`)) { const all = run.i.get(pinId(p))!; all[all.length - 1]! += run.i.get(`${pinId(p)}/h`)!.at(-1)!; } }
     // what its first capacitor gives to its output goes through CAP-
     for (const { logic: { pump }, pins } of insides) if (pump) { const [plus, minus, out] = ["CAP+", "CAP-", "VOUT"].map((n) => run.i.get(pinId(pins.get(n)!))!) as [number[], number[], number[]], one = pins.get("VOUT")!; minus[minus.length - 1]! -= out.at(-1)!; run.i.get(`${one.part}.${pump.from}`)!.push(-(levels.get(`${one.part}.CAP+`)!() ? plus.at(-1)! : 0) - pump.own); }
     for (const { logic: { mux }, pins } of insides) for (const { common, ways } of mux?.groups ?? []) { const one = pins.get(common); if (one) run.i.get(pinId(one))!.push(ways.reduce((s, n) => { const p = pins.get(n); return s + (p ? run.i.get(pinId(p))!.at(-1)! : 0); }, 0)); }
@@ -764,7 +770,7 @@ export function floating(doc: Doc, on: ReadonlySet<Element> = new Set()): string
   for (const p of doc.elements) if (p.kind === "M" && p.p && doc.elements.some((q) => q.kind === "M" && !q.p && q.nets[0] === p.nets[0] && q.nets[1] === p.nets[1] && q.nets[2] === GND && doc.power.has(p.nets[2]!))) held.add(p.nets[0]);
   for (let more = true; more;) {
     more = false;
-    for (const e of doc.elements.flatMap((e) => (e.kind === "T" ? [e, { ...e, nets: [e.nets[2]!, e.nets[3]!] as Element["nets"] }] : [e]))) {
+    for (const e of doc.elements.flatMap((e) => (e.kind === "T" ? [e, { ...e, nets: [e.nets[2]!, e.nets[3]!] as Element["nets"] }] : e.kind === "CMC" ? [0, 1].map((k) => ({ ...e, nets: [e.nets[k]!, e.nets[k + 2]!] as Element["nets"] })) : [e]))) {
       if (e.kind === "C" || e.kind === "SW" || e.kind === "I" || e.kind === "OP" || e.kind === "GATE" || e.kind === "FF" || e.kind === "TMR" || (isTransistor(e) && !on.has(e))) continue;
       if (e.form === "spdt") { if (endsOf(e).every((n) => held.has(n)) && !held.has(e.nets[1])) { held.add(e.nets[1]); more = true; } continue; } // it is always at one of them, or on its way
       const own = e.kind === "VR" ? e.nets : isThrough(e) || isPaired(e) ? [e.nets[0], e.nets[1]] : endsOf(e);
@@ -799,7 +805,7 @@ function loose(doc: Doc): string[] {
 }
 /** The nets of a part of the circuit that is meant to stand apart, as what is before a transformer does: nothing at all leads from there to ground, to a supply or to a pin. */
 function apart(doc: Doc): Set<string> {
-  const met = new Set([GND, ...doc.power.keys(), ...doc.ports.keys(), ...doc.pins.map((p) => p.net)]), groups = doc.elements.flatMap((e) => (isPaired(e) ? [e.nets.slice(0, 2), e.nets.slice(2)] : isChip(e) ? [[GND, ...e.nets]] : [e.nets])) as string[][];
+  const met = new Set([GND, ...doc.power.keys(), ...doc.ports.keys(), ...doc.pins.map((p) => p.net)]), groups = doc.elements.flatMap((e) => (e.kind === "CMC" ? [[e.nets[0], e.nets[2]!], [e.nets[1], e.nets[3]!]] : isPaired(e) ? [e.nets.slice(0, 2), e.nets.slice(2)] : isChip(e) ? [[GND, ...e.nets]] : [e.nets])) as string[][];
   for (let more = true; more;) { more = false; for (const g of groups) if (g.some((n) => met.has(n)) && !g.every((n) => met.has(n))) { for (const n of g) met.add(n); more = true; } }
   return new Set(doc.elements.flatMap((e) => e.nets).filter((n) => !met.has(n)));
 }

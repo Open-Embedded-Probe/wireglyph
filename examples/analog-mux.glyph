@@ -1,0 +1,44 @@
+title 1 本の AD 変換で、いくつもの電圧を読む
+power VDD 3.3
+R1    VDD IN0  10k
+NTC1  IN0 GND  10k 25C
+VR1   VDD IN1 GND  10k 70%
+C1    ADC GND  1n
+part MCU  3.3V
+part U1   3.3V 74HC4051
+pin MCU.S0   A    output
+pin MCU.S1   B    output
+pin U1.A     A    input
+pin U1.B     B    input
+pin U1.C     GND  input
+pin U1.X0    IN0  input
+pin U1.X1    IN1  input
+pin U1.X     ADC  output
+pin MCU.ADC  ADC  analog 12bit
+
+@drive
+  time 200u
+  MCU.S0 on 100u..200u
+
+@show
+  slider NTC1 0C..60C
+  slider VR1 0..100%
+  slider C1 100p..10n
+  wave ADC
+  zoom 95u..150u "切り替えた所"
+  at 150u
+  note "74HC4051 は、8 つの端子のうちの 1 つを X につなぐ IC です。どれにつなぐかは、A、B、C の 3 本で選びます。AD 変換の端子が 1 本でも、8 つの電圧を順に読めます。"
+  note "はじめは A が Low で、X0 の温度センサーを読みます。100 µs で A を High にすると X1 に移り、つまみの電圧に変わります。残りの X2〜X7 は、使わなければ GND につなぎます。"
+  note "切り替えてすぐに読むと、前の電圧が混ざります。C1 が、つないだ先の抵抗と 74HC4051 の約 80 Ω を通って、新しい電圧になるまで待ちます。C1 を大きくすると、待つ時間が延びます。"
+  note "中はただのスイッチなので、電流はどちら向きにも流れます。1 本の PWM を 8 つの先へ順に送るような使い方もできます。通せる電圧は、GND から IC の電源までです。"
+
+@style
+  lang ja
+
+@text en
+  title Reading many voltages with one converter pin
+  zoom "as it changes over"
+  note "A 74HC4051 joins one of eight pins to X. Three lines, A, B and C, choose which one. So a single converter pin can read eight voltages in turn."
+  note "At first A is Low, and the temperature sensor at X0 is read. At 100 µs A goes High, which moves on to X1 and the voltage of the knob. Tie those of X2 to X7 that are not in use to GND."
+  note "Read right after changing over, and some of the old voltage is still in it. Wait until C1 has come to the new one, through the resistance of what is chosen and some 80 Ω of the 74HC4051. The larger C1, the longer the wait."
+  note "Inside there are nothing but switches, so a current can go either way. One PWM could go out to eight places in turn as well. The voltages it passes go from GND to the supply of the IC."

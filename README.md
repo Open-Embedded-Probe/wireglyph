@@ -181,6 +181,28 @@ pin U1.OUT    OUT   output
 
 An `MCP3208`, `MCP3204`, `MCP3008` or `MCP3004` reads the input it is asked for over `CLK`, `DIN` and `CS`, and answers with the number on `DOUT`, one bit at a time. Its inputs, from `CH0` on, are `analog`, and `DOUT` is `output`. With `VREF` as a `power` pin on a supply it reads up to that voltage, and up to that of its `part` where it is left out.
 
+### ICs that switch analog voltages
+
+A `74HC4051` joins one of eight pins to another, a `74HC4052` does so twice with one of four, and a `74HC4053` three times with one of two.
+
+```text
+part U1   3.3V 74HC4051
+pin U1.A   A    input
+pin U1.B   B    input
+pin U1.C   GND  input
+pin U1.X0  IN0  input
+pin U1.X1  IN1  input
+pin U1.X   ADC  output
+```
+
+| Name | What chooses | Pins |
+|---|---|---|
+| `74HC4051` | `A` `B` `C` | `X0` to `X7`, and `X` |
+| `74HC4052` | `A` `B`, for both | `X0` to `X3` and `X`, `Y0` to `Y3` and `Y` |
+| `74HC4053` | `A` for `X`, `B` for `Y`, `C` for `Z` | `X0` `X1` and `X`, `Y0` `Y1` and `Y`, `Z0` `Z1` and `Z` |
+
+Other makers have other names for these pins. Write `X` as `output` and those it is joined to as `input`, or the other way round; a current goes either way. With `INH` High nothing is joined, and where it is left out it counts as being on GND. `VEE` is taken to be GND.
+
 ### More pins over I2C
 
 An `MCP23017` sets its sixteen pins as it is told over I2C, and answers with what is at them.
@@ -202,6 +224,53 @@ pin U1.GPB0  BTN  input
 Write each of `GPA0` to `GPA7` and `GPB0` to `GPB7` as the `output` or `input` it is used as. As in the real IC, all of them are inputs at first. Even one written as `output` does nothing until a 0 is sent for it to `IODIRA` (0x00) or `IODIRB` (0x01). One written as `input` never drives its line, whatever is sent.
 
 `A0`, `A1` and `A2` choose the address. Those left out count as being on GND, and with none of them it is `0x20`. `RESET` counts as being on the supply where it is left out. There is no `INTA` or `INTB`.
+
+### Temperature sensors and converters on I2C
+
+An `ADT7410` gives a temperature over I2C, and an `MCP3425` the voltage between its two inputs.
+
+```text
+part U1   3.3V ADT7410 25C
+pin U1.SDA   SDA  open-drain
+pin U1.SCL   SCL  input
+part U2   3.3V MCP3425
+pin U2.SDA   SDA  open-drain
+pin U2.SCL   SCL  input
+pin U2.VIN+  P    analog
+pin U2.VIN-  M    analog
+
+@drive
+  MCU.SCL MCU.SDA i2c 5u 100kHz read 0x48 2
+
+@show
+  slider U1 -40C..125C
+```
+
+- The temperature of an `ADT7410` goes on the line of its `part`, and a `slider` can change it. Without one it is 25 °C. `A0` and `A1` choose its address, `0x48` where they are left out. There is no `INT` or `CT`.
+- The address of an `MCP3425` is `0x68`. Without its `VIN-` that counts as being on GND. The one byte that is written to it says how many bits it gives (12, 14 or 16) and its gain (1, 2, 4 or 8).
+
+### ICs that send over a pair of lines
+
+A `MAX485` is for RS-485, and an `MCP2561` for CAN. Both send by the voltage between two lines, and go by that when they receive.
+
+```text
+part U1   5V MAX485
+pin U1.DI   DI   input
+pin U1.DE   DE   input
+pin U1.RE#  DE   input
+pin U1.A    A    output
+pin U1.B    B    output
+part U2   5V MCP2561
+pin U2.TXD   TXD   input
+pin U2.RXD   RXD   output
+pin U2.CANH  CANH  output
+pin U2.CANL  CANL  output
+```
+
+- Write both pins of the pair (`A` and `B`, or `CANH` and `CANL`) as `output` where the IC ever sends, and both as `input` where it only receives. One written as `output` lets go of its lines and receives while it is not sending.
+- A `MAX485` sends while `DE` is High, and gives what it receives at `RO` while `RE#` is Low. With `DI` High, `A` is the higher one, and with `DI` Low it is `B`.
+- An `MCP2561` drives its lines apart only while `TXD` is Low. Meanwhile `RXD` is Low at every IC on the lines. `STBY` counts as being on GND where it is left out.
+- Names such as `LTC485` and `MAX3485` are taken for a `MAX485`, and `MCP2551` and `MCP2562` for an `MCP2561`.
 
 ### Driver ICs
 
@@ -249,6 +318,36 @@ pin U1.FB   FB   input
 | `IPK` | The input that watches the current. At 0.3 V under `VCC` it ends that turn early. Where it is left out, nothing holds the current back |
 
 The last one, `DRC` (the collector of its driver), counts as joined to `SWC`.
+
+### An IC that makes a voltage below zero
+
+A `TJ7660` (an `ICL7660` or `NJU7660` is the same) turns its supply into about the same voltage below zero with two capacitors.
+
+```text
+C8    CP   CM    10u
+C9    GND  VNEG  10u
+part U1  TJ7660
+pin U1.V+    VCC   power
+pin U1.CAP+  CP    output
+pin U1.CAP-  CM    open-drain
+pin U1.VOUT  VNEG  output
+```
+
+All four pins are needed. There is no `LV` or `OSC`. Say in `@drive` how long to look at it, as in `time 5m`.
+
+### An IC that asks for a voltage over USB PD
+
+A `CH224K` asks a USB PD charger for 9 V, 12 V and so on.
+
+```text
+R20   CFG  GND   24k
+part U1  CH224K
+pin U1.VBUS  VBUS  output
+pin U1.CFG1  CFG   analog
+pin U1.PG    PG    open-drain
+```
+
+The IC is taken as one with its charger, so `VBUS` is written as an `output`. The resistor from `CFG1` to GND asks for 9 V with 6.8 kΩ, 12 V with 24 kΩ and 15 V with 56 kΩ; with none it is 20 V. Once the voltage is there, `PG` pulls to GND. Choosing it with `CFG2` and `CFG3`, and the pins `VDD` and those for CC, are left out.
 
 ### Supplies turned on and off by EN
 
@@ -317,6 +416,8 @@ A voltage is told even if it is over for an instant. A current or heat is not to
 | `MCU.SCK MCU.MOSI spi 2u 1MHz 0x9F 0x00` | Sends over SPI (mode 0), with the pins for the clock and the data in that order. A third one is CS, which is Low while it sends |
 | `MCU.SCL MCU.SDA i2c 5u 100kHz write 0x20 0x12 0x01` | Writes over I2C. After `write` come the address, of 7 bits, and what is sent |
 | `MCU.SCL MCU.SDA i2c 5u 100kHz write 0x20 0x13 read 0x20 1` | Goes on to read. After `read` come the address and how many bytes to take. It starts again without a stop in between |
+
+The bytes that these three send stand in frames over the wave of their line. They are read from the voltages that were worked out, so what an IC answers is there too, and so is the harm done by a wave that is too bad to be read. What comes back over SPI is read at an `input` of the sending part with `MISO`, `DOUT` or `SDO` in its name or in that of its line.
 
 "On" means closed for a switch, over at its last named end for a changeover switch, pulling to GND for an `open-drain`, and High for an `output` or a `port`. Where two outputs drive one net High and Low at the same time, a warning says so.
 
@@ -415,7 +516,12 @@ Components are worked out with simple models, so expect differences from real on
 - The resistances and diodes of driver ICs are the typical ones of their datasheets. One output has 0.25 Ω in a `TB6612FNG`, about 0.15 Ω in a `DRV8835` and 0.3 Ω in a `TB67H450`, and a diode leaves 1 V at 1 A. A `ULN2003` leaves about 0.9 V at 100 mA. That they stop when they are too hot or carry too much, and that a `TB67H450` can limit its current, is left out.
 - An `INA219` reads the difference in steps of 10 µV up to ±320 mV, and the voltage in steps of 4 mV up to 26 V. Its errors, and the time it takes, are left out.
 - A converter IC makes a number of the voltage there is at the one moment its clock says. The time it needs to take that in, and its errors, are left out.
+- An `ADT7410` and an `MCP3425` give the value of the moment they are read. The time they take to measure is left out, and so are their errors. That time is 240 ms for an `ADT7410`, and for an `MCP3425` some 4 ms with 12 bits and 67 ms with 16.
+- A `MAX485` drives each line through 30 Ω, and has 15 kΩ from each to GND. It reads High once `A` is 10 mV over `B` and Low once it is 10 mV under, and keeps its last reading in between. Its datasheet promises that only from ±200 mV on. An `MCP2561` drives each through 45 Ω, which is 2 V over 60 Ω, and has 30 kΩ from each to half its supply. Its `RXD` goes Low with more than 0.75 V between the lines, and High under 0.65 V. Their delays, the voltages they stand, what stops one that sends for too long, and reflections at the ends of a line are left out.
 - At 1 A the switch of an `MC34063` leaves about 1.05 V between a line and GND, and about 1.5 V between a supply and a line. How long it is on follows the formula in its datasheet, the capacitor at `CT` ÷ 40 µF, in seconds. Emptying that takes a sixth of the time. Its delays, and the current it uses itself, are left out.
+- A `74HC4051`, `74HC4052` or `74HC4053` joins the pins that are chosen through 80 Ω, the typical value with a supply of 4.5 V. That it has more with a lower supply, takes a moment to change over, and has a capacitance inside, is left out.
+- A `TJ7660` changes its four switches over at 5 kHz. Each has 7 Ω, such that with capacitors of 10 µF its output has the 60 Ω that are typical in its datasheet. It takes 100 µA for itself. How all of that goes with the supply is left out.
+- The charger of a `CH224K` is taken to give 5 V at first, and after 100 ms to go to what it is asked for at 30 mV each microsecond. How long it takes in fact depends on the charger. It has 0.1 Ω and no limit to its current, and always gives what it is asked for. The resistor at `CFG1` counts as the closest of the three in the datasheet.
 - `TCK106AF`, `TCK107AF` and `TCK108AF` have 63 mΩ while on, which is their value with a supply of 5 V. Some 85 µs after being turned on, their output begins to go up, and takes some 160 µs for that. Those are the times at 3.3 V; how they go with the supply is left out. Even while off, a current flows back through a diode inside where the output is higher than the input. While they are off, `TCK107AF` and `TCK108AF` put 100 Ω from the output to GND.
 - A `MIC5219` needs its input 0.1 V + 0.5 Ω × its current over its output, gives no more than 0.7 A, and takes 80 µA for itself. For an `RT9080` that is 0.52 Ω × its current, 1.1 A and 2 µA, and it puts 80 Ω from its output to GND while it is off. All of these are the typical values in the datasheets. That they stop when they are too hot is left out.
 - A `CH217` has 70 mΩ while on. It holds the current to what was set with its output at 5 V, to 60 % of that at 0 V, and evenly between. It begins to work with 2.2 V at its supply and stops under 2.0 V. A `CH213` has 160 mΩ and holds the current to 1.3 A, or to 0.25 A with its output under 0.95 V. That they stop when they are too hot, take a moment to turn on, or discharge their output once off, is left out.
@@ -457,8 +563,10 @@ Before a picture is given out, the connections are read back from the lines as d
 | Voltage divider | [divider.glyph](examples/divider.glyph) | [SVG](examples/divider.en.svg) |
 | Position of a knob | [pot.glyph](examples/pot.glyph) | [SVG](examples/pot.en.svg) |
 | Narrowing the range of a knob | [pot-range.glyph](examples/pot-range.glyph) | [SVG](examples/pot-range.en.svg) |
+| Reading many voltages with one converter pin | [analog-mux.glyph](examples/analog-mux.glyph) | [SVG](examples/analog-mux.en.svg) |
 | Temperature with a thermistor | [thermistor.glyph](examples/thermistor.glyph) | [SVG](examples/thermistor.en.svg) |
 | A temperature from a sensor IC | [temperature.glyph](examples/temperature.glyph) | [SVG](examples/temperature.en.svg) |
+| Reading a temperature over I2C | [temperature-i2c.glyph](examples/temperature-i2c.glyph) | [SVG](examples/temperature-i2c.en.svg) |
 | A light that comes on in the dark | [night-light.glyph](examples/night-light.glyph) | [SVG](examples/night-light.en.svg) |
 | Reading how bright it is with a phototransistor | [phototransistor.glyph](examples/phototransistor.glyph) | [SVG](examples/phototransistor.en.svg) |
 | The forward voltage of three kinds of diode | [diodes.glyph](examples/diodes.glyph) | [SVG](examples/diodes.en.svg) |
@@ -496,6 +604,9 @@ Before a picture is given out, the connections are read back from the lines as d
 | More analog inputs with an IC on SPI | [adc-spi.glyph](examples/adc-spi.glyph) | [SVG](examples/adc-spi.en.svg) |
 | More output pins, with an IC on I2C | [io-expander.glyph](examples/io-expander.glyph) | [SVG](examples/io-expander.en.svg) |
 | More input pins, with an IC on I2C | [io-expander-in.glyph](examples/io-expander-in.glyph) | [SVG](examples/io-expander-in.en.svg) |
+| Reading a small difference with a converter IC on I2C | [adc-i2c.glyph](examples/adc-i2c.glyph) | [SVG](examples/adc-i2c.en.svg) |
+| RS-485, past a source of noise | [rs485.glyph](examples/rs485.glyph) | [SVG](examples/rs485.en.svg) |
+| CAN, with two that send at once | [can.glyph](examples/can.glyph) | [SVG](examples/can.en.svg) |
 | Calming the ringing of a fast signal | [damping.glyph](examples/damping.glyph) | [SVG](examples/damping.en.svg) |
 | Lighting many LEDs from three pins | [shift-out.glyph](examples/shift-out.glyph) | [SVG](examples/shift-out.en.svg) |
 | Reading many buttons on three pins | [shift-in.glyph](examples/shift-in.glyph) | [SVG](examples/shift-in.en.svg) |
@@ -546,7 +657,9 @@ Before a picture is given out, the connections are read back from the lines as d
 | 12 V from 5 V with a DC/DC converter IC | [boost-ic.glyph](examples/boost-ic.glyph) | [SVG](examples/boost-ic.en.svg) |
 | An isolated supply | [flyback.glyph](examples/flyback.glyph) | [SVG](examples/flyback.en.svg) |
 | A higher voltage with capacitors | [charge-pump.glyph](examples/charge-pump.glyph) | [SVG](examples/charge-pump.en.svg) |
+| Making a voltage below zero | [inverter.glyph](examples/inverter.glyph) | [SVG](examples/inverter.en.svg) |
 | What the CC line of USB Type-C says about the current | [usb-c.glyph](examples/usb-c.glyph) | [SVG](examples/usb-c.en.svg) |
+| Getting 12 V from a USB PD charger | [usb-pd.glyph](examples/usb-pd.glyph) | [SVG](examples/usb-pd.en.svg) |
 | Guarding the supply of a USB port | [usb-port.glyph](examples/usb-port.glyph) | [SVG](examples/usb-port.en.svg) |
 | Holding down the voltage as USB is plugged in | [usb-plug.glyph](examples/usb-plug.glyph) | [SVG](examples/usb-plug.en.svg) |
 | Guarding a data line of USB against static electricity | [usb-esd.glyph](examples/usb-esd.glyph) | [SVG](examples/usb-esd.en.svg) |

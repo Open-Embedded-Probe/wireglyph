@@ -20,6 +20,14 @@ export type Logic = {
   both?: string[];
   /** Pins that are an input or an output, as is written, by what it remembers. Those written as inputs never drive. `ups`: whether there is a resistor of so many ohms to the supply at the k-th. */
   ports?: { pins: string[]; ohms: number; ups: (held: boolean[], k: number) => boolean };
+  /** Two pins for a line that goes by the voltage between them, each an input or an output, as is written. `at("BUS")` is High from the second of `levels` on, and Low again under the first; `drives` is the resistance of what drives them, and `loads` that from each to `rest` of the supply. */
+  pair?: { plus: string; minus: string; levels: [number, number]; drives: number; loads: number; rest: number };
+  /** Switches that join one of some pins to another: `chosen` says which of the k-th. A current goes either way, so each pin is an input or an output, as is written. */
+  mux?: { ohms: number; groups: { common: string; ways: string[] }[]; chosen: (at: (pin: string) => boolean, k: number) => number | null };
+  /** What asks a charger for a voltage, by the resistor from `set` to ground: the one of `volts` whose ohms are closest, or `open` without one. The charger gives `first`, after `wait` goes up to what was asked for, so many volts a second, and has so many ohms. `at("OSC")` is High once it is there. */
+  asks?: { to: string; set: string; volts: [ohms: number, volts: number][]; open: number; first: number; wait: number; rate: number; ohms: number };
+  /** What makes a voltage under ground with two capacitors: so many times a second it puts one of them to its supply, `from`, and then to its output, through so many ohms each. `at("OSC")` is High in the first half. */
+  pump?: { from: string; ohms: number; hz: number; own: number };
   /** The inputs that one of its outputs goes by, where that is not all of them. */
   by?: (output: string) => string[];
   /** What an input that is left out counts as; those not here are needed. */
@@ -39,7 +47,9 @@ export type Logic = {
   /** What it remembers next. `at`: the level of an input, `rose` and `fell`: it has just gone up or down, `share`: how much of its reference an analog input has. */
   next?: (held: boolean[], at: (pin: string) => boolean, rose: (pin: string) => boolean, fell: (pin: string) => boolean, share: (pin: string) => number) => boolean[];
   /** What it reads as numbers of so many bits, against the voltage of `against`, or that of its supply where that is left out. */
-  reads?: { pins: string[]; bits: number; against: string };
+  reads?: { pins: string[]; bits: number; against: string; /** Its own reference, where it has one: it measures the voltage between its two pins up to this either way. */ own?: number };
+  /** It measures how warm it is, which `share("°C")` gives. */
+  warm?: true;
   /** The k-th of its outputs; of one that only pulls, whether it does. */
   out: (held: boolean[], at: (pin: string) => boolean, k: number) => Level;
 };
@@ -61,16 +71,16 @@ const converter = (channels: number, bits: number): Logic => ({
   },
   out: (held, at) => { const n = numberOf(held.slice(0, 5)) - Number(at("CLK")), number = held.slice(9); return at("CS") || n < 6 ? null : n > 6 && (number[Math.abs(bits + 6 - n)] ?? false); },
 });
-/** A part that is asked and told over I2C. `address` is its own; `size` is of how many bits its memory is, which begins as `fresh`. What it is told goes to `write` byte by byte, the 0th first after its address; what it is asked for comes from `read`. */
-type Device = { address: (at: (pin: string) => boolean) => number; fresh: boolean[]; write: (memory: boolean[], byte: number, k: number) => boolean[]; read: (memory: boolean[], at: (pin: string) => boolean) => [byte: number, memory: boolean[]] };
+/** A part that is asked and told over I2C. `address` is its own; `size` is of how many bits its memory is, which begins as `fresh`. What it is told goes to `write` byte by byte, the 0th first after its address; what it is asked for comes from `read`, by which byte that is since it was asked. */
+type Device = { address: (at: (pin: string) => boolean) => number; fresh: boolean[]; write: (memory: boolean[], byte: number, k: number) => boolean[]; read: (memory: boolean[], at: (pin: string) => boolean, share: (pin: string) => number, k: number) => [byte: number, memory: boolean[]] };
 /** It remembers whether it is not `new` any more, since otherwise its memory is to be set up; whether it pulls SDA; what goes on (0: nothing that is for it, 1: an address, 2: it is told, 3: it is asked); how many clocks of a byte there were; the byte; whether that was not the first; and its memory. */
 const HEAD = 1 + 1 + 2 + 4 + 8 + 2;
 const onBus = ({ address, fresh, write, read }: Device): Required<Pick<Logic, "bits" | "next">> & { memory: (held: boolean[]) => boolean[]; pulls: (held: boolean[]) => boolean } => ({
   bits: HEAD + fresh.length,
   memory: (held) => (held[0] ? held.slice(HEAD) : fresh), pulls: (held) => held[1]!,
-  next: (held, at, rose, fell) => {
+  next: (held, at, rose, fell, share) => {
     let pull = held[1]!, now = numberOf(held.slice(2, 4)), n = numberOf(held.slice(4, 8)), byte = numberOf(held.slice(8, 16)), k = numberOf(held.slice(16, 18)), memory = held[0] ? held.slice(HEAD) : fresh;
-    const give = () => { [byte, memory] = read(memory, at); pull = byte < 128; };
+    const give = () => { [byte, memory] = read(memory, at, share, k); k = Math.min(3, k + 1); pull = byte < 128; };
     if (fell("SDA") && at("SCL") && !rose("SCL")) { now = 1; n = 0; pull = false; } // SDA goes down while SCL is High: it starts
     else if (rose("SDA") && at("SCL") && !rose("SCL")) { now = 0; pull = false; } // and up: it stops
     else if (now && rose("SCL")) {
@@ -114,6 +124,42 @@ const expander = (): Logic => {
     out: (held, _, k) => (k === 0 ? bus.pulls(held) : bus.memory(held)[8 + k - 1] ? null : bus.memory(held)[8 + 8 * 0x14 + k - 1]!),
   };
 };
+/** A number of so many bits, with one below zero as the complement of two. */
+const within = (v: number, bits: number): number => { const most = 2 ** (bits - 1); return Math.max(-most, Math.min(most - 1, v)) & (2 ** bits - 1); };
+/** What tells how warm it is over I2C. Its memory: which register comes next, and the registers from 0x00 to 0x0B. The first two are worked out as they are read, and so is that of its limits. */
+const thermometer = (): Logic => {
+  const FRESH = [0, 0, 0, 0, 0x20, 0, 0x05, 0, 0x49, 0x80, 0x05, 0xcb], fresh = [0, ...FRESH].flatMap((v) => bitsOf(v, 8));
+  const bus = onBus({
+    address: (at) => 0x48 + Number(at("A0")) + 2 * Number(at("A1")),
+    fresh,
+    write: (memory, byte, k) => {
+      const to = numberOf(memory.slice(0, 8));
+      if (!k) return byte === 0x2f ? fresh : [...bitsOf(byte, 8), ...memory.slice(8)];
+      return [...bitsOf((to + 1) & 255, 8), ...memory.slice(8).map((b, j) => (to > 2 && to < 0x0b && j >> 3 === to ? !!((byte >> (j & 7)) & 1) : b))];
+    },
+    read: (memory, _, share) => {
+      const from = numberOf(memory.slice(0, 8)), of = (k: number) => (k < FRESH.length ? numberOf(memory.slice(8 + 8 * k, 16 + 8 * k)) : 0), limit = (k: number) => (((of(k) << 8) | of(k + 1)) << 16 >> 16) / 128;
+      const warm = share("°C"), over = [warm < limit(6), warm > limit(4), warm > limit(8)], all = of(3) & 0x80 ? within(Math.round(warm * 128), 16) : (within(Math.round(warm * 16), 13) << 3) | numberOf(over);
+      return [from === 0 ? all >> 8 : from === 1 ? all & 255 : from === 2 ? numberOf(over) << 4 : of(from), [...bitsOf((from + 1) & 255, 8), ...memory.slice(8)]];
+    },
+  });
+  return { inputs: ["SCL", "A0", "A1"], outputs: ["SDA"], both: ["SDA"], idle: { A0: false, A1: false }, bits: bus.bits, warm: true, next: bus.next, out: bus.pulls };
+};
+/** A converter over I2C. Its memory: how it is set, and the number, which it takes as it is asked. */
+const slowConverter = (): Logic => {
+  const bus = onBus({
+    address: () => 0x68,
+    fresh: [...bitsOf(0x10, 8), ...bitsOf(0, 16)],
+    write: (memory, byte) => [...bitsOf(byte & 0x7f, 8), ...memory.slice(8)],
+    read: (memory, _, share, k) => {
+      const set = numberOf(memory.slice(0, 8)), bits = Math.min(16, 12 + 2 * ((set >> 2) & 3));
+      if (!k) memory = [...memory.slice(0, 8), ...bitsOf(within(Math.floor((share("VIN+") - share("VIN-")) * 2 ** (set & 3) * 2 ** (bits - 1) + 1e-3), bits) << (32 - bits) >> (32 - bits), 16)];
+      const all = numberOf(memory.slice(8));
+      return [k === 0 ? all >> 8 : k === 1 ? all & 255 : set, memory];
+    },
+  });
+  return { inputs: ["SCL"], outputs: ["SDA"], both: ["SDA"], idle: {}, bits: bus.bits, reads: { pins: ["VIN+", "VIN-"], bits: 16, against: "", own: 2.048 }, next: bus.next, out: bus.pulls };
+};
 /** On from when its trigger is under half of what is at CONT until its threshold is over that; RESET comes before both. */
 const timer = (t: Timer): Logic => ({
   inputs: ["TRIG", "THRES", "RESET"], outputs: ["OUT", "DISCH"], idle: { RESET: true }, bits: 1, timer: t,
@@ -121,9 +167,32 @@ const timer = (t: Timer): Logic => ({
   out: (held, _, k) => held[0]! === (k === 0),
 });
 const feed = (input: string, output: string, low: boolean, levels: [number, number], values: Omit<Feed, "from" | "to">, supply = "VIN"): Logic => ({ inputs: [input], outputs: [output], idle: {}, levels, bits: 0, feed: { from: supply, to: output, ...values }, out: (_, at) => (at(input) !== low ? true : null) });
+/** What sends and receives over a pair of lines: RS-485. */
+const rs485: Logic = {
+  inputs: ["RE#", "DE", "DI"], outputs: ["RO", "A", "B"], idle: {}, levels: [0.8, 2], bits: 0, pair: { plus: "A", minus: "B", levels: [-0.01, 0.01], drives: 30, loads: 15e3, rest: 0 },
+  out: (_, at, k) => (k === 0 ? (at("RE#") ? null : at("BUS")) : at("DE") ? at("DI") === (k === 1) : null),
+};
+/** The same for CAN: it drives its lines apart for a Low, and lets go of them for a High. */
+const can: Logic = {
+  inputs: ["TXD", "STBY"], outputs: ["RXD", "CANH", "CANL"], idle: { TXD: true, STBY: false }, levels: [0.8, 2], bits: 0, pair: { plus: "CANH", minus: "CANL", levels: [0.65, 0.75], drives: 45, loads: 30e3, rest: 0.5 },
+  out: (_, at, k) => (k === 0 ? at("STBY") || !at("BUS") : at("TXD") || at("STBY") ? null : k === 1),
+};
+/** One of so many, by the bits at its inputs, or each by a bit of its own. */
+const muxer = (groups: string[], many: number, each = false): Logic => {
+  const inputs = letters(each ? groups.length : Math.log2(many)), all = groups.map((x) => ({ common: x, ways: numbers(many, x) }));
+  const chosen = (at: (pin: string) => boolean, k: number): number | null => (at("INH") ? null : each ? Number(at(inputs[k]!)) : numberOf(inputs.map(at)));
+  return { inputs: [...inputs, "INH"], outputs: all.flatMap((g) => [g.common, ...g.ways]), idle: { INH: false }, bits: 0, mux: { ohms: 80, groups: all, chosen }, ...(each && { by: (o: string) => [inputs[groups.indexOf(o[0]!)]!] }),
+    out: (_, at, k) => { const way = (k % (many + 1)) - 1, is = chosen(at, Math.floor(k / (many + 1))); return is === null || (way >= 0 && way !== is) ? null : true; } };
+};
+const pump = (values: Required<Logic>["pump"]): Logic => ({ inputs: [], outputs: ["CAP+", "CAP-", "VOUT"], idle: {}, bits: 0, pump: values, out: (_, at, k) => (k < 2 ? at("OSC") : at("OSC") ? null : true) });
 // a switch that turns on slowly: these are its times at 3.3 V, and its resistance at 5 V
 const slowly = { ohms: 0.063, most: Infinity, own: [110e-9, 65e-9] as [number, number], wait: 85e-6, rise: 160e-6, back: true };
 const LOGIC: Record<string, Logic> = {
+  4051: muxer(["X"], 8), 4052: muxer(["X", "Y"], 4), 4053: muxer(["X", "Y", "Z"], 2, true),
+  // such that its output has 60 Ω with 10 µF and 20 mA
+  TJ7660: pump({ from: "V+", ohms: 7, hz: 5e3, own: 100e-6 }),
+  CH224: { inputs: [], outputs: ["VBUS", "PG"], idle: {}, bits: 0, asks: { to: "VBUS", set: "CFG1", volts: [[6.8e3, 9], [24e3, 12], [56e3, 15]], open: 20, first: 5, wait: 0.1, rate: 3e4, ohms: 0.1 }, out: (_, at, k) => k === 0 || at("OSC") },
+  MAX485: rs485, MCP2561: can,
   TCK106: feed("CONTROL", "VOUT", false, [0.4, 0.9], slowly), TCK107: feed("CONTROL", "VOUT", false, [0.4, 0.9], { ...slowly, empties: 100 }), TCK108: feed("CONTROL", "VOUT", true, [0.4, 0.9], { ...slowly, empties: 100 }),
   // regulators that can be turned off
   MIC5219: feed("EN", "OUT", false, [0.4, 2], { ohms: 0.5, drop: 0.1, most: 0.7, own: [80e-6, 50e-9], wait: 0, rise: 0, back: false }, "IN"),
@@ -176,7 +245,7 @@ const LOGIC: Record<string, Logic> = {
     guard: { from: "VIN", to: "VOUT", set: "ISET", flag: "FLAG#", ohms: 0.07, volts: 60e3, least: 22e3, short: 0.6, opens: [2, 2.2], after: 8e-3 },
     out: (_, at, k) => (k === 0 ? (at("EN#") ? null : true) : false),
   },
-  MCP23017: expander(),
+  MCP23017: expander(), ADT7410: thermometer(), MCP3425: slowConverter(),
   // the 555, with transistors or with MOSFETs; its values are those at 5 V
   NE555: timer({ share: 5e3, high: { ohms: 1, volts: 1.3 }, low: 20, empties: 19 }),
   LMC555: timer({ share: 100e3, high: { ohms: 150 }, low: 38, empties: 15 }),
@@ -200,8 +269,10 @@ const METERS: Record<string, Meter> = { INA219: { plus: "VIN+", minus: "VIN-", s
 /** Those there are, by the names they are sold under. */
 export const TYPES = [...Object.keys(LOGIC), ...Object.keys(METERS)].map((n) => (n === "4017" ? "CD4017" : /^\d/.test(n) ? `74HC${n}` : n));
 /** A name without the letters for what it is made in, or for its case: those make no difference here. */
-const plain = (name: string): string => /^(?:NE|NA|SA|SE|LM|NJM)555/.test(name) ? "NE555" : /^LMC555/.test(name) ? "LMC555" : /^(?:MC3[34]063|NJM2360)/.test(name) ? "MC34063" : /^(?:74[A-Z]*|CD)(\d+)$/.exec(name)?.[1] ?? /^(?:ULN|TB|DRV|INA|MCP|CH|TCK|MIC|RT)\d+(?:H\d+)?/.exec(name)?.[0] ?? "";
+const plain = (name: string): string => /^(?:TJ|ICL|NJU|MAX|TC|LMC)7660/.test(name) ? "TJ7660" : /^(?:LTC|MAX|ADM|SN75LBC|SN75HVD|UTRS)3?485/.test(name) ? "MAX485" : /^MCP25(?:51|6[12])/.test(name) ? "MCP2561" : /^(?:NE|NA|SA|SE|LM|NJM)555/.test(name) ? "NE555" : /^LMC555/.test(name) ? "LMC555" : /^(?:MC3[34]063|NJM2360)/.test(name) ? "MC34063" : /^(?:74[A-Z]*|CD)(\d+)[A-Z]*$/.exec(name)?.[1] ?? /^(?:ULN|TB|DRV|INA|MCP|CH|TCK|MIC|RT|ADT)\d+(?:H\d+)?/.exec(name)?.[0] ?? "";
 const find = <T>(all: Record<string, T>, name: string | undefined): T | undefined => { const n = plain(name ?? ""); return Object.hasOwn(all, n) ? all[n] : undefined; };
+/** Whether a pin is an input or an output as is written. */
+export const isEither = (logic: Logic | undefined, pin: string): boolean => !!logic && (!!logic.ports?.pins.includes(pin) || logic.pair?.plus === pin || logic.pair?.minus === pin || !!logic.mux?.groups.some((g) => g.common === pin || g.ways.includes(pin)));
 /** What is inside a part of this name, such as 74HC595. */
 export const logicOf = (name: string | undefined): Logic | undefined => find(LOGIC, name);
 export const meterOf = (name: string | undefined): Meter | undefined => find(METERS, name);
@@ -210,7 +281,9 @@ export const feedOf = (name: string | undefined): Feed | undefined => logicOf(na
 export const namedVolts = (name: string): number | null => { const m = /-(\d)\.?(\d)/.exec(name); return m ? Number(`${m[1]}.${m[2]}`) : null; };
 export const timerOf = (name: string | undefined): Timer | undefined => logicOf(name)?.timer;
 /** What a comparator in a 555 says of its pin, under where it changes and over that; null for other pins. */
-export const saidOf = (type: string | undefined, pin: string, cont: boolean): [string, string] | null => { const how = switcherOf(type); if (how) return pin === "FB" ? [`< ${how.ref} V`, `> ${how.ref} V`] : pin === "IPK" ? [`> ${how.sense * 1e3} mV`, `< ${how.sense * 1e3} mV`] : null; const at = !timerOf(type) ? "" : pin === "TRIG" ? (cont ? "CONT/2" : "1/3") : pin === "THRES" ? (cont ? "CONT" : "2/3") : ""; return at ? [`< ${at}`, `> ${at}`] : null; };
+export const saidOf = (type: string | undefined, pin: string, cont: boolean): [string, string] | null => { const pair = logicOf(type)?.pair; if (pair && (pin === pair.plus || pin === pair.minus)) return pin === pair.plus ? [`${pair.plus} − ${pair.minus} −0.00 V`, `${pair.plus} − ${pair.minus} −0.00 V`] : ["", ""]; const how = switcherOf(type); if (how) return pin === "FB" ? [`< ${how.ref} V`, `> ${how.ref} V`] : pin === "IPK" ? [`> ${how.sense * 1e3} mV`, `< ${how.sense * 1e3} mV`] : null; const at = !timerOf(type) ? "" : pin === "TRIG" ? (cont ? "CONT/2" : "1/3") : pin === "THRES" ? (cont ? "CONT" : "2/3") : ""; return at ? [`< ${at}`, `> ${at}`] : null; };
+/** What a charger is asked for with so many ohms, or with none. */
+export const askedFor = ({ volts, open }: NonNullable<Logic["asks"]>, ohms: number | null): number => (ohms === null || ohms > 1e6 ? open : volts.reduce((a, b) => (Math.abs(Math.log(b[0] / ohms)) < Math.abs(Math.log(a[0] / ohms)) ? b : a))[1]);
 /** The voltages between which RESET of a 555 changes. */
 export const RESETS = 0.7;
 /** What goes through some junctions, `volts` over them at 1 mA, and a resistance, with `x` volts over it all, and how that goes with them. */

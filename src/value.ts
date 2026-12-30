@@ -1,4 +1,4 @@
-import type { Element, Wave } from "./parse.ts";
+import type { Element, Part, Wave } from "./parse.ts";
 
 // Values as people write them: 4.7k, 4k7, 100n, 100nF, 3.3V. Unlike SPICE, M is mega and m is milli.
 const SCALE: Record<string, number> = { p: 1e-12, n: 1e-9, u: 1e-6, "µ": 1e-6, "μ": 1e-6, m: 1e-3, "": 1, k: 1e3, K: 1e3, M: 1e6, Meg: 1e6, G: 1e9 };
@@ -37,6 +37,8 @@ export function showOf(e: Valued, value: number): string {
 }
 export const UNIT: Record<string, string | undefined> = { R: "Ω", C: "F", L: "H", LED: "V", D: "V", Q: "", M: "V", LOAD: "A", VR: "%", REG: "V", PC: "%", V: "V", I: "A", NTC: "°C", LDR: "lx", F: "A", J: "V", T: "", MOT: "A", X: "Hz", TH: "A", REF: "V", PT: "lx", PD: "lx", OP: "", FB: "Ω", TS: "°C" };
 type Valued = Pick<Element, "kind" | "form" | "value" | "ohms" | "amps" | "volts" | "wave" | "turn" | "beta" | "p" | "chip">;
+/** What stands beside the name of a part: what it is, its supply, and how warm it is. */
+export const aboutPart = (p: Part | undefined, warm = p?.warm): string => [p?.type ?? "", p?.volts ? showValue(p.volts, "V") : "", warm === undefined ? "" : showValue(warm, "°C")].filter(Boolean).join(" ");
 /** What a slider changes of it. */
 export const showTurn = (e: Valued, value: number): string => (e.kind === "VR" || e.turn === "%" ? `${Math.round(value)} %` : e.kind === "T" ? (value < 0.99999 ? `1:${Number((1 / value).toPrecision(3))}` : `${Number(value.toPrecision(3))}:1`) : (e.wave && !e.turn ? "±" : "") + showValue(value, e.turn ?? UNIT[e.kind]!));
 /** A sine wave as it is with this value in the place of what a slider changes of it. */
@@ -82,7 +84,7 @@ export const SENSORS: Record<string, { at0: number; per: number }> = { MCP9700: 
 export const warmVolts = (e: Valued, value: number): number => { const { at0, per } = SENSORS[e.chip!.form]!; return Math.max(0, Number((at0 + per * value).toPrecision(9))); };
 
 /** How the values of a slider lie side by side: `of` a value to its place, and back from there. By how many times `from` they are, as a power of ten; what goes evenly, or from nothing, as it is. */
-export const isEven = (e: Valued): boolean => e.kind === "VR" || e.kind === "NTC" || e.kind === "TS" || e.turn === "%" || e.turn === "s" || ((e.kind === "V" || e.kind === "I") && e.turn !== "Hz");
+export const isEven = (e: Valued): boolean => e.kind === "VR" || e.kind === "NTC" || e.kind === "TS" || e.turn === "%" || e.turn === "s" || e.turn === "°C" || ((e.kind === "V" || e.kind === "I") && e.turn !== "Hz");
 export const scaleOf = (e: Valued, from: number, to: number): { long: number; of: (value: number) => number; at: (place: number) => number } =>
   isEven(e) ? { long: to - from, of: (v) => v - from, at: (x) => from + x } : { long: Math.log10(to / from), of: (v) => Math.log10(v / from), at: (x) => from * 10 ** x };
 

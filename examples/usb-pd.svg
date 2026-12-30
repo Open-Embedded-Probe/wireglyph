@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="631" height="578" viewBox="-198 0 631 578" role="img" lang="ja">
+<title>USB PD の充電器から 12 V をもらう</title>
+<desc>R1 24 kΩ 頼む電圧を決める: CFG - GND; R2 10 kΩ: V33 - PG; C1 10 µF 最大 25 V: VBUS - GND; LOAD1 500 mA (12 V) LED テープなど / 最大 14 V: VBUS - GND; U1.VBUS (output): VBUS; U1.CFG1 (analog): CFG; U1.PG (open-drain): PG; MCU.D2 (input): PG</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env{stroke:#6a7280}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env{stroke:#93a0b3}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="-198" y="0" width="631" height="578"/>
+<linearGradient id="U1-fill" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="U1-line" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M-170 110H-8A8 8 0 0 1 0 118V512A8 8 0 0 1 -8 520H-170" fill="url(#U1-fill)" stroke="url(#U1-line)" stroke-width="1.5"/>
+<linearGradient id="MCU-fill" gradientUnits="userSpaceOnUse" x1="350" y1="0" x2="260" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="MCU-line" gradientUnits="userSpaceOnUse" x1="350" y1="0" x2="260" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M350 110H188A8 8 0 0 0 180 118V242A8 8 0 0 0 188 250H350" fill="url(#MCU-fill)" stroke="url(#MCU-line)" stroke-width="1.5"/>
+<g id="U1"><title>U1</title>
+  <g id="U1.PG"><title>U1.PG</title>
+  <path class="w" d="M0 180H-50V206M-50 238V270"/>
+  <path class="s" d="M-50 206H-69M-50 238H-69M-69 200V244M-77 204V240"/>
+  <path class="si" d="M-53 238L-62 233.5V242.5Z"/>
+  <path class="a gate" d="M-77 222H-154"/>
+  <path class="s" d="M-61 270H-39M-57 275H-43M-53 280H-47"/>
+</g>
+  <g id="U1.CFG1"><title>U1.CFG1</title>
+  <path class="w" d="M-58 330H0"/>
+  <path class="s" d="M-58 330L-68 317H-92V343H-68Z"/>
+  <path class="a" d="M-92 330H-136"/>
+</g>
+  <g id="U1.VBUS"><title>U1.VBUS</title>
+  <path class="w" d="M0 450H-58"/>
+  <path class="s" d="M-84 435V465L-58 450Z"/>
+  <path class="a" d="M-84 450H-136"/>
+</g>
+  <text x="-14" y="135" text-anchor="end"><tspan class="id">U1</tspan><tspan class="v" dx="6">CH224K</tspan></text>
+  <text class="pin" x="-10" y="171" text-anchor="end">PG</text>
+  <text class="pin" x="-10" y="321" text-anchor="end">CFG1</text>
+  <text class="pin" x="-10" y="441" text-anchor="end">VBUS</text>
+</g>
+<g id="MCU"><title>MCU</title>
+  <g id="MCU.D2"><title>MCU.D2</title>
+  <path class="w" d="M180 180H238"/>
+  <path class="s" d="M238 165V195L264 180Z"/>
+  <path class="a" d="M264 180H316"/>
+</g>
+  <text x="194" y="135" text-anchor="start"><tspan class="id">MCU</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+  <text class="pin" x="190" y="171" text-anchor="start">D2</text>
+</g>
+<g id="net-V33"><title>V33</title>
+  <path class="w" d="M80 50V85"/>
+</g>
+<g id="net-PG"><title>PG</title>
+  <path class="w" d="M0 180H180"/>
+  <path class="w" d="M80 145V180"/>
+</g>
+<g id="net-CFG"><title>CFG</title>
+  <path class="w" d="M0 330H80"/>
+  <path class="w" d="M80 330V345"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M80 405V420"/>
+  <path class="w" d="M80 525V540"/>
+  <path class="w" d="M210 525V540"/>
+</g>
+<g id="net-VBUS"><title>VBUS</title>
+  <path class="w" d="M0 450H210"/>
+  <path class="w" d="M80 450V465"/>
+  <path class="w" d="M210 450V465"/>
+</g>
+<path class="s" d="M68 50H92"/>
+<text x="80" y="40" text-anchor="middle"><tspan class="id">V33</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+<path class="s" d="M69 420H91M73 425H87M77 430H83"/>
+<path class="s" d="M69 540H91M73 545H87M77 550H83"/>
+<path class="s" d="M199 540H221M203 545H217M207 550H213"/>
+<g id="R2"><title>R2</title>
+  <g transform="translate(80 115)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="100" y="111" text-anchor="start">R2</text>
+  <text class="v" x="100" y="130" text-anchor="start">10 kΩ</text>
+</g>
+<g id="R1"><title>R1</title>
+  <g transform="translate(80 375)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="100" y="371" text-anchor="start">R1</text>
+  <text class="v" x="100" y="390" text-anchor="start">24 kΩ</text>
+  <text class="n" x="100" y="409" text-anchor="start">頼む電圧を決める</text>
+</g>
+<g id="C1"><title>C1</title>
+  <g transform="translate(80 495)"><path class="w" d="M0 -30V-4M0 4V30"/><path class="s" d="M-14 -4H14M-14 4H14"/></g>
+  <text class="id" x="104" y="491" text-anchor="start">C1</text>
+  <text class="v" x="104" y="510" text-anchor="start">10 µF</text>
+  <text class="n" x="104" y="529" text-anchor="start">最大 25 V</text>
+</g>
+<g id="LOAD1"><title>LOAD1</title>
+  <g transform="translate(210 495)"><path class="w" d="M0 -30V-16M0 16V30"/><path class="s load" d="M-25 -16H25V16H-25Z"/></g>
+  <text class="n" x="210" y="499.5" text-anchor="middle">負荷</text>
+  <text class="id" x="242" y="491" text-anchor="start">LOAD1</text>
+  <text class="v" x="242" y="510" text-anchor="start">500 mA (12 V)</text>
+  <text class="n" x="242" y="529" text-anchor="start">LED テープなど / 最大 14 V</text>
+</g>
+<circle class="dot" cx="80" cy="180" r="3.6"/>
+<circle class="dot" cx="80" cy="450" r="3.6"/>
+<text class="net" x="130" y="171" text-anchor="middle">PG</text>
+<text class="net" x="40" y="321" text-anchor="middle">CFG</text>
+<text class="net" x="145" y="441" text-anchor="middle">VBUS</text>
+</svg>

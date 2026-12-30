@@ -1,0 +1,59 @@
+title RS-485 で遠くまで送る
+V1    NOISE GND  ±20V 300kHz  "近くのモーターなどの雑音"
+C1    NOISE A    1n  assumed "雑音が乗る道"
+C2    NOISE B    1n  assumed "雑音が乗る道"
+R1    A B        120  "手前の終端"
+R2    A B        120  "遠くの終端"
+part MCU  5V
+part U1   5V MAX485
+part U2   5V MAX485
+part FAR  5V
+pin MCU.TX  DI   output
+pin MCU.DIR DE   output
+pin U1.DI   DI   input
+pin U1.DE   DE   input
+pin U1.RE#  DE   input
+pin U1.A    A    output
+pin U1.B    B    output
+pin U2.A    A    input
+pin U2.B    B    input
+pin U2.RE#  GND  input
+pin U2.DE   GND  input
+pin U2.DI   GND  input
+pin U2.RO   RO   output
+pin FAR.RX  RO   input
+
+@drive
+  time 200u
+  MCU.DIR on 0..200u
+  MCU.TX uart 20u 57600 "A"
+
+@show
+  slider V1 0..30V
+  slider C1 C2 100p..10n
+  slider R1 R2 60..10k
+  wave A B FAR.RX
+  zoom 15u..60u "雑音を細かく見る"
+  at 30u
+  note "RS-485 は、1 つの信号を 2 本の線で送ります。High なら A を、Low なら B を高くします。受ける側は、GND から見た電圧ではなく、A と B の差だけを見ます。"
+  note "近くのモーターなどの雑音は、並んだ 2 本に同じように乗ります。A も B も大きく揺れますが、差は変わらないので、FAR の読みは MCU の TX のとおりです。2 本をより合わせた線（ツイストペア）を使うのは、同じように乗せるためです。"
+  note "C1 だけを 10 nF にすると、雑音が片方に多く乗ります。差まで揺れて、読みが乱れます。"
+  note "MCU の UART をそのままつなぎます。DE を High にしている間だけ送れるので、送り終えたら Low にして、線を相手に譲ります。1 組の線で、順番に両方から送れます。"
+  note "終端の 120 Ω は、線の端で信号がはね返るのを防ぎます。長い線の両端に 1 つずつ入れます。この計算では、はね返りは扱いません。"
+
+@style
+  lang ja
+
+@text en
+  title Sending far with RS-485
+  V1 "noise of a motor or so nearby"
+  C1 "how the noise gets in"
+  C2 "how the noise gets in"
+  R1 "termination at this end"
+  R2 "termination at the far end"
+  zoom "a closer look at the noise"
+  note "RS-485 sends one signal over two lines. For a High, A is the higher of them, and for a Low it is B. The receiver goes by the difference of A and B alone, not by their voltages over GND."
+  note "Noise from a motor or so nearby gets into both lines alike, as they run side by side. A and B both swing a lot, but not their difference, so FAR reads what the TX of the MCU says. The two are twisted together to make sure that the noise gets into both alike."
+  note "Set C1 alone to 10 nF, and more of the noise gets into one line. Now the difference swings too, and the reading goes wrong."
+  note "The UART of the MCU is wired straight to it. It sends only while DE is High, so set that Low when you are done, to leave the lines to the other side. Both sides can take turns on the same pair."
+  note "The 120 Ω at the ends keep the signal from bouncing back there. A long line has one at each end. Reflections are not worked out here."

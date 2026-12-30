@@ -1,0 +1,180 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1274" height="1316" viewBox="-198 82 1274 1316" role="img" lang="ja">
+<title>RS-485 で遠くまで送る</title>
+<desc>V1 ±20 V 300 kHz 近くのモーターなどの雑音: NOISE - GND; C1 1 nF 雑音が乗る道（仮定）: NOISE - A; C2 1 nF 雑音が乗る道（仮定）: NOISE - B; R1 120 Ω 手前の終端: A - B; R2 120 Ω 遠くの終端: A - B; MCU.TX (output): DI; MCU.DIR (output): DE; U1.DI (input): DI; U1.DE (input): DE; U1.RE# (input): DE; U1.A (output): A; U1.B (output): B; U2.A (input): A; U2.B (input): B; U2.RE# (input): GND; U2.DE (input): GND; U2.DI (input): GND; U2.RO (output): RO; FAR.RX (input): RO</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env{stroke:#6a7280}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env{stroke:#93a0b3}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="-198" y="82" width="1274" height="1316"/>
+<linearGradient id="MCU-fill" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="MCU-line" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M-170 110H-8A8 8 0 0 1 0 118V312A8 8 0 0 1 -8 320H-170" fill="url(#MCU-fill)" stroke="url(#MCU-line)" stroke-width="1.5"/>
+<linearGradient id="FAR-fill" gradientUnits="userSpaceOnUse" x1="1044" y1="0" x2="954" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="FAR-line" gradientUnits="userSpaceOnUse" x1="1044" y1="0" x2="954" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M1044 280H882A8 8 0 0 0 874 288V412A8 8 0 0 0 882 420H1044" fill="url(#FAR-fill)" stroke="url(#FAR-line)" stroke-width="1.5"/>
+<linearGradient id="U1-fill" gradientUnits="userSpaceOnUse" x1="1047.1" y1="0" x2="957.1" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="U1-line" gradientUnits="userSpaceOnUse" x1="1047.1" y1="0" x2="957.1" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M1047.1 610H882A8 8 0 0 0 874 618V942A8 8 0 0 0 882 950H1047.1" fill="url(#U1-fill)" stroke="url(#U1-line)" stroke-width="1.5"/>
+<linearGradient id="U2-fill" gradientUnits="userSpaceOnUse" x1="1047.1" y1="0" x2="957.1" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="U2-line" gradientUnits="userSpaceOnUse" x1="1047.1" y1="0" x2="957.1" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M1047.1 980H882A8 8 0 0 0 874 988V1362A8 8 0 0 0 882 1370H1047.1" fill="url(#U2-fill)" stroke="url(#U2-line)" stroke-width="1.5"/>
+<g id="MCU"><title>MCU</title>
+  <g id="MCU.TX"><title>MCU.TX</title>
+  <path class="w" d="M0 180H-58"/>
+  <path class="s" d="M-84 165V195L-58 180Z"/>
+  <path class="a" d="M-84 180H-136"/>
+</g>
+  <g id="MCU.DIR"><title>MCU.DIR</title>
+  <path class="w" d="M0 250H-58"/>
+  <path class="s" d="M-84 235V265L-58 250Z"/>
+  <path class="a" d="M-84 250H-136"/>
+</g>
+  <text x="-14" y="135" text-anchor="end"><tspan class="id">MCU</tspan><tspan class="v" dx="6">5 V</tspan></text>
+  <text class="pin" x="-10" y="171" text-anchor="end">TX</text>
+  <text class="pin" x="-10" y="241" text-anchor="end">DIR</text>
+</g>
+<g id="FAR"><title>FAR</title>
+  <g id="FAR.RX"><title>FAR.RX</title>
+  <path class="w" d="M874 350H932"/>
+  <path class="s" d="M932 335V365L958 350Z"/>
+  <path class="a" d="M958 350H1010"/>
+</g>
+  <text x="888" y="305" text-anchor="start"><tspan class="id">FAR</tspan><tspan class="v" dx="6">5 V</tspan></text>
+  <text class="pin" x="884" y="341" text-anchor="start">RX</text>
+</g>
+<g id="U1"><title>U1</title>
+  <g id="U1.DI"><title>U1.DI</title>
+  <path class="w" d="M874 680H932"/>
+  <path class="s" d="M932 665V695L958 680Z"/>
+  <path class="a" d="M958 680H1013.1"/>
+</g>
+  <g id="U1.DE"><title>U1.DE</title>
+  <path class="w" d="M874 730H932"/>
+  <path class="s" d="M932 715V745L958 730Z"/>
+  <path class="a" d="M958 730H1013.1"/>
+</g>
+  <g id="U1.RE#"><title>U1.RE#</title>
+  <path class="w" d="M874 780H932"/>
+  <path class="s" d="M932 765V795L958 780Z"/>
+  <path class="a" d="M958 780H1013.1"/>
+</g>
+  <g id="U1.B"><title>U1.B</title>
+  <path class="w" d="M874 830H932"/>
+  <path class="s" d="M958 815V845L932 830Z"/>
+  <path class="a" d="M958 830H1013.1"/>
+</g>
+  <g id="U1.A"><title>U1.A</title>
+  <path class="w" d="M874 880H932"/>
+  <path class="s" d="M958 865V895L932 880Z"/>
+  <path class="a" d="M958 880H1013.1"/>
+</g>
+  <text x="888" y="635" text-anchor="start"><tspan class="id">U1</tspan><tspan class="v" dx="6">MAX485 5 V</tspan></text>
+  <text class="pin" x="884" y="671" text-anchor="start">DI</text>
+  <text class="pin" x="884" y="721" text-anchor="start">DE</text>
+  <text class="pin" x="884" y="771" text-anchor="start">RE#</text>
+  <text class="pin" x="884" y="821" text-anchor="start">B</text>
+  <text class="pin" x="884" y="871" text-anchor="start">A</text>
+</g>
+<g id="U2"><title>U2</title>
+  <g id="U2.RO"><title>U2.RO</title>
+  <path class="w" d="M874 1050H932"/>
+  <path class="s" d="M958 1035V1065L932 1050Z"/>
+  <path class="a" d="M958 1050H1013.1"/>
+</g>
+  <g id="U2.B"><title>U2.B</title>
+  <path class="w" d="M874 1100H932"/>
+  <path class="s" d="M932 1085V1115L958 1100Z"/>
+  <path class="a" d="M958 1100H1013.1"/>
+</g>
+  <g id="U2.A"><title>U2.A</title>
+  <path class="w" d="M874 1150H932"/>
+  <path class="s" d="M932 1135V1165L958 1150Z"/>
+  <path class="a" d="M958 1150H1013.1"/>
+</g>
+  <g id="U2.RE#"><title>U2.RE#</title>
+  <path class="w" d="M874 1200H932"/>
+  <path class="s" d="M932 1185V1215L958 1200Z"/>
+  <path class="a" d="M958 1200H1013.1"/>
+</g>
+  <g id="U2.DE"><title>U2.DE</title>
+  <path class="w" d="M874 1250H932"/>
+  <path class="s" d="M932 1235V1265L958 1250Z"/>
+  <path class="a" d="M958 1250H1013.1"/>
+</g>
+  <g id="U2.DI"><title>U2.DI</title>
+  <path class="w" d="M874 1300H932"/>
+  <path class="s" d="M932 1285V1315L958 1300Z"/>
+  <path class="a" d="M958 1300H1013.1"/>
+</g>
+  <text x="888" y="1005" text-anchor="start"><tspan class="id">U2</tspan><tspan class="v" dx="6">MAX485 5 V</tspan></text>
+  <text class="pin" x="884" y="1041" text-anchor="start">RO</text>
+  <text class="pin" x="884" y="1091" text-anchor="start">B</text>
+  <text class="pin" x="884" y="1141" text-anchor="start">A</text>
+  <text class="pin" x="884" y="1191" text-anchor="start">RE#</text>
+  <text class="pin" x="884" y="1241" text-anchor="start">DE</text>
+  <text class="pin" x="884" y="1291" text-anchor="start">DI</text>
+</g>
+<g id="net-DI"><title>DI</title>
+  <path class="w" d="M100 180H802M0 180H100M802 680H874M802 180V680"/>
+</g>
+<g id="net-DE"><title>DE</title>
+  <path class="w" d="M100 250H780M0 250H100M780 730H874M780 780H874M780 250V780"/>
+</g>
+<g id="net-RO"><title>RO</title>
+  <path class="w" d="M80 350H874M0 350H80M758 1050H874M758 350V1050"/>
+</g>
+<g id="net-NOISE"><title>NOISE</title>
+  <path class="w" d="M0 410H80"/>
+  <path class="a as" d="M480 485V500"/>
+  <path class="w" d="M480 500V515"/>
+</g>
+<g id="net-A"><title>A</title>
+  <path class="w" d="M140 410H340M360 620H714M260 620H360M260 410V620M300 650H692M200 650H300M200 410V650M714 880H874M692 1150H874M714 620V880M692 650V1150"/>
+  <path class="w" d="M310 410V490M310 490H340"/>
+</g>
+<g id="net-B"><title>B</title>
+  <path class="w" d="M670 410H736M400 410H670M736 830H874M736 1100H874M736 410V1100"/>
+  <path class="w" d="M430 410V490M400 490H430"/>
+  <path class="a as" d="M480 410V425"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M874 1200H844M844 1200V1220M874 1250H844M844 1250V1270M874 1300H844M844 1300V1320"/>
+  <path class="w" d="M480 575V590"/>
+</g>
+<path class="s" d="M469 590H491M473 595H487M477 600H483"/>
+<path class="s" d="M833 1220H855M837 1225H851M841 1230H847"/>
+<path class="s" d="M833 1270H855M837 1275H851M841 1280H847"/>
+<path class="s" d="M833 1320H855M837 1325H851M841 1330H847"/>
+<g id="C1"><title>C1</title>
+  <g transform="translate(110 410) rotate(-90)"><path class="a as" d="M0 -30V-4M0 4V30"/><path class="a" d="M-14 -4H14M-14 4H14"/></g>
+  <text x="110" y="390" text-anchor="middle"><tspan class="id">C1</tspan><tspan class="v" dx="6">1 nF</tspan></text>
+  <text class="n" x="110" y="440" text-anchor="middle">雑音が乗る道（仮定）</text>
+</g>
+<g id="R1"><title>R1</title>
+  <g transform="translate(370 410) rotate(-90)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text x="370" y="390" text-anchor="middle"><tspan class="id">R1</tspan><tspan class="v" dx="6">120 Ω</tspan></text>
+  <text class="n" x="370" y="440" text-anchor="middle">手前の終端</text>
+</g>
+<g id="R2"><title>R2</title>
+  <g transform="translate(370 490) rotate(-90)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text x="370" y="470" text-anchor="middle"><tspan class="id">R2</tspan><tspan class="v" dx="6">120 Ω</tspan></text>
+  <text class="n" x="370" y="520" text-anchor="middle">遠くの終端</text>
+</g>
+<g id="C2"><title>C2</title>
+  <g transform="translate(480 455) scale(1 -1)"><path class="a as" d="M0 -30V-4M0 4V30"/><path class="a" d="M-14 -4H14M-14 4H14"/></g>
+  <text class="id" x="504" y="451" text-anchor="start">C2</text>
+  <text class="v" x="504" y="470" text-anchor="start">1 nF</text>
+  <text class="n" x="504" y="489" text-anchor="start">雑音が乗る道（仮定）</text>
+</g>
+<g id="V1"><title>V1</title>
+  <g transform="translate(480 545)"><path class="w" d="M0 -30V-13M0 13V30"/><circle class="s" cy="0" r="13"/><path class="s" d="M-8 0C-8 -7 0 -7 0 0S8 7 8 0"/><path class="s" d="M5 -21H12M8.5 -24.5V-17.5"/></g>
+  <text class="id" x="500" y="541" text-anchor="start">V1</text>
+  <text class="v" x="500" y="560" text-anchor="start">±20 V 300 kHz</text>
+  <text class="n" x="500" y="579" text-anchor="start">近くのモーターなどの雑音</text>
+</g>
+<circle class="dot" cx="310" cy="410" r="3.6"/>
+<circle class="dot" cx="430" cy="410" r="3.6"/>
+<circle class="dot" cx="200" cy="410" r="3.6"/>
+<circle class="dot" cx="260" cy="410" r="3.6"/>
+<circle class="dot" cx="480" cy="410" r="3.6"/>
+<circle class="dot" cx="780" cy="730" r="3.6"/>
+<circle class="dot" cx="758" cy="350" r="3.6"/>
+<circle class="dot" cx="736" cy="830" r="3.6"/>
+<circle class="port" cx="0" cy="410" r="4"/>
+<text class="net" x="50" y="171" text-anchor="middle">DI</text>
+<text class="net" x="50" y="241" text-anchor="middle">DE</text>
+<text class="net" x="40" y="341" text-anchor="middle">RO</text>
+<text class="net" x="40" y="401" text-anchor="middle">NOISE</text>
+<text class="net" x="299.66" y="401" text-anchor="middle">A</text>
+<text class="net" x="490" y="505" text-anchor="start">NOISE</text>
+<text class="net" x="575" y="401" text-anchor="middle">B</text>
+</svg>

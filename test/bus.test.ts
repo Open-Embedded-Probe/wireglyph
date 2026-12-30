@@ -1,12 +1,14 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { connectionsHold } from "../src/check.ts";
+import { bytesOf, tellsBytes } from "../src/decode.ts";
 import { layout } from "../src/layout.ts";
 import { valueAt } from "../src/measure.ts";
 import { parse } from "../src/parse.ts";
 import { fights, simulate } from "../src/sim.ts";
 import { still } from "../src/still.ts";
 import "../src/languages.ts";
+import { readFileSync } from "node:fs";
 import { clash } from "./clash.ts";
 
 const PINS = "part MCU 3.3V\npin MCU.SDA SDA open-drain\npin MCU.SCL SCL open-drain\npin MCU.TX TXD output\npin MCU.CK CK output\npin MCU.DO DO output\npin MCU.CS CS output\npower VDD 3.3\nR1 VDD SDA 2.2k\nR2 VDD SCL 2.2k\n@drive\n";
@@ -90,4 +92,49 @@ test("an MCP23017 is drawn right with all of its pins, and errors about them are
   assert.match(errors("pin U1.GPA8 X output"), /has no GPA8/);
   assert.match(parse("part U1 3.3V MCP23017\npin U1.SDA X input\npin U1.SCL Y input").diagnostics.map((d) => d.message).join(), /SDA of a MCP23017 is an open-drain/);
   assert.ok(still("title x\n" + ["part MCU 3.3V", "part U1 3.3V MCP23017", "pin MCU.SCL SCL output", "pin U1.SCL SCL input", "pin U1.GPA0 Q output", "R1 Q GND 1k", "@drive", "MCU.SCL on 0..1u"].join("\n")).svg);
+});
+
+/** The bytes that come back in the last of these lines. */
+const answers = (chip: string, own: string, lines: string[], values: [string, number][] = []): number[] => {
+  const doc = parse(`power VDD 3.3\nR1 VDD SDA 2.2k\nR2 VDD SCL 2.2k\n${own}\npart MCU 3.3V\npart U1 3.3V ${chip}\npin MCU.SDA SDA open-drain\npin MCU.SCL SCL open-drain\npin U1.SDA SDA open-drain\npin U1.SCL SCL input\n@drive\n${lines.map((l, k) => `MCU.SCL MCU.SDA i2c ${5 + 150 * k}u 400kHz ${l}`).join("\n")}`);
+  assert.deepEqual(doc.diagnostics, []);
+  const r = simulate(doc, new Map(values)), low = doc.drives.find((d) => d.target === "MCU.SCL")!.on.filter((o) => o[0] > (5 + 150 * (lines.length - 1)) * 1e-6), bit = (j: number) => Number(valueAt(r, r.v.get("SDA")!, (low[j]![1] + low[j + 1]![0]) / 2) > 1.65);
+  return Array.from({ length: (low.length - 1) / 9 - 1 }, (_, n) => Array.from({ length: 8 }, (_, k) => bit(9 * (n + 1) + k)).reduce((s, b) => 2 * s + b, 0));
+};
+
+test("an ADT7410 tells how warm it is, with a sign, and whether that is beyond its limits", () => {
+  for (const [warm, want] of [["25C", 0x0c80], ["-10C", 0xfb01], ["100C", 0x3202], ["150C", 0x4b06], ["10.0625C", 0x0508]] as const) { const [high, low] = answers(`ADT7410 ${warm}`, "", ["read 0x48 2"]); assert.equal((high! << 8) | low!, want, warm); }
+  assert.deepEqual(answers("ADT7410", "", ["read 0x48 2"], [["U1", -40]]), [0xec, 1]); // as a slider has it
+  assert.deepEqual(answers("ADT7410 25.5C", "", ["write 0x48 3 0x80", "write 0x48 0", "read 0x48 4"]), [0x0c, 0xc0, 0, 0x80]); // with 16 bits, and one register after the other
+  assert.deepEqual(answers("ADT7410", "pin U1.A1 VDD input", ["write 0x4A 0x0B", "read 0x4A 1"]), [0xcb]);
+  assert.deepEqual(answers("ADT7410", "", ["write 0x48 4 0x0A 0", "write 0x48 0", "read 0x48 3"]), [0x0c, 0x82, 0x20]); // over 20 °C
+  assert.match(parse("part U1 3.3V MCP3425 25C").diagnostics[0]!.message, /a part is PART VOLTS/);
+  assert.match(parse("part U1 ADT7410 300C").diagnostics[0]!.message, /300C is not what a ADT7410 can measure/);
+});
+
+test("an MCP3425 tells the voltage between its pins, by the bits and the gain it is told", () => {
+  const bridge = (a: string, b: string) => `R3 VDD A ${a}\nR4 A GND ${b}\nR5 VDD B 1k\nR6 B GND 1k\npin U1.VIN+ A analog\npin U1.VIN- B analog`, of = (own: string, ...lines: string[]) => { const [high, low, set] = answers("MCP3425", own, [...lines, "read 0x68 3"]); return [((high! << 8) | low!) << 16 >> 16, set]; };
+  assert.deepEqual(of(bridge("1k", "500")), [-550, 0x10]);
+  assert.deepEqual(of(bridge("500", "1k")), [550, 0x10]);
+  assert.deepEqual(of(bridge("1k", "500"), "write 0x68 0x18"), [-8800, 0x18]);
+  assert.deepEqual(of(bridge("1k", "500"), "write 0x68 0x15"), [-4400, 0x15]);
+  assert.deepEqual(of(bridge("1k", "500"), "write 0x68 0x1B"), [-32768, 0x1b]); // beyond what it can
+  assert.deepEqual(of("R3 VDD A 2k\nR4 A GND 1k\npin U1.VIN+ A analog"), [1100, 0x10]);
+});
+
+test("the bytes on a line are read back from its voltage, and what comes back is among them", () => {
+  const told = (name: string, net: string, values: [string, number][] = []) => { const doc = parse(readFileSync(`examples/${name}.glyph`, "utf8")); return (bytesOf(doc, simulate(doc, new Map(values))).get(net) ?? []).map((b) => b.told[0]); };
+  assert.deepEqual(told("temperature-i2c", "SDA"), ["0x48 R", "0x0C", "0x80 ×"]);
+  assert.deepEqual(told("temperature-i2c", "SDA", [["U1", -40]]), ["0x48 R", "0xEC", "0x01 ×"]);
+  assert.deepEqual(told("adc-i2c", "SDA"), ["0x68 W", "0x1B", "0x68 R", "0x04", "0x1A ×"]);
+  assert.deepEqual(told("adc-spi", "MISO"), ["0xFF", "0xE6", "0x66"]); // 40 % of 4096
+  assert.deepEqual(told("uart", "TXD"), ['"A" 0x41']);
+  assert.deepEqual(told("rs485", "DI"), ['"A" 0x41']);
+  // nobody is there; and with a pull-up that is far too weak there is nothing to be read
+  const alone = parse(`${PINS}time 100u\nMCU.SCL MCU.SDA i2c 5u 400kHz write 0x55 0x0F`);
+  assert.deepEqual(bytesOf(alone, simulate(alone)).get("SDA")!.map((b) => b.told[0]), ["0x55 W ×", "0x0F ×"]);
+  const weak = parse(readFileSync("examples/i2c-bus.glyph", "utf8"));
+  assert.notDeepEqual((bytesOf(weak, simulate(weak, new Map([["R1", 47e3], ["R2", 47e3], ["C1", 4e-10], ["C2", 4e-10]]))).get("SDA") ?? []).map((b) => b.told[0]), ["0x48 W"]);
+  assert.equal(tellsBytes(parse(readFileSync("examples/rs485.glyph", "utf8").replace("wave A B", "wave DI A B"))), true);
+  assert.equal(tellsBytes(parse(readFileSync("examples/led.glyph", "utf8"))), false);
 });

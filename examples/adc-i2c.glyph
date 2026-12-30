@@ -1,0 +1,45 @@
+title I2C の AD 変換 IC で、小さな差を読む
+power VDD 3.3
+R1    VDD SDA  4.7k
+R2    VDD SCL  4.7k
+R3    VDD P    10k
+R4    P   GND  10.1k  "力で変わる抵抗など"
+R5    VDD M    10k
+R6    M   GND  10k
+part MCU  3.3V
+part U1   3.3V MCP3425
+pin MCU.SDA  SDA   open-drain
+pin MCU.SCL  SCL   open-drain
+pin U1.SDA   SDA   open-drain
+pin U1.SCL   SCL   input
+pin U1.VIN+  P     analog
+pin U1.VIN-  M     analog
+
+@drive
+  time 700u
+  MCU.SCL MCU.SDA i2c 5u 100kHz write 0x68 0x1B
+  MCU.SCL MCU.SDA i2c 300u 100kHz read 0x68 2
+
+@show
+  slider R4 9.8k..10.4k
+  wave SDA SCL
+  zoom 0..210u "設定を書く"
+  zoom 290u..600u "数が返る"
+  at 440u
+  note "MCP3425 は、2 つの入力の差を、最大 16 bit の数にして I2C で返す IC です。MCU の 12 bit の AD 変換では 1 段が約 0.8 mV なので、数 mV の差はほとんど読めません。"
+  note "R3〜R6 は、重さや力で少しだけ変わる抵抗を読む時の形（ホイートストンブリッジ）です。R4 が 1 % 変わっても、P と M の差は 8.2 mV です。P だけを見ると 1.65 V が 1.658 V になるだけで、電源が揺れても同じくらい動きます。差を取れば、電源の揺れはほとんど消えます。"
+  note "はじめに 0x1B を書いて、16 bit、8 倍に設定します。中の基準は 2.048 V なので、1 段は 2.048 V ÷ 32768 ÷ 8 で、約 7.8 µV です。返る 0x041A は 1050 なので、8.2 mV です。"
+  note "16 bit では、1 回測るのに約 67 ms かかります。実物では、設定を書いてからそれだけ待って読みます。この計算では、待ち時間を扱いません。"
+
+@style
+  lang ja
+
+@text en
+  title Reading a small difference with a converter IC on I2C
+  R4 "changes with a force, say"
+  zoom "how it is set"
+  zoom "the number comes back"
+  note "An MCP3425 makes a number of up to 16 bits of the voltage between its two inputs, and gives it over I2C. For the 12-bit converter of an MCU one step is some 0.8 mV, too much to read a difference of a few millivolts."
+  note "R3 to R6 are a Wheatstone bridge, as for a resistance that changes a little with a weight or a force. If R4 changes by 1 %, that makes 8.2 mV between P and M. P alone goes from 1.65 V to 1.658 V, and an unsteady supply would move it as much. In the difference, most of what the supply does is gone."
+  note "The MCU first writes 0x1B, for 16 bits and a gain of 8. The IC has a reference of 2.048 V, so one step is 2.048 V ÷ 32768 ÷ 8, or about 7.8 µV. The answer 0x041A is 1050 of them, which makes 8.2 mV."
+  note "With 16 bits it takes some 67 ms to measure once. In a real circuit wait that long after setting it, and then read. That time is left out here."

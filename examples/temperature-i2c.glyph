@@ -1,0 +1,39 @@
+title I2C の IC で温度を読む
+power VDD 3.3
+R1    VDD SDA  4.7k
+R2    VDD SCL  4.7k
+part MCU  3.3V
+part U1   3.3V ADT7410 25C
+pin MCU.SDA  SDA  open-drain
+pin MCU.SCL  SCL  open-drain
+pin U1.SDA   SDA  open-drain
+pin U1.SCL   SCL  input
+
+@drive
+  time 320u
+  MCU.SCL MCU.SDA i2c 5u 100kHz read 0x48 2
+
+@show
+  slider U1 -40C..125C
+  wave SDA SCL
+  zoom 0..105u "番地を送る"
+  zoom 95u..300u "温度が返る"
+  at 150u
+  note "ADT7410 は、温度を自分で数に変えて、I2C で返す IC です。MCU の AD 変換はいりません。線の長さや MCU の電源の揺れで、値が変わることもありません。"
+  note "MCU が番地 0x48 を読む向きで送ると、9 回目のクロックで IC が SDA を引いて答えます。続く 2 バイトも、SDA を引くのは IC です。25 ℃ なら 0000 1100 1000 0000、つまり 0x0C80 です。"
+  note "この数を 128 で割ると温度になります。0x0C80 は 3200 なので、25 ℃ です。氷点下では 2 の補数になるので、符号の付いた 16 bit の数として扱います。"
+  note "下の 3 bit は温度ではなく、決めた範囲を出たことを知らせる印です。はじめは 10 ℃ より低いと一番下が 1 に、64 ℃ より高いとその上が 1 になります。細かく読む時は、下の 3 bit を捨てます。"
+  note "A0 と A1 で番地を変えれば、同じ 2 本の線に 4 つまでつなげます。1 回測るのに 240 ms かかるので、それより速く読んでも同じ値が返ります。"
+
+@style
+  lang ja
+
+@text en
+  title Reading a temperature over I2C
+  zoom "the address"
+  zoom "the temperature comes back"
+  note "An ADT7410 makes a number of the temperature itself, and gives it over I2C. The MCU needs no converter, and neither a long wire nor an unsteady supply of the MCU changes the number."
+  note "The MCU sends the address 0x48 with the bit for reading. At the 9th clock the IC pulls SDA to answer, and it is also the IC that pulls SDA in the two bytes that follow. At 25 °C they are 0000 1100 1000 0000, or 0x0C80."
+  note "Divide that number by 128 to get the temperature: 0x0C80 is 3200, which makes 25 °C. Below zero it is the complement of two, so take it as a number of 16 bits with a sign."
+  note "The lowest three bits are no part of the temperature. They tell that it has left the range that was set. At first the lowest is 1 below 10 °C, and the one above it is 1 over 64 °C. Drop all three where every bit counts."
+  note "A0 and A1 choose the address, so up to four of them can share the same two lines. It takes 240 ms to measure once. Read it faster than that, and you get the same number again."

@@ -1,5 +1,5 @@
 import { layout, textWidth } from "./layout.ts";
-import { alertsOf, assumedOf, axisOf, joinedOf, momentOf, readersOf, resultsOf, startOf, STRIP, stripOf, timeText, wavesOf, windowOf } from "./moving.ts";
+import { alertsOf, assumedOf, axisOf, bytesNote, joinedOf, momentOf, readersOf, resultsOf, startOf, STRIP, stripOf, timeText, wavesOf, windowOf } from "./moving.ts";
 import { parse, type Diagnostic } from "./parse.ts";
 import { esc, frame, picture, type RenderOptions } from "./render.ts";
 import { doubts, endOf, isSteady, simulate, sweep } from "./sim.ts";
@@ -57,6 +57,7 @@ export function still(source: string, options: RenderOptions = {}): { svg: strin
   }
   for (const s of alertsOf(doc, run)) say(s, "n warn");
   if (readersOf(doc).length) say(L("band"));
+  if (bytesNote(doc)) say(bytesNote(doc));
   if (l.aka.size) say(joinedOf(doc, l));
   say(assumedOf(doc));
   return { svg: frame(doc, l, { x: 0, y: 0, w: W, h: y }, styles(options.theme ?? doc.style.theme ?? "auto", doc.lang, true), out.join("\n")), diagnostics };

@@ -16,6 +16,7 @@ WireGlyph の動きを変えたい人、例や言語を足したい人のため�
 |---|---|
 | [src/parse.ts](../src/parse.ts) | テキストを `Doc`（部品、端子、電源、動き、見せ方）にする。書き間違いは行の番号を付けて知らせる |
 | [src/bus.ts](../src/bus.ts) | `@drive` の I2C、UART、SPI の行を、線が High と Low になる時刻に直す |
+| [src/decode.ts](../src/decode.ts) | 計算した電圧から、線を流れるバイトを読み取る |
 | [src/value.ts](../src/value.ts) | `4.7k` のような値の読み書き |
 | [src/layout.ts](../src/layout.ts) | `Doc` から、記号、線、文字の位置を決める |
 | [src/blocks.ts](../src/blocks.ts) | オペアンプ、ゲート、フォトカプラのような IC を、行に並べられる形にする |

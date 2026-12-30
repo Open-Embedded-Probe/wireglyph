@@ -1,0 +1,50 @@
+title CAN で送る
+R1    CANH CANL  120  "片方の端の終端"
+R2    CANH CANL  120  "反対の端の終端"
+C1    CANH CANL  100p  assumed "線の容量"
+part MCU  5V
+part U1   5V MCP2561
+part U2   5V MCP2561
+part FAR  5V
+pin MCU.TX   TXD   output
+pin MCU.RX   RXD   input
+pin U1.TXD   TXD   input
+pin U1.RXD   RXD   output
+pin U1.CANH  CANH  output
+pin U1.CANL  CANL  output
+pin U2.CANH  CANH  output
+pin U2.CANL  CANL  output
+pin U2.TXD   TXD2  input
+pin U2.RXD   RXD2  output
+pin FAR.TX   TXD2  output
+pin FAR.RX   RXD2  input
+
+@drive
+  time 18u
+  MCU.TX on 0..2u 4u..6u 8u..18u
+  FAR.TX on 0..2u 4u..6u 10u..12u 14u..18u
+
+@show
+  slider R1 R2 60..10k
+  slider C1 10p..10n
+  wave CANH CANL MCU.RX FAR.RX
+  at 9u
+  note "CAN は、2 本の線に何台もつなぎ、どれからでも送れる通信です。TXD が Low の IC は、CANH を上げて CANL を下げます。High の IC は何もせず、2 本は抵抗のおかげで同じ電圧に戻ります。"
+  note "1 台でも Low を送れば、線は Low になります。だから、送る側も自分の RXD を見ています。"
+  note "ここでは、MCU と FAR が同時に送り始めます。8 µs で、MCU は High を送ったのに Low が読めました。ほかの誰かが送っていると分かるので、MCU はそこでやめて、後で送り直します。FAR の送信は、壊れずに続きます。"
+  note "R1 と R2 を大きくすると、2 本が同じ電圧に戻るのが遅くなり、High が短くなります。終端の 120 Ω は、線の両端に 1 つずつ、合わせて 60 Ω にします。"
+  note "MCP2561 の RXD は 5 V まで上がります。3.3 V の MCU には、入出力の電圧を別に決められる MCP2562 などを使います。"
+
+@style
+  lang ja
+
+@text en
+  title Sending over CAN
+  R1 "termination at one end"
+  R2 "termination at the other"
+  C1 "capacitance of the lines"
+  note "With CAN many parts share two lines, and any of them may send. An IC with TXD Low takes CANH up and CANL down. One with TXD High does nothing, and the resistors bring both lines back to the same voltage."
+  note "The lines are Low as soon as one of them sends a Low. That is why whoever sends also looks at its own RXD."
+  note "Here the MCU and FAR begin to send at once. At 8 µs the MCU sends a High but reads a Low. That tells it that somebody else is sending, so it stops and tries again later. What FAR sends goes on unharmed."
+  note "With more at R1 and R2 the lines take longer to come back together, and a High gets shorter. There is one 120 Ω at each end of the line, 60 Ω in all."
+  note "RXD of an MCP2561 goes up to 5 V. For an MCU at 3.3 V take one with a supply of its own for that side, such as an MCP2562."

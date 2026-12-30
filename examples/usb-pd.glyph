@@ -1,0 +1,40 @@
+title USB PD の充電器から 12 V をもらう
+power V33 3.3
+R1    CFG GND   24k  "頼む電圧を決める"
+R2    V33 PG    10k
+C1    VBUS GND  10u  max 25V
+LOAD1 VBUS GND  500mA 12V  max 14V  "LED テープなど"
+part U1   CH224K
+part MCU  3.3V
+pin U1.VBUS  VBUS  output
+pin U1.CFG1  CFG   analog
+pin U1.PG    PG    open-drain
+pin MCU.D2   PG    input
+
+@drive
+  time 200m
+
+@show
+  slider R1 6.8k..56k
+  toggle R1
+  wave VBUS PG
+  zoom 98m..102m "電圧が変わる所"
+  at 150m
+  measure high VBUS max 13
+  note "USB PD の充電器は、つながった機器に頼まれるまで 5 V しか出しません。CH224K は、CC の線を通して充電器と話し、頼む役目を引き受ける IC です。マイコンのプログラムはいりません。"
+  note "頼む電圧は、CFG1 と GND の間の抵抗で決めます。6.8 kΩ なら 9 V、24 kΩ なら 12 V、56 kΩ なら 15 V です。ほかの値は、データシートにないので使いません。"
+  note "R1 を外すと 20 V が来ます。はんだ付けの不良ひとつで、12 V 用の部品が壊れます。つなぐ部品は 20 V に耐えるものにするか、間に保護を入れます。"
+  note "PG は、頼んだ電圧になると Low になります。つないですぐは 5 V なので、12 V で動くものは、PG が Low になってから動かします。12 V を出せない充電器では、頼んでも来ません。"
+
+@style
+  lang ja
+
+@text en
+  title Getting 12 V from a USB PD charger
+  R1 "says which voltage to ask for"
+  LOAD1 "a strip of LEDs or so"
+  zoom "the voltage goes up"
+  note "A USB PD charger gives no more than 5 V until it is asked for more. A CH224K does the asking: it talks to the charger over the CC lines, and the microcontroller needs no program for it."
+  note "The resistor from CFG1 to GND says which voltage: 9 V for 6.8 kΩ, 12 V for 24 kΩ, 15 V for 56 kΩ. The datasheet names no others, so do not use any."
+  note "Take R1 out, and 20 V arrive. One bad solder joint is enough to destroy parts made for 12 V. Choose parts that stand 20 V, or put something in between that guards them."
+  note "PG goes Low once the voltage is there. At first there are only 5 V, so wait for PG before turning on what needs 12 V. A charger that has no 12 V will not give them, however it is asked."

@@ -13,14 +13,14 @@ const HOME = "https://github.com/Open-Embedded-Probe/wireglyph";
 const LANGS = ["ja", "en"] as const;
 type Words = Record<(typeof LANGS)[number], string>;
 export const GROUPS: { title: Words; examples: string[] }[] = [
-  { title: { ja: "はじめの一歩", en: "First steps" }, examples: ["led", "led-low", "led-three", "button", "debounce-latch", "toggle", "encoder", "keys-adc", "mux", "key-matrix", "key-ghost", "key-diode", "pot", "pot-range", "thermistor", "temperature", "night-light", "phototransistor", "diodes", "touch", "rc", "rc-two", "blink-two", "output-pin", "minimal"] },
-  { title: { ja: "部品と通信する", en: "Talking to other parts" }, examples: ["uart", "i2c-pullup", "i2c-bus", "i2c-two", "spi", "spi-two", "adc-spi", "io-expander", "io-expander-in", "damping", "shift-out", "shift-in", "sensor-pins", "one-wire", "auto-reset"] },
+  { title: { ja: "はじめの一歩", en: "First steps" }, examples: ["led", "led-low", "led-three", "button", "debounce-latch", "toggle", "encoder", "keys-adc", "mux", "key-matrix", "key-ghost", "key-diode", "pot", "pot-range", "analog-mux", "thermistor", "temperature", "temperature-i2c", "night-light", "phototransistor", "diodes", "touch", "rc", "rc-two", "blink-two", "output-pin", "minimal"] },
+  { title: { ja: "部品と通信する", en: "Talking to other parts" }, examples: ["uart", "i2c-pullup", "i2c-bus", "i2c-two", "spi", "spi-two", "adc-spi", "adc-i2c", "io-expander", "io-expander-in", "rs485", "can", "damping", "shift-out", "shift-in", "sensor-pins", "one-wire", "auto-reset"] },
   { title: { ja: "電圧の違う相手とつなぐ", en: "Joining different voltages" }, examples: ["divider", "level-down", "zener", "tvs", "i2c-shift", "optocoupler"] },
   { title: { ja: "オペアンプと論理ゲートを使う", en: "Op-amps and logic gates" }, examples: ["follower", "amplify", "hysteresis", "clock", "interlock", "timer-blink", "timer-once", "timer-reset", "counter", "photodiode", "sample-hold"] },
   { title: { ja: "波の形をした信号を扱う", en: "Signals that swing" }, examples: ["filter", "filter-op", "microphone", "pwm-make", "jfet-amplify", "push-pull", "push-pull-op"] },
   { title: { ja: "大きな電流を入り切りする", en: "Switching larger currents" }, examples: ["led-constant", "jfet-constant", "two-switches", "ir", "relay", "relay-ic", "relay-hold", "triac", "igbt", "motor-start", "motor", "motor-driver", "speaker", "select", "h-bridge", "h-bridge-12v", "h-bridge-sense", "gate-diode", "current-sense", "current-amp", "current-ic", "current-set"] },
-  { title: { ja: "電源を作る、切り替える", en: "Making and switching supplies" }, examples: ["bypass", "bead", "rectifier", "rectifier-bridge", "regulator", "sleep-regulator", "ldo-enable", "reference", "crowbar", "coin-cell", "power-or", "power-switch", "load-switch", "soft-latch", "high-side", "buck", "buck-ic", "boost-ic", "flyback", "charge-pump"] },
-  { title: { ja: "USB と電源を守る", en: "USB, and guarding a supply" }, examples: ["usb-c", "usb-port", "usb-plug", "usb-esd", "usb-slow", "reverse", "over-voltage"] },
+  { title: { ja: "電源を作る、切り替える", en: "Making and switching supplies" }, examples: ["bypass", "bead", "rectifier", "rectifier-bridge", "regulator", "sleep-regulator", "ldo-enable", "reference", "crowbar", "coin-cell", "power-or", "power-switch", "load-switch", "soft-latch", "high-side", "buck", "buck-ic", "boost-ic", "flyback", "charge-pump", "inverter"] },
+  { title: { ja: "USB と電源を守る", en: "USB, and guarding a supply" }, examples: ["usb-c", "usb-pd", "usb-port", "usb-plug", "usb-esd", "usb-slow", "reverse", "over-voltage"] },
 ];
 const WORDS = {
   title: { ja: "回路の例", en: "Example circuits" },

@@ -1,6 +1,6 @@
 import { endsOf, GND, isBox, isLow, isChannel, isTransistor, type Diagnostic, type Doc, type Element, type Pin } from "./parse.ts";
 import { arranged, endsAll, isChip, isWide, roomOf } from "./blocks.ts";
-import { showLimits, showOf, showRails, showValue } from "./value.ts";
+import { aboutPart, showLimits, showOf, showRails, showValue } from "./value.ts";
 import { connectionsHold } from "./check.ts";
 import { saidOf, timerOf } from "./logic.ts";
 import { wordsOf } from "./words.ts";
@@ -319,12 +319,12 @@ function placeWith(doc: Doc, diagnostics: Diagnostic[], live: boolean, cuts: Cut
   };
   const box = (id: string, pins: { pin: Pin; y: number; via?: { x: number; y: number } }[], edge: number, dir: 1 | -1): Box => {
     /** The longest it shows. */
-    const number = (p: Pin) => (p.sets ? "888.8 mA" : p.reads ? (p.reads.from === undefined ? "88.888 V" : "-888.88 mV") : String(2 ** (p.bits ?? 1) - 1));
+    const number = (p: Pin) => (p.sets ? "888.8 mA" : p.reads ? (p.reads.from === undefined || p.reads.step >= 1e-3 ? "88.888 V" : "-888.88 mV") : String(2 ** (p.bits ?? 1) - 1));
     const said = (p: Pin) => (p.kind === "input" ? saidOf(doc.parts.get(p.part)?.type, p.name, doc.pins.some((q) => q.part === p.part && q.name === "CONT"))?.[1] : undefined) ?? "High";
     const inset = Math.ceil(Math.max(0, ...pins.map(({ pin: p }) => (p.kind === "power" || p.kind === "open-drain" ? 0 : textWidth(p.name, "pin") - 40))));
     const inner = (p: Pin) => (p.kind === "power" ? 20 + textWidth(p.name, "pin") : p.kind === "open-drain" ? 77 : p.kind === "analog" ? 92 + inset + (live ? 12 + textWidth(number(p), "state") : 0) : 84 + inset + (live && (p.note || said(p) !== "High") ? 12 + Math.max(28, textWidth(said(p), "state")) : 0)), part = pins[0]!.pin.part;
-    const about = doc.parts.get(part), supply = [about?.type ?? "", about?.volts ? showValue(about.volts, "V") : ""].filter(Boolean).join(" "), rated = about && showLimits(about.max) ? L("ratedPins", showLimits(about.max)) : "";
-    const width = Math.max(170, textWidth(part, "id") + (supply ? 6 + textWidth(supply, "v") : 0) + 60, textWidth(rated, "n") + 50, ...pins.map(({ pin: p }) => inner(p) + textWidth(p.note, "n") + 30));
+    const about = doc.parts.get(part), supply = aboutPart(about), rated = about && showLimits(about.max) ? L("ratedPins", showLimits(about.max)) : "";
+    const width = Math.max(170, textWidth(part, "id") + (supply ? 6 + Math.max(...[about!.warm, ...doc.show.sliders.flatMap((s) => (s.refs.includes(part) ? [s.from, s.to] : []))].map((t) => textWidth(aboutPart(about, t), "v"))) : 0) + 60, textWidth(rated, "n") + 50, ...pins.map(({ pin: p }) => inner(p) + textWidth(p.note, "n") + 30));
     const inward = dir < 0 ? "end" : "start", outward = dir < 0 ? "start" : "end", top = pins[0]!.y - PAD, end = pins.at(-1)!;
     const labels: Label[] = [{ cls: "id", x: edge + dir * 14, y: top + 25, text: part, anchor: inward, ...(supply && { after: { cls: "v", text: supply } }) }];
     if (rated) labels.push({ cls: "n", x: edge + dir * 14, y: top + 42, text: rated, anchor: inward });

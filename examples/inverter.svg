@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="646" height="476" viewBox="-198 82 646 476" role="img" lang="ja">
+<title>マイナスの電圧を作る</title>
+<desc>C1 10 µF: CP - CM; C2 10 µF: GND - VNEG; LOAD1 5 mA (5 V) オペアンプなど: GND - VNEG; U1.CAP+ (output): CP; U1.CAP- (open-drain): CM; U1.VOUT (output): VNEG; U1.V+ (power): VCC</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env{stroke:#6a7280}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env{stroke:#93a0b3}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="-198" y="82" width="646" height="476"/>
+<linearGradient id="U1-fill" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="U1-line" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M-170 110H-8A8 8 0 0 1 0 118V522A8 8 0 0 1 -8 530H-170" fill="url(#U1-fill)" stroke="url(#U1-line)" stroke-width="1.5"/>
+<linearGradient id="U1-2-fill" gradientUnits="userSpaceOnUse" x1="420" y1="0" x2="330" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="U1-2-line" gradientUnits="userSpaceOnUse" x1="420" y1="0" x2="330" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M420 110H258A8 8 0 0 0 250 118V292A8 8 0 0 0 258 300H420" fill="url(#U1-2-fill)" stroke="url(#U1-2-line)" stroke-width="1.5"/>
+<g id="U1"><title>U1</title>
+  <g id="U1.CAP+"><title>U1.CAP+</title>
+  <path class="w" d="M0 180H-58"/>
+  <path class="s" d="M-84 165V195L-58 180Z"/>
+  <path class="a" d="M-84 180H-136"/>
+</g>
+  <g id="U1.VOUT"><title>U1.VOUT</title>
+  <path class="w" d="M0 290H-54"/>
+  <path class="s" d="M-54 290L-84 275M-88 290H-136"/>
+  <circle class="si" cx="-54" cy="290" r="2.4"/>
+</g>
+  <text x="-14" y="135" text-anchor="end"><tspan class="id">U1</tspan><tspan class="v" dx="6">TJ7660</tspan></text>
+  <text class="pin" x="-10" y="171" text-anchor="end">CAP+</text>
+  <text class="pin" x="-10" y="281" text-anchor="end">VOUT</text>
+  <text class="pin" x="-10" y="465" text-anchor="end">V+</text>
+</g>
+<g id="U1-2"><title>U1</title>
+  <g id="U1.CAP-"><title>U1.CAP-</title>
+  <path class="w" d="M250 180H300V206M300 238V270"/>
+  <path class="s" d="M300 206H319M300 238H319M319 200V244M327 204V240"/>
+  <path class="si" d="M303 238L312 233.5V242.5Z"/>
+  <path class="a gate" d="M327 222H404"/>
+  <path class="s" d="M289 270H311M293 275H307M297 280H303"/>
+</g>
+  <text x="264" y="135" text-anchor="start"><tspan class="id">U1</tspan><tspan class="v" dx="6">TJ7660</tspan></text>
+  <text class="pin" x="260" y="171" text-anchor="start">CAP-</text>
+</g>
+<g id="net-CP"><title>CP</title>
+  <path class="w" d="M0 180H70"/>
+</g>
+<g id="net-CM"><title>CM</title>
+  <path class="w" d="M130 180H250"/>
+</g>
+<g id="net-VNEG"><title>VNEG</title>
+  <path class="w" d="M0 290H190"/>
+  <path class="w" d="M80 290V305"/>
+  <path class="w" d="M190 290V305"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M80 365V380"/>
+  <path class="w" d="M190 365V380"/>
+</g>
+<g id="net-VCC"><title>VCC</title>
+  <path class="w" d="M0 460H50M50 460V430"/>
+</g>
+<path class="s" d="M69 380H91M73 385H87M77 390H83"/>
+<path class="s" d="M179 380H201M183 385H197M187 390H193"/>
+<path class="s" d="M38 430H62"/>
+<text x="50" y="420" text-anchor="middle"><tspan class="id">VCC</tspan><tspan class="v" dx="6">5 V</tspan></text>
+<g id="C1"><title>C1</title>
+  <g transform="translate(100 180) rotate(-90)"><path class="w" d="M0 -30V-4M0 4V30"/><path class="s" d="M-14 -4H14M-14 4H14"/></g>
+  <text x="100" y="160" text-anchor="middle"><tspan class="id">C1</tspan><tspan class="v" dx="6">10 µF</tspan></text>
+</g>
+<g id="C2"><title>C2</title>
+  <g transform="translate(80 335) scale(1 -1)"><path class="w" d="M0 -30V-4M0 4V30"/><path class="s" d="M-14 -4H14M-14 4H14"/></g>
+  <text class="id" x="104" y="331" text-anchor="start">C2</text>
+  <text class="v" x="104" y="350" text-anchor="start">10 µF</text>
+</g>
+<g id="LOAD1"><title>LOAD1</title>
+  <g transform="translate(190 335) scale(1 -1)"><path class="w" d="M0 -30V-16M0 16V30"/><path class="s load" d="M-25 -16H25V16H-25Z"/></g>
+  <text class="n" x="190" y="339.5" text-anchor="middle">負荷</text>
+  <text class="id" x="222" y="331" text-anchor="start">LOAD1</text>
+  <text class="v" x="222" y="350" text-anchor="start">5 mA (5 V)</text>
+  <text class="n" x="222" y="369" text-anchor="start">オペアンプなど</text>
+</g>
+<circle class="dot" cx="80" cy="290" r="3.6"/>
+<text class="net" x="35" y="171" text-anchor="middle">CP</text>
+<text class="net" x="190" y="171" text-anchor="middle">CM</text>
+<text class="net" x="135" y="281" text-anchor="middle">VNEG</text>
+</svg>

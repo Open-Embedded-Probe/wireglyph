@@ -1,0 +1,147 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="882" height="986" viewBox="-211 82 882 986" role="img" lang="ja">
+<title>CAN で送る</title>
+<desc>R1 120 Ω 片方の端の終端: CANH - CANL; R2 120 Ω 反対の端の終端: CANH - CANL; C1 100 pF 線の容量（仮定）: CANH - CANL; MCU.TX (output): TXD; MCU.RX (input): RXD; U1.TXD (input): TXD; U1.RXD (output): RXD; U1.CANH (output): CANH; U1.CANL (output): CANL; U2.CANH (output): CANH; U2.CANL (output): CANL; U2.TXD (input): TXD2; U2.RXD (output): RXD2; FAR.TX (output): TXD2; FAR.RX (input): RXD2</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env{stroke:#6a7280}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env{stroke:#93a0b3}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="-211" y="82" width="882" height="986"/>
+<linearGradient id="MCU-fill" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="MCU-line" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M-170 110H-8A8 8 0 0 1 0 118V312A8 8 0 0 1 -8 320H-170" fill="url(#MCU-fill)" stroke="url(#MCU-line)" stroke-width="1.5"/>
+<linearGradient id="U1-fill" gradientUnits="userSpaceOnUse" x1="-182.4" y1="0" x2="-92.4" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="U1-line" gradientUnits="userSpaceOnUse" x1="-182.4" y1="0" x2="-92.4" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M-182.4 340H-8A8 8 0 0 1 0 348V472A8 8 0 0 1 -8 480H-182.4" fill="url(#U1-fill)" stroke="url(#U1-line)" stroke-width="1.5"/>
+<linearGradient id="FAR-fill" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="FAR-line" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M-170 650H-8A8 8 0 0 1 0 658V852A8 8 0 0 1 -8 860H-170" fill="url(#FAR-fill)" stroke="url(#FAR-line)" stroke-width="1.5"/>
+<linearGradient id="U1-2-fill" gradientUnits="userSpaceOnUse" x1="642.4" y1="0" x2="552.4" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="U1-2-line" gradientUnits="userSpaceOnUse" x1="642.4" y1="0" x2="552.4" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M642.4 110H468A8 8 0 0 0 460 118V472A8 8 0 0 0 468 480H642.4" fill="url(#U1-2-fill)" stroke="url(#U1-2-line)" stroke-width="1.5"/>
+<linearGradient id="U2-fill" gradientUnits="userSpaceOnUse" x1="642.4" y1="0" x2="552.4" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="U2-line" gradientUnits="userSpaceOnUse" x1="642.4" y1="0" x2="552.4" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M642.4 750H468A8 8 0 0 0 460 758V1032A8 8 0 0 0 468 1040H642.4" fill="url(#U2-fill)" stroke="url(#U2-line)" stroke-width="1.5"/>
+<g id="MCU"><title>MCU</title>
+  <g id="MCU.TX"><title>MCU.TX</title>
+  <path class="w" d="M0 180H-58"/>
+  <path class="s" d="M-84 165V195L-58 180Z"/>
+  <path class="a" d="M-84 180H-136"/>
+</g>
+  <g id="MCU.RX"><title>MCU.RX</title>
+  <path class="w" d="M0 250H-58"/>
+  <path class="s" d="M-58 235V265L-84 250Z"/>
+  <path class="a" d="M-84 250H-136"/>
+</g>
+  <text x="-14" y="135" text-anchor="end"><tspan class="id">MCU</tspan><tspan class="v" dx="6">5 V</tspan></text>
+  <text class="pin" x="-10" y="171" text-anchor="end">TX</text>
+  <text class="pin" x="-10" y="241" text-anchor="end">RX</text>
+</g>
+<g id="U1"><title>U1</title>
+  <g id="U1.CANL"><title>U1.CANL</title>
+  <path class="w" d="M0 410H-58"/>
+  <path class="s" d="M-84 395V425L-58 410Z"/>
+  <path class="a" d="M-84 410H-148.4"/>
+</g>
+  <text x="-14" y="365" text-anchor="end"><tspan class="id">U1</tspan><tspan class="v" dx="6">MCP2561 5 V</tspan></text>
+  <text class="pin" x="-10" y="401" text-anchor="end">CANL</text>
+</g>
+<g id="FAR"><title>FAR</title>
+  <g id="FAR.TX"><title>FAR.TX</title>
+  <path class="w" d="M0 720H-58"/>
+  <path class="s" d="M-84 705V735L-58 720Z"/>
+  <path class="a" d="M-84 720H-136"/>
+</g>
+  <g id="FAR.RX"><title>FAR.RX</title>
+  <path class="w" d="M0 790H-58"/>
+  <path class="s" d="M-58 775V805L-84 790Z"/>
+  <path class="a" d="M-84 790H-136"/>
+</g>
+  <text x="-14" y="675" text-anchor="end"><tspan class="id">FAR</tspan><tspan class="v" dx="6">5 V</tspan></text>
+  <text class="pin" x="-10" y="711" text-anchor="end">TX</text>
+  <text class="pin" x="-10" y="781" text-anchor="end">RX</text>
+</g>
+<g id="U1-2"><title>U1</title>
+  <g id="U1.TXD"><title>U1.TXD</title>
+  <path class="w" d="M460 180H518"/>
+  <path class="s" d="M518 165V195L544 180Z"/>
+  <path class="a" d="M544 180H608.4"/>
+</g>
+  <g id="U1.RXD"><title>U1.RXD</title>
+  <path class="w" d="M460 250H518"/>
+  <path class="s" d="M544 235V265L518 250Z"/>
+  <path class="a" d="M544 250H608.4"/>
+</g>
+  <g id="U1.CANH"><title>U1.CANH</title>
+  <path class="w" d="M460 410H518"/>
+  <path class="s" d="M544 395V425L518 410Z"/>
+  <path class="a" d="M544 410H608.4"/>
+</g>
+  <text x="474" y="135" text-anchor="start"><tspan class="id">U1</tspan><tspan class="v" dx="6">MCP2561 5 V</tspan></text>
+  <text class="pin" x="470" y="171" text-anchor="start">TXD</text>
+  <text class="pin" x="470" y="241" text-anchor="start">RXD</text>
+  <text class="pin" x="470" y="401" text-anchor="start">CANH</text>
+</g>
+<g id="U2"><title>U2</title>
+  <g id="U2.CANH"><title>U2.CANH</title>
+  <path class="w" d="M460 820H518"/>
+  <path class="s" d="M544 805V835L518 820Z"/>
+  <path class="a" d="M544 820H608.4"/>
+</g>
+  <g id="U2.CANL"><title>U2.CANL</title>
+  <path class="w" d="M460 870H518"/>
+  <path class="s" d="M544 855V885L518 870Z"/>
+  <path class="a" d="M544 870H608.4"/>
+</g>
+  <g id="U2.TXD"><title>U2.TXD</title>
+  <path class="w" d="M460 920H518"/>
+  <path class="s" d="M518 905V935L544 920Z"/>
+  <path class="a" d="M544 920H608.4"/>
+</g>
+  <g id="U2.RXD"><title>U2.RXD</title>
+  <path class="w" d="M460 970H518"/>
+  <path class="s" d="M544 955V985L518 970Z"/>
+  <path class="a" d="M544 970H608.4"/>
+</g>
+  <text x="474" y="775" text-anchor="start"><tspan class="id">U2</tspan><tspan class="v" dx="6">MCP2561 5 V</tspan></text>
+  <text class="pin" x="470" y="811" text-anchor="start">CANH</text>
+  <text class="pin" x="470" y="861" text-anchor="start">CANL</text>
+  <text class="pin" x="470" y="911" text-anchor="start">TXD</text>
+  <text class="pin" x="470" y="961" text-anchor="start">RXD</text>
+</g>
+<g id="net-TXD"><title>TXD</title>
+  <path class="w" d="M350 180H460M0 180H350"/>
+</g>
+<g id="net-RXD"><title>RXD</title>
+  <path class="w" d="M350 250H460M0 250H350"/>
+</g>
+<g id="net-CANL"><title>CANL</title>
+  <path class="w" d="M130 410V490M0 410H160M180 620H416M80 620H180M80 410V620M416 870H460M416 620V870"/>
+  <path class="w" d="M130 490H160"/>
+  <path class="a as" d="M130 490V570M130 570H160"/>
+</g>
+<g id="net-CANH"><title>CANH</title>
+  <path class="w" d="M250 410V490M350 410H460M220 410H350M438 820H460M438 410V820"/>
+  <path class="w" d="M220 490H250"/>
+  <path class="a as" d="M250 490V570M220 570H250"/>
+</g>
+<g id="net-TXD2"><title>TXD2</title>
+  <path class="w" d="M100 720H394M0 720H100M394 920H460M394 720V920"/>
+</g>
+<g id="net-RXD2"><title>RXD2</title>
+  <path class="w" d="M100 790H372M0 790H100M372 970H460M372 790V970"/>
+</g>
+<g id="R1"><title>R1</title>
+  <g transform="translate(190 410) rotate(-90) scale(1 -1)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text x="190" y="390" text-anchor="middle"><tspan class="id">R1</tspan><tspan class="v" dx="6">120 Ω</tspan></text>
+  <text class="n" x="190" y="440" text-anchor="middle">片方の端の終端</text>
+</g>
+<g id="R2"><title>R2</title>
+  <g transform="translate(190 490) rotate(-90) scale(1 -1)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text x="190" y="470" text-anchor="middle"><tspan class="id">R2</tspan><tspan class="v" dx="6">120 Ω</tspan></text>
+  <text class="n" x="190" y="520" text-anchor="middle">反対の端の終端</text>
+</g>
+<g id="C1"><title>C1</title>
+  <g transform="translate(190 570) rotate(-90) scale(1 -1)"><path class="a as" d="M0 -30V-4M0 4V30"/><path class="a" d="M-14 -4H14M-14 4H14"/></g>
+  <text x="190" y="550" text-anchor="middle"><tspan class="id">C1</tspan><tspan class="v" dx="6">100 pF</tspan></text>
+  <text class="n" x="190" y="600" text-anchor="middle">線の容量（仮定）</text>
+</g>
+<circle class="dot" cx="130" cy="410" r="3.6"/>
+<circle class="dot" cx="250" cy="410" r="3.6"/>
+<circle class="dot" cx="130" cy="490" r="3.6"/>
+<circle class="dot" cx="250" cy="490" r="3.6"/>
+<circle class="dot" cx="80" cy="410" r="3.6"/>
+<circle class="dot" cx="438" cy="410" r="3.6"/>
+<text class="net" x="175" y="171" text-anchor="middle">TXD</text>
+<text class="net" x="175" y="241" text-anchor="middle">RXD</text>
+<text class="net" x="40" y="401" text-anchor="middle">CANL</text>
+<text class="net" x="285" y="401" text-anchor="middle">CANH</text>
+<text class="net" x="50" y="711" text-anchor="middle">TXD2</text>
+<text class="net" x="50" y="781" text-anchor="middle">RXD2</text>
+</svg>

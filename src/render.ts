@@ -160,7 +160,7 @@ function drawBox(b: Box, m: Moment): { back: string; front: string } {
       inner.push(group(name, name, [path("w", `M${x(0)} ${y}H${x(58 + b.inset)}`), path("s" + loose, `M${x(base)} ${y - 15}V${y + 15}L${x(tip)} ${y}Z`), path("a", `M${x(84 + b.inset)} ${y}H${x(width - 34)}`)]));
     }
   }
-  return { back, front: group(b.id, b.part, [...inner, ...b.labels.map(text)]) };
+  return { back, front: group(b.id, b.part, [...inner, ...b.labels.map((t) => text(t.after && m.values.has(b.part) ? { ...t, after: { ...t.after, text: m.values.get(b.part)! } } : t))]) };
 }
 const ground = (x: number, y: number) => `M${n(x - 11)} ${y}H${n(x + 11)}M${n(x - 7)} ${y + 5}H${n(x + 7)}M${n(x - 3)} ${y + 10}H${n(x + 3)}`;
 

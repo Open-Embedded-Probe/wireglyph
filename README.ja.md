@@ -184,6 +184,28 @@ pin U1.OUT    OUT   output
 
 `MCP3208`、`MCP3204`、`MCP3008`、`MCP3004` は、`CLK` `DIN` `CS` に送られたとおりに入力を読み、その数を `DOUT` に 1 ビットずつ返します。`CH0` からの入力は `analog`、`DOUT` は `output` です。`VREF` を `power` の端子として電源につなぐと、その電圧までを読みます。書かなければ `part` の電圧までです。
 
+### アナログの電圧を切り替える IC
+
+`74HC4051` は 8 つから 1 つ、`74HC4052` は 4 つから 1 つを 2 組、`74HC4053` は 2 つから 1 つを 3 組選んで、つなぎます。
+
+```text
+part U1   3.3V 74HC4051
+pin U1.A   A    input
+pin U1.B   B    input
+pin U1.C   GND  input
+pin U1.X0  IN0  input
+pin U1.X1  IN1  input
+pin U1.X   ADC  output
+```
+
+| 型番 | 選ぶ入力 | 端子 |
+|---|---|---|
+| `74HC4051` | `A` `B` `C` | `X0`〜`X7` と `X` |
+| `74HC4052` | `A` `B`（2 組とも同じ） | `X0`〜`X3` と `X`、`Y0`〜`Y3` と `Y` |
+| `74HC4053` | `A` が `X`、`B` が `Y`、`C` が `Z` を選ぶ | `X0` `X1` と `X`、`Y0` `Y1` と `Y`、`Z0` `Z1` と `Z` |
+
+端子の名前は、会社によって違います。`X` を `output`、つなぐ先を `input` と書くか、その逆に書きます。電流はどちら向きにも流れます。`INH` を High にすると、すべて切り離します。書かなければ GND につないだものとします。`VEE` は GND とみなします。
+
 ### I2C で端子を増やす IC
 
 `MCP23017` は、I2C で送られたとおりに 16 本の端子を動かし、読まれた値を返します。
@@ -205,6 +227,53 @@ pin U1.GPB0  BTN  input
 `GPA0`〜`GPA7` と `GPB0`〜`GPB7` は、使い方に合わせて `output` か `input` と書きます。実物と同じく、どれも初めは入力です。`output` と書いた端子も、`IODIRA`（0x00）か `IODIRB`（0x01）の、その端子の桁に 0 を送るまでは働きません。`input` と書いた端子は、何を送っても出力になりません。
 
 番地は `A0` `A1` `A2` で決まります。書かない端子は GND につないだものとし、3 つとも書かなければ `0x20` です。`RESET` は、書かなければ電源につないだものとします。`INTA` と `INTB` はありません。
+
+### I2C の温度センサーと AD 変換 IC
+
+`ADT7410` は温度を、`MCP3425` は 2 つの入力の差を、I2C で返します。
+
+```text
+part U1   3.3V ADT7410 25C
+pin U1.SDA   SDA  open-drain
+pin U1.SCL   SCL  input
+part U2   3.3V MCP3425
+pin U2.SDA   SDA  open-drain
+pin U2.SCL   SCL  input
+pin U2.VIN+  P    analog
+pin U2.VIN-  M    analog
+
+@drive
+  MCU.SCL MCU.SDA i2c 5u 100kHz read 0x48 2
+
+@show
+  slider U1 -40C..125C
+```
+
+- `ADT7410` の温度は `part` の行に書き、`slider` で動かせます。書かなければ 25 ℃ です。番地は `A0` と `A1` で決まり、書かなければ `0x48` です。`INT` と `CT` はありません。
+- `MCP3425` の番地は `0x68` です。`VIN-` は、書かなければ GND につないだものとします。送った 1 バイトで、桁の数（12、14、16 bit）と倍率（1、2、4、8 倍）が決まります。
+
+### 2 本の線の差で送る IC
+
+`MAX485` は RS-485、`MCP2561` は CAN の IC です。どちらも、2 本の線の電圧の差で送り、差を見て受けます。
+
+```text
+part U1   5V MAX485
+pin U1.DI   DI   input
+pin U1.DE   DE   input
+pin U1.RE#  DE   input
+pin U1.A    A    output
+pin U1.B    B    output
+part U2   5V MCP2561
+pin U2.TXD   TXD   input
+pin U2.RXD   RXD   output
+pin U2.CANH  CANH  output
+pin U2.CANL  CANL  output
+```
+
+- 2 本の線の端子（`A` と `B`、`CANH` と `CANL`）は、送ることがあれば両方を `output`、受けるだけなら両方を `input` と書きます。`output` と書いても、送っていない間は線を離し、受けます。
+- `MAX485` は、`DE` が High の間送り、`RE#` が Low の間 `RO` に出します。`DI` が High なら `A` を高く、Low なら `B` を高くします。
+- `MCP2561` は、`TXD` が Low の間だけ 2 本を引き離します。その間、線につながるどの IC の `RXD` も Low です。`STBY` は、書かなければ GND につないだものとします。
+- `LTC485` や `MAX3485` のような名前は `MAX485`、`MCP2551` と `MCP2562` は `MCP2561` と同じに扱います。
 
 ### ドライバー IC
 
@@ -252,6 +321,36 @@ pin U1.FB   FB   input
 | `IPK` | 電流を見る入力。`VCC` より 0.3 V 低くなると、その回のオンを早く終えます。書かなければ、抑えません |
 
 残りの `DRC`（ドライバーのコレクター）は、`SWC` につないだものとみなします。
+
+### マイナスの電圧を作る IC
+
+`TJ7660`（`ICL7660`、`NJU7660` も同じ）は、コンデンサー 2 つで、電源をマイナスにした電圧を作ります。
+
+```text
+C8    CP   CM    10u
+C9    GND  VNEG  10u
+part U1  TJ7660
+pin U1.V+    VCC   power
+pin U1.CAP+  CP    output
+pin U1.CAP-  CM    open-drain
+pin U1.VOUT  VNEG  output
+```
+
+4 本とも要ります。`LV` と `OSC` はありません。`@drive` には、`time 5m` のように見る長さを書きます。
+
+### USB PD で電圧を頼む IC
+
+`CH224K` は、USB PD の充電器に、9 V や 12 V などを出すよう頼みます。
+
+```text
+R20   CFG  GND   24k
+part U1  CH224K
+pin U1.VBUS  VBUS  output
+pin U1.CFG1  CFG   analog
+pin U1.PG    PG    open-drain
+```
+
+充電器と IC をまとめて 1 つの部品とみなすので、`VBUS` は `output` と書きます。`CFG1` と GND の間の抵抗が 6.8 kΩ なら 9 V、24 kΩ なら 12 V、56 kΩ なら 15 V、何もなければ 20 V です。頼んだ電圧になると、`PG` が GND へ引きます。`CFG2` と `CFG3` で決める使い方と、`VDD` や CC の線は扱いません。
 
 ### EN で入り切りする電源
 
@@ -320,6 +419,8 @@ R6  LOAD GND  10
 | `MCU.SCK MCU.MOSI spi 2u 1MHz 0x9F 0x00` | SPI（モード 0）で送る。クロック、データの順に端子を書きます。3 つ目に CS の端子も書くと、送る間だけ Low にします |
 | `MCU.SCL MCU.SDA i2c 5u 100kHz write 0x20 0x12 0x01` | I2C で書く。`write` の後は、7 bit の番地、送る値の順 |
 | `MCU.SCL MCU.SDA i2c 5u 100kHz write 0x20 0x13 read 0x20 1` | 続けて読む。`read` の後は、番地と、受け取るバイト数。途中で止めず、もう一度始めます |
+
+この 3 つで送ったバイトは、その線の波形の上に枠で並びます。計算した電圧から読み取るので、IC の返事も、読めないほど崩れた波形の影響も出ます。SPI の返事は、送る側の `input` のうち、端子か線の名前に `MISO` `DOUT` `SDO` を含むものを読みます。
 
 「オン」は、スイッチなら閉じること、切り替えスイッチなら後に書いた端へ切り替わること、`open-drain` なら GND へ引くこと、`output` と `port` なら High です。1 本の線で 2 つの `output` が同時に High と Low を出すと、警告が出ます。
 
@@ -418,7 +519,12 @@ R6  LOAD GND  10
 - ドライバー IC の抵抗とダイオードは、データシートの代表値です。1 つの出力は、`TB6612FNG` が 0.25 Ω、`DRV8835` が約 0.15 Ω、`TB67H450` が 0.3 Ω で、ダイオードは 1 A で 1 V です。`ULN2003` は、100 mA で約 0.9 V が残ります。過熱や過電流で止まる働きと、`TB67H450` の電流を抑える働きは扱いません。
 - `INA219` は、差を 10 µV ずつ ±320 mV まで、電圧を 4 mV ずつ 26 V まで読みます。誤差と、測るのにかかる時間は扱いません。
 - AD 変換 IC は、クロックの決まった瞬間の電圧を、そのまま数にします。取り込みにかかる時間と誤差は扱いません。
+- `ADT7410` と `MCP3425` は、読まれた瞬間の値を返します。測るのにかかる時間（`ADT7410` は 240 ms、`MCP3425` は 12 bit で約 4 ms、16 bit で約 67 ms）と誤差は扱いません。
+- `MAX485` は、1 本ごとに 30 Ω で駆動し、各端子に GND への 15 kΩ があります。`A` と `B` の差が 10 mV を上回ると High、−10 mV を下回ると Low と読み、間では前の読みを保ちます。データシートが約束するのは ±200 mV からです。`MCP2561` は 45 Ω で駆動し（60 Ω の両端で 2 V）、各端子に電源の半分への 30 kΩ があります。差が 0.75 V を上回ると `RXD` を Low に、0.65 V を下回ると High にします。どちらも、遅れ、耐えられる電圧、送りすぎを止める働き、線の端での反射は扱いません。
 - `MC34063` のスイッチには、1 A を流した時、線と GND の間なら約 1.05 V、電源と線の間なら約 1.5 V が残ります。オンの長さは、データシートの式（`CT` のコンデンサー ÷ 40 µF 秒）に合わせました。放電は、その 6 分の 1 の時間です。切り替わりの遅れと、IC 自身が使う電流は扱いません。
+- `74HC4051`、`74HC4052`、`74HC4053` は、選んだ端子どうしを 80 Ω でつなぎます（電源が 4.5 V の時の標準値）。電源が低いほど増えること、切り替わりの遅れ、中の容量は扱いません。
+- `TJ7660` は、中の 4 つのスイッチを 5 kHz で切り替えます。1 つ 7 Ω とし、10 µF のコンデンサーで、出力の抵抗がデータシートの標準の 60 Ω になるように合わせました。自分で 100 µA を使います。電源の電圧による違いは扱いません。
+- `CH224K` につながる充電器は、はじめ 5 V を出し、100 ms たつと 1 µs に 30 mV の速さで頼んだ電圧へ上げるものとします。実物の時間は充電器によります。抵抗は 0.1 Ω で、流せる電流に限りはなく、頼んだ電圧は必ずもらえます。`CFG1` の抵抗は、データシートにある 3 つのうち一番近い値で読みます。
 - `TCK106AF`、`TCK107AF`、`TCK108AF` は、オンの時 63 mΩ（電源が 5 V の時の値）です。オンにしてから約 85 µs 待ち、約 160 µs かけて電圧を上げます（3.3 V の時の値）。電源の電圧による違いは扱いません。オフの時も、出力の方が高ければ、中のダイオードを通って入力へ流れます。`TCK107AF` と `TCK108AF` は、オフの間、出力を 100 Ω で GND へつなぎます。
 - `MIC5219` は、入力が出力より 0.1 V + 0.5 Ω × 電流だけ高い必要があり、流せるのは 0.7 A まで、自分で使うのは 80 µA です。`RT9080` は 0.52 Ω × 電流、1.1 A まで、2 µA で、オフの間は出力を 80 Ω で GND へつなぎます。どれも、データシートの代表値に合わせました。熱で止まる働きは扱いません。
 - `CH217` はオンの時 70 mΩ です。抑える電流は、出力が 5 V なら決めた値、0 V ならその 60 % とし、間はまっすぐ結びます。電源が 2.2 V に届くまでは働かず、2.0 V を下回ると切れます。`CH213` は 160 mΩ で、1.3 A までに抑えます（出力が 0.95 V より低ければ 0.25 A）。どちらも、熱で止まる働き、オンになる時の遅れ、切れた後に出力を放電する働きは扱いません。
@@ -460,8 +566,10 @@ R6  LOAD GND  10
 | 分圧 | [divider.glyph](examples/divider.glyph) | [SVG](examples/divider.svg) |
 | ボリュームの位置を読む | [pot.glyph](examples/pot.glyph) | [SVG](examples/pot.svg) |
 | 調整できる範囲を絞る | [pot-range.glyph](examples/pot-range.glyph) | [SVG](examples/pot-range.svg) |
+| 1 本の AD 変換で、いくつもの電圧を読む | [analog-mux.glyph](examples/analog-mux.glyph) | [SVG](examples/analog-mux.svg) |
 | サーミスターで温度を読む | [thermistor.glyph](examples/thermistor.glyph) | [SVG](examples/thermistor.svg) |
 | 温度センサーの IC で温度を読む | [temperature.glyph](examples/temperature.glyph) | [SVG](examples/temperature.svg) |
+| I2C の IC で温度を読む | [temperature-i2c.glyph](examples/temperature-i2c.glyph) | [SVG](examples/temperature-i2c.svg) |
 | 暗くなると点くライト | [night-light.glyph](examples/night-light.glyph) | [SVG](examples/night-light.svg) |
 | 明るさをフォトトランジスターで読む | [phototransistor.glyph](examples/phototransistor.glyph) | [SVG](examples/phototransistor.svg) |
 | ダイオード 3 種類の順電圧 | [diodes.glyph](examples/diodes.glyph) | [SVG](examples/diodes.svg) |
@@ -499,6 +607,9 @@ R6  LOAD GND  10
 | アナログ入力を SPI の IC で増やす | [adc-spi.glyph](examples/adc-spi.glyph) | [SVG](examples/adc-spi.svg) |
 | I2C の IC で出力の端子を増やす | [io-expander.glyph](examples/io-expander.glyph) | [SVG](examples/io-expander.svg) |
 | I2C の IC で入力の端子を増やす | [io-expander-in.glyph](examples/io-expander-in.glyph) | [SVG](examples/io-expander-in.svg) |
+| I2C の AD 変換 IC で、小さな差を読む | [adc-i2c.glyph](examples/adc-i2c.glyph) | [SVG](examples/adc-i2c.svg) |
+| RS-485 で、雑音のある所を通す | [rs485.glyph](examples/rs485.glyph) | [SVG](examples/rs485.svg) |
+| CAN で、2 台が同時に送る | [can.glyph](examples/can.glyph) | [SVG](examples/can.svg) |
 | 速い信号の揺れを抵抗で抑える | [damping.glyph](examples/damping.glyph) | [SVG](examples/damping.svg) |
 | 端子 3 本で LED をいくつも光らせる | [shift-out.glyph](examples/shift-out.glyph) | [SVG](examples/shift-out.svg) |
 | 端子 3 本でボタンをいくつも読む | [shift-in.glyph](examples/shift-in.glyph) | [SVG](examples/shift-in.svg) |
@@ -549,7 +660,9 @@ R6  LOAD GND  10
 | DC/DC コンバーターの IC で 5 V から 12 V を作る | [boost-ic.glyph](examples/boost-ic.glyph) | [SVG](examples/boost-ic.svg) |
 | 絶縁した電源を作る | [flyback.glyph](examples/flyback.glyph) | [SVG](examples/flyback.svg) |
 | コンデンサーで高い電圧を作る | [charge-pump.glyph](examples/charge-pump.glyph) | [SVG](examples/charge-pump.svg) |
+| マイナスの電圧を作る | [inverter.glyph](examples/inverter.glyph) | [SVG](examples/inverter.svg) |
 | USB Type-C の CC で、もらえる電流を知る | [usb-c.glyph](examples/usb-c.glyph) | [SVG](examples/usb-c.svg) |
+| USB PD の充電器から 12 V をもらう | [usb-pd.glyph](examples/usb-pd.glyph) | [SVG](examples/usb-pd.svg) |
 | USB の差し込み口の電源を守る | [usb-port.glyph](examples/usb-port.glyph) | [SVG](examples/usb-port.svg) |
 | USB を差した瞬間の高い電圧を抑える | [usb-plug.glyph](examples/usb-plug.glyph) | [SVG](examples/usb-plug.svg) |
 | USB の信号線を静電気から守る | [usb-esd.glyph](examples/usb-esd.glyph) | [SVG](examples/usb-esd.svg) |

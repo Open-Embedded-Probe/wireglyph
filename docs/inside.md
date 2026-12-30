@@ -16,6 +16,7 @@ text ─ parse ─→ Doc ─ layout ─→ Layout ─ render ─→ SVG (the ci
 |---|---|
 | [src/parse.ts](../src/parse.ts) | Turns the text into a `Doc`: components, pins, supplies, what happens and what is shown. Mistakes are told with the number of their line |
 | [src/bus.ts](../src/bus.ts) | Turns the lines of `@drive` for I2C, UART and SPI into the times at which the wires are High and Low |
+| [src/decode.ts](../src/decode.ts) | Reads the bytes on a wire back from the voltages that were worked out |
 | [src/value.ts](../src/value.ts) | Reads and writes values such as `4.7k` |
 | [src/layout.ts](../src/layout.ts) | Decides where the symbols, the lines and the words of a `Doc` go |
 | [src/blocks.ts](../src/blocks.ts) | Gets chips, such as op-amps, gates and optocouplers, ready for their row |

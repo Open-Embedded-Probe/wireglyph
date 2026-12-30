@@ -8,10 +8,12 @@
 <linearGradient id="U1-fill" gradientUnits="userSpaceOnUse" x1="734.58" y1="0" x2="644.58" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="U1-line" gradientUnits="userSpaceOnUse" x1="734.58" y1="0" x2="644.58" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M734.58 110H548A8 8 0 0 0 540 118V682A8 8 0 0 0 548 690H734.58" fill="url(#U1-fill)" stroke="url(#U1-line)" stroke-width="1.5"/>
 <path class="flow" d="M190 420V510"/>
 <path class="flow" d="M540 420H598"/>
+<path class="flow" d="M540 620H500V590"/>
 <path class="flow" d="M190 420H440"/>
 <path class="flow" d="M440 420H540"/>
 <path class="head" d="M197 494L183 494L190 505Z"/>
 <path class="head" d="M574 427L574 413L563 420Z"/>
+<path class="head" d="M516 613L516 627L527 620Z"/>
 <g id="HUB"><title>HUB</title>
   <g id="HUB.OVCUR#"><title>HUB.OVCUR#</title>
   <path class="w" d="M0 180H-70"/>

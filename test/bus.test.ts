@@ -249,6 +249,38 @@ test("an LM75B tells how warm it is, and pulls its OS between two temperatures",
   assert.deepEqual([os("25C", "write 0x48 2 0x0A 0x00", "write 0x48 3 0x14 0x00", "write 0x48 3 0x50 0x00"), os("25C", "write 0x48 3 0x14 0x00", "write 0x48 3 0x50 0x00")], [true, false]);
 });
 
+test("a TMP102 tells how warm it is a little finer, and pulls its ALERT", () => {
+  for (const [warm, want] of [["25C", [0x19, 0]], ["127.9375C", [0x7f, 0xf0]], ["-0.25C", [0xff, 0xc0]], ["-55C", [0xc9, 0]]] as const) assert.deepEqual(answers(`TMP102 ${warm}`, "", ["read 0x48 2"]), [...want], warm); // as in the table of its datasheet
+  assert.deepEqual(answers("TMP102", "pin U1.ADD0 VDD input", ["write 0x49 1", "read 0x49 2"]), [0x60, 0xa0]);
+  assert.deepEqual(answers("TMP102", "", ["write 0x48 3", "read 0x48 2"]), [0x50, 0]);
+  const pulls = (warm: string, ...lines: string[]) => { const { r } = later(`TMP102 ${warm}`, "R3 VDD Q 10k\npin U1.ALERT Q open-drain", lines.map((l, k): [number, string] => [(k + 1) * 1e-3, l]), 5e-3); return valueAt(r, r.v.get("Q")!, 4.9e-3) < 0.5; };
+  assert.deepEqual([pulls("80C", "write 0x48 0"), pulls("79C", "write 0x48 0"), pulls("25C", "write 0x48 3 0x14 0x00")], [true, false, true]);
+});
+
+test("a BH1750 tells how much light there is, once it has measured", () => {
+  const got = (lux: string, lines: [number, string][], time: number, more = "") => later(`BH1750 ${lux}`, more, lines, time).read, begin = "write 0x23 0x10", read = "read 0x23 2";
+  assert.deepEqual(got("28067lx", [[1e-3, begin], [0.13, read]], 0.14), [0x83, 0x90]); // the sum in its datasheet
+  assert.deepEqual(got("300lx", [[1e-3, begin], [0.1, read]], 0.11), [0, 0]); // not yet
+  assert.deepEqual(got("100lx", [[1e-3, "write 0x23 0x21"], [0.13, read]], 0.14), [0, 240]);
+  assert.deepEqual(got("100lx", [[1e-3, "write 0x23 0x23"], [0.02, read]], 0.03), [0, 120]);
+  assert.deepEqual(got("100lx", [[1e-3, "write 0x23 0x44"], [2e-3, "write 0x23 0x6A"], [3e-3, begin], [0.26, read]], 0.27), [0, 240]); // twice as long
+  assert.deepEqual(got("100lx", [[1e-3, "write 0x5C 0x10"], [0.13, "read 0x5C 2"]], 0.14, "pin U1.ADDR VDD input"), [0, 120]);
+  assert.deepEqual(got("90000lx", [[1e-3, begin], [0.13, read]], 0.14), [0xff, 0xff]);
+});
+
+test("a TCA9548A joins its lines to those that are written to it, once that has stopped", () => {
+  const text = (lines: string[], more = "", type = "TCA9548A 3.3V") => `power VDD 3.3\nR1 VDD A 4.7k\nR2 VDD B 4.7k\nR3 VDD A0 4.7k\nR4 VDD B0 4.7k\nR5 VDD A3 4.7k\nR6 VDD B3 4.7k\npart MCU 3.3V\npart U1 ${type}\npart U2 LM75B 3.3V 20C\npart U3 LM75B 3.3V 30C\npin MCU.SDA A open-drain\npin MCU.SCL B open-drain\npin U1.SDA A open-drain\npin U1.SCL B input\npin U1.SD0 A0 output\npin U1.SC0 B0 output\npin U1.SD3 A3 output\npin U1.SC3 B3 output\npin U2.SDA A0 open-drain\npin U2.SCL B0 input\npin U3.SDA A3 open-drain\npin U3.SCL B3 input${more}\n@drive\ntime ${lines.length}m\n${lines.map((l, k) => `MCU.SCL MCU.SDA i2c ${k}.1m 100kHz ${l}`).join("\n")}`;
+  const answer = (lines: string[], more?: string, type?: string) => { const doc = parse(text(lines, more, type)); assert.deepEqual(doc.diagnostics, []); const all = bytesOf(doc, simulate(doc)).get("A")!; let on = false; return all.flatMap((b) => { const told = b.told[0]!, reads = on && !/ [RW]/.test(told); on = / R/.test(told) || reads; return reads ? [parseInt(told)] : []; }); };
+  assert.deepEqual(answer(["write 0x70 0x01", "read 0x48 1", "write 0x70 0x08", "read 0x48 1", "read 0x70 1"]), [20, 30, 8]);
+  assert.deepEqual(answer(["read 0x48 1", "read 0x70 1"]), [255, 0]);
+  assert.deepEqual(answer(["write 0x73 0x08", "read 0x48 1"], "\npin U1.A0 VDD input\npin U1.A1 VDD input", "PCA9546A 3.3V"), [30]);
+  // what goes in at one of its ends comes out at the other
+  const doc = parse(text(["write 0x70 0x01", "read 0x48 1"])), r = simulate(doc), sum = (t: number) => ["U1.SDA", "U1.SD0", "U1.SD3"].reduce((s, id) => s + valueAt(r, r.i.get(id)!, t), 0);
+  const pulls = doc.drives.find((d) => d.target === "MCU.SDA")!.on.filter((o) => o[0] > 1.1e-3);
+  assert.ok(pulls.length > 1);
+  for (const [a, b] of pulls) { assert.ok(Math.abs(sum((a + b) / 2)) < 1e-6); assert.ok(valueAt(r, r.i.get("U1.SD0")!, (a + b) / 2) < -5e-4); }
+});
+
 test("an ADS1115 measures one of its voltages, or between two, and tells when it is done", () => {
   const own = "R3 VDD A 1k\nR4 A GND 1k\nR5 VDD B 2k\nR6 B GND 1k\npin U1.AIN0 A analog\npin U1.AIN1 B analog", got = (lines: [number, string][], more = "") => later("ADS1115", own + more, lines, 12e-3).read, result = "write 0x48 0 read 0x48 2", begin = (how: string) => `write 0x48 1 ${how} 0x83`;
   assert.deepEqual(got([[1e-3, "write 0x48 1 read 0x48 2"]]), [0x85, 0x83]);

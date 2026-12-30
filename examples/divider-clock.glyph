@@ -1,0 +1,40 @@
+title 速い発振を数えて、ゆっくり光らせる
+power VCC 5
+part U1   5V 74HC4060
+pin U1.CLKI   X    input
+pin U1.CLKO'  N1   output
+pin U1.CLKO   N2   output
+pin U1.QD     Q4   output
+pin U1.QG     Q7   output
+R1    X   M    47k
+R2    M   N1   4.7k
+C1    M   N2   100n
+R3    Q4  A1   1k
+LED1  A1  GND  2V
+R4    Q7  A2   1k
+LED2  A2  GND  2V
+
+@drive
+  time 300m
+
+@show
+  slider R2 2.2k..10k
+  slider C1 47n..220n
+  wave M Q4 Q7
+  zoom 0..20m "発振のようす"
+  zoom 60m..200m "LED2 の 1 周期"
+  at 10m
+  note "74HC4060 は、発振するための反転回路と、14 段の 2 進カウンターが入った IC です。R2 と C1 で速さを決めます。1 周期は、およそ 2.2 × R2 × C1 です。この値では約 1 ms、つまり約 1 kHz です。"
+  note "カウンターの出力は、1 段進むごとに半分の速さになります。QD は 16 回に 1 回、QG は 128 回に 1 回の周期です。最後の QN は 16384 回に 1 回です。小さなコンデンサーのまま、何秒もかかるゆっくりした動きを作れます。"
+  note "R1 は、X の線を M から離すための抵抗です。M は、C1 の反対側が動くたびに、電源より高くなったり 0 V より低くなったりします。IC の端子には守るためのダイオードが入っているので、R1 がないと、そこへ大きな電流が流れます。R1 は R2 の数倍以上にします。"
+
+@style
+  lang ja
+
+@text en
+  title Counting something fast to blink slowly
+  zoom "how it swings"
+  zoom "one turn of LED2"
+  note "A 74HC4060 has the inverters for an oscillator and a counter of 14 stages. R2 and C1 set how fast it goes: one turn takes some 2.2 × R2 × C1, here about 1 ms, which is some 1 kHz."
+  note "Each stage of the counter is half as fast as the one before. QD takes 16 turns, QG takes 128, and the last, QN, 16384. So a small capacitor will do for something that takes many seconds."
+  note "R1 keeps the line X apart from M. Each time the other side of C1 moves, M goes over the supply or under 0 V. The pins of an IC have diodes inside to guard them, and without R1 a large current would go through those. Make R1 a few times R2 or more."

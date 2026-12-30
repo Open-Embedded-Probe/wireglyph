@@ -245,13 +245,16 @@ export function momentOf(doc: Doc, l: Layout, run: Run, t: number, values: Reado
   for (const [b, at] of l.boxes.flatMap((box) => box.pins.map((p) => [{ ...box, ...p }, p.y] as const))) {
     const x = (k: number) => b.edge + b.dir * k, id = pinId(b.pin);
     if (broken.has(id)) marks.push(b.pin.kind === "power" ? burst(b.edge, at) : b.pin.kind === "open-drain" ? burst(x(62), at + 42) : burst(x(71 + b.inset), at));
-    if (b.pin.kind === "power" && run.i.has(id)) { const i = amps(id); into(b.pin.net, b.via?.x ?? b.edge, i, id, b.via?.y ?? at); }
+    if (b.pin.kind === "power" && run.i.has(id)) { const i = amps(id); into(b.pin.net, b.via?.x ?? b.edge, i, id, b.via?.y ?? at);
+      const out = l.wires.find((w) => w.net === b.pin.net && w.x1 === b.edge && w.y1 === at && w.y2 === at), up = out && l.wires.find((w) => w.net === out.net && w.x1 === out.x2 && w.x2 === out.x2 && w.y1 === at); // from a supply beside it
+      if (up && !l.rails.has(b.pin.net) && flows(i, id)) paths.push(flow(`M${b.edge} ${at}H${up.x1}V${up.y2}`), head((b.edge + up.x1) / 2, at, -b.dir * Math.sign(i), 0));
+    }
     const asks = b.pin.sets && logicOf(doc.parts.get(b.pin.part)?.type)?.asks;
     if (asks) { const r = resistorOf(doc, b.pin.part); live.push(text({ ...b.states[0]!, text: showValue(askedFor(asks, !r || gone.has(r.ref) ? null : values.get(r.ref) ?? r.value!), "V") })); continue; }
     if (b.pin.sets) { live.push(text({ ...b.states[0]!, text: showValue(Number(amps(`${id}/set`).toPrecision(3)), "A") })); continue; }
     if (b.pin.kind === "power" || isSwung(doc, real(b.pin.net))) continue;
     if (b.pin.kind === "analog") { live.push(text({ ...b.states[0]!, text: b.pin.reads ? readingOf(run, b.pin.reads, valueAtNet(real(b.pin.net)), t) : String(numberOf(run, { ...b.pin, net: real(b.pin.net) }, t)) })); continue; }
-    if (b.pin.kind === "input") { if (run.i.has(id)) { const i = amps(id); into(b.pin.net, b.via?.x ?? b.edge, i, id, b.via?.y ?? at); if (flows(i, id)) paths.push(flow(`M${x(0)} ${at}H${x(58 + b.inset)}`), head(x(30), at, -b.dir * Math.sign(i), 0)); } live.push(text({ ...b.states[0]!, text: b.pin.gated ? L((isOn(run.drives.get(id), t) ? ons : offs).add(id) === ons ? "on" : "off") : ofTimer(b.pin) ?? (reads(run, real(b.pin.net)).findLast((e) => e[0] <= t)![1] ? "High" : "Low") })); continue; }
+    if (b.pin.kind === "input") { if (run.i.has(id)) { const i = amps(id); into(b.pin.net, b.via?.x ?? b.edge, i, id, b.via?.y ?? at); if (flows(i, id)) paths.push(flow(`M${x(0)} ${at}H${x(58 + b.inset)}`), head(x(30), at, -b.dir * Math.sign(i), 0)); } live.push(text({ ...b.states[0]!, text: b.pin.gated ? L((isOn(run.drives.get(id), t) ? ons : offs).add(id) === ons ? "on" : "off") : ofTimer(b.pin) ?? (reads(run, real(b.pin.net), tripsOf(doc, b.pin)).findLast((e) => e[0] <= t)![1] ? "High" : "Low") })); continue; }
     const i = amps(id), on = isOn(run.drives.get(id), t), free = isOn(run.frees.get(id), t);
     if (free) loose.add(id);
     into(b.pin.net, b.via?.x ?? b.edge, i, id, b.via?.y ?? at);
@@ -302,6 +305,12 @@ export function momentOf(doc: Doc, l: Layout, run: Run, t: number, values: Reado
   // the arrows over all the lines: a line that is not to be seen through would cover them
   const [lines, heads] = [false, true].map((h) => paths.filter((p) => p.startsWith('<path class="head"') === h)) as [string[], string[]];
   return { flows: [...marks, ...lines, ...heads], live, on: ons, off: offs, gone, loose, values: shown };
+}
+
+/** Under the first an input of an IC is Low and over the second it is High, where those are its own. */
+function tripsOf(doc: Doc, p: Doc["pins"][number]): [number, number] | undefined {
+  const logic = logicOf(doc.parts.get(p.part)?.type), volts = p.volts ?? vddOf(doc);
+  return !logic?.inputs.includes(p.name) ? undefined : logic.levels ?? (logic.reach && [logic.reach[0] * volts, logic.reach[1] * volts]);
 }
 
 const X0 = 54; // where the time begins; the names of the levels stand before it
@@ -439,7 +448,7 @@ export function wavesOf(doc: Doc, l: Layout, run: Run, first: Run, when: number 
     dots.push(`<circle class="nowdot" cx="${nowX}" cy="${Y(at)}" r="4.5"/>`, `<text class="amp said" x="${nowX + 9 * side}" y="${base}" text-anchor="${side < 0 ? "end" : "start"}">${said}</text>`);
     y = low + 14;
   }
-  for (const p of readers) digital(L("read", pinId(p)), reads(run, p.net), "High", "Low");
+  for (const p of readers) digital(L("read", pinId(p)), reads(run, p.net, tripsOf(doc, p)), "High", "Low");
   const step = nice((b - a) * timeUnit.by, Math.floor((X1 - X0) / 80)) / timeUnit.by, ticks: string[] = [];
   if (axis) {
     for (const [at, s] of axis.ticks) { const x = X(at), half = textWidth(s, "n") / 2; ticks.push(`<path class="grid" d="M${x.toFixed(1)} ${top}V${y - 6}"/>`, x + half > W ? tick(W, y + 10, s) : tick(x, y + 10, s, "middle")); }
@@ -532,6 +541,9 @@ export function assumedOf(doc: Doc): string {
     if (mux) return [L("mux", name, showValue(mux.ohms, "Ω"))];
     if (pump) return [L("pump", name, showValue(pump.hz, "Hz"), showValue(pump.ohms, "Ω"), showValue(pump.own, "A"))];
     const { measures, takes, dated } = logicOf(type) ?? {};
+    const { passes, lit } = logicOf(type) ?? {};
+    if (passes) return [passes.most ? L("gates", name, showValue(passes.ohms, "Ω"), showValue(Number(passes.most(volts ?? vddOf(doc)).toPrecision(2)), "V")) : L("lets", name, showValue(passes.ohms, "Ω"), Object.values(passes.from)[0]!)];
+    if (lit) return [L("looks", name, ...takes!.toReversed().map((t) => showValue(t, "s")))];
     if (takes) return [L("takes", name, [...new Set(takes)].map((t) => showValue(Number(t.toPrecision(3)), "s")).join("–"))];
     if (measures) return [L("measures", name, ...measures.map((t) => showValue(t, "s")))];
     if (dated) return [L("dated", name)];

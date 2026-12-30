@@ -1,0 +1,56 @@
+title 同じアドレスのセンサーを 2 つ使う
+power VCC 3.3
+R1    VCC SDA  4.7k
+R2    VCC SCL  4.7k
+R3    VCC SDA0 4.7k
+R4    VCC SCL0 4.7k
+R5    VCC SDA1 4.7k
+R6    VCC SCL1 4.7k
+part MCU  3.3V
+part U1   3.3V TCA9548A
+part U2   3.3V LM75B 20C
+part U3   3.3V LM75B 30C
+pin MCU.SDA  SDA  open-drain
+pin MCU.SCL  SCL  open-drain
+pin U1.SDA   SDA  open-drain
+pin U1.SCL   SCL  input
+pin U1.SD0   SDA0 output
+pin U1.SC0   SCL0 output
+pin U1.SD1   SDA1 output
+pin U1.SC1   SCL1 output
+pin U2.SDA   SDA0 open-drain
+pin U2.SCL   SCL0 input
+pin U3.SDA   SDA1 open-drain
+pin U3.SCL   SCL1 input
+
+@drive
+  time 1.5m
+  MCU.SCL MCU.SDA i2c 50u 100kHz write 0x70 0x01
+  MCU.SCL MCU.SDA i2c 350u 100kHz read 0x48 2
+  MCU.SCL MCU.SDA i2c 800u 100kHz write 0x70 0x02
+  MCU.SCL MCU.SDA i2c 1100u 100kHz read 0x48 2
+
+@show
+  slider U2 0C..60C
+  wave SCL SDA SDA0 SDA1
+  zoom 30u..280u "0 番の枝を選ぶ"
+  zoom 330u..660u "U2 が答える"
+  zoom 780u..1030u "1 番の枝を選ぶ"
+  zoom 1080u..1410u "U3 が答える"
+  at 500u
+  note "同じセンサーは、同じ番地を持っています。同じ線に 2 つつなぐと、2 つがいっしょに返事をしてしまいます。TCA9548A は、1 組の I2C を最大 8 組の枝に分ける IC です。U2 と U3 は、どちらも番地 0x48 ですが、別の枝にいるのでぶつかりません。"
+  note "はじめに、IC 自身の番地 0x70 に 1 バイトを書きます。1 になっているビットの枝だけがつながります。0x01 なら 0 番、0x02 なら 1 番です。その後は、いつもの I2C と同じように 0x48 を呼びます。"
+  note "中のスイッチは、どちらの向きにも通します。だから、センサーの返事も MCU に届きます。枝ごとにプルアップの抵抗が要ります。つながっている間は、両側の抵抗が並んだのと同じになります。"
+
+@style
+  lang ja
+
+@text en
+  title Two sensors that have the same address
+  zoom "branch 0 is chosen"
+  zoom "U2 answers"
+  zoom "branch 1 is chosen"
+  zoom "U3 answers"
+  note "Two sensors of the same kind have the same address. On the same lines both would answer at once. A TCA9548A splits an I2C bus into up to eight branches. U2 and U3 are both at 0x48, but on branches of their own they do not get in each other's way."
+  note "First a byte is written to the IC itself, at 0x70. Only the branches whose bit is 1 are joined: 0x01 stands for branch 0, and 0x02 for branch 1. After that 0x48 is called as on any I2C bus."
+  note "The switches inside pass both ways, so what the sensor answers reaches the MCU. Each branch needs pull-up resistors of its own. While it is joined, those on both sides act in parallel."

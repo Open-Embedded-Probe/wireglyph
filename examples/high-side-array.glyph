@@ -1,0 +1,42 @@
+title 12 V の部品を、電源の側で入り切りする
+power V12 12
+part MCU  3.3V
+part U1   12V TBD62783APG
+pin MCU.PA0   A    output
+pin MCU.PA1   B    output
+pin U1.I1     A    input
+pin U1.I2     B    input
+pin U1.VCC    V12  power
+pin U1.O1     COIL output
+pin U1.O2     LAMP output
+L1     COIL GND 300m 400  "リレーのコイル"
+LOAD1  LAMP GND 200mA 12V "LED ライト"
+
+@drive
+  time 20m
+  MCU.PA0 on 2m..10m
+  MCU.PA1 on 5m..15m
+
+@show
+  slider L1 50m..500m
+  wave COIL LAMP L1 LOAD1
+  zoom 9.5m..12m "コイルを切った瞬間"
+  at 8m
+  measure high LAMP
+  note "TBD62783 は、部品と電源の間に入って、電源の側を入り切りする IC です。8 つ分が入っています。部品のもう片方は GND につながったままなので、金属の箱を GND にした機器や、マイナス側が共通の部品に使えます。GND の側で切る TBD62083 とは、向きが逆です。"
+  note "入力は 2 V から High なので、3.3 V の MCU から 12 V の部品をそのまま動かせます。MCU の端子を 12 V につなぐことはありません。"
+  note "出力の MOSFET は約 1.6 Ω です。200 mA を流すと 0.3 V ほど失い、残りが部品にかかります。"
+  note "コイルは、切った後も電流を流し続けようとします。その電流は、中のダイオードを通って GND から来ます。その間、COIL は 0 V より低くなります。"
+
+@style
+  lang ja
+
+@text en
+  title Switching parts at 12 V on the side of the supply
+  L1 "the coil of a relay"
+  LOAD1 "an LED light"
+  zoom "the coil is switched off"
+  note "A TBD62783 sits between the supply and what it switches, for eight parts. Their other end stays on GND. That suits a device whose metal case is GND, or parts that share their negative side. A TBD62083 does it the other way round, on the side of GND."
+  note "Its inputs are High from 2 V, so an MCU at 3.3 V can switch parts at 12 V as it is. No pin of the MCU ever meets the 12 V."
+  note "The MOSFET of an output has some 1.6 Ω. At 200 mA that takes about 0.3 V, and the rest is left for the part."
+  note "A coil tries to keep its current going after it is switched off. That current comes from GND, through a diode inside the IC. While it lasts, COIL is below 0 V."

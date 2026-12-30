@@ -1,5 +1,6 @@
 import { isPaired, isChip, isThrough } from "./blocks.ts";
 import { endsOf, GND, type Doc, type Limits, type Measure, type Pin } from "./parse.ts";
+import { logicOf } from "./logic.ts";
 import { MODEL, pinId, type Run } from "./sim.ts";
 
 /** A series' value at a time; at a change, the one just after it. */
@@ -22,11 +23,11 @@ const cross = (run: Run, y: number[], k: number, level: number) => {
   return a === b ? t : t + ((run.t[k]! - t) * (level - a)) / (b - a);
 };
 
-/** How an input reads its net, [s, High]: it changes above 70 % and below 30 % of the net's own High, and stays as it was in between. */
-export function reads(run: Run, net: string): [number, boolean][] {
+/** How an input reads its net, [s, High]: it changes above 70 % and below 30 % of the net's own High, and stays as it was in between. `own`: the two voltages of an input that has its own. */
+export function reads(run: Run, net: string, own?: [number, number]): [number, boolean][] {
   if (net === GND) return [[0, false]];
-  const y = run.v.get(net)!, vdd = run.highs.get(net)!, hi = MODEL.high * vdd, lo = MODEL.low * vdd;
-  const out: [number, boolean][] = [[0, y[0]! >= vdd / 2]];
+  const y = run.v.get(net)!, vdd = run.highs.get(net)!, [lo, hi] = own ?? [MODEL.low * vdd, MODEL.high * vdd];
+  const out: [number, boolean][] = [[0, own ? y[0]! > hi : y[0]! >= vdd / 2]];
   let high = out[0]![1];
   for (let k = 1; k < y.length; k++) {
     if (high ? y[k]! < lo : y[k]! > hi) { high = !high; out.push([cross(run, y, k, high ? hi : lo), high]); }
@@ -102,7 +103,8 @@ export function oversOf(doc: Doc, run: Run): Over[] {
   for (const p of doc.pins) {
     const max = doc.parts.get(p.part)?.max, i = run.i.get(pinId(p));
     look(pinId(p), "V", max?.V, (k) => volts(p.net, k));
-    if (!i) continue;
+    const inside = p.kind === "power" ? logicOf(doc.parts.get(p.part)?.type) : undefined;
+    if (!i || inside?.power || inside?.passes) continue; // the supply of all its outputs: how much one of them can stand says nothing about it
     look(pinId(p), "A", max?.A, (k) => i[k]!);
     // out of the pin while it is High, into it while Low
     look(pinId(p), "A", max?.high, (k) => Math.max(0, i[k]!));

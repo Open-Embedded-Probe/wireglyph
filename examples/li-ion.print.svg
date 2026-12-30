@@ -10,6 +10,7 @@
 <path class="flow" d="M100 430V520"/>
 <path class="flow" d="M0 360H-58"/>
 <path class="flow" d="M0 430H-58"/>
+<path class="flow" d="M0 600H50V570"/>
 <path class="flow" d="M160 360H260"/>
 <path class="flow" d="M0 360H100"/>
 <path class="flow" d="M0 430H100"/>
@@ -18,6 +19,7 @@
 <path class="head" d="M107 504L93 504L100 515Z"/>
 <path class="head" d="M-26 367L-26 353L-37 360Z"/>
 <path class="head" d="M-34 423L-34 437L-23 430Z"/>
+<path class="head" d="M29 607L29 593L18 600Z"/>
 <g id="U1"><title>U1</title>
   <g id="U1.PROG"><title>U1.PROG</title>
   <path class="w" d="M-58 180H0"/>

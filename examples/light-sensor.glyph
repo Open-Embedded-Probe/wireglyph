@@ -1,0 +1,39 @@
+title 明るさを測る
+power VCC 3.3
+R1    VCC SDA 4.7k
+R2    VCC SCL 4.7k
+part MCU  3.3V
+part U1   3.3V BH1750 300lx
+pin MCU.SDA  SDA  open-drain
+pin MCU.SCL  SCL  open-drain
+pin U1.SDA   SDA  open-drain
+pin U1.SCL   SCL  input
+
+@drive
+  time 150m
+  MCU.SCL MCU.SDA i2c 2m 100kHz write 0x23 0x20
+  MCU.SCL MCU.SDA i2c 60m 100kHz read 0x23 2
+  MCU.SCL MCU.SDA i2c 140m 100kHz read 0x23 2
+
+@show
+  slider U1 1lx..50000lx
+  wave SCL SDA
+  zoom 1m..4m "測るように頼む"
+  zoom 59m..62m "早すぎる"
+  zoom 139m..142m "測り終わった後"
+  at 140.2m
+  note "BH1750 は、明るさをルクスという単位で測るセンサーです。晴れた日の外は数万ルクス、明るい部屋は数百ルクス、夜の部屋の間接照明は数十ルクスです。"
+  note "0x20 を送ると、1 回だけ測ります。測るのに約 120 ms かかります。60 ms で読むと、まだ何も測れていないので 0 が返ります。返事はするので、MCU からは「真っ暗」と区別がつきません。必ず待ってから読みます。"
+  note "返ってくる 2 バイトを 1 つの数にして、1.2 で割るとルクスになります。300 ルクスなら 360、つまり 0x01 0x68 です。2 バイトで表せるのは 65535 までなので、約 54600 ルクスより明るい所は測れません。"
+
+@style
+  lang ja
+
+@text en
+  title Measuring how much light there is
+  zoom "asked to measure"
+  zoom "too early"
+  zoom "once it is done"
+  note "A BH1750 measures light, in lux. A sunny day outside has some tens of thousands of them, a bright room some hundreds, and a room lit by a small lamp at night some tens."
+  note "Sent 0x20, it measures once, which takes some 120 ms. Read at 60 ms, it gives 0, as nothing has been measured yet. It does answer, so to the MCU that looks the same as complete darkness. Always wait before reading."
+  note "The two bytes make up one number, and divided by 1.2 that is the light in lux. 300 lux give 360, which is 0x01 0x68. Two bytes go up to 65535, so it cannot measure more than some 54600 lux."

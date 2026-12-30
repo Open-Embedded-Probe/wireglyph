@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="882" height="536" viewBox="-216 82 882 536" role="img" lang="ja">
+<title>速い発振を数えて、ゆっくり光らせる</title>
+<desc>R1 47 kΩ: X - M; R2 4.7 kΩ: M - N1; C1 100 nF: M - N2; R3 1 kΩ: Q4 - A1; LED1 Vf 2 V: A1 - GND; R4 1 kΩ: Q7 - A2; LED2 Vf 2 V: A2 - GND; U1.CLKI (input): X; U1.CLKO' (output): N1; U1.CLKO (output): N2; U1.QD (output): Q4; U1.QG (output): Q7</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env{stroke:#6a7280}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env{stroke:#93a0b3}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="-216" y="82" width="882" height="536"/>
+<linearGradient id="U1-fill" gradientUnits="userSpaceOnUse" x1="-187.5" y1="0" x2="-97.5" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="U1-line" gradientUnits="userSpaceOnUse" x1="-187.5" y1="0" x2="-97.5" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M-187.5 110H-8A8 8 0 0 1 0 118V242A8 8 0 0 1 -8 250H-187.5" fill="url(#U1-fill)" stroke="url(#U1-line)" stroke-width="1.5"/>
+<linearGradient id="U1-2-fill" gradientUnits="userSpaceOnUse" x1="-187.5" y1="0" x2="-97.5" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="U1-2-line" gradientUnits="userSpaceOnUse" x1="-187.5" y1="0" x2="-97.5" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M-187.5 280H-8A8 8 0 0 1 0 288V552A8 8 0 0 1 -8 560H-187.5" fill="url(#U1-2-fill)" stroke="url(#U1-2-line)" stroke-width="1.5"/>
+<linearGradient id="U1-3-fill" gradientUnits="userSpaceOnUse" x1="637.5" y1="0" x2="547.5" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="U1-3-line" gradientUnits="userSpaceOnUse" x1="637.5" y1="0" x2="547.5" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M637.5 110H458A8 8 0 0 0 450 118V312A8 8 0 0 0 458 320H637.5" fill="url(#U1-3-fill)" stroke="url(#U1-3-line)" stroke-width="1.5"/>
+<g id="U1"><title>U1</title>
+  <g id="U1.CLKO'"><title>U1.CLKO'</title>
+  <path class="w" d="M0 180H-59"/>
+  <path class="s" d="M-85 165V195L-59 180Z"/>
+  <path class="a" d="M-85 180H-153.5"/>
+</g>
+  <text x="-14" y="135" text-anchor="end"><tspan class="id">U1</tspan><tspan class="v" dx="6">74HC4060 5 V</tspan></text>
+  <text class="pin" x="-10" y="171" text-anchor="end">CLKO'</text>
+</g>
+<g id="U1-2"><title>U1</title>
+  <g id="U1.QD"><title>U1.QD</title>
+  <path class="w" d="M0 350H-58"/>
+  <path class="s" d="M-84 335V365L-58 350Z"/>
+  <path class="a" d="M-84 350H-153.5"/>
+</g>
+  <g id="U1.QG"><title>U1.QG</title>
+  <path class="w" d="M0 490H-58"/>
+  <path class="s" d="M-84 475V505L-58 490Z"/>
+  <path class="a" d="M-84 490H-153.5"/>
+</g>
+  <text x="-14" y="305" text-anchor="end"><tspan class="id">U1</tspan><tspan class="v" dx="6">74HC4060 5 V</tspan></text>
+  <text class="pin" x="-10" y="341" text-anchor="end">QD</text>
+  <text class="pin" x="-10" y="481" text-anchor="end">QG</text>
+</g>
+<g id="U1-3"><title>U1</title>
+  <g id="U1.CLKO"><title>U1.CLKO</title>
+  <path class="w" d="M450 180H508"/>
+  <path class="s" d="M534 165V195L508 180Z"/>
+  <path class="a" d="M534 180H603.5"/>
+</g>
+  <g id="U1.CLKI"><title>U1.CLKI</title>
+  <path class="w" d="M450 250H508"/>
+  <path class="s" d="M508 235V265L534 250Z"/>
+  <path class="a" d="M534 250H603.5"/>
+</g>
+  <text x="464" y="135" text-anchor="start"><tspan class="id">U1</tspan><tspan class="v" dx="6">74HC4060 5 V</tspan></text>
+  <text class="pin" x="460" y="171" text-anchor="start">CLKO</text>
+  <text class="pin" x="460" y="241" text-anchor="start">CLKI</text>
+</g>
+<g id="net-N1"><title>N1</title>
+  <path class="w" d="M0 180H70"/>
+</g>
+<g id="net-M"><title>M</title>
+  <path class="w" d="M130 180H270M200 250H270M200 180V250"/>
+</g>
+<g id="net-N2"><title>N2</title>
+  <path class="w" d="M330 180H450"/>
+</g>
+<g id="net-X"><title>X</title>
+  <path class="w" d="M330 250H450"/>
+</g>
+<g id="net-Q4"><title>Q4</title>
+  <path class="w" d="M0 350H60"/>
+</g>
+<g id="net-A1"><title>A1</title>
+  <path class="w" d="M120 350H180"/>
+  <path class="w" d="M180 350V365"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M180 425V440"/>
+  <path class="w" d="M180 565V580"/>
+</g>
+<g id="net-Q7"><title>Q7</title>
+  <path class="w" d="M0 490H60"/>
+</g>
+<g id="net-A2"><title>A2</title>
+  <path class="w" d="M120 490H180"/>
+  <path class="w" d="M180 490V505"/>
+</g>
+<path class="s" d="M169 440H191M173 445H187M177 450H183"/>
+<path class="s" d="M169 580H191M173 585H187M177 590H183"/>
+<g id="R2"><title>R2</title>
+  <g transform="translate(100 180) rotate(-90) scale(1 -1)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text x="100" y="160" text-anchor="middle"><tspan class="id">R2</tspan><tspan class="v" dx="6">4.7 kΩ</tspan></text>
+</g>
+<g id="C1"><title>C1</title>
+  <g transform="translate(300 180) rotate(-90)"><path class="w" d="M0 -30V-4M0 4V30"/><path class="s" d="M-14 -4H14M-14 4H14"/></g>
+  <text x="300" y="160" text-anchor="middle"><tspan class="id">C1</tspan><tspan class="v" dx="6">100 nF</tspan></text>
+</g>
+<g id="R1"><title>R1</title>
+  <g transform="translate(300 250) rotate(-90) scale(1 -1)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text x="300" y="230" text-anchor="middle"><tspan class="id">R1</tspan><tspan class="v" dx="6">47 kΩ</tspan></text>
+</g>
+<g id="R3"><title>R3</title>
+  <g transform="translate(90 350) rotate(-90)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text x="90" y="330" text-anchor="middle"><tspan class="id">R3</tspan><tspan class="v" dx="6">1 kΩ</tspan></text>
+</g>
+<g id="LED1"><title>LED1</title>
+  <g transform="translate(180 395)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-11 9H11"/><path class="w" d="M0 -9V9"/><path class="s" d="M-15 -3L-25 4M-15 6L-25 13"/><path class="si" d="M-28 6l7 -.8l-3.7 -5.3zM-28 15l7 -.8l-3.7 -5.3z"/></g>
+  <text class="id" x="138" y="391" text-anchor="end">LED1</text>
+  <text class="v" x="138" y="410" text-anchor="end">Vf 2 V</text>
+</g>
+<g id="R4"><title>R4</title>
+  <g transform="translate(90 490) rotate(-90)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text x="90" y="470" text-anchor="middle"><tspan class="id">R4</tspan><tspan class="v" dx="6">1 kΩ</tspan></text>
+</g>
+<g id="LED2"><title>LED2</title>
+  <g transform="translate(180 535)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-11 9H11"/><path class="w" d="M0 -9V9"/><path class="s" d="M-15 -3L-25 4M-15 6L-25 13"/><path class="si" d="M-28 6l7 -.8l-3.7 -5.3zM-28 15l7 -.8l-3.7 -5.3z"/></g>
+  <text class="id" x="138" y="531" text-anchor="end">LED2</text>
+  <text class="v" x="138" y="550" text-anchor="end">Vf 2 V</text>
+</g>
+<circle class="dot" cx="200" cy="180" r="3.6"/>
+<text class="net" x="35" y="171" text-anchor="middle">N1</text>
+<text class="net" x="165" y="171" text-anchor="middle">M</text>
+<text class="net" x="390" y="171" text-anchor="middle">N2</text>
+<text class="net" x="390" y="241" text-anchor="middle">X</text>
+<text class="net" x="30" y="341" text-anchor="middle">Q4</text>
+<text class="net" x="150" y="341" text-anchor="middle">A1</text>
+<text class="net" x="30" y="481" text-anchor="middle">Q7</text>
+<text class="net" x="150" y="481" text-anchor="middle">A2</text>
+</svg>

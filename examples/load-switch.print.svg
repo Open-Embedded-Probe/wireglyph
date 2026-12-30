@@ -9,11 +9,13 @@
 <path class="flow" d="M0 270V360"/>
 <path class="flow" d="M180 270V360"/>
 <path class="flow" d="M340 270H415"/>
+<path class="flow" d="M340 420H290V390"/>
 <path class="flow" d="M0 270H180"/>
 <path class="flow" d="M180 270H340"/>
 <path class="head" d="M7 344L-7 344L0 355Z"/>
 <path class="head" d="M187 344L173 344L180 355Z"/>
 <path class="head" d="M374 277L374 263L363 270Z"/>
+<path class="head" d="M311 413L311 427L322 420Z"/>
 <g id="MCU"><title>MCU</title>
   <g id="MCU.D5"><title>MCU.D5</title>
   <path class="w" d="M0 180H-58"/>

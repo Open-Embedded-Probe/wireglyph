@@ -74,6 +74,7 @@ From the first line that begins with `@` on, the text is about what moves, what 
 | `R1 A B 10k` | Resistor |
 | `C1 A B 100n` | Capacitor. `C1 A B 100u polar` is one with a + end, the first named |
 | `L1 A B 100m 70` | Coil. The second value is the resistance of its wire |
+| `FB1 A B 600` | Ferrite bead. The value is its resistance (impedance) at 100 MHz |
 | `D1 A K` | Diode: anode, cathode. With a voltage from 1 V to 60 V, as in `D1 A K 5.1V`, it is a Zener diode, which lets a current through backwards at that voltage. `D1 A K schottky` is a Schottky diode |
 | `TVS1 A B 15V` | TVS diode: over that voltage it lets a current through, either way. For one that does so one way only, use a Zener diode, `D1` |
 | `LED1 A K 2V 20mA` | LED: Vf (forward voltage) from its datasheet, and the current it is given at. Without a current, 20 mA |
@@ -230,6 +231,7 @@ Components are worked out with simple models, so expect differences from real on
 - Resistors, capacitors and coils must have values in a circuit that moves. The rest have defaults: 50 Ω for an `output` or `open-drain`, 2 V at 20 mA for an LED, the middle for a potentiometer, hFE 100, for a MOSFET a threshold of 1.5 V and 0.1 Ω when on, for a JFET 2 V to stop it and 5 mA with its gate at the voltage of its source, and 10 H for a transformer.
 - A closed switch is 1 Ω. A changeover switch never touches both of its ends at once. With `bounce` it is on its way for 1 ms, touching neither, and bounces only where it arrives. The contact of a relay goes over at once when its coil has the current given, and back at 30 % of it; the time that takes and its bouncing are left out.
 - An analog switch closes at once at the voltage given, and opens under 90 % of it. It passes any voltage; a real one passes only what lies within its own supply.
+- A ferrite bead is worked out as a coil with a resistor beside it that come to its value at 100 MHz. That it does less with a large steady current through it is left out.
 - A Schottky diode has a Vf of about 0.3 V at 10 mA.
 - The speed of a motor is 100 % with nothing to move. It makes a voltage that goes with its speed, and the more it has to move, the slower it is and the more current it takes. A motor drawn as a `LOAD1` or an `L1` has none of that voltage. A lamp and a buzzer always have the same resistance, so the large current of a lamp just switched on is left out.
 - A voltage source with no resistance given has 0.01 Ω. A current source gives its current up to 60 V. A sine or a triangle wave begins in its middle, going up; a square one at its foot, about to go up.
@@ -342,6 +344,7 @@ Before a picture is given out, the connections are read back from the lines as d
 | On by a button, off by the MCU itself | [soft-latch.glyph](examples/soft-latch.glyph) | [SVG](examples/soft-latch.en.svg) |
 | Changing between USB and a battery | [power-or.glyph](examples/power-or.glyph) | [SVG](examples/power-or.en.svg) |
 | A capacitor close to a part | [bypass.glyph](examples/bypass.glyph) | [SVG](examples/bypass.en.svg) |
+| Keeping noise out of an analog supply | [bead.glyph](examples/bead.glyph) | [SVG](examples/bead.en.svg) |
 | Direct current of alternating current | [rectifier.glyph](examples/rectifier.glyph) | [SVG](examples/rectifier.en.svg) |
 | A transformer and four diodes | [rectifier-bridge.glyph](examples/rectifier-bridge.glyph) | [SVG](examples/rectifier-bridge.en.svg) |
 | Shorting the supply when its voltage gets too high | [crowbar.glyph](examples/crowbar.glyph) | [SVG](examples/crowbar.en.svg) |

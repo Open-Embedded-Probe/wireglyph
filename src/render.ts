@@ -64,6 +64,7 @@ function symbol(e: Placed["el"], of: Symbols, m: Moment, lies: boolean): string[
       if (e.kind === "LDR") box.push(path(s, "M-28 -11L-18 -4M-28 2L-18 9"), `<path class="${si}" d="M-12 0l-7 -.8l3.7 -5.3zM-12 13l-7 -.8l3.7 -5.3z"/>`);
       return box;
     }
+    case "FB": return [path(lead, "M0 -30V-10.4M0 10.4V30"), path(s, "M-13 -6L8 -14.8L13 6L-8 14.8Z")]; // a block on a wire, askew
     // light falls on them from the side
     case "PT": return [path(lead, "M0 -30V-18M0 18V30"), path(s, "M-12 -14V14M-12 -7L0 -18M-12 7L0 18M-34 -11L-24 -4M-34 2L-24 9"), `<path class="${si}" d="M-.5 17.5L-9.1 15L-3.7 9.2ZM-18 0l-7 -.8l3.7 -5.3zM-18 13l-7 -.8l3.7 -5.3z"/>`];
     case "L": if (e.form === "relay" && of === "iec") return [path(lead, "M0 -30V-9M0 9V30"), path(s, "M-15 -9H15V9H-15Z")]; // the coil of a relay

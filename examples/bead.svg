@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="747" height="188" viewBox="-58 120 747 188" role="img" lang="ja">
+<title>アナログの電源からノイズを除く</title>
+<desc>V1 3.3 V ±100 mV 20 MHz ノイズの乗った電源: VDD - GND; FB1 600 Ω (100 MHz) フェライトビーズ: VDD - AVDD; C1 100 nF: AVDD - GND; LOAD1 2 mA (3.3 V) AD 変換の電源: AVDD - GND</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env{stroke:#6a7280}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env{stroke:#93a0b3}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="-58" y="120" width="747" height="188"/>
+<g id="net-VDD"><title>VDD</title>
+  <path class="w" d="M0 180H230"/>
+  <path class="w" d="M0 180V195"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M0 255V270"/>
+  <path class="w" d="M410 255V270"/>
+  <path class="w" d="M530 255V270"/>
+</g>
+<g id="net-AVDD"><title>AVDD</title>
+  <path class="w" d="M290 180H530"/>
+  <path class="w" d="M410 180V195"/>
+  <path class="w" d="M530 180V195"/>
+</g>
+<path class="s" d="M-11 270H11M-7 275H7M-3 280H3"/>
+<path class="s" d="M399 270H421M403 275H417M407 280H413"/>
+<path class="s" d="M519 270H541M523 275H537M527 280H533"/>
+<g id="FB1"><title>FB1</title>
+  <g transform="translate(260 180) rotate(-90)"><path class="w" d="M0 -30V-10.4M0 10.4V30"/><path class="s" d="M-13 -6L8 -14.8L13 6L-8 14.8Z"/></g>
+  <text x="260" y="160" text-anchor="middle"><tspan class="id">FB1</tspan><tspan class="v" dx="6">600 Ω (100 MHz)</tspan></text>
+  <text class="n" x="260" y="210" text-anchor="middle">フェライトビーズ</text>
+</g>
+<g id="V1"><title>V1</title>
+  <g transform="translate(0 225)"><path class="w" d="M0 -30V-13M0 13V30"/><circle class="s" cy="0" r="13"/><path class="s" d="M-8 0C-8 -7 0 -7 0 0S8 7 8 0"/><path class="s" d="M5 -21H12M8.5 -24.5V-17.5"/></g>
+  <text class="id" x="20" y="221" text-anchor="start">V1</text>
+  <text class="v" x="20" y="240" text-anchor="start">3.3 V ±100 mV 20 MHz</text>
+  <text class="n" x="20" y="259" text-anchor="start">ノイズの乗った電源</text>
+</g>
+<g id="C1"><title>C1</title>
+  <g transform="translate(410 225)"><path class="w" d="M0 -30V-4M0 4V30"/><path class="s" d="M-14 -4H14M-14 4H14"/></g>
+  <text class="id" x="434" y="221" text-anchor="start">C1</text>
+  <text class="v" x="434" y="240" text-anchor="start">100 nF</text>
+</g>
+<g id="LOAD1"><title>LOAD1</title>
+  <g transform="translate(530 225)"><path class="w" d="M0 -30V-16M0 16V30"/><path class="s load" d="M-25 -16H25V16H-25Z"/></g>
+  <text class="n" x="530" y="229.5" text-anchor="middle">負荷</text>
+  <text class="id" x="562" y="221" text-anchor="start">LOAD1</text>
+  <text class="v" x="562" y="240" text-anchor="start">2 mA (3.3 V)</text>
+  <text class="n" x="562" y="259" text-anchor="start">AD 変換の電源</text>
+</g>
+<circle class="dot" cx="410" cy="180" r="3.6"/>
+<text class="net" x="115" y="171" text-anchor="middle">VDD</text>
+<text class="net" x="470" y="171" text-anchor="middle">AVDD</text>
+</svg>

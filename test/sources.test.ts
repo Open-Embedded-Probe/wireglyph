@@ -324,3 +324,11 @@ test("what goes back from the lower end of a box goes round under it", () => {
     assert.deepEqual([chip.el.block!.sides.filter((s) => s.as === "round").length, l!.dots.filter((d) => d.y > chip.y + 60).length], [2 - dots, dots], text);
   }
 });
+
+test("a ferrite bead has its value at 100 MHz, and lets a steady current through", () => {
+  const top = (hz: string, end: string) => { const r = run(`V1 A GND ±1V ${hz}\nFB1 A B 600\nR1 B GND 1\n@drive\ntime ${end}`), y = r.i.get("FB1")!; const late = y.filter((_, k) => r.t[k]! > r.end * 0.75); return 2 / (Math.max(...late) - Math.min(...late)); };
+  near(top("100MHz", "100n"), 600, 0.03); // the one ohm behind it counts for next to nothing
+  assert.ok(top("1MHz", "4u") < 12);
+  near(v(run("power VDD 3.3\nFB1 VDD A 600\nR1 A GND 1k"), "A"), 3.3, 0.001);
+  assert.deepEqual(parse("FB1 A B 600").elements.map((e) => showOf(e, e.value!)), ["600 Ω (100 MHz)"]);
+});

@@ -113,6 +113,7 @@ export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map
     if (e.kind === "MOT") { const wire = e.volts! / e.amps!; return { ...b, l: MODEL.motorLag * wire, motor: { wire, c: e.start! / wire, load: Math.max(1e-6, e.volts! / value! - wire) } }; }
     if (e.kind === "X") return { ...b, c: MODEL.crystalFarads };
     if (!value) throw new Error(`${e.ref} has no value`);
+    if (e.kind === "FB") return { ...b, l: (Math.SQRT2 * value) / (2 * Math.PI * 100e6) }; // with as much of a resistor beside it: together that comes to its value at 100 MHz
     if (e.kind === "LOAD") return { ...b, g: () => value / e.volts! };
     if (e.ohms) return { ...b, b: node(`${e.ref}/wire`), l: value };
     return e.kind === "R" ? { ...b, g: () => 1 / value } : e.kind === "C" ? { ...b, c: value } : { ...b, l: value };
@@ -125,6 +126,8 @@ export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map
     const [a, b] = e.nets.map(node) as [number, number], most = Math.max(1e-9, Math.abs(e.wave?.middle ?? 0) + (e.wave?.top ?? 0), e.wave ? 0 : values.get(e.ref) ?? e.value!), is = most / Math.exp(MODEL.sourceVolts / 0.1);
     branches.push({ id: `${e.ref}/a`, a, b, is, nvt: 0.1 }, { id: `${e.ref}/b`, a: b, b: a, is, nvt: 0.1 });
   }
+  const beads = doc.elements.filter((e) => e.kind === "FB" && !isGone(e));
+  for (const e of beads) { const g = 1 / (Math.SQRT2 * (values.get(e.ref) ?? e.value!)); branches.push({ id: `${e.ref}/r`, a: node(e.nets[0]), b: node(e.nets[1]), g: () => g }); }
   // what the light on a photodiode sends through it, against the way its arrow points
   const lit_ = doc.elements.filter((e) => e.kind === "PD" && !isGone(e));
   for (const e of lit_) { const much = -litAmps(e, values.get(e.ref) ?? e.value!); branches.push({ id: `${e.ref}/lit`, a: node(e.nets[0]), b: node(e.nets[1]), amps: () => much }); }
@@ -396,6 +399,7 @@ export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map
     for (const { ref } of zeners) { const all = run.i.get(ref)!; all[all.length - 1]! -= run.i.get(`${ref}/z`)!.at(-1)!; }
     for (const { ref } of lit_) { const all = run.i.get(ref)!; all[all.length - 1]! += run.i.get(`${ref}/lit`)!.at(-1)!; }
     for (const { ref, kind } of doc.elements) if (kind === "PT" && !out.has(ref)) { const all = run.i.get(ref)!; all[all.length - 1]! *= -1; }
+    for (const { ref } of beads) { const all = run.i.get(ref)!; all[all.length - 1]! += run.i.get(`${ref}/r`)!.at(-1)!; }
     for (const { ref } of limited) { const all = run.i.get(ref)!; all[all.length - 1]! += run.i.get(`${ref}/a`)!.at(-1)! - run.i.get(`${ref}/b`)!.at(-1)!; }
     for (const q of transistors) {
       const now = (id: string) => run.i.get(`${q.ref}/${id}`)!.at(-1)!, flow = IS * (Math.exp((q.s * (at(q.b) - at(q.e))) / VT) - Math.exp((q.s * (at(q.b) - at(q.c))) / VT));

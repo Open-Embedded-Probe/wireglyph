@@ -19,7 +19,7 @@ export const GROUPS: { title: Words; examples: string[] }[] = [
   { title: { ja: "オペアンプと論理ゲートを使う", en: "Op-amps and logic gates" }, examples: ["follower", "amplify", "hysteresis", "clock", "interlock", "timer-blink", "timer-once", "counter", "photodiode", "sample-hold"] },
   { title: { ja: "波の形をした信号を扱う", en: "Signals that swing" }, examples: ["filter", "filter-op", "microphone", "pwm-make", "jfet-amplify", "push-pull", "push-pull-op"] },
   { title: { ja: "大きな電流を入り切りする", en: "Switching larger currents" }, examples: ["led-constant", "jfet-constant", "two-switches", "ir", "relay", "relay-hold", "triac", "motor-start", "motor", "speaker", "select", "h-bridge", "h-bridge-12v", "h-bridge-sense", "gate-diode", "current-sense", "current-amp", "current-set"] },
-  { title: { ja: "電源を作る、切り替える", en: "Making and switching supplies" }, examples: ["bypass", "rectifier", "rectifier-bridge", "regulator", "reference", "crowbar", "coin-cell", "power-or", "power-switch", "soft-latch", "high-side", "buck", "flyback", "charge-pump"] },
+  { title: { ja: "電源を作る、切り替える", en: "Making and switching supplies" }, examples: ["bypass", "bead", "rectifier", "rectifier-bridge", "regulator", "reference", "crowbar", "coin-cell", "power-or", "power-switch", "soft-latch", "high-side", "buck", "flyback", "charge-pump"] },
 ];
 const WORDS = {
   title: { ja: "回路の例", en: "Example circuits" },

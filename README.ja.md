@@ -77,6 +77,7 @@ pin MCU.IN  BTN  input
 | `R1 A B 10k` | 抵抗 |
 | `C1 A B 100n` | コンデンサー。`C1 A B 100u polar` なら極性のあるコンデンサーで、初めに書いた側が ＋ |
 | `L1 A B 100m 70` | コイル。2 つ目の値は巻線の抵抗 |
+| `FB1 A B 600` | フェライトビーズ。値は 100 MHz での抵抗（インピーダンス） |
 | `D1 A K` | ダイオード。アノード、カソードの順。`D1 A K 5.1V` のように電圧（1 V から 60 V）を書くとツェナーダイオードになり、その電圧で逆向きにも電流を流します。`D1 A K schottky` ならショットキーダイオード |
 | `TVS1 A B 15V` | TVS ダイオード。どちら向きでも、書いた電圧を超えると電流を流します。片方の向きだけのものは、ツェナーダイオードの `D1` で書きます |
 | `LED1 A K 2V 20mA` | LED。データシートの Vf（順電圧）と、その時の電流。電流を書かないと 20 mA |
@@ -233,6 +234,7 @@ pin MCU.IN  BTN  input
 - 抵抗、コンデンサー、コイルの値は、動く回路では必ず書きます。ほかは書かなければ、出力と `open-drain` の抵抗は 50 Ω、LED は 2 V（20 mA の時）、ボリュームの位置は 50 %、hFE は 100、MOSFET のしきい値は 1.5 V、オンの抵抗は 0.1 Ω、JFET が止まる電圧は 2 V、ゲートとソースが同じ電圧の時の電流は 5 mA、トランスのインダクタンスは 10 H です。
 - 閉じたスイッチは 1 Ω です。切り替えスイッチは、両方の端に同時には触れません。`bounce` を付けると、1 ms の間どちらにも触れずに動き、着いた側だけではね返ります。リレーの接点は、コイルの電流が決めた値に達するとすぐに動き、その 30 % まで減ると戻ります。動くまでの遅れと、はね返りは扱いません。
 - アナログスイッチは、書いた電圧に達するとすぐに閉じ、その 90 % を下回ると開きます。通せる電圧に限りはありません。実物は、自分の電源の電圧の範囲しか通せません。
+- フェライトビーズは、コイルと抵抗を並べたものとして計算します。100 MHz で書いた値になります。直流の電流が大きいと効きが落ちることは扱いません。
 - ショットキーダイオードの Vf は、10 mA で約 0.3 V です。
 - モーターの速さ 100 % は、何も動かしていない時の速さです。速さに比例した電圧を作り、動かす物が重いほど遅くなって電流が増えます。`LOAD1` や `L1` で描いたモーターには、この電圧が入りません。電球とブザーは、いつも同じ抵抗です。点いたばかりの電球に流れる大きな電流は扱いません。
 - 内部抵抗を書かない電圧源は 0.01 Ω です。電流源が電流を流せるのは 60 V までです。正弦波と三角波は真ん中から上がる所で、矩形波は低い所から上がる瞬間に始まります。
@@ -345,6 +347,7 @@ pin MCU.IN  BTN  input
 | ボタンで入れ、自分で切る電源 | [soft-latch.glyph](examples/soft-latch.glyph) | [SVG](examples/soft-latch.svg) |
 | USB と電池の切り替え | [power-or.glyph](examples/power-or.glyph) | [SVG](examples/power-or.svg) |
 | 部品のそばのコンデンサー | [bypass.glyph](examples/bypass.glyph) | [SVG](examples/bypass.svg) |
+| アナログの電源からノイズを除く | [bead.glyph](examples/bead.glyph) | [SVG](examples/bead.svg) |
 | 交流から直流を作る | [rectifier.glyph](examples/rectifier.glyph) | [SVG](examples/rectifier.svg) |
 | トランスとダイオード 4 本で直流を作る | [rectifier-bridge.glyph](examples/rectifier-bridge.glyph) | [SVG](examples/rectifier-bridge.svg) |
 | 電圧が上がりすぎたら短絡して守る | [crowbar.glyph](examples/crowbar.glyph) | [SVG](examples/crowbar.svg) |

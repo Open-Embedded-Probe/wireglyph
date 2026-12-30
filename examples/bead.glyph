@@ -1,0 +1,36 @@
+title アナログの電源からノイズを除く
+V1     VDD GND   3.3V ±100mV 20MHz  "ノイズの乗った電源"
+FB1    VDD AVDD  600  "フェライトビーズ"
+C1     AVDD GND  100n
+LOAD1  AVDD GND  2mA 3.3V  "AD 変換の電源"
+
+@drive
+  time 2u
+
+@show
+  slider V1 1MHz..50MHz
+  slider C1 1n..1u
+  slider FB1 60..2k
+  toggle C1
+  wave VDD AVDD
+  zoom 1.8u..2u "細かく見る"
+  at 1.9u
+  measure swing AVDD 1u..2u
+  note "マイコンの中では、信号が切り替わるたびに電源が細かく揺れます。その揺れがアナログの電源に入ると、AD 変換の値がばらつきます。"
+  note "フェライトビーズは、直流はそのまま通し、周波数の高い電流だけを妨げる部品です。データシートの「600 Ω」は、100 MHz での値です。妨げた分は熱になります。"
+  note "FB1 だけでは足りません。C1 と組み合わせて、FB1 を抜けてきた分を C1 が GND へ逃がします。C1 を外すと、揺れはあまり減りません。"
+  note "低い周波数では、FB1 はただのコイルです。C1 を 10 nF、V1 を 1 MHz あたりにすると、FB1 と C1 が共振して、元より大きく揺れます。C1 を大きくしておけば、共振はもっと低い周波数へ離れます。"
+
+@style
+  lang ja
+
+@text en
+  title Keeping noise out of an analog supply
+  V1 "a supply with noise"
+  FB1 "ferrite bead"
+  LOAD1 "supply of an ADC"
+  zoom "close up"
+  note "Each time a signal inside an MCU goes over, its supply shakes a little. Where that gets into the analog supply, the readings of the ADC scatter."
+  note "A ferrite bead lets a steady current through as it is and holds back only what is of a high frequency. The 600 Ω of its datasheet is its value at 100 MHz. What it holds back becomes heat."
+  note "FB1 alone is not enough. It works together with C1, which leads to GND what gets through FB1. Take C1 out, and the ripple is not much smaller than before."
+  note "At low frequencies FB1 is nothing but a coil. With C1 at 10 nF and V1 at about 1 MHz, the two resonate and the ripple is larger than that of the supply. A larger C1 moves the resonance away to a lower frequency."

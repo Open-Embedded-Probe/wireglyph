@@ -1,0 +1,67 @@
+title 7 セグメントで 0 から 9 まで数える
+power VCC 5
+R8    VCC CLK  10k
+C1    CLK GND  1u
+SW1   CLK GND  "数える"
+NOT1  UP CLK  5V schmitt
+part U1  5V CD4518
+part U2  5V CD4511
+pin U1.CLOCKA   UP  input
+pin U1.ENABLEA  VCC input
+pin U1.Q1A  A   output
+pin U1.Q2A  B   output
+pin U1.Q3A  C   output
+pin U1.Q4A  D   output
+pin U2.A    A   input
+pin U2.B    B   input
+pin U2.C    C   input
+pin U2.D    D   input
+pin U2.a  Pa  output
+pin U2.b  Pb  output
+pin U2.c  Pc  output
+pin U2.d  Pd  output
+pin U2.e  Pe  output
+pin U2.f  Pf  output
+pin U2.g  Pg  output
+R1    Pa  Sa   470
+LED1  Sa  GND  1.8V
+R2    Pb  Sb   470
+LED2  Sb  GND  1.8V
+R3    Pc  Sc   470
+LED3  Sc  GND  1.8V
+R4    Pd  Sd   470
+LED4  Sd  GND  1.8V
+R5    Pe  Se   470
+LED5  Se  GND  1.8V
+R6    Pf  Sf   470
+LED6  Sf  GND  1.8V
+R7    Pg  Sg   470
+LED7  Sg  GND  1.8V
+frame "7 セグメント LED" LED1 LED2 LED3 LED4 LED5 LED6 LED7
+
+@drive
+  time 6
+  SW1 on 300m..500m every 500m times 11 bounce
+
+@show
+  wave CLK UP A B C D
+  at 2.1
+  zoom 4.2..5.4 "9 から 0 に戻る"
+  measure current LED2 max 20m
+  note "ボタンを押すたびに、CD4518 が 1 つ進み、数を A〜D の 4 本に 2 進数で出します。CD4511 が、それを数字の形に直して光らせます。プログラムは要りません。"
+  note "CD4518 は 9 の次に 0 へ戻ります。15 まで数える CD4520 に替えると、10 から 15 の間は、CD4511 が全部の LED を消します。"
+  note "押しボタンの接点は、押した時と離した時に細かく弾みます。そのままつなぐと、1 回押しただけで何回分も進みます。R8 と C1 で弾みをならし、シュミットトリガーの NOT1 で、はっきりした High と Low に直します。"
+  note "桁を増やす時は、Q4A を、CD4518 のもう片方の ENABLEB につなぎます。CLOCKB は GND につなぎます。9 から 0 に戻る時に Q4A が下がるので、次の桁が 1 つ進みます。"
+
+@style
+  lang ja
+
+@text en
+  title Counting from 0 to 9 on seven segments
+  SW1 "count"
+  frame "the seven-segment LED"
+  zoom "from 9 back to 0"
+  note "Each press moves the CD4518 on by one. It gives the count in binary on the four lines A to D, and the CD4511 lights the bars that make its shape. No program is needed."
+  note "After 9 the CD4518 goes back to 0. With a CD4520, which counts to 15, the CD4511 would leave every LED dark from 10 to 15."
+  note "The contacts of a button bounce as it is pressed and let go. Wired straight to the counter, one press would count several times. R8 and C1 smooth the bounces, and NOT1, with a Schmitt trigger, makes a clear High and Low of them."
+  note "For one more digit, wire Q4A to ENABLEB of the other half of the CD4518, and CLOCKB to GND. Q4A goes down as 9 turns to 0, and that moves the next digit on by one."

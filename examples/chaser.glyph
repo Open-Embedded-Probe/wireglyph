@@ -1,0 +1,50 @@
+title 555 と CD4017 で、LED を順に光らせる
+power VCC 5
+R1    VCC DIS  10k
+R2    DIS CAP  68k
+C1    CAP GND  1u
+TMR1  CLK CAP CAP DIS  5V  "555"
+part U1  5V CD4017
+pin U1.CLK  CLK  input
+pin U1.CLR  END  input
+pin U1.Q0   Q0   output
+pin U1.Q1   Q1   output
+pin U1.Q2   Q2   output
+pin U1.Q3   Q3   output
+pin U1.Q4   Q4   output
+pin U1.Q5   END  output
+R3    Q0 A1  330
+LED1  A1 GND  2V 20mA
+R4    Q1 A2  330
+LED2  A2 GND  2V 20mA
+R5    Q2 A3  330
+LED3  A3 GND  2V 20mA
+R6    Q3 A4  330
+LED4  A4 GND  2V 20mA
+R7    Q4 A5  330
+LED5  A5 GND  2V 20mA
+
+@drive
+  time 1500m
+
+@show
+  slider R2 10k..470k
+  slider C1 100n..10u
+  wave CLK Q0 Q1 Q2 Q3 Q4
+  at 700m
+  measure current LED1 max 20m
+  note "CD4017 は、CLK が上がるたびに、Q0 から Q9 の 1 つだけを順に High にする IC です。555 の点滅をクロックにすると、プログラムなしで光が流れていきます。"
+  note "Q5 を CLR につなぐと、6 番目に進んだ瞬間に Q0 へ戻るので、5 つで 1 周します。つなぐ端子を変えれば、2 から 9 までの好きな数で 1 周します。"
+  note "光っている LED はいつも 1 つなので、LED の GND 側を 1 つにまとめて、抵抗を 1 本で済ませることもできます。2 つ以上が同時に光る回路では、ここのように LED ごとに付けます。"
+  note "進む速さは 555 が決めます。R2 か C1 を大きくすると、ゆっくりになります。初めの 1 回だけは、C1 を 0 V から充電するので長くなります。"
+
+@style
+  lang ja
+
+@text en
+  title Lighting LEDs in turn with a 555 and a CD4017
+  TMR1 "555"
+  note "Each time CLK goes up, a CD4017 moves on to the next of Q0 to Q9 and holds that one alone High. With a blinking 555 as its clock, the light runs along without any program."
+  note "With Q5 wired to CLR, it goes back to Q0 the moment it gets to the sixth, so five make a round. Wire another output there for a round of any number from 2 to 9."
+  note "Only one LED is ever lit, so all could be joined on the side of GND and share a single resistor. Where two or more are lit at once, each LED needs a resistor of its own, as here."
+  note "The 555 sets the pace. A larger R2 or C1 slows it down. Only the first step takes longer, as C1 charges from 0 V."

@@ -1022,6 +1022,7 @@ R6  LOAD GND  10
 | 7 セグメント LED 2 桁を、マイコンから順に光らせる | ★★★☆☆ | [led-digits.glyph](examples/led-digits.glyph) | [SVG](examples/led-digits.svg) |
 | LED マトリクスを、3 本の線で光らせる | ★★★★☆ | [led-matrix-shift.glyph](examples/led-matrix-shift.glyph) | [SVG](examples/led-matrix-shift.svg) |
 | 4 本の線で、7 セグメントに数字を出す | ★★★☆☆ | [segment-decoder.glyph](examples/segment-decoder.glyph) | [SVG](examples/segment-decoder.svg) |
+| 7 セグメントで 0 から 9 まで数える | ★★★★☆ | [digit-counter.glyph](examples/digit-counter.glyph) | [SVG](examples/digit-counter.svg) |
 | 端子 3 本で LED をいくつも光らせる | ★★★☆☆ | [shift-out.glyph](examples/shift-out.glyph) | [SVG](examples/shift-out.svg) |
 | 7 セグメント LED を順に光らせる | ★★★★☆ | [max7219.glyph](examples/max7219.glyph) | [SVG](examples/max7219.svg) |
 | たくさんの LED を I2C の 2 本で光らせる | ★★★★☆ | [matrix-i2c.glyph](examples/matrix-i2c.glyph) | [SVG](examples/matrix-i2c.svg) |
@@ -1182,6 +1183,7 @@ R6  LOAD GND  10
 | シュミットトリガーで発振させる | ★★☆☆☆ | [clock.glyph](examples/clock.glyph) | [SVG](examples/clock.svg) |
 | 奇数個の NOT を輪にすると発振する | ★★★☆☆ | [ring.glyph](examples/ring.glyph) | [SVG](examples/ring.svg) |
 | 555 タイマーで点滅させる | ★★★☆☆ | [timer-blink.glyph](examples/timer-blink.glyph) | [SVG](examples/timer-blink.svg) |
+| 555 と CD4017 で、LED を順に光らせる | ★★★☆☆ | [chaser.glyph](examples/chaser.glyph) | [SVG](examples/chaser.svg) |
 | 押すと、しばらく点いて消えるライト | ★★★☆☆ | [timer-once.glyph](examples/timer-once.glyph) | [SVG](examples/timer-once.svg) |
 | 555 とつまみで、明るさを変える | ★★★★☆ | [timer-pwm.glyph](examples/timer-pwm.glyph) | [SVG](examples/timer-pwm.svg) |
 | 555 で音を出し、マイコンで止める | ★★★☆☆ | [timer-reset.glyph](examples/timer-reset.glyph) | [SVG](examples/timer-reset.svg) |

@@ -97,6 +97,7 @@ led-charlie 3 pins display
 led-digits 3 pins display
 led-matrix-shift 4 pins display spi
 segment-decoder 3 pins display gate
+digit-counter 4 display gate memory
 shift-out 3 pins spi
 max7219 4 display spi
 matrix-i2c 4 display i2c
@@ -229,6 +230,7 @@ blink-two 3 oscillate time
 clock 2 oscillate
 ring 3 oscillate inside
 timer-blink 3 oscillate time
+chaser 3 oscillate time gate
 timer-once 3 time
 timer-pwm 4 pwm time
 timer-reset 3 oscillate time sound

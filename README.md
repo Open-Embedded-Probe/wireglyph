@@ -1019,6 +1019,7 @@ The difficulty goes from 1 to 5. ★1 has a few parts and a single thing to see,
 | Two seven-segment digits lit in turn by an MCU | ★★★☆☆ | [led-digits.glyph](examples/led-digits.glyph) | [SVG](examples/led-digits.en.svg) |
 | Lighting a matrix of LEDs over three lines | ★★★★☆ | [led-matrix-shift.glyph](examples/led-matrix-shift.glyph) | [SVG](examples/led-matrix-shift.en.svg) |
 | Showing a digit on seven segments over four lines | ★★★☆☆ | [segment-decoder.glyph](examples/segment-decoder.glyph) | [SVG](examples/segment-decoder.en.svg) |
+| 7 セグメントで 0 から 9 まで数える | ★★★★☆ | [digit-counter.glyph](examples/digit-counter.glyph) | [SVG](examples/digit-counter.en.svg) |
 | Lighting many LEDs from three pins | ★★★☆☆ | [shift-out.glyph](examples/shift-out.glyph) | [SVG](examples/shift-out.en.svg) |
 | Lighting a seven-segment display digit by digit | ★★★★☆ | [max7219.glyph](examples/max7219.glyph) | [SVG](examples/max7219.en.svg) |
 | Lighting many LEDs over the two lines of I2C | ★★★★☆ | [matrix-i2c.glyph](examples/matrix-i2c.glyph) | [SVG](examples/matrix-i2c.en.svg) |
@@ -1179,6 +1180,7 @@ The difficulty goes from 1 to 5. ★1 has a few parts and a single thing to see,
 | A clock from a Schmitt trigger | ★★☆☆☆ | [clock.glyph](examples/clock.glyph) | [SVG](examples/clock.en.svg) |
 | 奇数個の NOT を輪にすると発振する | ★★★☆☆ | [ring.glyph](examples/ring.glyph) | [SVG](examples/ring.en.svg) |
 | Blinking with a 555 timer | ★★★☆☆ | [timer-blink.glyph](examples/timer-blink.glyph) | [SVG](examples/timer-blink.en.svg) |
+| 555 と CD4017 で、LED を順に光らせる | ★★★☆☆ | [chaser.glyph](examples/chaser.glyph) | [SVG](examples/chaser.en.svg) |
 | A light that goes off some time after a press | ★★★☆☆ | [timer-once.glyph](examples/timer-once.glyph) | [SVG](examples/timer-once.en.svg) |
 | 555 とつまみで、明るさを変える | ★★★★☆ | [timer-pwm.glyph](examples/timer-pwm.glyph) | [SVG](examples/timer-pwm.en.svg) |
 | A tone from a 555, stopped by an MCU | ★★★☆☆ | [timer-reset.glyph](examples/timer-reset.glyph) | [SVG](examples/timer-reset.en.svg) |

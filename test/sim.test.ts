@@ -523,3 +523,15 @@ test("an oscillator in balance is set off by itself, and grows or dies as its ga
   const { r } = run("power VDD 5\nR1 VDD OUT 1k\nC1 OUT GND 1u\nQ1 OUT B GND\nR2 VDD B 1M\n@drive\ntime 10m"), v = r.v.get("OUT")!;
   near(v.at(-1)!, v[0]!, 1e-3);
 });
+
+test("a source that goes by a voltage or a current elsewhere gives so many times that, as in SPICE", () => {
+  const at = (line: string, values = {}) => { const { r } = run(`V1 IN GND 100mV\nR1 IN GND 1k\nR2 OUT GND 500\n${line}`, values); return [r.v.get("OUT")!.at(-1)!, r.i.get(line.split(" ")[0]!)!.at(-1)!] as const; };
+  near(at("E1 OUT GND IN GND 10")[0], 1, 1e-3); near(at("E1 OUT GND GND IN 10")[0], -1, 1e-3);
+  near(at("E1 OUT GND IN GND 10")[1], -2e-3, 1e-5, "out of its first end");
+  near(at("G1 OUT GND IN GND 40mS")[0], -2, 1e-3); near(at("G1 OUT GND IN GND 40m")[1], 4e-3, 1e-6);
+  near(at("H1 OUT GND R1 5k")[0], 0.5, 1e-3); near(at("F1 GND OUT R1 20")[0], 1, 1e-3);
+  near(at("F1 GND OUT R1 20", { R1: 2000 })[0], 0.5, 1e-3, "with another resistor there");
+  assert.deepEqual(["E1 A B IN GND 10", "G1 A B IN C 40mS", "H1 A B R1 5k", "F1 A B R1 20"].map((l) => { const e = parse(`R1 IN C 1k\n${l}`).elements[1]!; return showOf(e, e.value!); }), ["×10 V(IN)", "40 mS × V(IN, C)", "5 kΩ × I(R1)", "×20 I(R1)"]);
+  assert.equal(parse("F1 A B 500mA").elements[0]!.kind, "F");
+  for (const [line, message] of [["E1 A B IN GND", /needs the two nets/], ["E1 A B IN IN 3", /needs the two nets/], ["G1 A B Z GND 1mS", /there is no net Z/], ["H1 A B 5k", /needs the resistor/], ["F1 A B C1 5", /C1 is no resistor/], ["F1 A B R9 5", /R9 is no resistor/], ["G1 A B IN GND 5V", /5V is not a value in S/]] as const) assert.match(parse(`R1 IN GND 1k\nC1 IN GND 1n\n${line}`).diagnostics[0]!.message, message, line);
+});

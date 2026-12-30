@@ -1,0 +1,32 @@
+title ヒステリシスを、入力と出力の輪で見る
+power VDD 3.3
+V1    IN  GND 0V..3.3V 100Hz triangle
+R1    VDD REF 10k
+R2    REF GND 22k
+R3    IN  P   10k
+R4    P   OUT 47k "出力から戻す"
+CMP1  OUT P   REF 3.3V
+
+@drive
+  time 20m
+
+@show
+  slider R4 33k..470k
+  slider R2 4.7k..33k
+  toggle R4
+  wave IN OUT together
+  xy IN OUT 10m..20m
+  at 13.5m
+  note "V1 で IN をゆっくり上げ下げし、IN を横、OUT を縦にして描いた図です。上がる時は約 2.75 V で OUT が High になり、下がる時は約 2.05 V まで Low になりません。右と左で違う道を通るので、輪になります。"
+  note "輪の幅は、OUT の振れ幅 × R3 ÷ R4 です。ここでは 3.3 V × 10 ÷ 47 = 約 0.7 V です。R4 を大きくすると細くなり、外すと 1 本の線になります。R2 を変えると、輪が左右に動きます。"
+  note "この輪の形が、シュミットトリガーの記号になっています。輪の幅より小さな雑音では、OUT はばたつきません。"
+
+@style
+  lang ja
+
+@text en
+  title Hysteresis, seen as a loop of input and output
+  R4 "leads back from the output"
+  note "V1 takes IN slowly up and down, and this is IN across and OUT up. On its way up OUT goes High at about 2.75 V; on its way down it does not go Low before about 2.05 V. It goes another way back, and that makes a loop."
+  note "The loop is as wide as what OUT swings × R3 / R4, here 3.3 V × 10 / 47, about 0.7 V. A larger R4 makes it narrower, and without R4 it is one line. R2 moves it to the left or right."
+  note "This loop is what the mark of a Schmitt trigger shows. No noise smaller than its width makes OUT waver."

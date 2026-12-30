@@ -6,6 +6,7 @@ import { clash } from "./clash.ts";
 import { draw } from "../src/index.ts";
 import { layout } from "../src/layout.ts";
 import { momentOf } from "../src/moving.ts";
+import { still } from "../src/still.ts";
 import { parse } from "../src/parse.ts";
 import { simulate } from "../src/sim.ts";
 
@@ -399,4 +400,24 @@ test("the frames of the examples have nothing of others on them, whether they mo
     const doc = parse(readFileSync(`examples/${f}`, "utf8"), lang);
     if (doc.frames.length) assert.equal(clash(layout(doc, live).layout!), null, `${f} ${lang} ${live}`);
   }
+});
+
+test("what begins with a source that goes by the line before it stands beside that line", () => {
+  const { l } = laid("V1 IN GND 1V\nR1 IN B 1k\nR2 B GND 1k\nG1 C GND B GND 40mS\nR3 C GND 1k"), at = (ref: string) => l.elements.find((e) => e.el.ref === ref)!;
+  assert.ok(at("G1").x > at("R2").x && at("G1").y === at("R2").y && l.rails.get("C") === l.rails.get("B"));
+  assert.equal(clash(l), null);
+  // not where a pin is at the end of one of them
+  const { l: apart } = laid("part MCU 3.3V\npin MCU.A OUT analog\nV1 IN GND 1V\nR1 IN GND 1k\nG1 OUT GND IN GND 1mS\nR3 OUT GND 1k");
+  assert.notEqual(apart.rails.get("OUT"), apart.rails.get("IN"));
+});
+
+test("one voltage or current is drawn over another where that is asked for", () => {
+  const T = "V1 IN GND ±1V 1kHz\nR1 IN OUT 1k\nC1 OUT GND 160n\n@drive\ntime 4m\n@show\n", graph = (line: string) => { const { svg, diagnostics } = still(`${T}${line}`); return { said: diagnostics.map((d) => d.message), way: svg!.match(/class="dot way"/g)?.length ?? 0, titles: [...svg!.matchAll(/<text class="lane t"[^>]*>([^<]*)</g)].slice(-2).map((m) => m[1]) }; };
+  const loop = graph("xy IN OUT 2m..4m");
+  assert.deepEqual([loop.said, loop.way], [[], 4], "a loop, with the way it goes round");
+  assert.match(loop.titles.join(), /OUT.*,.*IN/);
+  assert.deepEqual([graph("xy IN R1 2m..4m").said, graph("xy IN IN").way], [[], 0]);
+  assert.match(graph("xy IN Z").said[0]!, /^Z is no net and no element/);
+  assert.match(graph("xy IN OUT 9m..10m").said[0]!, /after the end/);
+  assert.match(still("V1 IN GND 5V\nR1 IN GND 1k\n@show\nxy IN R1").diagnostics[0]!.message, /nothing moves here/);
 });

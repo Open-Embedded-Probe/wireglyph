@@ -1,0 +1,30 @@
+title 位相のずれを、X-Y の図で読む（リサージュ図形）
+V1    X   GND ±1V 1kHz
+R1    X   Y   1k
+C1    Y   GND 160n
+
+@drive
+  time 6m
+
+@show
+  slider V1 100Hz..10kHz
+  slider R1 100..10k
+  wave X Y together
+  xy X Y 3m..6m
+  at 4.25m
+  measure swing X 3m..6m
+  measure swing Y 3m..6m
+  note "オシロスコープの X-Y モードと同じ図です。横が X の電圧、縦が Y の電圧で、時刻は点の動きになります。上の波形の縦の線を動かすと、点がどう回るか分かります。"
+  note "2 つがそろって揺れると、斜めの 1 本の線になります。ずれると広がって輪になり、90° ずれると、縦横の向きの楕円になります。"
+  note "横に 0 V の所での輪の高さ ÷ 輪全体の高さが、位相のずれの sin です。R1 と C1 では、1 ÷ (2π × R1 × C1) = 約 1 kHz で 45° ずれるので、0.71 になります。"
+  note "V1 の周波数を下げると線に近づき、上げると平たく寝た楕円になります。"
+
+@style
+  lang ja
+
+@text en
+  title Reading a shift in phase from X and Y: a Lissajous figure
+  note "This is what an oscilloscope shows in its X-Y mode: the voltage of X across, that of Y up, and the time as how the point moves. Move the upright line in the waves above to see it go round."
+  note "Two that swing in step make one slanting line. A shift opens that to a loop, and with 90° between them it is an ellipse that stands or lies straight."
+  note "The height of the loop where X is 0 V, over its whole height, is the sine of the shift. With R1 and C1 the shift is 45° at 1 / (2π × R1 × C1), about 1 kHz, so that is 0.71."
+  note "With a lower frequency of V1 it comes close to a line, with a higher one it is a flat ellipse that lies down."

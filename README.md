@@ -116,6 +116,9 @@ From the first line that begins with `@` on, the text is about what moves, what 
 | `LDR1 A B 10k 100lx` | Light sensor (CdS cell): its resistance at 10 lx, and the light on it. Without the last, 10 lx |
 | `PT1 C E 30uA 300lx` | Phototransistor: collector, emitter. The values are its current at 100 lx, and the light on it. Without the last, 100 lx |
 | `PV1 A B 6V 100mA 50%` | Solar cell or panel, + first: its voltage with nothing connected, its current into a short, and how much of the full sun there is (100 % if not given) |
+| `E1 A B C D 10` | Voltage source that goes by a voltage elsewhere: it gives 10 times that between C and D. The order is that of SPICE |
+| `G1 A B C D 40mS` | Current source that goes by a voltage elsewhere: for each volt between C and D it sends 40 mA from A to B |
+| `H1 A B R1 1k`, `F1 A B R1 100` | A voltage and a current source that go by the current through the resistor R1, from its first net to its second: H1 gives 1 V for each mA, F1 carries 100 times as much. Without the name of a resistor `F1` is a fuse |
 | `PD1 A K 1uA 300lx` | Photodiode: anode, cathode. Its values are the same, and its current goes against its arrow |
 | `F1 A B 500mA` | Fuse, and the current it is made for |
 | `pin MCU.IN NET input` | A pin of a part |
@@ -789,6 +792,7 @@ The bytes that these send stand in frames over the wave of their line. They are 
 | `wave BTN R1 MCU.SDA` | Waves: the voltage from a net to GND, the current of an element, the High and Low an `input` or `open-drain` pin reads, the current of an `output`. Without this line, all nets; with no pin named, the readings of all inputs |
 | `wave SWING OUT together` | Two to four waves in one frame: voltages with voltages, or currents with currents |
 | `response V1 OUT 10Hz..1MHz` | A graph over frequency: how many times as large as the sine wave of `V1` the one at `OUT` is, and how far behind or ahead, over the range given. It takes any number of nets. It holds for small waves |
+| `xy SWING OUT 2m..4m` | An X-Y graph, with the first across and the second up: the voltage of a net or the current of an element, for the time given, or for all of it without. For the loop of a hysteresis, the curve of a part, or a shift in phase |
 | `zoom 4m..8m "pressed"` | A part of the time to look at closer. It is marked, with its name, over the waves |
 | `at 26m "let go"` | The time shown first. With the name of a `zoom`, a `--still` picture shows that part larger |
 | `note "TEXT"` | A paragraph of explanation |
@@ -1108,7 +1112,9 @@ The difficulty goes from 1 to 5. ★1 has a few parts and a single thing to see,
 | いちばん高い所を覚えておく | ★★★☆☆ | [peak-hold.glyph](examples/peak-hold.glyph) | [SVG](examples/peak-hold.en.svg) |
 | Holding a moving voltage while it is read | ★★★☆☆ | [sample-hold.glyph](examples/sample-hold.glyph) | [SVG](examples/sample-hold.en.svg) |
 | No wavering at the threshold | ★★★☆☆ | [hysteresis.glyph](examples/hysteresis.glyph) | [SVG](examples/hysteresis.en.svg) |
+| ヒステリシスを、入力と出力の輪で見る | ★★★☆☆ | [hysteresis-loop.glyph](examples/hysteresis-loop.glyph) | [SVG](examples/hysteresis-loop.en.svg) |
 | 決めた範囲に入っているかを知る | ★★★☆☆ | [window.glyph](examples/window.glyph) | [SVG](examples/window.en.svg) |
+| オペアンプの中身を、3 段の回路で考える | ★★★★★ | [op-amp-model.glyph](examples/op-amp-model.glyph) | [SVG](examples/op-amp-model.en.svg) |
 | 比較器を並べて、一度に電圧を数にする | ★★★☆☆ | [adc-flash.glyph](examples/adc-flash.glyph) | [SVG](examples/adc-flash.en.svg) |
 | 上がっていく電圧と比べて、時間で電圧を測る | ★★★★☆ | [adc-slope.glyph](examples/adc-slope.glyph) | [SVG](examples/adc-slope.en.svg) |
 | High の割合で電圧を表す：デルタシグマ変換 | ★★★★★ | [adc-sigma.glyph](examples/adc-sigma.glyph) | [SVG](examples/adc-sigma.en.svg) |
@@ -1118,7 +1124,10 @@ The difficulty goes from 1 to 5. ★1 has a few parts and a single thing to see,
 | Circuit | Difficulty | Text | Picture |
 |---|---|---|---|
 | エミッター接地：トランジスター 1 つで電圧を増幅する | ★★★★☆ | [amp-emitter.glyph](examples/amp-emitter.glyph) | [SVG](examples/amp-emitter.en.svg) |
+| 小信号等価回路：トランジスターを、揺れだけの回路に置き換える | ★★★★☆ | [small-signal.glyph](examples/small-signal.glyph) | [SVG](examples/small-signal.en.svg) |
+| エミッターフォロワーが、軽く見えるわけ | ★★★★☆ | [follower-model.glyph](examples/follower-model.glyph) | [SVG](examples/follower-model.en.svg) |
 | カスコード：速い信号まで増幅する | ★★★★★ | [cascode.glyph](examples/cascode.glyph) | [SVG](examples/cascode.en.svg) |
+| ダイオードの特性を、オシロスコープで描く | ★★☆☆☆ | [curve-tracer.glyph](examples/curve-tracer.glyph) | [SVG](examples/curve-tracer.en.svg) |
 | トランジスターの特性：電圧を変えても電流はほぼ同じ | ★★★☆☆ | [curves.glyph](examples/curves.glyph) | [SVG](examples/curves.en.svg) |
 | MOSFET の特性：抵抗のように働く所と、電流が決まる所 | ★★★☆☆ | [curves-mos.glyph](examples/curves-mos.glyph) | [SVG](examples/curves-mos.en.svg) |
 | エミッターフォロワー：電圧はそのまま、電流だけを増やす | ★★☆☆☆ | [emitter-follower.glyph](examples/emitter-follower.glyph) | [SVG](examples/emitter-follower.en.svg) |
@@ -1144,6 +1153,7 @@ The difficulty goes from 1 to 5. ★1 has a few parts and a single thing to see,
 | Circuit | Difficulty | Text | Picture |
 |---|---|---|---|
 | An RC filter and the frequency | ★★☆☆☆ | [filter.glyph](examples/filter.glyph) | [SVG](examples/filter.en.svg) |
+| 位相のずれを、X-Y の図で読む（リサージュ図形） | ★★★☆☆ | [lissajous.glyph](examples/lissajous.glyph) | [SVG](examples/lissajous.en.svg) |
 | A filter of the second order with an op-amp | ★★★☆☆ | [filter-op.glyph](examples/filter-op.glyph) | [SVG](examples/filter-op.en.svg) |
 | 遅い揺れを急に弱める、2 次のハイパスフィルター | ★★★☆☆ | [filter-high.glyph](examples/filter-high.glyph) | [SVG](examples/filter-high.en.svg) |
 | 決まった高さの音だけを通す | ★★★★☆ | [filter-band.glyph](examples/filter-band.glyph) | [SVG](examples/filter-band.en.svg) |

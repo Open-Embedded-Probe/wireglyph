@@ -28,3 +28,19 @@ test("anything on any net: nearly all is drawn, right and with nothing over anyt
   }
   assert.ok(drawn > most * 0.95 + once.length, `${drawn} of ${most}`);
 });
+
+test("the same with sources that go by what is elsewhere", () => {
+  let beside = 0;
+  for (let seed = 1; seed <= 400; seed++) {
+    let k = seed;
+    const bare = parse(tangle(seed)), nets = [...new Set(bare.elements.flatMap((e) => e.nets))];
+    const text = tangle(seed).split("\n").map((line) => { const m = /^[RCL](\d+) (\S+) (\S+) /.exec(line), [c, d] = [nets[k * 7 % nets.length], nets[(k * 7 + 1 + k % 3) % nets.length]]; return !m || ++k % 3 || c === d ? line : `${"EG"[k % 2]}${m[1]}0 ${m[2]} ${m[3]} ${c} ${d} ${k % 2 ? "1mS" : "2"}`; }).join("\n");
+    const doc = parse(text), { layout: l } = layout(doc, seed % 2 === 0);
+    assert.deepEqual(doc.diagnostics, [], text);
+    if (!l) continue;
+    if (doc.elements.some((e) => e.from)) beside++;
+    assert.ok(connectionsHold(doc, l), text);
+    assert.equal(clash(l), null, text);
+  }
+  assert.ok(beside > 100, String(beside));
+});

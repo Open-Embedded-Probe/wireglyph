@@ -1006,9 +1006,16 @@ function placeWith(doc: Doc, diagnostics: Diagnostic[], live: boolean, cuts: Cut
   // and between them and the parts there is room for the supplies of tied pins
   const brink = outers.length ? snap(clear) + STEP * (outers.length + 1) + snap(Math.max(0, ...beyond.map((p) => tieOf(p).far))) : 0;
   const all = blank(), ys: number[] = [], taken: Area[] = [];
+  // what begins with a source that goes by the row before it stands beside that, as in the books, where nothing else is at the ends of either
+  const isFree = (r: Row) => !r.right && !r.outer && !r.off && !r.of && !r.grid && !r.mate && !r.upper && !rows.some((o) => o.from?.row === r);
+  const isAside = (row: Row, k: number, l: Layout): boolean => {
+    const from = l.elements.toSorted((a, b) => a.x - b.x)[0]?.el.from, before = rows[k - 1];
+    return !!from && !!before && !row.left && isFree(row) && isFree(before) && from.nets.some((n) => ys[k - 1] === all.rails.get(n));
+  };
   let y = RAIL;
   rows.forEach((row, k) => {
-    const { layout: l } = placeRow(row, row.of && !row.right ? 0 : rightOf(k), row.right || wideAt(k) ? (outers.length ? brink : stretch) : row.outer ? downAt(row) : 0, row.of ? feetOf(row.of, all) : begins(row)), half = stagesOf(row.upper).find((u) => u.bridge?.left === u);
+    const { layout: alone } = placeRow(row, row.of && !row.right ? 0 : rightOf(k), row.right || wideAt(k) ? (outers.length ? brink : stretch) : row.outer ? downAt(row) : 0, row.of ? feetOf(row.of, all) : begins(row)), aside = isAside(row, k, alone);
+    const l = aside ? mirrored(mirrored(alone, 0), snap(extent(all).x2 + 40 - extent(alone).x1)) : alone, half = stagesOf(row.upper).find((u) => u.bridge?.left === u);
     if (row.mate && half) drawBetween(half, l); // both halves are there
     const areas = [...areasOf(l), ...l.offs.map((o) => ({ x1: o.x - 4, x2: o.x + 4, y1: o.y, y2: o.y + 1000 }))]; // down from it nothing is in the way
     for (const side of ["left", "right"] as const) {
@@ -1017,7 +1024,7 @@ function placeWith(doc: Doc, diagnostics: Diagnostic[], live: boolean, cuts: Cut
       const edge = l.terminals.find((t) => t.ref === `${p.part}.${p.name}`)!.x, out = side === "left" ? -1000 : 1000;
       areas.push({ x1: Math.min(edge, edge + out), x2: Math.max(edge, edge + out), y1: off - (ends("from") ? PAD + 4 : 30), y2: off + (ends("to") ? (p.kind === "open-drain" ? 124 : PAD + 4) : p.kind === "open-drain" ? 105 : 25) });
     }
-    if (k) {
+    if (k && !aside) {
       // as high as it can be without touching, but under the line of the row before it
       const top = Math.min(...areas.map((a) => a.y1));
       y = snap(y + RAIL - top + 22);
@@ -1627,7 +1634,7 @@ function collectorSides(doc: Doc, all: Element[], isSignal: (net: string) => boo
   return [...uppers.values()];
 }
 
-const isSource = (e: Element): boolean => e.kind === "V" || e.kind === "I" || e.kind === "PV";
+const isSource = (e: Element): boolean => e.kind === "V" || e.kind === "E" || e.kind === "H" || e.kind === "I" || e.kind === "PV";
 /** It has something at its side: the light of an LED or on a sensor, the button of a switch. */
 const isDeep = (e: Element): boolean => (e.kind === "SW" && !e.by) || e.kind === "LED" || e.kind === "LDR" || e.kind === "PT" || e.kind === "PD" || e.kind === "PV";
 type Area = { x1: number; y1: number; x2: number; y2: number };

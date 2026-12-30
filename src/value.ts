@@ -20,6 +20,7 @@ export function parseValue(text: string, unit: string): number | null {
 export function showOf(e: Valued, value: number): string {
   const { kind, ohms, amps, volts } = e, own = showTurn(e, value);
   if (kind === "VR") return `${showValue(ohms!, "Ω")} ${own}`;
+  if (e.from) return `${kind === "E" || kind === "CF" ? "×" : ""}${own} ${kind === "E" || kind === "CF" ? "" : "× "}${e.from.ref ? `I(${e.from.ref})` : `V(${e.from.nets.filter((n, k) => !k || n !== "GND").join(", ")})`}`;
   if (kind === "PV") return `${showValue(volts!, "V")} ${showValue(amps!, "A")}${value === 100 ? "" : ` (${own})`}`;
   if (kind === "J") return `Vp ${e.p ? "" : "-"}${own}${amps === null ? "" : ` (${showValue(amps, "A")})`}`;
   if (kind === "T") return own + (e.chip!.coil ? ` ${showValue(e.chip!.coil, "H")}` : "");
@@ -37,8 +38,8 @@ export function showOf(e: Valued, value: number): string {
   }
   return e.form === "tvs" ? `Vbr ${own}` : (({ M: "Vth ", LED: "Vf ", D: "Vz ", PC: "CTR ", TH: "Igt ", REF: "Vref " } as Record<string, string>)[kind] ?? "") + own + (ohms === null ? "" : ` ${showValue(ohms, "Ω")}`) + (amps === null ? "" : ` (${showValue(amps, "A")})`) + (volts === null ? "" : ` (${showValue(volts, "V")})`);
 }
-export const UNIT: Record<string, string | undefined> = { R: "Ω", C: "F", L: "H", LED: "V", D: "V", Q: "", M: "V", LOAD: "A", VR: "%", REG: "V", PC: "%", V: "V", I: "A", NTC: "°C", LDR: "lx", F: "A", J: "V", T: "", MOT: "A", X: "Hz", TH: "A", REF: "V", PT: "lx", PD: "lx", OP: "", FB: "Ω", TS: "°C", CMC: "H", PV: "%" };
-type Valued = Pick<Element, "kind" | "form" | "value" | "ohms" | "amps" | "volts" | "wave" | "turn" | "beta" | "p" | "chip">;
+export const UNIT: Record<string, string | undefined> = { R: "Ω", C: "F", L: "H", LED: "V", D: "V", Q: "", M: "V", LOAD: "A", VR: "%", REG: "V", PC: "%", V: "V", I: "A", NTC: "°C", LDR: "lx", F: "A", J: "V", T: "", MOT: "A", X: "Hz", TH: "A", REF: "V", PT: "lx", PD: "lx", OP: "", FB: "Ω", TS: "°C", CMC: "H", PV: "%", E: "", G: "S", H: "Ω", CF: "" };
+type Valued = Pick<Element, "kind" | "form" | "value" | "ohms" | "amps" | "volts" | "wave" | "turn" | "beta" | "p" | "chip" | "from">;
 /** What stands beside the name of a part: what it is, its supply, and how warm it is. */
 /** What the value on the line of a part is in, where it measures something. */
 export const unitOfPart = (p: { lit?: true; far?: true; tilt?: true } | undefined): "lx" | "cm" | "°" | "°C" => (p?.lit ? "lx" : p?.far ? "cm" : p?.tilt ? "°" : "°C");

@@ -6,7 +6,7 @@ import { LIT, LUX, parseValue, UNIT, IDEALS, REGULATORS, regulatorOf, SENSORS, a
 import { langOf, LANGS, placesIn, WORDS, type Key, type Lang, type Words as Fixed } from "./words.ts";
 
 /** LOAD: something that takes a current, whatever is in it. OP, GATE, REG and PC are chips: OP an op-amp, a comparator or an amplifier of so many times, GATE a logic gate, REG a regulator, PC an optocoupler. V a source of voltage and I one of current, NTC a thermistor, LDR a resistor that goes by the light on it, F a fuse, J a JFET. T, a transformer, is drawn as a chip too. FF a D flip-flop and TMR a 555 timer are chips as well. FB a ferrite bead, PT a phototransistor and PD a photodiode, whose current goes by the light on them. TH a thyristor or a triac, REF what holds the voltage of its middle end by the current it takes, such as a TL431: both are drawn as transistors are. */
-export type Kind = "R" | "C" | "L" | "D" | "LED" | "SW" | "Q" | "M" | "LOAD" | "VR" | "OP" | "GATE" | "REG" | "PC" | "V" | "I" | "NTC" | "LDR" | "F" | "J" | "T" | "MOT" | "X" | "TH" | "REF" | "PT" | "PD" | "FF" | "TMR" | "FB" | "TS" | "ID" | "CMC" | "PV";
+export type Kind = "R" | "C" | "L" | "D" | "LED" | "SW" | "Q" | "M" | "LOAD" | "VR" | "OP" | "GATE" | "REG" | "PC" | "V" | "I" | "NTC" | "LDR" | "F" | "J" | "T" | "MOT" | "X" | "TH" | "REF" | "PT" | "PD" | "FF" | "TMR" | "FB" | "TS" | "ID" | "CMC" | "PV" | "E" | "G" | "H" | "CF";
 /** What a chip is beside its nets. Those are, of an op-amp or a comparator: output, + input, - input; of a gate: output, inputs; of a regulator: output, input, ground; of an optocoupler: anode, cathode, collector, emitter; of a flip-flop: output, data, clock, and the output the other way up; of a timer: output, trigger, threshold, and what discharges; of a transformer: the ends of one coil, then those of the other, the first of each going the same way.
  *  `form`: what its name begins with, such as NAND. `high`, `low`: what its output goes between, its supply where that is null. `top`: the most its output comes to, where that is less. `drop`: by how much the input of a regulator has to be over its output. `coil`: the inductance of the first coil of a transformer. */
 export type Chip = { form: string; high: number | null; low: number; top: number | null; drop: number; openDrain: boolean; schmitt: boolean; coil?: number; /** Of an amplifier: which IC it is, and up to what frequency it follows. */ name?: string; band?: number };
@@ -27,10 +27,12 @@ export type Part = { volts: number | null; max: PinLimits; /** The IC it is, suc
 /** What a source gives as time goes on: a sine wave `top` over and under its `middle`, or one of another shape. `duty`: for what share of the time a square one is at its top. */
 export type Wave = { middle: number; top: number; hz: number; shape?: "square" | "triangle"; duty?: number };
 /** `form`: a kind of its kind, which looks different or behaves so: a Schottky diode, a capacitor with a + end, a battery. `turn`: "Hz" where a slider changes how often a wave goes round, not how high, "%" where it changes the `duty` of a square one, "s" where it changes when a pin goes on. `by`: the coil that moves this contact and from what current on, or the net that does, as in an analog switch, and from what voltage on. `start`: about how long a motor takes to come up to speed. `beta`: how steeply a thermistor goes with the temperature, in K. */
-export type Element = { ref: string; kind: Kind; nets: [string, string, ...string[]]; value: number | null; ohms: number | null; amps: number | null; volts: number | null; max: Limits; assumed: boolean; p: boolean; form?: "schottky" | "polar" | "battery" | "spdt" | "relay" | "lamp" | "buzzer" | "speaker" | "scr" | "triac" | "tvs" | "igbt"; start?: number; by?: { of: string; at: number; unit: "A" | "V" }; wave?: Wave; turn?: "Hz" | "%" | "s" | "°C" | "lx" | "cm" | "°"; beta?: number; chip?: Chip; /** Set by the layout alone. */ block?: Block; note: string; line: number };
+export type Element = { ref: string; kind: Kind; nets: [string, string, ...string[]]; value: number | null; ohms: number | null; amps: number | null; volts: number | null; max: Limits; assumed: boolean; p: boolean; form?: "schottky" | "polar" | "battery" | "spdt" | "relay" | "lamp" | "buzzer" | "speaker" | "scr" | "triac" | "tvs" | "igbt"; start?: number; /** Of a source that goes by another voltage or current: the two nets that is between, and the resistor it goes through where it is a current. */ from?: { nets: [string, string]; ref?: string }; by?: { of: string; at: number; unit: "A" | "V" }; wave?: Wave; turn?: "Hz" | "%" | "s" | "°C" | "lx" | "cm" | "°"; beta?: number; chip?: Chip; /** Set by the layout alone. */ block?: Block; note: string; line: number };
 /** One whose channel carries a current either way, so that it may lie between two lines. */
 export const isChannel = (e: Element): boolean => e.kind === "J" || (e.kind === "M" && e.form !== "igbt");
 export const isTransistor = (e: Element): boolean => e.kind === "Q" || e.kind === "M" || e.kind === "J" || e.kind === "TH" || (e.kind === "REF" && e.nets.length > 2);
+/** A source that goes by a voltage or a current elsewhere: one of voltage (E, H) or of current (G, CF). */
+export const isSteered = (e: Element): boolean => e.from !== undefined;
 /** What is drawn at the foot of the circuit: ground, or a supply under it. */
 export const isLow = (doc: Doc, net: string): boolean => net === GND || (doc.power.get(net) ?? 0) < 0;
 /** It is drawn as a box with a word in it. */
@@ -45,7 +47,7 @@ export type Hint = { target: string; label: boolean; side?: "left" | "right"; sh
 /** When something is on: a switch closed, an open drain pulling, an output or a port High. */
 export type Drive = { target: string; on: [number, number][]; bounce: boolean; line: number; /** Where it is one time over and over: how often. */ every?: { period: number; times: number } };
 export type Measure = { what: "rise" | "low" | "high" | "swing" | "falls" | "settle" | "current"; of: string; from?: string; /** The time it is looked at in. */ within?: { from: number; to: number }; limit?: { kind: "max" | "min" | "is"; value: number }; caption: string; line: number };
-export type Show = { /** `late`: it changes when a pin goes on, and not for how long. */ sliders: { refs: string[]; from: number; to: number; late?: true; line: number }[]; toggles: { ref: string; line: number }[]; waves: { name: string; /** Those with the same number share a frame. */ together?: number; line: number }[]; zooms: { name: string; from: number; to: number; line: number }[]; measures: Measure[]; notes: string[]; /** How a small wave of each frequency gets from a source to some nets. */ response: { of: string; nets: string[]; from: number; to: number; line: number } | null; /** The time a page opens at and a still picture shows, and the zoom. */ at: { t: number; name?: string; zoom?: number; line: number } | null };
+export type Show = { /** `late`: it changes when a pin goes on, and not for how long. */ sliders: { refs: string[]; from: number; to: number; late?: true; line: number }[]; toggles: { ref: string; line: number }[]; waves: { name: string; /** Those with the same number share a frame. */ together?: number; line: number }[]; zooms: { name: string; from: number; to: number; line: number }[]; measures: Measure[]; notes: string[]; /** How a small wave of each frequency gets from a source to some nets. */ response: { of: string; nets: string[]; from: number; to: number; line: number } | null; /** One voltage or current over another, for a part of the time. */ xy: { x: string; y: string; from: number; to: number; line: number } | null; /** The time a page opens at and a still picture shows, and the zoom. */ at: { t: number; name?: string; zoom?: number; line: number } | null };
 export type Diagnostic = { line: number; severity: "error" | "warning"; message: string };
 export type Doc = {
   title: string;
@@ -77,7 +79,7 @@ export type Doc = {
 };
 
 export const GND = "GND";
-const PREFIX = { LOAD: "LOAD", LAMP: "LOAD", BZ: "LOAD", MOT: "MOT", SCR: "TH", TRIAC: "TH", REF: "REF", SPK: "R", X: "X", LED: "LED", SW: "SW", SPDT: "VR", VR: "VR", R: "R", C: "C", L: "L", D: "D", Q: "Q", M: "M", IGBT: "M", OP: "OP", CMP: "OP", AMP: "OP", NOT: "GATE", BUF: "GATE", AND: "GATE", OR: "GATE", NAND: "GATE", NOR: "GATE", XOR: "GATE", XNOR: "GATE", REG: "REG", PV: "PV", TS: "TS", ID: "ID", PC: "PC", DFF: "FF", TMR: "TMR", V: "V", BAT: "V", I: "I", NTC: "NTC", LDR: "LDR", PT: "PT", PD: "PD", TVS: "D", FB: "FB", F: "F", J: "J", T: "T", CMC: "CMC" } as const satisfies Record<string, Kind>;
+const PREFIX = { LOAD: "LOAD", LAMP: "LOAD", BZ: "LOAD", MOT: "MOT", SCR: "TH", TRIAC: "TH", REF: "REF", SPK: "R", X: "X", LED: "LED", SW: "SW", SPDT: "VR", VR: "VR", R: "R", C: "C", L: "L", D: "D", Q: "Q", M: "M", IGBT: "M", OP: "OP", CMP: "OP", AMP: "OP", NOT: "GATE", BUF: "GATE", AND: "GATE", OR: "GATE", NAND: "GATE", NOR: "GATE", XOR: "GATE", XNOR: "GATE", REG: "REG", PV: "PV", TS: "TS", ID: "ID", PC: "PC", DFF: "FF", TMR: "TMR", V: "V", BAT: "V", I: "I", NTC: "NTC", LDR: "LDR", PT: "PT", PD: "PD", TVS: "D", FB: "FB", F: "F", J: "J", T: "T", CMC: "CMC", E: "E", G: "G", H: "H" } as const satisfies Record<string, Kind>;
 const LOOKS = { LAMP: "lamp", BZ: "buzzer", SPK: "speaker", SCR: "scr", TRIAC: "triac", TVS: "tvs", IGBT: "igbt" } as const;
 const PINS: PinKind[] = ["open-drain", "output", "input", "analog", "power"];
 /** What an IGBT has across it before it carries anything, in V. */
@@ -137,7 +139,7 @@ export const endOf = (doc: Doc): number => doc.time ?? Math.max(...doc.elements.
 type Words = { line: number; fixed: Partial<Fixed>; at: Map<string, number>; title?: string; names: Map<string, { text: string; line: number }>; zoom: string[]; note: string[]; measure: string[]; frame: string[] };
 /** Reads the text, with the author's words in the language asked for where they are written in it. A line that cannot be read is told in `diagnostics`; the others still count. */
 export function parse(source: string, lang?: Lang): Doc {
-  const doc: Doc = { title: "", power: new Map(), elements: [], pins: [], parts: new Map(), ports: new Map(), frames: [], hints: [], drives: [], frees: [], sends: [], time: null, show: { sliders: [], toggles: [], waves: [], zooms: [], measures: [], notes: [], response: null, at: null }, style: {}, lang: "en", langs: [], words: {}, wordLines: new Map(), diagnostics: [] };
+  const doc: Doc = { title: "", power: new Map(), elements: [], pins: [], parts: new Map(), ports: new Map(), frames: [], hints: [], drives: [], frees: [], sends: [], time: null, show: { sliders: [], toggles: [], waves: [], zooms: [], measures: [], notes: [], response: null, xy: null, at: null }, style: {}, lang: "en", langs: [], words: {}, wordLines: new Map(), diagnostics: [] };
   const names = new Map<string, number>();
   let section = "", words: Words | null = null;
   const texts = new Map<Lang, Words>();
@@ -256,7 +258,8 @@ export function parse(source: string, lang?: Lang): Doc {
       }
       doc.pins.push({ part: m[1]!, name: m[2]!, net: on, kind: w[3] as PinKind, ohms, volts, ...(bits && { bits }), note: notes[0] ?? "", line });
     } else {
-      const form = /^([A-Z]+)\d/.exec(head)?.[1] ?? "", kind: Kind | undefined = Object.hasOwn(PREFIX, form) ? PREFIX[form as keyof typeof PREFIX] : undefined;
+      const form = /^([A-Z]+)\d/.exec(head)?.[1] ?? "", named: Kind | undefined = Object.hasOwn(PREFIX, form) ? PREFIX[form as keyof typeof PREFIX] : undefined;
+      const kind = named === "F" && /^[A-Z]+\d/.test(w[3] ?? "") ? "CF" : named; // with the name of a resistor it is a source, as in SPICE, and no fuse
       if (!kind) return error(`${head || "this"} is no part: names begin with ${Object.keys(PREFIX).join(", ")} and a number, or the line with title, power, part, pin or port`);
       if (names.has(head)) return error(`${head} is already on line ${names.get(head)}`);
       if (kind === "OP" || kind === "GATE" || kind === "REG" || kind === "PC" || kind === "T" || kind === "CMC" || kind === "FF" || kind === "TMR" || kind === "TS" || kind === "ID") {
@@ -275,6 +278,16 @@ export function parse(source: string, lang?: Lang): Doc {
         const [, of, much] = own.splice(at, 3), unit = /[AV]$/.exec(much ?? "")?.[0] as "A" | "V" | undefined, most = unit ? parseValue(much!, unit) : null;
         if (!of || !unit || !most) return error(`by is followed by what moves ${head} and from what on: a coil and its current, such as by L1 50mA, or a net and its voltage, such as by SEL 1.5V`);
         by = { of: of === "0" ? GND : of, at: most, unit };
+      }
+      let from: Element["from"];
+      if (kind === "E" || kind === "G") {
+        const [c, d] = own.splice(0, 2).map(net);
+        if (!c || !d || c === d || own.length !== 1) return error(`${head} needs the two nets it goes by, and how many times their voltage it gives, such as ${head} ${a} ${b} IN GND ${kind === "E" ? "10" : "40mS"}`);
+        from = { nets: [c, d] };
+      } else if (kind === "H" || kind === "CF") {
+        const ref = own.shift();
+        if (!ref || own.length !== 1) return error(`${head} needs the resistor whose current it goes by, and how many times that it gives, such as ${head} ${a} ${b} R1 ${kind === "H" ? "1k" : "100"}`);
+        from = { nets: [a, b], ref };
       }
       const rest = own, assumed = rest.includes("assumed"), type = { Q: "pnp", M: "pmos", J: "pjf", D: "schottky", C: "polar" }[kind as string], is = rest.includes(type ?? " "), p = is && count === 3;
       const cut = rest.indexOf("max"), said = (t: string) => ("AVW".includes(t.at(-1)!) && /^[\d.]/.test(t)), top = cut < 0 ? 0 : rest.slice(cut + 1).findIndex((t) => !said(t)), end = cut < 0 ? 0 : top < 0 ? rest.length : cut + 1 + top;
@@ -388,7 +401,7 @@ export function parse(source: string, lang?: Lang): Doc {
       }
       if (form === "TVS" && (value === null || is)) return error(`${head} needs the voltage it holds back, either way, such as 6V`);
       names.set(head, line);
-      doc.elements.push({ ref: head, kind, nets, value, ohms, amps, volts, max, assumed, p, ...(is && !p && !isGated(kind) && { form: type as "schottky" }), ...(form === "BAT" && { form: "battery" as const }), ...(form === "SPDT" && { form: "spdt" as const }), ...(by && { by }), ...(start && { start }), ...(Object.hasOwn(LOOKS, form) && { form: LOOKS[form as keyof typeof LOOKS] }), ...(wave && { wave }), ...(beta && { beta }), note: notes[0] ?? "", line });
+      doc.elements.push({ ref: head, kind, nets, value, ohms, amps, volts, max, assumed, p, ...(is && !p && !isGated(kind) && { form: type as "schottky" }), ...(form === "BAT" && { form: "battery" as const }), ...(form === "SPDT" && { form: "spdt" as const }), ...(by && { by }), ...(from && { from }), ...(start && { start }), ...(Object.hasOwn(LOOKS, form) && { form: LOOKS[form as keyof typeof LOOKS] }), ...(wave && { wave }), ...(beta && { beta }), note: notes[0] ?? "", line });
     }
   });
 
@@ -530,6 +543,14 @@ export function parse(source: string, lang?: Lang): Doc {
     const coil = doc.elements.find((c) => c.ref === of);
     if (coil?.kind === "L") coil.form = "relay"; else doc.diagnostics.push({ line: e.line, severity: "error", message: `${of} is no coil: ${e.ref} is moved by one, such as L1` });
   }
+  const there = new Set([GND, ...doc.elements.flatMap((c) => c.nets), ...doc.pins.map((p) => p.net), ...doc.power.keys(), ...doc.ports.keys()]);
+  for (const e of doc.elements) if (e.from) {
+    const { ref } = e.from, wrong = (message: string) => { doc.diagnostics.push({ line: e.line, severity: "error", message }); };
+    if (ref) {
+      const r = doc.elements.find((c) => c.ref === ref);
+      if (r?.kind === "R") e.from.nets = [r.nets[0], r.nets[1]]; else wrong(`${ref} is no resistor: ${e.ref} goes by the current through one, such as R1`);
+    } else for (const n of e.from.nets) if (!there.has(n)) wrong(`there is no net ${n}: ${e.ref} goes by its voltage`);
+  }
   doc.frames.forEach((f, k) => {
     const no = f.refs.find((r) => !doc.elements.some((e) => e.ref === r)), twice = f.refs.find((r, i) => f.refs.indexOf(r) < i || doc.frames.slice(0, k).some((g) => g.refs.includes(r)));
     if (no !== undefined || twice !== undefined) doc.diagnostics.push({ line: f.line, severity: "error", message: no !== undefined ? `there is no ${no} for a frame to be round` : `${twice} is in a frame already` });
@@ -648,6 +669,10 @@ function readShow(doc: Doc, line: number, w: string[], notes: string[], say: Say
     const r = range(w.at(-1)!, "Hz");
     if (r && r[0] > 0) { show.response = { of: w[1]!, nets: w.slice(2, -1), from: r[0], to: r[1], line }; return; }
   }
+  if (w[0] === "xy" && (w.length === 3 || w.length === 4)) {
+    const r = w[3] === undefined ? [0, Infinity] as const : range(w[3], "s");
+    if (r) { show.xy = { x: w[1]!, y: w[2]!, from: r[0], to: r[1], line }; return; }
+  }
   if (w[0] === "toggle" && w.length === 2) { show.toggles.push({ ref: w[1]!, line }); return; }
   if (w[0] === "measure") {
     const what = w[1] as Measure["what"], unit = { rise: "s", settle: "s", low: "V", high: "V", swing: "V", current: "A", falls: "" }[what];
@@ -658,7 +683,7 @@ function readShow(doc: Doc, line: number, w: string[], notes: string[], say: Say
       return;
     }
   }
-  say("warning", 'a line here is slider NAME ... FROM..TO, toggle NAME, wave NAME ... [together], response SOURCE NET ... FROM..TO, zoom FROM..TO "NAME", at TIME ["ZOOM"], note "TEXT", or measure rise|low|high|falls|current NAME, swing NET [FROM..TO], settle NAME PART.PIN, with max, min or is VALUE: passed over');
+  say("warning", 'a line here is slider NAME ... FROM..TO, toggle NAME, wave NAME ... [together], response SOURCE NET ... FROM..TO, xy X Y [FROM..TO], zoom FROM..TO "NAME", at TIME ["ZOOM"], note "TEXT", or measure rise|low|high|falls|current NAME, swing NET [FROM..TO], settle NAME PART.PIN, with max, min or is VALUE: passed over');
 }
 /** What a slider changes: an element, or for what share of the time a pin is on, or when it goes on. */
 /** The resistor to ground that a part goes by for what it asks a charger for. */
@@ -793,7 +818,12 @@ function checkMoving(doc: Doc): void {
   // only what is measured in the same goes in one frame
   const inVolts = (name: string) => nets.has(name) || (!!pin(name) && pin(name)!.kind !== "output");
   doc.show.waves = keep(doc.show.waves, (v) => (v.together === undefined || (!(pin(v.name) && pin(v.name)!.kind !== "output") && inVolts(v.name) === inVolts(doc.show.waves.find((w) => w.together === v.together)!.name)) ? null : `${v.name} cannot be drawn together with ${doc.show.waves.find((w) => w.together === v.together)!.name}: voltages go with voltages, currents with currents`));
-  const { response } = doc.show;
+  const { response, xy } = doc.show;
+  if (xy) doc.show.xy = keep([xy], (r) => {
+    if (isSteady(doc)) return "nothing moves here, so there is nothing to draw over another";
+    const no = [r.x, r.y].find((n) => (!nets.has(n) && !isRef(n)) || isSwung(doc, n) || doc.elements.some((e) => e.ref === n && e.kind === "X"));
+    return no !== undefined ? `${no} is no net and no element whose voltage or current is worked out` : r.from >= endOf(doc) ? "this time is after the end" : null;
+  })[0] ?? null;
   if (response) doc.show.response = keep([response], (r) => {
     const wave = doc.elements.find((e) => e.ref === r.of && e.kind === "V")?.wave;
     if (!wave || wave.shape) return `${r.of} is no sine wave, as in V1 IN GND ±1V 1kHz: there is nothing whose frequency could change`;

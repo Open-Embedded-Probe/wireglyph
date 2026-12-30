@@ -52,6 +52,7 @@ export const TAGS: Record<string, Words & { of?: string }> = {
   inside: { ja: "IC の中身", en: "Inside an IC" },
   rule: { ja: "回路の決まり", en: "Rules of circuits" },
   response: { ja: "周波数の図", en: "Graph over frequency" },
+  xy: { ja: "X-Y の図", en: "X-Y graph" },
 };
 
 /** One line for each example: its name, how hard it is, and the tags that its elements do not tell. */
@@ -178,13 +179,18 @@ rectifier-precise 4
 peak-hold 3 memory
 sample-hold 3 memory adc
 hysteresis 3
+hysteresis-loop 3
 window 3
+op-amp-model 5 amplify inside
 adc-flash 3 adc inside
 adc-slope 4 adc time
 adc-sigma 5 adc inside` },
   { id: "transistor", title: { ja: "トランジスターと MOSFET の基本", en: "Basics of transistors and MOSFETs" }, examples: `
 amp-emitter 4 amplify
+small-signal 4 amplify
+follower-model 4 amplify
 cascode 5 amplify
+curve-tracer 2
 curves 3
 curves-mos 3
 emitter-follower 2
@@ -206,6 +212,7 @@ trigger-two 4 inside
 one-shot 4 time` },
   { id: "wave", title: { ja: "フィルターと波", en: "Filters and waves" }, examples: `
 filter 2 filter
+lissajous 3 filter
 filter-op 3 filter
 filter-high 3 filter
 filter-band 4 filter
@@ -341,7 +348,7 @@ export function entries(): Map<string, Entry> {
   return (all ??= new Map(GROUPS.flatMap((g) => g.examples.trim().split("\n").map((line): [string, Entry] => {
     const [name, level, ...given] = line.split(" ") as [string, string, ...string[]], source = readFileSync(`examples/${name}.glyph`, "utf8"), [ja, en] = [parse(source, "ja"), parse(source, "en")];
     const kinds = new Set(ja.elements.flatMap((e) => [e.kind as string, e.form ?? ""]));
-    const has = (tag: string) => given.includes(tag) || (tag === "response" && ja.show.response !== null) || (TAGS[tag]!.of?.split(" ").some((k) => kinds.has(k)) ?? false);
+    const has = (tag: string) => given.includes(tag) || (tag === "response" && ja.show.response !== null) || (tag === "xy" && ja.show.xy !== null) || (TAGS[tag]!.of?.split(" ").some((k) => kinds.has(k)) ?? false);
     for (const t of given) if (!TAGS[t]) throw new Error(`${name}: no tag is called ${t}`);
     return [name, { name, group: g.id, level: Number(level), tags: Object.keys(TAGS).filter(has), titles: { ja: ja.title, en: en.title } }];
   }))));

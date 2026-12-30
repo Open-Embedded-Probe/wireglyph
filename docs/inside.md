@@ -27,6 +27,7 @@ text ─ parse ─→ Doc ─ layout ─→ Layout ─ render ─→ SVG (the ci
 | [src/sim.ts](../src/sim.ts) | Works out the voltages and currents |
 | [src/logic.ts](../src/logic.ts) | What goes on inside the logic ICs and drivers, and how a current monitor reads |
 | [src/response.ts](../src/response.ts) | Works out for each frequency how small waves get through, and makes that the graph of `response` |
+| [src/xy.ts](../src/xy.ts) | Draws one voltage or current over another, for `xy` |
 | [src/measure.ts](../src/measure.ts) | Takes from those the values of `measure`, what the inputs read, and where a maximum rating is exceeded |
 | [src/moving.ts](../src/moving.ts) | Draws the waves, and what lies over the circuit at a moment: currents, values, on and off |
 | [src/page.ts](../src/page.ts), [src/player.ts](../src/player.ts) | The page in one file, and the program that runs in it |
@@ -89,6 +90,7 @@ Coordinates are multiples of 10 px. With `live`, room is kept for the values and
 - For a transformer, the current in its second coil is an unknown too (`REF/turns`), and the ratio of the two voltages is an equation. A coil of the given inductance lies beside the first one. The steps are as fine as the side with the lower voltage needs. A common-mode choke is worked out as a transformer of 1:1, with a coil in each of the two lines.
 - A motor is solved as one branch: the coil of its winding, the resistance of the winding, and a capacitor with a resistor beside it that stand for its turning (`back`). That capacitor comes to several mF. Between nets of its own, what leaks would be lost beside it in the sums as soon as a transistor lets the motor go.
 - For the graph of `response` the equations are made straight lines at the state the circuit begins from. Capacitors and coils become complex resistances that go with the frequency, and all is solved once for each frequency (`respond` in [response.ts](../src/response.ts)). The straight lines are those of the last step of Newton's method, so no part has to be described twice.
+- A source that goes by a voltage or a current elsewhere (`E1`, `G1`, `H1`, `F1`) only adds a factor of that voltage to the equations. One that goes by the current of a resistor goes by the voltage across that / its resistance. A voltage source has a very small resistance, as the others have.
 - A circuit without `@drive` is solved only once. If it has a slider, its range is solved point by point for the curve (`sweep`).
 
 The numbers the models use are together in `MODEL`. If you change them, change “What the calculation assumes” in the README too. The assumptions at the foot of a page (`assumedOf`) come from the same numbers.

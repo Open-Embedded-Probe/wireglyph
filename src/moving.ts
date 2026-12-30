@@ -10,7 +10,7 @@ import { bytesOf, tellsBytes } from "./decode.ts";
 import { aboutPart, isEven, LIT, LUX, power, scaleOf, IDEALS, regulatorOf, SENSORS, showOf, showTurn, showValue } from "./value.ts";
 import { wordsOf } from "./words.ts";
 
-const minmax = (v: number[]): [number, number] => { let a = Infinity, b = -Infinity; for (const x of v) { if (x < a) a = x; if (x > b) b = x; } return [a, b]; };
+export const minmax = (v: number[]): [number, number] => { let a = Infinity, b = -Infinity; for (const x of v) { if (x < a) a = x; if (x > b) b = x; } return [a, b]; };
 export type Unit = { by: number; name: string };
 export const timeUnitOf = (end: number): Unit => (end < 2e-6 ? { by: 1e9, name: "ns" } : end < 2e-3 ? { by: 1e6, name: "µs" } : end < 2 ? { by: 1e3, name: "ms" } : { by: 1, name: "s" });
 /** With so many digits after the point; two that differ only by how they were worked out come to the same. */

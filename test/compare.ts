@@ -128,6 +128,8 @@ function netlist(doc: Guarded, values: Map<string, number>, out: Set<string>, ge
       }
       case "FB": lines.push(`L${k} ${a} ${q} ${(Math.SQRT2 * v!) / (2 * Math.PI * 100e6)}`, `R${k} ${a} ${q} ${Math.SQRT2 * v!}`); break;
       case "PT": lines.push(`B${k} ${a} ${q} I=${litAmps(e, v!)}*(1-exp(min((v(${q})-v(${a}))/${MODEL.litVolts},30)))`); break;
+      case "E": case "G": lines.push(e.kind === "E" ? `E${k} ${a} b${k} ${e.from!.nets.map(N).join(" ")} ${v}` : `G${k} ${a} ${q} ${e.from!.nets.map(N).join(" ")} ${v}`, ...(e.kind === "E" ? [`R${k} b${k} ${q} ${MODEL.sourceOhms}`] : [])); break;
+      case "H": case "CF": { const r = doc.elements.find((c) => c.ref === e.from!.ref)!, g = v! / (values.get(r.ref) ?? r.value!), [c, d] = e.from!.nets.map(N); lines.push(e.kind === "H" ? `E${k} ${a} b${k} ${c} ${d} ${g}` : `G${k} ${a} ${q} ${c} ${d} ${g}`, ...(e.kind === "H" ? [`R${k} b${k} ${q} ${MODEL.sourceOhms}`] : [])); break; }
       case "PV": lines.push(`D${k} ${a} ${q} DM${k}`, `I${k} ${q} ${a} ${(e.amps! * v!) / 100}`); models.push(`.model DM${k} D(IS=${e.amps! / (Math.exp(MODEL.sunShare) - 1)} N=${e.volts! / MODEL.sunShare / VT} RS=0)`); break;
       case "PD": lines.push(`D${k} ${a} ${q} DP`, `I${k} ${q} ${a} ${litAmps(e, v!)}`); models.push(`.model DP D(IS=${MODEL.litLeak} N=1 RS=0)`); break;
       case "D": if (e.form === "tvs") { lines.push(`B${k} ${a} ${q} I=${MODEL.zenerAmps}*(exp(min((v(${a})-v(${q})-${v})/0.1,30))-exp(min((v(${q})-v(${a})-${v})/0.1,30)))`); break; }

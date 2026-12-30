@@ -119,6 +119,9 @@ pin MCU.IN  BTN  input
 | `LDR1 A B 10k 100lx` | 光センサー（CdS セル）。10 lx での抵抗と、今の明るさ。明るさを書かないと 10 lx |
 | `PT1 C E 30uA 300lx` | フォトトランジスター。コレクター、エミッターの順。値は 100 lx で流れる電流と、今の明るさ。明るさを書かないと 100 lx |
 | `PV1 A B 6V 100mA 50%` | 太陽電池。＋の側が先。値は、何もつながない時の電圧、短絡した時の電流、直射日光に対する明るさ（書かなければ 100 %） |
+| `E1 A B C D 10` | よその電圧で決まる電圧源（制御電源）。A と B の間に、C と D の間の電圧の 10 倍を出す。並びは SPICE と同じ |
+| `G1 A B C D 40mS` | よその電圧で決まる電流源。C と D の間の 1 V につき 40 mA を、A から B へ流す |
+| `H1 A B R1 1k`, `F1 A B R1 100` | 抵抗 R1 を通る電流で決まる電圧源と電流源。H1 は 1 mA につき 1 V を出し、F1 は 100 倍の電流を流す。抵抗の電流は、R1 の 1 つ目の線から 2 つ目の線への向き。`F1` は、抵抗の名前がなければヒューズ |
 | `PD1 A K 1uA 300lx` | フォトダイオード。アノード、カソードの順。値は同じで、電流は矢印と逆向きに流れます |
 | `F1 A B 500mA` | ヒューズと、その定格の電流 |
 | `pin MCU.IN NET input` | 部品の端子 |
@@ -792,6 +795,7 @@ R6  LOAD GND  10
 | `wave BTN R1 MCU.SDA` | 波形。線は GND から見た電圧、部品は電流、`input` と `open-drain` の端子は読んだ High と Low、`output` の端子は電流。ないときは全部の線。端子を書かないと、入力の読みは全部出ます |
 | `wave SWING OUT together` | 2 つから 4 つの波を、1 つの枠に重ねます。電圧どうしか、電流どうしに限ります |
 | `response V1 OUT 10Hz..1MHz` | 周波数の図。正弦波の `V1` に対して `OUT` が何倍になり、どれだけ遅れる（進む）かを、書いた範囲で出します。線はいくつでも並べられます。小さな波での値です |
+| `xy SWING OUT 2m..4m` | X-Y グラフ。1 つ目を横、2 つ目を縦にして描きます。線の名前なら電圧、部品の名前なら電流です。書いた時間の分だけを描き、書かなければ全体です。ヒステリシスの輪、素子の特性、位相のずれを見るのに使います |
 | `zoom 4m..8m "押した所"` | 大きく見られる所。全体の波形の上に、色と名前で出ます |
 | `at 26m "離した所"` | 最初に見せる時刻。`zoom` の名前を付けると、`--still` の図はその所を大きく見せます |
 | `note "説明"` | 説明の文 |
@@ -1111,7 +1115,9 @@ R6  LOAD GND  10
 | いちばん高い所を覚えておく | ★★★☆☆ | [peak-hold.glyph](examples/peak-hold.glyph) | [SVG](examples/peak-hold.svg) |
 | 動く電圧を、読む間だけ止めておく | ★★★☆☆ | [sample-hold.glyph](examples/sample-hold.glyph) | [SVG](examples/sample-hold.svg) |
 | 境目でのばたつきを止める | ★★★☆☆ | [hysteresis.glyph](examples/hysteresis.glyph) | [SVG](examples/hysteresis.svg) |
+| ヒステリシスを、入力と出力の輪で見る | ★★★☆☆ | [hysteresis-loop.glyph](examples/hysteresis-loop.glyph) | [SVG](examples/hysteresis-loop.svg) |
 | 決めた範囲に入っているかを知る | ★★★☆☆ | [window.glyph](examples/window.glyph) | [SVG](examples/window.svg) |
+| オペアンプの中身を、3 段の回路で考える | ★★★★★ | [op-amp-model.glyph](examples/op-amp-model.glyph) | [SVG](examples/op-amp-model.svg) |
 | 比較器を並べて、一度に電圧を数にする | ★★★☆☆ | [adc-flash.glyph](examples/adc-flash.glyph) | [SVG](examples/adc-flash.svg) |
 | 上がっていく電圧と比べて、時間で電圧を測る | ★★★★☆ | [adc-slope.glyph](examples/adc-slope.glyph) | [SVG](examples/adc-slope.svg) |
 | High の割合で電圧を表す：デルタシグマ変換 | ★★★★★ | [adc-sigma.glyph](examples/adc-sigma.glyph) | [SVG](examples/adc-sigma.svg) |
@@ -1121,7 +1127,10 @@ R6  LOAD GND  10
 | 回路 | 難しさ | テキスト | 図 |
 |---|---|---|---|
 | エミッター接地：トランジスター 1 つで電圧を増幅する | ★★★★☆ | [amp-emitter.glyph](examples/amp-emitter.glyph) | [SVG](examples/amp-emitter.svg) |
+| 小信号等価回路：トランジスターを、揺れだけの回路に置き換える | ★★★★☆ | [small-signal.glyph](examples/small-signal.glyph) | [SVG](examples/small-signal.svg) |
+| エミッターフォロワーが、軽く見えるわけ | ★★★★☆ | [follower-model.glyph](examples/follower-model.glyph) | [SVG](examples/follower-model.svg) |
 | カスコード：速い信号まで増幅する | ★★★★★ | [cascode.glyph](examples/cascode.glyph) | [SVG](examples/cascode.svg) |
+| ダイオードの特性を、オシロスコープで描く | ★★☆☆☆ | [curve-tracer.glyph](examples/curve-tracer.glyph) | [SVG](examples/curve-tracer.svg) |
 | トランジスターの特性：電圧を変えても電流はほぼ同じ | ★★★☆☆ | [curves.glyph](examples/curves.glyph) | [SVG](examples/curves.svg) |
 | MOSFET の特性：抵抗のように働く所と、電流が決まる所 | ★★★☆☆ | [curves-mos.glyph](examples/curves-mos.glyph) | [SVG](examples/curves-mos.svg) |
 | エミッターフォロワー：電圧はそのまま、電流だけを増やす | ★★☆☆☆ | [emitter-follower.glyph](examples/emitter-follower.glyph) | [SVG](examples/emitter-follower.svg) |
@@ -1147,6 +1156,7 @@ R6  LOAD GND  10
 | 回路 | 難しさ | テキスト | 図 |
 |---|---|---|---|
 | 周波数で変わる RC フィルター | ★★☆☆☆ | [filter.glyph](examples/filter.glyph) | [SVG](examples/filter.svg) |
+| 位相のずれを、X-Y の図で読む（リサージュ図形） | ★★★☆☆ | [lissajous.glyph](examples/lissajous.glyph) | [SVG](examples/lissajous.svg) |
 | オペアンプを使う 2 次のフィルター | ★★★☆☆ | [filter-op.glyph](examples/filter-op.glyph) | [SVG](examples/filter-op.svg) |
 | 遅い揺れを急に弱める、2 次のハイパスフィルター | ★★★☆☆ | [filter-high.glyph](examples/filter-high.glyph) | [SVG](examples/filter-high.svg) |
 | 決まった高さの音だけを通す | ★★★★☆ | [filter-band.glyph](examples/filter-band.glyph) | [SVG](examples/filter-band.svg) |

@@ -1,0 +1,40 @@
+title オペアンプの中身を、3 段の回路で考える
+V1    IN  GND ±100mV 10kHz
+G1    GND X   IN FB 1mS "入力の段"
+R1    X   GND 100M
+C1    X   GND 160p "位相補償"
+E1    OUT GND X GND 1 "出力の段"
+R2    OUT FB  9k
+R3    FB  GND 1k
+frame "オペアンプ" G1 R1 C1 E1
+
+@drive
+  time 300u
+
+@show
+  slider V1 1kHz..1MHz
+  slider R2 1k..99k
+  slider C1 50p..1n
+  wave IN FB together
+  wave OUT
+  response V1 OUT 10Hz..10MHz
+  at 125u
+  measure swing OUT 100u..300u
+  note "G1 は、IN と FB の差の 1 mS 倍の電流を X へ流します。E1 は X の電圧をそのまま、いくらでも電流を出せる形にして OUT へ出します。"
+  note "揺れがごくゆっくりなら、G1 の電流は R1 に流れ、差は 1 mS × 100 MΩ = 10 万倍になります。これがオペアンプの倍率です。R2 と R3 で OUT の 10 分の 1 を戻すと、FB が IN に追いつくところ、つまり 10 倍で落ち着きます。"
+  note "速い揺れでは、G1 の電流は C1 の充電と放電に使われます。周波数が 10 倍になるたびに倍率は 10 分の 1 になり、1 mS ÷ (2π × C1) = 約 1 MHz で 1 倍になります。これがデータシートの GBW（利得帯域幅積）です。"
+  note "10 倍に使うと、約 1 MHz ÷ 10 = 100 kHz から上で OUT が小さくなります。R2 を増やして倍率を上げると、その分だけ低い周波数から下がります。"
+
+@style
+  lang ja
+
+@text en
+  title What is in an op-amp, as a circuit of three stages
+  G1 "at the input"
+  C1 "compensation"
+  E1 "at the output"
+  frame "op-amp"
+  note "G1 sends a current of 1 mS times the difference of IN and FB into X. E1 gives the voltage of X on to OUT, with as much current as it takes."
+  note "For what swings very slowly the current of G1 flows through R1, and the difference grows 1 mS × 100 MΩ = 100,000 times. That is what an op-amp amplifies by. With R2 and R3 taking a tenth of OUT back, it settles where FB has caught up with IN: at 10 times."
+  note "Of what is fast the current of G1 goes into charging C1. For each ten times the frequency it amplifies a tenth as much, and at 1 mS / (2π × C1), about 1 MHz, it is once. Datasheets call that the GBW, the gain bandwidth product."
+  note "Used for 10 times, OUT gets smaller from about 1 MHz / 10 = 100 kHz on. With a larger R2 it amplifies more, and that begins at a frequency as much lower."

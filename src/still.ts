@@ -4,6 +4,7 @@ import { parse, type Diagnostic } from "./parse.ts";
 import { esc, frame, picture, type RenderOptions } from "./render.ts";
 import { doubts, endOf, isSteady, simulate, sweep } from "./sim.ts";
 import { toneOf, tunedOf } from "./response.ts";
+import { pairOf } from "./xy.ts";
 import { styles } from "./theme.ts";
 import { scaleOf } from "./value.ts";
 import { wordsOf } from "./words.ts";
@@ -50,6 +51,11 @@ export function still(source: string, options: RenderOptions = {}): { svg: strin
       const tone = toneOf(doc, run.response, run.response, tunedOf(doc), W - 12);
       out.push(`<g transform="translate(0 ${y - 14})">\n${tone.inner}\n</g>`);
       y += tone.height + 14;
+    }
+    if (doc.show.xy) {
+      const pair = pairOf(doc, run, run, t, W - 12);
+      out.push(`<g transform="translate(0 ${y - 14})">\n${pair.inner}\n</g>`);
+      y += pair.height + 10;
     }
   }
   // two columns at the right, as far left as their words need

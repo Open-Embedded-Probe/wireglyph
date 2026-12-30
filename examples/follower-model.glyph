@@ -1,0 +1,39 @@
+title エミッターフォロワーが、軽く見えるわけ
+V1    IN  GND ±1V 1kHz
+R1    IN  E   2.6k "hie：ベースとエミッターの間"
+F1    GND E   R1 100 "hfe"
+R2    E   GND 1k   "負荷"
+frame "トランジスター" R1 F1
+
+@drive
+  time 3m
+
+@show
+  slider F1 10..300
+  slider R2 100..10k
+  wave IN E together
+  wave R1 R2 together
+  at 1.25m
+  measure swing E 1m..3m
+  measure swing IN 1m..3m
+  note "エミッターフォロワーを、揺れの分だけの回路にしたものです。ひし形の F1 は、R1 を通る電流の 100 倍を流す電流源です。hie と hfe は、データシートの h パラメーターの名前です。"
+  note "R1 に 1 流れると、F1 が 100 を足すので、R2 には 101 流れます。信号源が出すのは、負荷の電流の 101 分の 1 だけです。"
+  note "そのため IN から見ると、1 kΩ の R2 が 101 kΩ の抵抗に見えます。R1 の 2.6 kΩ を足しても、電圧の約 97 % が E に残ります。"
+  note "F1 を小さくすると、R1 での目減りが増えて E が下がります。R2 を小さくしても同じです。"
+
+@layout
+  R2 shift 4,0
+
+@style
+  lang ja
+
+@text en
+  title Why an emitter follower is a light load
+  R1 "hie: from base to emitter"
+  F1 "hfe"
+  R2 "load"
+  frame "transistor"
+  note "An emitter follower as a circuit of what swings only. F1, the diamond, is a source that carries 100 times the current through R1. hie and hfe are the names in datasheets, the h parameters."
+  note "For each 1 that flows in R1, F1 adds 100, so 101 flow in R2. The source gives only 1 / 101 of the current in the load."
+  note "Seen from IN the 1 kΩ of R2 are thus like 101 kΩ. Even with the 2.6 kΩ of R1 before them some 97 % of the voltage are left at E."
+  note "With F1 smaller more is lost in R1, and E goes down. A smaller R2 does the same."

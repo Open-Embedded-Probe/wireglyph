@@ -123,6 +123,7 @@ export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map
       const w = e.wave && waveAt(e, value!), at = w ? (now: number, mid: number) => waveOf(w, now, mid) : () => value!;
       return e.kind === "V" ? { ...b, g: () => 1 / (e.ohms || MODEL.sourceOhms), volts: at } : { ...b, amps: at };
     }
+    if (e.from) return e.kind === "E" || e.kind === "H" ? { ...b, g: () => 1 / MODEL.sourceOhms } : { ...b, amps: () => 0 };
     if (e.kind === "NTC" || e.kind === "LDR") { const g = 1 / ohmsAt(e, value!); return { ...b, g: () => g }; }
     if (e.kind === "F") return { ...b, g: () => e.value! / MODEL.fuseVolts };
     if (e.kind === "PT") return { ...b, a: b.b, b: b.a, is: litAmps(e, value!), nvt: MODEL.litVolts }; // as much as the light has it carry, once there is a little across it
@@ -142,6 +143,12 @@ export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map
   });
   for (const e of wound) branches.push({ id: `${e.ref}/wire`, a: node(`${e.ref}/wire`), b: node(e.nets[1]), g: () => 1 / e.ohms! });
   for (const { e, l, ends } of windings) branches.push({ id: `${e.ref}/m`, a: node(ends[0]), b: node(ends[1]), l });
+  // what sources that go by another voltage add to their own current, for each volt there
+  const steered = doc.elements.filter((e) => e.from && !isGone(e)).map((e) => {
+    const { nets, ref } = e.from!, r = ref && doc.elements.find((c) => c.ref === ref)!, times = (values.get(e.ref) ?? e.value!) / (r ? values.get(r.ref) ?? r.value! : 1), volts = e.kind === "E" || e.kind === "H";
+    const [c, d] = nets.map(node) as [number, number];
+    return { ref: e.ref, a: node(e.nets[0]), b: node(e.nets[1]), c, d, g: r && isGone(r) ? 0 : volts ? -times / MODEL.sourceOhms : times };
+  });
   // a source of current gives it up to some voltage, either way
   const limited = doc.elements.filter((e) => e.kind === "I" && !isGone(e));
   for (const e of limited) {
@@ -448,6 +455,7 @@ export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map
         }
       });
       const put = (row: number, k: number, g: number) => { if (row < n) { if (k < n) A[row]![k]! += g; else A[row]![n]! -= g * volts[k]!; } }, give = (row: number, i: number) => { if (row < n) A[row]![n]! += i; };
+      for (const { a, b, c, d, g } of steered) { put(a, c, g); put(a, d, -g); put(b, c, -g); put(b, d, g); }
       regulators.forEach((q, k) => {
         const g = 1 / MODEL.regulatorOhms;
         if (!ways[k]) return;
@@ -612,6 +620,7 @@ export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map
     for (const { charge, pins } of insides) if (charge) { const { part } = pins.get(charge.to)!; run.i.get(`${part}.${charge.from}`)!.push(-run.i.get(`${part}.${charge.to}`)!.at(-1)!); run.i.get(`${part}.${charge.set}/set`)!.push(charge.most); }
     for (const { lights, logic, pins } of insides) if (lights && logic.grid!.set) run.i.get(`${pinId(pins.get(logic.grid!.set)!)}/set`)!.push(lights);
     for (const { guard, pins } of insides) if (guard) { const { part } = pins.get(guard.to)!; run.i.get(`${part}.${guard.from}`)!.push(-run.i.get(`${part}.${guard.to}`)!.at(-1)!); run.i.get(`${part}.${guard.set}/set`)!.push(guard.most); }
+    for (const q of steered) { const i = run.i.get(q.ref)!; i[i.length - 1]! += q.g * (at(q.c) - at(q.d)); }
     for (const q of regulators) { const way = stateOf(q, at); run.i.get(q.e.ref)!.push(way ? (Math.min(q.volts, at(q.from) - q.drop) - at(q.out)) / MODEL.regulatorOhms : 0); }
     for (const q of couplers) { const b = branches[q.first]!; run.i.get(`${q.ref}/C`)!.push(q.share * lit(b, at(b.a) - at(b.b)) * opens(at(q.c) - at(q.e))[0] + run.i.get(`${q.ref}/ce`)!.at(-1)!); }
     for (const { e, u, turns } of windings) { run.i.get(e.ref)!.push(run.i.get(`${e.ref}/m`)!.at(-1)! - at(u) / turns); run.i.get(`${e.ref}/C`)!.push(at(u)); }
@@ -859,7 +868,7 @@ export function floating(doc: Doc, on: ReadonlySet<Element> = new Set(), t?: num
   for (let more = true; more;) {
     more = false;
     for (const e of doc.elements.flatMap((e) => (e.kind === "T" ? [e, { ...e, nets: [e.nets[2]!, e.nets[3]!] as Element["nets"] }] : e.kind === "CMC" ? [0, 1].map((k) => ({ ...e, nets: [e.nets[k]!, e.nets[k + 2]!] as Element["nets"] })) : [e]))) {
-      if (e.kind === "C" || e.kind === "SW" || e.kind === "I" || e.kind === "OP" || e.kind === "GATE" || e.kind === "FF" || e.kind === "TMR" || (isTransistor(e) && !on.has(e))) continue;
+      if (e.kind === "C" || e.kind === "SW" || e.kind === "I" || e.kind === "G" || e.kind === "CF" || e.kind === "OP" || e.kind === "GATE" || e.kind === "FF" || e.kind === "TMR" || (isTransistor(e) && !on.has(e))) continue;
       if (e.form === "spdt") { if (endsOf(e).every((n) => held.has(n)) && !held.has(e.nets[1])) { held.add(e.nets[1]); more = true; } continue; } // it is always at one of them, or on its way
       const own = e.kind === "VR" ? e.nets : isThrough(e) || isPaired(e) ? [e.nets[0], e.nets[1]] : endsOf(e);
       if (own.some((n) => held.has(n)) && !own.every((n) => held.has(n))) { for (const n of own) held.add(n); more = true; }

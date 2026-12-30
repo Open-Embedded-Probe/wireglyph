@@ -60,6 +60,7 @@ function symbol(e: Placed["el"], of: Symbols, m: Moment, lies: boolean): string[
       const tip = `<path class="${si}" d="${inside ? "M0 27l-5 -9h10Z" : "M0 9l-5 -9h10Z"}"/>`; // the way a positive current goes
       return [path(lead, "M0 -30V-13M0 13V30"), round, ...wave, ...(e.wave ? [] : [path(s, of === "iec" ? "M-13 0H13" : "M0 -9V0")]), tip];
     }
+    case "E": case "G": case "H": case "CF": return [path(lead, "M0 -30V-17M0 17V30"), path(s, `M0 -17L14 0L0 17L-14 0Z${e.kind === "E" || e.kind === "H" ? `M-3.5 -7H3.5M0 -10.5V-3.5${lies ? "M0 4V11" : "M-3.5 7.5H3.5"}` : "M0 -10V2"}`), ...(e.kind === "E" || e.kind === "H" ? [] : [`<path class="${si}" d="M0 11l-4.5 -9h9Z"/>`])];
     case "PV": return [path(lead, "M0 -30V-3.5M0 3.5V30"), `<circle class="${s}" cy="0" r="13"/>`, path(s, "M-8 -3.5H8M-4.5 3.5H4.5M5 -21H12M8.5 -24.5V-17.5M-34 -13L-24 -6M-34 0L-24 7"), `<path class="${si}" d="M-17.5 -1.5l-7 -.8l3.7 -5.3zM-17.5 11.5l-7 -.8l3.7 -5.3z"/>`]; // light falls on a cell
     case "NTC": case "LDR": case "F": {
       const box = e.kind === "F" ? [path(lead, "M0 -30V30"), path(s, "M-7 -20H7V20H-7Z")] : [path(s, of === "iec" ? "M-9 -30H9V30H-9Z" : "M0 -30L9 -25L-9 -15L9 -5L-9 5L9 15L-9 25L0 30")];

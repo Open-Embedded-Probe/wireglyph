@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="979" height="219" viewBox="-58 120 979 219" role="img" lang="ja">
+<title>オペアンプの中身を、3 段の回路で考える</title>
+<desc>V1 ±100 mV 10 kHz: IN - GND; G1 1 mS × V(IN, FB) 入力の段: GND - X; R1 100 MΩ: X - GND; C1 160 pF 位相補償: X - GND; E1 ×1 V(X) 出力の段: OUT - GND; R2 9 kΩ: OUT - FB; R3 1 kΩ: FB - GND; オペアンプ: G1, R1, C1, E1</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.frame rect{stroke-width:1.4;stroke-dasharray:6 4}.frame text{font-weight:650}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env,.frame rect{stroke:#6a7280}.frame rect{fill:#f1f4f6}.frame .pin{fill:#1d222b}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env,.frame rect{stroke:#93a0b3}.frame rect{fill:#1b212d}.frame .pin{fill:#e4e8ef}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="-58" y="120" width="979" height="219"/>
+<g class="frame"><rect x="196" y="194" width="554.75" height="98" rx="6"/><text class="pin" x="473" y="308" text-anchor="middle">オペアンプ</text></g>
+<g id="net-IN"><title>IN</title>
+  <path class="w" d="M0 180V195"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M0 255V270"/>
+  <path class="w" d="M220 255V270"/>
+  <path class="w" d="M400 255V270"/>
+  <path class="w" d="M510 255V270"/>
+  <path class="w" d="M660 255V270"/>
+  <path class="w" d="M840 255V270"/>
+</g>
+<g id="net-X"><title>X</title>
+  <path class="w" d="M220 180H510"/>
+  <path class="w" d="M220 180V195"/>
+  <path class="w" d="M400 180V195"/>
+  <path class="w" d="M510 180V195"/>
+</g>
+<g id="net-OUT"><title>OUT</title>
+  <path class="w" d="M660 180H720"/>
+  <path class="w" d="M660 180V195"/>
+</g>
+<g id="net-FB"><title>FB</title>
+  <path class="w" d="M780 180H840"/>
+  <path class="w" d="M840 180V195"/>
+</g>
+<path class="s" d="M-11 270H11M-7 275H7M-3 280H3"/>
+<path class="s" d="M209 270H231M213 275H227M217 280H223"/>
+<path class="s" d="M389 270H411M393 275H407M397 280H403"/>
+<path class="s" d="M499 270H521M503 275H517M507 280H513"/>
+<path class="s" d="M649 270H671M653 275H667M657 280H663"/>
+<path class="s" d="M829 270H851M833 275H847M837 280H843"/>
+<g id="V1"><title>V1</title>
+  <g transform="translate(0 225)"><path class="w" d="M0 -30V-13M0 13V30"/><circle class="s" cy="0" r="13"/><path class="s" d="M-8 0C-8 -7 0 -7 0 0S8 7 8 0"/><path class="s" d="M5 -21H12M8.5 -24.5V-17.5"/></g>
+  <text class="id" x="20" y="221" text-anchor="start">V1</text>
+  <text class="v" x="20" y="240" text-anchor="start">±100 mV 10 kHz</text>
+</g>
+<g id="G1"><title>G1</title>
+  <g transform="translate(220 225) scale(1 -1)"><path class="w" d="M0 -30V-17M0 17V30"/><path class="s" d="M0 -17L14 0L0 17L-14 0ZM0 -10V2"/><path class="si" d="M0 11l-4.5 -9h9Z"/></g>
+  <text class="id" x="240" y="221" text-anchor="start">G1</text>
+  <text class="v" x="240" y="240" text-anchor="start">1 mS × V(IN, FB)</text>
+  <text class="n" x="240" y="259" text-anchor="start">入力の段</text>
+</g>
+<g id="R1"><title>R1</title>
+  <g transform="translate(400 225)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="420" y="221" text-anchor="start">R1</text>
+  <text class="v" x="420" y="240" text-anchor="start">100 MΩ</text>
+</g>
+<g id="C1"><title>C1</title>
+  <g transform="translate(510 225)"><path class="w" d="M0 -30V-4M0 4V30"/><path class="s" d="M-14 -4H14M-14 4H14"/></g>
+  <text class="id" x="534" y="221" text-anchor="start">C1</text>
+  <text class="v" x="534" y="240" text-anchor="start">160 pF</text>
+  <text class="n" x="534" y="259" text-anchor="start">位相補償</text>
+</g>
+<g id="R2"><title>R2</title>
+  <g transform="translate(750 180) rotate(-90)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text x="750" y="160" text-anchor="middle"><tspan class="id">R2</tspan><tspan class="v" dx="6">9 kΩ</tspan></text>
+</g>
+<g id="E1"><title>E1</title>
+  <g transform="translate(660 225)"><path class="w" d="M0 -30V-17M0 17V30"/><path class="s" d="M0 -17L14 0L0 17L-14 0ZM-3.5 -7H3.5M0 -10.5V-3.5M-3.5 7.5H3.5"/></g>
+  <text class="id" x="680" y="221" text-anchor="start">E1</text>
+  <text class="v" x="680" y="240" text-anchor="start">×1 V(X)</text>
+  <text class="n" x="680" y="259" text-anchor="start">出力の段</text>
+</g>
+<g id="R3"><title>R3</title>
+  <g transform="translate(840 225)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="860" y="221" text-anchor="start">R3</text>
+  <text class="v" x="860" y="240" text-anchor="start">1 kΩ</text>
+</g>
+<circle class="dot" cx="400" cy="180" r="3.6"/>
+<text class="net" x="12" y="185" text-anchor="start">IN</text>
+<text class="net" x="310" y="171" text-anchor="middle">X</text>
+<text class="net" x="690" y="171" text-anchor="middle">OUT</text>
+<text class="net" x="810" y="171" text-anchor="middle">FB</text>
+</svg>

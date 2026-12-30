@@ -4,6 +4,7 @@ import { alertsOf, assumedOf, axisOf, bytesNote, joinedOf, momentOf, nice, reade
 import { parse, slidOf, type Element as Part } from "./parse.ts";
 import { frame, picture, type RenderOptions, symbolsOf, type Symbols } from "./render.ts";
 import { toneOf, tuneAt, tunedOf } from "./response.ts";
+import { pairOf } from "./xy.ts";
 import { endOf, isSteady, simulate, sweep, type Run } from "./sim.ts";
 import { isEven, scaleOf, showOf, showTurn } from "./value.ts";
 import { clean, cleanWaves } from "./clean.ts";
@@ -122,7 +123,7 @@ function show(lang: Lang, kept?: Kept): Shown {
   };
   take("take", "copyPicture", called, () => clean(doc, { ...options, symbols: shape.value as Symbols, theme: themes.value as Theme }, values(), gone()));
   // never narrower than its words need, as it is on a telephone
-  if (!steady || sliders.length) take("takeWave", "copyWaves", `${called}-graph`, () => { const W = Math.max(640, wave.clientWidth), waves = wavesIn(W, true), below = toneIn(W, true), drawnNow = waves && below ? { inner: `${waves.inner}\n<g transform="translate(0 ${waves.height + 10})">${below.inner}</g>`, height: waves.height + 10 + below.height } : waves; return drawnNow && cleanWaves(doc, drawnNow, W, themes.value as Theme); });
+  if (!steady || sliders.length) take("takeWave", "copyWaves", `${called}-graph`, () => { const W = Math.max(640, wave.clientWidth), drawnNow = [toneIn(W, true), pairIn(W, true)].reduce((all, below) => (all && below ? { inner: `${all.inner}\n<g transform="translate(0 ${all.height + 10})">${below.inner}</g>`, height: all.height + 10 + below.height } : all), wavesIn(W, true)); return drawnNow && cleanWaves(doc, drawnNow, W, themes.value as Theme); });
 
   // how the circuit is written, in the language it is read in; it stays open when that changes
   const box = document.getElementById("written");
@@ -154,6 +155,9 @@ function show(lang: Lang, kept?: Kept): Shown {
   /** How what is small comes through at each frequency, where that is asked for. */
   const toneIn = (W: number, alone = false) => (run.response ? toneOf(doc, run.response, first.response ?? run.response, alone ? null : tunedOf(doc, values()), W) : null);
 
+  /** One voltage or current over another, where that is asked for. */
+  const pairIn = (W: number, alone = false) => (doc.show.xy ? pairOf(doc, run, first, alone ? null : t, W) : null);
+
   function drawNow(): void {
     if (steady) t = 0.5;
     const v = seen, whole = v.b - v.a >= end * (1 - 1e-9), W = Math.max(300, wave.clientWidth);
@@ -171,8 +175,7 @@ function show(lang: Lang, kept?: Kept): Shown {
     const waves = wavesIn(W);
     strip.innerHTML = whole || steady ? "" : `<svg width="${W}" height="${STRIP}" viewBox="0 0 ${W} ${STRIP}" role="img" aria-label="${L("all")}">${stripOf(doc, run, t, v, W)}</svg>`;
     wave.innerHTML = waves ? `<svg width="${W}" height="${waves.height}" viewBox="0 0 ${W} ${waves.height}" role="img">${waves.inner}</svg>` : "";
-    const own = toneIn(W);
-    tone.innerHTML = own ? `<svg width="${W}" height="${own.height}" viewBox="0 0 ${W} ${own.height}" role="img">${own.inner}</svg>` : "";
+    tone.innerHTML = [["tone", toneIn(W)] as const, ["xy", pairIn(W)] as const].map(([cls, own]) => (own ? `<svg class="${cls}" width="${W}" height="${own.height}" viewBox="0 0 ${W} ${own.height}" role="img">${own.inner}</svg>` : "")).join("");
   }
   function change(): void {
     for (const s of sliders) s.out.value = sayOf(s.e, s.value());
@@ -219,7 +222,7 @@ function show(lang: Lang, kept?: Kept): Shown {
     // the frequency goes where it is pressed or dragged, if there is a slider for it
     tune: (e) => {
       const s = sliders.find((s) => s.e.turn === "Hz" && s.refs.includes(doc.show.response?.of ?? ""));
-      if (!s || !run.response || (e.type === "pointermove" && !e.buttons)) return;
+      if (!s || !run.response || (e.target as Element).closest(".xy") || (e.type === "pointermove" && !e.buttons)) return;
       const want = Math.log(tuneAt(e.clientX - tone.getBoundingClientRect().left, tone.clientWidth, run.response));
       s.input.value = String(s.steps.reduce((best, v, k) => (Math.abs(Math.log(v) - want) < Math.abs(Math.log(s.steps[best]!) - want) ? k : best), 0));
       change();

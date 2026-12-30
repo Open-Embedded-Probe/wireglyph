@@ -26,10 +26,10 @@ for (const file of ["README.md", "README.ja.md"]) {
   test(`${file}: every line of its tables is understood`, () => {
     const end = "\n## ", connections = text.match(/^## .*/gm)![2]!;
     const elements = lines(`${connections}\n`, "\n### ").filter((l) => /^[A-Z]+1 |^p|^t|^f/.test(l));
-    assert.equal(elements.length, 52);
-    for (const l of elements) assert.deepEqual(parse(l.startsWith("frame") ? `D1 GND A 5V\nC1 A GND 1n\n${l}` : l.startsWith("part") ? `${l}\npin MCU.IN A input` : l.includes(" by ") ? `${l}\nL1 C D 1m\npin MCU.SEL SEL output` : l).diagnostics, [], l);
+    assert.equal(elements.length, 55);
+    for (const l of elements) assert.deepEqual(parse(l.startsWith("frame") ? `D1 GND A 5V\nC1 A GND 1n\n${l}` : /^[EGHF]1 A B [CR]/.test(l) ? `${l}\n${l[0] === "H" || l[0] === "F" ? "R1 C D 1k" : "R2 C D 1k"}` : l.startsWith("part") ? `${l}\npin MCU.IN A input` : l.includes(" by ") ? `${l}\nL1 C D 1m\npin MCU.SEL SEL output` : l).diagnostics, [], l);
     const drives = lines("`@drive`\n", end), shows = lines("`@show`\n", end);
-    assert.deepEqual([drives.length, shows.length], [15, 17]);
+    assert.deepEqual([drives.length, shows.length], [15, 18]);
     for (const l of drives) assert.deepEqual(parse(`${BASE}@drive\n${l}`).diagnostics, [], l);
     const zooms = '@show\nzoom 20m..30m "離した所"\nzoom 20m..30m "let go"\n';
     for (const l of shows) assert.deepEqual(parse(`${BASE}V1 SWING GND ±1V 1kHz\nport OUT\npin MCU.PWM OUT output\n@drive\ntime 60m\nMCU.PWM on 0..1m every 2m times 10\nSW1 on 5m..25m\n${zooms}${l}`).diagnostics, [], l);

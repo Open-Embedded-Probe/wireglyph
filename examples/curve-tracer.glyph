@@ -1,0 +1,28 @@
+title ダイオードの特性を、オシロスコープで描く
+V1    IN  GND ±8V 100Hz triangle
+R1    IN  A   1k   "電流を決める抵抗"
+D1    A   GND 5.1V "測る素子"
+
+@drive
+  time 20m
+
+@show
+  slider V1 2V..20V
+  wave IN A together
+  wave D1
+  xy A D1 10m..20m
+  at 12.2m
+  note "V1 を三角の波でゆっくり上下させ、D1 の電圧を横、電流を縦にして描くと、データシートにあるのと同じ特性の図になります。カーブトレーサーという測定器が、これをしています。"
+  note "D1 は 5.1 V のツェナーダイオードです。右では 0.6 V から 0.7 V で電流が急に増えます。左では、-5.1 V を超えると逆向きに流れ始めます。その間は、ほとんど流れません。"
+  note "R1 があるので、電流は (V1 - D1 の電圧) ÷ R1 で止まります。実物を調べる時も、壊さないために必ず入れます。"
+
+@style
+  lang ja
+
+@text en
+  title Drawing the curve of a diode with an oscilloscope
+  R1 "sets the current"
+  D1 "what is looked at"
+  note "V1 goes slowly up and down in a triangle. The voltage of D1 across and its current up make the same curve as in its datasheet. An instrument called a curve tracer does this."
+  note "D1 is a Zener diode of 5.1 V. On the right its current rises steeply between 0.6 V and 0.7 V. On the left it begins to flow backwards beyond -5.1 V. In between next to nothing flows."
+  note "R1 lets no more flow than (V1 - the voltage of D1) / R1. With a real part it always has to be there, so as not to destroy it."

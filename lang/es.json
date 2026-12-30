@@ -120,6 +120,7 @@
   "quasi": "un pin de {0} tira a GND tras un 0 y se suelta tras un 1, con un pull-up interno débil (se toma {1}); al principio todos son 1",
   "pulls": "las salidas de {0} solo tiran a masa, a través de {1}; sus entradas están en High desde {2}, y su corriente (0,1 mA como mucho) no se trata",
   "keeps": "de {0} solo están los primeros {1} bytes, todos 0xFF al principio; tras escribir no responde durante {2}",
+  "chops": "{0} corta la corriente de un devanado a la tensión de {1} ÷ ({2} × la resistencia de medida) × la parte del paso, la vuelve a dar {3} después y no la mira durante {4}; en un paso a menos corriente la tensión se invierte los primeros {5}; no se trata lo que genera un motor que gira",
   "charge": "{0} carga con {1} ÷ la resistencia en {2} (en Ω) amperios, hasta {3}. Mientras la batería está bajo {5}, solo pasa el {4}. En {3} se detiene cuando la corriente baja al {6}, y empieza de nuevo bajo {7}",
   "feed": "{0} tiene {1} cuando está encendido; la salida empieza a subir unos {2} después de encenderlo y tarda unos {3}; aun apagado, la corriente vuelve si la salida está más alta que la entrada; no limita la corriente",
   "empties": "{0}, cuando está apagado, conecta la salida a GND con {1}",

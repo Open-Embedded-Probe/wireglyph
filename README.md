@@ -391,10 +391,13 @@ pin DR1.AO2   M2   output
 | `TB6612FNG` | Turns two motors either way | `AIN1` `AIN2` `PWMA` `BIN1` `BIN2` `PWMB` `STBY` | `AO1` `AO2` `BO1` `BO2` | `VM` |
 | `DRV8835` | The same; with `MODE` High, `AIN1` is the direction and `AIN2` turns it on | `AIN1` `AIN2` `BIN1` `BIN2` (`MODE`) | `AOUT1` `AOUT2` `BOUT1` `BOUT2` | `VM` |
 | `TB67H450` | Turns one motor either way | `IN1` `IN2` | `OUT1` `OUT2` | `VM` |
+| `A4988` | Turns a stepper motor by a step each time `STEP` goes up | `STEP` `DIR` `SLEEP` `RESET` (`MS1` `MS2` `MS3` `ENABLE`) | `OUT1A` `OUT1B` `OUT2A` `OUT2B` | `VBB` |
 | `ULN2003` | Pulls seven lines to GND; its outputs are written as `open-drain` | `1B` to `7B` | `1C` to `7C` | (`COM`) |
 | `TBD62083` | Pulls eight lines to GND, with MOSFETs; `open-drain` as well | `I1` to `I8` | `O1` to `O8` | (`COMMON`) |
 
 Only the inputs that the outputs in use go by are needed. `VM` is a `power` pin: the High of the outputs comes from there. `COM` of a `ULN2003`, or `COMMON` of a `TBD62083`, is where its diodes lead what a coil makes as it is switched off.
+
+An `A4988` also needs its `REF`, which sets the current, and its `SENSE1` and `SENSE2`, which measure it. All of them are `analog` pins, and a resistor of some 0.1 Ω goes from each `SENSE` to GND. Write a winding of the motor as a coil with a resistance, such as `L1 A1 B1 2.8m 1.5`.
 
 ### DC/DC converter ICs
 
@@ -624,6 +627,7 @@ Components are worked out with simple models, so expect differences from real on
 - A pin of a `PCF8574` that is let go of has a pull-up of 33 kΩ, which gives 0.1 mA at 3.3 V. The datasheet only says that it is between 0.03 and 0.3 mA. The short, strong pull just after a 1 was written, and the delay of `INT`, are left out.
 - A `PCA9685` has a clock of 25 MHz sharp, which has counted from the beginning. A real one is off by some percent and begins to count as it wakes up. Its outputs have 50 Ω, and change over with the stop on I2C.
 - An `MCP100` acts at the typical voltage of its datasheet, as at 2.625 V for a `270`, lets go 0.05 V over that, and waits for 350 ms. Real ones wait for 150 to 700 ms. That it needs some 10 µs to notice, and 1 V to work, is left out.
+- The most current an `A4988` lets through is the voltage at `REF` ÷ (8 × the resistor it is measured by). One output has 0.32 Ω, and a diode leaves 1.2 V at 1.5 A. The current is off for 30 µs at a time, and is not looked at for 1 µs after it is on again. `ROSC` is taken to be at VDD. How the shaft turns, the voltage a turning motor makes, the 1 ms it needs to wake up, and that it stops when it is too hot or carries too much are left out.
 - An output of a `TBD62083` has 2 Ω, and its diodes leave 2 V, the most in its datasheet. Its inputs are High from 2.5 V on and Low under 0.6 V, and take nothing, where a real one takes up to 0.1 mA.
 - A memory takes the whole 5 ms that its datasheet allows for keeping what was written. Many are done sooner.
 - An `MCP73831` is the one with `-2AC` in its name, with the typical values. It works from 3.45 V on. What it takes for itself (about 0.5 mA), and that it gives less when it is too hot, are left out. The battery does not fill up: its voltage is the one that is written.
@@ -745,6 +749,7 @@ Before a picture is given out, the connections are read back from the lines as d
 | The current of a motor as it starts | [motor-start.glyph](examples/motor-start.glyph) | [SVG](examples/motor-start.en.svg) |
 | Motor | [motor.glyph](examples/motor.glyph) | [SVG](examples/motor.en.svg) |
 | A motor driven by an IC made for it | [motor-driver.glyph](examples/motor-driver.glyph) | [SVG](examples/motor-driver.en.svg) |
+| Turning a stepper motor with an A4988 | [stepper.glyph](examples/stepper.glyph) | [SVG](examples/stepper.en.svg) |
 | Sounding a speaker | [speaker.glyph](examples/speaker.glyph) | [SVG](examples/speaker.en.svg) |
 | Choosing which way a motor turns | [select.glyph](examples/select.glyph) | [SVG](examples/select.en.svg) |
 | H-bridge that turns a motor either way | [h-bridge.glyph](examples/h-bridge.glyph) | [SVG](examples/h-bridge.en.svg) |

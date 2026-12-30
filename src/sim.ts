@@ -324,7 +324,7 @@ export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map
       else if (isSink(power)) {
         const inner = node(`${id}/in`);
         branches.push({ id, a: inner, b: to, g: () => (level() ? 1 / power.ohms : 0) }, { id: `${id}/j`, a: inner, b: ground, is: 0.1 / Math.exp(power.left / (2 * VT)), nvt: 2 * VT }, { id: `${id}/o`, a: to, b: ground, is: 0.01 / Math.exp(power.breaks / 0.1), nvt: 0.1 }, ...(from ? [{ id: `${id}/u`, a: to, b: node(from.net), ...drop }] : []));
-      } else branches.push({ id, a: ground, b: to, g: () => (level() === false ? 1 / power.ohms : 0) }, { id: `${id}/h`, a: node(from!.net), b: to, g: () => (level() ? 1 / power.ohms : 0) }, { id: `${id}/u`, a: to, b: node(from!.net), ...drop }, { id: `${id}/l`, a: ground, b: to, ...drop });
+      } else { const foot = power.below?.[p.name], low = foot ? node(inside!.pins.get(foot)!.net) : ground; branches.push({ id, a: low, b: to, g: () => (level() === false ? 1 / power.ohms : 0) }, { id: `${id}/h`, a: node(from!.net), b: to, g: () => (level() ? 1 / power.ohms : 0) }, { id: `${id}/u`, a: to, b: node(from!.net), ...drop }, { id: `${id}/l`, a: low, b: to, ...drop }); }
       continue;
     }
     if (level) { branches.push({ id: pinId(p), a: node(GND), b: node(p.net), g: () => (level() === null ? 0 : g), volts: () => (level() ? -high : 0) }); continue; }
@@ -580,7 +580,9 @@ export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map
     ...insides.flatMap((q) => {
       const switcherAt = ({ logic, pins }: Inside, name: string): [number, number] => { const { from, to, ref, sense } = logic.switcher!; if (name === "CT") return [from, to]; if (name === "FB") return [ref, ref]; const k = node(pins.get("VCC")!.net), at = (k < n ? s.x[k]! : known(all[k]!, t)!) - sense; return [at, at]; };
       const timerAt = ({ pins, volts }: Inside, name: string): [number, number] => { const p = pins.get("CONT"), k = p ? node(p.net) : -1, at = name === "RESET" ? RESETS : (p ? (k < n ? s.x[k]! : known(p.net, t)!) : (2 / 3) * volts) * (name === "TRIG" ? 0.5 : 1); return [at, at]; };
-      const [low, up] = MODEL.clock as [number, number], now = new Map([...q.logic.inputs, ...(q.logic.both ?? []), ...(q.logic.ports?.pins ?? []), ...(q.logic.switcher ? ["CT"] : []), ...(q.logic.pair ? ["BUS"] : []), ...(q.logic.charge ? ["UP", "SLOW", "FULL"] : []), ...(q.logic.pump || q.logic.asks ? ["OSC"] : [])].map((name): [string, boolean] => {
+      // what the voltage at a resistor for the current of a winding is held against; null while it is not looked at
+      const chopAt = ({ logic: { chops }, pins, held }: Inside, name: string): number | null | undefined => { const nth = chops?.senses.indexOf(name) ?? -1; if (nth < 0) return undefined; const over = chops!.over(held, nth, clock); if (typeof over !== "number") return over && (over === "wait" ? NaN : -5e-4); const { net } = pins.get(chops!.ref)!, k = node(net); return over * (k < n ? s.x[k]! : known(net, t)!); };
+      const [low, up] = MODEL.clock as [number, number], now = new Map([...q.logic.inputs, ...(q.logic.both ?? []), ...(q.logic.ports?.pins ?? []), ...(q.logic.switcher ? ["CT"] : []), ...(q.logic.pair ? ["BUS"] : []), ...(q.logic.charge ? ["UP", "SLOW", "FULL"] : []), ...(q.logic.chops?.senses ?? []), ...(q.logic.pump || q.logic.asks ? ["OSC"] : [])].map((name): [string, boolean] => {
         if (name === "OSC") return [name, isOn(drives.get(`${[...q.pins.values()][0]!.part}.OSC`), t)];
         if (q.charge) { // by the voltages of its supply and of the battery, and what goes into that
           const { from, to, starts, slow: [, under, back], volts, again, full, most } = q.charge, [vi, vb] = [from, to].map((n) => { const { net } = q.pins.get(n)!, k = node(net); return k < n_ ? s.x[k]! : known(net, t)!; }) as [number, number], was = q.at.get(name), up = vi > starts[q.at.get("UP") ? 0 : 1]! && vi > vb + (q.at.get("UP") ? 0.02 : 0.05), slow = vb < volts * under - (q.at.get("SLOW") ?? true ? 0 : back);
@@ -592,13 +594,16 @@ export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map
         }
         const p = q.pins.get(name);
         if (!p) return [name, q.logic.idle[name] ?? false];
+        const trip = chopAt(q, name);
+        if (trip === null || Number.isNaN(trip)) return [name, trip !== null && !!q.at.get(name)];
+        if (trip !== undefined) { const k = node(p.net), v = k < n ? s.x[k]! : 0; return [name, trip < 0 ? v < trip : v > trip]; }
         const k = node(p.net), v = k < n ? s.x[k]! : known(p.net, t)!, [less, more] = q.logic.timer ? timerAt(q, name) : q.logic.switcher ? switcherAt(q, name) : q.logic.levels ?? [(q.logic.reach?.[0] ?? low) * q.volts, (q.logic.reach?.[1] ?? up) * q.volts];
         return [name, v > (q.at.get(name) ? less : more)];
       }));
       // how far into the step the first of its comparators came to where it goes over
       const due = (): number | undefined => {
-        if (!before || !(q.logic.timer || q.logic.switcher)) return undefined;
-        const shares = [...now].flatMap(([name, v]) => { const p = q.pins.get(name); if (!p || v === q.at.get(name)) return []; const k = node(p.net), [less, more] = q.logic.timer ? timerAt(q, name) : switcherAt(q, name), was = k < n ? before.x[k]! : known(p.net, t)!, is = k < n ? s.x[k]! : was; return [Math.max(0, Math.min(1, ((v ? more : less) - was) / (is - was) || 0))]; });
+        if (!before || !(q.logic.timer || q.logic.switcher || q.logic.chops)) return undefined;
+        const shares = [...now].flatMap(([name, v]) => { const p = q.pins.get(name); if (!p || v === q.at.get(name)) return []; const k = node(p.net), trip = chopAt(q, name), [less, more] = q.logic.timer ? timerAt(q, name) : q.logic.switcher ? switcherAt(q, name) : typeof trip === "number" ? [trip, trip] : [low * q.volts, up * q.volts], was = k < n ? before.x[k]! : known(p.net, t)!, is = k < n ? s.x[k]! : was; return [Math.max(0, Math.min(1, ((v ? more : less) - was) / (is - was) || 0))]; });
         return shares.length ? Math.min(...shares) : undefined;
       };
       const { guard } = q;
@@ -632,6 +637,7 @@ export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map
         if (!q.outs || [...now].some(([n, v]) => q.at.get(n) !== v)) q.turned = awake ? at : -Infinity;
         if (q.logic.feed && outs[0] !== q.outs?.[0]) q.since = awake ? at : -Infinity;
         q.at = now; q.held = held; q.outs = outs;
+        q.logic.chops?.senses.forEach((name, k) => q.at.set(name, typeof q.logic.chops!.over(held, k, at) === "string")); // what it looks for from here on
         q.wake = q.logic.wakes?.(held, (name) => now.get(name)!, at, q.turned) ?? Infinity;
       }, { share: due() })];
     })];
@@ -649,13 +655,16 @@ export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map
   const least = vdd / Math.max(1, ...windings.map((w) => w.turns)), tolV = 3e-4 * least, tolX = 2e-3 * least;
   // `most`: the most current a coil has had; from a microamp on, or a leak that is cut off would show as a kick
   const longest = Math.min(end / 200, ...doc.elements.flatMap((e) => (e.wave && e.wave.shape !== "square" && !isGone(e) ? [1 / (60 * waveAt(e, values.get(e.ref) ?? e.value!).hz)] : []))); // a sine wave is drawn by straight lines
+  // each stretch begins with a very short step, but where currents are chopped there are too many of them for that
+  const soon = insides.some((q) => q.logic.chops) ? 0.03 : 1e-6;
   let from = 0, most = 1e-6, steps = 0;
+  const next = () => Math.min(...insides.map((q) => q.wake ?? Infinity));
   for (let k = 0; k < stops.length; ) {
     // up to the next change from outside, or to when a part goes on by itself
-    const woken = Math.min(...insides.map((q) => q.wake ?? Infinity)), early = woken < stops[k]! - end * 1e-9, stop = early ? Math.max(woken, from + end * 1e-9) : stops[k]!;
+    const woken = next(), early = woken < stops[k]! - end * 1e-9, stop = early ? Math.max(woken, from + end * 1e-9) : stops[k]!;
     if (!early) k++;
     const mid = (from + stop) / 2; // where the switches are looked at: they stand still from one stop to the next
-    let t = from, h = Math.min((stop - from) * 1e-6, longest), begun = false, tries = 0;
+    let anew = false, t = from, h = Math.min((stop - from) * soon, longest), begun = false, tries = 0;
     while (t < stop) {
       if (++steps > 100_000) throw new Error("this circuit moves too fast for the time shown");
       const last = t + h >= stop * (1 - 1e-12), dt = last ? stop - t : h;
@@ -678,9 +687,10 @@ export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map
       if (!one || !two || !half) throw new Error("the voltages did not settle: this circuit cannot be worked out");
       // both together tell more than either: what goes over is looked for in that, too
       const mix = (a: Float64Array, b: Float64Array) => a.map((v, k) => 2 * v - b[k]!);
-      const next: State = { x: two.x.map((v, k) => (Math.abs(v - one.x[k]!) < 10 * tolV ? 2 * v - one.x[k]! : v)), vc: mix(two.vc, one.vc), il: mix(two.il, one.il) };
-      for (const q of ampsAt) next.x[q.u] = Math.max(q.lo, Math.min(q.hi, next.x[q.u]!));
-      const those = moved(next, mid, t + dt, state), exact = Math.max((stop - from) * 1e-7, end * 1e-9);
+      const then: State = { x: two.x.map((v, k) => (Math.abs(v - one.x[k]!) < 10 * tolV ? 2 * v - one.x[k]! : v)), vc: mix(two.vc, one.vc), il: mix(two.il, one.il) };
+      for (const q of ampsAt) then.x[q.u] = Math.max(q.lo, Math.min(q.hi, then.x[q.u]!));
+      // what goes on by itself just at the stop does so there, after this step
+      const those = moved(then, mid, (t + dt) * (last ? 1 - 1e-11 : 1), state), exact = Math.max((stop - from) * 1e-7, end * 1e-9);
       if (those.length && dt > exact) { // up to the time it goes over: straight there where it can be told, or nearer bit by bit
         const share = those.every((g) => g.share !== undefined) && tries < 8 ? Math.min(...those.map((g) => g.share!)) : null;
         if (share === null) { h = dt / 4; continue; }
@@ -689,12 +699,13 @@ export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map
       tries = 0;
       if (!begun && from > 0) keep(from, { ...one, vc: state.vc, il: state.il }, null, 0, mid, t + dt); // just after the change
       begun = true;
-      keep(last ? stop : t + dt, next, state, dt, mid, last ? stop : t + dt);
-      state = next;
+      keep(last ? stop : t + dt, then, state, dt, mid, last ? stop : t + dt);
+      state = then;
       t = last ? stop : t + dt;
       h = Math.min(dt * Math.min(4, 0.9 / Math.sqrt(Math.max(off, 1e-4))), longest);
-      if (those.length && t < stop) { go(those, t); from = t; begun = false; h = Math.min(Math.max((stop - t) * 1e-6, those.every((g) => g.share !== undefined) ? dt / 30 : 0), longest); } // all begins anew from there
+      if (those.length && t < stop) { go(those, t); from = t; begun = false; h = Math.min(Math.max((stop - t) * soon, those.every((g) => g.share !== undefined) ? dt / 30 : 0), longest); if (next() < stop - end * 1e-9) { anew = true; break; } } // all begins anew from there, up to another stop if a part goes on before this one
     }
+    if (anew) { if (!early) k--; continue; }
     from = stop;
     if (early) go(moved(state, stop, stop), stop);
   }

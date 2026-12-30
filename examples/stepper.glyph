@@ -1,0 +1,59 @@
+title ステッピングモーターを A4988 で回す
+power VM  24
+power VCC 5
+VR1   VCC REF GND 10k 16%  "電流の設定"
+L1    A1 B1  2.8m 1.5  "巻線 1"
+L2    A2 B2  2.8m 1.5  "巻線 2"
+R1    S1 GND 0.1
+R2    S2 GND 0.1
+part MCU  5V
+part DR1  5V  A4988  max 35V 2A
+pin MCU.D3      STEP  output
+pin DR1.STEP    STEP  input
+pin DR1.DIR     VCC   input
+pin DR1.MS1     VCC   input
+pin DR1.SLEEP   VCC   input
+pin DR1.RESET   VCC   input
+pin DR1.REF     REF   analog
+pin DR1.OUT1A   A1    output
+pin DR1.OUT1B   B1    output
+pin DR1.SENSE1  S1    analog
+pin DR1.OUT2A   A2    output
+pin DR1.OUT2B   B2    output
+pin DR1.SENSE2  S2    analog
+pin DR1.VBB     VM    power
+
+@drive
+  time 4.5m
+  MCU.D3 on 500u..600u every 500u times 8
+
+@show
+  slider VR1 5%..30%
+  wave STEP L1 L2 S1
+  zoom 0..500u "電流が決めた値まで増える"
+  zoom 1.6m..1.75m "電流を刻む所"
+  zoom 1.9m..2.3m "巻線 1 の電流を減らす段"
+  at 1.7m
+  measure current L1 max 2
+  note "ステッピングモーターは、2 つの巻線に流す電流の向きと大きさを順に変えると、決まった角度ずつ回ります。A4988 は、STEP が 1 回上がるたびに次の段へ進みます。DIR は回る向き、MS1〜MS3 は 1 段の細かさです。図では MS1 だけが High なので半分の段で、8 段で電流が元に戻ります。"
+  note "巻線の抵抗は 1.5 Ω しかないので、24 V をつないだままだと 10 A 以上が流れます。A4988 は、GND との間の抵抗 R1 と R2 の電圧で電流を測り、決めた値で切って、30 µs 後にまた入れます。高い電圧でも電流は増えず、増える速さだけが上がるので、速く回せます。"
+  note "電流の上限は、REF の電圧 ÷（8 × R1）です。0.8 V と 0.1 Ω なら 1 A です。モーターの定格に合わせて、VR1 で決めます。市販の基板では、R1 が 0.05 Ω や 0.068 Ω のものもあるので、値を確かめてから計算します。"
+  note "電流を減らす段では、切った後の初めの 9 µs だけ、逆向きに電圧をかけて速く減らします。増やす段では、両端を GND につないで、ゆっくり減らします。"
+  note "電源を入れたままモーターを外すと、巻線の電圧で A4988 が壊れることがあります。VBB の近くには、100 µF ほどのコンデンサーも要ります。図では省いています。"
+
+@style
+  lang ja
+
+@text en
+  title Turning a stepper motor with an A4988
+  VR1 "sets the current"
+  L1 "winding 1"
+  L2 "winding 2"
+  zoom "the current comes up to what is set"
+  zoom "the current is chopped"
+  zoom "a step with less current in winding 1"
+  note "A stepper motor turns by a fixed angle each time the currents in its two windings change to the next of their directions and sizes. An A4988 goes on to the next step each time STEP goes up. DIR says which way, and MS1 to MS3 how fine a step is. Here only MS1 is High, which makes half steps: after eight of them the currents are as they were."
+  note "A winding has only 1.5 Ω, so 24 V left across it would drive more than 10 A. The A4988 measures the current by the voltage at R1 and R2, turns it off at what is set, and on again 30 µs later. A higher voltage does not give more current but gets there sooner, so the motor can turn faster."
+  note "The most is the voltage at REF ÷ (8 × R1): with 0.8 V and 0.1 Ω, 1 A. VR1 sets it to suit the motor. On boards that are sold R1 may be 0.05 Ω or 0.068 Ω: look before working it out."
+  note "In a step to less current, the voltage is turned around for the first 9 µs of being off, so that the current falls fast. In one to more, both ends go to ground and it falls slowly."
+  note "Unplugging the motor while it is powered can destroy the A4988, by the voltage of its windings. It also needs a capacitor of some 100 µF close to VBB, which is left out here."

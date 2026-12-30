@@ -120,6 +120,7 @@
   "quasi": "ein Pin von {0} zieht nach einer 0 auf GND und wird nach einer 1 losgelassen, mit einem schwachen Pull-up innen (als {1} angenommen); anfangs sind alle 1",
   "pulls": "die Ausgänge von {0} ziehen nur nach Masse, über {1}; die Eingänge sind ab {2} High, ihr Strom (höchstens 0,1 mA) ist weggelassen",
   "keeps": "von {0} gibt es nur die ersten {1} Bytes, anfangs alle 0xFF; nach dem Schreiben antwortet es {2} lang nicht",
+  "chops": "{0} schaltet den Strom einer Wicklung bei der Spannung von {1} ÷ ({2} × Messwiderstand) × Anteil des Schritts ab und nach {3} wieder ein und beachtet ihn danach {4} lang nicht; bei einem Schritt zu weniger Strom wird die Spannung für die ersten {5} umgekehrt; was ein drehender Motor erzeugt, ist weggelassen",
   "charge": "{0} lädt mit {1} ÷ dem Widerstand an {2} (in Ω) Ampere bis {3}. Solange der Akku unter {5} ist, fließen nur {4} davon. Bei {3} hört er auf, sobald der Strom auf {6} gefallen ist, und beginnt unter {7} wieder",
   "feed": "{0} hat eingeschaltet {1}; der Ausgang beginnt etwa {2} nach dem Einschalten zu steigen und braucht dafür etwa {3}; auch ausgeschaltet fließt Strom zurück, wenn der Ausgang höher liegt als der Eingang; der Strom wird nicht begrenzt",
   "empties": "{0} legt ausgeschaltet {1} vom Ausgang nach GND",

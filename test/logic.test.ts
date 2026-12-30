@@ -123,12 +123,12 @@ test("what cannot be such a part is told", () => {
     ["part U1 5V 74HC595\npin U1.SER D input", "U1 needs its SRCLK, RCLK too"],
     [`part U1 5V 74HC595\n${pins}\npin U1.QA X output\n@drive\nU1.QA on 0..1m`, "U1.QA goes by the inputs of U1"],
   ] as const) assert.ok(errors(text).some((e) => e.includes(want)), `${want}: ${errors(text)}`);
-  for (const n of TYPES) { const l = logicOf(n); if (!l || l.switcher || l.ports || l.feed || l.mux || l.pump || l.pair || l.both || l.asks || l.gives || l.follows || l.clocked || l.keeps) continue; assert.equal(new Set([...l.inputs, ...l.outputs]).size, l.inputs.length + l.outputs.length); assert.ok(Object.keys(l.idle).every((k) => l.inputs.includes(k))); }
+  for (const n of TYPES) { const l = logicOf(n); if (!l || l.switcher || l.ports || l.feed || l.mux || l.pump || l.pair || l.both || l.asks || l.gives || l.follows || l.clocked || l.keeps || l.chops) continue; assert.equal(new Set([...l.inputs, ...l.outputs]).size, l.inputs.length + l.outputs.length); assert.ok(Object.keys(l.idle).every((k) => l.inputs.includes(k))); }
 });
 
 test("they are drawn right, whatever the length of their names, and do not fight", () => {
   for (const n of TYPES) {
-    const l = logicOf(n); if (!l || l.switcher || l.ports || l.feed || l.mux || l.pump || l.pair || l.both || l.asks || l.gives || l.follows || l.clocked || l.keeps) continue;
+    const l = logicOf(n); if (!l || l.switcher || l.ports || l.feed || l.mux || l.pump || l.pair || l.both || l.asks || l.gives || l.follows || l.clocked || l.keeps || l.chops) continue;
     const sinks = l.power && isSink(l.power), name = `A_LONG_NAME`, text = [`part ${name} 3.3V ${n.replace("HC", "HCT")} max 60V 3.5A`, "part MCU 3.3V", ...l.inputs.flatMap((p, k) => [`pin ${name}.${p} N${k} input`, `pin MCU.${p} N${k} output`]), ...l.outputs.flatMap((p, k) => [`pin ${name}.${p} Q${k} ${(sinks || p === l.guard?.flag || p === "DISCH") ? "open-drain" : "output"}`, `R${k} Q${k} A${k} 330`, (sinks || p === l.guard?.flag || p === "DISCH") ? `LED${k} VCC A${k} 2V` : `LED${k} A${k} GND 2V`]), ...(l.power ? ["power VCC 5", `pin ${name}.${l.power.from} VCC power`] : []), ...(l.guard ? ["power VCC 5", `pin ${name}.${l.guard.from} VCC power`, `pin ${name}.${l.guard.set} SET analog`, "R99 SET GND 56k"] : []), "@drive", `MCU.${l.inputs[0]} on 1m..2m`].join("\n"), doc = parse(text);
     assert.deepEqual(doc.diagnostics, []);
     const { layout: drawn, diagnostics } = layout(doc, true);
@@ -396,4 +396,24 @@ test("a charger goes by the voltage of the battery, and tells when it is done", 
   assert.deepEqual(at(3.7, "MCP73831", 5, "2k"), [500, false]);
   assert.equal(at(3, "MCP73831", 3.3)[0], 0); // with too low a supply it does not begin
   assert.match(parse("power VBUS 5\npart U1 MCP73831\npin U1.VDD VBUS power\npin U1.PROG P analog\npin U1.VBAT B output\nC1 B GND 1u\nC2 P GND 1n").diagnostics.map((d) => d.message).join(), /U1 needs a resistor from P to GND/);
+});
+
+test("an A4988 steps the currents of its windings, and holds each by the resistor under it", () => {
+  const text = (drive: string, more = "") => ["power VM 24", "power VCC 5", "power REF 0.8", "L1 A1 B1 2.8m 1.5", "L2 A2 B2 2.8m 1.5", "R1 S1 GND 0.1", "R2 S2 GND 0.1", "part MCU 5V", "part DR1 5V A4988", ...["STEP", "DIR", "ENABLE", "RESET"].flatMap((n) => [`pin MCU.${n} ${n} output`, `pin DR1.${n} ${n} input`]),
+    "pin DR1.SLEEP VCC input", "pin DR1.REF REF analog", ...["OUT1A A1", "OUT1B B1", "OUT2A A2", "OUT2B B2"].map((n) => `pin DR1.${n} output`), "pin DR1.SENSE1 S1 analog", "pin DR1.SENSE2 S2 analog", "pin DR1.VBB VM power", more, "@drive", "time 2.4m", drive].join("\n");
+  // the most in the last fifth of each step, by the table of its datasheet: 1 A at 100 %
+  const tops = (drive: string, more = "") => { const { r } = run(text(drive, more)); return Array.from({ length: 4 }, (_, n) => ["L1", "L2"].map((l) => { const y = r.i.get(l)!, own = r.t.flatMap((t, k) => (t > (n + 0.8) * 6e-4 && t < (n + 0.99) * 6e-4 ? [y[k]!] : [])); return Math.round(100 * own.reduce((a, b) => (Math.abs(b) > Math.abs(a) ? b : a))); })); };
+  const steps = "MCU.RESET on 0..2.4m\nMCU.STEP on 600u..700u every 600u times 3", on = "MCU.DIR on 0..2.4m\n";
+  const close = (is: number[][], want: number[][]) => is.forEach((p, n) => p.forEach((v, k) => assert.ok(Math.abs(v - want[n]![k]!) <= 2, `${is.join(" ")}: ${want.join(" ")}`)));
+  close(tops(on + steps, "pin DR1.MS1 VCC input"), [[71, 71], [0, 100], [-71, 71], [-100, 0]]); // half steps
+  close(tops(steps, "pin DR1.MS1 VCC input"), [[71, 71], [100, 0], [71, -71], [0, -100]]); // the other way round
+  close(tops(on + steps), [[71, 71], [-71, 71], [-71, -71], [71, -71]]); // whole ones
+  close(tops(on + steps, "pin DR1.MS2 VCC input"), [[71, 71], [38, 92], [0, 100], [-38, 92]]); // quarters
+  // not told to go on, or held at its beginning, it lets go; and then it begins where it was, or at the beginning
+  close(tops(`${on}${steps}\nMCU.ENABLE on 650u..1.9m`, "pin DR1.MS1 VCC input"), [[71, 71], [0, 0], [0, 0], [-100, 0]]);
+  close(tops("MCU.RESET on 0..1.3m 1.8m..2.4m\nMCU.STEP on 600u..700u", "pin DR1.MS1 VCC input"), [[71, 71], [100, 0], [0, 0], [71, 71]]);
+  // it is off for 30 µs at a time, once the voltage is that of REF ÷ 8 × 71 %
+  const { r } = run(text("MCU.RESET on 0..2.4m")), ons = r.drives.get("DR1.OUT1A")!.filter(([t]) => t > 1e-3), first = ons.findIndex(([, up]) => !up);
+  assert.ok(Math.abs(ons[first + 1]![0] - ons[first]![0] - 30e-6) < 2e-8); assert.ok(Math.abs(valueAt(r, r.v.get("S1")!, ons[first]![0] - 1e-9) - 0.0707) < 2e-4);
+  assert.match(parse(text("").replace("pin DR1.SENSE1 S1 analog\n", "")).diagnostics.map((d) => d.message).join(), /DR1 needs its SENSE1 too, as analog pins/);
 });

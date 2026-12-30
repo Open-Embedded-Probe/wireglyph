@@ -2,7 +2,7 @@
 /** Null: the output has let go. */
 export type Level = boolean | null;
 /** Outputs that go to the supply of the motor or to ground through so many ohms, each with a diode to either: `drop` volts at `amps`. */
-export type Bridge = { from: string; ohms: number; drop: number; amps: number };
+export type Bridge = { from: string; ohms: number; drop: number; amps: number; /** Where an output goes instead of to ground, as to a resistor that its current is measured by. */ below?: Record<string, string> };
 /** Outputs that pull to ground, each by a pair of transistors: `left` volts at 100 mA before the resistance; with a diode to `from`, where that is wired; what its inputs take goes through a resistor to a junction. */
 export type Charge = { from: string; to: string; set: string; volts: number; per: number; least: number; ohms: number; slow: [share: number, under: number, back: number]; full: number; again: number; starts: [number, number] };
 export type Sink = { from: string; ohms: number; left: number; drop: number; amps: number; breaks: number; input: { ohms: number; volts: number }; /** It is made of MOSFETs: a resistance alone, and nothing goes in at its inputs. */ mos?: boolean };
@@ -47,6 +47,8 @@ export type Logic = {
   follows?: string;
   /** What holds a reset: under which voltage, and how long after it is over that again. */
   resets?: { volts: number; after: number; high: boolean };
+  /** What holds the current of windings by turning them on and off: `at` of the k-th of `senses` is High where `over` says it is looked at, from so much of the voltage at `ref` on, or, for "back", while a current still comes back through its resistor; for "wait" it stays as it was. */
+  chops?: { senses: string[]; ref: string; over: (held: boolean[], k: number, now: number) => number | "back" | "wait" | null; /** What the datasheet gives: the share of `ref` at its most, how long it is off, how long it looks away after it is on, and how much of being off is against the current. */ share: number; off: number; blank: number; fast: number };
   /** What charges a battery from a supply: with `per` ÷ the resistor at `set` amperes, up to its voltage; with a share of that while the battery is under a share of the voltage; not any more once what it takes is under a share, until its voltage has gone back to one. `at` has UP, SLOW and FULL of it. */
   charge?: Charge;
   /** A memory: how many of its bytes are there, and how long it takes to keep what it was told. */
@@ -362,6 +364,36 @@ const charges = (tristate: boolean): Logic => ({
   charge: { from: "VDD", to: "VBAT", set: "PROG", volts: 4.2, per: 1000, least: 2000, ohms: 0.35, slow: [0.1, 0.665, 0.11], full: 0.075, again: 0.965, starts: [3.38, 3.45] },
   out: (_, at, k) => (!at("UP") ? null : k === 0 ? (at("FULL") ? null : true) : at("FULL") === tristate), // an open-drain one pulls while this is so
 });
+/** What turns a stepper motor a step on at each clock, and holds the current of its two windings. It remembers how far it is from where it begins, in 64ths of a round of its currents; and for each winding what goes on (0: it is driven, 1: against its current, 2: around through ground, 3: let go), whether it only goes around while it is off, and until when, in 10 ns. */
+const stepper = (): Logic => {
+  const EACH = 2 + 1 + 31, OFF = 30e-6, BLANK = 1e-6, FAST = 0.3125, SHARE = 1 / 8, TICK = 1e-8, SENSES = ["SENSE1", "SENSE2"], sizes = [16, 8, 4, 2];
+  const wanted = (at: number, k: number): number => { const v = Math.cos(((at + 8 - 16 * k) * Math.PI) / 32); return Math.abs(v) < 1e-9 ? 0 : v; };
+  const of = (held: boolean[], k: number) => { const own = held.slice(6 + EACH * k, 6 + EACH * (k + 1)); return { phase: numberOf(own.slice(0, 2)), slow: own[2]!, until: numberOf(own.slice(3)) }; };
+  return {
+    inputs: ["STEP", "DIR", "MS1", "MS2", "MS3", "ENABLE", "SLEEP", "RESET"], outputs: ["OUT1A", "OUT1B", "OUT2A", "OUT2B"], idle: { MS1: false, MS2: false, MS3: false, ENABLE: false }, bits: 6 + 2 * EACH,
+    power: { from: "VBB", ohms: 0.32, drop: 1.2, amps: 1.5, below: { OUT1A: "SENSE1", OUT1B: "SENSE1", OUT2A: "SENSE2", OUT2B: "SENSE2" } },
+    chops: { senses: SENSES, ref: "REF", share: SHARE, off: OFF, blank: BLANK, fast: FAST, over: (held, k, now) => { const { phase, until } = of(held, k), much = Math.abs(wanted(numberOf(held.slice(0, 6)), k)); return phase === 1 ? (until * TICK - now > OFF * FAST - BLANK ? "wait" : "back") : phase === 0 && !until && much ? SHARE * much : null; } },
+    next: (held, at, rose, _, share) => {
+      if (!at("RESET") || !at("SLEEP")) return held.map(() => false);
+      const now = share("now"), was = numberOf(held.slice(0, 6)), size = at("MS3") ? 1 : sizes[Number(at("MS1")) + 2 * Number(at("MS2"))]!, is = rose("STEP") ? (was + (at("DIR") ? size : 64 - size)) % 64 : was, after = (t: number) => Math.ceil((now + t) / TICK - 1e-6);
+      return [...bitsOf(is, 6), ...SENSES.flatMap((sense, k) => {
+        let { phase, slow, until } = of(held, k);
+        if (now <= 0) return [...bitsOf(2, 2), slow, ...bitsOf(after(BLANK), 31)]; // at first there is no current, and then it begins
+        const [before, next] = [wanted(was, k), wanted(is, k)];
+        if (is !== was) { slow = size === 16 || Math.abs(next) >= Math.abs(before) - 1e-9; if (Math.sign(before) !== Math.sign(next)) { phase = 0; until = after(BLANK); } }
+        if (until && now >= until * TICK * (1 - 1e-9)) { if (phase === 0) until = 0; else if (phase === 2) { phase = 0; until = after(BLANK); } else { phase = 2; until = after(OFF * (1 - FAST)); } }
+        else if (phase === 0 && !until && at(sense)) { phase = slow ? 2 : 1; until = after(slow ? OFF : OFF * FAST); }
+        else if (phase === 1 && !at(sense)) phase = 3;
+        return [...bitsOf(phase, 2), slow, ...bitsOf(until, 31)];
+      })];
+    },
+    wakes: (held) => { const all = SENSES.flatMap((_, k) => of(held, k).until || []); return all.length ? Math.min(...all) * TICK : null; },
+    out: (held, at, k) => {
+      const one = k >> 1, { phase } = of(held, one), way = wanted(numberOf(held.slice(0, 6)), one);
+      return at("ENABLE") || !at("RESET") || !at("SLEEP") || phase === 3 || !way ? null : phase === 2 ? false : (way > 0) === (k % 2 === 0) === (phase === 0);
+    },
+  };
+};
 const LOGIC: Record<string, Logic> = {
   WS2812: lamp(), MCP4725: giver(), PCF8574: quasi(0x20), PCF8574A: quasi(0x38), PCA9685: dimmer(),
   "24LC64": store(32), "24LC256": store(64), "24LC512": store(128),
@@ -431,6 +463,7 @@ const LOGIC: Record<string, Logic> = {
     power: { from: "VM", ohms: 0.1525, drop: 1, amps: 1 },
     out: (_, at, k) => { const x = k < 2 ? "A" : "B", one = at(`${x}IN1`), two = at(`${x}IN2`); return at("MODE") ? two && one === !!(k % 2) : half(one, two, k % 2); },
   },
+  A4988: stepper(),
   // one bridge
   TB67H450: {
     inputs: ["IN1", "IN2"], outputs: ["OUT1", "OUT2"], idle: {}, levels: [0.8, 2], bits: 0,
@@ -474,7 +507,7 @@ const METERS: Record<string, Meter> = { INA219: { plus: "VIN+", minus: "VIN-", s
 export const TYPES = [...Object.keys(LOGIC), ...Object.keys(METERS)].map((n) => (n === "4017" || n === "4511" ? `CD${n}` : /^\d+$/.test(n) ? `74HC${n}` : n));
 /** A name without the letters for what it is made in, or for its case: those make no difference here. */
 const plain = (name: string): string => /^MCP10[01]-\d{3}/.exec(name)?.[0] ?? (/^PCF8574A?/.exec(name)?.[0] ?? (/^24(?:AA|LC|FC|C)(?:32|64|128|256|512)\b/.test(name) ? (/32|64/.test(name) ? "24LC64" : /512/.test(name) ? "24LC512" : "24LC256") : null) ?? older(name));
-const older = (name: string): string => /^(?:TJ|ICL|NJU|MAX|TC|LMC)7660/.test(name) ? "TJ7660" : /^(?:LTC|MAX|ADM|SN75LBC|SN75HVD|UTRS)3?485/.test(name) ? "MAX485" : /^MCP25(?:51|6[12])/.test(name) ? "MCP2561" : /^(?:WS281[1-3]|SK6812)/.test(name) ? "WS2812" : /^(?:NE|NA|SA|SE|LM|NJM)555/.test(name) ? "NE555" : /^LMC555/.test(name) ? "LMC555" : /^(?:MC3[34]063|NJM2360)/.test(name) ? "MC34063" : /^(?:74[A-Z]*|CD)(\d+)[A-Z]*$/.exec(name)?.[1] ?? /^(?:ULN|TBD?|DRV|INA|MCP|PCA|CH|TCK|MIC|RT|ADT)\d+(?:H\d+)?/.exec(name)?.[0] ?? "";
+const older = (name: string): string => /^(?:TJ|ICL|NJU|MAX|TC|LMC)7660/.test(name) ? "TJ7660" : /^(?:LTC|MAX|ADM|SN75LBC|SN75HVD|UTRS)3?485/.test(name) ? "MAX485" : /^MCP25(?:51|6[12])/.test(name) ? "MCP2561" : /^(?:WS281[1-3]|SK6812)/.test(name) ? "WS2812" : /^(?:NE|NA|SA|SE|LM|NJM)555/.test(name) ? "NE555" : /^LMC555/.test(name) ? "LMC555" : /^(?:MC3[34]063|NJM2360)/.test(name) ? "MC34063" : /^(?:74[A-Z]*|CD)(\d+)[A-Z]*$/.exec(name)?.[1] ?? /^(?:ULN|TBD?|DRV|A|INA|MCP|PCA|CH|TCK|MIC|RT|ADT)\d+(?:H\d+)?/.exec(name)?.[0] ?? "";
 const find = <T>(all: Record<string, T>, name: string | undefined): T | undefined => { const n = plain(name ?? ""); return Object.hasOwn(all, n) ? all[n] : undefined; };
 /** Whether a pin is an input or an output as is written. */
 export const isEither = (logic: Logic | undefined, pin: string): boolean => !!logic && (!!logic.ports?.pins.includes(pin) || logic.pair?.plus === pin || logic.pair?.minus === pin || !!logic.mux?.groups.some((g) => g.common === pin || g.ways.includes(pin)));

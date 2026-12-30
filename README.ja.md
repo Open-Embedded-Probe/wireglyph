@@ -394,10 +394,13 @@ pin DR1.AO2   M2   output
 | `TB6612FNG` | モーター 2 つを両方向に回す | `AIN1` `AIN2` `PWMA` `BIN1` `BIN2` `PWMB` `STBY` | `AO1` `AO2` `BO1` `BO2` | `VM` |
 | `DRV8835` | 同じ。`MODE` を High にすると、`AIN1` が向き、`AIN2` が入り切りになる | `AIN1` `AIN2` `BIN1` `BIN2`（`MODE`） | `AOUT1` `AOUT2` `BOUT1` `BOUT2` | `VM` |
 | `TB67H450` | モーター 1 つを両方向に回す | `IN1` `IN2` | `OUT1` `OUT2` | `VM` |
+| `A4988` | ステッピングモーターを、`STEP` が上がるたびに 1 段回す | `STEP` `DIR` `SLEEP` `RESET`（`MS1` `MS2` `MS3` `ENABLE`） | `OUT1A` `OUT1B` `OUT2A` `OUT2B` | `VBB` |
 | `ULN2003` | 7 つの線を GND へ引く。出力は `open-drain` と書く | `1B`〜`7B` | `1C`〜`7C` | （`COM`） |
 | `TBD62083` | 8 つの線を、MOSFET で GND へ引く。出力は `open-drain` と書く | `I1`〜`I8` | `O1`〜`O8` | （`COMMON`） |
 
 入力は、使う出力に関わるものだけを書きます。`VM` は `power` の端子で、出力の High はここから来ます。`ULN2003` の `COM` と `TBD62083` の `COMMON` は、コイルの電圧を逃がすダイオードの行き先です。
+
+`A4988` には、電流を決める `REF` と、電流を測る `SENSE1` `SENSE2` も要ります。どれも `analog` の端子です。`SENSE1` と `SENSE2` は、それぞれ 0.1 Ω ほどの抵抗で GND につなぎます。モーターの巻線は、`L1 A1 B1 2.8m 1.5` のように、抵抗のあるコイルとして書きます。
 
 ### DC/DC コンバーターの IC
 
@@ -627,6 +630,7 @@ R6  LOAD GND  10
 - `PCF8574` の離した端子には、33 kΩ のプルアップがあるとみなします（3.3 V で 0.1 mA）。データシートにあるのは、0.03〜0.3 mA という範囲だけです。1 を書いた直後に短く強く引く働きと、`INT` の遅れは扱いません。
 - `PCA9685` の時計は 25 MHz ちょうどで、見始めた時から数えているとみなします。実物は数 % ずれ、動かし始めた時から数えます。出力の抵抗は 50 Ω で、I2C の区切り（ストップ）で変わります。
 - `MCP100` は、データシートの標準の電圧（`270` なら 2.625 V）で働き、0.05 V 上で戻り始めて、350 ms 待ちます。実物では 150〜700 ms です。気づくまでの約 10 µs と、働くのに 1 V 要ることは扱いません。
+- `A4988` の電流の上限は、`REF` の電圧 ÷（8 × 測る抵抗）です。1 つの出力は 0.32 Ω、ダイオードは 1.5 A で 1.2 V です。電流は 30 µs だけ切り、入れてから 1 µs は見ません。`ROSC` は VDD につないだとみなします。軸の回り方、回るモーターが起こす電圧、起きるまでの 1 ms、過熱や過電流で止まる働きは扱いません。
 - `TBD62083` の出力は 2 Ω です。ダイオードは、データシートの最大の 2 V とします。入力は 2.5 V から High、0.6 V までが Low です。入力の電流（実物は 0.1 mA 以下）は扱いません。
 - 記憶の IC は、書いたものを残すのに、データシートの最大の 5 ms をいつも使います。実物は、もっと早く終わることが多いです。
 - `MCP73831` は、名前に `-2AC` が付くもので、標準の値を使います。電源が 3.45 V を超えると働きます。IC が使う電流（約 0.5 mA）と、熱くなると電流を減らす働きは扱いません。電池は、充電しても増えず、書いた電圧のままです。
@@ -748,6 +752,7 @@ R6  LOAD GND  10
 | モーターが回り始める時の電流 | [motor-start.glyph](examples/motor-start.glyph) | [SVG](examples/motor-start.svg) |
 | モーター | [motor.glyph](examples/motor.glyph) | [SVG](examples/motor.svg) |
 | モーターを専用の IC で動かす | [motor-driver.glyph](examples/motor-driver.glyph) | [SVG](examples/motor-driver.svg) |
+| ステッピングモーターを A4988 で回す | [stepper.glyph](examples/stepper.glyph) | [SVG](examples/stepper.svg) |
 | スピーカーを鳴らす | [speaker.glyph](examples/speaker.glyph) | [SVG](examples/speaker.svg) |
 | スイッチでモーターの向きを選ぶ | [select.glyph](examples/select.glyph) | [SVG](examples/select.svg) |
 | モーターの向きを変える H ブリッジ | [h-bridge.glyph](examples/h-bridge.glyph) | [SVG](examples/h-bridge.svg) |

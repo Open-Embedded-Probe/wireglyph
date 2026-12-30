@@ -193,7 +193,7 @@ function netlist(doc: Guarded, values: Map<string, number>, out: Set<string>, ge
     asked.push([id, `i(Vq${k})`, false]);
   });
   models.push(".model DB D(IS=1e-12 N=1)");
-  const how = `.options temp=${CELSIUS} tnom=${CELSIUS} reltol=1e-5 ${gently ? `abstol=1e-9 vntol=1e-6${held ? " cshunt=1e-12" : ""}` : "abstol=1e-13 vntol=1e-8"} gmin=1e-13 method=gear`;
+  const how = `.options temp=${CELSIUS} tnom=${CELSIUS} ${held ? "reltol=1e-3 abstol=1e-8 vntol=1e-5 gmin=1e-9 cshunt=1e-12" : gently ? "reltol=1e-5 abstol=1e-9 vntol=1e-6 gmin=1e-13" : "reltol=1e-5 abstol=1e-13 vntol=1e-8 gmin=1e-13"} method=gear`;
   return { lines: ["compare", ...lines, ...models, how, `.tran ${end / 4000} ${end} 0 ${end / (doc.elements.some((e) => e.kind === "TMR") ? 100_000 : 4000)}`], asked };
 }
 
@@ -268,8 +268,8 @@ function driven(source: string, values: Map<string, number>, out: Set<string>): 
       lines.push(sw(n, p.net, `Y${n}`, power.ohms), `LED${n} Y${n} GND ${power.left}V 100mA`, ...(from ? [`LED${n + 1} ${p.net} ${from} ${power.drop}V ${power.amps}A`] : []));
       drive(drives, `SW${n}`, spans(ons)); return;
     }
-    if (p.kind === "input") return;
-    lines.push(sw(n, from!, p.net, power.ohms), sw(n + 1, p.net, GND, power.ohms), `LED${n} ${p.net} ${from} ${power.drop}V ${power.amps}A`, `LED${n + 1} GND ${p.net} ${power.drop}V ${power.amps}A`);
+    if (p.kind !== "output") return;
+    lines.push(sw(n, from!, p.net, power.ohms), sw(n + 1, p.net, power.below ? other(power.below[p.name]!) : GND, power.ohms), `LED${n} ${p.net} ${from} ${power.drop}V ${power.amps}A`, `LED${n + 1} ${power.below ? other(power.below[p.name]!) : GND} ${p.net} ${power.drop}V ${power.amps}A`);
     const high = spans(ons), free = spans(off), cuts = [...new Set([0, end, ...high.flat(), ...free.flat()])].sort((a, b) => a - b), within = (all: [number, number][], t: number) => all.some(([a, b]) => t >= a && t < b);
     drive(drives, `SW${n}`, high); drive(drives, `SW${n + 1}`, cuts.slice(1).flatMap((b, k): [number, number][] => { const a = cuts[k]!, mid = (a + b) / 2; return within(high, mid) || within(free, mid) ? [] : [[a, b]]; }));
   });

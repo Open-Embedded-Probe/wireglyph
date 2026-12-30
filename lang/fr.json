@@ -120,6 +120,7 @@
   "quasi": "une broche de {0} tire vers GND après un 0 et est relâchée après un 1, avec un faible pull-up interne (pris à {1}) ; au départ toutes sont à 1",
   "pulls": "les sorties de {0} ne font que tirer à la masse, à travers {1} ; ses entrées sont à High à partir de {2}, et leur courant (0,1 mA au plus) n’est pas traité",
   "keeps": "de {0} il n’y a que les {1} premiers octets, tous à 0xFF au départ ; après une écriture il ne répond pas pendant {2}",
+  "chops": "{0} coupe le courant d’un enroulement à la tension de {1} ÷ ({2} × la résistance de mesure) × la part du pas, le rétablit {3} plus tard et ne le regarde pas pendant {4} ; pour un pas vers moins de courant, la tension est inversée pendant les {5} premières ; ce que produit un moteur qui tourne n’est pas traité",
   "charge": "{0} charge avec {1} ÷ la résistance à {2} (en Ω) ampères, jusqu’à {3}. Tant que la batterie est sous {5}, seuls {4} passent. À {3} il s’arrête quand le courant est tombé à {6}, et recommence sous {7}",
   "feed": "{0} a {1} quand il est passant ; sa sortie commence à monter environ {2} après la mise en marche et met environ {3} ; même coupé, le courant revient si la sortie est plus haute que l’entrée ; il ne limite pas le courant",
   "empties": "{0}, une fois coupé, relie sa sortie à GND par {1}",

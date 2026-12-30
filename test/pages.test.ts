@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { choose, chosen } from "../src/choice.ts";
+import { clean } from "../src/clean.ts";
+import { draw } from "../src/index.ts";
 import { page } from "../src/page.ts";
 import { parse } from "../src/parse.ts";
 import "../src/languages.ts";
@@ -35,4 +37,21 @@ test("what a reader chooses is kept in the browser, where that keeps anything", 
     put({ getItem: () => { throw new Error("not allowed"); }, setItem: () => { throw new Error("not allowed"); } });
     choose({ theme: "dark" }); assert.deepEqual(chosen(), {});
   } finally { if (own) Object.defineProperty(globalThis, "localStorage", own); else Reflect.deleteProperty(globalThis, "localStorage"); }
+});
+
+test("a page leads back to a list only where it is told of one", () => {
+  const text = "R1 A GND 1k\npower A 5\n@style\nlang ja";
+  assert.match(page(text, { index: "index.html#a" }).svg!, /<a id="index" href="index\.html#a">← 回路の一覧<\/a>/);
+  assert.doesNotMatch(page(text).svg!, /<a id="index"/);
+  for (const f of readdirSync("examples").filter((f) => f.endsWith(".glyph")).map((f) => f.slice(0, -6))) assert.ok(readFileSync(`examples/${f}.html`, "utf8").includes(`href="index.html#${f}"`), f);
+});
+
+test("the circuit that is copied is the one drawn alone, with the values and symbols of the page", () => {
+  const text = readFileSync("examples/led.glyph", "utf8"), doc = parse(text), inner = (svg: string) => svg.replace(/<style>.*<\/style>/, "");
+  assert.equal(inner(clean(doc).svg), inner(draw(text).svg!));
+  const own = clean(doc, { symbols: "ansi", theme: "dark" }, new Map([["R1", 4700]]), new Set(["LED1"])).svg;
+  assert.match(own, /4\.7 kΩ/); assert.match(own, /class="gone"|class="[^"]* gone"/); assert.match(own, /\.bg\{fill:#12161f\}/);
+  assert.equal(inner(clean(doc, { symbols: "ansi" }).svg), inner(draw(text, { symbols: "ansi" }).svg!));
+  assert.match(clean(doc, { theme: "auto" }).svg, /\.bg,\.port\{fill:#fff\}/); // on white, whatever the screen has
+  assert.doesNotMatch(clean(doc, { theme: "auto" }).svg, /prefers-color-scheme/);
 });

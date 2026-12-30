@@ -5,6 +5,7 @@ import { parse, slidOf } from "./parse.ts";
 import { frame, picture, type RenderOptions, symbolsOf, type Symbols } from "./render.ts";
 import { endOf, isSteady, simulate, sweep, type Run } from "./sim.ts";
 import { isEven, scaleOf, showOf, showTurn } from "./value.ts";
+import { clean } from "./clean.ts";
 import { choose, chosen } from "./choice.ts";
 import { pageStyles, THEMES, type Theme } from "./theme.ts";
 import { writtenIn } from "./written.ts";
@@ -89,6 +90,27 @@ function show(lang: Lang, kept?: Kept): Shown {
 
   const ghost = el("p", { className: "ghosted" }, L(steady ? "curve" : "ghost"));
   note.append(...[...doc.show.notes, ...(readersOf(doc).length && (!steady || sliders.length) ? [L("band")] : []), ...(sliders.length || toggles.length ? [ghost] : []), joinedOf(doc, l), assumedOf(doc)].filter(Boolean).map((s) => (typeof s === "string" ? el("p", {}, s) : s)));
+
+  // the circuit alone, to copy as an image or to save
+  const back = document.getElementById("index");
+  if (back) back.textContent = `← ${L("index")}`;
+  const alone = () => clean(doc, { ...options, symbols: shape.value as Symbols, theme: themes.value as Theme }, values(), gone()), called = decodeURIComponent(location.pathname.split("/").at(-1)!).replace(/\.html?$/, "") || "circuit";
+  const save = (blob: Blob, kind: string) => { const a = el("a", { href: URL.createObjectURL(blob), download: `${called}.${kind}` }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 10_000); };
+  const drawn = async (): Promise<Blob> => {
+    const { svg, w, h } = alone(), image = new Image(), canvas = el("canvas", { width: Math.round(3 * w), height: Math.round(3 * h) });
+    image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+    await image.decode();
+    canvas.getContext("2d")!.drawImage(image, 0, 0, canvas.width, canvas.height);
+    return new Promise((ok, no) => canvas.toBlob((b) => (b ? ok(b) : no(new Error("no image"))), "image/png"));
+  };
+  const copyIt = el("button", { type: "button" }, L("copyPicture")), saveIt = el("button", { type: "button" }, L("savePicture"));
+  copyIt.addEventListener("click", async () => {
+    const image = drawn();
+    // where a page may not put an image there, it is saved
+    try { await navigator.clipboard.write([new ClipboardItem({ "image/png": image })]); copyIt.textContent = L("copied"); setTimeout(() => { copyIt.textContent = L("copyPicture"); }, 2000); } catch { save(await image, "png"); }
+  });
+  saveIt.addEventListener("click", () => save(new Blob([alone().svg], { type: "image/svg+xml" }), "svg"));
+  document.getElementById("take")!.replaceChildren(copyIt, saveIt);
 
   // how the circuit is written, in the language it is read in; it stays open when that changes
   const box = document.getElementById("written");

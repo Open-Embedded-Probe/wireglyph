@@ -4,7 +4,7 @@
 
 Write a circuit as text; get a schematic that is easy to read and a page where you can try how it behaves.
 
-**[See the examples move](https://open-embedded-probe.github.io/wireglyph/examples/)**
+**[See the examples move](https://open-embedded-probe.github.io/wireglyph/examples/)** · [GitHub](https://github.com/Open-Embedded-Probe/wireglyph)
 
 WireGlyph is for cutting a small part out of the circuits around a microcontroller, looking into it and learning how it works. It is not a tool for making circuit boards.
 
@@ -30,9 +30,12 @@ A page is one file that needs nothing else, not even a network. Beside the name 
 | `--theme auto\|light\|dark\|print` | Colours. `print` is grayscale, for paper |
 | `--symbols iec\|ansi` | The standard of the symbols: IEC 60617, or ANSI. IEC if it is not given |
 | `--source` | The page also shows the text it is made from. The pages of the examples are made with it |
+| `--index URL` | The page has a link at its top, back to a list of circuits |
 | `--lang en` | Language |
 
 On a page the reader can choose the symbols, the style (light, dark, or grayscale for print) and the language. What is chosen stays in the browser (`localStorage`) and holds for the other pages of the same site.
+
+“Copy the schematic” under the picture copies the schematic alone, without currents and voltages, as an image (PNG). It has the values set with the sliders and the symbols chosen. Its background is white if the style is “Auto” or “Light”. “Save as SVG” makes a file of the same picture.
 
 For a sheet to print, use `--still --theme print`. A circuit without a `@drive` section, which says what moves, has curves in place of waves: how the voltages go with the value of a slider. On a page with more than one slider, the one the curves go along is chosen right above them.
 

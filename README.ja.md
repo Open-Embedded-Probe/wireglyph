@@ -4,7 +4,7 @@
 
 回路をテキストで書くと、読みやすい回路図と、動きを試せるページができます。
 
-**[動く例を見る](https://open-embedded-probe.github.io/wireglyph/examples/)**
+**[動く例を見る](https://open-embedded-probe.github.io/wireglyph/examples/)**　[GitHub](https://github.com/Open-Embedded-Probe/wireglyph)
 
 マイコンのまわりの回路から一部を切り取り、どう動くかを調べて学ぶための道具です。基板を作るための道具ではありません。
 
@@ -30,9 +30,12 @@ node build/src/cli.js examples/button.glyph -o button.html    # 動かせるペ�
 | `--theme auto\|light\|dark\|print` | 色。`print` は印刷用のグレースケール |
 | `--symbols iec\|ansi` | 図記号の規格。`iec` は今の JIS（C 0617）と IEC、`ansi` は旧 JIS（C 0301）と ANSI の形。書かなければ `iec` |
 | `--source` | ページに「この図の書き方」を付け、元のテキストも見せます。例のページはこれで作っています |
+| `--index URL` | ページの上に「回路の一覧」へ戻るリンクを付けます |
 | `--lang ja` | 言語 |
 
 ページでは、図記号、スタイル（明るい、暗い、印刷用の白黒）、言語を選べます。選んだものはブラウザーの中（`localStorage`）に残り、同じサイトのほかのページにも効きます。
+
+図の下の「回路図をコピー」は、電流や電圧を除いた回路図だけを画像（PNG）としてコピーします。つまみで変えた値と、選んだ図記号はそのまま入ります。スタイルが「自動」か「明るい」なら背景は白です。「SVG で保存」は同じ図をファイルにします。
 
 印刷用の 1 枚は `--still --theme print` で作ります。動きを書く `@drive` がない回路では、波形の代わりに、つまみの値と電圧の関係を表す曲線が出ます。つまみがいくつかあるページでは、曲線の横軸にするつまみを、そのすぐ上で選べます。
 

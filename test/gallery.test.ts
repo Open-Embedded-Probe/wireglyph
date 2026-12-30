@@ -9,7 +9,8 @@ test("the page of examples has each of them once, is as it is kept, and leads to
   assert.equal(html, readFileSync("examples/index.html", "utf8"), "npm run examples");
   const links = [...html.matchAll(/<a [^>]*href="([^"]+)"/g)].map((m) => m[1]!);
   assert.ok(links.length >= GROUPS.flatMap((g) => g.examples).length);
-  for (const to of links) assert.ok(existsSync(`examples/${to}`), to);
+  assert.ok(links.includes("https://github.com/Open-Embedded-Probe/wireglyph"));
+  for (const to of links.filter((l) => !l.startsWith("https://"))) assert.ok(existsSync(`examples/${to}`), to);
   assert.doesNotMatch(html, /<(h3|p)[^>]*><\//, "a title or a sentence is missing");
 });
 

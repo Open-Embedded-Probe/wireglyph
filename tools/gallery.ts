@@ -9,6 +9,7 @@ import { pageStyles, THEMES } from "../src/theme.ts";
 import { WORDS as FIXED } from "../src/words.ts";
 import "../src/languages.ts";
 
+const HOME = "https://github.com/Open-Embedded-Probe/wireglyph";
 const LANGS = ["ja", "en"] as const;
 type Words = Record<(typeof LANGS)[number], string>;
 export const GROUPS: { title: Words; examples: string[] }[] = [
@@ -32,7 +33,7 @@ select{font:inherit;color:inherit;background:var(--box);border:1px solid var(--l
 h2{font-size:18px;margin:36px 0 12px}ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:28px 24px}
 li a{display:block;color:inherit;text-decoration:none}img{display:block;width:100%;height:200px;object-fit:contain;border:1px solid var(--line);border-radius:8px;box-sizing:border-box;padding:4px}
 a:hover img,a:focus-visible img{border-color:var(--wire)}a:focus-visible{outline:2px solid var(--wire);outline-offset:4px;border-radius:8px}h3{font-size:15px;margin:8px 0 0}a:hover h3{text-decoration:underline}
-li p{margin:2px 0 0;font-size:13px;color:var(--mute)}p,h3{word-break:auto-phrase;text-wrap:pretty}html[lang=ja] .en,html[lang=en] .ja,html[data-symbols=ansi] .iec,html:not([data-symbols=ansi]) .ansi{display:none}html[data-theme=print] img{filter:grayscale(1) contrast(1.4)}header div{display:flex;flex-wrap:wrap;gap:6px 16px}`;
+li p{margin:2px 0 0;font-size:13px;color:var(--mute)}p,h3{word-break:auto-phrase;text-wrap:pretty}html[lang=ja] .en,html[lang=en] .ja,html[data-symbols=ansi] .iec,html:not([data-symbols=ansi]) .ansi{display:none}html[data-theme=print] img{filter:grayscale(1) contrast(1.4)}header div{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center}header a{color:var(--wire)}li{scroll-margin-top:16px}`;
 // what was chosen on any of the pages, or what suits the reader, or English
 const SCRIPT = `${chosen}${choose}
 const root=document.documentElement,$=(id)=>document.getElementById(id),at=(list,...some)=>some.find((s)=>list.includes(s)),q=new URLSearchParams(location.search).get("lang");
@@ -54,7 +55,7 @@ export function gallery(): string {
       return iec === ansi ? [image(iec, "")] : [image(iec, " iec"), image(ansi, " ansi")];
     });
     const said = docs.ja.show.notes.length ? { ja: first(docs.ja.show.notes[0]!), en: first(docs.en.show.notes[0]!) } : WORDS.still, title = { ja: docs.ja.title, en: docs.en.title };
-    return `<li><a href="${name}.html">${images.join("")}${both("h3", title)}${both("p", said)}</a></li>`;
+    return `<li id="${name}"><a href="${name}.html">${images.join("")}${both("h3", title)}${both("p", said)}</a></li>`;
   };
   const says = Object.fromEntries(LANGS.map((k) => [k, { title: WORDS.title[k], ...Object.fromEntries((["iec", "ansi", ...THEMES] as const).map((w) => [w, FIXED[k]![w]])) }]));
   const pick = (id: string, word: "symbol" | "style" | "language", of: readonly string[]) => `<label>${both("span", { ja: FIXED.ja![word], en: FIXED.en![word] })} <select id="${id}">${of.map((v) => `<option value="${v}" data-word="${v}"></option>`).join("")}</select></label>`;
@@ -62,7 +63,7 @@ export function gallery(): string {
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(WORDS.title.en)}</title>
 <style id="look">${pageStyles("auto", "en", LANGS)}</style><style>${CSS}</style></head><body><main>
-<header>${both("h1", WORDS.title)}<div>${pick("symbols", "symbol", ["iec", "ansi"])}${pick("theme", "style", THEMES)}<label>${both("span", { ja: FIXED.ja!.language, en: FIXED.en!.language })} <select id="lang"><option value="ja">日本語</option><option value="en">English</option></select></label></div></header>
+<header>${both("h1", WORDS.title)}<div>${pick("symbols", "symbol", ["iec", "ansi"])}${pick("theme", "style", THEMES)}<label>${both("span", { ja: FIXED.ja!.language, en: FIXED.en!.language })} <select id="lang"><option value="ja">日本語</option><option value="en">English</option></select></label><a href="${HOME}">GitHub</a></div></header>
 ${both("p", WORDS.lead).replaceAll('<p class="', '<p class="lead ')}
 ${GROUPS.map((g) => `<section>${both("h2", g.title)}<ul>\n${g.examples.map(card).join("\n")}\n</ul></section>`).join("\n")}
 </main><script>const LOOKS=${JSON.stringify(Object.fromEntries(THEMES.map((t) => [t, pageStyles(t, "en", LANGS)])))},SAYS=${JSON.stringify(says)};

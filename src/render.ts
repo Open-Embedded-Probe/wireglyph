@@ -7,7 +7,7 @@ import { wordsOf, type Lang } from "./words.ts";
 /** The standard the symbols are of. `ansi`: ANSI Y32.2, which the old JIS C 0301 is close to; `iec`: IEC 60617, which today's JIS C 0617 takes over. */
 export type Symbols = "ansi" | "iec";
 export const symbolsOf = (doc: Doc, options: RenderOptions): Symbols => options.symbols ?? doc.style.symbols ?? "iec";
-export type RenderOptions = { theme?: Theme; symbols?: Symbols; /** The language of the words, where the text has them in it. */ lang?: Lang; /** A page shows the text it is made from too, as an example of how to write one. */ source?: true };
+export type RenderOptions = { theme?: Theme; symbols?: Symbols; /** The language of the words, where the text has them in it. */ lang?: Lang; /** A page shows the text it is made from too, as an example of how to write one. */ source?: true; /** Where a link of a page back to the list it is chosen from leads. */ index?: string };
 /** The circuit at one time. Pins go by PART.PIN. */
 export type Moment = {
   flows: string[]; live: string[];
@@ -17,7 +17,7 @@ export type Moment = {
   /** Values other than the text's, as they are shown. */
   values: ReadonlyMap<string, string>;
 };
-const STILL: Moment = { flows: [], live: [], on: new Set(), off: new Set(), gone: new Set(), loose: new Set(), values: new Map() };
+export const STILL: Moment = { flows: [], live: [], on: new Set(), off: new Set(), gone: new Set(), loose: new Set(), values: new Map() };
 
 export const esc = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 const n = (v: number) => String(Math.round(v * 100) / 100);

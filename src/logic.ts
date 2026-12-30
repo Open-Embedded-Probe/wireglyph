@@ -1205,6 +1205,34 @@ const leaning = (): Logic => {
   });
   return { inputs: ["SCL", "SDO", "CS"], outputs: ["SDA"], both: ["SDA"], idle: { SDO: false, CS: true }, bits: bus.bits, tilt: { late: LATE }, next: bus.next, out: bus.pulls };
 };
+/** The same with a gyroscope, which has nothing to tell of what is at rest. Its memory: the register that comes next, those of `KEPT`, and since when it is awake. It begins asleep. Taps, interrupts, the memory for many samples and other sensors behind it are not there. */
+const turning = (): Logic => {
+  const LATE = 4e-3, KEPT = [0x19, 0x1a, 0x1b, 0x1c, 0x6b], POWER = 0x6b, REGS = 8, SINCE = REGS + 8 * KEPT.length, AT_25 = -3920;
+  const of = (m: boolean[], at: number) => { const k = KEPT.indexOf(at); return k < 0 ? 0 : numberOf(m.slice(REGS + 8 * k, REGS + 8 * k + 8)); };
+  /** One sample: a thousand a second at most, less often by the divider. */
+  const first = (m: boolean[]) => { const many = 1 + of(m, 0x19), even = of(m, 0x1a) & 7; return 1e-3 * (even && even < 7 ? many : Math.max(1, many / 8)); };
+  const FRESH = [...bitsOf(0, REGS), ...KEPT.flatMap((at) => bitsOf(at === POWER ? 0x40 : 0, 8)), ...bitsOf(0, 32)], on = (m: boolean[]) => bitsOf((numberOf(m.slice(0, 8)) + 1) & 255, 8);
+  const bus = onBus({
+    address: (at) => (at("AD0") ? 0x69 : 0x68), fresh: FRESH,
+    write: (m, byte, k, share) => {
+      if (!k) return [...bitsOf(byte, 8), ...m.slice(8)];
+      const to = numberOf(m.slice(0, 8)), at = KEPT.indexOf(to), next = [...on(m), ...m.slice(8)];
+      if (at < 0) return next;
+      if (to === POWER && byte & 0x80) return [...on(m), ...FRESH.slice(8)]; // all as at first
+      if (to === POWER && !(byte & 0x40) && of(m, POWER) & 0x40) next.splice(SINCE, 32, ...bitsOf(ticks(share!("now")), 32));
+      next.splice(REGS + 8 * at, 8, ...bitsOf(byte, 8));
+      return next;
+    },
+    read: (m, _, share) => {
+      const from = numberOf(m.slice(0, 8)), awake = !(of(m, POWER) & 0x40) && ticks(share("now")) >= numberOf(m.slice(SINCE, SINCE + 32)) + ticks(LATE + first(m)), next = [...on(m), ...m.slice(8)];
+      if (from === 0x75) return [0x68, next];
+      if (from < 0x3b || from > 0x48) return [of(m, from), next];
+      const turn = (share("°") * Math.PI) / 180, one = 16384 >> ((of(m, 0x1c) >> 3) & 3), all = [Math.sin(turn) * one, 0, Math.cos(turn) * one, AT_25].map((v) => Math.min(32767, Math.round(v + 1e-9)) & 0xffff), word = all[(from - 0x3b) >> 1] ?? 0;
+      return [!awake ? 0 : (from - 0x3b) & 1 ? word & 255 : word >> 8, next];
+    },
+  });
+  return { inputs: ["SCL", "AD0"], outputs: ["SDA"], both: ["SDA"], idle: { AD0: false }, bits: bus.bits, tilt: { late: LATE }, next: bus.next, out: bus.pulls };
+};
 /** What two kinds of displays have inside. Its memory: two lines of 40 letters, where the next one goes (the 7th bit: not to those), and how it is set; then until when it is busy. `faint`: nothing is seen before its contrast is set. */
 const LINE = 40, display = (cols: number, faint: boolean, busy: number, clears: number) => {
   const AT = 16 * LINE, ON = AT + 8, UP = ON + 1, FOUR = UP + 1, TWO = FOUR + 1, MORE = TWO + 1, FED = MORE + 1, DARK = FED + 1, SHIFT = DARK + 6, UNTIL = SHIFT + 6, SIZE = UNTIL + 32;
@@ -1552,7 +1580,7 @@ const LOGIC: Record<string, Logic> = {
   },
   // seven that pull to ground
   ULN2003: darlingtons(7), ULN2803: darlingtons(8),
-  ADXL345: leaning(),
+  ADXL345: leaning(), MPU6050: turning(),
 };
 /** What a part that measures a current shows of what is at its pins: the voltage between two of them, and that of the second over ground, each in steps and up to so much. */
 export type Meter = { plus: string; minus: string; shunt: { step: number; most: number }; bus: { step: number; most: number; /** Where it has a pin of its own for that. */ at?: string }; pins: Record<string, "open-drain" | "input" | "analog"> };
@@ -1567,7 +1595,7 @@ const numbered = (name: string): string | undefined => {
   const one = /^(?:74[A-Z]+1G|TC7S[A-Z]*)(\d+)[A-Z]*$/.exec(name)?.[1], few = /^(?:74[A-Z]+[23]G|TC7W[A-Z]*)(00|02|04|06|07|08|14|32|34|86|125|126)[A-Z]*$/.exec(name)?.[1], n = few === "34" ? "4050" : few ?? /^(?:74[A-Z]*|CD|HEF|HCF|MC1|TC)(\d+)[A-Z]*$/.exec(name)?.[1];
   return one ? `1G${one}` : n && (SAME[n] ?? n);
 };
-const older = (name: string): string => /^74[A-Z]+(?:[12]T45|8T245)(?!\d)/.test(name) ? /(?:[12]T45|8T245)/.exec(name)![0] : /^PCA9306/.test(name) ? "PCA9306" : /^HC-SR04/.test(name) ? "HC-SR04" : /^SG90/.test(name) ? "SG90" : /^ADXL345/.test(name) ? "ADXL345" : /^AQM(?:0802|1602)/.test(name) ? name.slice(0, 7) : /^(?:SC1602|HD44780|LCD1602)/.test(name) ? "SC1602" : /^TSOP\d+(?:30|33|36|38|40|56)$/.test(name) ? `TSOP382${name.slice(-2)}` : /^(?:OSRB38C9|VS1838)/.test(name) ? "TSOP38238" : /^DHT11/.test(name) ? "DHT11" : /^(?:AM230[12]|DHT2[12])/.test(name) ? "DHT22" : /^TD620[08]3/.test(name) ? (name[5] === "8" ? "ULN2803" : "ULN2003") : /^TXS010[248]/.test(name) ? name.slice(0, 7) : /^TMP102/.test(name) ? "TMP102" : /^BH1750/.test(name) ? "BH1750" : /^(?:TCA|PCA)954[68]/.test(name) ? `TCA${name.slice(3, 7)}` : /^SHT3[015]/.test(name) ? "SHT31" : /^(?:AHT2[015]|DHT20)/.test(name) ? "AHT20" : /^LM75/.test(name) ? "LM75" : /^ADS1[01]15/.test(name) ? name.slice(0, 7) : /^TP4056/.test(name) ? "TP4056" : /^MAX7219/.test(name) ? "MAX7219" : /^L298/.test(name) ? "L298" : /^L293/.test(name) ? /^L293D?/.exec(name)![0] : /^TC442[678]/.test(name) ? name.slice(0, 6) : /^SN65HVD23[012]/.test(name) ? "SN65HVD230" : /^HX711/.test(name) ? "HX711" : /^HT16K33/.test(name) ? "HT16K33" : /^TPIC6B595/.test(name) ? "TPIC6B595" : /^ACS712/.test(name) ? `ACS712-${/(?:05|20|30)(?=[AB]?)/.exec(name.slice(6))?.[0] ?? "05"}` : /^MCP41[35]1/.test(name) ? `${name.slice(0, 7)}-${/-(502|103|503|104)/.exec(name)?.[1] ?? "103"}` : /^(?:TCA9534|PCA9554)/.test(name) ? /^(?:TCA9534|PCA9554)A?/.exec(name)![0] : /^(?:PCF8575|(?:TCA|PCA)95[35]5|W25Q\d+|ULN2803|MCP23S(?:17|08)|MAX3232|SP3232|ADM3202)/.test(name) ? /3232|3202/.test(name) ? "MAX3232" : /^PCA95/.test(name) ? `TCA${name.slice(3, 7)}` : /^(?:MCP23S\d\d|W25Q(?:128|80|16|32|64)|[A-Z]+\d+)/.exec(name)![0] : /^(?:BM[EP]280|MAX31855|AP2112|DS18B20|TPS255[23]|SN754410)/.test(name) ? /^(?:DS18B20|[A-Z]+\d+)/.exec(name)![0] : /^DW01A/.test(name) ? "DW01A" : /^(?:TJ|ICL|NJU|MAX|TC|LMC)7660/.test(name) ? "TJ7660" : /^(?:LTC|MAX|ADM|SN75LBC|SN75HVD|UTRS)3?485/.test(name) ? "MAX485" : /^MCP25(?:51|6[12])/.test(name) ? "MCP2561" : /^(?:WS281[1-3]|SK6812)/.test(name) ? "WS2812" : /^(?:NE|NA|SA|SE|LM|NJM)555/.test(name) ? "NE555" : /^LMC555/.test(name) ? "LMC555" : /^(?:MC3[34]063|NJM2360)/.test(name) ? "MC34063" : numbered(name) ?? /^(?:ULN|TBD?|DRV|A|INA|MCP|PCA|CH|TCK|MIC|RT|ADT|DS)\d+(?:H\d+)?/.exec(name)?.[0] ?? "";
+const older = (name: string): string => /^74[A-Z]+(?:[12]T45|8T245)(?!\d)/.test(name) ? /(?:[12]T45|8T245)/.exec(name)![0] : /^PCA9306/.test(name) ? "PCA9306" : /^HC-SR04/.test(name) ? "HC-SR04" : /^SG90/.test(name) ? "SG90" : /^ADXL345/.test(name) ? "ADXL345" : /^MPU6050/.test(name) ? "MPU6050" : /^AQM(?:0802|1602)/.test(name) ? name.slice(0, 7) : /^(?:SC1602|HD44780|LCD1602)/.test(name) ? "SC1602" : /^TSOP\d+(?:30|33|36|38|40|56)$/.test(name) ? `TSOP382${name.slice(-2)}` : /^(?:OSRB38C9|VS1838)/.test(name) ? "TSOP38238" : /^DHT11/.test(name) ? "DHT11" : /^(?:AM230[12]|DHT2[12])/.test(name) ? "DHT22" : /^TD620[08]3/.test(name) ? (name[5] === "8" ? "ULN2803" : "ULN2003") : /^TXS010[248]/.test(name) ? name.slice(0, 7) : /^TMP102/.test(name) ? "TMP102" : /^BH1750/.test(name) ? "BH1750" : /^(?:TCA|PCA)954[68]/.test(name) ? `TCA${name.slice(3, 7)}` : /^SHT3[015]/.test(name) ? "SHT31" : /^(?:AHT2[015]|DHT20)/.test(name) ? "AHT20" : /^LM75/.test(name) ? "LM75" : /^ADS1[01]15/.test(name) ? name.slice(0, 7) : /^TP4056/.test(name) ? "TP4056" : /^MAX7219/.test(name) ? "MAX7219" : /^L298/.test(name) ? "L298" : /^L293/.test(name) ? /^L293D?/.exec(name)![0] : /^TC442[678]/.test(name) ? name.slice(0, 6) : /^SN65HVD23[012]/.test(name) ? "SN65HVD230" : /^HX711/.test(name) ? "HX711" : /^HT16K33/.test(name) ? "HT16K33" : /^TPIC6B595/.test(name) ? "TPIC6B595" : /^ACS712/.test(name) ? `ACS712-${/(?:05|20|30)(?=[AB]?)/.exec(name.slice(6))?.[0] ?? "05"}` : /^MCP41[35]1/.test(name) ? `${name.slice(0, 7)}-${/-(502|103|503|104)/.exec(name)?.[1] ?? "103"}` : /^(?:TCA9534|PCA9554)/.test(name) ? /^(?:TCA9534|PCA9554)A?/.exec(name)![0] : /^(?:PCF8575|(?:TCA|PCA)95[35]5|W25Q\d+|ULN2803|MCP23S(?:17|08)|MAX3232|SP3232|ADM3202)/.test(name) ? /3232|3202/.test(name) ? "MAX3232" : /^PCA95/.test(name) ? `TCA${name.slice(3, 7)}` : /^(?:MCP23S\d\d|W25Q(?:128|80|16|32|64)|[A-Z]+\d+)/.exec(name)![0] : /^(?:BM[EP]280|MAX31855|AP2112|DS18B20|TPS255[23]|SN754410)/.test(name) ? /^(?:DS18B20|[A-Z]+\d+)/.exec(name)![0] : /^DW01A/.test(name) ? "DW01A" : /^(?:TJ|ICL|NJU|MAX|TC|LMC)7660/.test(name) ? "TJ7660" : /^(?:LTC|MAX|ADM|SN75LBC|SN75HVD|UTRS)3?485/.test(name) ? "MAX485" : /^MCP25(?:51|6[12])/.test(name) ? "MCP2561" : /^(?:WS281[1-3]|SK6812)/.test(name) ? "WS2812" : /^(?:NE|NA|SA|SE|LM|NJM)555/.test(name) ? "NE555" : /^LMC555/.test(name) ? "LMC555" : /^(?:MC3[34]063|NJM2360)/.test(name) ? "MC34063" : numbered(name) ?? /^(?:ULN|TBD?|DRV|A|INA|MCP|PCA|CH|TCK|MIC|RT|ADT|DS)\d+(?:H\d+)?/.exec(name)?.[0] ?? "";
 /** Without the letters of who makes it: SN74HC00 is a 74HC00, and AT24C02 a 24C02. */
 const bare = (name: string): string => name.replace(/^(?:SN|TC|MC|CD|HD|MM|M)(?=74)|^AT(?=24C)/, "");
 const find = <T>(all: Record<string, T>, name: string | undefined): T | undefined => { const n = plain(bare(name ?? "")); return Object.hasOwn(all, n) ? all[n] : undefined; };

@@ -1,0 +1,43 @@
+title PWM のまま電力にする：D 級アンプ
+power VCC 5
+power VEE -5
+V1    SIG GND ±4V 4kHz "音"
+V2    TRI GND ±5V 100kHz triangle
+CMP1  G   TRI SIG ±5V
+M1    SW  G   VCC 1.5 100m pmos
+M2    SW  G   VEE 1.5 100m
+L1    SW  OUT 33u
+C1    OUT GND 1u
+SPK1  OUT GND 8
+
+@drive
+  time 500u
+
+@show
+  slider V1 0..4.8V
+  slider L1 10u..100u
+  wave SIG TRI together
+  wave SW
+  wave SIG OUT together
+  zoom 250u..310u "上がる所"
+  zoom 125u..500u "落ち着いた後"
+  at 312.5u "落ち着いた後"
+  measure swing SIG 250u..500u
+  measure swing OUT 250u..500u
+  note "CMP1 が音と速い三角波を比べ、音の電圧が高いほど SW が High でいる時間を長くします。M1 と M2 は、いつもどちらかが完全にオンです。オンの MOSFET にかかる電圧はわずかなので、ほとんど熱になりません。"
+  note "L1 と C1 が SW の速い切り替わりをならし、OUT に音の形が戻ります。L1 を小さくすると、100 kHz の揺れが多く残ります。"
+  note "トランジスターを半分オンにして使うアンプでは、大きな音でも電気の 2 割以上が熱になります。D 級は 9 割ほどを音に使えるので、電池で動く物や小さなアンプ IC によく使われます。"
+  note "この図のようにゲートを直接つなぐと、切り替わる瞬間に M1 と M2 が両方オンになり、電源から大きな電流が流れます。実物の IC は、片方が切れるのを待ってから、もう片方をオンにします。"
+
+@style
+  lang ja
+
+@text en
+  title Power straight from PWM: a class D amplifier
+  V1 "the sound"
+  zoom "on its way up"
+  zoom "once settled"
+  note "CMP1 compares the sound with a fast triangle, and the higher the sound the longer SW stays High. One of M1 and M2 is always fully on. There is hardly any voltage across a MOSFET that is on, so hardly any heat."
+  note "L1 and C1 even out the fast switching of SW, and the shape of the sound is back at OUT. With L1 smaller, more of the 100 kHz is left."
+  note "In an amplifier whose transistors are partly on, over a fifth of the power turns into heat even when it is loud. Class D gets some 90 % to the speaker, which is why it is found in things that run on batteries and in small amplifier ICs."
+  note "With the gates simply joined as here, both M1 and M2 are on for a moment at each change, and a large current goes from one supply to the other. A real IC waits until one is off before it turns the other on."

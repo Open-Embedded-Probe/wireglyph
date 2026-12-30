@@ -237,6 +237,7 @@ test("between two transistors a net needs nothing to hold it, not even with the 
   const text = "power V 12\nR1 V OUT 4.7k\nR2 V VB 10k\nR3 VB GND 5k\nR4 V B 82k\nR5 B GND 10k\nR6 E GND 680\nQ2 OUT VB M 200\nQ1 M B E 200\n";
   for (const more of ["", "C1 M B 10p\n"]) assert.deepEqual(doubts(parse(text + more)), []);
   assert.deepEqual(doubts(parse("power V 5\nI1 GND B 10uA\nQ1 V B GND")), []); // nor does a base that a source of current feeds
+  assert.deepEqual(doubts(parse("power V 5\npin U.X B output\nQ1 V B OUT\nQ2 GND B OUT pnp\nC1 OUT SP 100u\nSPK1 SP GND 8")), []); // nor do two that push and pull
   // a capacitor behind a single transistor keeps what it has, and nothing says how much that is
   assert.deepEqual(doubts(parse("power V 5\npin U.X G output\nM1 V G D\nC1 D GND 1u")).map((d) => d.message.split(" ")[2]), ["D"]);
 });

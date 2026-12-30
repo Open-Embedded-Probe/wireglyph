@@ -558,6 +558,8 @@ R7  VDD DQ  4.7k
 
 `ADXL345` は、止まっている物の傾きが分かる加速度センサーです。傾きは `part U1 3.3V ADXL345 30deg` のように -180〜180 度で書き、`slider U1 -90deg..90deg` のように動かせます。書かなければ 0 度です。I2C でつなぎ、番地は `0x53`（`SDO` が High なら `0x1D`）です。`0x2D` に `0x08` を書くと測り始めます。`0x2C` が測る速さ、`0x31` が範囲で、X、Y、Z を `0x32` から順に読みます。
 
+`MPU6050` は、加速度と角速度のセンサーです。傾きの書き方は `ADXL345` と同じで、止まっている物として扱うので、角速度は 0 です。番地は `0x68`（`AD0` が High なら `0x69`）です。初めは眠っているので、`0x6B` に `0x00` を書いて起こします。範囲は `0x1C`、測る速さは `0x19` と `0x1A` です。`0x3B` から、加速度の X、Y、Z、温度、角速度の X、Y、Z を、上の 8 桁から順に読みます。
+
 `TSOP38238` は、リモコンの赤外線を受ける IC です。`part U1 3.3V TSOP38238 LED1` のように、光を受ける相手の LED を書きます。その LED が 38 kHz で点滅している間、`OUT`（`output`）が Low になります。型番の終わりが速さで、30、33、36、38、40、56 kHz があります。`OSRB38C9AA` と `VS1838B` は、`TSOP38238` と同じに扱います。
 
 ### 文字を出す液晶
@@ -899,6 +901,7 @@ R6  LOAD GND  10
 - `DHT22` と `DHT11` が返すのは、頼まれた瞬間の値です。実物は 1 つ前に測った値を返し、次まで 2 秒空ける必要があります。0 と 1 の High は 27 µs と 70 µs です。
 - `SG90` は、1 ms で −90°、1.5 ms で真ん中、2 ms で 90° を向き、60° 回るのに 0.1 秒かかります。初めは真ん中とみなします。モーターの電流と、かかる力は扱いません。`PWM` は 2 V から High とみなします（データシートにはありません）。
 - `TSOP38238` などは、LED に 1 mA を超える電流が流れれば光ったとみなします。10 回の点滅の後に Low になり、最後の点滅から 11 回分の後に戻ります。離した `OUT` は、中の 30 kΩ で High になります。距離、向き、部屋の明かり、長く続く点滅で感度が下がる働きは扱いません。
+- `MPU6050` は、`ADXL345` と同じく Y 軸のまわりにだけ傾くとします。起こしてから 4 ms と 1 回分の時間がたつまで 0 を返します。温度はいつも 25 °C です。動きによる加速度と角速度、雑音、ずれ、`INT`、ためておく記憶、ほかのセンサーをつなぐ端子、測る間隔を空ける設定は扱いません。
 - `ADXL345` は、Y 軸のまわりにだけ傾くとし、X に重力の sin、Z に cos を出します。初めの値は、測り始めてから 1.1 ms と 1 回分の時間の後に出ます。動きによる加速度、雑音、ずれ、軽くたたいた時の検出、ためておく記憶、スリープ、SPI、`INT` の端子は扱いません。
 - `SC1602` は、命令や文字 1 つに 37 µs、全部消すのに 1.52 ms かかり、`AQM0802` は 26.3 µs と 1.08 ms かかります。その間に来たものは捨てます。自分で作る文字、カーソル、読み出し、`VO` による濃さ、電源を入れた後の待ち時間は扱いません。文字は日本向けのもので、`0xA1`〜`0xDF` が半角カナです。
 - `MAX31855` は、1 ℃ をいつも 41.276 µV とみなします。`T-` は、中で GND に 1 kΩ でつながっているものとします。返すのは、`CS` が Low になる直前の値です。測るのにかかる約 0.1 秒、断線や短絡を知らせるビット（いつも 0）は扱いません。
@@ -1036,6 +1039,7 @@ R6  LOAD GND  10
 | 熱電対の小さな電圧を MAX31855 で温度にする | ★★★★☆ | [thermocouple.glyph](examples/thermocouple.glyph) | [SVG](examples/thermocouple.svg) |
 | 決めた温度を超えたら、ファンを回す | ★★★☆☆ | [thermostat.glyph](examples/thermostat.glyph) | [SVG](examples/thermostat.svg) |
 | 加速度センサーで傾きを測る | ★★★☆☆ | [tilt.glyph](examples/tilt.glyph) | [SVG](examples/tilt.svg) |
+| MPU6050 を起こして、傾きを読む | ★★★☆☆ | [gyro.glyph](examples/gyro.glyph) | [SVG](examples/gyro.svg) |
 | 音が返る時間で、距離を測る | ★★☆☆☆ | [distance.glyph](examples/distance.glyph) | [SVG](examples/distance.svg) |
 | ひずみゲージの小さな電圧を HX711 で読む | ★★★★☆ | [load-cell.glyph](examples/load-cell.glyph) | [SVG](examples/load-cell.svg) |
 | ホイートストンブリッジ：抵抗のわずかな変化を読む | ★★★☆☆ | [wheatstone.glyph](examples/wheatstone.glyph) | [SVG](examples/wheatstone.svg) |
@@ -1129,6 +1133,8 @@ R6  LOAD GND  10
 | 差動対：オペアンプの入り口 | ★★★★☆ | [diff-pair.glyph](examples/diff-pair.glyph) | [SVG](examples/diff-pair.svg) |
 | 小さな信号で大きな電流を出す | ★★★☆☆ | [push-pull.glyph](examples/push-pull.glyph) | [SVG](examples/push-pull.svg) |
 | 大きな電流でも信号を崩さない | ★★★★☆ | [push-pull-op.glyph](examples/push-pull-op.glyph) | [SVG](examples/push-pull-op.svg) |
+| マイコンの音を、スピーカーで大きく鳴らす | ★★★★★ | [amp-audio.glyph](examples/amp-audio.glyph) | [SVG](examples/amp-audio.svg) |
+| PWM のまま電力にする：D 級アンプ | ★★★★★ | [amp-switching.glyph](examples/amp-switching.glyph) | [SVG](examples/amp-switching.svg) |
 | CMOS インバーター：ロジック IC の中身 | ★★★☆☆ | [cmos-inverter.glyph](examples/cmos-inverter.glyph) | [SVG](examples/cmos-inverter.svg) |
 | CMOS の NAND：4 つの MOSFET で作る論理 | ★★★☆☆ | [cmos-nand.glyph](examples/cmos-nand.glyph) | [SVG](examples/cmos-nand.svg) |
 | MOSFET 2 つで作る、両方向に通すスイッチ | ★★★☆☆ | [switch-cmos.glyph](examples/switch-cmos.glyph) | [SVG](examples/switch-cmos.svg) |

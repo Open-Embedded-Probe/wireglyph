@@ -383,8 +383,7 @@ export function wavesOf(doc: Doc, l: Layout, run: Run, first: Run, when: number 
   const asked = doc.show.waves.map((w) => w.name).filter((n) => !doc.pins.some((p) => pinId(p) === n && p.kind !== "output")), readers = axis ? [] : readersOf(doc);
   const names = asked.length ? asked : [...new Set(doc.elements.flatMap((e) => e.nets).filter((n) => n !== GND && !doc.power.has(n) && !n.startsWith("_") && !isSwung(doc, n)))];
   // those asked for together share a frame
-  const setOf = (n: string) => doc.show.waves.find((w) => w.name === n)?.together;
-  const lanes = names.reduce<string[][]>((all, n) => { const last = all.at(-1); if (last && setOf(n) !== undefined && setOf(last[0]!) === setOf(n)) last.push(n); else all.push([n]); return all; }, []);
+  const lanes = asked.length ? doc.show.waves.filter((w) => asked.includes(w.name)).reduce<{ of?: number; names: string[] }[]>((all, w) => { const last = all.at(-1); if (last && w.together !== undefined && last.of === w.together) last.names.push(w.name); else all.push({ ...(w.together !== undefined && { of: w.together }), names: [w.name] }); return all; }, []).map((l) => l.names) : names.map((n) => [n]);
   const X1 = W - 12, X = (s: number) => X0 + ((X1 - X0) * (s - a)) / (b - a), out: string[] = [], dots: string[] = [];
   const nowX = Number(X(t).toFixed(2)), each = lanes.length < 2 ? 160 : lanes.length < 3 ? 120 : 90;
   // the parts of the time that have a name, to be looked at closer

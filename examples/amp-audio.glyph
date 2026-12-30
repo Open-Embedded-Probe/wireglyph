@@ -1,0 +1,44 @@
+title マイコンの音を、スピーカーで大きく鳴らす
+power VCC 5
+V1    SIG GND 1.65V ±600mV 1kHz "MCU の DA 変換"
+C1    SIG P   1u
+R1    VCC P   47k
+R2    P   GND 47k
+OP1   B   P   FB  5V
+Q1    VCC B   OUT 100
+Q2    GND B   OUT 100 pnp
+R3    OUT FB  15k
+R4    FB  X   10k
+C2    X   GND 10u
+C3    OUT SP  470u
+SPK1  SP  GND 8
+
+@drive
+  time 20m
+
+@show
+  slider V1 50mV..800mV
+  slider R3 1k..22k
+  wave SIG OUT together
+  wave SP
+  wave Q1 Q2 together
+  zoom 16m..20m "落ち着いた後"
+  at 18.25m "落ち着いた後"
+  measure swing SIG 16m..20m
+  measure swing SP 16m..20m
+  note "マイコンの DA 変換や、ならした PWM の出力は、数 mA しか流せません。8 Ω のスピーカーを 1.5 V で揺らすには約 190 mA が要ります。電流は Q1 と Q2 が電源から出し、OP1 はベースを動かすだけです。"
+  note "R1 と R2 が、P を電源の真ん中の 2.5 V に置きます。C1 は、SIG の揺れだけを通します。C3 も揺れだけをスピーカーに通し、2.5 V のままつないで電流が流れ続けるのを防ぎます。"
+  note "揺れは 1 + R3 ÷ R4 倍、ここでは 2.5 倍になります。OUT から R3 で戻しているので、Q1 と Q2 が入れ替わる時に足りない約 0.7 V ずつを、OP1 が補います。"
+  note "R3 か V1 を大きくしすぎると、OUT の上下が平らになり、音がひずみます。OP1 の出力は電源までしか上がらず、OUT はそれより約 0.8 V 低い所で止まるためです。"
+
+@style
+  lang ja
+
+@text en
+  title Sound from an MCU, made loud enough for a speaker
+  V1 "DAC of the MCU"
+  zoom "once settled"
+  note "The DAC of an MCU, or its PWM once smoothed, gives a few mA. To swing a speaker of 8 Ω by 1.5 V takes about 190 mA. Q1 and Q2 bring that from the supply, and OP1 only has to move their bases."
+  note "R1 and R2 put P at 2.5 V, the middle of the supply. C1 passes only what swings on SIG. So does C3 on the way to the speaker, which would otherwise carry a current from those 2.5 V all the time."
+  note "What swings grows by 1 + R3 / R4, here 2.5 times. Since it is fed back from OUT through R3, OP1 makes up for the 0.7 V or so that are missing on either side when Q1 and Q2 take over from each other."
+  note "With R3 or V1 too large the tops and bottoms of OUT get flat and the sound is distorted. The output of OP1 goes no further than the supply, and OUT stops about 0.8 V short of that."

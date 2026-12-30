@@ -118,6 +118,7 @@ air 4 i2c sensor
 thermocouple 4 spi sensor
 thermostat 3 i2c sensor
 tilt 3 i2c sensor
+gyro 3 i2c sensor
 distance 2 sensor time
 load-cell 4 sensor amplify adc
 wheatstone 3 rule sensor amplify adc
@@ -195,6 +196,8 @@ mirror 3 current inside
 diff-pair 4 amplify inside
 push-pull 3 amplify
 push-pull-op 4 amplify
+amp-audio 5 amplify sound
+amp-switching 5 amplify sound pwm
 cmos-inverter 3 gate inside
 cmos-nand 3 gate inside
 switch-cmos 3 gate inside

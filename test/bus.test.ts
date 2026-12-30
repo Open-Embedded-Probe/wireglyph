@@ -514,5 +514,10 @@ test("an ADXL345 tells how far it leans, once it was told to measure and had the
   const all: [number, string][] = [start, [5e-3, flag], [12e-3, flag], [13e-3, axes], [14e-3, flag]];
   assert.deepEqual([2, 3, 5].map((n) => go("0deg", all.slice(0, n))), [[2], [0x82], [2]]); // whether there is one that was not read
   assert.deepEqual(go("0deg", [[1e-5, "write 0x53 0 read 0x53 1"]]), [0xe5]);
+  // an MPU6050 has to be woken first; the higher half of a number comes first
+  const six = (words: string, lines: [number, string][]) => later(`MPU6050 ${words}`, "", lines, 12e-3).read, xyz = "write 0x68 0x3B read 0x68 6", wake: [number, string] = [1e-5, "write 0x68 0x6B 0"];
+  assert.deepEqual([six("30deg", [wake, [8e-3, xyz]]), six("30deg", [wake, [3e-3, xyz]]), six("30deg", [[8e-3, xyz]])], [[0x20, 0, 0, 0, 0x37, 0x6d], [0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0]]);
+  assert.deepEqual(six("-90deg", [[1e-5, "write 0x68 0x1C 0x18"], [2e-4, "write 0x68 0x6B 0"], [8e-3, xyz]]), [0xf8, 0, 0, 0, 0, 0]); // 16 g
+  assert.deepEqual([six("0deg", [[1e-5, "write 0x68 0x75 read 0x68 1"]]), six("0deg", [[1e-5, "write 0x68 0x6B read 0x68 1"]])], [[0x68], [0x40]]);
   assert.match(parse("part U1 3.3V ADXL345 200deg").diagnostics[0]!.message, /200deg is not what a ADXL345 can measure/);
 });

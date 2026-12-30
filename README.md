@@ -555,6 +555,8 @@ An `SG90` is a servo that turns to where the length of the pulses at `PWM`, an `
 
 An `ADXL345` is an accelerometer that measures how far something at rest leans. Write that as in `part U1 3.3V ADXL345 30deg`, from -180 to 180 degrees; a `slider` such as `slider U1 -90deg..90deg` can change it, and without it, it is 0. It is told and read over I2C at the address `0x53`, or `0x1D` with `SDO` High. `0x08` written to `0x2D` has it measure, `0x2C` says how often and `0x31` in which range, and X, Y and Z are read from `0x32` on.
 
+An `MPU6050` is an accelerometer with a gyroscope. How it leans is written as for an `ADXL345`, and since it is taken to be at rest the gyroscope gives 0. Its address is `0x68`, or `0x69` with `AD0` High. It begins asleep: write `0x00` to `0x6B` to wake it. `0x1C` sets the range, `0x19` and `0x1A` how often it measures. From `0x3B` on follow X, Y and Z, the temperature, and X, Y and Z of the gyroscope, the higher eight bits of each first.
+
 A `TSOP38238` receives the infrared light of a remote control. Write the LED whose light it gets, as in `part U1 3.3V TSOP38238 LED1`. While that LED flashes at 38 kHz, `OUT`, an `output`, is Low. The end of its name says at which pace: there are 30, 33, 36, 38, 40 and 56 kHz. An `OSRB38C9AA` and a `VS1838B` are taken for a `TSOP38238`.
 
 ### Displays for letters
@@ -897,6 +899,7 @@ Components are worked out with simple models, so expect differences from real on
 - A `DHT22` and a `DHT11` give what there is as they are asked. A real one gives what it measured the time before, and has to be left alone for 2 seconds in between. The High of a 0 is 27 µs long and that of a 1 70 µs.
 - An `SG90` turns to −90° with 1 ms, to the middle with 1.5 ms and to 90° with 2 ms, and takes 0.1 s for 60°. It is taken to begin in the middle. The current of its motor and what it has to move are left out. `PWM` counts as High from 2 V on, which its datasheet does not say.
 - To a `TSOP38238` and those like it an LED is lit once more than 1 mA goes through it. `OUT` goes Low after 10 flashes, and is let go of as long after the last as 11 of them take. 30 kΩ inside then holds it High. How far away it is, which way it looks, the light in the room, and that it gets less sensitive while flashes go on for long, are left out.
+- An `MPU6050` leans about its Y axis only, as an `ADXL345` does. It gives 0 until 4 ms and one sample have gone by since it was woken. Its temperature is always 25 °C. Being moved or turned, noise, errors, `INT`, its memory for many samples, the pins for further sensors and measuring only now and then are left out.
 - An `ADXL345` leans about its Y axis only: X is the sine of the pull of the earth and Z the cosine. The first value is there 1.1 ms and one more sample after it began to measure. Being moved, noise, errors, taps, its memory for many samples, sleep, SPI and its INT pins are left out.
 - An `SC1602` takes 37 µs for each instruction or letter and 1.52 ms to clear all, an `AQM0802` 26.3 µs and 1.08 ms; what comes meanwhile is lost. Letters of your own, the cursor, reading from it, how dark it is by `VO`, and the waits after power-up are left out. The letters are those for Japan, with kana from `0xA1` to `0xDF`.
 - A `MAX31855` always takes 1 °C to be 41.276 µV. Its `T-` is taken to go to GND inside, over 1 kΩ. It gives the value from just before `CS` goes Low. The 0.1 s or so that it takes to measure is left out, and the bits that tell of a broken or shorted thermocouple are always 0.
@@ -1033,6 +1036,7 @@ The difficulty goes from 1 to 5. ★1 has a few parts and a single thing to see,
 | Turning the small voltage of a thermocouple into a temperature with a MAX31855 | ★★★★☆ | [thermocouple.glyph](examples/thermocouple.glyph) | [SVG](examples/thermocouple.en.svg) |
 | A fan that runs above a set temperature | ★★★☆☆ | [thermostat.glyph](examples/thermostat.glyph) | [SVG](examples/thermostat.en.svg) |
 | Measuring how far something leans with an accelerometer | ★★★☆☆ | [tilt.glyph](examples/tilt.glyph) | [SVG](examples/tilt.en.svg) |
+| MPU6050 を起こして、傾きを読む | ★★★☆☆ | [gyro.glyph](examples/gyro.glyph) | [SVG](examples/gyro.en.svg) |
 | Measuring a distance by how long a sound takes to come back | ★★☆☆☆ | [distance.glyph](examples/distance.glyph) | [SVG](examples/distance.en.svg) |
 | Reading the small voltage of strain gauges with an HX711 | ★★★★☆ | [load-cell.glyph](examples/load-cell.glyph) | [SVG](examples/load-cell.en.svg) |
 | ホイートストンブリッジ：抵抗のわずかな変化を読む | ★★★☆☆ | [wheatstone.glyph](examples/wheatstone.glyph) | [SVG](examples/wheatstone.en.svg) |
@@ -1126,6 +1130,8 @@ The difficulty goes from 1 to 5. ★1 has a few parts and a single thing to see,
 | 差動対：オペアンプの入り口 | ★★★★☆ | [diff-pair.glyph](examples/diff-pair.glyph) | [SVG](examples/diff-pair.en.svg) |
 | A large current from a small one | ★★★☆☆ | [push-pull.glyph](examples/push-pull.glyph) | [SVG](examples/push-pull.en.svg) |
 | A large current without distortion | ★★★★☆ | [push-pull-op.glyph](examples/push-pull-op.glyph) | [SVG](examples/push-pull-op.en.svg) |
+| マイコンの音を、スピーカーで大きく鳴らす | ★★★★★ | [amp-audio.glyph](examples/amp-audio.glyph) | [SVG](examples/amp-audio.en.svg) |
+| PWM のまま電力にする：D 級アンプ | ★★★★★ | [amp-switching.glyph](examples/amp-switching.glyph) | [SVG](examples/amp-switching.en.svg) |
 | CMOS インバーター：ロジック IC の中身 | ★★★☆☆ | [cmos-inverter.glyph](examples/cmos-inverter.glyph) | [SVG](examples/cmos-inverter.en.svg) |
 | CMOS の NAND：4 つの MOSFET で作る論理 | ★★★☆☆ | [cmos-nand.glyph](examples/cmos-nand.glyph) | [SVG](examples/cmos-nand.en.svg) |
 | MOSFET 2 つで作る、両方向に通すスイッチ | ★★★☆☆ | [switch-cmos.glyph](examples/switch-cmos.glyph) | [SVG](examples/switch-cmos.en.svg) |

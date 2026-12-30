@@ -23,6 +23,21 @@ pin MCU.D+ DP input
   note "C1 を、USB 用の保護素子 USBLC6-2 の 3.5 pF まで下げてみてください。角はほとんど立ったままです。立ち上がりの決まりは 20 ns（10 → 90 %）までで、ここでの測り方（30 → 70 %）では約 7.7 ns です。"
   note "ハイスピード（480 Mbps）では 1 ビットが約 2 ns しかないので、数十 pF でも通りません。静電気から守る部品は、信号の速さに合わせて、容量の小さいものを選びます。"
 
+@learn
+  need capacitor rc-time rc-filter high-low
+  need "立ち上がり時間" "信号が Low から High に変わるのにかかる時間です。始まりと終わりははっきりしないので、変化の 10 % から 90 % まで、または 30 % から 70 % までを測ります。RC の回路では、10 → 90 % が時定数の約 2.2 倍、30 → 70 % が約 0.85 倍です。同じ波形でも、測り方で値が変わります。"
+  step 50n "OUT も DP も {V(DP)} で、C1 は空です。D1 は、GND から DP の向きに付いたツェナーダイオードです。DP が 0〜3.3 V の間は、ほとんど電流を流しません。"
+  step 85n "HOST が High を出し始めました。C1 が空なので、R1 を通って {I(R1)} もの電流が流れ込みます。それでも DP は、たまった分しか上がらず、まだ {V(DP)} です。OUT も、相手側の端子の中の抵抗のために {V(OUT)} までしか上がりません。"
+  step 100n "C1 がたまるほど、OUT と DP の差が小さくなり、電流は {I(R1)} に減ります。そのため、上がり方がだんだんゆるくなり、角が丸くなります。DP は {V(DP)} で、やっと半分のあたりです。"
+  step 160n "1 ビット分の 83 ns が終わる頃に、DP はようやく {V(DP)} まで来ました。受ける側は、この間に High か Low かを読むので、上がるのが遅いほど、読める時間が短くなります。"
+  step 170n "HOST が Low に変わりました。今度は C1 の方が電圧が高いので、電流は DP から R1 を通って HOST へ戻ります。DP はまだ {V(DP)} で、下がる時も同じように遅れます。"
+  step 90n C1=3.5p "C1 を 3.5 pF にすると、ためる電気が少なくて済みます。High に変わって 7 ns たった時の DP は、300 pF では 1 V にも届きませんでしたが、もう {V(DP)} です。"
+  calc τ = (R1 + 50Ω) * C1 s "DP が変わる速さを決める時定数です。50 Ω は、この図での HOST の端子の中の抵抗です。"
+  calc 0.85 * τ s "30 % から 70 % まで上がる時間です。図の「立ち上がり」で測っている値にあたります。"
+  calc 2.2 * τ s "10 % から 90 % まで上がる時間です。決まりの 20 ns を大きく超えます。"
+  calc 1 / 12MHz s "フルスピードの 1 ビットの時間です。立ち上がりだけで、その半分以上を使ってしまうことが分かります。"
+  calc 20ns / 2.2 / (R1 + 50Ω) F "20 ns に収めるための、容量の上限です。線や端子にも容量があるので、保護素子はこれよりずっと小さいものを選びます。"
+
 @style
   lang ja
 
@@ -35,3 +50,15 @@ pin MCU.D+ DP input
   note "R1 and C1 are an RC filter, so the larger C1 is, the more the corners of DP are rounded off. With 300 pF, going up takes over 20 ns of the 83 ns that one bit has in full-speed USB (12 Mbps), which is against the rules. Some parts made to guard a supply have more than 1 nF."
   note "Take C1 down to 3.5 pF, which is what a USBLC6-2 has, a part made for USB: the corners stay nearly as sharp as they were. The rule is 20 ns at most, from 10 to 90 %, which comes to about 7.7 ns the way it is measured here, from 30 to 70 %."
   note "In high-speed USB (480 Mbps), one bit is only about 2 ns, and even some tens of pF are too much. Choose what guards a line by how fast its signal is: the faster, the less capacitance."
+  need "Rise time" "The time a signal takes to change from Low to High. Its beginning and end are not sharp, so it is measured from 10 % to 90 % of the change, or from 30 % to 70 %. In an RC circuit the first is about 2.2 time constants and the second about 0.85. The same wave gives different figures, by how it is measured."
+  step "OUT and DP are both at {V(DP)}, and C1 is empty. D1 is a Zener diode from GND to DP. With DP between 0 and 3.3 V it lets hardly any current through."
+  step "HOST begins to give a High. C1 is empty, so as much as {I(R1)} flow in through R1. Still, DP only goes up by what has gathered in C1 and is at {V(DP)}. OUT gets no further than {V(OUT)}, because of the resistance inside the pin of the host."
+  step "As C1 fills, the difference between OUT and DP gets smaller, and the current falls to {I(R1)}. So DP climbs more and more slowly, and its corner is rounded. It is at {V(DP)}, only about half way."
+  step "Near the end of the 83 ns of one bit DP has come to {V(DP)}. The receiver reads High or Low within this time, so the slower it rises, the less time is left for reading."
+  step "HOST has changed to Low. Now C1 has the higher voltage, and the current flows from DP through R1 back to HOST. DP is still at {V(DP)}: going down is just as late."
+  step "With 3.5 pF for C1 there is much less to fill. 7 ns after the change to High, DP had not even come to 1 V with 300 pF. Now it is at {V(DP)}."
+  calc "The time constant that says how fast DP changes. The 50 Ω are the resistance inside the pin of HOST in this drawing."
+  calc "The time from 30 % to 70 %. This is what is measured as the rise in the picture."
+  calc "The time from 10 % to 90 %. It is far more than the 20 ns that are allowed."
+  calc "The time of one bit in full-speed USB. The rise alone uses up more than half of it."
+  calc "The most capacitance that keeps within 20 ns. The wires and pins have some as well, so choose a part with much less than this."

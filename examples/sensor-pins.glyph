@@ -13,6 +13,18 @@ pin SENSOR.AD0  GND  input  "番地を選ぶ"
 pin SENSOR.VDD  VDD  power
 pin SENSOR.GND  GND  power
 
+@learn
+  need voltage current pull-up open-drain i2c bypass input-pin
+  step "まず電源です。SENSOR の VDD を {V(VDD)} の電源に、GND を GND につなぎます。電流は VDD から SENSOR の中を通って GND へ戻るので、両方をつながないと動きません。MCU とは、GND も共通にします。"
+  step "C1 は、SENSOR の VDD と GND の間に入れます。C1 にはいつも {V(VDD)} がたまっていて、SENSOR が一瞬だけ多く電流を使う時に、すぐそばから出します。離して置くと、間の線がじゃまをして間に合いません。"
+  step "SDA と SCL は、MCU と SENSOR の同じ名前の端子どうしをつなぎます。どちらの部品も Low に引くことしかできないので、R1 と R2 が線を電源へつなぎます。誰も引いていない今は、SDA が {V(SDA)}、SCL が {V(SCL)} です。"
+  step "AD0 は、SENSOR の番地を選ぶ入力です。GND につないで Low に決めてあります。電源につなぐと、番地の 1 桁が変わります。同じ部品を 2 つ使う時は、片方を GND、もう片方を電源につないで区別します。"
+  step "使わない入力の端子があっても、浮かせたままにはしません。電圧が決まらず、電源を入れるたびに番地や動き方が変わることがあります。データシートで、つなぐ先（GND、電源、何もつながない）を 1 本ずつ確かめます。"
+  calc VDD / R1 A "どちらかが SDA を Low に引いている間、R1 を流れる電流です。I2C の端子が引けるのは普通 3 mA までなので、それより十分に小さくします。"
+  calc (VDD - 0.4V) / 3mA Ω "R1 と R2 の下限です。3 mA を引いても、線が Low と読める 0.4 V まで下がる値です。"
+  calc 0.85 * R1 * 100pF s "線の容量を 100 pF とした時に、SDA が 30 % から 70 % まで上がる時間です。100 kHz の I2C では 1 µs 以内と決まっています。抵抗を大きくしすぎると、ここが間に合わなくなります。"
+  calc 10mA * 100ns / C1 V "SENSOR が 10 mA を 100 ns の間だけ使った時に、C1 の電圧が下がる量です。わずかなので、電源は揺れずに済みます。"
+
 @style
   lang ja
 
@@ -20,3 +32,12 @@ pin SENSOR.GND  GND  power
   title Every pin of a sensor connected
   C1 "right beside SENSOR"
   SENSOR.AD0 "chooses the address"
+  step "First the supply. VDD of SENSOR goes to the {V(VDD)} of the supply, and GND to GND. The current goes from VDD through SENSOR and back by GND, so without both of them it does not work. It shares the GND of the MCU as well."
+  step "C1 goes between VDD and GND of SENSOR. It always holds {V(VDD)}, and when SENSOR takes more current for a moment, it supplies it from right beside. Further away, the wire between them would be in the way and it would come too late."
+  step "SDA and SCL join the pins of the same name of MCU and SENSOR. Either part can only pull them Low, so R1 and R2 tie the lines to the supply. Now that nobody pulls, SDA is at {V(SDA)} and SCL at {V(SCL)}."
+  step "AD0 is an input that chooses the address of SENSOR. It is tied to GND, which makes it Low. Tied to the supply, one bit of the address changes. To use two of the same part, tie one to GND and the other to the supply, and they can be told apart."
+  step "Do not leave an input open just because it is not used. Its voltage is not settled, and the address or the way the part works may change each time the supply comes on. See the datasheet for where each pin goes: GND, the supply, or nowhere."
+  calc "The current in R1 while either part pulls SDA Low. An I2C pin can usually pull no more than 3 mA, so keep it well under that."
+  calc "The least R1 and R2 may have: pulling 3 mA still gets the line down to 0.4 V, which is read as a Low."
+  calc "Taking 100 pF for the line, how long SDA needs from 30 % to 70 %. For I2C at 100 kHz it has to be 1 µs or less. With too large a resistor it is not in time."
+  calc "How far the voltage of C1 falls when SENSOR takes 10 mA for 100 ns. That is very little, so the supply stays steady."

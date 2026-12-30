@@ -24,6 +24,18 @@ pin MCU.STOP  SAFE  input
   note "プログラムで SAFE を読んで止めることもできますが、プログラムが止まったり間違えたりすると、ヒーターは入ったままになります。安全に関わる条件は、プログラムを通らない所にも置きます。"
   note "ふたを閉めると SW1 が開き、PWM がまたそのまま通ります。閉じても自動で動き出してほしくない時は、マイコンが SAFE を読んで PWM を止めておきます。"
 
+@learn
+  need high-low gate pull-up mosfet pwm low-high-side
+  step 0.3m "ふたは閉まっていて、SW1 は開いています。SAFE は R1 で {V(SAFE)} に引き上げられ、High です。PWM も High なので、AND1 の出力 G が High になり、M1 がオンになります。VBAT から LOAD1 と M1 を通って {I(LOAD1)} が流れます。"
+  step 0.8m "PWM が Low になると、G も Low になって M1 がオフになり、電流が止まります。SAFE が High の間は、G は PWM と同じ動きをします。マイコンは、High の割合でヒーターの強さを変えられます。"
+  step 4.55m "ふたが開いて SW1 が閉じた直後です。SAFE は GND につながって {V(SAFE)} です。PWM はまだ {V(PWM)} の High ですが、AND1 の入力の 1 つが Low になったので、G はすぐ Low になり、ヒーターが切れました。"
+  step 5.3m "ふたが開いている間は、PWM が何度 High になっても G は Low のままです。プログラムが止まって PWM が High のままになっても同じです。R1 には {I(R1)} が流れ、SW1 を通って GND へ抜けています。"
+  step 7.3m "ふたを閉めると SW1 が開き、R1 が SAFE を High に戻します。PWM が High だったので、ヒーターがまたすぐに入りました。なお、このつなぎ方では、SW1 への線が切れると SAFE が High のままになり、ふたが開いても止まりません。閉まっている間だけ閉じる接点で SAFE を VDD につなぎ、R1 を GND 側に置けば、線が切れても止まります。"
+  calc VDD / R1 A "ふたが開いている間、R1 と SW1 に流れる電流です。"
+  calc MCU - M1 V "G が High の時の電圧が、M1 のしきい値をどれだけ超えるかです。実物では、3.3 V でのオン抵抗がデータシートに書いてある MOSFET を選びます。"
+  calc 500mA^2 * M1.ohms W "オンの間に M1 が熱にする電力です。わずかなので、放熱板は要りません。"
+  calc VBAT * 500mA * MCU.PWM W "ふたが閉まっている時の、ヒーターの平均の電力です。オンの時の 6 W に、High の割合をかけます。"
+
 @style
   lang ja
 
@@ -35,3 +47,12 @@ pin MCU.STOP  SAFE  input
   note "The output of AND1 is High only while both of its inputs are. When the lid opens, SW1 closes and SAFE goes Low: the heater is then off whatever PWM does."
   note "A program can read SAFE and stop too. But if the program hangs or is wrong, the heater stays on. What safety depends on is also put where no program is in the way."
   note "Once the lid is shut, SW1 opens and PWM goes through again as it is. Where it is not to start again by itself, let the MCU read SAFE and hold PWM Low."
+  step "The lid is shut and SW1 is open. R1 holds SAFE High, at {V(SAFE)}. PWM is High too, so G, the output of AND1, is High and M1 is on. {I(LOAD1)} flow from VBAT through LOAD1 and M1."
+  step "PWM goes Low, so G is Low as well, M1 is off and the current stops. While SAFE is High, G does just what PWM does. The MCU sets the power of the heater with the share of High."
+  step "The lid has just been opened and SW1 is closed. SAFE is joined to GND, at {V(SAFE)}. PWM is still High, at {V(PWM)}, but with one input of AND1 Low, G went Low at once and the heater is off."
+  step "While the lid is open, G stays Low however often PWM goes High. It would be the same if the program hung and left PWM High. {I(R1)} flow through R1 and on through SW1 to GND."
+  step "The lid is shut, SW1 is open, and R1 takes SAFE back to High. PWM happened to be High, so the heater came on again at once. Note that, wired like this, a broken wire to SW1 would leave SAFE High, and opening the lid would no longer stop it. With a contact that is closed while the lid is shut, from SAFE to VDD, and R1 to GND instead, a broken wire stops it too."
+  calc "The current in R1 and SW1 while the lid is open."
+  calc "How far the voltage of G goes above the threshold of M1 when it is High. For a real one, pick a MOSFET whose datasheet gives its on-resistance at 3.3 V."
+  calc "The power M1 turns into heat while it is on. It is so little that no heat sink is needed."
+  calc "The average power of the heater while the lid is shut: the 6 W it takes when on, times the share of High."

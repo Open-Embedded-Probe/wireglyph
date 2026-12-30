@@ -12,6 +12,19 @@ J1    D    GND  GND  -2V 5mA
   note "V1 を上げていくと、電流は 5 mA で頭打ちになります。残りの電圧は J1 が受け持ちます。V1 が低くて J1 に 2 V ほど残らない間は、電流も減ります。"
   note "実物の JFET では、この電流が 1 つずつ大きく違います。同じ型番でも数倍の幅があるので、決まった電流が欲しい時は、測って選ぶか、別の回路を使います。"
 
+@learn
+  need jfet constant-current led ohm power kirchhoff
+  step "J1 のゲートとソースは、どちらも GND につないであります。差が 0 V なので、J1 はいちばんよく流れる状態です。それでも電流には上限があり、{I(J1)} で止まります。"
+  step "電流は V1 から LED1、J1 を通って GND へ、1 本道で流れます。だから J1 が決めた {I(LED1)} が、そのまま LED1 の電流になります。LED1 の両端は {V(VIN,D)} です。"
+  step "V1 の 9 V のうち、LED1 が使った残りの {V(D)} は、J1 が受け持ちます。抵抗がないのに電流が決まるのは、J1 が電圧に合わせて自分の通しやすさを変えるからです。"
+  step V1=15V "V1 を 15 V に上げても、電流は {I(LED1)} のままです。増えた電圧は J1 が受け持ち、D が {V(D)} に上がります。その分、J1 の熱が {P(J1)} に増えます。"
+  step LED1=3.2V "LED1 を青や白のような、順電圧の高いものに替えました。D が {V(D)} に下がるだけで、電流は {I(LED1)} です。色の違う LED でも、同じ電流を流せます。"
+  step V1=3V "V1 を 3 V まで下げると、J1 に残る電圧は {V(D)} しかありません。2 V ほどに足りないと、J1 は普通の抵抗のように働き、電流は {I(LED1)} に減ります。"
+  calc LED1 + 2V V "電流が一定になる、いちばん低い電源の電圧の目安です。LED1 の Vf に、J1 に要る約 2 V を足します。"
+  calc (V1 - LED1) * 5mA W "J1 が熱にする電力です。小さな JFET の定格（0.3 W 前後）より小さいことを確かめます。"
+  calc RS = (9V - LED1) / 5mA Ω "比べるために、9 V で同じ 5 mA を流す抵抗を求めます。"
+  calc (15V - LED1) / RS A "その抵抗のまま 15 V に上げた時の電流です。J1 なら 5 mA のままなのに、抵抗では 2 倍近くに増えます。"
+
 @style
   lang ja
 
@@ -20,3 +33,13 @@ J1    D    GND  GND  -2V 5mA
   note "A JFET lets the most current through when its gate is at the voltage of its source, and that most is limited: here it is 5 mA."
   note "As V1 goes up, the current stops at 5 mA. J1 takes the voltage that is left. While V1 is so low that less than about 2 V is left for J1, there is less current."
   note "Real JFETs differ widely in this current, several times over even within one type. Where a certain current is needed, measure them and choose, or use another circuit."
+  step "The gate and the source of J1 are both joined to GND. With 0 V between them J1 conducts as well as it ever does. Even so there is a limit to its current, and it stops at {I(J1)}."
+  step "There is only one way for the current: from V1 through LED1 and J1 to GND. So the {I(LED1)} that J1 lets through are the current of LED1 too. {V(VIN,D)} stand across LED1."
+  step "Of the 9 V of V1, J1 takes the {V(D)} that LED1 leaves. The current is set without any resistor because J1 changes how well it conducts to suit the voltage."
+  step "With V1 at 15 V the current is still {I(LED1)}. J1 takes the extra voltage, and D rises to {V(D)}. The heat in J1 grows with it, to {P(J1)}."
+  step "LED1 is now one with a higher forward voltage, like a blue or white one. D falls to {V(D)}, and that is all: the current is {I(LED1)}. LEDs of any colour get the same."
+  step "With V1 down at 3 V, only {V(D)} are left for J1. With less than about 2 V it acts like an ordinary resistor, and the current falls to {I(LED1)}."
+  calc "About the lowest supply with which the current is still constant: the Vf of LED1 and the 2 V or so that J1 needs."
+  calc "The heat in J1. Check that it is below what a small JFET is made for (about 0.3 W)."
+  calc "To compare, the resistor that gives the same 5 mA at 9 V."
+  calc "The current with that resistor at 15 V. J1 would still give 5 mA; with the resistor it almost doubles."

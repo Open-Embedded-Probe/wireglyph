@@ -21,6 +21,18 @@ pin MCU.D2  B  output
   note "電源の側では M1 と M2 が横に並んでいます。どちらか 1 つでも Low なら、そちらの MOSFET がオンになり、OUT が High になります。"
   note "縦と横の並びを入れ替えると NOR になります。NAND だけを組み合わせれば、ほかのどんな論理も作れます。"
 
+@learn
+  need high-low gate mosfet pmos cmos
+  step 0.5m "A も B も Low です。ゲートが Low なので、電源の側の P チャネル M1 と M2 は両方オン、GND の側の N チャネル M3 と M4 は両方オフです。OUT は電源につながって {V(OUT)}、つまり High です。"
+  step 1.5m "A だけが High になりました。M1 がオフ、M3 がオンに変わります。でも、B が Low なので M4 はオフのままで、GND への道はそこで切れています。M2 がまだオンなので、OUT は {V(OUT)} のままです。"
+  step 2.5m "B も High になると、M2 もオフになり、電源への道が 2 本とも切れます。代わりに M3 と M4 が両方オンになり、OUT から GND までの道がつながって、OUT は {V(OUT)}、つまり Low に落ちます。"
+  step 2.5m "この時、M3 と M4 はオンですが、電源への道が切れているので、電流は流れ続けません。上の組と下の組は、いつもどちらか片方だけがつながるように、並列と直列を逆にして作ってあります。"
+  step 3.5m "A が Low に戻ると、M3 がオフになって GND への道が切れ、M1 がオンになって OUT は {V(OUT)} に戻ります。Low が 1 つでもあれば High、という答えになっています。"
+  calc 1 - round(V(A)@1.5m / VDD) * round(V(B)@1.5m / VDD) "NAND を式で書いたものです。High を 1、Low を 0 とすると、答えは 1 − A × B です。これは A だけが High の 1.5 ms の時で、1 は High です。"
+  calc 1 - round(V(A)@2.5m / VDD) * round(V(B)@2.5m / VDD) "両方が High の 2.5 ms では 0、つまり Low です。"
+  calc M3.ohms + M4.ohms Ω "OUT を Low に引く時の抵抗の目安です。M3 と M4 が直列なので、足し算になります。"
+  calc (M3.ohms + M4.ohms) * 20pF s "OUT に 20 pF がつながっている時の、下がる速さの時定数です。直列が増えるほど遅くなるので、入力の多い NAND は遅くなります。"
+
 @style
   lang ja
 
@@ -30,3 +42,12 @@ pin MCU.D2  B  output
   note "On the side of GND, M3 and M4 stand one over the other. Only with A and B both High is that way open, and OUT goes Low."
   note "On the side of the supply, M1 and M2 stand beside each other. If only one of A and B is Low, its MOSFET goes on, and OUT is High."
   note "With the two arrangements exchanged it is a NOR. Any other logic can be put together from NANDs alone."
+  step "A and B are both Low. With their gates Low, the P-channel ones at the supply, M1 and M2, are both on, and the N-channel ones at GND, M3 and M4, are both off. OUT is joined to the supply, at {V(OUT)}: High."
+  step "Only A has gone High. M1 goes off and M3 on. But B is Low, so M4 stays off, and the way to GND is cut there. M2 is still on, and OUT stays at {V(OUT)}."
+  step "With B High too, M2 goes off as well, and both ways to the supply are cut. Instead M3 and M4 are both on, the way from OUT to GND is open, and OUT falls to {V(OUT)}: Low."
+  step "M3 and M4 are on now, but the ways to the supply are cut, so no current keeps flowing. The upper pair is in parallel where the lower one is in series, so that only one of the two sides is ever open."
+  step "A is Low again: M3 goes off and cuts the way to GND, M1 goes on, and OUT is back at {V(OUT)}. The answer is High as soon as one of the inputs is Low."
+  calc "The NAND as a sum. With High as 1 and Low as 0 the answer is 1 − A × B. This is at 1.5 ms, with only A High: 1 stands for High."
+  calc "At 2.5 ms, with both High, it is 0, which stands for Low."
+  calc "Roughly the resistance that pulls OUT Low. M3 and M4 are in series, so the two add up."
+  calc "The time constant for how fast OUT goes down with 20 pF on it. The more in series, the slower: a NAND with many inputs is slow."

@@ -30,6 +30,19 @@ SPK1  SP  GND 8
   note "CONT が低いほど、CAP は少し動くだけで切り替わるので、音が高くなります。4 V で約 1100 Hz、1.5 V で約 2300 Hz です。"
   note "V1 の代わりに、もう 1 つの 555 やマイコンの出力をつなぐと、高さの揺れる警報音になります。電圧で速さが変わる発振を VCO と呼び、無線機やシンセサイザーに使われています。"
 
+@learn
+  need timer555 capacitor rc-time ac-coupling frequency
+  step 25.7m "V1 が作る MOD がいちばん高い頃です。CONT は {V(CONT)} で、CAP がここまで上がると OUT が Low に変わります。今は OUT が High で、C1 が R1 と R2 を通って充電され、CAP は {V(CAP)} です。目標の 5 V に近い所まで上がるので、時間がかかります。"
+  step 26.1m "CAP が CONT に届いて OUT は Low になり、DIS が GND につながりました。C1 は R2 を通って放電し、CAP は {V(CAP)} まで下がっています。CONT の半分まで下がると、OUT は High に戻ります。これで音の波の 1 周です。"
+  step 50m "MOD が下がってきて、CONT は {V(CONT)} です。上の境目も、その半分の下の境目も、一緒に下がります。CAP が動く幅が狭くなり、1 周が短くなって、音が高くなっていきます。"
+  step 75.2m "MOD がいちばん低い頃です。CONT は {V(CONT)} しかないので、CAP は少し上がるだけで境目に届きます。しかも CAP が低いほど R1 と R2 に残る電圧が大きく、充電の電流も {I(R2)} と多いので、High の時間はとても短くなります。"
+  step 75.4m "Low の間は、CAP が CONT からその半分まで下がります。半分に下がる時間は、どこから始めても同じです。そのため、音の高さを変えているのは、ほとんどが High の時間です。この後 MOD が上がるにつれて、音はまた低くなります。"
+  calc down = R2 * C1 * ln(2) s "OUT が Low の時間です。CONT がいくらでも同じです。"
+  calc hi = V1.middle + V1 V "CONT のいちばん高い電圧です。R3 には電流がほとんど流れないので、MOD と同じと考えます。"
+  calc 1 / (down + (R1 + R2) * C1 * ln((VCC - hi / 2) / (VCC - hi))) Hz "その時の音の高さで、いちばん低い音です。ln の部分が、CAP が CONT の半分から CONT まで上がる時間を決めます。"
+  calc lo = V1.middle - V1 V "CONT のいちばん低い電圧です。"
+  calc 1 / (down + (R1 + R2) * C1 * ln((VCC - lo / 2) / (VCC - lo))) Hz "その時の音の高さで、いちばん高い音です。"
+
 @style
   lang ja
 
@@ -41,3 +54,13 @@ SPK1  SP  GND 8
   note "A 555 goes Low when CAP gets up to the voltage of CONT and High when it gets down to half of that. With nothing at CONT that is 2/3 of the supply, but here V1 moves it."
   note "The lower CONT is, the less CAP has to move before it goes over, and the higher the tone: about 1100 Hz at 4 V and 2300 Hz at 1.5 V."
   note "With another 555 or an output of an MCU in place of V1 it makes an alarm that goes up and down. An oscillator whose speed is set by a voltage is called a VCO, and is found in radios and synthesizers."
+  step "MOD, which V1 makes, is about at its highest. CONT is at {V(CONT)}, and OUT goes Low when CAP gets up to that. Now OUT is High, C1 charges through R1 and R2, and CAP is at {V(CAP)}. It has to climb close to its goal of 5 V, which takes time."
+  step "CAP got to CONT, OUT went Low and DIS was joined to GND. C1 empties through R2, and CAP is down to {V(CAP)}. At half of CONT, OUT will be High again. That is one round of the sound wave."
+  step "MOD is coming down and CONT is at {V(CONT)}. The upper threshold comes down, and with it the lower one at half of that. CAP moves by less, a round gets shorter, and the pitch rises."
+  step "MOD is about at its lowest. With CONT at only {V(CONT)}, CAP has just a little way up to its threshold. And the lower CAP is, the more voltage is left across R1 and R2: the charging current is as large as {I(R2)}. So High is very short."
+  step "While OUT is Low, CAP falls from CONT to half of it. To fall to half takes the same time wherever it begins. So it is nearly all the time of High that changes the pitch. From here on MOD rises, and the tone gets lower again."
+  calc "How long OUT is Low. It is the same whatever CONT is."
+  calc "The highest voltage of CONT. Hardly any current flows through R3, so it is taken to be the same as MOD."
+  calc "The pitch at that moment, the lowest tone. The part with ln is what sets the time for CAP to rise from half of CONT to CONT."
+  calc "The lowest voltage of CONT."
+  calc "The pitch at that moment, the highest tone."

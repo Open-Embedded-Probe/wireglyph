@@ -30,6 +30,19 @@ pin MCU.ADC  OUT  analog
   note "OUT は 1.65 V + S × R5 ÷ R4 です。R1 が 0.1 Ω、R5 ÷ R4 が 20 なので、1 A あたり 2 V 動きます。"
   note "4 つの抵抗の比（R3 ÷ R2 と R5 ÷ R4）は、そろえておく必要があります。"
 
+@learn
+  need shunt opamp virtual-short divider adc superposition
+  step 5m "V1 がちょうど 0 V の所で、R1 に電流は流れず、S は {V(S)} です。それでも OUT は {V(OUT)} です。R6 と R7 が 3.3 V を半分にし、OP2 がそのままの電圧で REF に出していて、これが電流 0 の時の高さになります。"
+  step 5m "OP2 は、出力を − の入力へ戻してあるので、H と同じ電圧を出します。R6 と R7 だけでは、R3 に電流を取られて電圧がずれますが、OP2 が間に入るので、REF は {V(REF)} から動きません。"
+  step 2.5m "A がプラスの時です。電流は A から R9、R1 を通って GND へ {I(R1)} 流れ、S は {V(S)} に上がります。OP1 は、この小さな電圧を 20 倍して REF に足し、OUT は {V(OUT)} です。"
+  step 2.5m "OP1 は、P と N が同じ {V(P)} になるように OUT を動かしています。P は S と REF を R2 と R3 で分けた電圧、N は OUT を R5 と R4 で分けた電圧です。比が同じなので、OUT には REF と S の 20 倍の合計が出ます。"
+  step 7.5m "A がマイナスの時です。電流は GND から R1、R9 を通って A へ、逆向きに {I(R1)} 流れます。S は 0 V より低い {V(S)} ですが、OUT は {V(OUT)} で、0 V より高いままです。マイコンは、1.65 V より上か下かで向きを知ります。"
+  calc gain = R5 / R4 "R1 の電圧を何倍にするかです。R3 ÷ R2 も同じ値にそろえます。"
+  calc I = V1 / (R9 + R1) A "電流のいちばん大きな値です。R9 と R1 が直列に並びます。"
+  calc VDD / 2 + I * R1 * gain V "その時の OUT の電圧です。1.65 V に、R1 の電圧を 20 倍したものを足します。"
+  calc VDD / 2 / (R1 * gain) A "読める電流の上限です。上へも下へも 1.65 V しか動けないので、どちら向きもこの大きさまでです。"
+  calc I(R1)@7.5m * R1 V "逆向きの時に、S が 0 V より下がる大きさです。OP1 が実際に見る P は、REF に引かれて 0 V より上にとどまるので、入力の範囲を外れません。"
+
 @style
   lang ja
 
@@ -41,3 +54,13 @@ pin MCU.ADC  OUT  analog
   note "An MCU cannot read under 0 V. So R3 goes not to GND but to REF, half the supply (1.65 V). With no current OUT is at 1.65 V, and it moves up or down with the direction."
   note "OUT is 1.65 V + S × R5 / R4. With 0.1 Ω for R1 and 20 for R5 / R4, it moves 2 V for each ampere."
   note "The two ratios, R3 / R2 and R5 / R4, have to be the same."
+  step "V1 is just at 0 V. No current flows in R1, and S is at {V(S)}. Even so OUT is at {V(OUT)}. R6 and R7 halve the 3.3 V, and OP2 passes it on to REF: this is the level that stands for no current."
+  step "The output of OP2 is led back to its − input, so it gives the same voltage as H. With R6 and R7 alone, the current of R3 would shift the voltage. With OP2 in between, REF stays at {V(REF)}."
+  step "Here A is positive. {I(R1)} flow from A through R9 and R1 to GND, and S rises to {V(S)}. OP1 makes this small voltage 20 times larger and adds it to REF: OUT is at {V(OUT)}."
+  step "OP1 moves OUT so that P and N are the same, {V(P)}. P is what R2 and R3 make between S and REF; N is what R5 and R4 leave of OUT. As the ratios are alike, OUT is the sum of REF and 20 times S."
+  step "Here A is negative. {I(R1)} flow the other way, from GND through R1 and R9 to A. S is below 0 V, at {V(S)}, but OUT is at {V(OUT)}, still above 0 V. Above or below 1.65 V tells the MCU the direction."
+  calc "How many times larger the voltage of R1 is made. R3 ÷ R2 has to be the same."
+  calc "The largest value of the current. R9 and R1 are in series."
+  calc "The voltage of OUT then: 1.65 V plus 20 times the voltage of R1."
+  calc "The largest current that can be read. OUT can move by only 1.65 V up or down, so this holds for either direction."
+  calc "How far S goes below 0 V when the current is reversed. What OP1 really sees is P, and REF keeps that above 0 V, within what its inputs can take."

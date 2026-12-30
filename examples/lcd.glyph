@@ -28,6 +28,22 @@ pin U1.DB7   D7  input
   note "続けて、0x28 で 2 行、0x0C で表示を始め、0x06 で右へ進む向き、0x01 で全部消します。0xC0 は 2 行目の初めです。1 つに 37 µs、消すのには 1.52 ms かかります。待たずに送ると、文字が抜けます。"
   note "液晶には、ほかに R/W と、濃さを決める VO があります。書くだけなら R/W は GND につなぎます。VO は、可変抵抗で 0〜1 V ほどにします。何も映らない時や、四角だけが並ぶ時は、まず VO を回してみます。"
 
+@learn
+  need high-low output-pin input-pin binary
+  need "文字の番号（文字コード）" "マイコンの中では、文字も数で表します。「A」は 0x41、「0」は 0x30 というように、英字と数字と記号の番号は世界で共通です（ASCII）。液晶の IC は、番号ごとの点の並びを中に持っていて、番号を受け取ると、その形を画面に出します。"
+  need "E の合図でデータを渡す" "何本もの線の High と Low は、まったく同時には変わりません。そこで、送る側はまずデータの線を決め、落ち着いてから E を High にし、Low に戻します。受ける側は、E が Low に戻る瞬間の値だけを読むので、途中の形を読むことがありません。"
+  step 101.5u "MCU が RS を Low にして、これは命令だと示します。D4 と D5 が High、D6 と D7 が Low なので、4 本で 0x3 です。E は {V(E)} まで上がっていて、これが Low に戻る瞬間に U1 が読みます。"
+  step 2m "最初の 0x3 の後は、4 ms 以上待ちます。電源を入れた直後の U1 は、8 本と 4 本のどちらで送られるか分からない状態かもしれません。0x3 を 3 回送ると、どの状態からでも、必ず 8 本の形にそろいます。"
+  step 4.4615m "3 回送った後に、0x2 を送っています。D5 だけが {V(D5)} です。この命令で、U1 は 4 本の形に切り替わります。ここから先は、1 バイトを半分ずつ 2 回に分けて読みます。"
+  step 4.6655m "設定の最後は、全部消す 0x01 です。上の半分の 0x0 を送った後、今は下の半分の 0x1 で、D4 だけが High です。消すのは遅い仕事なので、この後 1.6 ms 待ちます。"
+  step 6.2615m "RS が {V(RS)} に上がり、ここからは文字です。「H」の番号は 0x48 なので、先に上の半分の 4 を送ります。4 は 2 進数で 0100 で、D6 だけが High です。"
+  step 6.2655m "続けて下の半分の 8（1000）を送り、D7 だけが High です。E が Low に戻ると 0x48 がそろい、左端に「H」が出ます。書く場所は右へ 1 つ進みます。"
+  step 9m "0xC0 で 2 行目に移り、「24.5 C」まで送り終わりました。線は {V(E)} で止まっていますが、文字は U1 が覚えているので、画面に残ります。"
+  calc 4 * 16 + 8 "「H」の番号です。先に送る上の半分が 16 倍の重みで、72、つまり 0x48 になります。"
+  calc 13 * 50us s "1 行目の 13 文字を送る時間です。1 文字に 37 µs かかるので、この図では 50 µs おきに送っています。"
+  calc 37us * 16MHz "16 MHz で動く MCU が、1 文字を待つ間に進むクロックの数です。MCU の方がずっと速いので、待つ処理を入れないと文字が抜けます。"
+  calc 2 + 4 "使う端子の数です。RS と E、それに D4〜D7 です。8 本で送るなら 10 本になります。"
+
 @style
   lang ja
 
@@ -39,3 +55,16 @@ pin U1.DB7   D7  input
   note "There are eight lines for data, but four will do: the upper half of a byte goes first and then the lower one, with E moved for each. After power-up it expects eight, so 0x3 is sent three times and then 0x2, to change over to four."
   note "Then 0x28 is for two lines, 0x0C turns the display on, 0x06 has it go on to the right and 0x01 clears it. 0xC0 is the beginning of the second line. Each takes 37 µs, and clearing takes 1.52 ms. Sent without waiting, letters go missing."
   note "Such a display has R/W and VO too. R/W goes to GND if it is only written to. VO sets how dark it is, with some 0 to 1 V from a potentiometer. If nothing is seen, or only a row of blocks, turn that first."
+  need "Letters as numbers" "Inside an MCU letters are numbers too. “A” is 0x41 and “0” is 0x30: for the English letters, digits and signs the numbers are the same all over the world (ASCII). The IC of a display keeps the pattern of dots for each number, and draws it when it is sent the number."
+  need "Handing over data with E" "Several lines never change at quite the same moment. So the sender first sets the data lines, lets them settle, and then takes E High and back to Low. The receiver reads only what is there as E goes back to Low, and so never reads anything half changed."
+  step "The MCU makes RS Low, to say that this is an instruction. D4 and D5 are High, D6 and D7 Low: on the four lines, that is 0x3. E is up at {V(E)}, and U1 reads as it goes back to Low."
+  step "After the first 0x3 there is a wait of more than 4 ms. Just after power-up U1 may be in any state, expecting eight lines or four. Sent 0x3 three times, it always ends up expecting eight, whatever it was before."
+  step "After the three comes a 0x2. Only D5 is at {V(D5)}. This instruction changes U1 over to four lines. From here on, it reads each byte in two halves."
+  step "The last of the settings is 0x01, to clear the display. The upper half, 0x0, has gone, and this is the lower one, 0x1, with only D4 High. Clearing is slow, so a wait of 1.6 ms follows."
+  step "RS has gone up to {V(RS)}: from here on it is letters. “H” is 0x48, so the upper half goes first, a 4. In binary that is 0100, with only D6 High."
+  step "The lower half follows, an 8 (1000), with only D7 High. When E goes back to Low, 0x48 is complete and an “H” appears at the left end. The place to write moves on to the right."
+  step "0xC0 has gone to the second line, and all of “24.5 C” has been sent. The lines rest at {V(E)}, but U1 remembers the letters and they stay on the display."
+  calc "The number of “H”. The upper half, sent first, counts 16 times as much: 72, or 0x48."
+  calc "The time to send the 13 letters of the first line. A letter takes U1 37 µs, so here they are sent every 50 µs."
+  calc "How many clocks an MCU at 16 MHz goes through while one letter is dealt with. The MCU is much faster, so without a wait in the program letters go missing."
+  calc "How many pins it takes: RS and E, and D4 to D7. With eight lines for data it would be 10."

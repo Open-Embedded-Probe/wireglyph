@@ -31,6 +31,19 @@ pin U1.P0    KEY  input
   note "MCU は、レジスター 0 を選んで 1 バイト読みます。一番下の桁が P0 で、押している間は 0 です。読まれると INT は離れ、次に変わるまで High に戻ります。"
   note "離した時も変化なので、もう一度呼ばれます。INT はオープンドレインなので、R3 で High に引き上げます。同じ線に何個もつないで、どれかが呼んだことを 1 本で知ることもできます。似た PCA9554 には、各端子に 100 kΩ のプルアップが入っています。"
 
+@learn
+  need interrupt open-drain pull-up i2c binary input-pin
+  step 50u "SW1 は離れていて、KEY は R4 で {V(KEY)} の High です。U1 は、前に読まれた時と入力が同じなので INT を離し、R3 が線を {V(INT)} に保っています。MCU は、この間ほかの仕事をするか、眠っていられます。"
+  step 150u "SW1 を押すと KEY が {V(KEY)} になります。U1 は前に読まれた時との違いを見つけ、INT を {V(INT)} まで引きます。電源から R3、U1 の順に {I(R3)} が流れ、D2 が Low になったことで、MCU に割り込みがかかります。"
+  step 272u "呼ばれた MCU が、レジスター 0 を選んでから、読む向きで 0x20 を呼びました。9 回目のクロックで U1 が SDA を {V(SDA)} に引き、返事をしています。INT はまだ {V(INT)} です。"
+  step 292u "返事の一番下の桁が P0、つまりボタンです。SDA は {V(SDA)} で 0 なので「押されている」と分かります。読まれたので U1 は INT を離し、{V(INT)} に戻りました。ボタンは押したままでも、もう呼び続けません。"
+  step 750u "SW1 を離すと KEY は {V(KEY)} に戻ります。これも前に読まれた時との違いなので、INT がまた {V(INT)} になります。INT が伝えるのは「何かが変わった」ことだけで、押したのか離したのかは分かりません。"
+  step 892u "MCU がもう一度読むと、同じ桁が今度は {V(SDA)} の 1 で、離されたと分かります。INT も {V(INT)} に戻りました。MCU が通信したのは、変化があった 2 回だけです。"
+  calc VDD / (R3 + 50Ω) A "呼んでいる間、INT に流れる電流です。R3 と、U1 の中の 50 Ω が直列です。"
+  calc VDD / R4 A "ボタンを押している間の電流です。電池で動かすなら、R4 を 100 kΩ ほどに増やすと 10 分の 1 になります。"
+  calc 4 * 9 / 400kHz s "呼ばれてから値が分かるまでの、通信の長さです。4 バイト、クロック 36 回です。"
+  calc 100 * 4 * 9 / 400kHz s "INT を使わず、1 秒に 100 回読みに行く場合に、1 秒のうち通信に使う時間です。INT があれば、これがほぼなくなり、MCU も眠っていられます。"
+
 @style
   lang ja
 
@@ -43,3 +56,13 @@ pin U1.P0    KEY  input
   note "INT saves the MCU from asking again and again. It goes Low once an input is not what it was when last read, and so calls the MCU. It goes to a pin of the MCU that can interrupt it."
   note "The MCU chooses register 0 and reads one byte. Its lowest bit is P0, which is 0 while the button is pressed. Once read, INT is let go of, and stays High until something changes again."
   note "Letting go of the button is a change too, so it calls once more. INT is an open drain, so R3 pulls it High. Several of them can share one line, which then tells that one of them has called. A PCA9554, much alike, has a pull-up of 100 kΩ at each pin."
+  step "SW1 is open, and R4 holds KEY High at {V(KEY)}. The input is as it was when it was last read, so U1 has let go of INT, and R3 holds that line at {V(INT)}. Meanwhile the MCU can do other work, or sleep."
+  step "Pressing SW1 takes KEY to {V(KEY)}. U1 sees that this differs from what was last read and pulls INT down to {V(INT)}. {I(R3)} flow from the supply through R3 into U1. D2 going Low interrupts the MCU."
+  step "The MCU, having been called, chose register 0 and then called 0x20 to read. At the ninth clock U1 pulls SDA to {V(SDA)} to answer. INT is still at {V(INT)}."
+  step "The lowest bit of the answer is P0, the button. SDA is at {V(SDA)}, a 0: it is pressed. Now that it has been read, U1 has let go of INT, which is back at {V(INT)}. Even with the button held down it does not go on calling."
+  step "Letting go of SW1 takes KEY back to {V(KEY)}. That too differs from what was last read, so INT goes to {V(INT)} again. INT only says that something has changed, not whether the button was pressed or let go."
+  step "The MCU reads once more. The same bit is now a 1, with SDA at {V(SDA)}: the button is up. INT is back at {V(INT)} as well. The MCU has talked only twice, once for each change."
+  calc "The current in INT while it calls: R3 and the 50 Ω inside U1 are in series."
+  calc "The current while the button is pressed. On a battery, some 100 kΩ for R4 brings it down to a tenth."
+  calc "How long the talking takes from the call until the value is known: four bytes, or 36 clocks."
+  calc "The time out of each second that would go into talking if the MCU came to read 100 times a second, without INT. With INT this is almost nothing, and the MCU can sleep."

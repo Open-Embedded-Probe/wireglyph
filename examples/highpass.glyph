@@ -15,6 +15,19 @@ R1   OUT GND  10k
   note "揺れが遅いと、C1 が充電や放電をする時間があるので、OUT に届く前に消えます。境目は 1 ÷ (2π × R1 × C1)、ここでは約 160 Hz で、その時の大きさは 0.71 倍（−3 dB）です。"
   note "マイクや音の信号を次の回路へ渡す時、真ん中の電圧の違いを切り離すのに使います。R と C を入れ替えると、遅い方だけを通す回路になります。"
 
+@learn
+  need capacitor rc-time ac-coupling sine rc-filter gain
+  step 0 "はじめ、IN は 1 V で止まっていて、C1 は 1 V にたまっています。電流が流れていないので、R1 の両端に差はなく、OUT は GND と同じ {V(OUT)} です。IN と OUT の差 {V(IN,OUT)} は、C1 が受け持っています。"
+  step 0.25m "IN が上がり、頂上の {V(IN)} に来ました。C1 の電圧は急には変われないので、IN が上がるとその先の OUT も一緒に押し上げられ、{V(OUT)} になります。電流は、IN から C1 と R1 を通って GND へ流れます。"
+  step 0.5m "OUT は、IN と同じ 0.5 V までは上がりませんでした。流れた電流で C1 が少しずつたまり、その分を受け持ったからです。IN が真ん中に戻った今、C1 の両端は {V(IN,OUT)} に増えていて、OUT は 0 V より少し低い {V(OUT)} です。"
+  step 0.75m "IN が底の {V(IN)} まで下がると、OUT も一緒に引き下げられ、{V(OUT)} とマイナスになります。電流は逆向きで、GND から R1 を上り、C1 を通って IN へ戻ります。"
+  step 3.25m "何周かすると、1 周の間に C1 に入る量と出る量が等しくなります。C1 は平均で 1 V を受け持ち続け、揺れだけが OUT に出ます。頂上は {V(OUT)} で、IN の振幅 0.5 V とほぼ同じです。"
+  step 3.25m C1=10n "C1 を 10 nF に減らすと、同じ電流で C1 の電圧が 10 倍も速く変わり、揺れの多くを C1 が受け持ってしまいます。同じ時刻の OUT は {V(OUT)} しかありません。"
+  calc fc = 1 / (2 * pi * R1 * C1) Hz "境目の周波数です。これより遅い揺れほど、弱くなります。"
+  calc gain = 1 / sqrt(1 + (fc / V1.hz)^2) "V1 の周波数で、IN の揺れの何倍が OUT に届くかです。境目より十分に速ければ、ほぼ 1 倍です。"
+  calc V1 * gain V "OUT の振幅です。落ち着いた後の頂上の電圧と合います。"
+  calc atan(fc / V1.hz) ° "OUT の波が、IN より先に進んで見える角度です。C1 の電圧が遅れて動く分、OUT は早めに頂上を過ぎます。"
+
 @style
   lang ja
 
@@ -23,3 +36,13 @@ R1   OUT GND  10k
   note "Once C1 is filled it passes no direct current. The middle of IN is at 1 V, but OUT swings around 0 V."
   note "When it swings slowly C1 has time to charge and discharge, and it is gone before it gets to OUT. That begins at 1 / (2π × R1 × C1), here about 160 Hz, where 0.71 times as much gets through (−3 dB)."
   note "This is used where the signal of a microphone or some sound goes on to the next circuit, to keep their different middles apart. With R and C exchanged it lets only slow signals through."
+  step "At first IN stands still at 1 V and C1 is charged to 1 V. No current flows, so there is no voltage across R1 and OUT is as high as GND, at {V(OUT)}. The difference between IN and OUT, {V(IN,OUT)}, is across C1."
+  step "IN has risen to its top, {V(IN)}. The voltage of C1 cannot change at once, so as IN rises, OUT on its other side is pushed up along with it, to {V(OUT)}. The current flows from IN through C1 and R1 to GND."
+  step "OUT did not get up by the full 0.5 V as IN did. The current charged C1 a little, and that part stayed across it. Now that IN is back in the middle, C1 has grown to {V(IN,OUT)}, and OUT is a little under 0 V, at {V(OUT)}."
+  step "IN goes down to its bottom, {V(IN)}, and pulls OUT down with it: {V(OUT)}, a minus voltage. The current flows the other way, from GND up through R1 and through C1 back to IN."
+  step "After a few rounds as much goes into C1 as comes out of it in each. On average C1 keeps 1 V across itself, and only the swing gets to OUT. Its top is at {V(OUT)}, almost the 0.5 V of IN."
+  step "With C1 down at 10 nF, the same current changes its voltage ten times as fast, and C1 takes much of the swing for itself. At the same moment OUT is only at {V(OUT)}."
+  calc "The cutoff frequency. The further a swing is below it, the weaker it gets through."
+  calc "How much of the swing of IN gets to OUT at the frequency of V1. Well above the cutoff it is almost 1."
+  calc "The amplitude of OUT. It agrees with the top once things have settled."
+  calc "The angle by which the wave of OUT runs ahead of IN. The voltage of C1 follows late, and so OUT is past its top early."

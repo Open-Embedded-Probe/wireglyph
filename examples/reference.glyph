@@ -23,6 +23,21 @@ pin MCU.AIN   HALF  analog 12bit
   note "VREF を測れば、マイコンはその時の電源の電圧を逆算できます。電源が低いほど、2.5 V の読みは大きくなります。"
   note "R1 が大きすぎたり、電源が 2.5 V 近くまで下がったりすると、REF1 に流す電流が残らず、VREF も下がります。実物の TL431 は 1 mA ほどを流し続ける必要があるので、R1 はそこから決めます。"
 
+@learn
+  need ohm divider zener kirchhoff
+  need "TL431（シャントレギュレーター）" "上の端子（カソード）の電圧を、中にある正確な 2.5 V の基準と比べ、それを超えようとした分だけ電流を GND へ流す IC です。ツェナーダイオードと同じ使い方をしますが、電圧がずっと正確で、流す電流が変わってもほとんど動きません。"
+  need adc
+  step 1.5m "VDD がちょうど真ん中の {V(VDD)} の時です。R1 には、VDD と VREF の差 {V(VDD,VREF)} がかかり、{I(R1)} が流れます。その電流は REF1 を通って GND へ流れ、VREF は {V(VREF)} です。"
+  step 1.25m "VDD が {V(VDD)} に上がると、VREF も上がろうとします。REF1 はすぐに流す電流を増やして {I(REF1)} にします。R1 の両端の電圧が {V(VDD,VREF)} に増えて、VDD が上がった分を引き受けるので、VREF は {V(VREF)} のままです。"
+  step 1.75m "VDD が {V(VDD)} に下がると、今度は REF1 が電流を {I(REF1)} に減らします。R1 の両端も {V(VDD,VREF)} に減り、VREF はやはり {V(VREF)} です。"
+  step 1.75m "一方の HALF は、R2 と R3 で VDD を半分にしただけなので、VDD と一緒に動いて {V(HALF)} です。比べる相手がないので、揺れを打ち消すしくみがありません。"
+  step 1.75m V1=0.8 "電源が大きく揺れて、VDD が {V(VDD)} まで下がった時です。2.5 V との差がほとんど残らないので、R1 を通る電流は {I(R1)} だけです。実物の TL431 に必要な 1 mA にまったく足りず、実物の VREF は 2.5 V を保てません。"
+  calc (3.1V - REF1) / R1 A "電源がいちばん低い時に、REF1 に残る電流です。実物の TL431 に必要な 1 mA より多いことを確かめます。"
+  calc (3.1V - REF1) / 1mA Ω "逆に、1 mA を残せる、いちばん大きな R1 です。これより小さい値を選びます。"
+  calc (3.5V - REF1) ^ 2 / R1 W "電源がいちばん高い時に、R1 が熱にする電力です。"
+  calc N = round(REF1 / V(VDD)@1.75m * 2^12) "電源が 3.1 V の時に、12 bit の AD 変換で VREF を読んだ数です。AD 変換は、電源の電圧を 2^12 = 4096 段に分けて数えます。"
+  calc REF1 * 2^12 / N V "その数から逆算した、電源の電圧です。VREF が 2.5 V だと分かっているので求められます。"
+
 @style
   lang ja
 
@@ -33,3 +48,14 @@ pin MCU.AIN   HALF  analog 12bit
   note "REF1 takes just as much current as keeps its upper end at 2.5 V: more when the supply goes up, less when it goes down, so VREF does not move. HALF, which R2 and R3 only divide, swings with the supply."
   note "By measuring VREF the MCU can tell what its supply is at the moment: the lower the supply, the larger the number for the 2.5 V."
   note "With R1 too large, or the supply down near 2.5 V, no current is left for REF1 and VREF goes down too. A real TL431 needs about 1 mA at all times, which is what R1 is chosen by."
+  need "TL431, a shunt regulator" "An IC that compares the voltage of its upper end, the cathode, with an exact 2.5 V inside, and leads to GND just as much current as keeps it from going higher. It is used like a Zener diode, but its voltage is much more exact and hardly moves with the current."
+  step "VDD is just at its middle, {V(VDD)}. Across R1 stand the {V(VDD,VREF)} between VDD and VREF, and {I(R1)} flow. They go on through REF1 to GND, and VREF is at {V(VREF)}."
+  step "VDD goes up to {V(VDD)}, and VREF is about to go up too. At once REF1 takes more, {I(REF1)}. The voltage across R1 grows to {V(VDD,VREF)}, which takes up all that VDD has risen, and VREF stays at {V(VREF)}."
+  step "VDD goes down to {V(VDD)}, and REF1 takes less, {I(REF1)}. The voltage across R1 shrinks to {V(VDD,VREF)}, and VREF is still at {V(VREF)}."
+  step "HALF is just VDD halved by R2 and R3, so it moves with VDD, here to {V(HALF)}. It has nothing to compare itself with, and so nothing takes the swing away."
+  step "The supply swings much further, and VDD is down to {V(VDD)}. Hardly anything is left between it and 2.5 V, so no more than {I(R1)} flow through R1. That is far below the 1 mA a real TL431 needs, and a real VREF would not stay at 2.5 V."
+  calc "What is left for REF1 when the supply is at its lowest. Check that it is more than the 1 mA a real TL431 needs."
+  calc "The other way round: the largest R1 that still leaves 1 mA. Choose one below it."
+  calc "The power R1 turns into heat when the supply is at its highest."
+  calc "The number a 12-bit ADC gives for VREF with the supply at 3.1 V. The ADC counts in steps of the supply divided by 2^12 = 4096."
+  calc "The voltage of the supply, worked back from that number. This is possible because VREF is known to be 2.5 V."

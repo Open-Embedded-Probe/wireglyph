@@ -32,6 +32,20 @@ pin U1.P0B    GND  input
   note "0x04 の 1 バイトだけなら 1 段上げ、0x08 なら 1 段下げます。音量のように、今の場所を覚えずに少しずつ動かす時に便利です。"
   note "普通の可変抵抗と同じで、つなぐ相手の抵抗が小さいと電圧が下がります。R1 を 1 kΩ まで下げると分かります。P0A と P0B と P0W には、GND から IC の電源までの電圧しかかけられません。"
 
+@learn
+  need divider spi binary source-ohms thevenin
+  step 5u "電源を入れた時、つまみ（P0W）は真ん中の 64 にあります。P0A から P0B へ、中の 10 kΩ に {I(U1.P0A)} が流れ、OUT は半分より少し低い {V(OUT)} です。低くなるのは、R1 にも少し電流が流れるからです。"
+  step 20.7u "MCU が 2 バイトを送っています。1 バイト目の 0x00 は「場所を書く」で、今は 2 バイト目 0x60（0110 0000）の 3 桁目の 1 です。DO は {V(DO)} です。CS が Low の間、つまみはまだ動かず、OUT は {V(OUT)} です。"
+  step 30u "CS が High に戻り、つまみが 96 の所へ移りました。上側が 128 − 96 = 32 段分、下側が 96 段分の抵抗になるので、OUT は {V(OUT)} に上がります。手で回すのと違い、途中の位置を通らずに変わります。"
+  step 60u "次は 0x20 = 32 を書きました。下側の抵抗が 32 段分に減ったので、OUT は {V(OUT)} に下がります。中の 10 kΩ の全体は変わらないので、P0A から入る電流は {I(U1.P0A)} と、ほとんど同じです。"
+  step 100u "0x04 の 1 バイトを 2 回送り、つまみは 2 段上がって 34 です。OUT は {V(OUT)} です。MCU が今の場所を覚えていなくても、上げ下げのボタンのように使えます。"
+  step 30u R1=1k "つなぐ相手が 1 kΩ の場合です。つまみは 96 のままなのに、OUT は {V(OUT)} まで下がります。R1 が下側の抵抗と並列になり、分圧の比が変わるからです。相手の抵抗が小さい時は、間にボルテージフォロワーを入れます。"
+  calc Vo = VDD * 96 / 128 V "つまみが 96 の時の、何もつながない場合の電圧です。"
+  calc Ro = 10kΩ * (96 / 128) * (1 - 96 / 128) Ω "その時の出力の抵抗です。上側と下側の抵抗が並列に見えます。真ん中でいちばん大きくなり、2.5 kΩ です。"
+  calc Vo * R1 / (R1 + Ro) V "R1 をつないだ時の電圧です。出力の抵抗と R1 の分圧になります。R1 のつまみで変えてみてください。"
+  calc V(OUT)@30u V "図の計算では、この値です。つまみの接点にも少し抵抗があるので、手計算よりわずかに低くなることがあります。"
+  calc VDD / 128 V "1 段で変わる電圧です。"
+
 @style
   lang ja
 
@@ -44,3 +58,14 @@ pin U1.P0B    GND  input
   note "The place is sent as two bytes. 0x00 is for writing it, and the number behind it goes from 0, the end at P0B, to 128, the one at P0A. 0x60 = 96 gives 96/128 of the supply, some 2.4 V. After power-up it is at 64, in the middle."
   note "The single byte 0x04 moves it one step up, and 0x08 one step down. That is handy for a volume, which moves bit by bit without anyone keeping track of where it is."
   note "As with any potentiometer, the voltage drops if what it is for has a small resistance: take R1 down to 1 kΩ to see it. P0A, P0B and P0W can only be between GND and the supply of the IC."
+  step "When it is switched on the wiper, P0W, is at 64, the middle. {I(U1.P0A)} flow from P0A to P0B through the 10 kΩ inside, and OUT is at {V(OUT)}, a little under half. It is lower because R1 takes some current as well."
+  step "The MCU is sending two bytes. The first, 0x00, means that a position is to be written, and this is the third bit, a 1, of the second, 0x60 (0110 0000). DO is at {V(DO)}. While CS is Low the wiper does not move, and OUT stays at {V(OUT)}."
+  step "CS is High again, and the wiper has moved to 96. There are 128 − 96 = 32 steps of resistance above it and 96 below, so OUT goes up to {V(OUT)}. Unlike one turned by hand, it does not pass the places in between."
+  step "Next 0x20 was written, which is 32. With only 32 steps left below the wiper, OUT falls to {V(OUT)}. The 10 kΩ from end to end are the same as ever, and so {I(U1.P0A)} enter at P0A, hardly any different."
+  step "The single byte 0x04 was sent twice, and the wiper has gone up by two, to 34. OUT is at {V(OUT)}. This works like an up and a down button, without the MCU having to remember where the wiper is."
+  step "With only 1 kΩ to drive. The wiper is still at 96, but OUT has dropped to {V(OUT)}. R1 lies in parallel with the lower part and changes the ratio of the divider. For a load as small as this, put a voltage follower in between."
+  calc "The voltage with the wiper at 96 and nothing connected."
+  calc "The output resistance there: the upper and the lower part appear in parallel. It is largest in the middle, 2.5 kΩ."
+  calc "The voltage with R1 connected: a divider of the output resistance and R1. Try the slider of R1."
+  calc "This is what the circuit here comes to. The contact of the wiper has some resistance too, so it can be a little lower than by hand."
+  calc "How much one step changes the voltage."

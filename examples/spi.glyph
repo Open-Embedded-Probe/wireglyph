@@ -34,6 +34,20 @@ pin FLASH.DO    MISO   output
   note "選ばれていない間や、命令を受けている間、FLASH は返事の線を離しています。その間は R3 が線を High に保ちます。"
   note "R2 が大きすぎると、クロックの上がり下がりが遅くなり、FLASH がクロックを数えられなくなります。"
 
+@learn
+  need high-low output-pin pull-up clock binary spi rc-time
+  step 0.5u "CS は {V(CS)} で High なので、FLASH は選ばれていません。FLASH は返事の線 MISO を離していて、R3 が線を {V(MISO)} に保っています。R1 は、MCU が起動中で CS をまだ動かせない間も、CS を High にしておくための抵抗です。"
+  step 2.7u "MCU が CS を {V(CS)} に下げて FLASH を選び、命令 0x9F（1001 1111）の一番上の桁を MOSI に出しました。MOSI は {V(MOSI)} で 1 です。0.5 µs 後に SCK が上がり、その瞬間に FLASH が MOSI を読みます。"
+  step 3.7u "2 桁目です。MCU は、クロックが下がった時に MOSI を次の 0 に変え、また上げて読ませます。MOSI は {V(MOSI)} です。値を変える時と読む時を半分ずらすので、変わる途中を読むことがありません。"
+  step 10.7u "8 回で命令が終わり、9 回目のクロックから FLASH が MISO に返事を出します。番号 0xEF（1110 1111）の一番上の桁は 1 で、MISO は {V(MISO)} です。クロックを出すのは、返事の間も MCU です。"
+  step 13.7u "返事の 4 桁目は 0 です。FLASH が MISO を GND へ引くので {V(MISO)} になり、R3 には {I(R3)} が流れます。MCU は、クロックが上がる時の値を 1 つずつ並べて、1110 1111 と読みます。"
+  step 19.5u "CS を {V(CS)} に戻すと、通信は終わりです。FLASH は MISO を離し、線は R3 によって {V(MISO)} に保たれます。次に CS を下げると、FLASH は新しい命令として、また 1 桁目から数えます。"
+  step 10.95u R2=47k "R2 を 47 kΩ にした場合です。C1 が少しずつしか充電されないので、SCK が 3.3 V でも、FLASH に届く SCK_F は {V(SCK_F)} までしか上がりません。High と読まれないので、クロックが数えられず、返事も命令もずれてしまいます。"
+  calc 1 / 1MHz s "クロック 1 回、つまり 1 ビットの時間です。"
+  calc 16 / 1MHz s "命令の 8 ビットと、返事の 8 ビットを合わせた時間です。"
+  calc τ = (50Ω + R2) * C1 s "FLASH のクロックが変わる速さです。端子の中の 50 Ω と R2 を通して、C1 を充電します。クロックの半分の 0.5 µs より十分に短ければ、問題ありません。"
+  calc 0.5us / (1.2 * C1) - 50Ω Ω "R2 の上限の目安です。0 V から 70 %（High と読まれる電圧）まで上がるには、時定数の約 1.2 倍かかります。それが、クロックが High の 0.5 µs に収まる値です。揺れを抑えるだけなら、22〜47 Ω ほどで足ります。"
+
 @style
   lang ja
 
@@ -49,3 +63,14 @@ pin FLASH.DO    MISO   output
   note "CS going Low selects FLASH. The MCU sends the command 0x9F (which part are you?) one bit at a time, and FLASH replies with the first byte of its number, 0xEF. Both are read as the clock goes up."
   note "While it is not selected, or is taking the command, FLASH lets go of the reply line. R3 then keeps the line High."
   note "If R2 is too large, the clock rises and falls too slowly for FLASH to count it."
+  step "CS is at {V(CS)}, High, so FLASH is not chosen. It has let go of MISO, the line for answers, and R3 holds it at {V(MISO)}. R1 is there to keep CS High while the MCU is still starting and cannot drive it yet."
+  step "The MCU has chosen FLASH by taking CS down to {V(CS)}, and has put the highest bit of the command 0x9F (1001 1111) on MOSI. MOSI is at {V(MOSI)}: a 1. Half a microsecond later SCK goes up, and at that instant FLASH reads MOSI."
+  step "The second bit. When the clock goes down the MCU changes MOSI to the next value, a 0, and then lets the clock go up to have it read. MOSI is at {V(MOSI)}. Changing and reading are half a clock apart, so it is never read while it changes."
+  step "Eight clocks, and the command is over. From the ninth on, FLASH puts its answer on MISO. The highest bit of its number 0xEF (1110 1111) is a 1, so MISO is at {V(MISO)}. It is still the MCU that gives the clock."
+  step "The fourth bit of the answer is a 0. FLASH pulls MISO to GND, down to {V(MISO)}, and {I(R3)} flow through R3. The MCU takes the value each time the clock goes up and puts them side by side: 1110 1111."
+  step "CS is back at {V(CS)}, and that is the end. FLASH lets go of MISO, and R3 holds the line at {V(MISO)}. The next time CS goes Low, FLASH counts from the first bit again, as for a new command."
+  step "The same with 47 kΩ for R2. C1 is charged so slowly that SCK_F, which FLASH sees, has only come to {V(SCK_F)} while SCK is at 3.3 V. That does not read as High. Clocks go uncounted, and command and answer get out of step."
+  calc "The time of one clock, which is one bit."
+  calc "The time for the eight bits of the command and the eight of the answer."
+  calc "How fast the clock at FLASH changes: C1 is charged through the 50 Ω inside the pin and R2. All is well if this is much shorter than half a clock, 0.5 µs."
+  calc "Roughly the largest R2. To get from 0 V to 70 %, which reads as High, takes about 1.2 time constants, and that has to fit in the 0.5 µs for which the clock is High. To hold back ringing, some 22 to 47 Ω will do."

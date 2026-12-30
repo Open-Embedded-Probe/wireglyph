@@ -23,6 +23,20 @@ OP1  OUT P    OUT  ±5V
   note "R1 = R2、C2 = C3、R3 は R1 の半分、C1 は C2 の 2 倍にそろえます。R3 を少しずらすだけで、谷が浅くなります。"
   note "心電図のように小さな信号を測る時、部屋の配線から入る 50 Hz のうなりを消すのに使います。西日本や北米では 60 Hz に合わせます。"
 
+@learn
+  need sine frequency capacitor rc-filter kirchhoff opamp
+  step 182.5m "2 つの道の真ん中を見ます。B は {V(B)} で、頂点です。IN の頂点（185 ms）より早く来ます。C2 の電流は IN が動く速さで決まり、IN が速く上がっている間に多く流れるからです。A はまだ {V(A)} です。"
+  step 187.5m "今度は A が頂点の {V(A)} です。C1 は R1 を通して少しずつ充電されるので、A は IN の頂点より遅れます。B はもう {V(B)} まで下がっています。A と B は同じ大きさで、4 分の 1 周ずれて動きます。"
+  step 190m "A は {V(A)}、B は {V(B)} で、ちょうど反対です。A から R2 を通って P へ {I(R2)} が来ますが、ほぼ同じ {I(C3)} が C3 を通って B へ出ていきます。P には何も残らず、ほぼ 0 V の {V(P)} のままです。"
+  step 185m "これがどの瞬間にも成り立つので、IN が {V(IN)} まで動いても、P は動きません。OP1 はボルテージフォロワーで、P から電流を取らずに、同じ {V(OUT)} を OUT に出します。"
+  step 50m V1=5Hz "5 Hz のゆっくりした揺れでは、C1 の充電が間に合うので、A は {V(A)} まで動きます。C3 にはあまり電流が流れず、打ち消すものがないので、OUT は {V(OUT)} です。"
+  step 184.5m V1=500Hz "500 Hz の速い揺れでは、反対に A がほとんど動きません。C2 と C3 の両端はあまり変わらないので、揺れは B を通ってそのまま P に伝わり、OUT は {V(OUT)} です。"
+  step 182.5m R3=22k "R3 を 22 kΩ にすると、B は {V(B)} と小さくなり、時間もずれます。R2 から来る電流と C3 へ出る電流が合わなくなり、OUT に {V(OUT)} が残ります。"
+  calc f0 = 1 / (2 * pi * R1 * C2) Hz "打ち消される周波数です。R1 = R2、C2 = C3 などの比がそろっている時の式です。"
+  calc 1 / (2 * pi * 60Hz * C2) Ω "60 Hz を消したい時の R1 と R2 です。R3 は、この半分にします。"
+  calc r = 5Hz / f0 "例として、5 Hz が打ち消される周波数の何倍かを求めます。"
+  calc abs(1 - r^2) / sqrt((1 - r^2)^2 + 16 * r^2) "その周波数の揺れが通る割合です。r が 1 なら 0 で、離れるほど 1 に近づきます。"
+
 @style
   lang ja
 
@@ -32,3 +46,14 @@ OP1  OUT P    OUT  ±5V
   note "At 1 / (2π × R1 × C2), here about 50 Hz, what comes the two ways is just opposite and cancels out. The further away from there, slower or faster, the more gets through as it is."
   note "R1 = R2, C2 = C3, R3 half of R1, and C1 twice C2 have to match. Move R3 only a little, and the notch is not deep any more."
   note "Where small signals are measured, as those of a heart, it takes out the hum of 50 Hz that comes in from the wiring of the room. In North America and in the west of Japan it is made for 60 Hz."
+  step "Look at the middle of each of the two ways. B is at its peak, {V(B)}, earlier than the peak of IN at 185 ms. The current in C2 depends on how fast IN moves, and most of it flows while IN rises fast. A is still at {V(A)}."
+  step "Now A is at its peak, {V(A)}. C1 is charged little by little through R1, so A comes later than IN. B is already down at {V(B)}. A and B move by the same amount, a quarter of a period apart."
+  step "A is at {V(A)} and B at {V(B)}, just opposite. {I(R2)} come from A through R2 to P, but about as much, {I(C3)}, leaves through C3 to B. Nothing is left for P, which stays at {V(P)}, nearly 0 V."
+  step "This is so at every moment, and P does not move though IN goes as far as {V(IN)}. OP1 is a voltage follower: it takes no current from P and gives the same {V(OUT)} to OUT."
+  step "In a swing as slow as 5 Hz C1 is charged in time, and A goes as far as {V(A)}. Little current flows in C3, so there is nothing to cancel it, and OUT is at {V(OUT)}."
+  step "In a swing as fast as 500 Hz it is A that hardly moves. The voltage across C2 and C3 does not change much, so the swing gets through B to P as it is, and OUT is at {V(OUT)}."
+  step "With R3 at 22 kΩ, B is smaller, {V(B)}, and moved in time. What comes through R2 and what leaves through C3 no longer match, and {V(OUT)} are left at OUT."
+  calc "The frequency that cancels out. It holds as long as R1 = R2, C2 = C3 and the other ratios match."
+  calc "R1 and R2 to take out 60 Hz instead. R3 is half of this."
+  calc "As an example, how many times the frequency that cancels out 5 Hz is."
+  calc "How much of a swing of that frequency gets through. It is 0 for an r of 1 and comes closer to 1 the further away it is."

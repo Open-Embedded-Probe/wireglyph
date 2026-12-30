@@ -174,5 +174,13 @@
   "same": "Lines of the same name ({0}) are joined, however far apart they are drawn.",
   "stop": ".",
   "failed": "Cannot be worked out: ",
-  "when": "The circuit is shown as it is at the upright line in the waves ({0})."
+  "when": "The circuit is shown as it is at the upright line in the waves ({0}).",
+  "overview": "In short",
+  "before": "What to know first",
+  "happens": "What happens, step by step",
+  "working": "Working it out",
+  "happensHow": "The figures are worked out with the values the page starts with. Press a button, and the sliders and the time go to that step, to be seen in the circuit and the waves.",
+  "asFirst": "The figures are worked out with the values the page starts with.",
+  "workingHow": "Move a slider, and the figures in the sums go with it.",
+  "learnText": "What helps to understand it"
 }

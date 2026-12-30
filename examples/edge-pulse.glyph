@@ -19,6 +19,19 @@ port UP
   note "SIG が Low に戻る時は、AND1 の入力がすぐ Low になるので、何も出ません。上がる瞬間だけを取り出せます。"
   note "信号の長さは、R1 × C1 のおよそ 0.9 倍、ここでは約 9 µs です。長く押されるボタンから 1 回だけの合図を作る時や、リセットの信号を作る時に使います。"
 
+@learn
+  need high-low capacitor rc-time hysteresis gate
+  step 10u "SIG は Low で、C1 は空です。D が Low なので、NOT1 の出力 N は High になっています。AND1 は、SIG が Low なので UP を Low にしています。N の High は、次の合図を待っている印です。"
+  step 21u "SIG が High になりました。C1 の電圧は急には変われないので、D はまだ {V(D)} と低く、N は High のままです。SIG も N も High なので、UP が High になります。R1 を通って {I(R1)} が C1 に流れ込み始めました。"
+  step 28u "C1 がたまって、D は {V(D)} まで上がりました。NOT1 の上の境目（電源の 60 %、1.98 V）の少し手前です。UP はまだ High です。"
+  step 30u "D が境目を超えて {V(D)} になり、N が Low に変わりました。AND1 の入力の片方が Low になったので、UP も Low に戻ります。SIG は High のままでも、合図はここで終わりです。"
+  step 122u "SIG が Low に戻りました。AND1 はすぐに Low を受けるので、UP は動きません。C1 の電気は、R1 を通って SIG の端子へ戻っていき、D が下がり始めます。N はまだ Low です。"
+  step 140u "D が下の境目（電源の 35 %）を下回ったので、N が High に戻りました。SIG が Low なので、N が High になっても UP は Low のままです。これで、次に SIG が上がるのを待つ状態に戻りました。"
+  calc hi = 0.6 * MCU V "NOT1 の上の境目です。この図では電源の 60 % ですが、実物は部品によって違います。"
+  calc R1 * C1 * ln(MCU / (MCU - hi)) s "合図の長さです。C1 が 0 V から上の境目まで充電される時間です。"
+  calc R1 * C1 * ln(1 / 0.35) s "SIG が Low に戻ってから、N が High に戻るまでの時間です。この時間を待たずに SIG がまた上がると、合図が短くなるか、出なくなります。"
+  calc 50us / (C1 * ln(MCU / (MCU - hi))) Ω "逆に、合図を 50 µs にしたい時の R1 です。"
+
 @style
   lang ja
 
@@ -27,3 +40,13 @@ port UP
   note "At the moment SIG goes High, C1 is still empty and N, the output of NOT1, is still High. While both are High, so is UP, the output of AND1. Once C1 has charged N goes Low, and UP ends."
   note "When SIG goes back to Low, an input of AND1 is Low at once, so nothing comes out. Only the way up counts."
   note "The pulse lasts about 0.9 times R1 × C1, here some 9 µs. It is used to make a single signal from a button that is held, or a reset."
+  step "SIG is Low and C1 is empty. D is Low, so N, the output of NOT1, is High. SIG is Low, so AND1 holds UP Low. The High of N means that it is ready for the next sign."
+  step "SIG has gone High. The voltage of C1 cannot change at once, so D is still low, at {V(D)}, and N stays High. SIG and N are both High, so UP goes High. {I(R1)} have begun to flow through R1 into C1."
+  step "C1 has filled and D is up to {V(D)}, just short of the upper threshold of NOT1 (60 % of the supply, 1.98 V). UP is still High."
+  step "D has passed the threshold and is at {V(D)}, so N has gone Low. With one input of AND1 Low, UP is back to Low. SIG is still High, but the pulse is over."
+  step "SIG has gone back to Low. AND1 gets that Low at once, so UP does not move. The charge of C1 goes back through R1 into the pin of SIG, and D begins to fall. N is still Low."
+  step "D has gone below the lower threshold (35 % of the supply), so N is High again. SIG is Low, so UP stays Low all the same. Now it is ready again for the next time SIG goes up."
+  calc "The upper threshold of NOT1. In this picture it is 60 % of the supply; real parts differ."
+  calc "How long the pulse is: the time C1 takes to charge from 0 V to the upper threshold."
+  calc "The time from SIG going back to Low until N is High again. If SIG goes up sooner than this, the pulse is shorter or does not come at all."
+  calc "The other way round: the R1 for a pulse of 50 µs."

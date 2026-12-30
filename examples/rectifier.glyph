@@ -22,6 +22,20 @@ LOAD1 VOUT GND  50mA 5V
   note "D1 に電流が流れるのは、AC が VIN を超える短い間だけです。その分、流れる時の電流は LOAD1 の 50 mA よりずっと大きくなります。電源を入れた直後は、空の C1 を充電するためにさらに大きくなります。"
   note "C1 を小さくするか LOAD1 を増やすと、VIN の谷が 6 V を切り、VOUT にも波が出ます。"
 
+@learn
+  need sine diode capacitor rectifier regulator charge
+  step 2m "電源を入れた直後です。C1 は空なので、AC が上がるとすぐに D1 が通り、{I(D1)} もの電流が C1 へ流れ込みます。VIN は {V(VIN)} で、AC を追いかけて上がっていきます。"
+  step 61m "落ち着いた後の、充電と充電の間です。AC は {V(AC)}、VIN は {V(VIN)} なので、D1 には逆向きの電圧がかかり、電流は止まっています。LOAD1 の {I(LOAD1)} は、C1 が REG1 を通して出しています。"
+  step 63m "C1 が出し続けて、VIN は {V(VIN)} まで下がりました。そこへ AC が {V(AC)} まで上がって来て VIN を超えます。ここから D1 が流れ始めます。この時が、VIN のいちばん低い所です。"
+  step 65m "AC が山の頂上に近づくと、D1 の電流は {I(D1)} になります。LOAD1 が使う分を除いた {I(C1)} が C1 に入り、VIN は {V(VIN)} に上がります。短い間に、1 周期に使う分をまとめて足しています。"
+  step 68m "AC は山を過ぎて {V(AC)} に下がりました。VIN は C1 が支えているので {V(VIN)} のままで、AC より高くなり、D1 は止まります。また C1 だけの時間が始まります。"
+  step 77m "AC がマイナスの {V(AC)} になると、D1 の両端には {V(VIN,AC)} の逆向きの電圧がかかります。D1 はこれに耐える必要があります。VIN が少しずつ動いても、VOUT は REG1 が {V(VOUT)} に保っています。"
+  calc Vtop = V1 - 0.7V V "VIN のいちばん高い所の目安です。交流の頂点から、D1 の電圧を引きます。図では、トランスの中の抵抗 1 Ω でも減るので、少し低くなります。"
+  calc swing = 50mA / (V1.hz * C1) V "次の充電までに VIN が下がる量の目安です。1 周期の間 C1 だけで支えるとして求めます。実際は充電の時間がある分、少し小さくなります。"
+  calc Vtop - swing V "VIN のいちばん低い所です。REG1 が 5 V を出すのに必要な 5 V + 1 V = 6 V より、高いことを確かめます。"
+  calc 50mA / (V1.hz * (Vtop - 6V)) F "6 V を切らないための、いちばん小さな C1 です。トランスの抵抗や、コンデンサーのばらつきを考えて、2 倍くらいの値にします。"
+  calc 2 * V1 V "D1 に逆向きにかかる電圧の最大の目安です。C1 にたまった電圧と、マイナスの山が足し合わさります。これより耐圧の高いダイオードを選びます。"
+
 @style
   lang ja
 
@@ -33,3 +47,14 @@ LOAD1 VOUT GND  50mA 5V
   note "That current charges C1, and until D1 lets the next one through, C1 gives what is needed. VIN falls a little in that time, so a ripple is left. REG1 makes an even 5 V of it."
   note "D1 carries a current only for the short time in which AC is over VIN. That current is therefore much larger than the 50 mA of LOAD1. Right after switching on it is larger still, as C1 is empty."
   note "With a smaller C1 or more current in LOAD1 the lowest points of VIN come under 6 V, and the ripple shows on VOUT too."
+  step "Just after the start C1 is empty. As soon as AC rises D1 conducts, and as much as {I(D1)} rush into C1. VIN is at {V(VIN)} and climbs after AC."
+  step "Once settled, between two charges. AC is at {V(AC)} and VIN at {V(VIN)}, so the voltage across D1 is the wrong way round and no current flows through it. The {I(LOAD1)} of LOAD1 come from C1 through REG1."
+  step "C1 has kept giving and VIN is down to {V(VIN)}. Now AC has risen to {V(AC)} and gets above it. D1 begins to conduct. This is where VIN is at its lowest."
+  step "With AC near its top, {I(D1)} flow through D1. All but what LOAD1 uses, {I(C1)}, go into C1 and lift VIN to {V(VIN)}. In a short time it takes in what is used in a whole period."
+  step "AC is past its top and down to {V(AC)}. C1 holds VIN at {V(VIN)}, which is now higher than AC, and D1 stops. Again C1 is alone."
+  step "With AC on its negative side, at {V(AC)}, there are {V(VIN,AC)} across D1 in the reverse direction, which it has to stand. VIN moves a little all the time, while REG1 holds VOUT at {V(VOUT)}."
+  calc "Roughly the highest VIN: the top of the AC less the voltage of D1. Here it is a little lower, because the 1 Ω inside the transformer takes some too."
+  calc "Roughly how far VIN falls until the next charge, as if C1 were alone for a whole period. It is a little less, since charging takes part of that time."
+  calc "The lowest VIN. Check that it is above the 5 V + 1 V = 6 V that REG1 needs to give 5 V."
+  calc "The smallest C1 that keeps VIN above 6 V. Take about twice as much, for the resistance of the transformer and the tolerance of the capacitor."
+  calc "Roughly the most that D1 gets in the reverse direction: the voltage stored in C1 and the negative top add up. Choose a diode that stands more than this."

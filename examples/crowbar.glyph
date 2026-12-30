@@ -19,6 +19,19 @@ LOAD1 VCC GND  100mA 5V  max 7V
   note "SCR1 は一度オンになると、電流がなくなるまで戻りません。大きな電流が流れ続けるので、実物ではヒューズ F1 が切れて、電源が離れます。ここでは切れる所までは計算せず、赤い印だけを付けます。"
   note "SCR1 を外すと、LOAD1 にそのままの電圧がかかります。"
 
+@learn
+  need voltage zener thyristor fuse ohm power
+  step 1m "VCC は {V(VCC)} で、もう 5 V より高くなっています。D1 は 5.6 V を超えた分を通すので、{I(D1)} が D1 と R1 を通って GND へ流れます。R1 の両端、つまり SCR1 のゲートは {V(G)} です。まだオンにはなりません。"
+  step 10m "V1 がさらに上がり、VCC は {V(VCC)} です。D1 の電流が増えて、ゲートは {V(G)} になりました。ゲートに電流が入り始め、あと少しで SCR1 がオンになります。"
+  step 20m "SCR1 がオンになりました。VCC から GND へ {I(SCR1)} が流れ、VCC は {V(VCC)} まで下がります。LOAD1 には、もう高い電圧はかかりません。残りの電圧は、V1 と F1 の中の抵抗が受け持っています。"
+  step 50m "V1 はいちばん高い 8 V ですが、VCC は {V(VCC)} と低いままです。D1 にはもう電流が流れていません。それでも、サイリスターは一度オンになると、ゲートの電流がなくても、自分の電流が流れる限りオンを続けます。"
+  step 50m "この電流は F1 も通ります。1 A のヒューズに {I(F1)} が流れているので、実物ではまもなく切れて、V1 が離れます。SCR1 は、ヒューズが切れるまでの間、電圧を抑える役目です。"
+  step 50m SCR1=off "SCR1 を外すと、VCC は {V(VCC)} まで上がります。LOAD1 の最大の 7 V を超えます。F1 の電流は {I(F1)} しかないので、ヒューズは切れません。ヒューズだけでは、高い電圧から守れないと分かります。"
+  calc Von = D1 + 0.7V V "SCR1 がオンになる VCC の目安です。D1 の電圧に、ゲートがオンになる約 0.7 V を足します。LOAD1 の最大の 7 V より低く、ふだんの 5 V より高くします。"
+  calc 0.7V / R1 A "ゲートが 0.7 V の時に、R1 へ流れる分です。D1 の電流のうちこれを超えた分だけがゲートに入るので、わずかな漏れやノイズではオンになりません。"
+  calc (8V - V(VCC)@50m) / (1Ω + 0.1Ω) A "SCR1 がオンの時の電流です。1 Ω は V1 の中の抵抗、0.1 Ω は F1 の抵抗です。実物の電源では、もっと大きいことも多くなります。"
+  calc V(VCC)@50m * I(SCR1)@50m W "SCR1 が熱にする電力です。大きいので、ヒューズが早く切れることが前提です。"
+
 @style
   lang ja
 
@@ -28,3 +41,13 @@ LOAD1 VCC GND  100mA 5V  max 7V
   note "Where VCC goes over the voltage of D1, a current goes through D1 into the gate of SCR1. That turns on, pulls VCC down to about 1 V and saves LOAD1."
   note "Once on, SCR1 stays so until its current is gone. The current is large and goes on, so in a real circuit the fuse F1 blows and cuts the supply off. That is not worked out here: F1 only gets its red mark."
   note "Without SCR1, LOAD1 gets all of the voltage."
+  step "VCC is at {V(VCC)}, above 5 V already. D1 passes on what is over 5.6 V, so {I(D1)} flow through D1 and R1 to GND. That puts {V(G)} across R1, which is at the gate of SCR1. It is not on yet."
+  step "V1 goes up further, and VCC is at {V(VCC)}. With more current in D1, the gate has come to {V(G)}. Current begins to enter the gate, and SCR1 is close to turning on."
+  step "SCR1 is on. {I(SCR1)} flow through it from VCC to GND, and VCC is down to {V(VCC)}. LOAD1 no longer gets a high voltage. The rest of it stands across the resistance inside V1 and F1."
+  step "V1 is at its highest, 8 V, and VCC still at {V(VCC)}. No current flows in D1 any more. But once a thyristor is on, it stays on without any current in its gate, for as long as its own current flows."
+  step "This current goes through F1 as well. With {I(F1)} in a fuse for 1 A, a real one soon blows and cuts V1 off. SCR1 is there to hold the voltage down until it does."
+  step "Without SCR1, VCC goes up to {V(VCC)}, which is above the maximum of LOAD1, 7 V. Only {I(F1)} flow in F1, so the fuse does not blow. A fuse alone is no guard against a high voltage."
+  calc "About the VCC at which SCR1 turns on: the voltage of D1 and the 0.7 V or so of the gate. It has to be below the maximum of LOAD1, 7 V, and above the usual 5 V."
+  calc "What flows into R1 with 0.7 V at the gate. Only what D1 gives beyond this enters the gate, so a little leakage or noise does not turn it on."
+  calc "The current while SCR1 is on. The 1 Ω is inside V1, and the 0.1 Ω is F1. With a real supply it is often larger."
+  calc "The power SCR1 turns into heat. It is a lot, so this counts on the fuse blowing soon."

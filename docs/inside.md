@@ -31,6 +31,7 @@ text ─ parse ─→ Doc ─ layout ─→ Layout ─ render ─→ SVG (the ci
 | [src/measure.ts](../src/measure.ts) | Takes from those the values of `measure`, what the inputs read, and where a maximum rating is exceeded |
 | [src/moving.ts](../src/moving.ts) | Draws the waves, and what lies over the circuit at a moment: currents, values, on and off |
 | [src/page.ts](../src/page.ts), [src/player.ts](../src/player.ts) | The page in one file, and the program that runs in it |
+| [src/learn.ts](../src/learn.ts), [src/facts.ts](../src/facts.ts), [src/knowledge.ts](../src/knowledge.ts) | What stands under `@learn`: reading and working out its sums, the values of the circuit that go into its texts, and what many circuits ask to know, from [learn/](../learn/) |
 | [src/written.ts](../src/written.ts) | The text of a picture as the pages of the examples show it, with the words of the language it is read in |
 | [src/choice.ts](../src/choice.ts) | Keeps the symbols, the style and the language a reader chose, for all pages |
 | [src/still.ts](../src/still.ts) | The circuit, its waves and what was measured in one SVG |
@@ -147,13 +148,15 @@ Most differences are a few percent at the most. These are large, for reasons tha
 4. Run `npm run examples`, which makes its pictures, its page and the page of all examples, and look at them in a browser.
 5. Run `npm test` and `npm run compare -- NAME`.
 
+Every example has a `@learn` part as well. It is for someone new to electronics, who should be able to say afterwards what each part is there for and to work out its value. `need` holds only the knowledge that is called for, in the order to learn it; `step` goes from a change to what follows, in the order it happens; `calc` has the sums that set the values of the parts. Voltages and currents of the circuit are never typed in but taken from it, as with `{V(OUT)}`.
+
 The search on the page of all examples is in [tools/search.ts](../tools/search.ts). It looks through titles, tags, categories and names of parts, and through the notes only where none of those fits. It makes no difference between hiragana and katakana, wide and narrow letters, or with and without a long mark at the end.
 
 A good example shows one thing only. What it is about is happening at the moment first shown, and moving a slider tells why a value is what it is. Its notes give reasons and what changes with other values, not what the picture says already.
 
 ## Adding a language
 
-Copy [lang/en.json](../lang/en.json) to `lang/xx.json` and translate it. `xx` is the tag of the language, such as `fr` or `zh-Hant`. No code changes. Names and values are put in for `{0}` and `{1}`: they may change places but not be left out. Keys that are missing are said in English.
+Copy [lang/en.json](../lang/en.json) to `lang/xx.json` and translate it. `xx` is the tag of the language, such as `fr` or `zh-Hant`. No code changes. Names and values are put in for `{0}` and `{1}`: they may change places but not be left out. Keys that are missing are said in English. What many circuits ask to know, in [learn/en.json](../learn/en.json), can be translated to `learn/xx.json` in the same way.
 
 ## Adding a kind of element
 

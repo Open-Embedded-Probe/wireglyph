@@ -21,6 +21,19 @@ LOAD1 VOUT GND  50mA 3.3V  "マイコンなど"
   note "この間に、マイコンは大事な値を保存できます。C1 を大きくするか、流れる電流を減らすと、時間が延びます。"
   note "余分な電圧は熱になります。5 V から 3.3 V、50 mA なら 1.7 V × 50 mA で約 85 mW です。差や電流が大きい時は、熱の少ないスイッチング電源を使います。"
 
+@learn
+  need capacitor charge regulator feedback power
+  step 3m "SW1 が閉じている間、電流は VUSB から SW1、REG1、LOAD1 の順に通って GND へ流れます。VIN は {V(VIN)}、VOUT は {V(VOUT)} です。差の {V(VIN,VOUT)} は、REG1 が受け持って熱にしています。C1 は VIN の電圧まで充電されています。"
+  step 5.1m "SW1 が開くと、VUSB からの電流は止まります。代わりに C1 が {I(C1)} を出し始めます。電流の出どころが変わっただけで、VOUT は {V(VOUT)} のまま動きません。"
+  step 12m "C1 は電気を出し続けるので、VIN はまっすぐ下がり、{V(VIN)} になりました。REG1 は出力を見張り、受け持つ電圧を {V(VIN,VOUT)} に減らして、VOUT を {V(VOUT)} に保っています。"
+  step 18m "VIN は {V(VIN)} まで下がりました。REG1 は {V(VIN,VOUT)} の差がないと働けないので、もう受け持つ分を減らせません。ここから先、VOUT は VIN のすぐ下をついて行き、{V(VOUT)} です。"
+  step 30m "VOUT は {V(VOUT)} まで下がりました。3.3 V で動くマイコンは、普通はこれより前に止まります。保存などの仕事は、VOUT が 3.3 V の間に終わらせます。"
+  step 30m C1=2.2m "C1 を 2.2 mF にすると、同じ電流でも VIN の下がり方がゆっくりになります。同じ時間がたっても VIN は {V(VIN)} あり、VOUT は {V(VOUT)} を保っています。"
+  calc (V(VIN)@3m - REG1) * 50mA W "REG1 が熱にする電力です。受け持つ電圧に電流をかけます。"
+  calc dV = V(VIN)@5m - (REG1 + 0.3V) V "電源が切れてから、VIN が下がってもよい幅です。3.3 V に、REG1 が必要とする 0.3 V を足した所までです。"
+  calc C1 * dV / 50mA s "3.3 V を保てる時間です。C × ΔV = I × Δt を並べ替えました。マイコンが保存にかかる時間より、十分に長くします。"
+  calc 50mA * 100ms / dV F "逆に、100 ms 保ちたい時に必要な C1 です。"
+
 @style
   lang ja
 
@@ -31,3 +44,13 @@ LOAD1 VOUT GND  50mA 3.3V  "マイコンなど"
   note "When SW1 opens and the supply is off, what is stored in C1 keeps things going for a while. VIN goes down all the time, but VOUT stays at 3.3 V. Once VIN is below 3.6 V, the 0.3 V that REG1 needs across it are no longer there, and VOUT begins to fall too."
   note "In that time an MCU can save what matters. A larger C1 or less current makes it longer."
   note "The voltage that is too much becomes heat. From 5 V to 3.3 V at 50 mA that is 1.7 V × 50 mA, about 85 mW. Where the difference or the current is large, a switching supply stays cooler."
+  step "While SW1 is closed, the current flows from VUSB through SW1, REG1 and LOAD1 to GND. VIN is at {V(VIN)} and VOUT at {V(VOUT)}. REG1 takes the {V(VIN,VOUT)} between them and turns it into heat. C1 is charged to the voltage of VIN."
+  step "SW1 opens, and no more current comes from VUSB. C1 begins to give {I(C1)} instead. Only the source of the current has changed: VOUT does not move from {V(VOUT)}."
+  step "C1 keeps giving, so VIN goes down in a straight line, by now to {V(VIN)}. REG1 watches its output. It takes less across itself, {V(VIN,VOUT)}, and so holds VOUT at {V(VOUT)}."
+  step "VIN is down to {V(VIN)}. REG1 needs {V(VIN,VOUT)} across it to work, so it can take no less than that. From here on VOUT follows just below VIN and is at {V(VOUT)}."
+  step "VOUT has fallen to {V(VOUT)}. An MCU made for 3.3 V has normally stopped before this. Saving and the like have to be done while VOUT is at 3.3 V."
+  step "With 2.2 mF for C1, VIN goes down more slowly at the same current. After the same time it is still at {V(VIN)}, and VOUT holds {V(VOUT)}."
+  calc "The power REG1 turns into heat: the voltage across it times the current."
+  calc "How far VIN may fall after the supply has gone: down to 3.3 V and the 0.3 V that REG1 needs."
+  calc "How long the 3.3 V last. It is C × ΔV = I × Δt, put the other way round. It should be well longer than what the MCU needs to save."
+  calc "The other way round: the C1 needed to last for 100 ms."

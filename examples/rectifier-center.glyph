@@ -22,6 +22,18 @@ R1   OUT GND  100    "使う側"
   note "P が高い間は D1 が、N が高い間は D2 が流します。どちらの半分も使うので、C1 は 1 秒に 100 回充電されます。"
   note "ダイオード 4 本のブリッジでは、電流がいつも 2 本を通りますが、この形では 1 本だけです。失う電圧が半分で済みます。その代わり、2 次側の巻線が 2 倍要ります。"
 
+@learn
+  need sine transformer diode rectifier capacitor
+  step 3m "電源を入れた直後です。P が高い半周期で、D1 が流れて空の C1 を充電します。電流は {I(D1)} もあります。OUT は {V(OUT)} まで上がってきました。"
+  step 40m "落ち着いた後で、交流が 0 V を通る時です。P も N も {V(P)} で、OUT の {V(OUT)} より低いので、D1 も D2 も止まっています。R1 の {I(R1)} は C1 が出しています。"
+  step 44m "P が {V(P)} に上がると、OUT の {V(OUT)} を超えて D1 が流れます。電流 {I(D1)} は、P から D1、C1 と R1 を通り、GND につないだまん中の端子から T1 に戻ります。T2 の巻線は使われていません。"
+  step 45m "この時、N は逆に {V(N)} です。止まっている D2 には、OUT との差 {V(OUT,N)} が逆向きにかかります。出力の電圧の約 2 倍なので、耐圧に注意してダイオードを選びます。"
+  step 54m "半周期の後は、P と N が入れ替わります。N が {V(N)} と高くなり、今度は D2 が {I(D2)} を流します。電流は T2 のまん中の端子へ戻ります。C1 に入る向きは同じです。"
+  calc Vs = V1 / T1 V "まん中の端子から見た、P と N の頂点の電圧です。1 次側の頂点を、巻数の比で割ります。"
+  calc Vtop = Vs - 0.8V V "OUT のいちばん高い所の目安です。電流が通るダイオードは 1 本だけなので、1 本分を引きます。ブリッジなら 2 本分減る所です。"
+  calc Vtop / R1 / (2 * V1.hz * C1) V "次の充電までに OUT が下がる量の目安です。1 周期に 2 回充電するので、周波数を 2 倍にして計算します。充電の時間がある分、図では少し小さくなります。"
+  calc Vtop + Vs V "止まっている方のダイオードに、逆向きにかかる電圧の最大です。"
+
 @style
   lang ja
 
@@ -32,3 +44,12 @@ R1   OUT GND  100    "使う側"
   note "With the middle of its second coil on GND, the two ends of a transformer, P and N, always go opposite ways. The two halves of that coil are drawn as T1 and T2 here."
   note "While P is high D1 carries the current, while N is high D2 does. Both halves of the wave are used, and C1 is charged 100 times a second."
   note "In a bridge of four diodes the current always goes through two of them, here through only one: half the voltage is lost. In return it takes twice as much winding."
+  step "Just after the start, in a half period with P high, D1 conducts and charges the empty C1. It is as much as {I(D1)}. OUT has come up to {V(OUT)}."
+  step "Once settled, as the AC passes 0 V. P and N are both at {V(P)}, below the {V(OUT)} of OUT, so neither D1 nor D2 conducts. The {I(R1)} of R1 come from C1."
+  step "P has risen to {V(P)}, above the {V(OUT)} of OUT, and D1 conducts. Its {I(D1)} flow from P through D1, C1 and R1, and go back into T1 at the middle, which is joined to GND. The winding of T2 is not in use."
+  step "Meanwhile N is on the other side, at {V(N)}. D2, which is off, has the difference to OUT, {V(OUT,N)}, across it in the reverse direction. That is about twice the output voltage, so mind what the diodes can stand."
+  step "Half a period later P and N have changed places. N is high, at {V(N)}, and now D2 carries {I(D2)}. The current goes back into T2 at the middle. It enters C1 the same way as before."
+  calc "The top of P and N as seen from the middle: that of the primary side divided by the turns ratio."
+  calc "Roughly the highest OUT. The current goes through only one diode, so only one is taken off. A bridge would take two."
+  calc "Roughly how far OUT falls until the next charge. C1 is charged twice in a period, so the frequency counts twice. It is a little less here, since charging takes part of the time."
+  calc "The most that the diode that is off gets in the reverse direction."

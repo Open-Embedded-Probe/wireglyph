@@ -19,6 +19,18 @@ LOAD1 A    B   200mA 5V  "モーター"
   note "両方を押すと、両端が同じ VDD になるので電流は流れません。切り替えスイッチは VDD と GND の両方に同時には触れないため、どう押してもショートしません。"
   note "1 本の線をつなぐか離すだけのスイッチ 4 つで同じことをすると、押し方によっては VDD と GND が直接つながります。"
 
+@learn
+  need voltage current motor h-bridge
+  need "切り替えスイッチ" "真ん中の端子（共通）が、2 つの端子のどちらか一方につながるスイッチです。押すと、今の相手から離れてから、もう一方につながります。2 つに同時に触れることはないので、片方が電源、もう片方が GND でも短絡しません。"
+  step 2m "どちらも押していません。A も B もスイッチを通して GND につながり、{V(A)} です。モーターの LOAD1 の両端に電圧の差がないので、電流は流れません。"
+  step 10m "SPDT1 を押すと、A が GND から離れて VDD につながります。電流は VDD から SPDT1、LOAD1、SPDT2 を通って GND へ、A から B の向きに {I(LOAD1)} 流れ、モーターが回ります。"
+  step 17m "SPDT1 を離すと、A はまた GND です。両端が GND でつながるので、回っているモーターが作る電圧は自分に返り、回転を止める向きの電流になります。実物では、線を切るだけより早く止まります。"
+  step 22m "今度は SPDT2 を押しました。B が VDD につながり、A は GND のままです。A は {V(A)}、B は {V(B)} で、差の向きが逆になったので、電流は B から A へ {I(LOAD1)} 流れ、モーターは逆に回ります。"
+  step 34m "両方を押すと、A も B も {V(A)} です。電圧は高くても差がないので、電流は {I(LOAD1)} です。電流を決めるのは、両端の差だと分かります。"
+  calc RL = VDD / 0.2A Ω "LOAD1 を抵抗とみなした値です。5 V で 200 mA を取るモーターなので、こうなります。"
+  calc VDD / (RL + 2Ω) A "流れる電流です。スイッチの接点にも小さな抵抗があります。ここでは 1 つ約 1 Ω として、2 つ分を足しました。"
+  calc VDD / 1Ω A "もし電源と GND が接点の抵抗だけでつながったら、流れうる電流です。切り替えスイッチでは、これが起こりません。"
+
 @style
   lang ja
 
@@ -33,3 +45,12 @@ LOAD1 A    B   200mA 5V  "モーター"
   note "With neither pressed, both ends of the motor are on GND. SPDT1 puts A on VDD, and the current goes from A to B. SPDT2 makes it go the other way."
   note "With both pressed, both ends are on VDD, and no current flows. As a changeover switch never touches VDD and GND at the same time, there is no way to press them that shorts the supply."
   note "With four switches that only open and close, some ways of pressing them would join VDD directly to GND."
+  need "Changeover switch" "A switch whose middle terminal, the common one, is joined to one of two others. When pressed it first parts from the one and then joins the other. It never touches both, so even with the supply on one side and GND on the other there is no short circuit."
+  step "Neither is pressed. A and B are both joined to GND through the switches, at {V(A)}. There is no difference across the motor LOAD1, and no current flows."
+  step "Press SPDT1, and A parts from GND and joins VDD. {I(LOAD1)} flow from VDD through SPDT1, LOAD1 and SPDT2 to GND, that is from A to B, and the motor turns."
+  step "Let SPDT1 go, and A is at GND again. With both ends joined at GND, the voltage that a turning motor makes comes back to itself as a current against the turning. A real motor stops sooner than if its wire were just cut."
+  step "Now SPDT2 is pressed. B is joined to VDD, and A stays at GND: A is at {V(A)} and B at {V(B)}. The difference is the other way round, so {I(LOAD1)} flow from B to A, and the motor turns backwards."
+  step "Press both, and A and B are both at {V(A)}. The voltage is high, but there is no difference, so the current is {I(LOAD1)}. It is the difference between the two ends that makes a current."
+  calc "LOAD1 taken as a resistor: a motor that takes 200 mA at 5 V."
+  calc "The current that flows. The contacts of a switch have a little resistance too. It is taken as about 1 Ω each here, and there are two."
+  calc "The current there could be if nothing but the resistance of a contact joined the supply to GND. With changeover switches that cannot happen."

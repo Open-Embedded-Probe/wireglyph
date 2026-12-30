@@ -26,6 +26,21 @@ pin U1.DQ    DQ   open-drain
   note "0x44 で測り始めます。9 bit なら最大で 94 ms、買ったままの 12 bit なら 750 ms かかります。待たずに読むと、前の値が返ります。電源を入れた直後は 85 ℃ なので、85 ℃ と出たら、待つ時間が足りないのかもしれません。"
   note "0xBE の後に 2 バイト読みます。下、上の順で、合わせた数を 16 で割ると温度です。25 ℃ なら 0x0190 = 400 です。R1 が大きすぎると、線が上がりきる前に読むことになり、1 が 0 に化けます。"
 
+@learn
+  need pull-up open-drain one-wire binary
+  step 300u "普段は、R1 が DQ を電源の 3.3 V に保っています。まず MCU が、DQ を 480 µs の間 Low に引きます。R1 から MCU の端子へ {I(R1)} が流れ、DQ は {V(DQ)} です。ほかにこれほど長い Low はないので、U1 は「初めからやり直し」の合図だと分かります。"
+  step 660u "MCU が線を離すと DQ はいったん High に戻り、30 µs 後に、今度は U1 が DQ を {V(DQ)} に引きます。電流 {I(U1.DQ)} は U1 へ流れます。「ここにいます」という返事です。"
+  step 1.09m "MCU がバイトを送り始めました。1 桁は 70 µs で、どの桁も Low から始まります。30 µs たってもまだ {V(DQ)} なので、U1 はこの桁を 0 と読みます。"
+  step 1.23m "3 つ目の桁では、MCU はすぐ（6 µs で）線を離しました。同じ 30 µs の所で DQ は {V(DQ)} に上がっているので、U1 は 1 と読みます。下の桁から 0、0、1、1 と続いて 0xCC になります。"
+  step 50m "0x44 を受け取った U1 は、温度を測っています。DQ は {V(DQ)} のままです。9 bit では最大 94 ms かかるので、MCU は待ちます。"
+  step 104.093m "読む時も、1 桁を始めるのは MCU で、6 µs だけ引いて離します。それでも DQ が {V(DQ)} なのは、U1 が引き続けているからです。MCU はこれを 0 と読みます。"
+  step 104.373m "この桁では U1 が何もしないので、MCU が離すとすぐ {V(DQ)} に上がりました。これは 1 です。こうして 16 桁を読むと、温度の 2 バイトがそろいます。"
+  calc N = floor(U1.sees * 2) * 8 "U1 が返す数です。下の 4 桁が小数の部分で、1 が 1/16 ℃ にあたります。9 bit では 0.5 ℃ 刻みなので、8 ずつ変わります。"
+  calc N / 16 °C "プログラムで温度に戻す計算です。"
+  calc 750ms / 2^(12 - 9) s "9 bit で測るのにかかる最大の時間です。細かさを 1 bit 減らすごとに、12 bit の時の 750 ms の半分になっていきます。"
+  calc 8 * 70us s "1 バイトを送るのにかかる時間です。1 桁は 70 µs です。"
+  calc 1.2 * R1 * 100pF s "線の容量を 100 pF とした時に、離してから電源の約 70 % に上がるまでの時間の目安です。MCU は桁の始まりから 15 µs 以内に読むので、上がる時間は 15 µs より十分に短くします。線が長いほど、容量は増えます。"
+
 @style
   lang ja
 
@@ -38,3 +53,15 @@ pin U1.DQ    DQ   open-drain
   note "After the answer come bytes, the lowest bit first. 0xCC means everyone on the line, for when there is only one sensor. The 0x4E behind it writes three bytes, and the third, 0x1F, chooses 9 bits."
   note "0x44 has it measure. That takes up to 94 ms with 9 bits, and 750 ms with the 12 bits it comes with. Read too soon and the value from before comes back. Right after power-up that is 85 °C, so if you see 85 °C, the wait may be too short."
   note "After 0xBE two bytes are read, the lower one first. Together, divided by 16, they are the temperature: 0x0190 = 400 for 25 °C. If R1 is too large, the line is read before it has come up, and a 1 turns into a 0."
+  step "At rest R1 keeps DQ at the supply of 3.3 V. First the MCU pulls DQ Low for 480 µs. {I(R1)} flow through R1 into its pin, and DQ is at {V(DQ)}. No other Low is this long, so U1 knows that everything begins anew."
+  step "The MCU lets go and DQ goes back High for a moment. 30 µs later it is U1 that pulls DQ to {V(DQ)}, and the {I(U1.DQ)} flow into U1. Its answer is: I am here."
+  step "The MCU has begun to send bytes. A bit takes 70 µs, and each begins with a Low. After 30 µs DQ is still at {V(DQ)}, so U1 reads this bit as a 0."
+  step "For the third bit the MCU let go right away, after 6 µs. At the same 30 µs DQ has gone up to {V(DQ)}, and U1 reads a 1. From the lowest bit on it goes 0, 0, 1, 1 and so on, which makes 0xCC."
+  step "U1 has got 0x44 and is measuring the temperature. DQ stays at {V(DQ)}. With 9 bits this takes up to 94 ms, so the MCU waits."
+  step "In reading too it is the MCU that begins each bit, pulling for only 6 µs. That DQ is at {V(DQ)} even so is because U1 keeps pulling. The MCU reads a 0."
+  step "For this bit U1 does nothing, so DQ went up to {V(DQ)} as soon as the MCU let go. That is a 1. After 16 bits like this, both bytes of the temperature are there."
+  calc "The number U1 gives. Its lowest 4 bits are the fraction, so 1 stands for 1/16 °C. With 9 bits it goes in steps of 0.5 °C, which is 8 at a time."
+  calc "How the program gets the temperature back."
+  calc "The longest it takes to measure with 9 bits. Each bit less halves the 750 ms of 12 bits."
+  calc "How long one byte takes, at 70 µs a bit."
+  calc "Taking 100 pF for the line, about how long it needs to rise to some 70 % of the supply once it is let go. The MCU reads within 15 µs of the start of a bit, so this has to be much shorter. A longer line has more capacitance."

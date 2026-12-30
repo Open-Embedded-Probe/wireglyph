@@ -40,6 +40,21 @@ pin U1.COM1  D1   output
   note "ROW の電流は IC が 30 mA ほどに抑えるので、LED ごとの抵抗はいりません。1 つの LED が光るのは 9 回のうち 1 回だけなので、平均はその 9 分の 1 より小さくなります。明るさは、1 桁の時間のうち、どれだけ光らせるかで変えます。"
   note "電源は 4.5 V からです。3.3 V の MCU とつなぐ時は、間に I2C 用のレベル変換を入れます。"
 
+@learn
+  need i2c open-drain pull-up matrix multiplex constant-current
+  step 5u "始めは、MCU も U1 も線を離しています。R1 と R2 が引き上げるので、SDA は {V(SDA)}、SCL は {V(SCL)} です。U1 は表示を止めていて、LED は消えています。"
+  step 20u "MCU が SDA を {V(SDA)} まで引いて、0 を送っています。この時、V5 から R1 を通って MCU の端子へ {I(R1)} が流れます。はじめに送るのは相手の番号 0x70 です。その後に 0x21 を送ると、U1 の中の時計が動きます。"
+  step 250u "0x00 番から順に、0 桁目の 0x06 と、1 桁目の 0x07 を書いています。0x06 は 2 進数で 110 なので B と C、0x07 は 111 なので A、B、C です。表示の指示はまだなので、LED は {I(LED2)} のままです。"
+  step 9.8m "0x81 で表示が始まり、U1 が自分で順に光らせています。今は 0 桁目の番です。COM0 が D0 を {V(D0)} まで引き、ROW1 と ROW2 が電流を出すので、LED2 と LED3 が {I(LED2)} ずつで光り、「1」になります。"
+  step 10.3m "0 桁目の番の途中で、もう消えています。明るさを 16 段の 8 番目にしたので、1 桁の時間の半分ほどだけ光らせるからです。"
+  step 11m "次は 1 桁目の番です。COM1 が D1 を {V(D1)} まで引き、ROW0〜ROW2 の 3 つが電流を出して「7」になります。3 つ分の {I(U1.COM1)} が、COM1 から GND へ流れます。"
+  step 15m "この後は、2〜7 桁目の番と、キーを読む時間です。ここには何もつながっていないので、光る物はありません。1 周が終わると、また 0 桁目に戻ります。"
+  calc T = 9 * 1.056ms s "1 周の時間です。8 桁と、キーを読む 1 桁分の、合わせて 9 つの番があります。"
+  calc 1 / T Hz "1 秒に回る回数です。60 回より多いので、ちらつきは見えません。"
+  calc 30mA * 512us / T A "1 つの LED の平均の電流です。1 周のうち、光るのは 512 µs（明るさ 8 番目の時）だけです。"
+  calc V5 / R1 A "線を Low に引いた時に、R1 を通る電流です。I2C の出力が必ず引けるのは 3 mA までなので、R1 をこれより大きく減らすことはできません。"
+  calc 5 * 9 / 400kHz s "2 桁分の表示を送る時間の目安です。番号、書く場所、中身 3 つの 5 バイトで、1 バイトは返事を入れて 9 ビットです。"
+
 @style
   lang ja
 
@@ -58,3 +73,15 @@ pin U1.COM1  D1   output
   note "They are not lit all at once, but one digit after the other, some 1 ms each. COM pulls to GND and ROW gives the current. After eight digits there is the time of one more for reading keys. One round takes 9.5 ms, so there are some 105 a second, and the eye sees no flicker."
   note "The IC holds the current of a ROW to some 30 mA, so no LED needs a resistor of its own. Each is lit only one turn in nine, so its average is less than a ninth of that. How bright it is goes by how much of its turn it is lit."
   note "It needs a supply of at least 4.5 V. With an MCU at 3.3 V, put a level shifter for I2C in between."
+  step "At first both the MCU and U1 let go of the lines. R1 and R2 pull them up, SDA to {V(SDA)} and SCL to {V(SCL)}. The display of U1 is off and the LEDs are dark."
+  step "The MCU pulls SDA down to {V(SDA)} to send a 0. Meanwhile {I(R1)} flow from V5 through R1 into the pin of the MCU. The first thing sent is the address, 0x70. After it comes 0x21, which starts the clock inside U1."
+  step "From place 0x00 on, 0x06 for digit 0 and 0x07 for digit 1 are being written. In binary 0x06 is 110, so B and C; 0x07 is 111, so A, B and C. The display has not been turned on, so there is still {I(LED2)} in the LEDs."
+  step "0x81 has turned the display on, and U1 lights the digits in turn by itself. Now it is the turn of digit 0. COM0 pulls D0 down to {V(D0)} and ROW1 and ROW2 give a current, so LED2 and LED3 are lit with {I(LED2)} each and make a 1."
+  step "It is still the turn of digit 0, but it is dark already. With the brightness at the 8th of 16 steps, a digit is lit for only about half of its turn."
+  step "Next comes digit 1. COM1 pulls D1 down to {V(D1)}, and the three pins ROW0 to ROW2 give a current: a 7. The current of all three, {I(U1.COM1)}, flows through COM1 to GND."
+  step "Then come the turns of digits 2 to 7 and the time for reading keys. Nothing is connected there, so nothing is lit. After that the round begins again with digit 0."
+  calc "The time of one round. There are nine turns: eight digits, and one for reading keys."
+  calc "How many rounds there are a second. It is more than 60, so no flicker is seen."
+  calc "The average current of one LED. In a round it is lit for only 512 µs, at the 8th step of brightness."
+  calc "The current through R1 while the line is pulled Low. An output for I2C is only sure to take 3 mA, so R1 cannot be made much smaller than this."
+  calc "About the time to send what two digits show: five bytes, which are the address, the place and three of contents, with 9 bits each as one is for the answer."

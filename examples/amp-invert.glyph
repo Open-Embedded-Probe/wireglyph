@@ -17,6 +17,20 @@ OP1  OUT GND  N   ±5V
   note "V1 か R2 を大きくすると、OUT は電源の ±5 V で頭打ちになります。その間は N も 0 V から離れます。"
   note "信号を出す側から見ると、R1 が GND につながっているのと同じです。大きな抵抗を持つ信号源では、R1 が小さいと信号が減ります。"
 
+@learn
+  need sine ohm opamp feedback virtual-short gain
+  step 0 "はじめ、IN は 0 V です。OP1 の + の入力も GND（0 V）なので、どこにも差がなく、電流は流れません。OUT も {V(OUT)} です。"
+  step 250u "IN が {V(IN)} まで上がった所です。N は R1 を通して持ち上げられそうになりますが、OP1 が、+ の入力の 0 V と N が同じになるように OUT を下げます。N は {V(N)} で、ほぼ 0 V です。"
+  step 250u "R1 は、IN の側が {V(IN)}、N の側がほぼ 0 V です。その差がすべて R1 にかかるので、IN から N へ {I(R1)} が流れます。R1 の電流は、IN と R1 だけで決まります。"
+  step 250u "OP1 の入力には電流が流れないので、N に来た電流は R2 へ進むしかありません。R2 にも {I(R2)} が N から OUT へ流れます。N が 0 V で、そこから電流が出ていくので、OUT は 0 V より低い {V(OUT)} です。"
+  step 750u "IN が {V(IN)} になると、向きがすべて逆になります。電流は OUT から R2、N、R1 を通って IN へ流れ、OUT は {V(OUT)} です。入力が下がると出力が上がるので、反転増幅と呼びます。"
+  step 1.25m V1=2V "V1 を 2 V にすると、計算では −9.4 V が要りますが、OUT は OP1 の電源の下の端、{V(OUT)} で止まります。R2 の電流が足りないので、N も {V(N)} まで上がり、仮想短絡は成り立たなくなります。"
+  calc I = V1 / R1 A "IN が頂点の時に R1 を流れる電流です。N の側が 0 V なので、IN を R1 で割るだけです。"
+  calc I * R2 V "同じ電流が R2 を通った時の、R2 の両端の電圧です。N が 0 V なので、これが OUT の振幅になります。"
+  calc gain = R2 / R1 "倍率です。上の 2 つの式をまとめると、電流が消えて、抵抗の比だけが残ります。"
+  calc 5V / gain V "頭打ちにならない、IN の振幅の上限です。実物のオペアンプの多くは、電源の端より 1〜2 V 手前で止まるので、もっと小さくします。"
+  calc V(OUT)@1.25m V "図の計算での、IN が頂点の時の OUT です。上下が逆なので、マイナスになります。"
+
 @style
   lang ja
 
@@ -26,3 +40,14 @@ OP1  OUT GND  N   ±5V
   note "The current through R1 is IN / R1. No current goes into OP1, so the same current goes on through R2. OUT is therefore R2 / R1 times IN, here 4.7 times, and upside down."
   note "With V1 or R2 larger, OUT gets no further than the ±5 V of the supply. As long as it is there, N leaves 0 V too."
   note "To whatever gives the signal, it is as if R1 went to GND. A source with a large resistance loses some of its signal if R1 is small."
+  step "At first IN is at 0 V. The + input of OP1 is at GND, 0 V, as well. There is no difference anywhere and no current. OUT is at {V(OUT)} too."
+  step "IN has risen to {V(IN)}. Through R1 it would lift N, but OP1 lowers OUT so that N stays the same as the 0 V at its + input. N is at {V(N)}, as good as 0 V."
+  step "R1 has {V(IN)} at its end on IN and about 0 V at its end on N. All of the difference is across R1, and {I(R1)} flow from IN to N. The current in R1 depends on IN and R1 alone."
+  step "The input of OP1 takes no current, so what comes to N can only go on into R2. {I(R2)} flow through R2 too, from N to OUT. As N is at 0 V and the current leaves it, OUT is below 0 V, at {V(OUT)}."
+  step "With IN at {V(IN)} everything turns round. The current flows from OUT through R2, N and R1 to IN, and OUT is at {V(OUT)}. The output goes up as the input goes down, hence the name inverting amplifier."
+  step "With V1 at 2 V, OUT would need −9.4 V, but it stops at {V(OUT)}, the lower end of the supply of OP1. The current in R2 is then too small, so N rises to {V(N)}: the virtual short no longer holds."
+  calc "The current through R1 at the peak of IN. As its end on N is at 0 V, it is just IN divided by R1."
+  calc "The voltage across R2 when the same current flows through it. As N is at 0 V, this is the amplitude of OUT."
+  calc "How many times it amplifies. With the two sums above put together the current drops out, and only the ratio of the resistors is left."
+  calc "The largest amplitude of IN that is not cut off. Many real op-amps stop 1 to 2 V short of their supply, so stay well under it."
+  calc "OUT at the peak of IN, as the circuit here works it out. It is negative because it is upside down."

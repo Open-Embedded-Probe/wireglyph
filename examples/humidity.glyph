@@ -28,6 +28,21 @@ pin U1.ADDR  GND  input
   note "読むと、温度が 2 バイト、確かめるための 1 バイト（CRC）、湿度が 2 バイト、また CRC の順に届きます。温度は -45 ＋ 175 × 値 ÷ 65535 で、0x6666 なら 25 ℃ です。湿度は 100 × 値 ÷ 65535 で、0x8000 なら 50 % です。"
   note "CRC は、送る途中で値が化けていないかを確かめるためのものです。同じ計算を MCU でもして、合わなければその値は使わずに読み直します。"
 
+@learn
+  need pull-up open-drain i2c binary
+  need "CRC（確かめるための数）" "送る側が、データから決まった計算で 1 バイトの数を作り、データの後に付けます。受ける側も同じ計算をして、届いた数と比べます。途中でどこかの桁が化けていると、2 つが合わなくなるので、間違いに気づけます。"
+  step 100u "誰も線を引いていないので、R1 と R2 が SDA と SCL を {V(SDA)} に保っています。U1 の ADDR は GND につないであるので、番地は 0x44 です。"
+  step 293u "MCU が 0x44 を書く向きで送ると、9 回目の拍子で U1 が SDA を {V(SDA)} に引いて返事をします。線を引く間は、R1 から {I(R1)} が流れます。続く 0x24 0x00 が「1 回測ってください」という頼みです。"
+  step 4m "U1 は、温度と湿度を測っています。湿度は、湿気を吸う膜を挟んだコンデンサーの容量の変化で分かります。この間、線は {V(SDA)} のままで、MCU は別の仕事ができます。"
+  step 8.093m "測り終わる前に、読む向きで 0x44 を送ってみます。9 回目の拍子で MCU が線を離しても、誰も引かないので、SDA は {V(SDA)} です。返事がないので、MCU はここでやめて、後でもう一度呼びます。"
+  step 16.593m "もう測り終わっています。同じ 0x44 に、今度は U1 が SDA を {V(SDA)} に引いて返事をしました。この後は、U1 が 6 バイトを送ります。"
+  step 16.683m "温度の上のバイト 0x66 が届いたので、今度は MCU が SDA を引いて返事をします。{I(MCU.SDA)} が MCU の端子へ流れます。これを見て、U1 は次のバイトを出します。"
+  step 18m "最後の CRC まで受け取り、線は {V(SDA)} に戻りました。MCU は 2 バイトごとに CRC を確かめてから、数を温度と湿度に直します。"
+  calc N = round((U1.sees + 45) / 175 * 65535) "U1 が返す温度の数です。測れる範囲の −45 ℃ から 130 ℃ までを、0 から 65535 に割り当てています。25 ℃ では 26214（16 進数で 0x6666）です。"
+  calc 175 * N / 65535 - 45 °C "プログラムで温度に戻す計算です。上の割り当てを、逆にたどります。"
+  calc 32768 / 65535 % "湿度は、0〜65535 がそのまま 0〜100 % にあたります。0x8000 は 32768 なので、ちょうど真ん中です。"
+  calc 7 * 9 / 100kHz s "読むのにかかる時間です。番地と 6 バイトで 7 バイト、それぞれ返事を入れて 9 拍です。"
+
 @style
   lang ja
 
@@ -40,3 +55,15 @@ pin U1.ADDR  GND  input
   note "Measuring takes up to 15 ms. Meanwhile the sensor does not answer when it is asked, so there is an × after 0x44 R. Wait for 15 ms, or ask again until there is an answer."
   note "What comes back is the temperature in two bytes, one byte to check it by (a CRC), the humidity in two bytes, and another CRC. The temperature is -45 + 175 × the number ÷ 65535, so 0x6666 is 25 °C. The humidity is 100 × the number ÷ 65535, so 0x8000 is 50 %."
   note "A CRC tells whether a number was changed on its way. The MCU works it out as well, and where the two differ it reads again and does not use what it got."
+  need "CRC, a number to check by" "The sender works out one byte from the data by a fixed rule and sends it after them. The receiver does the same sum and compares. If any bit was changed on the way, the two do not agree, and the error is noticed."
+  step "Nobody pulls the lines, so R1 and R2 keep SDA and SCL at {V(SDA)}. The pin ADDR of U1 is on GND, which makes its address 0x44."
+  step "The MCU sends 0x44 with the bit for writing, and at the 9th beat U1 pulls SDA to {V(SDA)} to answer. While a line is pulled, {I(R1)} flow through R1. The 0x24 0x00 behind it asks to measure once."
+  step "U1 is measuring the temperature and the humidity. The humidity shows in a capacitor: a film that takes up moisture changes its capacitance. The line stays at {V(SDA)}, and the MCU is free to do other work."
+  step "Before it is done, the MCU tries to read and sends 0x44. At the 9th beat it lets go of the line and nobody pulls it, so SDA is at {V(SDA)}. There is no answer, so the MCU stops here and asks again later."
+  step "By now it is done. To the same 0x44 U1 answers this time, pulling SDA to {V(SDA)}. After this U1 sends six bytes."
+  step "The upper byte of the temperature, 0x66, has come, and now it is the MCU that pulls SDA to answer. {I(MCU.SDA)} flow into its pin. Seeing this, U1 sends the next byte."
+  step "Everything up to the last CRC has come, and the line is back at {V(SDA)}. The MCU checks each two bytes by their CRC, then turns the numbers into a temperature and a humidity."
+  calc "The number U1 gives for the temperature. The range from −45 °C to 130 °C is laid out from 0 to 65535. 25 °C makes 26214, or 0x6666."
+  calc "How the program gets the temperature back: the same, the other way round."
+  calc "For the humidity, 0 to 65535 stand for 0 to 100 %. 0x8000 is 32768, just in the middle."
+  calc "How long the reading takes: 7 bytes, the address and six more, with 9 beats each as the answer counts too."

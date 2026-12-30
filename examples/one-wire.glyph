@@ -30,6 +30,20 @@ pin TEMP.DQ  DQ  open-drain 100 "返事"
   note "読む時も、始めの合図は MCU が出します。MCU が 3 µs だけ引いて離し、センサーは 0 なら代わりに引き続け、1 なら何もしません。ここでは、DS18B20 の種類を表す 0x28 が返っています。"
   note "MCU は、引き始めから 15 µs 以内に読みます。R1 や C1 が大きいと、それまでに線が上がりきらず、1 を 0 と読み違えます。線を長くする時は、R1 を小さくします。"
 
+@learn
+  need open-drain pull-up binary one-wire rc-time
+  step 300u "MCU が DQ を 0.5 ms もの間 {V(DQ)} に引いています。0 を送る時（62 µs）の 8 倍も長いので、線につながる部品は「初めからやり直し」の合図（リセット）だと分かります。R1 には {I(R1)} が流れます。"
+  step 600u "MCU が離すと DQ は一度 High に戻り、30 µs ほど待って、今度は TEMP が引きます。DQ は {V(DQ)} です。MCU は自分が離しているのに Low なので、「誰かいる」と分かります。"
+  step 1030u "命令 0x33 の一番下の桁、1 を送った所です。MCU は 6 µs だけ引いてすぐ離したので、DQ はもう {V(DQ)} に戻っています。TEMP は、Low になってから 15〜60 µs の間に線を見て、High なら 1 と読みます。"
+  step 1200u "3 桁目は 0 です。MCU が 62 µs 引き続けるので、TEMP が見る時の DQ は {V(DQ)} です。0x33 は 0011 0011 なので、下の桁から 1 1 0 0 1 1 0 0 と、8 回続けます。"
+  step 1845u "ここからは TEMP の番です。1835 µs に MCU が 3 µs だけ引いて離し、読む時刻の合図を出しました。TEMP が何もしなければ、DQ は R1 によって戻ります。引き始めから 10 µs のここで {V(DQ)} なので、MCU は 1 と読みます。"
+  step 1920u "次の桁です。MCU は同じように 3 µs だけ引いて離しましたが、今度は TEMP が合図を見て引き続けています。DQ は {V(DQ)} なので 0 です。8 桁は下から 0 0 0 1 0 1 0 0 で、並べ直すと 0010 1000、つまり 0x28 です。"
+  step 1847u C1=10n "線が長くて C1 が 10 nF になると、R1 の充電が間に合いません。引き始めから 12 µs たっても DQ は {V(DQ)} で、1 のはずの桁が 0 と読まれます。R1 を小さくするか、線を短くします。"
+  calc τ = R1 * C1 s "離した後に、線が High へ戻る速さの時定数です。"
+  calc 1.2 * τ s "0 V 近くから電源の 70 % まで上がる時間です。MCU が離してから読むまでの 12 µs より短くなければなりません。"
+  calc 12us / (1.2 * C1) Ω "それに間に合う、いちばん大きな R1 です。C1 のつまみを動かすと、長い線ではどれだけ小さくするかが分かります。"
+  calc 1 / 75us bit "1 秒に送れるビットの数です。1 ビットに 75 µs かけているので、I2C や SPI よりずっと遅いことが分かります。"
+
 @style
   lang ja
 
@@ -45,3 +59,14 @@ pin TEMP.DQ  DQ  open-drain 100 "返事"
   note "First the MCU calls by pulling for 0.5 ms, and the sensor pulls a little later to answer that it is there. Then the MCU sends 0x33, which asks for the sensor's number. A short pull is a 1 and a long one a 0, the lowest bit first."
   note "When it reads, the MCU still gives the start. It pulls for only 3 µs; for a 0 the sensor goes on pulling in its place, and for a 1 it does nothing. What comes back here is 0x28, the kind of part that a DS18B20 is."
   note "The MCU reads within 15 µs of its pull. If R1 or C1 is large, the line has not come up by then and a 1 is taken for a 0. For a long cable, choose a smaller R1."
+  step "The MCU holds DQ at {V(DQ)} for as long as 0.5 ms. That is eight times as long as for a 0 (62 µs), so everything on the line knows it as the sign to begin afresh, the reset. {I(R1)} flow through R1."
+  step "The MCU let go, DQ went back to High, and some 30 µs later it is TEMP that pulls. DQ is at {V(DQ)}. The MCU has let go and yet finds the line Low, so somebody is there."
+  step "The lowest bit of the command 0x33 has been sent, a 1. The MCU pulled for only 6 µs, so DQ is back at {V(DQ)} already. TEMP looks at the line 15 to 60 µs after it fell; High is a 1."
+  step "The third bit is a 0. The MCU keeps pulling for 62 µs, so TEMP finds DQ at {V(DQ)} when it looks. 0x33 is 0011 0011: 1 1 0 0 1 1 0 0 go out, the lowest bit first."
+  step "Now it is the turn of TEMP. At 1835 µs the MCU pulled for 3 µs and let go, to say when to answer. If TEMP does nothing, R1 takes DQ back up. Here, 10 µs after the pull began, it is at {V(DQ)}, and the MCU reads a 1."
+  step "The next bit. The MCU pulled for 3 µs and let go just as before, but this time TEMP saw it and keeps pulling. DQ is at {V(DQ)}: a 0. The eight bits are 0 0 0 1 0 1 0 0 from the lowest up; the other way round that is 0010 1000, or 0x28."
+  step "On a long line, with 10 nF for C1, R1 cannot charge it in time. 12 µs after the MCU began to pull, DQ is only at {V(DQ)}, and what should be a 1 is read as a 0. Take a smaller R1, or a shorter line."
+  calc "The time constant with which the line goes back to High once it is let go."
+  calc "The time from close to 0 V up to 70 % of the supply. It has to be less than the 12 µs between letting go and reading."
+  calc "The largest R1 that is in time for that. Move the slider of C1 to see how small it has to be on a long line."
+  calc "How many bits go in a second. With 75 µs for each it is far slower than I2C or SPI."

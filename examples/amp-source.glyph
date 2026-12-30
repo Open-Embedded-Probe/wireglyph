@@ -24,6 +24,21 @@ R5   OUT GND  100k  "次の回路"
   note "ゲートには電流が流れないので、R1 と R2 をとても大きくできます。信号源からほとんど電流を取らないのが、トランジスターとの違いです。"
   note "V1 を大きくすると、上と下で波の形が変わります。電流が、ゲートの電圧の 2 乗で増えるからです。"
 
+@learn
+  need divider mosfet bias ac-coupling gm gain
+  step 0 "信号がない時から見ます。12 V を R1 と R2 が分けて、G は {V(G)} です。ゲートには電流が流れないので、大きな抵抗でも計算どおりの電圧になります。"
+  step 0 "M1 に電流が流れると、R4 の電圧で S が上がります。S が上がりすぎると、ゲートとの差が減って電流も減るので、差がしきい値の 2 V を少し超えた {V(G,S)} で釣り合います。この時の電流は {I(M1)} です。"
+  step 0 "同じ電流が R3 を通り、R3 が {V(VCC,D)} を取るので、D は {V(D)} です。D は電源と S の間で、上にも下にも動けます。"
+  step 1.25m "IN が {V(IN)} 上がると、C1 を通して G も同じだけ上がります。S は C2 が止めているので、ゲートとの差が広がり、M1 の電流は {I(M1)@0} から {I(M1)} に増えます。"
+  step 1.25m "R3 が取る電圧が増えて、D は {V(D)@0} から {V(D)} へ下がります。C3 は動いた分だけを渡すので、OUT は {V(OUT)} です。IN が上がると OUT は下がり、上下が逆になります。"
+  step 1.25m V1=50mV "V1 を 50 mV にすると、下へは {V(OUT)} まで動くのに、IN が逆に振れた 1.75 ms では {V(OUT)@1.75m} までしか上がりません。電流がゲートの電圧の 2 乗で増えるので、増える方が、減る方より大きいためです。"
+  step 1.25m C2=off "C2 を外すと、電流が増えた時に S も上がり、ゲートとの差があまり広がりません。電流は {I(M1)} までしか増えず、OUT も {V(OUT)} しか動きません。"
+  calc Vg = VCC * R2 / (R1 + R2) V "ゲートの電圧です。電流が流れないので、分圧の式がそのまま使えます。"
+  calc I = (Vg - M1 - 0.1V) / R4 A "M1 に流しておく電流です。ゲートとソースの差は、しきい値を約 0.1 V 超えた所になるので、残りが R4 にかかります。"
+  calc gm = 2 * I / 0.1V S "gm の目安です。MOSFET では、2 × 電流 ÷（しきい値を超えた分）になります。"
+  calc gm * par(R3, R5) "倍率です。電流の揺れが、並列の R3 と R5 に流れて、電圧の揺れになります。C2 がある時の式です。"
+  calc (V(OUT)@1.75m - V(OUT)@1.25m) / (V(IN)@1.75m - V(IN)@1.25m) "図の計算での倍率です。マイナスは上下が逆になる印です。手計算とは、しきい値を超えた分を大まかに 0.1 V とした分だけ違います。"
+
 @style
   lang ja
 
@@ -33,3 +48,15 @@ R5   OUT GND  100k  "次の回路"
   note "A little over its threshold a MOSFET, too, carries more or less current by the voltage of its gate. R1 and R2 put the gate at that height, and R4 evens out that no two have the same threshold."
   note "No current goes into the gate, so R1 and R2 may be very large. Unlike a bipolar transistor it draws hardly any current from the source of the signal."
   note "With V1 larger the wave is not the same at the top and at the bottom any more, for the current grows with the square of the gate's voltage."
+  step "First, with no signal. R1 and R2 divide the 12 V, and G is at {V(G)}. No current goes into the gate, so even with such large resistors the voltage is just what the divider gives."
+  step "When M1 carries a current, the voltage of R4 lifts S. If S went too high, there would be less between gate and source and the current would fall. So it balances at {V(G,S)}, a little over the threshold of 2 V. The current is then {I(M1)}."
+  step "The same current goes through R3, which takes {V(VCC,D)}, so D is at {V(D)}. Between the supply and S it can move up as well as down."
+  step "IN goes up by {V(IN)}, and through C1 G goes up as much. C2 holds S still, so there is more between gate and source, and the current of M1 grows from {I(M1)@0} to {I(M1)}."
+  step "R3 takes more, and D goes down from {V(D)@0} to {V(D)}. C3 passes on only what has moved, so OUT is at {V(OUT)}. IN goes up and OUT goes down: it is upside down."
+  step "With 50 mV for V1, OUT goes down to {V(OUT)}, but at 1.75 ms, when IN has swung the other way, only up to {V(OUT)@1.75m}. The current goes with the square of the voltage at the gate, so it grows by more than it shrinks."
+  step "Without C2, S goes up as well when the current grows, and there is hardly more between gate and source. The current grows only to {I(M1)}, and OUT moves by {V(OUT)} only."
+  calc "The voltage of the gate. No current goes into it, so the formula of a divider holds as it is."
+  calc "The current M1 is given to carry. From gate to source it takes about 0.1 V more than the threshold, and the rest stands across R4."
+  calc "A rough gm. For a MOSFET it is 2 × the current ÷ what the gate is over the threshold."
+  calc "How many times it amplifies. The swing of the current goes through R3 and R5 in parallel and becomes a swing of voltage. The formula is for the circuit with C2."
+  calc "The same as the circuit here comes to. The minus sign says that it is upside down. It differs from the sum by hand because 0.1 V over the threshold is only a rough value."

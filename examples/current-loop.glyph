@@ -15,6 +15,19 @@ R3   X LOOP 100 "長い線"
   note "長い線の抵抗 R3 を動かしても、流れる電流は変わりません。電圧で送ると線の分だけ下がりますが、電流は途中で減らないので、受ける側の R2 には正しい値が出ます。"
   note "工場のセンサーでは、いちばん小さい値を 0 mA ではなく 4 mA にします。0 mA なら線が切れていると分かるからです。R2 が 250 Ω なら、4〜20 mA が 1〜5 V になります。"
 
+@learn
+  need opamp virtual-short bjt constant-current ohm kirchhoff shunt
+  step "センサーの値が、SET の電圧 {V(SET)} で表されています。OP1 は、− の入力の FBK がこれと同じになるまで、Q1 のベースの B を動かします。落ち着くと FBK は {V(FBK)} です。"
+  step "FBK は R1 の両端の電圧なので、R1 に流れる電流は {I(R1)} に決まります。この電流は、受ける側の V24 から来ます。R2、長い線の R3、Q1、R1 の順に通って、GND へ帰ります。"
+  step "1 本道なので、R2 に流れる電流も {I(R2)} です。わずかな差は、Q1 のベースから入った分です。受ける側は、R2 の両端の {V(V24,X)} を読んで、元の値を知ります。"
+  step R3=500 "線が長くなって R3 が 500 Ω に増えました。線で失う電圧は増えますが、Q1 が受け持つ電圧（LOOP）が {V(LOOP)} に減って打ち消します。電流は {I(R2)}、R2 の電圧は {V(V24,X)} のままです。"
+  step V1=0.4V "センサーの値がいちばん小さい時です。SET が {V(SET)} なので、電流は {I(R2)} です。0 ではないので、値が最小なのか、線が切れて電流がないのかを見分けられます。"
+  step V1=2V "いちばん大きい時です。電流は {I(R2)} で、R2 の両端は {V(V24,X)} です。LOOP は {V(LOOP)} に下がりましたが、まだ余裕があります。"
+  calc I = V1 / R1 A "線を流れる電流です。線の抵抗も V24 も入っていないので、それらの影響を受けません。"
+  calc I * R2 V "受ける側で読む電圧です。"
+  calc (V24 - 2.2V) / 20mA - R2 Ω "使える線の抵抗の上限です。20 mA の時に R1 が 2 V、Q1 が 0.2 V ほど使います。残りの電圧を 20 mA で割り、R2 を引きます。"
+  calc 20mA * R3 V "もし電圧のまま送って 20 mA が流れていたら、線で失う電圧です。電圧で送ると、この分だけ値がずれます。"
+
 @style
   lang ja
 
@@ -25,3 +38,13 @@ R3   X LOOP 100 "長い線"
   note "OP1 opens Q1 until the voltage across R1 is the same as SET. R1 is 100 Ω, so 1 V at SET makes 10 mA. The circuit turns a voltage into a current."
   note "Moving R3, the resistance of the long wire, does not change the current. A voltage would lose some on its way. A current does not, so R2 at the receiving end shows the right value."
   note "Sensors in factories have their least value at 4 mA and not at 0. So 0 mA tells that the line is broken. With 250 Ω for R2, 4 to 20 mA become 1 to 5 V."
+  step "The reading of a sensor is given as the voltage of SET, {V(SET)}. OP1 moves B, the base of Q1, until FBK on its − input is the same. Once settled, FBK is at {V(FBK)}."
+  step "FBK is the voltage across R1, so the current in R1 has to be {I(R1)}. It comes from V24 on the receiving side and goes through R2, the long line R3, Q1 and R1, in this order, back to GND."
+  step "There is only one way, so R2 has {I(R2)} too. The little that is missing came in at the base of Q1. The receiver reads the {V(V24,X)} across R2 and so knows the reading."
+  step "The line has got longer, and R3 is 500 Ω. More voltage is lost on it, but the voltage left for Q1 (LOOP) shrinks to {V(LOOP)} and makes up for it. The current is still {I(R2)}, and R2 still has {V(V24,X)}."
+  step "This is the smallest reading. SET is at {V(SET)}, so the current is {I(R2)}. As that is not 0, the smallest reading can be told from a broken line, which has no current."
+  step "This is the largest reading. The current is {I(R2)}, and {V(V24,X)} stand across R2. LOOP has come down to {V(LOOP)}, which still leaves some to spare."
+  calc "The current in the line. Neither the resistance of the line nor V24 is in the sum, so they do not matter."
+  calc "The voltage read on the receiving side."
+  calc "The most resistance the line may have. At 20 mA R1 takes 2 V and Q1 about 0.2 V. Divide what is left by 20 mA and take off R2."
+  calc "What would be lost on the line if a voltage were sent and 20 mA flowed. The reading would be off by that much."

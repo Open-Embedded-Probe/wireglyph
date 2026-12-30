@@ -26,6 +26,20 @@ pin U2.R1OUT  RX    output
   note "U2 は相手の中にある同じ役の IC です。受ける側には約 5 kΩ があり、1.2 V と 1.5 V を境に High と Low を見分けるので、0 V 付近の雑音を拾いにくくなっています。"
   note "ケーブルは長いほど大きなコンデンサーになります。C1 を大きくすると LINE の角が丸くなり、速い通信から先に通じなくなります。"
 
+@learn
+  need voltage high-low uart rc-time ohm
+  need "RS-232 の電圧" "RS-232 は、GND から見て負の電圧（−3 V より下）を 1、正の電圧（+3 V より上）を 0 とする決まりです。−3 V から +3 V の間は、どちらとも決めません。電圧の幅が大きいので、雑音の多い長いケーブルでも読み違えにくくなります。負の電圧は、IC がコンデンサーに電気をためて、つなぐ向きを替えて作ります（チャージポンプ）。"
+  step 10u "まだ何も送っていないので、MCU の TX は {V(TX)} の High です。U1 はこれを逆さにして、LINE に {V(LINE)} を出します。受ける側の U2 がもう一度逆さにするので、RX は {V(RX)} で、TX と同じ High です。"
+  step 28u "TX が Low になりました。スタートビットです。U1 は LINE を {V(LINE)} まで持ち上げ、U2 の中の約 5 kΩ を通って GND へ {I(U1.T1OUT)} が流れます。U2 は正の電圧を見て、RX を {V(RX)} にします。"
+  step 46u "いちばん下の桁は 1 なので、TX は High、LINE は {V(LINE)} です。LINE が GND より低いので、電流は逆向きに、GND から U2 の 5 kΩ を通って U1 へ流れ込みます。大きさは同じ {I(U1.T1OUT)} です。"
+  step 100u "A（0x41）の 0 が 5 つ続く間です。LINE は {V(LINE)} のまま動きません。中身の順番も 1 ビットの長さも UART と同じで、変わったのは電圧だけです。だから、MCU のプログラムは普通の UART のまま使えます。"
+  step 150u "7 桁目の 1 で、LINE はまた {V(LINE)} です。もし MCU の端子に直につないでいたら、端子が耐えられるのは −0.3 V ほどまでなので、この負の電圧で壊れます。U2 を通した RX なら {V(RX)} に収まります。"
+  step 28u C1=100n "C1 を 100 nF にすると、スタートビットが始まって 8 µs たっても、LINE はまだ {V(LINE)} です。U1 の出力にも抵抗があり、流せる電流に限りがあるので、大きな容量はすぐには充電できません。長いケーブルでは、通信を遅くします。"
+  calc 1 / 57600 s "1 ビットの長さです。ケーブルの電圧は、この時間より十分に速く変わる必要があります。"
+  calc 5.5V / 5kΩ A "U2 の入力の約 5 kΩ に流れる電流です。送っていない間も、ずっと流れています。"
+  calc V(LINE)@28u - 3V V "雑音への余裕です。LINE が、決まりの 3 V をどれだけ上回っているかを表します。3.3 V の信号をそのまま送る場合より、大きな余裕があります。"
+  calc 10 / 57600 s "1 文字（10 ビット）を送る時間です。"
+
 @style
   lang ja
 
@@ -37,3 +51,14 @@ pin U2.R1OUT  RX    output
   note "Wired straight to it, a pin of an MCU would break from voltages that are too high and under ground. A MAX3232 goes between. It makes some ±5.5 V by itself from a supply of 3.3 or 5 V. For that it needs four capacitors of 0.1 µF beside it, which are left out here."
   note "U2 is the IC that does the same inside the other device. Where it receives there is some 5 kΩ to ground, and it tells High from Low at 1.2 V and 1.5 V, so noise around 0 V does little."
   note "The longer a cable, the larger the capacitor it makes. With a larger C1 the corners of LINE get rounder, and fast rates are the first to fail."
+  need "The voltages of RS-232" "RS-232 takes a negative voltage, below −3 V from GND, as a 1 and a positive one, above +3 V, as a 0. What lies between counts as neither. The wide swing makes it hard to misread even over a long cable with much noise. The IC makes the negative voltage by filling a capacitor and then joining it the other way round (a charge pump)."
+  step "Nothing is sent yet, so TX of the MCU is High, at {V(TX)}. U1 turns this upside down and puts {V(LINE)} on LINE. U2 at the other end turns it over once more, and RX is at {V(RX)}, High like TX."
+  step "TX has gone Low: the start bit. U1 lifts LINE to {V(LINE)}, and {I(U1.T1OUT)} flow through the 5 kΩ or so inside U2 to GND. U2 sees the positive voltage and takes RX to {V(RX)}."
+  step "The lowest bit is a 1, so TX is High and LINE at {V(LINE)}. As LINE is now below GND, the current runs the other way, from GND through the 5 kΩ in U2 and into U1. It is just as large, {I(U1.T1OUT)}."
+  step "During the five 0s in the letter A (0x41), LINE stays at {V(LINE)}. The order of the bits and the length of each are those of any UART, and only the voltages differ. So the program in the MCU is the one for an ordinary UART."
+  step "The seventh bit is a 1, and LINE is at {V(LINE)} again. A pin of the MCU joined to it directly can stand no less than about −0.3 V and would be broken by this. After U2, RX stays within limits, at {V(RX)}."
+  step "With 100 nF for C1, LINE is still at {V(LINE)} 8 µs after the start bit began. The output of U1 has some resistance too and can only give so much current, so a large capacitance is not charged at once. Over a long cable the bits have to go more slowly."
+  calc "How long one bit lasts. The voltage on the cable has to change much faster than this."
+  calc "The current through the 5 kΩ or so at the input of U2. It flows all the time, even while nothing is sent."
+  calc "The room left for noise: how far LINE is above the 3 V of the rules. It is more than there would be with a plain signal of 3.3 V."
+  calc "How long a letter of ten bits takes."

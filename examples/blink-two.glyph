@@ -27,6 +27,20 @@ SW1  B1 GND     "押すと止まる"
   note "オフにされた側のベースは、一度 0 V よりずっと低くなり、そこから 47 kΩ を通してゆっくり上がります。0.6 V ほどに届くとオンになり、今度は相手をオフにします。光る長さは、この抵抗とコンデンサーで決まります。"
   note "切り替わりは一瞬です。片方が少しオンになると相手がオフに向かい、それがさらに自分をオンにするからです。同じ名前の線をたどると、この輪が見えます。"
 
+@learn
+  need led bjt saturation capacitor rc-time
+  step 100m "SW1 を押している間は、B1 が GND につながって 0 V なので、Q1 はオフです。Q2 のベースには R3 から {I(R3)} が流れ込むので、Q2 はオンになり、LED2 が光ります。C1 には、OUT1 と B2 の差の {V(OUT1,B2)} がたまっています。"
+  step 257m "SW1 を離すと、R2 からの電流で B1 が上がり、Q1 がオンになって LED1 が光ります。OUT1 は {V(OUT1)} まで一気に下がります。C1 にたまった電圧は急には変われないので、反対側の B2 も同じだけ下がって {V(B2)} になり、Q2 はオフになります。"
+  step 400m "Q2 がオフの間、R3 から来る {I(R3)} が、C1 と Q1 を通って GND へ流れます。この電流で B2 が少しずつ上がり、今は {V(B2)} です。その間に C2 は、LED2 と R4 を通ったわずかな電流で充電され、{V(OUT2,B1)} をためて、次の番に備えます。"
+  step 530m "B2 が {V(B2)} まで上がりました。トランジスターは、ベースが約 0.6 V になると電流を流し始めます。もうすぐ Q2 がオンになります。"
+  step 570m "Q2 がオンになると、OUT2 が {V(OUT2)} に下がり、今度は C2 が B1 を {V(B1)} まで押し下げます。Q1 がオフになって OUT1 が上がり、それが C1 を通して B2 をさらに押し上げます。そのため、切り替わりは一瞬で終わります。"
+  step 780m "今度は B1 が、R2 からの電流で上がっていきます。ここでは {V(B1)} です。約 0.6 V に届くと Q1 がオンになり、LED1 が光る番に戻ります。これで 1 周です。"
+  calc start = 0.6V - (VCC - 1.6V) V "オフにされた側のベースが、どこまで下がるかを求めます。消えている LED にも約 1.6 V が残るので、OUT は VCC − 1.6 V から 0 V 近くまで下がり、ベースも同じだけ下がります。"
+  calc half = R3 * C1 * ln((VCC - start) / (VCC - 0.6V)) s "ベースがそこから 0.6 V まで上がる時間、つまり片方の LED が光る時間です。5 V を目標に、R3 を通して C1 の電圧が変わる式です。"
+  calc 2 * half s "1 周の時間です。右と左の部品の値が同じなので、2 倍になります。"
+  calc (VCC - LED1) / R1 A "光っている LED の電流です。オンのトランジスターの C と E の間は約 0.1 V なので、0 V と見なしています。"
+  calc (VCC - 0.7V) / R3 * Q2 A "Q2 が流せるコレクター電流の上限で、ベース電流の hFE 倍です。LED の電流より大きいので、Q2 は完全にオンになれます。R3 を大きくしすぎると、足りなくなります。"
+
 @style
   lang ja
 
@@ -37,3 +51,14 @@ SW1  B1 GND     "押すと止まる"
   note "Blinking without an MCU. Two transistors push down each other's base through a capacitor: whenever one turns on, the other goes off."
   note "The base of the one that goes off is first pushed far below 0 V, and rises slowly from there through its 47 kΩ. At about 0.6 V it turns on and puts the other off in turn. The resistor and the capacitor set how long each LED shines."
   note "The change itself takes no time: as one begins to turn on, the other begins to go off, which turns the first on still more. Follow the lines of the same name to see the ring."
+  step "While SW1 is pressed, B1 is joined to GND at 0 V, so Q1 is off. {I(R3)} flow through R3 into the base of Q2, which is on, and LED2 is lit. C1 holds the difference between OUT1 and B2, {V(OUT1,B2)}."
+  step "SW1 is let go. The current through R2 lifts B1, Q1 turns on and LED1 lights. OUT1 drops at once to {V(OUT1)}. The voltage held in C1 cannot change suddenly, so B2 on its other side drops by as much, to {V(B2)}, and Q2 goes off."
+  step "While Q2 is off, the {I(R3)} that come through R3 flow on through C1 and Q1 to GND. This current lifts B2 little by little; it is at {V(B2)} now. Meanwhile a small current through LED2 and R4 charges C2 to {V(OUT2,B1)}, ready for its own turn."
+  step "B2 has come up to {V(B2)}. A transistor begins to conduct when its base is at about 0.6 V. Q2 will soon turn on."
+  step "Q2 turns on. OUT2 drops to {V(OUT2)}, and now it is C2 that pushes B1 down to {V(B1)}. Q1 goes off and OUT1 rises, which through C1 lifts B2 still more. That is why the change is over in an instant."
+  step "Now B1 is climbing with the current through R2. Here it is at {V(B1)}. When it gets to about 0.6 V, Q1 turns on and it is the turn of LED1 again. That is one round."
+  calc "How far down the base of the one that goes off is pushed. A dark LED still keeps about 1.6 V, so OUT drops from VCC − 1.6 V to nearly 0 V, and the base drops by as much."
+  calc "The time the base takes from there up to 0.6 V, which is how long one LED shines. It is the formula for C1 changing through R3 with 5 V as its goal."
+  calc "The time of one round. The parts on the left and the right have the same values, so it is twice as long."
+  calc "The current of a lit LED. A transistor that is on has only about 0.1 V from C to E, which is taken as 0 V here."
+  calc "The most collector current that Q2 can carry: its base current times hFE. It is more than the LED takes, so Q2 can turn on fully. With too large an R3 it would not be enough."

@@ -13,8 +13,20 @@ DFF3 Q3 Q2 CLK N3
   wave CLK Q1 Q2 Q3
   at 5.2m
   note "フリップフロップを並べ、最後の出力を逆にして最初に戻します。High が 1 つずつ右へ広がり、全部が High になると、今度は Low が広がります。6 回の CLK で元に戻ります。"
-  note "Q1、Q2、Q3 は、形が同じで、1/6 周ずつずれた波になります。3 相モーターや、少しずつずらした信号が要る時に使います。"
+  note "Q1、Q2、Q3 は、形が同じで、1/6 周ずつずれた波になります。少しずつずらした信号が要る時に使います。Q2 だけ逆の出力を使うと、1/3 周ずつずれた 3 相の波になり、3 相モーターを動かす元になります。"
   note "一度に変わる出力は 1 つだけなので、途中で別の数に見えることがありません。ジョンソンカウンターと呼びます。CD4017 の中身も、この仲間です。"
+
+@learn
+  need high-low clock flip-flop shift-register binary sine
+  step 0.5m "3 つとも Low です。N3 は Q3 の逆なので {V(N3)} の High で、それが DFF1 の D に戻っています。次に CLK が上がった時に Q1 へ入るのは、High です。"
+  step 1.2m "1 回目の CLK で、DFF1 が N3 の High を覚え、Q1 が High になりました。DFF2 と DFF3 は、左隣の変わる前の値、つまり Low を覚えたので、変わりません。"
+  step 3.2m "3 回目の CLK までに、Q1、Q2、Q3 が順に High になりました。Q3 が High になったので、N3 は {V(N3)} の Low に変わります。次からは、Q1 に Low が入ります。"
+  step 4.2m "4 回目の CLK で Q1 が Low になりました。この後は Low が 1 つずつ右へ広がります。どの CLK でも、変わる出力は 1 つだけです。"
+  step 6.2m "6 回目の CLK で Q3 も Low になり、N3 は High に戻りました。すべて Low の初めの状態です。これで 1 周です。Q1、Q2、Q3 は、どれも CLK 3 回分ずつ High になりました。"
+  calc 2 * 3 "1 周に要る CLK の数です。High が広がるのに 3 回、Low が広がるのに 3 回かかります。"
+  calc MCU.CLK.hz / 6 Hz "Q1、Q2、Q3 の周波数です。"
+  calc 360 / 6 ° "隣どうしの波のずれを、1 周を 360° とした角度で表しました。Q1、Q3、Q2 の逆、の順に取り出すと、120° ずつずれた 3 相の波になります。"
+  calc 2^3 - 2 * 3 "3 ビットの 8 通りのうち、使わない状態の数です。010 と 101 で、電源を入れた時にここから始まると、2 つの間を行き来して抜け出せません。そのため、実物では初めにリセットします。"
 
 @style
   lang ja
@@ -22,5 +34,14 @@ DFF3 Q3 Q2 CLK N3
 @text en
   title A counter that feeds back the opposite
   note "The last of a row of flip-flops goes back to the first as its opposite. High spreads to the right one by one, and once all are High, Low spreads the same way. After six clocks it is where it began."
-  note "Q1, Q2 and Q3 have the same shape, each a sixth of a round behind the last. It is used for motors with three phases, and wherever signals are to follow one another."
+  note "Q1, Q2 and Q3 have the same shape, each a sixth of a round behind the last. It is used wherever signals are to follow one another. With the opposite output taken for Q2 alone, they are a third of a round apart, the three phases that a three-phase motor is driven with."
   note "Only one output changes at a time, so it never looks like another number on the way. This is a Johnson counter. A CD4017 has one of these inside."
+  step "All three are Low. N3 is the opposite of Q3, so it is High, at {V(N3)}, and is led back to D of DFF1. So it is a High that will go into Q1 when CLK next goes up."
+  step "With the first CLK, DFF1 took over the High of N3, and Q1 is High. DFF2 and DFF3 took over what their left neighbours had before, which was Low, so they did not change."
+  step "By the third CLK Q1, Q2 and Q3 have gone High one after another. Q3 is High, so N3 is Low now, at {V(N3)}. From here on it is Lows that go into Q1."
+  step "With the fourth CLK Q1 has gone Low. Now the Lows spread to the right one by one. With any CLK only one output changes."
+  step "With the sixth CLK Q3 is Low too and N3 is High again. All are Low, as at the beginning. That is one round. Q1, Q2 and Q3 were each High for three clocks."
+  calc "How many clocks one round takes: three for the Highs to spread and three for the Lows."
+  calc "The frequency of Q1, Q2 and Q3."
+  calc "How far neighbouring waves are shifted, as an angle, with 360° for a round. Taken in the order Q1, Q3 and the opposite of Q2, they are a three-phase wave, shifted by 120° each."
+  calc "How many of the 8 states of three bits are not used. They are 010 and 101. If it starts in one of them when switched on, it goes to and fro between the two and never gets out. That is why a real one is reset at the start."

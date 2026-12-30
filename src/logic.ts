@@ -1125,7 +1125,7 @@ const flash = (size: number): Logic => {
     },
     give: (memory, at, k) => {
       const what = told(memory);
-      if (what === 5) return [Number(at("BUSY")) + 2 * Number(memory[MAY]), memory];
+      if (what === 5) return [at("BUSY") ? 3 : 2 * Number(memory[MAY]), memory]; // that it may be written ends with the writing
       if (what === 0x9f) return [[0xef, 0x40, size][k - 1] ?? 0, memory];
       if (what === 0x90 && k > 3) return [k % 2 ? size - 1 : 0xef, memory];
       if (what !== 3 || k < 4) return [null, memory];

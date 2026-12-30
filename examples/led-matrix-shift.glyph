@@ -53,6 +53,21 @@ pin U2.O3      ROW3   open-drain
   note "行には、その行で光る LED すべての電流が集まります。74HC595 の出力 1 本では足りなくなるので、TBD62083 で GND へ引きます。"
   note "8 × 8 のドットマトリクスなら、74HC595 をもう 1 つつなぎ、行と列に 8 本ずつ使います。MCU の線は 3 本のままで、1 行に送るのが 2 バイトになります。"
 
+@learn
+  need binary shift-register spi open-drain matrix multiplex led
+  step 10u "MCU は LATCH を Low にして、SCK の拍子に合わせ、MOSI で 0x29 を 1 ビットずつ送ります。U1 は中で順にずらして受け取りますが、出力はまだ変えません。LED は消えたままです。"
+  step 1m "LATCH が High になった瞬間に、受け取った 8 ビットが QA〜QH に一度に出ます。0x29 は 2 進数で 00101001 です。右から 1、4、6 番目が 1 なので、QA、QD、QF が High になります。"
+  step 1m "QA を受けた U2 は、O1 で ROW1 を GND へ引きます。電流は QD から R1、LED1 を通り、また QF から R3、LED3 を通って ROW1 へ流れます。1 行目の 1 列目と 3 列目が、それぞれ {I(LED1)} で光ります。"
+  step 1m "QB と QC は Low なので、U2 は ROW2 と ROW3 を離しています。LED4 や LED7 は同じ列につながっていても、GND への道がなく、光りません。ROW1 には 2 つ分の {I(U2.O1)} が集まるので、U1 ではなく U2 が受けます。"
+  step 2.015m "2 ms の所で、次の 0x12 を送ります。送り終わっても、LATCH が High になるまでは前の出力のままで、LED1 には {I(LED1)} が流れ続けています。だから、途中の値で光ることはありません。"
+  step 3m "LATCH が High になって、0x12（00010010）が出ました。右から 2 番目の QB が行、5 番目の QE が列です。LED5 だけが {I(LED5)} で光ります。"
+  step 5m "次の 0x2C では QC、QD、QF が High になり、3 行目の LED7 と LED9 が光ります。3 バイトを繰り返し送ると、目には × の形に見えます。"
+  calc I = (MCU - LED1) / (R1 + 50Ω) A "LED 1 つの電流です。50 Ω は、この図での U1 の出力の中の抵抗です。U2 の抵抗は小さいので省きます。"
+  calc 8 / 1MHz s "1 バイトを送る時間です。SCK は 1 MHz なので、1 ビットに 1 µs かかります。"
+  calc 8us / 2ms % "MCU が送るのに使う時間の割合です。残りの時間は、ほかの仕事ができます。"
+  calc 1 / (3 * 2ms) Hz "1 秒に全体を繰り返す回数です。行の数を増やす時は、1 行の時間を短くして 60 回より多くします。"
+  calc I * 8 A "8 列に増やした時に、1 つの行へ集まる電流です。U1 の出力 1 本の上限 35 mA を超えるので、U2 で引きます。"
+
 @style
   lang ja
 
@@ -63,3 +78,15 @@ pin U2.O3      ROW3   open-drain
   note "While it is sent, the row before stays lit. When LATCH goes High, the row and the columns change at once, so nothing in between is seen. All the MCU has to do is send one byte every 2 ms."
   note "A row takes the current of all LEDs lit in it, too much for one output of a 74HC595. So the TBD62083 pulls the rows to GND."
   note "For a dot matrix of 8 × 8, one more 74HC595 follows the first, and there are eight lines each for rows and columns. The MCU still needs three lines, and sends two bytes for each row."
+  step "The MCU makes LATCH Low and sends 0x29 on MOSI, one bit for each beat of SCK. U1 takes them in and moves them along inside, but does not change its outputs yet. The LEDs are still dark."
+  step "The moment LATCH goes High, the 8 bits taken in appear on QA to QH all at once. In binary 0x29 is 00101001. Counted from the right, bits 1, 4 and 6 are a 1, so QA, QD and QF are High."
+  step "Told by QA, U2 pulls ROW1 to GND with O1. A current flows from QD through R1 and LED1, and another from QF through R3 and LED3, to ROW1. Columns 1 and 3 of row 1 are lit, with {I(LED1)} each."
+  step "QB and QC are Low, so U2 lets go of ROW2 and ROW3. LED4 and LED7 are on the same column, but have no way to GND and stay dark. The current of two, {I(U2.O1)}, comes together in ROW1. That is why U2 takes it, and not U1."
+  step "At 2 ms the next byte, 0x12, is sent. Even with all of it sent, the outputs stay as they were until LATCH goes High, and {I(LED1)} still flow through LED1. So nothing is ever lit by a value that is only half there."
+  step "LATCH has gone High, and 0x12 (00010010) is out. QB, the second from the right, is the row, and QE, the fifth, the column. Only LED5 is lit, with {I(LED5)}."
+  step "The next one, 0x2C, makes QC, QD and QF High, and LED7 and LED9 of row 3 are lit. With the three bytes sent over and over, the eye sees an ×."
+  calc "The current of one LED. The 50 Ω are the resistance inside an output of U1 in this drawing. That of U2 is small and left out."
+  calc "The time to send one byte. SCK runs at 1 MHz, so a bit takes 1 µs."
+  calc "The share of its time the MCU spends on sending. The rest is free for other work."
+  calc "How often a second the whole is repeated. With more rows, give each less time and stay above 60."
+  calc "What comes together in one row with 8 columns. It is more than the 35 mA one output of U1 may carry, so U2 pulls the rows."

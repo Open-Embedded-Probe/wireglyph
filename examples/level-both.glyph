@@ -29,6 +29,20 @@ pin DEV.TX    RX5  output
   note "中には、低い電圧だけを通すスイッチと、両側を電源へ引き上げる抵抗が入っています。Low はスイッチを通って伝わり、High はそれぞれの抵抗が作ります。だから、相手の 5 V が MCU の端子にかかることはありません。"
   note "High を保つのは中の 10 kΩ だけです。LED や重い負荷をつなぐと、電圧が下がります。長い配線にも向きません。向きの決まった信号なら、74LVC1T45 や 74HCT125 のほうが確かです。"
 
+@learn
+  need high-low level-shift uart pull-up mosfet
+  need "TXS0102 の中" "1 組の線ごとに、両側をつなぐスイッチ（MOSFET）と、それぞれの電源へ引き上げる 10 kΩ の抵抗が入っています。スイッチは、線が Low の時だけオンになります。さらに、線が上がり始めるとほんの一瞬だけ強く引き上げる回路があり、抵抗だけの時より速く High になります。"
+  step 50u "何も送っていない間、UART の線は High です。MCU の側の TX は {V(TX)}、相手の側の TX5 は {V(TX5)} です。間のスイッチはオフなので、それぞれが自分の電源の電圧になっています。"
+  step 150u "MCU が「A」を送り始め、最初の Low（スタートビット）を出します。TX が {V(TX)} に下がると中のスイッチがオンになり、TX5 も {V(TX5)} まで引き下げられます。両側の 10 kΩ を通った {I(MCU.TX)} が、MCU の端子へ流れ込みます。"
+  step 250u "次の桁は 1 なので、MCU は TX を High にします。TX が上がるとスイッチがオフになり、TX5 は U1 の中の抵抗で {V(TX5)} まで上がります。3.3 V の High が、5 V の High に変わりました。"
+  step 1.35m "今度は相手が「B」を送ります。DEV が RX5 を {V(RX5)} に引くと、下の組のスイッチがオンになり、RX も {V(RX)} に下がります。向きが逆でも、U1 は同じしくみで働きます。"
+  step 1.55m "相手が High を出している所です。RX5 は {V(RX5)} ですが、RX は {V(RX)} で止まります。スイッチがオフになっていて、RX を上げるのは 3.3 V につながる抵抗だからです。MCU の端子に 5 V はかかりません。"
+  calc 0.7 * V5 V "5 V で動く部品の多くが、High と読むのに必要とする電圧です（電源の 70 %）。3.3 V では足りないので、直につなぐと読めないことがあります。"
+  calc V33 / 10kΩ + V5 / 10kΩ A "Low を出す端子に流れ込む電流です。両側の 10 kΩ の分が合わさります。"
+  calc 1 / 9600Hz s "1 桁の長さです。1 秒に 9600 桁を送る速さです。"
+  calc 2.2 * 10kΩ * 100pF s "線の容量を 100 pF として、10 kΩ だけで 10 % から 90 % まで上がる時間です。1 桁の長さよりずっと短いので、9600 では余裕があります。中の強く引き上げる回路が、これをさらに速くします。"
+  calc V5 * 4.7kΩ / (10kΩ + 4.7kΩ) V "もし TX5 と GND の間に 4.7 kΩ をつないだら、High はここまで下がります。10 kΩ と分圧になるからで、これでは High と読めません。"
+
 @style
   lang ja
 
@@ -39,3 +53,14 @@ pin DEV.TX    RX5  output
   note "A TXS0102 joins two lines at 3.3 V, side A, with two at 5 V, side B. No pin tells it which way they go: the upper one is sent on by the MCU, and the lower one by the other part."
   note "Inside are switches that let through only a low voltage, and resistors that pull both sides up to their supplies. A Low passes through the switch, and each side makes its High with its own resistor. So the 5 V of the other side never reaches the pin of the MCU."
   note "Only 10 kΩ inside keep a line High. An LED or any other load pulls it down, and long wires do not suit it. For a signal that always goes one way, a 74LVC1T45 or a 74HCT125 is the safer choice."
+  need "Inside a TXS0102" "Each pair of lines has a switch, a MOSFET, between its two sides, and on each side a resistor of 10 kΩ up to the supply of that side. The switch is on only while the line is Low. There is also a circuit that pulls a line up hard for just an instant as it begins to rise, so it is High sooner than with the resistor alone."
+  step "While nothing is sent, a UART line is High. TX on the side of the MCU is at {V(TX)}, and TX5 on the other side is at {V(TX5)}. The switch between them is off, so each is at the voltage of its own supply."
+  step "The MCU begins to send an A, and first comes a Low, the start bit. As TX goes down to {V(TX)} the switch inside turns on, and TX5 is pulled down too, to {V(TX5)}. {I(MCU.TX)}, which came through the 10 kΩ on both sides, flow into the pin of the MCU."
+  step "The next bit is a 1, so the MCU makes TX High. As TX rises the switch turns off, and the resistor inside U1 takes TX5 up to {V(TX5)}. A High of 3.3 V has become a High of 5 V."
+  step "Now the other part sends a B. DEV pulls RX5 to {V(RX5)}, the switch of the lower pair turns on, and RX goes down to {V(RX)}. It is the other way round, but U1 works just the same."
+  step "Here the other part gives a High. RX5 is at {V(RX5)}, but RX stops at {V(RX)}. The switch is off, and what takes RX up is a resistor to 3.3 V. The 5 V never get to the pin of the MCU."
+  calc "What many parts at 5 V need to read a High: 70 % of the supply. 3.3 V falls short of it, so joined directly it may not be read."
+  calc "The current into the pin that gives a Low. That of the 10 kΩ on both sides adds up."
+  calc "How long one bit is, at 9600 of them in a second."
+  calc "Taking 100 pF for the line, how long 10 kΩ alone need from 10 % to 90 %. That is far shorter than a bit, so at 9600 there is plenty to spare. The circuit that pulls up hard makes it faster still."
+  calc "How far a High would come down with 4.7 kΩ from TX5 to GND. It makes a divider with the 10 kΩ, and this is no longer read as a High."

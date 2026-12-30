@@ -23,6 +23,20 @@ R5   P   B1   10k
   note "SW1 を押すと Q1 がオンになり、X が 0 V に落ちます。C1 の電圧はすぐには変わらないので、反対側の B2 が約 −4 V まで押し下げられ、Q2 がオフになります。OUT は High になり、R4 が Q1 をオンに保ちます。"
   note "B2 は R2 を通して少しずつ上がり、約 0.7 V に着いた所で Q2 が再びオンになって終わります。長さは約 0.7 × R2 × C1、ここでは約 35 ms で、押していた長さには関わりません。"
 
+@learn
+  need bjt saturation capacitor rc-time ohm
+  step 5m "何も押していない時です。R2 を通って {I(R2)} が Q2 のベースに入り、Q2 はオンで、OUT は {V(OUT)} です。Q1 はオフなので X は {V(X)} です。C1 の両端には、X と B2 の差の {V(X,B2)} がたまっています。"
+  step 11m "SW1 を押すと、R5 を通って Q1 のベースに電流が入り、Q1 がオンになって X が {V(X)} に落ちます。C1 の両端の電圧はすぐには変わらないので、反対側の B2 も同じだけ下へ押し下げられます。1 ms たった今も {V(B2)} です。"
+  step 11m "B2 が 0 V より低いので、Q2 はオフです。OUT は R3 で {V(OUT)} に上がり、R4 を通って {I(R4)} が Q1 のベースに入ります。これで、SW1 がなくても Q1 はオンでいられます。"
+  step 25m "SW1 はもう離れていますが、OUT は {V(OUT)} のままです。電流 {I(R2)} が、電源から R2、C1、Q1 を通って GND へ流れ、C1 の電気を減らしていきます。B2 は {V(B2)} まで上がってきました。"
+  step 45.4m "B2 が {V(B2)} まで上がり、Q2 が流し始めました。OUT が {V(OUT)} に下がり始めると、Q1 のベースの電流が減ります。Q1 が弱まると X が上がり、C1 を通して B2 をさらに押し上げるので、このあと一気に終わります。"
+  step 48m "Q2 がオンに戻り、OUT は {V(OUT)} です。Q1 はオフで、R1 から {I(C1)} が C1 に流れ込み、X は {V(X)} まで上がっています。C1 がたまりきるまでは、次に押しても短い時間しか出ません。"
+  calc Vb = 0.7V - VCC V "押した瞬間の B2 の電圧です。X が電源の分だけ下がるので、B2 も 0.7 V から同じだけ下がります。ベースに逆向きにかけられる電圧は、多くのトランジスターで 5 V ほどまでなので、電源がもっと高い時は保護が要ります。"
+  calc R2 * C1 * ln((VCC - Vb) / (VCC - 0.65V)) s "OUT が High でいる時間です。B2 は電源の 5 V に向かって上がり、約 0.65 V に着いた所で終わります。"
+  calc 0.7 * R2 * C1 s "簡単な目安です。電源が 0.7 V よりずっと高ければ、上の式の ln の値は ln 2、約 0.7 に近づきます。"
+  calc 5 * R1 * C1 s "次に押せるようになるまでの時間です。C1 が R1 を通して充電し直されます。"
+  calc (VCC - 0.7V) / R2 * Q2 A "Q2 が流せる電流の限りです。R3 の 5 mA より大きくないと、普段の OUT が Low まで下がりません。R2 をあまり大きくできない理由です。"
+
 @style
   lang ja
 
@@ -31,3 +45,14 @@ R5   P   B1   10k
   note "At rest R2 keeps Q2 on, and OUT is Low. C1 is filled to about 4.3 V."
   note "Pressing SW1 turns Q1 on, and X falls to 0 V. The voltage of C1 cannot change at once, so its other side, B2, is pushed down to about −4 V, and Q2 goes off. OUT goes High, and R4 keeps Q1 on."
   note "B2 comes up bit by bit through R2. As it gets to about 0.7 V, Q2 goes on again and it is over. That takes about 0.7 × R2 × C1, here some 35 ms, however long the button was pressed."
+  step "Nothing is pressed. {I(R2)} go through R2 into the base of Q2, which is on, and OUT is at {V(OUT)}. Q1 is off, so X is at {V(X)}. C1 is charged to the difference of X and B2, {V(X,B2)}."
+  step "SW1 is pressed. A current goes through R5 into the base of Q1, which goes on, and X falls to {V(X)}. The voltage across C1 cannot change at once, so its other side, B2, is pushed down as far. Even now, 1 ms later, it is at {V(B2)}."
+  step "B2 is below 0 V, so Q2 is off. R3 brings OUT up to {V(OUT)}, and {I(R4)} go through R4 into the base of Q1. Now Q1 can stay on without SW1."
+  step "SW1 has long been let go, but OUT is still at {V(OUT)}. A current of {I(R2)} flows from the supply through R2, C1 and Q1 to GND and takes away what C1 holds. B2 has come up to {V(B2)}."
+  step "B2 has come up to {V(B2)}, and Q2 begins to conduct. As OUT begins to fall, to {V(OUT)} here, less goes into the base of Q1. As Q1 gets weaker, X goes up and pushes B2 up further through C1, and it is over at once."
+  step "Q2 is on again, and OUT is at {V(OUT)}. Q1 is off, {I(C1)} flow from R1 into C1, and X has come up to {V(X)}. Until C1 is full again, another press gives only a shorter pulse."
+  calc "The voltage of B2 at the moment of the press. X goes down by the supply, and B2 goes down as far from 0.7 V. Many transistors stand only about 5 V the wrong way round at the base, so with a higher supply they need protection."
+  calc "How long OUT stays High. B2 climbs towards the 5 V of the supply, and it is over when it gets to about 0.65 V."
+  calc "The easy rule. With a supply much higher than 0.7 V the ln above comes close to ln 2, about 0.7."
+  calc "How long it takes until it can be pressed again: C1 is charged anew through R1."
+  calc "The most Q2 can carry. It has to be more than the 5 mA of R3, or OUT does not get down to Low at rest. This is why R2 cannot be very large."

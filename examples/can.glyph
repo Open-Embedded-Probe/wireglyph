@@ -35,6 +35,20 @@ pin FAR.RX   RXD2  input
   note "R1 と R2 を大きくすると、2 本が同じ電圧に戻るのが遅くなり、High が短くなります。終端の 120 Ω は、線の両端に 1 つずつ、合わせて 60 Ω にします。"
   note "MCP2561 の RXD は 5 V まで上がります。3.3 V の MCU には、入出力の電圧を別に決められる MCP2562 などを使います。"
 
+@learn
+  need differential termination open-drain binary ohm
+  need "優勢と劣勢" "CAN では、2 本の差を作る方（0）を優勢（ドミナント）、差をなくす方（1）を劣勢（リセッシブ）と呼びます。何台かが同時に送ると、1 台でも優勢なら、線は優勢になります。受ける側は、差が 0.9 V 以上なら 0、0.5 V 以下なら 1 と読みます。"
+  step 1u "誰も送っていないので、どちらの TXD も High です。U1 も U2 も線を離しています。R1 と R2 が 2 本をつないでいるため、CANH と CANL は同じ {V(CANH)} で、差は {V(CANH,CANL)} です。これは 1 と読まれます。"
+  step 3u "MCU と FAR が、たまたま同時に送り始めました。TXD が Low になると、CANH が {V(CANH)} に上がり、CANL が {V(CANL)} に下がります。電流は CANH から R1 と R2 を通って CANL へ、合わせて約 48 mA です。"
+  step 5u "2 台とも次は 1 なので、どちらも線を離します。R1 と R2 を通して C1 の電気がなくなり、差は {V(CANH,CANL)} に戻ります。1 は押して作るのではなく、「誰も引かない」ことで表します。"
+  step 9u "MCU は 1、FAR は 0 を送っています。線を動かすのは U2 だけですが、差は {V(CANH,CANL)} あるので 0 と読めます。MCU は、自分の TXD が {V(TXD)} なのに RXD が {V(RXD)} なのを見て、ほかに送っている相手がいると知ります。"
+  step 13u "MCU は送るのをやめて、聞く側に回っています。FAR の 0 はそのまま続き、差は {V(CANH,CANL)} です。初めに送る番号（ID）で比べるので、0 が先に来る小さい番号の方が、いつも勝ちます。"
+  step 4.3u R1=10k R2=10k "R1 と R2 を 10 kΩ にすると、C1 の電気がなかなか抜けません。0 が終わって 0.3 µs たっても、差が {V(CANH,CANL)} 残り、まだ 0 と読まれます。終端には、線をすばやく 1 に戻す役目もあります。"
+  calc Rt = par(R1, R2) Ω "2 本の線の間の抵抗です。両端の 120 Ω が並列になります。電源を切ってテスターで CANH と CANL の間を測ると、終端が正しいか分かります。"
+  calc V(CANH, CANL)@9u / Rt A "0 を送っている間、送る IC が流す電流です。"
+  calc Rt * C1 s "離した後に、差がなくなる速さの時定数です。1 ビットの長さより十分に短い必要があります。"
+  calc 1 / 2us bit "1 秒に送れるビットの数です。ここでは 1 ビットが 2 µs なので、500 kbps です。"
+
 @style
   lang ja
 
@@ -48,3 +62,14 @@ pin FAR.RX   RXD2  input
   note "Here the MCU and FAR begin to send at once. At 8 µs the MCU sends a High but reads a Low. That tells it that somebody else is sending, so it stops and tries again later. What FAR sends goes on unharmed."
   note "With more at R1 and R2 the lines take longer to come back together, and a High gets shorter. There is one 120 Ω at each end of the line, 60 Ω in all."
   note "RXD of an MCP2561 goes up to 5 V. For an MCU at 3.3 V take one with a supply of its own for that side, such as an MCP2562."
+  need "Dominant and recessive" "In CAN the 0, which makes a difference between the two lines, is called dominant, and the 1, which leaves none, recessive. If several send at once and even one of them is dominant, so is the line. A receiver takes 0.9 V or more as a 0, and 0.5 V or less as a 1."
+  step "Nobody sends: both TXD are High, and U1 and U2 have let go of the lines. R1 and R2 join the two, so CANH and CANL are at the same {V(CANH)}, with {V(CANH,CANL)} between them. That is read as a 1."
+  step "By chance MCU and FAR begin at the same moment. With TXD Low, CANH goes up to {V(CANH)} and CANL down to {V(CANL)}. Some 48 mA in all flow from CANH through R1 and R2 to CANL."
+  step "Both have a 1 next, and both let go. C1 empties through R1 and R2, and the difference is back at {V(CANH,CANL)}. A 1 is not made by pushing: it is there when nobody pulls."
+  step "MCU sends a 1 and FAR a 0. Only U2 drives the lines, but with {V(CANH,CANL)} between them it is read as a 0. The MCU sees RXD at {V(RXD)} while its own TXD is at {V(TXD)}, and knows that somebody else is sending."
+  step "MCU has given up and only listens. The 0 of FAR goes on, with a difference of {V(CANH,CANL)}. What is compared is the number (ID) sent first, so the smaller number, whose 0 comes earlier, always wins."
+  step "With 10 kΩ for R1 and R2 it takes long to empty C1. 0.3 µs after the 0 has ended {V(CANH,CANL)} are left between the lines, and it still reads as a 0. The resistors also bring the lines back to a 1 quickly."
+  calc "The resistance between the two lines: the 120 Ω at both ends in parallel. Measure between CANH and CANL with the supply off, and you know whether the ends are right."
+  calc "The current the sending IC drives for a 0."
+  calc "The time constant with which the difference goes away once the lines are let go. It has to be much shorter than a bit."
+  calc "How many bits go in a second. A bit lasts 2 µs here, which makes 500 kbps."

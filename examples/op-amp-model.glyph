@@ -25,6 +25,22 @@ frame "オペアンプ" G1 R1 C1 E1
   note "速い揺れでは、G1 の電流は C1 の充電と放電に使われます。周波数が 10 倍になるたびに倍率は 10 分の 1 になり、1 mS ÷ (2π × C1) = 約 1 MHz で 1 倍になります。これがデータシートの GBW（利得帯域幅積）です。"
   note "10 倍に使うと、約 1 MHz ÷ 10 = 100 kHz から上で OUT が小さくなります。R2 を増やして倍率を上げると、その分だけ低い周波数から下がります。"
 
+@learn
+  need opamp gm
+  need "電圧で決まる源（G と E）" "回路の働きを考えるための、想像上の部品です。G は、2 つの点の電圧の差に比例した電流を流します。E は、2 つの点の電圧の差に比例した電圧を出し、相手がいくら電流を取っても、その電圧が変わりません。実物では、いくつものトランジスターがこの働きをします。"
+  need capacitor feedback gain bandwidth
+  step 5u "IN が上がり始めて {V(IN)} になりました。FB はまだ {V(FB)} で、差は {V(IN,FB)} です。G1 は、この差に 1 mS をかけた {I(G1)} を X へ流し込みます。"
+  step 5u "X に来た電流は、R1 が 100 MΩ と大きいので、ほとんどが C1 に流れ込みます。C1 がたまるにつれて X が上がり、今は {V(X)} です。C1 がたまる速さが、オペアンプの動ける速さを決めています。"
+  step 5u "E1 は X と同じ {V(OUT)} を OUT に出します。R2 と R3 に流れる {I(R2)} は E1 が出すので、C1 の電気は減りません。FB は OUT を R2 と R3 で分けた、10 分の 1 の電圧です。"
+  step 25u "IN が頂点に来ると、FB も {V(FB)} まで追いつき、差は {V(IN,FB)} に縮みました。G1 の電流も {I(G1)} に減り、X はほとんど動かなくなります。OUT は IN の約 10 倍の {V(OUT)} です。"
+  step 55u "IN がマイナスに下がり、FB より低くなりました。差が {V(IN,FB)} と逆になったので、G1 は X から GND へ {I(G1)} を引き出します。C1 が放電して、X も OUT も下がっていきます。"
+  step 203u V1=100kHz "周波数を 10 倍の 100 kHz にすると、C1 の充電が間に合いません。IN が {V(IN)} でも FB は {V(FB)} で、差は {V(IN,FB)} も残っています。OUT は 1 V に届く前に、IN が下がり始めます。"
+  calc A0 = 1mS * R1 "差が C1 を無視できるほどゆっくり動く時の倍率です。G1 の電流がすべて R1 を流れて、電圧になります。"
+  calc gain = 1 + R2 / R3 "使う時の倍率です。FB が IN に追いつくために、OUT がならなければならない倍率です。"
+  calc GBW = 1mS / (2 * pi * C1) Hz "差をちょうど 1 倍にしかできなくなる周波数です。C1 が大きいほど低くなります。"
+  calc GBW / gain Hz "この回路が、決めた倍率を保てる周波数の上限です。ここでは OUT が 0.71 倍に減ります。"
+  calc V(OUT)@125u / V(IN)@125u "10 kHz での、図の計算での倍率です。上限より低い周波数なので、gain とほぼ同じになります。"
+
 @style
   lang ja
 
@@ -38,3 +54,15 @@ frame "オペアンプ" G1 R1 C1 E1
   note "For what swings very slowly the current of G1 flows through R1, and the difference grows 1 mS × 100 MΩ = 100,000 times. That is what an op-amp amplifies by. With R2 and R3 taking a tenth of OUT back, it settles where FB has caught up with IN: at 10 times."
   note "Of what is fast the current of G1 goes into charging C1. For each ten times the frequency it amplifies a tenth as much, and at 1 mS / (2π × C1), about 1 MHz, it is once. Datasheets call that the GBW, the gain bandwidth product."
   note "Used for 10 times, OUT gets smaller from about 1 MHz / 10 = 100 kHz on. With a larger R2 it amplifies more, and that begins at a frequency as much lower."
+  need "Controlled sources (G and E)" "Parts that exist only for thinking about circuits. G sends a current in proportion to the difference in voltage of two points. E gives a voltage in proportion to such a difference, and keeps it however much current is taken. In a real part a number of transistors do this."
+  step "IN has begun to rise and is at {V(IN)}. FB is only at {V(FB)} yet, a difference of {V(IN,FB)}. G1 sends 1 mS times this difference into X, {I(G1)}."
+  step "R1 is as large as 100 MΩ, so nearly all of the current that comes to X goes into C1. As C1 fills, X rises; now it is at {V(X)}. How fast C1 fills decides how fast the op-amp can move."
+  step "E1 gives the same {V(OUT)} as X has to OUT. The {I(R2)} in R2 and R3 come from E1, so C1 loses nothing. FB is what R2 and R3 divide from OUT, a tenth of it."
+  step "IN is at its peak and FB has caught up to {V(FB)}. The difference is down to {V(IN,FB)}, the current of G1 to {I(G1)}, and X hardly moves any more. OUT is at {V(OUT)}, about ten times IN."
+  step "IN has gone negative and is below FB. The difference is now the other way, {V(IN,FB)}, so G1 draws {I(G1)} out of X to GND. C1 discharges, and X and OUT go down."
+  step "At 100 kHz, ten times the frequency, C1 cannot be charged in time. IN is at {V(IN)} but FB only at {V(FB)}, and {V(IN,FB)} of difference are left. IN begins to fall before OUT has got to 1 V."
+  calc "How many times the difference is amplified when it moves so slowly that C1 does not count. All of the current of G1 flows through R1 and becomes a voltage."
+  calc "How many times it amplifies in use: what OUT has to be for FB to catch up with IN."
+  calc "The frequency at which it can only just pass the difference on, once. The larger C1, the lower."
+  calc "The highest frequency at which this circuit keeps the gain it is set to. Here OUT is down to 0.71 of it."
+  calc "The gain at 10 kHz as the circuit here works it out. That is well below the limit, so it is about the same as the value by hand."

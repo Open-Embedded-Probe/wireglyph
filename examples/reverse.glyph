@@ -15,6 +15,19 @@ LOAD3  OUT3 GND 200mA 5V  "IC の先"
   note "M1 は、P チャネルの MOSFET を普通と逆の向き、ドレインを電源の側にして使います。正しくつなぐとゲートがソースより低くなってオンになり、ほとんど電圧が落ちません。逆につなぐとオフのままです。電圧が低いと十分にオンにならず、ゲートが耐えられる電圧（多くは ±8 V から ±20 V）を超える電源では、ゲートを守る部品も足します。"
   note "ID1 の CH213 は、中のスイッチでダイオードの代わりをする IC です（理想ダイオード）。失われるのは 200 mA で約 0.03 V で、流れすぎも 1.3 A ほどに抑えます。使えるのは 5.5 V までです。"
 
+@learn
+  need voltage diode schottky pmos body-diode power
+  step "V1 を正しくつないだ状態です。D1 は、IN から OUT1 の向きに電流を通します。通る間も D1 の両端に {V(IN,OUT1)} が残るので、LOAD1 に届くのは {V(OUT1)} です。"
+  step "M1 はドレイン（D）が IN、ソース（S）が OUT2 です。はじめは中のダイオードを通って OUT2 が上がり、GND につながるゲートよりソースが高くなります。するとオンになり、IN と OUT2 の差は {V(IN,OUT2)} だけです。"
+  step "ID1 は、中の回路が入口と出口の電圧を比べ、入口が高い時だけスイッチをつなぎます。差は {V(IN,OUT3)} で、D1 よりずっと小さく済みます。"
+  step V1=-5V "V1 を逆につなぎました。IN は {V(IN)} です。D1 は逆向きになるので電流を通さず、OUT1 はほぼ 0 V のままです。電源の電圧がそのまま D1 に逆向きにかかるので、それに耐えるものを使います。"
+  step V1=-5V "M1 のゲートは 0 V で、ソースもほぼ 0 V なので、オンにする電圧がありません。中のダイオードも、OUT2 から IN へは通さない向きです。ID1 もつながらず、どの負荷にも逆の電圧はかかりません。"
+  step V1=2V "電池のように 2 V と低い時です。M1 は、ゲートとの差がしきい値の 1.5 V を少し超えるだけなので、十分にオンになりません。OUT2 は {V(OUT2)} です。低い電圧で使うなら、しきい値の低い MOSFET を選びます。"
+  calc 0.35V * 200mA W "D1 が熱にする電力の目安です。ショットキーダイオードの順電圧を 0.35 V としています。"
+  calc Vm = 200mA * M1.ohms V "M1 で下がる電圧の目安です。オンの抵抗に電流をかけます。図では、ゲートとの差が 5 V と大きくて抵抗がもっと小さくなるので、下がる電圧はこれより小さめです。"
+  calc Vm * 200mA W "M1 が熱にする電力です。D1 と比べると、ずっと小さいことが分かります。"
+  calc 0.35V / 3.7V % "3.7 V の電池で D1 を使った時に、失う割合です。電池の中身のうち、これだけが D1 の熱になります。"
+
 @style
   lang ja
 
@@ -27,3 +40,13 @@ LOAD3  OUT3 GND 200mA 5V  "IC の先"
   note "The simplest is one diode, D1. But it always takes 0.3 V to 0.4 V away. That may do at 5 V, but is a large loss with a battery or at 3.3 V."
   note "M1 is a P-channel MOSFET the other way round than usual, with its drain at the supply. Connected rightly, its gate is lower than its source, it turns on and hardly any voltage is lost. The wrong way round it stays off. At a low voltage it does not turn on fully, and where the supply is over what its gate can stand, often ±8 V to ±20 V, the gate needs protection too."
   note "ID1, a CH213, is an IC that does the work of a diode with a switch inside (an ideal diode). It takes about 0.03 V away at 200 mA, and also holds the current to about 1.3 A. It is for up to 5.5 V."
+  step "V1 is connected the right way. D1 lets current through from IN to OUT1. Even so {V(IN,OUT1)} stay across D1, so {V(OUT1)} arrive at LOAD1."
+  step "M1 has its drain (D) at IN and its source (S) at OUT2. At first OUT2 comes up through the diode inside, which takes the source above the gate, at GND. That turns M1 on, and IN and OUT2 are only {V(IN,OUT2)} apart."
+  step "Inside ID1 a circuit compares the voltages of its input and output, and closes a switch only while the input is higher. The difference is {V(IN,OUT3)}, much less than with D1."
+  step "Now V1 is the wrong way round, with IN at {V(IN)}. D1 points the other way and lets nothing through: OUT1 stays at about 0 V. All of the supply stands across D1 in reverse, so it has to be one that can take that."
+  step "The gate of M1 is at 0 V and its source at about 0 V too, so there is no voltage to turn it on. The diode inside lets nothing through from OUT2 to IN either. ID1 is open too, and none of the loads gets a voltage the wrong way round."
+  step "Here V1 is as low as 2 V, as from a battery. The gate of M1 is only a little more than its threshold of 1.5 V away, so it is not fully on. OUT2 is at {V(OUT2)}. For low voltages, choose a MOSFET with a low threshold."
+  calc "About the power D1 turns into heat, taking 0.35 V for the forward voltage of a Schottky diode."
+  calc "About the voltage lost in M1: its on-resistance times the current. In the circuit here it is less, as the 5 V between gate and source bring the resistance down further."
+  calc "The power M1 turns into heat, far less than in D1."
+  calc "The share that is lost with D1 behind a battery of 3.7 V. This much of what the battery holds becomes heat in D1."

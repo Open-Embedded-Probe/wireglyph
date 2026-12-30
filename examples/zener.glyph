@@ -23,6 +23,20 @@ pin MCU.D2      IN   input
   note "残りの約 9 V は R1 が受け持ちます。R1 がないと、D1 に大きな電流が流れて壊れます。R1 を 100 Ω に近づけると、R1 の発熱が最大を超えます。"
   note "D1 を外すと、IN は 12 V まで上がります。分圧と違い、OUT が 5 V でも 12 V でも 24 V でも、IN はほぼ同じ電圧で止まります。相手の電圧がはっきりしない時に向いています。D1 の電圧を 2.4 V まで下げると、今度は低すぎて、MCU が High と読めなくなります。"
 
+@learn
+  need voltage ohm zener power max-rating input-pin
+  step 1m "SENSOR の出力が Low の間は、OUT も IN も {V(IN)} です。押す力の差がないので、R1 にも D1 にも電流は流れません。"
+  step 3.5m "OUT が {V(OUT)} になると、IN も上がろうとします。でも D1 が、3.3 V の近くで逆向きに電流を流し始めます。{I(D1)} が R1 と D1 を通って GND へ流れ、IN は {V(IN)} で止まります。"
+  step 3.5m "残りの {V(OUT,IN)} は R1 の両端にかかります。MCU の端子は電流をほとんど取らないので、R1 の電流はすべて D1 へ行きます。IN が 3.3 V より少し低いのは、D1 の電流が小さめだからです。"
+  step 6m "OUT が Low に戻ると、電流は止まり、IN も {V(IN)} に戻ります。IN は OUT と同じ向きに動くので、High と Low は入れ替わりません。"
+  step 3.5m D1=off "D1 がないと、電流の行き先がなくなります。R1 に電流が流れないので R1 の両端に差ができず、IN は OUT と同じ {V(IN)} まで上がります。端子が耐えられる 3.6 V を大きく超えて、MCU が壊れます。"
+  step 3.5m R1=100 "R1 を 100 Ω に減らすと、D1 に {I(D1)} も流れます。IN は {V(IN)} に上がり、R1 の熱は {P(R1)} になって、最大の 0.25 W を超えます。R1 は、電流を抑えるために必要です。"
+  calc I = (12V - D1) / R1 A "R1 と D1 に流れる電流です。12 V から D1 の電圧を引いた残りが、R1 にかかります。"
+  calc (12V - D1) * I W "R1 の熱です。0.25 W の抵抗で足ります。"
+  calc D1 * I W "D1 の熱です。D1 の最大は 0.5 W です。"
+  calc (12V - D1)^2 / 0.25W Ω "R1 の熱がちょうど 0.25 W になる値です。余裕を見て、この 2 倍以上にします。"
+  calc (24V - D1) / R1 A "もし OUT が 24 V だった時の電流です。電圧が 2 倍になっても D1 が耐えられる電流なので、同じ値のまま使えます。"
+
 @style
   lang ja
 
@@ -31,3 +45,14 @@ pin MCU.D2      IN   input
   note "The High of SENSOR is 12 V, which would destroy a 3.3 V MCU. D1 is a Zener diode: where the voltage is about to go over a certain one, 3.3 V here, it lets a current through backwards and holds IN there."
   note "R1 takes the other 9 V or so. Without it, D1 would get far too much current. Bring R1 close to 100 Ω and the heat in it goes over its maximum."
   note "Without D1, IN goes up to 12 V. Unlike with a divider, IN is held at about the same voltage whether OUT is 5 V, 12 V or 24 V. That suits a signal whose voltage is not known for sure. Take D1 down to 2.4 V and IN is too low for the MCU to read a High."
+  step "While the output of SENSOR is Low, OUT and IN are both at {V(IN)}. Nothing pushes, so no current flows in R1 or D1."
+  step "OUT goes to {V(OUT)}, and IN would go up as well. But close to 3.3 V D1 begins to carry a current backwards. {I(D1)} flow through R1 and D1 to GND, and IN stops at {V(IN)}."
+  step "The other {V(OUT,IN)} are across R1. The pin of the MCU takes next to nothing, so all the current of R1 goes to D1. IN is a little under 3.3 V because the current in D1 is rather small."
+  step "OUT is Low again, the current stops and IN is back at {V(IN)}. IN moves the same way as OUT, so High and Low are not swapped."
+  step "Without D1 the current has nowhere to go. With none in R1 there is no voltage across it, and IN goes up as far as OUT, to {V(IN)}. That is far over the 3.6 V the pin can stand, and destroys the MCU."
+  step "With only 100 Ω for R1 as much as {I(D1)} flow in D1. IN rises to {V(IN)}, and the heat in R1 comes to {P(R1)}, over its maximum of 0.25 W. R1 is there to limit the current."
+  calc "The current in R1 and D1. What is left of 12 V after the voltage of D1 stands across R1."
+  calc "The heat in R1. A resistor for 0.25 W will do."
+  calc "The heat in D1, which can take up to 0.5 W."
+  calc "The value at which R1 has just 0.25 W of heat. To be on the safe side, take at least twice this."
+  calc "The current if OUT were 24 V. Even at twice the voltage D1 can stand it, so the same value will do."

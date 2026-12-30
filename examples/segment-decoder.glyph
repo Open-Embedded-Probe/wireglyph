@@ -51,6 +51,19 @@ pin U1.g  Pg  output
   note "LE を High にすると、その時の数字を出したままになります。A〜D の 4 本を何桁もの IC で共有し、桁ごとに LE だけを分ければ、桁が増えても線は 1 本ずつしか増えません。"
   note "CD4511 は、GND 側がまとまった LED（カソードコモン）用です。電源側がまとまったもの（アノードコモン）には、Low で光らせる 74LS47 を使います。"
 
+@learn
+  need high-low binary led ohm output-pin
+  need "7 セグメントの棒の名前" "7 セグメント LED は、細長い LED が 7 本、8 の字に並んだ部品です。上が a で、右回りに b（右上）、c（右下）、d（下）、e（左下）、f（左上）、真ん中が g です。たとえば 1 は b と c、7 は a、b、c を光らせます。どの棒を光らせるかの組み合わせで、数字の形になります。"
+  step 0.5m "D2〜D5 はすべて Low で、A〜D は 0000、つまり数の 0 です。U1 は 0 の形になる a〜f の 6 本を High にし、g だけを Low にします。電流は、たとえば Pa から R1、LED1 を通って GND へ {I(R1)} だけ流れます。"
+  step 1.5m "D2 が High になり、A だけが High（{V(A)}）です。A の重みは 1 なので、数は 1 です。U1 は b と c だけを High にします。Pa は {V(Pa)} に戻って、LED1 は消えます。"
+  step 4.5m "今度は C だけが High です。C の重みは 4 なので、U1 は b、c、f、g を High にします。MCU は、どの棒を光らせるかを知らなくても、数を 2 進数で出すだけで済みます。"
+  step 0.5m R1=2k "0 に戻して、R1 だけを 2 kΩ にします。LED1 の電流は {I(LED1)} に減って、a の棒だけが暗くなります。LED2 は {I(LED2)} のままです。棒ごとに抵抗があるので、1 本の明るさがほかの棒に影響しません。"
+  step 9.5m "A と D が High なら、1 + 8 で 9 です。a、b、c、f、g の 5 本が光ります。CD4511 の 9 は、下の棒の d を光らせない形です。"
+  calc 1 * 8 + 0 * 4 + 0 * 2 + 1 * 1 "D、C、B、A の順に 1、0、0、1 の時の数です。1 の桁の重みだけを足します。"
+  calc I = (U1 - LED1) / (R1 + 50Ω) A "1 本の棒の電流です。50 Ω は、この図での U1 の出力の中の抵抗です。"
+  calc I * 7 A "8 の時は 7 本とも光るので、U1 から出る電流は 7 倍です。その分の電流を、U1 の電源の端子が受け取ります。"
+  calc (U1 - LED1) / 10mA - 50Ω Ω "もっと明るくして、1 本に 10 mA 流したい時の抵抗です。"
+
 @style
   lang ja
 
@@ -63,3 +76,13 @@ pin U1.g  Pg  output
   note "With a number of 10 or more all are dark. It has no letters A to F. For letters, or shapes of your own, use a 74HC595 and say which bars are lit."
   note "With LE High it keeps the digit it has. So several of them can share A to D, each with an LE of its own, and one more digit takes only one more line."
   note "A CD4511 is for LEDs that share GND (common cathode). For those that share the supply (common anode) there is the 74LS47, which lights them with a Low."
+  need "The names of the seven bars" "A seven-segment LED is seven long LEDs set out like an 8. The top one is a, and clockwise from there come b (upper right), c (lower right), d (bottom), e (lower left) and f (upper left), with g in the middle. For a 1, b and c are lit; for a 7, a, b and c. Which bars are lit makes the shape of the digit."
+  step "D2 to D5 are all Low, so A to D are 0000, the number 0. U1 makes the six bars a to f High, which form a 0, and leaves only g Low. A current of {I(R1)} flows, for one, from Pa through R1 and LED1 to GND."
+  step "D2 is High, so A alone is High, at {V(A)}. A counts 1, so the number is 1. U1 makes only b and c High. Pa is back at {V(Pa)}, and LED1 goes dark."
+  step "Now C alone is High. C counts 4, so U1 makes b, c, f and g High. The MCU need not know which bars to light: it only gives the number in binary."
+  step "Back at 0, R1 alone is made 2 kΩ. The current of LED1 falls to {I(LED1)} and only bar a is dimmer. LED2 still has {I(LED2)}. With a resistor for each bar, one does not change the brightness of another."
+  step "A and D are High: 1 + 8 is 9. The five bars a, b, c, f and g are lit. A CD4511 draws its 9 without d, the bar at the bottom."
+  calc "The number for 1, 0, 0, 1 on D, C, B, A: add up what each 1 counts."
+  calc "The current of one bar. The 50 Ω are the resistance inside an output of U1 in this drawing."
+  calc "All seven bars are lit for an 8, so seven times as much comes out of U1. Its supply pin has to take in that current."
+  calc "For brighter bars, this is the resistor for 10 mA in each."

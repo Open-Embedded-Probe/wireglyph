@@ -20,6 +20,21 @@ pin MCU.D5  PAD   input
   note "触れていない時を 15 pF とすると、時間は約 18 µs です。C1 を 120 pF に増やして、指が触れた時の様子を試してください。時間は約 8 倍になります。"
   note "容量はわずかなので、R1 は 1 MΩ くらいに大きくします。小さいと時間が短くなり過ぎて、差を数えられません。"
 
+@learn
+  need output-pin input-pin high-low capacitor rc-time prefix
+  need "指でコンデンサーができる" "2 枚の導体が向かい合うと、つながっていなくてもコンデンサーになります。人の体は電気を通すので、金属の板に指を近づけると、板と体が小さなコンデンサーになります。近いほど、また重なる面積が広いほど、容量は大きくなります。"
+  step 50u "はじめ、D4 は Low です。SEND が 0 V なので、C1 は R1 を通して空になっていて、PAD も {V(PAD)} です。"
+  step 102u "100 µs に D4 が SEND を High にし、MCU は時間を数え始めます。R1 が 1 MΩ と大きいので、C1 に流れ込む電流は {I(R1)} しかありません。PAD は、2 µs たってもまだ {V(PAD)} です。"
+  step 110u "C1 がたまって PAD が上がるほど、R1 の両端の差が縮んで、電流は {I(R1)} に減ります。PAD は {V(PAD)} で、上がり方がゆるやかになってきました。まだ High と読まれる高さではありません。"
+  step 120u "PAD が電源の 70 % を超えて {V(PAD)} になり、D5 が High と読みます。MCU は、ここで数えるのをやめます。約 18 µs という時間が、触れていない時の値になります。"
+  step 120u C1=120p "指が触れて容量が 120 pF に増えた時です。同じ電流でも電圧の上がり方が遅いので、同じ時刻の PAD はまだ {V(PAD)} です。D5 は Low のままで、MCU は数え続けます。"
+  step 250u C1=120p "PAD が {V(PAD)} まで上がり、やっと High と読まれました。始めから約 150 µs たっています。プログラムは、触れていない時より明らかに長ければ、触れたと判断します。"
+  step 1.13m "D4 を Low に戻すと、C1 の電気が R1 を通って D4 へ流れ出し、PAD は {V(PAD)} まで下がりました。すっかり空になってから、次の回を始めます。"
+  calc t0 = R1 * C1 * ln(1 / (1 - 0.7)) s "PAD が電源の 70 % に届くまでの時間です。容量にも抵抗にも比例します。"
+  calc t1 = R1 * 120pF * ln(1 / (1 - 0.7)) s "指が触れて、容量が 120 pF になった時の時間です。"
+  calc t0 * 16MHz "16 MHz のタイマーで数えた時の、触れていない時の数です。"
+  calc 10kΩ * C1 * ln(1 / (1 - 0.7)) * 16MHz "R1 を 10 kΩ にした時の、同じ数です。小さすぎて、指による違いを見分けにくくなります。"
+
 @style
   lang ja
 
@@ -30,3 +45,15 @@ pin MCU.D5  PAD   input
   note "A finger near a metal plate adds a little to its capacitance. The time from SEND going High until PAD reads High grows in proportion to it. The MCU counts that time to tell a touch."
   note "With 15 pF when nothing touches it, the time is about 18 µs. Make C1 120 pF to see what a finger does: it takes about eight times as long."
   note "The capacitance is small, so R1 is as large as 1 MΩ. With less, the time gets too short to count the difference."
+  need "A finger makes a capacitor" "Two conductors facing each other are a capacitor even though they do not touch. The human body conducts, so a finger near a metal plate makes a small capacitor of plate and body. The closer it is, and the larger the area that overlaps, the larger the capacitance."
+  step "At first D4 is Low. SEND is at 0 V, so C1 has been emptied through R1, and PAD is at {V(PAD)} too."
+  step "At 100 µs D4 takes SEND High and the MCU begins to count the time. R1 is as large as 1 MΩ, so only {I(R1)} flows into C1. After 2 µs PAD is still at {V(PAD)}."
+  step "The more C1 fills and PAD rises, the less voltage is left across R1, and the current falls to {I(R1)}. PAD is at {V(PAD)} and rising more slowly. It does not read as High yet."
+  step "PAD has passed 70 % of the supply and is at {V(PAD)}: D5 reads High and the MCU stops counting. The time, about 18 µs, is the value for when nothing touches it."
+  step "Here a finger has raised the capacitance to 120 pF. The same current now lifts the voltage more slowly, and at the same moment PAD is only at {V(PAD)}. D5 is still Low, and the MCU goes on counting."
+  step "PAD has come up to {V(PAD)} and reads as High at last, about 150 µs after the start. If the time is clearly longer than when nothing touches the plate, the program takes it as a touch."
+  step "D4 goes back to Low. The charge of C1 flows out through R1 into D4, and PAD is down to {V(PAD)}. The next round begins only when it is quite empty."
+  calc "The time until PAD gets to 70 % of the supply. It is in proportion both to the capacitance and to the resistance."
+  calc "The same time with a finger on it and 120 pF."
+  calc "What a timer at 16 MHz counts when nothing touches the plate."
+  calc "The same count with 10 kΩ for R1. It is so small that the difference a finger makes is hard to tell."

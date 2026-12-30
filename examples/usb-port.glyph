@@ -34,6 +34,20 @@ pin U1.VIN      V5    power
   note "抑えたまま 8 ms ほどたつと、FLAG# が Low になってハブに知らせます。一瞬だけ多く流れても知らせないのは、オンにした時に C1 を充電する電流が流れるからです。C1 を大きくすると、充電にかかる時間が延びます。"
   note "オンの抵抗は約 70 mΩ なので、500 mA で下がるのは 0.035 V だけです。ヒューズと違い、ショートがなくなれば元に戻ります。ショートが続くと IC が熱くなり、実物は自分で切れたり入ったりします。"
 
+@learn
+  need ohm capacitor inrush constant-current open-drain power
+  step 2m "HUB の PWREN# は High で、U1 はオフです。VBUS は {V(VBUS)} で、差し込み口に何かを差しても電気は来ません。OVC は R2 が {V(OVC)} に引き上げています。"
+  step 5.2m "PWREN# が Low になり、U1 がオンになりました。空の C1 は短絡と同じように電流を欲しがりますが、U1 が {I(U1.VOUT)} に抑えます。だから、V5 が下がることなく、VBUS がまっすぐ上がっていきます。今は {V(VBUS)} です。"
+  step 30m "C1 がたまりきると、流れるのは LOAD1 の {I(LOAD1)} だけです。決めた値より小さいので、U1 はただのスイッチとして働きます。VBUS は {V(VBUS)} で、U1 の中で下がるのはわずかです。"
+  step 40.1m "差した機器がショートしました。SW1 には {I(SW1)} が流れますが、その多くは C1 にたまっていた分です。V5 から来る分は {I(U1.VOUT)} に抑えられています。"
+  step 45m "C1 の分がなくなり、VBUS は {V(VBUS)} まで下がりました。電流は {I(U1.VOUT)} で、R1 で決めた上限よりさらに小さく抑えています。V5 とほかの差し込み口は 5 V のままです。"
+  step 49m "抑えたまま 8 ms ほどたったので、U1 は FLAG# で OVC を {V(OVC)} に引きます。HUB はこれを読んで、この差し込み口で流れすぎていると知り、パソコンに伝えられます。"
+  step 70m "ショートがなくなると、U1 は C1 を充電し直して、VBUS は {V(VBUS)} に戻ります。OVC も {V(OVC)} です。部品を替えなくても元どおりに使えます。"
+  calc 60000 / R1 A "R1 で決まる、流せる電流の上限です。60000 は CH217 のデータシートにある数です。差した機器が使う 500 mA より大きく、V5 の電源が出せる電流より小さくします。"
+  calc C1 * V5 / 0.6A s "オンにした時に、C1 が 5 V までたまる時間の目安です。C1 に入る電流は、初めの間、約 0.6 A です。8 ms より十分に短いので、FLAG# は動きません。"
+  calc 500mA * 70mΩ V "U1 の中の抵抗で下がる電圧です。"
+  calc (V5 - V(VBUS)@45m) * I(U1.VOUT)@45m W "ショートの間に、U1 が熱にする電力です。残りの電圧をすべて U1 が受け持つので、大きくなります。長く続くと、IC は自分を守るために切れます。"
+
 @style
   lang ja
 
@@ -48,3 +62,14 @@ pin U1.VIN      V5    power
   note "Even with a short in what is plugged in, the current is held to what was set, and the other ports and the supply of the computer stay up. It is 60000 ÷ R1: about 1.07 A with 56 kΩ. The nearer the output is to 0 V, the less it lets through."
   note "When it has held the current back for about 8 ms, FLAG# goes Low and tells the hub. It says nothing of a short burst, as there is one each time it turns on, to charge C1. The larger C1 is, the longer that takes."
   note "It has about 70 mΩ while it is on, so 500 mA take only 0.035 V away. Unlike a fuse it goes back to normal once the short is gone. If it stays, the IC gets hot, and a real one then turns itself off and on again."
+  step "PWREN# of the HUB is High and U1 is off. VBUS is at {V(VBUS)}: whatever is plugged in gets no power. R2 pulls OVC up to {V(OVC)}."
+  step "PWREN# has gone Low and U1 is on. The empty C1 asks for current like a short does, but U1 holds it to {I(U1.VOUT)}. So V5 does not sag, and VBUS climbs in a straight line. Now it is at {V(VBUS)}."
+  step "With C1 full, all that flows are the {I(LOAD1)} of LOAD1. That is less than what was set, so U1 is just a switch. VBUS is at {V(VBUS)}; little is lost inside U1."
+  step "There is a short in what is plugged in. {I(SW1)} flow through SW1, but most of that had been kept in C1. What comes from V5 is held to {I(U1.VOUT)}."
+  step "C1 has run out, and VBUS is down to {V(VBUS)}. The current is {I(U1.VOUT)}, held even lower than the limit set by R1. V5 and the other ports stay at 5 V."
+  step "After holding back for some 8 ms, U1 pulls OVC down to {V(OVC)} with FLAG#. The HUB reads it, knows that too much is flowing at this port, and can tell the computer."
+  step "Once the short is gone, U1 charges C1 again and VBUS is back at {V(VBUS)}, and OVC at {V(OVC)}. No part has to be replaced."
+  calc "The most that may flow, set by R1. The 60000 come from the datasheet of the CH217. It has to be more than the 500 mA of what is plugged in, and less than the supply of V5 can give."
+  calc "About how long C1 takes to fill to 5 V when it is turned on. At first some 0.6 A go into C1. This is much shorter than 8 ms, so FLAG# does not move."
+  calc "The voltage lost across the resistance inside U1."
+  calc "The power U1 turns into heat during the short. It is large, as all of the remaining voltage stands across U1. If it lasts, the IC turns off to guard itself."

@@ -25,6 +25,20 @@ R1   OUT R    1k
   note "次を測る前に、MCU が RST を Low に引いて C1 を空にします。空にしないと、前より低い頂上は分かりません。R1 は、その時に流れる電流を抑えます。"
   note "C1 を大きくすると、OP1 が 1 回の頂上の間に充電しきれなくなります。小さくすると、読む入力に流れるわずかな電流で早く下がります（この計算では、入力に電流は流れません）。"
 
+@learn
+  need opamp feedback virtual-short diode capacitor open-drain adc
+  step 1.1m "IN が上がっている途中です。OP1 は、− の入力の OUT が + の入力の IN と同じになるまで X を上げます。電流が X から D1 を通って C1 に {I(D1)} 流れ込み、OUT は IN と一緒に {V(OUT)} まで上がってきました。"
+  step 1.25m "IN が頂点の {V(IN)} です。C1 も同じ {V(OUT)} まで充電されました。D1 で失う分は、OP1 が X を高くして補うので、OUT には現れません。"
+  step 1.6m "IN が {V(IN)} まで下がりました。OUT の方が高いので、OP1 は X を下の端の {V(X)} まで下げます。しかし D1 は逆向きには流さず、ほかに出口もないので、C1 には {V(OUT)} が残ります。"
+  step 4m "波が何回通り過ぎても、頂点の高さが同じなら OUT は変わらず、{V(OUT)} のままです。MCU は、頂点の瞬間に間に合わなくても、後でゆっくり読めます。"
+  step 4.55m "次を測る前に、MCU が RST を Low に引きます。C1 の電気が R1 と端子を通って GND へ流れ出し、電流は今 {I(R1)}、OUT は {V(OUT)} まで下がりました。"
+  step 5.1m "RST を離すと出口がなくなり、また OP1 が C1 を充電します。OUT は {V(OUT)} で、次の頂点へ向かって IN についていきます。"
+  calc V1.middle + V1 V "IN の頂点の電圧です。真ん中の電圧に振幅を足します。これが OUT に残ります。"
+  calc C1 * 2 * pi * V1.hz * V1 A "IN がいちばん速く上がる時に、C1 がついていくのに必要な電流です。OP1 がこれを出せないと、OUT が頂点に届きません。"
+  calc R1 * C1 s "C1 を空にする時定数です。この 5 倍ほどの間、RST を Low に引きます。"
+  calc V(OUT)@4m / R1 A "空にし始めた瞬間に R1 を流れる電流です。MCU の端子が流せる 20 mA ほどより小さくします。"
+  calc 1uA * 1ms / C1 V "実物で 1 µA が漏れているとすると、1 ms の間に OUT がこれだけ下がります。C1 が小さいほど、早く下がります。"
+
 @style
   lang ja
 
@@ -34,3 +48,14 @@ R1   OUT R    1k
   note "For an MCU it is hard to read the top of a fast wave just as it happens. Once it is held, it can be read later at leisure."
   note "Before the next one is measured the MCU pulls RST Low and empties C1. Without that, a top lower than the last could not be seen. R1 limits the current then."
   note "With a larger C1, OP1 cannot charge it during a single top any more. A smaller one goes down sooner by the little current that the input reading it takes. (In these sums inputs take none.)"
+  step "IN is on its way up. OP1 raises X until OUT, its − input, is the same as IN, its + input. {I(D1)} flow from X through D1 into C1, and OUT has come up along with IN to {V(OUT)}."
+  step "IN is at its peak, {V(IN)}, and C1 is charged to the same {V(OUT)}. What D1 takes is made up for by OP1, which puts X higher, so it does not show at OUT."
+  step "IN has gone down to {V(IN)}. OUT is higher, so OP1 takes X to its lower end, {V(X)}. But D1 does not carry current backwards and there is no other way out: {V(OUT)} stay in C1."
+  step "However many waves go by, OUT stays at {V(OUT)} as long as their peaks are no higher. The MCU need not catch the very moment of the peak and can read it later at leisure."
+  step "Before the next measurement the MCU pulls RST Low. C1 empties through R1 and the pin to GND. The current is now {I(R1)}, and OUT is down to {V(OUT)}."
+  step "Once RST is let go there is no way out any more, and OP1 charges C1 again. OUT is at {V(OUT)} and goes with IN towards the next peak."
+  calc "The peak of IN: its middle plus its amplitude. This is what stays at OUT."
+  calc "The current C1 needs to follow IN where it rises fastest. If OP1 cannot give it, OUT does not reach the peak."
+  calc "The time constant with which C1 is emptied. Hold RST Low for about five of these."
+  calc "The current through R1 as the emptying begins. Keep it below the 20 mA or so that a pin of the MCU can take."
+  calc "If 1 µA leaks in a real circuit, OUT goes down by this much in 1 ms. The smaller C1, the sooner it falls."

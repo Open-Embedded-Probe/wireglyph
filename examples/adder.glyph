@@ -22,6 +22,18 @@ pin MCU.C   CIN output
   note "XOR は、2 つの入力が違う時だけ High になります。1 + 1 は 10 なので、その桁は 0、繰り上がりが 1 です。XOR が桁を、AND が繰り上がりを受け持ちます。"
   note "これを 8 つ並べれば 8 ビットの足し算になります。繰り上がりは下の桁から順に伝わるので、桁が多いほど時間がかかります。マイコンの速さを決める要因の 1 つです。"
 
+@learn
+  need high-low binary gate cmos
+  step 0.5m "3 つの入力がすべて Low なので、どのゲートの出力も Low です。0 + 0 + 0 = 0 で、SUM も COUT も Low です。"
+  step 1.5m "A だけが High です。XOR1 は、A と B が違うので X を High にします。XOR2 は、X と CIN が違うので SUM を High にします。AND1 も AND2 も、入力の片方が Low なので、COUT は Low です。答えは 1 です。"
+  step 3.5m "A も B も High です。2 つが同じなので X は Low になり、SUM も Low です。代わりに AND1 の P が High になり、OR1 を通って COUT が High になります。1 + 1 = 2 は、2 進数で 10 です。"
+  step 5.5m "A と、下の桁からの繰り上がり CIN が High です。X が High で CIN も High なので、SUM は Low です。今度は AND2 の R が High になり、COUT が High になります。繰り上がりの出る道は、AND1 と AND2 の 2 つあります。"
+  step 7.5m "3 つとも High です。A と B が同じなので X は Low、X と CIN が違うので SUM は High です。A と B から AND1 が繰り上がりを出し、COUT も High です。1 + 1 + 1 = 3 は、2 進数で 11 です。"
+  calc (V(A)@7.5m + V(B)@7.5m + V(CIN)@7.5m) / MCU "最後の状態で、High の入力の数です。電圧を 3.3 V で割ると、High が 1、Low が 0 になります。"
+  calc (2 * V(COUT)@7.5m + V(SUM)@7.5m) / MCU "出力を 2 進数として読んだ数です。COUT は 2 の位なので 2 倍します。上の数と同じになります。"
+  calc 2^8 - 1 "同じ回路を 8 つ並べた時に扱えるいちばん大きな数です。"
+  calc 8 * 2 * 10ns s "8 桁の時に、繰り上がりがいちばん下から上まで伝わる時間の目安です。1 桁ごとに AND と OR の 2 つを通り、1 つを 10 ns としました。答えは、これだけ待ってから読みます。"
+
 @style
   lang ja
 
@@ -30,3 +42,12 @@ pin MCU.C   CIN output
   note "This adds three bits: A, B and what is carried over from the digit below, CIN. SUM is High when one or three of them are High. COUT is High when two or more are, and goes on to the next digit."
   note "An XOR is High only when its inputs differ. 1 + 1 is 10 in binary: this digit is 0, and 1 is carried over. The XORs make the digit, the ANDs what is carried."
   note "Eight of these side by side add 8 bits. What is carried goes from digit to digit, so the more digits, the longer it takes. That is one of the things that set how fast an MCU can run."
+  step "All three inputs are Low, so every gate gives a Low. 0 + 0 + 0 = 0: SUM and COUT are both Low."
+  step "Only A is High. A and B differ, so XOR1 makes X High. X and CIN differ, so XOR2 makes SUM High. AND1 and AND2 each have a Low at one input, so COUT is Low. The answer is 1."
+  step "A and B are both High. They are the same, so X is Low, and so is SUM. Instead P, from AND1, is High and makes COUT High through OR1. 1 + 1 = 2, which is 10 in binary."
+  step "A and CIN, the carry from the digit below, are High. X is High and so is CIN, so SUM is Low. This time it is R, from AND2, that is High and makes COUT High. A carry can come about in two ways, by AND1 and by AND2."
+  step "All three are High. A and B are the same, so X is Low; X and CIN differ, so SUM is High. AND1 makes a carry of A and B, and COUT is High too. 1 + 1 + 1 = 3, which is 11 in binary."
+  calc "How many inputs are High in the last state. A voltage divided by 3.3 V gives 1 for a High and 0 for a Low."
+  calc "The outputs read as a binary number. COUT stands for twos, so it counts double. It comes to the same number as above."
+  calc "The largest number that eight of these circuits side by side can handle."
+  calc "About how long a carry takes from the lowest of eight digits to the highest. In each it goes through an AND and an OR, taken as 10 ns each. The answer is to be read only after this long."

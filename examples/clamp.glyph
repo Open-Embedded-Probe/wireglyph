@@ -16,6 +16,20 @@ R1   OUT GND  100k
   note "次に IN が上がると、C1 にたまった電圧が上に足されます。D1 はもう流さないので、波の形はそのままで、いちばん低い所が −0.6 V にそろいます。"
   note "R1 が小さすぎると、1 回の波の間に C1 が放電してしまい、形が崩れます。R1 × C1 を、波の周期よりずっと長くします。この後ろにダイオードとコンデンサーを足すと、倍の電圧の直流になります。"
 
+@learn
+  need sine capacitor diode ac-coupling rc-time
+  step 0.25m "IN がはじめて上がった所です。D1 は GND から OUT への向きにしか流さないので、OUT がプラスの間は働きません。C1 はほとんど空のままで、OUT は IN と同じように {V(OUT)} まで上がります。"
+  step 0.6m "IN が {V(IN)} まで下がりました。OUT も一緒に下がろうとしますが、GND より約 0.6 V 低くなると D1 がオンになり、GND から D1、C1 を通って IN へ {I(D1)} が流れます。OUT は {V(OUT)} で止まり、C1 がたまっていきます。"
+  step 0.75m "IN がいちばん低い {V(IN)} の時、OUT は {V(OUT)} です。C1 の両端には、その差の {V(OUT,IN)} がたまりました。OUT の側がプラスです。"
+  step 1.25m "IN が上がると、D1 はオフになります。C1 の電気は、100 kΩ の R1 からわずかに抜けるだけなので、OUT は IN より {V(OUT,IN)} 高いまま一緒に上がり、{V(OUT)} になります。波の形は変わりません。"
+  step 2.75m "次の底で OUT がまた {V(OUT)} まで下がり、D1 が少しだけ流します。1 周期の間に R1 から抜けた分だけを足し直して、C1 の電圧が保たれます。"
+  step 2.5m R1=1k "R1 を 1 kΩ にすると、時定数が周期と同じ 1 ms になり、波の途中で C1 の電気が抜けてしまいます。IN が 0 V の時、はじめの値なら C1 の電圧がほぼそのまま残るのに、{V(OUT)} しか残らず、波の形が崩れます。"
+  calc Vc = V1 - 0.6V V "C1 にたまる電圧です。IN がいちばん低い時に、D1 の分を引いた残りがかかります。"
+  calc V1 + Vc V "OUT のいちばん高い電圧です。IN の頂点に、C1 の電圧が足されます。"
+  calc τ = R1 * C1 s "C1 の電気が R1 から抜ける時定数です。"
+  calc 1 / V1.hz s "波の周期です。上の時定数が、この何十倍もあれば、形が崩れません。"
+  calc Vc / (τ * V1.hz) V "1 周期の間に C1 の電圧が減る量の目安です。この分を D1 が毎回足し直します。"
+
 @style
   lang ja
 
@@ -24,3 +38,14 @@ R1   OUT GND  100k
   note "The first time IN goes down, D1 stops OUT at about −0.6 V, and C1 is charged meanwhile."
   note "When IN goes up again, what is in C1 comes on top. D1 carries nothing any more, so the wave keeps its shape, with its lowest point at −0.6 V."
   note "With too small an R1, C1 runs empty within one wave, and the shape is lost. R1 × C1 has to be much longer than a period. With one more diode and capacitor behind it, it gives a direct voltage twice as high."
+  step "IN has gone up for the first time. D1 only lets current through from GND to OUT, so it does nothing while OUT is positive. C1 is still nearly empty, and OUT goes up to {V(OUT)} just as IN does."
+  step "IN is down at {V(IN)}. OUT would go down with it, but at about 0.6 V below GND D1 turns on, and {I(D1)} flow from GND through D1 and C1 to IN. OUT stops at {V(OUT)}, and C1 fills."
+  step "With IN at its lowest, {V(IN)}, OUT is at {V(OUT)}. The difference, {V(OUT,IN)}, is now held in C1, with its positive side at OUT."
+  step "As IN goes up D1 turns off. C1 only loses a little through the 100 kΩ of R1, so OUT stays {V(OUT,IN)} above IN and goes up with it, to {V(OUT)}. The shape of the wave is the same."
+  step "At the next low point OUT comes down to {V(OUT)} again and D1 carries a little current. It puts back just what C1 has lost through R1 in one period, and so C1 keeps its voltage."
+  step "With R1 at 1 kΩ the time constant is 1 ms, as long as a period, and C1 runs down within the wave. With IN at 0 V, nearly all of its voltage would be left with the first value; now it is only {V(OUT)}, and the shape is lost."
+  calc "The voltage that C1 gets: when IN is at its lowest, what is left after D1 has taken its share."
+  calc "The highest voltage of OUT: the peak of IN with the voltage of C1 on top."
+  calc "The time constant with which C1 empties through R1."
+  calc "The period of the wave. If the time constant above is some tens of times this, the shape is kept."
+  calc "Roughly how much voltage C1 loses in one period. D1 puts this back each time."

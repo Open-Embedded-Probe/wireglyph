@@ -35,6 +35,20 @@ pin DR1.VM    VM   power
   note "モーターの電源 VM と、信号の電源は別です。3.3 V のマイコンから、VM が 6 V や 12 V のモーターを動かせます。出力には、トランジスターの抵抗の分だけ、VM より少し低い電圧が出ます。"
   note "回り始めは、止めた時と同じ 1 A 近くが流れます。1 つの出力に流し続けられる 1.2 A に収まるモーターを選びます。回っている向きを急に逆にすると、さらに大きな電流が流れるので、一度止めてから逆にします。"
 
+@learn
+  need motor h-bridge mosfet body-diode pwm max-rating
+  step 21m "AIN1 だけが High になった直後です。DR1 の中で、AO1 が VM に、AO2 が GND につながります。電流は VM から AO1、モーター、AO2 を通って GND へ流れます。まだほとんど回っていないので、{I(MOT1)} も流れます。"
+  step 140m "速く回るようになると、モーター自身が作る電圧が VM を打ち消すので、電流は {I(MOT1)} まで減ります。A1 は {V(A1)}、A2 は {V(A2)} です。VM と GND からのわずかなずれは、中の MOSFET の抵抗に電流が流れるためです。"
+  step 160m "AIN1 も Low に戻すと、4 つの MOSFET がすべてオフになり、両方の出力が離れます。電流は {I(MOT1)} です。モーターは勢いで回り続け、両端に {V(A1,A2)} を作っています。止める力は、軸の摩擦だけです。"
+  step 301m "AIN2 だけを High にすると、今度は A2 が VM に、A1 が GND につながります。モーターはまだ前の向きに少し回っていて、作る電圧が VM と足し算になるので、電流は回り始めより多い {I(MOT1)} です。"
+  step 440m "逆向きの速さが落ち着きました。電流は A2 からモーターを通って A1 へ {I(MOT1)} 流れています。大きさは、正転の時と同じです。"
+  step 452m "AIN1 と AIN2 を両方 High にすると、A1 も A2 も GND につながります。モーターが作る電圧が、2 つの MOSFET を通して自分に返り、{I(MOT1)} が流れます。この電流が回転を止める向きの力になり、惰性の時よりずっと早く止まります。"
+  calc RM = 6V / 1A Ω "モーターの巻線の抵抗です。6 V をかけて軸を止めた時の電流（1 A）から求めます。"
+  calc VM / (RM + 0.5Ω) A "回り始めの瞬間に流れうる電流です。DR1 の中で通る 2 つの MOSFET の抵抗を、合わせて約 0.5 Ω とします。1.2 A より小さいことを確かめます。"
+  calc Irun = I(MOT1)@140m A "落ち着いた後に流れている電流です。"
+  calc V(A1,A2)@140m - Irun * RM V "落ち着いた時に、モーター自身が作っている電圧です。両端の電圧から、巻線の抵抗にかかる分を引きます。"
+  calc Irun ^ 2 * 0.5Ω W "その時に、DR1 が熱にする電力です。電流が 1 A なら 0.5 W になるので、回り始めの方がずっと熱くなります。"
+
 @style
   lang ja
 
@@ -49,3 +63,14 @@ pin DR1.VM    VM   power
   note "Switching PWMA quickly changes the speed. While it is Low the motor is braked, whichever way it is told to turn. With STBY Low all the outputs let go."
   note "The supply of the motor, VM, is not that of the signals: an MCU on 3.3 V can drive a motor on 6 V or 12 V. What comes out is a little under VM, by the resistance of the transistors."
   note "As it begins to turn it takes nearly 1 A, as much as when it is held still. Choose a motor that stays within the 1.2 A one output can carry on and on. Reversing it at full speed takes even more, so let it stop first."
+  step "Only AIN1 has just gone High. Inside DR1, AO1 is joined to VM and AO2 to GND. The current goes from VM through AO1, the motor and AO2 to GND. The motor hardly turns yet, so as much as {I(MOT1)} flow."
+  step "Once the motor turns fast, the voltage it makes itself works against VM, and the current is down to {I(MOT1)}. A1 is at {V(A1)} and A2 at {V(A2)}. They are a little off VM and GND because the current flows through the resistance of the MOSFETs."
+  step "AIN1 is Low too. All four MOSFETs are off and both outputs have let go. The current is {I(MOT1)}. The motor runs on by its own momentum and makes {V(A1,A2)} across its ends. Only friction slows it down."
+  step "Now only AIN2 is High, so A2 is joined to VM and A1 to GND. The motor still turns a little the old way, and the voltage it makes adds to VM. So the current is {I(MOT1)}, more than when it started from rest."
+  step "The speed the other way has settled. {I(MOT1)} flow from A2 through the motor to A1, as much as when it ran forwards."
+  step "With AIN1 and AIN2 both High, A1 and A2 are both joined to GND. The voltage of the motor comes back to itself through two MOSFETs, and {I(MOT1)} flow. That current pushes against the turning, so the motor stops much sooner than when it coasts."
+  calc "The resistance of the winding, from the current it takes at 6 V with its shaft held still: 1 A."
+  calc "The current there could be at the very start. The two MOSFETs it goes through in DR1 are taken as about 0.5 Ω together. Check that it is below 1.2 A."
+  calc "The current once the speed has settled."
+  calc "The voltage the motor makes itself once its speed has settled: what is across it, less what the resistance of the winding takes."
+  calc "The heat in DR1 then. At 1 A it would be 0.5 W, so it gets far hotter while the motor starts."

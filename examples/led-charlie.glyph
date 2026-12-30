@@ -35,6 +35,21 @@ pin MCU.D3  P3  output 25
   note "端子が n 本なら、n ×（n − 1）個を光らせられます。3 本で 6 個、4 本で 12 個、5 本で 20 個です。その代わり、1 個ずつ順に光らせるので、増えるほど暗くなります。"
   note "Vf の違う LED を混ぜるときは注意します。Vf の低い赤 2 個の道が、Vf の高い青や白 1 個より低い電圧で通ると、光らせたくない赤のほうが光ります。"
 
+@learn
+  need led ohm output-pin input-pin multiplex
+  need "端子を「離す」" "マイコンの端子は、入力に設定すると、電源にも GND にもつながっていない状態になります。電流を出しも吸い込みもしないので、回路から見ると、線を外したのと同じです。ハイインピーダンス、または Hi-Z と呼びます。プログラムでは、端子の向きを入力に変えるだけです。"
+  step 1m "D1 は High、D2 は Low、D3 は離しています。電流は P1 から R1、LED1、R2 を通って P2 へ流れ、LED1 が光ります。大きさは {I(LED1)} です。"
+  step 1m "LED2 は、LED1 と逆向きに、同じ A と B の間に付いています。A が B より {V(A,B)} 高いので、LED2 には逆向きの電圧がかかり、光りません。"
+  step 1m "A から LED5、C、LED4 を通って B へ行く道もあります。A と B の差は LED1 が {V(A,B)} に抑えているので、2 つで分けると 1 つに 1 V ほどしかかかりません。2 V の LED を光らせるには足りず、この道には電流が流れません。"
+  step 3m "D1 を Low、D2 を High に入れ替えると、電流は P2 から R2、LED2、R1 を通って P1 へ、逆向きに流れます。今度は LED2 だけが {I(LED2)} で光ります。"
+  step 5m "D1 を離し、D3 を Low にします。電流は P2 から R2、LED3、R3 を通って P3 へ流れ、LED3 が光ります。離した P1 には、電流が流れる道がありません。"
+  step 9m "このように、High の端子、Low の端子、離す端子の組を順に変えると、6 個を 1 個ずつ光らせられます。ここでは D1 が High、D3 が Low で、LED5 が {I(LED5)} で光っています。"
+  calc I = (MCU - LED1) / (R1 + R2 + 2 * 25Ω) A "光っている LED の電流です。抵抗は、行きと帰りで 2 本、端子の中の 25 Ω も 2 つ通ります。だから、抵抗 1 本の値は、普通の時の半分ほどで済みます。"
+  calc I(LED1)@1m A "図の計算では、この値です。電流が小さい時の Vf は 2 V より少し低いので、少し多めになります。"
+  calc 3 * (3 - 1) "3 本の端子で扱える LED の数です。High にする端子の選び方が 3 通り、残りから Low にする端子の選び方が 2 通りあります。"
+  calc I / 6 A "6 回に 1 回だけ光るので、平均の電流は 6 分の 1 です。"
+  calc 1 / 12ms Hz "1 秒に全体を繰り返す回数です。LED を増やすと 1 周が長くなるので、60 回を下回らないよう、1 個の時間を短くします。"
+
 @style
   lang ja
 
@@ -47,3 +62,15 @@ pin MCU.D3  P3  output 25
   note "There is another way from D1 to D2, through LED5 and LED4. But those are two LEDs in a row, which take 4 V. With LED1 lit there are only some 2 V between A and B, so no current goes that way."
   note "With n pins there can be n × (n − 1) LEDs: 6 on three pins, 12 on four, 20 on five. They are lit one after another, though, so the more there are, the darker."
   note "Take care with LEDs of different Vf. Where two red ones in a row need less voltage than one blue or white one, the red ones are lit in its place."
+  need "Letting go of a pin" "Set as an input, a pin of an MCU is joined neither to the supply nor to GND. It gives no current and takes none, so to the circuit it is as if the wire had been taken off. This is called high impedance, or Hi-Z. In a program it only takes a change of the direction of the pin to input."
+  step "D1 is High, D2 is Low and D3 lets go. The current flows from P1 through R1, LED1 and R2 to P2, and LED1 is lit. It is {I(LED1)}."
+  step "LED2 stands between the same A and B, but the other way round. A is {V(A,B)} above B, so the voltage across LED2 is the wrong way round and it stays dark."
+  step "There is also a way from A through LED5, C and LED4 to B. But LED1 holds the difference between A and B at {V(A,B)}. Shared by two, that is only some 1 V each, too little to light an LED of 2 V. No current flows that way."
+  step "Now D1 is Low and D2 High. The current flows the other way, from P2 through R2, LED2 and R1 to P1. This time only LED2 is lit, with {I(LED2)}."
+  step "D1 lets go and D3 goes Low. The current flows from P2 through R2, LED3 and R3 to P3, and LED3 is lit. At P1, which has let go, there is no way for a current."
+  step "In this way, by changing which pin is High, which is Low and which lets go, the six are lit one by one. Here D1 is High and D3 Low, and LED5 is lit with {I(LED5)}."
+  calc "The current of the LED that is lit. It passes two resistors, one on the way there and one on the way back, and the 25 Ω inside two pins. So each resistor only needs about half of its usual value."
+  calc "This is what the circuit here comes to. At a small current the Vf is a little under 2 V, so it is slightly more."
+  calc "How many LEDs three pins can work: there are 3 choices for the pin that is High, and 2 of what is left for the pin that is Low."
+  calc "Lit only one turn in six, an LED has a sixth of the current on average."
+  calc "How often a second the whole is repeated. With more LEDs a round takes longer, so give each of them less time and stay above 60."

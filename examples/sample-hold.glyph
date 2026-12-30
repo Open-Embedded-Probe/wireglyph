@@ -21,6 +21,19 @@ pin MCU.ADC  OUT     analog 12bit
   note "OP1 はボルテージフォロワーです。C1 からほとんど電流を取らずに、同じ電圧を OUT に出します。これがないと、つないだ先に電流が流れて、C1 の電圧が下がってしまいます。"
   note "C1 を 1 µF にすると、SW1 が閉じている短い間に充電しきれず、OUT は IN に追いつきません。小さくすると速く写せますが、実物ではわずかな漏れ電流で電圧が変わりやすくなります。"
 
+@learn
+  need sampling capacitor rc-time opamp virtual-short adc
+  step 0.1m "SAMPLE が High なので、SW1 が閉じています。C1 は SW1 の 100 Ω だけを通して IN につながり、すぐに充電されます。HOLD は {V(HOLD)} で、IN の {V(IN)} にほぼ追いついています。"
+  step 1m "SAMPLE が Low になり、SW1 が開きました。C1 の電気には出口も入り口もないので、HOLD は {V(HOLD)} のまま止まります。その間に IN は {V(IN)} まで動いています。"
+  step 1m "OP1 の + の入力は HOLD、− の入力は OUT です。2 つが同じになるように動くので、OUT も {V(OUT)} です。読む側に流れる電流は OP1 が出すので、C1 の電気は減りません。"
+  step 2.1m "2 ms に、SW1 がまた閉じます。IN の方が高いので、電流が IN から SW1 を通って C1 に流れ込み、HOLD は {V(HOLD)} まで上がります。"
+  step 5m "4 ms に写し取った {V(HOLD)} を保っています。IN はもう {V(IN)} ですが、OUT は動かないので、MCU が読んでいる途中で値が変わることはありません。"
+  step 2.1m C1=1u "C1 を 1 µF にすると、同じ 100 Ω では充電に時間がかかります。SW1 が閉じて 0.1 ms たっても、HOLD は {V(HOLD)} で、IN の {V(IN)} に届いていません。"
+  calc τ = 100Ω * C1 s "SW1 の抵抗と C1 の時定数です。この時間ごとに、IN との差が約 37 % に縮みます。"
+  calc bits = 200us / τ / ln(2) "SW1 が閉じている 0.2 ms で、何ビットの細かさまで写せるかの目安です。差は時定数の 0.69 倍（ln 2）ごとに半分になります。12 ビットで読むなら、12 より大きくします。"
+  calc 5V / 2^12 V "12 ビットで 5 V までを読む時の、1 段の電圧です。写し残しや、保つ間のずれを、これより小さくします。"
+  calc 1nA * 1.8ms / C1 V "実物で 1 nA が漏れるとした時に、保っている 1.8 ms の間に HOLD がずれる電圧です。C1 が大きいほど小さくなります。"
+
 @style
   lang ja
 
@@ -31,3 +44,13 @@ pin MCU.ADC  OUT     analog 12bit
   note "While SAMPLE is High, SW1 is closed and the voltage of C1 follows IN. When it goes Low, SW1 opens and C1 stays at the voltage it had then."
   note "OP1 is a voltage follower: it gives the same voltage at OUT and takes next to no current from C1. Without it, what is connected there would draw a current, and the voltage of C1 would fall."
   note "With C1 at 1 µF, the short time SW1 is closed is not enough to charge it, and OUT does not keep up with IN. A small one is quick, but in a real circuit the tiny currents that leak change its voltage sooner."
+  step "SAMPLE is High, so SW1 is closed. C1 is joined to IN by nothing but the 100 Ω of SW1 and charges quickly. HOLD is at {V(HOLD)} and has nearly caught up with the {V(IN)} of IN."
+  step "SAMPLE is Low and SW1 is open. The charge in C1 has no way in or out, so HOLD stays at {V(HOLD)}. Meanwhile IN has moved to {V(IN)}."
+  step "The + input of OP1 is HOLD, its − input is OUT. It keeps the two the same, so OUT is at {V(OUT)} too. What the reading part draws comes from OP1, and C1 loses nothing."
+  step "At 2 ms SW1 closes again. IN is higher, so a current flows from IN through SW1 into C1, and HOLD rises to {V(HOLD)}."
+  step "It is holding the {V(HOLD)} copied at 4 ms. IN is already at {V(IN)}, but OUT does not move, so the value does not change while the MCU is reading it."
+  step "With 1 µF, C1 takes longer to charge through the same 100 Ω. SW1 has been closed for 0.1 ms, yet HOLD is at {V(HOLD)} and has not reached the {V(IN)} of IN."
+  calc "The time constant of the resistance of SW1 and C1. In each of these the distance to IN shrinks to about 37 %."
+  calc "Roughly how many bits fine the copy gets in the 0.2 ms that SW1 is closed. The distance halves every 0.69 time constants (ln 2). To read 12 bits, this should be more than 12."
+  calc "One step when 12 bits cover 5 V. What is missing from the copy, and what it drifts while held, should be less than this."
+  calc "How far HOLD drifts during the 1.8 ms it is held, if 1 nA leaks in a real circuit. The larger C1, the less."

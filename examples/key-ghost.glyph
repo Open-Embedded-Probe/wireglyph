@@ -29,6 +29,19 @@ pin MCU.COL2  COL2  input
   note "電流の道をたどると理由が分かります。COL2 から SW2 を通って ROW1 へ、そこから SW1 を逆向きに通って COL1 へ、さらに SW3 を通って ROW2 へ流れています。"
   note "四角形の 3 つの角を押すと、残りの 1 つの角がいつもこうなります。同時に押すのが 2 つまでなら起きません。3 つ以上を押すなら、キーごとにダイオードを入れます。"
 
+@learn
+  need current pull-up open-drain matrix high-low
+  step 0.5m "1 行目を調べている所です。ROW1 が引かれ、VDD から R1、COL1、SW1 を通る電流と、R2、COL2、SW2 を通る電流が、どちらも ROW1 へ流れます。COL1 は {V(COL1)}、COL2 は {V(COL2)} で、2 つとも押されていると正しく読めます。"
+  step 1.5m "2 行目に移り、今度は ROW2 が引かれます。COL1 は、押されている SW3 で ROW2 につながるので {V(COL1)} です。ここまでは正しい結果です。"
+  step 1.6m "ところが、COL2 も {V(COL2)} に下がっています。SW4 は開いているので、電流は別の道を通っています。R2 から来た {I(SW2)} は、COL2 から SW2 を通って、1 行目の ROW1 へ入ります。"
+  step 1.7m "MCU は ROW1 を離していますが、離した線は電圧が決まっていないだけで、ボタンを通して電流の通り道になれます。電流は ROW1 から SW1 を通って COL1 へ、さらに SW3 を通って ROW2 へ出ます。SW1 を流れる向きは、1 行目を調べていた時と逆です。"
+  step 1.8m "その証拠に、SW3 には R1 から来た分と R2 から来た分が合わさって、{I(SW3)} と 2 倍の電流が流れています。MCU に見えるのは列の High と Low だけなので、この回り道と、SW4 が本当に押された場合とを区別できません。"
+  step 2.5m "次の周で 1 行目を調べても、結果は同じです。プログラムでできるのは、「2 つの行で、同じ 2 つの列が Low」という形を見つけたら、どれが本物か分からないとして無視することまでです。"
+  calc I = VDD / R1 A "列 1 本に流れる電流です。COL1 も COL2 も同じです。"
+  calc 2 * I A "ROW2 を引く端子に集まる電流です。2 本の列の分が、どちらも SW3 を通ります。"
+  calc 2 * I * 50Ω V "端子の中の抵抗 50 Ω に残る電圧です。COL2 はこれとほぼ同じ高さまで下がります。"
+  calc 0.3 * VDD V "多くのマイコンが Low と読む上限です。上の値はこれよりずっと低いので、COL2 は、はっきり Low と読まれます。"
+
 @style
   lang ja
 
@@ -40,3 +53,13 @@ pin MCU.COL2  COL2  input
   note "While row 2 is pulled, COL2 is Low. To the MCU it looks as if SW4, where row 2 and column 2 meet, were pressed, but SW4 is open."
   note "The way the current takes shows why: from COL2 through SW2 to ROW1, from there backwards through SW1 to COL1, and on through SW3 to ROW2."
   note "Whenever three corners of a square are pressed, the fourth looks pressed too. With two keys at a time it cannot happen. For three or more, each key gets a diode."
+  step "Here row 1 is looked at. ROW1 is pulled, and two currents flow into it: from VDD through R1, COL1 and SW1, and through R2, COL2 and SW2. COL1 is at {V(COL1)} and COL2 at {V(COL2)}: both are read as pressed, and that is right."
+  step "On to row 2: now ROW2 is pulled. SW3 is pressed and joins COL1 to ROW2, so COL1 is at {V(COL1)}. So far the result is right."
+  step "But COL2 has dropped too, to {V(COL2)}. SW4 is open, so the current must take another way. The {I(SW2)} coming from R2 goes from COL2 through SW2 into ROW1, the line of the first row."
+  step "The MCU has let go of ROW1, but that only means that nothing sets its voltage; buttons can still make it part of a way for a current. From ROW1 it goes through SW1 to COL1, and on through SW3 out to ROW2. In SW1 it flows the opposite way to when row 1 was looked at."
+  step "The proof is in SW3: it carries both what comes from R1 and what comes from R2, {I(SW3)}, twice as much. The MCU sees only the High and Low of the columns, so it cannot tell this way round from SW4 really being pressed."
+  step "Looking at row 1 in the next round gives the same again. All a program can do is to spot the pattern “the same two columns Low in two rows” and ignore it, as there is no telling which keys are real."
+  calc "The current of one column, the same for COL1 and COL2."
+  calc "The current that gathers in the pin that pulls ROW2. What both columns carry goes through SW3."
+  calc "The voltage left across the 50 Ω inside the pin. COL2 comes down to almost that."
+  calc "The highest voltage that most MCUs read as Low. The value above is far below it, so COL2 clearly reads as Low."

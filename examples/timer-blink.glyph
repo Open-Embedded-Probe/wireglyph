@@ -22,6 +22,19 @@ LED1  AN GND   2V 20mA
   note "点滅 1 回の時間は、およそ 0.7 × (R1 + 2 × R2) × C1 です。この値では約 1 秒です。初めの 1 回だけは、0 V から充電するので長くなります。"
   note "充電は R1 と R2、放電は R2 だけを通るので、点いている時間の方が長くなります。R1 を小さくすると半分ずつに近づきますが、DIS が GND につながっている間に R1 を流れる電流が増えます。"
 
+@learn
+  need led capacitor rc-time divider timer555 frequency
+  step 0.3 "はじめ C1 は空で、CAP は 1/3（1.67 V）より低いので、OUT は High です。DIS はどこにもつながっていません。{I(R1)} が R1 と R2 を通って C1 に流れ込み、CAP が上がっていきます。今は {V(CAP)} です。LED1 は光っています。"
+  step 0.9 "CAP が 2/3（3.33 V）に届いたので、OUT は Low になり、LED1 が消えました。同時に DIS が GND につながります。C1 の電気が、R2 を通って DIS へ抜け始め、CAP は {V(CAP)} に下がりました。"
+  step 1.25 "CAP は {V(CAP)} まで下がりました。この間、R1 から来る {I(R1)} は C1 へは行かず、DIS から GND へ流れるだけです。R1 を小さくすると、このむだな電流が増えます。"
+  step 1.5 "CAP が 1/3 まで下がった時に、OUT は High に戻り、DIS も離れました。C1 はまた R1 と R2 を通って充電され、今は {V(CAP)} です。0 V からではなく 1/3 から始まるので、最初の 1 回より短く済みます。"
+  step 1.8 "CAP は {V(CAP)} まで上がり、もうすぐ 2/3 です。届けばまた OUT が Low になり、同じことが続きます。CAP は 1/3 と 2/3 の間を往復します。"
+  calc on = ln(2) * (R1 + R2) * C1 s "点いている時間です。1/3 から 2/3 までは、目標の 5 V までの残りのちょうど半分なので、時定数の ln(2) = 約 0.7 倍になります。"
+  calc off = ln(2) * R2 * C1 s "消えている時間です。放電は R2 だけを通ります。2/3 から 1/3 へ、つまり半分に下がる時間です。"
+  calc on + off s "点滅 1 回の時間です。"
+  calc on / (on + off) % "点いている時間の割合です。R1 の分だけ、必ず半分より大きくなります。"
+  calc (VCC - LED1) / (R3 + 50Ω) A "LED の電流です。この図の 555 の出力には、中に 50 Ω があります。"
+
 @style
   lang ja
 
@@ -32,3 +45,13 @@ LED1  AN GND   2V 20mA
   note "While OUT is High, C1 charges through R1 and R2. When CAP gets to two thirds of the supply, OUT goes Low and DIS is joined to GND, so C1 discharges through R2. At one third it all begins again."
   note "One blink takes about 0.7 × (R1 + 2 × R2) × C1, which is about 1 second here. Only the first takes longer, as C1 charges from 0 V."
   note "C1 charges through R1 and R2 but discharges through R2 alone, so the LED is on for longer than it is off. A smaller R1 brings the two closer, but more current goes through it while DIS is joined to GND."
+  step "At first C1 is empty. CAP is under one third (1.67 V), so OUT is High and DIS is joined to nothing. {I(R1)} flow through R1 and R2 into C1, and CAP rises. It is at {V(CAP)} now. LED1 is lit."
+  step "CAP got to two thirds (3.33 V), so OUT has gone Low and LED1 is dark. At the same moment DIS was joined to GND. C1 empties through R2 into DIS, and CAP is down to {V(CAP)}."
+  step "CAP has fallen to {V(CAP)}. All this time the {I(R1)} that come through R1 do not go to C1: they only flow through DIS to GND. A smaller R1 makes more of this wasted current."
+  step "When CAP came down to one third, OUT went back to High and DIS let go. C1 is charging through R1 and R2 again and is at {V(CAP)}. As it starts from one third and not from 0 V, it takes less time than at first."
+  step "CAP is up to {V(CAP)}, close to two thirds. There OUT will go Low again, and so it goes on. CAP moves to and fro between one third and two thirds."
+  calc "How long it is lit. From one third to two thirds is just half of what is left up to the goal of 5 V, which takes ln(2), about 0.7, time constants."
+  calc "How long it is dark. C1 empties through R2 alone, from two thirds to one third, which is half as much."
+  calc "The time of one blink."
+  calc "The share of the time that it is lit. Because of R1 it is always more than half."
+  calc "The current of the LED. The output of the 555 in this picture has 50 Ω inside."

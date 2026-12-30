@@ -19,6 +19,19 @@ pin MCU.D3 EN output
   note "NAND3 と NAND4 が、値を覚える SR ラッチです。NAND1 と NAND2 は門の役で、EN が Low の間は S も R も High にして、ラッチに何も伝えません。"
   note "開いている間は通り抜けるので、出力を入力へ戻すと何度も変わってしまいます。これを 2 つつなぎ、逆の時に開くようにすると、クロックの瞬間だけ取り込む D フリップフロップになります。74HC573 には、これが 8 個入っています。"
 
+@learn
+  need high-low gate flip-flop
+  need "SR ラッチ" "2 つの NAND の出力を、互いの入力へ戻した回路です。S だけを Low にすると Q が High に、R だけを Low にすると Q が Low になります。S も R も High の間は、前の Q を覚えたままです。"
+  step 0.7m "EN は High で、門が開いています。D が High なので、NAND1 の入力は 2 つとも High になり、S は Low です。すると NAND3 が Q を High にします。NAND2 は、入力の S が Low なので、R を High にしています。"
+  step 1.2m "門が開いたまま、D が Low になりました。NAND1 は S を High に戻します。NAND2 の入力は S も EN も High になったので、R が Low になります。NAND4 が N を High にし、Q は Low に変わります。Q は D のとおりに動きます。"
+  step 2m "D がまた High になり、Q も {V(Q)} の High になりました。この値のまま、この後 EN が Low になります。"
+  step 2.7m "EN が Low になりました。NAND1 も NAND2 も入力の 1 つが Low なので、S も R も High になります。D はその後 Low に変わっていますが、S と R は動きません。NAND3 と NAND4 は互いに支え合い、Q は {V(Q)} のままです。"
+  step 4.4m "EN が High に戻って門が開くと、今の D の Low が R を Low にして、Q はすぐ Low になります。閉じている間に D が一度 High になったことは、Q には残っていません。"
+  step 6.5m "EN がまた Low になりました。閉じた時の D は Low だったので、今度は Q が {V(Q)} のまま保たれます。"
+  calc 2 * 10ns s "D が High になってから Q が High になるまでの時間です。NAND 1 つの遅れを約 10 ns とすると、NAND1 と NAND3 の 2 つを通ります。"
+  calc 4 * 10ns s "D が Low になってから Q が Low になるまでの時間です。NAND1、NAND2、NAND4、NAND3 の 4 つを順に通ります。D は、EN を Low にするより、少なくともこれだけ前に決めておきます。"
+  calc 4 * 4 "使われるトランジスターの数です。CMOS の NAND 1 つは MOSFET 4 つでできているので、1 ビットを覚えるのにこれだけ要ります。"
+
 @style
   lang ja
 
@@ -27,3 +40,13 @@ pin MCU.D3 EN output
   note "While EN is High, Q follows D. When EN goes Low it remembers what there was, and Q stays as it is whatever D does."
   note "NAND3 and NAND4 are an SR latch, which remembers. NAND1 and NAND2 are its gate: while EN is Low they keep both S and R High, and nothing gets to the latch."
   note "While open it lets everything through, so with its output led back to its input it would change over and over. Two of them in a row, open at opposite times, make a D flip-flop, which takes over only at the moment of the clock. A 74HC573 holds eight of these latches."
+  need "SR latch" "Two NANDs with the output of each led back to an input of the other. S alone Low makes Q High, and R alone Low makes Q Low. While S and R are both High, it remembers the Q it had."
+  step "EN is High: the gate is open. D is High, so both inputs of NAND1 are High and S is Low. NAND3 therefore makes Q High. NAND2 has S, a Low, at its input and holds R High."
+  step "The gate is still open and D has gone Low. NAND1 takes S back to High. Now S and EN, the inputs of NAND2, are both High, so R goes Low. NAND4 makes N High, and Q goes Low. Q does what D does."
+  step "D is High again and so is Q, at {V(Q)}. It is with this value that EN will go Low next."
+  step "EN has gone Low. NAND1 and NAND2 each have a Low at one input, so S and R are both High. D has gone Low since then, but S and R do not move. NAND3 and NAND4 keep each other as they are, and Q stays at {V(Q)}."
+  step "EN is High again and the gate is open: D is Low now, which makes R Low, and Q goes Low at once. That D was High once while the gate was closed has left no trace at Q."
+  step "EN is Low again. D was Low when it closed, so this time Q is kept at {V(Q)}."
+  calc "The time from D going High to Q going High. With about 10 ns for one NAND, it goes through two of them, NAND1 and NAND3."
+  calc "The time from D going Low to Q going Low. It goes through four in turn: NAND1, NAND2, NAND4 and NAND3. D has to be settled at least this long before EN goes Low."
+  calc "How many transistors it takes. A CMOS NAND is made of four MOSFETs, so this many are needed to remember one bit."

@@ -21,6 +21,20 @@ OP1  OUT GND  N   ±5V
   note "傾きは IN ÷ (R1 × C1) です。ここでは 1 V の間に 1 ms あたり約 4.5 V の速さで、0.5 ms で約 2.3 V 動きます。"
   note "初めは IN が −1 V のまま続いていたので、OUT は上の端に張りついています。どんなに小さな電圧でも、ため続ければいつかはこうなります。R2 が C1 を少しずつ放電させ、真ん中へ戻します。R2 を 10 MΩ にすると、なかなか戻りません。"
 
+@learn
+  need ohm capacitor charge opamp virtual-short
+  step 0 "IN がずっと −1 V だったので、C1 はたまりきり、OUT は上の端の {V(OUT)} に張りついています。これ以上は上がれないので、N も {V(N)} で、仮想短絡は成り立っていません。"
+  step 0.2m "IN が +1 V になると、R1 から入る {I(R1)} が C1 の電気を抜き始め、OUT が下がります。OUT が高い間は、R2 の {I(R2)} も同じ向きに働くので、速く下がります。IN が −1 V の間は R2 が上がるのを邪魔するので、OUT は 1 周ごとに真ん中へ寄っていきます。"
+  step 14.25m "落ち着いた後です。N はほぼ 0 V なので、IN が +1 V の間、R1 には IN から N へいつも {I(R1)} が流れます。− の入力には入れないので、ほとんどがそのまま C1 に流れ込みます。"
+  step 14.45m "一定の電流が流れ込むと、C1 の両端の電圧は一定の速さで変わります。N の側は 0 V から動かないので、反対側の OUT がまっすぐ下がり、{V(OUT)} まで来ました。"
+  step 14.75m "IN が −1 V になると、R1 の電流は N から IN への向きに変わります。C1 の電流も逆向きの {I(C1)} になり、OUT は下がるのをやめて、まっすぐ上がります。ここは途中の {V(OUT)} です。"
+  step 14.95m "OUT は {V(OUT)} まで上がりました。この後 IN がまた +1 V になり、同じことを繰り返します。IN の高さが、OUT では傾きになっています。"
+  calc I = 1V / R1 A "IN が ±1 V の時に R1 を流れる電流です。N が 0 V なので、IN だけで決まります。"
+  calc slope = I / C1 V/s "OUT が 1 秒間に変わる電圧です。I = C × ΔV ÷ Δt を並べ替えた式です。"
+  calc slope * 0.5ms V "1 kHz の半周期の 0.5 ms で、OUT が動く幅です。"
+  calc V(OUT)@14.05m - V(OUT)@14.45m V "図の計算で、0.4 ms の間に下がった幅です。上の式で 0.5 ms を 0.4 ms にした値とほぼ合います。"
+  calc R2 * C1 s "R2 が C1 の余分な電気を抜く時定数です。始まりの高い所から真ん中に落ち着くまで、この 5 倍ほどかかります。"
+
 @style
   lang ja
 
@@ -31,3 +45,14 @@ OP1  OUT GND  N   ±5V
   note "N always stays at about 0 V, so IN sets a constant current through R1. It fills C1, and OUT goes straight down or straight up: a square wave becomes a triangle."
   note "Its slope is IN / (R1 × C1). At 1 V that is about 4.5 V for each millisecond, or about 2.3 V in 0.5 ms."
   note "At first OUT sits at its upper end, as IN had been at −1 V all the time before. However small a voltage, added up for long enough it ends there. R2 lets C1 go a little all the time, which brings OUT back to the middle. With 10 MΩ it takes very long."
+  step "IN has long been at −1 V, so C1 is full and OUT sits at its upper end, {V(OUT)}. It cannot go any higher. N is at {V(N)}, so there is no virtual short here."
+  step "IN is at +1 V, and the {I(R1)} that come in through R1 begin to empty C1: OUT goes down. While OUT is high, the {I(R2)} in R2 help, so it falls faster. While IN is at −1 V, R2 works against the rise. So OUT comes nearer to the middle with every round."
+  step "Now it has settled. N is at about 0 V, so as long as IN is at +1 V a steady {I(R1)} flow through R1 from IN to N. The − input takes none, and nearly all of it goes into C1."
+  step "A constant current changes the voltage across C1 at a constant rate. Its end on N stays at 0 V, so the other end, OUT, goes straight down. It has come to {V(OUT)}."
+  step "IN is at −1 V, and the current in R1 now flows from N to IN. That in C1 has turned round too, at {I(C1)}, and OUT goes straight up instead of down. Here it is on its way, at {V(OUT)}."
+  step "OUT has risen to {V(OUT)}. Next IN goes back to +1 V and all of this repeats. The height of IN has become the slope of OUT."
+  calc "The current in R1 with IN at ±1 V. As N is at 0 V, only IN decides it."
+  calc "How many volts OUT changes in a second: I = C × ΔV / Δt turned round."
+  calc "How far OUT moves in 0.5 ms, half a period at 1 kHz."
+  calc "How far it fell in 0.4 ms in the circuit here. It is close to the sum above with 0.4 ms in place of 0.5 ms."
+  calc "The time constant with which R2 takes what is too much out of C1. From the high start to the middle takes about five of these."

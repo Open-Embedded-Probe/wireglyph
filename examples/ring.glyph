@@ -20,6 +20,18 @@ C3   F  GND 1n
   note "1 周にかかる時間で、速さが決まります。ここでは抵抗とコンデンサーで遅らせているので、約 240 kHz です。C1、C2、C3 を小さくすると速くなります。"
   note "IC の中では、NOT そのものの遅れだけで回します。電源の電圧や温度で遅れが変わるので、速さを測れば、その IC の出来や温度が分かります。マイコンの中の発振にも使われます。"
 
+@learn
+  need high-low gate rc-time frequency oscillation
+  step 0.4u "動き始めです。どの電圧も電源の真ん中あたりにあり、B は {V(B)}、F は {V(F)} です。わずかな差が、NOT を通るたびに大きくなるので、真ん中にとどまることはできません。"
+  step 10u "揺れが育った後です。F が電源の半分（1.65 V）より低いので、NOT1 は A を High にしています。電流が R1 を通って C1 に流れ込み、B が上がり始めました。B はまだ {V(B)} と低いので、D は High のままです。"
+  step 10.9u "B が 1.65 V を超えて {V(B)} になりました。NOT2 は D を Low にします。C2 の電気が R2 を通って D へ抜け、E が下がり始めました。E はまだ {V(E)} で、NOT3 はまだ動きません。"
+  step 11.6u "E が 1.65 V より低い {V(E)} になりました。NOT3 は G を High にし、R3 を通した電流が C3 を充電します。F が上がり始め、今は {V(F)} です。"
+  step 12.4u "F が 1.65 V を超えて {V(F)} になりました。NOT1 は A を Low に変えます。はじめに低かった F が、輪を 1 周して高くなって戻ってきたので、今度はすべてが逆の向きで、もう 1 周します。"
+  step 14.5u "2 周目が終わり、F がまた低くなって、A は High に戻りました。輪を 2 周すると、波の 1 周期になります。"
+  calc d = 0.7 * R1 * C1 s "NOT 1 つ分の遅れの目安です。R1 を通して C1 の電圧が、目標までの半分を進む時間が、約 0.7 × R × C です。"
+  calc cycle = 2 * 3 * d s "1 周期の時間です。3 つの遅れを順に通る輪を、上がりで 1 周、下がりで 1 周します。"
+  calc 1 / cycle Hz "周波数です。C1、C2、C3 を同じ割合で小さくすると、遅れが減って、その分だけ速くなります。"
+
 @style
   lang ja
 
@@ -28,3 +40,12 @@ C3   F  GND 1n
   note "With an odd number of NOTs in a ring, once round always comes out as the opposite. No voltage agrees with itself, so it can never come to rest and goes on between High and Low. With an even number it would settle."
   note "How long once round takes sets how fast it goes. Here resistors and capacitors slow it down to about 240 kHz. Make C1, C2 and C3 smaller and it is faster."
   note "Inside an IC the delay of the NOTs alone is enough. It changes with the supply and the temperature, so its speed tells how well the IC turned out, or how warm it is. Some of the clocks inside MCUs are made this way."
+  step "Just after the start. All the voltages are near the middle of the supply: B at {V(B)}, F at {V(F)}. Every NOT makes a small difference larger, so they cannot stay in the middle."
+  step "The swing has grown. F is below half of the supply (1.65 V), so NOT1 holds A High. A current flows through R1 into C1, and B has begun to rise. At {V(B)} it is still low, so D is still High."
+  step "B has passed 1.65 V and is at {V(B)}. NOT2 makes D Low, C2 empties through R2 into D, and E has begun to fall. It is still at {V(E)}, so NOT3 does not move yet."
+  step "E is below 1.65 V now, at {V(E)}. NOT3 makes G High, and the current through R3 charges C3. F has begun to rise and is at {V(F)}."
+  step "F has passed 1.65 V and is at {V(F)}. NOT1 turns A Low. F was low at the beginning and has come back high after once round the ring, so now everything goes round once more the other way."
+  step "The second time round is over: F is low again and A is back at High. Twice round the ring makes one period of the wave."
+  calc "About how much one NOT delays. The voltage of C1 gets half of the way to its goal through R1 in about 0.7 × R × C."
+  calc "The time of one period. The ring has three such delays in a row, and is passed once for going up and once for going down."
+  calc "The frequency. With C1, C2 and C3 made smaller by the same share, the delays shrink and it is faster by as much."

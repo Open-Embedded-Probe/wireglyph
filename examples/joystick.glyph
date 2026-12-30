@@ -35,6 +35,21 @@ pin U1.AIN1  Y    analog
   note "約 1.2 ms 待ってから、レジスター 0 を読みます。値 × 4.096 ÷ 32768 が電圧です。0x3390 は 13200 なので、1.65 V です。"
   note "測る範囲を ±4.096 V にしても、電源より高い電圧は入れられません。3.3 V で動かすなら、入力は 3.3 V までです。遅く測るほど、ばらつきは小さくなります。"
 
+@learn
+  need divider adc binary pull-up i2c
+  step 20u "VR1 も VR2 も、3.3 V を接点の位置で分ける分圧です。左右の軸は真ん中なので X は {V(X)}、上下の軸は上に倒れているので Y は {V(Y)} です。U1 の入力は電流をほとんど取らず、この電圧をそのまま受け取ります。"
+  step 160u "MCU が SCL と SDA で、レジスター 1 への命令を送り終えました。U1 は、入り口を AIN0 につないで、X の {V(X)} を測り始めます。1 回測るのに約 1.2 ms かかるので、MCU はその間、別の仕事ができます。"
+  step 1.4m "測り終わった数は、U1 の中のレジスター 0 に置かれます。16 ビットのうち、いちばん上の桁は正か負かを表すので、4.096 V が 32768 に当たります。X の {V(X)} は、その約 4 割の 13200 です。"
+  step 1.8m "MCU が「レジスター 0 を読む」と伝えてから、2 バイトを受け取りました。1 バイトに入るのは 8 ビットまでなので、上の 0x33 と下の 0x90 に分けて届きます。プログラムで 0x33 × 256 + 0x90 と組み立てます。"
+  step 3m "今度は AIN1 を測るように頼みました。U1 の中の変換器は 1 つだけなので、入り口を Y の {V(Y)} に切り替えて測り直します。X と Y を続けて読む時は、毎回この待ち時間が要ります。"
+  step 4.3m "Y の分も読み終えました。{V(Y)} なので、数は約 21100 です。プログラムは、手を離した時の値を覚えておき、そこからの差を傾きとして使います。"
+  step 4.3m VR2=20% "上下の軸を反対に倒すと、接点が GND の側へ動いて、Y は {V(Y)} に下がります。真ん中より低い値なので、逆の向きだと分かります。"
+  calc Vx = VDD * VR1 V "X の電圧です。VR1 は、接点より GND 側にある抵抗の割合です。"
+  calc Vx / 4.096V * 2^15 "X を測った時に返る数です。測る範囲の上限は、正確には 4.096 V です。"
+  calc 4.096V / 2^15 V "数の 1 が表す電圧です。12 ビットで 3.3 V を分ける時の約 0.8 mV より、細かく分かります。"
+  calc 1 / 860Hz s "1 回測るのにかかる時間です。この時間より長く待ってから読みます。"
+  calc 4 * 9 / 400kHz s "測るように頼む 4 バイトを送る時間です。1 バイトは、返事の 1 ビットを入れて 9 ビットです。待ち時間に比べると、わずかです。"
+
 @style
   lang ja
 
@@ -51,3 +66,15 @@ pin U1.AIN1  Y    analog
   note "First the MCU sends two bytes to register 1, to have it measure. 0xC3 means AIN0, once, in the range of ±4.096 V. The 0xE3 after it means at a rate of 860 a second. For AIN1 it is 0xD3."
   note "About 1.2 ms later it reads register 0. The voltage is the number × 4.096 ÷ 32768, so 0x3390, which is 13200, is 1.65 V."
   note "Though the range goes up to 4.096 V, no input may be over the supply: that is 3.3 V here. The slower it measures, the less its numbers scatter."
+  step "VR1 and VR2 each divide the 3.3 V where their contact stands. The left-right axis is in the middle, so X is at {V(X)}; the up-down axis is tilted up, so Y is at {V(Y)}. The inputs of U1 take hardly any current and get these voltages as they are."
+  step "The MCU has sent its order for register 1 over SCL and SDA. U1 joins its converter to AIN0 and begins to measure the {V(X)} of X. That takes about 1.2 ms, in which the MCU can do something else."
+  step "The finished number is put in register 0 of U1. Of the 16 bits the top one tells plus from minus, so 4.096 V would be 32768. The {V(X)} of X are about 40 % of that: 13200."
+  step "The MCU has said “read register 0” and received two bytes. A byte holds no more than 8 bits, so the number comes as an upper 0x33 and a lower 0x90. The program puts them together: 0x33 × 256 + 0x90."
+  step "Now it has been asked to measure AIN1. There is only one converter in U1, so it goes over to Y, at {V(Y)}, and measures anew. Reading X and Y in turn takes this wait each time."
+  step "Y has been read as well. At {V(Y)} the number is about 21100. The program keeps the values from when the stick is let go, and takes the difference from them as the tilt."
+  step "With the up-down axis tilted the other way, the contact moves towards GND and Y drops to {V(Y)}. That is less than in the middle, which tells the opposite direction."
+  calc "The voltage of X. VR1 is the share of the resistor between the contact and GND."
+  calc "The number that comes back for X. The top of the range is exactly 4.096 V."
+  calc "The voltage that a 1 in the number stands for. That is finer than the 0.8 mV or so of 3.3 V in 12 bits."
+  calc "The time for one measurement. Wait longer than this before reading."
+  calc "The time to send the 4 bytes that ask for a measurement. With the answer bit a byte is 9 bits. It is little next to the wait."

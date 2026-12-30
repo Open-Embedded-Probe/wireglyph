@@ -15,6 +15,18 @@ Q3  VCE B3  GND 100
   note "平らな所では、電流はベースで決まります。増幅や、決まった電流を流すのに使います。左端の急な所では、コレクターの電圧がほとんど残りません。スイッチとしてオンにしている時は、この状態です。"
   note "実物では、平らな所も右へ少し上がります。ベースの電流に対する倍率も、同じ型番の中で 2 倍以上違います。"
 
+@learn
+  need bjt constant-current saturation load-line power
+  step "I1 が Q1 のベースへ 10 µA を押し込みます。ベースとエミッターの間は {V(B1)} になり、コレクターには、その 100 倍の {I(Q1)} が流れます。20 µA の Q2 では {I(Q2)}、30 µA の Q3 では {I(Q3)} です。"
+  step V1=2 "V1 を 2 V に下げても、Q1 は {I(Q1)}、Q3 は {I(Q3)} です。抵抗なら、電圧を下げれば電流も減りますが、ここではベースの電流だけが電流を決めています。平らな線は、このことを表します。"
+  step V1=0.1 "V1 を 0.1 V まで下げると、Q1 は {I(Q1)}、Q3 は {I(Q3)} に減ります。コレクターの電圧が低すぎて、ベースの電流の 100 倍を集めきれないからです。グラフの左端の、急な所に当たります。"
+  step V1=0.1 "スイッチとして使う時は、わざとこの急な所に置きます。0.1 V で {I(Q3)} なら、Q3 が熱にする電力は {P(Q3)} です。必要な電流に対してベースの電流を多めに流しておくと、この状態になります。"
+  step V1=5 "同じトランジスターを平らな所で使うと、電流と一緒に大きな電圧も受け持ちます。5 V で {I(Q3)} なら、熱は {P(Q3)} です。増幅の回路は、この熱と引きかえに、ベースで電流を細かく加減できます。"
+  calc I = I3 * Q3 A "平らな所での Q3 の電流です。ベースの電流に hFE をかけます。"
+  calc V1 * I W "Q3 が熱にする電力です。コレクターの電圧と電流をかけます。小さなトランジスターは、数百 mW までです。"
+  calc 5V - 1kΩ * I V "もし 5 V の電源と Q3 の間に 1 kΩ の抵抗を入れたら、コレクターに残る電圧です。0.3 V より高いので、平らな所にいます。"
+  calc 5V / 1kΩ / Q3 A "同じ 1 kΩ で、コレクターをほぼ 0 V まで下げるのに要るベースの電流です。これより多く流すと、急な所に入って、スイッチがオンになります。"
+
 @style
   lang ja
 
@@ -24,3 +36,12 @@ Q3  VCE B3  GND 100
   note "The currents into the bases are set to 10, 20 and 30 µA, and the voltage at the collectors goes from 0 V to 5 V. Above some 0.3 V the current stops at 100 times that of the base, and more voltage makes hardly any difference."
   note "Where it is flat the base decides the current. That is used to amplify and to set a current. On the steep part at the left hardly any voltage is left at the collector: this is where a transistor used as a switch is while it is on."
   note "In a real one the flat part climbs a little to the right, and how many times the current of the base it carries differs by more than twice among parts of the same type."
+  step "I1 pushes 10 µA into the base of Q1. From base to emitter there are {V(B1)}, and in the collector flows 100 times as much, {I(Q1)}. With 20 µA Q2 carries {I(Q2)}, and with 30 µA Q3 carries {I(Q3)}."
+  step "With V1 down at 2 V, Q1 still carries {I(Q1)} and Q3 {I(Q3)}. In a resistor less voltage means less current, but here only the current of the base decides. This is what the flat lines say."
+  step "With V1 down at 0.1 V, Q1 carries only {I(Q1)} and Q3 {I(Q3)}. The voltage at the collector is too low to gather 100 times the current of the base. This is the steep part at the left of the graph."
+  step "Used as a switch, a transistor is put on this steep part on purpose. With {I(Q3)} at 0.1 V, Q3 turns {P(Q3)} into heat. It gets there when its base is given more current than the load calls for."
+  step "On the flat part the same transistor has a large voltage across it together with its current. {I(Q3)} at 5 V make {P(Q3)} of heat. An amplifier pays this price to have a current that the base can set finely."
+  calc "The current of Q3 on the flat part: that of the base times hFE."
+  calc "The power Q3 turns into heat: the voltage at the collector times the current. A small transistor can take a few hundred mW."
+  calc "If 1 kΩ stood between a supply of 5 V and Q3, this would be left at the collector. It is more than 0.3 V, so Q3 is on the flat part."
+  calc "The current of the base it takes to bring the collector down to almost 0 V with that 1 kΩ. With more than this it goes onto the steep part, and the switch is on."

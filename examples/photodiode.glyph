@@ -17,6 +17,19 @@ pin MCU.ADC  OUT  analog 12bit
   note "R1 を大きくすると弱い光まで読めますが、OUT が 3.3 V に届くと、それより明るい所は区別できません。"
   note "C1 は、フォトダイオードの容量のせいで OUT が揺れるのを防ぎます。明るさが変わらない間は、何もしていません。"
 
+@learn
+  need current ohm photo opamp virtual-short feedback adc
+  step "PD1 に 100 lx の光が当たり、FB から GND へ {I(PD1)} の電流が流れます。光で生まれた電流なので、PD1 の両端に電圧がほとんどなくても流れます。"
+  step "OP1 の入力には電流がほとんど流れません。だから、PD1 へ行く電流は、すべて OUT から R1 を通って FB に来るしかありません。R1 の電流も {I(R1)} で、同じです。"
+  step "OP1 は、FB が + の入力（GND）と同じ電圧になるまで OUT を上げます。FB がほぼ 0 V なので、OUT は R1 の両端の電圧と同じ {V(OUT)} です。小さな電流が、マイコンで読める電圧になりました。"
+  step PD1=10lx "光を 10 分の 1 にすると、電流は {I(PD1)}、OUT も 10 分の 1 の {V(OUT)} になります。OP1 が FB をいつも 0 V 近くに保つので、PD1 にかかる電圧は変わらず、電流は光だけで決まります。"
+  step PD1=10lx R1=10M "暗い所を細かく読むには、R1 を大きくします。同じ {I(R1)} でも、10 MΩ なら OUT は {V(OUT)} になります。"
+  step PD1=400lx "明るすぎると、OUT は電源の {V(OUT)} まで上がって、それ以上は上がれません。R1 には {I(R1)} しか流せず、PD1 の電流に足りないので、FB は 0 V に保てなくなって {V(FB)} です。こうなると、読んだ値は明るさを表しません。"
+  calc PD1.amps * R1 V "OUT の電圧です。PD1 が今の明るさで流す電流に、R1 をかけます。"
+  calc 3.3V / R1 / 1uA * 100lx lx "OUT が電源の 3.3 V に届く明るさです。PD1 の電流は、100 lx で 1 µA を元に比例させます。"
+  calc 3.3V / 2^12 / R1 A "12 bit の AD 変換の 1 段が、PD1 の電流でいくらにあたるかです。R1 が大きいほど、細かく読めます。"
+  calc 1 / (2 * pi * R1 * C1) Hz "C1 で決まる速さの限りです。これより速く変わる光には、OUT がついていけません。R1 を大きくすると、その分遅くなります。"
+
 @style
   lang ja
 
@@ -26,3 +39,13 @@ pin MCU.ADC  OUT  analog 12bit
   note "OP1 moves OUT until FB is at 0 V, the same as GND. All of the current of PD1 has to come through R1, so OUT is at that current × R1: 1 µA × 1 MΩ is 1 V."
   note "A larger R1 reads weaker light, but once OUT is at 3.3 V, anything brighter looks the same."
   note "C1 keeps OUT from swinging because of the capacitance of the photodiode. While the light does not change, it does nothing."
+  step "A light of 100 lx falls on PD1, and {I(PD1)} flow in it from FB to GND. The light itself makes this current, so it flows even with hardly any voltage across PD1."
+  step "Next to no current goes into the inputs of OP1. All that PD1 takes can only come to FB from OUT, through R1. So R1 carries the same {I(R1)}."
+  step "OP1 raises OUT until FB is at the voltage of its + input, which is GND. With FB at almost 0 V, OUT is at what stands across R1: {V(OUT)}. The tiny current has become a voltage an MCU can read."
+  step "A tenth of the light gives {I(PD1)}, and OUT is at a tenth too, {V(OUT)}. OP1 always keeps FB close to 0 V. The voltage across PD1 does not change, so the light alone sets the current."
+  step "To read a dark place finely, take a larger R1. With 10 MΩ the same {I(R1)} put OUT at {V(OUT)}."
+  step "Where it is too bright, OUT reaches the supply, {V(OUT)}, and cannot rise further. R1 can bring no more than {I(R1)}, which is less than PD1 would take, so FB is no longer held at 0 V but goes to {V(FB)}. What is read then tells nothing about the light."
+  calc "The voltage at OUT: the current PD1 has in this light, times R1."
+  calc "The light at which OUT reaches the supply of 3.3 V. The current of PD1 goes in proportion, from 1 µA at 100 lx."
+  calc "How much current of PD1 one step of a 12-bit converter stands for. The larger R1, the finer it reads."
+  calc "The limit in speed that C1 sets. OUT cannot follow light that changes faster than this. A larger R1 makes it slower in proportion."

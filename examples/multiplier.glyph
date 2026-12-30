@@ -27,6 +27,20 @@ R1   OUT GND  100k   "使う側"
   note "段を増やせば、何千 V でも作れます。どのダイオードとコンデンサーにも、揺れの幅の 10 V ほどしかかからないので、高い電圧に耐える部品が要りません。"
   note "ダイオードを通るたびに 0.6 V ほど失い、段を重ねるほど、取り出せる電流は減ります。V1 の周波数を上げると、1 秒に運ぶ回数が増えて、少しましになります。"
 
+@learn
+  need sine capacitor diode charge rectifier
+  step 0.25m "最初の山です。IN が上がると、C1 が A を押し上げ、D2 を通って C2 に {I(D2)} が流れ込みます。C1 はまだ空なので、B は {V(B)} にしかなりません。"
+  step 0.75m "次の谷です。C1 が A を引き下げ、GND より低い {V(A)} になると D1 が通ります。{I(D1)} が C1 に流れ込み、C1 は A の側が高い向きにたまっていきます。これを繰り返して、B は IN の頂点の 5 V を超えていきます。"
+  step 37.75m "落ち着いた後の谷の底です。C1 には {V(A,IN)} がたまっています。A と一緒に C も下がって {V(C)} になり、B の {V(B)} より低くなるので、D3 が通ります。C2 の電気が C3 へ移り、C3 には {V(C,A)} がたまります。"
+  step 38.25m "山の頂上です。A は {V(A)} に上がり、D2 が C2 を補います。C は A に C3 の電圧を足した {V(C)} まで上がるので、D4 が通って C4 を補います。山と谷のたびに、電気が 1 段ずつ上へ運ばれます。"
+  step 38.25m "OUT は、GND の上に C2 の {V(B)} と C4 の {V(OUT,B)} を積み重ねた {V(OUT)} です。どのコンデンサーにも、9 V 足らずしかかかっていません。"
+  step 38.25m R1=10k "R1 を 10 kΩ にして電流を増やすと、OUT は {V(OUT)} に下がります。上の段へは下の段を通して運ぶので、1 回に運ぶ量が増えると、どの段の電圧も減ってしまいます。"
+  calc Vs = 2 * V1 - 2 * 0.65V V "1 段分の電圧です。揺れの幅の 10 V から、ダイオード 2 本分を引きます。"
+  calc 2 * Vs V "2 段を積んだ OUT の目安です。"
+  calc I = V(OUT)@38.25m / R1 A "R1 に流れる電流です。この電流が、次の式の電圧の下がり方を決めます。"
+  calc 7 * I / (V1.hz * C1) V "電流を取り出すことで OUT が下がる量の目安です。1 回に運ぶ電気で減る電圧 I ÷ (f × C) が、2 段では合わせて約 7 倍になります。段を増やすと、この倍率は急に大きくなります。"
+  calc 100V / Vs "100 V を作りたい時に必要な段の数です。割り切れなければ切り上げます。"
+
 @style
   lang ja
 
@@ -37,3 +51,14 @@ R1   OUT GND  100k   "使う側"
   note "It is two voltage doublers, one on top of the other. The first makes about 8.7 V at B, the second puts 8.7 V more on that."
   note "With more stages it gets to thousands of volts. No diode or capacitor has more than about 10 V across it, the whole of the swing, so none has to stand a high voltage."
   note "Each diode takes some 0.6 V, and the more stages, the less current can be had. A higher frequency of V1 carries more often in a second, and that helps a little."
+  step "The first hill. As IN rises, C1 pushes A up, and {I(D2)} flow through D2 into C2. C1 is still empty, so B gets no further than {V(B)}."
+  step "The next valley. C1 pulls A down, and once it is below GND, at {V(A)}, D1 conducts. {I(D1)} flow into C1, and its side of A becomes the higher one. Round after round, B goes past the 5 V at the top of IN."
+  step "Once settled, at the bottom of a valley. C1 holds {V(A,IN)}. C goes down together with A, to {V(C)}, which is below the {V(B)} of B, so D3 conducts. Charge moves from C2 to C3, which holds {V(C,A)}."
+  step "The top of a hill. A is up at {V(A)}, and D2 tops up C2. C is higher than A by the voltage of C3, at {V(C)}, so D4 conducts and tops up C4. With each hill and valley, charge is carried up one stage."
+  step "OUT stands on C2, with {V(B)}, and C4, with {V(OUT,B)}, one on top of the other above GND: {V(OUT)}. No capacitor has even 9 V across it."
+  step "With 10 kΩ for R1 more current is taken, and OUT falls to {V(OUT)}. What goes to the upper stage has to pass through the lower one, so the more is carried each time, the more every stage loses."
+  calc "The voltage of one stage: the swing of 10 V less two diodes."
+  calc "Roughly OUT, with two stages on top of each other."
+  calc "The current through R1. It sets the loss of voltage in the next sum."
+  calc "Roughly how far OUT falls because current is taken. What each round costs, I ÷ (f × C), counts about 7 times with two stages. With more stages this number grows fast."
+  calc "How many stages it takes to make 100 V. Round it up."

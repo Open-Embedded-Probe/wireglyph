@@ -24,6 +24,20 @@ pin MCU.ADC ADC analog
   note "M1 のゲートを 4.2 V まで上げないと切れないのに、マイコンは 3.3 V までしか出せません。そこで Q1 を間に入れ、R1 でゲートを電池の電圧まで引き上げます。"
   note "C1 は、AD 変換が一瞬に取り込む電気を受け持ちます。その代わり、EN を High にしてから値が落ち着くまで、R3 と R4 を並べた 50 kΩ × C1 の 5 倍、ここでは約 25 ms 待ってから読みます。"
 
+@learn
+  need divider mosfet pmos bjt pull-up rc-time adc
+  step 20m "測らない間は EN が 0 V で、Q1 はオフです。M1 のゲート G には電流の行き先がないので、R1 を通して電池と同じ {V(G)} になります。M1 はゲートとソースの差がないのでオフで、R3 と R4 に電流は流れません。"
+  step 50.1m "EN が High になると、R2 を通して Q1 のベースに電流が入り、Q1 がオンになって、G を {V(G)} まで引き下げます。ゲートがソース（電池）より約 4.2 V 低くなり、M1 がオンになって、TOP は {V(TOP)} になります。"
+  step 52m "TOP の電圧が R3 と R4 で分かれます。でも ADC につながる C1 は空だったので、R3 の {I(R3)} の多くは、まず C1 をためるのに使われます。ADC はまだ {V(ADC)} です。ここで読むと、電池が空に近いと間違えます。"
+  step 60m "C1 がたまるにつれて ADC が上がり、R3 の両端の電圧が減るので、C1 へ入る電流も {I(C1)} まで減りました。ADC は {V(ADC)} です。近づくほど、上がり方はゆっくりになります。"
+  step 140m "C1 への電流は止まり、R3 と R4 には同じ {I(R3)} が流れています。ADC は電池の電圧のちょうど半分、{V(ADC)} です。ここで読んで 2 倍すれば、電池の電圧が分かります。"
+  step 160m "読み終わって EN を Low にすると、Q1 がオフになり、R1 が G を {V(G)} まで戻して、M1 がオフになります。電池からの電流は止まり、C1 に残った電気は R4 を通って GND へ抜けていきます。ADC は {V(ADC)} まで下がりました。"
+  calc VBAT * R4 / (R3 + R4) V "落ち着いた後の ADC の電圧です。3.3 V より低いので、マイコンに入れても安全です。"
+  calc τ = par(R3, R4) * C1 s "ADC が上がる時の時定数です。C1 から見ると、R3 と R4 は並列に並んでいます。"
+  calc 5 * τ s "EN を High にしてから読むまでに待つ時間です。時定数の 5 倍で、目標の 99 % を超えます。"
+  calc R4 * C1 s "切った後に ADC が下がる時定数です。M1 がオフなので R3 の側には流れず、R4 だけで抜くため、上がる時より長くかかります。"
+  calc VBAT / (R3 + R4) * 24 * 365 * 1000 "もし 1 年中つないだままにすると、R3 と R4 だけで使う電池の量（mAh）です。1000 は、A を mA に直す分です。測る時だけつなげば、ほぼ 0 になります。"
+
 @style
   lang ja
 
@@ -32,3 +46,14 @@ pin MCU.ADC ADC analog
   note "A battery goes up to 4.2 V, which an MCU at 3.3 V cannot read directly, so R3 and R4 halve it. Left connected they would drain the battery all the time. M1 lets the current through only while it is read."
   note "The gate of M1 has to go up to 4.2 V to turn it off, but the MCU gives no more than 3.3 V. So Q1 stands in between, and R1 pulls the gate up to the voltage of the battery."
   note "C1 supplies what an A/D converter takes in at one moment. In return, after EN goes High the value takes time to settle: wait 5 times C1 × 50 kΩ, which is R3 and R4 side by side, here about 25 ms."
+  step "While nothing is measured EN is at 0 V and Q1 is off. Current has nowhere to go from the gate G of M1, so R1 brings it to the voltage of the battery, {V(G)}. With no difference between gate and source M1 is off, and nothing flows in R3 and R4."
+  step "EN goes High. A current goes through R2 into the base of Q1, Q1 turns on and pulls G down to {V(G)}. The gate is now some 4.2 V below the source, which is the battery. M1 turns on and TOP is at {V(TOP)}."
+  step "R3 and R4 divide the voltage of TOP. But C1 at ADC was empty, so most of the {I(R3)} in R3 first go into charging it. ADC is only at {V(ADC)} yet. Read now, the battery would seem to be nearly flat."
+  step "As C1 fills ADC rises, and with less voltage across R3 the current into C1 has fallen to {I(C1)}. ADC is at {V(ADC)}. The closer it gets, the slower it goes."
+  step "No more current goes into C1, and R3 and R4 carry the same {I(R3)}. ADC is at just half the voltage of the battery, {V(ADC)}. Read it here, take it twice, and that is the voltage of the battery."
+  step "Once it is read, EN goes Low. Q1 turns off, R1 brings G back to {V(G)} and M1 turns off. The battery gives no more current, and what is left in C1 drains through R4 to GND. ADC is down to {V(ADC)}."
+  calc "Where ADC settles. It is under 3.3 V, so it is safe for the MCU."
+  calc "The time constant ADC rises with. Seen from C1, R3 and R4 stand side by side."
+  calc "How long to wait between EN going High and reading. After 5 time constants it is over 99 % of the way."
+  calc "The time constant ADC falls with after that. M1 is off, so nothing can go the way of R3 and R4 has to drain C1 alone. It takes longer than on the way up."
+  calc "What R3 and R4 alone would take from the battery in a year if they were always connected, in mAh. The 1000 makes mA of A. Connected only while it is read, it comes to almost nothing."

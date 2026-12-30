@@ -14,13 +14,13 @@ import { writtenIn } from "../src/written.ts";
 
 test("how an example is written is shown in the language it is read in, and says the same", () => {
   for (const f of readdirSync("examples").filter((f) => f.endsWith(".glyph"))) for (const lang of ["ja", "en"] as const) {
-    const source = readFileSync(`examples/${f}`, "utf8"), { circuit, rest } = writtenIn(source, lang), a = parse(`${circuit}\n\n${rest}\n`), b = parse(source, lang);
-    assert.ok(!/^\s*@/m.test(circuit) && !/@text/.test(rest), f);
-    if (lang === "en") assert.doesNotMatch(circuit + rest, /[\u3040-\u30ff]/, f);
-    const said = (d: typeof a) => [d.diagnostics.length, d.title, d.lang, d.elements.map((e) => ({ ...e, line: 0 })), d.pins.map((p) => ({ ...p, line: 0 })), [...d.power], d.drives.map((p) => [p.target, p.on]), d.show.notes, d.show.zooms.map((z) => z.name), d.show.measures.map((m) => m.caption), d.style.symbols];
+    const source = readFileSync(`examples/${f}`, "utf8"), { circuit, rest, learn } = writtenIn(source, lang), a = parse(`${circuit}\n\n${rest}\n\n${learn}\n`), b = parse(source, lang);
+    assert.ok(!/^\s*@/m.test(circuit) && !/@text|@learn/.test(rest), f);
+    if (lang === "en") assert.doesNotMatch(circuit + rest + learn, /[\u3040-\u30ff]/, f);
+    const said = (d: typeof a) => [d.diagnostics.length, d.title, d.lang, d.elements.map((e) => ({ ...e, line: 0 })), d.pins.map((p) => ({ ...p, line: 0 })), [...d.power], d.drives.map((p) => [p.target, p.on]), d.show.notes, d.show.zooms.map((z) => z.name), d.show.measures.map((m) => m.caption), d.learn.needs.map((n) => ({ ...n, line: 0 })), d.learn.steps.map((s) => ({ ...s, line: 0 })), d.learn.calcs.map((c) => ({ ...c, line: 0 })), d.style.symbols];
     assert.deepEqual(said(a), said(b), `${f} ${lang}`);
   }
-  assert.deepEqual(writtenIn("R1 A B 1k # one\n", "fr"), { circuit: "R1 A B 1k # one", rest: "" });
+  assert.deepEqual(writtenIn("R1 A B 1k # one\n", "fr"), { circuit: "R1 A B 1k # one", rest: "", learn: "" });
 });
 
 test("a page shows how it is written only where that is asked for", () => {

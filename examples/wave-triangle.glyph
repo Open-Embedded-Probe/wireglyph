@@ -21,6 +21,19 @@ OP2  TRI GND  N    ±5V
   note "周波数は R2 ÷ (4 × R1 × R3 × C1) で、ここでは約 5 kHz です。R3 か C1 で、大きさを変えずに速さだけを変えられます。R1 を変えると、大きさも速さも変わります。"
   note "三角波は、PWM を作る時や、部品の特性を調べる時の、まっすぐ動く電圧として使います。"
 
+@learn
+  need opamp virtual-short charge divider comparator hysteresis
+  step 345u "SQ が {V(SQ)} になった直後です。OP2 は、N が 0 V からずれないように TRI を動かします。N は 0 V なので、R3 にはいつも SQ の電圧がかかり、{I(R3)} が SQ から N へ流れます。OP2 の入力には流れ込めないので、この電流はすべて C1 を充電します。"
+  step 390u "電流がいつも同じなので、C1 の電圧は同じ速さで変わり、TRI はまっすぐ下がって {V(TRI)} です。P は、SQ と TRI の間を R2 と R1 で分けた電圧です。まだ {V(P)} と 0 V より高いので、OP1 は SQ を上の端に保っています。"
+  step 430u "TRI が {V(TRI)} まで下がり、P は {V(P)} と、ほぼ 0 V になりました。TRI がもう少し下がると、P が 0 V より低くなります。"
+  step 445u "P が 0 V を下回り、OP1 は SQ を {V(SQ)} へ振り切りました。SQ が下がると P もさらに {V(P)} まで下がるので、迷わず切り替わります。R3 の電流の向きが逆になり、TRI は上がり始めました。"
+  step 500u "今度は、電流が C1 から N、R3、SQ の順に流れます。大きさは同じ {I(R3)} なので、TRI は同じ速さでまっすぐ上がり、{V(TRI)} です。P はまだ 0 V より低い {V(P)} です。"
+  step 535u "TRI が上の端まで来て P が 0 V を超えたので、SQ は {V(SQ)} に戻り、TRI はまた下がり始めました。これで 1 周です。"
+  calc top = 5V * R1 / R2 V "TRI が向きを変える高さです。SQ が ±5 V の時に P がちょうど 0 V になる TRI の電圧です。P から見て、R1 と R2 に同じ電流が流れることから求めます。"
+  calc slope = 5V / R3 / C1 V/s "TRI が動く速さです。電流は 5 V ÷ R3 で、それを C1 で割ると、1 秒に変わる電圧になります。"
+  calc half = 2 * top / slope s "上の端から下の端まで動く時間です。これが SQ の High の長さ、Low の長さになります。"
+  calc 1 / (2 * half) Hz "周波数です。実際には OP1 が端から端へ動くのに少し時間がかかり、TRI がその間だけ行きすぎるので、図の波はこれより少し遅くなります。"
+
 @style
   lang ja
 
@@ -30,3 +43,13 @@ OP2  TRI GND  N    ±5V
   note "OP1 sends SQ to its upper or its lower end by whether P is over 0 V. As R2 leads SQ back to P, SQ does not go over until TRI has reached ±5 V × R1 / R2, about ±2.3 V. Then TRI turns around, and so on forever."
   note "The frequency is R2 / (4 × R1 × R3 × C1), here about 5 kHz. R3 and C1 change how fast it goes and leave its height. R1 changes both."
   note "A triangle is used to make PWM, and wherever a voltage that moves in a straight line is needed to try out a part."
+  step "SQ has just gone to {V(SQ)}. OP2 moves TRI so that N stays at 0 V. So the voltage of SQ always stands across R3, and {I(R3)} flow from SQ to N. They cannot go into the input of OP2, so all of this current charges C1."
+  step "As the current is always the same, the voltage of C1 changes at one speed: TRI goes straight down and is at {V(TRI)}. P is the voltage between SQ and TRI as divided by R2 and R1. At {V(P)} it is still above 0 V, so OP1 holds SQ at its upper end."
+  step "TRI has come down to {V(TRI)}, and P, at {V(P)}, is nearly 0 V. A little lower still, and P will be under 0 V."
+  step "P went below 0 V, and OP1 sent SQ all the way to {V(SQ)}. As SQ goes down it takes P down further, to {V(P)}, so there is no wavering. The current in R3 has turned round, and TRI has begun to rise."
+  step "Now the current flows from C1 through N and R3 to SQ. It is just as large, {I(R3)}, so TRI goes straight up at the same speed and is at {V(TRI)}. P is still below 0 V, at {V(P)}."
+  step "TRI got to its upper end, P went over 0 V, SQ is back at {V(SQ)}, and TRI has begun to fall again. That is one round."
+  calc "How high TRI gets before it turns: the voltage of TRI at which P is just 0 V while SQ is at ±5 V. It follows from the same current flowing in R1 and in R2."
+  calc "How fast TRI moves. The current is 5 V / R3; divided by C1 it gives the change of voltage in a second."
+  calc "The time from the upper end to the lower. SQ is High for this long, and Low for this long."
+  calc "The frequency. In fact OP1 takes a little time from end to end, and TRI goes too far meanwhile, so the wave in the picture is a little slower than this."

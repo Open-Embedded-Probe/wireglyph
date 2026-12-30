@@ -22,6 +22,20 @@ R1    OUT  GND  47
   note "0 V を通る所では、B が一気に 1 V あまり動いて、Q1 から Q2 へ仕事を渡します。そのため OUT には平らな所がほとんど残りません。"
   note "信号が速くなると、オペアンプがこの切り替えに間に合わなくなり、ひずみが戻ってきます。V1 を大きくしすぎると、B が 5 V に届いてしまい、OUT の頭がつぶれます。"
 
+@learn
+  need bjt opamp virtual-short feedback bandwidth
+  step 30u "IN が {V(IN)} に上がりました。OUT がこれより低い間、OP1 は B を上げ続けます。B が {V(B)} になると Q1 がオンになって OUT を押し上げ、OUT は {V(OUT)} に着きます。トランジスターだけなら、まだ平らな所です。"
+  step 250u "IN の頂点です。OUT は IN と同じ {V(OUT)} で、B はそれより {V(B,OUT)} 高い {V(B)} です。ベースとエミッターの間で使う電圧を、OP1 が足しています。"
+  step 250u "R1 の {I(R1)} は、VCC から Q1 を通って来ます。OP1 の出力が出すのは、その約 100 分の 1 の {I(OP1)} だけです。OP1 は電圧を正しく決める役、Q1 と Q2 は電流を出す役です。"
+  step 490u "IN が 0 V の近くまで下がりました（{V(IN)}）。OUT はまだ Q1 が動かしていて {V(OUT)}、B は {V(B)} です。このあと OUT をマイナスにするには、Q2 をオンにしなければなりません。"
+  step 510u "わずか 20 µs の間に、B は {V(B)} まで動きました。OUT が動かない間、+ と − の差が残るので、OP1 が B を急いで下げたのです。OUT は {V(OUT)} で、IN の {V(IN)} とほとんど同じです。"
+  step 750u "IN の底では、Q2 が GND から R1 を通して {I(Q2)} を VEE へ引き出しています。B は OUT より約 0.75 V 低い {V(B)} で、OUT は {V(OUT)} です。"
+  step 250u V1=4 "V1 を 4 V にすると、B は約 4.8 V まで上がる必要があり、電源の 5 V に近づきます。今は B が {V(B)}、OUT が {V(OUT)} です。これより大きくすると B がもう上がれず、OUT の頭が平らになります。"
+  calc I = V1 / R1 A "R1 に流れる電流の頂点です。OUT は IN と同じ電圧になるので、V1 をそのまま使えます。"
+  calc I / (100 + 1) A "OP1 が出す電流です。書いていない hFE は 100 として計算しています。オペアンプが出せるのはふつう 10〜20 mA なので、余裕があります。"
+  calc V1 + 0.75V V "B の頂点です。これが OP1 の出力の届く範囲に入っていなければなりません。"
+  calc (V(B)@490u - V(B)@510u) / 20us V/s "Q1 から Q2 へ渡す間に、B が動く速さです。オペアンプがこれより遅いと、OUT に平らな所が残ります。"
+
 @style
   lang ja
 
@@ -30,3 +44,14 @@ R1    OUT  GND  47
   note "The op-amp moves B so that OUT, which its IN- is on, is at the voltage of IN. The 0.7 V or so that a transistor takes between its base and its emitter is added at B beforehand."
   note "Where the signal passes 0 V, B goes over by more than 1 V at once, to hand the work from Q1 to Q2. So hardly anything of the flat part is left in OUT."
   note "With a faster signal the op-amp is too late for that, and the distortion comes back. With too large a V1, B comes up against 5 V, and OUT is flat at its top."
+  step "IN has gone up to {V(IN)}. As long as OUT is lower than that, OP1 keeps raising B. With B at {V(B)}, Q1 is on and pushes OUT up, which gets to {V(OUT)}. With the transistors alone it would still be flat here."
+  step "The peak of IN. OUT is at {V(OUT)}, the same as IN, and B is {V(B,OUT)} higher, at {V(B)}. OP1 adds the voltage that is taken from base to emitter."
+  step "The {I(R1)} in R1 come from VCC through Q1. The output of OP1 gives only about a hundredth of that, {I(OP1)}. OP1 is there to get the voltage right, Q1 and Q2 to give the current."
+  step "IN has come down close to 0 V ({V(IN)}). OUT is still moved by Q1 and is at {V(OUT)}, with B at {V(B)}. To take OUT below 0 V next, Q2 has to be turned on."
+  step "In only 20 µs B has moved to {V(B)}. While OUT does not move there is a difference left between + and −, so OP1 has brought B down in a hurry. OUT is at {V(OUT)}, almost the same as IN with {V(IN)}."
+  step "At the bottom of IN, Q2 draws {I(Q2)} from GND through R1 to VEE. B is about 0.75 V under OUT, at {V(B)}, and OUT is at {V(OUT)}."
+  step "With 4 V for V1, B has to go up to about 4.8 V, close to the supply of 5 V. Now B is at {V(B)} and OUT at {V(OUT)}. Any larger, and B can go no higher: OUT gets flat at its top."
+  calc "The peak of the current in R1. OUT is at the voltage of IN, so V1 can be used as it is."
+  calc "The current OP1 gives. An hFE that is not written is taken as 100. An op-amp can usually give 10 to 20 mA, so there is plenty in hand."
+  calc "The peak of B. It has to be within the reach of the output of OP1."
+  calc "How fast B moves while Q1 hands over to Q2. With an op-amp slower than this, a flat part is left in OUT."

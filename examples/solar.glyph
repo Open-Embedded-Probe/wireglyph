@@ -10,6 +10,20 @@ R1  P GND 47 "使う側"
   note "電力は電圧 × 電流です。R1 が 5 Ω だと 0.05 W、1 kΩ だと 0.04 W しか取り出せませんが、55 Ω あたりでは約 0.48 W になります。曲がり角のあたりが、いちばん多く取り出せる所です。"
   note "PV1 のつまみで明るさを半分にすると、電流は半分になりますが、つながない時の電圧はほとんど下がりません。いちばんよい R1 は約 2 倍になります。明るさに合わせていつも曲がり角で使うように調べ続けるのが、MPPT と呼ばれる充電器です。"
 
+@learn
+  need solar-cell ohm power load-line
+  step "明るさが 100 % の時、PV1 は約 100 mA を流そうとします。その電流が R1 を通り、電流 × 抵抗で、P の電圧が {V(P)} に決まります。R1 に届く電力は {P(R1)} です。"
+  step R1=5 "R1 を 5 Ω にしても、電流は {I(R1)} のままで、増えません。光の量で決まっているからです。抵抗が小さいので P は {V(P)} にしかならず、電力は {P(R1)} に減ります。"
+  step R1=1k "R1 を 1 kΩ にすると、P は {V(P)} に上がります。太陽電池の中のダイオードが流れ始め、作った電流のほとんどが中で戻ってしまいます。R1 に届くのは {I(R1)} だけで、電力は {P(R1)} です。"
+  step R1=55 "その間の 55 Ω では、P が {V(P)}、電流が {I(R1)} です。電圧も電流も、最大に近い値がそろうので、電力は {P(R1)} になります。ここが最大電力点です。"
+  step R1=55 PV1=50% "雲がかかって、明るさが半分になった時です。電流が約半分の {I(R1)} なので、同じ 55 Ω では P が {V(P)} に下がり、電力は {P(R1)} です。電流も電圧も減るので、約 4 分の 1 になってしまいます。"
+  step R1=110 PV1=50% "R1 を 2 倍の 110 Ω にすると、P が {V(P)} に戻り、電力は {P(R1)} に増えます。明るさが変わると、いちばんよい R1 も変わることが分かります。"
+  calc Vp = 6V * 85% V "最大電力点の電圧の目安です。何もつながない時の電圧の、8 割から 9 割ほどの所にあります。"
+  calc Ip = PV1 * 100mA * 95% A "その時の電流の目安です。流せる最大の電流より、少しだけ小さくなります。"
+  calc Vp * Ip W "取り出せる電力の最大の目安です。"
+  calc Vp / Ip Ω "その点で使うための R1 です。明るさ（PV1）を下げると、大きくなります。"
+  calc V(P) * I(R1) W "今の R1 に届いている電力です。上の最大と比べてください。"
+
 @style
   lang ja
 
@@ -20,3 +34,14 @@ R1  P GND 47 "使う側"
   note "A solar cell tries to give a current that is set by the light. While R1 is small it stays at about 100 mA, and only the voltage goes up with R1. Close to 6 V the current falls off fast."
   note "Power is voltage × current. With R1 at 5 Ω it is just 0.05 W and at 1 kΩ 0.04 W, but at some 55 Ω it is about 0.48 W. The most is to be had around the bend."
   note "Set PV1 to half the light: the current is halved, but the voltage with nothing connected hardly drops, and the best R1 is about twice as large. Chargers that keep looking for the bend as the light changes are said to have MPPT."
+  step "At 100 % light PV1 tries to drive about 100 mA. That current goes through R1, and current × resistance sets the voltage of P to {V(P)}. The power that gets to R1 is {P(R1)}."
+  step "With 5 Ω for R1 the current is still {I(R1)} and no larger, because the light sets it. With so small a resistance P is only at {V(P)}, and the power falls to {P(R1)}."
+  step "With 1 kΩ for R1, P goes up to {V(P)}. The diode that is inside a solar cell begins to conduct, and nearly all the current goes back inside. Only {I(R1)} get to R1, and the power is {P(R1)}."
+  step "In between, at 55 Ω, P is at {V(P)} and the current at {I(R1)}. Both are close to their largest, so the power is {P(R1)}. This is the maximum power point."
+  step "A cloud comes and halves the light. The current is about half, {I(R1)}, so with the same 55 Ω P falls to {V(P)} and the power to {P(R1)}. Both current and voltage are less, which leaves only about a quarter."
+  step "With twice the resistance, 110 Ω, P is back at {V(P)}, and the power grows to {P(R1)}. So the best R1 changes with the light."
+  calc "Roughly the voltage at the maximum power point. It is at 80 to 90 % of the voltage with nothing connected."
+  calc "Roughly the current there, just a little below the most it can give."
+  calc "Roughly the most power it can give."
+  calc "The R1 that uses it at that point. With less light (PV1) it is larger."
+  calc "The power that gets to R1 now. Compare it with the most above."

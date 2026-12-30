@@ -34,6 +34,20 @@ pin U1.STDBY  DONE  open-drain
   note "IC で熱になるのは、(5 V − 電池の電圧) × 電流です。0.6 A で約 0.8 W、1 A では約 1.3 W になります。熱くなると、本物は電流を減らします。放熱のため、IC の裏を基板の広い面につけます。"
   note "同じ名前でも、作った会社や年によって、1200 が 1000 や 1100 のことがあります。使う物の資料で確かめます。"
 
+@learn
+  need li-ion constant-current open-drain led power
+  step 1m "MCU は CE を Low にしています。U1 は止まっていて、電池に流れる電流は {I(BAT1)} です。CHRG も DONE も離しているので、LED1 と LED2 には GND への道がなく、どちらも消えています。"
+  step 5m "CE が High になり、充電が始まりました。U1 は VBUS から取った {I(BAT1)} を、電池に流し込みます。電池は 3.7 V で、4.2 V にはまだ遠いので、R1 で決めた電流がそのまま流れます。"
+  step 5m "充電の間、U1 は CHRG だけを {V(CHRG)} まで引きます。VBUS から R2、LED1、CHRG の順に {I(LED1)} が流れて、LED1 が光ります。DONE は離したままなので、LED2 は光りません。"
+  step 5m BAT1=4.2V "電池が 4.2 V になると、入る電流がほとんどなくなり、U1 は充電を終えます。CHRG を離して LED1 を消し、代わりに DONE を {V(DONE)} まで引くので、LED2 に {I(LED2)} が流れて光ります。"
+  step 5m R1=4k "R1 を 4 kΩ にすると、充電の電流は {I(BAT1)} に減ります。300 mAh ほどの小さな電池なら、このくらいにします。"
+  step 9m "CE を Low に戻すと、充電の途中でも止まります。電池の電流は {I(BAT1)} になり、LED は両方とも消えます。LED が 2 つとも消えていれば、充電していないと分かります。"
+  calc I = 1200 / R1 A "充電の電流です。1200 は TP4056 のデータシートにある数で、IC によって違うことがあります。"
+  calc 1200 / 300mA Ω "逆に、300 mA にしたい時の R1 です。"
+  calc (VBUS - BAT1) * I W "U1 が熱にする電力です。入口と電池の電圧の差に、電流をかけます。この大きさでは、基板の広い銅の面に熱を逃がす必要があります。"
+  calc (VBUS - LED1) / R2 A "LED1 の電流の目安です。CHRG に少し電圧が残るので、実際はこれより少し小さくなります。"
+  calc VBUS * (I + 5mA) W "USB の側から取る電力の目安です。U1 はリニア型なので、入る電流と電池への電流がほぼ同じです。5 mA は、LED などの分です。"
+
 @style
   lang ja
 
@@ -48,3 +62,14 @@ pin U1.STDBY  DONE  open-drain
   note "With CE Low it does not charge, and both LEDs are out. Where no MCU is to stop it, CE goes to VBUS."
   note "What the IC turns into heat is (5 V − the voltage of the battery) × the current: some 0.8 W at 0.6 A, and 1.3 W at 1 A. A real one gives less once it is hot. The pad under it goes on a wide area of the board to get rid of that."
   note "Under the same name, some have 1000 or 1100 in place of 1200, by maker and by year. Look into the papers of the one you use."
+  step "The MCU holds CE Low. U1 is stopped, and {I(BAT1)} flow into the battery. It lets go of both CHRG and DONE, so LED1 and LED2 have no way to GND, and both are dark."
+  step "CE has gone High and charging begins. U1 takes {I(BAT1)} from VBUS and sends them into the battery. At 3.7 V it is still far from 4.2 V, so all of the current set by R1 flows."
+  step "While it charges, U1 pulls only CHRG, down to {V(CHRG)}. {I(LED1)} flow from VBUS through R2 and LED1 into CHRG, and LED1 is lit. It still lets go of DONE, so LED2 is dark."
+  step "With the battery at 4.2 V hardly any current goes in, and U1 stops charging. It lets go of CHRG, which turns LED1 off, and pulls DONE down to {V(DONE)} instead. {I(LED2)} flow through LED2, and it is lit."
+  step "With 4 kΩ for R1 the current falls to {I(BAT1)}. That is about right for a small battery of some 300 mAh."
+  step "With CE back at Low it stops, even half way. {I(BAT1)} flow into the battery, and both LEDs are out. Both dark means that it is not charging."
+  calc "The current it charges with. The 1200 come from the datasheet of the TP4056, and may differ from one IC to another."
+  calc "The other way round: the R1 for 300 mA."
+  calc "The power U1 turns into heat: the difference between the input and the battery, times the current. That much has to go into a wide area of copper on the board."
+  calc "About the current of LED1. A little voltage is left at CHRG, so in fact it is slightly less."
+  calc "About the power taken from the USB side. U1 is a linear type, so nearly the same current goes in as goes to the battery. The 5 mA are for the LED and the like."

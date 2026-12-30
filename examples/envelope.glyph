@@ -18,6 +18,20 @@ R1   OUT GND  10k
   note "R1 か C1 を大きくしすぎると、小さくなる速さに追いつけません。小さくしすぎると、速い揺れが残ります。"
   note "AM ラジオは、音をこのように波の大きさにして送ります。赤外線リモコンの受光 IC の中でも、点滅があるかどうかを同じように調べています。"
 
+@learn
+  need sine frequency superposition diode schottky capacitor rc-time
+  step 0.5m "V1 と V2 は直列なので、IN は 2 つの電圧の和です。今は 2 つの波がちょうど逆向きの時で、打ち消し合って IN は小さく、OUT も {V(OUT)} まで下がっています。"
+  step 0.963m "周波数が 1 kHz 違うので、0.5 ms たつと 2 つの波がそろいます。IN の頂点は {V(IN)} です。IN が OUT より高い間だけ D1 が {I(D1)} を流し、C1 を充電して、OUT は {V(OUT)} まで上がりました。"
+  step 0.98m "IN はすぐに {V(IN)} まで下がりますが、D1 は逆向きには流しません。C1 の電気は R1 を通って {I(R1)} でゆっくり抜けるだけなので、OUT はまだ {V(OUT)} 残っています。"
+  step 1.012m "50 µs 後に次の頂点が来て、抜けた分が足されます。OUT は {V(OUT)} です。こうして、速い波の 1 回ずつの上下は消え、頂点の高さだけが残ります。"
+  step 1.5m "2 つの波がまた逆向きになり、頂点が低くなりました。R1 が C1 の電気を抜いてくれるので、OUT も一緒に下がり、{V(OUT)} です。次の 0.5 ms で、また上がっていきます。"
+  step 1.5m R1=220k "R1 を 220 kΩ にすると、C1 の電気がなかなか抜けません。頂点が低くなっても、OUT は {V(OUT)} のままで、大きさの変化が読めなくなります。"
+  calc V2.hz - V1.hz Hz "大きさが 1 秒間に変わる回数です。2 つの周波数の差になります。"
+  calc V1 + V2 V "2 つの波がそろった時の、IN の頂点の電圧です。OUT は、これより D1 の順電圧の分だけ低くなります。"
+  calc τ = R1 * C1 s "C1 の電気が R1 から抜ける時定数です。"
+  calc 1 - exp(-1 / (V1.hz * τ)) % "速い波の 1 周期の間に、OUT が減る割合です。これが OUT に残る細かな揺れになります。τ が長いほど小さくなります。"
+  calc 1 / (V2.hz - V1.hz) s "大きさが 1 回変わるのにかかる時間です。τ は、速い波の周期より長く、これより十分に短くします。"
+
 @style
   lang ja
 
@@ -27,3 +41,14 @@ R1   OUT GND  10k
   note "D1 lets only the tops through to C1, and R1 lets that go slowly. The fast swing is smoothed out, and only how the size changes is left at OUT."
   note "With R1 or C1 too large it cannot follow as the wave becomes smaller. With them too small, some of the fast swing is left."
   note "AM radio sends sound as the size of a wave like this. The receiver for an infrared remote control tells in the same way whether there is any blinking."
+  step "V1 and V2 are in series, so IN is the sum of the two. Just now the two waves are opposite and cancel out: IN is small, and OUT is down at {V(OUT)}."
+  step "The frequencies differ by 1 kHz, so 0.5 ms later the two waves agree. The peak of IN is at {V(IN)}. Only while IN is above OUT does D1 carry {I(D1)} and charge C1, and OUT has gone up to {V(OUT)}."
+  step "IN is soon down at {V(IN)}, but D1 does not carry current backwards. C1 only empties slowly through R1, with {I(R1)}, so OUT is still at {V(OUT)}."
+  step "50 µs later the next peak comes and puts back what was lost: OUT is at {V(OUT)}. So the ups and downs of the fast wave are gone, and only the height of its peaks is left."
+  step "The two waves are opposite again and the peaks have become low. R1 lets the charge of C1 go, so OUT has come down with them, to {V(OUT)}. In the next 0.5 ms it rises again."
+  step "With R1 at 220 kΩ the charge of C1 hardly gets away. Though the peaks are low, OUT is still at {V(OUT)}, and how the size changes cannot be read any more."
+  calc "How often the size changes in a second: the difference of the two frequencies."
+  calc "The peak of IN when the two waves agree. OUT is lower than this by the forward voltage of D1."
+  calc "The time constant with which C1 empties through R1."
+  calc "How much of OUT is lost in one period of the fast wave. This is the fine swing left at OUT. The longer τ, the smaller it is."
+  calc "How long one change of the size takes. Make τ longer than a period of the fast wave and much shorter than this."

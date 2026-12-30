@@ -21,6 +21,20 @@ R2   OUT GND  33     "使う側"
   note "R の代わりに L を使うので、直流はほとんど失われません。DC/DC コンバーターの出口や、D 級アンプの出口は、この形です。"
   note "R2 を大きくする（使う電流を減らす）と、境目のあたりに山ができます。L と C だけでは揺れを止めるものがなく、共振するからです。"
 
+@learn
+  need sine frequency inductor capacitor resonance gain
+  step 712.5u "IN が頂点の {V(IN)} の時、OUT は {V(OUT)} とほとんど動いていません。L1 の両端に {V(A,OUT)} がかかっています。コイルの電流は、かかった電圧に応じて少しずつしか変わりません。"
+  step 725u "IN がプラスだった 25 µs の間に、逆向きだった L1 の電流が、IN から OUT への向きの {I(L1)} まで変わりました。周波数が高いほどこの時間が短く、電流が育つ前に向きが変わります。これが、速い揺れを通しにくい理由です。"
+  step 725u "通ってきた電流のうち、使う側の R2 へ行くのは {I(R2)} だけです。残りの {I(C1)} は C1 に流れ込みます。C1 は 1 µF と大きいので、この量では電圧がほとんど変わらず、OUT は {V(OUT)} です。"
+  step 500u V1=500Hz "500 Hz のゆっくりした揺れでは、L1 の電流が十分に追いつきます。L1 の両端はわずか {V(OUT,A)} で、OUT は {V(OUT)} です。減った分は、ほとんどが R1 の {V(IN,A)} です。"
+  step 700u V1=5kHz "境目の 5 kHz では、L1 と C1 がエネルギーをやり取りして揺れます。IN が {V(IN)} を通る時に、OUT は {V(OUT)} で、IN の頂点と同じくらいの大きさです。R2 がエネルギーを使うので、これ以上は大きくなりません。"
+  step 700u V1=5kHz R2=1k "R2 を 1 kΩ にすると、エネルギーを使う相手が減ります。同じ 5 kHz で、OUT は {V(OUT)} まで大きくなりました。IN は ±1 V しかないので、使う側を外す時は注意が要ります。"
+  calc f0 = 1 / (2 * pi * sqrt(L1 * C1)) Hz "境目の周波数です。L1 と C1 の共振の周波数と同じです。"
+  calc ZL = 2 * pi * V1.hz * L1 Ω "V1 の周波数で、L1 を抵抗のように見た時の大きさです。周波数が高いほど大きくなります。"
+  calc ZC = 1 / (2 * pi * V1.hz * C1) Ω "同じように見た C1 の大きさです。周波数が高いほど小さくなるので、2 つの分圧は急に小さくなります。"
+  calc ZC / abs(ZL - ZC) "OUT の振幅が IN の何倍かの目安です。L1 と C1 の電圧は逆向きなので、足し算ではなく引き算になります。境目の近くでは使えません。"
+  calc R1 / (R1 + R2) % "動かない電圧で失われる割合です。R1 が小さいので、わずかで済みます。"
+
 @style
   lang ja
 
@@ -32,3 +46,14 @@ R2   OUT GND  33     "使う側"
   note "L1 lets little through that swings fast, and C1 leads what is left of it to GND. Past about 5 kHz, a hundredth is left each time the frequency is ten times as high: far steeper than the tenth of a resistor and a capacitor."
   note "With L in place of R hardly any direct current is lost. The output of a DC/DC converter looks like this, and so does that of a class D amplifier."
   note "With a larger R2, that is with less current used, there is a peak where it begins. L and C alone have nothing to stop them from swinging, and they resonate."
+  step "With IN at its peak, {V(IN)}, OUT has hardly moved and is at {V(OUT)}. {V(A,OUT)} stand across L1. The current of a coil changes only little by little under the voltage across it."
+  step "In the 25 µs that IN was positive the current in L1 has changed from the other direction to {I(L1)} from IN to OUT. The higher the frequency, the shorter this time, and the current turns before it has grown. This is why fast swings hardly get through."
+  step "Of what has got through, only {I(R2)} go to R2, the part that uses it. The other {I(C1)} flow into C1. At 1 µF C1 is so large that this hardly changes its voltage: OUT is at {V(OUT)}."
+  step "In a swing as slow as 500 Hz the current in L1 keeps up easily. There are only {V(OUT,A)} across L1, and OUT is at {V(OUT)}. Most of what is missing is the {V(IN,A)} across R1."
+  step "At 5 kHz, where it begins, L1 and C1 pass energy to and fro and swing. As IN goes through {V(IN)}, OUT is at {V(OUT)}, about as large as the peak of IN. R2 uses up energy, so it gets no larger."
+  step "With R2 at 1 kΩ there is less to use the energy up. At the same 5 kHz OUT has grown to {V(OUT)}, though IN is only ±1 V. Take care when what uses it is disconnected."
+  calc "The cutoff frequency. It is the frequency at which L1 and C1 resonate."
+  calc "What L1 is like at the frequency of V1 if taken as a resistor. It grows with the frequency."
+  calc "What C1 is like in the same way. It shrinks with the frequency, so as a divider the two give less very quickly."
+  calc "Roughly how many times the amplitude of IN comes out at OUT. The voltages of L1 and C1 are opposite, so they are subtracted, not added. It does not hold close to where it begins."
+  calc "How much of a steady voltage is lost. R1 is small, so it is little."

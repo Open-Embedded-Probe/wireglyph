@@ -15,6 +15,19 @@ D2   GND OUT
   note "V1 が小さい間は、どちらのダイオードも働かず、波はそのまま通ります。小さな信号を傷つけずに、大きすぎる電圧だけを止めます。"
   note "オペアンプの入力の保護に使います。ギターの音をわざと歪ませる回路も、これと同じです。ダイオードの先を GND ではなく電源につなぐと、0 V から電源までに収める回路になり、マイコンの端子の中にも入っています。"
 
+@learn
+  need voltage ohm diode sine
+  step 10u "IN が 0 V から上がり始めた所です。D1 も D2 も、両端が 0.4 V ほどより低い間は、電流をほとんど流しません。R1 の電流はわずかなので、R1 で電圧は減らず、OUT は IN とほぼ同じ {V(OUT)} です。"
+  step 100u "IN が {V(IN)} まで上がりました。OUT が 0.6 V に近づくと、D1 が OUT から GND へ {I(D1)} を流します。その電流が R1 を通るので、R1 の両端に電圧ができて、OUT は {V(OUT)} で止まります。"
+  step 250u "IN が頂点の {V(IN)} でも、OUT は {V(OUT)} です。IN が増えた分は、ほとんど R1 の両端（{V(IN,OUT)}）に出ます。D1 の電流が増えても、D1 の電圧はほとんど増えないからです。"
+  step 750u "IN がマイナスになると、D1 は逆向きなので流れません。今度は D2 が、GND から OUT へ {I(D2)} を流し、OUT は {V(OUT)} で止まります。D1 と D2 を逆向きに並べてあるので、上も下も同じ高さで切れます。"
+  step 250u V1=200mV "IN を ±0.2 V に小さくすると、頂点でもダイオードが流れ始める電圧に届きません。OUT は {V(OUT)} で、波の形はそのまま残ります。"
+  step 250u R1=100 "R1 を 100 Ω に減らすと、頂点の電流は {I(D1)} に増えます。ダイオードの電圧も少し増えて、OUT は {V(OUT)} です。R1 が小さすぎると、ダイオードや IN の側に無理がかかります。"
+  calc I = (V1 - 0.65V) / R1 A "頂点でダイオードに流れる電流です。IN の頂点から、ダイオードに残る約 0.65 V を引いた分が、R1 にかかります。"
+  calc 0.65V / (2 * pi * V1.hz * V1) s "波が 0 V を通ってから、切れ始めるまでの時間です。0 V の近くで、波は 1 秒に 2π × 周波数 × 振幅 の速さで上がります。"
+  calc I^2 * R1 W "頂点の時の R1 の熱です。普通の小さな抵抗で足ります。"
+  calc (30V - 0.65V) / 10mA Ω "逆に、30 V がかかっても電流を 10 mA に抑えたい時の R1 です。守りたい電圧の大きさから、このように決めます。"
+
 @style
   lang ja
 
@@ -23,3 +36,13 @@ D2   GND OUT
   note "When OUT gets over about 0.6 V D1 carries a current, and under −0.6 V D2 does, so it goes no further. R1 takes the rest of the voltage."
   note "While V1 is small neither diode does anything, and the wave gets through as it is. Small signals are left alone and only too high a voltage is stopped."
   note "It guards the inputs of an op-amp, and the same circuit distorts the sound of a guitar on purpose. With one diode led to the supply instead of GND, it keeps a line between 0 V and the supply. The pins of an MCU have that inside."
+  step "IN has just begun to rise from 0 V. Neither D1 nor D2 carries much while there is less than 0.4 V or so across it. With so little current no voltage is lost in R1, and OUT is at nearly the same as IN, {V(OUT)}."
+  step "IN is up at {V(IN)}. As OUT gets close to 0.6 V, D1 carries {I(D1)} from OUT to GND. This current comes through R1 and makes a voltage across it, so OUT stops at {V(OUT)}."
+  step "Even with IN at its peak of {V(IN)}, OUT is at {V(OUT)}. Nearly all of what IN has gained shows across R1, which has {V(IN,OUT)}. That is because the voltage of D1 hardly grows with its current."
+  step "When IN is negative D1 is the wrong way round and carries nothing. Now D2 carries {I(D2)} from GND to OUT, and OUT stops at {V(OUT)}. With D1 and D2 facing opposite ways, top and bottom are cut at the same height."
+  step "With IN only ±0.2 V, not even its peak gets to where the diodes begin. OUT is at {V(OUT)}, and the wave keeps its shape."
+  step "With only 100 Ω for R1 the current at the peak grows to {I(D1)}. The voltage of the diode grows a little too, and OUT is at {V(OUT)}. With too small an R1, the diodes and whatever drives IN are strained."
+  calc "The current in a diode at the peak. What is left of IN after the 0.65 V or so that stay across the diode stands across R1."
+  calc "How long after passing 0 V the wave is cut. Near 0 V it rises at 2π × frequency × amplitude in a second."
+  calc "The heat in R1 at the peak. An ordinary small resistor will do."
+  calc "The other way round: the R1 that keeps the current to 10 mA with 30 V at IN. This is how it is chosen, from the voltage to be protected against."

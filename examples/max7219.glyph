@@ -47,6 +47,21 @@ pin U1.DIG1   D1    output
   note "明るさは、1 桁の時間のうち、どれだけ光らせるかで変えます。桁の数が 3 つ以下なら、電流も減らします。2 桁では 20 mA までなので、R1 は 28 kΩ です。"
   note "5 V で使う時、入力は 3.5 V 以上でないと High と決まりません。3.3 V の MCU からは、74HCT の IC などを通すと確実です。"
 
+@learn
+  need spi binary matrix multiplex constant-current
+  need "番地を付けて IC を設定する" "IC の中には、設定や表示する内容を覚える場所（レジスター）がいくつもあり、それぞれに番地が付いています。MCU は「何番の場所に、何を書くか」を続けて送ります。どの番地が何を決めるかは、データシートの表で調べます。書いた内容は、書き直すか電源を切るまで残ります。"
+  step 20u "LOAD を Low にして、SCK の拍子に合わせて MOSI から 16 ビットを送っています。前の 8 ビットが番地（0x0B）、後の 8 ビットが中身（0x01）です。LOAD が High に上がった時に、U1 が中に書き込みます。"
+  step 140u "桁の数、明るさ、各桁の形を書き終え、最後の 0x0C を送っている途中です。電源を入れた後の U1 は消灯の状態なので、まだ {I(LED4)} で、どの LED も光りません。"
+  step 200u "点灯の設定が入って、光り始めました。今は 1 桁目の番で、DIG1 が D1 を {V(D1)} まで引きます。SEGA、SEGB、SEGC が電流を出し、LED4、LED5、LED6 が 1 つ {I(LED4)} ずつで「7」になります。"
+  step 260u "同じ桁の番の途中ですが、もう消えています。明るさを 16 段の 8 番目にしたので、1 桁の時間の半分だけ光らせるからです。電流の大きさは変えず、光る時間で明るさを変えています。"
+  step 350u "0 桁目の番です。DIG0 が D0 を引き、SEGB と SEGC だけが電流を出すので、「1」になります。D1 は {V(D1)} に上がっているので、同じ B と C につながる LED5 と LED6 は光りません。"
+  step 350u R1=56k "R1 を大きくすると、U1 が 1 つのセグメントに流す電流は {I(LED2)} に減り、全体が暗くなります。1 本の抵抗で、すべての LED の電流が決まります。"
+  calc 16 / 1MHz s "1 回分の 16 ビットを送る時間です。設定が済めば、MCU は表示を変える時だけ送ります。"
+  calc T = 2 / 6400Hz s "2 桁を 1 周する時間です。U1 は、1 秒に約 6400 桁の速さで順に光らせます。"
+  calc 6400Hz / 8 Hz "8 桁を全部使う時に、1 秒に回る回数です。60 回よりずっと多いので、ちらつきません。"
+  calc 20mA * 16 / 32 / 2 A "この図での 1 つの LED の平均の電流です。光る時間が半分（32 分の 16）で、2 桁を交代するので、さらに半分になります。"
+  calc 20mA * 8 A "1 桁の 8 個すべてが光る時に、DIG の端子が GND へ流す電流です。普通のマイコンの端子では受けられない大きさです。"
+
 @style
   lang ja
 
@@ -66,3 +81,15 @@ pin U1.DIG1   D1    output
   note "It is told 16 bits at a time: an address and what goes there. Here those are two digits (0x0B), numbers to be sent as they are (0x09), the 8th of 16 steps of brightness (0x0A), 1 for digit 0, 7 for digit 1, and in the end on (0x0C). It is off at first, so nothing is lit before 0x0C."
   note "How bright it is goes by how much of the time for a digit it is lit. With three digits or fewer the current has to be less, too: at most 20 mA with two, so R1 is 28 kΩ."
   note "At 5 V an input is only sure to be High from 3.5 V on. From an MCU at 3.3 V, a 74HCT gate or the like in between makes it sure."
+  need "Setting up an IC by addresses" "Inside an IC there are many places, called registers, that keep its settings and what it is to show. Each has an address. The MCU sends which place to write to, and then what to write there. A table in the datasheet says what each address is for. What is written stays until it is written again or the power goes off."
+  step "With LOAD Low, 16 bits are being sent on MOSI to the beat of SCK. The first 8 bits are the address, 0x0B, and the last 8 what goes there, 0x01. U1 writes them in when LOAD goes High."
+  step "The number of digits, the brightness and the shape of each digit have been written, and the last one, 0x0C, is on its way. After power-up U1 is turned off, so there is still {I(LED4)} and no LED is lit."
+  step "U1 has been turned on, and it lights up. Now it is the turn of digit 1: DIG1 pulls D1 down to {V(D1)}. SEGA, SEGB and SEGC give a current, and LED4, LED5 and LED6 make a 7 with {I(LED4)} each."
+  step "It is still the turn of the same digit, but it is dark already. With the brightness at the 8th of 16 steps, a digit is lit for only half of its turn. The size of the current stays the same; the time says how bright it is."
+  step "The turn of digit 0. DIG0 pulls D0 down, and only SEGB and SEGC give a current: a 1. D1 is up at {V(D1)}, so LED5 and LED6, joined to the same B and C, are dark."
+  step "With a larger R1 the current U1 gives to a segment falls to {I(LED2)}, and all of it is dimmer. One resistor sets the current of every LED."
+  calc "The time to send 16 bits. Once it is set up, the MCU only sends when the display is to change."
+  calc "The time to go round two digits. U1 lights some 6400 digits a second, one after another."
+  calc "How often a second it goes round when all eight digits are used. That is far above 60, so there is no flicker."
+  calc "The average current of one LED here. It is lit for half of its turn (16 parts of 32), and with two digits taking turns that is halved again."
+  calc "What the pin of a digit takes to GND when all eight of its LEDs are lit. A usual pin of an MCU could not take that much."

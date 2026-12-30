@@ -27,6 +27,21 @@ pin SENSOR.SCL  SCL  input
   measure low SDA max 0.4
   note "MCU が、番地 0x48 のセンサーを呼んでいます。SCL が High の間の SDA が 1 ビットで、1001000 の後の 0 は「書く」の意味です。9 回目のクロックでは MCU が SDA を離し、センサーが代わりに引いて「いるよ」と返事をします。"
 
+@learn
+  need open-drain pull-up clock binary i2c rc-time
+  step 1u "MCU もセンサーも手を離しています。SDA は {V(SDA)}、SCL は {V(SCL)} で、どちらも High です。これが、誰も使っていない時の I2C です。"
+  step 2.8u "SCL が High のまま、MCU が SDA だけを Low に引きました。データの線は SCL が Low の間にしか動かさない約束なので、これは特別な合図（スタート）です。線につながる部品は、みな次に来る番地を聞き始めます。"
+  step 5.2u "1 回目のクロックです。SDA が {V(SDA)} なので、番地の一番上の桁は 1 です。SCL が High の間、SDA は動きません。受ける側は、この間に読みます。"
+  step 7.7u "2 回目のクロックでは、SDA は {V(SDA)} で 0 です。MCU は、SCL が Low の間に SDA を次の値に変えてから、SCL を離します。同じように 7 回で 1001000、つまり 0x48 が送られます。"
+  step 22.7u "8 回目のビットは向きを表します。SDA は Low なので 0 で、「MCU から書く」という意味です。1 なら「読む」です。番地の 7 ビットと合わせて、ちょうど 1 バイトになります。"
+  step 25.2u "9 回目のクロックの間、MCU は SDA を離しています。それでも SDA が {V(SDA)} なのは、センサーが {I(SENSOR.SDA)} を引いているからです。自分の番地を聞いて「いるよ」と返す返事で、ACK と呼びます。誰もいなければ High のままです。"
+  step 27.9u "終わりの合図の手前です。SCL は先に High に戻り、SDA はまだ {V(SDA)} です。次に MCU が、SCL が High の間に SDA を離すと、SDA が下から上へ動きます。これがストップで、線が空いたという合図です。"
+  calc 1 / 400kHz s "クロック 1 回の時間です。この中で、線は Low から High へ上がりきらなければなりません。"
+  calc 9 / 400kHz s "1 バイトを送る時間です。中身の 8 ビットに、返事の 1 ビットを足して 9 回です。"
+  calc 72 * 2 + 0 "初めに送る 1 バイトを数で書いたものです。番地 0x48 は 72 で、左に 1 桁ずらす（2 倍する）と、空いた一番下の桁に向きの 0 が入ります。16 進数では 0x90 です。"
+  calc 0.847 * R1 * C1 s "線が 30 % から 70 % まで上がる時間です。400 kHz の決まりの 300 ns より短いので、2.2 kΩ なら守れます。"
+  calc VDD / (R1 + 50Ω) A "Low の間、端子が引く電流です。決まりの 3 mA までに収まるかを確かめます。"
+
 @style
   lang ja
 
@@ -40,3 +55,15 @@ pin SENSOR.SCL  SCL  input
   zoom "start"
   zoom "reply and end"
   note "The MCU is calling the sensor at address 0x48. SDA while SCL is High is one bit; the 0 after 1001000 means 'write'. At the 9th clock the MCU lets go of SDA and the sensor pulls it instead, to answer that it is there."
+  step "Both the MCU and the sensor have let go. SDA is at {V(SDA)} and SCL at {V(SCL)}: both High. This is what I2C looks like when nobody uses it."
+  step "With SCL still High, the MCU has pulled SDA Low. The rule is to move the data only while SCL is Low, so this is a special sign: the start. Every part on the lines now listens for the address that follows."
+  step "The first clock. SDA is at {V(SDA)}, so the highest bit of the address is 1. While SCL is High, SDA does not move, and that is when it is read."
+  step "At the second clock SDA is at {V(SDA)}: a 0. The MCU puts the next value on SDA while SCL is Low, and lets go of SCL after that. In this way seven clocks send 1001000, which is 0x48."
+  step "The eighth bit tells which way the data goes. SDA is Low, a 0, which means that the MCU writes; a 1 would mean that it reads. With the seven bits of the address it makes up one byte."
+  step "During the ninth clock the MCU has let go of SDA. It is at {V(SDA)} all the same, because the sensor sinks {I(SENSOR.SDA)}. It has heard its own address and answers that it is there. This is called ACK. With nobody there, the line would stay High."
+  step "Just before the end. SCL is back at High first, while SDA is still at {V(SDA)}. Next the MCU lets go of SDA with SCL High, and SDA goes up. This is the stop: the lines are free again."
+  calc "The time of one clock. The line has to get from Low to High well within it."
+  calc "The time to send a byte: eight bits of data and one for the answer make nine clocks."
+  calc "The first byte that goes out, as a number. The address 0x48 is 72. Moved one place to the left, which doubles it, it leaves room at the bottom for the 0 that says which way. In hexadecimal it is 0x90."
+  calc "The time the line takes from 30 % to 70 %. The rule at 400 kHz is 300 ns at most, and 2.2 kΩ keeps it."
+  calc "The current a pin sinks while the line is Low. Check that it stays within the 3 mA of the rules."

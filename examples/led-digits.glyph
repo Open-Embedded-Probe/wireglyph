@@ -41,6 +41,19 @@ pin U1.O2   D1   open-drain
   note "桁を切り替える時は、両方を消し、セグメントを変えてから、次の桁をオンにします。ここでは 0.2 ms 空けています。空けないと、前の桁の形が次の桁にうっすらと映ります。"
   note "マイコンは、休まず切り替え続けなければなりません。ふつうはタイマの割り込みで行います。それが負担なら、MAX7219 や HT16K33 に任せます。"
 
+@learn
+  need led ohm output-pin open-drain multiplex interrupt
+  step 2m "0 桁目の番です。PB と PC、それに PD0 が High です。PD0 を受けた U1 は、O1 で D0 を GND へ引き、{V(D0)} にします。電流は PB から R2、LED2 を通って D0 へ、PC から R3、LED3 を通って D0 へ流れ、「1」が光ります。"
+  step 2m "LED5 と LED6 も、同じ B と C につながっています。でも PD1 が Low で、O2 は D1 を離しています。1 桁目の LED から GND へ出る道がないので、B と C が High でも光りません。"
+  step 2m "LED2 と LED3 の電流は、1 つ {I(LED2)} です。D0 で合わさって、O1 が {I(U1.O1)} を GND へ流します。桁の側の電流は、光るセグメントの数だけ増えます。"
+  step 4.15m "桁を替える時は、まず PD0 を Low にして、両方の桁を消します。次に、1 桁目の「7」に合わせて PA を High にします。どの LED も GND への道がないので、{I(LED4)} のままで、準備の途中は見えません。"
+  step 6m "PD1 が High になると、今度は O2 が D1 を GND へ引きます。A、B、C の 3 つとも High なので、LED4、LED5、LED6 が光って「7」になります。O2 には {I(U1.O2)} が流れます。"
+  step 10m "8 ms たつと、また 0 桁目に戻ります。この繰り返しが速いので、目には右に「1」、左に「7」が並んで、ずっと光って見えます。"
+  calc I = (MCU - LED1) / (R1 + 25Ω) A "セグメント 1 つの電流です。電源から LED の Vf を引いた残りが、R1 とマイコンの端子の中の 25 Ω にかかります。"
+  calc I * 8 A "小数点も入れて 8 個すべてが光る時に、桁の側へ集まる電流です。マイコンの端子 1 本では受けられないので、U1 が要ります。"
+  calc I * 3.8ms / 8ms A "平均の電流です。8 ms のうち、1 つの桁が光るのは 3.8 ms です。桁が増えると、この割合が減って暗くなります。"
+  calc 1 / 8ms Hz "1 秒に全体を繰り返す回数です。60 回より多いので、ちらつきは見えません。"
+
 @style
   lang ja
 
@@ -59,3 +72,13 @@ pin U1.O2   D1   open-drain
   note "The side of the digit takes the current of all segments lit in it. Eight of them at 5 mA are 40 mA, too much for one pin of an MCU, so an IC that can take more is in between. A TBD62083 does it for eight digits. An NPN transistor or a MOSFET for each digit does as well."
   note "Between two digits both are turned off, then the segments change, then the next digit is turned on. Here that takes 0.2 ms. Without it, the digit before shows faintly in the next one."
   note "The MCU has to go on switching without a rest, usually from the interrupt of a timer. Where that is too much, a MAX7219 or an HT16K33 does it."
+  step "It is the turn of digit 0. PB, PC and PD0 are High. Told by PD0, U1 pulls D0 to GND with O1, to {V(D0)}. A current flows from PB through R2 and LED2 to D0, another from PC through R3 and LED3 to D0, and a 1 is lit."
+  step "LED5 and LED6 are joined to the same B and C. But PD1 is Low, so O2 lets go of D1. The LEDs of digit 1 have no way out to GND, and stay dark even with B and C High."
+  step "LED2 and LED3 have {I(LED2)} each. They meet in D0, and O1 passes {I(U1.O1)} to GND. The current on the side of the digit grows with the number of segments that are lit."
+  step "To change over, PD0 first goes Low, which turns both digits off. Then PA goes High, ready for the 7 of digit 1. No LED has a way to GND, so there is {I(LED4)}, and nothing is seen of the preparation."
+  step "PD1 goes High, and now O2 pulls D1 to GND. A, B and C are all High, so LED4, LED5 and LED6 are lit and make a 7. O2 carries {I(U1.O2)}."
+  step "After 8 ms it is the turn of digit 0 again. This repeats so quickly that the eye sees a 1 on the right and a 7 on the left, both lit all the time."
+  calc "The current of one segment: what is left of the supply after the Vf of the LED stands across R1 and the 25 Ω inside the pin of the MCU."
+  calc "What comes together on the side of the digit when all eight are lit, the point included. One pin of the MCU cannot take that, so U1 is needed."
+  calc "The average current: of 8 ms, a digit is lit for 3.8 ms. With more digits this share is smaller, and they are darker."
+  calc "How often a second the whole is repeated. It is more than 60, so no flicker is seen."

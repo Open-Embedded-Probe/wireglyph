@@ -174,5 +174,13 @@
   "same": "Os fios com o mesmo nome ({0}) estão ligados, mesmo que desenhados separados.",
   "stop": ".",
   "failed": "Não é possível calcular: ",
-  "when": "O circuito é mostrado no instante da linha vertical das ondas ({0})."
+  "when": "O circuito é mostrado no instante da linha vertical das ondas ({0}).",
+  "overview": "Em resumo",
+  "before": "O que saber primeiro",
+  "happens": "O que acontece, passo a passo",
+  "working": "Os cálculos",
+  "happensHow": "Os números são calculados com os valores iniciais. Um botão leva os controles e o tempo a esse passo, para vê-lo no circuito e nas curvas.",
+  "asFirst": "Os números são calculados com os valores iniciais.",
+  "workingHow": "Ao mover um controle, os números dos cálculos também mudam.",
+  "learnText": "Para entender o circuito"
 }

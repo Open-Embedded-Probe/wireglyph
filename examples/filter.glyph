@@ -18,6 +18,20 @@ C1   OUT GND  100n
   note "ゆっくりした信号なら、C1 の充電と放電が追いつき、OUT は IN とほぼ同じになります。速い信号では追いつかず、OUT は小さくなり、遅れます。遅い信号だけを通すので、ローパスフィルターと呼びます。"
   note "境目の周波数は 1 ÷ (2π × R1 × C1) で、ここでは約 1.6 kHz です。境目では、OUT の幅は IN の約 70 % になります。周波数の図で、線が下がり始める所です。それより 10 倍速い信号は、およそ 10 分の 1 になります。"
 
+@learn
+  need sine frequency ohm capacitor rc-time rc-filter gain
+  step 2m "IN が 0 V を通って上がっていく所です。OUT は {V(OUT)} で、IN より低いので、電流が IN から R1 を通って C1 へ {I(R1)} 流れ込み、OUT を引き上げています。"
+  step 2.25m "IN が頂点の {V(IN)} に来ました。C1 は R1 を通してしか充電されないので、OUT はまだ {V(OUT)} です。差が残っているので、IN が下がり始めても、OUT はもう少し上がり続けます。"
+  step 2.34m "下がってきた IN と、上がってきた OUT が、{V(OUT)} で出会いました。差がなくなって電流が止まるので、ここが OUT の頂点です。IN の頂点より低く、遅れています。"
+  step 2.5m "IN は 0 V まで下がり、OUT の {V(OUT)} の方が高くなりました。電流は逆に、C1 から R1 を通って IN へ {I(R1)} 流れ、OUT を下げています。"
+  step 2.247m V1=10kHz "10 kHz にすると、1 回の上がり下がりが 10 分の 1 の時間で終わります。C1 はほとんど充電されないうちに放電に変わるので、OUT は頂点でも {V(OUT)} です。"
+  step 2.5m V1=100Hz "100 Hz にすると、変化がゆっくりで、C1 の充電が十分に間に合います。IN の頂点で、OUT は {V(OUT)} と、IN とほぼ同じです。遅い揺れだけが通ります。"
+  calc fc = 1 / (2 * pi * R1 * C1) Hz "境目の周波数です。これより遅い揺れはほぼそのまま、速い揺れは小さくなって出ます。"
+  calc 1 / (2 * pi * V1.hz * C1) Ω "この周波数で、C1 を抵抗のように見た時の大きさです。周波数が高いほど小さくなり、R1 との分圧で OUT が下がります。ただし C1 では電流と電圧の時間がずれるので、普通の分圧の式では求められません。"
+  calc gain = 1 / sqrt(1 + (V1.hz / fc)^2) "OUT の振幅が IN の何倍かです。時間のずれも入れた式で、頂点の電圧と合います。"
+  calc 20 * log10(gain) dB "同じ倍率を dB で表した値です。周波数の図は、この目盛りで描きます。境目の周波数では −3 dB です。"
+  calc atan(V1.hz / fc) ° "OUT の遅れです。1 周期を 360° とした角度で、境目の周波数では 45°、ずっと速いと 90° に近づきます。"
+
 @style
   lang ja
 
@@ -26,3 +40,14 @@ C1   OUT GND  100n
   note "V1 gives a signal that goes smoothly to and fro between -1 V and 1 V, a sine wave. 1 kHz is a thousand times a second."
   note "While the signal is slow, C1 charges and discharges in time and OUT is nearly the same as IN. A fast one is too much for it: OUT becomes smaller, and late. Only what is slow gets through, so this is called a low-pass filter."
   note "The frequency where that changes is 1 / (2π × R1 × C1), here about 1.6 kHz. There OUT swings about 70 % as far as IN. It is where the line in the graph over frequency begins to go down. A signal ten times as fast comes out at about a tenth."
+  step "IN is just passing 0 V on its way up. OUT is lower, at {V(OUT)}, so {I(R1)} flow from IN through R1 into C1 and lift OUT."
+  step "IN is at its peak, {V(IN)}. C1 can only be charged through R1, so OUT has got to {V(OUT)} yet. A difference is left, so OUT goes on rising for a while though IN begins to fall."
+  step "IN on its way down and OUT on its way up have met at {V(OUT)}. There is no difference and the current stops, so this is the peak of OUT. It is lower than that of IN, and later."
+  step "IN is down at 0 V, and OUT is now the higher one at {V(OUT)}. The current has turned round: {I(R1)} flow from C1 through R1 to IN and bring OUT down."
+  step "At 10 kHz each rise and fall is over in a tenth of the time. C1 has hardly been charged when it is discharged again, and even at its peak OUT is only at {V(OUT)}."
+  step "At 100 Hz the change is slow, and C1 is charged in good time. At the peak of IN, OUT is at {V(OUT)}, nearly the same as IN. Only slow swings get through."
+  calc "The cutoff frequency. Slower swings come out nearly as they are, faster ones smaller."
+  calc "What C1 is like at this frequency if taken as a resistor. The higher the frequency the smaller it is, and as a divider with R1 it brings OUT down. But in C1 current and voltage are not in step, so the plain formula of a divider does not do."
+  calc "How many times the amplitude of IN comes out at OUT. This formula takes the shift in time into account and agrees with the peak above."
+  calc "The same in dB, the scale of the graph over frequency. At the cutoff frequency it is −3 dB."
+  calc "How late OUT is, as an angle, with a period as 360°. It is 45° at the cutoff frequency and gets close to 90° far above it."

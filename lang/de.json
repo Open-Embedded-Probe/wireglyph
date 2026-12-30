@@ -174,5 +174,13 @@
   "same": "Leitungen mit demselben Namen ({0}) sind verbunden, auch wenn sie getrennt gezeichnet sind.",
   "stop": ".",
   "failed": "Nicht berechenbar: ",
-  "when": "Die Schaltung ist zum Zeitpunkt der senkrechten Linie im Verlauf ({0}) gezeigt."
+  "when": "Die Schaltung ist zum Zeitpunkt der senkrechten Linie im Verlauf ({0}) gezeigt.",
+  "overview": "Kurz gesagt",
+  "before": "Was man vorher wissen sollte",
+  "happens": "Was geschieht, Schritt für Schritt",
+  "working": "Zum Nachrechnen",
+  "happensHow": "Die Zahlen sind mit den Anfangswerten berechnet. Ein Druck auf eine Schaltfläche stellt Regler und Zeit auf diesen Schritt, sodass er in Schaltbild und Kurven zu sehen ist.",
+  "asFirst": "Die Zahlen sind mit den Anfangswerten berechnet.",
+  "workingHow": "Mit den Reglern ändern sich auch die Zahlen in den Rechnungen.",
+  "learnText": "Was beim Verstehen hilft"
 }

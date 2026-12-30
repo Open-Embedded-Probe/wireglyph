@@ -26,6 +26,18 @@ LOAD1 VIN  GND  100mA 12V
   note "電流はいつもダイオードを 2 本通ります。その分、VIN のいちばん高い所は、S1 と S2 の差より 1.7 V ほど低くなります。"
   note "この図は学ぶためのものです。コンセントの電圧は命にかかわるので、実際には、できあがった AC アダプターを使ってください。"
 
+@learn
+  need sine transformer diode rectifier capacitor isolation
+  step 3m "電源を入れた直後です。S1 が高い半周期で、電流は S1 から D1 を通って空の C1 へ流れ込みます。GND からは D4 を通って S2 へ戻ります。C1 が空なので、{I(D1)} もの電流になります。"
+  step 44m "落ち着いた後です。S1 と S2 の差が {V(S1,S2)} に広がり、VIN の {V(VIN)} とダイオード 2 本分の電圧を足した値を超えました。D1 と D4 に {I(D1)} が流れ、LOAD1 に渡しながら C1 を充電します。"
+  step 44m "S1 は VIN より D1 の分だけ高く、{V(S1)} です。S2 は GND より D4 の分だけ低く、{V(S2)} です。電流が 2 本のダイオードを順に通るので、その 2 本分が VIN に届かずに減ります。"
+  step 50m "交流がちょうど 0 V を通る時です。S1 と S2 に差がないので、4 本とも止まっています。LOAD1 が使う {I(LOAD1)} は、C1 が 1 つで出していて、VIN は {V(VIN)} です。"
+  step 54m "交流が逆向きになり、今度は S2 が {V(S2)} と高くなります。電流は D2 を通って VIN へ、GND からは D3 を通って S1 へ戻ります。トランスの中では逆向きですが、C1 と LOAD1 に入る向きは前と同じです。"
+  calc Vs = V1 / T1 V "2 次側の頂点の電圧です。1 次側の頂点を、巻数の比で割ります。"
+  calc Vtop = Vs - 2 * 0.85V V "VIN のいちばん高い所の目安です。ダイオードは電流が大きいと 1 本で 0.85 V ほどになり、2 本分を引きます。"
+  calc 100mA / (2 * V1.hz * C1) V "次の充電までに VIN が下がる量の目安です。両方の半周期で充電するので、周波数を 2 倍にして計算します。充電の時間がある分、図では少し小さくなります。"
+  calc V1 / sqrt(2) V "交流の電圧を実効値で表したものです。±141 V は、普段 100 V と呼ばれている電圧だと分かります。"
+
 @style
   lang ja
 
@@ -37,3 +49,12 @@ LOAD1 VIN  GND  100mA 12V
   note "While S1 is the higher one, the current goes through D1, then C1 and LOAD1, and back to S2 through D4. While S2 is the higher one, it goes through D2 and D3. C1 is charged either way, and so 100 times a second."
   note "The current always goes through two diodes. This is why the highest voltage of VIN is about 1.7 V less than that between S1 and S2."
   note "This circuit is for learning. The voltage of the mains can kill: use a ready-made adapter for anything you build."
+  step "Just after the start, in a half period with S1 high. The current flows from S1 through D1 into the empty C1, and from GND through D4 back to S2. With C1 empty it is as much as {I(D1)}."
+  step "Once settled. The difference between S1 and S2 has grown to {V(S1,S2)}, more than the {V(VIN)} of VIN and the voltages of two diodes together. {I(D1)} flow through D1 and D4, feed LOAD1 and charge C1."
+  step "S1 is above VIN by the voltage of D1, at {V(S1)}. S2 is below GND by that of D4, at {V(S2)}. As the current goes through two diodes in turn, two of these voltages never reach VIN."
+  step "The AC is just passing 0 V. There is no difference between S1 and S2, and none of the four conducts. C1 alone gives the {I(LOAD1)} that LOAD1 uses, and VIN is at {V(VIN)}."
+  step "The AC has turned round, and now S2 is the high one, at {V(S2)}. The current goes through D2 to VIN, and from GND through D3 back to S1. Inside the transformer it is the other way round, but it enters C1 and LOAD1 the same way as before."
+  calc "The top of the voltage on the secondary side: that on the primary side divided by the turns ratio."
+  calc "Roughly the highest VIN. At a large current a diode has about 0.85 V across it, and there are two of them."
+  calc "Roughly how far VIN falls until the next charge. Both half periods charge C1, so the frequency counts twice. It is a little less here, since charging takes part of the time."
+  calc "The voltage of the AC as an rms value. The ±141 V are what is normally called 100 V."

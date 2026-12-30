@@ -37,6 +37,20 @@ pin MCU.D12    DATA   input
   note "ここでは SW2 と SW4 を押しています。押すと Low になるので、D12 には Low、High、Low、High の順に出ます。取り込んだ後にボタンを離しても、読む値は変わりません。"
   note "入力は A から H まで 8 つあり、ここでは 4 つだけ使っています。使わない入力は、実物では必ず GND か電源につなぎます。何もつながないと、値が決まりません。"
 
+@learn
+  need pull-up input-pin high-low clock flip-flop shift-register binary
+  step 0.5m "押されているのは SW2 と SW4 です。SB と SD は GND につながって {V(SB)}、つまり Low です。押されていない SA と SC は、プルアップ抵抗で {V(SA)} です。SR1 の入力には、この 4 つがいつも届いていますが、まだ取り込まれていません。"
+  step 1.1m "D8 が LOAD を Low にしました。SR1 は、すべての入力の High と Low を、同じ瞬間の分として中のフリップフロップに写します。出口の DATA には、並びのいちばん端の H、つまり SW4 の分が出て {V(DATA)} です。"
+  step 1.5m "LOAD が High に戻ると、写した値が固定されます。DATA にはもう 1 つ目が出ているので、クロックを送る前に D12 を読みます。Low なので、SW4 は押されていると分かります。"
+  step 1.8m "SW2 が離され、SB は {V(SB)} に上がりました。でも、SR1 の中には取り込んだ時の Low が残っています。読んでいる途中でボタンが動いても、結果は 1 つの瞬間のものにそろいます。"
+  step 2.7m "2 ms で D13 が CLK を High にした時、中の値がいっせいに 1 つ隣へ動きました。DATA には次の G、つまり SW3 の分が出て {V(DATA)} です。High なので、押されていません。"
+  step 3.7m "2 回目のクロックで F、つまり SW2 の分が出ます。DATA は {V(DATA)} です。SW2 はもう離されていますが、取り込んだ時は押されていたので Low です。"
+  step 4.7m "3 回目のクロックで E、SW1 の分が出て {V(DATA)} です。これで 4 つがそろいました。プログラムは、読んだビットを順に並べて 1 つの数にし、桁ごとにボタンを調べます。"
+  calc VDD / R1 A "押しているボタン 1 つに流れる電流です。"
+  calc 2^3 + 2^1 "押されたら 1 として、SW4、SW3、SW2、SW1 の順に上の桁から並べた数です。2 進数で 1010 になります。"
+  calc 16 - 1 "74HC165 を 2 つつないで 16 個を読む時の、クロックの回数です。1 つ目はクロックの前に読めるので、1 回少なくて済みます。"
+  calc 16 / 1MHz s "クロックを 1 MHz にした時に、16 個を読む時間です。ボタンのはね返り（数 ms）よりずっと短いので、10 ms ほどおきに読めば十分です。"
+
 @style
   lang ja
 
@@ -49,3 +63,14 @@ pin MCU.D12    DATA   input
   note "D8 going Low for a moment takes in how all the buttons are. Then, each time D13 goes High, the next button comes out at D12. The order is H, G, F, E."
   note "Here SW2 and SW4 are pressed. A pressed one is Low, so D12 sees Low, High, Low, High. Letting go of a button after that does not change what is read."
   note "It has eight inputs, A to H, of which four are used here. In a real circuit those not used have to go to GND or to the supply: with nothing on them their level is undefined."
+  step "SW2 and SW4 are pressed. They join SB and SD to GND, so these are at {V(SB)}, Low. SA and SC are not pressed, and their pull-ups hold them at {V(SA)}. All four are on the inputs of SR1 all the time, but it has not taken them in yet."
+  step "D8 has taken LOAD Low. SR1 copies the High and Low of all its inputs into the flip-flops inside, all as of the same moment. Its way out, DATA, shows the last in the row, H, which is SW4: {V(DATA)}."
+  step "LOAD is back at High and the copy is fixed. The first value is on DATA already, so D12 is read before any clock is sent. It is Low: SW4 is pressed."
+  step "SW2 has been let go and SB has risen to {V(SB)}. Inside SR1, though, is still the Low from when it was taken in. Even if a button moves while they are being read, the result is all of one moment."
+  step "When D13 took CLK High at 2 ms, all the values inside moved on by one. DATA now shows the next, G, which is SW3: {V(DATA)}. High means not pressed."
+  step "The second clock brings F, which is SW2. DATA is at {V(DATA)}. SW2 has been let go by now, but it was pressed when it was taken in, so it is Low."
+  step "The third clock brings E, which is SW1: {V(DATA)}. That makes all four. The program lines the bits up into one number and looks at it digit by digit, one for each button."
+  calc "The current through one pressed button."
+  calc "The number that comes out with 1 for pressed, SW4, SW3, SW2, SW1 from the top digit down: 1010 in binary."
+  calc "How many clocks it takes to read 16 buttons with two 74HC165 in a chain. The first is read before any clock, so it is one fewer."
+  calc "The time to read 16 buttons at a clock of 1 MHz. That is far shorter than the bouncing of a button (a few ms), so reading them every 10 ms or so is enough."

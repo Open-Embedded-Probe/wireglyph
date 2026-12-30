@@ -22,6 +22,20 @@ OP3  OUT P    N   ±5V
   note "OP3 が X と Y の差を取り、A と B に共通の 2.5 V を消します。わずか 5 mV の差が、OUT では約 0.46 V です。"
   note "倍率は R3 の 1 本だけで決まります。INA128 のような計装アンプの IC は、R3 だけを外に付けるようにした、この回路です。"
 
+@learn
+  need ohm divider opamp virtual-short differential gain
+  step "センサーの 2 本の線は、A が 2.505 V、B が 2.5 V で、差は {V(A,B)} しかありません。どちらもオペアンプの + の入力につながるだけなので、センサーからは電流がほとんど流れ出しません。"
+  step "OP1 は FA が A と、OP2 は FB が B と同じ電圧になるように、X と Y を動かします。すると R3 の両端の差も {V(FA,FB)} になり、FA から FB へ {I(R3)} が流れます。"
+  step "− の入力には電流が流れないので、この電流は X から R1、R3、R2 の順に通って Y へ流れます。X は FA より {V(X,FA)} 高く、Y は FB より {V(FB,Y)} 低くなり、X と Y の差は {V(X,Y)} に広がります。"
+  step "後ろの OP3 は差動増幅です。P は X を R4 と R5 で半分にした {V(P)} で、N も同じ電圧になります。Y から N へ流れる {I(R6)} がそのまま R7 を通り、OUT は N より {V(N,OUT)} 低い {V(OUT)} です。"
+  step V1=2.52V V2=2.515V "A と B を両方とも 15 mV 上げてみます。差は {V(A,B)} のままなので R3 の電流も変わらず、OUT も {V(OUT)} のままです。2 本に共通の電圧は、結果に出ません。"
+  step R3=1k "R3 を 1 kΩ にすると、同じ差でも流れる電流は {I(R3)} に減ります。R1 と R2 の両端の電圧も減るので、X と Y の差は {V(X,Y)}、OUT は {V(OUT)} です。R3 の 1 本だけで倍率が変わります。"
+  calc I = (V1 - V2) / R3 A "R3 に流れる電流です。両端の電圧は、A と B の差（はじめの値では 2.505 V − 2.5 V = 5 mV）です。"
+  calc I * (R1 + R3 + R2) V "同じ電流が 3 本の直列を流れるので、合計の抵抗をかけると、X と Y の差が出ます。"
+  calc gain = 1 + 2 * R1 / R3 "倍率です。上の 2 つの式をまとめたもので、R1 と R2 が同じ値の時の形です。"
+  calc V(OUT) V "図の計算での OUT です。4 本の 10 kΩ が付いた OP3 は、X と Y の差を 1 倍で取り出すので、X と Y の差と同じ値です。"
+  calc 2 * R1 / (100 - 1) Ω "100 倍にしたい時の R3 です。倍率の式を並べ替えて求めます。"
+
 @style
   lang ja
 
@@ -33,3 +47,14 @@ OP3  OUT P    N   ±5V
   note "FA has the voltage of A and FB that of B, so R3 has just their difference across it. Its current goes through R1 and R2 too, and X and Y differ by (1 + 2 × R1 / R3) times as much as A and B, here about 92 times."
   note "OP3 takes the difference of X and Y, and with it the 2.5 V that A and B have in common are gone. A difference of only 5 mV comes to about 0.46 V at OUT."
   note "R3 alone sets how many times it amplifies. ICs such as the INA128 are this circuit with only R3 left outside."
+  step "Of the two wires of the sensor, A is at 2.505 V and B at 2.5 V: only {V(A,B)} apart. Each goes to nothing but the + input of an op-amp, so hardly any current leaves the sensor."
+  step "OP1 moves X until FA has the voltage of A, and OP2 moves Y until FB has that of B. So R3 has the same {V(FA,FB)} across it, and {I(R3)} flow from FA to FB."
+  step "The − inputs take no current, so this current flows from X through R1, R3 and R2 to Y. X is {V(X,FA)} above FA and Y is {V(FB,Y)} below FB, which leaves X and Y {V(X,Y)} apart."
+  step "OP3 behind them is a difference amplifier. P is half of X by R4 and R5, {V(P)}, and N comes to the same. The {I(R6)} that flow from Y to N go on through R7, and OUT is {V(N,OUT)} below N, at {V(OUT)}."
+  step "Now raise both A and B by 15 mV. The difference is still {V(A,B)}, so the current in R3 is the same, and OUT stays at {V(OUT)}. What the two wires have in common does not come out."
+  step "With R3 at 1 kΩ, the same difference drives only {I(R3)}. Less voltage falls across R1 and R2 too: X and Y are {V(X,Y)} apart, and OUT is at {V(OUT)}. R3 alone changes how much it amplifies."
+  calc "The current in R3. What it has across it is the difference of A and B, at first 2.505 V − 2.5 V = 5 mV."
+  calc "The same current flows through three resistors in series. Times their total, it gives the difference of X and Y."
+  calc "How many times it amplifies: the two sums above in one, in the form for R1 and R2 of the same value."
+  calc "OUT as the circuit here works it out. OP3 with its four 10 kΩ passes on the difference of X and Y as it is, so the two are the same."
+  calc "The R3 that amplifies 100 times, from the same formula turned round."

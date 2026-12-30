@@ -21,6 +21,19 @@ pin MCU.CLK  OUT  input
   note "入力の境目が上がる時と下がる時で違うこと（シュミットトリガー）が大切です。境目が 1 つしかないと、IN はその近くで止まってしまいます。"
   note "R1 か C1 を 2 倍にすると、ひとまわりの時間もほぼ 2 倍になります。境目は部品によってかなり違うので、正確な時計には向きません。"
 
+@learn
+  need high-low gate hysteresis capacitor rc-time frequency
+  step 0.1m "はじめ、C1 は空で IN が低いので、NOT1 は OUT を High にします。OUT と IN の差が R1 にかかり、{I(R1)} が R1 を通って C1 に流れ込みます。IN は 0 V から上がり始め、今は {V(IN)} です。"
+  step 0.9m "IN が上がるほど R1 にかかる電圧が減るので、電流は {I(R1)} に減り、上がり方もゆるくなります。IN は {V(IN)} で、上の境目（電源の 60 %）のすぐ手前です。"
+  step 0.95m "IN が上の境目を超えたので、OUT は Low に変わりました。今度は C1 の方が電圧が高いので、電流は逆向きになり、C1 から R1 を通って NOT1 の出力へ流れ、GND へ抜けます。"
+  step 1.2m "C1 の電気が減って、IN は {V(IN)} まで下がりました。もう上の境目より低いのに、OUT は Low のままです。Low から High に戻る境目は、もっと低い所（電源の 35 %）にあるからです。"
+  step 1.5m "IN が下の境目より下がったので、OUT は High に戻り、C1 はまた充電されています。IN は {V(IN)} です。これで 1 周です。2 周目からは、IN は 0 V まで戻らず、2 つの境目の間だけを往復します。"
+  calc hi = 0.6 * MCU V "上の境目です。この図の NOT1 は、電源の 60 % で切り替わります。実物の値は、データシートの VT+ を見ます。"
+  calc lo = 0.35 * MCU V "下の境目です。この図では電源の 35 % です。データシートでは VT− です。"
+  calc up = R1 * C1 * ln((MCU - lo) / (MCU - hi)) s "OUT が High の時間です。C1 が、電源の電圧を目標に、下の境目から上の境目まで上がる時間を求めます。"
+  calc down = R1 * C1 * ln(hi / lo) s "OUT が Low の時間です。C1 が 0 V を目標に、上の境目から下の境目まで下がります。"
+  calc 1 / (up + down) Hz "周波数です。1 周の時間の逆数を取ります。1 秒間に、MCU がこの回数だけクロックを受け取ります。"
+
 @style
   lang ja
 
@@ -31,3 +44,13 @@ pin MCU.CLK  OUT  input
   note "While OUT is High, C1 is charged through R1 and IN goes up. When it comes to the upper threshold, OUT goes Low: now C1 is discharged and IN goes down. At the lower threshold OUT is High again."
   note "What matters is that the threshold is another one up than down, which is what a Schmitt trigger is. With only one, IN would come to rest close to it."
   note "Twice the R1 or the C1 makes one round take about twice as long. The thresholds differ a lot from part to part, so this is no exact clock."
+  step "At first C1 is empty and IN is low, so NOT1 makes OUT High. The difference between OUT and IN stands across R1, and {I(R1)} flow through it into C1. IN begins to rise from 0 V and is at {V(IN)} now."
+  step "The higher IN gets, the less voltage is left across R1. The current has shrunk to {I(R1)}, and IN climbs more slowly. It is at {V(IN)}, just below the upper threshold, which is 60 % of the supply."
+  step "IN has passed the upper threshold and OUT has gone Low. Now C1 has the higher voltage, so the current turns round: from C1 through R1 into the output of NOT1, and on to GND."
+  step "C1 has lost some of its charge and IN is down to {V(IN)}. That is below the upper threshold already, yet OUT stays Low. The threshold for going back to High is a lower one, 35 % of the supply."
+  step "IN has gone below the lower threshold, OUT is High again and C1 is being charged once more. IN is at {V(IN)}. That is one round. From the second on, IN never goes back to 0 V: it only goes to and fro between the two thresholds."
+  calc "The upper threshold. NOT1 of this picture goes over at 60 % of the supply. For a real part look for VT+ in its datasheet."
+  calc "The lower threshold, 35 % of the supply in this picture. In a datasheet it is VT−."
+  calc "How long OUT is High: the time C1 takes to rise from the lower to the upper threshold, with the supply as its goal."
+  calc "How long OUT is Low: C1 falls from the upper to the lower threshold, with 0 V as its goal."
+  calc "The frequency, one divided by the time of a round. The MCU gets this many clocks a second."

@@ -34,6 +34,19 @@ pin U1.OUT    OUT   output
   note "R3 を小さくすると CONT が下がり、C1 が上下する幅が狭くなって、音が高くなります。ここに別の信号をつなぐと、音の高さや、パルスの幅を外から変えられます。"
   note "NE555 の OUT は、電源より 1.3 V ほど低い所までしか上がりませんが、200 mA まで流せます。LMC555 のような CMOS のものは、電源の近くまで上がって、使う電流も少ない代わりに、大きな電流は流せません。"
 
+@learn
+  need timer555 divider capacitor rc-time ac-coupling frequency
+  step 0.5m "EN が Low なので、U1 はリセットされて止まっています。OUT は Low、DIS は GND につながり、R1 からの {I(R1)} はそこへ流れるだけです。CAP は {V(CAP)} で、音は出ません。"
+  step 5.1m "EN を High にすると動き始めます。OUT が High の間、DIS は離れているので、R1 と R2 を通って C1 が充電され、CAP が上がります。OUT からは、C3、R4、SPK1 を通って {I(SPK1)} が流れ、スピーカーの膜を一方へ動かします。"
+  step 5.4m "CAP が CONT の {V(CONT)} に届くと、OUT は Low になり、C1 は R2 と DIS を通って放電します。C3 には電圧がたまっているので、SND は {V(SND)} と 0 V より低くなります。スピーカーには逆向きに {I(SPK1)} が流れ、膜が反対へ動きます。"
+  step 5.65m "CAP が CONT の半分まで下がったので、OUT は High に戻りました。これで 1 周です。膜がこの速さで行ったり来たりして、音になります。C3 があるので、OUT の動かない電圧の分はスピーカーに流れ続けません。"
+  step 9m "EN が Low になると、途中でもすぐに止まります。OUT は Low のままで、CAP は {V(CAP)} まで下がります。C3 の残りがゆっくり抜けて、音も止まります。"
+  calc low = par(10kΩ, R3) Ω "CONT から GND までの抵抗です。IC の中では、VCC と GND の間に 5 kΩ が 3 本並び、CONT は上から 1 本目の下につながっています。下の 2 本（10 kΩ）と R3 が並列になります。"
+  calc Vc = VCC * low / (5kΩ + low) V "CONT の電圧で、OUT が Low に変わる境目です。High に戻る境目は、この半分です。"
+  calc up = (R1 + R2) * C1 * ln((VCC - Vc / 2) / (VCC - Vc)) s "OUT が High の時間です。CAP が、境目の半分から境目まで上がります。"
+  calc down = R2 * C1 * ln(2) s "OUT が Low の時間です。ちょうど半分に下がる時間なので、境目がどこにあっても同じです。"
+  calc 1 / (up + down) Hz "音の高さです。R3 を小さくすると up だけが短くなり、高い音になります。"
+
 @style
   lang ja
 
@@ -44,3 +57,13 @@ pin U1.OUT    OUT   output
   note "The voltages at which TRIG and THRES act go by the one at CONT. With nothing there, three resistors of 5 kΩ inside make it two thirds of the supply. Usually it only gets 10 nF, to keep noise out."
   note "A smaller R3 brings CONT down, C1 goes up and down by less, and the pitch rises. Another signal there changes the pitch, or the width of a pulse, from outside."
   note "OUT of an NE555 comes up only to about 1.3 V under its supply, but it can carry 200 mA. A CMOS one such as the LMC555 comes up close to its supply and uses less current, but cannot carry as much."
+  step "EN is Low, so U1 is held in reset. OUT is Low, DIS is joined to GND, and the {I(R1)} from R1 only flow away there. CAP is at {V(CAP)}, and there is no sound."
+  step "With EN High it begins to run. While OUT is High, DIS is let go, C1 charges through R1 and R2, and CAP rises. From OUT {I(SPK1)} flow through C3, R4 and SPK1 and move the cone of the speaker one way."
+  step "At the {V(CONT)} of CONT, OUT went Low, and C1 empties through R2 and DIS. C3 holds a voltage, so SND goes below 0 V, to {V(SND)}. Now {I(SPK1)} flow through the speaker the other way, and the cone moves back."
+  step "CAP came down to half of CONT, and OUT is High again. That is one round. The cone goes to and fro this fast, which makes the tone. Because of C3 the steady part of the voltage at OUT does not keep a current flowing in the speaker."
+  step "When EN goes Low it stops at once, even halfway. OUT stays Low, and CAP falls to {V(CAP)}. What is left in C3 drains away slowly, and the sound is over."
+  calc "The resistance from CONT to GND. Inside the IC three resistors of 5 kΩ stand in a row between VCC and GND, and CONT is joined below the first from the top. The lower two (10 kΩ) are in parallel with R3."
+  calc "The voltage of CONT, where OUT goes Low. It goes back to High at half of that."
+  calc "How long OUT is High: CAP rises from half of the threshold to the threshold."
+  calc "How long OUT is Low. It is the time to fall to just half, so it is the same wherever the threshold is."
+  calc "The pitch. A smaller R3 only makes “up” shorter, and the tone is higher."

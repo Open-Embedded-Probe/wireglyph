@@ -42,6 +42,20 @@ pin U3.SCL   SCL1 input
   note "はじめに、IC 自身の番地 0x70 に 1 バイトを書きます。1 になっているビットの枝だけがつながります。0x01 なら 0 番、0x02 なら 1 番です。その後は、いつもの I2C と同じように 0x48 を呼びます。"
   note "中のスイッチは、どちらの向きにも通します。だから、センサーの返事も MCU に届きます。枝ごとにプルアップの抵抗が要ります。つながっている間は、両側の抵抗が並んだのと同じになります。"
 
+@learn
+  need open-drain pull-up i2c binary series-parallel
+  step 112.8u "まず MCU は、切り替え役の U1 を番地 0x70 で呼びます。SDA は {V(SDA)} まで下がっていますが、U1 の中のスイッチはまだ全部切れているので、SDA0 は {V(SDA0)} のままです。U2 も U3 も、この会話を聞いていません。"
+  step 222.8u "番地の後の 1 バイト 0x01 の、最後の桁です。SDA は {V(SDA)} なので 1 です。1 桁が 1 本の枝を表し、一番下の桁は 0 番の枝です。終わりの合図（ストップ）が来ると、U1 は SDA0 と SCL0 を MCU の線につなぎます。"
+  step 442.8u "MCU が 0x48 を呼び、9 回目のクロックで返事を待っています。U2 が SDA0 を {V(SDA0)} に引くと、スイッチを通して SDA も {V(SDA)} に下がり、MCU に届きます。U3 の SDA1 は {V(SDA1)} で、何も知りません。"
+  step 482.8u "U2 が温度を送っています。1 桁ずつ 0001 0100 と出し、ここは 4 桁目の 1 なので、SDA は {V(SDA)} です。2 進数の 10100 は 20 で、U2 の温度の 20 ℃ です。次の 1 バイトは、1 ℃ より細かい部分です。"
+  step 992u "今度は 0x70 に 0x02 を書いて、1 番の枝へ切り替えます。書いている間は 0 番の枝がまだつながっているので、SDA0 も SDA といっしょに動いて {V(SDA0)} です。ストップの後、0 番は離れ、1 番がつながります。"
+  step 1192.8u "同じ 0x48 を呼びましたが、今度は U3 が SDA1 を引いて返事をしています。SDA は {V(SDA)}、離れた枝の SDA0 は {V(SDA0)} です。続けて返る 0001 1110 は 30 で、U3 の 30 ℃ です。"
+  step 472.8u U2=40C "U2 を 40 ℃ にすると、返る数は 40 = 0010 1000 に変わります。3 桁目が 1 になるので、20 ℃ の時に Low だったこの時刻の SDA が、{V(SDA)} になります。"
+  calc Rp = par(R1, R3) Ω "枝がつながっている間の、引き上げる抵抗です。両側の抵抗が並列に働くので、半分になります。"
+  calc VCC / Rp A "その時に、引く端子が 1 つで受け持つ電流です。両側の抵抗の分を合わせて引くので、I2C の決まりの 3 mA までに収まるかを確かめます。"
+  calc 1 * 16 + 1 * 4 "U2 の返事 0001 0100 を、普段の数に直します。1 の桁の重みだけを足します。"
+  calc 2 * 9 / 100kHz s "枝を選ぶための 2 バイト（番地と中身）にかかる時間です。1 バイトはクロック 9 回です。枝を替えるたびに、これだけ余分にかかります。"
+
 @style
   lang ja
 
@@ -54,3 +68,14 @@ pin U3.SCL   SCL1 input
   note "Two sensors of the same kind have the same address. On the same lines both would answer at once. A TCA9548A splits an I2C bus into up to eight branches. U2 and U3 are both at 0x48, but on branches of their own they do not get in each other's way."
   note "First a byte is written to the IC itself, at 0x70. Only the branches whose bit is 1 are joined: 0x01 stands for branch 0, and 0x02 for branch 1. After that 0x48 is called as on any I2C bus."
   note "The switches inside pass both ways, so what the sensor answers reaches the MCU. Each branch needs pull-up resistors of its own. While it is joined, those on both sides act in parallel."
+  step "First the MCU calls U1, the one that switches, at address 0x70. SDA is down at {V(SDA)}, but all switches in U1 are still open, and SDA0 stays at {V(SDA0)}. Neither U2 nor U3 hears any of this."
+  step "The last bit of 0x01, the byte after the address. SDA is at {V(SDA)}, a 1. Each bit stands for one branch, and the lowest for branch 0. When the stop comes, U1 joins SDA0 and SCL0 to the lines of the MCU."
+  step "The MCU has called 0x48 and waits for an answer at the ninth clock. U2 pulls SDA0 to {V(SDA0)}. Through the switch SDA goes down as well, to {V(SDA)}, and the MCU sees it. SDA1, where U3 is, stays at {V(SDA1)} and knows nothing of it."
+  step "U2 sends its temperature, bit by bit: 0001 0100. This is the fourth, a 1, so SDA is at {V(SDA)}. Binary 10100 is 20, for the 20 °C of U2. The byte that follows holds the part finer than 1 °C."
+  step "Now 0x02 is written to 0x70 to change to branch 1. While that is being sent branch 0 is still joined, so SDA0 moves along with SDA and is at {V(SDA0)}. After the stop, branch 0 is cut off and branch 1 is joined."
+  step "The same 0x48 is called, but this time it is U3 that pulls SDA1 to answer. SDA is at {V(SDA)}, while SDA0, on the branch cut off, is at {V(SDA0)}. The 0001 1110 that follows is 30, for the 30 °C of U3."
+  step "With U2 at 40 °C the number becomes 40, or 0010 1000. Its third bit is a 1, so SDA, which was Low at this moment for 20 °C, is now at {V(SDA)}."
+  calc "What pulls the line up while a branch is joined. The resistors on both sides act in parallel, which halves the value."
+  calc "The current the one pin that pulls has to take then, from the resistors on both sides. Check that it stays within the 3 mA of the rules of I2C."
+  calc "The answer of U2, 0001 0100, as an ordinary number: add the weights of the bits that are 1."
+  calc "How long the two bytes take that choose a branch, the address and what is written, with nine clocks for each byte. Every change of branch costs this much more."

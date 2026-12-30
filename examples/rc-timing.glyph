@@ -19,6 +19,20 @@ pin MCU.D2 P open-drain
   note "温度が上がるとサーミスターの抵抗は減り、High になるのが早くなります。NTC1 のつまみで温度を変えて、曲がり方を見てください。"
   note "High と Low の境目は、マイコンごとに違い、電源や温度でも動きます。値の分かっている抵抗でも同じように測り、その時間との比で計算すると、境目と C1 の誤差が消えます。"
 
+@learn
+  need open-drain capacitor thermistor rc-time high-low max-rating
+  step 0.3m "D2 が P を Low に引いています。C1 の電気は R1 を通って D2 へ抜けました。NTC1 からの電流 {I(NTC1)} も同じ道で GND へ流れ続け、R1 と端子の中の抵抗で少し電圧が残るので、CAP は {V(CAP)} です。ほぼ空の状態です。"
+  step 0.52m "0.5 ms で D2 が線を離し、MCU は時間を数え始めます。NTC1 を通る {I(NTC1)} は、もう D2 へは行けないので、すべて C1 に流れ込みます。CAP は {V(CAP)} から上がっていきます。"
+  step 1.2m "CAP が {V(CAP)} まで上がると、NTC1 の両端の差が縮み、電流は {I(NTC1)} に減ります。だから、上がり方はだんだんゆるやかになります。D2 は入力としてこの電圧を見ていますが、電流は取りません。"
+  step 1.7m "CAP が {V(CAP)} になり、電源の 70 % を超えたので、MCU は High と読んで数えるのをやめます。離してから約 1.2 ms です。この時間から NTC1 の抵抗を求め、温度に直します。"
+  step 1.2m NTC1=40C "40 ℃ では NTC1 の抵抗が半分ほどに減り、流れ込む電流が増えます。25 ℃ の時はまだ途中だったこの時刻に、CAP はもう {V(CAP)} で、High と読まれています。暖かいほど時間が短くなります。"
+  step 4.9m "そのままにすると、CAP はほぼ電源の電圧 {V(CAP)} まで上がり、電流は {I(NTC1)} に減ります。次に測る時は、また D2 を Low に引いて、C1 を空にするところから始めます。"
+  calc τ = NTC1 * C1 s "時定数です。NTC1 には、今の温度での抵抗が入ります。"
+  calc t = τ * ln(1 / (1 - 0.7)) s "離してから、CAP が電源の 70 % に届くまでの時間です。CAP が 0 V より少し上から始まるので、図ではわずかに短くなります。"
+  calc t / (C1 * ln(1 / (1 - 0.7))) Ω "プログラムがする逆の計算です。測った時間から、NTC1 の抵抗に戻します。"
+  calc VDD / (R1 + 50Ω) A "C1 を空にする瞬間に、端子へ流れ込むいちばん大きな電流です。R1 がないと 66 mA になり、多くの端子の最大定格を超えます。"
+  calc 5 * (R1 + 50Ω) * C1 s "C1 がほぼ空になるまでの時間です。この図では 0.5 ms 引くので、足ります。"
+
 @style
   lang ja
 
@@ -28,3 +42,14 @@ pin MCU.D2 P open-drain
   note "The pin pulls CAP Low to empty C1 and then lets go. C1 charges through NTC1, so the time until CAP reads High goes with the resistance of NTC1. The MCU counts that time."
   note "The warmer it is, the less resistance the thermistor has, and the sooner CAP is High. Change the temperature with NTC1 and see how the curve changes."
   note "Where High begins differs from MCU to MCU, and moves with the supply and the temperature. Time a resistor of a known value the same way and go by the ratio of the two: then neither that nor the error of C1 matters."
+  step "D2 pulls P Low. The charge of C1 has left through R1 into D2. The current from NTC1, {I(NTC1)}, keeps flowing to GND the same way and leaves a little voltage across R1 and the resistance inside the pin, so CAP is at {V(CAP)}: as good as empty."
+  step "At 0.5 ms D2 lets go and the MCU begins to count the time. The {I(NTC1)} through NTC1 can no longer go into D2, so all of it goes into C1. CAP climbs from {V(CAP)}."
+  step "With CAP up at {V(CAP)}, less voltage is left across NTC1 and the current is down to {I(NTC1)}. So CAP rises more and more slowly. D2, now an input, watches this voltage but takes no current."
+  step "CAP is at {V(CAP)}, over 70 % of the supply. The MCU reads High and stops counting, about 1.2 ms after letting go. From this time it works out the resistance of NTC1, and from that the temperature."
+  step "At 40 °C NTC1 has only about half the resistance and more current flows in. At this moment, when CAP was still on its way at 25 °C, it is already at {V(CAP)} and reads as High. The warmer, the shorter the time."
+  step "Left alone, CAP gets almost to the supply, {V(CAP)}, and the current is down to {I(NTC1)}. The next measurement begins with D2 pulling Low again to empty C1."
+  calc "The time constant, with the resistance NTC1 has at the present temperature."
+  calc "The time from letting go until CAP gets to 70 % of the supply. CAP starts a little above 0 V, so it is slightly shorter in the picture."
+  calc "What the program works out the other way round: from the time measured back to the resistance of NTC1."
+  calc "The largest current into the pin, at the moment C1 begins to empty. Without R1 it would be 66 mA, over the maximum rating of most pins."
+  calc "The time until C1 is as good as empty. In this picture the pin pulls for 0.5 ms, which is enough."

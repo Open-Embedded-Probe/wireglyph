@@ -26,6 +26,21 @@ pin MCU.D3 STOP input
   note "時間は IN に比例します。ここでは 1 V あたり約 1.85 ms です。測り終えたら RST を High にして、M1 で C1 を空にします。"
   note "C1 が 1 割大きいと、時間も 1 割延びます。そこで、分かっている電圧でも測って比べるか、同じ C1 を決まった電流で放電する時間も測って、誤差を打ち消します。後の方法は二重積分型と呼ばれ、テスターに使われています。"
 
+@learn
+  need divider bjt constant-current charge comparator mosfet adc
+  step 0.5m "R2 と R3 が、PNP トランジスター Q1 のベースを {V(B)} にします。エミッターの E はそれより約 0.65 V 高い {V(E)} に決まるので、R1 の両端はいつも {V(VDD,E)} です。R1 には一定の {I(R1)} が流れます。"
+  step 0.5m "その電流は、ほとんどが Q1 のコレクターから {I(Q1)} となって出てきます。今は RST が High で M1 がオンなので、すべて M1 を通って GND へ流れ、C1 はたまりません。RAMP は {V(RAMP)} です。"
+  step 2m "1 ms に MCU が RST を Low にして、時間を数え始めました。M1 がオフになり、電流の行き先は C1 だけです。一定の電流でたまるので、RAMP はまっすぐ上がります。今は {V(RAMP)} です。"
+  step 3.7m "CMP1 の + の入力は RAMP、− の入力は測りたい IN です。RAMP は {V(RAMP)} で、まだ IN の {V(IN)} より低いので、STOP は Low です。"
+  step 3.9m "RAMP が IN を超えて {V(RAMP)} になり、STOP が {V(STOP)} に変わりました。MCU は、ここで数えるのをやめます。IN が高いほど追いつくのが遅いので、時間が電圧を表します。"
+  step 3.9m V1=3V "IN を 2 倍の 3 V にすると、同じ時刻の RAMP はやはり {V(RAMP)} ですが、IN まではまだ半分ほどです。STOP は Low のままで、追いつくまでに 2 倍の時間がかかります。"
+  step 9.05m "MCU が RST を High にすると、M1 が C1 を GND につなぎ、RAMP は一瞬で {V(RAMP)} に戻ります。これで次を測る用意ができました。"
+  calc Vb = VDD * R3 / (R2 + R3) V "ベースの電圧です。ベースの電流はごくわずかなので、分圧だけで求められます。"
+  calc I = (VDD - Vb - 0.65V) / R1 A "C1 に流れ込む一定の電流です。0.65 V は、Q1 のエミッターとベースの間の電圧です。"
+  calc slope = I / C1 V/s "RAMP が 1 秒間に上がる電圧です。C1 が大きいほど、ゆっくりになります。"
+  calc V1 / slope s "RAMP が IN に追いつくまでの時間です。MCU は、逆に 時間 × slope で電圧を求めます。"
+  calc slope * 1us V "MCU が 1 µs ずつ数える時に、区別できる電圧の細かさです。"
+
 @style
   lang ja
 
@@ -35,3 +50,15 @@ pin MCU.D3 STOP input
   note "Q1 pushes a set current of about 0.54 mA into C1, so RAMP climbs in a straight line. The moment it passes IN, STOP goes High. The MCU counts the time from taking RST Low to STOP going High."
   note "The time is proportional to IN, here about 1.85 ms for each volt. Once it has measured, the MCU takes RST High and M1 empties C1."
   note "With C1 a tenth larger the time is a tenth longer too. So a known voltage is measured as well and compared, or the time that the same C1 takes to empty at a set current, which cancels the error. The latter is called dual slope and is used in multimeters."
+  step "R2 and R3 put the base of Q1, a PNP transistor, at {V(B)}. Its emitter E settles about 0.65 V higher, at {V(E)}, so R1 always has {V(VDD,E)} across it. A constant {I(R1)} flows through R1."
+  step "Nearly all of that current comes out of the collector of Q1, as {I(Q1)}. For now RST is High and M1 is on, so all of it goes through M1 to GND and C1 does not fill. RAMP is at {V(RAMP)}."
+  step "At 1 ms the MCU took RST Low and began to count the time. M1 is off, and the current can only go into C1. Filled by a constant current, RAMP climbs in a straight line. It is at {V(RAMP)} now."
+  step "The + input of CMP1 is RAMP, its − input is IN, the voltage to measure. RAMP is at {V(RAMP)}, still lower than the {V(IN)} of IN, so STOP is Low."
+  step "RAMP has passed IN and is at {V(RAMP)}, and STOP has gone to {V(STOP)}. Here the MCU stops counting. The higher IN is, the later RAMP catches up, so the time stands for the voltage."
+  step "With IN twice as high, at 3 V, RAMP is at {V(RAMP)} at this time just the same, but that is only about half of the way to IN. STOP is still Low, and catching up takes twice as long."
+  step "The MCU takes RST High. M1 joins C1 to GND and RAMP is back at {V(RAMP)} in an instant, ready for the next measurement."
+  calc "The voltage of the base. The base current is very small, so the divider alone gives it."
+  calc "The constant current that flows into C1. 0.65 V is the voltage between the emitter and the base of Q1."
+  calc "How many volts RAMP climbs in a second. The larger C1, the slower."
+  calc "The time RAMP takes to catch up with IN. The MCU goes the other way: time × slope gives the voltage."
+  calc "The smallest difference in voltage that can be told when the MCU counts in steps of 1 µs."

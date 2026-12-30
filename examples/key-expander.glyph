@@ -46,6 +46,20 @@ pin U1.GPB2  COL3  input
   note "続けて 0x13 番（GPIOB）を読みます。1 行目は 0x07 で、どれも押されていません。2 行目は 0x05 で、下から 2 つ目の桁が 0 なので、押されているのは 2 行目の 2 列目、SW5 です。"
   note "調べるだけで 1 周に約 0.8 ms かかります。いつも調べ続ける代わりに、3 行とも引いておき、列のどれかが Low になったら INTB で知らせてもらう方法もあります。"
 
+@learn
+  need pull-up open-drain matrix i2c binary
+  need "I/O エキスパンダー（MCP23017）" "I2C で命令を受けて、マイコンの代わりに 16 本の端子を動かす IC です。中のレジスター（番号の付いた 1 バイトの置き場所）に書くと、端子の入出力やプルアップが決まります。端子の High と Low も、レジスターを読めば分かります。1 ビットが端子 1 本に当たります。"
+  step 5u "始まる前、SDA と SCL は、4.7 kΩ のプルアップで {V(SDA)} です。どちらも High の間は、誰も話していません。U1 の端子は電源を入れた直後は全部が入力で、中のプルアップもまだ切れています。"
+  step 115u "MCU が 0x0D 番に 0x07 を書き終えました。2 進数で 0000 0111 なので、GPB0〜GPB2 の 3 本だけ、中のプルアップが入ります。COL1 と COL3 は {V(COL1)} に上がり、High と読める状態になりました。"
+  step 300u "0x00 番に 0xFE を書いて ROW1 だけを Low に引き、0x13 番を読んだ後です。押されている SW5 は 2 行目なので、ROW1 とはつながらず、COL2 は {V(COL2)} のままです。3 桁とも 1 の 0x07 が返りました。"
+  step 475u "0xFD を書くと、ROW1 が離され、代わりに ROW2 が Low に引かれます。U1 の中の電源から、中のプルアップ、COL2、SW5、ROW2 と通って {I(SW5)} が流れます。ほとんどの電圧はプルアップの抵抗にかかり、COL2 は {V(COL2)} です。"
+  step 590u "この状態で 0x13 番を読むと、0x05、2 進数で 101 が返ります。右から COL1、COL2、COL3 の順で、COL2 の桁だけが 0 です。プログラムは、今引いている 2 行目と合わせて、SW5 だと決めます。"
+  step 900u "最後に 0xFB で ROW3 を引いて読み終えました。ROW2 が離されて電流の出口がなくなったので、COL2 は {V(COL2)} に戻っています。3 行を調べ終え、また 1 行目から繰り返します。"
+  calc VDD / 100kΩ A "押したボタンを通る電流です。MCP23017 の中のプルアップは約 100 kΩ です。"
+  calc VDD / R1 A "SDA を Low に引く時に、引く側の端子へ流れ込む電流です。I2C の端子は 3 mA まで引けると決められているので、余裕があります。"
+  calc tb = 9 / 400kHz s "1 バイトを送る時間です。データの 8 ビットに、受け取ったという返事の 1 ビットが付きます。"
+  calc 7 * tb s "1 行に最低限かかる通信の時間です。行を選ぶのに 3 バイト、列を読むのに 4 バイト送ります。実際には、間を空ける分だけ長くなります。"
+
 @style
   lang ja
 
@@ -58,3 +72,14 @@ pin U1.GPB2  COL3  input
   note "A row is chosen by 0x00 (IODIRA). With 0xFE only GPA0 is an output and pulls ROW1 Low; the others are inputs and let go. What they put out is 0 from the start, so it need not be written."
   note "Then 0x13 (GPIOB) is read. For row 1 it is 0x07: none is pressed. For row 2 it is 0x05, whose second bit from below is 0, so the button in column 2 of row 2 is pressed: SW5."
   note "One round takes some 0.8 ms. Instead of asking all the time, all three rows can be pulled, and INTB tells when any column goes Low."
+  need "An I/O expander (MCP23017)" "An IC that works 16 pins for the MCU on orders it gets over I2C. Writing to its registers (numbered places of one byte each) makes pins inputs or outputs and turns pull-ups on; reading one tells which pins are High and Low. Each bit stands for one pin."
+  step "Before it starts, the pull-ups of 4.7 kΩ hold SDA and SCL at {V(SDA)}. While both are High nobody is talking. Just after the supply comes on, all the pins of U1 are inputs and its pull-ups are still off."
+  step "The MCU has written 0x07 to 0x0D. In binary that is 0000 0111, so the pull-ups inside turn on for three pins only, GPB0 to GPB2. COL1 and COL3 have gone up to {V(COL1)} and can now be read as High."
+  step "0xFE was written to 0x00, which pulls ROW1 alone Low, and then 0x13 was read. SW5 is pressed, but it is in row 2 and not joined to ROW1, so COL2 is still at {V(COL2)}. The answer was 0x07: all three bits 1."
+  step "With 0xFD, ROW1 is let go and ROW2 pulled Low instead. {I(SW5)} flows from the supply inside U1 through its pull-up, COL2, SW5 and ROW2. Nearly all of the voltage is across the pull-up, and COL2 is at {V(COL2)}."
+  step "Reading 0x13 now gives 0x05, in binary 101. From the right the bits are COL1, COL2 and COL3, and only that of COL2 is 0. Row 2 is the one being pulled, so the program knows it is SW5."
+  step "Last, 0xFB pulled ROW3 and the columns were read. ROW2 has been let go, the current has no way out, and COL2 is back at {V(COL2)}. All three rows are done, and it starts again with the first."
+  calc "The current through the pressed button. The pull-ups inside an MCP23017 have about 100 kΩ."
+  calc "The current into the pin that pulls SDA Low. A pin for I2C has to be able to pull 3 mA, so there is plenty to spare."
+  calc "The time for one byte: 8 bits of data and one more for the answer that it has been received."
+  calc "The least time the talking takes for one row: 3 bytes to choose the row and 4 to read the columns. With the gaps in between it takes longer."

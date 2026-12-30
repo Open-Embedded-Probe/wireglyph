@@ -15,6 +15,19 @@ M3  VDS G3  GND 1.5 1
   note "ドレインの電圧が、ゲートの電圧からしきい値を引いた値を超えると、電流は頭打ちになります。しきい値より 0.5 V、1 V、1.5 V 高いゲートで、電流は 1 倍、4 倍、9 倍です。差の 2 乗で増えます。"
   note "オンにしたつもりでも、ゲートの電圧が足りないと平らな所に入り、ドレインに大きな電圧が残って熱くなります。マイコンの 3.3 V で動かすなら、しきい値の低いものを選びます。"
 
+@learn
+  need mosfet ohm power load-line
+  need "MOSFET の 2 つの領域" "ドレインの電圧が低い間は、電圧に比例して電流が増え、抵抗のように働きます（線形領域）。ドレインの電圧が「ゲートの電圧 − しきい値」を超えると、電流は増えなくなり、ゲートだけで決まります（飽和領域）。スイッチは線形領域、増幅は飽和領域で使います。トランジスターの「飽和」はスイッチがオンの状態のことで、意味が逆なので、注意してください。"
+  step V1=0.1 "ドレインの電圧が 0.1 V の時は、3 つとも抵抗のように働きます。ゲートが 2 V の M1 には {I(M1)}、2.5 V の M2 には {I(M2)}、3 V の M3 には {I(M3)} が流れます。ゲートが高いほど抵抗が小さいからです。"
+  step V1=0.5 "0.5 V まで上げると、M3 は {I(M3)} に増えて、まだ坂の途中です。M1 は {I(M1)} で、ちょうど坂の終わりに着きました。ゲートがしきい値より 0.5 V 高いだけなので、0.5 V で頭打ちになります。"
+  step V1=2 "2 V では、3 つとも平らな所にいます。M1 は {I(M1)}、M2 は {I(M2)}、M3 は {I(M3)} です。ゲートの電圧が、しきい値より 0.5 V、1 V、1.5 V 高く、その 2 乗の 1 対 4 対 9 になっています。"
+  step V1=5 "5 V に上げても、M1 は {I(M1)}、M3 は {I(M3)} のままです。電流が増えない代わりに熱が増え、M3 では {P(M3)} になります。オンのつもりでここに入ると、部品が焼けることがあります。"
+  calc V2 - M1 V "M1 の電流が頭打ちになる、ドレインの電圧です。ゲートの電圧からしきい値を引きます。"
+  calc V4 - M3 V "M3 では、ここまで抵抗のように働きます。"
+  calc ((V4 - M3) / (V2 - M1))^2 "平らな所での、M3 と M1 の電流の比です。しきい値を超えた分の 2 乗で決まります。"
+  calc I(M3) / I(M1) "図の計算での比です。上の値と合います。"
+  calc 5V - I(M1) * 10Ω V "5 V の電源と M1 の間に 10 Ω の負荷を入れたら、M1 に残る電圧です。ゲートが 2 V では電流が足りず、負荷にはわずかしかかかりません。電圧のほとんどが M1 に残って、熱になります。"
+
 @style
   lang ja
 
@@ -25,3 +38,13 @@ M3  VDS G3  GND 1.5 1
   note "On the slope at the left the current grows with the voltage, like that of a small resistor. This is the part used for switching. The higher the gate, the steeper the slope and the lower the resistance."
   note "Once the drain is higher than the gate less the threshold, the current grows no more. With the gate 0.5, 1 and 1.5 V over the threshold it is 1, 4 and 9 times as large: it goes with the square of that."
   note "With too little voltage at the gate, one that is meant to be on ends up on the flat part, is left with a large voltage at its drain and gets hot. To drive one with the 3.3 V of an MCU, choose one with a low threshold."
+  need "The two regions of a MOSFET" "While the voltage at the drain is low, the current grows with it, as in a resistor (the linear region). Once the drain is higher than the gate less the threshold, the current grows no more, and only the gate sets it (the saturation region). Switches work in the linear region, amplifiers in saturation. Take care: with a bipolar transistor “saturation” means a switch that is on, which is the opposite."
+  step "With 0.1 V at the drains all three work like resistors. M1, with 2 V at its gate, carries {I(M1)}, M2 with 2.5 V {I(M2)} and M3 with 3 V {I(M3)}. The higher the gate, the lower the resistance."
+  step "At 0.5 V M3 carries more, {I(M3)}, and is still on the slope. M1, at {I(M1)}, has just come to the end of it. Its gate is only 0.5 V over the threshold, so 0.5 V are where it goes flat."
+  step "At 2 V all three are on the flat part. M1 carries {I(M1)}, M2 {I(M2)} and M3 {I(M3)}. Their gates are 0.5 V, 1 V and 1.5 V over the threshold, and the currents go with the square of that: 1 to 4 to 9."
+  step "At 5 V M1 still carries {I(M1)} and M3 {I(M3)}. The current does not grow, but the heat does: {P(M3)} in M3. A part that ends up here when it is meant to be on may burn."
+  calc "The voltage at the drain where the current of M1 goes flat: the gate less the threshold."
+  calc "M3 works like a resistor up to here."
+  calc "How many times the current of M1 flows in M3 on the flat part. It goes with the square of what the gate is over the threshold."
+  calc "The same as the circuit here comes to. The two agree."
+  calc "With a load of 10 Ω between a supply of 5 V and M1, this would stay across M1. With 2 V at the gate too little current flows, and the load gets very little. Most of the voltage stays at M1 and becomes heat."

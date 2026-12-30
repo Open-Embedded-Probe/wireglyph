@@ -26,6 +26,21 @@ pin MCU.D2   PG    input
   note "R1 を外すと 20 V が来ます。はんだ付けの不良ひとつで、12 V 用の部品が壊れます。つなぐ部品は 20 V に耐えるものにするか、間に保護を入れます。"
   note "PG は、頼んだ電圧になると Low になります。つないですぐは 5 V なので、12 V で動くものは、PG が Low になってから動かします。12 V を出せない充電器では、頼んでも来ません。"
 
+@learn
+  need voltage usb-c open-drain pull-up power max-rating
+  need "USB PD の話し合い" "USB PD（Power Delivery）は、充電器と機器が CC の線で通信して、電圧と電流を決めるしくみです。まず充電器が、出せる電圧と電流の一覧（5 V 3 A、9 V 3 A など）を送ります。機器がその中から 1 つを選んで頼み、充電器が「分かった」と返事をしてから電圧を変えます。"
+  step 50m "差したばかりです。充電器はまだ 5 V しか出さず、VBUS は {V(VBUS)} です。U1 は PG を離しているので、R2 が PG を {V(PG)} に引き上げています。MCU は、まだ 12 V が来ていないと分かります。"
+  step 50m "この時の LOAD1 には {V(VBUS)} しかかからず、電流も {I(LOAD1)} と少なめです。12 V で動く物は、この電圧では正しく動きません。U1 はこの間に、R1 の値を見て、充電器に 12 V を頼みます。"
+  step 100.1m "話がまとまり、充電器が電圧を上げています。VBUS は {V(VBUS)} まで来ました。C1 の電圧も一緒に上げなければならないので、LOAD1 の電流のほかに、C1 をためる電流も流れます。"
+  step 150m "VBUS が {V(VBUS)} に届きました。U1 は PG を GND へ引いて {V(PG)} にします。MCU はこれを見てから、12 V を使う物を動かします。LOAD1 には {I(LOAD1)} が流れています。"
+  step 150m R1=6.8k "R1 を 6.8 kΩ に替えると、頼む電圧が 9 V に変わり、VBUS は {V(VBUS)} です。通信の中身を変えるのに、抵抗 1 本を替えるだけで済みます。"
+  step 150m R1=off "R1 を外すと、U1 は 20 V を頼み、VBUS は {V(VBUS)} になります。LOAD1 の最大の 14 V を超え、電流も {I(LOAD1)} に増えます。はんだ付けの不良でも同じことが起きます。"
+  calc P = 12V * 500mA W "LOAD1 が使う電力です。充電器の一覧に、この電力を出せる 12 V があるかを確かめます。"
+  calc P / 5V A "同じ電力を 5 V でもらう時の電流です。電圧を上げると、同じ電力でも電流が減ります。"
+  calc (P / 5V)^2 / (P / 12V)^2 "ケーブルで熱になる電力は、電流の 2 乗に比例します。5 V でもらうと、12 V の時の何倍になるかです。"
+  calc V33 / R2 A "PG が Low の時に、R2 を通って U1 へ流れる電流です。"
+  calc C1 * 30mV / 1us A "電圧が上がる間に、C1 をためる電流です。充電器が 1 µs に 30 mV ずつ上げるとして求めます。C1 が大きすぎると、この電流も大きくなります。"
+
 @style
   lang ja
 
@@ -38,3 +53,15 @@ pin MCU.D2   PG    input
   note "The resistor from CFG1 to GND says which voltage: 9 V for 6.8 kΩ, 12 V for 24 kΩ, 15 V for 56 kΩ. The datasheet names no others, so do not use any."
   note "Take R1 out, and 20 V arrive. One bad solder joint is enough to destroy parts made for 12 V. Choose parts that stand 20 V, or put something in between that guards them."
   note "PG goes Low once the voltage is there. At first there are only 5 V, so wait for PG before turning on what needs 12 V. A charger that has no 12 V will not give them, however it is asked."
+  need "How USB PD agrees" "With USB PD (Power Delivery) the charger and the device talk over the CC line and agree on a voltage and a current. First the charger sends a list of what it can give, such as 5 V 3 A and 9 V 3 A. The device asks for one of them, and the charger says yes before it changes the voltage."
+  step "It has just been plugged in. The charger only gives 5 V yet, and VBUS is at {V(VBUS)}. U1 lets go of PG, so R2 pulls it up to {V(PG)}. That tells the MCU that the 12 V are not there."
+  step "Meanwhile LOAD1 has only {V(VBUS)} across it and a small current, {I(LOAD1)}. What is made for 12 V does not work properly on this. In this time U1 looks at the value of R1 and asks the charger for 12 V."
+  step "They have agreed, and the charger is raising the voltage. VBUS has come to {V(VBUS)}. C1 has to go up with it, so besides the current of LOAD1 there is one that charges C1."
+  step "VBUS has arrived at {V(VBUS)}. U1 pulls PG to GND, down to {V(PG)}. Only when it sees this does the MCU turn on what needs 12 V. {I(LOAD1)} flow through LOAD1."
+  step "With 6.8 kΩ for R1 it asks for 9 V, and VBUS is at {V(VBUS)}. One resistor is all it takes to change what is said to the charger."
+  step "Without R1, U1 asks for 20 V, and VBUS goes to {V(VBUS)}. That is above the maximum of LOAD1, 14 V, and its current grows to {I(LOAD1)}. A bad solder joint does the same."
+  calc "The power LOAD1 uses. Check that the list of the charger has 12 V with this much power."
+  calc "The current for the same power at 5 V. With a higher voltage, the same power takes less current."
+  calc "The heat in a cable goes by the square of the current. This is how many times more it would be at 5 V than at 12 V."
+  calc "The current through R2 into U1 while PG is Low."
+  calc "The current that charges C1 while the voltage goes up, if the charger raises it by 30 mV in each µs. With a very large C1 this current gets large too."

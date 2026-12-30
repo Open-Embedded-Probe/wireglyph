@@ -23,6 +23,20 @@ pin CTRL.G G output 5
   note "オンの割合を D とすると、OUT は V1 × D ÷ (1 − D) です。半分なら V1 と同じ 5 V で、D1 で失う分だけ下がります。V1 を動かしたら、割合も動かして OUT を戻してみてください。IC はこれを自動でします。"
   note "C1 が直流を止めるので、止めている間に OUT へ電流が漏れません。ふつうの昇圧では、止めても L1 と D1 を通って入力がそのまま出てしまいます。"
 
+@learn
+  need inductor capacitor converter volt-second mosfet schottky
+  step 4u "M1 はまだオフです。L1 の先は C1 と M1 だけで、C1 は動かない電流を通しません。そのため OUT は {V(OUT)} です。C1 の両端は、L1 の側が高い {V(SW,X)} にたまっています。"
+  step 2.9075m "落ち着いてきた後の、M1 がオンの時間です。SW が GND につながり、L1 に V1 の 5 V がかかって、電流が {I(L1)@2.9053m} から {I(L1)@2.9098m} まで増えます。C1 の左が 0 V に下がったので、右の X は {V(X)} になります。"
+  step 2.9075m "X が GND より低いので、L2 にも約 5 V がかかり、GND から L2 を上る電流も増えます。この電流は C1 を通って M1 へ来るので、M1 には 2 つの合計の {I(M1)} が流れます。D1 は止まっていて、R1 の {I(R1)} は C2 が出します。"
+  step 2.9102m "M1 がオフになると、L1 の電流 {I(L1)} は C1 を通って X へ、L2 の電流 {I(L2)} もそのまま X へ来ます。合わせて {I(D1)} が D1 を通り、C2 をためながら R1 に流れます。SW は、X に C1 の電圧を足した {V(SW)} まで上がります。"
+  step 2.9148m "この間、L1 には {V(SW,VIN)}、L2 には {V(X)} が逆向きにかかるので、どちらの電流も減ります。L1 は {I(L1)} になりました。C1 は、オフの間に L1 からもらい、オンの間に L2 へ渡すので、いつも約 5 V のままです。"
+  step 2.9075m V1=3.3 CTRL.G=61% "V1 を 3.3 V に下げ、オンの割合を 61 % に増やしました。入力の方が低くなっても、OUT は {V(OUT)} あります。オンとオフの割合を変えるだけで、入力より高くも低くもできます。"
+  calc D = CTRL.G % "M1 がオンの割合です。CTRL.G が High の時間の割合と同じです。"
+  calc V1 * D / (1 - D) - 0.4V V "OUT の目安です。L1 で増える分 V1 × D と、減る分 OUT × (1 − D) を等しいと置き、D1 の約 0.4 V を引きます。図の OUT は、始まりの揺れがまだ少し残っていて、この前後を動きます。"
+  calc V1 * CTRL.G.on / L1 A "オンの間に L1 の電流が増える量です。L2 も同じ 5 V がかかり、同じ値なので、同じだけ増えます。"
+  calc V1 + V(OUT)@2.9102m V "M1 がオフの間に耐える電圧の目安です。入力と出力を足した大きさになります。"
+  calc I(R1)@2.9102m * D / (1 - D) A "L1 の電流の平均の目安です。L2 の平均は、R1 の電流と同じです。割合が大きいほど、L1 と電源に大きな電流が流れます。"
+
 @style
   lang ja
 
@@ -32,3 +46,14 @@ pin CTRL.G G output 5
   note "This is for an input that may be over or under the output, as when 3.3 V are made from one lithium-ion cell. It is a boost converter with C1 and L2 added."
   note "With D for the share of time M1 is on, OUT is V1 × D / (1 − D). At a half it is the same 5 V as V1, less what is lost in D1. Move V1, then bring OUT back with the share: an IC does that by itself."
   note "C1 stops direct current, so nothing gets to OUT while it is turned off. In a plain boost converter the input still comes out through L1 and D1."
+  step "M1 has not been on yet. All that follows L1 is C1 and M1, and C1 lets no steady current through, so OUT is at {V(OUT)}. C1 is charged to {V(SW,X)}, with the side of L1 the higher one."
+  step "Nearly settled, in the time when M1 is on. SW is joined to GND, the 5 V of V1 stand across L1, and its current grows from {I(L1)@2.9053m} to {I(L1)@2.9098m}. The left of C1 has gone down to 0 V, so X on its right is at {V(X)}."
+  step "As X is below GND, about 5 V stand across L2 too, and a current that comes up from GND through it grows as well. It goes through C1 into M1, which carries the two together, {I(M1)}. D1 is off, and C2 gives the {I(R1)} of R1."
+  step "M1 turns off. The {I(L1)} of L1 go through C1 to X, and the {I(L2)} of L2 come to X as well. Together {I(D1)} flow through D1, charge C2 and feed R1. SW is higher than X by the voltage of C1, at {V(SW)}."
+  step "Now {V(SW,VIN)} stand across L1 and {V(X)} across L2 the other way round, and both currents go down. That of L1 is at {I(L1)}. C1 takes in from L1 in the off-time and gives to L2 in the on-time, so it stays at about 5 V."
+  step "V1 is down to 3.3 V, and the share of the on-time up to 61 %. Although the input is now the lower one, OUT is at {V(OUT)}. The share alone decides whether the output is above the input or below it."
+  calc "The share of the time that M1 is on, the same as that of CTRL.G being High."
+  calc "Roughly OUT. It follows from setting what L1 gains, V1 × D, equal to what it loses, OUT × (1 − D), and taking off about 0.4 V for D1. OUT in the circuit here still has a little of the swing from the start and moves around this value."
+  calc "How much the current of L1 grows while M1 is on. L2 has the same 5 V across it and the same value, so it gains just as much."
+  calc "Roughly what M1 has to stand while it is off: the input and the output added up."
+  calc "Roughly the average current of L1. That of L2 is the same as the current of R1. The larger the share, the more flows through L1 and out of the supply."

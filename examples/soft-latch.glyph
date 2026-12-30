@@ -26,6 +26,20 @@ pin MCU.KEEP  KEEP  output
   note "用事が済んだら、マイコンは KEEP を Low にします。Q1 がオフになり、R1 がゲートを電池の電圧へ戻して M1 がオフになります。その後はどこにも電流が流れないので、電池が減りません。"
   note "KEEP が High になる前にボタンを離すと、電源はそのまま切れます。起動に時間がかかるマイコンでは、その分だけ長く押すことになります。"
 
+@learn
+  need pmos pull-up saturation output-pin low-high-side
+  step 10m "ボタンもマイコンも動いていません。R1 が GATE を VBAT につないでいるので、GATE は {V(GATE)} です。M1 はゲートとソースが同じ電圧でオフなので、VDD は {V(VDD)} です。"
+  step 50m "ボタンを押すと、SW1 が GATE を GND につなぎ、GATE は {V(GATE)} になります。M1 がオンになって VDD が {V(VDD)} に上がり、LOAD1 に {I(LOAD1)} が流れます。マイコンが起動を始めますが、KEEP はまだ Low です。"
+  step 100m "起動したマイコンが KEEP を High にすると、R2 を通って Q1 のベースへ {I(R2)} が流れ、Q1 がオンになります。これで GATE は、ボタンと Q1 の両方から GND へ引かれています。"
+  step 300m "ボタンを離しても、Q1 が GATE を {V(GATE)} に引き続けます。R1 から来る {I(R1)} を Q1 が GND へ流しているだけです。M1 はオンのままで、マイコンが自分で自分の電源を保っています。"
+  step 451m "用事が済んだマイコンが KEEP を Low にすると、ベース電流がなくなり、Q1 がオフになります。GATE を引くものがなくなったので、R1 が GATE を {V(GATE)} に戻し、M1 がオフになって VDD は {V(VDD)} に下がります。"
+  step 500m "マイコンの電源がないので、KEEP も {V(KEEP)} です。R3 がベースを GND につないでいるので、Q1 が勝手にオンになることはありません。GATE に電流が流れる道がどこにもないので、R1 にも電流は流れません。"
+  calc Ib = (MCU - 0.65V) / R2 A "Q1 のベース電流です。KEEP の High の電圧から、ベースの約 0.65 V を引いた分が R2 にかかります。"
+  calc Ic = VBAT / R1 A "オンの間に Q1 が引く必要のある電流です。R1 を流れる分だけです。"
+  calc Ic / Q1 A "そのために最低限必要なベース電流です。上の Ib がこれよりずっと大きいので、Q1 はしっかりオンになります。"
+  calc Ib + Ic A "電源を保つために、オンの間だけ使っている電流です。LOAD1 の 20 mA に比べるとわずかです。"
+  calc 20mA * M1.ohms V "M1 で下がる電圧です。マイコンには、ほぼ電池の電圧がそのまま届きます。"
+
 @style
   lang ja
 
@@ -39,3 +53,14 @@ pin MCU.KEEP  KEEP  output
   note "Pressing the button joins the gate of M1 to GND: M1 turns on and the MCU gets its supply. As soon as it runs, the MCU makes KEEP High. Q1 then goes on pulling the same gate, so the supply stays when the button is released."
   note "When its work is done, the MCU makes KEEP Low. Q1 turns off, R1 brings the gate back to the voltage of the battery and M1 turns off. After that no current flows anywhere, and the battery lasts."
   note "If the button is released before KEEP is High, the supply simply goes off again. An MCU that takes long to start needs the button held for that long."
+  step "Neither the button nor the MCU does anything. R1 joins GATE to VBAT, so GATE is at {V(GATE)}. With its gate and source at the same voltage M1 is off, and VDD is at {V(VDD)}."
+  step "The button is pressed: SW1 joins GATE to GND, at {V(GATE)}. M1 turns on, VDD goes up to {V(VDD)}, and {I(LOAD1)} flow through LOAD1. The MCU begins to start, but KEEP is still Low."
+  step "The MCU has started and puts KEEP High. {I(R2)} flow through R2 into the base of Q1, which turns on. Now both the button and Q1 pull GATE to GND."
+  step "The button is released, but Q1 goes on holding GATE at {V(GATE)}. All it has to lead to GND is the {I(R1)} that come through R1. M1 stays on: the MCU keeps up its own supply."
+  step "Its work done, the MCU puts KEEP Low. The base current is gone and Q1 turns off. Nothing pulls GATE down any more, so R1 brings it back to {V(GATE)}, M1 turns off, and VDD falls to {V(VDD)}."
+  step "Without a supply for the MCU, KEEP is at {V(KEEP)} as well. R3 joins the base to GND, so Q1 cannot turn on by itself. There is no path left for a current out of GATE, so none flows in R1 either."
+  calc "The base current of Q1. What is left of the High of KEEP after the 0.65 V or so of the base stands across R2."
+  calc "The current that Q1 has to pull while it is on: just that through R1."
+  calc "The least base current this takes. Ib above is far larger, so Q1 is fully on."
+  calc "What it takes to keep the supply on. Next to the 20 mA of LOAD1 it is very little."
+  calc "The voltage lost in M1. The MCU gets almost the full voltage of the battery."

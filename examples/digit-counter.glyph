@@ -53,6 +53,21 @@ frame "7 セグメント LED" LED1 LED2 LED3 LED4 LED5 LED6 LED7
   note "押しボタンの接点は、押した時と離した時に細かく弾みます。そのままつなぐと、1 回押しただけで何回分も進みます。R8 と C1 で弾みをならし、シュミットトリガーの NOT1 で、はっきりした High と Low に直します。"
   note "桁を増やす時は、Q4A を、CD4518 のもう片方の ENABLEB につなぎます。CLOCKB は GND につなぎます。9 から 0 に戻る時に Q4A が下がるので、次の桁が 1 つ進みます。"
 
+@learn
+  need pull-up rc-time bounce hysteresis binary flip-flop led
+  step 0.2 "ボタンを押していない時は、R8 が CLK を {V(CLK)} に引き上げ、C1 もその電圧までたまっています。NOT1 は逆を出すので、UP は {V(UP)} です。U1 の数は 0 で、表示も 0 です。"
+  step 301m "SW1 を押すと、C1 の電気が SW1 を通って GND へ一気に抜け、CLK は 0 V 近くまで下がります。NOT1 の出力 UP は High になります。U1 は、UP が上がった瞬間に 1 つ進み、A が {V(A)} になりました。"
+  step 301m "この時、接点はまだ弾んでいて、一瞬離れます。でも C1 は、R8 からの {I(R8)} では少しずつしかたまりません。CLK は {V(CLK)} までしか上がらず、UP は High のままです。だから、数は 1 つしか進みません。"
+  step 505m "ボタンを離すと、R8 を通して C1 がたまっていきます。離して数 ms の今は、CLK がまだ {V(CLK)} です。NOT1 の境目（約 3 V）に届いていないので、UP は High のままです。"
+  step 520m "CLK が {V(CLK)} まで上がり、境目を超えたので、UP は Low になりました。U1 が動くのは UP が上がる時だけなので、離しても数は変わりません。これで次に押される準備ができました。"
+  step 4.7 "9 回押した後です。A と D が High（1 + 8）なので、U2 は 9 の形に光らせます。棒 1 本の電流は、R2 で {I(LED2)} に決まっています。"
+  step 4.9 "10 回目を押すと、U1 は A〜D をすべて Low に戻します。10 にはならず、表示は 0 に戻ります。"
+  calc τ = R8 * C1 s "CLK が上がる速さを決める時定数です。弾みは数 ms なので、それより長くします。"
+  calc VCC * (1 - exp(-1ms / τ)) V "接点が 1 ms 離れた時に、CLK が 0 V から上がる電圧です。NOT1 の境目の 3 V よりずっと低いので、弾みは無視されます。"
+  calc τ * ln(1 / (1 - 0.6)) s "離してから、CLK が電源の 60 %（NOT1 の境目）に届くまでの時間です。これより速く押し直すと、数え落とします。"
+  calc VCC / R8 A "ボタンを押している間、R8 を通して GND へ流れ続ける電流です。R8 が大きいので、わずかで済みます。"
+  calc (U2 - LED2) / (R2 + 50Ω) A "棒 1 本の電流です。50 Ω は、この図での U2 の出力の中の抵抗です。"
+
 @style
   lang ja
 
@@ -65,3 +80,15 @@ frame "7 セグメント LED" LED1 LED2 LED3 LED4 LED5 LED6 LED7
   note "After 9 the CD4518 goes back to 0. With a CD4520, which counts to 15, the CD4511 would leave every LED dark from 10 to 15."
   note "The contacts of a button bounce as it is pressed and let go. Wired straight to the counter, one press would count several times. R8 and C1 smooth the bounces, and NOT1, with a Schmitt trigger, makes a clear High and Low of them."
   note "For one more digit, wire Q4A to ENABLEB of the other half of the CD4518, and CLOCKB to GND. Q4A goes down as 9 turns to 0, and that moves the next digit on by one."
+  step "While the button is not pressed, R8 pulls CLK up to {V(CLK)}, and C1 is charged to the same voltage. NOT1 gives the opposite, so UP is at {V(UP)}. The count of U1 is 0, and a 0 is shown."
+  step "SW1 is pressed. The charge of C1 runs out through SW1 to GND at once, and CLK drops to nearly 0 V. UP, the output of NOT1, goes High. The moment UP rises, U1 moves on by one, and A is now at {V(A)}."
+  step "The contacts are still bouncing, and part for an instant. But with only {I(R8)} from R8, C1 fills slowly. CLK gets no higher than {V(CLK)} and UP stays High. So the count moves on only once."
+  step "The button is let go, and C1 fills through R8. A few ms later CLK is still at {V(CLK)}. That is below the threshold of NOT1, about 3 V, so UP is still High."
+  step "CLK has risen to {V(CLK)}, past the threshold, and UP has gone Low. U1 only moves when UP rises, so letting go does not change the count. It is now ready for the next press."
+  step "After nine presses A and D are High (1 + 8), and U2 lights the shape of a 9. The current of one bar is set by R2, to {I(LED2)}."
+  step "At the tenth press U1 makes A to D all Low again. It does not go on to 10: a 0 is shown."
+  calc "The time constant that says how fast CLK rises. Bounces last a few ms, so it has to be longer."
+  calc "How far CLK rises from 0 V when the contacts part for 1 ms. This is far below the 3 V of the threshold, so the bounce is ignored."
+  calc "The time from letting go until CLK reaches 60 % of the supply, the threshold of NOT1. Press again sooner than this and the press is not counted."
+  calc "The current that flows through R8 to GND as long as the button is held. R8 is large, so it is little."
+  calc "The current of one bar. The 50 Ω are the resistance inside an output of U2 in this drawing."

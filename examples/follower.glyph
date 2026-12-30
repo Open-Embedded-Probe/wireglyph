@@ -19,6 +19,19 @@ R6   OUT GND  10k   "使う側"
   note "R1 と R2 は 5 V を半分にします。ところが、そこに R3 をつなぐと電流を取られ、A は 2.5 V より下がります。使う側の抵抗が小さいほど大きく下がります。"
   note "オペアンプの入力には電流がほとんど流れないので、B は 2.5 V のままです。使う側に流れる電流は、OP1 が自分の電源から出します。"
 
+@learn
+  need ohm divider source-ohms opamp feedback virtual-short
+  step "まず A の側を見ます。電源の 5 V から、R1 と R2 を通って GND へ電流が流れます。R1 と R2 は同じ値なので、ほかに何もつながっていなければ、A は 5 V の半分の 2.5 V になります。"
+  step "ところが、A には使う側の R3 もつながっています。R1 には、R2 の分 {I(R2)} と R3 の分 {I(R3)} を合わせた {I(R1)} が流れます。R1 の両端の電圧が増えるので、A は {V(A)} に下がります。"
+  step "B の側の R4 と R5 も同じ 10 kΩ です。違うのは、B の先が OP1 の + の入力で、電流がほとんど流れないことです。R4 の {I(R4)} がすべて R5 を通るので、B は {V(B)} のままです。"
+  step "OP1 は、+ の入力（B）と − の入力（OUT）を比べます。OUT が B より低ければ上げ、高ければ下げます。差がなくなった所で止まるので、OUT は B と同じ {V(OUT)} になります。"
+  step "使う側の R6 には、OUT から GND へ {I(R6)} が流れます。この電流は OP1 が自分の電源から出すので、R4 と R5 を流れる電流は変わらず、B も動きません。"
+  step R3=1k R6=1k "使う側の抵抗を両方とも 10 分の 1 の 1 kΩ にして、もっと電流を取らせてみます。A は {V(A)} まで下がりますが、OUT は {V(OUT)} のままです。OP1 が出す電流は {I(R6)} に増えています。"
+  calc Vopen = VDD * R2 / (R1 + R2) V "何もつながない時の A の電圧です。R1 と R2 の分圧で決まります。"
+  calc Rlow = par(R2, R3) Ω "R3 をつなぐと、A と GND の間は R2 と R3 の並列になり、抵抗が下がります。"
+  calc VDD * Rlow / (R1 + Rlow) V "R3 をつないだ後の A の電圧です。上の値を使って、もう一度、分圧を計算します。"
+  calc par(R4, R5) Ω "B の側から見た出力の抵抗です。ここから直接電流を取り出すと、1 mA ごとに、この値 × 1 mA だけ電圧が下がります。OP1 は、それを防いでいます。"
+
 @style
   lang ja
 
@@ -29,3 +42,13 @@ R6   OUT GND  10k   "使う側"
   note "OUT is at exactly the same voltage as B. What it is for, though it changes no voltage, is that whatever current is drawn from OUT does not pull the voltage before it down."
   note "R1 and R2 halve the 5 V. But as soon as R3 is on it and draws a current, A falls below 2.5 V: the smaller the resistance of what uses it, the lower."
   note "Hardly any current goes into the input of an op-amp, so B stays at 2.5 V. What flows into the part that uses it, OP1 gives from its own supply."
+  step "Begin with the side of A. From the 5 V supply a current flows through R1 and R2 to GND. The two are equal, so with nothing else connected A would be at half of 5 V, 2.5 V."
+  step "But R3, the part that uses the voltage, is on A as well. R1 now carries {I(R1)}: the {I(R2)} of R2 and the {I(R3)} of R3 together. More voltage falls across R1, and A goes down to {V(A)}."
+  step "R4 and R5 on the side of B are 10 kΩ too. The difference is that B leads to the + input of OP1, which takes hardly any current. All of the {I(R4)} in R4 goes on through R5, and B stays at {V(B)}."
+  step "OP1 compares its + input (B) with its − input (OUT). It raises OUT when it is below B and lowers it when it is above. It comes to rest where there is no difference, so OUT is at {V(OUT)}, the same as B."
+  step "Through R6, the part that uses it, {I(R6)} flow from OUT to GND. OP1 gives this current from its own supply. The current in R4 and R5 does not change, and B does not move."
+  step "Now make both R3 and R6 1 kΩ, a tenth, so that they draw more. A falls to {V(A)}, but OUT stays at {V(OUT)}. OP1 now gives {I(R6)}."
+  calc "The voltage of A with nothing connected, set by the divider R1 and R2."
+  calc "With R3 connected, R2 and R3 are in parallel between A and GND, and the resistance is lower."
+  calc "The voltage of A with R3 connected: the same divider once more, with the value above."
+  calc "The output resistance seen at B. A current drawn from here directly would pull the voltage down by this value times 1 mA for each mA. OP1 prevents that."

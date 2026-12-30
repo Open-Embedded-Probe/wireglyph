@@ -22,6 +22,20 @@ pin MCU.OUT  OUT  output
   note "LED1 と LED2 の Vf を 1.8 V から 4 V まで変えても、電流はほとんど変わりません。余った電圧は、トランジスターが K と E の間で受け持ちます。Vf が高すぎると受け持つ余りがなくなり、電流が減ります。"
   note "抵抗だけで電流を決めると、Vf や電源の電圧の違いが、そのまま明るさの違いになります。この回路で明るさを決めるのは R2 です。"
 
+@learn
+  need ohm kirchhoff led bjt constant-current
+  step 5m "はじめ、OUT は Low です。Q1 のベースも {V(BASE)} なので、Q1 はオフです。VCC から LED1、LED2 を通って K まで来ても、その先へ流れる道がないので、2 つとも消えています。"
+  step 20m "OUT が High になると、R1 を通ってベースに {I(R1)} だけ流れ込み、Q1 がオンになります。すると VCC から LED1、LED2、Q1、R2 を通って GND へ電流が流れ、LED が光ります。"
+  step 20m "R2 に電流が流れるほど、E の電圧は上がります。ところが、ベース（{V(BASE)}）と E の差が 0.7 V ほどないと、Q1 は電流を流せません。そのため、E は {V(E)} で止まります。R2 の両端が決まったので、R2 の電流も {I(R2)} に決まります。"
+  step 20m LED1=2 LED2=2 "LED の Vf を 2 V に下げてみます。E の電圧は変わらないので、LED の電流は {I(LED1)} のままです。減った分の電圧は、Q1 の K と E の間が受け持ち、そこが {V(K,E)} に広がります。"
+  step 20m LED1=5 LED2=5 "逆に Vf を 5 V に上げると、2 つの LED だけで 10 V 近くを使います。K と E の間は {V(K,E)} しか残らず、Q1 には加減する余りがありません。LED の電流は {I(LED1)} に減ります。"
+  step 35m "OUT が Low に戻ると、ベースに流れ込む電流がなくなり、Q1 はオフになります。R2 の電流も止まって、E は {V(E)} に戻り、LED は消えます。"
+  calc I = (MCU - 0.7V) / R2 A "R2 の電流です。OUT の 3.3 V からベースと E の差 0.7 V を引いた残りが、R2 にかかります。式に LED の Vf も VCC も出てこないので、それらが変わっても電流は変わりません。"
+  calc I / Q1 A "その時に要るベースの電流です。hFE で割るので、とても小さくて済みます。R1 で失う電圧もわずかです。"
+  calc Vq = VCC - LED1 - LED2 - I * R2 V "Q1 の K と E の間に残る電圧です。これが 0.3 V ほどを切ると、もう電流を一定にできません。"
+  calc Vq * I W "Q1 が熱にする電力です。Vf の合計が小さいほど、また VCC が高いほど大きくなるので、使うトランジスターの上限と比べます。"
+  calc (MCU - 0.7V) / 10mA Ω "逆に、10 mA にしたい時の R2 です。"
+
 @style
   lang ja
 
@@ -30,3 +44,14 @@ pin MCU.OUT  OUT  output
   note "While they are lit, the voltage of E settles about 0.7 V under the base. That sets the voltage across R2 and so its current, and nearly all of that flows through the LEDs."
   note "Change Vf of LED1 and LED2 from 1.8 V to 4 V and the current stays almost the same: the transistor takes up the voltage that is left, between K and E. If Vf is too high, nothing is left to take up and the current drops."
   note "With a resistor alone, a difference in Vf or in the supply is a difference in brightness. Here it is R2 that sets the brightness."
+  step "At first OUT is Low. The base of Q1 is at {V(BASE)} as well, so Q1 is off. From VCC there is a way through LED1 and LED2 as far as K, but none beyond it, and both LEDs are dark."
+  step "OUT goes High. {I(R1)} flow through R1 into the base, and Q1 turns on. Now a current flows from VCC through LED1, LED2, Q1 and R2 to GND, and the LEDs light up."
+  step "The more current flows through R2, the higher the voltage of E. But Q1 only passes a current while its base, at {V(BASE)}, is some 0.7 V above E. So E stops at {V(E)}. That settles the voltage across R2, and with it the current of R2: {I(R2)}."
+  step "Now the Vf of the LEDs is brought down to 2 V. The voltage of E does not change, so the current of the LEDs stays at {I(LED1)}. The voltage they no longer take falls to Q1: between K and E there are now {V(K,E)}."
+  step "With a Vf of 5 V instead, the two LEDs alone use up nearly 10 V. Only {V(K,E)} are left between K and E, and Q1 has nothing left to regulate with. The current of the LEDs drops to {I(LED1)}."
+  step "OUT goes back to Low. No current flows into the base any more, so Q1 turns off. The current of R2 stops too, E is back at {V(E)}, and the LEDs go dark."
+  calc "The current of R2: what is left of the 3.3 V of OUT after the 0.7 V between base and E stands across R2. Neither the Vf of the LEDs nor VCC is in this formula, so they can change without changing the current."
+  calc "The base current this takes. It is divided by hFE, so it is very small, and R1 loses only a little voltage."
+  calc "The voltage left between K and E of Q1. Below some 0.3 V the current can no longer be kept the same."
+  calc "The power Q1 turns into heat. It grows with a smaller Vf in total and with a higher VCC. Compare it with what the transistor can take."
+  calc "The other way round: the R2 for a current of 10 mA."

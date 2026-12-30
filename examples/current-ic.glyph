@@ -25,6 +25,20 @@ pin CS1.VIN-  LOW   analog  "負荷の電圧"
   note "負荷にかかる電圧も VIN- で測るので、電力も計算できます。VIN+ と VIN- には、IC の電源が 3.3 V でも、26 V までの電圧をつなげます。"
   note "I2C のアドレスは A0 と A1 で決まり、どちらも GND なら 0x40 です。ここでは信号のやり取りは計算せず、IC が測る値だけを出しています。"
 
+@learn
+  need shunt ohm i2c adc power low-high-side
+  step "電流は VBAT から R1、LOAD1 を通って GND へ {I(R1)} 流れます。R1 が 0.1 Ω なので、両端の差は {V(VBAT,LOW)} です。CS1 は VIN+ と VIN- で、この差を読みます。"
+  step "CS1 は、差を 10 µV ごとに数えて、数として覚えています。MCU は、SDA と SCL の 2 本でその数を受け取り、R1 で割って電流を知ります。やり取りをしていない間、2 本の線は R2 と R3 に引かれて {V(SDA)} です。"
+  step "VIN- は LOW にもつながっているので、CS1 は負荷にかかる電圧の {V(LOW)} も読めます。電流とかけると、負荷の電力 {P(LOAD1)} が分かります。"
+  step LOAD1=2A "負荷が重くなって電流が {I(R1)} に増えると、差は {V(VBAT,LOW)} になります。R1 の熱は {P(R1)} で、電流が 2 倍になると約 4 倍に増えています。"
+  step LOAD1=5A "5 A を取る負荷では、差が {V(VBAT,LOW)} になり、CS1 が読める 320 mV を超えます。CS1 の数はそこで止まり、実際の電流の {I(R1)} は分かりません。R1 の熱も {P(R1)} で、定格の 2 W を超えています。"
+  step LOAD1=5A R1=20m "R1 を 20 mΩ に替えると、差は {V(VBAT,LOW)} に収まり、電流の {I(R1)} をまた読めます。R1 の熱も {P(R1)} に減ります。"
+  calc I = VBAT / (12Ω + R1) A "はじめの値での電流です。12 V で 1 A を取る負荷は 12 Ω の抵抗と同じで、R1 が直列に並びます。"
+  calc round(I * R1 / 10uV) "CS1 が覚える数です。差を 10 µV で割ります。"
+  calc 10uV / R1 A "数字 1 つ分の電流です。"
+  calc Im = 320mV / R1 A "読める電流の上限です。測りたい電流より少し大きくなるように R1 を選びます。"
+  calc Im ^ 2 * R1 W "その上限の電流が流れ続けた時の、R1 の熱です。R1 の定格がこれより大きいことを確かめます。"
+
 @style
   lang ja
 
@@ -39,3 +53,14 @@ pin CS1.VIN-  LOW   analog  "負荷の電圧"
   note "It reads up to 320 mV. With 0.1 Ω it goes no higher than 3.2 A. A smaller R1 lets larger currents be read, but more coarsely. The heat in R1 grows with the square of the current: 0.1 W at 1 A, 0.9 W at 3 A."
   note "It measures the voltage of the load at VIN- too, from which the power can be worked out. VIN+ and VIN- stand up to 26 V, even where the IC itself runs on 3.3 V."
   note "Its I2C address is set by A0 and A1: 0x40 with both on GND. What goes over the two lines is not worked out here, only what the IC measures."
+  step "{I(R1)} flow from VBAT through R1 and LOAD1 to GND. R1 has 0.1 Ω, so {V(VBAT,LOW)} stand across it. CS1 reads this difference with VIN+ and VIN-."
+  step "CS1 counts the difference in steps of 10 µV and keeps it as a number. The MCU fetches the number over two lines, SDA and SCL, and divides by R1 to get the current. While nothing is being sent, R2 and R3 hold both lines at {V(SDA)}."
+  step "VIN- is joined to LOW, so CS1 can also read the voltage of the load, {V(LOW)}. Multiplied by the current that gives the power of the load, {P(LOAD1)}."
+  step "With a heavier load the current grows to {I(R1)}, and the difference to {V(VBAT,LOW)}. The heat in R1 is {P(R1)}: twice the current makes about four times the heat."
+  step "With a load for 5 A the difference is {V(VBAT,LOW)}, more than the 320 mV CS1 can read. Its number stops there and does not show the real {I(R1)}. The heat in R1 is {P(R1)}, more than the 2 W it is made for."
+  step "With 20 mΩ for R1 the difference is only {V(VBAT,LOW)}, and the {I(R1)} can be read again. The heat in R1 is down to {P(R1)}."
+  calc "The current with the values as they are at first. A load that takes 1 A at 12 V is the same as a resistor of 12 Ω, with R1 in series."
+  calc "The number CS1 keeps: the difference divided by 10 µV."
+  calc "The current that one count stands for."
+  calc "The largest current that can be read. Choose R1 so that this is a little more than what you want to measure."
+  calc "The heat in R1 if that largest current went on flowing. Check that R1 is made for more."

@@ -20,6 +20,20 @@ OP1  OUT GND  N   ±5V
   note "R1 を小さくすると A が、R2 を小さくすると B が大きく混ざります。割合を変えても、もう一方の大きさは変わりません。音を混ぜるミキサーは、この形です。"
   note "N が動かないので、A の信号が B の側へ漏れません。抵抗だけで混ぜると、互いに影響します。"
 
+@learn
+  need sine ohm kirchhoff opamp virtual-short superposition
+  step 0 "A も B も 0 V です。OP1 の + の入力も GND なので、N も OUT も 0 V で、電流は流れません。"
+  step 250u "A が {V(A)} の所です。OP1 が N をほぼ 0 V に保つので、R1 の両端には A の電圧がそのままかかり、A から N へ {I(R1)} が流れます。B がいくつでも、この電流は変わりません。"
+  step 250u "B は {V(B)} です。R2 のもう一方の端も同じ N なので、B から N へ {I(R2)} が流れます。こちらは B と R2 だけで決まります。"
+  step 250u "2 つの電流が N で合わさります。OP1 の入力には流れ込めないので、合計の {I(R3)} がすべて R3 を通って OUT へ流れます。N が 0 V なので、OUT は R3 の両端の電圧の分だけ低い {V(OUT)} です。"
+  step 350u "A は {V(A)}、B は {V(B)} で、符号が違う所です。R1 では A から N へ {I(R1)} が入り、R2 では N から B へ {I(R2)} が出ていきます。R3 を通るのは残りの {I(R3)} なので、OUT は {V(OUT)} です。"
+  step 250u R2=5k "R2 を半分にすると、同じ B でも R2 の電流は {I(R2)} に増え、B が 2 倍の大きさで混ざります。R1 の電流は {I(R1)} のままで、A の大きさは変わりません。OUT は {V(OUT)} です。"
+  calc Ia = V1 / R1 A "A が頂点の時に、R1 を通って N に入る電流です。"
+  calc Ib = V2 / R2 A "B が頂点の時に、R2 を通って N に入る電流です。"
+  calc (Ia + Ib) * R3 V "A と B が同時に頂点になった時の OUT の大きさです。電流を足してから、R3 で電圧に直します。これが電源の 5 V を超えないようにします。"
+  calc R3 / R2 "B が何倍で混ざるかを表します。A の方は R3 ÷ R1 です。それぞれ別の抵抗で決まるので、1 つずつ調整できます。"
+  calc V(OUT)@250u V "図の計算での OUT です。反転するので、マイナスになります。"
+
 @style
   lang ja
 
@@ -28,3 +42,14 @@ OP1  OUT GND  N   ±5V
   note "N always stays at about 0 V, so the current through R1 depends on A alone and that through R2 on B alone. The two meet at N and go on through R3, and OUT comes to −(A + B)."
   note "A smaller R1 mixes in more of A, a smaller R2 more of B, and neither changes how much there is of the other. A mixer for sound is built like this."
   note "Since N does not move, the signal of A does not leak to where B comes from. Mixed by resistors alone, they would disturb each other."
+  step "A and B are both at 0 V. The + input of OP1 is at GND too, so N and OUT are at 0 V and no current flows."
+  step "A is at {V(A)}. OP1 keeps N at about 0 V, so the whole voltage of A stands across R1, and {I(R1)} flow from A to N. Whatever B is, this current stays the same."
+  step "B is at {V(B)}. The other end of R2 is the same N, so {I(R2)} flow from B to N. This one depends on B and R2 alone."
+  step "The two currents meet at N. They cannot go into OP1, so the total of {I(R3)} flows through R3 to OUT. N is at 0 V, and OUT is lower by the voltage across R3, at {V(OUT)}."
+  step "Here A is at {V(A)} and B at {V(B)}, with opposite signs. {I(R1)} come in from A through R1, and {I(R2)} leave N through R2 to B. Only the {I(R3)} left over go through R3, and OUT is at {V(OUT)}."
+  step "With R2 halved, the same B drives {I(R2)} through R2 and is mixed in twice as large. The current in R1 is still {I(R1)}, so the share of A has not changed. OUT is at {V(OUT)}."
+  calc "The current that comes to N through R1 at the peak of A."
+  calc "The current that comes to N through R2 at the peak of B."
+  calc "How large OUT is when A and B are at their peaks together. Add the currents, then turn them into a voltage with R3. It has to stay under the 5 V of the supply."
+  calc "How many times B is mixed in. For A it is R3 / R1. Each has its own resistor, so they can be adjusted one by one."
+  calc "OUT as the circuit here works it out. It is negative because the sum comes out upside down."

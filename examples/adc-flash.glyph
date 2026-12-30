@@ -19,6 +19,19 @@ CMP3 Q3 IN T3 3.3V
   note "High の数が、そのまま 0 から 3 までの数です。1 回比べるだけで答えが出るので、AD 変換の中でいちばん速い方法です。"
   note "2 ビットなら 3 つで済みますが、8 ビットには 255 個の比較器が要ります。だから、オシロスコープのように速さが要る所だけに使い、マイコンでは、1 つの比較器で何度も比べる方法を使います。"
 
+@learn
+  need divider comparator adc binary
+  step 7.5m "同じ値の 4 本の抵抗が 3.3 V を 4 等分します。T1 は {V(T1)}、T2 は {V(T2)}、T3 は {V(T3)} です。比較器の入力は電流をほとんど取らないので、IN が動いても、この 3 つは動きません。"
+  step 7.5m "IN は {V(IN)} です。3 つの比較器の + の入力はすべて IN で、− の入力はそれぞれ T1、T2、T3 です。IN がどれよりも低いので、Q1、Q2、Q3 はすべて Low で、数では 0 です。"
+  step 9.5m "IN が上がって {V(IN)} になり、T1 を超えました。CMP1 だけ + の方が高くなるので、Q1 が {V(Q1)} になります。Q2 と Q3 はまだ Low なので、数は 1 です。"
+  step 10.6m "IN が {V(IN)} になり、T2 も超えました。Q1 と Q2 が High なので、数は 2 です。IN が T2 と T3 の間のどこにあっても、答えは同じ 2 です。"
+  step 12m "IN が {V(IN)} で、T3 も超えました。3 つとも High で、数は 3 です。3 つの比較器は同時に働くので、IN が動けば、答えもすぐに変わります。"
+  calc I = VDD / (R1 + R2 + R3 + R4) A "4 本の抵抗を流れる電流です。"
+  calc I * R4 V "いちばん下の基準 T1 です。1 段分の電圧で、これより小さな違いは区別できません。"
+  calc I * (R2 + R3 + R4) V "いちばん上の基準 T3 です。GND からの間にある 3 本分の電圧です。"
+  calc floor(V(IN)@10.6m / VDD * 4) "IN が 10.6 ms の電圧の時に出るはずの数です。電源を 4 段に分けた何段目かを、切り捨てで求めます。Q1 から Q3 の High の数と合います。"
+  calc 2^8 - 1 "同じ方法で 8 ビットにする時の、比較器の数です。境目が段の数より 1 つ少ないだけ要ります。"
+
 @style
   lang ja
 
@@ -27,3 +40,13 @@ CMP3 Q3 IN T3 3.3V
   note "Four resistors make 1/4, 2/4 and 3/4 of the supply. Three comparators compare IN with all of them at the same time. As IN goes up, first Q1, then Q2, then Q3 is High."
   note "How many are High is the number, from 0 to 3. A single comparison gives the answer, so this is the fastest kind of A/D converter."
   note "Two bits take three comparators, but 8 bits take 255. So it is used only where speed counts, as in an oscilloscope. An MCU compares many times with one comparator instead."
+  step "Four equal resistors divide the 3.3 V into four equal parts. T1 is at {V(T1)}, T2 at {V(T2)} and T3 at {V(T3)}. The inputs of the comparators take hardly any current, so these three do not move when IN does."
+  step "IN is at {V(IN)}. It is on the + input of all three comparators; their − inputs are T1, T2 and T3. IN is lower than any of them, so Q1, Q2 and Q3 are all Low, which is the number 0."
+  step "IN has risen to {V(IN)} and passed T1. Only for CMP1 is the + input the higher one, so Q1 goes to {V(Q1)}. Q2 and Q3 are still Low, and the number is 1."
+  step "At {V(IN)} IN has passed T2 as well. Q1 and Q2 are High, and the number is 2. Wherever IN lies between T2 and T3, the answer is the same 2."
+  step "At {V(IN)} IN has passed T3 too. All three are High, and the number is 3. The three comparators work at the same time, so the answer follows IN at once."
+  calc "The current in the four resistors."
+  calc "The lowest reference, T1. It is one step, and smaller differences cannot be told apart."
+  calc "The highest reference, T3: the voltage across the three resistors between it and GND."
+  calc "The number to expect for the voltage IN has at 10.6 ms: which of the four steps of the supply it lies in, rounded down. It is how many of Q1 to Q3 are High."
+  calc "How many comparators it takes for 8 bits in the same way: one fewer than there are steps."

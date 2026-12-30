@@ -28,6 +28,21 @@ pin U1.INT/SQW  TICK  open-drain
   note "INT/SQW は、GND へ引くだけの端子なので、プルアップの抵抗が要ります。0x0E 番に 0x00 を書くと、1 秒ごとにくり返す合図が出ます。秒が進むのは、High から Low に落ちる所です。"
   note "この合図か、決めた時刻に Low になるアラームで MCU を起こせば、ふだんは眠らせておけます。電池で長く動かす時によく使う方法です。"
 
+@learn
+  need i2c binary open-drain pull-up interrupt crystal
+  need "BCD" "10 進数の 1 桁ずつを、4 bit で表す書き方です。59 なら、5（0101）と 9（1001）を並べて 0101 1001 とします。16 進数で書くと 0x59 で、見た目が 10 進数と同じになります。計算に使う前に、上の 4 bit × 10 + 下の 4 bit で普段の数に直します。"
+  step 5m "初めの U1 は、TICK を離しています。INT/SQW はオープンドレインなので、線は R3 によって {V(TICK)} に保たれています。U1 の時計は動いていますが、合図はまだ出ません。"
+  step 12.73m "0x0E 番に 0x00 を書いた、最後の返事の所です。これで、1 秒に 1 回くり返す合図が選ばれました。U1 が TICK を引き始め、R3 に {I(R3)} が流れて、TICK は {V(TICK)} になります。"
+  step 22.03m "時刻を合わせています。秒の 0x59（0101 1001）の 2 桁目で、SDA は {V(SDA)} の 1 です。秒を書くと、1 秒より細かい数え方もここで 0 に戻るので、書いた瞬間から 1 秒が始まります。"
+  step 0.6 "秒を合わせてから半分ほどたちました。U1 が TICK を離し、{V(TICK)} の High です。半秒 High、半秒 Low なので、MCU は Low に落ちる所だけを数えれば、1 秒に 1 回になります。"
+  step 1.05 "TICK が {V(TICK)} に落ちたのは、合わせてから 1 秒後です。この時、23:59:59 が 0:00:00 に変わりました。D2 の割り込みで、眠っていた MCU を 1 秒ごとに起こせます。U1 が引いている間、R3 には {I(R3)} が流れます。"
+  step 1.10328 "MCU が時刻を読んでいます。場所 0x00 を書いてから、読む向きで呼び直しました。U1 が秒の 0x00 を出しているので、SDA は {V(SDA)} です。続けて分と時も出てきます。読む途中で時刻が進んでも、3 つの値はずれません。"
+  calc 32768 / 2^15 Hz "合図の周波数です。水晶の 32768 Hz を 15 回、半分にしていくと、ちょうど 1 Hz になります。時計にこの周波数を使うのは、そのためです。"
+  calc 5 * 16 + 9 "0x59 をそのまま 2 進数として読むと、こうなってしまいます。"
+  calc 5 * 10 + 9 "BCD として読むと、正しい秒になります。"
+  calc 2 * 24 * 3600 * 365 / 1000000 s "DS3231 のずれは、0〜40 ℃ では大きくても 100 万分の 2 です。1 年でこれだけずれます。温度を測って、水晶のずれを直しているためです。"
+  calc VDD / R3 A "TICK が Low の間、流れ続ける電流です。電池で動かす時は、R3 を大きくするか、合図を使わずにアラームにします。"
+
 @style
   lang ja
 
@@ -39,3 +54,15 @@ pin U1.INT/SQW  TICK  open-drain
   note "The time is there from register 0x00 on: seconds, minutes, hours. Each digit takes four bits (BCD), so 59 seconds are 0x59. Here it is set to 23:59:59. Read some 1.1 s later it is 0x00 0x00 0x00: just past midnight."
   note "INT/SQW only pulls to GND, so it needs a pull-up resistor. With 0x00 in register 0x0E it goes to and fro once a second. The seconds go on where it falls from High to Low."
   note "With this tick, or an alarm that goes Low at a time that was set, the MCU can be woken up and sleep otherwise. That is a common way to run on a battery for long."
+  need "BCD" "A way to write numbers with four bits for each decimal digit. 59 is a 5 (0101) and a 9 (1001), or 0101 1001. In hexadecimal that is 0x59, which looks just like the decimal number. Before calculating, turn it into an ordinary number: the upper four bits times 10, plus the lower four."
+  step "At first U1 has let go of TICK. INT/SQW is open-drain, so R3 holds the line at {V(TICK)}. The clock in U1 is running, but it gives no sign yet."
+  step "The last answer after 0x00 was written to place 0x0E. That chose a sign that repeats once a second. U1 begins to pull TICK: {I(R3)} flow through R3, and TICK goes to {V(TICK)}."
+  step "The time is being set. This is the second bit, a 1, of the seconds, 0x59 (0101 1001), with SDA at {V(SDA)}. Writing the seconds also clears what is counted below a second, so a new second begins right then."
+  step "About half a second later U1 has let go of TICK, which is High at {V(TICK)}. It is High for half a second and Low for half, so if the MCU counts only when it falls, it gets one count each second."
+  step "TICK fell to {V(TICK)} one second after the time was set. At that moment 23:59:59 became 0:00:00. As an interrupt at D2 it can wake a sleeping MCU every second. While U1 pulls, {I(R3)} flow through R3."
+  step "The MCU is reading the time. It wrote the place 0x00 and then called again to read. U1 gives the 0x00 of the seconds, so SDA is at {V(SDA)}. Minutes and hours follow. Even if the time moves on meanwhile, the three values belong together."
+  calc "The frequency of the sign. Halve the 32768 Hz of the crystal fifteen times and just 1 Hz is left. That is why clocks use this frequency."
+  calc "This is what 0x59 gives if it is read as an ordinary binary number."
+  calc "Read as BCD, it gives the right seconds."
+  calc "From 0 to 40 °C a DS3231 is off by at most 2 in a million. In a year it adds up to this. It measures its temperature and corrects the crystal."
+  calc "The current that flows as long as TICK is Low. On a battery, take a larger R3, or use the alarm in place of this sign."

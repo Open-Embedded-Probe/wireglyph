@@ -59,6 +59,19 @@ pin MCU.COL2  COL2  input
   note "ダイオードの分だけ、列は 0 V まで下がりません。ここでは約 0.5 V です。3.3 V の MCU なら Low と読めますが、もっと低い電源では、電圧の落ちが小さいショットキーダイオードを使います。"
   note "8 行 × 8 列の 64 キーなら、MCU の端子は 3 + 8 = 11 本です。16 本から 5 本減ります。"
 
+@learn
+  need pull-up matrix diode binary output-pin high-low
+  need "デコーダー（74HC138）" "2 進数で受け取った番号の出力だけを Low にする IC です。A が 1、B が 2、C が 4 の重みを持ち、High の分を足した数が番号になります。3 本で 0〜7 の 8 つを選べます。選ばれていない出力は High です。"
+  step 0.8m "A も B も Low なので番号は 0 です。U1 は ROW0 だけを {V(ROW0)} にします。SW8 はもう押されていますが、そのつなぐ先の ROW2 は {V(ROW2)} です。COL1 と同じ高さで差がないので、電流は流れず、COL1 は {V(COL1)} のままです。"
+  step 1.5m "MCU が A だけを High にすると、番号は 1 です。ROW0 は High に戻り、ROW1 が {V(ROW1)} になります。1 番の行には押されたキーがないので、列はどれも High のままです。"
+  step 2.5m "A が Low、B が High で番号は 2 になり、ROW2 が Low に変わります。VDD から R2、COL1、D8、SW8 を通って ROW2 へ {I(D8)} が流れ、U1 の中を通って GND へ出ます。COL1 は {V(COL1)} に下がり、MCU は Low と読みます。"
+  step 2.6m "この時、ほかの行は {V(ROW1)} の High です。もし同じ列の SW5 も押すと、ROW1 と ROW2 が 2 つのキーでつながりますが、D5 が ROW1 から COL1 へ向かう電流を止めます。だから、出力どうしがぶつかりません。"
+  step 3.5m "A も B も High で番号は 3 です。ROW2 が High に戻って電流が止まり、COL1 は {V(COL1)} に上がります。この後は番号 0 に戻って、同じ順番を繰り返します。"
+  calc (VDD - 0.55V) / R2 A "押したキーを通る電流です。電流がわずかなので、ダイオードの順電圧は 0.55 V ほどです。"
+  calc 0.3 * VDD V "Low と読まれる上限です。COL1 の電圧がこれより低いことを確かめます。"
+  calc VDD / (2 * 50Ω) A "ダイオードがない時に、High の行と Low の行がぶつかって流れる電流です。出力の抵抗を 1 つ 50 Ω とします。74HC の出力の上限（25 mA）を超えます。"
+  calc ln(8) / ln(2) + 8 "8 行 × 8 列の 64 キーを読む端子の数です。8 行を選ぶには 2 進数で 3 桁要り、列の 8 本を足します。"
+
 @style
   lang ja
 
@@ -70,3 +83,13 @@ pin MCU.COL2  COL2  input
   note "The rows not chosen are not let go of but High. Two keys pressed in one column would join a High row to a Low one, and a large current would flow. The diode of each key keeps it from that."
   note "Because of the diode a column does not go down to 0 V, but to some 0.5 V here. An MCU at 3.3 V reads that as Low. With a much lower supply, take Schottky diodes, which lose less."
   note "For 64 keys in eight rows and eight columns the MCU needs 3 + 8 = 11 pins instead of 16."
+  need "A decoder (74HC138)" "An IC that makes only one output Low: the one whose number it gets in binary. A counts 1, B counts 2 and C counts 4, and the sum of those that are High is the number. Three lines choose one of eight, 0 to 7. The outputs not chosen are High."
+  step "A and B are both Low, which is number 0, and U1 puts only ROW0 at {V(ROW0)}. SW8 is pressed already, but the ROW2 it leads to is at {V(ROW2)}. That is as high as COL1, so no current flows and COL1 stays at {V(COL1)}."
+  step "The MCU makes A alone High: number 1. ROW0 goes back to High and ROW1 to {V(ROW1)}. No key is pressed in that row, so all the columns stay High."
+  step "A Low and B High make number 2, and ROW2 goes Low. {I(D8)} flows from VDD through R2, COL1, D8 and SW8 to ROW2, and through U1 to GND. COL1 drops to {V(COL1)}, and the MCU reads Low."
+  step "Meanwhile the other rows are High, at {V(ROW1)}. If SW5 in the same column were pressed too, the two keys would join ROW1 to ROW2, but D5 stops any current from ROW1 to COL1. So the outputs never work against each other."
+  step "A and B are both High: number 3. ROW2 goes back to High, the current stops, and COL1 rises to {V(COL1)}. Then it is number 0 again, and the same order repeats."
+  calc "The current through the pressed key. It is so small that the diode has only about 0.55 V across it."
+  calc "The highest voltage that reads as Low. Make sure that COL1 is below it."
+  calc "The current if, without the diodes, a High row met a Low one, taking 50 Ω for each output. That is over the 25 mA which an output of the 74HC stands."
+  calc "How many pins 64 keys take in eight rows and eight columns: three binary digits to choose one of eight rows, plus the eight columns."

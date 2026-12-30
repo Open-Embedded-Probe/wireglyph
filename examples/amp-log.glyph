@@ -12,6 +12,20 @@ OP1  OUT GND  N    ±5V
   note "だから OUT は、IN が 10 倍になるごとに 60 mV ずつ下がります。IN が 10 mV から 10 V まで 1000 倍変わっても、OUT は 0.18 V しか動きません。"
   note "音や光のように、とても小さい所からとても大きい所まで変わるものを、1 つの範囲で読めます。実物では温度でも OUT が動くので、もう 1 つのトランジスターで打ち消します。"
 
+@learn
+  need ohm opamp virtual-short bjt
+  need "対数" "10 を何回かけるとその数になるかを表すのが対数（log10）です。log10(10) = 1、log10(100) = 2、log10(1000) = 3 です。10 倍になるたびに 1 ずつ増えるので、桁の違う数を、近い数で表せます。"
+  step "IN は 1 V です。OP1 の + の入力は GND なので、OP1 は N を {V(N)}、つまりほぼ 0 V に保ちます。R1 の両端には IN の電圧がそのままかかり、IN から N へ {I(R1)} が流れます。"
+  step "− の入力には電流が流れないので、N に来た電流の行き先は、Q1 のコレクターだけです。Q1 は、ちょうど {I(Q1)} を流せる状態にならなければなりません。"
+  step "Q1 が流す電流は、ベースとエミッターの間の電圧で決まります。ベースは GND につながっているので、OP1 はエミッター、つまり OUT の方を下げます。{V(OUT)} まで下げた所で、電流がちょうど釣り合います。"
+  step V1=10V "IN を 10 倍の 10 V にすると、R1 の電流も {I(R1)} に増えます。Q1 に 10 倍流すには、ベースとエミッターの間を約 60 mV 増やすだけで足りるので、OUT は {V(OUT)} です。"
+  step V1=100mV "IN を 0.1 V にすると、電流は {I(R1)} です。OUT は {V(OUT)} で、1 V の時より約 60 mV だけ 0 V に近づきます。10 倍でも 10 分の 1 でも、動く幅は同じです。"
+  step V1=10mV "いちばん小さい 10 mV では、電流は {I(R1)}、OUT は {V(OUT)} です。IN が 1000 倍違っても、OUT は狭い範囲に収まっています。"
+  calc I = V1 / R1 A "Q1 に流れる電流です。N が 0 V なので、IN と R1 だけで決まります。"
+  calc 26mV * ln(10) V "電流が 10 倍になるごとに増える電圧です。26 mV は、室温のトランジスターに共通の値（熱電圧）です。"
+  calc 26mV * ln(10V / 10mV) V "IN が 10 mV から 10 V まで変わる時の、OUT の動く幅です。log10 では 3 なので、60 mV の 3 倍と同じです。"
+  calc V(OUT) V "図の計算での OUT です。つまみで IN を変えて、10 倍ごとの差を確かめられます。"
+
 @style
   lang ja
 
@@ -20,3 +34,14 @@ OP1  OUT GND  N    ±5V
   note "N stays at about 0 V, so a current of IN / R1 flows through R1 and on into the collector of Q1. The current of a transistor grows tenfold for each 60 mV more between its base and its emitter."
   note "OUT therefore goes down by 60 mV each time IN grows tenfold. While IN goes from 10 mV to 10 V, a thousand times as much, OUT moves by only 0.18 V."
   note "Things that range from very small to very large, such as sound or light, can so be read in one range. In a real one OUT also moves with the temperature, which a second transistor is used to cancel."
+  need "Logarithm" "The logarithm (log10) of a number tells how many times 10 has to be multiplied to get it. log10(10) = 1, log10(100) = 2, log10(1000) = 3. It grows by 1 each time the number grows tenfold, so numbers of very different size become numbers that are close together."
+  step "IN is at 1 V. The + input of OP1 is at GND, so OP1 keeps N at {V(N)}, as good as 0 V. The whole voltage of IN stands across R1, and {I(R1)} flow from IN to N."
+  step "The − input takes no current, so the only way on from N is the collector of Q1. Q1 has to be brought to carry just {I(Q1)}."
+  step "What Q1 carries is set by the voltage between its base and its emitter. The base is on GND, so OP1 lowers the emitter instead, which is OUT. At {V(OUT)} the two currents are the same."
+  step "With IN ten times as high, at 10 V, the current in R1 grows to {I(R1)}. For Q1 to carry ten times as much, about 60 mV more between base and emitter are enough, so OUT is at {V(OUT)}."
+  step "With IN at 0.1 V the current is {I(R1)}. OUT is at {V(OUT)}, only about 60 mV nearer to 0 V than with 1 V. Ten times as much or a tenth, the step is the same."
+  step "At the smallest, 10 mV, the current is {I(R1)} and OUT is at {V(OUT)}. Though IN differs by a thousand times, OUT stays in a narrow range."
+  calc "The current in Q1. As N is at 0 V, IN and R1 alone set it."
+  calc "The voltage it takes for each tenfold of the current. 26 mV, the thermal voltage, is common to all transistors at room temperature."
+  calc "How far OUT moves while IN goes from 10 mV to 10 V. The log10 of that is 3, so it is three times 60 mV."
+  calc "OUT as the circuit here works it out. Move the slider of IN to see the difference for each tenfold."

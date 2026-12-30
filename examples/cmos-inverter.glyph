@@ -12,6 +12,19 @@ frame "IC の中のインバーター 1 個" M1 M2
   note "どちらかが必ずオフなので、止まっている間は電源から GND へ電流が流れません。マイコンが眠っている時に電流をほとんど使わないのは、中がこの形だからです。"
   note "IN が真ん中にあると、両方が半分オンになり、電流が電源から GND へ抜けます。入力の端子をどこにもつながずに放っておくと、こうなることがあります。使わない入力は、High か Low に決めておきます。"
 
+@learn
+  need high-low mosfet pmos cmos input-pin
+  step V1=0 "IN が 0 V の時、M1 のゲートはソース（VDD）より 5 V も低いので、P チャネルの M1 はオンです。M2 のゲートはソース（GND）と同じなので、オフです。OUT は M1 で電源につながり、{V(OUT)} になります。"
+  step V1=0 "OUT から GND への道は M2 で切れているので、M1 はオンでも、電流はほとんど流れません。電圧を保つだけなら、電流は要らないのです。CMOS の IC が、止まっている間にほとんど電気を使わない理由です。"
+  step V1=2 "IN を 2 V に上げると、しきい値の 1.5 V を超えた M2 がオンになり始めます。M1 もまだオンなので、電源から M1、M2 を通って GND へ {I(M1)} が抜けます。OUT は、よりしっかりオンの M1 が勝って {V(OUT)} です。"
+  step V1=2.5 "IN が真ん中の 2.5 V では、2 つが同じ強さで引き合います。電流は {I(M1)} でいちばん大きく、OUT は {V(OUT)} です。ここでは IN がわずかに動くだけで、OUT が大きく動きます。"
+  step V1=3 "IN が 3 V になると M2 の方が強くなり、OUT は {V(OUT)} まで下がります。まだ M1 が切れていないので、{I(M1)} が抜けています。"
+  step V1=5 "IN が 5 V では、M1 のゲートとソースの差が 0 V でオフ、M2 はしっかりオンです。OUT は GND と同じ電圧になり、電源からの道は M1 で切れます。入力と逆の答えが出て、また電流のいらない状態になりました。"
+  calc M2 V "IN がこれより低ければ M2 は完全にオフで、OUT は High です。"
+  calc VDD - M1 V "IN がこれより高ければ M1 は完全にオフで、OUT は Low です。上の値との間では、両方がオンになります。"
+  calc VDD * I(M1) W "今のつまみの位置で、IC の中の熱になる電力です。V1 が 0 V なら、もれ電流の分だけで、ほとんど 0 です。V1 を 2.5 V のあたりに動かすと、急に増えます。"
+  calc 20pF * VDD^2 * 10MHz W "本物の IC が電気を使うのは、主に切り替わる時です。OUT につながる 20 pF を 1 秒に 1000 万回、充電しては放電する時の電力です。周波数に比例し、電圧の 2 乗で増えます。"
+
 @style
   lang ja
 
@@ -21,3 +34,13 @@ frame "IC の中のインバーター 1 個" M1 M2
   note "With IN Low only M1 is on, and joins OUT to the supply: High. With IN High only M2 is on, and joins OUT to GND: Low."
   note "One of them is always off, so at rest no current flows from the supply to GND. That is why an MCU that sleeps takes hardly any."
   note "With IN in the middle both are half on, and a current goes from the supply right through to GND. That can happen when an input is left open, joined to nothing. Give each input that is not used a High or a Low."
+  step "With IN at 0 V the gate of M1 is as much as 5 V below its source (VDD), so M1, a P-channel one, is on. The gate of M2 is the same as its source (GND), so it is off. M1 joins OUT to the supply: {V(OUT)}."
+  step "The way from OUT to GND is cut by M2, so M1 carries next to no current although it is on. It takes none just to keep a voltage. This is why a CMOS IC uses hardly any power while nothing changes."
+  step "With IN at 2 V, over its threshold of 1.5 V, M2 begins to be on. M1 is still on too, and {I(M1)} go from the supply through M1 and M2 to GND. M1 is the one that is on more firmly and wins: OUT is at {V(OUT)}."
+  step "With IN at 2.5 V, in the middle, the two pull equally hard. The current is at its largest, {I(M1)}, and OUT is at {V(OUT)}. Here OUT moves a long way when IN moves only a little."
+  step "With IN at 3 V, M2 is the stronger one, and OUT has gone down to {V(OUT)}. M1 is not off yet, so {I(M1)} still get through."
+  step "With IN at 5 V there is no voltage between gate and source of M1, which is off, and M2 is firmly on. OUT is at the voltage of GND, and M1 cuts the way from the supply. The answer is the opposite of the input, and again no current is needed."
+  calc "With IN lower than this M2 is fully off, and OUT is High."
+  calc "With IN higher than this M1 is fully off, and OUT is Low. Between this value and the one above both are on."
+  calc "The power that becomes heat inside the IC, with the slider where it is now. With V1 at 0 V it is next to nothing, only leakage. Move V1 to about 2.5 V and see it shoot up."
+  calc "A real IC uses power mainly when it changes over. This is the power it takes to charge and discharge 20 pF at OUT ten million times a second. It goes with the frequency, and with the square of the voltage."

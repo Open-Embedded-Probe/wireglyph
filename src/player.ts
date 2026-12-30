@@ -5,15 +5,18 @@ import { parse, slidOf, type Element as Part } from "./parse.ts";
 import { frame, picture, type RenderOptions, symbolsOf, type Symbols } from "./render.ts";
 import { toneOf, tuneAt, tunedOf } from "./response.ts";
 import { pairOf } from "./xy.ts";
+import { seenIn } from "./facts.ts";
+import { putIn, sumParts } from "./learn.ts";
+import type { Known } from "./knowledge.ts";
 import { endOf, isSteady, simulate, sweep, type Run } from "./sim.ts";
-import { isEven, scaleOf, showOf, showTurn } from "./value.ts";
+import { isEven, scaleOf, showOf, showTurn, showValue } from "./value.ts";
 import { clean, cleanWaves } from "./clean.ts";
 import { choose, chosen } from "./choice.ts";
 import { pageStyles, THEMES, type Theme } from "./theme.ts";
 import { writtenIn } from "./written.ts";
 import { addLanguages, langFor, langOf, LANGS, WORDS, wordsOf, type Lang, type Words } from "./words.ts";
 
-const { source, options, words } = JSON.parse(document.getElementById("data")!.textContent!) as { source: string; options: RenderOptions; words: Record<Lang, Words> };
+const { source, options, words, facts, known } = JSON.parse(document.getElementById("data")!.textContent!) as { source: string; options: RenderOptions; words: Record<Lang, Words>; facts: Record<string, string>[]; known: Record<Lang, Record<string, Known>> };
 addLanguages(words);
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, props: Partial<HTMLElementTagNameMap[K]> = {}, ...kids: (Node | string)[]): HTMLElementTagNameMap[K] => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 const range = (max: number) => el("input", { type: "range", min: "0", max: String(max), step: "1" });
@@ -37,7 +40,7 @@ function show(lang: Lang, kept?: Kept): Shown {
     if (e.kind === "VR" || e.kind === "PV" || e.turn === "%") for (let v = Math.ceil(s.from); v <= s.to; v++) steps.push(v);
     else if (isEven(e)) { const step = nice(s.to - s.from, 60); for (let k = Math.ceil(s.from / step - 1e-6); k * step <= s.to + step * 1e-6; k++) steps.push(Number((k * step).toPrecision(6))); }
     else for (let d = Math.floor(Math.log10(s.from)) - 1; d <= Math.log10(s.to); d++) for (const m of E12) { const v = Number(`${m}e${d}`); if (v >= s.from * 0.9999 && v <= s.to * 1.0001) steps.push(v); }
-    for (const v of [s.from, s.to, first]) if (!steps.some((w) => near(w, v))) steps.push(v);
+    for (const v of [s.from, s.to, first, ...doc.learn.steps.flatMap((x) => x.sets.get(s.refs[0]!) ?? [])]) if (!steps.some((w) => near(w, v))) steps.push(v);
     steps.sort((a, b) => a - b);
     const start = steps.findIndex((v) => near(v, first)), input = range(steps.length - 1);
     input.value = String(start);
@@ -94,7 +97,9 @@ function show(lang: Lang, kept?: Kept): Shown {
   controls.replaceChildren(when, grid, alerts, el("div", { className: "row" }, ...(doc.elements.some((e) => !["C", "L", "LOAD", "F", "MOT", "X", "FB", "CMC", "PV", "TL", "E", "G", "H", "CF"].includes(e.kind) && e.form !== "battery") ? [el("label", {}, L("symbol") + " ", shape)] : []), el("label", {}, L("style") + " ", themes), ...toggles.map((t) => el("label", {}, t.input, " " + L("fit", t.ref))), ...(sliders.length || toggles.length ? [reset] : []), ...(langs.length > 1 ? [el("label", {}, L("language") + " ", tongue)] : [])), el("table", {}, table), note);
 
   const ghost = el("p", { className: "ghosted" }, L(steady ? "curve" : "ghost"));
-  note.append(...[...doc.show.notes, ...(readersOf(doc).length && (!steady || sliders.length) ? [L("band")] : []), bytesNote(doc), ...(sliders.length || toggles.length ? [ghost] : []), doc.show.response ? L("small") : "", joinedOf(doc, l), assumedOf(doc)].filter(Boolean).map((s) => (typeof s === "string" ? el("p", {}, s) : s)));
+  const helps = doc.learn.needs.length + doc.learn.steps.length + doc.learn.calcs.length > 0 && doc.show.notes.length > 0;
+  if (helps) note.append(el("div", { className: "learn" }, el("h2", {}, L("overview")), ...doc.show.notes.map((s) => el("p", {}, s))));
+  note.append(...[...(helps ? [] : doc.show.notes), ...(readersOf(doc).length && (!steady || sliders.length) ? [L("band")] : []), bytesNote(doc), ...(sliders.length || toggles.length ? [ghost] : []), doc.show.response ? L("small") : "", joinedOf(doc, l), assumedOf(doc)].filter(Boolean).map((s) => (typeof s === "string" ? el("p", {}, s) : s)));
 
   // the circuit alone, and its waves alone, to copy as an image or to save
   const back = document.getElementById("index");
@@ -128,15 +133,29 @@ function show(lang: Lang, kept?: Kept): Shown {
   // how the circuit is written, in the language it is read in; it stays open when that changes
   const box = document.getElementById("written");
   if (box) {
-    const { circuit, rest } = writtenIn(source, lang), copy = el("button", { type: "button" }, L("copy")), both = el("div", {}, el("p", {}, L("circuitText")), el("pre", {}, circuit), ...(rest ? [el("p", {}, L("restText")), el("pre", {}, rest)] : []));
+    const { circuit, rest, learn } = writtenIn(source, lang), copy = el("button", { type: "button" }, L("copy")), both = el("div", {}, el("p", {}, L("circuitText")), el("pre", {}, circuit), ...(rest ? [el("p", {}, L("restText")), el("pre", {}, rest)] : []), ...(learn ? [el("p", {}, L("learnText")), el("pre", {}, learn)] : []));
     copy.addEventListener("click", () => {
-      const all = rest ? `${circuit}\n\n${rest}\n` : `${circuit}\n`;
+      const all = `${[circuit, rest, learn].filter(Boolean).join("\n\n")}\n`;
       // where a page may not do that itself, the text is at least chosen for the reader to copy
       (navigator.clipboard ? navigator.clipboard.writeText(all) : Promise.reject()).then(() => { copy.textContent = L("copied"); setTimeout(() => { copy.textContent = L("copy"); }, 2000); }, () => getSelection()!.selectAllChildren(both));
     });
     box.replaceChildren(el("summary", {}, L("written")), both, copy);
   }
 
+  // what helps to understand it: what to know first, what happens in turn, and sums that go with the sliders
+  const { needs, steps: told, calcs } = doc.learn, sums = calcs.map(() => el("div", { className: "sum" }));
+  const press = (step: (typeof told)[number]) => {
+    for (const s of sliders) { const v = step.sets.get(s.refs[0]!); s.input.value = String(v === undefined ? s.start : s.steps.reduce((best, w, k) => (Math.abs(w - v) < Math.abs(s.steps[best]! - v) ? k : best), 0)); }
+    for (const g of toggles) g.input.checked = !step.out.includes(g.ref);
+    if (step.t !== null) { t = step.t; if (t < seen.a || t > seen.b || seen.b - seen.a >= end * (1 - 1e-9)) seen = parts.filter((w) => t >= w.a && t <= w.b).reduce((a, b) => (b.b - b.a < a.b - a.a ? b : a)); }
+    change();
+    sch.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  };
+  const goes = (step: (typeof told)[number]): string => [...(step.t === null ? [] : [showValue(step.t, "s")]), ...sliders.filter((s) => step.sets.has(s.refs[0]!)).map((s) => `${s.refs.join(", ")} = ${sayOf(s.e, step.sets.get(s.refs[0]!)!)}`), ...step.out.map((ref) => `${ref} ✕`)].join(", ");
+  document.getElementById("learn")!.replaceChildren(
+    ...(needs.length ? [el("h2", {}, L("before")), ...needs.flatMap((n) => { const it = "title" in n ? n : known[lang]?.[n.key]; return it ? [el("details", {}, el("summary", {}, it.title), el("p", {}, it.text), ...("sum" in it && it.sum ? [el("p", { className: "sum" }, it.sum)] : []))] : []; })] : []),
+    ...(told.length ? [el("h2", {}, L("happens")), el("p", { className: "small" }, L(told.some((s) => goes(s)) ? "happensHow" : "asFirst")), el("ol", {}, ...told.map((s, k) => { const how = goes(s), b = el("button", { type: "button" }, how); b.addEventListener("click", () => press(s)); return el("li", {}, ...(how ? [b] : []), putIn(s.text, facts[k] ?? {})); }))] : []),
+    ...(calcs.length ? [el("h2", {}, L("working")), ...(sliders.length ? [el("p", { className: "small" }, L("workingHow"))] : []), el("ol", {}, ...calcs.map((c, k) => el("li", {}, c.text, sums[k]!)))] : []));
   const values = () => new Map(sliders.flatMap((s) => s.refs.map((ref) => [ref, s.value()] as const))), gone = () => new Set(toggles.filter((t) => !t.input.checked).map((t) => t.ref));
   let run: Run, first: Run;
   const curves = new Map<string, Run>(), started = new Map(sliders.flatMap((s) => s.refs.map((ref) => [ref, s.steps[s.start]!] as const)));
@@ -187,6 +206,8 @@ function show(lang: Lang, kept?: Kept): Shown {
     // told only when it changes, for it is read aloud
     const told = alertsOf(doc, run);
     if (told.join() !== [...alerts.children].map((p) => p.textContent).join()) alerts.replaceChildren(...told.map((s) => el("p", {}, s)));
+    const now = { doc, values: values(), seen: seenIn(doc, run, startOf(doc)) };
+    calcs.forEach((c, k) => { try { sums[k]!.replaceChildren(...sumParts(c, now).flatMap((s) => [el("span", {}, s), " "])); } catch { sums[k]!.textContent = ""; } });
     drawNow();
   }
   if (kept) {

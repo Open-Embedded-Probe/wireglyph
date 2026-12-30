@@ -18,6 +18,21 @@ R4    NEXT GND  10k  "次の回路"
   note "JFET のゲートには、ほとんど電流が流れません。信号を減らすのは R2 だけです。R2 を 10 kΩ まで下げると、普通の抵抗の小さい入力につないだのと同じになり、信号は 100 分の 1 ほどになります。"
   note "OUT は、G より 1.3 V ほど高い所で、G と同じように動きます。C1 が動きだけを次の回路へ伝えます。大きさは元の 7 割ほどになりますが、次の回路に電流を取られても、それ以上はほとんど減りません。"
 
+@learn
+  need source-ohms divider jfet gm ac-coupling
+  step 0 "信号がない時から見ます。ゲートには電流がほとんど流れないので、R2 で失う電圧もなく、G は {V(G)} です。R2 は、G を 0 V につなぎ止めておくための抵抗です。"
+  step 0 "J1 はゲートが 0 V でも電流を流し、R3 の電圧で OUT が上がります。OUT が上がるほど、G は OUT より低くなり、電流は絞られます。{I(J1)} 流れて OUT が {V(OUT)} になった所で釣り合います。"
+  step 1.25m "SIG が {V(SIG)} になりました。信号源の R1 が 1 MΩ もあっても、G は {V(G)} です。流れる電流は、R2 を通る {I(R2)} だけなので、R1 で失う電圧がわずかで済みます。"
+  step 1.25m "G が上がると OUT との差が縮み、J1 の電流は {I(J1)@0} から {I(J1)} に増えます。増えた分が R3 と R4 に流れて、OUT を {V(OUT)} へ押し上げます。OUT は G のあとをついていきます。"
+  step 1.25m "C1 は、OUT の動いた分だけを NEXT へ渡します。NEXT は {V(NEXT)} です。R4 には {I(R4)} が流れますが、これは J1 が電源から出したもので、信号源の負担にはなりません。"
+  step 1.75m "SIG が下がると G も {V(G)} に下がり、J1 の電流は {I(J1)} に減ります。OUT は {V(OUT)}、NEXT は {V(NEXT)} です。上下は、元の信号と同じ向きです。"
+  step 1.25m R2=10k "R2 を 10 kΩ にすると、1 MΩ の R1 との分圧で、G は {V(G)} しか動きません。J1 がいくらよくても、入り口で失った信号は戻らないので、NEXT も {V(NEXT)} です。"
+  calc k = R2 / (R1 + R2) % "SIG の揺れのうち、G に届く割合です。ゲートは電流を取らないので、R1 と R2 の分圧だけで決まります。"
+  calc R4 / (R1 + R4) % "もし J1 を使わず、信号源を次の回路に直接つないだら、届くのはこれだけです。"
+  calc I = V(OUT)@0 / R3 A "休んでいる時に J1 を流れる電流です。"
+  calc gm = 2 * sqrt(J1.amps * I) / abs(J1) S "J1 の gm です。ゲートが 0 V の時の電流と、ピンチオフ電圧から決まります。"
+  calc k * gm * par(R3, R4) / (1 + gm * par(R3, R4)) % "SIG の揺れのうち、NEXT に届く割合です。G から OUT へは、gm × 抵抗が大きいほど 100 % に近づきます。"
+
 @style
   lang ja
 
@@ -28,3 +43,15 @@ R4    NEXT GND  10k  "次の回路"
   note "Some sources, such as the pickup of a guitar or a piezo element, have a very large resistance inside. Drawing even a little current makes their signal smaller."
   note "The gate of a JFET draws almost no current, so only R2 takes some of the signal. With R2 at 10 kΩ it is like connecting an ordinary input of low resistance, and about a hundredth of the signal is left."
   note "OUT moves as G does, about 1.3 V higher. C1 passes only the movement on. About 70 % of the signal is left, and the current that the next circuit draws takes hardly any more from it."
+  step "First, with no signal. Hardly any current goes into the gate, so nothing is lost in R2, and G is at {V(G)}. R2 is there to keep G tied to 0 V."
+  step "J1 carries a current even with its gate at 0 V, and the voltage of R3 lifts OUT. The higher OUT gets, the further G is below it, and the more the current is held back. It balances with {I(J1)} and OUT at {V(OUT)}."
+  step "SIG is at {V(SIG)}. Even with as much as 1 MΩ for R1 in the source, G gets to {V(G)}. The only current is that through R2, {I(R2)}, so little is lost in R1."
+  step "With G higher there is less between it and OUT, and the current of J1 grows from {I(J1)@0} to {I(J1)}. What it has grown by flows in R3 and R4 and pushes OUT up to {V(OUT)}. OUT follows G."
+  step "C1 passes only what OUT has moved on to NEXT, which is at {V(NEXT)}. {I(R4)} flow in R4, but J1 brings them from the supply, and the source does not have to give them."
+  step "When SIG goes down, so does G, to {V(G)}, and the current of J1 falls to {I(J1)}. OUT is at {V(OUT)} and NEXT at {V(NEXT)}, the same way up as the signal."
+  step "With 10 kΩ for R2, it and the 1 MΩ of R1 are a divider that lets G move by {V(G)} only. However good J1 is, what is lost at the way in does not come back: NEXT is at {V(NEXT)}."
+  calc "The share of the swing of SIG that arrives at G. The gate takes no current, so it is just the divider of R1 and R2."
+  calc "Without J1, with the source straight at the next circuit, only this much would arrive."
+  calc "The current in J1 at rest."
+  calc "The gm of J1. It comes from the current it carries with its gate at 0 V, and from its pinch-off voltage."
+  calc "The share of the swing of SIG that arrives at NEXT. From G to OUT it is the closer to 100 % the larger gm × the resistance is."

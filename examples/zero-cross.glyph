@@ -21,6 +21,22 @@ pin MCU.IN OUT input
   note "D1 は、マイナスの間に LED に逆向きの高い電圧がかかるのを防ぎます。LED は弱い光では Low にできないので、OUT は実際の 0 V より少し遅れて下がり、少し早く上がります。"
   note "左の GND は交流の片側、右の GND はマイコンの 0 V で、実物では決してつなぎません。交流 100 V は命に関わります。試すなら、部品として売られている組み立て済みのものを使ってください。"
 
+@learn
+  need sine frequency diode ohm pull-up isolation power
+  need "フォトカプラ" "LED と、光を受けるトランジスターを 1 つの箱に入れた部品です。LED に電流を流すと、その光でトランジスターがオンになります。両側は電線でつながっていません。流せる電流は LED の電流に比例し、その割合（CTR）が 100 % なら、LED に 1 mA で 1 mA まで流せます。"
+  step 1m "交流 L がプラスになり、{V(L)} まで上がった所です。電流は L から R1、PC1 の中の LED を通って GND へ流れます。大きさは {I(R1)} で、LED が光ります。"
+  step 1m "光を受けた PC1 のトランジスターがオンになり、OUT を GND へ引きます。R2 を通って流れる電流は {I(R2)} です。LED の電流の方が多いので引き切れて、OUT は {V(OUT)}、つまり Low です。"
+  step 5m "L が頂点の {V(L)} に来ても、LED の両端は {V(A)} しかありません。残りはすべて R1 が受け持ち、電流を {I(R1)} に抑えます。R1 がないと、LED は一瞬で壊れます。"
+  step 9.8m "L が 0 V に近づいて {V(L)} になると、LED の電流は {I(R1)} まで減ります。光が弱く、R2 の電流を引き切れないので、OUT は {V(OUT)} まで上がってきました。"
+  step 15m "L がマイナスの {V(L)} になると、電流は GND から D1、R1 を通って L へ、逆向きに流れます。LED は消えていて、OUT は R2 に引かれて {V(OUT)} の High です。A は D1 のおかげで {V(A)} で止まり、LED に高い逆電圧はかかりません。"
+  step 20.2m "L がまたプラスになりました。L が {V(L)} では OUT はまだ {V(OUT)} で、下がり切る途中です。OUT が High から Low に変わる所を見れば、0 V を通ってすぐの時刻が分かります。これが 1 周期に 1 回、20 ms ごとに来ます。"
+  step 21m R1=220k "R1 を大きくすると熱は減りますが、LED の電流も {I(R1)} に減ります。L が {V(L)} になっても OUT は {V(OUT)} で、Low になりません。0 V を通ってから気付くまでの遅れが長くなります。"
+  calc (V1 - 1.1V) / R1 A "頂点で LED に流れる電流です。1.1 V は LED の順電圧で、残りが R1 にかかります。"
+  calc IC = VDD / R2 A "OUT を Low に引くために、PC1 のトランジスターが流す電流です。CTR が 100 % なので、LED にもこれだけの電流が要ります。"
+  calc Vlow = 1.1V + IC * R1 V "LED の電流がその値になる時の、L の電圧です。L がこれより高い間、OUT は完全に Low になります。"
+  calc Vlow / (2 * pi * V1.hz * V1) s "0 V から Vlow まで上がるのにかかる時間、つまり合図の遅れです。0 V の近くの正弦波は、1 秒に 2π × 周波数 × 頂点の電圧の速さで、ほぼまっすぐ動きます。"
+  calc V1 ^ 2 / 2 / R1 W "R1 が熱にする電力の平均です。プラスの間も、マイナスの間（D1 を通る）も流れます。定格の 0.5 W の半分より小さいことを確かめます。電圧にも耐えるよう、実物では 2 本を直列にすることがよくあります。"
+
 @style
   lang ja
 
@@ -31,3 +47,16 @@ pin MCU.IN OUT input
   note "Dimming a lamp with a triac goes by how long after 0 V it is turned on, so this signal is needed. Switching right at 0 V also makes fewer sparks and less noise."
   note "D1 keeps the high reverse voltage off the LED while the mains is negative. A faintly lit LED cannot pull OUT Low, so OUT goes down a little after 0 V and up a little before it."
   note "The GND on the left is one side of the mains, the one on the right the 0 V of the MCU. In a real circuit they are never joined. Mains voltage can kill: to try this, use a module that is sold ready made."
+  need "Optocoupler" "An LED and a transistor that sees its light, in one case. A current through the LED turns the transistor on by light. No wire joins the two sides. The current it can carry is a share of that in the LED: with a ratio (CTR) of 100 %, 1 mA in the LED allows up to 1 mA."
+  step "The AC voltage L has turned positive and risen to {V(L)}. Current flows from L through R1 and the LED inside PC1 to GND. It is {I(R1)}, and the LED is lit."
+  step "The light turns on the transistor of PC1, which pulls OUT to GND. The current that comes through R2 is {I(R2)}. The LED has more than that, so the pull wins, and OUT is at {V(OUT)}: Low."
+  step "Even with L at its peak of {V(L)}, only {V(A)} stand across the LED. R1 takes all the rest and holds the current to {I(R1)}. Without R1 the LED would be destroyed in an instant."
+  step "As L comes near 0 V, at {V(L)}, the current of the LED falls to {I(R1)}. Its light is too weak to pull down all the current of R2, and OUT has come up to {V(OUT)}."
+  step "L is negative, at {V(L)}. The current goes the other way, from GND through D1 and R1 to L. The LED is dark, and R2 holds OUT at {V(OUT)}: High. Thanks to D1, A stops at {V(A)}, and no high reverse voltage reaches the LED."
+  step "L is positive again. With L at {V(L)}, OUT is still at {V(OUT)}, on its way down. Watch for OUT going from High to Low and you know the time just after L passed 0 V. That comes once each period, every 20 ms."
+  step "A larger R1 makes less heat, but the LED gets only {I(R1)} as well. Even with L at {V(L)}, OUT is at {V(OUT)} and not Low. It takes longer after 0 V until it is noticed."
+  calc "The current of the LED at the peak. 1.1 V is its forward voltage; the rest stands across R1."
+  calc "The current the transistor of PC1 carries to pull OUT Low. With a CTR of 100 % the LED needs as much."
+  calc "The voltage of L at which the LED gets that current. While L is above it, OUT is fully Low."
+  calc "The time from 0 V up to Vlow, which is how late the signal comes. Near 0 V a sine wave moves in an almost straight line, by 2π × frequency × peak voltage in a second."
+  calc "The heat in R1 on average. It flows in the positive half and in the negative half too, through D1. Check that it is less than half of its 0.5 W. To stand the voltage as well, real circuits often use two in series."

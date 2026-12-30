@@ -41,6 +41,20 @@ pin U1.VOUT   STEP  output
   note "送る 16 bit のうち、上の 4 bit は設定です。0x3 は、倍率 1 倍で、出力を使うという意味です。残りの 12 bit が数で、0x800 なら 2048、つまり VREF の半分です。CS が High に戻った時に、出力が変わります。"
   note "STEP は階段の形です。R1 と C1 のローパスフィルターを通すと、OUT は角が取れて、サイン波に近づきます。C1 を大きくすると、よりなめらかになりますが、波も小さくなります。"
 
+@learn
+  need spi dac binary sine capacitor rc-filter
+  step 13.7u "MCU が CS を {V(CS)} に下げ、0x3800 の初めの桁を送っています。0011 が設定、1000 0000 0000 が数の 2048 です。ここは 4 桁目の 1 で、SDI は {V(SDI)} です。送っている間、STEP は {V(STEP)} のまま変わりません。"
+  step 30u "CS が High に戻った瞬間に、STEP が VREF の半分の {V(STEP)} に変わりました。OUT は C1 の電圧なので、急には変われません。まだ {V(OUT)} で、R1 を通して {I(R1)} が C1 へ流れ込んでいます。"
+  step 340u "3 つ目の数 0xFFF（4095）で、STEP はいちばん高い {V(STEP)} です。OUT は STEP を遅れて追いかけ、{V(OUT)} まで来ました。次の数が届くまで 125 µs、STEP は平らなままです。"
+  step 700u "数が小さくなって STEP が {V(STEP)} まで下がると、今度は OUT の {V(OUT)} の方が高くなります。電流は逆に、C1 から R1 を通って U1 へ流れ、OUT は下がっていきます。"
+  step 1.505m "2 周目の山を越えた所です。STEP はずっと前に 3.3 V まで上がりましたが、OUT はここで {V(OUT)} です。階段の角は、C1 の充電と放電でならされて、丸くなっています。"
+  step 1.38m C1=1u "C1 を 1 µF にすると、OUT はもっとなめらかになりますが、変化が追いつきません。STEP が 125 µs の間 {V(STEP)} でも、OUT は {V(OUT)} までしか上がらず、波が小さくなります。"
+  calc 1 / (8 * 125us) Hz "波の周波数です。125 µs ごとに 1 つ、8 つで 1 周期です。"
+  calc 3.3V * 3496 / 4096 V "2 つ目の数 0xDA8（3496）の電圧です。2048 に、振れ幅 2047 × sin 45° を足した数です。"
+  calc fc = 1 / (2 * pi * R1 * C1) Hz "フィルターの境目の周波数です。1 kHz の波は通し、階段の角に含まれる 8 kHz 前後の速い変化は弱めます。"
+  calc 1 / sqrt(1 + (1kHz / fc)^2) "1 kHz の波が、OUT でどれだけの大きさになるかの割合です。1 なら、弱まりません。"
+  calc 1 / sqrt(1 + (7kHz / fc)^2) "階段の角がいちばん強く含む、7 kHz の成分の割合です。上の値との差が、なめらかになる分です。"
+
 @style
   lang ja
 
@@ -50,3 +64,14 @@ pin U1.VOUT   STEP  output
   note "An MCP4921 makes a voltage from a number of 12 bits that is sent over SPI. With one number after the other it makes a wave of any shape. Here one is sent every 125 µs, eight of them for each round, to come close to a sine wave of 1 kHz."
   note "Of the 16 bits that are sent, the upper four are settings. 0x3 says that the gain is 1 and that the output is on. The other 12 are the number: 0x800 is 2048, or half of VREF. The output changes as CS goes back to High."
   note "STEP looks like stairs. Behind the low-pass filter of R1 and C1 the corners are gone, and OUT is closer to a sine wave. A larger C1 makes it smoother, but smaller too."
+  step "The MCU has taken CS down to {V(CS)} and is sending the first bits of 0x3800: 0011 to set it up, then 1000 0000 0000, the number 2048. This is the fourth bit, a 1, with SDI at {V(SDI)}. While bits arrive STEP stays at {V(STEP)}."
+  step "The instant CS went High again, STEP changed to half of VREF, {V(STEP)}. OUT is the voltage of C1 and cannot jump. It is still at {V(OUT)}, and {I(R1)} flow through R1 into C1."
+  step "The third number, 0xFFF (4095), puts STEP at its highest, {V(STEP)}. OUT follows it with a delay and has come to {V(OUT)}. For the 125 µs until the next number, STEP stays flat."
+  step "The numbers have become smaller. STEP is down at {V(STEP)}, and now OUT, at {V(OUT)}, is the higher one. The current turns round and flows from C1 through R1 into U1, and OUT falls."
+  step "Just past the top of the second round. STEP went up to 3.3 V long before, and OUT is at {V(OUT)} here. Filling and emptying C1 has rounded off the corners of the steps."
+  step "With 1 µF for C1, OUT is smoother still but cannot keep up. STEP stands at {V(STEP)} for 125 µs, and OUT only gets to {V(OUT)}: the wave is smaller."
+  calc "The frequency of the wave: one number every 125 µs, and eight for one round."
+  calc "The voltage of the second number, 0xDA8 (3496). It is 2048 plus a swing of 2047 times sin 45°."
+  calc "The cutoff frequency of the filter. It lets the wave of 1 kHz pass and weakens the fast changes in the corners of the steps, around 8 kHz."
+  calc "How large the wave of 1 kHz comes out at OUT, as a share. With 1 it would not be weakened at all."
+  calc "The same for 7 kHz, the strongest part of what makes the corners. The gap between the two values is what smooths the wave."

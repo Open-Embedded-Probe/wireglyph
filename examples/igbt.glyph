@@ -16,6 +16,20 @@ LOAD1  VBUS C   10A 140V  "ヒーター"
   note "R2 は、ゲートドライバーがつながっていない時に、ゲートを 0 V に保ちます。"
   note "140 V は、コンセントの 100 V を整流した電圧です。触ると命に関わります。実物では、マイコンの側をフォトカプラなどで切り離します。"
 
+@learn
+  need ohm mosfet divider power isolation
+  need "IGBT" "入力は MOSFET と同じで、ゲート（G）とエミッター（E）の間の電圧で動き、止まっている間はゲートに電流が流れません。出力はトランジスターと同じで、オンにすると、コレクター（C）とエミッターの間に 1〜2 V が残ります。この電圧は電流が増えてもあまり増えないので、数百 V で大きな電流を流す所に向いています。"
+  step "V1 は 15 V です。R1 と R2 が G を分け合いますが、R2 の方がずっと大きいので、G は {V(G)} です。IGBT1 のしきい値の 5 V より十分に高いので、オンになっています。"
+  step "IGBT1 がオンなので、C は {V(C)} まで下がっています。VBUS の 140 V のほとんどが LOAD1 にかかり、{I(LOAD1)} が VBUS から LOAD1、IGBT1 を通って GND へ流れて、ヒーターが熱くなります。"
+  step "一方、V1 から出る電流は {I(R1)} だけです。これは R2 を通って GND へ流れる分で、ゲートには流れ込みません。小さな力で、{P(LOAD1)} のヒーターを動かしています。"
+  step LOAD1=20A "LOAD1 を 20 A 用に増やすと、電流は 2 倍近い {I(LOAD1)} になります。でも C に残る電圧は {V(C)} で、2 倍にはなりません。抵抗のように働く MOSFET なら、電流と同じ割合で増える所です。"
+  step V1=3.3V "V1 をマイコンと同じ 3.3 V にすると、G は {V(G)} です。しきい値の 5 V に届かないので、IGBT1 はオフです。C は {V(C)} で、LOAD1 に電流は流れません。"
+  step V1=8V LOAD1=20A "8 V では中途半端です。ゲートの電圧が足りないので、20 A 用の LOAD1 に {I(LOAD1)} しか流せず、C に {V(C)} も残ります。IGBT1 は {P(IGBT1)} を熱にするので、すぐに壊れます。"
+  calc V1 * R2 / (R1 + R2) V "G の電圧です。R1 と R2 の分圧ですが、R1 が小さいので、ほとんど減りません。R1 は、ゲートを充電する瞬間の電流を抑える抵抗です。"
+  calc I = VBUS / 14Ω A "ヒーターの電流の目安です。140 V で 10 A を取るヒーターは、14 Ω の抵抗と同じです。IGBT1 に残る 1 V 少しは、140 V に比べて小さいので省きました。"
+  calc VBUS * I W "ヒーターが受け取る電力です。"
+  calc V(C) * I(LOAD1) W "IGBT1 が熱にする電力です。10 W を超えるので、放熱板が要ります。ヒーターの電力と比べると、1 % ほどで済んでいます。"
+
 @style
   lang ja
 
@@ -28,3 +42,14 @@ LOAD1  VBUS C   10A 140V  "ヒーター"
   note "Its gate needs about 15 V. With V1 down at the 3.3 V of an MCU it does not turn on. At about 8 V it carries the current, but more is left across it, and with a larger LOAD1 it soon gets hot. A gate driver in between makes the 15 V."
   note "R2 keeps the gate at 0 V while no gate driver is connected."
   note "140 V is what the 100 V of a Japanese wall socket come to once rectified. Touching it can kill. In a real circuit an optocoupler or the like keeps the MCU apart from it."
+  need "IGBT" "Its input is that of a MOSFET: the voltage from gate (G) to emitter (E) works it, and no current flows into the gate while nothing changes. Its output is that of a transistor: when on, 1 to 2 V are left between collector (C) and emitter. That hardly grows with the current, so it suits large currents at several hundred volts."
+  step "V1 is 15 V. R1 and R2 divide it, but R2 is so much larger that G is at {V(G)}. That is well above the threshold of IGBT1, 5 V, so it is on."
+  step "With IGBT1 on, C is down at {V(C)}. Almost all of the 140 V of VBUS stands across LOAD1, and {I(LOAD1)} flow from VBUS through LOAD1 and IGBT1 to GND. The heater gets hot."
+  step "V1 meanwhile gives only {I(R1)}. That goes through R2 to GND and not into the gate. It takes very little to switch a heater of {P(LOAD1)}."
+  step "With LOAD1 made for 20 A the current is almost twice as large, {I(LOAD1)}. But {V(C)} are left at C, which is not twice as much. With a MOSFET, which acts like a resistor, it would grow by the same factor as the current."
+  step "With V1 at 3.3 V, as an MCU gives, G is at {V(G)}. That is short of the threshold of 5 V, so IGBT1 is off. C is at {V(C)}, and no current flows in LOAD1."
+  step "8 V is neither here nor there. With too little voltage on its gate, IGBT1 passes only {I(LOAD1)} to a LOAD1 made for 20 A, and {V(C)} are left at C. It turns {P(IGBT1)} into heat and soon breaks."
+  calc "The voltage of G. R1 and R2 divide, but with R1 so small hardly anything is lost. R1 is there to hold down the current at the moment the gate is charged."
+  calc "About the current of the heater. One that takes 10 A at 140 V is the same as a resistor of 14 Ω. The volt or so left across IGBT1 is small beside 140 V and is left out."
+  calc "The power the heater gets."
+  calc "The heat in IGBT1. At more than 10 W it needs a heat sink. Beside the power of the heater it is only about 1 %."

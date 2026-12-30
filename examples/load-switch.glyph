@@ -25,6 +25,21 @@ pin U1.VOUT     VOUT  output
   note "C1 を増やすと、オンにした時の電流が増えます。47 µF では、流せる 1 A を超えます。"
   note "オフにすると、中の 100 Ω が C1 を空にします。電圧が半端に残ると、次に入れた時に、つないだ部品が正しく始まらないことがあるためです。"
 
+@learn
+  need low-high-side inrush capacitor charge
+  need "ロードスイッチ" "電源と、使う側の部品の間に入れる、入り切り専用の IC です。中には MOSFET と、それをゆっくりオンにする回路が入っています。EN の端子の High と Low だけで動かせます。電圧を変える働きはなく、入力の電圧がそのまま出ます。"
+  step 0.3m "EN が Low の間、U1 の中のスイッチは開いています。VOUT は {V(VOUT)} で、LOAD1 に電流は流れません。"
+  step 0.65m "EN が High になると、U1 は少し待ってから、VOUT をまっすぐ上げ始めます。今は {V(VOUT)} です。上がる速さが一定なので、C1 に入る電流も {I(C1)} で一定です。LOAD1 の分と合わせて、V33 からは {I(U1.VOUT)} が流れます。"
+  step 2m "VOUT が {V(VOUT)} まで上がり終わると、C1 に入る電流はなくなります。残るのは、LOAD1 が使う {I(LOAD1)} だけです。"
+  step 3.05m "EN が Low に戻ると、U1 は V33 との間を切ります。C1 に残った電気は、LOAD1 と、U1 が VOUT と GND の間につなぐ中の抵抗へ流れます。中の抵抗には {I(U1.VOUT)} が流れ、VOUT は {V(VOUT)} に下がりました。"
+  step 4.5m "C1 は空になり、VOUT は {V(VOUT)} です。中の抵抗がつながったままなので、次にオンにするまで 0 V に保たれます。次に電源を入れた時、つないだ部品は必ず 0 V から始まります。"
+  step 0.65m C1=47u "C1 を 10 倍の 47 µF にすると、同じ速さで上げるために、10 倍の電流が要ります。V33 から {I(U1.VOUT)} が流れ、U1 の限界の 1 A に届きそうです。"
+  calc Ic = C1 * 3.3V / 160us A "VOUT が上がる間に C1 に入る電流です。上がりきるまでの約 0.16 ms で、3.3 V 分をためます。"
+  calc Ic + 50mA A "オンにする時に V33 から流れる電流の、最大の目安です。上がり終わる直前に、C1 の分と LOAD1 の分が重なります。"
+  calc 1A * 160us / 3.3V F "U1 の限界の 1 A で使える、いちばん大きな C1 の目安です。LOAD1 の分もあるので、これより小さくします。"
+  calc R = par(100Ω, 3.3V / 50mA) Ω "オフにした後に、C1 の電気が抜ける道の抵抗です。U1 の中の 100 Ω と、LOAD1（66 Ω）が並列になります。"
+  calc 5 * R * C1 s "オフにしてから VOUT がほぼ 0 V になるまでの時間です。"
+
 @style
   lang ja
 
@@ -37,3 +52,15 @@ pin U1.VOUT     VOUT  output
   note "Turned on, the TCK107AF does not give the whole voltage at once, but takes some 0.16 ms for it. What fills C1 is its capacitance × the voltage ÷ that time: a mere 0.1 A or so for 4.7 µF. A MOSFET alone, turned on fast, would make that many amperes. V33 might drop, and the MCU reset."
   note "The more C1 has, the more current flows as it is turned on. With 47 µF it goes over the 1 A that the switch can carry."
   note "Turned off, 100 Ω inside empty C1. With some voltage left there, the parts behind it may not start right the next time."
+  need "Load switch" "An IC made only to switch the supply of other parts on and off, placed between the two. Inside there are a MOSFET and a circuit that turns it on slowly. All it needs is a High or a Low at its EN pin. It does not change the voltage: what goes in comes out."
+  step "While EN is Low, the switch inside U1 is open. VOUT is at {V(VOUT)}, and no current flows through LOAD1."
+  step "EN goes High. After a short wait U1 raises VOUT in a straight line, by now to {V(VOUT)}. As it rises at a steady rate, the current into C1 is steady too, at {I(C1)}. With that of LOAD1, {I(U1.VOUT)} come from V33."
+  step "VOUT is all the way up at {V(VOUT)}, and no more current goes into C1. What is left is the {I(LOAD1)} that LOAD1 uses."
+  step "EN is Low again, and U1 breaks the path from V33. What is left in C1 flows into LOAD1 and into a resistor inside U1, which it now puts between VOUT and GND. {I(U1.VOUT)} flow through that one, and VOUT is down to {V(VOUT)}."
+  step "C1 is empty and VOUT is at {V(VOUT)}. The resistor inside stays connected and holds it at 0 V until the switch is turned on again. So the parts connected always start from 0 V."
+  step "With ten times the C1, 47 µF, it takes ten times the current to rise at the same rate. {I(U1.VOUT)} come from V33, which is close to the 1 A that U1 can carry."
+  calc "The current into C1 while VOUT rises. In the 0.16 ms or so that it takes, C1 is filled up to 3.3 V."
+  calc "Roughly the most that comes from V33 as it is turned on. Just before the rise ends, the currents of C1 and LOAD1 add up."
+  calc "Roughly the largest C1 for the 1 A that U1 can carry. Stay below it, as LOAD1 needs its share."
+  calc "The resistance through which C1 empties after the switch is off: the 100 Ω inside U1 in parallel with LOAD1, which is 66 Ω."
+  calc "How long VOUT takes to come down to almost 0 V."

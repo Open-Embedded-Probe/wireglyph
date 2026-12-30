@@ -28,6 +28,21 @@ pin MCU.ADC  OUT  analog
   note "揺れは OP1 で (R3 + R4) ÷ R4 倍、ここでは 48 倍になります。C2 があるので、動かない 1.65 V は 1 倍のままです。C2 がないと、1.65 V まで 48 倍しようとして、OUT は 3.3 V に張りつきます。"
   note "V1 か R3 を大きくしすぎると、OUT が 0 V と 3.3 V で頭打ちになります。波の上下が平らになると音が割れ、元の形には戻せません。"
 
+@learn
+  need capacitor ac-coupling divider opamp virtual-short gain adc
+  step 0 "音がない時、MIC は {V(MIC)} です。P は R1 と R2 の分圧で、電源の半分の {V(P)} になっています。C1 は両端に {V(P,MIC)} をためて、2 つの高さの違いを受け持ちます。"
+  step 0 "OP1 は FB を P と同じ {V(FB)} に保ちます。C2 はすでに同じ電圧まで充電されていて、R4 には電流が流れません。R3 にも流れないので、OUT は FB と同じ {V(OUT)} です。"
+  step 2.25m "マイクが +20 mV を出すと、C1 の両端の電圧は急には変われないので、P もほぼ同じだけ上がって {V(P)} になります。真ん中が 1.65 V の、小さな揺れになりました。"
+  step 2.25m "OP1 は FB も同じだけ上げます。C2 も急には変われないので、G は元の高さのままです。その差 {V(FB,G)} が R4 にかかり、{I(R4)} が C2 へ流れ込みます。"
+  step 2.25m "この電流は、OUT から R3 を通って来ます。R3 は R4 の 47 倍なので、両端には {V(OUT,FB)} がかかり、OUT は {V(OUT)} まで上がります。"
+  step 2.75m "マイクが −20 mV になると、電流は C2 から R4、R3 を通って OUT へ、逆向きに流れます。OUT は {V(OUT)} まで下がります。0 V より下には行かないので、マイコンで読めます。"
+  step 2.25m V1=50mV "声が大きくなって振幅が 50 mV になると、計算では 1.65 V から 2.4 V 上がるはずですが、電源の 3.3 V までしか出せず、OUT は {V(OUT)} で平らになります。"
+  calc mid = VDD * R2 / (R1 + R2) V "P と OUT の真ん中の電圧です。上下に同じだけ振れるよう、電源の半分にします。"
+  calc gain = 1 + R3 / R4 "揺れに対する倍率です。C2 を GND とみなせる速さの揺れで成り立ちます。動かない電圧に対しては 1 倍です。"
+  calc V1 * gain V "OUT の揺れの振幅です。真ん中の電圧より小さければ、頭打ちになりません。"
+  calc 1 / (2 * pi * C1 * par(R1, R2)) Hz "C1 が通す揺れの、下の境目の周波数です。揺れから見ると、R1 と R2 は並列です。声の 100 Hz ほどより十分に低くします。"
+  calc 1 / (2 * pi * C2 * R4) Hz "C2 と R4 で決まる、もう 1 つの下の境目です。これより遅い揺れは、倍率が 1 倍に近づいていきます。"
+
 @style
   lang ja
 
@@ -38,3 +53,15 @@ pin MCU.ADC  OUT  analog
   note "R1 and R2 hold P at half the supply, 1.65 V. C1 keeps back a voltage that stands still and passes only what swings on to P."
   note "OP1 makes the swing (R3 + R4) / R4 times as large, here 48 times. Because of C2 the 1.65 V, which do not move, are only passed on as they are. Without C2 they would be made 48 times as large too, and OUT would stay at 3.3 V."
   note "With V1 or R3 too large, OUT gets no further than 0 V and 3.3 V. Once the wave is flat at the top and at the bottom the sound is distorted, and its shape cannot be brought back."
+  step "Without sound MIC is at {V(MIC)}. R1 and R2 divide the supply, which puts P at half of it, {V(P)}. C1 holds {V(P,MIC)} across it and so takes up the difference in height."
+  step "OP1 keeps FB at the same {V(FB)} as P. C2 is already charged to that voltage, so no current flows in R4. None flows in R3 either, and OUT is at {V(OUT)}, the same as FB."
+  step "The microphone gives +20 mV. The voltage across C1 cannot change at once, so P goes up by nearly as much, to {V(P)}. The signal is now a small swing around 1.65 V."
+  step "OP1 lifts FB just as much. C2 cannot change at once either, so G stays where it was. The difference of {V(FB,G)} stands across R4 and drives {I(R4)} into C2."
+  step "This current comes from OUT through R3. R3 is 47 times R4, so there are {V(OUT,FB)} across it, and OUT rises to {V(OUT)}."
+  step "At −20 mV from the microphone the current turns round and flows from C2 through R4 and R3 to OUT. OUT goes down to {V(OUT)}. It never gets below 0 V, so the MCU can read it."
+  step "A louder voice with an amplitude of 50 mV should lift OUT by 2.4 V from 1.65 V. But OP1 can give no more than its supply of 3.3 V, and OUT is flat at {V(OUT)}."
+  calc "The middle of P and of OUT: half the supply, to leave as much room above as below."
+  calc "How many times the swing is amplified. It holds for swings fast enough that C2 is as good as GND. A voltage that does not move is passed on as it is."
+  calc "The amplitude of OUT. As long as it is smaller than the voltage in the middle, nothing is cut off."
+  calc "The lowest frequency that C1 lets through. For the swing, R1 and R2 are in parallel. Keep it well below the 100 Hz or so of a voice."
+  calc "The other lower limit, set by C2 and R4. For slower swings the gain goes down towards 1."

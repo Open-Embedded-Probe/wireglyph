@@ -20,6 +20,20 @@ pin CTRL.G G output 5
   note "オンの割合を D とすると、OUT は −VIN × D ÷ (1 − D) です。半分なら −5 V で、D1 で失う分だけ 0 V に近くなります。M1 は G が Low の間オンなので、つまみで High の割合を減らすと、OUT はもっと低くなります。"
   note "D が半分より小さければ電源より低い電圧、大きければ高い電圧になります。オペアンプの負の電源や、液晶の電圧を作るのに使います。"
 
+@learn
+  need inductor converter volt-second pmos schottky capacitor
+  step 8u "CTRL.G が Low になると M1 がオンになり、SW が VIN につながって {V(SW)} になります。L1 の下は GND なので、両端に 5 V がかかり、電流が上から下へ流れて増えていきます。まだ {I(L1)} です。OUT には何も届きません。"
+  step 1.7475m "落ち着いてきた後の、M1 がオンの時間です。L1 の電流は {I(L1)@1.7452m} から {I(L1)@1.7498m} まで増えます。SW が OUT よりずっと高いので D1 は止まっています。R1 の {I(R1)} は C1 が 1 つで受け持ちます。"
+  step 1.7402m "M1 がオフになっても、L1 の {I(L1)} は下向きに流れ続けます。上から来る電流がなくなるので SW の電圧が下がり、GND より低い {V(SW)} になった所で、OUT から D1 を通って電流を引き込みます。"
+  step 1.7425m "引き込まれる電流 {I(D1)} は、GND から C1 と R1 を通って OUT へ来たものです。C1 では GND の側から OUT の側へ流れるので、OUT の側がマイナスにたまり、OUT は {V(OUT)} になります。"
+  step 1.7448m "この間、L1 の両端には {V(GND,SW)} が逆向きにかかるので、電流は {I(L1)} まで減ります。増えた分と減った分が等しくなる所で、OUT の低さが決まります。"
+  step 1.7475m CTRL.G=35% "High を 35 % に減らすと、M1 がオンの時間が 65 % に増えます。1 回にためるエネルギーが増えて、OUT は {V(OUT)} まで低くなります。"
+  calc D = 1 - CTRL.G % "M1 がオンの割合です。P チャネルなので、CTRL.G が Low の時間の割合です。"
+  calc Vo = VIN * D / (1 - D) V "OUT の大きさ（0 V からどれだけ低いか）の目安です。L1 で増える分 VIN × D と、減る分 Vo × (1 − D) を等しいと置きます。"
+  calc Vo - 0.4V V "D1 の約 0.4 V を引いた大きさです。図の OUT は、始まりのゆっくりした揺れが残っているので、この前後を動きます。"
+  calc VIN * D * CTRL.G.period / L1 A "オンの間に L1 の電流が増える量です。"
+  calc VIN + Vo V "M1 と D1 が、オフの間に耐える電圧です。電源の電圧と出力の大きさの両方がかかるので、降圧の回路より高いものを選びます。"
+
 @style
   lang ja
 
@@ -29,3 +43,14 @@ pin CTRL.G G output 5
   note "While M1 is on, a current builds up in L1. When M1 is turned off, that current goes on the same way and needs a path back to the top of L1. That is D1, and it draws the current out of C1, so OUT goes below 0 V."
   note "With D for the share of time M1 is on, OUT is −VIN × D / (1 − D). At a half that is −5 V, less what is lost in D1. M1 is on while G is Low, so with a smaller share of High OUT goes lower still."
   note "Below a half the voltage is less than that of the supply, over a half it is more. It is used for the negative supply of op-amps and for displays."
+  step "CTRL.G goes Low, M1 turns on, and SW is joined to VIN, at {V(SW)}. The lower end of L1 is GND, so 5 V stand across it, and a current flows down through it and grows. It is only {I(L1)} yet, and none of it gets to OUT."
+  step "Nearly settled, in the time when M1 is on. The current of L1 grows from {I(L1)@1.7452m} to {I(L1)@1.7498m}. SW is far above OUT, so D1 is off. The {I(R1)} of R1 are left to C1 alone."
+  step "M1 is off, yet the {I(L1)} of L1 go on flowing down. With nothing coming from above, the voltage of SW falls until it is below GND, at {V(SW)}. There it draws a current out of OUT through D1."
+  step "The {I(D1)} drawn in have come from GND through C1 and R1 to OUT. Through C1 they flow from the side of GND to that of OUT, which charges the side of OUT negative. OUT is at {V(OUT)}."
+  step "Meanwhile {V(GND,SW)} stand across L1 the other way round, and its current goes down to {I(L1)}. How low OUT gets is settled where what is lost equals what was gained."
+  step "With CTRL.G High for only 35 %, M1 is on for 65 %. More energy is stored each time, and OUT goes down as low as {V(OUT)}."
+  calc "The share of the time that M1 is on. It is a P-channel one, so this is the share that CTRL.G is Low."
+  calc "Roughly the size of OUT, that is, how far it is below 0 V. It follows from setting what L1 gains, VIN × D, equal to what it loses, Vo × (1 − D)."
+  calc "The same less about 0.4 V for D1. OUT in the circuit here still has a slow swing left from the start and moves around this value."
+  calc "How much the current of L1 grows while M1 is on."
+  calc "What M1 and D1 have to stand while they are off. Both the supply and the size of the output are across them, so they need a higher rating than in a buck converter."

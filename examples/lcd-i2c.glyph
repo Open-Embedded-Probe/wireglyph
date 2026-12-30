@@ -27,6 +27,22 @@ pin U1.SCL   SCL  input
   note "次に、0x38 で普通の命令に戻し、0x0C で表示を始め、0x01 で全部消します。消すのには 1.08 ms かかり、その間に送ったものは捨てられます。ほかの命令や文字にも、約 26 µs かかります。100 kHz なら、次の 1 バイトが届くまでに 90 µs あるので間に合います。400 kHz で続けて送ると、22.5 µs で次が来るので、間に合わずに捨てられます。"
   note "文字は、番号で送ります。英字と数字は普通の文字コードと同じで、0xA1 から上は半角カナです。0xC0 は「2 行目の初めへ」という命令です。時刻を動かすと、1 文字ずつ増えるのが見えます。"
 
+@learn
+  need i2c open-drain pull-up binary
+  need "文字の番号（文字コード）" "マイコンの中では、文字も数で表します。「A」は 0x41、「0」は 0x30 というように、英字と数字と記号の番号は世界で共通です（ASCII）。液晶の IC は、番号ごとの点の並びを中に持っていて、番号を受け取ると、その形を画面に出します。"
+  need "液晶の IC は、命令と文字を分けて受ける" "液晶の IC には、画面の設定を変える「命令」と、画面に出す「文字」の 2 種類を送ります。同じ 0x38 でも、命令なら設定、文字なら「8」です。どちらかを、線の High と Low や、前に送る 1 バイトで知らせます。命令も文字も、処理が終わるまで次を受けられません。"
+  step 50u "まだ誰も線を引いていません。R1 と R2 が引き上げるので、SDA は {V(SDA)}、SCL は {V(SCL)} です。液晶は設定前で、何も映りません。"
+  step 183u "MCU が、相手の番号 0x3E を 1 ビットずつ送っています。0 を送る時は SDA を {V(SDA)} まで引き、R1 に {I(R1)} が流れます。1 を送る時は離すだけで、R1 が High に戻します。"
+  step 191u "8 ビットの後の 9 ビット目では、MCU が SDA を離します。代わりに U1 が {I(U1.SDA)} を引いて Low にし、「受け取った」と返事をします。返事がなければ、番号か配線が違うと分かります。"
+  step 1.8m "コントラスト、液晶用の電源、表示の開始、全部消す命令までを送り終えました。消すのに 1.08 ms かかるので、MCU は線を離したまま待っています。画面はまだ空です。"
+  step 2.7m "0x40 の後に、文字の番号を続けて送ります。1 つ目の 0xB5 は「ｵ」で、もう左端に出ています。1 文字ごとに、書く場所は自動で右へ 1 つ進みます。"
+  step 3.6m "命令の 0xC0 で書く場所を 2 行目の初めに移し、0x32 から後を送っています。0x32 は「2」です。書く場所を変えない限り、1 行目の文字はそのまま残ります。"
+  step 5m "全部送り終わると、線は 2 本とも {V(SDA)} に戻ります。画面には「ｵﾝﾄﾞ」と「24.5°C」が出ています。液晶の IC が中で覚えているので、MCU は書き換える時だけ送れば済みます。"
+  calc 62 * 2 "番号 0x3E は 62 です。I2C では 7 ビットの番号を 1 桁左へずらし、最後に「書く」の 0 を付けます。実際に線を流れる 1 バイトは 124、つまり 0x7C です。"
+  calc 9 / 100kHz s "1 バイトを送る時間です。8 ビットと返事の 1 ビットで、クロック 9 回です。1 文字の処理の約 26 µs より長いので、待たずに次を送れます。"
+  calc VDD / R1 A "線を Low に引く時に流れる電流です。I2C の出力が必ず引ける 3 mA より小さいことを確かめます。"
+  calc 0.85 * R1 * 100pF s "線が Low から High に戻る時間の目安です。線の容量を 100 pF としています。100 kHz の決まりは 1 µs までなので、4.7 kΩ で間に合います。"
+
 @style
   lang ja
 
@@ -38,3 +54,16 @@ pin U1.SCL   SCL  input
   note "The first line sets its contrast and starts the circuit that makes the voltage for it. Until then nothing is seen. 0x39 opens the additional instructions, 0x70 and 0x56 are the contrast and 0x6C the supply. A real one needs 200 ms after that to settle, which are left out here."
   note "Then 0x38 goes back to the usual instructions, 0x0C turns the display on and 0x01 clears it. Clearing takes 1.08 ms, and what is sent meanwhile is lost. The others, and letters too, take some 26 µs. At 100 kHz the next byte is there after 90 µs, which is late enough. Sent without a break at 400 kHz it comes after 22.5 µs, too soon, and is lost."
   note "Letters go by their numbers. For A to z and digits those are the usual ones; from 0xA1 on they are kana, which here say ondo, the Japanese for temperature. 0xC0 is the instruction to go to the beginning of the second line. Move the time to see one letter after the other appear."
+  need "Letters as numbers" "Inside an MCU letters are numbers too. “A” is 0x41 and “0” is 0x30: for the English letters, digits and signs the numbers are the same all over the world (ASCII). The IC of a display keeps the pattern of dots for each number, and draws it when it is sent the number."
+  need "Instructions and letters" "The IC of a display is sent two kinds of things: instructions, which change its settings, and letters to be shown. The same 0x38 is a setting as an instruction and an “8” as a letter. A line that is High or Low, or a byte sent before, says which it is. Until it is done with one, it cannot take the next."
+  step "Nobody is pulling the lines yet. R1 and R2 pull them up, SDA to {V(SDA)} and SCL to {V(SCL)}. The display has not been set up and shows nothing."
+  step "The MCU is sending the address 0x3E, one bit after another. For a 0 it pulls SDA down to {V(SDA)}, and {I(R1)} flow through R1. For a 1 it just lets go, and R1 takes the line back to High."
+  step "In the 9th bit, after the 8 of the byte, the MCU lets go of SDA. Now it is U1 that takes in {I(U1.SDA)} and pulls it Low, to answer that it has got the byte. With no answer, the address or the wiring is wrong."
+  step "The contrast, the supply for the display, turning it on and clearing it have all been sent. Clearing takes 1.08 ms, so the MCU lets go of the lines and waits. The display is still empty."
+  step "After 0x40 come the numbers of the letters. The first, 0xB5, is the kana for “o”, and it is there at the left end already. After each letter the place to write moves on to the right by itself."
+  step "The instruction 0xC0 has moved the place to write to the beginning of the second line, and 0x32 and the rest are being sent. 0x32 is a “2”. The letters of the first line stay as they are."
+  step "With all of it sent, both lines are back at {V(SDA)}. The display shows the kana for “ondo” and “24.5°C”. Its IC remembers them, so the MCU only has to send when something changes."
+  calc "The address 0x3E is 62. I2C moves the 7 bits of the address one place to the left and puts a 0 at the end, for writing. The byte really sent is 124, or 0x7C."
+  calc "The time to send one byte: 9 clocks, for 8 bits and one for the answer. It is longer than the 26 µs or so that a letter takes, so the next can follow without a wait."
+  calc "The current while a line is pulled Low. Check that it is less than the 3 mA an output for I2C is sure to take."
+  calc "About how long a line takes to go back from Low to High, with 100 pF for the capacitance of the wires. For 100 kHz the rule is 1 µs at most, so 4.7 kΩ will do."

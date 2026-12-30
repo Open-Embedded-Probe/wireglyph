@@ -21,6 +21,20 @@ LOAD1 TX   GND  20mA 3V     "無線"
   note "無線は、送信する数ミリ秒の間だけ大きな電流を使います。電池だけでは VB が大きく下がり、マイコンが止まることがあります。"
   note "C1 を付けると、送信の間は C1 が電流を出し、電池は休みの間に少しずつ C1 を充電します。R1 を 100 Ω 以上にして、C1 の大きさを変えてみてください。"
 
+@learn
+  need source-ohms ohm capacitor charge rc-time
+  step 3m "無線が休んでいる間です。電流が流れないので、R1 の両端に差はなく、VB は {V(VB)} です。C1 もその電圧まで充電されています。"
+  step 5.05m "送信が始まり、LOAD1 が {I(LOAD1)} を使います。VB はまだ {V(VB)} で、R1 の両端にほとんど差がないので、電池からは {I(R1)} しか出ません。ほとんどを C1 が {I(C1)} 出しています。"
+  step 7.95m "C1 が電気を出したので、VB は {V(VB)} に下がりました。R1 の両端の差が {V(CELL,VB)} に広がり、電池からも {I(R1)} が流れています。送信がここで終わるので、これより下がりません。"
+  step 12m "送信が終わると、LOAD1 の電流はなくなります。電池は R1 を通して {I(R1)} を流し、C1 を充電し直します。VB は {V(VB)} まで戻っていて、次の送信までにほぼ 3 V になります。"
+  step 7.95m R1=100 C1=off "電池が弱って、内部抵抗が 100 Ω になった時です。C1 がないと、送信の電流がすべて R1 を通るので、VB はすぐに {V(VB)} まで下がります。多くのマイコンが止まる電圧です。"
+  step 7.95m R1=100 "同じ弱った電池でも、C1 があれば、VB は {V(VB)} で済みます。電池が出す電流は {I(R1)} だけで、足りない分は C1 が出しています。"
+  calc RL = 3V / 20mA Ω "無線を抵抗とみなした値です。"
+  calc 3V * RL / (R1 + RL) V "C1 がない時の、送信中の VB です。R1 と無線の分圧になります。"
+  calc Q = 20mA * 3ms C "1 回の送信で使う電気の量です。"
+  calc Q / C1 V "そのすべてを C1 が出すとした時に、下がる電圧です。実際は電池も出すので、これより小さくなります。もっと抑えたい時は C1 を大きくします。"
+  calc 5 * R1 * C1 s "C1 がほぼ元に戻るまでの時間です。送信と送信の間（12 ms）が、これと同じくらいか、長いことを確かめます。"
+
 @style
   lang ja
 
@@ -34,3 +48,14 @@ LOAD1 TX   GND  20mA 3V     "無線"
   note "There is a resistance inside a coin cell, and its voltage falls when a current is taken. In a fresh CR2032 it is about 10 to 30 Ω, but over 100 Ω once the cell is nearly used up, or in the cold."
   note "A radio needs a large current only for the few milliseconds in which it sends. With the cell alone VB falls far, and the MCU may stop."
   note "With C1, the current comes from C1 while the radio sends, and the cell charges C1 bit by bit in between. Set R1 to 100 Ω or more and try other sizes of C1."
+  step "While the radio rests, no current flows, so there is no voltage across R1, and VB is at {V(VB)}. C1 is charged to the same voltage."
+  step "The radio begins to send, and LOAD1 takes {I(LOAD1)}. VB is still at {V(VB)}, with hardly any voltage across R1, so the battery gives only {I(R1)}. Nearly all of it, {I(C1)}, comes from C1."
+  step "What C1 has given has lowered VB to {V(VB)}. The voltage across R1 has widened to {V(CELL,VB)}, and {I(R1)} now flow out of the battery too. The sending ends here, so VB gets no lower."
+  step "The sending is over and LOAD1 takes nothing. The battery sends {I(R1)} through R1 and charges C1 again. VB is back up to {V(VB)} and will be at almost 3 V by the next time."
+  step "A worn battery, with 100 Ω inside. Without C1 all the current for sending has to go through R1, and VB falls at once to {V(VB)}. Many MCUs stop at such a voltage."
+  step "The same worn battery with C1: VB is no lower than {V(VB)}. The battery gives only {I(R1)}, and C1 the rest."
+  calc "The radio seen as a resistor."
+  calc "VB while sending without C1, as R1 and the radio divide it."
+  calc "The charge used each time the radio sends."
+  calc "How far VB would fall if all of it came from C1. In fact the battery helps, so it is less. For an even smaller dip take a larger C1."
+  calc "How long C1 takes to be almost full again. Check that the pause between two sendings, 12 ms, is about as long or longer."

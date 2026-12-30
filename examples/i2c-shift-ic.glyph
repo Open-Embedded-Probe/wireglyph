@@ -33,6 +33,20 @@ pin U2.SCL     SCL5 input
   note "スイッチは、低い側の電源（VREF1）に近い電圧までしか通しません。Low の間はオンなので、どちらの側が引いても、もう一方も Low になります。線が上がると自然に切れて、それぞれの抵抗が 3.3 V と 5 V まで上げます。"
   note "MOSFET を 2 つ使う回路と、しくみは同じです。EN を Low にすると両側を切り離せます。5 V の部品だけ電源を切る時に使います。"
 
+@learn
+  need i2c open-drain pull-up mosfet level-shift
+  need "PCA9306 の中のスイッチ" "2 本の線それぞれに、MOSFET が 1 つずつ入っています。ゲートの電圧は、VREF1（低い側の電源）より少しだけ高い所に保たれます。線が Low の時はゲートとの差が大きいのでオン、VREF1 の近くまで上がると差がなくなってオフになります。だから、高い側の 5 V は低い側へ通りません。"
+  step 5u "まだ誰も線を引いていません。スイッチはほぼオフで、低い側は R1 と R2 が {V(SDA)} に、高い側は R3 と R4 が {V(SDA5)} に、別々に引き上げています。"
+  step 11u "MCU が SDA を {V(SDA)} に引きます。中のスイッチがオンになり、R3 からの電流も U1 を通って MCU へ流れるので、SDA5 も {V(SDA5)} に下がります。MCU の端子には、両側の抵抗の分を合わせた {I(MCU.SDA)} が流れ込みます。"
+  step 13u "番地 0x50 の初めの桁は 1 なので、MCU は SDA を離しています。SDA が 3.3 V の近くまで上がるとスイッチが切れ、R3 だけが SDA5 を {V(SDA5)} まで上げます。SDA は {V(SDA)} で止まり、5 V は MCU に届きません。"
+  step 33.2u "9 回目の拍子で、今度は U2 が SDA5 を {V(SDA5)} に引いて返事をします。スイッチがオンになり、R1 からの {I(U1.SDA1)} が U1 を逆向きに通って U2 へ流れます。SDA は {V(SDA)} になり、MCU に返事が届きました。"
+  step 180u "やり取りが終わると、どの線も元の High に戻ります。SDA は {V(SDA)}、SDA5 は {V(SDA5)} です。どちらが送る番かを U1 に教える信号は、最後まで要りませんでした。"
+  step 14.5u R3=1k "R3 と R4 を 1 kΩ に減らすと、線は速く上がりますが、引く側の負担が増えます。MCU が SCL を引く間に流れ込む電流は {I(MCU.SCL)} で、I2C の端子が普通に引ける 3 mA を超えます。SCL5 の Low も {V(SCL5)} に上がり、上限の 0.4 V に近づきます。"
+  calc I = V33 / R1 + V5 / R3 A "Low に引く端子に流れ込む電流です。スイッチがオンの間は、両側のプルアップの分が合わさります。"
+  calc I * 50Ω V "引く側の端子に残る電圧です。50 Ω は、図の端子の中の抵抗です。スイッチの抵抗の分だけ、反対側はもう少し高くなります。"
+  calc V5 / (3mA - V33 / R1) Ω "R3 の下限です。I2C の端子が普通に引ける 3 mA から、R1 の分を引いた残りで決まります。"
+  calc 0.85 * R3 * 50pF s "高い側の線の容量を 50 pF とした時に、30 % から 70 % まで上がる時間です。400 kHz の I2C では 0.3 µs 以内と決まっています。"
+
 @style
   lang ja
 
@@ -42,3 +56,14 @@ pin U2.SCL     SCL5 input
   note "On an I2C bus every part only pulls the lines Low, and resistors make them High. So one switch between them is enough to join two buses of different voltages. A PCA9306 has one for each of the two lines."
   note "The switch lets a voltage through only up to near the lower supply, VREF1. It is on while a line is Low, so whichever side pulls, the other goes Low too. As the line rises it goes off by itself, and each side is taken up to its own 3.3 V or 5 V by its resistors."
   note "It works as the circuit with two MOSFETs does. With EN Low the two sides are cut apart, as for when only the parts at 5 V are powered down."
+  need "The switches in a PCA9306" "There is one MOSFET for each of the two lines. Its gate is kept only a little above VREF1, the lower supply. While a line is Low there is a large difference to the gate and it is on. Near VREF1 the difference is gone and it is off. So the 5 V of the higher side do not get through to the lower."
+  step "Nobody pulls the lines yet. The switches are as good as off. R1 and R2 have the lower side up at {V(SDA)}, and R3 and R4 the higher side at {V(SDA5)}, each on its own."
+  step "The MCU pulls SDA to {V(SDA)}. The switch inside turns on, the current of R3 flows through U1 into the MCU as well, and SDA5 goes down to {V(SDA5)}. The {I(MCU.SDA)} into the pin of the MCU are those of the resistors on both sides."
+  step "The first bit of the address 0x50 is a 1, so the MCU has let go of SDA. Once SDA is close to 3.3 V the switch goes off, and R3 alone takes SDA5 on up to {V(SDA5)}. SDA stops at {V(SDA)}, and the 5 V do not reach the MCU."
+  step "At the 9th beat it is U2 that pulls SDA5, to {V(SDA5)}, to answer. The switch is on, and {I(U1.SDA1)} from R1 go through U1 the other way, into U2. SDA is at {V(SDA)}, and so the answer has reached the MCU."
+  step "When it is all over every line is High again, SDA at {V(SDA)} and SDA5 at {V(SDA5)}. At no time did U1 have to be told whose turn it was to send."
+  step "With 1 kΩ for R3 and R4 the lines rise faster, but it is harder to pull them. While the MCU pulls SCL {I(MCU.SCL)} flow into it, more than the 3 mA an I2C pin can usually pull. The Low of SCL5 is up at {V(SCL5)} too, closer to the 0.4 V that is the most it may have."
+  calc "The current into the pin that pulls Low. While the switch is on, the pull-ups of both sides add up."
+  calc "The voltage left at the pin that pulls. 50 Ω is what the pin in this drawing has inside. The switch has some resistance too, so the other side is a little higher."
+  calc "The least R3 may have. An I2C pin can usually pull 3 mA, and what R1 takes of that comes off."
+  calc "Taking 50 pF for the lines of the higher side, how long they need from 30 % to 70 %. For I2C at 400 kHz it has to be 0.3 µs or less."

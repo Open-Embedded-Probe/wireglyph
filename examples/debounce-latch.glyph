@@ -23,6 +23,18 @@ pin MCU.IN  OUT  input
   note "2 つの NAND は、互いの出力を見合って前の状態を覚えています。B に一度でも触れると OUT は Low になり、はね返って離れても Low のままです。次に A に触れるまで変わりません。"
   note "コンデンサーで遅らせる方法と違い、接点が着いた瞬間に決まります。その代わり、線が 2 本と、切り替え式のスイッチが必要です。"
 
+@learn
+  need pull-up input-pin bounce gate high-low
+  need "ラッチ（互いに支え合う 2 つの NAND）" "NAND は、入力に 1 つでも Low があれば High を出し、全部が High の時だけ Low を出します。2 つの NAND の出力を互いの入力につなぐと、外から来る線が両方 High の間は、今の状態を互いに支え合って覚え続けます。片方の線を Low にすると、その側の出力が High に決まります。"
+  step 5m "はじめ、接点は A に触れています。A は GND につながって {V(A)}、B は R2 で {V(B)} です。NAND1 は入力の A が Low なので、必ず High を出し、OUT は {V(OUT)} です。NAND2 は B も OUT も High なので、NOT を {V(NOT)} にします。"
+  step 8.5m "切り替え始めると、接点は A を離れ、まだ B に届いていません。A も B も {V(B)} です。それでも NOT が Low なので、NAND1 は High を出し続け、OUT は {V(OUT)} のままです。前の状態を覚えています。"
+  step 9.1m "接点が B に初めて触れました。B が Low になると、NAND2 の出力 NOT は High に変わります。NAND1 の入力は A も NOT も High になるので、OUT は {V(OUT)} に下がります。MCU は、ここで切り替わったと読みます。"
+  step 9.3m "接点がはね返って、B から離れた所です。B は {V(B)} に戻りましたが、OUT が Low なので、NAND2 は NOT を High に保ちます。A も High のままなので、OUT も {V(OUT)} のままです。この後何度はね返っても、変わりません。"
+  step 24.5m "戻し始めると、接点は B を離れ、A に着くまでの間、また A も B も High です。OUT は {V(OUT)} のままで、まだ変わりません。"
+  step 25.1m "接点が A に触れた瞬間に、A が Low になり、NAND1 は OUT を {V(OUT)} に上げます。NAND2 の入力は両方とも High になり、NOT は Low に戻って、はじめの状態を支えます。"
+  calc VDD / R1 A "接点が A に触れている間、R1 を流れる電流です。B に触れている間は、同じだけ R2 に流れます。"
+  calc VDD^2 / R1 W "その時に抵抗が熱にする電力です。スイッチはいつもどちらかに触れているので、この電力は常に使われます。電池で動かすなら、R1 と R2 を大きくします。"
+
 @style
   lang ja
 
@@ -33,3 +45,12 @@ pin MCU.IN  OUT  input
   note "On its way from A to B the contact of SPDT1 touches neither for a moment. Where it arrives it bounces several times, but never as far as back to A."
   note "The two NAND gates each look at the output of the other, and so keep the state they had. One touch of B makes OUT Low, and it stays Low while the contact bounces, until A is touched."
   note "Unlike with a capacitor, all is settled as soon as the contact arrives. The price is a second line and a switch that changes over."
+  need "A latch: two NAND gates holding each other" "A NAND gives High if any of its inputs is Low, and Low only when all are High. With the output of each of two NANDs wired to an input of the other, they hold each other as they are, and so remember, while the two lines from outside are High. Pull one line Low and the output on that side is sure to be High."
+  step "At first the contact is on A. A is joined to GND, at {V(A)}, and R2 holds B at {V(B)}. With its input A Low, NAND1 must give High: OUT is at {V(OUT)}. NAND2 has both B and OUT High and holds NOT at {V(NOT)}."
+  step "The switch begins to go over. The contact has left A and is not yet on B, so both are at {V(B)}. But NOT is Low, so NAND1 goes on giving High and OUT stays at {V(OUT)}. The state from before is remembered."
+  step "The contact touches B for the first time. B goes Low, and the output of NAND2, NOT, goes High. Now both inputs of NAND1, A and NOT, are High, and OUT drops to {V(OUT)}. Here the MCU reads that the switch has gone over."
+  step "The contact has bounced off B, which is back at {V(B)}. But OUT is Low, so NAND2 keeps NOT High; A is still High too, so OUT stays at {V(OUT)}. However often it bounces from now on, nothing changes."
+  step "The switch begins to go back. From leaving B until it gets to A, both lines are High again. OUT stays at {V(OUT)}."
+  step "The moment the contact touches A, A goes Low and NAND1 raises OUT to {V(OUT)}. Both inputs of NAND2 are then High, NOT goes back to Low, and the first state is held again."
+  calc "The current in R1 while the contact is on A. While it is on B, the same flows in R2."
+  calc "The power that turns into heat in the resistor. The switch is always on one side or the other, so this is used all the time. On a battery, make R1 and R2 larger."

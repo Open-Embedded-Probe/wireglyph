@@ -43,6 +43,20 @@ pin SD.DO      MISO  output
   note "返事の線 MISO を使えるのは、選ばれた部品だけです。もう片方は線を離しています。両方が同時に出すと、High と Low がぶつかって大きな電流が流れます。"
   note "ここでは返事の 1 バイトだけを見ています。FLASH は 0xA5、SD は 0x01 を返しています（どちらも一例）。"
 
+@learn
+  need high-low output-pin pull-up spi binary rc-time
+  step 0.5u "CS1 も CS2 も High なので、FLASH も SD も選ばれていません。どちらも MISO を離しています。MISO は R3 で {V(MISO)} に保たれ、宙に浮きません。"
+  step 1.5u "MCU が CS1 だけを {V(CS1)} に下げました。FLASH が選ばれて、MISO を自分で動かし始めます。最初は 0 を出しているので、R3 から {I(R3)} が FLASH の端子に流れ込み、MISO は {V(MISO)} です。"
+  step 2.7u "クロックの 1 回目が上がった所です。FLASH は 0xA5（1010 0101）の一番上の 1 を出し、MISO は {V(MISO)} です。同じ SCK は SD にも届いていますが、CS2 が High なので、SD は無視します。"
+  step 3.7u "2 回目のクロックでは、返事は 0 で、MISO は {V(MISO)} です。MCU から送るものはありませんが、クロックを出さないと返事は出てきません。その間 MOSI は High のままにして、0xFF を送っています。"
+  step 10.6u "CS1 が High に戻ると、FLASH は MISO を離します。それまで 0 を出していたので、線の C1 は 0 V 近くから、R3 を通して充電されます。0.1 µs 後のここでは、まだ {V(MISO)} です。次の相手を選ぶ前に、少し間を空けておきます。"
+  step 20.7u "今度は CS2 だけが {V(CS2)} で、話す相手は SD です。0x01 は上の 7 桁が 0 で、最後の 1 桁だけが 1 です。ここがその 8 回目のクロックで、MISO は {V(MISO)} です。FLASH は線を離したままです。"
+  step 11.8u R3=100k "R3 を 100 kΩ にすると、誰も使っていない間に MISO が High へ戻るのが遅くなります。CS1 が High に戻って 1.3 µs たっても {V(MISO)} です。電流は減りますが、線の値が決まるまで長くかかります。"
+  calc 8 / 1MHz s "1 バイトを読む時間です。クロック 1 回で 1 ビットなので、8 回かかります。"
+  calc VDD / (R3 + 50Ω) A "返事が 0 の時に、選ばれた部品が引く電流です。端子にとっては、ごくわずかです。"
+  calc R3 * C1 s "部品が線を離した後、MISO が High に戻る速さの時定数です。"
+  calc VDD / (50Ω + 50Ω) A "もし CS1 と CS2 を両方 Low にして、片方が 1、もう片方が 0 を出した時の電流です。端子の中の 50 Ω ずつしか抵抗がないので、多くの端子の限り（20 mA ほど）を超えます。"
+
 @style
   lang ja
 
@@ -57,3 +71,14 @@ pin SD.DO      MISO  output
   note "Both parts share SCK, MOSI and MISO. Which of them is talked to is chosen by taking CS1 or CS2 Low."
   note "Only the part that is selected may use the reply line, MISO. The other lets go of it. If both drove it at once, High and Low would meet and a large current would flow."
   note "Only one byte of a reply is shown for each: 0xA5 from FLASH and 0x01 from SD (both are examples)."
+  step "CS1 and CS2 are both High, so neither FLASH nor SD is chosen, and both have let go of MISO. R3 keeps it at {V(MISO)}, so the line is not left floating."
+  step "The MCU has taken only CS1 down, to {V(CS1)}. FLASH is chosen and begins to drive MISO. It gives a 0 at first, so {I(R3)} flow from R3 into its pin, and MISO is at {V(MISO)}."
+  step "The first clock has gone up. FLASH gives the highest bit of 0xA5 (1010 0101), a 1, and MISO is at {V(MISO)}. The same SCK reaches SD too, but with CS2 High, SD ignores it."
+  step "At the second clock the answer is a 0, with MISO at {V(MISO)}. The MCU has nothing to say, but without its clock there would be no answer. Meanwhile it leaves MOSI High, which sends 0xFF."
+  step "With CS1 High again, FLASH lets go of MISO. It was giving a 0, so the capacitance C1 of the line is now charged through R3 from close to 0 V. Here, 0.1 µs later, it has only come to {V(MISO)}. Leave a little time before the next part is chosen."
+  step "Now only CS2 is Low, at {V(CS2)}, and it is SD that answers. The upper seven bits of 0x01 are 0 and only the last is a 1. This is its clock, the eighth, and MISO is at {V(MISO)}. FLASH keeps off the line."
+  step "With 100 kΩ for R3, MISO goes back to High more slowly while nobody uses it. As long as 1.3 µs after CS1 went High it is at {V(MISO)}. Less current flows, but it takes longer until the line has settled."
+  calc "The time to read one byte: one bit for each clock, so eight clocks."
+  calc "The current the chosen part sinks while its answer is a 0. For a pin this is very little."
+  calc "The time constant with which MISO goes back to High once a part has let go."
+  calc "What would flow if CS1 and CS2 were both Low, with one part giving a 1 and the other a 0. There is only the 50 Ω in each pin to hold it back, and it is more than the 20 mA or so most pins can bear."

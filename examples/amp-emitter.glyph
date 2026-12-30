@@ -27,6 +27,21 @@ R6   OUT GND  100k  "次の回路"
   note "倍率は、コレクター側の抵抗 ÷ エミッター側の抵抗で決まります。揺れにとって、エミッター側は R5 と R4 を並べたものに、Q1 自身の約 55 Ω を足した約 100 Ω で、倍率は約 46 倍です。C2 を外すと R4 がそのまま効き、9 倍ほどに下がります。"
   note "V1 を大きくすると、C が電源と 0 V の近くで頭打ちになり、波の形が崩れます。"
 
+@learn
+  need ohm divider bjt bias ac-coupling gm gain
+  step 0 "信号がない時から見ます。5 V を R1 と R2 が分けて、B は {V(B)} です。Q1 のベースとエミッターの間はダイオードと同じで、{V(B,E)} を取ります。残りの {V(E)} が E の電圧です。"
+  step 0 "E の電圧が R4 にかかるので、R4 の電流は {I(R4)} に決まります。ほぼ同じ電流が、電源から R3 と Q1 を通って流れます。R3 が {V(VCC,C)} を取るので、C は {V(C)} です。上にも下にも動ける高さです。"
+  step 1.25m "IN が {V(IN)} 上がりました。C1 の両端の電圧は急には変わらないので、B も同じだけ押し上げられて {V(B)} になります。E も少し上がりますが、C2 が X を止めているので、B ほどは上がれません。"
+  step 1.25m "ベースとエミッターの間の電圧が広がったので、Q1 の電流は {I(Q1)@0} から {I(Q1)} に増えます。R3 が取る電圧も増えて、C は {V(C)@0} から {V(C)} へ下がります。10 mV の揺れが、C では大きな揺れになりました。"
+  step 1.25m "C3 には、休んでいる時の C の電圧がたまっています。C が下がると、その分だけ OUT も下がって {V(OUT)} になります。動かない分の電圧は C3 が受け持つので、OUT は 0 V を中心に揺れます。"
+  step 1.75m "IN が下がると、すべてが逆に動きます。Q1 の電流は {I(Q1)} に減り、R3 が取る電圧も減って、C は {V(C)} に、OUT は {V(OUT)} に上がります。入力が下がると、出力は上がります。"
+  step 1.25m C2=off "C2 を外すと、電流の揺れはすべて R4 を通ります。電流が増えると E も上がるので、ベースとエミッターの間はあまり広がりません。電流の増え方が小さくなり、OUT は {V(OUT)} しか動きません。"
+  calc Vb = VCC * R2 / (R1 + R2) V "休んでいる時の B の電圧です。ベースにも少し電流が流れるので、実際はこれよりわずかに低くなります。"
+  calc I = (Vb - 0.65V) / R4 A "Q1 に流しておく電流です。B から約 0.65 V 引いた残りが、R4 にかかります。"
+  calc VCC - I * R3 V "休んでいる時の C の電圧です。電源と E の間の、上下に動ける所にあるかを確かめます。"
+  calc gain = par(R3, R6) / (26mV / I + par(R4, R5)) "倍率です。揺れにとって、コレクター側では R3 と R6 が、エミッター側では R4 と R5 が並列です。26 mV ÷ I は、Q1 自身がエミッター側に持つ抵抗（1 ÷ gm）です。C2 がある時の式です。"
+  calc (V(OUT)@1.75m - V(OUT)@1.25m) / (V(IN)@1.75m - V(IN)@1.25m) "図の計算での倍率です。マイナスは、上下が逆になることを表します。"
+
 @style
   lang ja
 
@@ -37,3 +52,15 @@ R6   OUT GND  100k  "次の回路"
   note "What swings gets through C1 and moves B, the current of Q1 swings with it, and so does what R3 takes of the voltage. With more current C goes down, so it is upside down. C3 passes only what swings on to OUT."
   note "It amplifies by the resistance at the collector over that at the emitter. For what swings, the latter is R5 and R4 side by side and about 55 Ω of Q1 itself: about 100 Ω, which makes about 46 times. Without C2 all of R4 counts, and it is only some 9 times."
   note "With V1 larger, C gets no further than close to the supply and to 0 V, and the wave loses its shape."
+  step "First, with no signal. R1 and R2 divide the 5 V, and B is at {V(B)}. From base to emitter Q1 is like a diode and takes {V(B,E)}. What is left, {V(E)}, is the voltage of E."
+  step "The voltage of E stands across R4, which sets the current in it to {I(R4)}. Almost the same current comes from the supply through R3 and Q1. R3 takes {V(VCC,C)}, so C is at {V(C)}, where it can move up as well as down."
+  step "IN has gone up by {V(IN)}. The voltage across C1 cannot change quickly, so B is pushed up as much, to {V(B)}. E goes up a little too, but less than B, because C2 holds X still."
+  step "There is now more voltage from base to emitter, so the current of Q1 grows from {I(Q1)@0} to {I(Q1)}. R3 takes more, and C goes down from {V(C)@0} to {V(C)}. A swing of 10 mV has become a large one at C."
+  step "C3 is charged to the voltage C has at rest. When C goes down, OUT goes down by as much, to {V(OUT)}. The part that stays the same is held by C3, so OUT swings around 0 V."
+  step "When IN goes down, everything moves the other way. The current of Q1 falls to {I(Q1)}, R3 takes less, C goes up to {V(C)} and OUT to {V(OUT)}. The input goes down, the output goes up."
+  step "Without C2 all of the swing in the current has to go through R4. When the current grows, E goes up as well, and the voltage from base to emitter hardly gets larger. The current grows less, and OUT moves by {V(OUT)} only."
+  calc "The voltage of B at rest. A little current flows into the base too, so the real one is slightly lower."
+  calc "The current that Q1 is given to carry. What is left of B after about 0.65 V stands across R4."
+  calc "The voltage of C at rest. Check that it lies between the supply and E, with room to move both ways."
+  calc "How many times it amplifies. For what swings, R3 and R6 are in parallel at the collector, and R4 and R5 at the emitter. 26 mV ÷ I is the resistance Q1 itself has at its emitter (1 ÷ gm). The formula is for the circuit with C2."
+  calc "The same as the circuit here comes to. The minus sign says that it is upside down."

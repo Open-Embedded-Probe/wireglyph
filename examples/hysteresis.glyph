@@ -33,6 +33,21 @@ pin MCU.D2      OUT    input
   note "R3 は、OUT の電圧を少しだけ入力に戻します。OUT が High になると P が少し持ち上がるので、IN が少し戻っただけでは Low になりません。上がる時と下がる時で境目がずれ、これをヒステリシスと呼びます。"
   note "R3 を小さくすると、境目のずれが大きくなります。雑音より大きく、読みたい変化より小さくします。"
 
+@learn
+  need comparator divider rc-time noise hysteresis
+  step 6.2m "SENSOR が 2 ms に High になり、R1 を通して C1 が少しずつ充電されています。IN は {V(IN)} です。CMP1 の + の入力の P が、VR1 で決めた REF の {V(REF)} より低いので、OUT は Low です。"
+  step 9.2m "P は、IN と OUT の間を R2 と R3 で分けた所です。今は OUT が 0 V なので、P は IN の {V(IN)} より少し低い {V(P)} です。IN が REF に近づいても、P が届くまでは切り替わりません。"
+  step 9.55m "9.5 ms に雑音が IN を押し上げ、P がついに REF を超えました。OUT は {V(OUT)} になります。今度は R3 が P を OUT の方へ引き上げるので、P は IN の {V(IN)} より高い {V(P)} に飛び上がります。"
+  step 10.05m "10 ms に雑音が下がり、IN は {V(IN)@9.95m} から {V(IN)} に戻りました。P も下がりましたが、{V(P)} で、まだ REF の {V(REF)} よりずっと上です。OUT は High のまま動きません。"
+  step 30.2m "SENSOR が Low になり、IN が下がってきました。IN は {V(IN)} で、もう REF より低い所です。それでも OUT が High なので P は {V(P)} に持ち上げられていて、OUT は Low になりません。"
+  step 30.8m "IN がさらに下がり、P も REF を下回りました。OUT が Low になると、R3 は P を下へ引くようになり、P は {V(P)} に落ちます。IN が雑音で少し上がっても、もう High には戻りません。"
+  step 9.2m R3=off "R3 を外すと、P は IN と同じになります。8.95 ms には雑音のせいで OUT が {V(OUT)@8.95m} になったのに、雑音が下がると、また {V(OUT)} に戻っています。境目が 1 つだけだと、こうしてばたつきます。"
+  calc Vref = VDD * VR1 V "VR1 で決める、元になる境目の電圧です。"
+  calc Vup = Vref * (R2 + R3) / R3 V "上がる時に OUT が High になる IN の電圧です。OUT が 0 V の時に、P がちょうど Vref になる所です。"
+  calc Vdown = Vref - (VDD - Vref) * R2 / R3 V "下がる時に OUT が Low になる IN の電圧です。OUT が VDD の時に、P がちょうど Vref になる所です。"
+  calc Vup - Vdown V "2 つの境目の幅です。VDD × R2 ÷ R3 と同じになります。"
+  calc VDD * C2 / (C1 + C2) V "雑音が IN を動かす幅です。C2 と C1 で分けられます。境目の幅がこれより大きいので、ばたつきません。"
+
 @style
   lang ja
 
@@ -45,3 +60,15 @@ pin MCU.D2      OUT    input
   note "CMP1 compares its two inputs and answers with High or Low whether IN is above or below REF. With noise on it, though, IN goes to and fro near the threshold and OUT wavers. Take R3 out to see it."
   note "R3 leads a little of the voltage of OUT back to the input. Once OUT is High, P is lifted a little, so that it does not go Low again as soon as IN comes back a bit. The threshold is another one up than down: this is called hysteresis."
   note "A smaller R3 moves the two thresholds further apart. Make that more than the noise and less than the change you want to see."
+  step "SENSOR went High at 2 ms, and C1 is filling little by little through R1. IN is at {V(IN)}. P, the + input of CMP1, is below the {V(REF)} of REF that VR1 sets, so OUT is Low."
+  step "P lies between IN and OUT, divided by R2 and R3. OUT is at 0 V now, so P is at {V(P)}, a little lower than the {V(IN)} of IN. Though IN is close to REF, nothing switches until P gets there."
+  step "At 9.5 ms the noise pushed IN up, and P went over REF at last. OUT goes to {V(OUT)}. Now R3 pulls P up towards OUT, so P jumps to {V(P)}, higher than the {V(IN)} of IN."
+  step "At 10 ms the noise went down and IN fell from {V(IN)@9.95m} to {V(IN)}. P went down too, but at {V(P)} it is still well above the {V(REF)} of REF. OUT stays High."
+  step "SENSOR is Low and IN has been falling. At {V(IN)} it is already below REF. But OUT is High and holds P up at {V(P)}, so OUT does not go Low yet."
+  step "IN has fallen further and P has gone below REF. With OUT Low, R3 pulls P down instead, and P drops to {V(P)}. If noise lifts IN a little, OUT does not go back to High."
+  step "Without R3, P is the same as IN. At 8.95 ms the noise had taken OUT to {V(OUT)@8.95m}, but now that it has gone down OUT is back at {V(OUT)}. With a single threshold it wavers like this."
+  calc "The threshold to start from, set by VR1."
+  calc "The voltage of IN at which OUT goes High on the way up: where P just comes to Vref with OUT at 0 V."
+  calc "The voltage of IN at which OUT goes Low on the way down: where P just comes to Vref with OUT at VDD."
+  calc "How far the two thresholds are apart. It comes to VDD × R2 / R3."
+  calc "How far the noise moves IN, divided by C2 and C1. The thresholds are further apart than this, so OUT does not waver."

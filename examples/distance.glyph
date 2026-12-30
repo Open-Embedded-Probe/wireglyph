@@ -25,6 +25,22 @@ pin U1.ECHO  ECHO  output
   note "HC-SR04 は 5 V で動き、ECHO も 5 V になります。3.3 V の MCU に直につなぐと、端子が耐えられる電圧を超えます。R1 と R2 で 2/3 に分けて、約 3.3 V にしています。TRIG の側は、3.3 V のままで通じます。"
   note "音の速さは温度で変わり、10 ℃ で 2 % ほどずれます。柔らかい物や斜めの面からは、音が返らないこともあります。次に測るまでは、60 ms 以上空けます。"
 
+@learn
+  need divider ohm output-pin max-rating level-shift interrupt
+  need "音の速さと距離" "音は、空気の中を 1 秒に約 343 m（20 ℃ の時）進みます。1 cm 進むのに約 29 µs です。物に当たって返ってくる音は、行きと帰りで距離の 2 倍を進むので、かかった時間の半分で計算します。"
+  step 50u "TRIG は {V(TRIG)}、ECHO も {V(ECHO)} です。U1 は、頼まれるのを待っています。R1 と R2 に電流は流れていません。"
+  step 105u "MCU が TRIG を 10 µs の間 {V(TRIG)} にします。U1 はこれを High と読み、測り始めます。TRIG は U1 の入力なので、電流はほとんど流れません。"
+  step 200u "U1 は、40 kHz の音を 8 回分出しています。音が出終わるまでの約 200 µs の間、ECHO はまだ {V(ECHO)} です。"
+  step 1m "音を出し終わると、U1 は ECHO を High にして、返ってくるのを待ちます。ECHO は {V(ECHO)} です。{I(R1)} が R1、R2 を通って GND へ流れ、2 本で電圧を分けるので、MCU の端子に届く IN は {V(IN)} です。"
+  step 3m "20 cm 先から音が返ったので、U1 は ECHO を {V(ECHO)} に戻しました。MCU は、IN が上がった時刻と下がった時刻の差から、距離を計算します。割り込みを使うと、待つ間も別の仕事ができます。"
+  step 2m U1=40cm "距離を 40 cm にすると、2 ms たっても音はまだ返らず、IN は {V(IN)} のままです。High の長さが、距離に比例して 2 倍になります。"
+  step 1m R1=100 "R1 を 100 Ω まで小さくすると、分け方が崩れて IN は {V(IN)} になります。3.3 V で動く MCU の端子が耐えられる 3.6 V を超えるので、壊すおそれがあります。"
+  calc 2 / 34300 s "距離 1 cm あたりの時間です。行きと帰りで 2 cm を、音の速さの 1 秒 34300 cm で割ります。"
+  calc Techo = U1.sees * 58us s "ECHO が High になる長さです。今の距離に、1 cm あたりの 58 µs をかけます。"
+  calc Techo / 58us cm "プログラムでは逆に、測った長さを 58 µs で割って距離にします。"
+  calc 5V * R2 / (R1 + R2) V "IN の電圧を、分圧の式で求めます。U1 の端子の中にも抵抗が少しあるので、実際はわずかに低くなります。"
+  calc 5V / (R1 + R2) A "ECHO が High の間に、R1 と R2 に流れる電流です。U1 の端子が無理なく出せる数 mA 以下になるように、2 本の値を決めます。"
+
 @style
   lang ja
 
@@ -35,3 +51,16 @@ pin U1.ECHO  ECHO  output
   note "ECHO is High for as long as the sound takes to go there and back. That is some 58 µs per cm, so the length in µs divided by 58 gives the distance in cm: 1.16 ms for 20 cm. Move U1 to see it change."
   note "An HC-SR04 runs on 5 V, and so ECHO goes up to 5 V. Wired straight to an MCU at 3.3 V, that is more than its pin can stand. R1 and R2 leave two thirds of it, some 3.3 V. The way to TRIG works with 3.3 V as it is."
   note "How fast sound is goes with the temperature: 10 °C make a difference of some 2 %. From something soft, or a surface askew, it may not come back at all. Leave 60 ms or more before measuring again."
+  need "How fast sound is, and distance" "Sound goes about 343 m in a second through air at 20 °C, which is some 29 µs for 1 cm. A sound that comes back from something has gone the distance twice, there and back, so half of the time counts."
+  step "TRIG is at {V(TRIG)} and ECHO at {V(ECHO)}. U1 waits to be asked. No current flows in R1 and R2."
+  step "The MCU takes TRIG to {V(TRIG)} for 10 µs. U1 reads this as a High and begins to measure. TRIG is an input of U1, so hardly any current flows."
+  step "U1 is sending out eight waves of a sound of 40 kHz. For these 200 µs or so ECHO is still at {V(ECHO)}."
+  step "When the sound is out, U1 makes ECHO High and waits for it to come back. ECHO is at {V(ECHO)}. {I(R1)} flow through R1 and R2 to GND, the two divide the voltage, and IN at the pin of the MCU is at {V(IN)}."
+  step "The sound has come back from 20 cm away, so U1 has taken ECHO back to {V(ECHO)}. The MCU works out the distance from when IN went up and when it went down. With an interrupt it can do other work while it waits."
+  step "At 40 cm the sound is not back even after 2 ms, and IN is still at {V(IN)}. The High is twice as long for twice the distance."
+  step "With only 100 Ω for R1 the voltage is no longer divided as it should be, and IN is at {V(IN)}. That is over the 3.6 V the pin of an MCU at 3.3 V can stand, and may destroy it."
+  calc "The time for each cm of distance: 2 cm, there and back, divided by how fast sound is, 34300 cm a second."
+  calc "How long ECHO is High: the distance of now times 58 µs per cm."
+  calc "The program goes the other way and divides the time it measured by 58 µs to get the distance."
+  calc "The voltage at IN by the formula of a divider. The pin of U1 has a little resistance too, so in the circuit it is slightly lower."
+  calc "The current in R1 and R2 while ECHO is High. Choose the two so that it stays within a few mA, which the pin of U1 can give with ease."

@@ -27,6 +27,21 @@ pin MCU.ADC  OUT  analog
   note "R2 を大きくすると倍率が上がりますが、OUT は OP1 の電源の 3.3 V より上には出られません。そこで頭打ちになると、それ以上の電流は区別できません。"
   note "倍率を上げるほど、OUT の変化は遅れます。OP1 が 1 倍で追いつける速さは 1 MHz で、40 倍ではその 40 分の 1 になります。"
 
+@learn
+  need shunt ohm opamp virtual-short divider gain bandwidth
+  step 10u "PWM が Low の間は、M1 がオフです。モーターなどの LOAD1 にも R1 にも電流は流れず、S も OUT も {V(OUT)} です。"
+  step 25u "PWM が High になると M1 がオンになり、電流が電源から LOAD1、M1、R1 を通って GND へ流れます。R1 に {I(R1)} が流れるので、オームの法則から、S は {V(S)} になります。"
+  step 25u "OP1 の + の入力は S、− の入力は FB です。この時 FB はまだ {V(FB)} で、S より低いので、OP1 は OUT を上げ続けています。OUT は {V(OUT)} まで来ました。"
+  step 60u "OUT が上がると、R2 と R3 で分けた FB も上がります。FB が S と同じ高さ（ここでは {V(FB)}）まで来ると、差がなくなり、OUT は {V(OUT)} で止まります。"
+  step 60u "R3 の両端は FB の電圧なので、流れる電流は {I(R3)} です。− の入力には電流が流れないので、この電流はすべて、OUT から R2 を通って来ます。R2 の両端の {V(OUT,FB)} を FB に足したものが OUT です。"
+  step 60u R2=100k "R2 を 100 kΩ にすると、倍率は 101 倍です。計算では約 5 V になりますが、OUT は OP1 の電源と同じ {V(OUT)} で止まります。FB は {V(FB)} で、S の {V(S)} に届きません。"
+  step 75u "PWM が Low に戻ると、R1 の電流はすぐに止まり、S は 0 V です。OUT は OP1 の速さでしか下がれないので、まだ {V(OUT)} が残っています。読むのは、OUT が落ち着いてからにします。"
+  calc Vin = V(S)@60u V "R1 の両端に出る電圧です。流れる電流 × R1 で、約 1 A × 0.05 Ω です。"
+  calc gain = (R2 + R3) / R3 "倍率です。FB は OUT の R3 ÷ (R2 + R3) 倍なので、FB を S と同じにするには、OUT はその逆数倍になります。"
+  calc Vin * gain V "落ち着いた時の OUT です。3.3 V より小さければ、正しく読めます。"
+  calc τ = gain / (2 * pi * 1MHz) s "OUT が追いつく速さを表す時定数です。1 倍で 1 MHz まで追いつけるオペアンプなので、倍率を上げた分だけ遅くなります。落ち着くまでに、この 5 倍ほどかかります。"
+  calc I(R1)@60u ^ 2 * R1 W "R1 が熱にする電力です。R1 の上限の 1 W に収まっているかを確かめます。"
+
 @style
   lang ja
 
@@ -37,3 +52,15 @@ pin MCU.ADC  OUT  analog
   note "OP1 moves OUT until FB is at the same voltage as S. FB is what R2 and R3 leave of OUT, so OUT comes to (R2 + R3) / R3 times S: here 40 times, about 2 V."
   note "A larger R2 amplifies more, but OUT cannot go over the 3.3 V that OP1 is supplied with. Once it is there, larger currents cannot be told apart."
   note "The more OP1 amplifies, the later OUT follows. It keeps up to 1 MHz when it does not amplify at all, and to a 40th of that when it does so 40 times."
+  step "While PWM is Low, M1 is off. No current flows through LOAD1, a motor for instance, nor through R1. S and OUT are both at {V(OUT)}."
+  step "PWM goes High and M1 turns on. A current flows from the supply through LOAD1, M1 and R1 to GND. With {I(R1)} in R1, Ohm’s law puts S at {V(S)}."
+  step "The + input of OP1 is S, its − input is FB. FB is only at {V(FB)} yet, lower than S, so OP1 keeps raising OUT. It has come to {V(OUT)}."
+  step "As OUT rises, so does FB, which R2 and R3 divide from it. Once FB is as high as S, here {V(FB)}, there is no difference left and OUT stops at {V(OUT)}."
+  step "R3 has the voltage of FB across it and carries {I(R3)}. The − input takes no current, so all of this comes from OUT through R2. OUT is FB plus the {V(OUT,FB)} across R2."
+  step "With R2 at 100 kΩ it should amplify 101 times and come to about 5 V. But OUT stops at {V(OUT)}, the supply of OP1. FB is at {V(FB)} and does not reach the {V(S)} of S."
+  step "PWM is Low again. The current in R1 stops at once and S is at 0 V. OUT can only fall as fast as OP1 can move it, and {V(OUT)} are still there. Read it only once it has settled."
+  calc "The voltage across R1: the current times R1, about 1 A × 0.05 Ω."
+  calc "How many times it amplifies. FB is R3 / (R2 + R3) of OUT, so for FB to equal S, OUT has to be that many times S."
+  calc "OUT once it has settled. Below 3.3 V it can be read correctly."
+  calc "The time constant with which OUT follows. This op-amp keeps up to 1 MHz when it amplifies once, and becomes slower by as much as it amplifies. To settle takes about five of these."
+  calc "The power R1 turns into heat. Check that it stays under the 1 W that R1 can take."

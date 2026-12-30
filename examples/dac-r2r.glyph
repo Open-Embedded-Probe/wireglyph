@@ -27,6 +27,20 @@ pin MCU.D3 D3 output
   note "10 kΩ と 20 kΩ の 2 種類しか使いません。どの継ぎ目から左を見ても、合わせて 20 kΩ に見えるので、1 つ進むたびに電圧がちょうど半分になります。"
   note "OUT の先に抵抗の小さいものをつなぐと、電圧が下がります。ボルテージフォロワーを間に入れてください。抵抗のばらつきがそのまま段の不ぞろいになるので、8 ビットを超えるなら専用の IC を使います。"
 
+@learn
+  need divider series-parallel superposition binary dac source-ohms
+  step 0.5m "4 本とも Low なので、どの抵抗の両端にも電圧の差がありません。電流は流れず、OUT は {V(OUT)} です。数でいうと 0000、つまり 0 です。"
+  step 1.5m "D0 だけが High で、数は 0001 です。D0 から R2 を通って N0 に入った電流は、R1 から GND へ流れる分と、R3 から右へ進む分に、ほぼ半分ずつ分かれます。N0 は {V(N0)}、N1 は {V(N1)}、N2 は {V(N2)}、OUT は {V(OUT)} と小さくなります。"
+  step 2.5m "今度は D1 だけが High で、数は 0010 です。OUT までの継ぎ目が 1 つ少ないので、半分になる回数も 1 回減ります。OUT は {V(OUT)} で、D0 の時の 2 倍です。Low の D0 は、GND につながった抵抗として働いています。"
+  step 8.5m "D3 だけが High で、数は 1000 です。D3 は OUT に R8 の 20 kΩ でつながります。OUT から左を見た抵抗も、合わせて 20 kΩ です。同じ抵抗どうしの分圧なので、OUT は電源の半分の {V(OUT)} です。"
+  step 10.5m "D3 と D1 が High で、数は 1010、つまり 10 です。それぞれが 1 人で作る電圧を足した値になるので、OUT は {V(OUT)} です。電圧だけの足し算で、数がそのまま電圧に変わります。"
+  step 15.5m "4 本とも High の 1111、つまり 15 で、OUT はいちばん高い {V(OUT)} です。16 段のうちの 15 段目なので、電源の 3.3 V より 1 段分だけ低くなります。この次は 0 に戻ります。"
+  calc MCU / 16 V "1 段の大きさです。D0 が 1 本で作る電圧でもあります。"
+  calc MCU * 10 / 16 V "数が 10 の時の OUT です。電源の電圧に、数 ÷ 16 をかけます。"
+  calc V(OUT)@10.5m V "図の計算では、この値です。端子の中の 50 Ω が 20 kΩ に比べてとても小さいので、手計算とほとんど同じです。"
+  calc par(R1, R2) + R3 Ω "N1 から左を見た抵抗です。10 kΩ を足すと、また 20 kΩ に戻ります。どの継ぎ目でも同じになることが、このつなぎ方の要です。"
+  calc par(R8, R7 + 10kΩ) Ω "OUT から見た、この回路全体の出力の抵抗です。つなぐ先が同じ 10 kΩ だと、電圧は半分に下がります。"
+
 @style
   lang ja
 
@@ -35,3 +49,14 @@ pin MCU.D3 D3 output
   note "Four pins, High or Low, make 16 steps of voltage at OUT. D3 is worth 1/2 of the supply, D2 1/4, D1 1/8 and D0 1/16, and those that are High are added up."
   note "It takes only two values, 10 kΩ and 20 kΩ. Seen from any joint, all that is to its left comes to 20 kΩ, so that the voltage is halved exactly at each step."
   note "Anything of low resistance on OUT pulls the voltage down: put a voltage follower in between. Any error of the resistors shows in the steps, so for more than 8 bits an IC is the better choice."
+  step "All four pins are Low, so there is no voltage across any of the resistors. No current flows, and OUT is at {V(OUT)}. As a number this is 0000, or 0."
+  step "Only D0 is High: 0001. The current from D0 comes through R2 to N0. There about half goes down through R1 to GND and half on to the right through R3. N0 is at {V(N0)}, N1 at {V(N1)}, N2 at {V(N2)} and OUT at {V(OUT)}, less at each step."
+  step "Now D1 alone is High: 0010. There is one joint fewer on the way to OUT, so it is halved one time less. OUT is at {V(OUT)}, twice what D0 gave. D0, being Low, acts as a resistor to GND."
+  step "Only D3 is High: 1000. D3 is joined to OUT through the 20 kΩ of R8, and seen from OUT all that lies to the left comes to 20 kΩ as well. A divider of two equal resistors leaves OUT at half of the supply, {V(OUT)}."
+  step "D3 and D1 are High: 1010, or 10. The voltages that each would make alone add up, so OUT is at {V(OUT)}. Just by adding voltages, a number has become a voltage."
+  step "All four High is 1111, or 15, and OUT is at its highest, {V(OUT)}. It is the fifteenth of sixteen steps, so it stays one step below the 3.3 V of the supply. After this it goes back to 0."
+  calc "The size of one step, which is also what D0 makes by itself."
+  calc "OUT for the number 10: the supply times the number over 16."
+  calc "This is what the circuit here comes to. The 50 Ω inside each pin are so small next to 20 kΩ that it is nearly the same as by hand."
+  calc "The resistance to the left of N1. With 10 kΩ added it is back at 20 kΩ. That this is so at every joint is what makes the circuit work."
+  calc "The output resistance of the whole, seen from OUT. With a load of the same 10 kΩ the voltage falls to half."

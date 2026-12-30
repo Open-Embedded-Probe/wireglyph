@@ -26,6 +26,20 @@ pin MCU.OUT  OUT  output
   note "MCU の端子は 3.3 V しか出せないので、12 V につながった M1 を直接はオフにできません。そこで Q1 がゲートを GND へ引いて M1 をオンにします。"
   note "Q1 がオフになると、R3 がゲートを 12 V へ戻して M1 をオフにします。R3 が大きいほど、オフになるのが遅れます。"
 
+@learn
+  need pmos low-high-side level-shift saturation gate-charge rc-time
+  step 10u "OUT は Low で、Q1 にベース電流が流れないので、Q1 はオフです。R3 が GATE を V12 につないでいて、GATE は {V(GATE)} です。M1 はゲートとソースが同じ電圧でオフなので、LOAD1 に電流は流れません。"
+  step 20.1u "OUT が High になると、R1 を通ってベースに {I(R1)} が流れ、Q1 がオンになります。GATE には容量 C1 があるので、Q1 はまずその分の電気を {I(Q1)} で一気に引き抜き、GATE は {V(GATE)} まで下がりました。M1 はもうオンです。"
+  step 60u "GATE は {V(GATE)} に落ち着きます。M1 のゲートはソースより 12 V 近く低いので、しっかりオンです。LOAD1 に {I(LOAD1)} が流れます。Q1 が流しているのは、R3 を通る {I(R3)} だけです。"
+  step 105u "OUT が Low に戻ると、Q1 はすぐオフになります。でも、GATE を戻すのは R3 だけです。C1 に {I(R3)} が流れて少しずつ上がり、まだ {V(GATE)} なので、M1 はオンのままです。"
+  step 120u "GATE が {V(GATE)} まで上がると、V12 との差は {V(V12,GATE)} で、しきい値の 2 V より小さくなります。M1 がオフになり、LOAD1 の電流が止まりました。指示から約 20 µs 遅れています。"
+  step 102u R3=1k "R3 を 1 kΩ にすると、GATE は 2 µs で {V(GATE)} まで上がり、もうオフです。その代わり、オンの間に R3 と Q1 を流れる電流が {I(R3)@60u} に増えます。"
+  calc Ib = (VDD - 0.7V) / R1 A "Q1 のベース電流です。OUT の High の電圧から、ベースの約 0.7 V を引いた分が R1 にかかります。"
+  calc Ic = V12 / R3 A "オンの間に Q1 が引く必要のある電流です。"
+  calc Ic / Ib "コレクター電流とベース電流の比です。hFE の 200 よりずっと小さいので、Q1 は完全にオンになります。10〜20 以下が目安です。"
+  calc R3 * C1 * ln(V12 / M1) s "OUT が Low になってから、M1 がオフになるまでの時間です。ゲートとソースの差が、12 V からしきい値まで縮むのにかかる時間を求めています。"
+  calc 0.5A^2 * M1.ohms W "オンの間に M1 が熱にする電力です。"
+
 @style
   lang ja
 
@@ -37,3 +51,14 @@ pin MCU.OUT  OUT  output
   C1 "capacitance of the gate"
   note "The pin of the MCU gives only 3.3 V, which could never turn off M1, whose source is on 12 V. So Q1 pulls the gate to GND to turn M1 on."
   note "When Q1 turns off, R3 brings the gate back to 12 V and M1 turns off. The larger R3 is, the later that happens."
+  step "OUT is Low, so no base current flows into Q1 and it is off. R3 joins GATE to V12, and GATE is at {V(GATE)}. With its gate and source at the same voltage M1 is off, and no current flows through LOAD1."
+  step "OUT goes High. {I(R1)} flow through R1 into the base, and Q1 turns on. The gate has a capacitance, C1, so Q1 first draws that much charge out of GATE, at {I(Q1)}. GATE is down to {V(GATE)}. M1 is on already."
+  step "GATE settles at {V(GATE)}. The gate of M1 is nearly 12 V below its source, so M1 is fully on, and {I(LOAD1)} flow through LOAD1. Q1 carries only the {I(R3)} that come through R3."
+  step "OUT is Low again and Q1 turns off at once. But only R3 brings GATE back. {I(R3)} flow into C1 and raise it little by little. It is only at {V(GATE)} yet, so M1 is still on."
+  step "GATE has risen to {V(GATE)}. The {V(V12,GATE)} between it and V12 are less than the threshold of 2 V, so M1 is off and the current of LOAD1 has stopped. That is some 20 µs late."
+  step "With 1 kΩ for R3, GATE is up at {V(GATE)} after 2 µs, and M1 is already off. In return the current through R3 and Q1 while it is on grows to {I(R3)@60u}."
+  calc "The base current of Q1. What is left of the High of OUT after the 0.7 V or so of the base stands across R1."
+  calc "The current that Q1 has to pull while it is on."
+  calc "The collector current over the base current. It is far below the hFE of 200, so Q1 is fully on. Aim for no more than 10 to 20."
+  calc "The time from OUT going Low until M1 is off, that is, until the voltage between gate and source has shrunk from 12 V to the threshold."
+  calc "The power M1 turns into heat while it is on."

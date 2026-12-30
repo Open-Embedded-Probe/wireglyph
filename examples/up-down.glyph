@@ -41,6 +41,20 @@ LED4  LD GND 2V "8"
   note "ボタンを押すと反転して UP が Low になり、離した時に上がります。だから、数えるのは離した時です。0 から減らすと 15 に、15 から増やすと 0 に戻ります。"
   note "ボタンの接点は、押した時も離した時も何度か跳ね返ります。C1 を小さくすると、そのたびに数えてしまいます。74HC14 は境目が 2 つあるので、ゆっくり変わる電圧でも 1 回だけ切り替わります。"
 
+@learn
+  need pull-up bounce rc-time hysteresis binary led
+  step 10m "どちらのボタンも押していない状態です。PLUS と MINUS は、R1 と R2 で GND へ引かれて {V(PLUS)} です。U1 が逆にするので、UP と DOWN は High です。数は 0 で、LED はすべて消えています。"
+  step 30m "SW1 を押すと、PLUS が VCC につながって {V(PLUS)} になり、C1 もすぐに充電されます。UP は Low に下がります。U2 は UP が上がる時にだけ数えるので、数はまだ 0 のままです。"
+  step 45m "SW1 を離すと、C1 の電気が R1 を通って抜け、PLUS が約 1 ms かけて下がります。離す時に接点が何度かはね返っても、触れるたびに C1 が充電し直されるので、PLUS は途中で下がりきりません。UP は 1 回だけ上がり、数が 1 になって LED1 が光ります。"
+  step 210m "SW1 を 5 回押して離した後です。QA と QC が High で、LED1（1 の位）と LED3（4 の位）が光っています。2 進数の 0101 で、4 + 1 = 5 です。"
+  step 275m "SW2 を 1 回押して離しました。DOWN が上がった瞬間に、数が 1 つ減って 4 になります。光っているのは LED3 だけです。この間、UP はずっと High です。"
+  step 350m "さらに 2 回押して離したので、数は 2 です。LED2 だけが光っています。このまま減らし続けると、1、0 と進み、その次は 15（4 つとも High）に戻ります。"
+  calc τ = R1 * C1 s "ボタンを離した後の、PLUS が下がる速さを決める時定数です。"
+  calc τ * ln(1 / 0.35) s "PLUS が、74HC14 の下の境目（この図では電源の 35 %）まで下がる時間です。接点が離れている時間がこれより短ければ、はね返りは数えられません。"
+  calc VCC / R1 A "押している間、R1 に流れ続ける電流です。R1 を小さくすると増えます。"
+  calc 2^4 - 1 "4 ビットで表せるいちばん大きな数です。0 の 1 つ前はこの数になります。"
+  calc (VCC - LED1) / (R3 + 50Ω) A "LED 1 つの電流です。この図の U2 の出力には、中に 50 Ω があります。"
+
 @style
   lang ja
 
@@ -56,3 +70,14 @@ LED4  LD GND 2V "8"
   note "A 74HC193 counts one more as UP goes from Low to High, and one less as DOWN does. The other one has to be High. Its four outputs stand for 1, 2, 4 and 8."
   note "With a button pressed, UP is Low, as it is turned over on the way, and it goes up when the button is let go. So that is when it counts. One less than 0 is 15, and one more than 15 is 0."
   note "The contacts of a button bounce a few times, both when it is pressed and when it is let go. Make C1 smaller, and each of those is counted. A 74HC14 has two thresholds, so it switches just once even as the voltage changes slowly."
+  step "Neither button is pressed. R1 and R2 pull PLUS and MINUS to GND, at {V(PLUS)}. U1 turns them over, so UP and DOWN are High. The count is 0 and all the LEDs are dark."
+  step "SW1 is pressed. PLUS is joined to VCC, at {V(PLUS)}, and C1 is charged at once. UP goes down to Low. U2 counts only when UP goes up, so the count is still 0."
+  step "SW1 is let go. C1 empties through R1, and PLUS takes about 1 ms to come down. Should the contact bounce a few times as it opens, each touch charges C1 again, so PLUS does not get all the way down in between. UP goes up just once, the count is 1 and LED1 lights."
+  step "SW1 has been pressed and let go five times. QA and QC are High, so LED1 (ones) and LED3 (fours) are lit. That is 0101 in binary: 4 + 1 = 5."
+  step "SW2 has been pressed and let go once. The moment DOWN went up, the count went down by one to 4. Only LED3 is lit. All this time UP stays High."
+  step "After two more presses the count is 2, and only LED2 is lit. Going on like this it comes to 1 and 0, and after that to 15, with all four High."
+  calc "The time constant for how fast PLUS comes down once the button is let go."
+  calc "The time PLUS takes down to the lower threshold of the 74HC14 (35 % of the supply in this picture). A bounce is not counted if the contact is open for less than this."
+  calc "The current that flows in R1 for as long as the button is pressed. A smaller R1 makes it larger."
+  calc "The largest number four bits can hold. It is the one that comes before 0."
+  calc "The current of one LED. The outputs of U2 in this picture have 50 Ω inside."

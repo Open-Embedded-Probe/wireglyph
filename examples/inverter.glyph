@@ -25,6 +25,20 @@ pin U1.V+    VCC   power
   note "流せる電流はわずかです。出力の抵抗が約 60 Ω あるので、LOAD1 が 20 mA になると、1 V 以上も 0 V へ近づきます。"
   note "C1 と C2 を 1 µF にすると、1 回に運べる電気が減り、さらに電圧が落ちます。電源が 3.5 V より低い時は、IC の LV の端子を GND につなぎます。"
 
+@learn
+  need capacitor charge voltage source-ohms
+  need "0 V より低い電圧" "0 V は、GND と決めた線の電圧というだけで、いちばん低い電圧ではありません。コンデンサーの高い方の端を GND につなぐと、もう一方の端は、たまっている電圧の分だけ GND より低くなります。これがマイナスの電圧です。"
+  step 0.15m "前の半分です。U1 が、中のスイッチで CP を VCC に、CM を GND につなぎます。C1 は空なので、{I(C1)} の大きな電流が流れ込みます。C1 の両端は、CP の側が高い {V(CP,CM)} になりました。"
+  step 0.28m "後の半分です。U1 は CP を GND に、CM を VNEG につなぎ替えます。C1 の電圧は急に変わらないので、CP が下がると CM も一緒に下がり、0 V より低い {V(CM)} になります。C1 は VNEG の側から電気を引き抜き、VNEG は {V(VNEG)} に下がります。"
+  step 4.75m "何度も繰り返して落ち着いた後の、前の半分です。C1 は、減った分だけを補って {V(CP,CM)} になります。この間、LOAD1 の {I(LOAD1)} を受け持つのは C2 だけなので、VNEG は少しずつ 0 V に近づき、{V(VNEG)} です。"
+  step 4.85m "後の半分です。C1 が C2 と LOAD1 につながり、LOAD1 が使う分と、C2 が減った分を補います。VNEG は {V(VNEG)} に戻ります。前の半分と合わせて、1 周期が終わります。"
+  step 4.85m LOAD1=20m "LOAD1 を、5 V で 20 mA 取るものに変えます。C1 が 1 回に運ぶ電気が増え、スイッチの抵抗で失う電圧も増えるので、VNEG は {V(VNEG)} までしか下がりません。"
+  calc Q = 5mA * 200us C "1 周期（1 秒に 5000 回なので 200 µs）に LOAD1 が使う電気の量です。C1 は、これだけを毎回運びます。"
+  calc Q / C1 V "C1 の電圧が 1 回に下がる量です。C1 を大きくすると小さくなります。"
+  calc Rout = (VCC + V(VNEG)@4.85m) / I(LOAD1)@4.85m Ω "出力の抵抗です。−5 V から足りない分の電圧を、流れた電流で割ります。C1 が運ぶ分の 1 ÷ (f × C1) = 20 Ω と、中のスイッチの抵抗を合わせたものです。"
+  calc -5V * 250Ω / (250Ω + Rout) V "5 V で 20 mA 取るもの（250 Ω）をつないだ時の VNEG です。出力の抵抗との分圧で求めます。"
+  calc 5mA * 100us / C2 V "C2 だけが受け持つ半周期の間に、VNEG が動く量です。"
+
 @style
   lang ja
 
@@ -37,3 +51,14 @@ pin U1.V+    VCC   power
   note "In the first half C1 is between VCC on its left and GND on its right, and fills to 5 V. In the second half its left goes down to GND. There are still 5 V across it, so its right goes to -5 V, and that is passed on to C2. It does so 5000 times a second."
   note "It cannot give much. Its output has a resistance of about 60 Ω, so with 20 mA in LOAD1 it comes more than 1 V closer to 0 V."
   note "With 1 µF at C1 and C2 less is carried each time, and the voltage drops further. With a supply under 3.5 V, the pin LV of the IC goes to GND."
+  need "A voltage below 0 V" "0 V is just the voltage of the line that is called GND; it is not the lowest there can be. Join the higher end of a charged capacitor to GND, and its other end is below GND by the voltage stored. That is a negative voltage."
+  step "The first half. With the switches inside it, U1 joins CP to VCC and CM to GND. C1 is empty, so a large current of {I(C1)} rushes in. There are now {V(CP,CM)} across C1, with CP the higher side."
+  step "The second half. U1 now joins CP to GND and CM to VNEG. The voltage of C1 cannot change at once, so as CP goes down, CM goes down with it, below 0 V to {V(CM)}. C1 draws charge out of VNEG, which goes down to {V(VNEG)}."
+  step "Once settled after many rounds, in the first half. C1 only takes in what it has lost, and holds {V(CP,CM)}. Meanwhile C2 alone keeps up the {I(LOAD1)} of LOAD1, so VNEG creeps towards 0 V and is at {V(VNEG)}."
+  step "The second half. C1 is joined to C2 and LOAD1. It makes good what LOAD1 uses and what C2 has lost, and VNEG is back at {V(VNEG)}. With the first half this makes one period."
+  step "LOAD1 is now one that takes 20 mA at 5 V. C1 has to carry more each time, and the resistance of the switches costs more voltage too, so VNEG gets no lower than {V(VNEG)}."
+  calc "The charge LOAD1 uses in one period, which is 200 µs at 5000 times a second. This is what C1 carries each time."
+  calc "How far the voltage of C1 falls each time. A larger C1 makes it smaller."
+  calc "The resistance of the output: the voltage missing from −5 V, divided by the current that flows. It is made up of 1 ÷ (f × C1) = 20 Ω for what C1 carries and the resistance of the switches inside."
+  calc "VNEG with a load that takes 20 mA at 5 V, which is 250 Ω. It is divided between this and the resistance of the output."
+  calc "How far VNEG moves in the half period when C2 is alone."

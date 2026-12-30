@@ -20,6 +20,18 @@ pin B.INT INT open-drain
   note "1 つでも引いていれば Low です。A が離しても、B がまだ引いているので、INT は Low のままです。MCU は、INT が Low になったら、両方に順に尋ねて、どちらが呼んだのかを調べます。"
   note "High を押し出す出力をつなぐと、片方が High、もう片方が Low の時に、大きな電流が流れます。1 本の線を分け合えるのは、オープンドレインの出力だけです。"
 
+@learn
+  need high-low open-drain pull-up input-pin interrupt ohm
+  step 100u "A も B も INT を離しています。R1 に電流が流れないので、R1 の両端に電圧の差はなく、INT は電源と同じ {V(INT)} です。MCU の IRQ は High と読み、「誰も呼んでいない」と分かります。"
+  step 250u "A に知らせたいことができて、INT を GND へ引きました。電源から R1、A の端子の順に {I(R1)} が流れます。電源の電圧はほとんど R1 にかかるので、INT は {V(INT)} まで下がり、MCU に割り込みがかかります。"
+  step 350u "B も引き始めました。R1 の電流は {I(R1)} とほとんど変わらず、A に {I(A.INT)}、B に {I(B.INT)} と分かれます。INT はもう Low なので、MCU から見た線の様子は同じです。"
+  step 500u "MCU が A の用事を済ませ、A は離しました。でも B がまだ引いているので、R1 の電流は全部 B に流れ、INT は {V(INT)} のままです。MCU は、線が Low の間は、まだ用事が残っていると考えます。"
+  step 750u "B も離すと、R1 の電流の行き先がなくなります。INT は R1 によって {V(INT)} に戻り、次の知らせを待つ状態になります。線が High に戻るのは、全員が離した時だけです。"
+  calc I = VDD / (R1 + 50Ω) A "1 つの部品が引いている時の電流です。R1 と、端子の中の 50 Ω が直列に並びます。"
+  calc I * 50Ω V "その時の INT の電圧です。IRQ が Low と読むのは電源の 30 % 以下なので、十分に低い値です。"
+  calc VDD * 30% V "Low と読まれる上限です。上の値と比べます。"
+  calc VDD / (50Ω + 50Ω) A "もし High を押し出す出力どうしをつなぎ、片方が High、もう片方が Low になったら流れる電流です。抵抗が端子の中の 50 Ω ずつしかないので、とても大きくなります。オープンドレインなら、R1 が間に入るので起こりません。"
+
 @style
   lang ja
 
@@ -28,3 +40,12 @@ pin B.INT INT open-drain
   note "A and B pull INT Low only when they have something to say, and let go of it otherwise. With no one pulling, R1 makes it High. That is why several parts can share one line."
   note "With even one of them pulling, it is Low. After A has let go B still pulls, so INT stays Low. When INT goes Low, the MCU asks both of them in turn to learn which one called."
   note "With outputs that drive High, a large current would flow while one is High and another Low. Only open-drain outputs can share a line."
+  step "Both A and B have let go of INT. No current flows in R1, so there is no voltage across it, and INT is at {V(INT)}, the same as the supply. IRQ of the MCU reads High: nobody is calling."
+  step "A has something to tell and pulls INT to GND. From the supply {I(R1)} flow through R1 and into the pin of A. Almost all of the supply stands across R1, so INT falls to {V(INT)}, and the MCU is interrupted."
+  step "B has begun to pull as well. The current of R1 hardly changes, {I(R1)}, and divides into {I(A.INT)} for A and {I(B.INT)} for B. INT was Low already, so to the MCU the line looks the same."
+  step "The MCU has seen to A, and A has let go. But B still pulls. All of the current of R1 goes into B now, and INT stays at {V(INT)}. While the line is Low, the MCU takes it that something is left to do."
+  step "With B letting go too, the current of R1 has nowhere to go. R1 brings INT back to {V(INT)}, ready for the next call. The line is High again only when everybody has let go."
+  calc "The current while one part pulls: R1 and the 50 Ω inside the pin are in series."
+  calc "The voltage of INT then. IRQ reads anything up to 30 % of the supply as Low, and this is far below."
+  calc "The highest voltage that is read as Low, to compare with the one above."
+  calc "What would flow if outputs that drive High were joined, with one High and the other Low. There is nothing but the 50 Ω in each pin to hold it back, so it is very large. With open-drain outputs R1 is in the way, and it cannot happen."

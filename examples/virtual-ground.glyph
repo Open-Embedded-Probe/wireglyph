@@ -22,6 +22,20 @@ pin MCU.ADC  OUT  analog
   note "R1 と R2 だけでは、電流を取るたびに 2.5 V が動いてしまいます。OP1 がボルテージフォロワーになって電流を受け持つので、VG は動きません。これを仮想 GND と呼びます。"
   note "OP2 は VG を中心に、SIG を R4 ÷ R3 = 3.3 倍にします。OUT は 0 V から 5 V の間に収まり、そのままマイコンで読めます。"
 
+@learn
+  need divider source-ohms opamp virtual-short sine gain adc
+  step 0 "R1 と R2 は同じ値なので、H は 5 V の半分の {V(H)} です。OP1 はボルテージフォロワーで、VG を H と同じ {V(VG)} に保ちます。信号がない時は、SIG も OUT も同じ高さです。"
+  step 250u "信号の V1 は、GND ではなく VG を基準にしています。そのため、V1 が +0.5 V の時、SIG は {V(SIG)} です。マイナスに振れる信号も、GND から見ると 0 V より上に収まります。"
+  step 250u "OP2 の + の入力は VG なので、OP2 は N も同じ {V(N)} に保ちます。R3 の両端は {V(SIG,N)} で、SIG から N へ {I(R3)} が流れます。"
+  step 250u "− の入力には流れ込めないので、同じ電流が R4 を通って OUT へ流れます。R4 の両端は {V(N,OUT)} で、OUT は VG からその分だけ低い {V(OUT)} です。"
+  step 250u "V1 から SIG へ出た電流は、輪になって VG から V1 へ戻らなければなりません。この {I(OP1)} は OP1 が出します。R1 と R2 からは取らないので、H も VG も {V(VG)} のまま動きません。"
+  step 750u "V1 が −0.5 V になると、SIG は {V(SIG)} に下がります。電流の向きが逆になり、OUT は VG より高い {V(OUT)} です。上下どちらに振れても、OUT は 0 V と 5 V の間にあります。"
+  calc mid = VDD * R2 / (R1 + R2) V "信号の真ん中にする電圧です。上にも下にも同じだけ振れるよう、電源の半分にします。"
+  calc gain = R4 / R3 "倍率です。反転増幅なので、SIG が VG より上がると、OUT は VG より下がります。"
+  calc mid - V1 * gain V "OUT がいちばん低くなる時の電圧です。0 V より上なら、頭打ちになりません。"
+  calc mid + V1 * gain V "OUT がいちばん高くなる時の電圧です。こちらは 5 V より下に収めます。"
+  calc mid / gain V "頭打ちにならない、V1 の振幅の上限です。"
+
 @style
   lang ja
 
@@ -30,3 +44,14 @@ pin MCU.ADC  OUT  analog
   note "A single supply of 5 V cannot give anything under 0 V. So R1 and R2 make half of it, 2.5 V, and that is taken as the middle of the signal."
   note "With R1 and R2 alone, those 2.5 V would move with every current taken from them. OP1, as a voltage follower, supplies that current, and VG stays where it is. This is called a virtual ground."
   note "OP2 makes SIG R4 / R3 = 3.3 times as large around VG. OUT stays between 0 V and 5 V, and the MCU can read it as it is."
+  step "R1 and R2 are equal, so H is at half of 5 V, {V(H)}. OP1 is a voltage follower and keeps VG at the same {V(VG)}. Without a signal, SIG and OUT are at this height too."
+  step "The signal V1 stands on VG, not on GND. When V1 gives +0.5 V, SIG is therefore at {V(SIG)}. Even a signal that swings negative stays above 0 V as seen from GND."
+  step "The + input of OP2 is VG, so OP2 keeps N at the same {V(N)}. R3 has {V(SIG,N)} across it, and {I(R3)} flow from SIG to N."
+  step "It cannot go into the − input, so the same current flows through R4 to OUT. R4 has {V(N,OUT)} across it, and OUT is lower than VG by that much, at {V(OUT)}."
+  step "The current that leaves V1 at SIG has to come back to V1 from VG to close the loop. OP1 gives these {I(OP1)}. Nothing is taken from R1 and R2, so H and VG stay at {V(VG)}."
+  step "With V1 at −0.5 V, SIG goes down to {V(SIG)}. The current turns round, and OUT is above VG, at {V(OUT)}. Whichever way the signal swings, OUT is between 0 V and 5 V."
+  calc "The voltage taken as the middle of the signal: half the supply, to leave as much room above as below."
+  calc "How many times it amplifies. It is an inverting amplifier: as SIG goes above VG, OUT goes below it."
+  calc "OUT at its lowest. As long as this is above 0 V, nothing is cut off."
+  calc "OUT at its highest. This one has to stay under 5 V."
+  calc "The largest amplitude of V1 that is not cut off."

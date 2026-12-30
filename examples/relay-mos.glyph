@@ -30,6 +30,19 @@ pin DR1.COMMON  VCC  power
   note "電流が大きいほど、残る電圧も増えます。100 mA で 0.2 V、350 mA で 0.7 V です。ほとんど変わらない ULN2003 との差は、小さな電流で大きくなります。"
   note "COMMON はコイルの電源につなぎます。コイルを切った時に起きる電圧を、中のダイオードがそこへ逃がします。"
 
+@learn
+  need relay inductor mosfet open-drain freewheel ohm
+  step 2m "IN1 も IN2 も Low です。DR1 の中の MOSFET はすべてオフで、C1 は L1 を通して {V(C1)} になっています。L1 にも LOAD1 にも電流は流れません。"
+  step 6m "D5 が High になると、O1 の MOSFET がオンになり、C1 を {V(C1)} まで引き下げます。3.3 V のほとんどが L1 にかかり、VCC から L1、DR1 を通って GND へ流れる電流が増え始めます。ここで {I(L1)} です。"
+  step 20m "コイルの電流は {I(L1)} に落ち着きました。オンの MOSFET は約 2 Ω の抵抗と同じなので、C1 に残るのは {V(C1)} だけです。電流の多い LOAD1 の側は、{I(LOAD1)} で {V(C2)} が残ります。"
+  step 25.1m "D5 が Low になると O1 が離れます。コイルの電流はまだ {I(L1)} あり、C1 を VCC より高い {V(C1)} まで押し上げます。DR1 の中の、O1 から COMMON へ向くダイオードがオンになり、電流は VCC へ戻って、L1 との輪を回ります。"
+  step 26m "回る電流は、コイルの抵抗とダイオードで熱になり、1 ms のうちに {I(L1)} になりました。C1 は {V(C1)} に戻っています。LOAD1 の方は、オンのままです。"
+  step 38m "D6 も Low に戻り、LOAD1 も切れました。C1 も C2 も、VCC と同じ {V(C2)} です。"
+  calc I = VCC / (L1.ohms + 2Ω) A "落ち着いた後のコイルの電流です。コイルの抵抗と、オンになった MOSFET の約 2 Ω が直列に並びます。"
+  calc I * L1.ohms V "コイルに届く電圧です。3 V 用のリレーが確実に動く電圧（定格の 75 % なら 2.25 V）より高いことを確かめます。"
+  calc (VCC - 0.8V) / L1.ohms A "比べるために、ULN2003 で動かした場合です。約 0.8 V を失うので、コイルの電流が 2 割以上少なくなります。"
+  calc I ^ 2 * 2Ω W "O1 が熱にする電力です。残る電圧が小さいので、わずかで済みます。"
+
 @style
   lang ja
 
@@ -43,3 +56,13 @@ pin DR1.COMMON  VCC  power
   note "A ULN2003 leaves about 0.8 V even when it is on. With a supply of 3.3 V the coil gets some 2.5 V, with which a 3 V relay may not move. A TBD62083 leaves only the current × 2 Ω. With 27 mA that is 0.05 V, so the coil gets 3.2 V."
   note "More current leaves more: 0.2 V at 100 mA and 0.7 V at 350 mA. A ULN2003 leaves about the same at any current, so the two differ most with small ones."
   note "COMMON goes to the supply of the coil. The diodes inside lead there what the coil makes as it is switched off."
+  step "IN1 and IN2 are both Low. All the MOSFETs in DR1 are off, and C1 is at {V(C1)} through L1. No current flows in L1 or LOAD1."
+  step "D5 goes High. The MOSFET of O1 turns on and pulls C1 down to {V(C1)}. Almost all of the 3.3 V stands across L1, and a current from VCC through L1 and DR1 to GND begins to grow. Here it is {I(L1)}."
+  step "The current of the coil has settled at {I(L1)}. A MOSFET that is on is the same as a resistor of about 2 Ω, so only {V(C1)} are left at C1. On the side of LOAD1, with its larger {I(LOAD1)}, {V(C2)} are left."
+  step "D5 goes Low and O1 lets go. The coil still has {I(L1)}, which push C1 up to {V(C1)}, above VCC. The diode inside DR1 that points from O1 to COMMON turns on, and the current goes back to VCC and so round and round with L1."
+  step "The current that goes round turns into heat in the coil and the diode; within 1 ms it has come to {I(L1)}. C1 is back at {V(C1)}. LOAD1 is still on."
+  step "D6 is Low too, and LOAD1 is off. C1 and C2 are at {V(C2)}, the same as VCC."
+  calc "The current of the coil once it has settled. The resistance of the coil is in series with the 2 Ω or so of the MOSFET that is on."
+  calc "The voltage that reaches the coil. Check that it is more than a relay for 3 V needs to move for certain (2.25 V, if that is 75 % of its rating)."
+  calc "The same with a ULN2003, to compare. It loses about 0.8 V, and the current of the coil is more than a fifth smaller."
+  calc "The heat in O1. With so little voltage left it is small."

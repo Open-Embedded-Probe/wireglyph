@@ -26,6 +26,21 @@ pin MCU.OUT  OUT  output
   note "オンとオフを速く繰り返すと、巻線の電流は切れ目なく流れ、オンの割合（MCU.OUT のつまみ）に応じた大きさに落ち着きます。オフの間は、電流が D1 を回って流れ続けます。"
   note "しきい値が 3.3 V に近い MOSFET は、マイコンの High では十分にオンになりません。ここでは巻線だけを見るために、回っているモーターが自分で作る電圧は入れていません。"
 
+@learn
+  need mosfet inductor freewheel pwm motor low-high-side gate-charge
+  step 0.02m "OUT は Low です。R2 がゲートを GND につないでいるので、GATE は {V(GATE)} で、M1 はオフです。DRV は巻線の L1 を通して 5 V につながり、電流は流れません。"
+  step 0.1m "OUT が High になると、R1 を通ってゲートが充電され、GATE は {V(GATE)} になります。しきい値の 1.5 V を超えたので M1 がオンになり、DRV は {V(DRV)} に下がります。L1 に 5 V がかかり、VM から L1、M1 を通る電流が増え始めて、ここで {I(L1)} です。"
+  step 0.22m "OUT が Low になり、M1 がオフになりました。巻線の電流は急に止まれず、まだ {I(L1)} 流れています。M1 へは行けないので、DRV を {V(DRV)} まで押し上げ、D1 を通って VM へ戻り、L1 との輪を回ります。"
+  step 2.19m "同じことを 1 秒に 4000 回繰り返すと、電流は決まった範囲で上下するだけになります。ここはオンの終わりで、いちばん多い {I(L1)} です。"
+  step 2.24m "ここはオフの終わりで、いちばん少ない {I(L1)} です。0 にはならず、次のオンにつながります。モーターの力は電流の平均で決まるので、滑らかに回ります。"
+  step 2.24m MCU.OUT=30% "オンの割合を 30 % に下げると、増える時間が短く、減る時間が長くなります。同じ時刻の電流は {I(L1)} です。平均の電流が減り、力も弱くなります。"
+  step 0.201m D1=off "D1 を外すと、オフにした瞬間に電流の行き場がなくなります。DRV は {V(DRV)} まで跳ね上がり、M1 が耐えられる電圧を超えて壊すおそれがあります。"
+  calc L1 / L1.ohms s "巻線の時定数です。オンとオフの 1 周期（250 µs）がこれより長いので、電流の上下はまだ大きめです。周期を短くすると、揺れが小さくなります。"
+  calc I = (VM * MCU.OUT - 0.8V * (1 - MCU.OUT)) / L1.ohms A "平均の電流です。オンの間は 5 V が、オフの間は D1 の約 0.8 V が逆向きに、巻線にかかります。その平均を巻線の抵抗で割ります。"
+  calc I ^ 2 * M1.ohms * MCU.OUT W "M1 が熱にする電力の目安です。オン抵抗が小さいので、ほとんど熱くなりません。"
+  calc 0.8V * I * (1 - MCU.OUT) W "D1 が熱にする電力です。M1 よりずっと多くなります。大きなモーターでは、順電圧の低いショットキーダイオードを使います。"
+  calc MCU / (R1 + 50Ω) A "ゲートを充電する瞬間の電流です。50 Ω は端子の中の抵抗です。R1 は、この電流と、切り替わる時の細かな振動を抑えます。"
+
 @style
   lang ja
 
@@ -37,3 +52,15 @@ pin MCU.OUT  OUT  output
   L1 "winding of the motor"
   note "Switched on and off quickly, the current of the winding never stops, and settles at a size that goes with the share of time it is on, which the slider of MCU.OUT changes. While it is off, the current keeps flowing round through D1."
   note "A MOSFET whose threshold is close to 3.3 V is not fully on with the High of an MCU. To show the winding alone, the voltage a turning motor makes itself is left out here."
+  step "OUT is Low. R2 joins the gate to GND, so GATE is at {V(GATE)} and M1 is off. DRV is joined to 5 V through the winding L1, and no current flows."
+  step "OUT goes High. The gate is charged through R1, and GATE comes to {V(GATE)}, above the threshold of 1.5 V. M1 turns on and DRV comes down to {V(DRV)}. 5 V stand across L1, and a current from VM through L1 and M1 begins to grow. Here it is {I(L1)}."
+  step "OUT is Low and M1 is off. The current of the winding cannot stop at once: {I(L1)} still flow. With no way through M1 they push DRV up to {V(DRV)} and go through D1 back to VM, round and round with L1."
+  step "Repeated 4000 times a second, the current only goes up and down within a fixed range. This is the end of an on-time, where it is largest: {I(L1)}."
+  step "This is the end of an off-time, where it is smallest: {I(L1)}. It does not fall to 0 before it is on again. The pull of a motor goes by the average of the current, so it runs smoothly."
+  step "With the share of on-time down to 30 % the current has less time to grow and more to fall. At the same moment it is {I(L1)}. The average is lower, and so is the pull of the motor."
+  step "Without D1 the current has nowhere to go at the moment M1 turns off. DRV leaps to {V(DRV)}, which may be more than M1 can stand and break it."
+  calc "The time constant of the winding. One round of on and off, 250 µs, is longer than this, so the current still goes up and down quite a lot. With a shorter period the swing is smaller."
+  calc "The average current. While on, 5 V stand across the winding; while off, the 0.8 V or so of D1 stand across it the other way. The average of the two is divided by the resistance of the winding."
+  calc "About the heat in M1. With so small a resistance it hardly gets warm."
+  calc "The heat in D1. It is far more than in M1. For a larger motor use a Schottky diode, whose forward voltage is lower."
+  calc "The current at the moment the gate is charged. The 50 Ω are the resistance inside the pin. R1 holds down this current and the fine ringing as M1 changes over."

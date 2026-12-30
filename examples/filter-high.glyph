@@ -20,6 +20,20 @@ OP1  OUT P    OUT  ±5V
   note "電源の 50 Hz のうなりや、手で触れた時のゆっくりした揺れを、音の信号から取り除くのに使います。"
   note "1 MHz に近づくと、また通りにくくなります。オペアンプが追いつけなくなるためです。"
 
+@learn
+  need sine frequency capacitor rc-filter opamp virtual-short gain
+  step 3m "コンデンサーは動かない電圧を通さないので、P の真ん中の高さは R2 が決める 0 V です。IN の揺れだけが、C1 と C2 を通って P に伝わります。OP1 は、P と同じ電圧 {V(OUT)} を OUT に出します。"
+  step 3.06m "2 kHz の速い揺れでは、C1 と C2 の電圧があまり変わりません。IN が低かった時の電圧が C1 に残っていて、その分が足されるので、IN が {V(IN)} の時に X は {V(X)}、P は {V(P)} まで押し上げられ、IN より先に頂点に来ます。"
+  step 3.06m "R1 の先は GND ではなく OUT です。OUT は X とほぼ同じ動きをするので、R1 の両端は {V(OUT,X)} しかなく、電流は {I(R1)} だけです。そのため、通したい速い揺れは R1 では小さくなりません。"
+  step 2.5m V1=100Hz "100 Hz では、IN がゆっくり動く間に C1 の充電が進みます。IN が頂点の時、その電圧はほとんどすべて C1 の両端の {V(IN,X)} になっています。X はあまり動けず、4 ms でも {V(X)@4m} です。"
+  step 2.5m V1=100Hz "C2 と R2 でも同じことが起こり、2 回続けて小さくなります。OUT は {V(OUT)} です。OUT が動かないと、R1 は X を 0 V に引き止めるので、遅い揺れだけが強く弱められます。"
+  step 3.0125m V1=20kHz "20 kHz まで速くすると、C1 と C2 の両端はほとんど変わりません。IN が {V(IN)} の時、OUT も {V(OUT)} で、ほぼそのまま通ります。"
+  calc fc = 1 / (2 * pi * sqrt(R1 * R2 * C1 * C2)) Hz "境目の周波数です。ローパスのサレンキー型と同じ式です。"
+  calc Q = sqrt(R1 * R2 * C1 * C2) / (R1 * (C1 + C2)) "境目のあたりの形を表す値です。R2 を R1 の 2 倍にすると 0.71 になり、山を作らずに素直に下がります。"
+  calc r = fc / V1.hz "境目が、V1 の周波数の何倍かです。"
+  calc gain = 1 / sqrt((1 - r^2)^2 + (r / Q)^2) "OUT の振幅が IN の何倍かです。r が大きい（遅い）と、ほぼ 1 ÷ r² になります。"
+  calc (50Hz / fc)^2 "50 Hz のうなりがどれだけ残るかの目安です。"
+
 @style
   lang ja
 
@@ -29,3 +43,14 @@ OP1  OUT P    OUT  ±5V
   note "Of what is slower, a hundredth is left each time the frequency is a tenth. With a single capacitor and resistor it would be a tenth."
   note "It takes the hum of 50 Hz from the mains out of a sound, or the slow movements from a hand that touches something."
   note "Close to 1 MHz less gets through again, for the op-amp cannot keep up any more."
+  step "A capacitor lets no steady voltage through, so the middle of P is the 0 V that R2 sets. Only the swing of IN gets through C1 and C2 to P. OP1 gives the voltage of P, {V(OUT)}, on to OUT."
+  step "In a swing as fast as 2 kHz the voltages of C1 and C2 change little. C1 still holds some from when IN was low, and that comes on top: with IN at {V(IN)}, X is pushed to {V(X)} and P to {V(P)}, which get to their peaks before IN does."
+  step "R1 goes to OUT, not to GND. OUT moves nearly as X does, so there are only {V(OUT,X)} across R1 and {I(R1)} in it. R1 does not make the fast swings smaller that are meant to get through."
+  step "At 100 Hz C1 fills while IN moves slowly. At the peak of IN nearly all of its voltage stands across C1, {V(IN,X)}. X cannot move far; even at 4 ms it is at {V(X)@4m}."
+  step "The same happens at C2 and R2, so it gets smaller twice. OUT is at {V(OUT)}. When OUT does not move, R1 holds X at 0 V. So only slow swings are held back strongly."
+  step "As fast as 20 kHz, the voltage across C1 and C2 hardly changes at all. With IN at {V(IN)}, OUT is at {V(OUT)}: it gets through nearly as it is."
+  calc "The cutoff frequency, by the same formula as for a low-pass filter after Sallen and Key."
+  calc "The shape around the cutoff. With R2 twice R1 it is 0.71, and it goes down without a peak."
+  calc "How many times the frequency of V1 the cutoff is."
+  calc "How many times the amplitude of IN comes out at OUT. For a large r, that is for slow swings, it is nearly 1 / r²."
+  calc "Roughly how much of a hum of 50 Hz is left."

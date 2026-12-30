@@ -3,6 +3,7 @@ import { THEMES, type Theme } from "./theme.ts";
 import { busOf, readSend, wiresOf, type Send, type Wire } from "./bus.ts";
 import { askedFor, isEither, isSink, logicOf, meterOf, namedVolts, switcherOf, timerOf, TYPES } from "./logic.ts";
 import { LIT, LUX, parseValue, UNIT, showValue, IDEALS, REGULATORS, regulatorOf, SENSORS, ampOf, unitOfPart } from "./value.ts";
+import { settle, type Learn, type Raw } from "./learn.ts";
 import { langOf, LANGS, placesIn, WORDS, type Key, type Lang, type Words as Fixed } from "./words.ts";
 
 /** LOAD: something that takes a current, whatever is in it. OP, GATE, REG and PC are chips: OP an op-amp, a comparator or an amplifier of so many times, GATE a logic gate, REG a regulator, PC an optocoupler. V a source of voltage and I one of current, NTC a thermistor, LDR a resistor that goes by the light on it, F a fuse, J a JFET. T, a transformer, is drawn as a chip too. FF a D flip-flop and TMR a 555 timer are chips as well. FB a ferrite bead, PT a phototransistor and PD a photodiode, whose current goes by the light on them. TH a thyristor or a triac, REF what holds the voltage of its middle end by the current it takes, such as a TL431: both are drawn as transistors are. */
@@ -67,6 +68,8 @@ export type Doc = {
   sends: Send[];
   time: number | null;
   show: Show;
+  /** What helps to understand it. */
+  learn: Learn;
   style: { symbols?: "ansi" | "iec"; lang?: Lang; theme?: Theme };
   /** The language the author's words are in here, and all that they are written in, the first being that of the text itself. */
   lang: Lang;
@@ -136,13 +139,13 @@ export const isSteady = (doc: Doc): boolean => !doc.elements.some((e) => e.wave)
 /** How long what moves goes on: of a wave alone, four times round. */
 export const endOf = (doc: Doc): number => doc.time ?? Math.max(...doc.elements.map((e) => (e.wave ? 4 / e.wave.hz : 0)), 1.25 * Math.max(0, ...[...doc.drives, ...doc.frees].flatMap((d) => d.on.map((r) => r[1]))));
 /** The author's words in another language, by what they are for. Zooms, notes and captions go in their order. */
-type Words = { line: number; fixed: Partial<Fixed>; at: Map<string, number>; title?: string; names: Map<string, { text: string; line: number }>; zoom: string[]; note: string[]; measure: string[]; frame: string[] };
+type Words = { line: number; fixed: Partial<Fixed>; at: Map<string, number>; title?: string; names: Map<string, { text: string; line: number }>; zoom: string[]; note: string[]; measure: string[]; frame: string[]; step: string[]; calc: string[]; need: [string, string][] };
 /** Reads the text, with the author's words in the language asked for where they are written in it. A line that cannot be read is told in `diagnostics`; the others still count. */
 export function parse(source: string, lang?: Lang): Doc {
-  const doc: Doc = { title: "", power: new Map(), elements: [], pins: [], parts: new Map(), ports: new Map(), frames: [], hints: [], drives: [], frees: [], sends: [], time: null, show: { sliders: [], toggles: [], waves: [], zooms: [], measures: [], notes: [], response: null, xy: null, at: null }, style: {}, lang: "en", langs: [], words: {}, wordLines: new Map(), diagnostics: [] };
+  const doc: Doc = { title: "", power: new Map(), elements: [], pins: [], parts: new Map(), ports: new Map(), frames: [], hints: [], drives: [], frees: [], sends: [], time: null, show: { sliders: [], toggles: [], waves: [], zooms: [], measures: [], notes: [], response: null, xy: null, at: null }, learn: { needs: [], steps: [], calcs: [] }, style: {}, lang: "en", langs: [], words: {}, wordLines: new Map(), diagnostics: [] };
   const names = new Map<string, number>();
   let section = "", words: Words | null = null;
-  const texts = new Map<Lang, Words>();
+  const texts = new Map<Lang, Words>(), learnt: Raw[] = [];
 
   source.replace(/^\uFEFF/, "").split(/\r?\n/).forEach((raw, k) => {
     const line = k + 1;
@@ -161,9 +164,9 @@ export function parse(source: string, lang?: Lang): Doc {
       if (section === "text") {
         const to = langOf(w[1] ?? "");
         if (!to) return say("warning", `@text is followed by a language, one of ${LANGS.join(", ")}: passed over`);
-        words = texts.get(to) ?? { line, fixed: {}, at: new Map(), names: new Map(), zoom: [], note: [], measure: [], frame: [] };
+        words = texts.get(to) ?? { line, fixed: {}, at: new Map(), names: new Map(), zoom: [], note: [], measure: [], frame: [], step: [], calc: [], need: [] };
         texts.set(to, words);
-      } else if (!["layout", "style", "drive", "show"].includes(section)) say("warning", `unknown section @${section}: passed over`);
+      } else if (!["layout", "style", "drive", "show", "learn"].includes(section)) say("warning", `unknown section @${section}: passed over`);
       return;
     }
     // what is wrong with the look never stops the circuit from being drawn: warnings only
@@ -191,9 +194,10 @@ export function parse(source: string, lang?: Lang): Doc {
         if (placesIn(now) !== placesIn(was)) return say("warning", `${key} has to hold ${placesIn(was).split(",").filter(Boolean).map((k) => `{${k}}`).join(" and ") || "no {0}"}, as in lang/en.json: passed over`);
         words.fixed[key] = now; words.at.set(key, line);
       } else if (head === "title") words.title = notes[0] ?? w.slice(1).join(" ");
-      else if ((head === "zoom" || head === "note" || head === "measure" || head === "frame") && w.length === 1 && notes.length === 1) words[head].push(notes[0]!);
+      else if ((head === "zoom" || head === "note" || head === "measure" || head === "frame" || head === "step" || head === "calc") && w.length === 1 && notes.length === 1) words[head].push(notes[0]!);
+      else if (head === "need" && w.length === 1 && notes.length === 2) words.need.push([notes[0]!, notes[1]!]);
       else if (head && w.length === 1 && notes.length === 1) words.names.set(head, { text: notes[0]!, line });
-      else say("warning", 'a line here is title TEXT, NAME "TEXT", PART.PIN "TEXT", zoom "TEXT", note "TEXT", measure "TEXT", frame "TEXT" or word KEY "TEXT": passed over');
+      else say("warning", 'a line here is title TEXT, NAME "TEXT", PART.PIN "TEXT", zoom "TEXT", note "TEXT", measure "TEXT", frame "TEXT", step "TEXT", calc "TEXT", need "NAME" "TEXT" or word KEY "TEXT": passed over');
       return;
     }
     if (section === "drive") {
@@ -204,6 +208,14 @@ export function parse(source: string, lang?: Lang): Doc {
       return;
     }
     if (section === "show") return readShow(doc, line, w, notes, say);
+    if (section === "learn") {
+      if (head === "need" && w.length > 1 && !notes.length) doc.learn.needs.push(...w.slice(1).map((key) => ({ key, line })));
+      else if (head === "need" && w.length === 1 && notes.length === 2) doc.learn.needs.push({ title: notes[0]!, text: notes[1]!, line });
+      else if (head === "step" && notes.length === 1) learnt.push({ step: { words: w.slice(1), text: notes[0]! }, line });
+      else if (head === "calc" && notes.length === 1 && w.length > 1) learnt.push({ calc: w[2] === "=" ? { name: w[1]!, of: w.slice(3).join(" "), text: notes[0]! } : { name: "", of: w.slice(1).join(" "), text: notes[0]! }, line });
+      else say("warning", 'a line here is need KEY ..., need "NAME" "TEXT", step [TIME] [NAME=VALUE ...] "TEXT" or calc [NAME =] SUM [UNIT] "TEXT": passed over');
+      return;
+    }
     if (section) return;
 
     const net = (name: string | undefined): string | null => {
@@ -570,16 +582,17 @@ export function parse(source: string, lang?: Lang): Doc {
     if (no !== undefined || twice !== undefined) doc.diagnostics.push({ line: f.line, severity: "error", message: no !== undefined ? `there is no ${no} for a frame to be round` : `${twice} is in a frame already` });
   });
   checkMoving(doc);
+  if (learnt.length && !doc.diagnostics.some((d) => d.severity === "error")) settle(doc, learnt, isSteady(doc), endOf(doc));
   doc.lang = doc.style.lang ?? "en";
   const fixed = texts.get(lang ?? doc.lang);
   if (fixed) { doc.words = fixed.fixed; doc.wordLines = fixed.at; }
   const same = texts.get(doc.lang);
   if (same) {
-    if (same.title !== undefined || same.names.size + same.zoom.length + same.note.length + same.measure.length + same.frame.length) doc.diagnostics.push({ line: same.line, severity: "warning", message: `the text itself is in ${doc.lang}, by its @style: of @text ${doc.lang} only the word lines count` });
+    if (same.title !== undefined || same.names.size + same.zoom.length + same.note.length + same.measure.length + same.frame.length + same.step.length + same.calc.length + same.need.length) doc.diagnostics.push({ line: same.line, severity: "warning", message: `the text itself is in ${doc.lang}, by its @style: of @text ${doc.lang} only the word lines count` });
     texts.delete(doc.lang);
   }
   const own = doc.lang, inEnglish = texts.has("en") ? "en" : own; // what stands in for words that are missing
-  const said = !!doc.title || doc.frames.length > 0 || [...doc.elements, ...doc.pins].some((e) => e.note) || doc.show.zooms.length + doc.show.notes.length > 0 || doc.show.measures.some((m) => m.caption);
+  const said = !!doc.title || doc.frames.length > 0 || [...doc.elements, ...doc.pins].some((e) => e.note) || doc.show.zooms.length + doc.show.notes.length + doc.learn.steps.length + doc.learn.calcs.length > 0 || doc.learn.needs.some((n) => "title" in n) || doc.show.measures.some((m) => m.caption);
   doc.langs = said ? [own, ...texts.keys()] : [own, ...LANGS.filter((k) => k !== own)]; // with no words of the author's there is nothing to translate
   // English first, the language asked for over it
   const order = [...texts].sort(([a], [b]) => Number(a === lang) - Number(b === lang) || Number(b === "en") - Number(a === "en"));
@@ -604,7 +617,7 @@ function translate(doc: Doc, to: Lang, words: Words, use: boolean, instead: Lang
   for (const [name, it] of named) put(name, it.note, words.names.get(name)?.text, (s) => { it.note = s; });
   for (const [name, { line }] of words.names) if (!named.some(([n, it]) => n === name && it.note)) warn(line, `${name} has no words of its own to translate: passed over`);
   const { show } = doc, captioned = show.measures.filter((m) => m.caption);
-  const inOrder = (what: "zoom" | "note" | "measure" | "frame", was: string[], set: (k: number, s: string) => void) => {
+  const inOrder = (what: "zoom" | "note" | "measure" | "frame" | "step" | "calc", was: string[], set: (k: number, s: string) => void) => {
     was.forEach((s, k) => put(`${what} ${k + 1}`, s, words[what][k], (now) => set(k, now)));
     if (words[what].length > was.length) warn(words.line, `@text ${to} has more ${what} lines than there are to translate`);
   };
@@ -612,6 +625,9 @@ function translate(doc: Doc, to: Lang, words: Words, use: boolean, instead: Lang
   inOrder("zoom", show.zooms.map((z) => z.name), (k, s) => { show.zooms[k]!.name = s; });
   inOrder("note", [...show.notes], (k, s) => { show.notes[k] = s; });
   inOrder("measure", captioned.map((m) => m.caption), (k, s) => { captioned[k]!.caption = s; });
+  inOrder("step", doc.learn.steps.map((s) => s.text), (k, s) => { doc.learn.steps[k]!.text = s; });
+  inOrder("calc", doc.learn.calcs.map((c) => c.text), (k, s) => { doc.learn.calcs[k]!.text = s; });
+  doc.learn.needs.filter((n) => "title" in n).forEach((n, k) => put(`need ${k + 1}`, n.title, words.need[k]?.[0], (s) => { n.title = s; n.text = words.need[k]![1]; }));
   if (missing.length) warn(words.line, `@text ${to} has nothing for ${missing.join(", ")}: shown in ${instead}`);
 }
 
@@ -811,6 +827,8 @@ function driveSends(doc: Doc): void {
 /** Drops, told, what names a thing that is not there. */
 function checkMoving(doc: Doc): void {
   driveSends(doc);
+  const slid = new Set<string>();
+  for (const { refs, line } of doc.show.sliders) for (const ref of refs) if (slid.has(ref)) doc.diagnostics.push({ line, severity: "warning", message: `${ref} has a slider already: only the last one moves it` }); else slid.add(ref);
   const nets = new Set([...doc.elements.flatMap((e) => e.nets), ...doc.pins.map((p) => p.net), ...doc.ports.keys()]), isRef = (n: string) => doc.elements.some((e) => e.ref === n);
   const pin = (n: string) => doc.pins.find((p) => `${p.part}.${p.name}` === n);
   const keep = <T extends { line: number }>(all: T[], wrong: (t: T) => string | null) => all.filter((t) => {

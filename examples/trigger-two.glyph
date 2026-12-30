@@ -24,6 +24,21 @@ Q2   OUT B2   E    200
   note "Q1 がオンになり始めると、Q2 のベースが下がって電流が減り、E も下がります。すると Q1 がもっとオンになるので、一気に切り替わります。"
   note "切り替わった後は Q1 の少ない電流だけが R5 を流れ、E は低い所にいます。だから、IN がずっと下がるまで元に戻りません。ノイズで行ったり来たりしないのは、上がる時と下がる時の境目が違うからです。"
 
+@learn
+  need divider bjt saturation hysteresis
+  need "正帰還" "出た結果を入り口へ戻し、同じ向きに押し続けることです。わずかな変化が次の変化を強めるので、途中では止まれず、一気に端まで行きます。負帰還が「決まった値に落ち着かせる」のとは、逆の働きです。"
+  step 8m "IN は {V(IN)} と低く、Q1 はオフです。R1 と R3 を通る電流が Q2 のベースに入り、Q2 はオンです。{I(R5)} が R5 に流れて、E を {V(E)} に持ち上げています。OUT は、そのすぐ上の {V(OUT)} です。"
+  step 9.1m "IN が {V(IN)} まで上がり、B1 が E より 0.6 V あまり高くなりました。Q1 が {I(Q1)} を流し始め、R1 が取る電圧が増えて、C1 は {V(C1)@8m} から {V(C1)} に下がっています。Q2 のベースへ行く電流も減り始めました。"
+  step 9.15m "ここで一気に切り替わりました。Q2 の電流が減ると E が下がり、Q1 のベースとの差が広がって、Q1 がさらに流すためです。C1 は {V(C1)}、B2 は {V(B2)} に落ち、Q2 はオフです。OUT は R2 で {V(OUT)} に上がります。"
+  step 12.5m "IN がいちばん高い時も、OUT は {V(OUT)} のままです。R5 を通るのは、R1 で決まる Q1 の約 1 mA と、R6 から来るわずかな電流だけです。だから E は {V(E)} と、切り替わる前よりずっと低くなっています。"
+  step 16m "IN が下がって {V(IN)} になりました。上がる途中の 9 ms でも同じ電圧で、その時の OUT は {V(OUT)@9m} でした。今は {V(OUT)} です。E が低いので、B1 はまだ E より約 0.65 V 高く、Q1 がオンのままだからです。"
+  step 16.7m "IN が {V(IN)} まで下がると、Q1 が流しきれなくなって C1 が上がり、Q2 がオンになりました。E が {V(E)} に上がって Q1 を完全にオフにするので、こちらも一気に切り替わります。OUT は {V(OUT)} に戻りました。"
+  calc Eon = VCC * R5 / (R2 + R5) V "Q2 がオンの時の E の電圧です。Q2 はほとんど電圧を取らないので、R2 と R5 の分圧になります。ベースの電流も加わるので、実際は少し高くなります。"
+  calc Vup = Eon + 0.65V V "上がる時の境目です。IN がここまで来ると、Q1 がオンになります。"
+  calc Eoff = VCC * R5 / (R1 + R5) V "Q1 がオンの時の E の電圧です。R1 が R2 より大きいので、低くなります。"
+  calc Vdown = Eoff + 0.65V V "下がる時の境目です。IN がこれより低くなると、Q1 がオフになります。"
+  calc Vup - Vdown V "2 つの境目の間隔です。これより小さなノイズでは、行ったり来たりしません。R5 を大きくすると広がります。"
+
 @style
   lang ja
 
@@ -33,3 +48,15 @@ Q2   OUT B2   E    200
   note "While IN is low Q2 is on, and its current through R5 lifts E to about 1 V. To turn Q1 on, IN has to be some 0.6 V over that."
   note "As Q1 begins to go on, the base of Q2 goes down, its current becomes less, and E goes down as well. That turns Q1 on even more, and all goes over at once."
   note "After that only the small current of Q1 goes through R5, and E is lower. So it does not go back until IN is much further down. As the thresholds for going up and for going down differ, noise does not make it waver."
+  need "Positive feedback" "What comes out is brought back to the way in and keeps pushing the same way. A small change makes the next one larger, so it cannot stop half way and goes right to the end at once. This is the opposite of negative feedback, which makes things settle at a set value."
+  step "IN is low, at {V(IN)}, and Q1 is off. The current through R1 and R3 goes into the base of Q2, which is on. {I(R5)} flow in R5 and lift E to {V(E)}. OUT is just above that, at {V(OUT)}."
+  step "IN has gone up to {V(IN)}, and B1 is a little more than 0.6 V over E. Q1 begins to carry {I(Q1)}, R1 takes more, and C1 has come down from {V(C1)@8m} to {V(C1)}. The current that goes to the base of Q2 is getting less, too."
+  step "Here it has gone over all at once. With less current in Q2, E goes down, there is more between it and the base of Q1, and Q1 carries still more. C1 has fallen to {V(C1)} and B2 to {V(B2)}, so Q2 is off. R2 brings OUT up to {V(OUT)}."
+  step "With IN at its highest, OUT is still at {V(OUT)}. All that goes through R5 is the 1 mA or so of Q1, set by R1, and a little that comes from R6. So E is at {V(E)}, much lower than before it went over."
+  step "IN has come down to {V(IN)}. At 9 ms, on the way up, it was the same, and OUT was at {V(OUT)@9m}. Now it is at {V(OUT)}. With E so low, B1 is still about 0.65 V over E, and Q1 stays on."
+  step "With IN down at {V(IN)}, Q1 could not carry it all any more, C1 went up and Q2 has gone on. That lifts E to {V(E)} and turns Q1 fully off, so this way too it goes over all at once. OUT is back at {V(OUT)}."
+  calc "The voltage of E with Q2 on. Q2 takes hardly any voltage, so it is a divider of R2 and R5. The current of the base comes on top, so the real one is a little higher."
+  calc "The threshold on the way up. When IN gets here, Q1 goes on."
+  calc "The voltage of E with Q1 on. It is lower because R1 is larger than R2."
+  calc "The threshold on the way down. When IN gets below this, Q1 goes off."
+  calc "How far the two thresholds are apart. Noise smaller than this does not make it go back and forth. A larger R5 moves them further apart."

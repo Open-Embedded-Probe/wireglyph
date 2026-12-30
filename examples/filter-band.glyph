@@ -22,6 +22,21 @@ OP1  OUT GND  N    ±5V
   note "山が鋭いほど、大きさが落ち着くまでに時間がかかります。ここでも、はじめの数周期は育っていく途中です。"
   note "決まった音の合図を聞き分ける時や、赤外線や超音波のセンサーで、送った速さの信号だけを拾う時に使います。"
 
+@learn
+  need sine frequency kirchhoff capacitor opamp virtual-short resonance gain
+  step 0.25m "始まりの頃です。OP1 の + の入力は GND なので、N はいつもほぼ 0 V です。最初の頂点では、OUT はまだ {V(OUT)} しか動いていません。"
+  step 8.25m "落ち着いた後の IN の頂点です。R1 から {I(R1)} が X に入ります。X が上がっている途中なので、C2 を通って {I(C2)} が N へ流れ、− の入力には入れないので、そのまま R3 を通って OUT へ流れます。"
+  step 8.25m "N が 0 V なので、OUT は R3 の両端の電圧の分だけ低い {V(OUT)} です。OUT を決めるのは X の高さではなく、C2 の電流、つまり X が動く速さです。遅い揺れが通らないのは、このためです。"
+  step 8.5m "IN が 0 V に戻った時です。上がっていく OUT が、C1 を通して X へ {I(C1)} を押し込み、X を {V(X)} に持ち上げています。OP1 が毎回ちょうどよい時に押すので、1 kHz あたりの揺れだけが大きく育ちます。"
+  step 5m V1=100Hz "100 Hz では、X がゆっくりしか動かないので、C2 を通る電流が {I(C2)} しかありません。R3 で作れる電圧も小さく、OUT はいちばん大きい所でも {V(OUT)} です。"
+  step 8.05m V1=10kHz "10 kHz では、C1 がほとんど抵抗なしで X と OUT をつなぎ、OP1 が X を 0 V 近くに止めてしまいます。X が動かないので、OUT は {V(OUT)} しか動きません。"
+  step 8.1m R2=330 "R2 を 330 Ω に下げると、通す周波数が約 1.6 kHz に上がります。1 kHz の揺れは山から外れるので、頂点のあたりでも OUT は {V(OUT)} しか動きません。"
+  calc Rx = par(R1, R2) Ω "X から見た抵抗です。IN も GND も、揺れから見れば動かない点なので、R1 と R2 は並列になります。"
+  calc f0 = 1 / (2 * pi * sqrt(Rx * R3 * C1 * C2)) Hz "いちばんよく通る周波数です。R2 を変えると、Rx を通してここだけが動きます。"
+  calc R3 / (2 * R1) "山の頂点での倍率です。2 つのコンデンサーが同じ値の時の式で、R2 は入っていません。"
+  calc 1 / (pi * R3 * C1) Hz "通す幅です。山の高さの 0.71 倍になる、下と上の周波数の差を表します。"
+  calc abs(V(OUT)@8.25m) / V1 "図の計算での、1 kHz での倍率です。山の頂点から少しだけ外れているので、わずかに小さくなります。"
+
 @style
   lang ja
 
@@ -31,3 +46,15 @@ OP1  OUT GND  N    ±5V
   note "R2 moves the frequency that gets through, and hardly changes how large it comes out or how wide the peak is."
   note "The sharper the peak, the longer the size takes to settle. Here, too, the first few periods are still growing."
   note "It tells a signal of a given tone from others. In infrared and ultrasonic sensors, it picks up only what swings as fast as what was sent."
+  step "This is near the beginning. The + input of OP1 is at GND, so N always stays at about 0 V. At the first peak of IN, OUT has only moved to {V(OUT)} yet."
+  step "The peak of IN once it has settled. {I(R1)} come into X through R1. X is on its way up, so {I(C2)} flow through C2 to N. They cannot go into the − input and flow on through R3 to OUT."
+  step "N is at 0 V, so OUT is lower by the voltage across R3, at {V(OUT)}. It is not the height of X that decides OUT but the current in C2, that is how fast X moves. This is why slow swings do not get through."
+  step "IN is back at 0 V. OUT is on its way up and pushes {I(C1)} through C1 into X, which lifts X to {V(X)}. OP1 pushes at just the right moment each time, so only a swing of about 1 kHz grows large."
+  step "At 100 Hz X moves so slowly that only {I(C2)} flow through C2. They make little voltage in R3, and even at its largest OUT is at {V(OUT)}."
+  step "At 10 kHz C1 joins X and OUT with next to no resistance, and OP1 holds X close to 0 V. As X does not move, OUT gets no further than {V(OUT)}."
+  step "With R2 down at 330 Ω, the frequency that gets through goes up to about 1.6 kHz. A swing of 1 kHz is off the peak now, and even near its largest OUT is only at {V(OUT)}."
+  calc "The resistance seen from X. For the swing, neither IN nor GND is a point that moves, so R1 and R2 are in parallel."
+  calc "The frequency that gets through best. R2 changes Rx and with it this alone."
+  calc "How many times it amplifies at the top of the peak. This holds with two equal capacitors, and R2 is not in it."
+  calc "How wide the peak is: from the lower to the upper frequency where 0.71 of its height is left."
+  calc "How many times it amplifies at 1 kHz in the circuit here. That is a little off the top of the peak, so it is slightly less."

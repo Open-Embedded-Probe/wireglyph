@@ -26,6 +26,17 @@ pin MCU.D6  IN2  output
   note "M1 と M2 が同時にオンになると、電源から GND へ大きな電流が流れて壊れます。この図では 1 つの端子で両方を動かし、どちらか片方だけがオンになるようにしています。実際には切り替わる一瞬に両方がオンになるので、それを防ぐ専用の IC（モータードライバー）を使うのが普通です。"
   note "MCU の電圧は VM と同じ 5 V です。3.3 V の MCU では、M1 と M3 を直接はオフにできません。"
 
+@learn
+  need h-bridge mosfet pmos inductor body-diode cmos
+  step 1m "D5 も D6 も Low です。ゲートが Low の時は、上の P チャネル（M1 と M3）がオンになります。A も B も電源につながって {V(A)} と {V(B)} なので、差がなく、電流は流れません。"
+  step 2.5m "D6 が High になると、右側は M3 がオフ、M4 がオンに変わり、B が GND につながります。巻線の両端に 5 V がかかり、電流が M1、L1、M4 の順に流れ始めます。まだ {I(L1)} です。"
+  step 5m "巻線はコイルなので、電流は一気には増えず、だんだん増えて {I(L1)} で落ち着きます。ここまで来ると、電流を決めているのは、巻線の抵抗 10 Ω です。"
+  step 8.1m "D6 が Low に戻ると、M3 がオンになり、両端がまた同じ電圧になります。それでもコイルの電流は急には止まれず、まだ {I(L1)} が流れています。M1 と M3 を通って輪の中を回りながら、減っていきます。"
+  step 15m "今度は D5 だけが High です。左側は M2 がオンになり、A が GND に、B が電源につながります。両端の電圧が逆なので、電流も M3、L1、M2 と逆向きに流れ、モーターは逆に回ります。大きさは同じ {I(L1)} です。"
+  calc I = VM / (10Ω + M1.ohms + M4.ohms) A "落ち着いた後の電流です。巻線の抵抗と、オンになった 2 つの MOSFET の抵抗が直列に並びます。"
+  calc L1 / (10Ω + M1.ohms + M4.ohms) s "電流が増える速さを決める時定数です。この時間で 63 %、5 倍の時間でほぼ落ち着きます。"
+  calc I^2 * M1.ohms W "MOSFET 1 つが熱にする電力です。オン抵抗が小さいので、わずかで済みます。"
+
 @style
   lang ja
 
@@ -38,3 +49,11 @@ pin MCU.D6  IN2  output
   note "While D5 and D6 are the same, both ends of the motor are at the same voltage and the current dies away."
   note "If M1 and M2 were on together, a large current would flow from the supply to GND and break them. Here one pin works both, so that only one of the two is on. In real parts both are on for an instant as they change over, so a motor driver, an IC that prevents this, is what is normally used."
   note "The MCU runs at 5 V, the same as VM. One at 3.3 V could not turn M1 and M3 off by itself."
+  step "D5 and D6 are both Low. With their gates Low, the P-channel ones on top, M1 and M3, are on. A and B are both joined to the supply, at {V(A)} and {V(B)}: there is no difference, and no current."
+  step "D6 goes High. On the right M3 turns off and M4 on, which joins B to GND. Now 5 V stand across the winding, and a current begins through M1, L1 and M4. It is only {I(L1)} yet."
+  step "The winding is a coil, so the current does not jump up. It grows and settles at {I(L1)}. By now it is the 10 Ω of the winding that set it."
+  step "D6 is Low again: M3 turns on, and both ends are at the same voltage. But the current of a coil cannot stop at once. Still {I(L1)} go round in a loop through M1 and M3 and die away."
+  step "Now D5 alone is High. On the left M2 is on, so A is joined to GND and B to the supply. With the voltage turned round, the current goes the other way, through M3, L1 and M2, and the motor turns backwards. It is just as large, {I(L1)}."
+  calc "The current once it has settled. The resistance of the winding is in series with the two MOSFETs that are on."
+  calc "The time constant for how fast the current grows: 63 % after one of them, about all of it after five."
+  calc "The power one MOSFET turns into heat. With so small a resistance it is little."

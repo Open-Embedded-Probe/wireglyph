@@ -19,6 +19,21 @@ pin MCU.OUT  OUT  output
   note "OUT を 1 秒に 1000 回入り切りすると、SPK1 に同じ回数だけ電流が流れて、1 kHz の音になります。回数を変えると音の高さが変わります。"
   note "スピーカーは 8 Ω しかないので、マイコンのピンに直接つなぐと、ピンの定格を超える電流が流れます。そこで Q1 が代わりに電流を流します。R2 は電流を抑える抵抗で、小さくするほど音が大きくなります。"
 
+@learn
+  need ohm bjt saturation output-pin frequency power
+  need "スピーカー" "中のコイルに電流を流すと、磁石との間に力が生まれて、紙などでできた板（コーン）が動きます。電流が増えたり減ったりするたびに板が動いて空気を押し、音になります。1 秒間に繰り返す回数が音の高さで、電流の変化の大きさが音の大きさです。8 Ω などの値は、コイルのおよその抵抗です。"
+  step 0.2m "OUT は Low です。Q1 のベースは {V(B)} でオフなので、電流は流れません。SPK1 の両端はどちらも 5 V で、スピーカーの板は元の位置にあります。"
+  step 0.7m "OUT が High になると、R1 を通って {I(R1)} が Q1 のベースに流れ、Q1 がオンになります。VCC から SPK1、R2、Q1 を通って {I(SPK1)} が流れ、板が一方へ押されます。"
+  step 0.7m "SPK1 の両端は {V(VCC,S)}、R2 の両端は {V(S,C)} です。同じ電流が流れるので、電圧は抵抗の比で分かれます。R2 が大半を受け持って、電流を抑えています。"
+  step 1.2m "OUT が Low に戻ると Q1 がオフになり、電流は {I(SPK1)} になります。押す力がなくなり、板が元へ戻ります。"
+  step 2.8m "同じことが 1 ms ごとに繰り返されます。押して戻る動きが 1 秒に 1000 回なので、1 kHz の音に聞こえます。繰り返す時間を短くすれば、高い音になります。"
+  step 2.8m R2=100 "R2 を大きくすると、流れる電流が {I(SPK1)} に減ります。板を押す力が弱くなり、音が小さくなります。"
+  calc I = (VCC - 0.1V) / (SPK1 + R2) A "オンの間の電流です。オンの Q1 に残る約 0.1 V を引いた電圧が、SPK1 と R2 にかかります。"
+  calc IB = (MCU - 0.75V) / (R1 + 50Ω) A "Q1 のベース電流です。50 Ω は端子の中の抵抗です。この 50 倍ほどのコレクター電流を流すので、hFE が 100 以上のトランジスターなら足ります。"
+  calc I ^ 2 * SPK1 * MCU.OUT W "SPK1 が受け取る電力の平均です。オンの時間の割合をかけています。小さなスピーカーの定格（0.25〜0.5 W など）に収まることを確かめます。"
+  calc I ^ 2 * R2 * MCU.OUT W "R2 が熱にする電力の平均です。0.25 W の抵抗では余裕が少ないので、0.5 W のものを使うと安心です。"
+  calc MCU.OUT.hz Hz "音の高さです。1 周期の時間の逆数です。"
+
 @style
   lang ja
 
@@ -26,3 +41,15 @@ pin MCU.OUT  OUT  output
   title Sounding a speaker
   note "Switched on and off 1000 times a second, OUT sends as many pulses of current through SPK1, which makes a tone of 1 kHz. How often it does so sets the pitch."
   note "A speaker has only 8 Ω. Wired to a pin of the MCU it would take more current than the pin is made for, so Q1 carries it instead. R2 keeps the current down: the smaller it is, the louder the tone."
+  need "Speaker" "A current in the coil inside makes a force against a magnet, and that moves the cone, a sheet of paper or the like. As the current rises and falls the cone moves and pushes the air, which makes sound. How often this repeats in a second is the pitch, and how much the current changes is the loudness. A value such as 8 Ω is roughly the resistance of the coil."
+  step "OUT is Low. The base of Q1 is at {V(B)}, so Q1 is off and no current flows. Both ends of SPK1 are at 5 V, and the cone of the speaker is at rest."
+  step "OUT goes High. {I(R1)} flow through R1 into the base of Q1, and Q1 turns on. {I(SPK1)} flow from VCC through SPK1, R2 and Q1, and the cone is pushed one way."
+  step "{V(VCC,S)} stand across SPK1 and {V(S,C)} across R2. The same current flows in both, so the voltage parts by their resistances. R2 takes most of it and so keeps the current down."
+  step "OUT is Low again, Q1 turns off, and the current is {I(SPK1)}. Nothing pushes the cone any more, and it goes back."
+  step "The same happens again every 1 ms. Pushed and let go 1000 times a second, the cone makes a tone of 1 kHz. Make the time shorter and the tone is higher."
+  step "With a larger R2 the current is only {I(SPK1)}. The cone is pushed less hard, and the tone is quieter."
+  calc "The current while it is on. 5 V less some 0.1 V left across Q1 stand across SPK1 and R2."
+  calc "The base current of Q1. The 50 Ω are the resistance inside the pin. The collector current is about 50 times this, so a transistor with an hFE of 100 or more will do."
+  calc "The power SPK1 gets, on average: it is multiplied by the share of the time that it is on. Check that it is within what a small speaker is made for (0.25 to 0.5 W, say)."
+  calc "The heat in R2, on average. A resistor for 0.25 W has little to spare here; one for 0.5 W is the safer choice."
+  calc "The pitch of the tone: one divided by the time of one round."

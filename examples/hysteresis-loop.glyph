@@ -21,6 +21,19 @@ CMP1  OUT P   REF 3.3V
   note "輪の幅は、OUT の振れ幅 × R3 ÷ R4 です。ここでは 3.3 V × 10 ÷ 47 = 約 0.7 V です。R4 を大きくすると細くなり、外すと 1 本の線になります。R2 を変えると、輪が左右に動きます。"
   note "この輪の形が、シュミットトリガーの記号になっています。輪の幅より小さな雑音では、OUT はばたつきません。"
 
+@learn
+  need divider comparator superposition hysteresis
+  step 0.5m "R1 と R2 が、比べる相手の REF を {V(REF)} にしています。IN は上がっている途中で {V(IN)} です。CMP1 の + の入力の P は REF より低いので、OUT は {V(OUT)} です。"
+  step 1.6m "P は、IN と OUT の間を R3 と R4 で分けた所です。OUT が 0 V なので、P は下へ引かれています。IN はもう REF を超えて {V(IN)} ですが、P は {V(P)} で、まだ届いていません。"
+  step 1.7m "P が REF を超え、OUT が {V(OUT)} になりました。すると R4 が P を逆に上へ引くので、P は {V(P)} に飛び上がります。IN が少し下がったくらいでは、戻らなくなりました。"
+  step 4.1m "IN が下がってきて {V(IN)} になり、REF を下回りました。P は OUT に引き上げられて {V(P)} なので、OUT は High のままです。図では、上がる時とは違う道を通っています。"
+  step 4.6m "IN が {V(IN)} まで下がると、P も REF を下回り、OUT は {V(OUT)} になりました。同時に P が {V(P)} まで落ちるので、IN が少し上がっても戻りません。これで輪が 1 周します。"
+  step 4.1m R4=off "R4 を外すと、P は IN と同じ {V(P)} です。IN が REF を下回るとすぐに OUT は {V(OUT)} になり、上がる時も下がる時も REF で切り替わるので、輪は 1 本の線になります。"
+  calc Vref = VDD * R2 / (R1 + R2) V "比べる相手の電圧です。R1 と R2 の分圧で決まります。"
+  calc Vup = Vref * (R3 + R4) / R4 V "輪の右の端です。OUT が 0 V の時に、P がちょうど Vref になる IN の電圧です。"
+  calc Vdown = Vref - (VDD - Vref) * R3 / R4 V "輪の左の端です。OUT が VDD の時に、P がちょうど Vref になる IN の電圧です。"
+  calc Vup - Vdown V "輪の幅です。VDD × R3 ÷ R4 と同じになり、これより小さな雑音ではばたつきません。"
+
 @style
   lang ja
 
@@ -30,3 +43,13 @@ CMP1  OUT P   REF 3.3V
   note "V1 takes IN slowly up and down, and this is IN across and OUT up. On its way up OUT goes High at about 2.75 V; on its way down it does not go Low before about 2.05 V. It goes another way back, and that makes a loop."
   note "The loop is as wide as what OUT swings × R3 / R4, here 3.3 V × 10 / 47, about 0.7 V. A larger R4 makes it narrower, and without R4 it is one line. R2 moves it to the left or right."
   note "This loop is what the mark of a Schmitt trigger shows. No noise smaller than its width makes OUT waver."
+  step "R1 and R2 set REF, which IN is compared with, to {V(REF)}. IN is on its way up, at {V(IN)}. P, the + input of CMP1, is below REF, so OUT is at {V(OUT)}."
+  step "P lies between IN and OUT, divided by R3 and R4. OUT is at 0 V and pulls it down. IN is over REF already, at {V(IN)}, but P is at {V(P)} and not there yet."
+  step "P has passed REF and OUT has gone to {V(OUT)}. Now R4 pulls P up instead, and P jumps to {V(P)}. IN coming back a little does not undo it any more."
+  step "IN has come down to {V(IN)}, below REF. OUT holds P up at {V(P)}, so OUT is still High. In the figure it takes another way than on its way up."
+  step "With IN down at {V(IN)}, P too has gone below REF, and OUT is at {V(OUT)}. P drops to {V(P)} at the same time, so IN rising a little does not bring it back. The loop is closed."
+  step "Without R4, P is the same as IN, {V(P)}. As soon as IN is below REF, OUT goes to {V(OUT)}. It switches at REF both up and down, and the loop becomes a single line."
+  calc "The voltage to compare with, set by the divider R1 and R2."
+  calc "The right side of the loop: the voltage of IN at which P just comes to Vref with OUT at 0 V."
+  calc "The left side of the loop: the voltage of IN at which P just comes to Vref with OUT at VDD."
+  calc "The width of the loop. It comes to VDD × R3 / R4, and noise smaller than this does not make OUT waver."

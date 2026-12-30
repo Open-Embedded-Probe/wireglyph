@@ -15,6 +15,19 @@ pin MCU.ADC CC analog 12bit
   note "差し込み口には CC1 と CC2 があり、それぞれに 5.1 kΩ を 1 つずつ付けます。ケーブルの向きによって、どちらか片方だけがつながるからです。2 本をまとめて 1 つの抵抗で済ませると、ケーブルによっては電源が出ません。"
   note "9 V や 20 V をもらう USB PD は、同じ CC の線で通信して決めます。CH224K のような専用の IC を使います。"
 
+@learn
+  need voltage ohm divider usb-c adc
+  step "V5 は、CC の線を通して見た、電源の側の 5 V です。電流は V5 から R1、CC、R2 を通って GND へ {I(R1)} だけ流れます。同じ電流が R1 と R2 を通るので、5 V は抵抗の比で分かれ、CC は {V(CC)} です。"
+  step "MCU の入力は電流をほとんど取らないので、CC の電圧を変えずに読めます。{V(CC)} なら、電源の側の R1 は 56 kΩ と分かり、使ってよいのは USB の標準の電流までです。"
+  step R1=22k "1.5 A まで出せる電源は、R1 を 22 kΩ にしています。抵抗が小さいので電流が {I(R1)} に増え、R2 にかかる電圧、つまり CC が {V(CC)} に上がります。"
+  step R1=10k "3 A まで出せる電源では、R1 が 10 kΩ です。CC は {V(CC)} になります。MCU は、0.66 V と 1.23 V を境目にすれば、3 つの場合を見分けられます。"
+  step R1=10k R2=20k "R2 を 20 kΩ に間違えると、CC は {V(CC)} になります。決まった範囲を外れるので、電源の側が「機器がつながった」と判断せず、5 V が出ないことがあります。R2 は必ず 5.1 kΩ にします。"
+  calc Vcc = V5 * R2 / (R1 + R2) V "分圧の式で求めた CC の電圧です。R1 と R2 のつまみを動かすと、一緒に変わります。"
+  calc V5 * R2 / (22kΩ + R2) V "R1 が 22 kΩ（1.5 A）の時です。"
+  calc V5 * R2 / (10kΩ + R2) V "R1 が 10 kΩ（3 A）の時です。1.23 V より高ければ 3 A と判断します。"
+  calc Vcc / MCU * 2^12 "12 ビットの ADC で読む値です。2^12 は 4096 で、3.3 V を 4096 段に分けた、何段目かを表します。"
+  calc 0.66V / MCU * 2^12 "標準と 1.5 A の境目の 0.66 V を、ADC の値にしたものです。プログラムでは、この値と比べます。"
+
 @style
   lang ja
 
@@ -26,3 +39,13 @@ pin MCU.ADC CC analog 12bit
   note "The resistor at the supply says how much it can give: 56 kΩ for the usual current of USB, 22 kΩ for 1.5 A, 10 kΩ for 3 A. CC is then at about 0.4 V, 0.9 V or 1.7 V, and an MCU that reads it knows how much it may take."
   note "A socket has both CC1 and CC2, and each needs 5.1 kΩ of its own, as only one of them is connected, whichever way round the cable is. With both on one resistor, some cables give no power."
   note "For 9 V or 20 V by USB PD the two sides talk over the same CC line. That takes an IC made for it, such as a CH224K."
+  step "V5 is the 5 V of the supply, seen through the CC line. {I(R1)} flow from V5 through R1, CC and R2 to GND. The same current goes through R1 and R2, so the 5 V are shared out as their resistances are, and CC is at {V(CC)}."
+  step "The input of the MCU takes hardly any current, so it can read CC without changing it. {V(CC)} means that the R1 of the supply is 56 kΩ, and that no more than the usual current of USB may be taken."
+  step "A supply that can give 1.5 A has an R1 of 22 kΩ. With less resistance the current grows to {I(R1)}, and so does the voltage across R2: CC goes up to {V(CC)}."
+  step "For 3 A, R1 is 10 kΩ, and CC is at {V(CC)}. With limits at 0.66 V and 1.23 V, the MCU can tell the three apart."
+  step "With 20 kΩ for R2 by mistake, CC is at {V(CC)}. That is outside what is allowed, so the supply may not see that something is plugged in, and give no 5 V. R2 has to be 5.1 kΩ."
+  calc "The voltage of CC, by the formula of a divider. It goes along with the sliders of R1 and R2."
+  calc "With 22 kΩ for R1, which is 1.5 A."
+  calc "With 10 kΩ for R1, which is 3 A. Anything above 1.23 V is taken for 3 A."
+  calc "What a 12-bit ADC reads. 2^12 is 4096, and this is which of 4096 steps of 3.3 V it is."
+  calc "The limit between the usual current and 1.5 A, 0.66 V, as the ADC reads it. A program compares with this."

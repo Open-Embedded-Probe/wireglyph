@@ -18,6 +18,19 @@ R3 OUT GND 20k
   note "1 つずつ求める時は、もう一方の電源を 0 V、つまり線に置き換えます。V1 だけなら、R2 と R3 が並んで 10 kΩ になり、R1 とで半分に分けます。つまみで片方を 0 にすると、残った方だけの波が見えます。"
   note "抵抗、コンデンサー、コイルだけの回路なら、いつでも足し算で済みます。重ね合わせの理と呼びます。ダイオードやトランジスターのように、電圧で通しやすさが変わる部品があると成り立ちません。"
 
+@learn
+  need ohm kirchhoff series-parallel divider superposition
+  step 1.2m "V1 はゆっくりした正弦波で、今は頂上に近く、A は {V(A)} です。V2 は速い四角い波で、B は {V(B)} です。A からも B からも電流が OUT に集まり、合わせた {I(R3)} が R3 を通って GND へ流れるので、OUT は {V(OUT)} になります。"
+  step 1.2m V2=0 "V2 を 0 V にして、V1 の効き目だけを見ます。B は GND と同じ高さになり、R2 は R3 と並んで GND へつながる抵抗として働きます。R1 と、この 2 本の並列とで分圧され、OUT は {V(OUT)} です。"
+  step 1.2m V1=0 "今度は V1 を 0 V にします。A が GND と同じになるので、R1 と R3 が並列で、R2 との分圧になります。OUT は {V(OUT)} です。前の値と足すと、両方が働いている時の OUT になります。"
+  step 1.3m "V2 が −3 V に切り替わると、V2 の効き目は同じ大きさのまま符号が逆になり、足し算が引き算に変わります。OUT は {V(OUT)} に下がります。A から来た {I(R1)} は、R3 を通って GND へ、R2 を通って B へと分かれて流れます。"
+  step 3.8m "V1 が底に近く、V2 も −3 V の時は、2 つの効き目がどちらもマイナスです。OUT は {V(OUT)} で、電流は GND から R3 を上って OUT へ、そこから A と B へと、逆向きに流れます。"
+  calc Rb = par(R2,R3) Ω "V2 を 0 V とみなした時に、OUT と GND の間に見える抵抗です。"
+  calc V1only = V1 * Rb / (R1 + Rb) V "V1 だけの効き目（頂上の時）です。R1 と、上で求めた抵抗との分圧です。"
+  calc V2only = V2 * par(R1,R3) / (R2 + par(R1,R3)) V "V2 だけの効き目です。今度は、V1 を 0 V とみなして R1 と R3 を並列にします。"
+  calc V1only + V2only V "2 つを足した値です。両方がプラスの時の OUT になります。"
+  calc V(OUT)@1.2m V "図の計算では、この値です。手計算と合います。"
+
 @style
   lang ja
 
@@ -26,3 +39,13 @@ R3 OUT GND 20k
   note "OUT is the fast wave of V2 riding on the slow one of V1. V1 counts for V1 × 0.5 and V2 for V2 × 0.25, and OUT is the sum of the two."
   note "To work out one, replace the other supply by 0 V, that is by a wire. For V1 alone, R2 and R3 side by side are 10 kΩ and halve it with R1. Set one of them to 0 to see the wave of the other alone."
   note "Adding works for any circuit of nothing but resistors, capacitors and coils. This is known as superposition. It does not hold with diodes or transistors, which carry current more or less easily depending on the voltage."
+  step "V1 is a slow sine wave, now near its top: A is at {V(A)}. V2 is a fast square wave: B is at {V(B)}. Current comes to OUT from both A and B, and the sum of the two, {I(R3)}, goes through R3 to GND. That puts OUT at {V(OUT)}."
+  step "Set V2 to 0 V to see what V1 does alone. B is then as high as GND, and R2 lies beside R3 as one more resistor to GND. R1 and these two in parallel form a divider, and OUT is at {V(OUT)}."
+  step "Now set V1 to 0 V instead. A is as high as GND, so R1 and R3 are in parallel and form a divider with R2. OUT is at {V(OUT)}. Add the value from before, and you have OUT with both at work."
+  step "V2 goes over to −3 V. What it does is as large as before but has the opposite sign, so it is now taken away instead of added. OUT drops to {V(OUT)}. The {I(R1)} coming from A splits: through R3 to GND and through R2 to B."
+  step "V1 is near its bottom and V2 is at −3 V too: both now count as minus. OUT is at {V(OUT)}, and the current flows the other way, from GND up through R3 to OUT and on to A and B."
+  calc "The resistance between OUT and GND with V2 taken as 0 V."
+  calc "What V1 does alone, at its top: a divider of R1 and the resistance just found."
+  calc "What V2 does alone. Here V1 is taken as 0 V, and R1 and R3 are in parallel."
+  calc "The two added: OUT while both are plus."
+  calc "What the simulation gives. It agrees with the sum by hand."

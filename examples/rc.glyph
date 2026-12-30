@@ -22,6 +22,20 @@ port OUT
   note "OUT がすぐに上がらないのは、C1 が R1 を通して少しずつ充電されるからです。「上がっていく所」で見えます。"
   note "C1 か R1 を大きくして、揺れの幅を × から ○ に変えてみてください。大きくしすぎると、今度は落ち着くまでに時間がかかり、6 ms をすぎてもまだ上がり続けて × に戻ります。"
 
+@learn
+  need high-low pwm capacitor ohm rc-time rc-filter
+  step 0.1m "はじめ、PWM は Low で、C1 は空です。OUT は {V(OUT)} です。"
+  step 0.22m "PWM が High になると、電源の 3.3 V と OUT の差が R1 にかかり、R1 を通って C1 に電流が流れ込みます。電流は {I(R1)} です。C1 に電気がたまるにつれて、OUT が少しずつ上がります。"
+  step 0.28m "PWM が Low になると、今度は C1 の方が電圧が高いので、電流は逆向きに流れ、C1 から R1 を通って端子へ戻ります。OUT は下がり始め、この時は {V(OUT)} です。"
+  step 0.65m "初めのうちは OUT が低いので、High の間に入る量の方が、Low の間に出る量より多くなります。その差がたまって、繰り返すたびに OUT が上がっていきます。ここでは {V(OUT)} です。"
+  step 7.05m "OUT が上がるほど、入る量は減り、出る量は増えます。1 周期で両方が等しくなった所で、平均の高さが落ち着きます。ここが揺れのいちばん上で、{V(OUT)} です。"
+  step 7.1m "いちばん下では {V(OUT)} です。上と下の差が、残った揺れです。C1 か R1 を大きくすると、1 回に動く量が減って、揺れも小さくなります。"
+  calc MCU * MCU.PWM V "落ち着いた後の平均の電圧です。電源の電圧に、High の時間の割合をかけます。"
+  calc τ = R1 * C1 s "時定数です。この時間で、目標との差が約 37 % まで縮みます。平均の電圧に落ち着くまでは、その 5 倍ほどかかります。"
+  calc 1 / (2 * pi * τ) Hz "フィルターの境目の周波数です。PWM の周波数がこれより十分に高いと、揺れが小さくなります。"
+  calc MCU.PWM.hz Hz "PWM の周波数です。上の値との比が、揺れを抑える力の目安です。"
+  calc MCU * MCU.PWM * (1 - MCU.PWM) * MCU.PWM.period / τ V "揺れの幅の目安です。時定数が周期より十分に長い時に合う式で、はじめの値のように同じくらいだと、実際より少し大きめに出ます。"
+
 @style
   lang ja
 
@@ -32,3 +46,14 @@ port OUT
   note "A pin can only be High or Low, but switched quickly and smoothed by R1 and C1 it makes a voltage in between. High for half of the time gives about half of 3.3 V; the slider of MCU.PWM changes that share. With the values it starts with, though, the voltage still swings a lot."
   note "OUT does not rise at once because C1 is charged little by little through R1. “climbing” shows it."
   note "Make C1 or R1 larger until the swing turns from × to ○. Too large, and the voltage takes so long to settle that it is still climbing after 6 ms: back to ×."
+  step "At first PWM is Low and C1 is empty: OUT is at {V(OUT)}."
+  step "PWM goes High. The difference between 3.3 V and OUT stands across R1, and a current of {I(R1)} flows through it into C1. As C1 fills, OUT climbs little by little."
+  step "PWM goes Low. Now C1 has the higher voltage, so the current turns round and flows from C1 through R1 back into the pin. OUT begins to fall; here it is at {V(OUT)}."
+  step "While OUT is still low, more goes in during each High than comes out during each Low. What is left over adds up, and OUT climbs with every round. Here it has come to {V(OUT)}."
+  step "The higher OUT gets, the less goes in and the more comes out. Once the two are equal over a round, its average settles. This is the top of a swing, at {V(OUT)}."
+  step "At the bottom it is {V(OUT)}. The difference between top and bottom is the swing that is left. With a larger C1 or R1 less moves each time, and the swing is smaller."
+  calc "The average once it has settled: the supply times the share of the time that is High."
+  calc "The time constant. In this time the distance to the goal shrinks to about 37 %. To settle takes about five of them."
+  calc "The cutoff frequency of the filter. The further the PWM is above it, the smaller the swing."
+  calc "The frequency of the PWM. Its ratio to the value above tells how well the swing is held down."
+  calc "A rough size of the swing. The formula fits when the time constant is much longer than the period; with the two about alike, as at first, it comes out a little too large."

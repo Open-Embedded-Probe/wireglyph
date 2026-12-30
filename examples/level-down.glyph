@@ -24,6 +24,21 @@ pin MCU.RX      RX   input
   measure low RX max 0.4
   note "マイコンの端子には 3.3 V までしか届きません。ただし High と Low が逆になるので、マイコンの側で読み替えます。"
 
+@learn
+  need high-low level-shift bjt saturation pull-up rc-time
+  step 2u "SIG が {V(SIG)} の間、Q1 のベースには電流が入らず、Q1 はオフです。RX は GND につながらないので、R2 が 3.3 V の電源まで引き上げて {V(RX)} です。C1（配線の容量）も、この電圧までたまっています。"
+  step 8u "SIG が {V(SIG)} になると、R1 を通して {I(R1)} がベースに入り、Q1 がオンになります。電源から R2 と Q1 を通って GND へ {I(Q1)} が流れ、電圧のほとんどを R2 が受け持つので、RX は {V(RX)} まで下がります。"
+  step 8u "SIG の 5 V は、MCU には届いていません。R1 の先はベースで、そこは {V(BASE)} で止まるからです。MCU がつながる RX は、3.3 V の電源と GND の間でしか動きません。その代わり、High と Low は逆になります。"
+  step 12.3u "SIG が Low に戻ると Q1 がオフになり、RX は上がり始めます。でも C1 は空だったので、R2 からの {I(R2)} でためる間は、まだ {V(RX)} です。下がる時は Q1 が一気に引きますが、上がる時は R2 だけが頼りです。"
+  step 16u "C1 がたまりきると、R2 の電流は止まり、RX は {V(RX)} で落ち着きます。電流が流れないので、R2 で電圧が減ることもありません。"
+  step 12.3u R2=1k "R2 を 1 kΩ にすると、C1 を速くためられます。同じ 12.3 µs で、RX はもう {V(RX)} です。その代わり、RX が Low の間に流れる電流が増えます。"
+  step 8u R1=1M "R1 を 1 MΩ まで大きくすると、ベースの電流は {I(R1)} しかなく、Q1 はしっかりオンになれません。RX は {V(RX)} で、まだ Low と読めますが、余裕が減っています。hFE の低い部品なら下がりきりません。"
+  calc IB = (5V - 0.7V) / R1 A "ベースに入る電流です。SIG の 5 V から、ベースとエミッターの間の約 0.7 V を引いた残りが、R1 にかかります。"
+  calc IC = VDD / R2 A "RX が 0 V 近くまで下がった時に、R2 から Q1 へ流れる電流です。"
+  calc IC / IB "必要な電流の倍率です。Q1 の hFE（200）よりずっと小さいので、しっかりオンになります。目安は 10〜20 以下です。"
+  calc τ = R2 * C1 s "RX が上がる時の時定数です。"
+  calc 2.2 * τ s "RX が 10 % から 90 % まで上がる時間です。1 桁の長さがこれより十分に長い信号なら、正しく読めます。実物では、Q1 がオフになるまでの遅れも少し加わります。"
+
 @style
   lang ja
 
@@ -33,3 +48,15 @@ pin MCU.RX      RX   input
   zoom "SIG goes down"
   C1 "capacitance of the wiring"
   note "The pin of the MCU never sees more than 3.3 V. High and Low come out the other way round, though, which the MCU has to allow for."
+  step "While SIG is at {V(SIG)} no current goes into the base of Q1 and it is off. Nothing joins RX to GND, so R2 pulls it up to the supply of 3.3 V: {V(RX)}. C1, the capacitance of the wiring, is charged to that as well."
+  step "SIG goes to {V(SIG)}. {I(R1)} go through R1 into the base and Q1 turns on. {I(Q1)} flow from the supply through R2 and Q1 to GND. R2 takes nearly all of the voltage, and RX is down to {V(RX)}."
+  step "The 5 V of SIG do not get to the MCU. R1 leads to the base, and that stays at {V(BASE)}. RX, where the MCU is, only moves between the supply of 3.3 V and GND. In return High and Low are the other way round."
+  step "SIG is Low again, Q1 turns off and RX begins to rise. But C1 was empty, and while the {I(R2)} of R2 fill it, RX is only at {V(RX)}. On the way down Q1 pulls hard, but on the way up there is only R2."
+  step "With C1 full the current in R2 stops, and RX settles at {V(RX)}. As nothing flows, no voltage is lost in R2 either."
+  step "With 1 kΩ for R2, C1 is charged faster. At the same 12.3 µs RX is at {V(RX)} already. In return more current flows while RX is Low."
+  step "With as much as 1 MΩ for R1 only {I(R1)} go into the base, and Q1 cannot turn on well. RX is at {V(RX)}. That still reads as a Low, but with less to spare. With a part of lower hFE it would not get down."
+  calc "The current into the base. What is left of the 5 V of SIG after some 0.7 V between base and emitter stands across R1."
+  calc "The current from R2 into Q1 when RX is down near 0 V."
+  calc "How many times the base current that is. It is far below the hFE of Q1, 200, so Q1 is well on. As a rule keep it to 10 to 20 or less."
+  calc "The time constant RX rises with."
+  calc "How long RX takes from 10 % to 90 %. A signal whose bits last much longer than this is read correctly. A real Q1 also takes a little time to turn off."

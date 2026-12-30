@@ -25,6 +25,20 @@ C2   OUT GND 10n
   note "OP1 と C1 は、IN と Q の、中央の 1.65 V からのずれを足し合わせて、INT にため続けます。たまった分が中央より上か下かで、クロックのたびに Q の High と Low が決まり、ずれを打ち消す向きに戻します。"
   note "High の回数を長く数えるほど、細かく測れます。IC の中では毎秒何万回から何百万回も比べ、それを数えて 16 ビットや 24 ビットの値にします。HX711 や ADS1115 も、この方法です。"
 
+@learn
+  need kirchhoff opamp virtual-short capacitor clock flip-flop rc-filter
+  step 455u "IN が高い {V(IN)} の所です。OP1 は N を VREF と同じ {V(N)} に保ちます。R1 では IN から N へ {I(R1)} が入り、Q が Low なので、R2 では N から Q へ {I(R2)} が出ていきます。"
+  step 455u "出ていく方が多いので、足りない {I(C1)} が INT から C1 を通って N へ補われます。そのために INT は少しずつ上がり、今は {V(INT)} です。IN が高いほど差が小さく、INT はゆっくり上がります。"
+  step 465u "460 µs にクロックが上がった時、INT は境目の 1.65 V を超えていました。DFF1 がそれを High と読んで、Q が {V(Q)} に変わりました。今度は R2 からも N へ電流が入るので、C1 には逆向きに {I(C1)} が流れ、INT は急に下がります。"
+  step 485u "次に 480 µs でクロックが上がった時、INT は 1.65 V より低かったので、Q は Low に戻りました。INT はまたゆっくり上がり始めます。たまった分を、1 回の High で打ち消したことになります。"
+  step 545u "IN が高い間は、INT が上がるのに何クロックもかかるので、Q はほとんど Low、逆の NQ はほとんど High です。R3 と C2 が NQ をならし、OUT は {V(OUT)} と、IN の {V(IN)} に近い電圧になります。"
+  step 1.49m "IN が低い {V(IN)} になると、逆のことが起こります。Q が High の間、R2 から入る {I(R2)} と R1 から出る {I(R1)} の差が小さいので、INT はゆっくり下がります。Q はほとんど High、NQ はほとんど Low です。"
+  calc Iin = (V(IN)@500u - VREF) / R1 A "IN がいちばん高い時に、R1 から N へ入る電流です。"
+  calc Iq = VREF / R2 A "Q が R2 を通して動かす電流です。Q が High なら N へ入り、Low なら N から出ます。"
+  calc (Iq - Iin) / C1 * 20us V "Q が Low の間に、1 クロックの 20 µs で INT が上がる幅です。"
+  calc (Iq + Iin) / C1 * 20us V "Q が High の間に、1 クロックで INT が下がる幅です。上がる幅の何倍かが、High 1 回に対する Low の回数です。"
+  calc V(IN)@500u / VDD % "NQ が High になる割合です。上の回数の比から求めた割合と同じになり、数えれば IN が分かります。"
+
 @style
   lang ja
 
@@ -35,3 +49,14 @@ C2   OUT GND 10n
   note "NQ is only ever High or Low, but the higher IN is, the larger the share of High. Evened out by R3 and C2, a wave close to IN comes back at OUT."
   note "OP1 and C1 add up how far IN and Q are from the middle, 1.65 V, and keep the sum in INT. At each clock, whether the sum is above or below the middle decides if Q is High or Low, which takes it back the other way."
   note "The longer the Highs are counted, the finer it measures. An IC compares tens of thousands to millions of times a second and counts them up to a value of 16 or 24 bits. The HX711 and the ADS1115 work this way."
+  step "IN is high here, at {V(IN)}. OP1 keeps N at the same {V(N)} as VREF. Through R1 {I(R1)} come in from IN to N. Q is Low, so through R2 {I(R2)} go out from N to Q."
+  step "More goes out than comes in, and the missing {I(C1)} come from INT through C1 to N. For that INT rises little by little; now it is at {V(INT)}. The higher IN is, the smaller the difference and the slower INT rises."
+  step "When the clock went up at 460 µs, INT was over the threshold of 1.65 V. DFF1 read that as High, and Q has gone to {V(Q)}. Now R2 brings current into N as well, so {I(C1)} flow through C1 the other way and INT falls fast."
+  step "At the next clock, 480 µs, INT was below 1.65 V, so Q is Low again. INT begins to rise slowly once more. A single High has undone what had added up."
+  step "While IN is high INT takes many clocks to rise, so Q is Low for most of the time and NQ, its opposite, High. R3 and C2 even NQ out, and OUT is at {V(OUT)}, close to the {V(IN)} of IN."
+  step "With IN low, at {V(IN)}, the opposite happens. While Q is High, the {I(R2)} that come in through R2 are only a little more than the {I(R1)} that leave through R1, so INT falls slowly. Q is High for most of the time and NQ Low."
+  calc "The current that comes to N through R1 when IN is highest."
+  calc "The current that Q moves through R2: into N when Q is High, out of N when it is Low."
+  calc "How far INT rises in one clock of 20 µs while Q is Low."
+  calc "How far INT falls in one clock while Q is High. How many times the rise this is, so many Lows there are for each High."
+  calc "The share of the time that NQ is High. The ratio above gives the same share. Count the Highs, and you know IN."

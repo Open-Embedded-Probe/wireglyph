@@ -174,5 +174,13 @@
   "same": "Las líneas con el mismo nombre ({0}) están conectadas, aunque se dibujen separadas.",
   "stop": ".",
   "failed": "No se puede calcular: ",
-  "when": "El circuito se muestra en el instante de la línea vertical de las ondas ({0})."
+  "when": "El circuito se muestra en el instante de la línea vertical de las ondas ({0}).",
+  "overview": "En resumen",
+  "before": "Lo que conviene saber antes",
+  "happens": "Qué ocurre, paso a paso",
+  "working": "Los cálculos",
+  "happensHow": "Los números se calculan con los valores iniciales. Un botón lleva los controles y el tiempo a ese paso, para verlo en el circuito y en las curvas.",
+  "asFirst": "Los números se calculan con los valores iniciales.",
+  "workingHow": "Al mover un control cambian también los números de los cálculos.",
+  "learnText": "Para entender el circuito"
 }

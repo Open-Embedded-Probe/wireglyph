@@ -13,6 +13,20 @@ pin MCU.ADC  OUT  analog 12bit
   note "12 bit の AD 変換を 3.3 V で使うと、1 段は 0.8 mV で、0.08 ℃ にあたります。ただし、IC 自身の誤差は 0 ℃ から 70 ℃ で最大 ±2 ℃ あります。"
   note "LM35 は 0 ℃ で 0 V なので、そのままでは氷点下を読めず、電源も 4 V 以上が必要です。型番ごとの違いを、データシートで確かめてから使います。"
 
+@learn
+  need voltage prefix input-pin adc
+  need "温度センサー IC の出力" "温度センサーの IC は、半導体の性質が温度で変わることを使い、中の回路で扱いやすい電圧に直して出します。出力は「0 ℃ の時の電圧 ＋ 1 ℃ ごとの電圧 × 温度」というまっすぐな線です。この 2 つの値は、データシートにあります。"
+  step "TS1 は VDD の 3.3 V で動き、自分の温度に合わせた電圧を OUT に出します。今は 25 ℃ なので {V(OUT)} です。ADC の端子は電流をほとんど取らないので、この電圧がそのままマイコンに届きます。"
+  step TS1=0C "0 ℃ にすると、OUT は {V(OUT)} です。0 V ではなく、わざと高い所から始めてあります。この電圧を差し引くと、温度の分だけが残ります。"
+  step TS1=100C "100 ℃ では {V(OUT)} です。0 ℃ の時から 1 V 上がりました。1 ℃ あたりにすると 10 mV で、低い温度でも高い温度でも同じ割合で上がります。だから、かけ算とわり算だけで温度に戻せます。"
+  step TS1=-20C "氷点下では、OUT は 0 ℃ の時の 0.5 V より低くなり、−20 ℃ で {V(OUT)} です。まだ 0 V より上なので、マイナスの電圧を読めない AD 変換でも、そのまま測れます。"
+  step TS1=125C "測れる上の端の 125 ℃ でも、OUT は {V(OUT)} です。電源の 3.3 V より十分に低いので、AD 変換の範囲からはみ出すことはありません。"
+  calc 0.5V + TS1 * 10mV V "今の温度で出るはずの電圧です。0 ℃ の時の 0.5 V に、1 ℃ ごとの 10 mV を足していきます。"
+  calc N = floor(V(OUT) / VDD * 2^12) "12 bit の AD 変換が返す数です。電源の 3.3 V を 4096（2 の 12 乗）段に分けた、何段目かを表します。"
+  calc Vout = N / 2^12 * VDD V "プログラムでは、まず読んだ数を電圧に戻します。"
+  calc (Vout - 0.5V) / 10mV °C "続いて 0.5 V を引き、10 mV で割ると、温度になります。"
+  calc VDD / 2^12 / 10mV °C "AD 変換の 1 段が何 ℃ にあたるかです。これより細かい温度の違いは、1 回読むだけでは見分けられません。"
+
 @style
   lang ja
 
@@ -22,3 +36,14 @@ pin MCU.ADC  OUT  analog 12bit
   note "Take 0.5 V from the voltage you read and divide by 10 mV to get the temperature. Unlike that of a thermistor, the voltage goes in a straight line, and no resistor is needed beside it. As 0 °C is not at 0 V, it can read below freezing too."
   note "With a 12-bit converter on 3.3 V one step is 0.8 mV, or 0.08 °C. But the IC itself may be off by up to ±2 °C between 0 °C and 70 °C."
   note "An LM35 gives 0 V at 0 °C, so it cannot read below freezing as it stands, and it needs a supply of at least 4 V. See the datasheet for how each of them differs."
+  need "What a temperature sensor IC gives" "Semiconductors behave differently as they get warmer. A temperature sensor IC uses this and makes a handy voltage of it. Its output is a straight line: the voltage at 0 °C, plus so much per °C times the temperature. The datasheet gives both figures."
+  step "TS1 runs on the 3.3 V of VDD and puts a voltage on OUT that goes with its own temperature. It is at 25 °C now, which gives {V(OUT)}. The pin ADC takes next to no current, so this voltage reaches the MCU as it is."
+  step "At 0 °C, OUT is at {V(OUT)}. It does not begin at 0 V but higher, on purpose. Take this voltage off, and what is left goes with the temperature."
+  step "At 100 °C it is {V(OUT)}, 1 V more than at 0 °C. That is 10 mV per °C, the same when it is cold as when it is hot. So a multiplication and a division are all it takes to get the temperature back."
+  step "Below freezing OUT is lower than the 0.5 V of 0 °C: {V(OUT)} at −20 °C. As that is still above 0 V, a converter that cannot read negative voltages can measure it."
+  step "Even at 125 °C, the upper end of what it measures, OUT is only at {V(OUT)}. That is well under the supply of 3.3 V, so it never leaves the range of the converter."
+  calc "The voltage to expect at the temperature of now: the 0.5 V of 0 °C and 10 mV more for each °C."
+  calc "The number a 12-bit converter gives. It says which of the 4096 steps (2 to the power of 12) in the 3.3 V of the supply the voltage is at."
+  calc "The program first turns the number it read back into a voltage."
+  calc "Then it takes off 0.5 V and divides by 10 mV, which gives the temperature."
+  calc "How many °C one step of the converter is. A single reading cannot tell temperatures that are closer together than this."

@@ -25,6 +25,21 @@ pin MCU.D5  PIN  output
   note "その代わり、オンの時も C が 0.9 V ほど残ります。1 A なら約 0.8 W が熱になります。オンにするのに要る電圧も、2 つ分の約 1.5 V です。"
   note "ULN2003 の中は、この形が 7 つ並んだものです。電圧をほとんど失いたくない時は、MOSFET を使います。"
 
+@learn
+  need ohm bjt saturation output-pin power max-rating
+  step 0.5m "D5 が Low の間、PIN も B も 0 V です。Q1 のベースに電流が入らないので、Q1 も Q2 もオフです。LOAD1 に電流は流れず、C は電源と同じ {V(C)} です。"
+  step 2m "D5 が High になると、端子から R1、Q1 のベース、Q2 のベースを通って GND へ電流が流れます。ベースとエミッターの間が 2 つ直列なので、B は {V(B)} です。残りの電圧を R1 が受け持ち、電流は {I(R1)} に決まります。"
+  step 2m "Q1 はこの電流を増やし、C から M へ {I(Q1)} を流します。その一部は R2 へ逃げますが（{I(R2)}）、ほとんどが Q2 のベースに入ります。端子が直接出すには大きすぎる電流を、Q1 が代わりに出しています。"
+  step 2m "Q2 はベースに入った電流をさらに増やし、C から GND へ {I(Q2)} を流します。電源から LOAD1 を通って {I(LOAD1)} が流れ、負荷が動きます。端子が出しているのは、まだ {I(R1)} だけです。"
+  step 2m "オンでも C は {V(C)} より下がりません。Q1 が Q2 にベースの電流を送るには、C が M の {V(M)} より少し高くなければならないからです。残った電圧と電流のかけ算で、Q2 は {P(Q2)} の熱を出します。"
+  step 2m R1=47k "R1 を 47 kΩ にすると、端子の電流は {I(R1)} に減ります。2 つの倍率をかけても LOAD1 の電流は {I(LOAD1)} で足りず、C に {V(C)} も残ります。Q2 の熱は {P(Q2)} に増え、中途半端にオンの状態が危ないと分かります。"
+  step 3.5m "D5 が Low に戻ると Q1 が止まり、Q2 のベースにも電流が来なくなって、負荷が止まります。R2 は、Q2 のベースに残った電気や、もれてくる電流を GND へ逃がし、確実にオフにするための抵抗です。"
+  calc Ib = (MCU - 1.55V) / (R1 + 50Ω) A "端子が出す電流です。電源から、ベースとエミッター 2 つ分の約 1.55 V を引いた残りが、R1 と端子の中の約 50 Ω にかかります。"
+  calc I = (VCC - 0.9V) / (12V / LOAD1) A "しっかりオンの時に、負荷に流れる電流です。C に約 0.9 V 残ります。12 V で 1 A の負荷は、12 Ω の抵抗と同じです。"
+  calc Ib * Q1 * Q2 A "流せる電流の限りの目安です。上の負荷の電流より十分に大きければ、しっかりオンになります。"
+  calc I / Q2 A "Q1 を使わず、端子から Q2 のベースを直接動かす時に、最低限要る電流です。確実にオンにするには、この何倍も要るので、多くの端子では足りません。"
+  calc 0.9V * I W "Q2 の熱です。小さな部品にはきびしいので、放熱も考えます。"
+
 @style
   lang ja
 
@@ -35,3 +50,15 @@ pin MCU.D5  PIN  output
   note "What Q1 amplifies goes straight into the base of Q2. The two multiply: 100 × 100, about ten thousand times. The pin gives only about 0.4 mA for close to 1 A."
   note "The price is that about 0.9 V stay at C while it is on. At 1 A that is about 0.8 W of heat. Turning it on takes the voltage of two bases as well, about 1.5 V."
   note "A ULN2003 holds seven of these. Where hardly any voltage may be lost, use a MOSFET."
+  step "While D5 is Low, PIN and B are at 0 V. No current goes into the base of Q1, so Q1 and Q2 are both off. None flows in LOAD1, and C is at {V(C)}, the same as the supply."
+  step "D5 goes High, and a current flows from the pin through R1, the base of Q1 and the base of Q2 to GND. Two paths from base to emitter are in series, so B is at {V(B)}. R1 takes the rest of the voltage, which sets the current to {I(R1)}."
+  step "Q1 makes more of this current and carries {I(Q1)} from C to M. A little leaks away through R2 ({I(R2)}), but nearly all goes into the base of Q2. Q1 gives a current that is too much to ask of the pin."
+  step "Q2 makes more again of what goes into its base, and carries {I(Q2)} from C to GND. {I(LOAD1)} flow from the supply through LOAD1, and it works. The pin still gives only {I(R1)}."
+  step "Even while it is on, C goes no lower than {V(C)}. For Q1 to send a current to the base of Q2, C has to be a little higher than M, which is at {V(M)}. The voltage left times the current is heat: {P(Q2)} in Q2."
+  step "With 47 kΩ for R1 the pin gives only {I(R1)}. Even multiplied twice this is not enough: LOAD1 gets {I(LOAD1)}, and as much as {V(C)} stay at C. The heat in Q2 grows to {P(Q2)}. Half on is the dangerous state."
+  step "D5 is Low again: Q1 stops, no current comes to the base of Q2 either, and the load stops. R2 lets what is left in the base of Q2, and any leakage, run off to GND, so that Q2 is surely off."
+  calc "The current of the pin. What is left of the supply after about 1.55 V, for two bases to emitters, stands across R1 and the 50 Ω or so inside the pin."
+  calc "The current in the load when it is fully on. About 0.9 V stay at C, and a load of 1 A at 12 V is like a resistor of 12 Ω."
+  calc "Roughly the most it could carry. If this is well above the current of the load, it is fully on."
+  calc "The least the pin would have to give to drive the base of Q2 without Q1. To be sure it is on takes several times that, which is too much for many pins."
+  calc "The heat in Q2. It is a lot for a small part, so think of how it gets rid of it."

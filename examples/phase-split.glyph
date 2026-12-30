@@ -23,6 +23,21 @@ R6   OUTP GND  100k
   note "E は B と同じ向きに動きます。電流が増えると C は下がるので、C は逆に動きます。2 つを合わせると、同じ信号の 2 倍の揺れになります。"
   note "2 本の線の差で送る時や、2 つのトランジスターを交互に働かせる時に使います。R3 を変えると、逆の側の大きさだけが変わります。"
 
+@learn
+  need divider thevenin bjt bias ac-coupling gain differential
+  step 0 "信号がない時から見ます。9 V を R1 と R2 が分けて、B は {V(B)} です。Q1 のベースとエミッターの間が {V(B,E)} を取り、E は {V(E)} になります。"
+  step 0 "E の電圧が R4 にかかり、{I(R4)} が流れます。同じ電流が R3 も通るので、R3 が取る電圧も {V(VCC,C)} です。C は 9 V からそれを引いた {V(C)} で、E とは上下に対称な所にいます。"
+  step 1.25m "IN が {V(IN)} 上がると、C1 を通して B も同じだけ上がり、{V(B)} になります。E は B の約 0.7 V 下をついていくので、{V(E)@0} から {V(E)} へ、ほとんど同じだけ上がります。"
+  step 1.25m "E が上がると R4 の電流が {I(R4)} に増えます。この電流は R3 からも来るので、R3 が取る電圧も同じだけ増え、C は {V(C)@0} から {V(C)} へ下がります。E と C は、同じ幅で逆に動きます。"
+  step 1.25m "C2 と C3 が、止まっている分の電圧を受け持ち、揺れだけを渡します。OUTP は {V(OUTP)}、OUTN は {V(OUTN)} で、2 つの差は {V(OUTP,OUTN)} です。元の信号の約 2 倍になります。"
+  step 1.75m "IN が下がると Q1 の電流は {I(Q1)} に減り、E が下がって C が上がります。OUTP は {V(OUTP)}、OUTN は {V(OUTN)} です。2 つはいつも逆の向きにいます。"
+  step 1.25m R3=2.2k "R3 だけを 2.2 kΩ にすると、電流の揺れは同じなので、C の揺れだけが大きくなります。OUTN は {V(OUTN)}、OUTP は {V(OUTP)} です。同じ大きさにするには、R3 と R4 をそろえます。"
+  calc Vb = VCC * R2 / (R1 + R2) V "ベースに電流が流れないとした時の、B の電圧です。"
+  calc I = (Vb - 0.65V) / (R4 + par(R1, R2) / (Q1 + 1)) A "Q1 の電流です。ベースの電流が R1 と R2 の組で失う電圧も数えます。エミッターから見ると、その抵抗は hFE + 1 分の 1 に見えます。"
+  calc VCC - I * R3 V "休んでいる時の C の電圧です。E より十分に高く、電源にも届かない所にあるので、上下に動けます。"
+  calc R4 / (R4 + 26mV / I) "OUTP への倍率です。Q1 自身の抵抗（26 mV ÷ I）の分だけ、1 より小さくなります。"
+  calc R3 / (R4 + 26mV / I) "OUTN への倍率です。上下は逆になります。R3 と R4 が同じなら、OUTP と同じ大きさです。"
+
 @style
   lang ja
 
@@ -31,3 +46,15 @@ R6   OUTP GND  100k
   note "The same current of Q1 goes through R3 and R4 (that of the base is small). With equal resistors the swing of the voltage is equal too."
   note "E goes the way B does. C goes down as the current grows, so it goes the other way. Taken together, the two swing twice as far as one."
   note "This is for sending a signal as the difference of two lines, or for two transistors that work in turn. R3 changes only the size of the one that is upside down."
+  step "First, with no signal. R1 and R2 divide the 9 V, and B is at {V(B)}. From base to emitter Q1 takes {V(B,E)}, which leaves {V(E)} at E."
+  step "The voltage of E stands across R4, and {I(R4)} flow. The same current goes through R3, which takes {V(VCC,C)} as well. That leaves {V(C)} of the 9 V at C. C is as far below the supply as E is above GND."
+  step "IN goes up by {V(IN)}. Through C1 B goes up as much, to {V(B)}. E stays about 0.7 V under B, so it goes up by almost the same, from {V(E)@0} to {V(E)}."
+  step "With E higher, the current in R4 grows to {I(R4)}. This current comes through R3 too, which takes that much more, and C goes down from {V(C)@0} to {V(C)}. E and C move equally far, in opposite ways."
+  step "C2 and C3 take on the part of the voltage that stays the same and pass on what swings. OUTP is at {V(OUTP)} and OUTN at {V(OUTN)}: the difference is {V(OUTP,OUTN)}, about twice the signal."
+  step "When IN goes down, the current of Q1 falls to {I(Q1)}, E goes down and C up. OUTP is at {V(OUTP)} and OUTN at {V(OUTN)}. The two are always on opposite sides."
+  step "With R3 alone at 2.2 kΩ the current swings as before, so only the swing at C gets larger. OUTN is at {V(OUTN)}, OUTP at {V(OUTP)}. For swings of the same size, R3 and R4 have to be equal."
+  calc "The voltage of B if no current went into the base."
+  calc "The current of Q1, with what the current of the base loses in R1 and R2 counted in. Seen from the emitter their resistance looks hFE + 1 times smaller."
+  calc "The voltage of C at rest. It is well above E and below the supply, so it can move both ways."
+  calc "How many times the signal comes out at OUTP: under 1, by the resistance of Q1 itself (26 mV ÷ I)."
+  calc "How many times it comes out at OUTN, upside down. With R3 and R4 equal it is as large as at OUTP."

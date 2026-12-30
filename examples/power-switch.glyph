@@ -23,6 +23,18 @@ pin MCU.EN  GATE  open-drain "オンの指示"
   measure current LOAD1
   note "上側のスイッチには P チャネルの MOSFET を使います。ゲートを GND へ引くとオンになり、手を離すと R1 がゲートを電源の電圧へ戻してオフになります。"
 
+@learn
+  need pmos low-high-side open-drain pull-up capacitor
+  step 100u "EN は GATE から手を離しています。R1 が GATE を VDD につないでいるので、GATE は {V(GATE)} です。M1 のゲートとソースが同じ電圧なのでオフで、VSENS は {V(VSENS)} です。"
+  step 201u "EN が GATE を {V(GATE)} に引くと、M1 のゲートはソースより {V(VDD,GATE)} 低くなります。しきい値の 1 V を十分に超えるので M1 がオンになり、C1 をすぐに充電して、VSENS は {V(VSENS)} に上がります。"
+  step 400u "オンの間、電流は VDD から M1、LOAD1 を通って GND へ流れ、{I(LOAD1)} です。GATE を引いている EN には、R1 を通る {I(R1)} しか流れません。小さな信号で、大きな電流を入り切りしています。"
+  step 610u "EN が手を離すと、R1 が GATE を {V(GATE)} に戻し、M1 はすぐオフになります。でも VSENS はまだ {V(VSENS)} です。C1 に残った電気が、LOAD1 へ流れているからです。"
+  step 900u "C1 が空になり、VSENS は {V(VSENS)} です。センサーにも R1 にも、もう電流は流れません。GATE は {V(GATE)} に保たれているので、マイコンが眠っていても、オフのままです。"
+  calc 10mA * M1.ohms V "オンの間に M1 で下がる電圧です。センサーに届く電圧は、ほとんど減りません。"
+  calc VDD / R1 A "オンの間に R1 を流れる電流です。センサーの電流より、ずっと小さくします。"
+  calc RL = VDD / 10mA Ω "センサーを抵抗とみなした値です。"
+  calc 5 * RL * C1 s "オフにしてから VSENS がほぼ 0 V になるまでの時間です。すぐに入れ直してセンサーを初めからやり直させたい時は、これより長く待ちます。"
+
 @style
   lang ja
 
@@ -34,3 +46,12 @@ pin MCU.EN  GATE  open-drain "オンの指示"
   LOAD1 "sensor"
   MCU.EN "switch-on signal"
   note "A switch on the side of the supply is a P-channel MOSFET. Pulling its gate to GND turns it on; let go, R1 brings the gate back to the voltage of the supply and turns it off."
+  step "EN has let go of GATE. R1 joins GATE to VDD, so GATE is at {V(GATE)}. The gate and the source of M1 are at the same voltage, so it is off, and VSENS is at {V(VSENS)}."
+  step "EN pulls GATE to {V(GATE)}, which puts the gate of M1 {V(VDD,GATE)} below its source. That is well past the threshold of 1 V, so M1 turns on, charges C1 at once, and VSENS goes up to {V(VSENS)}."
+  step "While it is on, {I(LOAD1)} flow from VDD through M1 and LOAD1 to GND. EN, which pulls GATE, carries only the {I(R1)} that come through R1. A small signal switches a large current."
+  step "EN lets go, R1 brings GATE back to {V(GATE)}, and M1 is off at once. Yet VSENS is still at {V(VSENS)}, because what is left in C1 flows into LOAD1."
+  step "C1 is empty and VSENS is at {V(VSENS)}. No current flows any more, neither in the sensor nor in R1. GATE is held at {V(GATE)}, so it stays off even while the MCU sleeps."
+  calc "The voltage lost in M1 while it is on. The sensor gets almost all there is."
+  calc "The current through R1 while it is on. Keep it far below that of the sensor."
+  calc "The sensor seen as a resistor."
+  calc "How long VSENS takes to come down to almost 0 V. To start the sensor afresh by turning it off and on, wait longer than this."

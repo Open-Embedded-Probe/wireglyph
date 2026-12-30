@@ -19,6 +19,19 @@ LOAD1 VDD GND 1mA 3V "時計とメモリー"
   note "C1 は 0.1 F もあります。100 秒たっても、VDD は 3.3 V までしか下がりません。もつ時間は、おおよそ C1 × 下がってよい電圧 ÷ 電流です。1.5 V 下がってよければ、1 mA で約 150 秒です。"
   note "空の C1 は短絡と同じなので、R1 で充電の電流を抑えています。電池と違って充電の回数をほとんど気にしなくてよい代わりに、ためられる量はずっと少なく、使わなくても少しずつ減ります。"
 
+@learn
+  need capacitor charge diode schottky rc-time stored
+  step 50 "電源がつながったまま、C1 の充電が終わった所から見ています。電流は D1 を通って LOAD1 へ流れます。CAP は {V(CAP)} で VDD と同じなので、R1 に電流は流れていません。"
+  step 100.5 "SW1 が開いて、電源が切れました。VDD が下がると CAP の方が高くなるので、電流が C1 から R1 を通って LOAD1 へ流れます。{I(LOAD1)} が流れ続け、時計は止まりません。D1 があるので、USB の側へは流れません。"
+  step 100.5 "R1 にもこの電流が流れるので、VDD は CAP より {V(CAP,VDD)} 低い {V(VDD)} です。電流が小さいので、R1 が 100 Ω あっても、下がり方はわずかです。"
+  step 150 "切れてから 50 秒後です。C1 は電気を出した分だけ電圧が下がり、VDD は {V(VDD)} です。電池と違って、使うにつれて電圧がずっと下がり続けます。"
+  step 199 "約 100 秒たって、VDD は {V(VDD)} です。時計とメモリーが動ける最低の電圧まで下がった所が、もつ時間の終わりです。"
+  step 199 C1=1 "C1 を 1 F にすると、同じ時間がたっても VDD は {V(VDD)} あります。もつ時間は容量に比例します。"
+  calc (5V - 0.3V) / R1 A "空の C1 に電源をつないだ瞬間の電流です。D1 の約 0.3 V を引いた残りが R1 にかかります。USB から取ってよい電流より、小さくします。"
+  calc 5 * R1 * C1 s "空の C1 が、ほぼいっぱいになるまでの時間です。その間も、VDD は D1 から直接もらうので、すぐに使い始められます。"
+  calc C1 * (4.7V - 3V) / 1.3mA s "VDD が 4.7 V から 3 V に下がるまで、もつ時間の目安です。LOAD1 の電流は電圧と一緒に減るので、平均の約 1.3 mA で計算しました。"
+  calc C1 * 4.7V^2 / 2 J "C1 にたまるエネルギーです。単 3 の乾電池 1 本は約 1 万 J なので、ずっと小さいことが分かります。"
+
 @style
   lang ja
 
@@ -28,3 +41,13 @@ LOAD1 VDD GND 1mA 3V "時計とメモリー"
   note "While there is power C1 is charged through R1. When it goes, C1 keeps VDD up through R1. D1 keeps that charge from going back into the supply."
   note "C1 has as much as 0.1 F. After 100 seconds VDD has come down only to 3.3 V. How long it lasts is about C1 × the voltage it may lose / the current: with 1.5 V and 1 mA, some 150 seconds."
   note "An empty C1 is like a short, so R1 holds the current back. Unlike a battery it can be charged nearly any number of times. But it holds far less, and loses some of it even when not used."
+  step "The supply is there, and C1 has already been charged. The current flows through D1 to LOAD1. CAP, at {V(CAP)}, is as high as VDD, so none flows through R1."
+  step "SW1 opens and the supply is gone. As VDD falls, CAP becomes the higher one, and a current flows from C1 through R1 to LOAD1. It goes on at {I(LOAD1)}, and the clock does not stop. D1 lets nothing flow towards the USB side."
+  step "This current goes through R1 too, so VDD is {V(CAP,VDD)} below CAP, at {V(VDD)}. The current is small, so even with 100 Ω for R1 little is lost."
+  step "50 seconds later. What C1 has given has lowered its voltage, and VDD is at {V(VDD)}. Unlike that of a battery, the voltage goes down all the time it is used."
+  step "After about 100 seconds VDD is at {V(VDD)}. The time is up when it reaches the lowest voltage at which the clock and the memory still work."
+  step "With 1 F for C1, VDD is still at {V(VDD)} after the same time. How long it lasts is in proportion to the capacitance."
+  calc "The current at the moment the supply is joined to an empty C1. What is left after the 0.3 V or so of D1 stands across R1. Keep it below what the USB port may give."
+  calc "How long an empty C1 takes to be almost full. Meanwhile VDD gets its current straight from D1, so everything can be used at once."
+  calc "Roughly how long it lasts until VDD is down from 4.7 V to 3 V. The current of LOAD1 falls with the voltage, so its average of about 1.3 mA is used."
+  calc "The energy stored in C1. One alkaline AA cell holds about 10 000 J, so this is far less."

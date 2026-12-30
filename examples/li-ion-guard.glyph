@@ -33,6 +33,21 @@ pin U1.OC   OC   output
   note "BAT1 を 2.4 V より下げると、使いすぎとして、40 ms で OD が Low になります。4.3 V より上げると、充電しすぎとして、80 ms で OC が Low になります。その時も放電はでき、4.3 V を下回れば元に戻ります。"
   note "MOSFET を 2 つ向かい合わせにするのは、中のダイオードのためです。1 つだけでは、切っても片方の向きに流れてしまいます。"
 
+@learn
+  need li-ion mosfet body-diode ohm shunt max-rating
+  step 5m "まだ何もつながっていません。電池は 3.7 V で、U1 は安全と見て、OD と OC を {V(OD)} にしています。M1 と M2 のゲートが High なので、2 つともオンです。いつでも電流を流せます。"
+  step 20m "SW1 で R3 をつなぎました。電流は、電池のプラスから R3、M2、M1 を通って、電池のマイナス（GND）へ戻ります。大きさは {I(BAT1)} です。M1 と M2 の抵抗で PM は少しだけ上がり、CS は {V(CS)} です。"
+  step 35m "R4 もつながって、電流が {I(BAT1)} に増えました。同じ抵抗でも、電流が増えた分だけ電圧が大きくなり、CS は {V(CS)} です。0.15 V を超えたので、U1 は「流しすぎ」と見て時間を計り始めます。"
+  step 45m "10 ms 続いたので、U1 は OD を {V(OD)} にして M1 を切りました。電池の電流は {I(BAT1)} です。負荷はまだつながったままなので、PM は {V(PM)} まで引き上げられ、U1 は CS の電圧から、それを知ることができます。"
+  step 90m "SW1 も SW2 も切って、負荷を外しました。PM を引き上げるものがなくなり、CS は {V(CS)} に下がります。U1 は安全になったと見て、OD を {V(OD)} に戻し、M1 がまたオンになります。"
+  step 90m BAT1=2.2V "電池が 2.2 V まで減った時は、電流が多くなくても OD が {V(OD)} になります。これ以上使うと電池が傷むからです。充電すれば電圧が上がって、また使えるようになります。"
+  step 140m BAT1=4.4V "充電しすぎの 4.4 V が 80 ms 続くと、OC が Low になって M2 が切れます。M2 の中のダイオードは充電の向きを止めますが、電池から出ていく電流は通します。そのため R3 には {I(R3)} が流れ、M2 の両端はダイオードの分の {V(PM,MID)} です。使えば電圧が下がり、元に戻ります。"
+  calc R = M1.ohms + M2.ohms Ω "電流の通り道にある、MOSFET 2 つ分の抵抗です。電流を測る抵抗としても使っています。"
+  calc 0.15V / R A "切れる電流の目安です。オンの抵抗はゲートの電圧で変わります。図では 50 mΩ より少し小さいので、実際に切れるのは、もう少し大きな電流です。"
+  calc V(CS)@35m / I(BAT1)@35m Ω "図の計算での、2 つ分の抵抗です。CS の電圧を電流で割って求めます。"
+  calc (BAT1 / 10Ω)^2 * R W "ふつうの負荷 R3 の時に、MOSFET 2 つで熱になる電力の目安です。ごくわずかなので、入れたままでも電池はほとんど減りません。"
+  calc R1 * C1 s "R1 と C1 の時定数です。電池の電圧の細かな揺れをならして、U1 が誤って切るのを防ぎます。"
+
 @style
   lang ja
 
@@ -50,3 +65,15 @@ pin U1.OC   OC   output
   note "It cuts off at 0.15 V ÷ the resistance of both MOSFETs. With ones of less resistance more may flow."
   note "With BAT1 under 2.4 V, it is used up too far, and OD goes Low after 40 ms. Over 4.3 V it is charged too far, and OC goes Low after 80 ms. Something can still be taken out then, and once that brings it under 4.3 V it is all back."
   note "There are two MOSFETs, facing each other, because of the diodes inside them. A single one that is off would still let the current through one way."
+  step "Nothing is connected yet. The battery is at 3.7 V, so U1 finds all well and holds OD and OC at {V(OD)}. With High at their gates, M1 and M2 are both on, and a current can flow at any time."
+  step "SW1 connects R3. The current flows from plus of the battery through R3, M2 and M1 back to its minus, GND. It is {I(BAT1)}. The resistance of M1 and M2 lifts PM a little, and CS is at {V(CS)}."
+  step "R4 is connected too, and the current has grown to {I(BAT1)}. Across the same resistance more current makes more voltage, so CS is at {V(CS)}. That is over 0.15 V: U1 finds that too much is flowing and begins to count the time."
+  step "After 10 ms of that U1 has taken OD to {V(OD)}, and M1 is off. The current of the battery is {I(BAT1)}. The loads are still there and pull PM up to {V(PM)}, and U1 can tell that from the voltage of CS."
+  step "SW1 and SW2 are open and the loads are gone. With nothing to pull PM up, CS falls to {V(CS)}. U1 finds it safe again, takes OD back to {V(OD)}, and M1 is on once more."
+  step "With the battery down at 2.2 V, OD is at {V(OD)} even though the current is not large. Using it any further would harm it. Once charging has brought its voltage up, it can be used again."
+  step "After 80 ms at 4.4 V, which is charged too far, OC goes Low and M2 turns off. The diode inside M2 stops what would charge the battery but lets through what flows out. So {I(R3)} flow in R3, and across M2 there are the {V(PM,MID)} of its diode. Using it brings the voltage down, and all is back."
+  calc "The resistance of both MOSFETs, which are in the way of the current. They also serve to measure it."
+  calc "About the current at which it cuts off. The on-resistance goes by the voltage of the gate. Here it is a little under 50 mΩ, so it takes slightly more current than this."
+  calc "The resistance of both in the circuit here: the voltage of CS divided by the current."
+  calc "About the heat in both MOSFETs with R3, a usual load. It is so little that they hardly shorten the life of the battery."
+  calc "The time constant of R1 and C1. They smooth out small swings of the battery, so that U1 does not cut off by mistake."

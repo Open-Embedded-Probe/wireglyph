@@ -32,6 +32,21 @@ pin MCU.ADC  ADC  analog 12bit
   note "切り替えてすぐに読むと、前の電圧が混ざります。C1 が、つないだ先の抵抗と 74HC4051 の約 80 Ω を通って、新しい電圧になるまで待ちます。C1 を大きくすると、待つ時間が延びます。"
   note "中はただのスイッチなので、電流はどちら向きにも流れます。1 本の PWM を 8 つの先へ順に送るような使い方もできます。通せる電圧は、GND から IC の電源までです。"
 
+@learn
+  need divider thermistor adc binary capacitor rc-time
+  need "アナログスイッチ" "MOSFET で作った、電圧をそのまま通すスイッチです。オンの間は小さな抵抗（74HC4051 では 80 Ω ほど）になり、電流はどちら向きにも流れます。オフの間はほとんど流れません。74HC4051 には 8 つ入っていて、いつも 1 つだけがオンになります。"
+  step 50u "A、B、C がすべて Low なので、番号は 0 です。U1 は X0 と X をつなぎ、ADC には IN0 の電圧が出ます。IN0 は R1 と NTC1 の分圧で、25 ℃ ではどちらも 10 kΩ なので、{V(ADC)} です。"
+  step 50u NTC1=40C "温度が 40 ℃ に上がると、NTC1 の抵抗が下がります。GND 側の受け持つ割合が減るので、ADC は {V(ADC)} に下がります。プログラムは、この電圧から抵抗を求め、温度に直します。"
+  step 101u "S0 が A を High にすると、番号が 1 になり、X1 が選ばれます。C1 には前の {V(ADC)@99u} がたまっていたので、VR1 から X1 と X を通って電流 {I(U1.X)} が流れ込みます。1 µs 後の ADC は、まだ {V(ADC)} です。"
+  step 105u "C1 がたまるにつれて ADC が IN1 に近づき、流れ込む電流は {I(U1.X)} に減りました。ADC は {V(ADC)} です。ここで読むと、本当の値より低い数になります。"
+  step 150u "C1 がたまりきると、U1 を通る電流はなくなります。U1 の抵抗で減る電圧もなくなり、ADC は IN1 と同じ {V(ADC)} です。ここで AD 変換をします。"
+  step 110u C1=10n "C1 を 10 倍の 10 nF にすると、変わる速さも 10 分の 1 になります。切り替えて 10 µs の時点で、ADC はまだ {V(ADC)} です。待つ時間も 10 倍に延ばす必要があります。"
+  calc VDD * NTC1 / (R1 + NTC1) V "番号 0 で読む電圧です。今の温度での NTC1 の抵抗を使います。"
+  calc VDD * VR1 V "番号 1 で読む電圧です。"
+  calc Rs = VR1.ohms * VR1 * (1 - VR1) + 80Ω Ω "番号 1 の時に C1 から見た抵抗です。つまみの上側と下側を並列にした値に、74HC4051 の 80 Ω を足します。"
+  calc τ = Rs * C1 s "ADC が変わる速さを決める時定数です。"
+  calc τ * ln(2^12) s "前の電圧の影響が、12 ビットの 1 目盛りほどまで小さくなる時間です。切り替えてから、これだけは待って読みます。"
+
 @style
   lang ja
 
@@ -42,3 +57,15 @@ pin MCU.ADC  ADC  analog 12bit
   note "At first A is Low, and the temperature sensor at X0 is read. At 100 µs A goes High, which moves on to X1 and the voltage of the knob. Tie those of X2 to X7 that are not in use to GND."
   note "Read right after changing over, and some of the old voltage is still in it. Wait until C1 has come to the new one, through the resistance of what is chosen and some 80 Ω of the 74HC4051. The larger C1, the longer the wait."
   note "Inside there are nothing but switches, so a current can go either way. One PWM could go out to eight places in turn as well. The voltages it passes go from GND to the supply of the IC."
+  need "Analog switch" "A switch made of MOSFETs that passes a voltage on as it is. While on, it is a small resistance (some 80 Ω in a 74HC4051) and a current can go either way; while off, hardly any flows. A 74HC4051 has eight of them, and one at a time is on."
+  step "A, B and C are all Low, which is number 0. U1 joins X0 to X, and ADC gets the voltage of IN0. That is the divider of R1 and NTC1; at 25 °C both have 10 kΩ, so it is {V(ADC)}."
+  step "At 40 °C the resistance of NTC1 is lower. The side of GND takes a smaller share, and ADC goes down to {V(ADC)}. The program works out the resistance from this voltage, and from that the temperature."
+  step "S0 makes A High: number 1, which chooses X1. C1 still held the {V(ADC)@99u} from before, so a current of {I(U1.X)} flows into it from VR1 through X1 and X. After 1 µs ADC is only at {V(ADC)}."
+  step "As C1 fills, ADC gets close to IN1 and the current into it is down to {I(U1.X)}. ADC is at {V(ADC)}. Read here, the number would be too low."
+  step "C1 is full and no more current goes through U1, so its resistance costs no voltage either. ADC is as high as IN1, {V(ADC)}. This is the time to convert."
+  step "With C1 ten times larger, 10 nF, all goes ten times slower. At 10 µs after switching over, ADC is still at {V(ADC)}. The wait has to be ten times longer too."
+  calc "The voltage read with number 0, with the resistance NTC1 has at the present temperature."
+  calc "The voltage read with number 1."
+  calc "The resistance C1 sees with number 1: the upper and lower part of the knob in parallel, plus the 80 Ω of the 74HC4051."
+  calc "The time constant, which sets how fast ADC changes."
+  calc "The time until what is left of the old voltage is about one step of a 12-bit converter. Wait at least this long after switching over."

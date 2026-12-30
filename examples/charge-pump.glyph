@@ -26,6 +26,19 @@ pin MCU.D9  CLK  output
   note "これをくり返すと、OUT は 5 V の 2 倍からダイオード 2 つ分を引いた、約 8.6 V に落ち着きます。"
   note "取り出せる電流はわずかです。R1 を 1 kΩ、100 Ω と小さくすると、OUT は大きく下がります。C1 を小さくしても、1 回に運べる量が減るので下がります。"
 
+@learn
+  need output-pin capacitor diode charge pwm
+  step 40u "CLK はまだ {V(CLK)} です。電流は VCC から D1、D2 を通り、OUT は {V(OUT)} まで来ています。ダイオード 2 本分だけ、5 V より低い所です。C1 の両端は、X の側が高い {V(X,CLK)} です。"
+  step 60u "D9 が High になると、C1 の左側が持ち上がり、右の X も押し上げられて {V(X)} になります。D1 は止まり、D2 を {I(D2)} が流れて C2 にたまります。CLK がまだ {V(CLK)} なのは、端子の中の抵抗のためです。実物では、端子と C1 の間に抵抗を入れて、始めのこの大きな電流を抑えます。"
+  step 110u "D9 が Low に戻ると、X は {V(X)} に下がります。C1 は電気を C2 に渡して減っているので、VCC から D1 を通って {I(D1)} が流れ込み、またたまります。OUT の方が高いので D2 は止まり、C2 から逆流しません。"
+  step 2.78m "何度も繰り返して落ち着いた後です。X は {V(X)} まで上がり、OUT は {V(OUT)} です。D2 を流れるのは、R1 が使った分を補う {I(D2)} だけになりました。"
+  step 2.83m "Low の間は、C2 だけが R1 に {I(R1)} を渡し、OUT は {V(OUT)} にわずかに下がります。その間に C1 は {V(X,CLK)} までたまり直します。"
+  step 2.78m R1=1k "R1 を 1 kΩ にすると、使う電流が約 10 倍に増え、OUT は {V(OUT)} に下がります。C1 が 1 回に運ぶ電気が増えて、C1 の電圧が毎回大きく減るからです。"
+  calc Vo = VCC + MCU - 2 * 0.65V V "OUT の目安です。C1 にたまった電圧に、CLK の持ち上がる 5 V を足し、ダイオード 2 本分を引きます。"
+  calc Vo / R1 * MCU.D9.period C "1 周期に R1 が使う電気の量です。C1 は、これだけを毎回運びます。"
+  calc Rs = MCU.D9.period / C1 Ω "C1 が運ぶことで生じる、出力の抵抗です。C1 を大きくするか、速く切り替えると小さくなります。"
+  calc Vo * R1 / (R1 + Rs) V "Rs と R1 の分圧で見積もった OUT です。端子の抵抗の分があるので、実際はもう少し低くなります。"
+
 @style
   lang ja
 
@@ -37,3 +50,13 @@ pin MCU.D9  CLK  output
   note "Capacitors and diodes alone make over 8 V from 5 V. While D9 is Low, C1 fills to about 4 V through D1. When D9 goes High it lifts the left side of C1 by 5 V, and X on the right side comes close to 9 V. What is over goes on through D2 to C2."
   note "After many rounds, OUT settles at twice 5 V less two diodes, about 8.6 V."
   note "It gives little current. Make R1 1 kΩ and then 100 Ω, and OUT drops far. It also drops with a smaller C1, which carries less each time."
+  step "CLK is still at {V(CLK)}. The current comes from VCC through D1 and D2, and OUT has reached {V(OUT)}, two diodes below 5 V. There are {V(X,CLK)} across C1, with the side of X the higher one."
+  step "D9 goes High. The left of C1 is lifted and pushes X on its right up to {V(X)}. D1 stops, and {I(D2)} flow through D2 into C2. That CLK is only at {V(CLK)} yet is because of the resistance inside the pin. In a real circuit a resistor between the pin and C1 limits this large current at the start."
+  step "D9 is Low again, and X goes down to {V(X)}. C1 has given charge to C2 and is short of it, so {I(D1)} flow in from VCC through D1. OUT is higher than X, so D2 is off and nothing flows back out of C2."
+  step "Many rounds later all has settled. X goes up to {V(X)} and OUT is at {V(OUT)}. All that flows through D2 now is {I(D2)}, which makes good what R1 has used."
+  step "While it is Low, C2 alone gives R1 its {I(R1)}, and OUT falls a little, to {V(OUT)}. Meanwhile C1 fills up again to {V(X,CLK)}."
+  step "With 1 kΩ for R1 the current is about ten times as large, and OUT falls to {V(OUT)}. C1 has to carry more each time, so its voltage drops further in every round."
+  calc "Roughly OUT: the voltage stored in C1 and the 5 V by which CLK lifts it, less two diodes."
+  calc "The charge that R1 uses in a period. This is what C1 carries each time."
+  calc "The resistance that the output gets from C1 carrying charge. It is smaller with a larger C1 or faster switching."
+  calc "OUT as Rs and R1 divide it. In fact it is a little lower, because of the resistance of the pin."

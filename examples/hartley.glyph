@@ -26,6 +26,20 @@ J1   VDD G  S  -2V 5mA
   note "L2 を小さくすると、S へ戻る揺れが減り、波が育つのに時間がかかります。コイルを 2 つに分ける代わりに、コンデンサーを 2 つに分けたものがコルピッツ発振です。"
   note "R2 が電気を使う分より、J1 が足せる分が多い間だけ、波は育ちます。R2 を 1 kΩ まで下げると、発振しません。"
 
+@learn
+  need jfet inductor capacitor resonance oscillation ac-coupling
+  step 1u "動き始める前です。G は R1 で、S は L2 で、どちらも GND とつながって {V(G)} です。ゲートとソースに差がないので、J1 はいちばんよく流れ、{I(J1)} が VDD から J1、L2 を通って GND へ流れています。"
+  step 5.01u "わずかな揺れが、L1、L2 と C1 の間を行き来し始めました。T が {V(T)} に上がると、G も C2 を通して {V(G)} に上がりますが、S は途中の引き出し口なので {V(S)} しか上がりません。この差で J1 の電流が増え、それが S に足されて T をさらに押し上げるので、揺れが育ちます。"
+  step 57.9u "落ち着いた後の頂上です。T は {V(T)} で、エネルギーは C1 にたまっています。J1 は VDD から S へ {I(J1)} を足しています。G は S より {V(G,S)} 高いので、ゲートの中のダイオードに電流が流れ、C2 が充電されます。"
+  step 58.1u "C1 にたまった電気が、L1 と L2 を通って GND へ抜け、T は {V(T)} まで下がりました。今は電流 {I(L1)} の形で、エネルギーがコイルにあります。C2 には {V(T,G)} がたまっているので、G は {V(G)} と低くなります。J1 は、G が S より 2 V 以上低いとオフです。"
+  step 58.27u "コイルの電流は急には止まれないので、T は 0 V を通り越して {V(T)} まで下がります。ここが底です。この間も J1 はオフのままです。"
+  step 58.52u "今度は、GND から L2 と L1 を通って C1 へ電流が流れ、T が {V(T)} まで上がってきました。S から見た G の電圧が {V(G,S)} まで戻り、J1 がまたオンになって {I(J1)} を足し始めます。この後、頂上に戻って 1 周です。"
+  calc 1 / (2 * pi * sqrt((L1 + L2) * C1)) Hz "共振周波数です。L1 と L2 は直列なので、足し算になります。"
+  calc L2 / (L1 + L2) % "T の揺れのうち、S に出る割合です。1 本のコイルを巻き数で分けた時は、互いの磁気も加わるので、割合は変わります。"
+  calc Vtop = V(T)@57.91u V "図の計算で、落ち着いた後の T の頂上の電圧です。次の式で使います。"
+  calc Vtop^2 / 2 / R2 W "R2 が使う電力です。正弦波の電力は、頂点の電圧の 2 乗 ÷ 2 ÷ 抵抗です。この分を J1 が補い続けます。"
+  calc R1 * C2 s "C2 にたまった分が R1 から抜ける時定数です。1 周の時間より何倍も長いので、G の平均は低いまま保たれます。"
+
 @style
   lang ja
 
@@ -39,3 +53,14 @@ J1   VDD G  S  -2V 5mA
   note "As the wave grows a little current flows into the gate and charges C2, and the average of G goes below 0 V. J1 is then on only at the tops of the wave, which settles how large it gets. R1 slowly lets go of what is in C2."
   note "With L2 smaller, less of the swing gets to S and the wave takes longer to grow. The Colpitts oscillator divides the capacitor in two instead of the coil."
   note "The wave only grows while J1 can add more than R2 uses. With R2 down to 1 kΩ it does not swing at all."
+  step "Before it starts. R1 joins G to GND and L2 joins S to GND, so both are at {V(G)}. With no difference between gate and source J1 conducts its most: {I(J1)} flow from VDD through J1 and L2 to GND."
+  step "A tiny swing has begun to go to and fro between L1 and L2 and C1. When T goes up to {V(T)}, G goes up through C2 to {V(G)}, but S, a tap part of the way, only to {V(S)}. With this difference J1 carries more, which is added at S and pushes T up further, so the swing grows."
+  step "The top of a wave once it has settled. T is at {V(T)}, and the energy is in C1. J1 adds {I(J1)} from VDD at S. G is {V(G,S)} above S, so the diode inside the gate conducts and charges C2."
+  step "What was in C1 flows through L1 and L2 to GND, and T is down to {V(T)}. The energy is now in the coils, as a current of {I(L1)}. C2 holds {V(T,G)}, so G is as low as {V(G)}. J1 is off when G is 2 V or more below S."
+  step "The current of a coil cannot stop at once, so T goes past 0 V down to {V(T)}. This is the bottom. All this time J1 stays off."
+  step "Now a current flows from GND through L2 and L1 into C1, and T has come up to {V(T)}. Seen from S, G is back at {V(G,S)}, so J1 turns on again and begins to add {I(J1)}. Then it is back at the top, and that is one round."
+  calc "The resonant frequency. L1 and L2 are in series, so they add up."
+  calc "The share of the swing of T that comes out at S. For one coil divided by its turns the share is another, as the magnetism of the two parts adds to it."
+  calc "The voltage at the top of T in the picture once the wave has settled. The next sum uses it."
+  calc "The power R2 uses. For a sine wave it is the square of the voltage at the top, divided by 2 and by the resistance. J1 keeps making up for this."
+  calc "The time constant with which C2 empties through R1. It is several times as long as a round, so the average of G stays low."

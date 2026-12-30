@@ -20,6 +20,19 @@ LED1 A GND 2V 20mA
   note "ここでは 1 秒に約 1100 回くり返します。目には点滅が見えず、High の割合が明るさになります。つまみを端まで回すと、約 10 % から 90 % まで変わります。"
   note "マイコンがなくても、モーターの速さやヒーターの強さを変えられます。大きな電流を動かすなら、OUT の先に MOSFET を付けます。"
 
+@learn
+  need led diode capacitor rc-time timer555 pwm
+  step 2.1m "OUT が High の時、DIS はどこにもつながっていません。電流 {I(D1)} が、R1、D1、VR1 の X 側を順に通って C1 に流れ込み、CAP が上がります。D2 は逆向きなので電流は流れません。LED1 は {I(LED1)} で光っています。"
+  step 2.6m "CAP が電源の 2/3 に届くと、OUT は Low になり、DIS が GND につながります。今度は C1 から、VR1 の Y 側、D2、DIS と電流 {I(D2)} が流れ、CAP が下がります。D1 は逆向きになって流れません。LED1 は消えています。"
+  step 2.9m "CAP が 1/3 まで下がったので、OUT は High に戻り、また充電しています。これで 1 周です。D1 と D2 があるので、充電は VR1 の片側だけ、放電は反対側だけを通ります。つまみが真ん中なら、High と Low はほぼ同じ長さです。"
+  step 1.95m VR1=80% "VR1 を 80 % にすると、X 側の抵抗が小さく、Y 側が大きくなります。充電の電流は {I(D1)} に増えて、CAP は早く 2/3 に届きます。反対に放電は長くかかるので、High の割合が減って暗くなります。"
+  step 2.4m VR1=20% "VR1 を 20 % にすると逆に、充電の電流は {I(D1)} に減り、High の時間が長くなって明るくなります。X 側と Y 側を合わせた抵抗は、つまみを回しても 100 kΩ のままなので、1 周の時間はほとんど変わりません。"
+  calc on = (R1 + (1 - VR1) * VR1.ohms) * C1 * ln((VCC * 2 / 3 - 0.45V) / (VCC / 3 - 0.45V)) s "High の時間です。電流が数十 µA と小さいので、D1 の順電圧は 0.45 V としました。C1 の電圧の目標は、その分だけ電源より低くなります。"
+  calc off = VR1 * VR1.ohms * C1 * ln((VCC * 2 / 3 - 0.45V) / (VCC / 3 - 0.45V)) s "Low の時間です。D2 の順電圧があるので、C1 は 0 V ではなく 0.45 V を目標に下がります。"
+  calc on / (on + off) % "High の割合で、これが LED1 の明るさになります。"
+  calc 1 / (on + off) Hz "1 秒間に繰り返す回数です。約 100 Hz より多ければ、目には点滅が見えません。"
+  calc VCC / R1 A "OUT が Low の間、R1 から DIS へ流れるだけの電流です。R1 を小さくしすぎると、これがむだに増えます。"
+
 @style
   lang ja
 
@@ -28,3 +41,13 @@ LED1 A GND 2V 20mA
   note "C1 charges through D1 and one side of VR1, and empties through the other side and D2. As the knob turns, one gets longer by as much as the other gets shorter. So how often it repeats hardly changes, only the share of time that OUT is High."
   note "Here it repeats some 1100 times a second. The eye sees no flicker, only a brightness that goes with the share of High. From end to end the knob changes that from about 10 % to 90 %."
   note "It changes the speed of a motor or the power of a heater without an MCU. For larger currents add a MOSFET at OUT."
+  step "While OUT is High, DIS is joined to nothing. A current of {I(D1)} flows through R1, D1 and the X side of VR1 into C1, and CAP rises. D2 points the wrong way for it and carries nothing. LED1 is lit with {I(LED1)}."
+  step "At two thirds of the supply OUT went Low and DIS was joined to GND. Now {I(D2)} flow from C1 through the Y side of VR1 and D2 into DIS, and CAP falls. This time it is D1 that points the wrong way. LED1 is dark."
+  step "CAP came down to one third, so OUT is High again and C1 is charging. That is one round. Because of D1 and D2 it charges through one side of VR1 only and empties through the other only. With the knob in the middle, High and Low are about equally long."
+  step "With VR1 at 80 % the X side has less resistance and the Y side more. The charging current grows to {I(D1)} and CAP gets to two thirds sooner. Emptying takes longer instead, so the share of High shrinks and LED1 is dimmer."
+  step "With VR1 at 20 % it is the other way round: the charging current shrinks to {I(D1)}, High lasts longer and LED1 is brighter. The X side and the Y side always add up to 100 kΩ, wherever the knob is, so the time of a round hardly changes."
+  calc "How long it is High. At only some tens of µA the forward voltage of D1 is taken as 0.45 V. The goal for the voltage of C1 is lower than the supply by as much."
+  calc "How long it is Low. Because of the forward voltage of D2, C1 falls towards 0.45 V and not 0 V."
+  calc "The share of High, which is how bright LED1 looks."
+  calc "How often it repeats in a second. Above some 100 Hz the eye sees no flicker."
+  calc "The current that only runs from R1 into DIS while OUT is Low. With too small an R1 more of it is wasted."

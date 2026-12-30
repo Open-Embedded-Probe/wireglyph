@@ -13,6 +13,19 @@ LOAD1 OUT GND  100mA 5V
   note "使う電流は Q1 が受け持ちます。B から取るのはその 100 分の 1 なので、100 mA 使っても D1 の電流はほとんど変わりません。"
   note "入力と出力の差は、すべて Q1 の熱になります。9 V から 5 V を 100 mA で作ると約 0.4 W です。レギュレーター IC の中でも同じことが起きていて、IC には、流しすぎと熱を防ぐ仕組みが加わっています。"
 
+@learn
+  need zener bjt feedback power regulator
+  step "VIN から R1 を通って来た電流 {I(R1)} の大部分は D1 を流れ、B を {V(B)} に保ちます。この道に流れるのは小さな電流だけで、使う側の電流は通りません。"
+  step "Q1 は、ベースがエミッターより約 0.7 V 高い時に流れます。B と OUT の差は {V(B,OUT)} なので、OUT は B よりその分だけ低い {V(OUT)} です。このように出力がベースについて行くつなぎ方を、エミッターフォロワーと呼びます。"
+  step "LOAD1 の {I(LOAD1)} は、VIN から Q1 のコレクター、エミッターを通って来ます。そのうちベースから入るのは、約 100 分の 1 だけです。D1 が捨てる分を増やさずに、大きな電流を渡せます。"
+  step LOAD1=500m "使う側を、5 V で 500 mA 取るものに変えます。OUT が下がりかけると B との差が {V(B,OUT)} に広がり、Q1 がたくさん流します。電流は約 5 倍ですが、OUT は {V(OUT)} で、少し下がるだけです。"
+  step LOAD1=1 "1 A 取るものにすると、ベースに必要な電流が増え、R1 から来る分をほとんど使ってしまいます。D1 には {I(D1)} しか残らず、B が {V(B)} に下がります。OUT も {V(OUT)} まで下がり、ここが限界です。"
+  calc Vo = D1 - 0.7V V "出力の電圧です。ほしい電圧に 0.7 V を足した値の D1 を選びます。"
+  calc (VIN - D1) / R1 A "R1 を流れる電流です。D1 と Q1 のベースで分け合います。"
+  calc 100mA / Q1 A "Q1 のベースに必要な電流です。使う側の電流を hFE で割ります。上の電流よりずっと小さければ、D1 に十分残ります。"
+  calc (VIN - Vo) * 100mA W "Q1 が熱にする電力です。1 W の定格に対して、半分以下に収まっています。"
+  calc 1W / (VIN - Vo) A "熱の面から見た、使える電流の上限です。これより先に、Q1 が熱くなりすぎます。上の手順の 500 mA は、続けて流せる電流ではありません。"
+
 @style
   lang ja
 
@@ -21,3 +34,13 @@ LOAD1 OUT GND  100mA 5V
   note "D1 holds B at about 5.6 V, and OUT is that less about 0.7 V of Q1, about 4.9 V. When OUT goes down there is more between the base and the emitter of Q1, which lets more through and pulls it back."
   note "Q1 carries the current that is used. It takes a hundredth of it from B, so even at 100 mA the current of D1 hardly changes."
   note "All that the input is higher than the output becomes heat in Q1: about 0.4 W for 100 mA at 5 V from 9 V. The same happens inside a regulator IC, which also guards itself against too much current and heat."
+  step "Most of the {I(R1)} that come from VIN through R1 go through D1, which holds B at {V(B)}. Only this small current takes that way; what the load uses does not."
+  step "Q1 conducts when its base is about 0.7 V above its emitter. Between B and OUT there are {V(B,OUT)}, so OUT is that much below B, at {V(OUT)}. A transistor whose output follows its base like this is called an emitter follower."
+  step "The {I(LOAD1)} of LOAD1 come from VIN through the collector and emitter of Q1. Only about a hundredth of it enters at the base. So a large current can be given without D1 having to waste any more."
+  step "The load is now one that takes 500 mA at 5 V. As OUT begins to fall, the voltage between B and OUT widens to {V(B,OUT)}, and Q1 conducts much more. The current is about five times as large, yet OUT is only a little lower, at {V(OUT)}."
+  step "With a load of 1 A, the base needs almost all that comes through R1. Only {I(D1)} are left for D1, and B falls to {V(B)}. OUT goes down with it to {V(OUT)}: this is the limit."
+  calc "The voltage of the output. Choose a D1 that is 0.7 V above the voltage wanted."
+  calc "The current through R1, shared by D1 and the base of Q1."
+  calc "What the base of Q1 needs: the current of the load divided by hFE. While it is far below the current above, plenty is left for D1."
+  calc "The power Q1 turns into heat. It is less than half of its rating of 1 W."
+  calc "The largest current as far as heat is concerned. Beyond it Q1 gets too hot, so the 500 mA of the step above are not for long."

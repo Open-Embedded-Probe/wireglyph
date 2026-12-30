@@ -31,6 +31,20 @@ SPK1  SP  GND 8
   note "揺れは 1 + R3 ÷ R4 倍、ここでは 2.5 倍になります。OUT から R3 で戻しているので、Q1 と Q2 が入れ替わる時に足りない約 0.7 V ずつを、OP1 が補います。"
   note "R3 か V1 を大きくしすぎると、OUT の上下が平らになり、音がひずみます。OP1 の出力は電源までしか上がらず、OUT はそれより約 0.8 V 低い所で止まるためです。"
 
+@learn
+  need ac-coupling divider opamp virtual-short feedback bjt gain
+  step 0 "音がない時から見ます。R1 と R2 が電源を半分に分けて、P は {V(P)} です。OP1 は、FB が P と同じになるように B を動かすので、OUT も {V(OUT)} で休みます。C3 がこの電圧を止めるので、SP は {V(SP)} です。"
+  step 18.25m "SIG が真ん中から 0.6 V 上がって {V(SIG)} になりました。C1 が揺れだけを通すので、P も 0.6 V 上がって {V(P)} です。OP1 は、FB が追いつくまで B を上げます。"
+  step 18.25m "FB は、OUT と X を R3 と R4 で分けた所です。X は C2 が {V(X)} に止めています。FB を {V(FB)} にするには、OUT がもっと大きく動かなければならず、{V(OUT)} まで上がって落ち着きます。揺れが 2.5 倍になりました。"
+  step 18.25m "OUT を上げている電流は、VCC から Q1、C3、スピーカーを通って GND へ流れます（{I(SPK1)}）。B は、Q1 のベースとエミッターの間の分だけ高い {V(B)} です。OP1 が出すのは、ベースの電流の {I(OP1)} だけです。"
+  step 18.75m "SIG が下がると、B は {V(B)} まで下がり、PNP の Q2 がオンになります。C3 にたまっていた電気が、Q2 を通って GND へ出て、GND からスピーカーを通って戻ります。SP は {V(SP)}、電流は {I(SPK1)} で、向きが逆です。"
+  step 18.25m R3=22k "R3 を 22 kΩ にすると倍率は 3.2 倍で、OUT は 4.4 V ほどまで上がるはずです。ところが、B は電源より上がれず {V(B)} で止まり、OUT は {V(OUT)} です。FB は {V(FB)} で、P の {V(P)} に届いていません。"
+  calc gain = 1 + R3 / R4 "揺れの倍率です。C2 があるので、動かない電圧は 1 倍のままで、休む高さは変わりません。"
+  calc Vp = V1 * gain V "スピーカーの揺れの大きさです。"
+  calc I = Vp / SPK1 A "スピーカーの電流の頂点です。OP1 が直接出すには大きすぎます。"
+  calc I / (Q1 + 1) A "OP1 が出す電流です。hFE + 1 分の 1 で済みます。"
+  calc VCC / 2 + Vp + 0.8V V "B が上がらなければならない高さです。電源の 5 V を超えると、波の頭が平らになります。"
+
 @style
   lang ja
 
@@ -42,3 +56,14 @@ SPK1  SP  GND 8
   note "R1 and R2 put P at 2.5 V, the middle of the supply. C1 passes only what swings on SIG. So does C3 on the way to the speaker, which would otherwise carry a current from those 2.5 V all the time."
   note "What swings grows by 1 + R3 / R4, here 2.5 times. Since it is fed back from OUT through R3, OP1 makes up for the 0.7 V or so that are missing on either side when Q1 and Q2 take over from each other."
   note "With R3 or V1 too large the tops and bottoms of OUT get flat and the sound is distorted. The output of OP1 goes no further than the supply, and OUT stops about 0.8 V short of that."
+  step "First, with no sound. R1 and R2 halve the supply, and P is at {V(P)}. OP1 moves B so that FB is the same as P, so OUT rests at {V(OUT)} too. C3 stops this voltage, and SP is at {V(SP)}."
+  step "SIG has gone up by 0.6 V from its middle, to {V(SIG)}. C1 passes only the swing, so P goes up by 0.6 V too, to {V(P)}. OP1 raises B until FB has caught up."
+  step "FB is where R3 and R4 divide what is between OUT and X, and C2 holds X at {V(X)}. To bring FB to {V(FB)}, OUT has to move a good deal further, and settles at {V(OUT)}. The swing has become 2.5 times as large."
+  step "The current that raises OUT flows from VCC through Q1, C3 and the speaker to GND ({I(SPK1)}). B is at {V(B)}, higher by what Q1 takes from base to emitter. OP1 gives only the current of the base, {I(OP1)}."
+  step "When SIG goes down, B goes down to {V(B)}, and Q2, a PNP one, is on. What C3 holds goes out through Q2 to GND, and comes back from GND through the speaker. SP is at {V(SP)}, with {I(SPK1)} flowing the other way."
+  step "With 22 kΩ for R3 it amplifies 3.2 times, and OUT should get to about 4.4 V. But B can go no higher than the supply and stops at {V(B)}, with OUT at {V(OUT)}. FB is at {V(FB)} and does not reach P with its {V(P)}."
+  calc "How many times the swing is amplified. Because of C2, a voltage that stays the same is still taken once, so the height at rest does not change."
+  calc "How far the speaker swings."
+  calc "The peak of the current in the speaker. It is too much for OP1 to give by itself."
+  calc "The current OP1 gives: only one part in hFE + 1."
+  calc "How high B has to go. Over the 5 V of the supply, the top of the wave gets flat."

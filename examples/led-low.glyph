@@ -19,6 +19,19 @@ pin STM32.PC13  OUT  output
   note "Blue Pill などの基板に載っている LED は、このつなぎ方です。STM32F103 の PC13 は、電流を流し出して LED を光らせる使い方がデータシートで禁じられ、引き込む電流も 3 mA までです。だから Low で光らせます。"
   note "STM32 のふつうの端子は、High も Low も 25 mA までです。Low のほうに余裕がある MCU（RL78/G13 の推奨は High 10 mA、Low 20 mA）でも、このつなぎ方を選びます。ESP32 のように逆のものもあるので、データシートで確かめます。"
 
+@learn
+  need voltage current ohm led output-pin max-rating
+  step 5m "はじめ、PC13 は High で、端子の中のスイッチが電源の 3.3 V につながっています。OUT は {V(OUT)} で、R1 の左の VDD と同じ高さです。押す力の差がないので、電流は流れず、LED1 は消えています。"
+  step 15m "PC13 が Low になると、端子の中のスイッチが GND につながります。VDD と OUT の間に差ができ、電流が VDD から R1、LED1 を通って PC13 へ入り、端子の中を通って GND へ流れます。LED1 が光ります。"
+  step 15m "3.3 V は、道の途中の部品で分け合います。LED1 の両端が {V(VA,OUT)}、R1 の両端が {V(VDD,VA)} です。R1 にかかる電圧を 510 Ω で割った {I(R1)} が、道のどこでも同じだけ流れます。"
+  step 15m "OUT は Low でも、ぴったり 0 V ではなく {V(OUT)} です。端子の中のスイッチに約 50 Ω の抵抗があり、流れ込む電流でその分の電圧が生まれるからです。"
+  step 15m R1=330 "R1 を 330 Ω に下げると、同じ電圧でも流れやすくなり、電流は {I(R1)} に増えます。明るくはなりますが、PC13 が引き込める上限の 3 mA を超えてしまいます。"
+  step 25m "PC13 が High に戻ると、OUT も {V(OUT)} に上がって VDD との差がなくなり、LED1 は消えます。プログラムで 0 を書くと点灯、1 を書くと消灯になります。"
+  calc I = (VDD - LED1) / (R1 + 50Ω) A "流れる電流を求めます。電源の電圧から LED1 の Vf を引いた残りが、R1 と端子の中の 50 Ω にかかります。"
+  calc I(R1)@15m A "図の計算では、この値です。電流が 20 mA よりずっと少ないので、実際の Vf は 2 V より少し低く、手計算より多めに流れます。"
+  calc I * 50Ω V "Low の時に、端子に残る電圧です。端子の中の抵抗に、流れ込む電流をかけます。"
+  calc (VDD - LED1) / 3mA - 50Ω Ω "電流をちょうど 3 mA にする R1 です。Vf は低めになることもあるので、これより余裕を見て大きい 510 Ω を選んでいます。"
+
 @style
   lang ja
 
@@ -27,3 +40,13 @@ pin STM32.PC13  OUT  output
   note "Only while the pin is Low does a current flow, from the supply through R1 and the LED into the pin. While it is High both ends are at almost the same voltage and the LED stays dark. In the program, Low means lit."
   note "The LED on boards such as the Blue Pill is wired this way. The datasheet of the STM32F103 forbids PC13 to be used as a source of current to drive an LED, and lets it take in no more than 3 mA. So the LED is lit with Low."
   note "The ordinary pins of an STM32 stand 25 mA either way. Where an MCU has more to spare on the Low side (10 mA while High and 20 mA while Low are recommended for the RL78/G13), LEDs are wired this way too. In some, such as the ESP32, it is the other way round, so look in the datasheet."
+  step "At first PC13 is High: a switch inside the pin joins it to the 3.3 V supply. OUT is at {V(OUT)}, as high as VDD on the left of R1. With nothing to push it, no current flows and LED1 is dark."
+  step "PC13 goes Low: the switch inside now joins the pin to GND. There is a difference between VDD and OUT, and a current flows from VDD through R1 and LED1 into PC13, and through the pin to GND. LED1 lights up."
+  step "The parts along the way share the 3.3 V: {V(VA,OUT)} across LED1 and {V(VDD,VA)} across R1. The voltage across R1 divided by 510 Ω gives {I(R1)}, and that same current flows everywhere along the way."
+  step "Even while Low, OUT is not exactly at 0 V but at {V(OUT)}. The switch inside the pin has a resistance of about 50 Ω, and the current flowing in makes that voltage across it."
+  step "With R1 down at 330 Ω the same voltage pushes more through: the current rises to {I(R1)}. The LED is brighter, but this is over the 3 mA that PC13 may take in."
+  step "PC13 goes back to High. OUT rises to {V(OUT)}, the difference to VDD is gone and LED1 goes dark. In the program, writing 0 lights it and writing 1 puts it out."
+  calc "The current. The supply less the Vf of LED1 is what stands across R1 and the 50 Ω inside the pin."
+  calc "What the simulation gives. At far less than 20 mA the real Vf is a little under 2 V, so a little more flows than by hand."
+  calc "The voltage left on the pin while it is Low: the resistance inside the pin times the current flowing in."
+  calc "The R1 that would give exactly 3 mA. Since Vf may well be lower, a larger one was chosen to be on the safe side: 510 Ω."

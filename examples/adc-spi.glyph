@@ -31,6 +31,21 @@ pin AD1.VREF   VDD   power
   note "番号を受け取ると、その時の電圧を中に取り込みます。次に Low を 1 つ返してから、数を上の桁から 1 つずつ返します。VR1 が 40 % なら 1638 で、2 進数では 0110 0110 0110 です。VR1 を動かすと、MISO の波が変わります。"
   note "数は、電圧 ÷ VREF × 4096 です。VREF を 3.3 V につなぐと、3.3 V までを 0.8 mV ずつ読めます。電源が 2.7 V の時、クロックは 1 MHz までです。入力につなぐ抵抗が大きいと、取り込みが間に合わず、低めに読むことがあります。"
 
+@learn
+  need divider adc spi binary clock pull-up sampling
+  step 1u "MCU が CS を Low にしました。POT は VR1 の分圧で {V(POT)} です。この電圧は数えられるのを待っているだけで、MISO はまだ誰も使わず、R1 が {V(MISO)} に保っています。"
+  step 7.7u "0x06（0000 0110）の 6 桁目で、MOSI が初めて {V(MOSI)} になりました。AD1 は、CS が Low になってから最初の High を始まりの合図と決めています。前の 5 つの 0 は、返事の区切りをバイトに合わせるための余白です。"
+  step 8.7u "次の 1 は「入力を 1 本ずつ、GND との差で測る」という設定です。続く 3 桁が入力の番号で、0、0、0 なら CH0 です。番号が決まると、AD1 は POT の電圧を中の小さなコンデンサーに取り込みます。"
+  step 13.7u "AD1 が返事を始めます。最初の 1 つは必ず 0 で、AD1 が MISO を {V(MISO)} に引いています。MCU はこれより前の桁を捨てて、次の桁から 12 個を値として読みます。"
+  step 14.7u "一番上の桁です。重みは 2048 で、VREF の半分にあたります。POT は {V(POT)} と、半分の 1.65 V より低いので、この桁は 0、MISO は {V(MISO)} です。"
+  step 15.7u "2 番目の桁の重みは 1024 で、0.825 V にあたります。POT はこれより高いので 1、MISO は {V(MISO)} です。こうして上の桁から半分ずつ細かく比べた結果が、12 個の 0 と 1 で届きます。"
+  step 14.7u VR1=80% "VR1 を 80 % にすると、POT は {V(POT)} です。今度は 1.65 V より高いので、同じ時刻の一番上の桁が 1 になり、MISO は {V(MISO)} です。"
+  calc Vpot = VDD * VR1 V "POT の電圧です。VR1 は、つまみの位置で決まる分圧です。"
+  calc VDD / 4096 V "1 段の大きさです。VREF につないだ 3.3 V を、12 bit の 4096 段に分けます。"
+  calc floor(Vpot / VDD * 4096) "MCU に届く数です。端数は切り捨てます。"
+  calc 1024 + 512 + 64 + 32 + 4 + 2 "届いた 0110 0110 0110 を、1 の桁の重みの足し算で確かめます。つまみが 40 % の時の値です。"
+  calc 24 / 1MHz s "1 回読むのにかかる時間です。3 バイト、24 クロックを送ります。"
+
 @style
   lang ja
 
@@ -44,3 +59,15 @@ pin AD1.VREF   VDD   power
   note "With CS Low, the first High that is sent is the start (the 6th clock). After it comes a High, for inputs that are used one by one, and then the number of the input, 0, 0, 0: here that is CH0."
   note "Once it has the number it takes in the voltage there is at that time. Then it answers with one Low and after that with the number, the highest bit first. With VR1 at 40 % that is 1638, or 0110 0110 0110 in binary. Turn VR1 and the wave on MISO changes."
   note "The number is the voltage ÷ VREF × 4096. With VREF on 3.3 V it reads up to 3.3 V in steps of 0.8 mV. On a supply of 2.7 V the clock may go up to 1 MHz. With a large resistance before an input it has too little time to take the voltage in and may read low."
+  step "The MCU has taken CS Low. VR1 divides the supply and puts POT at {V(POT)}. That voltage is only waiting to be read. Nobody uses MISO yet, and R1 holds it at {V(MISO)}."
+  step "The sixth bit of 0x06 (0000 0110): MOSI is at {V(MOSI)} for the first time. The first High after CS goes Low is what AD1 takes as the start. The five 0s before it only fill up the byte, so that the answer fits into whole bytes."
+  step "The next 1 means that one input at a time is measured, against GND. The three bits after it are the number of the input, and 0, 0, 0 is CH0. With the number known, AD1 takes the voltage of POT into a small capacitor inside."
+  step "AD1 begins its answer. The first bit is always a 0, and AD1 pulls MISO to {V(MISO)}. The MCU throws away all up to here and takes the twelve bits that follow as the value."
+  step "The highest bit. It is worth 2048, or half of VREF. POT is at {V(POT)}, below that half of 1.65 V, so the bit is a 0 and MISO is at {V(MISO)}."
+  step "The second bit is worth 1024, or 0.825 V. POT is above that, so it is a 1, with MISO at {V(MISO)}. In this way AD1 compares in steps of half the size each time, from the top down, and the result arrives as twelve 0s and 1s."
+  step "With VR1 at 80 %, POT is at {V(POT)}. That is above 1.65 V, so at the same moment the highest bit is a 1, and MISO is at {V(MISO)}."
+  calc "The voltage of POT: VR1 is a divider set by its knob."
+  calc "The size of one step: the 3.3 V on VREF in 4096 parts, for 12 bits."
+  calc "The number the MCU gets. What is left over is cut off."
+  calc "The 0110 0110 0110 that arrived, checked by adding the weights of its 1s. This is for the knob at 40 %."
+  calc "How long one reading takes: three bytes, or 24 clocks."

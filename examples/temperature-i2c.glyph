@@ -25,6 +25,20 @@ pin U1.SCL   SCL  input
   note "下の 3 bit は温度ではなく、決めた範囲を出たことを知らせる印です。はじめは 10 ℃ より低いと一番下が 1 に、64 ℃ より高いとその上が 1 になります。細かく読む時は、下の 3 bit を捨てます。"
   note "A0 と A1 で番地を変えれば、同じ 2 本の線に 4 つまでつなげます。1 回測るのに 240 ms かかるので、それより速く読んでも同じ値が返ります。"
 
+@learn
+  need high-low pull-up open-drain clock i2c binary
+  step 2u "まだ誰も線を引いていません。R1 と R2 が 2 本の線を電源へつないでいるので、SDA も SCL も {V(SDA)} です。電流は流れていません。"
+  step 6u "MCU が、SCL が High のまま SDA だけを Low に引きます。これが「始めます」の合図です。R1 から MCU の端子を通って GND へ {I(R1)} が流れ、SDA は {V(SDA)} になります。"
+  step 18u "MCU は SCL を上げ下げして拍子を取ります。受ける側は、SCL が High の時の SDA を 1 桁として読みます。はじめの桁では MCU が SDA を離していて、{V(SDA)}、つまり 1 です。番地の 7 桁と、読む向きを表す 1 をこうして送ります。"
+  step 98u "9 回目の拍子では、MCU は SDA を離して待ちます。それなのに SDA が {V(SDA)} なのは、U1 が引いているからです。R1 の電流 {I(U1.SDA)} は、今度は U1 の端子へ流れ込みます。番地が合った、という返事です。"
+  step 148u "続きの桁は U1 が出します。拍子を取るのは MCU のままです。はじめの 0 が 4 つ続いた後、ここで U1 が線を離し、R1 が SDA を {V(SDA)} に上げて 1 になります。"
+  step 188u "1 バイトを受け取るたびに、今度は MCU が SDA を Low に引いて「受け取った、次をください」と返事をします。SDA は {V(SDA)} です。U1 は続けて 2 バイト目を送ります。"
+  step 300u "最後のバイトの後、MCU は Low の返事をせず、これで終わりだと伝えます。そして SCL が High の間に SDA を離します。これが終わりの合図で、2 本とも {V(SDA)} に戻ります。"
+  calc VDD / (R1 + 50Ω) A "線を Low に引いている間の電流です。50 Ω は、引いている端子の中の抵抗です。I2C の端子が吸い込めるのは普通 3 mA までなので、R1 をあまり小さくはできません。"
+  calc N = round(U1.sees * 16) * 8 "U1 が返す数です。温度を 1/16 ℃ の刻みで数え、下に印の 3 bit が付く分だけ 8 倍になっています（印が 0 で、0 ℃ 以上の時）。"
+  calc N / 128 °C "プログラムでは、2 バイトをつないだ数を 128 で割ると、温度に戻ります。"
+  calc 3 * 9 / 100kHz s "やり取りにかかる時間です。番地と 2 バイトの温度で 3 バイト、どれも返事を入れて 9 拍、1 拍は 100 kHz の 1 周期です。"
+
 @style
   lang ja
 
@@ -37,3 +51,14 @@ pin U1.SCL   SCL  input
   note "Divide that number by 128 to get the temperature: 0x0C80 is 3200, which makes 25 °C. Below zero it is the complement of two, so take it as a number of 16 bits with a sign."
   note "The lowest three bits are no part of the temperature. They tell that it has left the range that was set. At first the lowest is 1 below 10 °C, and the one above it is 1 over 64 °C. Drop all three where every bit counts."
   note "A0 and A1 choose the address, so up to four of them can share the same two lines. It takes 240 ms to measure once. Read it faster than that, and you get the same number again."
+  step "Nobody pulls either line yet. R1 and R2 tie them to the supply, so SDA and SCL are both at {V(SDA)} and no current flows."
+  step "The MCU pulls SDA Low while SCL stays High. That is the signal for a start. {I(R1)} flow through R1 into the pin of the MCU and on to GND, and SDA is at {V(SDA)}."
+  step "The MCU moves SCL up and down to give the beat. Whoever receives reads SDA as one bit while SCL is High. For the first bit the MCU has let go of SDA: it is at {V(SDA)}, a 1. In this way go the 7 bits of the address and a 1 that asks to read."
+  step "At the 9th beat the MCU lets go of SDA and waits. That SDA is at {V(SDA)} all the same is because U1 pulls it. The {I(U1.SDA)} of R1 now flow into the pin of U1. It says that the address is its own."
+  step "The bits that follow come from U1, while the MCU still gives the beat. After four 0s U1 lets go of the line here, and R1 takes SDA up to {V(SDA)}: a 1."
+  step "After each byte it gets, it is the MCU that pulls SDA Low, to say: received, send the next. SDA is at {V(SDA)}. U1 goes on with the second byte."
+  step "After the last byte the MCU gives no Low for an answer, which tells U1 that this was all. Then it lets go of SDA while SCL is High. That is the signal for the end, and both lines are back at {V(SDA)}."
+  calc "The current while a line is held Low. 50 Ω is what the pin that pulls has inside. An I2C pin can usually sink no more than 3 mA, so R1 must not be too small."
+  calc "The number U1 gives. It counts the temperature in steps of 1/16 °C, and is 8 times as large because of the three bits of marks below it (with these at 0, and from 0 °C up)."
+  calc "In the program, divide the two bytes joined into one number by 128 to get the temperature back."
+  calc "How long all of it takes: 3 bytes, the address and two of temperature, each with 9 beats as the answer counts too. One beat is one period of 100 kHz."

@@ -22,6 +22,20 @@ OP1  OUT P    N   ±5V
   note "長い線に乗るノイズは、2 本に同じように乗ります。差を取れば消えるので、離れた所の小さな電圧を測るのに向いています。"
   note "R4 を 100 kΩ からずらすと、差がない所でも OUT が 0 V から離れます。2 組の抵抗の比がそろっていないと、2 本に共通の電圧まで出てしまうからです。"
 
+@learn
+  need ohm divider opamp virtual-short differential gain
+  step 0 "はじめ、A も B も {V(A)} です。+ の入力の P は、A を R3 と R4 で分けた {V(P)} です。OP1 は、N が P と同じになるように OUT を動かすので、N も {V(N)} です。"
+  step 0 "B から N へは、R1 の両端の {V(B,N)} で決まる {I(R1)} が流れます。− の入力には入れないので、そのまま R2 を通ります。R2 の両端は {V(N,OUT)} で、N の電圧とちょうど同じになり、OUT は {V(OUT)} です。"
+  step 250u "A だけが {V(A)} に上がりました。P は、上がった分の 10/11 だけ上がって {V(P)} になります。OP1 は OUT を上げて、N も {V(N)} まで持ち上げます。"
+  step 250u "N が上がったので、B と N の差は {V(B,N)} に縮み、R1 の電流は {I(R1)} に減ります。同じ電流が通る R2 の両端も {V(N,OUT)} に減るので、OUT は {V(OUT)} まで上がります。"
+  step 750u "A が B より低い {V(A)} になると、逆のことが起こります。P と N は {V(N)} に下がり、R1 と R2 の電流は {I(R1)} に増え、OUT は {V(OUT)} まで下がります。A と B の差 {V(A,B)} の 10 倍です。"
+  step 0 R4=47k "R4 を 47 kΩ にすると、P は {V(P)} に下がります。N も同じになり、R1 と R2 の電流が {I(R1)} に増えるので、A と B に差がなくても OUT は {V(OUT)} です。2 組の抵抗の比をそろえる必要があります。"
+  calc gain = R2 / R1 "R1 = R3、R2 = R4 の時の、差に対する倍率です。"
+  calc Vp = (V1.middle + V1) * R4 / (R3 + R4) V "A が頂点の時の P の電圧です。ただの分圧で求められます。N もこの電圧になります。"
+  calc I = (V2 - Vp) / R1 A "B から R1 を通って N へ流れる電流です。同じ電流が R2 も通ります。"
+  calc Vp - I * R2 V "N から、R2 の両端の電圧を引くと OUT です。V1 × gain と同じ値になります。"
+  calc V(OUT)@250u V "図の計算での OUT です。上の手計算とほぼ同じです。"
+
 @style
   lang ja
 
@@ -30,3 +44,14 @@ OP1  OUT P    N   ±5V
   note "A and B are both at about 2 V, but only their difference comes out. With R1 = R3 and R2 = R4, OUT is (A − B) × R2 / R1, here ten times the difference."
   note "Noise on a long cable gets onto both of its wires alike. It is gone once the difference is taken, which makes this good for measuring small voltages from afar."
   note "Move R4 away from 100 kΩ and OUT leaves 0 V even where there is no difference. Unless both pairs of resistors have the same ratio, some of what the two lines have in common comes out too."
+  step "At first A and B are both at {V(A)}. P, the + input, is what R3 and R4 divide from A, {V(P)}. OP1 moves OUT so that N is the same as P, so N is at {V(N)} too."
+  step "With {V(B,N)} across R1, {I(R1)} flow from B to N. They cannot go into the − input and go on through R2. Across R2 there are {V(N,OUT)}, just as much as N is above GND, so OUT is at {V(OUT)}."
+  step "A alone has gone up to {V(A)}. P follows by 10/11 of that and comes to {V(P)}. OP1 raises OUT until it has lifted N to {V(N)} as well."
+  step "As N is higher, only {V(B,N)} are left between B and N, and the current in R1 falls to {I(R1)}. The same current flows in R2, where the voltage falls to {V(N,OUT)}, so OUT rises to {V(OUT)}."
+  step "With A at {V(A)}, lower than B, the opposite happens. P and N go down to {V(N)}, the current in R1 and R2 grows to {I(R1)}, and OUT falls to {V(OUT)}: ten times the {V(A,B)} between A and B."
+  step "With R4 at 47 kΩ, P falls to {V(P)}. N follows, the current in R1 and R2 grows to {I(R1)}, and OUT is at {V(OUT)} although A and B do not differ. Both pairs of resistors need the same ratio."
+  calc "How many times the difference is amplified, with R1 = R3 and R2 = R4."
+  calc "The voltage of P at the peak of A: a plain divider. N comes to this voltage too."
+  calc "The current that flows from B through R1 to N. The same current goes through R2."
+  calc "N less the voltage across R2 is OUT. It comes to the same as V1 × gain."
+  calc "OUT as the circuit here works it out, about the same as by hand."

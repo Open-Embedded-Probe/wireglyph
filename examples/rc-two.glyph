@@ -26,6 +26,20 @@ pin MCU.A1   TWO  analog 12bit
   note "同じだけ揺れを減らすのを 1 段でやろうとすると、R1 か C1 を20 倍以上にしなければならず、落ち着くまでの時間も20 倍以上になります。2 段なら、少し遅くなるだけで済みます。"
   note "R2 は R1 の 10 倍くらいにします。小さくすると、2 段目が 1 段目から電流を取りすぎて、立ち上がりが遅くなります。"
 
+@learn
+  need pwm capacitor rc-time rc-filter source-ohms adc
+  step 0.04m "はじめ、PWM は Low で、C1 も C2 も空です。ONE も TWO も {V(ONE)} です。"
+  step 0.09m "PWM が High になると、R1 を通って {I(R1)} が流れ、C1 が充電されて ONE が {V(ONE)} まで上がります。2 段目の R2 には、ONE と TWO のわずかな差しかかからないので、流れるのは {I(R2)} だけです。TWO はまだほとんど動きません。"
+  step 0.99m "10 回ほど繰り返すと、ONE は {V(ONE)} まで上がりました。C1 が 2 段目の電源の役をして、R2 を通して C2 をためます。TWO は {V(TWO)} で、遅れて追いかけています。"
+  step 3.99m "ONE は {V(ONE)} で、ほぼ平均の高さに落ち着きました。TWO は {V(TWO)} です。差が小さくなると R2 の電流も {I(R2)} に減るので、最後の近づき方はゆっくりになります。"
+  step 10.1m "落ち着いた後も、ONE は PWM の 1 回ごとに揺れます。High の終わりの今がいちばん上で {V(ONE)}、Low の終わりの 0.05 ms 前は {V(ONE)@10.05m} でした。"
+  step 10.125m "その間、TWO は {V(TWO)} のままです。ONE が TWO より高い時に少し入り、低い時に少し出るだけで、R2 を流れる電流は多くても数 µA です。C2 の電圧は、これではほとんど動きません。"
+  calc MCU * MCU.PWM V "落ち着いた時の平均の電圧です。ONE も TWO も同じ値になります。"
+  calc τ1 = R1 * C1 s "1 段目の時定数です。"
+  calc τ2 = R2 * C2 s "2 段目の時定数です。初めの値では、1 段目と同じ長さです。"
+  calc ΔV = MCU * MCU.PWM * (1 - MCU.PWM) * MCU.PWM.period / τ1 V "ONE の揺れの幅です。時定数が PWM の周期より十分に長い時に使える式です。"
+  calc ΔV * MCU.PWM.period / (8 * τ2) V "TWO に残る揺れの幅の目安です。ONE の揺れを三角の波と見て求めます。AD 変換の 1 目盛り（3.3 V ÷ 4096 = 約 0.8 mV）と、ほぼ同じ大きさです。"
+
 @style
   lang ja
 
@@ -36,3 +50,14 @@ pin MCU.A1   TWO  analog 12bit
   note "The voltage of C1 still swings with each pulse of the PWM. Smoothed once more by R2 and C2, the swing gets more than 20 times smaller."
   note "To make the swing that small with one stage, R1 or C1 would have to be more than 20 times larger, and it would take that much longer to settle. With two stages it only gets a little slower."
   note "Make R2 about ten times R1. If it is smaller, the second stage takes too much current from the first, and both climb more slowly."
+  step "At first PWM is Low and both C1 and C2 are empty. ONE and TWO are at {V(ONE)}."
+  step "PWM goes High. {I(R1)} flows through R1 into C1, and ONE climbs to {V(ONE)}. R2, in the second stage, has only the small difference between ONE and TWO across it and carries just {I(R2)}. TWO hardly moves yet."
+  step "After about ten rounds ONE has climbed to {V(ONE)}. To the second stage C1 is the supply, and it charges C2 through R2. TWO is at {V(TWO)}, following behind."
+  step "ONE is at {V(ONE)}, almost settled at its average, and TWO at {V(TWO)}. As the difference shrinks, the current of R2 shrinks with it, to {I(R2)}, so the last part of the way is slow."
+  step "Even once settled, ONE swings with each pulse of the PWM. Now, at the end of a High, it is at the top with {V(ONE)}; 0.05 ms before, at the end of a Low, it was at {V(ONE)@10.05m}."
+  step "All the while TWO stays at {V(TWO)}. A little goes in while ONE is above TWO and a little comes out while it is below, never more than a few µA through R2. That hardly moves the voltage of C2."
+  calc "The average once settled, the same for ONE and TWO."
+  calc "The time constant of the first stage."
+  calc "The time constant of the second stage. With the values it starts with, the two are the same."
+  calc "The swing of ONE. The formula holds when the time constant is much longer than the period of the PWM."
+  calc "A rough size of the swing left at TWO, taking the swing of ONE as a triangle. It is about as large as one step of the converter (3.3 V ÷ 4096, about 0.8 mV)."

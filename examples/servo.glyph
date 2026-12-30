@@ -20,6 +20,19 @@ pin SERVO1.PWM SIG  input
   note "データシートの 1 ms と 2 ms は目安で、実物では 0.5〜2.4 ms ほどまで動くものが多くあります。端に当たったまま力をかけ続けると傷むので、少しずつ広げて確かめます。"
   note "信号は 3.3 V で通じますが、モーターの電源は 5 V で、動き出す時に大きな電流を取ります。MCU の 3.3 V からは取らず、別の 5 V につなぎ、GND を MCU と共通にします。"
 
+@learn
+  need servo pwm high-low motor
+  step 11m "MCU の PWM 端子が High になり、SIG は {V(SIG)} です。このパルスは 10 ms に始まり、1.5 ms 続きます。SERVO1 は、SIG が High の間の長さを測ります。"
+  step 15m "パルスが終わり、SIG は {V(SIG)} です。SERVO1 は 1.5 ms と測ったので、目標は真ん中（0°）です。中のセンサーで今の角度を調べ、差がなければモーターを止めておきます。"
+  step 51m "同じパルスが 20 ms ごとに来ます。長さが変わらないので、目標も変わりません。誰かが軸を押して動かすと、SERVO1 は差を見つけて、元の角度へ戻そうとします。"
+  step 131.8m "130 ms から、パルスを 2 ms に伸ばしました。1.5 ms を過ぎても、SIG はまだ {V(SIG)} です。このパルスが終わった時に、SERVO1 の目標が 90° に変わります。"
+  step 200m "中のモーターが回り、90° へ向かっています。回る速さには限りがあるので、まだ途中です。その間も同じパルスを送り続けます。約 0.15 秒で着きます。"
+  step 455m "290 ms からは、パルスを 1 ms に縮めました。目標は −90° に変わり、逆へ回っています。90° から 180° も動くので約 0.3 秒かかり、この図の終わりでは、まだ途中です。"
+  calc (2ms - 1.5ms) / 0.5ms * 90° ° "パルスの幅から角度を求めます。真ん中の 1.5 ms からのずれを、0.5 ms で 90° の割合で直します。1 ms なら −90° です。"
+  calc 90° / 60° * 0.1s s "90° 回るのにかかる時間です。SG90 は 60° に 0.1 秒かかります。プログラムでは、着くまでの時間を待ちます。"
+  calc 1.5ms / 20ms % "真ん中の時の、High の時間の割合です。PWM の機能で割合を決める時に使います。動く範囲は 5〜10 % しかないので、細かく決められるタイマーが要ります。"
+  calc 1us / 0.5ms * 90° ° "タイマーの 1 目盛りを 1 µs にした時の、角度の細かさです。サーボ自身のがたつきの方が大きいので、これで十分です。"
+
 @style
   lang ja
 
@@ -31,3 +44,13 @@ pin SERVO1.PWM SIG  input
   note "It does not get there at once. An SG90 takes 0.1 s for 60°, so from one end to the other it takes some 0.3 s. For as long as pulses come, it tries to stay where it is."
   note "The 1 ms and 2 ms of its datasheet are only a guide: many go on from 0.5 to 2.4 ms. Pushing against its end for long does it harm, so widen the range little by little."
   note "3.3 V is enough for the signal, but its motor runs on 5 V and takes a large current as it starts. Do not take that from the 3.3 V of the MCU: use another 5 V, and join its GND to that of the MCU."
+  step "The PWM pin of the MCU has gone High, and SIG is at {V(SIG)}. This pulse began at 10 ms and lasts 1.5 ms. SERVO1 measures how long SIG is High."
+  step "The pulse is over, and SIG is at {V(SIG)}. SERVO1 measured 1.5 ms, so its goal is the middle, 0°. A sensor inside tells it its angle, and if there is no difference the motor stays still."
+  step "The same pulse comes every 20 ms. Its length does not change, and nor does the goal. If someone pushes the shaft aside, SERVO1 finds a difference and tries to turn back."
+  step "From 130 ms on the pulses are 2 ms long. 1.5 ms have passed, and SIG is still at {V(SIG)}. When this pulse ends, the goal of SERVO1 changes to 90°."
+  step "The motor inside turns it towards 90°. It can only go so fast, so it is still on its way. The same pulse goes on being sent. It gets there after about 0.15 s."
+  step "From 290 ms on the pulses are only 1 ms long. The goal is now −90°, and it turns the other way. That is 180° from where it was and takes about 0.3 s, so it is still on its way as the picture ends."
+  calc "The angle from the width of the pulse. Take the distance from the 1.5 ms of the middle, at 90° for each 0.5 ms. With 1 ms it is −90°."
+  calc "The time to turn by 90°. An SG90 takes 0.1 s for 60°. A program has to wait until it is there."
+  calc "The share of the time that is High in the middle, for when PWM is set by its share. All of the range is only 5 to 10 %, so the timer has to be fine enough."
+  calc "How fine the angle is with a timer that counts in steps of 1 µs. The play in the servo itself is larger, so this is enough."

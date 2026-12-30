@@ -421,10 +421,10 @@ test("a W25Q16 is written only where that is allowed, and only from 1 to 0 until
     ["690u", "0x06"], ["700u", "0x02 0 0 0x10 0x0F"], ["1.2m", "0x03 0 0 0x10 0"], ["1.25m", "0x06"], ["1.3m", "0x20 0 0 0"], ["40m", "0x05 0"], ["47m", "0x03 0 0 0x10 0 0"]], "47.1m");
   assert.equal(read[1], "FF FF FF FF FF"); // not allowed
   assert.equal(read[3], "FF 02");
-  assert.equal(read[5], "FF 01"); assert.equal(read[6], "FF FF FF FF FF"); // busy
+  assert.equal(read[5], "FF 03"); assert.equal(read[6], "FF FF FF FF FF"); // busy
   assert.equal(read[7], "FF 00"); assert.equal(read[8], "FF FF FF FF FF F0 42");
   assert.equal(read[11], "FF FF FF FF 00"); // 0xF0 and 0x0F
-  assert.equal(read[14], "FF 01"); assert.equal(read[15], "FF FF FF FF FF FF");
+  assert.equal(read[14], "FF 03"); assert.equal(read[15], "FF FF FF FF FF FF");
   assert.equal(go([["1u", "0x9F 0"]], "20u", "W25Q16", "pin U1.HOLD GND input")[0], "FF FF"); // it is told to wait
 });
 

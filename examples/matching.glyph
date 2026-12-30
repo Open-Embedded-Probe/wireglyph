@@ -20,6 +20,19 @@ SPK1 Y   GND  8
   note "信号源と使う側の抵抗が同じ時に、伝わる電力がいちばん多くなります。T1 の比を 10 からどちらへ動かしても、Y の揺れは小さくなります。"
   note "アンテナと無線の IC の間でも、同じ理由で、コイルやコンデンサーを使って 50 Ω にそろえます。"
 
+@learn
+  need sine transformer source-ohms ohm power rms
+  step 4.25m "信号源の S が頂点の {V(S)} の時です。電流は R1 を通って、T1 の X の側の巻線へ流れます。R1 の両端に {V(S,X)} がかかるので、X は S の約半分の {V(X)} です。"
+  step 4.25m "T1 は電圧を 10 分の 1 にするので、Y は {V(Y)} です。SPK1 には Y ÷ 8 Ω の {I(SPK1)} が流れます。X の側の巻線を流れるのは、その約 10 分の 1 の {I(R1)} です。"
+  step 4.25m "信号源から見ると、{V(X)} をかけて約 3 mA が流れるので、T1 の先は約 800 Ω の抵抗と同じに見えます。電圧が 10 分の 1、電流が 10 倍なので、8 Ω が 10 × 10 倍に見えるわけです。この瞬間に SPK1 が受け取る電力は {P(SPK1)} です。"
+  step 4.25m T1=1 "比を 1 にして、直につないだのと同じにします。8 Ω は 8 Ω のままに見えるので、信号源から流れる電流は {I(R1)} に増えますが、X は {V(X)} しかなく、SPK1 の電力は {P(SPK1)} に減ります。残りは R1 で熱になります。"
+  step 4.25m T1=30 "比を 30 にすると、今度は 7200 Ω に見えます。X は {V(X)} まで上がりますが、信号源から流れる電流が {I(R1)} に減ります。SPK1 の電力は {P(SPK1)} で、やはり 10:1 の時より少なくなります。"
+  calc Rin = T1^2 * 8Ω Ω "信号源から見たスピーカーの抵抗です。巻数の比の 2 乗倍になります。"
+  calc Vx = V1 * Rin / (R1 + Rin) V "X の頂点の電圧です。R1 と、上で求めた抵抗との分圧です。"
+  calc Vy = Vx / T1 V "Y の頂点の電圧です。図の値は、巻線自身に流れるわずかな電流の分だけ、少し違います。"
+  calc (Vy / sqrt(2))^2 / 8Ω W "SPK1 が受け取る平均の電力です。正弦波なので、頂点の電圧を √2 で割って実効値にしてから計算します。"
+  calc sqrt(R1 / 8Ω) "いちばん多く伝わる時の巻数の比です。R1 と Rin が等しくなるように、式を並べ替えたものです。"
+
 @style
   lang ja
 
@@ -31,3 +44,13 @@ SPK1 Y   GND  8
   note "Through a transformer of 10:1 the voltage is a tenth and the current ten times as large. Seen from the source, the speaker has 10 × 10 = 100 times its resistance: 800 Ω."
   note "The most power gets across when the resistance of the source and that of the load are the same. Move the ratio of T1 away from 10 either way, and Y swings less."
   note "Between an antenna and a radio IC it is the same: coils and capacitors bring both to 50 Ω."
+  step "The source S is at its peak, {V(S)}. The current flows through R1 into the winding of T1 on the side of X. {V(S,X)} stand across R1, so X is at {V(X)}, about half of S."
+  step "T1 makes a tenth of the voltage, so Y is at {V(Y)}. Y / 8 Ω flows through SPK1, {I(SPK1)}. In the winding on the side of X there is about a tenth of it, {I(R1)}."
+  step "Seen from the source, {V(X)} drive about 3 mA, so what is behind T1 looks like a resistor of about 800 Ω. The voltage is a tenth and the current ten times as large, which makes 8 Ω look 10 × 10 times as large. At this moment SPK1 receives {P(SPK1)}."
+  step "With a ratio of 1 it is the same as joining them directly. 8 Ω look like 8 Ω. The current from the source grows to {I(R1)}, but X is only at {V(X)}, and SPK1 receives no more than {P(SPK1)}. The rest becomes heat in R1."
+  step "With a ratio of 30 the speaker looks like 7200 Ω. X goes up to {V(X)}, but the current from the source goes down to {I(R1)}. SPK1 receives {P(SPK1)}, again less than with 10:1."
+  calc "The resistance of the speaker as the source sees it: times the square of the turns ratio."
+  calc "The peak of X: a divider of R1 and the resistance above."
+  calc "The peak of Y. In the circuit here it is slightly different because of the little current the winding takes for itself."
+  calc "The average power SPK1 receives. For a sine wave, divide the peak by √2 to get the RMS value first."
+  calc "The turns ratio that gets the most across: the formula turned round so that R1 and Rin are equal."

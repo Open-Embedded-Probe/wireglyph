@@ -22,6 +22,20 @@ SW2  B2  GND  "Q を Low に"
   note "SW1 で Q1 のベースを GND につなぐと、Q1 がオフになって Q が上がり、Q2 がオンになります。離しても、そのまま覚えています。SW2 では逆になります。"
   note "これがフリップフロップの元の形で、覚えられるのは 1 か 0 の 1 つだけです。電源を切ると消えます。マイコンの中の RAM も、1 ビットごとに同じ仕組みを MOSFET で作っています。"
 
+@learn
+  need ohm high-low bjt saturation pull-up
+  need "正帰還" "出た結果を入り口へ戻し、同じ向きに押し続けることです。わずかな変化が次の変化を強めるので、途中では止まれず、必ずどちらかの端まで行きます。端に着くと、その状態を自分で支え続けます。負帰還が「決まった値に落ち着かせる」のとは、逆の働きです。"
+  step 2m "今は Q が High です。R1 と R3 を通って {I(R3)} が Q2 のベースに入り、Q2 はオンです。NQ は {V(NQ)} まで引き下げられ、R4 の先の B1 も {V(B1)} なので、Q1 はオフです。だから Q は {V(Q)} のままです。"
+  step 3.5m "SW2 を押すと、B2 が GND につながって {V(B2)} になり、Q2 がオフになります。NQ を下げるものがなくなり、R2 が NQ を {V(NQ)} へ上げます。すると R4 を通って Q1 のベースに {I(R4)} が入ります。"
+  step 3.5m "オンになった Q1 は、電源から R1 を通る {I(Q1)} を GND へ流し、Q を {V(Q)} まで引き下げます。Q が Low になると、R3 から Q2 への電流もなくなります。押された変化が、ひと回りして自分を支えました。"
+  step 5m "SW2 を離しました。B2 はもう GND につながっていませんが、Q が Low なので B2 は {V(B2)} しかなく、Q2 は 0.6 V に足りずにオフのままです。Q は {V(Q)}、NQ は {V(NQ)} です。これが「覚えている」状態です。"
+  step 6.5m "SW1 を押すと、今度は B1 が {V(B1)} になり、Q1 がオフになります。Q は R1 で {V(Q)} に上がり、R3 から Q2 のベースに {I(R3)} が入って、NQ が {V(NQ)} に下がります。"
+  step 8m "離しても、Q は {V(Q)} のままです。同じように両方のスイッチを離しているのに、5 ms の時は {V(Q)@5m} でした。最後にどちらを押したかを、回路が覚えています。"
+  calc Ib = (VCC - 0.7V) / (R1 + R3) A "オンの側のベースに入る電流です。電源から、R1 と R3 を直列に通って来ます。"
+  calc Ic = VCC / R2 A "オンの側が引き受けるコレクターの電流です。C がほぼ 0 V なので、電源の電圧がすべて R2 にかかります。"
+  calc Ib * Q2 / Ic "余裕の大きさです。1 より十分に大きければ、しっかりオンになって、状態を保てます。1 を下回るほど R3 を大きくすると、覚えられなくなります。"
+  calc VCC - Ib * R1 V "High の時の Q の電圧です。R3 へ流す電流が R1 も通るので、5 V より少し低くなります。"
+
 @style
   lang ja
 
@@ -32,3 +46,14 @@ SW2  B2  GND  "Q を Low に"
   note "While Q1 is on, Q is Low and Q2 gets no current into its base. While Q2 is off, NQ is High and R4 keeps Q1 on. Each keeps the other as it is, so nothing changes when the buttons are let go."
   note "SW1 joins the base of Q1 to GND: Q1 goes off, Q goes up, and Q2 goes on. It remembers that after the button is let go. SW2 does the opposite."
   note "This is where the flip-flop comes from. It remembers one thing, 1 or 0, and forgets it without its supply. The RAM of an MCU is made of the same with MOSFETs, one for each bit."
+  need "Positive feedback" "What comes out is brought back to the way in and keeps pushing the same way. A small change makes the next one larger, so it cannot stop half way and always goes to one end or the other. Once there, it holds itself in that state. This is the opposite of negative feedback, which makes things settle at a set value."
+  step "Now Q is High. Through R1 and R3 {I(R3)} go into the base of Q2, which is on. It pulls NQ down to {V(NQ)}, so B1, behind R4, is at {V(B1)} too, and Q1 is off. So Q stays at {V(Q)}."
+  step "SW2 is pressed: it joins B2 to GND, at {V(B2)}, and Q2 goes off. Nothing pulls NQ down any more, and R2 brings it up to {V(NQ)}. That sends {I(R4)} through R4 into the base of Q1."
+  step "Q1, now on, carries the {I(Q1)} that come from the supply through R1 to GND, and pulls Q down to {V(Q)}. With Q Low, no current comes through R3 to Q2 either. The change that was pressed in has gone round and now holds itself."
+  step "SW2 is let go. B2 is not joined to GND any more, but with Q Low it is only at {V(B2)}, short of 0.6 V, and Q2 stays off. Q is at {V(Q)} and NQ at {V(NQ)}. This is the state in which it “remembers”."
+  step "SW1 is pressed. Now B1 is at {V(B1)}, and Q1 goes off. R1 brings Q up to {V(Q)}, {I(R3)} go through R3 into the base of Q2, and NQ goes down to {V(NQ)}."
+  step "Let go, and Q stays at {V(Q)}. At 5 ms, too, both switches were open, but Q was at {V(Q)@5m}. The circuit remembers which one was pressed last."
+  calc "The current into the base of the one that is on. It comes from the supply through R1 and R3 in series."
+  calc "The current its collector has to take. The collector is at almost 0 V, so all of the supply stands across R2."
+  calc "How much there is in hand. Well above 1, it is firmly on and holds its state. With R3 so large that this falls below 1, it can no longer remember."
+  calc "The voltage of Q when it is High. The current for R3 goes through R1 as well, so it is a little under 5 V."

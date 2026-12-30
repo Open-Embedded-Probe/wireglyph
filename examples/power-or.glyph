@@ -22,6 +22,18 @@ LOAD1  SYS GND   50mA 3.3V  "使う側"
   note "ダイオードを通るたびに、0.7 V ほど下がります。電池の 3.7 V は、SYS では約 2.9 V になります。実際には、下がり方が半分ほどのショットキーバリアダイオードをよく使います。"
   note "SW1 は、USB の抜き差しの代わりです。抜いた直後は、C1 にたまった分が SYS をゆっくり下げます。"
 
+@learn
+  need diode schottky capacitor charge efficiency
+  step 3m "USB がつながっていない時です。VBAT の 3.7 V から D2 を通って {I(D2)} が流れ、SYS は D2 の分だけ低い {V(SYS)} です。D1 には電流が流れません。"
+  step 5.05m "SW1 が閉じて、USB がつながりました。USB の側の方が高いので、D1 が流れ始めます。{I(D1)} のうち {I(C1)} が C1 に入り、SYS を {V(SYS)} まで引き上げています。"
+  step 10m "SYS は {V(SYS)} に落ち着きました。電池の 3.7 V より高いので、D2 には逆向きの電圧がかかり、電流が止まります。電流はすべて USB から D1 を通って来て、電池は減りません。"
+  step 16m "USB が抜けました。SYS はまだ {V(SYS)} で、電池との差が小さいので、D2 はほとんど流れません。このすき間の間は、C1 が LOAD1 に {I(LOAD1)} を渡しています。"
+  step 18m "SYS が {V(SYS)} まで下がると、D2 の両端がその順電圧に届き、電池から {I(D2)} が流れます。SYS はここで止まります。どの瞬間にも、高い方の電源から自動で電流が来ます。"
+  calc VBAT - 0.75V V "電池で動いている時の SYS です。電池が減ると、この電圧も同じだけ下がります。"
+  calc VUSB - 0.75V V "USB で動いている時の SYS の目安です。電池の電圧より高いので、D2 が止まります。"
+  calc C1 * (V(SYS)@10m - V(SYS)@18m) / 55mA s "USB が抜けてから、電池が引き継ぐまでの時間の目安です。C1 が、平均約 55 mA で SYS を支えます。"
+  calc 0.75V / VBAT % "電池の電力のうち、D2 が熱にする割合です。0.35 V ほどのショットキーに替えると、約半分になります。"
+
 @style
   lang ja
 
@@ -31,3 +43,12 @@ LOAD1  SYS GND   50mA 3.3V  "使う側"
   note "With USB plugged in, SYS is higher than the battery and D2 lets nothing through, so the battery is not used. Pull it out, and D2 conducts again and the battery takes over. No signal is needed for that."
   note "Each diode takes about 0.7 V: of the 3.7 V of the battery about 2.9 V are left on SYS. In practice Schottky diodes, which take about half of that, are often used."
   note "SW1 stands for USB being plugged in and pulled out. Just after it is pulled out, what is in C1 lets SYS come down slowly."
+  step "USB is not connected. From the 3.7 V of VBAT {I(D2)} flow through D2, and SYS is lower by the voltage of D2, at {V(SYS)}. No current flows through D1."
+  step "SW1 closes: USB is plugged in. Its side is the higher one, so D1 begins to conduct. Of its {I(D1)}, {I(C1)} go into C1 and pull SYS up, by now to {V(SYS)}."
+  step "SYS has settled at {V(SYS)}. That is above the 3.7 V of the battery, so the voltage across D2 is the wrong way round and its current stops. Everything comes from USB through D1, and the battery is not used."
+  step "USB is unplugged. SYS is still at {V(SYS)}, so close to the battery that hardly anything flows through D2. In this gap C1 gives LOAD1 its {I(LOAD1)}."
+  step "Once SYS is down to {V(SYS)}, there is the forward voltage across D2, and {I(D2)} flow from the battery. SYS stops falling. At any moment the current comes by itself from the higher of the two supplies."
+  calc "SYS while the battery supplies it. As the battery runs down, this goes down just as much."
+  calc "Roughly SYS while USB supplies it. It is above the voltage of the battery, so D2 is off."
+  calc "Roughly the time from USB being unplugged until the battery takes over. C1 holds SYS with about 55 mA on average."
+  calc "The share of the power of the battery that D2 turns into heat. A Schottky diode with about 0.35 V halves it."

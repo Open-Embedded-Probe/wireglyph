@@ -31,6 +31,20 @@ pin DR1.COM  VCC  power
   note "COM は、コイルの電源につなぎます。コイルを切った時に起きる電圧を、中のダイオードがそこへ逃がします。つなぎ忘れると、1C の電圧が 50 V を超え、IC が壊れることがあります。"
   note "COM は 7 つに共通です。12 V と 5 V の負荷を混ぜる時は、いちばん高い 12 V につなぎます。5 V につなぐと、12 V の側から 5 V へ、オフの時も電流が流れ込みます。"
 
+@learn
+  need relay inductor bjt open-drain freewheel max-rating
+  need "ダーリントン接続" "トランジスターを 2 つ重ね、1 つ目が流した電流を 2 つ目のベースに入れる組み方です。増幅が 2 回かかるので、1 mA に足りない入力で数百 mA を動かせます。その代わり、2 つ目のベースに約 0.7 V が要るので、オンにしても出力は約 0.7 V より下がりません。"
+  step 2m "IN1 も IN2 も Low です。DR1 の中のトランジスターはすべてオフで、C1 と C2 は離されています。C1 は L1 を通して {V(C1)} になっていて、L1 に電流は流れません。"
+  step 6m "D5 が High になると、IN1 から DR1 に {I(MCU.D5)} が入り、1C が C1 を {V(C1)} まで引き下げます。残りの {V(VCC,C1)} が L1 にかかり、電流が増え始めて、ここで {I(L1)} です。VCC から L1、DR1 を通って GND へ流れます。"
+  step 20m "コイルの電流は {I(L1)} に落ち着きました。D6 も High にしたので、C2 も下がり、LOAD1 に {I(LOAD1)} が流れています。C2 は {V(C2)} です。電流が多い分、C1 の {V(C1)} より少し高くなります。"
+  step 25.1m "D5 が Low になり、1C が離れました。コイルの電流はまだ {I(L1)} あり、C1 を VCC より高い {V(C1)} まで押し上げます。すると DR1 の中の、1C から COM へ向くダイオードがオンになり、電流は COM から VCC へ戻って、L1 との輪を回ります。"
+  step 26m "回る電流は、コイルの抵抗とダイオードで熱になり、約 1 ms で {I(L1)} まで減りました。その間も 2C はオンのままで、LOAD1 には {I(LOAD1)} が流れています。"
+  step 38m "D6 も Low に戻り、LOAD1 も切れました。C1 も C2 も {V(C1)} です。端子 2 本と IC 1 つで、2 つの負荷を別々に動かせました。"
+  calc I = (VCC - 0.78V) / L1.ohms A "落ち着いた後のコイルの電流です。5 V から、オンの 1C に残る約 0.78 V を引いてから、コイルの抵抗で割ります。引き忘れると 40 mA になり、多く見積もってしまいます。"
+  calc VCC - 0.78V V "コイルに届く電圧です。5 V 用のリレーが動く電圧（3.75 V ほど）より高いことを確かめます。"
+  calc L1 / L1.ohms s "コイルの電流が増える時の時定数です。この時間で 63 % まで増えます。"
+  calc 0.78V * I W "1C が熱にする電力です。7 つをいくつも同時に使う時は、この値を足して、IC の熱に注意します。"
+
 @style
   lang ja
 
@@ -45,3 +59,14 @@ pin DR1.COM  VCC  power
   note "Even when it is on, 1C does not come to 0 V: about 0.8 V to 1 V is left, as inside two transistors work one after the other to move a large current. The coil of a 5 V relay gets about 4.2 V. Check that this is more than the relay needs to move, about 3.75 V for one of 5 V."
   note "COM goes to the supply of the coil. The diodes inside lead there what the coil makes as it is switched off. If it is left out, the voltage of 1C goes over 50 V, which may destroy the IC."
   note "There is one COM for all seven. With loads on 12 V and on 5 V, join it to the highest, 12 V. On 5 V, a current would flow from the 12 V side into the 5 V supply even while all is off."
+  need "Darlington pair" "Two transistors stacked so that the current of the first goes into the base of the second. It is amplified twice, and less than 1 mA at the input can switch several hundred mA. In return the base of the second needs about 0.7 V, so even when on the output does not come down below about 0.7 V."
+  step "IN1 and IN2 are both Low. All the transistors in DR1 are off and have let go of C1 and C2. C1 is at {V(C1)} through L1, and no current flows in L1."
+  step "D5 goes High. {I(MCU.D5)} go from IN1 into DR1, and 1C pulls C1 down to {V(C1)}. The other {V(VCC,C1)} stand across L1. The current begins to grow and is {I(L1)} here. It flows from VCC through L1 and DR1 to GND."
+  step "The current of the coil has settled at {I(L1)}. D6 is High as well, so C2 is down too and {I(LOAD1)} flow in LOAD1. C2 is at {V(C2)}: with more current it is a little higher than C1 with its {V(C1)}."
+  step "D5 is Low and 1C has let go. The coil still has {I(L1)}, which push C1 up to {V(C1)}, above VCC. That turns on the diode inside DR1 that points from 1C to COM. The current goes from COM back to VCC, and so round and round with L1."
+  step "The current that goes round turns into heat in the coil and the diode. After about 1 ms it is down to {I(L1)}. All the while 2C stays on, and {I(LOAD1)} flow in LOAD1."
+  step "D6 is Low too, and LOAD1 is off. C1 and C2 are at {V(C1)}. Two pins and one IC have switched two loads, each on its own."
+  calc "The current of the coil once it has settled. Take the 0.78 V or so left at 1C from the 5 V first, then divide by the resistance of the coil. Forget it and you get 40 mA, which is too much."
+  calc "The voltage that reaches the coil. Check that it is more than a relay for 5 V needs to move (about 3.75 V)."
+  calc "The time constant for how the current of the coil grows: 63 % after this time."
+  calc "The heat in 1C. When several of the seven are used together, add these up and mind the heat of the IC."

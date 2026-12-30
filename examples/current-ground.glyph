@@ -15,6 +15,19 @@ R5   P  GND 1k "使う側"
   note "R3 と R4 が、OUT をいつも P の 2 倍にします。P が上がると R1 から来る電流は減りますが、OUT も上がって R2 から来る電流が同じだけ増えます。足すと、P の電圧に関係なく一定です。"
   note "つり合いは 4 本の抵抗がそろっていることで保たれます。1 % ずれた抵抗を使うと、相手の抵抗によって電流が少し変わります。OUT は電源を超えられないので、P は電源の半分ほどまでです。ハウランド電流源と呼びます。"
 
+@learn
+  need opamp virtual-short divider ohm kirchhoff constant-current feedback
+  step "まず OP1 の − 側です。R3 と R4 は同じ値なので、N は OUT のちょうど半分です。OP1 は N と P が同じになるまで OUT を動かします。だから OUT はいつも P の 2 倍で、今は P が {V(P)}、OUT が {V(OUT)} です。"
+  step "P に来る道は 2 つあります。IN は {V(IN)} で P と同じなので、R1 からは電流が来ません。OUT からは、R2 を通って {I(R2)} が来ます。行き先は R5 だけなので、R5 に {I(R5)} が流れます。"
+  step R5=500 "R5 を半分にすると、P は {V(P)} に下がります。すると R1 から {I(R1)} が来るようになり、OUT も {V(OUT)} に下がるので、R2 からは {I(R2)} に減ります。合わせると、R5 の電流は {I(R5)} のままです。"
+  step R5=3k "R5 を 3 倍にすると、P は {V(P)} まで上がります。IN より高いので、R1 では {I(R1)} が P から IN へ逃げます。その分、OUT が {V(OUT)} に上がって、R2 から {I(R2)} を送ります。差し引きは、やはり {I(R5)} です。"
+  step V1=-2V "IN を −2 V にすると、P は {V(P)}、OUT は {V(OUT)} です。電流の向きが逆になり、GND から R5 を通って P へ {I(R5)} 流れます。押し出すことも、吸い込むこともできます。"
+  step V1=5V R5=5k "5 mA を 5 kΩ に流すには、P が 25 V、OUT は 50 V が要ります。OP1 は電源の 12 V の近くまでしか出せず、OUT は {V(OUT)} で止まります。R5 の電流も {I(R5)} しか流れません。"
+  calc I = V1 / R1 A "R5 に流れる電流です。4 本の抵抗が同じ値の時に成り立ち、R5 は式に入りません。"
+  calc Vp = I * R5 V "その時の P の電圧です。"
+  calc 2 * Vp V "その時の OUT の電圧です。電源の 12 V より余裕をもって小さいことを確かめます。"
+  calc 12V / 2 / I Ω "この電流を流せる、R5 のいちばん大きな値の目安です。OUT が 12 V まで出せるとした時の値なので、実物ではもう少し小さく見ます。"
+
 @style
   lang ja
 
@@ -24,3 +37,13 @@ R5   P  GND 1k "使う側"
   note "The current through R5 is IN / R1, here 1 mA for 1 V. With another R5 the voltage at P changes, but not the current."
   note "R3 and R4 keep OUT at twice P. As P goes up less comes through R1, but OUT goes up too and just as much more comes through R2. Together it is always the same, whatever P is."
   note "It balances only while the four resistors match. With resistors 1 % off, the current depends a little on what it goes through. OUT gets no further than the supply, so P reaches about half of it. This is known as a Howland current source."
+  step "First the − side of OP1. R3 and R4 are alike, so N is exactly half of OUT. OP1 moves OUT until N is the same as P. That keeps OUT at twice P: now P is at {V(P)} and OUT at {V(OUT)}."
+  step "There are two ways into P. IN is at {V(IN)}, the same as P, so nothing comes through R1. From OUT {I(R2)} come through R2. They can only go on into R5, so R5 has {I(R5)}."
+  step "With half the R5, P falls to {V(P)}. Now {I(R1)} come through R1, while OUT falls to {V(OUT)} and R2 brings only {I(R2)}. Together R5 still gets {I(R5)}."
+  step "With three times the R5, P rises to {V(P)}. That is above IN, so {I(R1)} escape from P through R1 to IN. OUT rises to {V(OUT)} to make up for it and sends {I(R2)} through R2. What is left for R5 is once more {I(R5)}."
+  step "With IN at −2 V, P is at {V(P)} and OUT at {V(OUT)}. The current is the other way round: {I(R5)} flow from GND through R5 into P. It can push current out as well as draw it in."
+  step "To send 5 mA through 5 kΩ, P would have to be at 25 V and OUT at 50 V. OP1 can only go close to its supply of 12 V, so OUT stops at {V(OUT)}, and R5 gets no more than {I(R5)}."
+  calc "The current in R5. It holds when the four resistors are alike, and R5 is not in the sum."
+  calc "The voltage of P then."
+  calc "The voltage of OUT then. Check that it is well below the 12 V of the supply."
+  calc "About the largest R5 that still gets this current. It takes OUT to reach the full 12 V, so count on a little less in a real circuit."

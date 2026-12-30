@@ -28,6 +28,20 @@ pin MCU.A0  KEY  analog 12bit
   note "SW2 と SW3 を一緒に押すと約 1079 で、SW2 だけの時に近い数字になります。SW1 を押している間は、ほかのボタンは見えません。いくつも同時に押すなら、端子を分けます。"
   note "R2 と R3 を近い値にすると、2 つのボタンの区別がつきにくくなります。"
 
+@learn
+  need divider input-pin series-parallel bounce adc rc-time
+  step 3m "どのボタンも押していない時、KEY は R1 で VDD につながっているだけです。電流の行き先がないので R1 の両端に差はできず、KEY は {V(KEY)} です。AD 変換では、いちばん大きい数になります。"
+  step 15m "SW1 を押すと、KEY は GND に直接つながって {V(KEY)} になります。3.3 V はすべて R1 にかかり、{I(R1)} が流れます。この間は、SW2 や SW3 を押しても KEY は 0 V のままです。"
+  step 40m "SW2 を押すと、KEY と GND の間に R2 が入ります。VDD から R1、SW2、R2 を通って {I(R2)} が流れ、3.3 V を R1 と R2 で分け合うので、KEY は {V(KEY)} になります。"
+  step 65m "SW3 では、R2 の代わりに R3 が入ります。R3 の方が大きいので、受け持つ電圧も大きく、KEY は {V(KEY)} です。押したボタンごとに違う電圧になるので、MCU は 1 本の端子で見分けられます。"
+  step 90m "SW2 と SW3 を同時に押すと、R2 と R3 が並列になり、R2 だけの時より少し小さい抵抗になります。KEY は {V(KEY)} で、SW2 だけの時に近い値です。間で区切るだけの見分け方では、SW2 と間違えます。"
+  step 45.1m "SW2 を離した直後です。KEY は C1 を充電しながら上がる途中で {V(KEY)} を通り、SW3 の時の値に近づきます。この一瞬に読むと間違えるので、プログラムでは数 ms おいて何度か読み、同じ結果が続いた時だけ信じます。"
+  calc VDD * R2 / (R1 + R2) V "SW2 を押した時の KEY の電圧です。"
+  calc 2^12 * R2 / (R1 + R2) "その時に 12 ビットの AD 変換で読む、およその数です。電源の電圧も比べる基準も同じ 3.3 V なので、抵抗の比だけで決まります。"
+  calc VDD * R3 / (R1 + R3) V "SW3 を押した時の電圧です。SW2 の値とのちょうど間を、境目にします。"
+  calc Rp = par(R2,R3) Ω "SW2 と SW3 を同時に押した時に、KEY と GND の間に入る抵抗です。"
+  calc VDD * Rp / (R1 + Rp) V "その時の KEY の電圧です。"
+
 @style
   lang ja
 
@@ -39,3 +53,14 @@ pin MCU.A0  KEY  analog 12bit
   note "The number is 4095 with none pressed, about 1 with SW1, 1309 with SW2 and 2457 with SW3. A program does not look for these very numbers but for ranges around them, because no resistor is exact."
   note "SW2 and SW3 together give about 1079, close to SW2 alone. While SW1 is pressed the others cannot be seen. Buttons that are pressed at the same time need a pin each."
   note "Bring R2 and R3 close to each other and their buttons are hard to tell apart."
+  step "With no button pressed, R1 alone joins KEY to VDD. The current has nowhere to go, so there is no voltage across R1 and KEY is at {V(KEY)}. The converter gives its largest number."
+  step "SW1 joins KEY straight to GND: {V(KEY)}. All of the 3.3 V is across R1 and {I(R1)} flows. Meanwhile KEY stays at 0 V even if SW2 or SW3 is pressed."
+  step "SW2 puts R2 between KEY and GND. {I(R2)} flows from VDD through R1, SW2 and R2, which share the 3.3 V, and KEY is at {V(KEY)}."
+  step "SW3 puts R3 there instead of R2. It is larger, so it takes more of the voltage, and KEY is at {V(KEY)}. Each button gives a voltage of its own, and that is how the MCU tells them apart with one pin."
+  step "With SW2 and SW3 pressed together, R2 and R3 are in parallel, a little less than R2 alone. KEY is at {V(KEY)}, close to what SW2 alone gives. A program that only draws lines halfway between takes it for SW2."
+  step "SW2 has just been let go. As C1 charges, KEY climbs past {V(KEY)}, close to what SW3 gives. A reading at this moment is wrong, so a program reads several times, a few ms apart, and believes only what stays the same."
+  calc "The voltage of KEY with SW2 pressed."
+  calc "Roughly the number a 12-bit converter then reads. The supply and what the converter compares with are the same 3.3 V, so only the ratio of the resistors counts."
+  calc "The voltage with SW3 pressed. Draw the line halfway between this and that of SW2."
+  calc "The resistance between KEY and GND with SW2 and SW3 pressed together."
+  calc "The voltage of KEY then."

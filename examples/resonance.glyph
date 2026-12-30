@@ -20,6 +20,21 @@ R1   OUT GND  50
   note "この時、L1 と C1 の間の X は、IN の 6 倍ほどまで揺れます。電圧を足す部品は何もなく、行き来する電気が何度も重なって大きくなったものです。落ち着くまで何周期もかかります。"
   note "R1 を小さくすると山が鋭くなり、大きくするとなだらかになります。ラジオで局を選ぶのも、無線の IC の出口で決まった周波数だけを通すのも、この性質です。"
 
+@learn
+  need sine frequency inductor capacitor resonance stored ohm
+  step 50u "はじめの頂点です。IN は {V(IN)} ですが、コイルの電流はすぐには増えないので、流れているのはまだ {I(L1)} です。R1 の両端の電圧である OUT も {V(OUT)} しかありません。"
+  step 1.6m "8 周期が過ぎて、揺れが育ちました。IN が 0 V を通る時、電流はほぼ止まって {I(L1)} です。その代わり C1 がいちばん多くたまっていて、X は {V(X)} です。エネルギーは今、C1 にあります。"
+  step 1.65m "50 µs 後には C1 がほぼ空になり、電流が最大の {I(L1)} になりました。エネルギーは L1 に移っています。IN は {V(IN)} で、電流を増やす向きに押しています。毎回この向きに押すので、揺れが育ちました。"
+  step 1.7m "L1 の電流は急には止まれないので、C1 を逆向きに充電し、X は {V(X)} まで上がりました。IN から X までの L1 の両端は {V(IN,X)}、C1 の両端は {V(X,OUT)} で、2 つは打ち消し合っています。"
+  step 1.65m "L1 と C1 が打ち消し合うので、IN の電圧はほとんどすべて R1 にかかります。IN の頂点で OUT は {V(OUT)} です。R1 が使うエネルギーと、IN が入れるエネルギーが等しくなった所で、大きさが落ち着きます。"
+  step 1m V1=1kHz "1 kHz では、C1 がすぐにたまってしまい、電流が少ししか流れません。OUT はいちばん大きい時でも {V(OUT)} ほどです。"
+  step 1.62m V1=25kHz "25 kHz では、反対に L1 の電流が育つ前に向きが変わります。OUT はいちばん大きい時でも {V(OUT)} ほどです。遅くても速くても通らず、5 kHz のあたりだけがよく通ります。"
+  calc f0 = 1 / (2 * pi * sqrt(L1 * C1)) Hz "共振の周波数です。L1 と C1 だけで決まります。"
+  calc Z = sqrt(L1 / C1) Ω "共振の時に、L1 と C1 を抵抗のように見た大きさです。2 つは同じ値で、向きが逆なので打ち消し合います。"
+  calc I = V1 / R1 A "共振の時の電流の振幅です。打ち消し合った後に残る R1 だけで決まります。"
+  calc I * Z V "その電流が流れた時の、C1 の両端の電圧の振幅です。IN の電圧よりずっと大きいので、C1 の耐圧に注意します。"
+  calc Q = Z / R1 "山の鋭さを表す値です。C1 の電圧が IN の何倍になるか、揺れが落ち着くのにおよそ何周期かかるかの目安にもなります。"
+
 @style
   lang ja
 
@@ -28,3 +43,15 @@ R1   OUT GND  50
   note "A coil lets through less the faster it swings, a capacitor the slower it does. At 1 / (2π × √(L1 × C1)), here about 5 kHz, the two just cancel, and only R1 is left."
   note "X, between L1 and C1, then swings about six times as far as IN. Nothing there adds any voltage: it is charge going to and fro, a little more each time. It takes many periods to settle."
   note "A smaller R1 makes the peak sharper, a larger one flatter. This is how a radio picks a station, and how the output of a radio IC lets only its own frequency through."
+  step "This is the first peak. IN is at {V(IN)}, but the current of a coil does not grow at once, and only {I(L1)} flow yet. OUT, the voltage across R1, is only at {V(OUT)}."
+  step "Eight periods later the swing has grown. As IN goes through 0 V the current has nearly stopped, at {I(L1)}. Instead C1 is at its fullest and X is at {V(X)}. The energy is in C1 now."
+  step "50 µs later C1 is nearly empty and the current is at its largest, {I(L1)}. The energy has moved to L1. IN is at {V(IN)} and pushes the current the way it flows. It does so every time, which is how the swing has grown."
+  step "The current of L1 cannot stop at once and charges C1 the other way: X has risen to {V(X)}. Across L1, from IN to X, there are {V(IN,X)}, across C1 {V(X,OUT)}. The two cancel out."
+  step "Since L1 and C1 cancel out, nearly all of the voltage of IN stands across R1: at the peak of IN, OUT is at {V(OUT)}. The swing settles where R1 uses up as much energy as IN puts in."
+  step "At 1 kHz C1 is full too soon, and little current flows. Even at its largest OUT is only at about {V(OUT)}."
+  step "At 25 kHz it is the current of L1 that turns before it has grown. Even at its largest OUT is only at about {V(OUT)}. Neither slow nor fast gets through, only what is near 5 kHz."
+  calc "The frequency of resonance. L1 and C1 alone set it."
+  calc "What L1 and C1 are like at resonance if taken as resistors. They are the same size and opposite, so they cancel out."
+  calc "The amplitude of the current at resonance. Only R1, which is left once the two cancel, sets it."
+  calc "The amplitude of the voltage across C1 with that current. It is much more than that of IN, so mind what C1 can stand."
+  calc "How sharp the peak is. It also tells how many times the voltage of IN there is across C1, and roughly how many periods the swing takes to settle."

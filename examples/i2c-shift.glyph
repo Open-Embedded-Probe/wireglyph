@@ -31,6 +31,19 @@ pin SENSOR.SDA  SDA5  open-drain "返事"
   note "どちらかが線を GND へ引くと、M1 がオンになり、反対側も Low になります。向きを切り替える信号はいりません。"
   note "M1 のしきい値が高すぎると、十分にオンになりません。MCU の Low が SENSOR に届かなくなり、中のダイオードを通る向きだけが残ります。3.3 V のゲートでしっかりオンになる MOSFET を選びます。"
 
+@learn
+  need i2c open-drain pull-up mosfet body-diode level-shift rc-time
+  step 1u "誰も線を引いていません。SDA は R1 で {V(SDA)}、SDA5 は R2 で {V(SDA5)} に引き上げられています。M1 のゲートは 3.3 V、ソース（SDA）も 3.3 V で差がないので、M1 はオフで、2 本の線は切り離されています。"
+  step 4u "MCU が SDA を {V(SDA)} に引くと、ゲートの方がソースより約 3.2 V 高くなり、M1 がオンになります。R2 からの {I(M1)} が M1 を通って MCU へ流れ、SDA5 も {V(SDA5)} まで下がります。Low が 5 V の側へ伝わりました。"
+  step 5.2u "MCU が線を離すと、R1 が C1 を、R2 が C2 をためながら、それぞれの線が上がります。SDA が高くなってゲートとの差が減ると、M1 は自然にオフになります。この時は SDA が {V(SDA)}、SDA5 が {V(SDA5)} です。"
+  step 12u "今度は SENSOR が SDA5 を引きます。初めは M1 がオフですが、中のダイオードを通って SDA が下がり、ゲートとの差ができて M1 がオンになります。R1 からの {I(M1)} が M1 を通り、SDA は {V(SDA)} まで下がります。"
+  step 4u M1=4 "しきい値が 4 V の MOSFET では、ゲートとソースの差の 3.3 V で足りず、オンになれません。MCU が SDA を {V(SDA)} に引いても、SDA5 は {V(SDA5)} のままで、SENSOR には何も伝わりません。"
+  step 12u M1=4 "同じ M1 でも、SENSOR が引いた時は、中のダイオードだけで SDA が {V(SDA)} まで下がります。ダイオードの電圧が残るので下がりきらず、余裕の少ない Low になります。"
+  calc VDD - V(SDA)@4u - M1 V "M1 をオンにする電圧の余裕です。ゲートとソースの差から、しきい値を引きます。プラスで、大きいほどしっかりオンになります。"
+  calc VDD / R1 + VCC / R2 A "線を引く側の端子に流れ込む電流です。M1 がオンの間は、両側のプルアップの分が合わさります。I2C の端子が引けるのは普通 3 mA までなので、それ以下にします。"
+  calc τ = R2 * C2 s "SDA5 が上がる時の時定数です。"
+  calc 0.85 * τ s "SDA5 が 30 % から 70 % まで上がる時間です。I2C の決まりでは、100 kHz なら 1 µs、400 kHz なら 0.3 µs 以内です。"
+
 @style
   lang ja
 
@@ -45,3 +58,13 @@ pin SENSOR.SDA  SDA5  open-drain "返事"
   note "While both parts let go of the line, M1 is off. R1 brings SDA up to 3.3 V and R2 brings SDA5 up to 5 V, each on its own. The 5 V never reaches the 3.3 V side."
   note "When either part pulls its line to GND, M1 turns on and the other side goes Low too. No signal is needed to say which way."
   note "If the threshold of M1 is too high, it does not turn on enough. A Low from the MCU no longer reaches SENSOR, and only the way through the diode in M1 is left. Choose a MOSFET that is well on with 3.3 V at its gate."
+  step "Nobody pulls the lines. R1 has SDA up at {V(SDA)} and R2 has SDA5 up at {V(SDA5)}. The gate of M1 is at 3.3 V and so is its source, SDA. With no difference M1 is off, and the two lines are apart."
+  step "The MCU pulls SDA to {V(SDA)}. The gate is now some 3.2 V above the source, and M1 turns on. {I(M1)} from R2 go through M1 into the MCU and SDA5 falls too, to {V(SDA5)}. The Low has reached the 5 V side."
+  step "The MCU lets go. R1 charges C1 and R2 charges C2, and each line rises. As SDA gets higher there is less between gate and source, and M1 turns off by itself. At this moment SDA is at {V(SDA)} and SDA5 at {V(SDA5)}."
+  step "Now SENSOR pulls SDA5. M1 is off at first, but SDA goes down through the diode inside it, and that puts enough between gate and source for M1 to turn on. {I(M1)} from R1 go through M1, and SDA is down at {V(SDA)}."
+  step "With a MOSFET whose threshold is 4 V, the 3.3 V between gate and source are not enough to turn it on. The MCU pulls SDA to {V(SDA)}, but SDA5 stays at {V(SDA5)} and nothing reaches SENSOR."
+  step "With the same M1, when it is SENSOR that pulls, SDA goes down to {V(SDA)} through the diode alone. The voltage of the diode is left, so it does not get all the way down, and it is a Low with little to spare."
+  calc "How much M1 has to spare for turning on: the voltage between gate and source, less the threshold. It has to be above zero, and the more the better."
+  calc "The current into the pin that pulls. While M1 is on, the pull-ups of both sides add up. An I2C pin can usually pull no more than 3 mA, so keep it under that."
+  calc "The time constant SDA5 rises with."
+  calc "How long SDA5 takes from 30 % to 70 %. The rules of I2C allow 1 µs at 100 kHz and 0.3 µs at 400 kHz."

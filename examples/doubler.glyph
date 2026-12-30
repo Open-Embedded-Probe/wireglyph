@@ -22,6 +22,19 @@ R1   OUT GND  10k   "使う側"
   note "整流するだけなら 4.4 V ほどですが、ここでは約 8.5 V になります。ダイオード 2 つ分を引いた、揺れの幅そのものです。"
   note "2 倍になる代わりに、取り出せる電流は半分より少なくなります。R1 を小さくすると、OUT はすぐに下がります。"
 
+@learn
+  need sine capacitor diode charge rectifier
+  step 0.2m "最初の山です。C1 は空なので、IN が上がると X も一緒に押し上げられ、D2 を通って C2 へ {I(D2)} が流れます。C1 にも同じ電流が流れるので、X は IN まで届かず、OUT は {V(OUT)} です。"
+  step 0.7m "IN が {V(IN)} に下がると、C1 が X を引き下げます。X が GND より低くなると D1 が通り、GND から D1 を通って C1 に電流が流れ込みます。C1 の両端は、X の側が高い {V(X,IN)} になりました。"
+  step 1.2m "IN が {V(IN)} に上がると、X は、IN に C1 の電圧を足した {V(X)} まで上がります。D1 は止まり、D2 が通って、C1 の電気が C2 へ移ります。OUT は {V(OUT)} で、IN の頂点の 5 V をもう超えました。"
+  step 8.75m "何回も繰り返して落ち着いた後の、谷の底です。前の山で減った分だけ、D1 から C1 に {I(D1)} が流れて補います。C1 の両端は {V(X,IN)} です。この間、OUT は C2 が支えます。"
+  step 9.25m "次の山の頂上です。X は {V(X)} まで上がり、D2 を {I(D2)} が流れて C2 を補います。OUT は {V(OUT)} で、X よりダイオード 1 本分低い所です。"
+  step 9.25m R1=470 "R1 を 470 Ω にすると、OUT は {V(OUT)} に下がります。C1 が 1 回に運べる電気の量は限られているので、たくさん取り出すと、C1 と C2 の電圧が下がるからです。"
+  calc Vc = V1 - 0.7V V "C1 にたまる電圧の目安です。IN の谷の深さから、D1 の分を引きます。"
+  calc V1 + Vc - 0.7V V "OUT の電圧の目安です。山の高さに C1 の電圧を足し、D2 の分を引きます。"
+  calc Q = V(OUT)@9.25m / R1 / V1.hz C "1 周期に R1 が使う電気の量です。電流に周期をかけます。C1 は、1 回にこれだけを C2 へ運びます。"
+  calc Q / C1 V "そのために、C1 の電圧が 1 回に下がる量です。大きな電流を取り出したい時は、これが小さくなるように、C1 を大きくするか、周波数を上げます。"
+
 @style
   lang ja
 
@@ -32,3 +45,13 @@ R1   OUT GND  10k   "使う側"
   note "While IN is down, C1 fills to about 4.4 V through D1. When IN goes up that comes on top: X gets to over 9 V, and through D2 it goes on to C2."
   note "Just rectified it would be about 4.4 V. Here it is about 8.5 V: all the way from the bottom of the wave to its top, less two diodes."
   note "For twice the voltage there is less than half the current. With a smaller R1, OUT soon goes down."
+  step "The first hill. C1 is empty, so as IN rises it pushes X up with it, and {I(D2)} flow through D2 into C2. The same current flows through C1, so X does not get as high as IN, and OUT is at {V(OUT)}."
+  step "As IN goes down to {V(IN)}, C1 pulls X down. Once X is below GND, D1 conducts and a current flows from GND through D1 into C1. There are now {V(X,IN)} across C1, with the side of X the higher one."
+  step "IN goes up to {V(IN)}, and X goes up to that and the voltage of C1 together, {V(X)}. D1 stops, D2 conducts, and what is stored in C1 moves over to C2. OUT is at {V(OUT)}, already more than the 5 V at the top of IN."
+  step "Many rounds later all has settled. This is the bottom of a valley: {I(D1)} flow through D1 into C1 and make good what it gave on the last hill. There are {V(X,IN)} across C1. Meanwhile C2 holds OUT."
+  step "The top of the next hill. X is up at {V(X)}, and {I(D2)} flow through D2 and top up C2. OUT is at {V(OUT)}, one diode below X."
+  step "With 470 Ω for R1, OUT falls to {V(OUT)}. C1 can only carry so much in each round, and when a lot is taken out the voltages of C1 and C2 go down."
+  calc "Roughly the voltage that C1 stores: the depth of the valley of IN less that of D1."
+  calc "Roughly the voltage of OUT: the height of the hill and the voltage of C1, less that of D2."
+  calc "The charge R1 uses in a period: the current times the period. This is what C1 carries over to C2 each time."
+  calc "How far this lowers the voltage of C1 each time. To take out a large current keep it small, with a larger C1 or a higher frequency."

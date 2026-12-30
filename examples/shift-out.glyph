@@ -39,6 +39,20 @@ pin SR1.QD     QD     output
   note "出力は QA から QH まで 8 つあり、ここでは 4 つだけ使っています。QH' を次の 74HC595 の SER につなぐと、マイコンの端子は 3 本のまま、16 個、24 個と増やせます。"
   note "R1 から R4 は LED の電流を決めます。1 つの出力は 35 mA まで耐えますが、IC 全体では 70 mA までなので、8 個を同時に光らせる時は 1 個 8 mA ほどまでにします。"
 
+@learn
+  need high-low clock flip-flop shift-register led ohm
+  step 1.5m "MCU は、まず D11（DATA）に、送りたい 1 つ目の値を出します。ここでは High（{V(DATA)}）です。クロックはまだ Low なので、SR1 は何も取り込みません。"
+  step 2.2m "D13（CLK）が Low から High に上がりました。SR1 はこの瞬間の DATA を見て、中の 1 段目に 1 を覚えます。出力の QA は {V(QA)} のままで、LED は光りません。"
+  step 4.2m "2 回目のクロックです。DATA は Low なので、1 段目に 0 が入り、さっきの 1 は 2 段目へ送られます。このように、クロックのたびに 1 つずつ奥へずれていきます。"
+  step 9.5m "4 回のクロックで、1、0、1、1 の順に送り終わりました。中では、手前から 1、1、0、1 と並んでいます。それでも、出力はどれもまだ 0 V です。"
+  step 11m "D10（LATCH）が High に上がった瞬間に、中の値が QA〜QD へ一度に写りました。QA、QB、QD が High です。電流は、たとえば QA から R1、LED1 を通って GND へ {I(R1)} だけ流れ、LED1、LED2、LED4 が光ります。"
+  step 17m "2 回目は 0、0、1、0 の順に送ります。ここまでに 3 つ送りましたが、LATCH は Low のままなので、QA は {V(QA)} で、LED は 1 回目の形のままです。"
+  step 22m "LATCH が上がり、新しい値に切り替わりました。3 番目に送った 1 は手前から 2 段目にあるので、QB だけが High になり、LED2 が {I(LED2)} で光ります。"
+  calc I = (SR1 - LED1) / (R1 + 50Ω) A "LED 1 つの電流です。50 Ω は、この図での SR1 の出力の中の抵抗です。"
+  calc I(R1)@11m A "図の計算では、この値です。電流が小さい時の Vf は 2 V より少し低いので、少し多めになります。"
+  calc 70mA / 8 A "8 個すべてを光らせる時に、1 個に流してよい電流です。IC 全体の上限を 8 つで分けます。"
+  calc (SR1 - LED1) / 8mA - 50Ω Ω "1 個に 8 mA 流す時の抵抗です。これより小さくすると、8 個すべてを光らせた時に IC の上限を超えます。"
+
 @style
   lang ja
 
@@ -53,3 +67,14 @@ pin SR1.QD     QD     output
   note "While it takes them in, the LEDs stay as they are. Only when all four are sent and D10 goes High do they change, all together. That line is called the latch. The first time 1, 0, 1, 1 are sent in this order, so the 1 sent first comes out furthest away, at QD."
   note "It has eight outputs, QA to QH, of which four are used here. With QH' led to the SER of the next 74HC595 there are 16 of them or 24, still from three pins of the MCU."
   note "R1 to R4 set the current of the LEDs. One output stands 35 mA, but all of the IC only 70 mA: with eight LEDs lit at once, about 8 mA for each is the most."
+  step "The MCU first puts what it wants to send on D11 (DATA). The first one here is a High, {V(DATA)}. The clock is still Low, so SR1 does not take in anything yet."
+  step "D13 (CLK) has gone from Low to High. At that moment SR1 looks at DATA and keeps a 1 in its first stage. Its output QA is still at {V(QA)} and no LED is lit."
+  step "The second clock. DATA is Low, so a 0 goes into the first stage, and the 1 from before moves on to the second. In this way everything moves one stage further in with each clock."
+  step "Four clocks have sent 1, 0, 1, 1 in this order. Inside, from the near end, they now stand as 1, 1, 0, 1. Still all the outputs are at 0 V."
+  step "The moment D10 (LATCH) went High, what is inside was copied to QA to QD all at once. QA, QB and QD are High. A current of {I(R1)} flows, for one, from QA through R1 and LED1 to GND, and LED1, LED2 and LED4 are lit."
+  step "The second time 0, 0, 1, 0 are sent in this order. Three of them have gone by now, but LATCH is still Low, so QA is at {V(QA)} and the LEDs show the same as before."
+  step "LATCH has gone up and the new values are out. The 1 that was sent third is in the second stage from the near end, so QB alone is High, and LED2 is lit with {I(LED2)}."
+  calc "The current of one LED. The 50 Ω are the resistance inside an output of SR1 in this drawing."
+  calc "This is what the circuit here comes to. At a small current the Vf is a little under 2 V, so it is slightly more."
+  calc "What one LED may have when all eight are lit: the limit of the whole IC shared by eight."
+  calc "The resistor for 8 mA in each. With a smaller one the IC goes over its limit when all eight are lit."

@@ -13,6 +13,18 @@ pin MCU.A0  POT  analog 12bit
   note "真ん中なら電圧は半分の 1.65 V で、12 ビットのマイコンなら 2048 くらいと読めます。端から端まで回すと、0 から 4095 まで変わります。"
   note "両端の間の抵抗は、つまみを回しても変わりません。だから、流れる電流は位置によらず 0.33 mA です。10 kΩ より小さいと無駄な電流が増え、100 kΩ のように大きいと、読む数がふらつきやすくなります。"
 
+@learn
+  need voltage ohm divider input-pin adc source-ohms
+  step "VR1 の中の長い抵抗 10 kΩ は、VDD と GND の間につながっています。電流は VDD から VR1 の端から端まで通って GND へ、いつも {I(VR1)} 流れています。"
+  step "矢印の接点は、この抵抗を 2 つに分けます。今は GND の側が 30 %（3 kΩ）、VDD の側が 70 %（7 kΩ）です。2 つには同じ電流が流れるので、電圧は抵抗の比で分かれます。VDD 側が {V(VDD,POT)}、GND 側、つまり POT の電圧が {V(POT)} です。"
+  step "MCU の入力は電流をほとんど取らないので、接点から先へは電流が流れません。POT の電圧は、つないでも変わらずに A0 へ伝わります。MCU はそれを AD 変換で数に直します。"
+  step VR1=50% "つまみを真ん中へ回すと、両側が 5 kΩ ずつになり、POT は電源の半分の {V(POT)} です。端から端までの抵抗は 10 kΩ のままなので、VR1 を流れる電流も {I(VR1)} のままです。"
+  step VR1=100% "いっぱいまで回すと、接点は VDD の端に着きます。VDD との間の抵抗がなくなり、POT は {V(POT)} です。反対の端まで回せば、GND と同じ 0 V になります。"
+  calc Vpot = VDD * VR1 V "POT の電圧です。VR1 は、接点より GND 側にある抵抗の割合（0〜1）です。"
+  calc Vpot / VDD * 2^12 "12 ビットの AD 変換で読む、およその数です。電源の電圧を 4096（2 の 12 乗）に分けて数えます。いっぱいに回した時は、いちばん大きい 4095 になります。"
+  calc I = VDD / VR1.ohms A "VR1 にいつも流れている電流です。つまみの位置は式に出てきません。"
+  calc par(VR1 * VR1.ohms, (1 - VR1) * VR1.ohms) Ω "A0 から見た、信号の側の抵抗です。上下の抵抗を並列にした値で、真ん中でいちばん大きくなります。マイコンの AD 変換には 10 kΩ 以下がよいとされることが多く、10 kΩ の VR1 なら収まります。"
+
 @style
   lang ja
 
@@ -21,3 +33,12 @@ pin MCU.A0  POT  analog 12bit
   note "Inside a potentiometer is one long resistor, and turning the knob moves a contact, the arrow, along it. With its ends on VDD and GND, POT has a voltage that goes with where the contact is."
   note "In the middle that is half, 1.65 V, and a 12-bit MCU reads it as about 2048. From one end to the other the number goes from 0 to 4095."
   note "From end to end the resistance does not change as the knob is turned, so the current is 0.33 mA wherever it is. With much less than 10 kΩ more current is wasted; with as much as 100 kΩ the numbers tend to be unsteady."
+  step "The long resistor inside VR1, 10 kΩ, lies between VDD and GND. {I(VR1)} flows all the time, from VDD through the whole of VR1 to GND."
+  step "The arrow, the contact, divides this resistor in two: now 30 % (3 kΩ) on the side of GND and 70 % (7 kΩ) on the side of VDD. The same current flows in both, so they share the voltage by their resistances: {V(VDD,POT)} on the side of VDD, and on the side of GND {V(POT)}, which is the voltage of POT."
+  step "The input of the MCU takes hardly any current, so none flows out of the contact. The voltage of POT gets to A0 unchanged, and the MCU turns it into a number."
+  step "Turned to the middle, there are 5 kΩ on either side and POT is at half of the supply, {V(POT)}. From end to end it is still 10 kΩ, so the current in VR1 is still {I(VR1)}."
+  step "Turned all the way, the contact is at the end that is on VDD. No resistance is left between them, and POT is at {V(POT)}. At the other end it would be at 0 V, as GND is."
+  calc "The voltage of POT. VR1 is the share (0 to 1) of the resistor that lies between the contact and GND."
+  calc "Roughly the number a 12-bit converter reads. It counts the voltage in steps of the supply divided by 4096, 2 to the power of 12. Turned all the way it is the largest number, 4095."
+  calc "The current that always flows in VR1. Where the knob stands does not come into it."
+  calc "The resistance of the signal as seen from A0: the two sides in parallel, largest in the middle. For the converter of an MCU 10 kΩ or less is often advised; with a VR1 of 10 kΩ it always is."

@@ -36,6 +36,20 @@ pin MCU.D10  IN4  output
   note "D5 と D10 が High の間は、電流が M1 から M4 へ、左から右に流れます。D9 と D6 なら、右から左に流れます。モーターを止める時は、下の M2 と M4 を両方オンにします。"
   note "M1 と M2 が同時にオンにならないように、片方をオフにしてから 0.1 ms 待って、もう片方をオンにしています。待つ間も巻線の電流は止まらず、M2 の中のダイオードを通って流れます。"
 
+@learn
+  need h-bridge pmos mosfet bjt inductor body-diode level-shift
+  step 1m "D6 と D10 が High なので、下の M2 と M4 がオンです。A も B も GND につながって {V(A)} です。D5 と D9 は Low で、Q1 も Q3 もオフです。R2 と R4 が G1 と G3 を {V(G1)} に引き上げているので、上の M1 と M3 はオフです。"
+  step 2.3m "D6 を Low にして M2 を切り、0.1 ms 後に D5 を High にしました。R1 を通って Q1 のベースに {I(R1)} が流れ、Q1 が G1 を {V(G1)} まで引き下げます。M1 のゲートがソースの VM より 12 V 近く低くなり、M1 がオンになります。"
+  step 5m "電流は VM から M1、L1、M4 を通って GND へ流れます。巻線の両端に 12 V 近くがかかり、電流は増えていって {I(L1)} で落ち着きます。モーターは左から右への電流で回ります。"
+  step 8.05m "D5 を Low にして M1 が切れました。M2 はまだオフですが、巻線の電流 {I(L1)} は止まれません。GND から M2 の中のダイオードを通って上がってくるので、A は 0 V より低い {V(A)} になります。M1 と M2 が両方オフの、短い待ち時間です。"
+  step 8.3m "D6 が High になり、M2 がオンになりました。同じ電流がダイオードではなく M2 の小さな抵抗を通るので、A は {V(A)} とほぼ 0 V で、発熱が減ります。M2 と M4 と巻線の輪で、電流が減っていきます。"
+  step 15m "今度は D9 と D6 が High です。Q3 が G3 を下げて M3 がオンになり、電流は VM から M3、L1、M2 を通って GND へ、右から左に {I(L1)} 流れます。モーターは逆に回ります。"
+  calc I = VM / (L1.ohms + M1.ohms + M4.ohms) A "落ち着いた後の電流です。巻線と、オンの MOSFET 2 つの抵抗が直列に並びます。"
+  calc IC = VM / R2 A "M1 がオンの間、R2 と Q1 を流れる電流です。R2 が小さいほど、オフにする時にゲートの電圧が早く戻りますが、この無駄な電流が増えます。"
+  calc (MCU - 0.75V) / (R1 + 50Ω) A "Q1 のベース電流です。上の IC の 1/20 ほどを流しているので、Q1 は十分にオンになります。"
+  calc VM ^ 2 / R2 W "その間に R2 が熱にする電力です。0.25 W の抵抗で足ります。"
+  calc L1 / (L1.ohms + M1.ohms + M4.ohms) s "巻線の時定数です。電流はこの時間で 63 % まで増えます。待ち時間の 0.1 ms はこれより短いので、その間は電流が切れません。"
+
 @style
   lang ja
 
@@ -48,3 +62,14 @@ pin MCU.D10  IN4  output
   note "M2 and M4 are on the side of GND, so the 3.3 V pins can drive them directly."
   note "While D5 and D10 are High, the current goes through M1 and M4, from left to right. With D9 and D6 it goes from right to left. To stop the motor, the two lower ones, M2 and M4, are both on."
   note "For M1 and M2 never to be on together, one is turned off, and only 0.1 ms later the other is turned on. The current in the winding does not stop meanwhile: it goes through the diode inside M2."
+  step "D6 and D10 are High, so the lower M2 and M4 are on, and A and B are both joined to GND, at {V(A)}. D5 and D9 are Low, and Q1 and Q3 are off. R2 and R4 pull G1 and G3 up to {V(G1)}, so the upper M1 and M3 are off."
+  step "D6 went Low to turn M2 off, and 0.1 ms later D5 went High. {I(R1)} flow through R1 into the base of Q1, which pulls G1 down to {V(G1)}. The gate of M1 is now almost 12 V below its source at VM, and M1 turns on."
+  step "Current flows from VM through M1, L1 and M4 to GND. Almost 12 V stand across the winding, and the current grows and settles at {I(L1)}. From left to right, it turns the motor."
+  step "D5 is Low and M1 is off. M2 is not on yet, but the {I(L1)} of the winding cannot stop. They come up from GND through the diode inside M2, so A is below 0 V, at {V(A)}. This is the short wait with M1 and M2 both off."
+  step "D6 is High and M2 is on. The same current now goes through the small resistance of M2 instead of its diode, so A is at {V(A)}, almost 0 V, and there is less heat. The current dies away in the loop of M2, M4 and the winding."
+  step "Now D9 and D6 are High. Q3 pulls G3 down and M3 turns on. {I(L1)} flow from VM through M3, L1 and M2 to GND, from right to left, and the motor turns the other way."
+  calc "The current once it has settled. The winding is in series with the two MOSFETs that are on."
+  calc "The current through R2 and Q1 while M1 is on. The smaller R2, the sooner the voltage of the gate is back when it turns off, but the more current is wasted here."
+  calc "The base current of Q1. It is about 1/20 of the IC above, so Q1 is fully on."
+  calc "The heat in R2 meanwhile. A resistor for 0.25 W will do."
+  calc "The time constant of the winding: the current grows to 63 % in this time. The wait of 0.1 ms is shorter, so the current does not break off during it."

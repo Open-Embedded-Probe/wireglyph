@@ -19,6 +19,21 @@ LED1 C    GND  3V 20mA
   note "電流が増えて Q1 が流しきれなくなると、C が上がり始めます。すると X が下がって Q1 がオフになり、行き場を失った電流が C を LED の光る高さまで押し上げます。たまった分が出きると、初めに戻ります。"
   note "これを 1 秒に約 10 万回くり返すので、目には光り続けて見えます。ジュールシーフと呼ばれる回路です。"
 
+@learn
+  need led inductor transformer bjt oscillation stored
+  step 159.5u "Q1 がオンになった所です。C が GND の近くの {V(C)} に下がり、C につながる T1 の巻線に約 1.2 V がかかります。もう一方の巻線にも同じ大きさの電圧が出て、X は電池より高い {V(X)} になります。"
+  step 162u "X から R1 を通って、ベースに {I(R1)} が流れます。電池の 1.2 V だけの時より多いので、Q1 はしっかりオンです。その間、T1 の電流は VBAT から Q1 へまっすぐ増え、{I(Q1)} になりました。"
+  step 165u "ベース電流は {I(R1)} なので、Q1 が流せるのは、その約 100 倍までです。電流が {I(Q1)} まで増えて限界に近づくと、C が {V(C)} に上がり始めます。すると巻線の電圧が減り、X も {V(X)} に下がり始めます。"
+  step 165.2u "X が下がるとベース電流が減り、Q1 が流せる電流も減って、C がさらに上がります。この繰り返しで、一気にオフになります。X は {V(X)} まで下がりました。T1 の電流は止まれないので、C を {V(C)} まで押し上げ、LED1 に {I(LED1)} を流します。"
+  step 167u "LED1 が光っている間、T1 には逆向きに {V(C,VBAT)} がかかるので、電流は {I(LED1)} に減っていきます。T1 が、電池の電圧に自分の電圧を足して、LED1 に渡しています。"
+  step 169u "ためた分を出し切ると、LED1 は消え、C が下がります。もう一方の巻線が X を {V(X)} に持ち上げ、Q1 がまたオンになって、初めに戻ります。1 回は約 10 µs なので、目には光り続けて見えます。"
+  calc Ib = (2 * VBAT - 0.75V) / R1 A "Q1 がオンの間のベース電流です。X は電池の約 2 倍の電圧になり、そこからベースの約 0.75 V を引いた分が R1 にかかります。"
+  calc Ipk = Ib * Q1 A "T1 の電流の頂点の目安です。ベース電流の hFE 倍で、Q1 が流しきれなくなります。図では、C が上がり始めるのが早いので、少し小さくなります。R1 を小さくすると増えて、明るくなります。"
+  calc Ton = 100uH * Ipk / VBAT s "頂点まで増えるのにかかる時間です。巻線の 100 µH に、電池の電圧がかかっています。"
+  calc Toff = 100uH * Ipk / (LED1 - VBAT) s "0 まで減るのにかかる時間です。LED の電圧と電池の電圧の差が、逆向きにかかっています。"
+  calc 1 / (Ton + Toff) Hz "1 秒に繰り返す回数です。"
+  calc Ipk / 2 * Toff / (Ton + Toff) A "LED1 を流れる電流の平均です。三角の形の電流が、オフの間だけ流れます。明るさは、この平均で決まります。"
+
 @style
   lang ja
 
@@ -29,3 +44,15 @@ LED1 C    GND  3V 20mA
   note "While Q1 is on, a current builds up in one side of T1. The other side lifts X over the battery meanwhile, which keeps Q1 well on."
   note "When the current has grown to more than Q1 can carry, C begins to go up. That takes X down and Q1 off, and the current, with nowhere to go, pushes C up to where the LED lights. Once it has run out, all begins again."
   note "This happens about a hundred thousand times a second, so the eye sees a steady light. The circuit is known as a joule thief."
+  step "Q1 has just turned on. C is down near GND, at {V(C)}, and about 1.2 V stand across the winding of T1 that is joined to C. The other winding gives just as much, which puts X above the battery, at {V(X)}."
+  step "From X {I(R1)} flow through R1 into the base. That is more than the 1.2 V of the battery alone would give, so Q1 is fully on. Meanwhile the current from VBAT through T1 to Q1 grows in a straight line, by now to {I(Q1)}."
+  step "With {I(R1)} at its base, Q1 can carry no more than about 100 times that. As the current gets close to this limit, at {I(Q1)}, C begins to rise, here to {V(C)}. So there is less voltage across the winding, and X begins to fall too, to {V(X)}."
+  step "As X falls, the base current falls, Q1 can carry less, and C rises further. Going round like this, Q1 is off in an instant, and X is down at {V(X)}. The current of T1 cannot stop: it pushes C up to {V(C)} and drives {I(LED1)} through LED1."
+  step "While LED1 is lit, {V(C,VBAT)} stand across T1 the other way round, and the current is down to {I(LED1)}. T1 adds its own voltage to that of the battery to feed LED1."
+  step "All that was stored is out: LED1 goes dark and C falls. The other winding lifts X to {V(X)}, Q1 turns on again, and it all begins anew. One round takes about 10 µs, so to the eye the LED is always lit."
+  calc "The base current while Q1 is on. X is at about twice the battery, and what is left after the 0.75 V or so of the base stands across R1."
+  calc "Roughly the peak of the current of T1. At hFE times the base current Q1 can carry no more. Here it is a little less, as C begins to rise earlier. With a smaller R1 it is larger and the LED brighter."
+  calc "The time it takes to grow to its peak, with the voltage of the battery across the 100 µH of the winding."
+  calc "The time it takes to fall to 0. The voltage of the LED less that of the battery stands across it the other way round."
+  calc "How many times a second this happens."
+  calc "The average current through LED1. It has the shape of a triangle and flows only while Q1 is off. The brightness goes by this average."

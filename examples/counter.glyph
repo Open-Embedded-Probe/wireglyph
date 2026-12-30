@@ -22,6 +22,19 @@ pin MCU.CLK  CLK  output
   note "時計の IC は、1 秒に 32768 回振れる水晶の信号を、同じように 15 回半分にして、ちょうど 1 秒を作っています。"
   note "マイコンの中のタイマーも、これをたくさん並べたものです。CLK が High の時間の割合を変えても、数え方は変わりません。上がる瞬間だけを見ているからです。"
 
+@learn
+  need high-low clock flip-flop binary led
+  step 0.3 "Q1 も Q2 も Low で、LED は 2 つとも消えています。2 進数の 00 です。DFF1 の D には、Q1 の逆の N1 がつながっていて、今は {V(N1)} の High です。CLK が上がるのを待っています。"
+  step 0.7 "CLK が上がった瞬間に、DFF1 は D の High を取り込み、Q1 が High になりました。LED1 に {I(LED1)} が流れます。N1 は Low に変わり、これが次に取り込む値になります。数は 01 です。"
+  step 1.2 "CLK が Low に下がっても、何も変わりません。フリップフロップは、上がる瞬間にしか D を見ないからです。LED1 は光ったままです。"
+  step 1.7 "2 回目に CLK が上がると、DFF1 は D の Low を取り込み、Q1 は Low に戻ります。その時に N1 が上がります。N1 は DFF2 のクロックなので、DFF2 も切り替わり、Q2 が High になります。数は 10、つまり 2 です。"
+  step 2.7 "3 回目では、Q1 がまた High になります。N1 は下がるだけなので、DFF2 は動きません。LED は 2 つとも光り、数は 11、つまり 3 です。"
+  step 3.7 "4 回目では、Q1 が Low に戻り、N1 が上がって、Q2 も Low に戻ります。数は 00 に戻り、これで 1 周です。3 より大きい数を数えるには、フリップフロップを足します。"
+  calc MCU.CLK.hz Hz "入ってくるクロックの周波数です。"
+  calc MCU.CLK.hz / 2^2 Hz "Q2 の周波数です。フリップフロップ 1 つごとに半分になるので、2 つで 1/4 です。"
+  calc 2^8 "フリップフロップを 8 個並べた時に数えられる通りの数です。0 から 255 まで数えて 0 に戻ります。"
+  calc (VDD - LED1) / (R1 + 50Ω) A "LED1 の電流です。この図の Q1 の出力には、中に 50 Ω があります。"
+
 @style
   lang ja
 
@@ -33,3 +46,13 @@ pin MCU.CLK  CLK  output
   note "With the opposite output of DFF1 as the clock of the next one, it is halved again. Read LED2 and LED1 side by side, and they count in binary: 00, 01, 10, 11, and then 00 again."
   note "Clock ICs make exactly one second this way: they halve the signal of a crystal that swings 32768 times a second, 15 times over."
   note "The timers inside an MCU are many of these in a row. For how long CLK is High makes no difference to the count: only the moment it goes up matters."
+  step "Q1 and Q2 are both Low and both LEDs are dark: 00 in binary. N1, the opposite of Q1, is wired to D of DFF1 and is High now, at {V(N1)}. It is waiting for CLK to go up."
+  step "The moment CLK went up, DFF1 took over the High at D, and Q1 went High. {I(LED1)} flow in LED1. N1 has gone Low, and that is what will be taken over next. The count is 01."
+  step "CLK goes down to Low and nothing changes. A flip-flop looks at D only at the moment its clock goes up. LED1 stays lit."
+  step "At the second rise of CLK, DFF1 takes over the Low at D, and Q1 goes back to Low. At that moment N1 goes up. N1 is the clock of DFF2, so DFF2 changes over too and Q2 goes High. The count is 10, which is 2."
+  step "At the third, Q1 goes High again. N1 only goes down, so DFF2 does not move. Both LEDs are lit: 11, which is 3."
+  step "At the fourth, Q1 goes back to Low, N1 goes up, and Q2 goes back to Low as well. The count is 00 again: that is one round. To count beyond 3, add more flip-flops."
+  calc "The frequency of the clock that comes in."
+  calc "The frequency of Q2. Each flip-flop halves it, so two make a quarter."
+  calc "How many different counts eight flip-flops in a row have. They count from 0 to 255 and go back to 0."
+  calc "The current of LED1. The output Q1 in this picture has 50 Ω inside."

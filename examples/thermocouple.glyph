@@ -28,6 +28,20 @@ pin U1.SO     MISO  output
   note "MCU は CS を Low にして SCK を 32 回動かし、読むだけです。送ることはないので、MOSI はつなぎません。初めの 14 bit が先の温度（0.25 ℃ 刻み）、後ろの 16 bit のうち上の 12 bit が IC の温度（0.0625 ℃ 刻み）です。"
   note "IC は、1 ℃ をいつも 41.276 µV とみなします。本物の熱電対はまっすぐではないので、高い温度では数 ℃ ずれます。線を GND につなぐと正しく測れないので、先が金属に触れる所では、絶縁したものを選びます。"
 
+@learn
+  need voltage prefix adc spi binary
+  need "熱電対" "種類の違う金属の線を先でつなぐと、先と手元の温度の差に応じた、ごく小さな電圧が手元に出ます。温度そのものではなく「差」しか分からないので、手元の温度を別に測って足します（冷接点補償）。1000 ℃ を超える所でも使えるのが強みです。"
+  step 1u "熱電対の先が手元より 100 ℃ 高いので、T+ と T− の間に {V(TP,TM)} が出ています。U1 は、CS が High の間、この電圧と自分の温度をくり返し測り、足し算まで済ませて待っています。"
+  step 2.2u "MCU が CS を {V(CS)} に下げます。U1 は最後に測った値を固定し、いちばん上の桁を MISO に出します。ここからの 32 桁が、温度の知らせです。"
+  step 2.7u "MCU が SCK を上げ、その時の MISO を 1 桁として読みます。初めの桁は {V(MISO)} で 0 です。この桁は符号で、0 ℃ より低い時に 1 になります。"
+  step 7.7u "6 回目のクロックで、MISO が初めて {V(MISO)}、つまり 1 になりました。この桁の重みは 64 ℃ です。続く桁の重みは 32 ℃、16 ℃ と半分ずつになり、1 の桁を足すと 125 ℃ になります。"
+  step 21.7u "17 桁目からは、U1 自身の温度です。20 桁目のここは {V(MISO)} で 1、重みは 16 ℃ です。次の桁の 8 ℃ と、後の 1 ℃ を足して 25 ℃ になります。熱電対の手元の温度として、U1 が足したのがこの値です。"
+  step 36u "32 桁を読み終わると、MCU は CS を {V(CS)} に戻します。U1 は、また測り始めます。次の値ができるまでには 0.1 秒ほどかかります。"
+  calc dT = V1 / 41.276uV °C "熱電対の電圧を、先と手元の温度の差に直します。K 型では、1 ℃ につき約 41 µV です。"
+  calc T = dT + U1.sees °C "差に、手元（U1）の温度を足すと、先の温度になります。U1 が返すのはこの値です。"
+  calc N = floor(T / 0.25) "U1 が初めの 14 桁で送る数です。0.25 ℃ が 1 にあたるので、プログラムでは 0.25 をかけると温度に戻ります。"
+  calc VDD / 2^12 / 41.276uV °C "もし、マイコンの 12 bit の AD 変換で直に読むと、1 段がこれだけの温度にあたります。粗すぎて使えないので、小さな電圧を測る専用の IC を使います。"
+
 @style
   lang ja
 
@@ -40,3 +54,14 @@ pin U1.SO     MISO  output
   note "The voltage only tells the difference, so the temperature at the near end is needed too. The MAX31855 measures its own and adds it. Here the difference is 100 °C and the IC is at 25 °C, so the tip is at 125 °C. Warm up only the IC and the answer rises by as much."
   note "The MCU pulls CS Low, moves SCK 32 times and only reads. It sends nothing, so there is no MOSI. The first 14 bits are the temperature of the tip in steps of 0.25 °C. Of the last 16, the upper 12 are that of the IC, in steps of 0.0625 °C."
   note "The IC always takes 1 °C to be 41.276 µV. A real thermocouple is not that straight, so at high temperatures it is off by some °C. It does not measure right with a wire on GND, so choose an insulated one where the tip touches metal."
+  need "Thermocouples" "Two wires of different metals joined at the tip give a tiny voltage at the near end, which goes with the difference in temperature between the two ends. As it tells only the difference, the temperature at the near end is measured separately and added (cold-junction compensation). Its strength is that it works even above 1000 °C."
+  step "The tip is 100 °C hotter than the near end, so there are {V(TP,TM)} between T+ and T−. While CS is High, U1 measures this voltage and its own temperature over and over, adds them up and waits."
+  step "The MCU takes CS down to {V(CS)}. U1 holds the value it measured last and puts its highest bit on MISO. The 32 bits from here on tell the temperature."
+  step "The MCU raises SCK and reads MISO as one bit. The first is at {V(MISO)}, a 0. This bit is the sign, and it is 1 below 0 °C."
+  step "At the 6th clock MISO is at {V(MISO)} for the first time, a 1. This bit is worth 64 °C. The next are worth 32 °C, 16 °C and so on, half each time, and all those that are 1 add up to 125 °C."
+  step "From the 17th bit on it is the temperature of U1 itself. This is the 20th, a 1 at {V(MISO)}, worth 16 °C. With the 8 °C of the next bit and the 1 °C of a later one that makes 25 °C. It is what U1 added for the near end."
+  step "After 32 bits the MCU takes CS back to {V(CS)} and U1 begins to measure again. The next value takes some 0.1 s."
+  calc "The voltage of the thermocouple made into the difference between tip and near end. A type K gives about 41 µV per °C."
+  calc "The difference plus the temperature of the near end, which is that of U1, is the temperature of the tip. This is what U1 gives."
+  calc "The number U1 sends in its first 14 bits. 1 stands for 0.25 °C, so the program multiplies by 0.25 to get the temperature back."
+  calc "Read directly with the 12-bit converter of an MCU, one step would be this many °C. That is far too coarse, hence an IC made for small voltages."

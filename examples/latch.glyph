@@ -21,6 +21,17 @@ LED1  A   GND  2V 20mA
   note "接点は押した時に何度もはね返りますが、最初に触れた瞬間に Q は切り替わり、その後は動きません。"
   note "両方を同時に押すと、Q も N も High になります。先に離した方の逆が残るので、どちらになるかは指しだいです。SR ラッチと呼ばれ、フリップフロップやメモリーの元になる回路です。"
 
+@learn
+  need high-low gate pull-up bounce flip-flop led
+  step 10m "どちらも押していない状態です。S と R は、R1 と R2 で High です。Q は Low なので、NAND2 の出力 N は High です。その N と S がどちらも High なので、NAND1 の出力 Q は Low です。互いの出力が、互いの今の状態を支えています。"
+  step 25m "SW1 を押すと、S が {V(S)} になります。NAND1 は入力の 1 つが Low なので、Q を High にし、LED1 に {I(LED1)} が流れます。NAND2 の入力は R も Q も High になったので、N は Low に変わります。"
+  step 40m "SW1 を離すと、S は {V(S)} に戻ります。それでも、NAND1 のもう 1 つの入力 N が Low なので、Q は High のままです。押したことを覚えています。押した時に接点がはね返って S が何度か High に戻っても、同じ理由で Q は動きません。"
+  step 65m "SW2 を押すと、R が {V(R)} になります。今度は NAND2 の入力の 1 つが Low なので、N が High になります。NAND1 の入力は S も N も High になり、Q は Low に変わって LED1 が消えます。"
+  step 90m "SW2 を離しても、Q が Low なので N は High のまま、N が High なので Q は Low のままです。初めと同じ状態に戻りました。なお、実物では、電源を入れた時にどちらの状態で始まるかは決まっていません。"
+  calc VDD / R1 A "ボタンを押している間、R1 に流れる電流です。"
+  calc 1uA * R1 V "離している時の S が、3.3 V からどれだけ下がるかの上限です。ロジック IC の入力に流れる電流は 1 µA 以下なので、ほとんど下がりません。"
+  calc (VDD - LED1) / (R3 + 50Ω) A "LED1 の電流です。この図の NAND1 の出力には、中に 50 Ω があります。"
+
 @style
   lang ja
 
@@ -31,3 +42,11 @@ LED1  A   GND  2V 20mA
   note "A NAND gives High as long as either input is Low. Pressing SW1 takes S Low, so Q is High. That goes into NAND2, whose output N goes Low, and N holds an input of NAND1 Low. So Q stays High after SW1 is let go."
   note "The contact bounces as it is pressed, but Q goes over the first time it touches and does not move after that."
   note "With both pressed at once, Q and N are both High, and which state is left depends on which finger goes first. This is an SR latch, which flip-flops and memories are made of."
+  step "Neither button is pressed. R1 and R2 hold S and R High. Q is Low, so N, the output of NAND2, is High. With N and S both High, Q, the output of NAND1, is Low. The two outputs keep each other as they are."
+  step "SW1 is pressed and S is at {V(S)}. With one input Low, NAND1 makes Q High, and {I(LED1)} flow in LED1. Now R and Q, the inputs of NAND2, are both High, so N goes Low."
+  step "SW1 is let go and S is back at {V(S)}. But N, the other input of NAND1, is Low, so Q stays High: it remembers the press. If the contact bounces and S goes back to High a few times, Q does not move, for the same reason."
+  step "SW2 is pressed and R is at {V(R)}. Now one input of NAND2 is Low, so N goes High. S and N, the inputs of NAND1, are both High, so Q goes Low and LED1 is dark."
+  step "SW2 is let go. With Q Low, N stays High, and with N High, Q stays Low. It is back in the state it began in. With real parts there is no telling which of the two states it starts in when switched on."
+  calc "The current in R1 while the button is pressed."
+  calc "The most that S falls below 3.3 V while the button is not pressed. The input of a logic IC takes 1 µA or less, so it hardly falls at all."
+  calc "The current of LED1. The output of NAND1 in this picture has 50 Ω inside."

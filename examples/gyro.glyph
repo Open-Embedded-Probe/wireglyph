@@ -26,6 +26,23 @@ pin U1.AD0   GND  input
   note "0x3B 番から 14 バイト続けて読むと、加速度、温度、回る速さが一度に手に入ります。一度に読めば、どれも同じ瞬間の値です。別々に読むと、途中で新しい値に変わることがあります。"
   note "加速度から求めた傾きは、動かすと乱れます。回る速さを足し合わせた傾きは、滑らかですが少しずつずれます。両方を混ぜて互いの弱い所を補うのが、相補フィルターやカルマンフィルターです。"
 
+@learn
+  need i2c open-drain binary
+  need "レジスター" "IC の中にある、番号の付いた 1 バイトずつの入れ物です。ある番号に書くと IC の設定が変わり、別の番号を読むと測った値が分かります。I2C では、相手の番地の次に送るバイトが、このレジスターの番号になります。続けて読むと、番号は自動で 1 つずつ進みます。"
+  need "加速度と回る速さ" "加速度センサーは、止まっている時は重力（1 g）の向きを示すので、傾きが分かります。ジャイロは、1 秒に何度回っているかを測ります。回る速さに時間をかけて足していくと、回った角度になります。MPU6050 には、この両方が 3 軸ずつ入っています。"
+  step 50u "誰も線を引いていないので、SDA は {V(SDA)} です。U1 は眠っていて、通信はできますが、測ってはいません。"
+  step 123.2u "MCU が番地 0x68 を書く向きで送ると、U1 が SDA を {V(SDA)} に引いて返事をします。R1 から {I(U1.SDA)} が U1 の端子へ流れます。眠っていても、この返事はします。"
+  step 168.2u "0x6B 番に 0x00 を書き終え、U1 が {V(SDA)} で返事をしました。0x6B 番には「眠る」という桁があり、はじめは 1 です。0x00 でそれを 0 にしたので、U1 は目を覚まして測り始めます。"
+  step 3m "U1 は、加速度と回る速さをくり返し測り、終わるたびに自分のレジスターの中を新しい値に書き換えます。線は {V(SDA)} のままで、MCU が読みに来るのを待っています。"
+  step 6.0722m "MCU が「0x3B 番から」と伝えた後、読む向きで番地を送り直しました。U1 が {V(SDA)} に引いて返事をし、ここから U1 がデータを送ります。"
+  step 6.07965m "X の上の 8 桁が届いています。0、0 の次に U1 が線を離し、SDA が {V(SDA)} に上がって 1 になりました。0x20 です。続く下の 8 桁の 0x00 と合わせて、X は 8192 です。"
+  step 6.5m "Y と Z まで 6 バイトを読み終わり、線は {V(SDA)} に戻りました。U1 のつまみで傾きを変えると、波形の下の数が変わります。"
+  calc X = 32 * 256 + 0 "2 つのバイトを 1 つの数にします。0x20 は 32 です。上のバイトに 256 をかけて、下のバイトを足します。"
+  calc Z = 55 * 256 + 109 "Z も同じです。0x37 は 55、0x6D は 109 です。32768 以上になった時は、65536 を引くと負の数になります。"
+  calc atan(X / Z) ° "2 つの比から求めた傾きです。どちらも同じ 16384 で割って g に直すので、比を使う時は割らなくても同じです。"
+  calc sqrt(X^2 + Z^2) / 2^14 "2 の 14 乗（16384）が 1 g です。止まっている時は、合わせた大きさが 1 になります。ずれが大きい時は動いている最中なので、傾きには使えません。"
+  calc 0.1 * 60 ° "ジャイロだけに頼れない理由です。止まっているのに 1 秒に 0.1° 回っていると測ってしまうと、足し続けた角度は 1 分でこれだけずれます。"
+
 @style
   lang ja
 
@@ -37,3 +54,17 @@ pin U1.AD0   GND  input
   note "X, Y and Z follow from 0x3B on, two bytes each, the higher eight bits first. 1 g is 16384, so at 30° X is 0x20 0x00, or 8192 (0.5 g), and Z is 0x37 0x6D, or 14189 (0.87 g)."
   note "Reading 14 bytes from 0x3B on gives the acceleration, the temperature and how fast it turns all at once, and all of the same moment. Read one by one, some may already be of the next."
   note "The lean worked out from the acceleration is upset by movement. The one added up from how fast it turns is smooth but drifts. Complementary and Kalman filters mix the two so that each makes up for the weakness of the other."
+  need "Registers" "Numbered boxes of one byte each inside an IC. Writing to one number changes how the IC is set, and reading another gives what it has measured. Over I2C, the byte that follows the address of the part is the number of the register. When more is read, the number goes up by one each time by itself."
+  need "Acceleration and how fast it turns" "At rest an accelerometer shows which way gravity (1 g) pulls, and so how far it leans. A gyroscope measures how many degrees it turns in a second. Times the time and added up, that gives the angle it has turned. An MPU6050 has both, for three axes each."
+  step "Nobody pulls the line, so SDA is at {V(SDA)}. U1 is asleep. It can talk, but it does not measure."
+  step "The MCU sends the address 0x68 with the bit for writing, and U1 pulls SDA to {V(SDA)} to answer. {I(U1.SDA)} flow through R1 into its pin. It answers even in its sleep."
+  step "0x00 has been written to 0x6B, and U1 answers with {V(SDA)}. One bit of 0x6B means sleep and is 1 at first. 0x00 makes it 0, so U1 wakes up and begins to measure."
+  step "U1 measures the acceleration and how fast it turns, over and over, and each time puts the new values in its registers. The line stays at {V(SDA)}, and U1 waits for the MCU to come and read."
+  step "The MCU has said from 0x3B on, and then sent the address again with the bit for reading. U1 answers by pulling to {V(SDA)}, and from here on it is U1 that sends."
+  step "The upper 8 bits of X are coming in. After 0 and 0, U1 lets go of the line and SDA goes up to {V(SDA)}, a 1. That makes 0x20. With 0x00 for the lower 8 bits, X is 8192."
+  step "Six bytes have been read, Y and Z too, and the line is back at {V(SDA)}. Move the slider of U1 for another angle and the numbers under the wave change."
+  calc "Two bytes made into one number. 0x20 is 32. The upper byte times 256, plus the lower one."
+  calc "The same for Z: 0x37 is 55 and 0x6D is 109. If it comes to 32768 or more, take off 65536 and it is a number below zero."
+  calc "The angle, from the two of them. Both would be divided by the same 16384 to get g, so for this it can be left out."
+  calc "2 to the power of 14, 16384, is 1 g. At rest the two together come to 1. Far from that it is being moved, and is no use for the angle."
+  calc "Why a gyroscope alone will not do. If it finds 0.1° a second while it lies still, the angle added up is off by this much after a minute."

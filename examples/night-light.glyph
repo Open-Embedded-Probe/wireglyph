@@ -15,6 +15,20 @@ LED1 A   K    2V  max 30mA
   note "明るい時は R1 からの電流が LDR1 を通って GND へ抜け、B の電圧は低く、Q1 はオフです。暗くなると LDR1 の抵抗が上がって B が約 0.6 V を超え、Q1 がオンになって LED1 が光ります。"
   note "点く明るさは R1 で決まります。R1 を小さくすると、まだ明るいうちに点きます。境目では LED1 がぼんやり光ります。はっきり点けたいなら、比較器を使うか、マイコンで読みます。"
 
+@learn
+  need voltage current ohm divider photo bjt led
+  step "100 lx の部屋では、LDR1 は約 2 kΩ です。電源から R1 を通ってきた {I(R1)} は、すべて LDR1 を通って GND へ抜けます。R1 の方がずっと大きいので、B は {V(B)} にしかなりません。"
+  step "Q1 のベースとエミッターの間は、約 0.6 V になるまで電流をほとんど通しません。B は {V(B)} なので、Q1 はオフです。LED1 の先が GND につながらず、LED1 には電流が流れないので、消えています。"
+  step LDR1=10lx "10 lx まで暗くなると、LDR1 は 10 kΩ に増えます。受け持つ電圧も増えて、B は {V(B)} に上がります。まだ 0.6 V に足りないので、LED1 は消えたままです。"
+  step LDR1=5lx "5 lx では、B が {V(B)} に届きます。R1 の電流の一部が Q1 のベースに入り始め、その 200 倍（hFE）の電流が、R2、LED1、Q1 の順に流れます。まだ {I(LED1)} なので、ぼんやり光ります。"
+  step LDR1=1lx "1 lx では、LDR1 が約 50 kΩ になります。R1 を通る {I(R1)} のうち、LDR1 へ行くのは {I(LDR1)} だけで、残りはすべてベースに入ります。LED1 の電流は {I(LED1)} に増えて、はっきり光ります。"
+  step LDR1=5lx R1=47k "5 lx のまま R1 を 47 kΩ に減らすと、B へ来る電流が {I(R1)} に増えます。ベースに回る分も増えるので、同じ明るさでも {I(LED1)} が流れて、しっかり点きます。点き始める明るさを決めているのは、R1 です。"
+  calc VDD * LDR1 / (R1 + LDR1) V "Q1 がないとした時の B の電圧です。これが 0.6 V より低ければ消え、高ければ点きます。Q1 がオンになった後の B は、0.6〜0.7 V で止まります。"
+  calc Ron = 0.6V * R1 / (VDD - 0.6V) Ω "B がちょうど 0.6 V になる時の LDR1 の抵抗です。分圧の式を並べ替えて求めます。LDR1 がこれより大きくなると、点き始めます。"
+  calc 10lx * (10kΩ / Ron)^(1 / 0.7) lx "その抵抗になる明るさです。0.7 は、図の LDR1 の抵抗が明るさで変わる度合い（ガンマ）で、10 lx で 10 kΩ の所から計算します。"
+  calc Imax = (VDD - LED1) / R2 A "Q1 が完全にオンになった時の LED1 の電流です。残りの電圧が R2 にかかります。"
+  calc Imax / Q1 A "その電流に必要なベース電流は、hFE（200）で割った値です。R1 を通ってくる電流が、LDR1 へ行く分とこれを合わせたより多ければ、いちばん明るく光ります。"
+
 @style
   lang ja
 
@@ -24,3 +38,14 @@ LED1 A   K    2V  max 30mA
   note "LDR1, a CdS cell, has the less resistance the more light falls on it. One with 10 kΩ at 10 lx has about 2 kΩ in a room at 100 lx, and about 50 kΩ in the dusk at 1 lx."
   note "While it is light, the current of R1 goes through LDR1 to GND, B is low and Q1 is off. As it gets dark, the resistance of LDR1 goes up, B comes over about 0.6 V, Q1 turns on and LED1 lights."
   note "R1 sets how dark it has to be. With a smaller one the light comes on earlier. Close to that point LED1 only glows. For a light that is either on or off, use a comparator, or read the voltage with an MCU."
+  step "In a room at 100 lx LDR1 has about 2 kΩ. The {I(R1)} that come through R1 from the supply all go on through LDR1 to GND. As R1 is so much larger, B is only at {V(B)}."
+  step "Between its base and emitter Q1 lets hardly any current through until there is about 0.6 V. With B at {V(B)}, Q1 is off. Nothing leads from LED1 on to GND, so LED1 has no current and is dark."
+  step "As it gets dark, at 10 lx, LDR1 has 10 kΩ. It takes a larger share of the voltage and B rises to {V(B)}. That is still short of 0.6 V, so LED1 stays dark."
+  step "At 5 lx B gets to {V(B)}. Some of the current of R1 begins to go into the base of Q1, and 200 times as much (the hFE) flows through R2, LED1 and Q1. It is still only {I(LED1)}, so LED1 just glows."
+  step "At 1 lx LDR1 has about 50 kΩ. Of the {I(R1)} in R1 only {I(LDR1)} go to LDR1, and all the rest goes into the base. The current of LED1 grows to {I(LED1)}, and it is clearly lit."
+  step "Still at 5 lx, but with 47 kΩ for R1, {I(R1)} come to B. More of it is left for the base, so in the same light LED1 has {I(LED1)} and is well lit. It is R1 that sets how dark it has to be."
+  calc "Where B would be without Q1. Under 0.6 V the light is off, over it the light is on. Once Q1 is on, B itself stays at 0.6 to 0.7 V."
+  calc "The resistance of LDR1 that puts B at just 0.6 V: the formula of the divider turned round. When LDR1 has more than this, the light begins to come on."
+  calc "The light at which it has that resistance. 0.7 tells how steeply the LDR1 in this drawing goes with the light (its gamma), counted from its 10 kΩ at 10 lx."
+  calc "The current of LED1 with Q1 fully on. What is left of the voltage stands across R2."
+  calc "The current the base needs for that, divided by the hFE of 200. Where R1 brings more than this and what LDR1 takes, the LED is at its brightest."

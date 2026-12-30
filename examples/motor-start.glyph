@@ -25,6 +25,21 @@ pin MCU.OUT  OUT  output
   note "回り始めたモーターは、自分でも電圧を作ります。電池の電圧との差が小さくなるので、速くなるほど電流は減ります。MOT1 のつまみは軽く回っている時の電流で、大きくするほど重い物を回していることになり、遅くなって電流が増えます。"
   note "切った後も、モーターは勢いでしばらく回ります。電流は流れませんが、DRV が VM より低いままなのは、回っている間は電圧を作り続けるからです。切った瞬間の跳ね上がりは D1 が受け止めます。"
 
+@learn
+  need motor ohm source-ohms mosfet freewheel inrush
+  step 10m "OUT は Low で、M1 はオフです。モーターは止まっていて、電流は流れません。電池の電圧 VM は {V(VM)} です。"
+  step 25m "OUT が High になり、M1 がオンになってすぐの所です。モーターはまだほとんど回っていないので、巻線の抵抗だけで電流が決まり、{I(MOT1)} も流れます。電池からモーター、M1 を通って GND へ流れます。"
+  step 25m "この電流は、電池の中の抵抗（0.5 Ω）も通ります。そこで {I(MOT1)} × 0.5 Ω の電圧が失われ、VM は {V(VM)} まで下がりました。同じ電池で動くマイコンも、この低い電圧で動くことになります。"
+  step 100m "モーターが速く回るほど、モーター自身が作る電圧（逆起電力）が大きくなり、電池の電圧を打ち消します。巻線にかかる電圧が減るので、電流は {I(MOT1)} に減り、VM も {V(VM)} まで戻ってきました。"
+  step 390m "速さが落ち着くと、電流は {I(MOT1)} です。回し続けるのに要る力の分だけが残りました。はじめの 1/6 ほどです。"
+  step 400.002m "OUT が Low になり、M1 がオフになった直後です。巻線の電流 {I(MOT1)} は急に止まれず、DRV を {V(DRV)} まで押し上げ、D1 を通って VM へ戻ります。巻線のコイルは小さいので、すぐになくなります。"
+  step 450m "電流はもう {I(MOT1)} ですが、モーターは勢いで回っています。作り続けている電圧は {V(VM,DRV)} で、その分だけ DRV が VM より低くなります。遅くなるにつれて、差は小さくなります。"
+  calc RM = 4.5V / 1.2A Ω "モーターの巻線の抵抗です。データシートの、軸を止めた時の電流（1.2 A）から求めます。"
+  calc I = BAT1 / (RM + BAT1.ohms + M1.ohms) A "回り始めの瞬間に流れうる電流です。巻線、電池の中、M1 の抵抗が直列に並びます。実際には、電流が増える間にも少し回り始めるので、少し小さくなります。"
+  calc BAT1 - I * BAT1.ohms V "その時の電池の電圧です。マイコンがリセットされる電圧より高いかを確かめます。"
+  calc I(MOT1)@390m * RM V "落ち着いた後、巻線の抵抗にかかっている電圧です。"
+  calc V(VM,DRV)@390m - I(MOT1)@390m * RM V "モーターにかかる電圧から上の値を引いた残りが、モーターが作っている電圧です。速さに比例します。"
+
 @style
   lang ja
 
@@ -37,3 +52,15 @@ pin MCU.OUT  OUT  output
   note "A motor that stands still is nothing but its winding. At first many times the current flows that it takes while it turns, and the voltage of the battery (VM) goes down by as much. An MCU on the same battery may stop at that moment."
   note "Once it turns, a motor makes a voltage of its own. That leaves less of the battery's voltage, so the faster it is, the less current it takes. The slider of MOT1 is the current it takes while it turns. A larger one means there is more to move: it is slower and takes more."
   note "After it is switched off, the motor goes on turning for a while. No current flows, but DRV stays under VM, as the motor makes a voltage for as long as it turns. D1 takes up the kick at the moment it is switched off."
+  step "OUT is Low and M1 is off. The motor is at rest and no current flows. The voltage of the battery, VM, is {V(VM)}."
+  step "OUT has just gone High and M1 is on. The motor hardly turns yet, so only the resistance of its winding sets the current, and as much as {I(MOT1)} flow, from the battery through the motor and M1 to GND."
+  step "The same current goes through the resistance inside the battery, 0.5 Ω. That takes {I(MOT1)} × 0.5 Ω, and VM is down at {V(VM)}. An MCU on the same battery has to do with this low voltage as well."
+  step "The faster the motor turns, the more voltage it makes itself (its back-EMF), and that works against the battery. Less is left for the winding, so the current is down to {I(MOT1)}, and VM has come back up to {V(VM)}."
+  step "Once its speed has settled, the current is {I(MOT1)}: just enough to keep it turning, and about a sixth of what it was at first."
+  step "OUT has just gone Low and M1 is off. The {I(MOT1)} of the winding cannot stop at once. They push DRV up to {V(DRV)} and go through D1 back to VM. The winding is only a small coil, so this is soon over."
+  step "The current is {I(MOT1)} by now, but the motor still turns by its own momentum. It goes on making {V(VM,DRV)}, and DRV is that much below VM. As it slows down, the difference gets smaller."
+  calc "The resistance of the winding, from the current the datasheet gives for a motor whose shaft is held still: 1.2 A."
+  calc "The current there could be at the very start. The winding, the inside of the battery and M1 are in series. In truth the motor begins to turn while the current still grows, so it is a little less."
+  calc "The voltage of the battery at that moment. Check whether it is above the voltage at which the MCU resets."
+  calc "The voltage across the resistance of the winding once the speed has settled."
+  calc "Take that from the voltage across the motor, and what is left is the voltage the motor makes itself. It goes with the speed."

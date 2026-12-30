@@ -31,6 +31,21 @@ pin ESP32.IO0  IO0  input   "起動モード"
   note "2 つのトランジスターは、互いに相手の信号線へエミッターをつないでいます。そのため、DTR と RTS が両方 High でも両方 Low でも、どちらもオフのままです。シリアル通信を始めただけではリセットされません。"
   note "C1 を大きくすると EN の上がり方が遅くなります。IO0 が High に戻った後で起動すると、書き込みモードになりません。"
 
+@learn
+  need high-low bjt saturation pull-up reset rc-time
+  step 10m "DTR も RTS も High です。Q1 のベース（B1）もエミッター（RTS）も {V(RTS)} で差がないので、Q1 はオフです。Q2 も同じです。EN は R3 で {V(EN)}、IO0 は R4 で {V(IO0)} に保たれ、ESP32 は普通に動いています。"
+  step 50m "RTS だけが Low です。DTR から R1、Q1 のベース、RTS の順に {I(R1)} が流れ、Q1 がオンになります。Q1 は EN を {V(EN)} まで引くので、ESP32 はリセットで止まります。C1 の電気も、この時に抜けています。"
+  step 120.5m "書き込みソフトが DTR も Low にしました。Q1 のベースが {V(B1)} に下がったので、Q1 はオフです。Q2 も、ベースとエミッターがどちらも Low なのでオフです。EN は R3 と C1 の速さで上がり始めたばかりで、{V(EN)} です。"
+  step 122m "RTS が High に戻りました。今度は RTS から R2、Q2 のベース、DTR の順に {I(R2)} が流れ、Q2 がオンになって IO0 を {V(IO0)} に引きます。EN はまだ {V(EN)} なので、ESP32 は止まったままです。"
+  step 140m "EN は {V(EN)} まで上がりました。途中で High と読まれる電圧を超えた瞬間に、ESP32 が起動し、IO0 を見ています。IO0 はその前から {V(IO0)} なので、書き込みモードに入ります。"
+  step 185m "DTR も High に戻り、Q2 がオフになりました。IO0 は R4 で {V(IO0)} に戻ります。モードは起動の瞬間に決まっているので、ここで IO0 が変わっても、書き込みモードのまま続きます。"
+  step 172m C1=10u "C1 を 10 µF にすると、EN の上がり方が 10 倍遅くなります。IO0 がもう {V(IO0)} に戻ったのに、EN はまだ {V(EN)} です。ESP32 が起動する時には IO0 が High なので、普通のモードで動き始めてしまいます。"
+  calc τ = R3 * C1 s "EN が上がる速さの時定数です。"
+  calc 1.2 * τ s "EN が電源の 70 % に届いて、起動するまでの時間です。IO0 が Low になるのは EN が上がり始めてから 1 ms 後なので、これより長い必要があります。"
+  calc 50ms / (1.2 * R3) F "IO0 が Low でいる約 50 ms の間に起動させるための、いちばん大きな C1 です。"
+  calc IB = (3.3V - 0.7V) / R1 A "Q1 がオンの時のベース電流です。R1 の両端に、DTR の 3.3 V から約 0.7 V を引いた電圧がかかります。"
+  calc VDD / R3 / IB "コレクター電流が、ベース電流の何倍かを表します。hFE の 100 倍よりずっと小さいので、Q1 は完全にオンになります。"
+
 @style
   lang ja
 
@@ -43,3 +58,15 @@ pin ESP32.IO0  IO0  input   "起動モード"
   note "With only RTS Low, Q1 turns on and EN is Low. Then DTR goes Low and RTS High: EN rises slowly because of C1, and IO0 is Low in the meantime."
   note "Each transistor has its emitter on the signal of the other. With DTR and RTS both High, or both Low, neither turns on: opening the serial port alone does not reset the chip."
   note "A larger C1 makes EN rise more slowly. If the chip starts only after IO0 is High again, it is not in download mode."
+  step "DTR and RTS are both High. The base of Q1 (B1) and its emitter (RTS) are both at {V(RTS)}, so Q1 is off, and so is Q2. R3 holds EN at {V(EN)} and R4 holds IO0 at {V(IO0)}, and the ESP32 runs as usual."
+  step "Only RTS is Low. {I(R1)} flow from DTR through R1 and the base of Q1 into RTS, and Q1 turns on. It pulls EN down to {V(EN)}, so the ESP32 is held in reset. C1 has been emptied as well."
+  step "The program on the PC has taken DTR Low too. The base of Q1 has gone down to {V(B1)}, and Q1 is off. So is Q2, with both its base and its emitter Low. EN has only begun to rise, at the pace of R3 and C1, and is at {V(EN)}."
+  step "RTS is High again. Now {I(R2)} flow from RTS through R2 and the base of Q2 into DTR. Q2 turns on and pulls IO0 to {V(IO0)}. EN is still at {V(EN)}, so the ESP32 has not started."
+  step "EN has come up to {V(EN)}. At the instant it passed the voltage that reads as High, the ESP32 started and looked at IO0. That had been at {V(IO0)} for a while, so it is in the mode for loading a program."
+  step "DTR is High again as well, Q2 is off, and R4 takes IO0 back to {V(IO0)}. The mode was settled when it started, so changing IO0 now makes no difference: the loading goes on."
+  step "With 10 µF for C1, EN rises ten times as slowly. IO0 is back at {V(IO0)} already, and EN is only at {V(EN)}. By the time the ESP32 starts IO0 is High, and it starts as usual instead of waiting for a program."
+  calc "The time constant with which EN rises."
+  calc "The time until EN is at 70 % of the supply and the ESP32 starts. IO0 goes Low 1 ms after EN begins to rise, so it has to be longer than that."
+  calc "The largest C1 that starts it within the 50 ms or so for which IO0 is Low."
+  calc "The base current of Q1 when it is on. Across R1 stands the 3.3 V of DTR less about 0.7 V."
+  calc "How many times the base current the collector current is. It is far below the hFE of 100, so Q1 is fully on."

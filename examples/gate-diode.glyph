@@ -23,6 +23,20 @@ pin MCU.OUT  OUT  output
   note "ゲートには容量があるので、電圧は R1 を通ってゆっくり変わります。その間だけ、オンとオフが遅れます。"
   note "オンにする時、電流は R1 だけを通ります。オフにする時は、D1 も通ってすぐに抜けます。D1 を外すと、オフになるのが遅れます。"
 
+@learn
+  need mosfet gate-charge rc-time diode ohm output-pin
+  step 2u "OUT は Low で、GATE は {V(GATE)} です。M1 はオフで、LOAD1 に電流は流れず、DRV は 5 V のままです。"
+  step 5.5u "OUT が High になると、R1 を通って {I(R1)} がゲートの容量 C1 に流れ込みます。D1 は、OUT の方が高い時は逆向きなので、電流を通しません。GATE はまだ {V(GATE)} で、しきい値の 1.5 V より低いので、M1 はオフのままです。"
+  step 7u "GATE が 1.5 V を超えて、M1 がオンになりました。今は {V(GATE)} です。DRV は {V(DRV)} に下がり、LOAD1 に {I(LOAD1)} が流れています。OUT が High になってから、1 µs ほど遅れています。"
+  step 20.1u "OUT が Low になると、今度は GATE の方が高くなり、D1 が順方向になります。C1 の電気は、R1 の {I(R1)} よりずっと多い {I(D1)} が D1 を通って、端子へ一気に抜けます。GATE は、もう {V(GATE)} まで下がりました。"
+  step 21u "GATE は {V(GATE)} で、しきい値を下回って M1 はオフです。DRV は {V(DRV)} に戻りました。GATE が約 0.7 V より下がると D1 は流れなくなり、残りは R1 からゆっくり抜けますが、M1 はもう切れています。"
+  step 21u D1=off "D1 がないと、抜ける道も R1 だけです。同じ時刻でも GATE はまだ {V(GATE)} あり、M1 はオンのままで、LOAD1 に {I(LOAD1)} が流れ続けています。"
+  calc τ = (R1 + 50Ω) * C1 s "オンにする時の時定数です。50 Ω は端子の中の抵抗です。"
+  calc τ * ln(MCU / (MCU - M1)) s "OUT が High になってから、GATE がしきい値に届くまでの時間です。M1 がオンになる遅れです。"
+  calc τ * ln(MCU / M1) s "D1 がない時に、GATE が 5 V からしきい値まで下がる時間です。オンの遅れより長くなります。"
+  calc 50Ω * C1 * ln((MCU - 0.7V) / (M1 - 0.7V)) s "D1 がある時の同じ時間です。端子の中の抵抗だけを通り、D1 の約 0.7 V へ向かって下がるとして計算します。"
+  calc (MCU - 0.7V) / 50Ω A "オフにする瞬間に、端子へ流れ込みうる電流です。短い間でも端子の定格を超えることがあるので、実物では D1 に直列に小さな抵抗を入れて抑えます。"
+
 @style
   lang ja
 
@@ -33,3 +47,14 @@ pin MCU.OUT  OUT  output
   C1 "capacitance of the gate"
   note "A gate has a capacitance, so its voltage changes slowly through R1, and M1 turns on and off that much later."
   note "To turn on, the current has only R1 to go through. To turn off, it also goes through D1 and is gone at once. Take D1 out and turning off is delayed."
+  step "OUT is Low and GATE is at {V(GATE)}. M1 is off, no current flows in LOAD1, and DRV stays at 5 V."
+  step "OUT goes High. {I(R1)} flow through R1 into C1, the capacitance of the gate. With OUT the higher one, D1 points the wrong way and lets nothing through. GATE is only at {V(GATE)}, below the threshold of 1.5 V, and M1 is still off."
+  step "GATE has passed 1.5 V and M1 is on. GATE is now at {V(GATE)}, DRV has come down to {V(DRV)}, and {I(LOAD1)} flow in LOAD1. That is about 1 µs later than OUT went High."
+  step "OUT goes Low. Now GATE is the higher one, and D1 conducts. {I(D1)}, far more than the {I(R1)} of R1, rush out of C1 through D1 into the pin. GATE is already down to {V(GATE)}."
+  step "GATE is at {V(GATE)}, below the threshold, so M1 is off and DRV is back at {V(DRV)}. Below about 0.7 V D1 no longer conducts and the rest leaves slowly through R1, but by then M1 is off."
+  step "Without D1 there is only R1 to leave by. At the same moment GATE is still at {V(GATE)}, M1 is still on, and {I(LOAD1)} go on flowing in LOAD1."
+  calc "The time constant for turning on. The 50 Ω are the resistance inside the pin."
+  calc "The time from OUT going High until GATE is at the threshold: how late M1 turns on."
+  calc "The time GATE takes from 5 V down to the threshold without D1. It is longer than the delay for turning on."
+  calc "The same with D1. It is worked out as going through the resistance inside the pin only, and falling towards the 0.7 V or so of D1."
+  calc "The current that may flow into the pin at the moment it goes Low. Short as it is, it can be more than the pin is made for, so real circuits put a small resistor in series with D1."

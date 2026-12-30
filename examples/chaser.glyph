@@ -38,6 +38,19 @@ LED5  A5 GND  2V 20mA
   note "光っている LED はいつも 1 つなので、LED の GND 側を 1 つにまとめて、抵抗を 1 本で済ませることもできます。2 つ以上が同時に光る回路では、ここのように LED ごとに付けます。"
   note "進む速さは 555 が決めます。R2 か C1 を大きくすると、ゆっくりになります。初めの 1 回だけは、C1 を 0 V から充電するので長くなります。"
 
+@learn
+  need led timer555 rc-time clock flip-flop
+  need "CD4017" "クロックの立ち上がりを数えて、Q0〜Q9 の 10 本のうち、数に当たる 1 本だけを High にする IC です。中では、フリップフロップが数を覚えています。CLR を High にすると、数は 0 に戻り、Q0 が High になります。"
+  step 40m "555 は、C1 を充電しては放電し、CLK に High と Low を繰り返し出します。今は充電中で、CAP は {V(CAP)}、CLK は High です。U1 の数は 0 なので、Q0 だけが High で、LED1 に {I(LED1)} が流れます。"
+  step 110m "CAP が 2/3 に届いて CLK は Low に下がり、C1 は R2 を通って放電しています。U1 は、CLK が下がった時には動きません。光っているのは LED1 のままです。"
+  step 150m "CAP が 1/3 まで下がり、CLK が上がりました。この瞬間に U1 の数が 1 になり、Q0 は Low、Q1 は High に変わります。LED1 が消えて、LED2 が光ります。"
+  step 460m "CLK が上がるたびに、Q2、Q3、Q4 と 1 つずつ進みました。4 回目の立ち上がりの後の今は、Q4 が {V(Q4)} で、LED5 が光っています。"
+  step 560m "5 回目の立ち上がりで Q5（END）が High になりますが、END は CLR につながっているので、その瞬間に数が 0 に戻ります。END は {V(END)} に戻り、Q0 が High です。LED1 から次の 1 周が始まります。"
+  calc next = ln(2) * (R1 + 2 * R2) * C1 s "1 つ進むのにかかる時間、つまり 555 の周期です。充電は R1 と R2 を、放電は R2 だけを通ります。"
+  calc 5 * next s "LED 5 つを 1 周する時間です。"
+  calc (VCC - LED1) / (R3 + 50Ω) A "光っている LED の電流です。この図の U1 の出力には、中に 50 Ω があります。"
+  calc 0.2s / (ln(2) * (R1 + 2 * R2)) F "逆に、1 つ進むのを 0.2 秒にしたい時の C1 です。式を並べ替えて求め、近い値の部品を選びます。"
+
 @style
   lang ja
 
@@ -48,3 +61,13 @@ LED5  A5 GND  2V 20mA
   note "With Q5 wired to CLR, it goes back to Q0 the moment it gets to the sixth, so five make a round. Wire another output there for a round of any number from 2 to 9."
   note "Only one LED is ever lit, so all could be joined on the side of GND and share a single resistor. Where two or more are lit at once, each LED needs a resistor of its own, as here."
   note "The 555 sets the pace. A larger R2 or C1 slows it down. Only the first step takes longer, as C1 charges from 0 V."
+  need "CD4017" "An IC that counts the rising edges of its clock and makes High just the one of its ten outputs, Q0 to Q9, that belongs to the count. Flip-flops inside it remember the count. A High at CLR takes the count back to 0, with Q0 High."
+  step "The 555 charges and empties C1 in turn and gives High and Low again and again on CLK. Now it is charging: CAP is at {V(CAP)} and CLK is High. The count of U1 is 0, so Q0 alone is High, and {I(LED1)} flow through LED1."
+  step "CAP got to two thirds, CLK went down to Low, and C1 is emptying through R2. U1 does nothing when CLK goes down. It is still LED1 that is lit."
+  step "CAP came down to one third and CLK went up. At that moment the count of U1 became 1: Q0 went Low and Q1 High. LED1 is dark and LED2 is lit."
+  step "With each rise of CLK it moved on by one, to Q2, Q3 and Q4. Now, after the fourth, Q4 is at {V(Q4)} and LED5 is lit."
+  step "The fifth rise makes Q5 (END) High. But END is wired to CLR, so the count goes back to 0 at that very moment. END is back at {V(END)} and Q0 is High. The next round starts with LED1."
+  calc "The time of one step, which is the period of the 555. It charges through R1 and R2 and empties through R2 alone."
+  calc "The time once round all five LEDs."
+  calc "The current of the lit LED. The outputs of U1 in this picture have 50 Ω inside."
+  calc "The other way round: the C1 for a step of 0.2 seconds. Rearrange the formula, then take a part of a value close to it."

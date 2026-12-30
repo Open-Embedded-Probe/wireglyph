@@ -28,9 +28,9 @@ pin DR1.VSS   V5   power
 @show
   wave MOT1 A1 A2
   zoom 0..150m "正転"
-  zoom 150m..300m "手を離す"
+  zoom 150m..300m "ブレーキ（両方 Low）"
   zoom 300m..450m "逆転"
-  zoom 450m..600m "ブレーキ"
+  zoom 450m..600m "ブレーキ（両方 High）"
   at 120m
   measure current MOT1 max 2
   note "L298N は、古くからあるモーター用の IC で、安いモジュールでよく見ます。IN1 と IN2 で向きを、ENA で動かすかどうかを決めます。4 つの出力で、モーターを 2 つ動かせます。"
@@ -38,16 +38,41 @@ pin DR1.VSS   V5   power
   note "失った電圧は、熱になります。1 A を流し続けると約 2.5 W なので、大きな放熱板が付いています。電池や低い電圧で使うなら、TB6612FNG や DRV8835 のような MOSFET のものが向いています。"
   note "モーターを切った瞬間の電流を逃がすダイオードは、中に入っていません。D1〜D4 を必ず付けます。市販のモジュールには付いています。"
 
+@learn
+  need motor h-bridge bjt saturation freewheel schottky power
+  step 25m "IN1 だけが High です。DR1 の中のトランジスターが、OUT1 を VM へ、OUT2 を GND へつなぎます。{I(MOT1)} が VM から OUT1、モーター、OUT2 を通って GND へ流れます。A1 は {V(A1)}、A2 は {V(A2)} で、VM からも GND からも 1 V ほどずれています。"
+  step 140m "速さが落ち着いて、電流は {I(MOT1)} に減りました。それでも A1 は {V(A1)}、A2 は {V(A2)} です。オンのトランジスターに残る電圧は、MOSFET と違って、電流が減ってもあまり減りません。"
+  step 150.02m "IN1 も Low になった直後です。ENA が High のままなので、今度は両方の出力が GND の側につながろうとします。巻線の電流 {I(MOT1)} は急に止まれず、GND から D3 を通ってモーター、OUT2 へと流れ続けます。A1 は {V(A1)} です。"
+  step 152m "巻線の電流が切れると、モーターが作る電圧で、逆向きに {I(MOT1)} が流れます。A1 から OUT1 を通って GND へ、そして D4 を通って A2 へ戻る輪です。この電流がブレーキになって、早く止まります。"
+  step 301m "IN2 だけが High になり、A2 が {V(A2)}、A1 が {V(A1)} です。電流は A2 から A1 へ {I(MOT1)} 流れ、モーターは逆に回り始めます。"
+  step 452m "IN1 も IN2 も High にすると、両方の出力が VM の側につながろうとします。モーターが作る電圧で、VM から OUT1、モーター、D2 を通って VM へ戻る輪に {I(MOT1)} が流れ、これもブレーキになります。"
+  calc Vm = V(A1,A2)@25m V "回り始めてすぐ、モーターに実際にかかっている電圧です。"
+  calc VM - Vm V "DR1 の中で失う電圧です。電源の側と GND の側の 2 か所を足した値です。"
+  calc (VM - Vm) * I(MOT1)@25m W "その時に DR1 が熱にする電力です。失う電圧 × 電流で求めます。"
+  calc I(MOT1)@25m * 0.5Ω V "比べるために、合わせて 0.5 Ω の MOSFET の IC で失う電圧です。ずっと小さく済みます。"
+  calc VM - 2V V "電流が 1 A に近い時は、2 V 以上を失うと見ておきます。モーターに要る電圧に足りないなら、VM を高くします。"
+
 @style
   lang ja
 
 @text en
   title A motor driver that takes much of the voltage (L298N)
   zoom "forward"
-  zoom "let go"
+  zoom "brake, both Low"
   zoom "reverse"
-  zoom "brake"
+  zoom "brake, both High"
   note "The L298N is an old IC for motors, found on many cheap modules. IN1 and IN2 say which way, and ENA whether at all. With its four outputs it drives two motors."
   note "Unlike newer ones it has bipolar transistors inside, not MOSFETs. The one to the supply and the one to ground each take 0.7 V or more. At 1 A that is some 2.5 V together. With a supply of 6 V the motor gets only about 4.6 V."
   note "The voltage it takes turns into heat: with 1 A all the time some 2.5 W, hence the large heat sink. For batteries, or a low voltage, one with MOSFETs such as a TB6612FNG or a DRV8835 does better."
   note "There are no diodes inside for the current of the motor as it is turned off. D1 to D4 have to be there. Modules come with them."
+  step "Only IN1 is High. The transistors in DR1 join OUT1 to VM and OUT2 to GND. {I(MOT1)} flow from VM through OUT1, the motor and OUT2 to GND. A1 is at {V(A1)} and A2 at {V(A2)}, each about 1 V away from VM or GND."
+  step "The speed has settled, and the current is down to {I(MOT1)}. Even so A1 is at {V(A1)} and A2 at {V(A2)}. Unlike with a MOSFET, what is left across a transistor that is on hardly shrinks with the current."
+  step "IN1 has just gone Low too. ENA is still High, so both outputs now try to pull to GND. The {I(MOT1)} of the winding cannot stop at once and go on from GND through D3, the motor and OUT2. A1 is at {V(A1)}."
+  step "Once that is over, the voltage the motor makes sends {I(MOT1)} the other way: from A1 through OUT1 to GND, and through D4 back to A2. This current is a brake, and the motor soon stops."
+  step "Only IN2 is High, with A2 at {V(A2)} and A1 at {V(A1)}. {I(MOT1)} flow from A2 to A1, and the motor begins to turn the other way."
+  step "With IN1 and IN2 both High, both outputs try to join VM. The voltage of the motor sends {I(MOT1)} round from VM through OUT1, the motor and D2 back to VM. This is a brake as well."
+  calc "The voltage that is really across the motor soon after it starts."
+  calc "The voltage lost inside DR1: that on the side of the supply and that on the side of GND together."
+  calc "The heat in DR1 at that moment: the voltage lost times the current."
+  calc "To compare, the voltage lost in an IC with MOSFETs of 0.5 Ω together. It is far less."
+  calc "Near 1 A, count on losing 2 V or more. If what is left is too little for the motor, take a higher VM."

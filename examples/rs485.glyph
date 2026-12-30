@@ -30,7 +30,8 @@ pin FAR.RX  RO   input
 
 @show
   slider V1 0..30V
-  slider C1 C2 100p..10n
+  slider C1 100p..10n
+  slider C2 100p..10n
   slider R1 R2 60..10k
   wave A B FAR.RX
   zoom 15u..60u "雑音を細かく見る"
@@ -40,6 +41,20 @@ pin FAR.RX  RO   input
   note "C1 だけを 10 nF にすると、雑音が片方に多く乗ります。差まで揺れて、読みが乱れます。"
   note "MCU の UART をそのままつなぎます。DE を High にしている間だけ送れるので、送り終えたら Low にして、線を相手に譲ります。1 組の線で、順番に両方から送れます。"
   note "終端の 120 Ω は、線の端で信号がはね返るのを防ぎます。長い線の両端に 1 つずつ入れます。この計算では、はね返りは扱いません。"
+
+@learn
+  need voltage uart differential noise termination series-parallel capacitor
+  step 10u "DE が High なので、U1 は 2 本の線を動かしています。DI は High なので A を高くし、A と B の差は {V(A,B)} です。U2 はこの差がプラスなのを見て、RO を {V(RO)} の High にします。"
+  step 30u "DI が Low（スタートビット）になると、U1 は 2 本の高さを入れ替えます。A は {V(A)}、B は {V(B)} で、差は {V(A,B)} です。U2 は差がマイナスなので、RO を {V(RO)} の Low にします。"
+  step 31.6u "同じスタートビットの途中です。雑音の電圧 NOISE が変わる向きが逆になり、C1 と C2 を通る電流も逆になったので、A は {V(A)}、B は {V(B)} まで動きました。それでも差は {V(A,B)} で、読みは Low のままです。"
+  step 46.7u "いちばん下の桁の 1 です。雑音で 2 本とも揺れていますが、差は {V(A,B)} なので、FAR は 1 と読みます。1 本の線で GND から見る方式なら、この揺れが、そのまま読み違いになります。"
+  step 30u C1=10n C2=10n "雑音の乗る道が 10 倍太くなった場合です。A は {V(A)}、B は {V(B)} と、どちらも大きく動きますが、差は {V(A,B)} のままです。ただし実物の MAX485 が受けられるのは、GND から見て −7〜12 V の間だけです。B はもう超えているので、差が正しくても、読める保証がありません。"
+  step 27u C1=10n "C1 だけを 10 nF にすると、雑音は A に多く乗ります。A は {V(A)}、B は {V(B)} で、差まで {V(A,B)} に変わりました。送っているのはスタートビットの Low なのに、RO は {V(RO)} の High です。差で読む方式は、雑音が 2 本に同じように乗る時にだけ効きます。"
+  step 30u R1=10k R2=10k "終端を両方 10 kΩ にすると、U1 の負担が減って差は {V(A,B)} に広がります。この計算では良く見えますが、実物の長い線では、端で信号がはね返って波形が乱れます。線と同じ 120 Ω を両端に入れるのは、そのためです。"
+  calc Rt = par(R1, R2) Ω "U1 から見た負荷です。終端が両端にあるので、120 Ω が 2 本並列になります。"
+  calc 2.5V / Rt A "差を 2.5 V にするために、終端に流し続ける電流です。A から B へ（Low の時は B から A へ）流れます。"
+  calc 2 * pi * V1.hz * C1 * V1 A "雑音が C1 を通って A に流し込む電流の、いちばん大きい時の値です。コンデンサーの電流は、周波数、容量、電圧に比例します。C2 も同じ値なら、B にも同じだけ流れます。"
+  calc 2.5V / 0.2V "余裕です。RS-485 の受ける側は、差が 0.2 V あれば読めると決められています。送る側の差がその何倍かを表します。"
 
 @style
   lang ja
@@ -57,3 +72,14 @@ pin FAR.RX  RO   input
   note "Set C1 alone to 10 nF, and more of the noise gets into one line. Now the difference swings too, and the reading goes wrong."
   note "The UART of the MCU is wired straight to it. It sends only while DE is High, so set that Low when you are done, to leave the lines to the other side. Both sides can take turns on the same pair."
   note "The 120 Ω at the ends keep the signal from bouncing back there. A long line has one at each end. Reflections are not worked out here."
+  step "DE is High, so U1 drives the two lines. DI is High, so it makes A the higher one, by {V(A,B)}. U2 sees that the difference is positive and takes RO High, to {V(RO)}."
+  step "DI goes Low for the start bit, and U1 swaps the two. A is at {V(A)} and B at {V(B)}, a difference of {V(A,B)}. As it is negative, U2 takes RO Low, to {V(RO)}."
+  step "Still the same start bit. NOISE now changes the other way, and so the currents through C1 and C2 have turned round. They have moved A to {V(A)} and B to {V(B)}. The difference is {V(A,B)} all the same, and it is still read as Low."
+  step "The lowest bit, a 1. The noise shakes both lines, but with a difference of {V(A,B)} FAR reads a 1. With a single line, read against GND, a shake like this would be read as wrong bits."
+  step "With ten times the capacitance the noise gets in much more easily. A is at {V(A)} and B at {V(B)}. Both have moved a long way, and still the difference is {V(A,B)}. But a real MAX485 only takes −7 to 12 V from GND. B is beyond that, and then even a proper difference may not be read."
+  step "With 10 nF for C1 alone, more of the noise gets into A. A is at {V(A)} and B at {V(B)}, so now even the difference has changed, to {V(A,B)}. A start bit, a Low, is being sent, and yet RO is High, at {V(RO)}. Reading the difference only helps against noise that gets into both lines alike."
+  step "With 10 kΩ at both ends U1 has less to do, and the difference grows to {V(A,B)}. It looks better here, but on a real long cable the signal would bounce back from the ends and spoil the wave. That is why there are 120 Ω, the same as the cable, at both ends."
+  calc "What U1 has to drive. With one at each end, two resistors of 120 Ω are in parallel."
+  calc "The current that flows through them all the time to make a difference of 2.5 V: from A to B, or from B to A for a Low."
+  calc "The current the noise drives through C1 into A, at its largest. The current of a capacitor goes with the frequency, the capacitance and the voltage. With the same C2, B gets just as much."
+  calc "The room to spare. An RS-485 receiver has to read a difference of 0.2 V. This tells how many times that is being sent."

@@ -20,6 +20,21 @@ R2   OUT GND  470    "使う側"
   note "増えるのは電流です。R2 には 6 mA ほど流れますが、信号源から出るのはその約 200 分の 1（hFE 分の 1）です。だから、内部の抵抗が 1 kΩ もある信号源でも、電圧がほとんど下がりません。"
   note "V1 を大きくすると、IN が 0.7 V より低い間は Q1 が電流を流せず、OUT の下側が平らになります。"
 
+@learn
+  need ohm bjt source-ohms bias gain
+  step 0 "信号の真ん中では、IN は {V(IN)} です。R1 を通ったあとの B は {V(B)} で、Q1 のベースとエミッターの間が {V(B,OUT)} を取り、OUT は {V(OUT)} になります。"
+  step 0 "OUT の電圧が R2 にかかり、{I(R2)} が流れます。この電流のほとんどは、電源から Q1 のコレクターを通って来ます。ベースから入るのは、その約 200 分の 1 の {I(R1)} だけです。"
+  step 1.25m "IN が {V(IN)} に上がると、B も上がります。もし OUT がそのままなら、B との差が広がって Q1 の電流が増え、R2 の電圧、つまり OUT が押し上げられます。差が約 0.7 V に戻った所で落ち着き、OUT は {V(OUT)} です。"
+  step 1.25m "R2 の電流は {I(R2)} に増えましたが、信号源から出る電流は {I(R1)} です。R1 で失う電圧は {V(IN,B)} で済みます。電流の仕事は、電源と Q1 が受け持っています。"
+  step 1.75m "IN が {V(IN)} に下がると、差が縮んで Q1 の電流が {I(Q1)} に減ります。R2 の電圧も下がり、OUT は {V(OUT)} です。下がる時も、OUT は B の約 0.7 V 下をついていきます。"
+  step 1.25m R2=47 "R2 を 47 Ω にすると、R2 の電流は {I(R2)} に増え、ベースの電流も {I(R1)} に増えます。R1 で {V(IN,B)} を失うので、OUT は {V(OUT)} まで下がります。電流を助けられるのは、hFE 倍までです。"
+  step 1.75m V1=2.4 "V1 の振れを大きくすると、谷では IN が {V(IN)} まで下がります。0.7 V に足りないので、Q1 はオフです。R2 に電流が来ないので OUT は {V(OUT)} のままで、波の底が平らになります。"
+  calc Vout = V1.middle - 0.7V V "信号の真ん中での OUT の電圧です。ベースとエミッターの間の約 0.7 V を引きます。"
+  calc I = Vout / R2 A "その時に R2 へ流れる電流です。"
+  calc I / (Q1 + 1) A "信号源が出す電流です。エミッターの電流は、ベースの電流の hFE + 1 倍です。"
+  calc (Q1 + 1) * R2 Ω "ベースから見た R2 の大きさです。信号源の R1 よりずっと大きいので、電圧がほとんど減りません。"
+  calc (V(OUT)@1.25m - V(OUT)@1.75m) / (V(IN)@1.25m - V(IN)@1.75m) "電圧の倍率を、図の計算から求めたものです。1 よりわずかに小さくなります。"
+
 @style
   lang ja
 
@@ -31,3 +46,15 @@ R2   OUT GND  470    "使う側"
   note "OUT goes just as B does, always about 0.7 V lower. The voltage does not become larger."
   note "What becomes larger is the current. Some 6 mA go through R2, and the source gives only about a 200th of that (one over hFE). So even a source with 1 kΩ inside hardly loses any voltage."
   note "With V1 larger, Q1 cannot carry a current while IN is under 0.7 V, and OUT is flat at the bottom."
+  step "In the middle of the signal IN is at {V(IN)}. After R1 there are {V(B)} at B. From base to emitter Q1 takes {V(B,OUT)}, which leaves {V(OUT)} at OUT."
+  step "The voltage of OUT stands across R2, and {I(R2)} flow in it. Nearly all of it comes from the supply through the collector of Q1. Into the base goes only about a 200th of it, {I(R1)}."
+  step "IN goes up to {V(IN)}, and B with it. If OUT stayed where it was, the difference to B would grow, Q1 would carry more, and the voltage of R2, which is OUT, would be pushed up. It settles where the difference is about 0.7 V again, with OUT at {V(OUT)}."
+  step "The current in R2 has grown to {I(R2)}, but the source gives only {I(R1)}. No more than {V(IN,B)} are lost in R1. It is the supply and Q1 that do the work of the current."
+  step "IN goes down to {V(IN)}. The difference shrinks, and the current of Q1 falls to {I(Q1)}. The voltage of R2 goes down with it, and OUT is at {V(OUT)}. On the way down too, OUT stays about 0.7 V under B."
+  step "With 47 Ω for R2 the current in it grows to {I(R2)}, and that of the base to {I(R1)}. Now {V(IN,B)} are lost in R1, and OUT falls to {V(OUT)}. The transistor helps with the current by hFE times, and no more."
+  step "With a larger swing of V1, IN goes down to {V(IN)} at the bottom. That is short of 0.7 V, so Q1 is off. No current comes to R2, OUT stays at {V(OUT)}, and the wave is flat at the bottom."
+  calc "The voltage of OUT in the middle of the signal: about 0.7 V from base to emitter are taken off."
+  calc "The current in R2 at that point."
+  calc "The current the source gives. The current of the emitter is hFE + 1 times that of the base."
+  calc "What R2 looks like from the base. It is far more than R1 in the source, so hardly any voltage is lost."
+  calc "The voltage at the output over that at the input, as the circuit here comes to: a little under 1."

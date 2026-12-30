@@ -17,6 +17,20 @@ R2   DIO GND  10k
   note "OP1 は、OUT が IN と同じ電圧になるように X を動かします。D1 で失う分だけ X を高くするので、OUT には IN のプラスの側がそのまま出ます。"
   note "IN がマイナスの間は D1 が電流を止め、X は −5 V に張りつきます。次にプラスになった時、X がそこから戻るまでの間だけ OUT が遅れます。V1 の周波数を上げると、遅れが目立ちます。"
 
+@learn
+  need sine diode ohm opamp feedback virtual-short bandwidth
+  step 250u "まず、ダイオードだけの D2 の側です。IN は頂点でも {V(IN)} で、D2 がよく流れる 0.6 V に届きません。R2 にはわずか {I(R2)} しか流れず、DIO は {V(DIO)} です。"
+  step 250u "OP1 の側では、+ の入力が IN、− の入力が OUT です。OUT が IN より低い間、OP1 は X を上げ続けます。X が {V(X)} まで上がると D1 が電流を流し、OUT が IN と同じ {V(OUT)} になって釣り合います。"
+  step 250u "電流は、OP1 から X、D1、R1 を通って GND へ {I(D1)} 流れます。D1 の両端には {V(X,OUT)} が残っていますが、その分は X が高くなって補うので、OUT には現れません。"
+  step 750u "IN がマイナスの {V(IN)} になると、OP1 は OUT も下げようとして X を下げます。しかし D1 は逆向きには流さないので、OUT は R1 で {V(OUT)} のままです。差がなくならないので、X は下の端の {V(X)} まで行きます。"
+  step 1.02m "IN がプラスに戻り、{V(IN)} になりました。X は −5 V から上がってくる途中で、まだ {V(X)} です。D1 がオンになる高さに届くまで、OUT は {V(OUT)} のままで、ここが遅れになります。"
+  step 1.25m "X が追いついた後は、OUT は IN と同じ {V(OUT)} です。マイナスの側を消し、プラスの側を元の大きさで取り出せました。D2 だけの DIO は {V(DIO)} です。"
+  calc V1 / R1 A "OUT が頂点の時に、D1 と R1 を流れる電流です。OP1 が出すので、IN からは取りません。"
+  calc V(X)@250u - V(OUT)@250u V "その時の D1 の両端の電圧です。電流が少ないので、よく言われる 0.6 V より低くなっています。OP1 は X をこの分だけ高くします。"
+  calc V(DIO)@250u / V(IN)@250u % "D2 だけの時に、頂点で伝わる割合です。残りは D2 に取られています。"
+  calc V(OUT)@250u / V(IN)@250u % "OP1 を使った時に、頂点で伝わる割合です。"
+  calc sqrt(2 * 5.3V / (2 * pi * 1MHz * V1 * 2 * pi * V1.hz)) s "X が −5 V から D1 のオンになる約 0.3 V まで戻る時間の目安です。1 MHz は OP1 の追いつける速さです。1 周期に比べて短くないと、波の初めが欠けます。"
+
 @style
   lang ja
 
@@ -26,3 +40,14 @@ R2   DIO GND  10k
   note "A diode carries next to nothing under about 0.6 V. With D2 alone, hardly any of a signal of 0.3 V gets to DIO."
   note "OP1 moves X until OUT has the voltage of IN. X goes higher by what D1 takes, so the positive half of IN comes out at OUT just as it is."
   note "While IN is negative D1 blocks, and X sits at −5 V. When IN becomes positive again, OUT is late until X has come back from there. At a higher frequency of V1 that shows."
+  step "First the side of D2, a diode alone. Even at its peak IN is only at {V(IN)}, short of the 0.6 V at which D2 carries well. No more than {I(R2)} flow through R2, and DIO is at {V(DIO)}."
+  step "On the side of OP1, the + input is IN and the − input is OUT. As long as OUT is below IN, OP1 raises X. With X at {V(X)}, D1 conducts and OUT comes to {V(OUT)}, the same as IN. There it rests."
+  step "{I(D1)} flow from OP1 through X, D1 and R1 to GND. D1 still has {V(X,OUT)} across it, but X is higher by just that much, so nothing of it shows at OUT."
+  step "With IN negative, at {V(IN)}, OP1 lowers X to bring OUT down as well. But D1 does not carry current backwards, and R1 holds OUT at {V(OUT)}. The difference remains, so X goes all the way to its lower end, {V(X)}."
+  step "IN is positive again, at {V(IN)}. X is on its way up from −5 V and only at {V(X)}. Until it is high enough for D1 to conduct, OUT stays at {V(OUT)}. This is the delay."
+  step "Once X has caught up, OUT is at {V(OUT)}, the same as IN. The negative half is gone, and the positive half has come through at its full size. DIO, with D2 alone, is at {V(DIO)}."
+  calc "The current through D1 and R1 at the peak of OUT. OP1 gives it, so none is taken from IN."
+  calc "The voltage across D1 at that moment. With so little current it is less than the usual 0.6 V. OP1 puts X higher by this much."
+  calc "How much of the peak gets through D2 alone. D2 takes the rest."
+  calc "How much of the peak gets through with OP1."
+  calc "Roughly how long X takes from −5 V to the 0.3 V or so at which D1 begins to conduct. 1 MHz is how fast OP1 can follow. Unless this is short against a period, the beginning of the wave is missing."

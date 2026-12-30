@@ -28,6 +28,20 @@ LED2  A2  GND  2V
   note "カウンターの出力は、1 段進むごとに半分の速さになります。QD は 16 回に 1 回、QG は 128 回に 1 回の周期です。最後の QN は 16384 回に 1 回です。小さなコンデンサーのまま、何秒もかかるゆっくりした動きを作れます。"
   note "R1 は、X の線を M から離すための抵抗です。M は、C1 の反対側が動くたびに、電源より高くなったり 0 V より低くなったりします。IC の端子には守るためのダイオードが入っているので、R1 がないと、そこへ大きな電流が流れます。R1 は R2 の数倍以上にします。"
 
+@learn
+  need gate capacitor rc-time frequency flip-flop binary
+  step 8.6m "U1 の中で反転回路が 2 つ並んでいて、N1 は X の逆、N2 は N1 の逆です。今は X が High で、N1 は Low、N2 は High です。N2 が上がった時に C1 ごと押し上げられたので、M は電源より高い {V(M)} です。M から R2 を通って N1 へ {I(R2)} が流れています。"
+  step 9m "C1 の電気が R2 を通って抜けたので、M は {V(M)} まで下がりました。X は R1 を通して M と同じ電圧を見ています。電源の半分の 2.5 V を下回ると、U1 は X を Low と読みます。"
+  step 9.15m "X が Low になり、N1 は High、N2 は Low に変わりました。N2 が下がった時に C1 ごと引き下げられて、M は {V(M)} と 0 V より低くなります。今度は N1 から R2 を通って、M へ {I(R2)} が流れます。"
+  step 9.5m "M が {V(M)} まで上がってきました。2.5 V を超えると X が High になり、N1 と N2 が入れ替わって、初めに戻ります。これで 1 周です。"
+  step 30m "カウンターは、X が下がるたびに 1 つ数えます。QD は 4 段目の出力なので、8 回数えるたびに切り替わり、16 回で 1 周期です。今は High で、LED1 に {I(LED1)} が流れています。"
+  step 100m "QG は 7 段目の出力で、64 回数えるたびに切り替わります。今は High で、LED2 が光っています。このまま LED1 が何度も点滅する間、LED2 は光り続けます。"
+  calc turn = 2 * R2 * C1 * ln((VCC + VCC / 2) / (VCC / 2)) s "発振の 1 周の時間です。半周ごとに、M と行き先の差が、電源の 1.5 倍から 0.5 倍まで縮みます。ln(3) の 2 倍は、約 2.2 です。"
+  calc 1 / turn Hz "発振の周波数です。"
+  calc 2^4 * turn s "QD の 1 周期です。1 段ごとに 2 倍になるので、4 段で 16 倍です。"
+  calc 2^7 * turn s "QG の 1 周期です。"
+  calc 2^14 * turn s "最後の QN なら、ここまで長くなります。"
+
 @style
   lang ja
 
@@ -38,3 +52,14 @@ LED2  A2  GND  2V
   note "A 74HC4060 has the inverters for an oscillator and a counter of 14 stages. R2 and C1 set how fast it goes: one turn takes some 2.2 × R2 × C1, here about 1 ms, which is some 1 kHz."
   note "Each stage of the counter is half as fast as the one before. QD takes 16 turns, QG takes 128, and the last, QN, 16384. So a small capacitor will do for something that takes many seconds."
   note "R1 keeps the line X apart from M. Each time the other side of C1 moves, M goes over the supply or under 0 V. The pins of an IC have diodes inside to guard them, and without R1 a large current would go through those. Make R1 a few times R2 or more."
+  step "Two inverters stand in a row inside U1: N1 is the opposite of X, and N2 the opposite of N1. Now X is High, N1 Low and N2 High. When N2 went up it lifted C1 and M with it, so M is above the supply, at {V(M)}. {I(R2)} flow from M through R2 into N1."
+  step "C1 has been emptying through R2, and M is down to {V(M)}. Through R1, X sees the same voltage as M. Below 2.5 V, half of the supply, U1 reads X as Low."
+  step "X went Low, so N1 went High and N2 Low. When N2 went down it took C1 and M down with it, and M is under 0 V, at {V(M)}. Now {I(R2)} flow from N1 through R2 to M."
+  step "M has come up to {V(M)}. Above 2.5 V X is High, N1 and N2 change places, and it is back where it began. That is one round."
+  step "The counter counts one each time X goes down. QD is the output of its fourth stage: it changes over after every 8 counts, which makes 16 for a period. It is High now, and {I(LED1)} flow in LED1."
+  step "QG is the output of the seventh stage and changes over after every 64 counts. It is High now, and LED2 is lit. It stays lit while LED1 blinks many times."
+  calc "The time of one turn of the oscillator. In each half, the distance of M from where it is going shrinks from 1.5 times the supply to 0.5 times. Twice ln(3) is about 2.2."
+  calc "The frequency of the oscillator."
+  calc "One period of QD. Each stage doubles it, so four stages make 16 times."
+  calc "One period of QG."
+  calc "At the last output, QN, it would get as long as this."

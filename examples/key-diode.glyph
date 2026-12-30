@@ -34,6 +34,18 @@ pin MCU.COL2  COL2  input
   note "前は、電流が SW1 を逆向きに（ROW1 から COL1 へ）通っていました。D1 がその向きを止めるので、COL2 からの回り道がなくなります。"
   note "その代わり、押した時の列の電圧は 0 V まで下がらず、ダイオードの電圧の分だけ高くなります。入力が Low と読む電圧（3.3 V の 30 % なら約 1 V）より低いことを確かめます。"
 
+@learn
+  need pull-up open-drain matrix diode high-low schottky
+  step 0.5m "1 行目を調べている所です。ROW1 が引かれ、電流は R1 から COL1、D1、SW1 を通って ROW1 へ {I(D1)} 流れます。D2 と SW2 にも同じだけ流れます。どちらもダイオードの三角の向きなので、止められません。"
+  step 0.6m "COL1 は 0 V まで下がらず、{V(COL1)} です。ダイオードを通るために必要な順電圧が、両端に残るからです。それでも、Low と読まれる上限の約 1 V より低いので、押されていると正しく読めます。"
+  step 1.5m "2 行目に移ります。COL1 からは、D3 と、押されている SW3 を通って ROW2 へ {I(D3)} が流れ、COL1 は {V(COL1)} です。SW3 が押されていると読めます。"
+  step 1.6m "COL2 からの回り道をたどります。COL2 から D2 と SW2 を通って ROW1 までは行けますが、その先の D1 で止まります。D1 は ROW1 の側が {V(_1)}、COL1 の側が {V(COL1)} で、電圧が逆向きだからです。"
+  step 1.7m "どこへも出られないので、COL2 には電流が流れず、R2 の両端に差もできません。COL2 は {V(COL2)}、つまり High で、開いている SW4 が正しく「押されていない」と読めます。"
+  calc (VDD - 0.55V) / R1 A "列に流れる電流です。電流がわずかなので、ダイオードの順電圧は少し低めの 0.55 V と見ます。"
+  calc VL = 0.3 * VDD V "Low と読まれる上限です。電源の 30 % とします。"
+  calc VL - V(COL1)@1.5m V "上限までの余裕です。ノイズで Low を読み違えないためのゆとりになります。"
+  calc 0.3 * 1.8V V "MCU の電源が 1.8 V の時の上限です。ふつうのダイオードでは余裕がなくなるので、順電圧が 0.3 V ほどのショットキーに替えます。"
+
 @style
   lang ja
 
@@ -45,3 +57,12 @@ pin MCU.COL2  COL2  input
   note "The same three keys are pressed as before, but COL2 stays High while row 2 is pulled: SW4 is read as it is, not pressed."
   note "Before, the current went backwards through SW1, from ROW1 to COL1. D1 stops it that way, and with it the way round from COL2."
   note "In return, a column with a key pressed does not come down to 0 V: it stays higher by the voltage of the diode. Make sure that this is below what the input reads as Low, about 1 V where that is 30 % of 3.3 V."
+  step "Here row 1 is looked at. ROW1 is pulled, and {I(D1)} flows from R1 through COL1, D1 and SW1 to ROW1, and as much through D2 and SW2. Both go the way the triangle of the diode points, so nothing stops them."
+  step "COL1 does not come down to 0 V but to {V(COL1)}, because the forward voltage of the diode stays across it. That is still under the 1 V or so up to which it reads as Low, so the key is rightly read as pressed."
+  step "On to row 2. {I(D3)} flows from COL1 through D3 and SW3, which is pressed, to ROW2, and COL1 is at {V(COL1)}. SW3 is read as pressed."
+  step "Follow the way round from COL2: through D2 and SW2 it gets as far as ROW1, but D1 stops it there. On the side of ROW1, D1 has {V(_1)}, and on the side of COL1 {V(COL1)}: the voltage is the wrong way round for it."
+  step "With no way out, COL2 carries no current and there is no voltage across R2. COL2 is at {V(COL2)}, High, and SW4, which is open, is rightly read as not pressed."
+  calc "The current of a column. It is so small that the forward voltage of the diode is taken a little low, 0.55 V."
+  calc "The highest voltage that reads as Low, taken as 30 % of the supply."
+  calc "What is left up to that limit: the room that keeps noise from spoiling a Low."
+  calc "The limit for an MCU at 1.8 V. A common diode leaves no room there, so take a Schottky diode, with some 0.3 V."

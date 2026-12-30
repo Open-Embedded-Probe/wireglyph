@@ -23,6 +23,21 @@ pin MCU.OUT  OUT  output
   note "ピンの小さな電流で、コイルの大きな電流を動かします。R1 が大きすぎると、トランジスターが十分にオンにならず、リレーが動く 50 mA（一例）に届きません。"
   note "コイルの電流は急には止まれません。D1 がないと、行き場をなくした電流が COIL の電圧を押し上げ、トランジスターが耐えられる 40 V に達します。D1 があると、電流はコイルと D1 の間を回って消えます。"
 
+@learn
+  need relay inductor bjt saturation freewheel output-pin
+  step 2m "OUT は Low で、Q1 はオフです。COIL は L1 を通して 5 V につながっているだけなので {V(COIL)} です。L1 の両端に差がなく、電流は流れません。リレーの接点は動いていません。"
+  step 5.5m "OUT が High になると、R1 を通って {I(R1)} がベースに流れ、Q1 がオンになります。COIL は {V(COIL)} まで下がり、L1 の両端に 5 V 近くがかかります。それでもコイルの電流は急には増えず、まだ {I(L1)} です。"
+  step 7m "コイルの電流は、VCC から L1、Q1 を通って GND へ流れながら増えていきます。約 2 ms で {I(L1)} になり、リレーが動く 50 mA（一例）を超えました。磁石の力が、ばねの力に勝つ所です。"
+  step 20m "電流は {I(L1)} で落ち着きます。ここまで来ると、電流を決めているのはコイルの抵抗の 70 Ω です。ピンの {I(R1)} で、約 30 倍の電流を動かしています。"
+  step 25.1m "OUT が Low になり、Q1 がオフになりました。コイルの電流は急に止まれず、まだ {I(L1)} 流れています。Q1 へは行けないので、COIL を {V(COIL)} まで押し上げ、D1 を通って VCC へ戻ります。L1 と D1 の輪を回る形です。"
+  step 25.1m D1=off "D1 を外すと、この輪がありません。行き場のない電流が COIL を {V(COIL)} まで押し上げ、Q1 が耐えられる電圧に達します。Q1 は、この電圧と電流を熱として受け止めることになり、傷みます。"
+  step 28m "D1 があれば、回る電流は、コイルの抵抗と D1 で熱になって減ります。3 ms 後には {I(L1)} です。電流が小さくなった所で、ばねが接点を元へ戻します。"
+  calc I = (VCC - 0.06V) / L1.ohms A "落ち着いた後のコイルの電流です。オンの Q1 に残る約 0.06 V を引いた電圧が、コイルの抵抗にかかります。"
+  calc IB = (MCU - 0.75V) / (R1 + 50Ω) A "Q1 のベース電流です。50 Ω はピンの中の抵抗です。"
+  calc IB * Q1 A "そのベース電流で、Q1 が流せる上限です。上の I より十分に大きいことを確かめます。3 倍以上あるので、hFE が低めのトランジスターでもオンになります。"
+  calc τ = L1 / L1.ohms s "コイルの時定数です。電流は、この時間で落ち着く値の 63 % まで増えます。切った後に減る速さも、これで決まります。"
+  calc -τ * ln(1 - 50mA / I) s "OUT が High になってから 50 mA に届くまでの時間です。実際のリレーでは、この後に接点が動く時間が加わります。"
+
 @style
   lang ja
 
@@ -33,3 +48,15 @@ pin MCU.OUT  OUT  output
   L1 "coil of the relay"
   note "A small current from the pin controls the large current of the coil. If R1 is too large, the transistor is not fully on and the current does not reach the 50 mA (an example) that moves the relay."
   note "The current of a coil cannot stop at once. Without D1 it has nowhere to go and pushes the voltage of COIL up to the 40 V the transistor can take. With D1 it goes round through the coil and D1 and dies away."
+  step "OUT is Low and Q1 is off. COIL is joined to 5 V through L1 and to nothing else, so it is at {V(COIL)}. There is no difference across L1 and no current flows. The contacts of the relay are at rest."
+  step "OUT goes High. {I(R1)} flow through R1 into the base, and Q1 turns on. COIL comes down to {V(COIL)}, and almost 5 V stand across L1. Even so the current of the coil does not jump up: it is only {I(L1)} yet."
+  step "The current flows from VCC through L1 and Q1 to GND, and grows. After about 2 ms it is {I(L1)}, more than the 50 mA at which this relay (to take an example) moves. The pull of the magnet now wins over the spring."
+  step "The current settles at {I(L1)}. By now it is the 70 Ω of the coil that set it. {I(R1)} from the pin switch about 30 times as much."
+  step "OUT is Low and Q1 is off. The current of the coil cannot stop at once: {I(L1)} still flow. With no way through Q1 they push COIL up to {V(COIL)} and go through D1 back to VCC, round and round through L1 and D1."
+  step "Without D1 there is no such loop. The current has nowhere to go and pushes COIL up to {V(COIL)}, the most Q1 can stand. Q1 has to take this voltage and current as heat, and is damaged."
+  step "With D1 the current goes round, turns into heat in the resistance of the coil and in D1, and dies away. After 3 ms it is {I(L1)}. Once it is small, the spring puts the contacts back."
+  calc "The current of the coil once it has settled. 5 V less some 0.06 V left across Q1 stand across the resistance of the coil."
+  calc "The base current of Q1. The 50 Ω are the resistance inside the pin."
+  calc "The most Q1 can carry with that base current. Check that it is well above the I above. It is more than three times as much, so a transistor with a rather low hFE turns on as well."
+  calc "The time constant of the coil. In this time the current grows to 63 % of where it settles. It also sets how fast the current dies away afterwards."
+  calc "The time from OUT going High until 50 mA are reached. In a real relay the time the contacts take to move comes on top."

@@ -22,6 +22,18 @@ LED1  AN GND    2V 20mA
   note "ボタンの接点ははね返るので、そのまま CLK につなぐと、1 回押しただけで何度も切り替わります。R1 と C1 で細かい動きをならし、シュミットトリガーの NOT1 で一度だけの変化にします。C1 を 1 nF にすると、ならしきれずに Q が何度も切り替わります。"
   note "電源を入れた直後の Q は、実物では High と Low のどちらになるか決まっていません。決めたい時は、リセットの端子がある部品を使います。"
 
+@learn
+  need pull-up bounce rc-time hysteresis gate flip-flop led
+  step 5m "押す前、BTN は R1 で {V(BTN)} です。NOT1 が High と Low を逆にするので、CLK は {V(CLK)} です。DFF1 は 0 を覚えていて、Q は {V(Q)}、逆の出力 NQ は {V(NQ)} です。NQ は D につながっているので、次に覚える値は 1 と決まっています。"
+  step 10.1m "SW1 を押すと C1 がすぐ空になって、BTN は Low、CLK は High に変わります。CLK が上がった瞬間に、DFF1 は D の 1 を取り込みます。Q は {V(Q)} になり、R2 を通って {I(LED1)} が流れて LED1 が光ります。"
+  step 11m "接点がはね返って開いている所です。BTN は {V(BTN)} まで上がりましたが、NOT1 が High と読む高さ（電源の約 60 %）には届かないので、CLK は High のままです。上がる瞬間がないので、Q も動きません。"
+  step 43m "離した後です。BTN が上がって CLK は {V(CLK)} に下がりましたが、DFF1 が動くのは CLK が上がる時だけです。Q は 1 のままで、LED1 は光り続けます。NQ は {V(NQ)} なので、次に覚える値は 0 です。"
+  step 72.5m "2 回目に押すと、また CLK が上がり、DFF1 は D の 0 を取り込みます。Q は {V(Q)} になって LED1 が消え、NQ は {V(NQ)} に戻ります。3 回目に押せば、また光ります。"
+  step 11m C1=1n "C1 を 1 nF にすると、BTN ははね返るたびに {V(BTN)} まで上がりきります。CLK も何度も上がり下がりし、そのたびに Q が入れ替わるので、最後に光るか消えるかは、はね返りの回数しだいになります。"
+  calc τ = R1 * C1 s "接点が開いた時に、BTN が上がる速さを決める時定数です。"
+  calc VDD * (1 - exp(-0.6ms / τ)) V "接点が 0.6 ms 開いている間に BTN が上がる高さです。この図のはね返りでは、これがいちばん長く開いている時間です。NOT1 が High と読む約 2 V より低ければ、CLK は動きません。"
+  calc (VDD - LED1) / (R2 + 50Ω) A "LED1 の電流です。DFF1 の出力の中にも抵抗があり、ここでは約 50 Ω です。"
+
 @style
   lang ja
 
@@ -33,3 +45,12 @@ LED1  AN GND    2V 20mA
   note "With the output that is the opposite of Q wired to D, it takes the opposite of what it has each time CLK goes up. So the LED goes on and off by turns, press by press."
   note "The contacts of a button bounce. Wired straight to CLK, one press would count as many. R1 and C1 smooth that, and the Schmitt trigger NOT1 makes it a single change. With C1 at 1 nF it is not smooth enough, and Q goes over many times."
   note "Whether Q is High or Low just after the supply comes on is not certain in a real circuit. Where it matters, use a part that has a reset pin."
+  step "Before the press R1 holds BTN at {V(BTN)}. NOT1 turns High into Low, so CLK is at {V(CLK)}. DFF1 keeps a 0: Q is at {V(Q)}, and its opposite, NQ, at {V(NQ)}. NQ is wired to D, so the next value it will take is already known: 1."
+  step "SW1 is pressed. C1 empties at once, BTN goes Low and CLK High. At the moment CLK rises, DFF1 takes the 1 from D. Q goes to {V(Q)}, {I(LED1)} flows through R2, and LED1 lights up."
+  step "Here the contact has bounced open. BTN has come up to {V(BTN)}, but not to where NOT1 reads High, about 60 % of the supply, so CLK stays High. Without a rise of CLK, Q does not move either."
+  step "The button has been let go. BTN has risen and CLK has dropped to {V(CLK)}, but DFF1 acts only when CLK rises. Q keeps its 1 and LED1 stays lit. NQ is at {V(NQ)}, so the next value will be 0."
+  step "Pressed a second time, CLK rises again and DFF1 takes the 0 from D. Q goes to {V(Q)}, LED1 goes dark, and NQ is back at {V(NQ)}. A third press will light it again."
+  step "With C1 at 1 nF, BTN gets all the way up to {V(BTN)} at every bounce. CLK goes up and down many times and Q changes over each time, so whether LED1 ends up lit or dark depends on how often the contact bounced."
+  calc "The time constant, which sets how fast BTN rises while the contact is open."
+  calc "How high BTN gets while the contact is open for 0.6 ms, the longest it stays open in this picture while it bounces. As long as that is under the 2 V or so where NOT1 reads High, CLK does not move."
+  calc "The current of LED1. The output of DFF1 has a resistance inside too, about 50 Ω here."

@@ -30,6 +30,20 @@ pin MCU.D3  B  input
   note "プログラムでは、A が Low に変わった時に B を読みます。B が High なら右、Low なら左です。A が Low に変わった回数が、回した量です。"
   note "接点なので、ボタンと同じようにはね返ります。C1 と C2 がないと、1 回が何回にも数えられます。大きくし過ぎると、早く回した時に A と B のずれが消えてしまいます。"
 
+@learn
+  need pull-up input-pin bounce rc-time high-low
+  need "ロータリーエンコーダー" "回した向きと量を、2 つの接点で知らせるつまみです。1 目盛り回すごとに、2 つの接点がどちらも 1 回ずつ閉じて開きますが、少しだけずらしてあります。何度でも同じ向きに回せます。今の位置は分からないので、動いた数をプログラムで数えます。"
+  step 4m "つまみが止まっている間は、接点が 2 つとも開いています。A は R1 で {V(A)}、B は R2 で {V(B)} です。どちらも High です。"
+  step 7.7m "右に回すと、先に SW1 が閉じます。C1 が空になって A は {V(A)} に下がりますが、SW2 はまだ開いているので、B は {V(B)} です。プログラムは、A が下がった時に B を読み、High なので「右に 1 つ」と数えます。"
+  step 10m "続いて SW2 も閉じ、B も {V(B)} になります。両方が Low の間は、VDD から R1 と R2 のそれぞれを通って GND へ、{I(R1)} ずつ流れます。"
+  step 13.8m "もっと回すと、SW1 が先に開きます。A は R1 を通って C1 が充電される速さで上がり、今は {V(A)} です。B はまだ {V(B)} です。この後 SW2 も開いて、1 目盛りが終わります。"
+  step 46.7m "左に回すと、順番が逆になり、SW2 が先に閉じます。B は {V(B)} で、A はまだ {V(A)} です。この後で A が下がった時に B を読むと、もう Low なので「左に 1 つ」と分かります。"
+  step 6m C1=off "C1 を外すと、SW1 がはね返って開くたびに、A が {V(A)} まで跳ね上がります。A が下がる回数が増えるので、1 目盛りしか回していないのに、いくつも数えてしまいます。"
+  calc τ = R1 * C1 s "接点が開いた後に、A が上がる速さを決める時定数です。"
+  calc τ * ln(1 / (1 - 0.7)) s "開いてから、A が High と読まれる電源の 70 % に届くまでの時間です。はね返って開いている時間（この図では最長 0.6 ms）より長くします。"
+  calc 3ms / (τ * ln(1 / (1 - 0.7))) "この図では、A と B の動きが 3 ms ずれています。上の時間がその何分の 1 に収まるかです。1 に近づくほど、早く回した時に順番を読み違えやすくなります。"
+  calc VDD / R1 A "接点 1 つが閉じている間に流れる電流です。"
+
 @style
   lang ja
 
@@ -40,3 +54,14 @@ pin MCU.D3  B  input
   note "Inside the knob are two contacts that open and close a little apart from each other as it turns. Which of A and B goes Low first tells which way it is turned."
   note "A program reads B each time A goes Low: High means right, Low means left. How often A goes Low tells how far it is turned."
   note "They are contacts, so they bounce as those of a button do. Without C1 and C2, one step is counted as several. If they are too large, A and B no longer follow a knob that is turned fast."
+  need "A rotary encoder" "A knob that tells which way and how far it is turned, by means of two contacts. For each step, both contacts close and open once, but a little apart from each other. It can be turned the same way for ever. It does not tell where it stands, so the program counts the steps."
+  step "While the knob stands still both contacts are open. R1 holds A at {V(A)} and R2 holds B at {V(B)}: both High."
+  step "Turned right, SW1 closes first. C1 empties and A drops to {V(A)}, while SW2 is still open and B is at {V(B)}. The program reads B when A falls; it is High, so it counts one to the right."
+  step "Then SW2 closes too and B goes to {V(B)}. While both are Low, {I(R1)} flows from VDD to GND through each of R1 and R2."
+  step "Turned further, SW1 opens first. A rises as fast as C1 is charged through R1 and is now at {V(A)}; B is still at {V(B)}. Then SW2 opens as well, and one step is done."
+  step "Turned left, the order is the other way round and SW2 closes first. B is at {V(B)} while A is still at {V(A)}. When A falls a little later, B is already Low, and that tells one to the left."
+  step "Without C1, A jumps up to {V(A)} each time SW1 bounces open. A then falls more often, and a single step is counted as several."
+  calc "The time constant, which sets how fast A rises after the contact opens."
+  calc "The time from opening until A gets to 70 % of the supply, where it reads as High. Make it longer than the contact bounces open, at most 0.6 ms in this picture."
+  calc "In this picture A and B move 3 ms apart. This is how many times the time above fits into that. The closer to 1, the easier the order is misread when the knob is turned fast."
+  calc "The current of one contact while it is closed."

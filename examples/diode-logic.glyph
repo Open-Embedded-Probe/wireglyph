@@ -24,6 +24,18 @@ pin MCU.D2  B  output
   note "ALL は R2 で High に引いてあります。A か B のどちらかが Low なら、ダイオードを通してそちらへ引かれます。両方が High の時だけ High です（AND）。"
   note "ダイオードを通るたびに 0.5 V ほどずれるので、何段もつなぐと High と Low が分からなくなります。いくつかの信号を 1 つの端子にまとめる時などに、1 段だけ使います。"
 
+@learn
+  need high-low diode pull-up ohm output-pin gate
+  step 0.5m "A も B も Low です。ANY には電流を送る相手がなく、R1 が {V(ANY)} に引いています。ALL の方は、VDD から R2 を通った {I(R2)} が、D3 と D4 に分かれて A と B の端子へ流れ込みます。ALL はダイオードの順電圧だけ残って {V(ALL)}、つまり Low です。"
+  step 1.5m "A だけが High になりました。D1 を通って {I(D1)} が A から ANY へ流れ、R1 を通って GND へ抜けます。ANY は A より D1 の順電圧だけ低い {V(ANY)} で、High です。D2 は逆向きになるので、ANY から B へは流れません。"
+  step 1.6m "この時、ALL はまだ Low です。A は High なので D3 には電流が流れませんが、B が Low なので、R2 の電流 {I(R2)} がすべて D4 を通って B へ流れます。ALL は {V(ALL)} です。1 つでも Low があれば、そちらへ引かれます。"
+  step 2.5m "B も High になりました。ALL より低い所がなくなったので、D3 も D4 も電流を流しません。R2 に電流が流れないので電圧も減らず、ALL は {V(ALL)} まで上がります。ANY は、D1 と D2 の両方から電流をもらって High のままです。"
+  step 3.2m "A が Low に戻りました。ANY は B から D2 を通して {V(ANY)} に保たれます。D1 は逆向きなので、A が Low でも引き下げられません。ALL は D3 を通して A に引かれ、Low です。"
+  calc VDD - 0.55V V "ANY が High の時の電圧です。電流が 0.5 mA ほどと小さいので、順電圧は 0.55 V としました。"
+  calc (VDD - 0.55V) / R1 A "その時に R1 に流れる電流です。A か B の端子が、これを出します。ALL が Low の時は、同じだけの電流を端子が吸い込みます。"
+  calc 0.3 * VDD V "マイコンが Low と読む上限の目安です。ALL の Low が、これより十分に低いことを確かめます。"
+  calc floor(0.3 * VDD / 0.55V) "AND を何段つなげるかの目安です。1 段ごとに Low が 0.55 V 上がるので、上限を超えない段数はこれだけです。余裕を考えると、1 段にとどめます。"
+
 @style
   lang ja
 
@@ -32,3 +44,12 @@ pin MCU.D2  B  output
   note "ANY is High through a diode if either A or B is High. If both are Low, R1 pulls it Low (OR)."
   note "ALL is held High by R2. If either A or B is Low, it is pulled down there through a diode. Only if both are High is it High (AND)."
   note "Each diode shifts it by about 0.5 V, so after several of them High and Low cannot be told apart any more. Use just one, for example to bring some signals together at one pin."
+  step "A and B are both Low. Nothing sends a current to ANY, and R1 pulls it to {V(ANY)}. As for ALL, {I(R2)} come from VDD through R2, divide into D3 and D4 and flow into the pins A and B. Only the forward voltage of the diodes is left at ALL, {V(ALL)}, which is Low."
+  step "Only A is High now. {I(D1)} flow from A through D1 to ANY and on through R1 to GND. ANY is lower than A by the forward voltage of D1: {V(ANY)}, which is High. D2 points the wrong way, so nothing flows from ANY to B."
+  step "All this time ALL is still Low. A is High, so D3 carries nothing, but B is Low, and all of the {I(R2)} from R2 flow through D4 into B. ALL is at {V(ALL)}. A single Low is enough to pull it down."
+  step "B is High too. Nothing is lower than ALL any more, so neither D3 nor D4 conducts. No current in R2 means no voltage lost there, and ALL rises to {V(ALL)}. ANY gets current from both D1 and D2 and stays High."
+  step "A is Low again. B holds ANY at {V(ANY)} through D2. D1 points the wrong way, so the Low of A cannot pull it down. ALL is pulled to A through D3 and is Low."
+  calc "The voltage of ANY when it is High. With a current of only some 0.5 mA, the forward voltage is taken as 0.55 V."
+  calc "The current in R1 at that time, which the pin of A or B gives. When ALL is Low, a pin takes in as much."
+  calc "About the highest voltage an MCU reads as Low. Check that the Low of ALL is well below it."
+  calc "About how many of these ANDs can follow one another. Each lifts the Low by 0.55 V, and this many stay under the limit. To be on the safe side, keep to one."

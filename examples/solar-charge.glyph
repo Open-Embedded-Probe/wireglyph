@@ -13,6 +13,18 @@ LOAD1 VBAT GND 20mA 3.6V "使う側"
   note "暗くなると、太陽電池はただのダイオードと同じになり、電池から逆に電流が流れ込みます。D1 がそれを止めます。"
   note "電池は電圧をほぼ一定に保つので、太陽電池も 4 V ほどで動きます。この形は、入り続けても傷みにくい小さな電流のニッケル水素電池に限ります。リチウムイオン電池には、必ず充電 IC を使います。"
 
+@learn
+  need solar-cell schottky kirchhoff charge efficiency
+  step "日が照っている時です。PV1 から D1 を通って {I(D1)} が来ます。VBAT で道が分かれ、LOAD1 が {I(LOAD1)} を使い、残りの {I(BAT1)} が BAT1 に入って充電します。"
+  step "電圧を決めているのは電池です。VBAT は {V(VBAT)} で、P はそれより D1 の分だけ高い {V(P)} です。太陽電池は 6 V のものですが、電池につなぐと、この電圧で働きます。"
+  step PV1=20% "光が 2 割になると、D1 の電流は {I(D1)} に減ります。LOAD1 が使う {I(LOAD1)} とほぼ同じなので、BAT1 にはほとんど出入りがありません。ここが、充電と放電の境目です。"
+  step PV1=10% "さらに暗くなると、D1 からは {I(D1)} しか来ません。LOAD1 に足りない {I(BAT1)} は、今度は BAT1 が出します。切り替えの信号がなくても、足りない分だけが自然に出てきます。"
+  step PV1=0% "夜は、LOAD1 の {I(LOAD1)} を、すべて BAT1 が出します。P は {V(P)} に下がり、VBAT の方が高くなるので、D1 には逆向きの電圧がかかります。D1 が止めるので、電池から太陽電池へは流れません。"
+  calc Ich = PV1 * 100mA - 20mA A "BAT1 に入る電流です。太陽電池の電流から、使う側の分を引きます。"
+  calc Qn = 20 * 14 "日が照らない 14 時間に使う量を、mAh で表したものです。20 mA × 14 時間で求めます。"
+  calc Qn / (80 * 70%) "それを取り戻すのに必要な、直射日光の時間（h）です。80 mA で充電し、入れた分の 7 割ほどを取り出せるとして求めました。"
+  calc V(P) * I(D1) W "太陽電池から出ている電力です。最大電力点で使えば約 0.48 W なので、8 割ほどを使えています。"
+
 @style
   lang ja
 
@@ -26,3 +38,12 @@ LOAD1 VBAT GND 20mA 3.6V "使う側"
   note "20 mA are used, so it is even at about a fifth of the full sun. With less light the battery slowly runs down. On a cloudy day it may be down to a tenth, so the panel is chosen large enough for what is left over by day to do for the night and for dull days."
   note "In the dark a solar panel is just like diodes, and current from the battery would flow back into it. D1 stops that."
   note "The battery holds its voltage, so the panel works at about 4 V. This is only for NiMH cells and for a current so small that it does them no harm when it never stops. A lithium-ion cell always needs a charging IC."
+  step "The sun is shining. {I(D1)} come from PV1 through D1. At VBAT they divide: LOAD1 uses {I(LOAD1)}, and the other {I(BAT1)} go into BAT1 and charge it."
+  step "It is the battery that sets the voltage. VBAT is at {V(VBAT)}, and P is above it by the voltage of D1, at {V(P)}. The solar cell is a 6 V one, but joined to the battery it works at this voltage."
+  step "With only a fifth of the light, the current of D1 falls to {I(D1)}. That is about what LOAD1 uses, {I(LOAD1)}, so hardly anything goes into BAT1 or out of it. This is the point between charging and discharging."
+  step "Darker still, no more than {I(D1)} come through D1. The {I(BAT1)} that LOAD1 is short of now come out of BAT1. No signal is needed to change over; just what is missing comes by itself."
+  step "At night all the {I(LOAD1)} of LOAD1 come from BAT1. P is down at {V(P)} and VBAT is the higher one, so the voltage across D1 is the wrong way round. D1 is off, and nothing flows from the battery into the solar cell."
+  calc "The current into BAT1: that of the solar cell less what the load uses."
+  calc "What is used in 14 hours without sun, in mAh: 20 mA times 14 hours."
+  calc "The hours of full sun it takes to make up for that, charging with 80 mA. It is assumed that about 70 % of what goes into the battery can be taken out again."
+  calc "The power that comes from the solar cell. At its maximum power point it would be about 0.48 W, so some 80 % is used."

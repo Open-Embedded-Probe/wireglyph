@@ -31,6 +31,20 @@ pin RTC.SCL   SCL  input
   note "2 つの部品は、同じ 2 本の線につながっています。MCU が番地 0x68 を呼ぶと、その番地を持つ RTC だけが返事をし、TEMP は黙っています。"
   note "部品や配線が増えるほど線の容量が増え、立ち上がりが遅くなります。R1 と R2 を小さくすると速くなります。"
 
+@learn
+  need open-drain pull-up binary i2c rc-time
+  step 1u "MCU、TEMP、RTC の 3 つが、同じ SDA と SCL につながっています。全員が離しているので、SDA は {V(SDA)}、SCL は {V(SCL)} です。線は、R1 と R2 だけで High に保たれています。"
+  step 2.8u "SCL が High の間に、MCU が SDA を Low にしました。スタートの合図です。TEMP も RTC も同じ線を見ているので、どちらも聞き始めます。まだ、どちらに用があるのかは分かりません。"
+  step 7.7u "番地の 2 桁目で、SDA は {V(SDA)}、つまり 1 です。0x68 は 1101000 です。部品は 1 桁ずつ自分の番地と比べます。例えば TEMP の番地が 0x48（1001000）なら、2 桁目が 0 なので、ここで自分ではないと分かります。"
+  step 22.7u "8 回目のクロックで SDA が Low なので、向きは「書く」です。ここまで線を動かしたのは MCU だけです。番地が最後まで合った RTC だけが、次のクロックで返事をする用意をします。"
+  step 25.2u "9 回目のクロックです。MCU は SDA を離し、RTC が代わりに {I(RTC.SDA)} を引いて、SDA を {V(SDA)} にしています。番地の違う TEMP は引きません。MCU には「0x68 の部品がいる」と分かります。"
+  step 5.7u C1=400p C2=400p "部品や配線が増えて、線の容量が 400 pF になった場合です。R1 と R2 の充電が間に合わず、MCU が 1 回目のクロックを終える直前でも、SCL は {V(SCL)} です。High と読まれる 2.31 V（電源の 70 %）に届かないので、クロックとして数えられません。SDA も {V(SDA)} です。"
+  step 5.7u C1=400p C2=400p R1=1k R2=1k "同じ容量でも、R1 と R2 を 1 kΩ にすると、充電する電流が増えます。同じ時刻に SDA は {V(SDA)}、SCL は {V(SCL)} まで上がり、また読めるようになります。"
+  calc 104 * 2 + 0 "初めに送る 1 バイトです。番地 0x68 は 104 で、2 倍して、向きの 0（書く）を足します。16 進数では 0xD0 です。"
+  calc 2^7 "7 ビットで表せる番地の数です。一部は特別な用途に決められているので、使えるのは 112 個です。同じ番地の部品は、1 組の線に 1 つしか置けません。"
+  calc 0.847 * R1 * C1 s "線が 30 % から 70 % まで上がる時間です。400 kHz の決まりの 300 ns を超えているので、このままでは R1 が大きすぎます。"
+  calc 300ns / (0.847 * C1) Ω "決まりを守れる、いちばん大きな R1 です。C1 のつまみを動かすと、部品が増えた時の値が分かります。"
+
 @style
   lang ja
 
@@ -46,3 +60,14 @@ pin RTC.SCL   SCL  input
   RTC.SDA "reply"
   note "Both parts are on the same two lines. When the MCU calls address 0x68, only RTC, which has that address, replies; TEMP stays silent."
   note "Every part and every bit of wiring adds capacitance, and the lines rise more slowly. Smaller R1 and R2 make them faster."
+  step "Three parts, the MCU, TEMP and RTC, share the same SDA and SCL. All of them have let go, so SDA is at {V(SDA)} and SCL at {V(SCL)}. Only R1 and R2 hold the lines High."
+  step "With SCL High, the MCU has pulled SDA Low: the start. TEMP and RTC watch the same lines, so both begin to listen. Neither knows yet which of them is wanted."
+  step "The second bit of the address. SDA is at {V(SDA)}, a 1; 0x68 is 1101000. Each part compares bit by bit with its own address. If TEMP is at 0x48 (1001000), say, its second bit is 0, and it knows here that it is not meant."
+  step "At the eighth clock SDA is Low, so the MCU is going to write. Up to here only the MCU has moved the line. RTC, whose address matched to the end, gets ready to answer at the next clock."
+  step "The ninth clock. The MCU has let go of SDA, and RTC sinks {I(RTC.SDA)} in its place, which holds SDA at {V(SDA)}. TEMP, with another address, does not pull. The MCU learns that there is a part at 0x68."
+  step "More parts and wiring, and 400 pF on each line. R1 and R2 cannot charge that in time. Just before the MCU ends the first clock, SCL is only at {V(SCL)}. It never gets to 2.31 V, the 70 % of the supply that read as High, so the clock is not counted. SDA has come to {V(SDA)}."
+  step "With the same capacitance but 1 kΩ for R1 and R2, more current charges the lines. At the same moment SDA has come to {V(SDA)} and SCL to {V(SCL)}, and they can be read again."
+  calc "The first byte that goes out. The address 0x68 is 104; it is doubled, and a 0 for writing is added. In hexadecimal it is 0xD0."
+  calc "How many addresses seven bits can tell apart. Some are set aside for special uses, which leaves 112. Only one part with any one address can be on a pair of lines."
+  calc "The time from 30 % to 70 %. It is more than the 300 ns allowed at 400 kHz, so R1 is too large as it stands."
+  calc "The largest R1 that keeps the rule. Move the slider of C1 to see what it becomes with more parts."

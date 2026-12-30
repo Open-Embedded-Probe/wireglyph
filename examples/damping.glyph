@@ -26,6 +26,21 @@ pin FLASH.CLK  SCK  input
   note "R1 を 100 Ω ほどにすると、揺れはほぼなくなります。33 Ω でも、行きすぎは半分ほどに減ります。大きくしすぎると、今度は立ち上がりが遅くなります。R1 は、信号を出す側の端子のすぐ近くに置きます。"
   note "配線を短くするのがいちばん効きます。L1 を小さくすると、揺れは細かく、小さくなります。実際の出力は変わるのに数 ns かかるので、揺れはここより少し小さくなります。"
 
+@learn
+  need inductor capacitor resonance output-pin max-rating
+  need "配線のインダクタンス" "まっすぐな配線も、電流を急には変えられない小さなコイルです。目安は 1 cm で約 10 nH です。ゆっくりした信号では見えませんが、数 ns で変わる信号では、受ける側の容量との間で共振を起こします。"
+  step 10n "CLK は Low です。A も SCK も {V(SCK)} で差がないので、L1 に電流は流れず、C1 も空です。"
+  step 21n "CLK が High になって 1 ns です。L1 の電流は急には増えられないので、SCK はまだ {V(SCK)} です。電流は {I(L1)} まで増えて、R1 の両端に {V(CLK,A)} がかかっています。"
+  step 24n "C1 がたまって SCK は {V(SCK)} まで上がり、電流は {I(L1)} に減ってきました。L1 は流れている電流を続けようとするので、SCK が 3.3 V に近づいても、すぐには止まりません。その勢いを R1 が熱にして弱めます。"
+  step 28n "SCK は {V(SCK)} で、3.3 V をほんの少し通りすぎただけです。R1 のおかげで勢いがほとんど残っていないので、この後の揺れもなく、そのまま落ち着きます。"
+  step 24.5n R1=1 "R1 がないのと同じ 1 Ω にした場合です。勢いを弱めるものが端子の中の 20 Ω しかないので、SCK は {V(SCK)} まで行きすぎます。FLASH の入力の限り（3.6 V）を大きく超えています。"
+  step 29n R1=1 "行きすぎた C1 から、今度は電流が逆に流れて戻り、SCK は {V(SCK)} まで下がります。L1 と C1 の間で電気が行き来し、少しずつ小さくなりながら、何度も揺れます。"
+  step 28n R1=470 "R1 を 470 Ω にすると揺れませんが、C1 を充電する電流が小さくなり、8 ns たっても SCK は {V(SCK)} です。抵抗は、大きすぎても信号を遅くします。"
+  calc Z0 = sqrt(L1 / C1) Ω "L1 と C1 の組み合わせで決まる抵抗の目安です。これより小さな抵抗しかないと、揺れが目立ちます。"
+  calc 1 / (2 * pi * sqrt(L1 * C1)) Hz "揺れる速さです。配線を短くして L1 を小さくすると、揺れはもっと速く、細かくなります。"
+  calc 2 * Z0 - 20Ω Ω "行きすぎが全くなくなる R1 です。端子の中の 20 Ω を引いてあります。少しの行きすぎを許せば、これより小さくて済み、立ち上がりも速くなります。"
+  calc (R1 + 20Ω) * C1 s "抵抗と C1 の時定数です。R1 を大きくすると、これが伸びて立ち上がりが遅くなります。"
+
 @style
   lang ja
 
@@ -40,3 +55,15 @@ pin FLASH.CLK  SCK  input
   note "The smaller R1, the more it rings. The input of FLASH stands 3.6 V, and more can break it. Where the voltage swings back across the border between High and Low, a clock is counted once too often."
   note "With about 100 Ω for R1 the ringing is as good as gone, and 33 Ω already take away about half of what shoots past. With much more, the signal comes up slowly instead. R1 belongs close to the pin that sends the signal."
   note "A short wire helps most: with a smaller L1 the ringing is quicker and smaller. A real output takes a few ns to change, so it rings a little less than here."
+  need "The inductance of wiring" "Even a straight wire is a small coil whose current cannot change at once: as a rule of thumb 10 nH for each cm. With slow signals it does not show, but with one that changes in a few ns it resonates with the capacitance at the far end."
+  step "CLK is Low. A and SCK are both at {V(SCK)}. With no difference no current flows in L1, and C1 is empty."
+  step "1 ns after CLK went High. The current of L1 cannot jump, so SCK is only at {V(SCK)} yet. The current has grown to {I(L1)}, which puts {V(CLK,A)} across R1."
+  step "C1 has filled, SCK has come up to {V(SCK)}, and the current is falling, now {I(L1)}. L1 tries to keep its current going, so it does not stop at once when SCK nears 3.3 V. R1 takes that energy away and turns it into heat."
+  step "SCK is at {V(SCK)}, hardly past 3.3 V. Thanks to R1 there is almost nothing left to carry it further, so it settles without ringing."
+  step "With only 1 Ω, as if R1 were not there. Nothing but the 20 Ω in the pin holds the swing back, and SCK overshoots to {V(SCK)}. That is far above the 3.6 V the input of FLASH can bear."
+  step "From C1, now too full, the current runs back, and SCK drops to {V(SCK)}. The energy goes back and forth between L1 and C1, and the line swings many times, a little less each time."
+  step "With 470 Ω there is no ringing, but the current that charges C1 is small: after 8 ns SCK is only at {V(SCK)}. Too large a resistor slows the signal."
+  calc "A resistance set by L1 and C1 together. With much less than this in the line, it rings."
+  calc "How fast it rings. With shorter wiring L1 is smaller, and the ringing is faster and finer."
+  calc "The R1 with which there is no overshoot at all, less the 20 Ω inside the pin. If a little overshoot is allowed, a smaller one will do and the signal rises faster."
+  calc "The time constant of the resistance and C1. A larger R1 makes it longer, and the signal rises more slowly."

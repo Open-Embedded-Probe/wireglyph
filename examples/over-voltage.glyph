@@ -18,6 +18,18 @@ LOAD1  OUT GND  100mA 5V  max 6V
   note "TVS やツェナーダイオードで電圧を抑える方法は、一瞬の高い電圧には向きますが、高い電圧がずっと続くと熱で壊れます。この回路は切り離すだけなので、つないだままでも熱くなりません。"
   note "M1 と Q1 は、つなぐかもしれない電圧に耐えるものを選びます。M1 は、ゲートとソースの間に耐えられる電圧も確かめます。切れるまでには少し時間がかかるので、静電気などの速いものには TVS も入れます。"
 
+@learn
+  need voltage zener bjt pmos divider max-rating
+  step "ふつうの 5 V です。ツェナーダイオード D1 は 5.6 V までほとんど電流を通さないので、R2 の両端は {V(IN,B)} しかなく、Q1 はオフです。R1 がゲート G を 0 V 近くに引き、M1 はオンです。OUT は {V(OUT)} です。"
+  step V1=5.7V "V1 が 5.7 V になると、D1 が少しずつ通し始めます。電流は IN から R2、R3、D1 を通って GND へ流れ、R2 の両端は {V(IN,B)} です。Q1 はまだわずかしか通さず、G は {V(G)} なので、M1 はオンのままです。OUT は {V(OUT)} です。"
+  step V1=6V "R2 の両端が {V(IN,B)} になり、Q1 がオンになりました。Q1 は IN から R1 へ電流を流し、G を {V(G)} まで引き上げます。M1 はゲートとソースの差がなくなってオフになり、LOAD1 には電圧がかかりません。"
+  step V1=12V "間違えて 12 V のアダプターをつないだ時です。G も {V(G)} まで上がるので、M1 はオフのままで、LOAD1 は無事です。M1 には 12 V がそのままかかるので、それに耐えるものを使います。R3 は、D1 とベースに流れる電流を {I(R3)} に抑えています。"
+  step V1=7V D1=9.1V "D1 を 9.1 V のものに替えると、7 V では Q1 が働かず、OUT は {V(OUT)} になります。LOAD1 の最大の 6 V を超えてしまいます。守りたい部品の最大より、少し低い所で切れる D1 を選びます。"
+  calc Voff = D1 + 0.6V * (R2 + R3) / R2 V "M1 が切れる電圧の目安です。Q1 がオンになる 0.6 V が R2 にかかる時、同じ電流で R3 にも電圧がかかるので、その分も足します。図では、これより低い 5.8 V あたりで切れます。理由は次の計算で分かります。"
+  calc 0.6V / R2 A "その時に R2 と D1 を流れる電流です。D1 の 5.6 V は、5 mA など、もっと大きな電流を流した時の値です。これほど小さな電流では、D1 の電圧は 5.6 V より低くなります。"
+  calc (12V - D1 - 0.7V) / R3 A "12 V がかかった時に、R3 と D1 を流れる電流です。"
+  calc 12V / R1 A "その時に、Q1 から R1 を通って GND へ流れる電流です。R1 が大きいので、わずかで済みます。"
+
 @style
   lang ja
 
@@ -28,3 +40,12 @@ LOAD1  OUT GND  100mA 5V  max 6V
   note "Usually R1 pulls the gate of M1 to GND and keeps it on. Once the voltage goes over the 5.6 V of the Zener diode D1, a current flows in R3 and D1. With about 0.6 V over R2, Q1 turns on, pulls the gate of M1 up to the supply and turns it off."
   note "Holding the voltage down with a TVS or a Zener diode is good for a short spike, but with a high voltage that stays it is destroyed by heat. This circuit only cuts off, and stays cool however long that lasts."
   note "Choose M1 and Q1 for the highest voltage that may be plugged in, and check what M1 can stand between gate and source. It takes a little time to cut off, so for fast things such as static electricity put a TVS there too."
+  step "The usual 5 V. The Zener diode D1 lets hardly any current through up to 5.6 V, so there are only {V(IN,B)} across R2, and Q1 is off. R1 pulls the gate G close to 0 V, and M1 is on. OUT is at {V(OUT)}."
+  step "At 5.7 V D1 begins to let some through. The current flows from IN through R2, R3 and D1 to GND, and {V(IN,B)} stand across R2. Q1 passes very little yet, and with G at {V(G)} M1 stays on. OUT is at {V(OUT)}."
+  step "With {V(IN,B)} across R2, Q1 is on. It sends a current from IN into R1 and pulls G up to {V(G)}. With no difference left between its gate and source, M1 is off, and LOAD1 gets no voltage."
+  step "Someone has plugged in 12 V by mistake. G goes up to {V(G)} too, so M1 stays off and LOAD1 is safe. All of 12 V stands across M1, so it has to be one that can take that. R3 holds the current of D1 and the base to {I(R3)}."
+  step "With a D1 of 9.1 V, Q1 does nothing at 7 V, and OUT goes to {V(OUT)}. That is above the maximum of LOAD1, 6 V. Choose a D1 that cuts off a little below the maximum of what it guards."
+  calc "About the voltage at which M1 cuts off. When R2 has the 0.6 V that turn Q1 on, the same current makes a voltage across R3, which is added. In the circuit here it cuts off lower, near 5.8 V. The next sum shows why."
+  calc "The current through R2 and D1 at that point. The 5.6 V of D1 are for a much larger current, such as 5 mA. With as little as this, there is less than 5.6 V across D1."
+  calc "The current through R3 and D1 with 12 V."
+  calc "The current from Q1 through R1 to GND at that time. R1 is large, so it is little."

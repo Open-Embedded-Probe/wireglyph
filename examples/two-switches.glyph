@@ -26,6 +26,21 @@ pin MCU.OUT  OUT  output
   note "ベースの抵抗は、トランジスターごとに 1 つずつ付けます。ベースどうしを直接つないで抵抗を 1 つで済ませると、ベース電圧がわずかに低い方へ電流がかたより、もう一方が十分にオンになりません。"
   note "ベース電流は、流したい電流に合わせて決めます。200 mA を流す Q1 には多めに、20 mA で済む Q2 には少なめにします。"
 
+@learn
+  need current ohm output-pin bjt saturation low-high-side led
+  step 0.2m "OUT は Low で {V(OUT)} です。Q1 と Q2 のベース（B1、B2）も 0 V なので、2 つともオフです。電源の 5 V から GND へ行く道が切れていて、LOAD1 にも LED1 にも電流は流れません。"
+  step 1m "OUT が High になると、端子から {I(MCU.OUT)} が流れ出し、OUT の所で 2 つに分かれます。R1 を通って Q1 のベースへ {I(R1)}、R2 を通って Q2 のベースへ {I(R2)} です。"
+  step 1m "ベースに流れた電流は、エミッターから GND へ抜けます。ベースの電圧は {V(B1)} と {V(B2)} で、わずかに違います。抵抗が別々にあるので、この差があっても、それぞれのベース電流は自分の抵抗で決まります。"
+  step 1m "Q1 がオンになると、C1 が GND に近い {V(C1)} まで下がります。LOAD1 の両端に 5 V 近くがかかり、{I(LOAD1)} が電源から LOAD1、Q1 を通って GND へ流れます。"
+  step 1m "Q2 も同じようにオンになります。C2 は {V(C2)} です。電源から LED1、R3、Q2 の順に {I(LED1)} が流れて、LED1 が光ります。この電流を決めるのは R3 です。"
+  step 1m R1=4.7k "R1 を大きくすると、Q1 のベース電流が {I(R1)} に減ります。Q1 が流せるのはその約 100 倍までなので、LOAD1 の電流は {I(LOAD1)} しかありません。C1 も {V(C1)} までしか下がらず、残った電圧の分だけ Q1 が熱くなります。"
+  step 2.5m "OUT が Low に戻ると、2 つのベース電流が同時になくなり、Q1 と Q2 がオフになります。LOAD1 も LED1 も、一緒に止まります。"
+  calc IB1 = (MCU - 0.75V) / (R1 + 50Ω) A "Q1 のベース電流です。端子の電圧からベースの約 0.75 V を引いた残りが、R1 と端子の中の約 50 Ω にかかります。"
+  calc IB1 * Q1 A "そのベース電流で、Q1 が流せる電流の上限です。LOAD1 の 200 mA より大きいので足ります。ただし余裕は少しだけです。実物では hFE がばらつくので、R1 をもっと小さくして余裕を増やします。"
+  calc IB2 = (MCU - 0.75V) / (R2 + 50Ω) A "Q2 のベース電流です。動かす電流が 20 mA だけなので、少なくて済みます。"
+  calc IB1 + IB2 A "端子から出る電流の合計です。端子の定格の 20 mA より小さいことを確かめます。"
+  calc (V5 - LED1 - 0.1V) / R3 A "LED1 の電流です。5 V から、LED1 の Vf と、オンになった Q2 に残る約 0.1 V を引いて、R3 で割ります。"
+
 @style
   lang ja
 
@@ -35,3 +50,15 @@ pin MCU.OUT  OUT  output
   note "The current of the pin parts into R1 and R2. What the pin gives is the sum of both: the more there is on it, the more it has to give."
   note "Each transistor has a base resistor of its own. With the bases joined and only one resistor, the current would lean to the one whose base voltage happens to be a little lower, and the other would not turn on fully."
   note "The base current goes by the current to be switched: more for Q1 with its 200 mA, less for Q2, which needs 20 mA only."
+  step "OUT is Low, at {V(OUT)}. The bases of Q1 and Q2 (B1 and B2) are at 0 V too, so both are off. The way from the 5 V supply to GND is cut, and no current flows in LOAD1 or LED1."
+  step "OUT goes High. {I(MCU.OUT)} come out of the pin and part in two at OUT: {I(R1)} go through R1 into the base of Q1, and {I(R2)} through R2 into the base of Q2."
+  step "The current into a base leaves by the emitter to GND. The bases are at {V(B1)} and {V(B2)}, which is not quite the same. As each has a resistor of its own, that difference does no harm: each base current is set by its own resistor."
+  step "With Q1 on, C1 comes down to {V(C1)}, close to GND. Almost 5 V stand across LOAD1, and {I(LOAD1)} flow from the supply through LOAD1 and Q1 to GND."
+  step "Q2 turns on in the same way, and C2 is at {V(C2)}. {I(LED1)} flow from the supply through LED1, R3 and Q2, and LED1 is lit. It is R3 that sets this current."
+  step "With a larger R1 the base current of Q1 falls to {I(R1)}. Q1 can carry only about 100 times that, so LOAD1 gets no more than {I(LOAD1)}. C1 comes down only to {V(C1)}, and with that voltage left across it Q1 gets hot."
+  step "OUT is Low again. Both base currents end at the same time, and Q1 and Q2 turn off. LOAD1 and LED1 stop together."
+  calc "The base current of Q1. What is left of the voltage of the pin after some 0.75 V for the base stands across R1 and the 50 Ω or so inside the pin."
+  calc "The most that Q1 can carry with that base current. It is more than the 200 mA of LOAD1, so it will do, but only just. hFE varies from one real transistor to the next, so a smaller R1 is taken to have more to spare."
+  calc "The base current of Q2. It has only 20 mA to switch, so less will do."
+  calc "What the pin gives in all. Check that it is below the 20 mA the pin is made for."
+  calc "The current of LED1: 5 V less the Vf of LED1 and some 0.1 V left across Q2, divided by R3."

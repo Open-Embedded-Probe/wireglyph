@@ -32,6 +32,20 @@ pin MCU.A0  ADC  analog 1.1V 10bit
   note "R1 を大きくすると読みやすくなりますが、その分モーターにかかる電圧が減り、R1 が熱くなります。"
   note "D5 と D6 が両方 Low の間は、上の M1 と M3 がモーターの両端をつなぎます。R1 には電流が流れないので、ADC は 0 V です。"
 
+@learn
+  need h-bridge shunt ohm rc-filter adc motor power
+  step 1m "D5 も D6 も Low なので、上の M1 と M3 がオンです。A も B も VM の {V(A)} で差がなく、モーターに電流は流れません。R1 にも流れないので、SENSE は {V(SENSE)} です。"
+  step 2.05m "D6 が High になり、電流が VM から M1、LOAD1、M4、R1 を通って GND へ流れます。R1 の両端に、電流に比例した {V(SENSE)} が出ました。ADC は、R2 を通して C1 をためながら追いかけるので、まだ {V(ADC)} です。"
+  step 5m "C1 がたまり終わり、ADC は {V(ADC)} で SENSE と同じになりました。モーターの電流は {I(LOAD1)} です。R1 が 1 Ω なので、電圧の数字がそのまま電流の数字になります。"
+  step 5m LOAD1=1A "モーターの軸が重くなった時の様子です。電流が {I(LOAD1)} に増え、ADC も {V(ADC)} に上がります。プログラムは、この数字が決めた値を超えたら D5 と D6 を同じにして、モーターを止めます。"
+  step 8.1m "D6 が Low に戻ると、電流は止まり、SENSE はすぐ {V(SENSE)} になります。ADC は C1 が R2 と R1 を通って抜けるまで遅れるので、まだ {V(ADC)} です。"
+  step 15m "今度は D5 が High で、電流は M3、LOAD1、M2、R1 と流れ、モーターは逆に回ります。モーターの中では逆向きですが、R1 では同じ下向きなので、ADC はまたプラスの {V(ADC)} です。"
+  calc I = VM / (25Ω + R1 + M1.ohms + M4.ohms) A "はじめの値での電流です。5 V で 200 mA を取るモーターは 25 Ω の抵抗と同じで、そこに R1 と MOSFET 2 つが直列に並びます。"
+  calc floor(I * R1 / 1.1V * 2 ^ 10) "その時に A0 が読む数字です。10 ビットなので、1.1 V を 1024（2^10）に分けて数えます。"
+  calc 1.1V / 2 ^ 10 / R1 A "数字 1 つ分の電流です。これより細かい違いは読めません。R1 を小さくすると、粗くなります。"
+  calc 1.1V / R1 A "読める電流の上限です。これを超えると数字は 1023 のままです。"
+  calc R2 * C1 s "ADC が SENSE を追いかける時定数です。これより速い揺れはならされます。流れすぎに気付くのも、この数倍だけ遅れます。"
+
 @style
   lang ja
 
@@ -44,3 +58,14 @@ pin MCU.A0  ADC  analog 1.1V 10bit
   note "A0 is set to read 1.1 V as its largest number. With 5 V, 0.19 V would be only 39 of 1023. With 1.1 V it is 178, and smaller differences can be told."
   note "A larger R1 is easier to read, but takes voltage away from the motor and gets hot."
   note "While D5 and D6 are both Low, the upper two, M1 and M3, join the ends of the motor. No current goes through R1, and ADC is at 0 V."
+  step "D5 and D6 are both Low, so the upper M1 and M3 are on. A and B are both at VM, {V(A)}: no difference, and no current in the motor. None flows in R1 either, so SENSE is at {V(SENSE)}."
+  step "D6 goes High, and current flows from VM through M1, LOAD1, M4 and R1 to GND. {V(SENSE)} appear across R1, in proportion to the current. ADC follows as C1 fills through R2, and is only at {V(ADC)} yet."
+  step "C1 is full, and ADC is at {V(ADC)}, the same as SENSE. The current of the motor is {I(LOAD1)}. As R1 is 1 Ω, the figure for the voltage is also the figure for the current."
+  step "This is what happens when the shaft gets hard to turn. The current grows to {I(LOAD1)}, and ADC rises to {V(ADC)}. Once the number passes a limit, the program makes D5 and D6 the same and so stops the motor."
+  step "D6 is Low again. The current stops, and SENSE is at {V(SENSE)} at once. ADC is late, as C1 has to empty through R2 and R1 first: it is still at {V(ADC)}."
+  step "Now D5 is High. The current goes through M3, LOAD1, M2 and R1, and the motor turns the other way. In the motor it is reversed, but in R1 it still goes down to GND, so ADC is above 0 again, at {V(ADC)}."
+  calc "The current with the values as they are at first. A motor that takes 200 mA at 5 V is the same as a resistor of 25 Ω, with R1 and two MOSFETs in series."
+  calc "The number A0 then reads. With 10 bits it counts 1.1 V in 1024 parts (2^10)."
+  calc "The current that one count stands for. Nothing finer can be read. A smaller R1 makes it coarser."
+  calc "The largest current that can be read. Above it the number stays at 1023."
+  calc "The time constant with which ADC follows SENSE. What swings faster is smoothed out. It also takes a few of these until too large a current is noticed."

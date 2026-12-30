@@ -12,6 +12,9 @@ const BASE = "power VDD 3.3\npower VCC 5\nR1 VDD SDA 4.7k\nR2 VDD BTN 10k\nSW1 B
 // And one with just the words that the translations shown are of.
 const WORDED = 'title T\npower VDD 3.3\nR1 VDD SDA 4.7k\nC1 SDA GND 100p "c"\npin MCU.SDA SDA open-drain "d"\n@show\nzoom 1m..2m "z"\nnote "n"\n';
 
+// one that moves, for what is said about it
+const LEARNT = "power VDD 3.3\nR2 VDD BTN 10k\nSW1 BTN GND\nC1 BTN GND 100n\n@drive\ntime 40m\nSW1 on 5m..25m\n@show\nslider R2 1k..100k\ntoggle C1\n";
+
 for (const file of ["README.md", "README.ja.md"]) {
   const text = readFileSync(file, "utf8");
   const blocks = (kind: string) => [...text.matchAll(new RegExp("```" + kind + "\\n([^]*?)```", "g"))].map((m) => m[1]!);
@@ -35,9 +38,16 @@ for (const file of ["README.md", "README.ja.md"]) {
     for (const l of shows) assert.deepEqual(parse(`${BASE}V1 SWING GND ±1V 1kHz\nport OUT\npin MCU.PWM OUT output\n@drive\ntime 60m\nMCU.PWM on 0..1m every 2m times 10\nSW1 on 5m..25m\n${zooms}${l}`).diagnostics, [], l);
   });
 
+  test(`${file}: every line about what helps to understand a circuit is understood`, () => {
+    const told = lines("`@learn`\n", "\n## ");
+    assert.equal(told.length, 5);
+    for (const l of told) assert.deepEqual(page(`${LEARNT}@learn\n${/^need "/.test(l) || /"$/.test(l) || l.startsWith("need") ? l : `${l} "x"`}`).diagnostics, [], l);
+  });
+
   test(`${file}: its other pieces of text are understood`, () => {
-    assert.equal(blocks("text").length, 24);
+    assert.equal(blocks("text").length, 25);
     for (const b of blocks("text")) {
+      if (b.startsWith("@learn")) { const { svg, diagnostics } = page(`${LEARNT}${b}`); assert.deepEqual(diagnostics, []); assert.match(svg!, /"V\(BTN\)":"[\d.]+ m?V"/); continue; }
       // translations stand beside a text in the other language, other fixed words in one of the same
       const to = /^@text (\w+)/.exec(b)?.[1], lang = b.includes("  word ") ? to : to === "ja" ? "en" : "ja";
       assert.deepEqual(draw(to ? `${WORDED}@style\nlang ${lang}\n${b}` : `${BASE.split("\n").filter((l) => !l.startsWith("pin") || !b.includes(l.split(" ").slice(0, 2).join(" "))).join("\n")}${b}`).diagnostics, [], b);

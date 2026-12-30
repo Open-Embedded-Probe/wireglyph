@@ -26,6 +26,21 @@ C1    E   GND 5p   "相手の入力だけ"
   note "R2 があると、High の間ずっと約 55 mA が流れます。流したくなければ、出す側の R3 を 40 Ω から 50 Ω ほどにします。はね返りは R3 に吸い込まれて、1 往復で終わります。基板の速い信号では、こちらをよく使います。"
   note "線を短くすると、揺れは細かく、早く終わります。信号の変わる時間より、行って帰る時間がずっと短ければ、線の長さは気にしなくて済みます。CAN や RS-485 の両端に 120 Ω を付けるのも、同じ理由です。"
 
+@learn
+  need voltage ohm divider termination kirchhoff
+  step 195n "S は Low です。A も B も {V(A)} で、R2 を付けた上のケーブルには電流が流れていません。下のケーブルの D と E には、前の変化のはね返りがまだわずかに残っています。"
+  step 203n "200 ns で S が 3.3 V になりました。ケーブルに入った信号は、まだ途中にいます。A は {V(A)} なのに、先の B は {V(B)} です。入り口では、ケーブルが 50 Ω の抵抗に見え、R1 との分圧になります。"
+  step 207n "5 ns かかって、信号が端に着きました。B は {V(B)} で、流れてきた電流 {I(R2)} が、そのまま R2 に流れます。余りがないので、はね返りません。A も B も、このまま動かなくなります。"
+  step 207n "同じ時刻の、終端のない E です。流れてきた電流には行き先がないので、同じ大きさの信号になって戻り始めます。元の信号にはね返りが重なるので、E は {V(E)} と、3.3 V よりずっと高くなります。"
+  step 212n "はね返りが、行って帰る 10 ns で D に着きました。R3 の 10 Ω は線の 50 Ω と違うので、ここでもまた、一部が逆向きの符号ではね返ります。D は {V(D)} です。"
+  step 219n "そのはね返りが E に着くと、今度は電圧を下げる向きに働き、E は {V(E)} まで落ちます。High と読まれる 2.31 V を下回っています。クロックなら、1 回の変化が 2 回と数えられます。"
+  step 219n R1=40 R3=40 "R1 と R3 を 40 Ω にすると、下のケーブルのはね返りは、大部分が R3 で吸い込まれます。同じ時刻の E は {V(E)} で、ほとんど揺れません。一方、R2 のある上の B は、分圧で {V(B)} まで下がります。出す側と端の、どちらか片方で合わせれば足ります。"
+  calc 3.3V * 50Ω / (R1 + 50Ω) V "ケーブルに入る信号の大きさです。R1 と、ケーブルの 50 Ω の分圧です。"
+  calc (R2 - 50Ω) / (R2 + 50Ω) "B でのはね返りの割合です。R2 が 50 Ω なら 0 で、はね返りません。つまみで変えて、符号も見てください。先に何もなければ 1 で、すべて戻ります。"
+  calc (R3 - 50Ω) / (R3 + 50Ω) "D に戻った信号が、出す側でもう一度はね返る割合です。負なので、上がった電圧を今度は下げます。"
+  calc 2 * 5ns s "はね返りが行って帰る時間です。信号の変わる時間がこれより十分に長ければ、はね返りは目立ちません。"
+  calc 3.3V / (R1 + R2) A "R2 がある時に、High の間ずっと流れる電流です。"
+
 @style
   lang ja
 
@@ -40,3 +55,15 @@ C1    E   GND 5p   "相手の入力だけ"
   note "Where it meets the same 50 Ω at the end, R2 takes all of it. At E there is nothing, and all is thrown back: the voltage rises to nearly twice as much. The reflections run to and fro, and E goes on swinging around 3.3 V."
   note "With R2 some 55 mA flow all the time the signal is High. To avoid that, make R3 at the sending end some 40 Ω to 50 Ω: the reflection ends there after one round. On a board this is the usual way for fast signals."
   note "With a shorter line the swings are faster and sooner over. Where the way there and back takes much less time than the signal does to change, the length does not matter. The 120 Ω at both ends of CAN and RS-485 are there for the same reason."
+  step "S is Low. A and B are both at {V(A)}, and in the upper cable, the one with R2, no current flows. D and E of the lower one still hold a small rest of the bounces from the last change."
+  step "At 200 ns S went to 3.3 V. The signal is on its way along the cable: A is at {V(A)}, but B, at the far end, is at {V(B)}. At its entrance the cable looks like a resistor of 50 Ω, which makes a divider with R1."
+  step "After 5 ns the signal has reached the end. B is at {V(B)}, and the current that comes, {I(R2)}, is just what R2 takes. Nothing is left over, so nothing bounces back, and A and B stay as they are."
+  step "The same moment at E, where there is no resistor. The current that arrives has nowhere to go and sets out on the way back as a signal of the same size. It adds to the one that came, so E is at {V(E)}, far above 3.3 V."
+  step "10 ns for there and back, and the bounce has reached D. The 10 Ω of R3 differ from the 50 Ω of the cable, so part of it bounces here again, with its sign turned round. D is at {V(D)}."
+  step "When that one reaches E it pulls the voltage down, to {V(E)}. This is below the 2.31 V that read as High. On a clock line, one change would be counted as two."
+  step "With 40 Ω for R1 and R3, most of the bounce in the lower cable is swallowed by R3. At the same moment E is at {V(E)} and hardly swings. In the upper one, with R2, the divider leaves B with only {V(B)}. It is enough to match the cable at one end, the sending one or the far one."
+  calc "The size of the signal that goes into the cable: the divider of R1 and the 50 Ω of the cable."
+  calc "The share that bounces back at B. With 50 Ω for R2 it is 0: nothing comes back. Move the slider and watch the sign as well. With nothing at the end it is 1, and all of it comes back."
+  calc "The share of what came back to D that bounces once more at the sending end. It is negative, so what went up now goes down."
+  calc "The time for there and back. If the signal takes much longer than this to change, the bounces do not show."
+  calc "The current that flows through R2 all the time while the signal is High."

@@ -23,6 +23,19 @@ pin MCU.RESET  RST  input
   note "モーターを止めると、VDD はすぐに 3 V へ戻ります。RST はそこから約 350 ms 待って High になります。電源やクロックが落ち着く前に動き出すのを防ぐためです。"
   note "多くの MCU には、同じ働き（ブラウンアウトリセット）が入っています。設定で切れていることもあるので、使う前に確かめます。"
 
+@learn
+  need ohm divider reset comparator capacitor
+  step 50m "モーターは止まっています。電流がほとんど流れないので、電池の中の抵抗で下がる電圧もなく、VDD は {V(VDD)} です。U1 は境目の 2.625 V より高いと見て、RST を {V(RST)} にしています。MCU は動いています。"
+  step 100.02m "SW1 が入り、LOAD1 に {I(LOAD1)} が流れ始めました。初めは、その半分ほどを C1 が出すので、VDD は一気には下がらず、まだ {V(VDD)} です。C1 が減るにつれて下がっていきます。"
+  step 180m "C1 の助けがなくなり、{I(BAT1)} のすべてが電池から流れます。この電流が電池の中の 3 Ω も通るので、VDD は {V(VDD)} まで下がりました。境目より低いので、U1 は RST を {V(RST)} にして、MCU を止めています。"
+  step 180m BAT1=3.3V "元気な電池に近い 3.3 V なら、同じモーターを動かしても VDD は {V(VDD)} です。境目より高いので RST は {V(RST)} のままで、MCU は動き続けます。"
+  step 300m "モーターが止まり、VDD は {V(VDD)} に戻りました。それでも RST は {V(RST)} です。U1 は、戻ってからも決まった時間だけ待ちます。電源が揺れて何度も上下しても、MCU が動いたり止まったりを繰り返さずに済みます。"
+  step 700m "約 350 ms がすぎ、RST が {V(RST)} になりました。MCU は、プログラムを初めから動かします。止まる前の途中の計算は消えているので、残したい値は、フラッシュメモリーなどに書いておきます。"
+  calc BAT1 * (15Ω + 1Ω) / (15Ω + 1Ω + 3Ω) V "モーターが動いている間の VDD です。15 Ω は LOAD1（3 V で 200 mA）、1 Ω は SW1、3 Ω は電池の中の抵抗で、分圧になります。"
+  calc (BAT1 - 2.625V) / 3Ω A "VDD が境目まで下がる電流です。これより多く使うと、リセットがかかります。"
+  calc 3Ω * C1 s "C1 が VDD の変化を遅らせる時間の目安です。モーターが動く 150 ms に比べてとても短いので、C1 だけでは支えられません。"
+  calc 160mA * 10ms / 0.3V F "10 ms の間だけ、VDD の下がりを 0.3 V に抑えたい時の C1 です。必要な電気の量（電流 × 時間）を、下がってよい電圧で割ります。"
+
 @style
   lang ja
 
@@ -35,3 +48,13 @@ pin MCU.RESET  RST  input
   note "A weak battery has more resistance inside. With the motor on by SW1 some 160 mA flow, which takes about 0.5 V at 3 Ω, so VDD is 2.53 V. That is under the 2.625 V at which an MCP100-270 typically acts, and RST goes Low."
   note "Once the motor stops, VDD is back at 3 V at once. RST waits for some 350 ms more before it goes High, such that nothing runs before the supply and the clock have settled."
   note "Many MCUs have the same inside, as a brown-out reset. It may be turned off by a setting, so look before you count on it."
+  step "The motor is off. Hardly any current flows, so nothing is lost in the resistance inside the battery, and VDD is at {V(VDD)}. To U1 that is above its limit of 2.625 V, and it holds RST at {V(RST)}. The MCU is running."
+  step "SW1 closes, and {I(LOAD1)} begin to flow in LOAD1. At first about half of that comes from C1, so VDD does not drop at once and is still at {V(VDD)}. It goes down as C1 runs out."
+  step "C1 is no more help, and all of the {I(BAT1)} come from the battery. They also go through the 3 Ω inside it, so VDD is down to {V(VDD)}. That is under the limit: U1 holds RST at {V(RST)}, and the MCU is stopped."
+  step "With 3.3 V, closer to a fresh battery, VDD is at {V(VDD)} with the same motor on. That is above the limit, so RST stays at {V(RST)} and the MCU goes on running."
+  step "The motor has stopped and VDD is back at {V(VDD)}. RST is still at {V(RST)}: U1 waits for a set time after that. So the MCU does not start and stop over and over while the supply swings up and down."
+  step "Some 350 ms have gone by, and RST is at {V(RST)}. The MCU runs its program from the beginning. What it was working on is gone, so write what has to be kept to flash memory or the like."
+  calc "VDD while the motor runs. The 15 Ω are LOAD1 (200 mA at 3 V), the 1 Ω is SW1 and the 3 Ω are inside the battery: a divider."
+  calc "The current that takes VDD down to the limit. Use more than this, and there is a reset."
+  calc "About how long C1 holds back a change of VDD. It is very short beside the 150 ms the motor runs, so C1 alone cannot carry it over."
+  calc "The C1 that would hold the drop of VDD to 0.3 V for only 10 ms: the charge needed, current times time, divided by the voltage it may lose."

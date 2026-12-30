@@ -23,6 +23,21 @@ R3   E    VEE  10k
   note "A と B を一緒に動かしても、出てくるものはほとんど変わりません。2 つに共通のノイズや、温度による変化が消えます。オペアンプの中の、最初の段はこの形です。"
   note "差が 100 mV を超えると、電流はすべて片方へ移り、それ以上は変わりません。"
 
+@learn
+  need ohm kirchhoff bjt constant-current gm gain differential
+  step 0 "A と B がどちらも 0 V の時から見ます。E はベースより約 0.6 V 低い {V(E)} です。E から −5 V までの電圧が R3 にかかり、2 つのトランジスターを合わせた電流が {I(R3)} に決まります。"
+  step 0 "Q1 と Q2 はベースもエミッターも同じ電圧なので、電流を半分ずつ分けます（{I(Q1)} と {I(Q2)}）。R1 と R2 が同じだけ電圧を取り、C1 も C2 も {V(C1)} です。2 つの差は 0 V です。"
+  step 1.25m "A が {V(A)} に上がると、Q1 のベースとエミッターの間が広がり、Q1 の電流が {I(Q1)} に増えます。E も少し引き上げられて {V(E)} になるので、B が 0 V のままの Q2 では間が縮み、電流が {I(Q2)} に減ります。"
+  step 1.25m "合計を決めている R3 の電流は {I(R3)} で、ほとんど変わっていません。増えた分と減った分がほぼ同じなので、C1 は {V(C1)} に下がり、C2 は {V(C2)} に上がります。2 つの差は {V(C2,C1)} です。"
+  step 1.75m "A が {V(A)} に下がると、今度は Q2 の方に電流が寄ります。C1 は {V(C1)}、C2 は {V(C2)} で、さっきとちょうど入れ替わります。"
+  step 1.25m V2=20mV "B にも 20 mV を加えると、A と B が同じになり、電流はまた半分ずつです。C1 は {V(C1)}、C2 は {V(C2)} で、差はほぼなくなります。両方に共通の動きには、答えないと分かります。"
+  step 1.25m V1=200mV "A だけを 200 mV まで上げると、電流はほとんど Q1 に移り（{I(Q1)}）、Q2 は {I(Q2)} です。C2 は電源の {V(C2)} に着き、もう動けません。差を大きくしてくれるのは、数十 mV の範囲だけです。"
+  calc I = (0V - 0.62V - VEE) / R3 A "2 つを合わせた電流です。E は約 −0.62 V、下の電源は −5 V なので、その差が R3 にかかります。"
+  calc VCC - I / 2 * R1 V "休んでいる時の C1 と C2 の電圧です。半分の電流が、それぞれの抵抗を通ります。"
+  calc I / 2 / 26mV * R1 / 2 "A と B の差が、C1 で何倍になるかです。gm に R1 をかけ、差を 2 つで分け合うので 2 で割ります。C2 との差で取り出すと、この 2 倍です。"
+  calc exp((V1 - V2) / 26mV) "A が B より、頂点の分だけ高い時の、Q1 と Q2 の電流の比です。ベースの差が 26 mV 増えるごとに、約 2.7 倍ずつ違っていきます。"
+  calc I(Q1)@1.25m / I(Q2)@1.25m "図の計算での比です。"
+
 @style
   lang ja
 
@@ -32,3 +47,15 @@ R3   E    VEE  10k
   note "When A gets a little higher than B, current moves over to Q1, and Q2 has that much less. The sum stays. C1 and C2 go opposite ways, by about 40 times what A and B differ by."
   note "When A and B move together, hardly anything comes out. Noise that both have in common is gone, and so is what the temperature changes. The first stage inside an op-amp looks like this."
   note "Once they differ by over 100 mV all of the current has moved to one side, and nothing more changes."
+  step "First, A and B both at 0 V. E is some 0.6 V under the bases, at {V(E)}. The voltage from E down to −5 V stands across R3 and sets the current of the two transistors together to {I(R3)}."
+  step "Q1 and Q2 have the same voltages at base and emitter, so they share the current in halves ({I(Q1)} and {I(Q2)}). R1 and R2 take the same voltage, and C1 and C2 are both at {V(C1)}. The difference between them is 0 V."
+  step "A goes up to {V(A)}. There is more from base to emitter of Q1, and its current grows to {I(Q1)}. E is pulled up a little too, to {V(E)}. B is still at 0 V, so there is less for Q2, whose current falls to {I(Q2)}."
+  step "The current in R3, which sets the sum, is {I(R3)} and has hardly changed. One has grown by about as much as the other has shrunk, so C1 goes down to {V(C1)} and C2 up to {V(C2)}. They differ by {V(C2,C1)}."
+  step "When A goes down to {V(A)}, the current moves over to Q2 instead. C1 is at {V(C1)} and C2 at {V(C2)}: the two have changed places."
+  step "With 20 mV at B too, A and B are the same, and the current is shared in halves again. C1 is at {V(C1)} and C2 at {V(C2)}, with almost no difference. It does not answer to what both have in common."
+  step "With A as high as 200 mV nearly all of the current has moved to Q1 ({I(Q1)}), and Q2 has {I(Q2)}. C2 has come to the supply, {V(C2)}, and can go no further. It amplifies a difference of some tens of mV only."
+  calc "The current of the two together. E is at about −0.62 V and the lower supply at −5 V, and the difference stands across R3."
+  calc "The voltage of C1 and C2 at rest: half of the current goes through each resistor."
+  calc "How many times the difference of A and B comes out at C1: gm times R1, halved because the two share the difference. Taken between C1 and C2 it is twice this."
+  calc "How many times the current of Q2 flows in Q1 when A is higher than B by its peak. With every 26 mV more between the bases it grows about 2.7 times."
+  calc "The same as the circuit here comes to."

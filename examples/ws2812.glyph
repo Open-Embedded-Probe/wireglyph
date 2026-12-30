@@ -27,6 +27,21 @@ pin LED2.DIN  NEXT  input
   note "LED1 は、初めの 24 bit を自分の色として受け取り、それより後だけを DOUT から出します。だから NEXT には、2 つ目の色だけが出ています。線が 50 µs 以上 Low のままになると、受け取った色で光り、次はまた LED1 からです。"
   note "DIN が High と読むのは、電源の 70 % からです。5 V なら 3.5 V なので、3.3 V の MCU を直接つなぐと足りません。74HCT125 は 2 V から High と読み、5 V で出し直します。"
 
+@learn
+  need high-low binary level-shift
+  need "High の長さで 1 と 0 を分ける" "クロックの線がないので、受ける側は High が続いた長さで 1 か 0 かを決めます。WS2812B では、約 0.4 µs なら 0、約 0.8 µs なら 1 です。どちらも 1.25 µs ごとに次のビットが始まります。0.1 µs の単位で正確に出す必要があります。"
+  need "光の 3 色で色を作る" "赤、緑、青の LED が 1 つの部品に入っていて、それぞれの明るさを 0〜255（8 ビット）で決めます。混ざった光が 1 つの色に見えます。0xFF4000 は、赤が 0xFF（最大）、緑が 0x40（約 4 分の 1）、青が 0 で、オレンジ色です。"
+  step 5.2u "D6 が High になり、1 つ目のビットが始まりました。DATA は {V(DATA)} です。U1 はこれを High と読み、出力の D5V を {V(D5V)} にして、LED1 の DIN へ渡します。"
+  step 5.55u "約 0.4 µs で Low に戻りました。High が短かったので、LED1 はこれを 0 と読みます。始めに来るのは緑の 0x40、2 進数で 01000000 なので、1 つ目は 0 です。"
+  step 6.8u "2 つ目のビットは 6.25 µs に始まり、約 0.55 µs たっても D5V は {V(D5V)} のままです。こちらは 0.85 µs ほど続くので、LED1 は 1 と読みます。こうして 24 ビットを順に受け取ります。"
+  step 18u "LED1 は、まだ自分の 24 ビットを受け取っている途中です。D5V は {V(D5V)} ですが、DOUT の NEXT は {V(NEXT)} です。自分の分は、次の LED へ流しません。"
+  step 35.2u "24 ビットを受け取り終えたので、LED1 はここから先を NEXT へ通します。D5V が High になると NEXT も {V(NEXT)} になり、LED2 が 2 つ目の色 0x0040FF を受け取り始めます。"
+  step 120u "65 µs に送り終わってから、線は Low のままです。50 µs を過ぎたので、2 つの LED は受け取った色に変わりました。LED1 はオレンジ、LED2 は青です。次に来るビットは、また LED1 の分になります。"
+  calc 5V * 0.7 V "DIN が必ず High と読む電圧です。3.3 V はこれに届かないので、U1 で 5 V に直します。"
+  calc 24 * 1.25us s "LED 1 個分の色を送る時間です。"
+  calc 100 * 24 * 1.25us + 50us s "LED を 100 個つないだ時に、全部の色を 1 回変える時間です。50 µs は、終わりを知らせる Low の時間です。"
+  calc 100 * 60mA A "100 個を白でいちばん明るく光らせる時の電流の目安です。1 色 20 mA、3 色で 60 mA として計算します。USB の電源などでは足りないので、数が多い時は電源を先に考えます。"
+
 @style
   lang ja
 
@@ -38,3 +53,15 @@ pin LED2.DIN  NEXT  input
   note "Both a 1 and a 0 begin with a High. A long one is a 1 and a short one a 0. A bit takes 1.25 µs, which is hard to keep to with the usual commands of an MCU, so it is mostly done with its SPI or with a circuit made for such things."
   note "LED1 takes the first 24 bits as its own colour and hands on only what comes after them at DOUT. So there is only the second colour on NEXT. Once the line has been Low for 50 µs or more they show what they were told, and the next bits are for LED1 again."
   note "DIN takes a voltage for High from 70 % of its supply on. With 5 V that is 3.5 V, too much for an MCU of 3.3 V on its own. A 74HCT125 reads a High from 2 V on and gives it out again with 5 V."
+  need "Telling a 1 from a 0 by the length of a High" "There is no line for a clock, so the receiver tells a 1 from a 0 by how long the High lasts. For a WS2812B about 0.4 µs is a 0 and about 0.8 µs a 1. The next bit begins 1.25 µs after the last in both cases. They have to be sent precisely, to 0.1 µs or so."
+  need "Colours from three lights" "In one part there are a red, a green and a blue LED, each with a brightness from 0 to 255 (8 bits). Their light mixes and is seen as one colour. 0xFF4000 is red at 0xFF, the most, green at 0x40, about a quarter, and blue at 0: orange."
+  step "D6 goes High and the first bit begins. DATA is at {V(DATA)}. U1 reads that as High, makes its output D5V {V(D5V)} and hands it to DIN of LED1."
+  step "After some 0.4 µs it is Low again. The High was short, so LED1 reads a 0. Green comes first, 0x40, which is 01000000 in binary, so the first bit is a 0."
+  step "The second bit began at 6.25 µs, and some 0.55 µs later D5V is still at {V(D5V)}. This one lasts some 0.85 µs, so LED1 reads a 1. In this way it takes in 24 bits, one after another."
+  step "LED1 is still taking in its own 24 bits. D5V is at {V(D5V)}, but NEXT, its DOUT, is at {V(NEXT)}. It does not pass its own share on to the next LED."
+  step "With 24 bits taken in, LED1 passes all that follows on to NEXT. When D5V goes High, NEXT goes to {V(NEXT)} as well, and LED2 begins to take in the second colour, 0x0040FF."
+  step "The sending ended at 65 µs, and the line has been Low since. More than 50 µs have gone by, so both LEDs have changed to the colours they were told: LED1 is orange and LED2 blue. The next bit to come will be for LED1 again."
+  calc "The voltage DIN is sure to read as High. 3.3 V does not reach it, so U1 makes 5 V of it."
+  calc "The time to send the colour of one LED."
+  calc "With 100 LEDs in a row, the time to change all the colours once. The 50 µs are the Low that tells the end."
+  calc "About the current of 100 LEDs at their brightest white, with 20 mA for a colour and 60 mA for all three. A USB supply cannot give that, so with many LEDs think of the supply first."

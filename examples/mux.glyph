@@ -23,6 +23,20 @@ pin MCU.ADC  Y    analog 12bit
   note "D5 が Low の間は A、High の間は B が Y につながります。アナログ入力が足りない時に、端子 1 つで 2 つを順番に読めます。同じ仕組みで 8 つや 16 を選ぶ IC もあります。"
   note "切り替えた直後の Y には、前の電圧が残っています。C1 を充電し直す時間がかかるためです。C1 を大きくすると、切り替えてから読むまでに長く待つ必要があります。100 nF では、次の切り替えまでに追いつきません。"
 
+@learn
+  need divider adc capacitor source-ohms rc-time
+  need "アナログスイッチ" "MOSFET で作った、電圧をそのまま通すスイッチです。オンの間は小さな抵抗（この図では 70 Ω）になり、電流はどちら向きにも流れます。オフの間はほとんど流れません。制御の線の High と Low で切り替えます。通せるのは、GND から IC の電源までの電圧です。"
+  step 50u "D5 が Low なので、SPDT1 は A と Y をつないでいます。VR1 の接点の電圧 {V(A)} が C1 にたまり、Y も {V(Y)} です。たまりきった後は SPDT1 に電流が流れないので、スイッチの抵抗があっても電圧は減りません。"
+  step 101u "D5 が High になり、SPDT1 が B に切り替わりました。C1 にはまだ前の電圧が残っているので、Y は {V(Y)} です。電気は C1 から SPDT1 を通って B へ流れ、VR2 の下側の抵抗から GND へ抜けていきます。"
+  step 101u "この時、VR2 の接点も C1 に押し上げられ、本来より高い {V(B)} になっています。C1 が空く速さを決めるのは、スイッチの抵抗よりも、つまみの側の抵抗です。"
+  step 110u "C1 の電圧が B の本来の値に近づくほど、流れる電流が減り、変化もゆるやかになります。Y は {V(Y)} で、最後の値までもう少しです。"
+  step 150u "すっかり落ち着き、Y は {V(Y)} です。プログラムはここで AD 変換をして、VR2 の値を読みます。切り替える、待つ、読む、の順です。"
+  step 201u "D5 が Low に戻ると、今度は VR1 の側から C1 に電流が流れ込み、Y は {V(Y)} から VR1 の電圧へ上がっていきます。"
+  calc Rs = VR2.ohms * VR2 * (1 - VR2) + 70Ω Ω "C1 から見た抵抗です。つまみの上側と下側を並列にした値に、スイッチの 70 Ω を足します。"
+  calc τ = Rs * C1 s "Y が変わる速さを決める時定数です。"
+  calc τ * ln(2^12) s "前の電圧の影響が、12 ビットの 1 目盛りほどまで小さくなる時間です。切り替えてから、これだけは待って読みます。"
+  calc VDD * VR2 V "待った後に読める、VR2 の電圧です。"
+
 @style
   lang ja
 
@@ -35,3 +49,14 @@ pin MCU.ADC  Y    analog 12bit
   note "SPDT1 is an analog switch. Like a relay it picks one of two lines, but nothing in it moves: the voltage of SEL switches it. It passes a voltage on as it is, so not only High and Low but anything between, as from a knob, can be read."
   note "While D5 is Low, A is joined to Y, and while it is High, B. Where there are too few analog inputs, one pin reads two voltages in turn. There are ICs that pick one of 8 or 16 in the same way."
   note "Just after the switch goes over, Y still has the voltage from before: it takes time to charge C1 anew. The larger C1, the longer a program has to wait before it reads. At 100 nF, Y does not get there before the next change."
+  need "Analog switch" "A switch made of MOSFETs that passes a voltage on as it is. While on, it is a small resistance (70 Ω in this picture) and a current can go either way; while off, hardly any flows. A control line switches it by High and Low. The voltages it passes go from GND to the supply of the IC."
+  step "D5 is Low, so SPDT1 joins A to Y. The voltage at the contact of VR1, {V(A)}, has filled C1, and Y is at {V(Y)} too. Once C1 is full no current flows through SPDT1, so its resistance costs no voltage."
+  step "D5 has gone High and SPDT1 has gone over to B. C1 still holds the voltage from before, so Y is at {V(Y)}. The charge flows from C1 through SPDT1 to B and leaves to GND through the lower part of VR2."
+  step "Meanwhile C1 also pushes up the contact of VR2: B is at {V(B)}, higher than it should be. How fast C1 empties depends more on the resistance of the knob than on that of the switch."
+  step "The closer C1 comes to the true value of B, the less current flows and the slower it changes. Y is at {V(Y)}, with only a little way to go."
+  step "All has settled and Y is at {V(Y)}. Here the program converts and gets the value of VR2. The order is: switch over, wait, read."
+  step "D5 goes back to Low. Now a current flows into C1 from the side of VR1, and Y climbs from {V(Y)} to the voltage of VR1."
+  calc "The resistance C1 sees: the upper and lower part of the knob in parallel, plus the 70 Ω of the switch."
+  calc "The time constant, which sets how fast Y changes."
+  calc "The time until what is left of the old voltage is about one step of a 12-bit converter. Wait at least this long after switching over."
+  calc "The voltage of VR2 that is read after the wait."

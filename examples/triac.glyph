@@ -20,6 +20,20 @@ pin MCU.OUT  OUT  output
   note "交流は 1 秒に 100 回 0 V を通ります。そこから待って合図を出すほど、ランプに電流が流れる時間は短くなり、暗くなります。MCU.OUT のつまみは、合図を出す時刻です。0 V を通る時刻をマイコンに知らせる回路は、ここには描いていません。"
   note "R1 を大きくしすぎると、ゲートの電流が 5 mA に届かず、オンになりません。コンセントの 100 V などをつなぐ時は、感電を防ぐため、フォトトライアックでマイコンと切り離します。"
 
+@learn
+  need thyristor sine frequency rms output-pin ohm
+  step 3m "交流 L は 0 V から上がって {V(L)} です。TRIAC1 はまだオフなので、LAMP1 には電流が流れません。T も L と同じ {V(T)} で、LAMP1 の両端に差がありません。"
+  step 5.2m "OUT が High になると、端子から R1 を通って {I(R1)} がゲートに流れ込みます。TRIAC1 が要る 5 mA を超えたので、オンになりました。T は {V(T)} に下がり、L のほとんどが LAMP1 にかかって {I(LAMP1)} が流れます。"
+  step 7m "OUT は 0.5 ms で Low に戻り、ゲートの電流はもうありません。それでも TRIAC1 はオンのままで、LAMP1 に {I(LAMP1)} が流れています。自分に電流が流れている間は、オンを続ける部品だからです。"
+  step 10.5m "L が 0 V に近づくと電流も減り、保つのに要る 10 mA を下回った所で、TRIAC1 はオフになりました。今は L が {V(L)} で向きが逆になっていますが、合図が来るまで電流は流れません。"
+  step 15.2m "次の合図で、またオンになります。L は {V(L)} なので、電流は GND から TRIAC1、LAMP1 を通って L の側へ、さっきと逆向きに {I(LAMP1)} 流れます。トライアックは、どちらの向きにも流せます。"
+  step 5.2m R1=1k "R1 を 1 kΩ にすると、ゲートの電流は {I(R1)} しかありません。5 mA に届かないので TRIAC1 はオンになりません。T は L と同じ {V(T)} のままで、LAMP1 には電流が流れず、消えたままです。"
+  calc (MCU - 0.7V) / (R1 + 50Ω) A "ゲートの電流です。3.3 V からゲートの約 0.7 V を引いた残りが、R1 と端子の中の約 50 Ω にかかります。5 mA より大きく、端子の 25 mA より小さくなるように R1 を選びます。"
+  calc V1 / sqrt(2) V "交流の実効値です。頂点の 34 V は、直流の 24 V と同じだけランプを光らせます。"
+  calc V1 * abs(I(LAMP1)@5.2m) W "合図の直後、交流の頂点のあたりで LAMP1 が受け取る電力の目安です。平均の電力は、これよりずっと小さくなります。"
+  calc P = 24V * 0.5A W "はじめから終わりまでオンにした時の、LAMP1 の平均の電力です。24 V の交流で 0.5 A が流れます。"
+  calc P / 2 W "この図のように、半周期（10 ms）のちょうど真ん中の 5 ms で合図を出した時の平均です。波の形は頂点の前と後ろで同じなので、半分になります。"
+
 @style
   lang ja
 
@@ -29,3 +43,14 @@ pin MCU.OUT  OUT  output
   note "A short current into its gate turns TRIAC1 on, and it stays on after the signal is Low again. Where the alternating current changes its way, its own current is gone, and there it turns off."
   note "The voltage passes 0 V 100 times a second. The longer the MCU waits from there, the shorter the time the lamp has its current, and the dimmer it is. The slider of MCU.OUT is when the pulse comes. The circuit that tells the MCU when the voltage passes 0 V is left out here."
   note "With R1 too large, the gate gets less than its 5 mA and nothing turns on. For the voltage of a wall socket, a phototriac has to keep the MCU apart from it, against electric shock."
+  step "The AC voltage L has risen from 0 V to {V(L)}. TRIAC1 is still off, so no current flows in LAMP1. T is at {V(T)}, the same as L, and there is no difference across LAMP1."
+  step "OUT goes High. {I(R1)} flow from the pin through R1 into the gate. That is more than the 5 mA TRIAC1 needs, and it has turned on. T is down at {V(T)}; almost all of L stands across LAMP1, and {I(LAMP1)} flow."
+  step "OUT went Low after 0.5 ms, and there is no gate current any more. Even so TRIAC1 is still on, with {I(LAMP1)} in LAMP1: this part stays on for as long as current flows through it."
+  step "As L comes near 0 V the current shrinks too, and below the 10 mA it needs to stay on TRIAC1 has turned off. L is now at {V(L)}, the other way round, but no current flows until the next signal."
+  step "The next signal turns it on again. L is at {V(L)}, so the current goes from GND through TRIAC1 and LAMP1 to L: {I(LAMP1)}, the other way than before. A triac carries current either way."
+  step "With 1 kΩ for R1 the gate gets only {I(R1)}. That is short of 5 mA, so TRIAC1 does not turn on. T stays at {V(T)}, the same as L; no current flows in LAMP1, and it stays dark."
+  calc "The gate current. 3.3 V less the 0.7 V or so of the gate stand across R1 and the 50 Ω or so inside the pin. Choose R1 so that it is above 5 mA and below the 25 mA of the pin."
+  calc "The RMS value of the supply. With its peak of 34 V it lights the lamp as much as a steady 24 V."
+  calc "About the power LAMP1 takes just after the signal, near the peak of the supply. The average is much less."
+  calc "The average power of LAMP1 if it were on from beginning to end: 0.5 A at 24 V AC."
+  calc "The average with the signal in the very middle, 5 ms, of each half period of 10 ms, as here. The wave is the same before its peak and after it, so it is half."

@@ -174,5 +174,13 @@
   "same": "Les fils de même nom ({0}) sont reliés, même s’ils sont dessinés séparément.",
   "stop": ".",
   "failed": "Calcul impossible : ",
-  "when": "Le circuit est montré à l'instant du trait vertical des ondes ({0})."
+  "when": "Le circuit est montré à l'instant du trait vertical des ondes ({0}).",
+  "overview": "En bref",
+  "before": "À savoir d’abord",
+  "happens": "Ce qui se passe, étape par étape",
+  "working": "Le calcul",
+  "happensHow": "Les nombres sont calculés avec les valeurs de départ. Un bouton place les curseurs et le temps sur cette étape, à voir sur le schéma et les courbes.",
+  "asFirst": "Les nombres sont calculés avec les valeurs de départ.",
+  "workingHow": "Déplacez un curseur : les nombres des calculs changent aussi.",
+  "learnText": "Pour comprendre le circuit"
 }

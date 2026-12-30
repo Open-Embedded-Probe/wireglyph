@@ -27,6 +27,20 @@ LED1  A1   GND   2V
   note "合図が止まると、C1 が R1 を通して電源の 2/3 まで充電され、そこで時間切れになります。長さはおよそ 0.7 × R1 × C1 で、この値では 70 ms です。LED が光り、止まったことがわかります。"
   note "LED の代わりに MCU のリセットへつなぐと、プログラムが止まった時に自動でやり直す「ウォッチドッグ」になります。合図の間隔より、計る時間を長くしておきます。R1 を約 57 kΩ より小さくすると、合図が来ていても時間切れになります。"
 
+@learn
+  need led capacitor rc-time high-low
+  need "74HC4538（単安定マルチバイブレーター）" "合図が来てから、決まった時間だけ出力を変える IC です。ここでは、1A が上がった瞬間に 1RCEXT の C1 を電源の 1/3 まで放電し、1Q' を Low にします。C1 が充電されて 2/3 に届くと、1Q' は High に戻ります。その前に次の合図が来ると、時間を初めから計り直します。"
+  step 10m "まだ合図は来ていません。C1 は R1 を通していっぱいまで充電され、RC は {V(RC)} です。時間切れの状態なので、WARN は High で、LED1 が光っています。"
+  step 21m "MCU が BEAT を High にしました。上がった瞬間に、U1 が C1 を電源の 1/3 まで放電し、WARN を Low にします。LED1 が消え、時間を計り始めます。RC は {V(RC)} です。"
+  step 50m "BEAT はもう Low ですが、U1 は計り続けています。R1 を通して {I(R1)} が C1 に流れ込み、RC は {V(RC)} まで上がりました。時間切れになる 2/3（3.33 V）には、まだ届きません。"
+  step 61m "次の合図が来たので、RC はまた {V(RC)} まで下がりました。合図が 40 ms ごとに来る間は、毎回こうして届く前に戻されるので、LED1 は消えたままです。"
+  step 240m "180 ms の合図を最後に、次が来なくなりました。RC は戻されずに上がり続け、{V(RC)} になりました。もうすぐ 2/3 です。"
+  step 260m "RC が 2/3 を超えたので、WARN が High になり、LED1 が光って知らせます。流れる電流は {I(LED1)} です。合図が戻れば、その瞬間に RC が 1/3 へ下がり、LED1 はまた消えます。"
+  calc limit = R1 * C1 * ln(2) s "最後の合図から時間切れまでの時間です。1/3 から 2/3 へは、電源までの残りが半分になる時間なので、時定数の ln(2) = 約 0.7 倍です。"
+  calc VCC - VCC * 2 / 3 * exp(-40ms / (R1 * C1)) V "合図が 40 ms ごとに来ている時に、RC が上がる高さです。3.33 V より低ければ、時間切れになりません。"
+  calc 40ms / (C1 * ln(2)) Ω "R1 の下限です。これより小さいと、次の合図が来る前に時間切れになります。部品のばらつきを考えて、余裕を持たせます。"
+  calc (VCC - LED1) / (R2 + 50Ω) A "LED1 の電流です。この図の U1 の出力には、中に 50 Ω があります。"
+
 @style
   lang ja
 
@@ -37,3 +51,14 @@ LED1  A1   GND   2V
   note "While its program runs, the MCU gives a short sign every 40 ms. With each of them the 74HC4538 empties C1 down to 1/3 of the supply and begins to measure anew. As long as they come in time, the LED stays dark."
   note "When they stop, R1 fills C1 up to 2/3 of the supply, and time is up. That takes some 0.7 × R1 × C1, which is 70 ms here. The LED lights and tells that something has stopped."
   note "Lead to the reset of the MCU in place of the LED, this is a watchdog: it starts the program again whenever that hangs. The time it measures has to be longer than from one sign to the next. With R1 under some 57 kΩ it runs out even while they come."
+  need "74HC4538 (monostable)" "An IC that changes its output for a set time after a sign. Here, the moment 1A goes up, it empties C1 at 1RCEXT down to 1/3 of the supply and makes 1Q' Low. When C1 has charged up to 2/3, 1Q' is High again. If another sign comes before that, it begins to measure anew."
+  step "No sign has come yet. C1 has been charged all the way through R1, and RC is at {V(RC)}. Time is up, so WARN is High and LED1 is lit."
+  step "The MCU made BEAT High. The moment it went up, U1 emptied C1 down to 1/3 of the supply and made WARN Low. LED1 went dark, and it began to measure the time. RC is at {V(RC)}."
+  step "BEAT is Low again, but U1 goes on measuring. {I(R1)} flow through R1 into C1, and RC has come up to {V(RC)}. That is still short of 2/3 (3.33 V), where time is up."
+  step "The next sign has come, and RC is back down at {V(RC)}. As long as one comes every 40 ms, it is always sent back before it gets there, and LED1 stays dark."
+  step "After the sign at 180 ms no more came. With nothing to send it back RC has gone on rising, to {V(RC)}. It is close to 2/3."
+  step "RC has passed 2/3, so WARN is High and LED1 lights to tell of it, with {I(LED1)}. As soon as a sign comes again, RC drops to 1/3 and LED1 goes dark."
+  calc "The time from the last sign until time is up. From 1/3 to 2/3 is where what is left up to the supply is halved, which takes ln(2), about 0.7, time constants."
+  calc "How high RC gets while a sign comes every 40 ms. As long as this is under 3.33 V, time is never up."
+  calc "The least R1 may be. Smaller, and time is up before the next sign comes. Leave some room, as parts differ."
+  calc "The current of LED1. The output of U1 in this picture has 50 Ω inside."

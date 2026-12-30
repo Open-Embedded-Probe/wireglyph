@@ -21,6 +21,20 @@ R1    OUT  GND  47
   note "0 V の近くで、OUT は平らになります。IN が 0.6 V ほど離れないと、どちらのトランジスターもオンにならないためです。V1 を小さくすると、信号はほとんど出てきません。"
   note "この平らな所を、クロスオーバーひずみと呼びます。オペアンプで動かし、IN- を OUT につなぐと、オペアンプがこの分を補ってほとんど消えます。"
 
+@learn
+  need ohm bjt sine source-ohms power
+  step 30u "IN が上がり始めて {V(IN)} になりました。Q1 がオンになるには、ベースが OUT より約 0.6 V 高くなければなりません。まだ足りないので Q1 も Q2 もオフで、OUT は {V(OUT)} のままです。"
+  step 250u "IN が {V(IN)} まで上がると、Q1 がオンです。OUT は、ベースとエミッターの間で使う {V(IN,OUT)} を引いた {V(OUT)} になります。Q2 は PNP で、ベースがエミッターより低くないと流れないので、オフのままです。"
+  step 250u "R1 に流れる {I(R1)} は、VCC から Q1 を通って OUT へ押し出されたものです。V1 が出しているのはベースの電流の {I(V1)} だけで、残りは電源が受け持っています。"
+  step 490u "IN が {V(IN)} まで下がると、また両方がオフです。だれも OUT を動かさないので、R1 が OUT を {V(OUT)} に戻しています。IN がマイナス側で約 0.6 V 離れるまで、OUT は平らなままです。"
+  step 750u "IN が {V(IN)} になると、ベースが低くなった Q2 がオンです。今度は電流が GND から R1 と Q2 を通って VEE へ引き出され（{I(R1)}）、OUT は {V(OUT)} になります。Q1 と Q2 が、半周ずつ交代で働きます。"
+  step 250u V1=0.5 "V1 の頂点を 0.5 V にすると、いちばん高い所でも IN は {V(IN)} で、0.6 V に届きません。Q1 も Q2 も一度もオンにならず、OUT は {V(OUT)} のままです。小さな音がまったく聞こえないアンプになります。"
+  calc Vout = max(0V, V1 - 0.75V) V "OUT の頂点です。IN の頂点から、この電流でベースとエミッターの間が取る約 0.75 V を引きます。"
+  calc I = Vout / R1 A "負荷に流れる電流の頂点です。"
+  calc I / (100 + 1) A "V1 が出す電流です。書いていない hFE は 100 として計算しています。"
+  calc (VCC - Vout) * I W "頂点での Q1 の熱です。電源と OUT の差が Q1 にかかります。"
+  calc atan(0.6V / sqrt(max(0, V1^2 - 0.6V * 0.6V))) / 90 % "1 周のうち、OUT が平らな時間の割合です。IN が 0 V から 0.6 V になるまでの角度を、90° と比べています。信号が小さいほど、この割合が大きくなります。"
+
 @style
   lang ja
 
@@ -29,3 +43,14 @@ R1    OUT  GND  47
   note "While IN is positive, Q1 brings a current from VCC; while it is negative, Q2 takes one to VEE. Nearly all of the current in R1 comes from the supplies, so V1 has to give only about a hundredth of it."
   note "Around 0 V, OUT is flat: until IN is about 0.6 V away from it, neither transistor is on. With a smaller V1 hardly anything of the signal comes out."
   note "The flat part is called crossover distortion. Driven by an op-amp with its IN- on OUT, it all but disappears, as the op-amp makes up for it."
+  step "IN has begun to rise and is at {V(IN)}. For Q1 to be on, its base has to be about 0.6 V over OUT. That is not reached yet, so Q1 and Q2 are both off, and OUT stays at {V(OUT)}."
+  step "With IN at {V(IN)} Q1 is on. OUT is at {V(OUT)}, lower by the {V(IN,OUT)} it takes from base to emitter. Q2 is a PNP one and carries nothing unless its base is lower than its emitter, so it stays off."
+  step "The {I(R1)} in R1 are pushed into OUT from VCC through Q1. V1 gives only the current of the base, {I(V1)}. The supply does the rest."
+  step "IN has come down to {V(IN)}, and both are off again. Nothing moves OUT, so R1 brings it back to {V(OUT)}. Until IN is about 0.6 V away on the negative side, OUT stays flat."
+  step "With IN at {V(IN)} the base of Q2 is low enough, and it is on. Now the current is drawn from GND through R1 and Q2 to VEE ({I(R1)}), and OUT is at {V(OUT)}. Q1 and Q2 take turns, half a round each."
+  step "With a peak of 0.5 V for V1, even the highest point of IN is {V(IN)}, short of 0.6 V. Neither Q1 nor Q2 is ever on, and OUT stays at {V(OUT)}. In an amplifier like this, a quiet sound would not be heard at all."
+  calc "The peak of OUT: that of IN less about 0.75 V, which is taken from base to emitter at this current."
+  calc "The peak of the current in the load."
+  calc "The current V1 gives. An hFE that is not written is taken as 100."
+  calc "The heat in Q1 at the peak. The difference between the supply and OUT stands across it."
+  calc "The share of a round in which OUT is flat. It compares the angle in which IN gets from 0 V to 0.6 V with 90°. The smaller the signal, the larger this share."

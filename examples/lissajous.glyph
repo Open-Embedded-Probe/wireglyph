@@ -19,6 +19,20 @@ C1    Y   GND 160n
   note "横に 0 V の所での輪の高さ ÷ 輪全体の高さが、位相のずれの sin です。R1 と C1 では、1 ÷ (2π × R1 × C1) = 約 1 kHz で 45° ずれるので、0.71 になります。"
   note "V1 の周波数を下げると線に近づき、上げると平たく寝た楕円になります。"
 
+@learn
+  need sine frequency capacitor rc-filter
+  need "X-Y の図" "横を時間にする代わりに、1 つ目の電圧を横、2 つ目の電圧を縦にして、その時々の点を描く図です。同じ動きを繰り返す 2 つの電圧なら、点は同じ道を回り続けるので、止まった形に見えます。"
+  step 4m "X は 0 V を通って上がる所です。Y は C1 の電圧で、X より遅れるので、まだ {V(Y)} です。図の点は、真ん中の真下にあります。"
+  step 4.25m "X が右の端の {V(X)} まで来ました。Y は {V(Y)} で、まだ上がっている途中です。X の方が高いので、R1 から C1 へ {I(R1)} が流れ込んでいます。"
+  step 4.375m "X は {V(X)} まで戻ってきました。Y もほぼ同じ {V(Y)} で、差がなくなって電流が止まるので、ここが Y の頂点です。点は輪のいちばん上にあり、X の頂点より 0.125 ms 遅れています。"
+  step 4.5m "X が 0 V に戻った時、Y はまだ {V(Y)} です。4 ms の時とは反対の、真ん中の真上を通ります。行きと帰りで Y の高さが違うので、線ではなく輪になります。点は左回りに回ります。"
+  step 2.5m V1=100Hz "100 Hz にすると、C1 の充電が間に合います。X が {V(X)} の時に、Y も {V(Y)} です。2 つがほぼそろって動くので、輪はつぶれて、斜めの線に近づきます。"
+  step 4.525m V1=10kHz "10 kHz にすると、X が {V(X)} まで動いても、Y は {V(Y)} しか動きません。輪は平たくなり、Y の頂点は X が 0 V の所に近づきます。遅れが 90° に近いということです。"
+  calc fc = 1 / (2 * pi * R1 * C1) Hz "R1 と C1 の境目の周波数です。V1 がこの周波数の時に、遅れが 45° になります。"
+  calc φ = atan(V1.hz / fc) ° "R1 と C1 の値から計算した、Y の遅れです。"
+  calc h = V(Y)@4.5m / V(Y)@4.375m "図から読む値です。X が 0 V の所での Y の高さを、Y の頂点の高さで割ります。これが sin（遅れ）です。"
+  calc atan(h / sqrt(1 - h^2)) ° "sin の値を角度に戻します。図から読んだ遅れが、上の計算とほぼ合います。"
+
 @style
   lang ja
 
@@ -28,3 +42,14 @@ C1    Y   GND 160n
   note "Two that swing in step make one slanting line. A shift opens that to a loop, and with 90° between them it is an ellipse that stands or lies straight."
   note "The height of the loop where X is 0 V, over its whole height, is the sine of the shift. With R1 and C1 the shift is 45° at 1 / (2π × R1 × C1), about 1 kHz, so that is 0.71."
   note "With a lower frequency of V1 it comes close to a line, with a higher one it is a flat ellipse that lies down."
+  need "An X-Y figure" "Instead of the time, the first voltage goes across and the second one up, and a point is drawn for each moment. For two voltages that repeat the same movement the point goes round the same way again and again, and it looks like a figure that stands still."
+  step "X is just passing 0 V on its way up. Y is the voltage of C1 and later than X, so it is still at {V(Y)}. The point in the figure is right below the middle."
+  step "X has come to its right end, {V(X)}. Y is at {V(Y)} and still rising. X is the higher one, so {I(R1)} flow through R1 into C1."
+  step "X has come back to {V(X)}. Y is at {V(Y)}, about the same; there is no difference and the current stops, so this is the peak of Y. The point is at the top of the loop, 0.125 ms later than the peak of X."
+  step "X is back at 0 V, but Y is still at {V(Y)}. The point is right above the middle, opposite to where it was at 4 ms. Y differs between the way there and the way back, so this is a loop, not a line. The point goes round to the left."
+  step "At 100 Hz C1 is charged in good time. With X at {V(X)}, Y is at {V(Y)} too. The two move nearly in step, and the loop closes to something like a slanting line."
+  step "At 10 kHz X goes as far as {V(X)}, but Y only moves to {V(Y)}. The loop is flat, and the peak of Y comes close to where X is 0 V: the shift is close to 90°."
+  calc "The cutoff frequency of R1 and C1. When V1 is at this frequency, the shift is 45°."
+  calc "How late Y is, worked out from the values of R1 and C1."
+  calc "What to read from the figure: the height of Y where X is 0 V, over the height of its peak. This is the sine of the shift."
+  calc "The sine turned back into an angle. The shift read from the figure is about the same as the one worked out above."

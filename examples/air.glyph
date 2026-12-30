@@ -27,6 +27,21 @@ pin U1.CSB   VDD  input
   note "次に、0xF7 から 8 バイト読みます。気圧が 3 バイト、気温が 3 バイト、湿度が 2 バイトの順です。つまみで気温を変えると、真ん中の 3 バイトが変わります。"
   note "返ってくるのは、気温そのものではありません。気圧と湿度の数も、気温を変えるだけで変わります。1 つごとに違う補正の値が中に書いてあるので、初めにそれも読み、データシートの式で計算します。ふつうはライブラリーに任せます。"
 
+@learn
+  need pull-up open-drain i2c binary
+  need "レジスター" "IC の中にある、番号の付いた 1 バイトずつの入れ物です。ある番号に書くと IC の設定が変わり、別の番号を読むと測った値が分かります。I2C では、相手の番地の次に送るバイトが、このレジスターの番号になります。続けて読むと、番号は自動で 1 つずつ進みます。"
+  step 100u "誰も線を引いていないので、SDA と SCL は {V(SDA)} です。U1 は電源を入れたばかりで眠っていて、まだ何も測っていません。"
+  step 293u "MCU が番地 0x76 を書く向きで送ると、U1 が SDA を {V(SDA)} に引いて返事をします。R1 からの {I(U1.SDA)} が、U1 の端子へ流れます。U1 の SDO が GND なので、この番地です。"
+  step 653u "MCU は、0xF2 に 0x01、0xF4 に 0x25 と、番号と値を 2 組続けて送りました。最後のバイトにも U1 が {V(SDA)} で返事をします。0x25 の下の 2 桁が「今すぐ 1 度だけ測る」という指示です。"
+  step 4m "U1 は、気温、気圧、湿度の順に測っています。気圧は、薄い膜のたわみで抵抗が変わることから分かります。線は {V(SDA)} のままです。測り終わると、U1 はまた眠ります。"
+  step 12.198m "MCU は「0xF7 から読みたい」と番号を書いた後、線を終わらせずに、もう一度始まりの合図を出します。SCL が {V(SCL)} のまま、SDA を {V(SDA)} に引く動きです。ここで、書く向きから読む向きに変わります。"
+  step 12.608m "気圧の 3 バイトの後、気温の 1 つ目のバイトが届いている所です。U1 が線を離しているので SDA は {V(SDA)} で、この桁は 1 です。U1 のつまみで気温を変えると、この辺りの桁が変わります。"
+  step 13.5m "8 バイトを一度に読み終わり、線は {V(SDA)} に戻りました。まとめて読むと、3 つとも同じ回に測った値がそろいます。"
+  calc 1 + 2 * 1 + (2 * 1 + 0.5) + (2 * 1 + 0.5) "測るのにかかる時間の目安（ms）です。準備に 1 ms、気温に 2 ms、気圧と湿度に 2.5 ms ずつです。平均する回数を増やすと、1 の所がその回数に変わります。"
+  calc N = 126 * 2^12 + 220 * 2^4 + 0 "気温の 3 バイトを 1 つの数につなぎます。25 ℃ では 0x7E 0xDC 0x00 が届きます。0x7E は 126、0xDC は 220 です。全部で 20 bit なので、3 つ目のバイトは上の 4 桁だけを使います。"
+  calc (N / 2^14 - 27504 / 2^10) * 26435 / 5120 °C "補正の式の主な部分です。27504 と 26435 は、図の U1 に書いてある補正の値で、実物では 1 つごとに違います。残りの小さな補正を足すと、25 ℃ になります。"
+  calc 11 * 9 / 100kHz s "読むのにかかる時間です。番地と 0xF7、もう一度の番地、データの 8 バイトで、11 バイト分です。"
+
 @style
   lang ja
 
@@ -38,3 +53,15 @@ pin U1.CSB   VDD  input
   note "First, two registers are written. 0xF2 holds how many readings of the humidity to average. 0xF4 holds the same for temperature and pressure, and tells it to measure once, now. With one reading of each that takes some 8 ms."
   note "Then eight bytes are read from 0xF7 on: three for the pressure, three for the temperature, two for the humidity. Move the slider for the temperature and the three in the middle change."
   note "What comes back is not the temperature itself. The numbers for pressure and humidity also change when only the temperature does. Each sensor holds correction values of its own: they are read first, and the formulas in the datasheet turn it all into °C, %RH and hPa. Most people leave that to a library."
+  need "Registers" "Numbered boxes of one byte each inside an IC. Writing to one number changes how the IC is set, and reading another gives what it has measured. Over I2C, the byte that follows the address of the part is the number of the register. When more is read, the number goes up by one each time by itself."
+  step "Nobody pulls the lines, so SDA and SCL are at {V(SDA)}. U1 has just got its supply. It is asleep and has measured nothing."
+  step "The MCU sends the address 0x76 with the bit for writing, and U1 pulls SDA to {V(SDA)} to answer. The {I(U1.SDA)} of R1 flow into the pin of U1. It has this address because its SDO is on GND."
+  step "The MCU has sent two pairs of a register and its value: 0x01 for 0xF2 and 0x25 for 0xF4. U1 answers the last byte too, with {V(SDA)}. The lowest two bits of 0x25 tell it to measure once, now."
+  step "U1 measures temperature, pressure and humidity, in this order. The pressure shows in a thin membrane: as it bends, a resistance changes. The line stays at {V(SDA)}. Once done, U1 goes back to sleep."
+  step "The MCU has written that it wants to read from 0xF7 on. Instead of ending, it gives another signal for a start: it pulls SDA to {V(SDA)} while SCL stays at {V(SCL)}. Here it changes from writing to reading."
+  step "After three bytes of pressure, the first byte of the temperature is coming in. U1 has let go of the line, so SDA is at {V(SDA)} and this bit is a 1. Move the slider of U1 for another temperature, and the bits around here change."
+  step "All eight bytes are read in one go, and the line is back at {V(SDA)}. Read together, the three values belong to the same measurement."
+  calc "About how long it measures, in ms: 1 to get ready, 2 for the temperature, and 2.5 each for pressure and humidity. To average more readings, put their number where the 1 after each 2 stands."
+  calc "The three bytes of the temperature joined into one number. At 25 °C they are 0x7E 0xDC 0x00, and 0x7E is 126, 0xDC is 220. It has 20 bits in all, so only the upper 4 of the third byte count."
+  calc "The main part of the correction. 27504 and 26435 are the correction values held in the U1 of this drawing, and in real ones they differ from part to part. A small further correction brings it to 25 °C."
+  calc "How long the reading takes: the address and 0xF7, the address again and eight bytes of data make 11 bytes."

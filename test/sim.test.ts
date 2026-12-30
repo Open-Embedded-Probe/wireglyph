@@ -379,7 +379,7 @@ test("an analog pin reads a voltage as a number, of as many bits as it has, and 
 });
 
 test("a circuit in which nothing changes with time has a page and a picture: curves over the values of a slider", () => {
-  const warm = readFileSync("examples/thermistor.glyph", "utf8"), text = warm.replaceAll("NTC1", "R2").replace("-20C..100C", "1k..100k"), doc = parse(text), l = layout(doc, true).layout!, r = simulate(doc);
+  const warm = readFileSync("examples/thermistor.glyph", "utf8"), text = warm.replace(/\n@learn[^]*?(?=\n@style)/, "").replace(/\n@text[^]*/, "").replaceAll("NTC1", "R2").replace("-20C..100C", "1k..100k"), doc = parse(text), l = layout(doc, true).layout!, r = simulate(doc);
   assert.deepEqual([isSteady(doc), isLively(doc), isLively(parse("R1 A GND 1k")), isSteady(parse(readFileSync("examples/rc.glyph", "utf8")))], [true, true, false, false]);
   near(r.v.get("ADC")![0]!, 1.65, 1e-6);
   // two in series tell the same current, and half of the supply is half of the numbers

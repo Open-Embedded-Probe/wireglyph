@@ -26,6 +26,21 @@ pin MCU.IN   OUT  input
   note "R1 を大きくしていくと、LED の電流が減り、OUT が Low まで下がらなくなります。CTR は部品ごとの差が大きく、年月でも下がるので、余裕を持って決めます。"
   note "図では両側とも GND と書いていますが、実際には別々にします。つないでしまうと、切り離した意味がなくなります。"
 
+@learn
+  need led isolation ohm pull-up saturation power
+  need "フォトカプラー" "1 つの部品の中に、LED と、光を受けると電流を通すトランジスターが、向かい合って入っています。LED に流した電流の何 % までトランジスターに流せるかを、CTR（電流伝達率）と言います。50 % なら、LED の 10 mA で 5 mA までです。"
+  step 1m "SIG が {V(SIG)} の間は、PC1 の LED に電流が流れず、光りません。中のトランジスターもオフなので、R2 が OUT を電源まで引き上げて {V(OUT)} です。"
+  step 4m "PLC が SIG を {V(SIG)} にすると、R1 を通って LED に {I(R1)} が流れ、中で光ります。LED の両端に残る電圧は {V(A)} だけなので、残りの {V(SIG,A)} は R1 が受け持ちます。"
+  step 4m "光を受けたトランジスターがオンになり、R2 からの {I(R2)} を GND へ流します。電源の電圧のほとんどが R2 にかかるので、OUT は {V(OUT)} まで下がります。24 V は、光になってから伝わったので、OUT には出てきません。"
+  step 8m "SIG が 0 V に戻ると LED が消え、トランジスターもオフになって、OUT は {V(OUT)} に戻ります。実物のトランジスターは、光が消えてもすぐにはオフにならず、数 µs から数十 µs 遅れます。"
+  step 4m R1=100k "R1 を 100 kΩ にすると、LED の電流は {I(R1)} しかありません。トランジスターが流せるのはその半分までで、R2 の両端に十分な電圧を作れず、OUT は {V(OUT)} までしか下がりません。MCU は Low と読めなくなります。"
+  step 4m R1=100k R2=100k "R1 が 100 kΩ のままでも、R2 も 100 kΩ にすると、必要な電流が減るので、OUT は {V(OUT)} まで下がります。LED の電流を節約できますが、OUT が High に戻るのは遅くなります。"
+  calc IF = (24V - 1.2V) / R1 A "LED の電流です。1.2 V は、LED に残るおよその電圧です。PLC の端子の中にも抵抗が少しあるので、実際はわずかに少なくなります。"
+  calc Imax = IF * PC1 A "トランジスターが流せる上限です。LED の電流に CTR をかけます。"
+  calc need = VDD / R2 A "OUT を 0 V 近くまで下げるのに必要な電流です。"
+  calc Imax / need "余裕が何倍あるかです。CTR は部品ごとに違い、年月でも下がるので、2 倍以上は取ります。"
+  calc IF^2 * R1 W "R1 の熱です。24 V の電圧のほとんどを受け持つので、0.25 W の抵抗で足りるかを必ず確かめます。"
+
 @style
   lang ja
 
@@ -35,3 +50,15 @@ pin MCU.IN   OUT  input
   note "When SIG is at 24 V, about 7 mA flow through R1 into the LED. The transistor can carry up to 50 % of that, its CTR. That is much more than the 0.33 mA that come through R2, so OUT goes down to almost 0 V. High and Low are the other way round than in the signal."
   note "With a larger R1 there is less current in the LED, and in the end OUT no longer gets down to Low. The CTR differs a lot from part to part and gets less over the years, so leave some margin."
   note "The drawing says GND on both sides, but in reality they are two that are kept apart. Joined together, nothing would be kept apart any more."
+  need "Optocouplers" "In one part there are an LED and, facing it, a transistor that carries a current when light falls on it. The CTR (current transfer ratio) tells how much the transistor can carry, in % of the current in the LED. With 50 %, 10 mA in the LED allow up to 5 mA."
+  step "While SIG is at {V(SIG)} no current flows in the LED of PC1 and it is dark. The transistor inside is off too, so R2 pulls OUT up to the supply, {V(OUT)}."
+  step "The PLC takes SIG to {V(SIG)}. {I(R1)} flow through R1 into the LED, which lights up inside. Only {V(A)} are left across the LED, so R1 takes the other {V(SIG,A)}."
+  step "With light on it, the transistor turns on and leads the {I(R2)} of R2 to GND. Nearly all of the supply is now across R2, and OUT is down to {V(OUT)}. The 24 V came across as light, so nothing of them shows at OUT."
+  step "SIG is back at 0 V, the LED goes dark, the transistor turns off and OUT is back at {V(OUT)}. A real transistor does not turn off as soon as the light does, but some microseconds to some tens of them later."
+  step "With 100 kΩ for R1 the LED has only {I(R1)}. The transistor can carry no more than half of that. It cannot put enough voltage across R2, and OUT gets no lower than {V(OUT)}. The MCU no longer reads a Low."
+  step "Still with 100 kΩ for R1, but with 100 kΩ for R2 as well, less current is needed and OUT gets down to {V(OUT)}. That saves current in the LED, but OUT takes longer to go back to High."
+  calc "The current in the LED. 1.2 V is about what stays across it. The pin of the PLC has a little resistance too, so in the circuit it is slightly less."
+  calc "The most the transistor can carry: the current in the LED times the CTR."
+  calc "The current it takes to bring OUT down near 0 V."
+  calc "How many times over there is enough. The CTR differs from part to part and gets less over the years, so allow for at least twice."
+  calc "The heat in R1. It takes nearly all of the 24 V, so always check that a 0.25 W resistor will do."

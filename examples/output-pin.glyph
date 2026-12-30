@@ -21,6 +21,19 @@ LED2  K OUT       2V
   note "OUT が High の間は、電流が M1 から出て LED1 が光ります。Low の間は、LED2 を通った電流が M2 へ流れ込みます。端子は、電流を流し出すことも引き込むこともできます。"
   note "スイッチには抵抗があります（ここでは約 50 Ω）。R1 と R2 を小さくして電流を増やすと、High は 3.3 V より下がり、Low は 0 V より上がります。"
 
+@learn
+  need voltage ohm mosfet pmos cmos output-pin led
+  step 5m "IN は Low です。上の M1（P チャネル）は、ゲートがソースの VDD より 3.3 V 低いのでオン、下の M2（N チャネル）は、ゲートとソースが同じ 0 V なのでオフです。OUT は M1 を通して VDD につながり、{V(OUT)} になります。"
+  step 5m "電流は VDD から M1、R1、LED1 を通って GND へ {I(LED1)} 流れ、LED1 が光ります。LED2 の道は両端が VDD と OUT で、差が {V(VDD,OUT)} しかありません。順電圧の 2 V に足りないので、LED2 は消えています。"
+  step 5m "OUT が 3.3 V に届かないのは、オンの M1 にも約 50 Ω の抵抗があり、そこを流れる電流で {V(VDD,OUT)} が減るからです。"
+  step 15m "IN が High になると、M1 がオフ、M2 がオンに入れ替わります。OUT は M2 を通して GND につながり、{V(OUT)} に下がります。今度は VDD から R2、LED2、M2 を通って {I(LED2)} が流れ、LED2 が光ります。"
+  step 15m "この時の LED1 は、両端の差が {V(OUT)} しかないので消えています。1 本の端子で、High の時に光る LED と、Low の時に光る LED の両方を作れました。"
+  step 15m R2=100 "R2 を 100 Ω に下げると、電流は {I(LED2)} に増えます。M2 の抵抗にかかる電圧も増えて、Low のはずの OUT が {V(OUT)} まで上がります。流しすぎると、つないだ相手が Low と読めなくなります。"
+  calc I = (VDD - LED1) / (R1 + M1.ohms) A "LED1 の電流です。オンになった M1 の抵抗も、R1 と直列に入ります。"
+  calc VDD - I * M1.ohms V "High の時の OUT です。M1 の抵抗で減る分を、電源から引きます。"
+  calc (VDD - LED2) / (R2 + M2.ohms) * M2.ohms V "Low の時の OUT です。流れ込む電流に、M2 の抵抗をかけます。実際の Vf は 2 V より少し低いので、図の値はわずかに高くなります。"
+  calc I^2 * M1.ohms W "端子の中で熱になる電力です。端子ごとに熱が出るので、マイコン全体で流せる電流にも上限があります。"
+
 @style
   lang ja
 
@@ -29,3 +42,13 @@ LED2  K OUT       2V
   note "Inside an output pin of an MCU there are two switches, one over the other. For High the upper one, M1, joins the pin to the supply; for Low the lower one, M2, joins it to GND. IN is the signal inside, and OUT is High where that is Low."
   note "While OUT is High, a current comes out through M1 and lights LED1. While it is Low, the current through LED2 goes into M2. A pin can both give a current and take one in."
   note "These switches have a resistance, about 50 Ω here. Make R1 and R2 smaller for more current, and High drops under 3.3 V while Low rises over 0 V."
+  step "IN is Low. The gate of the upper M1, a P-channel MOSFET, is 3.3 V under its source at VDD, so M1 is on. The lower M2, an N-channel one, has gate and source both at 0 V and is off. M1 joins OUT to VDD, and OUT is at {V(OUT)}."
+  step "{I(LED1)} flows from VDD through M1, R1 and LED1 to GND, and LED1 is lit. The way through LED2 lies between VDD and OUT, which are only {V(VDD,OUT)} apart. That is not enough for its forward voltage of 2 V, so LED2 is dark."
+  step "OUT does not get to 3.3 V, because M1 has a resistance of about 50 Ω even when it is on, and the current through it costs {V(VDD,OUT)}."
+  step "IN goes High: M1 turns off and M2 on. M2 joins OUT to GND and OUT drops to {V(OUT)}. Now {I(LED2)} flows from VDD through R2, LED2 and M2, and LED2 is lit."
+  step "LED1 now has only {V(OUT)} to work with and is dark. So a single pin can have both an LED that is lit while it is High and one that is lit while it is Low."
+  step "With R2 down at 100 Ω the current rises to {I(LED2)}. More voltage is then across the resistance of M2 as well, and OUT, meant to be Low, comes up to {V(OUT)}. Draw too much, and what is connected no longer reads it as Low."
+  calc "The current of LED1. The resistance of M1, which is on, is in series with R1."
+  calc "OUT while it is High: the supply less what the resistance of M1 takes."
+  calc "OUT while it is Low: the current flowing in times the resistance of M2. The real Vf is a little under 2 V, so the simulation gives slightly more."
+  calc "The power that turns into heat inside the pin. Every pin adds its own, which is why there is also a limit for the current of the whole MCU."

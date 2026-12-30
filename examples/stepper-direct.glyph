@@ -46,6 +46,21 @@ pin DR1.VM      VM    power
   note "電流を抑えなくてよい時は、AISEN と BISEN を GND に直につなぎます。普通のモーターでは、回り始めの電流を抑えるのに使えます。"
   note "nSLEEP を Low にすると、IC は眠って出力を離します。VM の近くには 10 µF のコンデンサーが要ります。図では省いています。"
 
+@learn
+  need stepper inductor h-bridge shunt ohm pwm
+  step 0.1m "AIN1 と BIN1 が High です。DR1 の中で、A1 が VM に、A2 が R1 を通して GND につながり、L1 に 6 V 近くがかかります。電流は A1 から A2 へ流れて、増えていきます。今は {I(L1)} で、R1 の電圧 SA は {V(SA)} です。L2 も同じです。"
+  step 0.3m "SA が 0.2 V になった時に、DR1 は VM を切り離し、L1 の両端を GND につなぎました。電流は DR1 の中の輪を回り、{I(L1)} のまま、ほとんど減りません。R1 を通らないので、SA は {V(SA)} です。"
+  step 0.5m "20 µs ごとの区切りで、また VM につなぎます。SA は {V(SA)} で、上限のあたりです。すぐにまた切ります。この繰り返しで、電流は約 0.5 A に保たれ、軸は今の位置で止まっています。"
+  step 1.6m "AIN1 が Low、AIN2 が High に変わり、A2 が VM につながりました。L1 の電流は急には向きを変えられず、まだ A1 から A2 へ {I(L1)} 流れています。逆向きの電圧で減っていき、0 を通って反対向きに増えます。"
+  step 2.6m "L1 の電流は A2 から A1 への向きになり、また {I(L1)} で刻まれています。L2 の向きは変わっていません。2 つの向きの組み合わせが変わったので、軸は 1 歩進みました。"
+  step 3.9m "3 ms に BIN1 と BIN2 も入れ替わり、今は L2 も逆向きに {I(L2)} 流れています。L1、L2、L1、L2 と交互に向きを変えると、4 歩で元の組み合わせに戻り、軸は同じ向きに進み続けます。"
+  step 2.6m R1=0.2 "R1 と R2 を 0.2 Ω に減らすと、SA が 0.2 V になるまでに 2 倍の電流が要ります。L1 の電流は {I(L1)} に増えて力が強くなりますが、巻線の熱は約 4 倍です。巻線と DR1 の定格を超えないように選びます。"
+  calc I = 0.2V / R1 A "巻線の電流の上限です。DR1 は、R1 の電圧が 0.2 V になると切ります。"
+  calc IM = VM / (L1.ohms + R1 + 0.36Ω) A "切らずに VM につないだままの時の電流です。0.36 Ω は、DR1 の中の 2 つの MOSFET の抵抗です。巻線の定格を大きく超えるので、上限が要ります。"
+  calc τ = L1 / (L1.ohms + R1 + 0.36Ω) s "巻線の時定数です。"
+  calc -τ * ln(1 - I / IM) s "0 から上限まで増えるのにかかる時間です。向きを変える間隔の 1.5 ms より十分に短いことを確かめます。"
+  calc I ^ 2 * R1 W "R1 が熱にする電力の、いちばん大きな値です。実際は、電流が R1 を通る間だけなので、もっと小さくなります。"
+
 @style
   lang ja
 
@@ -62,3 +77,15 @@ pin DR1.VM      VM    power
   note "A winding has only 1.7 Ω, so 6 V left across it would drive some 2.5 A. Once the resistor at AISEN or BISEN has 0.2 V, the DRV8833 joins both ends of the winding to GND and lets the current go around, and turns it on again at the next beat of 20 µs. The most is 0.2 V ÷ R1: with 0.4 Ω, 0.5 A."
   note "Where no current has to be held back, AISEN and BISEN go straight to GND. With an ordinary motor this is good for the current as it starts."
   note "With nSLEEP Low the IC sleeps and lets go of its outputs. It needs a capacitor of 10 µF close to VM, which is left out here."
+  step "AIN1 and BIN1 are High. Inside DR1, A1 is joined to VM and A2 through R1 to GND, so almost 6 V stand across L1. The current flows from A1 to A2 and grows. It is {I(L1)} now, and SA, the voltage of R1, is {V(SA)}. L2 does the same."
+  step "When SA came to 0.2 V, DR1 cut off VM and joined both ends of L1 to GND. The current goes round inside DR1 and hardly shrinks: it is still {I(L1)}. It does not go through R1, so SA is at {V(SA)}."
+  step "Every 20 µs VM is joined again. SA is at {V(SA)}, about the limit, so it is soon cut off once more. That keeps the current at about 0.5 A, and the shaft stands still where it is."
+  step "AIN1 went Low and AIN2 High, so A2 is joined to VM. The current of L1 cannot turn round at once: {I(L1)} still flow from A1 to A2. With the voltage against it, it shrinks, passes 0 and grows the other way."
+  step "The current of L1 now goes from A2 to A1 and is held at {I(L1)} again. L2 is as it was. As the pair of directions has changed, the shaft has moved on by one step."
+  step "At 3 ms BIN1 and BIN2 changed over as well, and L2 has {I(L2)} the other way too. Turning L1, L2, L1 and L2 in turn brings the pair back after four steps, and the shaft keeps going the same way."
+  step "With only 0.2 Ω for R1 and R2 it takes twice the current to make 0.2 V at SA. The current of L1 rises to {I(L1)}. The motor is stronger, but the winding gets about four times the heat. Choose it so that neither the winding nor DR1 goes over its rating."
+  calc "The limit for the current of a winding. DR1 cuts off when the voltage of R1 comes to 0.2 V."
+  calc "The current if VM stayed joined and were never cut off. The 0.36 Ω are the two MOSFETs inside DR1. It is far more than the winding is made for, so the limit is needed."
+  calc "The time constant of the winding."
+  calc "The time to grow from 0 to the limit. Check that it is well below the 1.5 ms after which a direction changes."
+  calc "The most heat there can be in R1. The current goes through R1 only part of the time, so it is really less."

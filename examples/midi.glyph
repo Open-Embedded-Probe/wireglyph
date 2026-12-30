@@ -24,6 +24,20 @@ pin MCU.RX RX input
   note "速さは 31250 bps で、マイコンのシリアル通信の端子でそのまま読めます。ここで届いた 0x90 は、鍵盤を押したという知らせの始まりです。"
   note "D1 は、ケーブルを逆につないだ時に LED を守ります。実物では、PC1 に 6N138 のような速いものを使います。遅いものでは波形がなまり、文字が化けます。"
 
+@learn
+  need current ohm led open-drain uart isolation
+  need "フォトカプラー" "LED と、光を受けると電流を通すトランジスターを、1 つの部品に入れたものです。LED に電流を流すと、もう片方がオンになります。間は光だけでつながるので、GND が別でも信号を渡せます。受ける側に流せる電流は「LED の電流 × 変換効率（CTR）」までです。"
+  step 10u "鍵盤の出力 KEY.TX は離しています。OUT も K も A も {V(A)} で差がなく、電流は流れません。PC1 の LED は暗く、中のトランジスターはオフなので、RX は R4 によって {V(RX)} の High です。"
+  step 36u "スタートビットの 0 で、KEY.TX が OUT を GND へ引きました。5 V から R1、R2、PC1 の LED、R3 の順に {I(R1)} が流れ、LED が光ります。LED の両端は {V(A,K)} です。"
+  step 36u "光を受けた PC1 のトランジスターがオンになり、R4 から {I(R4)} を引きます。R4 に電源の電圧のほとんどがかかるので、RX は {V(RX)} の Low です。鍵盤側とつながっているのは光だけで、電流は行き来しません。"
+  step 116u "0x90 は 1001 0000 で、下の桁から送るので、初めの 4 桁は 0 です。0 の間は電流が流れ続け、RX は {V(RX)} のままです。MCU は、1 桁 32 µs の時間を数えて、0 が 4 つだと知ります。"
+  step 196u "5 桁目は 1 です。KEY.TX が離すので電流が止まり、LED が消えます。トランジスターもオフになり、RX は {V(RX)} に戻ります。電流ありが 0、なしが 1 なので、RX の波形は普通の UART と同じになります。"
+  step 292u "8 桁目の 1 です。届いた順に 0 0 0 0 1 0 0 1 で、逆に並べると 1001 0000、つまり 0x90 です。この後のストップビットも High なので、線は電流が流れない、待つ状態に戻ります。"
+  calc I = (V5 - 1.2V) / (R1 + R2 + R3 + 50Ω) A "LED に流れる電流です。5 V から LED の電圧（約 1.2 V）を引いた残りが、3 本の抵抗と KEY.TX の中の 50 Ω にかかります。"
+  calc VDD / R4 / I % "RX を Low にするのに必要な CTR です。R4 に流れる電流を、LED の電流で割ります。PC1 は 100 % なので、余裕があります。"
+  calc V5 / R1 A "ケーブルの中で P が GND に触れてしまった時の電流です。R1 があるおかげで、電源がそのまま短絡することはありません。"
+  calc 10 / 31250 s "1 バイトを送る時間です。鍵盤を押した知らせは 3 バイトなので、約 1 ms で届きます。"
+
 @style
   lang ja
 
@@ -33,3 +47,14 @@ pin MCU.RX RX input
   note "In MIDI, 0 is sent as current and 1 as none. It is about 5 mA, set by three resistors of 220 Ω. They stand in different places so that nothing breaks wherever there is a short."
   note "It runs at 31250 bps and can be read by an ordinary serial pin of an MCU. The 0x90 that arrives here is the beginning of the message that a key was pressed."
   note "D1 guards the LED if the cable is wired the wrong way round. In a real one PC1 is a fast one such as a 6N138. With a slow one the edges are rounded off and the bytes come out wrong."
+  need "Optocoupler" "One part that holds an LED and a transistor that lets current through when light falls on it. A current in the LED turns the other side on. Only light joins the two, so a signal gets across even with separate GNDs. The current the receiving side can carry is at most that of the LED times the transfer ratio (CTR)."
+  step "The output KEY.TX of the keyboard has let go. OUT, K and A are all at {V(A)}; with no difference there is no current. The LED in PC1 is dark, its transistor is off, and R4 holds RX High at {V(RX)}."
+  step "The start bit is a 0, and KEY.TX pulls OUT to GND. From 5 V {I(R1)} flow through R1, R2, the LED in PC1 and R3, and the LED lights up. Across it there is {V(A,K)}."
+  step "The light turns the transistor in PC1 on, and it draws {I(R4)} through R4. Nearly all of the supply stands across R4, so RX is Low, at {V(RX)}. Only light joins the two sides, and no current goes from one to the other."
+  step "0x90 is 1001 0000, and the lowest bit goes first, so the first four are 0. The current keeps flowing and RX stays at {V(RX)}. The MCU counts the time, 32 µs a bit, and so knows that there are four 0s."
+  step "The fifth bit is a 1. KEY.TX lets go, the current stops and the LED goes dark. The transistor is off too, and RX is back at {V(RX)}. Current is a 0 and no current a 1, so RX looks just like an ordinary UART."
+  step "The eighth bit, a 1. What came was 0 0 0 0 1 0 0 1; turned round it is 1001 0000, or 0x90. The stop bit after it is High as well, and that leaves the line waiting with no current."
+  calc "The current in the LED. The 5 V less the voltage of the LED, about 1.2 V, stand across the three resistors and the 50 Ω inside KEY.TX."
+  calc "The CTR it takes to bring RX Low: the current in R4 divided by that of the LED. PC1 has 100 %, so there is room to spare."
+  calc "The current if P touched GND somewhere in the cable. Thanks to R1 the supply is not simply shorted."
+  calc "How long one byte takes. The message for a key pressed has three, so it arrives in about 1 ms."

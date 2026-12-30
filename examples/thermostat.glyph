@@ -29,6 +29,21 @@ pin U1.OS    OS   open-drain
   note "2 つの温度を離しておくのは、境目のあたりでファンが細かく入ったり切れたりしないようにするためです。送る前は 80 ℃ と 75 ℃ なので、温度を 80 ℃ より上げると、はじめからファンが回ります。"
   note "OS が引けるのは数 mA までです。ファンのような大きな電流は、MOSFET を通します。"
 
+@learn
+  need pull-up open-drain i2c hysteresis pmos motor freewheel
+  step 1m "電源を入れた直後です。U1 は OS を離しているので、R3 が OS を {V(OS)} に保ちます。M1 はゲートとソースが同じ電圧なのでオフで、FAN は {V(FAN)}、ファンは止まっています。"
+  step 5.093m "MCU が番地 0x48 を送り、U1 が SDA を {V(SDA)} に引いて返事をした所です。この後、レジスター 2 に止める温度の 28 ℃、続けてレジスター 3 に回す温度の 30 ℃ を書きます。"
+  step 6.4m "今の温度は 35 ℃ で、新しく決めた 30 ℃ より高いので、U1 は OS を {V(OS)} に引きました（実物では、次に測り終わるまで 0.1 秒ほどかかることがあります）。M1 のゲートがソースより約 5 V 低くなり、M1 がオンになります。"
+  step 8m "FAN が {V(FAN)} になり、電流が電源から M1、MOT1 を通って GND へ流れます。ファンはまだほとんど回っていないので、ほとんど巻線の抵抗だけで決まる大きな電流 {I(MOT1)} が流れます。"
+  step 55m "速く回るようになると、モーターが自分で作る電圧が電源を打ち消すので、電流は {I(MOT1)} まで減りました。温度が 28 ℃ より下がるまで、U1 は OS を引き続けます。"
+  step 30m U1=29C "はじめから 29 ℃ だった時は、境目を書いても OS は {V(OS)} のままで、ファンは回りません。一方、30 ℃ を超えて回り始めた後なら、29 ℃ まで冷えても回り続けます。同じ温度でも、それまでの状態で変わります。"
+  step 30m U1=90C "90 ℃ なら、買ったままの境目の 80 ℃ も超えているので、MCU が何も送らなくても OS は {V(OS)} です。ファンは初めから回っていて、30 ms には電流が {I(MOT1)} に落ち着いています。"
+  calc 1 * 16 + 14 °C "レジスター 3 に送る 0x1E が何 ℃ かを確かめます。上の桁の 1 が 16、下の桁の E が 14 です。"
+  calc VCC / R3 A "OS を Low に引いている間、R3 から U1 へ流れる電流です。U1 が引けるのは数 mA までなので、それより十分に小さくします。"
+  calc 5V / 400mA Ω "MOT1 の巻線の抵抗です。止まっている時は 5 V で 400 mA 流れる、という値から求めます。動き出しの電流は、これで決まります。"
+  calc 400mA / 50mA "動き出しの電流が、回り続けている時の何倍かです。M1 と電源は、動き出しの電流に合わせて選びます。"
+  calc V(VCC,FAN)@8m * I(MOT1)@8m W "動き出しの時に M1 が熱にする電力です。M1 の両端に残る電圧と、流れる電流をかけます。オン抵抗の小さい MOSFET なら、わずかで済みます。"
+
 @style
   lang ja
 
@@ -41,3 +56,15 @@ pin U1.OS    OS   open-drain
   note "The MCU sends the temperature to stop at (28 °C) to register 2, and the one to start at (30 °C) to register 3. The upper byte is the temperature itself: 0x1E is 30 °C. From then on the IC does this by itself, even while the MCU sleeps."
   note "The two temperatures are apart so that the fan does not keep turning on and off near the edge. They are 80 °C and 75 °C before anything is sent, so above 80 °C the fan runs from the beginning."
   note "OS can only pull a few mA. A larger current, such as that of a fan, goes through a MOSFET."
+  step "Just after the supply comes on. U1 has let go of OS, so R3 keeps OS at {V(OS)}. The gate of M1 is at the voltage of its source, so M1 is off, FAN is at {V(FAN)} and the fan stands still."
+  step "The MCU has sent the address 0x48, and U1 pulls SDA to {V(SDA)} to answer. Next, 28 °C, the temperature to stop at, is written to register 2, and then 30 °C, the one to start at, to register 3."
+  step "It is 35 °C now, more than the 30 °C just set, so U1 has pulled OS to {V(OS)}. (A real one may take some 0.1 s, until it has measured again.) The gate of M1 is about 5 V below its source and M1 turns on."
+  step "FAN is at {V(FAN)}, and a current flows from the supply through M1 and MOT1 to GND. The fan hardly turns yet, so little more than the resistance of its winding limits the current: {I(MOT1)}."
+  step "Now that it turns fast, the motor makes a voltage of its own that works against the supply, and the current is down to {I(MOT1)}. U1 keeps pulling OS until it is cooler than 28 °C."
+  step "Had it been 29 °C from the beginning, OS would stay at {V(OS)} even with the limits set, and the fan would not run. Once it has started above 30 °C, though, it goes on at 29 °C. For the same temperature it depends on what was before."
+  step "At 90 °C it is above even the 80 °C the IC comes with, so OS is at {V(OS)} before the MCU has sent anything. The fan runs from the start, and at 30 ms its current has settled at {I(MOT1)}."
+  calc "What 0x1E, sent to register 3, is in °C. The 1 in the upper place is worth 16, and the E in the lower one is 14."
+  calc "The current that comes through R3 into U1 while it pulls OS Low. U1 can pull only a few mA, so keep it well under that."
+  calc "The resistance of the winding of MOT1, from the 400 mA it takes at 5 V while it stands still. This sets the current at the start."
+  calc "How many times the current of the running fan it takes to start. Choose M1 and the supply for the current at the start."
+  calc "The power M1 turns into heat at the start: the voltage left across it times its current. With a MOSFET of low on-resistance it is little."

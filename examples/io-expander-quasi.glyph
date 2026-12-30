@@ -32,6 +32,20 @@ pin U1.P7    BTN  input
   note "0xFE を書くと、P0 だけが 0 です。P0 が電流を引いて、LED1 が光ります。High の側は 0.1 mA ほどしか出せないので、LED は電源と端子の間につなぎます。"
   note "SW1 を押すと、P7 が Low になります。端子が前に読んだ時と違うと、INT が Low になって知らせます。MCU はそれから読めばよく、何度も読みに行かずに済みます。読むと、INT は High に戻ります。"
 
+@learn
+  need open-drain pull-up i2c binary led interrupt
+  need "弱い High と強い Low" "PCF8574 の端子は、GND へ引く強いスイッチと、電源から 0.1 mA ほどだけ流す弱い回路でできています。0 を書くと強いスイッチが入り、1 を書くと弱い方だけが残ります。1 の端子は、外のボタンが GND へ引けば楽に負けるので、そのまま入力になります。"
+  step 10u "電源を入れた時は、どの端子にも 1 が入っています。P0 は弱い High なので、LED は {V(LED)} です。LED1 と R4 の両側に電圧の差がないため、電流は流れず、LED1 は消えています。"
+  step 63.2u "MCU が 0xFE（1111 1110）を書いています。ここは最後の桁の 0 で、SDA は {V(SDA)} です。この部品には中の番号がなく、番地の次の 1 バイトが、そのまま P7 から P0 までの 8 本に入ります。"
+  step 100u "P0 が GND へ強く引くので、LED は {V(LED)} に下がります。電源から R4、LED1、P0 の順に {I(LED1)} が流れて、LED1 が光ります。P7 は 1 のまま弱い High で、BTN は {V(BTN)} です。"
+  step 200u "SW1 を押すと、BTN は {V(BTN)} になります。P7 から流れるのは、弱い回路の {I(SW1)} だけなので、GND につないでも問題ありません。前に見た時と変わったので、U1 は INT を {V(INT)} に引いて MCU を呼びます。"
+  step 275.7u "MCU が読む向きで 0x20 を呼び、U1 が上の桁から返しています。最初の桁が P7 で、SDA は {V(SDA)} の 0 なので「押されている」と分かります。読まれたので、INT は {V(INT)} に戻りました。"
+  step 450u "SW1 を離すと、弱い High が BTN を {V(BTN)} に戻します。これも変化なので、INT はまた {V(INT)} になります。この間も LED1 には {I(LED1)} が流れ続けています。書いた値は、次に書くまで変わりません。"
+  calc (VDD - 1.9V) / (R4 + 50Ω) A "LED1 の電流です。LED1 の電圧（約 1.9 V）を引き、R4 と P0 の中の約 50 Ω で割ります。"
+  calc 0.1mA * 330Ω V "もし LED1 を P0 と GND の間につなぐと、流せるのは約 0.1 mA だけです。R4 にかかる電圧もこれしかなく、ほとんど光りません。だから電源側につなぎます。"
+  calc 255 - 1 "書く値です。全部 1 の 255 から、光らせる P0 の重み 1 を引きます。P7 の桁を 0 にすると、ボタンが読めなくなります。"
+  calc 2 * 9 / 400kHz s "1 回書くか読むのにかかる時間です。中の番号を送らない分、2 バイトで済みます。"
+
 @style
   lang ja
 
@@ -42,3 +56,14 @@ pin U1.P7    BTN  input
   note "The pins of a PCF8574 are not set to be inputs or outputs. One with a 0 written to it pulls hard to GND, and one with a 1 is let go of, for a weak pull-up inside to make it High. Those that are used as inputs have to have a 1."
   note "With 0xFE only P0 has a 0. It takes the current of LED1, which lights. A High gives no more than about 0.1 mA, so an LED goes between the supply and a pin."
   note "Pressing SW1 makes P7 Low. When a pin is not as it was when last read, INT goes Low to tell so. The MCU can wait for that in place of asking again and again. Once it has read them, INT is High again."
+  need "A weak High and a strong Low" "Each pin of a PCF8574 has a strong switch to GND and a weak circuit that gives only 0.1 mA or so from the supply. A 0 turns the strong switch on, and a 1 leaves only the weak one. A button that pulls to GND easily wins against it, so a pin with a 1 is an input just as it is."
+  step "When it is switched on, every pin holds a 1. P0 is weakly High, so LED is at {V(LED)}. There is no voltage across LED1 and R4, no current flows, and LED1 is dark."
+  step "The MCU is writing 0xFE (1111 1110). This is the last bit, a 0, with SDA at {V(SDA)}. There are no registers to choose from in this part: the byte after the address goes straight to the eight pins from P7 to P0."
+  step "P0 now pulls strongly to GND, and LED falls to {V(LED)}. {I(LED1)} flow from the supply through R4, LED1 and P0, and LED1 lights up. P7 still holds a 1, weakly High, and BTN is at {V(BTN)}."
+  step "Pressing SW1 takes BTN to {V(BTN)}. Only the {I(SW1)} of the weak circuit come out of P7, so joining it to GND does no harm. Something has changed since the last look, so U1 pulls INT to {V(INT)} to call the MCU."
+  step "The MCU has called 0x20 to read, and U1 answers from the highest bit down. The first is P7: SDA is at {V(SDA)}, a 0, so the button is pressed. As it has been read, INT is back at {V(INT)}."
+  step "With SW1 let go, the weak High takes BTN back to {V(BTN)}. This is a change too, and INT goes to {V(INT)} once more. All the while {I(LED1)} flow in LED1: what was written stays until something else is."
+  calc "The current in LED1: the supply less its voltage, about 1.9 V, over R4 and the 50 Ω or so inside P0."
+  calc "With LED1 between P0 and GND, only about 0.1 mA could flow. This little is what R4 would have across it, and the LED would hardly light. That is why it goes to the supply."
+  calc "What to write: 255, all 1s, less 1, the weight of P0, which is to light the LED. With a 0 for P7 the button could not be read."
+  calc "How long it takes to write or read once. With no register number to send, two bytes are enough."

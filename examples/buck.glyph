@@ -27,6 +27,20 @@ pin CTRL.G  G  output  5
   note "L1 を小さくすると電流の揺れが、C1 を小さくすると OUT の揺れが大きくなります。"
   note "実際の電源 IC は、OUT の電圧を見ながらオンの割合を変えます。ここでは割合を決めたままにしているので、L1 を小さくすると、動き始めに 3.3 V を大きく超えます。"
 
+@learn
+  need inductor converter volt-second pwm mosfet pmos
+  step 5u "CTRL.G が Low の間は、M1 がオンで M2 がオフです。SW は {V(SW)} になります。OUT はまだほぼ 0 V なので、L1 の両端に約 5 V がかかり、電流が増え始めて {I(L1)} です。この電流が C1 を充電します。"
+  step 100u "OUT が低いうちは、オンの間に増える電流が、オフの間に減る電流より多くなります。そのため L1 の電流は周期ごとに増え、{I(L1)} になりました。OUT も {V(OUT)} まで上がっています。"
+  step 366.7u "落ち着いた後の、M1 がオンの時間です。L1 の両端は {V(SW,OUT)} なので、電流は {I(L1)@363.5u} から {I(L1)@369.8u} まで、まっすぐ増えます。電流は VIN から M1、L1 を通って OUT へ流れます。"
+  step 371.7u "CTRL.G が High になると、M1 がオフ、M2 がオンです。L1 の電流は急に止まれないので、今度は GND から M2 を通って流れ続けます。M2 の抵抗の分だけ、SW は 0 V より低い {V(SW)} です。"
+  step 371.7u "この間、L1 の両端は {V(OUT,SW)} で、向きが逆です。電流は {I(L1)@373.2u} まで減っていきます。増えた分と減った分が同じになるので、次の周期も同じ所から始まり、OUT は {V(OUT)} のまま続きます。"
+  step 366u CTRL.G=60% "High を 60 % に増やすと、M1 がオンの時間は 40 % に減ります。電流を増やす時間が短いので、OUT はより低い {V(OUT)} で釣り合います。"
+  calc D = 1 - CTRL.G % "M1 がオンの割合です。P チャネルなので、CTRL.G が Low の時間の割合になります。"
+  calc Vo = VIN * D V "出力の電圧です。L1 で増える分 (VIN − Vo) × D と、減る分 Vo × (1 − D) を等しいと置くと、この式になります。"
+  calc dI = (VIN - Vo) * D * CTRL.G.period / L1 A "L1 の電流の揺れの幅です。平均の電流の 20〜40 % に選ぶことが多く、この図では L1 を大きめにして、小さく抑えています。"
+  calc dI * CTRL.G.period / (8 * C1) V "OUT に残る揺れの幅です。L1 の電流の揺れを C1 が受け止めた時の値で、C1 を大きくすると小さくなります。"
+  calc 1A^2 * M1.ohms W "1 A を流す間に、オンの MOSFET が熱にする電力です。2 つが交代で受け持ちます。抵抗で 1.7 V を落とすと 1.7 W になるので、ずっと少なくて済みます。"
+
 @style
   lang ja
 
@@ -38,3 +52,14 @@ pin CTRL.G  G  output  5
   note "While M1 is on, the supply makes the current in L1 grow. While M2 is on, the current left in L1 goes on flowing through M2. Unlike dropping the voltage over a resistor, this wastes little power."
   note "With a smaller L1 the current swings more, and with a smaller C1 the voltage of OUT does."
   note "A real supply IC watches the voltage of OUT and changes how long M1 is on. Here that is fixed, so with a small L1 OUT goes far over 3.3 V at the start."
+  step "While CTRL.G is Low, M1 is on and M2 is off, and SW is at {V(SW)}. OUT is still almost at 0 V, so about 5 V stand across L1. Its current begins to grow, by now to {I(L1)}, and charges C1."
+  step "As long as OUT is low, the current gains more in the on-time than it loses in the off-time. So it grows from period to period, by now to {I(L1)}, and OUT has come up to {V(OUT)}."
+  step "Once settled, in the time when M1 is on. Across L1 there are {V(SW,OUT)}, and its current grows in a straight line from {I(L1)@363.5u} to {I(L1)@369.8u}. It flows from VIN through M1 and L1 to OUT."
+  step "CTRL.G goes High: M1 is off and M2 on. The current of L1 cannot stop at once, so now it comes up from GND through M2. The resistance of M2 puts SW a little below 0 V, at {V(SW)}."
+  step "Now there are {V(OUT,SW)} across L1 the other way round, and its current goes down to {I(L1)@373.2u}. It loses just what it had gained, so the next period starts from the same point, and OUT stays at {V(OUT)}."
+  step "With CTRL.G High for 60 %, M1 is on for only 40 %. There is less time for the current to grow, and the balance is found at a lower OUT, {V(OUT)}."
+  calc "The share of the time that M1 is on. It is a P-channel one, so this is the share that CTRL.G is Low."
+  calc "The output voltage. It follows from setting what L1 gains, (VIN − Vo) × D, equal to what it loses, Vo × (1 − D)."
+  calc "How much the current of L1 swings. It is often chosen to be 20 to 40 % of the average. Here L1 is rather large and keeps it small."
+  calc "The swing left on OUT when C1 takes up the swing of the current. A larger C1 makes it smaller."
+  calc "The power that the MOSFET that is on turns into heat at 1 A. The two take turns. A resistor taking 1.7 V would come to 1.7 W, so this is far less."

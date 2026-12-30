@@ -12,7 +12,7 @@ pin MCU.ADC     ADC  input
   SENSOR.OUT on 20u..100u
 
 @show
-  slider R1 R2 1k..100k
+  slider R1 1k..100k
   slider R2 1k..100k
   slider C1 100p..100n
   wave SIG ADC
@@ -23,6 +23,20 @@ pin MCU.ADC     ADC  input
   note "2 つの抵抗が、電圧を R1 と R2 の比で分けます。10 kΩ と 20 kΩ なら、5 V の 3 分の 2 で、約 3.3 V です。"
   note "C1 は細かな揺れを取りますが、そのぶん電圧の変化が遅れます。抵抗を大きくすると、流れる電流は減り、遅れは増えます。"
 
+@learn
+  need ohm divider level-shift input-pin capacitor thevenin rc-time
+  step 10u "はじめ、センサーの出力は Low です。SIG も ADC も {V(ADC)} で、電流はどこにも流れていません。"
+  step 21u "センサーが High になると、SIG はすぐ {V(SIG)} に上がります。空の C1 があるので、ADC はまだ {V(ADC)} です。R1 には大きな差がかかって {I(R1)} が流れ、そのほとんどが C1 の充電に使われます。"
+  step 30u "C1 がたまるにつれて ADC が上がり、ここでは {V(ADC)} です。R1 の両端の差が縮んで R1 の電流は {I(R1)} に減り、逆に R2 の電流は {I(R2)} に増えます。C1 に入るのは、その 2 つの差だけです。"
+  step 80u "C1 がたまりきると、C1 にはもう電流が流れません。R1 と R2 に同じ {I(R1)} が流れ、5 V を抵抗の比 1 対 2 で分け合います。R1 が {V(SIG,ADC)}、R2 が {V(ADC)} で、この R2 の分が MCU に届きます。"
+  step 105u "センサーが Low に戻ると、SIG はほぼ 0 V です。C1 にたまった電気は、R2 を通って GND へ、R1 を通ってセンサーの端子へと、2 つの道から出ていきます。ADC は {V(ADC)} まで下がりました。"
+  step 80u C1=10n "C1 を 10 倍の 10 nF にすると、同じ電流でもたまるのに 10 倍の時間がかかります。同じ 80 µs の時点で ADC はまだ {V(ADC)} で、MCU には High と読まれないかもしれません。"
+  calc SENSOR * R2 / (R1 + R2) V "落ち着いた時の ADC の電圧です。3.3 V の MCU が High と読め、上限の 3.6 V も超えません。"
+  calc SENSOR / (R1 + R2) A "High の間、センサーの出力から流れ続ける電流です。抵抗を 2 本とも 10 倍にすれば、10 分の 1 になります。"
+  calc Rs = par(R1,R2) Ω "C1 から見た抵抗です。センサーの出力を 0 V とみなすと、R1 と R2 が並列に見えます。"
+  calc τ = Rs * C1 s "ADC が変わる速さを決める時定数です。C1 を充電する抵抗は、R1 だけではなく、この並列の値です。"
+  calc 5 * τ s "ほぼ落ち着くまでの時間です。センサーの信号がこれより短い時間で切り替わると、ADC は上がりきりません。"
+
 @style
   lang ja
 
@@ -32,3 +46,14 @@ pin MCU.ADC     ADC  input
   zoom "going down"
   note "Two resistors share the voltage by the ratio of R1 to R2. With 10 kΩ and 20 kΩ, two thirds of 5 V are left, about 3.3 V."
   note "C1 takes out small ripples, but the voltage then changes later. Larger resistors take less current and make it later still."
+  step "At first the output of the sensor is Low. SIG and ADC are both at {V(ADC)} and no current flows anywhere."
+  step "The sensor goes High and SIG jumps to {V(SIG)}. C1 is still empty, so ADC is only at {V(ADC)}. The large difference across R1 drives {I(R1)} through it, and nearly all of that goes to charge C1."
+  step "As C1 fills, ADC climbs; here it is at {V(ADC)}. There is less voltage left across R1, so its current is down to {I(R1)}, while that of R2 is up to {I(R2)}. Only the difference between the two still goes into C1."
+  step "C1 is full and takes no more current. The same {I(R1)} flows in R1 and R2, which share the 5 V one to two: {V(SIG,ADC)} across R1 and {V(ADC)} across R2. That of R2 is what the MCU gets."
+  step "The sensor goes back to Low and SIG is almost at 0 V. What C1 holds leaves two ways: through R2 to GND, and through R1 into the pin of the sensor. ADC has come down to {V(ADC)}."
+  step "With C1 ten times larger, 10 nF, it takes ten times as long to fill. At the same 80 µs ADC is still at {V(ADC)}, and the MCU may not read that as High."
+  calc "The voltage of ADC once it has settled. An MCU at 3.3 V reads it as High, and it is not over the limit of 3.6 V."
+  calc "The current that the output of the sensor gives all the while it is High. With both resistors ten times larger it is a tenth."
+  calc "The resistance that C1 sees. With the output of the sensor taken as 0 V, R1 and R2 are in parallel."
+  calc "The time constant, which sets how fast ADC changes. What charges C1 is this parallel value, not R1 alone."
+  calc "The time until it has all but settled. If the signal of the sensor changes faster than this, ADC does not get all the way up."

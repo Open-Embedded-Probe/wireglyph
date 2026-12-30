@@ -26,6 +26,20 @@ pin MCU.ADC  ADC   analog 12bit
   note "R1 を大きくすると読みやすくなりますが、負荷に届く電圧が減り、R1 が熱くなります。SENSE の電圧が上がるので、M1 もオンになりにくくなります。小さくすると無駄は減りますが、読む電圧も小さくなります。"
   note "R2 と C1 は、細かい揺れをならすためのものです。C1 が大きいほど、ADC の電圧は電流の変化に遅れてついていきます。"
 
+@learn
+  need shunt ohm mosfet rc-filter adc power
+  step 0.3m "OUT は Low で M1 はオフです。LOAD1 に電流は流れず、R1 にも流れないので、SENSE も ADC も {V(ADC)} です。電流がない時の数字は 0 だと分かります。"
+  step 0.55m "OUT が High になると M1 がオンになり、VM から LOAD1、M1、R1 を通って {I(LOAD1)} が流れます。R1 の両端に {V(SENSE)} が出ました。ADC は、C1 が R2 を通してたまるまで遅れるので、まだ {V(ADC)} です。"
+  step 2m "C1 がたまり終わり、ADC は {V(ADC)} で SENSE と同じです。ADC 端子は電流をほとんど取らないので、R2 では電圧が減りません。R1 が 1 Ω なので、電流は {I(R1)} だと分かります。"
+  step 2m "LOAD1 にかかる電圧は {V(VM,DRV)} です。12 V のうち、R1 と M1 で {V(DRV)} を使っています。測るために、負荷に届く電圧が少し減っているわけです。"
+  step 2m LOAD1=1A "1 A を取る負荷に替えると、電流が {I(LOAD1)} に、ADC が {V(ADC)} に増えます。R1 の熱は {P(R1)} になり、定格の 0.5 W を超えてしまいます。R1 の値を小さくするか、定格の大きなものに替えます。"
+  step 2.55m "OUT が Low に戻り、電流はすぐ止まって SENSE は {V(SENSE)} です。ADC には C1 の電気が残っていて、まだ {V(ADC)} あります。オフにした直後に読むと、もう流れていない電流を読んでしまいます。"
+  calc I = VM / (24Ω + R1 + M1.ohms) A "流れる電流です。12 V で 500 mA を取る負荷は 24 Ω の抵抗と同じで、R1 と M1 が直列に並びます。"
+  calc floor(I * R1 / MCU * 2 ^ 12) "MCU が読む数字です。12 ビットなので、3.3 V を 4096（2^12）に分けて数えます。"
+  calc MCU / 2 ^ 12 / R1 A "数字 1 つ分の電流です。プログラムでは、読んだ数字にこれをかけると電流になります。"
+  calc I ^ 2 * R1 W "R1 が熱にする電力です。R1 の定格の半分くらいまでにします。"
+  calc 5 * R2 * C1 s "ADC の電圧がほぼ落ち着くまでの時間です。M1 をオンにしてから、これだけ待って読みます。"
+
 @style
   lang ja
 
@@ -36,3 +50,14 @@ pin MCU.ADC  ADC   analog 12bit
   note "An MCU can only read voltages. Put a small resistor, R1, in the way of the current, and a voltage in proportion to the current appears across it: with 1 Ω, about 0.5 V at 500 mA. The number inside the MCU is that voltage as read with 12 bits: a program works the current out from it."
   note "A larger R1 is easier to read, but takes voltage away from the load and gets hot. It also lifts SENSE, which makes it harder for M1 to be on. A smaller one wastes less and gives less to read."
   note "R2 and C1 smooth out quick changes. The larger C1, the later the voltage of ADC follows the current."
+  step "OUT is Low and M1 is off. No current flows in LOAD1 or in R1, so SENSE and ADC are both at {V(ADC)}. The number for no current is 0."
+  step "OUT goes High and M1 turns on. {I(LOAD1)} flow from VM through LOAD1, M1 and R1, and {V(SENSE)} appear across R1. ADC is late, as C1 has to fill through R2, and is only at {V(ADC)} yet."
+  step "C1 is full, and ADC is at {V(ADC)}, the same as SENSE. An ADC pin takes almost no current, so nothing is lost across R2. As R1 is 1 Ω, the current has to be {I(R1)}."
+  step "LOAD1 gets {V(VM,DRV)}. Of the 12 V, R1 and M1 take {V(DRV)}. That is the price of measuring: a little less reaches the load."
+  step "With a load that takes 1 A, the current grows to {I(LOAD1)} and ADC to {V(ADC)}. The heat in R1 is {P(R1)}, more than the 0.5 W it is made for. Take a smaller value, or a resistor made for more power."
+  step "OUT is Low again. The current stops at once and SENSE is at {V(SENSE)}, but C1 still holds a charge, and ADC is at {V(ADC)}. Read just after switching off, and you read a current that no longer flows."
+  calc "The current. A load that takes 500 mA at 12 V is the same as a resistor of 24 Ω, with R1 and M1 in series."
+  calc "The number the MCU reads. With 12 bits it counts 3.3 V in 4096 parts (2^12)."
+  calc "The current that one count stands for. In the program, multiply the number by this to get the current."
+  calc "The heat in R1. Keep it to about half of what R1 is made for."
+  calc "The time until the voltage of ADC has all but settled. Turn M1 on, wait this long, then read."

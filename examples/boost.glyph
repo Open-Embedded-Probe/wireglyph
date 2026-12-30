@@ -21,6 +21,20 @@ pin CTRL.G G output 5
   note "オンの割合を D とすると、OUT は VIN ÷ (1 − D) です。60 % なら 5 V が 12.5 V になり、D1 などで失う分だけ下がります。つまみで割合を増やすと OUT が上がります。"
   note "電圧が 2.4 倍になる代わりに、電源からは 2.4 倍を超える電流を取ります。割合が決まっていても負荷で電圧が動くので、実際の IC は OUT を測りながら割合を変え続けます。"
 
+@learn
+  need inductor converter volt-second mosfet schottky stored
+  step 4u "まだ M1 はオフのままです。それでも、VIN から L1 と D1 を通って LOAD1 に電流が流れ、OUT は {V(OUT)} あります。この形では、スイッチを止めても、出力は 0 V になりません。"
+  step 2.808m "落ち着いてきた後の、M1 がオンの時間です。SW が GND につながり、L1 の両端に {V(VIN,SW)} がかかるので、電流が {I(L1)@2.8053m} から {I(L1)@2.8108m} まで増えます。この間に、L1 にエネルギーがたまります。"
+  step 2.808m "この間、SW は {V(SW)} で OUT より低いので、D1 は止まっています。OUT から SW へ逆流しません。LOAD1 が使う {I(LOAD1)} は、C1 が 1 つで出しています。"
+  step 2.8112m "M1 がオフになると、L1 の電流 {I(L1)} は急に止まれません。行き場がないので SW の電圧が上がり、OUT より D1 の分だけ高い {V(SW)} になった所で、D1 を通って流れ始めます。C1 を充電し、LOAD1 にも渡します。"
+  step 2.8148m "今度は SW の方が VIN より {V(SW,VIN)} 高いので、L1 の電流は減っていき、{I(L1)} になります。増えた分と減った分が等しくなる所で、OUT が決まります。"
+  step 0.6m "動き始めは、C1 を 12 V まで充電するために、L1 の電流が大きく増えます。ためたエネルギーが行き過ぎて、OUT は一度 {V(OUT)} まで上がります。実際の IC は、初めだけ割合を少しずつ増やして、これを防ぎます。"
+  calc D = CTRL.G % "M1 がオンの割合です。N チャネルなので、CTRL.G が High の時間の割合です。"
+  calc Vo = VIN / (1 - D) V "D1 の損を考えない時の OUT です。L1 で増える分 VIN × D と、減る分 (Vo − VIN) × (1 − D) を等しいと置くと、この式になります。"
+  calc Vo - 0.4V V "D1 の約 0.4 V を引いた値です。図の OUT は、始まりのゆっくりした揺れがまだ残っていて、この上下を行き来しながら近づきます。"
+  calc dI = VIN * CTRL.G.on / L1 A "オンの間に L1 の電流が増える量です。"
+  calc 300mA / (1 - D) + dI / 2 A "L1 の電流の頂点の目安です。LOAD1 に渡せるのはオフの間だけなので、平均でも LOAD1 の電流より大きくなります。L1 と M1 は、これに耐えるものを選びます。"
+
 @style
   lang ja
 
@@ -30,3 +44,14 @@ pin CTRL.G G output 5
   note "While M1 is on, the current in L1 keeps growing. When M1 is turned off that current cannot stop at once. Its only way is through D1, so it pushes SW up over OUT and flows into C1."
   note "With D for the share of time M1 is on, OUT is VIN / (1 − D). At 60 % the 5 V become 12.5 V, less what is lost in D1 and the rest. A larger share gives more at OUT."
   note "For 2.4 times the voltage it takes over 2.4 times the current from the supply. Even at a fixed share the voltage moves with the load, so a real IC measures OUT and keeps changing the share."
+  step "M1 has not been on yet. Even so a current flows from VIN through L1 and D1 to LOAD1, and OUT is at {V(OUT)}. With this circuit the output is not at 0 V when the switching stops."
+  step "Nearly settled, in the time when M1 is on. SW is joined to GND and {V(VIN,SW)} stand across L1, so its current grows from {I(L1)@2.8053m} to {I(L1)@2.8108m}. Meanwhile L1 stores energy."
+  step "SW is at {V(SW)}, below OUT, so D1 is off and nothing flows back from OUT to SW. The {I(LOAD1)} that LOAD1 uses come from C1 alone."
+  step "M1 turns off, but the {I(L1)} of L1 cannot stop at once. With nowhere to go they drive SW up until it is above OUT by the voltage of D1, at {V(SW)}. Then they flow through D1, charge C1 and feed LOAD1."
+  step "Now SW is {V(SW,VIN)} above VIN, so the current of L1 goes down, to {I(L1)}. OUT comes to rest where what is lost equals what was gained."
+  step "At the start C1 has to be charged up to 12 V, and the current of L1 grows large. The energy stored carries OUT too far, up to {V(OUT)}. A real IC prevents this by raising the share little by little at first."
+  calc "The share of the time that M1 is on. It is an N-channel one, so this is the share that CTRL.G is High."
+  calc "OUT without what D1 loses. It follows from setting what L1 gains, VIN × D, equal to what it loses, (Vo − VIN) × (1 − D)."
+  calc "The same less about 0.4 V for D1. OUT in the circuit here still has a slow swing left from the start. It goes above and below this value and comes closer to it."
+  calc "How much the current of L1 grows while M1 is on."
+  calc "Roughly the peak of the current of L1. It reaches LOAD1 only during the off-time, so even its average is larger than the current of LOAD1. Choose L1 and M1 to stand this."

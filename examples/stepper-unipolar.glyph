@@ -37,6 +37,19 @@ frame "ステッピングモーター（28BYJ-48 など）" L1 L2 L3 L4
   note "電流の向きを変える必要がないので、トランジスターは GND へ引く 4 つで済みます。4 本線のモーターでは向きも変えるため、H ブリッジが 2 つ要ります。その代わり、いつも巻線の半分しか使えず、力は弱くなります。"
   note "巻線の電流を切ると、A の電圧が電源より上へ跳ね上がります。COM を電源につないであるので、ULN2003 の中のダイオードがそれを逃がします。"
 
+@learn
+  need stepper inductor open-drain bjt freewheel current
+  step 2m "I1 と I2 が High です。DR1 の 1C と 2C が A と B を GND へ引き、VM から L1 と L2 を通って {I(L1)} ずつ流れます。モーターの軸の磁石は、この 2 つの巻線の間に引き寄せられて止まっています。"
+  step 2m "A は 0 V ではなく {V(A)} です。DR1 の中でトランジスターが 2 つ重なっているので、オンでもこれだけ残ります。巻線にかかるのは、残りの {V(VM,A)} です。C と D は離されているので {V(C)} のままで、L3 と L4 に電流は流れません。"
+  step 4.02m "I1 が Low に、I3 が High に変わりました。L1 の電流は急に止まれず、まだ {I(L1)} 流れていて、A を VM より高い {V(A)} まで押し上げます。電流は DR1 の中のダイオードを通って COM から VM へ戻り、減っていきます。"
+  step 6m "L1 の電流はなくなり、代わりに L3 に {I(L3)} が流れています。L2 はそのままです。引き寄せる場所が L1 と L2 の間から、L2 と L3 の間へ移ったので、軸が 1 段回りました。"
+  step 10m "次は L2 が切れて L4 が入り、L3 と L4 の間へ移りました。電流はどちらも {I(L4)} です。いつも 2 つに流れているので、移る間も軸を引く力が途切れません。"
+  step 14m "最後に L3 が切れて L1 が入り、L4 と L1 の間です。この次は初めの L1 と L2 に戻ります。4 段の繰り返しで、軸は同じ向きに回り続けます。"
+  calc I = (VM - 0.87V) / L1.ohms A "巻線 1 つの電流です。5 V から、オンの DR1 に残る約 0.87 V を引き、巻線の抵抗で割ります。"
+  calc L1 / L1.ohms s "電流が増える時の時定数です。1 段の 4 ms はこの 5 倍より十分に長いので、毎回、電流が最後まで増えます。速く回すと増え切らなくなり、力が落ちます。"
+  calc 2 * VM * I W "電源が出す電力です。いつも 2 つの巻線に流れているので 2 倍します。止まっている間も同じだけ使うので、位置を保たなくてよい時は全部 Low にします。"
+  calc 2 ^ 11 * 4ms s "28BYJ-48 の軸が 1 回転する時間です。中の歯車で減速していて、1 回転に約 2048 段（2^11）かかります。"
+
 @style
   lang ja
 
@@ -51,3 +64,13 @@ frame "ステッピングモーター（28BYJ-48 など）" L1 L2 L3 L4
   note "Two neighbours carry current at the same time, which gives more force than one alone. In the opposite order it turns the other way."
   note "The current always flows the same way, so four transistors that pull to GND are enough. A motor with four wires needs its current reversed, which takes two H-bridges. In return, only half of the windings are in use at a time, and the force is less."
   note "When the current of a winding is cut, the voltage at A jumps over the supply. COM is joined to the supply, so the diodes inside the ULN2003 lead that away."
+  step "I1 and I2 are High. 1C and 2C of DR1 pull A and B to GND, and {I(L1)} flow from VM through each of L1 and L2. The magnet on the shaft is drawn to the place between these two windings and rests there."
+  step "A is not at 0 V but at {V(A)}. Two transistors are stacked inside DR1, and this much is left even when they are on. The winding gets the rest, {V(VM,A)}. C and D have been let go, so they stay at {V(C)}, and no current flows in L3 or L4."
+  step "I1 has gone Low and I3 High. The current of L1 cannot stop at once: {I(L1)} still flow and push A up to {V(A)}, above VM. The current goes through a diode inside DR1 from COM back to VM, and dies away."
+  step "The current of L1 is gone, and {I(L3)} flow in L3 instead. L2 is as it was. The place that draws the magnet has moved from between L1 and L2 to between L2 and L3, and the shaft has turned by one step."
+  step "Next L2 went off and L4 on, so the place is now between L3 and L4, with {I(L4)} in each. As there is always current in two of them, the pull on the shaft never breaks off."
+  step "Last, L3 went off and L1 on: between L4 and L1. After this it is back to L1 and L2. These four steps over and over keep the shaft turning the same way."
+  calc "The current of one winding: 5 V less the 0.87 V or so left across DR1, divided by the resistance of the winding."
+  calc "The time constant for how the current grows. A step of 4 ms is much longer than five of them, so the current gets all the way up each time. Turn it fast and it no longer does, and the motor gets weaker."
+  calc "The power the supply gives. There is always current in two windings, hence the 2. It takes as much while it stands still, so put all pins Low when it need not hold its place."
+  calc "The time the shaft of a 28BYJ-48 takes for one turn. It has gears inside that slow it down, and one turn takes about 2048 steps (2^11)."

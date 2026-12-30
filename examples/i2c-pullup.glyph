@@ -22,6 +22,21 @@ pin SENSOR.SDA  SDA  input
   note "MCU は、線を GND へ引くか、手を離すかだけです。SDA を上げるのは R1 です。だから SDA は、中の信号と逆に動きます。"
   note "300 ns と 0.4 V は、400 kHz の I2C の決まりです。出力の 133 Ω は、3 mA を流すと 0.4 V になる、決まりぎりぎりの部品です。"
 
+@learn
+  need high-low open-drain pull-up divider capacitor rc-time
+  step 1u "MCU の端子は手を離しています。線を動かす相手がいないので、R1 に電流は流れず、R1 の両端の電圧も 0 です。だから SDA は電源と同じ {V(SDA)} で、High と読まれます。"
+  step 4u "MCU が引くと、SDA は端子の中の 133 Ω を通して GND につながります。電源から R1、端子の順に {I(R1)} が流れます。R1 と 133 Ω の分圧なので、SDA はちょうど 0 V ではなく {V(SDA)} です。"
+  step 5.1u "MCU が離した直後です。R1 の電流は端子へ行けなくなり、代わりに C1 へ流れ込みます。C1 の電圧は急には変われないので、SDA はまだ {V(SDA)} です。電流は {I(R1)} です。"
+  step 5.6u "C1 にたまるにつれて SDA が上がり、ここでは {V(SDA)} です。すると R1 の両端の電圧が減るので、電流も {I(R1)} まで減ります。上がり方がだんだんゆっくりになるのは、このためです。"
+  step 9u "C1 がいっぱいになると電流は止まり、SDA は {V(SDA)} に戻ります。Low にする時は端子が強く引くので速く、High に戻す時は R1 まかせなので遅い、という違いが I2C の波形の特徴です。"
+  step 5.6u R1=1k "R1 を 1 kΩ にすると、C1 に流れ込む電流が増えます。離してから同じ 0.6 µs 後で、もう {V(SDA)} です。速い通信には、小さめの R1 が向いています。"
+  step 4u R1=1k "その代わり、引いている間は {I(R1)} も流れ続けます。端子の中の 133 Ω にかかる電圧も増えるので、Low の電圧は {V(SDA)} まで上がります。R1 を小さくできるのは、Low が 0.4 V を超えない所までです。"
+  calc τ = R1 * C1 s "上がる速さを決める時定数です。"
+  calc 0.847 * τ s "30 % から 70 % まで上がる時間です。電源の 30 % までと 70 % までの時間の差が、時定数の ln(0.7 ÷ 0.3) = 0.847 倍になります。400 kHz の決まりは 300 ns までなので、4.7 kΩ では間に合いません。"
+  calc 300ns / (0.847 * C1) Ω "決まりを守れる、いちばん大きな R1 です。"
+  calc (VDD - 0.4V) / 3mA Ω "いちばん小さな R1 です。Low は 3 mA を引いた時に 0.4 V まで、という決まりから出します。R1 は、この 2 つの間から選びます。"
+  calc VDD * 133Ω / (R1 + 133Ω) V "引いている時の SDA です。R1 と端子の中の 133 Ω の分圧です。"
+
 @style
   lang ja
 
@@ -33,3 +48,15 @@ pin SENSOR.SDA  SDA  input
   MCU.SDA "signal inside"
   note "The MCU can only pull the line to GND or let go of it. It is R1 that brings SDA up. That is why SDA moves the opposite way to the signal inside."
   note "300 ns and 0.4 V are the rules of I2C at 400 kHz. An output of 133 Ω is a part that only just keeps them: it reaches 0.4 V at 3 mA."
+  step "The pin of the MCU has let go. With nothing to move the line, no current flows in R1, and there is no voltage across it. So SDA is at {V(SDA)}, the same as the supply, and reads as High."
+  step "The MCU pulls: SDA is joined to GND through the 133 Ω inside the pin. From the supply, {I(R1)} flow through R1 and into the pin. R1 and the 133 Ω are a divider, so SDA is not quite at 0 V but at {V(SDA)}."
+  step "The MCU has just let go. The current of R1 can no longer go into the pin and flows into C1 instead. The voltage of C1 cannot jump, so SDA is still at {V(SDA)}, with a current of {I(R1)}."
+  step "As C1 fills, SDA goes up, and has come to {V(SDA)} here. That leaves less voltage across R1, and the current is down to {I(R1)}. This is why the line rises more and more slowly."
+  step "Once C1 is full the current stops, and SDA is back at {V(SDA)}. Going Low is quick, as the pin pulls hard; going High is slow, as it is left to R1. That difference is what an I2C line looks like."
+  step "With 1 kΩ for R1 more current flows into C1. The same 0.6 µs after the pin let go, SDA is already at {V(SDA)}. Fast lines want a small R1."
+  step "The price: while the pin pulls, {I(R1)} flow all the time. More voltage stands across the 133 Ω in the pin as well, so Low goes up to {V(SDA)}. R1 can be made smaller only while Low stays under 0.4 V."
+  calc "The time constant that sets how fast the line rises."
+  calc "The time from 30 % to 70 %. The time to reach 70 % less the time to reach 30 % is ln(0.7 ÷ 0.3) = 0.847 time constants. The rule at 400 kHz is 300 ns at most, so 4.7 kΩ is too much."
+  calc "The largest R1 that still keeps the rule."
+  calc "The smallest R1. It comes from the rule that Low is at most 0.4 V while 3 mA are pulled. Choose R1 between these two."
+  calc "SDA while it is pulled: the divider of R1 and the 133 Ω inside the pin."

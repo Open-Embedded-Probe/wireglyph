@@ -17,6 +17,19 @@ pin MCU.A0  REF  analog 12bit
   note "同じ角度だけ回した時の電圧の変化は、抵抗がない時の 3 分の 1 になります。基準の電圧を細かく合わせたい時や、回しすぎても困らないようにしたい時に使います。"
   note "R1 を大きくすると範囲の全体が下がり、R2 を大きくすると上がります。どちらも、大きくするほど範囲が狭くなります。"
 
+@learn
+  need ohm series-parallel divider input-pin adc
+  step "R1、VR1、R2 は、VDD から GND まで 1 列に並んでいます。電流の道は 1 本なので、3 つに同じ {I(VR1)} が流れます。どれも 10 kΩ なので、3.3 V を 3 等分して受け持ちます。"
+  step "電圧を GND から順にたどると、R2 の上の LO が {V(LO)}、VR1 の上の HI が {V(HI)} です。つまみの接点は、この 2 つの間のどこかを選びます。真ん中の今、REF は {V(REF)} です。"
+  step VR1=0% "つまみを LO の端まで回しても、REF は LO と同じ {V(REF)} までしか下がりません。R2 の分の電圧が、下に残るからです。電流は {I(VR1)} のままです。"
+  step VR1=100% "反対の端まで回すと、REF は HI と同じ {V(REF)} です。残りの {V(VDD,HI)} は R1 が受け持つので、これより上には行きません。"
+  step R1=30k "R1 を 30 kΩ にすると、R1 の受け持つ電圧が {V(VDD,HI)} に増えます。残りを VR1 と R2 で分け合うので、LO は {V(LO)}、HI は {V(HI)} と、範囲の全体が下がり、幅も狭くなります。"
+  calc I = VDD / (R1 + VR1.ohms + R2) A "3 つを流れる電流です。直列なので、抵抗を足してから割ります。"
+  calc Vmin = I * R2 V "REF の下の限りです。R2 にかかる電圧と同じです。"
+  calc Vmax = I * (R2 + VR1.ohms) V "REF の上の限りです。R2 と VR1 にかかる電圧を足した値です。"
+  calc (Vmax - Vmin) / 100 V "つまみを全体の 1 % 回した時に、REF が動く電圧です。R1 と R2 がなければ、電源の 1 %（33 mV）動きます。"
+  calc 1.5V / 100uA Ω "逆に、幅を 1.5 V にしたい時の決め方です。電流を 100 µA と決めると、VR1 の値がこう出ます。R1 と R2 も、受け持たせたい電圧を同じ電流で割って求めます。"
+
 @style
   lang ja
 
@@ -25,3 +38,13 @@ pin MCU.A0  REF  analog 12bit
   note "With a resistor at either end of the potentiometer, the voltage does not reach VDD or GND even when it is turned all the way. With 10 kΩ each it goes from 1.1 V to 2.2 V."
   note "The same turn changes the voltage by a third of what it would without the resistors. This is for setting a reference finely, or where turning too far must do no harm."
   note "A larger R1 moves the whole range down, a larger R2 moves it up. Either makes it narrower."
+  step "R1, VR1 and R2 stand in a row from VDD to GND. There is only one way for the current, so all three carry the same {I(VR1)}. Each has 10 kΩ, so each takes a third of the 3.3 V."
+  step "Going up from GND, LO above R2 is at {V(LO)}, and HI above VR1 at {V(HI)}. The contact of the knob picks something between these two. In the middle, as now, REF is at {V(REF)}."
+  step "Even with the knob turned all the way to LO, REF only comes down to the voltage of LO, {V(REF)}: that of R2 is still below it. The current stays at {I(VR1)}."
+  step "Turned to the other end, REF is as high as HI, {V(REF)}. R1 takes the remaining {V(VDD,HI)}, so it cannot get any higher."
+  step "With R1 at 30 kΩ, R1 takes more of the voltage: {V(VDD,HI)}. VR1 and R2 share what is left, so LO is at {V(LO)} and HI at {V(HI)}: the whole range has moved down, and it is narrower."
+  calc "The current through all three. They are in series, so add the resistances first and then divide."
+  calc "The lowest REF can be: the voltage across R2."
+  calc "The highest REF can be: the voltages across R2 and VR1 together."
+  calc "How far REF moves when the knob is turned by 1 % of its way. Without R1 and R2 it would be 1 % of the supply, 33 mV."
+  calc "The other way round, for a range 1.5 V wide: settle on a current, say 100 µA, and this is the value for VR1. R1 and R2 come out the same way, each from the voltage it is to take divided by that current."

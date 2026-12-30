@@ -12,6 +12,19 @@ LOAD1 OUT GND  10mA 5V
   note "使う側が 21 mA より多く取ると、D1 の分がなくなり、OUT は下がり始めます。R1 は、いちばん多く使う時でも D1 に少し残るように決めます。"
   note "使わない時も同じだけ電流を使うので、小さな電流の基準の電圧に向いています。大きな電流には、トランジスターを足すかレギュレーターを使います。"
 
+@learn
+  need ohm kirchhoff zener power max-rating
+  step "VIN の 12 V から、電流は R1 を通って OUT へ来ます。D1 は、OUT が 5.1 V あたりになると電流を流し始めるので、OUT は {V(OUT)} で止まります。残りの {V(VIN,OUT)} は R1 にかかります。"
+  step "R1 の両端の電圧が決まるので、R1 の電流も {I(R1)} に決まります。OUT で道が分かれ、LOAD1 が {I(LOAD1)} を使い、残りの {I(D1)} は D1 を通って GND へ流れます。"
+  step LOAD1=1m "使う側が 1 mA に減った時です。OUT が少し上がろうとして、D1 が流す分を {I(D1)} に増やします。R1 の電流は {I(R1)} で、ほぼ同じです。OUT は {V(OUT)} で、わずかしか変わりません。"
+  step LOAD1=40m "使う側を、5 V で 40 mA 取るものに変えます。R1 を通って来る電流より多いので、D1 の分はなくなり、D1 はオフです。後は R1 と LOAD1 の分圧で決まり、OUT は {V(OUT)} に下がります。"
+  step LOAD1=40m R1=150 "R1 を 150 Ω に下げると、R1 の電流は {I(R1)} に増えます。40 mA 使っても D1 に {I(D1)} が残るので、OUT は {V(OUT)} に戻ります。その代わり、R1 の熱は {P(R1)} に増えて、図の 0.5 W の定格の半分を超えます。"
+  calc I = (VIN - D1) / R1 A "R1 を流れる電流です。使う側に渡せる電流の上限でもあります。"
+  calc I - 10mA A "D1 に残る電流です。0 になると一定に保てないので、数 mA は残します。"
+  calc D1 * I W "使う側を外した時に、D1 が熱にする電力です。この時がいちばん大きくなります。0.5 W の定格に十分収まっています。"
+  calc (VIN - D1)^2 / R1 W "R1 が熱にする電力です。使う側の電流に関係なく、いつもこれだけ出ます。"
+  calc (VIN - D1) / (40mA + 5mA) Ω "40 mA を使いたい時の、R1 の上限です。D1 に 5 mA 残すとして求めました。"
+
 @style
   lang ja
 
@@ -20,3 +33,13 @@ LOAD1 OUT GND  10mA 5V
   note "When OUT is about to go over 5.1 V, D1 lets a current through and holds it down. About 21 mA go through R1 all the time, and D1 throws away what the load leaves of them."
   note "When the load takes more than those 21 mA nothing is left for D1, and OUT begins to go down. R1 is chosen so that D1 keeps a little even when the most is used."
   note "It takes as much when nothing is used, so it is good for a reference at a small current. For more, add a transistor or use a regulator."
+  step "From the 12 V of VIN a current flows through R1 to OUT. D1 begins to conduct once OUT is about 5.1 V, so OUT stops at {V(OUT)}. The other {V(VIN,OUT)} stand across R1."
+  step "With its voltage settled, the current of R1 is settled too, at {I(R1)}. At OUT it divides: LOAD1 uses {I(LOAD1)}, and the other {I(D1)} go through D1 to GND."
+  step "Now the load takes only 1 mA. OUT is about to rise, and D1 takes more, {I(D1)}. The current of R1 is about the same, {I(R1)}, and OUT, at {V(OUT)}, has hardly changed."
+  step "The load is now one that takes 40 mA at 5 V. That is more than comes through R1, so nothing is left for D1 and it is off. From here R1 and LOAD1 simply divide the supply, and OUT falls to {V(OUT)}."
+  step "With 150 Ω for R1, its current grows to {I(R1)}. Even with 40 mA in use {I(D1)} are left for D1, and OUT is back at {V(OUT)}. In return R1 gets hotter: {P(R1)}, more than half of the 0.5 W it is rated for."
+  calc "The current through R1. It is also the most that the load can get."
+  calc "What is left for D1. At 0 it can hold nothing steady any more, so leave it a few mA."
+  calc "The power D1 turns into heat with the load taken away, which is when it is largest. It is well within the 0.5 W of its rating."
+  calc "The power R1 turns into heat. It is the same whatever the load takes."
+  calc "The largest R1 for a load of 40 mA, leaving 5 mA for D1."

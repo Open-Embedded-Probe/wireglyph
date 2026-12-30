@@ -18,7 +18,7 @@ R5   VCC OUT 4.7k
   time 100u
 
 @show
-  slider R5 1k..6.8k
+  slider R5 1k..10k
   slider R1 50..10k
   wave IN M OUT
   response V1 OUT 100Hz..100MHz
@@ -28,6 +28,21 @@ R5   VCC OUT 4.7k
   note "ここでは Q2 が間に入ります。Q2 のベースは VB に止まっているので、エミッターの M もほとんど動きません。C3 の両端の揺れが小さいままなので、10 pF は 10 pF に近いままです。電流は Q2 をそのまま通り、R5 で大きな揺れになります。"
   note "倍率は約 130 倍で、3 MHz あたりまで届きます。Q2 を省いて Q1 のコレクターを直接 R5 につなぐと、倍率は同じでも 120 kHz ほどで弱まり始めます。"
   note "代わりに、Q2 の分だけ OUT が下がれる範囲が狭くなります。R5 を大きくしすぎると、波の下が頭打ちになります。"
+
+@learn
+  need divider bjt bias gm ac-coupling capacitor bandwidth
+  step 0 "信号がない時から見ます。12 V を R2 と R3 が分けて、B は {V(B)} です。Q1 のベースとエミッターの間が約 0.65 V を取り、E は {V(E)} です。R4 の電流から、Q1 の電流は {I(Q1)} に決まります。"
+  step 0 "同じ電流が、電源から R5、Q2、Q1 と順に通ります。Q2 のベースは 4 V に止まっているので、エミッターの M は約 0.65 V 低い {V(M)} です。R5 が {V(VCC,OUT)} を取り、OUT は {V(OUT)} です。"
+  step 52.5u "IN が {V(IN)} 上がりました。R1 で少し減った揺れが C1 を通り、B を押し上げます。E は C2 が止めているので、Q1 のベースとエミッターの間が広がり、電流が {I(Q1)} に増えます。"
+  step 52.5u "Q1 が M を引く力が増えますが、M が少し下がるだけで Q2 のベースとの差が広がり、Q2 も同じだけ多く流します。だから M は {V(M)@0} から {V(M)} へ、わずかしか動きません。"
+  step 52.5u "増えた電流は Q2 をそのまま通って R5 に流れます。R5 が取る電圧が増え、OUT は {V(OUT)@0} から {V(OUT)} へ大きく下がります。大きく動くのは OUT だけで、Q1 のコレクターの M は静かなままです。"
+  step 55u "波が真ん中を通るこの時、電圧はいちばん速く変わります。大きく揺れる OUT の C4 には {I(C4)} が流れますが、行き先は止まっている VB です。B につながる C3 は {I(C3)} だけなので、入力の邪魔をしません。"
+  step 57.5u "IN が {V(IN)} に下がると、Q1 の電流は {I(Q1)} に減り、Q2 と R5 の電流も減ります。OUT は {V(OUT)} まで上がります。入力とは上下が逆です。"
+  calc I = (VCC * R3 / (R2 + R3) - 0.65V) / R4 A "Q1 と Q2 に流しておく電流です。B の電圧から約 0.65 V を引いて、R4 で割ります。ベースにも電流が流れるので、実際は少し小さくなります。"
+  calc re = 26mV / I Ω "揺れにとっての、Q1 のエミッター側の抵抗（1 ÷ gm）です。C2 があるので、R4 は数えません。"
+  calc Rin = par(par(R2, R3), Q1 * re) Ω "B から見た抵抗です。R2 と R3、それに Q1 のベース（hFE × re）が並列です。"
+  calc R5 / re * Rin / (R1 + Rin) "IN から OUT への倍率です。R1 と Rin の分圧で減った揺れが、R5 ÷ re 倍になります。"
+  calc 1 / (2 * pi * par(R1, Rin) * C3 * (1 + R5 / re)) Hz "もし Q2 がなければ、この周波数で弱まり始めます。C3 の両端の揺れが R5 ÷ re 倍になり、C3 がその分だけ大きく見えるからです。"
 
 @style
   lang ja
@@ -41,3 +56,15 @@ R5   VCC OUT 4.7k
   note "Here Q2 stands in between. Its base stays at VB, so its emitter M hardly moves either. What is across C3 swings little, and the 10 pF stay close to 10 pF. The current goes straight on through Q2 and becomes a large swing at R5."
   note "It amplifies about 130 times, up to some 3 MHz. Without Q2, with the collector of Q1 straight at R5, it amplifies just as much but begins to fail at about 120 kHz."
   note "In return OUT cannot go down as far, by what Q2 needs. With R5 too large the bottom of the wave is cut off."
+  step "First, with no signal. R2 and R3 divide the 12 V, and B is at {V(B)}. From base to emitter Q1 takes about 0.65 V, which leaves {V(E)} at E. Through R4 this sets the current of Q1 to {I(Q1)}."
+  step "The same current goes from the supply through R5, Q2 and Q1 in turn. The base of Q2 stays at 4 V, so its emitter M is about 0.65 V lower, at {V(M)}. R5 takes {V(VCC,OUT)}, and OUT is at {V(OUT)}."
+  step "IN has gone up by {V(IN)}. A little of the swing is lost in R1, the rest goes through C1 and pushes B up. C2 holds E still, so there is more voltage from base to emitter, and the current of Q1 grows to {I(Q1)}."
+  step "Q1 now pulls harder at M. But when M goes down only a little, the difference to the base of Q2 grows, and Q2 carries just as much more. So M hardly moves, from {V(M)@0} to {V(M)}."
+  step "The extra current goes straight on through Q2 and flows in R5. R5 takes more, and OUT goes a long way down, from {V(OUT)@0} to {V(OUT)}. Only OUT moves far; M, the collector of Q1, stays quiet."
+  step "Here the wave passes its middle, where the voltages change fastest. C4 at OUT, which swings far, carries {I(C4)}, but that goes to VB, which stands still. C3, which leads to B, carries only {I(C3)} and does not get in the way of the input."
+  step "IN goes down to {V(IN)}. The current of Q1 falls to {I(Q1)}, and with it that of Q2 and R5. OUT goes up to {V(OUT)}, upside down to the input."
+  calc "The current Q1 and Q2 are given to carry: about 0.65 V are taken off the voltage of B, and the rest is divided by R4. The base takes a little current too, so the real one is slightly smaller."
+  calc "The resistance at the emitter of Q1 for what swings (1 ÷ gm). R4 does not count, because of C2."
+  calc "The resistance seen at B: R2, R3 and the base of Q1 (hFE × re) in parallel."
+  calc "How many times it amplifies from IN to OUT. What R1 and Rin leave of the swing becomes R5 ÷ re times as large."
+  calc "Without Q2 it would begin to fail at this frequency. C3 would have R5 ÷ re times the swing across it, and would look that much larger."

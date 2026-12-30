@@ -811,6 +811,31 @@ The bytes that these send stand in frames over the wave of their line. They are 
 | `measure falls MCU.IN is 1` | How many times the pin was read going Low |
 | `measure settle SW1 MCU.IN max 20m` | Time from letting go of SW1 until the pin reads steady |
 
+## What helps to understand it: `@learn`
+
+On a page that moves, these stand below the sliders: what to know first, what happens step by step, and sums to work out.
+
+```text
+@learn
+  need pull-up rc-time
+  step 26m "SW1 lets go, and C1 charges through R2. BTN is at {V(BTN)}, and {I(R2)} flow through R2."
+  step 26m R2=1k "With a smaller R2 more current flows, and BTN rises faster."
+  calc τ = R2 * C1 s "How long it takes to get to 63 %."
+  calc 5 * τ s "How long until it is almost all the way up."
+```
+
+| Line | Meaning |
+|---|---|
+| `need ohm led` | What to know first: names of entries in [learn/en.json](learn/en.json) |
+| `need "Title" "Text"` | Something that is not there, in your own words |
+| `step 26m "Text"` | What happens at that time. On the page the time is a button that takes the circuit and the waves there. In a circuit that does not change with time, leave the time out |
+| `step 26m R2=1k C1=off "Text"` | The button also sets what has a `slider`, and leaves out what has a `toggle` |
+| `calc τ = R2 * C1 s "Text"` | A sum: its name, the sum, the unit of the answer and what it is for. The name may be left out; with one, later sums can use it. The page shows the sum in letters, with the values put in, and the answer, and all of it goes with the sliders |
+
+`{V(BTN)}` in the text of a step becomes the voltage that the simulation has at that time. `{V(A,B)}` is the difference between two nets, `{I(R2)}` the size of a current, `{P(R2)}` the heat, `{V(BTN)@5m}` the value at another time and `{τ}` the answer of a `calc`. They are worked out as the page is made, so the text cannot disagree with the picture.
+
+A sum can hold `+ - * / ^` and brackets, `sqrt` `ln` `log10` `exp` `atan` (in degrees) `abs` `min` `max` `floor` `round`, `par(R1, R2)` for two in parallel, `pi`, and numbers with a unit such as `0.65V` or `10mA`. The name of a part stands for its value: of an LED its Vf, of a Zener diode its Vz, of a transistor its hFE, of a MOSFET its Vth, of a potentiometer the share it is turned to. There are also `M1.ohms` (a resistance), `V1.hz` (a frequency), `V1.duty`, `MCU.PWM` (the share of the time it is on), `MCU.PWM.period`, and `VDD` or `MCU` for a supply. With `I(R2)@26m`, what was worked out by hand can be held against what the circuit does.
+
 ## How it looks: `@style` and `@layout`
 
 ```text
@@ -844,7 +869,7 @@ For your own words, put translations after the circuit:
   note "ボタンは、接点が何度もはね返ります。"
 ```
 
-Translations of `zoom`, `note`, `measure` and `frame` go in the same order as the originals.
+Translations of `zoom`, `note`, `measure`, `frame`, `step`, `calc` and your own `need "Title" "Text"` go in the same order as the originals.
 
 One circuit can also say the fixed words its own way. The keys are in [lang/en.json](lang/en.json).
 

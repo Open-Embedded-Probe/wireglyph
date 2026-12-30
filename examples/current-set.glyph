@@ -18,6 +18,20 @@ LED1  VDD  C   2V 20mA  max 30mA
   note "Q1 のベースとエミッターの間には約 0.7 V の差がありますが、OP1 はその分も含めて B を自分で合わせます。帰りの線を S から取っているからです。"
   note "R2 を小さくすると、同じつまみの位置でも電流が増えます。LED の最大電流を超えないように、つまみを最後まで回した時の電流で R2 を決めます。"
 
+@learn
+  need opamp virtual-short divider bjt constant-current led ohm
+  step "R1 と VR1 が VDD の 5 V を分けて、SET に {V(SET)} を作ります。OP1 の + の入力は電流をほとんど取らないので、この電圧は分圧の計算どおりです。これが「目標の電圧」になります。"
+  step "OP1 は、− の入力の S が SET と同じになるように B を動かします。S が低ければ B を上げ、Q1 がもっと流して、R2 の電圧 S が上がります。落ち着いた時、S は {V(S)} です。"
+  step "S の電圧は R2 の両端の電圧なので、オームの法則で電流は {I(R2)} に決まります。電流は VDD から LED1、Q1、R2 を通って GND へ流れます。1 本道なので、LED1 の電流も {I(LED1)} です。わずかな差は、Q1 のベースから入る分です。"
+  step "B は {V(B)} で、S より {V(B,S)} 高くなっています。Q1 のベースとエミッターの間に要る電圧です。OP1 が S を見て自分で合わせるので、この値を計算に入れなくて済みます。"
+  step LED1=3.2V "LED1 を順電圧の高いものに替えると、C が {V(C)} に下がります。でも S は {V(S)} のままなので、電流も {I(LED1)} で変わりません。違いは Q1 が受け持ちます。"
+  step VR1=100% "つまみを最後まで回すと、SET は {V(SET)}、電流は {I(LED1)} になります。LED1 の定格の 30 mA より少ないので、どこまで回しても壊れません。"
+  step R2=100 "R2 を 100 Ω にすると、S は同じ {V(S)} でも、電流は {I(LED1)} に減ります。R2 は、つまみの範囲に対する電流の大きさを決めています。"
+  calc Vset = VDD * VR1 * VR1.ohms / (R1 + VR1.ohms) V "SET の電圧です。5 V を R1 と VR1 で分け、つまみの位置の割合をかけます。"
+  calc I = Vset / R2 A "LED1 の電流です。VDD も LED1 の Vf も式に入っていないので、それらが変わっても電流は変わりません。"
+  calc VDD * VR1.ohms / (R1 + VR1.ohms) / R2 A "つまみを最後まで回した時の電流です。LED1 の最大より小さくなるように、R1 と R2 を選びます。"
+  calc VDD - LED1 - Vset V "Q1 に残る電圧です。0.2 V より大きいことを確かめます。足りないと、Q1 を完全に開いても、決めた電流まで届きません。"
+
 @style
   lang ja
 
@@ -27,3 +41,14 @@ LED1  VDD  C   2V 20mA  max 30mA
   note "Another kind of LED, with another Vf, gets the same current. That is the great difference to setting it with a resistor alone."
   note "From the base of Q1 to its emitter there is about 0.7 V. OP1 makes up for that too and puts B where it has to be, because what it looks at is S."
   note "A smaller R2 gives more current at the same place of the knob. Choose it by the current with the knob turned all the way, so that it does not go over the maximum of the LED."
+  step "R1 and VR1 divide the 5 V of VDD and make {V(SET)} at SET. The + input of OP1 takes almost no current, so this voltage is just what the divider gives. It is the voltage to aim for."
+  step "OP1 moves B until S, on its − input, is the same as SET. If S is too low it raises B, Q1 carries more, and the voltage of R2, which is S, goes up. Once settled, S is at {V(S)}."
+  step "S is the voltage across R2, so by Ohm's law the current is {I(R2)}. It flows from VDD through LED1, Q1 and R2 to GND. There is only one way, so LED1 has {I(LED1)} as well. The little that is missing comes in at the base of Q1."
+  step "B is at {V(B)}, {V(B,S)} above S. That is what Q1 needs between base and emitter. OP1 watches S and finds this by itself, so it does not have to come into the sum."
+  step "With an LED1 of a higher forward voltage, C falls to {V(C)}. But S stays at {V(S)}, and so the current stays at {I(LED1)}. Q1 takes up the difference."
+  step "Turned all the way, the knob makes {V(SET)} at SET and a current of {I(LED1)}. That is below the 30 mA LED1 can stand, so it cannot be broken by turning too far."
+  step "With 100 Ω for R2, S is still at {V(S)}, but the current is only {I(LED1)}. R2 sets how much current the range of the knob covers."
+  calc "The voltage of SET: 5 V divided by R1 and VR1, times the position of the knob."
+  calc "The current of LED1. Neither VDD nor the Vf of LED1 is in the sum. That is why the current stays the same whatever they are."
+  calc "The current with the knob turned all the way. Choose R1 and R2 so that it is below the most LED1 can stand."
+  calc "The voltage left for Q1. Check that it is more than 0.2 V. With less, the current falls short even with Q1 fully on."

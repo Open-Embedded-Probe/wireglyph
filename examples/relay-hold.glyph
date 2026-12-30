@@ -23,6 +23,21 @@ LOAD1 M    GND  500mA 12V  "モーター"
   note "始動ボタンの SW1 を離しても、SW2 が代わりに電流を流すので、リレーは動いたままです。自分の接点で自分を保つので、自己保持と呼びます。"
   note "停止ボタンの SPDT1 を押すと、RUN に電源が来なくなります。コイルの電流が減って接点が開き、ボタンを戻しても、もう一度 SW1 を押すまで動きません。停電の後に勝手に動き出さないのも、この回路の良い所です。"
 
+@learn
+  need relay inductor freewheel current
+  need "接点の種類" "押した時や動いた時につながる接点を a 接点、普段つながっていて、動いた時に離れる接点を b 接点と呼びます。どちらか一方に切り替わるものは c 接点です。止めるボタンには b 接点を使います。線が切れた時も電流が止まり、安全な側になるからです。"
+  step 5m "SPDT1（停止ボタン）は押されていないので、RUN は VCC につながって {V(RUN)} です。でも SW1 も SW2 も開いているので、コイルの L1 に電流は流れません。SW3 も開いていて、LOAD1 のモーターは止まっています。"
+  step 11m "SW1（始動ボタン）を押すと、電流が VCC から SPDT1、SW1、L1 を通って GND へ流れます。コイルなので少しずつ増え、ここではまだ {I(L1)} です。接点が動く 50 mA には届いていません。"
+  step 20m "コイルの電流が 50 mA を超えたので、SW2 と SW3 が閉じました。コイルの電流は {I(L1)} です。SW3 を通ってモーターに {I(LOAD1)} が流れ、SW2 は SW1 と並ぶ、もう 1 つの通り道になりました。"
+  step 45m "SW1 を離しても、SW2 が閉じたままなので、コイルの電流 {I(L1)} は SW2 を通って流れ続けます。電流があるから SW2 が閉じ、SW2 が閉じているから電流がある、という輪ができています。"
+  step 60.5m "停止ボタンを押すと、RUN が VCC から離れます。コイルの電流はすぐには止まれず、D1 を通る輪で {I(L1)} が流れています。その分、COIL は 0 V より低い {V(COIL)} です。モーターには、まだ {I(LOAD1)} が流れています。"
+  step 62m "回る電流が {I(L1)} まで減りました。50 mA より十分に小さくなると、SW2 と SW3 が開きます。M は {V(M)} になり、モーターへの電流が止まります。"
+  step 85m "停止ボタンを戻すと RUN は {V(RUN)} に戻りますが、SW1 も SW2 も開いているので、コイルの電流は {I(L1)} のままです。もう一度 SW1 を押すまで動きません。"
+  calc I = VCC / L1.ohms A "落ち着いた後のコイルの電流です。接点が動く 50 mA を十分に超えることを確かめます。"
+  calc τ = L1 / L1.ohms s "コイルの時定数です。電流は、この時間で落ち着く値の 63 % まで増えます。"
+  calc -τ * ln(1 - 50mA / I) s "SW1 を押してから、接点が閉じるまでの時間です。これより短く押しただけでは、自己保持に入りません。"
+  calc I(LOAD1)@45m / I(L1)@45m "コイルの何倍の電流を、接点が動かしているかです。ボタンが受け持つのはコイルの電流だけなので、小さなボタンで足ります。"
+
 @style
   lang ja
 
@@ -36,3 +51,15 @@ LOAD1 M    GND  500mA 12V  "モーター"
   note "L1 is the coil of a relay, and SW2 and SW3 are its contacts. With 50 mA or more in the coil, both close together. SW3 runs the motor."
   note "When the start button SW1 is let go of, SW2 brings the current in its place, so the relay stays on. It is held by its own contact."
   note "The stop button SPDT1 takes the supply from RUN. The current in the coil goes down, the contacts open, and after the button is let go nothing runs until SW1 is pressed again. For the same reason nothing starts by itself after a power cut."
+  need "Kinds of contact" "A contact that joins when it is pressed or moved is called normally open. One that is joined at rest and parts when moved is normally closed. One that goes over from one to the other is a changeover contact. A stop button uses a normally closed one: if its wire breaks, the current stops too, and that is the safe side."
+  step "SPDT1, the stop button, is not pressed, so RUN is joined to VCC, at {V(RUN)}. But SW1 and SW2 are both open, and no current flows in the coil L1. SW3 is open as well, and the motor LOAD1 is at rest."
+  step "Press SW1, the start button, and current flows from VCC through SPDT1, SW1 and L1 to GND. In a coil it grows little by little; here it is {I(L1)}, short of the 50 mA at which the contacts move."
+  step "The current of the coil has passed 50 mA, so SW2 and SW3 have closed. It is now {I(L1)}. {I(LOAD1)} flow through SW3 to the motor, and SW2 has become a second way beside SW1."
+  step "SW1 is let go, but SW2 is still closed, so the {I(L1)} of the coil go on through SW2. SW2 is closed because the current flows, and the current flows because SW2 is closed: it holds itself."
+  step "The stop button is pressed, and RUN is cut off from VCC. The current of the coil cannot stop at once: {I(L1)} go round through D1, so COIL is below 0 V, at {V(COIL)}. The motor still gets {I(LOAD1)}."
+  step "The current that goes round is down to {I(L1)}. Once it is well below 50 mA, SW2 and SW3 open. M is at {V(M)}, and the current of the motor has stopped."
+  step "The stop button is let go and RUN is back at {V(RUN)}. But SW1 and SW2 are both open, so the current of the coil stays at {I(L1)}. Nothing moves until SW1 is pressed again."
+  calc "The current of the coil once it has settled. Check that it is well above the 50 mA at which the contacts move."
+  calc "The time constant of the coil. In this time the current grows to 63 % of where it settles."
+  calc "The time from pressing SW1 until the contacts close. Press it for less than that and the relay does not hold itself."
+  calc "How many times the current of the coil the contacts switch. The buttons only have to carry that of the coil, so small ones will do."

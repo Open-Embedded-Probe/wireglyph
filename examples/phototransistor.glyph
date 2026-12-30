@@ -16,6 +16,20 @@ pin MCU.ADC  SENSE  analog 12bit
   note "SENSE が 3.3 V に近づくと、それより明るくても変わりません。R1 を小さくすると明るい所まで、大きくすると暗い所まで見分けられます。両方は 1 つの抵抗ではできません。"
   note "光センサーの CdS は明るさで抵抗が変わる部品で、反応に 0.1 秒ほどかかります。フォトトランジスターはずっと速く、赤外線のリモコンや、回転を数えるセンサーにも使えます。"
 
+@learn
+  need voltage current ohm photo input-pin adc
+  step "PT1 に 300 lx の光が当たっています。PT1 は電源から {I(PT1)} を流し、その電流は R1 を通って GND へ抜けます。ADC の端子は電流をほとんど取らないので、PT1 と R1 の電流は同じです。"
+  step "電流が流れると、R1 の両端に、電流 × 抵抗の電圧ができます。R1 の下は GND（0 V）なので、上の SENSE は {V(SENSE)} です。残りの {V(VDD,SENSE)} は PT1 が受け持ちます。"
+  step PT1=100lx "100 lx まで暗くすると、電流は 3 分の 1 の {I(PT1)} に減ります。R1 は同じなので、SENSE も 3 分の 1 の {V(SENSE)} です。明るさと電圧が比例しています。"
+  step PT1=10000lx "10000 lx では、計算なら 3 mA 流れるはずです。でも、R1 の電圧は電源より高くはなれません。SENSE は {V(SENSE)} で頭打ちになり、電流も {I(PT1)} で止まります。これ以上明るくしても、読む値は変わりません。"
+  step PT1=10000lx R1=1k "同じ明るさで R1 を 1 kΩ にすると、電流が {I(PT1)} まで流れても、SENSE は {V(SENSE)} で収まります。まぶしい所まで見分けられるようになります。"
+  step PT1=10lx R1=100k "暗い所には大きな R1 が向いています。10 lx では {I(PT1)} しか流れませんが、R1 が 100 kΩ なら SENSE は {V(SENSE)} になり、マイコンで読み取れます。"
+  calc PT1.amps * R1 V "SENSE の電圧です。PT1 が今の明るさで流す電流に、R1 をかけます。電源の電圧を超える答えになった時は、頭打ちになっています。"
+  calc N = floor(V(SENSE) / VDD * 2^12) "12 bit の AD 変換で、マイコンが読む数です。"
+  calc N / 2^12 * VDD / R1 / 30uA * 100lx lx "プログラムで明るさに戻す計算です。数を電圧に、電圧を電流に直し、30 µA で 100 lx という PT1 の値に比例させます。"
+  calc VDD / R1 / 30uA * 100lx lx "頭打ちになる明るさの目安です。R1 の両端が電源の電圧と同じになる電流から求めます。"
+  calc VDD / (30uA * 1000 / 100) Ω "逆に、1000 lx まで読みたい時の R1 の上限です。そのとき流れる電流で、電源の電圧を割ります。実際には、少し小さめを選びます。"
+
 @style
   lang ja
 
@@ -25,3 +39,14 @@ pin MCU.ADC  SENSE  analog 12bit
   note "For a rough idea, a dim corridor has 50 lx, a lit room 300 to 500 lx, and it is about 10000 lx outside under clouds."
   note "Once SENSE is close to 3.3 V, more light changes nothing. A smaller R1 reads brighter places and a larger one darker places. One resistor cannot do both."
   note "The CdS light sensor is a part whose resistance goes by the light, and takes about 0.1 s to respond. A phototransistor is much faster, fast enough for infrared remote controls and for sensors that count turns."
+  step "A light of 300 lx falls on PT1. PT1 lets {I(PT1)} through from the supply, and that goes on through R1 to GND. The pin ADC takes next to nothing, so PT1 and R1 carry the same current."
+  step "With this current in it, R1 has the voltage of current × resistance across it. Its lower end is on GND, at 0 V, so SENSE at its upper end is at {V(SENSE)}. The other {V(VDD,SENSE)} are across PT1."
+  step "At 100 lx there is a third of the light and a third of the current, {I(PT1)}. As R1 is the same, SENSE is at a third too, {V(SENSE)}. The voltage is in proportion to the light."
+  step "At 10000 lx there ought to be 3 mA. But the voltage across R1 cannot be more than the supply. SENSE gets no further than {V(SENSE)} and the current no further than {I(PT1)}. More light than this changes nothing in what is read."
+  step "With 1 kΩ for R1 in the same light, {I(PT1)} can flow and SENSE is still only at {V(SENSE)}. Now even glaring places can be told apart."
+  step "A large R1 suits the dark. At 10 lx only {I(PT1)} flow, but with 100 kΩ that puts SENSE at {V(SENSE)}, which an MCU can read well."
+  calc "The voltage at SENSE: the current PT1 has in this light, times R1. Where it comes out higher than the supply, SENSE has reached its limit."
+  calc "The number the MCU reads with a 12-bit converter."
+  calc "What the program does to get the light back: from the number to the voltage, from that to the current, and then in proportion to the 30 µA that PT1 has at 100 lx."
+  calc "About how bright it may be before SENSE reaches its limit, from the current that puts the whole supply across R1."
+  calc "The other way round: the largest R1 that still reads 1000 lx, which is the supply divided by the current at that light. In practice, take one a little smaller."

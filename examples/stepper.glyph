@@ -42,6 +42,21 @@ pin DR1.VBB     VM    power
   note "電流を減らす段では、切った後の初めの 9 µs だけ、逆向きに電圧をかけて速く減らします。増やす段では、両端を GND につないで、ゆっくり減らします。"
   note "電源を入れたままモーターを外すと、巻線の電圧で A4988 が壊れることがあります。VBB の近くには、100 µF ほどのコンデンサーも要ります。図では省いています。"
 
+@learn
+  need stepper inductor h-bridge shunt pwm divider
+  step 0.05m "電源を入れると、DR1 は 1 つ目の位置から始めます。2 つの巻線のどちらにも、上限の 70 % を流す位置です。A1 が VM に、B1 が GND の側につながって L1 に約 24 V がかかり、電流が増えていきます。ここで {I(L1)} です。"
+  step 0.1m "R1 の電圧で測った電流が 0.7 A に届くと、DR1 は VM を切り離し、A1 も B1 も GND の側につなぎます。巻線の電流は止まらず、DR1 の中で輪を回りながら、ゆっくり減ります。今は {I(L1)} です。"
+  step 0.25m "切ってから 30 µs たつと、また VM につなぎます。A1 は {V(A1)} です。0.7 A になればまた切る、を繰り返して、電流をほぼ一定に保ちます。S1 は {V(S1)} で、R1 に電流が流れている間だけ、測れる電圧が出ます。"
+  step 0.55m "STEP が High になると、次の位置へ進みます。L1 の目標は 0 A なので、DR1 は B1 を VM の側につないで逆向きの電圧をかけ、L1 の電流を急いで減らします。もう {I(L1)} です。L2 の目標は 100 % で、{I(L2)} まで増えました。"
+  step 1.05m "2 回目の STEP の後です。B1 が {V(B1)}、A1 が {V(A1)} で、L1 には B1 から A1 へ、はじめと逆向きの電流が増えています。今 {I(L1)} です。2 つの電流の組み合わせが変わるたびに、磁石の軸が 0.9° ずつ付いていきます。"
+  step 1.7m "3 回目の STEP の後です。L1 には逆向きに {I(L1)} が、L2 には {I(L2)} が流れています。電流の向きと大きさは、こうして 8 段で元へ戻ります。"
+  step 1.7m VR1=8% "VR1 を回して REF を {V(REF)} に下げると、上限も半分になり、L1 の電流は {I(L1)} です。力は弱くなりますが、モーターも DR1 も熱くなりにくくなります。"
+  calc Vref = VCC * VR1 V "REF の電圧です。VR1 が 5 V を分けて作ります。"
+  calc I = Vref / (8 * R1) A "巻線の電流の上限です。DR1 は、R1 の電圧の 8 倍を REF と比べます。モーターの定格以下になるように VR1 を決めます。"
+  calc L1 * I / VM s "0 からこの電流まで増えるのにかかる時間です。VM が高いほど短くなり、速く回せます。STEP の間隔の 500 µs より十分に短くなっています。"
+  calc MCU.D3.hz * 60 * 0.9° / 360° rpm "1 分に回る数です。1 秒あたりの STEP の回数から求めます。1 歩が 1.8° のモーターを半分の段で動かすので、STEP 1 回で 0.9° 回ります。"
+  calc I ^ 2 * L1.ohms W "巻線 1 つが熱にする電力です。止まっている間も電流が流れるので、熱が出続けます。"
+
 @style
   lang ja
 
@@ -59,3 +74,15 @@ pin DR1.VBB     VM    power
   note "The most is the voltage at REF ÷ (8 × R1): with 0.8 V and 0.1 Ω, 1 A. VR1 sets it to suit the motor. On boards that are sold R1 may be 0.05 Ω or 0.068 Ω: look before working it out."
   note "In a step to less current, the voltage is turned around for the first 9 µs of being off, so that the current falls fast. In one to more, both ends go to ground and it falls slowly."
   note "Unplugging the motor while it is powered can destroy the A4988, by the voltage of its windings. It also needs a capacitor of some 100 µF close to VBB, which is left out here."
+  step "As it is powered up, DR1 begins at its first position, where each of the two windings gets 70 % of the limit. A1 is joined to VM and B1 to the side of GND, so about 24 V stand across L1. Its current grows and is {I(L1)} here."
+  step "The current is measured by the voltage of R1. At 0.7 A DR1 cuts off VM and joins both A1 and B1 to the side of GND. The current of the winding does not stop. It goes round inside DR1 and slowly shrinks; now it is {I(L1)}."
+  step "30 µs after it was cut off, VM is joined again, and A1 is at {V(A1)}. At 0.7 A it is cut off once more. Repeating this keeps the current almost the same. S1 is at {V(S1)}: there is only something to measure while current flows in R1."
+  step "STEP goes High, and it moves to the next position. The goal of L1 is now 0 A, so DR1 joins B1 to VM instead: with the voltage turned round, the current of L1 falls fast. It is down to {I(L1)}. L2 is to have 100 % and has grown to {I(L2)}."
+  step "After the second STEP, B1 is at {V(B1)} and A1 at {V(A1)}. A current now grows in L1 from B1 to A1, the other way than at first: {I(L1)} so far. Each time the pair of currents changes, the magnet on the shaft follows by 0.9°."
+  step "After the third STEP, L1 has {I(L1)} the other way and L2 has {I(L2)}. In this manner the currents and their directions come back to the start after eight steps."
+  step "Turn VR1 to bring REF down to {V(REF)}, and the limit is halved as well: L1 has {I(L1)}. The motor is weaker, but it and DR1 stay cooler."
+  calc "The voltage of REF, which VR1 divides from 5 V."
+  calc "The limit for the current of a winding. DR1 compares eight times the voltage of R1 with REF. Set VR1 so that it is no more than the motor is made for."
+  calc "The time to grow from 0 to this current. The higher VM, the shorter it is, and the faster the motor can turn. It is well below the 500 µs from one STEP to the next."
+  calc "How many times it turns in a minute, from the number of STEPs in a second. A motor with 1.8° for a full step is moved in half steps, so each STEP makes 0.9°."
+  calc "The heat in one winding. The current flows even while the motor stands still, so the heat never stops."

@@ -29,6 +29,20 @@ pin U1.GPA0  LED  output
   note "電源を入れた時、端子はどれも入力です。初めに 0x00 番の IODIRA へ 0xFE を書いて、GPA0 だけを出力にします。続けて 0x12 番の GPIOA へ 0x01 を書くと、返事のクロックが下がった所で LED が光ります。"
   note "100 kHz では、端子を 1 回変えるのに約 0.3 ms かかります。ボタンや LED には十分ですが、速い信号や PWM には向きません。"
 
+@learn
+  need i2c binary open-drain output-pin led ohm
+  need "レジスター" "IC の中にある、番号の付いた 1 バイトずつの入れ物です。何番に何を入れるかで、IC の動きが決まります。端子を増やす IC では、1 桁が 1 本の端子にあたります。MCU の中の周辺機能も、同じように、決まった場所に値を書いて動かしています。"
+  step 10u "まだ何も送っていません。U1 の端子は、電源を入れた時はどれも入力です。GPA0 は電流を出さないので、R3 と LED1 に電流は流れず、LED1 は消えています。SDA と SCL は {V(SDA)} です。"
+  step 112.8u "MCU が U1 を番地 0x20 で呼び、9 回目のクロックで U1 が SDA を {V(SDA)} に引いて返事をしています。次のバイトは、中の入れ物の番号 0x00、つまり端子の向きを決める IODIRA です。"
+  step 282.8u "向きの 0xFE（1111 1110）の、最後の桁です。SDA は {V(SDA)} で 0 です。1 は入力、0 は出力なので、一番下の桁にあたる GPA0 だけが出力になります。中の出力の値は初め 0 なので、出力になっても LED1 は消えたままです。"
+  step 612.8u "2 回目は、0x12 番（GPIOA）に 0x01 を書きます。その最後の桁で、SDA は {V(SDA)} の 1 です。全部の桁がそろうまで、U1 は端子を変えません。LED は {V(LED)} のままです。"
+  step 660u "返事のクロックが終わり、U1 が GPA0 を電源につなぎました。LED は {V(LED)} で、LED1 と R3 を通って GND へ {I(LED1)} が流れます。この電流は、MCU からではなく U1 の電源から来ています。"
+  step 660u R3=100 "R3 を 100 Ω にすると、{I(LED1)} に増えます。GPA0 の中の約 50 Ω にも電圧がかかるので、LED は {V(LED)} まで下がります。1 本の限りは 25 mA ですが、全部の端子を合わせた限りもあるので、何本も使う時は少なめにします。"
+  calc I = (VDD - 1.9V) / (R3 + 50Ω) A "LED1 の電流です。2.7 mA ほどの時の LED1 の電圧（約 1.9 V）を引き、R3 と、GPA0 の中の約 50 Ω で割ります。"
+  calc 3 * 9 / 100kHz s "端子を 1 回変えるのにかかる時間です。番地、入れ物の番号、値の 3 バイトで、クロックは 27 回です。"
+  calc 8 * 16 "番地を変えて 8 個つないだ時に、2 本の線で増やせる端子の数です。"
+  calc 255 - 1 "GPA0 だけを出力にする値です。全部入力の 255（0xFF）から、一番下の桁の重み 1 を引きます。16 進数では 0xFE です。"
+
 @style
   lang ja
 
@@ -40,3 +54,14 @@ pin U1.GPA0  LED  output
   note "The MCU sends the address, the number of a place inside (a register), and what to put there. After each byte the IC answers by pulling SDA Low. Where no answer comes, the address or the wiring is wrong."
   note "At first all of its pins are inputs. 0xFE written to IODIRA, at 0x00, makes GPA0 an output. Then 0x01 is written to GPIOA, at 0x12, and as the clock of the last answer goes down, the LED lights up."
   note "At 100 kHz it takes some 0.3 ms to change a pin once. That will do for buttons and LEDs, but not for fast signals or for PWM."
+  need "Registers" "Boxes of one byte inside an IC, each with a number. What is put into which of them decides what the IC does. In one that adds pins, each bit stands for one pin. The peripherals inside an MCU are run in the same way, by writing values to fixed places."
+  step "Nothing has been sent. When it is switched on, all pins of U1 are inputs. GPA0 gives no current, so none flows in R3 and LED1, and the LED is dark. SDA and SCL are at {V(SDA)}."
+  step "The MCU has called U1 at address 0x20, and at the ninth clock U1 pulls SDA to {V(SDA)} to answer. The next byte is the number of a register, 0x00: IODIRA, which sets the direction of the pins."
+  step "The last bit of that direction, 0xFE (1111 1110). SDA is at {V(SDA)}, a 0. A 1 stands for an input and a 0 for an output, so only GPA0, the lowest bit, becomes an output. The value it puts out is 0 at first, and LED1 stays dark."
+  step "The second time 0x01 goes to register 0x12, GPIOA. This is its last bit, a 1, with SDA at {V(SDA)}. U1 changes nothing until all bits are there, and LED is still at {V(LED)}."
+  step "The clock for the answer is over, and U1 has joined GPA0 to its supply. LED is at {V(LED)}, and {I(LED1)} flow through LED1 and R3 to GND. That current comes from the supply of U1, not from the MCU."
+  step "With 100 Ω for R3 it is {I(LED1)}. Some voltage stands across the 50 Ω or so inside GPA0 as well, so LED drops to {V(LED)}. One pin can bear 25 mA, but there is a limit for all of them together too, so stay well below that when many are used."
+  calc "The current in LED1: the supply less the voltage of LED1 at some 2.7 mA, about 1.9 V, over R3 and the 50 Ω or so inside GPA0."
+  calc "How long it takes to change a pin once: three bytes, the address, the register and the value, or 27 clocks."
+  calc "How many pins two lines can add, with eight of these at different addresses."
+  calc "The value that makes only GPA0 an output: 255 (0xFF), for all inputs, less 1, the weight of the lowest bit. In hexadecimal it is 0xFE."

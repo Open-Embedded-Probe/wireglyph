@@ -37,9 +37,23 @@ pin MCU.ROW3  ROW3  output 25
   measure current LED1 max 20m
   note "行を 1 つずつ Low にし、その間に、光らせたい列だけを High にします。1 行目では 1 列目と 3 列目、2 行目では 2 列目だけ、3 行目では 1 列目と 3 列目です。続けて見ると × の形になります。"
   note "1 周は 6 ms で、1 秒に約 170 回です。目には、ずっと光って見えます。1 秒に 60 回ほどより遅くすると、ちらつきます。"
-  note "選んでいない行は High です。列が High でも LED の両端が同じ電圧になり、列が Low なら逆向きの電圧がかかるだけなので、どちらでも光りません。"
+  note "選んでいない行は High です。列が High でも Low でも、LED を光らせる向きの電圧がかからないので、光りません。"
   note "抵抗は、列に 1 本ずつ入れます。行に 1 本だけにすると、同じ行で光らせる数によって、明るさが変わってしまいます。"
   note "LED が光るのは 3 回に 1 回なので、平均の電流は 3 分の 1 です。行が増えるほど暗くなります。また、行の端子には、その行で光る LED すべての電流が流れ込みます。端子の最大定格を超えるなら、行をトランジスタや、ULN2803 のような IC で引きます。"
+
+@learn
+  need high-low output-pin led ohm matrix multiplex
+  step 1m "1 行目の番です。ROW1 だけが Low、COL1 と COL3 が High です。電流は P1 から R1、LED1 を通って ROW1 へ、P3 から R3、LED3 を通って ROW1 へ流れ、この 2 つが光ります。1 つの電流は {I(LED1)} です。"
+  step 1m "同じ時の LED2 を見ます。COL2 は Low で {V(COL2)}、ROW1 は {V(ROW1)} です。列の方が高くないので、電流は流れません。LED は、列が High で、行が Low の時だけ光ります。"
+  step 1m "LED4 は、LED1 と同じ列につながっています。でも ROW2 が High の {V(ROW2)} で、COL1 の {V(COL1)} より高いので、LED4 には逆向きの電圧がかかります。だから、選んでいない行は光りません。"
+  step 1m "LED1 と LED3 の電流は、どちらも ROW1 の端子に集まり、合わせて {I(MCU.ROW1)} が吸い込まれます。端子の中の抵抗に流れるので、ROW1 は 0 V ちょうどではなく {V(ROW1)} です。"
+  step 3m "2 ms たつと 2 行目の番です。ROW1 は High に戻り、ROW2 が Low になります。列は COL2 だけが High なので、LED5 だけが {I(LED5)} で光ります。"
+  step 5m "次は 3 行目で、LED7 と LED9 が光ります。この 3 つを 6 ms ごとに繰り返すと、目には × の形がずっと光って見えます。"
+  calc I = (MCU - LED1) / (R1 + 25Ω + 2 * 25Ω) A "LED 1 つの電流です。列の端子の中の 25 Ω と、行の端子の中の 25 Ω を通ります。行の端子には 2 つ分が流れるので、その 25 Ω は 2 倍に数えます。"
+  calc I(LED1)@1m A "図の計算では、この値です。電流が小さい時の Vf は 2 V より少し低いので、手計算より少し多く流れます。"
+  calc I * 3 A "3 つの列がすべて光る時に、行の端子が吸い込む電流の目安です。端子の最大定格を超えないかを確かめます。"
+  calc I / 3 A "3 回に 1 回しか光らないので、平均の電流は 3 分の 1 です。目に見える明るさは、この平均で決まります。"
+  calc 1 / 6ms Hz "1 秒に全体を繰り返す回数です。60 回より多ければ、ちらつきは見えません。"
 
 @style
   lang ja
@@ -50,6 +64,17 @@ pin MCU.ROW3  ROW3  output 25
   zoom "row 2 is lit"
   note "The rows are made Low one after another, and meanwhile the columns to be lit are made High: 1 and 3 for row 1, only 2 for row 2, and 1 and 3 for row 3. Seen together that makes an ×."
   note "One round takes 6 ms, so there are some 170 a second, and the eye sees them lit all the time. Below some 60 a second they flicker."
-  note "The rows not chosen are High. With its column High, an LED has the same voltage at both ends; with its column Low, the voltage is the wrong way round. It is dark in both cases."
+  note "The rows not chosen are High. Whether its column is High or Low, an LED there never has a voltage the right way round, so it stays dark."
   note "There is a resistor for each column. With one for each row instead, the brightness would go by how many LEDs of the row are lit."
   note "Each LED is lit one turn in three, so its average current is a third. The more rows, the darker. And the pin of a row takes in the current of all LEDs lit in it. Where that is more than the pin may take, a transistor or an IC such as the ULN2803 pulls the row."
+  step "It is the turn of row 1. ROW1 alone is Low, and COL1 and COL3 are High. A current flows from P1 through R1 and LED1 to ROW1, and another from P3 through R3 and LED3 to ROW1. These two are lit, with {I(LED1)} each."
+  step "Look at LED2 at the same time. COL2 is Low, at {V(COL2)}, and ROW1 is at {V(ROW1)}. The column is not the higher one, so no current flows. An LED is lit only when its column is High and its row is Low."
+  step "LED4 is on the same column as LED1. But ROW2 is High, at {V(ROW2)}, which is above the {V(COL1)} of COL1, so the voltage across LED4 is the wrong way round. That is why the rows not chosen stay dark."
+  step "The currents of LED1 and LED3 meet at the pin of ROW1, which takes in {I(MCU.ROW1)}. They flow through the resistance inside the pin, so ROW1 is not quite at 0 V but at {V(ROW1)}."
+  step "After 2 ms it is the turn of row 2. ROW1 goes back to High and ROW2 goes Low. Of the columns only COL2 is High, so only LED5 is lit, with {I(LED5)}."
+  step "Row 3 is next, with LED7 and LED9. The three turns repeat every 6 ms, and the eye sees an × that is lit all the time."
+  calc "The current of one LED. It passes the 25 Ω inside the pin of the column and the 25 Ω inside the pin of the row. The pin of the row carries the current of two LEDs, so its 25 Ω count twice."
+  calc "This is what the circuit here comes to. At a small current the Vf is a little under 2 V, so slightly more flows than worked out by hand."
+  calc "About what the pin of a row takes in when all three columns are lit. Check that it is within the maximum rating of the pin."
+  calc "Lit only one turn in three, an LED has a third of the current on average. This average is what the eye sees as brightness."
+  calc "How often a second the whole picture is repeated. Above 60 no flicker is seen."

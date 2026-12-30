@@ -31,6 +31,19 @@ pin U1.GPB0  BTN  input
   note "ボタンを離している時の返事は 0000 0001、押している時は 0000 0000 です。MCU は返事を 1 バイト受け取ったら、SDA を High のままにして、もう要らないと伝えます。"
   note "MCU から読みに行くまで、ボタンの変化は分かりません。実物には、変わった時に知らせる INTA と INTB の端子もあります。"
 
+@learn
+  need input-pin pull-up i2c binary open-drain bounce
+  step 200u "MCU が U1 に、0x0D 番（GPPUB）へ 0x01 を書くと伝えている途中です。BTN につながるのは、離したままの SW1 と U1 の入力だけで、電圧を決めるものがありません。図では {V(BTN)} ですが、実物ではノイズ次第で High にも Low にもなります。"
+  step 310u "書き終わると、U1 の中で約 100 kΩ の抵抗が、GPB0 と電源の間につながりました。線の C1 がこの抵抗を通して充電され、BTN は {V(BTN)} の High に決まります。ボタンを離した状態が、これで正しく読めます。"
+  step 688.3u "MCU は、読みたい番号 0x13（GPIOB）を書いた後、ストップを出さずに始め直し、読む向きで 0x20 を呼びました。U1 が SDA を {V(SDA)} に引いて返事をしています。次のクロックからは、SDA を動かすのは U1 です。"
+  step 768.3u "返事の 8 桁目、つまり GPB0 の桁です。BTN が {V(BTN)} なので 1 で、U1 は SDA を離し、SDA は {V(SDA)} です。上の 7 桁は、何もつないでいない端子で、図では 0 と読まれています。"
+  step 900u "SW1 が押されました。BTN が GND につながり、{V(BTN)} の Low です。SDA は {V(SDA)} で、通信は起きていません。U1 は自分からは知らせないので、MCU はまだ、押されたことを知りません。"
+  step 1.3683m "MCU がもう一度読みに来て、同じ GPB0 の桁で、U1 が SDA を {V(SDA)} に引きました。0 なので「押されている」と分かります。押している時が 0 になるのは、スイッチが GND 側にあるからです。"
+  calc 100kΩ * C1 s "プルアップを入れてから BTN が上がる速さの時定数です。長い線で C1 が増えると遅くなるので、その時は外に 10 kΩ ほどを足します。"
+  calc VDD / 100kΩ A "押している間に流れる電流です。プルアップが大きいので、わずかで済みます。"
+  calc (2 * 9 + 2 * 9) / 100kHz s "1 回読むのにかかる、おおよその時間です。番地と番号を書く 2 バイトと、番地と値を読む 2 バイトです。"
+  calc floor(10ms / 0.36ms) "ボタンの接点がはね返る 10 ms ほどの間に、続けて読むとしたら何回読めるかです。1 回だけの読みで決めず、10 ms ほど空けて 2 回同じ値かを確かめます。"
+
 @style
   lang ja
 
@@ -44,3 +57,13 @@ pin U1.GPB0  BTN  input
   note "To read, the MCU first writes which register it wants: GPIOB, at 0x13. Without a stop it starts again, and sends the address with the bit for reading. The IC then gives eight bits, the highest first, one at each clock."
   note "The answer is 0000 0001 with the button up, and 0000 0000 with it pressed. After the one byte the MCU leaves SDA High, which says that it wants no more."
   note "The MCU learns of a button only as it asks. The real IC has two more pins, INTA and INTB, that tell when something has changed."
+  step "The MCU is telling U1 to write 0x01 to register 0x0D, GPPUB. Only SW1, which is open, and an input of U1 are on BTN, and nothing sets its voltage. It is at {V(BTN)} here, but on a real board the noise would decide whether it is High or Low."
+  step "Now that this is written, a resistor of about 100 kΩ inside U1 joins GPB0 to the supply. It has charged C1, the capacitance of the wiring, and BTN is settled at {V(BTN)}, High. A button that is not pressed can now be read properly."
+  step "The MCU wrote 0x13 (GPIOB), the number it wants to read, started again without a stop, and called 0x20 to read. U1 pulls SDA to {V(SDA)} to answer. From the next clock on it is U1 that moves SDA."
+  step "The eighth bit of the answer, the one for GPB0. BTN is at {V(BTN)}, a 1, so U1 lets go of SDA, which is at {V(SDA)}. The seven bits before it are pins with nothing connected, which read as 0 here."
+  step "SW1 is pressed. It joins BTN to GND, and BTN is Low, at {V(BTN)}. SDA is at {V(SDA)}, and nothing is being sent. U1 does not speak up by itself, so the MCU does not know yet that the button is pressed."
+  step "The MCU has come to read again, and at the same bit, GPB0, U1 pulls SDA to {V(SDA)}. A 0 means that the button is pressed. It is a 0 because the switch is on the side of GND."
+  calc "The time constant with which BTN goes up once the pull-up is on. On a long line C1 is larger and it is slower; add some 10 kΩ outside then."
+  calc "The current while the button is pressed. The pull-up is large, so it is very little."
+  calc "Roughly how long one reading takes: two bytes to write the address and the number, and two for the address and the value."
+  calc "How many readings would fit into the 10 ms or so for which the contacts of a button bounce. Do not go by a single one, but read twice, some 10 ms apart, and see that both agree."

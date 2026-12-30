@@ -28,6 +28,18 @@ pin MCU.BOOT  BOOT  input
   note "SW1 を押すと NRST が Low になり、マイコンは止まります。離すと R1 が C2 を充電し、NRST が High になった所から、プログラムが最初から動きます。"
   note "X1 はマイコンの中の回路と一緒に振動して、クロックを作ります。C3 と C4 は、水晶振動子に書かれた負荷容量に合わせます。負荷容量は C3 と C4 が同じ値ならその半分と、配線の数 pF を足したものです。中に発振器を持つマイコンなら、X1 と C3、C4 は無くても動きます。"
 
+@learn
+  need bypass reset pull-up rc-time crystal input-pin
+  step 1m "電源が入って落ち着いた状態です。NRST は R1 で VDD につながり、入力は電流をほとんど取らないので {V(NRST)} です。リセットの端子は Low の時に止める働きなので、High の今はプログラムが動いています。"
+  step 1m "BOOT は R2 で GND につながって {V(BOOT)} です。起動する時に、マイコンはこの端子を見て、どこからプログラムを読むかを決めます。つながないと、ノイズで起動の仕方が変わることがあります。C1 は、マイコンが急に使う電流を VDD のすぐそばで補います。"
+  step 3m "SW1 を押すと、C2 の電気が接点を通って一気に抜け、NRST は {V(NRST)} になります。マイコンはリセットされて止まります。押している間は、VDD から R1 と SW1 を通って GND へ {I(R1)} が流れます。"
+  step 4.3m "SW1 を離しても、NRST はすぐには戻りません。空の C2 を、R1 を通った電流が少しずつ充電するからです。0.3 ms 後の今は {V(NRST)} で、まだ Low なので、マイコンは止まったままです。"
+  step 5.4m "C2 がたまって NRST が {V(NRST)} まで上がると、High と読まれ、リセットが終わります。プログラムは最初の行から動き始めます。接点が細かくはね返っても、その間 NRST は Low のままなので、リセットは 1 回で済みます。"
+  calc τ = R1 * C2 s "NRST が上がる速さを決める時定数です。"
+  calc τ * ln(1 / (1 - 0.7)) s "SW1 を離してから、電源の 70 %（High と読まれる高さ）に届くまでの時間です。電源を入れた時も、同じくらいリセットが続きます。"
+  calc VDD / R1 A "SW1 を押している間に流れる電流です。"
+  calc C3 / 2 + 5pF F "水晶から見た負荷容量です。C3 と C4 は直列に見えるので半分になり、配線の分（ここでは 5 pF とします）を足します。水晶のデータシートの値と、これが合うように C3 と C4 を選びます。"
+
 @style
   lang ja
 
@@ -38,3 +50,12 @@ pin MCU.BOOT  BOOT  input
   note "An MCU begins to run once four things are there: its supply, its reset, its clock, and the level of the pin that says how it starts. The names of the pins differ from one MCU to another."
   note "While SW1 is pressed, NRST is Low and the MCU stands still. When it is let go of, R1 charges C2, and from where NRST reads High the program runs from its beginning."
   note "X1 swings together with a circuit inside the MCU, which makes the clock. C3 and C4 are chosen by the load capacitance given for the crystal: with C3 and C4 the same, it is half of one of them plus a few pF of the lines. An MCU with an oscillator of its own runs without X1, C3 and C4."
+  step "The supply is on and all is settled. R1 joins NRST to VDD, and as the input takes hardly any current it is at {V(NRST)}. A reset pin stops the MCU while it is Low; it is High now, so the program is running."
+  step "R2 joins BOOT to GND: {V(BOOT)}. As it starts, the MCU looks at this pin to know where to read its program from. Left open, noise could change the way it starts. C1, right beside VDD, supplies the sudden bursts of current that the MCU takes."
+  step "SW1 is pressed, C2 empties through the contact at once, and NRST goes to {V(NRST)}. The MCU is reset and stands still. While it is pressed, {I(R1)} flows from VDD through R1 and SW1 to GND."
+  step "SW1 is let go, but NRST does not come back at once: C2 is empty, and the current through R1 charges it little by little. Now, 0.3 ms later, it is at {V(NRST)}. That is still Low, and the MCU stands still."
+  step "C2 has filled and NRST has come up to {V(NRST)}. It reads as High and the reset is over: the program starts from its first line. Even if the contact bounces, NRST stays Low meanwhile, so there is a single reset."
+  calc "The time constant, which sets how fast NRST rises."
+  calc "How long after SW1 is let go NRST gets to 70 % of the supply, where it reads as High. When the supply comes on, the reset lasts about as long."
+  calc "The current while SW1 is pressed."
+  calc "The load capacitance the crystal sees. To it C3 and C4 are in series, which gives half, and the lines add some (5 pF are taken here). Choose C3 and C4 so that this matches the datasheet of the crystal."

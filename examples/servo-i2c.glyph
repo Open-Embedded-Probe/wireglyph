@@ -31,6 +31,20 @@ pin SERVO2.PWM PWM1  input
   note "1 周期の 4096 段のうち、何段目で High にし、何段目で Low にするかを書きます。1 段は約 4.9 µs です。LED0 は 0x133（307 段）で約 1.5 ms、LED1 は 0x19A（410 段）で約 2 ms です。"
   note "図は信号だけです。サーボの電源は、電流が大きいので、MCU とは別に取り、GND をつなぎます。"
 
+@learn
+  need servo pwm i2c pull-up open-drain binary clock
+  step 0.05m "まだ誰も線を動かしていません。SDA と SCL は、R1 と R2 が VDD へ引いているので、どちらも {V(SDA)}、つまり High です。PCA9685（U1）は電源を入れた直後は眠っていて、PWM0 も PWM1 も {V(PWM0)} です。"
+  step 0.95m "MCU が I2C で U1（アドレス 0x40）に数を送っています。線を Low に引くと、VDD から R1 を通って {I(R1)} が流れ、SDA は {V(SDA)} まで下がります。ここより前に、0xFE 番へ周期、0x00 番へ「起きる」の設定を書き終えています。"
+  step 10m "設定が終わると、I2C の線はどちらも {V(SDA)} に戻り、MCU の仕事はもうありません。U1 は、中の 25 MHz の発振器を使って、自分で 0 から 4095 まで数え、約 20 ms ごとに初めへ戻ります。"
+  step 20.5m "数が 0 に戻ると、書いておいた「0 段目で High」に従って、PWM0 と PWM1 が一緒に High になります。どちらも {V(PWM0)} です。SERVO1 と SERVO2 は、ここから幅を測り始めます。"
+  step 21.8m "PWM0 は 307 段目で Low になり、{V(PWM0)} です。約 1.5 ms なので、SERVO1 は真ん中を向きます。PWM1 はまだ {V(PWM1)} で、410 段目、約 2 ms まで High を続けます。SERVO2 は 90° の方へ回ります。"
+  step 30m "残りの時間は、どちらも {V(PWM1)} のまま待ちます。次に数が 0 に戻ると、同じパルスがまた出ます。角度を変えたい時だけ、MCU が新しい数を送ります。"
+  calc 25MHz / 2 ^ 12 / (121 + 1) Hz "パルスを繰り返す周波数です。1 周期は 2^12 = 4096 段です。25 MHz を、これと、0xFE 番に書いた 0x79（121）に 1 を足した数とで割ります。サーボに合う約 50 Hz です。"
+  calc step1 = (121 + 1) / 25MHz s "1 段の長さです。幅はこの倍数でしか決められません。"
+  calc 1.5ms / step1 "1.5 ms にするには何段目で Low にするかです。四捨五入して 307、16 進数で 0x133 です。下の 8 ビット（0x33）と上の桁（0x01）に分けて書きます。"
+  calc step1 / 0.5ms * 90° ° "1 段で動く角度です。0.5 ms で 90° 回るサーボなら、1° より細かく決められます。"
+  calc VDD / (R1 + 50Ω) A "SDA を Low に引いた時に流れる電流です。50 Ω は端子の中の抵抗です。I2C の部品が吸い込める 3 mA より小さいことを確かめます。"
+
 @style
   lang ja
 
@@ -42,3 +56,14 @@ pin SERVO2.PWM PWM1  input
   note "How often they come is 25 MHz divided by 4096 and by the number in register 0xFE plus 1. 0x79 is 121, so that is 25 MHz ÷ 4096 ÷ 122, or about 50 Hz. This number can be written only while the IC sleeps, so it goes first. Then 0x20 to register 0x00 wakes it up."
   note "Each round has 4096 steps of about 4.9 µs. What is written is at which step an output goes High and at which it goes Low. LED0 has 0x133, or 307 steps, for about 1.5 ms, and LED1 has 0x19A, or 410 steps, for about 2 ms."
   note "Only the signals are drawn. Servos take large currents, so give them a supply apart from that of the MCU, and join the GNDs."
+  step "Nobody is working the lines yet. R1 and R2 pull SDA and SCL to VDD, so both are at {V(SDA)}: High. The PCA9685 (U1) sleeps after it is powered up, and PWM0 and PWM1 are both at {V(PWM0)}."
+  step "The MCU sends numbers to U1 (address 0x40) over I2C. When a line is pulled Low, {I(R1)} flow from VDD through R1, and SDA comes down to {V(SDA)}. The period has already been written to 0xFE, and “wake up” to 0x00."
+  step "Once that is set, both I2C lines are back at {V(SDA)}, and the MCU has nothing more to do. With an oscillator of 25 MHz inside, U1 counts from 0 to 4095 by itself and starts again about every 20 ms."
+  step "The count is back at 0. As it was told, “High at step 0”, U1 puts PWM0 and PWM1 High together, at {V(PWM0)}. SERVO1 and SERVO2 begin to measure from here."
+  step "PWM0 went Low at step 307 and is at {V(PWM0)}. That is about 1.5 ms, so SERVO1 points to the middle. PWM1 is still at {V(PWM1)}. It stays High up to step 410, about 2 ms, and SERVO2 turns towards 90°."
+  step "For the rest of the time both wait at {V(PWM1)}. When the count is back at 0 the same pulses come again. Only to change an angle does the MCU send new numbers."
+  calc "How often the pulses come in a second. One round has 2^12 = 4096 steps. 25 MHz is divided by that and by 0x79 (121), which was written to 0xFE, plus 1. That gives about 50 Hz, right for a servo."
+  calc "The length of one step. A width can only be a multiple of this."
+  calc "The step at which to go Low for 1.5 ms. Rounded it is 307, or 0x133. It is written in two parts, the lower eight bits (0x33) and what is above them (0x01)."
+  calc "The angle that one step makes. With a servo that turns 90° for 0.5 ms, it can be set finer than 1°."
+  calc "The current while SDA is pulled Low. The 50 Ω are the resistance inside the pin. Check that it is below the 3 mA an I2C part can sink."

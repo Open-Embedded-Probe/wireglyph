@@ -23,6 +23,19 @@ pin STM32.PA5  OUT  output 25
   note "LED を 1 つずつ外すと、残りの LED が少し明るくなります。端子の中にも抵抗があり、合計の電流が減ると、端子の電圧が下がりにくくなるからです。"
   note "もっと明るくしたい時や、もっと数を増やしたい時は、トランジスターに電流を任せます。"
 
+@learn
+  need current ohm led kirchhoff output-pin max-rating
+  step 5m "はじめ、PA5 は Low です。OUT も、LED の先の GND も 0 V で差がないので、どの LED にも電流は流れません。"
+  step 15m "PA5 が High になると、端子から出た電流が OUT で 3 つに分かれ、R1 と LED1、R2 と LED2、R3 と LED3 をそれぞれ通って GND へ流れます。3 つの道は同じ作りなので、どれにも {I(LED1)} が流れます。"
+  step 15m "分かれる前の端子には、3 本分を合わせた {I(STM32.PA5)} が流れます。端子の中にも 25 Ω の抵抗があり、この電流で電圧が減るので、OUT は 3.3 V ではなく {V(OUT)} です。"
+  step 15m LED2=off LED3=off "LED2 と LED3 を外すと、端子に流れるのは 1 本分の {I(STM32.PA5)} だけになります。端子の中で減る電圧が小さくなり、OUT は {V(OUT)} に上がって、LED1 の電流は少し増えます。"
+  step 15m R1=68 R2=68 R3=68 "抵抗を 3 本とも 68 Ω に下げると、LED は 1 つ {I(LED1)} で、上限の 30 mA までまだ余裕があります。ところが端子には {I(STM32.PA5)} が流れ、先に端子が最大定格の 25 mA を超えます。"
+  step 25m "PA5 が Low に戻ると、OUT が 0 V になり、3 つとも同時に消えます。同じ端子につないだ LED を、別々に入り切りすることはできません。"
+  calc I = (STM32 - LED1) / (R1 + 3 * 25Ω) A "LED 1 つの電流です。端子の中の 25 Ω には 3 本分の電流が流れるので、1 本から見ると 3 倍の 75 Ω があるのと同じです。"
+  calc 3 * I A "端子に流れる合計です。3 本の抵抗が同じ値の時の式です。"
+  calc I(STM32.PA5)@15m A "図の計算では、この値です。20 mA より少ない電流では Vf が 2 V より少し低いので、手計算より多めになります。"
+  calc 3 * (STM32 - LED1) / 25mA - 3 * 25Ω Ω "合計がちょうど 25 mA になる抵抗の値です。3 本とも、これより十分に大きくしておきます。"
+
 @style
   lang ja
 
@@ -31,3 +44,13 @@ pin STM32.PA5  OUT  output 25
   note "The current of the pin is that of the three LEDs added up. Make the resistors smaller and the pin goes over its maximum rating of 25 mA first, while each LED still has plenty to spare."
   note "Take an LED out and the others get a little brighter. The pin has a resistance of its own: the less it has to give, the less its voltage drops."
   note "For more light, or more LEDs, leave the current to a transistor."
+  step "At first PA5 is Low. OUT and the GND behind the LEDs are both at 0 V, so there is no difference and no LED carries any current."
+  step "PA5 goes High. The current from the pin splits three ways at OUT and flows to GND through R1 and LED1, R2 and LED2, R3 and LED3. The three ways are alike, so each carries {I(LED1)}."
+  step "Before it splits, the pin carries all three together, {I(STM32.PA5)}. Inside the pin is a resistance of 25 Ω which takes some voltage with this current, so OUT is at {V(OUT)} and not at 3.3 V."
+  step "Take LED2 and LED3 out and the pin carries the current of one alone, {I(STM32.PA5)}. Less voltage is lost inside the pin, OUT rises to {V(OUT)}, and LED1 gets a little more current."
+  step "With all three resistors down at 68 Ω, each LED carries {I(LED1)}, still well under its limit of 30 mA. But the pin carries {I(STM32.PA5)}: it goes over its maximum rating of 25 mA first."
+  step "PA5 goes back to Low, OUT falls to 0 V and all three go dark at once. LEDs on one pin cannot be switched one by one."
+  calc "The current of one LED. The 25 Ω inside the pin carry the current of all three, so to each one they look three times as large, 75 Ω."
+  calc "What the pin carries altogether, with three resistors of the same value."
+  calc "What the simulation gives. Below 20 mA the Vf is a little under 2 V, so it is a little more than by hand."
+  calc "The value of the resistors at which the sum is exactly 25 mA. Make all three well larger than this."

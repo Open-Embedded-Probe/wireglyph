@@ -16,6 +16,18 @@ pin STM32.PA5  OUT  output 25
   note "Vf（順電圧）は、光っている LED にかかる電圧です。データシートには「20 mA の時 2 V」のように書いてあります。電流が変わっても、ほとんど変わりません。"
   note "残りの電圧は R1 が受け持つので、電流と明るさは R1 で決まります。R1 を 0 に近づけると、先に STM32 の端子が（25 mA まで）、続いて LED が（30 mA まで）最大定格を超えます。"
 
+@learn
+  need current ohm led output-pin max-rating
+  step 5m "はじめ、PA5 は Low です。R1 の左も LED1 の先の GND も 0 V で、押す力の差がないので、電流は流れず、LED1 は消えています。"
+  step 15m "PA5 が High になると、端子の中のスイッチが電源の 3.3 V につながります。電流は、端子から R1 と LED1 を通って GND へ流れ、LED1 が光ります。"
+  step 15m "光っている LED1 の両端は {V(VF)} です。残りの電圧は、R1 と、端子の中の抵抗 25 Ω が受け持ちます。R1 の両端は {V(OUT,VF)} なので、オームの法則から、電流は {I(R1)} に決まります。"
+  step 15m R1=1k "R1 を大きくすると、同じ電圧でも流れにくくなります。電流は {I(R1)} に減って、暗くなります。VF は {V(VF)} で、ほとんど変わりません。明るさを変える部品が R1 だと分かります。"
+  step 25m "PA5 が Low に戻ると、押す力の差がなくなり、電流はすぐ止まって消えます。"
+  calc I = (STM32 - LED1) / (R1 + 25Ω) A "流れる電流を求めます。電源の電圧から LED1 の Vf を引いた残りが、R1 と端子の中の 25 Ω にかかります。"
+  calc I(R1)@15m A "図の計算では、この値です。電流が 20 mA より少ない時の Vf は 2 V より少し低いので、手計算よりわずかに多く流れます。"
+  calc (STM32 - LED1) / 5mA - 25Ω Ω "逆に、5 mA だけ流したい時の R1 は、式を並べ替えて求めます。売っている値から、近くて大きめのものを選びます。"
+  calc I^2 * R1 W "R1 が熱にする電力です。よくある 0.25 W の抵抗で足りるかを確かめます。"
+
 @style
   lang ja
 
@@ -23,3 +35,12 @@ pin STM32.PA5  OUT  output 25
   title Lighting an LED
   note "Vf, the forward voltage, is the voltage across an LED that is lit. A datasheet gives it as, say, 2 V at 20 mA, and it stays almost the same whatever the current."
   note "R1 takes what is left of the voltage, so R1 sets the current and the brightness. Bring R1 close to 0 and first the pin of the STM32 goes over its maximum rating of 25 mA, then the LED over its 30 mA."
+  step "At first PA5 is Low. The left of R1 and the GND behind LED1 are both at 0 V. With nothing to push it, no current flows and LED1 is dark."
+  step "PA5 goes High: the switch inside the pin joins it to the supply of 3.3 V. A current flows from the pin through R1 and LED1 to GND, and LED1 lights up."
+  step "Across LED1, now lit, there is {V(VF)}. What is left of the voltage falls to R1 and to the 25 Ω inside the pin. With {V(OUT,VF)} across R1, Ohm’s law sets the current to {I(R1)}."
+  step "With a larger R1 less flows for the same voltage. The current falls to {I(R1)} and the LED is dimmer, while VF hardly moves, at {V(VF)}. So R1 is what sets the brightness."
+  step "PA5 goes back to Low. Nothing pushes any more, the current stops at once and the LED goes dark."
+  calc "The current: what is left of the supply after the Vf of LED1 stands across R1 and the 25 Ω inside the pin."
+  calc "This is what the circuit here comes to. Below 20 mA the Vf is a little under 2 V, so slightly more flows than worked out by hand."
+  calc "The other way round: for a current of 5 mA, this is the R1 to take. Choose the next larger value that is sold."
+  calc "The power R1 turns into heat. Check that a common 0.25 W resistor will do."

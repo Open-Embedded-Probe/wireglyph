@@ -13,6 +13,20 @@ pin MCU.ADC  ADC  analog 12bit
   note "サーミスターは、温度で抵抗が変わる部品です。この例（25 ℃で 10 kΩ、B 定数 3950）では、0 ℃で約 34 kΩ、50 ℃で約 3.6 kΩ になります。マイコンは抵抗を直接は読めないので、R1 と分けて電圧に変えます。"
   note "NTC1 を 0 ℃から 50 ℃まで動かすと、電圧は約 2.5 V から約 0.9 V まで変わります。まっすぐな線にはならないので、マイコンの中で表か式を使って温度に直します。R1 を 1 kΩ や 100 kΩ にすると、同じ温度の差でも電圧の変わり方が小さくなります。R1 は、よく使う温度でのサーミスターの抵抗に近い値にします。"
 
+@learn
+  need voltage current ohm divider thermistor input-pin adc
+  step "電流は、電源の 3.3 V から R1、NTC1、GND の順に 1 本の道を流れます。大きさは {I(R1)} です。ADC の端子は電流をほとんど取らないので、R1 と NTC1 には同じ電流が流れます。"
+  step "25 ℃ の NTC1 は 10 kΩ で、R1 と同じ値です。同じ電流が流れるので、受け持つ電圧も同じになり、ADC は電源のちょうど半分の {V(ADC)} です。マイコンは、この電圧を数に直して読みます。"
+  step NTC1=0C "0 ℃ に冷えると、NTC1 の抵抗が約 34 kΩ に増えます。電流は {I(R1)} に減って、R1 の両端は {V(VDD,ADC)} しかなくなります。残りは NTC1 が受け持つので、ADC は {V(ADC)} に上がります。"
+  step NTC1=50C "50 ℃ に温まると、NTC1 の抵抗は約 3.6 kΩ に減ります。電流は {I(R1)} に増えて、R1 の両端の電圧が大きくなります。その分だけ ADC は下がって、{V(ADC)} です。温度が高いほど、電圧は低くなります。"
+  step NTC1=0C R1=100k "R1 を 100 kΩ に替えると、同じ 0 ℃ でも ADC は {V(ADC)} です。電圧のほとんどを R1 が受け持ってしまい、温度で変わる NTC1 の分が小さくなります。"
+  step NTC1=50C R1=100k "そのまま 50 ℃ にすると、ADC は {V(ADC)} です。0 ℃ との差は、R1 が 10 kΩ の時の半分もありません。差が小さいほど、AD 変換の 1 段あたりの温度が粗くなります。"
+  calc VDD * NTC1 / (R1 + NTC1) V "ADC の電圧を、分圧の式で求めます。NTC1 は、今の温度での抵抗です。"
+  calc N = floor(V(ADC) / VDD * 2^12) "マイコンが読む数です。12 bit の AD 変換は、電源の電圧を 2 の 12 乗（4096）段に分けます。"
+  calc Rt = R1 * N / (2^12 - N) Ω "ここからはプログラムの中の計算です。読んだ数から、分圧の式を逆にたどって、サーミスターの抵抗に戻します。電源の電圧は式から消えるので、電源が少しずれても結果は変わりません。"
+  calc 1 / (1 / 298 + ln(Rt / 10kΩ) / 3950) - 273 °C "抵抗を温度に直します。3950 は B 定数、298 は 25 ℃ を絶対温度（K）で表した数です。最後に 273 を引いて ℃ に戻します。"
+  calc V(ADC)^2 / NTC1 W "NTC1 が自分で出す熱です。小さな部品では 1 mW で 0.5 ℃ ほど温まることもあるので、R1 を小さくしすぎると、自分の熱で温度を高く読みます。"
+
 @style
   lang ja
 
@@ -21,3 +35,14 @@ pin MCU.ADC  ADC  analog 12bit
   NTC1 "thermistor"
   note "The resistance of a thermistor goes with its temperature. The one here (10 kΩ at 25 °C, B constant 3950) has about 34 kΩ at 0 °C and about 3.6 kΩ at 50 °C. An MCU cannot read a resistance itself, so R1 and the thermistor divide the supply into a voltage."
   note "Move NTC1 from 0 °C to 50 °C and the voltage goes from about 2.5 V to about 0.9 V. That is no straight line, so the MCU needs a table or a formula to make a temperature of it. With 1 kΩ or 100 kΩ for R1, the same change in temperature changes the voltage less. Choose R1 close to what the thermistor has at the temperatures that matter."
+  step "The current takes a single way from the supply of 3.3 V: through R1, through NTC1 and on to GND. It is {I(R1)}. The pin ADC takes next to nothing, so R1 and NTC1 carry the same current."
+  step "At 25 °C NTC1 has 10 kΩ, just like R1. With the same current through both, each takes the same voltage, so ADC is at half the supply, {V(ADC)}. The MCU turns this voltage into a number."
+  step "Cooled to 0 °C, NTC1 has about 34 kΩ. The current falls to {I(R1)}, which leaves only {V(VDD,ADC)} across R1. NTC1 takes the rest, so ADC rises to {V(ADC)}."
+  step "Warmed to 50 °C, NTC1 has only about 3.6 kΩ. The current grows to {I(R1)} and more voltage stands across R1. ADC falls by as much, to {V(ADC)}. The warmer it is, the lower the voltage."
+  step "With 100 kΩ for R1, ADC is at {V(ADC)} for the same 0 °C. R1 takes most of the voltage, and little is left for NTC1, the part that changes with the temperature."
+  step "At 50 °C, still with 100 kΩ, ADC is at {V(ADC)}. That is less than half as far from its value at 0 °C as it was with 10 kΩ. The smaller the difference, the coarser is one step of the converter in °C."
+  calc "The voltage at ADC by the formula of a divider. NTC1 is its resistance at the temperature of now."
+  calc "The number the MCU reads. A 12-bit converter divides the supply into 2 to the power of 12 steps, which is 4096."
+  calc "From here on it is what the program works out. The formula of the divider, turned round, gives the resistance of the thermistor from the number. The supply drops out of it, so a supply that is a little off does not matter."
+  calc "The resistance made into a temperature. 3950 is the B constant, and 298 is 25 °C as an absolute temperature in K. Taking off 273 at the end brings it back to °C."
+  calc "The heat NTC1 makes itself. A small one may get some 0.5 °C warmer for each 1 mW, so with too small an R1 it reads too high because of its own heat."

@@ -21,6 +21,20 @@ OP1  OUT P    OUT  ±5V
   note "OP1 の出力で送り出すので、OUT の先に何をつないでも、境目の周波数はほとんど変わりません。"
   note "マイコンで波を読む時は、読む回数の半分より速い成分を先に取り除きます。そうしないと、遅い波に化けて読めてしまいます。"
 
+@learn
+  need sine frequency rc-filter capacitor opamp virtual-short feedback gain
+  step 200u "IN が 0 V を通って上がっていく所です。X は {V(X)} で IN より低いので、R1 を通して {I(R1)} が X へ流れ込みます。そのほとんどは C1 へ、残りは R2 を通って P へ向かいます。"
+  step 225u "IN は頂点の {V(IN)} です。X は R1 と C1 のために遅れて {V(X)}、P は R2 と C2 のためにさらに遅れて {V(P)} です。R2 を通る {I(R2)} が C2 を充電しています。"
+  step 225u "OP1 はボルテージフォロワーなので、OUT は P とほぼ同じ {V(OUT)} です。この先に何をつないでも、その電流は OP1 が出すので、C2 の充電は邪魔されません。"
+  step 237u "IN はもう下がり始めましたが、OUT は上がっている途中です。C1 の先が OUT につながっているので、上がる OUT が C1 を通して X に {I(C1)} を押し込みます。このため、境目のあたりでも揺れがあまり小さくなりません。"
+  step 250u V1=1kHz "1 kHz では、C1 と C2 の充電が十分に間に合います。IN の頂点で、OUT も {V(OUT)} です。X と OUT がほとんど同じ動きをするので、C1 にはほとんど電流が流れません。"
+  step 382.5u V1=100kHz "100 kHz では、OUT がほとんど動かないので、C1 は X を GND につなぐのと同じ働きをします。X で小さくなり、P でもう 1 度小さくなるので、IN が {V(IN)} でも、OUT は {V(OUT)} しか動きません。"
+  calc fc = 1 / (2 * pi * sqrt(R1 * R2 * C1 * C2)) Hz "境目の周波数です。RC の組が 2 つあるので、4 つの値の積の平方根になります。"
+  calc Q = sqrt(R1 * R2 * C1 * C2) / (C2 * (R1 + R2)) "境目のあたりの形を表す値です。0.71 で平らから素直に下がり、大きいと山ができ、小さいと早くから下がり始めます。C1 を C2 の約 2 倍にするのは、このためです。"
+  calc r = V1.hz / fc "V1 の周波数が、境目の何倍かです。"
+  calc gain = 1 / sqrt((1 - r^2)^2 + (r / Q)^2) "OUT の振幅が IN の何倍かです。r が大きいと、ほぼ 1 ÷ r² になります。"
+  calc (fc / 100kHz)^2 "100 kHz での倍率の目安です。RC が 1 組なら、2 乗する前の値までしか小さくなりません。"
+
 @style
   lang ja
 
@@ -30,3 +44,14 @@ OP1  OUT P    OUT  ±5V
   note "The frequency where that begins is 1 / (2π × √(R1 × R2 × C1 × C2)), here about 10.7 kHz. Slower signals hardly become smaller. One ten times as fast comes out at about a hundredth; with a single R and C it would be a tenth."
   note "OP1 drives the output, so whatever is joined to OUT hardly moves that frequency."
   note "Before an MCU reads a wave, whatever is faster than half as often as it reads has to be taken out. Otherwise it is read as a slow wave that is not there."
+  step "IN is just passing 0 V on its way up. X is lower, at {V(X)}, so {I(R1)} flow through R1 to X. Most of it goes on into C1, the rest through R2 towards P."
+  step "IN is at its peak, {V(IN)}. Because of R1 and C1 X is late, at {V(X)}, and because of R2 and C2 P is later still, at {V(P)}. The {I(R2)} in R2 are charging C2."
+  step "OP1 is a voltage follower, so OUT is at {V(OUT)}, about the same as P. Whatever is connected behind it draws its current from OP1 and does not disturb the charging of C2."
+  step "IN has begun to fall, but OUT is still rising. C1 goes to OUT, so as OUT rises it pushes {I(C1)} through C1 into X. That keeps the swing from getting much smaller around the cutoff."
+  step "At 1 kHz there is plenty of time to charge C1 and C2. At the peak of IN, OUT is at {V(OUT)} as well. X and OUT move nearly together, so hardly any current flows in C1."
+  step "At 100 kHz OUT hardly moves, so C1 is as good as a capacitor from X to GND. The swing gets smaller at X and smaller once more at P: with IN at {V(IN)}, OUT gets no further than {V(OUT)}."
+  calc "The cutoff frequency. With two pairs of R and C, it takes the square root of all four values multiplied."
+  calc "The shape around the cutoff. With 0.71 it is flat and then goes straight down; larger gives a peak, smaller begins to fall early. This is why C1 is about twice C2."
+  calc "How many times the cutoff the frequency of V1 is."
+  calc "How many times the amplitude of IN comes out at OUT. For a large r it is nearly 1 / r²."
+  calc "Roughly how much gets through at 100 kHz. With a single R and C it would only be the value before squaring."

@@ -25,6 +25,19 @@ pin U1.VOUT  OUT  output
   note "番地の後の 2 バイトが、出す数です。0x04 0x00 は 1024 で、3.3 V × 1024 ÷ 4096 = 0.825 V になります。次の 0x0C 0x00 は 3072 で、2.475 V です。送る前は、新品の記憶にある 2048 で、電源の半分が出ています。"
   note "PWM とコンデンサーで作る電圧と違い、リップルがなく、つなぐ先の抵抗でもほとんど変わりません。ただし電源の電圧が基準なので、電源が揺れると出力も同じ割合で揺れます。"
 
+@learn
+  need dac i2c binary pull-up source-ohms
+  step 3u "まだ何も送っていません。U1 は電源が入った時、記憶に書かれている数を出します。新品では真ん中の 2048 なので、OUT は {V(OUT)} です。R3 には {I(R3)} が流れています。"
+  step 27.7u "MCU が番地 0x60 を呼び、U1 が SDA を {V(SDA)} に引いて返事をした所です。まだ数は届いていないので、OUT は {V(OUT)} のままです。"
+  step 43.1u "数の 1 バイト目 0x04（0000 0100）の 6 桁目です。SDA は {V(SDA)} で 1 です。この部品では、1 バイト目の下 4 桁が数の一番上の 4 桁になります。つまり 0100 で始まる 12 桁の数です。"
+  step 80u "2 バイト目の 0x00 が届いて、12 桁がそろいました。0100 0000 0000 は 1024 なので、U1 は電源の 4 分の 1 の {V(OUT)} を出します。次の数が届くまで、U1 はこの電圧を保ち続けます。"
+  step 180u "2 回目に送った 0x0C 0x00 は 3072 です。OUT は {V(OUT)} に上がり、R3 の電流も {I(R3)} に増えました。電流を出しているのは U1 で、MCU は数を送っただけです。"
+  step 180u R3=1k "つなぐ先を 1 kΩ にしても、OUT は {V(OUT)} で、ほとんど下がりません。U1 の出口には増幅器があり、{I(R3)} を流しても電圧を保つからです。PWM を抵抗とコンデンサーでならした電圧では、こうはいきません。"
+  calc VDD * 1024 / 4096 V "1 回目の出力です。電源の電圧に、数 ÷ 4096 をかけます。"
+  calc 4096 * 1.2V / VDD "逆に、1.2 V を出したい時に送る数です。近い整数にして送ります。"
+  calc VDD / 4096 V "1 段の大きさです。これより細かい調整はできません。"
+  calc 3 * 9 / 400kHz s "電圧を 1 回変えるのにかかる時間です。番地と数で 3 バイト、クロック 27 回です。速い波を作る時の限りになります。"
+
 @style
   lang ja
 
@@ -35,3 +48,13 @@ pin U1.VOUT  OUT  output
   note "An MCP4725 makes a voltage from a number of 12 bits that is sent over I2C. It divides its supply by 4096, so with 3.3 V one step is about 0.8 mV."
   note "The two bytes after the address are the number. 0x04 0x00 is 1024, which makes 3.3 V × 1024 ÷ 4096 = 0.825 V. 0x0C 0x00, the next, is 3072 and makes 2.475 V. Before that there is half the supply, by the 2048 that a new one has in its memory."
   note "A voltage made with PWM and a capacitor has a ripple and goes down with what is connected. This one has no ripple and hardly changes. But it goes by its supply, so when that is unsteady, the output is so by the same share."
+  step "Nothing has been sent. When it is switched on, U1 puts out the number in its memory. In a new one that is 2048, the middle, so OUT is at {V(OUT)}. {I(R3)} flow through R3."
+  step "The MCU has called address 0x60, and U1 pulls SDA to {V(SDA)} to answer. No number has arrived yet, and OUT is still at {V(OUT)}."
+  step "The sixth bit of 0x04 (0000 0100), the first byte of the number. SDA is at {V(SDA)}, a 1. In this part the lower four bits of the first byte are the top four of the number, so it is one of twelve bits that begins with 0100."
+  step "With 0x00, the second byte, all twelve bits are there. 0100 0000 0000 is 1024, so U1 puts out a quarter of the supply, {V(OUT)}. It holds this voltage until the next number comes."
+  step "The second time 0x0C 0x00 was sent, which is 3072. OUT has gone up to {V(OUT)}, and the current in R3 with it, to {I(R3)}. It is U1 that gives the current; the MCU has only sent a number."
+  step "Even with 1 kΩ to drive, OUT hardly drops: it is at {V(OUT)}. There is an amplifier at the output of U1 that holds the voltage while it gives {I(R3)}. A voltage made from PWM with a resistor and a capacitor could not do that."
+  calc "The first output: the supply times the number over 4096."
+  calc "The other way round: the number to send for 1.2 V. Take the nearest whole number."
+  calc "The size of one step. It cannot be set any finer than this."
+  calc "How long it takes to change the voltage once: three bytes, the address and the number, or 27 clocks. This limits how fast a wave can be made."

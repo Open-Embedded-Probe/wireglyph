@@ -27,8 +27,22 @@ R1   VDD DI   10k
   at 500u
   note "W25Q16 は、電源を切っても中身が残る 2 MB の記憶（フラッシュ）です。ログや画像のような大きなものを置きます。CS を Low にしてから最初に送る 1 バイトが命令です。"
   note "書く前には、毎回 0x06 で「書いてよい」と伝えます。次に 0x02、場所を 3 バイト、中身の順に送ります。CS を High に戻した時に書き始めます。"
-  note "書き終わるまで、普通で 0.4 ms かかります。0x05 を送ると状態が返り、一番下の桁が 1 の間はまだ書いています。0x01 は書いている途中、0x00 は終わったところです。"
+  note "書き終わるまで、普通で 0.4 ms かかります。0x05 を送ると状態が返り、一番下の桁が 1 の間はまだ書いています。0x03 は書いている途中、0x00 は終わったところです。2 桁目の 1 は「書いてよい」の印で、書き終わると一緒に消えます。"
   note "読む時は 0x03 と場所を送ると、続けていくらでも出てきます。書き込みは 1 を 0 にすることしかできないので、書き直す前に、0x20 で 4 KB をまとめて消して、すべて 0xFF に戻します。これには普通で 45 ms かかります。"
+
+@learn
+  need spi binary clock pull-up
+  need "フラッシュメモリーのしくみ" "電源を切っても残る記憶です。消した状態はすべての桁が 1 で、書くとは、必要な桁を 0 に変えることです。0 を 1 に戻すのは、4 KB のような大きなまとまりを消す時だけです。そのため、一部だけ書き直す時も、まとまりを読み、消し、書き直します。"
+  step 8.3u "MCU が CS を {V(CS)} に下げ、命令 0x06（0000 0110）を送っています。ここは 7 桁目の 1 で、DO は {V(DO)} です。これは「次の 1 回だけ書いてよい」という許可です。電源を入れた時などの誤った信号で、中身が変わるのを防ぎます。"
+  step 30.8u "2 つ目の会話です。命令 0x02（書く）と場所 0x000010 の 4 バイトが終わり、中身の 0x41（0100 0001）の 2 桁目の 1 を送っています。DO は {V(DO)} です。U1 は、受け取った中身を一時的な置き場に入れていきます。"
+  step 40u "CS が {V(CS)} に戻った時が、書き始める合図です。U1 は、置き場の中身を消えない場所へ書いています。DI は誰も使っていないので、R1 が {V(DI)} に保っています。"
+  step 52.8u "0x05 を送って状態を聞いた、返事の一番下の桁です。U1 が DI を {V(DI)} にしているので 1、つまり「まだ書いている」です。MCU は、この桁が 0 になるまで、次の命令を待ちます。"
+  step 467.8u "0.4 ms ほどたって、もう一度聞きました。同じ一番下の桁で、今度は U1 が DI を {V(DI)} に引いています。0 なので、書き終わりました。R1 から {I(U1.DO)} が U1 へ流れ込みます。"
+  step 491.8u "命令 0x03（読む）と場所を送った後、U1 が中身を返しています。0x41 の 2 桁目の 1 で、DI は {V(DI)} です。MCU はクロックを出し続けるだけでよく、次の 8 回では、1 つ先の場所の 0x42 が出てきます。"
+  calc 6 * 8 / 2MHz s "2 バイトを書く会話の長さです。命令 1、場所 3、中身 2 の、合わせて 6 バイトです。I2C と違い、返事の 9 回目のクロックはありません。"
+  calc 256 * 8 / 2MHz s "1 回でまとめて書ける、256 バイトの中身を送る時間です。"
+  calc 2^21 "場所の数です。21 桁の番号で、2 MB になります。場所を 3 バイトで送るのは、2 バイトでは 65536 か所までしか選べないからです。"
+  calc 45ms / 0.4ms "4 KB を消す時間が、書く時間の何倍かを表します。消すのは遅いので、書き直す回数を減らす工夫をします。"
 
 @style
   lang ja
@@ -39,5 +53,16 @@ R1   VDD DI   10k
   zoom "asking whether it is done, and reading"
   note "A W25Q16 is a memory of 2 MB that keeps what it has without a supply (flash). It is for large things such as logs or pictures. The first byte after CS goes Low is what it is to do."
   note "Before each write, 0x06 tells it that it may be written. Then come 0x02, the place as three bytes, and what goes there. It begins once CS is High again."
-  note "Writing takes 0.4 ms as a rule. 0x05 asks for its status, and as long as the lowest bit is 1 it is not done: 0x01 means it is still writing, and 0x00 that it has finished."
+  note "Writing takes 0.4 ms as a rule. 0x05 asks for its status, and as long as the lowest bit is 1 it is not done: 0x03 means it is still writing, and 0x00 that it has finished. The second bit tells that it may be written, and goes when the writing is done."
   note "To read, send 0x03 and the place, and bytes come for as long as the clock goes on. Writing can only turn a 1 into a 0. So before a place is written anew, 0x20 wipes 4 KB of it at once, back to 0xFF. That takes 45 ms as a rule."
+  need "How flash memory works" "A memory that keeps what it holds when the supply is off. Erased, every bit is a 1, and writing means turning some of them into a 0. Only erasing a whole block, such as 4 KB, brings a 0 back to a 1. So even to change a small part, the block is read, erased and written again."
+  step "The MCU has taken CS down to {V(CS)} and sends the command 0x06 (0000 0110). This is the seventh bit, a 1, with DO at {V(DO)}. It allows writing, for the next time only. That keeps stray signals, as when the supply comes on, from changing what is stored."
+  step "The second exchange. The command 0x02, to write, and the place 0x000010 took four bytes, and now comes the second bit, a 1, of the data 0x41 (0100 0001). DO is at {V(DO)}. U1 puts what it gets into a store that is not permanent."
+  step "CS going back to {V(CS)} is the sign to begin writing. U1 moves what is in that store to where it will last. Nobody uses DI, and R1 holds it at {V(DI)}."
+  step "The MCU sent 0x05 to ask how things stand, and this is the lowest bit of the answer. U1 has DI at {V(DI)}, a 1: it is still writing. The MCU waits with the next command until this bit is a 0."
+  step "Some 0.4 ms later it asked again. This is the same lowest bit, and now U1 pulls DI to {V(DI)}, taking {I(U1.DO)} from R1. A 0: the writing is done."
+  step "After the command 0x03, to read, and the place, U1 gives back what is stored. This is the second bit, a 1, of 0x41, with DI at {V(DI)}. The MCU only has to go on with the clock, and the next eight bring the 0x42 of the place after it."
+  calc "How long the exchange that writes two bytes takes: one for the command, three for the place and two of data make six bytes. Unlike I2C, there is no ninth clock for an answer."
+  calc "The time to send 256 bytes of data, the most that can be written in one go."
+  calc "How many places there are: 21 bits make 2 MB. The place takes three bytes, as two could only choose among 65536."
+  calc "How many times longer it takes to erase 4 KB than to write. Erasing is slow, so programs try to do it less often."

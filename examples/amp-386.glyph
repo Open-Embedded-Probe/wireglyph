@@ -27,6 +27,21 @@ C3    Z   GND 47n
   note "出力は、音がない時に電源の半分になります。C2 は揺れだけを通し、スピーカーに電流が流れ続けるのを防ぎます。R1 と C3 は、高い周波数でアンプが勝手に発振するのを防ぐ、データシートどおりの部品です。"
   note "VR1 を上げていくと、SP の上下が平らになり、音がひずみます。5 V の電源で出せるのは、上下に約 1.7 V までです。"
 
+@learn
+  need ac-coupling divider gain source-ohms power rms
+  need "オーディオアンプ IC" "小さな音の信号を、スピーカーを動かせる電流にする IC です。中には、差を取る入り口、倍率を決める抵抗、電流を押し引きする 2 組のトランジスターが入っています。電源が 1 つだけの時は、出力の休む高さを電源の半分に置き、上にも下にも振れるようにします。"
+  step 0 "音がない時から見ます。SIG は 1.65 V ですが、C1 が動かない電圧を止めるので、P も IN も {V(IN)} です。AMP1 の出力は、電源の半分の {V(OUT)} で休みます。C2 もその電圧を止めるので、スピーカーの SP は {V(SP)} です。"
+  step 17.25m "SIG が真ん中から 0.6 V 上がって {V(SIG)} になりました。C1 は揺れだけを通し、P は {V(P)} です。VR1 が分圧して、その 12 % の {V(IN)} だけが AMP1 の入力に届きます。"
+  step 17.25m "AMP1 は、IN の揺れを約 20 倍にして出力します。OUT は、休んでいた 2.5 V から {V(OUT)} まで上がります。入力はほとんど電流を取らないので、マイコンの DA 変換が出すのは {I(V1)} だけです。"
+  step 17.25m "OUT が上がると、電流は AMP1 から C2 とスピーカーを通って GND へ流れます。大きさは {I(SPK1)} で、電源から来ています。C2 の両端の電圧はほとんど変わらないので、OUT の動いた分が SP に出て {V(SP)} になります。"
+  step 17.75m "SIG が下がると、OUT は {V(OUT)} まで下がります。今度は、C2 にたまった電気が押し出され、電流が C2 から AMP1 の中を通って GND へ、GND からスピーカーを通って C2 へと回ります。SP は {V(SP)} で、振動板が逆に動きます。"
+  step 17.25m VR1=30% "音量を 30 % に上げると、IN は {V(IN)} です。20 倍なら 3 V 以上動くはずですが、OUT は {V(OUT)} で止まります。アンプの出力は、電源の 5 V の少し手前までしか上がれません。波の頭が平らになり、音がひずみます。"
+  calc Vin = V1 * VR1 V "IN の揺れの大きさです。DA 変換の揺れを、VR1 で分圧します。"
+  calc Vout = Vin * AMP1 V "スピーカーの揺れの大きさです。アンプの中の抵抗でも少し失うので、図の計算ではこれより少し小さくなります。約 1.7 V を超えると、頭打ちになります。"
+  calc Vout^2 / SPK1 / 2 W "スピーカーに届く平均の電力です。正弦波の平均は、頂点の電力の半分です。"
+  calc 1 / (2 * pi * SPK1 * C2) Hz "C2 とスピーカーで決まる、低い音の限りです。これより低い音は小さくなります。C2 を大きくすると、もっと低い音まで出ます。"
+  calc 1 / (2 * pi * V1.hz * C3) Ω "音の周波数での、C3 の通しにくさです。スピーカーの 8 Ω よりずっと大きいので、音には影響しません。周波数が高いほど通しやすくなり、R1 が、発振しそうな速い揺れを熱にして抑えます。"
+
 @style
   lang ja
 
@@ -39,3 +54,15 @@ C3    Z   GND 47n
   note "It amplifies 20 times. With a capacitor of 10 µF between its pins 1 and 8 that is 200 times, and with a resistor in series something in between. Even 20 times are too much for a DAC, so VR1 makes it smaller first."
   note "With no sound its output rests at half the supply. C2 passes only what swings, or a current would flow through the speaker all the time. R1 and C3 are what the datasheet has there, to keep the amplifier from oscillating by itself at a high frequency."
   note "Turn VR1 up and the tops and bottoms of SP get flat: the sound is distorted. With a supply of 5 V it gives no more than about 1.7 V up and down."
+  need "An audio amplifier IC" "It turns a small signal of sound into a current that can move a speaker. Inside are an input that takes a difference, resistors that set how many times it amplifies, and two sets of transistors that push and pull the current. With a single supply the output rests at half of it, so that it can swing both up and down."
+  step "First, with no sound. SIG is at 1.65 V, but C1 stops the voltage that stays the same, so P and IN are at {V(IN)}. The output of AMP1 rests at half the supply, {V(OUT)}. C2 stops that too, and SP, at the speaker, is at {V(SP)}."
+  step "SIG has gone up by 0.6 V from its middle, to {V(SIG)}. C1 passes only the swing, and P is at {V(P)}. VR1 divides it, and 12 % of it, {V(IN)}, get to the input of AMP1."
+  step "AMP1 puts out the swing of IN about 20 times as large. OUT goes from the 2.5 V where it rests up to {V(OUT)}. The input takes hardly any current, so the DAC of the MCU has to give only {I(V1)}."
+  step "With OUT higher, a current flows from AMP1 through C2 and the speaker to GND. It is {I(SPK1)} and comes from the supply. The voltage across C2 hardly changes, so what OUT has moved by appears at SP, {V(SP)}."
+  step "When SIG goes down, OUT goes down to {V(OUT)}. Now what C2 holds is pushed out: the current goes round from C2 through AMP1 to GND, and from GND through the speaker back to C2. SP is at {V(SP)}, and the cone moves the other way."
+  step "With the volume at 30 %, IN is at {V(IN)}. Twenty times that would be over 3 V, but OUT stops at {V(OUT)}. The output of the amplifier gets no further than a little short of the supply of 5 V, so the top of the wave is flat and the sound is distorted."
+  calc "How far IN swings: the swing of the DAC, divided by VR1."
+  calc "How far the speaker swings. Some is lost in the resistance inside the amplifier, so the circuit here comes to a little less. Above about 1.7 V it goes flat."
+  calc "The average power that gets to the speaker. For a sine wave the average is half of that at the peak."
+  calc "How low a sound can be, set by C2 and the speaker. Anything lower comes out smaller. A larger C2 lets lower sounds through."
+  calc "How hard it is for the sound to get through C3. It is far more than the 8 Ω of the speaker, so the sound is not affected. The higher the frequency, the easier it gets, and R1 turns a fast swing that might become an oscillation into heat."

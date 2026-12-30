@@ -20,6 +20,20 @@ pin U1.VBAT  VB    output
   note "4.2 V に近づくと、電圧を 4.2 V に保ち、電流が減っていきます。7.5 % まで減ると、充電を終えます。STAT は、充電の間は Low で LED1 が光り、終わると High になって消えます。"
   note "電流は、電池の容量（mAh）と同じ数の半分から 1 倍（mA）までが目安です。使う前に、電池の説明書を確かめます。IC で熱になるのは、(5 V − 電池の電圧) × 電流です。"
 
+@learn
+  need li-ion constant-current voltage power led
+  step "電池は 3.7 V で、使いかけの状態です。U1 は VBUS の 5 V から電流を取り、VBAT から電池へ {I(BAT1)} を流し込みます。大きさは PROG の R1 で決まり、電池の電圧が変わっても、この間は一定です。"
+  step "充電の間、U1 は STAT を {V(STAT)} まで引きます。VBUS から R2 と LED1 を通って STAT へ {I(LED1)} が流れるので、LED1 が光ります。"
+  step BAT1=2.5V "使い切って 2.5 V まで下がった電池です。傷んでいるかもしれない電池に急に流すと危ないので、U1 は {I(BAT1)} だけを流して、ゆっくり起こします。2.8 V を超えると、R1 で決めた電流に増やします。"
+  step BAT1=4.18V "電池の電圧が 4.2 V に近づきました。U1 は出力を 4.2 V より上げないので、電池との差が小さくなり、流れる電流は {I(BAT1)} に減ります。あとは、電池の中の抵抗で決まる分だけが流れます。"
+  step BAT1=4.2V "電流が決めた値の 7.5 % まで減ると、満充電とみなして止めます。電池には、もう電流が流れません。STAT は High になり、LED1 の電流は {I(LED1)} になって消えます。"
+  step R1=10k "R1 を 10 kΩ にすると、電流は {I(BAT1)} に減ります。小さな電池には、このように R1 を大きくして使います。"
+  calc I = 1000 / R1 A "充電の電流です。1000 は MCP73831 のデータシートにある数です。"
+  calc I * 10% A "使い切った電池に、はじめに流す電流です。"
+  calc (VBUS - BAT1) * I W "U1 が熱にする電力です。5 V と電池の電圧の差は、U1 が受け持ちます。電池の電圧が低いほど熱くなります。"
+  calc 500 / 200 "500 mAh の電池を 200 mA で充電する時の、時間（時間単位）の目安です。4.2 V に近づくと電流が減るので、実際はこれより長くかかります。"
+  calc (VBUS - LED1) / R2 A "LED1 の電流の目安です。STAT に少し電圧が残るので、実際はこれより少し小さくなります。"
+
 @style
   lang ja
 
@@ -31,3 +45,14 @@ pin U1.VBAT  VB    output
   note "A battery that was used up, under 2.8 V, gets only 10 % of the current at first. Over 2.8 V it gets the whole of what R1 says. With 5 kΩ that is 1000 ÷ 5000, or 200 mA."
   note "Near 4.2 V the IC holds the voltage there, and the current goes down. At 7.5 % of the whole it stops. STAT is Low while it charges, so LED1 is lit, and goes High in the end, so it goes out."
   note "The current is mostly from half to all of the number of mAh of the battery, in mA. Look into its papers first. What the IC turns into heat is (5 V − the voltage of the battery) × the current."
+  step "The battery is at 3.7 V, partly used. U1 takes current from the 5 V of VBUS and sends {I(BAT1)} from VBAT into the battery. R1 at PROG says how much, and at this stage it stays the same while the voltage of the battery goes up."
+  step "While it charges, U1 pulls STAT down to {V(STAT)}. {I(LED1)} flow from VBUS through R2 and LED1 into STAT, and LED1 is lit."
+  step "This battery is used up, down to 2.5 V. It may be damaged, and a large current would be dangerous. So U1 wakes it slowly with only {I(BAT1)}. Past 2.8 V it goes up to the current set by R1."
+  step "The battery has come close to 4.2 V. U1 does not raise its output above 4.2 V, so little difference is left, and the current falls to {I(BAT1)}. From here on it is what the resistance inside the battery lets through."
+  step "When the current is down to 7.5 % of what was set, U1 takes the battery to be full and stops. No current flows into it any more. STAT goes High, the current of LED1 falls to {I(LED1)}, and it goes out."
+  step "With 10 kΩ for R1 the current falls to {I(BAT1)}. A small battery is charged like this, with a larger R1."
+  calc "The current it charges with. The 1000 come from the datasheet of the MCP73831."
+  calc "The current for a battery that is used up, at first."
+  calc "The power U1 turns into heat. The difference between 5 V and the battery stands across U1. The lower the battery, the hotter it gets."
+  calc "About how many hours a battery of 500 mAh takes at 200 mA. Near 4.2 V the current falls, so in fact it takes longer."
+  calc "About the current of LED1. A little voltage is left at STAT, so in fact it is slightly less."

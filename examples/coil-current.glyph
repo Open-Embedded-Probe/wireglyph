@@ -19,6 +19,20 @@ D1   GND A
   note "SW1 を開いても、コイルの電流はすぐには止まりません。流れ続けようとして A を GND より低く引き下げ、D1 を通って回りながら、少しずつ減ります。"
   note "D1 がないと、電流の行き場がなくなり、A はマイナス何百 V にもなって、接点に火花が飛ぶか、つないだ部品が壊れます。リレーやモーターに必ずダイオードを付けるのは、このためです。"
 
+@learn
+  need ohm inductor diode freewheel stored
+  step 0.5m "はじめ、SW1 は開いています。輪が切れているので電流は流れず、A も B も {V(A)} です。"
+  step 1.05m "SW1 を閉じると、A は {V(A)} になります。コイルの電流は 0 から少しずつしか増えられず、まだ {I(L1)} です。R1 の両端は {V(A,B)} しかなく、残りの {V(B)} がすべて L1 にかかります。この電圧が、電流を増やしていきます。"
+  step 2m "電流が {I(L1)} まで増えると、R1 の両端が {V(A,B)} に増え、L1 に残る電圧は {V(B)} に減ります。L1 の電圧が小さいほど電流の増え方もゆるやかになるので、曲線はだんだん寝てきます。"
+  step 5.9m "電流は {I(L1)} で、ほぼ増えなくなりました。5 V のほとんどを R1 が受け持ち、L1 の両端は {V(B)} だけです。変わらない電流に対しては、コイルはただの線と同じです。"
+  step 6.05m "SW1 を開くと、電源からの道が切れます。L1 は同じ向きに電流を流し続けようとして、自分で電圧を作り、A を {V(A)} まで引き下げます。D1 の A の側が GND より低くなるので D1 がオンになり、{I(D1)} が L1、GND、D1、R1 の順に輪を回ります。"
+  step 7m "輪の中には電源がないので、L1 にたまったエネルギーが、R1 と D1 で熱に変わっていきます。電流は {I(L1)} まで減りました。0 になると D1 もオフになり、A は 0 V に戻ります。"
+  calc I = VCC / R1 A "落ち着いた後の電流です。コイルをただの線とみなして、オームの法則で求めます。"
+  calc τ = L1 / R1 s "時定数です。コイルでは L ÷ R で、R が大きいほど早く落ち着きます。"
+  calc I * (1 - exp(-1ms / τ)) A "SW1 を閉じてから 1 ms 後（図の 2 ms）の電流です。最後の値の約 63 % です。"
+  calc 0.5 * L1 * I^2 J "SW1 を開く時に、コイルにたまっているエネルギーです。D1 があれば、輪の中で熱になります。"
+  calc L1 * I / 1us V "もし D1 がなく、電流が 1 µs で 0 になるとしたら、コイルが作る電圧です。実際には、その前に接点で火花が飛びます。"
+
 @style
   lang ja
 
@@ -27,3 +41,14 @@ D1   GND A
   note "When SW1 closes, the coil passes no current at first. After L1 / R1, here about 1 ms, it is at 63 %, and after some five times as long it has settled at what R1 alone would allow, about 50 mA."
   note "When SW1 opens, the current does not stop at once. The coil keeps it going: it pulls A under GND, and the current goes round through D1 and dies away."
   note "Without D1 the current has nowhere to go. A gets to minus hundreds of volts, and either a spark jumps at the contact or something that is joined to it breaks. That is why a relay or a motor always gets a diode."
+  step "At first SW1 is open. The loop is broken, no current flows, and A and B are both at {V(A)}."
+  step "SW1 closes and A goes to {V(A)}. The current of a coil can only grow from 0 little by little, and it is still {I(L1)}. Only {V(A,B)} are across R1; all the rest, {V(B)}, is across L1. That voltage is what makes the current grow."
+  step "The current has grown to {I(L1)}. R1 now takes {V(A,B)}, and {V(B)} are left for L1. The less voltage L1 has, the slower its current grows, so the curve flattens out."
+  step "At {I(L1)} the current has all but stopped growing. R1 takes nearly all of the 5 V and only {V(B)} are left across L1. To a current that does not change, a coil is just a wire."
+  step "SW1 opens and the way from the supply is cut. L1 keeps its current going the same way: it makes a voltage of its own and pulls A down to {V(A)}. With its end at A lower than GND, D1 begins to conduct, and {I(D1)} goes round through L1, GND, D1 and R1."
+  step "There is no supply in this loop, so the energy stored in L1 turns into heat in R1 and D1. The current is down to {I(L1)}. Once it is 0, D1 stops conducting and A is back at 0 V."
+  calc "The current once settled, by Ohm's law with the coil taken as just a wire."
+  calc "The time constant. For a coil it is L ÷ R: the larger R, the sooner it settles."
+  calc "The current 1 ms after SW1 closes (at 2 ms in the picture): about 63 % of the final value."
+  calc "The energy in the coil when SW1 opens. With D1 there, it turns into heat in the loop."
+  calc "The voltage the coil would make without D1, if its current came to 0 within 1 µs. In reality a spark jumps at the contact before that."

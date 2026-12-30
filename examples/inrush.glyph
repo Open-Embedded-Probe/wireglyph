@@ -20,6 +20,21 @@ LOAD1 OUT GND 500mA 12V
   note "C1 が、M1 のゲートを電源と同じ電圧に引き止めます。R1 が C1 を充電するにつれてゲートが下がり、M1 はゆっくりオンになります。C1 を 1 nF まで減らすと、電流の山が高くなるのが分かります。"
   note "M1 は、半分オンの間に熱を受け持ちます。ゆっくりにしすぎると M1 が壊れるので、データシートの安全動作領域（SOA）の図で確かめます。"
 
+@learn
+  need inrush capacitor pmos rc-time divider power
+  step 3m "SW1 はまだ開いています。C2 は空で、OUT は {V(OUT)} です。C1 の両端にも電圧がなく、VS も G も 0 V です。"
+  step 5.1m "SW1 が閉じると、VS は {V(VS)} に上がります。C1 の電圧は急に変わらないので、G も一緒に {V(G)} まで上がります。M1 のゲートとソースの差がほとんどないので、M1 はオフのままで、C2 に電流は流れません。"
+  step 7m "R1 が C1 を少しずつ充電し、G が下がっていきます。VS との差が {V(VS,G)} になり、しきい値の 2 V に届いた所です。M1 が流れ始めますが、まだ {I(M1)} です。"
+  step 8m "G がさらに下がると、M1 はもっと流せるようになり、C2 に電流が入り始めます。OUT はまだ {V(OUT)} と低いので、M1 の両端には {V(VS,OUT)} が残っています。そこに {I(M1)} が流れるので、M1 は一瞬 {V(VS,OUT) * I(M1) W} もの熱を受け持ちます。"
+  step 9m "電流は {I(M1)} まで増え、ここが山のあたりです。OUT が {V(OUT)} まで上がって、M1 の両端は {V(VS,OUT)} に減ったので、熱はもう下がっています。熱い時間はミリ秒ほどなので、M1 がそれに耐えられるかを SOA の図で確かめます。"
+  step 20m "C2 がいっぱいになると、電流は LOAD1 が使う {I(LOAD1)} だけになります。G は {V(G)} で、VS より十分に低いので、M1 は完全にオンです。両端の電圧も熱も、ほとんどなくなります。"
+  step 5.1m C1=1n "C1 を 1 nF に減らすと、G がすぐに下がり、SW1 を入れた直後に M1 がオンになります。C2 が空のうちに流れるので、電流は {I(M1)} まで上がります。"
+  calc 12V / (0.1Ω + M1.ohms) A "M1 が初めからオンだった時に、空の C2 へ流れ込む電流の目安です。電源の中の抵抗と M1 だけで決まります。図では、スイッチの接点の抵抗もあるので、これより小さくなります。"
+  calc τ = C1 * par(R1, R2) s "G が下がる速さを決める時定数です。C1 から見ると、R1 と R2 は並列になります。"
+  calc Ve = 12V * R2 / (R1 + R2) V "落ち着いた後に、ゲートとソースの間にかかる電圧です。R1 と R2 の分圧で決まります。M1 の定格（多くは 20 V）より小さく、しきい値より十分に大きくします。"
+  calc τ * ln(Ve / (Ve - M1)) s "SW1 を入れてから、M1 が流れ始めるまでの時間です。C1 の電圧が、しきい値に届くまでの時間を求めています。"
+  calc C2 * 12V^2 / 2 J "C2 を充電する間に、通り道の抵抗と M1 で熱になるエネルギーの合計です。ゆっくりでも速くても同じで、ゆっくりにすると、長い時間に分けて受け持つことになります。"
+
 @style
   lang ja
 
@@ -28,3 +43,15 @@ LOAD1 OUT GND 500mA 12V
   note "An empty capacitor as large as C2 is like a short. The moment the switch closes a large current flows, which harms the contact and pulls the supply down."
   note "C1 holds the gate of M1 at the voltage of the supply. As R1 charges C1 the gate goes down, and M1 comes on slowly. Take C1 down to 1 nF to see the peak of the current go up."
   note "While M1 is only partly on, it takes the heat. Too slow, and it is destroyed: see the graph of its safe operating area (SOA) in its datasheet."
+  step "SW1 is still open. C2 is empty and OUT is at {V(OUT)}. There is no voltage across C1 either: VS and G are both at 0 V."
+  step "SW1 closes, and VS goes up to {V(VS)}. The voltage of C1 cannot change at once, so G goes up with it, to {V(G)}. With hardly any voltage between its gate and source M1 stays off, and nothing flows into C2."
+  step "R1 charges C1 little by little, and G goes down. It is now {V(VS,G)} below VS, which is just the threshold of 2 V. M1 begins to conduct, but only {I(M1)} yet."
+  step "As G goes further down, M1 can carry more, and a current begins to fill C2. OUT is still low, at {V(OUT)}, so {V(VS,OUT)} are left across M1. With {I(M1)} flowing, it takes as much as {V(VS,OUT) * I(M1) W} of heat for an instant."
+  step "The current has grown to {I(M1)}, about its peak. OUT is up at {V(OUT)}, which leaves only {V(VS,OUT)} across M1, so the heat is already less. M1 is hot for some milliseconds; the SOA diagram tells whether it can stand that."
+  step "C2 is full, and only the {I(LOAD1)} that LOAD1 uses are left. G is at {V(G)}, far enough below VS for M1 to be fully on. There is hardly any voltage across it any more, and hardly any heat."
+  step "With only 1 nF for C1, G goes down at once, and M1 is on just after SW1 closes. C2 is still empty then, so the current goes up to {I(M1)}."
+  calc "Roughly the current that would rush into the empty C2 if M1 were on from the start. Only the resistance inside the supply and M1 limit it. Here it is less, as the contact of the switch has some resistance too."
+  calc "The time constant for how fast G goes down. Seen from C1, R1 and R2 are in parallel."
+  calc "The voltage between gate and source once all has settled, as R1 and R2 divide it. Keep it below the rating of M1, often 20 V, and well above the threshold."
+  calc "The time from SW1 closing until M1 begins to conduct, that is, until the voltage of C1 has reached the threshold."
+  calc "All the energy that turns into heat in M1 and the resistance of the path while C2 is charged. It is the same whether slow or fast; going slowly spreads it over a longer time."

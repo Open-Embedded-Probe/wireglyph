@@ -14,6 +14,19 @@ R3   OUT GND  47   "使う側"
   note "電流は R2 を通ります。R2 の両端が約 0.65 V に達すると Q2 がオンになり始め、Q1 のベースから電流を抜きます。電流は約 0.65 ÷ R2 より増えなくなります。"
   note "R3 を 1 Ω まで下げて短絡に近づけても、電流は 0.6 A ほどで止まります。ただしその間、Q1 にはほぼ電源の電圧がかかり、6 W ほどの熱が出ます。長く続くなら、放熱するか、電源を切る仕組みが要ります。"
 
+@learn
+  need bjt ohm kirchhoff shunt power feedback
+  step "ふだんの様子です。R1 を通って Q1 のベースに {I(R1)} が流れ、Q1 がオンになります。電流は VIN から Q1、R2、R3 を通って GND へ {I(R3)} 流れ、OUT は {V(OUT)} です。"
+  step "OUT が VIN より低いのは、R1 で {V(VIN,B)}、Q1 のベースとエミッターの間で {V(B,E)}、R2 で {V(E,OUT)} を失うからです。R2 の両端は 0.65 V に届かないので、Q2 はオフで、何もしていません。"
+  step R3=20 "R3 を 20 Ω に減らすと、電流は {I(R3)} に増えます。R2 の両端は {V(E,OUT)} です。まだ Q2 は、ほとんど働いていません。"
+  step R3=5 "さらに 5 Ω に減らすと、R2 の両端が {V(E,OUT)} になり、Q2 のベースに電流が入ります。Q2 は、R1 から来る電流を B から OUT へ逃がすので、Q1 のベースに入る分が減ります。電流は {I(R3)} で抑えられ、OUT が {V(OUT)} に下がります。"
+  step R3=1 "短絡に近い 1 Ω にしても、電流は {I(R3)} です。増えようとすると R2 の電圧が上がり、Q2 がもっと逃がして戻します。これが負帰還です。ただし Q1 には {V(VIN,E)} がかかり、{P(Q1)} の熱が出ます。"
+  step R3=1 R2=2.2 "R2 を 2.2 Ω にすると、少ない電流で 0.65 V に届きます。上限は {I(R3)} に下がり、Q1 の熱も {P(Q1)} に減ります。"
+  calc Imax = 0.65V / R2 A "電流の上限の目安です。Q2 がオンになり始める電圧を R2 で割ります。Q2 に電流を多く流すには 0.7 V ほど要るので、実際は 1 割ほど多くなります。"
+  calc VIN * Imax W "OUT を短絡した時に、Q1 と R2 が熱にする電力です。ほとんどが Q1 なので、放熱板を決めるのに使います。"
+  calc Imax ^ 2 * R2 W "その時に R2 が熱にする電力です。0.5 W 以上の抵抗を選びます。"
+  calc (VIN - 1.4V) / R1 A "短絡に近い時に、R1 から来る電流です。Q2 は、このうち Q1 に要らない分を引き受けます。1.4 V は、2 つのトランジスターのベースとエミッターの間の電圧の合計です。"
+
 @style
   lang ja
 
@@ -23,3 +36,13 @@ R3   OUT GND  47   "使う側"
   note "Usually R1 keeps Q1 on, and nearly all of the supply gets to OUT."
   note "The current goes through R2. When there are about 0.65 V across it, Q2 begins to go on and takes current away from the base of Q1. The current does not grow past about 0.65 / R2."
   note "Even with R3 down to 1 Ω, close to a short, it stops at some 0.6 A. Q1 then has nearly all of the supply across it, though, and gives off about 6 W. If that may last it needs cooling, or something that switches it off."
+  step "This is how it normally is. {I(R1)} flow through R1 into the base of Q1 and turn it on. {I(R3)} flow from VIN through Q1, R2 and R3 to GND, and OUT is at {V(OUT)}."
+  step "OUT is below VIN because {V(VIN,B)} are lost across R1, {V(B,E)} between base and emitter of Q1 and {V(E,OUT)} across R2. R2 has less than 0.65 V, so Q2 is off and does nothing."
+  step "With 20 Ω for R3 the current grows to {I(R3)}. {V(E,OUT)} stand across R2, and Q2 still does next to nothing."
+  step "With only 5 Ω, {V(E,OUT)} stand across R2, and current goes into the base of Q2. Q2 leads what comes from R1 away from B to OUT, and less is left for the base of Q1. The current is held at {I(R3)}, and OUT falls to {V(OUT)}."
+  step "Even with 1 Ω, almost a short circuit, the current is {I(R3)}. If it tries to grow, the voltage of R2 rises, and Q2 leads more away and brings it back: negative feedback. But Q1 now has {V(VIN,E)} across it and makes {P(Q1)} of heat."
+  step "With 2.2 Ω for R2 it takes less current to reach 0.65 V. The limit comes down to {I(R3)}, and the heat in Q1 to {P(Q1)}."
+  calc "About the limit: the voltage at which Q2 begins to turn on, divided by R2. For Q2 to carry a fair current it takes about 0.7 V, so it is really some 10 % more."
+  calc "The heat in Q1 and R2 with OUT shorted. Almost all of it is in Q1, so this is what a heat sink is chosen by."
+  calc "The heat in R2 then. Take a resistor for 0.5 W or more."
+  calc "The current that comes through R1 when it is almost shorted. Q2 takes what Q1 does not need. The 1.4 V are those between base and emitter of two transistors together."

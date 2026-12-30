@@ -22,6 +22,19 @@ pin MCU.OK  OUT  input
   note "どちらも引いていない時、つまり IN が 2 つの境目の間にある時だけ、R4 が OUT を High にします。Low に引くだけの出力なので、2 つを 1 本の線にまとめられます。"
   note "温度や電池の電圧が正しい範囲にあるかを、マイコンは端子 1 本で知ることができます。R2 を大きくすると、範囲が広がります。"
 
+@learn
+  need divider comparator open-drain pull-up high-low
+  step 0.5m "R1、R2、R3 は同じ値の直列なので、3.3 V が 3 つに等しく分かれます。HI は {V(HI)}、LO は {V(LO)} です。比較器の入力は電流をほとんど取らないので、この 2 つはいつも動きません。"
+  step 0.5m "IN は {V(IN)} で、2 つの間にあります。CMP1 は + の HI が IN より高く、CMP2 は + の IN が LO より高いので、どちらも線を離しています。R4 に電流が流れず、OUT は {V(OUT)} です。"
+  step 2.5m "IN が HI を超えて {V(IN)} になると、CMP1 は − の入力の方が高くなり、OUT を GND へ引きます。電流が電源から R4 と CMP1 を通って GND へ {I(R4)} 流れ、OUT は {V(OUT)} に下がります。"
+  step 5m "IN が {V(IN)} まで下がって範囲に戻ると、CMP1 が線を離します。R4 が OUT を {V(OUT)} に引き上げ、MCU は「範囲の中」と読めます。"
+  step 7.5m "IN が LO より低い {V(IN)} になると、今度は CMP2 が OUT を引きます。R4 の {I(R4)} は CMP2 を通って流れ、OUT はまた {V(OUT)} です。高すぎても低すぎても、同じ Low になります。"
+  step 1m R2=47k "R2 を 47 kΩ にすると、HI は {V(HI)}、LO は {V(LO)} に広がります。IN は {V(IN)} で、はじめの値なら範囲の外ですが、今は中に入るので、OUT は {V(OUT)} です。"
+  calc I = VDD / (R1 + R2 + R3) A "3 本の抵抗を流れる電流です。どれにも同じ電流が流れます。"
+  calc I * R3 V "下の境目 LO です。GND から見て、R3 の両端の電圧だけ高い所です。"
+  calc I * (R2 + R3) V "上の境目 HI です。R2 の両端の電圧が、範囲の幅になります。"
+  calc VDD / R4 A "Low の間に、比較器が R4 から吸い込む電流です。比較器が流せる電流（多くは数 mA 以上）より小さくします。"
+
 @style
   lang ja
 
@@ -31,3 +44,13 @@ pin MCU.OK  OUT  input
   note "R1, R2 and R3 make an upper threshold HI (2.2 V) and a lower one LO (1.1 V). CMP1 pulls OUT Low when IN is over HI, CMP2 when it is under LO."
   note "Only when neither pulls, that is while IN lies between the two, does R4 hold OUT High. Outputs that only pull down can share one line."
   note "So the MCU can tell with one pin whether a temperature or the voltage of a battery is as it should be. A larger R2 makes the range wider."
+  step "R1, R2 and R3 are equal and in series, so they share the 3.3 V in three equal parts. HI is at {V(HI)} and LO at {V(LO)}. The inputs of the comparators take hardly any current, so these two never move."
+  step "IN is at {V(IN)}, between the two. For CMP1, HI at its + input is above IN; for CMP2, IN at its + input is above LO. Both let go of the line. No current flows in R4 and OUT is at {V(OUT)}."
+  step "IN has passed HI and is at {V(IN)}. Now the − input of CMP1 is the higher one, and it pulls OUT to GND. {I(R4)} flow from the supply through R4 and CMP1 to GND, and OUT goes down to {V(OUT)}."
+  step "IN has come down to {V(IN)}, back within the range, and CMP1 lets go. R4 lifts OUT to {V(OUT)}, which tells the MCU that all is well."
+  step "With IN at {V(IN)}, below LO, it is CMP2 that pulls OUT. The {I(R4)} of R4 flow through CMP2, and OUT is at {V(OUT)} again. Too high or too low, the answer is the same Low."
+  step "With R2 at 47 kΩ, HI moves to {V(HI)} and LO to {V(LO)}. IN is at {V(IN)}, which was out of range before. Now it is within, and OUT is at {V(OUT)}."
+  calc "The current in the three resistors. It is the same in all of them."
+  calc "The lower threshold LO. It is above GND by the voltage across R3."
+  calc "The upper threshold HI. The voltage across R2 is the width of the range."
+  calc "The current a comparator takes in from R4 while OUT is Low. Keep it below what the comparator can carry, for most a few mA or more."

@@ -15,6 +15,19 @@ R5 OUT2 GND 1k "つなぐ相手"
   note "6 V は、何もつながない時の OUT の電圧です（9 V × 2 ÷ 3）。667 Ω は、V1 を線に置き換えた時に OUT から見える抵抗で、R1 と R2 を並べた値です。"
   note "分圧の出力につなぐ相手が 667 Ω の 10 倍より大きければ、電圧は 1 割も下がりません。複雑な回路でも、つなぐ相手に影響するのはこの 2 つの数だけです。テブナンの定理と呼びます。"
 
+@learn
+  need ohm kirchhoff series-parallel divider thevenin source-ohms
+  step "上の回路では、V1 から R1 を通った {I(R1)} が、OUT で R2 と R3 に分かれます。R2 に {I(R2)}、R3 に {I(R3)} で、足すと元の電流です。R1 で {V(A,OUT)} が減って、OUT は {V(OUT)} になります。"
+  step "下の回路では、V2 から R4 と R5 を 1 本道で {I(R5)} が流れ、OUT2 は {V(OUT2)} です。つないだ相手 R3 と R5 から見ると、電圧も電流も上と同じで、どちらの回路につながっているのか区別できません。"
+  step "同じなのは、外から見た働きだけです。中を見ると、V1 からは {I(V1)}、V2 からは {I(V2)} が出ていて、違います。置き換えた回路で、元の回路の中の電流や熱を計算することはできません。"
+  step R3=100k R5=100k "相手を 100 kΩ にすると、電流はほとんど取られません。R1 と R2 だけの分圧に近くなり、OUT は {V(OUT)}、OUT2 も {V(OUT2)} です。何もつながない時の電圧が 6 V だと分かります。"
+  step R3=100 R5=100 "相手を 100 Ω にすると、たくさんの電流 {I(R3)} を取ろうとします。その電流が R1 で大きな電圧を減らし、OUT は {V(OUT)} まで下がります。下では R4 が同じ役をして、OUT2 も {V(OUT2)} です。"
+  step R3=6.7k R5=6.7k "相手を 667 Ω の約 10 倍にすると、OUT は {V(OUT)} です。6 V からの下がり方は 1 割ほどで済みます。"
+  calc Vopen = V1 * R2 / (R1 + R2) V "R3 を外した時の OUT の電圧で、V2 に使う値です。R1 と R2 だけの分圧として求めます。"
+  calc Rs = par(R1,R2) Ω "V1 を線に置き換えて OUT から見た抵抗で、R4 に使う値です。R1 も R2 も OUT と GND の間に入るので、並列です。"
+  calc Vopen * R3 / (Rs + R3) V "この 2 つの数だけで、R3 をつないだ時の OUT の電圧が、1 回の分圧で求められます。"
+  calc Vopen / Rs A "OUT を GND に短絡した時の電流です。上の回路でも、R2 に電流が流れなくなり 9 V ÷ 1 kΩ で同じ 9 mA になるので、置き換えが正しいと確かめられます。"
+
 @style
   lang ja
 
@@ -26,3 +39,13 @@ R5 OUT2 GND 1k "つなぐ相手"
   note "Seen from OUT, V1, R1 and R2 of the circuit above cannot be told from one battery of 6 V and one resistor of 667 Ω. Change what is connected from 100 Ω to 100 kΩ: both give the same all the way."
   note "The 6 V are what OUT has with nothing connected: 9 V × 2 / 3. The 667 Ω are what is seen from OUT with V1 replaced by a wire: R1 and R2 side by side."
   note "If what is connected to a divider has over 10 times those 667 Ω, the voltage drops by less than a tenth. However complicated a circuit is, these two numbers are all that matters to what is connected. This is known as Thévenin's theorem."
+  step "In the upper circuit {I(R1)} comes from V1 through R1 and splits at OUT: {I(R2)} into R2 and {I(R3)} into R3, which add up to it again. R1 takes {V(A,OUT)}, and OUT is left at {V(OUT)}."
+  step "In the lower circuit {I(R5)} flows one way only, from V2 through R4 and R5, and OUT2 is at {V(OUT2)}. To what is connected, R3 and R5, voltage and current are the same as above: they cannot tell which circuit they are on."
+  step "Only what is seen from outside is the same. Inside, V1 gives {I(V1)} and V2 gives {I(V2)}. The circuit put in its place cannot be used to work out the currents or the heat inside the first one."
+  step "With 100 kΩ connected, hardly any current is taken. What is left is nearly the divider of R1 and R2 alone: OUT is at {V(OUT)}, and OUT2 at {V(OUT2)}. So with nothing connected it is 6 V."
+  step "With 100 Ω connected, much more current is taken, {I(R3)}. That current costs a lot of voltage in R1, and OUT drops to {V(OUT)}. Below, R4 does the same, and OUT2 is at {V(OUT2)}."
+  step "With about ten times 667 Ω connected, OUT is at {V(OUT)}: only about a tenth less than 6 V."
+  calc "The voltage of OUT with R3 taken away, the value for V2. It is the divider of R1 and R2 alone."
+  calc "The resistance seen from OUT with V1 replaced by a wire, the value for R4. R1 and R2 then both lie between OUT and GND: in parallel."
+  calc "With these two numbers alone, the voltage of OUT with R3 connected is a single divider."
+  calc "The current with OUT shorted to GND. In the upper circuit no current is then left for R2 and it is 9 V ÷ 1 kΩ, the same 9 mA, which shows that the exchange is right."

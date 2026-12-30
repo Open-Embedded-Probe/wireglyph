@@ -21,6 +21,20 @@ R2    IN GND    5k    "RS-232 の受信側"
   note "ツェナーダイオード 1 つでは、マイナスの側は約 -0.7 V で止まってしまい、信号も通りません。TVS1 を外すと、受信側の最大（25 V）を超えます。"
   note "残りの電圧は R1 が受け持ちます。実物の雑音は一瞬で終わりますが、流れる電流は大きいので、TVS は短い間の大きな電流に耐えるように作られています。"
 
+@learn
+  need ohm sine zener esd power max-rating
+  need "TVS ダイオード" "決まった電圧（図では 15 V）を超えた時だけ電流を流し、電圧をそこで止める部品です。両方向のものは、プラスにもマイナスにも同じように働きます。ツェナーダイオードと似ていますが、短い時間の大きな電流に耐えられるように、中の面積を広く作ってあります。"
+  step 20u "LINE の電圧が上がり始めた所です。まだ 15 V より低いので、TVS1 はつながっていないのと同じです。{I(R1)} が R1 から R2 へ流れ、R1 で減る電圧はわずかなので、IN は LINE とほぼ同じ {V(IN)} です。"
+  step 100u "LINE が {V(LINE)} まで上がりました。IN が 15 V を超えようとすると TVS1 が電流を流し始め、{I(TVS1)} が TVS1 を通って GND へ抜けます。IN は {V(IN)} で止まります。"
+  step 250u "LINE が頂点の {V(LINE)} でも、IN は {V(IN)} で、ほとんど変わりません。増えた分は R1 が受け持ち、両端は {V(LINE,IN)} です。R1 があるので、電流は {I(R1)} までに収まります。"
+  step 750u "LINE がマイナスに振れると、電流の向きが逆になり、GND から TVS1 と R1 を通って LINE へ流れます。IN は {V(IN)} で止まります。どちら向きの電圧でも守れます。"
+  step 250u V1=10V "普通の信号の ±10 V では、頂点でも 15 V に届かないので、TVS1 に電流は流れません。IN は {V(IN)} で、信号はほとんどそのまま通ります。"
+  step 250u TVS1=off "TVS1 がないと、50 V の頂点で IN は {V(IN)} になります。電圧を分けるのは R1 と R2 だけで、R1 の方がずっと小さいからです。受信側の最大の 25 V を超えて、IC が壊れます。"
+  calc I = (V1 - TVS1) / R1 A "頂点で R1 に流れる電流です。LINE の頂点から TVS1 の電圧を引いた残りが、R1 にかかります。"
+  calc TVS1 * I W "その時に TVS1 が熱にする電力です。ずっと続くと小さな部品では耐えられませんが、実物の雑音は一瞬で終わります。TVS は、データシートにある「短い時間のピーク電力」で選びます。"
+  calc I^2 * R1 W "R1 の熱です。TVS1 より大きいので、R1 も短い間の大きな電力に耐えるものを選びます。"
+  calc 10V * R2 / (R1 + R2) V "10 V の信号が届く大きさです。R1 を大きくすると守りは強くなりますが、信号はその分減ります。"
+
 @style
   lang ja
 
@@ -32,3 +46,14 @@ R2    IN GND    5k    "RS-232 の受信側"
   note "TVS1 is much like two Zener diodes facing each other. Up to ±15 V it does nothing. Beyond that, either way, it carries a current and stops IN there. With V1 under 15 V, the current of TVS1 is as good as 0."
   note "A single Zener diode would stop the negative side at about -0.7 V, and the signal with it. Take TVS1 out, and IN goes over the 25 V the receiver can stand."
   note "R1 takes the rest of the voltage. Real surges are over in a moment, but the current is large, and a TVS diode is made to stand a large current for a short time."
+  need "TVS diodes" "A part that carries a current only above a certain voltage, 15 V in this drawing, and stops the voltage there. One made for both directions does the same above and below ground. It is much like a Zener diode, but with a larger area inside, to stand a large current for a short time."
+  step "The voltage of LINE has begun to rise. It is still under 15 V, so TVS1 might as well not be there. {I(R1)} flow through R1 into R2. Little is lost in R1, and IN is at almost the same voltage as LINE, {V(IN)}."
+  step "LINE is up at {V(LINE)}. As IN is about to go over 15 V, TVS1 begins to carry a current, and {I(TVS1)} go through it to GND. IN stops at {V(IN)}."
+  step "Even with LINE at its peak of {V(LINE)}, IN is at {V(IN)}, hardly more. R1 takes the difference and has {V(LINE,IN)} across it. Thanks to R1 the current is no more than {I(R1)}."
+  step "When LINE goes negative the current turns round. It flows from GND through TVS1 and R1 to LINE, and IN stops at {V(IN)}. So it protects both ways."
+  step "An ordinary signal of ±10 V does not reach 15 V even at its peak, and no current flows in TVS1. IN is at {V(IN)}, so the signal gets through nearly as it is."
+  step "Without TVS1, IN goes to {V(IN)} at the peak of 50 V. Only R1 and R2 divide the voltage, and R1 is by far the smaller. That is over the 25 V the receiver can stand, and destroys it."
+  calc "The current in R1 at the peak. What is left of LINE after the voltage of TVS1 stands across R1."
+  calc "The power TVS1 turns into heat at that moment. A small part could not stand it all the time, but a real surge is over in an instant. Choose a TVS by the peak power for a short time in its datasheet."
+  calc "The heat in R1. It is more than in TVS1, so R1 also has to be one that stands a large power for a short time."
+  calc "How much of a signal of 10 V arrives. A larger R1 protects better, but takes more of the signal."

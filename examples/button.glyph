@@ -22,6 +22,20 @@ pin MCU.IN  BTN  input
   measure settle SW1 MCU.IN max 20m
   note "ボタンは、押した時と離した時に、接点が何度もはね返ります。閉じると C1 はすぐ空になり、開くと R1 を通ってゆっくりたまります。はね返りの間にたまりきらなければ、MCU には 1 回に見えます。"
 
+@learn
+  need ohm pull-up input-pin high-low bounce capacitor rc-time
+  step 4.8m "押す前、SW1 は開いています。BTN は R1 で VDD につながっているだけで、MCU の入力は電流をほとんど取りません。R1 に電流が流れないので、R1 の両端に差はできず、BTN は {V(BTN)}、つまり High です。"
+  step 5.1m "SW1 を押すと、接点が BTN を GND に直接つなぎます。C1 にたまっていた電気は接点を通って一気に流れ出し、BTN はすぐ {V(BTN)} に下がります。MCU は Low と読みます。"
+  step 6m "押した直後の接点は、はね返って何度か開きます。開いている間は、R1 を通った電流が C1 を少しずつ充電し、BTN は {V(BTN)} まで上がりました。High と読まれる高さに届く前に接点がまた閉じるので、BTN は 0 V に戻ります。"
+  step 15m "押し続けている間は、VDD から R1 と SW1 を通って GND へ {I(R1)} が流れ続けます。3.3 V は、すべて R1 にかかっています。R1 がなければ電源と GND がじかにつながり、大きな電流が流れてしまいます。"
+  step 26.5m "指を離すと、接点は開き始めますが、まだ何度か触れ直します。開いた時だけ BTN が上がり、ここでは {V(BTN)} です。触れるたびに C1 が空になるので、High までは上がりきりません。"
+  step 28m "接点が完全に開いた後は、C1 が最後まで充電されます。BTN は {V(BTN)} まで上がり、MCU はここで初めて High と読みます。押して離した 1 回が、Low 1 回だけで伝わりました。"
+  step 26.3m C1=off "C1 を外すと、BTN を遅らせるものがありません。接点がはね返って開くたびに、BTN はすぐ {V(BTN)} まで跳ね上がり、MCU は 1 回の操作を何回もと数えてしまいます。"
+  calc VDD / R1 A "押している間に流れる電流です。R1 を大きくすれば減りますが、大きすぎるとノイズに弱くなります。"
+  calc Vh = 0.7 * VDD V "多くのマイコンが、確かに High と読む電圧です。電源の 70 % とします。"
+  calc τ = R1 * C1 s "BTN が上がる速さを決める時定数です。この時間で 63 % まで上がります。"
+  calc τ * ln(VDD / (VDD - Vh)) s "開いてから、BTN が High の電圧に届くまでの時間です。この図の接点が、はね返って続けて開いている時間は最長 0.6 ms なので、それより長ければ間違えません。"
+
 @style
   lang ja
 
@@ -30,3 +44,14 @@ pin MCU.IN  BTN  input
   zoom "pressed"
   zoom "let go"
   note "The contacts of a button bounce several times when it is pressed and when it is let go. Each time they close, C1 is emptied at once; each time they open, it fills slowly through R1. If it cannot fill up between the bounces, the MCU sees a single press."
+  step "Before the press SW1 is open. R1 alone joins BTN to VDD, and the input of the MCU takes hardly any current. No current through R1 means no voltage across it, so BTN is at {V(BTN)}: High."
+  step "SW1 is pressed and its contact joins BTN straight to GND. What was stored in C1 rushes out through the contact and BTN drops to {V(BTN)} at once. The MCU reads Low."
+  step "Just after the press the contact bounces open a few times. While it is open, the current through R1 charges C1 little by little: here BTN has come up to {V(BTN)}. The contact closes again before that reads as High, and BTN is back at 0 V."
+  step "While the button is held, {I(R1)} keeps flowing from VDD through R1 and SW1 to GND, with all of the 3.3 V across R1. Without R1 the supply would be joined straight to GND and a large current would flow."
+  step "Let go, and the contact begins to open but touches a few more times. BTN rises only while it is open; here it is at {V(BTN)}. Every touch empties C1, so it never gets up to High."
+  step "Once the contact stays open, C1 charges all the way. BTN has risen to {V(BTN)}, and only now does the MCU read High. One press and release has come through as a single Low."
+  step "Without C1 nothing holds BTN back. Each time the contact bounces open, BTN jumps to {V(BTN)} at once, and the MCU counts one press as several."
+  calc "The current while the button is held. A larger R1 makes it smaller, but too large a one lets noise in more easily."
+  calc "The voltage that most MCUs are sure to read as High, taken as 70 % of the supply."
+  calc "The time constant, which sets how fast BTN rises: in this time it gets 63 % of the way."
+  calc "How long BTN takes to get to High once the contact is open. The longest that this contact bounces open at a stretch is 0.6 ms; as long as the result is longer than that, nothing is miscounted."

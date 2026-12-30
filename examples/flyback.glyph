@@ -24,6 +24,22 @@ pin MCU.PWM  G  output
   note "M1 がオフになると、コイルは電流を流し続けようとします。1 次側にはもう道がないので、電流は 2 次側へ移り、D1 を通って C1 を充電します。これがフライバックという方式です。"
   note "1 回に運ぶエネルギーは決まっています。R1 を大きくすると使う分が減り、その分 VOUT が上がります。MCU.PWM のつまみでオンの時間を延ばしても上がります。実際の電源は、VOUT を見てオンの時間を変え、電圧をそろえます。"
   note "オフになった時、D は電源の 5 V より高くなります。VOUT が巻数の比で 1 次側に戻って足されるためです。M1 には、これに耐えるものを選びます。"
+  note "1 次側と 2 次側は、T1 の中でつながっていません。この図では電圧を比べやすいように、同じ GND でかいています。本当に絶縁する時は、GND も 2 つに分けます。"
+
+@learn
+  need transformer inductor stored mosfet schottky isolation
+  need "フライバックのトランス" "普通のトランスは、1 次側に流した電力を、同時に 2 次側へ渡します。フライバックでは、2 次側を逆向きにつなぎ、ダイオードを入れて、同時には流れないようにします。オンの間はコイルとしてエネルギーをため、オフの間に 2 次側から出します。この図では GND を 1 つに描いていますが、絶縁する時は、2 次側の GND を 1 次側と分けます。"
+  step 963.5u "落ち着いた後の、M1 がオンの時間です。D が GND につながり、T1 の 1 次側に 5 V がかかります。電流は 0 から増え始め、もう {I(T1)} です。オフになる直前には {I(T1)@964.9u} になります。"
+  step 963.5u "この時、2 次側の S は {V(S)} です。巻数が 2 倍で、向きが逆だからです。D1 には逆向きの電圧がかかり、2 次側に電流は流れません。R1 の {I(R1)} は C1 が出しています。エネルギーは T1 の中にたまる一方です。"
+  step 965.2u "M1 がオフになると、1 次側の電流は止まります。たまったエネルギーは 2 次側から出るしかないので、S が {V(S)} に上がり、D1 を {I(D1)} が流れます。巻数が 2 倍なので、電流は 1 次側にあった時の約半分です。"
+  step 965.2u "2 次側の電圧は、巻数の比で 1 次側にも現れます。S の半分が電源の 5 V に足されて、D は {V(D)} になります。M1 は、電源より高いこの電圧に耐える必要があります。"
+  step 967u "S の電圧が逆向きにかかるので、2 次側の電流は {I(D1)} まで減りました。その間に C1 がたまり、VOUT は {V(VOUT)} に上がっています。"
+  step 970u "ためたエネルギーを出し切ると、D1 は止まり、S は {V(S)}、D は電源と同じ {V(D)} に戻ります。次のオンまで C1 だけが R1 に電流を渡し、VOUT は {V(VOUT)} に下がっていきます。"
+  calc Ipk = VDD * MCU.PWM.on / 20uH A "1 次側の電流の頂点です。1 次側のコイルは 20 µH で、電流は毎回 0 から始まります。"
+  calc E = 20uH * Ipk^2 / 2 J "1 回にためるエネルギーです。電流の 2 乗に比例するので、オンの時間を 2 倍にすると 4 倍になります。"
+  calc Pw = E * MCU.PWM.hz W "1 秒に運ぶ電力です。1 回分に、1 秒の回数をかけます。"
+  calc Vo = sqrt(Pw * R1) V "その電力を R1 がちょうど使い切る電圧です。P = V² ÷ R を V について解きました。D1 で失う分があるので、図ではこれより少し低くなります。"
+  calc VDD + (Vo + 0.4V) / 2 V "M1 にかかる電圧です。2 次側の電圧を巻数の比の 2 で割り、電源に足します。実物では、これに一瞬のはね上がりが加わるので、余裕のあるものを選びます。"
 
 @style
   lang ja
@@ -36,3 +52,16 @@ pin MCU.PWM  G  output
   note "When M1 goes off, the coil wants its current to go on. There is no way left for it in the first coil, so it moves to the second one and charges C1 through D1. This is called a flyback converter."
   note "Each turn carries the same energy. With a larger R1 less of it is used, and VOUT rises. It also rises with M1 on for longer, by the slider of MCU.PWM. A real supply watches VOUT and changes the time M1 is on to keep it the same."
   note "When M1 goes off, D goes higher than the 5 V of the supply, because VOUT comes back through the turns of the coils and is added to it. M1 has to stand that."
+  note "Inside T1 the two sides are not connected. They share one GND here only to make the voltages easy to compare. To really isolate them, each side gets a GND of its own."
+  need "The transformer of a flyback" "An ordinary transformer passes on the power of its primary side at the same moment. In a flyback the secondary side is joined the other way round and has a diode, so that the two never conduct together. In the on-time it stores energy like a coil, and in the off-time the energy comes out on the secondary side. This drawing has only one GND. Where the two sides are to be isolated, the secondary side gets a GND of its own."
+  step "Once settled, in the time when M1 is on. D is joined to GND, and 5 V stand across the primary side of T1. Its current starts from 0 and has grown to {I(T1)}. Just before M1 turns off it is {I(T1)@964.9u}."
+  step "Meanwhile S, on the secondary side, is at {V(S)}, because it has twice the turns and is wound the other way. The voltage across D1 is the wrong way round, and no current flows on the secondary side. The {I(R1)} of R1 come from C1. In T1 energy is only stored."
+  step "M1 turns off, and the primary current stops. The stored energy can only come out on the secondary side, so S goes up to {V(S)} and {I(D1)} flow through D1. With twice the turns, the current is about half of what it was on the primary side."
+  step "The voltage of the secondary side shows on the primary side too, by the turns ratio. Half of S is added to the 5 V of the supply, and D is at {V(D)}. M1 has to stand this, which is more than the supply."
+  step "The voltage of S stands the other way round and has brought the secondary current down to {I(D1)}. C1 has been filled meanwhile, and VOUT is up at {V(VOUT)}."
+  step "All the stored energy is out. D1 is off, S is back at {V(S)}, and D at the voltage of the supply, {V(D)}. Until the next on-time C1 alone feeds R1, and VOUT goes down to {V(VOUT)}."
+  calc "The peak of the primary current. The primary side is a coil of 20 µH, and its current starts from 0 each time."
+  calc "The energy stored each time. It goes with the square of the current, so twice the on-time gives four times as much."
+  calc "The power carried: the energy of one round times the rounds in a second."
+  calc "The voltage at which R1 uses up just that power. It is P = V² ÷ R, solved for V. As D1 loses some, it is a little less in the circuit here."
+  calc "The voltage M1 has to stand: that of the secondary side divided by the turns ratio of 2, and the supply. A real circuit adds a short spike to it, so choose one with room to spare."

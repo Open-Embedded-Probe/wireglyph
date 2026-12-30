@@ -21,6 +21,21 @@ SW1   OUT  GND "ショート"
   note "切れた後も、0 にはなりません。小さな電流が流れ続けて、自分を熱いままに保ちます。ショートをやめると、冷えて元に戻ります。つないだ機器が電流を取り続けていると、戻るのは遅くなります。"
   note "切れていない時にも抵抗があります。ここでは約 0.6 Ω で、200 mA で 0.1 V ほど下がります。LOAD1 を 1 A 以上にすると、ショートしなくても切れたままになります。"
 
+@learn
+  need ohm power fuse kirchhoff
+  need "熱がたまって温度が上がる" "部品で熱になる電力が、空気へ逃げる電力より大きいと、差がたまって温度が上がります。温度が上がるほど逃げる量も増えるので、やがて釣り合って止まります。部品には重さがあるので、温度は一気には変わりません。大きな電力なら速く、小さな電力ならゆっくり上がります。"
+  step 0.5 "ふだんの状態です。電流は VBUS から PTC1、LOAD1 を通って GND へ {I(PTC1)} だけ流れます。PTC1 は冷たく、抵抗は 1 Ω より小さいので、OUT は {V(OUT)} とほとんど下がりません。"
+  step 1.1 "SW1 でショートしました。止めるものは、PTC1 とショートした所の小さな抵抗だけなので、{I(PTC1)} が流れます。PTC1 はまだ冷たいので、抵抗は小さいままです。ここから、中に熱がたまっていきます。"
+  step 2 "PTC1 が熱くなり、抵抗が急に増え始めました。中のプラスチックが膨らんで、電気を通す粒どうしが離れるためです。電流は {I(PTC1)} に減り、残りの電圧は PTC1 が受け持つようになります。"
+  step 4.9 "電流は {I(PTC1)} まで減って落ち着きました。PTC1 の両端に {V(VBUS,OUT)} がかかり、この電力で自分を熱いままに保っています。熱が減ると抵抗が下がって電流が増えるので、ちょうど釣り合う所で止まります。"
+  step 6 "ショートがなくなりました。でも PTC1 はまだ熱く、抵抗が大きいので、OUT は {V(OUT)} にしかなりません。電力が減ったので、少しずつ冷えていきます。"
+  step 11.5 "すっかり冷えて抵抗が元に戻り、OUT は {V(OUT)}、電流は {I(PTC1)} です。交換しなくても、また使えます。"
+  calc V(VBUS,OUT)@0.5 / I(PTC1)@0.5 Ω "ふだんの PTC1 の抵抗です。両端の電圧を電流で割ります。"
+  calc V(VBUS,OUT)@4.9 / I(PTC1)@4.9 Ω "切れた後の抵抗です。何十倍にも増えていますが、無限大ではありません。"
+  calc V(VBUS,OUT)@1.1 * I(PTC1)@1.1 W "ショートした直後に、PTC1 が熱にする電力です。大きいので、1 秒ほどで熱くなります。"
+  calc V(VBUS,OUT)@4.9 * I(PTC1)@4.9 W "切れた後に、熱いままでいるための電力です。"
+  calc V(VBUS,OUT)@0.5 * I(PTC1)@0.5 W "ふだんの電力です。とても小さいので、空気へ逃げて、熱くはなりません。"
+
 @style
   lang ja
 
@@ -33,3 +48,15 @@ SW1   OUT  GND "ショート"
   note "The 500 mA it is marked with it lets through for ever. It takes more than that to trip it, and time for the heat to gather: the larger the current of the short circuit, the less. With its tenths of a second it is too slow to save an IC."
   note "Once tripped it still lets a little through, and that keeps it hot. When the short circuit is gone, it cools down and comes back. If what is plugged in goes on drawing current, that takes longer."
   note "It has some resistance before it trips, too: here about 0.6 Ω, which takes some 0.1 V at 200 mA. With LOAD1 at 1 A or more it stays tripped even with no short circuit."
+  need "Heat gathers and it gets hot" "When a part turns more power into heat than it gives off to the air, the difference gathers and it gets hotter. The hotter it is, the more it gives off, so in the end the two balance and it stops there. A part has some mass, so its temperature does not jump: with much power it rises quickly, with little slowly."
+  step "This is how it usually is. {I(PTC1)} flow from VBUS through PTC1 and LOAD1 to GND. PTC1 is cold and has less than 1 Ω, so OUT is hardly lower, at {V(OUT)}."
+  step "SW1 makes a short. All that is in the way is the small resistance of PTC1 and of the short itself, so {I(PTC1)} flow. PTC1 is still cold and its resistance small. From here on heat gathers in it."
+  step "PTC1 has become hot, and its resistance rises steeply. The plastic inside swells, and the grains that carry the current part from each other. The current has fallen to {I(PTC1)}, and more of the voltage stands across PTC1."
+  step "The current has settled at {I(PTC1)}. {V(VBUS,OUT)} stand across PTC1, and this power keeps it hot. If it cooled, its resistance would fall and more current would flow, so it stays where the two balance."
+  step "The short is gone. But PTC1 is still hot and its resistance large, so OUT only comes to {V(OUT)}. With less power in it, it cools little by little."
+  step "It has cooled down and its resistance is back: OUT is at {V(OUT)} and the current {I(PTC1)}. It can be used again without being replaced."
+  calc "The usual resistance of PTC1: the voltage across it divided by the current."
+  calc "Its resistance once it has tripped. It is tens of times larger, but not without end."
+  calc "The power PTC1 turns into heat right after the short. It is large, so it takes only a second or so to get hot."
+  calc "The power that keeps it hot once it has tripped."
+  calc "The usual power. It is so small that it goes off into the air, and PTC1 does not get hot."

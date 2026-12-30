@@ -23,8 +23,22 @@ pin GPS.TX  RXD  output
   measure falls GPS.RX is 3
   note "MCU の TX（送る端子）は相手の RX（受ける端子）へ、相手の TX は MCU の RX へつなぎます。TX どうしをつなぐと、出力がぶつかります。"
   note "何も送らない間、線は High です。Low が 1 ビット続くと始まりの合図で、その後に 8 ビットが下の桁から並び、最後は High に戻ります。A は 0x41 なので、1 0 0 0 0 0 1 0 の順です。"
-  note "クロックの線がないので、1 ビットの長さを両方で同じにしておきます。115200 bps なら 8.68 µs です。受ける側は、始まりの合図から時間を数えて、各ビットの真ん中を読みます。長さが 5 % も違うと、最後の方で隣のビットを読んでしまいます。"
+  note "クロックの線がないので、1 ビットの長さを両方で同じにしておきます。115200 bps なら 8.68 µs です。受ける側は、始まりの合図から時間を数えて、各ビットの真ん中を読みます。長さが 5 % も違うと、最後の方で隣のビットを読んでしまうことがあります。"
   note "2 つの部品の GND もつないでおきます。電圧の違う相手とは、そのままつながず、分圧などで合わせます。"
+
+@learn
+  need high-low output-pin input-pin binary uart rc-time
+  step 10u "まだ何も送っていません。TX はどちらも High を出し続けるので、TXD は {V(TXD)}、RXD は {V(RXD)} です。High で待つと決めてあるので、Low になった瞬間が「始まり」だと分かります。"
+  step 24u "20 µs に MCU の TX が Low になりました。これがスタートビットです。TXD は {V(TXD)} まで下がり、GPS はこの下がった瞬間から時間を数え始めます。1 ビットは 8.68 µs です。"
+  step 33u "始まりから 1.5 ビット後で、いちばん下の桁の真ん中です。TXD は {V(TXD)} で、GPS は 1 と読みます。続く 5 ビットは Low なので、線が動かなくても、GPS は時間だけを頼りに 0 を 5 つ数えます。"
+  step 85u "7 つ目の桁で、また 1 です。届いた順の 1 0 0 0 0 0 1 0 を逆に並べると 0100 0001、つまり 0x41 の A です。最後に High を 1 ビット（ストップビット）送り、線は待つ時の電圧に戻ります。"
+  step 125u "今度は GPS が返事を始めます。使うのは別の線なので、RXD が {V(RXD)} に下がり、TXD は {V(TXD)} のままです。送る線と受ける線が分かれているため、同時に送り合うこともできます。"
+  step 185u "RXD には K（0x4B）が、下の桁から 1 1 0 1 0 0 1 0 の順に出ます。ここは 7 つ目の桁の真ん中で、{V(RXD)} なので 1 です。MCU も同じように、始まりから時間を数えて読みます。"
+  step 32u C1=100n "長い線などで、容量が 100 nF まで増えた場合です。端子は中の 50 Ω を通して C1 を充電するので、すぐには上がりません。初めの桁が High になって 3 µs たっても {V(TXD)} です。線が重いほど、速い通信はできなくなります。"
+  calc Tbit = 1 / 115200 s "1 ビットの長さです。通信の速さの逆数になります。"
+  calc 10 * Tbit s "1 文字にかかる時間です。始まりの 1 ビット、中身の 8 ビット、終わりの 1 ビットを足して 10 ビットです。"
+  calc 8.5 * 5% % "2 つの部品の速さが 5 % 違う時の、最後の桁を読む場所のずれを、1 ビットの長さに対する割合で表します。最後の桁の真ん中は、始まりから 8.5 ビット後です。真ん中から 50 % ずれると隣のビットです。残りの余裕が少なく、波形のなまりなども加わるので、読み違えが起きます。"
+  calc τ = 50Ω * C1 s "線の電圧が変わる速さです。端子の中の 50 Ω と C1 の時定数で、1 ビットの長さより十分に短い必要があります。"
 
 @style
   lang ja
@@ -37,5 +51,16 @@ pin GPS.TX  RXD  output
   zoom "GPS sends back K"
   note "TX, the pin that sends, goes to RX of the other part, the pin that receives, and the other way round. Join TX to TX and two outputs fight."
   note "While nothing is sent the line is High. One bit of Low tells that a letter starts; its 8 bits follow, the lowest first, and the line goes back to High. A is 0x41, so its bits are 1 0 0 0 0 0 1 0."
-  note "There is no clock, so both parts are set to the same length of a bit: 8.68 µs at 115200 bps. The receiver counts the time from the start and reads in the middle of each bit. If the lengths differ by as much as 5 %, it reads the neighbour of one of the last bits."
+  note "There is no clock, so both parts are set to the same length of a bit: 8.68 µs at 115200 bps. The receiver counts the time from the start and reads in the middle of each bit. If the lengths differ by as much as 5 %, it may read the neighbour of one of the last bits."
   note "The GND of the two parts is joined as well. A part with another voltage is not connected directly, but through a divider or the like."
+  step "Nothing is sent yet. Both TX pins hold their lines High, so TXD is at {V(TXD)} and RXD at {V(RXD)}. Because waiting means High, the moment a line goes Low can only be a start."
+  step "At 20 µs the TX of the MCU went Low. This is the start bit. TXD is down at {V(TXD)}, and the GPS counts the time from the instant it fell. One bit lasts 8.68 µs."
+  step "One and a half bits after the start: the middle of the lowest bit. TXD is at {V(TXD)}, and the GPS reads a 1. The next five bits are all Low. The line does not move, and the GPS counts five 0s by time alone."
+  step "The seventh bit is a 1 again. What came was 1 0 0 0 0 0 1 0; turned round it is 0100 0001, or 0x41, the letter A. One more bit of High, the stop bit, brings the line back to where it waits."
+  step "Now the GPS begins its answer. It has a line of its own: RXD falls to {V(RXD)} while TXD stays at {V(TXD)}. With one line for each way, both could even send at the same time."
+  step "K is 0x4B, so 1 1 0 1 0 0 1 0 comes out on RXD, the lowest bit first. This is the middle of the seventh bit, at {V(RXD)}: a 1. The MCU reads it in the same way, by counting the time from the start."
+  step "The same with 100 nF on the lines, as with very long wires. The pin has to charge C1 through the 50 Ω inside it, so the line cannot go up at once: 3 µs after the first bit went High it has only come to {V(TXD)}. The heavier the line, the slower the letters have to be sent."
+  calc "How long one bit lasts: one divided by the speed."
+  calc "How long a letter takes. One bit to start, eight of data and one to stop make ten."
+  calc "If the two parts differ by 5 % in speed, this is how far from the middle the last bit is read, as a share of a bit; that middle comes 8.5 bits after the start. At 50 % it would be the bit next to it. Little room is left, and slow edges use up more of it, so letters go wrong."
+  calc "How fast the line can change: the time constant of the 50 Ω inside the pin and C1. It has to be much shorter than one bit."

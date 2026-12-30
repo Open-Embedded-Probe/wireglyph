@@ -21,6 +21,21 @@ pin U1.DATA   DATA  open-drain
   note "はじめの 2 バイトが湿度、次の 2 バイトが温度で、どちらも 10 倍の数です。0x01E0 = 480 なら 48.0 %、0x00F5 = 245 なら 24.5 ℃ です。最後の 1 バイトは前の 4 つを足したもので、読み違いを見つけるのに使います。0 ℃ より低い時は、温度の一番上の桁が 1 になります。"
   note "DS18B20 の 1-Wire とは、別の決まりです。同じ線に 2 つはつなげません。DHT11 は、MCU が 18 ms 以上引く必要があり、返す数は 10 倍していない整数です。どちらも、次に読むまで 2 秒空けます。"
 
+@learn
+  need pull-up open-drain one-wire binary
+  need "足し算で確かめる（チェックサム）" "送る側が、データのバイトをすべて足した数を最後に付けます。1 バイトに収まらない分は捨てます。受ける側も同じように足して、合わなければ、どこかを読み違えたと分かります。"
+  step 100u "MCU も U1 も線を引いていません。R1 が DATA を電源へつないでいるので {V(DATA)} です。DHT22 は、頼まれるまで何も送りません。"
+  step 800u "MCU が DATA を Low に引き、1 ms 以上そのままにします。R1 から MCU の端子へ {I(R1)} が流れ、DATA は {V(DATA)} です。この長い Low が「測った値をください」の合図です。"
+  step 1.415m "MCU が線を離すと、R1 が DATA を {V(DATA)} に戻します。ここからは、同じ線を U1 が使う番です。MCU は端子を入力にして、線を見ています。"
+  step 1.47m "U1 が DATA を {V(DATA)} に引きます。電流 {I(U1.DATA)} は、今度は U1 の端子へ流れます。80 µs の Low と 80 µs の High が「これから送ります」の返事です。"
+  step 2.142m "ここからがデータです。50 µs の Low の後、線が上がってから 40 µs たった所です。もう次の Low に入って {V(DATA)} なので、High は短かったと分かります。この桁は 0 です。"
+  step 2.219m "次の桁でも、線が上がってから 40 µs の所を見ます。今度はまだ {V(DATA)} なので、High が長い桁、つまり 1 です。MCU は、これを 40 回くり返します。"
+  step 7m "40 桁を送り終えると U1 は線を離し、DATA は {V(DATA)} に戻ります。MCU は 8 桁ずつまとめて 5 バイトにし、足し算が合うかを確かめます。"
+  calc N = round(U1.sees * 10) "U1 が温度として送る数です。小数点を使わずに済むよう、10 倍してあります。プログラムでは 10 で割ると温度に戻ります。"
+  calc 1 + 224 + 0 + 245 - 256 "はじめの値（0x01 0xE0 0x00 0xF5）での、確かめる足し算です。1 バイトは 255 までなので、あふれた 256 を引きます。最後のバイトがこれと同じ 0xD6 なら、正しく読めています。"
+  calc 80us + 80us + 40 * (50us + 70us) s "返事の始まりから 40 桁の終わりまでにかかる、いちばん長い時間です（すべて 1 の時）。この間に MCU が別の割り込みで止まると、長さを測り損ねます。"
+  calc VDD / (R1 + 50Ω) A "線を引いている間に、引く側の端子へ流れる電流です。50 Ω は、端子の中の抵抗です。"
+
 @style
   lang ja
 
@@ -31,3 +46,15 @@ pin U1.DATA   DATA  open-drain
   note "Then come 40 bits. Each begins with a Low of 50 µs, and the High behind it is some 27 µs long for a 0 and 70 µs for a 1. The MCU measures how long it is High to tell them apart."
   note "The first two bytes are the humidity and the next two the temperature, both times ten: 0x01E0 = 480 is 48.0 %, and 0x00F5 = 245 is 24.5 °C. The last byte is the sum of the other four, to find out when something was misread. Below 0 °C the highest bit of the temperature is 1."
   note "This is not the 1-Wire of a DS18B20, and there can be only one on a line. With a DHT11 the MCU has to pull for 18 ms or more, and the numbers are whole ones, not times ten. Leave either of them alone for 2 seconds before reading again."
+  need "Checking by a sum" "The sender adds up all the bytes of its data and sends the sum last, without what goes beyond one byte. The receiver adds up in the same way. If the two differ, something was misread."
+  step "Neither the MCU nor U1 pulls the line. R1 ties DATA to the supply, so it is at {V(DATA)}. A DHT22 sends nothing until it is asked."
+  step "The MCU pulls DATA Low and keeps it there for more than 1 ms. {I(R1)} flow through R1 into the pin of the MCU, and DATA is at {V(DATA)}. This long Low asks for what has been measured."
+  step "The MCU lets go and R1 takes DATA back to {V(DATA)}. From here on it is the turn of U1 on the same line. The MCU has made its pin an input and watches."
+  step "U1 pulls DATA to {V(DATA)}. The {I(U1.DATA)} now flow into the pin of U1. A Low of 80 µs and a High of 80 µs are its answer: I am about to send."
+  step "Now the data. After a Low of 50 µs the line went up, and this is 40 µs later. It is at {V(DATA)}, already in the next Low, so the High was a short one. This bit is a 0."
+  step "The next bit, again 40 µs after the line went up. This time it is still at {V(DATA)}: a long High, and so a 1. The MCU does this 40 times."
+  step "After 40 bits U1 lets go of the line and DATA is back at {V(DATA)}. The MCU puts the bits together by eights into five bytes and checks the sum."
+  calc "The number U1 sends for the temperature. It is taken times ten to do without a decimal point. The program divides by ten to get the temperature back."
+  calc "The sum to check by, for the values it begins with (0x01 0xE0 0x00 0xF5). A byte holds no more than 255, so the 256 that go over are taken off. If the last byte is the same, 0xD6, all was read correctly."
+  calc "The longest it can take from the start of the answer to the end of the 40 bits, if all of them are 1. If an interrupt keeps the MCU busy meanwhile, it gets the lengths wrong."
+  calc "The current that flows into whichever pin pulls the line. 50 Ω is what the pin has inside."

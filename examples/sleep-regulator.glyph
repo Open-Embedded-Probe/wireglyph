@@ -17,6 +17,17 @@ LOAD2  OUT2 GND  10uA 3.3V  "眠っているマイコン"
   note "働くのに必要な電圧の差も違います。BAT1 と BAT2 を下げていくと、AMS1117 は 4.4 V を切った所で 3.3 V を出せなくなります。MCP1703 は、電流が少なければ 3.3 V のすぐ上まで使えます。"
   note "その代わり、MCP1703 が流せるのは 250 mA までです。Wi-Fi のように一瞬大きな電流が要るものでは、流せる電流も確かめて選びます。"
 
+@learn
+  need current ohm regulator charge efficiency
+  step "左の電池からは、REG1 を通って LOAD1 へ {I(LOAD1)} が流れています。でも電池が出している電流は {I(BAT1)} です。残りは、REG1 の中の回路が自分の仕事に使い、GND へ流れています。"
+  step "右では、LOAD2 が同じ {I(LOAD2)} を使っていて、電池が出すのは {I(BAT2)} です。REG2 は中の回路がわずかな電流で動くように作られています。違いはレギュレーターだけです。"
+  step LOAD1=200m LOAD2=200m "マイコンが起きて大きな電流を使うと、電池は {I(BAT1)} と {I(BAT2)} を出し、差はほとんど目立ちません。自分で使う電流が効いてくるのは、負荷が眠っている間です。ただし、この時は電池の中の抵抗で VB1 が {V(VB1)} に下がり、OUT1 も {V(OUT1)} に下がります。"
+  step BAT1=3.8 BAT2=3.8 "電池が減って 3.8 V になった時です。REG1 は約 1.1 V の差を必要とするので、OUT1 は {V(OUT1)} に下がります。REG2 はわずかな差で働くので、OUT2 は {V(OUT2)} のままです。電池を最後の方まで使えます。"
+  calc h1 = 2000mA / I(BAT1) "左の電池がもつ時間を、h（時間）で表したものです。2000 mAh の電池は、2000 mA を 1 時間、1 mA なら 2000 時間流せます。"
+  calc h1 / 24 "左がもつ日数です。1 か月ももちません。"
+  calc 2000mA / I(BAT2) / 24 / 365 "右がもつ年数です。実際には、電池が自然に減る方が先に来ます。"
+  calc 10uA / I(BAT1) % "左の電池の電流のうち、マイコンに届いている割合です。ほとんどを REG1 が使っています。"
+
 @style
   lang ja
 
@@ -30,3 +41,11 @@ LOAD2  OUT2 GND  10uA 3.3V  "眠っているマイコン"
   note "An AMS1117 takes about 5 mA even with no load. That empties a battery of 2000 mAh in some 17 days. An MCP1703 takes 2 µA, so 12 µA in all. By the numbers that is more than 10 years: the battery runs down by itself sooner."
   note "They also differ in how much higher their input has to be. Turn BAT1 and BAT2 down: under 4.4 V the AMS1117 can no longer give 3.3 V. The MCP1703 goes on to just above 3.3 V when the current is small."
   note "In return the MCP1703 is made for no more than 250 mA. For something that takes a large current for a moment, such as Wi-Fi, check that as well."
+  step "From the battery on the left, {I(LOAD1)} flow through REG1 to LOAD1. Yet the battery gives {I(BAT1)}. The rest is what the circuit inside REG1 uses for its own work, and it flows to GND."
+  step "On the right LOAD2 takes the same {I(LOAD2)}, and the battery gives {I(BAT2)}. The circuit inside REG2 is made to work on very little. The regulator is all that differs."
+  step "When the MCU is awake and takes a large current, the batteries give {I(BAT1)} and {I(BAT2)}, which is hardly a difference. What a regulator uses for itself matters while the load sleeps. At this current, though, the resistance inside the battery brings VB1 down to {V(VB1)}, and OUT1 falls to {V(OUT1)}."
+  step "The batteries have run down to 3.8 V. REG1 needs about 1.1 V across it, so OUT1 falls to {V(OUT1)}. REG2 makes do with very little, and OUT2 is still at {V(OUT2)}. It can use the battery almost to its end."
+  calc "How many hours the battery on the left lasts. One of 2000 mAh gives 2000 mA for one hour, or 1 mA for 2000 hours."
+  calc "The days it lasts on the left: less than a month."
+  calc "The years it lasts on the right. In fact the battery runs down by itself sooner."
+  calc "The share of the current of the left battery that gets to the MCU. REG1 uses nearly all of it."

@@ -25,6 +25,20 @@ SW1   VBAT IN
   note "OUT は、電流が 0 の時に電源の半分の 2.5 V です。5 A 用なら 1 A ごとに 0.185 V 上がり、逆向きに流れると下がります。20 A 用は 0.1 V、30 A 用は 0.066 V です。"
   note "モーターは、止まっている間ほど大きな電流を取ります。回り始めは 2 A を超え、回り切ると 0.5 A ほどに減ります。10 bit で読むと 1 目盛りは約 26 mA なので、小さな電流を測るのには向きません。"
 
+@learn
+  need motor isolation adc power kirchhoff
+  need "ホール素子" "電流が流れると、そのまわりに磁気ができます。磁気の中に置くと、その強さに比例した電圧を出す部品がホール素子です。電流の通り道の近くに置くと、線に触れずに電流の大きさと向きが分かります。"
+  step 10m "SW1 が開いていて、モーターに電流は流れません。U1 の中を通る電流も 0 A ですが、OUT は {V(OUT)} です。電源の半分を 0 A の高さにしてあるので、どちら向きの電流も表せます。"
+  step 25m "SW1 が閉じ、電流が VBAT から SW1、U1 の IP+ から IP-、モーターを通って GND へ流れます。モーターはまだゆっくりなので、{I(MOT1)} もの電流です。OUT は {V(OUT)} に上がりました。"
+  step 25m "U1 の中の通り道は 1.2 mΩ しかないので、IP+ と IP- の電圧はどちらも約 {V(LOW)} で、ほとんど差がありません。測っても、モーターに届く電圧は減りません。LOW が 12 V より低いのは、SW1 の接点の抵抗のためです。"
+  step 60m "モーターが速く回るようになり、自分で作る電圧が VBAT を打ち消します。電流は {I(MOT1)} に減り、OUT も {V(OUT)} に下がりました。OUT は、電流の変化をそのまま写しています。"
+  step 190m "速さが落ち着くと、電流は {I(MOT1)}、OUT は {V(OUT)} です。0 A の時の 2.5 V からの差はわずかなので、小さな電流ほど読み取りは粗くなります。"
+  calc I = I(MOT1)@25m A "回り始めの電流です。下の 2 つの計算に使います。"
+  calc V5 / 2 + 0.185Ω * I V "その時の OUT の電圧です。0.185 V/A は 5 A 用の感度です。1 A あたりの電圧なので、式では抵抗と同じ Ω で書いています。"
+  calc (V(OUT)@190m - V5 / 2) / 0.185Ω A "逆に、OUT から電流を求める式です。プログラムではこの計算をします。"
+  calc V5 / 2 ^ 10 / 0.185Ω A "10 ビット（1024 段）で読んだ時の、数字 1 つ分の電流です。"
+  calc I ^ 2 * 1.2mΩ W "回り始めに、U1 の通り道が熱にする電力です。0.1 Ω の抵抗で測ると、これの約 80 倍になります。"
+
 @style
   lang ja
 
@@ -35,3 +49,14 @@ SW1   VBAT IN
   note "The side that measures is not joined to the way of the current. The 12 V of the motor and its noise do not reach the MCU directly. It works the same on the side of the supply and on that of ground."
   note "Without a current OUT is at half the supply, 2.5 V. In the version for 5 A it goes up by 0.185 V for each ampere, and down when the current comes the other way. For 20 A that is 0.1 V, and for 30 A 0.066 V."
   note "A motor takes the most while it stands still. More than 2 A flow at the start, and some 0.5 A once it is up to speed. Read with 10 bits, one step is about 26 mA, so this is not for small currents."
+  need "Hall element" "A current makes magnetism around it. A Hall element gives a voltage in proportion to the magnetism it is in. Put next to the path of a current, it tells how large the current is and which way it flows, without touching the wire."
+  step "SW1 is open and no current flows in the motor. The current through U1 is 0 A too, yet OUT is at {V(OUT)}. Half of the supply is the level for 0 A, so that a current either way can be shown."
+  step "SW1 is closed. Current flows from VBAT through SW1, through U1 from IP+ to IP-, and through the motor to GND. The motor is still slow, so as much as {I(MOT1)} flow. OUT has risen to {V(OUT)}."
+  step "The path inside U1 has only 1.2 mΩ, so IP+ and IP- are both at about {V(LOW)}, with next to no difference. Measuring takes nothing away from the motor. LOW is below 12 V because of the resistance of the contacts of SW1."
+  step "The motor has got faster, and the voltage it makes itself works against VBAT. The current is down to {I(MOT1)}, and OUT to {V(OUT)}. OUT copies whatever the current does."
+  step "Once the speed has settled, the current is {I(MOT1)} and OUT is at {V(OUT)}. That is little away from the 2.5 V of 0 A: the smaller the current, the coarser the reading."
+  calc "The current as the motor starts. Two of the sums below use it."
+  calc "The voltage of OUT then. 0.185 V/A is the sensitivity of the type for 5 A. As it is a voltage for each ampere, it is written in Ω here, like a resistance."
+  calc "The other way round: the current worked out from OUT. This is what the program does."
+  calc "The current that one count stands for when read with 10 bits (1024 steps)."
+  calc "The heat in the path of U1 as the motor starts. Measured with a resistor of 0.1 Ω it would be about 80 times this."

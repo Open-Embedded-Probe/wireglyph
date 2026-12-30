@@ -24,6 +24,20 @@ pin CHIP.SW  SW  open-drain 1 "動作"
   note "L1 の 50 nH は、5 cm ほどの細い配線の値です。L1 を大きくすると、VCC の揺れも大きくなります。だから C1 は、部品のすぐそばに短くつなぎます。"
   note "データシートに「電源の端子ごとに 0.1 µF」と書いてあるのは、このためです。"
 
+@learn
+  need capacitor inductor bypass stored resonance
+  step 0.1u "部品が休んでいる間、LOAD1 に電流は流れていません。L1 に電流がないので、VCC は電源と同じ {V(VCC)} で、C1 もその電圧まで充電されています。"
+  step 0.31u "部品が動くと、LOAD1 が急に {I(LOAD1)} を取ります。配線の L1 はコイルなので、電流はまだ {I(L1)} しか流れません。足りない分の {I(C1)} は、すぐそばの C1 が出します。"
+  step 0.4u "C1 は電気を出した分だけ電圧が下がり、VCC は {V(VCC)} です。VDD との差 {V(VDD,VCC)} が L1 にかかるので、L1 の電流が増えて {I(L1)} まで来ました。C1 が出す分は {I(C1)} に減っています。"
+  step 0.6u "L1 の電流は、LOAD1 が使う分を通りこして {I(L1)} になります。余った分は C1 に入り、VCC は {V(VCC)} に上がります。L1 と C1 の間で、小さな揺れがしばらく続きます。"
+  step 1.05u "部品が止まっても、L1 の電流は急に止まれず、まだ {I(L1)} 流れています。行き先は C1 です。C1 は大きいので、受け取っても電圧は少ししか上がらず、VCC はいちばん高い所でも {V(VCC)@1.1u} です。"
+  step 0.303u C1=off "C1 を外して、動き始めを見ます。電流を代わりに出すのは、部品の中のわずかな容量 C2 だけです。C2 の電圧はすぐに下がり、VCC は {V(VCC)} まで落ちます。L1 の電流が LOAD1 の分に追いつくまで、下がり続けます。"
+  calc 100mA * L1 / 3.3V s "配線のコイルに 3.3 V をまるごとかけても、電流が 100 mA に増えるまでに、これだけかかります。その間は、ほかから電流をもらう必要があります。"
+  calc Vdip = 100mA * sqrt(L1 / C1) V "VCC の下がり方の目安です。L1 にたまるエネルギーと、C1 が出すエネルギーを等しいと置くと出てきます。実際は、配線の抵抗などで少し小さくなります。"
+  calc V(VDD,VCC)@0.4u V "図の計算での下がり方です。上の目安と同じくらいです。"
+  calc 100mA * sqrt(L1 / C2) V "C1 がなく、部品の中の C2 だけの時の、下がり方の目安です。部品が使う電流も VCC と一緒に減るので、実際はこれより小さめですが、3.3 V の電源がこれだけ下がると、部品は正しく動けません。"
+  calc 1 / (2 * pi * sqrt(L1 * C1)) Hz "残る揺れの周波数です。L1 と C1 の共振で決まります。"
+
 @style
   lang ja
 
@@ -38,3 +52,14 @@ pin CHIP.SW  SW  open-drain 1 "動作"
   note "Take C1 out and VCC falls to about 1 V when the part begins and goes over 5 V when it stops. The part can fail, or even break."
   note "The 50 nH of L1 is that of about 5 cm of thin wiring. With a larger L1, VCC swings more. That is why C1 goes right beside the part, on short wires."
   note "It is also why datasheets ask for 0.1 µF at each supply pin."
+  step "While the part rests, no current flows through LOAD1. With none in L1 either, VCC is as high as the supply, {V(VCC)}, and C1 is charged to that voltage."
+  step "The part starts, and LOAD1 suddenly takes {I(LOAD1)}. The wiring L1 is a coil, so no more than {I(L1)} flows through it yet. The {I(C1)} still missing come from C1, close by."
+  step "What C1 has given has lowered its voltage: VCC is at {V(VCC)}. The {V(VDD,VCC)} between it and VDD stand across L1 and make its current grow, by now to {I(L1)}. C1 has to give only {I(C1)}."
+  step "The current of L1 goes past what LOAD1 uses, to {I(L1)}. The rest goes into C1 and lifts VCC to {V(VCC)}. A small swing between L1 and C1 goes on for a while."
+  step "The part stops, but the current of L1 cannot stop at once: {I(L1)} still flow. They go into C1, which is so large that its voltage hardly rises: at its highest, VCC is at {V(VCC)@1.1u}."
+  step "The start again, without C1. All that can help is C2, the little capacitance inside the part. Its voltage falls at once, and VCC drops to {V(VCC)}. It goes on falling until the current of L1 has caught up with what LOAD1 takes."
+  calc "Even with the whole 3.3 V across the wiring, its current takes this long to grow to 100 mA. Meanwhile the current has to come from somewhere else."
+  calc "Roughly how far VCC dips. It follows from setting the energy that goes into L1 equal to what C1 gives. The resistance of the wiring and the like make it a little less."
+  calc "The dip in the circuit here, about as large as the estimate above."
+  calc "The estimate of the dip without C1, with only C2 inside the part. In fact it is less, as the part takes less while VCC is low, but no part made for 3.3 V works properly through such a dip."
+  calc "The frequency of the swing that is left, set by the resonance of L1 and C1."

@@ -24,6 +24,20 @@ pin MCU.D2      SIG  input
   note "順に、機器の番号、それを逆にしたもの、ボタンの番号、それを逆にしたものです（NEC 方式）。0x00 0xFF 0x45 0xBA と読めれば、互いに逆になっているので、正しく届いています。"
   note "受信 IC の出力は、約 10 回分遅れて Low になり、同じくらい遅れて戻ります。長さはほとんど変わりません。点滅の速さが 10 % ずれると届かなくなります。電源には、100 Ω ほどと数 µF を通すと、雑音に強くなります。"
 
+@learn
+  need led photo frequency binary interrupt
+  need "38 kHz で点滅させる理由" "部屋の明かりや日光にも赤外線が含まれています。信号の赤外線を 1 秒に 38000 回点滅させておき、受ける側でその速さの点滅だけを取り出すと、ほかの光と区別できます。このように、信号を運ぶための速い繰り返しを搬送波（キャリア）と呼びます。"
+  step 0.5m "リモコンのボタンはまだ押されていません。REMOTE.OUT は離しているので LED1 に電流は流れず、暗いままです。受信 IC の U1 には何も届かないので、SIG は {V(SIG)} の High です。"
+  step 2.004m "ボタンが押され、合図の 9 ms の点滅が続いています。ここは点いている瞬間で、R1、LED1、REMOTE.OUT の順に {I(LED1)} が流れます。U1 は点滅が続く間、出力を Low にするので、SIG は {V(SIG)} です。"
+  step 12m "点滅が 4.5 ms 休みます。U1 には 38 kHz の光が来ないので、SIG は {V(SIG)} に戻ります。9 ms の Low と 4.5 ms の High の組はほかに出てこないので、MCU は「ここから始まる」と分かります。"
+  step 15.5m "1 桁目の短い点滅（0.56 ms）が終わった後の休みです。SIG は {V(SIG)} で、すぐに次の点滅が来ます。Low から次の Low までが 1.125 ms なので、MCU はこの桁を 0 と読みます。機器の番号 0x00 の 8 桁は、すべてこの形です。"
+  step 25.2m "9 桁目の休みです。0 なら、もう次の点滅で SIG が Low になっている頃ですが、まだ {V(SIG)} です。Low から次の Low までが 2.25 ms なので 1 です。0x00 を逆にした 0xFF なので、これが 8 回続きます。"
+  step 42.5m "ボタンの番号 0x45（0100 0101）の、一番下の桁の 1 で、その長い休みの間です。下の桁から 1 0 1 0 0 0 1 0 と届き、続けて逆の 0xBA が来ます。2 つを比べて、互いに逆になっていれば、MCU は 0x45 のボタンだと決めます。"
+  calc 1 / 38kHz s "点滅 1 回の時間です。LED が点くのは、そのうちの 3 分の 1 だけです。"
+  calc I = (VDD - 1.25V) / (R1 + 50Ω) A "点いている瞬間の電流です。約 20 mA の時の LED1 の電圧（約 1.25 V）を引いて、R1 と REMOTE.OUT の中の 50 Ω で割ります。"
+  calc I / 3 A "点滅が続いている間の、平均の電流です。3 分の 1 しか点かないので、瞬間に多く流しても、電池の減りと熱を抑えられます。"
+  calc 13.5ms + 16 * 1.125ms + 16 * 2.25ms s "全体の長さです。番号とその逆を送るので、32 桁のうち 0 と 1 はいつも 16 個ずつになり、どのボタンでも同じ長さです。"
+
 @style
   lang ja
 
@@ -36,3 +50,14 @@ pin MCU.D2      SIG  input
   note "It begins with 9 ms of flashes and 4.5 ms of dark, and 32 bits follow, the lowest first. Each begins with 0.56 ms of flashes. It is a 0 if the next ones come after 1.125 ms, and a 1 if after 2.25 ms. The MCU measures how long it is from one Low of SIG to the next."
   note "They are the number of the device, the same turned over, the number of the button, and that turned over (as NEC does it). With 0x00 0xFF 0x45 0xBA each is the other turned over, so all has come through."
   note "The output of the receiver goes Low some 10 flashes late and comes back about as late, so its length hardly changes. Flashes that are off by 10 % do not get through. Some 100 Ω and a few µF in its supply help against noise."
+  need "Why it flashes at 38 kHz" "The light in a room and daylight hold infrared as well. If the light of the signal flashes 38000 times a second and the receiver picks out only what flashes at that speed, it can be told from the rest. A fast repetition that carries a signal like this is called a carrier."
+  step "No button has been pressed yet. REMOTE.OUT has let go, no current flows in LED1, and it is dark. Nothing reaches U1, the receiver, so SIG is High, at {V(SIG)}."
+  step "A button is pressed, and the 9 ms of flashing that open the message are under way. This is a moment when it is lit: {I(LED1)} flow through R1, LED1 and REMOTE.OUT. While the flashing lasts U1 keeps its output Low, so SIG is at {V(SIG)}."
+  step "The flashing stops for 4.5 ms. With no light at 38 kHz reaching U1, SIG is back at {V(SIG)}. No other part of the message has 9 ms of Low followed by 4.5 ms of High, so the MCU knows that it begins here."
+  step "The pause after the short burst, 0.56 ms, of the first bit. SIG is at {V(SIG)}, and the next burst comes soon. From one Low to the next is 1.125 ms, so the MCU reads a 0. All eight bits of 0x00, the number of the device, look like this."
+  step "The pause in the ninth bit. For a 0 the next burst would have taken SIG Low by now, but it is still at {V(SIG)}. From Low to Low is 2.25 ms: a 1. This is 0xFF, the 0x00 turned over, so there are eight of them."
+  step "The long pause in the lowest bit, a 1, of the button’s number 0x45 (0100 0101). It arrives as 1 0 1 0 0 0 1 0, and 0xBA, its opposite, follows. The MCU compares the two, and if each is the opposite of the other, it takes it as button 0x45."
+  calc "The time of one flash. The LED is lit for only a third of it."
+  calc "The current while it is lit: the supply less the voltage of LED1 at about 20 mA, some 1.25 V, over R1 and the 50 Ω inside REMOTE.OUT."
+  calc "The average current during a burst. As it is lit for only a third of the time, a large current for a moment costs little battery and heat."
+  calc "How long it all takes. Each number is sent with its opposite, so of the 32 bits 16 are 0 and 16 are 1, and every button takes the same time."

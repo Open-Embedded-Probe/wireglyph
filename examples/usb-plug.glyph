@@ -23,6 +23,21 @@ pin PC.VBUS  PLUG  output 50m
   note "跳ね上がりは、抵抗の小さいセラミックコンデンサーほど大きくなります。電解コンデンサーを並べるか、C1 と直列に 1 Ω ほどの抵抗を入れたコンデンサーを足しても抑えられます。"
   note "USB の決まりでは、差した時に見えるコンデンサーは 10 µF までです。もっと大きな容量が要る時は、CH217 のような、電流を抑えるスイッチの先に置きます。"
 
+@learn
+  need capacitor inductor inrush resonance esd max-rating
+  step 2u "まだ差していません。C1 は空で、VBUS は {V(VBUS)} です。ケーブルを表す L1 にも、電流は流れていません。"
+  step 7u "差した瞬間に、L1 の左の端が 5 V 近くになります。右の VBUS はまだ {V(VBUS)} なので、差の電圧が L1 にかかり、電流がどんどん増えます。もう {I(L1)} で、ほとんどが C1 に入ります。"
+  step 11u "VBUS が 5 V に届きました。両端の差がなくなったので、L1 の電流はもう増えません。でも、コイルの電流は急には止まれず、まだ {I(L1)} が流れ込みます。C1 はさらにたまり、VBUS は 5 V を超えていきます。"
+  step 14u "VBUS が 6 V を超えると、TVS1 が GND へ流し始めます。今は {I(TVS1)} を引き受けているので、C1 にたまる分が減り、VBUS は {V(VBUS)} で頭打ちになります。L1 の電流は減っていく途中です。"
+  step 15.3u TVS1=off "TVS1 を外すと、行き場は C1 だけです。L1 にたまったエネルギーがすべて C1 に移り、VBUS は {V(VBUS)} まで上がります。LOAD1 の最大の 7 V を超えます。"
+  step 20u "VBUS が 5 V より高いので、今度は C1 から L1 を通って、パソコンの側へ {I(L1)} が戻っています。このため VBUS は下がり、下がりすぎると、また流れ込みます。"
+  step 99u "行ったり来たりするたびに、ケーブルなどの抵抗が熱に変えるので、揺れは小さくなります。最後は VBUS が {V(VBUS)} で落ち着き、L1 には LOAD1 の分の電流だけが流れます。"
+  calc Z = sqrt(L1 / C1) Ω "L1 と C1 の組み合わせが、差した瞬間に見せる抵抗のような値です。小さいほど、大きな電流が流れます。"
+  calc 5V / Z A "抵抗がまったくない時の、電流のいちばん高い所です。この図では、ケーブルとパソコンの側の抵抗 0.15 Ω があるので、これより小さくなります。"
+  calc I(L1)@9.3u A "図の計算での、いちばん高いあたりの電流です。"
+  calc pi * sqrt(L1 * C1) s "抵抗も TVS1 もない時に、差してから VBUS がいちばん高くなるまでの時間です。揺れの半分の時間にあたります。"
+  calc 2 * 5V V "その時の VBUS です。電源の 2 倍まで上がります。抵抗と LOAD1 がある分、実際はこれより低くなりますが、7 V を超えることは珍しくありません。"
+
 @style
   lang ja
 
@@ -34,3 +49,15 @@ pin PC.VBUS  PLUG  output 50m
   note "Take TVS1 away, and a supply of 5 V gives more than 7 V. An IC with a maximum of 7 V may be destroyed just by plugging in. TVS1 leads away to GND only what is too much."
   note "The lower the resistance of C1, as in a ceramic capacitor, the higher it goes. An electrolytic capacitor beside it helps, or another one with a resistor of about 1 Ω in series."
   note "By the rules of USB, no more than 10 µF may be seen as it is plugged in. Where more is needed, put it behind a switch that holds the current back, such as a CH217."
+  step "Nothing is plugged in yet. C1 is empty and VBUS at {V(VBUS)}. No current flows in L1, which stands for the cable."
+  step "At the moment of plugging in, the left end of L1 goes to nearly 5 V. VBUS on the right is still at {V(VBUS)}. The difference stands across L1, and its current grows quickly. It is {I(L1)} already, and nearly all of it goes into C1."
+  step "VBUS has come to 5 V. With no difference left between its ends, the current of L1 no longer grows. But the current of a coil cannot stop at once: {I(L1)} still flow in. C1 fills further, and VBUS goes on past 5 V."
+  step "Past 6 V, TVS1 begins to lead current to GND. Now it takes {I(TVS1)}, so less goes into C1 and VBUS gets no higher than about {V(VBUS)}. The current of L1 is on its way down."
+  step "Without TVS1 there is nowhere to go but C1. All the energy kept in L1 moves into C1, and VBUS climbs to {V(VBUS)}. That is above the maximum of LOAD1, 7 V."
+  step "VBUS is above 5 V, so now {I(L1)} flow back from C1 through L1 to the computer. That takes VBUS down, and when it has gone too low, current flows in again."
+  step "Each time it goes to and fro, the resistance of the cable and the rest turns some of it into heat, and the swing gets smaller. In the end VBUS settles at {V(VBUS)}, and L1 only carries the current of LOAD1."
+  calc "What L1 and C1 together look like at the moment of plugging in, as if they were a resistor. The smaller it is, the larger the current."
+  calc "The highest current if there were no resistance at all. Here it is less, as the cable and the computer have 0.15 Ω."
+  calc "About the highest current of the circuit here."
+  calc "The time from plugging in until VBUS is at its highest, with neither resistance nor TVS1. It is half of one swing."
+  calc "VBUS at that time: it goes up to twice the supply. With some resistance and LOAD1 it stays lower, but more than 7 V is nothing unusual."

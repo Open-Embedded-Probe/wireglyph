@@ -22,6 +22,20 @@ R2    RM GND   45    "受ける側"
   note "コモンモードチョークは、2 本の線を同じ鉄心に巻いたものです。行きと帰りの信号の電流は磁気が打ち消し合うので、そのまま通ります。同じ向きに流れるノイズの電流は、コイルに邪魔されます。値を小さくすると、RP と RM にもノイズが出てきます。"
   note "USB 用の部品には、インダクタンスではなく 100 MHz でのインピーダンスが書いてあります。90 Ω なら約 140 nH です。止めたノイズは消えるわけではなく、手前の DP と DM では大きくなります。"
 
+@learn
+  need differential inductor frequency noise ohm
+  need "同じ鉄心に巻いた 2 つのコイル" "コイルに電流を流すと磁気ができ、その磁気の変化が、電流の変化を邪魔します。2 本の線を同じ鉄心に巻くと、磁気は 2 本分の合計で決まります。同じ向きの電流なら足し合わされて強く邪魔し、逆向きで同じ大きさの電流なら打ち消し合って、邪魔をしません。"
+  step 30n "この瞬間のノイズの電流は 0 で、送っている信号は D+ が High、D- が Low です。HOST の中の 45 Ω と、受ける側の 45 Ω で分かれるので、RP と RM の差は {V(RP,RM)} です。受ける側は、この差で 1 か 0 かを決めます。"
+  step 32.5n "ノイズの電流が、2 本の線に {I(I1)} ずつ、同じ向きに流れ込みます。DP は {V(DP)} に、DM は {V(DM)} に、そろって上がります。片方だけではなく、両方が同じだけ動くのが、こうしたノイズの特徴です。"
+  step 32.5n "チョークの後ろを見ます。ノイズの電流は 2 本とも同じ向きなので、CMC1 が邪魔をして、ほとんどは HOST の側へ流れます。RM は {V(RM)} で、手前の DM の {V(DM)} ほどは動きません。"
+  step 32.5n "信号はどうでしょうか。DP と DM の差は {V(DP,DM)}、RP と RM の差は {V(RP,RM)} で、減っていません。信号の変化は 2 本で逆向きなので、磁気が打ち消し合い、CMC1 を素通りします。"
+  step 32.5n CMC1=1n "CMC1 を 1 nH にすると、ほとんど邪魔をしません。RM は {V(RM)} まで持ち上がり、手前の DM と同じだけ動きます。差は {V(RP,RM)} で正しいままですが、線全体が大きく揺れると、受ける側の部品が読める範囲を外れます。"
+  step 60n "信号が逆になり、D- が High です。RP と RM の差は {V(RP,RM)} と、マイナスに変わりました。チョークがあっても、信号はきちんと切り替わっています。"
+  calc Z = 2 * pi * 100MHz * CMC1 Ω "100 MHz での、同じ向きの電流への邪魔の大きさです。部品の表に 90 Ω と書いてあるものにあたります。"
+  calc 6mA / 2 * 45Ω V "チョークがない時に、RP と RM に出るノイズの大きさです。6 mA は、HOST の 45 Ω と受ける側の 45 Ω に半分ずつ分かれます。"
+  calc 6mA * 45Ω / sqrt((45Ω + 45Ω)^2 + (2 * Z)^2) * 45Ω V "チョークがある時の大きさです。同じ鉄心にもう 1 本の電流も流れているので、1 本の線から見た邪魔は Z の 2 倍になります。"
+  calc 0.8V * 45Ω / (45Ω + 45Ω) V "受ける側に届く信号の大きさです。CMC1 が式に出てこないのは、信号を邪魔しないからです。"
+
 @style
   lang ja
 
@@ -35,3 +49,14 @@ R2    RM GND   45    "受ける側"
   note "In high-speed USB, D+ and D- carry opposite signals, and the receiver looks at the difference between the two. Noise from outside gets onto both lines nearly alike, as they run side by side. Here it is drawn as sources of current."
   note "A common-mode choke has both lines wound on one core. The current of the signal goes out on one line and back on the other, so its magnetism cancels and it passes as it is. The current of the noise goes the same way in both, and the coils hold it back. Make the value smaller, and the noise shows up at RP and RM too."
   note "Parts for USB are sold by their impedance at 100 MHz and not by their inductance: 90 Ω is about 140 nH. The noise that is stopped is not gone. It gets larger at DP and DM, before the choke."
+  need "Two coils on one core" "A current in a coil makes magnetism, and as this changes, it holds back the change of the current. With two lines on one core, the magnetism goes by the sum of both. Currents in the same direction add up and are held back strongly. Currents of the same size in opposite directions cancel out, and are not held back."
+  step "At this moment the current of the noise is 0, and the signal has D+ High and D- Low. It is shared between the 45 Ω inside HOST and the 45 Ω at the receiver, so RP and RM are {V(RP,RM)} apart. From this difference the receiver tells a 1 from a 0."
+  step "A current of noise, {I(I1)} each, flows into both lines in the same direction. DP goes up to {V(DP)} and DM to {V(DM)}, both together. This is what such noise is like: not one line moves but both, by the same amount."
+  step "Now behind the choke. The current of the noise has the same direction in both lines, so CMC1 holds it back, and most of it flows towards HOST. RM is at {V(RM)} and does not move as DM does in front, at {V(DM)}."
+  step "And the signal? DP and DM are {V(DP,DM)} apart, RP and RM {V(RP,RM)}: nothing is lost. The signal changes in opposite directions on the two lines, so the magnetism cancels and it passes CMC1 as if it were not there."
+  step "With 1 nH, CMC1 holds back next to nothing. RM is lifted to {V(RM)}, moving as much as DM in front of it. The difference is still right, at {V(RP,RM)}, but if both lines swing far, they leave the range the receiver can read."
+  step "The signal has turned round and D- is High. From RP to RM it is now {V(RP,RM)}, below zero. The choke does not keep the signal from changing over."
+  calc "How much a current in the same direction is held back at 100 MHz. In a table of parts, this is the one marked 90 Ω."
+  calc "The size of the noise at RP and RM without a choke. The 6 mA are shared, half each, by the 45 Ω of HOST and the 45 Ω of the receiver."
+  calc "Its size with the choke. The other line on the same core carries the same current, so one line is held back by twice Z."
+  calc "The size of the signal that arrives. CMC1 is not in this formula, as it does not hold the signal back."

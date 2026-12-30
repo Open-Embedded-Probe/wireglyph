@@ -16,6 +16,20 @@ pin MCU.ADC  OUT  analog
   note "電源の電圧が少し変わっても、A と B が同じように動くので、差が 0 の所はずれません。ひずみゲージや圧力センサーの中も、4 本の抵抗によるこの形です。"
   note "R3 は、流れる電流を約 4.5 mA に抑えています。多く流すと、測る抵抗が自分の熱で温まります。実際には 1 mA ほどにすることが多いです。"
 
+@learn
+  need ohm divider bridge gain adc power
+  need "測温抵抗体（Pt100）" "白金は、温度が 1 ℃ 上がると、抵抗が 0 ℃ の時の約 0.385 % ずつ増えます。Pt100 は 0 ℃ で 100 Ω に作られた部品で、1 ℃ につき約 0.385 Ω 増えます。サーミスターより変化は小さいけれど、直線に近く、正確で、長い間ずれません。"
+  step "左側では、電源から R1、R2 を通って {I(R1)} が流れます。R1 と R2 は変わらないので、つなぎ目の A はいつも {V(A)} です。これが比べる相手になります。"
+  step "右側は、同じ形で R2 の所が Pt100（R4）です。今は 110 Ω で R2 より少し大きいので、B は {V(B)} と、A より少し高くなります。差は {V(B,A)} しかありません。"
+  step "AMP1 は、B と A の差だけを 20 倍して OUT に出します。両方に共通の約 0.45 V は、引き算で消えます。OUT は {V(OUT)} になり、マイコンの AD 変換で細かく読めます。"
+  step R4=100 "R4 が 100 Ω、つまり 0 ℃ の時は、左右の分け方が同じになります。A も B も {V(B)} で、差がないので OUT は {V(OUT)} です。これを「ブリッジが釣り合っている」と言います。"
+  step R4=138.5 "100 ℃ にあたる 138.5 Ω では、B は {V(B)} に上がり、OUT は {V(OUT)} になります。0 ℃ から 100 ℃ までの変化を、電源の範囲いっぱいに近い広さで見られます。"
+  calc VA = VCC * R2 / (R1 + R2) V "A の電圧です。R1 と R2 の分圧で決まり、温度では変わりません。"
+  calc VB = VCC * R4 / (R3 + R4) V "B の電圧です。R4 が変わると動きます。"
+  calc 20 * (VB - VA) V "OUT の電圧です。差を 20 倍します。"
+  calc (R4 - 100Ω) / 0.385Ω °C "抵抗を温度に直します。1 ℃ で約 0.385 Ω 増えることから求めます。細かく測る時は、少し曲がっている分も式で直します。"
+  calc I(R4)^2 * R4 W "R4 が自分で出す熱です。自分の熱で温まると、温度を高く読みます。電流を半分にすると、熱は 4 分の 1 になります。"
+
 @style
   lang ja
 
@@ -26,3 +40,14 @@ pin MCU.ADC  OUT  analog
   note "So A is made beside it, divided in the same ratio, and only the difference is taken. At 0 °C that is nothing. With the 0.45 V that never move out of the way, it stays within the supply even 20 times as large."
   note "When the supply changes a little A and B move alike, and where there is no difference there still is none. A strain gauge or a pressure sensor is four resistors like these inside."
   note "R3 keeps the current at about 4.5 mA. More would warm up the very resistor that is measured. Often it is only about 1 mA."
+  need "Pt100, platinum for temperatures" "For each °C the resistance of platinum goes up by about 0.385 % of what it is at 0 °C. A Pt100 is made to have 100 Ω at 0 °C, so it gains about 0.385 Ω per °C. That is less than a thermistor changes, but it is close to a straight line, exact, and stays so for years."
+  step "On the left {I(R1)} flow from the supply through R1 and R2. Neither of them changes, so A between them is always at {V(A)}. This is what the other side is compared with."
+  step "The right side is built the same, with a Pt100, R4, in the place of R2. It has 110 Ω now, a little more than R2, so B is a little higher than A, at {V(B)}. The difference is only {V(B,A)}."
+  step "AMP1 takes just the difference between B and A, 20 times, and puts it on OUT. The 0.45 V or so that both have cancels out. OUT is at {V(OUT)}, which the converter of an MCU can read finely."
+  step "When R4 has 100 Ω, which is 0 °C, both sides divide the supply alike. A and B are both at {V(B)}, there is no difference and OUT is at {V(OUT)}. The bridge is said to be balanced."
+  step "At 138.5 Ω, which is 100 °C, B has risen to {V(B)} and OUT is at {V(OUT)}. The change from 0 °C to 100 °C now fills a good part of the range up to the supply."
+  calc "The voltage at A, from the divider of R1 and R2. The temperature does not change it."
+  calc "The voltage at B. It moves when R4 changes."
+  calc "The voltage at OUT: the difference, 20 times."
+  calc "The resistance made into a temperature, from the 0.385 Ω or so that it gains per °C. For an exact value a formula also allows for the slight bend of the line."
+  calc "The heat R4 makes itself. If it warms itself up, the temperature reads too high. Half the current makes a quarter of the heat."

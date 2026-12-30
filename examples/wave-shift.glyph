@@ -20,7 +20,18 @@ OP1  OUT GND  N   ±5V
   measure swing OUT 36m..40m
   note "OP1 は上下を逆にして出します。C と R の組は、1 つごとに波を少しずらします。3 組で合わせて半周期ずれる周波数では、もう一度逆になって元にそろい、波が回り続けます。"
   note "その周波数は 1 ÷ (2π × √6 × R × C) で、ここでは約 650 Hz です。3 組を通る間に波は 29 分の 1 になるので、OP1 には 29 倍より大きい倍率（R4 ÷ R3）が要ります。"
-  note "ここでは 39 倍なので、波は回るたびに少しずつ育ち、電源の端で頭打ちになって止まります。頭打ちになると、周波数は計算より 1 割ほど低くなります。R4 を 270 kΩ より小さくすると、波は育たずに消えます。"
+  note "ここでは 39 倍なので、波は回るたびに少しずつ育ち、電源の端で頭打ちになって止まります。頭打ちになると、周波数は計算より 1 割ほど低くなります。R4 を 290 kΩ より小さくすると、波は育たずに消えます。"
+
+@learn
+  need sine opamp virtual-short gain rc-filter oscillation
+  step 16.02m "育っている途中で、OUT が頂点の時です。C と R の組を通るたびに、波は小さくなり、頂点の来る時刻が早い方へずれます。3 組を通ると、ずれは半周期になります。OUT が {V(OUT)} の時に、C は {V(C)} と、小さくなって上下が逆です。"
+  step 16.02m "R3 の右の N は、OP1 が 0 V に保っています。そのため、R3 が 3 組目の R の役も兼ねます。R3 に流れる {I(R3)} は、そのまま R4 を流れて OUT の電圧になります。N が − の入力なので、ここでもう一度上下が逆になり、元の波と向きがそろいます。"
+  step 17.75m "1 周期後の頂点です。{V(OUT)@16.02m} だった OUT が、{V(OUT)} になりました。3 組を通って 29 分の 1 に減っても、OP1 が 39 倍にするので、1 周するたびに大きくなります。"
+  step 34.1m "育ち続けた OUT は、電源の端の {V(OUT)} で止まりました。OP1 はこれ以上動けないので、N も 0 V からずれて {V(N)} です。頭打ちの分だけ倍率が下がったのと同じになり、波はもう大きくなりません。"
+  step 35m "半周期後には、反対の端の {V(OUT)} まで動いています。頭打ちになるので、OUT の上下は平らです。きれいな正弦波がほしい時は、R4 を小さくして倍率を 29 倍に近づけるか、波が大きくなると倍率が下がるしくみを足します。"
+  calc 1 / (2 * pi * sqrt(6) * R1 * C1) Hz "3 組を合わせてちょうど半周期ずれる周波数です。√6 は、3 組がつながって互いに影響し合うことを入れて計算すると出てきます。"
+  calc R4 / R3 "OP1 の倍率です。29 より大きければ、波が育ちます。"
+  calc 29 * R3 Ω "波が続くために必要な、R4 の最低の値です。部品のばらつきがあるので、これより少し大きくします。"
 
 @style
   lang ja
@@ -30,4 +41,12 @@ OP1  OUT GND  N   ±5V
   zoom "once grown"
   note "OP1 turns what it gives upside down. Each pair of C and R shifts the wave a little. At the frequency where three pairs come to half a period, it is turned over once more, fits what it began as, and goes round and round."
   note "That frequency is 1 / (2π × √6 × R × C), here about 650 Hz. On its way through the three pairs the wave comes down to a 29th, so OP1 has to amplify more than 29 times (R4 / R3)."
-  note "Here that is 39 times: the wave grows a little each time round, until the ends of the supply stop it, which also makes it about a tenth slower. With R4 under 270 kΩ it does not grow but dies away."
+  note "Here that is 39 times: the wave grows a little each time round, until the ends of the supply stop it, which also makes it about a tenth slower. With R4 under 290 kΩ it does not grow but dies away."
+  step "The wave is still growing, and OUT is at a top. Each pair of C and R makes the wave smaller and its tops come earlier. After three pairs that is half a period. While OUT is at {V(OUT)}, C is at {V(C)}: smaller, and upside down."
+  step "OP1 holds N, on the right of R3, at 0 V. That lets R3 also be the R of the third pair. The {I(R3)} in R3 flow on through R4 and set the voltage of OUT. As N is the − input, the wave is turned over once more here and fits the one it began as."
+  step "The top one period later. OUT was at {V(OUT)@16.02m} and is now at {V(OUT)}. The three pairs bring it down to a 29th, but OP1 makes it 39 times as large, so it grows each time round."
+  step "OUT went on growing until it was stopped at the end of the supply, {V(OUT)}. OP1 can go no further, so N is no longer at 0 V but at {V(N)}. It is as if OP1 amplified less, by as much as is cut off, and the wave grows no more."
+  step "Half a period later it has gone to the other end, {V(OUT)}. As it is cut off there, OUT is flat at the top and the bottom. For a clean sine wave, bring OP1 closer to 29 times with a smaller R4, or add something that makes it amplify less as the wave gets larger."
+  calc "The frequency at which the three pairs together shift by just half a period. The √6 comes out when one reckons with how the three, joined in a row, act on each other."
+  calc "How much OP1 amplifies. Above 29 the wave grows."
+  calc "The least R4 may be for the wave to go on. As parts differ, take a little more."

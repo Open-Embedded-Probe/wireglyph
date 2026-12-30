@@ -28,6 +28,23 @@ pin U1.SDO   GND  input
   note "I2C で使う時は、CS を電源につなぎます。つながないままだと、I2C か SPI かが決まりません。SDO は、GND なら番地が 0x53、電源なら 0x1D になります。"
   note "動かしている間は、重力に動きの分が足されます。速い動きの中で傾きを知るには、角速度を測るセンサーと組み合わせます。"
 
+@learn
+  need i2c open-drain binary
+  need "加速度センサーと重力" "加速度センサーの中には、細いばねで支えた小さなおもりがあり、そのずれから、かかっている力を知ります。止まっている時にかかるのは重力（1 g）だけなので、重力がどの軸にどれだけかかるかを見ると、傾きが分かります。"
+  need "sin、cos と角度" "長さ 1 の矢印を θ だけ傾けると、横の長さが sin θ、縦の長さが cos θ になります。30° なら 0.5 と 0.87 です。横 ÷ 縦（tan θ）から角度を求めるのが atan です。プログラムでは、符号も見て 360° を区別する atan2 を使います。"
+  step 50u "誰も線を引いていないので、SDA は {V(SDA)} です。U1 は電源が入ったばかりで、待機しています。この時に読んでも 0 しか返りません。"
+  step 123.2u "MCU が番地 0x53 を書く向きで送ると、U1 が SDA を {V(SDA)} に引いて返事をします。R1 からの {I(U1.SDA)} が、U1 の端子へ流れます。"
+  step 190.7u "MCU は 0x2C 番から続けて 0x0D と 0x08 を書きました。最後のバイトにも、U1 が {V(SDA)} で返事をします。0x2D 番に入った 0x08 の 1 の桁が「測り始める」のスイッチです。"
+  step 1.5m "U1 は、傾きに応じて動いた小さなおもりの位置を、電気の量に直して測っています。線は {V(SDA)} のままで、初めの値はまだできていません。"
+  step 3.07465m "読み始めました。初めに届くのは X の下の 8 桁です。U1 が線を離しているので SDA は {V(SDA)}、いちばん上の桁が 1 で、0x80 です。上の 8 桁の 0x00 と合わせると、X は 128 です。"
+  step 3.16465m "Y の 2 バイト（傾けていないので 0）の後、Z の下の 8 桁が届いています。ここも {V(SDA)} で 1 です。0xDE は 222 なので、Z は 222 です。"
+  step 3.5m "6 バイトを一度に読み終わり、線は {V(SDA)} に戻りました。MCU は X と Z の比から、傾きを計算します。U1 のつまみで傾きを変えて、波形の下の数が変わる様子を見てください。"
+  calc 128 / 256 "X を g に直します。1 g が 256 です。sin 30° と同じ 0.5 になります。"
+  calc atan(128 / 222) ° "はじめの値（X が 128、Z が 222）から求めた傾きです。"
+  calc sqrt(128^2 + 222^2) / 256 "確かめの計算です。止まっていれば、どう傾けても X と Z を合わせた大きさは 1 g です。1 から大きくずれる時は、動きの分が混ざっています。"
+  calc atan(1 / 256) ° "水平に近い所で、X が 1 だけ変わる傾きです。これより小さな傾きの違いは、1 回読むだけでは分かりません。"
+  calc 1 / 800Hz + 1.1ms s "測り始めてから、初めの値ができるまでの時間です。1 秒に 800 回の設定での 1 回分に、立ち上がりの 1.1 ms を足します。この時間を待ってから読みます。"
+
 @style
   lang ja
 
@@ -40,3 +57,17 @@ pin U1.SDO   GND  input
   note "It is asleep after power-up and begins to measure once 0x08 is written to 0x2D. That goes together with 0x2C, the register before it, which is set to 800 times a second (0x0D). The first value is there some 2.4 ms later, and until then it gives 0."
   note "For I2C, CS goes to the supply. Left open, it is not settled whether it talks over I2C or SPI. With SDO on GND its address is 0x53, with SDO on the supply 0x1D."
   note "While it is moved, that is added to the pull of the earth. To know the angle of something that moves fast, it is used together with a sensor for how fast something turns."
+  need "Accelerometers and gravity" "Inside an accelerometer there is a tiny weight held by thin springs, and how far it is shifted tells the force on it. At rest the only force is gravity (1 g). How much of it falls on each axis shows how far the sensor leans."
+  need "sin, cos and an angle" "Tilt an arrow of length 1 by θ: it reaches sin θ to the side and cos θ up, which is 0.5 and 0.87 for 30°. atan finds the angle from side ÷ up (tan θ). A program uses atan2, which looks at the signs too and so covers all 360°."
+  step "Nobody pulls the line, so SDA is at {V(SDA)}. U1 has just got its supply and is on standby. Read now, it would only give 0."
+  step "The MCU sends the address 0x53 with the bit for writing, and U1 pulls SDA to {V(SDA)} to answer. The {I(U1.SDA)} of R1 flow into the pin of U1."
+  step "The MCU has written 0x0D and 0x08, from 0x2C on. U1 answers the last byte too, with {V(SDA)}. In the 0x08, now in 0x2D, the bit that is 1 is the switch to start measuring."
+  step "U1 measures where the tiny weight has gone as it leans, by turning its position into an electrical quantity. The line stays at {V(SDA)}, and there is no first value yet."
+  step "Now it is read. The first to come are the lower 8 bits of X. U1 has let go of the line, so SDA is at {V(SDA)}: the highest of them is a 1, which makes 0x80. With 0x00 for the upper 8 bits, X is 128."
+  step "After the two bytes of Y, 0 as it does not lean that way, the lower 8 bits of Z are coming in. Here too it is {V(SDA)}, a 1. 0xDE is 222, so Z is 222."
+  step "All six bytes are read in one go, and the line is back at {V(SDA)}. The MCU works out the angle from X and Z. Move the slider of U1 and watch the numbers under the wave change."
+  calc "X in g, with 1 g being 256. It is 0.5, the same as sin 30°."
+  calc "The angle, from the values it begins with: X 128 and Z 222."
+  calc "To check: at rest X and Z together come to 1 g, however it leans. If it is far from 1, some movement is mixed in."
+  calc "How far it has to lean for X to change by 1 when nearly level. A single reading cannot tell a smaller difference."
+  calc "How long the first value takes after the start: one turn at 800 times a second, and 1.1 ms to wake up. Wait this long before reading."

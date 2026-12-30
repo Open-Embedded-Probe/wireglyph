@@ -34,6 +34,19 @@ pin DEV.D-    BM   input
   note "中身は、どちら向きにも通すスイッチです。オンの時は約 5 Ω で、D+ と D- を同じように切り替えます。論理ゲートと違って信号を作り直さないので、USB のように送る向きが入れかわる線にも使えます。"
   note "切り替える時は、相手から見ると USB を抜いて別の物を差したのと同じです。片方の通信が終わってから切り替えます。EN# を High にすると、どちらからも切り離せます。"
 
+@learn
+  need high-low differential output-pin input-pin
+  need "アナログスイッチ" "MOSFET で作った、電気で動かすスイッチです。オンの時は小さな抵抗でつながり、どちらの向きにも電流が通ります。オフの時は、ほとんどつながっていません。論理ゲートは、入力を読んで出力を新しく作るので、一方向にしか使えません。アナログスイッチは、線をそのままつなぐだけです。"
+  step 0.1u "SEL は {V(SEL)}、つまり Low なので、U1 の中では DB と S1B、DC と S1C がつながっています。PC が D+ を High にすると、DP が {V(DP)} になり、AP も {V(AP)} になって MCU に届きます。"
+  step 0.25u "PC が D+ と D- を入れ替えました。DP は {V(DP)}、DM は {V(DM)} です。USB は 2 本を逆に動かして送ります。どちらの線も同じ種類のスイッチを通るので、AM も {V(AM)} とそろって変わります。"
+  step 0.5u "この間、DEV の側の BP は {V(BP)} のままです。S2 の側のスイッチが切れているので、PC と MCU の通信は DEV に届きません。DEV は、線がつながっていないのと同じです。"
+  step 2.05u "SEL が High になりました。U1 は S1 の側を切ってから、S2 の側をつなぎます。DM の {V(DM)} が今度は BM に {V(BM)} として出て、AM は {V(AM)} になりました。"
+  step 2.25u "これからは、PC の信号は DEV に届きます。DP と BP は {V(BP)} で、AP は {V(AP)} です。MCU から見ると、通信の途中で急に信号が消えたことになるので、実際は通信のない時に切り替えます。"
+  calc 1 / 12MHz s "フルスピードの USB の 1 ビットの時間です。スイッチの遅れは、これより十分に短くなければなりません。"
+  calc 3.3V / 15kΩ * 5Ω V "フルスピードの時に、U1 の中の 5 Ω で失う電圧の目安です。受ける側の抵抗を 15 kΩ とすると、電流がわずかなので、ほとんど失いません。"
+  calc 0.8V * 45Ω / (45Ω + 5Ω + 45Ω) V "ハイスピードの時に、受ける側に届く電圧です。両端の 45 Ω の間に、スイッチの 5 Ω が入ります。"
+  calc 1 - (45Ω + 45Ω) / (45Ω + 5Ω + 45Ω) % "スイッチがない時（0.4 V）と比べて減る割合です。小さい減り方で済むので、オンの抵抗が小さいスイッチを選びます。"
+
 @style
   lang ja
 
@@ -44,3 +57,13 @@ pin DEV.D-    BM   input
   note "A CH442E leads two lines together to one of two places. With it, one USB port can serve both the IC that loads a program and the MCU with its own USB. With IN Low it is joined to the S1 side, with it High to S2."
   note "Inside are switches that let a signal through either way, with some 5 Ω while they are on, alike for D+ and D-. Unlike a gate they do not make the signal anew, so they suit lines such as those of USB on which both sides send in turn."
   note "To the other side, changing over is the same as pulling the plug and putting in something else. Do it once nothing is being sent. With EN# High the port is cut off from both."
+  need "Analogue switches" "A switch made of MOSFETs and worked by a signal. While it is on, both sides are joined through a small resistance, and current can go either way. While it is off, there is next to no connection. A gate reads its input and makes its output anew, so it only works one way. An analogue switch just joins the lines."
+  step "SEL is at {V(SEL)}, a Low, so inside U1 DB is joined to S1B and DC to S1C. When the PC makes D+ High, DP goes to {V(DP)}, and AP to {V(AP)}: it arrives at the MCU."
+  step "The PC has changed D+ and D- over: DP is at {V(DP)} and DM at {V(DM)}. USB moves its two lines in opposite directions. Both go through switches of the same kind, so AM changes along with them, to {V(AM)}."
+  step "Meanwhile BP, on the side of DEV, stays at {V(BP)}. The switches of the S2 side are off, so nothing of what the PC and the MCU say gets to DEV. To DEV it is as if no cable were there."
+  step "SEL has gone High. U1 first opens the S1 side and then closes the S2 side. The {V(DM)} of DM now come out at BM, at {V(BM)}, and AM is at {V(AM)}."
+  step "From now on the signals of the PC go to DEV. DP and BP are at {V(BP)}, and AP is at {V(AP)}. To the MCU the signal has vanished in the middle of things, so in practice change over while nothing is being sent."
+  calc "The time of one bit in full-speed USB. The delay of the switch has to be much shorter than this."
+  calc "About the voltage lost in the 5 Ω inside U1 at full speed. With 15 kΩ at the receiver the current is very small, so hardly any is lost."
+  calc "The voltage that arrives at high speed. The 5 Ω of the switch come between the 45 Ω at the two ends."
+  calc "How much less that is than without the switch (0.4 V). A switch with a low resistance keeps it small."

@@ -30,6 +30,19 @@ pin U1.VDD   V12  power
   note "ゲートは、電気の上ではコンデンサーです。MCU の端子（約 50 Ω）でも充電できますが、電流が小さいので時間がかかります。TC4427 の出力は約 7 Ω で、短い間なら 1.5 A まで流せます。速く入り切りするほど、途中の半分だけ開いた時間が短くなり、発熱が減ります。"
   note "TC4426 は同じ物で、2 つとも入力と出力が逆になります。TC4428 は、片方だけが逆です。使わない入力は、GND か電源につなぎます。電源の近くには、1 µF ほどのコンデンサーが要ります。図では省いています。"
 
+@learn
+  need mosfet gate-charge rc-time power max-rating level-shift
+  step 5u "D9 は Low です。PWM も G2 も {V(G2)} なので、M1 も M2 もオフです。D1 と D2 は、ヒーターの R1 と R2 を通して {V(D2)} になっていて、電流は流れません。"
+  step 10.05u "D9 が High になると、端子から {I(MCU.D9)} が流れ出して、M1 のゲートの容量 C1 をためます。端子の中に約 50 Ω があるので、PWM はまだ {V(PWM)} です。U1 の入力も、この PWM を見ています。"
+  step 10.2u "PWM が 2.4 V を超えたので、U1 は G2 を自分の電源の 12 V へつなぎました。出力の抵抗が約 7 Ω と小さいので、G2 はもう {V(G2)} です。M2 がオンになり、R2 に {I(R2)} が流れています。"
+  step 25u "PWM は {V(PWM)} より上がりません。M1 のしきい値は 3 V なので、わずか 0.3 V 上回るだけです。M1 は {I(M1)} しか流せず、D1 に {V(D1)} も残ります。一方の M2 には 12 V がかかり、D2 に残るのは {V(D2)} だけです。"
+  step 35.2u "D9 が Low になりました。M1 は、PWM がしきい値を下回った時に切れています。U1 は G2 を GND へつないで、{I(C2)} で C2 を抜き、G2 は {V(G2)} です。M2 もオフになり、ヒーターの電流は両方とも止まりました。"
+  calc V(D1)@25u * I(M1)@25u W "M1 が熱にする電力です。残った電圧 × 電流で、放熱板なしではすぐに熱くなりすぎます。"
+  calc I = V12 / (R2 + M2.ohms) A "M2 が完全にオンの時の電流です。"
+  calc I ^ 2 * M2.ohms W "その時に M2 が熱にする電力です。M1 より多く流しているのに、ずっと少なくなります。"
+  calc 50Ω * C1 s "MCU の端子でゲートをためる時の時定数です。"
+  calc 7Ω * C2 s "U1 でためる時の時定数です。出力の抵抗が小さい分、速くなります。大きな MOSFET でゲートの容量が増えると、この差が効いてきます。"
+
 @style
   lang ja
 
@@ -47,3 +60,13 @@ pin U1.VDD   V12  power
   note "A TC4427 takes a signal of 3.3 V and moves the gate all the way up to its supply, 12 V here. Its inputs are High from 2.4 V on, so an MCU at 3.3 V can be wired to it as it is."
   note "To the pin that drives it, a gate is a capacitor. The pin of an MCU, with some 50 Ω, can charge it too, but slowly. The output of a TC4427 has some 7 Ω and gives up to 1.5 A for a moment. The faster it switches, the shorter the time in which the MOSFET is half open, and the less it heats up."
   note "A TC4426 is the same with both outputs the other way round, and a TC4428 has one of each. Inputs that are not used go to GND or to the supply. It needs a capacitor of some 1 µF close to its supply, which is left out here."
+  step "D9 is Low. PWM and G2 are both at {V(G2)}, so M1 and M2 are off. D1 and D2 are at {V(D2)} through the heaters R1 and R2, and no current flows."
+  step "D9 goes High. {I(MCU.D9)} come out of the pin and charge C1, the capacitance of the gate of M1. With about 50 Ω inside the pin, PWM is only at {V(PWM)} yet. The input of U1 watches this PWM too."
+  step "PWM has passed 2.4 V, so U1 has joined G2 to its own supply of 12 V. With only about 7 Ω in its output, G2 is already at {V(G2)}. M2 is on, and {I(R2)} flow in R2."
+  step "PWM rises no higher than {V(PWM)}. The threshold of M1 is 3 V, and that is only 0.3 V more. M1 carries no more than {I(M1)}, and {V(D1)} are left at D1. M2 has 12 V on its gate, and only {V(D2)} are left at D2."
+  step "D9 has gone Low. M1 turned off as PWM fell below its threshold. U1 joins G2 to GND and empties C2 with {I(C2)}: G2 is at {V(G2)}. M2 is off as well, and the current of both heaters has stopped."
+  calc "The heat in M1: the voltage left across it times the current. Without a heat sink it soon gets too hot."
+  calc "The current with M2 fully on."
+  calc "The heat in M2 then. It carries more than M1 and yet makes far less heat."
+  calc "The time constant for charging a gate from a pin of the MCU."
+  calc "The same from U1, faster by its smaller resistance. With a large MOSFET, whose gate has more capacitance, this difference matters."

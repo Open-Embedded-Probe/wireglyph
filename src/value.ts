@@ -35,7 +35,7 @@ export function showOf(e: Valued, value: number): string {
   }
   return e.form === "tvs" ? `Vbr ${own}` : (({ M: "Vth ", LED: "Vf ", D: "Vz ", PC: "CTR ", TH: "Igt ", REF: "Vref " } as Record<string, string>)[kind] ?? "") + own + (ohms === null ? "" : ` ${showValue(ohms, "Ω")}`) + (amps === null ? "" : ` (${showValue(amps, "A")})`) + (volts === null ? "" : ` (${showValue(volts, "V")})`);
 }
-export const UNIT: Record<string, string | undefined> = { R: "Ω", C: "F", L: "H", LED: "V", D: "V", Q: "", M: "V", LOAD: "A", VR: "%", REG: "V", PC: "%", V: "V", I: "A", NTC: "°C", LDR: "lx", F: "A", J: "V", T: "", MOT: "A", X: "Hz", TH: "A", REF: "V", PT: "lx", PD: "lx", OP: "", FB: "Ω", TS: "°C" };
+export const UNIT: Record<string, string | undefined> = { R: "Ω", C: "F", L: "H", LED: "V", D: "V", Q: "", M: "V", LOAD: "A", VR: "%", REG: "V", PC: "%", V: "V", I: "A", NTC: "°C", LDR: "lx", F: "A", J: "V", T: "", MOT: "A", X: "Hz", TH: "A", REF: "V", PT: "lx", PD: "lx", OP: "", FB: "Ω", TS: "°C", CMC: "H" };
 type Valued = Pick<Element, "kind" | "form" | "value" | "ohms" | "amps" | "volts" | "wave" | "turn" | "beta" | "p" | "chip">;
 /** What stands beside the name of a part: what it is, its supply, and how warm it is. */
 export const aboutPart = (p: Part | undefined, warm = p?.warm): string => [p?.type ?? "", p?.volts ? showValue(p.volts, "V") : "", warm === undefined ? "" : showValue(warm, "°C"), p?.damp === undefined ? "" : `${p.damp} %RH`].filter(Boolean).join(" ");
@@ -55,7 +55,7 @@ export function cornersOf(w: Wave, end: number): number[] {
   return at.length ? Array.from({ length: Math.ceil(end * w.hz) }, (_, k) => at.map((s) => (k + s) / w.hz)).flat().filter((t) => t > 0 && t < end) : [];
 }
 /** The resistance of a thermistor at this temperature in °C, or of a light sensor at so many lux. */
-export const ohmsAt = (e: Valued, value: number): number => e.ohms! * (e.kind === "NTC" ? Math.exp(e.beta! * (1 / (value + 273.15) - 1 / 298.15)) : (value / LUX) ** -GAMMA);
+export const ohmsAt = (e: Valued, value: number): number => e.ohms! * (e.kind === "NTC" ? Math.exp(e.beta! * (1 / (value + 273.15) - 1 / 298.15)) : power(value / LUX, -GAMMA));
 /** The light its resistance is given at, and how steeply that goes with it. */
 export const LUX = 10, GAMMA = 0.7;
 /** The light the current of a phototransistor or a photodiode is given at; and what it gives at so much. */
@@ -69,10 +69,17 @@ export const REGULATORS: Record<string, { drop: number; ohms: number; most: numb
 };
 /** Which of them a name is; and the voltage that is in it, as in 7805. */
 export const regulatorOf = (name: string | undefined): (typeof REGULATORS)[string] | undefined => (/^(?:LM|AMS|AZ|LD|NCP)1117/.test(name ?? "") ? REGULATORS.LM1117 : /^[A-Z]*78\d\d/.test(name ?? "") ? REGULATORS.LM7800 : Object.entries(REGULATORS).find(([n]) => name?.startsWith(n))?.[1]);
+/** `x` to the power of `y`, the same to the last digit wherever it runs: the operator for it does not give the same in each version of V8, but for powers of two. */
+export function power(x: number, y: number): number {
+  if (!Number.isInteger(y)) return x > 0 ? Math.exp(y * Math.log(x)) : y > 0 ? 0 : Infinity;
+  let all = 1;
+  for (let n = Math.abs(y), by = x; n; n = Math.floor(n / 2), by *= by) if (n % 2) all *= by;
+  return y < 0 ? 1 / all : all;
+}
 /** What such a one lets through from its input to its output, and how that goes with each: what is needed to hold its output, no more than its input allows, and no more than it can. */
 export function regulated(volts: number, { drop, ohms, most }: (typeof REGULATORS)[string], stiff: number, vi: number, vo: number): [number, number, number] {
   const over = (x: number, by: number): [number, number] => (x > 40 * by ? [x, 1] : [by * Math.log1p(Math.exp(x / by)) + 1e-300, 1 / (1 + Math.exp(-x / by))]);
-  const [a, da] = over(volts - vo, 1e-5), [b, db] = over(vi - drop - vo, 1e-3), x = [a / stiff, b / ohms, most], m = Math.min(...x), i = m * x.reduce((s, v) => s + (m / v) ** 8, 0) ** -0.125, by = x.map((v) => (i / v) ** 9);
+  const [a, da] = over(volts - vo, 1e-5), [b, db] = over(vi - drop - vo, 1e-3), x = [a / stiff, b / ohms, most], m = Math.min(...x), i = m * power(x.reduce((s, v) => s + power(m / v, 8), 0), -0.125), by = x.map((v) => power(i / v, 9));
   return [i, (by[1]! * db) / ohms, (-by[0]! * da) / stiff - (by[1]! * db) / ohms];
 }
 /** Diodes that are a switch in truth: their resistance, the most they let through, and what is left of that with their output under so many volts. */
@@ -86,7 +93,7 @@ export const warmVolts = (e: Valued, value: number): number => { const { at0, pe
 /** How the values of a slider lie side by side: `of` a value to its place, and back from there. By how many times `from` they are, as a power of ten; what goes evenly, or from nothing, as it is. */
 export const isEven = (e: Valued): boolean => e.kind === "VR" || e.kind === "NTC" || e.kind === "TS" || e.turn === "%" || e.turn === "s" || e.turn === "°C" || ((e.kind === "V" || e.kind === "I") && e.turn !== "Hz");
 export const scaleOf = (e: Valued, from: number, to: number): { long: number; of: (value: number) => number; at: (place: number) => number } =>
-  isEven(e) ? { long: to - from, of: (v) => v - from, at: (x) => from + x } : { long: Math.log10(to / from), of: (v) => Math.log10(v / from), at: (x) => from * 10 ** x };
+  isEven(e) ? { long: to - from, of: (v) => v - from, at: (x) => from + x } : { long: Math.log10(to / from), of: (v) => Math.log10(v / from), at: (x) => from * power(10, x) };
 
 /** What the output of a chip goes between. */
 export const showRails = (low: number, high: number): string => (low === 0 ? showValue(high, "V") : low === -high ? `±${showValue(high, "V")}` : `${showValue(low, "V")}–${showValue(high, "V")}`);

@@ -1,0 +1,35 @@
+title 2 本の線に同じように乗ったノイズを、チョークで止める
+part HOST 0.8V
+pin HOST.D+ DP output 45
+pin HOST.D- DM output 45
+CMC1  DP DM RP RM 140nH  "コモンモードチョーク"
+I1    GND DP   ±6mA 100MHz  "ノイズ"
+I2    GND DM   ±6mA 100MHz  "ノイズ"
+R1    RP GND   45
+R2    RM GND   45
+
+@drive
+  time 100n
+  HOST.D+ on 20n..40n 45n..55n 70n..90n
+  HOST.D- on 0..20n 40n..45n 55n..70n 90n..100n
+
+@show
+  slider CMC1 1n..1u
+  wave DP DM RP RM
+  at 32.5n
+  measure swing RP 22n..38n
+  note "USB のハイスピードでは、D+ と D- に逆向きの信号を流し、受ける側は 2 本の差を見ます。外から来るノイズは、近くを通る 2 本の線にほぼ同じように乗ります。ここでは電流源で表しています。"
+  note "コモンモードチョークは、2 本の線を同じ鉄心に巻いたものです。行きと帰りの信号の電流は磁気が打ち消し合うので、そのまま通ります。同じ向きに流れるノイズの電流は、コイルに邪魔されます。値を小さくすると、RP と RM にもノイズが出てきます。"
+  note "USB 用の部品には、インダクタンスではなく 100 MHz でのインピーダンスが書いてあります。90 Ω なら約 140 nH です。止めたノイズは消えるわけではなく、手前の DP と DM では大きくなります。"
+
+@style
+  lang ja
+
+@text en
+  title A choke stops the noise that two lines pick up alike
+  CMC1 "common-mode choke"
+  I1 "noise"
+  I2 "noise"
+  note "In high-speed USB, D+ and D- carry opposite signals, and the receiver looks at the difference between the two. Noise from outside gets onto both lines nearly alike, as they run side by side. Here it is drawn as sources of current."
+  note "A common-mode choke has both lines wound on one core. The current of the signal goes out on one line and back on the other, so its magnetism cancels and it passes as it is. The current of the noise goes the same way in both, and the coils hold it back. Make the value smaller, and the noise shows up at RP and RM too."
+  note "Parts for USB are sold by their impedance at 100 MHz and not by their inductance: 90 Ω is about 140 nH. The noise that is stopped is not gone. It gets larger at DP and DM, before the choke."

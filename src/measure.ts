@@ -43,7 +43,7 @@ export function numberOf(run: Run, pin: Pin, t: number): number {
 /** What a pin that measures shows, by the voltage it has: in its steps, and no more than it can. */
 export function readingOf(run: Run, { step, most, from }: NonNullable<Pin["reads"]>, volts: number, t: number): string {
   const v = volts - (from === undefined || from === GND ? 0 : valueAt(run, run.v.get(from)!, t)), read = Math.max(from === undefined ? 0 : -most, Math.min(most, Math.round(v / step) * step));
-  return from === undefined || step >= 1e-3 ? `${(read || 0).toFixed(3)} V` : `${(read * 1e3 || 0).toFixed(2)} mV`;
+  return from === undefined || step >= 1e-3 ? `${(read || 0).toFixed(3)} V` : `${(read * 1e3 || 0).toFixed(step < 1e-5 ? 3 : 2)} mV`;
 }
 /** What was asked for, in SI units; null when it never came to be in the time shown. */
 export function measure(doc: Doc, run: Run, m: Measure): number | null {
@@ -93,7 +93,7 @@ export function oversOf(doc: Doc, run: Run): Over[] {
   };
   for (const e of doc.elements) {
     // of a regulator, and of the transistor of an optocoupler, from what goes in there to what comes out
-    const [a, b] = isThrough(e) ? [e.nets[1], e.nets[0]] : isPaired(e) ? [e.nets[0], e.nets[1]] : isChip(e) ? [e.nets[0], GND] : endsOf(e), i = run.i.get(e.form === "spdt" ? `${e.ref}/W` : e.ref);
+    const [a, b] = isThrough(e) ? [e.nets[1], e.nets[0]] : isPaired(e) ? [e.nets[0], e.nets[e.kind === "CMC" ? 2 : 1]!] : isChip(e) ? [e.nets[0], GND] : endsOf(e), i = run.i.get(e.form === "spdt" ? `${e.ref}/W` : e.ref);
     if (!i) continue;
     look(e.ref, "V", e.max.V, (k) => volts(a, k) - volts(b, k));
     look(e.ref, "A", e.max.A, (k) => i[k]!);

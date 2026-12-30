@@ -1,4 +1,5 @@
 // What is inside the ICs that are drawn as a part with its pins: what they remember, what their outputs are, and what they measure.
+import { power } from "./value.ts";
 /** Null: the output has let go. */
 export type Level = boolean | null;
 /** Outputs that go to the supply of the motor or to ground through so many ohms, each with a diode to either: `drop` volts at `amps`. */
@@ -82,13 +83,15 @@ export type Logic = {
   /** What it remembers next. `at`: the level of an input, `rose` and `fell`: it has just gone up or down, `share`: how much of its reference an analog input has. */
   next?: (held: boolean[], at: (pin: string) => boolean, rose: (pin: string) => boolean, fell: (pin: string) => boolean, share: (pin: string) => number) => boolean[];
   /** What it reads as numbers of so many bits, against the voltage of `against`, or that of its supply where that is left out. */
-  reads?: { pins: string[]; bits: number; against: string; /** Its own reference, where it has one: it measures the voltage between its two pins up to this either way. */ own?: number };
+  reads?: { pins: string[]; bits: number; against: string; /** Its own reference, where it has one: it measures the voltage between its two pins up to this either way, or where it has more of them those of each over ground. */ own?: number };
   /** It measures how warm it is, which `share("°C")` gives. */
   warm?: true;
   /** It measures how damp it is too, which `share("%RH")` gives. */
   damp?: true;
   /** How long it measures before it can be asked, finely, less so, and roughly. */
   measures?: [number, number, number];
+  /** How long it measures, at the least and at the most; it can be asked meanwhile, and says that it is not done. */
+  takes?: [number, number];
   /** It counts the seconds. */
   dated?: true;
   /** The k-th of its outputs; of one that only pulls, whether it does. */
@@ -324,13 +327,12 @@ const RESET = 0.35, TRIPS: Record<string, number> = { 270: 2.625, 300: 2.925, 31
 /** What tells how warm and how damp it is. It is told to measure, and does not answer until it has; and once it has been asked for what it found, that is gone. Its memory: the first byte of what it is told, whether that was a command to measure and how finely, whether there is something to ask for, which byte of that comes next, and the two numbers. */
 const hygrometer = (): Logic => {
   const TIMES: [number, number, number] = [15e-3, 6e-3, 4e-3], HOW = [0x00, 0x0b, 0x16], MARK = 8, THERE = 11, NTH = 12, FOUND = 15;
-  const check = (bytes: number[]) => bytes.reduce((c, b) => { c ^= b; for (let j = 0; j < 8; j++) c = c & 0x80 ? ((c << 1) ^ 0x31) & 255 : (c << 1) & 255; return c; }, 0xff);
   const bus = onBus({
     address: (at) => (at("BUSY") ? -1 : 0x44 + Number(at("ADDR"))), silent: (memory) => !memory[THERE],
     fresh: Array<boolean>(FOUND + 32).fill(false),
     write: (memory, byte, k) => { const how = k === 1 && numberOf(memory.slice(0, 8)) === 0x24 ? HOW.indexOf(byte) + 1 : 0; return [...(k ? memory.slice(0, 8) : bitsOf(byte, 8)), ...bitsOf(how, 2), false, !how && memory[THERE]!, ...memory.slice(NTH)]; },
     read: (memory, _, __, k) => {
-      const nth = k ? numberOf(memory.slice(NTH, FOUND)) : 0, two = (j: number) => { const v = numberOf(memory.slice(FOUND + 16 * j, FOUND + 16 * (j + 1))); return [v >> 8, v & 255]; }, all = [0, 1].flatMap((j) => [...two(j), check(two(j))]);
+      const nth = k ? numberOf(memory.slice(NTH, FOUND)) : 0, two = (j: number) => { const v = numberOf(memory.slice(FOUND + 16 * j, FOUND + 16 * (j + 1))); return [v >> 8, v & 255]; }, all = [0, 1].flatMap((j) => [...two(j), checkOf(two(j))]);
       return [all[nth] ?? 255, [...memory.slice(0, THERE), false, ...bitsOf(Math.min(6, nth + 1), 3), ...memory.slice(FOUND)]];
     },
   });
@@ -340,6 +342,75 @@ const hygrometer = (): Logic => {
       const now = share("now") * 1e6, until = numberOf(held.slice(bus.bits)), all = bus.next(held.slice(0, bus.bits), (pin) => (pin === "BUSY" ? now < until : at(pin)), rose, fell, share), m = bus.memory(all), how = numberOf(m.slice(MARK, MARK + 2)), raw = (v: number) => bitsOf(Math.max(0, Math.min(65535, Math.round(v * 65535))), 16);
       if (!how) return [...all, ...held.slice(bus.bits)];
       return [...all.slice(0, HEAD), ...m.slice(0, MARK), false, false, false, true, ...m.slice(NTH, FOUND), ...raw((share("°C") + 45) / 175), ...raw(share("%RH") / 100), ...bitsOf(Math.round(now + TIMES[how - 1]! * 1e6), 32)];
+    },
+    out: (held) => bus.pulls(held.slice(0, bus.bits)),
+  };
+};
+/** The sum that some sensors send after what they say. */
+const checkOf = (bytes: number[]): number => bytes.reduce((c, b) => { c ^= b; for (let j = 0; j < 8; j++) c = c & 0x80 ? ((c << 1) ^ 0x31) & 255 : (c << 1) & 255; return c; }, 0xff);
+/** A thermometer that turns something on or off by itself. Its memory: which register comes next, how it is set, and between which temperatures its output changes. After that: whether it is too warm. */
+const watchdog = (): Logic => {
+  const HOW = 8, LOW = 16, HIGH = 32, FRESH = [...bitsOf(0, 16), ...bitsOf(0x4b00, 16), ...bitsOf(0x5000, 16)], signed = (memory: boolean[], from: number) => (numberOf(memory.slice(from, from + 16)) << 16 >> 23) / 2;
+  const bus = onBus({
+    address: (at) => 0x48 + Number(at("A0")) + 2 * Number(at("A1")) + 4 * Number(at("A2")), fresh: FRESH,
+    write: (memory, byte, k) => {
+      if (!k) return [...bitsOf(byte & 3, 8), ...memory.slice(8)];
+      const to = numberOf(memory.slice(0, 8)), m = [...memory], put = (from: number) => { for (let j = 0; j < 8; j++) m[from + j] = !!((byte >> j) & 1); };
+      if (to === 1 && k === 1) put(HOW); else if (to > 1 && k < 3) put((to === 2 ? LOW : HIGH) + (k === 1 ? 8 : 0));
+      return m;
+    },
+    read: (memory, _, share, k) => {
+      const from = numberOf(memory.slice(0, 8)), all = from === 0 ? within(Math.floor(share("°C") * 8 + 1e-6), 11) << 5 : numberOf(memory.slice(from === 2 ? LOW : HIGH, (from === 2 ? LOW : HIGH) + 16)) & 0xff80;
+      return [from === 1 ? numberOf(memory.slice(HOW, LOW)) : k % 2 ? all & 255 : all >> 8, memory];
+    },
+  });
+  return {
+    inputs: ["SCL", "A0", "A1", "A2"], outputs: ["SDA", "OS"], both: ["SDA"], drains: ["OS"], idle: { A0: false, A1: false, A2: false }, bits: bus.bits + 1, warm: true,
+    next: (held, at, rose, fell, share) => { const all = bus.next(held.slice(0, bus.bits), at, rose, fell, share), m = bus.memory(all), warm = share("°C"); return [...all, warm > signed(m, HIGH) || (held[bus.bits]! && warm >= signed(m, LOW))]; },
+    out: (held, _, k) => (k ? held[bus.bits]! !== bus.memory(held.slice(0, bus.bits))[HOW + 2] : bus.pulls(held.slice(0, bus.bits))),
+  };
+};
+/** What tells how damp and how warm it is, once it has been told to measure. Its memory: the first byte of what it is told, whether it is to begin, which byte comes next, and the two numbers. After that: until when it measures, in µs. */
+const damper = (): Logic => {
+  const TAKES = 80e-3, GO = 8, NTH = 9, FOUND = 12;
+  const bus = onBus({
+    address: () => 0x38, fresh: Array<boolean>(FOUND + 40).fill(false),
+    write: (memory, byte, k) => [...(k ? memory.slice(0, 8) : bitsOf(byte, 8)), k === 2 && numberOf(memory.slice(0, 8)) === 0xac, ...memory.slice(NTH)],
+    read: (memory, at, __, k) => {
+      const nth = k ? numberOf(memory.slice(NTH, FOUND)) : 0, damp = numberOf(memory.slice(FOUND, FOUND + 20)), warm = numberOf(memory.slice(FOUND + 20)), all = [at("BUSY") ? 0x88 : 0x08, damp >> 12, (damp >> 4) & 255, ((damp & 15) << 4) | (warm >> 16), (warm >> 8) & 255, warm & 255];
+      return [nth === 6 ? checkOf(all) : all[nth] ?? 255, [...memory.slice(0, NTH), ...bitsOf(Math.min(7, nth + 1), 3), ...memory.slice(FOUND)]];
+    },
+  });
+  return {
+    inputs: ["SCL"], outputs: ["SDA"], both: ["SDA"], idle: {}, bits: bus.bits + 32, warm: true, damp: true, takes: [TAKES, TAKES],
+    next: (held, at, rose, fell, share) => {
+      const now = Math.round(share("now") * 1e6), until = numberOf(held.slice(bus.bits)), all = bus.next(held.slice(0, bus.bits), (pin) => (pin === "BUSY" ? now < until : at(pin)), rose, fell, share), m = bus.memory(all), raw = (v: number) => bitsOf(Math.max(0, Math.min(2 ** 20 - 1, Math.round(v * 2 ** 20))), 20);
+      return m[GO] ? [...all.slice(0, HEAD), ...m.slice(0, GO), false, ...m.slice(NTH, FOUND), ...raw(share("%RH") / 100), ...raw((share("°C") + 50) / 200), ...bitsOf(now + TAKES * 1e6, 32)] : [...all, ...held.slice(bus.bits)];
+    },
+    out: (held) => bus.pulls(held.slice(0, bus.bits)),
+  };
+};
+/** A converter of four voltages over I2C. Its memory: which register comes next, how it is set, whether it is to begin, the last number and the one before. After that: until when it measures, in µs. */
+const quadConverter = (): Logic => {
+  const HOW = 2, GO = 18, NEW = 19, OLD = 35, RATES = [8, 16, 32, 64, 128, 250, 475, 860], SPANS = [6.144, 4.096, 2.048, 1.024, 0.512, 0.256, 0.256, 0.256], PAIRS = [[0, 1], [0, 3], [1, 3], [2, 3]] as const;
+  const found = (m: boolean[], share: (name: string) => number) => { const how = numberOf(m.slice(HOW, GO)), way = (how >> 12) & 7, [a, b] = way > 3 ? [way - 4, null] : PAIRS[way]!; return bitsOf(within(Math.round(((share(`AIN${a}`) - (b === null ? 0 : share(`AIN${b}`))) / SPANS[(how >> 9) & 7]!) * 32768), 16), 16); };
+  const bus = onBus({
+    address: (at) => 0x48 + Number(at("ADDR")), fresh: [...bitsOf(0, 2), ...bitsOf(0x8583, 16), ...bitsOf(0, 33)],
+    write: (memory, byte, k) => (!k ? [...bitsOf(byte & 3, 2), ...memory.slice(2)] : numberOf(memory.slice(0, 2)) !== 1 || k > 2 ? memory : k === 1 ? [...memory.slice(0, HOW + 8), ...bitsOf(byte, 8), ...memory.slice(GO)] : [...memory.slice(0, HOW), ...bitsOf(byte, 8), ...memory.slice(HOW + 8, GO), memory[HOW + 15]!, ...memory.slice(NEW)]),
+    read: (memory, at, share, k) => {
+      const from = numberOf(memory.slice(0, 2)), on = !memory[HOW + 8]; // it goes on by itself: then it is asked for what there is now
+      if (on && !from && !k) memory = [...memory.slice(0, NEW), ...found(memory, share), ...memory.slice(OLD)];
+      const all = from === 1 ? (numberOf(memory.slice(HOW, GO)) & 0x7fff) | (at("BUSY") || on ? 0 : 0x8000) : from ? (from === 2 ? 0x8000 : 0x7fff) : numberOf(at("BUSY") && !on ? memory.slice(OLD, OLD + 16) : memory.slice(NEW, OLD));
+      return [k % 2 ? all & 255 : all >> 8, memory];
+    },
+  });
+  return {
+    inputs: ["SCL", "ADDR"], outputs: ["SDA"], both: ["SDA"], idle: { ADDR: false }, bits: bus.bits + 32, reads: { pins: numbers(4, "AIN"), bits: 16, against: "", own: 1 }, takes: [1 / 860, 1 / 8],
+    next: (held, at, rose, fell, share) => {
+      const now = Math.round(share("now") * 1e6), until = numberOf(held.slice(bus.bits)), busy = now < until, all = bus.next(held.slice(0, bus.bits), (pin) => (pin === "BUSY" ? busy : at(pin)), rose, fell, share), m = bus.memory(all);
+      if (!m[GO]) return [...all, ...held.slice(bus.bits)];
+      const on = [...all.slice(0, HEAD), ...m.slice(0, GO), false];
+      return busy ? [...on, ...m.slice(NEW), ...held.slice(bus.bits)] : [...on, ...found(m, share), ...m.slice(NEW, OLD), ...bitsOf(now + Math.round(1e6 / RATES[(numberOf(m.slice(HOW, GO)) >> 5) & 7]!) + 25, 32)];
     },
     out: (held) => bus.pulls(held.slice(0, bus.bits)),
   };
@@ -420,6 +491,13 @@ const counter = (atOnce: boolean): Logic => ({
   next: (held, at, rose) => (!at("CLR") && (atOnce || rose("CLK")) ? held.map(() => false) : !rose("CLK") ? held : !at("LOAD") ? letters(4).map(at) : at("ENP") && at("ENT") ? bitsOf((numberOf(held) + 1) & 15, 4) : held),
   out: (held, at, k) => (k < 4 ? held[k]! : at("ENT") && held.every(Boolean)),
 });
+const lows = (pins: string[]): Record<string, boolean> => Object.fromEntries(pins.map((n) => [n, false]));
+/** Two times four lines that go on together while nothing has them let go. */
+const fours = (turn: boolean): Logic => ({ ...several(2, ["OE", ...numbers(5, "A").slice(1)], numbers(5, "Y").slice(1), { OE: false }, (at, k) => (at("OE") ? null : at(`A${k + 1}`) !== turn)), by: (o) => [`${o[0]}OE`, `${o[0]}A${o[2]}`] });
+/** Flip-flops that take over what is at their inputs as one clock goes up, and are all set to 0 at once. `both`: with the other way round of each too. */
+const flips = (ins: string[], outs: string[], both = false): Logic => ({ inputs: ["CLK", "CLR", ...ins], outputs: both ? outs.flatMap((n) => [n, `${n}'`]) : outs, idle: { CLR: true, ...lows(ins) }, bits: ins.length, next: (held, at, rose) => (!at("CLR") ? held.map(() => false) : rose("CLK") ? ins.map(at) : held), out: (held, _, k) => (both ? held[k >> 1]! !== !!(k & 1) : held[k]!) });
+/** So many gates that ask the same of all their inputs. */
+const wider = (n: number, ins: number, of: (all: boolean[]) => boolean): Logic => several(n, letters(ins), ["Y"], {}, (at) => of(letters(ins).map(at)));
 const SEGMENTS = [0x3f, 0x06, 0x5b, 0x4f, 0x66, 0x6d, 0x7c, 0x07, 0x7f, 0x67]; // as the 4511 has them, with no bar at the top of the 6 nor at the foot of the 9
 /** On from when its trigger is under half of what is at CONT until its threshold is over that; RESET comes before both. */
 const timer = (t: Timer): Logic => ({
@@ -488,7 +566,7 @@ const MAX7219 = ((): Logic => {
   const lit = (m: boolean[]) => (m[ON + 1] ? 32 : 2 * numberOf(m.slice(BRIGHT, LAST)) + 2) / 32, goes = (m: boolean[]) => !!(m[ON] || m[ON + 1]);
   return {
     inputs: ["DIN", "CLK", "LOAD"], outputs: ["DOUT", ...sinks, ...sources], plain: ["DOUT"], idle: {}, levels: [0.8, 3.5], bits: AT + 5, follows: "V+",
-    grid: { sources, sinks, set: "ISET", amps: (ohms) => 0.04 * (11.8e3 / ohms) ** 0.822, least: 9.53e3, ohms: 25, off: 60, low: 2, high: 150, each: EACH },
+    grid: { sources, sinks, set: "ISET", amps: (ohms) => 0.04 * power(11.8e3 / ohms, 0.822), least: 9.53e3, ohms: 25, off: 60, low: 2, high: 150, each: EACH },
     next: (held, at, rose, fell, share) => {
       const m = [...held], put = (from: number, bits: boolean[]) => { m.splice(from, bits.length, ...bits); };
       if (rose("CLK")) put(0, [at("DIN"), ...m.slice(0, 15)]);
@@ -561,7 +639,33 @@ const LOGIC: Record<string, Logic> = {
   "00": gates((a, b) => !(a && b)), "02": gates((a, b) => !(a || b)), "08": gates((a, b) => a && b), 32: gates((a, b) => a || b), 86: gates((a, b) => a !== b),
   "04": several(6, ["A"], ["Y"], {}, (at) => !at("A")), 14: { ...several(6, ["A"], ["Y"], {}, (at) => !at("A")), reach: [0.35, 0.6] },
   125: several(4, ["OE", "A"], ["Y"], { OE: false }, (at) => (at("OE") ? null : at("A"))), 126: several(4, ["OE", "A"], ["Y"], { OE: true }, (at) => (at("OE") ? at("A") : null)),
-  540: eight(true), 541: eight(false), 573: holder("LE", false), 574: holder("CLK", true), 161: counter(true), 163: counter(false),
+  132: { ...gates((a, b) => !(a && b)), reach: [0.35, 0.6] },
+  10: wider(3, 3, (x) => !x.every(Boolean)), 11: wider(3, 3, (x) => x.every(Boolean)), 27: wider(3, 3, (x) => !x.some(Boolean)), 20: wider(2, 4, (x) => !x.every(Boolean)), 21: wider(2, 4, (x) => x.every(Boolean)),
+  30: { inputs: letters(8), outputs: ["Y"], idle: {}, bits: 0, out: (_, at) => !letters(8).every(at) },
+  240: fours(true), 244: fours(false), 273: flips(numbers(9, "D").slice(1), numbers(9, "Q").slice(1)), 174: flips(numbers(7, "D").slice(1), numbers(7, "Q").slice(1)), 175: flips(["1D", "2D", "3D", "4D"], ["1Q", "2Q", "3Q", "4Q"], true),
+  153: several(2, ["G", ...numbers(4, "C")], ["Y"], { G: false, ...lows(numbers(4, "C")) }, (at) => !at("G") && at(`C${Number(at("A")) + 2 * Number(at("B"))}`), ["A", "B"]),
+  // counts either way, by the clock that goes up while the other is High
+  193: {
+    inputs: ["UP", "DOWN", "CLR", "LOAD", ...letters(4)], outputs: [...letters(4, "Q"), "CO", "BO"], idle: { UP: true, DOWN: true, CLR: false, LOAD: true, ...lows(letters(4)) }, bits: 4,
+    next: (held, at, rose) => (at("CLR") ? held.map(() => false) : !at("LOAD") ? letters(4).map(at) : rose("UP") && at("DOWN") ? bitsOf((numberOf(held) + 1) & 15, 4) : rose("DOWN") && at("UP") ? bitsOf((numberOf(held) + 15) & 15, 4) : held),
+    out: (held, at, k) => (k < 4 ? held[k]! : k === 4 ? !(held.every(Boolean) && !at("UP")) : held.some(Boolean) || at("DOWN")),
+  },
+  194: {
+    inputs: ["CLK", "CLR", "S0", "S1", "SR", "SL", ...letters(4)], outputs: letters(4, "Q"), idle: { CLR: true, ...lows(["SR", "SL", ...letters(4)]) }, bits: 4,
+    next: (held, at, rose) => (!at("CLR") ? held.map(() => false) : !rose("CLK") ? held : at("S0") ? (at("S1") ? letters(4).map(at) : [at("SR"), ...held.slice(0, 3)]) : at("S1") ? [...held.slice(1), at("SL")] : held),
+    out: (held, _, k) => held[k]!,
+  },
+  283: {
+    inputs: ["C0", ...numbers(5, "A").slice(1), ...numbers(5, "B").slice(1)], outputs: [...numbers(5, "S").slice(1), "C4"], idle: { C0: false }, bits: 0,
+    out: (_, at, k) => { const of = (x: string) => numberOf(numbers(5, x).slice(1).map(at)); return !!(((of("A") + of("B") + Number(at("C0"))) >> k) & 1); },
+  },
+  // eight bits on their way, the eight that are shown, and the last one as it is handed on when the clock goes down
+  4094: {
+    inputs: ["DATA", "CP", "STROBE", "OE"], outputs: [...numbers(8, "Q"), "QS1", "QS2"], idle: { STROBE: true, OE: true }, bits: 17,
+    next: (held, at, rose, fell) => { const on = rose("CP") ? [at("DATA"), ...held.slice(0, 7)] : held.slice(0, 8); return [...on, ...(at("STROBE") ? on : held.slice(8, 16)), fell("CP") ? held[7]! : held[16]!]; },
+    out: (held, at, k) => (k === 8 ? held[7]! : k === 9 ? held[16]! : at("OE") ? held[8 + k]! : null),
+  },
+  540: eight(true), 541: eight(false), 373: holder("LE", false), 374: holder("CLK", true), 573: holder("LE", false), 574: holder("CLK", true), 161: counter(true), 163: counter(false),
   // eight lines that go on either way, as DIR says
   245: { inputs: ["DIR", "OE"], outputs: [...numbers(9, "A").slice(1), ...numbers(9, "B").slice(1)], idle: { OE: false }, bits: 0, ports: { pins: [...numbers(9, "A").slice(1), ...numbers(9, "B").slice(1)], ups: () => false }, out: (_, at, k) => (at("OE") || at("DIR") !== k >= 8 ? null : at(`${k < 8 ? "B" : "A"}${(k % 8) + 1}`)) },
   // eight bits in, one after the other, each shown as it comes
@@ -608,6 +712,10 @@ const LOGIC: Record<string, Logic> = {
     out: (held, _, k) => held[7]! !== (k === 1),
   },
   // one of eight, which is Low
+  238: {
+    inputs: ["A", "B", "C", "G1", "G2A", "G2B"], outputs: numbers(8, "Y"), idle: { G1: true, G2A: false, G2B: false }, bits: 0,
+    out: (_, at, k) => at("G1") && !at("G2A") && !at("G2B") && k === Number(at("A")) + 2 * Number(at("B")) + 4 * Number(at("C")),
+  },
   138: {
     inputs: ["A", "B", "C", "G1", "G2A", "G2B"], outputs: numbers(8, "Y"), idle: { G1: true, G2A: false, G2B: false }, bits: 0,
     out: (_, at, k) => !(at("G1") && !at("G2A") && !at("G2B") && k === Number(at("A")) + 2 * Number(at("B")) + 4 * Number(at("C"))),
@@ -657,7 +765,7 @@ const LOGIC: Record<string, Logic> = {
     guard: { from: "VIN", to: "VOUT", set: "ISET", flag: "FLAG#", ohms: 0.07, volts: 60e3, least: 22e3, short: 0.6, opens: [2, 2.2], after: 8e-3 },
     out: (_, at, k) => (k === 0 ? (at("EN#") ? null : true) : false),
   },
-  MCP23017: expander(), ADT7410: thermometer(), MCP3425: slowConverter(), SHT31: hygrometer(), DS3231: calendar(),
+  MCP23017: expander(), ADT7410: thermometer(), MCP3425: slowConverter(), SHT31: hygrometer(), LM75: watchdog(), AHT20: damper(), ADS1115: quadConverter(), DS3231: calendar(),
   // the 555, with transistors or with MOSFETs; its values are those at 5 V
   NE555: timer({ share: 5e3, high: { ohms: 1, volts: 1.3 }, low: 20, empties: 19 }),
   LMC555: timer({ share: 100e3, high: { ohms: 150 }, low: 38, empties: 15 }),
@@ -682,13 +790,13 @@ const LOGIC: Record<string, Logic> = {
   },
 };
 /** What a part that measures a current shows of what is at its pins: the voltage between two of them, and that of the second over ground, each in steps and up to so much. */
-export type Meter = { plus: string; minus: string; shunt: { step: number; most: number }; bus: { step: number; most: number }; pins: Record<string, "open-drain" | "input"> };
-const METERS: Record<string, Meter> = { INA219: { plus: "VIN+", minus: "VIN-", shunt: { step: 1e-5, most: 0.32 }, bus: { step: 4e-3, most: 26 }, pins: { SDA: "open-drain", SCL: "input", A0: "input", A1: "input" } } };
+export type Meter = { plus: string; minus: string; shunt: { step: number; most: number }; bus: { step: number; most: number; /** Where it has a pin of its own for that. */ at?: string }; pins: Record<string, "open-drain" | "input" | "analog"> };
+const METERS: Record<string, Meter> = { INA219: { plus: "VIN+", minus: "VIN-", shunt: { step: 1e-5, most: 0.32 }, bus: { step: 4e-3, most: 26 }, pins: { SDA: "open-drain", SCL: "input", A0: "input", A1: "input" } }, INA226: { plus: "IN+", minus: "IN-", shunt: { step: 2.5e-6, most: 0.0819175 }, bus: { step: 1.25e-3, most: 36, at: "VBUS" }, pins: { VBUS: "analog", SDA: "open-drain", SCL: "input", A0: "input", A1: "input", ALERT: "open-drain" } } };
 /** Those there are, by the names they are sold under. */
 export const TYPES = [...Object.keys(LOGIC), ...Object.keys(METERS)].map((n) => (n === "4017" || n === "4511" ? `CD${n}` : /^\d+$/.test(n) ? `74HC${n}` : n));
 /** A name without the letters for what it is made in, or for its case: those make no difference here. */
 const plain = (name: string): string => /^MCP10[01]-\d{3}/.exec(name)?.[0] ?? (/^PCF8574A?/.exec(name)?.[0] ?? (/^24(?:AA|LC|FC|C)(?:32|64|128|256|512)\b/.test(name) ? (/32|64/.test(name) ? "24LC64" : /512/.test(name) ? "24LC512" : "24LC256") : null) ?? older(name));
-const older = (name: string): string => /^SHT3[015]/.test(name) ? "SHT31" : /^TP4056/.test(name) ? "TP4056" : /^MAX7219/.test(name) ? "MAX7219" : /^L298/.test(name) ? "L298" : /^TPIC6B595/.test(name) ? "TPIC6B595" : /^DW01A/.test(name) ? "DW01A" : /^(?:TJ|ICL|NJU|MAX|TC|LMC)7660/.test(name) ? "TJ7660" : /^(?:LTC|MAX|ADM|SN75LBC|SN75HVD|UTRS)3?485/.test(name) ? "MAX485" : /^MCP25(?:51|6[12])/.test(name) ? "MCP2561" : /^(?:WS281[1-3]|SK6812)/.test(name) ? "WS2812" : /^(?:NE|NA|SA|SE|LM|NJM)555/.test(name) ? "NE555" : /^LMC555/.test(name) ? "LMC555" : /^(?:MC3[34]063|NJM2360)/.test(name) ? "MC34063" : /^(?:74[A-Z]*|CD)(\d+)[A-Z]*$/.exec(name)?.[1] ?? /^(?:ULN|TBD?|DRV|A|INA|MCP|PCA|CH|TCK|MIC|RT|ADT|DS)\d+(?:H\d+)?/.exec(name)?.[0] ?? "";
+const older = (name: string): string => /^SHT3[015]/.test(name) ? "SHT31" : /^(?:AHT2[015]|DHT20)/.test(name) ? "AHT20" : /^LM75/.test(name) ? "LM75" : /^ADS1115/.test(name) ? "ADS1115" : /^TP4056/.test(name) ? "TP4056" : /^MAX7219/.test(name) ? "MAX7219" : /^L298/.test(name) ? "L298" : /^TPIC6B595/.test(name) ? "TPIC6B595" : /^DW01A/.test(name) ? "DW01A" : /^(?:TJ|ICL|NJU|MAX|TC|LMC)7660/.test(name) ? "TJ7660" : /^(?:LTC|MAX|ADM|SN75LBC|SN75HVD|UTRS)3?485/.test(name) ? "MAX485" : /^MCP25(?:51|6[12])/.test(name) ? "MCP2561" : /^(?:WS281[1-3]|SK6812)/.test(name) ? "WS2812" : /^(?:NE|NA|SA|SE|LM|NJM)555/.test(name) ? "NE555" : /^LMC555/.test(name) ? "LMC555" : /^(?:MC3[34]063|NJM2360)/.test(name) ? "MC34063" : /^(?:74[A-Z]*|CD)(\d+)[A-Z]*$/.exec(name)?.[1] ?? /^(?:ULN|TBD?|DRV|A|INA|MCP|PCA|CH|TCK|MIC|RT|ADT|DS)\d+(?:H\d+)?/.exec(name)?.[0] ?? "";
 const find = <T>(all: Record<string, T>, name: string | undefined): T | undefined => { const n = plain(name ?? ""); return Object.hasOwn(all, n) ? all[n] : undefined; };
 /** Whether a pin is an input or an output as is written. */
 export const isEither = (logic: Logic | undefined, pin: string): boolean => !!logic && (!!logic.ports?.pins.includes(pin) || logic.pair?.plus === pin || logic.pair?.minus === pin || !!logic.mux?.groups.some((g) => g.common === pin || g.ways.includes(pin)));
@@ -729,6 +837,6 @@ export const switcherOf = (name: string | undefined): Switcher | undefined => lo
 /** How much goes from `vi` to `vo` through what holds a current back, and how that goes with each: as through `ohms` up to near `limit`, and no more than that. `one`: only that way. */
 export function heldBack(vi: number, vo: number, ohms: number, limit: number, more: number, one: boolean): [i: number, byIn: number, byOut: number] {
   const soft = 2e-3, x = (vi - vo) / soft, across = !one || x > 40 ? vi - vo : soft * Math.log1p(Math.exp(x)), slope = one ? 1 / (1 + Math.exp(-x)) : 1;
-  const free = across / ohms, much = 1 + Math.min(1e30, Math.abs(free / limit) ** 8), i = free * much ** -0.125, by = much ** -1.125;
+  const free = across / ohms, much = 1 + Math.min(1e30, power(Math.abs(free / limit), 8)), i = free * power(much, -0.125), by = power(much, -1.125);
   return [i, (by * slope) / ohms, (-by * slope) / ohms + ((i - free * by) / limit) * more];
 }

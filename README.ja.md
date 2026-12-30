@@ -108,6 +108,7 @@ pin MCU.IN  BTN  input
 | `ID1 OUT IN CH213` | 理想ダイオードの IC。出力、入力の順。ほとんど電圧を落とさずに一方向にだけ流し、流れすぎも抑えます。電源の逆接を防ぐのに使います。3 本目の端子は GND につながります |
 | `PC1 A K C E 50%` | フォトカプラ。LED のアノードとカソード、トランジスターのコレクターとエミッターの順。値は CTR で、LED の電流の何 % をトランジスターが流せるか。書かなければ 100 % |
 | `T1 A B C D 10:1 1m` | トランス。1 つ目のコイルの両端、2 つ目のコイルの両端の順。`A` と `C` が同じ向きの端で、図では点が付きます。値は巻数の比と、1 つ目のコイルのインダクタンス。インダクタンスは書かなくてもかまいません |
+| `CMC1 A B C D 2uH` | コモンモードチョーク。2 本の線が通り、`A` は `C` へ、`B` は `D` へつながります。値は、それぞれのコイルのインダクタンス。100 MHz でのインピーダンスしかわからない時は、90 Ω で約 140 nH です |
 | `V1 A B 5V` | 電圧源。＋の側が先。回路全体の電源ではない電圧や、つまみで変えたい電圧に使います |
 | `V1 A B 1.65V ±1V 1kHz` | 正弦波。真ん中の電圧、上下に振れる大きさ、周波数の順。真ん中を書かないと 0 V。`V1 A B ±9V 50Hz 1` のように、内部抵抗も書けます |
 | `V1 A B 0V..5V 1kHz square 30%` | 矩形波。低い方と高い方の電圧、周波数、高い時間の割合の順。割合を書かないと 50 %。`triangle` なら三角波。`±1V 1kHz square` のようにも書けます |
@@ -159,23 +160,37 @@ pin SR1.QA     QA     output
 |---|---|---|---|
 | `74HC595` | 1 本の線で順に受け取り、まとめて出す | `SER` `SRCLK` `RCLK`（`OE` `SRCLR`） | `QA`〜`QH` `QH'` |
 | `TPIC6B595` | 同じ。出力は、GND へ引くだけの `open-drain` で、大きな電流を流せる | `SER` `SRCK` `RCK`（`G` `SRCLR`） | `DRAIN0`〜`DRAIN7` `SEROUT` |
+| `74HC4094` | 1 本の線で順に受け取り、`STROBE` が High の間に出す。`QS1` と `QS2` は、次の IC へ渡す | `DATA` `CP`（`STROBE` `OE`） | `Q0`〜`Q7` `QS1` `QS2` |
 | `74HC165` | まとめて取り込み、1 本の線で順に渡す | `SH/LD` `CLK`（`INH` `SER` `A`〜`H`） | `QH` `QH'` |
 | `74HC138` | 3 本の線で、8 つのうち 1 つを Low にする | `A` `B` `C`（`G1` `G2A` `G2B`） | `Y0`〜`Y7` |
+| `74HC238` | 3 本の線で、8 つのうち 1 つを High にする | `A` `B` `C`（`G1` `G2A` `G2B`） | `Y0`〜`Y7` |
 | `CD4017` | クロックのたびに、10 のうち 1 つを順に High にする | `CLK`（`INH` `CLR`） | `Q0`〜`Q9` `CO` |
 | `74HC00` `74HC02` `74HC08` `74HC32` `74HC86` | ゲート 4 つ。順に NAND、NOR、AND、OR、XOR | `1A` `1B`〜`4A` `4B` | `1Y`〜`4Y` |
+| `74HC10` `74HC11` `74HC27` | 3 入力のゲート 3 つ。順に NAND、AND、NOR | `1A` `1B` `1C`〜`3A` `3B` `3C` | `1Y`〜`3Y` |
+| `74HC20` `74HC21` | 4 入力のゲート 2 つ。順に NAND、AND | `1A`〜`1D` `2A`〜`2D` | `1Y` `2Y` |
+| `74HC30` | 8 入力の NAND | `A`〜`H` | `Y` |
+| `74HC132` | NAND 4 つ。境目が 2 つある（シュミットトリガー） | `1A` `1B`〜`4A` `4B` | `1Y`〜`4Y` |
 | `74HC04` `74HC14` | 反転 6 つ。`74HC14` は、境目が 2 つある（シュミットトリガー） | `1A`〜`6A` | `1Y`〜`6Y` |
 | `74HC125` `74HC126` | 4 本をそのまま出す。`OE` が High の間（`74HC126` は Low の間）は離す | `1A`〜`4A`（`1OE`〜`4OE`） | `1Y`〜`4Y` |
 | `74HC540` `74HC541` | 8 本を出す。`74HC540` は反転する | `A1`〜`A8`（`OE1` `OE2`） | `Y1`〜`Y8` |
+| `74HC240` `74HC244` | 4 本ずつ、2 組を出す。`74HC240` は反転する | `1A1`〜`1A4` `2A1`〜`2A4`（`1OE` `2OE`） | `1Y1`〜`1Y4` `2Y1`〜`2Y4` |
 | `74HC245` | 8 本をどちら向きにも通す。`DIR` が High なら `A` から `B` | `DIR`（`OE`） | `A1`〜`A8` `B1`〜`B8` |
 | `74HC573` `74HC574` | 8 bit を覚える。`LE` が Low の間、または `CLK` が上がった時から | `LE` か `CLK`（`OE` `D1`〜`D8`） | `Q1`〜`Q8` |
+| `74HC373` `74HC374` | 順に `74HC573`、`74HC574` と同じ働きで、足の並びだけが違う | 同じ | 同じ |
+| `74HC273` `74HC174` | `CLK` が上がった時の 8 bit、6 bit を覚える。`CLR` が Low なら、すぐに 0 | `CLK`（`CLR` `D1`〜`D8`、`D1`〜`D6`） | `Q1`〜`Q8`、`Q1`〜`Q6` |
+| `74HC175` | 同じく 4 bit。反転した出力もある | `CLK`（`CLR` `1D`〜`4D`） | `1Q` `1Q'`〜`4Q` `4Q'` |
 | `74HC74` | フリップフロップ 2 つ | `1D` `1CLK` `2D` `2CLK`（`1PRE` `1CLR` `2PRE` `2CLR`） | `1Q` `1Q'` `2Q` `2Q'` |
 | `74HC164` | 1 本の線で順に受け取り、すぐに出す | `A` `CLK`（`B` `CLR`） | `QA`〜`QH` |
+| `74HC194` | 4 bit をどちらへも送る。`S0` だけ High なら `QA` から `QD` へ、`S1` だけなら逆へ、両方ならまとめて取り込む | `CLK` `S0` `S1`（`CLR` `SR` `SL` `A`〜`D`） | `QA`〜`QD` |
 | `74HC161` `74HC163` | 15 まで数える。`CLR` はすぐに（`74HC163` はクロックで）効く | `CLK`（`CLR` `LOAD` `ENP` `ENT` `A`〜`D`） | `QA`〜`QD` `RCO` |
+| `74HC193` | 15 まで数える。`UP` が上がると増え、`DOWN` が上がると減る | （`UP` `DOWN` `CLR` `LOAD` `A`〜`D`） | `QA`〜`QD` `CO` `BO` |
 | `74HC393` | 15 まで数えるものが 2 つ | `1CLK` `2CLK`（`1CLR` `2CLR`） | `1QA`〜`1QD` `2QA`〜`2QD` |
 | `74HC4040` | 4095 まで数える | `CLK`（`CLR`） | `QA`〜`QL` |
 | `74HC139` | 4 つのうち 1 つを Low にする。2 組 | `1A` `1B` `2A` `2B`（`1G` `2G`） | `1Y0`〜`1Y3` `2Y0`〜`2Y3` |
 | `74HC151` | 8 つのうち 1 つを出す | `A` `B` `C`（`G` `D0`〜`D7`） | `Y` と、反転した `W` |
+| `74HC153` | 4 つのうち 1 つを出す。2 組 | `A` `B`（`1G` `2G` `1C0`〜`1C3` `2C0`〜`2C3`） | `1Y` `2Y` |
 | `74HC157` | 2 つのうち 1 つを出す。4 組。`A/B` が High なら `B` | `A/B` `1A` `1B`〜`4A` `4B`（`G`） | `1Y`〜`4Y` |
+| `74HC283` | 4 bit の数を 2 つ足す | `A1`〜`A4` `B1`〜`B4`（`C0`） | `S1`〜`S4` `C4` |
 | `CD4511` | High で光る 7 セグメントに数字を出す | `A`〜`D`（`LT` `BI` `LE`） | `a`〜`g` |
 
 かっこの中の端子は書かなくてもかまいません。部品が働く側の値とみなし、データは Low とみなします。使わない出力も省けます。`74HC245` の `A` と `B` は、`DIR` の向きに合わせて `input` か `output` と書きます。
@@ -391,7 +406,7 @@ pin U1.RESET  RST  output
 
 ### I2C のセンサー、AD 変換、時計の IC
 
-`ADT7410` は温度を、`SHT31` は温度と湿度を、`MCP3425` は 2 つの入力の差を、`DS3231` は時刻を、I2C で返します。
+`ADT7410` と `LM75B` は温度を、`SHT31` と `AHT20` は温度と湿度を、`MCP3425` は 2 つの入力の差を、`ADS1115` は 4 つの入力の電圧を、`DS3231` は時刻を、I2C で返します。
 
 ```text
 part U1   3.3V ADT7410 25C
@@ -411,9 +426,12 @@ pin U2.VIN-  M    analog
 ```
 
 - `ADT7410` の温度は `part` の行に書き、`slider` で動かせます。書かなければ 25 ℃ です。番地は `A0` と `A1` で決まり、書かなければ `0x48` です。`INT` と `CT` はありません。
+- `LM75B` の温度も同じように書きます。番地は `A0`〜`A2` で決まり、書かなければ `0x48` です。温度がレジスター 3 の値（はじめは 80 ℃）を超えると、`OS`（`open-drain`）が Low に引き、レジスター 2 の値（はじめは 75 ℃）を下回ると離します。
 - `SHT31` の温度と湿度は、`part U1 3.3V SHT31 25C 50%` のように書きます。書かなければ 25 ℃ と 50 % で、温度は `slider` で動かせます。番地は、`ADDR` が Low なら `0x44`、High なら `0x45` です。`0x24` で始まる測定の命令だけに応えます。測り終わるまでは、読んでも返事をしません。`SHT30` と `SHT35` も同じ動きです。
+- `AHT20`（`AHT21`、`AHT25`、`DHT20` も同じ動き）の温度と湿度も、`SHT31` と同じように書きます。番地は `0x38` です。`0xAC 0x33 0x00` を送ると測りはじめます。測り終わるまでの 80 ms は、読むと最初のバイトが `0x88` になります。
 - `DS3231` の番地は `0x68` です。時刻、2 つのアラーム、温度と、`INT/SQW` から出す合図（1 Hz〜8.192 kHz）を扱います。`INT/SQW` は `open-drain` です。
 - `MCP3425` の番地は `0x68` です。`VIN-` は、書かなければ GND につないだものとします。送った 1 バイトで、桁の数（12、14、16 bit）と倍率（1、2、4、8 倍）が決まります。
+- `ADS1115` の番地は、`ADDR` が Low なら `0x48`、High なら `0x49` です。`AIN0`〜`AIN3` のうち、使うものを `analog` と書きます。レジスター 1 に送る 2 バイトで、測る入力、範囲、速さが決まります。1 回だけ測る使い方と、続けて測る使い方のどちらもできます。
 
 ### 2 本の線の差で送る IC
 
@@ -562,6 +580,8 @@ R7  SET GND  56k
 
 `INA219` は、`VIN+` と `VIN-` の間の電圧と、`VIN-` の電圧を測ります。2 つの端子は `analog` と書きます。動く図では、IC が読む値が端子の横に出ます。`SDA` は `open-drain`、`SCL` と `A0` `A1` は `input` です。通信でやり取りする中身は扱いません。
 
+`INA226` も同じように使えます。端子の名前は `IN+` と `IN-` で、電圧は別の端子 `VBUS` で測ります。
+
 ```text
 part CS1  3.3V INA219
 pin CS1.VIN+  VCC   analog
@@ -690,8 +710,11 @@ R6  LOAD GND  10
 - ロジック IC の入力は、電源の半分を超えると High です。`74HC14` は上がる時に 60 %、下がる時に 35 %、`74HCT` は 2 V と 0.8 V で切り替わります。中に覚えているものは、初めはすべて Low です。出力の抵抗は 50 Ω で、遅れと、電源の電圧の範囲は扱いません。
 - ドライバー IC の抵抗とダイオードは、データシートの代表値です。1 つの出力は、`TB6612FNG` が 0.25 Ω、`DRV8835` が約 0.15 Ω、`TB67H450` が 0.3 Ω で、ダイオードは 1 A で 1 V です。`ULN2003` は、100 mA で約 0.9 V が残ります。過熱や過電流で止まる働きと、`TB67H450` の電流を抑える働きは扱いません。
 - `INA219` は、差を 10 µV ずつ ±320 mV まで、電圧を 4 mV ずつ 26 V まで読みます。誤差と、測るのにかかる時間は扱いません。
+- `INA226` は、差を 2.5 µV ずつ ±81.92 mV まで、電圧を 1.25 mV ずつ 36 V まで読みます。ほかは `INA219` と同じ扱いです。
 - AD 変換 IC は、クロックの決まった瞬間の電圧を、そのまま数にします。取り込みにかかる時間と誤差は扱いません。
 - `SHT31` が返すのは、測るように頼まれた瞬間の値です。測るのにかかる時間はデータシートの最大の値（15 ms、6 ms、4 ms）で、誤差は扱いません。`0x2C` で始まる命令（測り終わるまで SCL を引いて待たせる）、くり返して測る命令、ヒーター、`ALERT` はありません。
+- `AHT20` と `ADS1115` が返すのも、測るように頼まれた瞬間の値です。`ADS1115` は、測っている間の平均ではありません。続けて測る使い方では、読まれた瞬間の値を返します。電源を超える入力の扱い、`ALERT`、`ADDR` を `SDA` か `SCL` につなぐ使い方はありません。
+- `LM75B` は、読まれた瞬間の温度を返します。実物が測るのは 100 ms に 1 回です。`OS` の向きは変えられますが、割り込みの使い方、続けて超えた回数を数える設定、休ませる設定は扱いません。
 - `DS3231` の時刻は、見始めた時に 2000 年 1 月 1 日の 0 時ちょうどで、ずれなしに進むとみなします。`VBAT`、`32kHz`、`RST` はありません。
 - `ADT7410` と `MCP3425` は、読まれた瞬間の値を返します。測るのにかかる時間（`ADT7410` は 240 ms、`MCP3425` は 12 bit で約 4 ms、16 bit で約 67 ms）と誤差は扱いません。
 - `WS2812B` は、0.6 µs より長い High を 1、短い High を 0 と読み、50 µs 途切れた所で色を変えます（新しいものは 280 µs 待ちます）。使う電流、遅れ、電源の電圧の範囲は扱いません。`@drive` は、1 bit を 1.25 µs とし、1 なら 0.85 µs、0 なら 0.4 µs の間 High にします。
@@ -721,6 +744,7 @@ R6  LOAD GND  10
 - 型番を書いたレギュレーターは、データシートの代表値に合わせます。`NJU7223` の流せる電流は、最大定格の 0.7 A です。`MCP1703` は、出力をショートした時の 0.4 A です。電流が増えた時に自分で使う電流も増えること（`LP2950` は 100 mA で約 8 mA）と、熱で止まる働きは扱いません。
 - 型番のないレギュレーターが自分で使う電流はなく、出せる電流に限りはありません。フォトカプラの LED の Vf は約 1.2 V で、切り替わりの遅れは扱いません。
 - トランスに損失はなく、2 つのコイルは完全に結び付いています。直流は伝わりません。鉄心の飽和は扱わないので、コイルの電流はどこまでも増えます。
+- コモンモードチョークにも損失はなく、2 つのコイルは完全に結び付いています。実物ではわずかに結び付いていない分があり、信号も少しだけ遅れます。
 - MOSFET は、しきい値の少し手前（0.1 V ほど）から、わずかに電流を流し始めます。
 - 電源は、いくら電流を流しても電圧が下がりません。
 - サーミスターのほかの部品の温度と、部品のばらつきは扱いません。
@@ -776,6 +800,7 @@ R6  LOAD GND  10
 | 押すと、しばらく点いて消えるライト | [timer-once.glyph](examples/timer-once.glyph) | [SVG](examples/timer-once.svg) |
 | 555 で音を出し、マイコンで止める | [timer-reset.glyph](examples/timer-reset.glyph) | [SVG](examples/timer-reset.svg) |
 | フリップフロップでパルスを数える | [counter.glyph](examples/counter.glyph) | [SVG](examples/counter.svg) |
+| 2 つのボタンで、数を増やしたり減らしたりする | [up-down.glyph](examples/up-down.glyph) | [SVG](examples/up-down.svg) |
 | 光の小さな電流を電圧に変える | [photodiode.glyph](examples/photodiode.glyph) | [SVG](examples/photodiode.svg) |
 | 動く電圧を、読む間だけ止めておく | [sample-hold.glyph](examples/sample-hold.glyph) | [SVG](examples/sample-hold.svg) |
 | 周波数で変わる RC フィルター | [filter.glyph](examples/filter.glyph) | [SVG](examples/filter.svg) |
@@ -800,9 +825,11 @@ R6  LOAD GND  10
 | 向きを決めずに使える端子を I2C で増やす | [io-expander-quasi.glyph](examples/io-expander-quasi.glyph) | [SVG](examples/io-expander-quasi.svg) |
 | 電源が下がったら MCU を止める | [reset-ic.glyph](examples/reset-ic.glyph) | [SVG](examples/reset-ic.svg) |
 | I2C の AD 変換 IC で、小さな差を読む | [adc-i2c.glyph](examples/adc-i2c.glyph) | [SVG](examples/adc-i2c.svg) |
+| ジョイスティックの傾きを、I2C の AD 変換 IC で読む | [joystick.glyph](examples/joystick.glyph) | [SVG](examples/joystick.svg) |
 | I2C で好きな電圧を作る | [dac-i2c.glyph](examples/dac-i2c.glyph) | [SVG](examples/dac-i2c.svg) |
 | 電源を切っても残る記憶を、I2C で使う | [eeprom.glyph](examples/eeprom.glyph) | [SVG](examples/eeprom.svg) |
 | 温度と湿度を、測り終わるのを待って読む | [humidity.glyph](examples/humidity.glyph) | [SVG](examples/humidity.svg) |
+| 決めた温度を超えたら、ファンを回す | [thermostat.glyph](examples/thermostat.glyph) | [SVG](examples/thermostat.svg) |
 | 時計の IC で、1 秒ごとの合図を作る | [rtc.glyph](examples/rtc.glyph) | [SVG](examples/rtc.svg) |
 | SPI の DA 変換 IC で波を作る | [dac-spi.glyph](examples/dac-spi.glyph) | [SVG](examples/dac-spi.svg) |
 | I2C でサーボを何台も動かす | [servo-i2c.glyph](examples/servo-i2c.glyph) | [SVG](examples/servo-i2c.svg) |
@@ -874,6 +901,7 @@ R6  LOAD GND  10
 | USB を差した瞬間の高い電圧を抑える | [usb-plug.glyph](examples/usb-plug.glyph) | [SVG](examples/usb-plug.svg) |
 | USB の信号線を静電気から守る | [usb-esd.glyph](examples/usb-esd.glyph) | [SVG](examples/usb-esd.svg) |
 | 保護素子の容量で USB の信号がなまる | [usb-slow.glyph](examples/usb-slow.glyph) | [SVG](examples/usb-slow.svg) |
+| 2 本の線に同じように乗ったノイズを、チョークで止める | [usb-choke.glyph](examples/usb-choke.glyph) | [SVG](examples/usb-choke.svg) |
 | 電源を逆につないでも壊れないようにする | [reverse.glyph](examples/reverse.glyph) | [SVG](examples/reverse.svg) |
 | 高すぎる電圧から守って切り離す | [over-voltage.glyph](examples/over-voltage.glyph) | [SVG](examples/over-voltage.svg) |
 

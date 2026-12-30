@@ -344,3 +344,19 @@ test("an IGBT keeps its voltage at a current, carries nothing backwards, and nee
   assert.deepEqual(parse("IGBT1 C G E 5V 1.7V 20A\nIGBT2 C G E 4V\nIGBT3 C G E").elements.map((e) => (e.value === null ? "" : showOf(e, e.value))), ["Vth 5 V, 1.7 V (20 A)", "Vth 4 V", ""]);
   for (const line of ["IGBT1 C G", "IGBT1 C G E pmos", "IGBT1 C G E 5V 20A", "IGBT1 C G E 5V 0.5V 20A", "IGBT1 C G E 5V 1.7V", "IGBT1 C G E 5V 1.7V 20A 3"]) assert.equal(errors(line).filter((e) => e.includes("error")).length, 1, line);
 });
+
+test("a common-mode choke lets through what goes out on one line and back on the other, and holds back what goes the same way in both", () => {
+  const lines = (drive: string) => { const doc = parse(`part H 0.8V\npin H.P DP output 45\npin H.M DM output 45\nCMC1 DP DM RP RM 1u\nR1 RP GND 45\nR2 RM GND 45\n@drive\ntime 300n\n${drive}`); assert.deepEqual(doc.diagnostics, []); return simulate(doc); };
+  const at = (r: Run, id: string, t: number) => valueAt(r, r.v.get(id) ?? r.i.get(id)!, t);
+  // the other way round at the same moment: there at once, however large the coils are
+  const apart = lines("H.P on 100n..300n\nH.M on 0..100n");
+  assert.ok(Math.abs(at(apart, "RP", 101e-9) - 0.4) < 2e-3 && Math.abs(at(apart, "RM", 101e-9)) < 2e-3);
+  assert.ok(Math.abs(at(apart, "CMC1", 200e-9) - 0.8 / 90) < 1e-5 && Math.abs(at(apart, "CMC1/C", 200e-9)) < 1e-5);
+  // both at once: each coil has the current of the two to bring up, 2 L over the 90 ohms of each line
+  const alike = lines("H.P on 100n..300n\nH.M on 100n..300n"), lag = 2e-6 / 90;
+  for (const id of ["RP", "RM"]) assert.ok(Math.abs(at(alike, id, 100e-9 + lag) - 0.4 * (1 - Math.exp(-1))) < 3e-3, id);
+  assert.ok(Math.abs(at(alike, "CMC1", 100e-9 + lag) - at(alike, "CMC1/C", 100e-9 + lag)) < 1e-6);
+  const wrong = (line: string) => parse(line).diagnostics.map((d) => d.message).join();
+  assert.match(wrong("CMC1 A B C D"), /CMC1 needs the inductance of each of its two coils, such as 2uH/);
+  assert.match(wrong("CMC1 A B A D 1u"), /two ends of CMC1 are on A/);
+});

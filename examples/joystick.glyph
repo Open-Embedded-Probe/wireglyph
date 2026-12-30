@@ -1,0 +1,51 @@
+title ジョイスティックの傾きを、I2C の AD 変換 IC で読む
+power VDD 3.3
+R1    VDD SDA  4.7k
+R2    VDD SCL  4.7k
+VR1   VDD X GND  10k 50%  "左右"
+VR2   VDD Y GND  10k 80%  "上下"
+part MCU  3.3V
+part U1   3.3V ADS1115
+pin MCU.SDA  SDA  open-drain
+pin MCU.SCL  SCL  open-drain
+pin U1.SDA   SDA  open-drain
+pin U1.SCL   SCL  input
+pin U1.AIN0  X    analog
+pin U1.AIN1  Y    analog
+
+@drive
+  time 5m
+  MCU.SCL MCU.SDA i2c 50u   400kHz write 0x48 1 0xC3 0xE3
+  MCU.SCL MCU.SDA i2c 1.5m  400kHz write 0x48 0 read 0x48 2
+  MCU.SCL MCU.SDA i2c 2.5m  400kHz write 0x48 1 0xD3 0xE3
+  MCU.SCL MCU.SDA i2c 4m    400kHz write 0x48 0 read 0x48 2
+
+@show
+  slider VR1 0%..100%
+  slider VR2 0%..100%
+  wave X Y SDA SCL
+  zoom 0..200u "AIN0 を測るように頼む"
+  zoom 1.45m..1.75m "左右を読む"
+  zoom 2.45m..2.65m "AIN1 を測るように頼む"
+  zoom 3.95m..4.25m "上下を読む"
+  at 4.1m
+  note "ジョイスティックの中は、2 つのボリュームです。傾きが 2 つの電圧になります。ADS1115 は、4 つの電圧を 16 bit の数にして、I2C で返します。AD 変換のない MCU でも使えて、線を増やさずに済みます。"
+  note "まず、レジスター 1 に 2 バイトを送って測らせます。0xC3 は「AIN0 を、±4.096 V の範囲で、1 回だけ」、続く 0xE3 は「1 秒に 860 回の速さで」という意味です。AIN1 なら 0xD3 です。"
+  note "約 1.2 ms 待ってから、レジスター 0 を読みます。値 × 4.096 ÷ 32768 が電圧です。0x3390 は 13200 なので、1.65 V です。"
+  note "測る範囲を ±4.096 V にしても、電源より高い電圧は入れられません。3.3 V で動かすなら、入力は 3.3 V までです。遅く測るほど、ばらつきは小さくなります。"
+
+@style
+  lang ja
+
+@text en
+  title Reading a joystick with a converter over I2C
+  VR1 "left and right"
+  VR2 "up and down"
+  zoom "it is told to measure AIN0"
+  zoom "left and right is read"
+  zoom "it is told to measure AIN1"
+  zoom "up and down is read"
+  note "Inside a joystick are two potentiometers, which make two voltages of how far it is tilted. An ADS1115 turns up to four voltages into numbers of 16 bits and gives them over I2C. It takes no more lines, and works with an MCU that has no converter of its own."
+  note "First the MCU sends two bytes to register 1, to have it measure. 0xC3 means AIN0, once, in the range of ±4.096 V. The 0xE3 after it means at a rate of 860 a second. For AIN1 it is 0xD3."
+  note "About 1.2 ms later it reads register 0. The voltage is the number × 4.096 ÷ 32768, so 0x3390, which is 13200, is 1.65 V."
+  note "Though the range goes up to 4.096 V, no input may be over the supply: that is 3.3 V here. The slower it measures, the less its numbers scatter."

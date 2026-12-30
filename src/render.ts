@@ -110,6 +110,10 @@ function chip(e: Placed["el"], of: Symbols): string[] {
     const coil = (x: number, way: number) => `M${x} 0a6.67 6.67 0 0 ${way} 0 13.33a6.67 6.67 0 0 ${way} 0 13.34a6.67 6.67 0 0 ${way} 0 13.33`, dot = (x: number, up: boolean) => `<circle class="si" cx="${x}" cy="${up ? -7 : 47}" r="2.4"/>`;
     return [path("w", "M-30 0H-14M-30 40H-14M30 0H14M30 40H14"), path("s", `${coil(-14, 1)}${coil(14, 0)}M-2.5 -2V42M2.5 -2V42`), dot(-14, main === 0), dot(14, out === 2)];
   }
+  if (e.kind === "CMC") { // each line goes on through a coil of its own; the dots are where a current that goes in there adds to the other's
+    const coil = (y: number, way: number) => `M-20 ${y}${"a6.67 6.67 0 0 W 13.33 0".replace("W", String(way)).repeat(3)}`;
+    return [path("w", "M-30 0H-20M-30 40H-20M20 0H30M20 40H30"), path("s", `${coil(0, 1)}${coil(40, 0)}M-20 17.5H20M-20 22.5H20`), ...[8, 32].map((y) => `<circle class="si" cx="-20" cy="${y}" r="2.4"/>`)];
+  }
   if (e.kind === "PC") {
     const led = main === 0 ? "M-17 14H-3L-10 26ZM-17 26H-3" : "M-17 26H-3L-10 14ZM-17 14H-3", y = out === 2 ? 32 : 8, d = out === 2 ? 1 : -1;
     return [path("w", "M-30 0H-10V14M-10 26V40H-30M30 0H16V8M16 32V40H30"), path("s", `M-24 -14H24V54H-24Z${led}M8 11V29M8 16L16 8M8 24L16 32`), `<path class="si" d="M16 ${y}l${-6} ${-1.4 * d}l${4.4} ${-4.6 * d}Z"/>`, path("s", "M-2 17H4M-2 23H4"), `<path class="si" d="M6 17l-4 -2v4zM6 23l-4 -2v4z"/>`];

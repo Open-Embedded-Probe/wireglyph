@@ -231,6 +231,39 @@ test("an SHT31 answers once it has measured, with bytes to check it by, and only
   assert.match(parse("part U1 SHT31 120%").diagnostics[0]!.message, /120% is not how damp it can be/);
 });
 
+test("an AHT20 says that it is still measuring, and then gives two numbers of twenty bits", () => {
+  const got = (chip: string, lines: [number, string][]) => later(chip, "", lines, 90e-3).read, tell = "write 0x38 0xAC 0x33 0x00";
+  assert.deepEqual(got("AHT20", [[1e-3, tell], [85e-3, "read 0x38 7"]]), [0x08, 0x80, 0, 0x06, 0, 0, 0xa6]); // 25 °C and 50 %
+  assert.deepEqual(got("DHT20 -50C 100%", [[1e-3, tell], [85e-3, "read 0x38 6"]]), [0x08, 0xff, 0xff, 0xf0, 0, 0]);
+  assert.deepEqual(got("AHT25", [[1e-3, tell], [40e-3, "read 0x38 1"]]), [0x88]);
+  assert.deepEqual(got("AHT20", [[1e-3, "write 0x38 0x71"], [2e-3, "read 0x38 1"]]), [0x08]);
+});
+
+test("an LM75B tells how warm it is, and pulls its OS between two temperatures", () => {
+  for (const [warm, want] of [["25C", [0x19, 0]], ["126.875C", [0x7e, 0xe0]], ["-0.125C", [0xff, 0xe0]], ["-54.875C", [0xc9, 0x20]]] as const) assert.deepEqual(answers(`LM75B ${warm}`, "", ["read 0x48 2"]), [...want], warm); // as in the table of its datasheet
+  assert.deepEqual(answers("LM75B", "pin U1.A2 VDD input", ["write 0x4C 3", "read 0x4C 2"]), [0x50, 0]);
+  const os = (warm: string, ...lines: string[]) => { const { r } = later(`LM75B ${warm}`, "R3 VDD Q 10k\npin U1.OS Q open-drain", lines.map((l, k): [number, string] => [(k + 1) * 1e-3, l]), 5e-3); return valueAt(r, r.v.get("Q")!, 4.9e-3) < 0.5; };
+  const any = "write 0x48 0";
+  assert.deepEqual([os("81C", any), os("78C", any), os("25C", "write 0x48 3 0x14 0x00"), os("25C", "write 0x48 1 0x04")], [true, false, true, true]); // over 80 °C; or over what it is told; or the other way round
+  // once it is on, it stays so down to the lower one
+  assert.deepEqual([os("25C", "write 0x48 2 0x0A 0x00", "write 0x48 3 0x14 0x00", "write 0x48 3 0x50 0x00"), os("25C", "write 0x48 3 0x14 0x00", "write 0x48 3 0x50 0x00")], [true, false]);
+});
+
+test("an ADS1115 measures one of its voltages, or between two, and tells when it is done", () => {
+  const own = "R3 VDD A 1k\nR4 A GND 1k\nR5 VDD B 2k\nR6 B GND 1k\npin U1.AIN0 A analog\npin U1.AIN1 B analog", got = (lines: [number, string][], more = "") => later("ADS1115", own + more, lines, 12e-3).read, result = "write 0x48 0 read 0x48 2", begin = (how: string) => `write 0x48 1 ${how} 0x83`;
+  assert.deepEqual(got([[1e-3, "write 0x48 1 read 0x48 2"]]), [0x85, 0x83]);
+  assert.deepEqual(got([[1e-3, begin("0xC3")], [10e-3, result]]), [0x33, 0x90]); // 1.65 V of 4.096 V
+  assert.deepEqual(got([[1e-3, begin("0xD3")], [10e-3, result]]), [0x22, 0x60]); // 1.1 V
+  assert.deepEqual(got([[1e-3, begin("0x85")], [10e-3, result]]), [0x22, 0x60]); // 0.55 V between them, of 2.048 V
+  assert.deepEqual(got([[1e-3, begin("0xC5")], [10e-3, result]]), [0x67, 0x20]);
+  assert.deepEqual(got([[1e-3, begin("0xCB")], [10e-3, result]]), [0x7f, 0xff]); // too much
+  assert.deepEqual(got([[1e-3, begin("0xC3")], [5e-3, "write 0x48 1 read 0x48 1"]]), [0x43]);
+  assert.deepEqual(got([[1e-3, begin("0xC3")], [5e-3, result]]), [0, 0]);
+  assert.deepEqual(got([[1e-3, "write 0x48 1 0x42 0x83"], [2e-3, result]]), [0x33, 0x90]); // on and on
+  assert.deepEqual(got([[1e-3, "write 0x49 1 read 0x49 1"]], "\npin U1.ADDR VDD input"), [0x85]);
+  assert.match(parse("part U1 3.3V ADS1115\npin U1.SDA A open-drain\npin U1.SCL B input").diagnostics.map((d) => d.message).join(), /U1 needs one of its AIN0, AIN1, AIN2, AIN3/);
+});
+
 test("a DS3231 counts on, over midnight and the end of a month, and tells by its pin", () => {
   const set = (...r: number[]) => `write 0x68 0 ${r.join(" ")}`, own = "R3 VDD Q 10k\npin U1.INT/SQW Q open-drain", got = (lines: [number, string][], time = 1.2) => later("DS3231 25.25C", own, lines, time);
   assert.deepEqual(got([[1e-3, "write 0x68 0"], [2e-3, "read 0x68 19"]], 4e-3).read, [0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0x1c, 0x88, 0, 25, 0x40]);

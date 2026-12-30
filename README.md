@@ -105,6 +105,7 @@ From the first line that begins with `@` on, the text is about what moves, what 
 | `ID1 OUT IN CH213` | Ideal diode IC: output, input. It lets a current through one way only, with hardly any voltage lost, and holds back too much of it. It guards against a supply connected the wrong way round. Its third end is on GND |
 | `PC1 A K C E 50%` | Optocoupler: anode and cathode of its LED, collector and emitter of its transistor. The value is the CTR, how much of the current in the LED the transistor carries. Without it, 100 % |
 | `T1 A B C D 10:1 1m` | Transformer: both ends of its first coil, then both ends of its second. `A` and `C` are the ends that go the same way, and have a dot in the picture. The values are the ratio of turns and the inductance of the first coil, which can be left out |
+| `CMC1 A B C D 2uH` | Common-mode choke, which two lines go through: `A` goes on to `C`, and `B` to `D`. The value is the inductance of each of its coils. Where only its impedance at 100 MHz is given, 90 Ω comes to about 140 nH |
 | `V1 A B 5V` | Voltage source, + first. For what is no supply of the whole circuit, or is to be changed by a slider |
 | `V1 A B 1.65V ±1V 1kHz` | A sine wave: the voltage in the middle, how far it goes to either side, how often. Without the first it goes around 0 V. A resistance inside can follow, as in `V1 A B ±9V 50Hz 1` |
 | `V1 A B 0V..5V 1kHz square 30%` | A square wave: its lower and its higher voltage, how often, and for what share of the time it is at the higher one. Without that, 50 %. With `triangle`, a triangle wave. `±1V 1kHz square` is understood too |
@@ -156,23 +157,37 @@ pin SR1.QA     QA     output
 |---|---|---|---|
 | `74HC595` | Takes in bits one after the other and shows them all at once | `SER` `SRCLK` `RCLK` (`OE` `SRCLR`) | `QA` to `QH`, `QH'` |
 | `TPIC6B595` | The same, with outputs that only pull to GND (`open-drain`), for larger currents | `SER` `SRCK` `RCK` (`G` `SRCLR`) | `DRAIN0` to `DRAIN7`, `SEROUT` |
+| `74HC4094` | Takes in bits one after the other and shows them while `STROBE` is High. `QS1` and `QS2` hand them on | `DATA` `CP` (`STROBE` `OE`) | `Q0` to `Q7`, `QS1` `QS2` |
 | `74HC165` | Takes in bits all at once and hands them on one after the other | `SH/LD` `CLK` (`INH` `SER` `A` to `H`) | `QH` `QH'` |
 | `74HC138` | Makes one of eight Low, by three bits | `A` `B` `C` (`G1` `G2A` `G2B`) | `Y0` to `Y7` |
+| `74HC238` | Makes one of eight High, by three bits | `A` `B` `C` (`G1` `G2A` `G2B`) | `Y0` to `Y7` |
 | `CD4017` | Makes one of ten High, the next with each clock | `CLK` (`INH` `CLR`) | `Q0` to `Q9`, `CO` |
 | `74HC00` `74HC02` `74HC08` `74HC32` `74HC86` | Four gates: NAND, NOR, AND, OR, XOR | `1A` `1B` to `4A` `4B` | `1Y` to `4Y` |
+| `74HC10` `74HC11` `74HC27` | Three gates with three inputs: NAND, AND, NOR | `1A` `1B` `1C` to `3A` `3B` `3C` | `1Y` to `3Y` |
+| `74HC20` `74HC21` | Two gates with four inputs: NAND, AND | `1A` to `1D`, `2A` to `2D` | `1Y` `2Y` |
+| `74HC30` | NAND with eight inputs | `A` to `H` | `Y` |
+| `74HC132` | Four NAND gates with two thresholds | `1A` `1B` to `4A` `4B` | `1Y` to `4Y` |
 | `74HC04` `74HC14` | Six inverters. Those of the `74HC14` have two thresholds | `1A` to `6A` | `1Y` to `6Y` |
 | `74HC125` `74HC126` | Four lines that are let go of with `OE` High, or with it Low in a `74HC126` | `1A` to `4A` (`1OE` to `4OE`) | `1Y` to `4Y` |
 | `74HC540` `74HC541` | Passes on eight lines, turned over in a `74HC540` | `A1` to `A8` (`OE1` `OE2`) | `Y1` to `Y8` |
+| `74HC240` `74HC244` | Passes on two times four lines, turned over in a `74HC240` | `1A1` to `1A4`, `2A1` to `2A4` (`1OE` `2OE`) | `1Y1` to `1Y4`, `2Y1` to `2Y4` |
 | `74HC245` | Passes on eight lines either way: from `A` to `B` with `DIR` High | `DIR` (`OE`) | `A1` to `A8`, `B1` to `B8` |
 | `74HC573` `74HC574` | Holds eight bits: while `LE` is Low, or from when `CLK` goes up | `LE` or `CLK` (`OE` `D1` to `D8`) | `Q1` to `Q8` |
+| `74HC373` `74HC374` | Work as the `74HC573` and the `74HC574`, with their legs in another order | The same | The same |
+| `74HC273` `74HC174` | Holds the eight or six bits there are when `CLK` goes up. A Low at `CLR` makes them 0 at once | `CLK` (`CLR` `D1` to `D8`, or to `D6`) | `Q1` to `Q8`, or to `Q6` |
+| `74HC175` | The same for four bits, with each turned over as well | `CLK` (`CLR` `1D` to `4D`) | `1Q` `1Q'` to `4Q` `4Q'` |
 | `74HC74` | Two flip-flops | `1D` `1CLK` `2D` `2CLK` (`1PRE` `1CLR` `2PRE` `2CLR`) | `1Q` `1Q'` `2Q` `2Q'` |
 | `74HC164` | Takes in bits one after the other and shows each at once | `A` `CLK` (`B` `CLR`) | `QA` to `QH` |
+| `74HC194` | Shifts four bits either way: from `QA` to `QD` with `S0` alone High, back with `S1` alone. With both it takes them in at once | `CLK` `S0` `S1` (`CLR` `SR` `SL` `A` to `D`) | `QA` to `QD` |
 | `74HC161` `74HC163` | Counts to 15. `CLR` acts at once, or with the clock in a `74HC163` | `CLK` (`CLR` `LOAD` `ENP` `ENT` `A` to `D`) | `QA` to `QD`, `RCO` |
+| `74HC193` | Counts to 15: one more as `UP` goes up, one less as `DOWN` does | (`UP` `DOWN` `CLR` `LOAD` `A` to `D`) | `QA` to `QD`, `CO` `BO` |
 | `74HC393` | Two that count to 15 | `1CLK` `2CLK` (`1CLR` `2CLR`) | `1QA` to `1QD`, `2QA` to `2QD` |
 | `74HC4040` | Counts to 4095 | `CLK` (`CLR`) | `QA` to `QL` |
 | `74HC139` | Makes one of four Low, twice | `1A` `1B` `2A` `2B` (`1G` `2G`) | `1Y0` to `1Y3`, `2Y0` to `2Y3` |
 | `74HC151` | Passes on one of eight | `A` `B` `C` (`G` `D0` to `D7`) | `Y`, and `W` turned over |
+| `74HC153` | Passes on one of four, twice | `A` `B` (`1G` `2G` `1C0` to `1C3` `2C0` to `2C3`) | `1Y` `2Y` |
 | `74HC157` | Passes on one of two, four times: `B` with `A/B` High | `A/B` `1A` `1B` to `4A` `4B` (`G`) | `1Y` to `4Y` |
+| `74HC283` | Adds two numbers of four bits | `A1` to `A4`, `B1` to `B4` (`C0`) | `S1` to `S4`, `C4` |
 | `CD4511` | Shows a digit on seven segments that light with a High | `A` to `D` (`LT` `BI` `LE`) | `a` to `g` |
 
 The pins in brackets can be left out: they then count as what lets the part work, and data as Low. So can outputs that are not used. The lines of a `74HC245` are written as `input` or `output`, as `DIR` has them.
@@ -388,7 +403,7 @@ pin U1.RESET  RST  output
 
 ### Sensors, converters and clocks on I2C
 
-Over I2C an `ADT7410` gives a temperature, an `SHT31` a temperature and a humidity, an `MCP3425` the voltage between its two inputs, and a `DS3231` the time.
+Over I2C an `ADT7410` and an `LM75B` give a temperature, an `SHT31` and an `AHT20` a temperature and a humidity, an `MCP3425` the voltage between its two inputs, an `ADS1115` the voltages of its four, and a `DS3231` the time.
 
 ```text
 part U1   3.3V ADT7410 25C
@@ -408,9 +423,12 @@ pin U2.VIN-  M    analog
 ```
 
 - The temperature of an `ADT7410` goes on the line of its `part`, and a `slider` can change it. Without one it is 25 °C. `A0` and `A1` choose its address, `0x48` where they are left out. There is no `INT` or `CT`.
+- That of an `LM75B` is written the same way. `A0` to `A2` choose its address, `0x48` where they are left out. Its `OS` (`open-drain`) pulls Low once the temperature is over the one in register 3, 80 °C at first, and lets go below the one in register 2, 75 °C at first.
 - Write the temperature and the humidity of an `SHT31` as in `part U1 3.3V SHT31 25C 50%`. Without them it is 25 °C and 50 %, and a `slider` can change the temperature. Its address is `0x44` with `ADDR` Low and `0x45` with it High. It takes only the commands to measure that begin with `0x24`, and does not answer when it is asked before it is done. An `SHT30` and an `SHT35` do the same.
+- Those of an `AHT20` are written as for an `SHT31`. Its address is `0x38`, and `0xAC 0x33 0x00` has it measure. That takes 80 ms, during which the first byte it gives is `0x88`. An `AHT21`, an `AHT25` and a `DHT20` do the same.
 - The address of a `DS3231` is `0x68`. It has the time, two alarms, a temperature, and what comes out of its `INT/SQW`, from 1 Hz to 8.192 kHz. That pin is an `open-drain`.
 - The address of an `MCP3425` is `0x68`. Without its `VIN-` that counts as being on GND. The one byte that is written to it says how many bits it gives (12, 14 or 16) and its gain (1, 2, 4 or 8).
+- The address of an `ADS1115` is `0x48` with `ADDR` Low, and `0x49` with it High. Write those of `AIN0` to `AIN3` that are used, as `analog`. The two bytes sent to register 1 say what it measures, in which range and how fast, and whether it does so once or on and on.
 
 ### ICs that send over a pair of lines
 
@@ -559,6 +577,8 @@ It joins `VIN` to `VOUT` while `EN#` is Low. How much may flow is set by the res
 
 An `INA219` measures the voltage between `VIN+` and `VIN-`, and that of `VIN-`. Both are `analog` pins, and in a circuit that moves the values it reads stand beside them. `SDA` is `open-drain`; `SCL`, `A0` and `A1` are `input`. What is said over I2C is left out.
 
+An `INA226` goes the same way. Its two pins are `IN+` and `IN-`, and it measures the voltage at a pin of its own, `VBUS`.
+
 ```text
 part CS1  3.3V INA219
 pin CS1.VIN+  VCC   analog
@@ -666,6 +686,7 @@ One circuit can also say the fixed words its own way. The keys are in [lang/en.j
 Components are worked out with simple models, so expect differences from real ones. The assumptions used are also listed on the page and under a `--still` picture.
 
 - Resistors, capacitors and coils must have values in a circuit that moves. The rest have defaults: 50 Ω for an `output` or `open-drain`, 2 V at 20 mA for an LED, the middle for a potentiometer, hFE 100, for a MOSFET a threshold of 1.5 V and 0.1 Ω when on, for a JFET 2 V to stop it and 5 mA with its gate at the voltage of its source, and 10 H for a transformer.
+- A common-mode choke loses nothing either, and its two coils are fully coupled. In a real one a little is not, which slows the signal slightly too.
 - A closed switch is 1 Ω. A changeover switch never touches both of its ends at once. With `bounce` it is on its way for 1 ms, touching neither, and bounces only where it arrives. The contact of a relay goes over at once when its coil has the current given, and back at 30 % of it; the time that takes and its bouncing are left out.
 - An analog switch closes at once at the voltage given, and opens under 90 % of it. It passes any voltage; a real one passes only what lies within its own supply.
 - A ferrite bead is worked out as a coil with a resistor beside it that come to its value at 100 MHz. That it does less with a large steady current through it is left out.
@@ -687,8 +708,11 @@ Components are worked out with simple models, so expect differences from real on
 - An input of a logic IC is High over half its supply. That of a `74HC14` goes over at 60 % on the way up and at 35 % on the way down, and that of a `74HCT` at 2 V and at 0.8 V. All it remembers is Low at first. Its outputs have 50 Ω. Its delays, and what supply it can take, are left out.
 - The resistances and diodes of driver ICs are the typical ones of their datasheets. One output has 0.25 Ω in a `TB6612FNG`, about 0.15 Ω in a `DRV8835` and 0.3 Ω in a `TB67H450`, and a diode leaves 1 V at 1 A. A `ULN2003` leaves about 0.9 V at 100 mA. That they stop when they are too hot or carry too much, and that a `TB67H450` can limit its current, is left out.
 - An `INA219` reads the difference in steps of 10 µV up to ±320 mV, and the voltage in steps of 4 mV up to 26 V. Its errors, and the time it takes, are left out.
+- An `INA226` reads the difference in steps of 2.5 µV up to ±81.92 mV, and the voltage in steps of 1.25 mV up to 36 V. The rest is as for an `INA219`.
 - A converter IC makes a number of the voltage there is at the one moment its clock says. The time it needs to take that in, and its errors, are left out.
 - An `SHT31` gives what there was when it was told to measure. That takes as long as its datasheet says at the most (15 ms, 6 ms or 4 ms), and its errors are left out. So are the commands that begin with `0x2C`, with which it holds SCL until it is done, those to measure again and again, its heater, and `ALERT`.
+- An `AHT20` and an `ADS1115` too give what there was when they were told to measure: that of an `ADS1115` is no average over the time it measures. When it measures on and on, it gives the value of the moment it is read. What becomes of an input over its supply is left out, and so are `ALERT` and `ADDR` on `SDA` or `SCL`.
+- An `LM75B` gives the temperature of the moment it is read, while a real one measures every 100 ms. `OS` can be turned over. Its use for interrupts, the count of how often in a row it was too warm, and its sleep are left out.
 - A `DS3231` is taken to be at midnight of 1 January 2000 at first, and to count exactly. There is no `VBAT`, `32kHz` or `RST`.
 - An `ADT7410` and an `MCP3425` give the value of the moment they are read. The time they take to measure is left out, and so are their errors. That time is 240 ms for an `ADT7410`, and for an `MCP3425` some 4 ms with 12 bits and 67 ms with 16.
 - A `WS2812B` reads a High of more than 0.6 µs as 1 and a shorter one as 0. It changes its colour once nothing has come for 50 µs; newer ones wait for 280 µs. The current it takes, its delay, and what supply it needs are left out. `@drive` sends a 1 as 0.85 µs of High and a 0 as 0.4 µs, with 1.25 µs for each bit.
@@ -773,6 +797,7 @@ Before a picture is given out, the connections are read back from the lines as d
 | A light that goes off some time after a press | [timer-once.glyph](examples/timer-once.glyph) | [SVG](examples/timer-once.en.svg) |
 | A tone from a 555, stopped by an MCU | [timer-reset.glyph](examples/timer-reset.glyph) | [SVG](examples/timer-reset.en.svg) |
 | Counting pulses with flip-flops | [counter.glyph](examples/counter.glyph) | [SVG](examples/counter.en.svg) |
+| Two buttons count up and down | [up-down.glyph](examples/up-down.glyph) | [SVG](examples/up-down.en.svg) |
 | The small current of light, as a voltage | [photodiode.glyph](examples/photodiode.glyph) | [SVG](examples/photodiode.en.svg) |
 | Holding a moving voltage while it is read | [sample-hold.glyph](examples/sample-hold.glyph) | [SVG](examples/sample-hold.en.svg) |
 | An RC filter and the frequency | [filter.glyph](examples/filter.glyph) | [SVG](examples/filter.en.svg) |
@@ -797,9 +822,11 @@ Before a picture is given out, the connections are read back from the lines as d
 | More pins over I2C that go either way | [io-expander-quasi.glyph](examples/io-expander-quasi.glyph) | [SVG](examples/io-expander-quasi.en.svg) |
 | Stopping an MCU when its supply goes down | [reset-ic.glyph](examples/reset-ic.glyph) | [SVG](examples/reset-ic.en.svg) |
 | Reading a small difference with a converter IC on I2C | [adc-i2c.glyph](examples/adc-i2c.glyph) | [SVG](examples/adc-i2c.en.svg) |
+| Reading a joystick with a converter over I2C | [joystick.glyph](examples/joystick.glyph) | [SVG](examples/joystick.en.svg) |
 | Making any voltage over I2C | [dac-i2c.glyph](examples/dac-i2c.glyph) | [SVG](examples/dac-i2c.en.svg) |
 | A memory on I2C that lasts without a supply | [eeprom.glyph](examples/eeprom.glyph) | [SVG](examples/eeprom.en.svg) |
 | Reading temperature and humidity once they have been measured | [humidity.glyph](examples/humidity.glyph) | [SVG](examples/humidity.en.svg) |
+| A fan that runs above a set temperature | [thermostat.glyph](examples/thermostat.glyph) | [SVG](examples/thermostat.en.svg) |
 | A tick every second from a clock IC | [rtc.glyph](examples/rtc.glyph) | [SVG](examples/rtc.en.svg) |
 | Making a wave with a DAC on SPI | [dac-spi.glyph](examples/dac-spi.glyph) | [SVG](examples/dac-spi.en.svg) |
 | Moving many servos over I2C | [servo-i2c.glyph](examples/servo-i2c.glyph) | [SVG](examples/servo-i2c.en.svg) |
@@ -871,6 +898,7 @@ Before a picture is given out, the connections are read back from the lines as d
 | Holding down the voltage as USB is plugged in | [usb-plug.glyph](examples/usb-plug.glyph) | [SVG](examples/usb-plug.en.svg) |
 | Guarding a data line of USB against static electricity | [usb-esd.glyph](examples/usb-esd.glyph) | [SVG](examples/usb-esd.en.svg) |
 | The capacitance of what guards USB slows its signal | [usb-slow.glyph](examples/usb-slow.glyph) | [SVG](examples/usb-slow.en.svg) |
+| A choke stops the noise that two lines pick up alike | [usb-choke.glyph](examples/usb-choke.glyph) | [SVG](examples/usb-choke.en.svg) |
 | Surviving a supply connected the wrong way round | [reverse.glyph](examples/reverse.glyph) | [SVG](examples/reverse.en.svg) |
 | Cutting off a voltage that is too high | [over-voltage.glyph](examples/over-voltage.glyph) | [SVG](examples/over-voltage.en.svg) |
 

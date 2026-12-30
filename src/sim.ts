@@ -204,7 +204,7 @@ export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map
     if (e.kind === "J") { // what its gate has to its channel is a diode
       const vp = values.get(e.ref) ?? e.value ?? MODEL.pinch;
       branches.push({ id: `${e.ref}/gs`, ...way(g, s), is: 1e-14, nvt: VT }, { id: `${e.ref}/gd`, ...way(g, d), is: 1e-14, nvt: VT }, { id: `${e.ref}/ds`, ...way(d, s), is: 0.01 / Math.exp(MODEL.breaks / 0.1), nvt: 0.1 });
-      return { ref: e.ref, d, g, s, first, sign: e.p ? -1 : 1, shunt: false, vt: -vp, k: (2 * (e.amps ?? MODEL.pinchAmps)) / vp ** 2, gate: true, knee: 0 };
+      return { ref: e.ref, d, g, s, first, sign: e.p ? -1 : 1, shunt: false, vt: -vp, k: (2 * (e.amps ?? MODEL.pinchAmps)) / (vp * vp), gate: true, knee: 0 };
     }
     if (e.form === "igbt") { // nothing goes through it backwards
       const vt = opensAt(e, values.get(e.ref) ?? e.value), u = (e.volts ?? MODEL.igbt.left) - IGBT_KNEE, hard = 2;

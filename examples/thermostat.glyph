@@ -1,0 +1,43 @@
+title 決めた温度を超えたら、ファンを回す
+power VCC 5
+R1    VCC SDA  4.7k
+R2    VCC SCL  4.7k
+R3    VCC OS   10k
+M1    FAN OS VCC pmos  "Low で入る"
+MOT1  FAN GND  5V 50mA 400mA 20ms  "ファン"
+D1    GND FAN  schottky
+part MCU  5V
+part U1   5V LM75B 35C
+pin MCU.SDA  SDA  open-drain
+pin MCU.SCL  SCL  open-drain
+pin U1.SDA   SDA  open-drain
+pin U1.SCL   SCL  input
+pin U1.OS    OS   open-drain
+
+@drive
+  time 60m
+  MCU.SCL MCU.SDA i2c 5m 100kHz write 0x48 2 0x1C 0x00
+  MCU.SCL MCU.SDA i2c 6m 100kHz write 0x48 3 0x1E 0x00
+
+@show
+  slider U1 0C..100C
+  wave SDA OS FAN MOT1
+  zoom 4.8m..6.6m "境目の温度を送る"
+  at 30m
+  note "LM75B は、温度を I2C で返すだけでなく、決めた温度を超えると OS を Low に引きます。ここでは、OS が Low の間だけ M1 が入って、ファンが回ります。"
+  note "MCU は、止める温度（28 ℃）をレジスター 2 に、回す温度（30 ℃）をレジスター 3 に送ります。上の 1 バイトがそのまま温度で、0x1E なら 30 ℃ です。送った後は、MCU が眠っていても IC だけで働き続けます。"
+  note "2 つの温度を離しておくのは、境目のあたりでファンが細かく入ったり切れたりしないようにするためです。送る前は 80 ℃ と 75 ℃ なので、温度を 80 ℃ より上げると、はじめからファンが回ります。"
+  note "OS が引けるのは数 mA までです。ファンのような大きな電流は、MOSFET を通します。"
+
+@style
+  lang ja
+
+@text en
+  title A fan that runs above a set temperature
+  M1 "on with a Low"
+  MOT1 "fan"
+  zoom "the temperatures are set"
+  note "An LM75B gives the temperature over I2C, and it also pulls its OS Low above a set temperature. Here M1 is on and the fan runs while OS is Low."
+  note "The MCU sends the temperature to stop at (28 °C) to register 2, and the one to start at (30 °C) to register 3. The upper byte is the temperature itself: 0x1E is 30 °C. From then on the IC does this by itself, even while the MCU sleeps."
+  note "The two temperatures are apart so that the fan does not keep turning on and off near the edge. They are 80 °C and 75 °C before anything is sent, so above 80 °C the fan runs from the beginning."
+  note "OS can only pull a few mA. A larger current, such as that of a fan, goes through a MOSFET."

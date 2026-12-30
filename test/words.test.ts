@@ -121,3 +121,7 @@ test("a circuit with no words of its own is there in every language", () => {
 test("examples with their parts named in every language: no label over another", () => {
   for (const { f, text } of translated) for (const lang of LANGS) assert.equal(clash(layout(parse(text, lang), isLively(parse(text))).layout!), null, `${f} in ${lang}`);
 });
+
+test("the pictures come out the same in each version of Node: nothing is worked out with ** but powers of two", () => {
+  for (const f of readdirSync("src")) for (const line of readFileSync(`src/${f}`, "utf8").split("\n")) assert.doesNotMatch(line.replace(/\/\*\*|\b2 \*\* /g, "").replace(/\/\/ .*$|\/\*.*?\*\//g, ""), /\*\*|Math\.pow/, `${f}: ${line}`);
+});

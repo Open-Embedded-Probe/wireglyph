@@ -1,0 +1,58 @@
+title 2 つのボタンで、数を増やしたり減らしたりする
+power VCC 5
+SW1   VCC PLUS    "増やす"
+R1    PLUS GND 10k
+C1    PLUS GND 100n
+SW2   VCC MINUS   "減らす"
+R2    MINUS GND 10k
+C2    MINUS GND 100n
+part U1 5V 74HC14
+pin U1.1A PLUS input
+pin U1.1Y UP   output
+pin U1.2A MINUS input
+pin U1.2Y DOWN output
+part U2 5V 74HC193
+pin U2.UP   UP   input
+pin U2.DOWN DOWN input
+pin U2.QA   QA   output
+pin U2.QB   QB   output
+pin U2.QC   QC   output
+pin U2.QD   QD   output
+R3    QA LA 1k
+LED1  LA GND 2V "1"
+R4    QB LB 1k
+LED2  LB GND 2V "2"
+R5    QC LC 1k
+LED3  LC GND 2V "4"
+R6    QD LD 1k
+LED4  LD GND 2V "8"
+
+@drive
+  time 400m
+  SW1 on 20m..40m 60m..80m 100m..120m 140m..160m 180m..200m bounce
+  SW2 on 240m..260m 280m..300m 320m..340m bounce
+
+@show
+  slider C1 1n..1u
+  wave PLUS UP DOWN QA QB QC QD
+  zoom 175m..215m "ボタンの跳ね返り"
+  at 210m
+  note "74HC193 は、UP が Low から High に上がると 1 つ増え、DOWN が上がると 1 つ減ります。使わない方は High にしておきます。4 本の出力が、1、2、4、8 の桁です。"
+  note "ボタンを押すと反転して UP が Low になり、離した時に上がります。だから、数えるのは離した時です。0 から減らすと 15 に、15 から増やすと 0 に戻ります。"
+  note "ボタンの接点は、押した時も離した時も何度か跳ね返ります。C1 を小さくすると、そのたびに数えてしまいます。74HC14 は境目が 2 つあるので、ゆっくり変わる電圧でも 1 回だけ切り替わります。"
+
+@style
+  lang ja
+
+@text en
+  title Two buttons count up and down
+  SW1 "up"
+  SW2 "down"
+  LED1 "1"
+  LED2 "2"
+  LED3 "4"
+  LED4 "8"
+  zoom "Bouncing contacts"
+  note "A 74HC193 counts one more as UP goes from Low to High, and one less as DOWN does. The other one has to be High. Its four outputs stand for 1, 2, 4 and 8."
+  note "With a button pressed, UP is Low, as it is turned over on the way, and it goes up when the button is let go. So that is when it counts. One less than 0 is 15, and one more than 15 is 0."
+  note "The contacts of a button bounce a few times, both when it is pressed and when it is let go. Make C1 smaller, and each of those is counted. A 74HC14 has two thresholds, so it switches just once even as the voltage changes slowly."

@@ -389,12 +389,17 @@ export function parse(source: string, lang?: Lang): Doc {
       for (const p of own) if (p.kind !== "power") { const kind = kinds[p.name]; if (!kind) wrong(p.line, `an ${part.type} has no ${p.name}: it has ${Object.keys(kinds).join(", ")}`); else if (p.kind !== kind) wrong(p.line, `${p.name} of an ${part.type} is ${kind}`); }
       if (!one || !two) { wrong(part.line, `${name} needs both ${plus} and ${minus}: it measures the voltage between them`); continue; }
       delete one.bits; delete two.bits;
-      one.reads = { ...meter.shunt, from: two.net }; two.reads = meter.bus;
+      one.reads = { ...meter.shunt, from: two.net }; two.reads = meter.bus.at ? { step: 1e-3, most: meter.bus.most } : { step: meter.bus.step, most: meter.bus.most };
+      for (const p of own) if (p.name === meter.bus.at) { delete p.bits; p.reads = { step: meter.bus.step, most: meter.bus.most }; }
     }
     if (!logic || !own.length) continue;
     if (logic.reads) { // a converter: its numbers go up to the voltage it is told
       const { pins, bits, against, own: ref } = logic.reads, top = own.find((p) => p.name === against)?.net;
-      if (ref) { // against a reference of its own: the voltage between its two pins
+      if (ref && pins.length > 2) {
+        const used = own.filter((p) => pins.includes(p.name));
+        if (!used.length) { wrong(part.line, `${name} needs one of its ${pins.join(", ")}: that is what it measures`); continue; }
+        for (const p of used) { delete p.bits; p.reads = { step: 1e-3, most: 100 }; }
+      } else if (ref) { // against a reference of its own: the voltage between its two pins
         const [plus, minus] = pins.map((n) => own.find((p) => p.name === n));
         if (!plus) { wrong(part.line, `${name} needs its ${pins[0]}: that is what it measures`); continue; }
         for (const p of [plus, minus]) if (p) { delete p.bits; p.reads = { step: 1e-3, most: p === plus ? ref : 100, ...(p === plus && minus && { from: minus.net }) }; }

@@ -301,7 +301,7 @@ export function chipTangle(seed: number): string {
   }
   return text.join("\n");
 }
-/** The same circuit with some of its two-ended parts others of the kind: sources, a battery, a sensor, a fuse, a Schottky diode, a capacitor with a + end, a JFET, a transformer, a motor, a lamp, a buzzer, a speaker, a crystal, an analog switch, an amplifier of a fixed gain, a TVS diode, a phototransistor, a photodiode, a flip-flop, a timer, a ferrite bead, an IGBT. */
+/** The same circuit with some of its two-ended parts others of the kind: sources, a battery, a sensor, a fuse, a Schottky diode, a capacitor with a + end, a JFET, a transformer, a common-mode choke, a motor, a lamp, a buzzer, a speaker, a crystal, an analog switch, an amplifier of a fixed gain, a TVS diode, a phototransistor, a photodiode, a flip-flop, a timer, a ferrite bead, an IGBT. */
 export function others(seed: number, text: string): string {
   const r = numbers(seed + 1e7), of = <T,>(a: T[]) => a[Math.floor(r() * a.length)]!;
   const values: Record<string, string[]> = {
@@ -336,7 +336,7 @@ export function others(seed: number, text: string): string {
     const g = /^Q(\d\S*) (\S+ \S+ \S+)(?: npn)?(( "[^"]*")?)\s*$/.exec(line);
     if (g && y() < 0.25) return `${["SCR", "TRIAC", "REF"][Math.floor(y() * 3)]}${g[1]} ${g[2]}${g[3]}`;
     const q = /^(M|PC)(\d+) (\S+ \S+ \S+)( pmos| [\d.]+V.*?pmos)?(.*)$/.exec(line);
-    if (q && r() < 0.5) { const words = /( assumed)?( "[^"]*")?\s*$/.exec(line)![0]; return q[1] === "M" ? `J${q[2]} ${q[3]}${q[4] ? " pjf" : ""}${of(["", " -2V", " 1V 3mA"])}${words}` : `T${q[2]} ${line.split(" ").slice(1, 5).join(" ")} ${of(["10:1", "1:2 1m"])}${words}`; }
+    if (q && r() < 0.5) { const words = /( assumed)?( "[^"]*")?\s*$/.exec(line)![0]; return q[1] === "M" ? `J${q[2]} ${q[3]}${q[4] ? " pjf" : ""}${of(["", " -2V", " 1V 3mA"])}${words}` : ((ends, turns) => `${Number(q[2]) % 2 && new Set(ends).size === 4 ? `CMC${q[2]} ${ends.join(" ")} 10u` : `T${q[2]} ${ends.join(" ")} ${turns}`}${words}`)(line.split(" ").slice(1, 5), of(["10:1", "1:2 1m"])); }
     const m = /^(R|C|D|L|LOAD|LED|SW)(\d\S*) (\S+) (\S+)(.*)$/.exec(line);
     if (!m || (m[1] === "D" && /^ *\d/.test(m[5]!))) return line; // a Zener diode stays one
     const [, kind, n, a, b, rest] = m as unknown as [string, string, string, string, string, string], [now, ...own] = of(values[kind]!).split(" "), words = /( (assumed|max [^"]*?))*( "[^"]*")?\s*$/.exec(rest)![0];

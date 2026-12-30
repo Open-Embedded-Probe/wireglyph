@@ -1,0 +1,37 @@
+title 音が返る時間で、距離を測る
+power V5 5
+R1   ECHO  IN   1k
+R2   IN    GND  2k
+part MCU  3.3V max 3.6V
+part U1   5V HC-SR04 20cm
+pin MCU.D2   TRIG  output
+pin MCU.D3   IN   input
+pin U1.TRIG  TRIG  input
+pin U1.ECHO  ECHO  output
+
+@drive
+  time 6m
+  MCU.D2 on 100u..110u
+
+@show
+  slider U1 2cm..90cm
+  slider R1 100..10k
+  wave TRIG ECHO IN
+  zoom 80u..380u "頼んでから返事まで"
+  at 1m
+  measure high IN max 3.6
+  note "HC-SR04 は、人に聞こえない高さの音を出し、物に当たって返るまでの時間を教えるセンサーです。TRIG を 10 µs だけ High にすると、音を 8 回分出して、ECHO を High にします。"
+  note "ECHO が High の長さが、音が行って帰る時間です。1 cm につき約 58 µs なので、長さ（µs）を 58 で割ると cm になります。20 cm なら 1.16 ms です。U1 を動かすと、長さが変わります。"
+  note "HC-SR04 は 5 V で動き、ECHO も 5 V になります。3.3 V の MCU に直につなぐと、端子が耐えられる電圧を超えます。R1 と R2 で 2/3 に分けて、約 3.3 V にしています。TRIG の側は、3.3 V のままで通じます。"
+  note "音の速さは温度で変わり、10 ℃ で 2 % ほどずれます。柔らかい物や斜めの面からは、音が返らないこともあります。次に測るまでは、60 ms 以上空けます。"
+
+@style
+  lang ja
+
+@text en
+  title Measuring a distance by how long a sound takes to come back
+  zoom "from asking to the answer"
+  note "An HC-SR04 makes a sound too high to hear, and tells how long it takes to come back from what it meets. With TRIG High for 10 µs it sends eight waves of it, and then holds ECHO High."
+  note "ECHO is High for as long as the sound takes to go there and back. That is some 58 µs per cm, so the length in µs divided by 58 gives the distance in cm: 1.16 ms for 20 cm. Move U1 to see it change."
+  note "An HC-SR04 runs on 5 V, and so ECHO goes up to 5 V. Wired straight to an MCU at 3.3 V, that is more than its pin can stand. R1 and R2 leave two thirds of it, some 3.3 V. The way to TRIG works with 3.3 V as it is."
+  note "How fast sound is goes with the temperature: 10 °C make a difference of some 2 %. From something soft, or a surface askew, it may not come back at all. Leave 60 ms or more before measuring again."

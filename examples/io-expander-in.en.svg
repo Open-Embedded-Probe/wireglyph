@@ -131,6 +131,6 @@
 <text class="n" x="24" y="1330">The frames over a wave are the bytes that are sent there. After an address R is for reading and W</text>
 <text class="n" x="24" y="1349">for writing, and × says that there was no answer. Whoever reads does not answer the last byte.</text>
 <text class="n" x="24" y="1368">Assumed: MCU.SDA drives with 50 Ω; MCU.SCL drives with 50 Ω; U1 drives with 50 Ω; a closed switch is 1</text>
-<text class="n" x="24" y="1387">Ω; the GPA and GPB pins of U1 are all inputs at first, with the pull-ups inside (100 kΩ) off until they are</text>
-<text class="n" x="24" y="1406">set; interrupts are left out; inputs draw no current.</text>
+<text class="n" x="24" y="1387">Ω; the pins of U1 that can be inputs or outputs are all inputs at first, with the pull-ups inside (100 kΩ)</text>
+<text class="n" x="24" y="1406">off until they are set; interrupts are left out; inputs draw no current.</text>
 </svg>

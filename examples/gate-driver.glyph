@@ -1,0 +1,49 @@
+title MOSFET のゲートを専用の IC で動かす
+power V12 12
+R1    V12  D1  4    "ヒーター"
+R2    V12  D2  4    "同じヒーター"
+M1    D1   PWM GND  3V 20m  "MCU から直に"
+M2    D2   G2  GND  3V 20m  "IC を通して"
+C1    PWM  GND 2n   "M1 のゲートの容量"
+C2    G2   GND 2n   "M2 のゲートの容量"
+part MCU  3.3V
+part U1   12V TC4427
+pin MCU.D9   PWM  output
+pin U1.INA   PWM  input
+pin U1.OUTA  G2   output
+pin U1.VDD   V12  power
+
+@drive
+  time 100u
+  MCU.D9 on 10u..35u 60u..85u
+
+@show
+  slider C1 C2 100p..10n
+  wave PWM G2 D1 D2
+  zoom 9.5u..12u "オンにする時"
+  zoom 34.5u..37u "オフにする時"
+  at 25u
+  measure low D1
+  measure low D2
+  note "大きな電流用の MOSFET には、ゲートに 10 V ほどかけて初めて、決められた小さな抵抗になるものが多くあります。3.3 V の MCU から直につないだ M1 は、半分だけ開いた状態で止まり、残った電圧と電流の分だけ熱くなります。図では 7.5 V × 1.13 A で約 8.5 W です。"
+  note "TC4427 は、3.3 V の信号を受けて、ゲートを電源の電圧（ここでは 12 V）まで動かす IC です。入力は 2.4 V から High なので、3.3 V の MCU からそのままつなげます。"
+  note "ゲートは、電気の上ではコンデンサーです。MCU の端子（約 50 Ω）でも充電できますが、電流が小さいので時間がかかります。TC4427 の出力は約 7 Ω で、短い間なら 1.5 A まで流せます。速く入り切りするほど、途中の半分だけ開いた時間が短くなり、発熱が減ります。"
+  note "TC4426 は同じ物で、2 つとも入力と出力が逆になります。TC4428 は、片方だけが逆です。使わない入力は、GND か電源につなぎます。電源の近くには、1 µF ほどのコンデンサーが要ります。図では省いています。"
+
+@style
+  lang ja
+
+@text en
+  title Driving the gate of a MOSFET with an IC made for it
+  R1 "heater"
+  R2 "the same heater"
+  M1 "straight from the MCU"
+  M2 "through the IC"
+  C1 "of the gate of M1"
+  C2 "of the gate of M2"
+  zoom "as it turns on"
+  zoom "as it turns off"
+  note "Many MOSFETs for large currents have the small resistance they are sold with only at some 10 V on their gate. M1, wired straight to an MCU at 3.3 V, stays half open and gets hot, by the voltage left across it times its current: 7.5 V × 1.13 A here, or some 8.5 W."
+  note "A TC4427 takes a signal of 3.3 V and moves the gate all the way up to its supply, 12 V here. Its inputs are High from 2.4 V on, so an MCU at 3.3 V can be wired to it as it is."
+  note "To the pin that drives it, a gate is a capacitor. The pin of an MCU, with some 50 Ω, can charge it too, but slowly. The output of a TC4427 has some 7 Ω and gives up to 1.5 A for a moment. The faster it switches, the shorter the time in which the MOSFET is half open, and the less it heats up."
+  note "A TC4426 is the same with both outputs the other way round, and a TC4428 has one of each. Inputs that are not used go to GND or to the supply. It needs a capacitor of some 1 µF close to its supply, which is left out here."

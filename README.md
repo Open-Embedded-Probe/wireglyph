@@ -96,7 +96,7 @@ From the first line that begins with `@` on, the text is about what moves, what 
 | `REF1 K R A 2.5V` | Shunt reference such as a TL431: cathode, reference, anode. The value is the voltage its reference terminal is held at. With two names, as in `REF1 K A`, the reference terminal is on the cathode |
 | `OP1 OUT IN+ IN- 5V` | Op-amp: output, then its two inputs. The value is its supply, from 0 V up; write `±12V` or `-5V 5V` for one with a negative supply. Without it, the first supply in the text, and from the negative one up if there is one. `out 3.5V` is for one whose output does not come up to its supply. With the output on `IN-`, as in `OP1 OUT IN OUT`, it is a voltage follower |
 | `CMP1 OUT IN+ IN- 5V` | Comparator. Add `open-drain` for one that only pulls down |
-| `AMP1 OUT IN+ IN- 50 3.3V` | An amplifier with a fixed gain, such as a current-sense amplifier: its output is so many times the difference of its inputs. Its supply is written as that of an op-amp |
+| `AMP1 OUT IN+ IN- 50 3.3V` | An amplifier with a fixed gain, such as a current-sense amplifier: its output is so many times the difference of its inputs. Its supply is written as that of an op-amp. In place of the number it may say which one it is, `INA180A1` to `INA180A4` (20, 50, 100 or 200 times) |
 | `NAND1 OUT A B 3.3V` | Logic gate: output, then its inputs. `NOT` and `BUF` have one input; `AND`, `OR`, `NAND`, `NOR`, `XOR` and `XNOR` have two. Add `schmitt` for one with hysteresis at its inputs, `open-drain` for one that only pulls down |
 | `DFF1 Q D CLK NQ 3.3V` | D flip-flop: output, D, clock, and the output that is the opposite. It keeps what D is at the moment its clock goes from Low to High. The opposite output may be left out |
 | `TMR1 OUT TRIG THR DIS 5V` | 555 timer: output, trigger, threshold, discharge. It goes High when `TRIG` is under a third of its supply, and Low when `THR` is over two thirds. While it is Low, `DIS` is pulled to GND. `DIS` may be left out. With `NE555` or `LMC555` its output is more like that of the one named. To use `RESET` and `CONT` too, draw it as under "555 timers" below |
@@ -185,8 +185,10 @@ pin SR1.QA     QA     output
 | `74HC373` `74HC374` | Work as the `74HC573` and the `74HC574`, with their legs in another order | The same | The same |
 | `74HC273` `74HC174` | Holds the eight or six bits there are when `CLK` goes up. A Low at `CLR` makes them 0 at once | `CLK` (`CLR` `D1` to `D8`, or to `D6`) | `Q1` to `Q8`, or to `Q6` |
 | `74HC175` | The same for four bits, with each turned over as well | `CLK` (`CLR` `1D` to `4D`) | `1Q` `1Q'` to `4Q` `4Q'` |
+| `74HC173` | Four bits, held only with both `E1` and `E2` Low, and there only with both `OE1` and `OE2` Low. A High at `MR` makes them 0 | `CP` `D0` to `D3` (`MR` `E1` `E2` `OE1` `OE2`) | `Q0` to `Q3` |
 | `74HC74` | Two flip-flops | `1D` `1CLK` `2D` `2CLK` (`1PRE` `1CLR` `2PRE` `2CLR`) | `1Q` `1Q'` `2Q` `2Q'` |
 | `CD4013` | The same, but `SET` and `RESET` act with a High | `D1` `CLOCK1` `D2` `CLOCK2` (`SET1` `RESET1` `SET2` `RESET2`) | `Q1` `Q1'` `Q2` `Q2'` |
+| `CD4027` | Two JK flip-flops that change as `CLOCK` goes up. `SET` and `RESET` act with a High | `J1` `K1` `CLOCK1` (`SET1` `RESET1`), and those with a 2 | `Q1` `Q1'` `Q2` `Q2'` |
 | `74HC112` `74HC73` | Two flip-flops with J and K, which change as `CLK` goes down | `1J` `1K` `1CLK` `2J` `2K` `2CLK` (`1CLR` `2CLR`, and `1PRE` `2PRE` in a `74HC112`) | `1Q` `1Q'` `2Q` `2Q'` |
 | `74HC259` | Has the one that `S0` to `S2` choose take over `D` | `S0` `S1` `S2` `D` (`G` `CLR`) | `Q0` to `Q7` |
 | `74HC164` | Takes in bits one after the other and shows each at once | `A` `CLK` (`B` `CLR`) | `QA` to `QH` |
@@ -196,12 +198,16 @@ pin SR1.QA     QA     output
 | `74HC191` `74HC190` | Counts to 15, or to 9; down with `D/U` High | `CLK` (`D/U` `CTEN` `LOAD` `A` to `D`) | `QA` to `QD`, `MAX/MIN` `RCO` |
 | `74HC193` | Counts to 15: one more as `UP` goes up, one less as `DOWN` does | (`UP` `DOWN` `CLR` `LOAD` `A` to `D`) | `QA` to `QD`, `CO` `BO` |
 | `74HC393` | Two that count to 15 | `1CLK` `2CLK` (`1CLR` `2CLR`) | `1QA` to `1QD`, `2QA` to `2QD` |
+| `CD4518` `CD4520` | Two that count to 9, or to 15. They go on as `CLOCK` goes up with `ENABLE` High, or as `ENABLE` goes down with `CLOCK` Low | `CLOCKA` `ENABLEA` `CLOCKB` `ENABLEB` (`RESETA` `RESETB`) | `Q1A` to `Q4A`, `Q1B` to `Q4B` |
+| `74HC4024` | Counts to 127. A High at `MR` makes it 0 | `CP` (`MR`) | `Q1` to `Q7` |
+| `74HC4020` | Counts to 16383. Its second and third stage have no pins | `CLK` (`CLR`) | `QA`, `QD` to `QN` |
 | `74HC4040` | Counts to 4095 | `CLK` (`CLR`) | `QA` to `QL` |
 | `74HC4060` | Counts to 16383. With `CLKO`, and `CLKO'` which is turned over, a resistor and a capacitor make it an oscillator | `CLKI` (`CLR`) | `CLKO` `CLKO'`, `QD` to `QJ`, `QL` `QM` `QN` |
 | `74HC4538` `74HC123` | Two that give one pulse of a set length when asked: as `A` goes up or `B` goes down in a `74HC4538`, the other way round in a `74HC123` | (`1A` `1B` `1CLR` `2A` `2B` `2CLR`) | `1Q` `1Q'` `2Q` `2Q'`, and `1RCEXT` `2RCEXT` |
 | `74HC139` | Makes one of four Low, twice | `1A` `1B` `2A` `2B` (`1G` `2G`) | `1Y0` to `1Y3`, `2Y0` to `2Y3` |
 | `74HC151` | Passes on one of eight | `A` `B` `C` (`G` `D0` to `D7`) | `Y`, and `W` turned over |
 | `74HC153` | Passes on one of four, twice | `A` `B` (`1G` `2G` `1C0` to `1C3` `2C0` to `2C3`) | `1Y` `2Y` |
+| `74HC251` `74HC253` | As a `74HC151` and a `74HC153`, but with `G` High they let go of their outputs | The same | The same |
 | `74HC157` | Passes on one of two, four times: `B` with `A/B` High | `A/B` `1A` `1B` to `4A` `4B` (`G`) | `1Y` to `4Y` |
 | `74HC158` `74HC257` | The same, turned over in a `74HC158`; a `74HC257` lets go with `G` High | The same | The same |
 | `74HC283` | Adds two numbers of four bits | `A1` to `A4`, `B1` to `B4` (`C0`) | `S1` to `S4`, `C4` |
@@ -241,9 +247,17 @@ pin U1.OUT    OUT   output
 
 An `MCP3208`, `MCP3204`, `MCP3008` or `MCP3004` reads the input it is asked for over `CLK`, `DIN` and `CS`, and answers with the number on `DOUT`, one bit at a time. Its inputs, from `CH0` on, are `analog`, and `DOUT` is `output`. With `VREF` as a `power` pin on a supply it reads up to that voltage, and up to that of its `part` where it is left out.
 
+An `MCP3002` has two inputs and ten bits. It has no `VREF`, and reads up to the voltage of its `part`. It is asked in a shorter way, too: only three bits after the start, for alone or against the other, which input, and whether the highest bit first is all that is wanted.
+
+An `MCP3202` has two inputs and twelve bits, and is asked in the same way as an `MCP3002`. An `MCP3201` has only one pair, `IN+` and `IN-` (both `analog`), and is asked nothing: it answers as soon as `CLK` moves. Its `VREF` is a `power` pin. As the MCU has nothing to send, write `-` for that line, as in `MCU.CK - MCU.CS spi 1u 1MHz 0 0`.
+
+An `HX711` reads very small differences, such as those of the strain gauges in scales, with 24 bits. It takes the voltage between `INA+` and `INA-` (`analog`) 128 or 64 times, or that between `INB+` and `INB-` 32 times, up to half of `AVDD` (`power`) either way. It goes on measuring by itself, 80 times a second with `RATE` High and 10 times with it Low. Once it is done `DOUT` goes Low, and is read by `PD_SCK` going up and down 25 to 27 times. How often says what is measured next: 25 for A times 128, 26 for B times 32, 27 for A times 64. With `PD_SCK` High for more than 60 µs it sleeps.
+
+A `MAX31855` makes a temperature of the voltage of a thermocouple (type K). From the voltage between `T+` and `T-` (`analog`) it works out how much warmer the tip is, and adds its own temperature, written as in `part U1 3.3V MAX31855 25C`. Pull `CS` Low and move `SCK` 32 times, and it comes out of `SO`. Write the thermocouple as a voltage source, such as `V1 TP TM 4.1mV "thermocouple"`.
+
 ### ICs that switch analog voltages
 
-A `74HC4051` joins one of eight pins to another, a `74HC4052` does so twice with one of four, and a `74HC4053` three times with one of two.
+A `74HC4051` joins one of eight pins to another, a `74HC4052` does so twice with one of four, and a `74HC4053` three times with one of two. A `74HC4067` does so with one of sixteen.
 
 ```text
 part U1   3.3V 74HC4051
@@ -258,6 +272,7 @@ pin U1.X   ADC  output
 | Name | What chooses | Pins |
 |---|---|---|
 | `74HC4051` | `A` `B` `C` | `X0` to `X7`, and `X` |
+| `74HC4067` | `S0` to `S3` | `I0` to `I15`, and `COM`; `E` High cuts all of them off |
 | `74HC4052` | `A` `B`, for both | `X0` to `X3` and `X`, `Y0` to `Y3` and `Y` |
 | `74HC4053` | `A` for `X`, `B` for `Y`, `C` for `Z` | `X0` `X1` and `X`, `Y0` `Y1` and `Y`, `Z0` `Z1` and `Z` |
 | `74HC4066` | `1C` to `4C`, each for a pair of its own | `1A` and `1B` to `4A` and `4B` |
@@ -343,6 +358,15 @@ Its pins are `SEGA` to `SEGG` and `SEGDP` for the segments, `DIG0` to `DIG7` for
 
 The LEDs are drawn in a grid, as the keys of a matrix are.
 
+An `HT16K33` lights 16 rows by 8 digits of LEDs as it is told over I2C. `ROW0` to `ROW15` and `COM0` to `COM7` are `output`, and `VDD` is a `power` pin. Its address is `0x70`.
+
+| Byte | What it does |
+|---|---|
+| `0x20` `0x21` | Stops its clock, or lets it run. It stands still at first |
+| `0x80` `0x81` | Turns the display off, or on; `0x83`, `0x85` and `0x87` let it blink twice a second, once, and once in two seconds |
+| `0xE0` to `0xEF` | How bright it is, which is as bright as can be at first |
+| `0x00` to `0x0F` | Where to begin; what goes there follows. Each digit has two bytes, first `ROW0` to `ROW7` and then `ROW8` to `ROW15` |
+
 ### ICs that make a voltage of a number
 
 An `MCP4725` makes a voltage at `VOUT`, an `output`, from a number between 0 and 4095. Its supply counts as 4096. Write the number as two bytes, as in `write 0x60 0x04 0x00` for 1024. With `A0` High its address is `0x61`. It begins with 2048, which is what a new one has in its memory.
@@ -355,6 +379,8 @@ These take 16 bits over SPI, at `SCK`, `SDI` and `CS`. The upper four are settin
 | `MCP4902` `MCP4912` `MCP4922` | `VOUTA` `VOUTB` | That at `VREFA` and `VREFB` |
 | `MCP4801` `MCP4811` `MCP4821` | `VOUT`, off with `SHDN` Low | 2.048 V, from inside |
 | `MCP4802` `MCP4812` `MCP4822` | `VOUTA` `VOUTB` | 2.048 V, from inside |
+
+An `MCP4131` is a potentiometer that is moved over SPI. Its pins are `SCK`, `SDI` and `CS`, its ends `P0A` and `P0B`, and its wiper `P0W`. Write the ends as an `input` and the wiper as an `output`. The end of its name says how large it is: `-502` is 5 kΩ, `-103` 10 kΩ, `-503` 50 kΩ and `-104` 100 kΩ. `0x00` and a number from 0 to 128 choose a place, `0x04` goes one step up and `0x08` one down. It begins in the middle. An `MCP4151` has 256 steps.
 
 ### More pins over I2C
 
@@ -378,7 +404,15 @@ Write each of `GPA0` to `GPA7` and `GPB0` to `GPB7` as the `output` or `input` i
 
 `A0`, `A1` and `A2` choose the address. Those left out count as being on GND, and with none of them it is `0x20`. `RESET` counts as being on the supply where it is left out. There is no `INTA` or `INTB`.
 
+An `MCP23008` is the same with eight pins, `GP0` to `GP7`. Its registers have other numbers: which way they go is in `0x00` (`IODIR`), pull-ups in `0x06` (`GPPU`), and what is there in `0x09` (`GPIO`).
+
+An `MCP23S17` and an `MCP23S08` are the same over SPI, with `SCK`, `SI`, `SO` and `CS`. The first byte is `0x40` to write and `0x41` to read. The number of a register and what goes into it follow, as in `0x40 0x00 0xFE`. `A0` to `A2` count only once `HAEN` in `IOCON` is set.
+
+A `TCA9534` has eight pins, `P0` to `P7`, all inputs at first. Its registers are `0` for what is there, `1` for the outputs, `2` to turn inputs over and `3` for which way they go, where a 1 is an input. `INT`, an `open-drain`, goes Low once an input is not as it was when last read. The address is `0x20`, or `0x38` for a `TCA9534A`, plus `A0` to `A2`. A `PCA9554` and a `PCA9554A` are the same with pull-ups. A `TCA9535`, without pull-ups, and a `TCA9555`, with them, have sixteen pins, `P00` to `P07` and `P10` to `P17`, and their registers come in pairs.
+
 The pins `P0` to `P7` of a `PCF8574` have no direction to be set. One with a 0 written to it pulls to GND, and one with a 1 is let go of and can be read, as in `write 0x20 0xFE` and `read 0x20 1`. At first all of them have a 1. `INT` is an `open-drain` that is Low while an input is not as it was when last read. The address is `0x20`, or `0x38` for a `PCF8574A`, plus `A0` to `A2`.
+
+A `PCF8575` is the same with sixteen pins, `P00` to `P07` and `P10` to `P17`. It is always written and read two bytes at a time.
 
 ### PWM that goes on by itself
 
@@ -400,6 +434,8 @@ pin U1.LED0  PWM0  output
 ### Memories
 
 A `24LC64`, `24LC256` or `24LC512` keeps what is written to it over I2C. After its address, `0x50` plus `A0` to `A2`, two bytes say where, and what goes there follows, as in `write 0x50 0x00 0x10 0x41`. To read, write where and go on with `read`, as in `write 0x50 0x00 0x10 read 0x50 1`. For 5 ms after being written it does not answer. With `WP` High it answers, but keeps what it has. Only the first 128 bytes are there, all `0xFF` at first. A `24LC02` or a `24LC16`, which may be written as `AT24C02` and so on, takes one byte that says where. A real `24LC16` has 2048 bytes, the rest under other addresses; those are left out.
+
+A `W25Q16` is a flash memory over SPI, with `CLK`, `DI`, `DO` and `CS`, and `WP` and `HOLD` where they are used. `0x06` allows it to be written, `0x02` with three bytes for the place and then what goes there writes, and `0x03` with a place reads. `0x05` gives its status and `0x9F` the number of its kind, and `0x20` wipes 4 KB. There are a `W25Q80`, `W25Q32`, `W25Q64` and `W25Q128` too.
 
 ### Battery chargers
 
@@ -456,7 +492,7 @@ pin U1.RESET  RST  output
 
 ### Sensors, converters and clocks on I2C
 
-Over I2C an `ADT7410`, an `LM75B` and a `TMP102` give a temperature, an `SHT31` and an `AHT20` a temperature and a humidity, an `MCP3425` the voltage between its two inputs, an `ADS1115` the voltages of its four, a `BH1750` how much light there is, and a `DS3231` the time.
+Over I2C an `ADT7410`, an `LM75B`, a `TMP102` and an `MCP9808` give a temperature, an `SHT31` and an `AHT20` a temperature and a humidity, a `BME280` both of these and the pressure of the air, an `MCP3425` the voltage between its two inputs, an `ADS1115` the voltages of its four, a `BH1750` how much light there is, and a `DS3231` the time.
 
 ```text
 part U1   3.3V ADT7410 25C
@@ -478,13 +514,42 @@ pin U2.VIN-  M    analog
 - The temperature of an `ADT7410` goes on the line of its `part`, and a `slider` can change it. Without one it is 25 °C. `A0` and `A1` choose its address, `0x48` where they are left out. There is no `INT` or `CT`.
 - That of an `LM75B` is written the same way. `A0` to `A2` choose its address, `0x48` where they are left out. Its `OS` (`open-drain`) pulls Low once the temperature is over the one in register 3, 80 °C at first, and lets go below the one in register 2, 75 °C at first.
 - That of a `TMP102` as well, in steps of 0.0625 °C. Its address is `0x48` with `ADD0` Low, and `0x49` with it High. Its `ALERT` (`open-drain`) works as `OS` does on an `LM75B`.
+- That of an `MCP9808` too. `A0` to `A2` choose its address, `0x18` where they are left out. The temperature is in register 5, in steps of 0.0625 °C. With an upper (register 2), a lower (3) and a critical limit (4) written, and `0x0008` in the one for how it works (1), its `ALERT` (`open-drain`) pulls Low outside of them.
 - Write the temperature and the humidity of an `SHT31` as in `part U1 3.3V SHT31 25C 50%`. Without them it is 25 °C and 50 %, and a `slider` can change the temperature. Its address is `0x44` with `ADDR` Low and `0x45` with it High. It takes only the commands to measure that begin with `0x24`, and does not answer when it is asked before it is done. An `SHT30` and an `SHT35` do the same.
 - Those of an `AHT20` are written as for an `SHT31`. Its address is `0x38`, and `0xAC 0x33 0x00` has it measure. That takes 80 ms, during which the first byte it gives is `0x88`. An `AHT21`, an `AHT25` and a `DHT20` do the same.
+- Write a `BME280` as in `part U1 3.3V BME280 25C 50% 1013hPa`. Those are its values where they are left out, and a `slider` can change the temperature. Its address is `0x76` with `SDO` Low, and `0x77` with it High. Write to `0xF2` and `0xF4` how often and in which way it measures, and read eight bytes from `0xF7` on. The formulas in its datasheet, with the correction values kept inside, make the real values of them. A `BMP280` has no humidity.
 - The address of a `DS3231` is `0x68`. It has the time, two alarms, a temperature, and what comes out of its `INT/SQW`, from 1 Hz to 8.192 kHz. That pin is an `open-drain`.
 - The address of an `MCP3425` is `0x68`. Without its `VIN-` that counts as being on GND. The one byte that is written to it says how many bits it gives (12, 14 or 16) and its gain (1, 2, 4 or 8).
 - The address of an `ADS1115` is `0x48` with `ADDR` Low, and `0x49` with it High. Write those of `AIN0` to `AIN3` that are used, as `analog`. The two bytes sent to register 1 say what it measures, in which range and how fast, and whether it does so once or on and on. An `ADS1015` is used the same way: it gives 12 bits, with four zeros behind them, and is faster.
 - Write the light on a `BH1750` as in `part U1 3.3V BH1750 300lx`; a `slider` can change it. Without it there are 300 lux. Its address is `0x23` with `ADDR` Low, and `0x5C` with it High. One byte asks it to measure, and some 120 ms later (16 ms for a rough one) what it found can be read.
 - A `TCA9548A` splits an I2C bus into eight branches, `SD0` and `SC0` to `SD7` and `SC7`, written as `output`. `A0` to `A2` choose its address, `0x70` where they are left out. The branches whose bit is 1 in the byte sent to it are joined. A `TCA9546A` has four branches. A `PCA9548A` and a `PCA9546A` do the same.
+
+### A thermometer on a single line
+
+A `DS18B20` gives its temperature over 1-Wire, which takes a single line.
+
+```text
+part U1   3.3V DS18B20 25C
+pin U1.VDD  VDD  power
+pin U1.DQ   DQ   open-drain
+R7  VDD DQ  4.7k
+
+@drive
+  MCU.DQ 1wire 100u 0xCC 0x44
+  MCU.DQ 1wire 800m 0xCC 0xBE read 2
+```
+
+- `0x44` has it measure, which takes 750 ms with 12 bits and 93.75 ms with 9. After `0xBE` up to nine bytes can be read. Until it is done they hold the value from before, at first 85 °C. `0x4E` writes the temperatures to warn of and the resolution.
+- The number of every `DS18B20` is `28 01 00 00 00 00 00` and a byte to check it by. `0x33` reads it, and `0x55` calls the one with that number. Put only one of them on a line.
+
+### Parts for distances, for damp air, and a servo
+
+An `HC-SR04` measures a distance by sound. Write how far away something is as in `part U1 5V HC-SR04 20cm`, from 2 to 400 cm; a `slider` can change it, and without it, it is 20 cm. Once `TRIG`, an `input`, was High for 10 µs or more and is Low again, `ECHO`, an `output`, is High for as long as the distance says.
+
+A `DHT22`, which is an `AM2302` too, and a `DHT11` give a temperature and a humidity over a single line. Write them as in `part U1 3.3V DHT22 25C 50%`. `DATA` is an `open-drain`, and the line needs a pull-up. To read one, write `MCU.DQ dht 1m 1.1m`, where the last value is how long the MCU holds the line Low: 1 ms or more for a `DHT22`, and 18 ms or more for a `DHT11`.
+
+An `SG90` is a servo that turns to where the length of the pulses at `PWM`, an `input`, says. On a page its angle stands beside that pin.
+- Its pins are `DQ` and `VDD`. Taking the supply from the line, with `VDD` on GND, is left out.
 
 ### ICs that send over a pair of lines
 
@@ -507,6 +572,8 @@ pin U2.CANL  CANL  output
 - Write both pins of the pair (`A` and `B`, or `CANH` and `CANL`) as `output` where the IC ever sends, and both as `input` where it only receives. One written as `output` lets go of its lines and receives while it is not sending.
 - A `MAX485` sends while `DE` is High, and gives what it receives at `RO` while `RE#` is Low. With `DI` High, `A` is the higher one, and with `DI` Low it is `B`.
 - An `MCP2561` drives its lines apart only while `TXD` is Low. Meanwhile `RXD` is Low at every IC on the lines. `STBY` counts as being on GND where it is left out.
+- An `SN65HVD230` is for CAN at 3.3 V. Its pins are `D` (what it sends), `R` (what it receives), `RS`, `CANH` and `CANL`. With `RS` High it does not send any more, but goes on receiving. An `SN65HVD231` and an `SN65HVD232` are taken for the same.
+- A `MAX3232` is for RS-232. It sends from `T1IN` to `T1OUT` and receives from `R1IN` to `R1OUT`, with a second one of each, and turns all of them over. `T1OUT` has some ±5.5 V. An `SP3232` and an `ADM3202` are taken for the same. The capacitors it needs to make its voltages can be left out.
 - Names such as `LTC485` and `MAX3485` are taken for a `MAX485`, and `MCP2551` and `MCP2562` for an `MCP2561`.
 
 ### Driver ICs
@@ -528,17 +595,24 @@ pin DR1.AO2   M2   output
 |---|---|---|---|---|
 | `TB6612FNG` | Turns two motors either way | `AIN1` `AIN2` `PWMA` `BIN1` `BIN2` `PWMB` `STBY` | `AO1` `AO2` `BO1` `BO2` | `VM` |
 | `DRV8835` | The same; with `MODE` High, `AIN1` is the direction and `AIN2` turns it on | `AIN1` `AIN2` `BIN1` `BIN2` (`MODE`) | `AOUT1` `AOUT2` `BOUT1` `BOUT2` | `VM` |
+| `DRV8833` | The same, and holds the current to what the resistors at `AISEN` and `BISEN` say | `AIN1` `AIN2` `BIN1` `BIN2` `nSLEEP` | `AOUT1` `AOUT2` `BOUT1` `BOUT2` (`nFAULT`) | `VM` |
 | `TB67H450` | Turns one motor either way | `IN1` `IN2` | `OUT1` `OUT2` | `VM` |
 | `L298N` | Turns two motors either way, with bipolar transistors and no diodes | `IN1` `IN2` `ENA` `IN3` `IN4` `ENB` | `OUT1` to `OUT4` | `VS` |
+| `L293D` | Turns two motors either way, or moves four lines on their own, with bipolar transistors and diodes. An `L293` has no diodes | `1,2EN` `1A` `2A` `3,4EN` `3A` `4A` | `1Y` to `4Y` | `VCC2` |
+| `SN754410` | Does what an `L293D` does, with the same pins, for up to 1 A | `1,2EN` `1A` `2A` `3,4EN` `3A` `4A` | `1Y` to `4Y` | `VCC2` |
 | `A4988` | Turns a stepper motor by a step each time `STEP` goes up | `STEP` `DIR` `SLEEP` `RESET` (`MS1` `MS2` `MS3` `ENABLE`) | `OUT1A` `OUT1B` `OUT2A` `OUT2B` | `VBB` |
 | `DRV8825` | The same, with steps as fine as 1/32 | `STEP` `DIR` `nSLEEP` `nRESET` (`MODE0` `MODE1` `MODE2` `nENBL`) | `AOUT1` `AOUT2` `BOUT1` `BOUT2` | `VMA` |
 | `ULN2003` | Pulls seven lines to GND; its outputs are written as `open-drain` | `1B` to `7B` | `1C` to `7C` | (`COM`) |
+| `ULN2803` | The same, eight times | `1B` to `8B` | `1C` to `8C` | (`COM`) |
 | `TBD62083` | Pulls eight lines to GND, with MOSFETs; `open-drain` as well | `I1` to `I8` | `O1` to `O8` | (`COMMON`) |
 | `TBD62783` | Joins eight lines to its supply, with MOSFETs; its outputs are written as `output` | `I1` to `I8` | `O1` to `O8` | `VCC` |
+| `TC4427` | Drives the gates of two MOSFETs. A `TC4426` turns both over, a `TC4428` only `A` | `INA` `INB` | `OUTA` `OUTB` | `VDD` |
 
 Only the inputs that the outputs in use go by are needed. `VM` is a `power` pin: the High of the outputs comes from there. `COM` of a `ULN2003`, or `COMMON` of a `TBD62083`, is where its diodes lead what a coil makes as it is switched off.
 
 An `L298N` may have `VSS` too, a `power` pin for the 5 V of its logic. Resistors to measure a current go to `SENSEA` and `SENSEB`, which are `analog`; left out, they are taken to be at GND. Put diodes beside it for a motor or a coil.
+
+A `DRV8833` also needs its `AISEN` and `BISEN`, which are `analog` and measure the current. With a resistor from each to GND, the most is 0.2 V ÷ that resistance. Where nothing has to be held back, they go straight to GND.
 
 An `A4988` also needs its `REF`, which sets the current, and its `SENSE1` and `SENSE2`, which measure it. All of them are `analog` pins, and a resistor of some 0.1 Ω goes from each `SENSE` to GND. On a `DRV8825` they are `AVREF` and `BVREF`, and `ISENA` and `ISENB`. Write a winding of the motor as a coil with a resistance, such as `L1 A1 B1 2.8m 1.5`.
 
@@ -597,7 +671,7 @@ The IC is taken as one with its charger, so `VBUS` is written as an `output`. Th
 
 ### Supplies turned on and off by EN
 
-`TCK106AF`, `TCK107AF` and `TCK108AF` are load switches, which turn a supply on and off. `MIC5219` and `RT9080` are regulators that can be turned off.
+`TCK106AF`, `TCK107AF` and `TCK108AF` are load switches, which turn a supply on and off. `MIC5219`, `RT9080` and `AP2112` are regulators that can be turned off.
 
 ```text
 part U1   TCK107AF
@@ -630,11 +704,15 @@ R7  SET GND  56k
 
 It joins `VIN` to `VOUT` while `EN#` is Low. How much may flow is set by the resistor from `ISET` to GND: 60000 ÷ its resistance, which counts as no less than 22 kΩ. When it has held the current back for 8 ms, it makes `FLAG#` Low. `FLAG#` may be left out.
 
+A `TPS2553` does the same. Its pins are `IN`, `OUT`, `EN`, `ILIM` and `FAULT#`, and it is on while `EN` is High. It lets through 25900 ÷ the resistor (15 kΩ or more), also with its output on GND. After it has held the current back for 7.5 ms, `FAULT#` goes Low. A `TPS2552` is on while its `EN#` is Low.
+
 ### ICs that measure a current
 
 An `INA219` measures the voltage between `VIN+` and `VIN-`, and that of `VIN-`. Both are `analog` pins, and in a circuit that moves the values it reads stand beside them. `SDA` is `open-drain`; `SCL`, `A0` and `A1` are `input`. What is said over I2C is left out.
 
 An `INA226` goes the same way. Its two pins are `IN+` and `IN-`, and it measures the voltage at a pin of its own, `VBUS`.
+
+An `ACS712` measures the magnetic field of a current. The current goes in at `IP+` (`input`) and out at `IP-` (`output`), and `VIOUT` (`output`) goes up and down from half the supply. For each ampere that is 0.185 V with `05` in the name, 0.1 V with `20` and 0.066 V with `30`. Write its supply as in `part U1 5V ACS712ELCTR-05B`.
 
 ```text
 part CS1  3.3V INA219
@@ -661,8 +739,10 @@ A voltage is told even if it is over for an instant. A current or heat is not to
 | `SW1 on 5m..25m bounce` | The contacts bounce (switches only) |
 | `FLASH.DO free 0..10u` | When an `output` lets go of its line. It goes on a line of its own, apart from `on` |
 | `MCU.TX uart 20u 115200 "A"` | Sends over UART: when it starts, how fast, and what. That is `"TEXT"`, or numbers from 0 to 255, such as `65`, `0x41` or `0b01000001` |
-| `MCU.SCK MCU.MOSI spi 2u 1MHz 0x9F 0x00` | Sends over SPI (mode 0), with the pins for the clock and the data in that order. A third one is CS, which is Low while it sends |
+| `MCU.SCK MCU.MOSI spi 2u 1MHz 0x9F 0x00` | Sends over SPI (mode 0), with the pins for the clock and the data in that order. A third one is CS, which is Low while it sends. For an IC that is only read, write `-` in place of the pin for the data |
 | `MCU.D6 ws2812 5u 0xFF4000 0x0040FF` | Sends colours to a row of `WS2812B`: when it starts, and one for each LED, with two digits each for red, green and blue |
+| `MCU.DQ 1wire 100u 0xCC 0xBE read 2` | Sends over 1-Wire: when it starts, the bytes to send, and after `read` how many to read. The call at the beginning, a Low of 0.48 ms, is sent each time too |
+| `MCU.DQ dht 1m 1.1m` | Asks a `DHT22` or a `DHT11`: when it starts, and how long the line is held Low. The bytes that come back stand over the wave |
 | `MCU.SCL MCU.SDA i2c 5u 100kHz write 0x20 0x12 0x01` | Writes over I2C. After `write` come the address, of 7 bits, and what is sent |
 | `MCU.SCL MCU.SDA i2c 5u 100kHz write 0x20 0x13 read 0x20 1` | Goes on to read. After `read` come the address and how many bytes to take. The address alone only asks whether there is an answer. It starts again without a stop in between |
 
@@ -764,13 +844,32 @@ Components are worked out with simple models, so expect differences from real on
 - The High of an `NE555` is 1.3 V under its supply at 1 mA and 1.6 V at 100 mA. Its Low has 20 Ω and its `DISCH` 19 Ω. An `LMC555` has 150 Ω when High, 38 Ω when Low and 15 Ω at its `DISCH`. These follow the typical values at 5 V in their datasheets. The current of their inputs, and their delays, are left out.
 - An input of a logic IC is High over half its supply. That of a `74HC14` goes over at 60 % on the way up and at 35 % on the way down, and that of a `74HCT` or a `74LS` at 2 V and at 0.8 V. `CLKI` of a `74HC4060` goes by exactly half. All it remembers is Low at first. Its outputs have 50 Ω, or 100 Ω where they only pull to GND. Its delays, and what supply it can take, are left out. A `74HC4538` and a `74HC123` empty the capacitor through 30 Ω. Their datasheets do not give that, nor between which voltages a `74HC123` works, so these are chosen such that a pulse is as long as it says. The High of a real `74LS` is over 1 V under its supply; here it is the supply.
 - The resistances and diodes of driver ICs are the typical ones of their datasheets. One output has 0.25 Ω in a `TB6612FNG`, about 0.15 Ω in a `DRV8835` and 0.3 Ω in a `TB67H450`, and a diode leaves 1 V at 1 A. A `ULN2003` leaves about 0.9 V at 100 mA. That they stop when they are too hot or carry too much, and that a `TB67H450` can limit its current, is left out.
+- A `DRV8833` has 0.18 Ω to either side, the average of the two in its datasheet. Once the current is at its limit it joins both ends of the winding to GND, and turns it on again at the next beat of 20 µs. It does not look at the current for 3.75 µs after that. `nFAULT` never pulls.
+- At 0.6 A, High of an `L293D` is some 1.4 V under `VCC2`, and Low some 1.2 V over ground; for an `L293` that is so at 1 A. Its datasheet has only this one point, so at other currents it is a rough guide.
+- What an `SN754410` loses is as typical in its datasheet at 0.5 A and 1 A: 1.1 V and 1.4 V for High, 1 V and 1.2 V for Low. The diodes inside have 1.4 V at 0.5 A, those to ground too.
+- The outputs of a `TC4427` have 7 Ω. Its inputs are High from 2.4 V on and Low under 0.8 V. Its delay of some 0.04 µs is left out.
+- An `HX711` gives the value of the moment it is done. Noise, errors, its own supply (`VSUP` `BASE` `VFB`) and a clock from outside (`XI`) are left out. With an input over AVDD − 1.3 V or under 1.2 V a real one does not measure right, which is not looked at here.
+- An `HT16K33` has 1.056 ms for each digit and nine such times in a round, the last of which is for reading keys, with nothing lit. Keys and `INT` are left out. A `ROW` gives 30 mA with 3 V left to the supply, and 25 mA with 2 V. Its address is the one with `A0` to `A2` not wired.
 - An `INA219` reads the difference in steps of 10 µV up to ±320 mV, and the voltage in steps of 4 mV up to 26 V. Its errors, and the time it takes, are left out.
 - An `INA226` reads the difference in steps of 2.5 µV up to ±81.92 mV, and the voltage in steps of 1.25 mV up to 36 V. The rest is as for an `INA219`.
+- An `INA180` follows up to the frequency typical in its datasheet, from 350 kHz for the A1 to 105 kHz for the A4. The 0.02 V that it stays under its supply, and its offset, are left out.
+- An `ACS712` has 1.2 mΩ in the way of the current, and follows up to 80 kHz. Its noise (some 20 mV in the version for 5 A), its errors and `FILTER` are left out.
+- How far the resistance of an `MCP4131` and those like it is off (±20 %), how that of its wiper changes, and its capacitance, are left out. The wiper has 75 Ω.
+- The outputs of a `MAX3232` count as ±5.5 V through 55 Ω, which is some ±5.4 V at 3 kΩ. Its receivers have 5 kΩ to ground, and give a Low over 1.5 V and a High under 1.2 V, the typical values at 3.3 V.
+- Of a `W25Q16` and those like it there are only the first 128 bytes, all `0xFF` at first. Writing takes 0.4 ms and wiping 4 KB 45 ms, as is typical. It does not answer to instructions that are not named here.
+- The delay of `INT` of a `TCA9534` and those like it, and the short, strong pull of a `PCF8575` just after a 1 was written, are left out.
 - A converter IC makes a number of the voltage there is at the one moment its clock says. The time it needs to take that in, and its errors, are left out.
 - An `SHT31` gives what there was when it was told to measure. That takes as long as its datasheet says at the most (15 ms, 6 ms or 4 ms), and its errors are left out. So are the commands that begin with `0x2C`, with which it holds SCL until it is done, those to measure again and again, its heater, and `ALERT`.
 - An `AHT20` and an `ADS1115` too give what there was when they were told to measure: that of an `ADS1115` is no average over the time it measures. When it measures on and on, it gives the value of the moment it is read. What becomes of an input over its supply is left out, and so are `ALERT` and `ADDR` on `SDA` or `SCL`.
+- A `BME280` too gives what there was when it was told to measure, after the time typical in its datasheet. While it goes on by itself, it gives what there is when it is read. The correction values are always the same: those of the example in the datasheet of the `BMP280`, and common ones for the humidity. Averages, the filter that evens out changes, the time between two measurements, and SPI are left out.
+- A `DS18B20` gives the temperature of the moment it was told to measure, after the longest time in its datasheet. It answers a call 30 µs later with a Low of 120 µs, and looks at the line 30 µs after each Low began. The commands to search for all sensors (`0xF0`), or for those that warn, are left out.
+- An `HC-SR04` holds `ECHO` High from 200 µs after `TRIG` has gone Low again, for 58 µs per cm. Sound that does not come back, how its speed goes with the temperature, and errors are left out.
+- A `DHT22` and a `DHT11` give what there is as they are asked. A real one gives what it measured the time before, and has to be left alone for 2 seconds in between. The High of a 0 is 27 µs long and that of a 1 70 µs.
+- An `SG90` turns to −90° with 1 ms, to the middle with 1.5 ms and to 90° with 2 ms, and takes 0.1 s for 60°. It is taken to begin in the middle. The current of its motor and what it has to move are left out. `PWM` counts as High from 2 V on, which its datasheet does not say.
+- A `MAX31855` always takes 1 °C to be 41.276 µV. Its `T-` is taken to go to GND inside, over 1 kΩ. It gives the value from just before `CS` goes Low. The 0.1 s or so that it takes to measure is left out, and the bits that tell of a broken or shorted thermocouple are always 0.
 - An `LM75B` gives the temperature of the moment it is read, while a real one measures every 100 ms. `OS` can be turned over. Its use for interrupts, the count of how often in a row it was too warm, and its sleep are left out.
 - So does a `TMP102`. It cannot be asked to measure just once, and `ADD0` cannot go to `SDA` or `SCL`. The rest is as for an `LM75B`.
+- So does an `MCP9808`. Its use for interrupts, its sleep and its locks are left out.
 - A `BH1750` gives the light of the moment its measuring ends. How long that takes is the typical time in its datasheet. The colour of the light, where it comes from, and its errors are left out.
 - A switch in a `TCA9548A` has 12 Ω. It lets a voltage through up to 1.9 V with a supply of 3.3 V, and up to 3.6 V with one of 5 V. Above that, the pull-ups of the branch take the line up.
 - A `DS3231` is taken to be at midnight of 1 January 2000 at first, and to count exactly. There is no `VBAT`, `32kHz` or `RST`.
@@ -792,7 +891,7 @@ Components are worked out with simple models, so expect differences from real on
 - A `TP4056` has the typical values too. It works with a supply over 3.8 V that is 0.1 V over the battery. The 1200 it goes by is 1000 or 1100 for some, by maker and by year. `TEMP` is taken to be at GND, so that it does not look at how warm the battery is, and cannot be written.
 - A `MAX7219` has the typical values. Each digit has 1/6400 s, the first 1/32 of which is dark. The current of a segment comes from the resistor by a formula that goes with the table in the datasheet for LEDs of 2 V; under 9.53 kΩ it is no more. It is less once there is less than about 1 V between the pin and the supply. As the datasheet has it, an input is High over 3.5 V and Low under 0.8 V. The digits are taken to be all 0 at first. What the IC takes for itself is left out.
 - A `DW01A` has the typical values. It cuts off 80 ms after the battery is over 4.3 V, 40 ms after it is under 2.4 V, 10 ms after `CS` is over 0.15 V, and 5 µs after that is over 1.35 V. To see that the load is gone after too much has flowed, it is taken to pull `CS` to GND with 20 kΩ inside. The datasheet does not give that: it is made up to go with what it says, that a load of more than some 500 kΩ counts as none. Left out are that it does not charge a cell that is all but empty, and the 3 µA it takes for itself.
-- A `MAX485` drives each line through 30 Ω, and has 15 kΩ from each to GND. It reads High once `A` is 10 mV over `B` and Low once it is 10 mV under, and keeps its last reading in between. Its datasheet promises that only from ±200 mV on. An `MCP2561` drives each through 45 Ω, which is 2 V over 60 Ω, and has 30 kΩ from each to half its supply. Its `RXD` goes Low with more than 0.75 V between the lines, and High under 0.65 V. Their delays, the voltages they stand, what stops one that sends for too long, and reflections at the ends of a line are left out.
+- A `MAX485` drives each line through 30 Ω, and has 15 kΩ from each to GND. It reads High once `A` is 10 mV over `B` and Low once it is 10 mV under, and keeps its last reading in between. Its datasheet promises that only from ±200 mV on. An `MCP2561` drives each through 45 Ω, which is 2 V over 60 Ω, and has 30 kΩ from each to half its supply. Its `RXD` goes Low with more than 0.75 V between the lines, and High under 0.65 V. An `SN65HVD230` drives each through 20 Ω, and has 35 kΩ from each to 0.7 times its supply. A resistor at `RS` to make its edges slower does nothing here. Their delays, the voltages they stand, what stops one that sends for too long, and reflections at the ends of a line are left out.
 - At 1 A the switch of an `MC34063` leaves about 1.05 V between a line and GND, and about 1.5 V between a supply and a line. How long it is on follows the formula in its datasheet, the capacitor at `CT` ÷ 40 µF, in seconds. Emptying that takes a sixth of the time. Its delays, and the current it uses itself, are left out.
 - A `74HC4051`, `74HC4052` or `74HC4053` joins the pins that are chosen through 80 Ω, the typical value with a supply of 4.5 V. That it has more with a lower supply, takes a moment to change over, and has a capacitance inside, is left out. For a `74HC4066` it is 50 Ω, for a `74LVC1G66` 6 Ω, and for a `CH440` to `CH444` 5 Ω, which holds for signals up to 2 V with a supply of 5 V. That it is some 13 Ω with 3.3 V is left out. A `CD4066` counts as 50 Ω too, though a real one has some hundreds at 5 V.
 - A switch in a `TXS0108E` has 400 Ω, and its pull-ups 4 kΩ while High and 40 kΩ while Low. The pull-ups of a `TXS0102` and a `TXS0104E` have 10 kΩ, and a switch of a `PCA9306` 5 Ω. The datasheet of the `TXS0102` does not give its switch, which is taken to have 100 Ω. All of them let a voltage through up to 0.25 V under the lower supply, which is assumed. That a `TXS` drives an edge hard for a moment, to make it faster, is left out.
@@ -800,7 +899,9 @@ Components are worked out with simple models, so expect differences from real on
 - The charger of a `CH224K` is taken to give 5 V at first, and after 100 ms to go to what it is asked for at 30 mV each microsecond. How long it takes in fact depends on the charger. It has 0.1 Ω and no limit to its current, and always gives what it is asked for. The resistor at `CFG1` counts as the closest of the three in the datasheet.
 - `TCK106AF`, `TCK107AF` and `TCK108AF` have 63 mΩ while on, which is their value with a supply of 5 V. Some 85 µs after being turned on, their output begins to go up, and takes some 160 µs for that. Those are the times at 3.3 V; how they go with the supply is left out. Even while off, a current flows back through a diode inside where the output is higher than the input. While they are off, `TCK107AF` and `TCK108AF` put 100 Ω from the output to GND.
 - A `MIC5219` needs its input 0.1 V + 0.5 Ω × its current over its output, gives no more than 0.7 A, and takes 80 µA for itself. For an `RT9080` that is 0.52 Ω × its current, 1.1 A and 2 µA, and it puts 80 Ω from its output to GND while it is off. All of these are the typical values in the datasheets. That they stop when they are too hot is left out.
+- For an `AP2112` it is 0.42 Ω × its current (0.25 V at 600 mA), 0.6 A and 55 µA, with 60 Ω to GND while it is off. Its datasheet promises at least that 0.6 A. That it goes back to 50 mA into a short is left out.
 - A `CH217` has 70 mΩ while on. It holds the current to what was set with its output at 5 V, to 60 % of that at 0 V, and evenly between. It begins to work with 2.2 V at its supply and stops under 2.0 V. A `CH213` has 160 mΩ and holds the current to 1.3 A, or to 0.25 A with its output under 0.95 V. That they stop when they are too hot, take a moment to turn on, or discharge their output once off, is left out.
+- A `TPS2553` has 85 mΩ while on, and works from 2.35 V at its supply. With the same resistor, real ones differ by some 6 % (with 20 kΩ, at 25 °C). That it stops when a current comes back from its output, takes a moment to turn on, or stops when it is too hot, is left out.
 - A regulator with a name follows the typical values of its datasheet. The most a `NJU7223` gives is its absolute maximum of 0.7 A, and for an `MCP1703` it is the 0.4 A it gives into a short. That one uses more itself the more it gives (an `LP2950` about 8 mA at 100 mA), and stops when it is too hot, is left out.
 - A regulator without a name uses no current of its own and has no limit to what it gives. The LED in an optocoupler has a Vf of about 1.2 V, and how long an optocoupler takes to switch is left out.
 - A transformer has no losses, and its two coils are perfectly coupled. It passes no direct current. Its core does not saturate, so the current in a coil can grow without end.
@@ -878,6 +979,10 @@ Before a picture is given out, the connections are read back from the lines as d
 | Two sensors that have the same address | [i2c-switch.glyph](examples/i2c-switch.glyph) | [SVG](examples/i2c-switch.en.svg) |
 | Every pin of a sensor | [sensor-pins.glyph](examples/sensor-pins.glyph) | [SVG](examples/sensor-pins.en.svg) |
 | 1-Wire | [one-wire.glyph](examples/one-wire.glyph) | [SVG](examples/one-wire.en.svg) |
+| Having a DS18B20 measure, and reading the temperature | [one-wire-sensor.glyph](examples/one-wire-sensor.glyph) | [SVG](examples/one-wire-sensor.en.svg) |
+| Reading temperature and humidity from a DHT22 over one line | [humidity-one.glyph](examples/humidity-one.glyph) | [SVG](examples/humidity-one.en.svg) |
+| Measuring a distance by how long a sound takes to come back | [distance.glyph](examples/distance.glyph) | [SVG](examples/distance.en.svg) |
+| Turning a servo by how long its pulses are | [servo.glyph](examples/servo.glyph) | [SVG](examples/servo.en.svg) |
 | Starting in download mode from USB | [auto-reset.glyph](examples/auto-reset.glyph) | [SVG](examples/auto-reset.en.svg) |
 | SPI | [spi.glyph](examples/spi.glyph) | [SVG](examples/spi.en.svg) |
 | Two parts on one SPI bus | [spi-two.glyph](examples/spi-two.glyph) | [SVG](examples/spi-two.en.svg) |
@@ -887,10 +992,13 @@ Before a picture is given out, the connections are read back from the lines as d
 | More pins over I2C that go either way | [io-expander-quasi.glyph](examples/io-expander-quasi.glyph) | [SVG](examples/io-expander-quasi.en.svg) |
 | Stopping an MCU when its supply goes down | [reset-ic.glyph](examples/reset-ic.glyph) | [SVG](examples/reset-ic.en.svg) |
 | Reading a small difference with a converter IC on I2C | [adc-i2c.glyph](examples/adc-i2c.glyph) | [SVG](examples/adc-i2c.en.svg) |
+| Reading the small voltage of strain gauges with an HX711 | [load-cell.glyph](examples/load-cell.glyph) | [SVG](examples/load-cell.en.svg) |
 | Reading a joystick with a converter over I2C | [joystick.glyph](examples/joystick.glyph) | [SVG](examples/joystick.en.svg) |
 | Making any voltage over I2C | [dac-i2c.glyph](examples/dac-i2c.glyph) | [SVG](examples/dac-i2c.en.svg) |
 | A memory on I2C that lasts without a supply | [eeprom.glyph](examples/eeprom.glyph) | [SVG](examples/eeprom.en.svg) |
 | Reading temperature and humidity once they have been measured | [humidity.glyph](examples/humidity.glyph) | [SVG](examples/humidity.en.svg) |
+| Measuring temperature, humidity and air pressure with a BME280 | [air.glyph](examples/air.glyph) | [SVG](examples/air.en.svg) |
+| Turning the small voltage of a thermocouple into a temperature with a MAX31855 | [thermocouple.glyph](examples/thermocouple.glyph) | [SVG](examples/thermocouple.en.svg) |
 | Measuring how much light there is | [light-sensor.glyph](examples/light-sensor.glyph) | [SVG](examples/light-sensor.en.svg) |
 | A fan that runs above a set temperature | [thermostat.glyph](examples/thermostat.glyph) | [SVG](examples/thermostat.en.svg) |
 | A tick every second from a clock IC | [rtc.glyph](examples/rtc.glyph) | [SVG](examples/rtc.en.svg) |
@@ -898,6 +1006,11 @@ Before a picture is given out, the connections are read back from the lines as d
 | Moving many servos over I2C | [servo-i2c.glyph](examples/servo-i2c.glyph) | [SVG](examples/servo-i2c.en.svg) |
 | Telling LEDs their colours over one line | [ws2812.glyph](examples/ws2812.glyph) | [SVG](examples/ws2812.en.svg) |
 | Lighting a seven-segment display digit by digit | [max7219.glyph](examples/max7219.glyph) | [SVG](examples/max7219.en.svg) |
+| Lighting many LEDs over the two lines of I2C | [matrix-i2c.glyph](examples/matrix-i2c.glyph) | [SVG](examples/matrix-i2c.en.svg) |
+| An IC that calls the MCU only when a button is pressed | [io-expander-int.glyph](examples/io-expander-int.glyph) | [SVG](examples/io-expander-int.en.svg) |
+| Writing to a flash memory over SPI, and reading it | [flash.glyph](examples/flash.glyph) | [SVG](examples/flash.en.svg) |
+| Turning a potentiometer from an MCU | [digital-pot.glyph](examples/digital-pot.glyph) | [SVG](examples/digital-pot.en.svg) |
+| Joining an RS-232 device, with its voltages put right | [rs232.glyph](examples/rs232.glyph) | [SVG](examples/rs232.en.svg) |
 | RS-485, past a source of noise | [rs485.glyph](examples/rs485.glyph) | [SVG](examples/rs485.en.svg) |
 | CAN, with two that send at once | [can.glyph](examples/can.glyph) | [SVG](examples/can.en.svg) |
 | Calming the ringing of a fast signal | [damping.glyph](examples/damping.glyph) | [SVG](examples/damping.en.svg) |
@@ -927,14 +1040,17 @@ Before a picture is given out, the connections are read back from the lines as d
 | A motor driven by an IC made for it | [motor-driver.glyph](examples/motor-driver.glyph) | [SVG](examples/motor-driver.en.svg) |
 | A motor driver that takes much of the voltage (L298N) | [motor-bipolar.glyph](examples/motor-bipolar.glyph) | [SVG](examples/motor-bipolar.en.svg) |
 | Turning a stepper motor with an A4988 | [stepper.glyph](examples/stepper.glyph) | [SVG](examples/stepper.en.svg) |
+| Driving the windings of a stepper motor with a DRV8833 | [stepper-direct.glyph](examples/stepper-direct.glyph) | [SVG](examples/stepper-direct.en.svg) |
 | Sounding a speaker | [speaker.glyph](examples/speaker.glyph) | [SVG](examples/speaker.en.svg) |
 | Choosing which way a motor turns | [select.glyph](examples/select.glyph) | [SVG](examples/select.en.svg) |
 | H-bridge that turns a motor either way | [h-bridge.glyph](examples/h-bridge.glyph) | [SVG](examples/h-bridge.en.svg) |
 | H-bridge for a 12 V motor | [h-bridge-12v.glyph](examples/h-bridge-12v.glyph) | [SVG](examples/h-bridge-12v.en.svg) |
 | Current of an H-bridge | [h-bridge-sense.glyph](examples/h-bridge-sense.glyph) | [SVG](examples/h-bridge-sense.en.svg) |
 | Gate resistor and diode | [gate-diode.glyph](examples/gate-diode.glyph) | [SVG](examples/gate-diode.en.svg) |
+| Driving the gate of a MOSFET with an IC made for it | [gate-driver.glyph](examples/gate-driver.glyph) | [SVG](examples/gate-driver.en.svg) |
 | Measuring a current | [current-sense.glyph](examples/current-sense.glyph) | [SVG](examples/current-sense.en.svg) |
 | A current by a small resistor at the supply | [current-amp.glyph](examples/current-amp.glyph) | [SVG](examples/current-amp.en.svg) |
+| Measuring a current by its magnetic field with an ACS712 | [current-hall.glyph](examples/current-hall.glyph) | [SVG](examples/current-hall.en.svg) |
 | A current monitor over I2C | [current-ic.glyph](examples/current-ic.glyph) | [SVG](examples/current-ic.en.svg) |
 | Setting the current of an LED with a knob | [current-set.glyph](examples/current-set.glyph) | [SVG](examples/current-set.en.svg) |
 | Switching 12 V | [high-side.glyph](examples/high-side.glyph) | [SVG](examples/high-side.en.svg) |

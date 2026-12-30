@@ -1,0 +1,60 @@
+title たくさんの LED を I2C の 2 本で光らせる
+power V5 5
+R1    V5   SDA 2.2k
+R2    V5   SCL 2.2k
+LED1  A   D0  1.8V  "0 桁目の A"
+LED2  B   D0  1.8V  "0 桁目の B"
+LED3  C   D0  1.8V  "0 桁目の C"
+LED4  A   D1  1.8V  "1 桁目の A"
+LED5  B   D1  1.8V  "1 桁目の B"
+LED6  C   D1  1.8V  "1 桁目の C"
+part MCU  5V
+part U1   5V HT16K33
+pin MCU.SDA  SDA  open-drain
+pin MCU.SCL  SCL  open-drain
+pin U1.SDA   SDA  open-drain
+pin U1.SCL   SCL  input
+pin U1.VDD   V5   power
+pin U1.ROW0  A    output
+pin U1.ROW1  B    output
+pin U1.ROW2  C    output
+pin U1.COM0  D0   output
+pin U1.COM1  D1   output
+
+@drive
+  time 20m
+  MCU.SCL MCU.SDA i2c 10u 400kHz write 0x70 0x21
+  MCU.SCL MCU.SDA i2c 80u 400kHz write 0x70 0xE7
+  MCU.SCL MCU.SDA i2c 150u 400kHz write 0x70 0x00 0x06 0x00 0x07
+  MCU.SCL MCU.SDA i2c 300u 400kHz write 0x70 0x81
+
+@show
+  wave SDA D0 D1 LED1 LED2 LED4
+  zoom 0..400u "設定と、光らせる所を送る"
+  zoom 9m..12m "順に光る"
+  at 9.8m
+  measure current LED2 max 50m
+  note "HT16K33 は、LED を 128 個（16 行 × 8 桁）まで光らせる IC です。MCU とは I2C の 2 本でつなぎます。7 セグメント LED なら 16 桁、8×8 のドットマトリクスなら 2 枚です。"
+  note "初めに 0x21 で中の時計を動かし、0xE7 で明るさを 16 段の 8 番目にします。次に、何番目から書くかの 0x00 に続けて、光らせる LED を 1 桁に 2 バイトずつ送ります。1 桁目の最初のバイトは 0x02 番です。最後に 0x81 で表示を始めます。"
+  note "すべてを同時にではなく、1 桁を約 1 ms ずつ、順に光らせます。COM が GND に引き、ROW が電流を流し込みます。8 桁の後には、キーを読む時間が 1 桁分あります。1 周は 9.5 ms で、1 秒に約 105 回です。目には、ずっと光って見えます。"
+  note "ROW の電流は IC が 30 mA ほどに抑えるので、LED ごとの抵抗はいりません。1 つの LED が光るのは 9 回のうち 1 回だけなので、平均はその 9 分の 1 より小さくなります。明るさは、1 桁の時間のうち、どれだけ光らせるかで変えます。"
+  note "電源は 4.5 V からです。3.3 V の MCU とつなぐ時は、間に I2C 用のレベル変換を入れます。"
+
+@style
+  lang ja
+
+@text en
+  title Lighting many LEDs over the two lines of I2C
+  LED1 "A of digit 0"
+  LED2 "B of digit 0"
+  LED3 "C of digit 0"
+  LED4 "A of digit 1"
+  LED5 "B of digit 1"
+  LED6 "C of digit 1"
+  zoom "how it is set, and what is to be lit"
+  zoom "one after the other"
+  note "An HT16K33 lights up to 128 LEDs, in 16 rows and 8 digits, and the MCU needs only the two lines of I2C. That makes 16 digits of seven segments, or two dot matrices of 8 × 8."
+  note "First 0x21 starts its clock, and 0xE7 makes it the 8th of 16 steps of brightness. Then comes 0x00, for where to begin, and which LEDs are to be lit, two bytes a digit: the first one of digit 1 is number 0x02. In the end 0x81 turns the display on."
+  note "They are not lit all at once, but one digit after the other, some 1 ms each. COM pulls to GND and ROW gives the current. After eight digits there is the time of one more for reading keys. One round takes 9.5 ms, so there are some 105 a second, and the eye sees no flicker."
+  note "The IC holds the current of a ROW to some 30 mA, so no LED needs a resistor of its own. Each is lit only one turn in nine, so its average is less than a ninth of that. How bright it is goes by how much of its turn it is lit."
+  note "It needs a supply of at least 4.5 V. With an MCU at 3.3 V, put a level shifter for I2C in between."

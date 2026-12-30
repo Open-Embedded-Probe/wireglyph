@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="660" height="426" viewBox="-225 82 660 426" role="img" lang="ja">
+<title>RS-232 の相手と、電圧を直してつなぐ</title>
+<desc>C1 1 nF ケーブルの容量: LINE - GND; MCU.TX (output): TX; U1.T1IN (input): TX; U1.T1OUT (output): LINE; U2.R1IN (input): LINE; U2.R1OUT (output): RX</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env{stroke:#6a7280}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env{stroke:#93a0b3}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="-225" y="82" width="660" height="426"/>
+<linearGradient id="MCU-fill" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="MCU-line" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M-170 110H-8A8 8 0 0 1 0 118V242A8 8 0 0 1 -8 250H-170" fill="url(#MCU-fill)" stroke="url(#MCU-line)" stroke-width="1.5"/>
+<linearGradient id="U2-fill" gradientUnits="userSpaceOnUse" x1="-196.65" y1="0" x2="-106.65" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="U2-line" gradientUnits="userSpaceOnUse" x1="-196.65" y1="0" x2="-106.65" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M-196.65 270H-8A8 8 0 0 1 0 278V472A8 8 0 0 1 -8 480H-196.65" fill="url(#U2-fill)" stroke="url(#U2-line)" stroke-width="1.5"/>
+<linearGradient id="U1-fill" gradientUnits="userSpaceOnUse" x1="406.65" y1="0" x2="316.65" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="U1-line" gradientUnits="userSpaceOnUse" x1="406.65" y1="0" x2="316.65" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M406.65 110H218A8 8 0 0 0 210 118V402A8 8 0 0 0 218 410H406.65" fill="url(#U1-fill)" stroke="url(#U1-line)" stroke-width="1.5"/>
+<g id="MCU"><title>MCU</title>
+  <g id="MCU.TX"><title>MCU.TX</title>
+  <path class="w" d="M0 180H-58"/>
+  <path class="s" d="M-84 165V195L-58 180Z"/>
+  <path class="a" d="M-84 180H-136"/>
+</g>
+  <text x="-14" y="135" text-anchor="end"><tspan class="id">MCU</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+  <text class="pin" x="-10" y="171" text-anchor="end">TX</text>
+</g>
+<g id="U2"><title>U2</title>
+  <g id="U2.R1IN"><title>U2.R1IN</title>
+  <path class="w" d="M0 340H-59"/>
+  <path class="s" d="M-59 325V355L-85 340Z"/>
+  <path class="a" d="M-85 340H-162.65"/>
+</g>
+  <g id="U2.R1OUT"><title>U2.R1OUT</title>
+  <path class="w" d="M0 410H-59"/>
+  <path class="s" d="M-85 395V425L-59 410Z"/>
+  <path class="a" d="M-85 410H-162.65"/>
+</g>
+  <text x="-14" y="295" text-anchor="end"><tspan class="id">U2</tspan><tspan class="v" dx="6">MAX3232 3.3 V</tspan></text>
+  <text class="pin" x="-10" y="331" text-anchor="end">R1IN</text>
+  <text class="pin" x="-10" y="401" text-anchor="end">R1OUT</text>
+</g>
+<g id="U1"><title>U1</title>
+  <g id="U1.T1IN"><title>U1.T1IN</title>
+  <path class="w" d="M210 180H269"/>
+  <path class="s" d="M269 165V195L295 180Z"/>
+  <path class="a" d="M295 180H372.65"/>
+</g>
+  <g id="U1.T1OUT"><title>U1.T1OUT</title>
+  <path class="w" d="M210 340H269"/>
+  <path class="s" d="M295 325V355L269 340Z"/>
+  <path class="a" d="M295 340H372.65"/>
+</g>
+  <text x="224" y="135" text-anchor="start"><tspan class="id">U1</tspan><tspan class="v" dx="6">MAX3232 3.3 V</tspan></text>
+  <text class="pin" x="220" y="171" text-anchor="start">T1IN</text>
+  <text class="pin" x="220" y="331" text-anchor="start">T1OUT</text>
+</g>
+<g id="net-TX"><title>TX</title>
+  <path class="w" d="M0 180H210"/>
+</g>
+<g id="net-LINE"><title>LINE</title>
+  <path class="w" d="M0 340H210"/>
+  <path class="w" d="M80 340V355"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M80 415V430"/>
+</g>
+<path class="s" d="M69 430H91M73 435H87M77 440H83"/>
+<g id="C1"><title>C1</title>
+  <g transform="translate(80 385)"><path class="w" d="M0 -30V-4M0 4V30"/><path class="s" d="M-14 -4H14M-14 4H14"/></g>
+  <text class="id" x="104" y="381" text-anchor="start">C1</text>
+  <text class="v" x="104" y="400" text-anchor="start">1 nF</text>
+  <text class="n" x="104" y="419" text-anchor="start">ケーブルの容量</text>
+</g>
+<circle class="dot" cx="80" cy="340" r="3.6"/>
+<text class="net" x="105" y="171" text-anchor="middle">TX</text>
+<text class="net" x="145" y="331" text-anchor="middle">LINE</text>
+<text class="net" x="12" y="415" text-anchor="start">RX</text>
+</svg>

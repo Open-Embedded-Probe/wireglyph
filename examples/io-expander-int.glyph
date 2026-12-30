@@ -1,0 +1,45 @@
+title ボタンが押された時だけ、IC が MCU を呼ぶ
+power VDD 3.3
+R1   VDD SDA  4.7k
+R2   VDD SCL  4.7k
+R3   VDD INT  10k
+R4   VDD KEY  10k
+SW1  KEY GND  "ボタン"
+part MCU  3.3V
+part U1   3.3V TCA9534
+pin MCU.D2   INT  input
+pin MCU.SDA  SDA  open-drain
+pin MCU.SCL  SCL  open-drain
+pin U1.INT   INT  open-drain
+pin U1.SDA   SDA  open-drain
+pin U1.SCL   SCL  input
+pin U1.P0    KEY  input
+
+@drive
+  time 1.2m
+  SW1 on 100u..700u
+  MCU.SCL MCU.SDA i2c 200u 400kHz write 0x20 0x00 read 0x20 1
+  MCU.SCL MCU.SDA i2c 800u 400kHz write 0x20 0x00 read 0x20 1
+
+@show
+  wave KEY INT SDA
+  zoom 80u..340u "押した時"
+  zoom 680u..940u "離した時"
+  at 150u "押した時"
+  note "TCA9534 は、I2C の 2 本の線で、入力か出力に使える端子を 8 本増やす IC です。初めはどれも入力なので、設定なしでボタンを読めます。"
+  note "MCU が何度も読みに行かなくて済むように、INT があります。最後に読んだ時から入力が変わると Low になり、MCU を呼びます。INT は MCU の割り込みの端子につなぎます。"
+  note "MCU は、レジスター 0 を選んで 1 バイト読みます。一番下の桁が P0 で、押している間は 0 です。読まれると INT は離れ、次に変わるまで High に戻ります。"
+  note "離した時も変化なので、もう一度呼ばれます。INT はオープンドレインなので、R3 で High に引き上げます。同じ線に何個もつないで、どれかが呼んだことを 1 本で知ることもできます。似た PCA9554 には、各端子に 100 kΩ のプルアップが入っています。"
+
+@style
+  lang ja
+
+@text en
+  title An IC that calls the MCU only when a button is pressed
+  SW1 "button"
+  zoom "as it is pressed"
+  zoom "as it is let go"
+  note "A TCA9534 gives an MCU eight more pins, each an input or an output, over the two lines of I2C. All are inputs at first, so a button can be read without setting anything."
+  note "INT saves the MCU from asking again and again. It goes Low once an input is not what it was when last read, and so calls the MCU. It goes to a pin of the MCU that can interrupt it."
+  note "The MCU chooses register 0 and reads one byte. Its lowest bit is P0, which is 0 while the button is pressed. Once read, INT is let go of, and stays High until something changes again."
+  note "Letting go of the button is a change too, so it calls once more. INT is an open drain, so R3 pulls it High. Several of them can share one line, which then tells that one of them has called. A PCA9554, much alike, has a pull-up of 100 kΩ at each pin."

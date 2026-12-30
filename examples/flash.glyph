@@ -1,0 +1,43 @@
+title SPI のフラッシュメモリーに書いて、読む
+power VDD 3.3
+part MCU  3.3V
+part U1   3.3V W25Q16
+pin MCU.CS    CS   output
+pin MCU.SCK   CK   output
+pin MCU.MOSI  DO   output
+pin MCU.MISO  DI   input
+pin U1.CS     CS   input
+pin U1.CLK    CK   input
+pin U1.DI     DO   input
+pin U1.DO     DI   output
+R1   VDD DI   10k
+
+@drive
+  time 520u
+  MCU.SCK MCU.MOSI MCU.CS spi 5u   2MHz 0x06
+  MCU.SCK MCU.MOSI MCU.CS spi 14u  2MHz 0x02 0x00 0x00 0x10 0x41 0x42
+  MCU.SCK MCU.MOSI MCU.CS spi 45u  2MHz 0x05 0
+  MCU.SCK MCU.MOSI MCU.CS spi 460u 2MHz 0x05 0
+  MCU.SCK MCU.MOSI MCU.CS spi 475u 2MHz 0x03 0x00 0x00 0x10 0 0
+
+@show
+  wave DO DI
+  zoom 3u..58u "書く"
+  zoom 456u..505u "終わったか聞いて、読む"
+  at 500u
+  note "W25Q16 は、電源を切っても中身が残る 2 MB の記憶（フラッシュ）です。ログや画像のような大きなものを置きます。CS を Low にしてから最初に送る 1 バイトが命令です。"
+  note "書く前には、毎回 0x06 で「書いてよい」と伝えます。次に 0x02、場所を 3 バイト、中身の順に送ります。CS を High に戻した時に書き始めます。"
+  note "書き終わるまで、普通で 0.4 ms かかります。0x05 を送ると状態が返り、一番下の桁が 1 の間はまだ書いています。0x01 は書いている途中、0x00 は終わったところです。"
+  note "読む時は 0x03 と場所を送ると、続けていくらでも出てきます。書き込みは 1 を 0 にすることしかできないので、書き直す前に、0x20 で 4 KB をまとめて消して、すべて 0xFF に戻します。これには普通で 45 ms かかります。"
+
+@style
+  lang ja
+
+@text en
+  title Writing to a flash memory over SPI, and reading it
+  zoom "it is written"
+  zoom "asking whether it is done, and reading"
+  note "A W25Q16 is a memory of 2 MB that keeps what it has without a supply (flash). It is for large things such as logs or pictures. The first byte after CS goes Low is what it is to do."
+  note "Before each write, 0x06 tells it that it may be written. Then come 0x02, the place as three bytes, and what goes there. It begins once CS is High again."
+  note "Writing takes 0.4 ms as a rule. 0x05 asks for its status, and as long as the lowest bit is 1 it is not done: 0x01 means it is still writing, and 0x00 that it has finished."
+  note "To read, send 0x03 and the place, and bytes come for as long as the clock goes on. Writing can only turn a 1 into a 0. So before a place is written anew, 0x20 wipes 4 KB of it at once, back to 0xFF. That takes 45 ms as a rule."

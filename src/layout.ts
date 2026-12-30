@@ -398,7 +398,7 @@ function placeWith(doc: Doc, diagnostics: Diagnostic[], live: boolean, cuts: Cut
       if (p.note) labels.push({ cls: "n", x: edge + dir * (width - 16), y: y + (od ? 33 : up), text: p.note, anchor: outward });
       const states: Label[] = !live || p.kind === "power" ? [] : od
         ? [{ cls: "state", x: edge + dir * (width - 16), y: y + 61, text: "Low", anchor: outward }, { cls: "state", x: edge + dir * 40, y: y + 47, text: longest(L("on"), L("off")), anchor: outward }]
-        : [{ cls: "state", x: edge + dir * ((p.kind === "analog" ? 100 : 92) + inset), y: y - 9, text: p.kind === "analog" ? number(p) : said(p), anchor: inward }];
+        : [{ cls: "state", x: edge + dir * ((p.kind === "analog" ? 100 : 92) + inset), y: y - 9, text: p.kind === "analog" ? number(p) : p.tap === "w" ? "256 / 256" : said(p), anchor: inward }];
       return { pin: p, y, states, ...(via && { via }) };
     });
     return { id, part, inset, pins: placed, edge, dir, width, top, bottom: end.y + (end.pin.kind === "open-drain" ? 120 : PAD), labels };

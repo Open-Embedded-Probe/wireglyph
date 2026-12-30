@@ -1,5 +1,5 @@
 import { isChip, isWide, isThrough } from "./blocks.ts";
-import { isBox, isTransistor, GND, type Doc } from "./parse.ts";
+import { isBox, isTransistor, GND, type Doc, type Pin } from "./parse.ts";
 import type { Box, Label, Layout, Placed } from "./layout.ts";
 import { styles, type Theme } from "./theme.ts";
 import { wordsOf, type Lang } from "./words.ts";
@@ -139,7 +139,7 @@ const inChip = (e: Placed["el"], of: Symbols): [number, number, string][] => {
 };
 
 /** A part: what is behind the currents, and what is over them. */
-function drawBox(b: Box, m: Moment): { back: string; front: string } {
+function drawBox(b: Box, m: Moment, of: Symbols): { back: string; front: string } {
   const { edge, dir, width, top, bottom } = b, x = (k: number) => n(edge + dir * k), far = x(width), r = 8, sweep = dir < 0 ? 1 : 0;
   const d = `M${far} ${top}H${x(r)}A${r} ${r} 0 0 ${sweep} ${x(0)} ${top + r}V${bottom - r}A${r} ${r} 0 0 ${sweep} ${x(r)} ${bottom}H${far}`;
   // the side away from the circuit fades out: the rest of the part is left out
@@ -156,6 +156,15 @@ function drawBox(b: Box, m: Moment): { back: string; front: string } {
     else if (pin.kind === "analog") { // a converter: its point is where the voltage comes in
       const p = [x(58 + b.inset), x(68 + b.inset), x(92 + b.inset)];
       inner.push(group(name, name, [path("w", `M${p[0]} ${y}H${x(0)}`), path("s", `M${p[0]} ${y}L${p[1]} ${y - 13}H${p[2]}V${y + 13}H${p[1]}Z`), path("a", `M${p[2]} ${y}H${x(width - 34)}`), ...(pin.sets || (pin.reads && !pin.reads.from && (pin.name === "CONT" || pin.name === "CT")) ? [] : [text({ cls: "n", x: edge + dir * (78 + b.inset), y: y + 4.5, text: "AD", anchor: "middle" })])]));
+    } else if (pin.through) { // it goes on to the other one inside: to the one beside it, or out of sight
+      const mate = throughOf(b, pin), at = 58 + b.inset;
+      if (pin.tap && mate) { // from an end to the tap there is a part of the resistor
+        const c = (y + mate.y) / 2, h = 16, up = y < mate.y ? -h : h, col = mate.x;
+        inner.push(group(name, name, [path("w", `M${x(0)} ${y}H${x(col)}V${n(c + up)}M${x(col)} ${mate.y}V${n(c - up)}`), path("s", of === "iec" ? `M${x(col - 6)} ${n(c - h)}H${x(col + 6)}V${n(c + h)}H${x(col - 6)}Z` : `M${x(col)} ${n(c - h)}${[1, 3, 5, 7, 9, 11].map((k) => `L${x(col + (k % 4 === 1 ? 6 : -6))} ${n(c - h + (k * h) / 6)}`).join("")}L${x(col)} ${n(c + h)}`)]));
+      } else if (pin.tap === "w" && b.pins.some((p) => p.pin.tap && throughOf(b, p.pin))) {
+        const cols = b.pins.flatMap((p) => (p.pin.tap && throughOf(b, p.pin)) || []).map((o) => o.x), most = Math.max(...cols);
+        inner.push(group(name, name, [path("w", `M${x(0)} ${y}H${x(most)}`), ...(cols.length > 1 ? [`<circle class="dot" cx="${x(at)}" cy="${y}" r="2.6"/>`] : [])]));
+      } else inner.push(group(name, name, [path("w", `M${x(0)} ${y}H${x(mate ? at : width - 34)}`), ...(mate && mate.y > y ? [path("w", `M${x(at)} ${y}V${mate.y}`)] : [])]));
     } else if (pin.gated) { // a switch, as it is on or off
       const shut = m.on.has(name);
       inner.push(group(name, name, [path("w", `M${x(0)} ${y}H${x(54 + b.inset)}`), path("s", `M${x(54 + b.inset)} ${y}${shut ? `H${x(88 + b.inset)}` : `L${x(84 + b.inset)} ${y - 15}M${x(88 + b.inset)} ${y}`}H${x(width - 34)}`), `<circle class="si" cx="${x(54 + b.inset)}" cy="${y}" r="2.4"/>`]));
@@ -166,12 +175,19 @@ function drawBox(b: Box, m: Moment): { back: string; front: string } {
   }
   return { back, front: group(b.id, b.part, [...inner, ...b.labels.map((t) => text(t.after && m.values.has(b.part) ? { ...t, after: { ...t.after, text: m.values.get(b.part)! } } : t))]) };
 }
+/** Where this pin is joined to another one inside, if that is in the same box with none but such between them: how high the other is, and how far in the line between them. Of a resistor with a tap, the other is that tap; a second end on the same side of it goes up or down further in. */
+export const throughOf = (b: Box, pin: Pin): { y: number; x: number } | null => {
+  const k = b.pins.findIndex((p) => p.pin === pin), at = 58 + b.inset;
+  if (!pin.tap) { const mate = [b.pins[k - 1], b.pins[k + 1]].find((p) => p?.pin.through); return mate ? { y: mate.y, x: at } : null; }
+  const w = b.pins.findIndex((p) => p.pin.tap === "w" && p.pin.part === pin.part), between = b.pins.slice(Math.min(k, w), Math.max(k, w) + 1);
+  return w < 0 || w === k || between.some((p) => !p.pin.tap) ? null : { y: b.pins[w]!.y, x: at + (between.length > 2 ? 26 : 0) };
+};
 const ground = (x: number, y: number) => `M${n(x - 11)} ${y}H${n(x + 11)}M${n(x - 7)} ${y + 5}H${n(x + 7)}M${n(x - 3)} ${y + 10}H${n(x + 3)}`;
 
 /** The drawing alone, without its frame. */
 export function picture(doc: Doc, l: Layout, options: RenderOptions = {}, m: Moment = STILL): string {
   const of = symbolsOf(doc, options), L = wordsOf(doc);
-  const byNet = Map.groupBy(l.wires, (w) => w.net), boxes = l.boxes.map((b) => drawBox(b, m)), faint = (ref: string) => (m.gone.has(ref) ? " gone" : "");
+  const byNet = Map.groupBy(l.wires, (w) => w.net), boxes = l.boxes.map((b) => drawBox(b, m, of)), faint = (ref: string) => (m.gone.has(ref) ? " gone" : "");
   const labels = (e: Placed) => {
     const v = m.values.get(e.el.ref);
     return e.labels.map((t) => text(v === undefined ? t : t.cls === "v" ? { ...t, text: v } : t.after?.cls === "v" ? { ...t, after: { ...t.after, text: v } } : t));

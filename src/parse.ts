@@ -2,14 +2,14 @@ import type { Block } from "./blocks.ts";
 import { THEMES, type Theme } from "./theme.ts";
 import { busOf, readSend, wiresOf, type Send, type Wire } from "./bus.ts";
 import { askedFor, isEither, isSink, logicOf, meterOf, namedVolts, switcherOf, timerOf, TYPES } from "./logic.ts";
-import { LIT, LUX, parseValue, UNIT, IDEALS, REGULATORS, regulatorOf, SENSORS } from "./value.ts";
+import { LIT, LUX, parseValue, UNIT, IDEALS, REGULATORS, regulatorOf, SENSORS, ampOf, unitOfPart } from "./value.ts";
 import { langOf, LANGS, placesIn, WORDS, type Key, type Lang, type Words as Fixed } from "./words.ts";
 
 /** LOAD: something that takes a current, whatever is in it. OP, GATE, REG and PC are chips: OP an op-amp, a comparator or an amplifier of so many times, GATE a logic gate, REG a regulator, PC an optocoupler. V a source of voltage and I one of current, NTC a thermistor, LDR a resistor that goes by the light on it, F a fuse, J a JFET. T, a transformer, is drawn as a chip too. FF a D flip-flop and TMR a 555 timer are chips as well. FB a ferrite bead, PT a phototransistor and PD a photodiode, whose current goes by the light on them. TH a thyristor or a triac, REF what holds the voltage of its middle end by the current it takes, such as a TL431: both are drawn as transistors are. */
 export type Kind = "R" | "C" | "L" | "D" | "LED" | "SW" | "Q" | "M" | "LOAD" | "VR" | "OP" | "GATE" | "REG" | "PC" | "V" | "I" | "NTC" | "LDR" | "F" | "J" | "T" | "MOT" | "X" | "TH" | "REF" | "PT" | "PD" | "FF" | "TMR" | "FB" | "TS" | "ID" | "CMC";
 /** What a chip is beside its nets. Those are, of an op-amp or a comparator: output, + input, - input; of a gate: output, inputs; of a regulator: output, input, ground; of an optocoupler: anode, cathode, collector, emitter; of a flip-flop: output, data, clock, and the output the other way up; of a timer: output, trigger, threshold, and what discharges; of a transformer: the ends of one coil, then those of the other, the first of each going the same way.
  *  `form`: what its name begins with, such as NAND. `high`, `low`: what its output goes between, its supply where that is null. `top`: the most its output comes to, where that is less. `drop`: by how much the input of a regulator has to be over its output. `coil`: the inductance of the first coil of a transformer. */
-export type Chip = { form: string; high: number | null; low: number; top: number | null; drop: number; openDrain: boolean; schmitt: boolean; coil?: number };
+export type Chip = { form: string; high: number | null; low: number; top: number | null; drop: number; openDrain: boolean; schmitt: boolean; coil?: number; /** Of an amplifier: which IC it is, and up to what frequency it follows. */ name?: string; band?: number };
 /** `power`: where a part gets its supply or its ground. */
 /** An `analog` pin reads a voltage as a number. */
 export type PinKind = "open-drain" | "output" | "input" | "analog" | "power";
@@ -23,11 +23,11 @@ export type Limits = { A?: number; V?: number; W?: number };
 /** The same for a pin, whose current may have two limits: out of it while High, and into it while Low. */
 export type PinLimits = Limits & { high?: number; low?: number };
 /** A part with pins: its supply, and the most that each of its pins can stand. */
-export type Part = { volts: number | null; max: PinLimits; /** The IC it is, such as 74HC595, where what is inside is known: its outputs go by its inputs. */ type?: string; /** Of one that measures that: how damp it is, in %. */ damp?: number; /** Of one that measures that: how warm it is, or with `lit` how much light there is, in lx. */ warm?: number; lit?: true; line: number };
+export type Part = { volts: number | null; max: PinLimits; /** The IC it is, such as 74HC595, where what is inside is known: its outputs go by its inputs. */ type?: string; /** Of one that measures that: how damp it is, in %. */ damp?: number; /** Whether that is how far away something is, in cm. */ far?: true; /** The pressure of the air there, in hPa. */ press?: number; /** Of one that measures that: how warm it is, or with `lit` how much light there is, in lx. */ warm?: number; lit?: true; line: number };
 /** What a source gives as time goes on: a sine wave `top` over and under its `middle`, or one of another shape. `duty`: for what share of the time a square one is at its top. */
 export type Wave = { middle: number; top: number; hz: number; shape?: "square" | "triangle"; duty?: number };
 /** `form`: a kind of its kind, which looks different or behaves so: a Schottky diode, a capacitor with a + end, a battery. `turn`: "Hz" where a slider changes how often a wave goes round, not how high, "%" where it changes the `duty` of a square one, "s" where it changes when a pin goes on. `by`: the coil that moves this contact and from what current on, or the net that does, as in an analog switch, and from what voltage on. `start`: about how long a motor takes to come up to speed. `beta`: how steeply a thermistor goes with the temperature, in K. */
-export type Element = { ref: string; kind: Kind; nets: [string, string, ...string[]]; value: number | null; ohms: number | null; amps: number | null; volts: number | null; max: Limits; assumed: boolean; p: boolean; form?: "schottky" | "polar" | "battery" | "spdt" | "relay" | "lamp" | "buzzer" | "speaker" | "scr" | "triac" | "tvs" | "igbt"; start?: number; by?: { of: string; at: number; unit: "A" | "V" }; wave?: Wave; turn?: "Hz" | "%" | "s" | "°C" | "lx"; beta?: number; chip?: Chip; /** Set by the layout alone. */ block?: Block; note: string; line: number };
+export type Element = { ref: string; kind: Kind; nets: [string, string, ...string[]]; value: number | null; ohms: number | null; amps: number | null; volts: number | null; max: Limits; assumed: boolean; p: boolean; form?: "schottky" | "polar" | "battery" | "spdt" | "relay" | "lamp" | "buzzer" | "speaker" | "scr" | "triac" | "tvs" | "igbt"; start?: number; by?: { of: string; at: number; unit: "A" | "V" }; wave?: Wave; turn?: "Hz" | "%" | "s" | "°C" | "lx" | "cm"; beta?: number; chip?: Chip; /** Set by the layout alone. */ block?: Block; note: string; line: number };
 /** One whose channel carries a current either way, so that it may lie between two lines. */
 export const isChannel = (e: Element): boolean => e.kind === "J" || (e.kind === "M" && e.form !== "igbt");
 export const isTransistor = (e: Element): boolean => e.kind === "Q" || e.kind === "M" || e.kind === "J" || e.kind === "TH" || (e.kind === "REF" && e.nets.length > 2);
@@ -40,7 +40,7 @@ export const isSwung = (doc: Doc, net: string): boolean => doc.elements.some((e)
 /** The two nets its current goes between: of a transistor, not the base or gate; of a potentiometer, not the wiper. */
 export const endsOf = (e: Element): [string, string] => [e.nets[0], e.nets[2] ?? e.nets[1]];
 /** `volts`: the High of an output; for one that reads, the supply its levels go by. */
-export type Pin = { part: string; name: string; net: string; kind: PinKind; ohms: number | null; volts: number | null; /** Of an analog pin: how long its number is. */ bits?: number; /** An open drain that is a transistor with a base. */ npn?: true; /** Of one that is told how much to let through: it shows that. */ sets?: true; /** The end of a switch inside. */ gated?: true; /** Of one that measures: the steps it does so in, the most it can, and the net it is measured from where that is not ground. */ reads?: { step: number; most: number; from?: string }; note: string; line: number };
+export type Pin = { part: string; name: string; net: string; kind: PinKind; ohms: number | null; volts: number | null; /** Of an analog pin: how long its number is. */ bits?: number; /** An open drain that is a transistor with a base. */ npn?: true; /** Of one that is told how much to let through: it shows that. */ sets?: true; /** The end of a switch inside. */ gated?: true; /** Of one that is joined to another inside for good. */ /** Which end of a resistor with a tap it is, or that tap. */ tap?: "a" | "w" | "b"; through?: true; /** Of one that measures: the steps it does so in, the most it can, and the net it is measured from where that is not ground. */ reads?: { step: number; most: number; from?: string }; note: string; line: number };
 export type Hint = { target: string; label: boolean; side?: "left" | "right"; shift?: [number, number]; line: number };
 /** When something is on: a switch closed, an open drain pulling, an output or a port High. */
 export type Drive = { target: string; on: [number, number][]; bounce: boolean; line: number; /** Where it is one time over and over: how often. */ every?: { period: number; times: number } };
@@ -222,15 +222,17 @@ export function parse(source: string, lang?: Lang): Doc {
       const name = net(w[1]);
       if (name && !doc.ports.has(name)) doc.ports.set(name, line);
     } else if (head === "part") {
-      const cut = w.indexOf("max"), words = w.slice(2, cut < 0 ? undefined : cut), type = words.find((t) => /^(?:(?:74[A-Z]*|[A-Z]{2,})\d+|24[A-Z]+\d+|A\d{4}|L\d{3})/.test(t)), sensed = logicOf(type)?.lit ? "lx" : "°C", degrees = logicOf(type)?.warm || logicOf(type)?.lit ? words.find((t) => parseValue(t, sensed) !== null && !/V$/.test(t)) : undefined, share = logicOf(type)?.damp ? words.find((t) => parseValue(t, "%") !== null && t.endsWith("%")) : undefined, own = words.filter((t) => t !== type && t !== degrees && t !== share), max = cut < 0 ? {} : pinLimits(w.slice(cut + 1)), volts = own[0] === undefined ? null : parseValue(own[0], "V");
+      const cut = w.indexOf("max"), words = w.slice(2, cut < 0 ? undefined : cut), type = words.find((t) => /^(?:(?:74[A-Z]*|[A-Z]{2,})\d+|24[A-Z]+\d+|W25Q\d+|HC-SR04|A\d{4}|L\d{3})/.test(t)), far = !!logicOf(type)?.far, sensed = unitOfPart({ ...(logicOf(type)?.lit && { lit: true }), ...(far && { far: true }) }), degrees = logicOf(type)?.warm || logicOf(type)?.lit || far ? words.find((t) => parseValue(t, sensed) !== null && !/V$/.test(t)) : undefined, share = logicOf(type)?.damp ? words.find((t) => parseValue(t, "%") !== null && t.endsWith("%")) : undefined, air = logicOf(type)?.press ? words.find((t) => /^\d+(?:\.\d+)?hPa$/.test(t)) : undefined, own = words.filter((t) => t !== type && t !== degrees && t !== share && t !== air), max = cut < 0 ? {} : pinLimits(w.slice(cut + 1)), volts = own[0] === undefined ? null : parseValue(own[0], "V");
       if (!w[1] || w[1].includes(".") || own.length > 1 || (own.length && !volts) || !max || w.length < 3) return error("a part is PART VOLTS max VALUES, such as part MCU 3.3V max 3.6V 30mA, or max High 10mA Low 20mA");
       if (doc.parts.has(w[1])) return error(`${w[1]} is already on line ${doc.parts.get(w[1])!.line}`);
       if (type && !logicOf(type) && !meterOf(type)) return error(`what is inside a ${type} is not known here: there are ${TYPES.join(", ")}`);
       const damp = logicOf(type)?.damp && (share === undefined ? 50 : parseValue(share, "%")!);
       if (typeof damp === "number" && (damp < 0 || damp > 100)) return error(`${share} is not how damp it can be: from 0% to 100%`);
-      const lit = logicOf(type)?.lit, warm = (logicOf(type)?.warm || lit) && (degrees === undefined ? (lit ? 300 : 25) : parseValue(degrees, sensed)!);
-      if (typeof warm === "number" && (lit ? warm < 0 : warm < -273 || warm > 255)) return error(`${degrees} is not what a ${type} can measure`);
-      doc.parts.set(w[1], { volts, max, ...(type && { type }), ...(typeof warm === "number" && { warm, ...(lit && { lit }) }), ...(typeof damp === "number" && { damp }), line });
+      const press = logicOf(type)?.press && (air === undefined ? 1013 : parseFloat(air));
+      if (typeof press === "number" && (press < 300 || press > 1100)) return error(`${air} is not what a ${type} can measure: that goes from 300hPa to 1100hPa`);
+      const lit = logicOf(type)?.lit, warm = (logicOf(type)?.warm || lit || far) && (degrees === undefined ? (lit ? 300 : far ? 20 : 25) : parseValue(degrees, sensed)!);
+      if (typeof warm === "number" && (lit ? warm < 0 : far ? warm < logicOf(type)!.far!.least || warm > logicOf(type)!.far!.most : warm < -273 || warm > 255)) return error(`${degrees} is not what a ${type} can measure`);
+      doc.parts.set(w[1], { volts, max, ...(type && { type }), ...(typeof warm === "number" && { warm, ...(lit && { lit }), ...(far && { far: true }) }), ...(typeof damp === "number" && { damp }), ...(typeof press === "number" && { press }), line });
     } else if (head === "pin") {
       const m = /^([^.]+)\.([^.]+)$/.exec(w[1] ?? "");
       if (!m) return error("a pin is PART.PIN NET KIND, such as pin MCU.SDA SDA open-drain");
@@ -403,6 +405,10 @@ export function parse(source: string, lang?: Lang): Doc {
         const [plus, minus] = pins.map((n) => own.find((p) => p.name === n));
         if (!plus) { wrong(part.line, `${name} needs its ${pins[0]}: that is what it measures`); continue; }
         for (const p of [plus, minus]) if (p) { delete p.bits; p.reads = { step: 1e-3, most: p === plus ? ref : 100, ...(p === plus && minus && { from: minus.net }) }; }
+      } else if (logic.reads.pairs) {
+        const used = own.filter((p) => pins.includes(p.name));
+        if (!used.length) { wrong(part.line, `${name} needs its ${pins.slice(0, 2).join(" and ")}: that is what it measures`); continue; }
+        for (const p of used) { const k = pins.indexOf(p.name), minus = k % 2 ? undefined : own.find((q) => q.name === pins[k + 1]); delete p.bits; p.reads = { step: minus ? 1e-6 : 1e-3, most: 100, ...(minus && { from: minus.net }) }; }
       } else for (const p of own) if (pins.includes(p.name)) { p.bits = bits; if (top !== undefined && doc.power.has(top)) p.volts = doc.power.get(top)!; }
     }
     if (logic.feed) { // its input is a supply or a net that holds one; a regulator is told by its name or its voltage what it gives
@@ -426,7 +432,8 @@ export function parse(source: string, lang?: Lang): Doc {
       for (const p of own) if (p.name === "STAT" || logic.drains?.includes(p.name)) p.ohms ??= 100; else if (logic.pulls && logic.both?.includes(p.name)) p.ohms ??= logic.pulls;
       if (!doc.elements.some((e) => e.kind === "R" && e.nets.includes(prog.net) && e.nets.includes(GND))) { wrong(prog.line, `${name} needs a resistor from ${prog.net} to GND: that says with how much it charges`); continue; }
     }
-    if (logic.grid) {
+    if (logic.grid && !logic.grid.set) { if (own.find((p) => p.name === logic.follows)?.kind !== "power") { wrong(part.line, `${name} needs its ${logic.follows}, as a power pin: that is where its LEDs get their current from`); continue; } }
+    else if (logic.grid) {
       const set = own.find((p) => p.name === logic.grid!.set), supply = own.find((p) => p.name === logic.follows);
       if (!set || !supply || !doc.elements.some((e) => e.kind === "R" && e.nets.includes(set.net) && e.nets.includes(supply.net))) { wrong((set ?? part).line, `${name} needs a resistor from its ${logic.grid.set} to its ${logic.follows}: that says with how much it lights`); continue; }
       delete set.bits; set.sets = true;
@@ -443,8 +450,9 @@ export function parse(source: string, lang?: Lang): Doc {
       const one = own.find((p) => p.name === common), all = own.filter((p) => ways.includes(p.name));
       if (!one && !all.length) continue;
       if (!one || !all.length || all.some((p) => p.kind === one.kind)) { wrong((one ?? all[0]!).line, `${name} needs its ${common} and some of ${ways[0]} to ${ways.at(-1)}, that one an output and those inputs, or the other way round`); continue; }
-      for (const p of ways.length > 1 ? all : [one, ...all]) p.gated = true;
+      for (const p of ways.length > 1 ? all : [one, ...all]) { p.gated = true; if (logic.amp) p.through = true; }
     }
+    if (logic.tap) for (const p of own) { const { tap } = logic, k = (["a", "w", "b"] as const).find((k) => tap[k] === p.name); if (k) { p.gated = true; p.through = true; p.tap = k; } }
     if (logic.sides) {
       const lone = [...new Set(own.flatMap((p) => logic.sides![p.name] ?? []))].find((n) => { const one = own.find((p) => p.name === n); return one?.kind !== "power" || !doc.power.has(one.net); });
       if (lone) { wrong(part.line, `${name} needs its ${lone}, as a power pin on a supply: that is what one side of it goes by`); continue; }
@@ -484,7 +492,7 @@ export function parse(source: string, lang?: Lang): Doc {
     const { power } = logic, from = power && own.find((p) => p.name === power.from);
     if (power && !from && !isSink(power)) wrong(part.line, `${name} needs its ${power.from} too, such as pin ${name}.${power.from} VCC power: that is where its outputs get their High from`);
     if (logic.chops) {
-      const { refs, senses } = logic.chops, below = power && !isSink(power) ? power.below : undefined, need = [...new Set(senses.flatMap((n, k) => (own.some((p) => below?.[p.name] === n) ? [refs[k]!, n] : [])))].filter((n) => !own.some((p) => p.name === n));
+      const { refs, senses } = logic.chops, below = power && !isSink(power) ? power.below : undefined, need = [...new Set(senses.flatMap((n, k) => (own.some((p) => below?.[p.name] === n) ? [...(refs[k] ? [refs[k]] : []), n] : [])))].filter((n) => !own.some((p) => p.name === n));
       if (need.length) wrong(part.line, `${name} needs its ${need.join(", ")} too, as analog pins: the current of its windings goes by them`);
       for (const p of own) if (refs.includes(p.name) || senses.includes(p.name)) { delete p.bits; p.reads = { step: 1e-3, most: 100 }; }
     }
@@ -583,7 +591,7 @@ function readDrive(doc: Doc, line: number, w: string[], say: Say): void {
   if (was) { was.on = both; delete was.every; } else all.push({ target: w[0]!, on: both, bounce, line, ...(again && on.length === times && { every: { period: period!, times } }) });
 }
 function readShow(doc: Doc, line: number, w: string[], notes: string[], say: Say): void {
-  const { show } = doc, unitOf = (ref: string) => { if (doc.parts.get(ref)?.warm !== undefined) return doc.parts.get(ref)!.lit ? "lx" : "°C"; const e = doc.elements.find((e) => e.ref === ref); return !e || e.form === "spdt" || ((e.kind === "D" || e.kind === "OP") && e.value === null) ? undefined : UNIT[e.kind]; };
+  const { show } = doc, unitOf = (ref: string) => { if (doc.parts.get(ref)?.warm !== undefined) return unitOfPart(doc.parts.get(ref)); const e = doc.elements.find((e) => e.ref === ref); return !e || e.form === "spdt" || ((e.kind === "D" || e.kind === "OP") && e.value === null) ? undefined : UNIT[e.kind]; };
   if (w[0] === "note" && notes.length) { show.notes.push(...notes); return; }
   // a net, a part, a pin for what it reads, or an output for its current
   if (w[0] === "wave" && w.length > 1) { show.waves.push(...w.slice(1).map((name) => ({ name, line }))); return; }
@@ -631,7 +639,7 @@ function readShow(doc: Doc, line: number, w: string[], notes: string[], say: Say
 /** The resistor to ground that a part goes by for what it asks a charger for. */
 export const resistorOf = (doc: Doc, part: string): Element | undefined => { const set = logicOf(doc.parts.get(part)?.type)?.asks?.set, net = doc.pins.find((p) => p.part === part && p.name === set)?.net; return doc.elements.find((e) => e.kind === "R" && net !== undefined && e.nets.includes(net) && e.nets.includes(GND)); };
 /** A part that measures how warm it is, for its slider. */
-const warmOf = (doc: Doc, ref: string): Element | undefined => { const warm = doc.parts.get(ref)?.warm; return warm === undefined ? undefined : { ref, kind: "SW", nets: ["", ""], value: warm, ohms: null, amps: null, volts: null, max: {}, assumed: false, p: false, turn: doc.parts.get(ref)!.lit ? "lx" : "°C", note: "", line: 0 }; };
+const warmOf = (doc: Doc, ref: string): Element | undefined => { const warm = doc.parts.get(ref)?.warm; return warm === undefined ? undefined : { ref, kind: "SW", nets: ["", ""], value: warm, ohms: null, amps: null, volts: null, max: {}, assumed: false, p: false, turn: unitOfPart(doc.parts.get(ref)), note: "", line: 0 }; };
 export const slidOf = (doc: Doc, ref: string): Element => doc.elements.find((e) => e.ref === ref) ?? warmOf(doc, ref) ?? { ref, kind: "SW", nets: ["", ""], value: (isLate(doc, ref) ? (d: Drive) => d.on[0]![0] : dutyOf)(doc.drives.find((d) => d.target === ref)!), ohms: null, amps: null, volts: null, max: {}, assumed: false, p: false, turn: isLate(doc, ref) ? "s" : "%", note: doc.pins.find((p) => `${p.part}.${p.name}` === ref)?.note ?? "", line: 0 };
 const isLate = (doc: Doc, ref: string): boolean => doc.show.sliders.some((s) => s.late && s.refs.includes(ref));
 const dutyOf = ({ on, every }: Drive): number => Number((((on[0]![1] - on[0]![0]) / every!.period) * 100).toPrecision(6));
@@ -695,10 +703,12 @@ function readChip(ref: string, kind: Kind, form: string, w: string[], net: (name
     if (!value || rest.length) return no(kind === "REG" ? `${ref} needs the voltage it gives, such as 3.3V, and may say by how much its input has to be over that, such as drop 0.3V, or which one it is, such as ${Object.keys(REGULATORS).join(", ").replace("LM7800", "LM7805")}` : `${ref} may say how much of the current through its LED its transistor carries, such as 100%`);
   } else {
     if (kind === "TMR") { const at = rest.findIndex((t) => timerOf(t)); if (at >= 0) chip.form = rest.splice(at, 1)[0]!; }
-    if (form === "AMP") {
+    const own = form === "AMP" ? rest.findIndex((t) => ampOf(t)) : -1;
+    if (own >= 0) { chip.name = rest.splice(own, 1)[0]!; ({ gain: value, band: chip.band } = ampOf(chip.name)!); }
+    else if (form === "AMP") {
       const at = rest.findIndex((t) => /^[\d.]+$/.test(t));
       value = at < 0 ? null : parseValue(rest.splice(at, 1)[0]!, "");
-      if (!value) return no(`${ref} needs by how many times it amplifies, before its supply, such as 50 5V`);
+      if (!value) return no(`${ref} needs by how many times it amplifies, before its supply, such as 50 5V, or which one it is, such as INA180A2`);
     }
     // one voltage is what it is supplied with from 0 V up; two are what it is between
     const both = rest.length === 1 && /^(±|\+-)/.test(rest[0]!), of = (t: string) => { const v = parseValue(t.replace(/^(±|\+-|-)/, ""), "V"); return v !== null && t.startsWith("-") ? -v : v; }, volts = rest.map(of);

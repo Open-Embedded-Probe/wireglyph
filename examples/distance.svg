@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="766" height="316" viewBox="-198 82 766 316" role="img" lang="ja">
+<title>音が返る時間で、距離を測る</title>
+<desc>R1 1 kΩ: ECHO - IN; R2 2 kΩ: IN - GND; MCU.D2 (output): TRIG; MCU.D3 (input): IN; U1.TRIG (input): TRIG; U1.ECHO (output): ECHO</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env{stroke:#6a7280}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env{stroke:#93a0b3}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="-198" y="82" width="766" height="316"/>
+<linearGradient id="MCU-fill" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="MCU-line" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M-170 110H-8A8 8 0 0 1 0 118V362A8 8 0 0 1 -8 370H-170" fill="url(#MCU-fill)" stroke="url(#MCU-line)" stroke-width="1.5"/>
+<linearGradient id="U1-fill" gradientUnits="userSpaceOnUse" x1="539.5" y1="0" x2="449.5" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="U1-line" gradientUnits="userSpaceOnUse" x1="539.5" y1="0" x2="449.5" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M539.5 110H318A8 8 0 0 0 310 118V362A8 8 0 0 0 318 370H539.5" fill="url(#U1-fill)" stroke="url(#U1-line)" stroke-width="1.5"/>
+<g id="MCU"><title>MCU</title>
+  <g id="MCU.D3"><title>MCU.D3</title>
+  <path class="w" d="M0 180H-58"/>
+  <path class="s" d="M-58 165V195L-84 180Z"/>
+  <path class="a" d="M-84 180H-136"/>
+</g>
+  <g id="MCU.D2"><title>MCU.D2</title>
+  <path class="w" d="M0 300H-58"/>
+  <path class="s" d="M-84 285V315L-58 300Z"/>
+  <path class="a" d="M-84 300H-136"/>
+</g>
+  <text x="-14" y="135" text-anchor="end"><tspan class="id">MCU</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+  <text class="n" x="-14" y="152" text-anchor="end">端子 最大 3.6 V</text>
+  <text class="pin" x="-10" y="171" text-anchor="end">D3</text>
+  <text class="pin" x="-10" y="291" text-anchor="end">D2</text>
+</g>
+<g id="U1"><title>U1</title>
+  <g id="U1.ECHO"><title>U1.ECHO</title>
+  <path class="w" d="M310 180H368"/>
+  <path class="s" d="M394 165V195L368 180Z"/>
+  <path class="a" d="M394 180H505.5"/>
+</g>
+  <g id="U1.TRIG"><title>U1.TRIG</title>
+  <path class="w" d="M310 300H368"/>
+  <path class="s" d="M368 285V315L394 300Z"/>
+  <path class="a" d="M394 300H505.5"/>
+</g>
+  <text x="324" y="135" text-anchor="start"><tspan class="id">U1</tspan><tspan class="v" dx="6">HC-SR04 5 V 20 cm</tspan></text>
+  <text class="pin" x="320" y="171" text-anchor="start">ECHO</text>
+  <text class="pin" x="320" y="291" text-anchor="start">TRIG</text>
+</g>
+<g id="net-IN"><title>IN</title>
+  <path class="w" d="M0 180H140"/>
+  <path class="w" d="M80 180V195"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M80 255V270"/>
+</g>
+<g id="net-ECHO"><title>ECHO</title>
+  <path class="w" d="M200 180H310"/>
+</g>
+<g id="net-TRIG"><title>TRIG</title>
+  <path class="w" d="M0 300H310"/>
+</g>
+<path class="s" d="M69 270H91M73 275H87M77 280H83"/>
+<g id="R1"><title>R1</title>
+  <g transform="translate(170 180) rotate(-90) scale(1 -1)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text x="170" y="160" text-anchor="middle"><tspan class="id">R1</tspan><tspan class="v" dx="6">1 kΩ</tspan></text>
+</g>
+<g id="R2"><title>R2</title>
+  <g transform="translate(80 225)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="100" y="221" text-anchor="start">R2</text>
+  <text class="v" x="100" y="240" text-anchor="start">2 kΩ</text>
+</g>
+<circle class="dot" cx="80" cy="180" r="3.6"/>
+<text class="net" x="40" y="171" text-anchor="middle">IN</text>
+<text class="net" x="255" y="171" text-anchor="middle">ECHO</text>
+<text class="net" x="155" y="291" text-anchor="middle">TRIG</text>
+</svg>

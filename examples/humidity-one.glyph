@@ -1,0 +1,33 @@
+title DHT22 から、温度と湿度を線 1 本で読む
+power VDD 3.3
+R1   VDD DATA  5.1k
+part MCU  3.3V
+part U1   3.3V DHT22 24.5C 48%
+pin MCU.D2    DATA  open-drain
+pin U1.DATA   DATA  open-drain
+
+@drive
+  time 7.5m
+  MCU.D2 dht 200u 1.2m
+
+@show
+  slider U1 -20C..60C
+  slider R1 1k..100k
+  wave DATA U1.DATA
+  zoom 1.35m..2.4m "返事と、初めの桁"
+  at 1.5m
+  note "DHT22（AM2302）は、温度と湿度を測るセンサーです。MCU が線を 1 ms 以上 Low にして離すと、センサーが 80 µs 引き、80 µs 離して、これから送ると知らせます。"
+  note "続けて 40 桁を送ります。どの桁も 50 µs の Low から始まり、後の High が約 27 µs なら 0、70 µs なら 1 です。MCU は、High の長さを測って見分けます。"
+  note "はじめの 2 バイトが湿度、次の 2 バイトが温度で、どちらも 10 倍の数です。0x01E0 = 480 なら 48.0 %、0x00F5 = 245 なら 24.5 ℃ です。最後の 1 バイトは前の 4 つを足したもので、読み違いを見つけるのに使います。0 ℃ より低い時は、温度の一番上の桁が 1 になります。"
+  note "DS18B20 の 1-Wire とは、別の決まりです。同じ線に 2 つはつなげません。DHT11 は、MCU が 18 ms 以上引く必要があり、返す数は 10 倍していない整数です。どちらも、次に読むまで 2 秒空けます。"
+
+@style
+  lang ja
+
+@text en
+  title Reading temperature and humidity from a DHT22 over one line
+  zoom "the answer, and the first bits"
+  note "A DHT22 (AM2302) measures temperature and humidity. The MCU holds the line Low for 1 ms or more and lets go. The sensor pulls it Low for 80 µs and lets go for 80 µs, to say that it is about to send."
+  note "Then come 40 bits. Each begins with a Low of 50 µs, and the High behind it is some 27 µs long for a 0 and 70 µs for a 1. The MCU measures how long it is High to tell them apart."
+  note "The first two bytes are the humidity and the next two the temperature, both times ten: 0x01E0 = 480 is 48.0 %, and 0x00F5 = 245 is 24.5 °C. The last byte is the sum of the other four, to find out when something was misread. Below 0 °C the highest bit of the temperature is 1."
+  note "This is not the 1-Wire of a DS18B20, and there can be only one on a line. With a DHT11 the MCU has to pull for 18 ms or more, and the numbers are whole ones, not times ten. Leave either of them alone for 2 seconds before reading again."

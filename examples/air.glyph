@@ -1,0 +1,40 @@
+title 気温、湿度、気圧を BME280 で測る
+power VDD 3.3
+R1  VDD SDA  4.7k
+R2  VDD SCL  4.7k
+part MCU  3.3V
+part U1   3.3V BME280 25C 50% 1013hPa
+pin MCU.SDA  SDA  open-drain
+pin MCU.SCL  SCL  open-drain
+pin U1.SDA   SDA  open-drain
+pin U1.SCL   SCL  input
+pin U1.SDO   GND  input
+pin U1.CSB   VDD  input
+
+@drive
+  time 14m
+  MCU.SCL MCU.SDA i2c 200u 100kHz write 0x76 0xF2 0x01 0xF4 0x25
+  MCU.SCL MCU.SDA i2c 12m 100kHz write 0x76 0xF7 read 0x76 8
+
+@show
+  slider U1 -20C..60C
+  wave SDA SCL
+  zoom 100u..800u "測るように頼む"
+  zoom 11.9m..13.2m "8 バイト読む"
+  at 12.6m "8 バイト読む"
+  note "BME280 は、気温、湿度、気圧を 1 つで測るセンサーです。I2C で使う時は CSB を電源につなぎます。SDO が GND ならアドレスは 0x76、電源なら 0x77 です。"
+  note "初めに、2 つのレジスターに書きます。0xF2 には湿度を何回測って平均するか、0xF4 には気温と気圧を何回測るかと、今すぐ 1 度だけ測ること。どれも 1 回なら、8 ms ほどで終わります。"
+  note "次に、0xF7 から 8 バイト読みます。気圧が 3 バイト、気温が 3 バイト、湿度が 2 バイトの順です。つまみで気温を変えると、真ん中の 3 バイトが変わります。"
+  note "返ってくるのは、気温そのものではありません。気圧と湿度の数も、気温を変えるだけで変わります。1 つごとに違う補正の値が中に書いてあるので、初めにそれも読み、データシートの式で計算します。ふつうはライブラリーに任せます。"
+
+@style
+  lang ja
+
+@text en
+  title Measuring temperature, humidity and air pressure with a BME280
+  zoom "asking it to measure"
+  zoom "reading eight bytes"
+  note "A BME280 measures temperature, humidity and air pressure in one. For I2C, its CSB goes to the supply. With SDO on GND its address is 0x76, and on the supply 0x77."
+  note "First, two registers are written. 0xF2 holds how many readings of the humidity to average. 0xF4 holds the same for temperature and pressure, and tells it to measure once, now. With one reading of each that takes some 8 ms."
+  note "Then eight bytes are read from 0xF7 on: three for the pressure, three for the temperature, two for the humidity. Move the slider for the temperature and the three in the middle change."
+  note "What comes back is not the temperature itself. The numbers for pressure and humidity also change when only the temperature does. Each sensor holds correction values of its own: they are read first, and the formulas in the datasheet turn it all into °C, %RH and hPa. Most people leave that to a library."

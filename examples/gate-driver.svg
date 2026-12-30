@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="744" height="958" viewBox="-207 -70 744 958" role="img" lang="ja">
+<title>MOSFET のゲートを専用の IC で動かす</title>
+<desc>R1 4 Ω ヒーター: V12 - D1; R2 4 Ω 同じヒーター: V12 - D2; M1 Vth 3 V 20 mΩ MCU から直に: D1 - PWM - GND; M2 Vth 3 V 20 mΩ IC を通して: D2 - G2 - GND; C1 2 nF M1 のゲートの容量: PWM - GND; C2 2 nF M2 のゲートの容量: G2 - GND; MCU.D9 (output): PWM; U1.INA (input): PWM; U1.OUTA (output): G2; U1.VDD (power): V12</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env{stroke:#6a7280}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env{stroke:#93a0b3}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="-207" y="-70" width="744" height="958"/>
+<linearGradient id="MCU-fill" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="MCU-line" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M-170 110H-8A8 8 0 0 1 0 118V242A8 8 0 0 1 -8 250H-170" fill="url(#MCU-fill)" stroke="url(#MCU-line)" stroke-width="1.5"/>
+<linearGradient id="U1-fill" gradientUnits="userSpaceOnUse" x1="-178.2" y1="0" x2="-88.2" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="U1-line" gradientUnits="userSpaceOnUse" x1="-178.2" y1="0" x2="-88.2" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M-178.2 550H-8A8 8 0 0 1 0 558V852A8 8 0 0 1 -8 860H-178.2" fill="url(#U1-fill)" stroke="url(#U1-line)" stroke-width="1.5"/>
+<linearGradient id="U1-2-fill" gradientUnits="userSpaceOnUse" x1="508.2" y1="0" x2="418.2" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="U1-2-line" gradientUnits="userSpaceOnUse" x1="508.2" y1="0" x2="418.2" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M508.2 300H338A8 8 0 0 0 330 308V432A8 8 0 0 0 338 440H508.2" fill="url(#U1-2-fill)" stroke="url(#U1-2-line)" stroke-width="1.5"/>
+<g id="MCU"><title>MCU</title>
+  <g id="MCU.D9"><title>MCU.D9</title>
+  <path class="w" d="M0 180H-58"/>
+  <path class="s" d="M-84 165V195L-58 180Z"/>
+  <path class="a" d="M-84 180H-136"/>
+</g>
+  <text x="-14" y="135" text-anchor="end"><tspan class="id">MCU</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+  <text class="pin" x="-10" y="171" text-anchor="end">D9</text>
+</g>
+<g id="U1"><title>U1</title>
+  <g id="U1.OUTA"><title>U1.OUTA</title>
+  <path class="w" d="M0 620H-58"/>
+  <path class="s" d="M-84 605V635L-58 620Z"/>
+  <path class="a" d="M-84 620H-144.2"/>
+</g>
+  <text x="-14" y="575" text-anchor="end"><tspan class="id">U1</tspan><tspan class="v" dx="6">TC4427 12 V</tspan></text>
+  <text class="pin" x="-10" y="611" text-anchor="end">OUTA</text>
+  <text class="pin" x="-10" y="795" text-anchor="end">VDD</text>
+</g>
+<g id="U1-2"><title>U1</title>
+  <g id="U1.INA"><title>U1.INA</title>
+  <path class="w" d="M330 370H388"/>
+  <path class="s" d="M388 355V385L414 370Z"/>
+  <path class="a" d="M414 370H474.2"/>
+</g>
+  <text x="344" y="325" text-anchor="start"><tspan class="id">U1</tspan><tspan class="v" dx="6">TC4427 12 V</tspan></text>
+  <text class="pin" x="340" y="361" text-anchor="start">INA</text>
+</g>
+<g id="net-D1"><title>D1</title>
+  <path class="w" d="M340 110V150"/>
+  <path class="w" d="M340 75V110"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M340 210V270M250 650V710"/>
+  <path class="w" d="M80 255V270"/>
+  <path class="w" d="M80 695V710"/>
+</g>
+<g id="net-V12"><title>V12</title>
+  <path class="w" d="M0 790H50M50 790V760"/>
+  <path class="w" d="M340 -20V15"/>
+  <path class="w" d="M250 420V455"/>
+</g>
+<g id="net-PWM"><title>PWM</title>
+  <path class="w" d="M0 180H310M230 370H330M230 180V370"/>
+  <path class="w" d="M80 180V195"/>
+</g>
+<g id="net-D2"><title>D2</title>
+  <path class="w" d="M250 550V590"/>
+  <path class="w" d="M250 515V550"/>
+</g>
+<g id="net-G2"><title>G2</title>
+  <path class="w" d="M0 620H220"/>
+  <path class="w" d="M80 620V635"/>
+</g>
+<path class="s" d="M329 270H351M333 275H347M337 280H343"/>
+<path class="s" d="M328 -20H352"/>
+<text x="340" y="-30" text-anchor="middle"><tspan class="id">V12</tspan><tspan class="v" dx="6">12 V</tspan></text>
+<path class="s" d="M69 270H91M73 275H87M77 280H83"/>
+<path class="s" d="M239 710H261M243 715H257M247 720H253"/>
+<path class="s" d="M238 420H262"/>
+<text x="250" y="410" text-anchor="middle"><tspan class="id">V12</tspan><tspan class="v" dx="6">12 V</tspan></text>
+<path class="s" d="M69 710H91M73 715H87M77 720H83"/>
+<path class="s" d="M38 760H62"/>
+<text x="50" y="750" text-anchor="middle"><tspan class="id">V12</tspan><tspan class="v" dx="6">12 V</tspan></text>
+<g id="M1"><title>M1</title>
+  <g transform="translate(340 180)"><path class="w" d="M-30 0H-17"/><path class="s" d="M-17 -13V13M-11 -17V-7M-11 -4V4M-11 7V17M-11 -12H0V-30M-11 12H0V30M0 12V0H-11"/><path class="si" d="M-10.5 0L-3.5 -4V4Z"/></g>
+  <text class="id" x="356" y="164" text-anchor="start">M1</text>
+  <text class="v" x="356" y="183" text-anchor="start">Vth 3 V 20 mΩ</text>
+  <text class="n" x="356" y="202" text-anchor="start">MCU から直に</text>
+</g>
+<g id="R1"><title>R1</title>
+  <g transform="translate(340 45)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="360" y="31" text-anchor="start">R1</text>
+  <text class="v" x="360" y="50" text-anchor="start">4 Ω</text>
+  <text class="n" x="360" y="69" text-anchor="start">ヒーター</text>
+</g>
+<g id="C1"><title>C1</title>
+  <g transform="translate(80 225)"><path class="w" d="M0 -30V-4M0 4V30"/><path class="s" d="M-14 -4H14M-14 4H14"/></g>
+  <text class="id" x="104" y="221" text-anchor="start">C1</text>
+  <text class="v" x="104" y="240" text-anchor="start">2 nF</text>
+  <text class="n" x="104" y="259" text-anchor="start">M1 のゲートの容量</text>
+</g>
+<g id="M2"><title>M2</title>
+  <g transform="translate(250 620)"><path class="w" d="M-30 0H-17"/><path class="s" d="M-17 -13V13M-11 -17V-7M-11 -4V4M-11 7V17M-11 -12H0V-30M-11 12H0V30M0 12V0H-11"/><path class="si" d="M-10.5 0L-3.5 -4V4Z"/></g>
+  <text class="id" x="266" y="604" text-anchor="start">M2</text>
+  <text class="v" x="266" y="623" text-anchor="start">Vth 3 V 20 mΩ</text>
+  <text class="n" x="266" y="642" text-anchor="start">IC を通して</text>
+</g>
+<g id="R2"><title>R2</title>
+  <g transform="translate(250 485)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="270" y="471" text-anchor="start">R2</text>
+  <text class="v" x="270" y="490" text-anchor="start">4 Ω</text>
+  <text class="n" x="270" y="509" text-anchor="start">同じヒーター</text>
+</g>
+<g id="C2"><title>C2</title>
+  <g transform="translate(80 665)"><path class="w" d="M0 -30V-4M0 4V30"/><path class="s" d="M-14 -4H14M-14 4H14"/></g>
+  <text class="id" x="104" y="661" text-anchor="start">C2</text>
+  <text class="v" x="104" y="680" text-anchor="start">2 nF</text>
+  <text class="n" x="104" y="699" text-anchor="start">M2 のゲートの容量</text>
+</g>
+<circle class="dot" cx="230" cy="180" r="3.6"/>
+<circle class="dot" cx="80" cy="180" r="3.6"/>
+<circle class="dot" cx="80" cy="620" r="3.6"/>
+<text class="net" x="352" y="126" text-anchor="start">D1</text>
+<text class="net" x="155" y="171" text-anchor="middle">PWM</text>
+<text class="net" x="262" y="566" text-anchor="start">D2</text>
+<text class="net" x="150" y="611" text-anchor="middle">G2</text>
+</svg>

@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="666" viewBox="-198 82 560 666" role="img" lang="ja">
+<title>可変抵抗のつまみを、MCU から回す</title>
+<desc>R1 100 kΩ つなぐ相手: OUT - GND; MCU.SCK (output): CK; MCU.MOSI (output): DO; MCU.CS (output): CS; U1.CS (input): CS; U1.SCK (input): CK; U1.SDI (input): DO; U1.P0A (input): VDD; U1.P0W (output): OUT; U1.P0B (input): GND</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env{stroke:#6a7280}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env{stroke:#93a0b3}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="-198" y="82" width="560" height="666"/>
+<linearGradient id="MCU-fill" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="MCU-line" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M-170 110H-8A8 8 0 0 1 0 118V382A8 8 0 0 1 -8 390H-170" fill="url(#MCU-fill)" stroke="url(#MCU-line)" stroke-width="1.5"/>
+<linearGradient id="U1-fill" gradientUnits="userSpaceOnUse" x1="333.85" y1="0" x2="243.85" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="U1-line" gradientUnits="userSpaceOnUse" x1="333.85" y1="0" x2="243.85" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M333.85 110H108A8 8 0 0 0 100 118V712A8 8 0 0 0 108 720H333.85" fill="url(#U1-fill)" stroke="url(#U1-line)" stroke-width="1.5"/>
+<g id="MCU"><title>MCU</title>
+  <g id="MCU.SCK"><title>MCU.SCK</title>
+  <path class="w" d="M0 180H-58"/>
+  <path class="s" d="M-84 165V195L-58 180Z"/>
+  <path class="a" d="M-84 180H-136"/>
+</g>
+  <g id="MCU.MOSI"><title>MCU.MOSI</title>
+  <path class="w" d="M0 250H-58"/>
+  <path class="s" d="M-84 235V265L-58 250Z"/>
+  <path class="a" d="M-84 250H-136"/>
+</g>
+  <g id="MCU.CS"><title>MCU.CS</title>
+  <path class="w" d="M0 320H-58"/>
+  <path class="s" d="M-84 305V335L-58 320Z"/>
+  <path class="a" d="M-84 320H-136"/>
+</g>
+  <text x="-14" y="135" text-anchor="end"><tspan class="id">MCU</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+  <text class="pin" x="-10" y="171" text-anchor="end">SCK</text>
+  <text class="pin" x="-10" y="241" text-anchor="end">MOSI</text>
+  <text class="pin" x="-10" y="311" text-anchor="end">CS</text>
+</g>
+<g id="U1"><title>U1</title>
+  <g id="U1.SCK"><title>U1.SCK</title>
+  <path class="w" d="M100 180H158"/>
+  <path class="s" d="M158 165V195L184 180Z"/>
+  <path class="a" d="M184 180H299.85"/>
+</g>
+  <g id="U1.SDI"><title>U1.SDI</title>
+  <path class="w" d="M100 250H158"/>
+  <path class="s" d="M158 235V265L184 250Z"/>
+  <path class="a" d="M184 250H299.85"/>
+</g>
+  <g id="U1.CS"><title>U1.CS</title>
+  <path class="w" d="M100 320H158"/>
+  <path class="s" d="M158 305V335L184 320Z"/>
+  <path class="a" d="M184 320H299.85"/>
+</g>
+  <g id="U1.P0W"><title>U1.P0W</title>
+  <path class="w" d="M100 410H184"/>
+  <circle class="dot" cx="158" cy="410" r="2.6"/>
+</g>
+  <g id="U1.P0A"><title>U1.P0A</title>
+  <path class="w" d="M100 580H158V511M158 410V479"/>
+  <path class="s" d="M152 479H164V511H152Z"/>
+</g>
+  <g id="U1.P0B"><title>U1.P0B</title>
+  <path class="w" d="M100 650H184V546M184 410V514"/>
+  <path class="s" d="M178 514H190V546H178Z"/>
+</g>
+  <text x="114" y="135" text-anchor="start"><tspan class="id">U1</tspan><tspan class="v" dx="6">MCP4131-103 3.3 V</tspan></text>
+  <text class="pin" x="110" y="171" text-anchor="start">SCK</text>
+  <text class="pin" x="110" y="241" text-anchor="start">SDI</text>
+  <text class="pin" x="110" y="311" text-anchor="start">CS</text>
+  <text class="pin" x="110" y="401" text-anchor="start">P0W</text>
+  <text class="pin" x="110" y="571" text-anchor="start">P0A</text>
+  <text class="pin" x="110" y="641" text-anchor="start">P0B</text>
+</g>
+<g id="net-CK"><title>CK</title>
+  <path class="w" d="M0 180H100"/>
+</g>
+<g id="net-DO"><title>DO</title>
+  <path class="w" d="M0 250H100"/>
+</g>
+<g id="net-CS"><title>CS</title>
+  <path class="w" d="M0 320H100"/>
+</g>
+<g id="net-OUT"><title>OUT</title>
+  <path class="w" d="M0 410H100"/>
+  <path class="w" d="M0 410V425"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M100 650H70M70 650V670"/>
+  <path class="w" d="M0 485V500"/>
+</g>
+<g id="net-VDD"><title>VDD</title>
+  <path class="w" d="M100 580H50M50 580V550"/>
+</g>
+<path class="s" d="M-11 500H11M-7 505H7M-3 510H3"/>
+<path class="s" d="M38 550H62"/>
+<text x="50" y="540" text-anchor="middle"><tspan class="id">VDD</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+<path class="s" d="M59 670H81M63 675H77M67 680H73"/>
+<g id="R1"><title>R1</title>
+  <g transform="translate(0 455)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="20" y="451" text-anchor="start">R1</text>
+  <text class="v" x="20" y="470" text-anchor="start">100 kΩ</text>
+  <text class="n" x="20" y="489" text-anchor="start">つなぐ相手</text>
+</g>
+<text class="net" x="50" y="171" text-anchor="middle">CK</text>
+<text class="net" x="50" y="241" text-anchor="middle">DO</text>
+<text class="net" x="50" y="311" text-anchor="middle">CS</text>
+<text class="net" x="50" y="401" text-anchor="middle">OUT</text>
+</svg>

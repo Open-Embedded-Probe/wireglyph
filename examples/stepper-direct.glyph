@@ -1,0 +1,62 @@
+title ステッピングモーターの巻線を DRV8833 で動かす
+power VM  6
+power VCC 3.3
+L1    A1 A2  2.8m 1.7  "巻線 1"
+L2    B1 B2  2.8m 1.7  "巻線 2"
+R1    SA GND 0.4
+R2    SB GND 0.4
+part MCU  3.3V
+part DR1  3.3V DRV8833  max 10.8V 1.5A
+pin MCU.D3      AIN1  output
+pin MCU.D4      AIN2  output
+pin MCU.D5      BIN1  output
+pin MCU.D6      BIN2  output
+pin DR1.AIN1    AIN1  input
+pin DR1.AIN2    AIN2  input
+pin DR1.BIN1    BIN1  input
+pin DR1.BIN2    BIN2  input
+pin DR1.nSLEEP  VCC   input
+pin DR1.AOUT1   A1    output
+pin DR1.AOUT2   A2    output
+pin DR1.AISEN   SA    analog
+pin DR1.BOUT1   B1    output
+pin DR1.BOUT2   B2    output
+pin DR1.BISEN   SB    analog
+pin DR1.VM      VM    power
+
+@drive
+  time 6m
+  MCU.D3 on 0..1.5m 4.5m..6m
+  MCU.D4 on 1.5m..4.5m
+  MCU.D5 on 0..3m
+  MCU.D6 on 3m..6m
+
+@show
+  slider R1 R2 0.2..1
+  wave AIN1 BIN1 L1 L2 SA
+  zoom 0..600u "0.5 A まで増える"
+  zoom 700u..830u "電流を刻む所"
+  zoom 1.4m..2.4m "巻線 1 の向きを変える"
+  at 2.6m
+  measure current L1 max 0.8
+  note "ステッピングモーターは、2 つの巻線の電流の向きを順に変えると、決まった角度ずつ回ります。DRV8833 には向きを変えられる出力が 2 組あり、どの順に変えるかは MCU が決めます。A4988 のように STEP を数える働きはありませんが、その分、普通のモーター 2 つにも使えます。"
+  note "IN1 だけが High なら順方向、IN2 だけなら逆方向です。両方 Low なら手を離し、両方 High なら両端を GND につないでブレーキをかけます。ここでは、2 つの巻線の向きを 1.5 ms ごとに交互に変え、4 段で元に戻ります。"
+  note "巻線は 1.7 Ω しかないので、6 V をつないだままだと約 2.5 A 流れます。DRV8833 は、AISEN と BISEN の抵抗の電圧が 0.2 V になると、巻線の両端を GND につないで、電流を回します。そして 20 µs ごとの区切りでまた入れます。上限は 0.2 V ÷ R1 で、0.4 Ω なら 0.5 A です。"
+  note "電流を抑えなくてよい時は、AISEN と BISEN を GND に直につなぎます。普通のモーターでは、回り始めの電流を抑えるのに使えます。"
+  note "nSLEEP を Low にすると、IC は眠って出力を離します。VM の近くには 10 µF のコンデンサーが要ります。図では省いています。"
+
+@style
+  lang ja
+
+@text en
+  title Driving the windings of a stepper motor with a DRV8833
+  L1 "winding 1"
+  L2 "winding 2"
+  zoom "up to 0.5 A"
+  zoom "the current is chopped"
+  zoom "winding 1 is turned around"
+  note "A stepper motor turns by a fixed angle each time the current in one of its two windings is turned around. A DRV8833 has two outputs that can go either way, and the MCU says in what order. It does not count steps as an A4988 does, but it can turn two ordinary motors just as well."
+  note "IN1 High alone is forward, IN2 alone backward. Both Low let go, and both High join both ends to GND, which is a brake. Here the two windings take turns every 1.5 ms, and after four steps all is as it was."
+  note "A winding has only 1.7 Ω, so 6 V left across it would drive some 2.5 A. Once the resistor at AISEN or BISEN has 0.2 V, the DRV8833 joins both ends of the winding to GND and lets the current go around, and turns it on again at the next beat of 20 µs. The most is 0.2 V ÷ R1: with 0.4 Ω, 0.5 A."
+  note "Where no current has to be held back, AISEN and BISEN go straight to GND. With an ordinary motor this is good for the current as it starts."
+  note "With nSLEEP Low the IC sleeps and lets go of its outputs. It needs a capacitor of 10 µF close to VM, which is left out here."

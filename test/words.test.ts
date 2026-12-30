@@ -60,6 +60,7 @@ test("every language says everything, with the same places in it", () => {
   for (const lang of LANGS) {
     const own = JSON.parse(readFileSync(`lang/${lang}.json`, "utf8")) as Words, L = own, all = Object.values(own).join();
     assert.deepEqual(Object.keys(own).sort(), Object.keys(WORDS.en!).sort(), lang);
+    assert.equal([...readFileSync(`lang/${lang}.json`, "utf8").matchAll(/^  "[^"]+": /gm)].length, Object.keys(own).length, `${lang}: a key is there twice`);
     for (const [k, v] of Object.entries(own)) assert.equal(placesIn(v), placesIn(WORDS.en![k as "on"]), `${lang}: ${k}`);
     if (lang !== "ja") assert.doesNotMatch(all, /[\u3040-\u30ff]/, lang);
     if (!/^(ja|zh)/.test(lang)) assert.doesNotMatch(all, /[\u4e00-\u9fff]/, lang);

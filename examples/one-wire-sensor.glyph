@@ -1,0 +1,40 @@
+title DS18B20 に測らせて、温度を読む
+power VDD 3.3
+R1  VDD DQ  4.7k
+part MCU  3.3V
+part U1   3.3V DS18B20 25C
+pin MCU.D2   DQ   open-drain
+pin U1.VDD   VDD  power
+pin U1.DQ    DQ   open-drain
+
+@drive
+  time 107m
+  MCU.D2 1wire 100u 0xCC 0x4E 0x4B 0x46 0x1F
+  MCU.D2 1wire 5m 0xCC 0x44
+  MCU.D2 1wire 102m 0xCC 0xBE read 2
+
+@show
+  slider U1 -20C..85C
+  slider R1 1k..47k
+  wave DQ MCU.D2
+  zoom 0..4.1m "細かさを決める"
+  zoom 4.9m..7.3m "測るように頼む"
+  zoom 101.9m..105.4m "温度を読む"
+  at 104.5m "温度を読む"
+  note "DS18B20 は、線 1 本でやりとりする温度センサーです。MCU が 0.5 ms 引いて離すと、センサーが少し後に引いて返事をします。ここまでが、どのやりとりでも初めに要ります。"
+  note "返事の後は、下の桁からバイトを送ります。0xCC は「つながっている全員へ」で、センサーが 1 つの時に使います。続く 0x4E で 3 バイトを書き、その 3 つ目の 0x1F が、9 bit で測るという設定です。"
+  note "0x44 で測り始めます。9 bit なら最大で 94 ms、買ったままの 12 bit なら 750 ms かかります。待たずに読むと、前の値が返ります。電源を入れた直後は 85 ℃ なので、85 ℃ と出たら、待つ時間が足りないのかもしれません。"
+  note "0xBE の後に 2 バイト読みます。下、上の順で、合わせた数を 16 で割ると温度です。25 ℃ なら 0x0190 = 400 です。R1 が大きすぎると、線が上がりきる前に読むことになり、1 が 0 に化けます。"
+
+@style
+  lang ja
+
+@text en
+  title Having a DS18B20 measure, and reading the temperature
+  zoom "choosing the resolution"
+  zoom "asking it to measure"
+  zoom "reading the temperature"
+  note "A DS18B20 is a temperature sensor that talks over a single line. The MCU pulls for 0.5 ms and lets go, and a little later the sensor pulls to answer. Every exchange begins like this."
+  note "After the answer come bytes, the lowest bit first. 0xCC means everyone on the line, for when there is only one sensor. The 0x4E behind it writes three bytes, and the third, 0x1F, chooses 9 bits."
+  note "0x44 has it measure. That takes up to 94 ms with 9 bits, and 750 ms with the 12 bits it comes with. Read too soon and the value from before comes back. Right after power-up that is 85 °C, so if you see 85 °C, the wait may be too short."
+  note "After 0xBE two bytes are read, the lower one first. Together, divided by 16, they are the temperature: 0x0190 = 400 for 25 °C. If R1 is too large, the line is read before it has come up, and a 1 turns into a 0."

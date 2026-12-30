@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { connectionsHold } from "../src/check.ts";
+import { bytesOf } from "../src/decode.ts";
 import { layout } from "../src/layout.ts";
 import { isSink, logicOf, TYPES } from "../src/logic.ts";
 import { oversOf, readingOf, reads, valueAt } from "../src/measure.ts";
@@ -154,7 +155,7 @@ test("what cannot be such a part is told", () => {
 test("they are drawn right, whatever the length of their names, and do not fight", () => {
   for (const n of TYPES) {
     const l = logicOf(n); if (!l || l.switcher || l.ports || l.feed || l.mux || l.pump || l.pair || l.both || l.asks || l.gives || l.follows || l.clocked || l.keeps || l.chops || l.plain || (l.power && !isSink(l.power) && l.power.bare)) continue;
-    const sinks = l.power && isSink(l.power), name = `A_LONG_NAME`, text = [`part ${name} 3.3V ${n.replace("HC", "HCT")} max 60V 3.5A`, "part MCU 3.3V", ...l.inputs.flatMap((p, k) => [`pin ${name}.${p} N${k} input`, `pin MCU.${p} N${k} output`]), ...l.outputs.flatMap((p, k) => [`pin ${name}.${p} Q${k} ${(sinks || l.drains?.includes(p) || p === l.guard?.flag || p === "DISCH") ? "open-drain" : "output"}`, `R${k} Q${k} A${k} 330`, (sinks || l.drains?.includes(p) || p === l.guard?.flag || p === "DISCH") ? `LED${k} VCC A${k} 2V` : `LED${k} A${k} GND 2V`]), ...(l.power ? ["power VCC 5", `pin ${name}.${l.power.from} VCC power`] : []), ...(l.guard ? ["power VCC 5", `pin ${name}.${l.guard.from} VCC power`, `pin ${name}.${l.guard.set} SET analog`, "R99 SET GND 56k"] : []), "@drive", `MCU.${l.inputs[0]} on 1m..2m`].join("\n"), doc = parse(text);
+    const sinks = l.power && isSink(l.power), name = `A_LONG_NAME`, text = [`part ${name} 3.3V ${n.replace("74HC", "74HCT")} max 60V 3.5A`, "part MCU 3.3V", ...l.inputs.flatMap((p, k) => [`pin ${name}.${p} N${k} input`, `pin MCU.${p} N${k} output`]), ...l.outputs.flatMap((p, k) => [`pin ${name}.${p} Q${k} ${(sinks || l.drains?.includes(p) || p === l.guard?.flag || p === "DISCH") ? "open-drain" : "output"}`, `R${k} Q${k} A${k} 330`, (sinks || l.drains?.includes(p) || p === l.guard?.flag || p === "DISCH") ? `LED${k} VCC A${k} 2V` : `LED${k} A${k} GND 2V`]), ...(l.power ? ["power VCC 5", `pin ${name}.${l.power.from} VCC power`] : []), ...(l.guard ? ["power VCC 5", `pin ${name}.${l.guard.from} VCC power`, `pin ${name}.${l.guard.set} SET analog`, "R99 SET GND 56k"] : []), ...(l.reads?.pairs ? [`pin ${name}.${l.reads.pins[0]} SA analog`, `pin ${name}.${l.reads.pins[1]} SB analog`, "R98 SA GND 1k", "R97 SB GND 1k"] : []), "@drive", `MCU.${l.inputs[0]} on 1m..2m`].join("\n"), doc = parse(text);
     assert.deepEqual(doc.diagnostics, []);
     const { layout: drawn, diagnostics } = layout(doc, true);
     assert.deepEqual([diagnostics, connectionsHold(doc, drawn!), clash(drawn!), fights(doc)], [[], true, null, []]);
@@ -471,10 +472,11 @@ test("a charger gives what its IC asks for by a resistor, and 20 V without one",
 
 test("a regulator with EN gives the voltage in its name while that is High, and takes little else", () => {
   const of = (type: string, supply: number, load: number, names = ["VIN", "VOUT"]) => run(`power VB ${supply}\nR1 OUT GND ${load}\nC1 OUT GND 1u\npart MCU 3.3V\npart U1 ${type}\npin MCU.EN EN output\npin U1.EN EN input\npin U1.${names[0]} VB power\npin U1.${names[1]} OUT output\n@drive\ntime 4m\nMCU.EN on 0..2m`).r, at = (r: ReturnType<typeof of>, t: number) => valueAt(r, r.v.get("OUT")!, t), mic = ["IN", "OUT"];
-  for (const [type, names, want] of [["RT9080-33GJ5", undefined, 3.3], ["RT9080-18GJ5", undefined, 1.8], ["3V RT9080", undefined, 3], ["MIC5219-3.3YM5", mic, 3.3], ["2.5V MIC5219", mic, 2.5]] as const) assert.ok(Math.abs(at(of(type, 5, 100, names as string[]), 1e-3) - want) < 0.01, type);
+  for (const [type, names, want] of [["RT9080-33GJ5", undefined, 3.3], ["RT9080-18GJ5", undefined, 1.8], ["3V RT9080", undefined, 3], ["MIC5219-3.3YM5", mic, 3.3], ["2.5V MIC5219", mic, 2.5], ["AP2112K-3.3TRG1", undefined, 3.3]] as const) assert.ok(Math.abs(at(of(type, 5, 100, names as string[]), 1e-3) - want) < 0.01, type);
   // with too low an input it gives what is left: 0.31 V at 600 mA for the one, 0.35 V at 500 mA for the other
   assert.ok(Math.abs(3.3 - at(of("RT9080-33GJ5", 3.3, 5), 1e-3) - 0.31) < 0.02);
   assert.ok(Math.abs(3.3 - at(of("MIC5219-3.3YM5", 3.3, 5.9, mic), 1e-3) - 0.35) < 0.02);
+  assert.ok(Math.abs(3.3 - at(of("AP2112K-3.3", 3.3, 6.183), 1e-3) - 0.208) < 0.01); // 250 mV at 600 mA, and here 500 mA
   const r = of("RT9080-33GJ5", 5, 33e3), taken = (t: number) => -valueAt(r, r.i.get("U1.VIN")!, t);
   assert.ok(Math.abs(taken(1e-3) - 102e-6) < 1e-6 && Math.abs(taken(3.9e-3) - 100e-9) < 20e-9 && at(r, 3.9e-3) < 1e-3, `${taken(1e-3)} ${taken(3.9e-3)}`);
   const errors = (text: string) => parse(text).diagnostics.map((d) => d.message).join();
@@ -624,4 +626,138 @@ test("a TBD62783 lets its supply through to what is on, and takes over the curre
   const read = (t: number) => momentOf(twelve, l!, own, t).live.join("").replace(/<[^>]*>/g, " ");
   assert.equal(read(2e-3).match(/High/g), null); assert.equal(read(8e-3).match(/High/g)!.length, 3);
   assert.ok(valueAt(own, own.i.get("U1.VCC")!, 8e-3) < -0.55);
+});
+
+test("counters, selectors and flip-flops of the 4000 series and beside it go by their tables", () => {
+  const clocks = (n: number, high: string, low = "") => Array.from({ length: n }, () => [high, low]).flat(), last = (type: string, ...steps: string[]) => after(type, ...steps).at(-1)!;
+  assert.deepEqual([last("74HC4024", ...clocks(5, "CP")), last("74HC4024", ...clocks(128, "CP")), last("CD4024", "CP", "", "MR")], ["1010000", "0000000", "0000000"]);
+  assert.deepEqual([last("CD4020", ...clocks(9, "CLK")), last("74HC4020", ...clocks(8, "CLK"))], ["110000000000", "010000000000"]); // QB and QC have no pin
+  assert.deepEqual([last("CD4518", ...clocks(9, "CLOCKA ENABLEA", "ENABLEA")), last("CD4518", ...clocks(10, "CLOCKA ENABLEA", "ENABLEA")), last("CD4520", ...clocks(10, "CLOCKB ENABLEB", "ENABLEB"))], ["10010000", "00000000", "00000101"]);
+  assert.deepEqual([last("CD4520", "ENABLEA", ""), last("CD4520", "CLOCKA ENABLEA", "CLOCKA"), last("CD4520", "CLOCKA", ""), last("CD4520", "ENABLEA", "", "RESETA")], ["10000000", "10000000", "00000000", "00000000"]);
+  assert.deepEqual(after("CD4027", "J1 CLOCK1", "", "K1 CLOCK1", "", "J1 K1 CLOCK1", "", "J1 K1 CLOCK1", "SET1", "RESET1", "SET1 RESET1").map((x) => x.slice(0, 2)), ["10", "10", "01", "01", "10", "10", "01", "10", "01", "11"]);
+  assert.deepEqual(after("74HC173", "D0 D3 CP", "D1", "E1 D1 CP", "OE2", "MR"), ["1001", "1001", "1001", "----", "0000"]);
+  assert.deepEqual(after("74HC251", "A C D5", "A D5", "G D5"), ["10", "01", "--"]);
+  assert.deepEqual(after("74HC253", "A 1C1 2C2", "B 1C1 2C2", "1G A 1C1"), ["10", "01", "-0"]);
+});
+
+test("an MCP3002 is asked by three bits, and gives its number once more only if that is wanted", () => {
+  const answer = (asked: string, clocks = 16) => { const { r } = run(["power VCC 3.3", "part MCU 3.3V", "part U1 3.3V MCP3002", ...["CS", "CLK", "DIN"].flatMap((n) => [`pin MCU.${n} ${n} output`, `pin U1.${n} ${n} input`]), "pin U1.DOUT OUT output", "R1 VCC OUT 10k", "V1 A GND 1.32V", "V2 B GND 0.5V", "pin U1.CH0 A analog", "pin U1.CH1 B analog",
+    "@drive", "time 50u", "MCU.CS on 0..1u 48u..50u", `MCU.CLK on 2.5u..3u every 1u times ${clocks}`, ...[...`01${asked}`].flatMap((b, k) => (b === "1" ? [`MCU.DIN on ${k + 2}u..${k + 3}u`] : []))].join("\n")); return Array.from({ length: clocks }, (_, k) => (valueAt(r, r.v.get("OUT")!, (k + 2.5) * 1e-6 - 5e-9) > 1.65 ? "1" : "0")).join(""); };
+  const ten = (n: number) => n.toString(2).padStart(10, "0"), back = (n: number) => [...ten(n)].reverse().slice(1).join("");
+  assert.equal(answer("101"), `111110${ten(409)}`);
+  assert.equal(answer("111"), `111110${ten(155)}`);
+  assert.equal(answer("001"), `111110${ten(254)}`); // 0.82 V between them
+  assert.equal(answer("011"), `111110${ten(0)}`);
+  assert.equal(answer("100", 27), `111110${ten(409)}${back(409)}00`);
+  assert.equal(answer("101", 27), `111110${ten(409)}${"0".repeat(11)}`);
+});
+
+test("an HX711 measures by itself, and is read and told what to measure by clocks alone", () => {
+  // clocks of 1 µs, and what is there after each of them went up
+  const read = (volts: string, starts: [number, number][], rate = "VCC", time = 0.12) => {
+    const { r } = run(["power VCC 5", "part MCU 5V", "part U1 5V HX711", "pin MCU.SCK SCK output", "pin U1.PD_SCK SCK input", "pin U1.DOUT DAT output", `pin U1.RATE ${rate} input`, "pin U1.AVDD VCC power", "R1 VCC DAT 1M", `V1 A GND ${volts}V`, "V2 B GND 2.5V", "pin U1.INA+ A analog", "pin U1.INA- B analog", "pin U1.INB+ A analog", "pin U1.INB- B analog",
+      "@drive", `time ${time}`, ...starts.map(([at, n]) => `MCU.SCK on ${at}..${Number((at + 1e-6).toPrecision(9))} every 2u times ${n}`)].join("\n"));
+    const high = (t: number) => valueAt(r, r.v.get("DAT")!, t) > 2.5, of = ([at]: [number, number]) => { const v = Array.from({ length: 24 }, (_, k) => Number(high(at + k * 2e-6 + 0.9e-6))).reduce((s, b) => 2 * s + b, 0); return v << 8 >> 8; };
+    return { high, got: starts.map(of) };
+  };
+  const full = (v: number, times: number) => Math.round((v / 5) * times * 2 ** 24);
+  const one = read("2.505", [[51e-3, 25]]); // 5 mV of the 20 mV it can
+  assert.deepEqual([one.high(49.9e-3), one.high(50.1e-3), one.high(51.1e-3), one.high(63e-3)], [true, false, true, false]);
+  assert.ok(Math.abs(one.got[0]! - full(5e-3, 128)) < 10, `${one.got}`);
+  assert.ok(Math.abs(read("2.495", [[51e-3, 25]]).got[0]! + full(5e-3, 128)) < 10);
+  assert.deepEqual([read("2.6", [[51e-3, 25]]).got, read("2.4", [[51e-3, 25]]).got], [[0x7fffff], [-0x800000]]); // beyond what it can
+  // 27 clocks ask for A 64 times and 26 for B 32 times: there is nothing for four turns
+  for (const [n, times] of [[27, 64], [26, 32]] as const) { const two = read("2.505", [[51e-3, n], [113e-3, 25]]); assert.ok(two.high(99.9e-3) && !two.high(100.1e-3)); assert.ok(Math.abs(two.got[1]! - full(5e-3, times)) < 10, `${n}: ${two.got}`); }
+  // ten times a second with RATE Low, and off with its clock left High
+  const slow = read("2.505", [[0.41, 25]], "GND", 0.45); assert.deepEqual([slow.high(0.39), slow.high(0.401)], [true, false]);
+  const { r } = run("power VCC 5\npart MCU 5V\npart U1 5V HX711\npin MCU.SCK SCK output\npin U1.PD_SCK SCK input\npin U1.DOUT DAT output\npin U1.RATE VCC input\npin U1.INA+ VCC analog\nR1 VCC DAT 1M\n@drive\ntime 0.13\nMCU.SCK on 60m..70m"), dat = (t: number) => valueAt(r, r.v.get("DAT")!, t) > 2.5;
+  assert.deepEqual([dat(59e-3), dat(65e-3), dat(119e-3), dat(121e-3)], [false, true, true, false]);
+});
+
+test("a DRV8833 turns a motor either way, and holds its current back by a resistor", () => {
+  const text = (one: string, two: string, more = "", sense = "0.4") => `power VM 6\npower VCC 3.3\nL1 A B 1m 3\nR1 S GND ${sense}\npart MCU 3.3V\npart U1 DRV8833\npin MCU.D1 D1 output\npin MCU.D2 D2 output\npin U1.AIN1 D1 input\npin U1.AIN2 D2 input\npin U1.nSLEEP VCC input\npin U1.AOUT1 A output\npin U1.AOUT2 B output\npin U1.AISEN S analog\npin U1.VM VM power${more}\n@drive\ntime 1m\n${one ? `MCU.D1 on ${one}\n` : ""}${two ? `MCU.D2 on ${two}` : ""}`;
+  const amps = (r: Run, t: number) => valueAt(r, r.i.get("L1")!, t), held = run(text("0..1m", "")).r;
+  // up to 0.2 V ÷ 0.4 Ω, and then on once in 20 µs
+  const late = held.t.flatMap((t, k) => (t > 0.5e-3 ? [held.i.get("L1")![k]!] : [])), least = Math.min(...late), most = Math.max(...late);
+  assert.ok(most > 0.495 && most < 0.525 && least > 0.42 && least < 0.495, `${least} ${most}`);
+  const s = held.v.get("S")!, ends = held.t.filter((t, k) => k > 0 && t > 0.4e-3 && s[k - 1]! < 0.05 && s[k]! >= 0.05); for (const t of ends) assert.ok(Math.abs(t / 20e-6 - Math.round(t / 20e-6)) < 0.02, `${t}`);
+  assert.ok(ends.length > 20);
+  assert.ok(amps(run(text("", "0..1m")).r, 0.9e-3) < -0.4);
+  const free = run(text("0..1m", "", "", "0.01")).r; assert.ok(Math.abs(amps(free, 1e-3) - (6 / 3.37) * (1 - Math.exp(-3.37))) < 0.01, `${amps(free, 1e-3)}`); // nothing held back: 3 Ω, twice 0.18 Ω and R1
+  // both High is a brake; both Low lets go, against the supply through the diodes
+  const brake = run(text("0..1m", "0.3m..1m")).r, coast = run(text("0..0.3m", "")).r; assert.ok(amps(brake, 0.4e-3) > 0.3 && Math.abs(amps(coast, 0.4e-3)) < 1e-3);
+  assert.ok(Math.abs(amps(run(text("0..1m", "").replace("nSLEEP VCC", "nSLEEP GND")).r, 1e-3)) < 1e-6);
+  assert.match(parse(text("0..1m", "").replace("pin U1.AISEN S analog\n", "")).diagnostics[0]!.message, /needs its AISEN too/);
+});
+
+test("an L293D leaves the voltage of its transistors, and has diodes for a coil", () => {
+  const at = (type: string, ohms: string) => run(`power VS 12\npower VCC 5\nR1 A B ${ohms}\npart U1 5V ${type}\npin U1.1A VCC input\npin U1.2A GND input\npin U1.1,2EN VCC input\npin U1.1Y A output\npin U1.2Y B output\npin U1.VCC2 VS power`).r, end = (r: Run, net: string) => r.v.get(net)!.at(-1)!;
+  const r = at("L293DNE", "15.667"); assert.ok(Math.abs(end(r, "A") - 10.6) < 0.02 && Math.abs(end(r, "B") - 1.2) < 0.02, `${end(r, "A")} ${end(r, "B")}`); // 0.6 A
+  assert.ok(Math.abs(r.i.get("U1.1Y")!.at(-1)! + r.i.get("R1")!.at(-1)!) < 1e-3 || Math.abs(r.i.get("U1.1Y")!.at(-1)! - r.i.get("R1")!.at(-1)!) < 1e-3, `${r.i.get("U1.1Y")!.at(-1)} ${r.i.get("R1")!.at(-1)}`);
+  const one = at("L293", "9.4"); assert.ok(Math.abs(end(one, "A") - 10.6) < 0.02 && Math.abs(end(one, "B") - 1.2) < 0.02);
+  const coil = run("power VS 12\npower VCC 5\nL1 A GND 10m 17\npart MCU 5V\npart U1 5V L293D\npin MCU.D EN output\npin U1.1A VCC input\npin U1.1,2EN EN input\npin U1.1Y A output\npin U1.VCC2 VS power\n@drive\ntime 4m\nMCU.D on 0..2m").r;
+  const low = coil.v.get("A")!.reduce((a, b) => Math.min(a, b)); assert.ok(low < -1.2 && low > -1.35, `${low}`);
+});
+
+test("an SN65HVD230 drives the lines of a CAN bus from 3.3 V, and listens with RS High", () => {
+  const { r } = run("power VCC 3.3\nR1 CANH CANL 60\npart MCU 3.3V\npart U1 3.3V SN65HVD230DR\npart U2 3.3V SN65HVD230\npin MCU.TX TXD output\npin U1.D TXD input\npin U1.RS GND input\npin U1.R RX1 output\npin U1.CANH CANH output\npin U1.CANL CANL output\npin U2.D GND input\npin U2.RS VCC input\npin U2.R RX2 output\npin U2.CANH CANH output\npin U2.CANL CANL output\n@drive\ntime 20u\nMCU.TX on 0..5u 10u..20u"), v = (n: string, t: number) => valueAt(r, r.v.get(n)!, t);
+  assert.ok(Math.abs(v("CANH", 8e-6) - v("CANL", 8e-6) - 1.98) < 0.03 && Math.abs(v("CANH", 3e-6) - 2.31) < 0.02 && Math.abs(v("CANL", 3e-6) - 2.31) < 0.02);
+  for (const [t, want] of [[3e-6, true], [8e-6, false], [15e-6, true]] as const) for (const n of ["RX1", "RX2"]) assert.equal(v(n, t) > 1.65, want, `${n} ${t}`);
+});
+
+test("a driver for the gates of MOSFETs has the voltage of its supply behind an input of 3.3 V", () => {
+  for (const [type, want] of [["TC4427ACPA", [12, 0]], ["TC4426", [0, 12]], ["TC4428", [0, 0]]] as const) {
+    const { r } = run(`power VG 12\npower VCC 3.3\nR1 A GND 1k\nR2 B GND 1k\npart U1 12V ${type}\npin U1.INA VCC input\npin U1.INB GND input\npin U1.OUTA A output\npin U1.OUTB B output\npin U1.VDD VG power`);
+    for (const [k, n] of ["A", "B"].entries()) assert.ok(Math.abs(r.v.get(n)!.at(-1)! - want[k]!) < 0.1, `${type} ${n} ${r.v.get(n)!.at(-1)}`);
+  }
+});
+
+test("a TPS2553 goes on with what it lets through into a short, and an SN754410 leaves what its datasheet says", () => {
+  const text = (type: string, set: string, load: string, en = "V33") => `power V5 5\npower V33 3.3\npart U1 ${type}\npin U1.${type.startsWith("TPS2552") ? "EN#" : "EN"} ${en} input\npin U1.IN V5 power\npin U1.OUT VBUS output\npin U1.FAULT# OVC open-drain\npin U1.ILIM SET analog\nR1 SET GND ${set}\nR2 V33 OVC 10k\nR3 VBUS GND ${load}`, end = (r: Run, net: string) => r.v.get(net)!.at(-1)!;
+  const amps = (set: string) => end(run(text("TPS2553DBVR", set, "0.1")).r, "VBUS") / 0.1;
+  for (const [set, want] of [["20k", 1.295], ["49.9k", 0.52], ["15k", 1.727], ["210k", 0.123]] as const) assert.ok(Math.abs(amps(set) - want) < 0.01, `${set} ${amps(set)}`);
+  assert.ok(Math.abs(end(run(text("TPS2553", "20k", "10")).r, "VBUS") - 50 / 10.085) < 2e-3);
+  assert.ok(Math.abs(end(run(text("TPS2553", "20k", "10", "GND")).r, "VBUS")) < 1e-3 && end(run(text("TPS2552", "20k", "10", "GND")).r, "VBUS") > 4.9);
+  const at = (ohms: string) => run(`power VS 12\npower VCC 5\nR1 A B ${ohms}\npart U1 5V SN754410NE\npin U1.1A VCC input\npin U1.2A GND input\npin U1.1,2EN VCC input\npin U1.1Y A output\npin U1.2Y B output\npin U1.VCC2 VS power`).r;
+  for (const [ohms, high, low] of [["19.8", 1.1, 1], ["9.4", 1.4, 1.2]] as const) { const r = at(ohms); assert.ok(Math.abs(12 - end(r, "A") - high) < 0.02 && Math.abs(end(r, "B") - low) < 0.02, `${end(r, "A")} ${end(r, "B")}`); }
+});
+
+test("a MAX31855 adds its own temperature to that of a thermocouple, and is read with nothing sent to it", () => {
+  const got = (volts: string, own: string) => { const doc = parse(`power VDD 3.3\nV1 TP TM ${volts}\npart MCU 3.3V\npart U1 3.3V MAX31855KASA ${own}\npin MCU.SCK SCK output\npin MCU.CS CS output\npin MCU.MISO MISO input\npin U1.SCK SCK input\npin U1.CS CS input\npin U1.SO MISO output\npin U1.T+ TP analog\npin U1.T- TM analog\n@drive\nMCU.SCK - MCU.CS spi 2u 1MHz 0 0 0 0`); assert.deepEqual(doc.diagnostics, []); return bytesOf(doc, simulate(doc)).get("MISO")!.reduce((s, b) => s * 256 + parseInt(b.told[0]!), 0); };
+  const word = (hot: number, own: number) => ((hot * 4) & 0x3fff) * 2 ** 18 + ((own * 16) & 0xfff) * 16;
+  for (const [volts, own, hot] of [["4.13mV", "25C", 125], ["0V", "25C", 25], ["0V", "-10.5C", -10.5], ["65mV", "25.0625C", 1599.75]] as const) assert.equal(got(volts, own), word(hot, parseFloat(own)), `${volts} ${own}`);
+  assert.match(parse("part MCU 3.3V\npin MCU.A A output\npin MCU.B B output\nR1 A B 1k\n@drive\nMCU.A - spi 0 1MHz 1\n- MCU.B spi 0 1MHz 1").diagnostics.map((d) => d.message).join(), /a line like this is SCK MOSI/);
+});
+
+test("an INA180 amplifies as its letters say, and an ACS712 tells the current that goes through it, either way", () => {
+  const end = (r: Run, net: string) => r.v.get(net)!.at(-1)!;
+  for (const [type, gain] of [["INA180A1", 20], ["INA180A2IDBVR", 50], ["INA180A3", 100], ["INA180A4", 200]] as const) assert.ok(Math.abs(end(run(`power VB 12\nR1 VB LOW 10m\nR2 LOW GND 11.99\nAMP1 OUT VB LOW ${type} 5V\nR3 OUT GND 100k`).r, "OUT") - gain * 0.01) < 2e-3, type);
+  assert.match(parse("AMP1 OUT A B INA999 5V").diagnostics.map((d) => d.message).join(), /INA180A2/);
+  const at = (type: string, amps: string) => run(`power V5 5\nI1 ${amps}\nR1 IN GND 1\nR2 LOW GND 1\npart U1 5V ${type}\npin U1.IP+ IN input\npin U1.IP- LOW output\npin U1.VCC V5 power\npin U1.VIOUT OUT output`).r;
+  for (const [type, per] of [["ACS712ELCTR-05B-T", 0.185], ["ACS712-20A", 0.1], ["ACS712ELCTR-30A-T", 0.066], ["ACS712", 0.185]] as const) for (const [amps, much] of [["GND IN 4A", 2], ["GND LOW 4A", -2]] as const) { const r = at(type, amps), through = (end(r, "IN") - end(r, "LOW")) / 1.2e-3; assert.ok(Math.abs(through - much) < 0.01 && Math.abs(end(r, "OUT") - 2.5 - per * through) < 1e-3, `${type} ${amps} ${end(r, "OUT")} ${through}`); }
+  // both ends are joined by a line inside
+  const doc = parse(readFileSync("examples/current-hall.glyph", "utf8")); assert.deepEqual(doc.pins.filter((p) => p.through).map((p) => p.name), ["IP+", "IP-"]);
+});
+
+test("a CD74HC4067 joins one of sixteen, a ULN2803 is a ULN2003 with eight, and an MCP3201 answers without being asked", () => {
+  const { r } = run(["power VCC 5", "part MCU 5V", "part U1 5V CD74HC4067", "pin MCU.A S0 output", "pin U1.S0 S0 input", "pin U1.S1 GND input", "pin U1.S2 GND input", "pin U1.S3 VCC input", "pin MCU.E OFF output", "pin U1.E OFF input", "pin U1.I8 A input", "pin U1.I9 B input", "pin U1.COM O output", "R1 O GND 10k", "V1 A GND 1V", "V2 B GND 2V", "@drive", "time 3m", "MCU.A on 1m..3m", "MCU.E on 2m..3m"].join("\n")), at = (t: number) => valueAt(r, r.v.get("O")!, t);
+  assert.ok(Math.abs(at(0.5e-3) - 1 / 1.007) < 1e-3 && Math.abs(at(1.5e-3) - 2 / 1.007) < 1e-3 && Math.abs(at(2.5e-3)) < 1e-3);
+  const eight = run("power VCC 5\npart U1 ULN2803APG\npin U1.8B VCC input\npin U1.8C C open-drain\nR1 VCC C 50").r, seven = run("power VCC 5\npart U1 ULN2003\npin U1.7B VCC input\npin U1.7C C open-drain\nR1 VCC C 50").r;
+  assert.equal(valueAt(eight, eight.v.get("C")!, 0), valueAt(seven, seven.v.get("C")!, 0));
+  assert.ok(logicOf("TD62083APG") === logicOf("ULN2803") && logicOf("TD62003AP") === logicOf("ULN2003") && !logicOf("ULN2003")!.inputs.includes("8B"));
+  const { doc, r: one } = run(["power REF 3", "power VDD 3.3", "part MCU 3.3V", "part U1 3.3V MCP3201", "pin U1.VREF REF power", "pin MCU.SCK CK output", "pin MCU.CS CS output", "pin MCU.MISO DI input", "pin U1.CLK CK input", "pin U1.CS CS input", "pin U1.DOUT DI output", "pin U1.IN+ A analog", "pin U1.IN- B analog", "V1 A GND 1.25V", "V2 B GND 0.25V", "R1 VDD DI 10k", "@drive", "time 40u", "MCU.SCK - MCU.CS spi 1u 1MHz 0 0 0 0"].join("\n"));
+  // two that say nothing, a 0, the twelve, and the same from the lowest on
+  const bits = (1365).toString(2).padStart(12, "0"), all = `110${bits}${[...bits].reverse().slice(1).join("")}000000`;
+  assert.equal(bytesOf(doc, one).get("DI")!.map((b) => Number(b.told[0]).toString(2).padStart(8, "0")).join(""), all);
+});
+
+test("ECHO of an HC-SR04 is High for as long as a sound takes, and an SG90 turns no faster than it can", () => {
+  const go = (cm: string, long: string, far?: number) => { const doc = parse(`part MCU 3.3V\npart U1 5V HC-SR04 ${cm}\npin MCU.T T output\npin U1.TRIG T input\npin U1.ECHO E output\nR1 E GND 10k\n@drive\ntime 30m\nMCU.T on 100u..${long}`); assert.deepEqual(doc.diagnostics, []); return simulate(doc, new Map(far ? [["U1", far]] : [])).drives.get("U1.ECHO")!.filter(([t]) => t > 0).map(([t]) => Math.round(t * 1e6)); };
+  assert.deepEqual(go("100cm", "110u"), [310, 6110]);
+  assert.deepEqual(go("", "120u"), [320, 1480]); // 20 cm
+  assert.deepEqual(go("100cm", "110u", 50), [310, 3210]); // as a slider has it
+  assert.deepEqual(go("100cm", "105u"), []);
+  assert.match(parse("part U1 5V HC-SR04 5000cm").diagnostics[0]!.message, /5000cm is not what a HC-SR04 can measure/);
+  const doc = parse("part MCU 3.3V\npart S1 5V SG90\npin MCU.P P output\npin S1.PWM P input\n@drive\ntime 100m\nMCU.P on 1m..3m 21m..22m 41m..41.1m 61m..62.25m"), r = simulate(doc);
+  assert.deepEqual(r.codes.get("S1.PWM")!.map(([t, a]) => [Math.round(t * 1e5) / 100, a]), [[0, 0], [3, 90], [22, -90], [62.25, -45]]); // one that is too short says nothing
 });

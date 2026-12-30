@@ -1,0 +1,46 @@
+title 可変抵抗のつまみを、MCU から回す
+power VDD 3.3
+R1   OUT GND  100k  "つなぐ相手"
+part MCU  3.3V
+part U1   3.3V MCP4131-103
+pin MCU.SCK   CK   output
+pin MCU.MOSI  DO   output
+pin MCU.CS    CS   output
+pin U1.CS     CS   input
+pin U1.SCK    CK   input
+pin U1.SDI    DO   input
+pin U1.P0A    VDD  input
+pin U1.P0W    OUT  output
+pin U1.P0B    GND  input
+
+@drive
+  time 120u
+  MCU.SCK MCU.MOSI MCU.CS spi 10u 1MHz 0x00 0x60
+  MCU.SCK MCU.MOSI MCU.CS spi 40u 1MHz 0x00 0x20
+  MCU.SCK MCU.MOSI MCU.CS spi 70u 1MHz 0x04
+  MCU.SCK MCU.MOSI MCU.CS spi 90u 1MHz 0x04
+
+@show
+  slider R1 1k..1M
+  wave DO OUT
+  zoom 8u..30u "場所を決める"
+  zoom 66u..104u "1 段ずつ上げる"
+  at 60u
+  measure high OUT
+  note "MCP4131 は、つまみの代わりに SPI で動かす可変抵抗です。両端の P0A と P0B の間は 10 kΩ で、P0W は、それを 128 に分けた点のどこかにつながります。"
+  note "場所は 2 バイトで送ります。0x00 が「場所を書く」、続く数が 0（P0B の端）から 128（P0A の端）です。0x60 = 96 なら、電源の 96/128 で約 2.4 V になります。電源を入れた時は真ん中の 64 です。"
+  note "0x04 の 1 バイトだけなら 1 段上げ、0x08 なら 1 段下げます。音量のように、今の場所を覚えずに少しずつ動かす時に便利です。"
+  note "普通の可変抵抗と同じで、つなぐ相手の抵抗が小さいと電圧が下がります。R1 を 1 kΩ まで下げると分かります。P0A と P0B と P0W には、GND から IC の電源までの電圧しかかけられません。"
+
+@style
+  lang ja
+
+@text en
+  title Turning a potentiometer from an MCU
+  R1 "what it is for"
+  zoom "choosing a place"
+  zoom "one step up at a time"
+  note "A MCP4131 is a potentiometer that is moved over SPI in place of a knob. There is 10 kΩ between its ends, P0A and P0B, and P0W is joined to one of the points that divide it in 128."
+  note "The place is sent as two bytes. 0x00 is for writing it, and the number behind it goes from 0, the end at P0B, to 128, the one at P0A. 0x60 = 96 gives 96/128 of the supply, some 2.4 V. After power-up it is at 64, in the middle."
+  note "The single byte 0x04 moves it one step up, and 0x08 one step down. That is handy for a volume, which moves bit by bit without anyone keeping track of where it is."
+  note "As with any potentiometer, the voltage drops if what it is for has a small resistance: take R1 down to 1 kΩ to see it. P0A, P0B and P0W can only be between GND and the supply of the IC."

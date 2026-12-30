@@ -1,0 +1,33 @@
+title サーボの向きを、パルスの幅で決める
+part MCU     3.3V
+part SERVO1  5V SG90
+pin MCU.PWM    SIG  output
+pin SERVO1.PWM SIG  input
+
+@drive
+  time 460m
+  MCU.PWM on 10m..11.5m every 20m times 6
+  MCU.PWM on 130m..132m every 20m times 8
+  MCU.PWM on 290m..291m every 20m times 9
+
+@show
+  wave SIG
+  zoom 85m..135m "1.5 ms から 2 ms に変える"
+  zoom 265m..315m "2 ms から 1 ms に変える"
+  at 200m
+  note "SG90 のようなサーボは、20 ms ごとに来るパルスの幅で、向く角度が決まります。1.5 ms で真ん中、2 ms で 90°、1 ms で −90° です。時刻を動かすと、SERVO1 の中に今の角度が出ます。"
+  note "角度はすぐには変わりません。SG90 は 60° 回るのに 0.1 秒かかるので、端から端までは 0.3 秒ほどです。パルスを送り続けている間、その向きを保とうとします。"
+  note "データシートの 1 ms と 2 ms は目安で、実物では 0.5〜2.4 ms ほどまで動くものが多くあります。端に当たったまま力をかけ続けると傷むので、少しずつ広げて確かめます。"
+  note "信号は 3.3 V で通じますが、モーターの電源は 5 V で、動き出す時に大きな電流を取ります。MCU の 3.3 V からは取らず、別の 5 V につなぎ、GND を MCU と共通にします。"
+
+@style
+  lang ja
+
+@text en
+  title Turning a servo by how long its pulses are
+  zoom "from 1.5 ms to 2 ms"
+  zoom "from 2 ms to 1 ms"
+  note "A servo such as an SG90 turns to where the length of a pulse says, one of which comes every 20 ms. 1.5 ms is the middle, 2 ms is 90° and 1 ms is −90°. Move the time to see its angle inside SERVO1."
+  note "It does not get there at once. An SG90 takes 0.1 s for 60°, so from one end to the other it takes some 0.3 s. For as long as pulses come, it tries to stay where it is."
+  note "The 1 ms and 2 ms of its datasheet are only a guide: many go on from 0.5 to 2.4 ms. Pushing against its end for long does it harm, so widen the range little by little."
+  note "3.3 V is enough for the signal, but its motor runs on 5 V and takes a large current as it starts. Do not take that from the 3.3 V of the MCU: use another 5 V, and join its GND to that of the MCU."

@@ -4,7 +4,7 @@ import { textWidth, type Layout } from "./layout.ts";
 import { SHY, askedFor, feedOf, isSink, logicOf, meterOf, RESETS, saidOf, switched, switcherOf, timerOf, type Timer } from "./logic.ts";
 import { holds, measure, oversOf, type Over, reads, readingOf, valueAt, valueBefore, numberOf } from "./measure.ts";
 import { GND, isBox, isSwung, isTransistor, resistorOf, slidOf, type Doc, type Element, type Measure } from "./parse.ts";
-import { esc, text, type Moment } from "./render.ts";
+import { esc, text, throughOf, type Moment } from "./render.ts";
 import { breaksAt, endOf, isOn, isSteady, MODEL, opensAt, pinId, vddOf, type Run } from "./sim.ts";
 import { bytesOf, tellsBytes } from "./decode.ts";
 import { aboutPart, isEven, LIT, LUX, power, scaleOf, IDEALS, regulatorOf, SENSORS, showOf, showTurn, showValue } from "./value.ts";
@@ -235,6 +235,8 @@ export function momentOf(doc: Doc, l: Layout, run: Run, t: number, values: Reado
   /** What a 555 makes of the voltage at this pin of it. */
   const ofTimer = (p: Doc["pins"][number]): string | null => {
     const type = doc.parts.get(p.part)?.type, how = switcherOf(type), pair = logicOf(type)?.pair;
+    const turns = logicOf(type)?.servo;
+    if (turns?.pin === p.name) return `${Math.round(turnedTo(run.codes.get(pinId(p)) ?? [], t, turns.speed))}°`;
     if (logicOf(type)?.lamp && p.name === "DIN") return `#${colourOf(p.part).toString(16).toUpperCase().padStart(6, "0")}`;
     if (pair && (p.name === pair.plus || p.name === pair.minus)) { // what counts is the voltage between the two
       const at = (n: string) => valueAtNet(real(doc.pins.find((q) => q.part === p.part && q.name === n)!.net));
@@ -247,7 +249,7 @@ export function momentOf(doc: Doc, l: Layout, run: Run, t: number, values: Reado
     const v = valueAtNet(real(p.net)), cont = doc.pins.find((q) => q.part === p.part && q.name === "CONT"), said = saidOf(type, p.name, !!cont), top = cont ? valueAtNet(real(cont.net)) : (2 / 3) * (p.volts ?? vddOf(doc));
     return said ? said[v > (p.name === "TRIG" ? top / 2 : top) ? 1 : 0] : v > RESETS ? "High" : "Low";
   };
-  for (const [b, at] of l.boxes.flatMap((box) => box.pins.map((p) => [{ ...box, ...p }, p.y] as const))) {
+  for (const [b, at] of l.boxes.flatMap((box) => box.pins.map((p) => [{ ...box, ...p, box }, p.y] as const))) {
     const x = (k: number) => b.edge + b.dir * k, id = pinId(b.pin);
     if (broken.has(id)) marks.push(b.pin.kind === "power" ? burst(b.edge, at) : b.pin.kind === "open-drain" ? burst(x(62), at + 42) : burst(x(71 + b.inset), at));
     if (b.pin.kind === "power" && run.i.has(id)) { const i = amps(id); into(b.pin.net, b.via?.x ?? b.edge, i, id, b.via?.y ?? at);
@@ -259,12 +261,15 @@ export function momentOf(doc: Doc, l: Layout, run: Run, t: number, values: Reado
     if (b.pin.sets) { live.push(text({ ...b.states[0]!, text: showValue(Number(amps(`${id}/set`).toPrecision(3)), "A") })); continue; }
     if (b.pin.kind === "power" || isSwung(doc, real(b.pin.net))) continue;
     if (b.pin.kind === "analog") { live.push(text({ ...b.states[0]!, text: b.pin.reads ? readingOf(run, b.pin.reads, valueAtNet(real(b.pin.net)), t) : String(numberOf(run, { ...b.pin, net: real(b.pin.net) }, t)) })); continue; }
-    if (b.pin.kind === "input") { if (run.i.has(id)) { const i = amps(id); into(b.pin.net, b.via?.x ?? b.edge, i, id, b.via?.y ?? at); if (flows(i, id)) paths.push(flow(`M${x(0)} ${at}H${x(58 + b.inset)}`), head(x(30), at, -b.dir * Math.sign(i), 0)); } live.push(text({ ...b.states[0]!, text: b.pin.gated ? L((isOn(run.drives.get(id), t) && !held(b.pin) ? ons : offs).add(id) === ons ? "on" : "off") : ofTimer(b.pin) ?? (reads(run, real(b.pin.net), tripsOf(doc, b.pin)).findLast((e) => e[0] <= t)![1] ? "High" : "Low") })); continue; }
+    const tap = b.pin.tap === "w" ? logicOf(doc.parts.get(b.pin.part)?.type)!.tap! : undefined;
+    if (tap) live.push(text({ ...b.states[0]!, text: `${run.codes.get(id)!.findLast((c) => c[0] <= t)?.[1] ?? 0} / ${tap.steps}` }));
+    const still = b.pin.through || logicOf(doc.parts.get(b.pin.part)?.type)?.amp?.out === b.pin.name; // nothing to say but its voltage and its current
+    if (b.pin.kind === "input") { if (run.i.has(id)) { const i = amps(id); into(b.pin.net, b.via?.x ?? b.edge, i, id, b.via?.y ?? at); const mate = b.pin.through ? throughOf(b.box, b.pin) : null; if (flows(i, id)) paths.push(flow(`M${x(0)} ${at}H${x(mate?.x ?? 58 + b.inset)}${mate ? `V${mate.y}${mate.x > 58 + b.inset ? `H${x(58 + b.inset)}` : ""}` : ""}`), head(x(30), at, -b.dir * Math.sign(i), 0)); } if (!still) live.push(text({ ...b.states[0]!, text: b.pin.gated ? L((isOn(run.drives.get(id), t) && !held(b.pin) ? ons : offs).add(id) === ons ? "on" : "off") : ofTimer(b.pin) ?? (reads(run, real(b.pin.net), tripsOf(doc, b.pin)).findLast((e) => e[0] <= t)![1] ? "High" : "Low") })); continue; }
     const i = amps(id), on = isOn(run.drives.get(id), t) && !held(b.pin), free = isOn(run.frees.get(id), t);
     if (free) loose.add(id);
     into(b.pin.net, b.via?.x ?? b.edge, i, id, b.via?.y ?? at);
     (on ? ons : offs).add(id);
-    live.push(text({ ...b.states[0]!, text: b.pin.gated ? L(on ? "on" : "off") : b.pin.kind === "output" && ofMux(b.pin) ? ofTimer(b.pin)! : ofCharger(b.pin) ?? (free ? L("loose") : on ? "High" : "Low") }), ...(b.states[1] ? [text({ ...b.states[1], text: on ? L("on") : L("off") })] : []));
+    if (!still) live.push(text({ ...b.states[0]!, text: b.pin.gated ? L(on ? "on" : "off") : b.pin.kind === "output" && ofMux(b.pin) ? ofTimer(b.pin)! : ofCharger(b.pin) ?? (free ? L("loose") : on ? "High" : "Low") }), ...(b.states[1] ? [text({ ...b.states[1], text: on ? L("on") : L("off") })] : []));
     if (!flows(i, id)) continue;
     if (b.via) paths.push(flow(`M${b.edge} ${at}H${b.via.x}V${b.via.y}`));
     if (b.pin.kind === "output") paths.push(flow(`M${x(0)} ${at}H${x(58 + b.inset)}`), head(x(30), at, -b.dir * Math.sign(i), 0));
@@ -312,10 +317,12 @@ export function momentOf(doc: Doc, l: Layout, run: Run, t: number, values: Reado
   return { flows: [...marks, ...lines, ...heads], live, on: ons, off: offs, gone, loose, values: shown };
 }
 
+/** Where a servo is, that was told to turn to one place after the other, so fast. */
+const turnedTo = (told: [number, number][], t: number, speed: number): number => told.reduce((at, [from, to], k) => { const most = speed * (Math.min(t, told[k + 1]?.[0] ?? Infinity) - from); return most <= 0 ? at : at + Math.max(-most, Math.min(most, to - at)); }, 0);
 /** Under the first an input of an IC is Low and over the second it is High, where those are its own. */
 function tripsOf(doc: Doc, p: Doc["pins"][number]): [number, number] | undefined {
   const logic = logicOf(doc.parts.get(p.part)?.type), volts = p.volts ?? vddOf(doc);
-  return !logic?.inputs.includes(p.name) ? undefined : logic.levels ?? (logic.reach && [logic.reach[0] * volts, logic.reach[1] * volts]);
+  return !logic?.inputs.includes(p.name) ? undefined : logic.trips?.[p.name] ?? logic.levels ?? (logic.reach && [logic.reach[0] * volts, logic.reach[1] * volts]);
 }
 
 const X0 = 54; // where the time begins; the names of the levels stand before it
@@ -518,7 +525,8 @@ export function assumedOf(doc: Doc): string {
     const charge = logicOf(type)?.charge;
     if (charge) return [L("charge", name, String(charge.per), charge.set, showValue(charge.volts, "V"), `${charge.slow[0] * 100} %`, showValue(Number((charge.volts * charge.slow[1]).toPrecision(3)), "V"), `${charge.full * 100} %`, showValue(Number((charge.volts * charge.again).toPrecision(3)), "V"))];
     const watch = logicOf(type)?.watch, grid = logicOf(type)?.grid;
-    if (grid) return [L("grid", name, showValue(Number(grid.each.toPrecision(3)), "s"), grid.set, logicOf(type)!.follows!, ...[12e3, 28e3].flatMap((ohms) => [showValue(ohms, "Ω"), showValue(Number(grid.amps(ohms).toPrecision(2)), "A")]), showValue(grid.low, "Ω"))];
+    if (grid && !grid.set) return [L("lights", name, showValue(Number(grid.each.toPrecision(3)), "s"), String(grid.turn), String(grid.sinks.length), showValue(grid.amps(0), "A"), showValue(grid.low, "Ω"))];
+    if (grid) return [L("grid", name, showValue(Number(grid.each.toPrecision(3)), "s"), grid.set!, logicOf(type)!.follows!, ...[12e3, 28e3].flatMap((ohms) => [showValue(ohms, "Ω"), showValue(Number(grid.amps(ohms).toPrecision(2)), "A")]), showValue(grid.low, "Ω"))];
     if (watch) return [L("watch", name, ...[watch.over, watch.under].flatMap(([from, back, after]) => [showValue(from, "V"), showValue(back, "V"), showValue(after, "s")]), ...[watch.much, watch.short].flatMap(([volts, after]) => [showValue(volts, "V"), showValue(after, "s")]))];
     if (guard) return [L("guard", name, showValue(guard.ohms, "Ω"), guard.set, `${guard.volts / 1e3}k`, `${guard.short * 100} %`, guard.flag, showValue(guard.after, "s"))];
     if (how) { // what is left over its switch at 1 A
@@ -540,6 +548,13 @@ export function assumedOf(doc: Doc): string {
     const resets = logicOf(type)?.resets;
     if (resets) return [L("resets", name, showValue(resets.volts, "V"), resets.high ? "High" : "Low", showValue(resets.after, "s"))];
     const keeps = logicOf(type)?.keeps;
+    const { tap, swings, flash, far, servo, called } = logicOf(type) ?? {};
+    if (far) return [L("sonar", name, showValue(far.waits, "s"), showValue(far.cm, "s"), String(far.least), String(far.most))];
+    if (servo) return [L("servo", name, String(servo.speed / 10))];
+    if (called) return [L("called", name, showValue(called.low, "s"), showValue(called.every, "s"))];
+    if (tap) return [L("tapped", name, showValue(tap.ohms, "Ω"), String(tap.steps), showValue(tap.wiper, "Ω"))];
+    if (swings) return [L("swings", name, showValue(swings.volts, "V"), showValue(swings.ohms, "Ω"), showValue(swings.loads.ohms, "Ω"))];
+    if (flash) return [L("flash", name, String(flash.bytes), showValue(flash.writes, "s"), showValue(flash.wipes, "s"))];
     if (keeps) return [L("keeps", name, String(keeps.bytes), showValue(keeps.busy, "s"))];
     if (logicOf(type)?.clocked) return [L("clocked", name)];
     if (asks) return [L("asks", name, showValue(asks.first, "V"), showValue(asks.wait, "s"), showValue(asks.ohms, "Ω"))];
@@ -547,22 +562,28 @@ export function assumedOf(doc: Doc): string {
       const { lifts } = logicOf(type)!, side = doc.pins.find((p) => p.part === name && p.name === mux.most)!, top = showValue(Number((doc.power.get(side.net)! - SHY).toPrecision(2)), "V");
       return [L("gates", name, showValue(mux.ohms, "Ω"), top), ...(lifts ? [L("lifts", name, lifts.ohms.high === lifts.ohms.low ? showValue(lifts.ohms.high, "Ω") : `${showValue(lifts.ohms.high, "Ω")} (High), ${showValue(lifts.ohms.low, "Ω")} (Low)`)] : [])];
     }
+    const { amp } = logicOf(type) ?? {};
+    if (amp && mux) return [L("hall", name, amp.plus, amp.minus, showValue(mux.ohms, "Ω"), showValue(Number((amp.gain * mux.ohms).toPrecision(3)), "V"), amp.out, showValue(Number((amp.middle * (volts ?? vddOf(doc))).toPrecision(3)), "V"), showValue(amp.band, "Hz"))];
     if (mux) return [L("mux", name, showValue(mux.ohms, "Ω"))];
     if (pump) return [L("pump", name, showValue(pump.hz, "Hz"), showValue(pump.ohms, "Ω"), showValue(pump.own, "A"))];
     const { measures, takes, dated } = logicOf(type) ?? {};
-    const { passes, lit } = logicOf(type) ?? {};
+    const { passes, lit, rounds, coupled } = logicOf(type) ?? {};
+    if (coupled) return [L("coupled", name, showValue(coupled, "V"))];
+    if (rounds) return [L("rounds", name, showValue(rounds.low, "s"), rounds.by, showValue(rounds.high, "s"), String(rounds.first))];
     if (passes) return [passes.most ? L("gates", name, showValue(passes.ohms, "Ω"), showValue(Number(passes.most(volts ?? vddOf(doc)).toPrecision(2)), "V")) : L("lets", name, showValue(passes.ohms, "Ω"), Object.values(passes.from)[0]!)];
     if (lit) return [L("looks", name, ...takes!.toReversed().map((t) => showValue(t, "s")))];
     if (takes) return [L("takes", name, [...new Set(takes)].map((t) => showValue(Number(t.toPrecision(3)), "s")).join("–"))];
     if (measures) return [L("measures", name, ...measures.map((t) => showValue(t, "s")))];
     if (dated) return [L("dated", name)];
     if (logicOf(type)?.warm || logicOf(type)?.reads?.own) return [L("atOnce", name)];
+    if (ports?.fixed) return [ports.ohms ? L("pulled", name, showValue(ports.ohms, "Ω")) : L("unpulled", name)];
     if (ports?.ohms) return [L(logicOf(type)!.drains ? "quasi" : "ports", name, showValue(ports.ohms, "Ω"))];
     if (!power) return [];
     const chops = logicOf(type)?.chops;
     if (isSink(power) && power.mos) return [L("pulls", name, showValue(power.ohms, "Ω"), showValue(logicOf(type)!.levels?.[1] ?? logicOf(type)!.reach![1] * (volts ?? vddOf(doc)), "V"))];
-    if (!isSink(power) && power.bare) return [L("bipolar", name, power.from, ...[power.bare.above, power.bare.below].map((t) => showValue(Number((t.volts + 0.357 + t.ohms).toPrecision(2)), "V")), showValue(1, "A"), showValue(power.bare.breaks, "V"))];
-    return [isSink(power) ? L("sink", name, showValue(Number((power.left + power.ohms / 10).toPrecision(2)), "V"), showValue(logicOf(type)!.levels![1], "V"), showValue(power.input.ohms, "Ω"), showValue(power.input.volts, "V")) : L("bridge", name, showValue(power.ohms, "Ω"), power.from, showValue(power.amps, "A"), showValue(power.drop, "V")), ...(chops ? [L(chops.beats ? "beats" : "chops", name, [...new Set(chops.refs)].join(", "), String(1 / chops.share), showValue(Number(chops.off.toPrecision(2)), "s"), showValue(chops.blank, "s"), showValue(Number((chops.off * chops.fast).toPrecision(2)), "s"))] : [])];
+    if (!isSink(power) && power.bare?.diode) { const { above, below, diode } = power.bare, over = [above, below].map((t) => showValue(Number((t.volts + 0.0517 * Math.log(diode.amps / 1e-3) + t.ohms * diode.amps).toPrecision(2)), "V")); return [L("clamped", name, power.from, ...over, showValue(diode.amps, "A"), showValue(diode.volts, "V"))]; }
+    if (!isSink(power) && power.bare) return [L("undioded", name, power.from, ...[power.bare.above, power.bare.below].map((t) => showValue(Number((t.volts + 0.357 + t.ohms).toPrecision(2)), "V")), showValue(1, "A"), showValue(power.bare.breaks, "V"))];
+    return [isSink(power) ? L("sink", name, showValue(Number((power.left + power.ohms / 10).toPrecision(2)), "V"), showValue(logicOf(type)!.levels![1], "V"), showValue(power.input.ohms, "Ω"), showValue(power.input.volts, "V")) : L("bridge", name, showValue(power.ohms, "Ω"), power.from, showValue(power.amps, "A"), showValue(power.drop, "V")), ...(chops?.own ? [L("limits", name, showValue(chops.own, "V"), showValue(chops.off, "s"), showValue(chops.blank, "s"))] : chops ? [L(chops.beats ? "beats" : "chops", name, [...new Set(chops.refs)].join(", "), String(1 / chops.share), showValue(Number(chops.off.toPrecision(2)), "s"), showValue(chops.blank, "s"), showValue(Number((chops.off * chops.fast).toPrecision(2)), "s"))] : [])];
   });
   const taken = [...doc.pins.filter((p, _, all) => (p.kind === "output" || p.kind === "open-drain") && !drives(p) && !p.gated && !isPair(p) && (logicOf(doc.parts.get(p.part)?.type)?.plain?.includes(p.name) || !logicOf(doc.parts.get(p.part)?.type)?.grid) && !logicOf(doc.parts.get(p.part)?.type)?.gives?.pins.includes(p.name) && !logicOf(doc.parts.get(p.part)?.type)?.mux && !logicOf(doc.parts.get(p.part)?.type)?.pump && !logicOf(doc.parts.get(p.part)?.type)?.asks && !inTimer(p) && !inSwitcher(p) && !(inLogic(p) && (all.find((q) => q.part === p.part && q.kind === p.kind && q.ohms === p.ohms && q.volts === p.volts) !== p || (p.kind === "open-drain" && all.some((q) => q.part === p.part && q.kind === "output" && q.ohms === p.ohms))))).map((p) => L("ohms", inLogic(p) ? p.part : pinId(p), showValue(p.ohms ?? MODEL.pinOhms, "Ω") + (p.kind === "output" && !(logicOf(doc.parts.get(p.part)?.type)?.drains && logicOf(doc.parts.get(p.part)?.type)?.ports) ? `, High ${showValue(p.volts ?? vddOf(doc), "V")}` : ""))), ...(doc.elements.some((e) => (e.kind === "SW" || e.form === "spdt") && !e.ohms) ? [L("sw")] : []), ...(doc.elements.some((e) => e.kind === "MOT") ? [L("motor")] : []), ...(doc.elements.some((e) => e.kind === "X") ? [L("crystal")] : []), ...(doc.elements.some((e) => e.by?.unit === "A") ? [L("relay", MODEL.release * 100)] : []), ...(doc.elements.some((e) => e.by?.unit === "V") ? [L("byVolts", MODEL.lets * 100)] : []), ...known, ...[...timers].map(([name, { high, low, empties }]) => (high.volts ? L("bipolar", name, `${high.volts} V`, showValue(low, "Ω"), showValue(empties, "Ω")) : L("cmos", name, showValue(high.ohms, "Ω"), showValue(low, "Ω"), showValue(empties, "Ω")))), ...(doc.pins.some((p) => { const power = drives(p); return p.kind === "analog" || (p.kind === "input" && !(power && isSink(power))); }) ? [L("input")] : []), ...doc.pins.flatMap((p) => (p.bits ? [`${pinId(p)} ${p.bits} bit: 0–${showValue(p.volts ?? vddOf(doc), "V")} → 0–${2 ** p.bits - 1}`] : [])), ...(doc.pins.some((p) => p.kind === "power" && !feedOf(doc.parts.get(p.part)?.type) && !logicOf(doc.parts.get(p.part)?.type)?.pump) ? [L("supply")] : []), ...(doc.elements.some((e) => e.kind === "LED") ? [L("led", [...new Set(doc.elements.flatMap((e) => (e.kind === "LED" ? [showValue(e.amps ?? MODEL.ledAmps, "A")] : [])))].join(", "))] : []), ...(doc.elements.some((e) => e.kind === "D" && e.value !== null && !e.form) ? [L("zener", showValue(MODEL.zenerAmps, "A"))] : []), ...(doc.elements.some((e) => e.kind === "LOAD") ? [L("loadAs")] : []), ...(doc.elements.some((e) => e.kind === "Q") ? [L("q", MODEL.breaks)] : []), ...(doc.elements.some((e) => e.kind === "M" && e.form !== "igbt") ? [L("m", showValue(MODEL.channelOhms, "Ω"), MODEL.breaks)] : []),
     ...(has((e) => e.kind === "OP" && e.value === null) ? [L("opamp", showValue(MODEL.bandOp, "Hz"))] : []), ...(has((e) => e.kind === "OP" && e.value !== null) ? [L("amplifier", showValue(MODEL.bandOp, "Hz"))] : []), ...(has((e) => e.form === "tvs") ? [L("tvs", showValue(MODEL.zenerAmps, "A"))] : []), ...(has((e) => e.kind === "GATE" && !e.chip!.schmitt) ? [L("gate")] : []), ...(has((e) => e.kind === "GATE" && e.chip!.schmitt) ? [L("schmitt", MODEL.schmitt[1]! * 100, MODEL.schmitt[0]! * 100)] : []),

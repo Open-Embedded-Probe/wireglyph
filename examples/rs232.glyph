@@ -1,0 +1,39 @@
+title RS-232 の相手と、電圧を直してつなぐ
+power VDD 3.3
+C1   LINE GND  1n  "ケーブルの容量"
+part MCU  3.3V
+part U1   3.3V MAX3232
+part U2   3.3V MAX3232
+pin MCU.TX    TX    output
+pin U1.T1IN   TX    input
+pin U1.T1OUT  LINE  output
+pin U2.R1IN   LINE  input
+pin U2.R1OUT  RX    output
+
+@drive
+  time 220u
+  MCU.TX uart 20u 57600 "A"
+
+@show
+  slider C1 100p..100n
+  wave TX LINE RX
+  zoom 15u..80u "初めの 3 ビット"
+  at 45u
+  measure high LINE
+  measure low LINE
+  note "RS-232 は、古くからある機械どうしの通信です。中身の並びは MCU の UART と同じですが、電圧が違います。High は −3 V より下、Low は +3 V より上で、上下が逆です。"
+  note "MCU の端子を直につなぐと、高い電圧と負の電圧がかかって壊れます。間に MAX3232 を入れます。3.3 V か 5 V の電源だけで、約 ±5.5 V を自分で作ります。そのための 0.1 µF のコンデンサーが外に 4 つ要りますが、図では省いています。"
+  note "U2 は相手の中にある同じ役の IC です。受ける側には約 5 kΩ があり、1.2 V と 1.5 V を境に High と Low を見分けるので、0 V 付近の雑音を拾いにくくなっています。"
+  note "ケーブルは長いほど大きなコンデンサーになります。C1 を大きくすると LINE の角が丸くなり、速い通信から先に通じなくなります。"
+
+@style
+  lang ja
+
+@text en
+  title Joining an RS-232 device, with its voltages put right
+  C1 "of the cable"
+  zoom "the first three bits"
+  note "RS-232 is an old way for two devices to talk. What is sent is the same as what the UART of an MCU sends, but the voltages are not: a High is under −3 V and a Low over +3 V, so it is upside down as well."
+  note "Wired straight to it, a pin of an MCU would break from voltages that are too high and under ground. A MAX3232 goes between. It makes some ±5.5 V by itself from a supply of 3.3 or 5 V. For that it needs four capacitors of 0.1 µF beside it, which are left out here."
+  note "U2 is the IC that does the same inside the other device. Where it receives there is some 5 kΩ to ground, and it tells High from Low at 1.2 V and 1.5 V, so noise around 0 V does little."
+  note "The longer a cable, the larger the capacitor it makes. With a larger C1 the corners of LINE get rounder, and fast rates are the first to fail."

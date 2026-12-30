@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="782" height="628" viewBox="-198 0 782 628" role="img" lang="ja">
+<title>気温、湿度、気圧を BME280 で測る</title>
+<desc>R1 4.7 kΩ: VDD - SDA; R2 4.7 kΩ: VDD - SCL; MCU.SDA (open-drain): SDA; MCU.SCL (open-drain): SCL; U1.SDA (open-drain): SDA; U1.SCL (input): SCL; U1.SDO (input): GND; U1.CSB (input): VDD</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env{stroke:#6a7280}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env{stroke:#93a0b3}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="-198" y="0" width="782" height="628"/>
+<linearGradient id="MCU-fill" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="MCU-line" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M-170 110H-8A8 8 0 0 1 0 118V472A8 8 0 0 1 -8 480H-170" fill="url(#MCU-fill)" stroke="url(#MCU-line)" stroke-width="1.5"/>
+<linearGradient id="U1-fill" gradientUnits="userSpaceOnUse" x1="555.15" y1="0" x2="465.15" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="U1-line" gradientUnits="userSpaceOnUse" x1="555.15" y1="0" x2="465.15" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M555.15 110H188A8 8 0 0 0 180 118V592A8 8 0 0 0 188 600H555.15" fill="url(#U1-fill)" stroke="url(#U1-line)" stroke-width="1.5"/>
+<g id="MCU"><title>MCU</title>
+  <g id="MCU.SDA"><title>MCU.SDA</title>
+  <path class="w" d="M0 180H-50V206M-50 238V270"/>
+  <path class="s" d="M-50 206H-69M-50 238H-69M-69 200V244M-77 204V240"/>
+  <path class="si" d="M-53 238L-62 233.5V242.5Z"/>
+  <path class="a gate" d="M-77 222H-154"/>
+  <path class="s" d="M-61 270H-39M-57 275H-43M-53 280H-47"/>
+</g>
+  <g id="MCU.SCL"><title>MCU.SCL</title>
+  <path class="w" d="M0 360H-50V386M-50 418V450"/>
+  <path class="s" d="M-50 386H-69M-50 418H-69M-69 380V424M-77 384V420"/>
+  <path class="si" d="M-53 418L-62 413.5V422.5Z"/>
+  <path class="a gate" d="M-77 402H-154"/>
+  <path class="s" d="M-61 450H-39M-57 455H-43M-53 460H-47"/>
+</g>
+  <text x="-14" y="135" text-anchor="end"><tspan class="id">MCU</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+  <text class="pin" x="-10" y="171" text-anchor="end">SDA</text>
+  <text class="pin" x="-10" y="351" text-anchor="end">SCL</text>
+</g>
+<g id="U1"><title>U1</title>
+  <g id="U1.SDA"><title>U1.SDA</title>
+  <path class="w" d="M180 180H230V206M230 238V270"/>
+  <path class="s" d="M230 206H249M230 238H249M249 200V244M257 204V240"/>
+  <path class="si" d="M233 238L242 233.5V242.5Z"/>
+  <path class="a gate" d="M257 222H539.15"/>
+  <path class="s" d="M219 270H241M223 275H237M227 280H233"/>
+</g>
+  <g id="U1.SCL"><title>U1.SCL</title>
+  <path class="w" d="M180 360H238"/>
+  <path class="s" d="M238 345V375L264 360Z"/>
+  <path class="a" d="M264 360H521.15"/>
+</g>
+  <g id="U1.SDO"><title>U1.SDO</title>
+  <path class="w" d="M180 430H238"/>
+  <path class="s" d="M238 415V445L264 430Z"/>
+  <path class="a" d="M264 430H521.15"/>
+</g>
+  <g id="U1.CSB"><title>U1.CSB</title>
+  <path class="w" d="M180 530H238"/>
+  <path class="s" d="M238 515V545L264 530Z"/>
+  <path class="a" d="M264 530H521.15"/>
+</g>
+  <text x="194" y="135" text-anchor="start"><tspan class="id">U1</tspan><tspan class="v" dx="6">BME280 3.3 V 25 °C 50 %RH 1013 hPa</tspan></text>
+  <text class="pin" x="190" y="171" text-anchor="start">SDA</text>
+  <text class="pin" x="190" y="351" text-anchor="start">SCL</text>
+  <text class="pin" x="190" y="421" text-anchor="start">SDO</text>
+  <text class="pin" x="190" y="521" text-anchor="start">CSB</text>
+</g>
+<g id="net-VDD"><title>VDD</title>
+  <path class="w" d="M180 530H130M130 530V500"/>
+  <path class="w" d="M80 50V85"/>
+  <path class="w" d="M80 230V265"/>
+</g>
+<g id="net-SDA"><title>SDA</title>
+  <path class="w" d="M0 180H180"/>
+  <path class="w" d="M80 145V180"/>
+</g>
+<g id="net-SCL"><title>SCL</title>
+  <path class="w" d="M0 360H180"/>
+  <path class="w" d="M80 325V360"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M180 430H150M150 430V450"/>
+</g>
+<path class="s" d="M68 50H92"/>
+<text x="80" y="40" text-anchor="middle"><tspan class="id">VDD</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+<path class="s" d="M68 230H92"/>
+<text x="80" y="220" text-anchor="middle"><tspan class="id">VDD</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+<path class="s" d="M139 450H161M143 455H157M147 460H153"/>
+<path class="s" d="M118 500H142"/>
+<text x="130" y="490" text-anchor="middle"><tspan class="id">VDD</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+<g id="R1"><title>R1</title>
+  <g transform="translate(80 115)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="100" y="111" text-anchor="start">R1</text>
+  <text class="v" x="100" y="130" text-anchor="start">4.7 kΩ</text>
+</g>
+<g id="R2"><title>R2</title>
+  <g transform="translate(80 295)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="100" y="291" text-anchor="start">R2</text>
+  <text class="v" x="100" y="310" text-anchor="start">4.7 kΩ</text>
+</g>
+<circle class="dot" cx="80" cy="180" r="3.6"/>
+<circle class="dot" cx="80" cy="360" r="3.6"/>
+<text class="net" x="130" y="171" text-anchor="middle">SDA</text>
+<text class="net" x="130" y="351" text-anchor="middle">SCL</text>
+</svg>

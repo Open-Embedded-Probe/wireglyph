@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="580" height="936" viewBox="-198 82 580 936" role="img" lang="ja">
+<title>ひずみゲージの小さな電圧を HX711 で読む</title>
+<desc>R1 1 kΩ ゲージ: VDD - P; R2 1.002 kΩ ゲージ（重さで変わる）: P - GND; R3 1 kΩ ゲージ: VDD - M; R4 1 kΩ ゲージ: M - GND; MCU.SCK (output): SCK; MCU.DAT (input): DAT; U1.INA+ (analog): P; U1.INA- (analog): M; U1.AVDD (power): VDD; U1.RATE (input): VDD; U1.PD_SCK (input): SCK; U1.DOUT (output): DAT</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env{stroke:#6a7280}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env{stroke:#93a0b3}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="-198" y="82" width="580" height="936"/>
+<linearGradient id="MCU-fill" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="MCU-line" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M-170 110H-8A8 8 0 0 1 0 118V312A8 8 0 0 1 -8 320H-170" fill="url(#MCU-fill)" stroke="url(#MCU-line)" stroke-width="1.5"/>
+<linearGradient id="U1-fill" gradientUnits="userSpaceOnUse" x1="353.85" y1="0" x2="263.85" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="U1-line" gradientUnits="userSpaceOnUse" x1="353.85" y1="0" x2="263.85" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M353.85 110H188A8 8 0 0 0 180 118V982A8 8 0 0 0 188 990H353.85" fill="url(#U1-fill)" stroke="url(#U1-line)" stroke-width="1.5"/>
+<g id="MCU"><title>MCU</title>
+  <g id="MCU.SCK"><title>MCU.SCK</title>
+  <path class="w" d="M0 180H-58"/>
+  <path class="s" d="M-84 165V195L-58 180Z"/>
+  <path class="a" d="M-84 180H-136"/>
+</g>
+  <g id="MCU.DAT"><title>MCU.DAT</title>
+  <path class="w" d="M0 250H-58"/>
+  <path class="s" d="M-58 235V265L-84 250Z"/>
+  <path class="a" d="M-84 250H-136"/>
+</g>
+  <text x="-14" y="135" text-anchor="end"><tspan class="id">MCU</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+  <text class="pin" x="-10" y="171" text-anchor="end">SCK</text>
+  <text class="pin" x="-10" y="241" text-anchor="end">DAT</text>
+</g>
+<g id="U1"><title>U1</title>
+  <g id="U1.PD_SCK"><title>U1.PD_SCK</title>
+  <path class="w" d="M180 180H247"/>
+  <path class="s" d="M247 165V195L273 180Z"/>
+  <path class="a" d="M273 180H319.85"/>
+</g>
+  <g id="U1.DOUT"><title>U1.DOUT</title>
+  <path class="w" d="M180 250H247"/>
+  <path class="s" d="M273 235V265L247 250Z"/>
+  <path class="a" d="M273 250H319.85"/>
+</g>
+  <g id="U1.INA+"><title>U1.INA+</title>
+  <path class="w" d="M247 490H180"/>
+  <path class="s" d="M247 490L257 477H281V503H257Z"/>
+  <path class="a" d="M281 490H319.85"/>
+  <text class="n" x="267" y="494.5" text-anchor="middle">AD</text>
+</g>
+  <g id="U1.INA-"><title>U1.INA-</title>
+  <path class="w" d="M247 760H180"/>
+  <path class="s" d="M247 760L257 747H281V773H257Z"/>
+  <path class="a" d="M281 760H319.85"/>
+  <text class="n" x="267" y="764.5" text-anchor="middle">AD</text>
+</g>
+  <g id="U1.RATE"><title>U1.RATE</title>
+  <path class="w" d="M180 920H247"/>
+  <path class="s" d="M247 905V935L273 920Z"/>
+  <path class="a" d="M273 920H319.85"/>
+</g>
+  <text x="194" y="135" text-anchor="start"><tspan class="id">U1</tspan><tspan class="v" dx="6">HX711 3.3 V</tspan></text>
+  <text class="pin" x="190" y="171" text-anchor="start">PD_SCK</text>
+  <text class="pin" x="190" y="241" text-anchor="start">DOUT</text>
+  <text class="pin" x="190" y="481" text-anchor="start">INA+</text>
+  <text class="pin" x="190" y="751" text-anchor="start">INA-</text>
+  <text class="pin" x="190" y="845" text-anchor="start">AVDD</text>
+  <text class="pin" x="190" y="911" text-anchor="start">RATE</text>
+</g>
+<g id="net-SCK"><title>SCK</title>
+  <path class="w" d="M0 180H180"/>
+</g>
+<g id="net-DAT"><title>DAT</title>
+  <path class="w" d="M0 250H180"/>
+</g>
+<g id="net-VDD"><title>VDD</title>
+  <path class="w" d="M180 840H130M130 840V810M180 920H130M130 920V890"/>
+  <path class="w" d="M0 360V395"/>
+  <path class="w" d="M0 630V665"/>
+</g>
+<g id="net-P"><title>P</title>
+  <path class="w" d="M0 490H180"/>
+  <path class="w" d="M0 455V490"/>
+  <path class="w" d="M0 490V505"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M0 565V580"/>
+  <path class="w" d="M0 835V850"/>
+</g>
+<g id="net-M"><title>M</title>
+  <path class="w" d="M0 760H180"/>
+  <path class="w" d="M0 725V760"/>
+  <path class="w" d="M0 760V775"/>
+</g>
+<path class="s" d="M-12 360H12"/>
+<text x="0" y="350" text-anchor="middle"><tspan class="id">VDD</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+<path class="s" d="M-11 580H11M-7 585H7M-3 590H3"/>
+<path class="s" d="M-12 630H12"/>
+<text x="0" y="620" text-anchor="middle"><tspan class="id">VDD</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+<path class="s" d="M-11 850H11M-7 855H7M-3 860H3"/>
+<path class="s" d="M118 810H142"/>
+<text x="130" y="800" text-anchor="middle"><tspan class="id">VDD</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+<path class="s" d="M118 890H142"/>
+<text x="130" y="880" text-anchor="middle"><tspan class="id">VDD</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+<g id="R1"><title>R1</title>
+  <g transform="translate(0 425)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="20" y="411" text-anchor="start">R1</text>
+  <text class="v" x="20" y="430" text-anchor="start">1 kΩ</text>
+  <text class="n" x="20" y="449" text-anchor="start">ゲージ</text>
+</g>
+<g id="R2"><title>R2</title>
+  <g transform="translate(0 535)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="20" y="531" text-anchor="start">R2</text>
+  <text class="v" x="20" y="550" text-anchor="start">1.002 kΩ</text>
+  <text class="n" x="20" y="569" text-anchor="start">ゲージ（重さで変わる）</text>
+</g>
+<g id="R3"><title>R3</title>
+  <g transform="translate(0 695)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="20" y="681" text-anchor="start">R3</text>
+  <text class="v" x="20" y="700" text-anchor="start">1 kΩ</text>
+  <text class="n" x="20" y="719" text-anchor="start">ゲージ</text>
+</g>
+<g id="R4"><title>R4</title>
+  <g transform="translate(0 805)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="20" y="801" text-anchor="start">R4</text>
+  <text class="v" x="20" y="820" text-anchor="start">1 kΩ</text>
+  <text class="n" x="20" y="839" text-anchor="start">ゲージ</text>
+</g>
+<circle class="dot" cx="0" cy="490" r="3.6"/>
+<circle class="dot" cx="0" cy="760" r="3.6"/>
+<text class="net" x="90" y="171" text-anchor="middle">SCK</text>
+<text class="net" x="90" y="241" text-anchor="middle">DAT</text>
+<text class="net" x="90" y="481" text-anchor="middle">P</text>
+<text class="net" x="90" y="751" text-anchor="middle">M</text>
+</svg>

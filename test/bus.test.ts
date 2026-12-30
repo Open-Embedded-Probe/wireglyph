@@ -323,3 +323,134 @@ test("a DS3231 counts on, over midnight and the end of a month, and tells by its
   const rings = got([[1e-3, set(0x57, 0, 0, 1, 1, 1, 0, 0x59, 0x80, 0x80, 0x80)], [2e-3, "write 0x68 0x0E 0x05 0x08"], [2.5, "write 0x68 0x0F 0x08"]], 2.8).r.drives.get("U1.INT/SQW")!.filter(([t]) => t > 0.1);
   assert.deepEqual(rings.map(([t, pulls]) => [Math.round(t * 100) / 100, pulls]), [[2, true], [2.5, false]]);
 });
+
+test("an MCP23008 is an MCP23017 with eight pins, and an MCP9808 tells how warm it is and pulls its ALERT", () => {
+  assert.deepEqual(answers("MCP23008", "R3 A GND 1k\npin U1.GP3 A output\npin U1.GP5 VDD input", ["write 0x20 0 0xF7", "write 0x20 9 0x08", "write 0x20 9", "read 0x20 2"]), [0x28, 0x08]); // GPIO, and OLAT after it
+  assert.deepEqual(answers("MCP23008", "pin U1.A1 VDD input\npin U1.GP0 X input\nR3 X N 10k", ["write 0x22 6 1", "write 0x22 9", "read 0x22 1"]), [1]); // a pull-up
+  for (const [warm, want] of [["25.25C", [0xc1, 0x94]], ["-20C", [0x3e, 0xc0]], ["0C", [0xc0, 0]]] as const) assert.deepEqual(answers(`MCP9808 ${warm}`, "", ["write 0x18 5", "read 0x18 2"]).map((b, k) => (k ? b : b & 0x1f)), [want[0] & 0x1f, want[1]], warm);
+  assert.deepEqual([answers("MCP9808 25C", "", ["write 0x18 6", "read 0x18 2"]), answers("MCP9808 25C", "", ["write 0x18 7", "read 0x18 2"]), answers("MCP9808 25C", "pin U1.A2 VDD input", ["write 0x1C 8", "read 0x1C 1"])], [[0, 0x54], [4, 0], [3]]);
+  const ask = (warm: string, ...lines: string[]) => { const { read, r } = later(`MCP9808 ${warm}`, "R3 VDD Q 10k\npin U1.ALERT Q open-drain", [...["write 0x18 2 0x01 0xE0", "write 0x18 3 0x00 0xA0", "write 0x18 4 0x05 0x00", ...lines].map((l, k): [number, string] => [(k + 1) * 0.4e-3, l]), [4.4e-3, "write 0x18 5"], [4.6e-3, "read 0x18 1"]], 5e-3); return [read[0]! >> 5, valueAt(r, r.v.get("Q")!, 4.95e-3) < 0.5]; }; // 30 °C, 10 °C and 80 °C
+  assert.deepEqual([ask("25C", "write 0x18 1 0 8"), ask("31C", "write 0x18 1 0 8"), ask("9C", "write 0x18 1 0 8"), ask("81C", "write 0x18 1 0 0x0C"), ask("31C", "write 0x18 1 0 0x0C"), ask("31C"), ask("25C", "write 0x18 1 0 0x0A")], [[0, false], [2, true], [1, true], [6, true], [2, false], [2, false], [0, true]]);
+});
+
+test("an HT16K33 lights a grid of LEDs over I2C, one digit after the other", () => {
+  const lit = (lines: string[], time = 12e-3) => { const doc = parse(`power V5 5\nR1 V5 SDA 2.2k\nR2 V5 SCL 2.2k\n${[0, 8].flatMap((x) => [0, 1].map((d) => `LED${x}${d} R${x}X C${d}X 1.8V`)).join("\n")}\npart MCU 5V\npart U1 5V HT16K33\npin MCU.SDA SDA open-drain\npin MCU.SCL SCL open-drain\npin U1.SDA SDA open-drain\npin U1.SCL SCL input\npin U1.VDD V5 power\npin U1.ROW0 R0X output\npin U1.ROW8 R8X output\npin U1.COM0 C0X output\npin U1.COM1 C1X output\n@drive\ntime ${time}\n${lines.map((l, k) => `MCU.SCL MCU.SDA i2c ${5 + 160 * k}u 400kHz write 0x70 ${l}`).join("\n")}`); assert.deepEqual(doc.diagnostics, []); return simulate(doc); };
+  const at = (r: Run, t: number) => ["LED00", "LED80", "LED01", "LED81"].map((n) => Math.round(valueAt(r, r.i.get(n)!, t) * 1e3) || 0), turn = 1056e-6;
+  // row 0 of digit 0 and row 8 of digit 1
+  const r = lit(["0 1 0 0 1", "0x21", "0xE7", "0x81"]);
+  assert.deepEqual([at(r, 9.2 * turn), at(r, 10.2 * turn), at(r, 9.6 * turn), at(r, 8.2 * turn), at(r, 0.3 * turn)], [[30, 0, 0, 0], [0, 0, 0, 30], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]);
+  const all = lit(["0 1 0 0 1", "0x21", "0x81"]); assert.ok(at(all, 9.95 * turn)[0]! === 30 && !at(all, 9.99 * turn)[0]); // as bright as can be, at first
+  assert.deepEqual(at(lit(["0 1 0 0 1", "0x81"]), 9.2 * turn), [0, 0, 0, 0]); // its clock does not run
+  const blinks = lit(["0 1 0 0 1", "0x21", "0x83"], 0.6); assert.ok(at(blinks, (9 * 10 + 0.2) * turn)[0] === 30 && at(blinks, (9 * 30 + 0.2) * turn)[0] === 0 && at(blinks, (9 * 55 + 0.2) * turn)[0] === 30); // twice a second
+});
+
+test("a BME280 gives raw numbers that come to what is there, by the sums in its datasheet", () => {
+  const s16 = (lo: number, hi: number) => ((lo | (hi << 8)) << 16) >> 16;
+  const from = (register: string, n: number) => later("BME280", "", [[1e-4, `write 0x76 ${register} read 0x76 ${n}`]], 1e-3).read, low = from("0x88", 24), humid = from("0xA1", 1)[0]!, more = from("0xE1", 7);
+  const [t1, t2, t3, p1, ...p] = Array.from({ length: 12 }, (_, k) => { const v = s16(low[2 * k]!, low[2 * k + 1]!); return k === 0 || k === 3 ? v & 0xffff : v; }) as [number, number, number, number, ...number[]];
+  const [p2, p3, p4, p5, p6, p7, p8, p9] = p as [number, number, number, number, number, number, number, number], h2 = s16(more[0]!, more[1]!), h3 = more[2]!, h4 = (more[3]! << 4) | (more[4]! & 15), h5 = (more[5]! << 4) | (more[4]! >> 4), h6 = more[6]!;
+  const comes = (b: number[]) => {
+    const [press, warm] = [0, 3].map((k) => (b[k]! << 12) | (b[k + 1]! << 4) | (b[k + 2]! >> 4)) as [number, number], damp = (b[6]! << 8) | b[7]!;
+    const v = warm / 131072 - t1 / 8192, fine = (warm / 16384 - t1 / 1024) * t2 + v * v * t3, x = fine / 2 - 64000, y = ((x * x * p6) / 32768 + x * p5 * 2) / 4 + p4 * 65536, z = (1 + ((p3 * x * x) / 524288 + p2 * x) / 524288 / 32768) * p1, q = ((1048576 - press - y / 4096) * 6250) / z;
+    const u = fine - 76800, h = (damp - (h4 * 64 + (h5 / 16384) * u)) * (h2 / 65536) * (1 + (h6 / 67108864) * u * (1 + (h3 / 67108864) * u));
+    return [fine / 5120, (q + ((p9 * q * q) / 2147483648 + (q * p8) / 32768 + p7) / 16) / 100, h * (1 - (humid * h) / 524288)] as const;
+  };
+  const got = (chip: string, how: string, at = 12e-3, to = "0x76", own = "") => later(chip, own, [[1e-3, `write ${to} 0xF2 0x01 0xF4 ${how}`], [at, `write ${to} 0xF7 read ${to} 8`]], at + 3e-3).read;
+  for (const [text, warm, damp, press] of [["25C 50% 1013hPa", 25, 50, 1013], ["-20C 90% 700hPa", -20, 90, 700], ["60C 5% 1090hPa", 60, 5, 1090]] as const) { const [t, p, h] = comes(got(`BME280 ${text}`, "0x25")); assert.ok(Math.abs(t - warm) < 0.01 && Math.abs(p - press) < 0.1 && Math.abs(h - damp) < 0.05, `${t} ${p} ${h}`); }
+  assert.deepEqual(got("BME280", "0x25", 6e-3), [0x80, 0, 0, 0x80, 0, 0, 0x80, 0]); // too early: what it begins with
+  assert.deepEqual(got("BME280", "0x21").slice(0, 3), [0x80, 0, 0]); // not asked for the pressure
+  assert.ok(Math.abs(comes(got("BME280 30C", "0x27", 12e-3, "0x77", "pin U1.SDO VDD input"))[0] - 30) < 0.01); // on and on
+  const now = (lines: [number, string][], chip = "BME280") => later(chip, "", lines, 14e-3).read, ask = (register: string): string => `write 0x76 ${register} read 0x76 1`;
+  assert.deepEqual([now([[1e-3, ask("0xD0")]]), now([[1e-3, ask("0xD0")]], "BMP280"), now([[1e-3, "write 0x76 0xF4 0x25"], [2e-3, ask("0xF3")]]), now([[1e-3, "write 0x76 0xF4 0x25"], [12e-3, ask("0xF3")]]), now([[1e-3, "write 0x76 0xF4 0x25"], [12e-3, ask("0xF4")]]), now([[1e-3, "write 0x76 0xF4 0x25"], [2e-3, "write 0x76 0xE0 0xB6"], [3e-3, ask("0xF4")]])], [[0x60], [0x58], [8], [0], [0x24], [0]]);
+  assert.match(parse("part U1 BME280 200hPa").diagnostics[0]!.message, /200hPa is not what a BME280 can measure/);
+});
+
+test("a DS18B20 says that it is there, measures, and gives its nine bytes over one line", () => {
+  const talk = (chip: string, lines: string[], time: string) => { const doc = parse(`power VDD 3.3\nR1 VDD DQ 4.7k\npart MCU 3.3V\npart U1 3.3V ${chip}\npin MCU.DQ DQ open-drain\npin U1.VDD VDD power\npin U1.DQ DQ open-drain\n@drive\ntime ${time}\n${lines.map((l) => `MCU.DQ 1wire ${l}`).join("\n")}`); assert.deepEqual(doc.diagnostics, []); const r = simulate(doc); return { r, bytes: bytesOf(doc, r).get("DQ")!.map((b) => parseInt(b.told[0]!)) }; };
+  const crc = (all: number[]) => all.reduce((c, b) => { for (let j = 0; j < 8; j++) c = ((c ^ (b >> j)) & 1) ? (c >> 1) ^ 0x8c : c >> 1; return c; }, 0);
+  const first = talk("DS18B20", ["20u 0xCC 0xBE read 9"], "9m"), v = (t: number) => valueAt(first.r, first.r.v.get("DQ")!, t);
+  assert.deepEqual(first.bytes.slice(2, 4), [0x50, 0x05]); // 85 °C before it has measured
+  assert.equal(crc(first.bytes.slice(2)), 0);
+  assert.deepEqual([400e-6, 520e-6, 600e-6, 700e-6].map((t) => v(t) > 1.65), [false, true, false, true]);
+  // the table in the datasheet
+  for (const [warm, want] of [["125C", 0x07d0], ["25.0625C", 0x0191], ["-0.5C", 0xfff8], ["-55C", 0xfc90]] as const) assert.deepEqual(talk(`DS18B20 ${warm}`, ["20u 0xCC 0x44", "800m 0xCC 0xBE read 2"], "810m").bytes.slice(4), [want & 255, want >> 8], warm);
+  assert.deepEqual(talk("DS18B20", ["20u 0xCC 0x44 read 1", "500m 0xCC 0xBE read 2"], "510m").bytes.slice(2), [0, 0xcc, 0xbe, 0x50, 0x05]); // not done
+  assert.deepEqual(talk("DS18B20 25.0625C", ["20u 0xCC 0x4E 0x4B 0x46 0x1F", "5m 0xCC 0x44", "100m 0xCC 0xBE read 5"], "110m").bytes.slice(-5), [0x90, 0x01, 0x4b, 0x46, 0x1f]); // nine bits, and sooner
+  const rom = talk("DS18B20", ["20u 0x33 read 8"], "8m").bytes.slice(1), own = rom.map(String).join(" ");
+  assert.deepEqual([rom[0], crc(rom)], [0x28, 0]);
+  assert.deepEqual([talk("DS18B20", [`20u 0x55 ${own} 0xBE read 1`], "9m").bytes.at(-1), talk("DS18B20", [`20u 0x55 ${own.replace("40 1", "40 2")} 0xBE read 1`], "9m").bytes.at(-1)], [0x50, 255]);
+  for (const line of ["20u", "20u read 2", "20u 0xCC read", "20u 0xCC read 0"]) assert.match(parse(`part MCU 3.3V\npin MCU.DQ DQ open-drain\nR1 DQ GND 1k\n@drive\nMCU.DQ 1wire ${line}`).diagnostics.map((d) => d.message).join(), /a line like this is DQ 1wire/, line);
+  assert.match(parse("part MCU 3.3V\npin MCU.DQ DQ open-drain\nR1 DQ GND 1k\n@drive\nMCU.DQ 1wire 0 0x100").diagnostics.map((d) => d.message).join(), /0x100 is no byte/);
+});
+
+/** An SPI part and what the MCU sends it, each time with CS Low: what comes back, as the clock goes up, and the run. */
+const asked = (chip: string, own: string, lines: [at: string, bytes: string][], time: string, [ck, si, so]: string[] = ["SCK", "SI", "SO"]): { read: string[]; r: Run } => {
+  const doc = parse(`power VDD 3.3\npart MCU 3.3V\npart U1 3.3V ${chip}\npin MCU.SCK CK output\npin MCU.MOSI DO output\npin MCU.CS CS output\npin MCU.MISO DI input\npin U1.${ck} CK input\npin U1.${si} DO input\npin U1.CS CS input\n${so ? `pin U1.${so} DI output\n` : ""}R9 VDD DI 10k\n${own}\n@drive\ntime ${time}\n${lines.map(([at, b]) => `MCU.SCK MCU.MOSI MCU.CS spi ${at} 1MHz ${b}`).join("\n")}`);
+  assert.deepEqual(doc.diagnostics, [], chip);
+  const r = simulate(doc), all = bytesOf(doc, r).get("DI") ?? [], counts = lines.map(([, b]) => b.split(" ").length);
+  return { r, read: counts.map((n, k) => all.slice(counts.slice(0, k).reduce((a, b) => a + b, 0)).slice(0, n).map((b) => b.told[0]!.slice(2)).join(" ")) };
+};
+
+test("an MCP23S17 and an MCP23S08 do over SPI what theirs do over I2C", () => {
+  const { read, r } = asked("MCP23S17", "pin U1.GPA0 QA output\nR1 QA GND 1k\npin U1.GPB1 VDD input", [["1u", "0x40 0x00 0xFE"], ["30u", "0x40 0x12 0x01"], ["60u", "0x41 0x13 0"], ["90u", "0x41 0x12 0 0"], ["130u", "0x42 0x12 0"], ["160u", "0x43 0x12 0"]], "190u");
+  assert.deepEqual(read.slice(2), ["FF FF 02", "FF FF 01 02", "FF FF FF", "FF FF FF"]); // another address is none of its business
+  assert.ok(valueAt(r, r.v.get("QA")!, 20e-6) < 0.1 && valueAt(r, r.v.get("QA")!, 150e-6) > 3);
+  // once told to look at A0 to A2 it answers to those alone
+  assert.deepEqual(asked("MCP23S08", "pin U1.A0 VDD input\npin U1.GP2 VDD input", [["1u", "0x40 0x05 0x08"], ["40u", "0x41 0x09 0"], ["80u", "0x43 0x09 0"]], "120u").read.slice(1), ["FF FF FF", "FF FF 04"]);
+});
+
+test("the pins of a TCA9534 and those like it go by its registers, and INT tells of a change", () => {
+  assert.deepEqual(answers("TCA9534", "R3 A GND 1k\npin U1.P3 A output\npin U1.P5 VDD input", ["write 0x20 3 0xF7", "write 0x20 1 0x08", "write 0x20 0", "read 0x20 2"]), [0x28, 0x28]); // it does not go on to the next register
+  assert.deepEqual(answers("PCA9554A", "pin U1.A2 VDD input\npin U1.P0 GND input", ["write 0x3C 2 0x03", "write 0x3C 0", "read 0x3C 1"]), [0xfd]); // pull-ups, and two that are turned over
+  assert.deepEqual(answers("TCA9555", "pin U1.P00 GND input\npin U1.P17 GND input", ["write 0x20 0", "read 0x20 3"]), [0xfe, 0x7f, 0xfe]); // one and the other
+  const doc = parse("power VDD 3.3\nR1 VDD SDA 2.2k\nR2 VDD SCL 2.2k\nR3 VDD INT 10k\nR4 VDD KEY 10k\nSW1 KEY GND\npart MCU 3.3V\npart U1 3.3V TCA9534\npin MCU.SDA SDA open-drain\npin MCU.SCL SCL open-drain\npin U1.SDA SDA open-drain\npin U1.SCL SCL input\npin U1.INT INT open-drain\npin U1.P0 KEY input\n@drive\ntime 500u\nSW1 on 50u..100u 150u..500u\nMCU.SCL MCU.SDA i2c 200u 400kHz write 0x20 0 read 0x20 1");
+  assert.deepEqual(doc.diagnostics, []);
+  const r = simulate(doc), int = (t: number) => valueAt(r, r.v.get("INT")!, t) > 1.65;
+  assert.deepEqual([20e-6, 70e-6, 120e-6, 180e-6, 400e-6].map(int), [true, false, true, false, true]); // as it was before, and once it was read
+});
+
+test("a PCF8575 is a PCF8574 with two bytes", () => {
+  assert.deepEqual(answers("PCF8575", "R3 VDD A 1k\npin U1.P17 A output\npin U1.P00 GND input", ["write 0x20 0xFF 0x7F", "read 0x20 3"]), [0xfe, 0x7f, 0xfe]);
+});
+
+test("a W25Q16 is written only where that is allowed, and only from 1 to 0 until it is wiped", () => {
+  const go = (lines: [string, string][], time: string, chip = "W25Q16JV", own = "") => asked(chip, own, lines, time, ["CLK", "DI", "DO"]).read;
+  assert.deepEqual(go([["1u", "0x9F 0 0 0"], ["40u", "0x90 0 0 0 0 0"]], "95u"), ["FF EF 40 15", "FF FF FF FF EF 14"]);
+  assert.equal(go([["1u", "0x9F 0 0 0"]], "40u", "W25Q128JVSIQ")[0], "FF EF 40 18");
+  const read = go([["1u", "0x02 0 0 0x10 0x41"], ["50u", "0x03 0 0 0x10 0"], ["100u", "0x06"], ["112u", "0x05 0"], ["135u", "0x02 0 0 0x10 0xF0 0x42"], ["190u", "0x05 0"], ["210u", "0x03 0 0 0x10 0"], ["600u", "0x05 0"], ["620u", "0x03 0 0 0x0F 0 0 0"],
+    ["690u", "0x06"], ["700u", "0x02 0 0 0x10 0x0F"], ["1.2m", "0x03 0 0 0x10 0"], ["1.25m", "0x06"], ["1.3m", "0x20 0 0 0"], ["40m", "0x05 0"], ["47m", "0x03 0 0 0x10 0 0"]], "47.1m");
+  assert.equal(read[1], "FF FF FF FF FF"); // not allowed
+  assert.equal(read[3], "FF 02");
+  assert.equal(read[5], "FF 01"); assert.equal(read[6], "FF FF FF FF FF"); // busy
+  assert.equal(read[7], "FF 00"); assert.equal(read[8], "FF FF FF FF FF F0 42");
+  assert.equal(read[11], "FF FF FF FF 00"); // 0xF0 and 0x0F
+  assert.equal(read[14], "FF 01"); assert.equal(read[15], "FF FF FF FF FF FF");
+  assert.equal(go([["1u", "0x9F 0"]], "20u", "W25Q16", "pin U1.HOLD GND input")[0], "FF FF"); // it is told to wait
+});
+
+test("an MCP4131 moves its tap over SPI", () => {
+  const go = (chip: string, own: string, lines: [string, string][], time: string, at: number[]) => { const { r } = asked(chip, own, lines, time, ["SCK", "SDI"]); return at.map((t) => valueAt(r, r.v.get("W")!, t * 1e-6)); };
+  const near = (is: number[], want: number[]) => is.forEach((v, k) => assert.ok(Math.abs(v - want[k]!) < 0.002, `${is} ${want}`));
+  const all = "pin U1.P0A VDD input\npin U1.P0W W output\npin U1.P0B GND input";
+  near(go("MCP4131-103E/P", all, [["1u", "0x00 0x80"], ["30u", "0x04"], ["50u", "0x00 0x20"], ["80u", "0x08 0x08"], ["110u", "0x04"]], "130u", [0, 28, 45, 75, 105, 129]), [64, 128, 128, 32, 30, 31].map((n) => (3.3 * n) / 128)); // no further than its end
+  near(go("MCP4151-503", all, [["1u", "0x01 0x00"], ["30u", "0x00 0x01"]], "60u", [0, 28, 59]), [1.65, 3.3, 3.3 / 256]);
+  // two of its pins alone are a resistor of so much
+  near(go("MCP4131-502", "pin U1.P0W W output\npin U1.P0B GND input\nR1 VDD W 5k", [["1u", "0x00 0x20"]], "40u", [39]), [(3.3 * 1325) / 6325]);
+});
+
+test("a MAX3232 turns over what goes through it, and sends with voltages over and under ground", () => {
+  const doc = parse("part MCU 3.3V\npart U1 3.3V MAX3232\nport IN\npin MCU.TX TX output\npin U1.T1IN TX input\npin U1.T1OUT L output\npin U1.R1IN L input\npin U1.R1OUT RX output\n@drive\ntime 2m\nMCU.TX on 0..1m".replace("port IN\n", "")), r = simulate(doc), at = (n: string, t: number) => valueAt(r, r.v.get(n)!, t);
+  assert.deepEqual(doc.diagnostics, []);
+  assert.ok(Math.abs(at("L", 5e-4) + 5.44) < 0.01 && Math.abs(at("L", 1.5e-3) - 5.44) < 0.01);
+  assert.ok(at("RX", 5e-4) > 3.2 && at("RX", 1.5e-3) < 0.1);
+});
+
+test("a DHT22 and a DHT11 answer once they were pulled Low for long enough", () => {
+  const go = (chip: string, low: string) => { const doc = parse(`power VDD 3.3\nR1 VDD DQ 5.1k\npart MCU 3.3V\npart U1 3.3V ${chip}\npin MCU.DQ DQ open-drain\npin U1.DATA DQ open-drain\n@drive\nMCU.DQ dht 1m ${low}`); assert.deepEqual(doc.diagnostics, [], chip); return (bytesOf(doc, simulate(doc)).get("DQ") ?? []).map((b) => Number(b.told[0])); };
+  assert.deepEqual(go("DHT22 35.1C 65.2%", "1.1m"), [0x02, 0x8c, 0x01, 0x5f, 0xee]); // as in its datasheet
+  assert.deepEqual(go("AM2302 -10.1C 100%", "2m"), [0x03, 0xe8, 0x80, 0x65, 0xd0]);
+  assert.deepEqual(go("DHT22", "0.9m"), []);
+  assert.deepEqual(go("DHT11 24C 53%", "18m"), [0x35, 0, 0x18, 0, 0x4d]); // as in its own
+  assert.deepEqual(go("DHT11", "10m"), []);
+  assert.ok(parse("part MCU 3.3V\npin MCU.DQ DQ open-drain\nR1 DQ GND 1k\n@drive\nMCU.DQ dht 1m").diagnostics.some((d) => d.message.includes("a line like this is DATA dht START LOW")));
+});

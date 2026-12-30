@@ -1,0 +1,50 @@
+title ひずみゲージの小さな電圧を HX711 で読む
+power VDD 3.3
+R1    VDD P    1k     "ゲージ"
+R2    P   GND  1.002k "ゲージ（重さで変わる）"
+R3    VDD M    1k     "ゲージ"
+R4    M   GND  1k     "ゲージ"
+part MCU  3.3V
+part U1   3.3V HX711
+pin MCU.SCK    SCK  output
+pin MCU.DAT    DAT  input
+pin U1.INA+    P    analog
+pin U1.INA-    M    analog
+pin U1.AVDD    VDD  power
+pin U1.RATE    VDD  input
+pin U1.PD_SCK  SCK  input
+pin U1.DOUT    DAT  output
+
+@drive
+  time 80m
+  MCU.SCK on 52m..52.02m every 100u times 25
+  MCU.SCK on 65m..65.02m every 100u times 25
+
+@show
+  slider R2 996..1.007k
+  wave SCK DAT
+  zoom 45m..75m "用意ができると DAT が下がる"
+  zoom 51.9m..54.6m "25 回で 1 つの数"
+  at 52.41m
+  note "台所のはかりなどの中には、力で少しだけ伸び縮みする抵抗（ひずみゲージ）が 4 つ入っています。いちばん重い物をのせても、P と M の差は電源の 1000 分の 1 ほど、3.3 V なら 3.3 mV しかありません。HX711 は、その差を 128 倍してから 24 bit の数にする IC です。図では R2 だけが 0.2 % 大きく、差は 1.65 mV です。"
+  note "読めるのは、AVDD の半分を 128 で割った ±12.9 mV までです。ゲージにも同じ AVDD をつなぐので、電源が少し変わっても、返る数は変わりません。"
+  note "通信は 2 本だけで、I2C でも SPI でもありません。測り終わると DAT が下がります。そこで SCK を 1 回上げるたびに、上の桁から 1 bit ずつ出てきます。24 回で数が終わり、25 回目で DAT は High に戻ります。"
+  note "SCK の回数は、次に何を測るかも決めます。25 回なら A を 128 倍、26 回なら B を 32 倍、27 回なら A を 64 倍です。変えた後は、4 回分待ってから用意ができます。SCK を 60 µs より長く High にすると、IC は眠ります。"
+  note "RATE が High なら 1 秒に 80 回、Low なら 10 回測ります。電源を入れた後、初めの数が出るまでは 4 回分、ここでは 50 ms かかります。実物では、下の数桁は雑音で揺れます。何回か読んで平均します。"
+
+@style
+  lang ja
+
+@text en
+  title Reading the small voltage of strain gauges with an HX711
+  R1 "gauge"
+  R2 "gauge (goes with the weight)"
+  R3 "gauge"
+  R4 "gauge"
+  zoom "DAT goes down once a number is there"
+  zoom "25 clocks for one number"
+  note "In kitchen scales and the like there are four resistors that a force stretches or presses a little: strain gauges. Even with the heaviest load, the voltage between P and M is only about a thousandth of the supply, 3.3 mV of 3.3 V. An HX711 takes that 128 times and makes a number of 24 bits of it. Here R2 alone is 0.2 % larger, which makes 1.65 mV."
+  note "It reads up to half of AVDD ÷ 128, which is ±12.9 mV here. The gauges are on the same AVDD, so the number stays as it is if the supply changes a little."
+  note "It talks over two lines, neither I2C nor SPI. DAT goes down once it has measured. Then each time SCK goes up, the next bit comes out, the highest first. After 24 of them the number is over, and with the 25th DAT is High again."
+  note "How often SCK goes up also says what is measured next: 25 times for A times 128, 26 for B times 32, 27 for A times 64. After such a change it takes four turns until there is a number. With SCK High for more than 60 µs the IC goes to sleep."
+  note "It measures 80 times a second with RATE High, and 10 times with it Low. The first number after it is switched on takes four turns, 50 ms here. In a real circuit the last few digits move with the noise: read some and take the average."

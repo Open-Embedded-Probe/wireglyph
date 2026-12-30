@@ -145,7 +145,7 @@
 <text class="n" x="24" y="1235">LED1 の電流の最大</text>
 <text class="n" x="24" y="1262">波形の上の枠は、そこで送られているバイトです。番地の後の R は読む、W は書く、× は返事がないことを表します。</text>
 <text class="n" x="24" y="1281">読む側は、最後のバイトに返事をしません。</text>
-<text class="n" x="24" y="1300">仮定: MCU.SDA の出力は 50 Ω。MCU.SCL の出力は 50 Ω。U1 の出力は 50 Ω, High 3.3 V。U1 の GPA と GPB は、電</text>
+<text class="n" x="24" y="1300">仮定: MCU.SDA の出力は 50 Ω。MCU.SCL の出力は 50 Ω。U1 の出力は 50 Ω, High 3.3 V。U1 の入出力の端子は、電</text>
 <text class="n" x="24" y="1319">源を入れた時はどれも入力で、中のプルアップ（100 kΩ）は、設定するまで切れている。割り込みは扱わない。入力に</text>
 <text class="n" x="24" y="1338">流れる電流は 0。LED の Vf は 20 mA 流した時の電圧。</text>
 </svg>

@@ -1,28 +1,28 @@
 title 光の小さな電流を電圧に変える
 power VDD 3.3
-I1   FB  GND  1uA  "フォトダイオード"
+PD1  GND FB   1uA
 OP1  OUT GND  FB   3.3V
 R1   OUT FB   1M
+C1   OUT FB   10p
 part MCU 3.3V
 pin MCU.ADC  OUT  analog 12bit
 
 @show
-  slider I1 0uA..5uA
+  slider PD1 1lx..500lx
   slider R1 100k..10M
   wave OUT FB
   measure high OUT
-  note "フォトダイオードは、当たった光に比例した電流を流します。µA かそれより小さい電流なので、そのままではマイコンで読めません。ここでは、その電流を I1 で表しています。"
-  note "OP1 は、FB が GND と同じ 0 V になるように OUT を動かします。I1 の電流は R1 を通るしかないので、OUT は I1 × R1 になります。1 µA × 1 MΩ で 1 V です。"
+  note "フォトダイオードは、当たった光に比例した電流を流します。µA かそれより小さい電流なので、そのままではマイコンで読めません。矢印の向きとは逆に、FB から GND へ流れます。"
+  note "OP1 は、FB が GND と同じ 0 V になるように OUT を動かします。PD1 の電流は R1 を通るしかないので、OUT は PD1 の電流 × R1 になります。1 µA × 1 MΩ で 1 V です。"
   note "R1 を大きくすると弱い光まで読めますが、OUT が 3.3 V に届くと、それより明るい所は区別できません。"
-  note "実物では、R1 と並べて数 pF のコンデンサーを付けます。フォトダイオードの容量のせいで OUT が揺れるのを防ぐためです。"
+  note "C1 は、フォトダイオードの容量のせいで OUT が揺れるのを防ぎます。明るさが変わらない間は、何もしていません。"
 
 @style
   lang ja
 
 @text en
   title Turning the small current of light into a voltage
-  I1 "photodiode"
-  note "A photodiode gives a current in proportion to the light on it. That is a microampere or less, too little for an MCU to read as it is. I1 stands for that current here."
-  note "OP1 moves OUT until FB is at 0 V, the same as GND. All of the current of I1 has to come through R1, so OUT is at I1 × R1: 1 µA × 1 MΩ is 1 V."
+  note "A photodiode gives a current in proportion to the light on it. That is a microampere or less, too little for an MCU to read as it is. It goes against the arrow of the diode, from FB to GND."
+  note "OP1 moves OUT until FB is at 0 V, the same as GND. All of the current of PD1 has to come through R1, so OUT is at that current × R1: 1 µA × 1 MΩ is 1 V."
   note "A larger R1 reads weaker light, but once OUT is at 3.3 V, anything brighter looks the same."
-  note "With real parts a few picofarads go beside R1. They keep OUT from swinging because of the capacitance of the photodiode."
+  note "C1 keeps OUT from swinging because of the capacitance of the photodiode. While the light does not change, it does nothing."

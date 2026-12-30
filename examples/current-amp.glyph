@@ -1,0 +1,31 @@
+title 電源側の小さな抵抗で電流を測る
+power VBAT 12
+R1     VBAT LOW   10m  max 3W
+LOAD1  LOW GND    2A 12V  "モーターなど"
+AMP1   OUT VBAT LOW  50 3.3V  "電流検出アンプ"
+part MCU  3.3V
+pin MCU.ADC  OUT  analog 12bit
+
+@show
+  slider LOAD1 100m..10
+  slider R1 1m..100m
+  slider AMP1 20..200
+  wave OUT LOW
+  measure high OUT
+  measure current LOAD1
+  note "大きな電流を測る時は、抵抗を小さくします。R1 が 10 mΩ なら、2 A 流れても減る電圧は 0.02 V、熱は 0.04 W だけです。ただし 0.02 V では小さすぎて、マイコンでは細かく読めません。"
+  note "そこで AMP1 が、R1 の両端の差だけを 50 倍にします。2 A で 1 V です。12 V に近い電圧の上の、わずかな差を取り出せるように作られた専用の IC で、倍率は中で決まっています。"
+  note "R1 が電源の側にあるので、負荷の片方は GND につないだままにできます。GND の側に抵抗を入れる方法では、負荷の GND が電流の分だけ持ち上がります。"
+  note "OUT は 3.3 V で頭打ちになります。倍率か R1 を大きくすると細かく読めますが、読める電流の上限は下がります。"
+
+@style
+  lang ja
+
+@text en
+  title Measuring a current with a small resistor at the supply
+  LOAD1 "a motor, say"
+  AMP1 "current-sense amplifier"
+  note "To measure a large current the resistor has to be small. With R1 at 10 mΩ, 2 A take only 0.02 V away and make 0.04 W of heat. But 0.02 V is too little for an MCU to read finely."
+  note "So AMP1 makes the difference between the two ends of R1, and that alone, 50 times as large: 1 V at 2 A. It is an IC made to pick out a small difference on top of nearly 12 V, and how many times it amplifies is set inside it."
+  note "As R1 is on the side of the supply, one end of the load can stay on GND. With a resistor on the side of GND, the ground of the load is lifted as the current grows."
+  note "OUT goes no higher than 3.3 V. A higher gain or a larger R1 reads more finely, but lowers the largest current that can be read."

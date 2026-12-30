@@ -9,7 +9,7 @@ import { promisify } from "node:util";
 import "../src/languages.ts";
 import { measure, valueAt } from "../src/measure.ts";
 import { drivesAt, GND, isSteady, parse, type Doc, type Element, type Wave } from "../src/parse.ts";
-import { cornersOf, ohmsAt, waveAt } from "../src/value.ts";
+import { cornersOf, litAmps, ohmsAt, waveAt } from "../src/value.ts";
 import { changes, contacts, endOf, MODEL, pinId, simulate, vddOf, type Run } from "../src/sim.ts";
 
 const VT = 0.02585, CELSIUS = VT / 8.617333262e-5 - 273.15; // the temperature that VT is of
@@ -21,8 +21,11 @@ function netlist(doc: Doc, values: Map<string, number>, out: Set<string>, gently
   const end = endOf(doc), vdd = vddOf(doc), lines: string[] = [], models: string[] = [], asked: Netlist["asked"] = [];
   const nets = [...new Set([...doc.elements.flatMap((e) => e.nets), ...doc.pins.map((p) => p.net), ...doc.ports.keys()])].filter((n) => n !== GND);
   const N = (net: string) => (net === GND ? "0" : `n${nets.indexOf(net)}`);
-  // a contact that goes by the current in its coil, one way or the other
-  const relay = (e: Element, k: number) => ({ sense: `abs(i(Vi${doc.elements.findIndex((c) => c.ref === e.by!.coil)}))`, model: `.model SW${k} SW(VT=${(e.by!.amps * (1 + MODEL.release)) / 2} VH=${(e.by!.amps * (1 - MODEL.release)) / 2} RON=${MODEL.switchOhms} ROFF=1e12)` });
+  // a contact that goes by the current in its coil, one way or the other, or by the voltage of a net
+  const relay = (e: Element, k: number) => {
+    const { of, at, unit } = e.by!, back = unit === "A" ? MODEL.release : MODEL.lets;
+    return { sense: unit === "A" ? `abs(i(Vi${doc.elements.findIndex((c) => c.ref === of)}))` : `v(${N(of)})`, model: `.model SW${k} SW(VT=${(at * (1 + back)) / 2} VH=${(at * (1 - back)) / 2} RON=${e.ohms ?? MODEL.switchOhms} ROFF=1e12)` };
+  };
   const corners = (w: Wave) => `PWL(${w.shape === "square" ? `0 ${w.middle - w.top} ` : `0 ${w.middle} `}${(w.shape === "square" ? [0, ...cornersOf(w, end)] : cornersOf(w, end + 1 / w.hz)).flatMap((t, k) => { const [one, other] = k % 2 ? [w.middle + w.top, w.middle - w.top] : [w.middle - w.top, w.middle + w.top]; return w.shape === "square" ? [t + end * 1e-9, one, t + end * 1e-7, other] : [t, other]; }).join(" ")})`;
   const source = (name: string, high: number, all = doc.drives, how = changes) => {
     const d = all.find((d) => d.target === name), points: [number, number][] = [[0, 0]];
@@ -52,10 +55,10 @@ function netlist(doc: Doc, values: Map<string, number>, out: Set<string>, gently
     lines.push(`Vi${k} a${k} ${out} 0`); // out of it
     asked.push([e.ref, `i(Vi${k})`, false]);
     if (e.kind === "REG") { lines.push(`B${k} ${p} a${k} I=max(0,min(${v},v(${p})-${c.drop})-v(a${k}))/${MODEL.regulatorOhms}`); return; }
-    const high = c.high ?? vdd, hi = Math.min(high, c.top ?? high), lo = c.low, u = `u${k}`, fast = c.form === "OP" ? 2 * Math.PI * MODEL.bandOp : e.kind === "OP" ? 5e7 : 2e8, not = ["NOT", "NAND", "NOR", "XNOR"].includes(c.form) ? -1 : 1, span = high - lo;
+    const high = c.high ?? vdd, hi = Math.min(high, c.top ?? high), lo = c.low, u = `u${k}`, fast = c.form === "OP" ? 2 * Math.PI * MODEL.bandOp : c.form === "AMP" ? 2 * Math.PI * MODEL.bandOp * v! : e.kind === "OP" ? 5e7 : 2e8, not = ["NOT", "NAND", "NOR", "XNOR"].includes(c.form) ? -1 : 1, span = high - lo;
     const [low, up] = MODEL.schmitt as [number, number], share = `(v(${u})-${lo})/${span}`, level = `(${lo}+${span}*(${!c.schmitt ? "0.5" : not > 0 ? `${up}-${up - low}*${share}` : `${low}+${up - low}*${share}`}))`;
     const x = `v(${p})`, y = `v(${q})`, of = e.nets.length < 3 ? `${x}-${level}` : c.form.endsWith("AND") ? `min(${x},${y})-${level}` : c.form[0] === "X" ? `(abs(${x}-${level})<abs(${y}-${level}) ? (${y}>${level} ? -1 : 1)*(${x}-${level}) : (${x}>${level} ? -1 : 1)*(${y}-${level}))` : `max(${x},${y})-${level}`;
-    lines.push(`C${k} ${u} 0 ${1 / fast}`, `B${k} 0 ${u} I=${e.kind === "OP" ? `${x}-${y}` : `${not}*(${of})`}-v(${u})/${MODEL.gainOp}-1e6*max(v(${u})-${hi},0)+1e6*max(${lo}-v(${u}),0)`);
+    lines.push(`C${k} ${u} 0 ${1 / fast}`, `B${k} 0 ${u} I=${e.kind === "OP" ? `${x}-${y}` : `${not}*(${of})`}-v(${u})/${v ?? MODEL.gainOp}-1e6*max(v(${u})-${hi},0)+1e6*max(${lo}-v(${u}),0)`);
     if (c.openDrain) lines.push(`Bo${k} 0 a${k} I=-v(a${k})*(1-${share})/${MODEL.pullOhms}`); else lines.push(`E${k} o${k} 0 ${u} 0 1`, `R${k} o${k} a${k} ${e.kind === "OP" ? MODEL.outOhms : MODEL.pullOhms}`);
   };
   const element = (e: Element, k: number) => {
@@ -91,7 +94,10 @@ function netlist(doc: Doc, values: Map<string, number>, out: Set<string>, gently
         else lines.push(`I${k} ${a} ${q} ${of}`, `Bi${k} ${a} ${q} I=${most}*(exp(min((v(${a})-v(${q})-${MODEL.sourceVolts})/0.1,30))-exp(min((v(${q})-v(${a})-${MODEL.sourceVolts})/0.1,30)))`);
         break;
       }
-      case "D": lines.push(`D${k} ${a} ${q} DM${k}`); models.push(e.form === "schottky" ? `.model DM${k} D(IS=${MODEL.schottkyAmps} N=${MODEL.schottkyN} RS=0)` : `.model DM${k} D(IS=2.52e-9 N=1.752 RS=0)`);
+      case "PT": lines.push(`B${k} ${a} ${q} I=${litAmps(e, v!)}*(1-exp(min((v(${q})-v(${a}))/${MODEL.litVolts},30)))`); break;
+      case "PD": lines.push(`D${k} ${a} ${q} DP`, `I${k} ${q} ${a} ${litAmps(e, v!)}`); models.push(`.model DP D(IS=${MODEL.litLeak} N=1 RS=0)`); break;
+      case "D": if (e.form === "tvs") { lines.push(`B${k} ${a} ${q} I=${MODEL.zenerAmps}*(exp(min((v(${a})-v(${q})-${v})/0.1,30))-exp(min((v(${q})-v(${a})-${v})/0.1,30)))`); break; }
+        lines.push(`D${k} ${a} ${q} DM${k}`); models.push(e.form === "schottky" ? `.model DM${k} D(IS=${MODEL.schottkyAmps} N=${MODEL.schottkyN} RS=0)` : `.model DM${k} D(IS=2.52e-9 N=1.752 RS=0)`);
         if (v !== null) lines.push(`Bz${k} ${a} ${q} I=-${MODEL.zenerAmps}*exp(min((v(${q})-v(${a})-${v})/0.1,30))`);
         break;
       // ngspice takes no IS under 1e-28: less of it with a source in series comes to the same

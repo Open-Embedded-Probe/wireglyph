@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="606" height="936" viewBox="-198 82 606 936" role="img" lang="ja">
+<title>2 つの電圧を 1 つの端子で読む</title>
+<desc>VR1 10 kΩ 80 % つまみ 1: VDD - A - GND; VR2 10 kΩ 30 % つまみ 2: VDD - B - GND; SPDT1 SEL ≥ 1.5 V (70 Ω) アナログスイッチ: A - Y - B; C1 1 nF: Y - GND; MCU.D5 (output): SEL; MCU.ADC (analog): Y</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env{stroke:#6a7280}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env{stroke:#93a0b3}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="-198" y="82" width="606" height="936"/>
+<linearGradient id="MCU-fill" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="MCU-line" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M-170 110H-8A8 8 0 0 1 0 118V242A8 8 0 0 1 -8 250H-170" fill="url(#MCU-fill)" stroke="url(#MCU-line)" stroke-width="1.5"/>
+<linearGradient id="MCU-2-fill" gradientUnits="userSpaceOnUse" x1="380" y1="0" x2="290" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="MCU-2-line" gradientUnits="userSpaceOnUse" x1="380" y1="0" x2="290" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M380 290H218A8 8 0 0 0 210 298V422A8 8 0 0 0 218 430H380" fill="url(#MCU-2-fill)" stroke="url(#MCU-2-line)" stroke-width="1.5"/>
+<g id="MCU"><title>MCU</title>
+  <g id="MCU.D5"><title>MCU.D5</title>
+  <path class="w" d="M0 180H-58"/>
+  <path class="s" d="M-84 165V195L-58 180Z"/>
+  <path class="a" d="M-84 180H-136"/>
+</g>
+  <text x="-14" y="135" text-anchor="end"><tspan class="id">MCU</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+  <text class="pin" x="-10" y="171" text-anchor="end">D5</text>
+</g>
+<g id="MCU-2"><title>MCU</title>
+  <g id="MCU.ADC"><title>MCU.ADC</title>
+  <path class="w" d="M268 360H210"/>
+  <path class="s" d="M268 360L278 347H302V373H278Z"/>
+  <path class="a" d="M302 360H346"/>
+  <text class="n" x="288" y="364.5" text-anchor="middle">AD</text>
+</g>
+  <text x="224" y="315" text-anchor="start"><tspan class="id">MCU</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+  <text class="pin" x="220" y="351" text-anchor="start">ADC</text>
+</g>
+<g id="net-A"><title>A</title>
+  <path class="w" d="M30 620H110"/>
+  <path class="w" d="M0 270V330"/>
+</g>
+<g id="net-B"><title>B</title>
+  <path class="w" d="M30 890H110"/>
+  <path class="w" d="M0 390V450"/>
+</g>
+<g id="net-Y"><title>Y</title>
+  <path class="w" d="M30 360H210"/>
+  <path class="w" d="M110 360V375"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M110 435V450"/>
+  <path class="w" d="M0 650V710"/>
+  <path class="w" d="M0 920V980"/>
+</g>
+<g id="net-VDD"><title>VDD</title>
+  <path class="w" d="M0 490V590"/>
+  <path class="w" d="M0 760V860"/>
+</g>
+<path class="s" d="M99 450H121M103 455H117M107 460H113"/>
+<path class="s" d="M-12 490H12"/>
+<text x="0" y="480" text-anchor="middle"><tspan class="id">VDD</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+<path class="s" d="M-11 710H11M-7 715H7M-3 720H3"/>
+<path class="s" d="M-12 760H12"/>
+<text x="0" y="750" text-anchor="middle"><tspan class="id">VDD</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+<path class="s" d="M-11 980H11M-7 985H7M-3 990H3"/>
+<g id="SPDT1"><title>SPDT1</title>
+  <g transform="translate(0 360)"><path class="w" d="M0 -30V-12M0 12V30M30 0H22"/><path class="s" d="M22 -1.5L0 -12"/><circle class="si" cx="22" r="2.2"/></g>
+  <text class="id" x="-18" y="356" text-anchor="end">SPDT1</text>
+  <text class="v" x="-18" y="375" text-anchor="end">SEL ≥ 1.5 V (70 Ω)</text>
+  <text class="n" x="-18" y="394" text-anchor="end">アナログスイッチ</text>
+</g>
+<g id="C1"><title>C1</title>
+  <g transform="translate(110 405)"><path class="w" d="M0 -30V-4M0 4V30"/><path class="s" d="M-14 -4H14M-14 4H14"/></g>
+  <text class="id" x="134" y="401" text-anchor="start">C1</text>
+  <text class="v" x="134" y="420" text-anchor="start">1 nF</text>
+</g>
+<g id="VR1"><title>VR1</title>
+  <g transform="translate(0 620)"><path class="s" d="M-9 -30H9V30H-9Z"/><path class="w" d="M30 0H18"/><path class="si" d="M9.5 0l10 -5v10Z"/></g>
+  <text class="id" x="-18" y="616" text-anchor="end">VR1</text>
+  <text class="v" x="-18" y="635" text-anchor="end">10 kΩ 80 %</text>
+  <text class="n" x="-18" y="654" text-anchor="end">つまみ 1</text>
+</g>
+<g id="VR2"><title>VR2</title>
+  <g transform="translate(0 890)"><path class="s" d="M-9 -30H9V30H-9Z"/><path class="w" d="M30 0H18"/><path class="si" d="M9.5 0l10 -5v10Z"/></g>
+  <text class="id" x="-18" y="886" text-anchor="end">VR2</text>
+  <text class="v" x="-18" y="905" text-anchor="end">10 kΩ 30 %</text>
+  <text class="n" x="-18" y="924" text-anchor="end">つまみ 2</text>
+</g>
+<circle class="dot" cx="110" cy="360" r="3.6"/>
+<circle class="port" cx="0" cy="270" r="4"/>
+<circle class="port" cx="0" cy="450" r="4"/>
+<circle class="port" cx="110" cy="620" r="4"/>
+<circle class="port" cx="110" cy="890" r="4"/>
+<text class="net" x="12" y="185" text-anchor="start">SEL</text>
+<text class="net" x="10" y="287" text-anchor="start">A</text>
+<text class="net" x="10" y="443" text-anchor="start">B</text>
+<text class="net" x="160" y="351" text-anchor="middle">Y</text>
+<text class="net" x="70" y="611" text-anchor="middle">A</text>
+<text class="net" x="70" y="881" text-anchor="middle">B</text>
+</svg>

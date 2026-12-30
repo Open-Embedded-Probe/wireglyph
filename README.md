@@ -72,11 +72,13 @@ From the first line that begins with `@` on, the text is about what moves, what 
 | `C1 A B 100n` | Capacitor. `C1 A B 100u polar` is one with a + end, the first named |
 | `L1 A B 100m 70` | Coil. The second value is the resistance of its wire |
 | `D1 A K` | Diode: anode, cathode. With a voltage from 1 V to 60 V, as in `D1 A K 5.1V`, it is a Zener diode, which lets a current through backwards at that voltage. `D1 A K schottky` is a Schottky diode |
+| `TVS1 A B 15V` | TVS diode: over that voltage it lets a current through, either way. For one that does so one way only, use a Zener diode, `D1` |
 | `LED1 A K 2V 20mA` | LED: Vf (forward voltage) from its datasheet, and the current it is given at. Without a current, 20 mA |
 | `VR1 A W B 10k 30%` | Potentiometer: one end, the wiper, the other end. The values are the resistance from end to end and where the wiper is: at 100 % it is at the end that is named first. Without a place it is at 50 % |
 | `SW1 A B` | Switch |
 | `SPDT1 A COM B` | Changeover switch: one end, the moving contact, the other end. It is at the end named first, and at the other while it is on |
 | `SW1 A B by L1 50mA` | A contact of a relay: it closes when the coil `L1` has that much current or more. One coil can move any number of them, and an `SPDT1` too |
+| `SW1 A B by SEL 1.5V 70` | Analog switch: it closes when the net `SEL` is at that voltage or more. The last value is its resistance while it is closed; without it, 1 Ω. An `SPDT1` with the same is a multiplexer that picks one of two |
 | `LOAD1 A B 10mA 3.3V` | A load: anything that takes a current, such as a sensor or a radio, whatever is in it. The values are its current and the voltage it takes it at. It is drawn as a box that says so |
 | `MOT1 A B 6V 100mA 1A 50ms` | DC motor. The values are the voltage it is made for, the current it takes at that while it turns, the current it takes while it stands still, and about how long it takes to come up to speed: 50 ms if left out. While it turns it makes a voltage of its own, and its speed is shown in a circuit that moves |
 | `LAMP1 A B 100mA 5V` | Lamp, with the values of a load. `BZ1` is a buzzer that makes its own tone |
@@ -89,6 +91,7 @@ From the first line that begins with `@` on, the text is about what moves, what 
 | `REF1 K R A 2.5V` | Shunt reference such as a TL431: cathode, reference, anode. The value is the voltage its reference terminal is held at. With two names, as in `REF1 K A`, the reference terminal is on the cathode |
 | `OP1 OUT IN+ IN- 5V` | Op-amp: output, then its two inputs. The value is its supply, from 0 V up; write `±12V` or `-5V 5V` for one with a negative supply. Without it, the first supply in the text, and from the negative one up if there is one. `out 3.5V` is for one whose output does not come up to its supply. With the output on `IN-`, as in `OP1 OUT IN OUT`, it is a voltage follower |
 | `CMP1 OUT IN+ IN- 5V` | Comparator. Add `open-drain` for one that only pulls down |
+| `AMP1 OUT IN+ IN- 50 3.3V` | An amplifier with a fixed gain, such as a current-sense amplifier: its output is so many times the difference of its inputs. Its supply is written as that of an op-amp |
 | `NAND1 OUT A B 3.3V` | Logic gate: output, then its inputs. `NOT` and `BUF` have one input; `AND`, `OR`, `NAND`, `NOR`, `XOR` and `XNOR` have two. Add `schmitt` for one with hysteresis at its inputs, `open-drain` for one that only pulls down |
 | `REG1 OUT IN 3.3V drop 0.3V` | Regulator: output, input. The values are the voltage it gives and how much higher its input has to be. Its third end is on GND |
 | `PC1 A K C E 50%` | Optocoupler: anode and cathode of its LED, collector and emitter of its transistor. The value is the CTR, how much of the current in the LED the transistor carries. Without it, 100 % |
@@ -100,6 +103,8 @@ From the first line that begins with `@` on, the text is about what moves, what 
 | `I1 A B 1mA` | Current source: the current goes through it from the first net to the second. It takes a sine wave too, as in `I1 A B 2mA ±1mA 1kHz` |
 | `NTC1 A B 10k 25C B3950` | Thermistor: its resistance at 25 °C, how warm it is, and its B constant. Without the last two, 25 °C and 3950 |
 | `LDR1 A B 10k 100lx` | Light sensor (CdS cell): its resistance at 10 lx, and the light on it. Without the last, 10 lx |
+| `PT1 C E 30uA 300lx` | Phototransistor: collector, emitter. The values are its current at 100 lx, and the light on it. Without the last, 100 lx |
+| `PD1 A K 1uA 300lx` | Photodiode: anode, cathode. Its values are the same, and its current goes against its arrow |
 | `F1 A B 500mA` | Fuse, and the current it is made for |
 | `pin MCU.IN NET input` | A pin of a part |
 | `part MCU 3.3V` | The supply voltage of a part with pins. It is shown beside its name |
@@ -219,17 +224,18 @@ Components are worked out with simple models, so expect differences from real on
 
 - Resistors, capacitors and coils must have values in a circuit that moves. The rest have defaults: 50 Ω for an `output` or `open-drain`, 2 V at 20 mA for an LED, the middle for a potentiometer, hFE 100, for a MOSFET a threshold of 1.5 V and 0.1 Ω when on, for a JFET 2 V to stop it and 5 mA with its gate at the voltage of its source, and 10 H for a transformer.
 - A closed switch is 1 Ω. A changeover switch never touches both of its ends at once. With `bounce` it is on its way for 1 ms, touching neither, and bounces only where it arrives. The contact of a relay goes over at once when its coil has the current given, and back at 30 % of it; the time that takes and its bouncing are left out.
+- An analog switch closes at once at the voltage given, and opens under 90 % of it. It passes any voltage; a real one passes only what lies within its own supply.
 - A Schottky diode has a Vf of about 0.3 V at 10 mA.
 - The speed of a motor is 100 % with nothing to move. It makes a voltage that goes with its speed, and the more it has to move, the slower it is and the more current it takes. A motor drawn as a `LOAD1` or an `L1` has none of that voltage. A lamp and a buzzer always have the same resistance, so the large current of a lamp just switched on is left out.
 - A voltage source with no resistance given has 0.01 Ω. A current source gives its current up to 60 V. A sine or a triangle wave begins in its middle, going up; a square one at its foot, about to go up.
-- A light sensor has a fifth of its resistance with ten times the light (γ = 0.7).
+- A light sensor has a fifth of its resistance with ten times the light (γ = 0.7). The current of a phototransistor or a photodiode goes evenly with the light. How long they take to respond is left out.
 - A fuse takes 0.1 V at the current it is made for. Over that it gets its red mark, but it does not blow.
-- The voltage of a Zener diode is the one at 5 mA backwards. With a tenth of the current it is about 0.2 V less.
+- The voltage of a Zener diode is the one at 5 mA backwards. With a tenth of the current it is about 0.2 V less. The same goes for a TVS diode.
 - An input reads High at 70 % and Low at 30 % of what its net is at when High. In between it keeps its last reading. That voltage is the one given with the pin, else the supply of the pull-up, else that of the output, else the first supply in the text.
 - Transistors, MOSFETs and JFETs give way and conduct above 40 V.
 - A thyristor or a triac that is on has about 0.9 V left across it, and it stands 600 V. That a fast change of voltage can turn it on, and that it takes time to recover, is left out.
 - A shunt reference never has less than about 1.9 V across it. The least current it needs to work, about 1 mA for a TL431, is left out, so choose its resistor with that in mind.
-- An op-amp amplifies the difference of its inputs up to 100,000 times. The higher the frequency, the less it does, and at 1 MHz it no longer amplifies. Its output has 10 Ω and goes all the way to its supply if no `out` is given. Its inputs draw no current. Offset voltage and a limit to the output current are left out.
+- An op-amp amplifies the difference of its inputs up to 100,000 times. The higher the frequency, the less it does, and at 1 MHz it no longer amplifies. Its output has 10 Ω and goes all the way to its supply if no `out` is given. Its inputs draw no current. Offset voltage and a limit to the output current are left out. An amplifier with a fixed gain (`AMP1`) follows up to 1 MHz, and works with inputs above its supply.
 - A logic gate goes over at half its supply. With `schmitt` it does so at 60 % on the way up and at 35 % on the way down. Its output has 50 Ω.
 - A regulator uses no current of its own and has no limit to what it gives. The LED in an optocoupler has a Vf of about 1.2 V, and how long an optocoupler takes to switch is left out.
 - A transformer has no losses, and its two coils are perfectly coupled. It passes no direct current. Its core does not saturate, so the current in a coil can grow without end.
@@ -255,6 +261,7 @@ Before a picture is given out, the connections are read back from the lines as d
 | A changeover switch without bouncing | [debounce-latch.glyph](examples/debounce-latch.glyph) | [SVG](examples/debounce-latch.en.svg) |
 | Rotary encoder | [encoder.glyph](examples/encoder.glyph) | [SVG](examples/encoder.en.svg) |
 | Three buttons on one pin | [keys-adc.glyph](examples/keys-adc.glyph) | [SVG](examples/keys-adc.en.svg) |
+| Reading two voltages with one pin | [mux.glyph](examples/mux.glyph) | [SVG](examples/mux.en.svg) |
 | A matrix of keys | [key-matrix.glyph](examples/key-matrix.glyph) | [SVG](examples/key-matrix.en.svg) |
 | Keys that look pressed and are not | [key-ghost.glyph](examples/key-ghost.glyph) | [SVG](examples/key-ghost.en.svg) |
 | A diode for each key | [key-diode.glyph](examples/key-diode.glyph) | [SVG](examples/key-diode.en.svg) |
@@ -268,6 +275,7 @@ Before a picture is given out, the connections are read back from the lines as d
 | Narrowing the range of a knob | [pot-range.glyph](examples/pot-range.glyph) | [SVG](examples/pot-range.en.svg) |
 | Temperature with a thermistor | [thermistor.glyph](examples/thermistor.glyph) | [SVG](examples/thermistor.en.svg) |
 | A light that comes on in the dark | [night-light.glyph](examples/night-light.glyph) | [SVG](examples/night-light.en.svg) |
+| Reading how bright it is with a phototransistor | [phototransistor.glyph](examples/phototransistor.glyph) | [SVG](examples/phototransistor.en.svg) |
 | The forward voltage of three kinds of diode | [diodes.glyph](examples/diodes.glyph) | [SVG](examples/diodes.en.svg) |
 | Telling a touch | [touch.glyph](examples/touch.glyph) | [SVG](examples/touch.en.svg) |
 | RC filter that smooths PWM | [rc.glyph](examples/rc.glyph) | [SVG](examples/rc.en.svg) |
@@ -279,6 +287,7 @@ Before a picture is given out, the connections are read back from the lines as d
 | A clock from a Schmitt trigger | [clock.glyph](examples/clock.glyph) | [SVG](examples/clock.en.svg) |
 | A condition to stop, added in the circuit | [interlock.glyph](examples/interlock.glyph) | [SVG](examples/interlock.en.svg) |
 | The small current of light, as a voltage | [photodiode.glyph](examples/photodiode.glyph) | [SVG](examples/photodiode.en.svg) |
+| Holding a moving voltage while it is read | [sample-hold.glyph](examples/sample-hold.glyph) | [SVG](examples/sample-hold.en.svg) |
 | An RC filter and the frequency | [filter.glyph](examples/filter.glyph) | [SVG](examples/filter.en.svg) |
 | A filter of the second order with an op-amp | [filter-op.glyph](examples/filter-op.glyph) | [SVG](examples/filter-op.en.svg) |
 | The small signal of a microphone | [microphone.glyph](examples/microphone.glyph) | [SVG](examples/microphone.en.svg) |
@@ -298,6 +307,7 @@ Before a picture is given out, the connections are read back from the lines as d
 | Joining 3.3 V and 5 V I2C | [i2c-shift.glyph](examples/i2c-shift.glyph) | [SVG](examples/i2c-shift.en.svg) |
 | 5 V signal into 3.3 V | [level-down.glyph](examples/level-down.glyph) | [SVG](examples/level-down.en.svg) |
 | Protecting a pin from a high voltage | [zener.glyph](examples/zener.glyph) | [SVG](examples/zener.en.svg) |
+| Protecting a line that goes both above and below ground | [tvs.glyph](examples/tvs.glyph) | [SVG](examples/tvs.en.svg) |
 | Taking in a 24 V signal, kept apart | [optocoupler.glyph](examples/optocoupler.glyph) | [SVG](examples/optocoupler.en.svg) |
 | Constant current for LEDs | [led-constant.glyph](examples/led-constant.glyph) | [SVG](examples/led-constant.en.svg) |
 | The same current with a single part | [jfet-constant.glyph](examples/jfet-constant.glyph) | [SVG](examples/jfet-constant.en.svg) |
@@ -315,6 +325,7 @@ Before a picture is given out, the connections are read back from the lines as d
 | Current of an H-bridge | [h-bridge-sense.glyph](examples/h-bridge-sense.glyph) | [SVG](examples/h-bridge-sense.en.svg) |
 | Gate resistor and diode | [gate-diode.glyph](examples/gate-diode.glyph) | [SVG](examples/gate-diode.en.svg) |
 | Measuring a current | [current-sense.glyph](examples/current-sense.glyph) | [SVG](examples/current-sense.en.svg) |
+| A current by a small resistor at the supply | [current-amp.glyph](examples/current-amp.glyph) | [SVG](examples/current-amp.en.svg) |
 | Setting the current of an LED with a knob | [current-set.glyph](examples/current-set.glyph) | [SVG](examples/current-set.en.svg) |
 | Switching 12 V | [high-side.glyph](examples/high-side.glyph) | [SVG](examples/high-side.en.svg) |
 | Switching a supply | [power-switch.glyph](examples/power-switch.glyph) | [SVG](examples/power-switch.en.svg) |

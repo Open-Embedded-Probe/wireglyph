@@ -1,0 +1,33 @@
+title 動く電圧を、読む間だけ止めておく
+V1   IN GND     2.5V ±2V 100Hz
+SW1  IN HOLD    by SAMPLE 1.5V 100  "アナログスイッチ"
+C1   HOLD GND   10n
+OP1  OUT HOLD OUT  5V
+part MCU  5V
+pin MCU.D6   SAMPLE  output 3.3V
+pin MCU.ADC  OUT     analog 12bit
+
+@drive
+  time 14m
+  MCU.D6 on 0..200u every 2m times 7
+
+@show
+  slider V1 10Hz..500Hz
+  slider C1 1n..1u
+  wave IN OUT
+  at 4.1m
+  note "マイコンが電圧を読むには、少し時間がかかります。その間に電圧が動くと、正しく読めません。そこで、ある瞬間の電圧をコンデンサーに写し取って、読み終わるまで止めておきます。サンプルホールドと呼ばれ、マイコンのアナログ入力の中にも同じ仕組みがあります。"
+  note "SAMPLE が High の間は SW1 が閉じ、C1 の電圧は IN についていきます。Low になると SW1 が開き、C1 はその時の電圧のまま残ります。"
+  note "OP1 はボルテージフォロワーです。C1 からほとんど電流を取らずに、同じ電圧を OUT に出します。これがないと、つないだ先に電流が流れて、C1 の電圧が下がってしまいます。"
+  note "C1 を 1 µF にすると、SW1 が閉じている短い間に充電しきれず、OUT は IN に追いつきません。小さくすると速く写せますが、実物ではわずかな漏れ電流で電圧が変わりやすくなります。"
+
+@style
+  lang ja
+
+@text en
+  title Holding a moving voltage while it is read
+  SW1 "analog switch"
+  note "It takes an MCU a little time to read a voltage, and if the voltage moves meanwhile, the number is wrong. So the voltage of one moment is copied to a capacitor and kept there until it has been read. This is called sample and hold, and the analog inputs of an MCU have the same inside."
+  note "While SAMPLE is High, SW1 is closed and the voltage of C1 follows IN. When it goes Low, SW1 opens and C1 stays at the voltage it had then."
+  note "OP1 is a voltage follower: it gives the same voltage at OUT and takes next to no current from C1. Without it, what is connected there would draw a current, and the voltage of C1 would fall."
+  note "With C1 at 1 µF, the short time SW1 is closed is not enough to charge it, and OUT does not keep up with IN. A small one is quick, but in a real circuit the tiny currents that leak change its voltage sooner."

@@ -12,12 +12,12 @@ import "../src/languages.ts";
 const LANGS = ["ja", "en"] as const;
 type Words = Record<(typeof LANGS)[number], string>;
 export const GROUPS: { title: Words; examples: string[] }[] = [
-  { title: { ja: "はじめの一歩", en: "First steps" }, examples: ["led", "led-low", "led-three", "button", "debounce-latch", "encoder", "keys-adc", "key-matrix", "key-ghost", "key-diode", "pot", "pot-range", "thermistor", "night-light", "diodes", "touch", "rc", "rc-two", "blink-two", "output-pin", "minimal"] },
+  { title: { ja: "はじめの一歩", en: "First steps" }, examples: ["led", "led-low", "led-three", "button", "debounce-latch", "encoder", "keys-adc", "mux", "key-matrix", "key-ghost", "key-diode", "pot", "pot-range", "thermistor", "night-light", "phototransistor", "diodes", "touch", "rc", "rc-two", "blink-two", "output-pin", "minimal"] },
   { title: { ja: "部品と通信する", en: "Talking to other parts" }, examples: ["uart", "i2c-pullup", "i2c-bus", "i2c-two", "spi", "spi-two", "sensor-pins", "one-wire", "auto-reset"] },
-  { title: { ja: "電圧の違う相手とつなぐ", en: "Joining different voltages" }, examples: ["divider", "level-down", "zener", "i2c-shift", "optocoupler"] },
-  { title: { ja: "オペアンプと論理ゲートを使う", en: "Op-amps and logic gates" }, examples: ["follower", "amplify", "hysteresis", "clock", "interlock", "photodiode"] },
+  { title: { ja: "電圧の違う相手とつなぐ", en: "Joining different voltages" }, examples: ["divider", "level-down", "zener", "tvs", "i2c-shift", "optocoupler"] },
+  { title: { ja: "オペアンプと論理ゲートを使う", en: "Op-amps and logic gates" }, examples: ["follower", "amplify", "hysteresis", "clock", "interlock", "photodiode", "sample-hold"] },
   { title: { ja: "波の形をした信号を扱う", en: "Signals that swing" }, examples: ["filter", "filter-op", "microphone", "pwm-make", "jfet-amplify", "push-pull", "push-pull-op"] },
-  { title: { ja: "大きな電流を入り切りする", en: "Switching larger currents" }, examples: ["led-constant", "jfet-constant", "two-switches", "ir", "relay", "relay-hold", "triac", "motor-start", "motor", "speaker", "select", "h-bridge", "h-bridge-12v", "h-bridge-sense", "gate-diode", "current-sense", "current-set"] },
+  { title: { ja: "大きな電流を入り切りする", en: "Switching larger currents" }, examples: ["led-constant", "jfet-constant", "two-switches", "ir", "relay", "relay-hold", "triac", "motor-start", "motor", "speaker", "select", "h-bridge", "h-bridge-12v", "h-bridge-sense", "gate-diode", "current-sense", "current-amp", "current-set"] },
   { title: { ja: "電源を作る、切り替える", en: "Making and switching supplies" }, examples: ["bypass", "rectifier", "rectifier-bridge", "regulator", "reference", "crowbar", "coin-cell", "power-or", "power-switch", "soft-latch", "high-side", "buck", "flyback", "charge-pump"] },
 ];
 const WORDS = {

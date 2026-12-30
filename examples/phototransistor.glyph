@@ -1,0 +1,27 @@
+title 明るさをフォトトランジスターで読む
+power VDD 3.3
+PT1  VDD SENSE  30uA 300lx
+R1   SENSE GND  10k
+part MCU  3.3V
+pin MCU.ADC  SENSE  analog 12bit
+
+@show
+  slider PT1 1lx..10000lx
+  slider R1 1k..100k
+  wave SENSE PT1
+  measure high SENSE
+  measure current PT1
+  note "フォトトランジスターは、当たった光に比例した電流を流します。100 lx で 30 µA 流れるものなら、300 lx では 90 µA です。R1 を通った電流が電圧になり、マイコンで読めます。"
+  note "明るさの目安は、暗めの廊下で 50 lx、部屋の照明で 300〜500 lx、曇りの屋外で 10000 lx ほどです。"
+  note "SENSE が 3.3 V に近づくと、それより明るくても変わりません。R1 を小さくすると明るい所まで、大きくすると暗い所まで見分けられます。両方は 1 つの抵抗ではできません。"
+  note "光センサーの CdS は明るさで抵抗が変わる部品で、反応に 0.1 秒ほどかかります。フォトトランジスターはずっと速く、赤外線のリモコンや、回転を数えるセンサーにも使えます。"
+
+@style
+  lang ja
+
+@text en
+  title Reading how bright it is with a phototransistor
+  note "A phototransistor carries a current in proportion to the light on it. One that has 30 µA at 100 lx has 90 µA at 300 lx. R1 turns that current into a voltage an MCU can read."
+  note "For a rough idea, a dim corridor has 50 lx, a lit room 300 to 500 lx, and it is about 10000 lx outside under clouds."
+  note "Once SENSE is close to 3.3 V, more light changes nothing. A smaller R1 reads brighter places and a larger one darker places. One resistor cannot do both."
+  note "The CdS light sensor is a part whose resistance goes by the light, and takes about 0.1 s to respond. A phototransistor is much faster, fast enough for infrared remote controls and for sensors that count turns."

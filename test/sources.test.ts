@@ -191,7 +191,7 @@ test("the contacts of a relay go by the current in its coil", () => {
   // one that opens its own coil goes on and off by itself
   const buzz = run("power V 12\nSPDT1 A V N by L1 40mA\nL1 A GND 100m 100\nD1 GND A\nR1 N GND 1k\n@drive\ntime 20m");
   assert.ok(buzz.drives.get("SPDT1")!.length > 4);
-  for (const [line, want] of [["SW2 V X by L9 40mA", "L9 is no coil"], ["SW2 V X by L1", "by is followed by the coil"], ["SW2 V X by L1 40mA\n@drive\nSW2 on 1m..2m", "SW2 is moved by L1"]] as const) assert.match(errors(`power V 12\nL1 V A 1\nR1 A GND 1k\nR2 X GND 1k\n${line}`).join(), new RegExp(want));
+  for (const [line, want] of [["SW2 V X by L9 40mA", "L9 is no coil"], ["SW2 V X by L1", "by is followed by what moves"], ["SW2 V X by L1 40mA\n@drive\nSW2 on 1m..2m", "SW2 is moved by L1"]] as const) assert.match(errors(`power V 12\nL1 V A 1\nR1 A GND 1k\nR2 X GND 1k\n${line}`).join(), new RegExp(want));
 });
 
 test("a motor draws much as it starts, and makes a voltage as it turns", () => {
@@ -245,4 +245,52 @@ test("a shunt reference holds its voltage by the current it takes", () => {
   assert.deepEqual(parse("REF1 A A GND 2.5V").elements[0]!.nets, ["A", "GND"]);
   const doc = parse("power VCC 5\nR1 VCC A 1k\nREF1 A A GND"), l = layout(doc, true).layout!;
   assert.deepEqual([doubts(doc), connectionsHold(doc, l), Boolean(clash(l))], [[], true, false]);
+});
+
+test("an analog switch goes by the voltage of a net, and holds what it leaves", () => {
+  const r = run("V1 C GND 0V..5V 1kHz triangle\nR9 C GND 1k\nV2 IN GND 3V\nSW1 IN W by C 2V 1k\nR1 W GND 1k\n@drive\ntime 1m"), of = r.drives.get("SW1")!;
+  // from 2.5 V up to 5 V, down to 0 V and back: shut from the start, open under 1.8 V, shut again at 2 V
+  assert.deepEqual(of.map((d) => d[1]), [true, false, true]);
+  near(of[1]![0], 0.25e-3 + (5 - 1.8) / 10e3, 0.001); near(of[2]![0], 0.75e-3 + 2 / 10e3, 0.001);
+  near(v(r, "W", 0.25e-3), 1.5); assert.ok(v(r, "W", 0.7e-3) < 1e-6);
+  const mux = "power VDD 3.3\nR1 VDD A 1k\nR2 A GND 2k\nR3 B GND 1k\nSPDT1 A Y B by SEL 1.5V 70\nC1 Y GND 1n\npin MCU.SEL SEL output\npin MCU.ADC Y analog\n@drive\nMCU.SEL on 100u..200u\ntime 300u", m = run(mux);
+  near(v(m, "Y", 90e-6), 2.2); assert.ok(v(m, "Y", 190e-6) < 1e-6); near(v(m, "Y", 290e-6), 2.2);
+  assert.deepEqual(doubts(parse(mux)), []);
+  const hold = "V1 IN GND 2.5V ±2V 100Hz\nSW1 IN H by S 1.5V 100\nC1 H GND 10n\nOP1 OUT H OUT 5V\npin MCU.S S output 3.3V\npin MCU.A OUT analog\n@drive\nMCU.S on 0..1m\ntime 8m", h = run(hold);
+  near(v(h, "OUT", 7e-3), 2.5 + 2 * Math.sin(2 * Math.PI * 0.1)); // the voltage of the moment it opened
+  assert.deepEqual(doubts(parse(hold)), []);
+  const { elements } = parse("pin A.B SEL output\nSW1 A B by SEL 1.5V\nSW2 A B by SEL 1.5V 70");
+  assert.deepEqual(elements.map((e) => [e.by, e.ohms]), [[{ of: "SEL", at: 1.5, unit: "V" }, null], [{ of: "SEL", at: 1.5, unit: "V" }, 70]]);
+  for (const [text, want] of [["SW1 A B by SEL", "by is followed by what moves SW1"], ["SW1 A B by SEL 1.5V", "there is no net SEL"], ["SW1 A B by A 1.5V x", "SW1 may say what it has"], ["SW1 A B by L1 5mA 70", "70 is not understood"], ["SW1 A B by R1 5mA\nR1 A B 1k", "R1 is no coil"], ["SW1 A B by A 1V\n@drive\nSW1 on 0..1m\ntime 1m", "SW1 is moved by A"]] as const) assert.ok(errors(text)[0]?.includes(want), `${text}: ${errors(text)[0]}`);
+});
+
+test("an amplifier of a fixed gain gives so many times the difference, within its supply", () => {
+  const amp = (amps: string, more = "") => run(`power VBAT 12\nR1 VBAT LOW 10m\nI1 LOW GND ${amps}\nAMP1 OUT VBAT LOW 50 3.3V\nR2 OUT GND 10k${more}`);
+  near(v(amp("2A"), "OUT"), 1, 0.002); near(v(amp("20A"), "OUT"), 3.3, 0.002);
+  near(v(run("power VCC 5\npower VEE -5\nV1 A GND 10mV\nAMP1 OUT GND A 100\nR1 OUT GND 1k"), "OUT"), -1, 0.02);
+  // it follows up to 1 MHz, however many times it amplifies: there it is down to 0.7
+  const top = (gain: number) => { const r = run(`V1 A GND ±10mV 1MHz\nAMP1 OUT A GND ${gain} ±5V\nR1 OUT GND 10k\n@drive\ntime 6u`), y = r.v.get("OUT")!; return Math.max(...y.filter((_, k) => r.t[k]! > 3e-6)) / (gain * 10e-3); };
+  near(top(20), Math.SQRT1_2, 0.02); near(top(200), Math.SQRT1_2, 0.02);
+  const doc = parse("R1 A OUT 1k\nAMP1 OUT A GND 50 3.3V\nOP1 B A B\n@show\nslider AMP1 20..200\nslider OP1 1..2");
+  assert.deepEqual([doc.show.sliders.length, doc.diagnostics.length, showOf(doc.elements[1]!, 50)], [1, 1, "×50 (3.3 V)"]);
+  for (const [text, want] of [["AMP1 OUT A B 5V", "AMP1 needs by how many times"], ["AMP1 OUT A B", "AMP1 needs by how many times"], ["AMP1 OUT A B 50 x", "x is not understood"]] as const) assert.ok(errors(text)[0]?.includes(want), `${text}: ${errors(text)[0]}`);
+});
+
+test("light sends a current through a phototransistor and a photodiode, evenly with it", () => {
+  const pt = (light: string, ohms: string) => run(`power VDD 3.3\nPT1 VDD S 30uA ${light}\nR1 S GND ${ohms}`);
+  near(v(pt("", "10k"), "S"), 0.3); near(i(pt("300lx", "10k"), "PT1"), 90e-6, 0.001); near(v(pt("10000lx", "10k"), "S"), 3.3, 0.01);
+  const pd = run("power VDD 3.3\nPD1 GND FB 1uA 200lx\nOP1 OUT GND FB 3.3V\nR1 OUT FB 1M");
+  near(v(pd, "OUT"), 2, 0.002); near(i(pd, "PD1"), -2e-6, 0.001);
+  near(v(run("PD1 A GND 1uA\nR1 A GND 100M"), "A"), 0.0258 * Math.log(1e5), 0.03); // left to itself it is a small cell
+  assert.deepEqual(parse("PT1 A B 30uA 300lx\nPD1 A B 1uA").elements.map((e) => showOf(e, e.value!)), ["90 µA (300 lx)", "1 µA (100 lx)"]);
+  assert.equal(parse("PT1 A B 30uA\nR1 B GND 1k\n@show\nslider PT1 1lx..1000lx").diagnostics.length, 0);
+  for (const text of ["PT1 A B", "PT1 A B 300lx", "PD1 A B 1uA 0lx", "PD1 A B 1V"]) assert.ok(errors(text)[0]?.includes("needs the current it gives at 100 lx"), text);
+});
+
+test("a TVS diode stops either way at its voltage", () => {
+  const at = (volts: string) => v(run(`V1 A GND ${volts}\nR1 A B 1k\nTVS1 B GND 6V`), "B"), back = v(run("V1 GND A 11V\nR1 A B 1k\nTVS1 B GND 6V"), "B");
+  near(at("11V"), 6, 0.002); near(back, -6, 0.002); near(at("4V"), 4, 0.001);
+  assert.deepEqual(parse("TVS1 A B 6V").elements.map((e) => showOf(e, e.value!)), ["Vbr 6 V"]);
+  for (const text of ["TVS1 A B", "TVS1 A B schottky"]) assert.ok(errors(text)[0]?.includes("TVS1 needs the voltage it holds back"), text);
+  assert.ok(errors("TVS1 A B 0.5V")[0]?.includes("from 1 V to 60 V"));
 });

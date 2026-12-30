@@ -1,0 +1,37 @@
+title 2 つの電圧を 1 つの端子で読む
+power VDD 3.3
+VR1   VDD A GND  10k 80%  "つまみ 1"
+VR2   VDD B GND  10k 30%  "つまみ 2"
+SPDT1 A Y B  by SEL 1.5V 70  "アナログスイッチ"
+C1    Y GND  1n
+part MCU 3.3V
+pin MCU.D5   SEL  output
+pin MCU.ADC  Y    analog 12bit
+
+@drive
+  time 400u
+  MCU.D5 on 100u..200u 300u..400u
+
+@show
+  slider C1 100p..100n
+  slider VR1 0%..100%
+  slider VR2 0%..100%
+  wave Y
+  zoom 95u..130u "切り替わる所"
+  at 150u
+  note "SPDT1 はアナログスイッチです。リレーと同じように 2 つの線のどちらかを選びますが、動く部品はなく、SEL の電圧で切り替わります。電圧をそのまま通すので、High と Low だけでなく、つまみの途中の電圧も読めます。"
+  note "D5 が Low の間は A、High の間は B が Y につながります。アナログ入力が足りない時に、端子 1 つで 2 つを順番に読めます。同じ仕組みで 8 つや 16 を選ぶ IC もあります。"
+  note "切り替えた直後の Y には、前の電圧が残っています。C1 を充電し直す時間がかかるためです。C1 を大きくすると、切り替えてから読むまでに長く待つ必要があります。100 nF では、次の切り替えまでに追いつきません。"
+
+@style
+  lang ja
+
+@text en
+  title Reading two voltages with one pin
+  VR1 "knob 1"
+  VR2 "knob 2"
+  SPDT1 "analog switch"
+  zoom "as it goes over"
+  note "SPDT1 is an analog switch. Like a relay it picks one of two lines, but nothing in it moves: the voltage of SEL switches it. It passes a voltage on as it is, so not only High and Low but anything between, as from a knob, can be read."
+  note "While D5 is Low, A is joined to Y, and while it is High, B. Where there are too few analog inputs, one pin reads two voltages in turn. There are ICs that pick one of 8 or 16 in the same way."
+  note "Just after the switch goes over, Y still has the voltage from before: it takes time to charge C1 anew. The larger C1, the longer a program has to wait before it reads. At 100 nF, Y does not get there before the next change."

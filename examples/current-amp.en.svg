@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="737" height="773" viewBox="0 0 737 773" role="img" lang="en">
+<title>Measuring a current with a small resistor at the supply</title>
+<desc>R1 10 mΩ max 3 W: VBAT - LOW; LOAD1 2 A (12 V) a motor, say: LOW - GND; AMP1 ×50 (3.3 V) current-sense amplifier: OUT - VBAT - LOW; MCU.ADC (analog): OUT</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.flow,.grid,.trace,.ghost,.dig,.now{fill:none;stroke-linejoin:round}.flow{stroke-width:4.5;stroke-linecap:round;opacity:.55}.amp,.state,.lane{font-size:13px;font-weight:650}.gate.on{stroke-width:3.4}.burst{fill-opacity:.3;stroke-width:2;stroke-linejoin:round}.warn{font-weight:650}.off{opacity:.38}.gone{opacity:.22}.tick{font-size:12px}.said{paint-order:stroke;stroke-width:4;stroke-linejoin:round}.band{opacity:.13}.trace{stroke-width:2.4}.ghost{stroke-width:1.4;stroke-dasharray:5 4}.dig{stroke-width:2.2}.span{opacity:.1}.tab{opacity:.18}.named{font-size:12.5px;font-weight:650}.whole,.seen{fill-opacity:.16;stroke-width:1.2}.whole{fill:none}.now{stroke-width:1.4}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env{stroke:#6a7280}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}.flow,.now{stroke:#b45309}.head,.amp,.nowdot{fill:#b45309}.bad,.warn{fill:#c81e1e}.burst{fill:#c81e1e;stroke:#c81e1e}.said{stroke:#fbfbfc}.gate,.dig{stroke:#4f46e5}.state,.lane.g{fill:#4f46e5}.lane.t{fill:#0f766e}.trace{stroke:#0f766e}.span,.tab,.named,.seen{fill:#0f766e}.seen{stroke:#0f766e}.whole{stroke:#dce0e6}.ghost{stroke:#6a7280}.grid{stroke:#dce0e6}.band,.tick{fill:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env{stroke:#93a0b3}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}.flow,.now{stroke:#fbbf24}.head,.amp,.nowdot{fill:#fbbf24}.bad,.warn{fill:#f87171}.burst{fill:#f87171;stroke:#f87171}.said{stroke:#12161f}.gate,.dig{stroke:#a5b4fc}.state,.lane.g{fill:#a5b4fc}.lane.t{fill:#5eead4}.trace{stroke:#5eead4}.span,.tab,.named,.seen{fill:#5eead4}.seen{stroke:#5eead4}.whole{stroke:#2c3442}.ghost{stroke:#93a0b3}.grid{stroke:#2c3442}.band,.tick{fill:#93a0b3}}</style>
+<rect class="bg" x="0" y="0" width="737" height="773"/>
+<g transform="translate(119 0)">
+<linearGradient id="MCU-fill" gradientUnits="userSpaceOnUse" x1="590" y1="0" x2="500" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="MCU-line" gradientUnits="userSpaceOnUse" x1="590" y1="0" x2="500" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M590 110H428A8 8 0 0 0 420 118V242A8 8 0 0 0 428 250H590" fill="url(#MCU-fill)" stroke="url(#MCU-line)" stroke-width="1.5"/>
+<path class="flow" d="M0 50V180"/>
+<path class="flow" d="M0 180V270"/>
+<path class="head" d="M7 64L-7 64L0 75Z"/>
+<path class="head" d="M7 254L-7 254L0 265Z"/>
+<g id="MCU"><title>MCU</title>
+  <g id="MCU.ADC"><title>MCU.ADC</title>
+  <path class="w" d="M478 180H420"/>
+  <path class="s" d="M478 180L488 167H512V193H488Z"/>
+  <path class="a" d="M512 180H556"/>
+  <text class="n" x="498" y="184.5" text-anchor="middle">AD</text>
+</g>
+  <text x="434" y="135" text-anchor="start"><tspan class="id">MCU</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+  <text class="pin" x="430" y="171" text-anchor="start">ADC</text>
+</g>
+<g id="net-VBAT"><title>VBAT</title>
+  <path class="w" d="M190 192H176M176 192V220"/>
+  <path class="w" d="M0 50V85"/>
+</g>
+<g id="net-LOW"><title>LOW</title>
+  <path class="w" d="M0 180H190"/>
+  <path class="w" d="M0 145V180"/>
+  <path class="w" d="M0 180V195"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M0 255V270"/>
+</g>
+<g id="net-OUT"><title>OUT</title>
+  <path class="w" d="M250 180H420"/>
+</g>
+<path class="s" d="M164 220H188"/>
+<text x="176" y="244" text-anchor="middle"><tspan class="id">VBAT</tspan><tspan class="v" dx="6">12 V</tspan></text>
+<path class="s" d="M-12 50H12"/>
+<text x="0" y="40" text-anchor="middle"><tspan class="id">VBAT</tspan><tspan class="v" dx="6">12 V</tspan></text>
+<path class="s" d="M-11 270H11M-7 275H7M-3 280H3"/>
+<g id="AMP1"><title>AMP1</title>
+  <g transform="translate(220 180)"><path class="w" d="M-30 0V-12H-20M-20 12H-30"/><path class="w" d="M24 0H30"/><path class="s" d="M-20 -28V28L24 0ZM-16 -12H-8M-16 12H-8M-12 8V16"/></g>
+  <text x="220" y="126" text-anchor="middle"><tspan class="id">AMP1</tspan><tspan class="v" dx="6">×50 (3.3 V)</tspan></text>
+  <text class="n" x="220" y="143" text-anchor="middle">current-sense amplifier</text>
+</g>
+<g id="R1"><title>R1</title>
+  <g transform="translate(0 115)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="20" y="101" text-anchor="start">R1</text>
+  <text class="v" x="20" y="120" text-anchor="start">10 mΩ</text>
+  <text class="n" x="20" y="139" text-anchor="start">max 3 W</text>
+</g>
+<g id="LOAD1"><title>LOAD1</title>
+  <g transform="translate(0 225)"><path class="w" d="M0 -30V-16M0 16V30"/><path class="s load" d="M-25 -16H25V16H-25Z"/></g>
+  <text class="n" x="0" y="229.5" text-anchor="middle">load</text>
+  <text class="id" x="32" y="221" text-anchor="start">LOAD1</text>
+  <text class="v" x="32" y="240" text-anchor="start">2 A (12 V)</text>
+  <text class="n" x="32" y="259" text-anchor="start">a motor, say</text>
+</g>
+<circle class="dot" cx="0" cy="180" r="3.6"/>
+<text class="net" x="89.56" y="171" text-anchor="middle">LOW</text>
+<text class="net" x="350.44" y="171" text-anchor="middle">OUT</text>
+<text class="amp" x="-18" y="120" text-anchor="end">1996.7 mA</text>
+<text class="amp" x="-30" y="230" text-anchor="end">1996.7 mA</text>
+<text class="amp" x="89.56" y="195" text-anchor="middle">11.98 V</text>
+<text class="amp" x="350.44" y="195" text-anchor="middle">1.00 V</text>
+<text class="state" x="520" y="171" text-anchor="start">1239</text>
+</g>
+<g transform="translate(0 306)">
+<path class="grid" d="M54.0 22V288"/><text class="tick" x="54" y="304" text-anchor="middle">100 mA</text><path class="grid" d="M153.2 22V288"/><text class="tick" x="153.1893835712818" y="304" text-anchor="middle">200 mA</text><path class="grid" d="M284.3 22V288"/><text class="tick" x="284.3106164287182" y="304" text-anchor="middle">500 mA</text><path class="grid" d="M383.5 22V288"/><text class="tick" x="383.5" y="304" text-anchor="middle">1 A</text><path class="grid" d="M482.7 22V288"/><text class="tick" x="482.68938357128184" y="304" text-anchor="middle">2 A</text><path class="grid" d="M613.8 22V288"/><text class="tick" x="613.8106164287182" y="304" text-anchor="middle">5 A</text><path class="grid" d="M713.0 22V288"/><text class="tick" x="725" y="304" text-anchor="end">10 A</text><text class="lane t" x="383.5" y="324" text-anchor="middle">LOAD1 a motor, say</text><text class="lane t" x="54" y="18">OUT to GND, voltage</text><path class="grid" d="M54 136H713"/><text class="tick" x="48" y="140" text-anchor="end">0 V</text><path class="grid" d="M54 36H713"/><text class="tick" x="48" y="40" text-anchor="end">3.3 V</text><path class="trace" d="M54 134.48L62.24 134.40L70.47 134.30L78.71 134.20L86.95 134.09L95.19 133.98L103.42 133.86L111.66 133.73L119.90 133.60L128.14 133.46L136.38 133.31L144.61 133.15L152.85 132.98L161.09 132.80L169.32 132.61L177.56 132.41L185.80 132.19L194.04 131.97L202.28 131.73L210.51 131.48L218.75 131.21L226.99 130.93L235.23 130.63L243.46 130.31L251.70 129.97L259.94 129.61L268.18 129.23L276.41 128.83L284.65 128.41L292.89 127.96L301.13 127.48L309.36 126.98L317.60 126.45L325.84 125.88L334.07 125.28L342.31 124.65L350.55 123.97L358.79 123.26L367.02 122.51L375.26 121.71L383.50 120.86L391.74 119.96L399.98 119.02L408.21 118.01L416.45 116.95L424.69 115.82L432.92 114.62L441.16 113.36L449.40 112.02L457.64 110.60L465.88 109.10L474.11 107.50L482.35 105.82L490.59 104.03L498.83 102.14L507.06 100.14L515.30 98.02L523.54 95.78L531.77 93.40L540.01 90.88L548.25 88.21L556.49 85.39L564.73 82.40L572.96 79.23L581.20 75.88L589.44 72.33L597.67 68.57L605.91 64.59L614.15 60.38L622.39 55.92L630.63 51.19L638.86 46.19L647.10 40.90L655.34 36.00L663.58 36.00L671.81 36.00L680.05 36.00L688.29 36.00L696.52 36.00L704.76 36.00L713 36.00"/><text class="lane t" x="54" y="162">LOW to GND, voltage</text><path class="grid" d="M54 280H713"/><text class="tick" x="48" y="284" text-anchor="end">0 V</text><path class="grid" d="M54 180H713"/><text class="tick" x="48" y="184" text-anchor="end">12 V</text><path class="trace" d="M54 180.01L62.24 180.01L70.47 180.01L78.71 180.01L86.95 180.01L95.19 180.01L103.42 180.01L111.66 180.01L119.90 180.01L128.14 180.01L136.38 180.01L144.61 180.02L152.85 180.02L161.09 180.02L169.32 180.02L177.56 180.02L185.80 180.02L194.04 180.02L202.28 180.02L210.51 180.02L218.75 180.03L226.99 180.03L235.23 180.03L243.46 180.03L251.70 180.03L259.94 180.04L268.18 180.04L276.41 180.04L284.65 180.04L292.89 180.04L301.13 180.05L309.36 180.05L317.60 180.05L325.84 180.06L334.07 180.06L342.31 180.06L350.55 180.07L358.79 180.07L367.02 180.07L375.26 180.08L383.50 180.08L391.74 180.09L399.98 180.09L408.21 180.10L416.45 180.10L424.69 180.11L432.92 180.12L441.16 180.12L449.40 180.13L457.64 180.14L465.88 180.15L474.11 180.16L482.35 180.17L490.59 180.18L498.83 180.19L507.06 180.20L515.30 180.21L523.54 180.22L531.77 180.23L540.01 180.25L548.25 180.26L556.49 180.28L564.73 180.29L572.96 180.31L581.20 180.33L589.44 180.35L597.67 180.37L605.91 180.39L614.15 180.42L622.39 180.44L630.63 180.47L638.86 180.49L647.10 180.52L655.34 180.55L663.58 180.59L671.81 180.62L680.05 180.66L688.29 180.70L696.52 180.74L704.76 180.78L713 180.83"/><path class="now" d="M482.69 22V288"/><circle class="nowdot" cx="482.69" cy="105.74538564113674" r="4.5"/><text class="amp said" x="473.69" y="95.74538564113674" text-anchor="end">1.00 V</text><circle class="nowdot" cx="482.69" cy="180.16640037897542" r="4.5"/><text class="amp said" x="491.69" y="200.16640037897542" text-anchor="start">11.98 V</text>
+</g>
+<path class="grid" d="M24 644H713"/><text class="v" x="442.2" y="662">998 mV</text><text class="id" x="560.12" y="662"></text>
+<text class="n" x="24" y="662">OUT to GND, voltage</text>
+<path class="grid" d="M24 671H713"/><text class="v" x="442.2" y="689">2 A</text><text class="id" x="560.12" y="689"></text>
+<text class="n" x="24" y="689">LOAD1, current</text>
+<text class="n" x="24" y="716">Assumed: inputs draw no current; MCU.ADC 12 bit: 0–3.3 V → 0–4095; a load is a resistance that takes</text>
+<text class="n" x="24" y="735">its current at its voltage; an amplifier of so many times draws no current at its inputs, and follows</text>
+<text class="n" x="24" y="754">up to 1 MHz.</text>
+</svg>

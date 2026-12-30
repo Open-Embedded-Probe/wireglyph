@@ -64,6 +64,8 @@ function symbol(e: Placed["el"], of: Symbols, m: Moment, lies: boolean): string[
       if (e.kind === "LDR") box.push(path(s, "M-28 -11L-18 -4M-28 2L-18 9"), `<path class="${si}" d="M-12 0l-7 -.8l3.7 -5.3zM-12 13l-7 -.8l3.7 -5.3z"/>`);
       return box;
     }
+    // light falls on them from the side
+    case "PT": return [path(lead, "M0 -30V-18M0 18V30"), path(s, "M-12 -14V14M-12 -7L0 -18M-12 7L0 18M-34 -11L-24 -4M-34 2L-24 9"), `<path class="${si}" d="M-.5 17.5L-9.1 15L-3.7 9.2ZM-18 0l-7 -.8l3.7 -5.3zM-18 13l-7 -.8l3.7 -5.3z"/>`];
     case "L": if (e.form === "relay" && of === "iec") return [path(lead, "M0 -30V-9M0 9V30"), path(s, "M-15 -9H15V9H-15Z")]; // the coil of a relay
       return [path(lead, "M0 -30V-24M0 24V30"), path(s, "M0 -24a8 8 0 0 1 0 16a8 8 0 0 1 0 16a8 8 0 0 1 0 16")];
     case "Q": return [...round(-8, 21), path("w", "M-30 0H-12"), path(s + off, "M-12 -14V14M-12 -7L0 -18V-30M-12 7L0 18V30"), `<path class="${si}${off}" d="${e.p ? "M-9.6 9.2L-6.2 18L-.5 11.8Z" : "M-.5 17.5L-9.1 15L-3.7 9.2Z"}"/>`];
@@ -80,9 +82,11 @@ function symbol(e: Placed["el"], of: Symbols, m: Moment, lies: boolean): string[
         ? [path(lead, "M0 -30V-13M0 13V30"), path(s, on ? "M0 13V-13" : "M0 13L-12 -13"), ...(push ? [path("a as", `M${on ? 0 : -6} 0H-22`), path(s, "M-23 -7H-28V7H-23M-28 0H-23")] : [])]
         : [path(lead, "M0 -30V-18M0 18V30"), path(s, !push ? (on ? "M0 10V-10" : "M0 10L-12 -14") : on ? "M-4 -20V20M-4 0H-18M-18 -8V8" : "M-14 -20V20M-14 0H-28M-28 -8V8"), `<circle class="${s}" cy="-14" r="4"/><circle class="${s}" cy="14" r="4"/>`];
     }
-    case "LED": case "D": {
-      const body = [path(lead, "M0 -30V-9M0 9V30"), path(s, `M-11 -9H11L0 9Z${e.form === "schottky" ? "M-7 14H-11V9H11V4H7" : e.kind === "LED" || e.value === null ? "M-11 9H11" : of === "iec" ? "M-11 9H11V3" : "M-15 14L-11 9H11L15 4"}`), ...(of === "iec" ? [path(lead, "M0 -9V9")] : [])];
+    case "LED": case "D": case "PD": {
+      if (e.form === "tvs") return [path(lead, "M0 -30V-15M0 15V30"), path(s, "M-10 -15H10L0 0ZM-10 15H10L0 0ZM-13 5V0H13V-5")]; // two in a row, against each other
+      const body = [path(lead, "M0 -30V-9M0 9V30"), path(s, `M-11 -9H11L0 9Z${e.form === "schottky" ? "M-7 14H-11V9H11V4H7" : e.kind !== "D" || e.value === null ? "M-11 9H11" : of === "iec" ? "M-11 9H11V3" : "M-15 14L-11 9H11L15 4"}`), ...(of === "iec" ? [path(lead, "M0 -9V9")] : [])];
       if (e.kind === "LED") body.push(path(s, "M-15 -3L-25 4M-15 6L-25 13"), `<path class="${si}" d="M-28 6l7 -.8l-3.7 -5.3zM-28 15l7 -.8l-3.7 -5.3z"/>`);
+      if (e.kind === "PD") body.push(path(s, "M-31 -11L-21 -4M-31 2L-21 9"), `<path class="${si}" d="M-15 0l-7 -.8l3.7 -5.3zM-15 13l-7 -.8l3.7 -5.3z"/>`);
       return body;
     }
     default: return chip(e, of);

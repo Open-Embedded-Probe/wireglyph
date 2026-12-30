@@ -359,7 +359,7 @@ LED2  B   D0    1.8V
 | `0x0C` | `0x01` で光らせる。初めは消えている |
 | `0x0F` | `0x01` ですべてを光らせる（試験用） |
 
-LED は、キーマトリクスのように、格子に並べて描きます。
+LED は、キーマトリクスのように、格子に並べて描きます。IC を使わず、マイコンの端子へ直接つないだ LED やキーも同じです。列ごとの抵抗があっても格子になります。
 
 `HT16K33` は、16 行 × 8 桁の LED を、I2C で受け取ったとおりに光らせます。`ROW0`〜`ROW15` と `COM0`〜`COM7` は `output`、`VDD` は `power` の端子です。番地は `0x70` です。
 
@@ -544,6 +544,7 @@ R7  VDD DQ  4.7k
 
 - `0x44` で測り始め、12 bit なら 750 ms、9 bit なら 93.75 ms で終わります。`0xBE` で 9 バイトまで読めます。測り終わる前は、前の値（初めは 85 ℃）が返ります。`0x4E` で警報の温度と細かさを書けます。
 - 番号は、どの `DS18B20` も `28 01 00 00 00 00 00` と検査の 1 バイトです。`0x33` で読み、`0x55` で名指しできます。つなぐのは、1 本の線に 1 つだけにします。
+- 端子は `DQ` と `VDD` です。`VDD` を GND につないで、線から電源をとる使い方はありません。
 
 ### 距離、湿度、サーボの部品
 
@@ -552,7 +553,28 @@ R7  VDD DQ  4.7k
 `DHT22`（`AM2302` も同じ）と `DHT11` は、線 1 本で温度と湿度を返します。`part U1 3.3V DHT22 25C 50%` のように書きます。`DATA` は `open-drain` で、線にプルアップがいります。読むには `MCU.DQ dht 1m 1.1m` のように書き、最後の値が、MCU が線を Low にしておく長さです。`DHT22` は 1 ms 以上、`DHT11` は 18 ms 以上です。
 
 `SG90` は、`PWM`（`input`）に来るパルスの幅で向きを変えるサーボです。ページでは、端子の横に今の角度が出ます。
-- 端子は `DQ` と `VDD` です。`VDD` を GND につないで、線から電源をとる使い方はありません。
+
+`ADXL345` は、止まっている物の傾きが分かる加速度センサーです。傾きは `part U1 3.3V ADXL345 30deg` のように -180〜180 度で書き、`slider U1 -90deg..90deg` のように動かせます。書かなければ 0 度です。I2C でつなぎ、番地は `0x53`（`SDO` が High なら `0x1D`）です。`0x2D` に `0x08` を書くと測り始めます。`0x2C` が測る速さ、`0x31` が範囲で、X、Y、Z を `0x32` から順に読みます。
+
+`TSOP38238` は、リモコンの赤外線を受ける IC です。`part U1 3.3V TSOP38238 LED1` のように、光を受ける相手の LED を書きます。その LED が 38 kHz で点滅している間、`OUT`（`output`）が Low になります。型番の終わりが速さで、30、33、36、38、40、56 kHz があります。`OSRB38C9AA` と `VS1838B` は、`TSOP38238` と同じに扱います。
+
+### 文字を出す液晶
+
+`SC1602` は、16 文字 × 2 行の液晶です。中には HD44780 が入っています。`LCD1602` と `HD44780` も同じです。`AQM0802`（8 文字 × 2 行）と `AQM1602`（16 文字 × 2 行）には、I2C で送ります。番地は `0x3E` です。映っている文字は箱の中に出て、送るたびに 1 文字ずつ増えます。
+
+- `SC1602` の端子は `RS`、`E`、`DB0`〜`DB7` で、どれも `input` です。4 本で使う時は、`DB4`〜`DB7` だけを書きます。`RW` は、書かなければ GND とみなします。4 本で送るには、`@drive` に `lcd` の行を書きます。
+- `AQM0802` では、番地の次の 1 バイトが、後に続くものを表します。`0x00` なら命令、`0x40` なら文字です。コントラスト（`0x39` `0x70` `0x56`）と電源（`0x6C`）を設定し、表示を始める（`0x0C`）まで、何も映りません。
+- 両方に共通の命令は次のとおりです。
+
+| 送る 1 バイト | 働き |
+|---|---|
+| `0x01` | 全部消して、初めに戻る |
+| `0x02` | 初めに戻る |
+| `0x04`〜`0x07` | 1 文字ごとに進む向き。`0x06` で右へ |
+| `0x08`〜`0x0F` | 表示を消す。`0x0C` からは映す |
+| `0x10`〜`0x1F` | 次の文字の場所か、映すもの全体を動かす |
+| `0x20`〜`0x3F` | 線が 4 本か 8 本か、文字が 1 行か 2 行か。`0x28` は 4 本で 2 行 |
+| `0x80`〜`0xE7` | 次の文字の場所。1 行目の初めが `0x80`、2 行目の初めが `0xC0` |
 
 ### 2 本の線の差で送る IC
 
@@ -746,6 +768,8 @@ R6  LOAD GND  10
 | `MCU.D6 ws2812 5u 0xFF4000 0x0040FF` | 並んだ `WS2812B` に色を送る。始める時刻と、LED 1 つごとの色（赤、緑、青を 2 桁ずつ） |
 | `MCU.DQ 1wire 100u 0xCC 0xBE read 2` | 1-Wire で送る。始める時刻、送るバイト、`read` の後に読むバイト数の順。初めの呼びかけ（0.48 ms の Low）も、毎回ここで送ります |
 | `MCU.DQ dht 1m 1.1m` | `DHT22` か `DHT11` に頼む。始める時刻と、線を Low にしておく長さ。返ってきたバイトは波形の上に出ます |
+| `MCU.IR nec 1m 0x00 0x45` | リモコンの信号（NEC 方式、38 kHz）を送る。始める時刻、機器の番号、ボタンの番号の順。それぞれを逆にしたバイトも続けて送ります。`output` の端子は High の間、`open-drain` の端子は引く間に、LED を光らせます |
+| `MCU.RS MCU.E MCU.D4 MCU.D5 MCU.D6 MCU.D7 lcd 50u init 0x28 0x0C 0x01 "Hello"` | 文字の液晶に、4 本の線で送る。端子はこの順に書き、始める時刻、命令、`"文字"` と続けます。`init` は、電源を入れた後に要る、4 本の形への切り替えです。液晶の処理が終わるのを待ちながら送ります |
 | `MCU.SCL MCU.SDA i2c 5u 100kHz write 0x20 0x12 0x01` | I2C で書く。`write` の後は、7 bit の番地、送る値の順 |
 | `MCU.SCL MCU.SDA i2c 5u 100kHz write 0x20 0x13 read 0x20 1` | 続けて読む。`read` の後は、番地と、受け取るバイト数。番地だけなら、返事があるかを確かめるだけです。途中で止めず、もう一度始めます |
 
@@ -868,6 +892,9 @@ R6  LOAD GND  10
 - `HC-SR04` は、`TRIG` が Low に戻った 200 µs 後に `ECHO` を High にし、1 cm につき 58 µs 続けます。音がそれて戻らない時、温度による音の速さの違い、誤差は扱いません。
 - `DHT22` と `DHT11` が返すのは、頼まれた瞬間の値です。実物は 1 つ前に測った値を返し、次まで 2 秒空ける必要があります。0 と 1 の High は 27 µs と 70 µs です。
 - `SG90` は、1 ms で −90°、1.5 ms で真ん中、2 ms で 90° を向き、60° 回るのに 0.1 秒かかります。初めは真ん中とみなします。モーターの電流と、かかる力は扱いません。`PWM` は 2 V から High とみなします（データシートにはありません）。
+- `TSOP38238` などは、LED に 1 mA を超える電流が流れれば光ったとみなします。10 回の点滅の後に Low になり、最後の点滅から 11 回分の後に戻ります。離した `OUT` は、中の 30 kΩ で High になります。距離、向き、部屋の明かり、長く続く点滅で感度が下がる働きは扱いません。
+- `ADXL345` は、Y 軸のまわりにだけ傾くとし、X に重力の sin、Z に cos を出します。初めの値は、測り始めてから 1.1 ms と 1 回分の時間の後に出ます。動きによる加速度、雑音、ずれ、軽くたたいた時の検出、ためておく記憶、スリープ、SPI、`INT` の端子は扱いません。
+- `SC1602` は、命令や文字 1 つに 37 µs、全部消すのに 1.52 ms かかり、`AQM0802` は 26.3 µs と 1.08 ms かかります。その間に来たものは捨てます。自分で作る文字、カーソル、読み出し、`VO` による濃さ、電源を入れた後の待ち時間は扱いません。文字は日本向けのもので、`0xA1`〜`0xDF` が半角カナです。
 - `MAX31855` は、1 ℃ をいつも 41.276 µV とみなします。`T-` は、中で GND に 1 kΩ でつながっているものとします。返すのは、`CS` が Low になる直前の値です。測るのにかかる約 0.1 秒、断線や短絡を知らせるビット（いつも 0）は扱いません。
 - `LM75B` は、読まれた瞬間の温度を返します。実物が測るのは 100 ms に 1 回です。`OS` の向きは変えられますが、割り込みの使い方、続けて超えた回数を数える設定、休ませる設定は扱いません。
 - `TMP102` も、読まれた瞬間の温度を返します。1 回だけ測る使い方と、`ADD0` を `SDA` か `SCL` につなぐ使い方はありません。ほかは `LM75B` と同じ扱いです。
@@ -935,6 +962,13 @@ R6  LOAD GND  10
 | キーマトリクス | [key-matrix.glyph](examples/key-matrix.glyph) | [SVG](examples/key-matrix.svg) |
 | 押していないキーが見える理由 | [key-ghost.glyph](examples/key-ghost.glyph) | [SVG](examples/key-ghost.svg) |
 | キーごとのダイオード | [key-diode.glyph](examples/key-diode.glyph) | [SVG](examples/key-diode.svg) |
+| 74HC138 で、キーマトリクスの端子を減らす | [key-decoder.glyph](examples/key-decoder.glyph) | [SVG](examples/key-decoder.svg) |
+| キーマトリクスを、I2C の 2 本で読む | [key-expander.glyph](examples/key-expander.glyph) | [SVG](examples/key-expander.svg) |
+| LED マトリクス：6 本の端子で 9 個の LED | [led-matrix.glyph](examples/led-matrix.glyph) | [SVG](examples/led-matrix.svg) |
+| 3 本の端子で 6 個の LED（チャーリープレキシング） | [led-charlie.glyph](examples/led-charlie.glyph) | [SVG](examples/led-charlie.svg) |
+| 7 セグメント LED 2 桁を、マイコンから順に光らせる | [led-digits.glyph](examples/led-digits.glyph) | [SVG](examples/led-digits.svg) |
+| LED マトリクスを、3 本の線で光らせる | [led-matrix-shift.glyph](examples/led-matrix-shift.glyph) | [SVG](examples/led-matrix-shift.svg) |
+| 4 本の線で、7 セグメントに数字を出す | [segment-decoder.glyph](examples/segment-decoder.glyph) | [SVG](examples/segment-decoder.svg) |
 | マイコンを動かすために要る部品 | [minimal.glyph](examples/minimal.glyph) | [SVG](examples/minimal.svg) |
 | LED | [led.glyph](examples/led.glyph) | [SVG](examples/led.svg) |
 | Low で光らせる LED | [led-low.glyph](examples/led-low.glyph) | [SVG](examples/led-low.svg) |
@@ -1001,6 +1035,7 @@ R6  LOAD GND  10
 | 電源を切っても残る記憶を、I2C で使う | [eeprom.glyph](examples/eeprom.glyph) | [SVG](examples/eeprom.svg) |
 | 温度と湿度を、測り終わるのを待って読む | [humidity.glyph](examples/humidity.glyph) | [SVG](examples/humidity.svg) |
 | 気温、湿度、気圧を BME280 で測る | [air.glyph](examples/air.glyph) | [SVG](examples/air.svg) |
+| 加速度センサーで傾きを測る | [tilt.glyph](examples/tilt.glyph) | [SVG](examples/tilt.svg) |
 | 熱電対の小さな電圧を MAX31855 で温度にする | [thermocouple.glyph](examples/thermocouple.glyph) | [SVG](examples/thermocouple.svg) |
 | 明るさを測る | [light-sensor.glyph](examples/light-sensor.glyph) | [SVG](examples/light-sensor.svg) |
 | 決めた温度を超えたら、ファンを回す | [thermostat.glyph](examples/thermostat.glyph) | [SVG](examples/thermostat.svg) |
@@ -1010,6 +1045,8 @@ R6  LOAD GND  10
 | 1 本の線で、つないだ LED の色を変える | [ws2812.glyph](examples/ws2812.glyph) | [SVG](examples/ws2812.svg) |
 | 7 セグメント LED を順に光らせる | [max7219.glyph](examples/max7219.glyph) | [SVG](examples/max7219.svg) |
 | たくさんの LED を I2C の 2 本で光らせる | [matrix-i2c.glyph](examples/matrix-i2c.glyph) | [SVG](examples/matrix-i2c.svg) |
+| 小さな液晶に、I2C で文字を出す | [lcd-i2c.glyph](examples/lcd-i2c.glyph) | [SVG](examples/lcd-i2c.svg) |
+| 16 文字 × 2 行の液晶を、6 本の線で動かす | [lcd.glyph](examples/lcd.glyph) | [SVG](examples/lcd.svg) |
 | ボタンが押された時だけ、IC が MCU を呼ぶ | [io-expander-int.glyph](examples/io-expander-int.glyph) | [SVG](examples/io-expander-int.svg) |
 | SPI のフラッシュメモリーに書いて、読む | [flash.glyph](examples/flash.glyph) | [SVG](examples/flash.svg) |
 | 可変抵抗のつまみを、MCU から回す | [digital-pot.glyph](examples/digital-pot.glyph) | [SVG](examples/digital-pot.svg) |
@@ -1030,6 +1067,7 @@ R6  LOAD GND  10
 | 部品 1 つで LED の電流をそろえる | [jfet-constant.glyph](examples/jfet-constant.glyph) | [SVG](examples/jfet-constant.svg) |
 | 1 つの端子で 2 つを入り切り | [two-switches.glyph](examples/two-switches.glyph) | [SVG](examples/two-switches.svg) |
 | 赤外線リモコンの LED | [ir.glyph](examples/ir.glyph) | [SVG](examples/ir.svg) |
+| リモコンの信号を受けて、読み取る | [ir-receive.glyph](examples/ir-receive.glyph) | [SVG](examples/ir-receive.svg) |
 | リレー | [relay.glyph](examples/relay.glyph) | [SVG](examples/relay.svg) |
 | リレーを IC で動かす | [relay-ic.glyph](examples/relay-ic.glyph) | [SVG](examples/relay-ic.svg) |
 | 3.3 V の電源だけで、リレーを動かす | [relay-mos.glyph](examples/relay-mos.glyph) | [SVG](examples/relay-mos.svg) |

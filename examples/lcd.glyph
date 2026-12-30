@@ -1,0 +1,41 @@
+title 16 文字 × 2 行の液晶を、6 本の線で動かす
+part MCU  5V
+part U1   5V SC1602
+pin MCU.D7   RS  output
+pin MCU.D6   E   output
+pin MCU.D5   D4  output
+pin MCU.D4   D5  output
+pin MCU.D3   D6  output
+pin MCU.D2   D7  output
+pin U1.RS    RS  input
+pin U1.E     E   input
+pin U1.DB4   D4  input
+pin U1.DB5   D5  input
+pin U1.DB6   D6  input
+pin U1.DB7   D7  input
+
+@drive
+  time 10m
+  MCU.D7 MCU.D6 MCU.D5 MCU.D4 MCU.D3 MCU.D2 lcd 100u init 0x28 0x0C 0x06 0x01 "Hello, world!" 0xC0 "24.5 C"
+
+@show
+  wave RS E D7
+  zoom 0..4.8m "4 本で送る形に切り替える"
+  zoom 6.5m..6.72m "初めの 4 文字"
+  at 9m
+  note "SC1602 のような液晶には、HD44780 という IC か、同じ働きの IC が入っています。RS が Low なら命令、High なら文字です。E を High から Low にした時に、データの線を読みます。"
+  note "データは本来 8 本ですが、4 本でも使えます。上の 4 桁、下の 4 桁の順に、E を 2 回動かして送ります。電源を入れた直後は 8 本の形なので、0x3 を 3 回送ってから 0x2 を送り、4 本の形に切り替えます。"
+  note "続けて、0x28 で 2 行、0x0C で表示を始め、0x06 で右へ進む向き、0x01 で全部消します。0xC0 は 2 行目の初めです。1 つに 37 µs、消すのには 1.52 ms かかります。待たずに送ると、文字が抜けます。"
+  note "液晶には、ほかに R/W と、濃さを決める VO があります。書くだけなら R/W は GND につなぎます。VO は、可変抵抗で 0〜1 V ほどにします。何も映らない時や、四角だけが並ぶ時は、まず VO を回してみます。"
+
+@style
+  lang ja
+
+@text en
+  title Driving a display of two lines with 16 letters over six wires
+  zoom "changing over to four lines"
+  zoom "the first four letters"
+  note "In displays such as an SC1602 there is an HD44780, or an IC that does the same. With RS Low it is told an instruction, and with RS High a letter. It looks at the data as E goes from High to Low."
+  note "There are eight lines for data, but four will do: the upper half of a byte goes first and then the lower one, with E moved for each. After power-up it expects eight, so 0x3 is sent three times and then 0x2, to change over to four."
+  note "Then 0x28 is for two lines, 0x0C turns the display on, 0x06 has it go on to the right and 0x01 clears it. 0xC0 is the beginning of the second line. Each takes 37 µs, and clearing takes 1.52 ms. Sent without waiting, letters go missing."
+  note "Such a display has R/W and VO too. R/W goes to GND if it is only written to. VO sets how dark it is, with some 0 to 1 V from a potentiometer. If nothing is seen, or only a row of blocks, turn that first."

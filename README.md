@@ -356,7 +356,7 @@ Its pins are `SEGA` to `SEGG` and `SEGDP` for the segments, `DIG0` to `DIG7` for
 | `0x0C` | `0x01` lights them. At first they are off |
 | `0x0F` | `0x01` lights everything, as a test |
 
-The LEDs are drawn in a grid, as the keys of a matrix are.
+The LEDs are drawn in a grid, as the keys of a matrix are. So are LEDs or keys that go straight to the pins of an MCU, with a resistor in each column too.
 
 An `HT16K33` lights 16 rows by 8 digits of LEDs as it is told over I2C. `ROW0` to `ROW15` and `COM0` to `COM7` are `output`, and `VDD` is a `power` pin. Its address is `0x70`.
 
@@ -541,6 +541,7 @@ R7  VDD DQ  4.7k
 
 - `0x44` has it measure, which takes 750 ms with 12 bits and 93.75 ms with 9. After `0xBE` up to nine bytes can be read. Until it is done they hold the value from before, at first 85 °C. `0x4E` writes the temperatures to warn of and the resolution.
 - The number of every `DS18B20` is `28 01 00 00 00 00 00` and a byte to check it by. `0x33` reads it, and `0x55` calls the one with that number. Put only one of them on a line.
+- Its pins are `DQ` and `VDD`. Taking the supply from the line, with `VDD` on GND, is left out.
 
 ### Parts for distances, for damp air, and a servo
 
@@ -549,7 +550,28 @@ An `HC-SR04` measures a distance by sound. Write how far away something is as in
 A `DHT22`, which is an `AM2302` too, and a `DHT11` give a temperature and a humidity over a single line. Write them as in `part U1 3.3V DHT22 25C 50%`. `DATA` is an `open-drain`, and the line needs a pull-up. To read one, write `MCU.DQ dht 1m 1.1m`, where the last value is how long the MCU holds the line Low: 1 ms or more for a `DHT22`, and 18 ms or more for a `DHT11`.
 
 An `SG90` is a servo that turns to where the length of the pulses at `PWM`, an `input`, says. On a page its angle stands beside that pin.
-- Its pins are `DQ` and `VDD`. Taking the supply from the line, with `VDD` on GND, is left out.
+
+An `ADXL345` is an accelerometer that measures how far something at rest leans. Write that as in `part U1 3.3V ADXL345 30deg`, from -180 to 180 degrees; a `slider` such as `slider U1 -90deg..90deg` can change it, and without it, it is 0. It is told and read over I2C at the address `0x53`, or `0x1D` with `SDO` High. `0x08` written to `0x2D` has it measure, `0x2C` says how often and `0x31` in which range, and X, Y and Z are read from `0x32` on.
+
+A `TSOP38238` receives the infrared light of a remote control. Write the LED whose light it gets, as in `part U1 3.3V TSOP38238 LED1`. While that LED flashes at 38 kHz, `OUT`, an `output`, is Low. The end of its name says at which pace: there are 30, 33, 36, 38, 40 and 56 kHz. An `OSRB38C9AA` and a `VS1838B` are taken for a `TSOP38238`.
+
+### Displays for letters
+
+An `SC1602`, with an HD44780 in it, shows two lines with 16 letters each. An `LCD1602` and an `HD44780` are the same. An `AQM0802` with 8 letters in each of two lines and an `AQM1602` with 16 are told over I2C, at the address `0x3E`. What they show is seen in the box, letter by letter as it is sent.
+
+- An `SC1602` has `RS`, `E` and `DB0` to `DB7`, all of them `input`. For four lines write `DB4` to `DB7` alone. `RW` is taken to be on GND if it is not written. An `lcd` line under `@drive` sends to it over four.
+- To an `AQM0802` the byte after the address says what follows: `0x00` instructions, `0x40` letters. Nothing is seen until its contrast (`0x39` `0x70` `0x56`) and its supply (`0x6C`) are set and it is turned on (`0x0C`).
+- The instructions the two have in common are these.
+
+| Byte | What it does |
+|---|---|
+| `0x01` | Clears everything and goes back to the beginning |
+| `0x02` | Goes back to the beginning |
+| `0x04` to `0x07` | Which way it goes on after a letter; `0x06` is to the right |
+| `0x08` to `0x0F` | Off, or from `0x0C` on, on |
+| `0x10` to `0x1F` | Moves the place for the next letter, or all that is shown |
+| `0x20` to `0x3F` | Four lines or eight, one line of letters or two; `0x28` is four and two |
+| `0x80` to `0xE7` | Where the next letter goes: the first line begins at `0x80`, the second at `0xC0` |
 
 ### ICs that send over a pair of lines
 
@@ -743,6 +765,8 @@ A voltage is told even if it is over for an instant. A current or heat is not to
 | `MCU.D6 ws2812 5u 0xFF4000 0x0040FF` | Sends colours to a row of `WS2812B`: when it starts, and one for each LED, with two digits each for red, green and blue |
 | `MCU.DQ 1wire 100u 0xCC 0xBE read 2` | Sends over 1-Wire: when it starts, the bytes to send, and after `read` how many to read. The call at the beginning, a Low of 0.48 ms, is sent each time too |
 | `MCU.DQ dht 1m 1.1m` | Asks a `DHT22` or a `DHT11`: when it starts, and how long the line is held Low. The bytes that come back stand over the wave |
+| `MCU.IR nec 1m 0x00 0x45` | Sends what a remote control does (as NEC has it, at 38 kHz): when it starts, the number of the device, and that of the button. Each is followed by the same turned over. The LED is lit while an `output` is High, or while an `open-drain` pulls |
+| `MCU.RS MCU.E MCU.D4 MCU.D5 MCU.D6 MCU.D7 lcd 50u init 0x28 0x0C 0x01 "Hello"` | Sends to a display for letters over four lines: the pins in this order, when it starts, and instructions and letters in quotes. `init` first changes it over to four lines, as is needed after power-up. It waits after each until the display is done |
 | `MCU.SCL MCU.SDA i2c 5u 100kHz write 0x20 0x12 0x01` | Writes over I2C. After `write` come the address, of 7 bits, and what is sent |
 | `MCU.SCL MCU.SDA i2c 5u 100kHz write 0x20 0x13 read 0x20 1` | Goes on to read. After `read` come the address and how many bytes to take. The address alone only asks whether there is an answer. It starts again without a stop in between |
 
@@ -866,6 +890,9 @@ Components are worked out with simple models, so expect differences from real on
 - An `HC-SR04` holds `ECHO` High from 200 µs after `TRIG` has gone Low again, for 58 µs per cm. Sound that does not come back, how its speed goes with the temperature, and errors are left out.
 - A `DHT22` and a `DHT11` give what there is as they are asked. A real one gives what it measured the time before, and has to be left alone for 2 seconds in between. The High of a 0 is 27 µs long and that of a 1 70 µs.
 - An `SG90` turns to −90° with 1 ms, to the middle with 1.5 ms and to 90° with 2 ms, and takes 0.1 s for 60°. It is taken to begin in the middle. The current of its motor and what it has to move are left out. `PWM` counts as High from 2 V on, which its datasheet does not say.
+- To a `TSOP38238` and those like it an LED is lit once more than 1 mA goes through it. `OUT` goes Low after 10 flashes, and is let go of as long after the last as 11 of them take. 30 kΩ inside then holds it High. How far away it is, which way it looks, the light in the room, and that it gets less sensitive while flashes go on for long, are left out.
+- An `ADXL345` leans about its Y axis only: X is the sine of the pull of the earth and Z the cosine. The first value is there 1.1 ms and one more sample after it began to measure. Being moved, noise, errors, taps, its memory for many samples, sleep, SPI and its INT pins are left out.
+- An `SC1602` takes 37 µs for each instruction or letter and 1.52 ms to clear all, an `AQM0802` 26.3 µs and 1.08 ms; what comes meanwhile is lost. Letters of your own, the cursor, reading from it, how dark it is by `VO`, and the waits after power-up are left out. The letters are those for Japan, with kana from `0xA1` to `0xDF`.
 - A `MAX31855` always takes 1 °C to be 41.276 µV. Its `T-` is taken to go to GND inside, over 1 kΩ. It gives the value from just before `CS` goes Low. The 0.1 s or so that it takes to measure is left out, and the bits that tell of a broken or shorted thermocouple are always 0.
 - An `LM75B` gives the temperature of the moment it is read, while a real one measures every 100 ms. `OS` can be turned over. Its use for interrupts, the count of how often in a row it was too warm, and its sleep are left out.
 - So does a `TMP102`. It cannot be asked to measure just once, and `ADD0` cannot go to `SDA` or `SCL`. The rest is as for an `LM75B`.
@@ -932,6 +959,13 @@ Before a picture is given out, the connections are read back from the lines as d
 | A matrix of keys | [key-matrix.glyph](examples/key-matrix.glyph) | [SVG](examples/key-matrix.en.svg) |
 | Keys that look pressed and are not | [key-ghost.glyph](examples/key-ghost.glyph) | [SVG](examples/key-ghost.en.svg) |
 | A diode for each key | [key-diode.glyph](examples/key-diode.glyph) | [SVG](examples/key-diode.en.svg) |
+| Fewer pins for a matrix of keys, with a 74HC138 | [key-decoder.glyph](examples/key-decoder.glyph) | [SVG](examples/key-decoder.en.svg) |
+| Reading a matrix of keys over the two lines of I2C | [key-expander.glyph](examples/key-expander.glyph) | [SVG](examples/key-expander.en.svg) |
+| A matrix of LEDs: nine LEDs on six pins | [led-matrix.glyph](examples/led-matrix.glyph) | [SVG](examples/led-matrix.en.svg) |
+| Six LEDs on three pins (charlieplexing) | [led-charlie.glyph](examples/led-charlie.glyph) | [SVG](examples/led-charlie.en.svg) |
+| Two seven-segment digits lit in turn by an MCU | [led-digits.glyph](examples/led-digits.glyph) | [SVG](examples/led-digits.en.svg) |
+| Lighting a matrix of LEDs over three lines | [led-matrix-shift.glyph](examples/led-matrix-shift.glyph) | [SVG](examples/led-matrix-shift.en.svg) |
+| Showing a digit on seven segments over four lines | [segment-decoder.glyph](examples/segment-decoder.glyph) | [SVG](examples/segment-decoder.en.svg) |
 | What an MCU needs to run | [minimal.glyph](examples/minimal.glyph) | [SVG](examples/minimal.en.svg) |
 | LED | [led.glyph](examples/led.glyph) | [SVG](examples/led.en.svg) |
 | LED lit with Low | [led-low.glyph](examples/led-low.glyph) | [SVG](examples/led-low.en.svg) |
@@ -998,6 +1032,7 @@ Before a picture is given out, the connections are read back from the lines as d
 | A memory on I2C that lasts without a supply | [eeprom.glyph](examples/eeprom.glyph) | [SVG](examples/eeprom.en.svg) |
 | Reading temperature and humidity once they have been measured | [humidity.glyph](examples/humidity.glyph) | [SVG](examples/humidity.en.svg) |
 | Measuring temperature, humidity and air pressure with a BME280 | [air.glyph](examples/air.glyph) | [SVG](examples/air.en.svg) |
+| Measuring how far something leans with an accelerometer | [tilt.glyph](examples/tilt.glyph) | [SVG](examples/tilt.en.svg) |
 | Turning the small voltage of a thermocouple into a temperature with a MAX31855 | [thermocouple.glyph](examples/thermocouple.glyph) | [SVG](examples/thermocouple.en.svg) |
 | Measuring how much light there is | [light-sensor.glyph](examples/light-sensor.glyph) | [SVG](examples/light-sensor.en.svg) |
 | A fan that runs above a set temperature | [thermostat.glyph](examples/thermostat.glyph) | [SVG](examples/thermostat.en.svg) |
@@ -1007,6 +1042,8 @@ Before a picture is given out, the connections are read back from the lines as d
 | Telling LEDs their colours over one line | [ws2812.glyph](examples/ws2812.glyph) | [SVG](examples/ws2812.en.svg) |
 | Lighting a seven-segment display digit by digit | [max7219.glyph](examples/max7219.glyph) | [SVG](examples/max7219.en.svg) |
 | Lighting many LEDs over the two lines of I2C | [matrix-i2c.glyph](examples/matrix-i2c.glyph) | [SVG](examples/matrix-i2c.en.svg) |
+| Writing on a small display over I2C | [lcd-i2c.glyph](examples/lcd-i2c.glyph) | [SVG](examples/lcd-i2c.en.svg) |
+| Driving a display of two lines with 16 letters over six wires | [lcd.glyph](examples/lcd.glyph) | [SVG](examples/lcd.en.svg) |
 | An IC that calls the MCU only when a button is pressed | [io-expander-int.glyph](examples/io-expander-int.glyph) | [SVG](examples/io-expander-int.en.svg) |
 | Writing to a flash memory over SPI, and reading it | [flash.glyph](examples/flash.glyph) | [SVG](examples/flash.en.svg) |
 | Turning a potentiometer from an MCU | [digital-pot.glyph](examples/digital-pot.glyph) | [SVG](examples/digital-pot.en.svg) |
@@ -1027,6 +1064,7 @@ Before a picture is given out, the connections are read back from the lines as d
 | The same current with a single part | [jfet-constant.glyph](examples/jfet-constant.glyph) | [SVG](examples/jfet-constant.en.svg) |
 | Two loads switched by one pin | [two-switches.glyph](examples/two-switches.glyph) | [SVG](examples/two-switches.en.svg) |
 | LED of a remote control | [ir.glyph](examples/ir.glyph) | [SVG](examples/ir.en.svg) |
+| Receiving the signal of a remote control, and reading it | [ir-receive.glyph](examples/ir-receive.glyph) | [SVG](examples/ir-receive.en.svg) |
 | Relay | [relay.glyph](examples/relay.glyph) | [SVG](examples/relay.en.svg) |
 | A relay driven by an IC | [relay-ic.glyph](examples/relay-ic.glyph) | [SVG](examples/relay-ic.en.svg) |
 | Driving a relay from 3.3 V alone | [relay-mos.glyph](examples/relay-mos.glyph) | [SVG](examples/relay-mos.en.svg) |

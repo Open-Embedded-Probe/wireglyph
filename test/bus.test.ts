@@ -454,3 +454,65 @@ test("a DHT22 and a DHT11 answer once they were pulled Low for long enough", () 
   assert.deepEqual(go("DHT11", "10m"), []);
   assert.ok(parse("part MCU 3.3V\npin MCU.DQ DQ open-drain\nR1 DQ GND 1k\n@drive\nMCU.DQ dht 1m").diagnostics.some((d) => d.message.includes("a line like this is DATA dht START LOW")));
 });
+
+test("a TSOP38238 finds what a remote control sends, if that flashes at the right pace", () => {
+  const go = (chip: string, line: string, ohms = "68") => { const doc = parse(`power VDD 3.3\nR1 VDD A ${ohms}\nLED1 A IR 1.35V\npart MCU 3.3V\npart U1 3.3V ${chip} LED1\npin MCU.IR IR open-drain\npin U1.OUT SIG output\nR2 SIG GND 1Meg\n@drive\n${line}`); assert.deepEqual(doc.diagnostics, [], chip); const r = simulate(doc); return { r, low: r.drives.get("U1.OUT")!.filter(([t]) => t > 0), read: (bytesOf(doc, r).get("SIG") ?? []).map((b) => Number(b.told[0])) }; };
+  const nec = go("OSRB38C9AA", "MCU.IR nec 1m 0x12 0xA5");
+  assert.deepEqual(nec.read, [0x12, 0xed, 0xa5, 0x5a]);
+  // the LED, on a pin that pulls, is dark but for its flashes, each a third of the way to the next
+  const lit = nec.r.i.get("LED1")!, T = 1 / 38e3;
+  assert.deepEqual([0, 1e-3 + 0.2 * T, 1e-3 + 0.6 * T, 1e-3 + 40.2 * T, 1e-3 + 40.6 * T, 12e-3].map((t) => valueAt(nec.r, lit, t) > 0.01), [false, true, false, true, false, false]);
+  assert.ok(Math.abs(valueAt(nec.r, nec.r.v.get("SIG")!, 0) - (3.3 * 1000) / 1030) < 0.001); // through a resistor inside
+  const flashes = (every: string) => `time 3m\nMCU.IR on 1m..1.008m every ${every} times 30`;
+  const { low } = go("TSOP38238", flashes("26.316u"));
+  assert.deepEqual(low.map(([, high]) => high), [false, true]);
+  assert.ok(Math.abs(low[0]![0] - 1.26316e-3) < 1e-6 && Math.abs(low[1]![0] - low[0]![0] - 30 * 26.316e-6) < 1e-6); // as long as they went on, and later
+  assert.equal(go("TSOP38256", flashes("26.316u")).low.length, 0);
+  assert.equal(go("TSOP38256", flashes("17.857u")).low.length, 2);
+  assert.equal(go("TSOP38238", flashes("30u")).low.length, 0);
+  assert.equal(go("TSOP38238", flashes("26.316u"), "10k").low.length, 0); // hardly any light
+  assert.match(parse("part U1 3.3V TSOP38238\npin U1.OUT A output").diagnostics.map((d) => d.message).join(), /U1 needs the LED whose light it gets/);
+});
+
+/** The lines a display shows at some times. */
+const shown = (text: string, ...times: number[]): (string[] | null)[] => { const doc = parse(text); assert.deepEqual(doc.diagnostics, []); const all = simulate(doc).screens.get("U1")!; return times.map((t) => all.findLast((c) => c[0] <= t)![1]?.map((l) => l.trimEnd()) ?? null); };
+
+test("a display on I2C shows letters once its contrast and supply are set, and loses what comes too soon", () => {
+  const go = (chip: string, lines: [string, string][], ...times: number[]) => shown(`power VDD 3.3\nR1 VDD SDA 4.7k\nR2 VDD SCL 4.7k\npart MCU 3.3V\npart U1 3.3V ${chip}\npin MCU.SDA SDA open-drain\npin MCU.SCL SCL open-drain\npin U1.SDA SDA open-drain\npin U1.SCL SCL input\n@drive\n${lines.map(([t, l]) => `MCU.SCL MCU.SDA i2c ${t} write 0x3E ${l}`).join("\n")}\ntime 5m`, ...times);
+  const ready: [string, string][] = [["10u 100kHz", "0x00 0x39 0x70 0x56 0x6C 0x38 0x0C 0x01"]];
+  assert.deepEqual(go("AQM0802", [...ready, ["2m 100kHz", "0x40 0x41 0x42 0xB1"], ["2.5m 100kHz", "0x00 0xC1"], ["3m 100kHz", "0x40 0x7E"]], 1e-5, 2.48e-3, 4e-3), [null, ["AB\uff71", ""], ["AB\uff71", " →"]]);
+  assert.deepEqual(go("AQM1602", [...ready, ["2m 100kHz", "0x80 0xC0 0x40 0x43 0x44"]], 4e-3), [["", "CD"]]); // one of each kind in a line, each with a byte before it
+  assert.deepEqual(go("AQM0802", [["10u 100kHz", "0x00 0x38 0x0C 0x01"], ["2m 100kHz", "0x40 0x41"]], 4e-3), [null]); // no contrast
+  assert.deepEqual(go("AQM0802", [...ready, ["1.2m 100kHz", "0x40 0x41"], ["3m 100kHz", "0x40 0x42"]], 4e-3), [["B", ""]]); // it was still clearing
+  assert.deepEqual(go("AQM0802", [...ready, ["2m 400kHz", "0x40 0x41 0x42 0x43 0x44"]], 4e-3), [["AC", ""]]); // every other one comes too soon
+});
+
+test("a display with an HD44780 is told over four lines, or over eight", () => {
+  const pins = ["RS", "E", "D4", "D5", "D6", "D7"], four = (line: string, ...times: number[]) => shown(`part MCU 5V\npart U1 5V SC1602\n${pins.map((n) => `pin MCU.${n} N${n} output\npin U1.${n.replace(/^D/, "DB")} N${n} input`).join("\n")}\n@drive\n${pins.map((n) => `MCU.${n}`).join(" ")} lcd ${line}\ntime 12m`, ...times);
+  assert.deepEqual(four('100u init 0x28 0x0C 0x06 0x01 "Hello" 0xC2 "24 C"', 1e-3, 11e-3), [null, ["Hello", "  24 C"]]);
+  assert.deepEqual(four('100u init 0x20 0x0C 0x01 "A" 0xC0 "B"', 11e-3), [["A", ""]]); // set for one line
+  assert.deepEqual(four('100u init 0x28 0x0C 0x04 0x85 "abc"', 11e-3), [["   cba", ""]]); // to the left
+  assert.deepEqual(four('100u init 0x28 0x0C "abc" 0x18', 11e-3), [["bc", ""]]); // all of it moved
+  assert.deepEqual(four('100u init 0x28 0x0C "abc" 0x08', 11e-3), [null]);
+  const eight = Array.from({ length: 8 }, (_, k) => k), strobes = [0x38, 0x0c, 0x141, 0x1ff], when = (k: number) => 100 * (k + 1);
+  const lines = [...eight.map((j) => [`D${j}`, strobes.flatMap((b, k) => ((b >> j) & 1 ? [`${when(k) - 10}u..${when(k) + 10}u`] : []))] as const), ["RS", ["250u..500u"]] as const, ["E", strobes.map((_, k) => `${when(k)}u..${when(k) + 1}u`)] as const];
+  assert.deepEqual(shown(`part MCU 5V\npart U1 5V HD44780\n${lines.map(([n]) => `pin MCU.${n} N${n} output\npin U1.${n.replace(/^D/, "DB")} N${n} input`).join("\n")}\n@drive\n${lines.filter(([, on]) => on.length).map(([n, on]) => `MCU.${n} on ${on.join(" ")}`).join("\n")}\ntime 1m`, 9e-4), [["A█", ""]]);
+  const errors = (line: string) => parse(`part MCU 5V\n${pins.map((n) => `pin MCU.${n} N${n} output`).join("\n")}\n@drive\n${line}`).diagnostics.map((d) => d.message).join();
+  assert.match(errors('MCU.RS MCU.E lcd 1m "A"'), /a line like this is RS E D4 D5 D6 D7 lcd START/);
+  assert.match(errors(`${pins.map((n) => `MCU.${n}`).join(" ")} lcd 1m "é"`), /with letters from A to z/);
+});
+
+test("an ADXL345 tells how far it leans, once it was told to measure and had the time for it", () => {
+  const go = (words: string, lines: [number, string][]) => later(`ADXL345 ${words}`, "", lines, 20e-3).read, axes = "write 0x53 0x32 read 0x53 6", start: [number, string] = [1e-5, "write 0x53 0x2D 0x08"];
+  assert.deepEqual(go("30deg", [start, [12e-3, axes]]), [128, 0, 0, 0, 222, 0]);
+  assert.deepEqual(go("30°", [start, [10e-3, axes]]), [0, 0, 0, 0, 0, 0]); // the first is there after 11.1 ms, at 100 Hz
+  assert.deepEqual(go("30deg", [[12e-3, axes]]), [0, 0, 0, 0, 0, 0]); // still asleep
+  assert.deepEqual(go("-90deg", [[1e-5, "write 0x53 0x2C 0x0D 0x08"], [3e-3, axes]]), [0, 0xff, 0, 0, 0, 0]);
+  const as = (how: string) => go("90deg", [[1e-5, `write 0x53 0x31 ${how}`], [1e-3, "write 0x53 0x2D 0x08"], [14e-3, axes]]).slice(0, 2);
+  assert.deepEqual([as("0x03"), as("0x0B"), as("0x04")], [[32, 0], [0, 1], [0, 0x40]]); // 16 g in 10 bits; in as many as there are; to the left
+  const flag = "write 0x53 0x30 read 0x53 1";
+  const all: [number, string][] = [start, [5e-3, flag], [12e-3, flag], [13e-3, axes], [14e-3, flag]];
+  assert.deepEqual([2, 3, 5].map((n) => go("0deg", all.slice(0, n))), [[2], [0x82], [2]]); // whether there is one that was not read
+  assert.deepEqual(go("0deg", [[1e-5, "write 0x53 0 read 0x53 1"]]), [0xe5]);
+  assert.match(parse("part U1 3.3V ADXL345 200deg").diagnostics[0]!.message, /200deg is not what a ADXL345 can measure/);
+});

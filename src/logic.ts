@@ -106,8 +106,14 @@ export type Logic = {
   warm?: true;
   /** It measures how much light there is, which `share("lx")` gives. */
   lit?: true;
+  /** It measures the pull of the earth, and leans as far as `share("°")` says: so much of the first of its samples comes later than the time from one to the next. */
+  tilt?: { late: number };
   /** It measures how far away something is, which `share("cm")` gives. */
   far?: { cm: number; waits: number; least: number; most: number };
+  /** A display of letters: how many there are in a line, and its lines as they stand there, or nothing while it is off; how long it is busy with an instruction, and with clearing all. */
+  screen?: { cols: number; lines: (held: boolean[]) => string[] | null; busy: number; clears: number; faint: boolean };
+  /** It pulls its output Low while an LED flashes so many times a second in front of it, with `LIGHT` High for as long as that is lit; otherwise a resistor holds it High. */
+  eye?: { hz: number; high: number; low: number; amps: number; waves: number };
   /** A servo: which way it is to turn to, in degrees from the middle, by the pulses at that pin, and how far it gets in a second. */
   servo?: { pin: string; at: (held: boolean[]) => number; speed: number };
   /** It tells what it measured once a line was Low for so long. */
@@ -150,7 +156,7 @@ const converter = (channels: number, bits: number, short = false): Logic => ({
   out: (held, at) => { const last = short ? 4 : 6, n = numberOf(held.slice(0, 5)) - Number(at("CLK")), number = held.slice(9); return at("CS") || n < last ? null : n > last && !(short && held[7] && n > last + bits) && (number[Math.abs(bits + last - n)] ?? false); },
 });
 /** A part that is asked and told over I2C. `silent`: whether it does not answer where it is asked for something. `address` is its own; `size` is of how many bits its memory is, which begins as `fresh`. What it is told goes to `write` byte by byte, the 0th first after its address; what it is asked for comes from `read`, by which byte that is since it was asked. */
-type Device = { address: (at: (pin: string) => boolean) => number; silent?: (memory: boolean[]) => boolean; fresh: boolean[]; write: (memory: boolean[], byte: number, k: number) => boolean[]; read: (memory: boolean[], at: (pin: string) => boolean, share: (pin: string) => number, k: number) => [byte: number, memory: boolean[]] };
+type Device = { address: (at: (pin: string) => boolean) => number; silent?: (memory: boolean[]) => boolean; fresh: boolean[]; write: (memory: boolean[], byte: number, k: number, share?: (pin: string) => number) => boolean[]; read: (memory: boolean[], at: (pin: string) => boolean, share: (pin: string) => number, k: number) => [byte: number, memory: boolean[]] };
 /** It remembers whether it is not `new` any more, since otherwise its memory is to be set up; whether it pulls SDA; what goes on (0: nothing that is for it, 1: an address, 2: it is told, 3: it is asked); how many clocks of a byte there were; the byte; whether that was not the first; and its memory. */
 const HEAD = 1 + 1 + 2 + 4 + 8 + 2;
 const onBus = ({ address, silent, fresh, write, read }: Device): Required<Pick<Logic, "bits" | "next">> & { memory: (held: boolean[]) => boolean[]; pulls: (held: boolean[]) => boolean } => ({
@@ -168,7 +174,7 @@ const onBus = ({ address, silent, fresh, write, read }: Device): Required<Pick<L
     } else if (now && fell("SCL")) {
       if (n === 8) {
         if (now === 1 && (byte >> 1 !== address(at) || (byte & 1 && silent?.(memory)))) now = 0;
-        if (now === 2) { memory = write(memory, byte, k); k = Math.min(3, k + 1); }
+        if (now === 2) { memory = write(memory, byte, k, share); k = Math.min(3, k + 1); }
         pull = now === 1 || now === 2;
       } else if (n === 9) {
         n = 0; pull = false;
@@ -1168,6 +1174,109 @@ const sonar = (): Logic => {
     out: (held) => read(held)[0] === 2,
   };
 };
+/** The letter with that number, as in the fonts for Japan: a few differ from those of a computer, and the others are kana of half the width. */
+const letterOf = (code: number): string => (code === 0x5c ? "¥" : code === 0x7e ? "→" : code === 0x7f ? "←" : code >= 0x20 && code < 0x7f ? String.fromCharCode(code) : code >= 0xa1 && code <= 0xdf ? String.fromCharCode(0xff61 + code - 0xa1) : code === 0xff ? "█" : " ");
+/** What tells over I2C which way is down, by how it leans about its Y axis. Its memory: the register that comes next, those from 0x1D on that can be written, since when it measures, and when what it found was last read. Taps, offsets, sleep and the memory for many samples are not there. */
+const leaning = (): Logic => {
+  const LATE = 1.1e-3, FIRST = 0x1d, MANY = 0x39 - FIRST, REGS = 8, SINCE = REGS + 8 * MANY, READ = SINCE + 32, fresh = [...bitsOf(0, REGS), ...Array.from({ length: MANY }, (_, k) => bitsOf(FIRST + k === 0x2c ? 0x0a : 0, 8)).flat(), ...bitsOf(0, 64)];
+  const of = (m: boolean[], at: number) => { const from = REGS + 8 * (at - FIRST); return numberOf(m.slice(from, from + 8)); }, runs = (m: boolean[]) => !!(of(m, 0x2d) & 8);
+  /** How many samples it has taken by then. */
+  const taken = (m: boolean[], now: number) => { const each = 1e7 / (3200 / 2 ** (15 - (of(m, 0x2c) & 15))); return runs(m) ? Math.max(0, Math.floor((now - numberOf(m.slice(SINCE, READ)) - ticks(LATE)) / each)) : 0; };
+  const found = (m: boolean[], angle: number): number[] => {
+    const how = of(m, 0x31), range = how & 3, full = !!(how & 8), bits = 10 + (full ? range : 0), one = full ? 256 : 256 >> range, turn = (angle * Math.PI) / 180;
+    return [Math.sin(turn), 0, Math.cos(turn)].flatMap((g) => { const v = within(Math.round(g * one + 1e-9), bits) << 32 - bits >> 32 - bits, all = (how & 4 ? v << (16 - bits) : v) & 0xffff; return [all & 255, all >> 8]; });
+  };
+  const bus = onBus({
+    address: (at) => (!at("CS") ? -1 : at("SDO") ? 0x1d : 0x53), fresh,
+    write: (m, byte, k, share) => {
+      if (!k) return [...bitsOf(byte, 8), ...m.slice(8)];
+      const to = numberOf(m.slice(0, 8)), can = to >= FIRST && to < 0x39 && to !== 0x2b && to !== 0x30 && !(to >= 0x32 && to <= 0x37), next = [...bitsOf((to + 1) & 255, 8), ...m.slice(8)];
+      if (!can) return next;
+      if (to === 0x2d && byte & 8 && !runs(m)) next.splice(SINCE, 64, ...bitsOf(ticks(share!("now")), 32), ...bitsOf(0, 32));
+      next.splice(REGS + 8 * (to - FIRST), 8, ...bitsOf(byte, 8));
+      return next;
+    },
+    read: (m, _, share) => {
+      const from = numberOf(m.slice(0, 8)), now = ticks(share("now")), data = from >= 0x32 && from <= 0x37, next = [...bitsOf((from + 1) & 255, 8), ...m.slice(8)], many = taken(m, now);
+      if (data) next.splice(READ, 32, ...bitsOf(now, 32));
+      const isNew = many > taken(m, numberOf(m.slice(READ)));
+      return [from === 0 ? 0xe5 : data ? (many ? found(m, share("°"))[from - 0x32]! : 0) : from === 0x30 ? 2 | (isNew ? 0x80 : 0) : from >= FIRST && from < 0x39 ? of(m, from) : 0, next];
+    },
+  });
+  return { inputs: ["SCL", "SDO", "CS"], outputs: ["SDA"], both: ["SDA"], idle: { SDO: false, CS: true }, bits: bus.bits, tilt: { late: LATE }, next: bus.next, out: bus.pulls };
+};
+/** What two kinds of displays have inside. Its memory: two lines of 40 letters, where the next one goes (the 7th bit: not to those), and how it is set; then until when it is busy. `faint`: nothing is seen before its contrast is set. */
+const LINE = 40, display = (cols: number, faint: boolean, busy: number, clears: number) => {
+  const AT = 16 * LINE, ON = AT + 8, UP = ON + 1, FOUR = UP + 1, TWO = FOUR + 1, MORE = TWO + 1, FED = MORE + 1, DARK = FED + 1, SHIFT = DARK + 6, UNTIL = SHIFT + 6, SIZE = UNTIL + 32;
+  const get = (m: boolean[], from: number, n: number) => numberOf(m.slice(from, from + n)), put = (m: boolean[], from: number, n: number, v: number) => { m.splice(from, n, ...bitsOf(v, n)); };
+  const EMPTY = Array.from({ length: 2 * LINE }, () => bitsOf(0x20, 8)).flat(), fresh = [...EMPTY, ...bitsOf(0, SIZE - AT)];
+  fresh[UP] = true;
+  /** The place of a letter in its memory: the second line begins at 0x40. */
+  const placeOf = (at: number): number | null => (at < LINE ? at : at >= 0x40 && at < 0x40 + LINE ? at - 0x40 + LINE : null);
+  const step = (at: number, up: boolean): number => (up ? (at === 0x27 ? 0x40 : at === 0x67 ? 0 : (at + 1) & 127) : at === 0x40 ? 0x27 : at === 0 ? 0x67 : at - 1);
+  const tell = (memory: boolean[], letter: boolean, byte: number, seconds: number): boolean[] => {
+    const now = ticks(seconds), m = [...memory];
+    if (now < get(m, UNTIL, 32)) return memory; // what comes too soon is lost
+    put(m, UNTIL, 32, now + ticks(!letter && byte < 4 && byte ? clears : busy));
+    const at = get(m, AT, 8);
+    if (letter) {
+      const place = at < 128 ? placeOf(at) : null;
+      if (place !== null) put(m, 8 * place, 8, byte);
+      if (at < 128) put(m, AT, 8, step(at, m[UP]!));
+    } else if (byte & 128) put(m, AT, 8, byte & 127);
+    else if (byte & 64) { if (faint && m[MORE]) { if (byte >> 4 === 7) put(m, DARK, 4, byte & 15); else if (byte >> 4 === 5) put(m, DARK + 4, 2, byte & 3); else if (byte >> 4 === 6) m[FED] = !!(byte & 8); } else put(m, AT, 8, 128); }
+    else if (byte & 32) { m[FOUR] = !(byte & 16); m[TWO] = !!(byte & 8); m[MORE] = !!(byte & 1); }
+    else if (byte & 16) { if (!(faint && m[MORE])) { if (byte & 8) put(m, SHIFT, 6, (get(m, SHIFT, 6) + (byte & 4 ? LINE - 1 : 1)) % LINE); else if (at < 128) put(m, AT, 8, step(at, !!(byte & 4))); } }
+    else if (byte & 8) m[ON] = !!(byte & 4);
+    else if (byte & 4) m[UP] = !!(byte & 2);
+    else if (byte) { put(m, AT, 8, 0); put(m, SHIFT, 6, 0); if (byte === 1) { m.splice(0, AT, ...EMPTY); m[UP] = true; } }
+    return m;
+  };
+  const lines = (m: boolean[]): string[] | null => (!m[ON] || (faint && (!m[FED] || get(m, DARK, 6) < 24)) ? null : [0, 1].map((k) => Array.from({ length: cols }, (_, j) => (k && !m[TWO] ? " " : letterOf(get(m, 8 * (k * LINE + ((j + get(m, SHIFT, 6)) % LINE)), 8)))).join("")));
+  return { fresh, tell, lines, four: (m: boolean[]) => m[FOUR]!, screen: { cols, busy, clears, faint } };
+};
+/** One that is told over eight lines or four: E goes Low, and what is there counts. The first of two halves is kept behind its memory. */
+const lettersByLines = (cols: number): Logic => {
+  const { fresh, tell, lines, four, screen } = display(cols, false, 37e-6, 1.52e-3), FIRST = fresh.length, data = numbers(8, "DB");
+  const of = (held: boolean[]) => (held[0] ? held.slice(1) : [...fresh, ...bitsOf(0, 5)]);
+  return {
+    inputs: ["RS", "RW", "E", ...data], outputs: [], idle: lows(["RW", ...data.slice(0, 4)]), levels: [0.6, 2.2], bits: 1 + FIRST + 5, screen: { ...screen, lines: (held) => lines(of(held)) },
+    next: (held, at, _, fell, share) => {
+      if (!fell("E") || at("RW")) return held;
+      const all = of(held), memory = all.slice(0, FIRST), high = numberOf(data.slice(4).map(at)), now = share("now");
+      if (four(memory) && !all[FIRST + 4]) return [true, ...memory, ...bitsOf(high, 4), true];
+      return [true, ...tell(memory, at("RS"), four(memory) ? 16 * numberOf(all.slice(FIRST, FIRST + 4)) + high : numberOf(data.map(at)), now), ...bitsOf(0, 5)];
+    },
+    out: () => null,
+  };
+};
+/** One that is told over I2C: before what it is told comes a byte that says whether that is a letter, and whether another such byte follows. */
+const lettersOnBus = (cols: number): Logic => {
+  const { fresh, tell, lines, screen } = display(cols, true, 26.3e-6, 1.08e-3), HOW = fresh.length;
+  const bus = onBus({
+    address: () => 0x3e, silent: () => true, fresh: [...fresh, false, false, false],
+    write: (all, byte, k, share) => {
+      const [more, letter, now] = k ? all.slice(HOW) as [boolean, boolean, boolean] : [false, false, true]; // the last: whether it is that byte that comes
+      return now ? [...all.slice(0, HOW), !!(byte & 128), !!(byte & 64), false] : [...tell(all.slice(0, HOW), letter, byte, share!("now")), more, letter, more];
+    },
+    read: (memory) => [255, memory],
+  });
+  return { inputs: ["SCL"], outputs: ["SDA"], both: ["SDA"], idle: {}, bits: bus.bits, screen: { ...screen, lines: (held) => lines(bus.memory(held)) }, next: bus.next, out: (held) => bus.pulls(held) };
+};
+/** What finds the flashes of a remote control: it counts those that come at the right pace, and goes on for a while after the last. */
+const eye = (hz: number): Logic => {
+  const waves = 10, one = 1e7 / hz, read = (held: boolean[]) => [held[0]!, numberOf(held.slice(1, 5)), numberOf(held.slice(5))] as const, keep = (low: boolean, n: number, last: number) => [low, ...bitsOf(n, 4), ...bitsOf(last, 32)];
+  return {
+    inputs: [], outputs: ["OUT"], idle: {}, bits: 37, eye: { hz, high: 30e3, low: 100, amps: 1e-3, waves },
+    next: (held, _, rose, __, share) => {
+      const [low, n, last] = read(held), now = ticks(share("now"));
+      if (rose("LIGHT")) { const many = Math.abs((now - last) / one - 1) < 0.1 ? Math.min(15, n + 1) : 0; return keep(low || many >= waves, many, now); }
+      return low && now >= last + Math.round((waves + 1) * one) ? keep(false, 0, last) : held;
+    },
+    wakes: (held) => { const [low, , last] = read(held); return low ? (last + Math.round((waves + 1) * one)) / 1e7 : null; },
+    out: (held) => !held[0],
+  };
+};
 /** It answers on the line it is asked by, a while after that was held Low: a Low and a High, and forty bits, each a Low and a High that is short for a 0 and long for a 1. */
 const dampOnOne = (fine: boolean): Logic => {
   const called = { low: fine ? 1e-3 : 18e-3, every: 2 }, BITS = 3 + 6 + 40 + 32, WAIT = 30e-6, HEAD = 80e-6, LOW = 50e-6, SHORT = 27e-6, LONG = 70e-6;
@@ -1330,7 +1439,8 @@ const LOGIC: Record<string, Logic> = {
   MIC5219: feed("EN", "OUT", false, [0.4, 2], { ohms: 0.5, drop: 0.1, most: 0.7, own: [80e-6, 50e-9], wait: 0, rise: 0, back: false }, "IN"),
   AP2112: feed("EN", "VOUT", false, [0.4, 1.5], { ohms: 0.417, drop: 0, most: 0.6, own: [55e-6, 10e-9], empties: 60, wait: 0, rise: 0, back: false }),
   RT9080: feed("EN", "VOUT", false, [0.4, 0.9], { ohms: 0.52, drop: 0, most: 1.1, own: [2e-6, 100e-9], empties: 80, wait: 0, rise: 0, back: false }),
-  "HC-SR04": sonar(), DHT22: dampOnOne(true), DHT11: dampOnOne(false), SG90: servo(),
+  SC1602: lettersByLines(16), AQM0802: lettersOnBus(8), AQM1602: lettersOnBus(16),
+  "HC-SR04": sonar(), DHT22: dampOnOne(true), DHT11: dampOnOne(false), SG90: servo(), ...Object.fromEntries([30, 33, 36, 38, 40, 56].map((k) => [`TSOP382${k}`, eye(k * 1e3)])),
   MCP3202: converter(2, 12, true), MCP3201: plainConverter(), MCP23S17: expander(2, true), MCP23S08: expander(1, true), MAX3232: rs232(), PCF8575: quasi(0x20, 2),
   TCA9534: simpleExpander(0x20, 1, false), TCA9534A: simpleExpander(0x38, 1, false), PCA9554: simpleExpander(0x20, 1, true), PCA9554A: simpleExpander(0x38, 1, true), TCA9535: simpleExpander(0x20, 2, false), TCA9555: simpleExpander(0x20, 2, true),
   ...Object.fromEntries(["31", "51"].flatMap((n) => ([["502", 5e3], ["103", 10e3], ["503", 50e3], ["104", 100e3]] as const).map(([code, ohms]) => [`MCP41${n}-${code}`, tapped(ohms, n === "31" ? 128 : 256)]))),
@@ -1442,6 +1552,7 @@ const LOGIC: Record<string, Logic> = {
   },
   // seven that pull to ground
   ULN2003: darlingtons(7), ULN2803: darlingtons(8),
+  ADXL345: leaning(),
 };
 /** What a part that measures a current shows of what is at its pins: the voltage between two of them, and that of the second over ground, each in steps and up to so much. */
 export type Meter = { plus: string; minus: string; shunt: { step: number; most: number }; bus: { step: number; most: number; /** Where it has a pin of its own for that. */ at?: string }; pins: Record<string, "open-drain" | "input" | "analog"> };
@@ -1456,7 +1567,7 @@ const numbered = (name: string): string | undefined => {
   const one = /^(?:74[A-Z]+1G|TC7S[A-Z]*)(\d+)[A-Z]*$/.exec(name)?.[1], few = /^(?:74[A-Z]+[23]G|TC7W[A-Z]*)(00|02|04|06|07|08|14|32|34|86|125|126)[A-Z]*$/.exec(name)?.[1], n = few === "34" ? "4050" : few ?? /^(?:74[A-Z]*|CD|HEF|HCF|MC1|TC)(\d+)[A-Z]*$/.exec(name)?.[1];
   return one ? `1G${one}` : n && (SAME[n] ?? n);
 };
-const older = (name: string): string => /^74[A-Z]+(?:[12]T45|8T245)(?!\d)/.test(name) ? /(?:[12]T45|8T245)/.exec(name)![0] : /^PCA9306/.test(name) ? "PCA9306" : /^HC-SR04/.test(name) ? "HC-SR04" : /^SG90/.test(name) ? "SG90" : /^DHT11/.test(name) ? "DHT11" : /^(?:AM230[12]|DHT2[12])/.test(name) ? "DHT22" : /^TD620[08]3/.test(name) ? (name[5] === "8" ? "ULN2803" : "ULN2003") : /^TXS010[248]/.test(name) ? name.slice(0, 7) : /^TMP102/.test(name) ? "TMP102" : /^BH1750/.test(name) ? "BH1750" : /^(?:TCA|PCA)954[68]/.test(name) ? `TCA${name.slice(3, 7)}` : /^SHT3[015]/.test(name) ? "SHT31" : /^(?:AHT2[015]|DHT20)/.test(name) ? "AHT20" : /^LM75/.test(name) ? "LM75" : /^ADS1[01]15/.test(name) ? name.slice(0, 7) : /^TP4056/.test(name) ? "TP4056" : /^MAX7219/.test(name) ? "MAX7219" : /^L298/.test(name) ? "L298" : /^L293/.test(name) ? /^L293D?/.exec(name)![0] : /^TC442[678]/.test(name) ? name.slice(0, 6) : /^SN65HVD23[012]/.test(name) ? "SN65HVD230" : /^HX711/.test(name) ? "HX711" : /^HT16K33/.test(name) ? "HT16K33" : /^TPIC6B595/.test(name) ? "TPIC6B595" : /^ACS712/.test(name) ? `ACS712-${/(?:05|20|30)(?=[AB]?)/.exec(name.slice(6))?.[0] ?? "05"}` : /^MCP41[35]1/.test(name) ? `${name.slice(0, 7)}-${/-(502|103|503|104)/.exec(name)?.[1] ?? "103"}` : /^(?:TCA9534|PCA9554)/.test(name) ? /^(?:TCA9534|PCA9554)A?/.exec(name)![0] : /^(?:PCF8575|(?:TCA|PCA)95[35]5|W25Q\d+|ULN2803|MCP23S(?:17|08)|MAX3232|SP3232|ADM3202)/.test(name) ? /3232|3202/.test(name) ? "MAX3232" : /^PCA95/.test(name) ? `TCA${name.slice(3, 7)}` : /^(?:MCP23S\d\d|W25Q(?:128|80|16|32|64)|[A-Z]+\d+)/.exec(name)![0] : /^(?:BM[EP]280|MAX31855|AP2112|DS18B20|TPS255[23]|SN754410)/.test(name) ? /^(?:DS18B20|[A-Z]+\d+)/.exec(name)![0] : /^DW01A/.test(name) ? "DW01A" : /^(?:TJ|ICL|NJU|MAX|TC|LMC)7660/.test(name) ? "TJ7660" : /^(?:LTC|MAX|ADM|SN75LBC|SN75HVD|UTRS)3?485/.test(name) ? "MAX485" : /^MCP25(?:51|6[12])/.test(name) ? "MCP2561" : /^(?:WS281[1-3]|SK6812)/.test(name) ? "WS2812" : /^(?:NE|NA|SA|SE|LM|NJM)555/.test(name) ? "NE555" : /^LMC555/.test(name) ? "LMC555" : /^(?:MC3[34]063|NJM2360)/.test(name) ? "MC34063" : numbered(name) ?? /^(?:ULN|TBD?|DRV|A|INA|MCP|PCA|CH|TCK|MIC|RT|ADT|DS)\d+(?:H\d+)?/.exec(name)?.[0] ?? "";
+const older = (name: string): string => /^74[A-Z]+(?:[12]T45|8T245)(?!\d)/.test(name) ? /(?:[12]T45|8T245)/.exec(name)![0] : /^PCA9306/.test(name) ? "PCA9306" : /^HC-SR04/.test(name) ? "HC-SR04" : /^SG90/.test(name) ? "SG90" : /^ADXL345/.test(name) ? "ADXL345" : /^AQM(?:0802|1602)/.test(name) ? name.slice(0, 7) : /^(?:SC1602|HD44780|LCD1602)/.test(name) ? "SC1602" : /^TSOP\d+(?:30|33|36|38|40|56)$/.test(name) ? `TSOP382${name.slice(-2)}` : /^(?:OSRB38C9|VS1838)/.test(name) ? "TSOP38238" : /^DHT11/.test(name) ? "DHT11" : /^(?:AM230[12]|DHT2[12])/.test(name) ? "DHT22" : /^TD620[08]3/.test(name) ? (name[5] === "8" ? "ULN2803" : "ULN2003") : /^TXS010[248]/.test(name) ? name.slice(0, 7) : /^TMP102/.test(name) ? "TMP102" : /^BH1750/.test(name) ? "BH1750" : /^(?:TCA|PCA)954[68]/.test(name) ? `TCA${name.slice(3, 7)}` : /^SHT3[015]/.test(name) ? "SHT31" : /^(?:AHT2[015]|DHT20)/.test(name) ? "AHT20" : /^LM75/.test(name) ? "LM75" : /^ADS1[01]15/.test(name) ? name.slice(0, 7) : /^TP4056/.test(name) ? "TP4056" : /^MAX7219/.test(name) ? "MAX7219" : /^L298/.test(name) ? "L298" : /^L293/.test(name) ? /^L293D?/.exec(name)![0] : /^TC442[678]/.test(name) ? name.slice(0, 6) : /^SN65HVD23[012]/.test(name) ? "SN65HVD230" : /^HX711/.test(name) ? "HX711" : /^HT16K33/.test(name) ? "HT16K33" : /^TPIC6B595/.test(name) ? "TPIC6B595" : /^ACS712/.test(name) ? `ACS712-${/(?:05|20|30)(?=[AB]?)/.exec(name.slice(6))?.[0] ?? "05"}` : /^MCP41[35]1/.test(name) ? `${name.slice(0, 7)}-${/-(502|103|503|104)/.exec(name)?.[1] ?? "103"}` : /^(?:TCA9534|PCA9554)/.test(name) ? /^(?:TCA9534|PCA9554)A?/.exec(name)![0] : /^(?:PCF8575|(?:TCA|PCA)95[35]5|W25Q\d+|ULN2803|MCP23S(?:17|08)|MAX3232|SP3232|ADM3202)/.test(name) ? /3232|3202/.test(name) ? "MAX3232" : /^PCA95/.test(name) ? `TCA${name.slice(3, 7)}` : /^(?:MCP23S\d\d|W25Q(?:128|80|16|32|64)|[A-Z]+\d+)/.exec(name)![0] : /^(?:BM[EP]280|MAX31855|AP2112|DS18B20|TPS255[23]|SN754410)/.test(name) ? /^(?:DS18B20|[A-Z]+\d+)/.exec(name)![0] : /^DW01A/.test(name) ? "DW01A" : /^(?:TJ|ICL|NJU|MAX|TC|LMC)7660/.test(name) ? "TJ7660" : /^(?:LTC|MAX|ADM|SN75LBC|SN75HVD|UTRS)3?485/.test(name) ? "MAX485" : /^MCP25(?:51|6[12])/.test(name) ? "MCP2561" : /^(?:WS281[1-3]|SK6812)/.test(name) ? "WS2812" : /^(?:NE|NA|SA|SE|LM|NJM)555/.test(name) ? "NE555" : /^LMC555/.test(name) ? "LMC555" : /^(?:MC3[34]063|NJM2360)/.test(name) ? "MC34063" : numbered(name) ?? /^(?:ULN|TBD?|DRV|A|INA|MCP|PCA|CH|TCK|MIC|RT|ADT|DS)\d+(?:H\d+)?/.exec(name)?.[0] ?? "";
 /** Without the letters of who makes it: SN74HC00 is a 74HC00, and AT24C02 a 24C02. */
 const bare = (name: string): string => name.replace(/^(?:SN|TC|MC|CD|HD|MM|M)(?=74)|^AT(?=24C)/, "");
 const find = <T>(all: Record<string, T>, name: string | undefined): T | undefined => { const n = plain(bare(name ?? "")); return Object.hasOwn(all, n) ? all[n] : undefined; };

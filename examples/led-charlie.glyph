@@ -1,0 +1,49 @@
+title 3 本の端子で 6 個の LED（チャーリープレキシング）
+R1    P1  A  100
+R2    P2  B  100
+R3    P3  C  100
+LED1  A   B  2V
+LED2  B   A  2V
+LED3  B   C  2V
+LED4  C   B  2V
+LED5  A   C  2V
+LED6  C   A  2V
+part MCU  3.3V
+pin MCU.D1  P1  output 25
+pin MCU.D2  P2  output 25
+pin MCU.D3  P3  output 25
+
+@drive
+  time 12m
+  MCU.D1 on 0..2m 8m..10m
+  MCU.D2 on 2m..6m
+  MCU.D3 on 6m..8m 10m..12m
+  MCU.D1 free 4m..8m
+  MCU.D2 free 8m..12m
+  MCU.D3 free 0..4m
+
+@show
+  slider R1 47..1k
+  wave P1 P2 P3 LED1 LED2 LED3 LED4 LED5 LED6
+  zoom 0..2m "LED1 を光らせる間"
+  zoom 2m..4m "LED2 を光らせる間"
+  at 1m
+  measure current LED1 max 20m
+  note "マイコンの端子は、High と Low のほかに、入力にして「離す」こともできます。この 3 つを使い分けると、2 本の端子の間に、逆向きの LED を 2 個ずつ付けられます。"
+  note "LED1 を光らせるには、D1 を High、D2 を Low にし、D3 は離します。電流は R1、LED1、R2 と流れます。D1 と D2 を入れ替えると、今度は LED2 が光ります。"
+  note "D1 から LED5 と LED4 を通って D2 へ行く道もあります。でも、LED が 2 個続くので、光るには 4 V が要ります。LED1 が光っている間、A と B の間は 2 V ほどしかないので、この道には電流が流れません。"
+  note "端子が n 本なら、n ×（n − 1）個を光らせられます。3 本で 6 個、4 本で 12 個、5 本で 20 個です。その代わり、1 個ずつ順に光らせるので、増えるほど暗くなります。"
+  note "Vf の違う LED を混ぜるときは注意します。Vf の低い赤 2 個の道が、Vf の高い青や白 1 個より低い電圧で通ると、光らせたくない赤のほうが光ります。"
+
+@style
+  lang ja
+
+@text en
+  title Six LEDs on three pins (charlieplexing)
+  zoom "LED1 is lit"
+  zoom "LED2 is lit"
+  note "A pin of an MCU can be High or Low, and as an input it can also let go. With these three, two LEDs go between each two pins, one each way."
+  note "For LED1, D1 is High, D2 is Low and D3 lets go. The current goes through R1, LED1 and R2. With D1 and D2 the other way round, LED2 is lit instead."
+  note "There is another way from D1 to D2, through LED5 and LED4. But those are two LEDs in a row, which take 4 V. With LED1 lit there are only some 2 V between A and B, so no current goes that way."
+  note "With n pins there can be n × (n − 1) LEDs: 6 on three pins, 12 on four, 20 on five. They are lit one after another, though, so the more there are, the darker."
+  note "Take care with LEDs of different Vf. Where two red ones in a row need less voltage than one blue or white one, the red ones are lit in its place."

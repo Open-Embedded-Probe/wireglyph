@@ -1,0 +1,55 @@
+title LED マトリクス：6 本の端子で 9 個の LED
+R1    P1   COL1  220
+R2    P2   COL2  220
+R3    P3   COL3  220
+LED1  COL1 ROW1  2V
+LED2  COL2 ROW1  2V
+LED3  COL3 ROW1  2V
+LED4  COL1 ROW2  2V
+LED5  COL2 ROW2  2V
+LED6  COL3 ROW2  2V
+LED7  COL1 ROW3  2V
+LED8  COL2 ROW3  2V
+LED9  COL3 ROW3  2V
+part MCU  3.3V
+pin MCU.COL1  P1    output 25
+pin MCU.COL2  P2    output 25
+pin MCU.COL3  P3    output 25
+pin MCU.ROW1  ROW1  output 25
+pin MCU.ROW2  ROW2  output 25
+pin MCU.ROW3  ROW3  output 25
+
+@drive
+  time 12m
+  MCU.COL1 on 0..2m 4m..8m 10m..12m
+  MCU.COL2 on 2m..4m 8m..10m
+  MCU.COL3 on 0..2m 4m..8m 10m..12m
+  MCU.ROW1 on 2m..6m 8m..12m
+  MCU.ROW2 on 0..2m 4m..8m 10m..12m
+  MCU.ROW3 on 0..4m 6m..10m
+
+@show
+  slider R1 47..1k
+  wave ROW1 ROW2 ROW3 LED1 LED5 LED9
+  zoom 0..2m "1 行目を光らせる間"
+  zoom 2m..4m "2 行目を光らせる間"
+  at 1m
+  measure current LED1 max 20m
+  note "行を 1 つずつ Low にし、その間に、光らせたい列だけを High にします。1 行目では 1 列目と 3 列目、2 行目では 2 列目だけ、3 行目では 1 列目と 3 列目です。続けて見ると × の形になります。"
+  note "1 周は 6 ms で、1 秒に約 170 回です。目には、ずっと光って見えます。1 秒に 60 回ほどより遅くすると、ちらつきます。"
+  note "選んでいない行は High です。列が High でも LED の両端が同じ電圧になり、列が Low なら逆向きの電圧がかかるだけなので、どちらでも光りません。"
+  note "抵抗は、列に 1 本ずつ入れます。行に 1 本だけにすると、同じ行で光らせる数によって、明るさが変わってしまいます。"
+  note "LED が光るのは 3 回に 1 回なので、平均の電流は 3 分の 1 です。行が増えるほど暗くなります。また、行の端子には、その行で光る LED すべての電流が流れ込みます。端子の最大定格を超えるなら、行をトランジスタや、ULN2803 のような IC で引きます。"
+
+@style
+  lang ja
+
+@text en
+  title A matrix of LEDs: nine LEDs on six pins
+  zoom "row 1 is lit"
+  zoom "row 2 is lit"
+  note "The rows are made Low one after another, and meanwhile the columns to be lit are made High: 1 and 3 for row 1, only 2 for row 2, and 1 and 3 for row 3. Seen together that makes an ×."
+  note "One round takes 6 ms, so there are some 170 a second, and the eye sees them lit all the time. Below some 60 a second they flicker."
+  note "The rows not chosen are High. With its column High, an LED has the same voltage at both ends; with its column Low, the voltage is the wrong way round. It is dark in both cases."
+  note "There is a resistor for each column. With one for each row instead, the brightness would go by how many LEDs of the row are lit."
+  note "Each LED is lit one turn in three, so its average current is a third. The more rows, the darker. And the pin of a row takes in the current of all LEDs lit in it. Where that is more than the pin may take, a transistor or an IC such as the ULN2803 pulls the row."

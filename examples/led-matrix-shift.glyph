@@ -1,0 +1,65 @@
+title LED マトリクスを、3 本の線で光らせる
+R1    QD   COL1  220
+R2    QE   COL2  220
+R3    QF   COL3  220
+LED1  COL1 ROW1  2V
+LED2  COL2 ROW1  2V
+LED3  COL3 ROW1  2V
+LED4  COL1 ROW2  2V
+LED5  COL2 ROW2  2V
+LED6  COL3 ROW2  2V
+LED7  COL1 ROW3  2V
+LED8  COL2 ROW3  2V
+LED9  COL3 ROW3  2V
+part MCU  3.3V
+part U1   3.3V 74HC595  max 35mA
+part U2   3.3V TBD62083
+pin MCU.CS     LATCH  output
+pin MCU.SCK    SCK    output
+pin MCU.MOSI   MOSI   output
+pin U1.RCLK    LATCH  input
+pin U1.SRCLK   SCK    input
+pin U1.SER     MOSI   input
+pin U1.QA      QA     output
+pin U1.QB      QB     output
+pin U1.QC      QC     output
+pin U1.QD      QD     output
+pin U1.QE      QE     output
+pin U1.QF      QF     output
+pin U2.I1      QA     input
+pin U2.I2      QB     input
+pin U2.I3      QC     input
+pin U2.O1      ROW1   open-drain
+pin U2.O2      ROW2   open-drain
+pin U2.O3      ROW3   open-drain
+
+@drive
+  time 9m
+  MCU.CS on 0.02m..2m 2.02m..4m 4.02m..6m 6.02m..8m 8.02m..9m
+  MCU.SCK MCU.MOSI spi 5u 1MHz 0x29
+  MCU.SCK MCU.MOSI spi 2.005m 1MHz 0x12
+  MCU.SCK MCU.MOSI spi 4.005m 1MHz 0x2C
+  MCU.SCK MCU.MOSI spi 6.005m 1MHz 0x29
+  MCU.SCK MCU.MOSI spi 8.005m 1MHz 0x12
+
+@show
+  slider R1 100..1k
+  wave MOSI LED1 LED2 LED5 LED7
+  zoom 1.9m..2.1m "2 行目に切り替える"
+  at 1m
+  measure current LED1 max 20m
+  note "74HC595 に 1 バイトを送り、行と列をまとめて決めます。下の 3 桁（QA〜QC）が行、その上の 3 桁（QD〜QF）が列です。初めの 0x29（0b101001）なら、1 行目の、1 列目と 3 列目が光ります。"
+  note "送っている間は、前の行が光ったままです。LATCH を High にした時に、行と列が同時に切り替わるので、途中の形は見えません。MCU は 2 ms に 1 回、1 バイトを送るだけで済みます。"
+  note "行には、その行で光る LED すべての電流が集まります。74HC595 の出力 1 本では足りなくなるので、TBD62083 で GND へ引きます。"
+  note "8 × 8 のドットマトリクスなら、74HC595 をもう 1 つつなぎ、行と列に 8 本ずつ使います。MCU の線は 3 本のままで、1 行に送るのが 2 バイトになります。"
+
+@style
+  lang ja
+
+@text en
+  title Lighting a matrix of LEDs over three lines
+  zoom "changing over to row 2"
+  note "One byte to the 74HC595 tells both the row and the columns. The lowest three bits, QA to QC, are the rows, and the three over them, QD to QF, the columns. The first one, 0x29 (0b101001), lights columns 1 and 3 of row 1."
+  note "While it is sent, the row before stays lit. When LATCH goes High, the row and the columns change at once, so nothing in between is seen. All the MCU has to do is send one byte every 2 ms."
+  note "A row takes the current of all LEDs lit in it, too much for one output of a 74HC595. So the TBD62083 pulls the rows to GND."
+  note "For a dot matrix of 8 × 8, one more 74HC595 follows the first, and there are eight lines each for rows and columns. The MCU still needs three lines, and sends two bytes for each row."

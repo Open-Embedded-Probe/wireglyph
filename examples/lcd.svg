@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="748" height="546" viewBox="-198 82 748 546" role="img" lang="ja">
+<title>16 文字 × 2 行の液晶を、6 本の線で動かす</title>
+<desc>MCU.D7 (output): RS; MCU.D6 (output): E; MCU.D5 (output): D4; MCU.D4 (output): D5; MCU.D3 (output): D6; MCU.D2 (output): D7; U1.RS (input): RS; U1.E (input): E; U1.DB4 (input): D4; U1.DB5 (input): D5; U1.DB6 (input): D6; U1.DB7 (input): D7</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env{stroke:#6a7280}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env{stroke:#93a0b3}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="-198" y="82" width="748" height="546"/>
+<linearGradient id="MCU-fill" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="MCU-line" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M-170 110H-8A8 8 0 0 1 0 118V592A8 8 0 0 1 -8 600H-170" fill="url(#MCU-fill)" stroke="url(#MCU-line)" stroke-width="1.5"/>
+<linearGradient id="U1-fill" gradientUnits="userSpaceOnUse" x1="522" y1="0" x2="432" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="U1-line" gradientUnits="userSpaceOnUse" x1="522" y1="0" x2="432" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M522 110H108A8 8 0 0 0 100 118V592A8 8 0 0 0 108 600H522" fill="url(#U1-fill)" stroke="url(#U1-line)" stroke-width="1.5"/>
+<g id="MCU"><title>MCU</title>
+  <g id="MCU.D7"><title>MCU.D7</title>
+  <path class="w" d="M0 180H-58"/>
+  <path class="s" d="M-84 165V195L-58 180Z"/>
+  <path class="a" d="M-84 180H-136"/>
+</g>
+  <g id="MCU.D6"><title>MCU.D6</title>
+  <path class="w" d="M0 250H-58"/>
+  <path class="s" d="M-84 235V265L-58 250Z"/>
+  <path class="a" d="M-84 250H-136"/>
+</g>
+  <g id="MCU.D5"><title>MCU.D5</title>
+  <path class="w" d="M0 320H-58"/>
+  <path class="s" d="M-84 305V335L-58 320Z"/>
+  <path class="a" d="M-84 320H-136"/>
+</g>
+  <g id="MCU.D4"><title>MCU.D4</title>
+  <path class="w" d="M0 390H-58"/>
+  <path class="s" d="M-84 375V405L-58 390Z"/>
+  <path class="a" d="M-84 390H-136"/>
+</g>
+  <g id="MCU.D3"><title>MCU.D3</title>
+  <path class="w" d="M0 460H-58"/>
+  <path class="s" d="M-84 445V475L-58 460Z"/>
+  <path class="a" d="M-84 460H-136"/>
+</g>
+  <g id="MCU.D2"><title>MCU.D2</title>
+  <path class="w" d="M0 530H-58"/>
+  <path class="s" d="M-84 515V545L-58 530Z"/>
+  <path class="a" d="M-84 530H-136"/>
+</g>
+  <text x="-14" y="135" text-anchor="end"><tspan class="id">MCU</tspan><tspan class="v" dx="6">5 V</tspan></text>
+  <text class="pin" x="-10" y="171" text-anchor="end">D7</text>
+  <text class="pin" x="-10" y="241" text-anchor="end">D6</text>
+  <text class="pin" x="-10" y="311" text-anchor="end">D5</text>
+  <text class="pin" x="-10" y="381" text-anchor="end">D4</text>
+  <text class="pin" x="-10" y="451" text-anchor="end">D3</text>
+  <text class="pin" x="-10" y="521" text-anchor="end">D2</text>
+</g>
+<g id="U1"><title>U1</title>
+  <rect class="bg" x="270" y="325" width="192" height="60" rx="3"/>
+  <rect class="s" x="270" y="325" width="192" height="60" rx="3"/>
+  <g id="U1.RS"><title>U1.RS</title>
+  <path class="w" d="M100 180H158"/>
+  <path class="s" d="M158 165V195L184 180Z"/>
+  <path class="a" d="M184 180H236"/>
+</g>
+  <g id="U1.E"><title>U1.E</title>
+  <path class="w" d="M100 250H158"/>
+  <path class="s" d="M158 235V265L184 250Z"/>
+  <path class="a" d="M184 250H236"/>
+</g>
+  <g id="U1.DB4"><title>U1.DB4</title>
+  <path class="w" d="M100 320H158"/>
+  <path class="s" d="M158 305V335L184 320Z"/>
+  <path class="a" d="M184 320H236"/>
+</g>
+  <g id="U1.DB5"><title>U1.DB5</title>
+  <path class="w" d="M100 390H158"/>
+  <path class="s" d="M158 375V405L184 390Z"/>
+  <path class="a" d="M184 390H236"/>
+</g>
+  <g id="U1.DB6"><title>U1.DB6</title>
+  <path class="w" d="M100 460H158"/>
+  <path class="s" d="M158 445V475L184 460Z"/>
+  <path class="a" d="M184 460H236"/>
+</g>
+  <g id="U1.DB7"><title>U1.DB7</title>
+  <path class="w" d="M100 530H158"/>
+  <path class="s" d="M158 515V545L184 530Z"/>
+  <path class="a" d="M184 530H236"/>
+</g>
+  <text x="114" y="135" text-anchor="start"><tspan class="id">U1</tspan><tspan class="v" dx="6">SC1602 5 V</tspan></text>
+  <text class="pin" x="110" y="171" text-anchor="start">RS</text>
+  <text class="pin" x="110" y="241" text-anchor="start">E</text>
+  <text class="pin" x="110" y="311" text-anchor="start">DB4</text>
+  <text class="pin" x="110" y="381" text-anchor="start">DB5</text>
+  <text class="pin" x="110" y="451" text-anchor="start">DB6</text>
+  <text class="pin" x="110" y="521" text-anchor="start">DB7</text>
+</g>
+<g id="net-RS"><title>RS</title>
+  <path class="w" d="M0 180H100"/>
+</g>
+<g id="net-E"><title>E</title>
+  <path class="w" d="M0 250H100"/>
+</g>
+<g id="net-D4"><title>D4</title>
+  <path class="w" d="M0 320H100"/>
+</g>
+<g id="net-D5"><title>D5</title>
+  <path class="w" d="M0 390H100"/>
+</g>
+<g id="net-D6"><title>D6</title>
+  <path class="w" d="M0 460H100"/>
+</g>
+<g id="net-D7"><title>D7</title>
+  <path class="w" d="M0 530H100"/>
+</g>
+<text class="net" x="50" y="171" text-anchor="middle">RS</text>
+<text class="net" x="50" y="241" text-anchor="middle">E</text>
+<text class="net" x="50" y="311" text-anchor="middle">D4</text>
+<text class="net" x="50" y="381" text-anchor="middle">D5</text>
+<text class="net" x="50" y="451" text-anchor="middle">D6</text>
+<text class="net" x="50" y="521" text-anchor="middle">D7</text>
+</svg>

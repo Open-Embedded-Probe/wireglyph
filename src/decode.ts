@@ -1,5 +1,5 @@
 // What goes over the wires of a bus, read from the voltages that were worked out: what a part answers is in it too.
-import { CALLS } from "./bus.js";
+import { CALLS, NEC } from "./bus.js";
 import { logicOf } from "./logic.js";
 import { reads } from "./measure.ts";
 import { GND, type Doc } from "./parse.ts";
@@ -13,8 +13,10 @@ const netOf = (doc: Doc, id: string) => doc.pins.find((p) => `${p.part}.${p.name
 const answersOn = (doc: Doc, sck: string) => doc.pins.filter((p) => p.part === sck.split(".")[0] && p.kind === "input" && [p.name, p.net].some((n) => /MISO|DOUT|SDO|SO$/.test(n))).map((p) => p.net);
 /** The lines that bring LEDs their colours. */
 const lampsOf = (doc: Doc): string[] => doc.pins.filter((p) => p.name === "DIN" && logicOf(doc.parts.get(p.part)?.type)?.lamp).map((p) => p.net);
+/** The lines on which a receiver for infrared light tells what it finds. */
+const eyesOf = (doc: Doc): string[] => doc.pins.filter((p) => p.name === "OUT" && logicOf(doc.parts.get(p.part)?.type)?.eye).map((p) => p.net);
 /** Whether bytes are told over one of the waves of this circuit. */
-export const tellsBytes = (doc: Doc): boolean => { const asked = doc.show.waves.map((w) => w.name).filter((n) => !n.includes(".")); return doc.sends.some(({ bus, pins }) => { const nets = [netOf(doc, pins[bus === "uart" || bus === "ws2812" || bus === "1wire" || bus === "dht" ? 0 : 1]!), ...(bus === "spi" ? answersOn(doc, pins[0]!) : []), ...(bus === "ws2812" ? lampsOf(doc) : [])]; return !asked.length || nets.some((n) => asked.includes(n)); }); };
+export const tellsBytes = (doc: Doc): boolean => { const asked = doc.show.waves.map((w) => w.name).filter((n) => !n.includes(".")); return doc.sends.some(({ bus, pins }) => { if (bus === "lcd") return false; const nets = [netOf(doc, pins[bus === "uart" || bus === "ws2812" || bus === "1wire" || bus === "dht" || bus === "nec" ? 0 : 1]!), ...(bus === "spi" ? answersOn(doc, pins[0]!) : []), ...(bus === "ws2812" ? lampsOf(doc) : []), ...(bus === "nec" ? eyesOf(doc) : [])]; return !asked.length || nets.some((n) => asked.includes(n)); }); };
 const known = new WeakMap<Run, Map<string, Byte[]>>();
 
 /** The bytes on each net that a line of @drive sends some over, and on that they come back over. */
@@ -46,6 +48,12 @@ export function bytesOf(doc: Doc, run: Run): Map<string, Byte[]> {
     } else if (bus === "1wire") { // each bit is what the line is a while after its Low began
       const e = edges(nets[0]!);
       add(nets[0]!, bytes.map((_, k): Byte => { const from = at + CALLS.all + 8 * k * CALLS.bit; return { from, to: from + 8 * CALLS.bit, told: [hex(Array.from({ length: 8 }, (_, j) => Number(levelAt(e, from + j * CALLS.bit + 14e-6)) << j).reduce((a, b) => a + b))] }; }));
+    } else if (bus === "lcd") { // what it is told stands on it
+    } else if (bus === "nec") { // how long it is from one Low to the next
+      for (const net of eyesOf(doc)) {
+        const falls = seen(net) ? edges(net).filter((x) => !x.high && !x.first && x.t > at && x.t < at + 0.12).map((x) => x.t).slice(1) : [];
+        add(net, Array.from({ length: Math.min(4, Math.floor((falls.length - 1) / 8)) }, (_, k): Byte => { const own = falls.slice(8 * k, 8 * k + 9); return { from: own[0]!, to: own[8]!, told: [hex(own.slice(1).reduce((v, t, j) => v + (Number(t - own[j]! > (NEC.zero + NEC.one) / 2) << j), 0))] }; }));
+      }
     } else if (bus === "dht") { // how long each High is tells what it is; the first is only a beginning
       const e = edges(nets[0]!).filter((x) => x.t > at + T + 60e-6), highs = e.flatMap((x, k) => (x.high && e[k + 1] ? [[x.t, e[k + 1]!.t] as const] : [])).slice(1, 41);
       add(nets[0]!, Array.from({ length: Math.floor(highs.length / 8) }, (_, k): Byte => { const own = highs.slice(8 * k, 8 * k + 8); return { from: own[0]![0] - 50e-6, to: own[7]![1], told: [hex(own.reduce((v, [a, b]) => 2 * v + Number(b - a > 48e-6), 0))] }; }));

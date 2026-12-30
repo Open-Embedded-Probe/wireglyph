@@ -1,0 +1,38 @@
+title リモコンの信号を受けて、読み取る
+power VDD 3.3
+R1    VDD AN    68
+LED1  AN  IR    1.35V 100mA max 100mA "赤外線 LED"
+part REMOTE  3.3V max 40mA
+part U1      3.3V TSOP38238 LED1
+part MCU     3.3V
+pin REMOTE.OUT  IR   open-drain
+pin U1.OUT      SIG  output
+pin MCU.D2      SIG  input
+
+@drive
+  time 72m
+  REMOTE.OUT nec 1m 0x00 0x45
+
+@show
+  wave LED1 SIG
+  zoom 13.7m..16.9m "0 を 2 つ"
+  zoom 23.4m..28.4m "0 と 1 の違い"
+  at 2.004m
+  measure current LED1 max 100m
+  note "リモコン（左）は、赤外線の LED を 1 秒に 38000 回の速さで点滅させます。TSOP38238 はこの速さの点滅だけを拾い、続いている間、SIG を Low にします。離れている部品なので、図では線でつながりません。"
+  note "初めに 9 ms の点滅と 4.5 ms の休みがあり、続けて 32 桁を下の桁から送ります。どの桁も 0.56 ms の点滅で始まり、次の点滅までが 1.125 ms なら 0、2.25 ms なら 1 です。MCU は、SIG が Low になる間隔を測って読みます。"
+  note "順に、機器の番号、それを逆にしたもの、ボタンの番号、それを逆にしたものです（NEC 方式）。0x00 0xFF 0x45 0xBA と読めれば、互いに逆になっているので、正しく届いています。"
+  note "受信 IC の出力は、約 10 回分遅れて Low になり、同じくらい遅れて戻ります。長さはほとんど変わりません。点滅の速さが 10 % ずれると届かなくなります。電源には、100 Ω ほどと数 µF を通すと、雑音に強くなります。"
+
+@style
+  lang ja
+
+@text en
+  title Receiving the signal of a remote control, and reading it
+  LED1 "infrared LED"
+  zoom "two of 0"
+  zoom "how a 0 and a 1 differ"
+  note "The remote control, on the left, flashes its infrared LED 38000 times a second. A TSOP38238 picks up only flashes at that pace, and holds SIG Low for as long as they go on. The two are apart, so no wire joins them."
+  note "It begins with 9 ms of flashes and 4.5 ms of dark, and 32 bits follow, the lowest first. Each begins with 0.56 ms of flashes. It is a 0 if the next ones come after 1.125 ms, and a 1 if after 2.25 ms. The MCU measures how long it is from one Low of SIG to the next."
+  note "They are the number of the device, the same turned over, the number of the button, and that turned over (as NEC does it). With 0x00 0xFF 0x45 0xBA each is the other turned over, so all has come through."
+  note "The output of the receiver goes Low some 10 flashes late and comes back about as late, so its length hardly changes. Flashes that are off by 10 % do not get through. Some 100 Ω and a few µF in its supply help against noise."

@@ -7,6 +7,7 @@ const SHOW: [number, string][] = [[1e9, "G"], [1e6, "M"], [1e3, "k"], [1, ""], [
 /** The number in SI units, or null when the text is not a value in this unit. */
 export function parseValue(text: string, unit: string): number | null {
   if (unit === "°C") return /^-?\d+(\.\d+)?°?C$/.test(text) ? parseFloat(text) : null;
+  if (unit === "°") return /^-?\d+(\.\d+)?(?:°|deg)$/.test(text) ? parseFloat(text) : null;
   const units = unit === "Ω" ? "Ω|Ω|ohm|R" : unit;
   const m = new RegExp(`^(\\d+(?:\\.\\d+)?|\\.\\d+)(Meg|[pnuµμmkKMG]?)(\\d*)(?:${units})?$`).exec(text);
   if (!m) return null;
@@ -39,8 +40,8 @@ export const UNIT: Record<string, string | undefined> = { R: "Ω", C: "F", L: "H
 type Valued = Pick<Element, "kind" | "form" | "value" | "ohms" | "amps" | "volts" | "wave" | "turn" | "beta" | "p" | "chip">;
 /** What stands beside the name of a part: what it is, its supply, and how warm it is. */
 /** What the value on the line of a part is in, where it measures something. */
-export const unitOfPart = (p: { lit?: true; far?: true } | undefined): "lx" | "cm" | "°C" => (p?.lit ? "lx" : p?.far ? "cm" : "°C");
-export const aboutPart = (p: Part | undefined, warm = p?.warm): string => [p?.type ?? "", p?.volts ? showValue(p.volts, "V") : "", warm === undefined ? "" : showValue(warm, unitOfPart(p)), p?.damp === undefined ? "" : `${p.damp} %RH`, p?.press === undefined ? "" : `${p.press} hPa`].filter(Boolean).join(" ");
+export const unitOfPart = (p: { lit?: true; far?: true; tilt?: true } | undefined): "lx" | "cm" | "°" | "°C" => (p?.lit ? "lx" : p?.far ? "cm" : p?.tilt ? "°" : "°C");
+export const aboutPart = (p: Part | undefined, warm = p?.warm): string => [p?.type ?? "", p?.volts ? showValue(p.volts, "V") : "", warm === undefined ? "" : showValue(warm, unitOfPart(p)), p?.sees ? `← ${p.sees}` : "", p?.damp === undefined ? "" : `${p.damp} %RH`, p?.press === undefined ? "" : `${p.press} hPa`].filter(Boolean).join(" ");
 /** What a slider changes of it. */
 export const showTurn = (e: Valued, value: number): string => (e.kind === "VR" || e.turn === "%" ? `${Math.round(value)} %` : e.kind === "T" ? (value < 0.99999 ? `1:${Number((1 / value).toPrecision(3))}` : `${Number(value.toPrecision(3))}:1`) : (e.wave && !e.turn ? "±" : "") + showValue(value, e.turn ?? UNIT[e.kind]!));
 /** A sine wave as it is with this value in the place of what a slider changes of it. */
@@ -96,7 +97,7 @@ export const SENSORS: Record<string, { at0: number; per: number }> = { MCP9700: 
 export const warmVolts = (e: Valued, value: number): number => { const { at0, per } = SENSORS[e.chip!.form]!; return Math.max(0, Number((at0 + per * value).toPrecision(9))); };
 
 /** How the values of a slider lie side by side: `of` a value to its place, and back from there. By how many times `from` they are, as a power of ten; what goes evenly, or from nothing, as it is. */
-export const isEven = (e: Valued): boolean => e.kind === "VR" || e.kind === "NTC" || e.kind === "TS" || e.turn === "%" || e.turn === "s" || e.turn === "°C" || e.turn === "cm" || ((e.kind === "V" || e.kind === "I") && e.turn !== "Hz");
+export const isEven = (e: Valued): boolean => e.kind === "VR" || e.kind === "NTC" || e.kind === "TS" || e.turn === "%" || e.turn === "s" || e.turn === "°C" || e.turn === "cm" || e.turn === "°" || ((e.kind === "V" || e.kind === "I") && e.turn !== "Hz");
 export const scaleOf = (e: Valued, from: number, to: number): { long: number; of: (value: number) => number; at: (place: number) => number } =>
   isEven(e) ? { long: to - from, of: (v) => v - from, at: (x) => from + x } : { long: Math.log10(to / from), of: (v) => Math.log10(v / from), at: (x) => from * power(10, x) };
 
@@ -107,6 +108,7 @@ export const showLimits = (max: { A?: number; V?: number; W?: number; high?: num
   [...(["V", "A", "W"] as const).flatMap((u) => (max[u] === undefined ? [] : [showValue(max[u], u)])), ...([["High", max.high], ["Low", max.low]] as const).flatMap(([s, v]) => (v === undefined ? [] : [`${s} ${showValue(v, "A")}`]))].join(", ");
 
 export function showValue(value: number, unit: string): string {
+  if (unit === "°") return `${Number(value.toPrecision(3))}°`;
   if (value === 0) return `0 ${unit}`.trim();
   if (value < 0) return "-" + showValue(-value, unit);
   if (unit === "°C" || unit === "lx" || unit === "cm") return `${Number(value.toPrecision(3))} ${unit}`;

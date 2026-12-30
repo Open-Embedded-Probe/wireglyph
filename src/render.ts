@@ -1,8 +1,10 @@
 import { isChip, isWide, isThrough } from "./blocks.ts";
 import { isBox, isTransistor, GND, type Doc, type Pin } from "./parse.ts";
-import type { Box, Label, Layout, Placed } from "./layout.ts";
+import { SCREEN, type Box, type Label, type Layout, type Placed } from "./layout.ts";
 import { styles, type Theme } from "./theme.ts";
 import { wordsOf, type Lang } from "./words.ts";
+/** How the letters on a display look; said at each of them, as other pictures have none. */
+const LETTER = "font-family:ui-monospace,Menlo,Consolas,'Noto Sans Mono CJK JP',monospace;font-size:17px";
 
 /** The standard the symbols are of. `ansi`: ANSI Y32.2, which the old JIS C 0301 is close to; `iec`: IEC 60617, which today's JIS C 0617 takes over. */
 export type Symbols = "ansi" | "iec";
@@ -24,7 +26,7 @@ const n = (v: number) => String(Math.round(v * 100) / 100);
 const path = (cls: string, d: string) => `<path class="${cls}" d="${d}"/>`;
 export const text = (l: Label) => l.after
   ? `<text x="${n(l.x)}" y="${n(l.y)}" text-anchor="${l.anchor}"><tspan class="${l.cls}">${esc(l.text)}</tspan><tspan class="${l.after.cls}" dx="6">${esc(l.after.text)}</tspan></text>`
-  : `<text class="${l.cls}" x="${n(l.x)}" y="${n(l.y)}" text-anchor="${l.anchor}">${esc(l.text)}</text>`;
+  : `<text class="${l.cls === "letter" ? `id" style="${LETTER}` : l.cls}" x="${n(l.x)}" y="${n(l.y)}" text-anchor="${l.anchor}">${esc(l.text)}</text>`;
 const group = (id: string, title: string, inner: string[]) => `<g id="${esc(id)}"><title>${esc(title)}</title>\n  ${inner.join("\n  ")}\n</g>`;
 
 /** Symbols stand upright around 0,0, their ends at 0,-30 (the net named first) and 0,30. */
@@ -144,18 +146,19 @@ function drawBox(b: Box, m: Moment, of: Symbols): { back: string; front: string 
   const d = `M${far} ${top}H${x(r)}A${r} ${r} 0 0 ${sweep} ${x(0)} ${top + r}V${bottom - r}A${r} ${r} 0 0 ${sweep} ${x(r)} ${bottom}H${far}`;
   // the side away from the circuit fades out: the rest of the part is left out
   const fade = (id: string, cls: string) => `<linearGradient id="${esc(b.id)}-${id}" gradientUnits="userSpaceOnUse" x1="${far}" y1="0" x2="${x(width - 90)}" y2="0"><stop class="${cls}" offset="0" stop-opacity="0"/><stop class="${cls}" offset="1"/></linearGradient>`;
-  const back = [fade("fill", "g0"), fade("line", "g1"), `<path d="${d}" fill="url(#${esc(b.id)}-fill)" stroke="url(#${esc(b.id)}-line)" stroke-width="1.5"/>`].join(""), inner: string[] = [];
+  const back = [fade("fill", "g0"), fade("line", "g1"), `<path d="${d}" fill="url(#${esc(b.id)}-fill)" stroke="url(#${esc(b.id)}-line)" stroke-width="1.5"/>`].join(""), inner: string[] = [], deep = b.inner ?? width;
+  if (b.screen) { const { cols } = b.screen; inner.push(...["bg", "s"].map((cls) => `<rect class="${cls}" x="${n(b.screen!.x)}" y="${n(b.screen!.y)}" width="${2 * SCREEN.margin + cols * SCREEN.wide}" height="${2 * (SCREEN.margin + SCREEN.high)}" rx="3"/>`)); }
   for (const { pin, y } of b.pins) {
     const name = `${pin.part}.${pin.name}`, fet = m.off.has(name) ? " off" : "";
     if (pin.npn) inner.push(group(name, name, [
       path("w", `M${x(0)} ${y}H${x(50)}V${y + 26}M${x(50)} ${y + 58}V${y + 90}`), path("s" + fet, `M${x(50)} ${y + 26}L${x(66)} ${y + 36}M${x(66)} ${y + 48}L${x(50)} ${y + 58}M${x(66)} ${y + 26}V${y + 58}`),
-      `<path class="si${fet}" d="M${x(53)} ${y + 56.1}L${x(57.8)} ${y + 48.4}L${x(62.1)} ${y + 55.2}Z"/>`, path(m.on.has(name) ? "a gate on" : "a gate", `M${x(66)} ${y + 42}H${x(width - 16)}`), path("s" + fet, ground(edge + dir * 50, y + 90))]));
+      `<path class="si${fet}" d="M${x(53)} ${y + 56.1}L${x(57.8)} ${y + 48.4}L${x(62.1)} ${y + 55.2}Z"/>`, path(m.on.has(name) ? "a gate on" : "a gate", `M${x(66)} ${y + 42}H${x(deep - 16)}`), path("s" + fet, ground(edge + dir * 50, y + 90))]));
     else if (pin.kind === "open-drain") inner.push(group(name, name, [
       path("w", `M${x(0)} ${y}H${x(50)}V${y + 26}M${x(50)} ${y + 58}V${y + 90}`), path("s" + fet, `M${x(50)} ${y + 26}H${x(69)}M${x(50)} ${y + 58}H${x(69)}M${x(69)} ${y + 20}V${y + 64}M${x(77)} ${y + 24}V${y + 60}`),
-      `<path class="si${fet}" d="M${x(53)} ${y + 58}L${x(62)} ${y + 53.5}V${y + 62.5}Z"/>`, path(m.on.has(name) ? "a gate on" : "a gate", `M${x(77)} ${y + 42}H${x(width - 16)}`), path("s" + fet, ground(edge + dir * 50, y + 90))]));
+      `<path class="si${fet}" d="M${x(53)} ${y + 58}L${x(62)} ${y + 53.5}V${y + 62.5}Z"/>`, path(m.on.has(name) ? "a gate on" : "a gate", `M${x(77)} ${y + 42}H${x(deep - 16)}`), path("s" + fet, ground(edge + dir * 50, y + 90))]));
     else if (pin.kind === "analog") { // a converter: its point is where the voltage comes in
       const p = [x(58 + b.inset), x(68 + b.inset), x(92 + b.inset)];
-      inner.push(group(name, name, [path("w", `M${p[0]} ${y}H${x(0)}`), path("s", `M${p[0]} ${y}L${p[1]} ${y - 13}H${p[2]}V${y + 13}H${p[1]}Z`), path("a", `M${p[2]} ${y}H${x(width - 34)}`), ...(pin.sets || (pin.reads && !pin.reads.from && (pin.name === "CONT" || pin.name === "CT")) ? [] : [text({ cls: "n", x: edge + dir * (78 + b.inset), y: y + 4.5, text: "AD", anchor: "middle" })])]));
+      inner.push(group(name, name, [path("w", `M${p[0]} ${y}H${x(0)}`), path("s", `M${p[0]} ${y}L${p[1]} ${y - 13}H${p[2]}V${y + 13}H${p[1]}Z`), path("a", `M${p[2]} ${y}H${x(deep - 34)}`), ...(pin.sets || (pin.reads && !pin.reads.from && (pin.name === "CONT" || pin.name === "CT")) ? [] : [text({ cls: "n", x: edge + dir * (78 + b.inset), y: y + 4.5, text: "AD", anchor: "middle" })])]));
     } else if (pin.through) { // it goes on to the other one inside: to the one beside it, or out of sight
       const mate = throughOf(b, pin), at = 58 + b.inset;
       if (pin.tap && mate) { // from an end to the tap there is a part of the resistor
@@ -164,13 +167,13 @@ function drawBox(b: Box, m: Moment, of: Symbols): { back: string; front: string 
       } else if (pin.tap === "w" && b.pins.some((p) => p.pin.tap && throughOf(b, p.pin))) {
         const cols = b.pins.flatMap((p) => (p.pin.tap && throughOf(b, p.pin)) || []).map((o) => o.x), most = Math.max(...cols);
         inner.push(group(name, name, [path("w", `M${x(0)} ${y}H${x(most)}`), ...(cols.length > 1 ? [`<circle class="dot" cx="${x(at)}" cy="${y}" r="2.6"/>`] : [])]));
-      } else inner.push(group(name, name, [path("w", `M${x(0)} ${y}H${x(mate ? at : width - 34)}`), ...(mate && mate.y > y ? [path("w", `M${x(at)} ${y}V${mate.y}`)] : [])]));
+      } else inner.push(group(name, name, [path("w", `M${x(0)} ${y}H${x(mate ? at : deep - 34)}`), ...(mate && mate.y > y ? [path("w", `M${x(at)} ${y}V${mate.y}`)] : [])]));
     } else if (pin.gated) { // a switch, as it is on or off
       const shut = m.on.has(name);
-      inner.push(group(name, name, [path("w", `M${x(0)} ${y}H${x(54 + b.inset)}`), path("s", `M${x(54 + b.inset)} ${y}${shut ? `H${x(88 + b.inset)}` : `L${x(84 + b.inset)} ${y - 15}M${x(88 + b.inset)} ${y}`}H${x(width - 34)}`), `<circle class="si" cx="${x(54 + b.inset)}" cy="${y}" r="2.4"/>`]));
+      inner.push(group(name, name, [path("w", `M${x(0)} ${y}H${x(54 + b.inset)}`), path("s", `M${x(54 + b.inset)} ${y}${shut ? `H${x(88 + b.inset)}` : `L${x(84 + b.inset)} ${y - 15}M${x(88 + b.inset)} ${y}`}H${x(deep - 34)}`), `<circle class="si" cx="${x(54 + b.inset)}" cy="${y}" r="2.4"/>`]));
     } else if (pin.kind !== "power") {
       const [tip, base] = pin.kind === "input" ? [84 + b.inset, 58 + b.inset] : [58 + b.inset, 84 + b.inset], loose = m.loose.has(name) ? " off" : "";
-      inner.push(group(name, name, [path("w", `M${x(0)} ${y}H${x(58 + b.inset)}`), path("s" + loose, `M${x(base)} ${y - 15}V${y + 15}L${x(tip)} ${y}Z`), path("a", `M${x(84 + b.inset)} ${y}H${x(width - 34)}`)]));
+      inner.push(group(name, name, [path("w", `M${x(0)} ${y}H${x(58 + b.inset)}`), path("s" + loose, `M${x(base)} ${y - 15}V${y + 15}L${x(tip)} ${y}Z`), path("a", `M${x(84 + b.inset)} ${y}H${x(deep - 34)}`)]));
     }
   }
   return { back, front: group(b.id, b.part, [...inner, ...b.labels.map((t) => text(t.after && m.values.has(b.part) ? { ...t, after: { ...t.after, text: m.values.get(b.part)! } } : t))]) };

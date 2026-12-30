@@ -23,11 +23,11 @@ export type Limits = { A?: number; V?: number; W?: number };
 /** The same for a pin, whose current may have two limits: out of it while High, and into it while Low. */
 export type PinLimits = Limits & { high?: number; low?: number };
 /** A part with pins: its supply, and the most that each of its pins can stand. */
-export type Part = { volts: number | null; max: PinLimits; /** The IC it is, such as 74HC595, where what is inside is known: its outputs go by its inputs. */ type?: string; /** Of one that measures that: how damp it is, in %. */ damp?: number; /** Whether that is how far away something is, in cm. */ far?: true; /** The pressure of the air there, in hPa. */ press?: number; /** Of one that measures that: how warm it is, or with `lit` how much light there is, in lx. */ warm?: number; lit?: true; line: number };
+export type Part = { volts: number | null; max: PinLimits; /** The IC it is, such as 74HC595, where what is inside is known: its outputs go by its inputs. */ type?: string; /** Of one that measures that: how damp it is, in %. */ damp?: number; /** The LED whose light it gets. */ sees?: string; /** Whether that is how far away something is, in cm. */ far?: true; /** Or how far it leans, in degrees. */ tilt?: true; /** The pressure of the air there, in hPa. */ press?: number; /** Of one that measures that: how warm it is, or with `lit` how much light there is, in lx. */ warm?: number; lit?: true; line: number };
 /** What a source gives as time goes on: a sine wave `top` over and under its `middle`, or one of another shape. `duty`: for what share of the time a square one is at its top. */
 export type Wave = { middle: number; top: number; hz: number; shape?: "square" | "triangle"; duty?: number };
 /** `form`: a kind of its kind, which looks different or behaves so: a Schottky diode, a capacitor with a + end, a battery. `turn`: "Hz" where a slider changes how often a wave goes round, not how high, "%" where it changes the `duty` of a square one, "s" where it changes when a pin goes on. `by`: the coil that moves this contact and from what current on, or the net that does, as in an analog switch, and from what voltage on. `start`: about how long a motor takes to come up to speed. `beta`: how steeply a thermistor goes with the temperature, in K. */
-export type Element = { ref: string; kind: Kind; nets: [string, string, ...string[]]; value: number | null; ohms: number | null; amps: number | null; volts: number | null; max: Limits; assumed: boolean; p: boolean; form?: "schottky" | "polar" | "battery" | "spdt" | "relay" | "lamp" | "buzzer" | "speaker" | "scr" | "triac" | "tvs" | "igbt"; start?: number; by?: { of: string; at: number; unit: "A" | "V" }; wave?: Wave; turn?: "Hz" | "%" | "s" | "°C" | "lx" | "cm"; beta?: number; chip?: Chip; /** Set by the layout alone. */ block?: Block; note: string; line: number };
+export type Element = { ref: string; kind: Kind; nets: [string, string, ...string[]]; value: number | null; ohms: number | null; amps: number | null; volts: number | null; max: Limits; assumed: boolean; p: boolean; form?: "schottky" | "polar" | "battery" | "spdt" | "relay" | "lamp" | "buzzer" | "speaker" | "scr" | "triac" | "tvs" | "igbt"; start?: number; by?: { of: string; at: number; unit: "A" | "V" }; wave?: Wave; turn?: "Hz" | "%" | "s" | "°C" | "lx" | "cm" | "°"; beta?: number; chip?: Chip; /** Set by the layout alone. */ block?: Block; note: string; line: number };
 /** One whose channel carries a current either way, so that it may lie between two lines. */
 export const isChannel = (e: Element): boolean => e.kind === "J" || (e.kind === "M" && e.form !== "igbt");
 export const isTransistor = (e: Element): boolean => e.kind === "Q" || e.kind === "M" || e.kind === "J" || e.kind === "TH" || (e.kind === "REF" && e.nets.length > 2);
@@ -222,7 +222,7 @@ export function parse(source: string, lang?: Lang): Doc {
       const name = net(w[1]);
       if (name && !doc.ports.has(name)) doc.ports.set(name, line);
     } else if (head === "part") {
-      const cut = w.indexOf("max"), words = w.slice(2, cut < 0 ? undefined : cut), type = words.find((t) => /^(?:(?:74[A-Z]*|[A-Z]{2,})\d+|24[A-Z]+\d+|W25Q\d+|HC-SR04|A\d{4}|L\d{3})/.test(t)), far = !!logicOf(type)?.far, sensed = unitOfPart({ ...(logicOf(type)?.lit && { lit: true }), ...(far && { far: true }) }), degrees = logicOf(type)?.warm || logicOf(type)?.lit || far ? words.find((t) => parseValue(t, sensed) !== null && !/V$/.test(t)) : undefined, share = logicOf(type)?.damp ? words.find((t) => parseValue(t, "%") !== null && t.endsWith("%")) : undefined, air = logicOf(type)?.press ? words.find((t) => /^\d+(?:\.\d+)?hPa$/.test(t)) : undefined, own = words.filter((t) => t !== type && t !== degrees && t !== share && t !== air), max = cut < 0 ? {} : pinLimits(w.slice(cut + 1)), volts = own[0] === undefined ? null : parseValue(own[0], "V");
+      const cut = w.indexOf("max"), words = w.slice(2, cut < 0 ? undefined : cut), type = words.find((t) => /^(?:(?:74[A-Z]*|[A-Z]{2,})\d+|24[A-Z]+\d+|W25Q\d+|HC-SR04|A\d{4}|L\d{3})/.test(t)), far = !!logicOf(type)?.far, tilt = !!logicOf(type)?.tilt, sensed = unitOfPart({ ...(logicOf(type)?.lit && { lit: true }), ...(far && { far: true }), ...(tilt && { tilt: true }) }), degrees = logicOf(type)?.warm || logicOf(type)?.lit || far || tilt ? words.find((t) => parseValue(t, sensed) !== null && !/V$/.test(t)) : undefined, share = logicOf(type)?.damp ? words.find((t) => parseValue(t, "%") !== null && t.endsWith("%")) : undefined, air = logicOf(type)?.press ? words.find((t) => /^\d+(?:\.\d+)?hPa$/.test(t)) : undefined, sees = logicOf(type)?.eye ? words.find((t) => t !== type && NAME.test(t) && parseValue(t, "V") === null) : undefined, own = words.filter((t) => t !== type && t !== sees && t !== degrees && t !== share && t !== air), max = cut < 0 ? {} : pinLimits(w.slice(cut + 1)), volts = own[0] === undefined ? null : parseValue(own[0], "V");
       if (!w[1] || w[1].includes(".") || own.length > 1 || (own.length && !volts) || !max || w.length < 3) return error("a part is PART VOLTS max VALUES, such as part MCU 3.3V max 3.6V 30mA, or max High 10mA Low 20mA");
       if (doc.parts.has(w[1])) return error(`${w[1]} is already on line ${doc.parts.get(w[1])!.line}`);
       if (type && !logicOf(type) && !meterOf(type)) return error(`what is inside a ${type} is not known here: there are ${TYPES.join(", ")}`);
@@ -230,9 +230,9 @@ export function parse(source: string, lang?: Lang): Doc {
       if (typeof damp === "number" && (damp < 0 || damp > 100)) return error(`${share} is not how damp it can be: from 0% to 100%`);
       const press = logicOf(type)?.press && (air === undefined ? 1013 : parseFloat(air));
       if (typeof press === "number" && (press < 300 || press > 1100)) return error(`${air} is not what a ${type} can measure: that goes from 300hPa to 1100hPa`);
-      const lit = logicOf(type)?.lit, warm = (logicOf(type)?.warm || lit || far) && (degrees === undefined ? (lit ? 300 : far ? 20 : 25) : parseValue(degrees, sensed)!);
-      if (typeof warm === "number" && (lit ? warm < 0 : far ? warm < logicOf(type)!.far!.least || warm > logicOf(type)!.far!.most : warm < -273 || warm > 255)) return error(`${degrees} is not what a ${type} can measure`);
-      doc.parts.set(w[1], { volts, max, ...(type && { type }), ...(typeof warm === "number" && { warm, ...(lit && { lit }), ...(far && { far: true }) }), ...(typeof damp === "number" && { damp }), ...(typeof press === "number" && { press }), line });
+      const lit = logicOf(type)?.lit, warm = (logicOf(type)?.warm || lit || far || tilt) && (degrees === undefined ? (lit ? 300 : far ? 20 : tilt ? 0 : 25) : parseValue(degrees, sensed)!);
+      if (typeof warm === "number" && (lit ? warm < 0 : far ? warm < logicOf(type)!.far!.least || warm > logicOf(type)!.far!.most : tilt ? Math.abs(warm) > 180 : warm < -273 || warm > 255)) return error(`${degrees} is not what a ${type} can measure`);
+      doc.parts.set(w[1], { volts, max, ...(type && { type }), ...(typeof warm === "number" && { warm, ...(lit && { lit }), ...(far && { far: true }), ...(tilt && { tilt: true }) }), ...(sees && { sees }), ...(typeof damp === "number" && { damp }), ...(typeof press === "number" && { press }), line });
     } else if (head === "pin") {
       const m = /^([^.]+)\.([^.]+)$/.exec(w[1] ?? "");
       if (!m) return error("a pin is PART.PIN NET KIND, such as pin MCU.SDA SDA open-drain");
@@ -452,6 +452,7 @@ export function parse(source: string, lang?: Lang): Doc {
       if (!one || !all.length || all.some((p) => p.kind === one.kind)) { wrong((one ?? all[0]!).line, `${name} needs its ${common} and some of ${ways[0]} to ${ways.at(-1)}, that one an output and those inputs, or the other way round`); continue; }
       for (const p of ways.length > 1 ? all : [one, ...all]) { p.gated = true; if (logic.amp) p.through = true; }
     }
+    if (logic.eye) { const { sees } = part; if (!sees || doc.elements.find((e) => e.ref === sees)?.kind !== "LED") { wrong(part.line, `${name} needs the LED whose light it gets, such as part ${name} 3.3V ${part.type} LED1`); continue; } }
     if (logic.tap) for (const p of own) { const { tap } = logic, k = (["a", "w", "b"] as const).find((k) => tap[k] === p.name); if (k) { p.gated = true; p.through = true; p.tap = k; } }
     if (logic.sides) {
       const lone = [...new Set(own.flatMap((p) => logic.sides![p.name] ?? []))].find((n) => { const one = own.find((p) => p.name === n); return one?.kind !== "power" || !doc.power.has(one.net); });
@@ -621,7 +622,7 @@ function readShow(doc: Doc, line: number, w: string[], notes: string[], say: Say
       return;
     }
     const unit = of.some((e) => e?.turn) ? undefined : unitOf(refs[0]!), r = unit !== undefined && refs.every((n) => unitOf(n) === unit) && range(w.at(-1)!, unit);
-    if (r && (kind === "VR" ? r[1] <= 100 : unit === "°C" || kind === "TS" ? r[0] > -273 : kind === "V" || kind === "I" || r[0] > 0)) { show.sliders.push({ refs, from: r[0], to: r[1], line }); return; }
+    if (r && (kind === "VR" ? r[1] <= 100 : unit === "°" ? r[0] >= -180 && r[1] <= 180 : unit === "°C" || kind === "TS" ? r[0] > -273 : kind === "V" || kind === "I" || r[0] > 0)) { show.sliders.push({ refs, from: r[0], to: r[1], line }); return; }
   }
   if (w[0] === "toggle" && w.length === 2) { show.toggles.push({ ref: w[1]!, line }); return; }
   if (w[0] === "measure") {
@@ -732,7 +733,7 @@ function driveSends(doc: Doc): void {
   if (!wires.size) return;
   const end = doc.time ??= Number((1.25 * Math.max(...[...wires.values()].flat().map((o) => o.wire.to), ...[...doc.drives, ...doc.frees].flatMap((d) => d.on.map((r) => r[1])))).toPrecision(3));
   for (const [target, all] of wires) {
-    const away = all.flatMap((o) => o.wire.away).sort((a, b) => a[0] - b[0]), open = doc.pins.some((p) => `${p.part}.${p.name}` === target && p.kind === "open-drain");
+    const away = all.flatMap((o) => o.wire.away).sort((a, b) => a[0] - b[0]), open = !all[0]!.wire.inside && doc.pins.some((p) => `${p.part}.${p.name}` === target && p.kind === "open-drain");
     // an open drain is on while its line is Low, all else while it is High
     const on = all[0]!.wire.rests === open ? away : [0, ...away.flat(), Math.max(end, away.at(-1)?.[1] ?? 0)].reduce<[number, number][]>((out, t, k) => { if (k % 2) { if (t > out.at(-1)![0]) out.at(-1)![1] = t; else out.pop(); } else out.push([t, t]); return out; }, []);
     if (on.length) doc.drives.push({ target, on, bounce: false, line: all[0]!.line });

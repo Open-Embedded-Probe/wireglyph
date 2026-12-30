@@ -1,26 +1,37 @@
 // Bytes that go over some wires, each written on one line of @drive, as the times at which those wires are High and Low.
-export type Bus = "i2c" | "uart" | "spi" | "ws2812" | "1wire" | "dht";
+export type Bus = "i2c" | "uart" | "spi" | "ws2812" | "1wire" | "dht" | "nec" | "lcd";
 /** For I2C: to or from which address, and what is written or how many bytes are read. Over 1-Wire there is no address, and nothing but one for what is written and one for what is read. */
 type Talk = { address: number; bytes: number[]; read: number | null };
 export type Send = { bus: Bus; pins: string[]; at: number; rate: number; bytes: number[]; talks: Talk[]; line: number };
 /** A wire: the level it rests at, and when it has the other one. */
-export type Wire = { name: string; rests: boolean; away: [number, number][]; from: number; to: number };
+export type Wire = { name: string; rests: boolean; away: [number, number][]; from: number; to: number; /** What it says is what the pin does, not how the line is: one that is an open-drain pulls where it is High. */ inside?: true };
 
 const USAGE: Record<Bus, string> = {
   i2c: "SCL SDA i2c START SPEED write ADDRESS BYTE ... read ADDRESS HOW-MANY, such as MCU.SCL MCU.SDA i2c 5u 100kHz write 0x20 0x12 read 0x20 1",
   uart: 'TX uart START SPEED BYTE ... or "TEXT", such as MCU.TX uart 20u 115200 "A"',
   ws2812: "DIN ws2812 START COLOUR ..., such as MCU.D6 ws2812 5u 0xFF0000 0x00FF00",
   spi: "SCK MOSI [CS] spi START SPEED BYTE ..., such as MCU.SCK MCU.MOSI MCU.CS spi 2u 1MHz 0x06 0x00, with - for a MOSI that is not there",
+  lcd: "RS E D4 D5 D6 D7 lcd START [init] INSTRUCTION ... \"TEXT\" ..., such as MCU.RS MCU.E MCU.D4 MCU.D5 MCU.D6 MCU.D7 lcd 50u init 0x28 0x0C \"Hello\"",
+  nec: "IR nec START ADDRESS COMMAND, such as MCU.IR nec 1m 0x00 0x45",
   dht: "DATA dht START LOW, such as MCU.DATA dht 1m 1.1m, where LOW is how long the line is held Low",
   "1wire": "DQ 1wire START BYTE ... [read HOW-MANY], such as MCU.DQ 1wire 20u 0xCC 0xBE read 2",
 };
-export const busOf = (words: string[]): Bus | null => words.slice(1, 4).find((t): t is Bus => Object.hasOwn(USAGE, t)) ?? null;
+/** The times of a remote control as NEC does it: from its beginning to the first bit, from one bit to the next, and how many flashes each has. */
+export const NEC = { head: 13.5e-3, zero: 1.125e-3, one: 2.25e-3, waves: 21 };
+export const busOf = (words: string[]): Bus | null => words.slice(1, 7).find((t): t is Bus => Object.hasOwn(USAGE, t)) ?? null;
 const byteOf = (t: string, most = 255): number | null => { const v = /^(0x[\da-f]+|0b[01]+|\d+)$/i.test(t) ? Number(t) : NaN; return v <= most ? v : null; };
 
 /** One such line, or what it should have been. */
 export function readSend(bus: Bus, all: { text: string; quoted: boolean }[], line: number, valueOf: (text: string, unit: string) => number | null): Send | string {
   const no = `a line like this is ${USAGE[bus]}`, k = all.findIndex((t) => !t.quoted && t.text === bus), pins = all.slice(0, k).map((t) => t.text), from = all[k + 1], speed = bus === "ws2812" ? { text: "800kHz" } : bus === "1wire" ? { text: "1Hz" } : all[k + 2], rest = all.slice(k + (bus === "ws2812" || bus === "1wire" ? 2 : 3));
   const at = from ? (from.text === "0" ? 0 : valueOf(from.text, "s")) : null, rate = speed ? valueOf(speed.text, bus === "uart" ? "" : "Hz") : null;
+  if (bus === "lcd") { // a letter has its 8th bit set over a byte
+    const rest = all.slice(k + 2), first = rest[0]?.text === "init" && !rest[0].quoted, told = (first ? rest.slice(1) : rest).map((t) => (t.quoted ? [...t.text].map((c) => (c.charCodeAt(0) < 128 ? 256 + c.charCodeAt(0) : null)) : [byteOf(t.text)])).flat();
+    if (at === null || pins.length !== 6 || new Set(pins).size < 6 || !rest.length) return no;
+    if (told.includes(null)) return "what an lcd line sends is instructions, such as 0x01, and text in quotes, with letters from A to z, digits and signs";
+    return told.length > 256 ? "no more than 256 bytes go in one line" : { bus, pins, at, rate: first ? 1 : 2, bytes: told as number[], talks: [], line };
+  }
+  if (bus === "nec") { const two = all.slice(k + 2).map((t) => byteOf(t.text)); return at === null || pins.length !== 1 || two.length !== 2 || two.includes(null) ? no : { bus, pins, at, rate: 38e3, bytes: two.flatMap((b) => [b!, 255 - b!]), talks: [], line }; }
   if (bus === "dht") { const low = all[k + 2] ? valueOf(all[k + 2]!.text, "s") : null; return at === null || !low || pins.length !== 1 || all.length !== k + 3 ? no : { bus, pins, at, rate: 1 / low, bytes: [0, 0, 0, 0, 0], talks: [], line }; }
   if (at === null || !rate || !rest.length || !(bus === "uart" || bus === "ws2812" || bus === "1wire" ? [1] : bus === "i2c" ? [2] : [2, 3]).includes(pins.length) || new Set(pins).size < pins.length || pins.some((p, j) => p === "-" && !(bus === "spi" && j === 1))) return no;
   const send: Send = { bus, pins, at, rate, bytes: [], talks: [], line };
@@ -72,6 +83,22 @@ export function wiresOf({ bus, pins, at, rate, bytes, talks }: Send): Wire[] {
   if (bus === "uart") { // a Low, the bits from the lowest on, and a High
     const all = bytes.flatMap((b) => [false, ...bits(b).reverse(), true]);
     return [wire(pins[0]!, true, all.map((v, k) => [at + k * T, v]), at, at + all.length * T)];
+  }
+  if (bus === "lcd") { // half a byte each time E goes Low, and then a while for it to be done
+    const halves: [time: number, rs: boolean, half: number][] = [], set = pins.map((): [number, boolean][] => []);
+    let t = at;
+    if (rate === 1) for (const [half, wait] of [[3, 4.2e-3], [3, 110e-6], [3, 50e-6], [2, 50e-6]] as const) { halves.push([t, false, half]); t += wait; }
+    for (const b of bytes) { const letter = b > 255; halves.push([t, letter, (b >> 4) & 15], [t + 4e-6, letter, b & 15]); t += !letter && b && b < 4 ? 1.6e-3 : 50e-6; }
+    for (const [from, letter, half] of halves) { set[0]!.push([from, letter]); set[1]!.push([from + 1e-6, true], [from + 2e-6, false]); for (let j = 0; j < 4; j++) set[2 + j]!.push([from, !!((half >> j) & 1)]); }
+    return pins.map((p, j) => wire(p, false, [...set[j]!, [t, false]], at, t));
+  }
+  if (bus === "nec") { // bursts of flashes; how long it is dark after each tells what it is
+    const all = bytes.flatMap((b) => bits(b).reverse()), out: [number, boolean][] = [], burst = (from: number, many: number) => { for (let j = 0; j < many; j++) out.push([from + j * T, true], [from + (j + 1 / 3) * T, false]); };
+    let t = at + NEC.head;
+    burst(at, 342);
+    for (const v of all) { burst(t, NEC.waves); t += v ? NEC.one : NEC.zero; }
+    burst(t, NEC.waves);
+    return [{ ...wire(pins[0]!, false, out, at, t + 1e-3), inside: true }];
   }
   if (bus === "dht") return [wire(pins[0]!, true, [[at, false], [at + T, true]], at, at + T + 5.5e-3)]; // it lets go, and the other end answers
   if (bus === "1wire") return [wire(pins[0]!, true, [[at, false], [at + CALLS.low, true], ...bytes.flatMap((b) => bits(b).reverse()).flatMap((v, k): [number, boolean][] => { const t = at + CALLS.all + k * CALLS.bit; return [[t, false], [t + (v ? 6e-6 : 60e-6), true]]; })], at, at + CALLS.all + bytes.length * 8 * CALLS.bit)];

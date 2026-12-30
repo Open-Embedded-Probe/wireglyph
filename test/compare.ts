@@ -259,7 +259,7 @@ function driven(source: string, values: Map<string, number>, out: Set<string>): 
     const { follows, sinks, grid } = logic(p)!;
     if (grid && !logic(p)!.plain?.includes(p.name)) { // a current from the supply, or a way to ground
       const gives = grid.sources.includes(p.name);
-      if (gives) { guards.push({ id, from: other(follows!), to: p.net, ohms: grid.ohms, short: 1, most: run.i.get(`${p.part}.${grid.set}/set`)![0]! }); drive(drives, id, spans(ons)); } else { lines.push(sw(n, other(follows!), p.net, grid.high)); drive(drives, `SW${n}`, spans(ons)); }
+      if (gives) { guards.push({ id, from: other(follows!), to: p.net, ohms: grid.ohms, short: 1, most: grid.set ? run.i.get(`${p.part}.${grid.set}/set`)![0]! : grid.amps(0) }); drive(drives, id, spans(ons)); } else { lines.push(sw(n, other(follows!), p.net, grid.high)); drive(drives, `SW${n}`, spans(ons)); }
       lines.push(sw(n + 1, p.net, GND, gives ? grid.off : grid.low)); drive(drives, `SW${n + 1}`, spans(ons, false)); return;
     }
     if (follows && p.kind === "output") { if (off.length && off.at(-1)![1]) return; const watch = logic(p)!.watch; if (watch && p.name === "OD") { lines.push(sw(n + 2, `HOLD${n}`, GND, 1), `R${n} ${other(watch.at)} HOLD${n} ${watch.holds}`); drive(drives, `SW${n + 2}`, spans(ons, false)); } lines.push(sw(n, other(follows), p.net, p.ohms ?? MODEL.pinOhms), sw(n + 1, p.net, sinks?.[p.name] ? other(sinks[p.name]!) : GND, p.ohms ?? MODEL.pinOhms)); drive(drives, `SW${n}`, spans(ons)); drive(drives, `SW${n + 1}`, spans(ons, false)); return; }

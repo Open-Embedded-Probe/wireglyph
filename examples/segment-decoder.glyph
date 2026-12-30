@@ -1,0 +1,63 @@
+title 4 本の線で、7 セグメントに数字を出す
+R1    Pa  Sa   470
+LED1  Sa  GND  1.8V
+R2    Pb  Sb   470
+LED2  Sb  GND  1.8V
+R3    Pc  Sc   470
+LED3  Sc  GND  1.8V
+R4    Pd  Sd   470
+LED4  Sd  GND  1.8V
+R5    Pe  Se   470
+LED5  Se  GND  1.8V
+R6    Pf  Sf   470
+LED6  Sf  GND  1.8V
+R7    Pg  Sg   470
+LED7  Sg  GND  1.8V
+part MCU  5V
+part U1   5V CD4511
+pin MCU.D2  A   output
+pin MCU.D3  B   output
+pin MCU.D4  C   output
+pin MCU.D5  D   output
+pin U1.A    A   input
+pin U1.B    B   input
+pin U1.C    C   input
+pin U1.D    D   input
+pin U1.a  Pa  output
+pin U1.b  Pb  output
+pin U1.c  Pc  output
+pin U1.d  Pd  output
+pin U1.e  Pe  output
+pin U1.f  Pf  output
+pin U1.g  Pg  output
+
+@drive
+  time 10m
+  MCU.D2 on 1m..2m 3m..4m 5m..6m 7m..8m 9m..10m
+  MCU.D3 on 2m..4m 6m..8m
+  MCU.D4 on 4m..8m
+  MCU.D5 on 8m..10m
+
+@show
+  slider R1 220..2k
+  wave LED1 LED2 LED3 LED4 LED5 LED6 LED7
+  zoom 2m..5m "2、3、4 と数える"
+  at 4.5m
+  measure current LED2 max 20m
+  note "7 セグメント LED の 7 本の棒には、上から右回りに a から f、真ん中に g の名前が付いています。CD4511 は、0〜9 の数を A〜D の 4 本で受け取り、その数字の形になるように光らせます。"
+  note "A が 1、B が 2、C が 4、D が 8 の重みです。今は C だけが High なので 4 で、b、c、f、g が光ります。時刻を動かすと、0 から 9 まで順に数えます。"
+  note "10 以上の数を送ると、全部消えます。A〜F の文字は出せません。文字や好きな形を出すなら、74HC595 で 1 本ずつ決めます。"
+  note "LE を High にすると、その時の数字を出したままになります。A〜D の 4 本を何桁もの IC で共有し、桁ごとに LE だけを分ければ、桁が増えても線は 1 本ずつしか増えません。"
+  note "CD4511 は、GND 側がまとまった LED（カソードコモン）用です。電源側がまとまったもの（アノードコモン）には、Low で光らせる 74LS47 を使います。"
+
+@style
+  lang ja
+
+@text en
+  title Showing a digit on seven segments over four lines
+  zoom "counting 2, 3, 4"
+  note "The seven bars of a seven-segment LED are named a to f, clockwise from the top, and g in the middle. A CD4511 takes a number from 0 to 9 over the four lines A to D and lights the bars that make its shape."
+  note "A counts 1, B 2, C 4 and D 8. Now only C is High, which is 4: b, c, f and g are lit. Move the time to count from 0 to 9."
+  note "With a number of 10 or more all are dark. It has no letters A to F. For letters, or shapes of your own, use a 74HC595 and say which bars are lit."
+  note "With LE High it keeps the digit it has. So several of them can share A to D, each with an LE of its own, and one more digit takes only one more line."
+  note "A CD4511 is for LEDs that share GND (common cathode). For those that share the supply (common anode) there is the 74LS47, which lights them with a Low."

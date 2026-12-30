@@ -1,0 +1,61 @@
+title 7 セグメント LED 2 桁を、マイコンから順に光らせる
+R1    PA   A   220
+R2    PB   B   220
+R3    PC   C   220
+LED1  A    D0  1.8V  "0 桁目の A"
+LED2  B    D0  1.8V  "0 桁目の B"
+LED3  C    D0  1.8V  "0 桁目の C"
+LED4  A    D1  1.8V  "1 桁目の A"
+LED5  B    D1  1.8V  "1 桁目の B"
+LED6  C    D1  1.8V  "1 桁目の C"
+part MCU  3.3V
+part U1   3.3V TBD62083
+pin MCU.A   PA   output 25
+pin MCU.B   PB   output 25
+pin MCU.C   PC   output 25
+pin MCU.D0  PD0  output 25
+pin MCU.D1  PD1  output 25
+pin U1.I1   PD0  input
+pin U1.I2   PD1  input
+pin U1.O1   D0   open-drain
+pin U1.O2   D1   open-drain
+
+@drive
+  time 16m
+  MCU.A on 4.1m..8.1m 12.1m..16m
+  MCU.B on 0..16m
+  MCU.C on 0..16m
+  MCU.D0 on 0.2m..4m 8.2m..12m
+  MCU.D1 on 4.2m..8m 12.2m..16m
+
+@show
+  slider R1 47..1k
+  wave D0 D1 LED1 LED2 LED4 LED5
+  zoom 0..4m "0 桁目を光らせる間"
+  zoom 3.9m..4.4m "桁を切り替える所"
+  at 6m
+  measure current LED4 max 20m
+  note "7 セグメント LED は、1 桁に 7 個（小数点を入れて 8 個）の LED です。2 桁を別々につなぐと 14 本要りますが、同じ文字のセグメントをまとめ、桁を順に光らせると 7 + 2 = 9 本で済みます。図では A、B、C の 3 つだけを描いています。"
+  note "0 桁目の間は B と C を High にし、U1 の O1 で D0 を GND へ引きます。数字の 1 です。1 桁目の間は A、B、C を High にし、O2 で D1 を引きます。数字の 7 です。全体では「71」と見えます（右が 0 桁目）。"
+  note "桁の側には、その桁で光るセグメントすべての電流が集まります。8 個が 5 mA ずつなら 40 mA で、マイコンの端子 1 本では足りないので、引く力の強い IC を間に入れます。TBD62083 は、これが 8 桁分入ったものです。1 桁ごとに NPN トランジスタか MOSFET を 1 つ使っても同じです。"
+  note "桁を切り替える時は、両方を消し、セグメントを変えてから、次の桁をオンにします。ここでは 0.2 ms 空けています。空けないと、前の桁の形が次の桁にうっすらと映ります。"
+  note "マイコンは、休まず切り替え続けなければなりません。ふつうはタイマの割り込みで行います。それが負担なら、MAX7219 や HT16K33 に任せます。"
+
+@style
+  lang ja
+
+@text en
+  title Two seven-segment digits lit in turn by an MCU
+  LED1 "A of digit 0"
+  LED2 "B of digit 0"
+  LED3 "C of digit 0"
+  LED4 "A of digit 1"
+  LED5 "B of digit 1"
+  LED6 "C of digit 1"
+  zoom "digit 0 is lit"
+  zoom "from one digit to the other"
+  note "A seven-segment digit is seven LEDs, eight with its point. Two of them on pins of their own take 14 pins. With the segments of the same letter joined and the digits lit in turn, 7 + 2 = 9 do. Only A, B and C are drawn here."
+  note "In the turn of digit 0, B and C are High and O1 of U1 pulls D0 to GND: a 1. In the turn of digit 1, A, B and C are High and O2 pulls D1: a 7. Together they read 71, digit 0 being the right one."
+  note "The side of the digit takes the current of all segments lit in it. Eight of them at 5 mA are 40 mA, too much for one pin of an MCU, so an IC that can take more is in between. A TBD62083 does it for eight digits. An NPN transistor or a MOSFET for each digit does as well."
+  note "Between two digits both are turned off, then the segments change, then the next digit is turned on. Here that takes 0.2 ms. Without it, the digit before shows faintly in the next one."
+  note "The MCU has to go on switching without a rest, usually from the interrupt of a timer. Where that is too much, a MAX7219 or an HT16K33 does it."

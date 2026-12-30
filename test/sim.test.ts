@@ -85,7 +85,7 @@ test("a net that nothing holds is named", () => {
 });
 
 test("an input stays as it was between its two thresholds", () => {
-  const r = { t: [0, 1, 2, 3, 4], v: new Map([["A", [3.3, 1.5, 0.5, 2, 3]]]), i: new Map(), end: 4, vdd: 3.3, highs: new Map([["A", 3.3]]), drives: new Map(), frees: new Map(), colours: new Map(), codes: new Map() };
+  const r = { t: [0, 1, 2, 3, 4], v: new Map([["A", [3.3, 1.5, 0.5, 2, 3]]]), i: new Map(), end: 4, vdd: 3.3, highs: new Map([["A", 3.3]]), drives: new Map(), frees: new Map(), screens: new Map(), colours: new Map(), codes: new Map() };
   assert.deepEqual(reads(r, "A").map((e) => e[1]), [true, false, true]);
 });
 
@@ -138,6 +138,11 @@ test("a MOSFET: its resistance when on, its current when half on, the diode in i
   assert.ok(least < -34 && least > -37, String(least));
 });
 
+test("outputs that let go one after the other hold each other's lines; when all of them do, those are named", () => {
+  const go = (free: string) => doubts(parse(`R1 P1 A 100\nLED1 A P2 2V\nLED2 P2 A 2V\npart U 3.3V\npin U.X P1 output\npin U.Y P2 output\n@drive\ntime 4m\nU.X on 1m..2m\n${free}`)).map((d) => d.message.split(" ")[2]).sort();
+  assert.deepEqual(go("U.X free 2m..3m\nU.Y free 3m..4m"), []);
+  assert.deepEqual(go("U.X free 2m..4m\nU.Y free 3m..4m"), ["A", "P1", "P2"]);
+});
 test("a gate that nothing holds is named", () => assert.deepEqual(floating(parse("power V 5\nM1 D G GND\nR1 V D 1k\npin U.X G open-drain")), ["G"]));
 
 test("a MOSFET between two lines: either side pulls both Low, and each comes up to its own supply", () => {

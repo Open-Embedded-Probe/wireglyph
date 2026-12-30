@@ -220,7 +220,12 @@ export function circuit(seed: number, shifts: boolean): string {
     }
     for (let j = 0; j < down; j++) if (q() < 0.8) { const ref = `R${refs.length + 5000}`; refs.push(ref); lines.push(`${ref} ${pick(["VDD", "VBUS"])} COL${j} 10k${pick(["", "", ' "a longer note"'])}`); }
     for (let i = 0; i < across; i++) if (q() < 0.9) pins.push(`pin MCU.P${pins.length} ROW${i} open-drain`);
-    for (let j = 0; j < down; j++) if (q() < 0.9) pins.push(`pin ${q() < 0.9 ? "MCU" : "SENSOR"}.P${pins.length} COL${j} input`); else lines.push(`port COL${j}`);
+    const w = numbers(seed + 8e7), through = w() < 0.4; // a resistor on the way to the pin, in most columns
+    for (let j = 0; j < down; j++) if (q() < 0.9) {
+      const part = q() < 0.9 ? "MCU" : "SENSOR", ref = `R${refs.length + 5000}`, led = through && w() < 0.8;
+      if (led) { refs.push(ref); lines.push(`${ref} ${w() < 0.5 ? `COL${j} FAR${j}` : `FAR${j} COL${j}`} 220${w() < 0.2 ? ' "a longer note"' : ""}`); }
+      pins.push(`pin ${part}.P${pins.length} ${led ? "FAR" : "COL"}${j} input`);
+    } else lines.push(`port COL${j}`);
   }
   if (q() < 0.2) { const ref = "D" + (refs.length + 4000); refs.push(ref); lines.push(`${ref} ${q() < 0.5 ? "VDD VBUS" : "VBUS VDD"}${pick(["", ' "a longer note"', " assumed"])}`); }
   for (let k = int(2); k > 0; k--) add(["C"], "VDD", "GND");

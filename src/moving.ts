@@ -1,6 +1,6 @@
 // A circuit at a time and the waves over all of it, as SVG: for the page that moves and for a still picture of it.
 import { isPaired, isChip, isThrough, isWide } from "./blocks.ts";
-import { textWidth, type Layout } from "./layout.ts";
+import { textWidth, SCREEN, type Layout } from "./layout.ts";
 import { SHY, askedFor, feedOf, isSink, logicOf, meterOf, RESETS, saidOf, switched, switcherOf, timerOf, type Timer } from "./logic.ts";
 import { holds, measure, oversOf, type Over, reads, readingOf, valueAt, valueBefore, numberOf } from "./measure.ts";
 import { GND, isBox, isSwung, isTransistor, resistorOf, slidOf, type Doc, type Element, type Measure } from "./parse.ts";
@@ -232,6 +232,7 @@ export function momentOf(doc: Doc, l: Layout, run: Run, t: number, values: Reado
     const mux = logicOf(doc.parts.get(p.part)?.type)?.mux, own = (n: string) => doc.pins.find((q) => q.part === p.part && q.name === n), group = mux?.most ? mux.groups.find((g) => g.common === p.name || g.ways.includes(p.name)) : undefined;
     return !!group && [group.common, ...group.ways].every((n) => { const q = own(n); return !q || valueAtNet(real(q.net)) > doc.power.get(own(mux!.most!)!.net)! - SHY - 0.03; });
   };
+  for (const { part, screen } of l.boxes) if (screen) (run.screens.get(part)?.findLast((c) => c[0] <= t)?.[1] ?? []).forEach((line, k) => [...line].forEach((c, j) => { if (c !== " ") live.push(text({ cls: "letter", x: screen.x + SCREEN.margin + (j + 0.5) * SCREEN.wide, y: screen.y + SCREEN.margin + (k + 0.76) * SCREEN.high, text: c, anchor: "middle" })); }));
   /** What a 555 makes of the voltage at this pin of it. */
   const ofTimer = (p: Doc["pins"][number]): string | null => {
     const type = doc.parts.get(p.part)?.type, how = switcherOf(type), pair = logicOf(type)?.pair;
@@ -548,8 +549,11 @@ export function assumedOf(doc: Doc): string {
     const resets = logicOf(type)?.resets;
     if (resets) return [L("resets", name, showValue(resets.volts, "V"), resets.high ? "High" : "Low", showValue(resets.after, "s"))];
     const keeps = logicOf(type)?.keeps;
-    const { tap, swings, flash, far, servo, called } = logicOf(type) ?? {};
+    const { tap, swings, flash, far, servo, called, eye, screen, tilt } = logicOf(type) ?? {};
+    if (screen) return [L("screen", name, showValue(screen.busy, "s"), showValue(screen.clears, "s")), ...(screen.faint ? [L("faint", name)] : [])];
+    if (eye) return [L("eye", name, doc.parts.get(name)!.sees!, showValue(eye.hz, "Hz"), String(eye.waves), showValue(eye.high, "Ω"))];
     if (far) return [L("sonar", name, showValue(far.waits, "s"), showValue(far.cm, "s"), String(far.least), String(far.most))];
+    if (tilt) return [L("leans", name, showValue(tilt.late, "s"))];
     if (servo) return [L("servo", name, String(servo.speed / 10))];
     if (called) return [L("called", name, showValue(called.low, "s"), showValue(called.every, "s"))];
     if (tap) return [L("tapped", name, showValue(tap.ohms, "Ω"), String(tap.steps), showValue(tap.wiper, "Ω"))];

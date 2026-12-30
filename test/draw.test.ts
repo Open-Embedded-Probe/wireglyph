@@ -32,6 +32,10 @@ test("the check notices a drawing that is wrong", () => {
   assert.equal(connectionsHold(doc, l), false, "R1 shorted");
 });
 
+test("where the shifts keep a circuit from being drawn, it is drawn without them, and that is told", () => {
+  const { diagnostics } = laid("R17 K16 N8 4.7k\nR19 N8 GND 4.7k\nR20 N8_2 N8 4.7k\nSW1 ROW0 KEY00\nD1 COL0 KEY00\nSW2 COL1 ROW0\nSW3 ROW1 COL0\nSW4 ROW1 KEY11\nD2 KEY11 COL1\npin MCU.P6 N8 output\n@layout\nR19 shift 26,2\nR20 shift -12,8");
+  assert.deepEqual(diagnostics.map((d) => [d.severity, /drawn without them/.test(d.message)]), [["warning", true]]);
+});
 test("a shift moves what it names; one too far stops, told", () => {
   const text = "power VDD 3.3\nR1 VDD SDA 4.7k\nC1 SDA GND 100p\npin MCU.SDA SDA open-drain\npin SENSOR.SDA SDA input\n", x = (t: string) => laid(t).l.elements[0]!.x;
   assert.equal(x(text + "@layout\nR1 shift 2,0"), x(text) + 20);
@@ -145,6 +149,15 @@ test("keys between lines that are pulled and lines that are read are drawn as a 
   // LEDs in a grid stand in the same way, whichever way round their lines are
   const lit = laid([...cells.map(([r, c]) => `LED${r}${c} R${r} C${c} 1.8V`), ...[1, 2, 3].map((r) => `pin U.R${r} R${r} output`), ...[1, 2].map((c) => `pin U.C${c} C${c} open-drain`)].join("\n")), one = (ref: string) => lit.l.elements.find((e) => e.el.ref === ref)!;
   for (const [r, c] of cells) { assert.equal(one(`LED${r}${c}`).x, one(`LED1${c}`).x); assert.equal(one(`LED${r}${c}`).y, one(`LED${r}1`).y); }
+  // and with a resistor between each line down and its pin, which is on the way to that
+  const led = laid([...cells.map(([r, c]) => `LED${r}${c} C${c} R${r} 2V`), "R1 P1 C1 220", "R2 C2 P2 220", ...[1, 2, 3].map((r) => `pin U.R${r} R${r} output`), "pin U.C1 P1 output", "pin U.C2 P2 output"].join("\n")), stands = (ref: string) => led.l.elements.find((e) => e.el.ref === ref)!;
+  assert.deepEqual([led.diagnostics, connectionsHold(led.doc, led.l), led.l.aka.size], [[], true, 0]);
+  for (const [r, c] of cells) { assert.equal(stands(`LED${r}${c}`).x, stands(`LED1${c}`).x); assert.equal(stands(`LED${r}${c}`).y, stands(`LED${r}1`).y); }
+  for (const [k, ref] of ["R1", "R2"].entries()) assert.ok(stands(ref).x > stands(`LED3${k + 1}`).x && stands(ref).y > stands("LED31").y && !stands(ref).vertical);
+  // so it is with keys that have a diode each
+  const both = laid(["power V 5", ...cells.map(([r, c]) => `SW${r}${c} R${r} _${r}${c}\nD${r}${c} C${c} _${r}${c}`), "R1 V C1 10k", "R2 V C2 10k", "R3 C1 P1 220", ...[1, 2, 3].map((r) => `pin U.R${r} R${r} open-drain`), "pin U.C1 P1 input", "pin U.C2 C2 input"].join("\n")), key = (ref: string) => both.l.elements.find((e) => e.el.ref === ref)!;
+  assert.deepEqual([both.diagnostics, both.l.aka.size], [[], 0]);
+  for (const [r, c] of cells) { assert.equal(key(`SW${r}${c}`).x, key(`SW1${c}`).x); assert.equal(key(`D${r}${c}`).y, key(`SW${r}1`).y); }
   // the current finds its way round over three keys that are pressed, and what comes to each parting leaves it
   const doc = parse(readFileSync("examples/key-ghost.glyph", "utf8")), { layout: l } = layout(doc, true), { flows } = momentOf(doc, l!, simulate(doc), 1.5e-3), x = (ref: string) => l!.elements.find((e) => e.el.ref === ref)!.x;
   const rail = l!.rails.get("ROW1")!, tap = (ref: string) => l!.wires.find((w) => w.net === "ROW1" && w.x1 === w.x2 && w.x1 < x(ref) && w.x1 > x(ref) - 90)!.x1;

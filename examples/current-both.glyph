@@ -32,6 +32,9 @@ pin MCU.ADC  OUT  analog
 
 @learn
   need shunt opamp virtual-short divider adc superposition
+  why "なぜ、1.65 V に OP2 が要るのか" "R3 から、REF へ電流が出入りするからです。R6 と R7 だけだと、そのたびに 1.65 V が動き、ゼロの位置がずれます。OP2 が、どちら向きの電流も引き受けて、REF を止めておきます。"
+  care "電流が 0 の時の数を、覚えておく" "抵抗のわずかなずれで、ゼロの位置は 1.65 V からずれます。電源を入れた後、モーターを動かす前に測って、その数を引きます。4 つの抵抗は、0.1 % の品を使うと安心です。"
+  care "R1 への線は、R1 の足もとから引き出す" "0.1 Ω に対しては、はんだや銅の線の数 mΩ も数 % の誤差になります。大きな電流の通る道と、測る 2 本の線を分け、R1 の両端にじかにつなぎます。"
   step 5m "V1 がちょうど 0 V の所で、R1 に電流は流れず、S は {V(S)} です。それでも OUT は {V(OUT)} です。R6 と R7 が 3.3 V を半分にし、OP2 がそのままの電圧で REF に出していて、これが電流 0 の時の高さになります。"
   step 5m "OP2 は、出力を − の入力へ戻してあるので、H と同じ電圧を出します。R6 と R7 だけでは、R3 に電流を取られて電圧がずれますが、OP2 が間に入るので、REF は {V(REF)} から動きません。"
   step 2.5m "A がプラスの時です。電流は A から R9、R1 を通って GND へ {I(R1)} 流れ、S は {V(S)} に上がります。OP1 は、この小さな電圧を 20 倍して REF に足し、OUT は {V(OUT)} です。"
@@ -54,6 +57,9 @@ pin MCU.ADC  OUT  analog
   note "An MCU cannot read under 0 V. So R3 goes not to GND but to REF, half the supply (1.65 V). With no current OUT is at 1.65 V, and it moves up or down with the direction."
   note "OUT is 1.65 V + S × R5 / R4. With 0.1 Ω for R1 and 20 for R5 / R4, it moves 2 V for each ampere."
   note "The two ratios, R3 / R2 and R5 / R4, have to be the same."
+  why "Why the 1.65 V needs OP2" "Current goes in and out of REF through R3. With only R6 and R7, the 1.65 V would move each time and shift the zero. OP2 takes the current either way and holds REF still."
+  care "Remember the reading at zero current" "Small mismatches of the resistors shift the zero away from 1.65 V. Measure it after power-up, before the motor runs, and subtract it. 0.1 % resistors for the four make it safer."
+  care "Take the sensing lines right from R1" "Against 0.1 Ω, a few mΩ of solder and copper already make several percent. Keep the path of the large current apart from the two sensing lines, and join those directly at the ends of R1."
   step "V1 is just at 0 V. No current flows in R1, and S is at {V(S)}. Even so OUT is at {V(OUT)}. R6 and R7 halve the 3.3 V, and OP2 passes it on to REF: this is the level that stands for no current."
   step "The output of OP2 is led back to its − input, so it gives the same voltage as H. With R6 and R7 alone, the current of R3 would shift the voltage. With OP2 in between, REF stays at {V(REF)}."
   step "Here A is positive. {I(R1)} flow from A through R9 and R1 to GND, and S rises to {V(S)}. OP1 makes this small voltage 20 times larger and adds it to REF: OUT is at {V(OUT)}."

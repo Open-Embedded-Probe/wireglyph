@@ -28,6 +28,9 @@ pin MCU.D3 STOP input
 
 @learn
   need divider bjt constant-current charge comparator mosfet adc
+  why "なぜ、抵抗ではなく Q1 で C1 をためるのか" "まっすぐ上げるためです。抵抗でためると、電圧が上がるほど電流が減り、線が曲がります。曲がっていると、時間から電圧に直す計算が面倒になります。"
+  care "C1 には、値の変わりにくい品を選ぶ" "小さくて容量の大きいセラミックは、かかる電圧や温度で容量が変わります。すると、線がまっすぐでなくなります。フィルムコンデンサーを使います。"
+  care "追いついた瞬間の雑音が、そのまま誤差になる" "この形は、RAMP が IN を超えた一瞬だけを見ています。IN に雑音があると、数がばらつきます。二重積分型は、決めた時間の平均を測るので、20 ms の整数倍にすれば 50 Hz のうなりも消せます。"
   step 0.5m "R2 と R3 が、PNP トランジスター Q1 のベースを {V(B)} にします。エミッターの E はそれより約 0.65 V 高い {V(E)} に決まるので、R1 の両端はいつも {V(VDD,E)} です。R1 には一定の {I(R1)} が流れます。"
   step 0.5m "その電流は、ほとんどが Q1 のコレクターから {I(Q1)} となって出てきます。今は RST が High で M1 がオンなので、すべて M1 を通って GND へ流れ、C1 はたまりません。RAMP は {V(RAMP)} です。"
   step 2m "1 ms に MCU が RST を Low にして、時間を数え始めました。M1 がオフになり、電流の行き先は C1 だけです。一定の電流でたまるので、RAMP はまっすぐ上がります。今は {V(RAMP)} です。"
@@ -50,6 +53,9 @@ pin MCU.D3 STOP input
   note "Q1 pushes a set current of about 0.54 mA into C1, so RAMP climbs in a straight line. The moment it passes IN, STOP goes High. The MCU counts the time from taking RST Low to STOP going High."
   note "The time is proportional to IN, here about 1.85 ms for each volt. Once it has measured, the MCU takes RST High and M1 empties C1."
   note "With C1 a tenth larger the time is a tenth longer too. So a known voltage is measured as well and compared, or the time that the same C1 takes to empty at a set current, which cancels the error. The latter is called dual slope and is used in multimeters."
+  why "Why Q1 fills C1 and not just a resistor" "To rise in a straight line. Through a resistor, the current falls as the voltage goes up, and the line bends. Turning time into voltage then takes harder sums."
+  care "Pick a C1 whose value stays put" "Small ceramics of large value change with voltage and temperature, and then the line is no longer straight. Use a film capacitor."
+  care "Noise at the moment of crossing is error" "This form looks only at the instant RAMP passes IN, so noise on IN scatters the counts. The dual slope type measures the average over a set time. Made a multiple of 20 ms, that removes 50 Hz hum as well."
   step "R2 and R3 put the base of Q1, a PNP transistor, at {V(B)}. Its emitter E settles about 0.65 V higher, at {V(E)}, so R1 always has {V(VDD,E)} across it. A constant {I(R1)} flows through R1."
   step "Nearly all of that current comes out of the collector of Q1, as {I(Q1)}. For now RST is High and M1 is on, so all of it goes through M1 to GND and C1 does not fill. RAMP is at {V(RAMP)}."
   step "At 1 ms the MCU took RST Low and began to count the time. M1 is off, and the current can only go into C1. Filled by a constant current, RAMP climbs in a straight line. It is at {V(RAMP)} now."

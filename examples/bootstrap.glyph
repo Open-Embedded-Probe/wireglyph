@@ -28,6 +28,9 @@ pin MCU.LO  LG  output
 
 @learn
   need mosfet low-high-side capacitor diode bjt gate-charge h-bridge
+  why "なぜ、手間をかけて N チャネルを使うのか" "同じ大きさなら、N チャネルのほうが、オンの抵抗が半分以下になるからです。大きな電流では熱が大きく違います。だから、モーターや電源の IC の多くは、上側にも N を使います。"
+  care "C1 は、M1 のゲートの 10 倍以上にする" "ゲートへ移した分だけ、C1 の電圧が下がるからです。セラミックは、12 V をかけると 100 nF が 20〜30 nF に減ることもあります。耐圧が 25 V 以上の、少し大きな品を選びます。"
+  care "始めに、M2 をオンにする" "電源を入れた直後は、C1 が空のことがあります。そのまま M1 をオンにしようとすると、半分だけ開いて熱くなります。先に M2 を少しの間オンにして、C1 をためます。"
   step 25u "MCU の PWM が High で Q1 がオンなので、HG は {V(HG)} です。M1 はオフです。LO も High なので M2 がオンで、SW は {V(SW)} です。この間に、VCC から D1 を通って C1 がたまり、BST は {V(BST)} になっています。"
   step 49.5u "LO が Low になり、M2 がオフになりました。M1 もまだオフです。M1 と M2 が一緒にオンにならないように、両方を切る短い時間です。SW は、LOAD1 が GND へつないでいるので {V(SW)} のままです。"
   step 50.5u "PWM が Low になると Q1 がオフになり、R1 が HG を BST の電圧へ引き上げます。M1 がオンになり始めると SW が上がります。C1 にたまった電圧は変わらないので、BST も一緒に持ち上がり、SW が {V(SW)}、BST が {V(BST)} になります。"
@@ -48,6 +51,9 @@ pin MCU.LO  LG  output
   note "While M2 is on and SW at 0 V, C1 charges through D1 to about 11.3 V. When M1 goes on, the lower end of C1 is lifted along with SW, and its upper end, BST, comes to about 23 V. That is the supply for the gate."
   note "C1 slowly empties, so now and then M2 has to be on to fill it again. M1 cannot stay on for good this way. The BST or BOOT pin of an IC for motors is there for this capacitor."
   note "With M1 and M2 on at once the supply would be shorted. Between one and the other both are off, here for about 1 µs."
+  why "Why go to the trouble of an N-channel" "For the same size, its resistance when on is less than half that of a P-channel. At large currents that is much less heat. So most ICs for motors and supplies use N-channel on the upper side too."
+  care "Make C1 at least 10 times the gate of M1" "Its voltage drops by what it hands over to the gate. A ceramic of 100 nF may shrink to 20 to 30 nF with 12 V on it. Take a slightly larger one for 25 V or more."
+  care "Turn M2 on first" "Just after power-up C1 may be empty. Trying to turn M1 on then leaves it half open and hot. First turn M2 on for a moment to fill C1."
   step "PWM of the MCU is High, so Q1 is on and HG is at {V(HG)}: M1 is off. LO is High too, so M2 is on and SW is at {V(SW)}. Meanwhile C1 fills from VCC through D1, and BST is at {V(BST)}."
   step "LO went Low, and M2 is off. M1 is still off as well: a short time with both off, so that they are never on together. SW stays at {V(SW)}, because LOAD1 joins it to GND."
   step "PWM goes Low and Q1 turns off, and R1 pulls HG up to the voltage of BST. As M1 begins to turn on, SW rises. The voltage stored in C1 does not change, so BST is lifted along with it: SW is at {V(SW)} and BST at {V(BST)}."

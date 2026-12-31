@@ -49,6 +49,9 @@ pin U1.GPB2  COL3  input
 @learn
   need pull-up open-drain matrix i2c binary
   need "I/O エキスパンダー（MCP23017）" "I2C で命令を受けて、マイコンの代わりに 16 本の端子を動かす IC です。中のレジスター（番号の付いた 1 バイトの置き場所）に書くと、端子の入出力やプルアップが決まります。端子の High と Low も、レジスターを読めば分かります。1 ビットが端子 1 本に当たります。"
+  why "なぜ、選ばない行を High にしないのか" "2 つのキーを同時に押された時のためです。同じ列の 2 つが押されると、2 つの行が線でつながります。片方が High、もう片方が Low だと、ショートになります。離しておけば、電流は流れません。"
+  care "3 つ以上押すと、押していないキーが見える" "ダイオードがないので、押した 3 つを回り込む道ができるからです。ふつうの操作盤なら困りませんが、同時に押すゲームや鍵盤では、キーごとにダイオードを入れます。"
+  care "A0 から A2 と RESET を、つないでおく" "浮いていると、番地が変わったり、突然初めの状態に戻ったりします。A0 から A2 は GND に、RESET は電源につなぎます。初めの状態に戻ると、列のプルアップの設定も消えます。"
   step 5u "始まる前、SDA と SCL は、4.7 kΩ のプルアップで {V(SDA)} です。どちらも High の間は、誰も話していません。U1 の端子は電源を入れた直後は全部が入力で、中のプルアップもまだ切れています。"
   step 115u "MCU が 0x0D 番に 0x07 を書き終えました。2 進数で 0000 0111 なので、GPB0〜GPB2 の 3 本だけ、中のプルアップが入ります。COL1 と COL3 は {V(COL1)} に上がり、High と読める状態になりました。"
   step 300u "0x00 番に 0xFE を書いて ROW1 だけを Low に引き、0x13 番を読んだ後です。押されている SW5 は 2 行目なので、ROW1 とはつながらず、COL2 は {V(COL2)} のままです。3 桁とも 1 の 0x07 が返りました。"
@@ -73,6 +76,9 @@ pin U1.GPB2  COL3  input
   note "Then 0x13 (GPIOB) is read. For row 1 it is 0x07: none is pressed. For row 2 it is 0x05, whose second bit from below is 0, so the button in column 2 of row 2 is pressed: SW5."
   note "One round takes some 0.8 ms. Instead of asking all the time, all three rows can be pulled, and INTB tells when any column goes Low."
   need "An I/O expander (MCP23017)" "An IC that works 16 pins for the MCU on orders it gets over I2C. Writing to its registers (numbered places of one byte each) makes pins inputs or outputs and turns pull-ups on; reading one tells which pins are High and Low. Each bit stands for one pin."
+  why "Why the other rows are not set High" "Because two keys may be pressed together. Two in the same column join their rows. If one row were High and the other Low, that would be a short circuit. Let go, no current flows."
+  care "Three keys can show a fourth" "There are no diodes, so the three pressed keys open a way round. For a simple panel that is fine. For games or a keyboard, where many are held at once, give each key a diode."
+  care "Connect A0 to A2 and RESET" "Left open, the address may change or the chip may suddenly reset. Tie A0 to A2 to GND and RESET to the supply. After a reset, the pull-ups set for the columns are gone too."
   step "Before it starts, the pull-ups of 4.7 kΩ hold SDA and SCL at {V(SDA)}. While both are High nobody is talking. Just after the supply comes on, all the pins of U1 are inputs and its pull-ups are still off."
   step "The MCU has written 0x07 to 0x0D. In binary that is 0000 0111, so the pull-ups inside turn on for three pins only, GPB0 to GPB2. COL1 and COL3 have gone up to {V(COL1)} and can now be read as High."
   step "0xFE was written to 0x00, which pulls ROW1 alone Low, and then 0x13 was read. SW5 is pressed, but it is in row 2 and not joined to ROW1, so COL2 is still at {V(COL2)}. The answer was 0x07: all three bits 1."

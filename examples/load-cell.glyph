@@ -36,6 +36,9 @@ pin U1.DOUT    DAT  output
 @learn
   need divider bridge gain adc binary noise
   need "ひずみゲージ" "薄い膜の上に作った細長い抵抗です。金属の棒に貼っておき、棒が力でわずかに伸びると、抵抗も伸びて細くなり、値が少し増えます。縮むと減ります。変化は 0.1 % ほどと小さいので、ブリッジにして差だけを取り出します。"
+  why "なぜ、4 本を橋の形に組むのか" "変わらない 1.65 V を消して、変わった分だけを見るためです。1 本だけの電圧を読むと、1.65 V の上に乗った 1.65 mV を探すことになります。同じ形をもう 1 組並べて差を取れば、0 V からの差として読めます。"
+  care "使う前に、2 回測って合わせる" "何ものせない時の数と、重さの分かっている物をのせた時の数を記録します。間は、まっすぐな線で計算します。ゼロは温度や時間で動くので、測る前に毎回取り直します。"
+  care "急がないなら、10 回の設定にする" "80 回では、雑音が増え、電源のうなりも消えにくくなります。RATE を GND につなぐと 10 回です。ゲージの線は短くし、モーターや電源の線から離します。のせたままにすると、数がゆっくり動き続けることもあります。"
   step 10m "R1 と R2、R3 と R4 が、どちらも電源を半分に分けています。P も M も約 {V(P)} です。R2 だけがわずかに大きいので、P の方が {V(P,M)} だけ高くなります。U1 はまだ測っている途中で、DAT は {V(DAT)} です。"
   step 51m "U1 は、P と M の差を 128 倍して数に直し終わると、DAT を {V(DAT)} に下げます。これが「読めます」の合図です。MCU は、この変化を待ってから読み始めます。"
   step 52.01m "MCU が SCK を 1 回上げると、いちばん上の桁が DAT に出ます。ここは {V(DAT)} で 0 です。この桁は符号で、P が M より低い時に 1 になります。"
@@ -67,6 +70,9 @@ pin U1.DOUT    DAT  output
   note "It measures 80 times a second with RATE High, and 10 times with it Low. The first number after it is switched on takes four turns, 50 ms here. In a real circuit the last few digits move with the noise: read some and take the average."
   note "Here only one of the four resistors changes. In most scales all four do: two that face each other go up and the other two go down. The same force then gives four times the difference, and changes with temperature cancel."
   need "Strain gauges" "A long thin resistor made on a film. It is glued to a metal bar. When a force stretches the bar a little, the resistor gets longer and thinner and its value goes up slightly. Pressed together, it goes down. The change is only some 0.1 %, so a bridge is used to take out just the difference."
+  why "Why the 4 are joined as a bridge" "To cancel the steady 1.65 V and see only the change. With one pair, you would hunt for 1.65 mV on top of 1.65 V. A second equal pair beside it and the difference between them gives it as a distance from 0 V."
+  care "Calibrate with two measurements" "Note the number with nothing on it and with a known weight, and take a straight line in between. Zero drifts with temperature and time, so take it again before each weighing."
+  care "Unless in a hurry, use 10 a second" "At 80, there is more noise and mains hum is harder to remove. RATE at GND gives 10. Keep the gauge wires short and away from motor and supply lines. With a load left on, the number may also creep slowly."
   step "R1 with R2, and R3 with R4, each halve the supply. P and M are both at about {V(P)}. As R2 alone is a little larger, P is {V(P,M)} higher. U1 is still measuring, and DAT is at {V(DAT)}."
   step "Once U1 has taken the difference between P and M 128 times and made a number of it, it takes DAT down to {V(DAT)}. That says: ready to be read. The MCU waits for this before it begins."
   step "The MCU raises SCK once, and the highest bit comes out on DAT. It is at {V(DAT)}, a 0. This bit is the sign, and it is 1 when P is lower than M."

@@ -33,6 +33,9 @@ pin U1.VCC  VIN  power
 
 @learn
   need converter inductor feedback divider schottky shunt
+  why "なぜ、100 mA のために 1 A 以上を許すのか" "コイルの電流は、三角の山の形で流れるからです。電源から取る平均は 290 mA でも、山の高さは約 0.9 A になります。負荷を増やすと、もっと高くなります。R1 が、それを約 1.4 A で止めます。"
+  care "L1 は、1.4 A でも飽和しない品を選ぶ" "コイルは、電流が限界を超えると、急にただの線のようになります。電流が一気に増え、IC が熱くなって壊れます。データシートの飽和電流が、R1 で決まる上限より大きいものを選びます。"
+  care "R2 が外れると、電圧が上がり続ける" "FB が 0 V のままになり、IC は足りないと思って動き続けます。C1 や、つないだ部品が壊れます。はんだ付けを確かめ、初めは何もつながずに電圧を測ります。C1 の耐圧は、25 V 以上にします。"
   step 5u "電源を入れると、U1 が何もしなくても、VIN から R1、L1、D1 を通って、空の C1 へ電流が流れ込みます。もう {I(L1)} です。U1 のスイッチは SW と GND の間にあり、この通り道を切ることはできません。"
   step 2.23m "落ち着いた後の、U1 のスイッチがオンの時間です。SW は、中のトランジスターに残る {V(SW)} まで下がります。L1 の両端に {V(IPK,SW)} がかかって、電流が {I(L1)} まで増えました。SW が低いので D1 は止まり、LOAD1 の {I(LOAD1)} は C1 が出します。"
   step 2.24m "スイッチがオフになると、L1 の電流は行き場を失い、SW を VOUT より D1 の分だけ高い {V(SW)} まで押し上げます。電流 {I(D1)} が D1 を通って C1 をため、VOUT は {V(VOUT)} に戻ります。"
@@ -57,6 +60,9 @@ pin U1.VCC  VIN  power
   note "An NJM2360 switches only while FB is under 1.25 V. VOUT comes to 1.25 V × (1 + R2 ÷ R3), about 11.7 V here. It works just as an MC34063 does."
   note "The higher voltage is paid for with a larger current from the supply. 100 mA at 12 V are 1.2 W, so at 5 V, losses included, it takes about 290 mA. Turn LOAD1 up, and in the end the limit of the current is reached and VOUT can no longer be held."
   note "With the switch at rest, L1 and D1 still join the two sides, so VOUT does not go to 0 V. Nor can the IC stop the large current that rushes through L1 at the beginning. To cut it off entirely, put a switch before it."
+  why "Why over 1 A is allowed for 100 mA" "The coil carries triangular peaks. The average from the supply is 290 mA, but the peaks reach about 0.9 A, and more with a larger load. R1 stops them at about 1.4 A."
+  care "Choose an L1 that does not saturate at 1.4 A" "Beyond its limit a coil suddenly acts like plain wire. The current shoots up, and the IC overheats and dies. Its saturation current in the datasheet must be above the limit set by R1."
+  care "If R2 comes off, the voltage runs away" "FB stays at 0 V, and the IC keeps going as if there were too little. C1 and whatever is connected get destroyed. Check the joints and measure the voltage before connecting anything. C1 should be for 25 V or more."
   step "Power comes, and without U1 doing anything a current flows from VIN through R1, L1 and D1 into the empty C1. It is already {I(L1)}. The switch of U1 stands between SW and GND, so it cannot break this path."
   step "Once settled, with the switch of U1 on. SW is down to the {V(SW)} left across the transistor inside. {V(IPK,SW)} stand across L1, and its current has grown to {I(L1)}. As SW is low, D1 is off, and the {I(LOAD1)} of LOAD1 come from C1."
   step "The switch turns off. The current of L1 has nowhere to go and pushes SW up to {V(SW)}, above VOUT by the voltage of D1. {I(D1)} flow through D1 into C1, and VOUT is back at {V(VOUT)}."

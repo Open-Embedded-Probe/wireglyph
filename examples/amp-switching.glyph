@@ -32,6 +32,9 @@ SPK1  OUT GND 8
 
 @learn
   need comparator pwm mosfet pmos inductor rc-filter efficiency
+  why "なぜ、三角波は音よりずっと速いのか" "音と切り替わりを、後で分けるためです。L1 と C1 は、約 28 kHz より遅い揺れを通します。音は 4 kHz、切り替わりは 100 kHz なので、離れていて分けられます。IC の多くは、300 kHz 以上で動きます。"
+  care "スピーカーの線を、短くする" "フィルターのない小さな IC では、スピーカーの線に速い切り替わりがそのまま流れ、アンテナになります。ラジオや Wi-Fi の雑音になるので、短くより合わせます。長くするなら、IC の近くにフィルターを入れます。"
+  care "電源の揺れが、そのまま音になる" "SW は、電源の電圧をそのまま出しているからです。電源が 1 割下がると、音も 1 割小さくなります。電源の足のすぐ近くに、大きなコンデンサーを置きます。"
   step 252u "音の SIG が 0 V に近い時から見ます。三角波の TRI は {V(TRI)} で、SIG の {V(SIG)} より高いので、CMP1 は G を {V(G)} にします。P チャネルの M1 はオフ、M2 がオンで、SW は下の電源の {V(SW)} につながります。"
   step 258u "TRI が {V(TRI)} まで下がり、SIG より低くなりました。G は {V(G)} に変わり、今度は M1 がオン、M2 がオフで、SW は {V(SW)} です。SIG が 0 V に近い間は、上と下の時間がほぼ半分ずつなので、平均は 0 V のあたりです。"
   step 310u "SIG が {V(SIG)} まで上がりました。TRI がこれを超えるのは、頂点の近くの短い間だけなので、SW はほとんどの時間 {V(SW)} です。M1 から L1 を通って {I(L1)} が流れ、スピーカーと C1 に入ります。"
@@ -58,6 +61,9 @@ SPK1  OUT GND 8
   note "In an amplifier whose transistors are partly on, over a fifth of the power turns into heat even when it is loud. Class D gets some 90 % to the speaker, which is why it is found in things that run on batteries and in small amplifier ICs."
   note "With the gates simply joined as here, both M1 and M2 are on for a moment at each change, and a large current goes from one supply to the other. A real IC waits until one is off before it turns the other on."
   note "Many small amplifier ICs drive both sides of the speaker in opposite ways, each in class D (a bridge, or BTL). With those, neither wire of the speaker may touch GND."
+  why "Why the triangle is so much faster than sound" "So that the two can be told apart later. L1 and C1 pass what is slower than about 28 kHz. The sound is at 4 kHz and the switching at 100 kHz, far enough on either side. Most ICs run at 300 kHz or more."
+  care "Keep the speaker wires short" "With small ICs that have no filter, the fast switching runs along the speaker wires, which act as an antenna and disturb radio and Wi-Fi. Keep them short and twisted. For longer ones, put a filter near the IC."
+  care "A shaking supply becomes sound" "SW puts out the supply voltage just as it is. If that drops by 10 %, so does the sound. Place a large capacitor right at the supply pins."
   step "First, with the sound at SIG close to 0 V. The triangle at TRI is at {V(TRI)}, higher than SIG with {V(SIG)}, so CMP1 puts G at {V(G)}. M1, a P-channel one, is off and M2 is on, and SW is joined to the lower supply, at {V(SW)}."
   step "TRI has gone down to {V(TRI)}, below SIG. G changes to {V(G)}, now M1 is on and M2 off, and SW is at {V(SW)}. While SIG is close to 0 V, SW is up and down for about half of the time each, so its average is around 0 V."
   step "SIG has gone up to {V(SIG)}. TRI is above that only for a short time near its peak, so SW is at {V(SW)} most of the time. {I(L1)} flow from M1 through L1, into the speaker and C1."

@@ -26,6 +26,9 @@ frame "トランジスター" R1 G1 R2
 
 @learn
   need bjt bias gm small-signal divider gain
+  why "なぜ、gm は 26 mV だけで決まるのか" "26 mV は、部品ではなく温度で決まる値だからです。室温なら、どの会社のどのトランジスターでも同じです。hFE は 1 つずつ違いますが、gm は電流を決めれば決まります。だから、設計では電流から始めます。"
+  care "使えるのは、数 mV の揺れまで" "ベースが 5 mV 動くと、電流は約 2 割変わり、上と下で変わり方が違います。10 mV では、増える時は 5 割近く、減る時は 3 割ほどです。それより大きな信号では、波の形が計算と合いません。"
+  care "速い信号では、容量も描き足す" "実物には、B と C の間などに数 pF があります。1 kHz では無視できますが、100 kHz を超えるあたりから倍率が下がり始めます。カスコードの例で、その働きが見られます。"
   step 1m "この図の 0 V は、本物の回路での動作点を表します。IN が 0 V の時は「揺れていない」という意味なので、B も C も {V(C)} で、電流の揺れもありません。"
   step 1.25m "IN が {V(IN)} 揺れました。信号源の抵抗 R4 と、ベースから見た抵抗 R1（rπ）が分圧になるので、B に届くのは {V(B)} です。ベースの電流の揺れは {I(R1)} です。"
   step 1.25m "G1 は、B の電圧に gm をかけた電流を、C から GND へ流します。39 mS に {V(B)} をかけて、{I(G1)} です。本物のトランジスターでは、コレクター電流が動作点からこれだけ増えたことに当たります。"
@@ -53,6 +56,9 @@ frame "トランジスター" R1 G1 R2
   note "Seen from its base the transistor is a resistor, rπ. In its collector flows gm times what B swings by. G1, the diamond, is a source of current that goes by a voltage elsewhere."
   note "gm is the current of the collector / 26 mV: at 1 mA some 39 mS. rπ is hFE / gm, with an hFE of 100 some 2.6 kΩ."
   note "It amplifies gm × (ro and R3 side by side) times, here about 175. With more current C goes down, so it is upside down. Some is lost in R4, which leaves about 126 times what IN does."
+  why "Why 26 mV alone settles gm" "26 mV comes from temperature, not from the part. At room temperature it is the same for any transistor of any maker. hFE differs from one to the next, but gm is known once the current is. So a design starts from the current."
+  care "Good only for swings of a few mV" "A move of 5 mV at the base changes the current by about 20 %, not equally up and down. At 10 mV it is nearly 50 % up but only about 30 % down. For larger signals the shape no longer fits the sum."
+  care "For fast signals, draw the capacitances too" "A real one has a few pF, between B and C for one. At 1 kHz they do not matter, but from around 100 kHz the gain starts to fall. The cascode example shows their effect."
   step "0 V in this drawing stands for the voltage at rest in the real circuit. IN at 0 V means that nothing swings, so B and C are at {V(C)} too, and no current swings either."
   step "IN has swung by {V(IN)}. R4 in the source and R1, the resistance seen at the base (rπ), divide it, and {V(B)} arrive at B. The current of the base swings by {I(R1)}."
   step "G1 carries the voltage of B times gm, from C to GND: 39 mS times {V(B)} make {I(G1)}. In a real transistor this is how much the current of the collector has grown from what it is at rest."

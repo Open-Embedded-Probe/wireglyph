@@ -28,6 +28,9 @@ R1    OUT  GND  47
 
 @learn
   need bjt diode sine ohm source-ohms power
+  why "なぜ、R2 と R3 は 2.2 kΩ なのか" "波の頂上でも、ベースの電流が足りるようにするためです。頂上では、負荷に約 40 mA、ベースに約 0.4 mA が要ります。その時も R2 には約 1 mA が流れるので、足ります。大きくしすぎると、頂上がつぶれます。"
+  care "初めに、休んでいる時の電流を測る" "音を入れずに、電源から何 mA 取っているかを見ます。数十 mA を超えたり、だんだん増えていったりする時は、すぐに切ります。D1 と D2 が Q1 と Q2 に合っていません。"
+  care "出力を、ショートさせない" "この回路には、電流を止めるものがありません。スピーカーの線が触れただけで、Q1 か Q2 が壊れます。エミッターの抵抗と、電流を見て止めるトランジスターを足します。アンプの IC には、初めから入っています。"
   step 500u "IN がちょうど 0 V の時です。VCC から R2、D1、D2、R3 を通って VEE へ {I(D1)} が流れ続けています。D1 の分だけ B1 は {V(B1)} に、D2 の分だけ B2 は {V(B2)} になります。"
   step 500u "Q1 のベースは OUT より約 0.6 V 高く、Q2 のベースは約 0.6 V 低いので、2 つともほんの少しオンです。VCC から Q1、Q2 を通って VEE へ {I(Q1)} ほどが流れます。上と下で釣り合うので、OUT は {V(OUT)} です。"
   step 20u "IN が {V(IN)} まで上がりました。B1 も一緒に {V(B1)} まで上がるので、Q1 がすぐに多く流し、OUT は {V(OUT)} まで動いています。B 級では、この高さではまだ 0 V のままです。"
@@ -48,6 +51,9 @@ R1    OUT  GND  47
   note "Even without a signal both carry a small current. As soon as IN moves, one of them acts, and the flat part of OUT, the crossover distortion, is all but gone. This is called class AB."
   note "Class B, with both bases joined, takes no current at rest but distorts quiet sounds. Class A always carries plenty: little distortion, but it gets hot even in silence. Class AB lies between them."
   note "The hotter a transistor, the more it carries at the same voltage. In a real circuit D1 and D2 touch Q1 and Q2 to share their temperature, and resistors of less than 1 Ω at the emitters keep the current from running away."
+  why "Why R2 and R3 are 2.2 kΩ" "So that there is enough base current even at the peaks. There the load takes about 40 mA, which needs about 0.4 mA at the base. R2 still carries about 1 mA then. Much larger, and the peaks are cut off."
+  care "First measure the current at rest" "With no signal, see how many mA it draws. If it is above some tens of mA, or keeps creeping up, switch off at once. D1 and D2 do not match Q1 and Q2."
+  care "Do not short the output" "Nothing here limits the current. Speaker wires touching are enough to kill Q1 or Q2. Add emitter resistors and transistors that watch the current. Amplifier ICs have this built in."
   step "IN is just at 0 V. {I(D1)} keep flowing from VCC through R2, D1, D2 and R3 to VEE. D1 puts B1 at {V(B1)}, and D2 puts B2 at {V(B2)}."
   step "The base of Q1 is about 0.6 V over OUT and that of Q2 about 0.6 V under it, so both are on a little. Some {I(Q1)} flow from VCC through Q1 and Q2 to VEE. Above and below are in balance, and OUT is at {V(OUT)}."
   step "IN has risen to {V(IN)}. B1 goes with it to {V(B1)}, Q1 carries more at once, and OUT is at {V(OUT)} already. In class B it would still be at 0 V here."

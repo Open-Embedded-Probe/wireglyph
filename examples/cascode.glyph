@@ -31,6 +31,9 @@ R5   VCC OUT 4.7k
 
 @learn
   need divider bjt bias gm ac-coupling capacitor bandwidth
+  why "なぜ、音の回路ではあまり使わないのか" "遅い信号では、10 pF がほとんど働かないからです。1 kHz で、10 pF は約 16 MΩ に当たります。100 倍に見えても 160 kΩ で、1 kΩ の信号源なら困りません。ラジオのような速い信号で、初めて効きます。"
+  care "ブレッドボードでは、うまくいかない" "隣り合った列の間にも、数 pF の容量があります。せっかく減らした分が、配線で戻ってしまいます。OUT と A を離し、短い線で、広い GND のある基板に組みます。"
+  care "VB を、しっかり止めておく" "Q2 のベースが揺れると、M も揺れて、カスコードの意味がなくなります。ベースのすぐ近くで、VB と GND の間に 100 nF を入れます。"
   step 0 "信号がない時から見ます。12 V を R2 と R3 が分けて、B は {V(B)} です。Q1 のベースとエミッターの間が約 0.65 V を取り、E は {V(E)} です。R4 の電流から、Q1 の電流は {I(Q1)} に決まります。"
   step 0 "同じ電流が、電源から R5、Q2、Q1 と順に通ります。Q2 のベースは 4 V に止まっているので、エミッターの M は約 0.65 V 低い {V(M)} です。R5 が {V(VCC,OUT)} を取り、OUT は {V(OUT)} です。"
   step 52.5u "IN が {V(IN)} 上がりました。R1 で少し減った揺れが C1 を通り、B を押し上げます。E は C2 が止めているので、Q1 のベースとエミッターの間が広がり、電流が {I(Q1)} に増えます。"
@@ -56,6 +59,9 @@ R5   VCC OUT 4.7k
   note "Here Q2 stands in between. Its base stays at VB, so its emitter M hardly moves either. What is across C3 swings little, and the 10 pF stay close to 10 pF. The current goes straight on through Q2 and becomes a large swing at R5."
   note "It amplifies about 130 times, up to some 3 MHz. Without Q2, with the collector of Q1 straight at R5, it amplifies just as much but begins to fail at about 120 kHz."
   note "In return OUT cannot go down as far, by what Q2 needs. With R5 too large the bottom of the wave is cut off."
+  why "Why audio circuits seldom use it" "At low frequencies 10 pF hardly does anything. At 1 kHz it equals about 16 MΩ, and even seen 100 times larger that is 160 kΩ, no trouble for a source of 1 kΩ. It pays off for fast signals, as in radio."
+  care "A breadboard spoils it" "Neighbouring rows have a few pF between them, so the wiring brings back what you just got rid of. Keep OUT away from A, and build it with short lines on a board with a wide GND."
+  care "Hold VB firmly" "If the base of Q2 moves, so does M, and the cascode is pointless. Put 100 nF between VB and GND right at the base."
   step "First, with no signal. R2 and R3 divide the 12 V, and B is at {V(B)}. From base to emitter Q1 takes about 0.65 V, which leaves {V(E)} at E. Through R4 this sets the current of Q1 to {I(Q1)}."
   step "The same current goes from the supply through R5, Q2 and Q1 in turn. The base of Q2 stays at 4 V, so its emitter M is about 0.65 V lower, at {V(M)}. R5 takes {V(VCC,OUT)}, and OUT is at {V(OUT)}."
   step "IN has gone up by {V(IN)}. A little of the swing is lost in R1, the rest goes through C1 and pushes B up. C2 holds E still, so there is more voltage from base to emitter, and the current of Q1 grows to {I(Q1)}."

@@ -29,6 +29,9 @@ frame "オペアンプ" G1 R1 C1 E1
   need opamp gm
   need "電圧で決まる源（G と E）" "回路の働きを考えるための、想像上の部品です。G は、2 つの点の電圧の差に比例した電流を流します。E は、2 つの点の電圧の差に比例した電圧を出し、相手がいくら電流を取っても、その電圧が変わりません。実物では、いくつものトランジスターがこの働きをします。"
   need capacitor feedback gain bandwidth
+  why "なぜ、わざわざ C1 で遅くするのか" "発振させないためです。中の回路には、どれも少しずつ遅れがあります。速い所まで倍率が大きいままだと、遅れて逆向きになった分が戻ってきて、震え始めます。その前に、C1 で倍率を 1 まで下げておきます。"
+  care "大きな速い信号では、別の限界がある" "入力の段が出せる電流には上限があり、C1 をためる速さも決まってしまいます。これがスルーレートです。このモデルは、いくらでも電流が出る計算なので、三角に崩れる様子は出ません。"
+  care "電源と出力の限界も、入っていない" "モデルの OUT は、100 V でも 10 A でも出します。実物は、電源の手前で止まり、20 mA ほどしか流せません。使う前に、出力の電圧と電流がその中に入るかを別に確かめます。"
   step 5u "IN が上がり始めて {V(IN)} になりました。FB はまだ {V(FB)} で、差は {V(IN,FB)} です。G1 は、この差に 1 mS をかけた {I(G1)} を X へ流し込みます。"
   step 5u "X に来た電流は、R1 が 100 MΩ と大きいので、ほとんどが C1 に流れ込みます。C1 がたまるにつれて X が上がり、今は {V(X)} です。C1 がたまる速さが、オペアンプの動ける速さを決めています。"
   step 5u "E1 は X と同じ {V(OUT)} を OUT に出します。R2 と R3 に流れる {I(R2)} は E1 が出すので、C1 の電気は減りません。FB は OUT を R2 と R3 で分けた、10 分の 1 の電圧です。"
@@ -55,6 +58,9 @@ frame "オペアンプ" G1 R1 C1 E1
   note "Of what is fast the current of G1 goes into charging C1. For each ten times the frequency it amplifies a tenth as much, and at 1 mS / (2π × C1), about 1 MHz, it is once. Datasheets call that the GBW, the gain bandwidth product."
   note "Used for 10 times, OUT gets smaller from about 1 MHz / 10 = 100 kHz on. With a larger R2 it amplifies more, and that begins at a frequency as much lower."
   need "Controlled sources (G and E)" "Parts that exist only for thinking about circuits. G sends a current in proportion to the difference in voltage of two points. E gives a voltage in proportion to such a difference, and keeps it however much current is taken. In a real part a number of transistors do this."
+  why "Why C1 slows it down on purpose" "To keep it from oscillating. Every stage inside has a small delay. If the gain stayed high up to fast signals, what comes back late, now in the opposite sense, would set it shaking. C1 brings the gain down to 1 before that."
+  care "Large fast signals meet another limit" "The input stage can give only so much current, which limits how fast C1 fills. That is the slew rate. This model lets the current grow without end, so it does not show the wave turning into a triangle."
+  care "Supply and output limits are missing too" "OUT of the model would give 100 V or 10 A. A real one stops short of its supply and gives about 20 mA. Check separately that the voltage and current you need are within that."
   step "IN has begun to rise and is at {V(IN)}. FB is only at {V(FB)} yet, a difference of {V(IN,FB)}. G1 sends 1 mS times this difference into X, {I(G1)}."
   step "R1 is as large as 100 MΩ, so nearly all of the current that comes to X goes into C1. As C1 fills, X rises; now it is at {V(X)}. How fast C1 fills decides how fast the op-amp can move."
   step "E1 gives the same {V(OUT)} as X has to OUT. The {I(R2)} in R2 and R3 come from E1, so C1 loses nothing. FB is what R2 and R3 divide from OUT, a tenth of it."

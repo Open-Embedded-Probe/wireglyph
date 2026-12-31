@@ -44,6 +44,9 @@ pin U3.SCL   SCL1 input
 
 @learn
   need open-drain pull-up i2c binary series-parallel
+  why "なぜ、アドレスを変えないのか" "変えられない部品や、2 通りしか選べない部品が多いからです。まず、A0 のような端子や、設定で変えられないかを調べます。LM75B は端子で 8 通り選べるので、実は 8 つまでなら IC は要りません。"
+  care "枝の先に、0x70 の部品を置かない" "IC は、どの枝がつながっていても、自分の番地に返事をします。HT16K33 も、初めの番地は 0x70 です。A0 から A2 で、この IC の番地を 0x71 から先に変えます。"
+  care "RESET を、MCU につないでおく" "枝の部品が途中で止まり、SDA を Low に引き続けると、全体が動かなくなります。RESET を一瞬 Low にすると、すべての枝が離れて元に戻ります。使わない時は、電源へ引き上げておきます。"
   step 112.8u "まず MCU は、切り替え役の U1 を番地 0x70 で呼びます。SDA は {V(SDA)} まで下がっていますが、U1 の中のスイッチはまだ全部切れているので、SDA0 は {V(SDA0)} のままです。U2 も U3 も、この会話を聞いていません。"
   step 222.8u "番地の後の 1 バイト 0x01 の、最後の桁です。SDA は {V(SDA)} なので 1 です。1 桁が 1 本の枝を表し、一番下の桁は 0 番の枝です。終わりの合図（ストップ）が来ると、U1 は SDA0 と SCL0 を MCU の線につなぎます。"
   step 442.8u "MCU が 0x48 を呼び、9 回目のクロックで返事を待っています。U2 が SDA0 を {V(SDA0)} に引くと、スイッチを通して SDA も {V(SDA)} に下がり、MCU に届きます。U3 の SDA1 は {V(SDA1)} で、何も知りません。"
@@ -68,6 +71,9 @@ pin U3.SCL   SCL1 input
   note "Two sensors of the same kind have the same address. On the same lines both would answer at once. A TCA9548A splits an I2C bus into up to eight branches. U2 and U3 are both at 0x48, but on branches of their own they do not get in each other's way."
   note "First a byte is written to the IC itself, at 0x70. Only the branches whose bit is 1 are joined: 0x01 stands for branch 0, and 0x02 for branch 1. After that 0x48 is called as on any I2C bus."
   note "The switches inside pass both ways, so what the sensor answers reaches the MCU. Each branch needs pull-up resistors of its own. While it is joined, those on both sides act in parallel."
+  why "Why not just change the address" "Many parts have a fixed one or a choice of only two. First look for pins like A0 or a setting that changes it. The LM75B can take 8 different ones by its pins, so up to 8 of those need no such IC at all."
+  care "No part at 0x70 on a branch" "The IC answers to its own address whichever branch is connected, and an HT16K33 also starts out at 0x70. Move this IC to 0x71 or higher with A0 to A2."
+  care "Wire RESET to the MCU" "If a part on a branch hangs and keeps SDA Low, everything stops. A short Low on RESET lets go of all branches and frees the line. If you do not use it, pull it up to the supply."
   step "First the MCU calls U1, the one that switches, at address 0x70. SDA is down at {V(SDA)}, but all switches in U1 are still open, and SDA0 stays at {V(SDA0)}. Neither U2 nor U3 hears any of this."
   step "The last bit of 0x01, the byte after the address. SDA is at {V(SDA)}, a 1. Each bit stands for one branch, and the lowest for branch 0. When the stop comes, U1 joins SDA0 and SCL0 to the lines of the MCU."
   step "The MCU has called 0x48 and waits for an answer at the ninth clock. U2 pulls SDA0 to {V(SDA0)}. Through the switch SDA goes down as well, to {V(SDA)}, and the MCU sees it. SDA1, where U3 is, stays at {V(SDA1)} and knows nothing of it."

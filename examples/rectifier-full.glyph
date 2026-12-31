@@ -26,6 +26,9 @@ R4   IN   N2   20k
 
 @learn
   need opamp virtual-short feedback diode ohm kirchhoff
+  why "なぜ、ダイオードが 2 つ要るのか" "IN がマイナスの間も、OP1 の帰り道を残すためです。D2 だけだと、その間は帰り道が切れ、OP1 の出力が電源の端に張りつきます。戻るのに時間がかかり、波のつなぎ目が崩れます。D1 が、その間の道になります。"
+  care "信号源の抵抗を、小さくする" "入力は R1 と R4 につながっているので、約 6.7 kΩ に見えます。抵抗の大きいセンサーを直につなぐと、小さく読めます。手前に、ボルテージフォロワーを入れます。"
+  care "速い信号では、谷が丸くなる" "0 V を通るたびに、OP1 の出力は 1.2 V ほどを一気に動きます。その間は、正しい値が出ません。扱う周波数の 100 倍以上の GBW と、速いスルーレートのあるものを選びます。"
   step 250u "IN が {V(IN)} の時です。OP1 は N1 を {V(N1)} に保つので、R1 には {I(R1)} が流れます。この電流は N1 から R2 を通って HALF へ、さらに D2 を通って OP1 の出力 X に吸い込まれます。"
   step 250u "R1 と R2 は同じ値なので、HALF は IN を逆さにした {V(HALF)} です。X は D2 の分だけ低い {V(X)} にいますが、HALF には現れません。"
   step 250u "OP2 も N2 を 0 V に保ちます。N2 には、R4 から IN の分の {I(R4)} が入り、R3 からは HALF へ、2 倍の {I(R3)} が出ていきます。足りない {I(R5)} を、OUT が R5 を通して入れるので、OUT は {V(OUT)} になります。"
@@ -46,6 +49,9 @@ R4   IN   N2   20k
   note "OP1 with its two diodes puts only the positive half of IN, upside down, at HALF. The diodes are inside the feedback of OP1, so even a signal well short of 0.6 V comes through as it is."
   note "OP2 adds IN and twice HALF and turns the sum upside down. While IN is positive that is IN − 2 × IN, or −IN. While it is negative it is IN alone. Upside down, both become positive and equally large."
   note "R3 has to be exactly half of R4, or the peaks do not match: move R3 to see it. For measuring, use matched resistors of 1 % or better."
+  why "Why two diodes are needed" "To leave OP1 a way back while IN is negative. With D2 alone that way would be cut, and the output of OP1 would stick at the supply. Coming back takes time and spoils the joins of the wave. D1 is the way meanwhile."
+  care "Drive it from a low resistance" "The input leads to R1 and R4 and looks like about 6.7 kΩ. A sensor with a high resistance connected directly reads too low. Put a voltage follower in front."
+  care "With fast signals, the valleys get round" "At each pass through 0 V, the output of OP1 has to jump about 1.2 V, and meanwhile the result is wrong. Choose one with a GBW at least 100 times your frequency and a fast slew rate."
   step "IN is at {V(IN)}. OP1 keeps N1 at {V(N1)}, so {I(R1)} flow in R1. They go on from N1 through R2 to HALF and through D2 into X, the output of OP1."
   step "R1 and R2 are the same, so HALF is IN upside down, {V(HALF)}. X is lower by what D2 takes, at {V(X)}, but none of that shows at HALF."
   step "OP2 keeps N2 at 0 V as well. {I(R4)} come in from IN through R4, and twice as much, {I(R3)}, goes out through R3 to HALF. OUT brings the missing {I(R5)} through R5, and for that it has to be at {V(OUT)}."

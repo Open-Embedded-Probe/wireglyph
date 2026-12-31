@@ -42,6 +42,9 @@ pin U1.COM1  D1   output
 
 @learn
   need i2c open-drain pull-up matrix multiplex constant-current
+  why "なぜ、光らせる順番を IC に任せるのか" "MCU が忙しいと、ちらつくからです。1 桁を 1 ms ずつ、休まず切り替え続けなければなりません。IC に任せれば、MCU は表示を変える時に数バイト送るだけです。眠っている間も光り続けます。"
+  care "電源は、MCU の端子から取らない" "全部を光らせると、100 mA を大きく超えることがあります。MCU の基板の小さなレギュレーターでは足りません。5 V の電源から直に取り、IC の近くに 10 µF ほどを置きます。"
+  care "書いていない桁を、消しておく" "電源を入れた直後の中身は、決まっていません。初めに 16 バイトすべてに 0 を書いてから、表示を始めます。そうしないと、でたらめな模様が光ります。"
   step 5u "始めは、MCU も U1 も線を離しています。R1 と R2 が引き上げるので、SDA は {V(SDA)}、SCL は {V(SCL)} です。U1 は表示を止めていて、LED は消えています。"
   step 20u "MCU が SDA を {V(SDA)} まで引いて、0 を送っています。この時、V5 から R1 を通って MCU の端子へ {I(R1)} が流れます。はじめに送るのは相手の番号 0x70 です。その後に 0x21 を送ると、U1 の中の時計が動きます。"
   step 250u "0x00 番から順に、0 桁目の 0x06 と、1 桁目の 0x07 を書いています。0x06 は 2 進数で 110 なので B と C、0x07 は 111 なので A、B、C です。表示の指示はまだなので、LED は {I(LED2)} のままです。"
@@ -73,6 +76,9 @@ pin U1.COM1  D1   output
   note "They are not lit all at once, but one digit after the other, some 1 ms each. COM pulls to GND and ROW gives the current. After eight digits there is the time of one more for reading keys. One round takes 9.5 ms, so there are some 105 a second, and the eye sees no flicker."
   note "The IC holds the current of a ROW to some 30 mA, so no LED needs a resistor of its own. Each is lit only one turn in nine, so its average is less than a ninth of that. How bright it is goes by how much of its turn it is lit."
   note "It needs a supply of at least 4.5 V. With an MCU at 3.3 V, put a level shifter for I2C in between."
+  why "Why the IC does the taking turns" "If the MCU is busy, the display flickers, since the digits must change every 1 ms without a break. With the IC doing it, the MCU sends a few bytes only when the display changes, and it stays lit even while the MCU sleeps."
+  care "Do not feed it from the MCU board pin" "With everything lit it can draw well over 100 mA, too much for the small regulator on an MCU board. Take it straight from the 5 V supply and put about 10 µF near the IC."
+  care "Clear the digits you do not write" "What is in its memory at power-up is undefined. Write 0 to all 16 bytes before turning the display on, or random patterns light up."
   step "At first both the MCU and U1 let go of the lines. R1 and R2 pull them up, SDA to {V(SDA)} and SCL to {V(SCL)}. The display of U1 is off and the LEDs are dark."
   step "The MCU pulls SDA down to {V(SDA)} to send a 0. Meanwhile {I(R1)} flow from V5 through R1 into the pin of the MCU. The first thing sent is the address, 0x70. After it comes 0x21, which starts the clock inside U1."
   step "From place 0x00 on, 0x06 for digit 0 and 0x07 for digit 1 are being written. In binary 0x06 is 110, so B and C; 0x07 is 111, so A, B and C. The display has not been turned on, so there is still {I(LED2)} in the LEDs."

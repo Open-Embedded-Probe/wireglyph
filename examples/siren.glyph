@@ -32,6 +32,9 @@ SPK1  SP  GND 8
 
 @learn
   need timer555 capacitor rc-time ac-coupling frequency
+  why "なぜ、R4 が要るのか" "スピーカーが 8 Ω しかないからです。5 V を直につなぐと、計算では 0.6 A にもなり、LMC555 には出せません。R4 が、それを 20 mA ほどに抑えます。その分、音は小さくなります。大きく鳴らすなら、トランジスターを足します。"
+  care "使わない CONT は、そのままにしない" "CONT は、音の高さを決める電圧そのものです。何もつながないと、雑音を拾って音が震えます。ふつうの 555 の回路で CONT と GND の間に 10 nF を入れるのは、このためです。"
+  care "電圧と音の高さは、きれいな比例ではない" "4 V から 1.5 V に下げても、高さは 2 倍ほどにしかなりません。音階を鳴らすには向きません。決まった高さが要る時は、マイコンのタイマーで作ります。"
   step 25.7m "V1 が作る MOD がいちばん高い頃です。CONT は {V(CONT)} で、CAP がここまで上がると OUT が Low に変わります。今は OUT が High で、C1 が R1 と R2 を通って充電され、CAP は {V(CAP)} です。目標の 5 V に近い所まで上がるので、時間がかかります。"
   step 26.1m "CAP が CONT に届いて OUT は Low になり、DIS が GND につながりました。C1 は R2 を通って放電し、CAP は {V(CAP)} まで下がっています。CONT の半分まで下がると、OUT は High に戻ります。これで音の波の 1 周です。"
   step 50m "MOD が下がってきて、CONT は {V(CONT)} です。上の境目も、その半分の下の境目も、一緒に下がります。CAP が動く幅が狭くなり、1 周が短くなって、音が高くなっていきます。"
@@ -54,6 +57,9 @@ SPK1  SP  GND 8
   note "A 555 goes Low when CAP gets up to the voltage of CONT and High when it gets down to half of that. With nothing at CONT that is 2/3 of the supply, but here V1 moves it."
   note "The lower CONT is, the less CAP has to move before it goes over, and the higher the tone: about 1100 Hz at 4 V and 2300 Hz at 1.5 V."
   note "With another 555 or an output of an MCU in place of V1 it makes an alarm that goes up and down. An oscillator whose speed is set by a voltage is called a VCO, and is found in radios and synthesizers."
+  why "Why R4 is there" "The speaker is only 8 Ω. Straight on 5 V that would be 0.6 A, far beyond the LMC555. R4 holds it to about 20 mA, and the sound is quieter for it. For a loud one, add a transistor."
+  care "Do not leave CONT bare when unused" "CONT is the very voltage that sets the pitch. Left open, it picks up noise and the tone wavers. That is why ordinary 555 circuits have 10 nF from CONT to GND."
+  care "Pitch is not proportional to voltage" "From 4 V down to 1.5 V, the pitch only about doubles. It is no good for playing notes. For exact pitches, use a timer in an MCU."
   step "MOD, which V1 makes, is about at its highest. CONT is at {V(CONT)}, and OUT goes Low when CAP gets up to that. Now OUT is High, C1 charges through R1 and R2, and CAP is at {V(CAP)}. It has to climb close to its goal of 5 V, which takes time."
   step "CAP got to CONT, OUT went Low and DIS was joined to GND. C1 empties through R2, and CAP is down to {V(CAP)}. At half of CONT, OUT will be High again. That is one round of the sound wave."
   step "MOD is coming down and CONT is at {V(CONT)}. The upper threshold comes down, and with it the lower one at half of that. CAP moves by less, a round gets shorter, and the pitch rises."

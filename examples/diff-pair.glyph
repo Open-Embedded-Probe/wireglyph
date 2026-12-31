@@ -25,6 +25,9 @@ R3   E    VEE  10k
 
 @learn
   need ohm kirchhoff bjt constant-current gm gain differential
+  why "なぜ、R3 の先はマイナスの電源なのか" "2 つを合わせた電流を、変わりにくくするためです。A と B は 0 V の近くなので、E は約 −0.6 V です。R3 には 4 V 以上がかかり、E が少し動いても電流はほとんど変わりません。"
+  care "2 つを、同じ温度に保つ" "1 ℃ の差で、ベースの電圧が 2 mV ずれるのと同じになります。40 倍されて、C1 は 80 mV も動きます。1 つのケースに 2 つ入った、そろった品を使います。"
+  care "A と B の差を、5 V 以上にしない" "弱いほうのトランジスターで、ベースとエミッターに逆の電圧がかかるからです。5 V から 6 V で壊れ、すぐには死ななくても性能が落ちます。オペアンプにも、入力の差の限界があります。"
   step 0 "A と B がどちらも 0 V の時から見ます。E はベースより約 0.6 V 低い {V(E)} です。E から −5 V までの電圧が R3 にかかり、2 つのトランジスターを合わせた電流が {I(R3)} に決まります。"
   step 0 "Q1 と Q2 はベースもエミッターも同じ電圧なので、電流を半分ずつ分けます（{I(Q1)} と {I(Q2)}）。R1 と R2 が同じだけ電圧を取り、C1 も C2 も {V(C1)} です。2 つの差は 0 V です。"
   step 1.25m "A が {V(A)} に上がると、Q1 のベースとエミッターの間が広がり、Q1 の電流が {I(Q1)} に増えます。E も少し引き上げられて {V(E)} になるので、B が 0 V のままの Q2 では間が縮み、電流が {I(Q2)} に減ります。"
@@ -47,6 +50,9 @@ R3   E    VEE  10k
   note "When A gets a little higher than B, current moves over to Q1, and Q2 has that much less. The sum stays. C1 and C2 go opposite ways, by about 40 times what A and B differ by."
   note "When A and B move together, the difference of C1 and C2 stays the same. In it, noise that both have in common is gone, and so is what the temperature changes. C1 alone does move, by about 0.5 V if both go up by 1 V. With a constant current in place of R3 that gets small, too. The first stage inside an op-amp looks like this."
   note "Once they differ by over 100 mV all of the current has moved to one side, and nothing more changes."
+  why "Why R3 goes to a negative supply" "To keep the total current steady. A and B are near 0 V, so E is at about −0.6 V. That leaves over 4 V on R3, and small moves of E hardly change its current."
+  care "Keep both at the same temperature" "A difference of 1 °C is like 2 mV between the bases. Times 40, that moves C1 by 80 mV. Use a matched pair in one case."
+  care "Never more than 5 V between A and B" "The transistor that is off gets a reverse voltage on base and emitter. At 5 V to 6 V it breaks down, and even if it survives it gets worse. Op-amps have a limit on the input difference too."
   step "First, A and B both at 0 V. E is some 0.6 V under the bases, at {V(E)}. The voltage from E down to −5 V stands across R3 and sets the current of the two transistors together to {I(R3)}."
   step "Q1 and Q2 have the same voltages at base and emitter, so they share the current in halves ({I(Q1)} and {I(Q2)}). R1 and R2 take the same voltage, and C1 and C2 are both at {V(C1)}. The difference between them is 0 V."
   step "A goes up to {V(A)}. There is more from base to emitter of Q1, and its current grows to {I(Q1)}. E is pulled up a little too, to {V(E)}. B is still at 0 V, so there is less for Q2, whose current falls to {I(Q2)}."

@@ -28,6 +28,9 @@ Q1   C   B    E    200
 
 @learn
   need bjt divider capacitor inductor resonance oscillation
+  why "なぜ、C1 を C2 より小さくするのか" "E に戻す量を、控えめにするためです。戻るのは、C1 ÷ (C1 + C2) で、約 18 % です。多すぎると波の形が崩れ、少なすぎると失う分を補えず、波が育ちません。"
+  care "手を近づけるだけで、周波数がずれる" "C の線に触れると、数 pF から数十 pF が増えるからです。値の変わりにくい C0G のセラミックを使い、線を短くします。決まった周波数が要る時は、水晶を使います。"
+  care "アンテナになる線を、つながない" "長い線をつなぐと、電波が出てラジオなどを妨害します。強い電波を許可なく出すことは、法律で禁じられています。机の上で試し、終わったら電源を切ります。"
   step 0.2u "動き始める前です。B は R1 と R2 で分けた {V(B)} で、E はそれより約 0.7 V 低い {V(E)} です。R3 で決まる {I(R3)} が、VCC から L1、Q1、R3 を通って流れます。L1 は直流では線と同じなので、C は {V(C)} です。"
   step 1.24u "小さな揺れが育っている途中で、C が下がった時です。C1 と C2 で分けられて、E も少し下がります。B は C3 が止めているので、B と E の差が広がり、Q1 の電流は {I(Q1)} に増えます。それが C をさらに引き下げます。"
   step 1.48u "半周後です。C は電源の 5 V より高い {V(C)} に上がりました。E も上がって B との差が縮まるので、Q1 の電流はほとんど止まります。Q1 は、C が下がる時にだけ下へ引くので、揺れは回るたびに大きくなります。"
@@ -50,6 +53,9 @@ Q1   C   B    E    200
   note "Q1 makes up for what is lost on the way. Part of the swing, divided by C1 and C2, gets back to E and has Q1 carry more current at just the right moment, so the wave goes on."
   note "C goes higher than the supply of 5 V. To a direct current L1 is just a wire, so C swings around the voltage of the supply."
   note "With R3 so large that Q1 carries too little current, it cannot make up for what is lost, and the wave does not grow."
+  why "Why C1 is smaller than C2" "To send back to E only a modest part, C1 ÷ (C1 + C2), here about 18 %. Too much spoils the shape of the wave. Too little does not make up for the losses, and no wave grows."
+  care "Even a hand nearby shifts the frequency" "Touching the line of C adds a few to tens of pF. Use C0G ceramics, whose value holds, and keep lines short. Where the frequency must be exact, use a crystal."
+  care "Do not attach a wire that acts as an antenna" "A long wire sends out radio waves that disturb receivers. Transmitting strongly without a licence is against the law. Try it on the desk and switch it off afterwards."
   step "Before it starts. B is at {V(B)}, divided by R1 and R2, and E some 0.7 V lower, at {V(E)}. {I(R3)}, set by R3, flow from VCC through L1, Q1 and R3. To a direct current L1 is just a wire, so C is at {V(C)}."
   step "A small swing is growing, and C has gone down. Divided by C1 and C2, E goes down a little too. C3 holds B still, so the difference between B and E widens and the current of Q1 grows to {I(Q1)}. That pulls C down further."
   step "Half a round later C is up at {V(C)}, above the supply of 5 V. E has gone up too and is closer to B, so the current of Q1 almost stops. Q1 pulls down only while C is going down, so the swing gets larger with each round."

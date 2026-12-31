@@ -24,6 +24,9 @@ pin MCU.ADC  OUT  analog
 
 @learn
   need divider source-ohms opamp virtual-short sine gain adc
+  why "なぜ、OP2 の＋も VG につなぐのか" "OP2 が、何を中心に増幅するかを決めるためです。＋を本当の GND につなぐと、信号の揺れだけでなく、中心の 2.5 V まで大きくしようとします。OUT は端に張りついて、動かなくなります。"
+  care "VG に、大きなコンデンサーを直につながない" "電圧を落ち着かせようとして入れると、OP1 が発振することがあります。入れるなら、H と GND の間に 10 µF です。電源の雑音も、ここで減ります。VG に要る時は、OP1 との間に 10 Ω ほどを入れます。"
+  care "VG を、本当の GND とつながない" "オシロスコープの黒い線は、多くが大地につながっています。それを VG に付けると、USB でつながった回路では、2.5 V と GND がショートします。黒い線は GND に付け、VG と OUT を 2 本で測って引き算します。"
   step 0 "R1 と R2 は同じ値なので、H は 5 V の半分の {V(H)} です。OP1 はボルテージフォロワーで、VG を H と同じ {V(VG)} に保ちます。信号がない時は、SIG も OUT も同じ高さです。"
   step 250u "信号の V1 は、GND ではなく VG を基準にしています。そのため、V1 が +0.5 V の時、SIG は {V(SIG)} です。マイナスに振れる信号も、GND から見ると 0 V より上に収まります。"
   step 250u "OP2 の + の入力は VG なので、OP2 は N も同じ {V(N)} に保ちます。R3 の両端は {V(SIG,N)} で、SIG から N へ {I(R3)} が流れます。"
@@ -44,6 +47,9 @@ pin MCU.ADC  OUT  analog
   note "A single supply of 5 V cannot give anything under 0 V. So R1 and R2 make half of it, 2.5 V, and that is taken as the middle of the signal."
   note "With R1 and R2 alone, those 2.5 V would move with every current taken from them. OP1, as a voltage follower, supplies that current, and VG stays where it is. This is called a virtual ground."
   note "OP2 makes SIG R4 / R3 = 3.3 times as large around VG. OUT stays between 0 V and 5 V, and the MCU can read it as it is."
+  why "Why the + of OP2 goes to VG too" "It decides the centre around which OP2 amplifies. Tied to the real GND, it would amplify not just the swing but also the 2.5 V itself. OUT would stick at one end and not move."
+  care "No large capacitor straight on VG" "Meant to steady it, it may make OP1 oscillate instead. Put 10 µF from H to GND, which also cuts supply noise. If VG needs one, add about 10 Ω between it and OP1."
+  care "Never join VG to the real GND" "The black lead of most oscilloscopes is tied to earth. Clipped to VG in a circuit powered by USB, it shorts 2.5 V to GND. Put the black lead on GND, measure VG and OUT with two probes and subtract."
   step "R1 and R2 are equal, so H is at half of 5 V, {V(H)}. OP1 is a voltage follower and keeps VG at the same {V(VG)}. Without a signal, SIG and OUT are at this height too."
   step "The signal V1 stands on VG, not on GND. When V1 gives +0.5 V, SIG is therefore at {V(SIG)}. Even a signal that swings negative stays above 0 V as seen from GND."
   step "The + input of OP2 is VG, so OP2 keeps N at the same {V(N)}. R3 has {V(SIG,N)} across it, and {I(R3)} flow from SIG to N."

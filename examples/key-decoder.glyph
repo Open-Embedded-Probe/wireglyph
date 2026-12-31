@@ -63,6 +63,9 @@ pin MCU.COL2  COL2  input
 @learn
   need pull-up matrix diode binary output-pin high-low
   need "デコーダー（74HC138）" "2 進数で受け取った番号の出力だけを Low にする IC です。A が 1、B が 2、C が 4 の重みを持ち、High の分を足した数が番号になります。3 本で 0〜7 の 8 つを選べます。選ばれていない出力は High です。"
+  why "なぜ、選んだ行を High ではなく Low にするのか" "MCU の多くは、High に引き上げる抵抗を中に持っているからです。列をそれで High にしておけば、押されて Low になった所がすぐに分かります。外の R1 から R3 も省けます。74HC138 も、そのために Low を出すように作られています。"
+  care "行を替えたら、少し待ってから読む" "列が High に戻るのは抵抗だけの力なので、線の容量の分だけ遅れます。すぐに読むと、前の行の Low が残っています。10 µs ほど待ちます。長い線や、大きな抵抗では、もっと待ちます。"
+  care "2 回続けて同じ時だけ、押されたと見なす" "キーの接点も、細かく弾みます。5 ms から 10 ms ごとに全部を調べ、2 回続けて同じ結果になってから使います。"
   step 0.8m "A も B も Low なので番号は 0 です。U1 は ROW0 だけを {V(ROW0)} にします。SW8 はもう押されていますが、そのつなぐ先の ROW2 は {V(ROW2)} です。COL1 と同じ高さで差がないので、電流は流れず、COL1 は {V(COL1)} のままです。"
   step 1.5m "MCU が A だけを High にすると、番号は 1 です。ROW0 は High に戻り、ROW1 が {V(ROW1)} になります。1 番の行には押されたキーがないので、列はどれも High のままです。"
   step 2.5m "A が Low、B が High で番号は 2 になり、ROW2 が Low に変わります。VDD から R2、COL1、D8、SW8 を通って ROW2 へ {I(D8)} が流れ、U1 の中を通って GND へ出ます。COL1 は {V(COL1)} に下がり、MCU は Low と読みます。"
@@ -86,6 +89,9 @@ pin MCU.COL2  COL2  input
   note "For 64 keys in eight rows and eight columns the MCU needs 3 + 8 = 11 pins instead of 16."
   note "In a real circuit G1 goes to the supply, and G2A and G2B to GND. Without that, none of the outputs goes Low."
   need "A decoder (74HC138)" "An IC that makes only one output Low: the one whose number it gets in binary. A counts 1, B counts 2 and C counts 4, and the sum of those that are High is the number. Three lines choose one of eight, 0 to 7. The outputs not chosen are High."
+  why "Why the chosen row is Low, not High" "Most MCUs have pull-up resistors inside. With the columns held High by those, a pressed key shows as a Low, and R1 to R3 can be left out. The 74HC138 puts out a Low for just such uses."
+  care "Wait a little after changing the row" "Only a resistor brings a column back to High, so the capacitance of the wiring slows it. Read at once, and the Low of the row before is still there. Wait about 10 µs, longer with long lines or large resistors."
+  care "Accept a key only if seen twice" "Key contacts bounce as well. Scan all of them every 5 ms to 10 ms, and use a result only when it is the same twice in a row."
   step "A and B are both Low, which is number 0, and U1 puts only ROW0 at {V(ROW0)}. SW8 is pressed already, but the ROW2 it leads to is at {V(ROW2)}. That is as high as COL1, so no current flows and COL1 stays at {V(COL1)}."
   step "The MCU makes A alone High: number 1. ROW0 goes back to High and ROW1 to {V(ROW1)}. No key is pressed in that row, so all the columns stay High."
   step "A Low and B High make number 2, and ROW2 goes Low. {I(D8)} flows from VDD through R2, COL1, D8 and SW8 to ROW2, and through U1 to GND. COL1 drops to {V(COL1)}, and the MCU reads Low."

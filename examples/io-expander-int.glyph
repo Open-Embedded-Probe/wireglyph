@@ -33,6 +33,9 @@ pin U1.P0    KEY  input
 
 @learn
   need interrupt open-drain pull-up i2c binary input-pin
+  why "なぜ、INT があると電池が長持ちするのか" "呼ばれるまで、MCU が眠っていられるからです。何度も読みに行く形では、そのたびに起き、プルアップの抵抗にも電流が流れます。ボタンが押されない間、I2C の線は High のまま静かです。"
+  care "短く押すと、見逃すことがある" "読む前に離すと、入力は元の値に戻り、INT も離れます。何が起きたかは残りません。呼ばれたら、すぐに読みます。短い合図も覚えておきたい時は、変化を覚える MCP23017 のような IC を選びます。"
+  care "割り込みの中で、I2C を読まない" "I2C の通信も割り込みを使うことが多く、中で待つと止まってしまいます。割り込みでは印を付けるだけにして、いつもの処理の中で読みます。"
   step 50u "SW1 は離れていて、KEY は R4 で {V(KEY)} の High です。U1 は、前に読まれた時と入力が同じなので INT を離し、R3 が線を {V(INT)} に保っています。MCU は、この間ほかの仕事をするか、眠っていられます。"
   step 150u "SW1 を押すと KEY が {V(KEY)} になります。U1 は前に読まれた時との違いを見つけ、INT を {V(INT)} まで引きます。電源から R3、U1 の順に {I(R3)} が流れ、D2 が Low になったことで、MCU に割り込みがかかります。"
   step 272u "呼ばれた MCU が、レジスター 0 を選んでから、読む向きで 0x20 を呼びました。9 回目のクロックで U1 が SDA を {V(SDA)} に引き、返事をしています。INT はまだ {V(INT)} です。"
@@ -56,6 +59,9 @@ pin U1.P0    KEY  input
   note "INT saves the MCU from asking again and again. It goes Low once an input is not what it was when last read, and so calls the MCU. It goes to a pin of the MCU that can interrupt it."
   note "The MCU chooses register 0 and reads one byte. Its lowest bit is P0, which is 0 while the button is pressed. Once read, INT is let go of, and stays High until something changes again."
   note "Letting go of the button is a change too, so it calls once more. INT is an open drain, so R3 pulls it High. Several of them can share one line, which then tells that one of them has called. A PCA9554, much alike, has a pull-up of 100 kΩ at each pin."
+  why "Why INT makes a battery last longer" "The MCU can sleep until it is called. Going to read again and again wakes it each time and also puts current through the pull-ups. While no button is pressed, the I2C lines stay High and quiet."
+  care "A short press can be missed" "If the button is let go before the read, the input is back where it was and INT is released too. Nothing is kept. Read as soon as you are called. To catch short signals, choose an IC that remembers them, such as the MCP23017."
+  care "Do not read I2C inside the interrupt" "I2C itself often relies on interrupts, so waiting for it in there locks up. Only set a flag in the interrupt and do the reading in the main program."
   step "SW1 is open, and R4 holds KEY High at {V(KEY)}. The input is as it was when it was last read, so U1 has let go of INT, and R3 holds that line at {V(INT)}. Meanwhile the MCU can do other work, or sleep."
   step "Pressing SW1 takes KEY to {V(KEY)}. U1 sees that this differs from what was last read and pulls INT down to {V(INT)}. {I(R3)} flow from the supply through R3 into U1. D2 going Low interrupts the MCU."
   step "The MCU, having been called, chose register 0 and then called 0x20 to read. At the ninth clock U1 pulls SDA to {V(SDA)} to answer. INT is still at {V(INT)}."

@@ -27,6 +27,9 @@ C2   OUT GND 10n
 
 @learn
   need kirchhoff opamp virtual-short capacitor clock flip-flop rc-filter
+  why "なぜ、比べるのは 1 か 0 かだけでよいのか" "細かさを、回数で稼ぐからです。電圧を細かく分けるには、そろった抵抗がたくさん要ります。1 か 0 かなら比べる所は 1 つで済み、後は速いクロックで数えるだけです。"
+  care "入力を切り替えた直後の数は、使わない" "たくさんの回数を平均しているので、前の電圧がしばらく混ざります。測る相手を切り替えたら、初めの数回は捨てます。速く変わる信号には、逐次比較型のほうが向いています。"
+  care "遅い設定ほど、電源のうなりが消える" "IC の多くは、測る速さを選べます。1 秒に 10 回なら、100 ms の平均になり、50 Hz も 60 Hz もちょうど整数回入って消えます。速くすると、うなりが残ります。"
   step 455u "IN が高い {V(IN)} の所です。OP1 は N を VREF と同じ {V(N)} に保ちます。R1 では IN から N へ {I(R1)} が入り、Q が Low なので、R2 では N から Q へ {I(R2)} が出ていきます。"
   step 455u "出ていく方が多いので、足りない {I(C1)} が INT から C1 を通って N へ補われます。そのために INT は少しずつ上がり、今は {V(INT)} です。IN が高いほど差が小さく、INT はゆっくり上がります。"
   step 465u "460 µs にクロックが上がった時、INT は境目の 1.65 V を超えていました。DFF1 がそれを High と読んで、Q が {V(Q)} に変わりました。今度は R2 からも N へ電流が入るので、C1 には逆向きに {I(C1)} が流れ、INT は急に下がります。"
@@ -49,6 +52,9 @@ C2   OUT GND 10n
   note "NQ is only ever High or Low, but the higher IN is, the larger the share of High. Evened out by R3 and C2, a wave close to IN comes back at OUT."
   note "OP1 and C1 add up how far IN and Q are from the middle, 1.65 V, and keep the sum in INT. At each clock, whether the sum is above or below the middle decides if Q is High or Low, which takes it back the other way."
   note "The longer the Highs are counted, the finer it measures. An IC compares tens of thousands to millions of times a second and counts them up to a value of 16 or 24 bits. The HX711 and the ADS1115 work this way."
+  why "Why comparing just for 1 or 0 is enough" "The detail comes from counting many times. Splitting a voltage finely takes many matched resistors. For a mere 1 or 0, one comparison does, and the rest is counting at a fast clock."
+  care "Drop the first numbers after changing the input" "The result is an average over many counts, so the voltage before is still mixed in for a while. After switching what you measure, throw away the first few. For fast signals, a successive approximation type suits better."
+  care "Slow settings remove mains hum" "Most ICs let you choose the rate. At 10 a second each result averages 100 ms, which holds a whole number of cycles of both 50 Hz and 60 Hz, so they vanish. Faster settings leave the hum in."
   step "IN is high here, at {V(IN)}. OP1 keeps N at the same {V(N)} as VREF. Through R1 {I(R1)} come in from IN to N. Q is Low, so through R2 {I(R2)} go out from N to Q."
   step "More goes out than comes in, and the missing {I(C1)} come from INT through C1 to N. For that INT rises little by little; now it is at {V(INT)}. The higher IN is, the smaller the difference and the slower INT rises."
   step "When the clock went up at 460 µs, INT was over the threshold of 1.65 V. DFF1 read that as High, and Q has gone to {V(Q)}. Now R2 brings current into N as well, so {I(C1)} flow through C1 the other way and INT falls fast."

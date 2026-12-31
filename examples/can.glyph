@@ -39,6 +39,9 @@ pin FAR.RX   RXD2  input
 @learn
   need differential termination open-drain binary ohm
   need "優勢と劣勢" "CAN では、2 本の差を作る方（0）を優勢（ドミナント）、差をなくす方（1）を劣勢（リセッシブ）と呼びます。何台かが同時に送ると、1 台でも優勢なら、線は優勢になります。受ける側は、差が 0.9 V 以上なら 0、0.5 V 以下なら 1 と読みます。"
+  why "なぜ、番号の小さいほうが先に送れるのか" "Low が 0 で、線の上では必ず勝つからです。2 台が同時に番号を送り始めると、先に 1 を送ったほうが、自分と違う Low を見て降ります。0 が続く小さな番号ほど、最後まで残ります。急ぐものに、小さな番号を付けます。"
+  care "枝分かれを、短くする" "1 Mbps では、線の全長は 40 m まで、枝は 0.3 m までが目安です。星の形に分けると、枝の先で信号がはね返って乱れます。1 本の線に沿って、順に渡していきます。遅くすれば、長くできます。"
+  care "1 台だけでは、送信が終わらない" "CAN では、正しく受けた誰かが、返事の Low を返します。相手がいないと、失敗と見なして送り直し続けます。試す時は 2 台つなぎ、電源を切って CANH と CANL の間が約 60 Ω かを測っておきます。"
   step 1u "誰も送っていないので、どちらの TXD も High です。U1 も U2 も線を離しています。R1 と R2 が 2 本をつないでいるため、CANH と CANL は同じ {V(CANH)} で、差は {V(CANH,CANL)} です。これは 1 と読まれます。"
   step 3u "MCU と FAR が、たまたま同時に送り始めました。TXD が Low になると、CANH が {V(CANH)} に上がり、CANL が {V(CANL)} に下がります。電流は CANH から R1 と R2 を通って CANL へ、合わせて約 48 mA です。"
   step 5u "2 台とも次は 1 なので、どちらも線を離します。R1 と R2 を通して C1 の電気がなくなり、差は {V(CANH,CANL)} に戻ります。1 は押して作るのではなく、「誰も引かない」ことで表します。"
@@ -65,6 +68,9 @@ pin FAR.RX   RXD2  input
   note "RXD of an MCP2561 goes up to 5 V. For an MCU at 3.3 V take one with a supply of its own for that side, such as an MCP2562."
   note "The number (ID) has 11 bits, or 29 in extended messages. CAN FD is newer, with up to 64 bytes at once, sent faster from the middle on. It cannot be used on a line with parts that only know the older CAN."
   need "Dominant and recessive" "In CAN the 0, which makes a difference between the two lines, is called dominant, and the 1, which leaves none, recessive. If several send at once and even one of them is dominant, so is the line. A receiver takes 0.9 V or more as a 0, and 0.5 V or less as a 1."
+  why "Why the smaller number goes first" "Low is 0, and it always wins on the line. When two start sending their numbers together, the first to send a 1 sees a Low that is not its own and drops out. Small numbers, with more leading 0s, last to the end. Give them to what is urgent."
+  care "Keep the branches short" "At 1 Mbps, count on 40 m in total and 0.3 m per branch. In a star shape, the signal reflects at the ends of the arms and gets messed up. Pass one line from device to device. A slower rate allows more length."
+  care "One device alone never finishes sending" "In CAN, whoever receives correctly answers with a Low. With nobody there, it counts as failed and is sent again and again. Test with two, and first check with the power off that CANH to CANL reads about 60 Ω."
   step "Nobody sends: both TXD are High, and U1 and U2 have let go of the lines. R1 and R2 join the two, so CANH and CANL are at the same {V(CANH)}, with {V(CANH,CANL)} between them. That is read as a 1."
   step "By chance MCU and FAR begin at the same moment. With TXD Low, CANH goes up to {V(CANH)} and CANL down to {V(CANL)}. Some 48 mA in all flow from CANH through R1 and R2 to CANL."
   step "Both have a 1 next, and both let go. C1 empties through R1 and R2, and the difference is back at {V(CANH,CANL)}. A 1 is not made by pushing: it is there when nobody pulls."

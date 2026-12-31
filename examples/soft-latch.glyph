@@ -28,6 +28,9 @@ pin MCU.KEEP  KEEP  output
 
 @learn
   need pmos pull-up saturation output-pin low-high-side
+  why "なぜ、R1 は 100 kΩ と大きいのか" "動いている間ずっと、R1 に電流が流れるからです。3 V と 100 kΩ なら 0.03 mA で済みます。1 kΩ にすると 3 mA になり、電池が無駄に減ります。大きすぎると、切れるのが遅くなり、雑音にも弱くなります。"
+  care "プログラムが止まると、電源が切れない" "KEEP が High のまま固まると、ボタンでは切れません。ウォッチドッグでリセットすれば、KEEP が離れて切れます。電池を外せるようにもしておきます。"
+  care "同じボタンで切るには、1 本足す" "動いている間は Q1 も GATE を引いているので、GATE を見ても、ボタンが押されたか分かりません。ボタンから GATE と、MCU の別の端子へ、ダイオードを 1 つずつ通して分けます。MCU は長押しを見て、自分で KEEP を下げられます。ボタンを押している間は、KEEP を下げても切れません。"
   step 10m "ボタンもマイコンも動いていません。R1 が GATE を VBAT につないでいるので、GATE は {V(GATE)} です。M1 はゲートとソースが同じ電圧でオフなので、VDD は {V(VDD)} です。"
   step 50m "ボタンを押すと、SW1 が GATE を GND につなぎ、GATE は {V(GATE)} になります。M1 がオンになって VDD が {V(VDD)} に上がり、LOAD1 に {I(LOAD1)} が流れます。マイコンが起動を始めますが、KEEP はまだ Low です。"
   step 100m "起動したマイコンが KEEP を High にすると、R2 を通って Q1 のベースへ {I(R2)} が流れ、Q1 がオンになります。これで GATE は、ボタンと Q1 の両方から GND へ引かれています。"
@@ -53,6 +56,9 @@ pin MCU.KEEP  KEEP  output
   note "Pressing the button joins the gate of M1 to GND: M1 turns on and the MCU gets its supply. As soon as it runs, the MCU makes KEEP High. Q1 then goes on pulling the same gate, so the supply stays when the button is released."
   note "When its work is done, the MCU makes KEEP Low. Q1 turns off, R1 brings the gate back to the voltage of the battery and M1 turns off. After that no current flows anywhere, and the battery lasts."
   note "If the button is released before KEEP is High, the supply simply goes off again. An MCU that takes long to start needs the button held for that long."
+  why "Why R1 is as large as 100 kΩ" "Current flows in it all the while it is on. With 3 V and 100 kΩ that is only 0.03 mA. At 1 kΩ it would be 3 mA, wasting the battery. Too large, and it turns off slowly and gets sensitive to noise."
+  care "If the program hangs, the power stays on" "Stuck with KEEP High, the button cannot turn it off. Let a watchdog reset it, which releases KEEP and cuts the power. Make sure the battery can be taken out too."
+  care "To switch off by the same button, add a line" "While on, Q1 pulls GATE as well, so GATE does not show whether the button is pressed. Take the button to GATE and to another MCU pin through one diode each. Then the MCU can spot a long press and lower KEEP itself. The power goes only once the button is let go."
   step "Neither the button nor the MCU does anything. R1 joins GATE to VBAT, so GATE is at {V(GATE)}. With its gate and source at the same voltage M1 is off, and VDD is at {V(VDD)}."
   step "The button is pressed: SW1 joins GATE to GND, at {V(GATE)}. M1 turns on, VDD goes up to {V(VDD)}, and {I(LOAD1)} flow through LOAD1. The MCU begins to start, but KEEP is still Low."
   step "The MCU has started and puts KEEP High. {I(R2)} flow through R2 into the base of Q1, which turns on. Now both the button and Q1 pull GATE to GND."

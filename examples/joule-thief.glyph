@@ -21,6 +21,9 @@ LED1 C    GND  3V 20mA
 
 @learn
   need led inductor transformer bjt oscillation stored
+  why "なぜ、R1 が要るのか" "ベースに流れる電流を決めるためです。R1 が小さいほど Q1 が長くオンでいられ、T1 に多くたまって明るくなります。その分、電池は早くなくなります。R1 がないと、ベースに流れすぎて Q1 が壊れます。"
+  care "光らない時は、巻線の片方を逆にする" "2 つの巻線の向きが合っていないと、助け合わずに打ち消し合い、振動が始まりません。片方の巻線の両端を入れ替えるだけで直ります。"
+  care "LED を外したまま、動かさない" "行き場のない電流が、C を何十 V にも押し上げます。Q1 の耐圧を超えると壊れます。LED を差し替える時は、先に電池を外します。"
   step 159.5u "Q1 がオンになった所です。C が GND の近くの {V(C)} に下がり、C につながる T1 の巻線に約 1.2 V がかかります。もう一方の巻線にも同じ大きさの電圧が出て、X は電池より高い {V(X)} になります。"
   step 162u "X から R1 を通って、ベースに {I(R1)} が流れます。電池の 1.2 V だけの時より多いので、Q1 はしっかりオンです。その間、T1 の電流は VBAT から Q1 へまっすぐ増え、{I(Q1)} になりました。"
   step 165u "ベース電流は {I(R1)} なので、Q1 が流せるのは、その約 100 倍までです。電流が {I(Q1)} まで増えて限界に近づくと、C が {V(C)} に上がり始めます。すると巻線の電圧が減り、X も {V(X)} に下がり始めます。"
@@ -44,6 +47,9 @@ LED1 C    GND  3V 20mA
   note "While Q1 is on, a current builds up in one side of T1. The other side lifts X over the battery meanwhile, which keeps Q1 well on."
   note "When the current has grown to more than Q1 can carry, C begins to go up. That takes X down and Q1 off, and the current, with nowhere to go, pushes C up to where the LED lights. Once it has run out, all begins again."
   note "This happens about a hundred thousand times a second, so the eye sees a steady light. The circuit is known as a joule thief."
+  why "Why R1 is needed" "It sets the current into the base. The smaller R1 is, the longer Q1 stays on, the more T1 stores and the brighter it gets, at the cost of the battery. Without R1, too much flows into the base and Q1 dies."
+  care "If it stays dark, turn one winding round" "With the windings the wrong way, they work against each other and it never starts. Swapping the two ends of one winding cures it."
+  care "Do not run it without the LED" "With nowhere to go, the current pushes C up to tens of volts, beyond what Q1 bears. Take out the battery before changing the LED."
   step "Q1 has just turned on. C is down near GND, at {V(C)}, and about 1.2 V stand across the winding of T1 that is joined to C. The other winding gives just as much, which puts X above the battery, at {V(X)}."
   step "From X {I(R1)} flow through R1 into the base. That is more than the 1.2 V of the battery alone would give, so Q1 is fully on. Meanwhile the current from VBAT through T1 to Q1 grows in a straight line, by now to {I(Q1)}."
   step "With {I(R1)} at its base, Q1 can carry no more than about 100 times that. As the current gets close to this limit, at {I(Q1)}, C begins to rise, here to {V(C)}. So there is less voltage across the winding, and X begins to fall too, to {V(X)}."

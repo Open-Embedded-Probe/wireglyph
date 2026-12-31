@@ -23,6 +23,9 @@ LOAD1 OUT GND 500mA 12V
 
 @learn
   need inrush capacitor pmos rc-time divider power
+  why "なぜ、抵抗を 1 本入れるだけではいけないのか" "いつもの電流でも、ずっと電圧を失うからです。12 A に抑えるための 1 Ω は、0.5 A の間も 0.5 V を失い、0.25 W の熱を出し続けます。M1 なら、オンになりきった後は、ほとんど失いません。"
+  care "切ってすぐ入れ直すと、効かない" "C1 に電気が残っていて、M1 がオンのままだからです。R2 が抜くまで、数十 ms かかります。すばやく入れ直すことがあるなら、R2 を小さくするか、専用の IC を使います。"
+  care "使う側は、電圧が上がってから動かす" "M1 が半分オンの間に負荷も電流を取ると、M1 がその分も熱くなり、OUT が上がりきらないことがあります。DC/DC の EN などを使い、OUT が上がってから動かします。"
   step 3m "SW1 はまだ開いています。C2 は空で、OUT は {V(OUT)} です。C1 の両端にも電圧がなく、VS も G も 0 V です。"
   step 5.1m "SW1 が閉じると、VS は {V(VS)} に上がります。C1 の電圧は急に変わらないので、G も一緒に {V(G)} まで上がります。M1 のゲートとソースの差がほとんどないので、M1 はオフのままで、C2 に電流は流れません。"
   step 7m "R1 が C1 を少しずつ充電し、G が下がっていきます。VS との差が {V(VS,G)} になり、しきい値の 2 V に届いた所です。M1 が流れ始めますが、まだ {I(M1)} です。"
@@ -45,6 +48,9 @@ LOAD1 OUT GND 500mA 12V
   note "C1 holds the gate of M1 at the voltage of the supply. As R1 charges C1 the gate goes down, and M1 comes on slowly. Take C1 down to 1 nF to see the peak of the current go up."
   note "While M1 is only partly on, it takes the heat. Too slow, and it is destroyed: see the graph of its safe operating area (SOA) in its datasheet."
   note "Another way is an NTC thermistor in series with the supply. It has a large resistance when cold and a small one once the current has warmed it. It takes only one part, but if you turn off and on again at once, it is still hot and does not help."
+  why "Why one resistor in series is not enough" "It keeps losing voltage at normal current. The 1 Ω that limits the rush to 12 A also takes 0.5 V at 0.5 A and gives off 0.25 W all the time. M1, once fully on, loses next to nothing."
+  care "It does not work if switched back at once" "C1 still holds its charge and M1 stays on. R2 takes tens of ms to empty it. If quick switching is likely, make R2 smaller or use an IC made for this."
+  care "Start the load after the voltage is up" "If the load draws current while M1 is only half on, M1 heats up that much more and OUT may never get there. Use the EN pin of a DC/DC converter, for example, to start it afterwards."
   step "SW1 is still open. C2 is empty and OUT is at {V(OUT)}. There is no voltage across C1 either: VS and G are both at 0 V."
   step "SW1 closes, and VS goes up to {V(VS)}. The voltage of C1 cannot change at once, so G goes up with it, to {V(G)}. With hardly any voltage between its gate and source M1 stays off, and nothing flows into C2."
   step "R1 charges C1 little by little, and G goes down. It is now {V(VS,G)} below VS, which is just the threshold of 2 V. M1 begins to conduct, but only {I(M1)} yet."

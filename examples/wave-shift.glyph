@@ -24,6 +24,9 @@ OP1  OUT GND  N   ±5V
 
 @learn
   need sine opamp virtual-short gain rc-filter oscillation
+  why "なぜ、C と R が 3 組も要るのか" "1 組でずらせるのは、4 分の 1 周期より少ないからです。2 組でも、半周期にはぎりぎり届きません。3 組あれば、6 分の 1 周期ずつで半周期になります。4 組にすると、弱まり方が減り、要る倍率も下がります。"
+  care "きれいな波は、OUT ではなく C から取る" "OUT は、頭打ちになった形です。C と R を 3 組通った後では、角が取れて正弦波に近くなります。ただし 29 分の 1 と小さく、つなぐと周波数が変わるので、間にボルテージフォロワーを入れます。"
+  care "周波数は、部品の誤差のままずれる" "3 組のどれがずれても、周波数が動きます。1 割の誤差のコンデンサーなら、1 割ほどは見込みます。セラミックなら C0G を使います。正確な高さが要るなら、マイコンや水晶で作ります。"
   step 16.02m "育っている途中で、OUT が頂点の時です。C と R の組を通るたびに、波は小さくなり、頂点の来る時刻が早い方へずれます。3 組を通ると、ずれは半周期になります。OUT が {V(OUT)} の時に、C は {V(C)} と、小さくなって上下が逆です。"
   step 16.02m "R3 の右の N は、OP1 が 0 V に保っています。そのため、R3 が 3 組目の R の役も兼ねます。R3 に流れる {I(R3)} は、そのまま R4 を流れて OUT の電圧になります。N が − の入力なので、ここでもう一度上下が逆になり、元の波と向きがそろいます。"
   step 17.75m "1 周期後の頂点です。{V(OUT)@16.02m} だった OUT が、{V(OUT)} になりました。3 組を通って 29 分の 1 に減っても、OP1 が 39 倍にするので、1 周するたびに大きくなります。"
@@ -42,6 +45,9 @@ OP1  OUT GND  N   ±5V
   note "OP1 turns what it gives upside down. Each pair of C and R shifts the wave a little. At the frequency where three pairs come to half a period, it is turned over once more, fits what it began as, and goes round and round."
   note "That frequency is 1 / (2π × √6 × R × C), here about 650 Hz. On its way through the three pairs the wave comes down to a 29th, so OP1 has to amplify more than 29 times (R4 / R3)."
   note "Here that is 39 times: the wave grows a little each time round, until the ends of the supply stop it, which also makes it about a tenth slower. With R4 under 290 kΩ it does not grow but dies away."
+  why "Why three sets of C and R" "One set shifts by less than a quarter of a cycle. Two cannot quite reach half a cycle. With three, a sixth each makes half. With four, less is lost and less gain is needed."
+  care "Take the clean wave from C, not OUT" "OUT is clipped. After three sets of C and R the corners are gone and it is close to a sine. But it is only a 29th as large, and loading it shifts the frequency, so put a voltage follower in between."
+  care "The frequency is as good as the parts" "An error in any of the three sets shifts it. With 10 % capacitors, expect about 10 %. For ceramics, use C0G. For an exact pitch, use an MCU or a crystal."
   step "The wave is still growing, and OUT is at a top. Each pair of C and R makes the wave smaller and its tops come earlier. After three pairs that is half a period. While OUT is at {V(OUT)}, C is at {V(C)}: smaller, and upside down."
   step "OP1 holds N, on the right of R3, at 0 V. That lets R3 also be the R of the third pair. The {I(R3)} in R3 flow on through R4 and set the voltage of OUT. As N is the − input, the wave is turned over once more here and fits the one it began as."
   step "The top one period later. OUT was at {V(OUT)@16.02m} and is now at {V(OUT)}. The three pairs bring it down to a 29th, but OP1 makes it 39 times as large, so it grows each time round."

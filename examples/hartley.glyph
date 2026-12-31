@@ -28,6 +28,9 @@ J1   VDD G  S  -2V 5mA
 
 @learn
   need jfet inductor capacitor resonance oscillation ac-coupling
+  why "なぜ、コンデンサーではなくコイルを分けるのか" "C1 を 1 つ替えるだけで、周波数を動かせるからです。戻す量はコイルの比で決まり、C1 を変えても変わりません。昔のラジオは、羽根を回すコンデンサーを C1 に使って、局を選んでいました。"
+  care "測るだけで、周波数が変わる" "プローブにも容量があります。1 倍の設定では 100 pF ほどあり、C1 の 1 nF に足されます。10 倍の設定にして、揺れの大きい T ではなく、S で見ます。"
+  care "L1 と L2 を、別々に置かない" "1 本のコイルの途中から引き出したものでは、磁気がつながり、合わせた値が単純な足し算より大きくなります。別の 2 つを使うと、計算に近くなりますが、置き方で変わります。どちらにするかで、周波数がずれます。"
   step 1u "動き始める前です。G は R1 で、S は L2 で、どちらも GND とつながって {V(G)} です。ゲートとソースに差がないので、J1 はいちばんよく流れ、{I(J1)} が VDD から J1、L2 を通って GND へ流れています。"
   step 5.01u "わずかな揺れが、L1、L2 と C1 の間を行き来し始めました。T が {V(T)} に上がると、G も C2 を通して {V(G)} に上がりますが、S は途中の引き出し口なので {V(S)} しか上がりません。この差で J1 の電流が増え、それが S に足されて T をさらに押し上げるので、揺れが育ちます。"
   step 57.9u "落ち着いた後の頂上です。T は {V(T)} で、エネルギーは C1 にたまっています。J1 は VDD から S へ {I(J1)} を足しています。G は S より {V(G,S)} 高いので、ゲートの中のダイオードに電流が流れ、C2 が充電されます。"
@@ -53,6 +56,9 @@ J1   VDD G  S  -2V 5mA
   note "As the wave grows a little current flows into the gate and charges C2, and the average of G goes below 0 V. J1 is then on only at the tops of the wave, which settles how large it gets. R1 slowly lets go of what is in C2."
   note "With L2 smaller, less of the swing gets to S and the wave takes longer to grow. The Colpitts oscillator divides the capacitor in two instead of the coil."
   note "The wave only grows while J1 can add more than R2 uses. With R2 down to 1 kΩ it does not swing at all."
+  why "Why split the coil and not the capacitor" "Then changing C1 alone tunes the frequency. What is sent back depends on the ratio of the coils and stays the same. Old radios had a capacitor with turning plates as C1 to pick a station."
+  care "Just measuring shifts the frequency" "A probe has capacitance: about 100 pF when set to 1x, which adds to the 1 nF of C1. Set it to 10x, and look at S, not at T where the swing is large."
+  care "Mind whether L1 and L2 are one coil" "In a single coil with a tap, the magnetism is shared and the total is more than the plain sum. Two separate coils come closer to the sum, but it depends on how they are placed. The frequency differs between the two."
   step "Before it starts. R1 joins G to GND and L2 joins S to GND, so both are at {V(G)}. With no difference between gate and source J1 conducts its most: {I(J1)} flow from VDD through J1 and L2 to GND."
   step "A tiny swing has begun to go to and fro between L1 and L2 and C1. When T goes up to {V(T)}, G goes up through C2 to {V(G)}, but S, a tap part of the way, only to {V(S)}. With this difference J1 carries more, which is added at S and pushes T up further, so the swing grows."
   step "The top of a wave once it has settled. T is at {V(T)}, and the energy is in C1. J1 adds {I(J1)} from VDD at S. G is {V(G,S)} above S, so the diode inside the gate conducts and charges C2."

@@ -34,6 +34,9 @@ pin U1.DRAIN1   D1    open-drain
 
 @learn
   need shift-register spi open-drain binary inductor freewheel relay
+  why "なぜ、RCK を待ってから出力が変わるのか" "中に、記憶が 2 組あるからです。1 組目には、1 ビットずつずれながら入ってきます。そのまま出力につなぐと、送るたびにリレーがガチャガチャ動きます。2 組目に一度に写すので、途中の形は外に出ません。"
+  care "8 本とも流すと、IC が熱くなる" "1 本ごとに約 5 Ω が残るので、150 mA で約 0.11 W です。8 本で 0.9 W にもなり、触れないほど熱くなります。同時にオンにする数を減らすか、大きな電流には MOSFET を足します。"
+  care "12 V の側の GND を、太くする" "部品の電流は、すべてこの IC の GND を通って電源へ帰ります。細い線だと GND が浮き上がり、MCU の信号まで乱れます。12 V の電源の GND と太い線でつなぎ、MCU の GND とは 1 か所でつなぎます。"
   step 0.5m "はじめ、U1 の出力は 2 つとも離れています。D0 は、L1 を通して V12 につながっているだけなので {V(D0)} です。D1 も同じです。両端の電圧が同じなので、L1 にも LOAD1 にも電流は流れません。"
   step 1.012m "RCK を Low にしてから、SCK のクロック 8 回で、MOSI の 8 ビットを 1 つずつ U1 に送り終えた所です。0x03 は 2 進数で 00000011 です。U1 の中に並びましたが、出力はまだ変わらず、D0 は {V(D0)} のままです。"
   step 1.03m "RCK が High になると、並んだ 8 ビットがいっせいに出力へ移ります。1 が入った DRAIN0 と DRAIN1 が GND へ引きます。D1 は {V(D1)} に下がり、V12 から LOAD1 を通って {I(LOAD1)} が U1 に流れ込みます。"
@@ -59,6 +62,9 @@ pin U1.DRAIN1   D1    open-drain
   note "A pin that was sent a 1 pulls to GND, and current flows through what is on it. With a 0 it lets go. All eight change together as RCK goes High. Join SEROUT to the SER of the next one, and the same three lines do for 16, 24 and more."
   note "The coil of a relay makes a high voltage at the moment it is cut off. This IC holds that at some 50 V inside, so a small relay needs no diode. While it does, that turns into heat inside."
   note "An input is only sure to be High over 85 % of the supply, 4.25 V at 5 V. From an MCU at 3.3 V, put a 74HCT gate or the like in between. What is in it is not known as it is powered up: keep the outputs off with G High, or clear it with SRCLR first."
+  why "Why the outputs wait for RCK" "There are two sets of memory inside. Bits shift into the first one step at a time. If that drove the outputs, the relays would rattle with every transfer. All is copied to the second at once, so nothing in between shows."
+  care "With all 8 on, the IC gets hot" "Each output keeps about 5 Ω, so 150 mA makes about 0.11 W, and all 8 make 0.9 W, too hot to touch. Turn on fewer at a time, or add MOSFETs for the large currents."
+  care "Make the GND on the 12 V side thick" "The current of all the parts returns to the supply through GND of this IC. On a thin line GND lifts and even upsets the signals of the MCU. Use a thick line to GND of the 12 V supply, and join GND of the MCU at one point."
   step "At first both outputs of U1 have let go. D0 is joined to V12 through L1 and to nothing else, so it is at {V(D0)}, and D1 likewise. With the same voltage on both ends, no current flows in L1 or LOAD1."
   step "RCK was put Low, and eight clocks of SCK have just sent the eight bits of MOSI into U1 one by one. 0x03 is 00000011 in binary. The bits now stand in a row inside U1, but the outputs have not changed: D0 is still at {V(D0)}."
   step "RCK goes High, and all eight bits move to the outputs together. DRAIN0 and DRAIN1, which got a 1, pull to GND. D1 comes down to {V(D1)}, and {I(LOAD1)} flow from V12 through LOAD1 into U1."

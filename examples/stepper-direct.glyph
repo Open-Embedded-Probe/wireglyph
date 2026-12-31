@@ -48,6 +48,9 @@ pin DR1.VM      VM    power
 
 @learn
   need stepper inductor h-bridge shunt ohm pwm
+  why "なぜ、止まっている間も電流を流すのか" "その位置に、とどまる力を出すためです。電流を切ると、軸は手で回せるほど軽くなります。重い物を持ち上げている時は、落ちてしまいます。力が要らない時は、nSLEEP を Low にすると熱も電気も減ります。"
+  care "急に速く回さない" "電気の向きだけが先に進み、軸が追いつけずに、その場で震えます。初めはゆっくり、少しずつ速くします。追いつけなかったことは MCU には分からないので、端のスイッチで位置を取り直します。"
+  care "4 本の線の組を、テスターで調べる" "抵抗が数 Ω になる 2 本が、同じ巻線です。違う組どうしをつなぐと、震えるだけで回りません。線の色の決まりは、品によって違います。回る向きが逆なら、片方の巻線の 2 本を入れ替えます。"
   step 0.1m "AIN1 と BIN1 が High です。DR1 の中で、A1 が VM に、A2 が R1 を通して GND につながり、L1 に 6 V 近くがかかります。電流は A1 から A2 へ流れて、増えていきます。今は {I(L1)} で、R1 の電圧 SA は {V(SA)} です。L2 も同じです。"
   step 0.3m "SA が 0.2 V になった時に、DR1 は VM を切り離し、L1 の両端を GND につなぎました。電流は DR1 の中の輪を回り、{I(L1)} のまま、ほとんど減りません。R1 を通らないので、SA は {V(SA)} です。"
   step 0.5m "20 µs ごとの区切りで、また VM につなぎます。SA は {V(SA)} で、上限のあたりです。すぐにまた切ります。この繰り返しで、電流は約 0.5 A に保たれ、軸は今の位置で止まっています。"
@@ -77,6 +80,9 @@ pin DR1.VM      VM    power
   note "A winding has only 1.7 Ω, so 6 V left across it would drive some 2.5 A. Once the resistor at AISEN or BISEN has 0.2 V, the DRV8833 joins both ends of the winding to GND and lets the current go around, and turns it on again at the next beat of 20 µs. The most is 0.2 V ÷ R1: with 0.4 Ω, 0.5 A."
   note "Where no current has to be held back, AISEN and BISEN go straight to GND. With an ordinary motor this is good for the current as it starts."
   note "With nSLEEP Low the IC sleeps and lets go of its outputs. It needs a capacitor of 10 µF close to VM, which is left out here."
+  why "Why current flows even at rest" "To hold the position. With the current off, the shaft turns easily by hand, and something it was lifting would fall. When no force is needed, nSLEEP at Low saves both heat and power."
+  care "Do not start fast" "The current runs ahead, the shaft cannot follow, and it just buzzes in place. Begin slowly and speed up bit by bit. The MCU does not notice lost steps, so find the position again with a switch at the end."
+  care "Find the pairs with a meter" "Two wires with a few Ω between them are one winding. Mixed up, the motor only shakes. The colours differ between makes. If it turns the wrong way, swap the two wires of one winding."
   step "AIN1 and BIN1 are High. Inside DR1, A1 is joined to VM and A2 through R1 to GND, so almost 6 V stand across L1. The current flows from A1 to A2 and grows. It is {I(L1)} now, and SA, the voltage of R1, is {V(SA)}. L2 does the same."
   step "When SA came to 0.2 V, DR1 cut off VM and joined both ends of L1 to GND. The current goes round inside DR1 and hardly shrinks: it is still {I(L1)}. It does not go through R1, so SA is at {V(SA)}."
   step "Every 20 µs VM is joined again. SA is at {V(SA)}, about the limit, so it is soon cut off once more. That keeps the current at about 0.5 A, and the shaft stands still where it is."

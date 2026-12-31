@@ -23,6 +23,9 @@ OP2  TRI GND  N    ±5V
 
 @learn
   need opamp virtual-short charge divider comparator hysteresis
+  why "なぜ、周波数の式に電源の電圧がないのか" "打ち消し合うからです。電源が高いと、SQ も高くなり、TRI は速く動きます。ところが、折り返す高さも同じ割合で上がるので、1 往復の時間は変わりません。"
+  care "実物の SQ は、±5 V まで届かない" "ふつうのオペアンプは、上と下で 1〜2 V ずつ手前で止まり、その差も同じではありません。すると、上りと下りの速さが違ってきます。レールツーレールの品を使うか、SQ をツェナーダイオードでそろえます。"
+  care "速くすると、角が丸くなる" "SQ が端から端まで動くにも、時間がかかります。0.5 V/µs の古い品では、10 V に 20 µs もかかり、5 kHz でも崩れます。OP1 には、速いものかコンパレーターを使います。"
   step 345u "SQ が {V(SQ)} になった直後です。OP2 は、N が 0 V からずれないように TRI を動かします。N は 0 V なので、R3 にはいつも SQ の電圧がかかり、{I(R3)} が SQ から N へ流れます。OP2 の入力には流れ込めないので、この電流はすべて C1 を充電します。"
   step 390u "電流がいつも同じなので、C1 の電圧は同じ速さで変わり、TRI はまっすぐ下がって {V(TRI)} です。P は、SQ と TRI の間を R2 と R1 で分けた電圧です。まだ {V(P)} と 0 V より高いので、OP1 は SQ を上の端に保っています。"
   step 430u "TRI が {V(TRI)} まで下がり、P は {V(P)} と、ほぼ 0 V になりました。TRI がもう少し下がると、P が 0 V より低くなります。"
@@ -43,6 +46,9 @@ OP2  TRI GND  N    ±5V
   note "OP1 sends SQ to its upper or its lower end by whether P is over 0 V. As R2 leads SQ back to P, SQ does not go over until TRI has reached ±5 V × R1 / R2, about ±2.3 V. Then TRI turns around, and so on forever."
   note "The frequency is R2 / (4 × R1 × R3 × C1), here about 5 kHz. R3 and C1 change how fast it goes and leave its height. R1 changes both."
   note "A triangle is used to make PWM, and wherever a voltage that moves in a straight line is needed to try out a part."
+  why "Why the supply is not in the formula" "It cancels. With a higher supply, SQ is higher and TRI moves faster. But the height at which it turns grows by the same share, so one round takes as long as before."
+  care "A real SQ does not reach ±5 V" "An ordinary op-amp stops 1 to 2 V short, and not equally at top and bottom. Then the way up and the way down take different times. Use a rail-to-rail type, or even out SQ with Zener diodes."
+  care "At higher speed, the corners get round" "SQ needs time to go from end to end. An old type at 0.5 V/µs takes 20 µs for 10 V, and even 5 kHz suffers. For OP1, use a fast one or a comparator."
   step "SQ has just gone to {V(SQ)}. OP2 moves TRI so that N stays at 0 V. So the voltage of SQ always stands across R3, and {I(R3)} flow from SQ to N. They cannot go into the input of OP2, so all of this current charges C1."
   step "As the current is always the same, the voltage of C1 changes at one speed: TRI goes straight down and is at {V(TRI)}. P is the voltage between SQ and TRI as divided by R2 and R1. At {V(P)} it is still above 0 V, so OP1 holds SQ at its upper end."
   step "TRI has come down to {V(TRI)}, and P, at {V(P)}, is nearly 0 V. A little lower still, and P will be under 0 V."

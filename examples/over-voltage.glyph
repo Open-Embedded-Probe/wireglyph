@@ -20,6 +20,9 @@ LOAD1  OUT GND  100mA 5V  max 6V
 
 @learn
   need voltage zener bjt pmos divider max-rating
+  why "なぜ、5 V ちょうどではなく 6 V で切るのか" "ふつうの 5 V でも、少し高いことがあるからです。USB では、5.5 V まで出ることがあります。ぎりぎりに決めると、正しいアダプターでも切れてしまいます。守る相手が耐えられる電圧との、間に決めます。"
+  care "逆につないだ時は、守れない" "電源の ＋ と − を逆にすると、M1 の中のダイオードを通って、負荷に逆の電圧がかかります。両方に備えるなら、もう 1 つの MOSFET を、逆の向きに直列に入れます。"
+  care "切れる電圧を、実物で測る" "ツェナーダイオードの電圧には 5 % ほどの幅があり、それより下でも少し流れます。負荷を外して電源を少しずつ上げ、何 V で切れるかを確かめます。正確に決めたい時は、専用の IC を使います。"
   step "ふつうの 5 V です。ツェナーダイオード D1 は 5.6 V までほとんど電流を通さないので、R2 の両端は {V(IN,B)} しかなく、Q1 はオフです。R1 がゲート G を 0 V 近くに引き、M1 はオンです。OUT は {V(OUT)} です。"
   step V1=5.7V "V1 が 5.7 V になると、D1 が少しずつ通し始めます。電流は IN から R2、R3、D1 を通って GND へ流れ、R2 の両端は {V(IN,B)} です。Q1 はまだわずかしか通さず、G は {V(G)} なので、M1 はオンのままです。OUT は {V(OUT)} です。"
   step V1=6V "R2 の両端が {V(IN,B)} になり、Q1 がオンになりました。Q1 は IN から R1 へ電流を流し、G を {V(G)} まで引き上げます。M1 はゲートとソースの差がなくなってオフになり、LOAD1 には電圧がかかりません。"
@@ -40,6 +43,9 @@ LOAD1  OUT GND  100mA 5V  max 6V
   note "Usually R1 pulls the gate of M1 to GND and keeps it on. Once the voltage goes over the 5.6 V of the Zener diode D1, a current flows in R3 and D1. With about 0.6 V over R2, Q1 turns on, pulls the gate of M1 up to the supply and turns it off."
   note "Holding the voltage down with a TVS or a Zener diode is good for a short spike, but with a high voltage that stays it is destroyed by heat. This circuit only cuts off, and stays cool however long that lasts."
   note "Choose M1 and Q1 for the highest voltage that may be plugged in, and check what M1 can stand between gate and source. It takes a little time to cut off, so for fast things such as static electricity put a TVS there too."
+  why "Why it cuts at 6 V and not right at 5 V" "A normal 5 V may be a little high. On USB it can reach 5.5 V. Set too close, it would cut off proper adapters too. Put the limit between that and what the protected parts can bear."
+  care "It does not protect against reversal" "With + and − swapped, the diode inside M1 puts a reverse voltage on the load. To guard against both, add a second MOSFET in series, facing the other way."
+  care "Measure where it cuts" "A Zener diode varies by about 5 % and leaks a little below its voltage. Remove the load, raise the supply slowly and note where it cuts. For an exact limit, use an IC made for it."
   step "The usual 5 V. The Zener diode D1 lets hardly any current through up to 5.6 V, so there are only {V(IN,B)} across R2, and Q1 is off. R1 pulls the gate G close to 0 V, and M1 is on. OUT is at {V(OUT)}."
   step "At 5.7 V D1 begins to let some through. The current flows from IN through R2, R3 and D1 to GND, and {V(IN,B)} stand across R2. Q1 passes very little yet, and with G at {V(G)} M1 stays on. OUT is at {V(OUT)}."
   step "With {V(IN,B)} across R2, Q1 is on. It sends a current from IN into R1 and pulls G up to {V(G)}. With no difference left between its gate and source, M1 is off, and LOAD1 gets no voltage."

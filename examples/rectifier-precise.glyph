@@ -20,6 +20,9 @@ R2   DIO GND  10k
 
 @learn
   need sine diode ohm opamp feedback virtual-short bandwidth
+  why "なぜ、R1 が要るのか" "D1 が切れた時に、OUT を 0 V に戻すためです。OP1 は、D1 を通して OUT を押し上げられますが、引き下げることはできません。R1 がないと、OUT は前の山の高さに残ったままになります。それを使うのが、ピークホールドの回路です。"
+  care "次の回路は、軽いものをつなぐ" "マイナスの間、OUT を 0 V に保っているのは、10 kΩ の R1 だけです。次の回路から電流が来ると、0 V からずれます。間に、ボルテージフォロワーを入れます。"
+  care "IN− と IN+ の差が、大きくなる" "マイナスの間、OUT は 0 V のままなので、OP1 の 2 つの入力に IN の大きさがそのままかかります。中にダイオードがあって、0.7 V までしか許さない種類もあります。大きな信号では、データシートで差の限界を見ます。"
   step 250u "まず、ダイオードだけの D2 の側です。IN は頂点でも {V(IN)} で、D2 がよく流れる 0.6 V に届きません。R2 にはわずか {I(R2)} しか流れず、DIO は {V(DIO)} です。"
   step 250u "OP1 の側では、+ の入力が IN、− の入力が OUT です。OUT が IN より低い間、OP1 は X を上げ続けます。X が {V(X)} まで上がると D1 が電流を流し、OUT が IN と同じ {V(OUT)} になって釣り合います。"
   step 250u "電流は、OP1 から X、D1、R1 を通って GND へ {I(D1)} 流れます。D1 の両端には {V(X,OUT)} が残っていますが、その分は X が高くなって補うので、OUT には現れません。"
@@ -42,6 +45,9 @@ R2   DIO GND  10k
   note "OP1 moves X until OUT has the voltage of IN. X goes higher by what D1 takes, so the positive half of IN comes out at OUT just as it is."
   note "While IN is negative D1 blocks, and X sits at −5 V. When IN becomes positive again, OUT is late until X has come back from there. At a higher frequency of V1 that shows."
   note "Only the positive half comes out, so this is half-wave. With a second op-amp the negative half can be folded up as well (full-wave, or an absolute value)."
+  why "Why R1 is needed" "To bring OUT back to 0 V once D1 is off. Through D1, OP1 can push OUT up but not pull it down. Without R1, OUT would stay at the height of the last peak. That is just what a peak hold circuit uses."
+  care "Connect only something light" "During the negative half, just the 10 kΩ of R1 keeps OUT at 0 V. Any current from the next circuit moves it away. Put a voltage follower in between."
+  care "The two inputs get far apart" "During the negative half OUT stays at 0 V, so the two inputs of OP1 differ by all of IN. Some types have diodes between them and allow only 0.7 V. For large signals, look up the limit in the datasheet."
   step "First the side of D2, a diode alone. Even at its peak IN is only at {V(IN)}, short of the 0.6 V at which D2 carries well. No more than {I(R2)} flow through R2, and DIO is at {V(DIO)}."
   step "On the side of OP1, the + input is IN and the − input is OUT. As long as OUT is below IN, OP1 raises X. With X at {V(X)}, D1 conducts and OUT comes to {V(OUT)}, the same as IN. There it rests."
   step "{I(D1)} flow from OP1 through X, D1 and R1 to GND. D1 still has {V(X,OUT)} across it, but X is higher by just that much, so nothing of it shows at OUT."

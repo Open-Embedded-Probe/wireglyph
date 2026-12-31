@@ -40,6 +40,9 @@ pin DR1.VSS   V5   power
 
 @learn
   need motor h-bridge bjt saturation freewheel schottky power
+  why "なぜ、今でも使われているのか" "高い電圧と、2 A までの電流に、これ 1 つで足りるからです。安いモジュールが多く、使い方の説明もたくさんあります。12 V や 24 V のモーターなら、2.5 V を失っても動きます。3 V から 6 V では、割合が大きすぎます。"
+  care "モジュールの 5 V の端子は、入力とは限らない" "多くは、モーターの電源から 5 V を作る IC を載せています。ジャンパーが付いている時は、5 V が出ている端子です。12 V を超える電源では、ジャンパーを外し、5 V を外から入れます。"
+  care "MCU の GND と、必ずつなぐ" "電源を別にすると、GND をつなぐのを忘れがちです。つながっていないと、IN1 や IN2 の High と Low が決まらず、動いたり動かなかったりします。"
   step 25m "IN1 だけが High です。DR1 の中のトランジスターが、OUT1 を VM へ、OUT2 を GND へつなぎます。{I(MOT1)} が VM から OUT1、モーター、OUT2 を通って GND へ流れます。A1 は {V(A1)}、A2 は {V(A2)} で、VM からも GND からも 1 V ほどずれています。"
   step 140m "速さが落ち着いて、電流は {I(MOT1)} に減りました。それでも A1 は {V(A1)}、A2 は {V(A2)} です。オンのトランジスターに残る電圧は、MOSFET と違って、電流が減ってもあまり減りません。"
   step 150.02m "IN1 も Low になった直後です。ENA が High のままなので、今度は両方の出力が GND の側につながろうとします。巻線の電流 {I(MOT1)} は急に止まれず、GND から D3 を通ってモーター、OUT2 へと流れ続けます。A1 は {V(A1)} です。"
@@ -65,6 +68,9 @@ pin DR1.VSS   V5   power
   note "Unlike newer ones it has bipolar transistors inside, not MOSFETs. The one to the supply and the one to ground each take 0.7 V or more. At 1 A that is some 2.5 V together. With a supply of 6 V the motor gets only about 4.6 V."
   note "The voltage it takes turns into heat: with 1 A all the time some 2.5 W, hence the large heat sink. For batteries, or a low voltage, one with MOSFETs such as a TB6612FNG or a DRV8835 does better."
   note "There are no diodes inside for the current of the motor as it is turned off. D1 to D4 have to be there. Modules come with them."
+  why "Why it is still in use" "It handles high voltages and up to 2 A by itself. Modules are cheap and well explained everywhere. With motors for 12 V or 24 V, losing 2.5 V is bearable. At 3 V to 6 V it is too large a part."
+  care "The 5 V terminal of a module may be an output" "Many carry an IC that makes 5 V from the motor supply. With its jumper in place, 5 V comes out there. Above 12 V, remove the jumper and feed in 5 V from outside."
+  care "Always join its GND to that of the MCU" "With separate supplies this is easily forgotten. Without it, High and Low on IN1 and IN2 mean nothing, and the motor runs only now and then."
   step "Only IN1 is High. The transistors in DR1 join OUT1 to VM and OUT2 to GND. {I(MOT1)} flow from VM through OUT1, the motor and OUT2 to GND. A1 is at {V(A1)} and A2 at {V(A2)}, each about 1 V away from VM or GND."
   step "The speed has settled, and the current is down to {I(MOT1)}. Even so A1 is at {V(A1)} and A2 at {V(A2)}. Unlike with a MOSFET, what is left across a transistor that is on hardly shrinks with the current."
   step "IN1 has just gone Low too. ENA is still High, so both outputs now try to pull to GND. The {I(MOT1)} of the winding cannot stop at once and go on from GND through D3, the motor and OUT2. A1 is at {V(A1)}."

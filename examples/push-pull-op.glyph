@@ -24,6 +24,9 @@ R1    OUT  GND  47
 
 @learn
   need bjt opamp virtual-short feedback bandwidth
+  why "なぜ、それでもダイオードを足すことがあるのか" "オペアンプが先回りするにも、時間がかかるからです。B が 1 V あまりを動く間だけ、OUT は止まります。音の高い所では、その時間が目立ちます。先に AB 級にしておくと動く幅が減り、ひずみはさらに小さくなります。"
+  care "長い線をつなぐと、発振することがある" "トランジスターの分だけ、戻ってくるのが遅れます。線の容量が加わると、もっと遅れて震え始めます。OUT と線の間に 10 Ω ほどを入れます。オシロスコープで、波に細かいひげが乗っていないかを見ます。"
+  care "ショートすると、トランジスターが壊れる" "OUT が GND に触れると、オペアンプは電圧を上げようとして、B を目いっぱい動かします。流れる電流を止めるものはありません。小さな抵抗とトランジスターで電流の上限を作るか、電流の上限を設定できる電源で試します。"
   step 30u "IN が {V(IN)} に上がりました。OUT がこれより低い間、OP1 は B を上げ続けます。B が {V(B)} になると Q1 がオンになって OUT を押し上げ、OUT は {V(OUT)} に着きます。トランジスターだけなら、まだ平らな所です。"
   step 250u "IN の頂点です。OUT は IN と同じ {V(OUT)} で、B はそれより {V(B,OUT)} 高い {V(B)} です。ベースとエミッターの間で使う電圧を、OP1 が足しています。"
   step 250u "R1 の {I(R1)} は、VCC から Q1 を通って来ます。OP1 の出力が出すのは、その約 100 分の 1 の {I(OP1)} だけです。OP1 は電圧を正しく決める役、Q1 と Q2 は電流を出す役です。"
@@ -44,6 +47,9 @@ R1    OUT  GND  47
   note "The op-amp moves B so that OUT, which its IN- is on, is at the voltage of IN. The 0.7 V or so that a transistor takes between its base and its emitter is added at B beforehand."
   note "Where the signal passes 0 V, B goes over by more than 1 V at once, to hand the work from Q1 to Q2. So hardly anything of the flat part is left in OUT."
   note "With a faster signal the op-amp is too late for that, and the distortion comes back. With too large a V1, B comes up against 5 V, and OUT is flat at its top."
+  why "Why diodes are sometimes added all the same" "Jumping ahead takes the op-amp time. While B moves by over 1 V, OUT stands still, and at high tones that shows. Made class AB first, B has less far to go and the distortion gets smaller still."
+  care "A long cable may make it oscillate" "The transistors delay what comes back. The capacitance of a cable delays it more, and it starts to shake. Put about 10 Ω between OUT and the cable, and look with an oscilloscope for fine fuzz on the wave."
+  care "A short kills the transistors" "If OUT touches GND, the op-amp pushes B as far as it goes to bring the voltage up, and nothing limits the current. Add a limit with a small resistor and a transistor, or try it on a supply with an adjustable current limit."
   step "IN has gone up to {V(IN)}. As long as OUT is lower than that, OP1 keeps raising B. With B at {V(B)}, Q1 is on and pushes OUT up, which gets to {V(OUT)}. With the transistors alone it would still be flat here."
   step "The peak of IN. OUT is at {V(OUT)}, the same as IN, and B is {V(B,OUT)} higher, at {V(B)}. OP1 adds the voltage that is taken from base to emitter."
   step "The {I(R1)} in R1 come from VCC through Q1. The output of OP1 gives only about a hundredth of that, {I(OP1)}. OP1 is there to get the voltage right, Q1 and Q2 to give the current."

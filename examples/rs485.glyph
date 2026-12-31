@@ -45,6 +45,9 @@ pin FAR.RX  RO   input
 
 @learn
   need voltage uart differential noise termination series-parallel capacitor
+  why "なぜ、終端は 120 Ω なのか" "より合わせた線を伝わる波にとって、線そのものが約 120 Ω に見えるからです。同じ値の抵抗で終わらせると、波は線がまだ続いていると思って、そのまま吸い込まれます。違う値だと、一部がはね返ります。"
+  care "遠くても、GND のことを考える" "受ける側が読めるのは、自分の GND から見て −7 V〜12 V の間だけです。離れた建物では、GND どうしが何 V も違うことがあります。GND の線も 1 本足します。それでも差が大きい所では、絶縁した品を使います。"
+  care "DE を下げるのは、最後のビットの後" "送信のバッファーが空になっても、最後の 1 文字はまだ線の上にいます。早く下げると、終わりが欠けます。「送り終えた」という印（TC など）を待ちます。通じない時は、A と B を入れ替えてみます。会社によって、名前が逆です。"
   step 10u "DE が High なので、U1 は 2 本の線を動かしています。DI は High なので A を高くし、A と B の差は {V(A,B)} です。U2 はこの差がプラスなのを見て、RO を {V(RO)} の High にします。"
   step 30u "DI が Low（スタートビット）になると、U1 は 2 本の高さを入れ替えます。A は {V(A)}、B は {V(B)} で、差は {V(A,B)} です。U2 は差がマイナスなので、RO を {V(RO)} の Low にします。"
   step 31.6u "同じスタートビットの途中です。雑音の電圧 NOISE が変わる向きが逆になり、C1 と C2 を通る電流も逆になったので、A は {V(A)}、B は {V(B)} まで動きました。それでも差は {V(A,B)} で、読みは Low のままです。"
@@ -74,6 +77,9 @@ pin FAR.RX  RO   input
   note "The UART of the MCU is wired straight to it. It sends only while DE is High, so set that Low when you are done, to leave the lines to the other side. Both sides can take turns on the same pair."
   note "The 120 Ω at the ends keep the signal from bouncing back there. A long line has one at each end. Reflections are not worked out here."
   note "Taking turns on one pair is called half duplex. With a pair for each direction, four wires, both can send at the same time (full duplex). While nobody sends, A and B are nearly alike and the reading could be anything. Either pull A to the supply and B to GND with a few hundred ohms, or use an IC that reads no difference as High."
+  why "Why the ends get 120 Ω" "To a wave travelling along it, a twisted pair looks like about 120 Ω. Ended with a resistor of that value, the wave behaves as if the line went on and is taken in whole. With another value, part of it bounces back."
+  care "Think of GND, even far away" "A receiver copes only with −7 V to 12 V as seen from its own GND. Between buildings, the two GNDs can differ by many volts. Run a GND wire along. Where the difference is still large, use an isolated type."
+  care "Lower DE only after the last bit" "When the send buffer is empty, the last character is still going out. Lowered too soon, its end is lost. Wait for the flag that says sending is complete, such as TC. If nothing gets through, try swapping A and B: makers name them the opposite way."
   step "DE is High, so U1 drives the two lines. DI is High, so it makes A the higher one, by {V(A,B)}. U2 sees that the difference is positive and takes RO High, to {V(RO)}."
   step "DI goes Low for the start bit, and U1 swaps the two. A is at {V(A)} and B at {V(B)}, a difference of {V(A,B)}. As it is negative, U2 takes RO Low, to {V(RO)}."
   step "Still the same start bit. NOISE now changes the other way, and so the currents through C1 and C2 have turned round. They have moved A to {V(A)} and B to {V(B)}. The difference is {V(A,B)} all the same, and it is still read as Low."

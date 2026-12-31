@@ -55,6 +55,9 @@ frame "7 セグメント LED" LED1 LED2 LED3 LED4 LED5 LED6 LED7
 
 @learn
   need pull-up rc-time bounce hysteresis binary flip-flop led
+  why "なぜ、抵抗を 7 本に分けるのか" "数字によって、光る本数が違うからです。GND の側に 1 本だけ入れると、2 本しか光らない 1 は明るく、7 本光る 8 は暗くなります。1 本ずつ付ければ、どの数字でも明るさがそろいます。"
+  care "使わない入力を、必ずつなぐ" "CD4511 は、LT と BL を電源に、LE を GND につながないと、正しく映りません。CD4518 の RESET は GND です。CMOS の入力は、宙に浮くと勝手に動きます。図では省いています。"
+  care "カソードコモンの LED を選ぶ" "CD4511 は、電流を流し込んで光らせます。アノードコモンの品は、共通の端子が＋なので、光りません。そちらには 74LS247 などの、引き込む IC を使います。"
   step 0.2 "ボタンを押していない時は、R8 が CLK を {V(CLK)} に引き上げ、C1 もその電圧までたまっています。NOT1 は逆を出すので、UP は {V(UP)} です。U1 の数は 0 で、表示も 0 です。"
   step 301m "SW1 を押すと、C1 の電気が SW1 を通って GND へ一気に抜け、CLK は 0 V 近くまで下がります。NOT1 の出力 UP は High になります。U1 は、UP が上がった瞬間に 1 つ進み、A が {V(A)} になりました。"
   step 301m "この時、接点はまだ弾んでいて、一瞬離れます。でも C1 は、R8 からの {I(R8)} では少しずつしかたまりません。CLK は {V(CLK)} までしか上がらず、UP は High のままです。だから、数は 1 つしか進みません。"
@@ -80,6 +83,9 @@ frame "7 セグメント LED" LED1 LED2 LED3 LED4 LED5 LED6 LED7
   note "After 9 the CD4518 goes back to 0. With a CD4520, which counts to 15, the CD4511 would leave every LED dark from 10 to 15."
   note "The contacts of a button bounce as it is pressed and let go. Wired straight to the counter, one press would count several times. R8 and C1 smooth the bounces, and NOT1, with a Schmitt trigger, makes a clear High and Low of them."
   note "For one more digit, wire Q4A to ENABLEB of the other half of the CD4518, and CLOCKB to GND. Q4A goes down as 9 turns to 0, and that moves the next digit on by one."
+  why "Why there are 7 resistors" "Each digit lights a different number of segments. With a single one on the GND side, a 1 with 2 segments would be bright and an 8 with 7 dim. With one each, every digit looks the same."
+  care "Always connect the unused inputs" "The CD4511 shows nothing sensible unless LT and BL go to the supply and LE to GND. RESET of the CD4518 goes to GND. CMOS inputs left open act on their own. The picture leaves these out."
+  care "Buy a common cathode display" "The CD4511 lights segments by feeding current in. A common anode display has its + in common and stays dark. For that, use an IC that pulls current, such as a 74LS247."
   step "While the button is not pressed, R8 pulls CLK up to {V(CLK)}, and C1 is charged to the same voltage. NOT1 gives the opposite, so UP is at {V(UP)}. The count of U1 is 0, and a 0 is shown."
   step "SW1 is pressed. The charge of C1 runs out through SW1 to GND at once, and CLK drops to nearly 0 V. UP, the output of NOT1, goes High. The moment UP rises, U1 moves on by one, and A is now at {V(A)}."
   step "The contacts are still bouncing, and part for an instant. But with only {I(R8)} from R8, C1 fills slowly. CLK gets no higher than {V(CLK)} and UP stays High. So the count moves on only once."

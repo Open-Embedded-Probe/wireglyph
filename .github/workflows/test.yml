@@ -27,7 +27,13 @@ jobs:
           node-version: ${{ matrix.node }}
           cache: npm
       - run: npm ci
-      - run: npm test
+      - run: npm test 2>&1 | tee "$RUNNER_TEMP/test.log"
+        shell: bash # which stops where the first of the two fails
       # the pictures and pages in examples/ are those that the program makes now
-      - run: npm run examples
-      - run: git add -A && git diff --cached --stat --exit-code
+      - run: npm run examples 2>&1 | tee "$RUNNER_TEMP/examples.log"
+        shell: bash
+      - run: git add -A && git diff --cached --stat --patch --exit-code | head -n 50 | cut -c 1-300 | tee "$RUNNER_TEMP/changed.log"
+        shell: bash
+      # the logs are only for those signed in; what is told here is not
+      - if: failure()
+        run: node .github/tell.mjs "$(ls -t "$RUNNER_TEMP"/*.log | head -n 1)"

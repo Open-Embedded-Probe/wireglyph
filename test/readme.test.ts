@@ -40,7 +40,7 @@ for (const file of ["README.md", "README.ja.md"]) {
 
   test(`${file}: every line about what helps to understand a circuit is understood`, () => {
     const told = lines("`@learn`\n", "\n## ");
-    assert.equal(told.length, 7);
+    assert.equal(told.length, 8);
     for (const l of told) assert.deepEqual(page(`${LEARNT}@learn\n${/^need "/.test(l) || /"$/.test(l) || l.startsWith("need") ? l : `${l} "x"`}`).diagnostics, [], l);
   });
 

@@ -79,10 +79,10 @@ test("what is told is translated in its order, and stands apart from how the cir
 });
 
 test("why it is so and what to take care of stand in boxes of their own, translated in their order", () => {
-  const text = `title 題\n${RC}@learn\ncare "注意" "甲"\nwhy "理由" "乙"\ncare "二つ目" "丙"\n@style\nlang ja\n@text en\ntitle T\nwhy "Reason" "B"\ncare "First" "A"\ncare "Second" "C"\n`, en = parse(text, "en");
+  const text = `title 題\n${RC}@learn\ncare "注意" "甲"\nwhy "理由" "乙"\ncare "二つ目" "丙"\nmore "ほか" "丁"\n@style\nlang ja\n@text en\ntitle T\nwhy "Reason" "B"\ncare "First" "A"\ncare "Second" "C"\nmore "Else" "D"\n`, en = parse(text, "en");
   assert.deepEqual([parse(text).diagnostics, en.diagnostics], [[], []]);
-  assert.deepEqual(en.learn.asides.map((a) => [a.kind, a.title, a.text]), [["care", "First", "A"], ["why", "Reason", "B"], ["care", "Second", "C"]]);
-  assert.equal(writtenIn(text, "en").learn, '@learn\ncare "First" "A"\nwhy "Reason" "B"\ncare "Second" "C"');
+  assert.deepEqual(en.learn.asides.map((a) => [a.kind, a.title, a.text]), [["care", "First", "A"], ["why", "Reason", "B"], ["care", "Second", "C"], ["more", "Else", "D"]]);
+  assert.equal(writtenIn(text, "en").learn, '@learn\ncare "First" "A"\nwhy "Reason" "B"\ncare "Second" "C"\nmore "Else" "D"');
   const told = (t: string) => parse(t).diagnostics.map((d) => d.message).join();
   assert.match(told(text.replace('care "Second" "C"\n', "")), /nothing for care 2/); assert.match(told(`${text}why "More" "D"\n`), /more why lines/); assert.match(told(`${RC}@learn\nwhy "no text"\n`), /passed over/);
 });
@@ -100,9 +100,9 @@ test("every example tells what to know, what happens and how to work it out, in 
     const text = readFileSync(`examples/${f}`, "utf8"), ja = parse(text, "ja"), en = parse(text, "en"), { needs, steps, calcs } = ja.learn;
     assert.deepEqual([...ja.diagnostics, ...en.diagnostics], [], f);
     assert.ok(needs.length >= 2 && steps.length >= 3 && calcs.length >= 1, `${f}: ${needs.length} ${steps.length} ${calcs.length}`);
-    // why it is made this way and what to take care of: on every example
+    // why it is made this way, what to take care of and what else is good to know: on every example
     const told = (kind: string) => ja.learn.asides.filter((a) => a.kind === kind).length;
-    assert.ok(told("why") >= 1 && told("care") >= 2, `${f}: ${told("why")} why, ${told("care")} care`);
+    assert.ok(told("why") >= 1 && told("care") >= 2 && told("more") >= 1, `${f}: ${told("why")} why, ${told("care")} care, ${told("more")} more`);
     for (const a of en.learn.asides) assert.doesNotMatch(a.title + a.text, /[\u3040-\u30ff\u4e00-\u9fff]/, f);
     for (const n of needs) assert.ok(!("key" in n) || KNOWLEDGE.ja![n.key], `${f}: ${"key" in n ? n.key : ""}`);
     steps.forEach((s, k) => { assert.deepEqual(new Set(askedIn(s.text)), new Set(askedIn(en.learn.steps[k]!.text)), `${f}: step ${k + 1}`); assert.ok(isSteady(ja) ? s.t === null : s.t !== null && s.t <= endOf(ja), `${f}: step ${k + 1}`); });

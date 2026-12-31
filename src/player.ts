@@ -152,7 +152,7 @@ function show(lang: Lang, kept?: Kept): Shown {
     box.replaceChildren(el("summary", {}, L("written")), both, copy);
   }
 
-  // what helps to understand it: why it is made this way and what to take care of, what to know first, what happens in turn, and sums that go with the sliders
+  // what helps to understand it: why it is made this way and what to take care of, what to know first, what happens in turn, sums that go with the sliders, and what else is good to know
   const { needs, asides, steps: told, calcs } = doc.learn, sums = calcs.map(() => el("div", { className: "sum" }));
   const press = (step: (typeof told)[number]) => {
     for (const s of sliders) { const v = step.sets.get(s.refs[0]!); s.input.value = String(v === undefined ? s.start : s.steps.reduce((best, w, k) => (Math.abs(w - v) < Math.abs(s.steps[best]! - v) ? k : best), 0)); }
@@ -162,11 +162,13 @@ function show(lang: Lang, kept?: Kept): Shown {
     sch.scrollIntoView({ behavior: "smooth", block: "nearest" });
   };
   const goes = (step: (typeof told)[number]): string => [...(step.t === null ? [] : [showValue(step.t, "s")]), ...sliders.filter((s) => step.sets.has(s.refs[0]!)).map((s) => `${s.refs.join(", ")} = ${sayOf(s.e, step.sets.get(s.refs[0]!)!)}`), ...step.out.map((ref) => `${ref} ✕`)].join(", ");
+  const boxes = (kind: (typeof asides)[number]["kind"]) => { const own = asides.filter((a) => a.kind === kind); return own.length ? [el("h2", {}, L(kind)), ...own.map((a) => el("aside", { className: kind }, el("h3", {}, a.title), el("p", {}, ...linked(a.text))))] : []; };
   document.getElementById("learn")!.replaceChildren(
-    ...(["why", "care"] as const).flatMap((kind) => { const own = asides.filter((a) => a.kind === kind); return own.length ? [el("h2", {}, L(kind)), ...own.map((a) => el("aside", { className: kind }, el("h3", {}, a.title), el("p", {}, ...linked(a.text))))] : []; }),
+    ...boxes("why"), ...boxes("care"),
     ...(needs.length ? [el("h2", {}, L("before")), ...needs.flatMap((n) => { const it = "title" in n ? n : known[lang]?.[n.key]; return it ? [el("details", {}, el("summary", {}, it.title), el("p", {}, it.text), ...("sum" in it && it.sum ? [el("p", { className: "sum" }, it.sum)] : []))] : []; })] : []),
     ...(told.length ? [el("h2", {}, L("happens")), el("p", { className: "small" }, L(told.some((s) => goes(s)) ? "happensHow" : "asFirst")), el("ol", {}, ...told.map((s, k) => { const how = goes(s), b = el("button", { type: "button" }, how); b.addEventListener("click", () => press(s)); return el("li", {}, ...(how ? [b] : []), putIn(s.text, facts[k] ?? {})); }))] : []),
-    ...(calcs.length ? [el("h2", {}, L("working")), ...(sliders.length ? [el("p", { className: "small" }, L("workingHow"))] : []), el("ol", {}, ...calcs.map((c, k) => el("li", {}, c.text, sums[k]!)))] : []));
+    ...(calcs.length ? [el("h2", {}, L("working")), ...(sliders.length ? [el("p", { className: "small" }, L("workingHow"))] : []), el("ol", {}, ...calcs.map((c, k) => el("li", {}, c.text, sums[k]!)))] : []),
+    ...boxes("more"));
   const values = () => new Map(sliders.flatMap((s) => s.refs.map((ref) => [ref, s.value()] as const))), gone = () => new Set(toggles.filter((t) => !t.input.checked).map((t) => t.ref));
   let run: Run, first: Run;
   const curves = new Map<string, Run>(), started = new Map(sliders.flatMap((s) => s.refs.map((ref) => [ref, s.steps[s.start]!] as const)));

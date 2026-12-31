@@ -8,8 +8,8 @@ export type Need = { key: string; line: number } | { title: string; text: string
 /** What happens, at a time and with some sliders set or parts left out where that is told. */
 export type Step = { text: string; t: number | null; sets: Map<string, number>; out: string[]; line: number };
 export type Calc = { name: string; text: string; of: Expr; unit: string; line: number };
-/** What stands in a box of its own: why the circuit is made this way, or what to take care of when building it. */
-export type Aside = { kind: "why" | "care"; title: string; text: string; line: number };
+/** What stands in a box of its own: why the circuit is made this way, what to take care of when building it, or something else that is good to know. */
+export type Aside = { kind: "why" | "care" | "more"; title: string; text: string; line: number };
 export type Learn = { needs: Need[]; asides: Aside[]; steps: Step[]; calcs: Calc[] };
 /** A step and a sum as they stand in the text: what they name may come further down. */
 export type Raw = { step?: { words: string[]; text: string }; calc?: { name: string; of: string; text: string }; line: number };

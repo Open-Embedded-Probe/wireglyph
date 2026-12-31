@@ -812,7 +812,7 @@ The bytes that these send stand in frames over the wave of their line. They are 
 | `xy SWING OUT 2m..4m` | An X-Y graph, with the first across and the second up: the voltage of a net or the current of an element, for the time given, or for all of it without. For the loop of a hysteresis, the curve of a part, or a shift in phase |
 | `zoom 4m..8m "pressed" "TEXT"` | A part of the time to look at closer. It is marked, with its name, over the waves. The text tells what there is to see in it, and is shown in the page next to a button that opens it. It can be left out |
 | `at 26m "let go"` | The time shown first. With the name of a `zoom`, a `--still` picture shows that part larger |
-| `note "TEXT"` | A paragraph of explanation. Here and in `why` and `care`, `[words](led.html)` or `[words](https://…)` makes a link |
+| `note "TEXT"` | A paragraph of explanation. Here and in `why`, `care` and `more`, `[words](led.html)` or `[words](https://…)` makes a link |
 
 `measure` measures a value. With `max`, `min` or `is` and a value, it also shows ○ or × for whether that holds. A `"caption"` can come last.
 
@@ -828,13 +828,14 @@ The bytes that these send stand in frames over the wave of their line. They are 
 
 ## What helps to understand it: `@learn`
 
-On a page that moves, these stand below the sliders: why it is made this way, what to take care of, what to know first, what happens step by step, and sums to work out.
+On a page that moves, these stand below the sliders: why it is made this way, what to take care of, what to know first, what happens step by step, sums to work out, and what else is good to know.
 
 ```text
 @learn
   need pull-up rc-time
   why "Why R2 is there" "While SW1 is open, nothing else sets the voltage of BTN."
   care "Every button bounces differently" "Let the program check as well that the value stays the same."
+  more "Not only buttons bounce" "The contacts of relays and tilt switches do so too."
   step 26m "SW1 lets go, and C1 charges through R2. BTN is at {V(BTN)}, and {I(R2)} flow through R2."
   step 26m R2=1k "With a smaller R2 more current flows, and BTN rises faster."
   calc τ = R2 * C1 s "How long it takes to get to 63 %."
@@ -847,6 +848,7 @@ On a page that moves, these stand below the sliders: why it is made this way, wh
 | `need "Title" "Text"` | Something that is not there, in your own words |
 | `why "Title" "Text"` | A box of its own: why the circuit has this shape or these values |
 | `care "Title" "Text"` | A box in another colour: what to take care of with real parts, such as how they vary, their ratings and wrong connections |
+| `more "Title" "Text"` | A box at the very end: what else is good to know, such as how a similar part differs, where a name comes from or how it used to be done |
 | `step 26m "Text"` | What happens at that time. On the page the time is a button that takes the circuit and the waves there. In a circuit that does not change with time, leave the time out |
 | `step 26m R2=1k C1=off "Text"` | The button also sets what has a `slider`, and leaves out what has a `toggle` |
 | `calc τ = R2 * C1 s "Text"` | A sum: its name, the sum, the unit of the answer and what it is for. The name may be left out; with one, later sums can use it. The page shows the sum in letters, with the values put in, and the answer, and all of it goes with the sliders |
@@ -888,7 +890,7 @@ For your own words, put translations after the circuit:
   note "ボタンは、接点が何度もはね返ります。"
 ```
 
-Translations of `zoom`, `note`, `measure`, `frame`, `step`, `calc`, `why`, `care` and your own `need "Title" "Text"` go in the same order as the originals.
+Translations of `zoom`, `note`, `measure`, `frame`, `step`, `calc`, `why`, `care`, `more` and your own `need "Title" "Text"` go in the same order as the originals.
 
 One circuit can also say the fixed words its own way. The keys are in [lang/en.json](lang/en.json).
 

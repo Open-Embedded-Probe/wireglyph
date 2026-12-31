@@ -1,0 +1,78 @@
+title 音の数字を送る：I2S と音の DAC
+part MCU  3.3V
+part U1   3.3V PCM5102
+pin MCU.BCK   BCK   output
+pin MCU.LRCK  LRCK  output
+pin MCU.DOUT  DATA  output
+pin U1.BCK    BCK   input
+pin U1.LRCK   LRCK  input
+pin U1.DIN    DATA  input
+pin U1.OUTL   L     output
+pin U1.OUTR   R     output
+R1   L GND  10k  "アンプの入力"
+R2   R GND  10k  "アンプの入力"
+
+@drive
+  time 600u
+  MCU.BCK MCU.LRCK MCU.DOUT i2s 5u 16kHz 0 0 6393 -12000 11585 -12000 15137 -12000 16384 -12000 15137 -12000 11585 -12000 6393 -12000
+
+@show
+  slider R1 R2 1k..47k
+  wave LRCK DATA
+  wave L R together
+  zoom 60u..140u "左右 1 組" "LRCK が Low の間に左、High の間に右の数が送られます。どちらも 16 ビットです。"
+  zoom 66u..86u "1 ビットずつ" "BCK が上がる瞬間の DATA が、1 ビットです。LRCK が変わってから、1 つ遅れて始まります。"
+  at 330u
+  note "I2S は、音の数字を送り続けるための 3 本の線です。BCK が 1 ビットごとの合図、LRCK が左右の区別、DATA が数そのものです。名前は I2C に似ていますが、別のものです。"
+  note "音は、決まった間隔で測った数の並びです。CD なら 1 秒に 44100 組、それぞれ 16 ビットです。ここでは波形を見やすくするため、1 秒に 16000 組にしています。"
+  note "PCM5102 は、届いた数を電圧に変える IC（DAC）です。0 を中心に、プラスにもマイナスにも振れます。左の L には波の形、右の R には -12000 をずっと送っています。"
+  note "図の出力は段になっていますが、実物は中のフィルターが段をなめらかにつなぎます。設定用の端子（SCK、FMT、XSMT など）は、図では省いています。"
+
+@learn
+  need binary clock spi dac sampling high-low
+  need "音を、数の並びにする" "音は空気の圧力の変化です。その変化を電圧にして、決まった間隔で測ると、数の並びになります。逆に、同じ間隔で数を電圧に戻すと、元の音になります。"
+  why "なぜ、SPI のままではだめなのか" "音は、間隔がそろっていないと雑音になるからです。SPI は送りたい時だけクロックを出しますが、I2S は、送る数がなくてもクロックを出し続けます。受ける側は、そのクロックに合わせて電圧を変えます。"
+  why "なぜ、1 ビット遅れて始まるのか" "LRCK が変わったのを見てから、受ける側が前の数をしまい、次を受ける用意をするためです。遅れのない左詰めという形もあります。送る側と受ける側で形が違うと、音が割れたり、小さくなったりします。"
+  why "なぜ、出力にコンデンサーが要らないのか" "この IC は、中でマイナスの電源を作り、0 V を中心に振らせるからです。0 V から電源までの間で振れる IC では、次の回路との間に、直流を止めるコンデンサーが要ります。"
+  care "数を切らさない" "MCU のプログラムが次の数を用意するのに遅れると、プツッと鳴ります。ふつうは、DMA という働きに、数百個ずつまとめて渡しておきます。"
+  care "スピーカーは、直接つながない" "この出力が動かせるのは 1 kΩ までで、アンプの入力につなぐためのものです。8 Ω のスピーカーには、間にアンプが要ります。I2S を受けて、そのままスピーカーを鳴らす IC もあります。"
+  care "クロックの線は短くする" "44.1 kHz では、BCK は 1.4 MHz 以上になります。長い線では波形が乱れ、音に雑音が混ざります。同じ基板の上か、短い線でつなぎ、GND の線を横に添えます。"
+  step 20u "LRCK が Low なので、左の数を送っている時間です。1 つ目の数は 0 なので、DATA も Low のままです。"
+  step 77u "2 組目の左の数、6393 を送っています。大きな桁から順に、BCK に合わせて 1 ビットずつ出ます。"
+  step 120u "LRCK が High になり、右の数を送っています。出力は、まだ前の 0 のままで、L は {V(L)} です。"
+  step 140u "左右がそろったので、DAC が 2 つの電圧を同時に変えました。L は {V(L)}、R は {V(R)} です。"
+  step 330u "4 組分進みました。L は {V(L)} で、波の山に来ています。R には同じ数を送り続けているので、{V(R)} から動きません。"
+  calc 16kHz * 32 Hz "BCK の速さです。1 組が 16 ビット 2 つ、合わせて 32 ビットあります。"
+  calc 44.1kHz * 32 Hz "CD と同じ細かさの時の、BCK の速さです。"
+  calc 2.1V * sqrt(2) V "いちばん大きな数を送った時の、出力の山の高さです。データシートの 2.1 V は、正弦波の実効値です。"
+  calc 16384 / 32768 * 2.97V V "図の L の山の高さです。16 ビットの数は、-32768 から 32767 までです。"
+
+@style
+  lang ja
+
+@text en
+  title Sending sound as numbers: I2S and a DAC for audio
+  R1 "input of an amplifier"
+  R2 "input of an amplifier"
+  zoom "one for each side" "While LRCK is Low the number for the left goes out, while it is High that for the right. Each has 16 bits."
+  zoom "bit by bit" "What DATA is as BCK goes up is one bit. The first comes one clock after LRCK has changed."
+  note "I2S has three wires that keep sending the numbers of a sound. BCK marks each bit, LRCK says left or right, and DATA is the number itself. The name is like I2C, but they have nothing to do with each other."
+  note "Sound is a row of numbers, measured at even distances: 44100 pairs a second with 16 bits each on a CD. Here there are 16000 pairs a second, to have waves that are easy to read."
+  note "A PCM5102 turns the numbers into voltages: it is a DAC. They go up and down around 0 V. The left, L, gets the shape of a wave, and the right, R, always -12000."
+  note "The output in the picture has steps. In a real one a filter inside joins them smoothly. The pins for its settings (SCK, FMT, XSMT and others) are left out."
+  need "Sound as a row of numbers" "Sound is air pressure that changes. Turned into a voltage and measured at even distances, it is a row of numbers. Turned back into voltages at the same pace, they are the sound again."
+  why "Why SPI is not enough" "Sound turns to noise unless its numbers are evenly spaced. SPI only gives a clock while there is something to send. I2S keeps its clock going all the time, and the receiver changes its voltage by it."
+  why "Why the first bit is one clock late" "It gives the receiver time to put the last number away after LRCK has changed. There is another form without the delay, called left justified. If the two ends differ, the sound is broken or too quiet."
+  why "Why the output needs no capacitor" "This IC makes a negative supply of its own and swings around 0 V. One that swings between 0 V and its supply needs a capacitor before the next circuit, to stop the DC."
+  care "Never run out of numbers" "If the program is late with the next number, there is a click. Usually some hundred of them are handed over at a time to what is called DMA."
+  care "Do not join a speaker to it" "This output drives no less than 1 kΩ, and is made for the input of an amplifier. An 8 Ω speaker needs an amplifier in between. There are also ICs that take I2S and drive a speaker."
+  care "Keep the wire of the clock short" "At 44.1 kHz, BCK is at 1.4 MHz or more. On a long wire its shape suffers, and noise gets into the sound. Keep it on one board, or on a short wire with ground beside it."
+  step "LRCK is Low: it is the time for the left. The first number is 0, so DATA stays Low as well."
+  step "The left number of the second pair, 6393, is on its way. It goes out bit by bit with BCK, the largest first."
+  step "LRCK is High, and the number for the right goes out. The outputs still have the 0 from before: L is at {V(L)}."
+  step "Both sides have come, and the DAC changes both voltages at once. L is at {V(L)} and R at {V(R)}."
+  step "Four pairs later L is at {V(L)}, the top of its wave. R gets the same number again and again and stays at {V(R)}."
+  calc "The speed of BCK. One pair is two times 16 bits, so 32."
+  calc "The speed of BCK for sound as on a CD."
+  calc "How high the output goes with the largest number. The 2.1 V in the datasheet are the RMS value of a sine wave."
+  calc "The top of L in the picture. A number of 16 bits goes from -32768 to 32767."

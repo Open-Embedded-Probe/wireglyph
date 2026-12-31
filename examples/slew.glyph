@@ -1,0 +1,57 @@
+title オペアンプの出力は、急には変われない
+V1   IN GND ±2V 100kHz
+OP1  OUT IN OUT ±5V slew 0.5V/us
+R1   OUT GND 10k
+
+@drive
+  time 60u
+
+@show
+  slider V1 10kHz..200kHz
+  wave IN OUT together
+  zoom 20u..40u "2 回分" "IN は丸い波なのに、OUT はまっすぐな坂だけです。IN の山に届く前に、IN のほうが下がってきます。"
+  at 23.6u
+  note "オペアンプの出力が変われる速さには、上限があります。これをスルーレートといい、1 µs に何 V 変われるかで表します。ここでは 0.5 V/µs です。"
+  note "入力がそれより速く変わると、出力は決まった傾きの坂でしか追いかけられません。正弦波は三角波のように崩れ、高さも足りなくなります。"
+  note "V1 の周波数を下げてみてください。40 kHz あたりから、OUT は IN と重なります。"
+
+@learn
+  need opamp virtual-short frequency sine capacitor
+  need "帯域とスルーレートは、別の上限" "帯域は、小さな波がどの周波数まで通るかです。スルーレートは、出力が変わる速さの上限です。小さな波なら帯域が、大きな波ならスルーレートが先に効きます。"
+  why "なぜ、上限があるのか" "オペアンプの中には、発振を防ぐ小さなコンデンサーがあります。それを充電する電流に限りがあるので、電圧が変わる速さにも限りができます。中の様子は「[オペアンプの中身を、3 段の回路で考える](op-amp-model.html)」にあります。"
+  why "なぜ、小さな波なら平気なのか" "波の坂のいちばん急な所は、高さと周波数の両方に比例するからです。高さが 10 分の 1 なら、10 倍の周波数まで追いつけます。"
+  care "周波数だけで選ばない" "「1 MHz まで使える」とあっても、それは小さな波の話です。大きな波を出すなら、必要なスルーレートを計算して、2 倍以上の余裕があるものを選びます。"
+  care "品による違いを知っておく" "LM358 は 0.3 V/µs、MCP6002 は 0.6 V/µs、音用の NJM4580 は 5 V/µs ほどです。電流を多く使う品ほど、速い傾向があります。"
+  care "崩れた波は、後から直せない" "形が崩れると、元になかった高い音が混ざります。フィルターでは元に戻りません。音の回路で、大きな音の時だけ濁るなら、これを疑います。"
+  step 1.5u "波の始まりです。IN はもう {V(IN)} ですが、OUT はまだ {V(OUT)} です。1 µs に 0.5 V しか上がれません。"
+  step 21u "IN は上がっている途中で、{V(IN)} です。OUT は前の波で下がりきれないまま向きを変え、{V(OUT)} にいます。"
+  step 23.6u "IN が山を越えて下がり始め、{V(IN)} で OUT の {V(OUT)} に近づいてきました。OUT は、IN と出会うまで上がり続けます。"
+  step 26u "出会った後は、OUT も下がります。今は {V(OUT)} です。IN はもう {V(IN)} なので、また追いかけることになります。"
+  step 43u V1=20kHz "V1 を 20 kHz に下げました。IN は {V(IN)}、OUT は {V(OUT)} で、ほとんど同じです。"
+  calc 2 * pi * 100kHz * 2V / 1000000 V "±2 V、100 kHz の波が、いちばん急な所で 1 µs に変わる電圧です。0.5 V では、とても足りません。"
+  calc 0.5V / 1us / (2 * pi * 2V) Hz "±2 V の正弦波が、崩れずに出せる周波数の上限です。"
+  calc 0.5V / 1us * 5us V "半周期の 5 µs の間に、OUT が動ける幅です。±2 V には 4 V 要るので、足りません。"
+
+@style
+  lang ja
+
+@text en
+  title The output of an op-amp cannot change at once
+  zoom "two turns" "IN is a round wave, but OUT has only straight slopes. IN comes down again before OUT gets to its top."
+  note "There is a limit to how fast the output of an op-amp can change. It is called slew rate, and told in volts for each microsecond. Here it is 0.5 V/µs."
+  note "If the input changes faster, the output can only follow with a slope that is always the same. A sine wave turns into something like a triangle, and it is not as high any more."
+  note "Lower the frequency of V1. From about 40 kHz down, OUT lies on IN."
+  need "Bandwidth and slew rate are two limits" "Bandwidth says up to which frequency a small wave gets through. Slew rate says how fast the output can change. For small waves the first matters, for large ones the second."
+  why "Why there is a limit" "Inside an op-amp a small capacitor keeps it from oscillating. The current that charges it is limited, and so is the speed at which its voltage changes. For the inside see “[What is in an op-amp, as a circuit of three stages](op-amp-model.html)”."
+  why "Why small waves do no harm" "The steepest part of a wave goes with both its height and its frequency. At a tenth of the height it can be followed up to ten times the frequency."
+  care "Do not choose by frequency alone" "“Up to 1 MHz” is said of small waves. For large ones, work out the slew rate you need, and take an op-amp with at least twice that."
+  care "Know how far they differ" "An LM358 has 0.3 V/µs, an MCP6002 0.6 V/µs, and an NJM4580, made for audio, about 5 V/µs. Those that take more current tend to be faster."
+  care "A wave once bent stays bent" "Its new shape has high tones in it that were not there before, and no filter brings the old one back. If audio is only rough when it is loud, suspect this."
+  step "The wave begins. IN is at {V(IN)} already, but OUT only at {V(OUT)}. It cannot rise by more than 0.5 V in 1 µs."
+  step "IN is on its way up, at {V(IN)}. OUT turned round before it got down all the way, and is at {V(OUT)}."
+  step "IN is past its top and coming down, at {V(IN)}, close to the {V(OUT)} of OUT. OUT goes on rising until the two meet."
+  step "After that OUT comes down as well. It is at {V(OUT)}, but IN is at {V(IN)} already, so the chase goes on."
+  step "V1 is down to 20 kHz. IN is at {V(IN)} and OUT at {V(OUT)}, nearly the same."
+  calc "By how much a wave of ±2 V and 100 kHz changes in 1 µs where it is steepest. 0.5 V are far too little for that."
+  calc "The highest frequency at which a sine of ±2 V comes out unharmed."
+  calc "How far OUT can move in the 5 µs of half a turn. ±2 V would take 4 V."

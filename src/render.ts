@@ -1,6 +1,6 @@
 import { isChip, isWide, isThrough } from "./blocks.ts";
 import { isBox, isTransistor, GND, type Doc, type Pin } from "./parse.ts";
-import { SCREEN, type Box, type Label, type Layout, type Placed } from "./layout.ts";
+import { screenOf, type Box, type Label, type Layout, type Placed } from "./layout.ts";
 import { styles, type Theme } from "./theme.ts";
 import { wordsOf, type Lang } from "./words.ts";
 /** How the letters on a display look; said at each of them, as other pictures have none. */
@@ -162,7 +162,7 @@ function drawBox(b: Box, m: Moment, of: Symbols): { back: string; front: string 
   // the side away from the circuit fades out: the rest of the part is left out
   const fade = (id: string, cls: string) => `<linearGradient id="${esc(b.id)}-${id}" gradientUnits="userSpaceOnUse" x1="${far}" y1="0" x2="${x(width - 90)}" y2="0"><stop class="${cls}" offset="0" stop-opacity="0"/><stop class="${cls}" offset="1"/></linearGradient>`;
   const back = [fade("fill", "g0"), fade("line", "g1"), `<path d="${d}" fill="url(#${esc(b.id)}-fill)" stroke="url(#${esc(b.id)}-line)" stroke-width="1.5"/>`].join(""), inner: string[] = [], deep = b.inner ?? width;
-  if (b.screen) { const { cols } = b.screen; inner.push(...["bg", "s"].map((cls) => `<rect class="${cls}" x="${n(b.screen!.x)}" y="${n(b.screen!.y)}" width="${2 * SCREEN.margin + cols * SCREEN.wide}" height="${2 * (SCREEN.margin + SCREEN.high)}" rx="3"/>`)); }
+  if (b.screen) { const [wide, high] = screenOf(b.screen); inner.push(...["bg", "s"].map((cls) => `<rect class="${cls}" x="${n(b.screen!.x)}" y="${n(b.screen!.y)}" width="${wide}" height="${high}" rx="3"/>`)); }
   for (const { pin, y } of b.pins) {
     const name = `${pin.part}.${pin.name}`, fet = m.off.has(name) ? " off" : "";
     if (pin.npn) inner.push(group(name, name, [

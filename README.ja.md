@@ -91,7 +91,7 @@ pin MCU.IN  BTN  input
 | `SW1 A B by SEL 1.5V 70` | アナログスイッチ。線 `SEL` の電圧が書いた値以上になると閉じます。最後の値は閉じている時の抵抗で、書かないと 1 Ω。`SPDT1` に付けると、2 つから 1 つを選ぶもの（マルチプレクサー）になります |
 | `LOAD1 A B 10mA 3.3V` | 負荷。センサーや無線の部品など、中身を問わず電流を使うもの。値はその電圧で流れる電流。図では「負荷」と書いた箱になります |
 | `MOT1 A B 6V 100mA 1A 50ms` | DC モーター。値は、定格の電圧、その電圧で回っている時の電流、止まっている時の電流、回り始めてから速くなるまでの時間の目安。時間を書かないと 50 ms。回っている間は自分でも電圧を作り、動く図には速さが出ます |
-| `LAMP1 A B 100mA 5V` | 電球。値は負荷と同じ。`BZ1` なら発振回路を持つブザー |
+| `LAMP1 A B 100mA 5V` | 電球。値は負荷と同じ。`LAMP1 A B 100mA 5V 50ms` のように時間も書くと、フィラメントの電球になります。冷えている間は抵抗が約 1/15 で、書いた時間で光り切ります。`BZ1` なら発振回路を持つブザー |
 | `SPK1 A B 8` | スピーカー。値は抵抗 |
 | `X1 A B 16MHz` | 水晶振動子。図だけで、振動は計算しません。つながった線の電圧と読みも出しません |
 | `Q1 C B E 100` | トランジスター。コレクター、ベース、エミッターの順。値は hFE。PNP は `pnp` を付けます |
@@ -101,7 +101,7 @@ pin MCU.IN  BTN  input
 | `IGBT1 C G E 5V 1.7V 20A` | IGBT。コレクター、ゲート、エミッターの順。値は、流れ始めるゲートの電圧と、その電流を流している時に残る電圧（ゲート 15 V の時）。書かないとこの値です |
 | `SCR1 A G K 5mA 10mA` | サイリスター。アノード、ゲート、カソードの順。値は、オンにするゲートの電流と、オンのままでいるのに要る電流。書かないとこの値です。`TRIAC1 T2 G T1 5mA` はトライアックで、どちら向きの電流も流します |
 | `REF1 K R A 2.5V` | TL431 のような基準電圧 IC。カソード、基準の端子、アノードの順。値は基準の端子が保つ電圧。`REF1 K A` のように 2 つだけ書くと、基準の端子をカソードにつないだ使い方になります |
-| `OP1 OUT IN+ IN- 5V` | オペアンプ。出力、入力 2 つの順。値は電源の電圧で、0 V からその電圧までです。マイナスの電源もあれば `±12V` や `-5V 5V` と書きます。書かなければ、最初に書いた電源です。回路にマイナスの電源もあれば、そこから振れます。出力が電源の電圧まで上がらないものは `out 3.5V` を付けます。`OP1 OUT IN OUT` のように出力を `IN-` につなぐと、ボルテージフォロワーです |
+| `OP1 OUT IN+ IN- 5V` | オペアンプ。出力、入力 2 つの順。値は電源の電圧で、0 V からその電圧までです。マイナスの電源もあれば `±12V` や `-5V 5V` と書きます。書かなければ、最初に書いた電源です。回路にマイナスの電源もあれば、そこから振れます。出力が電源の電圧まで上がらないものは `out 3.5V`、出力の変わる速さに限りがあるものは `slew 0.5V/us` を付けます。`OP1 OUT IN OUT` のように出力を `IN-` につなぐと、ボルテージフォロワーです |
 | `CMP1 OUT IN+ IN- 5V` | 比較器（コンパレーター）。Low に引くだけのものは `open-drain` を付けます |
 | `AMP1 OUT IN+ IN- 50 3.3V` | 倍率の決まった増幅器。2 つの入力の差を、書いた倍率にして出します。電流検出アンプなどに使います。電源の書き方はオペアンプと同じです。倍率の代わりに `INA180A1`〜`INA180A4`（20、50、100、200 倍）とも書けます。`LM386` はスピーカー用で、20 倍です。`AMP1 OUT IN GND LM386 100 9V` のように 200 倍まで書けます |
 | `NAND1 OUT A B 3.3V` | 論理ゲート。出力、入力の順。`NOT` と `BUF` は入力が 1 つ、`AND`、`OR`、`NAND`、`NOR`、`XOR`、`XNOR` は 2 つ。入力がシュミットトリガーなら `schmitt`、Low に引くだけなら `open-drain` を付けます |
@@ -385,6 +385,8 @@ LED は、キーマトリクスのように、格子に並べて描きます。I
 
 `MCP4725` は、0〜4095 の数を、`VOUT`（`output`）の電圧にします。電源の電圧が 4096 にあたります。数は 2 バイトで書きます（例：1024 なら `write 0x60 0x04 0x00`）。`A0` を High にすると、番地は `0x61` です。初めは、新品の記憶にある 2048 です。
 
+`PCM5102` は、I2S で届いた音の数を、左右の電圧にする DAC です。`BCK` `LRCK` `DIN` は `input`、`OUTL` `OUTR` は `output` と書きます。0 V を中心に、一番大きい数で約 ±3 V（実効値 2.1 V）です。`XSMT` を Low にすると、音が消えます。`PCM5100` と `PCM5101` も同じに扱います。数は、`@drive` の `i2s` の行で送ります。
+
 次の IC は、`SCK` `SDI` `CS` の SPI で 16 bit を受け取ります。上の 4 bit は設定で、順に、どちらの出力か、使わない桁、倍率（0 なら 2 倍）、出力を使うかです。残りが、上の桁からの数です。出力は、`CS` が High になった時に変わります。`LDAC` を描けば、それに従います。
 
 | 型番 | 出力 | 一番上の電圧 |
@@ -589,6 +591,13 @@ R7  VDD DQ  4.7k
 | `0x20`〜`0x3F` | 線が 4 本か 8 本か、文字が 1 行か 2 行か。`0x28` は 4 本で 2 行 |
 | `0x80`〜`0xE7` | 次の文字の場所。1 行目の初めが `0x80`、2 行目の初めが `0xC0` |
 
+`SSD1306` は、横 128 × 縦 64 の点を光らせる有機 EL の IC です。I2C で送ります。番地は `0x3C` で、`SA0` を High にすると `0x3D` です。
+
+- 番地の次の 1 バイトが `0x00` なら命令、`0x40` なら点です。`0x8D 0x14`（光らせる電圧を中で作る）と `0xAF`（表示を始める）を送るまで、何も映りません。
+- 点の 1 バイトは、縦に並んだ 8 個です。下の桁ほど上の点です。8 個分の帯が、上から 8 本（ページ）あります。
+- `0x20` で進む向き、`0x21` と `0x22` で書く範囲を決めます。`0xB0`〜`0xB7` と `0x00`〜`0x1F` で場所を 1 つずつ決めることもできます。
+- `0xA1` `0xC8` を送ると、正しい向きで見えます。よくある基板に合わせたものです。
+
 ### 2 本の線の差で送る IC
 
 `MAX485` は RS-485、`MCP2561` は CAN の IC です。どちらも、2 本の線の電圧の差で送り、差を見て受けます。
@@ -613,6 +622,7 @@ pin U2.CANL  CANL  output
 - `LTC485` や `MAX3485` のような名前は `MAX485`、`MCP2551` と `MCP2562` は `MCP2561` と同じに扱います。
 - `SN65HVD230` は 3.3 V の CAN の IC です。端子は `D`（送る）、`R`（受ける）、`RS`、`CANH`、`CANL` です。`RS` を High にすると、送るのをやめて受けるだけになります。`SN65HVD231` と `SN65HVD232` も同じに扱います。
 - `MAX3232` は RS-232 の IC です。送るのは `T1IN` から `T1OUT`、受けるのは `R1IN` から `R1OUT` で、2 組目もあります。どちらも上下が逆になります。`T1OUT` は約 ±5.5 V です。`SP3232` と `ADM3202` も同じに扱います。電圧を作るためのコンデンサーは、書かなくてかまいません。
+- `TLIN1029` は、線 1 本で送る LIN の IC です。`TXD` が Low の間、`LIN` を GND に引きます。`LIN` の電圧が電源の 40 % を下回ると `RXD` を Low に、60 % を上回ると離します。`LIN` と `RXD` は `open-drain` で、どちらにもプルアップが要ります。`EN` は、書かなければ High とします。`TJA1020`、`TJA1021`、`MCP2003`、`MCP2004`、`SN65HVDA195` も同じに扱います。
 
 ### ドライバー IC
 
@@ -778,6 +788,7 @@ R6  LOAD GND  10
 | `FLASH.DO free 0..10u` | `output` が線を離している時間。`on` とは別の行に書きます |
 | `MCU.TX uart 20u 115200 "A"` | UART で送る。始まりの時刻、速さ、送るものの順。送るものは、`"文字"` か、`65` `0x41` `0b01000001` のような 0 から 255 の数を並べます |
 | `MCU.SCK MCU.MOSI spi 2u 1MHz 0x9F 0x00` | SPI（モード 0）で送る。クロック、データの順に端子を書きます。3 つ目に CS の端子も書くと、送る間だけ Low にします。読むだけの IC では、データの端子の代わりに `-` と書きます |
+| `MCU.BCK MCU.LRCK MCU.DOUT i2s 5u 16kHz 12000 -12000` | 音の数を I2S で送る。クロック、左右、データの端子、始める時刻、1 秒の組の数、そして左と右の数を順に。数は -32768〜32767 で、256 個まで |
 | `MCU.D6 ws2812 5u 0xFF4000 0x0040FF` | 並んだ `WS2812B` に色を送る。始める時刻と、LED 1 つごとの色（赤、緑、青を 2 桁ずつ） |
 | `MCU.DQ 1wire 100u 0xCC 0xBE read 2` | 1-Wire で送る。始める時刻、送るバイト、`read` の後に読むバイト数の順。初めの呼びかけ（0.48 ms の Low）も、毎回ここで送ります |
 | `MCU.DQ dht 1m 1.1m` | `DHT22` か `DHT11` に頼む。始める時刻と、線を Low にしておく長さ。返ってきたバイトは波形の上に出ます |
@@ -911,7 +922,7 @@ R6  LOAD GND  10
 - IGBT は、オンの間も約 0.8 V が残り、電流が増えるとその分だけ上がります。逆向きには流れず、600 V まで耐えます。ゲートの容量と、切る時に少し遅れて止まる電流は扱いません。
 - サイリスターとトライアックは、オンの間も両端に約 0.9 V が残ります。600 V まで耐えます。急な電圧の変化で勝手にオンになることと、電流を止めた直後の回復の遅れは扱いません。
 - 基準電圧 IC の両端は、約 1.9 V より低くなりません。働くために要る最小の電流（TL431 なら約 1 mA）は扱わないので、抵抗は余裕を見て決めてください。
-- オペアンプは、入力の差を最大 10 万倍にします。周波数が高いほど倍率は下がり、1 MHz で 1 倍になります。出力の抵抗は 10 Ω で、`out` を書かなければ電源の電圧いっぱいまで動きます。入力に電流は流れません。入力のずれ（オフセット）と、出力電流の限界は扱いません。倍率の決まった増幅器（`AMP1`）は、1 MHz までついていき、入力の電圧が電源より高くても働きます。
+- オペアンプは、入力の差を最大 10 万倍にします。周波数が高いほど倍率は下がり、1 MHz で 1 倍になります。出力の抵抗は 10 Ω で、`out` を書かなければ電源の電圧いっぱいまで動きます。入力に電流は流れません。出力の変わる速さは、`slew` を書いた時だけ限ります。入力のずれ（オフセット）と、出力電流の限界は扱いません。倍率の決まった増幅器（`AMP1`）は、1 MHz までついていき、入力の電圧が電源より高くても働きます。
 - 論理ゲートは、電源の半分の電圧を境に切り替わります。`schmitt` を付けると、上がる時は 60 %、下がる時は 35 % が境目です。出力の抵抗は 50 Ω です。
 - フリップフロップの出力は、初めは Low です。実物では、電源を入れた直後の出力は決まっていません。クロックは電源の半分を超えると High です。555 タイマーは CMOS 版と同じく電源の電圧いっぱいまで動き、`DIS` は 10 Ω で引きます。どちらも出力の抵抗は 50 Ω で、遅れは扱いません。
 - `NE555` の High は、1 mA で電源より 1.3 V 低く、100 mA で 1.6 V 低くなります。Low は 20 Ω、`DISCH` は 19 Ω です。`LMC555` は High が 150 Ω、Low が 38 Ω、`DISCH` が 15 Ω です。どれも、データシートの 5 V の代表値に合わせました。入力の電流と、切り替わりの遅れは扱いません。
@@ -944,6 +955,8 @@ R6  LOAD GND  10
 - `MPU6050` は、`ADXL345` と同じく Y 軸のまわりにだけ傾くとします。起こしてから 4 ms と 1 回分の時間がたつまで 0 を返します。温度はいつも 25 °C です。動きによる加速度と角速度、雑音、ずれ、`INT`、ためておく記憶、ほかのセンサーをつなぐ端子、測る間隔を空ける設定は扱いません。
 - `ADXL345` は、Y 軸のまわりにだけ傾くとし、X に重力の sin、Z に cos を出します。初めの値は、測り始めてから 1.1 ms と 1 回分の時間の後に出ます。動きによる加速度、雑音、ずれ、軽くたたいた時の検出、ためておく記憶、スリープ、SPI、`INT` の端子は扱いません。
 - `SC1602` は、命令や文字 1 つに 37 µs、全部消すのに 1.52 ms かかり、`AQM0802` は 26.3 µs と 1.08 ms かかります。その間に来たものは捨てます。自分で作る文字、カーソル、読み出し、`VO` による濃さ、電源を入れた後の待ち時間は扱いません。文字は日本向けのもので、`0xA1`〜`0xDF` が半角カナです。
+- `SSD1306` は、初めは全部の点が消えているとみなします（実物では決まっていません）。明るさ、スクロール、表示の行をずらす設定、読み出しは扱いません。
+- フィラメントの電球の抵抗は、絶対温度の 1.2 乗に比例し、出ていく熱は 4 乗に比例するとしています。光っている時を 2800 K、冷えている時を 300 K とみなします。
 - `MAX31855` は、1 ℃ をいつも 41.276 µV とみなします。`T-` は、中で GND に 1 kΩ でつながっているものとします。返すのは、`CS` が Low になる直前の値です。測るのにかかる約 0.1 秒、断線や短絡を知らせるビット（いつも 0）は扱いません。
 - `LM75B` は、読まれた瞬間の温度を返します。実物が測るのは 100 ms に 1 回です。`OS` の向きは変えられますが、割り込みの使い方、続けて超えた回数を数える設定、休ませる設定は扱いません。
 - `TMP102` も、読まれた瞬間の温度を返します。1 回だけ測る使い方と、`ADD0` を `SDA` か `SCL` につなぐ使い方はありません。ほかは `LM75B` と同じ扱いです。
@@ -954,6 +967,7 @@ R6  LOAD GND  10
 - `ADT7410` と `MCP3425` は、読まれた瞬間の値を返します。測るのにかかる時間（`ADT7410` は 240 ms、`MCP3425` は 12 bit で約 4 ms、16 bit で約 67 ms）と誤差は扱いません。
 - `WS2812B` は、0.6 µs より長い High を 1、短い High を 0 と読み、50 µs 途切れた所で色を変えます（新しいものは 280 µs 待ちます）。使う電流、遅れ、電源の電圧の範囲は扱いません。`@drive` は、1 bit を 1.25 µs とし、1 なら 0.85 µs、0 なら 0.4 µs の間 High にします。
 - `MCP4725` の出力の抵抗は 1 Ω で、止めている間は GND へ 1 kΩ、100 kΩ、500 kΩ のどれかです。数が届くとすぐに変わります（実物では落ち着くまで約 6 µs）。電源を切っても残る記憶と、誤差は扱いません。
+- `PCM5102` の出力の抵抗は 1 Ω で、左右の数がそろうとすぐに変わります。段をなめらかにするフィルターと、その遅れは扱いません。使うのは、各数の上の 16 bit だけです。`SCK` や `FMT` など、設定の端子の働きもありません。
 - `MCP4921` などの出力の抵抗も 1 Ω とみなします。止めている間は GND へ 500 kΩ です。実物では、落ち着くまで約 4.5 µs かかります。出力は、電源の電圧を超えません。
 - `PCF8574` の離した端子には、33 kΩ のプルアップがあるとみなします（3.3 V で 0.1 mA）。データシートにあるのは、0.03〜0.3 mA という範囲だけです。1 を書いた直後に短く強く引く働きと、`INT` の遅れは扱いません。
 - `PCA9685` の時計は 25 MHz ちょうどで、見始めた時から数えているとみなします。実物は数 % ずれ、動かし始めた時から数えます。出力の抵抗は 50 Ω で、I2C の区切り（ストップ）で変わります。
@@ -969,7 +983,7 @@ R6  LOAD GND  10
 - `TP4056` も標準の値を使います。電源が 3.8 V を超え、電池より 0.1 V 高いと働きます。電流の式の 1200 は、作った会社や年によって 1000 や 1100 のことがあります。`TEMP` は GND につないだ（温度を見ない）とみなし、書けません。
 - `MAX7219` は標準の値を使います。1 桁は 1/6400 秒で、その初めの 1/32 は暗くします。セグメントの電流は、データシートの表（2 V の LED）に合う式で抵抗から求め、9.53 kΩ より小さくしても増えません。セグメントの端子と電源の間が約 1 V より小さくなると減ります。入力は、データシートのとおり 3.5 V を超えると High、0.8 V を下回ると Low です。桁の中身は、初めはすべて 0 とみなします。IC が使う電流は扱いません。
 - `DW01A` は標準の値を使います。充電しすぎは 4.3 V を超えて 80 ms、使いすぎは 2.4 V を下回って 40 ms、流しすぎは `CS` が 0.15 V を超えて 10 ms、ショートは 1.35 V を超えて 5 µs で切ります。負荷が外れたことは、流しすぎで切った後の `CS` を中の 20 kΩ で GND に引いて調べるとみなします。この値は資料になく、負荷が約 500 kΩ より大きければ外れたとみなす、という説明に合わせた仮のものです。電池がほとんど空の時に充電を止める働きと、IC が使う電流（約 3 µA）は扱いません。
-- `MAX485` は、1 本ごとに 30 Ω で駆動し、各端子に GND への 15 kΩ があります。`A` と `B` の差が 10 mV を上回ると High、−10 mV を下回ると Low と読み、間では前の読みを保ちます。データシートが約束するのは ±200 mV からです。`MCP2561` は 45 Ω で駆動し（60 Ω の両端で 2 V）、各端子に電源の半分への 30 kΩ があります。差が 0.75 V を上回ると `RXD` を Low に、0.65 V を下回ると High にします。`SN65HVD230` は 20 Ω で駆動し、各端子に電源の 0.7 倍の電圧への 35 kΩ があります。`RS` に抵抗をつないで変わり目をゆるめる使い方はありません。どれも、遅れ、耐えられる電圧、送りすぎを止める働き、線の端での反射は扱いません。
+- `MAX485` は、1 本ごとに 30 Ω で駆動し、各端子に GND への 15 kΩ があります。`A` と `B` の差が 10 mV を上回ると High、−10 mV を下回ると Low と読み、間では前の読みを保ちます。データシートが約束するのは ±200 mV からです。`MCP2561` は 45 Ω で駆動し（60 Ω の両端で 2 V）、各端子に電源の半分への 30 kΩ があります。差が 0.75 V を上回ると `RXD` を Low に、0.65 V を下回ると High にします。`SN65HVD230` は 20 Ω で駆動し、各端子に電源の 0.7 倍の電圧への 35 kΩ があります。`RS` に抵抗をつないで変わり目をゆるめる使い方はありません。`TLIN1029` は 50 Ω で GND に引きます。中の 30 kΩ のプルアップと、変わり目をゆるめる働きは扱いません。どれも、遅れ、耐えられる電圧、送りすぎを止める働き、線の端での反射は扱いません。
 - `MC34063` のスイッチには、1 A を流した時、線と GND の間なら約 1.05 V、電源と線の間なら約 1.5 V が残ります。オンの長さは、データシートの式（`CT` のコンデンサー ÷ 40 µF 秒）に合わせました。放電は、その 6 分の 1 の時間です。切り替わりの遅れと、IC 自身が使う電流は扱いません。
 - `74HC4051`、`74HC4052`、`74HC4053` は、選んだ端子どうしを 80 Ω でつなぎます（電源が 4.5 V の時の標準値）。電源が低いほど増えること、切り替わりの遅れ、中の容量は扱いません。`74HC4066` は 50 Ω、`74LVC1G66` は 6 Ω、`CH440` から `CH444` は 5 Ω です（電源が 5 V で、信号が 2 V までの時。3.3 V を通すと 13 Ω ほどになりますが、扱いません）。`CD4066` も 50 Ω とみなしますが、実物は 5 V で数百 Ω あります。
 - `TXS0108E` のスイッチは 400 Ω、引き上げの抵抗は High の間 4 kΩ、Low の間 40 kΩ です。`TXS0102` と `TXS0104E` の抵抗は 10 kΩ、`PCA9306` のスイッチは 5 Ω です。`TXS0102` のスイッチの値はデータシートに無いので、100 Ω とみなします。どれも、低い側の電源より 0.25 V 低い所までしか通さないとします（仮の値）。`TXS` が、信号の変わり目だけ強く動かして速くする働きは扱いません。
@@ -1105,6 +1119,7 @@ R6  LOAD GND  10
 | 7 セグメント LED を順に光らせる | ★★★★☆ | [max7219.glyph](examples/max7219.glyph) | [SVG](examples/max7219.svg) |
 | たくさんの LED を I2C の 2 本で光らせる | ★★★★☆ | [matrix-i2c.glyph](examples/matrix-i2c.glyph) | [SVG](examples/matrix-i2c.svg) |
 | 小さな液晶に、I2C で文字を出す | ★★★★☆ | [lcd-i2c.glyph](examples/lcd-i2c.glyph) | [SVG](examples/lcd-i2c.svg) |
+| 小さな有機 EL の画面に、点で描く | ★★★★☆ | [oled.glyph](examples/oled.glyph) | [SVG](examples/oled.svg) |
 | 16 文字 × 2 行の液晶を、6 本の線で動かす | ★★★★☆ | [lcd.glyph](examples/lcd.glyph) | [SVG](examples/lcd.svg) |
 
 ### センサーで測る
@@ -1129,6 +1144,7 @@ R6  LOAD GND  10
 | GND の線をモーターと共用すると、読んだ値がずれる | ★★★☆☆ | [ground-shift.glyph](examples/ground-shift.glyph) | [SVG](examples/ground-shift.svg) |
 | 読む間隔が長いと、速い波が遅い波に化ける | ★★★☆☆ | [aliasing.glyph](examples/aliasing.glyph) | [SVG](examples/aliasing.svg) |
 | 明るさを測る | ★★★☆☆ | [light-sensor.glyph](examples/light-sensor.glyph) | [SVG](examples/light-sensor.svg) |
+| ガスセンサーを読む：ヒーターと、変わる抵抗 | ★★★☆☆ | [gas.glyph](examples/gas.glyph) | [SVG](examples/gas.svg) |
 | 光の小さな電流を電圧に変える | ★★★☆☆ | [photodiode.glyph](examples/photodiode.glyph) | [SVG](examples/photodiode.svg) |
 | 温度と湿度を、測り終わるのを待って読む | ★★★☆☆ | [humidity.glyph](examples/humidity.glyph) | [SVG](examples/humidity.svg) |
 | DHT22 から、温度と湿度を線 1 本で読む | ★★★☆☆ | [humidity-one.glyph](examples/humidity-one.glyph) | [SVG](examples/humidity-one.svg) |
@@ -1168,6 +1184,7 @@ R6  LOAD GND  10
 | I2C で好きな電圧を作る | ★★★☆☆ | [dac-i2c.glyph](examples/dac-i2c.glyph) | [SVG](examples/dac-i2c.svg) |
 | 抵抗だけの DA 変換（R-2R ラダー） | ★★★☆☆ | [dac-r2r.glyph](examples/dac-r2r.glyph) | [SVG](examples/dac-r2r.svg) |
 | SPI の DA 変換 IC で波を作る | ★★★☆☆ | [dac-spi.glyph](examples/dac-spi.glyph) | [SVG](examples/dac-spi.svg) |
+| 音の数字を送る：I2S と音の DAC | ★★★☆☆ | [i2s.glyph](examples/i2s.glyph) | [SVG](examples/i2s.svg) |
 | 可変抵抗のつまみを、MCU から回す | ★★★☆☆ | [digital-pot.glyph](examples/digital-pot.glyph) | [SVG](examples/digital-pot.svg) |
 | 電源を切っても残る記憶を、I2C で使う | ★★★☆☆ | [eeprom.glyph](examples/eeprom.glyph) | [SVG](examples/eeprom.svg) |
 | 時計の IC で、1 秒ごとの合図を作る | ★★★☆☆ | [rtc.glyph](examples/rtc.glyph) | [SVG](examples/rtc.svg) |
@@ -1177,6 +1194,7 @@ R6  LOAD GND  10
 | 同じアドレスのセンサーを 2 つ使う | ★★★★☆ | [i2c-switch.glyph](examples/i2c-switch.glyph) | [SVG](examples/i2c-switch.svg) |
 | RS-485 で、雑音のある所を通す | ★★★★☆ | [rs485.glyph](examples/rs485.glyph) | [SVG](examples/rs485.svg) |
 | CAN で、2 台が同時に送る | ★★★★☆ | [can.glyph](examples/can.glyph) | [SVG](examples/can.svg) |
+| 車の中の通信 LIN：線 1 本で送る | ★★★★☆ | [lin.glyph](examples/lin.glyph) | [SVG](examples/lin.svg) |
 | 速い信号の揺れを抵抗で抑える | ★★★★☆ | [damping.glyph](examples/damping.glyph) | [SVG](examples/damping.svg) |
 | 揺れを抑える抵抗は、信号を出す側に付ける | ★★★★☆ | [damper-side.glyph](examples/damper-side.glyph) | [SVG](examples/damper-side.svg) |
 | 長い線の反射を、終端抵抗で止める | ★★★★☆ | [reflection.glyph](examples/reflection.glyph) | [SVG](examples/reflection.svg) |
@@ -1209,6 +1227,7 @@ R6  LOAD GND  10
 | 加算：いくつかの信号を足し合わせる | ★★★☆☆ | [amp-sum.glyph](examples/amp-sum.glyph) | [SVG](examples/amp-sum.svg) |
 | 差動増幅：2 本の線の差だけを大きくする | ★★★☆☆ | [amp-difference.glyph](examples/amp-difference.glyph) | [SVG](examples/amp-difference.svg) |
 | オペアンプのオフセット：小さな電圧ほど、ずれが目立つ | ★★★☆☆ | [offset.glyph](examples/offset.glyph) | [SVG](examples/offset.svg) |
+| オペアンプの出力は、急には変われない | ★★★☆☆ | [slew.glyph](examples/slew.glyph) | [SVG](examples/slew.svg) |
 | 積分：流れ込んだ分をため続ける | ★★★☆☆ | [integrator.glyph](examples/integrator.glyph) | [SVG](examples/integrator.svg) |
 | 微分：変わる速さを電圧にする | ★★★☆☆ | [differentiator.glyph](examples/differentiator.glyph) | [SVG](examples/differentiator.svg) |
 | いちばん高い所を覚えておく | ★★★☆☆ | [peak-hold.glyph](examples/peak-hold.glyph) | [SVG](examples/peak-hold.svg) |
@@ -1219,6 +1238,7 @@ R6  LOAD GND  10
 | 比較器を並べて、一度に電圧を数にする | ★★★☆☆ | [adc-flash.glyph](examples/adc-flash.glyph) | [SVG](examples/adc-flash.svg) |
 | 逐次比較：半分ずつ絞り込んで、電圧を数にする | ★★★☆☆ | [adc-sar.glyph](examples/adc-sar.glyph) | [SVG](examples/adc-sar.svg) |
 | 計装アンプ：センサーに触らずに、わずかな差を読む | ★★★★☆ | [amp-instrument.glyph](examples/amp-instrument.glyph) | [SVG](examples/amp-instrument.svg) |
+| オペアンプの出力に容量があると、揺れる | ★★★★☆ | [cap-load.glyph](examples/cap-load.glyph) | [SVG](examples/cap-load.svg) |
 | 電源 1 つで、上下に振れる信号を扱う | ★★★★☆ | [virtual-ground.glyph](examples/virtual-ground.glyph) | [SVG](examples/virtual-ground.svg) |
 | 対数増幅：桁の違う大きさを、1 つの範囲に収める | ★★★★☆ | [amp-log.glyph](examples/amp-log.glyph) | [SVG](examples/amp-log.svg) |
 | 小さな信号を、ダイオードの電圧に邪魔されずに整流する | ★★★★☆ | [rectifier-precise.glyph](examples/rectifier-precise.glyph) | [SVG](examples/rectifier-precise.svg) |
@@ -1342,8 +1362,11 @@ R6  LOAD GND  10
 | リレーの 3 つの端子：COM、NO、NC | ★★☆☆☆ | [relay-contacts.glyph](examples/relay-contacts.glyph) | [SVG](examples/relay-contacts.svg) |
 | リレーを IC で動かす | ★★☆☆☆ | [relay-ic.glyph](examples/relay-ic.glyph) | [SVG](examples/relay-ic.svg) |
 | 3.3 V の電源だけで、リレーを動かす | ★★☆☆☆ | [relay-mos.glyph](examples/relay-mos.glyph) | [SVG](examples/relay-mos.svg) |
+| ソレノイドを、マイコンで動かす | ★★☆☆☆ | [solenoid.glyph](examples/solenoid.glyph) | [SVG](examples/solenoid.svg) |
+| 電球は、つけた瞬間に何倍もの電流が流れる | ★★☆☆☆ | [lamp-inrush.glyph](examples/lamp-inrush.glyph) | [SVG](examples/lamp-inrush.svg) |
 | フォト MOS リレーで、離れた 12 V を切る | ★★☆☆☆ | [ssr-dc.glyph](examples/ssr-dc.glyph) | [SVG](examples/ssr-dc.svg) |
 | モーターを、スイッチで回す | ★★☆☆☆ | [motor-one.glyph](examples/motor-one.glyph) | [SVG](examples/motor-one.svg) |
+| モーターを、早く止める | ★★☆☆☆ | [motor-brake.glyph](examples/motor-brake.glyph) | [SVG](examples/motor-brake.svg) |
 | サーボの向きを、パルスの幅で決める | ★★☆☆☆ | [servo.glyph](examples/servo.glyph) | [SVG](examples/servo.svg) |
 | スイッチでモーターの向きを選ぶ | ★★☆☆☆ | [select.glyph](examples/select.glyph) | [SVG](examples/select.svg) |
 | 部品 1 つで LED の電流をそろえる | ★★☆☆☆ | [jfet-constant.glyph](examples/jfet-constant.glyph) | [SVG](examples/jfet-constant.svg) |
@@ -1373,6 +1396,7 @@ R6  LOAD GND  10
 | 3 つの巻線を順に流す：ブラシレスモーター | ★★★★☆ | [bldc.glyph](examples/bldc.glyph) | [SVG](examples/bldc.svg) |
 | ゲートの抵抗とダイオード | ★★★★☆ | [gate-diode.glyph](examples/gate-diode.glyph) | [SVG](examples/gate-diode.svg) |
 | MOSFET のゲートを専用の IC で動かす | ★★★★☆ | [gate-driver.glyph](examples/gate-driver.glyph) | [SVG](examples/gate-driver.svg) |
+| 上下の MOSFET が、同時にオンになる | ★★★★☆ | [dead-time.glyph](examples/dead-time.glyph) | [SVG](examples/dead-time.svg) |
 | つまみで LED の電流を決める | ★★★★☆ | [current-set.glyph](examples/current-set.glyph) | [SVG](examples/current-set.svg) |
 | 片側が GND の相手に、決めた電流を流す | ★★★★☆ | [current-ground.glyph](examples/current-ground.glyph) | [SVG](examples/current-ground.svg) |
 | 流れすぎを、トランジスター 2 つで抑える | ★★★★☆ | [current-limit.glyph](examples/current-limit.glyph) | [SVG](examples/current-limit.svg) |
@@ -1467,6 +1491,7 @@ R6  LOAD GND  10
 | 電源を入れた瞬間に流れ込む電流を抑える | ★★★★☆ | [inrush.glyph](examples/inrush.glyph) | [SVG](examples/inrush.svg) |
 | ボタンで入れ、自分で切る電源 | ★★★★☆ | [soft-latch.glyph](examples/soft-latch.glyph) | [SVG](examples/soft-latch.svg) |
 | 電源の出力インピーダンスを、周波数を変えて見る | ★★★★☆ | [supply-impedance.glyph](examples/supply-impedance.glyph) | [SVG](examples/supply-impedance.svg) |
+| 離れたコイルへ、電気を送る（ワイヤレス給電） | ★★★★☆ | [wireless-power.glyph](examples/wireless-power.glyph) | [SVG](examples/wireless-power.svg) |
 | 高い電池でも低い電池でも、同じ電圧を作る（SEPIC） | ★★★★★ | [sepic.glyph](examples/sepic.glyph) | [SVG](examples/sepic.svg) |
 | DC/DC コンバーターの IC で 12 V から 5 V を作る | ★★★★★ | [buck-ic.glyph](examples/buck-ic.glyph) | [SVG](examples/buck-ic.svg) |
 | DC/DC コンバーターの IC で 5 V から 12 V を作る | ★★★★★ | [boost-ic.glyph](examples/boost-ic.glyph) | [SVG](examples/boost-ic.svg) |

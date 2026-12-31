@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="755" height="378" viewBox="-198 -70 755 378" role="img" lang="ja">
+<title>ソレノイドを、マイコンで動かす</title>
+<desc>L1 40 mH 12 Ω ソレノイドのコイル: V12 - D; D1: D - V12; M1 Vth 1.5 V 50 mΩ 最大 30 V: D - G - GND; R1 100 Ω: OUT - G; R2 100 kΩ: G - GND; MCU.OUT (output): OUT</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.frame rect{stroke-width:1.4;stroke-dasharray:6 4}.frame text{font-weight:650}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env,.frame rect{stroke:#6a7280}.frame rect{fill:#f1f4f6}.frame .pin{fill:#1d222b}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env,.frame rect{stroke:#93a0b3}.frame rect{fill:#1b212d}.frame .pin{fill:#e4e8ef}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="-198" y="-70" width="755" height="378"/>
+<linearGradient id="MCU-fill" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="MCU-line" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M-170 110H-8A8 8 0 0 1 0 118V242A8 8 0 0 1 -8 250H-170" fill="url(#MCU-fill)" stroke="url(#MCU-line)" stroke-width="1.5"/>
+<g id="MCU"><title>MCU</title>
+  <g id="MCU.OUT"><title>MCU.OUT</title>
+  <path class="w" d="M0 180H-58"/>
+  <path class="s" d="M-84 165V195L-58 180Z"/>
+  <path class="a" d="M-84 180H-136"/>
+</g>
+  <text x="-14" y="135" text-anchor="end"><tspan class="id">MCU</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+  <text class="pin" x="-10" y="171" text-anchor="end">OUT</text>
+</g>
+<g id="net-OUT"><title>OUT</title>
+  <path class="w" d="M0 180H70"/>
+</g>
+<g id="net-D"><title>D</title>
+  <path class="w" d="M310 110V150M310 110H490"/>
+  <path class="w" d="M310 75V110"/>
+  <path class="w" d="M490 75V110"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M310 210V270"/>
+  <path class="w" d="M200 255V270"/>
+</g>
+<g id="net-V12"><title>V12</title>
+  <path class="w" d="M310 -20V15"/>
+  <path class="w" d="M490 -20V15"/>
+</g>
+<g id="net-G"><title>G</title>
+  <path class="w" d="M130 180H280"/>
+  <path class="w" d="M200 180V195"/>
+</g>
+<path class="s" d="M299 270H321M303 275H317M307 280H313"/>
+<path class="s" d="M298 -20H322"/>
+<text x="310" y="-30" text-anchor="middle"><tspan class="id">V12</tspan><tspan class="v" dx="6">12 V</tspan></text>
+<path class="s" d="M478 -20H502"/>
+<text x="490" y="-30" text-anchor="middle"><tspan class="id">V12</tspan><tspan class="v" dx="6">12 V</tspan></text>
+<path class="s" d="M189 270H211M193 275H207M197 280H203"/>
+<g id="R1"><title>R1</title>
+  <g transform="translate(100 180) rotate(-90)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text x="100" y="160" text-anchor="middle"><tspan class="id">R1</tspan><tspan class="v" dx="6">100 Ω</tspan></text>
+</g>
+<g id="M1"><title>M1</title>
+  <g transform="translate(310 180)"><path class="w" d="M-30 0H-17"/><path class="s" d="M-17 -13V13M-11 -17V-7M-11 -4V4M-11 7V17M-11 -12H0V-30M-11 12H0V30M0 12V0H-11"/><path class="si" d="M-10.5 0L-3.5 -4V4Z"/></g>
+  <text class="id" x="326" y="164" text-anchor="start">M1</text>
+  <text class="v" x="326" y="183" text-anchor="start">Vth 1.5 V 50 mΩ</text>
+  <text class="n" x="326" y="202" text-anchor="start">最大 30 V</text>
+</g>
+<g id="L1"><title>L1</title>
+  <g transform="translate(310 45)"><path class="w" d="M0 -30V-24M0 24V30"/><path class="s" d="M0 -24a8 8 0 0 1 0 16a8 8 0 0 1 0 16a8 8 0 0 1 0 16"/></g>
+  <text class="id" x="330" y="31" text-anchor="start">L1</text>
+  <text class="v" x="330" y="50" text-anchor="start">40 mH 12 Ω</text>
+  <text class="n" x="330" y="69" text-anchor="start">ソレノイドのコイル</text>
+</g>
+<g id="D1"><title>D1</title>
+  <g transform="translate(490 45) scale(1 -1)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-7 14H-11V9H11V4H7"/><path class="w" d="M0 -9V9"/></g>
+  <text class="id" x="510" y="50" text-anchor="start">D1</text>
+</g>
+<g id="R2"><title>R2</title>
+  <g transform="translate(200 225)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="220" y="221" text-anchor="start">R2</text>
+  <text class="v" x="220" y="240" text-anchor="start">100 kΩ</text>
+</g>
+<circle class="dot" cx="310" cy="110" r="3.6"/>
+<circle class="dot" cx="200" cy="180" r="3.6"/>
+<text class="net" x="35" y="171" text-anchor="middle">OUT</text>
+<text class="net" x="400" y="101" text-anchor="middle">D</text>
+<text class="net" x="240" y="171" text-anchor="middle">G</text>
+</svg>

@@ -52,7 +52,8 @@ led-digits-anode | アノードコモンの場合。High と Low が逆になる
 segment-decoder | 数を 4 本で渡すと、IC が形に直す | Four lines give the number, and an IC makes the shape
 max7219 | 8 桁まで、IC が全部受け持つ | Up to eight digits, all done by an IC
 lcd | 文字も出せる。線が多く要る | Letters as well, but it takes many lines
-lcd-i2c | 文字の画面を、2 本の線で使う | The same display over two wires`),
+lcd-i2c | 文字の画面を、2 本の線で使う | The same display over two wires
+oled | 点で描く。文字の大きさも絵も自由だが、形はマイコンが持つ | Drawn with dots: letters of any size and pictures, but the MCU has to know their shapes`),
   ] },
   { id: "g-input", title: w("ボタンとつまみ", "Buttons and knobs"), ways: [
     way("button-side", "ボタンを押した時の向き", "What a button gives when pressed", `
@@ -122,7 +123,8 @@ rs232 | 1 対 1 で、十数 m まで。昔からの機器に | One to one, up t
 midi | 電気を切り離して送る。楽器どうしに | Isolated, between instruments
 current-loop | 電流で送る。線の抵抗に影響されず、断線も分かる | As a current. The resistance of the wire does not matter, and a break shows
 rs485 | 2 本の差で送る。1 km ほどまで、何台でも | As a difference of two wires. About 1 km, and many parts
-can | 差で送り、ぶつかっても大事なほうが残る。車や機械に | A difference too, and when two send at once the more important wins. For cars and machines`),
+can | 差で送り、ぶつかっても大事なほうが残る。車や機械に | A difference too, and when two send at once the more important wins. For cars and machines
+lin | 線 1 本を 12 V で。遅いが安い。車の中の小さな部品に | A single wire at 12 V. Slow but cheap, for small parts in a car`),
     way("memory", "データを残しておく", "Keeping data", `
 eeprom | 1 バイトずつ書ける。設定などの少ないデータに | Written byte by byte, for a few settings
 flash | 大きなデータに。消してから、まとめて書く | For large data. It is erased first and written in blocks`),
@@ -206,12 +208,17 @@ triac | 波の途中でオンにする。ランプ向き。雑音が多い | By 
 dimmer | マイコンなし。つまみだけで、同じことをする | The same with only a knob and no microcontroller`),
     way("dc-motor", "モーターを動かす", "Driving a motor", `
 motor-one | スイッチで回すだけ。逃げ道のダイオードを付ける | Only a switch, with a diode for the current to go on in
+motor-brake | 止める時に、2 本の線をつなぐ。離すだけより、ずっと早く止まる | Its wires are joined to stop it, far sooner than by just letting go
 select | リレーなどの接点で、向きを変える | Contacts change its direction
 servo | 角度を指定するだけでよい | You only tell it the angle
 motor | 一方向に、速さを変える | One direction, at any speed
 h-bridge | トランジスター 4 つで、向きも速さも変える | Four transistors change direction and speed
 motor-driver | 同じことを IC で行う。守りも入っている | The same from an IC, with its protection
 bldc | ブラシがなく長持ち。トランジスター 6 つを順に切り替える | No brushes to wear down, but six transistors to switch in turn`),
+    way("rush", "入れた瞬間に、大きな電流が流れるもの", "What takes a large current as it is switched on", `
+lamp-inrush | 電球。冷えている間は抵抗が小さい | A lamp, whose resistance is low while it is cold
+motor-start | モーター。止まっている間は、逆らう電圧を作らない | A motor, which makes no voltage against it while it stands still
+inrush | 大きなコンデンサー。空の間は、つながった電線と同じ。抑え方も見る | A large capacitor, as good as a wire while it is empty. And how to hold it back`),
     way("steppers", "ステッピングモーターを回す", "Turning a stepper motor", `
 stepper-unipolar | 5 本線のモーターを、2 つずつ流して回す | A motor with five wires, two coils at a time
 stepper-half | 1 つと 2 つを交互に流し、半分の角度で進む | One coil, then two, for steps half as large
@@ -227,6 +234,7 @@ amp-switching | 速い入り切りで増幅する。熱が少ない | Amplifies 
     way("gates", "MOSFET のゲートを動かす", "Driving the gate of a MOSFET", `
 gate-diode | 抵抗とダイオードで、切る時だけ速くする | A resistor and a diode, to turn it off faster
 gate-driver | IC で大きな電流を流し、素早く入り切りする | An IC gives a large current, for fast switching
+dead-time | 上下 2 つを動かす時は、両方を切る時間をはさむ | With one above the other, a pause in which both are off
 bootstrap | 電源の側の N チャネルを、電源より高い電圧で動かす | For an N-channel at the supply, with a voltage above it`),
   ] },
   { id: "g-supply", title: w("電源", "Supplies"), ways: [
@@ -293,6 +301,10 @@ amplify | 非反転。入力が電流を取らない | Not inverted, and it take
 amp-sum | いくつもの信号を足す | Adds several signals
 amp-difference | 2 つの差を取る | Takes the difference of two
 amp-instrument | 差を取り、しかも入力が電流を取らない | Takes the difference without taking any current`),
+    way("op-limits", "オペアンプが追いつかない時", "When an op-amp cannot keep up", `
+slew | 大きな波が三角になる。出力が変わる速さの限り | A large wave turns into a triangle: how fast the output can change
+cap-load | 出力の先の容量で揺れる。抵抗を 1 本はさむ | It rings with a capacitance at its output. One resistor in between
+op-amp-model | 速い信号ほど、倍率が落ちる。中身から考える | The faster the signal, the less it gains. Worked out from the inside`),
     way("one-transistor", "トランジスター 1 つで増幅する", "Amplifying with one transistor", `
 emitter-follower | コレクター接地。電圧はそのまま、電流を増やす | Common collector: the same voltage with more current
 jfet-amplify | JFET のソースフォロワー。とても弱い信号を受ける | A source follower with a JFET, for very weak sources
@@ -337,6 +349,7 @@ rc | PWM をならす。部品は少ないが、変化が遅い | PWM made smoot
 dac-r2r | 抵抗だけ。速いが、端子が多く要る | Resistors only. Fast, but it takes many pins
 dac-i2c | IC に送る。正確で、線は 2 本 | Sent to an IC, exact, over two wires
 dac-spi | IC に送る。もっと速い | Sent to an IC, faster still
+i2s | 音の数を、決まった間隔で送り続ける | The numbers of a sound, sent without a break at an even pace
 digital-pot | 抵抗の値を変える | Changes a resistance instead`),
     way("adc-inside", "AD 変換のしくみ", "How converters work", `
 adc-flash | 全部を一度に比べる。いちばん速く、部品が多い | Compares all at once. The fastest, with the most parts

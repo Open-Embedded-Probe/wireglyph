@@ -145,6 +145,7 @@ digit-counter 4 display gate memory
 max7219 4 display spi
 matrix-i2c 4 display i2c
 lcd-i2c 4 display i2c
+oled 4 display i2c
 lcd 4 display` },
   { id: "sensor", title: { ja: "センサーで測る", en: "Measuring with sensors" }, examples: `
 thermistor 1 adc
@@ -165,6 +166,7 @@ adc-source 3 battery adc
 ground-shift 3 adc noise
 aliasing 3 adc noise time
 light-sensor 3 i2c sensor
+gas 3 sensor adc
 photodiode 3 adc amplify
 humidity 3 i2c sensor
 humidity-one 3 wire1 sensor
@@ -200,6 +202,7 @@ adc-i2c 3 i2c adc amplify
 dac-i2c 3 i2c dac
 dac-r2r 3 dac
 dac-spi 3 spi dac
+i2s 3 sound dac
 digital-pot 3 spi dac
 eeprom 3 i2c memory
 rtc 3 i2c time
@@ -209,6 +212,7 @@ io-expander-quasi 3 i2c pins
 i2c-switch 4 i2c pins sensor
 rs485 4 serial
 can 4 serial
+lin 4 serial
 damping 4 noise
 damper-side 4 noise
 reflection 4 guard noise
@@ -233,6 +237,7 @@ amplify 3 amplify adc current
 amp-sum 3 amplify
 amp-difference 3 amplify
 offset 3 amplify
+slew 3
 integrator 3
 differentiator 3
 peak-hold 3 memory
@@ -243,6 +248,7 @@ window 3
 adc-flash 3 adc inside
 adc-sar 3 adc inside
 amp-instrument 4 amplify sensor
+cap-load 4 noise
 virtual-ground 4 amplify supply
 amp-log 4 amplify
 rectifier-precise 4
@@ -346,8 +352,11 @@ relay 2
 relay-contacts 2
 relay-ic 2
 relay-mos 2
+solenoid 2
+lamp-inrush 2
 ssr-dc 2
 motor-one 2 motor
+motor-brake 2 motor
 servo 2 pwm motor
 select 2 motor
 jfet-constant 2 current
@@ -377,6 +386,7 @@ h-bridge-sense 4 motor current
 bldc 4 motor
 gate-diode 4
 gate-driver 4
+dead-time 4
 current-set 4 current
 current-ground 4 current
 current-limit 4 current guard
@@ -459,6 +469,7 @@ buck-boost 4 supply pwm
 inrush 4 supply guard
 soft-latch 4 supply battery
 supply-impedance 4 supply match
+wireless-power 4 supply apart
 sepic 5 supply pwm battery
 buck-ic 5 supply
 boost-ic 5 supply

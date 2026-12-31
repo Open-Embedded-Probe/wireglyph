@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="533" height="576" viewBox="-198 82 533 576" role="img" lang="ja">
+<title>音の数字を送る：I2S と音の DAC</title>
+<desc>R1 10 kΩ アンプの入力: L - GND; R2 10 kΩ アンプの入力: R - GND; MCU.BCK (output): BCK; MCU.LRCK (output): LRCK; MCU.DOUT (output): DATA; U1.BCK (input): BCK; U1.LRCK (input): LRCK; U1.DIN (input): DATA; U1.OUTL (output): L; U1.OUTR (output): R</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.frame rect{stroke-width:1.4;stroke-dasharray:6 4}.frame text{font-weight:650}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env,.frame rect{stroke:#6a7280}.frame rect{fill:#f1f4f6}.frame .pin{fill:#1d222b}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env,.frame rect{stroke:#93a0b3}.frame rect{fill:#1b212d}.frame .pin{fill:#e4e8ef}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="-198" y="82" width="533" height="576"/>
+<linearGradient id="MCU-fill" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="MCU-line" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M-170 110H-8A8 8 0 0 1 0 118V382A8 8 0 0 1 -8 390H-170" fill="url(#MCU-fill)" stroke="url(#MCU-line)" stroke-width="1.5"/>
+<linearGradient id="U1-fill" gradientUnits="userSpaceOnUse" x1="306.65" y1="0" x2="216.65" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="U1-line" gradientUnits="userSpaceOnUse" x1="306.65" y1="0" x2="216.65" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M306.65 110H118A8 8 0 0 0 110 118V592A8 8 0 0 0 118 600H306.65" fill="url(#U1-fill)" stroke="url(#U1-line)" stroke-width="1.5"/>
+<g id="MCU"><title>MCU</title>
+  <g id="MCU.BCK"><title>MCU.BCK</title>
+  <path class="w" d="M0 180H-58"/>
+  <path class="s" d="M-84 165V195L-58 180Z"/>
+  <path class="a" d="M-84 180H-136"/>
+</g>
+  <g id="MCU.LRCK"><title>MCU.LRCK</title>
+  <path class="w" d="M0 250H-58"/>
+  <path class="s" d="M-84 235V265L-58 250Z"/>
+  <path class="a" d="M-84 250H-136"/>
+</g>
+  <g id="MCU.DOUT"><title>MCU.DOUT</title>
+  <path class="w" d="M0 320H-58"/>
+  <path class="s" d="M-84 305V335L-58 320Z"/>
+  <path class="a" d="M-84 320H-136"/>
+</g>
+  <text x="-14" y="135" text-anchor="end"><tspan class="id">MCU</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+  <text class="pin" x="-10" y="171" text-anchor="end">BCK</text>
+  <text class="pin" x="-10" y="241" text-anchor="end">LRCK</text>
+  <text class="pin" x="-10" y="311" text-anchor="end">DOUT</text>
+</g>
+<g id="U1"><title>U1</title>
+  <g id="U1.BCK"><title>U1.BCK</title>
+  <path class="w" d="M110 180H168"/>
+  <path class="s" d="M168 165V195L194 180Z"/>
+  <path class="a" d="M194 180H272.65"/>
+</g>
+  <g id="U1.LRCK"><title>U1.LRCK</title>
+  <path class="w" d="M110 250H168"/>
+  <path class="s" d="M168 235V265L194 250Z"/>
+  <path class="a" d="M194 250H272.65"/>
+</g>
+  <g id="U1.DIN"><title>U1.DIN</title>
+  <path class="w" d="M110 320H168"/>
+  <path class="s" d="M168 305V335L194 320Z"/>
+  <path class="a" d="M194 320H272.65"/>
+</g>
+  <g id="U1.OUTL"><title>U1.OUTL</title>
+  <path class="w" d="M110 410H168"/>
+  <path class="s" d="M194 395V425L168 410Z"/>
+  <path class="a" d="M194 410H272.65"/>
+</g>
+  <g id="U1.OUTR"><title>U1.OUTR</title>
+  <path class="w" d="M110 530H168"/>
+  <path class="s" d="M194 515V545L168 530Z"/>
+  <path class="a" d="M194 530H272.65"/>
+</g>
+  <text x="124" y="135" text-anchor="start"><tspan class="id">U1</tspan><tspan class="v" dx="6">PCM5102 3.3 V</tspan></text>
+  <text class="pin" x="120" y="171" text-anchor="start">BCK</text>
+  <text class="pin" x="120" y="241" text-anchor="start">LRCK</text>
+  <text class="pin" x="120" y="311" text-anchor="start">DIN</text>
+  <text class="pin" x="120" y="401" text-anchor="start">OUTL</text>
+  <text class="pin" x="120" y="521" text-anchor="start">OUTR</text>
+</g>
+<g id="net-BCK"><title>BCK</title>
+  <path class="w" d="M0 180H110"/>
+</g>
+<g id="net-LRCK"><title>LRCK</title>
+  <path class="w" d="M0 250H110"/>
+</g>
+<g id="net-DATA"><title>DATA</title>
+  <path class="w" d="M0 320H110"/>
+</g>
+<g id="net-L"><title>L</title>
+  <path class="w" d="M0 410H110"/>
+  <path class="w" d="M0 410V425"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M0 485V500"/>
+  <path class="w" d="M0 605V620"/>
+</g>
+<g id="net-R"><title>R</title>
+  <path class="w" d="M0 530H110"/>
+  <path class="w" d="M0 530V545"/>
+</g>
+<path class="s" d="M-11 500H11M-7 505H7M-3 510H3"/>
+<path class="s" d="M-11 620H11M-7 625H7M-3 630H3"/>
+<g id="R1"><title>R1</title>
+  <g transform="translate(0 455)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="20" y="451" text-anchor="start">R1</text>
+  <text class="v" x="20" y="470" text-anchor="start">10 kΩ</text>
+  <text class="n" x="20" y="489" text-anchor="start">アンプの入力</text>
+</g>
+<g id="R2"><title>R2</title>
+  <g transform="translate(0 575)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="20" y="571" text-anchor="start">R2</text>
+  <text class="v" x="20" y="590" text-anchor="start">10 kΩ</text>
+  <text class="n" x="20" y="609" text-anchor="start">アンプの入力</text>
+</g>
+<text class="net" x="55" y="171" text-anchor="middle">BCK</text>
+<text class="net" x="55" y="241" text-anchor="middle">LRCK</text>
+<text class="net" x="55" y="311" text-anchor="middle">DATA</text>
+<text class="net" x="55" y="401" text-anchor="middle">L</text>
+<text class="net" x="55" y="521" text-anchor="middle">R</text>
+</svg>

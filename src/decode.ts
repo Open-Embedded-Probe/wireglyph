@@ -16,7 +16,7 @@ const lampsOf = (doc: Doc): string[] => doc.pins.filter((p) => p.name === "DIN" 
 /** The lines on which a receiver for infrared light tells what it finds. */
 const eyesOf = (doc: Doc): string[] => doc.pins.filter((p) => p.name === "OUT" && logicOf(doc.parts.get(p.part)?.type)?.eye).map((p) => p.net);
 /** Whether bytes are told over one of the waves of this circuit. */
-export const tellsBytes = (doc: Doc): boolean => { const asked = doc.show.waves.map((w) => w.name).filter((n) => !n.includes(".")); return doc.sends.some(({ bus, pins }) => { if (bus === "lcd") return false; const nets = [netOf(doc, pins[bus === "uart" || bus === "ws2812" || bus === "1wire" || bus === "dht" || bus === "nec" ? 0 : 1]!), ...(bus === "spi" ? answersOn(doc, pins[0]!) : []), ...(bus === "ws2812" ? lampsOf(doc) : []), ...(bus === "nec" ? eyesOf(doc) : [])]; return !asked.length || nets.some((n) => asked.includes(n)); }); };
+export const tellsBytes = (doc: Doc): boolean => { const asked = doc.show.waves.map((w) => w.name).filter((n) => !n.includes(".")); return doc.sends.some(({ bus, pins }) => { if (bus === "lcd") return false; const nets = [netOf(doc, pins[bus === "uart" || bus === "ws2812" || bus === "1wire" || bus === "dht" || bus === "nec" ? 0 : bus === "i2s" ? 2 : 1]!), ...(bus === "spi" ? answersOn(doc, pins[0]!) : []), ...(bus === "ws2812" ? lampsOf(doc) : []), ...(bus === "nec" ? eyesOf(doc) : [])]; return !asked.length || nets.some((n) => asked.includes(n)); }); };
 const known = new WeakMap<Run, Map<string, Byte[]>>();
 
 /** The bytes on each net that a line of @drive sends some over, and on that they come back over. */
@@ -63,6 +63,9 @@ export function bytesOf(doc: Doc, run: Run): Map<string, Byte[]> {
         const from = at + 10 * k * T, v = Array.from({ length: 8 }, (_, j) => Number(levelAt(e, from + (j + 1.5) * T)) << j).reduce((a, b) => a + b);
         return { from, to: from + 10 * T, told: [...(v > 0x20 && v < 0x7f ? [`"${String.fromCharCode(v)}" ${hex(v)}`] : []), hex(v)] };
       }));
+    } else if (bus === "i2s") { // the first bit is there a clock after LRCK changed
+      const [bck, lrck, din] = nets as [string, string, string], t = T / 32, [side, e] = [edges(lrck), edges(din)], ups = edges(bck).filter((x) => x.high && !x.first && x.t > at && x.t < at + (16 * bytes.length + 1) * t).map((x) => x.t);
+      add(din, Array.from({ length: Math.floor((ups.length - 1) / 16) }, (_, k): Byte => { const own = ups.slice(16 * k + 1, 16 * k + 17), v = own.reduce((s, u) => 2 * s + Number(levelAt(e, u)), 0), told = String(v > 32767 ? v - 65536 : v).replace("-", "−"); return { from: own[0]! - t / 2, to: own[15]! + t / 2, told: [`${levelAt(side, ups[16 * k]!) ? "R" : "L"} ${told}`, told] }; }));
     } else if (bus === "spi") { // the data counts as the clock goes up; what comes back does so at the same time
       const [sck, mosi] = nets as [string, string], end = at + (8 * bytes.length + 1) * T, ups = edges(sck).filter((x) => x.high && !x.first && x.t > at && x.t < end).map((x) => x.t);
       for (const net of new Set([mosi, ...answersOn(doc, pins[0]!)])) {

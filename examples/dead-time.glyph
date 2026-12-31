@@ -1,0 +1,78 @@
+title 上下の MOSFET が、同時にオンになる
+power VM 5
+R3   VM VP 50m  "電源の線"
+C1   VP GND 10u
+M1   SW G1 VP  pmos 1.5V 50m
+M2   SW G2 GND 1.5V 50m
+R1   HI G1 100
+R2   LO G2 100
+C2   G1 GND 1n assumed "ゲートの容量"
+C3   G2 GND 1n assumed "ゲートの容量"
+R4   SW GND 10  "負荷"
+part MCU 5V
+pin MCU.HI HI output
+pin MCU.LO LO output
+
+@drive
+  time 12u
+  MCU.HI on 0..2u 3.7u..8.3u 9.7u..12u
+  MCU.LO on 0..2u 4u..8u 10u..12u
+
+@show
+  slider R1 R2 47..470
+  wave G1 G2 together
+  wave SW M1
+  zoom 1.8u..2.8u "同時に切り替えた所" "G1 と G2 が、同じ坂を下りています。その途中で、M1 の電流が針のように跳ね上がります。"
+  zoom 7.8u..8.9u "間を空けた所" "先に G2 が下がり、0.3 µs 後に G1 が下がります。M1 の電流は、負荷の分だけです。"
+  at 2.1u
+  note "モーターや電源の回路では、電源側の M1 と GND 側の M2 を交互にオンにします。2 つが同時にオンになると、電源が短絡し、大きな電流が 2 つを通り抜けます。これを貫通電流といいます。"
+  note "MCU が 2 つを同じ瞬間に切り替えても、同時オンは起きます。ゲートの電圧は坂を描いて動くので、片方が切れきる前に、もう片方がオンになり始めるからです。2 µs の所がそれです。"
+  note "2 回目からは、片方を切り、0.3 µs 待ってから、もう片方を入れています。この待ち時間をデッドタイムといいます。電流の針は消えます。"
+  note "M1 は P チャネルなので、HI が Low の間にオンになります。どちらもオフの間が、HI が High で LO が Low の間です。"
+
+@learn
+  need mosfet pmos gate-charge rc-time low-high-side body-diode power
+  why "なぜ、ゲートの電圧はすぐに変わらないのか" "ゲートがコンデンサーと同じだからです。R1 と R2 を通して電気を入れ替える間、電圧は坂を描きます。坂の真ん中では、M1 も M2 も半分オンです。R1 と R2 を大きくすると坂がゆるくなり、0.3 µs の待ちでも足りなくなります。"
+  why "なぜ、待ちすぎてもいけないのか" "待つ間、コイルやモーターの電流は、MOSFET の中のダイオードを通ります。オンになった MOSFET より電圧が多くかかり、その分が熱になります。同時オンが起きない範囲で、できるだけ短くします。"
+  care "壊れなくても、熱くなる" "1 回は短くても、1 秒に何万回もくり返すからです。モーターを止めていても MOSFET が熱いなら、貫通電流を疑います。電源の線の電流をオシロスコープで見ると、切り替えのたびに針が見えます。"
+  care "デッドタイムは、タイマーか IC に任せる" "プログラムで順に切り替えると、割り込みなどで順番や間隔がずれます。多くのマイコンのタイマーには、2 つの出力に待ち時間を付ける働きがあります。上下を 1 つで動かすゲートドライバー IC にも、同時オンを防ぐものがあります。"
+  care "温度と部品のばらつきを見込む" "MOSFET が切れる時間は、品によって、また熱い時と冷たい時で変わります。データシートのいちばん長い値で計算し、最後は実物の波形で確かめます。"
+  step 1u "HI も LO も High です。M2 だけがオンで、SW は {V(SW)} です。"
+  step 2.1u "2 µs に、HI と LO が同時に Low になりました。G1 も G2 も {V(G1)} まで下がった途中です。M1 はもうオンになり、M2 はまだ切れていません。M2 に {I(M2)} が流れ、電源から GND へ通り抜けています。"
+  step 3u "M2 が切れ、SW は {V(SW)} になりました。M1 の電流は {I(M1)} で、負荷の R4 の分だけです。"
+  step 3.95u "今度は、先に HI だけを High にしました。M1 が切れ、SW は {V(SW)} です。M2 はまだオンにしていません。"
+  step 8.2u "M2 を切って 0.2 µs です。G2 は {V(G2)} まで下がり、M2 は切れています。M1 はまだオフのままなので、通り抜ける道はありません。"
+  step 9u "その後で M1 をオンにしました。M1 の電流は {I(M1)} で、2 µs の時のような針はありません。"
+  calc P = VM * 5A W "同時にオンの間に、2 つの MOSFET が受ける熱です。ほんの一瞬ですが、普段の 1000 倍を超えます。"
+  calc P * 70ns * 200000 / 1s W "1 秒に 10 万回、行きと帰りで 20 万回くり返した時の、平均の熱です。針の幅を 70 ns としました。仕事をしない熱が、これだけ増えます。"
+  calc (R1 + 50Ω) * C2 s "ゲートの坂の速さの目安です。50 Ω は MCU の端子の抵抗です。デッドタイムは、これの 2 倍以上にします。"
+
+@style
+  lang ja
+
+@text en
+  title Both MOSFETs are on at once
+  R3 "wire of the supply"
+  C2 "of the gate"
+  C3 "of the gate"
+  R4 "load"
+  zoom "switched together" "G1 and G2 go down the same slope. Halfway, the current of M1 shoots up like a needle."
+  zoom "with a pause" "First G2 goes down, and 0.3 µs later G1. M1 carries only the current of the load."
+  note "In circuits for motors and supplies, M1 at the supply and M2 at ground are on in turn. If both are on at once, they short the supply and a large current goes straight through them. That is called shoot-through."
+  note "It happens even if the MCU switches both in the same moment. The voltage of a gate moves along a slope, so one begins to turn on before the other is off. That is what is seen at 2 µs."
+  note "From the second time on, one is turned off, and the other on only 0.3 µs later. This pause is called dead time. The needle is gone."
+  note "M1 is a P channel one, so it is on while HI is Low. Both are off while HI is High and LO is Low."
+  why "Why the voltage of a gate does not change at once" "A gate is like a capacitor. While its charge goes through R1 or R2, its voltage moves along a slope, and in the middle of it both M1 and M2 are half on. With larger R1 and R2 the slope is gentler, and 0.3 µs are not enough any more."
+  why "Why not to wait too long either" "In the pause the current of a coil or a motor goes through the diode in a MOSFET. That has more voltage across it than a MOSFET that is on, and the rest is heat. Make it as short as it can be without both being on."
+  care "It gets hot even if it does not break" "Once is short, but it comes tens of thousands of times a second. If the MOSFETs are hot while the motor stands still, suspect shoot-through. An oscilloscope on the current of the supply shows a needle at each change."
+  care "Leave dead time to a timer or an IC" "Switched one after the other by a program, their order and pause change with interrupts. The timers of many MCUs can put a pause between two outputs. Some gate driver ICs for a pair keep both from being on as well."
+  care "Allow for heat and for differences" "How long a MOSFET takes to turn off differs from one to the next, and between hot and cold. Reckon with the longest time in the datasheet, and look at the real waves in the end."
+  step "HI and LO are both High. Only M2 is on, and SW is at {V(SW)}."
+  step "At 2 µs HI and LO went Low together. G1 and G2 are on their way down, at {V(G1)}. M1 is on already and M2 is not off yet. {I(M2)} flow through M2, straight from the supply to ground."
+  step "M2 is off and SW is at {V(SW)}. The current of M1 is {I(M1)}, only that of the load, R4."
+  step "This time only HI went High at first. M1 is off, and SW is at {V(SW)}. M2 is not turned on yet."
+  step "0.2 µs after M2 was turned off. G2 is down to {V(G2)} and M2 is off. M1 is still off too, so there is no way through."
+  step "Then M1 was turned on. Its current is {I(M1)}, without a needle such as at 2 µs."
+  calc "The heat in the two MOSFETs while both are on. It is only for a moment, but over 1000 times as much as usual."
+  calc "The average heat at 100,000 times a second, each with two changes, and with 70 ns for the needle. All of it does no work."
+  calc "How fast the slope of a gate is. The 50 Ω are those of the pin of the MCU. Make the dead time at least twice this."

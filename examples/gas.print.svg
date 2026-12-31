@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="887" height="681" viewBox="0 0 887 681" role="img" lang="ja">
+<title>ガスセンサーを読む：ヒーターと、変わる抵抗</title>
+<desc>R1 31 Ω MQ-2 のヒーター: V5 - GND; R2 40 kΩ MQ-2 の感じる部分: V5 - AO; R3 10 kΩ: AO - ADC; R4 18 kΩ: ADC - GND; MCU.A0 (analog): ADC</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.frame rect{stroke-width:1.4;stroke-dasharray:6 4}.frame text{font-weight:650}.flow,.grid,.trace,.ghost,.dig,.now{fill:none;stroke-linejoin:round}.flow{stroke-width:4.5;stroke-linecap:round;opacity:.55}.amp,.state,.lane{font-size:13px;font-weight:650}.gate.on{stroke-width:3.4}.burst{fill-opacity:.3;stroke-width:2;stroke-linejoin:round}.warn{font-weight:650}.off{opacity:.38}.gone{opacity:.22}.tick{font-size:12px}.said{paint-order:stroke;stroke-width:4;stroke-linejoin:round}.band{opacity:.13}.trace{stroke-width:2.4}.two{stroke-dasharray:9 4}.three{stroke-dasharray:2 3.5}.four{stroke-dasharray:11 3 2 3}.key{font-size:13px;font-weight:600}.ghost{stroke-width:1.4;stroke-dasharray:5 4}.dig{stroke-width:2.2}.lamp{stroke-width:1.5}.span{opacity:.1}.tab{opacity:.18}.named{font-size:12.5px;font-weight:650}.whole,.seen{fill-opacity:.16;stroke-width:1.2}.whole{fill:none}.now{stroke-width:1.4}.bg{fill:#ffffff}.w{stroke:#000000}.dot,.net{fill:#000000}.port{fill:#ffffff;stroke:#000000;stroke-width:1.75}.s{stroke:#000000}.si,.id{fill:#000000}.a,.env,.frame rect{stroke:#444444}.frame rect{fill:#f4f4f4}.frame .pin{fill:#000000}.load{fill:#f4f4f4}.v,.n,.pin{fill:#444444}.g0{stop-color:#f4f4f4}.g1{stop-color:#444444}.flow,.now{stroke:#000000}.head,.amp,.nowdot{fill:#000000}.bad,.warn{fill:#000000}.burst{fill:#000000;stroke:#000000}.said{stroke:#ffffff}.gate,.dig,.lamp{stroke:#000000}.state,.lane.g{fill:#000000}.lane.t{fill:#000000}.trace{stroke:#000000}.two,.four{stroke:#000000}.three{stroke:#000000}.key{fill:#000000}.span,.tab,.named,.seen{fill:#000000}.seen{stroke:#000000}.whole{stroke:#cccccc}.ghost{stroke:#444444}.grid{stroke:#cccccc}.band,.tick{fill:#444444}.w{stroke-width:1.3}.s{stroke-width:2.2}.net{font-style:italic}.burst{fill-opacity:.12}.flow{stroke:#bdbdbd;stroke-width:9;opacity:1}.now{stroke-dasharray:2 3}.trace{stroke-width:2}.dig{stroke-width:1.6}.lamp{filter:grayscale(1)}</style>
+<rect class="bg" x="0" y="0" width="887" height="681"/>
+<g transform="translate(107 0)">
+<linearGradient id="MCU-fill" gradientUnits="userSpaceOnUse" x1="520" y1="0" x2="430" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="MCU-line" gradientUnits="userSpaceOnUse" x1="520" y1="0" x2="430" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M520 110H358A8 8 0 0 0 350 118V242A8 8 0 0 0 358 250H520" fill="url(#MCU-fill)" stroke="url(#MCU-line)" stroke-width="1.5"/>
+<path class="flow" d="M90 180H150"/>
+<path class="flow" d="M0 50V180"/>
+<path class="flow" d="M250 180V270"/>
+<path class="flow" d="M630 50V270"/>
+<path class="flow" d="M0 180H90"/>
+<path class="flow" d="M150 180H250"/>
+<path class="head" d="M156 173L156 187L167 180Z"/>
+<path class="head" d="M7 64L-7 64L0 75Z"/>
+<path class="head" d="M257 254L243 254L250 265Z"/>
+<path class="head" d="M637 64L623 64L630 75Z"/>
+<g id="MCU"><title>MCU</title>
+  <g id="MCU.A0"><title>MCU.A0</title>
+  <path class="w" d="M408 180H350"/>
+  <path class="s" d="M408 180L418 167H442V193H418Z"/>
+  <path class="a" d="M442 180H486"/>
+  <text class="n" x="428" y="184.5" text-anchor="middle">AD</text>
+</g>
+  <text x="364" y="135" text-anchor="start"><tspan class="id">MCU</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+  <text class="pin" x="360" y="171" text-anchor="start">A0</text>
+</g>
+<g id="net-V5"><title>V5</title>
+  <path class="w" d="M0 50V85"/>
+  <path class="w" d="M630 50V130"/>
+</g>
+<g id="net-AO"><title>AO</title>
+  <path class="w" d="M0 180H90"/>
+  <path class="w" d="M0 145V180"/>
+</g>
+<g id="net-ADC"><title>ADC</title>
+  <path class="w" d="M150 180H350"/>
+  <path class="w" d="M250 180V195"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M250 255V270"/>
+  <path class="w" d="M630 190V270"/>
+</g>
+<path class="s" d="M-12 50H12"/>
+<text x="0" y="40" text-anchor="middle"><tspan class="id">V5</tspan><tspan class="v" dx="6">5 V</tspan></text>
+<path class="s" d="M239 270H261M243 275H257M247 280H253"/>
+<path class="s" d="M618 50H642"/>
+<text x="630" y="40" text-anchor="middle"><tspan class="id">V5</tspan><tspan class="v" dx="6">5 V</tspan></text>
+<path class="s" d="M619 270H641M623 275H637M627 280H633"/>
+<g id="R3"><title>R3</title>
+  <g transform="translate(120 180) rotate(-90)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text x="120" y="160" text-anchor="middle"><tspan class="id">R3</tspan><tspan class="v" dx="6">10 kΩ</tspan></text>
+</g>
+<g id="R2"><title>R2</title>
+  <g transform="translate(0 115)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="20" y="101" text-anchor="start">R2</text>
+  <text class="v" x="20" y="120" text-anchor="start">40 kΩ</text>
+  <text class="n" x="20" y="139" text-anchor="start">MQ-2 の感じる部分</text>
+</g>
+<g id="R4"><title>R4</title>
+  <g transform="translate(250 225)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="270" y="221" text-anchor="start">R4</text>
+  <text class="v" x="270" y="240" text-anchor="start">18 kΩ</text>
+</g>
+<g id="R1"><title>R1</title>
+  <g transform="translate(630 160)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="650" y="146" text-anchor="start">R1</text>
+  <text class="v" x="650" y="165" text-anchor="start">31 Ω</text>
+  <text class="n" x="650" y="184" text-anchor="start">MQ-2 のヒーター</text>
+</g>
+<circle class="dot" cx="250" cy="180" r="3.6"/>
+<text class="net" x="45" y="171" text-anchor="middle">AO</text>
+<text class="net" x="200" y="171" text-anchor="middle">ADC</text>
+<text class="amp" x="120" y="210" text-anchor="middle">0.07 mA</text>
+<text class="amp" x="-18" y="120" text-anchor="end">0.07 mA</text>
+<text class="amp" x="232" y="230" text-anchor="end">0.07 mA</text>
+<text class="amp" x="612" y="165" text-anchor="end">161.3 mA</text>
+<text class="amp" x="45" y="195" text-anchor="middle">2.06 V</text>
+<text class="amp" x="200" y="195" text-anchor="middle">1.32 V</text>
+<text class="state" x="450" y="171" text-anchor="start">1642</text>
+</g>
+<g transform="translate(0 306)">
+<path class="grid" d="M54.0 22V288"/><text class="tick" x="54" y="304" text-anchor="middle">1 kΩ</text><path class="grid" d="M175.8 22V288"/><text class="tick" x="175.7666332460804" y="304" text-anchor="middle">2 kΩ</text><path class="grid" d="M336.7 22V288"/><text class="tick" x="336.73336675391965" y="304" text-anchor="middle">5 kΩ</text><path class="grid" d="M458.5 22V288"/><text class="tick" x="458.5" y="304" text-anchor="middle">10 kΩ</text><path class="grid" d="M580.3 22V288"/><text class="tick" x="580.2666332460805" y="304" text-anchor="middle">20 kΩ</text><path class="grid" d="M741.2 22V288"/><text class="tick" x="741.2333667539195" y="304" text-anchor="middle">50 kΩ</text><path class="grid" d="M863.0 22V288"/><text class="tick" x="875" y="304" text-anchor="end">100 kΩ</text><text class="lane t" x="458.5" y="324" text-anchor="middle">R2 MQ-2 の感じる部分</text><text class="lane t" x="54" y="18">AO–GND 間の電圧</text><path class="grid" d="M54 136H863"/><text class="tick" x="48" y="140" text-anchor="end">0 V</text><path class="grid" d="M54 36H863"/><text class="tick" x="48" y="40" text-anchor="end">5 V</text><path class="trace" d="M54 39.45L64.11 39.65L74.22 39.85L84.34 40.07L94.45 40.30L104.56 40.55L114.67 40.80L124.79 41.07L134.90 41.36L145.01 41.66L155.13 41.97L165.24 42.30L175.35 42.65L185.46 43.02L195.57 43.40L205.69 43.81L215.80 44.23L225.91 44.68L236.03 45.15L246.14 45.63L256.25 46.15L266.36 46.68L276.48 47.25L286.59 47.83L296.70 48.45L306.81 49.09L316.93 49.76L327.04 50.46L337.15 51.18L347.26 51.94L357.38 52.72L367.49 53.54L377.60 54.39L387.71 55.27L397.82 56.18L407.94 57.12L418.05 58.10L428.16 59.11L438.27 60.14L448.39 61.21L458.50 62.32L468.61 63.45L478.73 64.61L488.84 65.80L498.95 67.02L509.06 68.26L519.17 69.53L529.29 70.83L539.40 72.14L549.51 73.48L559.63 74.84L569.74 76.22L579.85 77.61L589.96 79.01L600.08 80.43L610.19 81.86L620.30 83.29L630.41 84.72L640.52 86.16L650.64 87.60L660.75 89.04L670.86 90.47L680.98 91.89L691.09 93.31L701.20 94.71L711.31 96.10L721.42 97.47L731.54 98.82L741.65 100.16L751.76 101.47L761.88 102.76L771.99 104.02L782.10 105.26L792.21 106.47L802.33 107.66L812.44 108.81L822.55 109.94L832.66 111.03L842.77 112.09L852.89 113.13L863 114.13"/><text class="lane t" x="54" y="162">ADC–GND 間の電圧</text><path class="grid" d="M54 280H863"/><text class="tick" x="48" y="284" text-anchor="end">0 V</text><path class="grid" d="M54 180H863"/><text class="tick" x="48" y="184" text-anchor="end">3.3 V</text><path class="trace" d="M54 185.96L64.11 186.15L74.22 186.35L84.34 186.56L94.45 186.79L104.56 187.03L114.67 187.28L124.79 187.54L134.90 187.82L145.01 188.11L155.13 188.41L165.24 188.74L175.35 189.08L185.46 189.43L195.57 189.81L205.69 190.20L215.80 190.62L225.91 191.05L236.03 191.51L246.14 191.98L256.25 192.48L266.36 193.00L276.48 193.55L286.59 194.12L296.70 194.72L306.81 195.35L316.93 196.00L327.04 196.68L337.15 197.39L347.26 198.12L357.38 198.89L367.49 199.68L377.60 200.51L387.71 201.37L397.82 202.25L407.94 203.17L418.05 204.12L428.16 205.10L438.27 206.12L448.39 207.16L458.50 208.23L468.61 209.33L478.73 210.46L488.84 211.62L498.95 212.81L509.06 214.02L519.17 215.26L529.29 216.52L539.40 217.80L549.51 219.11L559.63 220.43L569.74 221.77L579.85 223.13L589.96 224.49L600.08 225.87L610.19 227.26L620.30 228.66L630.41 230.06L640.52 231.46L650.64 232.86L660.75 234.26L670.86 235.65L680.98 237.04L691.09 238.42L701.20 239.78L711.31 241.13L721.42 242.47L731.54 243.79L741.65 245.09L751.76 246.37L761.88 247.62L771.99 248.85L782.10 250.06L792.21 251.24L802.33 252.39L812.44 253.52L822.55 254.61L832.66 255.68L842.77 256.71L852.89 257.72L863 258.69"/><path class="now" d="M702.03 22V288"/><circle class="nowdot" cx="702.03" cy="94.82297308373347" r="4.5"/><text class="amp said" x="711.03" y="84.82297308373347" text-anchor="start">2.06 V</text><circle class="nowdot" cx="702.03" cy="239.89250650822362" r="4.5"/><text class="amp said" x="711.03" y="229.89250650822362" text-anchor="start">1.32 V</text>
+</g>
+<text class="n" x="24" y="662">仮定: 入力に流れる電流は 0。MCU.A0 12 bit: 0–3.3 V → 0–4095。</text>
+</svg>

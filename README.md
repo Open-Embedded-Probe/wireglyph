@@ -88,7 +88,7 @@ From the first line that begins with `@` on, the text is about what moves, what 
 | `SW1 A B by SEL 1.5V 70` | Analog switch: it closes when the net `SEL` is at that voltage or more. The last value is its resistance while it is closed; without it, 1 Ω. An `SPDT1` with the same is a multiplexer that picks one of two |
 | `LOAD1 A B 10mA 3.3V` | A load: anything that takes a current, such as a sensor or a radio, whatever is in it. The values are its current and the voltage it takes it at. It is drawn as a box that says so |
 | `MOT1 A B 6V 100mA 1A 50ms` | DC motor. The values are the voltage it is made for, the current it takes at that while it turns, the current it takes while it stands still, and about how long it takes to come up to speed: 50 ms if left out. While it turns it makes a voltage of its own, and its speed is shown in a circuit that moves |
-| `LAMP1 A B 100mA 5V` | Lamp, with the values of a load. `BZ1` is a buzzer that makes its own tone |
+| `LAMP1 A B 100mA 5V` | Lamp, with the values of a load. With a time, as in `LAMP1 A B 100mA 5V 50ms`, it has a filament: about 1/15 of its resistance while it is cold, and that long to come to its full glow. `BZ1` is a buzzer that makes its own tone |
 | `SPK1 A B 8` | Speaker, by its resistance |
 | `X1 A B 16MHz` | Crystal. It is only drawn: how it swings is not worked out, and no voltage or reading is shown for the nets on it |
 | `Q1 C B E 100` | Transistor: collector, base, emitter. The value is hFE. Add `pnp` for a PNP |
@@ -98,7 +98,7 @@ From the first line that begins with `@` on, the text is about what moves, what 
 | `IGBT1 C G E 5V 1.7V 20A` | IGBT: collector, gate, emitter. The values are the voltage of its gate at which it begins, and what is left across it at that current (with 15 V at its gate). These are what it has if you leave them out |
 | `SCR1 A G K 5mA 10mA` | Thyristor: anode, gate, cathode. The values are the current of its gate that turns it on and the one it needs to stay on; these are what it has if they are left out. `TRIAC1 T2 G T1 5mA` is a triac, which carries a current either way |
 | `REF1 K R A 2.5V` | Shunt reference such as a TL431: cathode, reference, anode. The value is the voltage its reference terminal is held at. With two names, as in `REF1 K A`, the reference terminal is on the cathode |
-| `OP1 OUT IN+ IN- 5V` | Op-amp: output, then its two inputs. The value is its supply, from 0 V up; write `±12V` or `-5V 5V` for one with a negative supply. Without it, the first supply in the text, and from the negative one up if there is one. `out 3.5V` is for one whose output does not come up to its supply. With the output on `IN-`, as in `OP1 OUT IN OUT`, it is a voltage follower |
+| `OP1 OUT IN+ IN- 5V` | Op-amp: output, then its two inputs. The value is its supply, from 0 V up; write `±12V` or `-5V 5V` for one with a negative supply. Without it, the first supply in the text, and from the negative one up if there is one. `out 3.5V` is for one whose output does not come up to its supply, and `slew 0.5V/us` for one whose output can change only that fast. With the output on `IN-`, as in `OP1 OUT IN OUT`, it is a voltage follower |
 | `CMP1 OUT IN+ IN- 5V` | Comparator. Add `open-drain` for one that only pulls down |
 | `AMP1 OUT IN+ IN- 50 3.3V` | An amplifier with a fixed gain, such as a current-sense amplifier: its output is so many times the difference of its inputs. Its supply is written as that of an op-amp. In place of the number it may say which one it is, `INA180A1` to `INA180A4` (20, 50, 100 or 200 times). The `LM386` is for a speaker and amplifies 20 times; `AMP1 OUT IN GND LM386 100 9V` has it do up to 200 |
 | `NAND1 OUT A B 3.3V` | Logic gate: output, then its inputs. `NOT` and `BUF` have one input; `AND`, `OR`, `NAND`, `NOR`, `XOR` and `XNOR` have two. Add `schmitt` for one with hysteresis at its inputs, `open-drain` for one that only pulls down |
@@ -382,6 +382,8 @@ An `HT16K33` lights 16 rows by 8 digits of LEDs as it is told over I2C. `ROW0` t
 
 An `MCP4725` makes a voltage at `VOUT`, an `output`, from a number between 0 and 4095. Its supply counts as 4096. Write the number as two bytes, as in `write 0x60 0x04 0x00` for 1024. With `A0` High its address is `0x61`. It begins with 2048, which is what a new one has in its memory.
 
+A `PCM5102` is a DAC for audio, which makes two voltages of the numbers that come over I2S. `BCK`, `LRCK` and `DIN` are `input`, `OUTL` and `OUTR` `output`. They go around 0 V, by some ±3 V (2.1 V RMS) with the largest numbers. With `XSMT` Low there is silence. A `PCM5100` and a `PCM5101` are taken for the same. The numbers are sent by an `i2s` line in `@drive`.
+
 These take 16 bits over SPI, at `SCK`, `SDI` and `CS`. The upper four are settings: which output, one that is left out, the gain (0 for twice), and on. The number follows, its highest bit first. The output changes as `CS` goes High, or with `LDAC` where that is drawn.
 
 | Name | Outputs | Full scale |
@@ -586,6 +588,13 @@ An `SC1602`, with an HD44780 in it, shows two lines with 16 letters each. An `LC
 | `0x20` to `0x3F` | Four lines or eight, one line of letters or two; `0x28` is four and two |
 | `0x80` to `0xE7` | Where the next letter goes: the first line begins at `0x80`, the second at `0xC0` |
 
+An `SSD1306` lights 128 × 64 dots of an OLED display. It is told over I2C, at the address `0x3C`, or `0x3D` with `SA0` High.
+
+- The byte after the address is `0x00` for instructions and `0x40` for dots. Nothing is seen until `0x8D 0x14` (make the voltage for the dots inside) and `0xAF` (on) have come.
+- A byte of dots is eight of them, one above the other, with the lowest bit at the top. There are eight such lines, called pages, from the top down.
+- `0x20` says which way it goes on, `0x21` and `0x22` from where to where. `0xB0` to `0xB7` and `0x00` to `0x1F` choose one place.
+- After `0xA1` `0xC8` it stands upright, as on the usual boards.
+
 ### ICs that send over a pair of lines
 
 A `MAX485` is for RS-485, and an `MCP2561` for CAN. Both send by the voltage between two lines, and go by that when they receive.
@@ -609,6 +618,7 @@ pin U2.CANL  CANL  output
 - An `MCP2561` drives its lines apart only while `TXD` is Low. Meanwhile `RXD` is Low at every IC on the lines. `STBY` counts as being on GND where it is left out.
 - An `SN65HVD230` is for CAN at 3.3 V. Its pins are `D` (what it sends), `R` (what it receives), `RS`, `CANH` and `CANL`. With `RS` High it does not send any more, but goes on receiving. An `SN65HVD231` and an `SN65HVD232` are taken for the same.
 - A `MAX3232` is for RS-232. It sends from `T1IN` to `T1OUT` and receives from `R1IN` to `R1OUT`, with a second one of each, and turns all of them over. `T1OUT` has some ±5.5 V. An `SP3232` and an `ADM3202` are taken for the same. The capacitors it needs to make its voltages can be left out.
+- A `TLIN1029` is for LIN, which sends over a single line. While `TXD` is Low it pulls `LIN` to GND. With `LIN` under 40 % of its supply `RXD` is Low, and over 60 % it is let go of. `LIN` and `RXD` are `open-drain`, and each needs a pull-up. `EN` counts as High where it is left out. A `TJA1020`, `TJA1021`, `MCP2003`, `MCP2004` and `SN65HVDA195` are taken for the same.
 - Names such as `LTC485` and `MAX3485` are taken for a `MAX485`, and `MCP2551` and `MCP2562` for an `MCP2561`.
 
 ### Driver ICs
@@ -775,6 +785,7 @@ A voltage is told even if it is over for an instant. A current or heat is not to
 | `FLASH.DO free 0..10u` | When an `output` lets go of its line. It goes on a line of its own, apart from `on` |
 | `MCU.TX uart 20u 115200 "A"` | Sends over UART: when it starts, how fast, and what. That is `"TEXT"`, or numbers from 0 to 255, such as `65`, `0x41` or `0b01000001` |
 | `MCU.SCK MCU.MOSI spi 2u 1MHz 0x9F 0x00` | Sends over SPI (mode 0), with the pins for the clock and the data in that order. A third one is CS, which is Low while it sends. For an IC that is only read, write `-` in place of the pin for the data |
+| `MCU.BCK MCU.LRCK MCU.DOUT i2s 5u 16kHz 12000 -12000` | Sends sound as numbers over I2S: the pins for the clock, for left or right and for the data, when it starts, how many pairs a second, then the numbers for the left and the right in turn. They go from -32768 to 32767, and there can be 256 |
 | `MCU.D6 ws2812 5u 0xFF4000 0x0040FF` | Sends colours to a row of `WS2812B`: when it starts, and one for each LED, with two digits each for red, green and blue |
 | `MCU.DQ 1wire 100u 0xCC 0xBE read 2` | Sends over 1-Wire: when it starts, the bytes to send, and after `read` how many to read. The call at the beginning, a Low of 0.48 ms, is sent each time too |
 | `MCU.DQ dht 1m 1.1m` | Asks a `DHT22` or a `DHT11`: when it starts, and how long the line is held Low. The bytes that come back stand over the wave |
@@ -911,7 +922,7 @@ Components are worked out with simple models, so expect differences from real on
 - An IGBT keeps about 0.8 V across it while it is on, and more as its current goes up. It carries nothing backwards and stands 600 V. The capacitance of its gate, and the current that goes on for a moment after it is turned off, are left out.
 - A thyristor or a triac that is on has about 0.9 V left across it, and it stands 600 V. That a fast change of voltage can turn it on, and that it takes time to recover, is left out.
 - A shunt reference never has less than about 1.9 V across it. The least current it needs to work, about 1 mA for a TL431, is left out, so choose its resistor with that in mind.
-- An op-amp amplifies the difference of its inputs up to 100,000 times. The higher the frequency, the less it does, and at 1 MHz it no longer amplifies. Its output has 10 Ω and goes all the way to its supply if no `out` is given. Its inputs draw no current. Offset voltage and a limit to the output current are left out. An amplifier with a fixed gain (`AMP1`) follows up to 1 MHz, and works with inputs above its supply.
+- An op-amp amplifies the difference of its inputs up to 100,000 times. The higher the frequency, the less it does, and at 1 MHz it no longer amplifies. Its output has 10 Ω and goes all the way to its supply if no `out` is given. Its inputs draw no current. How fast its output changes is limited only where `slew` says so. Offset voltage and a limit to the output current are left out. An amplifier with a fixed gain (`AMP1`) follows up to 1 MHz, and works with inputs above its supply.
 - A logic gate goes over at half its supply. With `schmitt` it does so at 60 % on the way up and at 35 % on the way down. Its output has 50 Ω.
 - The output of a flip-flop is Low at first. In a real one nothing is certain just after the supply comes on. Its clock is High over half the supply. A 555 timer goes all the way to its supply, as a CMOS one does, and pulls `DIS` down with 10 Ω. The outputs of both have 50 Ω, and their delays are left out.
 - The High of an `NE555` is 1.3 V under its supply at 1 mA and 1.6 V at 100 mA. Its Low has 20 Ω and its `DISCH` 19 Ω. An `LMC555` has 150 Ω when High, 38 Ω when Low and 15 Ω at its `DISCH`. These follow the typical values at 5 V in their datasheets. The current of their inputs, and their delays, are left out.
@@ -944,6 +955,8 @@ Components are worked out with simple models, so expect differences from real on
 - An `MPU6050` leans about its Y axis only, as an `ADXL345` does. It gives 0 until 4 ms and one sample have gone by since it was woken. Its temperature is always 25 °C. Being moved or turned, noise, errors, `INT`, its memory for many samples, the pins for further sensors and measuring only now and then are left out.
 - An `ADXL345` leans about its Y axis only: X is the sine of the pull of the earth and Z the cosine. The first value is there 1.1 ms and one more sample after it began to measure. Being moved, noise, errors, taps, its memory for many samples, sleep, SPI and its INT pins are left out.
 - An `SC1602` takes 37 µs for each instruction or letter and 1.52 ms to clear all, an `AQM0802` 26.3 µs and 1.08 ms; what comes meanwhile is lost. Letters of your own, the cursor, reading from it, how dark it is by `VO`, and the waits after power-up are left out. The letters are those for Japan, with kana from `0xA1` to `0xDF`.
+- All the dots of an `SSD1306` are taken to be off at first, which is not promised for a real one. How bright it is, scrolling, the settings that shift its lines, and reading from it are left out.
+- The resistance of a filament goes with its absolute temperature to the power of 1.2, and the heat it sends out with the 4th. It is taken to have 2800 K while it glows and 300 K while it is cold.
 - A `MAX31855` always takes 1 °C to be 41.276 µV. Its `T-` is taken to go to GND inside, over 1 kΩ. It gives the value from just before `CS` goes Low. The 0.1 s or so that it takes to measure is left out, and the bits that tell of a broken or shorted thermocouple are always 0.
 - An `LM75B` gives the temperature of the moment it is read, while a real one measures every 100 ms. `OS` can be turned over. Its use for interrupts, the count of how often in a row it was too warm, and its sleep are left out.
 - So does a `TMP102`. It cannot be asked to measure just once, and `ADD0` cannot go to `SDA` or `SCL`. The rest is as for an `LM75B`.
@@ -954,6 +967,7 @@ Components are worked out with simple models, so expect differences from real on
 - An `ADT7410` and an `MCP3425` give the value of the moment they are read. The time they take to measure is left out, and so are their errors. That time is 240 ms for an `ADT7410`, and for an `MCP3425` some 4 ms with 12 bits and 67 ms with 16.
 - A `WS2812B` reads a High of more than 0.6 µs as 1 and a shorter one as 0. It changes its colour once nothing has come for 50 µs; newer ones wait for 280 µs. The current it takes, its delay, and what supply it needs are left out. `@drive` sends a 1 as 0.85 µs of High and a 0 as 0.4 µs, with 1.25 µs for each bit.
 - An `MCP4725` has 1 Ω at its output, and 1 kΩ, 100 kΩ or 500 kΩ to GND while it is off. It changes as soon as the number has come, where a real one takes some 6 µs. What it writes into its memory for good, and its errors, are left out.
+- A `PCM5102` has 1 Ω at its outputs, which change as soon as the numbers for both sides have come. The filter that smooths the steps, and its delay, are left out. Only the upper 16 bits of each number count, and pins that set it up, such as `SCK` and `FMT`, do nothing.
 - An `MCP4921` and those like it also have 1 Ω at their outputs, which is an assumption, and 500 kΩ to GND while they are off. A real one takes some 4.5 µs to settle. No output goes over the supply.
 - A pin of a `PCF8574` that is let go of has a pull-up of 33 kΩ, which gives 0.1 mA at 3.3 V. The datasheet only says that it is between 0.03 and 0.3 mA. The short, strong pull just after a 1 was written, and the delay of `INT`, are left out.
 - A `PCA9685` has a clock of 25 MHz sharp, which has counted from the beginning. A real one is off by some percent and begins to count as it wakes up. Its outputs have 50 Ω, and change over with the stop on I2C.
@@ -969,7 +983,7 @@ Components are worked out with simple models, so expect differences from real on
 - A `TP4056` has the typical values too. It works with a supply over 3.8 V that is 0.1 V over the battery. The 1200 it goes by is 1000 or 1100 for some, by maker and by year. `TEMP` is taken to be at GND, so that it does not look at how warm the battery is, and cannot be written.
 - A `MAX7219` has the typical values. Each digit has 1/6400 s, the first 1/32 of which is dark. The current of a segment comes from the resistor by a formula that goes with the table in the datasheet for LEDs of 2 V; under 9.53 kΩ it is no more. It is less once there is less than about 1 V between the pin and the supply. As the datasheet has it, an input is High over 3.5 V and Low under 0.8 V. The digits are taken to be all 0 at first. What the IC takes for itself is left out.
 - A `DW01A` has the typical values. It cuts off 80 ms after the battery is over 4.3 V, 40 ms after it is under 2.4 V, 10 ms after `CS` is over 0.15 V, and 5 µs after that is over 1.35 V. To see that the load is gone after too much has flowed, it is taken to pull `CS` to GND with 20 kΩ inside. The datasheet does not give that: it is made up to go with what it says, that a load of more than some 500 kΩ counts as none. Left out are that it does not charge a cell that is all but empty, and the 3 µA it takes for itself.
-- A `MAX485` drives each line through 30 Ω, and has 15 kΩ from each to GND. It reads High once `A` is 10 mV over `B` and Low once it is 10 mV under, and keeps its last reading in between. Its datasheet promises that only from ±200 mV on. An `MCP2561` drives each through 45 Ω, which is 2 V over 60 Ω, and has 30 kΩ from each to half its supply. Its `RXD` goes Low with more than 0.75 V between the lines, and High under 0.65 V. An `SN65HVD230` drives each through 20 Ω, and has 35 kΩ from each to 0.7 times its supply. A resistor at `RS` to make its edges slower does nothing here. Their delays, the voltages they stand, what stops one that sends for too long, and reflections at the ends of a line are left out.
+- A `MAX485` drives each line through 30 Ω, and has 15 kΩ from each to GND. It reads High once `A` is 10 mV over `B` and Low once it is 10 mV under, and keeps its last reading in between. Its datasheet promises that only from ±200 mV on. An `MCP2561` drives each through 45 Ω, which is 2 V over 60 Ω, and has 30 kΩ from each to half its supply. Its `RXD` goes Low with more than 0.75 V between the lines, and High under 0.65 V. An `SN65HVD230` drives each through 20 Ω, and has 35 kΩ from each to 0.7 times its supply. A resistor at `RS` to make its edges slower does nothing here. A `TLIN1029` pulls to GND through 50 Ω; the 30 kΩ up inside it, and that it makes its edges slower, are left out. Their delays, the voltages they stand, what stops one that sends for too long, and reflections at the ends of a line are left out.
 - At 1 A the switch of an `MC34063` leaves about 1.05 V between a line and GND, and about 1.5 V between a supply and a line. How long it is on follows the formula in its datasheet, the capacitor at `CT` ÷ 40 µF, in seconds. Emptying that takes a sixth of the time. Its delays, and the current it uses itself, are left out.
 - A `74HC4051`, `74HC4052` or `74HC4053` joins the pins that are chosen through 80 Ω, the typical value with a supply of 4.5 V. That it has more with a lower supply, takes a moment to change over, and has a capacitance inside, is left out. For a `74HC4066` it is 50 Ω, for a `74LVC1G66` 6 Ω, and for a `CH440` to `CH444` 5 Ω, which holds for signals up to 2 V with a supply of 5 V. That it is some 13 Ω with 3.3 V is left out. A `CD4066` counts as 50 Ω too, though a real one has some hundreds at 5 V.
 - A switch in a `TXS0108E` has 400 Ω, and its pull-ups 4 kΩ while High and 40 kΩ while Low. The pull-ups of a `TXS0102` and a `TXS0104E` have 10 kΩ, and a switch of a `PCA9306` 5 Ω. The datasheet of the `TXS0102` does not give its switch, which is taken to have 100 Ω. All of them let a voltage through up to 0.25 V under the lower supply, which is assumed. That a `TXS` drives an edge hard for a moment, to make it faster, is left out.
@@ -1102,6 +1116,7 @@ The difficulty goes from 1 to 5. ★1 has a few parts and a single thing to see,
 | Lighting a seven-segment display digit by digit | ★★★★☆ | [max7219.glyph](examples/max7219.glyph) | [SVG](examples/max7219.en.svg) |
 | Lighting many LEDs over the two lines of I2C | ★★★★☆ | [matrix-i2c.glyph](examples/matrix-i2c.glyph) | [SVG](examples/matrix-i2c.en.svg) |
 | Writing on a small display over I2C | ★★★★☆ | [lcd-i2c.glyph](examples/lcd-i2c.glyph) | [SVG](examples/lcd-i2c.en.svg) |
+| Drawing with dots on a small OLED display | ★★★★☆ | [oled.glyph](examples/oled.glyph) | [SVG](examples/oled.en.svg) |
 | Driving a display of two lines with 16 letters over six wires | ★★★★☆ | [lcd.glyph](examples/lcd.glyph) | [SVG](examples/lcd.en.svg) |
 
 ### Measuring with sensors
@@ -1126,6 +1141,7 @@ The difficulty goes from 1 to 5. ★1 has a few parts and a single thing to see,
 | A GND wire shared with a motor puts the reading off | ★★★☆☆ | [ground-shift.glyph](examples/ground-shift.glyph) | [SVG](examples/ground-shift.en.svg) |
 | Read too seldom, a fast wave looks like a slow one | ★★★☆☆ | [aliasing.glyph](examples/aliasing.glyph) | [SVG](examples/aliasing.en.svg) |
 | Measuring how much light there is | ★★★☆☆ | [light-sensor.glyph](examples/light-sensor.glyph) | [SVG](examples/light-sensor.en.svg) |
+| Reading a gas sensor: a heater and a resistance that changes | ★★★☆☆ | [gas.glyph](examples/gas.glyph) | [SVG](examples/gas.en.svg) |
 | The small current of light, as a voltage | ★★★☆☆ | [photodiode.glyph](examples/photodiode.glyph) | [SVG](examples/photodiode.en.svg) |
 | Reading temperature and humidity once they have been measured | ★★★☆☆ | [humidity.glyph](examples/humidity.glyph) | [SVG](examples/humidity.en.svg) |
 | Reading temperature and humidity from a DHT22 over one line | ★★★☆☆ | [humidity-one.glyph](examples/humidity-one.glyph) | [SVG](examples/humidity-one.en.svg) |
@@ -1165,6 +1181,7 @@ The difficulty goes from 1 to 5. ★1 has a few parts and a single thing to see,
 | Making any voltage over I2C | ★★★☆☆ | [dac-i2c.glyph](examples/dac-i2c.glyph) | [SVG](examples/dac-i2c.en.svg) |
 | A D/A converter of resistors alone, the R-2R ladder | ★★★☆☆ | [dac-r2r.glyph](examples/dac-r2r.glyph) | [SVG](examples/dac-r2r.en.svg) |
 | Making a wave with a DAC on SPI | ★★★☆☆ | [dac-spi.glyph](examples/dac-spi.glyph) | [SVG](examples/dac-spi.en.svg) |
+| Sending sound as numbers: I2S and a DAC for audio | ★★★☆☆ | [i2s.glyph](examples/i2s.glyph) | [SVG](examples/i2s.en.svg) |
 | Turning a potentiometer from an MCU | ★★★☆☆ | [digital-pot.glyph](examples/digital-pot.glyph) | [SVG](examples/digital-pot.en.svg) |
 | A memory on I2C that lasts without a supply | ★★★☆☆ | [eeprom.glyph](examples/eeprom.glyph) | [SVG](examples/eeprom.en.svg) |
 | A tick every second from a clock IC | ★★★☆☆ | [rtc.glyph](examples/rtc.glyph) | [SVG](examples/rtc.en.svg) |
@@ -1174,6 +1191,7 @@ The difficulty goes from 1 to 5. ★1 has a few parts and a single thing to see,
 | Two sensors that have the same address | ★★★★☆ | [i2c-switch.glyph](examples/i2c-switch.glyph) | [SVG](examples/i2c-switch.en.svg) |
 | RS-485, past a source of noise | ★★★★☆ | [rs485.glyph](examples/rs485.glyph) | [SVG](examples/rs485.en.svg) |
 | CAN, with two that send at once | ★★★★☆ | [can.glyph](examples/can.glyph) | [SVG](examples/can.en.svg) |
+| LIN, as used in cars: sending over a single wire | ★★★★☆ | [lin.glyph](examples/lin.glyph) | [SVG](examples/lin.en.svg) |
 | Calming the ringing of a fast signal | ★★★★☆ | [damping.glyph](examples/damping.glyph) | [SVG](examples/damping.en.svg) |
 | The resistor that stops ringing goes to the side that sends | ★★★★☆ | [damper-side.glyph](examples/damper-side.glyph) | [SVG](examples/damper-side.en.svg) |
 | Stopping the reflections of a long line with a resistor | ★★★★☆ | [reflection.glyph](examples/reflection.glyph) | [SVG](examples/reflection.en.svg) |
@@ -1206,6 +1224,7 @@ The difficulty goes from 1 to 5. ★1 has a few parts and a single thing to see,
 | Adding signals together | ★★★☆☆ | [amp-sum.glyph](examples/amp-sum.glyph) | [SVG](examples/amp-sum.en.svg) |
 | Difference amplifier: only what two lines differ by | ★★★☆☆ | [amp-difference.glyph](examples/amp-difference.glyph) | [SVG](examples/amp-difference.en.svg) |
 | The offset of an op-amp: the smaller the voltage, the more it matters | ★★★☆☆ | [offset.glyph](examples/offset.glyph) | [SVG](examples/offset.en.svg) |
+| The output of an op-amp cannot change at once | ★★★☆☆ | [slew.glyph](examples/slew.glyph) | [SVG](examples/slew.en.svg) |
 | Integrator: adding up all that comes in | ★★★☆☆ | [integrator.glyph](examples/integrator.glyph) | [SVG](examples/integrator.en.svg) |
 | Differentiator: how fast it changes, as a voltage | ★★★☆☆ | [differentiator.glyph](examples/differentiator.glyph) | [SVG](examples/differentiator.en.svg) |
 | Remembering the highest point | ★★★☆☆ | [peak-hold.glyph](examples/peak-hold.glyph) | [SVG](examples/peak-hold.en.svg) |
@@ -1216,6 +1235,7 @@ The difficulty goes from 1 to 5. ★1 has a few parts and a single thing to see,
 | Comparators side by side turn a voltage into a number at once | ★★★☆☆ | [adc-flash.glyph](examples/adc-flash.glyph) | [SVG](examples/adc-flash.en.svg) |
 | Successive approximation: halving the range until it is a number | ★★★☆☆ | [adc-sar.glyph](examples/adc-sar.glyph) | [SVG](examples/adc-sar.en.svg) |
 | Instrumentation amplifier: a tiny difference, leaving the sensor alone | ★★★★☆ | [amp-instrument.glyph](examples/amp-instrument.glyph) | [SVG](examples/amp-instrument.en.svg) |
+| An op-amp with a capacitance at its output rings | ★★★★☆ | [cap-load.glyph](examples/cap-load.glyph) | [SVG](examples/cap-load.en.svg) |
 | A signal that goes both ways, from a single supply | ★★★★☆ | [virtual-ground.glyph](examples/virtual-ground.glyph) | [SVG](examples/virtual-ground.en.svg) |
 | Logarithmic amplifier: very different sizes in one range | ★★★★☆ | [amp-log.glyph](examples/amp-log.glyph) | [SVG](examples/amp-log.en.svg) |
 | Rectifying a small signal in spite of the diode's voltage | ★★★★☆ | [rectifier-precise.glyph](examples/rectifier-precise.glyph) | [SVG](examples/rectifier-precise.en.svg) |
@@ -1339,8 +1359,11 @@ The difficulty goes from 1 to 5. ★1 has a few parts and a single thing to see,
 | The three terminals of a relay: COM, NO and NC | ★★☆☆☆ | [relay-contacts.glyph](examples/relay-contacts.glyph) | [SVG](examples/relay-contacts.en.svg) |
 | A relay driven by an IC | ★★☆☆☆ | [relay-ic.glyph](examples/relay-ic.glyph) | [SVG](examples/relay-ic.en.svg) |
 | Driving a relay from 3.3 V alone | ★★☆☆☆ | [relay-mos.glyph](examples/relay-mos.glyph) | [SVG](examples/relay-mos.en.svg) |
+| Moving a solenoid with an MCU | ★★☆☆☆ | [solenoid.glyph](examples/solenoid.glyph) | [SVG](examples/solenoid.en.svg) |
+| A lamp takes many times its current as it is switched on | ★★☆☆☆ | [lamp-inrush.glyph](examples/lamp-inrush.glyph) | [SVG](examples/lamp-inrush.en.svg) |
 | Switching a 12 V supply apart with a photoMOS relay | ★★☆☆☆ | [ssr-dc.glyph](examples/ssr-dc.glyph) | [SVG](examples/ssr-dc.en.svg) |
 | Turning a motor with a switch | ★★☆☆☆ | [motor-one.glyph](examples/motor-one.glyph) | [SVG](examples/motor-one.en.svg) |
+| Stopping a motor quickly | ★★☆☆☆ | [motor-brake.glyph](examples/motor-brake.glyph) | [SVG](examples/motor-brake.en.svg) |
 | Turning a servo by how long its pulses are | ★★☆☆☆ | [servo.glyph](examples/servo.glyph) | [SVG](examples/servo.en.svg) |
 | Choosing which way a motor turns | ★★☆☆☆ | [select.glyph](examples/select.glyph) | [SVG](examples/select.en.svg) |
 | The same current with a single part | ★★☆☆☆ | [jfet-constant.glyph](examples/jfet-constant.glyph) | [SVG](examples/jfet-constant.en.svg) |
@@ -1370,6 +1393,7 @@ The difficulty goes from 1 to 5. ★1 has a few parts and a single thing to see,
 | Current through three windings in turn: a brushless motor | ★★★★☆ | [bldc.glyph](examples/bldc.glyph) | [SVG](examples/bldc.en.svg) |
 | Gate resistor and diode | ★★★★☆ | [gate-diode.glyph](examples/gate-diode.glyph) | [SVG](examples/gate-diode.en.svg) |
 | Driving the gate of a MOSFET with an IC made for it | ★★★★☆ | [gate-driver.glyph](examples/gate-driver.glyph) | [SVG](examples/gate-driver.en.svg) |
+| Both MOSFETs are on at once | ★★★★☆ | [dead-time.glyph](examples/dead-time.glyph) | [SVG](examples/dead-time.en.svg) |
 | Setting the current of an LED with a knob | ★★★★☆ | [current-set.glyph](examples/current-set.glyph) | [SVG](examples/current-set.en.svg) |
 | A set current into something that has one end at GND | ★★★★☆ | [current-ground.glyph](examples/current-ground.glyph) | [SVG](examples/current-ground.en.svg) |
 | Too much current held back by two transistors | ★★★★☆ | [current-limit.glyph](examples/current-limit.glyph) | [SVG](examples/current-limit.en.svg) |
@@ -1464,6 +1488,7 @@ The difficulty goes from 1 to 5. ★1 has a few parts and a single thing to see,
 | Holding back the rush of current when the supply comes on | ★★★★☆ | [inrush.glyph](examples/inrush.glyph) | [SVG](examples/inrush.en.svg) |
 | On by a button, off by the MCU itself | ★★★★☆ | [soft-latch.glyph](examples/soft-latch.glyph) | [SVG](examples/soft-latch.en.svg) |
 | The output impedance of a supply over the frequency | ★★★★☆ | [supply-impedance.glyph](examples/supply-impedance.glyph) | [SVG](examples/supply-impedance.en.svg) |
+| Power for a coil that is not joined (wireless power) | ★★★★☆ | [wireless-power.glyph](examples/wireless-power.glyph) | [SVG](examples/wireless-power.en.svg) |
 | The same voltage from a battery that is higher or lower: SEPIC | ★★★★★ | [sepic.glyph](examples/sepic.glyph) | [SVG](examples/sepic.en.svg) |
 | 5 V from 12 V with a DC/DC converter IC | ★★★★★ | [buck-ic.glyph](examples/buck-ic.glyph) | [SVG](examples/buck-ic.en.svg) |
 | 12 V from 5 V with a DC/DC converter IC | ★★★★★ | [boost-ic.glyph](examples/boost-ic.glyph) | [SVG](examples/boost-ic.en.svg) |

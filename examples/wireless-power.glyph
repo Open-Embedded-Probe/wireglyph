@@ -1,0 +1,74 @@
+title 離れたコイルへ、電気を送る（ワイヤレス給電）
+V1   S GND 0V..5V 100kHz square 0.2
+C1   S A 100n
+L1   A B 16.8u 0.2  "届かない分"
+T1   B GND X GND 1:1 7.2u  "2 つのコイル"
+L2   X C 16.8u 0.2  "届かない分"
+C2   C D 100n
+D1   D OUT schottky
+D2   GND D schottky
+C3   OUT GND 2.2u
+R1   OUT GND 47  "使う側"
+
+@drive
+  time 200u
+
+@show
+  slider V1 80kHz..140kHz
+  slider R1 22..100
+  wave OUT
+  wave L1 L2 together
+  zoom 0..30u "動き始め" "L1 の電流が 1 回ごとに大きくなり、少し遅れて L2 にも流れ始めます。"
+  zoom 160u..190u "落ち着いた所" "2 つの電流は、山の時刻が 4 分の 1 周期ほどずれています。"
+  at 180u
+  note "2 つのコイルを向かい合わせると、線をつながなくても電気が渡ります。スマートフォンを置くだけの充電と同じ仕組みです。送る側は 0 V と 5 V を 1 秒に 10 万回くり返し、受ける側は D1 と D2 で直流に戻します。"
+  note "トランスと違い、コイルの間には隙間があります。ここでは磁束の 3 割だけが相手に届くとしました。T1 が届く分、L1 と L2 が届かない分です。どちらのコイルも、合わせて 24 µH です。"
+  note "届かない分は、電流の邪魔をするだけです。そこで C1 と C2 を入れ、同じ周波数で打ち消し合わせます。これが共振です。V1 の周波数を 100 kHz からずらすと、OUT が大きく下がります。"
+  note "普通のトランスは「[トランスで電圧を変える](transformer.html)」、共振は「[共振：ある周波数だけがよく通る](resonance.html)」にあります。"
+
+@learn
+  need inductor capacitor frequency reactance resonance transformer rectifier schottky
+  why "なぜ、直流のままでは渡らないのか" "相手のコイルに電圧が出るのは、磁石の力が変わっている間だけだからです。1 秒に 10 万回も向きを変えると、小さなコイルでも十分な電圧になります。"
+  why "なぜ、負荷を軽くすると OUT が上がるのか" "共振させた受ける側は、決まった電流を出す源のように働くからです。R1 を大きくしても電流があまり減らないので、電圧が上がります。何もつながないと、どこまでも上がりかねません。"
+  care "受ける側にも、電圧を決める回路を入れる" "コイルの位置や負荷で、OUT は大きく変わります。電圧に余裕のある入力のレギュレーターを後ろに付け、上がりすぎを止める部品も入れます。製品では、受ける側が送る側へ、強さを変えるよう頼む通信をしています。"
+  care "金属をはさまない" "間に硬貨や鍵があると、その中に電流が流れて熱くなります。製品には、異物を見つけて止める働きがあります。自作では、離れる時に必ず電源を切ります。"
+  care "コンデンサーの電圧は、電源より高くなる" "共振すると、C1 や L1 には、電源の何倍もの電圧がかかります。A の電圧を見てください。耐圧に余裕があり、熱くなりにくい種類（C0G やフィルム）を選びます。"
+  step 10u "動き始めです。送る側の L1 に {I(L1)} 流れていますが、受ける側の C3 は空に近く、OUT は {V(OUT)} です。"
+  step 50u "電流が往復するたびに、少しずつ電気が渡ります。OUT は {V(OUT)} まで上がりました。"
+  step 180u "落ち着いてきました。OUT は {V(OUT)}、R1 には {I(R1)} 流れています。2 つの回路をつなぐ線は、GND のほかにありません。GND も、つながなくて構いません。"
+  step 180u V1=140k "周波数を 140 kHz にずらしました。打ち消し合わなくなり、OUT は {V(OUT)} しかありません。"
+  step 180u R1=100 "周波数を戻し、負荷を軽くしました。OUT は {V(OUT)} に上がりました。"
+  calc L = 16.8uH + 7.2uH H "コイル 1 つ分です。届かない分と、届く分を足したものです。"
+  calc 1 / (2 * pi * sqrt(L * C1)) Hz "共振する周波数です。電源の 100 kHz を、ここに合わせてあります。"
+  calc 7.2uH / L "相手に届く割合です。0.3 は、2 つのコイルを少し離した時の値です。"
+  calc V(OUT)@180u ^ 2 / R1 W "使う側に届いた電力です。"
+
+@style
+  lang ja
+
+@text en
+  title Power for a coil that is not joined (wireless power)
+  L1 "what does not get across"
+  L2 "what does not get across"
+  T1 "the two coils"
+  R1 "what uses it"
+  zoom "it begins" "The current of L1 grows with each turn, and a little later one begins to flow in L2."
+  zoom "settled" "The tops of the two currents are about a quarter of a turn apart."
+  note "Two coils that face each other pass power on without a wire. That is how a phone is charged by just putting it down. The sending side goes between 0 V and 5 V 100,000 times a second, and D1 and D2 make DC again on the other side."
+  note "Unlike in a transformer there is a gap between the coils. Here only three tenths of the magnetic flux get across. T1 stands for those, L1 and L2 for the rest. Either coil has 24 µH in all."
+  note "What does not get across only holds the current back. C1 and C2 cancel that at one frequency: they resonate. Move the frequency of V1 away from 100 kHz, and OUT drops by far."
+  note "For a common transformer see “[A transformer changes a voltage](transformer.html)”, for resonance “[Resonance: one frequency gets through best](resonance.html)”."
+  why "Why DC does not get across" "The other coil only has a voltage while the magnetic field changes. Turned round 100,000 times a second, even small coils give enough."
+  why "Why OUT rises with less load" "At resonance the receiving side is like a source of a fixed current. With a larger R1 the current hardly drops, so the voltage goes up. With nothing joined to it, there may be no end to that."
+  care "Set the voltage on the receiving side" "OUT changes a lot with where the coils are and with the load. Put a regulator with a wide input after it, and something that stops it from going too high. In products the receiver tells the sender to give more or less."
+  care "Keep metal out of the gap" "In a coin or a key in between a current flows and makes it hot. Products find such things and stop. With one you built, always switch it off when you leave."
+  care "The capacitors get more than the supply" "At resonance C1 and L1 have many times the voltage of the supply across them. Look at A. Choose capacitors that stand more and stay cool, such as C0G or film."
+  step "The beginning. L1 on the sending side carries {I(L1)}, but C3 on the other side is almost empty, and OUT is at {V(OUT)}."
+  step "With each turn of the current a little more gets across. OUT is up to {V(OUT)}."
+  step "It is settling. OUT is at {V(OUT)}, and R1 takes {I(R1)}. No wire but ground joins the two circuits, and even ground need not be."
+  step "The frequency was moved to 140 kHz. Nothing cancels any more, and OUT only has {V(OUT)}."
+  step "Back at the first frequency, with less load. OUT has gone up to {V(OUT)}."
+  calc "One whole coil: what does not get across and what does, together."
+  calc "The frequency at which it resonates. The 100 kHz of the source were chosen to match."
+  calc "The share that gets across. 0.3 is what two coils a little apart have."
+  calc "The power that gets to what uses it."

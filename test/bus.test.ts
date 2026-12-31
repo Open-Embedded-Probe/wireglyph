@@ -3,9 +3,11 @@ import { test } from "node:test";
 import { connectionsHold } from "../src/check.ts";
 import { bytesOf, tellsBytes } from "../src/decode.ts";
 import { layout } from "../src/layout.ts";
+import { DOTS } from "../src/logic.ts";
+import { dotsPath } from "../src/moving.ts";
 import { valueAt } from "../src/measure.ts";
 import { parse } from "../src/parse.ts";
-import { fights, simulate, type Run } from "../src/sim.ts";
+import { fights, highOf, simulate, type Run } from "../src/sim.ts";
 import { still } from "../src/still.ts";
 import "../src/languages.ts";
 import { readFileSync } from "node:fs";
@@ -485,6 +487,48 @@ test("a display on I2C shows letters once its contrast and supply are set, and l
   assert.deepEqual(go("AQM0802", [["10u 100kHz", "0x00 0x38 0x0C 0x01"], ["2m 100kHz", "0x40 0x41"]], 4e-3), [null]); // no contrast
   assert.deepEqual(go("AQM0802", [...ready, ["1.2m 100kHz", "0x40 0x41"], ["3m 100kHz", "0x40 0x42"]], 4e-3), [["B", ""]]); // it was still clearing
   assert.deepEqual(go("AQM0802", [...ready, ["2m 400kHz", "0x40 0x41 0x42 0x43 0x44"]], 4e-3), [["AC", ""]]); // every other one comes too soon
+});
+
+test("a display of dots shows what is written into its memory once its supply and it are on", () => {
+  const go = (lines: string[], end = "6m") => shown(`power VDD 3.3\nR1 VDD SDA 4.7k\nR2 VDD SCL 4.7k\npart MCU 3.3V\npart U1 3.3V SSD1306\npin MCU.SDA SDA open-drain\npin MCU.SCL SCL open-drain\npin U1.SDA SDA open-drain\npin U1.SCL SCL input\n@drive\n${lines.map((l, k) => `MCU.SCL MCU.SDA i2c ${k ? `${k * 1.5}m` : "10u"} 400kHz write 0x3C ${l}`).join("\n")}\ntime ${end}`, 5.9e-3)[0]!;
+  /** Its lit dots, by column and row from the top left. */
+  const dots = (l: string[]) => l.flatMap((line, page) => [...line].flatMap((c, x) => Array.from({ length: 8 }, (_, k) => [x, 8 * page + k, (c.charCodeAt(0) >> k) & 1])).filter((d) => d[2]).map((d) => `${d[0]},${d[1]}`)).sort();
+  const on = "0x00 0x8D 0x14 0xA1 0xC8 0xAF";
+  assert.equal(go(["0x00 0xA1 0xC8 0xAF", "0x40 0xFF"]), null, "without its supply");
+  assert.deepEqual(dots(go([on, "0x40 0x05 0x80"])), ["0,0", "0,2", "1,7"], "the lowest bit is at the top");
+  assert.deepEqual(dots(go(["0x00 0x8D 0x14 0xAF", "0x40 0x05 0x80"])), ["126,56", "127,61", "127,63"], "turned both ways");
+  assert.deepEqual(dots(go([on, "0x00 0xB2 0x03 0x11", "0x40 0x01 0x01"])), ["19,16", "20,16"], "page by page");
+  assert.deepEqual(dots(go([on, "0x00 0x20 0x00 0x21 10 11 0x22 1 2", "0x40 1 1 1 1 2"])), ["10,16", "10,9", "11,16", "11,8"], "along, then down, and back to the start");
+  assert.deepEqual(dots(go([on, "0x00 0x20 0x01 0x21 10 11 0x22 1 2", "0x40 1 1 2"])), ["10,16", "10,8", "11,9"], "down, then along");
+  assert.deepEqual(dots(go([on, "0x80 0xB1 0x40 0x01"])), ["0,8"], "one of each kind in a line");
+  assert.deepEqual(dots(go([on, "0x00 0x48", "0x40 0x02"])), ["0,57"], "from another line on");
+  assert.equal(dots(go([on, "0x00 0xA5"])).length, 8192); assert.equal(dots(go([on, "0x40 0x01", "0x00 0xA7"])).length, 8191);
+  // the picture has them in one piece, and the box is as high as the display
+  const doc = parse("power VDD 3.3\nR1 VDD SDA 4.7k\nR2 VDD SCL 4.7k\npart MCU 3.3V\npart U1 3.3V SSD1306\npin MCU.SDA SDA open-drain\npin MCU.SCL SCL open-drain\npin U1.SDA SDA open-drain\npin U1.SCL SCL input"), box = layout(doc, true).layout!.boxes.find((b) => b.part === "U1")!;
+  assert.ok(box.screen!.y > box.top && box.screen!.y + 144 < box.bottom); assert.equal(dotsPath([String.fromCharCode(DOTS + 1, DOTS + 1, DOTS, DOTS + 2)], 0, 0), "M0 0h4v2h-4zM6 2h2v2h-2z");
+});
+
+test("over I2S each number comes a clock after its side was told, and a DAC makes a voltage around ground of it", () => {
+  const text = "part MCU 3.3V\npart U1 3.3V PCM5102\npin MCU.BCK BCK output\npin MCU.LRCK LRCK output\npin MCU.DOUT DATA output\npin MCU.EN EN output\npin U1.BCK BCK input\npin U1.LRCK LRCK input\npin U1.DIN DATA input\npin U1.XSMT EN input\npin U1.OUTL L output\npin U1.OUTR R output\nR1 L GND 10k\nR2 R GND 10k\n@drive\ntime 150u\n", doc = parse(`${text}MCU.EN on 0..130u\nMCU.BCK MCU.LRCK MCU.DOUT i2s 5u 50kHz 16384 -16384 32767 -32768 -1 1`), r = simulate(doc);
+  assert.deepEqual(doc.diagnostics, []);
+  const ons = (pin: string) => doc.drives.find((d) => d.target === pin)!.on.map((a) => a.map((t) => Number((t * 1e6).toFixed(3))));
+  assert.equal(ons("MCU.BCK").length, 97); assert.deepEqual(ons("MCU.LRCK").slice(0, 3), [[0, 5], [15, 25], [35, 45]]); assert.deepEqual(ons("MCU.DOUT")[0], [6.25, 6.875]);
+  assert.deepEqual(bytesOf(doc, r).get("DATA")!.map((b) => b.told[0]), ["L 16384", "R −16384", "L 32767", "R −32768", "L −1", "R 1"]);
+  const at = (net: string, t: number) => valueAt(r, r.v.get(net)!, t);
+  for (const [t, l, rr] of [[20e-6, 0, 0], [30e-6, 1.485, -1.485], [50e-6, 2.97, -2.97], [100e-6, 0, 0], [140e-6, 0, 0]] as const) { assert.ok(Math.abs(at("L", t) - l) < 2e-3, `${t} ${at("L", t)}`); assert.ok(Math.abs(at("R", t) - rr) < 2e-3); }
+  const wrong = (line: string) => parse(`${text}${line}`).diagnostics[0]!.message;
+  assert.match(wrong("MCU.BCK MCU.LRCK MCU.DOUT i2s 5u 48kHz 1"), /BCK LRCK DIN i2s START/); assert.match(wrong("MCU.BCK MCU.LRCK MCU.DOUT i2s 5u 48kHz 1 40000"), /40000 is no number of 16 bits/);
+});
+
+test("over LIN a Low of anyone counts, and what is received goes by the voltage of the battery", () => {
+  const go = (rest: string) => { const doc = parse(`power VBAT 12\npower V3 3.3\nR1 VBAT LIN 1k\nR2 V3 RX 4.7k\npart MCU 3.3V\npart U1 12V TLIN1029\npart U2 12V TLIN1029\npart SUB 3.3V\npin MCU.TX TX output\npin U1.TXD TX input\npin U1.RXD RX open-drain\npin U1.LIN LIN open-drain\npin U2.LIN LIN open-drain\npin U2.TXD TX2 input\npin SUB.TX TX2 output\n${rest}`); assert.deepEqual(doc.diagnostics, []); return simulate(doc); };
+  const r = go("@drive\ntime 40u\nMCU.TX on 0..10u 20u..40u\nSUB.TX on 0..18u 30u..40u"), at = (net: string, us: number) => valueAt(r, r.v.get(net)!, us * 1e-6);
+  assert.deepEqual([5, 15, 25, 35].map((t) => [at("LIN", t) > 11.9, at("RX", t) > 3.2]), [[true, true], [false, false], [false, false], [true, true]]);
+  assert.equal(highOf(parse("power V3 3.3\npart U1 12V TLIN1029\npart SUB 3.3V\npin U1.RXD RX open-drain\npin SUB.RX RX input\nR1 V3 RX 1k"), "RX"), 3.3); // what reads it counts, not what pulls it
+  assert.equal(highOf(parse("part MCU 3.3V\npart U1 12V TLIN1029\npin MCU.TX TX output\npin U1.TXD TX input"), "TX"), 3.3); // it goes by 0.8 V and 2 V, whatever its supply is
+  // it changes at 40 % and 60 % of its supply
+  const slow = go("C1 LIN GND 10n\n@drive\ntime 60u\nMCU.TX on 0..10u 20u..60u\nSUB.TX on 0..60u"), up = slow.t.findIndex((t, k) => t > 20e-6 && slow.v.get("RX")![k]! > 1.6);
+  assert.ok(Math.abs(slow.v.get("LIN")![up]! - 7.2) < 0.1, String(slow.v.get("LIN")![up]));
 });
 
 test("a display with an HD44780 is told over four lines, or over eight", () => {

@@ -1,0 +1,63 @@
+title オペアンプの出力に容量があると、揺れる
+V1   IN GND 1V..2V 20kHz square
+OP1  A IN A 5V
+C1   A GND 100n  "長い線の容量"
+OP2  B IN B 5V
+R1   B OUT 47
+C2   OUT GND 100n  "長い線の容量"
+
+@drive
+  time 100u
+
+@show
+  slider C1 C2 1n..1u
+  slider R1 1..200
+  wave A OUT together
+  zoom 24u..45u "下がる所" "A は行きすぎては戻り、何度も揺れます。OUT は揺れず、なだらかに下がります。"
+  at 27u
+  note "長い線や、大きなコンデンサーをオペアンプの出力につなぐと、波形が揺れます。ひどいと、入力がなくても鳴り続けます（発振）。OP1 が、そのままつないだ場合です。"
+  note "OP2 は、出力と線の間に R1 を入れました。オペアンプから見ると、容量が R1 の向こうに離れるので、揺れません。OUT が少しゆっくりになるのが代わりです。"
+  note "図のオペアンプは、出力の中の抵抗を 10 Ω としています。実物はもっと大きいことが多く、100 pF ほどから揺れ始めます。MCP6002 のデータシートも、100 pF を超える時は抵抗を入れるように書いています。"
+
+@learn
+  need opamp feedback virtual-short capacitor rc-time bandwidth
+  need "遅れた知らせで直すと、行きすぎる" "オペアンプは、出力を見ながら直しています。見える値が遅れて届くと、もう十分なのに直し続けて行きすぎます。戻す時も同じことが起き、揺れになります。"
+  why "なぜ、容量があると揺れるのか" "出力の中の抵抗と容量で、RC の遅れができるからです。オペアンプが見ているのは、その遅れた電圧です。容量が大きいほど遅れも大きく、揺れが長く続きます。"
+  why "なぜ、R1 で止まるのか" "速い変化の時、容量は導線と同じになります。R1 がないと、出力はそのまま GND へ引かれます。R1 があれば、オペアンプの見る B は、出力とほぼ同じに動きます。遅れた知らせではなくなります。"
+  care "R1 の分だけ、電圧が下がる" "OUT に負荷があると、R1 に電流が流れ、その分だけ低くなります。オペアンプは B までしか見ていません。電流を流す負荷には、R1 を小さくするか、別の回路にします。"
+  care "同軸ケーブルや ADC でも起きる" "ケーブルは 1 m で 100 pF ほどあります。ADC の手前のコンデンサーも同じです。どちらにも、数十 Ω から数百 Ω を直列に入れるのが普通です。"
+  care "オシロスコープをつなぐと揺れる" "プローブの容量や、つないだケーブルのために、測った時だけ揺れることもあります。10 倍のプローブを使うと、容量が 10 分の 1 ほどになります。"
+  step 24u "IN は {V(IN)} で、少し前から変わっていません。A は {V(A)}、OUT は {V(OUT)} で、どちらも落ち着いています。"
+  step 26.6u "IN が 1 V に下がって 1.6 µs です。A は 1 V を通り越して、{V(A)} まで下がりました。OUT はまだ {V(OUT)} で、下がっている途中です。"
+  step 28u "A は、今度は上へ行きすぎて {V(A)} です。オペアンプは、遅れて見える電圧を追い続けています。"
+  step 30u "OUT は {V(OUT)} です。R1 と C2 の決まった速さで、行きすぎずに下がっています。"
+  step 45u "どちらも 1 V に落ち着きました。A は {V(A)}、OUT は {V(OUT)} です。"
+  calc 1 / (2 * pi * 10Ω * C1) Hz "OP1 の中の抵抗と C1 が作る遅れの、境目の周波数です。オペアンプが追える 1 MHz より低いので、揺れます。"
+  calc 1 / (2 * pi * 10Ω * 1nF) Hz "C1 が 1 nF なら、境目は 1 MHz よりずっと上です。揺れは、ほとんど見えません。"
+  calc R1 * C2 s "OUT が動く速さの目安です。これの 5 倍ほどで落ち着きます。"
+
+@style
+  lang ja
+
+@text en
+  title An op-amp with a capacitance at its output rings
+  C1 "of a long wire"
+  C2 "of a long wire"
+  zoom "on the way down" "A goes too far, comes back, and swings again and again. OUT does not swing and comes down gently."
+  note "With a long wire or a large capacitor at its output, an op-amp rings. At worst it goes on for ever without any input: it oscillates. OP1 is joined up like that."
+  note "OP2 has R1 between its output and the wire. Seen from the op-amp, the capacitance is now behind R1, and nothing rings. In return OUT is a little slower."
+  note "The op-amps in the picture have 10 Ω inside at their output. Real ones often have more, and begin to ring at some 100 pF. The datasheet of the MCP6002, too, asks for a resistor over 100 pF."
+  need "Late news makes it go too far" "An op-amp corrects its output while it watches it. If what it sees is late, it goes on correcting after it was enough. The same happens on the way back, and so it swings."
+  why "Why a capacitance makes it ring" "With the resistance inside the output it makes a delay, as any RC does. What the op-amp watches is that late voltage. The larger the capacitance, the longer the delay, and the longer it rings."
+  why "Why R1 stops it" "For fast changes a capacitance is as good as a wire. Without R1 it pulls the output to ground. With R1, what the op-amp watches is B, and that moves as its output does. The news is not late any more."
+  care "R1 costs some voltage" "If OUT has a load, its current flows through R1, and OUT is lower by that. The op-amp only watches B. For a load that takes current use a small R1, or another circuit."
+  care "Coaxial cables and ADCs do it too" "A cable has about 100 pF for each metre. A capacitor before an ADC is no better. It is usual to put some tens or hundreds of Ω in series with either."
+  care "It may ring because of the oscilloscope" "With the capacitance of a probe or a cable it can ring only while you measure. A probe set to 10 times has about a tenth of the capacitance."
+  step "IN is at {V(IN)} and has been for a while. A is at {V(A)} and OUT at {V(OUT)}: both have settled."
+  step "1.6 µs after IN went down to 1 V. A has gone past 1 V, down to {V(A)}. OUT is still at {V(OUT)}, on its way."
+  step "Now A is too high, at {V(A)}. The op-amp keeps chasing a voltage that it sees too late."
+  step "OUT is at {V(OUT)}. It comes down as R1 and C2 have it, and does not go too far."
+  step "Both have settled at 1 V: A at {V(A)} and OUT at {V(OUT)}."
+  calc "The frequency from which the delay of C1 and the resistance inside OP1 counts. It is under the 1 MHz that the op-amp can follow, so it rings."
+  calc "With 1 nF at C1 it is far over 1 MHz, and hardly any ringing is seen."
+  calc "How fast OUT moves. After about five times this it has settled."

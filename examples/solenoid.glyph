@@ -1,0 +1,69 @@
+title ソレノイドを、マイコンで動かす
+power V12 12
+L1   V12 D  40m 12  "ソレノイドのコイル"
+D1   D V12  schottky
+M1   D G GND  1.5V 50m  max 30V
+R1   OUT G  100
+R2   G GND  100k
+part MCU 3.3V
+pin MCU.OUT OUT output
+
+@drive
+  time 80m
+  MCU.OUT on 5m..45m
+
+@show
+  slider L1 10m..100m
+  toggle D1
+  wave D L1
+  zoom 4m..20m "引き始め" "L1 の電流が、坂を描いて増えていきます。鉄の芯が引き込まれるのは、電流が十分に増えてからです。"
+  zoom 44m..60m "切った所" "MCU は Low になったのに、L1 の電流はすぐには止まりません。D1 を回りながら減っていきます。"
+  at 30m
+  note "ソレノイドは、コイルの中の鉄の芯を磁石の力で引き込む部品です。鍵を開ける、水の弁を開く、物を弾く、といった短い動きに使います。"
+  note "MCU の端子は数 mA しか流せないので、1 A 流れるソレノイドは MOSFET の M1 で入り切りします。MCU は、M1 のゲートに 3.3 V をかけるだけです。"
+  note "つなぎ方はリレーと同じですが、電流が 10 倍以上あります。そのため、D1 も 1 A に耐えるものにし、入れたままにしません。リレーの場合は「[トランジスターでリレーを動かす](relay.html)」にあります。"
+
+@learn
+  need voltage current ohm inductor freewheel mosfet power
+  need "引き込む時と、保つ時" "鉄の芯が離れている間は、引き込むのに強い力が要ります。引き込んだ後は芯とコイルの隙間がなくなるので、保つだけならずっと少ない電流で済みます。"
+  why "なぜ、D1 が要るのか" "コイルの電流は、急には止まれないからです。行き場がないと、D の電圧が何十 V にも跳ね上がり、M1 を壊します。D1 があれば、電流は L1 と D1 を回って静かに消えます。D1 を外すと、跳ね上がるのが見えます。その時に出る赤い印と警告は、M1 が耐えられる 30 V を超えたという意味です。D1 を付け直せば消えます。"
+  why "なぜ、R2 が要るのか" "MCU が起動するまで、端子は何も出していないからです。ゲートの電圧が決まらないと、ソレノイドが勝手に動くことがあります。R2 が、ゲートを 0 V に引いておきます。"
+  care "入れたままにすると、焼ける" "コイルは 12 W の熱を出し続けます。小さなソレノイドには、「入れてよいのは時間の 1 割まで」のような決まりがあります。データシートの「通電率」を見て、短く入れて長く休ませます。"
+  care "長く保つなら、電流を減らす" "引き込んだ後は、PWM で電流を半分以下に減らしても保てることが多いです。これを自動でする専用の IC もあります。PWM のしかたは「[MOSFET でモーターの力を加減する](motor.html)」と同じです。"
+  care "電源は、1 A 出せるものにする" "USB や小さな電源だと電圧が下がり、MCU が再起動します。ソレノイドの電源は MCU と分け、GND だけをつなぎます。"
+  step 2m "OUT は Low で、M1 はオフです。コイルに電流は流れません。D は電源と同じ {V(D)} です。"
+  step 6m "OUT が High になって 1 ms です。M1 がオンになり、コイルに 12 V がかかりました。コイルの電流は急には増えられないので、まだ {I(L1)} です。"
+  step 30m "電流は {I(L1)} で落ち着きました。これを決めているのは、コイルの巻線の抵抗 12 Ω です。鉄の芯は、この途中で引き込まれています。"
+  step 46m "OUT が Low になり、M1 が切れました。コイルは電流を流し続けようとして、D を電源より少し高い {V(D)} まで押し上げます。電流 {I(D1)} は、D1 を通ってコイルへ戻ります。"
+  step 70m "電流はなくなり、鉄の芯は中のばねで元の場所へ戻りました。"
+  calc I = V12 / L1.ohms A "落ち着いた時の電流です。巻線の抵抗だけで決まります。"
+  calc P = V12 * I W "入れている間に、コイルが出す熱です。手で触れないほど熱くなります。"
+  calc P * 40ms / 1s W "1 秒に 1 回、40 ms だけ入れた時の、平均の熱です。これなら、ほんのり温かい程度です。"
+  calc L1 / L1.ohms s "電流が増える速さの目安です。この時間で、最後の値の 63 % になります。"
+
+@style
+  lang ja
+
+@text en
+  title Moving a solenoid with an MCU
+  L1 "coil of the solenoid"
+  zoom "it begins to pull" "The current of L1 goes up along a slope. The plunger is only pulled in once there is enough of it."
+  zoom "switched off" "The MCU is Low, but the current of L1 does not stop at once. It goes round through D1 and dies away."
+  note "A solenoid pulls a piece of iron, the plunger, into its coil. It is used for short moves: to open a lock or a water valve, or to push something."
+  note "A pin of the MCU can only give some mA, so M1, a MOSFET, switches the 1 A of the solenoid. The MCU only puts 3.3 V on its gate."
+  note "It is joined up as a relay is, but takes more than ten times the current. So D1 has to stand 1 A as well, and it is not left on. For a relay see “[Driving a relay with a transistor](relay.html)”."
+  need "To pull in, and to hold" "While the plunger is out, it takes a strong force to pull it in. Once it is in, there is no gap left, and far less current is enough to hold it."
+  why "Why D1 is needed" "The current of a coil cannot stop at once. With nowhere to go it drives D up to tens of volts, and M1 breaks. With D1 it goes round through L1 and D1 and dies away quietly. Take D1 out to see the jump. The red mark and the warning that come then say that it is more than the 30 V M1 stands. With D1 back they are gone."
+  why "Why R2 is needed" "Until the MCU has started, its pin gives nothing. With no voltage set at the gate the solenoid may move by itself. R2 holds the gate at 0 V."
+  care "Left on, it burns" "The coil goes on making 12 W of heat. Small solenoids have a limit such as on for a tenth of the time at the most. Look for the duty cycle in the datasheet, and give it long rests after short pulls."
+  care "To hold it for long, use less current" "Once it is in, less than half the current, by PWM, is often enough. There are ICs that do this by themselves. The PWM is as in “[Setting the power of a motor with a MOSFET](motor.html)”."
+  care "Use a supply that gives 1 A" "With USB or a small supply the voltage drops and the MCU starts again. Give the solenoid a supply of its own, and join only the grounds."
+  step "OUT is Low and M1 is off. There is no current in the coil, and D is at the supply, {V(D)}."
+  step "1 ms after OUT went High. M1 is on and the coil has 12 V across it. Its current cannot rise at once, so there is only {I(L1)} yet."
+  step "The current has settled at {I(L1)}. The 12 Ω of the wire of the coil decide that. The plunger was pulled in somewhere on the way."
+  step "OUT is Low and M1 is off. The coil tries to keep its current going and pushes D up to {V(D)}, a little over the supply. The current {I(D1)} goes back to the coil through D1."
+  step "The current is gone, and the spring inside has pushed the plunger back."
+  calc "The current once it has settled. Only the resistance of the wire decides it."
+  calc "The heat the coil makes while it is on. It gets too hot to touch."
+  calc "The average heat when it is on for 40 ms once a second. That only makes it a little warm."
+  calc "How fast the current goes up. After this time it has 63 % of what it ends at."

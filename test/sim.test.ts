@@ -587,6 +587,25 @@ test("a resettable fuse trips by its own heat, sooner with more current, and com
   assert.match(parse("PTC1 A B").diagnostics[0]!.message, /needs the current it lets through/);
 });
 
+test("a lamp with a filament takes many times its current until it glows", () => {
+  const { r } = run("V1 S GND 5V\nSW1 S A\nLAMP1 A GND 100mA 5V 50ms\n@drive\ntime 400m\nSW1 on 10m..200m 250m..400m"), i = (t: number) => valueAt(r, r.i.get("LAMP1")!, t);
+  assert.ok(i(10.02e-3) > 0.95 && i(10.02e-3) < 1.3, `cold: ${i(10.02e-3)}`); near(i(0.199), 0.1, 2e-3, "as made for");
+  near(i(60e-3), 0.1 / 0.95 ** 1.2, 0.004, "nearly there after 50 ms"); assert.ok(i(251e-3) > 0.12 && i(251e-3) < i(10.1e-3), "still warm");
+  // at half its voltage it takes more than half its current, being cooler
+  near(valueAt(run("V1 A GND 2.5V\nLAMP1 A GND 100mA 5V 50ms\n@drive\ntime 1").r, run("V1 A GND 2.5V\nLAMP1 A GND 100mA 5V 50ms\n@drive\ntime 1").r.i.get("LAMP1")!, 0.9), 0.1 * 0.5 ** (2.8 / 5.2), 1e-3, "at half");
+  assert.match(parse("LAMP1 A B 100mA 5V 0s").diagnostics[0]!.message, /how long its filament takes to glow/); near(valueAt(run("V1 A GND 5V\nLAMP1 A GND 100mA 5V\n@drive\ntime 1").r, [0.1, 0.1], 0), 0.1, 0);
+});
+
+test("the output of an op-amp changes no faster than it can", () => {
+  const { r } = run("V1 IN GND 0V..4V 10kHz square\nOP1 OUT IN OUT 5V slew 0.5V/us\nR1 OUT GND 10k\n@drive\ntime 100u"), v = r.v.get("OUT")!;
+  const up = r.t.findIndex((_, k) => v[k]! > 1), later = r.t.findIndex((_, k) => v[k]! > 3); near((v[later]! - v[up]!) / (r.t[later]! - r.t[up]!) / 1e6, 0.5, 0.01, "volts a microsecond");
+  near(Math.max(...v), 4, 0.02, "it gets there");
+  // a sine that asks for less is not changed
+  const top = (slew: string) => { const { r } = run(`V1 IN GND ±1V 20kHz\nOP1 OUT IN OUT ±5V${slew}\nR1 OUT GND 10k\n@drive\ntime 200u`); return Math.max(...r.v.get("OUT")!.filter((_, k) => r.t[k]! > 1e-4)); };
+  near(top(" slew 0.5V/us"), top(""), 5e-3); assert.ok(top(" slew 0.05V/us") < 0.75);
+  assert.match(parse("OP1 O A O 5V slew 3").diagnostics[0]!.message, /slew is followed by how fast/);
+});
+
 test("a net that never gets to 0.1 V is told in mV, one that only comes down there in V", () => {
   const told = (text: string, t: number) => { const d = parse(text), m = layout(d, true).layout!, q = simulate(d); assert.deepEqual(d.diagnostics, []); return [momentOf(d, m, q, t).live.join(""), wavesOf(d, m, q, q, t, { a: 0, b: endOf(d) }, 640).inner].map((s) => [...s.matchAll(/>([−-]?[\d.]+ m?V)</g)].map((x) => x[1]!)); };
   assert.deepEqual(told("V1 A GND 5mV\nR1 A B 1k\nR2 B GND 1k", 0.5)[0], ["5.00 mV", "2.50 mV"]);

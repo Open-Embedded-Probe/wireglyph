@@ -27,11 +27,15 @@ export type Wire = { net: string; x1: number; y1: number; x2: number; y2: number
 export type Terminal = { ref: string; net: string; x: number; y: number; k?: number };
 /** Of a display in a part: how wide and high a letter is, and how much there is around them. */
 export const SCREEN = { wide: 11, high: 22, margin: 8 };
+/** The size of a dot of one that has those. */
+export const DOT = 2;
+/** How large a display of so many columns and rows is, with its margin. */
+export const screenOf = (s: { cols: number; rows: number; dots?: true }): [wide: number, high: number] => [2 * SCREEN.margin + s.cols * (s.dots ? DOT : SCREEN.wide), 2 * SCREEN.margin + s.rows * (s.dots ? 8 * DOT : SCREEN.high)];
 export type Supply = { net: string; x: number; y: number; label?: Label; assumed: boolean; ref: string; /** What the line on it goes by, where a row begins there. */ of?: string };
 /** `via`: where the line of a pin that is not at the end of its row leaves the row. */
 export type BoxPin = { pin: Pin; y: number; states: Label[]; via?: { x: number; y: number } };
 /** `id` is the part's name; a part drawn in more than one place has a number after it from the second on. */
-export type Box = { /** How much further in the symbols of its pins are, for the names of those to have room. */ inset: number; id: string; part: string; pins: BoxPin[]; edge: number; dir: 1 | -1; width: number; /** How far in the lines of its pins go, where that is not all the way. */ inner?: number; /** The display in it, by its corner to the left and above. */ screen?: { x: number; y: number; cols: number }; top: number; bottom: number; labels: Label[] };
+export type Box = { /** How much further in the symbols of its pins are, for the names of those to have room. */ inset: number; id: string; part: string; pins: BoxPin[]; edge: number; dir: 1 | -1; width: number; /** How far in the lines of its pins go, where that is not all the way. */ inner?: number; /** The display in it, by its corner to the left and above. */ screen?: { x: number; y: number; cols: number; rows: number; dots?: true }; top: number; bottom: number; labels: Label[] };
 export type Layout = {
   /** The height of each net's line across. */
   rails: Map<string, number>;
@@ -449,10 +453,10 @@ function placeWith(doc: Doc, diagnostics: Diagnostic[], live: boolean, cuts: Cut
         : [{ cls: "state", x: edge + dir * ((p.kind === "analog" ? 100 : 92) + inset), y: y - 9, text: p.kind === "analog" ? number(p) : p.tap === "w" ? "256 / 256" : said(p), anchor: inward }];
       return { pin: p, y, states, ...(via && { via }) };
     });
-    const bottom = end.y + (end.pin.kind === "open-drain" ? 120 : PAD), { screen } = logicOf(about?.type) ?? {};
-    if (!screen) return { id, part, inset, pins: placed, edge, dir, width, top, bottom, labels };
-    const long = SCREEN.margin * 2 + screen.cols * SCREEN.wide, from = edge + dir * width;
-    return { id, part, inset, pins: placed, edge, dir, width: width + long + 60, inner: width, screen: { x: dir > 0 ? from : from - long, y: Math.round((top + bottom) / 2 - SCREEN.margin - SCREEN.high), cols: screen.cols }, top, bottom, labels };
+    const low = end.y + (end.pin.kind === "open-drain" ? 120 : PAD), { screen } = logicOf(about?.type) ?? {};
+    if (!screen) return { id, part, inset, pins: placed, edge, dir, width, top, bottom: low, labels };
+    const [long, tall] = screenOf(screen), from = edge + dir * width, bottom = Math.max(low, top + tall + 2 * SCREEN.margin);
+    return { id, part, inset, pins: placed, edge, dir, width: width + long + 60, inner: width, screen: { x: dir > 0 ? from : from - long, y: Math.round((top + bottom - tall) / 2), cols: screen.cols, rows: screen.rows, ...(screen.dots && { dots: true }) }, top, bottom, labels };
   };
 
   /** How far a chain and the names in it reach to either side. */

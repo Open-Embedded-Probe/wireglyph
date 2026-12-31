@@ -1,0 +1,91 @@
+title 車の中の通信 LIN：線 1 本で送る
+power V3   3.3
+power VBAT 12
+R1   VBAT LIN  1k
+R2   V3 RX   4.7k
+R3   V3 RX2  4.7k
+C1   LIN GND  1n  assumed "線の容量"
+part MCU  3.3V
+part U1   12V TLIN1029
+part U2   12V TLIN1029
+part SUB  3.3V
+pin MCU.TX   TX   output
+pin MCU.RX   RX   input
+pin U1.TXD   TX   input
+pin U1.RXD   RX   open-drain
+pin U1.LIN   LIN  open-drain
+pin U2.LIN   LIN  open-drain
+pin U2.TXD   TX2  input
+pin U2.RXD   RX2  open-drain
+pin SUB.TX   TX2  output
+pin SUB.RX   RX2  input
+
+@drive
+  time 4m
+  MCU.TX uart 100u 13292 0x00
+  MCU.TX uart 1m   19200 0x55 0x50
+  SUB.TX uart 2.3m 19200 0x42 0xBD
+
+@show
+  slider C1 100p..22n
+  slider R1 500..30k
+  wave TX LIN RX
+  zoom 80u..950u "始まりの合図" "普通の 1 文字より長い Low が続きます。これで、どの相手にも、これから始まると分かります。"
+  zoom 980u..2.08m "速さと番号" "0x55 は、Low と High が交互に並ぶ形です。受ける側は、これで 1 ビットの長さを測ります。次の 0x50 が、呼び出す番号です。"
+  zoom 2.25m..3.4m "相手の返事" "MCU は線を離し、SUB が同じ線にデータを出しています。"
+  at 2.6m
+  note "LIN は、車の窓やミラー、座席などをつなぐ、線 1 本の通信です。CAN ほどの速さや確かさが要らない所で、安く済ませるために使います。中身は、UART と同じ形の文字です。"
+  note "線は 12 V のプルアップで High に保ち、送る人が GND へ引いて Low にします。TLIN1029 は、MCU の 3.3 V と線の 12 V の間を受け持つ IC です。"
+  note "話しかけるのは、いつも 1 台（コマンダー）だけです。長い Low、速さの見本 0x55、番号の順に送ると、その番号の担当が、データと検査の数を返します。ここでは、SUB が 0x42 と 0xBD を返します。"
+  note "SUB の返事は、U1 を通って MCU の RX にも届きます。MCU が自分で送ったものも RX に戻るので、線が壊れていないかを確かめられます。CAN の例は「[CAN で送る](can.html)」にあります。"
+
+@learn
+  need uart open-drain pull-up binary high-low level-shift
+  need "始まりの合図と、速さの見本" "受ける側の部品には、正確な時計が入っていないことがあります。そこで、送る側が毎回 0x55 を送ります。Low と High が 1 ビットずつ交互になるので、その長さを測れば、自分の時計を合わせられます。"
+  why "なぜ、線が 1 本で足りるのか" "帰り道に、車の金属の車体（GND）を使うからです。1 本で送りと受けの両方をするので、同時には話せません。話す順番は、コマンダーがすべて決めます。"
+  why "なぜ、High と Low を電源の割合で見るのか" "車の電源が、エンジンをかけると 14 V に上がり、かけ始めには大きく下がるからです。受ける IC は、電源の 40 % より下を Low、60 % より上を High と読みます。電源が揺れても、境目が一緒に動きます。"
+  care "20 kbps までしか出せない" "線には容量があり、High に戻るのは R1 で引き上げる速さで決まるからです。C1 を大きくすると、Low から戻る坂がゆるくなり、読み違えます。線につながる容量の合計は、10 nF ほどまでにします。"
+  care "R1 を付けるのは、コマンダーだけ" "1 kΩ のプルアップは、コマンダーの側に 1 つだけ置きます。ほかの部品には、IC の中に 30 kΩ ほどが入っています（図では省いています）。1 kΩ がいくつも並ぶと、Low に引ききれなくなります。"
+  care "実物では、R1 と直列にダイオードを入れる" "車の電源がなくなった時や、電池を逆につないだ時に、線から電源へ電流が逆流しないようにするためです。図では省いています。"
+  care "RXD にも、プルアップが要る" "TLIN1029 の RXD は、GND へ引くだけの出力です。MCU の電源への抵抗（R2、R3）を付けると、3.3 V の信号になります。"
+  step 50u "だれも引いていないので、LIN は R1 のおかげで {V(LIN)} です。"
+  step 400u "MCU が、始まりの合図を送っています。U1 が線を {V(LIN)} まで引き、R1 に {I(R1)} 流れます。13 ビット分の長さがあり、普通の文字には出てこない形です。"
+  step 1.1m "速さの見本 0x55 を送っています。LIN は 1 ビットごとに、{V(LIN)} と 0 V の近くを行き来します。"
+  step 1.85m "番号 0x50 を送っています。下の 6 ビットの 0x10 が番号で、上の 2 ビットは間違いを見つけるための検査です。"
+  step 2.6m "番号 0x10 の担当の SUB が、返事を始めました。今度は U2 が線を引いています。MCU の RX も {V(RX)} になり、返事が届いています。"
+  step 3.6m "返事が終わり、線は {V(LIN)} に戻りました。次に話すのも、MCU からです。"
+  calc 13 / 19200Hz s "始まりの合図の長さです。19200 bps で 13 ビット分です。MCU は、少し遅い速さで 0x00 を送って、この長さを作っています。"
+  calc VBAT / R1 A "線を Low に引く IC が受け持つ電流です。"
+  calc R1 * C1 s "線が High に戻る速さの目安です。1 ビットの 52 µs より、ずっと短くします。"
+  calc 255 - 66 "検査の数です。データの 0x42（66）を 255 から引くと 189、つまり 0xBD です。受ける側は、足して 255 になるかを見ます。"
+
+@style
+  lang ja
+
+@text en
+  title LIN, as used in cars: sending over a single wire
+  C1 "of the wire"
+  zoom "the sign to begin" "It is Low for longer than in any usual letter. That tells all the others that something is coming."
+  zoom "speed and number" "0x55 is Low and High in turn. By it the others measure how long a bit is. 0x50 after it is the number that is called."
+  zoom "the answer" "The MCU lets go of the wire, and SUB puts its data on the same wire."
+  note "LIN joins windows, mirrors, seats and the like in a car with a single wire. It is there to be cheap where the speed and safety of CAN are not needed. What goes over it are letters as of a UART."
+  note "A pull-up to 12 V keeps the wire High, and whoever sends pulls it to ground. A TLIN1029 stands between the 3.3 V of the MCU and the 12 V of the wire."
+  note "Only one of them, the commander, ever begins. It sends a long Low, 0x55 as a sample of its speed, and a number. Whoever has that number answers with data and a checksum: here SUB, with 0x42 and 0xBD."
+  note "The answer of SUB gets to RX of the MCU through U1. What the MCU sends comes back to RX as well, so it can tell whether the wire is in order. For CAN see “[Sending over CAN](can.html)”."
+  need "The sign to begin, and a sample of the speed" "The parts that listen may have no exact clock. So 0x55 comes first each time. Its bits are Low and High in turn, and by their length a part can set its own clock."
+  why "Why a single wire is enough" "The way back is the metal body of the car, its ground. Sending and receiving share the wire, so they cannot both happen at once. The commander decides who speaks when."
+  why "Why High and Low go by shares of the supply" "The supply of a car goes up to 14 V while the engine runs and drops far down as it starts. The receiving IC takes less than 40 % of its supply for Low and more than 60 % for High. As the supply moves, the limits move with it."
+  care "No more than 20 kbps" "The wire has a capacitance, and only R1 pulls it back up to High. With a larger C1 the slope back from Low is gentler, and bits are misread. All that is on the wire should have no more than about 10 nF."
+  care "R1 only at the commander" "The pull-up of 1 kΩ stands once, at the commander. The others have some 30 kΩ inside their IC, which is left out here. With many of 1 kΩ side by side, nobody could pull the wire Low."
+  care "A real one has a diode in series with R1" "It keeps current from flowing back from the wire into the supply when that is gone, or when the battery is put in the wrong way round. It is left out here."
+  care "RXD needs a pull-up too" "RXD of a TLIN1029 only pulls to ground. With a resistor to the supply of the MCU, R2 and R3, it is a signal of 3.3 V."
+  step "Nobody pulls, so R1 holds LIN at {V(LIN)}."
+  step "The MCU sends the sign to begin. U1 pulls the wire down to {V(LIN)}, and {I(R1)} flow through R1. It lasts 13 bits, which no usual letter does."
+  step "Now 0x55, the sample of the speed. With each bit LIN goes between {V(LIN)} and close to 0 V."
+  step "The number, 0x50. Its lower six bits, 0x10, are the number itself, and the upper two are there to find mistakes."
+  step "SUB, which has the number 0x10, has begun its answer. Now it is U2 that pulls the wire. RX of the MCU is at {V(RX)} as well: the answer gets there."
+  step "The answer is over and the wire is back at {V(LIN)}. It will be the MCU again that speaks next."
+  calc "How long the sign to begin is: 13 bits at 19200 bps. The MCU makes it by sending 0x00 at a somewhat lower speed."
+  calc "The current that an IC takes to pull the wire Low."
+  calc "How fast the wire comes back to High. It has to be far less than the 52 µs of a bit."
+  calc "The checksum. 255 less the data, 0x42 or 66, is 189, which is 0xBD. The receiver checks that the two add up to 255."

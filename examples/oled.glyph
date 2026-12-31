@@ -1,0 +1,85 @@
+title 小さな有機 EL の画面に、点で描く
+power VDD 3.3
+R1   VDD SDA  4.7k
+R2   VDD SCL  4.7k
+part MCU  3.3V
+part U1   3.3V SSD1306
+pin MCU.SDA  SDA  open-drain
+pin MCU.SCL  SCL  open-drain
+pin U1.SDA   SDA  open-drain
+pin U1.SCL   SCL  input
+
+@drive
+  time 4m
+  MCU.SCL MCU.SDA i2c 100u  400kHz write 0x3C 0x00 0x8D 0x14 0xA1 0xC8 0x20 0x00 0xAF
+  MCU.SCL MCU.SDA i2c 600u  400kHz write 0x3C 0x00 0x21 8 127 0x22 1 1
+  MCU.SCL MCU.SDA i2c 1m    400kHz write 0x3C 0x40 0x7F 0x08 0x08 0x08 0x7F 0x00 0x00 0x44 0x7D 0x40 0x00 0x00 0x00 0x5F
+  MCU.SCL MCU.SDA i2c 1.6m  400kHz write 0x3C 0x00 0x21 8 31 0x22 3 4
+  MCU.SCL MCU.SDA i2c 2m    400kHz write 0x3C 0x40 0x0C 0x0C 0x03 0x03 0x03 0x03 0xC3 0xC3 0x3C 0x3C 0x00 0x00 0x3F 0x3F 0x33 0x33 0x33 0x33 0x33 0x33 0xC3 0xC3 0x00 0x00 0x30 0x30 0x3C 0x3C 0x33 0x33 0x30 0x30 0x30 0x30 0x00 0x00 0x0C 0x0C 0x30 0x30 0x30 0x30 0x30 0x30 0x0F 0x0F 0x00 0x00
+
+@show
+  wave SDA
+  zoom 90u..310u "使えるようにする" "命令が 7 バイト続けて送られています。ここまでは何も映りません。"
+  zoom 590u..770u "書く場所を決める" "0x21 が横の範囲、0x22 が縦の範囲の命令です。その後ろの 2 つずつが、初めと終わりです。"
+  zoom 990u..1370u "Hi! の点を送る" "1 バイトごとに、画面で縦 8 個の点が決まります。右へ 1 列ずつ進みます。"
+  zoom 1.98m..3.15m "大きな 25 を送る" "同じ数字を 2 倍の大きさで描くので、上の半分と下の半分に分けて送ります。"
+  at 3.8m
+  note "SSD1306 は、横 128 × 縦 64 の点を光らせる有機 EL の IC です。小さな画面の基板によく載っていて、I2C の番地は 0x3C です。"
+  note "文字の形は入っていません。どの点を光らせるかを、MCU がすべて送ります。1 バイトが縦に並んだ 8 個の点で、下の桁ほど上の点です。0x7F なら、上から 7 個が光って「H」の縦の棒になります。"
+  note "画面は、縦 8 個分の帯 8 本に分かれています。この帯をページと呼びます。横と縦の範囲を先に決めておくと、送るたびに書く場所が右へ進み、端まで行くと次の帯の初めへ移ります。"
+  note "初めの行の 0x8D 0x14 は、光らせるための高い電圧を IC の中で作る命令です。0xAF で表示を始めます。0xA1 と 0xC8 は、よくある基板で上下左右を正しく見せるためのものです。"
+  note "文字の形が入った液晶は「[小さな液晶に、I2C で文字を出す](lcd-i2c.html)」にあります。"
+
+@learn
+  need i2c pull-up open-drain binary
+  need "点の集まりで、形を作る" "画面は、細かい点が並んだ板です。どの点を光らせるかで、文字にも絵にもなります。横 5 × 縦 7 の点があれば、英字と数字は読めます。"
+  why "なぜ、文字を番号で送れないのか" "この IC は、点の並びをそのまま映すだけだからです。文字の形（フォント）は MCU のプログラムが持ちます。その代わり、好きな大きさの文字も、絵もグラフも出せます。"
+  why "なぜ、液晶のような後ろの明かりが要らないのか" "有機 EL は、点の 1 つずつが自分で光るからです。黒い所は消えているだけなので、暗い所でもくっきり見えます。光る点が多いほど、電流も増えます。"
+  care "使う前に、全部の点を消す" "電源を入れた直後の画面の記憶に何が入っているかは、決まっていません。図では初めから消えていますが、実物では、ばらばらの点が映ることがあります。先に 1024 バイトの 0 を送ります。"
+  care "MCU の RAM を 1 KB 使う" "1 つの点だけを変えたくても、縦 8 個をまとめて送らなければなりません。そのため、多くのプログラムは、画面と同じ 1024 バイトの写しを RAM に持ちます。RAM が 2 KB のマイコンでは、これが半分になります。"
+  care "同じ物を映し続けない" "長く光った点は、だんだん暗くなります。使わない時は 0xAE で消し、時計などは表示の場所を時々ずらします。"
+  care "番地と IC の種類を確かめる" "基板によっては番地が 0x3D です。見た目が同じでも、SH1106 という別の IC の基板があり、同じプログラムでは絵がずれます。"
+  step 50u "まだ何も送っていません。R1 と R2 が、SDA を {V(SDA)}、SCL を {V(SCL)} に引き上げています。画面は消えています。"
+  step 350u "高い電圧を作る回路と、表示を始める命令を送り終えました。画面は動き始めましたが、点は 1 つも光っていません。"
+  step 1.08m "書く場所を決め、「H」の最初の 1 バイト 0x7F を送りました。画面の左上に、縦の棒が 1 本出ました。"
+  step 1.17m "5 バイトで「H」ができました。次の 0x00 は、文字の間の隙間です。"
+  step 1.45m "14 バイトで「Hi!」です。1 バイトに 22.5 µs かかるので、見ている人には一瞬です。"
+  step 2.6m "大きな数字の、上の半分を送り終えました。端まで行ったので、書く場所は自動で 1 つ下の帯の初めに移っています。"
+  step 3.8m "48 バイトで「25」が描けました。"
+  calc N = 128 * 64 / 8 "画面全体のバイト数です。点 8 個で 1 バイトになります。"
+  calc N * 9 / 400kHz s "画面全体を 1 回送る時間です。1 バイトに、返事を入れて 9 ビット要ります。1 秒に 40 回ほど書き直せます。"
+  calc N * 9 / 100kHz s "100 kHz だと、この時間です。動く絵には遅すぎます。"
+  calc VDD / R1 A "Low にする側が引く電流です。基板の上にもプルアップが付いていることが多く、重なると増えます。"
+
+@style
+  lang ja
+
+@text en
+  title Drawing with dots on a small OLED display
+  zoom "made ready" "Seven bytes of instructions go out one after another. Nothing is seen so far."
+  zoom "where to write" "0x21 is for the columns and 0x22 for the lines. The two bytes after each are the first and the last."
+  zoom "the dots of Hi!" "Each byte decides eight dots, one above the other, on the display. Then it goes on to the next column on the right."
+  zoom "a large 25" "It is drawn twice as large, so its upper half is sent first and then its lower half."
+  note "An SSD1306 lights 128 × 64 dots of an OLED. It is on many boards with small displays, and its address on I2C is 0x3C."
+  note "It has no letters inside. The MCU sends which dots to light, all of them. One byte is eight dots, one above the other, with the lowest bit at the top. 0x7F lights the upper seven: the upright stroke of an H."
+  note "The display is divided into eight bands of eight dots each, called pages. Once the columns and pages are chosen, each byte goes one column further to the right, and at the end to the start of the next page."
+  note "In the first line, 0x8D 0x14 turns on what makes the high voltage for the dots inside the IC, and 0xAF starts the display. 0xA1 and 0xC8 are there to have it the right way up on the usual boards."
+  note "A display that has letters inside is in “[Writing on a small display over I2C](lcd-i2c.html)”."
+  need "Shapes made of dots" "The display is a plate of fine dots. Which of them are lit makes letters or pictures. 5 × 7 dots are enough to read letters and digits."
+  why "Why letters cannot be sent by number" "This IC only shows the dots it is given. The shapes of letters, the font, are in the program of the MCU. In return it can show letters of any size, pictures and graphs."
+  why "Why it needs no light behind it" "In an OLED each dot gives its own light. Where it is black, the dots are just off, so it is crisp even in the dark. The more dots are lit, the more current it takes."
+  care "Clear all dots before you begin" "What is in its memory just after power-up is not defined. In the picture all dots are off, but a real one may show random ones. Send 1024 bytes of 0 first."
+  care "It takes 1 KB of the RAM of the MCU" "Even to change one dot, all eight of its byte have to be sent. So most programs keep a copy of all 1024 bytes in RAM. In an MCU with 2 KB of RAM that is half of it."
+  care "Do not show the same thing for ever" "Dots that are lit for long get darker. Turn it off with 0xAE while nobody looks, and move things such as a clock from time to time."
+  care "Check the address and the IC" "On some boards the address is 0x3D. Others look the same but have an SH1106, on which the same program shows a shifted picture."
+  step "Nothing has been sent yet. R1 and R2 hold SDA at {V(SDA)} and SCL at {V(SCL)}. The display is off."
+  step "The supply for the dots and the display have been turned on. It is running now, but not one dot is lit."
+  step "It was told where to write, and has got 0x7F, the first byte of the H. An upright line has come up at the top left."
+  step "Five bytes made the H. The 0x00 after it is the gap between two letters."
+  step "14 bytes make “Hi!”. Each takes 22.5 µs, so to the eye it is there at once."
+  step "The upper half of the large digits is done. At the last column it went on to the start of the next page by itself."
+  step "48 bytes have drawn the 25."
+  calc "How many bytes the whole display has. Eight dots make one."
+  calc "How long it takes to send all of it once. Each byte takes 9 bits with its answer. It can be drawn anew some 40 times a second."
+  calc "The same at 100 kHz. That is too slow for moving pictures."
+  calc "The current that whoever pulls Low has to take. Most boards have pull-ups of their own, which add to it."

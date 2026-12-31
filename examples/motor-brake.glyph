@@ -1,0 +1,67 @@
+title モーターを、早く止める
+BAT1  VB GND 6V 0.3
+SW1   VB A
+MOT1  A GND 6V 100mA 1A 100ms  "そのまま止まる"
+D1    GND A schottky
+SPDT1 GND B VB
+MOT2  B GND 6V 100mA 1A 100ms  "ブレーキで止まる"
+
+@drive
+  time 900m
+  SW1 on 20m..400m
+  SPDT1 on 20m..400m
+
+@show
+  slider MOT1 MOT2 50m..300m
+  wave A B together
+  wave MOT1 MOT2 together
+  zoom 10m..150m "回り始め" "2 つのモーターは、同じように回り始めます。電流の線が重なっています。"
+  zoom 390m..700m "止める所" "A の電圧はゆっくり下がり、モーターがまだ回っていると分かります。B は 0 V 近くになり、MOT2 の電流が逆向きに流れています。"
+  at 420m
+  note "同じモーターを 2 つ、同時に回して同時に止めます。MOT1 は電池から離すだけ、MOT2 は 2 本の線を短絡（ショート）します。短絡したほうが、ずっと早く止まります。"
+  note "モーターは、回っている間は発電機でもあります。線を短絡すると、作った電圧で電流が流れます。この電流は回す時と逆向きなので、軸を止める力になります。"
+  note "モーター用の IC の「ブレーキ」も、これと同じことをしています。2 本の線を両方とも GND につなぎます。IC の例は「[モーターを専用の IC で動かす](motor-driver.html)」にあります。"
+
+@learn
+  need voltage current ohm motor freewheel power
+  need "モーターは、発電機にもなる" "磁石のそばでコイルを動かすと、電圧が出ます。モーターの軸が回っている間は、いつでもこれが起きています。速く回るほど、高い電圧になります。"
+  why "なぜ、短絡すると止まるのか" "軸が持っている勢いを、電気に変えて使い切るからです。回っているモーターが作った電圧は、短絡した線に電流を流します。勢いは、巻線の熱に変わってなくなります。"
+  why "なぜ、最後のほうはゆっくりになるのか" "遅くなるほど、作る電圧が下がり、電流も減るからです。ブレーキの力も弱くなります。止まった後に、その場所で支える力はありません。坂道で止めておくなら、別のブレーキが要ります。"
+  care "電池を短絡しない" "短絡してよいのは、電池から離れたモーターだけです。SPDT1 は片方を離してからもう片方につながるので安全です。スイッチを 2 つに分けると、両方が入った時に電池が短絡します。"
+  care "ブレーキの電流も大きい" "切った直後の電流は、回り始めと同じくらいです。大きなモーターや、重い物を付けたモーターでは、スイッチや MOSFET がこの電流に耐えるかを確かめます。間に抵抗を入れると、おだやかに止まります。"
+  step 25m "スイッチを入れたばかりです。どちらのモーターにも {I(MOT1)} 流れ、回り始めています。"
+  step 390m "速くなり、電流は {I(MOT1)} まで減りました。モーターが、電池に近い電圧を自分で作っているからです。"
+  step 401m "両方を切りました。MOT1 はどこにもつながらないので、電流は流れません。A に見える {V(A)} は、回り続ける MOT1 が作った電圧です。"
+  step 401m "MOT2 は、SPDT1 で短絡されました。同じだけの電圧を作っていますが、こちらには {I(MOT2)} の電流が流れます。図の矢印は、回す時と逆向きです。"
+  step 500m "0.1 秒たちました。A はまだ {V(A)} あり、MOT1 は回っています。MOT2 の電流は {I(MOT2)} で、かなり遅くなりました。"
+  step 700m "MOT2 はほとんど止まりました。MOT1 は、軸のこすれだけで止まるのを待っているので、まだ {V(A)} を作っています。"
+  calc V(A)@390m - V(A)@390m * 0.1 V "切る直前に、モーターが自分で作っていた電圧のおよそです。残りは、巻線の抵抗にかかっています。"
+  calc I = V(A)@401m / (6Ω + 1Ω) A "短絡した直後の電流です。巻線の 6 Ω（6 V ÷ 1 A）と、SPDT1 の 1 Ω で決まります。"
+  calc I^2 * 6Ω W "巻線が、初めに受け取る熱です。軸の勢いがなくなるまでの短い間だけです。"
+
+@style
+  lang ja
+
+@text en
+  title Stopping a motor quickly
+  MOT1 "runs down by itself"
+  MOT2 "stops by braking"
+  zoom "they start" "Both motors start in the same way. The lines of their currents lie on each other."
+  zoom "they stop" "A comes down slowly: that motor is still turning. B is near 0 V, and the current of MOT2 goes the other way."
+  note "Two motors of the same kind start together and are stopped together. MOT1 is only taken off the battery, while the two wires of MOT2 are joined. That one stops much sooner."
+  note "While it turns, a motor is a generator too. With its wires joined, the voltage it makes drives a current. That goes against the one that turned it, and so holds the shaft back."
+  note "The brake of a motor driver IC does the same: it joins both wires to GND. For such an IC see “[Driving a motor with an IC made for it](motor-driver.html)”."
+  need "A motor is a generator too" "A coil that moves beside a magnet makes a voltage. In a motor that happens whenever the shaft turns. The faster it turns, the higher the voltage."
+  why "Why joining the wires stops it" "The swing of the shaft is turned into electricity and used up. The voltage the motor makes drives a current through the joined wires, and all of it ends as heat in the winding."
+  why "Why the end is slow" "The slower it is, the less voltage it makes, and the less current brakes it. Once it stands, nothing holds it there. To keep it on a slope, it needs a brake of another kind."
+  care "Never short the battery" "Only a motor that is off the battery may be shorted. SPDT1 lets go of one side before it touches the other, so it is safe. With two switches in its place, both on at once would short the battery."
+  care "Braking takes a large current too" "Just after switching off it is about as large as at the start. With a large motor, or a heavy load on the shaft, make sure the switch or the MOSFET stands it. A resistor in between makes the stop gentler."
+  step "Just switched on. Both motors take {I(MOT1)} and begin to turn."
+  step "They are fast now, and the current is down to {I(MOT1)}, as the motors make nearly the voltage of the battery themselves."
+  step "Both are switched off. MOT1 is joined to nothing, so no current flows. The {V(A)} seen at A is what MOT1 makes as it goes on turning."
+  step "SPDT1 has joined the two wires of MOT2. It makes the same voltage, but here it drives a current of {I(MOT2)}. Its arrow points the other way than while it was driven."
+  step "0.1 s later A still has {V(A)}, so MOT1 is turning. MOT2 is down to {I(MOT2)} and much slower."
+  step "MOT2 stands almost still. MOT1 has only its friction to stop it, and still makes {V(A)}."
+  calc "Roughly the voltage the motor made itself just before it was switched off. The rest is across the resistance of the winding."
+  calc "The current just after the wires are joined. The 6 Ω of the winding (6 V ÷ 1 A) and the 1 Ω of SPDT1 decide it."
+  calc "The heat in the winding at first. It lasts only until the swing of the shaft is gone."

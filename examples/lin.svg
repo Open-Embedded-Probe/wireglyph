@@ -1,0 +1,156 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="772" height="968" viewBox="-221 0 772 968" role="img" lang="ja">
+<title>車の中の通信 LIN：線 1 本で送る</title>
+<desc>R1 1 kΩ: VBAT - LIN; R2 4.7 kΩ: V3 - RX; R3 4.7 kΩ: V3 - RX2; C1 1 nF 線の容量（仮定）: LIN - GND; MCU.TX (output): TX; MCU.RX (input): RX; U1.TXD (input): TX; U1.RXD (open-drain): RX; U1.LIN (open-drain): LIN; U2.LIN (open-drain): LIN; U2.TXD (input): TX2; U2.RXD (open-drain): RX2; SUB.TX (output): TX2; SUB.RX (input): RX2</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.frame rect{stroke-width:1.4;stroke-dasharray:6 4}.frame text{font-weight:650}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env,.frame rect{stroke:#6a7280}.frame rect{fill:#f1f4f6}.frame .pin{fill:#1d222b}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env,.frame rect{stroke:#93a0b3}.frame rect{fill:#1b212d}.frame .pin{fill:#e4e8ef}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="-221" y="0" width="772" height="968"/>
+<linearGradient id="MCU-fill" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="MCU-line" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M-170 110H-8A8 8 0 0 1 0 118V392A8 8 0 0 1 -8 400H-170" fill="url(#MCU-fill)" stroke="url(#MCU-line)" stroke-width="1.5"/>
+<linearGradient id="U2-fill" gradientUnits="userSpaceOnUse" x1="-192.45" y1="0" x2="-102.45" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="U2-line" gradientUnits="userSpaceOnUse" x1="-192.45" y1="0" x2="-102.45" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M-192.45 440H-8A8 8 0 0 1 0 448V932A8 8 0 0 1 -8 940H-192.45" fill="url(#U2-fill)" stroke="url(#U2-line)" stroke-width="1.5"/>
+<linearGradient id="U1-fill" gradientUnits="userSpaceOnUse" x1="522.45" y1="0" x2="432.45" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="U1-line" gradientUnits="userSpaceOnUse" x1="522.45" y1="0" x2="432.45" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M522.45 110H338A8 8 0 0 0 330 118V622A8 8 0 0 0 338 630H522.45" fill="url(#U1-fill)" stroke="url(#U1-line)" stroke-width="1.5"/>
+<linearGradient id="SUB-fill" gradientUnits="userSpaceOnUse" x1="500" y1="0" x2="410" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="SUB-line" gradientUnits="userSpaceOnUse" x1="500" y1="0" x2="410" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M500 650H338A8 8 0 0 0 330 658V932A8 8 0 0 0 338 940H500" fill="url(#SUB-fill)" stroke="url(#SUB-line)" stroke-width="1.5"/>
+<g id="MCU"><title>MCU</title>
+  <g id="MCU.RX"><title>MCU.RX</title>
+  <path class="w" d="M0 180H-58"/>
+  <path class="s" d="M-58 165V195L-84 180Z"/>
+  <path class="a" d="M-84 180H-136"/>
+</g>
+  <g id="MCU.TX"><title>MCU.TX</title>
+  <path class="w" d="M0 330H-58"/>
+  <path class="s" d="M-84 315V345L-58 330Z"/>
+  <path class="a" d="M-84 330H-136"/>
+</g>
+  <text x="-14" y="135" text-anchor="end"><tspan class="id">MCU</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+  <text class="pin" x="-10" y="171" text-anchor="end">RX</text>
+  <text class="pin" x="-10" y="321" text-anchor="end">TX</text>
+</g>
+<g id="U2"><title>U2</title>
+  <g id="U2.LIN"><title>U2.LIN</title>
+  <path class="w" d="M0 510H-50V536M-50 568V600"/>
+  <path class="s" d="M-50 536H-69M-50 568H-69M-69 530V574M-77 534V570"/>
+  <path class="si" d="M-53 568L-62 563.5V572.5Z"/>
+  <path class="a gate" d="M-77 552H-176.45"/>
+  <path class="s" d="M-61 600H-39M-57 605H-43M-53 610H-47"/>
+</g>
+  <g id="U2.RXD"><title>U2.RXD</title>
+  <path class="w" d="M0 720H-50V746M-50 778V810"/>
+  <path class="s" d="M-50 746H-69M-50 778H-69M-69 740V784M-77 744V780"/>
+  <path class="si" d="M-53 778L-62 773.5V782.5Z"/>
+  <path class="a gate" d="M-77 762H-176.45"/>
+  <path class="s" d="M-61 810H-39M-57 815H-43M-53 820H-47"/>
+</g>
+  <g id="U2.TXD"><title>U2.TXD</title>
+  <path class="w" d="M0 870H-58"/>
+  <path class="s" d="M-58 855V885L-84 870Z"/>
+  <path class="a" d="M-84 870H-158.45"/>
+</g>
+  <text x="-14" y="465" text-anchor="end"><tspan class="id">U2</tspan><tspan class="v" dx="6">TLIN1029 12 V</tspan></text>
+  <text class="pin" x="-10" y="501" text-anchor="end">LIN</text>
+  <text class="pin" x="-10" y="711" text-anchor="end">RXD</text>
+  <text class="pin" x="-10" y="861" text-anchor="end">TXD</text>
+</g>
+<g id="U1"><title>U1</title>
+  <g id="U1.RXD"><title>U1.RXD</title>
+  <path class="w" d="M330 180H380V206M380 238V270"/>
+  <path class="s" d="M380 206H399M380 238H399M399 200V244M407 204V240"/>
+  <path class="si" d="M383 238L392 233.5V242.5Z"/>
+  <path class="a gate" d="M407 222H506.45"/>
+  <path class="s" d="M369 270H391M373 275H387M377 280H383"/>
+</g>
+  <g id="U1.TXD"><title>U1.TXD</title>
+  <path class="w" d="M330 330H388"/>
+  <path class="s" d="M388 315V345L414 330Z"/>
+  <path class="a" d="M414 330H488.45"/>
+</g>
+  <g id="U1.LIN"><title>U1.LIN</title>
+  <path class="w" d="M330 510H380V536M380 568V600"/>
+  <path class="s" d="M380 536H399M380 568H399M399 530V574M407 534V570"/>
+  <path class="si" d="M383 568L392 563.5V572.5Z"/>
+  <path class="a gate" d="M407 552H506.45"/>
+  <path class="s" d="M369 600H391M373 605H387M377 610H383"/>
+</g>
+  <text x="344" y="135" text-anchor="start"><tspan class="id">U1</tspan><tspan class="v" dx="6">TLIN1029 12 V</tspan></text>
+  <text class="pin" x="340" y="171" text-anchor="start">RXD</text>
+  <text class="pin" x="340" y="321" text-anchor="start">TXD</text>
+  <text class="pin" x="340" y="501" text-anchor="start">LIN</text>
+</g>
+<g id="SUB"><title>SUB</title>
+  <g id="SUB.RX"><title>SUB.RX</title>
+  <path class="w" d="M330 720H388"/>
+  <path class="s" d="M388 705V735L414 720Z"/>
+  <path class="a" d="M414 720H466"/>
+</g>
+  <g id="SUB.TX"><title>SUB.TX</title>
+  <path class="w" d="M330 870H388"/>
+  <path class="s" d="M414 855V885L388 870Z"/>
+  <path class="a" d="M414 870H466"/>
+</g>
+  <text x="344" y="675" text-anchor="start"><tspan class="id">SUB</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+  <text class="pin" x="340" y="711" text-anchor="start">RX</text>
+  <text class="pin" x="340" y="861" text-anchor="start">TX</text>
+</g>
+<g id="net-V3"><title>V3</title>
+  <path class="w" d="M80 50V85"/>
+  <path class="w" d="M80 590V625"/>
+</g>
+<g id="net-RX"><title>RX</title>
+  <path class="w" d="M0 180H330"/>
+  <path class="w" d="M80 145V180"/>
+</g>
+<g id="net-TX"><title>TX</title>
+  <path class="w" d="M0 330H330"/>
+</g>
+<g id="net-VBAT"><title>VBAT</title>
+  <path class="w" d="M80 380V415"/>
+</g>
+<g id="net-LIN"><title>LIN</title>
+  <path class="w" d="M0 510H330"/>
+  <path class="w" d="M80 475V510"/>
+  <path class="a as" d="M190 510V525"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="a as" d="M190 585V600"/>
+</g>
+<g id="net-RX2"><title>RX2</title>
+  <path class="w" d="M0 720H330"/>
+  <path class="w" d="M80 685V720"/>
+</g>
+<g id="net-TX2"><title>TX2</title>
+  <path class="w" d="M0 870H330"/>
+</g>
+<path class="s" d="M68 50H92"/>
+<text x="80" y="40" text-anchor="middle"><tspan class="id">V3</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+<path class="s" d="M68 380H92"/>
+<text x="80" y="370" text-anchor="middle"><tspan class="id">VBAT</tspan><tspan class="v" dx="6">12 V</tspan></text>
+<path class="a" d="M179 600H201M183 605H197M187 610H193"/>
+<path class="s" d="M68 590H92"/>
+<text x="80" y="580" text-anchor="middle"><tspan class="id">V3</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+<g id="R2"><title>R2</title>
+  <g transform="translate(80 115)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="100" y="111" text-anchor="start">R2</text>
+  <text class="v" x="100" y="130" text-anchor="start">4.7 kΩ</text>
+</g>
+<g id="R1"><title>R1</title>
+  <g transform="translate(80 445)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="100" y="441" text-anchor="start">R1</text>
+  <text class="v" x="100" y="460" text-anchor="start">1 kΩ</text>
+</g>
+<g id="C1"><title>C1</title>
+  <g transform="translate(190 555)"><path class="a as" d="M0 -30V-4M0 4V30"/><path class="a" d="M-14 -4H14M-14 4H14"/></g>
+  <text class="id" x="214" y="551" text-anchor="start">C1</text>
+  <text class="v" x="214" y="570" text-anchor="start">1 nF</text>
+  <text class="n" x="214" y="589" text-anchor="start">線の容量（仮定）</text>
+</g>
+<g id="R3"><title>R3</title>
+  <g transform="translate(80 655)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="100" y="651" text-anchor="start">R3</text>
+  <text class="v" x="100" y="670" text-anchor="start">4.7 kΩ</text>
+</g>
+<circle class="dot" cx="80" cy="180" r="3.6"/>
+<circle class="dot" cx="80" cy="510" r="3.6"/>
+<circle class="dot" cx="190" cy="510" r="3.6"/>
+<circle class="dot" cx="80" cy="720" r="3.6"/>
+<text class="net" x="205" y="171" text-anchor="middle">RX</text>
+<text class="net" x="165" y="321" text-anchor="middle">TX</text>
+<text class="net" x="135" y="501" text-anchor="middle">LIN</text>
+<text class="net" x="205" y="711" text-anchor="middle">RX2</text>
+<text class="net" x="165" y="861" text-anchor="middle">TX2</text>
+</svg>

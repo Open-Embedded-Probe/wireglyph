@@ -1,5 +1,5 @@
 // Bytes that go over some wires, each written on one line of @drive, as the times at which those wires are High and Low.
-export type Bus = "i2c" | "uart" | "spi" | "ws2812" | "1wire" | "dht" | "nec" | "lcd";
+export type Bus = "i2c" | "uart" | "spi" | "ws2812" | "1wire" | "dht" | "nec" | "lcd" | "i2s";
 /** For I2C: to or from which address, and what is written or how many bytes are read. Over 1-Wire there is no address, and nothing but one for what is written and one for what is read. */
 type Talk = { address: number; bytes: number[]; read: number | null };
 export type Send = { bus: Bus; pins: string[]; at: number; rate: number; bytes: number[]; talks: Talk[]; line: number };
@@ -14,6 +14,7 @@ const USAGE: Record<Bus, string> = {
   lcd: "RS E D4 D5 D6 D7 lcd START [init] INSTRUCTION ... \"TEXT\" ..., such as MCU.RS MCU.E MCU.D4 MCU.D5 MCU.D6 MCU.D7 lcd 50u init 0x28 0x0C \"Hello\"",
   nec: "IR nec START ADDRESS COMMAND, such as MCU.IR nec 1m 0x00 0x45",
   dht: "DATA dht START LOW, such as MCU.DATA dht 1m 1.1m, where LOW is how long the line is held Low",
+  i2s: "BCK LRCK DIN i2s START SAMPLES-A-SECOND LEFT RIGHT ..., such as MCU.BCK MCU.LRCK MCU.DOUT i2s 5u 48kHz 12000 -12000",
   "1wire": "DQ 1wire START BYTE ... [read HOW-MANY], such as MCU.DQ 1wire 20u 0xCC 0xBE read 2",
 };
 /** The times of a remote control as NEC does it: from its beginning to the first bit, from one bit to the next, and how many flashes each has. */
@@ -30,6 +31,12 @@ export function readSend(bus: Bus, all: { text: string; quoted: boolean }[], lin
     if (at === null || pins.length !== 6 || new Set(pins).size < 6 || !rest.length) return no;
     if (told.includes(null)) return "what an lcd line sends is instructions, such as 0x01, and text in quotes, with letters from A to z, digits and signs";
     return told.length > 256 ? "no more than 256 bytes go in one line" : { bus, pins, at, rate: first ? 1 : 2, bytes: told as number[], talks: [], line };
+  }
+  if (bus === "i2s") { // numbers with a sign, for the left and the right in turn
+    const told = rest.map((t) => (/^-?\d+$/.test(t.text) && Math.abs(Number(t.text) + 0.5) < 32768 ? Number(t.text) : null));
+    if (at === null || !rate || pins.length !== 3 || new Set(pins).size < 3 || !told.length || told.length % 2) return no;
+    if (told.includes(null)) return `${rest[told.indexOf(null)]!.text} is no number of 16 bits: those go from -32768 to 32767`;
+    return told.length > 256 ? "no more than 256 numbers go in one line" : { bus, pins, at, rate, bytes: told as number[], talks: [], line };
   }
   if (bus === "nec") { const two = all.slice(k + 2).map((t) => byteOf(t.text)); return at === null || pins.length !== 1 || two.length !== 2 || two.includes(null) ? no : { bus, pins, at, rate: 38e3, bytes: two.flatMap((b) => [b!, 255 - b!]), talks: [], line }; }
   if (bus === "dht") { const low = all[k + 2] ? valueOf(all[k + 2]!.text, "s") : null; return at === null || !low || pins.length !== 1 || all.length !== k + 3 ? no : { bus, pins, at, rate: 1 / low, bytes: [0, 0, 0, 0, 0], talks: [], line }; }
@@ -103,6 +110,14 @@ export function wiresOf({ bus, pins, at, rate, bytes, talks }: Send): Wire[] {
   if (bus === "dht") return [wire(pins[0]!, true, [[at, false], [at + T, true]], at, at + T + 5.5e-3)]; // it lets go, and the other end answers
   if (bus === "1wire") return [wire(pins[0]!, true, [[at, false], [at + CALLS.low, true], ...bytes.flatMap((b) => bits(b).reverse()).flatMap((v, k): [number, boolean][] => { const t = at + CALLS.all + k * CALLS.bit; return [[t, false], [t + (v ? 6e-6 : 60e-6), true]]; })], at, at + CALLS.all + bytes.length * 8 * CALLS.bit)];
   if (bus === "ws2812") { const all = bytes.flatMap(bits); return [wire(pins[0]!, false, all.flatMap((v, k): [number, boolean][] => [[at + k * T, true], [at + k * T + (v ? 0.85e-6 : 0.4e-6), false]]), at, at + all.length * T)]; }
+  if (bus === "i2s") { // LRCK is Low for the left, and changes a clock before the first bit; all change as BCK goes down, for it to count as that goes up
+    const t = T / 32, all = bytes.flatMap((v) => [...bits((v >> 8) & 255), ...bits(v & 255)]), many = all.length + 1, end = at + many * t;
+    return [
+      wire(pins[0]!, false, Array.from({ length: many }, (_, k): [number, boolean][] => [[at + (k + 0.5) * t, true], [at + (k + 1) * t, false]]).flat(), at, end),
+      wire(pins[1]!, true, [...bytes.map((_, k): [number, boolean] => [at + 16 * k * t, k % 2 === 1]), [at + (many - 1) * t, false], [end, true]], at, end),
+      wire(pins[2]!, false, [...all.map((v, k): [number, boolean] => [at + (k + 1) * t, v]), [end, false]], at, end),
+    ];
+  }
   if (bus === "spi") { // the data is there half a clock before the clock goes up
     const all = bytes.flatMap(bits), end = at + (all.length + 0.5) * T;
     return [

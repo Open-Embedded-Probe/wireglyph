@@ -37,7 +37,7 @@ export const STAGES: Stage[] = [
     aim: w("端子では足りない電流や、違う電圧のものを、小さな信号で入り切りできるようになります。", "You learn to switch what takes more current than a pin has, or another voltage."),
     parts: [
       { title: w("小さな電流で、大きな電流を入り切りする", "A small current switches a large one"), why: w("抵抗が中に入ったデジタルトランジスターで、端子に直接つなぐ形から始めます。次に、抵抗を外に付けるふつうのトランジスターで、ベースに少し流すとコレクターにその何十倍も流れることを見ます。リレーでは、コイルの電流の逃げ道も要ります。", "Begin with a digital transistor, which has its resistors inside and goes straight to a pin. Then an ordinary one with its resistor outside: a little into the base lets many times as much into the collector. A relay also needs a way for the current of its coil."), core: "digital-switch transistor-switch digital-inside led-transistor two-switches relay", more: "speaker ir relay-contacts buzzer" },
-      { title: w("MOSFET：電圧で動くスイッチ", "The MOSFET: a switch moved by a voltage"), why: w("ゲートには、ほとんど電流が要りません。GND の側に置く形と、電源の側に置く形があります。マイコンの出力端子の中身も、この 2 つの組み合わせです。", "Its gate takes next to no current. It stands either on the side of GND or on that of the supply. An output pin of a microcontroller has one of each inside."), core: "mosfet-switch led-series motor-one power-switch output-pin motor", more: "thyristor" },
+      { title: w("MOSFET：電圧で動くスイッチ", "The MOSFET: a switch moved by a voltage"), why: w("ゲートには、ほとんど電流が要りません。GND の側に置く形と、電源の側に置く形があります。マイコンの出力端子の中身も、この 2 つの組み合わせです。", "Its gate takes next to no current. It stands either on the side of GND or on that of the supply. An output pin of a microcontroller has one of each inside."), core: "mosfet-switch led-series motor-one power-switch output-pin motor", more: "lamp-inrush solenoid thyristor" },
       { title: w("電圧の違う信号を受ける", "Taking a signal of another voltage"), why: w("5 V の部品と 3.3 V のマイコンをつなぐ、最初の方法です。電線でつながずに、光で渡す部品もあります。", "The first ways to join a part of 5 V to a microcontroller of 3.3 V. There is also a part that passes the signal on as light, with no wire between."), core: "level-down", more: "zener optocoupler" },
     ] },
   { id: "whole", ground: true, after: ["switch"], title: w("1 つの回路にまとめる", "Putting a circuit together"),
@@ -67,7 +67,7 @@ export const STAGES: Stage[] = [
   { id: "bus", after: ["whole"], title: w("部品どうしの通信", "Talking to other parts"),
     aim: w("線の High と Low を、送られた数として読めるようになります。センサーや表示の IC を使う前に通ると楽です。", "You learn to read High and Low on a line as the numbers sent. It helps before you use sensors and displays with an IC."),
     parts: [
-      { title: w("UART：線 1 本ずつで送り合う", "UART: one line each way"), why: w("クロックがなく、時間の長さだけを約束します。いちばん単純なので、最初に読みます。", "It has no clock, only an agreed length of time. It is the simplest, so it comes first."), core: "uart", more: "rs232 midi auto-reset" },
+      { title: w("UART：線 1 本ずつで送り合う", "UART: one line each way"), why: w("クロックがなく、時間の長さだけを約束します。いちばん単純なので、最初に読みます。", "It has no clock, only an agreed length of time. It is the simplest, so it comes first."), core: "uart", more: "rs232 midi auto-reset lin" },
       { title: w("I2C：2 本の線に、いくつもつなぐ", "I2C: many parts on two lines"), why: w("番地で相手を選びます。センサーの多くが、これを使います。", "An address chooses the part. Most sensors use it."), core: "i2c-bus i2c-two", more: "eeprom rtc i2c-switch" },
       { title: w("SPI：速く送る", "SPI: faster"), why: w("線が増える代わりに速く、相手は 1 本の線で選びます。", "It takes more lines but is fast, and one line chooses the part."), core: "spi spi-two", more: "spi-modes flash" },
       { title: w("1 本の線で済ませる", "All over one line"), why: w("High と Low の長さで、0 と 1 を表します。", "How long the line is High or Low tells 0 from 1."), core: "one-wire" },
@@ -79,7 +79,7 @@ export const STAGES: Stage[] = [
       { title: w("順に光らせて、全部光って見せる", "Lit in turn, seen all at once"), why: w("目には残像があるので、1 行ずつ素早く光らせれば足ります。", "The eye holds on to what it saw, so it is enough to light one row after the other quickly."), core: "led-matrix led-digits", more: "led-charlie led-digits-anode" },
       { title: w("明るさをそろえる", "The same brightness for all"), why: w("電源が変わっても、電流が変わらないようにします。", "The current stays the same though the supply changes."), core: "led-constant", more: "jfet-constant" },
       { title: w("IC に送って、任せる", "Leaving it to an IC"), why: w("3 本の線で何個でもつなげるシフトレジスターが基本です。その先は、順に光らせる仕事まで IC がします。", "The basis is the shift register, with three lines for as many as you like. After that, the IC even lights them in turn."), core: "shift-out", more: "segment-decoder led-matrix-shift max7219 matrix-i2c" },
-      { title: w("色の変わる LED と、文字の画面", "LEDs of any colour, and letters"), why: w("データの送り方が決まっている部品です。線の動きが、何を意味するかを追います。", "These parts have their own way of taking data. Follow what the lines do and what it means."), core: "ws2812", more: "lcd lcd-i2c" },
+      { title: w("色の変わる LED と、文字の画面", "LEDs of any colour, and letters"), why: w("データの送り方が決まっている部品です。線の動きが、何を意味するかを追います。", "These parts have their own way of taking data. Follow what the lines do and what it means."), core: "ws2812", more: "lcd lcd-i2c oled" },
     ] },
   { id: "signal", after: ["bus"], title: w("信号の乱れとノイズ", "Signals that go wrong, and noise"),
     aim: w("図のとおりにつないだのに正しく動かない時、配線を疑えるようになります。後の項目ほど難しいので、困った時に戻って読んでもかまいません。", "You learn to suspect the wiring when a circuit is joined as drawn and still does not work. It gets harder as it goes on, so you may come back when you need it."),
@@ -93,7 +93,7 @@ export const STAGES: Stage[] = [
   { id: "sense", after: ["bus"], title: w("センサーで測る", "Measuring with sensors"),
     aim: w("温度、明るさ、重さ、傾きなどを、数にして読みます。", "Turning warmth, light, weight or tilt into a number."),
     parts: [
-      { title: w("抵抗や電流が変わるセンサー", "Sensors that change a resistance or a current"), why: w("分圧にして、電圧で読みます。通信を知らなくても始められます。", "Made into a divider, they are read as a voltage. This needs no bus yet."), core: "thermistor light-cds phototransistor", more: "night-light line-sensor soil photodiode-one piezo rc-timing analog-mux battery-sense led-light" },
+      { title: w("抵抗や電流が変わるセンサー", "Sensors that change a resistance or a current"), why: w("分圧にして、電圧で読みます。通信を知らなくても始められます。", "Made into a divider, they are read as a voltage. This needs no bus yet."), core: "thermistor light-cds phototransistor", more: "night-light line-sensor soil photodiode-one piezo rc-timing analog-mux battery-sense led-light gas" },
       { title: w("I2C のセンサー", "Sensors on I2C"), why: w("測った数が、そのまま届きます。測り終わるのを待つものや、起こす必要があるものもあります。", "The number itself arrives. Some have to be waited for, others to be woken first."), core: "temperature-i2c humidity", more: "sensor-pins light-sensor tilt gyro thermostat air" },
       { title: w("High と Low で伝えるセンサー", "Sensors that tell by High and Low"), why: w("High になったことだけを伝えるものと、パルスの長さで距離や数を表すものがあります。", "Some only go High when something happens. With others, how long a pulse lasts tells a distance or a number."), core: "reed pir distance", more: "ir-receive humidity-one one-wire-sensor" },
     ] },
@@ -102,10 +102,10 @@ export const STAGES: Stage[] = [
     parts: [
       { title: w("リレーの動かし方を選ぶ", "Ways to drive a relay"), why: w("専用の IC、MOSFET、押した後も動き続ける形を比べます。", "Compare an IC made for it, a MOSFET, and one that goes on after the button is let go."), core: "relay-mos", more: "relay-ic ssr-dc relay-hold relay-fast" },
       { title: w("負荷のどちら側で切るか", "On which side of a load to switch"), why: w("GND の側（ローサイド）と電源の側（ハイサイド）の違いを見比べてから、12 V を電源の側で切ります。マイコンの電圧では直接切れないので、間に小さなトランジスターか MOSFET をもう 1 つ入れます。", "First compare the side of GND (low side) with that of the supply (high side), then switch 12 V on the side of the supply. The voltage of the microcontroller cannot do that directly, so one more small transistor or MOSFET goes in between."), core: "side-switch digital-high high-side", more: "high-side-array shift-sink" },
-      { title: w("モーターの向きと速さ", "Which way and how fast a motor turns"), why: w("4 つのスイッチの組み合わせ（H ブリッジ）を理解してから、専用の IC に進みます。", "First understand the four switches of an H-bridge, then go on to ICs made for it."), core: "select h-bridge motor-driver", more: "motor-start motor-bipolar bldc h-bridge-12v" },
+      { title: w("モーターの向きと速さ", "Which way and how fast a motor turns"), why: w("4 つのスイッチの組み合わせ（H ブリッジ）を理解してから、専用の IC に進みます。", "First understand the four switches of an H-bridge, then go on to ICs made for it."), core: "select h-bridge motor-driver", more: "motor-brake motor-start motor-bipolar bldc h-bridge-12v" },
       { title: w("流れた電流を見る", "Seeing how much flows"), why: w("GND の側に抵抗を 1 本入れると、モーターが重くなったことや、流れすぎが分かります。次のステッピングモーターの IC も、同じような抵抗で電流を決めます。", "A single resistor on the side of GND tells when a motor has a heavy load or too much flows. The IC for a stepper, next, sets its current by such a resistor too."), core: "current-sense" },
       { title: w("決めた向きや角度で止める", "Stopping at an angle"), why: w("サーボはパルスの幅で、ステッピングモーターは巻線に流す順番で動きます。", "A servo goes by the width of a pulse, a stepper by the order in which its coils get a current."), core: "servo stepper-unipolar stepper", more: "servo-i2c stepper-half stepper-direct" },
-      { title: w("ゲートを、速く確実に動かす", "Moving a gate fast and surely"), why: w("大きな MOSFET のゲートは、大きなコンデンサーです。速く充電できないと熱くなります。", "The gate of a large MOSFET is a large capacitor. Charged too slowly, the MOSFET gets hot."), core: "gate-driver", more: "gate-diode igbt bootstrap" },
+      { title: w("ゲートを、速く確実に動かす", "Moving a gate fast and surely"), why: w("大きな MOSFET のゲートは、大きなコンデンサーです。速く充電できないと熱くなります。", "The gate of a large MOSFET is a large capacitor. Charged too slowly, the MOSFET gets hot."), core: "gate-driver", more: "gate-diode dead-time igbt bootstrap" },
     ] },
   { id: "ac", after: ["whole"], title: w("交流を扱う", "Working with AC"),
     aim: w("交流の大きさの表し方、直流に変える方法、マイコンから切り離して入り切りしたり測ったりする方法を知ります。コンセントの電圧は命にかかわります。しくみを知るための例で、そのまま作るためのものではありません。", "How AC is measured and turned into DC, and how a microcontroller switches and reads it while kept apart from it. Mains voltage can kill: the examples show how it works and are not for building as they are."),
@@ -170,7 +170,7 @@ export const STAGES: Stage[] = [
   { id: "opamp", after: ["whole"], title: w("オペアンプ", "Op-amps"),
     aim: w("「2 つの入力は同じ電圧になる」という見方だけで、多くの回路を解けるようになります。", "With one idea, that its two inputs end up at the same voltage, you can work out most of these circuits."),
     parts: [
-      { title: w("まねる、大きくする", "Following and amplifying"), why: w("抵抗 2 本の比で、倍率が決まります。", "The ratio of two resistors sets the gain."), core: "follower amplify amp-invert", more: "offset" },
+      { title: w("まねる、大きくする", "Following and amplifying"), why: w("抵抗 2 本の比で、倍率が決まります。", "The ratio of two resistors sets the gain."), core: "follower amplify amp-invert", more: "offset slew cap-load" },
       { title: w("足す、引く", "Adding and subtracting"), why: w("引き算ができると、2 本の線の差だけを取り出せます。", "Once it can subtract, it can take out the difference of two lines."), core: "amp-difference", more: "amp-sum amp-instrument" },
       { title: w("上下に振れる信号を扱う", "Signals that swing both ways"), why: w("電源が 1 つしかない時は、真ん中の電圧を GND の代わりにします。", "With a single supply, a voltage half way up takes the place of GND."), core: "virtual-ground", more: "attenuator" },
       { title: w("比べて、High か Low にする", "Comparing, for a High or a Low"), why: w("境目でばたつかないように、境目を 2 つにします。", "Two thresholds instead of one keep it from fluttering."), core: "hysteresis", more: "window logic-analyzer hysteresis-loop ideal-inside" },
@@ -181,7 +181,7 @@ export const STAGES: Stage[] = [
     parts: [
       { title: w("ごく小さな電圧を読む", "Reading tiny voltages"), why: w("大きくする方法と、差だけを取り出す方法が要ります。オペアンプをここで使います。", "They have to be made larger, and only their difference counts. This is where the op-amps come in."), core: "wheatstone", more: "photodiode four-wire load-cell thermocouple pulse" },
       { title: w("AD 変換の IC を足す", "Adding a converter"), why: w("入力を増やしたい時と、細かく読みたい時では、選ぶ IC が違います。", "More inputs and finer steps call for different ICs."), core: "adc-spi adc-i2c", more: "joystick" },
-      { title: w("数から電圧を作る", "From numbers to voltages"), why: w("抵抗だけで作る形を先に見ると、IC の中身が想像できます。", "See it done with resistors alone, and you can picture what is in the IC."), core: "dac-r2r dac-i2c", more: "dac-spi digital-pot" },
+      { title: w("数から電圧を作る", "From numbers to voltages"), why: w("抵抗だけで作る形を先に見ると、IC の中身が想像できます。", "See it done with resistors alone, and you can picture what is in the IC."), core: "dac-r2r dac-i2c", more: "dac-spi digital-pot i2s" },
       { title: w("AD 変換の中身", "Inside a converter"), why: w("一度に比べる、時間で測る、割合で表す、の 3 つの方法を比べます。", "Three ways: compare all at once, measure a time, or show it as a share."), core: "sample-hold adc-flash adc-sar", more: "adc-slope adc-sigma" },
     ] },
   { id: "current", after: ["opamp"], title: w("電流を測る、決める", "Measuring and setting currents"),
@@ -214,7 +214,7 @@ export const STAGES: Stage[] = [
     aim: w("要る周波数だけを残します。周波数の図を読めるようになります。", "Keeping only the frequencies you want, and reading a graph over frequency."),
     parts: [
       { title: w("オペアンプのフィルター", "Filters with op-amps"), why: w("RC を 2 つ重ね、オペアンプで角を立てます。", "Two RCs, with an op-amp to make the corner sharper."), core: "filter-op", more: "filter-high filter-band filter-notch" },
-      { title: w("コイルとコンデンサー", "Coils and capacitors"), why: w("エネルギーをやり取りして、ある周波数だけで強く応えます。", "They pass energy to and fro and answer strongly to one frequency."), core: "resonance", more: "filter-lc resonance-parallel" },
+      { title: w("コイルとコンデンサー", "Coils and capacitors"), why: w("エネルギーをやり取りして、ある周波数だけで強く応えます。", "They pass energy to and fro and answer strongly to one frequency."), core: "resonance", more: "filter-lc resonance-parallel wireless-power" },
       { title: w("インピーダンスを合わせる、測る", "Matching and measuring impedances"), why: w("電圧を渡すなら合わせず、電力を渡すなら合わせます。抵抗、トランス、コイルとコンデンサーの順に見て、最後に電源のインピーダンスを周波数ごとに調べます。", "To pass on a voltage, do not match; to pass on power, do. First with resistors, then a transformer, then a coil and a capacitor. Last comes the impedance of a supply over the frequency."), core: "load-match", more: "matching l-match supply-impedance" },
       { title: w("波の形を扱う", "The shape of a wave"), why: w("高さをずらす、大きさだけを取り出す、ずれを図で見る、の 3 つです。", "Three things: moving it up, taking out how large it is, and seeing a shift as a picture."), core: "clamp envelope", more: "lissajous" },
       { title: w("三角波と PWM", "Triangles and PWM"), why: w("三角波と電圧を比べると、割合の変わる波になります。", "Compare a triangle with a voltage and you get PWM."), core: "pwm-make wave-triangle" },

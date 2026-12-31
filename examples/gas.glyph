@@ -1,0 +1,56 @@
+title ガスセンサーを読む：ヒーターと、変わる抵抗
+power V5 5
+R1   V5 GND 31  "MQ-2 のヒーター"
+R2   V5 AO  40k "MQ-2 の感じる部分"
+R3   AO ADC 10k
+R4   ADC GND 18k
+part MCU 3.3V
+pin MCU.A0 ADC analog 12bit
+
+@show
+  slider R2 1k..100k
+  note "MQ-2 は、ガスの漏れや煙に反応するセンサーです。中の感じる部分は、きれいな空気では抵抗が大きく、ガスがあると小さくなります。R2 を小さくすると、ガスが増えた時の読みになります。"
+  note "感じる部分は、熱くしないと働きません。そのため、R1 で表したヒーターがいつも付いています。センサーの 6 本の足のうち、2 本がヒーターです。"
+  note "抵抗の変化は、R3 と R4 をつないで電圧の変化にします。5 V で動くセンサーなので、AO は 5 V 近くまで上がることがあります。そこで R3 と R4 で分けて、3.3 V の MCU に合わせています。"
+
+@learn
+  need voltage current ohm power divider adc
+  why "なぜ、ヒーターが要るのか" "感じる部分は、熱い時だけ表面でガスと反応するからです。反応すると、電気が通りやすくなります。冷えたままでは、ほとんど変わりません。"
+  why "なぜ、R3 と R4 の 2 つに分けるのか" "感じる部分と組になる抵抗と、MCU に合わせて電圧を下げる抵抗を、兼ねさせるためです。2 つを足した 28 kΩ が、感じる部分の相手になります。ガスが濃く、R2 が 0 に近づいても、ADC は 3.2 V までしか上がりません。"
+  care "入れてすぐの値は、信じない" "ヒーターが温まるまで、値は大きくずれます。初めて使う時は、24 時間以上つけたままにするよう、データシートにあります。電源を入れ直した後も、数分は待ちます。"
+  care "ヒーターの電流を、MCU からとらない" "ヒーターは 160 mA 流し続けます。端子どころか、3.3 V の電源の IC にも重い電流です。5 V の電源から、直接とります。電池では、すぐになくなります。"
+  care "ガスの濃さは、そのままでは分からない" "抵抗は、濃さに比例しません。品物ごとの差も大きく、温度と湿り気でも変わります。きれいな空気での値を覚えておき、それから何倍変わったかを見ます。"
+  care "命を守る警報には使わない" "これは、反応の様子を学ぶための安いセンサーです。家のガス漏れや一酸化炭素には、検定を受けた警報器を使います。"
+  step "きれいな空気です。感じる部分は 40 kΩ と大きく、流れるのは {I(R2)} だけです。AO は {V(AO)}、MCU に入る ADC は {V(ADC)} です。"
+  step R2=15k "ガスが少しあります。感じる部分が 15 kΩ に下がり、ADC は {V(ADC)} に上がりました。"
+  step R2=4k "ガスが濃くなりました。感じる部分は 4 kΩ で、ADC は {V(ADC)} です。MCU は、決めた値を超えたら警報を鳴らします。"
+  step R2=1k "とても濃い時です。AO は {V(AO)} で、3.3 V を超えています。MCU には R4 の側の {V(ADC)} だけが届くので、壊れません。"
+  calc I = V5 / R1 A "ヒーターの電流です。いつでも流れています。"
+  calc V5 * I W "ヒーターの熱です。センサーは、触ると熱く感じるほどになります。"
+  calc R2_NOW = (V5 / V(AO) - 1) * (R3 + R4) Ω "プログラムで、感じる部分の抵抗を求める式です。AO は、ADC の読みに 28 ÷ 18 を掛けて求めます。"
+  calc V5 * R4 / (R3 + R4) V "感じる部分が 0 Ω になっても、ADC はここまでです。3.3 V より下に収まります。"
+
+@style
+  lang ja
+
+@text en
+  title Reading a gas sensor: a heater and a resistance that changes
+  R1 "heater of the MQ-2"
+  R2 "what senses in the MQ-2"
+  note "An MQ-2 reacts to leaking gas and to smoke. What senses in it has a high resistance in clean air and a lower one with gas. Make R2 smaller to see what is read as the gas gets denser."
+  note "It only senses while it is hot. So it has a heater, drawn as R1, that is always on. Two of the six legs of the sensor are for it."
+  note "R3 and R4 turn the change of the resistance into one of a voltage. The sensor runs on 5 V, so AO may get close to 5 V. R3 and R4 divide that to suit an MCU of 3.3 V."
+  why "Why it needs a heater" "Its surface only reacts with gas while it is hot, and then lets more current through. Cold, it hardly changes at all."
+  why "Why there are two resistors, R3 and R4" "They do two things at once: they are the other half of the divider with what senses, 28 kΩ together, and they lower the voltage for the MCU. Even with so much gas that R2 comes close to 0, ADC gets no higher than 3.2 V."
+  care "Do not trust the first readings" "They are far off until the heater is warm. A new one should stay on for more than 24 hours, says its datasheet. After each power-up, too, wait some minutes."
+  care "Do not feed the heater from the MCU" "It takes 160 mA all the time. That is too much for a pin, and hard on a 3.3 V regulator as well. Take it straight from the 5 V supply. A battery would soon be empty."
+  care "It does not tell how much gas there is" "The resistance is not in proportion to that. It differs from one sensor to the next, and goes with temperature and damp. Keep the value for clean air, and see how many times it has changed."
+  care "Not for alarms that lives depend on" "This is a cheap sensor to learn with. For leaking gas or carbon monoxide at home, use an alarm that has been tested and approved."
+  step "Clean air. What senses has 40 kΩ, and only {I(R2)} flow. AO is at {V(AO)}, and the MCU gets {V(ADC)} at ADC."
+  step "A little gas. The resistance is down to 15 kΩ, and ADC is up to {V(ADC)}."
+  step "More gas. It has 4 kΩ now, and ADC is at {V(ADC)}. The MCU sounds the alarm once a limit is passed."
+  step "A great deal of gas. AO is at {V(AO)}, over 3.3 V. The MCU only gets the {V(ADC)} across R4, so it comes to no harm."
+  calc "The current of the heater, which flows all the time."
+  calc "The heat it makes. The sensor gets hot to the touch."
+  calc "How a program finds the resistance of what senses. AO is the reading of ADC times 28 / 18."
+  calc "The most ADC gets, even if what senses had 0 Ω. It stays under 3.3 V."

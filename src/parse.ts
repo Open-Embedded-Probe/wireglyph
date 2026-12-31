@@ -10,7 +10,9 @@ import { langOf, LANGS, placesIn, WORDS, type Key, type Lang, type Words as Fixe
 export type Kind = "R" | "C" | "L" | "D" | "LED" | "SW" | "Q" | "M" | "LOAD" | "VR" | "OP" | "GATE" | "REG" | "PC" | "V" | "I" | "NTC" | "LDR" | "F" | "J" | "T" | "MOT" | "X" | "TH" | "REF" | "PT" | "PD" | "FF" | "TMR" | "FB" | "TS" | "ID" | "CMC" | "PV" | "E" | "G" | "H" | "CF" | "TL" | "PTC" | "SSR";
 /** What a chip is beside its nets. Those are, of an op-amp or a comparator: output, + input, - input; of a gate: output, inputs; of a regulator: output, input, ground; of an optocoupler: anode, cathode, collector, emitter; of a flip-flop: output, data, clock, and the output the other way up; of a timer: output, trigger, threshold, and what discharges; of a transformer: the ends of one coil, then those of the other, the first of each going the same way.
  *  `form`: what its name begins with, such as NAND. `high`, `low`: what its output goes between, its supply where that is null. `top`: the most its output comes to, where that is less. `drop`: by how much the input of a regulator has to be over its output. `coil`: the inductance of the first coil of a transformer. */
-export type Chip = { form: string; high: number | null; low: number; top: number | null; drop: number; openDrain: boolean; schmitt: boolean; coil?: number; /** Of a triac turned on by light: at most at what voltage across it that does so. */ near?: number; /** Of an amplifier: which IC it is, and up to what frequency it follows. */ name?: string; band?: number; /** Of one for a speaker. */ loud?: { short: number; ohms: number; least: number; most: number } };
+export type Chip = { form: string; high: number | null; low: number; top: number | null; drop: number; openDrain: boolean; schmitt: boolean; coil?: number; /** Of an op-amp: how fast its output can change at the most, in volts a second. */ slew?: number; /** Of a triac turned on by light: at most at what voltage across it that does so. */ near?: number; /** Of an amplifier: which IC it is, and up to what frequency it follows. */ name?: string; band?: number; /** Of one for a speaker. */ loud?: { short: number; ohms: number; least: number; most: number } };
+/** A lamp with a filament, which has a low resistance until it glows. */
+export const isFilament = (e: Pick<Element, "form" | "start">): boolean => e.form === "lamp" && !!e.start;
 /** `power`: where a part gets its supply or its ground. */
 /** An `analog` pin reads a voltage as a number. */
 export type PinKind = "open-drain" | "output" | "input" | "analog" | "power";
@@ -322,6 +324,11 @@ export function parse(source: string, lang?: Lang): Doc {
         volts = at; value = runs; amps = held; start = long ?? RUN_UP;
       }
       if (kind === "LOAD") {
+        const long = form === "LAMP" ? values.findIndex((t) => /s$/.test(t)) : -1;
+        if (long >= 0) { // a lamp with a filament: how long it takes to glow
+          start = parseValue(values.splice(long, 1)[0]!, "s") ?? 0;
+          if (!start) return error(`${head} may say how long its filament takes to glow, such as 100mA 5V 50ms`);
+        }
         const at = values.findIndex((t) => /V$/.test(t));
         if (at >= 0) volts = parseValue(values.splice(at, 1)[0]!, "V");
         if (!values.length || !volts) return error(`${head} needs the current it takes and at what voltage, such as 10mA 3.3V`);
@@ -771,6 +778,9 @@ function readChip(ref: string, kind: Kind, form: string, w: string[], net: (name
   const top = kind === "OP" ? after("out") : undefined, drop = kind === "REG" ? after("drop") : undefined;
   if (top === null || drop === null) return no(`${top === null ? "out" : "drop"} is followed by a voltage, such as ${top === null ? "out 3.5V" : "drop 0.3V"}`);
   if (top !== undefined) chip.top = top;
+  const pace = form === "OP" && has("slew") ? /^([\d.]+)V\/([mu\u00b5\u03bc]?)s$/.exec(rest.splice(rest.findIndex((t) => /V\/.?s$/.test(t)), 1)[0] ?? "") : undefined;
+  if (pace === null || (pace && !(Number(pace[1]) > 0))) return no("slew is followed by how fast the output can change, such as slew 0.5V/us");
+  if (pace) chip.slew = Number(pace[1]) / (pace[2] === "" ? 1 : pace[2] === "m" ? 1e-3 : 1e-6);
   if (drop !== undefined) chip.drop = drop;
   let ohms: number | null = null, amps: number | null = null;
   if (kind === "SSR") {

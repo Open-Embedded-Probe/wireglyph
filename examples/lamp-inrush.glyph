@@ -1,0 +1,60 @@
+title 電球は、つけた瞬間に何倍もの電流が流れる
+BAT1  VB GND 12V 0.1
+SW1   VB A
+LAMP1 A GND 420mA 12V 50ms
+
+@drive
+  time 200m
+  SW1 on 10m..200m
+
+@show
+  slider LAMP1 100m..2
+  wave LAMP1 VB
+  zoom 5m..60m "つけた瞬間" "電流が一気に上がり、光る時の値へ下がっていきます。その間、VB が少し下がっています。"
+  at 150m
+  note "電球の中には、細い金属の線（フィラメント）が入っています。電流で 2500 ℃ ほどまで熱くなり、白く光ります。"
+  note "金属は、熱いほど電流が流れにくくなります。冷えたフィラメントの抵抗は、光っている時の 15 分の 1 ほどしかありません。だから、つけた瞬間だけ大きな電流が流れます。"
+  note "温まるにつれて抵抗が増え、0.05 秒ほどで落ち着きます。電球を入り切りするスイッチや MOSFET は、この初めの電流に耐えるものを選びます。"
+
+@learn
+  need voltage current ohm power source-ohms
+  need "熱で変わる抵抗" "金属の中では、熱いほど原子が激しく揺れ、電気の通り道の邪魔をします。フィラメントは 2000 ℃ 以上も温度が変わるので、抵抗の違いも大きくなります。"
+  why "なぜ、オームの法則に合わないように見えるのか" "冷えた電球を測ると 2 Ω ほどで、12 V なら 6 A 流れる計算になります。光っている時は 0.4 A です。法則は合っていて、抵抗のほうが変わっています。"
+  why "なぜ、電球はつけた瞬間に切れやすいのか" "フィラメントには、細くなった弱い所があります。冷えている時の大きな電流で、そこだけが先に熱くなり、溶けて切れます。"
+  care "スイッチは、普段の電流で選ばない" "0.4 A の電球でも、初めは 4 A 流れます。MOSFET やリレーは、初めの電流にも耐えるものを選びます。リレーのデータシートには、電球用の小さい定格が別に書いてあることがあります。"
+  care "電源が落ちることがある" "電流に上限のある電源では、つけた瞬間に保護が働き、いつまでも電球がつかないことがあります。電源に余裕を持たせるか、PWM で少しずつ明るくします。"
+  care "光っている電球に触らない" "ガラスは 100 ℃ を超えます。消した後も、しばらく熱いままです。"
+  step 5m "スイッチは開いていて、電球は冷えています。電流は流れていません。"
+  step 10.1m "スイッチを入れた直後です。フィラメントはまだ冷えていて抵抗が小さく、{I(LAMP1)} も流れています。電池の VB は {V(VB)} に下がりました。"
+  step 15m "熱くなり始めました。抵抗が増え、電流は {I(LAMP1)} まで減っています。"
+  step 60m "入れてから 0.05 秒で、ほぼ明るくなりました。電流は {I(LAMP1)} です。"
+  step 150m "落ち着きました。電流は {I(LAMP1)}、VB は {V(VB)} です。ここからは、普通の抵抗と同じように考えられます。"
+  calc HOT = 12V / 420mA Ω "光っている時の抵抗です。"
+  calc COLD = HOT / 14.6 Ω "冷えている時の抵抗の目安です。温度が 9 分の 1 ほどになると、抵抗は 15 分の 1 ほどになります。テスターで測ると、この値に近くなります。"
+  calc 12V / (COLD + 1Ω + 0.1Ω) A "つけた瞬間の電流です。スイッチの 1 Ω と、電池の中の 0.1 Ω を足して計算しました。"
+  calc 12V * 420mA W "光っている時の電力です。大部分は、光ではなく熱になります。"
+
+@style
+  lang ja
+
+@text en
+  title A lamp takes many times its current as it is switched on
+  zoom "switched on" "The current shoots up and comes down to what it is while it glows. Meanwhile VB is a little lower."
+  note "In a lamp there is a thin wire of metal, the filament. The current heats it to some 2500 °C, and it glows white."
+  note "The hotter a metal is, the less well it conducts. A cold filament has only about a fifteenth of its resistance while it glows. That is why a large current flows as it is switched on."
+  note "As it warms up its resistance rises, and in about 0.05 s it has settled. A switch or a MOSFET for a lamp has to stand the current at the beginning."
+  need "Resistance goes with heat" "The hotter a metal, the more its atoms shake and stand in the way of the current. A filament gets over 2000 °C hotter, so its resistance changes a great deal."
+  why "Why it seems to break Ohm's law" "Measured cold, the lamp has about 2 Ω, and with 12 V that makes 6 A. While it glows it takes 0.4 A. The law holds: it is the resistance that has changed."
+  why "Why lamps burn out as they are switched on" "A filament has weak places where it has got thin. The large current of a cold one heats those first, and they melt."
+  care "Do not choose the switch by the usual current" "Even a lamp of 0.4 A takes 4 A at first. Take a MOSFET or relay that stands that too. The datasheet of a relay may have a lower rating of its own for lamps."
+  care "The supply may give up" "A supply with a limit may shut down as the lamp is switched on, again and again, so that it never lights. Use a stronger supply, or bring the lamp up slowly with PWM."
+  care "Do not touch a lamp that is lit" "Its glass gets over 100 °C, and stays hot for a while after it is off."
+  step "The switch is open and the lamp is cold. No current flows."
+  step "Just switched on. The filament is still cold and has little resistance, so {I(LAMP1)} flow. VB of the battery is down to {V(VB)}."
+  step "It is getting hot. Its resistance rises, and the current is down to {I(LAMP1)}."
+  step "0.05 s after the switch was closed it is nearly bright. The current is {I(LAMP1)}."
+  step "It has settled at {I(LAMP1)}, with VB at {V(VB)}. From here on it can be taken for a common resistor."
+  calc "The resistance while it glows."
+  calc "Roughly the resistance while it is cold. At about a ninth of the temperature it has about a fifteenth of the resistance. A multimeter shows close to this."
+  calc "The current as it is switched on, with the 1 Ω of the switch and the 0.1 Ω in the battery added."
+  calc "The power while it glows. Most of it turns into heat, not light."

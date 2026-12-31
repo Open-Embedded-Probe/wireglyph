@@ -9,9 +9,9 @@ import { promisify } from "node:util";
 import "../src/languages.ts";
 import { isEither, isSink, logicOf, type Feed, timerOf, type Switcher, type Timer } from "../src/logic.ts";
 import { measure, valueAt } from "../src/measure.ts";
-import { drivesAt, GND, isSteady, parse, type Doc, type Element, type Pin, type Wave } from "../src/parse.ts";
+import { drivesAt, GND, isFilament, isSteady, parse, type Doc, type Element, type Pin, type Wave } from "../src/parse.ts";
 import { cornersOf, IDEALS, litAmps, ohmsAt, regulatorOf, softOf, warmVolts, waveAt, wiperAt } from "../src/value.ts";
-import { changes, contacts, endOf, MODEL, pinId, simulate, tiedIn, vddOf, type Run } from "../src/sim.ts";
+import { changes, contacts, endOf, MODEL, pinId, simulate, tiedIn, vddOf, warmsIn, type Run } from "../src/sim.ts";
 
 const VT = 0.02585, CELSIUS = VT / 8.617333262e-5 - 273.15; // the temperature that VT is of
 /** Switches for a supply, as `driven` leaves them: between which nets, when they are on, and the most they let through. */
@@ -99,7 +99,7 @@ function netlist(doc: Guarded, values: Map<string, number>, out: Set<string>, ge
     const high = c.high ?? vdd, hi = Math.min(high, c.top ?? high) - (c.loud?.short ?? 0), lo = c.low + (c.loud?.short ?? 0), u = `u${k}`, fast = c.form === "OP" ? 2 * Math.PI * MODEL.bandOp : c.form === "AMP" ? 2 * Math.PI * (c.band ?? MODEL.bandOp) * v! : e.kind === "OP" ? 5e7 : 2e8, not = ["NOT", "NAND", "NOR", "XNOR"].includes(c.form) ? -1 : 1, span = high - lo;
     const [low, up] = MODEL.schmitt as [number, number], share = `(v(${u})-${lo})/${span}`, level = `(${lo}+${span}*(${!c.schmitt ? "0.5" : not > 0 ? `${up}-${up - low}*${share}` : `${low}+${up - low}*${share}`}))`;
     const x = `v(${p})`, y = `v(${q})`, of = e.nets.length < 3 ? `${x}-${level}` : c.form.endsWith("AND") ? `min(${x},${y})-${level}` : c.form[0] === "X" ? `(abs(${x}-${level})<abs(${y}-${level}) ? (${y}>${level} ? -1 : 1)*(${x}-${level}) : (${x}>${level} ? -1 : 1)*(${y}-${level}))` : `max(${x},${y})-${level}`;
-    lines.push(`C${k} ${u} 0 ${1 / fast}`, `B${k} 0 ${u} I=${e.kind === "OP" ? `${x}-${y}${c.loud ? `+${high / 2 / v!}` : ""}` : `${not}*(${of})`}-v(${u})/${v ?? MODEL.gainOp}-1e6*max(v(${u})-${hi},0)+1e6*max(${lo}-v(${u}),0)`);
+    lines.push(`C${k} ${u} 0 ${1 / fast}`, `B${k} 0 ${u} I=${c.slew ? `max(${-c.slew / fast},min(${c.slew / fast},` : ""}${e.kind === "OP" ? `${x}-${y}${c.loud ? `+${high / 2 / v!}` : ""}` : `${not}*(${of})`}-v(${u})/${v ?? MODEL.gainOp}${c.slew ? `))` : ""}-1e6*max(v(${u})-${hi},0)+1e6*max(${lo}-v(${u}),0)`);
     if (c.openDrain) lines.push(`Bo${k} 0 a${k} I=-v(a${k})*(1-${share})/${MODEL.pullOhms}`); else lines.push(`E${k} o${k} 0 ${u} 0 1`, `R${k} o${k} a${k} ${c.loud ? c.loud.ohms : e.kind === "OP" ? MODEL.outOhms : MODEL.pullOhms}`);
   };
   const element = (e: Element, k: number) => {
@@ -123,7 +123,10 @@ function netlist(doc: Guarded, values: Map<string, number>, out: Set<string>, ge
       } else { const share = wiperAt(e.taper, v! / 100), r = (part: number) => e.ohms! * Math.max(part, 1e-4); lines.push(`R${k}a ${a} ${q} ${r(1 - share)}`, `R${k}b ${q} ${s} ${r(share)}`); break; }
       case "MOT": { const still = e.volts! / e.amps!; lines.push(`L${k} ${a} w${k} ${MODEL.motorLag * still}`, `R${k} w${k} m${k} ${still}`, `E${k} m${k} ${q} s${k} 0 1`, `F${k} 0 s${k} Vi${k} 1`, `Rt${k} s${k} 0 ${Math.max(1e-6, e.volts! / v! - still)}`, `C${k} s${k} 0 ${e.start! / still}`); /* its turning stands on ground: so large a capacitor between two loose nets is more than ngspice can solve */ break; }
       case "X": lines.push(`C${k} ${a} ${q} ${MODEL.crystalFarads}`, `Ra${k} ${a} 0 1e12`, `Rb${k} ${q} 0 1e12`); break;
-      case "LOAD": lines.push(`R${k} ${a} ${q} ${e.volts! / v!}`); break;
+      case "LOAD": if (isFilament(e)) { // its temperature, over what it has unlit
+        const { cold, climbs } = MODEL.filament, watts = e.volts! * v!, u = `max(${cold / 2},${cold}+v(h${k}))`, y = `${v! / e.volts!}/${u}**${climbs}`;
+        lines.push(`B${k} ${a} ${q} I=v(${a},${q})*${y}`, `Bh${k} 0 h${k} I=v(${a},${q})*v(${a},${q})*${y}-${watts}*(${u}**4-${cold ** 4})`, `Ch${k} h${k} 0 ${(watts * e.start!) / warmsIn(0.95)}`); break;
+      } lines.push(`R${k} ${a} ${q} ${e.volts! / v!}`); break;
       case "L": lines.push(`L${k} ${a} b${k} ${v}`, `R${k} b${k} ${q} ${e.ohms || 1e-6}`); break;
       case "SW": if (e.by) { const { model, sense } = relay(e, k); lines.push(`Bc${k} by${k} 0 V=${sense}`, `S${k} ${a} ${q} by${k} 0 SW${k}`); models.push(model); break; }
         lines.push(`Vc${k} c${k} 0 ${source(e.ref, 1)}`, `S${k} ${a} ${q} c${k} 0 SW${k}`); models.push(`.model SW${k} SW(VT=0.5 VH=0 RON=${e.ohms ?? MODEL.switchOhms} ROFF=1e12)`); break;
@@ -253,7 +256,7 @@ function driven(source: string, values: Map<string, number>, out: Set<string>): 
       drive(drives, id, spans(off, false).length ? spans(off, false) : spans(ons)); fills.push({ id, from: other(charge.from), to: p.net, limit: run.i.get(`${p.part}.${charge.set}/set`)![0]! * (run.v.get(p.net)!.at(-1)! < charge.volts * charge.slow[1] ? charge.slow[0] : 1), ohms: charge.ohms }); return;
     }
     if (gives?.pins.includes(p.name)) { // a step wherever its number changes
-      const all = run.codes.get(id)!, level = (code: number) => (Math.max(0, code) / 4096) * (p.volts ?? vddOf(doc));
+      const all = run.codes.get(id)!, level = (code: number) => (code === -Infinity ? 0 : gives.stairs ? (code / 32768) * gives.own! : (code / 4096) * (p.volts ?? vddOf(doc)));
       chargers.push({ to: p.net, ohms: p.ohms!, at: all.flatMap(([t, code], k): [number, number][] => (k ? [[t, level(all[k - 1]![1])], [t + endOf(doc) * 1e-7, level(code)]] : [[0, level(code)]])) }); return;
     }
     if (asks && p.name === asks.to) { const [[from], [there]] = run.drives.get(`${p.part}.OSC`)! as [[number, boolean], [number, boolean]]; chargers.push({ to: p.net, ohms: p.ohms!, at: [[0, asks.first], [from, asks.first], [there, asks.first + (there - from) * asks.rate]] }); return; }

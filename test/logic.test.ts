@@ -486,7 +486,7 @@ test("a regulator with EN gives the voltage in its name while that is High, and 
 });
 
 test("the same part under other names", () => {
-  for (const [name, of] of [["LTC485", "MAX485"], ["MAX3485", "MAX485"], ["MCP2551", "MCP2561"], ["MCP2562", "MCP2561"], ["ICL7660", "TJ7660"], ["NJU7660", "TJ7660"], ["CD4051BE", "74HC4051"]] as const) assert.ok(logicOf(name) && logicOf(name) === logicOf(of), name);
+  for (const [name, of] of [["LTC485", "MAX485"], ["MAX3485", "MAX485"], ["MCP2551", "MCP2561"], ["MCP2562", "MCP2561"], ["ICL7660", "TJ7660"], ["NJU7660", "TJ7660"], ["CD4051BE", "74HC4051"], ["PCM5102A", "PCM5102"], ["TJA1021", "TLIN1029"], ["MCP2003B", "TLIN1029"], ["SSD1306Z", "SSD1306"]] as const) assert.ok(logicOf(name) && logicOf(name) === logicOf(of), name);
 });
 
 test("a reset IC holds until its supply has been up for a while", () => {

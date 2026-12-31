@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="620" height="475" viewBox="-58 103 620 475" role="img" lang="ja">
+<title>位相余裕：揺れるかどうかを、先に見分ける</title>
+<desc>V2 0 V–100 mV 50 kHz: IN - GND; OP1 ±5 V: O1 - IN - OUT; R1 200 Ω 出力の抵抗: O1 - OUT; C1 1 nF 負荷の容量: OUT - GND; V1 ±1 µV 720 kHz: TEST - GND; OP2 ±5 V: O2 - TEST - GND; R2 200 Ω 同じ抵抗: O2 - BACK; C2 1 nF 同じ容量: BACK - GND</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.frame rect{stroke-width:1.4;stroke-dasharray:6 4}.frame text{font-weight:650}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env,.frame rect{stroke:#6a7280}.frame rect{fill:#f1f4f6}.frame .pin{fill:#1d222b}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env,.frame rect{stroke:#93a0b3}.frame rect{fill:#1b212d}.frame .pin{fill:#e4e8ef}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="-58" y="103" width="620" height="475"/>
+<g id="net-OUT"><title>OUT</title>
+  <path class="w" d="M220 192V260M250 192H220"/>
+  <path class="w" d="M220 260H250"/>
+  <path class="w" d="M220 260V300"/>
+</g>
+<g id="net-O1"><title>O1</title>
+  <path class="w" d="M340 180V260M310 180H420"/>
+  <path class="w" d="M310 260H340"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M170 462H156M156 462V490"/>
+  <path class="w" d="M220 360V375"/>
+  <path class="w" d="M0 255V270"/>
+  <path class="w" d="M0 525V540"/>
+  <path class="w" d="M460 525V540"/>
+</g>
+<g id="net-IN"><title>IN</title>
+  <path class="w" d="M0 180H250"/>
+  <path class="w" d="M0 180V195"/>
+</g>
+<g id="net-TEST"><title>TEST</title>
+  <path class="w" d="M0 450H170"/>
+  <path class="w" d="M0 450V465"/>
+</g>
+<g id="net-O2"><title>O2</title>
+  <path class="w" d="M230 450H320"/>
+</g>
+<g id="net-BACK"><title>BACK</title>
+  <path class="w" d="M380 450H460"/>
+  <path class="w" d="M460 450V465"/>
+</g>
+<path class="s" d="M209 375H231M213 380H227M217 385H223"/>
+<path class="s" d="M-11 270H11M-7 275H7M-3 280H3"/>
+<path class="s" d="M145 490H167M149 495H163M153 500H159"/>
+<path class="s" d="M-11 540H11M-7 545H7M-3 550H3"/>
+<path class="s" d="M449 540H471M453 545H467M457 550H463"/>
+<g id="OP1"><title>OP1</title>
+  <g transform="translate(280 180)"><path class="w" d="M-30 0V-12H-20M-20 12H-30"/><path class="w" d="M24 0H30"/><path class="s" d="M-20 -28V28L24 0ZM-16 -12H-8M-12 -16V-8M-16 12H-8"/></g>
+  <text x="280" y="143" text-anchor="middle"><tspan class="id">OP1</tspan><tspan class="v" dx="6">±5 V</tspan></text>
+</g>
+<g id="R1"><title>R1</title>
+  <g transform="translate(280 260) rotate(-90) scale(1 -1)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text x="280" y="240" text-anchor="middle"><tspan class="id">R1</tspan><tspan class="v" dx="6">200 Ω</tspan></text>
+  <text class="n" x="280" y="290" text-anchor="middle">出力の抵抗</text>
+</g>
+<g id="C1"><title>C1</title>
+  <g transform="translate(220 330)"><path class="w" d="M0 -30V-4M0 4V30"/><path class="s" d="M-14 -4H14M-14 4H14"/></g>
+  <text class="id" x="244" y="326" text-anchor="start">C1</text>
+  <text class="v" x="244" y="345" text-anchor="start">1 nF</text>
+  <text class="n" x="244" y="364" text-anchor="start">負荷の容量</text>
+</g>
+<g id="V2"><title>V2</title>
+  <g transform="translate(0 225)"><path class="w" d="M0 -30V-13M0 13V30"/><circle class="s" cy="0" r="13"/><path class="s" d="M-8 5V-5H0V5H8V-5"/><path class="s" d="M5 -21H12M8.5 -24.5V-17.5"/></g>
+  <text class="id" x="20" y="221" text-anchor="start">V2</text>
+  <text class="v" x="20" y="240" text-anchor="start">0 V–100 mV 50 kHz</text>
+</g>
+<g id="OP2"><title>OP2</title>
+  <g transform="translate(200 450)"><path class="w" d="M-30 0V-12H-20M-20 12H-30"/><path class="w" d="M24 0H30"/><path class="s" d="M-20 -28V28L24 0ZM-16 -12H-8M-12 -16V-8M-16 12H-8"/></g>
+  <text x="200" y="413" text-anchor="middle"><tspan class="id">OP2</tspan><tspan class="v" dx="6">±5 V</tspan></text>
+</g>
+<g id="V1"><title>V1</title>
+  <g transform="translate(0 495)"><path class="w" d="M0 -30V-13M0 13V30"/><circle class="s" cy="0" r="13"/><path class="s" d="M-8 0C-8 -7 0 -7 0 0S8 7 8 0"/><path class="s" d="M5 -21H12M8.5 -24.5V-17.5"/></g>
+  <text class="id" x="20" y="491" text-anchor="start">V1</text>
+  <text class="v" x="20" y="510" text-anchor="start">±1 µV 720 kHz</text>
+</g>
+<g id="R2"><title>R2</title>
+  <g transform="translate(350 450) rotate(-90)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text x="350" y="430" text-anchor="middle"><tspan class="id">R2</tspan><tspan class="v" dx="6">200 Ω</tspan></text>
+  <text class="n" x="350" y="480" text-anchor="middle">同じ抵抗</text>
+</g>
+<g id="C2"><title>C2</title>
+  <g transform="translate(460 495)"><path class="w" d="M0 -30V-4M0 4V30"/><path class="s" d="M-14 -4H14M-14 4H14"/></g>
+  <text class="id" x="484" y="491" text-anchor="start">C2</text>
+  <text class="v" x="484" y="510" text-anchor="start">1 nF</text>
+  <text class="n" x="484" y="529" text-anchor="start">同じ容量</text>
+</g>
+<circle class="dot" cx="220" cy="260" r="3.6"/>
+<circle class="dot" cx="340" cy="180" r="3.6"/>
+<circle class="port" cx="420" cy="180" r="4"/>
+<text class="net" x="210" y="230" text-anchor="end">OUT</text>
+<text class="net" x="125" y="171" text-anchor="middle">IN</text>
+<text class="net" x="365" y="171" text-anchor="middle">O1</text>
+<text class="net" x="85" y="441" text-anchor="middle">TEST</text>
+<text class="net" x="275" y="441" text-anchor="middle">O2</text>
+<text class="net" x="420" y="441" text-anchor="middle">BACK</text>
+</svg>

@@ -1,0 +1,76 @@
+title 触った場所を読む：抵抗膜式タッチパネル
+VR1  XP X XM 400 30% "横の膜"
+VR2  YP Y YM 400 60% "縦の膜"
+R1   X  Y 500 "触れた所"
+part MCU 3.3V
+pin MCU.D1 XP output
+pin MCU.D2 XM output
+pin MCU.D3 YP output
+pin MCU.D4 YM output
+pin MCU.A1 XP analog 10bit
+pin MCU.A3 YP analog 10bit
+
+@drive
+  time 4m
+  MCU.D1 on 0..2m
+  MCU.D3 on 2m..4m
+  MCU.D3 free 0..2m
+  MCU.D4 free 0..2m
+  MCU.D1 free 2m..4m
+  MCU.D2 free 2m..4m
+
+@show
+  slider VR1 0%..100%
+  slider VR2 0%..100%
+  wave XP YP
+  zoom 0..2m "横の位置を読む" "横の膜に電圧をかけている間です。YP に出ている電圧が、触れた所の横の位置を表します。"
+  zoom 2m..4m "縦の位置を読む" "縦の膜に電圧をかけている間です。今度は XP を読みます。"
+  at 0.6m
+  note "抵抗膜式のタッチパネルは、薄い抵抗の膜 2 枚が、少し離して重ねてあるだけの部品です。押すと、その場所で 2 枚が触れます。線は 4 本です。"
+  note "横の膜の両端に電圧をかけると、膜の上の電圧は、場所に比例して変わります。触れた所の電圧を、もう 1 枚の膜を通して読めば、横の位置が分かります。次に役目を入れ替えて、縦の位置を読みます。"
+  note "MCU の端子は、出力と入力を切り替えながら使います。図の D1 と A1、D3 と A3 は、実物では同じ端子です。つまみの VR1 と VR2 が、触れた場所にあたります。"
+
+@learn
+  need divider high-low output-pin input-pin adc
+  need "つまみと同じ形" "膜の両端に電圧をかけ、途中の電圧を読むのは、ボリュームと同じです。指の場所が、動く接点の位置にあたります。「[ボリュームの位置を読む](pot.html)」にあります。"
+  why "なぜ、触れた所の抵抗が邪魔にならないのか" "読む側の端子には、ほとんど電流が流れないからです。R1 に電流が流れなければ、R1 の両側の電圧は同じです。押し方が弱くて R1 が大きくなっても、読む値は変わりません。"
+  why "なぜ、端子を離すのか" "読む側の膜にも電圧をかけたままだと、触れた所の電圧がそちらに引かれてしまうからです。使わない端子は入力にして、どちらにも引かない状態にします。"
+  care "端の値は、0 と 1023 にならない" "端子の中の抵抗と、膜の端の電極の分だけ、内側に寄ります。画面の隅を順に触ってもらい、その値を覚えておいて直します（校正）。"
+  care "触れていない時の値を、信じない" "触れていなければ、読む側はどこにもつながっていません。先に、片方の膜を GND に、もう片方を内蔵プルアップで High にして、Low になるかで触れたかを確かめます。"
+  care "切り替えた直後に読まない" "膜には容量があるので、電圧が落ち着くまで少し待ちます。何度か読んで、飛び離れた値を捨てると安定します。"
+  care "スマートフォンの画面とは、しくみが違う" "あちらは、指が近づいた時の容量の変化を見ます（静電容量式）。抵抗膜式は、手袋やペンでも押せますが、2 か所を同時には読めません。"
+  step 1m "D1 が High、D2 が Low で、横の膜に電圧がかかっています。XP は {V(XP)}、XM は {V(XM)} です。触れた所の {V(X)} が、縦の膜を通って YP に出て、A3 が読みます。"
+  step 1m VR1=80% "指を横へ動かしました。触れた所の電圧が変わり、YP は {V(YP)} です。"
+  step 3m "役目が入れ替わりました。D3 が High、D4 が Low で、縦の膜に電圧がかかっています。触れた所の {V(Y)} が、XP に出ています。"
+  step 3m VR2=10% "指を縦へ動かすと、XP は {V(XP)} になります。横の位置は、この間は読めません。"
+  calc I = 3.3V / (400Ω + 100Ω) A "膜に流れる電流です。100 Ω は、2 つの端子の中の抵抗を合わせたものです。読む時だけ流します。"
+  calc I * 50Ω V "端子の中の抵抗で減る電圧です。片側でこれだけ、端が内側へ寄ります。"
+  calc V(YP)@1m / 3.3V * 1023 "A3 が読む数です。校正で、これを画面の横の位置に直します。"
+
+@style
+  lang ja
+
+@text en
+  title Reading where a resistive touch panel is touched
+  VR1 "sheet for left and right"
+  VR2 "sheet for up and down"
+  R1 "where it is touched"
+  zoom "left or right" "There is a voltage along the first sheet. What is at YP tells how far to the side it is touched."
+  zoom "up or down" "Now the voltage is along the second sheet, and XP is read."
+  note "A resistive touch panel is nothing but two thin sheets with some resistance, a small gap apart. Pressed, they touch at that place. It has four wires."
+  note "With a voltage from end to end of one sheet, the voltage on it goes with the place. Read through the other sheet, it tells how far to the side the touch is. Then the two change roles for up and down."
+  note "The pins of the MCU change between output and input. D1 and A1, and D3 and A3, are really the same pins. The sliders of VR1 and VR2 are the place of the finger."
+  need "The same as a knob" "A voltage from end to end, and a reading in between, is just what a potentiometer does. The finger is the wiper. See “[Reading the position of a knob](pot.html)”."
+  why "Why the resistance of the touch does no harm" "Next to no current flows into the pin that reads. With no current in R1, both its ends are at the same voltage. A light touch makes R1 larger but the reading stays."
+  why "Why pins are let go of" "With a voltage on the sheet that reads as well, that would pull on the voltage of the touch. Pins that are not used become inputs, which pull neither way."
+  care "The edges do not read 0 and 1023" "The resistance inside the pins, and that at the edges of the sheets, bring them in a little. Have the corners touched one by one, keep those values, and correct by them (calibration)."
+  care "Do not trust the reading without a touch" "Then what is read is joined to nothing. First put one sheet on GND and pull the other one up, and see whether it goes Low."
+  care "Do not read right after changing over" "The sheets have some capacitance, so wait a little. Read a few times and drop values that are far off."
+  care "Phones work in another way" "They notice how the capacitance changes with a finger near (capacitive). A resistive one also works with gloves or a pen, but not with two fingers at once."
+  step "D1 is High and D2 is Low, so there is a voltage along the first sheet: XP is at {V(XP)} and XM at {V(XM)}. The {V(X)} of the touch come through the other sheet to YP, where A3 reads them."
+  step "The finger moved to the side. The voltage of the touch changes, and YP is at {V(YP)}."
+  step "The roles have changed. D3 is High and D4 is Low, and the voltage is along the second sheet. The {V(Y)} of the touch are at XP."
+  step "The finger moves up or down, and XP is at {V(XP)}. Left and right cannot be read meanwhile."
+  calc "The current in the sheet. 100 Ω are the insides of the two pins together. It only flows while reading."
+  calc "What the inside of a pin takes away. Each edge is brought in by this much."
+  calc "The number A3 reads. Calibration turns it into a place on the screen."

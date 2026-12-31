@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="715" height="495" viewBox="0 0 715 495" role="img" lang="ja">
+<title>抵抗の誤差で、分圧はどこまでずれるか</title>
+<desc>V1 4 V リチウムイオン電池: BAT - GND; R1 10 kΩ: BAT - ADC; R2 10 kΩ: ADC - GND; MCU.ADC (analog): ADC</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.frame rect{stroke-width:1.4;stroke-dasharray:6 4}.frame text{font-weight:650}.flow,.grid,.trace,.ghost,.dig,.now{fill:none;stroke-linejoin:round}.flow{stroke-width:4.5;stroke-linecap:round;opacity:.55}.amp,.state,.lane{font-size:13px;font-weight:650}.gate.on{stroke-width:3.4}.burst{fill-opacity:.3;stroke-width:2;stroke-linejoin:round}.warn{font-weight:650}.off{opacity:.38}.gone{opacity:.22}.tick{font-size:12px}.said{paint-order:stroke;stroke-width:4;stroke-linejoin:round}.band{opacity:.13}.trace{stroke-width:2.4}.two{stroke-dasharray:9 4}.three{stroke-dasharray:2 3.5}.four{stroke-dasharray:11 3 2 3}.key{font-size:13px;font-weight:600}.ghost{stroke-width:1.4;stroke-dasharray:5 4}.dig{stroke-width:2.2}.lamp{stroke-width:1.5}.span{opacity:.1}.tab{opacity:.18}.named{font-size:12.5px;font-weight:650}.whole,.seen{fill-opacity:.16;stroke-width:1.2}.whole{fill:none}.now{stroke-width:1.4}.bg{fill:#ffffff}.w{stroke:#000000}.dot,.net{fill:#000000}.port{fill:#ffffff;stroke:#000000;stroke-width:1.75}.s{stroke:#000000}.si,.id{fill:#000000}.a,.env,.frame rect{stroke:#444444}.frame rect{fill:#f4f4f4}.frame .pin{fill:#000000}.load{fill:#f4f4f4}.v,.n,.pin{fill:#444444}.g0{stop-color:#f4f4f4}.g1{stop-color:#444444}.flow,.now{stroke:#000000}.head,.amp,.nowdot{fill:#000000}.bad,.warn{fill:#000000}.burst{fill:#000000;stroke:#000000}.said{stroke:#ffffff}.gate,.dig,.lamp{stroke:#000000}.state,.lane.g{fill:#000000}.lane.t{fill:#000000}.trace{stroke:#000000}.two,.four{stroke:#000000}.three{stroke:#000000}.key{fill:#000000}.span,.tab,.named,.seen{fill:#000000}.seen{stroke:#000000}.whole{stroke:#cccccc}.ghost{stroke:#444444}.grid{stroke:#cccccc}.band,.tick{fill:#444444}.w{stroke-width:1.3}.s{stroke-width:2.2}.net{font-style:italic}.burst{fill-opacity:.12}.flow{stroke:#bdbdbd;stroke-width:9;opacity:1}.now{stroke-dasharray:2 3}.trace{stroke-width:2}.dig{stroke-width:1.6}.lamp{filter:grayscale(1)}</style>
+<rect class="bg" x="0" y="0" width="715" height="495"/>
+<g transform="translate(107 -82)">
+<linearGradient id="MCU-fill" gradientUnits="userSpaceOnUse" x1="580" y1="0" x2="490" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="MCU-line" gradientUnits="userSpaceOnUse" x1="580" y1="0" x2="490" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M580 110H418A8 8 0 0 0 410 118V242A8 8 0 0 0 418 250H580" fill="url(#MCU-fill)" stroke="url(#MCU-line)" stroke-width="1.5"/>
+<path class="flow" d="M150 180H210"/>
+<path class="flow" d="M0 180V270"/>
+<path class="flow" d="M310 180V270"/>
+<path class="flow" d="M0 180H150"/>
+<path class="flow" d="M210 180H310"/>
+<path class="head" d="M216 173L216 187L227 180Z"/>
+<path class="head" d="M-7 262L7 262L0 251Z"/>
+<path class="head" d="M317 254L303 254L310 265Z"/>
+<g id="MCU"><title>MCU</title>
+  <g id="MCU.ADC"><title>MCU.ADC</title>
+  <path class="w" d="M468 180H410"/>
+  <path class="s" d="M468 180L478 167H502V193H478Z"/>
+  <path class="a" d="M502 180H546"/>
+  <text class="n" x="488" y="184.5" text-anchor="middle">AD</text>
+</g>
+  <text x="424" y="135" text-anchor="start"><tspan class="id">MCU</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+  <text class="pin" x="420" y="171" text-anchor="start">ADC</text>
+</g>
+<g id="net-BAT"><title>BAT</title>
+  <path class="w" d="M0 180H150"/>
+  <path class="w" d="M0 180V195"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M0 255V270"/>
+  <path class="w" d="M310 255V270"/>
+</g>
+<g id="net-ADC"><title>ADC</title>
+  <path class="w" d="M210 180H410"/>
+  <path class="w" d="M310 180V195"/>
+</g>
+<path class="s" d="M-11 270H11M-7 275H7M-3 280H3"/>
+<path class="s" d="M299 270H321M303 275H317M307 280H313"/>
+<g id="R1"><title>R1</title>
+  <g transform="translate(180 180) rotate(-90)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text x="180" y="160" text-anchor="middle"><tspan class="id">R1</tspan><tspan class="v" dx="6">10 kΩ</tspan></text>
+</g>
+<g id="V1"><title>V1</title>
+  <g transform="translate(0 225)"><path class="w" d="M0 -30V30"/><circle class="s" cy="0" r="13"/><path class="s" d="M5 -21H12M8.5 -24.5V-17.5"/></g>
+  <text class="id" x="20" y="221" text-anchor="start">V1</text>
+  <text class="v" x="20" y="240" text-anchor="start">4 V</text>
+  <text class="n" x="20" y="259" text-anchor="start">リチウムイオン電池</text>
+</g>
+<g id="R2"><title>R2</title>
+  <g transform="translate(310 225)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="330" y="221" text-anchor="start">R2</text>
+  <text class="v" x="330" y="240" text-anchor="start">10 kΩ</text>
+</g>
+<circle class="dot" cx="310" cy="180" r="3.6"/>
+<text class="net" x="75" y="171" text-anchor="middle">BAT</text>
+<text class="net" x="260" y="171" text-anchor="middle">ADC</text>
+<text class="amp" x="180" y="210" text-anchor="middle">0.20 mA</text>
+<text class="amp" x="-18" y="230" text-anchor="end">0.20 mA</text>
+<text class="amp" x="292" y="230" text-anchor="end">0.20 mA</text>
+<text class="amp" x="75" y="195" text-anchor="middle">4.00 V</text>
+<text class="amp" x="260" y="195" text-anchor="middle">2.00 V</text>
+<text class="state" x="510" y="171" text-anchor="start">2482</text>
+</g>
+<g transform="translate(0 224)">
+<path class="grid" d="M54.0 22V184"/><text class="tick" x="54" y="200" text-anchor="middle">9 kΩ</text><path class="grid" d="M691.0 22V184"/><text class="tick" x="703" y="200" text-anchor="end">11 kΩ</text><text class="lane t" x="372.5" y="220" text-anchor="middle">R1</text><text class="lane t" x="54" y="18">ADC–GND 間の電圧</text><path class="grid" d="M54 176H691"/><text class="tick" x="48" y="180" text-anchor="end">0 V</text><path class="grid" d="M54 36H691"/><text class="tick" x="48" y="40" text-anchor="end">3.3 V</text><path class="trace" d="M54 86.69L61.96 86.79L69.92 86.90L77.89 87.00L85.85 87.11L93.81 87.22L101.78 87.32L109.74 87.43L117.70 87.54L125.66 87.64L133.63 87.75L141.59 87.85L149.55 87.96L157.51 88.07L165.48 88.17L173.44 88.28L181.40 88.39L189.36 88.49L197.32 88.60L205.29 88.70L213.25 88.81L221.21 88.92L229.17 89.02L237.14 89.13L245.10 89.24L253.06 89.34L261.02 89.45L268.99 89.56L276.95 89.66L284.91 89.77L292.88 89.87L300.84 89.98L308.80 90.09L316.76 90.19L324.73 90.30L332.69 90.41L340.65 90.51L348.61 90.62L356.58 90.73L364.54 90.83L372.50 90.94L380.46 91.04L388.43 91.15L396.39 91.26L404.35 91.36L412.31 91.47L420.27 91.58L428.24 91.68L436.20 91.79L444.16 91.90L452.12 92.00L460.09 92.11L468.05 92.22L476.01 92.32L483.98 92.43L491.94 92.53L499.90 92.64L507.86 92.75L515.83 92.85L523.79 92.96L531.75 93.07L539.71 93.17L547.67 93.28L555.64 93.39L563.60 93.49L571.56 93.60L579.53 93.70L587.49 93.81L595.45 93.92L603.41 94.02L611.37 94.13L619.34 94.24L627.30 94.34L635.26 94.45L643.22 94.55L651.19 94.66L659.15 94.77L667.11 94.87L675.07 94.98L683.04 95.09L691 95.19"/><path class="now" d="M388.45 22V184"/><circle class="nowdot" cx="388.45" cy="91.15155799979486" r="4.5"/><text class="amp said" x="397.45" y="111.15155799979486" text-anchor="start">2.00 V</text>
+</g>
+<text class="n" x="24" y="476">仮定: 入力に流れる電流は 0。MCU.ADC 12 bit: 0–3.3 V → 0–4095。</text>
+</svg>

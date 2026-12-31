@@ -1,0 +1,69 @@
+title 位相余裕：揺れるかどうかを、先に見分ける
+V2   IN   GND  0V..100mV 50kHz square
+OP1  O1   IN   OUT ±5V
+R1   O1   OUT  200 "出力の抵抗"
+C1   OUT  GND  1n  "負荷の容量"
+V1   TEST GND  0V ±1uV 720kHz
+OP2  O2   TEST GND ±5V
+R2   O2   BACK 200 "同じ抵抗"
+C2   BACK GND  1n  "同じ容量"
+
+@drive
+  time 20u
+
+@show
+  slider C1 C2 100p..10n
+  slider R1 R2 47..1k
+  slider V1 30kHz..3MHz
+  response V1 BACK 10kHz..10MHz
+  wave IN OUT together
+  zoom 0..5u "上がった所" "OUT は IN を行きすぎてから戻り、落ち着きます。"
+  at 0.7u
+  note "帰還のある回路は、戻ってくる信号が遅れすぎると揺れ、もっと遅れると発振します。どれだけ余裕があるかを、実際に揺らす前に調べる方法があります。"
+  note "上の OP1 は、ふだん使う形のボルテージフォロワーです。下の OP2 は同じ部品で、帰還だけを切ってあります。切った所から信号を入れ、一回りして BACK に戻ってきた大きさと遅れを見ます。"
+  note "周波数の図で、BACK が 1 倍（0 dB）になる所を探します。その周波数での遅れが 180° まであと何度残っているかが、位相余裕です。はじめの値では、縦の線の 720 kHz がその所です。C1 と C2 のつまみを動かして、余裕と揺れ方を見比べてください。"
+
+@learn
+  need opamp feedback bandwidth rc-filter gain frequency
+  need "遅れの角度（位相）" "正弦波の 1 周期を 360° として、どれだけ遅れたかを表します。180° 遅れると、波の上下がちょうど逆になります。引くつもりで戻した信号が、足されてしまうということです。"
+  why "なぜ、180° が危ないのか" "一回りした信号が、上下逆で同じ大きさのまま戻ると、自分で自分を支え続けるからです。入力がなくても鳴り続けます。大きさが 1 倍より小さくなってから 180° になるなら、信号は消えていきます。"
+  why "なぜ、容量で余裕が減るのか" "オペアンプだけで、もう 90° 遅れているからです。出力の抵抗と容量は RC フィルターになり、さらに最大 90° 遅らせます。容量が大きいほど、低い周波数から遅れが加わります。"
+  why "なぜ、帰還を切って調べるのか" "つないだままでは、オペアンプが自分で直してしまい、一回りの大きさが見えないからです。実物で切ると出力が電源まで振り切れるので、計算や、小さな信号を割り込ませる測り方を使います。"
+  care "45° は最低限、60° あれば安心" "位相余裕が 45° なら 2 割ほど、60° なら 1 割ほど行きすぎます。部品の値や温度で変わるので、60° 前後を目標にします。"
+  care "1 倍で使う時が、いちばん揺れやすい" "10 倍に増幅する時は、戻す信号が 10 分の 1 なので、余裕が増えます。ボルテージフォロワーで安定なら、ほかの倍率でもまず大丈夫です。"
+  care "揺れを減らす方法は、いくつもある" "容量との間に抵抗をはさむ「[オペアンプの出力に容量があると、揺れる](cap-load.html)」の形が簡単です。遅いオペアンプに替えるだけで直ることもあります。"
+  step 0.7u "OUT は IN の 100 mV を行きすぎ、{V(OUT)} あります。C1 が 1 nF の時の位相余裕は、下の計算のとおり 46° ほどです。"
+  step 0.7u C1=100p C2=100p "容量が 100 pF だけなら、遅れはほとんど加わりません。OUT は {V(OUT)} で、揺れずに近づきます。余裕は 80° ほどです。"
+  step 1.9u C1=10n C2=10n "容量を 10 nF にすると、余裕は 20° を切ります。OUT は {V(OUT)} で、大きく行きすぎ、何度も揺れます。"
+  calc FP = 1 / (2 * pi * (R1 + 10Ω) * C1) Hz "抵抗と容量で、遅れが目立ち始める周波数です。10 Ω は、オペアンプの中の抵抗です。"
+  calc X = (sqrt(1 + 4 * (1MHz / FP)^2) - 1) / 2 "次の式のための、途中の値です。"
+  calc FC = FP * sqrt(X) Hz "一回りの大きさが 1 倍になる周波数です。オペアンプは、1 MHz で 1 倍になるものとしています。"
+  calc 90 - atan(FC / FP) "位相余裕（度）です。オペアンプで 90°、抵抗と容量でもう少し遅れ、180° までの残りがこれです。"
+
+@style
+  lang ja
+
+@text en
+  title Phase margin: telling beforehand whether it will ring
+  R1 "resistance of the output"
+  C1 "capacitance of the load"
+  R2 "the same"
+  C2 "the same"
+  zoom "on the way up" "OUT goes past IN, comes back, and settles."
+  note "A circuit with feedback rings when what comes back is too late, and oscillates when it is later still. How much room is left can be found before it ever rings."
+  note "OP1, at the top, is a voltage follower as it is used. OP2, below, has the same parts, but its feedback is cut. A signal goes in at the cut, and comes round to BACK: how large, and how late?"
+  note "In the graph over frequency, look for where BACK is once (0 dB). How many degrees are left there until it is 180° late is the phase margin. With the values at first that is at 720 kHz, where the line stands. Move the slider of C1 and C2, and compare the margin with how much OUT rings."
+  need "Lateness as an angle (phase)" "One period of a sine wave is 360°, and by that one says how late it is. 180° late it is upside down: what was meant to be taken away is added."
+  why "Why 180° is the danger" "A signal that comes round upside down and just as large keeps itself going, even with no input. If it has got smaller than once before it is 180° late, it dies away."
+  why "Why a capacitance takes margin away" "The op-amp alone is already 90° late. The resistance of its output and the capacitance are an RC filter, which adds up to 90° more. The larger it is, the lower the frequency where that begins."
+  why "Why the feedback is cut for this" "While it is closed, the op-amp mends everything by itself, and what comes round cannot be seen. A real one would go to the end of its supply without feedback. So one works it out, or slips in a small signal and measures."
+  care "45° is the least, 60° is safe" "With 45° it goes past by about a fifth, with 60° by a tenth. Parts and temperature change it, so aim at some 60°."
+  care "A gain of one rings most easily" "With a gain of ten only a tenth comes back, which leaves more margin. What is stable as a voltage follower is hardly ever a problem with other gains."
+  care "There are several cures" "The simplest is a resistor before the capacitance, as in “[An op-amp with a capacitance at its output rings](cap-load.html)”. Even a slower op-amp may do."
+  step "OUT has gone past the 100 mV of IN and is at {V(OUT)}. With 1 nF for C1 the margin is some 46°, as in the sums below."
+  step "With only 100 pF hardly any lateness is added. OUT is at {V(OUT)} and gets there without ringing. The margin is about 80°."
+  step "With 10 nF the margin is less than 20°. OUT is at {V(OUT)}. It goes far past, and rings many times."
+  calc "The frequency from which the resistance and the capacitance make it late. 10 Ω are inside the op-amp."
+  calc "A step on the way to the next one."
+  calc "The frequency at which what comes round is once. The op-amp is taken to be at once at 1 MHz."
+  calc "The phase margin in degrees. The op-amp takes 90°, the resistance and the capacitance some more, and this is what is left of 180°."

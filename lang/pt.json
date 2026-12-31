@@ -145,6 +145,7 @@
   "stairs": "a saída de {0} tem {1} e muda assim que chegam os números dos dois lados; numa real um filtro suaviza os degraus, que saem um pouco mais tarde",
   "filament": "{0} tem a frio cerca de 1/{1} da sua resistência e, à sua tensão, demora cerca de {2} a brilhar por completo",
   "slew": "a saída de {0} varia no máximo {1}",
+  "short": "a saída de {0} fornece ou absorve no máximo {1}",
   "eye": "{0} leva OUT a Low depois de {1} piscar {3} vezes a {2} (±10 %), e larga-o com o mesmo atraso após a última. Então {4} internos mantêm-no em High. A distância, a direção e outras luzes não são consideradas: a luz de {1} chega sempre",
   "sonar": "{0} espera que TRIG fique em High pelo menos 10 µs. {1} depois de voltar a Low, ECHO passa a High durante {2} por cm: o tempo que o som leva a ir e voltar. Funciona de {3} a {4} cm; o som que não volta e os erros não são considerados",
   "leans": "{0} é considerado em repouso e inclinado: X é o seno da gravidade, Z o cosseno e Y é 0. Dá 0 até passarem {1} e mais uma amostra desde que começa a medir. Movimento, ruído, erros, toques, a memória de amostras e os pinos INT ficam de fora",

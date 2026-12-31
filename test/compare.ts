@@ -100,7 +100,7 @@ function netlist(doc: Guarded, values: Map<string, number>, out: Set<string>, ge
     const [low, up] = MODEL.schmitt as [number, number], share = `(v(${u})-${lo})/${span}`, level = `(${lo}+${span}*(${!c.schmitt ? "0.5" : not > 0 ? `${up}-${up - low}*${share}` : `${low}+${up - low}*${share}`}))`;
     const x = `v(${p})`, y = `v(${q})`, of = e.nets.length < 3 ? `${x}-${level}` : c.form.endsWith("AND") ? `min(${x},${y})-${level}` : c.form[0] === "X" ? `(abs(${x}-${level})<abs(${y}-${level}) ? (${y}>${level} ? -1 : 1)*(${x}-${level}) : (${x}>${level} ? -1 : 1)*(${y}-${level}))` : `max(${x},${y})-${level}`;
     lines.push(`C${k} ${u} 0 ${1 / fast}`, `B${k} 0 ${u} I=${c.slew ? `max(${-c.slew / fast},min(${c.slew / fast},` : ""}${e.kind === "OP" ? `${x}-${y}${c.loud ? `+${high / 2 / v!}` : ""}` : `${not}*(${of})`}-v(${u})/${v ?? MODEL.gainOp}${c.slew ? `))` : ""}-1e6*max(v(${u})-${hi},0)+1e6*max(${lo}-v(${u}),0)`);
-    if (c.openDrain) lines.push(`Bo${k} 0 a${k} I=-v(a${k})*(1-${share})/${MODEL.pullOhms}`); else lines.push(`E${k} o${k} 0 ${u} 0 1`, `R${k} o${k} a${k} ${c.loud ? c.loud.ohms : e.kind === "OP" ? MODEL.outOhms : MODEL.pullOhms}`);
+    if (c.openDrain) lines.push(`Bo${k} 0 a${k} I=-v(a${k})*(1-${share})/${MODEL.pullOhms}`); else if (c.short) lines.push(`Bo${k} 0 a${k} I=(v(${u})-v(a${k}))/${MODEL.outOhms}/sqrt(1+((v(${u})-v(a${k}))/${MODEL.outOhms * c.short})^2)`); else lines.push(`E${k} o${k} 0 ${u} 0 1`, `R${k} o${k} a${k} ${c.loud ? c.loud.ohms : e.kind === "OP" ? MODEL.outOhms : MODEL.pullOhms}`);
   };
   const element = (e: Element, k: number) => {
     if (e.chip) return chip(e, k);

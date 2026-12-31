@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="735" height="495" viewBox="0 0 735 495" role="img" lang="en">
+<title>How far the tolerance of the resistors puts a divider off</title>
+<desc>V1 4 V lithium-ion battery: BAT - GND; R1 10 kΩ: BAT - ADC; R2 10 kΩ: ADC - GND; MCU.ADC (analog): ADC</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.frame rect{stroke-width:1.4;stroke-dasharray:6 4}.frame text{font-weight:650}.flow,.grid,.trace,.ghost,.dig,.now{fill:none;stroke-linejoin:round}.flow{stroke-width:4.5;stroke-linecap:round;opacity:.55}.amp,.state,.lane{font-size:13px;font-weight:650}.gate.on{stroke-width:3.4}.burst{fill-opacity:.3;stroke-width:2;stroke-linejoin:round}.warn{font-weight:650}.off{opacity:.38}.gone{opacity:.22}.tick{font-size:12px}.said{paint-order:stroke;stroke-width:4;stroke-linejoin:round}.band{opacity:.13}.trace{stroke-width:2.4}.two{stroke-dasharray:9 4}.three{stroke-dasharray:2 3.5}.four{stroke-dasharray:11 3 2 3}.key{font-size:13px;font-weight:600}.ghost{stroke-width:1.4;stroke-dasharray:5 4}.dig{stroke-width:2.2}.lamp{stroke-width:1.5}.span{opacity:.1}.tab{opacity:.18}.named{font-size:12.5px;font-weight:650}.whole,.seen{fill-opacity:.16;stroke-width:1.2}.whole{fill:none}.now{stroke-width:1.4}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env,.frame rect{stroke:#6a7280}.frame rect{fill:#f1f4f6}.frame .pin{fill:#1d222b}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}.flow,.now{stroke:#b45309}.head,.amp,.nowdot{fill:#b45309}.bad,.warn{fill:#c81e1e}.burst{fill:#c81e1e;stroke:#c81e1e}.said{stroke:#fbfbfc}.gate,.dig,.lamp{stroke:#4f46e5}.state,.lane.g{fill:#4f46e5}.lane.t{fill:#0f766e}.trace{stroke:#0f766e}.two,.four{stroke:#4f46e5}.three{stroke:#1d222b}.key{fill:#1d222b}.span,.tab,.named,.seen{fill:#0f766e}.seen{stroke:#0f766e}.whole{stroke:#dce0e6}.ghost{stroke:#6a7280}.grid{stroke:#dce0e6}.band,.tick{fill:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env,.frame rect{stroke:#93a0b3}.frame rect{fill:#1b212d}.frame .pin{fill:#e4e8ef}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}.flow,.now{stroke:#fbbf24}.head,.amp,.nowdot{fill:#fbbf24}.bad,.warn{fill:#f87171}.burst{fill:#f87171;stroke:#f87171}.said{stroke:#12161f}.gate,.dig,.lamp{stroke:#a5b4fc}.state,.lane.g{fill:#a5b4fc}.lane.t{fill:#5eead4}.trace{stroke:#5eead4}.two,.four{stroke:#a5b4fc}.three{stroke:#e4e8ef}.key{fill:#e4e8ef}.span,.tab,.named,.seen{fill:#5eead4}.seen{stroke:#5eead4}.whole{stroke:#2c3442}.ghost{stroke:#93a0b3}.grid{stroke:#2c3442}.band,.tick{fill:#93a0b3}}</style>
+<rect class="bg" x="0" y="0" width="735" height="495"/>
+<g transform="translate(107 -82)">
+<linearGradient id="MCU-fill" gradientUnits="userSpaceOnUse" x1="600" y1="0" x2="510" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="MCU-line" gradientUnits="userSpaceOnUse" x1="600" y1="0" x2="510" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M600 110H438A8 8 0 0 0 430 118V242A8 8 0 0 0 438 250H600" fill="url(#MCU-fill)" stroke="url(#MCU-line)" stroke-width="1.5"/>
+<path class="flow" d="M170 180H230"/>
+<path class="flow" d="M0 180V270"/>
+<path class="flow" d="M330 180V270"/>
+<path class="flow" d="M0 180H170"/>
+<path class="flow" d="M230 180H330"/>
+<path class="head" d="M236 173L236 187L247 180Z"/>
+<path class="head" d="M-7 262L7 262L0 251Z"/>
+<path class="head" d="M337 254L323 254L330 265Z"/>
+<g id="MCU"><title>MCU</title>
+  <g id="MCU.ADC"><title>MCU.ADC</title>
+  <path class="w" d="M488 180H430"/>
+  <path class="s" d="M488 180L498 167H522V193H498Z"/>
+  <path class="a" d="M522 180H566"/>
+  <text class="n" x="508" y="184.5" text-anchor="middle">AD</text>
+</g>
+  <text x="444" y="135" text-anchor="start"><tspan class="id">MCU</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+  <text class="pin" x="440" y="171" text-anchor="start">ADC</text>
+</g>
+<g id="net-BAT"><title>BAT</title>
+  <path class="w" d="M0 180H170"/>
+  <path class="w" d="M0 180V195"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M0 255V270"/>
+  <path class="w" d="M330 255V270"/>
+</g>
+<g id="net-ADC"><title>ADC</title>
+  <path class="w" d="M230 180H430"/>
+  <path class="w" d="M330 180V195"/>
+</g>
+<path class="s" d="M-11 270H11M-7 275H7M-3 280H3"/>
+<path class="s" d="M319 270H341M323 275H337M327 280H333"/>
+<g id="R1"><title>R1</title>
+  <g transform="translate(200 180) rotate(-90)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text x="200" y="160" text-anchor="middle"><tspan class="id">R1</tspan><tspan class="v" dx="6">10 kΩ</tspan></text>
+</g>
+<g id="V1"><title>V1</title>
+  <g transform="translate(0 225)"><path class="w" d="M0 -30V30"/><circle class="s" cy="0" r="13"/><path class="s" d="M5 -21H12M8.5 -24.5V-17.5"/></g>
+  <text class="id" x="20" y="221" text-anchor="start">V1</text>
+  <text class="v" x="20" y="240" text-anchor="start">4 V</text>
+  <text class="n" x="20" y="259" text-anchor="start">lithium-ion battery</text>
+</g>
+<g id="R2"><title>R2</title>
+  <g transform="translate(330 225)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="350" y="221" text-anchor="start">R2</text>
+  <text class="v" x="350" y="240" text-anchor="start">10 kΩ</text>
+</g>
+<circle class="dot" cx="330" cy="180" r="3.6"/>
+<text class="net" x="85" y="171" text-anchor="middle">BAT</text>
+<text class="net" x="280" y="171" text-anchor="middle">ADC</text>
+<text class="amp" x="200" y="210" text-anchor="middle">0.20 mA</text>
+<text class="amp" x="-18" y="230" text-anchor="end">0.20 mA</text>
+<text class="amp" x="312" y="230" text-anchor="end">0.20 mA</text>
+<text class="amp" x="85" y="195" text-anchor="middle">4.00 V</text>
+<text class="amp" x="280" y="195" text-anchor="middle">2.00 V</text>
+<text class="state" x="530" y="171" text-anchor="start">2482</text>
+</g>
+<g transform="translate(0 224)">
+<path class="grid" d="M54.0 22V184"/><text class="tick" x="54" y="200" text-anchor="middle">9 kΩ</text><path class="grid" d="M711.0 22V184"/><text class="tick" x="723" y="200" text-anchor="end">11 kΩ</text><text class="lane t" x="382.5" y="220" text-anchor="middle">R1</text><text class="lane t" x="54" y="18">ADC to GND, voltage</text><path class="grid" d="M54 176H711"/><text class="tick" x="48" y="180" text-anchor="end">0 V</text><path class="grid" d="M54 36H711"/><text class="tick" x="48" y="40" text-anchor="end">3.3 V</text><path class="trace" d="M54 86.69L62.21 86.79L70.42 86.90L78.64 87.00L86.85 87.11L95.06 87.22L103.28 87.32L111.49 87.43L119.70 87.54L127.91 87.64L136.13 87.75L144.34 87.85L152.55 87.96L160.76 88.07L168.98 88.17L177.19 88.28L185.40 88.39L193.61 88.49L201.82 88.60L210.04 88.70L218.25 88.81L226.46 88.92L234.67 89.02L242.89 89.13L251.10 89.24L259.31 89.34L267.52 89.45L275.74 89.56L283.95 89.66L292.16 89.77L300.38 89.87L308.59 89.98L316.80 90.09L325.01 90.19L333.23 90.30L341.44 90.41L349.65 90.51L357.86 90.62L366.08 90.73L374.29 90.83L382.50 90.94L390.71 91.04L398.93 91.15L407.14 91.26L415.35 91.36L423.56 91.47L431.77 91.58L439.99 91.68L448.20 91.79L456.41 91.90L464.62 92.00L472.84 92.11L481.05 92.22L489.26 92.32L497.48 92.43L505.69 92.53L513.90 92.64L522.11 92.75L530.33 92.85L538.54 92.96L546.75 93.07L554.96 93.17L563.17 93.28L571.39 93.39L579.60 93.49L587.81 93.60L596.02 93.70L604.24 93.81L612.45 93.92L620.66 94.02L628.88 94.13L637.09 94.24L645.30 94.34L653.51 94.45L661.72 94.55L669.94 94.66L678.15 94.77L686.36 94.87L694.58 94.98L702.79 95.09L711 95.19"/><path class="now" d="M398.95 22V184"/><circle class="nowdot" cx="398.95" cy="91.15155799979486" r="4.5"/><text class="amp said" x="407.95" y="111.15155799979486" text-anchor="start">2.00 V</text>
+</g>
+<text class="n" x="24" y="476">Assumed: inputs draw no current; MCU.ADC 12 bit: 0–3.3 V → 0–4095.</text>
+</svg>

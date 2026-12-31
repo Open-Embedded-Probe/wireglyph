@@ -56,6 +56,7 @@ export const TAGS: Record<string, Words & { of?: string }> = {
   meter: { ja: "測る道具", en: "Instruments" },
   match: { ja: "インピーダンス", en: "Impedance" },
   rule: { ja: "回路の決まり", en: "Rules of circuits" },
+  choose: { ja: "部品の選び方", en: "Choosing parts" },
   response: { ja: "周波数の図", en: "Graph over frequency" },
   xy: { ja: "X-Y の図", en: "X-Y graph" },
 };
@@ -87,6 +88,9 @@ resistors 1 rule
 batteries 1 rule battery
 diode-one-way 1
 diodes 1
+resistor-power 2 choose guard
+resistor-array 2 choose
+divider-tolerance 2 choose adc
 digital-switch 2
 transistor-switch 2
 digital-inside 2
@@ -108,6 +112,7 @@ mux 2 adc pins
 pot-range 2 adc
 key-matrix 2 pins
 reed 2 battery time
+hall-switch 2 sensor time
 strap-pin 3 pins
 toggle 3 memory time
 debounce-latch 3 gate memory
@@ -118,6 +123,7 @@ shift-in 3 pins spi
 joystick 3 i2c adc
 touch 3 sensor time
 rc-timing 3 time sensor
+touch-panel 4 adc pins
 key-decoder 4 pins gate
 key-expander 4 pins i2c` },
   { id: "fault", title: { ja: "動かない時の調べ方と、測る道具", en: "Finding faults, and what you measure with" }, examples: `
@@ -158,6 +164,7 @@ pir 2 sensor
 line-sensor 2 adc sensor
 photodiode-one 2 adc
 distance 2 sensor time
+fsr 2 sensor adc
 sensor-pins 2 sensor i2c
 temperature-i2c 3 i2c sensor
 led-light 3 sensor time
@@ -238,6 +245,7 @@ amp-sum 3 amplify
 amp-difference 3 amplify
 offset 3 amplify
 slew 3
+op-limit 3 current
 integrator 3
 differentiator 3
 peak-hold 3 memory
@@ -256,6 +264,7 @@ rectifier-full 4
 pi-control 4
 adc-slope 4 adc time
 op-amp-model 5 amplify inside
+phase-margin 5 noise
 adc-sigma 5 adc inside` },
   { id: "transistor", title: { ja: "トランジスターと MOSFET の基本", en: "Basics of transistors and MOSFETs" }, examples: `
 curve-tracer 2
@@ -360,8 +369,10 @@ motor-brake 2 motor
 servo 2 pwm motor
 select 2 motor
 jfet-constant 2 current
+dynamo 2 motor supply
 current-sense 2 current adc
 current-hall 2 current sensor
+peltier 3 current
 high-side-array 3
 relay-fast 3 guard
 relay-hold 3 memory
@@ -443,8 +454,9 @@ source-ohms 2 supply match
 bypass 3 supply noise
 bead 3 supply filter noise
 ldo-enable 3 supply battery
+power-sequence 3 supply time
 supply-transistor 3 supply
-heat 3 supply guard
+heat 3 supply guard choose
 rectifier 3 supply ac
 rectifier-bridge 3 supply ac
 rectifier-center 3 supply ac
@@ -461,7 +473,8 @@ digital-high 3 supply
 high-side 3 supply
 sd-insert 3 supply
 bypass-distance 4 supply noise
-bypass-bulk 4 supply noise
+bypass-bulk 4 supply noise choose
+cap-shrink 4 supply noise choose
 multiplier 4 supply ac
 buck 4 supply pwm
 boost 4 supply pwm
@@ -470,10 +483,12 @@ inrush 4 supply guard
 soft-latch 4 supply battery
 supply-impedance 4 supply match
 wireless-power 4 supply apart
+led-buck 4 supply led current
 sepic 5 supply pwm battery
 buck-ic 5 supply
 boost-ic 5 supply
 flyback 5 supply pwm
+pfc 5 supply ac pwm
 joule-thief 5 supply battery oscillate` },
   { id: "guard", title: { ja: "USB と電源を守る", en: "USB, and guarding a supply" }, examples: `
 usb-c 2 usb
@@ -489,6 +504,7 @@ usb-choke 3 usb filter noise
 usb-switch 3 usb pins
 li-ion 3 battery supply
 li-ion-leds 3 battery supply
+balance 3 battery guard
 reverse 3 guard supply
 ideal-inside 3 guard supply inside
 ideal-enable 3 guard supply

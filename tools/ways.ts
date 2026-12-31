@@ -37,7 +37,8 @@ led-share | 抵抗を 1 つで済ませた並列。流れやすい LED に電流
 led | 抵抗の値で決める。変えるには部品を替える | By a resistor. To change it, change the part
 led-pwm | 速く点滅させる。プログラムで変えられ、色も変わらない | By switching it fast. A program can change it, and the colour stays the same
 jfet-constant | 部品 1 つで電流を一定にする。電流は細かく選べない | A constant current from a single part, but there is little choice of how much
-led-constant | 電流を一定にする。電源や順電圧が変わっても、明るさが変わらない | By a constant current. It stays the same whatever the supply and the LED do`),
+led-constant | 電流を一定にする。電源や順電圧が変わっても、明るさが変わらない | By a constant current. It stays the same whatever the supply and the LED do
+led-buck | 入り切りとコイルで一定にする。数百 mA を流しても、熱が少ない | Kept constant by a coil that is switched on and off. Little heat even with some hundred mA`),
     way("led-lots", "少ない端子で、たくさんの LED を光らせる", "Many LEDs on few pins", `
 led-matrix | 縦横に並べて順に光らせる。部品は少ないが、休まず切り替え続ける | Rows and columns lit in turn. Few parts, but the program can never stop
 led-charlie | 端子の数がいちばん少ない。配線と順番がややこしい | The fewest pins of all. The wiring and the order are tricky
@@ -157,10 +158,15 @@ led-light | 光らせる LED をそのまま使う。大まかな明るさだけ
 light-sensor | ルクスの数で届く | It arrives as a number of lux`),
     way("near", "人や物が近いことを知る", "Noticing someone or something near", `
 reed | 磁石が近いことだけ。待っている間の電流がごくわずか。ドアや窓に | Only that a magnet is near, with next to no current while waiting. For doors and windows
+hall-switch | 磁石が近いことを、動く接点なしで。速く回る物を数えられる | That a magnet is near, with no contact that moves. It can count things that turn fast
 line-sensor | 数 mm 先の、白と黒の違いや、物があるかどうか | White or black, or whether anything is there, a few mm away
 pir | 人が動いたことだけ。数 m 先まで。じっとしていると分からない | Only that someone moves, some metres away. Not someone who keeps still
 distance | 距離が数で分かる。人でも物でもよい | The distance as a number, to a person or a thing
 touch | 触れた時か、すぐ近くまで来た時だけ。部品は抵抗 1 つ | Only a touch, or a finger very close. One resistor is all it takes`),
+    way("pressed", "触れた、押したことを知る", "Noticing a touch or a press", `
+fsr | どのくらいの力で押したか。大まかに | About how hard it is pressed
+touch | 触れたかどうかだけ。部品は抵抗 1 つ | Only whether it is touched. One resistor is all it takes
+touch-panel | どこを押したか。線は 4 本 | Where it is pressed, over four wires`),
     way("measure-current", "電流を測る", "Measuring a current", `
 current-sense | GND の側に小さな抵抗。簡単だが、GND が少し浮く | A small resistor on the side of GND. Easy, but it lifts GND a little
 current-hall | 磁気で測る。つながずに済み、大きな電流に向く | By its magnetism, with nothing joined, for large currents
@@ -265,7 +271,8 @@ doubler | 約 2 倍の電圧を取り出す | About twice the voltage
 rectifier-precise | 信号用。小さな電圧もそのまま整流する | For signals: even a small voltage comes through as it is
 rectifier-full | 信号用の全波。絶対値になる | For signals, both halves: the absolute value
 dropper | トランスなしで、数 mA だけ。コンセントと切り離されない | A few mA without a transformer, and not kept apart from the mains
-adapter-in | トランスの前に整流する。今の充電器の形 | Rectifies before the transformer, as chargers do now`),
+adapter-in | トランスの前に整流する。今の充電器の形 | Rectifies before the transformer, as chargers do now
+pfc | 波の低い所からも電流をとる。大きな電源に | It draws current from the low parts of the wave as well, for larger supplies`),
     way("choose-supply", "2 つの電源を切り替える", "Changing between two supplies", `
 power-or | ダイオード 2 つ。簡単だが、電圧を失う | Two diodes. Simple, but they lose voltage
 power-or-mos | 電池の側を MOSFET に。電池の電圧を失わない | A MOSFET for the battery, which loses next to nothing`),
@@ -283,6 +290,10 @@ crowbar | 電圧が高すぎる時に、わざとショートさせてヒュー�
 current-limit | 流れすぎを一定の電流で抑える | Holds the current at a limit
 inrush | つないだ瞬間の大きな電流を抑える | Against the rush at the moment of plugging in
 foldback | 抑えた後、さらに電流を絞る | Holds it and then lowers it further`),
+    way("harvest", "コンセントと電池のほかから、電気を得る", "Electricity from neither mains nor batteries", `
+dynamo | 手や風でモーターを回す。回している間だけ | A motor turned by hand or by wind, and only while it turns
+solar | 光から。つなぐ相手で、取り出せる電力が変わる | From light. How much it gives depends on what is connected
+wireless-power | 離れたコイルから。線がいらない | From a coil a little way off, with no wires`),
     way("resting", "休んでいる間の電流を減らす", "Taking less while resting", `
 power-switch | 使う時だけ、センサーの電源を入れる | Switch the sensor on only when needed
 sleep-regulator | 自分が使う電流の少ないレギュレーターを選ぶ | Choose a regulator that takes little itself
@@ -302,9 +313,11 @@ amp-sum | いくつもの信号を足す | Adds several signals
 amp-difference | 2 つの差を取る | Takes the difference of two
 amp-instrument | 差を取り、しかも入力が電流を取らない | Takes the difference without taking any current`),
     way("op-limits", "オペアンプが追いつかない時", "When an op-amp cannot keep up", `
+op-limit | 頭が平らになる。流せる電流の限り | The top is cut flat: how much current it can give
 slew | 大きな波が三角になる。出力が変わる速さの限り | A large wave turns into a triangle: how fast the output can change
 cap-load | 出力の先の容量で揺れる。抵抗を 1 本はさむ | It rings with a capacitance at its output. One resistor in between
-op-amp-model | 速い信号ほど、倍率が落ちる。中身から考える | The faster the signal, the less it gains. Worked out from the inside`),
+op-amp-model | 速い信号ほど、倍率が落ちる。中身から考える | The faster the signal, the less it gains. Worked out from the inside
+phase-margin | 揺れるかどうかを、つなぐ前に計算で見分ける | Working out beforehand whether it will ring`),
     way("one-transistor", "トランジスター 1 つで増幅する", "Amplifying with one transistor", `
 emitter-follower | コレクター接地。電圧はそのまま、電流を増やす | Common collector: the same voltage with more current
 jfet-amplify | JFET のソースフォロワー。とても弱い信号を受ける | A source follower with a JFET, for very weak sources

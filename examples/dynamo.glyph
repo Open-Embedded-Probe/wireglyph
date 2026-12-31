@@ -1,0 +1,70 @@
+title モーターを手で回して、発電する
+V1   M   GND 2V ±2V 0.5Hz -90deg "回して生まれる電圧"
+R1   M   A   5  "巻線"
+frame "手で回すモーター" V1 R1
+D1   A   OUT schottky
+C1   OUT GND 10m polar
+R2   OUT L   100
+LED1 L   GND 2V 20mA max 30mA
+
+@drive
+  time 5
+
+@show
+  slider C1 1m..100m
+  slider R2 47..1k
+  wave M OUT together
+  wave R1 LED1
+  zoom 0..1.2 "回し始め" "M が OUT より高くなってから、R1 に電流が流れます。C1 が充電され、LED1 が光り始めます。"
+  zoom 1.2..2.6 "手を止めた時" "M が下がっても、OUT はゆっくりとしか下がりません。C1 が LED1 を光らせ続けています。"
+  at 0.9
+  note "DC モーターは、軸を手で回すと発電機になります。中では、磁石のそばでコイルが動き、回す速さに比例した電圧が生まれます。"
+  note "図では、手で速く回したり、ゆるめたりするのを、2 秒ごとに上下する電圧 V1 で表しています。電気は D1 を通って C1 にたまり、LED1 を光らせます。"
+  note "モーターが電圧を作ることは、止める時にも使えます。「[モーターを、早く止める](motor-brake.html)」にあります。"
+
+@learn
+  need voltage current ohm motor diode charge led
+  need "回す速さと電圧" "モーターが作る電圧は、回る速さに比例します。3 V をかけると 1 分に 6000 回転するモーターなら、手で 6000 回転させた時に、およそ 3 V が出ます。手で回すだけでは遅いので、歯車で速めます。"
+  why "なぜ、D1 が要るのか" "D1 がないと、手をゆるめた時に、C1 にたまった電気がモーターへ戻るからです。モーターが勝手に回り、電気はすぐになくなります。D1 は、たまる向きにだけ通します。"
+  why "なぜ、LED をつなぐと重くなるのか" "電気を取り出すと、モーターの中の電流が、回すのを妨げる向きの力を生むからです。電気になった分は、手が余計に働いています。何もつながなければ、軽く回ります。"
+  care "回しすぎると、電圧が上がる" "負荷が軽い時に速く回すと、定格の 2 倍以上の電圧が出ることもあります。MCU につなぐ時は、レギュレーターと、電圧を抑える部品を必ず入れます。"
+  care "逆に回すと、逆の電圧が出る" "ここでは D1 が止めるので、LED も C1 も壊れません。どちらに回しても使いたいなら、ダイオード 4 本で向きをそろえます。"
+  care "向くモーターと向かないモーターがある" "磁石の入った DC モーターなら発電できます。サーボや、回路の入ったファンは、回しても電気が出ません。ブラシレスモーターからは、3 本の線に交流が出ます。"
+  step 0.3 "回し始めです。M が {V(M)} になり、{I(R1)} が D1 を通って C1 へ流れ始めました。OUT はまだ {V(OUT)} なので、LED1 は光りません。"
+  step 0.9 "M は {V(M)} です。{I(R1)} が D1 を通って C1 へ流れ、OUT は {V(OUT)} になりました。LED1 には {I(LED1)} 流れています。"
+  step 1.5 "手をゆるめたので、M は {V(M)} まで下がりました。D1 が逆流を止め、LED1 は C1 の電気で光っています。流れているのは {I(LED1)} です。"
+  step 2 "モーターは止まりました。OUT はまだ {V(OUT)} あります。LED1 は暗くなっていきます。"
+  step 3.1 "もう一度回しました。C1 に残りがあるので、初めより早く明るくなります。"
+  calc Q = C1 * 3.5V C "C1 を 3.5 V まで充電するのに要る電気の量です。"
+  calc Q / 15mA s "LED に 15 mA ずつ流すと、このくらいの時間でなくなる勘定です。実際は、電圧が下がるにつれて電流も減るので、もう少し長く光ります。"
+  calc 3.5V * 15mA W "LED と R2 が使う電力です。手で軽く回せる大きさです。"
+  calc 4V / R1 A "OUT を GND に短絡して、いちばん速く回した時の電流です。この時、軸は最も重くなります。"
+
+@style
+  lang ja
+
+@text en
+  title Turning a motor by hand to make electricity
+  V1 "voltage made by turning"
+  R1 "winding"
+  frame "motor turned by hand"
+  zoom "begin to turn" "Current flows in R1 only once M is over OUT. It charges C1, and LED1 begins to light up."
+  zoom "the hand stops" "M goes down, but OUT only does so slowly. C1 keeps LED1 lit."
+  note "A DC motor is a generator when its shaft is turned by hand. Coils move past magnets in it, and that makes a voltage in proportion to the speed."
+  note "Turning faster and slower by hand is drawn as V1, a voltage that goes up and down every 2 s. Through D1 the charge gathers in C1, and lights LED1."
+  note "That a motor makes a voltage also helps to stop it: see “[Stopping a motor quickly](motor-brake.html)”."
+  need "Speed and voltage" "The voltage a motor makes is in proportion to its speed. One that does 6000 turns a minute on 3 V gives about 3 V when it is turned that fast. A hand is too slow for that, so gears help."
+  why "Why D1 is needed" "Without it the charge in C1 would go back into the motor when the hand slows down. The motor would run by itself and soon use it up. D1 only lets it in."
+  why "Why it gets harder to turn with the LED" "The current drawn flows in the motor too, and makes a force against the turning. What becomes electricity is extra work for the hand. With nothing connected it turns easily."
+  care "Turned fast, it gives too much" "With little load it can come to more than twice its rated voltage. Never join it to an MCU without a regulator and a part that limits the voltage."
+  care "The other way round, the voltage is reversed" "Here D1 blocks it, so nothing comes to harm. To use both directions, four diodes make them the same."
+  care "Not every motor does it" "A DC motor with magnets does. A servo or a fan with a circuit in it gives nothing. A brushless motor gives AC on its three wires."
+  step "The hand begins. M is up to {V(M)}, and {I(R1)} go through D1 into C1. OUT only has {V(OUT)} yet, so LED1 stays dark."
+  step "M is at {V(M)}. {I(R1)} go through D1 to C1, and OUT is at {V(OUT)}. LED1 has {I(LED1)}."
+  step "The hand slowed down, and M is down to {V(M)}. D1 lets nothing back, and LED1 is lit from C1, with {I(LED1)}."
+  step "The motor stands still. OUT still has {V(OUT)}, and LED1 gets darker and darker."
+  step "Turned once more. There is something left in C1, so it gets bright sooner than at first."
+  calc "The charge it takes to bring C1 to 3.5 V."
+  calc "At 15 mA for the LED it would be used up after this time. In fact the current goes down with the voltage, so it lasts somewhat longer."
+  calc "The power the LED and R2 take. A hand gives that with ease."
+  calc "The current with OUT shorted to GND, turned the fastest. The shaft is hardest to turn then."

@@ -1,0 +1,58 @@
+title 抵抗の熱と定格：どの大きさの抵抗なら足りるか
+V1  A GND 5V
+frame "リード線つき、1/4 W" R1
+R1  A GND 330 max 0.25W
+frame "1608 のチップ、1/10 W" R2
+R2  A GND 330 max 0.1W
+
+@show
+  slider R1 R2 47..1k
+  slider V1 0V..12V
+  wave R1
+  note "抵抗に電流を流すと、熱が出ます。どれだけの熱に耐えられるかが、抵抗の定格電力です。同じ 330 Ω でも、大きさで定格が違います。"
+  note "左は、足が 2 本ついた、よくある 1/4 W の抵抗です。右は、長さ 1.6 mm の小さなチップ抵抗で、1/10 W です。同じ電圧をかけて、同じ熱を出させています。"
+  note "つまみで抵抗を小さくすると、電流が増え、熱も増えます。定格を超えた方に、赤い警告が出ます。"
+
+@learn
+  need voltage current ohm power max-rating derating
+  why "なぜ、定格の半分までで使うのか" "定格いっぱいでは、抵抗そのものが 100 ℃ を大きく超えることがあり、まわりの部品や基板も熱くなるからです。熱くなるほど値がずれ、寿命も縮みます。半分にすれば、まわりより熱くなる分も、ほぼ半分になります。電源や抵抗のばらつきで熱が増えても、まだ余裕があります。"
+  why "なぜ、小さい抵抗ほど定格が小さいのか" "熱を逃がす面が小さいからです。同じ熱を出しても、小さい方が熱くなります。目安は、1005 が 1/16 W、1608 が 1/10 W、2012 が 1/8 W、3216 が 1/4 W です。ただし、同じ 1608 でも 0.33 W まで使える品もあります。最後は、買う品のデータシートで見ます。"
+  care "赤い警告が出たら" "警告に書いてある抵抗の熱が、定格を超えています。直し方は 3 つです。抵抗の値を大きくして電流を減らす、定格の大きい抵抗に替える、同じ値の抵抗を 2 本に分けて熱を分け合う、のどれかです。"
+  care "大きさの呼び方が、2 通りある" "1608 は、1.6 mm × 0.8 mm という意味です。同じ物を、インチの読みで 0603 とも呼びます。困ったことに、mm の読みの 0603（0.6 mm × 0.3 mm）という、ずっと小さい物もあります。注文する時は、寸法を mm で確かめます。"
+  care "熱い場所では、定格が下がる" "多くの抵抗の定格は、まわりが 70 ℃ までの値です。それより熱い場所では使える電力が減り、155 ℃ で 0 になる品がよくあります。閉じた箱の中や、レギュレーターの隣に置く時は、気を付けます。"
+  step "どちらにも 5 V がかかり、{I(R1)} が流れています。熱は {P(R1)} です。R1 には定格の 3 分の 1 ほどで、余裕があります。R2 には 4 分の 3 で、壊れはしませんが、余裕が足りません。"
+  step R1=220 R2=220 "220 Ω にすると、熱は {P(R1)} です。R1 はまだ半分以下です。R2 は 100 mW を超えたので、赤い警告が出ました。電流も電圧も同じなのに、大きさの違いだけで結果が分かれます。"
+  step R1=100 R2=100 "100 Ω では {P(R1)} です。R1 も、ちょうど定格いっぱいです。警告は出なくても、触ればやけどをするほど熱くなります。"
+  step R1=47 R2=47 "47 Ω では {P(R1)} です。どちらも定格を大きく超えています。実物では、焦げたり、値が変わったり、切れたりします。"
+  step R1=330 R2=330 V1=10V "抵抗は 330 Ω のまま、電圧を 2 倍の 10 V にしました。熱は {P(R1)} で、4 倍です。電圧が 2 倍になると電流も 2 倍になり、その 2 つを掛けるからです。"
+  calc V1 / R1 A "流れる電流です。"
+  calc V1^2 / R1 W "1 本の抵抗が出す熱です。電圧 × 電流と同じです。"
+  calc V1^2 / (0.25W / 2) Ω "1/4 W の抵抗を、半分までで使う時の、いちばん小さい値です。5 V なら、これより大きければ安心です。"
+  calc V1^2 / (0.1W / 2) Ω "1608 のチップを、半分までで使う時の値です。"
+  calc 0.1W * (155 - 100) / (155 - 70) W "まわりが 100 ℃ の時に、1/10 W のチップで使える電力です。70 ℃ から 155 ℃ まで、まっすぐ減るとして計算しました。"
+
+@style
+  lang ja
+
+@text en
+  title The heat of a resistor and its rating: how large it has to be
+  frame "with leads, 1/4 W"
+  frame "a 1608 chip, 1/10 W"
+  note "A current through a resistor makes heat. How much of it the resistor can take is its power rating. Two resistors of 330 Ω can differ in that, by their size."
+  note "On the left is a common 1/4 W resistor with two leads. On the right is a small chip resistor, 1.6 mm long, for 1/10 W. Both get the same voltage and make the same heat."
+  note "Make the resistance smaller with the slider: there is more current, and more heat. The one that is over its rating gets a red warning."
+  why "Why only half of the rating is used" "At its full rating a resistor may be far hotter than 100 °C, and it warms the board and the parts around it. The hotter it is, the more its value shifts and the shorter it lives. At half the rating it is only about half as much warmer than the air. There is also room left if the supply or the resistor is a little off."
+  why "Why a smaller one is rated for less" "It has less surface to give off heat. With the same heat the smaller one gets hotter. As a guide, 1005 takes 1/16 W, 1608 takes 1/10 W, 2012 takes 1/8 W and 3216 takes 1/4 W. But there are also 1608 ones for 0.33 W. In the end, look into the datasheet of the one you buy."
+  care "When a red warning comes up" "The heat of the resistor it names is over its rating. There are three ways out: a larger resistance, so that there is less current; a resistor with a higher rating; or two of the same value that share the heat."
+  care "The sizes have two sets of names" "1608 means 1.6 mm × 0.8 mm. The same part is called 0603 when read in inches. To make things worse, there is also a 0603 in millimetres, 0.6 mm × 0.3 mm, which is far smaller. Check the size in millimetres when you order."
+  care "In a hot place the rating is lower" "Most resistors are rated for air of up to 70 °C. Above that they take less, and many take nothing at all at 155 °C. Mind this in a closed box or next to a regulator."
+  step "Both have 5 V across them and {I(R1)} through them. Each makes {P(R1)} of heat. For R1 that is about a third of its rating, with room to spare. For R2 it is three quarters: it will not break, but there is too little room."
+  step "With 220 Ω the heat is {P(R1)}. R1 is still under half. R2 is over 100 mW and has got a red warning. Voltage and current are the same for both; only the size makes the difference."
+  step "With 100 Ω it is {P(R1)}. Now R1 is right at its rating too. There is no warning, but it is hot enough to burn your finger."
+  step "With 47 Ω it is {P(R1)}. Both are far over their ratings. Real ones would char, change their value, or go open."
+  step "The resistors are 330 Ω again, but the voltage is twice as high, 10 V. The heat is {P(R1)}, four times as much. Twice the voltage gives twice the current, and the two are multiplied."
+  calc "The current."
+  calc "The heat in one resistor. It is the same as voltage × current."
+  calc "The smallest value for a 1/4 W resistor kept to half its rating. At 5 V anything above this is fine."
+  calc "The same for a 1608 chip."
+  calc "What a 1/10 W chip can take in air of 100 °C, if its rating goes down evenly from 70 °C to 155 °C."

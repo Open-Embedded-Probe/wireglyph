@@ -44,7 +44,7 @@ pin U1.O2   D1   open-drain
 
 @learn
   need led ohm output-pin open-drain multiplex interrupt
-  why "なぜ抵抗をセグメントごとに入れるのか" "桁の側の 1 本で済ませると、光るセグメントの数で明るさが変わり、「1」は明るく「8」は暗くなります。電流の分かれ方もそろわず、熱も 1 本に集まります。"
+  why "なぜ抵抗をセグメントごとに入れるのか" "桁の側の 1 本で済ませると、光るセグメントの数で明るさが変わり、「1」は明るく「8」は暗くなります。電流の分かれ方もそろわず、熱も 1 本に集まります。8 本を 1 つにまとめた部品もあります（「[集合抵抗で、LED 4 つの抵抗を 1 つの部品にまとめる](resistor-array.html)」）。"
   care "1 桁が光るのは、時間の一部だけ" "2 桁なら半分、8 桁なら 8 分の 1 の時間しか光りません。その分だけ暗くなるので、桁が多い時は 1 回の電流を増やします。ただし、プログラムが止まると 1 つの桁に流れ続けるので、止まっても LED の定格を超えない値にします。"
   care "足の並びは、データシートで確かめる" "2 桁や 4 桁の品は、足が A、B、C の順に並んでいません。資料がない時は、テスターのダイオードの測定で 1 本ずつ光らせ、どの足がどのセグメントと桁かを表にしてからつなぎます。"
   step 2m "0 桁目の番です。PB と PC、それに PD0 が High です。PD0 を受けた U1 は、O1 で D0 を GND へ引き、{V(D0)} にします。電流は PB から R2、LED2 を通って D0 へ、PC から R3、LED3 を通って D0 へ流れ、「1」が光ります。"
@@ -77,7 +77,7 @@ pin U1.O2   D1   open-drain
   note "Between two digits both are turned off, then the segments change, then the next digit is turned on. Here that takes 0.2 ms. Without it, the digit before shows faintly in the next one."
   note "The MCU has to go on switching without a rest, usually from the interrupt of a timer. Where that is too much, a MAX7219 or an HT16K33 does it."
   note "This is for common-cathode displays, in which the LEDs of a digit are joined on the side of GND. With a common anode they are joined on the side of the supply: a transistor joins the digit to the supply, and a segment lights on a Low. The two look alike, so check the type before you buy."
-  why "Why each segment has a resistor" "With a single one on the side of the digit, the brightness would go by how many segments are lit: a 1 bright and an 8 dim. The current would not be shared evenly either, and all the heat would be in one resistor."
+  why "Why each segment has a resistor" "With a single one on the side of the digit, the brightness would go by how many segments are lit: a 1 bright and an 8 dim. The current would not be shared evenly either, and all the heat would be in one resistor. There are parts with all eight in one (“[A resistor array: the resistors of four LEDs in one part](resistor-array.html)”)."
   care "Each digit is lit only part of the time" "With two digits it is half of it, with eight an eighth, and they look dimmer by as much. With many digits, use a larger current for each turn. But if the program hangs, one digit has it all the time, so stay within the rating of the LED even then."
   care "Look up which pin is which" "On parts with two or four digits the pins do not run A, B, C. Without a data sheet, light them one at a time with the diode range of a meter and write down which pin belongs to which segment and digit before you wire it."
   step "It is the turn of digit 0. PB, PC and PD0 are High. Told by PD0, U1 pulls D0 to GND with O1, to {V(D0)}. A current flows from PB through R2 and LED2 to D0, another from PC through R3 and LED3 to D0, and a 1 is lit."

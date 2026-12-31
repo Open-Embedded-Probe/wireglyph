@@ -145,6 +145,7 @@
   "stairs": "la sortie de {0} a {1} et change dès que les nombres des deux côtés sont arrivés ; en réalité un filtre lisse les marches, qui sortent un peu plus tard",
   "filament": "{0} a à froid environ 1/{1} de sa résistance et met environ {2} sous sa tension à briller pleinement",
   "slew": "la sortie de {0} varie d’au plus {1}",
+  "short": "la sortie de {0} donne ou absorbe au plus {1}",
   "eye": "{0} met OUT à Low une fois que {1} a clignoté {3} fois à {2} (±10 %), et le relâche avec le même retard après le dernier éclat. {4} à l’intérieur le maintiennent alors à High. La distance, la direction et les autres lumières ne sont pas prises en compte : la lumière de {1} arrive toujours",
   "sonar": "{0} attend que TRIG soit resté à High au moins 10 µs. {1} après son retour à Low, ECHO passe à High pendant {2} par cm : le temps que met le son pour aller et revenir. Il fonctionne de {3} à {4} cm ; le son qui ne revient pas et les erreurs ne sont pas pris en compte",
   "leans": "{0} est supposé au repos et incliné : X est le sinus de la pesanteur, Z le cosinus, et Y vaut 0. Il donne 0 tant que {1} et une mesure de plus ne se sont pas écoulés depuis le début. Mouvement, bruit, erreurs, tapes, mémoire de mesures et broches INT sont laissés de côté",

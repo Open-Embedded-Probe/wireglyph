@@ -145,6 +145,7 @@
   "stairs": "der Ausgang von {0} hat {1} und ändert sich, sobald die Zahlen für beide Seiten da sind; bei einem echten glättet ein Filter die Stufen, und sie kommen etwas später heraus",
   "filament": "{0} hat kalt etwa 1/{1} seines Widerstands und braucht bei seiner Spannung etwa {2}, bis sie voll leuchtet",
   "slew": "der Ausgang von {0} ändert sich um höchstens {1}",
+  "short": "der Ausgang von {0} liefert oder nimmt höchstens {1}",
   "eye": "{0} zieht OUT auf Low, sobald {1} {3}-mal mit {2} (±10 %) geblinkt hat, und lässt nach dem letzten Blinken ebenso lange später los. Dann halten es interne {4} auf High. Abstand, Richtung und anderes Licht bleiben unberücksichtigt: das Licht von {1} kommt immer an",
   "sonar": "{0} wartet, bis TRIG mindestens 10 µs High war. {1}, nachdem es wieder Low ist, geht ECHO auf High, für {2} je cm: so lange braucht der Schall hin und zurück. Er arbeitet von {3} bis {4} cm; Schall, der nicht zurückkommt, und Fehler bleiben unberücksichtigt",
   "leans": "{0} gilt als ruhend und geneigt: X ist der Sinus der Erdanziehung, Z der Kosinus, Y ist 0. Bis {1} und eine weitere Messung seit dem Start vergangen sind, liefert er 0. Bewegung, Rauschen, Fehler, Antippen, der Speicher für viele Messwerte und die INT-Pins sind nicht berücksichtigt",

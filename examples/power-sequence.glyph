@@ -1,0 +1,75 @@
+title 電源を、決めた順番で入れる
+V1    IN  GND 5V 0.5 "USB など"
+SW1   IN  VIN
+C1    VIN GND 10u
+R2    VIN GND 10k
+R1    V33 EN  10k
+C2    EN  GND 1u
+C3    V33 GND 1u
+C4    V18 GND 1u
+LOAD1 V33 GND 50mA 3.3V
+LOAD2 V18 GND 50mA 1.8V
+part U1 RT9080-33GJ5
+part U2 RT9080-18GJ5
+pin U1.VIN  VIN power
+pin U1.EN   VIN input
+pin U1.VOUT V33 output
+pin U2.VIN  VIN power
+pin U2.EN   EN  input
+pin U2.VOUT V18 output
+
+@drive
+  time 30m
+  SW1 on 2m..30m
+
+@show
+  slider R1 1k..22k
+  slider C2 100n..1u
+  wave VIN V33 EN V18
+  zoom 1m..10m "順に入る所" "VIN と V33 はすぐに上がり、EN は坂を描いて上がります。EN が境目を超えた時に、V18 が入ります。"
+  at 4m
+  note "1 つの IC が、2 つの電圧を使うことがあります。入れる順番が決まっているものでは、違う順で入れると動かなかったり、壊れたりします。ここでは 3.3 V の後に 1.8 V を入れます。"
+  note "U1 と U2 は、EN が High の間だけ電圧を出すレギュレーターです。U2 の EN を、U1 の出力 V33 から、R1 と C2 を通してつなぎます。EN はゆっくり上がるので、V18 は後から入ります。"
+  note "R1 か C2 を小さくすると、間が短くなります。EN を MCU で動かす例は「[使わない時はレギュレーターごと切る](ldo-enable.html)」にあります。"
+
+@learn
+  need regulator capacitor rc-time high-low inrush
+  need "EN（イネーブル）" "働かせるかどうかを決める端子です。決まった電圧より高いとレギュレーターが働き、低いと出力を止めます。"
+  why "なぜ、順番があるのか" "2 つの電圧の回路が、IC の中でつながっているからです。片方だけに電源が来ると、来ていないほうへ、保護のダイオードなどを通って電流が流れ込みます。大きな電流が止まらなくなること（ラッチアップ）もあります。"
+  why "なぜ、R1 を VIN でなく V33 につなぐのか" "V33 が出たことを確かめてから、次へ進むためです。VIN につなぐと、U1 が壊れて V33 が出ない時にも、V18 だけが入ってしまいます。"
+  care "切る時の順番も確かめる" "この回路は、切る時の順番までは決めません。多くの IC では、入れた時と逆の順で切ります。気になる時は、順番を決める専用の IC を使います。"
+  care "C2 の電気が残っていると、順番が崩れる" "切ってすぐに入れ直すと、EN がまだ高いままで、V18 が早く入ります。R1 と並べてダイオードを付け、V33 が下がった時に C2 を早く空にする方法があります。"
+  care "切れた後の電気を逃がす" "SW1 を切っても、C1 には電気が残ります。R2 が、それをゆっくり空にします。ないと、次に入れる時の様子が毎回変わります。"
+  care "時間は、あまり正確でない" "EN の境目は、品物と温度で変わります。R1 と C2 の誤差も重なるので、必要な間の 2 倍以上を取っておきます。正確に決めるなら、電圧が出たことを知らせる端子（PG）のある IC を使います。"
+  care "順番の指定は、データシートで見る" "「どちらが先でもよい」「この時間のうちに両方」「必ずこの順」など、IC ごとに違います。Power-up sequence という項目にあります。"
+  step 1m "SW1 は開いています。どの電圧も 0 V です。"
+  step 2.5m "SW1 を閉じました。VIN は {V(VIN)}、V33 は {V(V33)} になりました。EN はまだ {V(EN)} なので、V18 は {V(V18)} です。"
+  step 4m "C2 が R1 を通して充電され、EN は {V(EN)} まで上がりました。U2 が働き始める境目に近づいています。"
+  step 12m "EN は {V(EN)} です。境目を超えたので U2 が働き、V18 は {V(V18)} になりました。"
+  calc TAU = R1 * C2 s "EN が上がる速さの目安です。この時間で、V33 の 63 % まで上がります。"
+  calc 3.3V * (1 - exp(0 - 2ms / TAU)) V "SW1 を入れて 2 ms 後の EN です。R1 か C2 を変えると、この値が変わります。"
+
+@style
+  lang ja
+
+@text en
+  title Turning on supplies in order
+  V1 "USB or the like"
+  zoom "one after the other" "VIN and V33 are up at once, while EN goes up along a slope. V18 comes on as EN passes a limit."
+  note "Some ICs use two voltages. Where their order is laid down, a wrong one may keep the IC from working or even destroy it. Here 1.8 V comes on after 3.3 V."
+  note "U1 and U2 are regulators that only work while EN is High. EN of U2 is joined to V33, the output of U1, through R1 and C2. It goes up slowly, so V18 comes on later."
+  note "With a smaller R1 or C2 there is less time between them. For EN driven by an MCU see “[Turning off a regulator while it is not in use](ldo-enable.html)”."
+  need "EN (enable)" "A pin that says whether to work. Over a certain voltage the regulator works, and under it its output is off."
+  why "Why there is an order" "The circuits for both voltages are joined inside the IC. With only one supply there, current gets into the other one through protection diodes and the like. It can even start a large current that does not stop (latch-up)."
+  why "Why R1 is on V33 and not on VIN" "So that it only goes on once V33 is there. From VIN, V18 would come on alone if U1 is broken and gives no V33."
+  care "Mind the order for turning off, too" "This circuit does not see to that. Many ICs want it the other way round. Where it matters, use an IC made for sequencing."
+  care "Charge left in C2 spoils the order" "Turned on again right away, EN is still high and V18 comes too soon. A diode beside R1 empties C2 as V33 goes down."
+  care "Let the rest of the charge out" "With SW1 open there is still charge in C1. R2 slowly empties it. Without it, each start would be different."
+  care "The time is not exact" "The limit of EN differs between parts and with the temperature, and so do R1 and C2. Plan for twice the time you need, or more. To be exact, use an IC with a pin that says its output is there (PG)."
+  care "Look for the order in the datasheet" "It may not matter, both may have to come within some time, or the order may be strict. See power-up sequence there."
+  step "SW1 is open, and there is no voltage anywhere."
+  step "SW1 is closed. VIN is at {V(VIN)} and V33 at {V(V33)}. EN is still at {V(EN)}, so V18 is at {V(V18)}."
+  step "C2 charges through R1, and EN is up to {V(EN)}. It gets close to where U2 begins to work."
+  step "EN is at {V(EN)}. It has passed the limit, U2 works, and V18 is at {V(V18)}."
+  calc "How fast EN goes up. After this time it is at 63 % of V33."
+  calc "EN 2 ms after SW1 was closed. It changes with R1 and C2."

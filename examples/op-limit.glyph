@@ -1,0 +1,57 @@
+title オペアンプの出力電流には、限りがある
+V1  IN  GND 0V..4V 1kHz triangle
+OP1 OUT IN  OUT 5V short 20mA
+R1  OUT GND 100 "負荷"
+
+@drive
+  time 2m
+
+@show
+  slider R1 47..1k
+  wave IN OUT together
+  wave R1
+  zoom 0.75m..1.75m "1 回分" "IN は 4 V まで上がりますが、OUT は途中で平らになります。その間、R1 の電流も 20 mA で止まっています。"
+  at 1.25m
+  note "ボルテージフォロワーは、入力と同じ電圧を出し、電流を増やす回路です。ただし、いくらでも流せるわけではありません。小さなオペアンプが流せるのは、20 mA ほどまでです。"
+  note "MCP6002 のデータシートでは、出力を短絡した時の電流は 5.5 V の電源で約 23 mA です。1.8 V では約 6 mA しかありません。図では 20 mA としています。"
+  note "R1 のつまみを 200 Ω より大きくすると、OUT は IN と重なります。"
+
+@learn
+  need voltage current ohm opamp feedback
+  need "ボルテージフォロワー" "出力を IN− に戻したオペアンプです。出力が入力と同じ電圧になるまで動きます。「[ボルテージフォロワー](follower.html)」にあります。"
+  why "なぜ、OUT が平らになるのか" "オペアンプは OUT を IN に合わせようとしますが、流せる電流が足りないからです。20 mA が 100 Ω を流れると 2 V で、それより上げるには、もっと多くの電流が要ります。"
+  why "なぜ、限りを設けてあるのか" "出力を間違って GND につないでも、すぐに壊れないようにするためです。電流が増えすぎると、中の回路が出力のトランジスターを絞ります。"
+  care "平らになった波は、元に戻せない" "音ならひずみ、センサーなら間違った値になります。使う電流がデータシートの短絡電流の半分より少なくなるように、負荷を選びます。"
+  care "電流が増えるほど、出せる電圧も下がる" "図では 20 mA まで電源の近くまで出ますが、実物では、数 mA でも電源より 0.1 V から 0.5 V 低くなります。データシートの「出力電圧と出力電流」の図を見ます。"
+  care "足りない時は、トランジスターを足す" "スピーカーやモーターをオペアンプで直接動かすことはできません。帰還の中にトランジスターを入れる「[大きな電流でも信号を崩さない](push-pull-op.html)」の形にします。"
+  step 0.85m "IN は {V(IN)} です。OUT も {V(OUT)} で、R1 に {I(R1)} 流れています。まだ余裕があります。"
+  step 0.98m "IN と OUT は {V(OUT)} まで上がりました。電流は {I(R1)} で、限りの 20 mA に近づいています。"
+  step 1.25m "IN は {V(IN)} まで上がりましたが、OUT は {V(OUT)} のままです。{I(R1)} より多くは流せません。"
+  step 1.25m R1=1k "R1 を 1 kΩ にした場合です。要る電流は {I(R1)} なので、OUT は {V(OUT)} まで IN についていきます。"
+  calc TOP = 20mA * R1 V "この負荷で出せる、いちばん高い電圧です。オームの法則で決まります。"
+  calc 4V / 20mA Ω "4 V まで出したい時に、負荷に要る抵抗です。これより小さいと頭が平らになります。"
+  calc (5V - TOP) * 20mA W "平らになっている間に、オペアンプの中で出る熱です。小さな IC では、長く続けると熱くなります。"
+
+@style
+  lang ja
+
+@text en
+  title The output of an op-amp only gives so much current
+  R1 "load"
+  zoom "once" "IN goes up to 4 V, but OUT turns flat on the way. The current in R1 stays at 20 mA meanwhile."
+  note "A voltage follower gives the same voltage as its input with more current behind it, but not without end. A small op-amp gives some 20 mA."
+  note "The datasheet of the MCP6002 says about 23 mA into a short with 5.5 V, and only some 6 mA with 1.8 V. Here it is taken to be 20 mA."
+  note "Make R1 more than 200 Ω, and OUT is the same as IN."
+  need "Voltage follower" "An op-amp whose output goes back to IN−. It moves until its output is at the voltage of its input. See “[Voltage follower](follower.html)”."
+  why "Why OUT turns flat" "The op-amp tries to bring OUT to IN but has not enough current for it. 20 mA through 100 Ω make 2 V. To go higher it would take more."
+  why "Why there is a limit at all" "So that it does not break at once when its output is shorted to GND by mistake. A circuit inside holds back the transistors of the output when there is too much current."
+  care "A wave cut flat cannot be mended" "Sound is distorted, and a sensor reads wrong. Choose the load such that it takes less than half of the short-circuit current in the datasheet."
+  care "More current, less voltage" "In the picture it gets close to the supply up to 20 mA. A real one stays 0.1 V to 0.5 V below it with only a few mA. See the graph of output voltage against current in its datasheet."
+  care "For more, add transistors" "An op-amp cannot drive a speaker or a motor by itself. Put transistors inside the feedback, as in “[A large current with the signal left as it is](push-pull-op.html)”."
+  step "IN is at {V(IN)}, and so is OUT with {V(OUT)}. {I(R1)} flow in R1, which is well within the limit."
+  step "IN and OUT are up to {V(OUT)}. The current is {I(R1)}, close to the limit of 20 mA."
+  step "IN is up to {V(IN)}, but OUT stays at {V(OUT)}. It cannot give more than {I(R1)}."
+  step "With 1 kΩ for R1. It only takes {I(R1)}, so OUT follows IN up to {V(OUT)}."
+  calc "The highest voltage it can give this load, by Ohm's law."
+  calc "The resistance the load needs for 4 V. With less, the top is cut flat."
+  calc "The heat in the op-amp while it is flat. A small IC gets hot if that goes on for long."

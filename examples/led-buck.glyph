@@ -1,0 +1,73 @@
+title 明るい LED を、コイルで定電流に光らせる
+power VIN 12
+R1   VIN A   0.3 "電流を見る"
+LED1 A   C   3.2V 350mA max 500mA
+L1   C   SW  100u
+D1   SW  VIN schottky
+M1   SW  G   GND 1.5V 100m
+AMP1 S   VIN A 10 5V
+CMP1 G   REF S 5V
+V1   K   GND 0.9V "基準"
+R2   K   REF 1k
+R3   REF G   16k
+
+@drive
+  time 40u
+
+@show
+  slider R1 0.25..1
+  slider L1 47u..220u
+  wave SW LED1
+  zoom 20u..30u "入り切り" "LED1 の電流は、決めた幅の中を上下しています。上の端で M1 が切れ、下の端で入ります。"
+  at 24u
+  measure current LED1 max 500m
+  note "1 W などの明るい LED には、数百 mA を流します。抵抗で電流を決めると、余った電圧がすべて熱になります。ここでは、コイルと MOSFET の入り切りで電流を一定にします。"
+  note "AMP1 が、R1 の両端の電圧を 10 倍にして S に出します。電流が増えて S が REF を超えると、CMP1 が M1 を切ります。電流が減って S が REF より下がると、また入れます。"
+  note "PT4115 など、照明用の IC の中がこの形です。R1 を選ぶだけで電流が決まります。抵抗とトランジスターで一定にする形は「[LED の電流を一定にする](led-constant.html)」にあります。"
+
+@learn
+  need led inductor freewheel shunt comparator hysteresis constant-current
+  need "幅を持たせた比較" "REF は、G が High の間は少し高く、Low の間は少し低くなります。R3 が G の電圧を少しだけ REF に足すためです。このおかげで、入れる時と切る時の電流が違い、一定の速さで入り切りが続きます。"
+  why "なぜ、熱が少ないのか" "M1 は、オンの間は抵抗がほとんどなく、オフの間は電流が流れないからです。電源と LED の電圧の差は、熱にならず、いったんコイルにたまります。それが、M1 がオフの間に D1 を通って LED で使われます。"
+  why "なぜ、電流を直接見るのか" "LED の明るさは電流で決まり、電圧では決められないからです。同じ電圧でも、品物や温度で電流が何倍も変わります。電流を見て入り切りすれば、LED が違っても明るさは同じです。"
+  why "なぜ、R1 を電源の側に置くのか" "M1 が切れて D1 を回っている間も、LED の電流を見続けるためです。M1 の下に置くと、オンの間の電流しか見えません。"
+  care "LED の電圧の合計を、電源より低くする" "この形は、電圧を下げることしかできません。3.2 V の LED なら、12 V で直列に 3 個までです。4 個以上なら、電圧を上げる形の IC を使います。"
+  care "LED を熱から守る" "1 W の LED は、アルミの基板や放熱器に付けます。放熱しないと、明るさが落ち、数分で壊れることもあります。"
+  care "動いている間に、LED を外さない" "コイルの電流が行き場を失い、IC や LED が壊れることがあります。電源を切ってからつなぎ替えます。"
+  care "明るさは、IC の専用の端子で変える" "多くの IC に、PWM で点滅させる端子があります。12 V の側を入り切りすると、立ち上がりのたびに電流が乱れます。"
+  step 22.3u "LED1 の電流は {I(LED1)} です。S は {V(S)} で、REF の {V(REF)} と比べられています。SW は {V(SW)} です。"
+  step 26u "少し後です。LED1 の電流は {I(LED1)}、SW は {V(SW)} です。電流は、上がる坂と下がる坂を繰り返します。"
+  step 24u R1=0.6 "R1 を 0.6 Ω にすると、半分の電流で S が REF に届きます。LED1 の電流は {I(LED1)} になり、暗くなります。"
+  step 24u L1=220u "L1 を大きくすると、坂がゆるくなり、入り切りの回数が減ります。この時の電流は {I(LED1)} です。山と谷の高さは同じなので、平均は変わりません。"
+  calc IOUT = 0.1V / R1 A "流れる電流の平均です。R1 の電圧が 0.1 V になるところで落ち着きます。"
+  calc RISE = (VIN - 3.2V) / L1 "M1 がオンの間に、電流が増える速さ（1 秒に何 A か）です。"
+  calc 0.1A / RISE s "0.1 A の幅を上がるのにかかる時間です。実物では、これに IC の遅れが加わります。"
+  calc (VIN - 3.2V) * IOUT W "同じ電流を抵抗だけで決めた場合に、抵抗が出す熱です。LED が使う約 1 W の 3 倍近くにもなります。この回路では、この大部分が出ません。"
+
+@style
+  lang ja
+
+@text en
+  title A steady current for bright LEDs, by a coil
+  R1 "watches the current"
+  V1 "reference"
+  zoom "on and off" "The current of LED1 goes up and down between two limits. M1 turns off at the upper one, and on again at the lower one."
+  note "Bright LEDs, of 1 W and the like, take some hundred mA. With a resistor to set that, all the voltage left over turns into heat. Here a coil and a MOSFET that turns on and off keep the current steady."
+  note "AMP1 gives ten times the voltage across R1, at S. As the current goes up and S passes REF, CMP1 turns M1 off. As it goes down and S falls below REF, M1 is on again."
+  note "This is what is in ICs for lighting such as the PT4115. R1 alone sets the current. For one made with resistors and a transistor see “[Keeping the current of LEDs the same](led-constant.html)”."
+  need "Two limits in place of one" "REF is a little higher while G is High and a little lower while it is Low, since R3 adds a bit of G to it. So M1 turns on and off at different currents, and that goes on and on at a steady pace."
+  why "Why there is little heat" "M1 has hardly any resistance while on, and no current while off. The difference between the supply and the LED does not turn into heat but is stored in the coil. While M1 is off, it goes through D1 to the LED."
+  why "Why it looks at the current" "The current makes an LED bright, and its voltage does not tell it. The same voltage gives many times the current with another LED or when it is warm. Going by the current they are all as bright."
+  why "Why R1 is on the side of the supply" "So that it sees the current of the LEDs while M1 is off as well, when it goes round through D1. Below M1 it would only see it while M1 is on."
+  care "The LEDs together need less than the supply" "This circuit can only lower the voltage. With LEDs of 3.2 V there can be three in series on 12 V. For more, use an IC that raises the voltage."
+  care "Keep the LEDs cool" "Fit LEDs of 1 W to an aluminium board or a heat sink. Without one they fade, and may be gone within minutes."
+  care "Do not unplug the LEDs while it runs" "The current of the coil has nowhere to go, which may destroy the IC or the LEDs. Turn it off first."
+  care "Dim it at the pin made for that" "Many of these ICs have a pin for PWM. Switching the 12 V instead upsets the current at each start."
+  step "LED1 has {I(LED1)}. S is at {V(S)} and is compared with REF at {V(REF)}. SW is at {V(SW)}."
+  step "A little later. LED1 has {I(LED1)}, and SW is at {V(SW)}. The current goes up a slope and down a slope, again and again."
+  step "With 0.6 Ω for R1, half the current is enough for S to get to REF. LED1 has {I(LED1)} and is darker."
+  step "With a larger L1 the slopes are gentler, and M1 turns on and off less often. The current is {I(LED1)} now. Its peaks and its lows are as high as before, so the average stays the same."
+  calc "The average current. It settles where R1 has 0.1 V."
+  calc "How fast the current goes up while M1 is on, in amperes a second."
+  calc "The time it takes to go up by 0.1 A. In a real one the delay of the IC is added."
+  calc "The heat of a resistor that sets the same current. That is almost three times the 1 W the LED uses. This circuit saves most of it."

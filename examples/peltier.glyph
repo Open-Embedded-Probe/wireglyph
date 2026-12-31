@@ -1,0 +1,60 @@
+title ペルチェ素子：流しすぎると、冷えなくなる
+V1   P GND 6V
+R1   P M   2  "素子の抵抗"
+V2   M GND 1V "温度差で生まれる電圧"
+frame "ペルチェ素子" R1 V2
+
+@show
+  slider V1 0V..20V
+  slider V2 0V..3V
+  wave R1
+  note "ペルチェ素子は、電流を流すと片面が冷え、反対の面が熱くなる板です。冷たい面から熱い面へ、熱を運びます。小さな冷蔵庫や、カメラのセンサーを冷やすのに使います。"
+  note "電気から見ると、抵抗 R1 と、両面の温度差で生まれる電圧 V2 の直列です。温度差 20 ℃ で 1 V ほどです。値は、よく売られている TEC1-12706 に近いものです。"
+  note "電流を増やすと運ぶ熱も増えます。でも、素子そのものの熱は電流の 2 乗で増えます。V1 を上げていき、下の「冷たい面から運ぶ熱」の式を見てください。途中から減ります。"
+
+@learn
+  need voltage current ohm power series-parallel
+  need "ペルチェ効果" "2 種類の半導体のつなぎ目に電流を流すと、片方のつなぎ目で熱が吸われ、もう片方で出ます。運ばれる熱は、電流に比例します。逆に、両面に温度差があると電圧が生まれます。"
+  why "なぜ、流しすぎると冷えなくなるのか" "運ぶ熱は電流に比例しますが、R1 で出る熱は電流の 2 乗で増え、その半分が冷たい面へ戻るからです。ある電流を超えると、戻る熱の増え方のほうが大きくなります。"
+  why "なぜ、温度差が大きいほど不利なのか" "熱い面から冷たい面へ、素子の中を熱が伝わって戻るからです。温度差が 60 ℃ を超えるあたりで、運ぶ熱と戻る熱が同じになり、それ以上は冷えません。"
+  care "熱い面を、必ず冷やす" "熱い面からは、運んだ熱と、素子が使った電力の両方が出ます。大きな放熱器とファンがないと、すぐに全体が熱くなり、素子が壊れます。先に放熱器を付けてから、電気を入れます。"
+  care "PWM で直接加減すると、損をする" "平均の電流が同じでも、入り切りすると 2 乗で出る熱が増えます。コイルとコンデンサーでならしてから流します。ならし方は「[5 V から 3.3 V を作る](buck.html)」と同じです。"
+  care "電源は余裕を持って選ぶ" "12 V をかけると 5 A 以上流れます。MCU の端子や USB では動きません。専用の電源と、大きな電流に耐える MOSFET を使います。"
+  care "冷たい面には、水がつく" "空気の中の水が、冷えた面で露になります。電子部品に垂れると短絡するので、周りを断熱材で包みます。"
+  step V1=2V V2=1V "V1 は 2 V です。V2 の 1 V を引いた残りが R1 にかかり、流れるのは {I(R1)} です。これでは、戻ってくる熱のほうが多く、20 ℃ の差を保てません。"
+  step V1=6V V2=1V "6 V では {I(R1)} 流れます。使う電力と同じくらいの熱を、冷たい面から運んでいます。いちばん割のよいあたりです。"
+  step V1=14V V2=1V "14 V では {I(R1)} です。運ぶ熱はほぼ最大ですが、使う電力はその 2 倍以上あります。"
+  step V1=20V V2=1V "20 V では {I(R1)} です。R1 の熱が増えすぎて、運ぶ熱は 14 V の時より減りました。15 V ほどまでという素子の定格も超えています。"
+  calc DT = V2 / 50mV "両面の温度差（℃）です。この素子は、1 ℃ につき 50 mV を生みます。"
+  calc I = (V1 - V2) / R1 A "流れる電流です。"
+  calc 50mV * (300 - DT) * I - I^2 * R1 / 2 - 0.55W * DT W "冷たい面から運ぶ熱です。順に、電流が運ぶ熱、R1 から戻る熱の半分、温度差で伝わって戻る熱です。300 は、熱い面の温度（27 ℃）を絶対温度で書いたものです。"
+  calc V1 * I W "使う電力です。運んだ熱とこれを足した分が、熱い面から出ます。"
+  calc 50mV * (300 - DT) / R1 A "運ぶ熱がいちばん多くなる電流です。これより増やしても冷えません。"
+
+@style
+  lang ja
+
+@text en
+  title A Peltier element: too much current, and it no longer cools
+  R1 "inside"
+  V2 "by heat"
+  frame "Peltier element"
+  note "A Peltier element is a plate that gets cold on one side and hot on the other when a current flows. It carries heat from the cold side to the hot one. It cools small boxes and the sensors of cameras."
+  note "To a circuit it is a resistance, R1, in series with a voltage, V2, that comes from the difference in temperature: about 1 V for 20 °C. The values are close to those of the common TEC1-12706."
+  note "More current carries more heat, but the heat of the element itself grows with the square of the current. Turn V1 up and look at the heat carried from the cold side in the sums below. From some point on it gets less."
+  need "The Peltier effect" "Where two kinds of semiconductor meet, a current takes up heat at one joint and gives it off at the other, in proportion to the current. The other way round, a difference in temperature makes a voltage."
+  why "Why too much current stops the cooling" "What it carries is in proportion to the current. The heat of R1 goes with its square, and half of that ends up at the cold side. Over a certain current, more comes back than is carried away."
+  why "Why a large difference makes it harder" "Heat leaks back through the element from hot to cold. At a difference of some 60 °C as much comes back as is carried, and it gets no colder."
+  care "Always cool the hot side" "It has to give off both the heat that was carried and all the power that was used. Without a large heat sink and a fan the whole element gets hot at once and breaks. Fit the heat sink before you turn it on."
+  care "Plain PWM wastes power" "With the same average current, switching it on and off makes more of the heat that goes with the square. Smooth it with a coil and a capacitor first, as in “[Making 3.3 V from 5 V](buck.html)”."
+  care "Use a strong supply" "At 12 V it takes more than 5 A. That is nothing for a pin of an MCU or for USB. Use a supply of its own, and a MOSFET for large currents."
+  care "Water gathers on the cold side" "It comes out of the air, as dew. If it drips on a circuit it makes shorts, so wrap the cold parts in foam."
+  step "V1 is 2 V. Less the 1 V of V2 that leaves {I(R1)} in R1. More heat comes back than is carried, so it cannot keep up 20 °C."
+  step "6 V make {I(R1)}. It carries about as much heat as it uses power, which is a good bargain."
+  step "14 V make {I(R1)}. It carries about as much as it ever can, but uses more than twice that."
+  step "20 V make {I(R1)}. The heat of R1 has grown so much that it carries less than at 14 V. It is also over its rating of some 15 V."
+  calc "The difference in temperature between the sides, in °C. The element makes 50 mV for each degree."
+  calc "The current."
+  calc "The heat carried from the cold side: what the current carries, less half the heat of R1, less what leaks back through the element. 300 is the absolute temperature of the hot side, 27 °C."
+  calc "The power it uses. This and the heat that was carried both come out at the hot side."
+  calc "The current that carries the most heat. More than this does not cool any better."

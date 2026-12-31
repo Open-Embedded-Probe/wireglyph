@@ -1,0 +1,59 @@
+title 抵抗の誤差で、分圧はどこまでずれるか
+V1   BAT GND 4V "リチウムイオン電池"
+R1   BAT ADC 10k
+R2   ADC GND 10k
+part MCU 3.3V
+pin MCU.ADC ADC analog 12bit
+
+@show
+  slider R1 9k..11k
+  slider R2 9k..11k
+  wave ADC
+  note "電池の電圧を、3.3 V のマイコンで読めるように半分にする回路です。同じ 10 kΩ を 2 本使えば、ちょうど半分になるはずです。でも、実物の抵抗は、書いてある値から少しずれています。そのずれが、読む電圧にどう出るかを見ます。"
+  note "誤差 ±5 % の 10 kΩ は、9.5 kΩ から 10.5 kΩ の間のどれかです。R1 と R2 のつまみを、その間で動かしてみてください。"
+  note "2 本が同じ向きにずれても、電圧は変わりません。逆向きにずれた時が、いちばん困ります。"
+
+@learn
+  need ohm divider tolerance adc
+  why "なぜ、同じ向きのずれは打ち消されるのか" "分圧の電圧は、2 本の比だけで決まるからです。2 本とも 5 % 大きければ、比は変わりません。だから、比が大事な所では、1 つの部品に何本も入った集合抵抗を使います。同じ板の上に一度に作られ、温度も同じになるので、同じ向きにずれます。"
+  why "なぜ、売っている値は飛び飛びなのか" "±5 % の抵抗は、1.0、1.1、1.2、1.3、1.5、1.6、1.8、2.0、2.2、2.4、2.7、3.0、3.3、3.6、3.9、4.3、4.7、5.1、5.6、6.2、6.8、7.5、8.2、9.1 の 24 種類と、その 10 倍、100 倍が並びます（E24 系列）。となりとの差がほぼ 10 % なので、±5 % のずれを入れると、すき間がほとんどなくなります。±1 % の品には、もっと細かい 96 種類（E96 系列）があります。"
+  why "真ん中が抜けて、山が 2 つになる話" "昔の炭素の抵抗では、作った後で 1 本ずつ測って選び分けました。よく合ったものは ±5 % として高く売り、残りを ±10 % として売るので、±10 % の袋には真ん中の値がなく、分布の山が 2 つになった、と伝えられています。今のチップ抵抗は、レーザーで削って値を合わせます。実際に測った人の記録でも、多くは山が 1 つで、その山ごと少し片側に寄っていました。どちらにしても、「真ん中が多いはず」と当てにはせず、範囲の端でも動くように作ります。"
+  care "精度と値段" "チップ抵抗は 1 個ならとても安く、±5 % も ±1 % もわずかな金額です。ある店の 1000 個の値段では、±1 % が ±5 % の 1.6 倍ほどでした。±0.1 % の薄膜の品は、その何倍もします。だから、ふつうは ±1 % でそろえ、測る所だけ精密な品にします。プルアップや LED は ±5 % で足ります。"
+  care "悪い組み合わせで確かめる" "R1 が小さく R2 が大きい時と、その逆の、両端を計算します。どちらでも困らなければ合格です。困るなら、精度のよい抵抗を使うか、正しい電圧を 1 度測ってプログラムで直します。1 台ごとに直せば、抵抗のずれはほぼ消せます。"
+  care "誤差は、買った時だけのものではない" "温度でも値は変わります。よくある厚膜のチップ抵抗は、1 ℃ で 0.01 % ほどなので、50 ℃ 変われば 0.5 % です。はんだ付けの熱や、長い年月でもずれます。±1 % の品でも、使う間は ±2 % くらいと見ておくと安心です。"
+  step "2 本とも、ちょうど 10 kΩ です。ADC は {V(ADC)} で、電池の 4 V の半分です。"
+  step R1=9.5k R2=10.5k "R1 が 5 % 小さく、R2 が 5 % 大きい時です。ADC は {V(ADC)} に上がります。±5 % の抵抗で起こりうる、いちばん高い値です。プログラムがこれを 2 倍すると 4.2 V になり、4 V の電池を満充電と間違えます。"
+  step R1=10.5k R2=9.5k "その逆です。ADC は {V(ADC)} まで下がります。同じ設計の 2 台で、これだけ違うことがあります。"
+  step R1=10.5k R2=10.5k "2 本とも 5 % 大きい時です。電流は {I(R1)} に減りましたが、ADC は {V(ADC)} のままです。比が同じだからです。"
+  step R1=9.9k R2=10.1k "±1 % の抵抗で、いちばん悪い組み合わせです。ADC は {V(ADC)} で、ずれは ±5 % の時の 5 分の 1 です。"
+  calc V1 * R2 / (R1 + R2) V "ずれのない時の電圧です。"
+  calc V1 * 10.5k / (9.5k + 10.5k) V "±5 % で、いちばん高くなる時です。"
+  calc V1 * 10.1k / (9.9k + 10.1k) V "±1 % で、いちばん高くなる時です。"
+  calc (2.1V - 2V) / 3.3V * 4096 "±5 % のずれを、12 ビットの数で表した大きさです。"
+  calc (2.02V - 2V) / 3.3V * 4096 "±1 % では、これだけに減ります。"
+
+@style
+  lang ja
+
+@text en
+  title How far the tolerance of the resistors puts a divider off
+  V1 "lithium-ion battery"
+  note "This halves the voltage of a battery, so that an MCU of 3.3 V can read it. Two resistors of 10 kΩ should give exactly half. But a real resistor is a little off from what it says. See what that does to the voltage being read."
+  note "One of 10 kΩ with a tolerance of ±5 % is somewhere between 9.5 kΩ and 10.5 kΩ. Move the sliders of R1 and R2 within that."
+  note "If both are off the same way, the voltage stays. It is worst when they are off in opposite ways."
+  why "Why being off the same way cancels" "The voltage goes by the ratio of the two only. With both 5 % too large, the ratio is the same. Where the ratio matters, resistor arrays are used, with several in one part. They are made at once on one piece and are equally warm, so they are off the same way."
+  why "Why only some values are sold" "Resistors of ±5 % come in 24 values: 1.0, 1.1, 1.2, 1.3, 1.5, 1.6, 1.8, 2.0, 2.2, 2.4, 2.7, 3.0, 3.3, 3.6, 3.9, 4.3, 4.7, 5.1, 5.6, 6.2, 6.8, 7.5, 8.2 and 9.1, and those times 10, times 100 and so on (the E24 series). Each is about 10 % above the last, so with ±5 % there are hardly any gaps. For ±1 % there are 96 values (the E96 series)."
+  why "The tale of the two humps" "Old carbon resistors were measured one by one after they were made. The good ones were sold at a higher price as ±5 %, and the rest as ±10 %. So a bag of ±10 % is said to have had none near the middle, and two humps on either side. The chip resistors of today are trimmed to their value with a laser. People who measured many of them mostly found a single hump, moved a little to one side as a whole. Either way, do not count on most being near the middle: make it work at the ends of the range."
+  care "Tolerance and price" "A single chip resistor costs next to nothing, with ±5 % or ±1 %. At one shop, by the thousand, ±1 % cost about 1.6 times as much as ±5 %. Thin film ones of ±0.1 % cost several times that. So ±1 % is a good choice for all, with precise ones only where something is measured. For pull-ups and LEDs ±5 % is enough."
+  care "Check the worst pair" "Work out both ends: R1 small with R2 large, and the other way round. If both are fine, so is the circuit. If not, take better resistors, or measure a known voltage once and correct for it in the program. Done for each device, that takes nearly all of the error away."
+  care "It does not stay as it was bought" "The value also changes with temperature. A common thick film chip changes by about 0.01 % for each °C, which is 0.5 % over 50 °C. The heat of soldering and the years shift it too. Even with ±1 % it is safe to count on about ±2 % in use."
+  step "Both are exactly 10 kΩ. ADC is at {V(ADC)}, half of the 4 V of the battery."
+  step "R1 is 5 % too small and R2 5 % too large. ADC goes up to {V(ADC)}. That is the highest there can be with ±5 %. The program doubles it to 4.2 V and takes a battery of 4 V for a full one."
+  step "The other way round, ADC goes down to {V(ADC)}. Two devices of the same design may differ by that much."
+  step "Both are 5 % too large. The current has gone down to {I(R1)}, but ADC is still at {V(ADC)}, as the ratio is the same."
+  step "The worst pair with ±1 %. ADC is at {V(ADC)}, off by a fifth of what it was with ±5 %."
+  calc "The voltage with nothing off."
+  calc "The highest with ±5 %."
+  calc "The highest with ±1 %."
+  calc "How much ±5 % comes to in the number of a 12-bit converter."
+  calc "With ±1 % it is only this much."

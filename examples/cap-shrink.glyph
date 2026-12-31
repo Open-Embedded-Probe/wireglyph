@@ -1,0 +1,66 @@
+title 10 µF と書いてあるのに、10 µF ないコンデンサー
+power VIN 3.3
+L1     VIN VCC 3u 0.15   assumed "電源が追いつくまでの遅れ"
+C1     VCC GND 10u       "10 µF のセラミック"
+LOAD1  VCC S   300mA 3.3V assumed "使う側"
+part IC 3.3V
+pin IC.S  S  open-drain 0.5 "動作"
+
+@drive
+  time 200u
+  IC.S on 20u..120u
+
+@show
+  slider C1 1u..10u
+  wave VCC
+  zoom 15u..60u "動き始め" "VCC の最初の谷を見ます。C1 の実際の容量が小さいほど、谷は深く、早く来ます。"
+  at 29u
+  measure low VCC min 3
+  note "使う側が急に 300 mA を取ると、電源が追いつくまでの間、C1 が電流を出します。だから、C1 の大きさで、電圧の谷の深さが決まります。"
+  note "困ったことに、小さなセラミックコンデンサーは、電圧をかけるだけで容量が減ります。10 µF と書いてあっても、大きさや耐圧によっては 1〜2 µF しか残りません。"
+  note "C1 のつまみを下げると、同じ「10 µF」の部品が、実際にはどう働くかを確かめられます。この部品は 3 V を下回ると止まる、として見てください。"
+
+@learn
+  need capacitor real-capacitance stored bypass inductor
+  why "なぜ、電圧をかけると減るのか" "大きな容量のセラミックには、電圧に応じて中の電荷の向きがそろう材料を使います。電圧をかけておくと、もう大部分がそろってしまい、それ以上はあまり電気をためられません。小さい部品で大きな容量を作るには、層を薄くします。薄い層ほど強く電圧がかかるので、よけいに減ります。"
+  why "大きさで、どれだけ違うのか" "ある解説の目安では、10 µF の X5R で、電圧をかけた時に残るのは、1005 で 1〜2 µF、2012 で 4〜7 µF、3216 で 7〜9 µF です。同じ値、同じ耐圧なら、大きい部品の方がよく残ります。マイコンの会社の表でも、1005 の 4.7 µF、10 V 品は、3 V で 30 % 減っています。"
+  care "選び方" "耐圧は、使う電圧の 2 倍ほどのものを選びます。場所があれば、1 つ大きいサイズにします。小さいものを 2 つ並べる手もあります。メーカーのサイトで品番を入れると、電圧ごとの容量のグラフが見られます。データシートの「最小 10 µF」は、減った後の値で満たします。"
+  care "X5R、X7R、C0G の違い" "X7R は −55〜125 ℃、X5R は −55〜85 ℃ で、温度による変化が ±15 % までの種類です。電圧で減る分は、この中に入っていません。Y5V はもっと減るので避けます。C0G は、電圧でも温度でもほとんど変わりませんが、大きな容量はありません。時間を決める所や、フィルターに使います。"
+  care "電解コンデンサーは、熱で寿命が縮む" "電圧では減りませんが、中の液が少しずつ抜けて、容量が減っていきます。温度が 10 ℃ 下がると、寿命は約 2 倍です。105 ℃ で 2000 時間の品は、75 ℃ なら約 16000 時間です。熱い部品から離して置き、できれば 105 ℃ の品を選びます。"
+  care "大きなセラミックは、割れることがある" "基板が曲がると、大きなチップほど強い力がかかり、中にひびが入ります。ひびが進むと、ショートすることもあります。3216 より大きいものは、基板の端やねじ穴、よく押すコネクターから離します。"
+  step 29u "C1 に 10 µF がある時です。使う側が動いて、VCC は {V(VCC)} まで下がりました。3 V より上なので、動き続けます。"
+  step 28u C1=8u "3216 の大きなチップなら、8 µF ほど残ります。VCC は {V(VCC)} で、計算したつもりの値と、ほとんど同じです。"
+  step 26u C1=5u "2012 では 5 µF ほどです。VCC は {V(VCC)} です。まだ足りていますが、余裕は減りました。"
+  step 23.4u C1=1.5u "1005 の小さなチップでは、1.5 µF ほどしか残りません。VCC は {V(VCC)} まで落ち、3 V を下回りました。回路図の上では同じ 10 µF なのに、実物だけが時々止まる、という故障になります。"
+  calc LOAD1 * sqrt(L1 / 10u) V "10 µF がある時の、谷の深さの見当です。"
+  calc LOAD1 * sqrt(L1 / 1.5u) V "1.5 µF しかない時です。実際は、線の抵抗で少し浅くなります。"
+  calc 10u * 0.15 F "10 µF のうち、15 % だけが残る時の容量です。"
+  calc 2000 * 2^((105 - 75) / 10) "105 ℃ で 2000 時間の電解コンデンサーを、75 ℃ で使う時の寿命（時間）です。"
+
+@style
+  lang ja
+
+@text en
+  title A capacitor marked 10 µF that is not 10 µF
+  L1 "how late the supply comes"
+  C1 "10 µF ceramic"
+  LOAD1 "what uses it"
+  IC.S "at work"
+  zoom "As it starts to work" "Look at the first dip of VCC. The less there really is of C1, the deeper it is, and the sooner it comes."
+  note "When something suddenly takes 300 mA, C1 gives the current until the supply has caught up. So the size of C1 sets how deep the voltage dips."
+  note "Unfortunately a small ceramic capacitor loses capacitance just by having a voltage across it. One marked 10 µF may be left with 1 or 2 µF, depending on its size and voltage rating."
+  note "Move the slider of C1 down to see what parts that are all marked 10 µF really do. Take it that what is being supplied stops below 3 V."
+  why "Why a voltage makes it less" "Ceramics for large values use a material in which the charges turn to follow the voltage. With a steady voltage across it most of them are turned already, and it can take in little more. To get a large value into a small part the layers are made thin. The thinner a layer, the stronger the voltage acts on it, and the more is lost."
+  why "How much the size matters" "One article gives these figures for 10 µF of X5R with a voltage across it: 1 to 2 µF left in 1005, 4 to 7 µF in 2012 and 7 to 9 µF in 3216. With the same value and voltage rating, the larger part keeps more. A table by a maker of MCUs also has a 1005 of 4.7 µF for 10 V that loses 30 % at 3 V."
+  care "How to choose one" "Take one rated for about twice the voltage it gets. If there is room, take the next larger size, or put two small ones side by side. On the site of the maker you can enter the part number and see the capacitance at each voltage. If a datasheet asks for at least 10 µF, that means what is left."
+  care "X5R, X7R and C0G" "X7R changes by up to ±15 % from −55 to 125 °C, and X5R from −55 to 85 °C. What the voltage takes away is not part of that. Y5V loses far more, so avoid it. C0G hardly changes with voltage or temperature, but there are no large values of it. Use it for timing and for filters."
+  care "Heat shortens the life of an electrolytic" "It does not lose anything to the voltage, but the liquid in it slowly gets out, and its capacitance goes down. For each 10 °C less it lives about twice as long. One for 2000 hours at 105 °C lasts about 16,000 hours at 75 °C. Keep it away from hot parts, and choose one for 105 °C if you can."
+  care "A large ceramic one can crack" "When the board bends, the larger the chip the more force it gets, and it may crack inside. A crack can grow into a short circuit. Keep those larger than 3216 away from the edge of the board, from screw holes, and from connectors that are pushed often."
+  step "C1 really has 10 µF. The load has come on, and VCC has dipped to {V(VCC)}. That is above 3 V, so it goes on working."
+  step "A large 3216 chip keeps about 8 µF. VCC is at {V(VCC)}, nearly what you worked out."
+  step "A 2012 keeps about 5 µF. VCC is at {V(VCC)}. That is still enough, but with less to spare."
+  step "A small 1005 keeps only about 1.5 µF. VCC falls to {V(VCC)}, under 3 V. The schematic says 10 µF just the same, but the real thing stops now and then."
+  calc "About how deep the dip is with 10 µF."
+  calc "And with only 1.5 µF. The resistance of the wire makes it a little less in reality."
+  calc "What there is when only 15 % of 10 µF is left."
+  calc "The life in hours at 75 °C of an electrolytic capacitor for 2000 hours at 105 °C."

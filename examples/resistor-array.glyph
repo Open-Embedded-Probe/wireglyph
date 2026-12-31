@@ -1,0 +1,75 @@
+title 集合抵抗で、LED 4 つの抵抗を 1 つの部品にまとめる
+V1   COM GND 5V
+frame "集合抵抗" R1 R2 R3 R4
+R1   COM A1 330
+R2   COM A2 330
+R3   COM A3 330
+R4   COM A4 330
+LED1 A1 K1 2V
+LED2 A2 K2 2V
+LED3 A3 K3 2V
+LED4 A4 K4 2V
+SW1  K1 GND
+SW2  K2 GND
+SW3  K3 GND
+SW4  K4 GND
+
+@drive
+  time 50m
+  SW1 on 5m..50m
+  SW2 on 15m..50m
+  SW3 on 25m..50m
+  SW4 on 35m..50m
+
+@show
+  slider R1 R2 R3 R4 150..1k
+  wave R1
+  wave R4
+  at 30m
+  measure current V1
+  note "LED を何個も使うと、同じ値の抵抗が何本も並びます。集合抵抗は、その何本かを 1 つにまとめた部品です。破線の枠の中が、1 つの部品です。"
+  note "この形は、片側の足が 1 本に共通になっています（COM）。電源につなぐ線が 1 本で済みます。LED にはそれぞれの抵抗があるので、いくつ点けても、1 つずつの明るさは変わりません。"
+  note "SW1 から SW4 は、わかりやすいようにスイッチで描きました。マイコンにつなぐ時は、Low で光らせる端子が、このスイッチの代わりをします。"
+
+@learn
+  need current ohm led kirchhoff power
+  need "枠の中は 1 つの部品" "破線の枠で囲んだ 4 本が、1 つの部品に入っています。実物は、足が 1 列に並んだ細長い部品か、両側に電極のある小さなチップです。"
+  why "なぜ、まとめた部品を使うのか" "部品が減り、付ける手間も、基板の場所も減るからです。中の抵抗は、同じ板の上に一度に作られます。書いてある値からは少しずれていても、4 本どうしはよくそろいます。温度もいっしょに変わります。"
+  why "共通の形と、独立の形" "片側が 1 本の足に集まったものが、共通の形です。LED やプルアップのように、片側が全部同じ所につながる時に使います。1 本ずつ別々の足が出ているものが、独立の形です。信号の線の途中に 1 本ずつ入れる時は、こちらを使います。間違えて共通の形を使うと、信号どうしがつながってしまいます。"
+  care "熱は、部品全体でも決まりがある" "ある 9 本足の品は、抵抗 1 本なら 0.2 W ですが、8 本の合計は 1.6 W ではなく、約 1.1 W までです。隣どうしで温め合うからです。1 本の熱と、合計の熱の、両方を確かめます。"
+  care "共通の足には、全部の電流が集まる" "4 つ光らせれば、COM には 4 つ分が流れます。端子の側も同じです。マイコンには、1 本の端子の上限のほかに、全部の端子を合わせた上限があります。数が多い時は、LED 用の IC に任せます。"
+  care "1 番の足を確かめる" "足が 1 列の品では、印のある端が 1 番で、共通の足です。逆に挿すと、LED が暗くなったり、押していない所まで光ったりします。数字の 331 は「33 の後に 0 が 1 つ」で 330 Ω、103 は「10 の後に 0 が 3 つ」で 10 kΩ です。"
+  care "まとめた部品は、抵抗だけではない" "トランジスターが 7 つ入った ULN2003（「[リレーを IC で動かす](relay-ic.html)」）、抵抗入りのトランジスター（「[デジタルトランジスターで、LED を点ける](digital-switch.html)」）、2 本入りのダイオードもよく使います。そろった抵抗の比を生かす例は、「[抵抗だけの DA 変換（R-2R ラダー）](dac-r2r.html)」にあります。"
+  step 10m "SW1 だけがオンです。LED1 に {I(LED1)} が流れています。COM を通る電流も、同じ {I(V1)} です。"
+  step 20m "SW2 もオンにしました。LED1 は {I(LED1)} のまま、COM の電流は {I(V1)} に増えました。"
+  step 40m "4 つとも光っています。1 つずつは {I(LED1)} のままで、COM には {I(V1)} が集まっています。抵抗 1 本の熱は {P(R1)} です。"
+  step 40m R1=150 R2=150 R3=150 R4=150 "150 Ω の品に替えると、1 つに {I(LED1)}、COM には {I(V1)} が流れます。抵抗 1 本の熱は {P(R1)} で、1 本の定格の 0.2 W には、まだ余裕があります。"
+  calc (V1 - LED1) / R1 A "LED 1 つの電流です。"
+  calc 4 * (V1 - LED1) / R1 A "4 つ光らせた時に、共通の足を流れる電流です。"
+  calc (V1 - LED1)^2 / R1 W "抵抗 1 本の熱です。"
+  calc 4 * (V1 - LED1)^2 / R1 W "部品全体の熱です。"
+
+@style
+  lang ja
+
+@text en
+  title A resistor array: the resistors of four LEDs in one part
+  frame "resistor array"
+  note "Many LEDs take many resistors of the same value. A resistor array has several of them in one part. What is inside the dashed frame is a single part."
+  note "In this kind one end of each goes to a single common pin (COM), so one wire to the supply is enough. Each LED still has a resistor of its own, so each stays as bright, however many are lit."
+  note "SW1 to SW4 are drawn as switches to keep it simple. With an MCU, pins that light the LEDs on Low take their place."
+  need "The frame is one part" "The four inside the dashed frame are in one part. A real one is a long part with its pins in a row, or a small chip with contacts on both sides."
+  why "Why they are put into one part" "There are fewer parts to place, and they take less room on the board. The resistors inside are made at once on one piece. They may be a little off from what it says, but the four are close to each other, and they change together with temperature."
+  why "One end common, or each on its own" "Those with one end of all on a single pin are for LEDs and pull-ups, where one end goes to the same place anyway. Others have two pins for each resistor. Take these to put one into each of several signal lines. The kind with a common pin would join the signals."
+  care "There is a limit for the whole part too" "One part with nine pins takes 0.2 W in a single resistor, but all eight together take about 1.1 W and not 1.6 W, as they warm each other. Check the heat of one and of all."
+  care "The common pin has all of the current" "With four lit, COM has the current of four. It is the same with the pins: an MCU has a limit for each pin and another for all pins together. For many LEDs, leave the current to an IC made for them."
+  care "Look for pin 1" "On a part with its pins in a row, the end with a mark is pin 1, the common one. The wrong way round, LEDs are dim, or others light up too. The number 331 means 33 and one more 0, 330 Ω; 103 means 10 and three more, 10 kΩ."
+  care "Not only resistors come in one part" "There is the ULN2003 with seven transistors (“[Driving a relay with an IC](relay-ic.html)”), transistors with their resistors inside (“[Lighting an LED with a digital transistor](digital-switch.html)”), and two diodes in one. A use of resistors that match is “[A D/A converter of resistors alone, the R-2R ladder](dac-r2r.html)”."
+  step "Only SW1 is on. LED1 has {I(LED1)}, and COM has the same, {I(V1)}."
+  step "SW2 is on as well. LED1 still has {I(LED1)}, and COM now has {I(V1)}."
+  step "All four are lit. Each still has {I(LED1)}, and they come together to {I(V1)} in COM. One resistor makes {P(R1)} of heat."
+  step "With a part of 150 Ω each LED has {I(LED1)}, and COM has {I(V1)}. One resistor makes {P(R1)}, still well under the 0.2 W for one."
+  calc "The current of one LED."
+  calc "The current in the common pin with all four lit."
+  calc "The heat of one resistor."
+  calc "The heat of the whole part."

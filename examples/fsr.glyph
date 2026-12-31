@@ -1,0 +1,53 @@
+title 押す力を、抵抗の変化で読む
+power VDD 3.3
+R1   VDD OUT 10k "FSR（圧力センサー）"
+R2   OUT GND 10k
+part MCU 3.3V
+pin MCU.A0 OUT analog 12bit
+
+@show
+  slider R1 200..100k
+  slider R2 1k..100k
+  wave OUT
+  note "FSR は、押すと抵抗が下がる薄いシートです。椅子に人が座ったか、物をどのくらいの力で握っているか、といったことを調べるのに使います。"
+  note "軽く触れると 100 kΩ ほど、強く押すと 200 Ω ほどまで下がります。何も触れていなければ、ほとんど電流を通しません。R1 のつまみを左へ動かすと、強く押したことになります。"
+  note "つなぎ方は、光で抵抗が変わる「[CdS セルで明るさを読む](light-cds.html)」と同じで、抵抗 1 本と組にして分圧します。"
+
+@learn
+  need voltage current ohm divider adc
+  need "FSR の中身" "電気を通す粉を混ぜたシートと、櫛の形の電極が、少し浮かせて重ねてあります。押すと触れ合う点が増え、電気が通りやすくなります。"
+  why "なぜ、R2 が要るのか" "MCU が読めるのは電圧だけだからです。FSR の抵抗が変わっても、それだけでは電圧は変わりません。R2 と組にすると、3.3 V を分ける割合が変わり、電圧の変化になります。"
+  why "なぜ、R2 は 10 kΩ なのか" "OUT がいちばん大きく変わるのは、FSR の抵抗が R2 と同じくらいの時だからです。10 kΩ は、指で軽く押すあたりに合います。強い力の違いを見たいなら、R2 を 1 kΩ などに小さくします。"
+  care "重さを量ることはできない" "品物ごとに 1 割ほど違い、同じ力でも押し方で値が変わります。「触った、軽く押した、強く押した」の区別に使います。重さなら、ひずみゲージを使う「[ひずみゲージの小さな電圧を HX711 で読む](load-cell.html)」の方法にします。"
+  care "はんだごてを長く当てない" "端子の根元はプラスチックです。数秒熱するだけで溶けて、使えなくなります。コネクターやブレッドボードに差すほうが安全です。"
+  care "押す面を、いつも同じにする" "指の当たり方で値が変わります。シートの丸い部分より少し小さい、柔らかいゴムの板をはさむと、力が均等にかかり、値がそろいます。"
+  step R1=100k "指が触れただけです。FSR は 100 kΩ で、OUT はまだ {V(OUT)} です。流れる電流も {I(R1)} しかありません。"
+  step R1=10k "軽く押しました。FSR が R2 と同じ 10 kΩ になり、OUT は電源のちょうど半分の {V(OUT)} です。"
+  step R1=1k "しっかり押しました。FSR は 1 kΩ に下がり、OUT は {V(OUT)} です。"
+  step R1=200 "力いっぱいです。OUT は {V(OUT)} で、もう電源に近く、これ以上押してもほとんど変わりません。"
+  calc VDD * R2 / (R1 + R2) V "OUT の電圧です。3.3 V を、2 つの抵抗で分けています。"
+  calc R_FSR = R2 * (VDD / V(OUT) - 1) Ω "プログラムで、読んだ電圧から FSR の抵抗を求める式です。"
+  calc VDD / (200Ω + R2) A "いちばん強く押した時の電流です。小さいので、FSR が熱くなる心配はありません。"
+
+@style
+  lang ja
+
+@text en
+  title Reading how hard something is pressed
+  R1 "FSR (force sensor)"
+  note "An FSR is a thin sheet whose resistance goes down as it is pressed. It tells whether someone sits on a chair, or how firmly something is held."
+  note "A light touch gives some 100 kΩ, and pressing hard brings it down to about 200 Ω. Untouched, it hardly passes any current. Move the slider of R1 to the left to press harder."
+  note "It is joined up like the part in “[Reading how bright it is with a CdS cell](light-cds.html)”: together with a resistor it makes a divider."
+  need "What is in an FSR" "A sheet with grains that conduct lies just over a pattern of two combs. The harder it is pressed, the more points touch, and the better it conducts."
+  why "Why R2 is needed" "An MCU can only read voltages, and a change of resistance alone does not make one. Together with R2 it changes how 3.3 V are shared, and that is a voltage."
+  why "Why R2 is 10 kΩ" "OUT changes the most while the FSR has about as much as R2. 10 kΩ suits a light press of a finger. To tell strong forces apart, take a smaller R2 such as 1 kΩ."
+  care "It is no scale" "They differ by some 10 % from one to the next, and the same force reads differently depending on how it presses. Use it for touched, pressed lightly, pressed hard. For weights see “[Reading the small voltage of strain gauges with an HX711](load-cell.html)”."
+  care "Do not solder it for long" "Its tabs sit in plastic, which melts within a few seconds. A connector or a breadboard is safer."
+  care "Always press the same area" "How a finger lies on it changes the value. A soft piece of rubber, a little smaller than its round part, spreads the force and makes the values agree."
+  step "Only touched by a finger. The FSR has 100 kΩ and OUT is at {V(OUT)}. No more than {I(R1)} flow."
+  step "Pressed lightly. The FSR has 10 kΩ, as much as R2, and OUT is at half the supply, {V(OUT)}."
+  step "Pressed firmly. The FSR is down to 1 kΩ, and OUT is at {V(OUT)}."
+  step "As hard as can be. OUT is at {V(OUT)}, close to the supply. Pressing harder changes next to nothing."
+  calc "The voltage at OUT: 3.3 V shared by the two resistances."
+  calc "How a program finds the resistance of the FSR from the voltage it read."
+  calc "The current when pressed the hardest. It is small, so the FSR does not get warm."

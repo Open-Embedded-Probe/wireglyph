@@ -315,6 +315,8 @@ export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map
   };
   const ampsAt = amps.map((q) => ({ ...q, out: node(q.e.nets[0]), ins: q.e.nets.slice(1).map(node) }));
   type Amp = (typeof ampsAt)[number];
+  /** What the output of an amplifier that only gives so much current gives for what is across its resistance, and how it goes with that. */
+  const givenBy = (q: Amp, across: number): [i: number, g: number] => { const x = across / q.ohms / q.e.chip!.short!, r = Math.sqrt(1 + x * x); return [across / q.ohms / r, 1 / q.ohms / (r * r * r)]; };
   /** What drives the output of one, for the voltages there are: a sum of voltages, each so many times. For a gate, by the input that decides. */
   const driveOf = (q: Amp, v: (k: number) => number): { of: [k: number, times: number][]; plus: number } => {
     if (q.e.kind === "OP") return { of: [[q.ins[0]!, 1], [q.ins[1]!, -1]], plus: middles.get(q.e.ref) ?? 0 };
@@ -487,6 +489,7 @@ export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map
     const zones = ampsAt.map((q) => (x[q.u]! >= q.hi - 1e-9 ? 1 : x[q.u]! <= q.lo + 1e-9 ? -1 : 0)), slow = (q: Amp) => (steady ? 0 : 1 / (h * q.fast)) + held;
     // as far as they get in this time: to their ends, or no further than they can change
     const tops = ampsAt.map((q) => (steady || !q.e.chip!.slew ? q.hi : Math.min(q.hi, Math.max(q.lo, s.x[q.u]! + q.e.chip!.slew * h)))), feet = ampsAt.map((q) => (steady || !q.e.chip!.slew ? q.lo : Math.max(q.lo, Math.min(q.hi, s.x[q.u]! - q.e.chip!.slew * h))));
+    const strain = ampsAt.map((q) => at(q.u) - at(q.out));
     let turns = 0;
     const seenBy = (n: number, q: Pass) => at(n) - (q.foot === undefined ? 0 : at(q.foot));
     const ways = regulators.map((q) => stateOf(q, at)), across = couplers.map((q) => at(q.c) - at(q.e)), warm = fuses.map((q) => [at(q.a) - at(q.b), at(q.heat)] as [number, number]), ends = passes.map((q) => [seenBy(q.from, q), seenBy(q.to, q)] as [number, number]);
@@ -571,7 +574,8 @@ export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map
         else if (q.e.chip!.openDrain) { // it conducts the more the lower it is
           const span = q.hi - q.lo, share = 1 - (at(q.u) - q.lo) / span, v = at(q.out);
           put(q.out, q.out, g * share); put(q.out, q.u, (-g * v) / span); give(q.out, (-g * v * at(q.u)) / span);
-        } else { put(q.out, q.out, g); put(q.out, q.u, -g); }
+        } else if (q.e.chip!.short) { const [i, g] = givenBy(q, strain[k]!); put(q.out, q.out, g); put(q.out, q.u, -g); give(q.out, i - g * strain[k]!); }
+        else { put(q.out, q.out, g); put(q.out, q.u, -g); }
       });
       if (B !== A) A.forEach((row, k) => B[k]!.set(row));
       const was = ampsAt.map((q) => [at(q.u), at(q.out)] as const);
@@ -584,6 +588,7 @@ export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map
         const next = way > 0 ? (wants < tops[k]! - 1e-7 ? 0 : 1) : way < 0 ? (wants > feet[k]! + 1e-7 ? 0 : -1) : u > tops[k]! ? 1 : u < feet[k]! ? -1 : 0;
         if (next !== way && (turns < 6 * ampsAt.length || !flipped)) { flipped = true; zones[k] = next; turns++; settled = false; if (next) x[q.u] = next > 0 ? tops[k]! : feet[k]!; }
         if (Math.abs(now - by(drives_[k]!)) > 1e-9) { settled = false; turns++; } // another of its inputs decides; where two are the same, either may
+        if (q.e.chip!.short) { const now = at(q.u) - at(q.out), was = strain[k]!, most = Math.max(0.2, Math.abs(was) / 2); if (Math.abs(now - was) > 1e-7) { strain[k] = was + Math.max(-most, Math.min(most, now - was)); settled = false; } }
         if (q.e.chip!.openDrain && !way && Math.abs((was[k]![0] - x[q.u]!) * (was[k]![1] - at(q.out))) > 1e-10 * q.ohms * (q.hi - q.lo)) settled = false; // what the sums leave out
       });
       if (turns > 24 * ampsAt.length + 12) return null; // it goes round
@@ -672,7 +677,7 @@ export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map
       run.i.get(q.ref)!.push(q.sign * (channel(q, q.sign * (at(q.g) - at(q.s)), q.sign * (at(q.d) - at(q.s)))[0] - now(q.gate ? "gd" : "sd") + now("ds")));
       run.i.get(`${q.ref}/B`)?.push(q.gate ? q.sign * (now("gs") + now("gd")) : 0);
     }
-    for (const q of ampsAt) { const v = at(q.out), u = at(q.u); run.i.get(q.e.ref)!.push(q.e.chip!.openDrain ? (-v * (1 - (u - q.lo) / (q.hi - q.lo))) / q.ohms : (u - v) / q.ohms); }
+    for (const q of ampsAt) { const v = at(q.out), u = at(q.u); run.i.get(q.e.ref)!.push(q.e.chip!.openDrain ? (-v * (1 - (u - q.lo) / (q.hi - q.lo))) / q.ohms : q.e.chip!.short ? givenBy(q, u - v)[0] : (u - v) / q.ohms); }
     for (const q of passes) { const foot = q.foot === undefined ? 0 : at(q.foot); run.i.get(q.id)!.push(q.way(at(q.from) - foot, at(q.to) - foot)[0]); }
     for (const { e } of named) run.i.get(`${e.ref}/I`)!.push(run.i.get(e.ref)!.at(-1)! + run.i.get(`${e.ref}/G`)!.at(-1)!);
     for (const { logic, pins } of insides) { const e = pins.get("SWE"); if (logic.switcher && e?.kind === "output") run.i.get(pinId(pins.get("SWC")!))!.push(-run.i.get(pinId(e))!.at(-1)!); }

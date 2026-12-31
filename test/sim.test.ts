@@ -606,6 +606,14 @@ test("the output of an op-amp changes no faster than it can", () => {
   assert.match(parse("OP1 O A O 5V slew 3").diagnostics[0]!.message, /slew is followed by how fast/);
 });
 
+test("the output of an op-amp gives no more than its current", () => {
+  const top = (load: string, more = " short 20mA") => { const { r } = run(`V1 IN GND 0V..4V 1kHz square\nOP1 OUT IN OUT 5V${more}\nR1 OUT GND ${load}\n@drive\ntime 1m`); return Math.max(...r.v.get("OUT")!); };
+  near(top("1k"), 4, 0.02, "a light load gets all of it");
+  near(top("100"), 2, 0.1, "20 mA through 100 ohms");
+  assert.ok(top("100", "") > 3.6, "without a limit it nearly gets there");
+  assert.match(parse("OP1 O A O 5V short 3V").diagnostics[0]!.message, /short is followed by the most current/);
+});
+
 test("a net that never gets to 0.1 V is told in mV, one that only comes down there in V", () => {
   const told = (text: string, t: number) => { const d = parse(text), m = layout(d, true).layout!, q = simulate(d); assert.deepEqual(d.diagnostics, []); return [momentOf(d, m, q, t).live.join(""), wavesOf(d, m, q, q, t, { a: 0, b: endOf(d) }, 640).inner].map((s) => [...s.matchAll(/>([−-]?[\d.]+ m?V)</g)].map((x) => x[1]!)); };
   assert.deepEqual(told("V1 A GND 5mV\nR1 A B 1k\nR2 B GND 1k", 0.5)[0], ["5.00 mV", "2.50 mV"]);

@@ -3,7 +3,7 @@ import type { Words } from "./catalog.ts";
 
 const w = (ja: string, en: string): Words => ({ ja, en });
 /** A piece of a chapter. In the texts `[word](key)` leads to a word of the glossary, or to a page. */
-export type Piece = { p: Words } | { h: Words } | { list: Words[]; steps?: true } | { table: Words[][] } | { circuit: string; says: Words } | { symbols: { source: string; name: Words; does: Words; key?: string }[] };
+export type Piece = { p: Words } | { h: Words } | { list: Words[]; steps?: true } | { table: Words[][] } | { circuit: string; says: Words } | { spread: { name: Words; shape: number[] }[]; says: Words } | { symbols: { source: string; name: Words; does: Words; key?: string }[] };
 export type Chapter = { id: string; title: Words; pieces: Piece[] };
 
 export const CHAPTERS: Chapter[] = [
@@ -120,6 +120,83 @@ export const CHAPTERS: Chapter[] = [
       w("測る道具も回路の一部になります。オシロスコープのプローブをつなぐと、普通は 10 MΩ と 10 pF ほどが加わります。", "Your instruments become part of the circuit. The probe of an oscilloscope usually adds about 10 MΩ and 10 pF."),
     ] },
   ] },
+  { id: "c-choose", title: w("部品の選び方：定格、誤差、大きさ", "Choosing parts: ratings, tolerance and size"), pieces: [
+    { p: w("回路図には「330 Ω」「10 µF」としか書いてありません。買う時には、ほかに、どれだけの熱や電圧に耐えるか、どれだけ正確か、どの大きさかを決めます。ここを間違えると、図は正しいのに、熱くなったり、時々止まったりします。", "A schematic only says “330 Ω” or “10 µF”. To buy a part you also decide how much heat or voltage it has to stand, how exact it is, and how large. Get that wrong, and the drawing is right but the real thing gets hot, or stops now and then.") },
+    { h: w("定格と余裕", "Ratings, and room to spare") },
+    { p: w("定格いっぱいで使わず、減らして使うことを、[ディレーティング](derating)といいます。部品のばらつき、電源のずれ、夏の暑さが重なっても、超えないようにするためです。次は、趣味や試作での目安です。製品では、部品メーカーの資料と、会社の決まりに従います。", "To use a part for less than its rating is called [derating](derating). It keeps you within the rating even when the parts are off, the supply is high and it is a hot day. These are guides for hobby work and first tries. For a product, follow what the maker of the part and your company say.") },
+    { table: [
+      [w("部品", "Part"), w("見る定格", "The rating"), w("目安", "A guide"), w("理由", "Why")],
+      [w("抵抗", "Resistor"), w("電力（W）", "Power (W)"), w("計算した熱の 2 倍以上の定格", "Rated for at least twice the heat"), w("熱くなるほど、値がずれて弱る。[例](resistor-power.html)", "Heat shifts its value and wears it out. [Example](resistor-power.html)")],
+      [w("セラミックコンデンサー", "Ceramic capacitor"), w("耐圧（V）", "Voltage (V)"), w("使う電圧の 2 倍ほど", "About twice what it gets"), w("壊れるからというより、電圧で容量が減るから。[例](cap-shrink.html)", "Less because it may break than because voltage takes capacitance away. [Example](cap-shrink.html)")],
+      [w("電解コンデンサー", "Electrolytic capacitor"), w("耐圧、温度、リプル電流", "Voltage, temperature, ripple current"), w("耐圧は 1.5〜2 倍。できれば 105 ℃ の品", "1.5 to 2 times the voltage; one for 105 °C if you can"), w("熱で寿命が縮む", "Heat shortens its life")],
+      [w("タンタルコンデンサー", "Tantalum capacitor"), w("耐圧", "Voltage"), w("使う電圧の 2 倍以上", "At least twice what it gets"), w("壊れる時にショートし、燃えることがある", "It fails as a short circuit and may burn")],
+      [w("LED、ダイオード", "LED, diode"), w("電流、逆向きの電圧", "Current, reverse voltage"), w("最大の半分ほどまで", "Up to about half"), w("熱で暗くなり、寿命が縮む", "Heat makes an LED dimmer and shortens its life")],
+      [w("トランジスター、MOSFET", "Transistor, MOSFET"), w("電圧、電流、温度", "Voltage, current, temperature"), w("電圧は 1.5〜2 倍の品", "Rated for 1.5 to 2 times the voltage"), w("コイルを切った瞬間に、電源より高い電圧が出る。[例](coil-current.html)", "Turning a coil off gives more than the supply. [Example](coil-current.html)")],
+      [w("IC、レギュレーター", "IC, regulator"), w("推奨動作条件、チップの温度", "Recommended conditions, temperature of the chip"), w("チップが 100 ℃ 以下", "Chip at 100 °C or less"), w("多くは 125 ℃ か 150 ℃ が限り。[例](heat.html)", "Most end at 125 or 150 °C. [Example](heat.html)")],
+    ] },
+    { h: w("熱と大きさ", "Heat and size") },
+    { p: w("同じ熱を出すなら、小さい部品ほど熱くなります。熱を逃がす面が小さいからです。だから、定格は大きさで決まります。しかも、定格は「まわりが 70 ℃ まで」のような条件つきです。それより熱い場所では減らします。155 ℃ で 0 になる 1/10 W の抵抗なら、100 ℃ の場所で使えるのは約 0.065 W です。", "With the same heat a smaller part gets hotter, as it has less surface to give it off. That is why ratings go with size. They also have conditions, such as air of up to 70 °C. In a hotter place you may use less. A 1/10 W resistor that ends at 155 °C takes about 0.065 W in air of 100 °C.") },
+    { h: w("チップ部品の大きさ", "The sizes of chips") },
+    { table: [
+      [w("mm の呼び方", "Name in mm"), w("インチの呼び方", "Name in inches"), w("大きさ", "Size"), w("抵抗の定格の例", "Rating of a resistor, usually"), w("手で付けるなら", "Soldering by hand")],
+      [w("1005", "1005"), w("0402", "0402"), w("1.0 × 0.5 mm", "1.0 × 0.5 mm"), w("1/16 W", "1/16 W"), w("拡大鏡が要る", "Takes a magnifier")],
+      [w("1608", "1608"), w("0603", "0603"), w("1.6 × 0.8 mm", "1.6 × 0.8 mm"), w("1/10 W", "1/10 W"), w("慣れればできる", "Possible with practice")],
+      [w("2012", "2012"), w("0805", "0805"), w("2.0 × 1.25 mm", "2.0 × 1.25 mm"), w("1/8 W", "1/8 W"), w("初めてでも付けやすい", "A good first size")],
+      [w("3216", "3216"), w("1206", "1206"), w("3.2 × 1.6 mm", "3.2 × 1.6 mm"), w("1/4 W", "1/4 W"), w("いちばん楽。下に線を 1 本通せる", "The easiest; a track fits under it")],
+    ] },
+    { list: [
+      w("同じ数字が、mm とインチで別の大きさを指すことがあります。mm の 0603 は、0.6 × 0.3 mm の、ごく小さな部品です。注文する前に、寸法を見ます。", "The same number can mean two sizes. 0603 in millimetres is a tiny part of 0.6 × 0.3 mm. Look at the measures before you order."),
+      w("定格は例です。同じ 1608 の抵抗でも、0.33 W まで使える品もあります。", "The ratings are only what is usual. There are also 1608 resistors for 0.33 W."),
+      w("小さい抵抗は、かけてよい電圧も小さくなります。値が大きく、熱が少なくても、高い電圧には大きいサイズか、何本かの直列を使います。", "Small resistors also take less voltage. For a high voltage use a larger size or several in series, even where there is little heat."),
+      w("大きなセラミックコンデンサーは、基板が曲がると割れやすくなります。3216 より大きいものは、基板の端やねじ穴から離します。", "Large ceramic capacitors crack more easily when the board bends. Keep those above 3216 away from edges and screw holes."),
+    ] },
+    { h: w("コンデンサーの、実際の容量", "What a capacitor really has") },
+    { p: w("コンデンサーは、書いてある値のとおりとは限りません。誤差のほかに、減る理由がいくつもあり、重なります。くわしくは「[コンデンサーの実際の容量](real-capacitance)」と、[減った時の動き](cap-shrink.html)を見てください。", "A capacitor may not have the value it says. Besides its tolerance there are several things that take some away, and they add up. See [what a capacitor really has](real-capacitance) and [what happens when it has too little](cap-shrink.html).") },
+    { table: [
+      [w("種類", "Kind"), w("電圧をかけると", "With voltage"), w("温度で", "With temperature"), w("年月で", "Over the years"), w("向く所", "Good for")],
+      [w("セラミック C0G", "Ceramic C0G"), w("変わらない", "Stays"), w("ほぼ変わらない", "Hardly changes"), w("変わらない", "Stays"), w("時間を決める所、フィルター。大きな容量はない", "Timing and filters; no large values")],
+      [w("セラミック X7R、X5R", "Ceramic X7R, X5R"), w("減る。小さい部品ほど大きく減る", "Loses some; the smaller the part, the more"), w("±15 % まで（X7R は 125 ℃、X5R は 85 ℃ まで）", "Up to ±15 % (X7R to 125 °C, X5R to 85 °C)"), w("少し減る", "Loses a little"), w("IC のそば、電源", "Beside ICs, supplies")],
+      [w("電解", "Electrolytic"), w("変わらない", "Stays"), w("寒いと働きが鈍る", "Works less well in the cold"), w("乾いて減る。10 ℃ 下がると寿命は約 2 倍", "Dries out; lives about twice as long for each 10 °C less"), w("大きな容量を安く", "Large values at a low price")],
+    ] },
+    { h: w("誤差と値段", "Tolerance and price") },
+    { p: w("部品は、書いてある値から少しずれています。どこまでずれてよいかが[誤差（許容差）](tolerance)です。±5 % の抵抗は、10 倍までの間に 24 の値（E24 系列）、±1 % は 96 の値（E96 系列）が並びます。となりの値とのすき間が、誤差でほぼ埋まるように決めてあります。", "Parts are a little off from the value they say. The [tolerance](tolerance) tells how far they may be. Resistors of ±5 % come in 24 values for each step of ten (the E24 series), those of ±1 % in 96 (E96). They are set so that the tolerance nearly fills the gaps between them.") },
+    { list: [
+      w("チップ抵抗は、±5 % も ±1 % も、1 個ならわずかな値段です。ある店の 1000 個の値段では、±1 % は ±5 % の 1.6 倍ほどでした。全部 ±1 % にそろえて、種類を減らすのも、よい方法です。", "A single chip resistor costs next to nothing with ±5 % or ±1 %. By the thousand, one shop asked about 1.6 times as much for ±1 %. Taking ±1 % for all of them, and so fewer kinds, is a good way."),
+      w("±0.1 % は、薄い金属の膜で作る別の種類（薄膜）が中心で、何倍もします。測る回路の、比を決める所だけに使います。", "Those of ±0.1 % are mostly made with a thin metal film, and cost several times as much. Use them only where they set the ratio in something that measures."),
+      w("プルアップや LED の抵抗は、±5 % で困りません。値そのものも、10 kΩ が 4.7 kΩ でも動くことが多い所です。", "For pull-ups and LEDs ±5 % is fine. Often even another value would do, 4.7 kΩ instead of 10 kΩ."),
+      w("2 本の比で決まる所は、両方が逆向きにずれた時を計算します。やり方は[分圧の例](divider-tolerance.html)にあります。", "Where the ratio of two counts, work it out with both off in opposite ways, as in [the example with a divider](divider-tolerance.html)."),
+    ] },
+    { h: w("真ん中が抜けた、2 つの山", "Two humps, with nothing between") },
+    { spread: [
+      { name: w("昔の ±5 % の品", "±5 % in the old days"), shape: [0, 0, 0, 0, 0, 62, 80, 92, 97, 92, 80, 62, 0, 0, 0, 0, 0] },
+      { name: w("昔の ±10 % の品", "±10 % in the old days"), shape: [0, 13, 21, 32, 46, 0, 0, 0, 0, 0, 0, 0, 46, 32, 21, 13, 0] },
+      { name: w("今のチップ抵抗 ±5 %", "A ±5 % chip of today"), shape: [0, 0, 0, 0, 0, 0, 0, 2, 12, 46, 92, 58, 0, 0, 0, 0, 0] },
+    ], says: w("値のばらつき方の見取り図です。横は書いてある値からのずれ（−10 % から +10 %）、縦は個数です。測った数字ではなく、話の形を描いたものです。", "A sketch of how the values are spread. Across is how far they are off, from −10 % to +10 %, and upwards is how many. It shows the idea and is not measured.") },
+    { p: w("昔の炭素の抵抗は、作った後に 1 本ずつ測って選び分けていました。よく合ったものは ±5 % として高く売り、残りを ±10 % として売ります。すると ±10 % の袋には、真ん中の、いちばん合ったものがありません。分布は 2 つの山になります。昔の技術者が書き残している話です。", "Old carbon resistors were measured one by one after they were made, and sorted. The good ones were sold at a higher price as ±5 %, and the rest as ±10 %. So the best ones are missing from a bag of ±10 %, and its values make two humps. Engineers of the time have written about it."),  },
+    { p: w("今のチップ抵抗は、作る途中でレーザーで削り、ねらった値に合わせます。まとめて測った人の記録では、±5 % の品にも真ん中の穴はほとんど見られず、山は 1 つで、全体が少し片側に寄っていました。ただし、選び分けて売る部品は今もあります。トランジスターの hFE の区分（ランク）や、LED の明るさと色の区分が、それです。", "Today a laser trims each chip resistor to its value as it is made. People who measured many of them mostly found no gap in the middle, even with ±5 %: there was a single hump, moved a little to one side as a whole. But some parts are still sorted and sold in classes, such as transistors by hFE, and LEDs by brightness and colour.") },
+    { p: w("どちらの場合も、教訓は同じです。「±5 % と書いてあっても、たいてい真ん中だろう」とは考えません。同じ袋の部品は、そろって片側に寄っていることもあります。範囲の端の値で計算して、それでも動くようにします。", "Either way the lesson is the same. Never think that ±5 % will mostly be near the middle. All those from one bag may be off the same way. Work it out with the ends of the range, and see that it still works.") },
+    { h: w("表面実装の部品と、足のある部品", "Surface mount, and parts with leads") },
+    { table: [
+      [w("比べる所", "What to compare"), w("足のある部品（リード、DIP）", "With leads (through-hole, DIP)"), w("表面実装（チップ、SOP、QFN など）", "Surface mount (chips, SOP, QFN)")],
+      [w("付け方", "How it goes on"), w("穴に通して、裏ではんだ付け。ブレッドボードに挿せる", "Through holes, soldered on the back. Goes into a breadboard"), w("基板の面に載せて、はんだ付け。試す時は変換基板に付ける", "Sits on the face of the board. To try one, put it on an adapter board")],
+      [w("大きさと値段", "Size and price"), w("大きい。穴のある所は、裏側も使えない", "Large, and its holes take room on the back too"), w("小さい。機械で付けるので、作る数が多いほど安い", "Small. Machines place it, so it is cheap in numbers")],
+      [w("速い信号", "Fast signals"), w("足がコイルになる。10 mm の足で約 10 nH。[例](bypass-distance.html)", "The leads act as coils: about 10 nH for 10 mm. [Example](bypass-distance.html)"), w("足がない分、少ない。セラミックのチップで 1 nH ほど", "Less, without leads: about 1 nH for a ceramic chip")],
+      [w("熱の逃げ道", "Where the heat goes"), w("空気と、ねじで付ける放熱器", "Into the air, or a heat sink screwed on"), w("基板の銅。銅の広さで、使える電力が変わる。[例](heat.html)", "Into the copper of the board, whose size sets how much it takes. [Example](heat.html)")],
+      [w("力への強さ", "Force"), w("足が支えるので、抜き差しするコネクターや重い部品に向く", "The leads hold it: good for connectors and heavy parts"), w("はんだだけで付いている。強く押す所や、曲がる所は苦手", "Only the solder holds it. Not for places that are pushed or bent")],
+      [w("品ぞろえ", "What there is"), w("昔からの部品は多い。新しい IC には、ないことが多い", "Many of the older parts, but few new ICs"), w("新しい IC は、ほとんどがこちらだけ", "Most new ICs come only this way")],
+    ] },
+    { p: w("迷ったら、試作は足のある部品とモジュール、基板にする時は 2012 か 1608 のチップ、と分けると進めやすくなります。回路図は同じでも、形が変われば、耐えられる熱と、線の長さが変わります。そこだけは計算し直します。", "If in doubt, try things out with leaded parts and modules, and use chips of 2012 or 1608 once you make a board. The schematic stays the same, but another shape takes another amount of heat and has other lengths of wire. Work those out again.") },
+    { h: w("いくつも入った部品", "Several in one part") },
+    { p: w("同じ部品をいくつも並べる時は、1 つにまとまった部品があります。場所と手間が減るだけでなく、中どうしの値がよくそろい、温度もいっしょに変わるので、比が大事な回路にも向きます。", "Where the same part is needed many times, there are parts with several in one. They save room and work. Those inside are also close to each other and change together with temperature, which is good where a ratio counts.") },
+    { table: [
+      [w("部品", "Part"), w("中身", "What is inside"), w("使う所", "Where")],
+      [w("集合抵抗（共通端子つき）", "Resistor array with a common pin"), w("4〜8 本。片側が 1 本の足に集まる", "Four to eight, one end of all on a single pin"), w("プルアップ、LED。[例](resistor-array.html)", "Pull-ups, LEDs. [Example](resistor-array.html)")],
+      [w("集合抵抗（独立）", "Resistor array, each on its own"), w("2〜8 本。それぞれに足が 2 本", "Two to eight, with two pins each"), w("信号の線に 1 本ずつ入れる所。[差動増幅](amp-difference.html)には精密な品", "One in each signal line; precise ones for [a difference amplifier](amp-difference.html)")],
+      [w("トランジスターアレイ", "Transistor array"), w("ダーリントン 7〜8 個と、還流ダイオード（ULN2003 など）", "Seven or eight Darlington pairs with flyback diodes, such as the ULN2003"), w("リレー、モーター。[例](relay-ic.html)", "Relays, motors. [Example](relay-ic.html)")],
+      [w("抵抗入りトランジスター", "Transistor with resistors"), w("トランジスター 1 つと抵抗 2 本", "A transistor and two resistors"), w("端子から直接つなぐ所。[例](digital-switch.html)", "Straight from a pin. [Example](digital-switch.html)")],
+    ] },
+    { p: w("気を付けるのは、熱です。中の部品が温め合うので、全部を使うと、1 本ごとの定格の合計までは使えません。ある 9 本足の集合抵抗は、1 本なら 0.2 W ですが、8 本の合計は約 1.1 W までです。1 つが壊れたら全部を替えることと、線を 1 か所に集める必要があることも、覚えておきます。", "Mind the heat. Those inside warm each other, so all together take less than their ratings added up. One array with nine pins takes 0.2 W in one resistor, but about 1.1 W in all eight. Also remember that when one breaks all have to be replaced, and that all the wires have to come to one place.") },
+  ] },
   { id: "c-safe", title: w("実物で試す前に", "Before you build one"), pieces: [
     { p: w("回路の多くは 3.3 V か 5 V で動き、触っても感電しません。それでも、熱、火、部品の破裂には気を付けます。", "Most of these circuits run on 3.3 V or 5 V, which will not give you a shock. Heat, fire and bursting parts are still something to mind.") },
     { h: w("してはいけないこと", "Do not") },
@@ -181,9 +258,9 @@ export const CHAPTERS: Chapter[] = [
 
 /** The words of `learn/*.json`, each once, in the order one meets them. */
 export const GLOSSARY: { id: string; title: Words; keys: string }[] = [
-  { id: "g-base", title: w("電気の基礎", "The basics"), keys: "voltage current ohm prefix kirchhoff series-parallel divider power max-rating" },
+  { id: "g-base", title: w("電気の基礎", "The basics"), keys: "voltage current ohm prefix kirchhoff series-parallel divider power max-rating tolerance derating" },
   { id: "g-pins", title: w("マイコンの端子", "Pins"), keys: "high-low output-pin input-pin pull-up open-drain bounce interrupt reset" },
-  { id: "g-delay", title: w("コンデンサーとコイル", "Capacitors and coils"), keys: "capacitor charge rc-time rc-filter stray bypass inductor freewheel stored resonance noise" },
+  { id: "g-delay", title: w("コンデンサーとコイル", "Capacitors and coils"), keys: "capacitor charge rc-time rc-filter stray bypass real-capacitance inductor freewheel stored resonance noise" },
   { id: "g-semi", title: w("ダイオードとトランジスター", "Diodes and transistors"), keys: "diode led schottky zener bjt saturation digital-transistor mosfet pmos body-diode ideal-diode low-high-side gate-charge level-shift jfet cmos" },
   { id: "g-wave", title: w("揺れる電圧", "Voltages that swing"), keys: "frequency pwm sine rms reactance power-factor ac-coupling gain oscillation timer555 crystal" },
   { id: "g-mains", title: w("コンセントの電気", "Mains electricity"), keys: "mains earth three-phase" },

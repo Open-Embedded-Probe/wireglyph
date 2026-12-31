@@ -145,6 +145,7 @@
   "stairs": "the output of {0} has {1} and changes as soon as the numbers for both sides have come; in a real one a filter smooths the steps, and they come out a little later",
   "filament": "{0} has about 1/{1} of its resistance while it is cold, and takes about {2} at its voltage to come to its full glow",
   "slew": "the output of {0} changes by no more than {1}",
+  "short": "the output of {0} gives or takes no more than {1}",
   "eye": "{0} pulls OUT Low once {1} has flashed {3} times at {2} (±10 %), and lets go as long after the last flash. {4} inside then holds it High. How far away it is, which way it looks and other light are left out: the light of {1} always gets there",
   "sonar": "{0} waits for TRIG to be High for 10 µs or more. {1} after that has gone Low again, ECHO goes High, for {2} per cm: as long as a sound takes to go there and back. It works from {3} to {4} cm; sound that does not come back, and errors, are left out",
   "leans": "{0} is taken to be at rest and to lean: X is the sine of the pull of the earth, Z the cosine, and Y is 0. It gives 0 until {1} and one more sample have gone by since it began to measure. Being moved, noise, errors, taps, its memory for many samples and its INT pins are left out",

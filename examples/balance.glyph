@@ -1,0 +1,64 @@
+title 直列の電池を、そろえて充電する
+I1   GND P2  50mA "充電器"
+BAT1 P2  P1  4.2V 100m "上の電池"
+SW1  P2  A
+R1   A   P1  82
+BAT2 P1  GND 3.9V 100m "下の電池"
+SW2  P1  B
+R2   B   GND 82
+
+@drive
+  time 10
+  SW1 on 3..10
+
+@show
+  slider I1 10m..200m
+  slider R1 R2 47..220
+  wave BAT1 BAT2 R1
+  at 6
+  note "リチウムイオン電池を 2 本直列にすると、同じ電流で充電されます。でも、初めの残りが違うと、片方が先にいっぱいになります。そのまま続けると、先にいっぱいになったほうは充電しすぎになり、危険です。"
+  note "そこで、電池のそれぞれに、スイッチと抵抗を並べておきます。いっぱいになった BAT1 の横の SW1 を閉じると、充電の電流は R1 へ回り、BAT2 だけが充電を続けます。これをセルバランスといいます。"
+  note "図のスイッチは、実物では電池を見張る IC の中の MOSFET です。1 本の電池の充電は「[リチウムイオン電池を充電する](li-ion.html)」にあります。"
+
+@learn
+  need voltage current ohm li-ion kirchhoff
+  need "電池の電圧と残り" "リチウムイオン電池は、減ってくると 3.5 V ほど、いっぱいで 4.2 V です。電圧を見れば、おおよその残りが分かります。4.2 V を超えて充電してはいけません。"
+  why "なぜ、電池はそろわなくなるのか" "同じ型の電池でも、ためられる量や、置いておくだけで減る量が少しずつ違うからです。充電と放電を繰り返すうちに、差が積み重なります。"
+  why "なぜ、全体の 8.4 V だけを見ていてはいけないのか" "合わせて 8.4 V でも、4.4 V と 4.0 V に分かれているかもしれないからです。4.4 V のほうは、発火するおそれがあります。1 本ずつの電圧を見なければ分かりません。"
+  why "なぜ、R1 は 82 Ω なのか" "4.2 V をかけた時に、充電の電流とほぼ同じ 50 mA が流れるからです。大きすぎると、残りの電流が、いっぱいの電池に入り続けます。小さすぎると、熱が増え、電池が減っていきます。"
+  care "自分で組む時は、バランス付きの保護回路を買う" "リチウムイオン電池は、4.25 V を超えると危険になり始めます。この図は、しくみを知るためのものです。実際には、検査された保護基板や充電器を使います。"
+  care "回した電流は、熱になる" "R1 に流れた分は、すべて熱です。だから大きな電流は回せません。実物の IC は 50 mA から 100 mA ほどで、時間をかけてそろえます。"
+  care "違う電池を混ぜない" "容量の違うもの、古いものと新しいものを直列にすると、差が大きすぎてそろえきれません。同じ時に買った同じ型を、組にして使います。"
+  care "充電の電流が多い時は、充電を止める" "I1 を 200 mA にすると、R1 だけでは引き受けきれず、BAT1 に電流が入り続けます。充電器は、どれか 1 本でもいっぱいに近づいたら、電流を減らすか止めます。"
+  step 1 "SW1 も SW2 も開いています。充電の電流は、2 本の電池を順に通ります。BAT1 に {I(BAT1)}、BAT2 にも {I(BAT2)} です。"
+  step 6 "BAT1 が 4.2 V になったので、SW1 が閉じました。電流は R1 へ {I(R1)} 回り、BAT1 にはほとんど入りません。BAT2 には、変わらず {I(BAT2)} 入っています。"
+  step 6 I1=200m "充電の電流を 200 mA にした場合です。R1 が引き受けるのは {I(R1)} だけで、残りの {I(BAT1)} が、いっぱいの BAT1 に入ってしまいます。"
+  calc IB = BAT1 / R1 A "R1 が引き受ける電流です。オームの法則で決まります。"
+  calc BAT1 * IB W "R1 の熱です。小さな抵抗なら、触って熱いほどになります。"
+  calc 100mA * 3600s / IB s "2 本の差が 100 mAh ある時に、そろうまでの時間です。2 時間ほどかかります。"
+
+@style
+  lang ja
+
+@text en
+  title Charging batteries in series evenly
+  I1 "charger"
+  BAT1 "upper cell"
+  BAT2 "lower cell"
+  note "Two lithium-ion cells in series are charged by the same current. If one had more in it to begin with, it is full first. Going on would overcharge that one, which is dangerous."
+  note "So each cell has a switch and a resistor beside it. BAT1 is full, SW1 closes, and the current goes round through R1, while BAT2 goes on charging. This is called cell balancing."
+  note "In a real one the switches are MOSFETs in the IC that watches the cells. For a single cell see “[Charging a lithium-ion battery](li-ion.html)”."
+  need "The voltage of a cell and what is left in it" "A lithium-ion cell has some 3.5 V when it runs low and 4.2 V when it is full. So its voltage tells roughly how much is left. Never charge one beyond 4.2 V."
+  why "Why cells drift apart" "Even cells of the same type differ a little in how much they hold and in how fast they run down by themselves. With each charge and discharge the difference grows."
+  why "Why 8.4 V for both is not enough to go by" "It could be 4.4 V and 4.0 V, and the one at 4.4 V may catch fire. Only the voltage of each cell tells."
+  why "Why R1 has 82 Ω" "At 4.2 V it takes 50 mA, about as much as the charger gives. With more ohms the rest would go on into the full cell. With fewer there is more heat, and the cell runs down."
+  care "Buy a protection board with balancing" "Lithium-ion cells begin to be dangerous above 4.25 V. This picture is for seeing how it works. In practice use a board and a charger that have been tested."
+  care "What goes round turns into heat" "All that flows in R1 does. So it cannot be much. Real ICs take some 50 mA to 100 mA and level the cells slowly."
+  care "Do not mix cells" "With different capacities, or an old and a new one, the difference is too great to be levelled. Use cells of the same type bought together."
+  care "Too much charging current" "Set I1 to 200 mA: R1 cannot take it all, and the rest still goes into BAT1. A charger has to give less, or stop, as soon as any one of the cells is almost full."
+  step "Both switches are open. The current goes through one cell after the other: {I(BAT1)} into BAT1 and {I(BAT2)} into BAT2."
+  step "BAT1 has come to 4.2 V, so SW1 has closed. {I(R1)} go round through R1, and hardly any into BAT1. BAT2 still gets its {I(BAT2)}."
+  step "With 200 mA from the charger. R1 only takes {I(R1)}, and the other {I(BAT1)} go into BAT1, which is full."
+  calc "What R1 takes, by Ohm's law."
+  calc "The heat of R1. A small resistor gets hot to the touch."
+  calc "How long it takes to level a difference of 100 mAh: some two hours."

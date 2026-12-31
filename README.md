@@ -98,7 +98,7 @@ From the first line that begins with `@` on, the text is about what moves, what 
 | `IGBT1 C G E 5V 1.7V 20A` | IGBT: collector, gate, emitter. The values are the voltage of its gate at which it begins, and what is left across it at that current (with 15 V at its gate). These are what it has if you leave them out |
 | `SCR1 A G K 5mA 10mA` | Thyristor: anode, gate, cathode. The values are the current of its gate that turns it on and the one it needs to stay on; these are what it has if they are left out. `TRIAC1 T2 G T1 5mA` is a triac, which carries a current either way |
 | `REF1 K R A 2.5V` | Shunt reference such as a TL431: cathode, reference, anode. The value is the voltage its reference terminal is held at. With two names, as in `REF1 K A`, the reference terminal is on the cathode |
-| `OP1 OUT IN+ IN- 5V` | Op-amp: output, then its two inputs. The value is its supply, from 0 V up; write `±12V` or `-5V 5V` for one with a negative supply. Without it, the first supply in the text, and from the negative one up if there is one. `out 3.5V` is for one whose output does not come up to its supply, and `slew 0.5V/us` for one whose output can change only that fast. With the output on `IN-`, as in `OP1 OUT IN OUT`, it is a voltage follower |
+| `OP1 OUT IN+ IN- 5V` | Op-amp: output, then its two inputs. The value is its supply, from 0 V up; write `±12V` or `-5V 5V` for one with a negative supply. Without it, the first supply in the text, and from the negative one up if there is one. `out 3.5V` is for one whose output does not come up to its supply, `slew 0.5V/us` for one whose output can change only that fast, and `short 20mA` for one whose output gives no more than that current. With the output on `IN-`, as in `OP1 OUT IN OUT`, it is a voltage follower |
 | `CMP1 OUT IN+ IN- 5V` | Comparator. Add `open-drain` for one that only pulls down |
 | `AMP1 OUT IN+ IN- 50 3.3V` | An amplifier with a fixed gain, such as a current-sense amplifier: its output is so many times the difference of its inputs. Its supply is written as that of an op-amp. In place of the number it may say which one it is, `INA180A1` to `INA180A4` (20, 50, 100 or 200 times). The `LM386` is for a speaker and amplifies 20 times; `AMP1 OUT IN GND LM386 100 9V` has it do up to 200 |
 | `NAND1 OUT A B 3.3V` | Logic gate: output, then its inputs. `NOT` and `BUF` have one input; `AND`, `OR`, `NAND`, `NOR`, `XOR` and `XNOR` have two. Add `schmitt` for one with hysteresis at its inputs, `open-drain` for one that only pulls down |
@@ -922,7 +922,7 @@ Components are worked out with simple models, so expect differences from real on
 - An IGBT keeps about 0.8 V across it while it is on, and more as its current goes up. It carries nothing backwards and stands 600 V. The capacitance of its gate, and the current that goes on for a moment after it is turned off, are left out.
 - A thyristor or a triac that is on has about 0.9 V left across it, and it stands 600 V. That a fast change of voltage can turn it on, and that it takes time to recover, is left out.
 - A shunt reference never has less than about 1.9 V across it. The least current it needs to work, about 1 mA for a TL431, is left out, so choose its resistor with that in mind.
-- An op-amp amplifies the difference of its inputs up to 100,000 times. The higher the frequency, the less it does, and at 1 MHz it no longer amplifies. Its output has 10 Ω and goes all the way to its supply if no `out` is given. Its inputs draw no current. How fast its output changes is limited only where `slew` says so. Offset voltage and a limit to the output current are left out. An amplifier with a fixed gain (`AMP1`) follows up to 1 MHz, and works with inputs above its supply.
+- An op-amp amplifies the difference of its inputs up to 100,000 times. The higher the frequency, the less it does, and at 1 MHz it no longer amplifies. Its output has 10 Ω and goes all the way to its supply if no `out` is given. Its inputs draw no current. How fast its output changes is limited only where `slew` says so, and the current it gives only where `short` does. Offset voltage is left out. An amplifier with a fixed gain (`AMP1`) follows up to 1 MHz, and works with inputs above its supply.
 - A logic gate goes over at half its supply. With `schmitt` it does so at 60 % on the way up and at 35 % on the way down. Its output has 50 Ω.
 - The output of a flip-flop is Low at first. In a real one nothing is certain just after the supply comes on. Its clock is High over half the supply. A 555 timer goes all the way to its supply, as a CMOS one does, and pulls `DIS` down with 10 Ω. The outputs of both have 50 Ω, and their delays are left out.
 - The High of an `NE555` is 1.3 V under its supply at 1 mA and 1.6 V at 100 mA. Its Low has 20 Ω and its `DISCH` 19 Ω. An `LMC555` has 150 Ω when High, 38 Ω when Low and 15 Ω at its `DISCH`. These follow the typical values at 5 V in their datasheets. The current of their inputs, and their delays, are left out.
@@ -1046,6 +1046,9 @@ The difficulty goes from 1 to 5. ★1 has a few parts and a single thing to see,
 | Two ways to connect batteries: in series and in parallel | ★☆☆☆☆ | [batteries.glyph](examples/batteries.glyph) | [SVG](examples/batteries.en.svg) |
 | A diode lets current through one way only | ★☆☆☆☆ | [diode-one-way.glyph](examples/diode-one-way.glyph) | [SVG](examples/diode-one-way.en.svg) |
 | The forward voltage of three kinds of diode | ★☆☆☆☆ | [diodes.glyph](examples/diodes.glyph) | [SVG](examples/diodes.en.svg) |
+| The heat of a resistor and its rating: how large it has to be | ★★☆☆☆ | [resistor-power.glyph](examples/resistor-power.glyph) | [SVG](examples/resistor-power.en.svg) |
+| A resistor array: the resistors of four LEDs in one part | ★★☆☆☆ | [resistor-array.glyph](examples/resistor-array.glyph) | [SVG](examples/resistor-array.en.svg) |
+| How far the tolerance of the resistors puts a divider off | ★★☆☆☆ | [divider-tolerance.glyph](examples/divider-tolerance.glyph) | [SVG](examples/divider-tolerance.en.svg) |
 | Lighting an LED with a digital transistor | ★★☆☆☆ | [digital-switch.glyph](examples/digital-switch.glyph) | [SVG](examples/digital-switch.en.svg) |
 | Lighting an LED with a single transistor | ★★☆☆☆ | [transistor-switch.glyph](examples/transistor-switch.glyph) | [SVG](examples/transistor-switch.en.svg) |
 | Inside a digital transistor: two resistors and a transistor | ★★☆☆☆ | [digital-inside.glyph](examples/digital-inside.glyph) | [SVG](examples/digital-inside.en.svg) |
@@ -1071,6 +1074,7 @@ The difficulty goes from 1 to 5. ★1 has a few parts and a single thing to see,
 | Narrowing the range of a knob | ★★☆☆☆ | [pot-range.glyph](examples/pot-range.glyph) | [SVG](examples/pot-range.en.svg) |
 | A matrix of keys | ★★☆☆☆ | [key-matrix.glyph](examples/key-matrix.glyph) | [SVG](examples/key-matrix.en.svg) |
 | Telling an open door by a magnet | ★★☆☆☆ | [reed.glyph](examples/reed.glyph) | [SVG](examples/reed.en.svg) |
+| Counting turns with a Hall switch | ★★☆☆☆ | [hall-switch.glyph](examples/hall-switch.glyph) | [SVG](examples/hall-switch.en.svg) |
 | A transistor on a pin that is looked at while starting | ★★★☆☆ | [strap-pin.glyph](examples/strap-pin.glyph) | [SVG](examples/strap-pin.en.svg) |
 | A button that turns a light on and off by turns | ★★★☆☆ | [toggle.glyph](examples/toggle.glyph) | [SVG](examples/toggle.en.svg) |
 | A changeover switch without bouncing | ★★★☆☆ | [debounce-latch.glyph](examples/debounce-latch.glyph) | [SVG](examples/debounce-latch.en.svg) |
@@ -1081,6 +1085,7 @@ The difficulty goes from 1 to 5. ★1 has a few parts and a single thing to see,
 | Reading a joystick with a converter over I2C | ★★★☆☆ | [joystick.glyph](examples/joystick.glyph) | [SVG](examples/joystick.en.svg) |
 | Telling a touch | ★★★☆☆ | [touch.glyph](examples/touch.glyph) | [SVG](examples/touch.en.svg) |
 | Reading a temperature with a pin that has no A/D converter | ★★★☆☆ | [rc-timing.glyph](examples/rc-timing.glyph) | [SVG](examples/rc-timing.en.svg) |
+| Reading where a resistive touch panel is touched | ★★★★☆ | [touch-panel.glyph](examples/touch-panel.glyph) | [SVG](examples/touch-panel.en.svg) |
 | Fewer pins for a matrix of keys, with a 74HC138 | ★★★★☆ | [key-decoder.glyph](examples/key-decoder.glyph) | [SVG](examples/key-decoder.en.svg) |
 | Reading a matrix of keys over the two lines of I2C | ★★★★☆ | [key-expander.glyph](examples/key-expander.glyph) | [SVG](examples/key-expander.en.svg) |
 
@@ -1133,6 +1138,7 @@ The difficulty goes from 1 to 5. ★1 has a few parts and a single thing to see,
 | Telling white from black by the light that comes back | ★★☆☆☆ | [line-sensor.glyph](examples/line-sensor.glyph) | [SVG](examples/line-sensor.en.svg) |
 | Reading light with a photodiode and one resistor | ★★☆☆☆ | [photodiode-one.glyph](examples/photodiode-one.glyph) | [SVG](examples/photodiode-one.en.svg) |
 | Measuring a distance by how long a sound takes to come back | ★★☆☆☆ | [distance.glyph](examples/distance.glyph) | [SVG](examples/distance.en.svg) |
+| Reading how hard something is pressed | ★★☆☆☆ | [fsr.glyph](examples/fsr.glyph) | [SVG](examples/fsr.en.svg) |
 | Every pin of a sensor | ★★☆☆☆ | [sensor-pins.glyph](examples/sensor-pins.glyph) | [SVG](examples/sensor-pins.en.svg) |
 | Reading a temperature over I2C | ★★★☆☆ | [temperature-i2c.glyph](examples/temperature-i2c.glyph) | [SVG](examples/temperature-i2c.en.svg) |
 | Measuring light with an LED | ★★★☆☆ | [led-light.glyph](examples/led-light.glyph) | [SVG](examples/led-light.en.svg) |
@@ -1225,6 +1231,7 @@ The difficulty goes from 1 to 5. ★1 has a few parts and a single thing to see,
 | Difference amplifier: only what two lines differ by | ★★★☆☆ | [amp-difference.glyph](examples/amp-difference.glyph) | [SVG](examples/amp-difference.en.svg) |
 | The offset of an op-amp: the smaller the voltage, the more it matters | ★★★☆☆ | [offset.glyph](examples/offset.glyph) | [SVG](examples/offset.en.svg) |
 | The output of an op-amp cannot change at once | ★★★☆☆ | [slew.glyph](examples/slew.glyph) | [SVG](examples/slew.en.svg) |
+| The output of an op-amp only gives so much current | ★★★☆☆ | [op-limit.glyph](examples/op-limit.glyph) | [SVG](examples/op-limit.en.svg) |
 | Integrator: adding up all that comes in | ★★★☆☆ | [integrator.glyph](examples/integrator.glyph) | [SVG](examples/integrator.en.svg) |
 | Differentiator: how fast it changes, as a voltage | ★★★☆☆ | [differentiator.glyph](examples/differentiator.glyph) | [SVG](examples/differentiator.en.svg) |
 | Remembering the highest point | ★★★☆☆ | [peak-hold.glyph](examples/peak-hold.glyph) | [SVG](examples/peak-hold.en.svg) |
@@ -1243,6 +1250,7 @@ The difficulty goes from 1 to 5. ★1 has a few parts and a single thing to see,
 | Keeping to a target: proportional and integral (PI control) | ★★★★☆ | [pi-control.glyph](examples/pi-control.glyph) | [SVG](examples/pi-control.en.svg) |
 | A voltage measured as a time, against one that climbs | ★★★★☆ | [adc-slope.glyph](examples/adc-slope.glyph) | [SVG](examples/adc-slope.en.svg) |
 | What is in an op-amp, as a circuit of three stages | ★★★★★ | [op-amp-model.glyph](examples/op-amp-model.glyph) | [SVG](examples/op-amp-model.en.svg) |
+| Phase margin: telling beforehand whether it will ring | ★★★★★ | [phase-margin.glyph](examples/phase-margin.glyph) | [SVG](examples/phase-margin.en.svg) |
 | A voltage as the share of High: delta-sigma conversion | ★★★★★ | [adc-sigma.glyph](examples/adc-sigma.glyph) | [SVG](examples/adc-sigma.en.svg) |
 
 ### Basics of transistors and MOSFETs
@@ -1367,8 +1375,10 @@ The difficulty goes from 1 to 5. ★1 has a few parts and a single thing to see,
 | Turning a servo by how long its pulses are | ★★☆☆☆ | [servo.glyph](examples/servo.glyph) | [SVG](examples/servo.en.svg) |
 | Choosing which way a motor turns | ★★☆☆☆ | [select.glyph](examples/select.glyph) | [SVG](examples/select.en.svg) |
 | The same current with a single part | ★★☆☆☆ | [jfet-constant.glyph](examples/jfet-constant.glyph) | [SVG](examples/jfet-constant.en.svg) |
+| Turning a motor by hand to make electricity | ★★☆☆☆ | [dynamo.glyph](examples/dynamo.glyph) | [SVG](examples/dynamo.en.svg) |
 | Measuring a current | ★★☆☆☆ | [current-sense.glyph](examples/current-sense.glyph) | [SVG](examples/current-sense.en.svg) |
 | Measuring a current by its magnetic field with an ACS712 | ★★☆☆☆ | [current-hall.glyph](examples/current-hall.glyph) | [SVG](examples/current-hall.en.svg) |
+| A Peltier element: too much current, and it no longer cools | ★★★☆☆ | [peltier.glyph](examples/peltier.glyph) | [SVG](examples/peltier.en.svg) |
 | Switching parts at 12 V on the side of the supply | ★★★☆☆ | [high-side-array.glyph](examples/high-side-array.glyph) | [SVG](examples/high-side-array.en.svg) |
 | Switching a relay off fast: a Zener added to the diode | ★★★☆☆ | [relay-fast.glyph](examples/relay-fast.glyph) | [SVG](examples/relay-fast.en.svg) |
 | A relay that keeps itself on | ★★★☆☆ | [relay-hold.glyph](examples/relay-hold.glyph) | [SVG](examples/relay-hold.en.svg) |
@@ -1462,6 +1472,7 @@ The difficulty goes from 1 to 5. ★1 has a few parts and a single thing to see,
 | Bypass capacitors: 0.1 µF close to a part | ★★★☆☆ | [bypass.glyph](examples/bypass.glyph) | [SVG](examples/bypass.en.svg) |
 | Keeping noise out of an analog supply | ★★★☆☆ | [bead.glyph](examples/bead.glyph) | [SVG](examples/bead.en.svg) |
 | Turning off a regulator while it is not in use | ★★★☆☆ | [ldo-enable.glyph](examples/ldo-enable.glyph) | [SVG](examples/ldo-enable.en.svg) |
+| Turning on supplies in order | ★★★☆☆ | [power-sequence.glyph](examples/power-sequence.glyph) | [SVG](examples/power-sequence.en.svg) |
 | A supply from a Zener diode and a transistor | ★★★☆☆ | [supply-transistor.glyph](examples/supply-transistor.glyph) | [SVG](examples/supply-transistor.en.svg) |
 | Finding how hot a part gets with Ohm's law | ★★★☆☆ | [heat.glyph](examples/heat.glyph) | [SVG](examples/heat.en.svg) |
 | Direct current of alternating current | ★★★☆☆ | [rectifier.glyph](examples/rectifier.glyph) | [SVG](examples/rectifier.en.svg) |
@@ -1481,6 +1492,7 @@ The difficulty goes from 1 to 5. ★1 has a few parts and a single thing to see,
 | The supply dips as an SD card goes in | ★★★☆☆ | [sd-insert.glyph](examples/sd-insert.glyph) | [SVG](examples/sd-insert.en.svg) |
 | The distance of a bypass capacitor: 5 mm and 5 cm | ★★★★☆ | [bypass-distance.glyph](examples/bypass-distance.glyph) | [SVG](examples/bypass-distance.en.svg) |
 | The size of a bypass capacitor: what 0.1 µF and 47 µF do | ★★★★☆ | [bypass-bulk.glyph](examples/bypass-bulk.glyph) | [SVG](examples/bypass-bulk.en.svg) |
+| A capacitor marked 10 µF that is not 10 µF | ★★★★☆ | [cap-shrink.glyph](examples/cap-shrink.glyph) | [SVG](examples/cap-shrink.en.svg) |
 | Diodes and capacitors stacked up to four times the voltage | ★★★★☆ | [multiplier.glyph](examples/multiplier.glyph) | [SVG](examples/multiplier.en.svg) |
 | Making 3.3 V from 5 V | ★★★★☆ | [buck.glyph](examples/buck.glyph) | [SVG](examples/buck.en.svg) |
 | A coil makes a voltage higher than the supply | ★★★★☆ | [boost.glyph](examples/boost.glyph) | [SVG](examples/boost.en.svg) |
@@ -1489,10 +1501,12 @@ The difficulty goes from 1 to 5. ★1 has a few parts and a single thing to see,
 | On by a button, off by the MCU itself | ★★★★☆ | [soft-latch.glyph](examples/soft-latch.glyph) | [SVG](examples/soft-latch.en.svg) |
 | The output impedance of a supply over the frequency | ★★★★☆ | [supply-impedance.glyph](examples/supply-impedance.glyph) | [SVG](examples/supply-impedance.en.svg) |
 | Power for a coil that is not joined (wireless power) | ★★★★☆ | [wireless-power.glyph](examples/wireless-power.glyph) | [SVG](examples/wireless-power.en.svg) |
+| A steady current for bright LEDs, by a coil | ★★★★☆ | [led-buck.glyph](examples/led-buck.glyph) | [SVG](examples/led-buck.en.svg) |
 | The same voltage from a battery that is higher or lower: SEPIC | ★★★★★ | [sepic.glyph](examples/sepic.glyph) | [SVG](examples/sepic.en.svg) |
 | 5 V from 12 V with a DC/DC converter IC | ★★★★★ | [buck-ic.glyph](examples/buck-ic.glyph) | [SVG](examples/buck-ic.en.svg) |
 | 12 V from 5 V with a DC/DC converter IC | ★★★★★ | [boost-ic.glyph](examples/boost-ic.glyph) | [SVG](examples/boost-ic.en.svg) |
 | An isolated supply | ★★★★★ | [flyback.glyph](examples/flyback.glyph) | [SVG](examples/flyback.en.svg) |
+| Drawing current in the shape of the mains wave (PFC) | ★★★★★ | [pfc.glyph](examples/pfc.glyph) | [SVG](examples/pfc.en.svg) |
 | Lighting an LED from one battery that is nearly empty | ★★★★★ | [joule-thief.glyph](examples/joule-thief.glyph) | [SVG](examples/joule-thief.en.svg) |
 
 ### USB, and guarding a supply
@@ -1512,6 +1526,7 @@ The difficulty goes from 1 to 5. ★1 has a few parts and a single thing to see,
 | One USB port for two parts in turn | ★★★☆☆ | [usb-switch.glyph](examples/usb-switch.glyph) | [SVG](examples/usb-switch.en.svg) |
 | Charging a lithium-ion battery | ★★★☆☆ | [li-ion.glyph](examples/li-ion.glyph) | [SVG](examples/li-ion.en.svg) |
 | Two LEDs that tell charging from done | ★★★☆☆ | [li-ion-leds.glyph](examples/li-ion-leds.glyph) | [SVG](examples/li-ion-leds.en.svg) |
+| Charging batteries in series evenly | ★★★☆☆ | [balance.glyph](examples/balance.glyph) | [SVG](examples/balance.en.svg) |
 | Surviving a supply connected the wrong way round | ★★★☆☆ | [reverse.glyph](examples/reverse.glyph) | [SVG](examples/reverse.en.svg) |
 | Inside an ideal diode: a MOSFET and something that compares voltages | ★★★☆☆ | [ideal-inside.glyph](examples/ideal-inside.glyph) | [SVG](examples/ideal-inside.en.svg) |
 | An ideal diode with EN: turned off, nothing goes either way | ★★★☆☆ | [ideal-enable.glyph](examples/ideal-enable.glyph) | [SVG](examples/ideal-enable.en.svg) |

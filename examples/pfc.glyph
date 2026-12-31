@@ -1,0 +1,73 @@
+title コンセントの波の形どおりに、電流をとる（PFC）
+V1   AC  N   ±14V 50Hz "交流 10 V"
+L2   AC  P   1m 0.5 "電線とフィルター"
+D1   P   B   schottky
+D2   N   B   schottky
+D3   GND P   schottky
+D4   GND N   schottky
+C1   B   GND 10u
+L1   B   SW  330u
+M1   SW  G   GND 1.5V 30m
+D5   SW  OUT schottky
+V2   OUT GND 36V "大きなコンデンサーと、使う側"
+part CTRL 5V
+pin CTRL.G G output 5
+
+@drive
+  time 20m
+  CTRL.G on 5u..65u every 200u times 100
+
+@show
+  slider CTRL.G 10%..40%
+  slider V1 0V..20V
+  wave B
+  wave L2 L1
+  zoom 4.4m..5.4m "入り切りを 5 回" "M1 がオンの間、L1 の電流は坂を描いて増えます。切れると、D5 を通って減り、0 に戻ります。"
+  at 5.06m
+  note "交流から直流を作る時、ふつうの整流では、波の頂点の近くだけで電流が流れます。細く高い電流は、電線やブレーカーに負担をかけ、ほかの機器の波形も乱します。"
+  note "この回路は、波の低い所からも電流をとります。コイルで電圧を上げるので、交流の電圧が低い間も、高い電圧の OUT へ送り込めるからです。これを力率改善（PFC）といいます。"
+  note "図は、安全に扱える 10 V の交流で描いています。入り切りの速さも、見やすいように、実物の 10 分の 1 ほどの 5 kHz にしました。ふつうの整流は「[トランスとダイオード 4 本で直流を作る](rectifier-bridge.html)」にあります。"
+
+@learn
+  need rectifier converter inductor power-factor rms mosfet
+  need "電圧を上げる回路" "コイルに電流を流しておいて急に切ると、コイルが電圧を上げてでも電流を流し続けます。「[コイルで、電源より高い電圧を作る](boost.html)」にあります。"
+  why "なぜ、電流が波の形になるのか" "M1 がオンの時間は、いつも同じだからです。その間に L1 の電流が増える量は、その時の B の電圧に比例します。電圧が高い時は大きな山、低い時は小さな山になり、平均すると電圧と同じ形です。"
+  why "なぜ、OUT を高くするのか" "コイルの電流が、次に M1 が入る前に 0 へ戻るようにするためです。OUT が B よりずっと高いほど早く減り、電流の形もきれいになります。100 V の交流では、380 V ほどにします。"
+  why "なぜ、C1 はこんなに小さいのか" "大きくすると、C1 が波の頂点で充電され、ふつうの整流に戻ってしまうからです。ここの役目は、L2 と組んで、入り切りの速い揺れをコンセントへ戻さないことだけです。L2 の電流は、そのおかげでなめらかです。"
+  care "コンセントの回路を、自分で作らない" "実物の OUT には 380 V がたまり、電源を抜いた後も残ります。触れると命に関わります。しくみを知るための図として見てください。必要な時は、PFC の入った電源を買います。"
+  care "力率は、電気製品の決まりにもなっている" "75 W を超える機器の多くには、電流の波の乱れの限りが国際規格で決められています。大きな AC アダプターやパソコンの電源には、この回路が入っています。"
+  care "山の高さに耐える部品を選ぶ" "この動かし方では、コイルの電流の山が、平均の 4 倍以上になります。大きな電力では、電流を 0 まで戻さない動かし方と、専用の IC を使います。"
+  step 1.06m "波はまだ低く、B は {V(B)} です。それでも M1 がオンの間に、L1 には {I(L1)} まで電流が流れました。"
+  step 5.06m "波の頂点の近くで、B は {V(B)} です。同じ時間だけオンにして、L1 は {I(L1)} です。"
+  step 5.09m "M1 が切れています。SW は {V(SW)} まで上がり、L1 の {I(L1)} が D5 を通って OUT へ流れ込みます。"
+  step 9.06m "波がまた低くなり、B は {V(B)}、L1 の山は {I(L1)} です。山の高さが、電圧についていっています。"
+  calc TOP = V(B)@5.06m * 60us / L1 A "波の頂点での、L1 の電流の山です。電圧とオンの時間に比例し、インダクタンスに反比例します。"
+  calc TOP * 60us / 200us / 2 A "M1 がオンの間の分を、1 回の長さでならした電流です。実際には、切れた後に減っていく分が加わります。"
+  calc TOP * L1 / (36V - 14V) s "切れてから、電流が 0 に戻るまでの時間です。次に入るまでの 140 µs より、ずっと短く収まります。"
+
+@style
+  lang ja
+
+@text en
+  title Drawing current in the shape of the mains wave (PFC)
+  V1 "10 V AC"
+  L2 "wires and filter"
+  V2 "large capacitor, and what uses it"
+  zoom "on and off, five times" "While M1 is on, the current of L1 goes up a slope. Once it is off, it goes down through D5, back to 0."
+  note "A plain rectifier draws its current only near the tops of the AC wave. Such narrow, high peaks are hard on wires and breakers, and spoil the wave for others."
+  note "This circuit draws current from the low parts of the wave as well. A coil raises the voltage, so even then it can push current into OUT, which is higher. That is called power factor correction, PFC."
+  note "It is drawn for 10 V AC, which is safe to touch. It turns on and off at 5 kHz, about a tenth of a real one, to be easier to see. For a plain rectifier see “[Direct current from a transformer and four diodes](rectifier-bridge.html)”."
+  need "Raising a voltage" "When the current of a coil is suddenly cut off, the coil raises its voltage to keep it going. See “[A coil makes a voltage higher than the supply](boost.html)”."
+  why "Why the current takes the shape of the wave" "M1 is always on for the same time. How far the current of L1 gets in it is in proportion to the voltage at B. High voltages make tall peaks and low ones small peaks. Averaged, that is the shape of the voltage."
+  why "Why OUT is that high" "So that the current of the coil is back at 0 before M1 is on again. The further OUT is over B, the sooner that is, and the cleaner the shape. From mains of 100 V it is some 380 V."
+  why "Why C1 is so small" "A large one would charge at the tops of the wave, and it would be a plain rectifier again. All it does, together with L2, is keep the fast ripple out of the mains. That is why the current of L2 is smooth."
+  care "Do not build this for the mains" "OUT of a real one holds 380 V, even after it is unplugged. Touching it can kill. This picture is for seeing how it works. Buy a supply with PFC in it if you need one."
+  care "There are rules for it" "For many devices over 75 W an international standard limits how much the current may stray from a sine. Large adapters and the supplies of PCs have this circuit in them."
+  care "Choose parts for the peaks" "Run like this, the peaks in the coil are more than four times the average. For more power the current is not let back to 0, and there are ICs made for that."
+  step "The wave is still low, and B is at {V(B)}. All the same, the current of L1 came up to {I(L1)} while M1 was on."
+  step "Near the top of the wave, B is at {V(B)}. In the same time L1 has come to {I(L1)}."
+  step "M1 is off. SW has gone up to {V(SW)}, and the {I(L1)} of L1 go through D5 into OUT."
+  step "The wave is low again, with B at {V(B)} and {I(L1)} at the peak of L1. The peaks follow the voltage."
+  calc "The peak in L1 at the top of the wave. It is in proportion to the voltage and the time, and the smaller the larger L1 is."
+  calc "What flows while M1 is on, averaged over one round. In fact, what still flows after that is added."
+  calc "How long it takes to get back to 0. That is far less than the 140 µs until M1 is on again."

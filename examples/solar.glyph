@@ -9,6 +9,7 @@ R1  P GND 47 "使う側"
   note "太陽電池は、明るさで決まる電流を流そうとします。R1 が小さい間は、電流が約 100 mA のままで、電圧だけが R1 に比例して上がります。6 V に近づくと、電流が急に減ります。"
   note "電力は電圧 × 電流です。R1 が 5 Ω だと 0.05 W、1 kΩ だと 0.04 W しか取り出せませんが、55 Ω あたりでは約 0.48 W になります。曲がり角のあたりが、いちばん多く取り出せる所です。"
   note "PV1 のつまみで明るさを半分にすると、電流は半分になりますが、つながない時の電圧はほとんど下がりません。いちばんよい R1 は約 2 倍になります。明るさに合わせていつも曲がり角で使うように調べ続けるのが、MPPT と呼ばれる充電器です。"
+  note "2 枚を直列にすると電圧が、並列にすると電流が足し算になります。直列では、1 枚が陰になると、全体の電流が減ります。"
 
 @learn
   need solar-cell ohm power load-line
@@ -34,6 +35,7 @@ R1  P GND 47 "使う側"
   note "A solar cell tries to give a current that is set by the light. While R1 is small it stays at about 100 mA, and only the voltage goes up with R1. Close to 6 V the current falls off fast."
   note "Power is voltage × current. With R1 at 5 Ω it is just 0.05 W and at 1 kΩ 0.04 W, but at some 55 Ω it is about 0.48 W. The most is to be had around the bend."
   note "Set PV1 to half the light: the current is halved, but the voltage with nothing connected hardly drops, and the best R1 is about twice as large. Chargers that keep looking for the bend as the light changes are said to have MPPT."
+  note "Two panels in series add their voltages, and in parallel their currents. In series, one of them in the shade holds back the current of both."
   step "At 100 % light PV1 tries to drive about 100 mA. That current goes through R1, and current × resistance sets the voltage of P to {V(P)}. The power that gets to R1 is {P(R1)}."
   step "With 5 Ω for R1 the current is still {I(R1)} and no larger, because the light sets it. With so small a resistance P is only at {V(P)}, and the power falls to {P(R1)}."
   step "With 1 kΩ for R1, P goes up to {V(P)}. The diode that is inside a solar cell begins to conduct, and nearly all the current goes back inside. Only {I(R1)} get to R1, and the power is {P(R1)}."

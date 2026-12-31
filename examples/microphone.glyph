@@ -27,6 +27,7 @@ pin MCU.ADC  OUT  analog
   note "R1 と R2 が、P を電源の半分の 1.65 V にします。C1 は止まった電圧を通さず、揺れだけを P に伝えます。"
   note "揺れは OP1 で (R3 + R4) ÷ R4 倍、ここでは 48 倍になります。C2 があるので、動かない 1.65 V は 1 倍のままです。C2 がないと、1.65 V まで 48 倍しようとして、OUT は 3.3 V に張りつきます。"
   note "V1 か R3 を大きくしすぎると、OUT が 0 V と 3.3 V で頭打ちになります。波の上下が平らになると音が割れ、元の形には戻せません。"
+  note "よく使うエレクトレットコンデンサーマイクは、電源から 2.2 kΩ ほどの抵抗を通して電流を流さないと、信号が出ません。図では、その部分を V1 で表しています。ダイナミックマイクは電源が要りませんが、信号はもっと小さくなります。MEMS マイクには、電圧で出すものと、数で出すもの（I2S や PDM）があります。"
 
 @learn
   need capacitor ac-coupling divider opamp virtual-short gain adc
@@ -53,6 +54,7 @@ pin MCU.ADC  OUT  analog
   note "R1 and R2 hold P at half the supply, 1.65 V. C1 keeps back a voltage that stands still and passes only what swings on to P."
   note "OP1 makes the swing (R3 + R4) / R4 times as large, here 48 times. Because of C2 the 1.65 V, which do not move, are only passed on as they are. Without C2 they would be made 48 times as large too, and OUT would stay at 3.3 V."
   note "With V1 or R3 too large, OUT gets no further than 0 V and 3.3 V. Once the wave is flat at the top and at the bottom the sound is distorted, and its shape cannot be brought back."
+  note "A common electret microphone gives a signal only if it gets a current from the supply through about 2.2 kΩ. Here V1 stands for all of that. A dynamic microphone needs no supply, but its signal is smaller still. MEMS microphones give either a voltage or numbers, over I2S or PDM."
   step "Without sound MIC is at {V(MIC)}. R1 and R2 divide the supply, which puts P at half of it, {V(P)}. C1 holds {V(P,MIC)} across it and so takes up the difference in height."
   step "OP1 keeps FB at the same {V(FB)} as P. C2 is already charged to that voltage, so no current flows in R4. None flows in R3 either, and OUT is at {V(OUT)}, the same as FB."
   step "The microphone gives +20 mV. The voltage across C1 cannot change at once, so P goes up by nearly as much, to {V(P)}. The signal is now a small swing around 1.65 V."

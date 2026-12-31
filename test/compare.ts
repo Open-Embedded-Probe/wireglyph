@@ -10,7 +10,7 @@ import "../src/languages.ts";
 import { isEither, isSink, logicOf, type Feed, timerOf, type Switcher, type Timer } from "../src/logic.ts";
 import { measure, valueAt } from "../src/measure.ts";
 import { drivesAt, GND, isSteady, parse, type Doc, type Element, type Pin, type Wave } from "../src/parse.ts";
-import { cornersOf, IDEALS, litAmps, ohmsAt, regulatorOf, warmVolts, waveAt } from "../src/value.ts";
+import { cornersOf, IDEALS, litAmps, ohmsAt, regulatorOf, warmVolts, waveAt, wiperAt } from "../src/value.ts";
 import { changes, contacts, endOf, MODEL, pinId, simulate, vddOf, type Run } from "../src/sim.ts";
 
 const VT = 0.02585, CELSIUS = VT / 8.617333262e-5 - 273.15; // the temperature that VT is of
@@ -111,7 +111,7 @@ function netlist(doc: Guarded, values: Map<string, number>, out: Set<string>, ge
         lines.push(`Vf${k} far${k} 0 ${source(e.ref, 1, doc.drives, (d) => contacts(d).far)}`, `Vn${k} near${k} 0 ${driven ? source(e.ref, 1, doc.drives, (d) => contacts(d).near) : 1}`, `S${k}a ${a} ${q} near${k} 0 SW${k}`, `S${k}b ${q} ${s} far${k} 0 SW${k}`);
         models.push(`.model SW${k} SW(VT=0.4 VH=0 RON=${MODEL.switchOhms} ROFF=1e12)`);
         break;
-      } else { const share = v! / 100, r = (part: number) => e.ohms! * Math.max(part, 1e-4); lines.push(`R${k}a ${a} ${q} ${r(1 - share)}`, `R${k}b ${q} ${s} ${r(share)}`); break; }
+      } else { const share = wiperAt(e.taper, v! / 100), r = (part: number) => e.ohms! * Math.max(part, 1e-4); lines.push(`R${k}a ${a} ${q} ${r(1 - share)}`, `R${k}b ${q} ${s} ${r(share)}`); break; }
       case "MOT": { const still = e.volts! / e.amps!; lines.push(`L${k} ${a} w${k} ${MODEL.motorLag * still}`, `R${k} w${k} m${k} ${still}`, `E${k} m${k} ${q} s${k} 0 1`, `F${k} 0 s${k} Vi${k} 1`, `Rt${k} s${k} 0 ${Math.max(1e-6, e.volts! / v! - still)}`, `C${k} s${k} 0 ${e.start! / still}`); /* its turning stands on ground: so large a capacitor between two loose nets is more than ngspice can solve */ break; }
       case "X": lines.push(`C${k} ${a} ${q} ${MODEL.crystalFarads}`, `Ra${k} ${a} 0 1e12`, `Rb${k} ${q} 0 1e12`); break;
       case "LOAD": lines.push(`R${k} ${a} ${q} ${e.volts! / v!}`); break;

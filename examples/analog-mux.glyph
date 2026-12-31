@@ -31,6 +31,7 @@ pin MCU.ADC  ADC  analog 12bit
   note "はじめは A が Low で、X0 の温度センサーを読みます。100 µs で A を High にすると X1 に移り、つまみの電圧に変わります。残りの X2〜X7 は、使わなければ GND につなぎます。"
   note "切り替えてすぐに読むと、前の電圧が混ざります。C1 が、つないだ先の抵抗と 74HC4051 の約 80 Ω を通って、新しい電圧になるまで待ちます。C1 を大きくすると、待つ時間が延びます。"
   note "中はただのスイッチなので、電流はどちら向きにも流れます。1 本の PWM を 8 つの先へ順に送るような使い方もできます。通せる電圧は、GND から IC の電源までです。"
+  note "実物では、INH と VEE を GND につなぎます。INH が High だと、どの入力にもつながりません。"
 
 @learn
   need divider thermistor adc binary capacitor rc-time
@@ -57,6 +58,7 @@ pin MCU.ADC  ADC  analog 12bit
   note "At first A is Low, and the temperature sensor at X0 is read. At 100 µs A goes High, which moves on to X1 and the voltage of the knob. Tie those of X2 to X7 that are not in use to GND."
   note "Read right after changing over, and some of the old voltage is still in it. Wait until C1 has come to the new one, through the resistance of what is chosen and some 80 Ω of the 74HC4051. The larger C1, the longer the wait."
   note "Inside there are nothing but switches, so a current can go either way. One PWM could go out to eight places in turn as well. The voltages it passes go from GND to the supply of the IC."
+  note "In a real circuit INH and VEE go to GND. With INH High, none of the inputs is connected."
   need "Analog switch" "A switch made of MOSFETs that passes a voltage on as it is. While on, it is a small resistance (some 80 Ω in a 74HC4051) and a current can go either way; while off, hardly any flows. A 74HC4051 has eight of them, and one at a time is on."
   step "A, B and C are all Low, which is number 0. U1 joins X0 to X, and ADC gets the voltage of IN0. That is the divider of R1 and NTC1; at 25 °C both have 10 kΩ, so it is {V(ADC)}."
   step "At 40 °C the resistance of NTC1 is lower. The side of GND takes a smaller share, and ADC goes down to {V(ADC)}. The program works out the resistance from this voltage, and from that the temperature."

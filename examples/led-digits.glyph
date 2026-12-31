@@ -40,6 +40,7 @@ pin U1.O2   D1   open-drain
   note "桁の側には、その桁で光るセグメントすべての電流が集まります。8 個が 5 mA ずつなら 40 mA で、マイコンの端子 1 本では足りないので、引く力の強い IC を間に入れます。TBD62083 は、これが 8 桁分入ったものです。1 桁ごとに NPN トランジスタか MOSFET を 1 つ使っても同じです。"
   note "桁を切り替える時は、両方を消し、セグメントを変えてから、次の桁をオンにします。ここでは 0.2 ms 空けています。空けないと、前の桁の形が次の桁にうっすらと映ります。"
   note "マイコンは、休まず切り替え続けなければなりません。ふつうはタイマの割り込みで行います。それが負担なら、MAX7219 や HT16K33 に任せます。"
+  note "この図は、桁ごとに GND の側がまとまった、カソードコモン用です。電源の側がまとまったアノードコモンでは、桁をトランジスターで電源へつなぎ、セグメントは Low にした所が光ります。見た目は同じなので、型番で確かめて買います。"
 
 @learn
   need led ohm output-pin open-drain multiplex interrupt
@@ -72,6 +73,7 @@ pin U1.O2   D1   open-drain
   note "The side of the digit takes the current of all segments lit in it. Eight of them at 5 mA are 40 mA, too much for one pin of an MCU, so an IC that can take more is in between. A TBD62083 does it for eight digits. An NPN transistor or a MOSFET for each digit does as well."
   note "Between two digits both are turned off, then the segments change, then the next digit is turned on. Here that takes 0.2 ms. Without it, the digit before shows faintly in the next one."
   note "The MCU has to go on switching without a rest, usually from the interrupt of a timer. Where that is too much, a MAX7219 or an HT16K33 does it."
+  note "This is for common-cathode displays, in which the LEDs of a digit are joined on the side of GND. With a common anode they are joined on the side of the supply: a transistor joins the digit to the supply, and a segment lights on a Low. The two look alike, so check the type before you buy."
   step "It is the turn of digit 0. PB, PC and PD0 are High. Told by PD0, U1 pulls D0 to GND with O1, to {V(D0)}. A current flows from PB through R2 and LED2 to D0, another from PC through R3 and LED3 to D0, and a 1 is lit."
   step "LED5 and LED6 are joined to the same B and C. But PD1 is Low, so O2 lets go of D1. The LEDs of digit 1 have no way out to GND, and stay dark even with B and C High."
   step "LED2 and LED3 have {I(LED2)} each. They meet in D0, and O1 passes {I(U1.O1)} to GND. The current on the side of the digit grows with the number of segments that are lit."

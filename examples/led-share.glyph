@@ -1,0 +1,49 @@
+title 1 つの端子で LED を 3 つ光らせる：抵抗 1 本ではそろわない
+R1    OUT A   82
+LED1  A GND  1.95V 20mA max 30mA
+LED2  A GND  2V 20mA max 30mA
+LED3  A GND  2.05V 20mA max 30mA
+part STM32 3.3V max 25mA
+pin STM32.PA5  OUT  output 25
+
+@drive
+  time 40m
+  STM32.PA5 on 10m..20m 30m..40m
+
+@show
+  slider LED1 1.8..3.2
+  slider LED2 1.8..3.2
+  slider LED3 1.8..3.2
+  slider R1 47..1k
+  wave LED1 LED2 LED3 together
+  measure current LED1
+  measure current LED3
+  note "抵抗を 1 本に減らして、LED だけを並列にした、よくある間違いです。同じ型番の LED でも、順電圧は少しずつ違います。並列では両端の電圧が同じになるので、順電圧の低い LED にばかり電流が流れます。"
+  note "色の違う LED を混ぜると、もっとはっきりします。LED1 を赤（2 V）、残りを青（3 V）にすると、赤だけが光ります。"
+  note "並列にする時は、LED 1 つごとに抵抗を付けます。抵抗を 1 本で済ませたい時は、直列にします。計算の LED は、電圧の差で電流が大きく変わる形にしてあります。実物では差がもう少し小さくなりますが、温まった LED は順電圧が下がり、さらに電流を集めます。"
+
+@learn
+  need led series-parallel ohm
+  step 5m "PA5 が Low の間は、どの LED にも電流は流れません。"
+  step 15m "PA5 が High になると、R1 を通った電流が A で 3 つに分かれます。A の電圧は 1 つしかないので、3 つの LED の両端は、どれも同じ {V(A)} です。"
+  step 15m "同じ電圧でも、流れる量は順電圧で変わります。1.95 V の LED1 には {I(LED1)}、2 V の LED2 には {I(LED2)}、2.05 V の LED3 には {I(LED3)} です。0.1 V の違いが、何倍もの差になります。"
+  step 15m LED1=2 LED3=2 "3 つの順電圧がぴったり同じなら、{I(LED1)} ずつに分かれます。しかし、実物でぴったりそろうことは期待できません。"
+  step 15m LED1=2 LED2=3 LED3=3 "赤（2 V）1 つと青（3 V）2 つを混ぜた場合です。A は赤の LED1 が決める {V(A)} で止まり、青には電流がほとんど流れません。赤だけが {I(LED1)} で光ります。"
+  calc I = (STM32 - 2V) / (R1 + 25Ω) A "R1 を通る合計の電流です。LED の順電圧を約 2 V と見ています。抵抗が決めるのは合計だけで、分け方は決められません。"
+  calc I / 3 A "等しく分かれたとした時の、1 つ分の電流です。図の値と比べてください。"
+
+@style
+  lang ja
+
+@text en
+  title Three LEDs on one pin: one resistor does not share evenly
+  note "A common mistake: the LEDs in parallel with a single resistor for all. Even LEDs of the same type differ a little in forward voltage. In parallel they all have the same voltage, and the one with the lowest forward voltage takes most of the current."
+  note "It is plainer still with different colours. Make LED1 red (2 V) and the others blue (3 V), and only the red one lights."
+  note "In parallel, give each LED a resistor of its own. To get by with one resistor, put them in series. The LEDs worked out here react strongly to a difference in voltage. Real ones do so a little less, but a warm LED has a lower forward voltage and draws even more."
+  step "While PA5 is Low, no LED has a current."
+  step "PA5 goes High, and the current through R1 splits three ways at A. There is only one voltage at A, so all three LEDs have the same {V(A)} across them."
+  step "With the same voltage, how much flows goes by the forward voltage: {I(LED1)} in LED1 with 1.95 V, {I(LED2)} in LED2 with 2 V, and {I(LED3)} in LED3 with 2.05 V. A difference of 0.1 V makes one current many times the other."
+  step "If all three were exactly alike, each would get {I(LED1)}. With real LEDs you cannot count on that."
+  step "One red LED (2 V) and two blue ones (3 V). The red LED1 holds A at {V(A)}, and the blue ones get next to nothing. Only the red one lights, with {I(LED1)}."
+  calc "The current of all three, through R1, taking about 2 V for the LEDs. The resistor sets the sum, and not how it is shared."
+  calc "What each would have if it were shared evenly. Compare it with the circuit."

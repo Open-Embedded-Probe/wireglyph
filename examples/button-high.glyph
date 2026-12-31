@@ -1,0 +1,44 @@
+title 押すと High になるボタン（プルダウン）
+power VDD 3.3
+SW1  VDD BTN
+R1   BTN GND  10k
+C1   BTN GND  100n
+pin MCU.IN  BTN  input
+
+@drive
+  time 60m
+  SW1 on 5m..25m bounce
+
+@show
+  slider R1 1k..100k
+  wave BTN
+  measure falls MCU.IN is 1
+  note "プルアップの上下を入れ替えた形です。押さない時は R1 が BTN を GND へ引いて Low、押すと電源につながって High になります。プログラムでは「1 なら押された」と素直に書けます。"
+  note "それでもプルアップの方がよく使われます。多くのマイコンは、プルアップの抵抗を中に持っていて、外の R1 を省けるからです。ボタンの片側を GND にできるので、配線も楽です。プルダウンも中に持つマイコン（STM32 や ESP32 など）なら、この形でも省けます。"
+  note "High で動く部品を、マイコンが起動するまで止めておきたい時にも、プルダウンを使います。端子がまだ何も出していない間、R1 が Low に決めてくれます。"
+
+@learn
+  need pull-up input-pin high-low bounce rc-time
+  step 2m "ボタンは開いています。MCU の入力は電流をほとんど取らないので、R1 にも電流が流れず、両端に差が出ません。BTN は GND と同じ {V(BTN)} で、読みは Low です。R1 がなければ、どちらとも決まりません。"
+  step 15m "ボタンを押すと、BTN は VDD につながって {V(BTN)} になります。R1 には {I(R1)} が流れますが、VDD と GND の間に R1 があるので、短絡にはなりません。"
+  step 25.4m "放す時も、接点は何度か付いたり離れたりします。離れている間、C1 にたまった電気が R1 を通って抜けていくので、BTN は {V(BTN)} までゆっくり下がるだけで、すぐには Low になりません。"
+  step 27m "接点が離れたままになると、C1 が R1 を通って空になっていきます。ここでは {V(BTN)} で、まだ灰色の帯の中にあります。帯より下がると、MCU は Low と読みます。"
+  calc VDD / R1 A "押している間、R1 に流れ続ける電流です。小さすぎる R1 は、電気の無駄になります。"
+  calc τ = R1 * C1 s "放した後に BTN が下がる速さです。はね返りの間隔より長ければ、Low と High を何度も読まずに済みます。"
+  calc τ * ln(1 / 0.3) s "3.3 V から、Low と読まれる 30 % まで下がるのにかかる時間です。"
+
+@style
+  lang ja
+
+@text en
+  title A button that gives High when pressed (pull-down)
+  note "This is the pull-up turned upside down. Left alone, R1 pulls BTN down to GND for a Low. Pressed, the button joins it to the supply for a High. In a program, 1 simply means pressed."
+  note "Even so, the pull-up is more common. Most microcontrollers have a pull-up inside, which saves R1, and it is handy to have one side of the button at GND. Where there are pull-downs inside too, as in an STM32 or an ESP32, R1 can go here as well."
+  note "A pull-down is also used to keep something that works on High switched off until the microcontroller has started. While its pin does nothing yet, R1 makes the line Low."
+  step "The button is open. An input takes next to no current, so none flows in R1 and there is no difference across it. BTN is at {V(BTN)}, the same as GND, and is read as Low. Without R1 it would be neither."
+  step "Pressed, the button joins BTN to VDD: {V(BTN)}. R1 takes {I(R1)}. As R1 is between VDD and GND, this is no short circuit."
+  step "When you let go, the contacts open and close a few times as well. While they are open, the charge of C1 leaves through R1, so BTN only comes down slowly, here to {V(BTN)}, and is not Low at once."
+  step "Once the contacts stay open, C1 empties through R1. Here it is at {V(BTN)}, still in the grey band. Below the band the MCU reads Low."
+  calc "What R1 takes for as long as the button is held. Too small an R1 is a waste."
+  calc "How fast BTN falls once you let go. If this is longer than the time between bounces, Low and High are not read over and over."
+  calc "The time from 3.3 V down to 30 %, which is read as Low."

@@ -28,6 +28,7 @@ SPK1  OUT GND 8
   note "L1 と C1 が SW の速い切り替わりをならし、OUT に音の形が戻ります。L1 を小さくすると、100 kHz の揺れが多く残ります。"
   note "トランジスターを半分オンにして使うアンプでは、大きな音でも電気の 2 割以上が熱になります。D 級は 9 割ほどを音に使えるので、電池で動く物や小さなアンプ IC によく使われます。"
   note "この図のようにゲートを直接つなぐと、切り替わる瞬間に M1 と M2 が両方オンになり、電源から大きな電流が流れます。実物の IC は、片方が切れるのを待ってから、もう片方をオンにします。"
+  note "小さなアンプの IC の多くは、スピーカーの両側を D 級で逆向きに動かします（BTL）。その場合は、スピーカーのどちらの線も GND につないではいけません。"
 
 @learn
   need comparator pwm mosfet pmos inductor rc-filter efficiency
@@ -56,6 +57,7 @@ SPK1  OUT GND 8
   note "L1 and C1 even out the fast switching of SW, and the shape of the sound is back at OUT. With L1 smaller, more of the 100 kHz is left."
   note "In an amplifier whose transistors are partly on, over a fifth of the power turns into heat even when it is loud. Class D gets some 90 % to the speaker, which is why it is found in things that run on batteries and in small amplifier ICs."
   note "With the gates simply joined as here, both M1 and M2 are on for a moment at each change, and a large current goes from one supply to the other. A real IC waits until one is off before it turns the other on."
+  note "Many small amplifier ICs drive both sides of the speaker in opposite ways, each in class D (a bridge, or BTL). With those, neither wire of the speaker may touch GND."
   step "First, with the sound at SIG close to 0 V. The triangle at TRI is at {V(TRI)}, higher than SIG with {V(SIG)}, so CMP1 puts G at {V(G)}. M1, a P-channel one, is off and M2 is on, and SW is joined to the lower supply, at {V(SW)}."
   step "TRI has gone down to {V(TRI)}, below SIG. G changes to {V(G)}, now M1 is on and M2 off, and SW is at {V(SW)}. While SIG is close to 0 V, SW is up and down for about half of the time each, so its average is around 0 V."
   step "SIG has gone up to {V(SIG)}. TRI is above that only for a short time near its peak, so SW is at {V(SW)} most of the time. {I(L1)} flow from M1 through L1, into the speaker and C1."

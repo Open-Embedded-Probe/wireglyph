@@ -1,0 +1,174 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="660" height="1336" viewBox="-321 82 660 1336" role="img" lang="ja">
+<title>1-2 相励磁：1 つと 2 つを交互に流して、半分ずつ回す</title>
+<desc>L1 10 mH 50 Ω 巻線 1: VM - A; L2 10 mH 50 Ω 巻線 2: VM - B; L3 10 mH 50 Ω 巻線 3: VM - C; L4 10 mH 50 Ω 巻線 4: VM - D; MCU.D2 (output): I1; MCU.D3 (output): I2; MCU.D4 (output): I3; MCU.D5 (output): I4; DR1.1B (input): I1; DR1.2B (input): I2; DR1.3B (input): I3; DR1.4B (input): I4; DR1.1C (open-drain): A; DR1.2C (open-drain): B; DR1.3C (open-drain): C; DR1.4C (open-drain): D; DR1.COM (power): VM; ステッピングモーター（28BYJ-48 など）: L1, L2, L3, L4</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.frame rect{stroke-width:1.4;stroke-dasharray:6 4}.frame text{font-weight:650}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env,.frame rect{stroke:#6a7280}.frame rect{fill:#f1f4f6}.frame .pin{fill:#1d222b}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env,.frame rect{stroke:#93a0b3}.frame rect{fill:#1b212d}.frame .pin{fill:#e4e8ef}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="-321" y="82" width="660" height="1336"/>
+<g class="frame"><rect x="-36.17" y="468" width="150.32" height="673.5" rx="6"/><text class="pin" x="-42" y="809" text-anchor="end">ステッピングモーター（28BYJ-48 など）</text></g>
+<linearGradient id="MCU-fill" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="MCU-line" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M-170 110H-8A8 8 0 0 1 0 118V452A8 8 0 0 1 -8 460H-170" fill="url(#MCU-fill)" stroke="url(#MCU-line)" stroke-width="1.5"/>
+<linearGradient id="DR1-fill" gradientUnits="userSpaceOnUse" x1="310.25" y1="0" x2="220.25" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="DR1-line" gradientUnits="userSpaceOnUse" x1="310.25" y1="0" x2="220.25" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M310.25 110H128A8 8 0 0 0 120 118V1382A8 8 0 0 0 128 1390H310.25" fill="url(#DR1-fill)" stroke="url(#DR1-line)" stroke-width="1.5"/>
+<g id="MCU"><title>MCU</title>
+  <g id="MCU.D2"><title>MCU.D2</title>
+  <path class="w" d="M0 180H-58"/>
+  <path class="s" d="M-84 165V195L-58 180Z"/>
+  <path class="a" d="M-84 180H-136"/>
+</g>
+  <g id="MCU.D3"><title>MCU.D3</title>
+  <path class="w" d="M0 250H-58"/>
+  <path class="s" d="M-84 235V265L-58 250Z"/>
+  <path class="a" d="M-84 250H-136"/>
+</g>
+  <g id="MCU.D4"><title>MCU.D4</title>
+  <path class="w" d="M0 320H-58"/>
+  <path class="s" d="M-84 305V335L-58 320Z"/>
+  <path class="a" d="M-84 320H-136"/>
+</g>
+  <g id="MCU.D5"><title>MCU.D5</title>
+  <path class="w" d="M0 390H-58"/>
+  <path class="s" d="M-84 375V405L-58 390Z"/>
+  <path class="a" d="M-84 390H-136"/>
+</g>
+  <text x="-14" y="135" text-anchor="end"><tspan class="id">MCU</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+  <text class="pin" x="-10" y="171" text-anchor="end">D2</text>
+  <text class="pin" x="-10" y="241" text-anchor="end">D3</text>
+  <text class="pin" x="-10" y="311" text-anchor="end">D4</text>
+  <text class="pin" x="-10" y="381" text-anchor="end">D5</text>
+</g>
+<g id="DR1"><title>DR1</title>
+  <g id="DR1.1B"><title>DR1.1B</title>
+  <path class="w" d="M120 180H178"/>
+  <path class="s" d="M178 165V195L204 180Z"/>
+  <path class="a" d="M204 180H276.25"/>
+</g>
+  <g id="DR1.2B"><title>DR1.2B</title>
+  <path class="w" d="M120 250H178"/>
+  <path class="s" d="M178 235V265L204 250Z"/>
+  <path class="a" d="M204 250H276.25"/>
+</g>
+  <g id="DR1.3B"><title>DR1.3B</title>
+  <path class="w" d="M120 320H178"/>
+  <path class="s" d="M178 305V335L204 320Z"/>
+  <path class="a" d="M204 320H276.25"/>
+</g>
+  <g id="DR1.4B"><title>DR1.4B</title>
+  <path class="w" d="M120 390H178"/>
+  <path class="s" d="M178 375V405L204 390Z"/>
+  <path class="a" d="M204 390H276.25"/>
+</g>
+  <g id="DR1.1C"><title>DR1.1C</title>
+  <path class="w" d="M120 630H170V656M170 688V720"/>
+  <path class="s" d="M170 656L186 666M186 678L170 688M186 656V688"/>
+  <path class="si" d="M173 686.1L177.8 678.4L182.1 685.2Z"/>
+  <path class="a gate" d="M186 672H294.25"/>
+  <path class="s" d="M159 720H181M163 725H177M167 730H173"/>
+</g>
+  <g id="DR1.2C"><title>DR1.2C</title>
+  <path class="w" d="M120 810H170V836M170 868V900"/>
+  <path class="s" d="M170 836L186 846M186 858L170 868M186 836V868"/>
+  <path class="si" d="M173 866.1L177.8 858.4L182.1 865.2Z"/>
+  <path class="a gate" d="M186 852H294.25"/>
+  <path class="s" d="M159 900H181M163 905H177M167 910H173"/>
+</g>
+  <g id="DR1.3C"><title>DR1.3C</title>
+  <path class="w" d="M120 990H170V1016M170 1048V1080"/>
+  <path class="s" d="M170 1016L186 1026M186 1038L170 1048M186 1016V1048"/>
+  <path class="si" d="M173 1046.1L177.8 1038.4L182.1 1045.2Z"/>
+  <path class="a gate" d="M186 1032H294.25"/>
+  <path class="s" d="M159 1080H181M163 1085H177M167 1090H173"/>
+</g>
+  <g id="DR1.4C"><title>DR1.4C</title>
+  <path class="w" d="M120 1170H170V1196M170 1228V1260"/>
+  <path class="s" d="M170 1196L186 1206M186 1218L170 1228M186 1196V1228"/>
+  <path class="si" d="M173 1226.1L177.8 1218.4L182.1 1225.2Z"/>
+  <path class="a gate" d="M186 1212H294.25"/>
+  <path class="s" d="M159 1260H181M163 1265H177M167 1270H173"/>
+</g>
+  <text x="134" y="135" text-anchor="start"><tspan class="id">DR1</tspan><tspan class="v" dx="6">ULN2003</tspan></text>
+  <text class="n" x="134" y="152" text-anchor="start">端子 最大 50 V, 500 mA</text>
+  <text class="pin" x="130" y="171" text-anchor="start">1B</text>
+  <text class="pin" x="130" y="241" text-anchor="start">2B</text>
+  <text class="pin" x="130" y="311" text-anchor="start">3B</text>
+  <text class="pin" x="130" y="381" text-anchor="start">4B</text>
+  <text class="pin" x="130" y="621" text-anchor="start">1C</text>
+  <text class="pin" x="130" y="801" text-anchor="start">2C</text>
+  <text class="pin" x="130" y="981" text-anchor="start">3C</text>
+  <text class="pin" x="130" y="1161" text-anchor="start">4C</text>
+  <text class="pin" x="130" y="1325" text-anchor="start">COM</text>
+</g>
+<g id="net-I1"><title>I1</title>
+  <path class="w" d="M0 180H120"/>
+</g>
+<g id="net-I2"><title>I2</title>
+  <path class="w" d="M0 250H120"/>
+</g>
+<g id="net-I3"><title>I3</title>
+  <path class="w" d="M0 320H120"/>
+</g>
+<g id="net-I4"><title>I4</title>
+  <path class="w" d="M0 390H120"/>
+</g>
+<g id="net-VM"><title>VM</title>
+  <path class="w" d="M120 1320H80M80 1320V1290"/>
+  <path class="w" d="M0 500V535"/>
+  <path class="w" d="M0 680V715"/>
+  <path class="w" d="M0 860V895"/>
+  <path class="w" d="M0 1040V1075"/>
+</g>
+<g id="net-A"><title>A</title>
+  <path class="w" d="M0 630H120"/>
+  <path class="w" d="M0 595V630"/>
+</g>
+<g id="net-B"><title>B</title>
+  <path class="w" d="M0 810H120"/>
+  <path class="w" d="M0 775V810"/>
+</g>
+<g id="net-C"><title>C</title>
+  <path class="w" d="M0 990H120"/>
+  <path class="w" d="M0 955V990"/>
+</g>
+<g id="net-D"><title>D</title>
+  <path class="w" d="M0 1170H120"/>
+  <path class="w" d="M0 1135V1170"/>
+</g>
+<path class="s" d="M-12 500H12"/>
+<text x="0" y="490" text-anchor="middle"><tspan class="id">VM</tspan><tspan class="v" dx="6">5 V</tspan></text>
+<path class="s" d="M-12 680H12"/>
+<text x="0" y="670" text-anchor="middle"><tspan class="id">VM</tspan><tspan class="v" dx="6">5 V</tspan></text>
+<path class="s" d="M-12 860H12"/>
+<text x="0" y="850" text-anchor="middle"><tspan class="id">VM</tspan><tspan class="v" dx="6">5 V</tspan></text>
+<path class="s" d="M-12 1040H12"/>
+<text x="0" y="1030" text-anchor="middle"><tspan class="id">VM</tspan><tspan class="v" dx="6">5 V</tspan></text>
+<path class="s" d="M68 1290H92"/>
+<text x="80" y="1280" text-anchor="middle"><tspan class="id">VM</tspan><tspan class="v" dx="6">5 V</tspan></text>
+<g id="L1"><title>L1</title>
+  <g transform="translate(0 565)"><path class="w" d="M0 -30V-24M0 24V30"/><path class="s" d="M0 -24a8 8 0 0 1 0 16a8 8 0 0 1 0 16a8 8 0 0 1 0 16"/></g>
+  <text class="id" x="20" y="551" text-anchor="start">L1</text>
+  <text class="v" x="20" y="570" text-anchor="start">10 mH 50 Ω</text>
+  <text class="n" x="20" y="589" text-anchor="start">巻線 1</text>
+</g>
+<g id="L2"><title>L2</title>
+  <g transform="translate(0 745)"><path class="w" d="M0 -30V-24M0 24V30"/><path class="s" d="M0 -24a8 8 0 0 1 0 16a8 8 0 0 1 0 16a8 8 0 0 1 0 16"/></g>
+  <text class="id" x="20" y="731" text-anchor="start">L2</text>
+  <text class="v" x="20" y="750" text-anchor="start">10 mH 50 Ω</text>
+  <text class="n" x="20" y="769" text-anchor="start">巻線 2</text>
+</g>
+<g id="L3"><title>L3</title>
+  <g transform="translate(0 925)"><path class="w" d="M0 -30V-24M0 24V30"/><path class="s" d="M0 -24a8 8 0 0 1 0 16a8 8 0 0 1 0 16a8 8 0 0 1 0 16"/></g>
+  <text class="id" x="20" y="911" text-anchor="start">L3</text>
+  <text class="v" x="20" y="930" text-anchor="start">10 mH 50 Ω</text>
+  <text class="n" x="20" y="949" text-anchor="start">巻線 3</text>
+</g>
+<g id="L4"><title>L4</title>
+  <g transform="translate(0 1105)"><path class="w" d="M0 -30V-24M0 24V30"/><path class="s" d="M0 -24a8 8 0 0 1 0 16a8 8 0 0 1 0 16a8 8 0 0 1 0 16"/></g>
+  <text class="id" x="20" y="1091" text-anchor="start">L4</text>
+  <text class="v" x="20" y="1110" text-anchor="start">10 mH 50 Ω</text>
+  <text class="n" x="20" y="1129" text-anchor="start">巻線 4</text>
+</g>
+<text class="net" x="60" y="171" text-anchor="middle">I1</text>
+<text class="net" x="60" y="241" text-anchor="middle">I2</text>
+<text class="net" x="60" y="311" text-anchor="middle">I3</text>
+<text class="net" x="60" y="381" text-anchor="middle">I4</text>
+<text class="net" x="60" y="621" text-anchor="middle">A</text>
+<text class="net" x="60" y="801" text-anchor="middle">B</text>
+<text class="net" x="60" y="981" text-anchor="middle">C</text>
+<text class="net" x="60" y="1161" text-anchor="middle">D</text>
+</svg>

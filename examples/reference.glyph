@@ -22,6 +22,7 @@ pin MCU.AIN   HALF  analog 12bit
   note "REF1 は、上の端子がちょうど 2.5 V になるだけの電流を流します。電源が上がると多く流し、下がると少なく流すので、VREF は動きません。R2 と R3 で分けただけの HALF は、電源と一緒に揺れます。"
   note "VREF を測れば、マイコンはその時の電源の電圧を逆算できます。電源が低いほど、2.5 V の読みは大きくなります。"
   note "R1 が大きすぎたり、電源が 2.5 V 近くまで下がったりすると、REF1 に流す電流が残らず、VREF も下がります。実物の TL431 は 1 mA ほどを流し続ける必要があるので、R1 はそこから決めます。"
+  note "TL431 は、出力の電圧を抵抗 2 本で分けて基準の端子に戻すと、2.5 V より高い電圧も作れます。電圧は 2.5 V × (1 + 上の抵抗 ÷ 下の抵抗) です。"
 
 @learn
   need ohm divider zener kirchhoff
@@ -48,6 +49,7 @@ pin MCU.AIN   HALF  analog 12bit
   note "REF1 takes just as much current as keeps its upper end at 2.5 V: more when the supply goes up, less when it goes down, so VREF does not move. HALF, which R2 and R3 only divide, swings with the supply."
   note "By measuring VREF the MCU can tell what its supply is at the moment: the lower the supply, the larger the number for the 2.5 V."
   note "With R1 too large, or the supply down near 2.5 V, no current is left for REF1 and VREF goes down too. A real TL431 needs about 1 mA at all times, which is what R1 is chosen by."
+  note "A TL431 can also hold a voltage above 2.5 V. Divide it with two resistors and lead the middle to the reference pin: the voltage becomes 2.5 V × (1 + upper ÷ lower resistor)."
   need "TL431, a shunt regulator" "An IC that compares the voltage of its upper end, the cathode, with an exact 2.5 V inside, and leads to GND just as much current as keeps it from going higher. It is used like a Zener diode, but its voltage is much more exact and hardly moves with the current."
   step "VDD is just at its middle, {V(VDD)}. Across R1 stand the {V(VDD,VREF)} between VDD and VREF, and {I(R1)} flow. They go on through REF1 to GND, and VREF is at {V(VREF)}."
   step "VDD goes up to {V(VDD)}, and VREF is about to go up too. At once REF1 takes more, {I(REF1)}. The voltage across R1 grows to {V(VDD,VREF)}, which takes up all that VDD has risen, and VREF stays at {V(VREF)}."

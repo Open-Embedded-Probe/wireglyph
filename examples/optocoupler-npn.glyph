@@ -1,0 +1,57 @@
+title GND へ引くだけの相手（NPN 出力）を切り離して受ける
+power VS 24
+power VDD 3.3
+R1    VS   A     3.3k   max 0.25W
+PC1   A    K     VDD OUT  100%   max 50mA
+R2    OUT  GND   4.7k
+part SENSOR 24V
+part MCU 3.3V
+pin SENSOR.OUT  K    open-drain
+pin MCU.IN      OUT  input
+@drive
+  time 10m
+  SENSOR.OUT on 2m..6m
+
+@show
+  slider R1 1k..100k
+  slider R2 1k..100k
+  slider PC1 20%..300%
+  wave K PC1 OUT
+  at 4m
+  measure current PC1 max 20m
+  measure high OUT
+  note "工場などのセンサーには、出力が 2 種類あります。NPN 出力は、知らせる時に線を GND へ引くだけです。PNP 出力は、知らせる時に 24 V を出します。日本では NPN、ヨーロッパでは PNP が多く使われてきました。"
+  note "NPN 出力の相手は、自分では電流を出せません。LED の ＋ の側を R1 で 24 V につなぎ、− の側を相手に引いてもらいます。PNP 出力の時は、相手の出力から R1 と LED を通って GND へ流します。"
+  note "受ける側は、トランジスターを電源の側、R2 を GND の側に置いています。LED が光ると OUT が High になるので、「知らせがある時に High」と読めます。R2 を電源の側、トランジスターを GND の側に置くと、逆になります。"
+  note "図では両側とも GND と書いていますが、実際には別々にします。24 V の側と 3.3 V の側をつなぐのは、光だけです。"
+
+@learn
+  need isolation led open-drain pull-up ohm max-rating
+  step 1m "センサーは何も見つけていません。出力の K は離されていて、電流の行き先がないので、PC1 の LED は光りません。受ける側のトランジスターもオフで、OUT は R2 が {V(OUT)} に引いています。"
+  step 4m "センサーが何かを見つけ、K を GND へ引きました。24 V から R1、LED を通ってセンサーへ {I(PC1)} が流れ、LED が光ります。"
+  step 4m "LED には {V(A,K)} が残り、R1 には {V(VS,A)} がかかります。電流のほとんどは R1 が決めています。"
+  step 4m "光を受けたトランジスターは、LED の電流の 100 % まで流せます。VDD から OUT、R2 を通って流れる {I(R2)} には十分なので、OUT は {V(OUT)} まで上がり、MCU は High と読みます。"
+  step 4m R1=100k "R1 を 100 kΩ にすると、LED には {I(PC1)} しか流れません。R2 を High まで上げるには足りず、OUT は {V(OUT)} で止まります。"
+  calc I = (VS - 1.2V) / R1 A "LED に流れる電流の目安です。1.2 V は、PC1 の LED の順電圧です。"
+  calc I^2 * R1 W "R1 が熱にする電力です。1/4 W の抵抗なら足ります。"
+  calc VDD / R2 A "OUT を High にするのに要る電流です。"
+  calc I * PC1 / (VDD / R2) "要る電流の何倍まで流せるかです。CTR は年月で下がるので、何倍も余裕を持たせます。"
+
+@style
+  lang ja
+
+@text en
+  title Taking in, isolated, a signal that only pulls to GND (NPN output)
+  note "Sensors for machines come with two kinds of outputs. An NPN output pulls its line to GND to tell you something. A PNP output gives 24 V. NPN has been common in Japan, PNP in Europe."
+  note "An NPN output cannot give any current. The plus side of the LED goes to 24 V through R1, and the sensor pulls the minus side down. With a PNP output, the current goes from the output through R1 and the LED to GND."
+  note "On the receiving side the transistor is at the supply and R2 at GND. When the LED is lit OUT goes High, so a High means that there is something. With R2 at the supply and the transistor at GND it would be the other way round."
+  note "Both sides say GND here, but in a real circuit they are kept apart. Only light joins the side of 24 V to that of 3.3 V."
+  step "The sensor sees nothing. It has let go of its output K, so the current has nowhere to go, and the LED in PC1 is dark. The transistor on the other side is off, and R2 holds OUT at {V(OUT)}."
+  step "The sensor has found something and pulls K to GND. {I(PC1)} flow from the 24 V through R1 and the LED into the sensor, and the LED is lit."
+  step "The LED takes {V(A,K)}, and R1 has {V(VS,A)} across it. So it is mostly R1 that sets the current."
+  step "The transistor that gets the light can carry up to 100 % of the current of the LED. That is plenty for the {I(R2)} that flow from VDD through OUT and R2, so OUT goes up to {V(OUT)}, and the MCU reads High."
+  step "With 100 kΩ for R1 the LED gets only {I(PC1)}. That is not enough to bring R2 up to a High, and OUT stops at {V(OUT)}."
+  calc "About the current of the LED. 1.2 V is the forward voltage of the LED in PC1."
+  calc "What R1 turns into heat. A resistor for 1/4 W will do."
+  calc "The current it takes to make OUT High."
+  calc "How many times that current the transistor can carry. The CTR falls over the years, so leave plenty to spare."

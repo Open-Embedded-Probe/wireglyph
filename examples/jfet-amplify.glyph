@@ -17,6 +17,7 @@ R4    NEXT GND  10k  "次の回路"
   note "ギターのピックアップや圧電素子のように、内部の抵抗がとても大きい信号源があります。電流を少しでも取り出すと、信号はそこで小さくなります。"
   note "JFET のゲートには、ほとんど電流が流れません。信号を減らすのは R2 だけです。R2 を 10 kΩ まで下げると、普通の抵抗の小さい入力につないだのと同じになり、信号は 100 分の 1 ほどになります。"
   note "OUT は、G より 1.3 V ほど高い所で、G と同じように動きます。C1 が動きだけを次の回路へ伝えます。大きさは元の 7 割ほどになりますが、次の回路に電流を取られても、それ以上はほとんど減りません。"
+  note "OUT をソースから取るこの形を、ソースフォロワー（ドレイン接地）と呼びます。エミッターフォロワーの FET 版です。"
 
 @learn
   need source-ohms divider jfet gm ac-coupling
@@ -43,6 +44,7 @@ R4    NEXT GND  10k  "次の回路"
   note "Some sources, such as the pickup of a guitar or a piezo element, have a very large resistance inside. Drawing even a little current makes their signal smaller."
   note "The gate of a JFET draws almost no current, so only R2 takes some of the signal. With R2 at 10 kΩ it is like connecting an ordinary input of low resistance, and about a hundredth of the signal is left."
   note "OUT moves as G does, about 1.3 V higher. C1 passes only the movement on. About 70 % of the signal is left, and the current that the next circuit draws takes hardly any more from it."
+  note "With OUT taken from the source, this is a source follower, or common drain. It is what an emitter follower is with a FET."
   step "First, with no signal. Hardly any current goes into the gate, so nothing is lost in R2, and G is at {V(G)}. R2 is there to keep G tied to 0 V."
   step "J1 carries a current even with its gate at 0 V, and the voltage of R3 lifts OUT. The higher OUT gets, the further G is below it, and the more the current is held back. It balances with {I(J1)} and OUT at {V(OUT)}."
   step "SIG is at {V(SIG)}. Even with as much as 1 MΩ for R1 in the source, G gets to {V(G)}. The only current is that through R2, {I(R2)}, so little is lost in R1."

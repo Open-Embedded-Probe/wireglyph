@@ -1,0 +1,61 @@
+title BTL：スピーカーの両端を逆向きに動かす
+power VCC 5
+power MID 2.5
+V1    SIG  MID  ±500mV 1kHz
+R1    SIG  N1   10k
+R2    N1   OUTA 20k
+OP1   OUTA MID  N1  5V
+SPK1  OUTA OUTB 32
+R3    OUTA N2   10k
+R4    N2   OUTB 10k
+OP2   OUTB MID  N2  5V
+@drive
+  time 2m
+
+@show
+  slider V1 50m..1.5
+  slider SPK1 16..100
+  wave OUTA OUTB together
+  wave SPK1
+  at 250u
+  measure swing OUTA
+  measure current SPK1
+  note "スピーカーの片側を GND につながず、2 つのアンプで両側を逆向きに動かします。片方が 1 V 下がる時に、もう片方が 1 V 上がるので、スピーカーには 2 V かかります。BTL（ブリッジ接続）と呼びます。"
+  note "電源が同じでも、スピーカーの電圧は 2 倍、電力は 4 倍まで上げられます。電池で動く小さなスピーカーやアンプの IC の多くが、この形です。"
+  note "音がない時は両側が同じ 2.5 V なので、直流が流れません。片側だけを動かす形で要る、大きなコンデンサーがいりません。"
+  note "スピーカーのどちらの線も、GND につないではいけません。つなぐと、アンプの出力を GND に直接つないだのと同じになります。"
+  note "マイコンの端子 2 本で圧電ブザーを交互に動かし、音を大きくするのも、同じ考え方です。"
+
+@learn
+  need opamp virtual-short feedback gain ohm power
+  step 0 "音がない時です。SIG は {V(SIG)} で、OP1 も OP2 も + の入力が MID の 2.5 V です。OUTA も OUTB も {V(OUTA)} で、スピーカーの両端に差がないので、電流は流れません。"
+  step 250u "SIG が {V(SIG)} まで上がりました。OP1 は反転増幅なので、N1 を 2.5 V に保つために OUTA を {V(OUTA)} まで下げます。揺れは R2 ÷ R1 倍、ここでは 2 倍です。"
+  step 250u "OP2 も反転増幅で、OUTA を −1 倍します。OUTA が下がった分だけ、OUTB は {V(OUTB)} まで上がります。"
+  step 250u "スピーカーには、2 つの差の {V(OUTB,OUTA)} がかかり、{I(SPK1)} が OUTB から OUTA へ流れます。OP2 が電流を出し、OP1 が同じだけ吸い込みます。"
+  step 750u "半周後は逆です。OUTA が {V(OUTA)}、OUTB が {V(OUTB)} になり、電流の向きも変わります。スピーカーの電圧は、上から下まで 4 V 動いています。1 つのアンプなら 2 V です。"
+  step 250u V1=1.5 "V1 を 1.5 V にすると、OUTA は 0 V より下へ、OUTB は 5 V より上へは行けません。オペアンプの中の抵抗でも少し失うので、OUTA は {V(OUTA)}、OUTB は {V(OUTB)} で頭打ちです。"
+  calc Va = V1 * R2 / R1 V "OUTA の揺れの大きさです。"
+  calc Vs = Va * (1 + R4 / R3) V "スピーカーにかかる揺れの大きさです。OUTB も同じだけ逆に揺れるので、2 倍になります。"
+  calc Vs / SPK1 A "スピーカーの電流の頂点です。普通のオペアンプは数十 mA までしか出せないので、実物では、電流の大きいスピーカー用の IC を使います。"
+  calc Vs^2 / SPK1 / 2 W "スピーカーに届く平均の電力です。電圧の 2 乗で決まるので、片側だけを動かす時の 4 倍です。"
+
+@style
+  lang ja
+
+@text en
+  title BTL: driving a speaker from both sides
+  note "Neither side of the speaker is on GND. Two amplifiers drive them in opposite ways: as one goes down by 1 V the other goes up by 1 V, which puts 2 V across the speaker. This is a bridge, also called BTL."
+  note "From the same supply the speaker can get twice the voltage and four times the power. Most ICs for small speakers on batteries work this way."
+  note "In silence both sides are at the same 2.5 V, so no steady current flows. The large capacitor that is needed when only one side is driven is not needed here."
+  note "Neither wire of the speaker may touch GND. That would be the same as joining the output of an amplifier straight to GND."
+  note "Driving a piezo buzzer from two pins of an MCU in turn, to make it louder, is the same idea."
+  step "In silence SIG is at {V(SIG)}, and the + inputs of OP1 and OP2 are both at the 2.5 V of MID. OUTA and OUTB are both at {V(OUTA)}. With no difference across the speaker, no current flows."
+  step "SIG has risen to {V(SIG)}. OP1 inverts: to keep N1 at 2.5 V it brings OUTA down to {V(OUTA)}. The swing is multiplied by R2 / R1, here by two."
+  step "OP2 inverts as well and takes OUTA times −1. By as much as OUTA has gone down, OUTB has gone up, to {V(OUTB)}."
+  step "The speaker has the difference of the two across it, {V(OUTB,OUTA)}, and {I(SPK1)} flow from OUTB to OUTA. OP2 gives that current and OP1 takes it in."
+  step "Half a round later it is the other way: OUTA is at {V(OUTA)} and OUTB at {V(OUTB)}, and the current has turned. From top to bottom the voltage of the speaker moves by 4 V; with one amplifier it would be 2 V."
+  step "With 1.5 V for V1, OUTA cannot go below 0 V nor OUTB above 5 V. A little is lost in the resistance inside the op-amps too, and they stop at {V(OUTA)} and {V(OUTB)}."
+  calc "How far OUTA swings."
+  calc "How far the voltage across the speaker swings. OUTB moves just as far the other way, which makes it twice as much."
+  calc "The peak of the current in the speaker. Ordinary op-amps give no more than some tens of mA, so real circuits use ICs made for speakers, which give more."
+  calc "The average power in the speaker. It goes with the square of the voltage: four times that of driving one side only."

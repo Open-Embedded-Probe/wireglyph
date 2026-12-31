@@ -38,6 +38,7 @@ pin SR1.QD     QD     output
   note "取り込んでいる間、LED は変わりません。4 つ送り終えて D10 を High にすると、そこで初めて、いっせいに切り替わります。この線をラッチと呼びます。1 回目は 1、0、1、1 の順に送るので、最初に送った 1 は、いちばん遠い QD に出ます。"
   note "出力は QA から QH まで 8 つあり、ここでは 4 つだけ使っています。QH' を次の 74HC595 の SER につなぐと、マイコンの端子は 3 本のまま、16 個、24 個と増やせます。"
   note "R1 から R4 は LED の電流を決めます。1 つの出力は 35 mA まで耐えますが、IC 全体では 70 mA までなので、8 個を同時に光らせる時は 1 個 8 mA ほどまでにします。"
+  note "実物では、OE を GND に、SRCLR を電源につなぎます。OE を PWM で動かせば、全部の明るさをまとめて変えられます。"
 
 @learn
   need high-low clock flip-flop shift-register led ohm
@@ -67,6 +68,7 @@ pin SR1.QD     QD     output
   note "While it takes them in, the LEDs stay as they are. Only when all four are sent and D10 goes High do they change, all together. That line is called the latch. The first time 1, 0, 1, 1 are sent in this order, so the 1 sent first comes out furthest away, at QD."
   note "It has eight outputs, QA to QH, of which four are used here. With QH' led to the SER of the next 74HC595 there are 16 of them or 24, still from three pins of the MCU."
   note "R1 to R4 set the current of the LEDs. One output stands 35 mA, but all of the IC only 70 mA: with eight LEDs lit at once, about 8 mA for each is the most."
+  note "In a real circuit OE goes to GND and SRCLR to the supply. With PWM on OE, all of the LEDs can be dimmed at once."
   step "The MCU first puts what it wants to send on D11 (DATA). The first one here is a High, {V(DATA)}. The clock is still Low, so SR1 does not take in anything yet."
   step "D13 (CLK) has gone from Low to High. At that moment SR1 looks at DATA and keeps a 1 in its first stage. Its output QA is still at {V(QA)} and no LED is lit."
   step "The second clock. DATA is Low, so a 0 goes into the first stage, and the 1 from before moves on to the second. In this way everything moves one stage further in with each clock."

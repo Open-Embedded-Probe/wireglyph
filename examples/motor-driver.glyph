@@ -34,6 +34,8 @@ pin DR1.VM    VM   power
   note "PWMA を細かく入り切りすると、速さを変えられます。Low の間は、向きの指示が残っていてもブレーキです。STBY を Low にすると、すべての出力が離れます。"
   note "モーターの電源 VM と、信号の電源は別です。3.3 V のマイコンから、VM が 6 V や 12 V のモーターを動かせます。出力には、トランジスターの抵抗の分だけ、VM より少し低い電圧が出ます。"
   note "回り始めは、止めた時と同じ 1 A 近くが流れます。1 つの出力に流し続けられる 1.2 A に収まるモーターを選びます。回っている向きを急に逆にすると、さらに大きな電流が流れるので、一度止めてから逆にします。"
+  note "モーターの速さを変える時は、2 通りあります。IN1 を PWM にして IN2 を Low にすると、オフの間はモーターから手を離し、電流が速く減ります。IN1 を High にして IN2 を PWM にすると、オフの間はブレーキになり、電流がゆっくり減って、遅い回転が安定します。"
+  note "IC によって、端子の使い方が違います。IN1 と IN2 の組み合わせで決めるもの（IN/IN）と、向きの端子 PH と PWM の端子 EN に分かれたもの（PH/EN）があります。DRV8835 は、MODE の端子でどちらかを選べます。"
 
 @learn
   need motor h-bridge mosfet body-diode pwm max-rating
@@ -63,6 +65,8 @@ pin DR1.VM    VM   power
   note "Switching PWMA quickly changes the speed. While it is Low the motor is braked, whichever way it is told to turn. With STBY Low all the outputs let go."
   note "The supply of the motor, VM, is not that of the signals: an MCU on 3.3 V can drive a motor on 6 V or 12 V. What comes out is a little under VM, by the resistance of the transistors."
   note "As it begins to turn it takes nearly 1 A, as much as when it is held still. Choose a motor that stays within the 1.2 A one output can carry on and on. Reversing it at full speed takes even more, so let it stop first."
+  note "There are two ways to set the speed. With PWM on IN1 and IN2 Low, the motor is let go during the off times and its current falls fast. With IN1 High and PWM on IN2, it is braked during the off times. Its current falls slowly then, and slow turning is steadier."
+  note "Such ICs differ in how they are told. With some, IN1 and IN2 together decide (IN/IN). Others have a pin PH for the direction and EN for PWM (PH/EN). A DRV8835 can do either, by its pin MODE."
   step "Only AIN1 has just gone High. Inside DR1, AO1 is joined to VM and AO2 to GND. The current goes from VM through AO1, the motor and AO2 to GND. The motor hardly turns yet, so as much as {I(MOT1)} flow."
   step "Once the motor turns fast, the voltage it makes itself works against VM, and the current is down to {I(MOT1)}. A1 is at {V(A1)} and A2 at {V(A2)}. They are a little off VM and GND because the current flows through the resistance of the MOSFETs."
   step "AIN1 is Low too. All four MOSFETs are off and both outputs have let go. The current is {I(MOT1)}. The motor runs on by its own momentum and makes {V(A1,A2)} across its ends. Only friction slows it down."

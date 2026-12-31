@@ -5,8 +5,9 @@ import { endOf, parse } from "../src/parse.ts";
 import { entries, GROUPS, TAGS } from "../tools/catalog.ts";
 import { first, gallery } from "../tools/gallery.ts";
 import { CHAPTERS, GLOSSARY } from "../tools/guide.ts";
-import { around, guide, path } from "../tools/leaf.ts";
+import { around, guide, path, ways } from "../tools/leaf.ts";
 import { GOALS, namesIn, newIn, STAGES, WAY } from "../tools/path.ts";
+import { WAYS } from "../tools/ways.ts";
 import { KNOWLEDGE } from "../src/knowledge.ts";
 import { draw } from "../src/index.ts";
 import { fold, wanted } from "../tools/search.ts";
@@ -34,6 +35,14 @@ test("the order to learn in has every circuit once, and no stage before what it 
   assert.match(around("led"), /href="path.html#led".*Next:/s); assert.doesNotMatch(around("led"), /Before this/); assert.doesNotMatch(around(WAY.findLast((x) => x.stage.ground)!.name), /Next:/);
 });
 
+test("the ways compared are of circuits that are there, each told in both languages", () => {
+  for (const x of WAYS.flatMap((g) => g.ways)) {
+    const names = x.rows.map((r) => r.name); assert.ok(names.length > 1 && new Set(names).size === names.length && names.every((n) => entries().has(n)), x.id);
+    for (const { says } of [{ says: x.title }, ...x.rows]) assert.ok(says.ja && says.en && !/[\u3040-\u30ff\u4e00-\u9fff]/.test(says.en) && /[\u3040-\u30ff\u4e00-\u9fff]/.test(says.ja), says.en);
+  }
+  assert.match(around("led-series"), /href="ways.html#led-many"/); assert.doesNotMatch(around("thevenin"), /ways.html/);
+});
+
 test("the guide tells every word once, and its circuits can be drawn", () => {
   assert.deepEqual(GLOSSARY.flatMap((g) => namesIn(g.keys)).sort(), Object.keys(KNOWLEDGE.ja!).sort());
   for (const p of CHAPTERS.flatMap((c) => c.pieces)) for (const source of "symbols" in p ? p.symbols.map((s) => s.source) : "circuit" in p ? [p.circuit] : []) assert.deepEqual(draw(source).diagnostics, [], source);
@@ -43,7 +52,7 @@ test("the guide tells every word once, and its circuits can be drawn", () => {
 });
 
 test("the order to learn in and the guide are as they are kept, and lead to places that are there", () => {
-  const pages: Record<string, string> = { "path.html": path(), "guide.html": guide(), "index.html": gallery() }, idsOf = (html: string) => new Set([...html.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]!));
+  const pages: Record<string, string> = { "path.html": path(), "ways.html": ways(), "guide.html": guide(), "index.html": gallery() }, idsOf = (html: string) => new Set([...html.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]!));
   for (const [name, whole] of Object.entries(pages)) {
     if (name !== "index.html") assert.equal(whole, readFileSync(`examples/${name}`, "utf8"), "npm run examples");
     const html = whole.replace(/ src='[^']*'/g, ""); // the pictures have names of their own

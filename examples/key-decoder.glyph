@@ -58,6 +58,7 @@ pin MCU.COL2  COL2  input
   note "選んでいない行は、離すのではなく High です。同じ列のキーを 2 つ押すと、High の行と Low の行がつながって大きな電流が流れてしまいます。キーごとのダイオードがこれを防ぎます。"
   note "ダイオードの分だけ、列は 0 V まで下がりません。ここでは約 0.5 V です。3.3 V の MCU なら Low と読めますが、もっと低い電源では、電圧の落ちが小さいショットキーダイオードを使います。"
   note "8 行 × 8 列の 64 キーなら、MCU の端子は 3 + 8 = 11 本です。16 本から 5 本減ります。"
+  note "実物では、G1 を電源に、G2A と G2B を GND につなぎます。つながないと、どの出力も Low になりません。"
 
 @learn
   need pull-up matrix diode binary output-pin high-low
@@ -83,6 +84,7 @@ pin MCU.COL2  COL2  input
   note "The rows not chosen are not let go of but High. Two keys pressed in one column would join a High row to a Low one, and a large current would flow. The diode of each key keeps it from that."
   note "Because of the diode a column does not go down to 0 V, but to some 0.5 V here. An MCU at 3.3 V reads that as Low. With a much lower supply, take Schottky diodes, which lose less."
   note "For 64 keys in eight rows and eight columns the MCU needs 3 + 8 = 11 pins instead of 16."
+  note "In a real circuit G1 goes to the supply, and G2A and G2B to GND. Without that, none of the outputs goes Low."
   need "A decoder (74HC138)" "An IC that makes only one output Low: the one whose number it gets in binary. A counts 1, B counts 2 and C counts 4, and the sum of those that are High is the number. Three lines choose one of eight, 0 to 7. The outputs not chosen are High."
   step "A and B are both Low, which is number 0, and U1 puts only ROW0 at {V(ROW0)}. SW8 is pressed already, but the ROW2 it leads to is at {V(ROW2)}. That is as high as COL1, so no current flows and COL1 stays at {V(COL1)}."
   step "The MCU makes A alone High: number 1. ROW0 goes back to High and ROW1 to {V(ROW1)}. No key is pressed in that row, so all the columns stay High."

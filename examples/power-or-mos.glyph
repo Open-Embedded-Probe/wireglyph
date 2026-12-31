@@ -1,0 +1,59 @@
+title 電池の側を MOSFET にして、電圧を失わずに切り替える
+power VUSB 5
+power VBAT 3.7
+SW1    VUSB USB
+R1     USB GND   10k
+D1     USB SYS   schottky
+M1     BAT USB SYS   1V 50m pmos
+R2     VBAT BAT  100m "電池の中の抵抗"
+C1     SYS GND   100u
+LOAD1  SYS GND   200mA 3.3V  "使う側"
+@drive
+  time 30m
+  SW1 on 5m..15m
+
+@show
+  slider LOAD1 1m..500m
+  slider C1 10u..1m
+  wave USB SYS together
+  wave D1
+  at 20m
+  measure low SYS min 2.7
+  measure current R2
+  note "USB がある時は USB から、ない時は電池から動きます。電池の側をダイオードにすると 0.3〜0.7 V を失いますが、P チャネル MOSFET の M1 なら、数十 mV も失いません。電池を最後まで使えます。"
+  note "M1 のゲートは USB の線につながっています。USB がない時は R1 がゲートを 0 V に引くので、M1 はオンです。USB の 5 V が来ると、ゲートが高くなって切れます。切り替えの信号はいりません。"
+  note "M1 の中のダイオードは、BAT から SYS の向きです。ソースとドレインの向きを間違えると、USB の電気がこのダイオードを通って電池へ流れ込みます。充電の IC を通さずに電池へ流すのは危険です。"
+  note "USB を抜いた瞬間は、C1 に残った高い電圧が、M1 を通って電池の側へ一瞬だけ戻ります。気になる時は、MOSFET を 2 つ向かい合わせにするか、理想ダイオードの IC を使います。"
+
+@learn
+  need pmos body-diode schottky mosfet pull-up power
+  step 3m "USB をつないでいない時です。R1 が USB の線を {V(USB)} に引いているので、M1 のゲートも同じです。ソースの SYS が高いので、M1 はオンです。"
+  step 3m "電池から M1 を通って {I(M1)} が流れ、SYS は {V(SYS)} です。M1 で失うのは {V(BAT,SYS)} だけです。D1 は逆向きなので、USB の側へは流れません。"
+  step 5.1m "USB がつながりました。ゲートが SYS より高い {V(USB)} になり、M1 が切れます。D1 から {I(D1)} が流れ、使う側に送りながら C1 も充電しています。"
+  step 10m "落ち着くと、SYS は {V(SYS)} です。電池の {V(BAT)} より高くなっていますが、M1 もその中のダイオードも電流を通さないので、電池には流れ込みません。電池は休んでいます。"
+  step 20m "USB を抜くと、R1 がゲートを 0 V に下げ、M1 がまたオンになります。SYS は {V(SYS)} に戻り、電池から動き続けます。"
+  calc I = LOAD1 * V(SYS)@20m / 3.3V A "電池から使う側へ流れる電流です。負荷を抵抗と見て計算しています。"
+  calc I * 50m V "M1 で失う電圧です。50 mΩ は、M1 のオンの時の抵抗です。ショットキーバリアダイオードなら約 0.3 V です。"
+  calc I^2 * 50m W "M1 が熱にする電力です。"
+  calc V(USB)@10m / R1 A "USB をつないでいる間、R1 に流れる電流です。R1 が大きすぎると、抜いた後にゲートが下がるのが遅れます。"
+
+@style
+  lang ja
+
+@text en
+  title Changing over without losing voltage: a MOSFET on the side of the battery
+  R2 "resistance inside the battery"
+  LOAD1 "what it feeds"
+  note "With USB it runs from USB, without it from the battery. A diode on the side of the battery would lose 0.3 to 0.7 V; the P-channel MOSFET M1 loses less than some tens of mV. So the battery can be used to the end."
+  note "The gate of M1 is on the line from USB. Without USB, R1 pulls it to 0 V, and M1 is on. The 5 V of USB raise the gate and turn it off. It takes no signal to change over."
+  note "The diode inside M1 points from BAT to SYS. Put M1 in the wrong way round and USB feeds the battery through that diode. Current into a lithium battery without a charger IC is dangerous."
+  note "At the moment USB is unplugged, the higher voltage left in C1 goes back to the battery through M1 for an instant. If that matters, use two MOSFETs facing each other, or an ideal diode IC."
+  step "USB is not connected. R1 holds its line at {V(USB)}, and so the gate of M1. The source, SYS, is higher, so M1 is on."
+  step "{I(M1)} flow from the battery through M1, and SYS is at {V(SYS)}. M1 takes only {V(BAT,SYS)}. D1 points the other way, so nothing goes out to USB."
+  step "USB is connected. The gate is at {V(USB)}, higher than SYS, and M1 is off. {I(D1)} come through D1, feed the load and charge C1 as well."
+  step "Once settled, SYS is at {V(SYS)}. That is more than the {V(BAT)} of the battery, but neither M1 nor the diode inside it lets a current through, so none goes into the battery. The battery rests."
+  step "USB is unplugged. R1 brings the gate down to 0 V and M1 is on again. SYS is back at {V(SYS)}, and it goes on running from the battery."
+  calc "The current from the battery into the load, which is taken as a resistor."
+  calc "The voltage M1 takes. 50 mΩ is its resistance when on. A Schottky diode would take about 0.3 V."
+  calc "What M1 turns into heat."
+  calc "The current in R1 while USB is connected. With R1 too large the gate comes down late once it is unplugged."

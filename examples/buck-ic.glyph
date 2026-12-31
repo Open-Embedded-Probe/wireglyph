@@ -31,6 +31,7 @@ pin U1.FB   FB   input
   note "MC34063 は、FB が 1.25 V より低い間だけ、スイッチを入り切りします。VOUT は 1.25 V × (1 + R2 ÷ R3) に落ち着くので、R2 と R3 で好きな電圧を選べます。十分に高くなると、何回か休みます。"
   note "スイッチがオンの間は L1 の電流が増え、オフの間は、L1 が D1 を通して流し続けます。C1 が、その波をならします。オンの長さは C2 が決めます。"
   note "R1 の両端が 0.3 V になると、その回のオンを早く終えます。ここでは約 0.9 A で止まるので、スイッチの限界の 1.5 A を超えません。始めの、C1 が空の間に働いています。"
+  note "D1 の所を、IC の中の MOSFET にしたもの（同期整流）もあります。外のダイオードが要らず、電圧の低い出力でも損が少なくなります。今売られている小さな IC の多くは、こちらです。"
 
 @learn
   need converter inductor feedback divider schottky shunt
@@ -58,6 +59,7 @@ pin U1.FB   FB   input
   note "An MC34063 switches only while FB is under 1.25 V. So VOUT comes to 1.25 V × (1 + R2 ÷ R3), and R2 and R3 choose the voltage. When it is high enough, the IC skips a few turns."
   note "While the switch is on, the current in L1 rises. While it is off, L1 keeps it going through D1, and C1 evens out the waves. C2 sets how long the switch is on."
   note "When there are 0.3 V across R1, that turn ends early. Here that is at about 0.9 A, so the switch stays under the 1.5 A it can carry. It happens at the beginning, while C1 is still empty."
+  note "Other ICs have a MOSFET inside instead of D1 (synchronous rectification). They need no diode outside and lose less, above all at low output voltages. Most small ones sold today are of this kind."
   step "The start. The switch inside U1 is on, and a current flows from VIN through R1, U1 and L1 into the empty C1. With about 10 V across L1 it has grown fast, to {I(L1)}. The voltage across R1 has come up to {V(VIN,IPK)}."
   step "Once there are 0.3 V across R1, U1 ends this on-time early. The {I(L1)} of L1 cannot stop at once and go on, now from GND through D1. SW is below GND by the voltage of D1, at {V(SW)}."
   step "Once settled, with the switch on. {V(SW,VOUT)} stand across L1, and its current has grown to {I(L1)}. What is more than the {I(LOAD1)} LOAD1 uses goes into C1, and VOUT rises."

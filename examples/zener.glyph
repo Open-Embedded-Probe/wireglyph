@@ -21,7 +21,8 @@ pin MCU.D2      IN   input
   measure falls MCU.D2 is 2
   note "SENSOR の High は 12 V で、3.3 V のマイコンにそのままつなぐと壊れます。D1 はツェナーダイオードです。決まった電圧（ここでは 3.3 V）を超えようとすると逆向きに電流を流し、IN をそこで止めます。"
   note "残りの約 9 V は R1 が受け持ちます。R1 がないと、D1 に大きな電流が流れて壊れます。R1 を 100 Ω に近づけると、R1 の発熱が最大を超えます。"
-  note "D1 を外すと、IN は 12 V まで上がります。分圧と違い、OUT が 5 V でも 12 V でも 24 V でも、IN はほぼ同じ電圧で止まります。相手の電圧がはっきりしない時に向いています。D1 の電圧を 2.4 V まで下げると、今度は低すぎて、MCU が High と読めなくなります。"
+  note "D1 を外すと、IN は 12 V まで上がります。分圧と違い、OUT が 12 V でも 24 V でも、IN はほぼ同じ電圧で止まります。相手の電圧がはっきりしない時に向いています。D1 の電圧を 2.4 V まで下げると、今度は低すぎて、MCU が High と読めなくなります。"
+  note "3.3 V のような低い電圧のツェナーダイオードは、流れる電流が少ないと、書いてある値よりかなり低い電圧で流れ始めます（この計算には入っていません）。OUT が 5 V の相手では電流が 0.4 mA ほどしかなく、IN が下がりすぎて High と読めないことがあります。その時は R1 を小さくするか、分圧を使います。"
 
 @learn
   need voltage ohm zener power max-rating input-pin
@@ -44,7 +45,8 @@ pin MCU.D2      IN   input
   title Protecting a pin from a high voltage
   note "The High of SENSOR is 12 V, which would destroy a 3.3 V MCU. D1 is a Zener diode: where the voltage is about to go over a certain one, 3.3 V here, it lets a current through backwards and holds IN there."
   note "R1 takes the other 9 V or so. Without it, D1 would get far too much current. Bring R1 close to 100 Ω and the heat in it goes over its maximum."
-  note "Without D1, IN goes up to 12 V. Unlike with a divider, IN is held at about the same voltage whether OUT is 5 V, 12 V or 24 V. That suits a signal whose voltage is not known for sure. Take D1 down to 2.4 V and IN is too low for the MCU to read a High."
+  note "Without D1, IN goes up to 12 V. Unlike with a divider, IN is held at about the same voltage whether OUT is 12 V or 24 V. That suits a signal whose voltage is not known for sure. Take D1 down to 2.4 V and IN is too low for the MCU to read a High."
+  note "A Zener diode for as little as 3.3 V begins to conduct well below that when its current is small, which is not worked out here. With an OUT of 5 V it gets only some 0.4 mA, and IN may be too low to be read as High. Then make R1 smaller, or use a divider."
   step "While the output of SENSOR is Low, OUT and IN are both at {V(IN)}. Nothing pushes, so no current flows in R1 or D1."
   step "OUT goes to {V(OUT)}, and IN would go up as well. But close to 3.3 V D1 begins to carry a current backwards. {I(D1)} flow through R1 and D1 to GND, and IN stops at {V(IN)}."
   step "The other {V(OUT,IN)} are across R1. The pin of the MCU takes next to nothing, so all the current of R1 goes to D1. IN is a little under 3.3 V because the current in D1 is rather small."

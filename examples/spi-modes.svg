@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="416" height="876" viewBox="-198 82 416 876" role="img" lang="ja">
+<title>SPI のモード：どちらの変わり目で読むか</title>
+<desc>DFF1: RA - DA - CKA; DFF2: RB - DB - CKB; DFF3: RC - DC - CKC; MODE0.MOSI (output): DA; MODE0.SCK (output): CKA; MODE3.MOSI (output): DB; MODE3.SCK (output): CKB; MODE1.MOSI (output): DC; MODE1.SCK (output): CKC</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.frame rect{stroke-width:1.4;stroke-dasharray:6 4}.frame text{font-weight:650}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env,.frame rect{stroke:#6a7280}.frame rect{fill:#f1f4f6}.frame .pin{fill:#1d222b}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env,.frame rect{stroke:#93a0b3}.frame rect{fill:#1b212d}.frame .pin{fill:#e4e8ef}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="-198" y="82" width="416" height="876"/>
+<linearGradient id="MODE0-fill" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="MODE0-line" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M-170 110H-8A8 8 0 0 1 0 118V362A8 8 0 0 1 -8 370H-170" fill="url(#MODE0-fill)" stroke="url(#MODE0-line)" stroke-width="1.5"/>
+<linearGradient id="MODE3-fill" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="MODE3-line" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M-170 390H-8A8 8 0 0 1 0 398V642A8 8 0 0 1 -8 650H-170" fill="url(#MODE3-fill)" stroke="url(#MODE3-line)" stroke-width="1.5"/>
+<linearGradient id="MODE1-fill" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="MODE1-line" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M-170 670H-8A8 8 0 0 1 0 678V922A8 8 0 0 1 -8 930H-170" fill="url(#MODE1-fill)" stroke="url(#MODE1-line)" stroke-width="1.5"/>
+<g id="MODE0"><title>MODE0</title>
+  <g id="MODE0.MOSI"><title>MODE0.MOSI</title>
+  <path class="w" d="M0 180H-58"/>
+  <path class="s" d="M-84 165V195L-58 180Z"/>
+  <path class="a" d="M-84 180H-136"/>
+</g>
+  <g id="MODE0.SCK"><title>MODE0.SCK</title>
+  <path class="w" d="M0 300H-58"/>
+  <path class="s" d="M-84 285V315L-58 300Z"/>
+  <path class="a" d="M-84 300H-136"/>
+</g>
+  <text x="-14" y="135" text-anchor="end"><tspan class="id">MODE0</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+  <text class="pin" x="-10" y="171" text-anchor="end">MOSI</text>
+  <text class="pin" x="-10" y="291" text-anchor="end">SCK</text>
+</g>
+<g id="MODE3"><title>MODE3</title>
+  <g id="MODE3.MOSI"><title>MODE3.MOSI</title>
+  <path class="w" d="M0 460H-58"/>
+  <path class="s" d="M-84 445V475L-58 460Z"/>
+  <path class="a" d="M-84 460H-136"/>
+</g>
+  <g id="MODE3.SCK"><title>MODE3.SCK</title>
+  <path class="w" d="M0 580H-58"/>
+  <path class="s" d="M-84 565V595L-58 580Z"/>
+  <path class="a" d="M-84 580H-136"/>
+</g>
+  <text x="-14" y="415" text-anchor="end"><tspan class="id">MODE3</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+  <text class="pin" x="-10" y="451" text-anchor="end">MOSI</text>
+  <text class="pin" x="-10" y="571" text-anchor="end">SCK</text>
+</g>
+<g id="MODE1"><title>MODE1</title>
+  <g id="MODE1.MOSI"><title>MODE1.MOSI</title>
+  <path class="w" d="M0 740H-58"/>
+  <path class="s" d="M-84 725V755L-58 740Z"/>
+  <path class="a" d="M-84 740H-136"/>
+</g>
+  <g id="MODE1.SCK"><title>MODE1.SCK</title>
+  <path class="w" d="M0 860H-58"/>
+  <path class="s" d="M-84 845V875L-58 860Z"/>
+  <path class="a" d="M-84 860H-136"/>
+</g>
+  <text x="-14" y="695" text-anchor="end"><tspan class="id">MODE1</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+  <text class="pin" x="-10" y="731" text-anchor="end">MOSI</text>
+  <text class="pin" x="-10" y="851" text-anchor="end">SCK</text>
+</g>
+<g id="net-CKA"><title>CKA</title>
+  <path class="w" d="M50 220H36M36 220V244M0 300H36M36 244V300"/>
+</g>
+<g id="net-DA"><title>DA</title>
+  <path class="w" d="M0 180H50"/>
+</g>
+<g id="net-RA"><title>RA</title>
+  <path class="w" d="M110 180H190"/>
+</g>
+<g id="net-CKB"><title>CKB</title>
+  <path class="w" d="M50 500H36M36 500V524M0 580H36M36 524V580"/>
+</g>
+<g id="net-DB"><title>DB</title>
+  <path class="w" d="M0 460H50"/>
+</g>
+<g id="net-RB"><title>RB</title>
+  <path class="w" d="M110 460H190"/>
+</g>
+<g id="net-CKC"><title>CKC</title>
+  <path class="w" d="M50 780H36M36 780V804M0 860H36M36 804V860"/>
+</g>
+<g id="net-DC"><title>DC</title>
+  <path class="w" d="M0 740H50"/>
+</g>
+<g id="net-RC"><title>RC</title>
+  <path class="w" d="M110 740H190"/>
+</g>
+<g id="DFF1"><title>DFF1</title>
+  <g transform="translate(80 180)"><path class="w" d="M-30 0H-27M-30 40H-27M27 0H30"/><path class="s" d="M-27 -20H27V60H-27ZM-27 34L-17 40L-27 46"/></g>
+  <text class="n" x="63" y="184.5" text-anchor="middle">D</text>
+  <text class="n" x="97" y="184.5" text-anchor="middle">Q</text>
+  <text class="id" x="80" y="153" text-anchor="middle">DFF1</text>
+</g>
+<g id="DFF2"><title>DFF2</title>
+  <g transform="translate(80 460)"><path class="w" d="M-30 0H-27M-30 40H-27M27 0H30"/><path class="s" d="M-27 -20H27V60H-27ZM-27 34L-17 40L-27 46"/></g>
+  <text class="n" x="63" y="464.5" text-anchor="middle">D</text>
+  <text class="n" x="97" y="464.5" text-anchor="middle">Q</text>
+  <text class="id" x="80" y="433" text-anchor="middle">DFF2</text>
+</g>
+<g id="DFF3"><title>DFF3</title>
+  <g transform="translate(80 740)"><path class="w" d="M-30 0H-27M-30 40H-27M27 0H30"/><path class="s" d="M-27 -20H27V60H-27ZM-27 34L-17 40L-27 46"/></g>
+  <text class="n" x="63" y="744.5" text-anchor="middle">D</text>
+  <text class="n" x="97" y="744.5" text-anchor="middle">Q</text>
+  <text class="id" x="80" y="713" text-anchor="middle">DFF3</text>
+</g>
+<circle class="port" cx="190" cy="180" r="4"/>
+<circle class="port" cx="190" cy="460" r="4"/>
+<circle class="port" cx="190" cy="740" r="4"/>
+<text class="net" x="46" y="274" text-anchor="start">CKA</text>
+<text class="net" x="25" y="171" text-anchor="middle">DA</text>
+<text class="net" x="150" y="171" text-anchor="middle">RA</text>
+<text class="net" x="46" y="554" text-anchor="start">CKB</text>
+<text class="net" x="25" y="451" text-anchor="middle">DB</text>
+<text class="net" x="150" y="451" text-anchor="middle">RB</text>
+<text class="net" x="46" y="834" text-anchor="start">CKC</text>
+<text class="net" x="25" y="731" text-anchor="middle">DC</text>
+<text class="net" x="150" y="731" text-anchor="middle">RC</text>
+</svg>

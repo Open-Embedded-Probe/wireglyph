@@ -4,7 +4,7 @@
 
 Write a circuit as text; get a schematic that is easy to read and a page where you can try how it behaves.
 
-**[See the examples move](https://open-embedded-probe.github.io/wireglyph/examples/)** · [The order to learn in](https://open-embedded-probe.github.io/wireglyph/examples/path.html) · [A guide for beginners](https://open-embedded-probe.github.io/wireglyph/examples/guide.html) · [GitHub](https://github.com/Open-Embedded-Probe/wireglyph)
+**[See the examples move](https://open-embedded-probe.github.io/wireglyph/examples/)** · [The order to learn in](https://open-embedded-probe.github.io/wireglyph/examples/path.html) · [Ways compared](https://open-embedded-probe.github.io/wireglyph/examples/ways.html) · [A guide for beginners](https://open-embedded-probe.github.io/wireglyph/examples/guide.html) · [GitHub](https://github.com/Open-Embedded-Probe/wireglyph)
 
 WireGlyph is for cutting a small part out of the circuits around a microcontroller, looking into it and learning how it works. It is not a tool for making circuit boards.
 
@@ -79,7 +79,7 @@ From the first line that begins with `@` on, the text is about what moves, what 
 | `D1 A K` | Diode: anode, cathode. With a voltage from 1 V to 60 V, as in `D1 A K 5.1V`, it is a Zener diode, which lets a current through backwards at that voltage. `D1 A K schottky` is a Schottky diode |
 | `TVS1 A B 15V` | TVS diode: over that voltage it lets a current through, either way. For one that does so one way only, use a Zener diode, `D1` |
 | `LED1 A K 2V 20mA` | LED: Vf (forward voltage) from its datasheet, and the current it is given at. Without a current, 20 mA |
-| `VR1 A W B 10k 30%` | Potentiometer: one end, the wiper, the other end. The values are the resistance from end to end and where the wiper is: at 100 % it is at the end that is named first. Without a place it is at 50 % |
+| `VR1 A W B 10k 30%` | Potentiometer: one end, the wiper, the other end. The values are the resistance from end to end and where the wiper is: at 100 % it is at the end that is named first. Without a place it is at 50 %. `A`, `B` or `C` at the end is the taper, how the resistance goes with the angle: `A`, for volumes, has only 15 % half way, `C` is the same from the other end, and `B`, in proportion, is what it is if you write none |
 | `SW1 A B` | Switch |
 | `SPDT1 A COM B` | Changeover switch: one end, the moving contact, the other end. It is at the end named first, and at the other while it is on |
 | `SW1 A B by L1 50mA` | A contact of a relay: it closes when the coil `L1` has that much current or more. One coil can move any number of them, and an `SPDT1` too |
@@ -834,7 +834,7 @@ On a page that moves, these stand below the sliders: what to know first, what ha
 
 `{V(BTN)}` in the text of a step becomes the voltage that the simulation has at that time. `{V(A,B)}` is the difference between two nets, `{I(R2)}` the size of a current, `{P(R2)}` the heat, `{V(BTN)@5m}` the value at another time and `{τ}` the answer of a `calc`. They are worked out as the page is made, so the text cannot disagree with the picture.
 
-A sum can hold `+ - * / ^` and brackets, `sqrt` `ln` `log10` `exp` `atan` (in degrees) `abs` `min` `max` `floor` `round`, `par(R1, R2)` for two in parallel, `pi`, and numbers with a unit such as `0.65V` or `10mA`. The name of a part stands for its value: of an LED its Vf, of a Zener diode its Vz, of a transistor its hFE, of a MOSFET its Vth, of a potentiometer the share it is turned to. There are also `M1.ohms` (a resistance), `V1.hz` (a frequency), `V1.duty`, `MCU.PWM` (the share of the time it is on), `MCU.PWM.period`, and `VDD` or `MCU` for a supply. With `I(R2)@26m`, what was worked out by hand can be held against what the circuit does.
+A sum can hold `+ - * / ^` and brackets, `sqrt` `ln` `log10` `exp` `atan` (in degrees) `abs` `min` `max` `floor` `round`, `par(R1, R2)` for two in parallel, `pi`, and numbers with a unit such as `0.65V` or `10mA`. The name of a part stands for its value: of an LED its Vf, of a Zener diode its Vz, of a transistor its hFE, of a MOSFET its Vth, of a potentiometer the share it is turned to. There are also `M1.ohms` (a resistance), `VR1.share` (the share with its taper taken into account), `V1.hz` (a frequency), `V1.duty`, `MCU.PWM` (the share of the time it is on), `MCU.PWM.period`, and `VDD` or `MCU` for a supply. With `I(R2)@26m`, what was worked out by hand can be held against what the circuit does.
 
 ## How it looks: `@style` and `@layout`
 
@@ -999,10 +999,18 @@ The difficulty goes from 1 to 5. ★1 has a few parts and a single thing to see,
 |---|---|---|---|
 | LED | ★☆☆☆☆ | [led.glyph](examples/led.glyph) | [SVG](examples/led.en.svg) |
 | LED lit with Low | ★☆☆☆☆ | [led-low.glyph](examples/led-low.glyph) | [SVG](examples/led-low.en.svg) |
-| Three LEDs on one pin | ★☆☆☆☆ | [led-three.glyph](examples/led-three.glyph) | [SVG](examples/led-three.en.svg) |
+| Three LEDs on one pin: in parallel | ★☆☆☆☆ | [led-three.glyph](examples/led-three.glyph) | [SVG](examples/led-three.en.svg) |
+| 1 つの端子で LED を 3 つ光らせる：抵抗 1 本ではそろわない | ★☆☆☆☆ | [led-share.glyph](examples/led-share.glyph) | [SVG](examples/led-share.en.svg) |
+| 1 つの端子で LED を 3 つ光らせる：直列 | ★★☆☆☆ | [led-series.glyph](examples/led-series.glyph) | [SVG](examples/led-series.en.svg) |
+| LED の明るさを変える：抵抗と PWM | ★☆☆☆☆ | [led-pwm.glyph](examples/led-pwm.glyph) | [SVG](examples/led-pwm.en.svg) |
 | Button and pull-up | ★☆☆☆☆ | [button.glyph](examples/button.glyph) | [SVG](examples/button.en.svg) |
+| 押すと High になるボタン（プルダウン） | ★☆☆☆☆ | [button-high.glyph](examples/button-high.glyph) | [SVG](examples/button-high.en.svg) |
 | Position of a knob | ★☆☆☆☆ | [pot.glyph](examples/pot.glyph) | [SVG](examples/pot.en.svg) |
+| 可変抵抗を、2 端子の抵抗として使う | ★☆☆☆☆ | [pot-rheostat.glyph](examples/pot-rheostat.glyph) | [SVG](examples/pot-rheostat.en.svg) |
+| ボリュームの A カーブ、B カーブ、C カーブ | ★☆☆☆☆ | [pot-taper.glyph](examples/pot-taper.glyph) | [SVG](examples/pot-taper.en.svg) |
 | Voltage divider | ★☆☆☆☆ | [divider.glyph](examples/divider.glyph) | [SVG](examples/divider.en.svg) |
+| 抵抗をつなぐ 2 つの方法：直列と並列 | ★☆☆☆☆ | [resistors.glyph](examples/resistors.glyph) | [SVG](examples/resistors.en.svg) |
+| 電池をつなぐ 2 つの方法：直列と並列 | ★☆☆☆☆ | [batteries.glyph](examples/batteries.glyph) | [SVG](examples/batteries.en.svg) |
 | 電源と抵抗のまとまりを、1 つの電池と抵抗に置き換える | ★★☆☆☆ | [thevenin.glyph](examples/thevenin.glyph) | [SVG](examples/thevenin.en.svg) |
 | 2 つの電源の効き目は、別々に求めて足せる | ★★☆☆☆ | [superposition.glyph](examples/superposition.glyph) | [SVG](examples/superposition.en.svg) |
 | The forward voltage of three kinds of diode | ★☆☆☆☆ | [diodes.glyph](examples/diodes.glyph) | [SVG](examples/diodes.en.svg) |
@@ -1042,6 +1050,7 @@ The difficulty goes from 1 to 5. ★1 has a few parts and a single thing to see,
 | A matrix of LEDs: nine LEDs on six pins | ★★★☆☆ | [led-matrix.glyph](examples/led-matrix.glyph) | [SVG](examples/led-matrix.en.svg) |
 | Six LEDs on three pins (charlieplexing) | ★★★☆☆ | [led-charlie.glyph](examples/led-charlie.glyph) | [SVG](examples/led-charlie.en.svg) |
 | Two seven-segment digits lit in turn by an MCU | ★★★☆☆ | [led-digits.glyph](examples/led-digits.glyph) | [SVG](examples/led-digits.en.svg) |
+| アノードコモンの 7 セグメント LED を光らせる | ★★★☆☆ | [led-digits-anode.glyph](examples/led-digits-anode.glyph) | [SVG](examples/led-digits-anode.en.svg) |
 | Lighting a matrix of LEDs over three lines | ★★★★☆ | [led-matrix-shift.glyph](examples/led-matrix-shift.glyph) | [SVG](examples/led-matrix-shift.en.svg) |
 | Showing a digit on seven segments over four lines | ★★★☆☆ | [segment-decoder.glyph](examples/segment-decoder.glyph) | [SVG](examples/segment-decoder.en.svg) |
 | 7 セグメントで 0 から 9 まで数える | ★★★★☆ | [digit-counter.glyph](examples/digit-counter.glyph) | [SVG](examples/digit-counter.en.svg) |
@@ -1088,6 +1097,7 @@ The difficulty goes from 1 to 5. ★1 has a few parts and a single thing to see,
 | Two parts on one I2C bus | ★★★☆☆ | [i2c-two.glyph](examples/i2c-two.glyph) | [SVG](examples/i2c-two.en.svg) |
 | Two sensors that have the same address | ★★★★☆ | [i2c-switch.glyph](examples/i2c-switch.glyph) | [SVG](examples/i2c-switch.en.svg) |
 | SPI | ★★★☆☆ | [spi.glyph](examples/spi.glyph) | [SVG](examples/spi.en.svg) |
+| SPI のモード：どちらの変わり目で読むか | ★★★☆☆ | [spi-modes.glyph](examples/spi-modes.glyph) | [SVG](examples/spi-modes.en.svg) |
 | Two parts on one SPI bus | ★★★☆☆ | [spi-two.glyph](examples/spi-two.glyph) | [SVG](examples/spi-two.en.svg) |
 | 1-Wire | ★★★☆☆ | [one-wire.glyph](examples/one-wire.glyph) | [SVG](examples/one-wire.en.svg) |
 | Joining an RS-232 device, with its voltages put right | ★★★☆☆ | [rs232.glyph](examples/rs232.glyph) | [SVG](examples/rs232.en.svg) |
@@ -1124,6 +1134,7 @@ The difficulty goes from 1 to 5. ★1 has a few parts and a single thing to see,
 | Joining I2C at 3.3 V and at 5 V with an IC | ★★★★☆ | [i2c-shift-ic.glyph](examples/i2c-shift-ic.glyph) | [SVG](examples/i2c-shift-ic.en.svg) |
 | Changing the voltage of signals that go either way | ★★★☆☆ | [level-both.glyph](examples/level-both.glyph) | [SVG](examples/level-both.en.svg) |
 | Taking in a 24 V signal, kept apart | ★★★☆☆ | [optocoupler.glyph](examples/optocoupler.glyph) | [SVG](examples/optocoupler.en.svg) |
+| GND へ引くだけの相手（NPN 出力）を切り離して受ける | ★★★☆☆ | [optocoupler-npn.glyph](examples/optocoupler-npn.glyph) | [SVG](examples/optocoupler-npn.en.svg) |
 
 ### Op-amps
 
@@ -1141,6 +1152,7 @@ The difficulty goes from 1 to 5. ★1 has a few parts and a single thing to see,
 | 微分：変わる速さを電圧にする | ★★★☆☆ | [differentiator.glyph](examples/differentiator.glyph) | [SVG](examples/differentiator.en.svg) |
 | 対数増幅：桁の違う大きさを、1 つの範囲に収める | ★★★★☆ | [amp-log.glyph](examples/amp-log.glyph) | [SVG](examples/amp-log.en.svg) |
 | 小さな信号を、ダイオードの電圧に邪魔されずに整流する | ★★★★☆ | [rectifier-precise.glyph](examples/rectifier-precise.glyph) | [SVG](examples/rectifier-precise.en.svg) |
+| 絶対値の回路：マイナスの側を折り返す | ★★★★☆ | [rectifier-full.glyph](examples/rectifier-full.glyph) | [SVG](examples/rectifier-full.en.svg) |
 | いちばん高い所を覚えておく | ★★★☆☆ | [peak-hold.glyph](examples/peak-hold.glyph) | [SVG](examples/peak-hold.en.svg) |
 | Holding a moving voltage while it is read | ★★★☆☆ | [sample-hold.glyph](examples/sample-hold.glyph) | [SVG](examples/sample-hold.en.svg) |
 | No wavering at the threshold | ★★★☆☆ | [hysteresis.glyph](examples/hysteresis.glyph) | [SVG](examples/hysteresis.en.svg) |
@@ -1148,6 +1160,7 @@ The difficulty goes from 1 to 5. ★1 has a few parts and a single thing to see,
 | 決めた範囲に入っているかを知る | ★★★☆☆ | [window.glyph](examples/window.glyph) | [SVG](examples/window.en.svg) |
 | オペアンプの中身を、3 段の回路で考える | ★★★★★ | [op-amp-model.glyph](examples/op-amp-model.glyph) | [SVG](examples/op-amp-model.en.svg) |
 | 比較器を並べて、一度に電圧を数にする | ★★★☆☆ | [adc-flash.glyph](examples/adc-flash.glyph) | [SVG](examples/adc-flash.en.svg) |
+| 逐次比較：半分ずつ絞り込んで、電圧を数にする | ★★★☆☆ | [adc-sar.glyph](examples/adc-sar.glyph) | [SVG](examples/adc-sar.en.svg) |
 | 上がっていく電圧と比べて、時間で電圧を測る | ★★★★☆ | [adc-slope.glyph](examples/adc-slope.glyph) | [SVG](examples/adc-slope.en.svg) |
 | High の割合で電圧を表す：デルタシグマ変換 | ★★★★★ | [adc-sigma.glyph](examples/adc-sigma.glyph) | [SVG](examples/adc-sigma.en.svg) |
 
@@ -1156,6 +1169,8 @@ The difficulty goes from 1 to 5. ★1 has a few parts and a single thing to see,
 | Circuit | Difficulty | Text | Picture |
 |---|---|---|---|
 | エミッター接地：トランジスター 1 つで電圧を増幅する | ★★★★☆ | [amp-emitter.glyph](examples/amp-emitter.glyph) | [SVG](examples/amp-emitter.en.svg) |
+| トランジスターの休む位置を決める 3 つの方法 | ★★★☆☆ | [bias.glyph](examples/bias.glyph) | [SVG](examples/bias.en.svg) |
+| ベース接地：電流の揺れを受け取って、電圧にする | ★★★★☆ | [amp-base.glyph](examples/amp-base.glyph) | [SVG](examples/amp-base.en.svg) |
 | 小信号等価回路：トランジスターを、揺れだけの回路に置き換える | ★★★★☆ | [small-signal.glyph](examples/small-signal.glyph) | [SVG](examples/small-signal.en.svg) |
 | エミッターフォロワーが、軽く見えるわけ | ★★★★☆ | [follower-model.glyph](examples/follower-model.glyph) | [SVG](examples/follower-model.en.svg) |
 | カスコード：速い信号まで増幅する | ★★★★★ | [cascode.glyph](examples/cascode.glyph) | [SVG](examples/cascode.en.svg) |
@@ -1170,9 +1185,11 @@ The difficulty goes from 1 to 5. ★1 has a few parts and a single thing to see,
 | カレントミラー：片方の電流を、もう片方に写す | ★★★☆☆ | [mirror.glyph](examples/mirror.glyph) | [SVG](examples/mirror.en.svg) |
 | 差動対：オペアンプの入り口 | ★★★★☆ | [diff-pair.glyph](examples/diff-pair.glyph) | [SVG](examples/diff-pair.en.svg) |
 | A large current from a small one | ★★★☆☆ | [push-pull.glyph](examples/push-pull.glyph) | [SVG](examples/push-pull.en.svg) |
+| AB 級：少し流しておいて、つなぎ目をなくす | ★★★★☆ | [push-pull-ab.glyph](examples/push-pull-ab.glyph) | [SVG](examples/push-pull-ab.en.svg) |
 | A large current without distortion | ★★★★☆ | [push-pull-op.glyph](examples/push-pull-op.glyph) | [SVG](examples/push-pull-op.en.svg) |
 | LM386 で、マイコンの音をスピーカーから出す | ★★★☆☆ | [amp-386.glyph](examples/amp-386.glyph) | [SVG](examples/amp-386.en.svg) |
 | マイコンの音を、スピーカーで大きく鳴らす | ★★★★★ | [amp-audio.glyph](examples/amp-audio.glyph) | [SVG](examples/amp-audio.en.svg) |
+| BTL：スピーカーの両端を逆向きに動かす | ★★★☆☆ | [amp-bridge.glyph](examples/amp-bridge.glyph) | [SVG](examples/amp-bridge.en.svg) |
 | PWM のまま電力にする：D 級アンプ | ★★★★★ | [amp-switching.glyph](examples/amp-switching.glyph) | [SVG](examples/amp-switching.en.svg) |
 | CMOS インバーター：ロジック IC の中身 | ★★★☆☆ | [cmos-inverter.glyph](examples/cmos-inverter.glyph) | [SVG](examples/cmos-inverter.en.svg) |
 | CMOS の NAND：4 つの MOSFET で作る論理 | ★★★☆☆ | [cmos-nand.glyph](examples/cmos-nand.glyph) | [SVG](examples/cmos-nand.en.svg) |
@@ -1193,6 +1210,7 @@ The difficulty goes from 1 to 5. ★1 has a few parts and a single thing to see,
 | 電源の 50 Hz だけを取り除く | ★★★★☆ | [filter-notch.glyph](examples/filter-notch.glyph) | [SVG](examples/filter-notch.en.svg) |
 | コイルとコンデンサーで、損をせずに速い揺れを除く | ★★★☆☆ | [filter-lc.glyph](examples/filter-lc.glyph) | [SVG](examples/filter-lc.en.svg) |
 | 共振：ある周波数だけがよく通る | ★★★☆☆ | [resonance.glyph](examples/resonance.glyph) | [SVG](examples/resonance.en.svg) |
+| 並列共振：ある周波数だけを残す | ★★★☆☆ | [resonance-parallel.glyph](examples/resonance-parallel.glyph) | [SVG](examples/resonance-parallel.en.svg) |
 | トランスで、電力がいちばん多く伝わるようにする | ★★★☆☆ | [matching.glyph](examples/matching.glyph) | [SVG](examples/matching.en.svg) |
 | 波の形を変えずに、高さだけをずらす | ★★☆☆☆ | [clamp.glyph](examples/clamp.glyph) | [SVG](examples/clamp.en.svg) |
 | 速い波の大きさだけを取り出す | ★★★☆☆ | [envelope.glyph](examples/envelope.glyph) | [SVG](examples/envelope.en.svg) |
@@ -1238,7 +1256,10 @@ The difficulty goes from 1 to 5. ★1 has a few parts and a single thing to see,
 | Switching up to eight parts at 12 V over three lines | ★★★★☆ | [shift-sink.glyph](examples/shift-sink.glyph) | [SVG](examples/shift-sink.en.svg) |
 | LED of a remote control | ★★☆☆☆ | [ir.glyph](examples/ir.glyph) | [SVG](examples/ir.en.svg) |
 | Sounding a speaker | ★★☆☆☆ | [speaker.glyph](examples/speaker.glyph) | [SVG](examples/speaker.en.svg) |
+| 2 種類のブザー：電圧だけで鳴るものと、揺らして鳴らすもの | ★★☆☆☆ | [buzzer.glyph](examples/buzzer.glyph) | [SVG](examples/buzzer.en.svg) |
 | Relay | ★★☆☆☆ | [relay.glyph](examples/relay.glyph) | [SVG](examples/relay.en.svg) |
+| リレーの 3 つの端子：COM、NO、NC | ★★☆☆☆ | [relay-contacts.glyph](examples/relay-contacts.glyph) | [SVG](examples/relay-contacts.en.svg) |
+| リレーを早く切る：ダイオードにツェナーを足す | ★★★☆☆ | [relay-fast.glyph](examples/relay-fast.glyph) | [SVG](examples/relay-fast.en.svg) |
 | A relay driven by an IC | ★★☆☆☆ | [relay-ic.glyph](examples/relay-ic.glyph) | [SVG](examples/relay-ic.en.svg) |
 | Driving a relay from 3.3 V alone | ★★☆☆☆ | [relay-mos.glyph](examples/relay-mos.glyph) | [SVG](examples/relay-mos.en.svg) |
 | A relay that keeps itself on | ★★★☆☆ | [relay-hold.glyph](examples/relay-hold.glyph) | [SVG](examples/relay-hold.en.svg) |
@@ -1254,6 +1275,7 @@ The difficulty goes from 1 to 5. ★1 has a few parts and a single thing to see,
 | Turning a stepper motor with an A4988 | ★★★★☆ | [stepper.glyph](examples/stepper.glyph) | [SVG](examples/stepper.en.svg) |
 | Driving the windings of a stepper motor with a DRV8833 | ★★★★☆ | [stepper-direct.glyph](examples/stepper-direct.glyph) | [SVG](examples/stepper-direct.en.svg) |
 | 5 本線のステッピングモーターを ULN2003 で回す | ★★★☆☆ | [stepper-unipolar.glyph](examples/stepper-unipolar.glyph) | [SVG](examples/stepper-unipolar.en.svg) |
+| 1-2 相励磁：1 つと 2 つを交互に流して、半分ずつ回す | ★★★☆☆ | [stepper-half.glyph](examples/stepper-half.glyph) | [SVG](examples/stepper-half.en.svg) |
 | Choosing which way a motor turns | ★★☆☆☆ | [select.glyph](examples/select.glyph) | [SVG](examples/select.en.svg) |
 | H-bridge that turns a motor either way | ★★★☆☆ | [h-bridge.glyph](examples/h-bridge.glyph) | [SVG](examples/h-bridge.en.svg) |
 | H-bridge for a 12 V motor | ★★★★★ | [h-bridge-12v.glyph](examples/h-bridge-12v.glyph) | [SVG](examples/h-bridge-12v.en.svg) |
@@ -1305,6 +1327,7 @@ The difficulty goes from 1 to 5. ★1 has a few parts and a single thing to see,
 | 太陽電池：つなぐ相手で、取り出せる電力が変わる | ★★☆☆☆ | [solar.glyph](examples/solar.glyph) | [SVG](examples/solar.en.svg) |
 | 昼は太陽電池でため、夜は電池から使う | ★★☆☆☆ | [solar-charge.glyph](examples/solar-charge.glyph) | [SVG](examples/solar-charge.en.svg) |
 | Changing between USB and a battery | ★★★☆☆ | [power-or.glyph](examples/power-or.glyph) | [SVG](examples/power-or.en.svg) |
+| 電池の側を MOSFET にして、電圧を失わずに切り替える | ★★★☆☆ | [power-or-mos.glyph](examples/power-or-mos.glyph) | [SVG](examples/power-or-mos.en.svg) |
 | Switching a supply | ★★☆☆☆ | [power-switch.glyph](examples/power-switch.glyph) | [SVG](examples/power-switch.en.svg) |
 | Turning a supply on slowly by EN | ★★★☆☆ | [load-switch.glyph](examples/load-switch.glyph) | [SVG](examples/load-switch.en.svg) |
 | 電源を入れた瞬間に流れ込む電流を抑える | ★★★★☆ | [inrush.glyph](examples/inrush.glyph) | [SVG](examples/inrush.en.svg) |

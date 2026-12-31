@@ -19,6 +19,7 @@ pin SERVO1.PWM SIG  input
   note "角度はすぐには変わりません。SG90 は 60° 回るのに 0.1 秒かかるので、端から端までは 0.3 秒ほどです。パルスを送り続けている間、その向きを保とうとします。"
   note "データシートの 1 ms と 2 ms は目安で、実物では 0.5〜2.4 ms ほどまで動くものが多くあります。端に当たったまま力をかけ続けると傷むので、少しずつ広げて確かめます。"
   note "信号は 3.3 V で通じますが、モーターの電源は 5 V で、動き出す時に大きな電流を取ります。MCU の 3.3 V からは取らず、別の 5 V につなぎ、GND を MCU と共通にします。"
+  note "360° 回り続ける種類（連続回転サーボ）では、パルスの幅は角度ではなく、回る向きと速さを表します。1.5 ms で止まります。"
 
 @learn
   need servo pwm high-low motor
@@ -44,6 +45,7 @@ pin SERVO1.PWM SIG  input
   note "It does not get there at once. An SG90 takes 0.1 s for 60°, so from one end to the other it takes some 0.3 s. For as long as pulses come, it tries to stay where it is."
   note "The 1 ms and 2 ms of its datasheet are only a guide: many go on from 0.5 to 2.4 ms. Pushing against its end for long does it harm, so widen the range little by little."
   note "3.3 V is enough for the signal, but its motor runs on 5 V and takes a large current as it starts. Do not take that from the 3.3 V of the MCU: use another 5 V, and join its GND to that of the MCU."
+  note "With a continuous rotation servo, the width of the pulse does not set an angle but which way and how fast it turns. At 1.5 ms it stands still."
   step "The PWM pin of the MCU has gone High, and SIG is at {V(SIG)}. This pulse began at 10 ms and lasts 1.5 ms. SERVO1 measures how long SIG is High."
   step "The pulse is over, and SIG is at {V(SIG)}. SERVO1 measured 1.5 ms, so its goal is the middle, 0°. A sensor inside tells it its angle, and if there is no difference the motor stays still."
   step "The same pulse comes every 20 ms. Its length does not change, and nor does the goal. If someone pushes the shaft aside, SERVO1 finds a difference and tries to turn back."

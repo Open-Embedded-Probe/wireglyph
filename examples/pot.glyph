@@ -12,6 +12,7 @@ pin MCU.A0  POT  analog 12bit
   note "ボリューム（可変抵抗）の中には 1 本の長い抵抗があり、つまみを回すと、その上を矢印の接点が動きます。両端を VDD と GND につなぐと、接点の位置に応じた電圧が POT に出ます。"
   note "真ん中なら電圧は半分の 1.65 V で、12 ビットのマイコンなら 2048 くらいと読めます。端から端まで回すと、0 から 4095 まで変わります。"
   note "両端の間の抵抗は、つまみを回しても変わりません。だから、流れる電流は位置によらず 0.33 mA です。10 kΩ より小さいと無駄な電流が増え、100 kΩ のように大きいと、読む数がふらつきやすくなります。"
+  note "両端と真ん中の 3 本を使うのが、電圧を取り出すつなぎ方です。2 本だけを使うと、値の変わるただの抵抗になります。また、回した角度と抵抗の関係にも種類があり、角度に比例するこの形は B カーブと呼びます。"
 
 @learn
   need voltage ohm divider input-pin adc source-ohms
@@ -33,6 +34,7 @@ pin MCU.A0  POT  analog 12bit
   note "Inside a potentiometer is one long resistor, and turning the knob moves a contact, the arrow, along it. With its ends on VDD and GND, POT has a voltage that goes with where the contact is."
   note "In the middle that is half, 1.65 V, and a 12-bit MCU reads it as about 2048. From one end to the other the number goes from 0 to 4095."
   note "From end to end the resistance does not change as the knob is turned, so the current is 0.33 mA wherever it is. With much less than 10 kΩ more current is wasted; with as much as 100 kΩ the numbers tend to be unsteady."
+  note "With all three terminals it gives a voltage, as here. With only two it is simply a resistor that can be changed. How the resistance goes with the angle differs too: in proportion, as here, is called a B, or linear, taper."
   step "The long resistor inside VR1, 10 kΩ, lies between VDD and GND. {I(VR1)} flows all the time, from VDD through the whole of VR1 to GND."
   step "The arrow, the contact, divides this resistor in two: now 30 % (3 kΩ) on the side of GND and 70 % (7 kΩ) on the side of VDD. The same current flows in both, so they share the voltage by their resistances: {V(VDD,POT)} on the side of VDD, and on the side of GND {V(POT)}, which is the voltage of POT."
   step "The input of the MCU takes hardly any current, so none flows out of the contact. The voltage of POT gets to A0 unchanged, and the MCU turns it into a number."

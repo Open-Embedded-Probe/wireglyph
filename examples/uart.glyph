@@ -25,6 +25,7 @@ pin GPS.TX  RXD  output
   note "何も送らない間、線は High です。Low が 1 ビット続くと始まりの合図で、その後に 8 ビットが下の桁から並び、最後は High に戻ります。A は 0x41 なので、1 0 0 0 0 0 1 0 の順です。"
   note "クロックの線がないので、1 ビットの長さを両方で同じにしておきます。115200 bps なら 8.68 µs です。受ける側は、始まりの合図から時間を数えて、各ビットの真ん中を読みます。長さが 5 % も違うと、最後の方で隣のビットを読んでしまうことがあります。"
   note "2 つの部品の GND もつないでおきます。電圧の違う相手とは、そのままつながず、分圧などで合わせます。"
+  note "データ 8 桁、パリティなし、ストップ 1 桁の形を 8N1 と書き、いちばんよく使います。間違いを見つけるための 1 桁（パリティ）を足す形や、ストップを 2 桁にする形もあり、両方で同じ設定にします。受ける側が追いつかない時は、RTS と CTS の線で、送るのを待ってもらいます。"
 
 @learn
   need high-low output-pin input-pin binary uart rc-time
@@ -53,6 +54,7 @@ pin GPS.TX  RXD  output
   note "While nothing is sent the line is High. One bit of Low tells that a letter starts; its 8 bits follow, the lowest first, and the line goes back to High. A is 0x41, so its bits are 1 0 0 0 0 0 1 0."
   note "There is no clock, so both parts are set to the same length of a bit: 8.68 µs at 115200 bps. The receiver counts the time from the start and reads in the middle of each bit. If the lengths differ by as much as 5 %, it may read the neighbour of one of the last bits."
   note "The GND of the two parts is joined as well. A part with another voltage is not connected directly, but through a divider or the like."
+  note "Eight bits, no parity and one stop bit is written 8N1 and is the most common. There may also be a parity bit, which helps to find mistakes, or two stop bits; both sides have to be set alike. If the receiver cannot keep up, the lines RTS and CTS ask the other side to wait."
   step "Nothing is sent yet. Both TX pins hold their lines High, so TXD is at {V(TXD)} and RXD at {V(RXD)}. Because waiting means High, the moment a line goes Low can only be a start."
   step "At 20 µs the TX of the MCU went Low. This is the start bit. TXD is down at {V(TXD)}, and the GPS counts the time from the instant it fell. One bit lasts 8.68 µs."
   step "One and a half bits after the start: the middle of the lowest bit. TXD is at {V(TXD)}, and the GPS reads a 1. The next five bits are all Low. The line does not move, and the GPS counts five 0s by time alone."

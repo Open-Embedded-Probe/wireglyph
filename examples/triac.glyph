@@ -19,6 +19,8 @@ pin MCU.OUT  OUT  output
   note "TRIAC1 は、ゲートに短い電流を流すとオンになり、信号が Low に戻ってもオンのままです。交流の向きが変わる所で自分の電流がなくなり、そこでオフに戻ります。"
   note "交流は 1 秒に 100 回 0 V を通ります。そこから待って合図を出すほど、ランプに電流が流れる時間は短くなり、暗くなります。MCU.OUT のつまみは、合図を出す時刻です。0 V を通る時刻をマイコンに知らせる回路は、ここには描いていません。"
   note "R1 を大きくしすぎると、ゲートの電流が 5 mA に届かず、オンになりません。コンセントの 100 V などをつなぐ時は、感電を防ぐため、フォトトライアックでマイコンと切り離します。"
+  note "この図は、端子からゲートへ電流を流し込みます。交流がマイナスの間は、この向きではオンになりにくく、オンにできない品種もあります。実物では、MCU の電源のプラスの側をトライアックにつなぎ、端子を Low にしてゲートから電流を引く形がよく使われます。"
+  note "ヒーターのように変化の遅いものは、0 V の所だけで入り切りし、流す波の数で加減すると、雑音が少なくなります。フォトトライアックには、0 V の近くでだけオンになるものと、いつでもオンになるものがあります。明るさを変えるには、いつでもオンになる方を選びます。"
 
 @learn
   need thyristor sine frequency rms output-pin ohm
@@ -43,6 +45,8 @@ pin MCU.OUT  OUT  output
   note "A short current into its gate turns TRIAC1 on, and it stays on after the signal is Low again. Where the alternating current changes its way, its own current is gone, and there it turns off."
   note "The voltage passes 0 V 100 times a second. The longer the MCU waits from there, the shorter the time the lamp has its current, and the dimmer it is. The slider of MCU.OUT is when the pulse comes. The circuit that tells the MCU when the voltage passes 0 V is left out here."
   note "With R1 too large, the gate gets less than its 5 mA and nothing turns on. For the voltage of a wall socket, a phototriac has to keep the MCU apart from it, against electric shock."
+  note "Here the pin pushes a current into the gate. While the mains is negative, that way round is a weak trigger, and some triacs do not turn on at all. Real circuits often join the + of the MCU's supply to the triac and pull the current out of the gate with a Low."
+  note "For slow things such as heaters it makes less noise to switch only at 0 V and to choose how many waves get through. Some opto-triacs turn on only near 0 V, others at any time. To dim a lamp, take one that turns on at any time."
   step "The AC voltage L has risen from 0 V to {V(L)}. TRIAC1 is still off, so no current flows in LAMP1. T is at {V(T)}, the same as L, and there is no difference across LAMP1."
   step "OUT goes High. {I(R1)} flow from the pin through R1 into the gate. That is more than the 5 mA TRIAC1 needs, and it has turned on. T is down at {V(T)}; almost all of L stands across LAMP1, and {I(LAMP1)} flow."
   step "OUT went Low after 0.5 ms, and there is no gate current any more. Even so TRIAC1 is still on, with {I(LAMP1)} in LAMP1: this part stays on for as long as current flows through it."

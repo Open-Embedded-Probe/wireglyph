@@ -20,7 +20,7 @@ R3   E    VEE  10k
   measure swing C1
   note "R3 が、2 つのトランジスターを合わせた電流を約 0.44 mA に決めています。A と B が同じ電圧なら、半分ずつ流れます。"
   note "A が B よりわずかに高くなると、電流は Q1 へ寄り、その分 Q2 から減ります。合計は変わりません。C1 と C2 は、A と B の差の約 40 倍で、互いに逆に動きます。"
-  note "A と B を一緒に動かしても、出てくるものはほとんど変わりません。2 つに共通のノイズや、温度による変化が消えます。オペアンプの中の、最初の段はこの形です。"
+  note "A と B を一緒に動かしても、C1 と C2 の差は変わりません。差を取れば、2 つに共通のノイズや、温度による変化が消えます。ただし、C1 だけを見ると、一緒に 1 V 動かした時に 0.5 V ほど動きます。R3 の代わりに定電流の回路を使うと、これも小さくなります。オペアンプの中の、最初の段はこの形です。"
   note "差が 100 mV を超えると、電流はすべて片方へ移り、それ以上は変わりません。"
 
 @learn
@@ -45,7 +45,7 @@ R3   E    VEE  10k
   title Differential pair: the way into an op-amp
   note "R3 sets the current of the two transistors together, about 0.44 mA. With A and B at the same voltage each of them carries half."
   note "When A gets a little higher than B, current moves over to Q1, and Q2 has that much less. The sum stays. C1 and C2 go opposite ways, by about 40 times what A and B differ by."
-  note "When A and B move together, hardly anything comes out. Noise that both have in common is gone, and so is what the temperature changes. The first stage inside an op-amp looks like this."
+  note "When A and B move together, the difference of C1 and C2 stays the same. In it, noise that both have in common is gone, and so is what the temperature changes. C1 alone does move, by about 0.5 V if both go up by 1 V. With a constant current in place of R3 that gets small, too. The first stage inside an op-amp looks like this."
   note "Once they differ by over 100 mV all of the current has moved to one side, and nothing more changes."
   step "First, A and B both at 0 V. E is some 0.6 V under the bases, at {V(E)}. The voltage from E down to −5 V stands across R3 and sets the current of the two transistors together to {I(R3)}."
   step "Q1 and Q2 have the same voltages at base and emitter, so they share the current in halves ({I(Q1)} and {I(Q2)}). R1 and R2 take the same voltage, and C1 and C2 are both at {V(C1)}. The difference between them is 0 V."

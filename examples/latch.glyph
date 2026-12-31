@@ -20,6 +20,7 @@ LED1  A   GND  2V 20mA
   note "NAND は、入力のどちらかが Low なら High を出します。SW1 を押すと S が Low になり、Q は High です。その Q が NAND2 に入るので N は Low になり、N が NAND1 の入力を Low に保ちます。だから、SW1 を離しても Q は High のままです。"
   note "接点は押した時に何度もはね返りますが、最初に触れた瞬間に Q は切り替わり、その後は動きません。"
   note "両方を同時に押すと、Q も N も High になります。先に離した方の逆が残るので、どちらになるかは指しだいです。SR ラッチと呼ばれ、フリップフロップやメモリーの元になる回路です。"
+  note "NAND の代わりに NOR を 2 つ使うと、S や R を High にした時に働くラッチになります。その時は、ボタンを電源の側に、抵抗を GND の側に付けます。"
 
 @learn
   need high-low gate pull-up bounce flip-flop led
@@ -42,6 +43,7 @@ LED1  A   GND  2V 20mA
   note "A NAND gives High as long as either input is Low. Pressing SW1 takes S Low, so Q is High. That goes into NAND2, whose output N goes Low, and N holds an input of NAND1 Low. So Q stays High after SW1 is let go."
   note "The contact bounces as it is pressed, but Q goes over the first time it touches and does not move after that."
   note "With both pressed at once, Q and N are both High, and which state is left depends on which finger goes first. This is an SR latch, which flip-flops and memories are made of."
+  note "Two NORs in place of the NANDs make a latch that acts when S or R goes High. The buttons then go to the supply and the resistors to GND."
   step "Neither button is pressed. R1 and R2 hold S and R High. Q is Low, so N, the output of NAND2, is High. With N and S both High, Q, the output of NAND1, is Low. The two outputs keep each other as they are."
   step "SW1 is pressed and S is at {V(S)}. With one input Low, NAND1 makes Q High, and {I(LED1)} flow in LED1. Now R and Q, the inputs of NAND2, are both High, so N goes Low."
   step "SW1 is let go and S is back at {V(S)}. But N, the other input of NAND1, is Low, so Q stays High: it remembers the press. If the contact bounces and S goes back to High a few times, Q does not move, for the same reason."

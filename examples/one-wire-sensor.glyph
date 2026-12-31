@@ -25,6 +25,7 @@ pin U1.DQ    DQ   open-drain
   note "返事の後は、下の桁からバイトを送ります。0xCC は「つながっている全員へ」で、センサーが 1 つの時に使います。続く 0x4E で 3 バイトを書き、その 3 つ目の 0x1F が、9 bit で測るという設定です。"
   note "0x44 で測り始めます。9 bit なら最大で 94 ms、買ったままの 12 bit なら 750 ms かかります。待たずに読むと、前の値が返ります。電源を入れた直後は 85 ℃ なので、85 ℃ と出たら、待つ時間が足りないのかもしれません。"
   note "0xBE の後に 2 バイト読みます。下、上の順で、合わせた数を 16 で割ると温度です。25 ℃ なら 0x0190 = 400 です。R1 が大きすぎると、線が上がりきる前に読むことになり、1 が 0 に化けます。"
+  note "VDD を GND につなぎ、DQ だけから電源をもらう使い方もあります（寄生電源）。線は 2 本で済みますが、測っている間は、MCU が DQ を High に強く保つ必要があります。何個もつないだ時は、0xCC の代わりに、0x55 と 8 バイトの番号で 1 つを選んで読みます。"
 
 @learn
   need pull-up open-drain one-wire binary
@@ -53,6 +54,7 @@ pin U1.DQ    DQ   open-drain
   note "After the answer come bytes, the lowest bit first. 0xCC means everyone on the line, for when there is only one sensor. The 0x4E behind it writes three bytes, and the third, 0x1F, chooses 9 bits."
   note "0x44 has it measure. That takes up to 94 ms with 9 bits, and 750 ms with the 12 bits it comes with. Read too soon and the value from before comes back. Right after power-up that is 85 °C, so if you see 85 °C, the wait may be too short."
   note "After 0xBE two bytes are read, the lower one first. Together, divided by 16, they are the temperature: 0x0190 = 400 for 25 °C. If R1 is too large, the line is read before it has come up, and a 1 turns into a 0."
+  note "It can also do without a supply of its own, with VDD joined to GND, and live on DQ alone (parasite power). That takes only two wires, but the MCU has to hold DQ firmly High while it measures. With several of them, 0x55 and a number of 8 bytes, in place of 0xCC, choose the one to read."
   step "At rest R1 keeps DQ at the supply of 3.3 V. First the MCU pulls DQ Low for 480 µs. {I(R1)} flow through R1 into its pin, and DQ is at {V(DQ)}. No other Low is this long, so U1 knows that everything begins anew."
   step "The MCU lets go and DQ goes back High for a moment. 30 µs later it is U1 that pulls DQ to {V(DQ)}, and the {I(U1.DQ)} flow into U1. Its answer is: I am here."
   step "The MCU has begun to send bytes. A bit takes 70 µs, and each begins with a Low. After 30 µs DQ is still at {V(DQ)}, so U1 reads this bit as a 0."

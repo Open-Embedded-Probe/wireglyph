@@ -22,6 +22,7 @@ pin MCU.RESET  RST  input
   note "弱った電池は、中の抵抗が大きくなっています。SW1 でモーターを動かすと約 160 mA が流れ、3 Ω で約 0.5 V 下がって、VDD は 2.53 V です。MCP100-270 の境目（標準 2.625 V）を下回るので、RST が Low になります。"
   note "モーターを止めると、VDD はすぐに 3 V へ戻ります。RST はそこから約 350 ms 待って High になります。電源やクロックが落ち着く前に動き出すのを防ぐためです。"
   note "多くの MCU には、同じ働き（ブラウンアウトリセット）が入っています。設定で切れていることもあるので、使う前に確かめます。"
+  note "MCP100 は、High も Low も自分で出します。リセットボタンや書き込み器も同じ線につなぐ時は、Low に引くだけの MCP120 や MCP130 を選びます。High で止まる MCU 向けの MCP101 もあります。"
 
 @learn
   need ohm divider reset comparator capacitor
@@ -48,6 +49,7 @@ pin MCU.RESET  RST  input
   note "A weak battery has more resistance inside. With the motor on by SW1 some 160 mA flow, which takes about 0.5 V at 3 Ω, so VDD is 2.53 V. That is under the 2.625 V at which an MCP100-270 typically acts, and RST goes Low."
   note "Once the motor stops, VDD is back at 3 V at once. RST waits for some 350 ms more before it goes High, such that nothing runs before the supply and the clock have settled."
   note "Many MCUs have the same inside, as a brown-out reset. It may be turned off by a setting, so look before you count on it."
+  note "An MCP100 drives its output both High and Low. If a reset button or a programmer is on the same line, take an MCP120 or MCP130, which only pull it Low. For an MCU that stops on a High there is the MCP101."
   step "The motor is off. Hardly any current flows, so nothing is lost in the resistance inside the battery, and VDD is at {V(VDD)}. To U1 that is above its limit of 2.625 V, and it holds RST at {V(RST)}. The MCU is running."
   step "SW1 closes, and {I(LOAD1)} begin to flow in LOAD1. At first about half of that comes from C1, so VDD does not drop at once and is still at {V(VDD)}. It goes down as C1 runs out."
   step "C1 is no more help, and all of the {I(BAT1)} come from the battery. They also go through the 3 Ω inside it, so VDD is down to {V(VDD)}. That is under the limit: U1 holds RST at {V(RST)}, and the MCU is stopped."

@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="612" viewBox="0 0 640 612" role="img" lang="en">
+<title>Two ways to connect resistors: in series and in parallel</title>
+<desc>V1 5 V: A - GND; R1 1 kΩ: A - MID; R2 2 kΩ: MID - GND; V2 5 V: B - GND; R3 1 kΩ: B - GND; R4 2 kΩ: B - GND</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.frame rect{stroke-width:1.4;stroke-dasharray:6 4}.frame text{font-weight:650}.flow,.grid,.trace,.ghost,.dig,.now{fill:none;stroke-linejoin:round}.flow{stroke-width:4.5;stroke-linecap:round;opacity:.55}.amp,.state,.lane{font-size:13px;font-weight:650}.gate.on{stroke-width:3.4}.burst{fill-opacity:.3;stroke-width:2;stroke-linejoin:round}.warn{font-weight:650}.off{opacity:.38}.gone{opacity:.22}.tick{font-size:12px}.said{paint-order:stroke;stroke-width:4;stroke-linejoin:round}.band{opacity:.13}.trace{stroke-width:2.4}.two{stroke-dasharray:9 4}.three{stroke-dasharray:2 3.5}.four{stroke-dasharray:11 3 2 3}.key{font-size:13px;font-weight:600}.ghost{stroke-width:1.4;stroke-dasharray:5 4}.dig{stroke-width:2.2}.lamp{stroke-width:1.5}.span{opacity:.1}.tab{opacity:.18}.named{font-size:12.5px;font-weight:650}.whole,.seen{fill-opacity:.16;stroke-width:1.2}.whole{fill:none}.now{stroke-width:1.4}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env,.frame rect{stroke:#6a7280}.frame rect{fill:#f1f4f6}.frame .pin{fill:#1d222b}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}.flow,.now{stroke:#b45309}.head,.amp,.nowdot{fill:#b45309}.bad,.warn{fill:#c81e1e}.burst{fill:#c81e1e;stroke:#c81e1e}.said{stroke:#fbfbfc}.gate,.dig,.lamp{stroke:#4f46e5}.state,.lane.g{fill:#4f46e5}.lane.t{fill:#0f766e}.trace{stroke:#0f766e}.two,.four{stroke:#4f46e5}.three{stroke:#1d222b}.key{fill:#1d222b}.span,.tab,.named,.seen{fill:#0f766e}.seen{stroke:#0f766e}.whole{stroke:#dce0e6}.ghost{stroke:#6a7280}.grid{stroke:#dce0e6}.band,.tick{fill:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env,.frame rect{stroke:#93a0b3}.frame rect{fill:#1b212d}.frame .pin{fill:#e4e8ef}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}.flow,.now{stroke:#fbbf24}.head,.amp,.nowdot{fill:#fbbf24}.bad,.warn{fill:#f87171}.burst{fill:#f87171;stroke:#f87171}.said{stroke:#12161f}.gate,.dig,.lamp{stroke:#a5b4fc}.state,.lane.g{fill:#a5b4fc}.lane.t{fill:#5eead4}.trace{stroke:#5eead4}.two,.four{stroke:#a5b4fc}.three{stroke:#e4e8ef}.key{fill:#e4e8ef}.span,.tab,.named,.seen{fill:#5eead4}.seen{stroke:#5eead4}.whole{stroke:#2c3442}.ghost{stroke:#93a0b3}.grid{stroke:#2c3442}.band,.tick{fill:#93a0b3}}</style>
+<rect class="bg" x="0" y="0" width="640" height="612"/>
+<g transform="translate(188 -120)">
+<path class="flow" d="M80 180H140"/>
+<path class="flow" d="M0 180V270"/>
+<path class="flow" d="M240 180V270"/>
+<path class="flow" d="M0 300V390"/>
+<path class="flow" d="M140 300V390"/>
+<path class="flow" d="M290 300V390"/>
+<path class="flow" d="M0 180H80"/>
+<path class="flow" d="M140 180H240"/>
+<path class="flow" d="M0 300H140"/>
+<path class="flow" d="M140 300H290"/>
+<path class="head" d="M146 173L146 187L157 180Z"/>
+<path class="head" d="M-7 262L7 262L0 251Z"/>
+<path class="head" d="M247 254L233 254L240 265Z"/>
+<path class="head" d="M-7 382L7 382L0 371Z"/>
+<path class="head" d="M147 374L133 374L140 385Z"/>
+<path class="head" d="M297 374L283 374L290 385Z"/>
+<g id="net-A"><title>A</title>
+  <path class="w" d="M0 180H80"/>
+  <path class="w" d="M0 180V195"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M0 255V270"/>
+  <path class="w" d="M240 255V270"/>
+  <path class="w" d="M0 375V390"/>
+  <path class="w" d="M140 375V390"/>
+  <path class="w" d="M290 375V390"/>
+</g>
+<g id="net-MID"><title>MID</title>
+  <path class="w" d="M140 180H240"/>
+  <path class="w" d="M240 180V195"/>
+</g>
+<g id="net-B"><title>B</title>
+  <path class="w" d="M0 300H290"/>
+  <path class="w" d="M0 300V315"/>
+  <path class="w" d="M140 300V315"/>
+  <path class="w" d="M290 300V315"/>
+</g>
+<path class="s" d="M-11 270H11M-7 275H7M-3 280H3"/>
+<path class="s" d="M229 270H251M233 275H247M237 280H243"/>
+<path class="s" d="M-11 390H11M-7 395H7M-3 400H3"/>
+<path class="s" d="M129 390H151M133 395H147M137 400H143"/>
+<path class="s" d="M279 390H301M283 395H297M287 400H293"/>
+<g id="R1"><title>R1</title>
+  <g transform="translate(110 180) rotate(-90)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text x="110" y="160" text-anchor="middle"><tspan class="id">R1</tspan><tspan class="v" dx="6">1 kΩ</tspan></text>
+</g>
+<g id="V1"><title>V1</title>
+  <g transform="translate(0 225)"><path class="w" d="M0 -30V30"/><circle class="s" cy="0" r="13"/><path class="s" d="M5 -21H12M8.5 -24.5V-17.5"/></g>
+  <text class="id" x="20" y="221" text-anchor="start">V1</text>
+  <text class="v" x="20" y="240" text-anchor="start">5 V</text>
+</g>
+<g id="R2"><title>R2</title>
+  <g transform="translate(240 225)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="260" y="221" text-anchor="start">R2</text>
+  <text class="v" x="260" y="240" text-anchor="start">2 kΩ</text>
+</g>
+<g id="V2"><title>V2</title>
+  <g transform="translate(0 345)"><path class="w" d="M0 -30V30"/><circle class="s" cy="0" r="13"/><path class="s" d="M5 -21H12M8.5 -24.5V-17.5"/></g>
+  <text class="id" x="20" y="341" text-anchor="start">V2</text>
+  <text class="v" x="20" y="360" text-anchor="start">5 V</text>
+</g>
+<g id="R3"><title>R3</title>
+  <g transform="translate(140 345)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="160" y="341" text-anchor="start">R3</text>
+  <text class="v" x="160" y="360" text-anchor="start">1 kΩ</text>
+</g>
+<g id="R4"><title>R4</title>
+  <g transform="translate(290 345)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="310" y="341" text-anchor="start">R4</text>
+  <text class="v" x="310" y="360" text-anchor="start">2 kΩ</text>
+</g>
+<circle class="dot" cx="140" cy="300" r="3.6"/>
+<text class="net" x="40" y="171" text-anchor="middle">A</text>
+<text class="net" x="190" y="171" text-anchor="middle">MID</text>
+<text class="net" x="70" y="291" text-anchor="middle">B</text>
+<text class="amp" x="110" y="210" text-anchor="middle">1.67 mA</text>
+<text class="amp" x="-18" y="230" text-anchor="end">1.67 mA</text>
+<text class="amp" x="222" y="230" text-anchor="end">1.67 mA</text>
+<text class="amp" x="-18" y="350" text-anchor="end">7.50 mA</text>
+<text class="amp" x="122" y="350" text-anchor="end">5.00 mA</text>
+<text class="amp" x="272" y="350" text-anchor="end">2.50 mA</text>
+<text class="amp" x="40" y="195" text-anchor="middle">5.00 V</text>
+<text class="amp" x="190" y="195" text-anchor="middle">3.33 V</text>
+<text class="amp" x="70" y="315" text-anchor="middle">5.00 V</text>
+</g>
+<g transform="translate(0 306)">
+<path class="grid" d="M54.0 22V184"/><text class="tick" x="54" y="200" text-anchor="middle">100 Ω</text><path class="grid" d="M138.6 22V184"/><text class="tick" x="138.5894287815787" y="200" text-anchor="middle">200 Ω</text><path class="grid" d="M250.4 22V184"/><text class="tick" x="250.4105712184213" y="200" text-anchor="middle">500 Ω</text><path class="grid" d="M335.0 22V184"/><text class="tick" x="335" y="200" text-anchor="middle">1 kΩ</text><path class="grid" d="M419.6 22V184"/><text class="tick" x="419.5894287815787" y="200" text-anchor="middle">2 kΩ</text><path class="grid" d="M531.4 22V184"/><text class="tick" x="531.4105712184213" y="200" text-anchor="middle">5 kΩ</text><path class="grid" d="M616.0 22V184"/><text class="tick" x="628" y="200" text-anchor="end">10 kΩ</text><text class="lane t" x="335" y="220" text-anchor="middle">R1, R3</text><text class="lane t" x="54" y="18">MID to GND, voltage</text><path class="grid" d="M54 176H616"/><text class="tick" x="48" y="180" text-anchor="end">0 V</text><path class="grid" d="M54 36H616"/><text class="tick" x="48" y="40" text-anchor="end">5 V</text><path class="trace" d="M54 42.67L61.02 43.04L68.05 43.44L75.08 43.85L82.10 44.29L89.13 44.75L96.15 45.24L103.17 45.75L110.20 46.28L117.22 46.84L124.25 47.43L131.28 48.05L138.30 48.70L145.32 49.38L152.35 50.09L159.38 50.84L166.40 51.62L173.43 52.44L180.45 53.29L187.47 54.18L194.50 55.11L201.53 56.08L208.55 57.10L215.57 58.15L222.60 59.24L229.63 60.38L236.65 61.56L243.68 62.78L250.70 64.05L257.73 65.37L264.75 66.73L271.77 68.13L278.80 69.58L285.82 71.07L292.85 72.60L299.88 74.18L306.90 75.80L313.93 77.46L320.95 79.16L327.97 80.89L335.00 82.67L342.02 84.47L349.05 86.31L356.07 88.18L363.10 90.08L370.13 92.00L377.15 93.95L384.18 95.91L391.20 97.89L398.23 99.89L405.25 101.89L412.27 103.90L419.30 105.92L426.32 107.93L433.35 109.94L440.38 111.95L447.40 113.94L454.43 115.92L461.45 117.89L468.48 119.84L475.50 121.76L482.52 123.66L489.55 125.53L496.57 127.38L503.60 129.19L510.63 130.96L517.65 132.70L524.67 134.40L531.70 136.07L538.73 137.69L545.75 139.27L552.77 140.81L559.80 142.30L566.82 143.75L573.85 145.16L580.88 146.52L587.90 147.84L594.93 149.11L601.95 150.34L608.98 151.53L616 152.67"/><path class="now" d="M335 22V184"/><circle class="nowdot" cx="335" cy="82.66697783896412" r="4.5"/><text class="amp said" x="326" y="102.66697783896412" text-anchor="end">3.33 V</text>
+</g>
+<path class="grid" d="M24 540H616"/><text class="v" x="384" y="558">1.67 mA</text><text class="id" x="486.4" y="558"></text>
+<text class="n" x="24" y="558">V1, current</text>
+<path class="grid" d="M24 567H616"/><text class="v" x="384" y="585">7.5 mA</text><text class="id" x="486.4" y="585"></text>
+<text class="n" x="24" y="585">V2, current</text>
+</svg>

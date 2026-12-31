@@ -18,6 +18,7 @@ port UP
   note "SIG が High になった瞬間、C1 はまだ空なので、NOT1 の出力 N は High のままです。両方が High の間だけ、AND1 の出力 UP が High になります。C1 が充電されると N が Low になり、UP は終わります。"
   note "SIG が Low に戻る時は、AND1 の入力がすぐ Low になるので、何も出ません。上がる瞬間だけを取り出せます。"
   note "信号の長さは、R1 × C1 のおよそ 0.9 倍、ここでは約 9 µs です。長く押されるボタンから 1 回だけの合図を作る時や、リセットの信号を作る時に使います。"
+  note "AND1 を NOR に替えると、下がる瞬間だけ High が出ます。XOR に替えると、上がる時も下がる時も、短い Low が出ます。"
 
 @learn
   need high-low capacitor rc-time hysteresis gate
@@ -40,6 +41,7 @@ port UP
   note "At the moment SIG goes High, C1 is still empty and N, the output of NOT1, is still High. While both are High, so is UP, the output of AND1. Once C1 has charged N goes Low, and UP ends."
   note "When SIG goes back to Low, an input of AND1 is Low at once, so nothing comes out. Only the way up counts."
   note "The pulse lasts about 0.9 times R1 × C1, here some 9 µs. It is used to make a single signal from a button that is held, or a reset."
+  note "With a NOR in place of AND1 there is a short High only as SIG falls. With an XOR there is a short Low at both, rising and falling."
   step "SIG is Low and C1 is empty. D is Low, so N, the output of NOT1, is High. SIG is Low, so AND1 holds UP Low. The High of N means that it is ready for the next sign."
   step "SIG has gone High. The voltage of C1 cannot change at once, so D is still low, at {V(D)}, and N stays High. SIG and N are both High, so UP goes High. {I(R1)} have begun to flow through R1 into C1."
   step "C1 has filled and D is up to {V(D)}, just short of the upper threshold of NOT1 (60 % of the supply, 1.98 V). UP is still High."

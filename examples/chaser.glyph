@@ -37,6 +37,7 @@ LED5  A5 GND  2V 20mA
   note "Q5 を CLR につなぐと、6 番目に進んだ瞬間に Q0 へ戻るので、5 つで 1 周します。つなぐ端子を変えれば、2 から 9 までの好きな数で 1 周します。"
   note "光っている LED はいつも 1 つなので、LED の GND 側を 1 つにまとめて、抵抗を 1 本で済ませることもできます。2 つ以上が同時に光る回路では、ここのように LED ごとに付けます。"
   note "進む速さは 555 が決めます。R2 か C1 を大きくすると、ゆっくりになります。初めの 1 回だけは、C1 を 0 V から充電するので長くなります。"
+  note "実物の CD4017 は、5 V の電源では数 mA しか出せないので、LED はこの計算より暗く光ります。明るくしたい時は、74HC4017 を使うか、トランジスターを足します。"
 
 @learn
   need led timer555 rc-time clock flip-flop
@@ -61,6 +62,7 @@ LED5  A5 GND  2V 20mA
   note "With Q5 wired to CLR, it goes back to Q0 the moment it gets to the sixth, so five make a round. Wire another output there for a round of any number from 2 to 9."
   note "Only one LED is ever lit, so all could be joined on the side of GND and share a single resistor. Where two or more are lit at once, each LED needs a resistor of its own, as here."
   note "The 555 sets the pace. A larger R2 or C1 slows it down. Only the first step takes longer, as C1 charges from 0 V."
+  note "A real CD4017 gives only a few mA with a supply of 5 V, so the LEDs are dimmer than worked out here. For more light take a 74HC4017, or add transistors."
   need "CD4017" "An IC that counts the rising edges of its clock and makes High just the one of its ten outputs, Q0 to Q9, that belongs to the count. Flip-flops inside it remember the count. A High at CLR takes the count back to 0, with Q0 High."
   step "The 555 charges and empties C1 in turn and gives High and Low again and again on CLK. Now it is charging: CAP is at {V(CAP)} and CLK is High. The count of U1 is 0, so Q0 alone is High, and {I(LED1)} flow through LED1."
   step "CAP got to two thirds, CLK went down to Low, and C1 is emptying through R2. U1 does nothing when CLK goes down. It is still LED1 that is lit."

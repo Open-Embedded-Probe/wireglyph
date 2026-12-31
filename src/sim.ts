@@ -1,7 +1,7 @@
 import { drivesAt, endOf, endsOf, GND, IGBT_KNEE, isSteady, isTransistor, isSwung, resistorOf, type Diagnostic, type Doc, type Element, type Pin } from "./parse.ts";
 import { isChip, isPaired, isThrough } from "./blocks.ts";
 import { SHY, askedFor, heldBack, isEither, isSink, logicOf, RESETS, switched, switcherOf, timerGives, timerOf, type Charge, type Guard, type Level, type Logic, type Timer } from "./logic.ts";
-import { cornersOf, idealMost, IDEALS, regulated, regulatorOf, litAmps, ohmsAt, scaleOf, showValue, warmVolts, waveAt, waveOf } from "./value.ts";
+import { cornersOf, idealMost, IDEALS, regulated, regulatorOf, litAmps, ohmsAt, scaleOf, showValue, warmVolts, waveAt, waveOf, wiperAt } from "./value.ts";
 import { valueAt } from "./measure.ts";
 import { respond, type Response, type Swinging } from "./response.ts";
 export { endOf, isSteady };
@@ -223,7 +223,7 @@ export function simulate(doc: Doc, values: ReadonlyMap<string, number> = new Map
       branches.push({ id: `${e.ref}/a`, a, b: w, g: (t) => ((relay ? !relay.on : !near || isOn(near, t)) ? closed : 0) }, { id: `${e.ref}/b`, a: w, b, g: (t) => ((relay ? relay.on : isOn(far, t)) ? closed : 0) });
       continue;
     }
-    const share = (values.get(e.ref) ?? e.value!) / 100, [a, w, b] = e.nets.map(node) as [number, number, number], g = (part: number) => { const s = 1 / (e.ohms! * Math.max(part, 1e-4)); return () => s; };
+    const share = wiperAt(e.taper, (values.get(e.ref) ?? e.value!) / 100), [a, w, b] = e.nets.map(node) as [number, number, number], g = (part: number) => { const s = 1 / (e.ohms! * Math.max(part, 1e-4)); return () => s; };
     branches.push({ id: `${e.ref}/a`, a, b: w, g: g(1 - share) }, { id: `${e.ref}/b`, a: w, b, g: g(share) });
   }
   // a Zener diode backwards: its voltage is that at a few milliamperes

@@ -27,6 +27,7 @@ pin MCU.BOOT  BOOT  input
   note "マイコンは、電源、リセット、クロック、起動の仕方を決めるピンの 4 つが揃って動き始めます。ピンの名前はマイコンによって違います。"
   note "SW1 を押すと NRST が Low になり、マイコンは止まります。離すと R1 が C2 を充電し、NRST が High になった所から、プログラムが最初から動きます。"
   note "X1 はマイコンの中の回路と一緒に振動して、クロックを作ります。C3 と C4 は、水晶振動子に書かれた負荷容量に合わせます。負荷容量は C3 と C4 が同じ値ならその半分と、配線の数 pF を足したものです。中に発振器を持つマイコンなら、X1 と C3、C4 は無くても動きます。"
+  note "クロックの作り方は、おもに 3 つです。中の発振器は部品が要りませんが、1 % ほどずれるものが多くあります。セラミック発振子は 0.5 % ほど、水晶は 0.01 % 以下です。UART はセラミックでも足りますが、時計には水晶が要ります。"
 
 @learn
   need bypass reset pull-up rc-time crystal input-pin
@@ -50,6 +51,7 @@ pin MCU.BOOT  BOOT  input
   note "An MCU begins to run once four things are there: its supply, its reset, its clock, and the level of the pin that says how it starts. The names of the pins differ from one MCU to another."
   note "While SW1 is pressed, NRST is Low and the MCU stands still. When it is let go of, R1 charges C2, and from where NRST reads High the program runs from its beginning."
   note "X1 swings together with a circuit inside the MCU, which makes the clock. C3 and C4 are chosen by the load capacitance given for the crystal: with C3 and C4 the same, it is half of one of them plus a few pF of the lines. An MCU with an oscillator of its own runs without X1, C3 and C4."
+  note "There are three common sources for the clock. The oscillator inside needs no parts but is often off by about 1 %. A ceramic resonator is off by about 0.5 %, a crystal by 0.01 % or less. A ceramic one will do for a UART, but to keep time you need a crystal."
   step "The supply is on and all is settled. R1 joins NRST to VDD, and as the input takes hardly any current it is at {V(NRST)}. A reset pin stops the MCU while it is Low; it is High now, so the program is running."
   step "R2 joins BOOT to GND: {V(BOOT)}. As it starts, the MCU looks at this pin to know where to read its program from. Left open, noise could change the way it starts. C1, right beside VDD, supplies the sudden bursts of current that the MCU takes."
   step "SW1 is pressed, C2 empties through the contact at once, and NRST goes to {V(NRST)}. The MCU is reset and stands still. While it is pressed, {I(R1)} flows from VDD through R1 and SW1 to GND."

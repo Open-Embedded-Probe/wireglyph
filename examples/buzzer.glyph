@@ -1,0 +1,66 @@
+title 2 種類のブザー：電圧だけで鳴るものと、揺らして鳴らすもの
+power VCC 5
+BZ1   VCC C1  30mA 5V "自励式"
+Q1    C1  B1  GND
+R1    P1  B1  1k
+SPK1  VCC S   42      "他励式"
+D1    S   VCC
+Q2    S   B2  GND
+R2    P2  B2  1k
+part MCU 3.3V
+pin MCU.D5  P1  output
+pin MCU.D6  P2  output
+@drive
+  time 6m
+  MCU.D5 on 1m..5m
+  MCU.D6 on 1m..1.125m every 250u times 8
+  MCU.D6 on 3m..3.25m every 500u times 4
+
+@show
+  slider SPK1 16..100
+  wave P1 BZ1
+  wave P2 SPK1
+  at 2.05m
+  measure current BZ1
+  measure current SPK1
+  note "ブザーには 2 種類あります。自励式（アクティブ）は、音を作る回路を中に持っていて、電圧をかけるだけで決まった高さの音が鳴ります。他励式（パッシブ）は、中に回路がなく、鳴らしたい音の速さで入り切りします。"
+  note "図の BZ1 は自励式で、D5 は High にするだけです。SPK1 は他励式で、D6 が前半は 1 秒に 4000 回、後半は 2000 回入り切りし、音の高さが途中で 1 オクターブ下がります。"
+  note "合図の音だけなら自励式が簡単です。音の高さを変えたり、曲を鳴らしたりするには他励式を使います。他励式に電圧をかけたままにしても、最初に 1 回「カチ」というだけで、電流だけが流れ続けます。"
+  note "どちらも形は似ています。電池をつないで、鳴り続ければ自励式です。電磁式は数十 mA 以上流れるので、トランジスターを使います。圧電式の他励式は電流がとても少なく、端子に直接つなげるものもあります。"
+  note "電磁式の中にはコイルが入っています。切った瞬間の高い電圧を逃がすために、D1 を並べます。この計算では、SPK1 はただの抵抗です。"
+
+@learn
+  need output-pin bjt saturation frequency pwm freewheel
+  step 0.5m "D5 も D6 も Low です。Q1 も Q2 もオフなので、どちらのブザーにも電流は流れません。"
+  step 1.2m "D5 が High になり、Q1 がオンです。BZ1 には {V(VCC,C1)} がかかり、{I(BZ1)} が流れます。この後は D5 が High のままでも、BZ1 が自分で音を作ります。"
+  step 2.05m "D6 も High の間です。Q2 がオンで、SPK1 に {I(SPK1)} が流れ、中の磁石が振動板を引きます。D6 が出す {I(R2)} では足りないので、Q2 が電源から流します。"
+  step 2.2m "D6 が Low になると、SPK1 の電流は {I(SPK1)} になり、振動板が戻ります。引いて戻すまでの 1 回が 250 µs なので、1 秒に 4000 回、つまり 4 kHz の音です。"
+  step 3.1m "ここからは 1 回が 500 µs です。入り切りの速さが半分になったので、音は 1 オクターブ低い 2 kHz になります。BZ1 の側は変わらず {I(BZ1)} が流れ、音の高さも同じです。"
+  step 5.5m "D5 と D6 を Low にすると、どちらも止まります。他励式は、High のまま止めると音が出ないのに電流だけが流れるので、必ず Low で終わります。"
+  calc 1 / 250us Hz "前半に SPK1 が出す音の高さです。"
+  calc 1 / 500us Hz "後半の音の高さです。440 Hz のラの音なら、1 回を約 2.3 ms にします。"
+  calc VCC / SPK1 / 2 A "SPK1 の平均の電流です。流れているのは半分の時間だけです。"
+  calc V(P1)@2ms - V(B1)@2ms V "R1 にかかる電圧です。R1 で割ると、Q1 のベースの電流になります。"
+
+@style
+  lang ja
+
+@text en
+  title Two kinds of buzzers: one needs only a voltage, one has to be driven
+  BZ1 "active"
+  SPK1 "passive"
+  note "There are two kinds of buzzers. An active one has a circuit inside that makes the sound: give it a voltage and it sounds, at a fixed pitch. A passive one has none, and has to be switched on and off as fast as the sound you want."
+  note "BZ1 is an active one, and D5 simply goes High. SPK1 is a passive one. D6 switches it 4000 times a second at first and 2000 times later on, so its pitch drops by an octave half way."
+  note "For a mere signal an active one is easier. To change the pitch or play a tune, take a passive one. If that is simply left on, it clicks once and then only takes current."
+  note "The two look alike. If it keeps sounding on a battery, it is an active one. Magnetic ones take some tens of mA or more and need a transistor. Passive piezo ones take very little, and some can go straight on a pin."
+  note "Magnetic ones have a coil inside. D1 across it takes care of the high voltage at the moment it is switched off. Here SPK1 is worked out as a plain resistor."
+  step "D5 and D6 are both Low. Q1 and Q2 are off, and neither buzzer has a current."
+  step "D5 has gone High and Q1 is on. BZ1 has {V(VCC,C1)} across it and takes {I(BZ1)}. From here on D5 just stays High; BZ1 makes its sound by itself."
+  step "D6 is High as well. Q2 is on, {I(SPK1)} flow in SPK1, and the magnet inside pulls its plate. The {I(R2)} that D6 gives would not do, so Q2 lets the supply do it."
+  step "With D6 Low the current of SPK1 is {I(SPK1)} and the plate springs back. One pull and return takes 250 µs, which makes 4000 a second: a sound of 4 kHz."
+  step "From here on one round takes 500 µs. Switched half as fast, the sound is an octave lower, at 2 kHz. On the side of BZ1 nothing changes: {I(BZ1)} still, and the same pitch."
+  step "With D5 and D6 Low both stop. A passive one left on High makes no sound but still takes current, so always end with a Low."
+  calc "The pitch of SPK1 in the first half."
+  calc "The pitch in the second half. For the A of 440 Hz one round would take about 2.3 ms."
+  calc "The average current of SPK1. It flows only half of the time."
+  calc "The voltage across R1. Divided by R1, it gives the current of the base of Q1."

@@ -28,6 +28,7 @@ pin U1.OS    OS   open-drain
   note "MCU は、止める温度（28 ℃）をレジスター 2 に、回す温度（30 ℃）をレジスター 3 に送ります。上の 1 バイトがそのまま温度で、0x1E なら 30 ℃ です。送った後は、MCU が眠っていても IC だけで働き続けます。"
   note "2 つの温度を離しておくのは、境目のあたりでファンが細かく入ったり切れたりしないようにするためです。送る前は 80 ℃ と 75 ℃ なので、温度を 80 ℃ より上げると、はじめからファンが回ります。"
   note "OS が引けるのは数 mA までです。ファンのような大きな電流は、MOSFET を通します。"
+  note "OS には 2 つの動き方があります。初めの比較モードでは、冷えるまで Low のままです。割り込みモードでは、温度を超えた時に Low になり、MCU が読むと離します。ファンを直接動かすなら比較モードです。"
 
 @learn
   need pull-up open-drain i2c hysteresis pmos motor freewheel
@@ -56,6 +57,7 @@ pin U1.OS    OS   open-drain
   note "The MCU sends the temperature to stop at (28 °C) to register 2, and the one to start at (30 °C) to register 3. The upper byte is the temperature itself: 0x1E is 30 °C. From then on the IC does this by itself, even while the MCU sleeps."
   note "The two temperatures are apart so that the fan does not keep turning on and off near the edge. They are 80 °C and 75 °C before anything is sent, so above 80 °C the fan runs from the beginning."
   note "OS can only pull a few mA. A larger current, such as that of a fan, goes through a MOSFET."
+  note "OS can work in two ways. In comparator mode, which it starts in, it stays Low until it has cooled down. In interrupt mode it goes Low when it gets too warm and lets go once the MCU has read it. To drive a fan directly, take comparator mode."
   step "Just after the supply comes on. U1 has let go of OS, so R3 keeps OS at {V(OS)}. The gate of M1 is at the voltage of its source, so M1 is off, FAN is at {V(FAN)} and the fan stands still."
   step "The MCU has sent the address 0x48, and U1 pulls SDA to {V(SDA)} to answer. Next, 28 °C, the temperature to stop at, is written to register 2, and then 30 °C, the one to start at, to register 3."
   step "It is 35 °C now, more than the 30 °C just set, so U1 has pulled OS to {V(OS)}. (A real one may take some 0.1 s, until it has measured again.) The gate of M1 is about 5 V below its source and M1 turns on."

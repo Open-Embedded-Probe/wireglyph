@@ -11,7 +11,7 @@ import { fold, wanted, type Card } from "./search.ts";
 const WORDS = {
   title: { ja: "回路の例", en: "Example circuits" },
   lead: { ja: "図を選ぶと、その回路のページが開きます。値を変えたり部品を外したりして、動きがどう変わるかを試せます。", en: "Choose a picture to open its page. There you can change values, take parts out and see what becomes of the circuit." },
-  start: { ja: "どれから見るか迷ったら、[学ぶ順番](path.html)へ。回路図が初めてなら、[はじめてのガイド](guide.html)から。", en: "Not sure where to begin? See [the order to learn in](path.html), or [the guide for beginners](guide.html) if schematics are new to you." },
+  start: { ja: "どれから見るか迷ったら、[学ぶ順番](path.html)へ。同じことをする回路の違いは、[方式を比べる](ways.html)に。回路図が初めてなら、[はじめてのガイド](guide.html)から。", en: "Not sure where to begin? See [the order to learn in](path.html), or [the guide for beginners](guide.html) if schematics are new to you. For circuits that do the same thing, see [the ways compared](ways.html)." },
   still: { ja: "図だけ", en: "Picture only" },
   find: { ja: "探す", en: "Search" },
   hint: { ja: "例：モーター　I2C　74HC595", en: "such as: motor, I2C, 74HC595" },

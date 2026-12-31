@@ -19,6 +19,7 @@ R2   OUT GND  470    "使う側"
   note "OUT は、いつも B より約 0.7 V 低い所を、B と同じように動きます。電圧は大きくなりません。"
   note "増えるのは電流です。R2 には 6 mA ほど流れますが、信号源から出るのはその約 200 分の 1（hFE 分の 1）です。だから、内部の抵抗が 1 kΩ もある信号源でも、電圧がほとんど下がりません。"
   note "V1 を大きくすると、IN が 0.7 V より低い間は Q1 が電流を流せず、OUT の下側が平らになります。"
+  note "電源の線は揺れないので、揺れにとっては GND と同じです。コレクターがそこにつながっているので、コレクター接地とも呼びます。"
 
 @learn
   need ohm bjt source-ohms bias gain
@@ -46,6 +47,7 @@ R2   OUT GND  470    "使う側"
   note "OUT goes just as B does, always about 0.7 V lower. The voltage does not become larger."
   note "What becomes larger is the current. Some 6 mA go through R2, and the source gives only about a 200th of that (one over hFE). So even a source with 1 kΩ inside hardly loses any voltage."
   note "With V1 larger, Q1 cannot carry a current while IN is under 0.7 V, and OUT is flat at the bottom."
+  note "A supply line does not swing, so for a signal it is as good as GND. The collector is on it, which is why this is also called a common collector."
   step "In the middle of the signal IN is at {V(IN)}. After R1 there are {V(B)} at B. From base to emitter Q1 takes {V(B,OUT)}, which leaves {V(OUT)} at OUT."
   step "The voltage of OUT stands across R2, and {I(R2)} flow in it. Nearly all of it comes from the supply through the collector of Q1. Into the base goes only about a 200th of it, {I(R1)}."
   step "IN goes up to {V(IN)}, and B with it. If OUT stayed where it was, the difference to B would grow, Q1 would carry more, and the voltage of R2, which is OUT, would be pushed up. It settles where the difference is about 0.7 V again, with OUT at {V(OUT)}."

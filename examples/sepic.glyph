@@ -22,6 +22,7 @@ pin CTRL.G G output 5
   note "リチウムイオン電池 1 本から 3.3 V を作る時のように、入力が出力より高いことも低いこともある場合に使います。昇圧の回路に、C1 と L2 を足した形です。"
   note "オンの割合を D とすると、OUT は V1 × D ÷ (1 − D) です。半分なら V1 と同じ 5 V で、D1 で失う分だけ下がります。V1 を動かしたら、割合も動かして OUT を戻してみてください。IC はこれを自動でします。"
   note "C1 が直流を止めるので、止めている間に OUT へ電流が漏れません。ふつうの昇圧では、止めても L1 と D1 を通って入力がそのまま出てしまいます。"
+  note "コイル 1 つと MOSFET 4 つで、降圧と昇圧を切り替える IC（昇降圧コンバーター）もあります。小さく、損も少ないので、リチウムイオン電池 1 本から 3.3 V を作る時によく使います。"
 
 @learn
   need inductor capacitor converter volt-second mosfet schottky
@@ -46,6 +47,7 @@ pin CTRL.G G output 5
   note "This is for an input that may be over or under the output, as when 3.3 V are made from one lithium-ion cell. It is a boost converter with C1 and L2 added."
   note "With D for the share of time M1 is on, OUT is V1 × D / (1 − D). At a half it is the same 5 V as V1, less what is lost in D1. Move V1, then bring OUT back with the share: an IC does that by itself."
   note "C1 stops direct current, so nothing gets to OUT while it is turned off. In a plain boost converter the input still comes out through L1 and D1."
+  note "There are also ICs with a single coil and four MOSFETs that step down or up as needed (buck-boost converters). They are small and lose little, and are often used to make 3.3 V from a single lithium-ion cell."
   step "M1 has not been on yet. All that follows L1 is C1 and M1, and C1 lets no steady current through, so OUT is at {V(OUT)}. C1 is charged to {V(SW,X)}, with the side of L1 the higher one."
   step "Nearly settled, in the time when M1 is on. SW is joined to GND, the 5 V of V1 stand across L1, and its current grows from {I(L1)@2.9053m} to {I(L1)@2.9098m}. The left of C1 has gone down to 0 V, so X on its right is at {V(X)}."
   step "As X is below GND, about 5 V stand across L2 too, and a current that comes up from GND through it grows as well. It goes through C1 into M1, which carries the two together, {I(M1)}. D1 is off, and C2 gives the {I(R1)} of R1."

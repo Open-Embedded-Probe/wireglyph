@@ -15,6 +15,7 @@ pin MCU.ADC  OUT  analog
   note "そこで、同じ割合で分けた A を並べて作り、その差だけを取ります。0 ℃ なら差は 0 です。動かない 0.45 V が消えるので、20 倍に増幅しても電源の範囲に収まります。"
   note "電源の電圧が少し変わっても、A と B が同じように動くので、差が 0 の所はずれません。ひずみゲージや圧力センサーの中も、4 本の抵抗によるこの形です。"
   note "R3 は、流れる電流を約 4.5 mA に抑えています。多く流すと、測る抵抗が自分の熱で温まります。実際には 1 mA ほどにすることが多いです。"
+  note "センサーまでの線にも抵抗があり、0.4 Ω で約 1 ℃ ずれます。線を 3 本にして、線の抵抗を左右で打ち消すのが 3 線式、電流を流す線と電圧を測る線を分けるのが 4 線式です。"
 
 @learn
   need ohm divider bridge gain adc power
@@ -40,6 +41,7 @@ pin MCU.ADC  OUT  analog
   note "So A is made beside it, divided in the same ratio, and only the difference is taken. At 0 °C that is nothing. With the 0.45 V that never move out of the way, it stays within the supply even 20 times as large."
   note "When the supply changes a little A and B move alike, and where there is no difference there still is none. A strain gauge or a pressure sensor is four resistors like these inside."
   note "R3 keeps the current at about 4.5 mA. More would warm up the very resistor that is measured. Often it is only about 1 mA."
+  note "The wires to the sensor have a resistance too, and 0.4 Ω of it is an error of about 1 °C. With three wires, their resistance cancels between the two sides of the bridge. With four, the current goes over one pair, and the voltage is measured over the other."
   need "Pt100, platinum for temperatures" "For each °C the resistance of platinum goes up by about 0.385 % of what it is at 0 °C. A Pt100 is made to have 100 Ω at 0 °C, so it gains about 0.385 Ω per °C. That is less than a thermistor changes, but it is close to a straight line, exact, and stays so for years."
   step "On the left {I(R1)} flow from the supply through R1 and R2. Neither of them changes, so A between them is always at {V(A)}. This is what the other side is compared with."
   step "The right side is built the same, with a Pt100, R4, in the place of R2. It has 110 Ω now, a little more than R2, so B is a little higher than A, at {V(B)}. The difference is only {V(B,A)}."

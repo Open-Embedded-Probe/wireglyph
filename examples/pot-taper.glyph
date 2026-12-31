@@ -1,0 +1,46 @@
+title ボリュームの A カーブ、B カーブ、C カーブ
+power VDD 3.3
+VR1  VDD PA GND  10k 50% A
+VR2  VDD PB GND  10k 50% B
+VR3  VDD PC GND  10k 50% C
+part MCU  3.3V
+pin MCU.A0  PA  analog 12bit
+pin MCU.A1  PB  analog 12bit
+pin MCU.A2  PC  analog 12bit
+
+@show
+  slider VR1 VR2 VR3 0%..100%
+  wave PA PB PC together
+  note "ボリュームには、回した角度と抵抗の関係（カーブ）が違うものがあります。同じ角度に回しても、出る電圧が違います。B カーブは角度に比例します。A カーブは初めゆっくり、終わりで急に変わります。C カーブはその逆です。"
+  note "マイコンで位置を読むなら B カーブです。音量には A カーブを使います。人の耳は、音の電力が 10 倍になって、やっと 2 倍くらいの大きさに感じるので、B カーブでは、回し始めだけで急に大きくなったように聞こえます。C カーブは、2 端子の可変抵抗として使い、右に回すほど速くしたい時などに使います。"
+  note "部品には「A10K」「B10K」のように書いてあります。古いヨーロッパの部品では A が直線のことがあるので、真ん中まで回し、端と接点の間をテスターで測ると確実です。B カーブなら、全体の半分です。"
+  note "マイコンで読む場合は、B カーブを 1 種類だけ使い、読んだ数をプログラムで曲げる方法もあります。"
+
+@learn
+  need divider adc gain
+  step "3 つとも、端から端までは 10 kΩ で、流れる電流も {I(VR1)} と同じです。つまみは、どれも真ん中（50 %）にあります。違うのは、接点までにある抵抗の割合です。"
+  step "B カーブの VR2 は、抵抗もちょうど半分に分けるので、PB は {V(PB)} です。A カーブの VR1 は、GND の側に 15 % しかないので、PA は {V(PA)} です。C カーブの VR3 は 85 % で、PC は {V(PC)} です。"
+  step VR1=20% VR2=20% VR3=20% "20 % まで戻しました。PB は {V(PB)} です。PA は {V(PA)} と小さく、音量なら、小さな音を細かく合わせられます。PC はもう {V(PC)} まで上がっています。"
+  step VR1=90% VR2=90% VR3=90% "90 % では、PA が {V(PA)} まで急に上がってきました。端の位置では、3 つとも 0 V か 3.3 V で同じです。"
+  calc VDD * VR2 V "B カーブの電圧です。回した割合を、そのままかけます。"
+  calc VDD * VR1.share V "A カーブの電圧です。k は、接点より GND 側にある抵抗の割合で、真ん中で 15 % です。"
+  calc 20 * log10(VR1.share) dB "A カーブの音量を dB で表したものです。真ん中では約 −16.5 dB で、耳には、いちばん大きい時の 3 分の 1 ほどに聞こえます。"
+  calc 20 * log10(VR2) dB "同じ角度の B カーブです。真ん中でも約 −6 dB なので、もうかなり大きく聞こえます。"
+
+@style
+  lang ja
+
+@text en
+  title The tapers of a potentiometer: A, B and C
+  note "Potentiometers differ in how their resistance goes with the angle, their taper. Turned to the same place, they give different voltages. With a B taper it goes with the angle. An A taper changes slowly at first and fast at the end, and a C taper does the opposite."
+  note "For a position to be read by a microcontroller, take B. For volume, take A: ten times the power sounds only about twice as loud, so with a B taper it would seem to get loud all at once at the beginning. C is for a potentiometer used as a plain variable resistor, for instance where turning to the right should make something faster."
+  note "It says so on the part, as in A10K or B10K. On old European parts A may be the linear one. To be sure, turn it half way and measure from one end to the wiper: a linear one has half of its resistance there."
+  note "With a microcontroller you can also use only the B taper, and bend the number in the program."
+  step "All three have 10 kΩ from end to end, and the same current, {I(VR1)}. All of them are turned half way, to 50 %. What differs is how much of the resistance lies up to the wiper."
+  step "VR2, with a B taper, has half of its resistance on each side, so PB is at {V(PB)}. VR1, with an A taper, has only 15 % on the side of GND: PA is at {V(PA)}. VR3, with a C taper, has 85 %, and PC is at {V(PC)}."
+  step "Turned back to 20 %. PB is at {V(PB)}. PA is as low as {V(PA)}, which leaves room to set quiet sounds finely. PC is up at {V(PC)} already."
+  step "At 90 %, PA has come up fast, to {V(PA)}. At either end all three are the same, 0 V or 3.3 V."
+  calc "The voltage with a B taper: just times how far it is turned."
+  calc "The voltage with an A taper. k is how much of the resistance lies between the wiper and GND: 15 % half way."
+  calc "The volume with the A taper in dB. Half way it is about −16.5 dB, which sounds about a third as loud as the most it can give."
+  calc "The same angle with a B taper. Half way it is only down by about 6 dB, so it already sounds quite loud."

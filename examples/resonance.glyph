@@ -19,6 +19,7 @@ R1   OUT GND  50
   note "コイルは速い揺れほど、コンデンサーは遅い揺れほど通しにくくなります。1 ÷ (2π × √(L1 × C1))、ここでは約 5 kHz で 2 つがちょうど打ち消し合い、残るのは R1 だけになります。"
   note "この時、L1 と C1 の間の X は、IN の 6 倍ほどまで揺れます。電圧を足す部品は何もなく、行き来する電気が何度も重なって大きくなったものです。落ち着くまで何周期もかかります。"
   note "R1 を小さくすると山が鋭くなり、大きくするとなだらかになります。ラジオで局を選ぶのも、無線の IC の出口で決まった周波数だけを通すのも、この性質です。"
+  note "ここでは L1 と C1 が直列です。並列につなぐと反対に、その周波数でいちばん通しにくくなります。信号と GND の間に並列の組を入れると、その周波数だけが残ります。発振回路や、ラジオの選局に多い形です。"
 
 @learn
   need sine frequency inductor capacitor resonance stored ohm
@@ -43,6 +44,7 @@ R1   OUT GND  50
   note "A coil lets through less the faster it swings, a capacitor the slower it does. At 1 / (2π × √(L1 × C1)), here about 5 kHz, the two just cancel, and only R1 is left."
   note "X, between L1 and C1, then swings about six times as far as IN. Nothing there adds any voltage: it is charge going to and fro, a little more each time. It takes many periods to settle."
   note "A smaller R1 makes the peak sharper, a larger one flatter. This is how a radio picks a station, and how the output of a radio IC lets only its own frequency through."
+  note "Here L1 and C1 are in series. In parallel it is the other way round: they let through least at that frequency. Such a pair from the signal to GND leaves only that frequency. Oscillators and radio tuners mostly use this form."
   step "This is the first peak. IN is at {V(IN)}, but the current of a coil does not grow at once, and only {I(L1)} flow yet. OUT, the voltage across R1, is only at {V(OUT)}."
   step "Eight periods later the swing has grown. As IN goes through 0 V the current has nearly stopped, at {I(L1)}. Instead C1 is at its fullest and X is at {V(X)}. The energy is in C1 now."
   step "50 µs later C1 is nearly empty and the current is at its largest, {I(L1)}. The energy has moved to L1. IN is at {V(IN)} and pushes the current the way it flows. It does so every time, which is how the swing has grown."

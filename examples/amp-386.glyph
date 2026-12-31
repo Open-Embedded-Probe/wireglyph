@@ -26,6 +26,7 @@ C3    Z   GND 47n
   note "倍率は 20 倍です。1 番と 8 番のピンの間に 10 µF のコンデンサーを入れると 200 倍、抵抗を直列に足すとその間にできます。DA 変換の音は 20 倍でも大きすぎるので、VR1 で小さくしてから入れます。"
   note "出力は、音がない時に電源の半分になります。C2 は揺れだけを通し、スピーカーに電流が流れ続けるのを防ぎます。R1 と C3 は、高い周波数でアンプが勝手に発振するのを防ぐ、データシートどおりの部品です。"
   note "VR1 を上げていくと、SP の上下が平らになり、音がひずみます。5 V の電源で出せるのは、上下に約 1.7 V までです。"
+  note "音量のつまみには、A カーブのボリュームを使います。B カーブだと、回し始めで急に大きくなります。"
 
 @learn
   need ac-coupling divider gain source-ohms power rms
@@ -54,6 +55,7 @@ C3    Z   GND 47n
   note "It amplifies 20 times. With a capacitor of 10 µF between its pins 1 and 8 that is 200 times, and with a resistor in series something in between. Even 20 times are too much for a DAC, so VR1 makes it smaller first."
   note "With no sound its output rests at half the supply. C2 passes only what swings, or a current would flow through the speaker all the time. R1 and C3 are what the datasheet has there, to keep the amplifier from oscillating by itself at a high frequency."
   note "Turn VR1 up and the tops and bottoms of SP get flat: the sound is distorted. With a supply of 5 V it gives no more than about 1.7 V up and down."
+  note "For the volume, take a potentiometer with an A taper. With a B taper nearly all of the change comes at the beginning."
   need "An audio amplifier IC" "It turns a small signal of sound into a current that can move a speaker. Inside are an input that takes a difference, resistors that set how many times it amplifies, and two sets of transistors that push and pull the current. With a single supply the output rests at half of it, so that it can swing both up and down."
   step "First, with no sound. SIG is at 1.65 V, but C1 stops the voltage that stays the same, so P and IN are at {V(IN)}. The output of AMP1 rests at half the supply, {V(OUT)}. C2 stops that too, and SP, at the speaker, is at {V(SP)}."
   step "SIG has gone up by 0.6 V from its middle, to {V(SIG)}. C1 passes only the swing, and P is at {V(P)}. VR1 divides it, and 12 % of it, {V(IN)}, get to the input of AMP1."

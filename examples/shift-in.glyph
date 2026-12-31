@@ -36,6 +36,7 @@ pin MCU.D12    DATA   input
   note "D8 を一瞬 Low にすると、その時のボタンの状態をまとめて取り込みます。あとは D13 を High にするたびに、次のボタンの分が D12 に出ます。順番は H、G、F、E です。"
   note "ここでは SW2 と SW4 を押しています。押すと Low になるので、D12 には Low、High、Low、High の順に出ます。取り込んだ後にボタンを離しても、読む値は変わりません。"
   note "入力は A から H まで 8 つあり、ここでは 4 つだけ使っています。使わない入力は、実物では必ず GND か電源につなぎます。何もつながないと、値が決まりません。"
+  note "実物では、CLK INH を GND につなぎます。High のままだと、クロックを受け付けません。"
 
 @learn
   need pull-up input-pin high-low clock flip-flop shift-register binary
@@ -63,6 +64,7 @@ pin MCU.D12    DATA   input
   note "D8 going Low for a moment takes in how all the buttons are. Then, each time D13 goes High, the next button comes out at D12. The order is H, G, F, E."
   note "Here SW2 and SW4 are pressed. A pressed one is Low, so D12 sees Low, High, Low, High. Letting go of a button after that does not change what is read."
   note "It has eight inputs, A to H, of which four are used here. In a real circuit those not used have to go to GND or to the supply: with nothing on them their level is undefined."
+  note "In a real circuit CLK INH goes to GND. Left High, it keeps the clock from doing anything."
   step "SW2 and SW4 are pressed. They join SB and SD to GND, so these are at {V(SB)}, Low. SA and SC are not pressed, and their pull-ups hold them at {V(SA)}. All four are on the inputs of SR1 all the time, but it has not taken them in yet."
   step "D8 has taken LOAD Low. SR1 copies the High and Low of all its inputs into the flip-flops inside, all as of the same moment. Its way out, DATA, shows the last in the row, H, which is SW4: {V(DATA)}."
   step "LOAD is back at High and the copy is fixed. The first value is on DATA already, so D12 is read before any clock is sent. It is Low: SW4 is pressed."

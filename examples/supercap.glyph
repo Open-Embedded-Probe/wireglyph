@@ -18,6 +18,7 @@ LOAD1 VDD GND 1mA 3V "時計とメモリー"
   note "電源がある間に、R1 を通して C1 に電気をためます。電源が切れると、C1 が R1 を通して VDD を支えます。D1 は、ためた電気が電源の側へ逃げるのを防ぎます。"
   note "C1 は 0.1 F もあります。100 秒たっても、VDD は 3.3 V までしか下がりません。もつ時間は、おおよそ C1 × 下がってよい電圧 ÷ 電流です。1.5 V 下がってよければ、1 mA で約 150 秒です。"
   note "空の C1 は短絡と同じなので、R1 で充電の電流を抑えています。電池と違って充電の回数をほとんど気にしなくてよい代わりに、ためられる量はずっと少なく、使わなくても少しずつ減ります。"
+  note "図の LOAD1 は 3 V で 1 mA なので、電圧の高い初めはもっと流れ、これより少し短くなります。"
 
 @learn
   need capacitor charge diode schottky rc-time stored
@@ -41,6 +42,7 @@ LOAD1 VDD GND 1mA 3V "時計とメモリー"
   note "While there is power C1 is charged through R1. When it goes, C1 keeps VDD up through R1. D1 keeps that charge from going back into the supply."
   note "C1 has as much as 0.1 F. After 100 seconds VDD has come down only to 3.3 V. How long it lasts is about C1 × the voltage it may lose / the current: with 1.5 V and 1 mA, some 150 seconds."
   note "An empty C1 is like a short, so R1 holds the current back. Unlike a battery it can be charged nearly any number of times. But it holds far less, and loses some of it even when not used."
+  note "LOAD1 takes 1 mA at 3 V, so it takes more at first, while the voltage is higher, and the time comes out a little shorter."
   step "The supply is there, and C1 has already been charged. The current flows through D1 to LOAD1. CAP, at {V(CAP)}, is as high as VDD, so none flows through R1."
   step "SW1 opens and the supply is gone. As VDD falls, CAP becomes the higher one, and a current flows from C1 through R1 to LOAD1. It goes on at {I(LOAD1)}, and the clock does not stop. D1 lets nothing flow towards the USB side."
   step "This current goes through R1 too, so VDD is {V(CAP,VDD)} below CAP, at {V(VDD)}. The current is small, so even with 100 Ω for R1 little is lost."

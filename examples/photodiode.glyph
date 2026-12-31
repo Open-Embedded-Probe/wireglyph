@@ -16,6 +16,7 @@ pin MCU.ADC  OUT  analog 12bit
   note "OP1 は、FB が GND と同じ 0 V になるように OUT を動かします。PD1 の電流は R1 を通るしかないので、OUT は PD1 の電流 × R1 になります。1 µA × 1 MΩ で 1 V です。"
   note "R1 を大きくすると弱い光まで読めますが、OUT が 3.3 V に届くと、それより明るい所は区別できません。"
   note "C1 は、フォトダイオードの容量のせいで OUT が揺れるのを防ぎます。明るさが変わらない間は、何もしていません。"
+  note "この図では、PD1 の両端がほぼ 0 V です。暗い時の余分な電流が少なく、弱い光を正確に測れます。逆向きに数 V かけて使うと、中の容量が減って速くなるので、通信に向きますが、暗い時にも少し流れます。"
 
 @learn
   need current ohm photo opamp virtual-short feedback adc
@@ -39,6 +40,7 @@ pin MCU.ADC  OUT  analog 12bit
   note "OP1 moves OUT until FB is at 0 V, the same as GND. All of the current of PD1 has to come through R1, so OUT is at that current × R1: 1 µA × 1 MΩ is 1 V."
   note "A larger R1 reads weaker light, but once OUT is at 3.3 V, anything brighter looks the same."
   note "C1 keeps OUT from swinging because of the capacitance of the photodiode. While the light does not change, it does nothing."
+  note "Here there is next to no voltage across PD1. Little flows in the dark, so weak light can be measured well. With a few volts across it backwards its capacitance falls and it gets faster, which suits data, but then a little flows in the dark as well."
   step "A light of 100 lx falls on PD1, and {I(PD1)} flow in it from FB to GND. The light itself makes this current, so it flows even with hardly any voltage across PD1."
   step "Next to no current goes into the inputs of OP1. All that PD1 takes can only come to FB from OUT, through R1. So R1 carries the same {I(R1)}."
   step "OP1 raises OUT until FB is at the voltage of its + input, which is GND. With FB at almost 0 V, OUT is at what stands across R1: {V(OUT)}. The tiny current has become a voltage an MCU can read."

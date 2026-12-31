@@ -40,7 +40,7 @@ pin U1.GPB2  COL3  input
   zoom 110u..320u "1 行目を調べる"
   zoom 390u..600u "2 行目を調べる"
   at 550u
-  note "9 個のボタンを調べるのに、マイコンの端子は 2 本しか使いません。MCP23017 の端子は 16 本なので、8 行 × 8 列なら 64 個まで読めます。"
+  note "9 個のボタンを調べるのに、マイコンの端子は 2 本しか使いません。MCP23017 の端子は 16 本ですが、GPA7 と GPB7 は出力専用で、線を離すことも読むこともできません。残りの 14 本を使って、7 行 × 7 列の 49 個まで読めます。"
   note "初めに、0x0D 番（GPPUB）へ 0x07 を書き、列の 3 本に中のプルアップを入れます。外に抵抗はいりません。"
   note "行は、0x00 番（IODIRA）で選びます。0xFE なら GPA0 だけが出力になり、ROW1 を Low に引きます。ほかは入力なので、線を離しています。出す値は初めから 0 なので、書かなくて済みます。"
   note "続けて 0x13 番（GPIOB）を読みます。1 行目は 0x07 で、どれも押されていません。2 行目は 0x05 で、下から 2 つ目の桁が 0 なので、押されているのは 2 行目の 2 列目、SW5 です。"
@@ -67,7 +67,7 @@ pin U1.GPB2  COL3  input
   title Reading a matrix of keys over the two lines of I2C
   zoom "looking at row 1"
   zoom "looking at row 2"
-  note "Nine buttons take only two pins of the MCU. The MCP23017 has 16 pins of its own, so eight rows and eight columns would make 64 buttons."
+  note "Nine buttons take only two pins of the MCU. The MCP23017 has 16 pins of its own, but GPA7 and GPB7 are outputs only, and can neither let go nor be read. The other 14 make seven rows and seven columns, for 49 buttons."
   note "First 0x07 goes to 0x0D (GPPUB), which turns on the pull-ups inside for the three columns. No resistors are needed outside."
   note "A row is chosen by 0x00 (IODIRA). With 0xFE only GPA0 is an output and pulls ROW1 Low; the others are inputs and let go. What they put out is 0 from the start, so it need not be written."
   note "Then 0x13 (GPIOB) is read. For row 1 it is 0x07: none is pressed. For row 2 it is 0x05, whose second bit from below is 0, so the button in column 2 of row 2 is pressed: SW5."

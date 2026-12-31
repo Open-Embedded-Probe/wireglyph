@@ -31,6 +31,7 @@ pin U1.DOUT    DAT  output
   note "通信は 2 本だけで、I2C でも SPI でもありません。測り終わると DAT が下がります。そこで SCK を 1 回上げるたびに、上の桁から 1 bit ずつ出てきます。24 回で数が終わり、25 回目で DAT は High に戻ります。"
   note "SCK の回数は、次に何を測るかも決めます。25 回なら A を 128 倍、26 回なら B を 32 倍、27 回なら A を 64 倍です。変えた後は、4 回分待ってから用意ができます。SCK を 60 µs より長く High にすると、IC は眠ります。"
   note "RATE が High なら 1 秒に 80 回、Low なら 10 回測ります。電源を入れた後、初めの数が出るまでは 4 回分、ここでは 50 ms かかります。実物では、下の数桁は雑音で揺れます。何回か読んで平均します。"
+  note "図は、4 本のうち 1 本だけが変わる形です。はかりの多くは 4 本とも働き、向かい合う 2 本が増え、残りの 2 本が減るので、同じ力で 4 倍の差が出ます。温度による変化も打ち消し合います。"
 
 @learn
   need divider bridge gain adc binary noise
@@ -64,6 +65,7 @@ pin U1.DOUT    DAT  output
   note "It talks over two lines, neither I2C nor SPI. DAT goes down once it has measured. Then each time SCK goes up, the next bit comes out, the highest first. After 24 of them the number is over, and with the 25th DAT is High again."
   note "How often SCK goes up also says what is measured next: 25 times for A times 128, 26 for B times 32, 27 for A times 64. After such a change it takes four turns until there is a number. With SCK High for more than 60 µs the IC goes to sleep."
   note "It measures 80 times a second with RATE High, and 10 times with it Low. The first number after it is switched on takes four turns, 50 ms here. In a real circuit the last few digits move with the noise: read some and take the average."
+  note "Here only one of the four resistors changes. In most scales all four do: two that face each other go up and the other two go down. The same force then gives four times the difference, and changes with temperature cancel."
   need "Strain gauges" "A long thin resistor made on a film. It is glued to a metal bar. When a force stretches the bar a little, the resistor gets longer and thinner and its value goes up slightly. Pressed together, it goes down. The change is only some 0.1 %, so a bridge is used to take out just the difference."
   step "R1 with R2, and R3 with R4, each halve the supply. P and M are both at about {V(P)}. As R2 alone is a little larger, P is {V(P,M)} higher. U1 is still measuring, and DAT is at {V(DAT)}."
   step "Once U1 has taken the difference between P and M 128 times and made a number of it, it takes DAT down to {V(DAT)}. That says: ready to be read. The MCU waits for this before it begins."

@@ -4,7 +4,7 @@
 
 回路をテキストで書くと、読みやすい回路図と、動きを試せるページができます。
 
-**[動く例を見る](https://open-embedded-probe.github.io/wireglyph/examples/)**　[学ぶ順番](https://open-embedded-probe.github.io/wireglyph/examples/path.html)　[はじめてのガイド](https://open-embedded-probe.github.io/wireglyph/examples/guide.html)　[GitHub](https://github.com/Open-Embedded-Probe/wireglyph)
+**[動く例を見る](https://open-embedded-probe.github.io/wireglyph/examples/)**　[学ぶ順番](https://open-embedded-probe.github.io/wireglyph/examples/path.html)　[方式を比べる](https://open-embedded-probe.github.io/wireglyph/examples/ways.html)　[はじめてのガイド](https://open-embedded-probe.github.io/wireglyph/examples/guide.html)　[GitHub](https://github.com/Open-Embedded-Probe/wireglyph)
 
 マイコンのまわりの回路から一部を切り取り、どう動くかを調べて学ぶための道具です。基板を作るための道具ではありません。
 
@@ -82,7 +82,7 @@ pin MCU.IN  BTN  input
 | `D1 A K` | ダイオード。アノード、カソードの順。`D1 A K 5.1V` のように電圧（1 V から 60 V）を書くとツェナーダイオードになり、その電圧で逆向きにも電流を流します。`D1 A K schottky` ならショットキーダイオード |
 | `TVS1 A B 15V` | TVS ダイオード。どちら向きでも、書いた電圧を超えると電流を流します。片方の向きだけのものは、ツェナーダイオードの `D1` で書きます |
 | `LED1 A K 2V 20mA` | LED。データシートの Vf（順電圧）と、その時の電流。電流を書かないと 20 mA |
-| `VR1 A W B 10k 30%` | ボリューム（可変抵抗）。片方の端、動く接点、もう片方の端の順。値は両端の間の抵抗と、接点の位置。100 % で初めに書いた端に着きます。位置を書かないと 50 % |
+| `VR1 A W B 10k 30%` | ボリューム（可変抵抗）。片方の端、動く接点、もう片方の端の順。値は両端の間の抵抗と、接点の位置。100 % で初めに書いた端に着きます。位置を書かないと 50 %。最後に `A`、`B`、`C` と書くと、回した角度と抵抗の関係（カーブ）が変わります。`A` は音量用で、真ん中まで回しても 15 % です。`C` はその逆向き、書かなければ角度に比例する `B` です |
 | `SW1 A B` | スイッチ |
 | `SPDT1 A COM B` | 切り替えスイッチ。片方の端、動く接点、もう片方の端の順。初めは最初に書いた端につながり、オンの間は後の端につながります |
 | `SW1 A B by L1 50mA` | リレーの接点。コイル `L1` に、書いた値以上の電流が流れると閉じます。1 つのコイルで、いくつでも動かせます。`SPDT1` にも付けられます |
@@ -410,7 +410,7 @@ pin U1.GPB0  BTN  input
   MCU.SCL MCU.SDA i2c 20u 100kHz write 0x20 0x00 0xFE
 ```
 
-`GPA0`〜`GPA7` と `GPB0`〜`GPB7` は、使い方に合わせて `output` か `input` と書きます。実物と同じく、どれも初めは入力です。`output` と書いた端子も、`IODIRA`（0x00）か `IODIRB`（0x01）の、その端子の桁に 0 を送るまでは働きません。`input` と書いた端子は、何を送っても出力になりません。
+`GPA0`〜`GPA7` と `GPB0`〜`GPB7` は、使い方に合わせて `output` か `input` と書きます。実物と同じく、どれも初めは入力です。`output` と書いた端子も、`IODIRA`（0x00）か `IODIRB`（0x01）の、その端子の桁に 0 を送るまでは働きません。`input` と書いた端子は、何を送っても出力になりません。なお、新しいデータシートでは `GPA7` と `GPB7` は出力専用です。
 
 番地は `A0` `A1` `A2` で決まります。書かない端子は GND につないだものとし、3 つとも書かなければ `0x20` です。`RESET` は、書かなければ電源につないだものとします。`INTA` と `INTB` はありません。
 
@@ -837,7 +837,7 @@ R6  LOAD GND  10
 
 `step` の文の `{V(BTN)}` は、その時刻にシミュレーションで出た電圧に置き換わります。`{V(A,B)}` は 2 点の差、`{I(R2)}` は電流の大きさ、`{P(R2)}` は熱になる電力、`{V(BTN)@5m}` は別の時刻の値、`{τ}` は `calc` の答えです。値は図を作る時に計算するので、文と図が食い違うことはありません。
 
-式には、`+ - * / ^` と括弧、`sqrt` `ln` `log10` `exp` `atan`（度）`abs` `min` `max` `floor` `round`、並列の `par(R1, R2)`、`pi`、`0.65V` や `10mA` のような単位付きの数を書けます。部品の名前はその値です。LED は Vf、ツェナーダイオードは Vz、トランジスターは hFE、MOSFET は Vth、ボリュームは位置の割合になります。`M1.ohms`（抵抗）、`V1.hz`（周波数）、`V1.duty`、`MCU.PWM`（オンの割合）、`MCU.PWM.period`、`VDD` や `MCU`（電源の電圧）も使えます。`I(R2)@26m` のように書くと、手で計算した値と、回路の計算を比べられます。
+式には、`+ - * / ^` と括弧、`sqrt` `ln` `log10` `exp` `atan`（度）`abs` `min` `max` `floor` `round`、並列の `par(R1, R2)`、`pi`、`0.65V` や `10mA` のような単位付きの数を書けます。部品の名前はその値です。LED は Vf、ツェナーダイオードは Vz、トランジスターは hFE、MOSFET は Vth、ボリュームは位置の割合になります。`M1.ohms`（抵抗）、`VR1.share`（カーブを入れた後の割合）、`V1.hz`（周波数）、`V1.duty`、`MCU.PWM`（オンの割合）、`MCU.PWM.period`、`VDD` や `MCU`（電源の電圧）も使えます。`I(R2)@26m` のように書くと、手で計算した値と、回路の計算を比べられます。
 
 ## 見た目 `@style` と `@layout`
 
@@ -1002,10 +1002,18 @@ R6  LOAD GND  10
 |---|---|---|---|
 | LED | ★☆☆☆☆ | [led.glyph](examples/led.glyph) | [SVG](examples/led.svg) |
 | Low で光らせる LED | ★☆☆☆☆ | [led-low.glyph](examples/led-low.glyph) | [SVG](examples/led-low.svg) |
-| 1 つの端子に LED を 3 つ | ★☆☆☆☆ | [led-three.glyph](examples/led-three.glyph) | [SVG](examples/led-three.svg) |
+| 1 つの端子で LED を 3 つ光らせる：並列 | ★☆☆☆☆ | [led-three.glyph](examples/led-three.glyph) | [SVG](examples/led-three.svg) |
+| 1 つの端子で LED を 3 つ光らせる：抵抗 1 本ではそろわない | ★☆☆☆☆ | [led-share.glyph](examples/led-share.glyph) | [SVG](examples/led-share.svg) |
+| 1 つの端子で LED を 3 つ光らせる：直列 | ★★☆☆☆ | [led-series.glyph](examples/led-series.glyph) | [SVG](examples/led-series.svg) |
+| LED の明るさを変える：抵抗と PWM | ★☆☆☆☆ | [led-pwm.glyph](examples/led-pwm.glyph) | [SVG](examples/led-pwm.svg) |
 | ボタンとプルアップ | ★☆☆☆☆ | [button.glyph](examples/button.glyph) | [SVG](examples/button.svg) |
+| 押すと High になるボタン（プルダウン） | ★☆☆☆☆ | [button-high.glyph](examples/button-high.glyph) | [SVG](examples/button-high.svg) |
 | ボリュームの位置を読む | ★☆☆☆☆ | [pot.glyph](examples/pot.glyph) | [SVG](examples/pot.svg) |
+| 可変抵抗を、2 端子の抵抗として使う | ★☆☆☆☆ | [pot-rheostat.glyph](examples/pot-rheostat.glyph) | [SVG](examples/pot-rheostat.svg) |
+| ボリュームの A カーブ、B カーブ、C カーブ | ★☆☆☆☆ | [pot-taper.glyph](examples/pot-taper.glyph) | [SVG](examples/pot-taper.svg) |
 | 分圧 | ★☆☆☆☆ | [divider.glyph](examples/divider.glyph) | [SVG](examples/divider.svg) |
+| 抵抗をつなぐ 2 つの方法：直列と並列 | ★☆☆☆☆ | [resistors.glyph](examples/resistors.glyph) | [SVG](examples/resistors.svg) |
+| 電池をつなぐ 2 つの方法：直列と並列 | ★☆☆☆☆ | [batteries.glyph](examples/batteries.glyph) | [SVG](examples/batteries.svg) |
 | 電源と抵抗のまとまりを、1 つの電池と抵抗に置き換える | ★★☆☆☆ | [thevenin.glyph](examples/thevenin.glyph) | [SVG](examples/thevenin.svg) |
 | 2 つの電源の効き目は、別々に求めて足せる | ★★☆☆☆ | [superposition.glyph](examples/superposition.glyph) | [SVG](examples/superposition.svg) |
 | ダイオード 3 種類の順電圧 | ★☆☆☆☆ | [diodes.glyph](examples/diodes.glyph) | [SVG](examples/diodes.svg) |
@@ -1045,6 +1053,7 @@ R6  LOAD GND  10
 | LED マトリクス：6 本の端子で 9 個の LED | ★★★☆☆ | [led-matrix.glyph](examples/led-matrix.glyph) | [SVG](examples/led-matrix.svg) |
 | 3 本の端子で 6 個の LED（チャーリープレキシング） | ★★★☆☆ | [led-charlie.glyph](examples/led-charlie.glyph) | [SVG](examples/led-charlie.svg) |
 | 7 セグメント LED 2 桁を、マイコンから順に光らせる | ★★★☆☆ | [led-digits.glyph](examples/led-digits.glyph) | [SVG](examples/led-digits.svg) |
+| アノードコモンの 7 セグメント LED を光らせる | ★★★☆☆ | [led-digits-anode.glyph](examples/led-digits-anode.glyph) | [SVG](examples/led-digits-anode.svg) |
 | LED マトリクスを、3 本の線で光らせる | ★★★★☆ | [led-matrix-shift.glyph](examples/led-matrix-shift.glyph) | [SVG](examples/led-matrix-shift.svg) |
 | 4 本の線で、7 セグメントに数字を出す | ★★★☆☆ | [segment-decoder.glyph](examples/segment-decoder.glyph) | [SVG](examples/segment-decoder.svg) |
 | 7 セグメントで 0 から 9 まで数える | ★★★★☆ | [digit-counter.glyph](examples/digit-counter.glyph) | [SVG](examples/digit-counter.svg) |
@@ -1091,6 +1100,7 @@ R6  LOAD GND  10
 | I2C に部品を 2 つ | ★★★☆☆ | [i2c-two.glyph](examples/i2c-two.glyph) | [SVG](examples/i2c-two.svg) |
 | 同じアドレスのセンサーを 2 つ使う | ★★★★☆ | [i2c-switch.glyph](examples/i2c-switch.glyph) | [SVG](examples/i2c-switch.svg) |
 | SPI | ★★★☆☆ | [spi.glyph](examples/spi.glyph) | [SVG](examples/spi.svg) |
+| SPI のモード：どちらの変わり目で読むか | ★★★☆☆ | [spi-modes.glyph](examples/spi-modes.glyph) | [SVG](examples/spi-modes.svg) |
 | SPI に部品を 2 つ | ★★★☆☆ | [spi-two.glyph](examples/spi-two.glyph) | [SVG](examples/spi-two.svg) |
 | 1-Wire | ★★★☆☆ | [one-wire.glyph](examples/one-wire.glyph) | [SVG](examples/one-wire.svg) |
 | RS-232 の相手と、電圧を直してつなぐ | ★★★☆☆ | [rs232.glyph](examples/rs232.glyph) | [SVG](examples/rs232.svg) |
@@ -1127,6 +1137,7 @@ R6  LOAD GND  10
 | 3.3 V と 5 V の I2C を、IC でつなぐ | ★★★★☆ | [i2c-shift-ic.glyph](examples/i2c-shift-ic.glyph) | [SVG](examples/i2c-shift-ic.svg) |
 | どちら向きの信号も、IC で電圧を変える | ★★★☆☆ | [level-both.glyph](examples/level-both.glyph) | [SVG](examples/level-both.svg) |
 | 24 V の信号を切り離して受ける | ★★★☆☆ | [optocoupler.glyph](examples/optocoupler.glyph) | [SVG](examples/optocoupler.svg) |
+| GND へ引くだけの相手（NPN 出力）を切り離して受ける | ★★★☆☆ | [optocoupler-npn.glyph](examples/optocoupler-npn.glyph) | [SVG](examples/optocoupler-npn.svg) |
 
 ### オペアンプ
 
@@ -1144,6 +1155,7 @@ R6  LOAD GND  10
 | 微分：変わる速さを電圧にする | ★★★☆☆ | [differentiator.glyph](examples/differentiator.glyph) | [SVG](examples/differentiator.svg) |
 | 対数増幅：桁の違う大きさを、1 つの範囲に収める | ★★★★☆ | [amp-log.glyph](examples/amp-log.glyph) | [SVG](examples/amp-log.svg) |
 | 小さな信号を、ダイオードの電圧に邪魔されずに整流する | ★★★★☆ | [rectifier-precise.glyph](examples/rectifier-precise.glyph) | [SVG](examples/rectifier-precise.svg) |
+| 絶対値の回路：マイナスの側を折り返す | ★★★★☆ | [rectifier-full.glyph](examples/rectifier-full.glyph) | [SVG](examples/rectifier-full.svg) |
 | いちばん高い所を覚えておく | ★★★☆☆ | [peak-hold.glyph](examples/peak-hold.glyph) | [SVG](examples/peak-hold.svg) |
 | 動く電圧を、読む間だけ止めておく | ★★★☆☆ | [sample-hold.glyph](examples/sample-hold.glyph) | [SVG](examples/sample-hold.svg) |
 | 境目でのばたつきを止める | ★★★☆☆ | [hysteresis.glyph](examples/hysteresis.glyph) | [SVG](examples/hysteresis.svg) |
@@ -1151,6 +1163,7 @@ R6  LOAD GND  10
 | 決めた範囲に入っているかを知る | ★★★☆☆ | [window.glyph](examples/window.glyph) | [SVG](examples/window.svg) |
 | オペアンプの中身を、3 段の回路で考える | ★★★★★ | [op-amp-model.glyph](examples/op-amp-model.glyph) | [SVG](examples/op-amp-model.svg) |
 | 比較器を並べて、一度に電圧を数にする | ★★★☆☆ | [adc-flash.glyph](examples/adc-flash.glyph) | [SVG](examples/adc-flash.svg) |
+| 逐次比較：半分ずつ絞り込んで、電圧を数にする | ★★★☆☆ | [adc-sar.glyph](examples/adc-sar.glyph) | [SVG](examples/adc-sar.svg) |
 | 上がっていく電圧と比べて、時間で電圧を測る | ★★★★☆ | [adc-slope.glyph](examples/adc-slope.glyph) | [SVG](examples/adc-slope.svg) |
 | High の割合で電圧を表す：デルタシグマ変換 | ★★★★★ | [adc-sigma.glyph](examples/adc-sigma.glyph) | [SVG](examples/adc-sigma.svg) |
 
@@ -1159,6 +1172,8 @@ R6  LOAD GND  10
 | 回路 | 難しさ | テキスト | 図 |
 |---|---|---|---|
 | エミッター接地：トランジスター 1 つで電圧を増幅する | ★★★★☆ | [amp-emitter.glyph](examples/amp-emitter.glyph) | [SVG](examples/amp-emitter.svg) |
+| トランジスターの休む位置を決める 3 つの方法 | ★★★☆☆ | [bias.glyph](examples/bias.glyph) | [SVG](examples/bias.svg) |
+| ベース接地：電流の揺れを受け取って、電圧にする | ★★★★☆ | [amp-base.glyph](examples/amp-base.glyph) | [SVG](examples/amp-base.svg) |
 | 小信号等価回路：トランジスターを、揺れだけの回路に置き換える | ★★★★☆ | [small-signal.glyph](examples/small-signal.glyph) | [SVG](examples/small-signal.svg) |
 | エミッターフォロワーが、軽く見えるわけ | ★★★★☆ | [follower-model.glyph](examples/follower-model.glyph) | [SVG](examples/follower-model.svg) |
 | カスコード：速い信号まで増幅する | ★★★★★ | [cascode.glyph](examples/cascode.glyph) | [SVG](examples/cascode.svg) |
@@ -1173,9 +1188,11 @@ R6  LOAD GND  10
 | カレントミラー：片方の電流を、もう片方に写す | ★★★☆☆ | [mirror.glyph](examples/mirror.glyph) | [SVG](examples/mirror.svg) |
 | 差動対：オペアンプの入り口 | ★★★★☆ | [diff-pair.glyph](examples/diff-pair.glyph) | [SVG](examples/diff-pair.svg) |
 | 小さな信号で大きな電流を出す | ★★★☆☆ | [push-pull.glyph](examples/push-pull.glyph) | [SVG](examples/push-pull.svg) |
+| AB 級：少し流しておいて、つなぎ目をなくす | ★★★★☆ | [push-pull-ab.glyph](examples/push-pull-ab.glyph) | [SVG](examples/push-pull-ab.svg) |
 | 大きな電流でも信号を崩さない | ★★★★☆ | [push-pull-op.glyph](examples/push-pull-op.glyph) | [SVG](examples/push-pull-op.svg) |
 | LM386 で、マイコンの音をスピーカーから出す | ★★★☆☆ | [amp-386.glyph](examples/amp-386.glyph) | [SVG](examples/amp-386.svg) |
 | マイコンの音を、スピーカーで大きく鳴らす | ★★★★★ | [amp-audio.glyph](examples/amp-audio.glyph) | [SVG](examples/amp-audio.svg) |
+| BTL：スピーカーの両端を逆向きに動かす | ★★★☆☆ | [amp-bridge.glyph](examples/amp-bridge.glyph) | [SVG](examples/amp-bridge.svg) |
 | PWM のまま電力にする：D 級アンプ | ★★★★★ | [amp-switching.glyph](examples/amp-switching.glyph) | [SVG](examples/amp-switching.svg) |
 | CMOS インバーター：ロジック IC の中身 | ★★★☆☆ | [cmos-inverter.glyph](examples/cmos-inverter.glyph) | [SVG](examples/cmos-inverter.svg) |
 | CMOS の NAND：4 つの MOSFET で作る論理 | ★★★☆☆ | [cmos-nand.glyph](examples/cmos-nand.glyph) | [SVG](examples/cmos-nand.svg) |
@@ -1196,6 +1213,7 @@ R6  LOAD GND  10
 | 電源の 50 Hz だけを取り除く | ★★★★☆ | [filter-notch.glyph](examples/filter-notch.glyph) | [SVG](examples/filter-notch.svg) |
 | コイルとコンデンサーで、損をせずに速い揺れを除く | ★★★☆☆ | [filter-lc.glyph](examples/filter-lc.glyph) | [SVG](examples/filter-lc.svg) |
 | 共振：ある周波数だけがよく通る | ★★★☆☆ | [resonance.glyph](examples/resonance.glyph) | [SVG](examples/resonance.svg) |
+| 並列共振：ある周波数だけを残す | ★★★☆☆ | [resonance-parallel.glyph](examples/resonance-parallel.glyph) | [SVG](examples/resonance-parallel.svg) |
 | トランスで、電力がいちばん多く伝わるようにする | ★★★☆☆ | [matching.glyph](examples/matching.glyph) | [SVG](examples/matching.svg) |
 | 波の形を変えずに、高さだけをずらす | ★★☆☆☆ | [clamp.glyph](examples/clamp.glyph) | [SVG](examples/clamp.svg) |
 | 速い波の大きさだけを取り出す | ★★★☆☆ | [envelope.glyph](examples/envelope.glyph) | [SVG](examples/envelope.svg) |
@@ -1241,7 +1259,10 @@ R6  LOAD GND  10
 | 12 V の部品を、3 本の線で 8 個まで入り切りする | ★★★★☆ | [shift-sink.glyph](examples/shift-sink.glyph) | [SVG](examples/shift-sink.svg) |
 | 赤外線リモコンの LED | ★★☆☆☆ | [ir.glyph](examples/ir.glyph) | [SVG](examples/ir.svg) |
 | スピーカーを鳴らす | ★★☆☆☆ | [speaker.glyph](examples/speaker.glyph) | [SVG](examples/speaker.svg) |
+| 2 種類のブザー：電圧だけで鳴るものと、揺らして鳴らすもの | ★★☆☆☆ | [buzzer.glyph](examples/buzzer.glyph) | [SVG](examples/buzzer.svg) |
 | リレー | ★★☆☆☆ | [relay.glyph](examples/relay.glyph) | [SVG](examples/relay.svg) |
+| リレーの 3 つの端子：COM、NO、NC | ★★☆☆☆ | [relay-contacts.glyph](examples/relay-contacts.glyph) | [SVG](examples/relay-contacts.svg) |
+| リレーを早く切る：ダイオードにツェナーを足す | ★★★☆☆ | [relay-fast.glyph](examples/relay-fast.glyph) | [SVG](examples/relay-fast.svg) |
 | リレーを IC で動かす | ★★☆☆☆ | [relay-ic.glyph](examples/relay-ic.glyph) | [SVG](examples/relay-ic.svg) |
 | 3.3 V の電源だけで、リレーを動かす | ★★☆☆☆ | [relay-mos.glyph](examples/relay-mos.glyph) | [SVG](examples/relay-mos.svg) |
 | 押した後も動き続けるリレー | ★★★☆☆ | [relay-hold.glyph](examples/relay-hold.glyph) | [SVG](examples/relay-hold.svg) |
@@ -1257,6 +1278,7 @@ R6  LOAD GND  10
 | ステッピングモーターを A4988 で回す | ★★★★☆ | [stepper.glyph](examples/stepper.glyph) | [SVG](examples/stepper.svg) |
 | ステッピングモーターの巻線を DRV8833 で動かす | ★★★★☆ | [stepper-direct.glyph](examples/stepper-direct.glyph) | [SVG](examples/stepper-direct.svg) |
 | 5 本線のステッピングモーターを ULN2003 で回す | ★★★☆☆ | [stepper-unipolar.glyph](examples/stepper-unipolar.glyph) | [SVG](examples/stepper-unipolar.svg) |
+| 1-2 相励磁：1 つと 2 つを交互に流して、半分ずつ回す | ★★★☆☆ | [stepper-half.glyph](examples/stepper-half.glyph) | [SVG](examples/stepper-half.svg) |
 | スイッチでモーターの向きを選ぶ | ★★☆☆☆ | [select.glyph](examples/select.glyph) | [SVG](examples/select.svg) |
 | モーターの向きを変える H ブリッジ | ★★★☆☆ | [h-bridge.glyph](examples/h-bridge.glyph) | [SVG](examples/h-bridge.svg) |
 | 12 V のモーターの H ブリッジ | ★★★★★ | [h-bridge-12v.glyph](examples/h-bridge-12v.glyph) | [SVG](examples/h-bridge-12v.svg) |
@@ -1308,6 +1330,7 @@ R6  LOAD GND  10
 | 太陽電池：つなぐ相手で、取り出せる電力が変わる | ★★☆☆☆ | [solar.glyph](examples/solar.glyph) | [SVG](examples/solar.svg) |
 | 昼は太陽電池でため、夜は電池から使う | ★★☆☆☆ | [solar-charge.glyph](examples/solar-charge.glyph) | [SVG](examples/solar-charge.svg) |
 | USB と電池の切り替え | ★★★☆☆ | [power-or.glyph](examples/power-or.glyph) | [SVG](examples/power-or.svg) |
+| 電池の側を MOSFET にして、電圧を失わずに切り替える | ★★★☆☆ | [power-or-mos.glyph](examples/power-or-mos.glyph) | [SVG](examples/power-or-mos.svg) |
 | 電源のスイッチ | ★★☆☆☆ | [power-switch.glyph](examples/power-switch.glyph) | [SVG](examples/power-switch.svg) |
 | EN で電源をゆっくり入れる | ★★★☆☆ | [load-switch.glyph](examples/load-switch.glyph) | [SVG](examples/load-switch.svg) |
 | 電源を入れた瞬間に流れ込む電流を抑える | ★★★★☆ | [inrush.glyph](examples/inrush.glyph) | [SVG](examples/inrush.svg) |

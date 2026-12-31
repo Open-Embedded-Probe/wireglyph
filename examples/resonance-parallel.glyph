@@ -1,0 +1,56 @@
+title 並列共振：ある周波数だけを残す
+V1   IN  GND  ±1V 5kHz
+R1   IN  OUT  3.3k
+L1   OUT GND  10m 3
+C1   OUT GND  100n
+@drive
+  time 3m
+
+@show
+  slider V1 500Hz..50kHz
+  slider R1 330..33k
+  slider C1 10n..1u
+  wave IN OUT
+  wave L1 C1 R1 together
+  response V1 OUT 100Hz..100kHz
+  at 2.85m
+  measure swing OUT 2m..3m
+  note "コイルは遅い揺れを、コンデンサーは速い揺れをよく通します。並べて GND につなぐと、遅い信号は L1 が、速い信号は C1 が GND へ逃がします。ちょうど間の約 5 kHz だけが、逃げずに OUT に残ります。"
+  note "5 kHz では、L1 と C1 の電流がいつも逆向きで、大きさが同じです。電気は 2 つの間を行き来するだけなので、外から見ると、ほとんど電流を流さない大きな抵抗に見えます。"
+  note "直列につなぐと反対に、その周波数でいちばん通しやすくなります。並列の形は、ラジオの選局や、発振回路（コルピッツ、ハートレー）でよく使います。"
+  note "R1 を大きくすると山が鋭くなり、小さくするとなだらかになります。直列の時とは逆です。L1 の巻線の抵抗（ここでは 3 Ω）も、山の高さと鋭さを決めます。"
+
+@learn
+  need sine frequency inductor capacitor resonance stored ohm divider
+  step 50u "はじめの頂点です。IN は {V(IN)} ですが、OUT はまだ {V(OUT)} です。L1 も C1 も空なので、R1 を通ってきた {I(R1)} は、2 つにためるために使われています。"
+  step 1.45m "7 周期たつと、OUT は {V(OUT)} まで育ちました。R1 から毎回少しずつ入るエネルギーが、L1 と C1 にたまったためです。"
+  step 2.8m "OUT が 0 V を通る時です。C1 は空で、エネルギーは L1 にあります。L1 には {I(L1)}、C1 には {I(C1)} と、ほぼ同じ大きさの電流が流れています。R1 から来るのは {I(R1)} だけです。"
+  step 2.85m "50 µs 後の頂点では、L1 の電流が C1 に移って、OUT を {V(OUT)} まで上げました。R1 にかかるのは残りの {V(IN,OUT)} だけなので、R1 の電流は {I(R1)} しかありません。"
+  step 2m V1=1kHz "1 kHz にすると、L1 が電流をよく通し、OUT を GND に近づけます。OUT は、大きい時でも {V(OUT)} ほどです。"
+  step 2.98m V1=25kHz "25 kHz では、今度は C1 がよく通します。OUT は、大きい時でも {V(OUT)} ほどです。遅くても速くても残らず、5 kHz のあたりだけが残ります。"
+  calc f0 = 1 / (2 * pi * sqrt(L1 * C1)) Hz "共振の周波数です。直列の時と同じ式です。"
+  calc Z = sqrt(L1 / C1) Ω "共振の時の、L1 や C1 だけを見た時の大きさです。"
+  calc Rp = Z^2 / L1.ohms Ω "共振の時に、並んだ 2 つが見せる抵抗です。巻線の抵抗が小さいほど大きくなります。巻線の抵抗が 0 なら、まったく電流を取りません。"
+  calc Rp / (R1 + Rp) "落ち着いた後の、OUT ÷ IN です。R1 と Rp の分圧と同じです。"
+  calc Q = par(R1, Rp) / Z "山の鋭さを表す値です。R1 も小さいほど揺れを弱めるので、2 つを並列にして考えます。"
+
+@style
+  lang ja
+
+@text en
+  title Parallel resonance: only one frequency is left
+  note "A coil lets slow swings through well, a capacitor fast ones. Side by side to GND, L1 leads slow signals away and C1 fast ones. Only what is just between, at about 5 kHz, does not get away and is left at OUT."
+  note "At 5 kHz the currents of L1 and C1 are always opposite and equally large. The charge only goes to and fro between the two. Seen from outside they are like a large resistor that takes hardly any current."
+  note "In series it is the other way round, and they let through most at that frequency. The parallel form is common in the tuners of radios and in oscillators such as Colpitts and Hartley."
+  note "A larger R1 makes the peak sharper, a smaller one flatter: the opposite of the series form. The resistance in the wire of L1, here 3 Ω, also sets how high and how sharp it is."
+  step "This is the first peak. IN is at {V(IN)}, but OUT is only at {V(OUT)}. L1 and C1 are both empty, and the {I(R1)} that come through R1 go into filling them."
+  step "Seven periods later OUT has grown to {V(OUT)}. Each time a little more energy has come in through R1 and has stayed in L1 and C1."
+  step "OUT goes through 0 V. C1 is empty and the energy is in L1. The currents of L1, {I(L1)}, and of C1, {I(C1)}, are nearly the same, and only {I(R1)} come from R1."
+  step "50 µs later, at the peak, the current of L1 has gone into C1 and brought OUT to {V(OUT)}. Only the remaining {V(IN,OUT)} are across R1, so no more than {I(R1)} flow in it."
+  step "At 1 kHz L1 lets the current through easily and pulls OUT towards GND. Even at its largest OUT is at about {V(OUT)}."
+  step "At 25 kHz it is C1 that lets it through. Even at its largest OUT is at about {V(OUT)}. Neither slow nor fast is left, only what is near 5 kHz."
+  calc "The frequency of resonance, by the same formula as in series."
+  calc "What L1 alone, or C1 alone, is like at resonance if taken as a resistor."
+  calc "The resistance the two show together at resonance. The less there is in the wire, the larger this gets; with none at all they would take no current."
+  calc "OUT / IN once it has settled, as from a divider of R1 and Rp."
+  calc "How sharp the peak is. A small R1 weakens the swing as well, so the two are taken in parallel."

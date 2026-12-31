@@ -15,6 +15,7 @@ LED1  A     GND  2V
   note "比較器は、2 つの入力のどちらが高いかだけを答えます。三角波 TRI が SET より低い間は PWM が High、高い間は Low になります。"
   note "VR1 で SET を上げると、三角波が SET より低い時間が増え、PWM が High の割合も同じだけ増えます。LED1 は、その割合に応じた明るさに見えます。"
   note "V1 の周波数を変えても、High の割合は変わりません。割合を決めるのは SET の高さだけです。マイコンの PWM も、数を数えるカウンターを三角波の代わりにして、同じように作られています。"
+  note "三角波では、High の真ん中がいつも同じ時刻に来ます。まっすぐ上がって一気に戻る「のこぎり波」では、High の始まりがそろいます。マイコンの PWM はふつう後の方で、モーター用に前の方も選べるものがあります。"
 
 @learn
   need divider comparator pwm led frequency
@@ -35,6 +36,7 @@ LED1  A     GND  2V
   note "A comparator only says which of its two inputs is higher. While the triangle wave TRI is under SET, PWM is High; while it is over it, PWM is Low."
   note "Turn SET up with VR1, and the wave is under it for longer: PWM is High for a share of the time that grows as SET does. LED1 looks as bright as that share."
   note "The frequency of V1 does not change that share: only the height of SET does. The PWM of an MCU is made the same way, with a counter in the place of the triangle wave."
+  note "With a triangle the middle of each High always comes at the same time. With a sawtooth, which goes up steadily and drops at once, it is the beginning that does. The PWM of an MCU is normally of the second kind; for motors, many can do the first as well."
   step "VR1 divides the 5 V and puts SET at {V(SET)}. The triangle wave TRI is at {V(TRI)}, above SET, so PWM, the output of CMP1, is Low and no current flows in LED1. TRI is on its way straight down."
   step "TRI is at its lowest. A little earlier it went under SET, so PWM went High and is at {V(PWM)}. {I(LED1)} flow through R1 and LED1, which is lit."
   step "TRI has risen above SET, so PWM is back to Low and LED1 is dark. TRI goes up and down once in 1 ms, so all this happens 1000 times a second. The eye sees no flicker, only a rather dim light."

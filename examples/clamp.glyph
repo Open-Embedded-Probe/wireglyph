@@ -15,6 +15,7 @@ R1   OUT GND  100k
   note "はじめて IN が下がった時、D1 が OUT を −0.6 V あたりで止め、その間に C1 が充電されます。"
   note "次に IN が上がると、C1 にたまった電圧が上に足されます。D1 はもう流さないので、波の形はそのままで、いちばん低い所が −0.6 V にそろいます。"
   note "R1 が小さすぎると、1 回の波の間に C1 が放電してしまい、形が崩れます。R1 × C1 を、波の周期よりずっと長くします。この後ろにダイオードとコンデンサーを足すと、倍の電圧の直流になります。"
+  note "D1 を逆につなぐと、反対に、いちばん高い所が約 +0.6 V にそろいます。"
 
 @learn
   need sine capacitor diode ac-coupling rc-time
@@ -38,6 +39,7 @@ R1   OUT GND  100k
   note "The first time IN goes down, D1 stops OUT at about −0.6 V, and C1 is charged meanwhile."
   note "When IN goes up again, what is in C1 comes on top. D1 carries nothing any more, so the wave keeps its shape, with its lowest point at −0.6 V."
   note "With too small an R1, C1 runs empty within one wave, and the shape is lost. R1 × C1 has to be much longer than a period. With one more diode and capacitor behind it, it gives a direct voltage twice as high."
+  note "Turn D1 round, and it is the highest point that is held, at about +0.6 V."
   step "IN has gone up for the first time. D1 only lets current through from GND to OUT, so it does nothing while OUT is positive. C1 is still nearly empty, and OUT goes up to {V(OUT)} just as IN does."
   step "IN is down at {V(IN)}. OUT would go down with it, but at about 0.6 V below GND D1 turns on, and {I(D1)} flow from GND through D1 and C1 to IN. OUT stops at {V(OUT)}, and C1 fills."
   step "With IN at its lowest, {V(IN)}, OUT is at {V(OUT)}. The difference, {V(OUT,IN)}, is now held in C1, with its positive side at OUT."

@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="892" height="288" viewBox="-64 0 892 288" role="img" lang="ja">
+<title>BTL：スピーカーの両端を逆向きに動かす</title>
+<desc>V1 ±500 mV 1 kHz: SIG - MID; R1 10 kΩ: SIG - N1; R2 20 kΩ: N1 - OUTA; OP1 5 V: OUTA - MID - N1; SPK1 32 Ω: OUTA - OUTB; R3 10 kΩ: OUTA - N2; R4 10 kΩ: N2 - OUTB; OP2 5 V: OUTB - MID - N2</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.frame rect{stroke-width:1.4;stroke-dasharray:6 4}.frame text{font-weight:650}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env,.frame rect{stroke:#6a7280}.frame rect{fill:#f1f4f6}.frame .pin{fill:#1d222b}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env,.frame rect{stroke:#93a0b3}.frame rect{fill:#1b212d}.frame .pin{fill:#e4e8ef}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="-64" y="0" width="892" height="288"/>
+<g id="net-MID"><title>MID</title>
+  <path class="w" d="M230 192H216M216 192V220M560 192H546M546 192V220"/>
+  <path class="w" d="M0 50V85"/>
+</g>
+<g id="net-SIG"><title>SIG</title>
+  <path class="w" d="M0 180H70"/>
+  <path class="w" d="M0 145V180"/>
+</g>
+<g id="net-N1"><title>N1</title>
+  <path class="w" d="M200 180V100M130 180H230"/>
+  <path class="w" d="M200 100H230"/>
+</g>
+<g id="net-OUTA"><title>OUTA</title>
+  <path class="w" d="M320 180V100M290 180H400M790 180H800M390 180V260M390 260H800M800 260V180"/>
+  <path class="w" d="M290 100H320"/>
+</g>
+<g id="net-N2"><title>N2</title>
+  <path class="w" d="M530 180V100M460 180H560"/>
+  <path class="w" d="M530 100H560"/>
+</g>
+<g id="net-OUTB"><title>OUTB</title>
+  <path class="w" d="M650 180V100M620 180H730"/>
+  <path class="w" d="M620 100H650"/>
+</g>
+<path class="s" d="M-12 50H12"/>
+<text x="0" y="40" text-anchor="middle"><tspan class="id">MID</tspan><tspan class="v" dx="6">2.5 V</tspan></text>
+<path class="s" d="M204 220H228"/>
+<text x="216" y="244" text-anchor="middle"><tspan class="id">MID</tspan><tspan class="v" dx="6">2.5 V</tspan></text>
+<path class="s" d="M534 220H558"/>
+<text x="546" y="244" text-anchor="middle"><tspan class="id">MID</tspan><tspan class="v" dx="6">2.5 V</tspan></text>
+<g id="R1"><title>R1</title>
+  <g transform="translate(100 180) rotate(-90)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text x="100" y="160" text-anchor="middle"><tspan class="id">R1</tspan><tspan class="v" dx="6">10 kΩ</tspan></text>
+</g>
+<g id="V1"><title>V1</title>
+  <g transform="translate(0 115) scale(1 -1)"><path class="w" d="M0 -30V-13M0 13V30"/><circle class="s" cy="0" r="13"/><path class="s" d="M-8 0C-8 -7 0 -7 0 0S8 7 8 0"/><path class="s" d="M5 -21H12M8.5 -24.5V-17.5"/></g>
+  <text class="id" x="20" y="111" text-anchor="start">V1</text>
+  <text class="v" x="20" y="130" text-anchor="start">±500 mV 1 kHz</text>
+</g>
+<g id="OP1"><title>OP1</title>
+  <g transform="translate(260 180)"><path class="w" d="M-30 0V-12H-20M-20 12H-30"/><path class="w" d="M24 0H30"/><path class="s" d="M-20 -28V28L24 0ZM-16 -12H-8M-16 12H-8M-12 8V16"/></g>
+  <text x="260" y="143" text-anchor="middle"><tspan class="id">OP1</tspan><tspan class="v" dx="6">5 V</tspan></text>
+</g>
+<g id="R2"><title>R2</title>
+  <g transform="translate(260 100) rotate(-90)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text x="260" y="80" text-anchor="middle"><tspan class="id">R2</tspan><tspan class="v" dx="6">20 kΩ</tspan></text>
+</g>
+<g id="R3"><title>R3</title>
+  <g transform="translate(430 180) rotate(-90)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text x="430" y="160" text-anchor="middle"><tspan class="id">R3</tspan><tspan class="v" dx="6">10 kΩ</tspan></text>
+</g>
+<g id="OP2"><title>OP2</title>
+  <g transform="translate(590 180)"><path class="w" d="M-30 0V-12H-20M-20 12H-30"/><path class="w" d="M24 0H30"/><path class="s" d="M-20 -28V28L24 0ZM-16 -12H-8M-16 12H-8M-12 8V16"/></g>
+  <text x="590" y="143" text-anchor="middle"><tspan class="id">OP2</tspan><tspan class="v" dx="6">5 V</tspan></text>
+</g>
+<g id="R4"><title>R4</title>
+  <g transform="translate(590 100) rotate(-90)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text x="590" y="80" text-anchor="middle"><tspan class="id">R4</tspan><tspan class="v" dx="6">10 kΩ</tspan></text>
+</g>
+<g id="SPK1"><title>SPK1</title>
+  <g transform="translate(760 180) rotate(-90) scale(1 -1)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-5 -9H4V9H-5ZM4 -9L13 -16V16L4 9"/></g>
+  <text x="760" y="160" text-anchor="middle"><tspan class="id">SPK1</tspan><tspan class="v" dx="6">32 Ω</tspan></text>
+</g>
+<circle class="dot" cx="200" cy="180" r="3.6"/>
+<circle class="dot" cx="320" cy="180" r="3.6"/>
+<circle class="dot" cx="530" cy="180" r="3.6"/>
+<circle class="dot" cx="650" cy="180" r="3.6"/>
+<circle class="dot" cx="390" cy="180" r="3.6"/>
+<text class="net" x="35" y="171" text-anchor="middle">SIG</text>
+<text class="net" x="180" y="171" text-anchor="middle">N1</text>
+<text class="net" x="345" y="171" text-anchor="middle">OUTA</text>
+<text class="net" x="510" y="171" text-anchor="middle">N2</text>
+<text class="net" x="675" y="171" text-anchor="middle">OUTB</text>
+</svg>

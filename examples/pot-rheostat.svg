@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="384" height="428" viewBox="-126 0 384 428" role="img" lang="ja">
+<title>可変抵抗を、2 端子の抵抗として使う</title>
+<desc>VR1 10 kΩ 50 %: VDD - VA - VA; R1 220 Ω: VA - VF; LED1 Vf 2 V (20 mA) 最大 30 mA: VF - GND</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.frame rect{stroke-width:1.4;stroke-dasharray:6 4}.frame text{font-weight:650}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env,.frame rect{stroke:#6a7280}.frame rect{fill:#f1f4f6}.frame .pin{fill:#1d222b}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env,.frame rect{stroke:#93a0b3}.frame rect{fill:#1b212d}.frame .pin{fill:#e4e8ef}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="-126" y="0" width="384" height="428"/>
+<g id="net-VDD"><title>VDD</title>
+  <path class="w" d="M0 50V150"/>
+</g>
+<g id="net-VA"><title>VA</title>
+  <path class="w" d="M30 180H50M0 300H70M0 270V300M50 300V180"/>
+  <path class="w" d="M0 210V270"/>
+</g>
+<g id="net-VF"><title>VF</title>
+  <path class="w" d="M130 300H200"/>
+  <path class="w" d="M200 300V315"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M200 375V390"/>
+</g>
+<path class="s" d="M-12 50H12"/>
+<text x="0" y="40" text-anchor="middle"><tspan class="id">VDD</tspan><tspan class="v" dx="6">5 V</tspan></text>
+<path class="s" d="M189 390H211M193 395H207M197 400H203"/>
+<g id="VR1"><title>VR1</title>
+  <g transform="translate(0 180)"><path class="s" d="M-9 -30H9V30H-9Z"/><path class="w" d="M30 0H18"/><path class="si" d="M9.5 0l10 -5v10Z"/></g>
+  <text class="id" x="-18" y="176" text-anchor="end">VR1</text>
+  <text class="v" x="-18" y="195" text-anchor="end">10 kΩ 50 %</text>
+</g>
+<g id="R1"><title>R1</title>
+  <g transform="translate(100 300) rotate(-90)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text x="100" y="280" text-anchor="middle"><tspan class="id">R1</tspan><tspan class="v" dx="6">220 Ω</tspan></text>
+</g>
+<g id="LED1"><title>LED1</title>
+  <g transform="translate(200 345)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-11 9H11"/><path class="w" d="M0 -9V9"/><path class="s" d="M-15 -3L-25 4M-15 6L-25 13"/><path class="si" d="M-28 6l7 -.8l-3.7 -5.3zM-28 15l7 -.8l-3.7 -5.3z"/></g>
+  <text class="id" x="158" y="341" text-anchor="end">LED1</text>
+  <text class="v" x="158" y="360" text-anchor="end">Vf 2 V (20 mA)</text>
+  <text class="n" x="158" y="379" text-anchor="end">最大 30 mA</text>
+</g>
+<circle class="dot" cx="50" cy="300" r="3.6"/>
+<text class="net" x="10" y="263" text-anchor="start">VA</text>
+<text class="net" x="165" y="291" text-anchor="middle">VF</text>
+</svg>

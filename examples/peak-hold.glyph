@@ -24,6 +24,7 @@ R1   OUT R    1k
   note "速い波の頂上を、マイコンがその瞬間に読むのは難しいことです。覚えておけば、後でゆっくり読めます。"
   note "次を測る前に、MCU が RST を Low に引いて C1 を空にします。空にしないと、前より低い頂上は分かりません。R1 は、その時に流れる電流を抑えます。"
   note "C1 を大きくすると、OP1 が 1 回の頂上の間に充電しきれなくなります。小さくすると、読む入力に流れるわずかな電流で早く下がります（この計算では、入力に電流は流れません）。"
+  note "D1 を逆につなぐと、いちばん低い電圧を覚えます。その時は、次を測る前に、C1 を電源まで充電しておきます。"
 
 @learn
   need opamp feedback virtual-short diode capacitor open-drain adc
@@ -48,6 +49,7 @@ R1   OUT R    1k
   note "For an MCU it is hard to read the top of a fast wave just as it happens. Once it is held, it can be read later at leisure."
   note "Before the next one is measured the MCU pulls RST Low and empties C1. Without that, a top lower than the last could not be seen. R1 limits the current then."
   note "With a larger C1, OP1 cannot charge it during a single top any more. A smaller one goes down sooner by the little current that the input reading it takes. (In these sums inputs take none.)"
+  note "Turn D1 round and it holds the lowest voltage instead. C1 then has to be charged up to the supply before the next time."
   step "IN is on its way up. OP1 raises X until OUT, its − input, is the same as IN, its + input. {I(D1)} flow from X through D1 into C1, and OUT has come up along with IN to {V(OUT)}."
   step "IN is at its peak, {V(IN)}, and C1 is charged to the same {V(OUT)}. What D1 takes is made up for by OP1, which puts X higher, so it does not show at OUT."
   step "IN has gone down to {V(IN)}. OUT is higher, so OP1 takes X to its lower end, {V(X)}. But D1 does not carry current backwards and there is no other way out: {V(OUT)} stay in C1."

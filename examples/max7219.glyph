@@ -46,6 +46,7 @@ pin U1.DIG1   D1    output
   note "16 ビットずつ、番地と中身を送ります。順に、桁の数（0x0B）を 2 桁、数字のまま送る設定（0x09）、明るさ（0x0A）を 16 段の 8 番目、0 桁目に 1、1 桁目に 7、最後に点灯（0x0C）です。電源を入れた直後は消えているので、0x0C を送るまで光りません。"
   note "明るさは、1 桁の時間のうち、どれだけ光らせるかで変えます。桁の数が 3 つ以下なら、電流も減らします。2 桁では 20 mA までなので、R1 は 28 kΩ です。"
   note "5 V で使う時、入力は 3.5 V 以上でないと High と決まりません。3.3 V の MCU からは、74HCT の IC などを通すと確実です。"
+  note "カソードコモンの LED 用です。アノードコモンのものは、そのままではつなげません。"
 
 @learn
   need spi binary matrix multiplex constant-current
@@ -81,6 +82,7 @@ pin U1.DIG1   D1    output
   note "It is told 16 bits at a time: an address and what goes there. Here those are two digits (0x0B), numbers to be sent as they are (0x09), the 8th of 16 steps of brightness (0x0A), 1 for digit 0, 7 for digit 1, and in the end on (0x0C). It is off at first, so nothing is lit before 0x0C."
   note "How bright it is goes by how much of the time for a digit it is lit. With three digits or fewer the current has to be less, too: at most 20 mA with two, so R1 is 28 kΩ."
   note "At 5 V an input is only sure to be High from 3.5 V on. From an MCU at 3.3 V, a 74HCT gate or the like in between makes it sure."
+  note "It is for common-cathode displays. One with common anodes cannot simply be connected."
   need "Setting up an IC by addresses" "Inside an IC there are many places, called registers, that keep its settings and what it is to show. Each has an address. The MCU sends which place to write to, and then what to write there. A table in the datasheet says what each address is for. What is written stays until it is written again or the power goes off."
   step "With LOAD Low, 16 bits are being sent on MOSI to the beat of SCK. The first 8 bits are the address, 0x0B, and the last 8 what goes there, 0x01. U1 writes them in when LOAD goes High."
   step "The number of digits, the brightness and the shape of each digit have been written, and the last one, 0x0C, is on its way. After power-up U1 is turned off, so there is still {I(LED4)} and no LED is lit."

@@ -22,6 +22,7 @@ pin MCU.OUT  OUT  output
   measure high COIL max 40
   note "ピンの小さな電流で、コイルの大きな電流を動かします。R1 が大きすぎると、トランジスターが十分にオンにならず、リレーが動く 50 mA（一例）に届きません。"
   note "コイルの電流は急には止まれません。D1 がないと、行き場をなくした電流が COIL の電圧を押し上げ、トランジスターが耐えられる 40 V に達します。D1 があると、電流はコイルと D1 の間を回って消えます。"
+  note "ダイオードだけだと、電流はゆっくり減るので、接点が離れるのが遅れます。早く離したい時は、ダイオードと直列に、逆向きのツェナーダイオードを入れます。"
 
 @learn
   need relay inductor bjt saturation freewheel output-pin
@@ -48,6 +49,7 @@ pin MCU.OUT  OUT  output
   L1 "coil of the relay"
   note "A small current from the pin controls the large current of the coil. If R1 is too large, the transistor is not fully on and the current does not reach the 50 mA (an example) that moves the relay."
   note "The current of a coil cannot stop at once. Without D1 it has nowhere to go and pushes the voltage of COIL up to the 40 V the transistor can take. With D1 it goes round through the coil and D1 and dies away."
+  note "With the diode alone the current dies away slowly, and the contact opens late. To open it sooner, a Zener diode goes in series with the diode, the other way round."
   step "OUT is Low and Q1 is off. COIL is joined to 5 V through L1 and to nothing else, so it is at {V(COIL)}. There is no difference across L1 and no current flows. The contacts of the relay are at rest."
   step "OUT goes High. {I(R1)} flow through R1 into the base, and Q1 turns on. COIL comes down to {V(COIL)}, and almost 5 V stand across L1. Even so the current of the coil does not jump up: it is only {I(L1)} yet."
   step "The current flows from VCC through L1 and Q1 to GND, and grows. After about 2 ms it is {I(L1)}, more than the 50 mA at which this relay (to take an example) moves. The pull of the magnet now wins over the spring."

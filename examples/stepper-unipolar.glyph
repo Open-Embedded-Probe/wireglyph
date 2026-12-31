@@ -36,6 +36,7 @@ frame "ステッピングモーター（28BYJ-48 など）" L1 L2 L3 L4
   note "隣り合う 2 つに同時に流しています。1 つずつより力が出ます。順を逆にすると、逆に回ります。"
   note "電流の向きを変える必要がないので、トランジスターは GND へ引く 4 つで済みます。4 本線のモーターでは向きも変えるため、H ブリッジが 2 つ要ります。その代わり、いつも巻線の半分しか使えず、力は弱くなります。"
   note "巻線の電流を切ると、A の電圧が電源より上へ跳ね上がります。COM を電源につないであるので、ULN2003 の中のダイオードがそれを逃がします。"
+  note "流し方は 3 通りあります。図のように 2 つずつ流すと（2 相励磁）、力が出ます。1 つずつ流すと（1 相励磁）、電流は半分で済みますが、力は弱くなります。1 つと 2 つを交互にすると（1-2 相励磁）、1 段の角度が半分になり、なめらかに回ります。"
 
 @learn
   need stepper inductor open-drain bjt freewheel current
@@ -64,6 +65,7 @@ frame "ステッピングモーター（28BYJ-48 など）" L1 L2 L3 L4
   note "Two neighbours carry current at the same time, which gives more force than one alone. In the opposite order it turns the other way."
   note "The current always flows the same way, so four transistors that pull to GND are enough. A motor with four wires needs its current reversed, which takes two H-bridges. In return, only half of the windings are in use at a time, and the force is less."
   note "When the current of a winding is cut, the voltage at A jumps over the supply. COM is joined to the supply, so the diodes inside the ULN2003 lead that away."
+  note "There are three ways to drive it. Two coils at a time, as here (full step), give the most force. One at a time (wave drive) takes half the current but is weaker. One and two in turn (half step) make each step half as large, and it turns more smoothly."
   step "I1 and I2 are High. 1C and 2C of DR1 pull A and B to GND, and {I(L1)} flow from VM through each of L1 and L2. The magnet on the shaft is drawn to the place between these two windings and rests there."
   step "A is not at 0 V but at {V(A)}. Two transistors are stacked inside DR1, and this much is left even when they are on. The winding gets the rest, {V(VM,A)}. C and D have been let go, so they stay at {V(C)}, and no current flows in L3 or L4."
   step "I1 has gone Low and I3 High. The current of L1 cannot stop at once: {I(L1)} still flow and push A up to {V(A)}, above VM. The current goes through a diode inside DR1 from COM back to VM, and dies away."

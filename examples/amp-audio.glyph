@@ -30,6 +30,7 @@ SPK1  SP  GND 8
   note "R1 と R2 が、P を電源の真ん中の 2.5 V に置きます。C1 は、SIG の揺れだけを通します。C3 も揺れだけをスピーカーに通し、2.5 V のままつないで電流が流れ続けるのを防ぎます。"
   note "揺れは 1 + R3 ÷ R4 倍、ここでは 2.5 倍になります。OUT から R3 で戻しているので、Q1 と Q2 が入れ替わる時に足りない約 0.7 V ずつを、OP1 が補います。"
   note "R3 か V1 を大きくしすぎると、OUT の上下が平らになり、音がひずみます。OP1 の出力は電源までしか上がらず、OUT はそれより約 0.8 V 低い所で止まるためです。"
+  note "スピーカーの片側を GND につなぐ代わりに、もう 1 つのアンプで逆向きに動かす方法もあります（BTL）。同じ電源で 2 倍の電圧をかけられ、C3 も要りません。"
 
 @learn
   need ac-coupling divider opamp virtual-short feedback bjt gain
@@ -56,6 +57,7 @@ SPK1  SP  GND 8
   note "R1 and R2 put P at 2.5 V, the middle of the supply. C1 passes only what swings on SIG. So does C3 on the way to the speaker, which would otherwise carry a current from those 2.5 V all the time."
   note "What swings grows by 1 + R3 / R4, here 2.5 times. Since it is fed back from OUT through R3, OP1 makes up for the 0.7 V or so that are missing on either side when Q1 and Q2 take over from each other."
   note "With R3 or V1 too large the tops and bottoms of OUT get flat and the sound is distorted. The output of OP1 goes no further than the supply, and OUT stops about 0.8 V short of that."
+  note "Instead of putting one side of the speaker on GND, a second amplifier can drive it the opposite way (a bridge, or BTL). The same supply then gives twice the voltage, and C3 is not needed."
   step "First, with no sound. R1 and R2 halve the supply, and P is at {V(P)}. OP1 moves B so that FB is the same as P, so OUT rests at {V(OUT)} too. C3 stops this voltage, and SP is at {V(SP)}."
   step "SIG has gone up by 0.6 V from its middle, to {V(SIG)}. C1 passes only the swing, so P goes up by 0.6 V too, to {V(P)}. OP1 raises B until FB has caught up."
   step "FB is where R3 and R4 divide what is between OUT and X, and C2 holds X at {V(X)}. To bring FB to {V(FB)}, OUT has to move a good deal further, and settles at {V(OUT)}. The swing has become 2.5 times as large."

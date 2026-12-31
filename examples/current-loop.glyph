@@ -14,6 +14,7 @@ R3   X LOOP 100 "長い線"
   note "OP1 は、R1 の電圧が SET と同じになるまで Q1 を開きます。R1 は 100 Ω なので、SET が 1 V なら 10 mA です。電圧を電流に変える回路です。"
   note "長い線の抵抗 R3 を動かしても、流れる電流は変わりません。電圧で送ると線の分だけ下がりますが、電流は途中で減らないので、受ける側の R2 には正しい値が出ます。"
   note "工場のセンサーでは、いちばん小さい値を 0 mA ではなく 4 mA にします。0 mA なら線が切れていると分かるからです。R2 が 250 Ω なら、4〜20 mA が 1〜5 V になります。"
+  note "センサーが、自分の動く電気もこの 2 本の線から取るものを、2 線式と呼びます。値がいちばん小さい時も 4 mA は流れているので、それより少ない電流で動く部品なら動かせます。もっと電気が要るセンサーでは、電源の線を足した 3 線式や 4 線式を使います。"
 
 @learn
   need opamp virtual-short bjt constant-current ohm kirchhoff shunt
@@ -38,6 +39,7 @@ R3   X LOOP 100 "長い線"
   note "OP1 opens Q1 until the voltage across R1 is the same as SET. R1 is 100 Ω, so 1 V at SET makes 10 mA. The circuit turns a voltage into a current."
   note "Moving R3, the resistance of the long wire, does not change the current. A voltage would lose some on its way. A current does not, so R2 at the receiving end shows the right value."
   note "Sensors in factories have their least value at 4 mA and not at 0. So 0 mA tells that the line is broken. With 250 Ω for R2, 4 to 20 mA become 1 to 5 V."
+  note "If the sensor also gets its own power from these two wires, it is a two-wire one. Even at the lowest value 4 mA flow, enough for a sensor that needs less than that. Those that need more have separate wires for power, three or four in all."
   step "The reading of a sensor is given as the voltage of SET, {V(SET)}. OP1 moves B, the base of Q1, until FBK on its − input is the same. Once settled, FBK is at {V(FBK)}."
   step "FBK is the voltage across R1, so the current in R1 has to be {I(R1)}. It comes from V24 on the receiving side and goes through R2, the long line R3, Q1 and R1, in this order, back to GND."
   step "There is only one way, so R2 has {I(R2)} too. The little that is missing came in at the base of Q1. The receiver reads the {V(V24,X)} across R2 and so knows the reading."

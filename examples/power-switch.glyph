@@ -22,6 +22,7 @@ pin MCU.EN  GATE  open-drain "オンの指示"
   measure high VSENS min 3.2
   measure current LOAD1
   note "上側のスイッチには P チャネルの MOSFET を使います。ゲートを GND へ引くとオンになり、手を離すと R1 がゲートを電源の電圧へ戻してオフになります。"
+  note "GND の側を N チャネルで切ると、信号の線がつながったセンサーでは、その線を通って電流が流れ、完全には切れません。だから、電源の側で切ります。切っている間は、MCU からセンサーへの線も Low にするか、離します。"
 
 @learn
   need pmos low-high-side open-drain pull-up capacitor
@@ -46,6 +47,7 @@ pin MCU.EN  GATE  open-drain "オンの指示"
   LOAD1 "sensor"
   MCU.EN "switch-on signal"
   note "A switch on the side of the supply is a P-channel MOSFET. Pulling its gate to GND turns it on; let go, R1 brings the gate back to the voltage of the supply and turns it off."
+  note "If you cut the side of GND with an N-channel MOSFET instead, a sensor with signal lines still gets a current through those and is not really off. So cut the side of the supply. While it is off, the MCU's lines to the sensor have to be Low or let go as well."
   step "EN has let go of GATE. R1 joins GATE to VDD, so GATE is at {V(GATE)}. The gate and the source of M1 are at the same voltage, so it is off, and VSENS is at {V(VSENS)}."
   step "EN pulls GATE to {V(GATE)}, which puts the gate of M1 {V(VDD,GATE)} below its source. That is well past the threshold of 1 V, so M1 turns on, charges C1 at once, and VSENS goes up to {V(VSENS)}."
   step "While it is on, {I(LOAD1)} flow from VDD through M1 and LOAD1 to GND. EN, which pulls GATE, carries only the {I(R1)} that come through R1. A small signal switches a large current."

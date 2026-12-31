@@ -1,7 +1,7 @@
 // What helps a reader to understand a circuit: what to know first, what happens one thing after another, and what can be
 // worked out by hand. The sums are kept as expressions, so that they go with the sliders.
 import { GND, slidOf, type Doc, type Element } from "./parse.ts";
-import { litAmps, ohmsAt, parseValue, power, showValue, UNIT, unitOfPart, warmVolts } from "./value.ts";
+import { litAmps, ohmsAt, parseValue, power, showValue, UNIT, unitOfPart, warmVolts, wiperAt } from "./value.ts";
 
 /** Something to know: by its key among those that many circuits share, or in the author's own words. */
 export type Need = { key: string; line: number } | { title: string; text: string; line: number };
@@ -75,6 +75,7 @@ function ofElement(e: Element, what: string, value: number | null): Given | null
     return what ? null : has(ref, e.turn ? wave.top : value, UNIT[kind]!);
   }
   if (what === "ohms") return has(`R(${ref})`, kind === "NTC" || kind === "LDR" ? ohmsAt(e, value!) : e.ohms, "Ω");
+  if (what === "share") return has(`k(${ref})`, kind === "VR" && value !== null ? wiperAt(e.taper, value / 100) : null, "%");
   if (what === "amps") return has(`I(${ref})`, kind === "PT" || kind === "PD" ? litAmps(e, value!) : e.amps, "A");
   if (what === "volts") return has(`V(${ref})`, kind === "TS" ? warmVolts(e, value!) : e.volts, "V");
   if (what) return null;

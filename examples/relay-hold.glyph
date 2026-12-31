@@ -22,6 +22,7 @@ LOAD1 M    GND  500mA 12V  "モーター"
   note "L1 はリレーのコイルで、SW2 と SW3 はその接点です。コイルに 50 mA 以上流れると、2 つの接点が一緒に閉じます。SW3 がモーターを動かします。"
   note "始動ボタンの SW1 を離しても、SW2 が代わりに電流を流すので、リレーは動いたままです。自分の接点で自分を保つので、自己保持と呼びます。"
   note "停止ボタンの SPDT1 を押すと、RUN に電源が来なくなります。コイルの電流が減って接点が開き、ボタンを戻しても、もう一度 SW1 を押すまで動きません。停電の後に勝手に動き出さないのも、この回路の良い所です。"
+  note "部品やリレーの基板には、a 接点は NO、b 接点は NC と書いてあります。"
 
 @learn
   need relay inductor freewheel current
@@ -51,6 +52,7 @@ LOAD1 M    GND  500mA 12V  "モーター"
   note "L1 is the coil of a relay, and SW2 and SW3 are its contacts. With 50 mA or more in the coil, both close together. SW3 runs the motor."
   note "When the start button SW1 is let go of, SW2 brings the current in its place, so the relay stays on. It is held by its own contact."
   note "The stop button SPDT1 takes the supply from RUN. The current in the coil goes down, the contacts open, and after the button is let go nothing runs until SW1 is pressed again. For the same reason nothing starts by itself after a power cut."
+  note "On parts and relay boards, contacts that close are marked NO (normally open), and those that open NC (normally closed)."
   need "Kinds of contact" "A contact that joins when it is pressed or moved is called normally open. One that is joined at rest and parts when moved is normally closed. One that goes over from one to the other is a changeover contact. A stop button uses a normally closed one: if its wire breaks, the current stops too, and that is the safe side."
   step "SPDT1, the stop button, is not pressed, so RUN is joined to VCC, at {V(RUN)}. But SW1 and SW2 are both open, and no current flows in the coil L1. SW3 is open as well, and the motor LOAD1 is at rest."
   step "Press SW1, the start button, and current flows from VCC through SPDT1, SW1 and L1 to GND. In a coil it grows little by little; here it is {I(L1)}, short of the 50 mA at which the contacts move."

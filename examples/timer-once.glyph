@@ -22,6 +22,7 @@ LED1  AN GND    2V 20mA
   note "SW1 で TRIG が電源の 1/3 より下がると、OUT が High になり、DIS が C1 を放します。C1 は R2 を通って充電され、2/3 に届くと OUT は Low に戻り、DIS が C1 を空にします。"
   note "点いている時間は、およそ 1.1 × R2 × C1 です。この値では約 5 秒です。ボタンを離してからではなく、押した時から数えます。"
   note "ボタンを押し続けている間は、時間が過ぎても消えません。C1 の漏れ電流があるので、実物では R2 を 1 MΩ より大きくしない方が確実です。"
+  note "点いている間にもう一度押しても、時間は延びません。押すたびに延ばしたい時は、74HC4538 のように、時間を計り直すものを使います。"
 
 @learn
   need led pull-up capacitor rc-time timer555
@@ -45,6 +46,7 @@ LED1  AN GND    2V 20mA
   note "When SW1 takes TRIG under a third of the supply, OUT goes High and DIS lets go of C1. C1 charges through R2, and at two thirds OUT goes back to Low and DIS empties C1."
   note "The LED is lit for about 1.1 × R2 × C1, about 5 seconds here. That counts from when the button is pressed, not from when it is let go."
   note "For as long as the button is held down, the LED stays lit even after that time. As C1 leaks a little, it is safer in a real circuit to keep R2 at 1 MΩ or less."
+  note "Press again while it is lit, and it does not stay on any longer. If it should, take one that starts timing anew, like the 74HC4538."
   step "It is waiting. R1 joins TRIG to the supply, at {V(TRIG)}; OUT is Low and LED1 is dark. DIS and THRES are both wired to CAP. DIS joins CAP to GND, so C1 is empty, and the {I(R2)} from R2 flow away into DIS too."
   step "SW1 is pressed and takes TRIG down to {V(TRIG)}. That is under one third of the supply, so the 555 makes OUT High and LED1 lights. At the same time DIS lets go, and the current of R2 begins to fill C1. CAP is at {V(CAP)}."
   step "The button is let go and TRIG is back at {V(TRIG)}, but the 555 remembers that it was set, and OUT stays High. C1 goes on charging and is at {V(CAP)}. Even if the contact bounces when it is pressed, the time hardly changes."

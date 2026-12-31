@@ -1,0 +1,44 @@
+title 可変抵抗を、2 端子の抵抗として使う
+power VDD 5
+VR1   VDD VA VA  10k 50%
+R1    VA  VF  220
+LED1  VF  GND  2V 20mA max 30mA
+
+@show
+  slider VR1 0%..100%
+  slider R1 1..1k
+  wave LED1
+  measure current LED1 max 20m
+  note "ボリュームには端子が 3 つありますが、真ん中と片方の端だけを使うと、値の変わる 1 本の抵抗になります。電圧を分けるのではなく、流れる電流を変える使い方です。"
+  note "R1 は外せません。VR1 をいっぱいまで回すと 0 Ω になり、R1 がなければ LED1 に電流が流れすぎて壊れます。"
+  note "余った端子は、真ん中の端子につないでおきます。古くなって接点が浮いても、回路が切れずに、全体の抵抗でつながったままになります。"
+  note "B カーブでは、明るさの変化が回し終わりの所に集まります。電流は抵抗に反比例するためです。C カーブに替えると、もっと均等に変わります。"
+
+@learn
+  need led ohm divider
+  step "つまみは真ん中です。電流は、VR1 の上半分の 5 kΩ、R1、LED1 を順に通ります。下半分は、両端が同じ VA につながっているので、電流が流れません。"
+  step "LED1 が {V(VF)} を受け持ち、残りの電圧が VR1 と R1 にかかります。合わせて 5.22 kΩ なので、電流は {I(LED1)} しか流れず、暗く光ります。"
+  step VR1=90% "90 % まで回すと、VR1 は 1 kΩ になり、電流は {I(LED1)} に増えます。ここまでは、ゆっくりした変化です。"
+  step VR1=100% "いっぱいまで回すと、VR1 は 0 Ω です。残った R1 だけが電流を決めて、{I(LED1)} になります。最後の 10 % で、何倍にも増えました。"
+  step VR1=100% R1=1 "R1 をほぼなくすと、電流を抑えるものがなくなり、{I(LED1)} も流れます。LED1 は最大定格の 30 mA を超え、実物なら壊れます。"
+  calc Rv = (1 - VR1) * VR1.ohms Ω "使っている側の抵抗です。回すほど小さくなります。"
+  calc I = (VDD - LED1) / (Rv + R1) A "流れる電流です。残りの電圧を、2 本の抵抗の合計で割ります。"
+  calc (VDD - LED1) / R1 A "いちばん多く流れる時の電流です。これが LED の定格に収まるように、R1 を決めます。"
+
+@style
+  lang ja
+
+@text en
+  title A potentiometer used as a plain variable resistor
+  note "A potentiometer has three terminals. Use only the middle one and one end, and you have a single resistor that can be changed. It does not divide a voltage now but sets a current."
+  note "R1 has to stay. Turned all the way, VR1 is 0 Ω, and without R1 there would be too much current for LED1."
+  note "The terminal left over goes to the middle one. If the wiper loses contact with age, the circuit is not cut but keeps the whole of the resistance."
+  note "With a B taper, the brightness changes mostly at the very end of the turn, as the current goes with one over the resistance. A C taper spreads it out more evenly."
+  step "VR1 is turned half way. The current passes the upper half of it, 5 kΩ, and then R1 and LED1. Both ends of the lower half are joined to VA, so it has no current."
+  step "LED1 takes {V(VF)}, and the rest is across VR1 and R1. They make 5.22 kΩ, so only {I(LED1)} flows and the LED is dim."
+  step "Turned to 90 %, VR1 is 1 kΩ and the current rises to {I(LED1)}. So far it has changed slowly."
+  step "Turned all the way, VR1 is 0 Ω. R1 alone sets the current now, at {I(LED1)}: the last 10 % made it several times as large."
+  step "With hardly any R1 there is nothing to hold the current back, and {I(LED1)} flow. That is over the 30 mA that LED1 can stand. A real one would break."
+  calc "The resistance of the side in use. It gets less as you turn."
+  calc "The current: what is left of the voltage, divided by both resistances."
+  calc "The most that can flow. Choose R1 so that the LED can stand it."

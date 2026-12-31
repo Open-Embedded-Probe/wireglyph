@@ -151,7 +151,7 @@ npm run compare     # 計算を ngspice と比べる
 
 `@learn` も必ず付けます。電気を習い始めた人が、部品が 1 つずつ何のためにあるかを言え、値を自分で求められるようになるための説明です。`need` には要る知識だけを習う順に、`step` には変化から結果までを起こる順に、`calc` には部品の値を決める式を書きます。回路の電圧と電流は手で書かず、`{V(OUT)}` のように回路から取ります。
 
-例のほかに、3 つのページがあります。一覧（`index.html`）は [tools/gallery.ts](../tools/gallery.ts)、学ぶ順番（`path.html`）とはじめてのガイド（`guide.html`）は [tools/leaf.ts](../tools/leaf.ts) が作ります。学ぶ順番の中身は `path.ts` に、ガイドの文章と用語集の並びは [tools/guide.ts](../tools/guide.ts) にあります。用語の説明は [learn/](../learn/) のもので、足した時は `GLOSSARY` にも名前を入れます。「ここで初めて出てくる言葉」と「使う回路」は、各例の `need` から自動で決まります。
+例のほかに、4 つのページがあります。一覧（`index.html`）は [tools/gallery.ts](../tools/gallery.ts)、学ぶ順番（`path.html`）、方式を比べる（`ways.html`）、はじめてのガイド（`guide.html`）は [tools/leaf.ts](../tools/leaf.ts) が作ります。学ぶ順番の中身は `path.ts` に、同じ目的の回路の組は [tools/ways.ts](../tools/ways.ts) に、ガイドの文章と用語集の並びは [tools/guide.ts](../tools/guide.ts) にあります。用語の説明は [learn/](../learn/) のもので、足した時は `GLOSSARY` にも名前を入れます。「ここで初めて出てくる言葉」と「使う回路」は、各例の `need` から自動で決まります。
 
 一覧の検索は [tools/search.ts](../tools/search.ts) にあります。題名、タグ、分類、部品の名前から探し、どこにもない時だけ説明の文から探します。ひらがなとカタカナ、全角と半角、語尾の「ー」の有無は区別しません。
 

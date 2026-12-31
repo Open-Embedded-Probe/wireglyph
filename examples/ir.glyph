@@ -24,6 +24,7 @@ pin MCU.D3  IR  output
   note "0 と 1 は、点滅のかたまりの後の、消えている時間の長さで分けます。この例（NEC 方式）では、0.56 ms なら 0、1.69 ms なら 1 です。ここでは 0 と 1 を 1 つずつ送っています。"
   note "遠くまで届かせるには 100 mA 近くを流します。端子から直接は出せないので、Q1 を通します。光っているのは点滅の 1/3 の時間だけなので、LED も R1 もあまり熱くなりません。"
   note "R2 を大きくし過ぎると、ベースの電流が足りず、LED が暗くなります。"
+  note "方式はメーカーで違います。日本のエアコンやテレビには、家製協（AEHA）方式も多く使われます。ソニーの方式は、休みではなく点滅の長さで 0 と 1 を分け、点滅の速さも 40 kHz です。"
 
 @learn
   need led ohm bjt saturation output-pin frequency pwm
@@ -50,6 +51,7 @@ pin MCU.D3  IR  output
   note "How long it stays dark after a burst of flashes tells a 0 from a 1. Here, as NEC does it, 0.56 ms is a 0 and 1.69 ms a 1. One of each is sent."
   note "To reach far, close to 100 mA goes through the LED. A pin cannot give that much, so Q1 switches it. The LED is lit for only a third of each flash, so neither it nor R1 gets very hot."
   note "If R2 is too large there is not enough current for the base, and the LED gets dim."
+  note "How the bits are told differs between makers. NEC and AEHA, both common in Japan, use the length of the dark. Sony uses that of the flashes, at 40 kHz."
   step "IR is Low. The base of Q1 is at {V(B)}, so Q1 is off and the way from VCC to GND is cut. LED1 is dark."
   step "IR goes High, and {I(R2)} flow from the pin through R2 into the base of Q1. Q1 turns on and C comes down to {V(C)}. {I(LED1)} flow from VCC through R1, LED1 and Q1, and LED1 gives off infrared light."
   step "{V(AN,C)} stand across LED1. An infrared LED has a lower forward voltage than one for visible light. The other {V(VCC,AN)} stand across R1, and by Ohm's law they set the current."

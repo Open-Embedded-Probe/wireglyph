@@ -1,0 +1,68 @@
+title 逐次比較：半分ずつ絞り込んで、電圧を数にする
+power VDD 3.3
+VR1  VDD VIN GND 10k 67%  "測りたい電圧"
+R1   N0  GND  20k
+R2   D0  N0   20k
+R3   N0  N1   10k
+R4   D1  N1   20k
+R5   N1  N2   10k
+R6   D2  N2   20k
+R7   N2  DAC  10k
+R8   D3  DAC  20k
+CMP1 HI  VIN  DAC  3.3V
+part MCU 3.3V
+pin MCU.D0 D0 output
+pin MCU.D1 D1 output
+pin MCU.D2 D2 output
+pin MCU.D3 D3 output
+pin MCU.IN HI input
+@drive
+  time 50u
+  MCU.D3 on 0..50u
+  MCU.D2 on 10u..20u
+  MCU.D1 on 20u..50u
+  MCU.D0 on 30u..40u
+
+@show
+  wave VIN DAC together
+  wave HI
+  at 25u
+  measure high DAC
+  note "マイコンの中の AD 変換の多くは、この方法で測っています。DA 変換で作った電圧と、測りたい電圧 VIN を比べ、範囲を半分ずつ狭めていきます。逐次比較（SAR）と呼びます。図では、4 桁だけを部品で組んでいます。"
+  note "数当てと同じです。「半分より上か」「残りの半分より上か」と 4 回聞けば、16 通りのどれかが分かります。1 桁増やすのに、もう 1 回比べるだけなので、12 桁でも 12 回で済みます。"
+  note "上の桁の D3 から順に High にしてみて、DAC が VIN より高くなったら Low に戻します。残った High の並び 1010 が、答えの 10 です。"
+  note "比べている間に VIN が動くと、答えがおかしくなります。だから、マイコンの中では、初めに小さなコンデンサーに電圧を写し取ってから比べます。"
+  note "この図の D3 から D0 は、VR1 が 67 % の時の動きを書いたものです。実物では、プログラムが HI を読みながら決めます。"
+
+@learn
+  need adc dac binary comparator divider sampling
+  step 5u "まず D3 だけを High にします。R-2R の抵抗が、DAC を電源の半分の {V(DAC)} にします。VIN は {V(VIN)} でそれより高いので、HI は {V(HI)}、つまり High です。D3 は High のまま残します。"
+  step 15u "次に D2 も High にすると、DAC は {V(DAC)} まで上がります。今度は VIN より高いので、HI は {V(HI)} の Low です。上げすぎたので、D2 は Low に戻します。"
+  step 25u "D1 を High にします。DAC は {V(DAC)} で、VIN より低いので HI は High です。D1 は残します。"
+  step 35u "最後に D0 を High にすると、DAC は {V(DAC)} です。わずかに VIN を超えて HI が Low になったので、D0 は Low に戻します。"
+  step 45u "残ったのは D3 と D1 です。2 進数で 1010、つまり 10 が答えです。DAC は {V(DAC)} で、VIN の {V(VIN)} との差は、1 段の幅より小さくなっています。"
+  calc step = VDD / 2^4 V "1 段の幅です。4 桁では粗く、これより細かい違いは分かりません。"
+  calc 10 * step V "答えの 10 が表す電圧です。"
+  calc VDD * VR1 / step "VIN が何段分かを、直接計算した値です。端数を切り捨てると、答えの 10 になります。"
+  calc VDD / 2^12 V "12 桁なら、1 段の幅はここまで細かくなります。比べる回数は 12 回です。"
+
+@style
+  lang ja
+
+@text en
+  title Successive approximation: halving the range until it is a number
+  VR1 "voltage to measure"
+  note "Most converters inside MCUs measure like this. A voltage made by a DAC is compared with VIN, the one to be measured, and the range is halved each time. It is called successive approximation (SAR). Here four bits are built from parts."
+  note "It is like guessing a number: is it over the half, is it over the half of what is left? Four questions tell one of 16 values. One more bit takes only one more question, so 12 bits take 12."
+  note "From the top one, D3, on, each bit is tried High, and put back to Low if DAC gets higher than VIN. The Highs that stay, 1010, are the result, 10."
+  note "If VIN moves in the meantime the result is wrong. So inside an MCU the voltage is first copied into a small capacitor, and that is what is compared."
+  note "D3 to D0 are written here as they go with VR1 at 67 %. In a real circuit the program decides them as it reads HI."
+  step "First only D3 is High. The R-2R resistors bring DAC to half of the supply, {V(DAC)}. VIN is at {V(VIN)}, higher than that, so HI is at {V(HI)}, a High. D3 stays High."
+  step "With D2 High as well, DAC goes up to {V(DAC)}. That is higher than VIN, and HI is Low, at {V(HI)}. It was too much, so D2 goes back to Low."
+  step "D1 goes High. DAC is at {V(DAC)}, lower than VIN, and HI is High. D1 stays."
+  step "Last, with D0 High, DAC is at {V(DAC)}. That is just over VIN and HI goes Low, so D0 goes back to Low."
+  step "D3 and D1 are left. In binary that is 1010, and the result is 10. DAC is at {V(DAC)}, closer to the {V(VIN)} of VIN than one step."
+  calc "The width of one step. With four bits it is coarse, and nothing finer can be told apart."
+  calc "The voltage that the result, 10, stands for."
+  calc "How many steps VIN is, worked out directly. Without its fraction it is the 10 of the result."
+  calc "With 12 bits a step is as fine as this, and it takes 12 comparisons."

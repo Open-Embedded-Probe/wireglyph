@@ -20,6 +20,7 @@ R1    OUT  GND  47
   note "IN がプラスの時は Q1 が VCC から電流を流し込み、マイナスの時は Q2 が VEE へ引き出します。R1 に流れる電流のほとんどは電源から来るので、V1 が出す電流はその 100 分の 1 ほどです。"
   note "0 V の近くで、OUT は平らになります。IN が 0.6 V ほど離れないと、どちらのトランジスターもオンにならないためです。V1 を小さくすると、信号はほとんど出てきません。"
   note "この平らな所を、クロスオーバーひずみと呼びます。オペアンプで動かし、IN- を OUT につなぐと、オペアンプがこの分を補ってほとんど消えます。"
+  note "この形を B 級と呼びます。2 つのベースの間にダイオードを入れ、いつも少しだけ電流を流しておくと、平らな所がほとんどなくなります（AB 級）。1 つのトランジスターをずっとオンにしておく A 級は、ひずみが少ない代わりに、音がなくても熱が出ます。"
 
 @learn
   need ohm bjt sine source-ohms power
@@ -43,6 +44,7 @@ R1    OUT  GND  47
   note "While IN is positive, Q1 brings a current from VCC; while it is negative, Q2 takes one to VEE. Nearly all of the current in R1 comes from the supplies, so V1 has to give only about a hundredth of it."
   note "Around 0 V, OUT is flat: until IN is about 0.6 V away from it, neither transistor is on. With a smaller V1 hardly anything of the signal comes out."
   note "The flat part is called crossover distortion. Driven by an op-amp with its IN- on OUT, it all but disappears, as the op-amp makes up for it."
+  note "This is called class B. With diodes between the two bases a small current always flows, and the flat part nearly goes away (class AB). Class A keeps a single transistor on all the time: little distortion, but it gets hot even in silence."
   step "IN has begun to rise and is at {V(IN)}. For Q1 to be on, its base has to be about 0.6 V over OUT. That is not reached yet, so Q1 and Q2 are both off, and OUT stays at {V(OUT)}."
   step "With IN at {V(IN)} Q1 is on. OUT is at {V(OUT)}, lower by the {V(IN,OUT)} it takes from base to emitter. Q2 is a PNP one and carries nothing unless its base is lower than its emitter, so it stays off."
   step "The {I(R1)} in R1 are pushed into OUT from VCC through Q1. V1 gives only the current of the base, {I(V1)}. The supply does the rest."

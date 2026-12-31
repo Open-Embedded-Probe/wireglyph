@@ -1,0 +1,49 @@
+title 電池をつなぐ 2 つの方法：直列と並列
+BAT1   TOP MID  1.5V 300m
+BAT2   MID GND  1.5V 300m
+LAMP1  TOP GND  300mA 3V
+BAT3   PAR GND  1.5V 300m
+BAT4   PAR GND  1.5V 300m
+LAMP2  PAR GND  300mA 1.5V
+
+@show
+  slider BAT1 BAT3 1V..1.6V
+  slider LAMP1 LAMP2 10m..1
+  wave TOP PAR
+  measure current BAT1
+  measure current BAT3
+  note "直列につなぐと、電圧が足し算になります。単 3 電池 2 本で 3 V です。並列につなぐと、電圧は 1 本分のままで、電流を分け合います。"
+  note "使える時間は、並列の方が長くなります。1 本から出る電流が半分になるからです。2000 mAh の電池なら、直列では 3 V で 2000 mAh、並列では 1.5 V で 4000 mAh です。中のエネルギーは、どちらも 2 本分で同じです。"
+  note "並列には注意が要ります。新しい電池と古い電池を並べると、使っていない間も、電圧の高い方から低い方へ電流が流れます。発熱や液漏れのもとになるので、普通の電池では直列を使います。リチウムイオン電池を並列にする時は、電圧をそろえてからつなぎます。"
+  note "直列でも、新旧や種類を混ぜないでください。先に空になった電池が、残りの電池に無理に電流を流されて傷みます。"
+
+@learn
+  need voltage current source-ohms power
+  step "直列の方です。BAT2 の ＋ の上に、BAT1 が積み重なっています。MID は {V(MID)}、TOP は {V(TOP)} です。3 V より少し低いのは、電池の中にも 0.3 Ω ずつの抵抗があるからです。"
+  step "直列では、同じ電流が 2 本を通ります。LAMP1 の {I(LAMP1)} が、そのまま BAT1 の {I(BAT1)} です。"
+  step "並列の方です。＋ どうし、− どうしがつながっているので、PAR は 1 本分の {V(PAR)} です。LAMP2 の {I(LAMP2)} は、BAT3 と BAT4 から {I(BAT3)} ずつ出ています。"
+  step LAMP1=1 LAMP2=1 "負荷を 1 A に増やすと、内部抵抗で失う電圧が増えます。直列は {V(TOP)} で、2 本分の抵抗が効いて大きく下がります。並列は {V(PAR)} で、抵抗が半分なので、下がり方が小さく済みます。"
+  step BAT1=1.2 BAT3=1.2 LAMP1=10m LAMP2=10m "BAT1 と BAT3 を、減って 1.2 V になった電池に替え、負荷をほとんど止めました。並列では、新しい BAT4 から {I(BAT4)} が出て、そのうち {I(BAT3)} が BAT3 へ流れ込みます。使っていないのに減り、BAT3 も傷みます。"
+  calc BAT1 + BAT2 V "直列の電圧です。負荷をつなぐ前の値です。"
+  calc BAT1.ohms + BAT2.ohms Ω "直列の内部抵抗です。2 本分が足し算になります。"
+  calc par(BAT3.ohms, BAT4.ohms) Ω "並列の内部抵抗です。半分になるので、大きな電流に向きます。"
+  calc 2 * 2000 / 300 "並列で 300 mA を使う時の時間（h）です。1 本が 2000 mAh として、2 本分を使えます。直列なら、この半分です。"
+
+@style
+  lang ja
+
+@text en
+  title Two ways to connect batteries: in series and in parallel
+  note "In series the voltages add up: two AA cells make 3 V. In parallel the voltage stays that of one cell, and they share the current."
+  note "In parallel they last longer, as each gives only half of the current. With cells of 2000 mAh, two in series are 3 V with 2000 mAh, and two in parallel 1.5 V with 4000 mAh. The energy is that of two cells either way."
+  note "Parallel cells need care. Put a new one beside an old one, and a current flows from the higher voltage to the lower even when nothing is on. They may get hot and leak, so ordinary cells are used in series. Bring lithium-ion cells to the same voltage before you join them in parallel."
+  note "In series, too, do not mix old and new cells or different kinds. The one that is empty first has the current of the others forced through it, which harms it."
+  step "The two in series. BAT1 stands on top of the + of BAT2: MID is at {V(MID)} and TOP at {V(TOP)}. It is a little less than 3 V because each cell has 0.3 Ω inside."
+  step "In series the same current goes through both. The {I(LAMP1)} of LAMP1 are the {I(BAT1)} of BAT1."
+  step "The two in parallel. + is joined to + and − to −, so PAR is at the voltage of one cell, {V(PAR)}. The {I(LAMP2)} of LAMP2 come from both, {I(BAT3)} from BAT3 and as much from BAT4."
+  step "With loads for 1 A, more is lost inside the cells. In series TOP is down at {V(TOP)}, with the resistance of both in the way. In parallel PAR is at {V(PAR)}: with half the resistance it falls less."
+  step "BAT1 and BAT3 are now worn cells of 1.2 V, and the loads are all but off. In parallel the new BAT4 gives {I(BAT4)}, and {I(BAT3)} of that go into BAT3. The cells run down with nothing in use, and BAT3 is harmed."
+  calc "The voltage in series, before anything is connected."
+  calc "The resistance inside, in series: that of both, added up."
+  calc "The resistance inside, in parallel. It is half, which suits large currents."
+  calc "How many hours two cells in parallel last at 300 mA, if each has 2000 mAh. In series it would be half of that."

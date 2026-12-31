@@ -1,0 +1,74 @@
+title 1-2 相励磁：1 つと 2 つを交互に流して、半分ずつ回す
+power VM 5
+L1 VM A 10m 50 "巻線 1"
+L2 VM B 10m 50 "巻線 2"
+L3 VM C 10m 50 "巻線 3"
+L4 VM D 10m 50 "巻線 4"
+part MCU 3.3V
+part DR1 ULN2003 max 50V 500mA
+pin MCU.D2 I1 output
+pin MCU.D3 I2 output
+pin MCU.D4 I3 output
+pin MCU.D5 I4 output
+pin DR1.1B I1 input
+pin DR1.2B I2 input
+pin DR1.3B I3 input
+pin DR1.4B I4 input
+pin DR1.1C A open-drain
+pin DR1.2C B open-drain
+pin DR1.3C C open-drain
+pin DR1.4C D open-drain
+pin DR1.COM VM power
+frame "ステッピングモーター（28BYJ-48 など）" L1 L2 L3 L4
+
+@drive
+  time 16m
+  MCU.D2 on 0..4m 14m..16m
+  MCU.D3 on 2m..8m
+  MCU.D4 on 6m..12m
+  MCU.D5 on 10m..16m
+
+@show
+  slider L1 L2 L3 L4 2m..50m
+  wave L1 L2 L3 L4
+  at 3m
+  note "ステッピングモーターの巻線を、1 つ、2 つ、1 つ、2 つ、と交互に流します。1 つの時は軸がその巻線の正面に、2 つの時は 2 つの間に止まるので、1 段の角度が半分になります。1-2 相励磁、またはハーフステップと呼びます。"
+  note "角度が細かいほど、動きがなめらかで静かになります。同じ速さで回すには、2 倍の速さで段を進めます。"
+  note "2 つに流している時のほうが、引く力が強くなります。段ごとに力が変わるので、いちばん重い物を動かせるのは、いつも 2 つに流す 2 相励磁です。いつも 1 つだけの 1 相励磁は、力が弱い代わりに電流が半分です。"
+  note "もっと細かくするには、2 つの電流の比を少しずつ変えます（マイクロステップ）。入り切りだけでは作れないので、A4988 のような IC を使います。"
+
+@learn
+  need stepper inductor open-drain current bjt
+  step 1m "1 段目です。I1 だけが High で、L1 だけに {I(L1)} が流れています。軸の磁石は、L1 の正面に引き寄せられて止まります。"
+  step 3m "2 段目では、L1 をそのままにして、I2 も High にします。L1 と L2 に {I(L1)} ずつ流れ、軸は 2 つの間まで、半分だけ進みます。"
+  step 5m "3 段目で L1 を切りました。残った L2 の {I(L2)} に引かれて、軸は L2 の正面へ、また半分だけ進みます。"
+  step 7m "4 段目は L2 と L3 です。こうして 8 段で元に戻ります。2 つずつ流す時の 4 段と比べて、同じ角度を 2 倍の細かさで進んでいます。"
+  step 9m "5 段目は L3 だけです。入力を見ると、どの巻線も 8 段のうち 3 段の間だけ High で、隣とは 2 段ずれています。プログラムでは、この 8 行の表を順に出します。"
+  calc I = (VM - 0.87V) / L1.ohms A "巻線 1 つの電流です。5 V から、オンの DR1 に残る約 0.87 V を引き、巻線の抵抗で割ります。"
+  calc I * 1.5 A "平均の電流です。1 つの段と 2 つの段が半分ずつなので、1.5 倍になります。いつも 2 つに流す時の 3/4 です。"
+  calc 2 ^ 12 * 2ms s "28BYJ-48 の軸が 1 回転する時間です。1 回転に約 4096 段（2^12）かかります。2 つずつ流す時の 2 倍です。"
+  calc 360 / 2 ^ 12 "28BYJ-48 の 1 段の角度（度）です。"
+
+@style
+  lang ja
+
+@text en
+  title Half steps: one coil, then two, in turn
+  L1 "coil 1"
+  L2 "coil 2"
+  L3 "coil 3"
+  L4 "coil 4"
+  frame "stepper motor, such as a 28BYJ-48"
+  note "The coils of the stepper motor carry a current one, two, one, two at a time. With one, the shaft stops right in front of that coil; with two, between them. So each step is only half as far. This is called half stepping."
+  note "The finer the steps, the smoother and quieter it runs. For the same speed the steps have to come twice as fast."
+  note "With two coils on, it pulls harder than with one, so the force changes from step to step. For the heaviest load keep two on all the time (full steps, two phases on). With only one on all the time, it pulls less but takes half the current."
+  note "To go finer still, the ratio of the two currents is changed little by little (microstepping). On and off alone cannot do that, so an IC like the A4988 is used."
+  step "Step one. Only I1 is High, and only L1 has a current, {I(L1)}. The magnet of the shaft is pulled right in front of L1 and stops there."
+  step "In step two L1 stays on and I2 goes High as well. L1 and L2 carry {I(L1)} each, and the shaft moves on by half, to between the two."
+  step "In step three L1 is off. The {I(L2)} left in L2 pull the shaft right in front of L2, another half."
+  step "Step four is L2 and L3. In this way it is back at the start after eight steps. With two on all the time it is four, so this goes the same way in steps half as large."
+  step "Step five is L3 alone. Look at the inputs: each coil is High for three of the eight steps, two steps later than the one before. A program puts out these eight rows one after another."
+  calc "The current of one coil: 5 V, less the 0.87 V or so left across DR1 when it is on, divided by the resistance of the coil."
+  calc "The average current. Half of the steps have one coil on and half have two, which makes 1.5 times. It is three quarters of that with two on all the time."
+  calc "How long the shaft of a 28BYJ-48 takes for one turn. That is about 4096 steps (2^12), twice as many as with two on all the time."
+  calc "The angle of one step of a 28BYJ-48, in degrees."

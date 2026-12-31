@@ -22,7 +22,7 @@ pin MCU.D2      SIG  input
   note "リモコン（左）は、赤外線の LED を 1 秒に 38000 回の速さで点滅させます。TSOP38238 はこの速さの点滅だけを拾い、続いている間、SIG を Low にします。離れている部品なので、図では線でつながりません。"
   note "初めに 9 ms の点滅と 4.5 ms の休みがあり、続けて 32 桁を下の桁から送ります。どの桁も 0.56 ms の点滅で始まり、次の点滅までが 1.125 ms なら 0、2.25 ms なら 1 です。MCU は、SIG が Low になる間隔を測って読みます。"
   note "順に、機器の番号、それを逆にしたもの、ボタンの番号、それを逆にしたものです（NEC 方式）。0x00 0xFF 0x45 0xBA と読めれば、互いに逆になっているので、正しく届いています。"
-  note "受信 IC の出力は、約 10 回分遅れて Low になり、同じくらい遅れて戻ります。長さはほとんど変わりません。点滅の速さが 10 % ずれると届かなくなります。電源には、100 Ω ほどと数 µF を通すと、雑音に強くなります。"
+  note "受信 IC の出力は、約 10 回分遅れて Low になり、同じくらい遅れて戻ります。長さはほとんど変わりません。点滅の速さが 10 % ずれると、感度が大きく落ちます（この計算では、届かないものとしています）。36 kHz や 40 kHz のリモコンもあるので、合う型番を選びます。電源には、100 Ω ほどと数 µF を通すと、雑音に強くなります。"
 
 @learn
   need led photo frequency binary interrupt
@@ -49,7 +49,7 @@ pin MCU.D2      SIG  input
   note "The remote control, on the left, flashes its infrared LED 38000 times a second. A TSOP38238 picks up only flashes at that pace, and holds SIG Low for as long as they go on. The two are apart, so no wire joins them."
   note "It begins with 9 ms of flashes and 4.5 ms of dark, and 32 bits follow, the lowest first. Each begins with 0.56 ms of flashes. It is a 0 if the next ones come after 1.125 ms, and a 1 if after 2.25 ms. The MCU measures how long it is from one Low of SIG to the next."
   note "They are the number of the device, the same turned over, the number of the button, and that turned over (as NEC does it). With 0x00 0xFF 0x45 0xBA each is the other turned over, so all has come through."
-  note "The output of the receiver goes Low some 10 flashes late and comes back about as late, so its length hardly changes. Flashes that are off by 10 % do not get through. Some 100 Ω and a few µF in its supply help against noise."
+  note "The output of the receiver goes Low some 10 flashes late and comes back about as late, so its length hardly changes. Flashes that are off by 10 % are picked up much more weakly (here, not at all). There are remote controls at 36 and 40 kHz too, and a type of receiver for each. Some 100 Ω and a few µF in its supply help against noise."
   need "Why it flashes at 38 kHz" "The light in a room and daylight hold infrared as well. If the light of the signal flashes 38000 times a second and the receiver picks out only what flashes at that speed, it can be told from the rest. A fast repetition that carries a signal like this is called a carrier."
   step "No button has been pressed yet. REMOTE.OUT has let go, no current flows in LED1, and it is dark. Nothing reaches U1, the receiver, so SIG is High, at {V(SIG)}."
   step "A button is pressed, and the 9 ms of flashing that open the message are under way. This is a moment when it is lit: {I(LED1)} flow through R1, LED1 and REMOTE.OUT. While the flashing lasts U1 keeps its output Low, so SIG is at {V(SIG)}."

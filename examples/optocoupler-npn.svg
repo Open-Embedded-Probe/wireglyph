@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="796" height="516" viewBox="-198 82 796 516" role="img" lang="ja">
+<title>GND へ引くだけの相手（NPN 出力）を切り離して受ける</title>
+<desc>R1 3.3 kΩ 最大 250 mW: VS - A; PC1 CTR 100 % 最大 50 mA: A - K - VDD - OUT; R2 4.7 kΩ: OUT - GND; SENSOR.OUT (open-drain): K; MCU.IN (input): OUT</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.frame rect{stroke-width:1.4;stroke-dasharray:6 4}.frame text{font-weight:650}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env,.frame rect{stroke:#6a7280}.frame rect{fill:#f1f4f6}.frame .pin{fill:#1d222b}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env,.frame rect{stroke:#93a0b3}.frame rect{fill:#1b212d}.frame .pin{fill:#e4e8ef}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="-198" y="82" width="796" height="516"/>
+<linearGradient id="SENSOR-fill" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="SENSOR-line" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M-170 110H-8A8 8 0 0 1 0 118V292A8 8 0 0 1 -8 300H-170" fill="url(#SENSOR-fill)" stroke="url(#SENSOR-line)" stroke-width="1.5"/>
+<linearGradient id="MCU-fill" gradientUnits="userSpaceOnUse" x1="570" y1="0" x2="480" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="MCU-line" gradientUnits="userSpaceOnUse" x1="570" y1="0" x2="480" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M570 400H408A8 8 0 0 0 400 408V532A8 8 0 0 0 408 540H570" fill="url(#MCU-fill)" stroke="url(#MCU-line)" stroke-width="1.5"/>
+<g id="SENSOR"><title>SENSOR</title>
+  <g id="SENSOR.OUT"><title>SENSOR.OUT</title>
+  <path class="w" d="M0 180H-50V206M-50 238V270"/>
+  <path class="s" d="M-50 206H-69M-50 238H-69M-69 200V244M-77 204V240"/>
+  <path class="si" d="M-53 238L-62 233.5V242.5Z"/>
+  <path class="a gate" d="M-77 222H-154"/>
+  <path class="s" d="M-61 270H-39M-57 275H-43M-53 280H-47"/>
+</g>
+  <text x="-14" y="135" text-anchor="end"><tspan class="id">SENSOR</tspan><tspan class="v" dx="6">24 V</tspan></text>
+  <text class="pin" x="-10" y="171" text-anchor="end">OUT</text>
+</g>
+<g id="MCU"><title>MCU</title>
+  <g id="MCU.IN"><title>MCU.IN</title>
+  <path class="w" d="M400 470H458"/>
+  <path class="s" d="M458 455V485L484 470Z"/>
+  <path class="a" d="M484 470H536"/>
+</g>
+  <text x="414" y="425" text-anchor="start"><tspan class="id">MCU</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+  <text class="pin" x="410" y="461" text-anchor="start">IN</text>
+</g>
+<g id="net-K"><title>K</title>
+  <path class="w" d="M0 180H80M140 510H126M80 180H110M110 180V510M110 510H126"/>
+</g>
+<g id="net-VDD"><title>VDD</title>
+  <path class="w" d="M200 510H214M214 510V538"/>
+</g>
+<g id="net-VS"><title>VS</title>
+  <path class="w" d="M0 340V375"/>
+</g>
+<g id="net-A"><title>A</title>
+  <path class="w" d="M0 470H140"/>
+  <path class="w" d="M0 435V470"/>
+</g>
+<g id="net-OUT"><title>OUT</title>
+  <path class="w" d="M200 470H400"/>
+  <path class="w" d="M300 470V485"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M300 545V560"/>
+</g>
+<path class="s" d="M202 538H226"/>
+<text x="214" y="562" text-anchor="middle"><tspan class="id">VDD</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+<path class="s" d="M-12 340H12"/>
+<text x="0" y="330" text-anchor="middle"><tspan class="id">VS</tspan><tspan class="v" dx="6">24 V</tspan></text>
+<path class="s" d="M289 560H311M293 565H307M297 570H303"/>
+<g id="PC1"><title>PC1</title>
+  <g transform="translate(170 470)"><path class="w" d="M-30 0H-10V14M-10 26V40H-30M30 0H16V8M16 32V40H30"/><path class="s" d="M-24 -14H24V54H-24ZM-17 14H-3L-10 26ZM-17 26H-3M8 11V29M8 16L16 8M8 24L16 32"/><path class="si" d="M16 8l-6 1.4l4.4 4.6Z"/><path class="s" d="M-2 17H4M-2 23H4"/><path class="si" d="M6 17l-4 -2v4zM6 23l-4 -2v4z"/></g>
+  <text x="170" y="426" text-anchor="middle"><tspan class="id">PC1</tspan><tspan class="v" dx="6">CTR 100 %</tspan></text>
+  <text class="n" x="170" y="443" text-anchor="middle">最大 50 mA</text>
+</g>
+<g id="R1"><title>R1</title>
+  <g transform="translate(0 405)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="20" y="391" text-anchor="start">R1</text>
+  <text class="v" x="20" y="410" text-anchor="start">3.3 kΩ</text>
+  <text class="n" x="20" y="429" text-anchor="start">最大 250 mW</text>
+</g>
+<g id="R2"><title>R2</title>
+  <g transform="translate(300 515)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="320" y="511" text-anchor="start">R2</text>
+  <text class="v" x="320" y="530" text-anchor="start">4.7 kΩ</text>
+</g>
+<circle class="dot" cx="300" cy="470" r="3.6"/>
+<text class="net" x="40" y="171" text-anchor="middle">K</text>
+<text class="net" x="70" y="461" text-anchor="middle">A</text>
+<text class="net" x="259.02" y="461" text-anchor="middle">OUT</text>
+</svg>

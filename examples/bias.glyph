@@ -1,0 +1,57 @@
+title トランジスターの休む位置を決める 3 つの方法
+power VCC 5
+R1   VCC BA   430k
+R2   VCC CA   2.2k
+Q1   CA  BA   GND  100
+R3   CB  BB   180k
+R4   VCC CB   2.2k
+Q2   CB  BB   GND  100
+R5   VCC BC   33k
+R6   BC  GND  10k
+R7   VCC CC   2.2k
+Q3   CC  BC   EC   100
+R8   EC  GND  470
+
+@show
+  slider Q1 Q2 Q3 50..400
+  wave CA CB CC together
+  measure high CA
+  measure high CB
+  measure high CC
+  note "トランジスターで増幅するには、信号がない時のコレクターを、電源と 0 V の真ん中あたりに置きます。困るのは、hFE が同じ型番でも 2 倍、3 倍と違うことです。3 つの決め方で、hFE が変わった時の動き方を比べます。"
+  note "Q1 は固定バイアスです。R1 がベースの電流を決め、コレクターの電流はその hFE 倍になります。いちばん簡単ですが、hFE が 2 倍になると CA が 0 V の近くまで落ち、増幅できなくなります。"
+  note "Q2 は自己バイアス（コレクター帰還）です。ベースの電流を、電源ではなくコレクターから取ります。電流が増えると CB が下がり、ベースの電流も減るので、変化が抑えられます。"
+  note "Q3 は電流帰還バイアスです。R5 と R6 が BC の電圧を決め、R8 が電流を決めます。hFE が変わっても CC はほとんど動きません。部品は増えますが、いちばんよく使います。"
+
+@learn
+  need bjt bias ohm divider feedback load-line
+  step "hFE が 100 の時は、3 つともよい所にいます。CA は {V(CA)}、CB は {V(CB)}、CC は {V(CC)} で、上にも下にも動けます。"
+  step "Q1 のベースには、VCC から R1 を通って {I(R1)} が流れます。コレクターにはその 100 倍の {I(Q1)} が流れ、R2 で電圧が下がって CA が決まります。"
+  step Q1=300 Q2=300 Q3=300 "hFE が 300 の品に替わったとします。R1 の電流は {I(R1)} のままなので、Q1 は 3 倍流そうとします。R2 で使える電圧がなくなり、CA は {V(CA)} まで落ちました。もう増幅できません。"
+  step Q1=300 Q2=300 Q3=300 "Q2 も多く流そうとしますが、CB が {V(CB)} に下がると、R3 にかかる電圧が減り、ベースの電流も {I(R3)} に減ります。0 V までは落ちずに止まります。"
+  step Q1=300 Q2=300 Q3=300 "Q3 では、BC は {V(BC)} でほとんど変わりません。EC が上がるとベースとの差が減って電流が減るので、EC も {V(EC)} に落ち着きます。R8 の電流が変わらないので、CC は {V(CC)} のままです。"
+  step Q1=50 Q2=50 Q3=50 "hFE が 50 の時も同じです。CA は {V(CA)}、CB は {V(CB)}、CC は {V(CC)} で、Q1 がいちばん大きく、Q3 がいちばん少なく動いています。"
+  calc VCC - Q1 * (VCC - 0.65V) / R1 * R2 V "CA の計算です。hFE がそのまま掛かります。"
+  calc VCC - R4 * (VCC - 0.65V) / (R4 + R3 / Q2) V "CB の目安です。hFE は R3 を割るだけで、R4 と足されるので、効き方が弱くなります。"
+  calc Vb = VCC * R6 / (R5 + R6) V "BC の電圧です。hFE は出てきません（ベースの電流の分だけ、少し下がります）。"
+  calc VCC - R7 * (Vb - 0.65V) / R8 V "CC の目安です。ここにも hFE は出てきません。"
+
+@style
+  lang ja
+
+@text en
+  title Three ways to set where a transistor rests
+  note "To amplify, the collector has to rest about half way between the supply and 0 V. The trouble is that hFE differs two or three times even within one type. Here three ways are compared as hFE changes."
+  note "Q1 has a fixed bias. R1 sets the current of the base, and the collector carries hFE times that. It is the simplest, but with twice the hFE, CA drops almost to 0 V and nothing can be amplified."
+  note "Q2 takes the current of its base from the collector instead of the supply. If it carries more, CB falls, and the base gets less, which holds the change back. This is collector feedback."
+  note "Q3 has a divider and a resistor at the emitter. R5 and R6 set the voltage of BC, and R8 sets the current. CC hardly moves whatever the hFE. It takes more parts but is the most common."
+  step "With an hFE of 100 all three are in a good place: CA at {V(CA)}, CB at {V(CB)} and CC at {V(CC)}. Each can move up and down."
+  step "{I(R1)} flow from VCC through R1 into the base of Q1. The collector carries 100 times that, {I(Q1)}, and the voltage across R2 sets CA."
+  step "Now take one with an hFE of 300. The current of R1 is still {I(R1)}, so Q1 tries to carry three times as much. R2 runs out of voltage, and CA has dropped to {V(CA)}. It cannot amplify any more."
+  step "Q2 tries to carry more as well. But as CB falls to {V(CB)} there is less across R3, and the base gets less, {I(R3)}. It stops before it gets to 0 V."
+  step "At Q3, BC hardly changes, at {V(BC)}. If EC rises, less is left between base and emitter and the current falls, so EC stays at {V(EC)}. The current of R8 is the same, and so is CC, at {V(CC)}."
+  step "It is the same with an hFE of 50. CA is at {V(CA)}, CB at {V(CB)} and CC at {V(CC)}: Q1 has moved most and Q3 least."
+  calc "How CA comes about. hFE multiplies it directly."
+  calc "About CB. hFE only divides R3, which is added to R4, so it counts for less."
+  calc "The voltage of BC. There is no hFE in it (it is a little lower because of the current of the base)."
+  calc "About CC. There is no hFE here either."

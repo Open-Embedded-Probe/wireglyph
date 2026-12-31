@@ -26,6 +26,7 @@ pin LED2.DIN  NEXT  input
   note "1 も 0 も、始めは High です。High が長ければ 1、短ければ 0 です。1 bit は 1.25 µs なので、MCU の普通の命令では間に合わせにくく、SPI や専用の回路で送ることが多くなります。"
   note "LED1 は、初めの 24 bit を自分の色として受け取り、それより後だけを DOUT から出します。だから NEXT には、2 つ目の色だけが出ています。線が 50 µs 以上 Low のままになると、受け取った色で光り、次はまた LED1 からです。"
   note "DIN が High と読むのは、電源の 70 % からです。5 V なら 3.5 V なので、3.3 V の MCU を直接つなぐと足りません。74HCT125 は 2 V から High と読み、5 V で出し直します。"
+  note "終わりの合図の長さは品によって違い、新しい WS2812B では 280 µs 以上要ります。300 µs 空ければ、どれでも使えます。白も入った 4 色の品は、1 つに 32 桁を送ります。APA102 はクロックの線もある 2 本式で、送る速さが乱れても色が崩れません。"
 
 @learn
   need high-low binary level-shift
@@ -53,6 +54,7 @@ pin LED2.DIN  NEXT  input
   note "Both a 1 and a 0 begin with a High. A long one is a 1 and a short one a 0. A bit takes 1.25 µs, which is hard to keep to with the usual commands of an MCU, so it is mostly done with its SPI or with a circuit made for such things."
   note "LED1 takes the first 24 bits as its own colour and hands on only what comes after them at DOUT. So there is only the second colour on NEXT. Once the line has been Low for 50 µs or more they show what they were told, and the next bits are for LED1 again."
   note "DIN takes a voltage for High from 70 % of its supply on. With 5 V that is 3.5 V, too much for an MCU of 3.3 V on its own. A 74HCT125 reads a High from 2 V on and gives it out again with 5 V."
+  note "How long the line has to rest at the end differs: newer WS2812Bs need at least 280 µs. With 300 µs you are safe with all of them. LEDs that have white as a fourth colour take 32 bits each. An APA102 has a line for a clock as well, so it does not matter if the timing is uneven."
   need "Telling a 1 from a 0 by the length of a High" "There is no line for a clock, so the receiver tells a 1 from a 0 by how long the High lasts. For a WS2812B about 0.4 µs is a 0 and about 0.8 µs a 1. The next bit begins 1.25 µs after the last in both cases. They have to be sent precisely, to 0.1 µs or so."
   need "Colours from three lights" "In one part there are a red, a green and a blue LED, each with a brightness from 0 to 255 (8 bits). Their light mixes and is seen as one colour. 0xFF4000 is red at 0xFF, the most, green at 0x40, about a quarter, and blue at 0: orange."
   step "D6 goes High and the first bit begins. DATA is at {V(DATA)}. U1 reads that as High, makes its output D5V {V(D5V)} and hands it to DIN of LED1."

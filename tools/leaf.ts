@@ -1,4 +1,4 @@
-// What the pages about all the examples share (the list, the order to learn in, the guide), and those last two: examples/path.html and examples/guide.html
+// What the pages about all the examples share (the list, the order to learn in, the guide), and all of those but the list: examples/path.html, examples/ways.html and examples/guide.html
 import { writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { draw } from "../src/index.ts";
@@ -11,9 +11,10 @@ import "../src/languages.ts";
 import { entries, LANGS, LEVELS, stars, type Words } from "./catalog.ts";
 import { CHAPTERS, GLOSSARY, type Piece } from "./guide.ts";
 import { GOALS, namesIn, needsOf, newIn, STAGES, WAY, type Stage } from "./path.ts";
+import { WAYS, waysOf } from "./ways.ts";
 
 const HOME = "https://github.com/Open-Embedded-Probe/wireglyph";
-export const PAGES = { index: { ja: "回路の一覧", en: "All circuits" }, path: { ja: "学ぶ順番", en: "The order to learn in" }, guide: { ja: "はじめてのガイド", en: "A guide for beginners" } } satisfies Record<string, Words>;
+export const PAGES = { index: { ja: "回路の一覧", en: "All circuits" }, path: { ja: "学ぶ順番", en: "The order to learn in" }, ways: { ja: "方式を比べる", en: "Ways compared" }, guide: { ja: "はじめてのガイド", en: "A guide for beginners" } } satisfies Record<string, Words>;
 type Here = keyof typeof PAGES;
 
 /** The same in both languages, of which a page shows the one it is read in. */
@@ -60,6 +61,7 @@ table{border-collapse:collapse;margin:10px 0;max-width:62em}th,td{text-align:lef
 .shapes{list-style:none;margin:10px 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,350px),1fr));gap:12px}.shapes li{display:grid;grid-template-columns:170px 1fr;gap:12px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 12px}.shapes img{width:170px;height:120px;object-fit:contain}.shapes p{margin:0;font-size:13px}
 figure{margin:14px 0}figure img{display:block;max-width:100%;max-height:260px}html[lang=ja] figure img.en,html[lang=en] figure img.ja,html[data-symbols=ansi] figure img.iec,html:not([data-symbols=ansi]) figure img.ansi{display:none}figcaption{max-width:46em;font-size:14px;color:var(--mute)}
 section>:is(ol,ul):is(.ja,.en) li+li{margin-top:3px}details{border-bottom:1px solid var(--line);padding:6px 0}summary{cursor:pointer;font-weight:650}details p{margin:6px 0 6px 1.1em;max-width:46em}.sum{white-space:pre-wrap;font-size:14px}
+.plain{list-style:none;margin:4px 0 0;padding:0;font-size:13px}.plain a{text-decoration:none}.ways{width:100%}.ways td:first-child{width:38%;min-width:180px}.ways td:nth-child(2){width:80px}.ways td:first-child a{text-decoration:none;font-weight:650}div[id]{scroll-margin-top:12px}
 .toc{columns:2 260px;margin:8px 0;padding-left:1.4em}@media print{#far,.list label,#open{display:none}}`;
 
 const page = (here: Here, title: Words, body: string, script: string): string => `<!DOCTYPE html>
@@ -114,6 +116,15 @@ for(const b of boxes)b.onchange=()=>{mine=done().filter((k)=>k!==b.dataset.done)
 function set(){look();mine=done();tell()}addEventListener("pageshow",set);set();if(location.hash)document.getElementById(location.hash.slice(1))?.scrollIntoView()`);
 }
 
+/** The circuits that do the same thing in different ways, side by side. */
+export function ways(): string {
+  const row = ({ name, says }: { name: string; says: Words }) => `<tr><td><a href="${name}.html">${both("span", titleOf(name))}</a></td><td>${levelOf(name)}</td><td>${both("span", says)}</td></tr>`;
+  const body = `${both("p", { ja: "同じことをするのに、いくつもの方法がある時の選び方です。似た回路を並べて、それぞれが向いている所と、弱い所を書きました。", en: "How to choose when there are several ways to do the same thing. Similar circuits stand side by side, each with what it is good for and what it is not." }).replaceAll('<p class="', '<p class="lead ')}
+<ul class="cards">${WAYS.map((g) => `<li><h4><a href="#${g.id}">${both("span", g.title)}</a></h4><ul class="plain">${g.ways.map((x) => `<li><a href="#${x.id}">${both("span", x.title)}</a></li>`).join("")}</ul></li>`).join("")}</ul>
+${WAYS.map((g) => `<section id="${g.id}">${both("h2", g.title)}\n${g.ways.map((x) => `<div id="${x.id}">${both("h3", x.title)}<div class="scroll"><table class="ways">${x.rows.map(row).join("")}</table></div></div>`).join("\n")}</section>`).join("\n")}`;
+  return page("ways", PAGES.ways, body, `function set(){look()}addEventListener("pageshow",set);set();if(location.hash)document.getElementById(location.hash.slice(1))?.scrollIntoView()`);
+}
+
 /** What to know beforehand, and all the words. */
 export function guide(): string {
   const piece = (p: Piece): string => {
@@ -142,7 +153,7 @@ export function around(name: string): string {
   const k = WAY.findIndex((x) => x.name === name); if (k < 0) return "";
   const { stage, part } = WAY[k]!, near = (at: number, words: Words) => { const x = WAY[at]; return x && (x.stage === stage || (x.stage.ground && stage.ground)) ? `<p>${both("span", words)} <a href="${x.name}.html">${both("span", titleOf(x.name))}</a></p>` : ""; };
   return `<style>.around{margin:28px 0 0;padding:12px 16px;border:1px solid var(--line);border-radius:10px;font-size:14px}.around p{margin:3px 0}.around a{color:var(--wire)}html[lang=ja] .around .en,html:not([lang=ja]) .around .ja{display:none}@media print{.around{display:none}}</style>
-<nav class="around"><p><a href="path.html#${name}">${both("span", PAGES.path)}</a>${LANGS.map((l) => `<span class="${l}" lang="${l}">${l === "ja" ? "：" : ": "}${esc(numbered(stage)[l])}${l === "ja" ? "　›　" : " › "}${esc(part.title[l])}</span>`).join("")}</p>${near(k - 1, { ja: "前の回路：", en: "Before this:" })}${near(k + 1, { ja: "次の回路：", en: "Next:" })}<p><a href="guide.html">${both("span", PAGES.guide)}</a></p></nav>`;
+<nav class="around"><p><a href="path.html#${name}">${both("span", PAGES.path)}</a>${LANGS.map((l) => `<span class="${l}" lang="${l}">${l === "ja" ? "：" : ": "}${esc(numbered(stage)[l])}${l === "ja" ? "　›　" : " › "}${esc(part.title[l])}</span>`).join("")}</p>${near(k - 1, { ja: "前の回路：", en: "Before this:" })}${near(k + 1, { ja: "次の回路：", en: "Next:" })}${waysOf(name).map((x) => `<p>${both("span", { ja: "ほかの方法と比べる：", en: "Compare the ways:" })} <a href="ways.html#${x.id}">${both("span", x.title)}</a></p>`).join("")}<p><a href="guide.html">${both("span", PAGES.guide)}</a></p></nav>`;
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) { writeFileSync("examples/path.html", path()); writeFileSync("examples/guide.html", guide()); }
+if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) { writeFileSync("examples/path.html", path()); writeFileSync("examples/ways.html", ways()); writeFileSync("examples/guide.html", guide()); }

@@ -32,6 +32,7 @@ pin MCU.D2      OUT    input
   note "CMP1 は 2 つの入力を比べ、IN が REF より高いか低いかを High と Low で答えます。ところが IN に雑音が乗っていると、境目の近くで何度も行き来し、OUT がばたつきます。R3 を外すと分かります。"
   note "R3 は、OUT の電圧を少しだけ入力に戻します。OUT が High になると P が少し持ち上がるので、IN が少し戻っただけでは Low になりません。上がる時と下がる時で境目がずれ、これをヒステリシスと呼びます。"
   note "R3 を小さくすると、境目のずれが大きくなります。雑音より大きく、読みたい変化より小さくします。"
+  note "この図は、IN が高いと OUT が High になる形です。IN を − の入力に入れ、境目の電圧を + の入力に入れて、OUT から + の入力へ抵抗で戻すと、High と Low が逆になる形になります。この形では、信号の側に、戻した電流が流れません。"
 
 @learn
   need comparator divider rc-time noise hysteresis
@@ -60,6 +61,7 @@ pin MCU.D2      OUT    input
   note "CMP1 compares its two inputs and answers with High or Low whether IN is above or below REF. With noise on it, though, IN goes to and fro near the threshold and OUT wavers. Take R3 out to see it."
   note "R3 leads a little of the voltage of OUT back to the input. Once OUT is High, P is lifted a little, so that it does not go Low again as soon as IN comes back a bit. The threshold is another one up than down: this is called hysteresis."
   note "A smaller R3 moves the two thresholds further apart. Make that more than the noise and less than the change you want to see."
+  note "Here OUT is High when IN is high. Put IN on the − input instead, the threshold on the + input, and a resistor from OUT back to the + input, and High and Low are swapped. That way none of the current that is fed back flows into the signal."
   step "SENSOR went High at 2 ms, and C1 is filling little by little through R1. IN is at {V(IN)}. P, the + input of CMP1, is below the {V(REF)} of REF that VR1 sets, so OUT is Low."
   step "P lies between IN and OUT, divided by R2 and R3. OUT is at 0 V now, so P is at {V(P)}, a little lower than the {V(IN)} of IN. Though IN is close to REF, nothing switches until P gets there."
   step "At 9.5 ms the noise pushed IN up, and P went over REF at last. OUT goes to {V(OUT)}. Now R3 pulls P up towards OUT, so P jumps to {V(P)}, higher than the {V(IN)} of IN."

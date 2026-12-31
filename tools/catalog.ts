@@ -61,9 +61,17 @@ export const GROUPS: { id: string; title: Words; examples: string }[] = [
 led 1
 led-low 1
 led-three 1
+led-share 1
+led-series 2
+led-pwm 1 pwm
 button 1 time
+button-high 1 time
 pot 1 adc
+pot-rheostat 1
+pot-taper 1
 divider 1 rule level adc
+resistors 1 rule
+batteries 1 rule battery
 thevenin 2 rule
 superposition 2 rule
 diodes 1
@@ -95,6 +103,7 @@ led-constant 3 current
 led-matrix 3 pins display
 led-charlie 3 pins display
 led-digits 3 pins display
+led-digits-anode 3 pins display
 led-matrix-shift 4 pins display spi
 segment-decoder 3 pins display gate
 digit-counter 4 display gate memory
@@ -133,6 +142,7 @@ i2c-bus 2 i2c
 i2c-two 3 i2c
 i2c-switch 4 i2c pins sensor
 spi 3 spi memory
+spi-modes 3 spi memory
 spi-two 3 spi
 one-wire 3 wire1
 rs232 3 serial level
@@ -164,7 +174,8 @@ clip 2 guard
 i2c-shift 4 i2c level
 i2c-shift-ic 4 i2c level memory
 level-both 3 level
-optocoupler 3 level guard` },
+optocoupler 3 level guard
+optocoupler-npn 3 level guard sensor` },
   { id: "opamp", title: { ja: "オペアンプ", en: "Op-amps" }, examples: `
 follower 2 adc
 amplify 3 amplify adc current
@@ -178,6 +189,7 @@ integrator 3
 differentiator 3
 amp-log 4 amplify
 rectifier-precise 4
+rectifier-full 4
 peak-hold 3 memory
 sample-hold 3 memory adc
 hysteresis 3
@@ -185,10 +197,13 @@ hysteresis-loop 3
 window 3
 op-amp-model 5 amplify inside
 adc-flash 3 adc inside
+adc-sar 3 adc inside
 adc-slope 4 adc time
 adc-sigma 5 adc inside` },
   { id: "transistor", title: { ja: "トランジスターと MOSFET の基本", en: "Basics of transistors and MOSFETs" }, examples: `
 amp-emitter 4 amplify
+bias 3 rule amplify
+amp-base 4 amplify
 small-signal 4 amplify
 follower-model 4 amplify
 cascode 5 amplify
@@ -203,9 +218,11 @@ darlington 3
 mirror 3 current inside
 diff-pair 4 amplify inside
 push-pull 3 amplify
+push-pull-ab 4 amplify
 push-pull-op 4 amplify
 amp-386 3 amplify sound
 amp-audio 5 amplify sound
+amp-bridge 3 amplify sound
 amp-switching 5 amplify sound pwm
 cmos-inverter 3 gate inside
 cmos-nand 3 gate inside
@@ -222,6 +239,7 @@ filter-band 4 filter
 filter-notch 4 filter
 filter-lc 3 filter
 resonance 3 filter
+resonance-parallel 3 filter
 matching 3 sound
 clamp 2
 envelope 3` },
@@ -259,7 +277,10 @@ high-side-array 3
 shift-sink 4 pins spi
 ir 2 pwm
 speaker 2 sound pwm
+buzzer 2 sound
 relay 2
+relay-contacts 2
+relay-fast 3 guard
 relay-ic 2
 relay-mos 2
 relay-hold 3 memory
@@ -275,6 +296,7 @@ motor-bipolar 4 pwm
 stepper 4 motor current
 stepper-direct 4 motor current
 stepper-unipolar 3 motor
+stepper-half 3 motor
 select 2 motor
 h-bridge 3 motor
 h-bridge-12v 5 motor
@@ -322,6 +344,7 @@ supercap 2 supply battery
 solar 2 battery supply
 solar-charge 2 battery supply
 power-or 3 supply battery usb
+power-or-mos 3 supply battery usb
 power-switch 2 supply sensor
 load-switch 3 supply
 inrush 4 supply guard

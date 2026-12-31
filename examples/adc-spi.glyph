@@ -30,6 +30,7 @@ pin AD1.VREF   VDD   power
   note "CS を Low にして、最初に High を送った所が始まりです（6 つ目のクロック）。続けて、入力を 1 つずつ使うという High、入力の番号の 0、0、0 を送ります。ここでは CH0 です。"
   note "番号を受け取ると、その時の電圧を中に取り込みます。次に Low を 1 つ返してから、数を上の桁から 1 つずつ返します。VR1 が 40 % なら 1638 で、2 進数では 0110 0110 0110 です。VR1 を動かすと、MISO の波が変わります。"
   note "数は、電圧 ÷ VREF × 4096 です。VREF を 3.3 V につなぐと、3.3 V までを 0.8 mV ずつ読めます。電源が 2.7 V の時、クロックは 1 MHz までです。入力につなぐ抵抗が大きいと、取り込みが間に合わず、低めに読むことがあります。"
+  note "始まりの High の次を Low にすると、CH0 と CH1 のような 2 本の組の差を測ります。ただし − の側は、GND から ±0.1 V までです。ブリッジのように両方が高い時は、MCP3425 のような差動入力の IC を使います。"
 
 @learn
   need divider adc spi binary clock pull-up sampling
@@ -59,6 +60,7 @@ pin AD1.VREF   VDD   power
   note "With CS Low, the first High that is sent is the start (the 6th clock). After it comes a High, for inputs that are used one by one, and then the number of the input, 0, 0, 0: here that is CH0."
   note "Once it has the number it takes in the voltage there is at that time. Then it answers with one Low and after that with the number, the highest bit first. With VR1 at 40 % that is 1638, or 0110 0110 0110 in binary. Turn VR1 and the wave on MISO changes."
   note "The number is the voltage ÷ VREF × 4096. With VREF on 3.3 V it reads up to 3.3 V in steps of 0.8 mV. On a supply of 2.7 V the clock may go up to 1 MHz. With a large resistance before an input it has too little time to take the voltage in and may read low."
+  note "A Low right after the starting High makes it measure the difference of a pair such as CH0 and CH1. The − side has to stay within 0.1 V of GND, though. Where both are higher, as in a bridge, take an IC with differential inputs like the MCP3425."
   step "The MCU has taken CS Low. VR1 divides the supply and puts POT at {V(POT)}. That voltage is only waiting to be read. Nobody uses MISO yet, and R1 holds it at {V(MISO)}."
   step "The sixth bit of 0x06 (0000 0110): MOSI is at {V(MOSI)} for the first time. The first High after CS goes Low is what AD1 takes as the start. The five 0s before it only fill up the byte, so that the answer fits into whole bytes."
   step "The next 1 means that one input at a time is measured, against GND. The three bits after it are the number of the input, and 0, 0, 0 is CH0. With the number known, AD1 takes the voltage of POT into a small capacitor inside."

@@ -18,6 +18,7 @@ pin MCU.OUT  OUT  output
   measure current SPK1
   note "OUT を 1 秒に 1000 回入り切りすると、SPK1 に同じ回数だけ電流が流れて、1 kHz の音になります。回数を変えると音の高さが変わります。"
   note "スピーカーは 8 Ω しかないので、マイコンのピンに直接つなぐと、ピンの定格を超える電流が流れます。そこで Q1 が代わりに電流を流します。R2 は電流を抑える抵抗で、小さくするほど音が大きくなります。"
+  note "音を出す部品には、ブザーもあります。自励式は、電圧をかけるだけで決まった高さの音が鳴ります。他励式は、スピーカーと同じように、入り切りの速さで音の高さが決まります。"
 
 @learn
   need ohm bjt saturation output-pin frequency power
@@ -41,6 +42,7 @@ pin MCU.OUT  OUT  output
   title Sounding a speaker
   note "Switched on and off 1000 times a second, OUT sends as many pulses of current through SPK1, which makes a tone of 1 kHz. How often it does so sets the pitch."
   note "A speaker has only 8 Ω. Wired to a pin of the MCU it would take more current than the pin is made for, so Q1 carries it instead. R2 keeps the current down: the smaller it is, the louder the tone."
+  note "Buzzers make sounds, too. An active one gives its own tone as soon as it has a voltage. A passive one is like a speaker: how fast you switch it sets the tone."
   need "Speaker" "A current in the coil inside makes a force against a magnet, and that moves the cone, a sheet of paper or the like. As the current rises and falls the cone moves and pushes the air, which makes sound. How often this repeats in a second is the pitch, and how much the current changes is the loudness. A value such as 8 Ω is roughly the resistance of the coil."
   step "OUT is Low. The base of Q1 is at {V(B)}, so Q1 is off and no current flows. Both ends of SPK1 are at 5 V, and the cone of the speaker is at rest."
   step "OUT goes High. {I(R1)} flow through R1 into the base of Q1, and Q1 turns on. {I(SPK1)} flow from VCC through SPK1, R2 and Q1, and the cone is pushed one way."

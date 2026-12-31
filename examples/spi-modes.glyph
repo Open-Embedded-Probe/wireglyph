@@ -1,0 +1,62 @@
+title SPI のモード：どちらの変わり目で読むか
+part MODE0 3.3V
+part MODE3 3.3V
+part MODE1 3.3V
+DFF1  RA  DA  CKA
+DFF2  RB  DB  CKB
+DFF3  RC  DC  CKC
+pin MODE0.MOSI  DA   output
+pin MODE0.SCK   CKA  output
+pin MODE3.MOSI  DB   output
+pin MODE3.SCK   CKB  output
+pin MODE1.MOSI  DC   output
+pin MODE1.SCK   CKC  output
+@drive
+  time 5u
+  MODE0.MOSI on 0.5u..1.5u 2.5u..4.5u
+  MODE0.SCK on 1u..1.5u every 1u times 4
+  MODE3.MOSI on 0.5u..1.5u 2.5u..5u
+  MODE3.SCK on 0..0.5u 1u..1.5u 2u..2.5u 3u..3.5u 4u..5u
+  MODE1.MOSI on 1.05u..2.05u 3.05u..5u
+  MODE1.SCK on 1u..1.5u every 1u times 4
+
+@show
+  wave RA RB RC
+  at 2.25u
+  note "SPI は、クロックが変わる瞬間にデータを 1 桁ずつ読みます。待っている間のクロックが Low か High か（CPOL）と、読むのが 1 つ目の変わり目か 2 つ目か（CPHA）で、モード 0 から 3 までの 4 通りがあります。"
+  note "図では、同じ 1、0、1、1 を 3 つのモードで送り（MODE0、MODE3、MODE1 は、どれもそのモードに設定したマイコンです）、どれも「クロックが上がる瞬間に読む」部品で受けています。部品の中の読み取りを、D フリップフロップ 1 つで表しています。"
+  note "モード 0 は Low で待ち、上がる時に読みます。モード 3 は High で待ち、下がってから上がる時に読みます。どちらも読むのは上がる時なので、RA と RB は同じ 1、0、1、1 です。両方で動く部品が多いのは、このためです。"
+  note "モード 1 は、上がる時にデータを変え、下がる時に読んでもらう約束です。上がる時に読む部品では、変わる前の桁を読むので、RC は 1 桁遅れて 0、1、0、1 になります。エラーは出ず、値がおかしくなるだけです。"
+  note "モード 2 は、モード 0 のクロックを逆さにしたものです。部品のデータシートの図で、待っている間の高さと、データの真ん中にある変わり目を見て決めます。"
+
+@learn
+  need spi clock flip-flop high-low binary
+  step 0.25u "何も送っていない時です。モード 0 と 1 のクロック CKA と CKC は {V(CKA)}、モード 3 の CKB は {V(CKB)} で待っています。"
+  step 0.75u "モード 0 の MCU は、クロックを動かす前に、1 桁目の 1 を DA に出しておきます（{V(DA)}）。モード 3 では、CKB が下がるのに合わせて DB に出しました。モード 1 の DC は、まだ {V(DC)} です。"
+  step 1.25u "クロックが上がりました。1 つ目と 2 つ目のフリップフロップは、もう出ていた 1 を読み、RA も RB も {V(RA)} です。"
+  step 1.25u "モード 1 の DC は、クロックが上がったのを合図に、少し遅れて {V(DC)} に変わります。フリップフロップが読んだのは変わる前の 0 なので、RC は {V(RC)} です。"
+  step 1.75u "クロックが下がりました。モード 0 と 3 は、ここで次の桁に変えます。モード 1 のデータは、今が読む時です。DC は {V(DC)} で落ち着いていますが、この部品は読みません。"
+  step 2.25u "2 回目に上がった時、RA と RB は 2 桁目の 0 を読んで {V(RA)} です。RC は今ごろ 1 桁目の 1 を読んで {V(RC)} になりました。この後もずっと、1 桁ずつ遅れます。"
+  calc 2 * 2 "モードの数です。待つ高さが 2 通り、読む変わり目が 2 通りあります。"
+  calc 1 / 1us Hz "この図のクロックの速さです。1 回で 1 桁を送ります。"
+  calc 1us / 2 s "モード 0 で、データを出してから読まれるまでの時間です。部品は、読む前後の数 ns から数十 ns の間、データが動かないことを求めます。クロックを速くするほど、余裕が減ります。"
+
+@style
+  lang ja
+
+@text en
+  title The modes of SPI: at which edge data are read
+  note "SPI reads one bit each time its clock changes. The clock waits either Low or High (CPOL), and bits are read at either the first or the second change (CPHA). That makes four modes, 0 to 3."
+  note "Here the same 1, 0, 1, 1 is sent in three modes (MODE0, MODE3 and MODE1 are each an MCU set to that mode), each time to a part that reads as the clock goes up. A single D flip-flop stands for the reading inside the part."
+  note "Mode 0 waits Low and is read as the clock goes up. Mode 3 waits High, goes down, and is read as it goes up. Both are read on the way up, so RA and RB are the same 1, 0, 1, 1. That is why many parts work with either."
+  note "In mode 1 the data change as the clock goes up, to be read as it goes down. A part that reads on the way up gets the bit before the change, so RC comes one bit late: 0, 1, 0, 1. There is no error, only wrong values."
+  note "Mode 2 is mode 0 with the clock upside down. Look in the datasheet at where the clock waits, and at which edge falls in the middle of the data."
+  step "Nothing is being sent. The clocks of modes 0 and 1, CKA and CKC, wait at {V(CKA)}, that of mode 3, CKB, at {V(CKB)}."
+  step "In mode 0 the MCU puts the first bit, a 1, on DA before the clock moves ({V(DA)}). In mode 3 it put it on DB just as CKB went down. In mode 1, DC is still at {V(DC)}."
+  step "The clocks have gone up. The first two flip-flops read the 1 that was already there, and RA and RB are both at {V(RA)}."
+  step "In mode 1, DC changes to {V(DC)} only after the clock has gone up. The flip-flop read the 0 from before, so RC is at {V(RC)}."
+  step "The clocks have gone down. In modes 0 and 3 the next bit is put out now. In mode 1 this is the time to read: DC has settled at {V(DC)}, but this part does not look."
+  step "On the second way up, RA and RB read the second bit, a 0, and are at {V(RA)}. RC has only now read the first bit, a 1, and is at {V(RC)}. It stays one bit late from here on."
+  calc "How many modes there are: two levels to wait at, times two edges to read at."
+  calc "The speed of the clock here. Each round sends one bit."
+  calc "The time from putting a bit out to its being read, in mode 0. A part wants the data to be still for some ns to tens of ns around that. The faster the clock, the less is left."

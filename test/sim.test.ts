@@ -7,7 +7,7 @@ import { layout } from "../src/layout.ts";
 import { alertsOf, axisOf, momentOf, readersOf, stripOf, wavesOf } from "../src/moving.ts";
 import { doubts, endOf, floating, isLively, isSteady, pinId, simulate, sweep } from "../src/sim.ts";
 import { still } from "../src/still.ts";
-import { showOf } from "../src/value.ts";
+import { showOf, wiperAt } from "../src/value.ts";
 import "../src/languages.ts";
 
 const run = (text: string, values = {}) => { const doc = parse(text); assert.deepEqual(doc.diagnostics, [], text); return { doc, r: simulate(doc, new Map(Object.entries(values))) }; };
@@ -468,6 +468,15 @@ test("a potentiometer divides by where its wiper is, and along its slider the sc
   // a current out of the wiper goes through one part of it only
   const loaded = parse("power V 5\nVR1 V W GND 1k 50%\nR1 W GND 100"), r = simulate(loaded);
   near(r.i.get("VR1/W")![0]!, r.i.get("R1")![0]!, 1e-9); near(r.i.get("VR1")![0]!, 5 / (500 + 1 / (1 / 500 + 1 / 100)), 1e-6);
+});
+
+test("the taper of a potentiometer says how its resistance goes with the angle", () => {
+  for (const taper of ["A", "B", "C", undefined] as const) { near(wiperAt(taper, 0), 0, 1e-12); near(wiperAt(taper, 1), 1, 1e-12); for (let p = 0; p < 1; p += 0.1) assert.ok(wiperAt(taper, p + 0.1) > wiperAt(taper, p)); }
+  near(wiperAt("A", 0.5), 0.15, 1e-3); near(wiperAt("B", 0.5), 0.5, 1e-12); near(wiperAt("C", 0.5), 0.85, 1e-3); near(wiperAt("C", 0.2), 1 - wiperAt("A", 0.8), 1e-12);
+  const of = (more: string) => parse(`power V 10\nVR1 V W GND 10k ${more}`), at = (more: string) => simulate(of(more)).v.get("W")![0]!;
+  near(at("50% A"), 1.5, 0.01); near(at("50% B"), 5, 0.01); near(at("C"), 8.5, 0.01); near(at("50%"), 5, 0.01); near(at("100% A"), 10, 0.01);
+  assert.equal(showOf(of("50% A").elements[0]!, 50), "10 kΩ (A) 50 %"); assert.equal(showOf(of("50%").elements[0]!, 50), "10 kΩ 50 %");
+  assert.match(parse("power V 10\nVR1 V W GND 10k 50% D").diagnostics[0]!.message, /taper/);
 });
 
 test("changes that are the same time but for the last digit are one", () => {

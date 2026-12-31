@@ -30,6 +30,7 @@ pin DR1.COM  VCC  power
   note "オンにしても 1C は 0 V にならず、0.8 V から 1 V ほど残ります。大きな電流を動かすために、中でトランジスターを 2 つ重ねているからです。5 V のリレーのコイルに届くのは 4.2 V ほどなので、リレーが動く電圧（5 V 用なら 3.75 V ほど）より高いことを確かめます。"
   note "COM は、コイルの電源につなぎます。コイルを切った時に起きる電圧を、中のダイオードがそこへ逃がします。つなぎ忘れると、1C の電圧が 50 V を超え、IC が壊れることがあります。"
   note "COM は 7 つに共通です。12 V と 5 V の負荷を混ぜる時は、いちばん高い 12 V につなぎます。5 V につなぐと、12 V の側から 5 V へ、オフの時も電流が流れ込みます。"
+  note "コイルに流している間だけ動くリレーのほかに、一瞬流すと切り替わり、そのまま保つラッチングリレーがあります。電池で使う時に向いています。接点の代わりに半導体で入り切りする SSR は、音も接点の減りもありませんが、オンでも電圧が残って熱くなり、オフでもわずかに流れます。"
 
 @learn
   need relay inductor bjt open-drain freewheel max-rating
@@ -59,6 +60,7 @@ pin DR1.COM  VCC  power
   note "Even when it is on, 1C does not come to 0 V: about 0.8 V to 1 V is left, as inside two transistors work one after the other to move a large current. The coil of a 5 V relay gets about 4.2 V. Check that this is more than the relay needs to move, about 3.75 V for one of 5 V."
   note "COM goes to the supply of the coil. The diodes inside lead there what the coil makes as it is switched off. If it is left out, the voltage of 1C goes over 50 V, which may destroy the IC."
   note "There is one COM for all seven. With loads on 12 V and on 5 V, join it to the highest, 12 V. On 5 V, a current would flow from the 12 V side into the 5 V supply even while all is off."
+  note "Besides relays that need a current for as long as they are on, there are latching ones: a short pulse switches them, and they stay. They suit batteries. A solid state relay (SSR) has a semiconductor instead of contacts. It makes no noise and does not wear, but some voltage is left across it, which makes heat, and a little current gets through when it is off."
   need "Darlington pair" "Two transistors stacked so that the current of the first goes into the base of the second. It is amplified twice, and less than 1 mA at the input can switch several hundred mA. In return the base of the second needs about 0.7 V, so even when on the output does not come down below about 0.7 V."
   step "IN1 and IN2 are both Low. All the transistors in DR1 are off and have let go of C1 and C2. C1 is at {V(C1)} through L1, and no current flows in L1."
   step "D5 goes High. {I(MCU.D5)} go from IN1 into DR1, and 1C pulls C1 down to {V(C1)}. The other {V(VCC,C1)} stand across L1. The current begins to grow and is {I(L1)} here. It flows from VCC through L1 and DR1 to GND."

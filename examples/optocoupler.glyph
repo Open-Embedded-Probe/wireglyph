@@ -25,6 +25,7 @@ pin MCU.IN   OUT  input
   note "SIG が 24 V になると、R1 を通って約 7 mA が LED に流れます。トランジスターは、その 50 %（CTR）まで流せます。R2 から来る 0.33 mA よりずっと多いので、OUT はほぼ 0 V になります。High と Low は、もとの信号と逆になります。"
   note "R1 を大きくしていくと、LED の電流が減り、OUT が Low まで下がらなくなります。CTR は部品ごとの差が大きく、年月でも下がるので、余裕を持って決めます。"
   note "図では両側とも GND と書いていますが、実際には別々にします。つないでしまうと、切り離した意味がなくなります。"
+  note "図の PLC は、High の時に 24 V を出します（PNP 出力）。GND へ引くだけの相手（NPN 出力）なら、R1 を 24 V につなぎ、LED の GND の側を相手の出力につなぎます。受ける側は、トランジスターを電源の側に、抵抗を GND の側に置くと、High と Low が逆になりません。"
 
 @learn
   need led isolation ohm pull-up saturation power
@@ -50,6 +51,7 @@ pin MCU.IN   OUT  input
   note "When SIG is at 24 V, about 7 mA flow through R1 into the LED. The transistor can carry up to 50 % of that, its CTR. That is much more than the 0.33 mA that come through R2, so OUT goes down to almost 0 V. High and Low are the other way round than in the signal."
   note "With a larger R1 there is less current in the LED, and in the end OUT no longer gets down to Low. The CTR differs a lot from part to part and gets less over the years, so leave some margin."
   note "The drawing says GND on both sides, but in reality they are two that are kept apart. Joined together, nothing would be kept apart any more."
+  note "The PLC here gives 24 V for a High (a PNP output). For one that only pulls down to GND (an NPN output), join R1 to 24 V and the other end of the LED to that output. On the side of the MCU, put the transistor towards the supply and the resistor towards GND, and High and Low are not swapped."
   need "Optocouplers" "In one part there are an LED and, facing it, a transistor that carries a current when light falls on it. The CTR (current transfer ratio) tells how much the transistor can carry, in % of the current in the LED. With 50 %, 10 mA in the LED allow up to 5 mA."
   step "While SIG is at {V(SIG)} no current flows in the LED of PC1 and it is dark. The transistor inside is off too, so R2 pulls OUT up to the supply, {V(OUT)}."
   step "The PLC takes SIG to {V(SIG)}. {I(R1)} flow through R1 into the LED, which lights up inside. Only {V(A)} are left across the LED, so R1 takes the other {V(SIG,A)}."

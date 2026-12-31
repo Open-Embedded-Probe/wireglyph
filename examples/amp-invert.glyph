@@ -16,6 +16,7 @@ OP1  OUT GND  N   ±5V
   note "R1 に流れる電流は IN ÷ R1 です。OP1 の入力には電流が流れないので、同じ電流がそのまま R2 を通ります。だから OUT は IN の R2 ÷ R1 倍、ここでは 4.7 倍になり、上下が逆になります。"
   note "V1 か R2 を大きくすると、OUT は電源の ±5 V で頭打ちになります。その間は N も 0 V から離れます。"
   note "信号を出す側から見ると、R1 が GND につながっているのと同じです。大きな抵抗を持つ信号源では、R1 が小さいと信号が減ります。"
+  note "信号を + の入力に入れる形が、非反転増幅です。向きが変わらず、信号の側から電流をほとんど取りませんが、1 倍より小さくはできません。反転増幅は、R1 を通して信号の側から電流を取る代わりに、1 倍より小さくもでき、いくつもの信号を足せます。"
 
 @learn
   need sine ohm opamp feedback virtual-short gain
@@ -40,6 +41,7 @@ OP1  OUT GND  N   ±5V
   note "The current through R1 is IN / R1. No current goes into OP1, so the same current goes on through R2. OUT is therefore R2 / R1 times IN, here 4.7 times, and upside down."
   note "With V1 or R2 larger, OUT gets no further than the ±5 V of the supply. As long as it is there, N leaves 0 V too."
   note "To whatever gives the signal, it is as if R1 went to GND. A source with a large resistance loses some of its signal if R1 is small."
+  note "With the signal at the + input it is a non-inverting amplifier. That one keeps the signal the right way up and takes next to no current from it, but its gain is never below 1. The inverting one takes a current through R1, but can also make a signal smaller, or add several of them."
   step "At first IN is at 0 V. The + input of OP1 is at GND, 0 V, as well. There is no difference anywhere and no current. OUT is at {V(OUT)} too."
   step "IN has risen to {V(IN)}. Through R1 it would lift N, but OP1 lowers OUT so that N stays the same as the 0 V at its + input. N is at {V(N)}, as good as 0 V."
   step "R1 has {V(IN)} at its end on IN and about 0 V at its end on N. All of the difference is across R1, and {I(R1)} flow from IN to N. The current in R1 depends on IN and R1 alone."

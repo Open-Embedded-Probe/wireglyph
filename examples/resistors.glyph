@@ -1,0 +1,49 @@
+title 抵抗をつなぐ 2 つの方法：直列と並列
+V1  A GND  5V
+R1  A MID  1k
+R2  MID GND  2k
+V2  B GND  5V
+R3  B GND  1k
+R4  B GND  2k
+
+@show
+  slider R1 R3 100..10k
+  slider R2 R4 100..10k
+  wave MID
+  measure current V1
+  measure current V2
+  note "上は、2 本の抵抗を 1 列につないだ直列です。下は、同じ 2 本を同じ 2 点の間に並べた並列です。電源はどちらも 5 V です。"
+  note "直列では、どちらの抵抗にも同じ電流が流れ、電圧を分け合います。並列では、どちらにも同じ電圧がかかり、電流が分かれます。"
+  note "合わせた値は、直列では足し算で大きくなり、並列ではどちらの 1 本よりも小さくなります。ちょうどよい値がない時は、2 本を組み合わせて作れます。熱も 2 本に分かれるので、大きな電力を受け持たせる時にも使います。"
+
+@learn
+  need voltage current ohm series-parallel kirchhoff
+  step "直列の方です。電流の通り道は 1 本だけなので、R1 と R2 には同じ {I(R1)} が流れます。V1 から出る電流も同じです。"
+  step "直列の電圧は、抵抗の大きさに比例して分かれます。R1 が {V(A,MID)}、2 倍の R2 が 2 倍の {V(MID)} です。足すと 5 V になります。"
+  step "並列の方です。R3 も R4 も、両端が 5 V と GND につながっているので、それぞれに 5 V がそのままかかります。電流は、R3 が {I(R3)}、2 倍の R4 が半分の {I(R4)} です。"
+  step "V2 からは、2 つを足した {I(V2)} が出ています。同じ 2 本の抵抗なのに、直列の {I(V1)} よりずっと多く流れます。"
+  step R2=10k R4=10k "R2 と R4 を 10 kΩ に増やしました。直列では、全体の電流が {I(V1)} まで減ります。並列では、R3 の電流は {I(R3)} のままで、R4 の分だけが減って、合計は {I(V2)} です。並んだ道は、互いに影響しません。"
+  calc Rs = R1 + R2 Ω "直列の合計です。"
+  calc V1 / Rs A "直列に流れる電流です。"
+  calc Rp = par(R3, R4) Ω "並列の合計です。どちらの 1 本よりも小さくなります。"
+  calc V2 / Rp A "並列で、電源から出る電流です。"
+  calc V2^2 / R3 W "R3 の熱です。並列では、値の小さい抵抗の方が熱くなります。直列では、値の大きい方が熱くなります。"
+
+@style
+  lang ja
+
+@text en
+  title Two ways to connect resistors: in series and in parallel
+  note "At the top the two resistors are in a row: in series. At the bottom the same two lie side by side between the same two points: in parallel. Both have a supply of 5 V."
+  note "In series both have the same current and share the voltage. In parallel both have the same voltage and the current splits."
+  note "In series they add up to more. In parallel they come to less than either alone. If you do not have the value you want, make it out of two. The heat is shared as well, which helps where there is a lot of power."
+  step "The two in series. There is only one way for the current, so R1 and R2 have the same {I(R1)}, and that is also what V1 gives."
+  step "In series the voltage is shared in proportion: {V(A,MID)} across R1, and twice that, {V(MID)}, across R2, which is twice as large. Together they make 5 V."
+  step "The two in parallel. Both R3 and R4 have one end at 5 V and the other at GND, so each has the whole 5 V. R3 takes {I(R3)}, and R4, twice as large, half of that: {I(R4)}."
+  step "V2 gives both together, {I(V2)}. With the very same resistors, that is far more than the {I(V1)} in series."
+  step "R2 and R4 are now 10 kΩ. In series the whole current falls to {I(V1)}. In parallel R3 keeps its {I(R3)}, only R4 takes less, and together they take {I(V2)}. Ways side by side do not disturb each other."
+  calc "Both in series."
+  calc "The current in series."
+  calc "Both in parallel: less than either of them."
+  calc "What the supply gives in parallel."
+  calc "The heat in R3. In parallel the smaller resistor gets hotter, in series the larger one."

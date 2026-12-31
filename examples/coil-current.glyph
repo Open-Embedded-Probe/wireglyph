@@ -18,6 +18,7 @@ D1   GND A
   note "SW1 を閉じると、コイルははじめ電流を通しません。L1 ÷ R1、ここでは約 1 ms で 63 % に達し、その 5 倍ほどの時間で、R1 だけで決まる約 50 mA に落ち着きます。"
   note "SW1 を開いても、コイルの電流はすぐには止まりません。流れ続けようとして A を GND より低く引き下げ、D1 を通って回りながら、少しずつ減ります。"
   note "D1 がないと、電流の行き場がなくなり、A はマイナス何百 V にもなって、接点に火花が飛ぶか、つないだ部品が壊れます。リレーやモーターに必ずダイオードを付けるのは、このためです。"
+  note "交流のコイルには、ダイオードを使えません。抵抗とコンデンサーを直列にしたものか、バリスターを並べます。"
 
 @learn
   need ohm inductor diode freewheel stored
@@ -41,6 +42,7 @@ D1   GND A
   note "When SW1 closes, the coil passes no current at first. After L1 / R1, here about 1 ms, it is at 63 %, and after some five times as long it has settled at what R1 alone would allow, about 50 mA."
   note "When SW1 opens, the current does not stop at once. The coil keeps it going: it pulls A under GND, and the current goes round through D1 and dies away."
   note "Without D1 the current has nowhere to go. A gets to minus hundreds of volts, and either a spark jumps at the contact or something that is joined to it breaks. That is why a relay or a motor always gets a diode."
+  note "For a coil on AC a diode does not work. A resistor and a capacitor in series, or a varistor, go across it instead."
   step "At first SW1 is open. The loop is broken, no current flows, and A and B are both at {V(A)}."
   step "SW1 closes and A goes to {V(A)}. The current of a coil can only grow from 0 little by little, and it is still {I(L1)}. Only {V(A,B)} are across R1; all the rest, {V(B)}, is across L1. That voltage is what makes the current grow."
   step "The current has grown to {I(L1)}. R1 now takes {V(A,B)}, and {V(B)} are left for L1. The less voltage L1 has, the slower its current grows, so the curve flattens out."

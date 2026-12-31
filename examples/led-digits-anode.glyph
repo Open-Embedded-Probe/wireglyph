@@ -1,0 +1,70 @@
+title アノードコモンの 7 セグメント LED を光らせる
+power VDD 5
+Q1    D0  B0  VDD  100 pnp
+Q2    D1  B1  VDD  100 pnp
+R1    B0  P0  1k
+R2    B1  P1  1k
+LED1  D0  A   1.8V  "0 桁目の A"
+LED2  D0  B   1.8V  "0 桁目の B"
+LED3  D1  A   1.8V  "1 桁目の A"
+LED4  D1  B   1.8V  "1 桁目の B"
+R3    A   PA  330
+R4    B   PB  330
+part MCU 5V
+pin MCU.D0  P0 output
+pin MCU.D1  P1 output
+pin MCU.A   PA output 25
+pin MCU.B   PB output 25
+@drive
+  time 16m
+  MCU.D0 on 0..0.2m 4m..8.2m 12m..16m
+  MCU.D1 on 0..4.2m 8m..12.2m
+  MCU.A on 0..4.1m 8.1m..12.1m
+
+@show
+  slider R3 R4 100..1k
+  wave P0 P1 together
+  wave LED1 LED2 LED3 LED4
+  zoom 3.9m..4.4m "桁を切り替える所"
+  at 6m
+  measure current LED3 max 20m
+  note "7 セグメント LED には 2 種類あります。桁ごとに ＋ の側（アノード）がまとまったのがアノードコモン、− の側（カソード）がまとまったのがカソードコモンです。見た目は同じなので、型番で確かめます。図はアノードコモンで、2 桁の A と B だけを描いています。"
+  note "桁は、PNP トランジスターで電源につなぎます。PNP はベースを引き下げるとオンになるので、P0 や P1 は Low で点きます。セグメントも、端子を Low にした所が光ります。どちらも、カソードコモンの時と逆です。"
+  note "0 桁目の間は B だけ、1 桁目の間は A と B を Low にしています。点ける数字を決める表を、カソードコモン用から作り替える時は、0 と 1 をすべて逆にします。"
+  note "桁のトランジスターには、光るセグメントすべての電流が流れます。端子では足りないので、間に入れます。マイコンが 3.3 V で LED の電源が 5 V だと、High にしても PNP が切れないので、NPN か MOSFET をもう 1 つ足すか、専用の IC を使います。"
+
+@learn
+  need led bjt saturation multiplex high-low ohm
+  step 0.1m "P0、P1、PA が High、PB が Low です。Q1 も Q2 もオフで、桁に電源が来ていないので、PB が Low でも、どの LED も光りません。"
+  step 2m "P0 が Low になりました。VDD から Q1 のエミッター、ベース、R1 を通って {I(R1)} が流れ、Q1 がオンになります。D0 は {V(D0)} で、ほぼ電源と同じです。"
+  step 2m "PB が Low なので、電流は D0 から LED2、R4 を通って PB へ {I(LED2)} 流れます。PA は High で、LED1 の両端の電圧が足りないので、A は光りません。0 桁目は B だけです。"
+  step 4.1m "桁を切り替える時は、いったん P0 も P1 も High にして、全部を消します。その間に PA を Low に変えます。消さずに変えると、次の桁の形が、前の桁にうっすらと映ります。"
+  step 6m "P1 が Low になり、Q2 がオンです。PA も PB も Low なので、LED3 と LED4 に {I(LED3)} ずつ流れます。Q2 には、合わせて {I(Q2)} が流れています。"
+  calc I = (VDD - 1.8V) / (R3 + 25Ω) A "1 つのセグメントに流れる電流の目安です。25 Ω は、図の端子の中の抵抗です。"
+  calc I * 8 A "小数点も入れて 8 個すべてが光る時に、桁のトランジスターが流す電流です。"
+  calc (VDD - 0.7V) / R1 A "Q1 のベースの電流です。上の電流を流すには、その 1/20 ほどあると安心です。足りない時は R1 を小さくします。"
+  calc I / 2 A "2 桁を交代で光らせるので、平均の電流は半分以下です。暗ければ、R3 と R4 を小さくします。"
+
+@style
+  lang ja
+
+@text en
+  title Lighting seven-segment displays with common anodes
+  LED1 "A of digit 0"
+  LED2 "B of digit 0"
+  LED3 "A of digit 1"
+  LED4 "B of digit 1"
+  zoom "from digit to digit"
+  note "There are two kinds of seven-segment displays: with the plus sides of a digit joined (common anode) or the minus sides (common cathode). They look the same, so check the type. This one is for common anodes and shows only A and B of two digits."
+  note "A PNP transistor joins a digit to the supply. It turns on when its base is pulled down, so P0 and P1 light their digit with a Low. A segment, too, lights where its pin is Low. Both are the opposite of common cathodes."
+  note "For digit 0 only B is Low, for digit 1 both A and B are. To turn a table of digits made for common cathodes into one for this, change every 0 into a 1 and every 1 into a 0."
+  note "The transistor of a digit carries the current of all segments that are lit, too much for a pin. With an MCU at 3.3 V and LEDs at 5 V, a High does not turn the PNP off; add an NPN or a MOSFET, or take an IC made for this."
+  step "P0, P1 and PA are High and PB is Low. Q1 and Q2 are both off. With no supply for the digits no LED is lit, even though PB is Low."
+  step "P0 has gone Low. {I(R1)} flow from VDD through the emitter and base of Q1 and through R1, and Q1 is on. D0 is at {V(D0)}, nearly the supply."
+  step "PB is Low, so {I(LED2)} flow from D0 through LED2 and R4 into PB. PA is High, which leaves too little across LED1, and A stays dark. Digit 0 shows B alone."
+  step "To go on to the next digit, P0 and P1 are both High for a moment and all is dark. Meanwhile PA goes Low. Without that pause the shape of the next digit would show faintly on this one."
+  step "P1 has gone Low and Q2 is on. PA and PB are both Low, so {I(LED3)} flow in LED3 and as much in LED4. Q2 carries both, {I(Q2)}."
+  calc "About the current of one segment. 25 Ω is the resistance inside the pins here."
+  calc "What the transistor of a digit carries when all eight segments, with the point, are lit."
+  calc "The current of the base of Q1. For the current above, about a twentieth of it is a safe value. If it is too little, make R1 smaller."
+  calc "With two digits in turn the average current is at most half. If that is too dim, make R3 and R4 smaller."

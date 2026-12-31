@@ -24,6 +24,7 @@ pin U1.VOUT  OUT  output
   note "MCP4725 は、I2C で送った 12 bit の数を、電圧にして出す IC です。電源の電圧を 4096 に分けるので、3.3 V なら 1 段は約 0.8 mV です。"
   note "番地の後の 2 バイトが、出す数です。0x04 0x00 は 1024 で、3.3 V × 1024 ÷ 4096 = 0.825 V になります。次の 0x0C 0x00 は 3072 で、2.475 V です。送る前は、新品の記憶にある 2048 で、電源の半分が出ています。"
   note "PWM とコンデンサーで作る電圧と違い、リップルがなく、つなぐ先の抵抗でもほとんど変わりません。ただし電源の電圧が基準なので、電源が揺れると出力も同じ割合で揺れます。"
+  note "ここでの送り方は、出力だけを変えます。電源を切ると忘れ、次は中の記憶にある数から始まります。記憶にも書く送り方もありますが、数十 ms かかり、書ける回数にも限りがあるので、毎回は使いません。"
 
 @learn
   need dac i2c binary pull-up source-ohms
@@ -48,6 +49,7 @@ pin U1.VOUT  OUT  output
   note "An MCP4725 makes a voltage from a number of 12 bits that is sent over I2C. It divides its supply by 4096, so with 3.3 V one step is about 0.8 mV."
   note "The two bytes after the address are the number. 0x04 0x00 is 1024, which makes 3.3 V × 1024 ÷ 4096 = 0.825 V. 0x0C 0x00, the next, is 3072 and makes 2.475 V. Before that there is half the supply, by the 2048 that a new one has in its memory."
   note "A voltage made with PWM and a capacitor has a ripple and goes down with what is connected. This one has no ripple and hardly changes. But it goes by its supply, so when that is unsteady, the output is so by the same share."
+  note "What is sent here changes only the output. Without power it is forgotten, and the next start takes the number in its memory. That can be written too, but it takes some tens of ms and wears the memory out, so not every time."
   step "Nothing has been sent. When it is switched on, U1 puts out the number in its memory. In a new one that is 2048, the middle, so OUT is at {V(OUT)}. {I(R3)} flow through R3."
   step "The MCU has called address 0x60, and U1 pulls SDA to {V(SDA)} to answer. No number has arrived yet, and OUT is still at {V(OUT)}."
   step "The sixth bit of 0x04 (0000 0100), the first byte of the number. SDA is at {V(SDA)}, a 1. In this part the lower four bits of the first byte are the top four of the number, so it is one of twelve bits that begins with 0100."

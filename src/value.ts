@@ -19,7 +19,7 @@ export function parseValue(text: string, unit: string): number | null {
 /** An element's value as it stands beside it. */
 export function showOf(e: Valued, value: number): string {
   const { kind, ohms, amps, volts } = e, own = showTurn(e, value);
-  if (kind === "VR") return `${showValue(ohms!, "Ω")} ${own}`;
+  if (kind === "VR") return `${showValue(ohms!, "Ω")}${e.taper ? ` (${e.taper})` : ""} ${own}`;
   if (e.from) return `${kind === "E" || kind === "CF" ? "×" : ""}${own} ${kind === "E" || kind === "CF" ? "" : "× "}${e.from.ref ? `I(${e.from.ref})` : `V(${e.from.nets.filter((n, k) => !k || n !== "GND").join(", ")})`}`;
   if (kind === "TL") return `${showValue(ohms!, "Ω")} ${own}`;
   if (kind === "PV") return `${showValue(volts!, "V")} ${showValue(amps!, "A")}${value === 100 ? "" : ` (${own})`}`;
@@ -40,7 +40,7 @@ export function showOf(e: Valued, value: number): string {
   return e.form === "tvs" ? `Vbr ${own}` : (({ M: "Vth ", LED: "Vf ", D: "Vz ", PC: "CTR ", TH: "Igt ", REF: "Vref " } as Record<string, string>)[kind] ?? "") + own + (ohms === null ? "" : ` ${showValue(ohms, "Ω")}`) + (amps === null ? "" : ` (${showValue(amps, "A")})`) + (volts === null ? "" : ` (${showValue(volts, "V")})`);
 }
 export const UNIT: Record<string, string | undefined> = { R: "Ω", C: "F", L: "H", LED: "V", D: "V", Q: "", M: "V", LOAD: "A", VR: "%", REG: "V", PC: "%", V: "V", I: "A", NTC: "°C", LDR: "lx", F: "A", J: "V", T: "", MOT: "A", X: "Hz", TH: "A", REF: "V", PT: "lx", PD: "lx", OP: "", FB: "Ω", TS: "°C", CMC: "H", PV: "%", E: "", G: "S", H: "Ω", CF: "", TL: "s", PTC: "A" };
-type Valued = Pick<Element, "kind" | "form" | "value" | "ohms" | "amps" | "volts" | "wave" | "turn" | "beta" | "p" | "chip" | "from">;
+type Valued = Pick<Element, "kind" | "form" | "value" | "ohms" | "amps" | "volts" | "wave" | "turn" | "beta" | "p" | "chip" | "from"> & Partial<Pick<Element, "taper">>;
 /** What stands beside the name of a part: what it is, its supply, and how warm it is. */
 /** What the value on the line of a part is in, where it measures something. */
 export const unitOfPart = (p: { lit?: true; far?: true; tilt?: true } | undefined): "lx" | "cm" | "°" | "°C" => (p?.lit ? "lx" : p?.far ? "cm" : p?.tilt ? "°" : "°C");
@@ -82,6 +82,9 @@ export function power(x: number, y: number): number {
   for (let n = Math.abs(y), by = x; n; n = Math.floor(n / 2), by *= by) if (n % 2) all *= by;
   return y < 0 ? 1 / all : all;
 }
+/** How much of a potentiometer lies between its wiper and the end named last, from 0 to 1, when it is turned so far. An audio taper (A) has 15 % of it half way; a C is the same from the other end. */
+export const wiperAt = (taper: "A" | "B" | "C" | undefined, turned: number): number => (taper === "C" ? 1 - wiperAt("A", 1 - turned) : taper === "A" ? (power(TAPER, turned) - 1) / (TAPER - 1) : turned);
+const TAPER = (0.85 / 0.15) * (0.85 / 0.15);
 /** What such a one lets through from its input to its output, and how that goes with each: what is needed to hold its output, no more than its input allows, and no more than it can. */
 export function regulated(volts: number, { drop, ohms, most }: (typeof REGULATORS)[string], stiff: number, vi: number, vo: number): [number, number, number] {
   const over = (x: number, by: number): [number, number] => (x > 40 * by ? [x, 1] : [by * Math.log1p(Math.exp(x / by)) + 1e-300, 1 / (1 + Math.exp(-x / by))]);

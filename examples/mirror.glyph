@@ -12,6 +12,7 @@ R2   VCC C   1k     "使う側"
   note "Q1 はベースとコレクターをつないであるので、R1 で決まる電流（約 1 mA）を流すのにちょうどよいベースの電圧に、自分で落ち着きます。"
   note "Q2 のベースは同じ電圧なので、同じトランジスターなら同じ電流を流します。R2 を変えても、電流はほとんど変わりません。R2 が大きすぎて C が 0 V 近くまで下がると、流しきれなくなります。"
   note "IC の中では、1 つの基準の電流をあちこちに配るのに、この形をいくつも使います。別々に買ったトランジスターでは特性がそろわず、温度の差でも電流がずれます。2 つを 1 つに収めた部品を使うか、それぞれのエミッターに抵抗を入れます。"
+  note "この形は、使う側から電流を吸い込みます。使う側の片方を GND につなぎたい時は、上下を入れ替え、PNP を 2 つ使って電源の側から押し出します。"
 
 @learn
   need ohm kirchhoff bjt constant-current
@@ -35,6 +36,7 @@ R2   VCC C   1k     "使う側"
   note "Q1 has its base joined to its collector. So it settles by itself at just the voltage of the base that lets the current set by R1 through, about 1 mA."
   note "The base of Q2 has the same voltage, so an equal transistor carries an equal current. R2 hardly changes it, until R2 is so large that C comes down close to 0 V."
   note "Inside of ICs many of these hand one reference current out to all places. Transistors bought one by one are not equal, and a difference in temperature is enough to make the currents differ. Take a part with two in one case, or put a resistor at each emitter."
+  note "This one draws its current in from what it feeds. If that has to have one side on GND, turn it upside down, with two PNPs that push the current out from the supply."
   step "The current that comes from the supply through R1 first gets to B. If Q1 carries less than that, the rest goes into the bases, B rises and Q1 carries more. {V(B)} is where the two just balance."
   step "The rest of the voltage, {V(VCC,B)}, stands across R1 and sets the current to {I(R1)}. Nearly all of it goes through the collector of Q1 ({I(Q1)}), and the little that is left goes into the bases of Q1 and Q2."
   step "The base of Q2 is on the same B, and its emitter on the same GND. With the same voltage from base to emitter as Q1 it carries the same current, {I(Q2)}, which comes from the supply through R2. R2 takes {V(VCC,C)}, and C is at {V(C)}."

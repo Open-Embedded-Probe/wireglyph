@@ -1,0 +1,47 @@
+title LED の明るさを変える：抵抗と PWM
+R1    PWM VF  120
+LED1  VF GND  2V 20mA max 30mA
+part MCU  3.3V max 25mA
+pin MCU.D9  PWM  output 25
+
+@drive
+  time 5m
+  MCU.D9 on 0..0.3m every 1m times 5
+
+@show
+  slider MCU.D9 5%..95%
+  slider R1 100..10k
+  wave LED1 MCU.D9
+  at 2.1m
+  measure current LED1 max 20m
+  note "LED の明るさを変える方法は 2 つあります。1 つは、抵抗を替えて電流そのものを変える方法です。もう 1 つは、速く点滅させて、光っている時間の割合を変える方法（PWM）です。"
+  note "PWM なら、部品を替えずに、プログラムだけで変えられます。目は 1 秒に 100 回より速い点滅を追えないので、平均の明るさに見えます。ここでは 1 秒に 1000 回です。"
+  note "光っている間の電流は、割合を下げても変わりません。だから、R1 は消せませんし、電流が変わると色味が変わる白い LED でも、色を保てます。カメラで撮るとちらついて見えることがあります。その時は周波数を上げます。"
+  note "目は暗い所の変化に敏感なので、割合を 50 % にしても、半分の明るさには見えません。なめらかに変えて見せたい時は、割合を 2 乗の形で増やします。"
+
+@learn
+  need led ohm pwm output-pin
+  step 2.1m "D9 が High の間です。電流は D9 から R1 と LED1 を通り、{I(LED1)} が流れて、LED1 はいっぱいの明るさで光ります。"
+  step 2.6m "D9 が Low になりました。押す電圧がないので、電流は止まり、LED1 は完全に消えています。中くらいの明るさの瞬間は、どこにもありません。"
+  step 2.6m MCU.D9=80% "割合を 80 % に上げました。同じ時刻でも、まだ光っている間です。電流は {I(LED1)} で、30 % の時の光っている間と同じです。長く光る分だけ、明るく見えます。"
+  step 2.1m R1=1k "今度は抵抗を 1 kΩ に替えました。光っている間の電流そのものが {I(LED1)} に減ります。これが、抵抗で暗くする方法です。"
+  calc I = (MCU - LED1) / (R1 + 25Ω) A "光っている間の電流です。端子の中の 25 Ω も足します。"
+  calc I * MCU.D9 A "平均の電流です。明るさは、ほぼこれに比例します。同じ平均なら、抵抗で変えても PWM で変えても、ほぼ同じ明るさです。"
+  calc MCU.D9.hz Hz "点滅の速さです。100 Hz より十分に速くします。"
+
+@style
+  lang ja
+
+@text en
+  title Changing the brightness of an LED: by a resistor or by PWM
+  note "There are two ways to change the brightness of an LED. One is to change the current itself, with another resistor. The other is to flash it fast and change for what share of the time it is lit: PWM."
+  note "With PWM the program does it, and no part has to change. The eye cannot follow more than about 100 flashes a second and sees the average. Here there are 1000 a second."
+  note "While it is lit, the current is the same whatever the share. So R1 has to stay. It also means that a white LED keeps its colour, which would shift with the current. A camera may still show flicker; a higher frequency helps."
+  note "The eye is more sensitive to changes when it is dark, so 50 % does not look half as bright. For a smooth change, let the share grow with the square."
+  step "D9 is High. The current from D9 through R1 and LED1 is {I(LED1)}, and LED1 is lit as brightly as it gets."
+  step "D9 has gone Low. With no voltage to push it the current stops, and LED1 is quite dark. There is no moment at which it is half bright."
+  step "The share is up to 80 %, and at this same time the LED is still lit. Its current is {I(LED1)}, the same as while it was lit at 30 %. It looks brighter because it is lit for longer."
+  step "Now R1 is 1 kΩ instead. The current while it is lit is down to {I(LED1)}. This is how a resistor makes it dimmer."
+  calc "The current while it is lit. The 25 Ω inside the pin count too."
+  calc "The average current. The brightness goes roughly with this, and it makes little difference whether a resistor or PWM has brought it there."
+  calc "How often it flashes. Make it well over 100 Hz."

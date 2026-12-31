@@ -41,6 +41,7 @@ pin DR1.VBB     VM    power
   note "電流の上限は、REF の電圧 ÷（8 × R1）です。0.8 V と 0.1 Ω なら 1 A です。モーターの定格に合わせて、VR1 で決めます。市販の基板では、R1 が 0.05 Ω や 0.068 Ω のものもあるので、値を確かめてから計算します。"
   note "電流を減らす段では、切った後の初めの 9 µs だけ、逆向きに電圧をかけて速く減らします。増やす段では、両端を GND につないで、ゆっくり減らします。"
   note "電源を入れたままモーターを外すと、巻線の電圧で A4988 が壊れることがあります。VBB の近くには、100 µF ほどのコンデンサーも要ります。図では省いています。"
+  note "MS1〜MS3 がすべて Low なら、1 回の STEP で 1 段動きます。MS1 だけ High で 1/2 段、MS2 だけで 1/4 段、MS1 と MS2 で 1/8 段、3 つとも High で 1/16 段です。細かいほど静かに回りますが、同じ速さには STEP が多く要ります。"
 
 @learn
   need stepper inductor h-bridge shunt pwm divider
@@ -74,6 +75,7 @@ pin DR1.VBB     VM    power
   note "The most is the voltage at REF ÷ (8 × R1): with 0.8 V and 0.1 Ω, 1 A. VR1 sets it to suit the motor. On boards that are sold R1 may be 0.05 Ω or 0.068 Ω: look before working it out."
   note "In a step to less current, the voltage is turned around for the first 9 µs of being off, so that the current falls fast. In one to more, both ends go to ground and it falls slowly."
   note "Unplugging the motor while it is powered can destroy the A4988, by the voltage of its windings. It also needs a capacitor of some 100 µF close to VBB, which is left out here."
+  note "With MS1 to MS3 all Low, each STEP is a full step. MS1 alone High makes it 1/2, MS2 alone 1/4, MS1 and MS2 1/8, and all three 1/16. Finer steps turn more quietly, but the same speed takes more of them."
   step "As it is powered up, DR1 begins at its first position, where each of the two windings gets 70 % of the limit. A1 is joined to VM and B1 to the side of GND, so about 24 V stand across L1. Its current grows and is {I(L1)} here."
   step "The current is measured by the voltage of R1. At 0.7 A DR1 cuts off VM and joins both A1 and B1 to the side of GND. The current of the winding does not stop. It goes round inside DR1 and slowly shrinks; now it is {I(L1)}."
   step "30 µs after it was cut off, VM is joined again, and A1 is at {V(A1)}. At 0.7 A it is cut off once more. Repeating this keeps the current almost the same. S1 is at {V(S1)}: there is only something to measure while current flows in R1."

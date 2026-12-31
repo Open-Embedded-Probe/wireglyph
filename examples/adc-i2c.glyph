@@ -30,6 +30,7 @@ pin U1.VIN-  M     analog
   note "R3〜R6 は、重さや力で少しだけ変わる抵抗を読む時の形（ホイートストンブリッジ）です。R4 が 1 % 変わっても、P と M の差は 8.2 mV です。P だけを見ると 1.65 V が 1.658 V になるだけで、電源が揺れても同じくらい動きます。差を取れば、電源の揺れはほとんど消えます。"
   note "はじめに 0x1B を書いて、16 bit、8 倍に設定します。中の基準は 2.048 V なので、1 段は 2.048 V ÷ 32768 ÷ 8 で、約 7.8 µV です。返る 0x041A は 1050 なので、8.2 mV です。"
   note "16 bit では、1 回測るのに約 67 ms かかります。実物では、設定を書いてからそれだけ待って読みます。この計算では、待ち時間を扱いません。"
+  note "0x1B は、測り続ける設定です。1 回だけ測って休む設定（0x8B）もあり、電池で動かす時は、こちらで電流を減らせます。"
 
 @learn
   need divider bridge adc i2c binary
@@ -57,6 +58,7 @@ pin U1.VIN-  M     analog
   note "R3 to R6 are a Wheatstone bridge, as for a resistance that changes a little with a weight or a force. If R4 changes by 1 %, that makes 8.2 mV between P and M. P alone goes from 1.65 V to 1.658 V, and an unsteady supply would move it as much. In the difference, most of what the supply does is gone."
   note "The MCU first writes 0x1B, for 16 bits and a gain of 8. The IC has a reference of 2.048 V, so one step is 2.048 V ÷ 32768 ÷ 8, or about 7.8 µV. The answer 0x041A is 1050 of them, which makes 8.2 mV."
   note "With 16 bits it takes some 67 ms to measure once. In a real circuit wait that long after setting it, and then read. That time is left out here."
+  note "0x1B makes it measure again and again. With 0x8B it measures once and then rests, which saves current on a battery."
   need "Writing negative numbers" "A value that can be positive or negative is sent as what is called two’s complement: the weight of the highest bit alone counts as negative, −32768 with 16 bits. So the highest bit tells at once: 0 for a positive number, 1 for a negative one."
   step "Nothing is sent yet. On the left R3 and R4 put P at {V(P)}, and on the right R5 and R6 put M at {V(M)}. Both are at about half of the supply and only {V(P,M)} apart. This small difference is what is to be measured."
   step "The MCU has sent U1 the byte that sets it up, 0x1B (0001 1011). At this clock U1 pulls SDA to {V(SDA)} to answer that it has it. In the last four bits of 0x1B, 10 stands for 16 bits and 11 for a gain of 8."

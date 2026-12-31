@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="487" height="848" viewBox="-159 0 487 848" role="img" lang="ja">
+<title>ボリュームの A カーブ、B カーブ、C カーブ</title>
+<desc>VR1 10 kΩ (A) 50 %: VDD - PA - GND; VR2 10 kΩ (B) 50 %: VDD - PB - GND; VR3 10 kΩ (C) 50 %: VDD - PC - GND; MCU.A0 (analog): PA; MCU.A1 (analog): PB; MCU.A2 (analog): PC</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.frame rect{stroke-width:1.4;stroke-dasharray:6 4}.frame text{font-weight:650}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env,.frame rect{stroke:#6a7280}.frame rect{fill:#f1f4f6}.frame .pin{fill:#1d222b}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env,.frame rect{stroke:#93a0b3}.frame rect{fill:#1b212d}.frame .pin{fill:#e4e8ef}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="-159" y="0" width="487" height="848"/>
+<linearGradient id="MCU-fill" gradientUnits="userSpaceOnUse" x1="300" y1="0" x2="210" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="MCU-line" gradientUnits="userSpaceOnUse" x1="300" y1="0" x2="210" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M300 110H138A8 8 0 0 0 130 118V782A8 8 0 0 0 138 790H300" fill="url(#MCU-fill)" stroke="url(#MCU-line)" stroke-width="1.5"/>
+<g id="MCU"><title>MCU</title>
+  <g id="MCU.A0"><title>MCU.A0</title>
+  <path class="w" d="M188 180H130"/>
+  <path class="s" d="M188 180L198 167H222V193H198Z"/>
+  <path class="a" d="M222 180H266"/>
+  <text class="n" x="208" y="184.5" text-anchor="middle">AD</text>
+</g>
+  <g id="MCU.A1"><title>MCU.A1</title>
+  <path class="w" d="M188 450H130"/>
+  <path class="s" d="M188 450L198 437H222V463H198Z"/>
+  <path class="a" d="M222 450H266"/>
+  <text class="n" x="208" y="454.5" text-anchor="middle">AD</text>
+</g>
+  <g id="MCU.A2"><title>MCU.A2</title>
+  <path class="w" d="M188 720H130"/>
+  <path class="s" d="M188 720L198 707H222V733H198Z"/>
+  <path class="a" d="M222 720H266"/>
+  <text class="n" x="208" y="724.5" text-anchor="middle">AD</text>
+</g>
+  <text x="144" y="135" text-anchor="start"><tspan class="id">MCU</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+  <text class="pin" x="140" y="171" text-anchor="start">A0</text>
+  <text class="pin" x="140" y="441" text-anchor="start">A1</text>
+  <text class="pin" x="140" y="711" text-anchor="start">A2</text>
+</g>
+<g id="net-VDD"><title>VDD</title>
+  <path class="w" d="M0 50V150"/>
+  <path class="w" d="M0 320V420"/>
+  <path class="w" d="M0 590V690"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M0 210V270"/>
+  <path class="w" d="M0 480V540"/>
+  <path class="w" d="M0 750V810"/>
+</g>
+<g id="net-PA"><title>PA</title>
+  <path class="w" d="M30 180H130"/>
+</g>
+<g id="net-PB"><title>PB</title>
+  <path class="w" d="M30 450H130"/>
+</g>
+<g id="net-PC"><title>PC</title>
+  <path class="w" d="M30 720H130"/>
+</g>
+<path class="s" d="M-12 50H12"/>
+<text x="0" y="40" text-anchor="middle"><tspan class="id">VDD</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+<path class="s" d="M-11 270H11M-7 275H7M-3 280H3"/>
+<path class="s" d="M-12 320H12"/>
+<text x="0" y="310" text-anchor="middle"><tspan class="id">VDD</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+<path class="s" d="M-11 540H11M-7 545H7M-3 550H3"/>
+<path class="s" d="M-12 590H12"/>
+<text x="0" y="580" text-anchor="middle"><tspan class="id">VDD</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+<path class="s" d="M-11 810H11M-7 815H7M-3 820H3"/>
+<g id="VR1"><title>VR1</title>
+  <g transform="translate(0 180)"><path class="s" d="M-9 -30H9V30H-9Z"/><path class="w" d="M30 0H18"/><path class="si" d="M9.5 0l10 -5v10Z"/></g>
+  <text class="id" x="-18" y="176" text-anchor="end">VR1</text>
+  <text class="v" x="-18" y="195" text-anchor="end">10 kΩ (A) 50 %</text>
+</g>
+<g id="VR2"><title>VR2</title>
+  <g transform="translate(0 450)"><path class="s" d="M-9 -30H9V30H-9Z"/><path class="w" d="M30 0H18"/><path class="si" d="M9.5 0l10 -5v10Z"/></g>
+  <text class="id" x="-18" y="446" text-anchor="end">VR2</text>
+  <text class="v" x="-18" y="465" text-anchor="end">10 kΩ (B) 50 %</text>
+</g>
+<g id="VR3"><title>VR3</title>
+  <g transform="translate(0 720)"><path class="s" d="M-9 -30H9V30H-9Z"/><path class="w" d="M30 0H18"/><path class="si" d="M9.5 0l10 -5v10Z"/></g>
+  <text class="id" x="-18" y="716" text-anchor="end">VR3</text>
+  <text class="v" x="-18" y="735" text-anchor="end">10 kΩ (C) 50 %</text>
+</g>
+<text class="net" x="80" y="171" text-anchor="middle">PA</text>
+<text class="net" x="80" y="441" text-anchor="middle">PB</text>
+<text class="net" x="80" y="711" text-anchor="middle">PC</text>
+</svg>

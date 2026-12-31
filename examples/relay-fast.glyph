@@ -1,0 +1,66 @@
+title リレーを早く切る：ダイオードにツェナーを足す
+power VCC 12
+L1    VCC CA    200m 160  "リレー A のコイル"
+D1    CA  VCC
+Q1    CA  B1 GND 100
+R1    OUT B1    1k
+L2    VCC CB    200m 160  "リレー B のコイル"
+D2    CB  Z
+D3    VCC Z     24V
+Q2    CB  B2 GND 100
+R2    OUT B2    1k
+part MCU 5V
+pin MCU.OUT OUT output 
+@drive
+  time 30m
+  MCU.OUT on 2m..18m
+
+@show
+  slider D3 5.1..47
+  slider L1 L2 20m..1
+  wave L1 L2 together
+  wave CA CB together
+  zoom 17.5m..22m "切った所"
+  at 18.2m
+  measure high CA
+  measure high CB
+  note "コイルの電流が減る速さは、コイルの両端にかかる電圧で決まります。ダイオードだけの A は 0.8 V しかかからないので、ゆっくり減り、接点が離れるのが遅れます。"
+  note "B は、ツェナーダイオード D3 を直列に入れてあります。電流が流れるには 24 V を超えなければならないので、コイルに大きな電圧がかかり、電流は 0.5 ms ほどでなくなります。"
+  note "接点が速く離れると、接点の間に出る火花が短く済み、接点が長持ちします。燃料の噴射弁や、素早く止めたい電磁弁でも同じです。"
+  note "代わりに、CB は 12 V + 24 V + 0.8 V の約 37 V まで上がります。Q2 には、これより十分に高い電圧に耐えるものを選びます。止まるのが少し遅くてもよければ、ダイオードだけで足ります。"
+
+@learn
+  need inductor freewheel zener relay stored max-rating
+  step 10m "OUT が High で、Q1 も Q2 もオンです。2 つのコイルには {I(L1)} ずつ流れています。ダイオードはどれも逆向きで、電流は流れません。"
+  step 18.1m "OUT が Low になり、2 つのトランジスターが切れました。コイルの電流は急に止まれないので、CA と CB を押し上げます。CA は D1 がオンになる {V(CA)} で止まり、電流は L1 と D1 を回ります。"
+  step 18.1m "CB の側では、D2 の先に D3 があります。D3 は {V(Z,VCC)} まで電流を通さないので、CB は {V(CB)} まで上がります。"
+  step 18.2m "コイルにかかる電圧が大きいほど、電流は速く減ります。0.2 ms たった今、A にはまだ {I(L1)} 残っていますが、B は {I(L2)} です。"
+  step 18.5m "B の電流はなくなり、接点はもう離れています。A にはまだ {I(L1)} 流れていて、接点を引き続けています。"
+  step 20m "A の電流も {I(L1)} まで減りました。同じ所まで減るのに、A は B の何倍もかかっています。"
+  calc E = L1 * (74.6mA)^2 / 2 J "コイルにたまっていたエネルギーです。切るたびに、ダイオードとコイルの巻線が熱にします。"
+  calc L1 / L1.ohms * ln((0.8V + L1.ohms * 74.6mA) / 0.8V) s "A の電流が減るのにかかる時間の目安です。電流を減らすのは、ダイオードの 0.8 V と、巻線にかかる電圧です。"
+  calc L2 / L2.ohms * ln((D3 + 0.8V + L2.ohms * 74.6mA) / (D3 + 0.8V)) s "B の時間の目安です。ツェナーの電圧が加わるので、ずっと短くなります。"
+  calc VCC + D3 + 0.8V V "切った時に Q2 にかかる電圧です。これより高い電圧に耐えるトランジスターを選びます。"
+
+@style
+  lang ja
+
+@text en
+  title Switching a relay off fast: a Zener added to the diode
+  L1 "coil of relay A"
+  L2 "coil of relay B"
+  zoom "switched off"
+  note "How fast the current of a coil dies away depends on the voltage across the coil. With the diode alone, as in A, that is only 0.8 V. The current goes slowly, and the contact opens late."
+  note "B has a Zener diode, D3, in series. No current flows until 24 V are passed, so the coil has a high voltage across it, and its current is gone in about 0.5 ms."
+  note "A contact that opens fast has only a short spark and lasts longer. Fuel injectors and valves that have to shut quickly use the same thing."
+  note "In return CB goes up to 12 V + 24 V + 0.8 V, about 37 V. Q2 must stand well over that. If it may take a little longer, the diode alone will do."
+  step "OUT is High and Q1 and Q2 are both on. The coils carry {I(L1)} each. All the diodes point the other way and carry nothing."
+  step "OUT has gone Low and both transistors are off. The currents of the coils cannot stop at once and push CA and CB up. CA stops at {V(CA)}, where D1 conducts, and the current goes round through L1 and D1."
+  step "On the side of CB, D3 comes after D2. It lets nothing through until it has {V(Z,VCC)} across it, so CB goes up to {V(CB)}."
+  step "The higher the voltage across a coil, the faster its current falls. After 0.2 ms A still has {I(L1)}, B only {I(L2)}."
+  step "The current of B is gone and its contact is open. A still has {I(L1)} and keeps pulling its contact."
+  step "The current of A has come down to {I(L1)} as well. It has taken many times as long as B."
+  calc "The energy that was stored in the coil. Each time it is switched off, the diodes and the wire of the coil turn it into heat."
+  calc "Roughly how long the current of A takes to go. The 0.8 V of the diode and the voltage across the wire bring it down."
+  calc "Roughly the same for B. With the voltage of the Zener added it is much shorter."
+  calc "The voltage across Q2 as it switches off. Choose a transistor that stands more."

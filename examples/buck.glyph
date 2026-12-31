@@ -26,6 +26,7 @@ pin CTRL.G  G  output  5
   note "M1 がオンの間は電源が L1 の電流を増やし、M2 がオンの間は L1 に残った電流が M2 を通って流れ続けます。抵抗で電圧を落とすのと違い、捨てる電力がわずかで済みます。"
   note "L1 を小さくすると電流の揺れが、C1 を小さくすると OUT の揺れが大きくなります。"
   note "実際の電源 IC は、OUT の電圧を見ながらオンの割合を変えます。ここでは割合を決めたままにしているので、L1 を小さくすると、動き始めに 3.3 V を大きく超えます。"
+  note "M2 の所をダイオードにしたものもあります。簡単ですが、ダイオードに残る電圧が熱になります。M2 のように MOSFET を使うのが同期整流で、損が少ない代わりに、M1 と同時にオンにならない工夫が要ります。"
 
 @learn
   need inductor converter volt-second pwm mosfet pmos
@@ -52,6 +53,7 @@ pin CTRL.G  G  output  5
   note "While M1 is on, the supply makes the current in L1 grow. While M2 is on, the current left in L1 goes on flowing through M2. Unlike dropping the voltage over a resistor, this wastes little power."
   note "With a smaller L1 the current swings more, and with a smaller C1 the voltage of OUT does."
   note "A real supply IC watches the voltage of OUT and changes how long M1 is on. Here that is fixed, so with a small L1 OUT goes far over 3.3 V at the start."
+  note "In place of M2 there may be a diode. That is simpler, but the voltage across it turns into heat. Using a MOSFET, as here, is called synchronous rectification. Less is lost, but M1 and M2 must never be on together."
   step "While CTRL.G is Low, M1 is on and M2 is off, and SW is at {V(SW)}. OUT is still almost at 0 V, so about 5 V stand across L1. Its current begins to grow, by now to {I(L1)}, and charges C1."
   step "As long as OUT is low, the current gains more in the on-time than it loses in the off-time. So it grows from period to period, by now to {I(L1)}, and OUT has come up to {V(OUT)}."
   step "Once settled, in the time when M1 is on. Across L1 there are {V(SW,OUT)}, and its current grows in a straight line from {I(L1)@363.5u} to {I(L1)@369.8u}. It flows from VIN through M1 and L1 to OUT."

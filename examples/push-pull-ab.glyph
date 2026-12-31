@@ -1,0 +1,60 @@
+title AB 級：少し流しておいて、つなぎ目をなくす
+power VCC 5
+power VEE -5
+V1    IN   GND  ±2V 1kHz
+R2    VCC  B1   2.2k
+D1    B1   IN
+D2    IN   B2
+R3    B2   VEE  2.2k
+Q1    VCC  B1   OUT  100
+Q2    VEE  B2   OUT  100 pnp
+R1    OUT  GND  47
+
+@drive
+  time 2m
+
+@show
+  slider V1 200m..3
+  slider R2 R3 470..22k
+  wave IN OUT together
+  wave Q1 Q2 together
+  at 250u
+  measure swing IN
+  measure swing OUT
+  note "Q1 と Q2 のベースを、ダイオードの電圧の分だけ、はじめから離しておく形です。B1 はいつも IN より約 0.6 V 高く、B2 は約 0.6 V 低いので、Q1 と Q2 は、どちらもいつもオンになりかけています。"
+  note "信号がない時も、2 つに少しだけ電流が流れています。IN が少し動いただけで、どちらかがすぐに働くので、OUT の平らな所（クロスオーバーひずみ）がほとんどなくなります。これを AB 級と呼びます。"
+  note "ベースが 1 つにつながった B 級は、休んでいる時の電流が 0 ですが、小さな音がひずみます。いつもたっぷり流しておく A 級は、ひずみは少ないものの、音がなくても熱くなります。AB 級はその間です。"
+  note "トランジスターは、熱くなるほど同じ電圧で多く流します。実物では、D1 と D2 を Q1 と Q2 に触れさせて同じ温度にし、エミッターに 1 Ω より小さい抵抗も入れて、電流が増え続けるのを防ぎます。"
+
+@learn
+  need bjt diode sine ohm source-ohms power
+  step 500u "IN がちょうど 0 V の時です。VCC から R2、D1、D2、R3 を通って VEE へ {I(D1)} が流れ続けています。D1 の分だけ B1 は {V(B1)} に、D2 の分だけ B2 は {V(B2)} になります。"
+  step 500u "Q1 のベースは OUT より約 0.6 V 高く、Q2 のベースは約 0.6 V 低いので、2 つともほんの少しオンです。VCC から Q1、Q2 を通って VEE へ {I(Q1)} ほどが流れます。上と下で釣り合うので、OUT は {V(OUT)} です。"
+  step 20u "IN が {V(IN)} まで上がりました。B1 も一緒に {V(B1)} まで上がるので、Q1 がすぐに多く流し、OUT は {V(OUT)} まで動いています。B 級では、この高さではまだ 0 V のままです。"
+  step 250u "頂点では、IN の {V(IN)} に対して OUT は {V(OUT)} です。R1 に流れる {I(R1)} は、ほとんどが VCC から Q1 を通ってきたもので、Q2 はオフです。"
+  step 750u "IN が {V(IN)} になると、今度は Q2 が働きます。GND から R1 と Q2 を通って VEE へ {I(R1)} が流れ、OUT は {V(OUT)} です。大きな電流を流す時に半周ずつ交代するのは、B 級と同じです。"
+  step 250u V1=0.2 "V1 の頂点を 0.2 V まで小さくしても、OUT は {V(OUT)} まで動きます。B 級では、0.6 V に届かない信号は、まったく出てきません。"
+  calc Ibias = (VCC - 0.6V) / R2 A "休んでいる時に D1 と D2 を流れる電流です。"
+  calc I = V(OUT)@250u / R1 A "負荷に流れる電流の頂点です。"
+  calc I / (Q1 + 1) A "その時に Q1 のベースが要る電流です。R2 を通る電流がこれより少なくなると、OUT が頭打ちになります。"
+  calc (VCC - V(B1)@250u) / R2 A "頂点で R2 を通っている電流です。上の値より多いので、足りています。R2 を大きくしすぎると、ここが足りなくなります。"
+
+@style
+  lang ja
+
+@text en
+  title Class AB: a small current all the time, and no gap
+  note "Here the bases of Q1 and Q2 are held apart by diodes. B1 is always about 0.6 V over IN and B2 about 0.6 V under it, so both transistors are always on the point of turning on."
+  note "Even without a signal both carry a small current. As soon as IN moves, one of them acts, and the flat part of OUT, the crossover distortion, is all but gone. This is called class AB."
+  note "Class B, with both bases joined, takes no current at rest but distorts quiet sounds. Class A always carries plenty: little distortion, but it gets hot even in silence. Class AB lies between them."
+  note "The hotter a transistor, the more it carries at the same voltage. In a real circuit D1 and D2 touch Q1 and Q2 to share their temperature, and resistors of less than 1 Ω at the emitters keep the current from running away."
+  step "IN is just at 0 V. {I(D1)} keep flowing from VCC through R2, D1, D2 and R3 to VEE. D1 puts B1 at {V(B1)}, and D2 puts B2 at {V(B2)}."
+  step "The base of Q1 is about 0.6 V over OUT and that of Q2 about 0.6 V under it, so both are on a little. Some {I(Q1)} flow from VCC through Q1 and Q2 to VEE. Above and below are in balance, and OUT is at {V(OUT)}."
+  step "IN has risen to {V(IN)}. B1 goes with it to {V(B1)}, Q1 carries more at once, and OUT is at {V(OUT)} already. In class B it would still be at 0 V here."
+  step "At the peak IN is at {V(IN)} and OUT at {V(OUT)}. Nearly all of the {I(R1)} in R1 come from VCC through Q1. Q2 is off."
+  step "With IN at {V(IN)} it is the turn of Q2. {I(R1)} flow from GND through R1 and Q2 to VEE, and OUT is at {V(OUT)}. For large currents the two take turns, half a round each, just as in class B."
+  step "Even with a peak of only 0.2 V for V1, OUT gets to {V(OUT)}. In class B nothing at all comes out of a signal that does not reach 0.6 V."
+  calc "The current through D1 and D2 at rest."
+  calc "The peak of the current in the load."
+  calc "What the base of Q1 needs for that. If less than this comes through R2, OUT is cut off at the top."
+  calc "What comes through R2 at the peak. It is more than the value above, so it is enough. With R2 too large it would not be."

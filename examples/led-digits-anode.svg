@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="966" height="748" viewBox="-198 40 966 748" role="img" lang="ja">
+<title>アノードコモンの 7 セグメント LED を光らせる</title>
+<desc>Q1 hFE 100: D0 - B0 - VDD; Q2 hFE 100: D1 - B1 - VDD; R1 1 kΩ: B0 - P0; R2 1 kΩ: B1 - P1; LED1 Vf 1.8 V 0 桁目の A: D0 - A; LED2 Vf 1.8 V 0 桁目の B: D0 - B; LED3 Vf 1.8 V 1 桁目の A: D1 - A; LED4 Vf 1.8 V 1 桁目の B: D1 - B; R3 330 Ω: A - PA; R4 330 Ω: B - PB; MCU.D0 (output): P0; MCU.D1 (output): P1; MCU.A (output): PA; MCU.B (output): PB</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.frame rect{stroke-width:1.4;stroke-dasharray:6 4}.frame text{font-weight:650}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env,.frame rect{stroke:#6a7280}.frame rect{fill:#f1f4f6}.frame .pin{fill:#1d222b}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env,.frame rect{stroke:#93a0b3}.frame rect{fill:#1b212d}.frame .pin{fill:#e4e8ef}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="-198" y="40" width="966" height="748"/>
+<linearGradient id="MCU-fill" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="MCU-line" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M-170 110H-8A8 8 0 0 1 0 118V562A8 8 0 0 1 -8 570H-170" fill="url(#MCU-fill)" stroke="url(#MCU-line)" stroke-width="1.5"/>
+<linearGradient id="MCU-2-fill" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="MCU-2-line" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M-170 620H-8A8 8 0 0 1 0 628V752A8 8 0 0 1 -8 760H-170" fill="url(#MCU-2-fill)" stroke="url(#MCU-2-line)" stroke-width="1.5"/>
+<g id="MCU"><title>MCU</title>
+  <g id="MCU.D0"><title>MCU.D0</title>
+  <path class="w" d="M0 180H-58"/>
+  <path class="s" d="M-84 165V195L-58 180Z"/>
+  <path class="a" d="M-84 180H-136"/>
+</g>
+  <g id="MCU.D1"><title>MCU.D1</title>
+  <path class="w" d="M0 380H-58"/>
+  <path class="s" d="M-84 365V395L-58 380Z"/>
+  <path class="a" d="M-84 380H-136"/>
+</g>
+  <g id="MCU.B"><title>MCU.B</title>
+  <path class="w" d="M0 500H-58"/>
+  <path class="s" d="M-84 485V515L-58 500Z"/>
+  <path class="a" d="M-84 500H-136"/>
+</g>
+  <text x="-14" y="135" text-anchor="end"><tspan class="id">MCU</tspan><tspan class="v" dx="6">5 V</tspan></text>
+  <text class="pin" x="-10" y="171" text-anchor="end">D0</text>
+  <text class="pin" x="-10" y="371" text-anchor="end">D1</text>
+  <text class="pin" x="-10" y="491" text-anchor="end">B</text>
+</g>
+<g id="MCU-2"><title>MCU</title>
+  <g id="MCU.A"><title>MCU.A</title>
+  <path class="w" d="M0 690H-58"/>
+  <path class="s" d="M-84 675V705L-58 690Z"/>
+  <path class="a" d="M-84 690H-136"/>
+</g>
+  <text x="-14" y="645" text-anchor="end"><tspan class="id">MCU</tspan><tspan class="v" dx="6">5 V</tspan></text>
+  <text class="pin" x="-10" y="681" text-anchor="end">A</text>
+</g>
+<g id="net-P0"><title>P0</title>
+  <path class="w" d="M0 180H60"/>
+</g>
+<g id="net-D0"><title>D0</title>
+  <path class="w" d="M240 250V210M240 250H340M710 500H740M350 590H400M340 250H400M400 250V590M400 460H740M740 460V500"/>
+</g>
+<g id="net-VDD"><title>VDD</title>
+  <path class="w" d="M240 150V90M240 350V290"/>
+</g>
+<g id="net-B0"><title>B0</title>
+  <path class="w" d="M120 180H210"/>
+</g>
+<g id="net-P1"><title>P1</title>
+  <path class="w" d="M0 380H60"/>
+</g>
+<g id="net-D1"><title>D1</title>
+  <path class="w" d="M240 450V410M240 450H340M350 500H470M340 450H380M380 450V500"/>
+</g>
+<g id="net-B1"><title>B1</title>
+  <path class="w" d="M120 380H210"/>
+</g>
+<g id="net-PB"><title>PB</title>
+  <path class="w" d="M0 500H70"/>
+</g>
+<g id="net-B"><title>B</title>
+  <path class="w" d="M130 500H290M200 590H290M200 500V590"/>
+</g>
+<g id="net-A"><title>A</title>
+  <path class="w" d="M530 500H650M130 690H230M540 500V690M540 690H230"/>
+</g>
+<g id="net-PA"><title>PA</title>
+  <path class="w" d="M0 690H70"/>
+</g>
+<path class="s" d="M228 90H252"/>
+<text x="240" y="80" text-anchor="middle"><tspan class="id">VDD</tspan><tspan class="v" dx="6">5 V</tspan></text>
+<path class="s" d="M228 290H252"/>
+<text x="240" y="280" text-anchor="middle"><tspan class="id">VDD</tspan><tspan class="v" dx="6">5 V</tspan></text>
+<g id="R1"><title>R1</title>
+  <g transform="translate(90 180) rotate(-90) scale(1 -1)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text x="90" y="160" text-anchor="middle"><tspan class="id">R1</tspan><tspan class="v" dx="6">1 kΩ</tspan></text>
+</g>
+<g id="Q1"><title>Q1</title>
+  <g transform="translate(240 180) scale(1 -1)"><path class="w" d="M-30 0H-12"/><path class="s" d="M-12 -14V14M-12 -7L0 -18V-30M-12 7L0 18V30"/><path class="si" d="M-9.6 9.2L-6.2 18L-.5 11.8Z"/></g>
+  <text class="id" x="256" y="176" text-anchor="start">Q1</text>
+  <text class="v" x="256" y="195" text-anchor="start">hFE 100</text>
+</g>
+<g id="R2"><title>R2</title>
+  <g transform="translate(90 380) rotate(-90) scale(1 -1)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text x="90" y="360" text-anchor="middle"><tspan class="id">R2</tspan><tspan class="v" dx="6">1 kΩ</tspan></text>
+</g>
+<g id="Q2"><title>Q2</title>
+  <g transform="translate(240 380) scale(1 -1)"><path class="w" d="M-30 0H-12"/><path class="s" d="M-12 -14V14M-12 -7L0 -18V-30M-12 7L0 18V30"/><path class="si" d="M-9.6 9.2L-6.2 18L-.5 11.8Z"/></g>
+  <text class="id" x="256" y="376" text-anchor="start">Q2</text>
+  <text class="v" x="256" y="395" text-anchor="start">hFE 100</text>
+</g>
+<g id="R4"><title>R4</title>
+  <g transform="translate(100 500) rotate(-90) scale(1 -1)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text x="100" y="480" text-anchor="middle"><tspan class="id">R4</tspan><tspan class="v" dx="6">330 Ω</tspan></text>
+</g>
+<g id="LED4"><title>LED4</title>
+  <g transform="translate(320 500) rotate(-90) scale(1 -1)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-11 9H11"/><path class="w" d="M0 -9V9"/><path class="s" d="M-15 -3L-25 4M-15 6L-25 13"/><path class="si" d="M-28 6l7 -.8l-3.7 -5.3zM-28 15l7 -.8l-3.7 -5.3z"/></g>
+  <text x="320" y="480" text-anchor="middle"><tspan class="id">LED4</tspan><tspan class="v" dx="6">Vf 1.8 V</tspan></text>
+  <text class="n" x="320" y="544" text-anchor="middle">1 桁目の B</text>
+</g>
+<g id="LED3"><title>LED3</title>
+  <g transform="translate(500 500) rotate(-90)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-11 9H11"/><path class="w" d="M0 -9V9"/><path class="s" d="M-15 -3L-25 4M-15 6L-25 13"/><path class="si" d="M-28 6l7 -.8l-3.7 -5.3zM-28 15l7 -.8l-3.7 -5.3z"/></g>
+  <text x="500" y="480" text-anchor="middle"><tspan class="id">LED3</tspan><tspan class="v" dx="6">Vf 1.8 V</tspan></text>
+  <text class="n" x="500" y="544" text-anchor="middle">1 桁目の A</text>
+</g>
+<g id="LED1"><title>LED1</title>
+  <g transform="translate(680 500) rotate(-90) scale(1 -1)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-11 9H11"/><path class="w" d="M0 -9V9"/><path class="s" d="M-15 -3L-25 4M-15 6L-25 13"/><path class="si" d="M-28 6l7 -.8l-3.7 -5.3zM-28 15l7 -.8l-3.7 -5.3z"/></g>
+  <text x="680" y="480" text-anchor="middle"><tspan class="id">LED1</tspan><tspan class="v" dx="6">Vf 1.8 V</tspan></text>
+  <text class="n" x="680" y="544" text-anchor="middle">0 桁目の A</text>
+</g>
+<g id="LED2"><title>LED2</title>
+  <g transform="translate(320 590) rotate(-90) scale(1 -1)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-11 9H11"/><path class="w" d="M0 -9V9"/><path class="s" d="M-15 -3L-25 4M-15 6L-25 13"/><path class="si" d="M-28 6l7 -.8l-3.7 -5.3zM-28 15l7 -.8l-3.7 -5.3z"/></g>
+  <text x="320" y="570" text-anchor="middle"><tspan class="id">LED2</tspan><tspan class="v" dx="6">Vf 1.8 V</tspan></text>
+  <text class="n" x="320" y="634" text-anchor="middle">0 桁目の B</text>
+</g>
+<g id="R3"><title>R3</title>
+  <g transform="translate(100 690) rotate(-90) scale(1 -1)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text x="100" y="670" text-anchor="middle"><tspan class="id">R3</tspan><tspan class="v" dx="6">330 Ω</tspan></text>
+</g>
+<circle class="dot" cx="200" cy="500" r="3.6"/>
+<circle class="dot" cx="380" cy="500" r="3.6"/>
+<circle class="dot" cx="540" cy="500" r="3.6"/>
+<circle class="dot" cx="400" cy="460" r="3.6"/>
+<text class="net" x="30" y="171" text-anchor="middle">P0</text>
+<text class="net" x="290" y="241" text-anchor="middle">D0</text>
+<text class="net" x="165" y="171" text-anchor="middle">B0</text>
+<text class="net" x="30" y="371" text-anchor="middle">P1</text>
+<text class="net" x="290" y="441" text-anchor="middle">D1</text>
+<text class="net" x="165" y="371" text-anchor="middle">B1</text>
+<text class="net" x="35" y="491" text-anchor="middle">PB</text>
+<text class="net" x="245" y="491" text-anchor="middle">B</text>
+<text class="net" x="35" y="681" text-anchor="middle">PA</text>
+<text class="net" x="180" y="681" text-anchor="middle">A</text>
+</svg>

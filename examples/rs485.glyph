@@ -41,6 +41,7 @@ pin FAR.RX  RO   input
   note "C1 だけを 10 nF にすると、雑音が片方に多く乗ります。差まで揺れて、読みが乱れます。"
   note "MCU の UART をそのままつなぎます。DE を High にしている間だけ送れるので、送り終えたら Low にして、線を相手に譲ります。1 組の線で、順番に両方から送れます。"
   note "終端の 120 Ω は、線の端で信号がはね返るのを防ぎます。長い線の両端に 1 つずつ入れます。この計算では、はね返りは扱いません。"
+  note "1 組の線を交代で使う形を、半二重と呼びます。送りと受けに 1 組ずつ、合わせて 4 本使えば、同時に送り合えます（全二重）。誰も送っていない間は A と B の差がほぼ 0 になり、読みが決まりません。A を電源へ、B を GND へ、数百 Ω で引いておくか、差が 0 でも High と読む IC を使います。"
 
 @learn
   need voltage uart differential noise termination series-parallel capacitor
@@ -72,6 +73,7 @@ pin FAR.RX  RO   input
   note "Set C1 alone to 10 nF, and more of the noise gets into one line. Now the difference swings too, and the reading goes wrong."
   note "The UART of the MCU is wired straight to it. It sends only while DE is High, so set that Low when you are done, to leave the lines to the other side. Both sides can take turns on the same pair."
   note "The 120 Ω at the ends keep the signal from bouncing back there. A long line has one at each end. Reflections are not worked out here."
+  note "Taking turns on one pair is called half duplex. With a pair for each direction, four wires, both can send at the same time (full duplex). While nobody sends, A and B are nearly alike and the reading could be anything. Either pull A to the supply and B to GND with a few hundred ohms, or use an IC that reads no difference as High."
   step "DE is High, so U1 drives the two lines. DI is High, so it makes A the higher one, by {V(A,B)}. U2 sees that the difference is positive and takes RO High, to {V(RO)}."
   step "DI goes Low for the start bit, and U1 swaps the two. A is at {V(A)} and B at {V(B)}, a difference of {V(A,B)}. As it is negative, U2 takes RO Low, to {V(RO)}."
   step "Still the same start bit. NOISE now changes the other way, and so the currents through C1 and C2 have turned round. They have moved A to {V(A)} and B to {V(B)}. The difference is {V(A,B)} all the same, and it is still read as Low."

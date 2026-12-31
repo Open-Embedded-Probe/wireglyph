@@ -1,0 +1,221 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1506" height="1357" viewBox="0 0 1506 1357" role="img" lang="ja">
+<title>逐次比較：半分ずつ絞り込んで、電圧を数にする</title>
+<desc>VR1 10 kΩ 67 % 測りたい電圧: VDD - VIN - GND; R1 20 kΩ: N0 - GND; R2 20 kΩ: D0 - N0; R3 10 kΩ: N0 - N1; R4 20 kΩ: D1 - N1; R5 10 kΩ: N1 - N2; R6 20 kΩ: D2 - N2; R7 10 kΩ: N2 - DAC; R8 20 kΩ: D3 - DAC; CMP1 3.3 V: HI - VIN - DAC; MCU.D0 (output): D0; MCU.D1 (output): D1; MCU.D2 (output): D2; MCU.D3 (output): D3; MCU.IN (input): HI</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.frame rect{stroke-width:1.4;stroke-dasharray:6 4}.frame text{font-weight:650}.flow,.grid,.trace,.ghost,.dig,.now{fill:none;stroke-linejoin:round}.flow{stroke-width:4.5;stroke-linecap:round;opacity:.55}.amp,.state,.lane{font-size:13px;font-weight:650}.gate.on{stroke-width:3.4}.burst{fill-opacity:.3;stroke-width:2;stroke-linejoin:round}.warn{font-weight:650}.off{opacity:.38}.gone{opacity:.22}.tick{font-size:12px}.said{paint-order:stroke;stroke-width:4;stroke-linejoin:round}.band{opacity:.13}.trace{stroke-width:2.4}.two{stroke-dasharray:9 4}.three{stroke-dasharray:2 3.5}.four{stroke-dasharray:11 3 2 3}.key{font-size:13px;font-weight:600}.ghost{stroke-width:1.4;stroke-dasharray:5 4}.dig{stroke-width:2.2}.lamp{stroke-width:1.5}.span{opacity:.1}.tab{opacity:.18}.named{font-size:12.5px;font-weight:650}.whole,.seen{fill-opacity:.16;stroke-width:1.2}.whole{fill:none}.now{stroke-width:1.4}.bg{fill:#ffffff}.w{stroke:#000000}.dot,.net{fill:#000000}.port{fill:#ffffff;stroke:#000000;stroke-width:1.75}.s{stroke:#000000}.si,.id{fill:#000000}.a,.env,.frame rect{stroke:#444444}.frame rect{fill:#f4f4f4}.frame .pin{fill:#000000}.load{fill:#f4f4f4}.v,.n,.pin{fill:#444444}.g0{stop-color:#f4f4f4}.g1{stop-color:#444444}.flow,.now{stroke:#000000}.head,.amp,.nowdot{fill:#000000}.bad,.warn{fill:#000000}.burst{fill:#000000;stroke:#000000}.said{stroke:#ffffff}.gate,.dig,.lamp{stroke:#000000}.state,.lane.g{fill:#000000}.lane.t{fill:#000000}.trace{stroke:#000000}.two,.four{stroke:#000000}.three{stroke:#000000}.key{fill:#000000}.span,.tab,.named,.seen{fill:#000000}.seen{stroke:#000000}.whole{stroke:#cccccc}.ghost{stroke:#444444}.grid{stroke:#cccccc}.band,.tick{fill:#444444}.w{stroke-width:1.3}.s{stroke-width:2.2}.net{font-style:italic}.burst{fill-opacity:.12}.flow{stroke:#bdbdbd;stroke-width:9;opacity:1}.now{stroke-dasharray:2 3}.trace{stroke-width:2}.dig{stroke-width:1.6}.lamp{filter:grayscale(1)}</style>
+<rect class="bg" x="0" y="0" width="1506" height="1357"/>
+<g transform="translate(198 -82)">
+<linearGradient id="MCU-fill" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="MCU-line" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M-170 110H-8A8 8 0 0 1 0 118V242A8 8 0 0 1 -8 250H-170" fill="url(#MCU-fill)" stroke="url(#MCU-line)" stroke-width="1.5"/>
+<linearGradient id="MCU-2-fill" gradientUnits="userSpaceOnUse" x1="1280" y1="0" x2="1190" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="MCU-2-line" gradientUnits="userSpaceOnUse" x1="1280" y1="0" x2="1190" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M1280 110H1118A8 8 0 0 0 1110 118V572A8 8 0 0 0 1118 580H1280" fill="url(#MCU-2-fill)" stroke="url(#MCU-2-line)" stroke-width="1.5"/>
+<path class="flow" d="M90 180H150"/>
+<path class="flow" d="M330 180H390"/>
+<path class="flow" d="M250 180V270"/>
+<path class="flow" d="M550 180H610"/>
+<path class="flow" d="M770 180H830"/>
+<path class="flow" d="M930 180H990"/>
+<path class="flow" d="M770 260H830"/>
+<path class="flow" d="M550 330H610"/>
+<path class="flow" d="M0 380V510"/>
+<path class="flow" d="M0 510V600"/>
+<path class="flow" d="M0 180H-58"/>
+<path class="flow" d="M1110 180H1168"/>
+<path class="flow" d="M1110 260H1168"/>
+<path class="flow" d="M1110 330H1168"/>
+<path class="flow" d="M480 180V330"/>
+<path class="flow" d="M480 330H550"/>
+<path class="flow" d="M700 180V260"/>
+<path class="flow" d="M700 260H770"/>
+<path class="flow" d="M930 180H840"/>
+<path class="flow" d="M840 180H830"/>
+<path class="flow" d="M0 180H90"/>
+<path class="flow" d="M150 180H250"/>
+<path class="flow" d="M250 180H330"/>
+<path class="flow" d="M390 180H480"/>
+<path class="flow" d="M480 180H550"/>
+<path class="flow" d="M610 180H700"/>
+<path class="flow" d="M700 180H770"/>
+<path class="flow" d="M990 180H1110"/>
+<path class="flow" d="M830 260H1110"/>
+<path class="flow" d="M610 330H1110"/>
+<path class="head" d="M84 187L84 173L73 180Z"/>
+<path class="head" d="M324 187L324 173L313 180Z"/>
+<path class="head" d="M257 254L243 254L250 265Z"/>
+<path class="head" d="M616 173L616 187L627 180Z"/>
+<path class="head" d="M764 187L764 173L753 180Z"/>
+<path class="head" d="M924 187L924 173L913 180Z"/>
+<path class="head" d="M836 253L836 267L847 260Z"/>
+<path class="head" d="M544 337L544 323L533 330Z"/>
+<path class="head" d="M7 584L-7 584L0 595Z"/>
+<path class="head" d="M-26 187L-26 173L-37 180Z"/>
+<path class="head" d="M1144 187L1144 173L1133 180Z"/>
+<path class="head" d="M1136 253L1136 267L1147 260Z"/>
+<path class="head" d="M1144 337L1144 323L1133 330Z"/>
+<g id="MCU"><title>MCU</title>
+  <g id="MCU.D0"><title>MCU.D0</title>
+  <path class="w" d="M0 180H-58"/>
+  <path class="s" d="M-84 165V195L-58 180Z"/>
+  <path class="a" d="M-84 180H-136"/>
+</g>
+  <text x="-14" y="135" text-anchor="end"><tspan class="id">MCU</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+  <text class="pin" x="-10" y="171" text-anchor="end">D0</text>
+</g>
+<g id="MCU-2"><title>MCU</title>
+  <g id="MCU.D3"><title>MCU.D3</title>
+  <path class="w" d="M1110 180H1168"/>
+  <path class="s" d="M1194 165V195L1168 180Z"/>
+  <path class="a" d="M1194 180H1246"/>
+</g>
+  <g id="MCU.D2"><title>MCU.D2</title>
+  <path class="w" d="M1110 260H1168"/>
+  <path class="s" d="M1194 245V275L1168 260Z"/>
+  <path class="a" d="M1194 260H1246"/>
+</g>
+  <g id="MCU.D1"><title>MCU.D1</title>
+  <path class="w" d="M1110 330H1168"/>
+  <path class="s" d="M1194 315V345L1168 330Z"/>
+  <path class="a" d="M1194 330H1246"/>
+</g>
+  <g id="MCU.IN"><title>MCU.IN</title>
+  <path class="w" d="M1110 510H1168"/>
+  <path class="s" d="M1168 495V525L1194 510Z"/>
+  <path class="a" d="M1194 510H1246"/>
+</g>
+  <text x="1124" y="135" text-anchor="start"><tspan class="id">MCU</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+  <text class="pin" x="1120" y="171" text-anchor="start">D3</text>
+  <text class="pin" x="1120" y="251" text-anchor="start">D2</text>
+  <text class="pin" x="1120" y="321" text-anchor="start">D1</text>
+  <text class="pin" x="1120" y="501" text-anchor="start">IN</text>
+</g>
+<g id="net-D0"><title>D0</title>
+  <path class="w" d="M0 180H90"/>
+</g>
+<g id="net-N0"><title>N0</title>
+  <path class="w" d="M150 180H330"/>
+  <path class="w" d="M250 180V195"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M250 255V270"/>
+  <path class="w" d="M0 540V600"/>
+</g>
+<g id="net-N1"><title>N1</title>
+  <path class="w" d="M390 180H550M480 330H550M480 180V330"/>
+</g>
+<g id="net-N2"><title>N2</title>
+  <path class="w" d="M610 180H770M700 260H770M700 180V260"/>
+</g>
+<g id="net-DAC"><title>DAC</title>
+  <path class="w" d="M830 180H930M140 522H126M840 180V220M840 220H320M320 220V450M320 450H110M110 450V522M110 522H126"/>
+</g>
+<g id="net-D3"><title>D3</title>
+  <path class="w" d="M990 180H1110"/>
+</g>
+<g id="net-D2"><title>D2</title>
+  <path class="w" d="M830 260H1110"/>
+</g>
+<g id="net-D1"><title>D1</title>
+  <path class="w" d="M610 330H1110"/>
+</g>
+<g id="net-VDD"><title>VDD</title>
+  <path class="w" d="M0 380V480"/>
+</g>
+<g id="net-VIN"><title>VIN</title>
+  <path class="w" d="M30 510H140"/>
+</g>
+<g id="net-HI"><title>HI</title>
+  <path class="w" d="M200 510H1110"/>
+</g>
+<path class="s" d="M239 270H261M243 275H257M247 280H253"/>
+<path class="s" d="M-12 380H12"/>
+<text x="0" y="370" text-anchor="middle"><tspan class="id">VDD</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+<path class="s" d="M-11 600H11M-7 605H7M-3 610H3"/>
+<g id="R2"><title>R2</title>
+  <g transform="translate(120 180) rotate(-90)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text x="120" y="160" text-anchor="middle"><tspan class="id">R2</tspan><tspan class="v" dx="6">20 kΩ</tspan></text>
+</g>
+<g id="R3"><title>R3</title>
+  <g transform="translate(360 180) rotate(-90)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text x="360" y="160" text-anchor="middle"><tspan class="id">R3</tspan><tspan class="v" dx="6">10 kΩ</tspan></text>
+</g>
+<g id="R1"><title>R1</title>
+  <g transform="translate(250 225)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="270" y="221" text-anchor="start">R1</text>
+  <text class="v" x="270" y="240" text-anchor="start">20 kΩ</text>
+</g>
+<g id="R5"><title>R5</title>
+  <g transform="translate(580 180) rotate(-90)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text x="580" y="160" text-anchor="middle"><tspan class="id">R5</tspan><tspan class="v" dx="6">10 kΩ</tspan></text>
+</g>
+<g id="R7"><title>R7</title>
+  <g transform="translate(800 180) rotate(-90)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text x="800" y="160" text-anchor="middle"><tspan class="id">R7</tspan><tspan class="v" dx="6">10 kΩ</tspan></text>
+</g>
+<g id="R8"><title>R8</title>
+  <g transform="translate(960 180) rotate(-90) scale(1 -1)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text x="960" y="160" text-anchor="middle"><tspan class="id">R8</tspan><tspan class="v" dx="6">20 kΩ</tspan></text>
+</g>
+<g id="R6"><title>R6</title>
+  <g transform="translate(800 260) rotate(-90) scale(1 -1)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text x="800" y="240" text-anchor="middle"><tspan class="id">R6</tspan><tspan class="v" dx="6">20 kΩ</tspan></text>
+</g>
+<g id="R4"><title>R4</title>
+  <g transform="translate(580 330) rotate(-90) scale(1 -1)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text x="580" y="310" text-anchor="middle"><tspan class="id">R4</tspan><tspan class="v" dx="6">20 kΩ</tspan></text>
+</g>
+<g id="VR1"><title>VR1</title>
+  <g transform="translate(0 510)"><path class="s" d="M-9 -30H9V30H-9Z"/><path class="w" d="M30 0H18"/><path class="si" d="M9.5 0l10 -5v10Z"/></g>
+  <text class="id" x="-18" y="506" text-anchor="end">VR1</text>
+  <text class="v" x="-18" y="525" text-anchor="end">10 kΩ 67 %</text>
+  <text class="n" x="-18" y="544" text-anchor="end">測りたい電圧</text>
+</g>
+<g id="CMP1"><title>CMP1</title>
+  <g transform="translate(170 510)"><path class="w" d="M-30 0V-12H-20M-20 12H-30"/><path class="w" d="M24 0H30"/><path class="s" d="M-20 -28V28L24 0ZM-16 -12H-8M-12 -16V-8M-16 12H-8"/></g>
+  <text x="170" y="473" text-anchor="middle"><tspan class="id">CMP1</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+</g>
+<circle class="dot" cx="250" cy="180" r="3.6"/>
+<circle class="dot" cx="480" cy="180" r="3.6"/>
+<circle class="dot" cx="700" cy="180" r="3.6"/>
+<circle class="dot" cx="840" cy="180" r="3.6"/>
+<text class="net" x="45" y="171" text-anchor="middle">D0</text>
+<text class="net" x="200" y="171" text-anchor="middle">N0</text>
+<text class="net" x="435" y="171" text-anchor="middle">N1</text>
+<text class="net" x="655" y="171" text-anchor="middle">N2</text>
+<text class="net" x="1050" y="171" text-anchor="middle">D3</text>
+<text class="net" x="970" y="251" text-anchor="middle">D2</text>
+<text class="net" x="860" y="321" text-anchor="middle">D1</text>
+<text class="net" x="528.44" y="211" text-anchor="middle">DAC</text>
+<text class="net" x="79.56" y="501" text-anchor="middle">VIN</text>
+<text class="net" x="655" y="501" text-anchor="middle">HI</text>
+<text class="amp" x="120" y="210" text-anchor="middle">0.04 mA</text>
+<text class="amp" x="360" y="210" text-anchor="middle">0.08 mA</text>
+<text class="amp" x="232" y="230" text-anchor="end">0.04 mA</text>
+<text class="amp" x="580" y="210" text-anchor="middle">0.01 mA</text>
+<text class="amp" x="800" y="210" text-anchor="middle">0.06 mA</text>
+<text class="amp" x="960" y="210" text-anchor="middle">0.06 mA</text>
+<text class="amp" x="800" y="290" text-anchor="middle">0.07 mA</text>
+<text class="amp" x="580" y="360" text-anchor="middle">0.09 mA</text>
+<text class="amp" x="-18" y="562" text-anchor="end">0.33 mA</text>
+<text class="amp" x="45" y="195" text-anchor="middle">0.00 V</text>
+<text class="amp" x="200" y="195" text-anchor="middle">0.77 V</text>
+<text class="amp" x="435" y="195" text-anchor="middle">1.55 V</text>
+<text class="amp" x="655" y="195" text-anchor="middle">1.44 V</text>
+<text class="amp" x="1050" y="195" text-anchor="middle">3.30 V</text>
+<text class="amp" x="970" y="275" text-anchor="middle">0.00 V</text>
+<text class="amp" x="860" y="345" text-anchor="middle">3.30 V</text>
+<text class="amp" x="528.44" y="235" text-anchor="middle">2.06 V</text>
+<text class="amp" x="79.56" y="525" text-anchor="middle">2.21 V</text>
+<text class="amp" x="655" y="525" text-anchor="middle">3.30 V</text>
+<text class="state" x="-92" y="171" text-anchor="end">Low</text>
+<text class="state" x="1202" y="171" text-anchor="start">High</text>
+<text class="state" x="1202" y="251" text-anchor="start">Low</text>
+<text class="state" x="1202" y="321" text-anchor="start">High</text>
+<text class="state" x="1202" y="501" text-anchor="start">High</text>
+</g>
+<text class="n" x="24" y="560">回路図は、波形の縦の線（25.00 µs）の時の様子です。</text>
+<g transform="translate(0 579)">
+<path class="grid" d="M54 22V650"/><text class="tick" x="54" y="666" text-anchor="middle">0</text><path class="grid" d="M196.8 22V650"/><text class="tick" x="196.8" y="666" text-anchor="middle">5</text><path class="grid" d="M339.6 22V650"/><text class="tick" x="339.6" y="666" text-anchor="middle">10</text><path class="grid" d="M482.4000000000001 22V650"/><text class="tick" x="482.4000000000001" y="666" text-anchor="middle">15</text><path class="grid" d="M625.2 22V650"/><text class="tick" x="625.2" y="666" text-anchor="middle">20</text><path class="grid" d="M768.0000000000001 22V650"/><text class="tick" x="768.0000000000001" y="666" text-anchor="middle">25</text><path class="grid" d="M910.8000000000002 22V650"/><text class="tick" x="910.8000000000002" y="666" text-anchor="middle">30</text><path class="grid" d="M1053.6000000000001 22V650"/><text class="tick" x="1053.6000000000001" y="666" text-anchor="middle">35</text><path class="grid" d="M1196.4 22V650"/><text class="tick" x="1196.4" y="666" text-anchor="middle">40</text><path class="grid" d="M1339.2 22V650"/><text class="tick" x="1339.2" y="666" text-anchor="middle">45</text><path class="grid" d="M1482.0000000000002 22V650"/><text class="tick" x="1494" y="666" text-anchor="end">50 µs</text><text class="lane g" x="54" y="18">MCU の D3</text><text class="tick" x="48" y="36" text-anchor="end">High</text><text class="tick" x="48" y="64" text-anchor="end">Low</text><path class="dig" d="M54 32H1482"/><text class="lane g" x="54" y="86">MCU の D0</text><text class="tick" x="48" y="104" text-anchor="end">High</text><text class="tick" x="48" y="132" text-anchor="end">Low</text><path class="dig" d="M54 128H910.80V100H1196.40V128H1482"/><text class="lane g" x="54" y="154">MCU の D2</text><text class="tick" x="48" y="172" text-anchor="end">High</text><text class="tick" x="48" y="200" text-anchor="end">Low</text><path class="dig" d="M54 196H339.60V168H625.20V196H1482"/><text class="lane g" x="54" y="222">MCU の D1</text><text class="tick" x="48" y="240" text-anchor="end">High</text><text class="tick" x="48" y="268" text-anchor="end">Low</text><path class="dig" d="M54 264H625.20V236H1482"/><text class="lane t" x="54" y="290">VIN, DAC–GND 間の電圧</text><path class="grid" d="M54 430H1482"/><text class="tick" x="48" y="434" text-anchor="end">0 V</text><path class="grid" d="M54 320H1482"/><text class="tick" x="48" y="324" text-anchor="end">3.3 V</text><path class="trace" d="M54 356.30L54.00 356.30L54.00 356.30L54.01 356.30L54.02 356.30L54.10 356.30L54.39 356.30L55.56 356.30L60.24 356.30L67.38 356.30L74.52 356.30L81.66 356.30L88.80 356.30L95.94 356.30L103.08 356.30L110.22 356.30L117.36 356.30L124.50 356.30L131.64 356.30L138.78 356.30L145.92 356.30L153.06 356.30L160.20 356.30L167.34 356.30L174.48 356.30L181.62 356.30L188.76 356.30L195.90 356.30L203.04 356.30L210.18 356.30L217.32 356.30L224.46 356.30L231.60 356.30L238.74 356.30L245.88 356.30L253.02 356.30L260.16 356.30L267.30 356.30L274.44 356.30L281.58 356.30L288.72 356.30L295.86 356.30L303.00 356.30L310.14 356.30L317.28 356.30L324.42 356.30L331.56 356.30L338.70 356.30L339.60 356.30L339.60 356.30L339.60 356.30L339.60 356.30L339.61 356.30L339.62 356.30L339.70 356.30L339.99 356.30L341.16 356.30L345.84 356.30L346.26 356.30L346.78 356.30L348.82 356.30L355.96 356.30L363.10 356.30L370.24 356.30L377.38 356.30L384.52 356.30L391.66 356.30L398.80 356.30L405.94 356.30L413.08 356.30L420.22 356.30L427.36 356.30L434.50 356.30L441.64 356.30L448.78 356.30L455.92 356.30L463.06 356.30L470.20 356.30L477.34 356.30L484.48 356.30L491.62 356.30L498.76 356.30L505.90 356.30L513.04 356.30L520.18 356.30L527.32 356.30L534.46 356.30L541.60 356.30L548.74 356.30L555.88 356.30L563.02 356.30L570.16 356.30L577.30 356.30L584.44 356.30L591.58 356.30L598.72 356.30L605.86 356.30L613.00 356.30L620.14 356.30L625.20 356.30L625.20 356.30L625.20 356.30L625.20 356.30L625.21 356.30L625.22 356.30L625.30 356.30L625.59 356.30L626.76 356.30L631.44 356.30L633.76 356.30L634.92 356.30L635.92 356.30L636.75 356.30L637.68 356.30L637.88 356.30L638.09 356.30L638.90 356.30L642.18 356.30L649.32 356.30L656.46 356.30L663.60 356.30L670.74 356.30L677.88 356.30L685.02 356.30L692.16 356.30L699.30 356.30L706.44 356.30L713.58 356.30L720.72 356.30L727.86 356.30L735.00 356.30L742.14 356.30L749.28 356.30L756.42 356.30L763.56 356.30L770.70 356.30L777.84 356.30L784.98 356.30L792.12 356.30L799.26 356.30L806.40 356.30L813.54 356.30L820.68 356.30L827.82 356.30L834.96 356.30L842.10 356.30L849.24 356.30L856.38 356.30L863.52 356.30L870.66 356.30L877.80 356.30L884.94 356.30L892.08 356.30L899.22 356.30L906.36 356.30L910.80 356.30L910.80 356.30L910.80 356.30L910.80 356.30L910.81 356.30L910.82 356.30L910.90 356.30L911.19 356.30L912.36 356.30L917.04 356.30L924.18 356.30L931.32 356.30L938.46 356.30L940.98 356.30L942.92 356.30L943.85 356.30L947.55 356.30L954.69 356.30L961.83 356.30L968.97 356.30L976.11 356.30L983.25 356.30L990.39 356.30L997.53 356.30L1004.67 356.30L1011.81 356.30L1018.95 356.30L1026.09 356.30L1033.23 356.30L1040.37 356.30L1047.51 356.30L1054.65 356.30L1061.79 356.30L1068.93 356.30L1076.07 356.30L1083.21 356.30L1090.35 356.30L1097.49 356.30L1104.63 356.30L1111.77 356.30L1118.91 356.30L1126.05 356.30L1133.19 356.30L1140.33 356.30L1147.47 356.30L1154.61 356.30L1161.75 356.30L1168.89 356.30L1176.03 356.30L1183.17 356.30L1190.31 356.30L1196.40 356.30L1196.40 356.30L1196.40 356.30L1196.40 356.30L1196.41 356.30L1196.42 356.30L1196.50 356.30L1196.79 356.30L1197.96 356.30L1202.64 356.30L1204.96 356.30L1206.12 356.30L1207.12 356.30L1207.95 356.30L1208.88 356.30L1209.08 356.30L1209.29 356.30L1210.10 356.30L1213.38 356.30L1220.52 356.30L1227.66 356.30L1234.80 356.30L1241.94 356.30L1249.08 356.30L1256.22 356.30L1263.36 356.30L1270.50 356.30L1277.64 356.30L1284.78 356.30L1291.92 356.30L1299.06 356.30L1306.20 356.30L1313.34 356.30L1320.48 356.30L1327.62 356.30L1334.76 356.30L1341.90 356.30L1349.04 356.30L1356.18 356.30L1363.32 356.30L1370.46 356.30L1377.60 356.30L1384.74 356.30L1391.88 356.30L1399.02 356.30L1406.16 356.30L1413.30 356.30L1420.44 356.30L1427.58 356.30L1434.72 356.30L1441.86 356.30L1449.00 356.30L1456.14 356.30L1463.28 356.30L1470.42 356.30L1477.56 356.30L1482 356.30"/><path class="trace two" d="M54 375.05L54.00 375.05L54.00 375.05L54.01 375.05L54.02 375.05L54.10 375.05L54.39 375.05L55.56 375.05L60.24 375.05L67.38 375.05L74.52 375.05L81.66 375.05L88.80 375.05L95.94 375.05L103.08 375.05L110.22 375.05L117.36 375.05L124.50 375.05L131.64 375.05L138.78 375.05L145.92 375.05L153.06 375.05L160.20 375.05L167.34 375.05L174.48 375.05L181.62 375.05L188.76 375.05L195.90 375.05L203.04 375.05L210.18 375.05L217.32 375.05L224.46 375.05L231.60 375.05L238.74 375.05L245.88 375.05L253.02 375.05L260.16 375.05L267.30 375.05L274.44 375.05L281.58 375.05L288.72 375.05L295.86 375.05L303.00 375.05L310.14 375.05L317.28 375.05L324.42 375.05L331.56 375.05L338.70 375.05L339.60 375.05L339.60 347.55L339.60 347.55L339.60 347.55L339.61 347.55L339.62 347.55L339.70 347.55L339.99 347.55L341.16 347.55L345.84 347.55L346.26 347.55L346.78 347.55L348.82 347.55L355.96 347.55L363.10 347.55L370.24 347.55L377.38 347.55L384.52 347.55L391.66 347.55L398.80 347.55L405.94 347.55L413.08 347.55L420.22 347.55L427.36 347.55L434.50 347.55L441.64 347.55L448.78 347.55L455.92 347.55L463.06 347.55L470.20 347.55L477.34 347.55L484.48 347.55L491.62 347.55L498.76 347.55L505.90 347.55L513.04 347.55L520.18 347.55L527.32 347.55L534.46 347.55L541.60 347.55L548.74 347.55L555.88 347.55L563.02 347.55L570.16 347.55L577.30 347.55L584.44 347.55L591.58 347.55L598.72 347.55L605.86 347.55L613.00 347.55L620.14 347.55L625.20 347.55L625.20 361.29L625.20 361.29L625.20 361.29L625.21 361.29L625.22 361.29L625.30 361.29L625.59 361.29L626.76 361.29L631.44 361.29L633.76 361.29L634.92 361.29L635.92 361.29L636.75 361.29L637.68 361.29L637.88 361.29L638.09 361.29L638.90 361.29L642.18 361.29L649.32 361.29L656.46 361.29L663.60 361.29L670.74 361.29L677.88 361.29L685.02 361.29L692.16 361.29L699.30 361.29L706.44 361.29L713.58 361.29L720.72 361.29L727.86 361.29L735.00 361.29L742.14 361.29L749.28 361.29L756.42 361.29L763.56 361.29L770.70 361.29L777.84 361.29L784.98 361.29L792.12 361.29L799.26 361.29L806.40 361.29L813.54 361.29L820.68 361.29L827.82 361.29L834.96 361.29L842.10 361.29L849.24 361.29L856.38 361.29L863.52 361.29L870.66 361.29L877.80 361.29L884.94 361.29L892.08 361.29L899.22 361.29L906.36 361.29L910.80 361.29L910.80 354.40L910.80 354.40L910.80 354.40L910.81 354.40L910.82 354.40L910.90 354.40L911.19 354.40L912.36 354.40L917.04 354.40L924.18 354.40L931.32 354.40L938.46 354.40L940.98 354.40L942.92 354.40L943.85 354.40L947.55 354.40L954.69 354.40L961.83 354.40L968.97 354.40L976.11 354.40L983.25 354.40L990.39 354.40L997.53 354.40L1004.67 354.40L1011.81 354.40L1018.95 354.40L1026.09 354.40L1033.23 354.40L1040.37 354.40L1047.51 354.40L1054.65 354.40L1061.79 354.40L1068.93 354.40L1076.07 354.40L1083.21 354.40L1090.35 354.40L1097.49 354.40L1104.63 354.40L1111.77 354.40L1118.91 354.40L1126.05 354.40L1133.19 354.40L1140.33 354.40L1147.47 354.40L1154.61 354.40L1161.75 354.40L1168.89 354.40L1176.03 354.40L1183.17 354.40L1190.31 354.40L1196.40 354.40L1196.40 361.29L1196.40 361.29L1196.40 361.29L1196.41 361.29L1196.42 361.29L1196.50 361.29L1196.79 361.29L1197.96 361.29L1202.64 361.29L1204.96 361.29L1206.12 361.29L1207.12 361.29L1207.95 361.29L1208.88 361.29L1209.08 361.29L1209.29 361.29L1210.10 361.29L1213.38 361.29L1220.52 361.29L1227.66 361.29L1234.80 361.29L1241.94 361.29L1249.08 361.29L1256.22 361.29L1263.36 361.29L1270.50 361.29L1277.64 361.29L1284.78 361.29L1291.92 361.29L1299.06 361.29L1306.20 361.29L1313.34 361.29L1320.48 361.29L1327.62 361.29L1334.76 361.29L1341.90 361.29L1349.04 361.29L1356.18 361.29L1363.32 361.29L1370.46 361.29L1377.60 361.29L1384.74 361.29L1391.88 361.29L1399.02 361.29L1406.16 361.29L1413.30 361.29L1420.44 361.29L1427.58 361.29L1434.72 361.29L1441.86 361.29L1449.00 361.29L1456.14 361.29L1463.28 361.29L1470.42 361.29L1477.56 361.29L1482 361.29"/><text class="lane t" x="54" y="456">HI–GND 間の電圧</text><rect class="band" x="54" y="504" width="1428" height="40"/><path class="grid" d="M54 544H1482"/><text class="tick" x="48" y="548" text-anchor="end">30 %</text><path class="grid" d="M54 504H1482"/><text class="tick" x="48" y="508" text-anchor="end">70 %</text><path class="grid" d="M54 574H1482"/><text class="tick" x="48" y="578" text-anchor="end">0 V</text><path class="grid" d="M54 474H1482"/><text class="tick" x="48" y="478" text-anchor="end">3.3 V</text><path class="trace" d="M54 474.00L54.00 474.00L54.00 474.00L54.01 474.00L54.02 474.00L54.10 474.00L54.39 474.00L55.56 474.00L60.24 474.00L67.38 474.00L74.52 474.00L81.66 474.00L88.80 474.00L95.94 474.00L103.08 474.00L110.22 474.00L117.36 474.00L124.50 474.00L131.64 474.00L138.78 474.00L145.92 474.00L153.06 474.00L160.20 474.00L167.34 474.00L174.48 474.00L181.62 474.00L188.76 474.00L195.90 474.00L203.04 474.00L210.18 474.00L217.32 474.00L224.46 474.00L231.60 474.00L238.74 474.00L245.88 474.00L253.02 474.00L260.16 474.00L267.30 474.00L274.44 474.00L281.58 474.00L288.72 474.00L295.86 474.00L303.00 474.00L310.14 474.00L317.28 474.00L324.42 474.00L331.56 474.00L338.70 474.00L339.60 474.00L339.60 474.00L339.60 474.00L339.60 474.02L339.61 474.08L339.62 474.34L339.70 475.36L339.99 479.43L341.16 495.73L345.84 560.92L346.26 566.84L346.78 573.97L348.82 574.00L355.96 574.00L363.10 574.00L370.24 574.00L377.38 574.00L384.52 574.00L391.66 574.00L398.80 574.00L405.94 574.00L413.08 574.00L420.22 574.00L427.36 574.00L434.50 574.00L441.64 574.00L448.78 574.00L455.92 574.00L463.06 574.00L470.20 574.00L477.34 574.00L484.48 574.00L491.62 574.00L498.76 574.00L505.90 574.00L513.04 574.00L520.18 574.00L527.32 574.00L534.46 574.00L541.60 574.00L548.74 574.00L555.88 574.00L563.02 574.00L570.16 574.00L577.30 574.00L584.44 574.00L591.58 574.00L598.72 574.00L605.86 574.00L613.00 574.00L620.14 574.00L625.20 574.00L625.20 574.00L625.20 574.00L625.20 573.99L625.21 573.95L625.22 573.81L625.30 573.23L625.59 570.91L626.76 561.62L631.44 524.50L633.76 506.11L634.92 496.90L635.92 488.96L636.75 482.34L637.68 474.97L637.88 474.00L638.09 474.00L638.90 474.00L642.18 474.00L649.32 474.00L656.46 474.00L663.60 474.00L670.74 474.00L677.88 474.00L685.02 474.00L692.16 474.00L699.30 474.00L706.44 474.00L713.58 474.00L720.72 474.00L727.86 474.00L735.00 474.00L742.14 474.00L749.28 474.00L756.42 474.00L763.56 474.00L770.70 474.00L777.84 474.00L784.98 474.00L792.12 474.00L799.26 474.00L806.40 474.00L813.54 474.00L820.68 474.00L827.82 474.00L834.96 474.00L842.10 474.00L849.24 474.00L856.38 474.00L863.52 474.00L870.66 474.00L877.80 474.00L884.94 474.00L892.08 474.00L899.22 474.00L906.36 474.00L910.80 474.00L910.80 474.00L910.80 474.00L910.80 474.00L910.81 474.02L910.82 474.07L910.90 474.29L911.19 475.18L912.36 478.72L917.04 492.86L924.18 514.45L931.32 536.03L938.46 557.62L940.98 565.24L942.92 571.11L943.85 573.90L947.55 574.00L954.69 574.00L961.83 574.00L968.97 574.00L976.11 574.00L983.25 574.00L990.39 574.00L997.53 574.00L1004.67 574.00L1011.81 574.00L1018.95 574.00L1026.09 574.00L1033.23 574.00L1040.37 574.00L1047.51 574.00L1054.65 574.00L1061.79 574.00L1068.93 574.00L1076.07 574.00L1083.21 574.00L1090.35 574.00L1097.49 574.00L1104.63 574.00L1111.77 574.00L1118.91 574.00L1126.05 574.00L1133.19 574.00L1140.33 574.00L1147.47 574.00L1154.61 574.00L1161.75 574.00L1168.89 574.00L1176.03 574.00L1183.17 574.00L1190.31 574.00L1196.40 574.00L1196.40 574.00L1196.40 574.00L1196.40 573.99L1196.41 573.95L1196.42 573.81L1196.50 573.23L1196.79 570.91L1197.96 561.62L1202.64 524.50L1204.96 506.11L1206.12 496.90L1207.12 488.96L1207.95 482.34L1208.88 474.97L1209.08 474.00L1209.29 474.00L1210.10 474.00L1213.38 474.00L1220.52 474.00L1227.66 474.00L1234.80 474.00L1241.94 474.00L1249.08 474.00L1256.22 474.00L1263.36 474.00L1270.50 474.00L1277.64 474.00L1284.78 474.00L1291.92 474.00L1299.06 474.00L1306.20 474.00L1313.34 474.00L1320.48 474.00L1327.62 474.00L1334.76 474.00L1341.90 474.00L1349.04 474.00L1356.18 474.00L1363.32 474.00L1370.46 474.00L1377.60 474.00L1384.74 474.00L1391.88 474.00L1399.02 474.00L1406.16 474.00L1413.30 474.00L1420.44 474.00L1427.58 474.00L1434.72 474.00L1441.86 474.00L1449.00 474.00L1456.14 474.00L1463.28 474.00L1470.42 474.00L1477.56 474.00L1482 474.00"/><text class="lane g" x="54" y="600">MCU.IN の読み</text><text class="tick" x="48" y="618" text-anchor="end">High</text><text class="tick" x="48" y="646" text-anchor="end">Low</text><path class="dig" d="M54 614H344.62V642H634.02V614H933.95V642H1205.22V614H1482"/><path class="now" d="M768 22V650"/><circle class="nowdot" cx="768" cy="32" r="4.5"/><circle class="nowdot" cx="768" cy="128" r="4.5"/><circle class="nowdot" cx="768" cy="196" r="4.5"/><circle class="nowdot" cx="768" cy="236" r="4.5"/><path class="trace" d="M54.0 305h26"/><text class="key said" x="86.0" y="309">VIN: 2.21 V</text><path class="trace two" d="M184.6 305h26"/><text class="key said" x="216.6" y="309">DAC: 2.06 V</text><circle class="nowdot" cx="768" cy="356.3000001629507" r="3.5"/><circle class="nowdot" cx="768" cy="361.285684530211" r="3.5"/><circle class="nowdot" cx="768" cy="474.000000001" r="4.5"/><text class="amp said" x="777" y="494.000000001" text-anchor="start">3.30 V</text><circle class="nowdot" cx="768" cy="614" r="4.5"/>
+</g>
+<path class="grid" d="M24 1255H1482"/><text class="v" x="903.6" y="1273">2.47 V</text><text class="id" x="1144.56" y="1273"></text>
+<text class="n" x="24" y="1273">DAC のいちばん高い電圧</text>
+<text class="n" x="24" y="1300">灰色の帯（電源の 30〜70 %）は、High とも Low とも決まらない範囲です。入力の読みは、この中では前のまま変わりません。</text>
+<text class="n" x="24" y="1319">仮定: MCU.D0 の出力は 50 Ω, High 3.3 V。MCU.D1 の出力は 50 Ω, High 3.3 V。MCU.D2 の出力は 50 Ω, High 3.3 V。MCU.D3 の出力は 50 Ω, High 3.3 V。入力に流れる電流は 0。オペアンプと比較器の入力に電流は流れず、オペアンプが 1 倍で追いつけ</text>
+<text class="n" x="24" y="1338">るのは 1 MHz まで。</text>
+</svg>

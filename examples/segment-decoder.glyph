@@ -50,6 +50,7 @@ pin U1.g  Pg  output
   note "10 以上の数を送ると、全部消えます。A〜F の文字は出せません。文字や好きな形を出すなら、74HC595 で 1 本ずつ決めます。"
   note "LE を High にすると、その時の数字を出したままになります。A〜D の 4 本を何桁もの IC で共有し、桁ごとに LE だけを分ければ、桁が増えても線は 1 本ずつしか増えません。"
   note "CD4511 は、GND 側がまとまった LED（カソードコモン）用です。電源側がまとまったもの（アノードコモン）には、Low で光らせる 74LS47 を使います。"
+  note "実物では、LT と BI を電源に、LE を GND につなぎます。LT が Low だと全部光り、BI が Low だと全部消えます。"
 
 @learn
   need high-low binary led ohm output-pin
@@ -76,6 +77,7 @@ pin U1.g  Pg  output
   note "With a number of 10 or more all are dark. It has no letters A to F. For letters, or shapes of your own, use a 74HC595 and say which bars are lit."
   note "With LE High it keeps the digit it has. So several of them can share A to D, each with an LE of its own, and one more digit takes only one more line."
   note "A CD4511 is for LEDs that share GND (common cathode). For those that share the supply (common anode) there is the 74LS47, which lights them with a Low."
+  note "In a real circuit LT and BI go to the supply and LE to GND. With LT Low all segments are lit, and with BI Low none is."
   need "The names of the seven bars" "A seven-segment LED is seven long LEDs set out like an 8. The top one is a, and clockwise from there come b (upper right), c (lower right), d (bottom), e (lower left) and f (upper left), with g in the middle. For a 1, b and c are lit; for a 7, a, b and c. Which bars are lit makes the shape of the digit."
   step "D2 to D5 are all Low, so A to D are 0000, the number 0. U1 makes the six bars a to f High, which form a 0, and leaves only g Low. A current of {I(R1)} flows, for one, from Pa through R1 and LED1 to GND."
   step "D2 is High, so A alone is High, at {V(A)}. A counts 1, so the number is 1. U1 makes only b and c High. Pa is back at {V(Pa)}, and LED1 goes dark."

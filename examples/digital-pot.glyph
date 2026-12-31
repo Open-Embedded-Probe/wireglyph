@@ -31,6 +31,7 @@ pin U1.P0B    GND  input
   note "場所は 2 バイトで送ります。0x00 が「場所を書く」、続く数が 0（P0B の端）から 128（P0A の端）です。0x60 = 96 なら、電源の 96/128 で約 2.4 V になります。電源を入れた時は真ん中の 64 です。"
   note "0x04 の 1 バイトだけなら 1 段上げ、0x08 なら 1 段下げます。音量のように、今の場所を覚えずに少しずつ動かす時に便利です。"
   note "普通の可変抵抗と同じで、つなぐ相手の抵抗が小さいと電圧が下がります。R1 を 1 kΩ まで下げると分かります。P0A と P0B と P0W には、GND から IC の電源までの電圧しかかけられません。"
+  note "場所の数に比例して分かれるので、手で回すものの B カーブと同じです。音量に使う時は、送る数の方を A カーブのように曲げます。MCP4131 は、電源を切ると位置を忘れて真ん中に戻ります。覚えておく型もあります。"
 
 @learn
   need divider spi binary source-ohms thevenin
@@ -58,6 +59,7 @@ pin U1.P0B    GND  input
   note "The place is sent as two bytes. 0x00 is for writing it, and the number behind it goes from 0, the end at P0B, to 128, the one at P0A. 0x60 = 96 gives 96/128 of the supply, some 2.4 V. After power-up it is at 64, in the middle."
   note "The single byte 0x04 moves it one step up, and 0x08 one step down. That is handy for a volume, which moves bit by bit without anyone keeping track of where it is."
   note "As with any potentiometer, the voltage drops if what it is for has a small resistance: take R1 down to 1 kΩ to see it. P0A, P0B and P0W can only be between GND and the supply of the IC."
+  note "It divides in proportion to the number, like the B taper of one turned by hand. For a volume, bend the numbers you send into something like an A taper. The MCP4131 forgets its position without power and starts in the middle. There are types that remember it."
   step "When it is switched on the wiper, P0W, is at 64, the middle. {I(U1.P0A)} flow from P0A to P0B through the 10 kΩ inside, and OUT is at {V(OUT)}, a little under half. It is lower because R1 takes some current as well."
   step "The MCU is sending two bytes. The first, 0x00, means that a position is to be written, and this is the third bit, a 1, of the second, 0x60 (0110 0000). DO is at {V(DO)}. While CS is Low the wiper does not move, and OUT stays at {V(OUT)}."
   step "CS is High again, and the wiper has moved to 96. There are 128 − 96 = 32 steps of resistance above it and 96 below, so OUT goes up to {V(OUT)}. Unlike one turned by hand, it does not pass the places in between."

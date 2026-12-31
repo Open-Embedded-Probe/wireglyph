@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="336" height="1148" viewBox="-58 -70 336 1148" role="img" lang="ja">
+<title>トランジスターの休む位置を決める 3 つの方法</title>
+<desc>R1 430 kΩ: VCC - BA; R2 2.2 kΩ: VCC - CA; Q1 hFE 100: CA - BA - GND; R3 180 kΩ: CB - BB; R4 2.2 kΩ: VCC - CB; Q2 hFE 100: CB - BB - GND; R5 33 kΩ: VCC - BC; R6 10 kΩ: BC - GND; R7 2.2 kΩ: VCC - CC; Q3 hFE 100: CC - BC - EC; R8 470 Ω: EC - GND</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.frame rect{stroke-width:1.4;stroke-dasharray:6 4}.frame text{font-weight:650}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env,.frame rect{stroke:#6a7280}.frame rect{fill:#f1f4f6}.frame .pin{fill:#1d222b}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env,.frame rect{stroke:#93a0b3}.frame rect{fill:#1b212d}.frame .pin{fill:#e4e8ef}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="-58" y="-70" width="336" height="1148"/>
+<g id="net-CA"><title>CA</title>
+  <path class="w" d="M120 110V150"/>
+  <path class="w" d="M120 75V110"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M120 210V270M110 550V610"/>
+  <path class="w" d="M110 1025V1040"/>
+  <path class="w" d="M0 935V950"/>
+</g>
+<g id="net-VCC"><title>VCC</title>
+  <path class="w" d="M120 -20V15"/>
+  <path class="w" d="M0 50V85"/>
+  <path class="w" d="M110 320V355"/>
+  <path class="w" d="M110 660V695"/>
+  <path class="w" d="M0 730V765"/>
+</g>
+<g id="net-BA"><title>BA</title>
+  <path class="w" d="M0 180H90"/>
+  <path class="w" d="M0 145V180"/>
+</g>
+<g id="net-CB"><title>CB</title>
+  <path class="w" d="M110 450V490M110 450H180"/>
+  <path class="w" d="M110 415V450"/>
+</g>
+<g id="net-BB"><title>BB</title>
+  <path class="w" d="M240 450H250M70 520H80M250 450V480M250 480H70M70 480V520"/>
+</g>
+<g id="net-CC"><title>CC</title>
+  <path class="w" d="M110 790V830"/>
+  <path class="w" d="M110 755V790"/>
+</g>
+<g id="net-EC"><title>EC</title>
+  <path class="w" d="M110 890V950"/>
+  <path class="w" d="M110 950V965"/>
+</g>
+<g id="net-BC"><title>BC</title>
+  <path class="w" d="M0 860H80"/>
+  <path class="w" d="M0 825V860"/>
+  <path class="w" d="M0 860V875"/>
+</g>
+<path class="s" d="M109 270H131M113 275H127M117 280H123"/>
+<path class="s" d="M108 -20H132"/>
+<text x="120" y="-30" text-anchor="middle"><tspan class="id">VCC</tspan><tspan class="v" dx="6">5 V</tspan></text>
+<path class="s" d="M-12 50H12"/>
+<text x="0" y="40" text-anchor="middle"><tspan class="id">VCC</tspan><tspan class="v" dx="6">5 V</tspan></text>
+<path class="s" d="M99 610H121M103 615H117M107 620H113"/>
+<path class="s" d="M98 320H122"/>
+<text x="110" y="310" text-anchor="middle"><tspan class="id">VCC</tspan><tspan class="v" dx="6">5 V</tspan></text>
+<path class="s" d="M98 660H122"/>
+<text x="110" y="650" text-anchor="middle"><tspan class="id">VCC</tspan><tspan class="v" dx="6">5 V</tspan></text>
+<path class="s" d="M99 1040H121M103 1045H117M107 1050H113"/>
+<path class="s" d="M-12 730H12"/>
+<text x="0" y="720" text-anchor="middle"><tspan class="id">VCC</tspan><tspan class="v" dx="6">5 V</tspan></text>
+<path class="s" d="M-11 950H11M-7 955H7M-3 960H3"/>
+<g id="Q1"><title>Q1</title>
+  <g transform="translate(120 180)"><path class="w" d="M-30 0H-12"/><path class="s" d="M-12 -14V14M-12 -7L0 -18V-30M-12 7L0 18V30"/><path class="si" d="M-.5 17.5L-9.1 15L-3.7 9.2Z"/></g>
+  <text class="id" x="136" y="176" text-anchor="start">Q1</text>
+  <text class="v" x="136" y="195" text-anchor="start">hFE 100</text>
+</g>
+<g id="R2"><title>R2</title>
+  <g transform="translate(120 45)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="140" y="41" text-anchor="start">R2</text>
+  <text class="v" x="140" y="60" text-anchor="start">2.2 kΩ</text>
+</g>
+<g id="R1"><title>R1</title>
+  <g transform="translate(0 115)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="20" y="111" text-anchor="start">R1</text>
+  <text class="v" x="20" y="130" text-anchor="start">430 kΩ</text>
+</g>
+<g id="Q2"><title>Q2</title>
+  <g transform="translate(110 520)"><path class="w" d="M-30 0H-12"/><path class="s" d="M-12 -14V14M-12 -7L0 -18V-30M-12 7L0 18V30"/><path class="si" d="M-.5 17.5L-9.1 15L-3.7 9.2Z"/></g>
+  <text class="id" x="126" y="516" text-anchor="start">Q2</text>
+  <text class="v" x="126" y="535" text-anchor="start">hFE 100</text>
+</g>
+<g id="R4"><title>R4</title>
+  <g transform="translate(110 385)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="130" y="381" text-anchor="start">R4</text>
+  <text class="v" x="130" y="400" text-anchor="start">2.2 kΩ</text>
+</g>
+<g id="R3"><title>R3</title>
+  <g transform="translate(210 450) rotate(-90)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text x="210" y="430" text-anchor="middle"><tspan class="id">R3</tspan><tspan class="v" dx="6">180 kΩ</tspan></text>
+</g>
+<g id="Q3"><title>Q3</title>
+  <g transform="translate(110 860)"><path class="w" d="M-30 0H-12"/><path class="s" d="M-12 -14V14M-12 -7L0 -18V-30M-12 7L0 18V30"/><path class="si" d="M-.5 17.5L-9.1 15L-3.7 9.2Z"/></g>
+  <text class="id" x="126" y="856" text-anchor="start">Q3</text>
+  <text class="v" x="126" y="875" text-anchor="start">hFE 100</text>
+</g>
+<g id="R7"><title>R7</title>
+  <g transform="translate(110 725)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="130" y="721" text-anchor="start">R7</text>
+  <text class="v" x="130" y="740" text-anchor="start">2.2 kΩ</text>
+</g>
+<g id="R8"><title>R8</title>
+  <g transform="translate(110 995)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="130" y="991" text-anchor="start">R8</text>
+  <text class="v" x="130" y="1010" text-anchor="start">470 Ω</text>
+</g>
+<g id="R5"><title>R5</title>
+  <g transform="translate(0 795)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="20" y="791" text-anchor="start">R5</text>
+  <text class="v" x="20" y="810" text-anchor="start">33 kΩ</text>
+</g>
+<g id="R6"><title>R6</title>
+  <g transform="translate(0 905)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="20" y="901" text-anchor="start">R6</text>
+  <text class="v" x="20" y="920" text-anchor="start">10 kΩ</text>
+</g>
+<circle class="dot" cx="110" cy="450" r="3.6"/>
+<circle class="dot" cx="0" cy="860" r="3.6"/>
+<text class="net" x="132" y="126" text-anchor="start">CA</text>
+<text class="net" x="45" y="171" text-anchor="middle">BA</text>
+<text class="net" x="145" y="441" text-anchor="middle">CB</text>
+<text class="net" x="157.68" y="471" text-anchor="middle">BB</text>
+<text class="net" x="122" y="955" text-anchor="start">EC</text>
+<text class="net" x="122" y="806" text-anchor="start">CC</text>
+<text class="net" x="40" y="851" text-anchor="middle">BC</text>
+</svg>

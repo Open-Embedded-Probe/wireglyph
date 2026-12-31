@@ -27,6 +27,7 @@ pin MCU.A0  KEY  analog 12bit
   note "数字は、何も押さないと 4095、SW1 で約 1、SW2 で約 1309、SW3 で約 2457 です。プログラムでは、ぴったりの数ではなく、間で区切って見分けます。抵抗のばらつきで少しずれるからです。"
   note "SW2 と SW3 を一緒に押すと約 1079 で、SW2 だけの時に近い数字になります。SW1 を押している間は、ほかのボタンは見えません。いくつも同時に押すなら、端子を分けます。"
   note "R2 と R3 を近い値にすると、2 つのボタンの区別がつきにくくなります。"
+  note "抵抗を 1 列に並べ、その継ぎ目ごとにボタンを付ける形（はしご）もあります。いくつ押しても、いちばん手前のボタンの電圧になるので、2 つ押した時に、押していない別のボタンと間違えません。"
 
 @learn
   need divider input-pin series-parallel bounce adc rc-time
@@ -53,6 +54,7 @@ pin MCU.A0  KEY  analog 12bit
   note "The number is 4095 with none pressed, about 1 with SW1, 1309 with SW2 and 2457 with SW3. A program does not look for these very numbers but for ranges around them, because no resistor is exact."
   note "SW2 and SW3 together give about 1079, close to SW2 alone. While SW1 is pressed the others cannot be seen. Buttons that are pressed at the same time need a pin each."
   note "Bring R2 and R3 close to each other and their buttons are hard to tell apart."
+  note "Another way is a ladder: the resistors stand in a row, with a button at each joint. However many you press, the voltage is that of the one nearest the pin's end, so two buttons are never taken for a third."
   step "With no button pressed, R1 alone joins KEY to VDD. The current has nowhere to go, so there is no voltage across R1 and KEY is at {V(KEY)}. The converter gives its largest number."
   step "SW1 joins KEY straight to GND: {V(KEY)}. All of the 3.3 V is across R1 and {I(R1)} flows. Meanwhile KEY stays at 0 V even if SW2 or SW3 is pressed."
   step "SW2 puts R2 between KEY and GND. {I(R2)} flows from VDD through R1, SW2 and R2, which share the 3.3 V, and KEY is at {V(KEY)}."

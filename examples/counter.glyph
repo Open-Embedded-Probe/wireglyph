@@ -21,6 +21,7 @@ pin MCU.CLK  CLK  output
   note "DFF1 の逆の出力を次の CLK につなぐと、もう半分になります。LED2 と LED1 を並べて読むと、00、01、10、11 と 2 進数で数えています。11 の次は 00 に戻ります。"
   note "時計の IC は、1 秒に 32768 回振れる水晶の信号を、同じように 15 回半分にして、ちょうど 1 秒を作っています。"
   note "マイコンの中のタイマーも、これをたくさん並べたものです。CLK が High の時間の割合を変えても、数え方は変わりません。上がる瞬間だけを見ているからです。"
+  note "前の出力が次のクロックになるので、変化は 1 段ずつ遅れて伝わり、途中で一瞬だけ違う数が見えます。この形を、リップルカウンター（非同期）と呼びます。全部に同じクロックを入れる同期カウンターなら、一度に変わります。マイコンのタイマーは同期です。"
 
 @learn
   need high-low clock flip-flop binary led
@@ -46,6 +47,7 @@ pin MCU.CLK  CLK  output
   note "With the opposite output of DFF1 as the clock of the next one, it is halved again. Read LED2 and LED1 side by side, and they count in binary: 00, 01, 10, 11, and then 00 again."
   note "Clock ICs make exactly one second this way: they halve the signal of a crystal that swings 32768 times a second, 15 times over."
   note "The timers inside an MCU are many of these in a row. For how long CLK is High makes no difference to the count: only the moment it goes up matters."
+  note "Each output is the clock of the next, so a change passes on stage by stage, and for a moment the number is wrong. This is a ripple, or asynchronous, counter. In a synchronous one all share one clock and change at once. The timers of an MCU are of that kind."
   step "Q1 and Q2 are both Low and both LEDs are dark: 00 in binary. N1, the opposite of Q1, is wired to D of DFF1 and is High now, at {V(N1)}. It is waiting for CLK to go up."
   step "The moment CLK went up, DFF1 took over the High at D, and Q1 went High. {I(LED1)} flow in LED1. N1 has gone Low, and that is what will be taken over next. The count is 01."
   step "CLK goes down to Low and nothing changes. A flip-flop looks at D only at the moment its clock goes up. LED1 stays lit."

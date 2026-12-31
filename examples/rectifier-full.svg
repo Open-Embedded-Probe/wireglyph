@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="936" height="428" viewBox="32 40 936 428" role="img" lang="ja">
+<title>絶対値の回路：マイナスの側を折り返す</title>
+<desc>V1 ±300 mV 1 kHz: IN - GND; R1 10 kΩ: IN - N1; OP1 ±5 V: X - GND - N1; D1: X - N1; R2 10 kΩ: N1 - HALF; D2: HALF - X; R3 10 kΩ: HALF - N2; OP2 ±5 V: OUT - GND - N2; R5 20 kΩ: N2 - OUT; R4 20 kΩ: IN - N2</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.frame rect{stroke-width:1.4;stroke-dasharray:6 4}.frame text{font-weight:650}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env,.frame rect{stroke:#6a7280}.frame rect{fill:#f1f4f6}.frame .pin{fill:#1d222b}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env,.frame rect{stroke:#93a0b3}.frame rect{fill:#1b212d}.frame .pin{fill:#e4e8ef}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="32" y="40" width="936" height="428"/>
+<g id="net-N1"><title>N1</title>
+  <path class="w" d="M60 180H70M810 180V100M740 180H840M60 180V140M60 140H810"/>
+  <path class="w" d="M810 100H840"/>
+</g>
+<g id="net-IN"><title>IN</title>
+  <path class="w" d="M130 180H270"/>
+  <path class="w" d="M200 180V195"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M840 192H826M826 192V220M480 402H466M466 402V430"/>
+  <path class="w" d="M200 255V270"/>
+</g>
+<g id="net-N2"><title>N2</title>
+  <path class="w" d="M330 180H470M450 390V310M400 390H480M400 180V390"/>
+  <path class="w" d="M450 310H480"/>
+</g>
+<g id="net-HALF"><title>HALF</title>
+  <path class="w" d="M530 180H680M610 250H660M610 180V250"/>
+</g>
+<g id="net-X"><title>X</title>
+  <path class="w" d="M930 180V100M900 180H940M720 250H800M940 180V250M940 250H800"/>
+  <path class="w" d="M900 100H930"/>
+</g>
+<g id="net-OUT"><title>OUT</title>
+  <path class="w" d="M570 390V310M540 390H650"/>
+  <path class="w" d="M540 310H570"/>
+</g>
+<path class="s" d="M189 270H211M193 275H207M197 280H203"/>
+<path class="s" d="M815 220H837M819 225H833M823 230H829"/>
+<path class="s" d="M455 430H477M459 435H473M463 440H469"/>
+<g id="R1"><title>R1</title>
+  <g transform="translate(100 180) rotate(-90) scale(1 -1)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text x="100" y="160" text-anchor="middle"><tspan class="id">R1</tspan><tspan class="v" dx="6">10 kΩ</tspan></text>
+</g>
+<g id="R4"><title>R4</title>
+  <g transform="translate(300 180) rotate(-90)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text x="300" y="160" text-anchor="middle"><tspan class="id">R4</tspan><tspan class="v" dx="6">20 kΩ</tspan></text>
+</g>
+<g id="V1"><title>V1</title>
+  <g transform="translate(200 225)"><path class="w" d="M0 -30V-13M0 13V30"/><circle class="s" cy="0" r="13"/><path class="s" d="M-8 0C-8 -7 0 -7 0 0S8 7 8 0"/><path class="s" d="M5 -21H12M8.5 -24.5V-17.5"/></g>
+  <text class="id" x="220" y="221" text-anchor="start">V1</text>
+  <text class="v" x="220" y="240" text-anchor="start">±300 mV 1 kHz</text>
+</g>
+<g id="R3"><title>R3</title>
+  <g transform="translate(500 180) rotate(-90) scale(1 -1)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text x="500" y="160" text-anchor="middle"><tspan class="id">R3</tspan><tspan class="v" dx="6">10 kΩ</tspan></text>
+</g>
+<g id="R2"><title>R2</title>
+  <g transform="translate(710 180) rotate(-90) scale(1 -1)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text x="710" y="160" text-anchor="middle"><tspan class="id">R2</tspan><tspan class="v" dx="6">10 kΩ</tspan></text>
+</g>
+<g id="OP1"><title>OP1</title>
+  <g transform="translate(870 180)"><path class="w" d="M-30 0V-12H-20M-20 12H-30"/><path class="w" d="M24 0H30"/><path class="s" d="M-20 -28V28L24 0ZM-16 -12H-8M-16 12H-8M-12 8V16"/></g>
+  <text x="870" y="143" text-anchor="middle"><tspan class="id">OP1</tspan><tspan class="v" dx="6">±5 V</tspan></text>
+</g>
+<g id="D1"><title>D1</title>
+  <g transform="translate(870 100) rotate(-90) scale(1 -1)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-11 9H11"/><path class="w" d="M0 -9V9"/></g>
+  <text class="id" x="870" y="80" text-anchor="middle">D1</text>
+</g>
+<g id="D2"><title>D2</title>
+  <g transform="translate(690 250) rotate(-90)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-11 9H11"/><path class="w" d="M0 -9V9"/></g>
+  <text class="id" x="690" y="230" text-anchor="middle">D2</text>
+</g>
+<g id="OP2"><title>OP2</title>
+  <g transform="translate(510 390)"><path class="w" d="M-30 0V-12H-20M-20 12H-30"/><path class="w" d="M24 0H30"/><path class="s" d="M-20 -28V28L24 0ZM-16 -12H-8M-16 12H-8M-12 8V16"/></g>
+  <text x="510" y="353" text-anchor="middle"><tspan class="id">OP2</tspan><tspan class="v" dx="6">±5 V</tspan></text>
+</g>
+<g id="R5"><title>R5</title>
+  <g transform="translate(510 310) rotate(-90)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text x="510" y="290" text-anchor="middle"><tspan class="id">R5</tspan><tspan class="v" dx="6">20 kΩ</tspan></text>
+</g>
+<circle class="dot" cx="200" cy="180" r="3.6"/>
+<circle class="dot" cx="400" cy="180" r="3.6"/>
+<circle class="dot" cx="610" cy="180" r="3.6"/>
+<circle class="dot" cx="810" cy="180" r="3.6"/>
+<circle class="dot" cx="930" cy="180" r="3.6"/>
+<circle class="dot" cx="450" cy="390" r="3.6"/>
+<circle class="dot" cx="570" cy="390" r="3.6"/>
+<circle class="dot" cx="810" cy="140" r="3.6"/>
+<circle class="port" cx="650" cy="390" r="4"/>
+<text class="net" x="432.68" y="131" text-anchor="middle">N1</text>
+<text class="net" x="165" y="171" text-anchor="middle">IN</text>
+<text class="net" x="365" y="171" text-anchor="middle">N2</text>
+<text class="net" x="570" y="171" text-anchor="middle">HALF</text>
+<text class="net" x="760" y="241" text-anchor="middle">X</text>
+<text class="net" x="595" y="381" text-anchor="middle">OUT</text>
+</svg>

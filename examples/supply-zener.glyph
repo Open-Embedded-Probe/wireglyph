@@ -11,6 +11,7 @@ LOAD1 OUT GND  10mA 5V
   note "D1 は、OUT が 5.1 V を超えようとすると電流を流して抑えます。R1 には、いつも約 21 mA が流れています。使う側が取った残りを、D1 が捨てています。"
   note "使う側が 21 mA より多く取ると、D1 の分がなくなり、OUT は下がり始めます。R1 は、いちばん多く使う時でも D1 に少し残るように決めます。"
   note "使わない時も同じだけ電流を使うので、小さな電流の基準の電圧に向いています。大きな電流には、トランジスターを足すかレギュレーターを使います。"
+  note "余りの電流を GND へ捨てるので、シャント型と呼びます。電源と使う側の間に入って電圧を受け持つのが、シリーズ型です。D1 にトランジスターを足した形や、3 端子レギュレーターがそうです。"
 
 @learn
   need ohm kirchhoff zener power max-rating
@@ -33,6 +34,7 @@ LOAD1 OUT GND  10mA 5V
   note "When OUT is about to go over 5.1 V, D1 lets a current through and holds it down. About 21 mA go through R1 all the time, and D1 throws away what the load leaves of them."
   note "When the load takes more than those 21 mA nothing is left for D1, and OUT begins to go down. R1 is chosen so that D1 keeps a little even when the most is used."
   note "It takes as much when nothing is used, so it is good for a reference at a small current. For more, add a transistor or use a regulator."
+  note "As it sends what is left over to GND, this is called a shunt regulator. A series regulator stands between the supply and the load and takes up the difference in voltage, as a Zener diode with a transistor does, or one with three terminals."
   step "From the 12 V of VIN a current flows through R1 to OUT. D1 begins to conduct once OUT is about 5.1 V, so OUT stops at {V(OUT)}. The other {V(VIN,OUT)} stand across R1."
   step "With its voltage settled, the current of R1 is settled too, at {I(R1)}. At OUT it divides: LOAD1 uses {I(LOAD1)}, and the other {I(D1)} go through D1 to GND."
   step "Now the load takes only 1 mA. OUT is about to rise, and D1 takes more, {I(D1)}. The current of R1 is about the same, {I(R1)}, and OUT, at {V(OUT)}, has hardly changed."

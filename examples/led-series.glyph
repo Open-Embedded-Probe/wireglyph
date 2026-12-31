@@ -1,0 +1,55 @@
+title 1 つの端子で LED を 3 つ光らせる：直列
+power VCC 12
+R1    VCC A   390
+LED1  A B  2V 20mA max 30mA
+LED2  B C  2V 20mA max 30mA
+LED3  C D  2V 20mA max 30mA
+M1    D G GND 1.5V 50m
+part STM32 3.3V max 25mA
+pin STM32.PA5  G  output 25
+
+@drive
+  time 40m
+  STM32.PA5 on 10m..20m 30m..40m
+
+@show
+  slider R1 220..2k
+  slider LED1 LED2 LED3 1.8..3.4
+  toggle LED2
+  wave D LED1
+  measure current LED1 max 20m
+  note "3 つの LED を 1 列につなぐと、どれにも同じ電流が流れるので、明るさがそろいます。抵抗は 1 本で済み、電流も 1 つ分です。"
+  note "その代わり、順電圧が 3 つ分要ります。2 V の LED なら 6 V で、3.3 V の端子からは光りません。12 V の電源を使い、端子は M1 を入り切りするだけにします。"
+  note "LED を 1 つ外すと、道が切れて全部消えます。並列なら、残りは光り続けます。照明のテープライトは、3 つずつ直列にした組を、いくつも並列につないでいます。"
+
+@learn
+  need led series-parallel ohm mosfet
+  step 5m "はじめ、PA5 は Low で、M1 はオフです。12 V から GND への道が M1 で切れているので、どの LED にも電流は流れません。"
+  step 15m "PA5 が High になると、M1 がオンになり、D がほぼ 0 V になります。電流は 12 V から R1、LED1、LED2、LED3、M1 の順に 1 本の道を通ります。どこを測っても同じ {I(LED1)} です。"
+  step 15m "LED は 1 つずつ {V(A,B)}、{V(B,C)}、{V(C,D)} を受け持ちます。残りの {V(VCC,A)} が R1 にかかり、電流を決めています。"
+  step 15m "端子の仕事は、M1 のゲートを 3.3 V にすることだけです。ゲートには電流がほとんど流れないので、並列の時のように LED の電流を全部引き受けることはありません。"
+  step 15m LED1=3.2 LED2=3.2 LED3=3.2 "順電圧が 3.2 V の青や白の LED に替えると、3 つで 9.6 V 要ります。R1 に残る電圧が減り、電流は {I(LED1)} まで下がります。もう 1 つ足すと 12 V を超えるので、光らなくなります。"
+  step 15m LED2=off "LED2 を外すと、1 本しかない道が切れます。ほかの 2 つにも電流が流れなくなり、全部消えます。"
+  calc Vled = LED1 + LED2 + LED3 V "3 つの LED が受け持つ電圧の合計です。電源は、これより十分に高くします。"
+  calc I = (12V - Vled) / R1 A "全体に流れる電流です。残りの電圧を R1 で割ります。"
+  calc I^2 * R1 W "R1 が熱にする電力です。残りの電圧が大きいほど増えます。"
+  calc Vled / 12V % "12 V からもらう電力のうち、LED に届く割合です。並列で 3.3 V から光らせる時は 2 V ÷ 3.3 V で、約 6 割です。"
+
+@style
+  lang ja
+
+@text en
+  title Three LEDs on one pin: in series
+  note "Three LEDs in a row all have the same current, so they are equally bright. One resistor is enough, and the current is that of a single LED."
+  note "In return they need three times the forward voltage: 6 V for LEDs of 2 V, which a pin of 3.3 V does not have. So they get a supply of 12 V, and all the pin does is switch M1."
+  note "Take one LED out and the way is cut: all go dark. In parallel the others would stay lit. LED strips have many groups in parallel, each of three LEDs in series."
+  step "At first PA5 is Low and M1 is off. M1 cuts the way from 12 V to GND, so no LED has a current."
+  step "PA5 goes High, M1 turns on, and D is at almost 0 V. The current has a single way, from 12 V through R1, LED1, LED2, LED3 and M1. It is {I(LED1)} wherever you measure it."
+  step "The LEDs take {V(A,B)}, {V(B,C)} and {V(C,D)}. The remaining {V(VCC,A)} are across R1 and set the current."
+  step "All the pin has to do is keep the gate of M1 at 3.3 V. A gate takes next to no current, while in parallel the pin had to carry that of all the LEDs."
+  step "Blue or white LEDs with 3.2 V each need 9.6 V together. Less is left for R1, and the current falls to {I(LED1)}. One more of them would take over 12 V, and none would light."
+  step "Without LED2 the only way is cut. The other two have no current either, and all are dark."
+  calc "What the three LEDs take together. The supply has to be well over this."
+  calc "The current through all of them: what is left of the voltage, divided by R1."
+  calc "What R1 turns into heat. It grows with the voltage that is left for it."
+  calc "How much of the power from the 12 V gets to the LEDs. In parallel from 3.3 V it is 2 V ÷ 3.3 V, about 60 %."

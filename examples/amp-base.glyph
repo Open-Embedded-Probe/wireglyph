@@ -1,0 +1,59 @@
+title ベース接地：電流の揺れを受け取って、電圧にする
+power VCC 5
+V1   IN  GND  ±5mV 1kHz
+C1   IN  E    100u
+R4   E   GND  1k
+R1   VCC B    22k
+R2   B   GND  10k
+C2   B   GND  10u
+Q1   C   B    E    200
+R3   VCC C    2.2k
+C3   C   OUT  10u
+R5   OUT GND  100k  "次の回路"
+
+@show
+  slider V1 1mV..50mV
+  slider R3 470..4.7k
+  toggle C2
+  wave IN OUT
+  wave C
+  response V1 OUT 1Hz..1MHz
+  at 2.25m
+  measure swing IN 1m..4m
+  measure swing OUT 1m..4m
+  note "ベースを C2 で動かないようにし、信号をエミッターに入れる形です。入力と出力の両方にとってベースが GND の代わりなので、ベース接地と呼びます。"
+  note "エミッターが上がると、ベースとの差が減って Q1 の電流が減り、C が上がります。入力と出力は同じ向きに動きます。エミッター接地では逆向きです。"
+  note "入力の抵抗がとても小さく、約 30 Ω です。つなぐ相手の抵抗が大きいと、信号が入りません。その代わり、出力から入力へ戻る道が少ないので、速い信号でも倍率が下がりにくく、アンテナからの信号などに使います。"
+  note "エミッター接地と縦に重ねると、入れやすくて速い増幅になります。カスコードと呼びます。"
+
+@learn
+  need bjt bias gm ac-coupling ohm gain
+  step 0 "信号がない時です。R1 と R2 が B を {V(B)} に決め、E はそれより約 0.65 V 低い {V(E)} です。R4 で決まった {I(R4)} がほとんどそのまま R3 を流れ、C は {V(C)} で休んでいます。"
+  step 2.25m "IN が {V(IN)} 上がりました。C1 が揺れをそのまま通すので、E も同じだけ上がって {V(E)} です。B は C2 が {V(B)} に止めているので、ベースとエミッターの差が縮みます。"
+  step 2.25m "差が縮んだ分だけ、Q1 の電流が {I(Q1)} に減りました。足りない {I(C1)} は、V1 が C1 を通して R4 に流しています。信号の側がトランジスターの電流を直接受け持つので、入力の抵抗が小さいのです。"
+  step 2.25m "R3 の電流が減ると、R3 にかかる電圧も減り、C は {V(C)} まで上がります。C3 が揺れだけを通し、OUT は {V(OUT)} です。IN と同じ向きに動きました。"
+  step 2.75m "半周後は、IN が {V(IN)} で、Q1 の電流は {I(Q1)} に増えます。C は {V(C)} まで下がり、OUT は {V(OUT)} です。"
+  calc gm = 0.88mA / 26mV S "Q1 の gm です。流れている電流を 26 mV で割ります。"
+  calc 1 / gm Ω "エミッターから見た入力の抵抗です。電流を増やすほど小さくなります。"
+  calc gain = gm * par(R3, R5) "倍率です。エミッター接地で、エミッターの抵抗を全部よけた時と同じ大きさで、向きだけが違います。"
+  calc gain * V1 V "OUT の揺れの大きさの目安です。IN が大きいと、上と下の大きさがそろわなくなります。"
+
+@style
+  lang ja
+
+@text en
+  title Common base: taking in a current and giving out a voltage
+  R5 "next stage"
+  note "C2 keeps the base still, and the signal goes into the emitter. For the input and the output alike the base takes the place of GND, which gives this the name common base."
+  note "As the emitter goes up, less is left between it and the base. Q1 carries less, and C goes up. Input and output move the same way; with a common emitter they move in opposite ways."
+  note "Its input resistance is very low, about 30 Ω, so a source with a large resistance gets no signal into it. In return there is little that leads from the output back to the input. The gain holds up for fast signals, such as those from an antenna."
+  note "On top of a common emitter it makes an amplifier that is both easy to drive and fast, a cascode."
+  step "There is no signal. R1 and R2 set B to {V(B)}, and E is about 0.65 V lower, at {V(E)}. The {I(R4)} set by R4 go through R3 nearly unchanged, and C rests at {V(C)}."
+  step "IN has gone up by {V(IN)}. C1 passes the swing, so E is up by as much, at {V(E)}. C2 holds B at {V(B)}, so there is less between base and emitter."
+  step "With that the current of Q1 is down to {I(Q1)}. V1 sends the missing {I(C1)} into R4 through C1. The source has to take over current of the transistor itself, which is why the input resistance is so low."
+  step "Less current in R3 means less voltage across it, and C goes up to {V(C)}. C3 passes only the swing, and OUT is at {V(OUT)}. It has moved the same way as IN."
+  step "Half a round later IN is at {V(IN)}, and the current of Q1 is up to {I(Q1)}. C goes down to {V(C)}, and OUT is at {V(OUT)}."
+  calc "The gm of Q1: its current divided by 26 mV."
+  calc "The input resistance as seen at the emitter. The more current, the lower it is."
+  calc "The gain. It is as large as that of a common emitter with all of its emitter resistance bypassed, only not upside down."
+  calc "About how far OUT swings. With a larger IN the upper and the lower half are no longer alike."

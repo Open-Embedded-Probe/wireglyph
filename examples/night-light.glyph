@@ -14,6 +14,7 @@ LED1 A   K    2V  max 30mA
   note "LDR1（CdS セル）は、明るいほど抵抗が下がる部品です。10 lx で 10 kΩ の品なら、100 lx の部屋では約 2 kΩ、1 lx の薄暗がりでは約 50 kΩ になります。"
   note "明るい時は R1 からの電流が LDR1 を通って GND へ抜け、B の電圧は低く、Q1 はオフです。暗くなると LDR1 の抵抗が上がって B が約 0.6 V を超え、Q1 がオンになって LED1 が光ります。"
   note "点く明るさは R1 で決まります。R1 を小さくすると、まだ明るいうちに点きます。境目では LED1 がぼんやり光ります。はっきり点けたいなら、比較器を使うか、マイコンで読みます。"
+  note "R1 と LDR1 を入れ替えると、明るい時に点く回路になります。その時は、抵抗の値も選び直します。"
 
 @learn
   need voltage current ohm divider photo bjt led
@@ -38,6 +39,7 @@ LED1 A   K    2V  max 30mA
   note "LDR1, a CdS cell, has the less resistance the more light falls on it. One with 10 kΩ at 10 lx has about 2 kΩ in a room at 100 lx, and about 50 kΩ in the dusk at 1 lx."
   note "While it is light, the current of R1 goes through LDR1 to GND, B is low and Q1 is off. As it gets dark, the resistance of LDR1 goes up, B comes over about 0.6 V, Q1 turns on and LED1 lights."
   note "R1 sets how dark it has to be. With a smaller one the light comes on earlier. Close to that point LED1 only glows. For a light that is either on or off, use a comparator, or read the voltage with an MCU."
+  note "Swap R1 and LDR1 and it lights when it is bright. The value of the resistor has to be chosen anew then."
   step "In a room at 100 lx LDR1 has about 2 kΩ. The {I(R1)} that come through R1 from the supply all go on through LDR1 to GND. As R1 is so much larger, B is only at {V(B)}."
   step "Between its base and emitter Q1 lets hardly any current through until there is about 0.6 V. With B at {V(B)}, Q1 is off. Nothing leads from LED1 on to GND, so LED1 has no current and is dark."
   step "As it gets dark, at 10 lx, LDR1 has 10 kΩ. It takes a larger share of the voltage and B rises to {V(B)}. That is still short of 0.6 V, so LED1 stays dark."

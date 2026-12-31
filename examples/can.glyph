@@ -34,6 +34,7 @@ pin FAR.RX   RXD2  input
   note "ここでは、MCU と FAR が同時に送り始めます。8 µs で、MCU は High を送ったのに Low が読めました。ほかの誰かが送っていると分かるので、MCU はそこでやめて、後で送り直します。FAR の送信は、壊れずに続きます。"
   note "R1 と R2 を大きくすると、2 本が同じ電圧に戻るのが遅くなり、High が短くなります。終端の 120 Ω は、線の両端に 1 つずつ、合わせて 60 Ω にします。"
   note "MCP2561 の RXD は 5 V まで上がります。3.3 V の MCU には、入出力の電圧を別に決められる MCP2562 などを使います。"
+  note "番号（ID）には、11 桁の標準と、29 桁の拡張があります。CAN FD は、1 回に 64 バイトまで、途中から速くして送る新しい形です。古い CAN だけの部品が混ざった線では使えません。"
 
 @learn
   need differential termination open-drain binary ohm
@@ -62,6 +63,7 @@ pin FAR.RX   RXD2  input
   note "Here the MCU and FAR begin to send at once. At 8 µs the MCU sends a High but reads a Low. That tells it that somebody else is sending, so it stops and tries again later. What FAR sends goes on unharmed."
   note "With more at R1 and R2 the lines take longer to come back together, and a High gets shorter. There is one 120 Ω at each end of the line, 60 Ω in all."
   note "RXD of an MCP2561 goes up to 5 V. For an MCU at 3.3 V take one with a supply of its own for that side, such as an MCP2562."
+  note "The number (ID) has 11 bits, or 29 in extended messages. CAN FD is newer, with up to 64 bytes at once, sent faster from the middle on. It cannot be used on a line with parts that only know the older CAN."
   need "Dominant and recessive" "In CAN the 0, which makes a difference between the two lines, is called dominant, and the 1, which leaves none, recessive. If several send at once and even one of them is dominant, so is the line. A receiver takes 0.9 V or more as a 0, and 0.5 V or less as a 1."
   step "Nobody sends: both TXD are High, and U1 and U2 have let go of the lines. R1 and R2 join the two, so CANH and CANL are at the same {V(CANH)}, with {V(CANH,CANL)} between them. That is read as a 1."
   step "By chance MCU and FAR begin at the same moment. With TXD Low, CANH goes up to {V(CANH)} and CANL down to {V(CANL)}. Some 48 mA in all flow from CANH through R1 and R2 to CANL."

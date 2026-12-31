@@ -15,6 +15,7 @@ pin MCU.ADC  SENSE  analog 12bit
   note "明るさの目安は、暗めの廊下で 50 lx、部屋の照明で 300〜500 lx、曇りの屋外で 10000 lx ほどです。"
   note "SENSE が 3.3 V に近づくと、それより明るくても変わりません。R1 を小さくすると明るい所まで、大きくすると暗い所まで見分けられます。両方は 1 つの抵抗ではできません。"
   note "光センサーの CdS は明るさで抵抗が変わる部品で、反応に 0.1 秒ほどかかります。フォトトランジスターはずっと速く、赤外線のリモコンや、回転を数えるセンサーにも使えます。"
+  note "R1 を電源の側、PT1 を GND の側に入れ替えると、明るいほど電圧が下がる形になります。"
 
 @learn
   need voltage current ohm photo input-pin adc
@@ -39,6 +40,7 @@ pin MCU.ADC  SENSE  analog 12bit
   note "For a rough idea, a dim corridor has 50 lx, a lit room 300 to 500 lx, and it is about 10000 lx outside under clouds."
   note "Once SENSE is close to 3.3 V, more light changes nothing. A smaller R1 reads brighter places and a larger one darker places. One resistor cannot do both."
   note "The CdS light sensor is a part whose resistance goes by the light, and takes about 0.1 s to respond. A phototransistor is much faster, fast enough for infrared remote controls and for sensors that count turns."
+  note "With R1 on the side of the supply and PT1 on that of GND, the voltage falls as it gets brighter."
   step "A light of 300 lx falls on PT1. PT1 lets {I(PT1)} through from the supply, and that goes on through R1 to GND. The pin ADC takes next to nothing, so PT1 and R1 carry the same current."
   step "With this current in it, R1 has the voltage of current × resistance across it. Its lower end is on GND, at 0 V, so SENSE at its upper end is at {V(SENSE)}. The other {V(VDD,SENSE)} are across PT1."
   step "At 100 lx there is a third of the light and a third of the current, {I(PT1)}. As R1 is the same, SENSE is at a third too, {V(SENSE)}. The voltage is in proportion to the light."

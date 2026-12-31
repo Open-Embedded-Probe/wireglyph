@@ -29,6 +29,7 @@ pin MCU.D3  B  input
   note "つまみの中には接点が 2 つあり、回すと少しずれて開いたり閉じたりします。A と B のどちらが先に Low になるかで、回した向きがわかります。"
   note "プログラムでは、A が Low に変わった時に B を読みます。B が High なら右、Low なら左です。A が Low に変わった回数が、回した量です。"
   note "接点なので、ボタンと同じようにはね返ります。C1 と C2 がないと、1 回が何回にも数えられます。大きくし過ぎると、早く回した時に A と B のずれが消えてしまいます。"
+  note "1 目盛りで A と B が 1 周するものと、半周だけ進むものがあります。A が Low になる回数だけを数えると、半周のものでは 2 目盛りで 1 つしか進みません。A と B の変化をすべて数えれば、1 周を 4 つに分けて読めます。"
 
 @learn
   need pull-up input-pin bounce rc-time high-low
@@ -54,6 +55,7 @@ pin MCU.D3  B  input
   note "Inside the knob are two contacts that open and close a little apart from each other as it turns. Which of A and B goes Low first tells which way it is turned."
   note "A program reads B each time A goes Low: High means right, Low means left. How often A goes Low tells how far it is turned."
   note "They are contacts, so they bounce as those of a button do. Without C1 and C2, one step is counted as several. If they are too large, A and B no longer follow a knob that is turned fast."
+  note "With some of them, one click takes A and B all the way round, with others only half way. If you count only the Lows of A, the latter kind counts one for two clicks. Count every change of A and B, and one round gives four."
   need "A rotary encoder" "A knob that tells which way and how far it is turned, by means of two contacts. For each step, both contacts close and open once, but a little apart from each other. It can be turned the same way for ever. It does not tell where it stands, so the program counts the steps."
   step "While the knob stands still both contacts are open. R1 holds A at {V(A)} and R2 holds B at {V(B)}: both High."
   step "Turned right, SW1 closes first. C1 empties and A drops to {V(A)}, while SW2 is still open and B is at {V(B)}. The program reads B when A falls; it is High, so it counts one to the right."

@@ -12,6 +12,7 @@ pin MCU.ADC  ADC  analog 12bit
   measure high ADC
   note "サーミスターは、温度で抵抗が変わる部品です。この例（25 ℃で 10 kΩ、B 定数 3950）では、0 ℃で約 34 kΩ、50 ℃で約 3.6 kΩ になります。マイコンは抵抗を直接は読めないので、R1 と分けて電圧に変えます。"
   note "NTC1 を 0 ℃から 50 ℃まで動かすと、電圧は約 2.5 V から約 0.9 V まで変わります。まっすぐな線にはならないので、マイコンの中で表か式を使って温度に直します。R1 を 1 kΩ や 100 kΩ にすると、同じ温度の差でも電圧の変わり方が小さくなります。R1 は、よく使う温度でのサーミスターの抵抗に近い値にします。"
+  note "温度が上がると抵抗が下がるものを NTC、上がるものを PTC と呼びます。温度を測るのは、ほとんど NTC です。NTC1 と R1 を入れ替えて電源の側に置くと、温度が高いほど電圧も高くなります。"
 
 @learn
   need voltage current ohm divider thermistor input-pin adc
@@ -35,6 +36,7 @@ pin MCU.ADC  ADC  analog 12bit
   NTC1 "thermistor"
   note "The resistance of a thermistor goes with its temperature. The one here (10 kΩ at 25 °C, B constant 3950) has about 34 kΩ at 0 °C and about 3.6 kΩ at 50 °C. An MCU cannot read a resistance itself, so R1 and the thermistor divide the supply into a voltage."
   note "Move NTC1 from 0 °C to 50 °C and the voltage goes from about 2.5 V to about 0.9 V. That is no straight line, so the MCU needs a table or a formula to make a temperature of it. With 1 kΩ or 100 kΩ for R1, the same change in temperature changes the voltage less. Choose R1 close to what the thermistor has at the temperatures that matter."
+  note "One whose resistance falls with the temperature is an NTC, one whose resistance rises a PTC. For measuring it is nearly always an NTC. Swap NTC1 and R1, so that NTC1 is on the side of the supply, and the voltage goes up with the temperature."
   step "The current takes a single way from the supply of 3.3 V: through R1, through NTC1 and on to GND. It is {I(R1)}. The pin ADC takes next to nothing, so R1 and NTC1 carry the same current."
   step "At 25 °C NTC1 has 10 kΩ, just like R1. With the same current through both, each takes the same voltage, so ADC is at half the supply, {V(ADC)}. The MCU turns this voltage into a number."
   step "Cooled to 0 °C, NTC1 has about 34 kΩ. The current falls to {I(R1)}, which leaves only {V(VDD,ADC)} across R1. NTC1 takes the rest, so ADC rises to {V(ADC)}."

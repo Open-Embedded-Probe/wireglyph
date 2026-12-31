@@ -21,6 +21,7 @@ pin MCU.IN  BTN  input
   measure falls MCU.IN is 1
   measure settle SW1 MCU.IN max 20m
   note "ボタンは、押した時と離した時に、接点が何度もはね返ります。閉じると C1 はすぐ空になり、開くと R1 を通ってゆっくりたまります。はね返りの間にたまりきらなければ、MCU には 1 回に見えます。"
+  note "ボタンを電源の側に、抵抗を GND の側に付ける形もあります（プルダウン）。その時は、押すと High です。多くのマイコンは、プルアップの抵抗を中に持っていて、プログラムでつなげます。数十 kΩ と大きめですが、短い線のボタンなら R1 を省けます。"
 
 @learn
   need ohm pull-up input-pin high-low bounce capacitor rc-time
@@ -44,6 +45,7 @@ pin MCU.IN  BTN  input
   zoom "pressed"
   zoom "let go"
   note "The contacts of a button bounce several times when it is pressed and when it is let go. Each time they close, C1 is emptied at once; each time they open, it fills slowly through R1. If it cannot fill up between the bounces, the MCU sees a single press."
+  note "The button can also go to the supply and the resistor to GND, a pull-down, and pressing it then gives a High. Most MCUs have pull-up resistors inside, switched on by the program. At some tens of kΩ they are rather large, but with short wires they can stand in for R1."
   step "Before the press SW1 is open. R1 alone joins BTN to VDD, and the input of the MCU takes hardly any current. No current through R1 means no voltage across it, so BTN is at {V(BTN)}: High."
   step "SW1 is pressed and its contact joins BTN straight to GND. What was stored in C1 rushes out through the contact and BTN drops to {V(BTN)} at once. The MCU reads Low."
   step "Just after the press the contact bounces open a few times. While it is open, the current through R1 charges C1 little by little: here BTN has come up to {V(BTN)}. The contact closes again before that reads as High, and BTN is back at 0 V."

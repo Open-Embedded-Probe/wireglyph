@@ -15,6 +15,7 @@ pin STM32.PA5  OUT  output 25
   measure current LED1 max 20m
   note "Vf（順電圧）は、光っている LED にかかる電圧です。データシートには「20 mA の時 2 V」のように書いてあります。電流が変わっても、ほとんど変わりません。"
   note "残りの電圧は R1 が受け持つので、電流と明るさは R1 で決まります。R1 を 0 に近づけると、先に STM32 の端子が（25 mA まで）、続いて LED が（30 mA まで）最大定格を超えます。"
+  note "明るさをプログラムで変えたい時は、R1 はそのままで、とても速く点けたり消したりします（PWM）。目には、点いている時間の割合に応じた明るさに見えます。"
 
 @learn
   need current ohm led output-pin max-rating
@@ -35,6 +36,7 @@ pin STM32.PA5  OUT  output 25
   title Lighting an LED
   note "Vf, the forward voltage, is the voltage across an LED that is lit. A datasheet gives it as, say, 2 V at 20 mA, and it stays almost the same whatever the current."
   note "R1 takes what is left of the voltage, so R1 sets the current and the brightness. Bring R1 close to 0 and first the pin of the STM32 goes over its maximum rating of 25 mA, then the LED over its 30 mA."
+  note "To change the brightness from a program, leave R1 as it is and switch the LED on and off very quickly (PWM). To the eye it is as bright as the share of time it is on."
   step "At first PA5 is Low. The left of R1 and the GND behind LED1 are both at 0 V. With nothing to push it, no current flows and LED1 is dark."
   step "PA5 goes High: the switch inside the pin joins it to the supply of 3.3 V. A current flows from the pin through R1 and LED1 to GND, and LED1 lights up."
   step "Across LED1, now lit, there is {V(VF)}. What is left of the voltage falls to R1 and to the 25 Ω inside the pin. With {V(OUT,VF)} across R1, Ohm’s law sets the current to {I(R1)}."

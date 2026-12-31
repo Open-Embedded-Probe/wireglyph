@@ -24,6 +24,8 @@ pin MCU.D5  PIN  output
   note "Q1 が増やした電流が、そのまま Q2 のベースに入ります。倍率は掛け算になり、100 × 100 で約 1 万倍です。端子から 0.4 mA ほど出すだけで、1 A 近くを流せます。"
   note "その代わり、オンの時も C が 0.9 V ほど残ります。1 A なら約 0.8 W が熱になります。オンにするのに要る電圧も、2 つ分の約 1.5 V です。"
   note "ULN2003 の中は、この形が 7 つ並んだものです。電圧をほとんど失いたくない時は、MOSFET を使います。"
+  note "この図の LOAD1 は、計算ではただの抵抗です。モーターやリレーのようなコイルなら、切った瞬間の高い電圧からトランジスターを守るために、負荷と並列にダイオードを入れます（カソードを電源の側へ）。"
+  note "2 つ目を PNP にした形（シクライ接続）もあります。オンにするのに要る電圧は、1 つ分の約 0.7 V で済みます。オンの時に残る電圧は、同じくらいです。"
 
 @learn
   need ohm bjt saturation output-pin power max-rating
@@ -50,6 +52,8 @@ pin MCU.D5  PIN  output
   note "What Q1 amplifies goes straight into the base of Q2. The two multiply: 100 × 100, about ten thousand times. The pin gives only about 0.4 mA for close to 1 A."
   note "The price is that about 0.9 V stay at C while it is on. At 1 A that is about 0.8 W of heat. Turning it on takes the voltage of two bases as well, about 1.5 V."
   note "A ULN2003 holds seven of these. Where hardly any voltage may be lost, use a MOSFET."
+  note "LOAD1 is worked out as a plain resistor here. A motor or a relay is a coil, and needs a diode across it, cathode to the supply, to save the transistor from the high voltage as it switches off."
+  note "In another form, the Sziklai pair, one of the two is a PNP. It takes only the 0.7 V or so of a single transistor to turn it on. What is left across it when on is about the same."
   step "While D5 is Low, PIN and B are at 0 V. No current goes into the base of Q1, so Q1 and Q2 are both off. None flows in LOAD1, and C is at {V(C)}, the same as the supply."
   step "D5 goes High, and a current flows from the pin through R1, the base of Q1 and the base of Q2 to GND. Two paths from base to emitter are in series, so B is at {V(B)}. R1 takes the rest of the voltage, which sets the current to {I(R1)}."
   step "Q1 makes more of this current and carries {I(Q1)} from C to M. A little leaks away through R2 ({I(R2)}), but nearly all goes into the base of Q2. Q1 gives a current that is too much to ask of the pin."

@@ -1,0 +1,65 @@
+title リレーの 3 つの端子：COM、NO、NC
+power VCC 5
+power VL 12
+L1    VCC COIL       100m 70  "リレーのコイル"
+D1    COIL VCC
+Q1    COIL BASE GND  100
+R1    OUT BASE       1k
+SPDT1 NC  VL  NO     by L1 50mA
+LAMP1 NC  GND        100mA 12V "待機中"
+LAMP2 NO  GND        100mA 12V "運転中"
+part MCU 3.3V
+pin MCU.OUT OUT output
+@drive
+  time 40m
+  MCU.OUT on 5m..25m
+
+@show
+  slider L1 20m..1
+  slider R1 470..10k
+  wave L1
+  wave LAMP1 LAMP2 together
+  zoom 4m..9m "入れた所"
+  zoom 24.5m..30m "切った所"
+  at 15m
+  measure current LAMP2
+  note "リレーの接点には、3 つの端子があるものが多くあります。COM は共通の端子です。NC は、コイルに電流がない時に COM とつながっています（b 接点）。NO は、コイルに電流が流れている時につながります（a 接点）。"
+  note "図では、COM が 12 V の電源です。待っている間は NC の LAMP1 が、リレーが動いている間は NO の LAMP2 が点きます。両方が同時につながることはありません。"
+  note "使い分けは、マイコンが止まった時や電源が切れた時に、どうなってほしいかで決めます。止まってほしいヒーターやモーターは NO に、消えてほしくない非常灯や、切れたら困るファンは NC につなぎます。"
+  note "コイルに流す電流は、つなぐ時のほうが、保つ時より多く要ります。ここでは 50 mA で動き、その 30 % で戻る計算です。実物の接点は、動くまでに 5〜10 ms ほどかかり、触れた時にはね返りもします。"
+
+@learn
+  need relay bjt saturation inductor freewheel output-pin
+  step 3m "OUT は Low で、コイルの L1 に電流は流れていません。接点はばねで NC の側に押されているので、12 V から LAMP1 に {I(LAMP1)} が流れ、待機中の明かりが点いています。"
+  step 5.5m "OUT が High になり、Q1 がオンです。コイルの電流は急には増えられず、まだ {I(L1)} です。接点を引く力が足りないので、LAMP1 が点いたままです。"
+  step 15m "コイルの電流が 50 mA を超えて、接点が NO の側へ動きました。今は {I(L1)} です。12 V は LAMP2 につながり、{I(LAMP2)} が流れます。LAMP1 には何もつながっていないので、消えています。"
+  step 25.5m "OUT を Low にしても、コイルの電流は D1 を通って回り続け、まだ {I(L1)} です。接点を保つには足りているので、LAMP2 は点いたままです。"
+  step 30m "電流がなくなると、ばねが接点を NC の側へ戻し、また LAMP1 が点きました。マイコンの電源が切れた時も、この状態になります。"
+  calc I = (VCC - 0.06V) / L1.ohms A "落ち着いた後のコイルの電流です。0.06 V は、オンの Q1 に残る電圧です。"
+  calc τ = L1 / L1.ohms s "コイルの電流が増える時の時定数です。"
+  calc τ * ln(I / (I - 50mA)) s "OUT が High になってから、50 mA に届くまでの時間です。実物では、さらに接点が動く時間が加わります。"
+  calc V(OUT)@15m - V(BASE)@15m V "R1 にかかる電圧です。R1 で割ると、Q1 のベースの電流になります。"
+
+@style
+  lang ja
+
+@text en
+  title The three terminals of a relay: COM, NO and NC
+  L1 "coil of the relay"
+  LAMP1 "waiting"
+  LAMP2 "running"
+  zoom "switched on"
+  zoom "switched off"
+  note "Many relays have contacts with three terminals. COM is common to both. NC (normally closed) is joined to it while the coil has no current, NO (normally open) while it has."
+  note "Here COM is on the supply of 12 V. LAMP1 at NC is lit while it waits, LAMP2 at NO while the relay is on. The two are never joined at the same time."
+  note "Which one to use depends on what should happen when the MCU stops or loses its power. Heaters and motors, which should stop, go to NO. An emergency light or a fan that must not stop goes to NC."
+  note "The coil needs more current to pull the contact than to hold it. Here it moves at 50 mA and goes back at 30 % of that. Real contacts take some 5 to 10 ms to move, and bounce as they touch."
+  step "OUT is Low and the coil L1 has no current. A spring holds the contact at NC, so {I(LAMP1)} flow from the 12 V into LAMP1, and the light for waiting is on."
+  step "OUT has gone High and Q1 is on. The current of the coil cannot jump and is only at {I(L1)}. That does not pull the contact yet, and LAMP1 stays lit."
+  step "The current of the coil has passed 50 mA and the contact has moved to NO. It is {I(L1)} now. The 12 V are joined to LAMP2, which takes {I(LAMP2)}. LAMP1 is joined to nothing and is dark."
+  step "OUT is Low again, but the current of the coil goes on round through D1 and is still {I(L1)}. That is enough to hold the contact, and LAMP2 stays lit."
+  step "With the current gone, the spring has moved the contact back to NC, and LAMP1 is lit again. It is the same when the MCU loses its power."
+  calc "The current of the coil once it has settled. 0.06 V are left across Q1 when it is on."
+  calc "The time constant with which the current of the coil grows."
+  calc "How long it takes from the High of OUT to 50 mA. In a real relay the time the contact takes to move is added."
+  calc "The voltage across R1. Divided by R1, it gives the current of the base of Q1."

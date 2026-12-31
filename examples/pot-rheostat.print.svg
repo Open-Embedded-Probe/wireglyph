@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="734" viewBox="0 0 640 734" role="img" lang="ja">
+<title>可変抵抗を、2 端子の抵抗として使う</title>
+<desc>VR1 10 kΩ 50 %: VDD - VA - VA; R1 220 Ω: VA - VF; LED1 Vf 2 V (20 mA) 最大 30 mA: VF - GND</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.frame rect{stroke-width:1.4;stroke-dasharray:6 4}.frame text{font-weight:650}.flow,.grid,.trace,.ghost,.dig,.now{fill:none;stroke-linejoin:round}.flow{stroke-width:4.5;stroke-linecap:round;opacity:.55}.amp,.state,.lane{font-size:13px;font-weight:650}.gate.on{stroke-width:3.4}.burst{fill-opacity:.3;stroke-width:2;stroke-linejoin:round}.warn{font-weight:650}.off{opacity:.38}.gone{opacity:.22}.tick{font-size:12px}.said{paint-order:stroke;stroke-width:4;stroke-linejoin:round}.band{opacity:.13}.trace{stroke-width:2.4}.two{stroke-dasharray:9 4}.three{stroke-dasharray:2 3.5}.four{stroke-dasharray:11 3 2 3}.key{font-size:13px;font-weight:600}.ghost{stroke-width:1.4;stroke-dasharray:5 4}.dig{stroke-width:2.2}.lamp{stroke-width:1.5}.span{opacity:.1}.tab{opacity:.18}.named{font-size:12.5px;font-weight:650}.whole,.seen{fill-opacity:.16;stroke-width:1.2}.whole{fill:none}.now{stroke-width:1.4}.bg{fill:#ffffff}.w{stroke:#000000}.dot,.net{fill:#000000}.port{fill:#ffffff;stroke:#000000;stroke-width:1.75}.s{stroke:#000000}.si,.id{fill:#000000}.a,.env,.frame rect{stroke:#444444}.frame rect{fill:#f4f4f4}.frame .pin{fill:#000000}.load{fill:#f4f4f4}.v,.n,.pin{fill:#444444}.g0{stop-color:#f4f4f4}.g1{stop-color:#444444}.flow,.now{stroke:#000000}.head,.amp,.nowdot{fill:#000000}.bad,.warn{fill:#000000}.burst{fill:#000000;stroke:#000000}.said{stroke:#ffffff}.gate,.dig,.lamp{stroke:#000000}.state,.lane.g{fill:#000000}.lane.t{fill:#000000}.trace{stroke:#000000}.two,.four{stroke:#000000}.three{stroke:#000000}.key{fill:#000000}.span,.tab,.named,.seen{fill:#000000}.seen{stroke:#000000}.whole{stroke:#cccccc}.ghost{stroke:#444444}.grid{stroke:#cccccc}.band,.tick{fill:#444444}.w{stroke-width:1.3}.s{stroke-width:2.2}.net{font-style:italic}.burst{fill-opacity:.12}.flow{stroke:#bdbdbd;stroke-width:9;opacity:1}.now{stroke-dasharray:2 3}.trace{stroke-width:2}.dig{stroke-width:1.6}.lamp{filter:grayscale(1)}</style>
+<rect class="bg" x="0" y="0" width="640" height="734"/>
+<g transform="translate(163.5 0)">
+<path class="flow" d="M0 50V180"/>
+<path class="flow" d="M0 180H30"/>
+<path class="flow" d="M90 310H150"/>
+<path class="flow" d="M330 310V400"/>
+<path class="flow" d="M90 310H80"/>
+<path class="flow" d="M30 180H80"/>
+<path class="flow" d="M80 180V310"/>
+<path class="flow" d="M150 310H330"/>
+<path class="head" d="M156 303L156 317L167 310Z"/>
+<path class="head" d="M337 384L323 384L330 395Z"/>
+<g id="net-VDD"><title>VDD</title>
+  <path class="w" d="M0 50V150"/>
+</g>
+<g id="net-VA"><title>VA</title>
+  <path class="w" d="M30 180H80M0 310H90M0 270V310M80 310V180"/>
+  <path class="w" d="M0 210V270"/>
+</g>
+<g id="net-VF"><title>VF</title>
+  <path class="w" d="M150 310H330"/>
+  <path class="w" d="M330 310V325"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M330 385V400"/>
+</g>
+<path class="s" d="M-12 50H12"/>
+<text x="0" y="40" text-anchor="middle"><tspan class="id">VDD</tspan><tspan class="v" dx="6">5 V</tspan></text>
+<path class="s" d="M319 400H341M323 405H337M327 410H333"/>
+<g id="VR1"><title>VR1</title>
+  <g transform="translate(0 180)"><path class="s" d="M-9 -30H9V30H-9Z"/><path class="w" d="M30 0H18"/><path class="si" d="M9.5 0l10 -5v10Z"/></g>
+  <text class="id" x="-18" y="176" text-anchor="end">VR1</text>
+  <text class="v" x="-18" y="195" text-anchor="end">10 kΩ 50 %</text>
+</g>
+<g id="R1"><title>R1</title>
+  <g transform="translate(120 310) rotate(-90)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text x="120" y="290" text-anchor="middle"><tspan class="id">R1</tspan><tspan class="v" dx="6">220 Ω</tspan></text>
+</g>
+<g id="LED1"><title>LED1</title>
+  <g transform="translate(330 355)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-11 9H11"/><path class="w" d="M0 -9V9"/><path class="s" d="M-15 -3L-25 4M-15 6L-25 13"/><path class="si" d="M-28 6l7 -.8l-3.7 -5.3zM-28 15l7 -.8l-3.7 -5.3z"/></g>
+  <text class="id" x="288" y="351" text-anchor="end">LED1</text>
+  <text class="v" x="288" y="370" text-anchor="end">Vf 2 V (20 mA)</text>
+  <text class="n" x="288" y="389" text-anchor="end">最大 30 mA</text>
+</g>
+<circle class="dot" cx="80" cy="310" r="3.6"/>
+<text class="net" x="43.44" y="301" text-anchor="middle">VA</text>
+<text class="net" x="240" y="301" text-anchor="middle">VF</text>
+<text class="amp" x="-18" y="214" text-anchor="end">0.61 mA</text>
+<text class="amp" x="120" y="340" text-anchor="middle">0.61 mA</text>
+<text class="amp" x="350" y="360" text-anchor="start">0.61 mA</text>
+<text class="amp" x="43.44" y="325" text-anchor="middle">1.95 V</text>
+<text class="amp" x="240" y="325" text-anchor="middle">1.82 V</text>
+</g>
+<g transform="translate(0 436)">
+<path class="grid" d="M54.0 22V184"/><text class="tick" x="54" y="200" text-anchor="middle">0 %</text><path class="grid" d="M166.4 22V184"/><text class="tick" x="166.4" y="200" text-anchor="middle">20 %</text><path class="grid" d="M278.8 22V184"/><text class="tick" x="278.8" y="200" text-anchor="middle">40 %</text><path class="grid" d="M391.2 22V184"/><text class="tick" x="391.2" y="200" text-anchor="middle">60 %</text><path class="grid" d="M503.6 22V184"/><text class="tick" x="503.6" y="200" text-anchor="middle">80 %</text><path class="grid" d="M616.0 22V184"/><text class="tick" x="628" y="200" text-anchor="end">100 %</text><text class="lane t" x="335" y="220" text-anchor="middle">VR1</text><text class="lane t" x="54" y="18">LED1 の電流</text><path class="grid" d="M54 176H616"/><text class="tick" x="48" y="180" text-anchor="end">0</text><path class="grid" d="M54 36H616"/><text class="tick" x="48" y="40" text-anchor="end">13.7 mA</text><path class="trace" d="M54 172.78L61.02 172.74L68.05 172.70L75.08 172.66L82.10 172.61L89.13 172.57L96.15 172.53L103.17 172.48L110.20 172.43L117.22 172.39L124.25 172.34L131.28 172.28L138.30 172.23L145.32 172.18L152.35 172.12L159.38 172.07L166.40 172.01L173.43 171.95L180.45 171.88L187.47 171.82L194.50 171.75L201.53 171.68L208.55 171.61L215.57 171.54L222.60 171.46L229.63 171.38L236.65 171.30L243.68 171.22L250.70 171.13L257.73 171.04L264.75 170.95L271.77 170.85L278.80 170.75L285.82 170.64L292.85 170.53L299.88 170.41L306.90 170.29L313.93 170.17L320.95 170.04L327.98 169.90L335.00 169.76L342.02 169.61L349.05 169.45L356.07 169.28L363.10 169.11L370.13 168.92L377.15 168.73L384.18 168.52L391.20 168.30L398.23 168.07L405.25 167.83L412.27 167.57L419.30 167.29L426.32 166.99L433.35 166.67L440.38 166.33L447.40 165.96L454.43 165.56L461.45 165.13L468.48 164.66L475.50 164.14L482.52 163.58L489.55 162.96L496.57 162.28L503.60 161.52L510.63 160.67L517.65 159.72L524.67 158.63L531.70 157.39L538.73 155.96L545.75 154.28L552.77 152.30L559.80 149.91L566.83 146.98L573.85 143.31L580.88 138.56L587.90 132.17L594.92 123.13L601.95 109.33L608.98 85.65L616 36.00"/><path class="now" d="M335 22V184"/><circle class="nowdot" cx="335" cy="169.75717541992148" r="4.5"/><text class="amp said" x="344" y="159.75717541992148" text-anchor="start">609 µA</text>
+</g>
+<path class="grid" d="M24 670H616"/><text class="v" x="384" y="688">609 µA</text><text class="id" x="486.4" y="688">○ 20 mA 以内</text>
+<text class="n" x="24" y="688">LED1 の電流</text>
+<text class="n" x="24" y="715">仮定: LED の Vf は 20 mA 流した時の電圧。</text>
+</svg>

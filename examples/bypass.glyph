@@ -23,6 +23,7 @@ pin CHIP.SW  SW  open-drain 1 "動作"
   note "C1 を外すと、VCC は動き始めに 1 V 近くまで落ち、止まった時は 5 V を超えます。部品は誤動作し、壊れることもあります。"
   note "L1 の 50 nH は、5 cm ほどの細い配線の値です。L1 を大きくすると、VCC の揺れも大きくなります。だから C1 は、部品のすぐそばに短くつなぎます。"
   note "データシートに「電源の端子ごとに 0.1 µF」と書いてあるのは、このためです。"
+  note "0.1 µF のセラミックコンデンサーは、速い変化を受け持つので、部品のすぐそばに置きます。ゆっくりした大きな変化には、10〜100 µF を電源の入り口に置きます。電解コンデンサーは大きな容量を安く作れますが、向きがあり、逆につなぐと壊れます。"
 
 @learn
   need capacitor inductor bypass stored resonance
@@ -52,6 +53,7 @@ pin CHIP.SW  SW  open-drain 1 "動作"
   note "Take C1 out and VCC falls to about 1 V when the part begins and goes over 5 V when it stops. The part can fail, or even break."
   note "The 50 nH of L1 is that of about 5 cm of thin wiring. With a larger L1, VCC swings more. That is why C1 goes right beside the part, on short wires."
   note "It is also why datasheets ask for 0.1 µF at each supply pin."
+  note "A ceramic capacitor of 0.1 µF takes care of fast changes and sits right beside the part. For slow and large ones, 10 to 100 µF go where the supply comes in. Electrolytic capacitors give a large capacitance cheaply, but they have a direction and break the wrong way round."
   step "While the part rests, no current flows through LOAD1. With none in L1 either, VCC is as high as the supply, {V(VCC)}, and C1 is charged to that voltage."
   step "The part starts, and LOAD1 suddenly takes {I(LOAD1)}. The wiring L1 is a coil, so no more than {I(L1)} flows through it yet. The {I(C1)} still missing come from C1, close by."
   step "What C1 has given has lowered its voltage: VCC is at {V(VCC)}. The {V(VDD,VCC)} between it and VDD stand across L1 and make its current grow, by now to {I(L1)}. C1 has to give only {I(C1)}."

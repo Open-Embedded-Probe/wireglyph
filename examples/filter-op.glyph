@@ -20,6 +20,7 @@ OP1  OUT P    OUT  ±5V
   note "境目の周波数は 1 ÷ (2π × √(R1 × R2 × C1 × C2)) で、ここでは約 10.7 kHz です。それより遅い信号は、ほとんど小さくなりません。10 倍速い信号は、およそ 100 分の 1 になります。RC が 1 組だけなら 10 分の 1 です。"
   note "OP1 の出力で送り出すので、OUT の先に何をつないでも、境目の周波数はほとんど変わりません。"
   note "マイコンで波を読む時は、読む回数の半分より速い成分を先に取り除きます。そうしないと、遅い波に化けて読めてしまいます。"
+  note "同じ 2 次でも、部品の比で形が変わります。境目まで平らなものがバターワース、波の形が崩れにくいものがベッセル、少しうねる代わりに急に落ちるものがチェビシェフです。ここではバターワースに近い形です。"
 
 @learn
   need sine frequency rc-filter capacitor opamp virtual-short feedback gain
@@ -44,6 +45,7 @@ OP1  OUT P    OUT  ±5V
   note "The frequency where that begins is 1 / (2π × √(R1 × R2 × C1 × C2)), here about 10.7 kHz. Slower signals hardly become smaller. One ten times as fast comes out at about a hundredth; with a single R and C it would be a tenth."
   note "OP1 drives the output, so whatever is joined to OUT hardly moves that frequency."
   note "Before an MCU reads a wave, whatever is faster than half as often as it reads has to be taken out. Otherwise it is read as a slow wave that is not there."
+  note "The ratio of the parts sets the kind. Butterworth is flat right up to the corner, Bessel keeps the shape of a wave best, and Chebyshev falls more steeply but ripples a little. This one is close to Butterworth."
   step "IN is just passing 0 V on its way up. X is lower, at {V(X)}, so {I(R1)} flow through R1 to X. Most of it goes on into C1, the rest through R2 towards P."
   step "IN is at its peak, {V(IN)}. Because of R1 and C1 X is late, at {V(X)}, and because of R2 and C2 P is later still, at {V(P)}. The {I(R2)} in R2 are charging C2."
   step "OP1 is a voltage follower, so OUT is at {V(OUT)}, about the same as P. Whatever is connected behind it draws its current from OP1 and does not disturb the charging of C2."

@@ -1,0 +1,58 @@
+title 絶対値の回路：マイナスの側を折り返す
+V1   IN   GND  ±300mV 1kHz
+R1   IN   N1   10k
+OP1  X    GND  N1   ±5V
+D1   X    N1
+R2   N1   HALF 10k
+D2   HALF X
+R3   HALF N2   10k
+OP2  OUT  GND  N2   ±5V
+R5   N2   OUT  20k
+R4   IN   N2   20k
+@drive
+  time 2m
+
+@show
+  slider V1 200Hz..20kHz
+  slider R3 4.7k..22k
+  wave IN OUT together
+  wave HALF
+  at 250u
+  measure high OUT
+  note "波のマイナスの側を上へ折り返し、いつもプラスの電圧にします。絶対値を取る回路、または全波整流と呼びます。ダイオード 1 つの半波整流と違って、波の全部を使えます。"
+  note "OP1 と 2 つのダイオードが、IN のプラスの側だけを、逆さにして HALF に出します。ダイオードを OP1 の帰り道の中に入れてあるので、0.6 V に足りない小さな信号でも、そのまま扱えます。"
+  note "OP2 は、IN と、HALF の 2 倍を足して、逆さにします。IN がプラスの時は IN − 2 × IN で −IN、マイナスの時は IN のままなので、逆さにすると、どちらもプラスの同じ大きさになります。"
+  note "R3 が R4 のちょうど半分でないと、左右の山の高さがそろいません。R3 を動かすと確かめられます。測定に使う時は、1 % 以下の誤差の抵抗をそろえます。"
+
+@learn
+  need opamp virtual-short feedback diode ohm kirchhoff
+  step 250u "IN が {V(IN)} の時です。OP1 は N1 を {V(N1)} に保つので、R1 には {I(R1)} が流れます。この電流は N1 から R2 を通って HALF へ、さらに D2 を通って OP1 の出力 X に吸い込まれます。"
+  step 250u "R1 と R2 は同じ値なので、HALF は IN を逆さにした {V(HALF)} です。X は D2 の分だけ低い {V(X)} にいますが、HALF には現れません。"
+  step 250u "OP2 も N2 を 0 V に保ちます。N2 には、R4 から IN の分の {I(R4)} が入り、R3 からは HALF へ、2 倍の {I(R3)} が出ていきます。足りない {I(R5)} を、OUT が R5 を通して入れるので、OUT は {V(OUT)} になります。"
+  step 750u "IN が {V(IN)} になると、R1 の電流は逆向きです。今度は OP1 が X を {V(X)} まで上げ、D1 を通して N1 に電流を入れます。D2 はオフです。"
+  step 750u "R2 には電流が流れないので、HALF は {V(HALF)} のままです。OP2 に届くのは IN の分だけで、それを逆さにした {V(OUT)} が OUT に出ます。さっきと同じ高さの山です。"
+  step 250u R3=20k "R3 を R4 と同じ 20 kΩ にすると、HALF の分がちょうど IN を打ち消します。プラスの側の OUT は {V(OUT)} になり、山が 1 つおきに消えます。"
+  calc -(R2 / R1) * V(IN)@250u V "IN がプラスの時の HALF です。"
+  calc -(R5 / R4 * V(IN)@250u + R5 / R3 * V(HALF)@250u) V "その時の OUT です。IN は 1 倍、HALF は 2 倍して足し、逆さにします。"
+  calc -(R5 / R4) * V(IN)@750u V "IN がマイナスの時の OUT です。HALF は 0 V なので、IN の分だけが残ります。"
+  calc 2 / pi * V1 V "OUT をならした時の電圧です。全波では、頂点の約 64 % になります。半波なら、この半分です。"
+
+@style
+  lang ja
+
+@text en
+  title The absolute value: folding the negative half up
+  note "The negative half of the wave is folded up, so the output is always positive. This is an absolute value circuit, or full-wave rectifier. Unlike a single diode, which is half-wave, it uses all of the wave."
+  note "OP1 with its two diodes puts only the positive half of IN, upside down, at HALF. The diodes are inside the feedback of OP1, so even a signal well short of 0.6 V comes through as it is."
+  note "OP2 adds IN and twice HALF and turns the sum upside down. While IN is positive that is IN − 2 × IN, or −IN. While it is negative it is IN alone. Upside down, both become positive and equally large."
+  note "R3 has to be exactly half of R4, or the peaks do not match: move R3 to see it. For measuring, use matched resistors of 1 % or better."
+  step "IN is at {V(IN)}. OP1 keeps N1 at {V(N1)}, so {I(R1)} flow in R1. They go on from N1 through R2 to HALF and through D2 into X, the output of OP1."
+  step "R1 and R2 are the same, so HALF is IN upside down, {V(HALF)}. X is lower by what D2 takes, at {V(X)}, but none of that shows at HALF."
+  step "OP2 keeps N2 at 0 V as well. {I(R4)} come in from IN through R4, and twice as much, {I(R3)}, goes out through R3 to HALF. OUT brings the missing {I(R5)} through R5, and for that it has to be at {V(OUT)}."
+  step "With IN at {V(IN)} the current in R1 is the other way. Now OP1 raises X to {V(X)} and sends the current into N1 through D1. D2 is off."
+  step "No current flows in R2, so HALF stays at {V(HALF)}. Only the share of IN gets to OP2, and it comes out upside down, at {V(OUT)}: a peak as high as before."
+  step "With R3 at 20 kΩ, the same as R4, the share of HALF just cancels that of IN. On the positive side OUT is then at {V(OUT)}, and every other peak is gone."
+  calc "HALF while IN is positive."
+  calc "OUT at that time: IN once and HALF twice, added and turned upside down."
+  calc "OUT while IN is negative. HALF is at 0 V, so only the share of IN is left."
+  calc "OUT once smoothed. Full-wave gives about 64 % of the peak, half-wave half as much."

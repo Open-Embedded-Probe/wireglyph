@@ -16,6 +16,7 @@ R2   DIO GND  10k
   note "ダイオードは 0.6 V ほどないと電流を流しません。D2 だけでは、0.3 V の信号は DIO にほとんど出ません。"
   note "OP1 は、OUT が IN と同じ電圧になるように X を動かします。D1 で失う分だけ X を高くするので、OUT には IN のプラスの側がそのまま出ます。"
   note "IN がマイナスの間は D1 が電流を止め、X は −5 V に張りつきます。次にプラスになった時、X がそこから戻るまでの間だけ OUT が遅れます。V1 の周波数を上げると、遅れが目立ちます。"
+  note "プラスの側だけを取り出すので、半波の整流です。オペアンプをもう 1 つ使い、マイナスの側を上へ折り返す形もあります（全波、または絶対値の回路）。"
 
 @learn
   need sine diode ohm opamp feedback virtual-short bandwidth
@@ -40,6 +41,7 @@ R2   DIO GND  10k
   note "A diode carries next to nothing under about 0.6 V. With D2 alone, hardly any of a signal of 0.3 V gets to DIO."
   note "OP1 moves X until OUT has the voltage of IN. X goes higher by what D1 takes, so the positive half of IN comes out at OUT just as it is."
   note "While IN is negative D1 blocks, and X sits at −5 V. When IN becomes positive again, OUT is late until X has come back from there. At a higher frequency of V1 that shows."
+  note "Only the positive half comes out, so this is half-wave. With a second op-amp the negative half can be folded up as well (full-wave, or an absolute value)."
   step "First the side of D2, a diode alone. Even at its peak IN is only at {V(IN)}, short of the 0.6 V at which D2 carries well. No more than {I(R2)} flow through R2, and DIO is at {V(DIO)}."
   step "On the side of OP1, the + input is IN and the − input is OUT. As long as OUT is below IN, OP1 raises X. With X at {V(X)}, D1 conducts and OUT comes to {V(OUT)}, the same as IN. There it rests."
   step "{I(D1)} flow from OP1 through X, D1 and R1 to GND. D1 still has {V(X,OUT)} across it, but X is higher by just that much, so nothing of it shows at OUT."

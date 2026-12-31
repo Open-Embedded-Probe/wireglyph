@@ -21,6 +21,7 @@ LOAD1 VOUT GND  50mA 5V
   note "通った電流が C1 を充電し、次に D1 が通すまでの間は、C1 が電流を出し続けます。その間 VIN は少しずつ下がるので、波が残ります。REG1 が、それを 5 V にそろえます。"
   note "D1 に電流が流れるのは、AC が VIN を超える短い間だけです。その分、流れる時の電流は LOAD1 の 50 mA よりずっと大きくなります。電源を入れた直後は、空の C1 を充電するためにさらに大きくなります。"
   note "C1 を小さくするか LOAD1 を増やすと、VIN の谷が 6 V を切り、VOUT にも波が出ます。"
+  note "波の片側だけを使うので、半波整流と呼びます。ダイオードを 4 本使って両側を使うのが、全波整流です。"
 
 @learn
   need sine diode capacitor rectifier regulator charge
@@ -47,6 +48,7 @@ LOAD1 VOUT GND  50mA 5V
   note "That current charges C1, and until D1 lets the next one through, C1 gives what is needed. VIN falls a little in that time, so a ripple is left. REG1 makes an even 5 V of it."
   note "D1 carries a current only for the short time in which AC is over VIN. That current is therefore much larger than the 50 mA of LOAD1. Right after switching on it is larger still, as C1 is empty."
   note "With a smaller C1 or more current in LOAD1 the lowest points of VIN come under 6 V, and the ripple shows on VOUT too."
+  note "Only one half of the wave is used, which is why it is called half-wave. With four diodes both halves are, which is full-wave."
   step "Just after the start C1 is empty. As soon as AC rises D1 conducts, and as much as {I(D1)} rush into C1. VIN is at {V(VIN)} and climbs after AC."
   step "Once settled, between two charges. AC is at {V(AC)} and VIN at {V(VIN)}, so the voltage across D1 is the wrong way round and no current flows through it. The {I(LOAD1)} of LOAD1 come from C1 through REG1."
   step "C1 has kept giving and VIN is down to {V(VIN)}. Now AC has risen to {V(AC)} and gets above it. D1 begins to conduct. This is where VIN is at its lowest."

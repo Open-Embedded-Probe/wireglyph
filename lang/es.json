@@ -176,6 +176,8 @@
   "failed": "No se puede calcular: ",
   "when": "El circuito se muestra en el instante de la línea vertical de las ondas ({0}).",
   "overview": "En resumen",
+  "why": "Por qué se hace así",
+  "care": "Qué hay que tener en cuenta",
   "before": "Lo que conviene saber antes",
   "happens": "Qué ocurre, paso a paso",
   "working": "Los cálculos",

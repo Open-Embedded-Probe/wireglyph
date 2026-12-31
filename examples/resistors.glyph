@@ -18,6 +18,9 @@ R4  B GND  2k
 
 @learn
   need voltage current ohm series-parallel kirchhoff
+  why "なぜ並列にすると、値が小さくなるのか" "電流の通り道が増えるからです。同じ電圧で、R3 の分に R4 の分が足されて流れるので、全体では流れやすくなります。どんなに大きな抵抗でも、並べれば少しは流れるので、合計は必ず小さくなります。"
+  care "熱は、等しく分かれるとは限らない" "同じ値の 2 本なら、熱は半分ずつです。値が違うと、直列では大きい方に、並列では小さい方に集まります。定格電力を 2 倍にするつもりで組む時は、同じ値を使います。"
+  care "抵抗の値には、誤差がある" "金色の帯は ±5 %、茶色は ±1 % です。1 kΩ と書いてあっても、5 % なら 950 Ω から 1050 Ω までありえます。売っている値も飛び飛びなので、計算した値に近いものを選び、ずれても困らないかを確かめます。"
   step "直列の方です。電流の通り道は 1 本だけなので、R1 と R2 には同じ {I(R1)} が流れます。V1 から出る電流も同じです。"
   step "直列の電圧は、抵抗の大きさに比例して分かれます。R1 が {V(A,MID)}、2 倍の R2 が 2 倍の {V(MID)} です。足すと 5 V になります。"
   step "並列の方です。R3 も R4 も、両端が 5 V と GND につながっているので、それぞれに 5 V がそのままかかります。電流は、R3 が {I(R3)}、2 倍の R4 が半分の {I(R4)} です。"
@@ -37,6 +40,9 @@ R4  B GND  2k
   note "At the top the two resistors are in a row: in series. At the bottom the same two lie side by side between the same two points: in parallel. Both have a supply of 5 V."
   note "In series both have the same current and share the voltage. In parallel both have the same voltage and the current splits."
   note "In series they add up to more. In parallel they come to less than either alone. If you do not have the value you want, make it out of two. The heat is shared as well, which helps where there is a lot of power."
+  why "Why resistors in parallel come to less" "Because there are more ways for the current. At the same voltage, what flows through R4 adds to what flows through R3, so it all flows more easily. However large the one you add, it still lets a little through, so the total always gets smaller."
+  care "The heat is not always shared evenly" "Two of the same value share the heat in half. With different values it gathers in the larger one in series, and in the smaller one in parallel. To double the power rating, use two of the same value."
+  care "A resistor is not exactly what it says" "A gold band means ±5 %, a brown one ±1 %. A resistor of 1 kΩ and 5 % may be anything from 950 Ω to 1050 Ω. Only certain values are sold, too: choose one close to what you worked out, and check that the difference does no harm."
   step "The two in series. There is only one way for the current, so R1 and R2 have the same {I(R1)}, and that is also what V1 gives."
   step "In series the voltage is shared in proportion: {V(A,MID)} across R1, and twice that, {V(MID)}, across R2, which is twice as large. Together they make 5 V."
   step "The two in parallel. Both R3 and R4 have one end at 5 V and the other at GND, so each has the whole 5 V. R3 takes {I(R3)}, and R4, twice as large, half of that: {I(R4)}."

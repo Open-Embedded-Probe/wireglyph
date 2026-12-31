@@ -1,7 +1,7 @@
 title 1 つの端子で LED を 3 つ光らせる：並列
-R1    OUT A1  220
-R2    OUT A2  220
-R3    OUT A3  220
+R1    OUT A1  220  max 0.25W
+R2    OUT A2  220  max 0.25W
+R3    OUT A3  220  max 0.25W
 LED1  A1 GND  2V 20mA max 30mA
 LED2  A2 GND  2V 20mA max 30mA
 LED3  A3 GND  2V 20mA max 30mA
@@ -14,26 +14,39 @@ pin STM32.PA5  OUT  output 25
 
 @show
   slider R1 R2 R3 47..1k
+  slider LED1 1.8..3.2
+  slider LED3 1.8..3.2
   toggle LED2
   toggle LED3
   wave LED1 STM32.PA5
   measure current LED1
   measure current STM32.PA5 max 25m
+  measure current LED3
   note "端子に流れる電流は、3 つの LED の電流の合計です。抵抗を小さくしていくと、LED はどれもまだ余裕があるのに、端子が先に最大定格の 25 mA を超えます。"
   note "LED を 1 つずつ外すと、残りの LED が少し明るくなります。端子の中にも抵抗があり、合計の電流が減ると、端子の電圧が下がりにくくなるからです。"
   note "もっと明るくしたい時や、もっと数を増やしたい時は、トランジスターに電流を任せます。電源の電圧が高ければ、直列につなぐ方法もあります。電流が 1 つ分で済みますが、1 つ切れると全部消えます。"
 
 @learn
-  need current ohm led kirchhoff output-pin max-rating
+  need current ohm led kirchhoff power output-pin max-rating
+  why "なぜ抵抗を LED ごとに付けるのか" "電流を 1 つずつ決めるためです。LED は同じ型番でも、光る時の電圧（順電圧）が少しずつ違います。抵抗を 1 本で共用すると、順電圧の低い、流れやすい LED に電流が偏ります。その LED だけが明るくなり、最大定格を超えて壊れることもあります。"
+  care "抵抗にも定格がある" "抵抗が受け止められる熱には上限（定格電力）があり、図では 0.25 W です。超えると熱くなり、値が変わったり、焦げたりします。1 本にまとめると、3 つ分の電流が流れて、熱もその 1 本に集まります。分けておけば、熱も分かれます。"
+  care "色を混ぜるなら、抵抗の値も変える" "順電圧は色で違い、赤で約 2 V、青や白で約 3 V です。同じ抵抗だと、青は赤よりずっと暗くなります。同じ明るさにしたい時は、青の抵抗を小さくします。3.3 V の電源では、青や白に残る余裕がほとんどないので、5 V から光らせる方が楽です。"
+  care "同じ色でも、1 つずつ違う" "同じ型番でも、順電圧と明るさには個体差があります。抵抗を分けておけば、順電圧の差はほとんど影響しません。それでも、同じ電流での明るさの差は残ります。並べて使う時は、同じ型番の同じランク（明るさで選別した区分）でそろえ、気になる所は抵抗で合わせます。"
+  why "LED が 1 つの時と、何が違うのか" "LED から見れば、1 つの時とほとんど同じです。違うのは端子の負担で、3 つ分の約 14 mA を 1 本で出します。STM32F103 が、High の電圧の低下を 0.4 V 以内と約束しているのは 8 mA までなので、もうそれを超えています。最大定格の 25 mA までは壊れませんが、電圧が下がって、LED は 1 つの時より少し暗くなります。"
+  care "端子 1 本だけでなく、合計にも上限がある" "STM32F103 では、電源の端子から入る電流の合計は 150 mA までで、マイコン自身が使う分も入ります。LED を何本もの端子で光らせる時は、合計も足して確かめます。電源の IC が出せる電流も同じです。"
+  care "もっと明るくするなら、電流の道を分ける" "LED に 20 mA ずつ流すと、合計は 60 mA で、端子からは出せません。電流は電源から直接もらい、端子はトランジスターを入り切りするだけにします。"
   step 5m "はじめ、PA5 は Low です。OUT も、LED の先の GND も 0 V で差がないので、どの LED にも電流は流れません。"
   step 15m "PA5 が High になると、端子から出た電流が OUT で 3 つに分かれ、R1 と LED1、R2 と LED2、R3 と LED3 をそれぞれ通って GND へ流れます。3 つの道は同じ作りなので、どれにも {I(LED1)} が流れます。"
   step 15m "分かれる前の端子には、3 本分を合わせた {I(STM32.PA5)} が流れます。端子の中にも 25 Ω の抵抗があり、この電流で電圧が減るので、OUT は 3.3 V ではなく {V(OUT)} です。"
+  step 15m LED1=1.95 LED3=2.05 "実物のように、順電圧を 1.95 V、2 V、2.05 V とずらしてみます。電流は {I(LED1)}、{I(LED2)}、{I(LED3)} で、あまり変わりません。順電圧の違いは 0.05 V ずつで、それぞれの抵抗が受け持つ約 1 V に比べて小さいからです。抵抗を 1 本で共用すると、同じ違いで電流が何倍も変わります。"
   step 15m LED2=off LED3=off "LED2 と LED3 を外すと、端子に流れるのは 1 本分の {I(STM32.PA5)} だけになります。端子の中で減る電圧が小さくなり、OUT は {V(OUT)} に上がって、LED1 の電流は少し増えます。"
   step 15m R1=68 R2=68 R3=68 "抵抗を 3 本とも 68 Ω に下げると、LED は 1 つ {I(LED1)} で、上限の 30 mA までまだ余裕があります。ところが端子には {I(STM32.PA5)} が流れ、先に端子が最大定格の 25 mA を超えます。"
   step 25m "PA5 が Low に戻ると、OUT が 0 V になり、3 つとも同時に消えます。同じ端子につないだ LED を、別々に入り切りすることはできません。"
   calc I = (STM32 - LED1) / (R1 + 3 * 25Ω) A "LED 1 つの電流です。端子の中の 25 Ω には 3 本分の電流が流れるので、1 本から見ると 3 倍の 75 Ω があるのと同じです。"
   calc 3 * I A "端子に流れる合計です。3 本の抵抗が同じ値の時の式です。"
   calc I(STM32.PA5)@15m A "図の計算では、この値です。20 mA より少ない電流では Vf が 2 V より少し低いので、手計算より多めになります。"
+  calc I^2 * R1 W "抵抗 1 本の熱です。定格の 0.25 W よりずっと小さいので、この回路では心配ありません。"
+  calc (12V - LED1) * 20mA W "電源が 12 V で、LED に 20 mA ずつ流すとしたら、抵抗 1 本の熱はこれだけです。0.25 W の抵抗では余裕がないので、0.5 W の抵抗にするか、LED を直列にします。電源の電圧が高いほど、抵抗の定格が大事になります。"
   calc 3 * (STM32 - LED1) / 25mA - 3 * 25Ω Ω "合計がちょうど 25 mA になる抵抗の値です。3 本とも、これより十分に大きくしておきます。"
 
 @style
@@ -44,13 +57,23 @@ pin STM32.PA5  OUT  output 25
   note "The current of the pin is that of the three LEDs added up. Make the resistors smaller and the pin goes over its maximum rating of 25 mA first, while each LED still has plenty to spare."
   note "Take an LED out and the others get a little brighter. The pin has a resistance of its own: the less it has to give, the less its voltage drops."
   note "For more light, or more LEDs, leave the current to a transistor. With a higher supply they can also go in series. That takes only the current of one, but if one fails all go dark."
+  why "Why each LED has a resistor of its own" "So that the current of each is set by itself. Even LEDs of the same type differ a little in the voltage they light at (the forward voltage). With one resistor for all, the current goes mostly to the LED with the lowest forward voltage. That one gets brighter than the others, and may go over its maximum rating and fail."
+  care "Resistors have a rating too" "There is a limit to the heat a resistor can stand, its power rating: here 0.25 W. Over that it gets too hot, and its value changes or it burns. A single resistor would carry the current of all three LEDs and take all the heat. With three, the heat is shared as well."
+  care "With mixed colours, change the resistors as well" "The forward voltage goes by the colour: about 2 V for red, about 3 V for blue or white. With the same resistor a blue LED is far dimmer than a red one. For the same brightness, give the blue one a smaller resistor. A supply of 3.3 V leaves next to nothing over for blue or white, so 5 V makes it easier."
+  care "Even the same colour differs from one LED to the next" "LEDs of the same type vary in forward voltage and in brightness. With a resistor each, the forward voltage hardly matters. What stays is that they are not equally bright at the same current. For LEDs side by side, take the same type and the same bin (they are sorted by brightness), and adjust a resistor where it still shows."
+  why "What is different from a single LED" "For each LED, hardly anything. What changes is the load on the pin: it alone gives the current of all three, about 14 mA. The STM32F103 promises a High within 0.4 V of the supply only up to 8 mA, so this is past that already. It does no damage up to the maximum rating of 25 mA, but the voltage drops, and each LED is a little dimmer than it would be alone."
+  care "There is a limit for all pins together too" "In the STM32F103 the current that comes in through its supply pins may be 150 mA in all, and that includes what the MCU uses itself. With LEDs on many pins, add them all up. The same goes for what the regulator can give."
+  care "For more light, take the current another way" "With 20 mA in each LED the sum is 60 mA, which a pin cannot give. Let the current come straight from the supply, and let the pin only switch a transistor."
   step "At first PA5 is Low. OUT and the GND behind the LEDs are both at 0 V, so there is no difference and no LED carries any current."
   step "PA5 goes High. The current from the pin splits three ways at OUT and flows to GND through R1 and LED1, R2 and LED2, R3 and LED3. The three ways are alike, so each carries {I(LED1)}."
   step "Before it splits, the pin carries all three together, {I(STM32.PA5)}. Inside the pin is a resistance of 25 Ω which takes some voltage with this current, so OUT is at {V(OUT)} and not at 3.3 V."
+  step "Now let the forward voltages differ, as in real LEDs: 1.95 V, 2 V and 2.05 V. The currents are {I(LED1)}, {I(LED2)} and {I(LED3)}, which is still much the same. The steps of 0.05 V are small next to the 1 V or so across each resistor. With one resistor for all, the same differences make one current many times another."
   step "Take LED2 and LED3 out and the pin carries the current of one alone, {I(STM32.PA5)}. Less voltage is lost inside the pin, OUT rises to {V(OUT)}, and LED1 gets a little more current."
   step "With all three resistors down at 68 Ω, each LED carries {I(LED1)}, still well under its limit of 30 mA. But the pin carries {I(STM32.PA5)}: it goes over its maximum rating of 25 mA first."
   step "PA5 goes back to Low, OUT falls to 0 V and all three go dark at once. LEDs on one pin cannot be switched one by one."
   calc "The current of one LED. The 25 Ω inside the pin carry the current of all three, so to each one they look three times as large, 75 Ω."
   calc "What the pin carries altogether, with three resistors of the same value."
   calc "What the simulation gives. Below 20 mA the Vf is a little under 2 V, so it is a little more than by hand."
+  calc "The heat in one resistor. It is far below the rating of 0.25 W, so there is nothing to worry about in this circuit."
+  calc "With a supply of 12 V and 20 mA in each LED, one resistor would turn this much into heat. That leaves a resistor of 0.25 W no room to spare: take one of 0.5 W, or put the LEDs in series. The higher the supply, the more the rating of the resistors matters."
   calc "The value of the resistors at which the sum is exactly 25 mA. Make all three well larger than this."

@@ -24,6 +24,9 @@ port OUT
 
 @learn
   need high-low pwm capacitor ohm rc-time rc-filter
+  why "なぜコンデンサーだけでなく、抵抗も要るのか" "R1 がないと、C1 は端子の動きに合わせて、すぐに満タンや空になろうとします。電圧はならされず、切り替えのたびに大きな電流が端子に流れます。R1 が電流を抑えるから、C1 の電圧がゆっくり変わり、平均になります。"
+  care "電流を取り出すと、電圧が下がる" "OUT からの電流は、R1 を通ってきます。1 mA 取り出すだけで、1 kΩ の R1 で 1 V 減ります。LED やモーターを直接つながず、間にオペアンプやトランジスターを入れます。"
+  care "電源の揺れが、そのまま出る" "High の電圧は、マイコンの電源の電圧です。電源が 1 % 変われば、OUT も 1 % 変わります。正確な電圧がほしい時は、DA 変換の IC を使います。"
   step 0.1m "はじめ、PWM は Low で、C1 は空です。OUT は {V(OUT)} です。"
   step 0.22m "PWM が High になると、電源の 3.3 V と OUT の差が R1 にかかり、R1 を通って C1 に電流が流れ込みます。電流は {I(R1)} です。C1 に電気がたまるにつれて、OUT が少しずつ上がります。"
   step 0.28m "PWM が Low になると、今度は C1 の方が電圧が高いので、電流は逆向きに流れ、C1 から R1 を通って端子へ戻ります。OUT は下がり始め、この時は {V(OUT)} です。"
@@ -46,6 +49,9 @@ port OUT
   note "A pin can only be High or Low, but switched quickly and smoothed by R1 and C1 it makes a voltage in between. High for half of the time gives about half of 3.3 V; the slider of MCU.PWM changes that share. With the values it starts with, though, the voltage still swings a lot."
   note "OUT does not rise at once because C1 is charged little by little through R1. “climbing” shows it."
   note "Make C1 or R1 larger until the swing turns from × to ○. Too large, and the voltage takes so long to settle that it is still climbing after 6 ms: back to ×."
+  why "Why there is a resistor and not just a capacitor" "Without R1, C1 would try to fill and empty at once with every change of the pin. Nothing would be smoothed, and each change would drive a large current through the pin. R1 holds the current back, so the voltage of C1 changes slowly and settles at the average."
+  care "Taking a current from it lowers the voltage" "What OUT gives has to come through R1. Just 1 mA takes 1 V away in the 1 kΩ of R1. Do not connect an LED or a motor to it directly; put an op-amp or a transistor in between."
+  care "It goes with the supply" "High is as high as the supply of the MCU. If that changes by 1 %, so does OUT. For an exact voltage, use a DA converter."
   step "At first PWM is Low and C1 is empty: OUT is at {V(OUT)}."
   step "PWM goes High. The difference between 3.3 V and OUT stands across R1, and a current of {I(R1)} flows through it into C1. As C1 fills, OUT climbs little by little."
   step "PWM goes Low. Now C1 has the higher voltage, so the current turns round and flows from C1 through R1 back into the pin. OUT begins to fall; here it is at {V(OUT)}."

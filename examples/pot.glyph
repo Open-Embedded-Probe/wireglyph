@@ -16,6 +16,9 @@ pin MCU.A0  POT  analog 12bit
 
 @learn
   need voltage ohm divider input-pin adc source-ohms
+  why "なぜ電源の電圧が揺れても、位置が読めるのか" "マイコンは、POT の電圧を電源の電圧と比べて、割合で読みます。ボリュームの両端も同じ電源につないであるので、電源が 3.3 V から 3.2 V に下がっても、割合は変わりません。マイコンの基準と、ボリュームの上の端を、同じ電圧にするのが大切です。"
+  care "読んだ数は、じっとしていても揺れる" "雑音のせいで、つまみに触らなくても数が少し上下します。何回か読んで平均したり、少しの変化は無視したりします。10〜100 nF を POT と GND の間に入れるのも効きます。"
+  care "端まで回しても、ちょうど 0 や 4095 にならないことがある" "接点や端の部分に、わずかな抵抗が残るからです。「0 なら切る」のように使う時は、少し手前から 0 とみなします。"
   step "VR1 の中の長い抵抗 10 kΩ は、VDD と GND の間につながっています。電流は VDD から VR1 の端から端まで通って GND へ、いつも {I(VR1)} 流れています。"
   step "矢印の接点は、この抵抗を 2 つに分けます。今は GND の側が 30 %（3 kΩ）、VDD の側が 70 %（7 kΩ）です。2 つには同じ電流が流れるので、電圧は抵抗の比で分かれます。VDD 側が {V(VDD,POT)}、GND 側、つまり POT の電圧が {V(POT)} です。"
   step "MCU の入力は電流をほとんど取らないので、接点から先へは電流が流れません。POT の電圧は、つないでも変わらずに A0 へ伝わります。MCU はそれを AD 変換で数に直します。"
@@ -35,6 +38,9 @@ pin MCU.A0  POT  analog 12bit
   note "In the middle that is half, 1.65 V, and a 12-bit MCU reads it as about 2048. From one end to the other the number goes from 0 to 4095."
   note "From end to end the resistance does not change as the knob is turned, so the current is 0.33 mA wherever it is. With much less than 10 kΩ more current is wasted; with as much as 100 kΩ the numbers tend to be unsteady."
   note "With all three terminals it gives a voltage, as here. With only two it is simply a resistor that can be changed. How the resistance goes with the angle differs too: in proportion, as here, is called a B, or linear, taper."
+  why "Why the supply may wander without harm" "The MCU compares the voltage of POT with its supply and reads it as a share. The potentiometer hangs on the same supply, so if that goes from 3.3 V to 3.2 V the share stays the same. What matters is that the reference of the MCU and the top of the potentiometer are at the same voltage."
+  care "The number moves even when the knob does not" "Noise makes the reading go up and down a little by itself. Take the average of a few, or ignore small changes. A capacitor of 10 to 100 nF between POT and GND helps too."
+  care "At the ends it may not read exactly 0 or 4095" "A little resistance is left in the contact and at the ends. If 0 is to mean off, let the program take anything close to it as 0."
   step "The long resistor inside VR1, 10 kΩ, lies between VDD and GND. {I(VR1)} flows all the time, from VDD through the whole of VR1 to GND."
   step "The arrow, the contact, divides this resistor in two: now 30 % (3 kΩ) on the side of GND and 70 % (7 kΩ) on the side of VDD. The same current flows in both, so they share the voltage by their resistances: {V(VDD,POT)} on the side of VDD, and on the side of GND {V(POT)}, which is the voltage of POT."
   step "The input of the MCU takes hardly any current, so none flows out of the contact. The voltage of POT gets to A0 unchanged, and the MCU turns it into a number."

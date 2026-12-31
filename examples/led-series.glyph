@@ -24,6 +24,9 @@ pin STM32.PA5  G  output 25
 
 @learn
   need led series-parallel ohm mosfet
+  why "なぜ抵抗が 1 本で済むのか" "電流の通り道が 1 本しかないので、どの LED にも同じ電流が流れます。順電圧に個体差があっても、並列の時のように 1 つに偏ることはありません。違いは合計の電圧に出るだけで、その分は R1 が受け持ちます。"
+  care "電源の電圧に余裕を残す" "R1 に残る電圧が少ないと、順電圧や電源が少しずれただけで、電流が大きく変わります。電源の 2〜3 割は R1 に残すのが目安です。車の 12 V のように、14 V 以上まで上がる電源では、いちばん高い時の電流で定格を確かめます。"
+  care "色を混ぜても、明るさは別々に直せない" "同じ電流でも、色や型番で明るさの見え方は違います。直列では電流がどれも同じなので、1 つだけを抵抗で合わせることができません。色を混ぜてそろえたい時は、並列にして、抵抗を 1 つずつ選びます。"
   step 5m "はじめ、PA5 は Low で、M1 はオフです。12 V から GND への道が M1 で切れているので、どの LED にも電流は流れません。"
   step 15m "PA5 が High になると、M1 がオンになり、D がほぼ 0 V になります。電流は 12 V から R1、LED1、LED2、LED3、M1 の順に 1 本の道を通ります。どこを測っても同じ {I(LED1)} です。"
   step 15m "LED は 1 つずつ {V(A,B)}、{V(B,C)}、{V(C,D)} を受け持ちます。残りの {V(VCC,A)} が R1 にかかり、電流を決めています。"
@@ -43,6 +46,9 @@ pin STM32.PA5  G  output 25
   note "Three LEDs in a row all have the same current, so they are equally bright. One resistor is enough, and the current is that of a single LED."
   note "In return they need three times the forward voltage: 6 V for LEDs of 2 V, which a pin of 3.3 V does not have. So they get a supply of 12 V, and all the pin does is switch M1."
   note "Take one LED out and the way is cut: all go dark. In parallel the others would stay lit. LED strips have many groups in parallel, each of three LEDs in series."
+  why "Why one resistor is enough" "There is only one way for the current, so every LED has the same. If their forward voltages differ, none of them can take more than its share, as it would in parallel. The difference only shows in the sum, and R1 makes up for it."
+  care "Leave some voltage for the resistor" "With little voltage left for R1, a small change in the forward voltages or the supply changes the current a lot. As a guide, leave 20 to 30 % of the supply for R1. The 12 V of a car goes up to 14 V and more: check the ratings with the current at the highest voltage."
+  care "Mixed colours cannot be adjusted one by one" "At the same current, LEDs of different colours or types do not look equally bright. In series they all have the same current, so no single one can be adjusted with a resistor. To match mixed colours, put them in parallel and choose a resistor for each."
   step "At first PA5 is Low and M1 is off. M1 cuts the way from 12 V to GND, so no LED has a current."
   step "PA5 goes High, M1 turns on, and D is at almost 0 V. The current has a single way, from 12 V through R1, LED1, LED2, LED3 and M1. It is {I(LED1)} wherever you measure it."
   step "The LEDs take {V(A,B)}, {V(B,C)} and {V(C,D)}. The remaining {V(VCC,A)} are across R1 and set the current."

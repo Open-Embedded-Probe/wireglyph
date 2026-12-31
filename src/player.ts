@@ -97,7 +97,7 @@ function show(lang: Lang, kept?: Kept): Shown {
   controls.replaceChildren(when, grid, alerts, el("div", { className: "row" }, ...(doc.elements.some((e) => !["C", "L", "LOAD", "F", "MOT", "X", "FB", "CMC", "PV", "TL", "E", "G", "H", "CF"].includes(e.kind) && e.form !== "battery") ? [el("label", {}, L("symbol") + " ", shape)] : []), el("label", {}, L("style") + " ", themes), ...toggles.map((t) => el("label", {}, t.input, " " + L("fit", t.ref))), ...(sliders.length || toggles.length ? [reset] : []), ...(langs.length > 1 ? [el("label", {}, L("language") + " ", tongue)] : [])), el("table", {}, table), note);
 
   const ghost = el("p", { className: "ghosted" }, L(steady ? "curve" : "ghost"));
-  const helps = doc.learn.needs.length + doc.learn.steps.length + doc.learn.calcs.length > 0 && doc.show.notes.length > 0;
+  const helps = doc.learn.needs.length + doc.learn.asides.length + doc.learn.steps.length + doc.learn.calcs.length > 0 && doc.show.notes.length > 0;
   if (helps) note.append(el("div", { className: "learn" }, el("h2", {}, L("overview")), ...doc.show.notes.map((s) => el("p", {}, s))));
   note.append(...[...(helps ? [] : doc.show.notes), ...(readersOf(doc).length && (!steady || sliders.length) ? [L("band")] : []), bytesNote(doc), ...(sliders.length || toggles.length ? [ghost] : []), doc.show.response ? L("small") : "", joinedOf(doc, l), assumedOf(doc)].filter(Boolean).map((s) => (typeof s === "string" ? el("p", {}, s) : s)));
 
@@ -142,8 +142,8 @@ function show(lang: Lang, kept?: Kept): Shown {
     box.replaceChildren(el("summary", {}, L("written")), both, copy);
   }
 
-  // what helps to understand it: what to know first, what happens in turn, and sums that go with the sliders
-  const { needs, steps: told, calcs } = doc.learn, sums = calcs.map(() => el("div", { className: "sum" }));
+  // what helps to understand it: why it is made this way and what to take care of, what to know first, what happens in turn, and sums that go with the sliders
+  const { needs, asides, steps: told, calcs } = doc.learn, sums = calcs.map(() => el("div", { className: "sum" }));
   const press = (step: (typeof told)[number]) => {
     for (const s of sliders) { const v = step.sets.get(s.refs[0]!); s.input.value = String(v === undefined ? s.start : s.steps.reduce((best, w, k) => (Math.abs(w - v) < Math.abs(s.steps[best]! - v) ? k : best), 0)); }
     for (const g of toggles) g.input.checked = !step.out.includes(g.ref);
@@ -153,6 +153,7 @@ function show(lang: Lang, kept?: Kept): Shown {
   };
   const goes = (step: (typeof told)[number]): string => [...(step.t === null ? [] : [showValue(step.t, "s")]), ...sliders.filter((s) => step.sets.has(s.refs[0]!)).map((s) => `${s.refs.join(", ")} = ${sayOf(s.e, step.sets.get(s.refs[0]!)!)}`), ...step.out.map((ref) => `${ref} ✕`)].join(", ");
   document.getElementById("learn")!.replaceChildren(
+    ...(["why", "care"] as const).flatMap((kind) => { const own = asides.filter((a) => a.kind === kind); return own.length ? [el("h2", {}, L(kind)), ...own.map((a) => el("aside", { className: kind }, el("h3", {}, a.title), el("p", {}, a.text)))] : []; }),
     ...(needs.length ? [el("h2", {}, L("before")), ...needs.flatMap((n) => { const it = "title" in n ? n : known[lang]?.[n.key]; return it ? [el("details", {}, el("summary", {}, it.title), el("p", {}, it.text), ...("sum" in it && it.sum ? [el("p", { className: "sum" }, it.sum)] : []))] : []; })] : []),
     ...(told.length ? [el("h2", {}, L("happens")), el("p", { className: "small" }, L(told.some((s) => goes(s)) ? "happensHow" : "asFirst")), el("ol", {}, ...told.map((s, k) => { const how = goes(s), b = el("button", { type: "button" }, how); b.addEventListener("click", () => press(s)); return el("li", {}, ...(how ? [b] : []), putIn(s.text, facts[k] ?? {})); }))] : []),
     ...(calcs.length ? [el("h2", {}, L("working")), ...(sliders.length ? [el("p", { className: "small" }, L("workingHow"))] : []), el("ol", {}, ...calcs.map((c, k) => el("li", {}, c.text, sums[k]!)))] : []));

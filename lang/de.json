@@ -176,6 +176,8 @@
   "failed": "Nicht berechenbar: ",
   "when": "Die Schaltung ist zum Zeitpunkt der senkrechten Linie im Verlauf ({0}) gezeigt.",
   "overview": "Kurz gesagt",
+  "why": "Warum es so gebaut ist",
+  "care": "Worauf man achten sollte",
   "before": "Was man vorher wissen sollte",
   "happens": "Was geschieht, Schritt für Schritt",
   "working": "Zum Nachrechnen",

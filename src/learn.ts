@@ -1,4 +1,4 @@
-// What helps a reader to understand a circuit: what to know first, what happens one thing after another, and what can be
+// What helps a reader to understand a circuit: what to know first, why it is made this way and what to take care of, what happens one thing after another, and what can be
 // worked out by hand. The sums are kept as expressions, so that they go with the sliders.
 import { GND, slidOf, type Doc, type Element } from "./parse.ts";
 import { litAmps, ohmsAt, parseValue, power, showValue, UNIT, unitOfPart, warmVolts, wiperAt } from "./value.ts";
@@ -8,7 +8,9 @@ export type Need = { key: string; line: number } | { title: string; text: string
 /** What happens, at a time and with some sliders set or parts left out where that is told. */
 export type Step = { text: string; t: number | null; sets: Map<string, number>; out: string[]; line: number };
 export type Calc = { name: string; text: string; of: Expr; unit: string; line: number };
-export type Learn = { needs: Need[]; steps: Step[]; calcs: Calc[] };
+/** What stands in a box of its own: why the circuit is made this way, or what to take care of when building it. */
+export type Aside = { kind: "why" | "care"; title: string; text: string; line: number };
+export type Learn = { needs: Need[]; asides: Aside[]; steps: Step[]; calcs: Calc[] };
 /** A step and a sum as they stand in the text: what they name may come further down. */
 export type Raw = { step?: { words: string[]; text: string }; calc?: { name: string; of: string; text: string }; line: number };
 

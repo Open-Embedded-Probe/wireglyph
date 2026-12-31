@@ -40,7 +40,7 @@ for (const file of ["README.md", "README.ja.md"]) {
 
   test(`${file}: every line about what helps to understand a circuit is understood`, () => {
     const told = lines("`@learn`\n", "\n## ");
-    assert.equal(told.length, 5);
+    assert.equal(told.length, 7);
     for (const l of told) assert.deepEqual(page(`${LEARNT}@learn\n${/^need "/.test(l) || /"$/.test(l) || l.startsWith("need") ? l : `${l} "x"`}`).diagnostics, [], l);
   });
 
@@ -57,7 +57,7 @@ for (const file of ["README.md", "README.ja.md"]) {
   test(`${file}: its files are there, and every example is named`, () => {
     for (const [, to] of text.matchAll(/\]\(([^)]+)\)/g)) assert.ok(to!.startsWith("https://") || existsSync(to!), to);
     for (const f of readdirSync("examples").filter((f) => f.endsWith(".glyph"))) assert.ok(text.includes(`(examples/${f})`), f);
-    for (const row of text.match(/^\|.*\.glyph\)(?: \|.*)?$/gm)!.filter((r) => r.includes("★"))) assert.equal(row.split(" | ").length, 4, row);
+    for (const row of text.match(/^\|.*\.glyph\)(?: \|.*)?$/gm)!.filter((r) => r.includes("★"))) { assert.equal(row.split(" | ").length, 4, row); if (file === "README.md") assert.doesNotMatch(row, /[ぁ-んァ-ヶ一-龠]/); }
     for (const e of entries().values()) assert.ok(text.includes(` | ${stars(e.level)} | [${e.name}.glyph]`), `${e.name}: node build/tools/list.js`);
   });
 }

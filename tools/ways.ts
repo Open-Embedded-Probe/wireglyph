@@ -15,9 +15,10 @@ export const WAYS: { id: string; title: Words; ways: Way[] }[] = [
 led | High で光る。考えやすい。端子が電流を出すので、流せる量の小さいマイコンもある | Lit on High, which is easy to think of. The pin gives the current, which some MCUs do less well
 led-low | Low で光る。端子は吸い込むほうが得意なことが多い | Lit on Low. Many pins take in more current than they give`),
     way("led-many", "LED を 3 つ光らせる", "Lighting three LEDs", `
-led-three | 並列で、抵抗は 1 つずつ。低い電圧で済むが、電流は 3 つ分になる | In parallel with a resistor each. A low voltage will do, but it takes three times the current
+led-three | 並列で、抵抗は 1 つずつ。順電圧が少し違っても明るさがそろい、低い電圧で済む。電流は 3 つ分になる | In parallel with a resistor each. Equally bright even if the LEDs differ a little, and a low voltage will do, but it takes three times the current
+led-transistor | 並列で、電流は電源からもらう。端子の負担が増えず、明るくできる。部品が 2 つ増える | In parallel, with the current from the supply. The pin has little to do and the LEDs can be bright, for two more parts
 led-series | 直列。電流は 1 つ分で、明るさもそろう。高い電圧が要る | In series. The current of one, and equally bright, but it needs a higher voltage
-led-share | 抵抗を 1 つで済ませた並列。明るさがそろわないので避ける | In parallel on one resistor. They are not equally bright, so avoid it`),
+led-share | 抵抗を 1 つで済ませた並列。流れやすい LED に電流が、1 本の抵抗に熱が集まるので避ける | In parallel on one resistor. One LED gets most of the current and one resistor all the heat, so avoid it`),
     way("led-dim", "LED の明るさを決める", "Setting how bright an LED is", `
 led | 抵抗の値で決める。変えるには部品を替える | By a resistor. To change it, change the part
 led-pwm | 速く点滅させる。プログラムで変えられ、色も変わらない | By switching it fast. A program can change it, and the colour stays the same

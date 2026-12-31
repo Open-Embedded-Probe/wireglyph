@@ -25,6 +25,9 @@ pin MCU.IN  BTN  input
 
 @learn
   need ohm pull-up input-pin high-low bounce capacitor rc-time
+  why "なぜ抵抗が要るのか" "ボタンが開いている間、R1 がなければ BTN はどこにもつながりません。周りの雑音で High にも Low にも読めてしまいます。R1 の代わりに線で電源へつなぐと、押した時に電源と GND が直接つながり、大きな電流が流れます。"
+  care "ボタンのはね返りは、1 つずつ違う" "はね返りの長さは、種類や押し方で変わり、使い古すと長くなることもあります。C1 と R1 だけに頼らず、プログラムでも、10〜20 ms ほど同じ値が続くのを確かめると確実です。"
+  care "C1 を大きくしすぎない" "押した瞬間、C1 にたまった電気は、接点を通って一気に流れます。100 nF なら普通は問題ありませんが、何 µF にもすると接点を傷めます。大きくしたい時は、ボタンと直列に 100 Ω ほどを入れます。"
   step 4.8m "押す前、SW1 は開いています。BTN は R1 で VDD につながっているだけで、MCU の入力は電流をほとんど取りません。R1 に電流が流れないので、R1 の両端に差はできず、BTN は {V(BTN)}、つまり High です。"
   step 5.1m "SW1 を押すと、接点が BTN を GND に直接つなぎます。C1 にたまっていた電気は接点を通って一気に流れ出し、BTN はすぐ {V(BTN)} に下がります。MCU は Low と読みます。"
   step 6m "押した直後の接点は、はね返って何度か開きます。開いている間は、R1 を通った電流が C1 を少しずつ充電し、BTN は {V(BTN)} まで上がりました。High と読まれる高さに届く前に接点がまた閉じるので、BTN は 0 V に戻ります。"
@@ -46,6 +49,9 @@ pin MCU.IN  BTN  input
   zoom "let go"
   note "The contacts of a button bounce several times when it is pressed and when it is let go. Each time they close, C1 is emptied at once; each time they open, it fills slowly through R1. If it cannot fill up between the bounces, the MCU sees a single press."
   note "The button can also go to the supply and the resistor to GND, a pull-down, and pressing it then gives a High. Most MCUs have pull-up resistors inside, switched on by the program. At some tens of kΩ they are rather large, but with short wires they can stand in for R1."
+  why "Why there is a resistor" "Without R1, BTN is joined to nothing while the button is open, and noise around it makes it read High or Low at random. With a plain wire to the supply instead of R1, pressing the button would join the supply straight to GND, and a very large current would flow."
+  care "Every button bounces differently" "How long it bounces depends on the type and on how it is pressed, and may grow as it wears. Do not rely on C1 and R1 alone: let the program check as well that the value stays the same for some 10 to 20 ms."
+  care "Do not make C1 too large" "As the button closes, all the charge in C1 rushes through its contacts. At 100 nF that is usually no problem, but several µF wear the contacts. If C1 has to be large, put about 100 Ω in series with the button."
   step "Before the press SW1 is open. R1 alone joins BTN to VDD, and the input of the MCU takes hardly any current. No current through R1 means no voltage across it, so BTN is at {V(BTN)}: High."
   step "SW1 is pressed and its contact joins BTN straight to GND. What was stored in C1 rushes out through the contact and BTN drops to {V(BTN)} at once. The MCU reads Low."
   step "Just after the press the contact bounces open a few times. While it is open, the current through R1 charges C1 little by little: here BTN has come up to {V(BTN)}. The contact closes again before that reads as High, and BTN is back at 0 V."

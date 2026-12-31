@@ -176,6 +176,8 @@
   "failed": "Cannot be worked out: ",
   "when": "The circuit is shown as it is at the upright line in the waves ({0}).",
   "overview": "In short",
+  "why": "Why it is made this way",
+  "care": "What to take care of",
   "before": "What to know first",
   "happens": "What happens, step by step",
   "working": "Working it out",

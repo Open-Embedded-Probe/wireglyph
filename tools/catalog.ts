@@ -60,9 +60,12 @@ export const GROUPS: { id: string; title: Words; examples: string }[] = [
   { id: "basics", title: { ja: "はじめの一歩", en: "First steps" }, examples: `
 led 1
 led-low 1
+led-order 1
+led-colors 1
 led-three 1
 led-share 1
 led-series 2
+led-transistor 2
 led-pwm 1 pwm
 button 1 time
 button-high 1 time

@@ -20,6 +20,9 @@ R3 OUT GND 20k
 
 @learn
   need ohm kirchhoff series-parallel divider superposition
+  why "なぜ足すだけで済むのか" "抵抗では、電圧を 2 倍にすれば電流も 2 倍になり、2 つの電圧を足せば電流も足し算になります。だから、別々に求めた答えを、後から足しても同じになります。"
+  care "電源は、外すのではなく線に置き換える" "電圧の電源を 0 V にするとは、その場所を線でつなぐことです。外してしまうと R2 の先が切れて、答えが変わります。逆に、電流の電源を 0 にする時は、外します。"
+  care "電力は、足し算にならない" "電力は電圧の 2 乗で決まります。2 つの電源の電力を別々に求めて足しても、正しい答えになりません。先に電圧か電流を足してから、電力を計算します。"
   step 1.2m "V1 はゆっくりした正弦波で、今は頂上に近く、A は {V(A)} です。V2 は速い四角い波で、B は {V(B)} です。A からも B からも電流が OUT に集まり、合わせた {I(R3)} が R3 を通って GND へ流れるので、OUT は {V(OUT)} になります。"
   step 1.2m V2=0 "V2 を 0 V にして、V1 の効き目だけを見ます。B は GND と同じ高さになり、R2 は R3 と並んで GND へつながる抵抗として働きます。R1 と、この 2 本の並列とで分圧され、OUT は {V(OUT)} です。"
   step 1.2m V1=0 "今度は V1 を 0 V にします。A が GND と同じになるので、R1 と R3 が並列で、R2 との分圧になります。OUT は {V(OUT)} です。前の値と足すと、両方が働いている時の OUT になります。"
@@ -39,6 +42,9 @@ R3 OUT GND 20k
   note "OUT is the fast wave of V2 riding on the slow one of V1. V1 counts for V1 × 0.5 and V2 for V2 × 0.25, and OUT is the sum of the two."
   note "To work out one, replace the other supply by 0 V, that is by a wire. For V1 alone, R2 and R3 side by side are 10 kΩ and halve it with R1. Set one of them to 0 to see the wave of the other alone."
   note "Adding works for any circuit of nothing but resistors, capacitors and coils. This is known as superposition. It does not hold with diodes or transistors, which carry current more or less easily depending on the voltage."
+  why "Why adding is enough" "In a resistor, twice the voltage gives twice the current, and two voltages added give the two currents added. So it comes to the same if the answers are found one at a time and added afterwards."
+  care "Replace a supply with a wire, do not take it out" "A voltage source at 0 V is a wire in its place. Take it out instead, and R2 leads nowhere and the answer changes. A current source at 0, on the other hand, is taken out."
+  care "Power does not add up this way" "Power goes with the square of the voltage. Working it out for each supply and adding the two gives a wrong answer. Add the voltages or the currents first, then work out the power."
   step "V1 is a slow sine wave, now near its top: A is at {V(A)}. V2 is a fast square wave: B is at {V(B)}. Current comes to OUT from both A and B, and the sum of the two, {I(R3)}, goes through R3 to GND. That puts OUT at {V(OUT)}."
   step "Set V2 to 0 V to see what V1 does alone. B is then as high as GND, and R2 lies beside R3 as one more resistor to GND. R1 and these two in parallel form a divider, and OUT is at {V(OUT)}."
   step "Now set V1 to 0 V instead. A is as high as GND, so R1 and R3 are in parallel and form a divider with R2. OUT is at {V(OUT)}. Add the value from before, and you have OUT with both at work."

@@ -31,6 +31,9 @@ pin MCU.BOOT  BOOT  input
 
 @learn
   need bypass reset pull-up rc-time crystal input-pin
+  why "なぜ C1 をマイコンのすぐ近くに置くのか" "マイコンは、クロックのたびに、ごく短い間だけ大きな電流を取ります。遠くの電源から来る線は、細いコイルのように働き、急な電流に追いつけません。すぐそばの C1 が、その間だけ電流を渡します。電源ピンが何本もあれば、1 本ごとに付けます。"
+  care "NRST を、外から強く High にしない" "多くのマイコンは、自分でもリセットの線を Low に引きます。外から High を直接つなぐと、ぶつかって大きな電流が流れます。ボタンや、GND へ引くだけの出力（オープンドレイン）をつなぎます。"
+  care "書き込みの端子を、残しておく" "プログラムを書き込む端子や、BOOT の端子を、別の用途に使い切ると、後から書き直せなくなることがあります。基板を作る時は、ボタンか、線をつなげる穴を残します。"
   step 1m "電源が入って落ち着いた状態です。NRST は R1 で VDD につながり、入力は電流をほとんど取らないので {V(NRST)} です。リセットの端子は Low の時に止める働きなので、High の今はプログラムが動いています。"
   step 1m "BOOT は R2 で GND につながって {V(BOOT)} です。起動する時に、マイコンはこの端子を見て、どこからプログラムを読むかを決めます。つながないと、ノイズで起動の仕方が変わることがあります。C1 は、マイコンが急に使う電流を VDD のすぐそばで補います。"
   step 3m "SW1 を押すと、C2 の電気が接点を通って一気に抜け、NRST は {V(NRST)} になります。マイコンはリセットされて止まります。押している間は、VDD から R1 と SW1 を通って GND へ {I(R1)} が流れます。"
@@ -52,6 +55,9 @@ pin MCU.BOOT  BOOT  input
   note "While SW1 is pressed, NRST is Low and the MCU stands still. When it is let go of, R1 charges C2, and from where NRST reads High the program runs from its beginning."
   note "X1 swings together with a circuit inside the MCU, which makes the clock. C3 and C4 are chosen by the load capacitance given for the crystal: with C3 and C4 the same, it is half of one of them plus a few pF of the lines. An MCU with an oscillator of its own runs without X1, C3 and C4."
   note "There are three common sources for the clock. The oscillator inside needs no parts but is often off by about 1 %. A ceramic resonator is off by about 0.5 %, a crystal by 0.01 % or less. A ceramic one will do for a UART, but to keep time you need a crystal."
+  why "Why C1 sits right beside the MCU" "With every clock the MCU takes a large current for a very short time. The wire from a distant supply acts like a small coil and cannot follow so fast. C1, close by, gives the current for that moment. With several supply pins, each gets one."
+  care "Do not drive NRST High from outside" "Many MCUs pull the reset line Low themselves as well. If something outside drives it High, the two clash and a large current flows. Connect only a button, or an output that only pulls to GND (open-drain)."
+  care "Keep access to the pins for programming" "If the pins for programming or the BOOT pin are all used for something else, you may not be able to change the program later. On a board of your own, leave a button or holes to connect wires."
   step "The supply is on and all is settled. R1 joins NRST to VDD, and as the input takes hardly any current it is at {V(NRST)}. A reset pin stops the MCU while it is Low; it is High now, so the program is running."
   step "R2 joins BOOT to GND: {V(BOOT)}. As it starts, the MCU looks at this pin to know where to read its program from. Left open, noise could change the way it starts. C1, right beside VDD, supplies the sudden bursts of current that the MCU takes."
   step "SW1 is pressed, C2 empties through the contact at once, and NRST goes to {V(NRST)}. The MCU is reset and stands still. While it is pressed, {I(R1)} flows from VDD through R1 and SW1 to GND."

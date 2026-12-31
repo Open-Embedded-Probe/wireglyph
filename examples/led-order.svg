@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="485" height="578" viewBox="-187 0 485 578" role="img" lang="ja">
+<title>抵抗と LED の順番：線が触れた時の違い</title>
+<desc>R1 330 Ω 最大 250 mW: VDD - M1; LED1 Vf 2 V (20 mA) 最大 30 mA: M1 - GND; SW1 GND に触れる: M1 - GND; SW3 電源に触れる: VDD - M1; LED2 Vf 2 V (20 mA) 最大 30 mA: VDD - M2; R2 330 Ω 最大 250 mW: M2 - GND; SW2 GND に触れる: M2 - GND; SW4 電源に触れる: VDD - M2</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.frame rect{stroke-width:1.4;stroke-dasharray:6 4}.frame text{font-weight:650}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env,.frame rect{stroke:#6a7280}.frame rect{fill:#f1f4f6}.frame .pin{fill:#1d222b}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env,.frame rect{stroke:#93a0b3}.frame rect{fill:#1b212d}.frame .pin{fill:#e4e8ef}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="-187" y="0" width="485" height="578"/>
+<g id="net-VDD"><title>VDD</title>
+  <path class="w" d="M0 50V85"/>
+  <path class="w" d="M230 50V85"/>
+  <path class="w" d="M0 320V355"/>
+  <path class="w" d="M240 320V355"/>
+</g>
+<g id="net-M1"><title>M1</title>
+  <path class="w" d="M0 180H230"/>
+  <path class="w" d="M0 145V180"/>
+  <path class="w" d="M0 180V195"/>
+  <path class="w" d="M230 145V180"/>
+  <path class="w" d="M230 180V195"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M0 255V270"/>
+  <path class="w" d="M230 255V270"/>
+  <path class="w" d="M0 525V540"/>
+  <path class="w" d="M240 525V540"/>
+</g>
+<g id="net-M2"><title>M2</title>
+  <path class="w" d="M0 450H240"/>
+  <path class="w" d="M0 415V450"/>
+  <path class="w" d="M0 450V465"/>
+  <path class="w" d="M240 415V450"/>
+  <path class="w" d="M240 450V465"/>
+</g>
+<path class="s" d="M-12 50H12"/>
+<text x="0" y="40" text-anchor="middle"><tspan class="id">VDD</tspan><tspan class="v" dx="6">5 V</tspan></text>
+<path class="s" d="M-11 270H11M-7 275H7M-3 280H3"/>
+<path class="s" d="M218 50H242"/>
+<text x="230" y="40" text-anchor="middle"><tspan class="id">VDD</tspan><tspan class="v" dx="6">5 V</tspan></text>
+<path class="s" d="M219 270H241M223 275H237M227 280H233"/>
+<path class="s" d="M-12 320H12"/>
+<text x="0" y="310" text-anchor="middle"><tspan class="id">VDD</tspan><tspan class="v" dx="6">5 V</tspan></text>
+<path class="s" d="M-11 540H11M-7 545H7M-3 550H3"/>
+<path class="s" d="M228 320H252"/>
+<text x="240" y="310" text-anchor="middle"><tspan class="id">VDD</tspan><tspan class="v" dx="6">5 V</tspan></text>
+<path class="s" d="M229 540H251M233 545H247M237 550H243"/>
+<g id="R1"><title>R1</title>
+  <g transform="translate(0 115)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="20" y="101" text-anchor="start">R1</text>
+  <text class="v" x="20" y="120" text-anchor="start">330 Ω</text>
+  <text class="n" x="20" y="139" text-anchor="start">最大 250 mW</text>
+</g>
+<g id="LED1"><title>LED1</title>
+  <g transform="translate(0 225)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-11 9H11"/><path class="w" d="M0 -9V9"/><path class="s" d="M-15 -3L-25 4M-15 6L-25 13"/><path class="si" d="M-28 6l7 -.8l-3.7 -5.3zM-28 15l7 -.8l-3.7 -5.3z"/></g>
+  <text class="id" x="-42" y="221" text-anchor="end">LED1</text>
+  <text class="v" x="-42" y="240" text-anchor="end">Vf 2 V (20 mA)</text>
+  <text class="n" x="-42" y="259" text-anchor="end">最大 30 mA</text>
+</g>
+<g id="SW3"><title>SW3</title>
+  <g transform="translate(230 115)"><path class="w" d="M0 -30V-13M0 13V30"/><path class="s" d="M0 13L-12 -13"/><path class="a as" d="M-6 0H-22"/><path class="s" d="M-23 -7H-28V7H-23M-28 0H-23"/></g>
+  <text class="id" x="188" y="111" text-anchor="end">SW3</text>
+  <text class="n" x="188" y="129" text-anchor="end">電源に触れる</text>
+</g>
+<g id="SW1"><title>SW1</title>
+  <g transform="translate(230 225)"><path class="w" d="M0 -30V-13M0 13V30"/><path class="s" d="M0 13L-12 -13"/><path class="a as" d="M-6 0H-22"/><path class="s" d="M-23 -7H-28V7H-23M-28 0H-23"/></g>
+  <text class="id" x="188" y="221" text-anchor="end">SW1</text>
+  <text class="n" x="188" y="239" text-anchor="end">GND に触れる</text>
+</g>
+<g id="LED2"><title>LED2</title>
+  <g transform="translate(0 385)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-11 9H11"/><path class="w" d="M0 -9V9"/><path class="s" d="M-15 -3L-25 4M-15 6L-25 13"/><path class="si" d="M-28 6l7 -.8l-3.7 -5.3zM-28 15l7 -.8l-3.7 -5.3z"/></g>
+  <text class="id" x="-42" y="371" text-anchor="end">LED2</text>
+  <text class="v" x="-42" y="390" text-anchor="end">Vf 2 V (20 mA)</text>
+  <text class="n" x="-42" y="409" text-anchor="end">最大 30 mA</text>
+</g>
+<g id="R2"><title>R2</title>
+  <g transform="translate(0 495)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="20" y="491" text-anchor="start">R2</text>
+  <text class="v" x="20" y="510" text-anchor="start">330 Ω</text>
+  <text class="n" x="20" y="529" text-anchor="start">最大 250 mW</text>
+</g>
+<g id="SW4"><title>SW4</title>
+  <g transform="translate(240 385)"><path class="w" d="M0 -30V-13M0 13V30"/><path class="s" d="M0 13L-12 -13"/><path class="a as" d="M-6 0H-22"/><path class="s" d="M-23 -7H-28V7H-23M-28 0H-23"/></g>
+  <text class="id" x="198" y="381" text-anchor="end">SW4</text>
+  <text class="n" x="198" y="399" text-anchor="end">電源に触れる</text>
+</g>
+<g id="SW2"><title>SW2</title>
+  <g transform="translate(240 495)"><path class="w" d="M0 -30V-13M0 13V30"/><path class="s" d="M0 13L-12 -13"/><path class="a as" d="M-6 0H-22"/><path class="s" d="M-23 -7H-28V7H-23M-28 0H-23"/></g>
+  <text class="id" x="198" y="491" text-anchor="end">SW2</text>
+  <text class="n" x="198" y="509" text-anchor="end">GND に触れる</text>
+</g>
+<circle class="dot" cx="0" cy="180" r="3.6"/>
+<circle class="dot" cx="230" cy="180" r="3.6"/>
+<circle class="dot" cx="0" cy="450" r="3.6"/>
+<circle class="dot" cx="240" cy="450" r="3.6"/>
+<text class="net" x="115" y="171" text-anchor="middle">M1</text>
+<text class="net" x="120" y="441" text-anchor="middle">M2</text>
+</svg>

@@ -25,6 +25,9 @@ pin MCU.ADC     ADC  input
 
 @learn
   need ohm divider level-shift input-pin capacitor thevenin rc-time
+  why "なぜ 10 kΩ と 20 kΩ なのか" "比が同じなら、1 kΩ と 2 kΩ でも、100 kΩ と 200 kΩ でも、電圧は同じです。小さくすると、いつも流れる電流が増えます。大きくすると、読む側へ送る力が弱くなり、遅れや雑音が増えます。その間を取った値です。"
+  care "電源の代わりにはならない" "つなぐ相手が電流を取ると、R1 での電圧の減り方が増えて、出る電圧が下がります。電流をほとんど取らない入力端子には使えますが、IC やモーターの電源を作るには、レギュレーターを使います。"
+  care "抵抗の誤差で、上限を超えないか確かめる" "誤差 5 % の抵抗では、R1 が 9.5 kΩ、R2 が 21 kΩ のこともあり、ADC は 3.44 V まで上がります。5 V の方が高めなら、もっと上がります。最大定格の 3.6 V に近いので、余裕がほしければ、誤差 1 % のものを使うか、比を下げます。"
   step 10u "はじめ、センサーの出力は Low です。SIG も ADC も {V(ADC)} で、電流はどこにも流れていません。"
   step 21u "センサーが High になると、SIG はすぐ {V(SIG)} に上がります。空の C1 があるので、ADC はまだ {V(ADC)} です。R1 には大きな差がかかって {I(R1)} が流れ、そのほとんどが C1 の充電に使われます。"
   step 30u "C1 がたまるにつれて ADC が上がり、ここでは {V(ADC)} です。R1 の両端の差が縮んで R1 の電流は {I(R1)} に減り、逆に R2 の電流は {I(R2)} に増えます。C1 に入るのは、その 2 つの差だけです。"
@@ -46,6 +49,9 @@ pin MCU.ADC     ADC  input
   zoom "going down"
   note "Two resistors share the voltage by the ratio of R1 to R2. With 10 kΩ and 20 kΩ, two thirds of 5 V are left, about 3.3 V."
   note "C1 takes out small ripples, but the voltage then changes later. Larger resistors take less current and make it later still."
+  why "Why 10 kΩ and 20 kΩ" "With the same ratio, 1 kΩ and 2 kΩ or 100 kΩ and 200 kΩ give the same voltage. Smaller ones waste more current all the time. Larger ones drive the input more weakly, which makes it slower and noisier. These values are in between."
+  care "It is no power supply" "Whatever takes a current from it makes more voltage drop across R1, and the output falls. For an input, which takes next to nothing, that is fine. To feed an IC or a motor, use a regulator."
+  care "Check the limit with the tolerance of the resistors" "With resistors of 5 %, R1 may be 9.5 kΩ and R2 21 kΩ, and ADC goes up to 3.44 V, or more if the 5 V are a little high. That is close to the 3.6 V the pin can stand. For more room, use resistors of 1 % or a lower ratio."
   step "At first the output of the sensor is Low. SIG and ADC are both at {V(ADC)} and no current flows anywhere."
   step "The sensor goes High and SIG jumps to {V(SIG)}. C1 is still empty, so ADC is only at {V(ADC)}. The large difference across R1 drives {I(R1)} through it, and nearly all of that goes to charge C1."
   step "As C1 fills, ADC climbs; here it is at {V(ADC)}. There is less voltage left across R1, so its current is down to {I(R1)}, while that of R2 is up to {I(R2)}. Only the difference between the two still goes into C1."

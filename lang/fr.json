@@ -176,6 +176,8 @@
   "failed": "Calcul impossible : ",
   "when": "Le circuit est montré à l'instant du trait vertical des ondes ({0}).",
   "overview": "En bref",
+  "why": "Pourquoi ce montage",
+  "care": "Points d’attention",
   "before": "À savoir d’abord",
   "happens": "Ce qui se passe, étape par étape",
   "working": "Le calcul",

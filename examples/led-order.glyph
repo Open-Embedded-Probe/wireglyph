@@ -1,0 +1,70 @@
+title 抵抗と LED の順番：線が触れた時の違い
+power VDD 5
+R1    VDD M1   330  max 0.25W
+LED1  M1  GND  2V 20mA max 30mA
+SW1   M1  GND  "GND に触れる"
+SW3   VDD M1   "電源に触れる"
+LED2  VDD M2   2V 20mA max 30mA
+R2    M2  GND  330  max 0.25W
+SW2   M2  GND  "GND に触れる"
+SW4   VDD M2   "電源に触れる"
+
+@drive
+  time 60m
+  SW1 on 10m..20m
+  SW2 on 10m..20m
+  SW3 on 40m..50m
+  SW4 on 40m..50m
+
+@show
+  slider R1 R2 100..1k
+  wave LED1 LED2
+  zoom 8m..22m "GND に触れた所"
+  zoom 38m..52m "電源に触れた所"
+  note "LED と抵抗を 1 列につなぐ時、どちらを先にしても、流れる電流も明るさも同じです。上は抵抗が電源の側、下は抵抗が GND の側です。"
+  note "違いが出るのは、間の線がほかの所に触れた時です。GND に触れると、上は抵抗が電流を抑えますが、下は LED に 5 V がそのままかかって壊れます。電源に触れた時は、逆になります。"
+  note "ふつうの機器では、金属のケースや基板の広い面が GND なので、触れやすい相手は GND です。だから、迷ったら抵抗を電源の側に置きます。基板の配線の都合で難しければ、逆でもかまいません。"
+
+@learn
+  need current ohm led series-parallel max-rating
+  why "なぜ、どちらが先でも明るさが同じなのか" "1 列につないだ道では、どこでも同じ電流が流れるからです。抵抗は、自分より後ろの電流だけを減らすのではなく、道全体の電流を決めます。「先に抵抗で弱めてから LED へ」と考える必要はありません。"
+  why "なぜ電源の側が無難なのか" "抵抗を電源の近くに置くと、そこから先の線がどこで GND に触れても、電流は必ず抵抗を通ります。先の線がすべて守られるわけです。GND は、ケース、ねじ、基板の広い面、ほかの部品の足と、周りにたくさんあるので、触れる相手として多いのは GND です。"
+  care "逆にしてもよい時、するしかない時" "＋の側がまとまった表示器（アノードコモン）では、抵抗を GND の側に入れるしかありません。線を短くできる、部品をまとめて置ける、という理由で逆にしても、ふだんの動作は変わりません。線が短くて基板の上に固定されているなら、触れる心配も小さくなります。"
+  care "LED を基板の外へ伸ばす時は、順番を守る" "ケースに付けた LED のように長い線を使うと、線の皮がむけたり、足が金属に触れたりしやすくなります。抵抗は LED のそばではなく、基板の側、電流が出ていく所に置きます。そうすれば、外の線が GND に触れても安全です。"
+  care "マイコンの端子につなぐ時は、端子も守る" "High で光らせるなら、端子のすぐ隣に抵抗を置きます。その先が GND に触れても、端子の電流は抵抗で抑えられます。Low で光らせるなら、電源の側に抵抗を置きます。LED と端子の間が GND に触れても、LED が光り続けるだけです。"
+  care "抵抗では守れない触れ方もある" "電源の線そのものが、抵抗より手前で GND に触れたら、どちらの順番でも防げません。その備えは、ヒューズや、電流を制限する電源の役目です。順番は、壊れにくくするための工夫で、完全な保護ではありません。"
+  step 5m "どこにも触れていない、ふだんの状態です。上の LED1 は {I(LED1)}、下の LED2 も {I(LED2)} で、順番が違っても同じです。間の線の電圧は、上の M1 が {V(M1)}、下の M2 が {V(M2)} と違います。"
+  step 15m "間の線が GND に触れました。上では、電流は VDD から R1 を通って、LED1 を通らずに GND へ抜けます。R1 に 5 V がすべてかかっても {I(R1)} です。LED1 は消えるだけで、離せば元に戻ります。"
+  step 15m "同じ時刻の下の回路です。LED2 の下がじかに GND につながり、R2 は飛び越されました。電流を抑えるものがなく、この計算では {I(LED2)} も流れます。最大定格の 30 mA をはるかに超え、実物では一瞬で切れます。"
+  step 45m "今度は、間の線が電源に触れました。上では R1 が飛び越されて、LED1 に {I(LED1)} が流れて壊れます。下では LED2 が消えるだけで、R2 の電流は {I(R2)} です。どちらの順番も、片方の触れ方にしか効きません。"
+  calc (VDD - LED1) / R1 A "ふだんの電流です。式の中に順番は出てきません。"
+  calc VDD / R1 A "抵抗だけを通って抜ける時の電流です。これなら、5 V の電源には軽い負担です。"
+  calc VDD^2 / R1 W "その時の R1 の熱です。触れたままになっても、定格の 0.25 W を超えないかを確かめます。12 V の電源なら、330 Ω で 0.44 W になり、超えてしまいます。"
+
+@style
+  lang ja
+
+@text en
+  title The order of a resistor and an LED: what happens when the wire touches something
+  SW1 "touches GND"
+  SW2 "touches GND"
+  SW3 "touches VDD"
+  SW4 "touches VDD"
+  zoom "touching GND"
+  zoom "touching the supply"
+  note "With an LED and a resistor in a row, the current and the brightness are the same whichever comes first. At the top the resistor is on the side of the supply, at the bottom on that of GND."
+  note "It makes a difference when the wire between them touches something. If that is GND, the resistor at the top still holds the current back, but the LED at the bottom gets the full 5 V and fails. If it is the supply, it is the other way round."
+  note "In most devices the metal case and the large areas of the board are GND, so GND is what a wire is likely to touch. When in doubt, put the resistor on the side of the supply. If the layout makes that hard, the other way is fine too."
+  why "Why the order does not change the brightness" "Along a single way the current is the same everywhere. A resistor does not just weaken what comes after it: it sets the current of the whole way. There is no need to think of the current as being tamed before it gets to the LED."
+  why "Why the side of the supply is the safer choice" "With the resistor close to the supply, a current from anywhere beyond it to GND has to go through the resistor, so all the wire after it is protected. And there is a lot of GND around: the case, the screws, the large areas of the board, the legs of other parts. That is what a wire most often touches."
+  care "When the other way is fine, or the only one" "In a display with its plus sides joined (common anode), the resistors can only go on the side of GND. Turning the order round to keep the tracks short or the parts together changes nothing in normal use. Where the wire is short and fixed on a board, it is not likely to touch anything either."
+  care "With the LED away from the board, keep to the order" "A long wire, say to an LED in the case, may lose its insulation, or a leg may touch metal. Put the resistor on the board, where the current leaves it, and not beside the LED. Then the wire outside may touch GND and nothing is harmed."
+  care "On the pin of an MCU, protect the pin as well" "If the LED lights on High, put the resistor right beside the pin: when anything beyond it touches GND, the resistor limits what the pin gives. If it lights on Low, put the resistor on the side of the supply: when the wire between the LED and the pin touches GND, the LED just stays lit."
+  care "Some contacts no resistor can stop" "If the wire of the supply itself touches GND before it gets to the resistor, neither order helps. That is what a fuse, or a supply with a current limit, is for. The order makes damage less likely, but it is no complete protection."
+  step "Nothing touches anything. LED1 at the top has {I(LED1)} and LED2 at the bottom {I(LED2)}, the same in either order. Only the wire in between differs: M1 is at {V(M1)} and M2 at {V(M2)}."
+  step "The wire in between touches GND. At the top the current goes from VDD through R1 straight to GND, past LED1. Even with the whole 5 V across R1 it is only {I(R1)}. LED1 goes dark, and lights again once the wire is free."
+  step "The lower circuit at the same time. The lower end of LED2 is joined to GND, and R2 is bypassed. Nothing limits the current, and here it comes to {I(LED2)}. That is far over the maximum rating of 30 mA, and a real LED is gone in an instant."
+  step "Now the wire touches the supply. At the top R1 is bypassed, and LED1 has {I(LED1)} and fails. At the bottom LED2 just goes dark, with {I(R2)} in R2. Each order helps with only one of the two."
+  calc "The normal current. The order does not appear in the sum."
+  calc "The current when it goes through the resistor alone. For a supply of 5 V that is next to nothing."
+  calc "The heat in R1 then. Check that it stays under the rating of 0.25 W even if the wire goes on touching. From 12 V, 330 Ω would come to 0.44 W, which is too much."

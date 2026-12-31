@@ -16,6 +16,10 @@ pin MCU.ADC  OUT  analog 12bit
 @learn
   need voltage prefix input-pin adc
   need "温度センサー IC の出力" "温度センサーの IC は、半導体の性質が温度で変わることを使い、中の回路で扱いやすい電圧に直して出します。出力は「0 ℃ の時の電圧 ＋ 1 ℃ ごとの電圧 × 温度」というまっすぐな線です。この 2 つの値は、データシートにあります。"
+  why "なぜ、専用の IC を使うのか" "サーミスターは、曲がった式で直す必要があり、組み合わせる抵抗の誤差も入ります。IC は、中で調整された、まっすぐな電圧を出します。計算が簡単で、部品も減ります。その代わり、値段は少し高く、使える温度の範囲も狭めです。"
+  care "細かく読めることと、正しいことは違う" "AD 変換の 1 段は 0.08 ℃ でも、IC の誤差は ±2 ℃ ありえます。小数点の下まで表示しても、正確になるわけではありません。変化を見るには十分です。正しい値が要る時は、分かっている温度と比べて、ずれをプログラムで引きます。"
+  care "電源のずれが、温度のずれになる" "サーミスターの分圧と違い、OUT は電源に比例しません。AD 変換の基準が 3.3 V から 1 % ずれると、25 ℃ の 0.75 V では 7.5 mV、約 0.75 ℃ の誤差になります。正確に読むには、マイコンの中の基準電圧と比べて直します。"
+  care "電源と GND を逆につながない" "3 本足の温度センサーは、小さなトランジスターと同じ形です。同じ形でも、足の順番は型番で違います。逆につなぐと、すぐに触れないほど熱くなって壊れます。熱くなったら、すぐに電源を切ります。"
   step "TS1 は VDD の 3.3 V で動き、自分の温度に合わせた電圧を OUT に出します。今は 25 ℃ なので {V(OUT)} です。ADC の端子は電流をほとんど取らないので、この電圧がそのままマイコンに届きます。"
   step TS1=0C "0 ℃ にすると、OUT は {V(OUT)} です。0 V ではなく、わざと高い所から始めてあります。この電圧を差し引くと、温度の分だけが残ります。"
   step TS1=100C "100 ℃ では {V(OUT)} です。0 ℃ の時から 1 V 上がりました。1 ℃ あたりにすると 10 mV で、低い温度でも高い温度でも同じ割合で上がります。だから、かけ算とわり算だけで温度に戻せます。"
@@ -36,6 +40,10 @@ pin MCU.ADC  OUT  analog 12bit
   note "Take 0.5 V from the voltage you read and divide by 10 mV to get the temperature. Unlike that of a thermistor, the voltage goes in a straight line, and no resistor is needed beside it. As 0 °C is not at 0 V, it can read below freezing too."
   note "With a 12-bit converter on 3.3 V one step is 0.8 mV, or 0.08 °C. But the IC itself may be off by up to ±2 °C between 0 °C and 70 °C."
   note "An LM35 gives 0 V at 0 °C, so it cannot read below freezing as it stands, and it needs a supply of at least 4 V. See the datasheet for how each of them differs."
+  why "Why use an IC for it" "A thermistor needs a curved formula, and the tolerance of its resistor comes in as well. The IC gives a straight, adjusted voltage: an easy sum and fewer parts. In return it costs a little more and covers a smaller range."
+  care "Fine steps are not the same as a true reading" "One step of the converter is 0.08 °C, but the IC itself may be off by ±2 °C. Showing more digits does not make it right. To watch a change it is good enough. For the true value, compare it with a known temperature and take the difference off in the program."
+  care "An error of the supply becomes an error in °C" "Unlike the divider of a thermistor, OUT does not go with the supply. If the 3.3 V the converter compares with are off by 1 %, the 0.75 V at 25 °C are off by 7.5 mV, or 0.75 °C. To read it exactly, check the supply against the reference voltage inside the MCU."
+  care "Do not swap the supply and GND" "With its three legs it looks just like a small transistor, and the order of the legs differs from type to type. Connected the wrong way round it soon gets too hot to touch and fails. If it gets hot, turn the supply off at once."
   need "What a temperature sensor IC gives" "Semiconductors behave differently as they get warmer. A temperature sensor IC uses this and makes a handy voltage of it. Its output is a straight line: the voltage at 0 °C, plus so much per °C times the temperature. The datasheet gives both figures."
   step "TS1 runs on the 3.3 V of VDD and puts a voltage on OUT that goes with its own temperature. It is at 25 °C now, which gives {V(OUT)}. The pin ADC takes next to no current, so this voltage reaches the MCU as it is."
   step "At 0 °C, OUT is at {V(OUT)}. It does not begin at 0 V but higher, on purpose. Take this voltage off, and what is left goes with the temperature."

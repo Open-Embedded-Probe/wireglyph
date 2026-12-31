@@ -21,6 +21,10 @@ pin STM32.PC13  OUT  output
 
 @learn
   need voltage current ohm led output-pin max-rating
+  why "なぜ GND へ引く側で光らせるのか" "出力端子の中には、電源へつなぐスイッチと、GND へつなぐスイッチがあります。同じ大きさなら GND の側の方が電流を通しやすいので、Low の方が多く流せる部品がよくあります。I2C で端子を増やす PCF8574 のように、High ではほとんど流せない IC もあります。"
+  care "起動した時に一瞬光ることがある" "多くのマイコンは、起動した直後、端子を入力にしています。出力に切り替えた時の値が Low だと、その瞬間に光ります。消しておきたければ、先に High を書いてから、出力に切り替えます。"
+  care "LED の電源は、マイコンの電源と同じにする" "LED を 5 V につなぎ、3.3 V の端子で引くと、High にしても 1.7 V の差が残り、うっすら光ることがあります。5 V に耐えない端子なら、傷めるおそれもあります。"
+  why "なぜ抵抗が電源の側にあるのか" "明るさはどちらでも同じですが、電源の側に置くと、LED の周りの線が GND に触れても R1 が電流を抑えます。LED と端子の間が GND に触れた時も、LED が光り続けるだけで済みます。順番を逆にすると、LED と抵抗の間が GND に触れた時に、LED が壊れます。"
   step 5m "はじめ、PC13 は High で、端子の中のスイッチが電源の 3.3 V につながっています。OUT は {V(OUT)} で、R1 の左の VDD と同じ高さです。押す力の差がないので、電流は流れず、LED1 は消えています。"
   step 15m "PC13 が Low になると、端子の中のスイッチが GND につながります。VDD と OUT の間に差ができ、電流が VDD から R1、LED1 を通って PC13 へ入り、端子の中を通って GND へ流れます。LED1 が光ります。"
   step 15m "3.3 V は、道の途中の部品で分け合います。LED1 の両端が {V(VA,OUT)}、R1 の両端が {V(VDD,VA)} です。R1 にかかる電圧を 510 Ω で割った {I(R1)} が、道のどこでも同じだけ流れます。"
@@ -40,6 +44,10 @@ pin STM32.PC13  OUT  output
   note "Only while the pin is Low does a current flow, from the supply through R1 and the LED into the pin. While it is High both ends are at almost the same voltage and the LED stays dark. In the program, Low means lit."
   note "The LED on boards such as the Blue Pill is wired this way. The datasheet of the STM32F103 forbids PC13 to be used as a source of current to drive an LED, and lets it take in no more than 3 mA. So the LED is lit with Low."
   note "The ordinary pins of an STM32 stand 25 mA either way. Where an MCU has more to spare on the Low side (10 mA while High and 20 mA while Low are recommended for the RL78/G13), LEDs are wired this way too. In some, such as the ESP32, it is the other way round, so look in the datasheet."
+  why "Why the pin pulls to GND to light it" "An output pin has one switch inside to the supply and one to GND. Of two the same size, the one to GND conducts better, so many parts stand more current while Low. Some ICs, such as the PCF8574 that adds pins over I2C, give next to nothing on a High."
+  care "It may flash as the program starts" "On many MCUs the pins are inputs at first. If the value is Low when a pin becomes an output, the LED lights at once. To keep it dark, write High first and make the pin an output after that."
+  care "Feed the LED from the supply of the MCU" "With the LED on 5 V and a pin at 3.3 V, a High still leaves a difference of 1.7 V, and the LED may glow faintly. A pin that does not stand 5 V may also be damaged."
+  why "Why the resistor is on the side of the supply" "The brightness is the same either way. But here R1 still limits the current if a wire near the LED touches GND, and if that is the wire between the LED and the pin, the LED just stays lit. The other way round, the LED would fail when the wire between it and the resistor touches GND."
   step "At first PC13 is High: a switch inside the pin joins it to the 3.3 V supply. OUT is at {V(OUT)}, as high as VDD on the left of R1. With nothing to push it, no current flows and LED1 is dark."
   step "PC13 goes Low: the switch inside now joins the pin to GND. There is a difference between VDD and OUT, and a current flows from VDD through R1 and LED1 into PC13, and through the pin to GND. LED1 lights up."
   step "The parts along the way share the 3.3 V: {V(VA,OUT)} across LED1 and {V(VDD,VA)} across R1. The voltage across R1 divided by 510 Ω gives {I(R1)}, and that same current flows everywhere along the way."

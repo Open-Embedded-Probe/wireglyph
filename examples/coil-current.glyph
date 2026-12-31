@@ -22,6 +22,9 @@ D1   GND A
 
 @learn
   need ohm inductor diode freewheel stored
+  why "なぜ急に変われないのか" "コイルは、電流が流れている間、周りに磁界の形でエネルギーをためています。電流を変えるには、そのエネルギーを出し入れしなければならないので、時間がかかります。むりに一瞬で止めると、高い電圧になって出てきます。"
+  care "ダイオードの向きを間違えない" "D1 は、ふだんは電流が流れない向きに付けます。逆に付けると、SW1 を閉じた時に、電源と GND がダイオードを通してつながり、大きな電流が流れます。"
+  care "ダイオードを付けると、切れるのが遅くなる" "電流がダイオードを回って、しばらく残るからです。リレーなら、接点が離れるのが遅れます。速く切りたい時は、ダイオードと直列に抵抗やツェナーダイオードを入れ、コイルの電圧を少し高くします。その分、スイッチが耐えられる電圧に余裕が要ります。"
   step 0.5m "はじめ、SW1 は開いています。輪が切れているので電流は流れず、A も B も {V(A)} です。"
   step 1.05m "SW1 を閉じると、A は {V(A)} になります。コイルの電流は 0 から少しずつしか増えられず、まだ {I(L1)} です。R1 の両端は {V(A,B)} しかなく、残りの {V(B)} がすべて L1 にかかります。この電圧が、電流を増やしていきます。"
   step 2m "電流が {I(L1)} まで増えると、R1 の両端が {V(A,B)} に増え、L1 に残る電圧は {V(B)} に減ります。L1 の電圧が小さいほど電流の増え方もゆるやかになるので、曲線はだんだん寝てきます。"
@@ -43,6 +46,9 @@ D1   GND A
   note "When SW1 opens, the current does not stop at once. The coil keeps it going: it pulls A under GND, and the current goes round through D1 and dies away."
   note "Without D1 the current has nowhere to go. A gets to minus hundreds of volts, and either a spark jumps at the contact or something that is joined to it breaks. That is why a relay or a motor always gets a diode."
   note "For a coil on AC a diode does not work. A resistor and a capacitor in series, or a varistor, go across it instead."
+  why "Why it cannot change at once" "While a current flows, a coil holds energy in the magnetic field around it. To change the current, that energy has to go in or out, and this takes time. Force it to stop in an instant, and the energy comes out as a high voltage."
+  care "Mind the direction of the diode" "D1 goes in so that normally no current flows through it. The wrong way round, closing SW1 joins the supply to GND through the diode, and a large current flows."
+  care "With the diode it takes longer to turn off" "The current goes on round the diode for a while. In a relay the contacts open later. To make it faster, put a resistor or a Zener diode in series with the diode, which lets the coil have more voltage. The switch then has to stand that much more."
   step "At first SW1 is open. The loop is broken, no current flows, and A and B are both at {V(A)}."
   step "SW1 closes and A goes to {V(A)}. The current of a coil can only grow from 0 little by little, and it is still {I(L1)}. Only {V(A,B)} are across R1; all the rest, {V(B)}, is across L1. That voltage is what makes the current grow."
   step "The current has grown to {I(L1)}. R1 now takes {V(A,B)}, and {V(B)} are left for L1. The less voltage L1 has, the slower its current grows, so the curve flattens out."

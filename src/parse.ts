@@ -139,10 +139,10 @@ export const isSteady = (doc: Doc): boolean => !doc.elements.some((e) => e.wave)
 /** How long what moves goes on: of a wave alone, four times round. */
 export const endOf = (doc: Doc): number => doc.time ?? Math.max(...doc.elements.map((e) => (e.wave ? 4 / e.wave.hz : 0)), 1.25 * Math.max(0, ...[...doc.drives, ...doc.frees].flatMap((d) => d.on.map((r) => r[1]))));
 /** The author's words in another language, by what they are for. Zooms, notes and captions go in their order. */
-type Words = { line: number; fixed: Partial<Fixed>; at: Map<string, number>; title?: string; names: Map<string, { text: string; line: number }>; zoom: string[]; note: string[]; measure: string[]; frame: string[]; step: string[]; calc: string[]; need: [string, string][] };
+type Words = { line: number; fixed: Partial<Fixed>; at: Map<string, number>; title?: string; names: Map<string, { text: string; line: number }>; zoom: string[]; note: string[]; measure: string[]; frame: string[]; step: string[]; calc: string[]; need: [string, string][]; why: [string, string][]; care: [string, string][] };
 /** Reads the text, with the author's words in the language asked for where they are written in it. A line that cannot be read is told in `diagnostics`; the others still count. */
 export function parse(source: string, lang?: Lang): Doc {
-  const doc: Doc = { title: "", power: new Map(), elements: [], pins: [], parts: new Map(), ports: new Map(), frames: [], hints: [], drives: [], frees: [], sends: [], time: null, show: { sliders: [], toggles: [], waves: [], zooms: [], measures: [], notes: [], response: null, xy: null, at: null }, learn: { needs: [], steps: [], calcs: [] }, style: {}, lang: "en", langs: [], words: {}, wordLines: new Map(), diagnostics: [] };
+  const doc: Doc = { title: "", power: new Map(), elements: [], pins: [], parts: new Map(), ports: new Map(), frames: [], hints: [], drives: [], frees: [], sends: [], time: null, show: { sliders: [], toggles: [], waves: [], zooms: [], measures: [], notes: [], response: null, xy: null, at: null }, learn: { needs: [], asides: [], steps: [], calcs: [] }, style: {}, lang: "en", langs: [], words: {}, wordLines: new Map(), diagnostics: [] };
   const names = new Map<string, number>();
   let section = "", words: Words | null = null;
   const texts = new Map<Lang, Words>(), learnt: Raw[] = [];
@@ -164,7 +164,7 @@ export function parse(source: string, lang?: Lang): Doc {
       if (section === "text") {
         const to = langOf(w[1] ?? "");
         if (!to) return say("warning", `@text is followed by a language, one of ${LANGS.join(", ")}: passed over`);
-        words = texts.get(to) ?? { line, fixed: {}, at: new Map(), names: new Map(), zoom: [], note: [], measure: [], frame: [], step: [], calc: [], need: [] };
+        words = texts.get(to) ?? { line, fixed: {}, at: new Map(), names: new Map(), zoom: [], note: [], measure: [], frame: [], step: [], calc: [], need: [], why: [], care: [] };
         texts.set(to, words);
       } else if (!["layout", "style", "drive", "show", "learn"].includes(section)) say("warning", `unknown section @${section}: passed over`);
       return;
@@ -195,9 +195,9 @@ export function parse(source: string, lang?: Lang): Doc {
         words.fixed[key] = now; words.at.set(key, line);
       } else if (head === "title") words.title = notes[0] ?? w.slice(1).join(" ");
       else if ((head === "zoom" || head === "note" || head === "measure" || head === "frame" || head === "step" || head === "calc") && w.length === 1 && notes.length === 1) words[head].push(notes[0]!);
-      else if (head === "need" && w.length === 1 && notes.length === 2) words.need.push([notes[0]!, notes[1]!]);
+      else if ((head === "need" || head === "why" || head === "care") && w.length === 1 && notes.length === 2) words[head].push([notes[0]!, notes[1]!]);
       else if (head && w.length === 1 && notes.length === 1) words.names.set(head, { text: notes[0]!, line });
-      else say("warning", 'a line here is title TEXT, NAME "TEXT", PART.PIN "TEXT", zoom "TEXT", note "TEXT", measure "TEXT", frame "TEXT", step "TEXT", calc "TEXT", need "NAME" "TEXT" or word KEY "TEXT": passed over');
+      else say("warning", 'a line here is title TEXT, NAME "TEXT", PART.PIN "TEXT", zoom "TEXT", note "TEXT", measure "TEXT", frame "TEXT", step "TEXT", calc "TEXT", need, why or care "NAME" "TEXT", or word KEY "TEXT": passed over');
       return;
     }
     if (section === "drive") {
@@ -211,9 +211,10 @@ export function parse(source: string, lang?: Lang): Doc {
     if (section === "learn") {
       if (head === "need" && w.length > 1 && !notes.length) doc.learn.needs.push(...w.slice(1).map((key) => ({ key, line })));
       else if (head === "need" && w.length === 1 && notes.length === 2) doc.learn.needs.push({ title: notes[0]!, text: notes[1]!, line });
+      else if ((head === "why" || head === "care") && w.length === 1 && notes.length === 2) doc.learn.asides.push({ kind: head, title: notes[0]!, text: notes[1]!, line });
       else if (head === "step" && notes.length === 1) learnt.push({ step: { words: w.slice(1), text: notes[0]! }, line });
       else if (head === "calc" && notes.length === 1 && w.length > 1) learnt.push({ calc: w[2] === "=" ? { name: w[1]!, of: w.slice(3).join(" "), text: notes[0]! } : { name: "", of: w.slice(1).join(" "), text: notes[0]! }, line });
-      else say("warning", 'a line here is need KEY ..., need "NAME" "TEXT", step [TIME] [NAME=VALUE ...] "TEXT" or calc [NAME =] SUM [UNIT] "TEXT": passed over');
+      else say("warning", 'a line here is need KEY ..., need "NAME" "TEXT", why "NAME" "TEXT", care "NAME" "TEXT", step [TIME] [NAME=VALUE ...] "TEXT" or calc [NAME =] SUM [UNIT] "TEXT": passed over');
       return;
     }
     if (section) return;
@@ -589,11 +590,11 @@ export function parse(source: string, lang?: Lang): Doc {
   if (fixed) { doc.words = fixed.fixed; doc.wordLines = fixed.at; }
   const same = texts.get(doc.lang);
   if (same) {
-    if (same.title !== undefined || same.names.size + same.zoom.length + same.note.length + same.measure.length + same.frame.length + same.step.length + same.calc.length + same.need.length) doc.diagnostics.push({ line: same.line, severity: "warning", message: `the text itself is in ${doc.lang}, by its @style: of @text ${doc.lang} only the word lines count` });
+    if (same.title !== undefined || same.names.size + same.zoom.length + same.note.length + same.measure.length + same.frame.length + same.step.length + same.calc.length + same.need.length + same.why.length + same.care.length) doc.diagnostics.push({ line: same.line, severity: "warning", message: `the text itself is in ${doc.lang}, by its @style: of @text ${doc.lang} only the word lines count` });
     texts.delete(doc.lang);
   }
   const own = doc.lang, inEnglish = texts.has("en") ? "en" : own; // what stands in for words that are missing
-  const said = !!doc.title || doc.frames.length > 0 || [...doc.elements, ...doc.pins].some((e) => e.note) || doc.show.zooms.length + doc.show.notes.length + doc.learn.steps.length + doc.learn.calcs.length > 0 || doc.learn.needs.some((n) => "title" in n) || doc.show.measures.some((m) => m.caption);
+  const said = !!doc.title || doc.frames.length > 0 || [...doc.elements, ...doc.pins].some((e) => e.note) || doc.show.zooms.length + doc.show.notes.length + doc.learn.asides.length + doc.learn.steps.length + doc.learn.calcs.length > 0 || doc.learn.needs.some((n) => "title" in n) || doc.show.measures.some((m) => m.caption);
   doc.langs = said ? [own, ...texts.keys()] : [own, ...LANGS.filter((k) => k !== own)]; // with no words of the author's there is nothing to translate
   // English first, the language asked for over it
   const order = [...texts].sort(([a], [b]) => Number(a === lang) - Number(b === lang) || Number(b === "en") - Number(a === "en"));
@@ -629,6 +630,11 @@ function translate(doc: Doc, to: Lang, words: Words, use: boolean, instead: Lang
   inOrder("step", doc.learn.steps.map((s) => s.text), (k, s) => { doc.learn.steps[k]!.text = s; });
   inOrder("calc", doc.learn.calcs.map((c) => c.text), (k, s) => { doc.learn.calcs[k]!.text = s; });
   doc.learn.needs.filter((n) => "title" in n).forEach((n, k) => put(`need ${k + 1}`, n.title, words.need[k]?.[0], (s) => { n.title = s; n.text = words.need[k]![1]; }));
+  for (const kind of ["why", "care"] as const) {
+    const own = doc.learn.asides.filter((a) => a.kind === kind);
+    own.forEach((a, k) => put(`${kind} ${k + 1}`, a.title, words[kind][k]?.[0], (s) => { a.title = s; a.text = words[kind][k]![1]; }));
+    if (words[kind].length > own.length) warn(words.line, `@text ${to} has more ${kind} lines than there are to translate`);
+  }
   if (missing.length) warn(words.line, `@text ${to} has nothing for ${missing.join(", ")}: shown in ${instead}`);
 }
 

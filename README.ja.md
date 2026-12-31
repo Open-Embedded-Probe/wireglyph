@@ -816,11 +816,13 @@ R6  LOAD GND  10
 
 ## 理解を助ける説明 `@learn`
 
-動くページで、つまみの下に「先に知っておくこと」「何が起こるか、順を追って」「計算してみる」を出します。
+動くページで、つまみの下に「なぜこうなっているのか」「気をつけること」「先に知っておくこと」「何が起こるか、順を追って」「計算してみる」を出します。
 
 ```text
 @learn
   need pull-up rc-time
+  why "なぜ R2 が要るのか" "SW1 が開いている間、BTN の電圧を決めるものがほかにないからです。"
+  care "はね返りは 1 つずつ違う" "プログラムでも、同じ値が続くのを確かめます。"
   step 26m "SW1 を離すと、R2 を通って C1 が充電されます。BTN は {V(BTN)}、R2 の電流は {I(R2)} です。"
   step 26m R2=1k "R2 を小さくすると、電流が増えて速く上がります。"
   calc τ = R2 * C1 s "63 % まで上がるのにかかる時間です。"
@@ -831,6 +833,8 @@ R6  LOAD GND  10
 |---|---|
 | `need ohm led` | 先に知っておくこと。[learn/ja.json](learn/ja.json) にある項目の名前を並べます |
 | `need "題" "説明"` | そこにない項目を、自分の言葉で書きます |
+| `why "題" "説明"` | 囲みのコラム。なぜこの形やこの値なのかを書きます |
+| `care "題" "説明"` | 色の違う囲みのコラム。個体差、定格、つなぎ間違いなど、実物で気をつけることを書きます |
 | `step 26m "説明"` | その時刻に起こること。ページでは時刻がボタンになり、押すと図と波形がその時の様子になります。時間で動かない回路では、時刻を書きません |
 | `step 26m R2=1k C1=off "説明"` | つまみ（`slider` のあるもの）や、部品の有無（`toggle` のあるもの）も、ボタンでその値になります |
 | `calc τ = R2 * C1 s "説明"` | 計算の式。名前、式、答えの単位、説明の順です。名前は省けて、付けると後の式で使えます。ページには、文字の式、値を入れた式、答えが並び、つまみに合わせて変わります |
@@ -872,7 +876,7 @@ R6  LOAD GND  10
   note "The contacts of a button bounce several times."
 ```
 
-`zoom`、`note`、`measure`、`frame` の訳は、元の文と同じ順に書きます。 `step`、`calc` と、自分で書いた `need "題" "説明"` も同じです。
+`zoom`、`note`、`measure`、`frame` の訳は、元の文と同じ順に書きます。 `step`、`calc` と、自分で書いた `need "題" "説明"`、それに `why` と `care` も同じです。
 
 決まった言葉を、その回路だけ別の言い方にもできます。キーの一覧は [lang/ja.json](lang/ja.json) にあります。
 
@@ -1002,9 +1006,12 @@ R6  LOAD GND  10
 |---|---|---|---|
 | LED | ★☆☆☆☆ | [led.glyph](examples/led.glyph) | [SVG](examples/led.svg) |
 | Low で光らせる LED | ★☆☆☆☆ | [led-low.glyph](examples/led-low.glyph) | [SVG](examples/led-low.svg) |
+| 抵抗と LED の順番：線が触れた時の違い | ★☆☆☆☆ | [led-order.glyph](examples/led-order.glyph) | [SVG](examples/led-order.svg) |
+| 色の違う LED の抵抗を選ぶ | ★☆☆☆☆ | [led-colors.glyph](examples/led-colors.glyph) | [SVG](examples/led-colors.svg) |
 | 1 つの端子で LED を 3 つ光らせる：並列 | ★☆☆☆☆ | [led-three.glyph](examples/led-three.glyph) | [SVG](examples/led-three.svg) |
 | 1 つの端子で LED を 3 つ光らせる：抵抗 1 本ではそろわない | ★☆☆☆☆ | [led-share.glyph](examples/led-share.glyph) | [SVG](examples/led-share.svg) |
 | 1 つの端子で LED を 3 つ光らせる：直列 | ★★☆☆☆ | [led-series.glyph](examples/led-series.glyph) | [SVG](examples/led-series.svg) |
+| 1 つの端子で LED を 3 つ光らせる：トランジスターに任せる | ★★☆☆☆ | [led-transistor.glyph](examples/led-transistor.glyph) | [SVG](examples/led-transistor.svg) |
 | LED の明るさを変える：抵抗と PWM | ★☆☆☆☆ | [led-pwm.glyph](examples/led-pwm.glyph) | [SVG](examples/led-pwm.svg) |
 | ボタンとプルアップ | ★☆☆☆☆ | [button.glyph](examples/button.glyph) | [SVG](examples/button.svg) |
 | 押すと High になるボタン（プルダウン） | ★☆☆☆☆ | [button-high.glyph](examples/button-high.glyph) | [SVG](examples/button-high.svg) |

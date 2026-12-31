@@ -1,0 +1,64 @@
+title 色の違う LED の抵抗を選ぶ
+V1    VDD GND  5V
+R1    VDD A1  300  max 0.25W
+R2    VDD A2  200  max 0.25W
+R3    VDD A3  180  max 0.25W
+LED1  A1 GND  2V 20mA max 30mA    "赤"
+LED2  A2 GND  3V 20mA max 30mA    "緑"
+LED3  A3 GND  3.2V 20mA max 30mA  "青"
+
+@show
+  slider V1 3V..6V
+  slider R1 47..1k
+  slider R2 47..1k
+  slider R3 47..1k
+  slider LED1 1.8..3.8
+  slider LED2 1.8..3.8
+  slider LED3 1.8..3.8
+  measure current LED1
+  measure current LED2
+  measure current LED3
+  note "赤、緑、青の LED に、どれも約 10 mA を流す回路です。光る時の電圧（順電圧）が色で違うので、同じ電流にするには、抵抗の値を色ごとに変えます。1 つの部品に 3 色が入ったフルカラー LED でも同じです。"
+  note "R1、R2、R3 をどれも 300 Ω にすると、青の電流は赤の 6 割ほどに減ります。V1 を下げると、差はもっと大きくなります。"
+
+@learn
+  need led ohm power
+  why "なぜ色ごとに抵抗を変えるのか" "抵抗には、電源の電圧から順電圧を引いた残りがかかります。5 V の電源なら、2 V の赤では 3 V、3.2 V の青では 1.8 V です。残りの電圧が違うので、同じ電流にするには、抵抗も同じ割合で変えます。"
+  why "なぜ 3.3 V ではなく 5 V から光らせるのか" "3.3 V では、青の抵抗に 0.1 V ほどしか残りません。順電圧が 0.1 V 違うだけで、光らないことも、電流が何倍にもなることもあります。残りの電圧が大きいほど、電流は抵抗でしっかり決まります。"
+  care "同じ電流でも、同じ明るさには見えない" "電流をそろえるのは出発点です。同じ電流でも、色や型番によって出る光の量が違い、目の感じ方も色で違います。緑は明るく見えやすい色です。データシートの光度（mcd）を比べて抵抗の見当を付け、最後は光らせて、目で見て決めます。"
+  care "同じ色でも、1 つずつ違う" "同じ型番の LED でも、順電圧と明るさにはばらつきがあります。データシートの順電圧には、標準の値のほかに最大の値が書いてあります。青なら、標準 3.2 V、最大 3.6 V のような差です。並べて使う LED は、同じ型番の、同じランク（明るさや色で選別した区分）のものでそろえます。"
+  care "3.3 V のマイコンの端子で、そのまま切り替えない" "5 V につないだ LED の GND の側を 3.3 V の端子で引くと、High にしても LED に電圧が残ります。端子に 3.3 V より高い電圧がかかるおそれもあります。間にトランジスターを入れます。"
+  step "赤の LED1 には {V(A1)} が残ります。R1 にかかるのは {V(VDD,A1)} で、電流は {I(LED1)} です。"
+  step "青の LED3 には {V(A3)} が残ります。R3 にかかるのは {V(VDD,A3)} しかありませんが、抵抗を 180 Ω に下げてあるので、電流は {I(LED3)} で、赤とほぼ同じです。緑も {I(LED2)} です。"
+  step R1=300 R2=300 R3=300 "抵抗をどれも 300 Ω にしました。赤は {I(LED1)} のままで、緑は {I(LED2)}、青は {I(LED3)} に減ります。白を作ろうとして 3 色を光らせると、赤みがかって見えます。"
+  step V1=3.3 "電源を 3.3 V に下げました。赤はまだ {I(LED1)} 流れますが、緑は {I(LED2)}、青は {I(LED3)} です。抵抗に残る電圧が、緑と青ではほとんどないからです。"
+  step LED3=3.4 "5 V に戻し、青の順電圧だけを、個体差で 0.2 V 高い 3.4 V にしました。電流は {I(LED3)} に減ります。抵抗に 1.8 V ほど残してあるので、差は 1 割ほどで済んでいます。"
+  calc (V1 - LED1) / 10mA Ω "赤に 10 mA 流す抵抗です。"
+  calc (V1 - LED2) / 10mA Ω "緑に 10 mA 流す抵抗です。"
+  calc (V1 - LED3) / 10mA Ω "青に 10 mA 流す抵抗です。3 色で値が違います。"
+  calc (V1 - LED1)^2 / R1 W "R1 の熱です。いちばん多くの電圧を受け持つ赤の抵抗が、いちばん熱くなります。定格の 0.25 W の半分より小さいので使えます。"
+
+@style
+  lang ja
+
+@text en
+  title Choosing the resistors for LEDs of different colours
+  LED1 "red"
+  LED2 "green"
+  LED3 "blue"
+  note "A red, a green and a blue LED, each with about 10 mA. The voltage at which they light (the forward voltage) goes by the colour, so the same current takes a different resistor for each. The same holds for an RGB LED, which has all three in one part."
+  note "Make R1, R2 and R3 all 300 Ω, and the blue one gets only about 60 % of the current of the red one. With a lower V1 they differ even more."
+  why "Why each colour has its own resistor" "A resistor has across it what is left of the supply after the forward voltage. From 5 V that is 3 V with a red LED of 2 V, and 1.8 V with a blue one of 3.2 V. For the same current, the resistor has to change in the same proportion."
+  why "Why the supply is 5 V and not 3.3 V" "At 3.3 V only about 0.1 V is left for the resistor of the blue LED. A forward voltage just 0.1 V off can leave it dark, or give it several times the current. The more voltage is left over, the more firmly the resistor sets the current."
+  care "The same current does not look equally bright" "An equal current is only where to start. How much light comes out differs with the colour and the type, and the eye does not see all colours alike: green tends to look bright. Compare the luminous intensity (mcd) in the datasheets for a first guess at the resistors, then light the LEDs and decide by eye."
+  care "Even the same colour differs from one LED to the next" "LEDs of the same type vary in forward voltage and in brightness. A datasheet gives a maximum forward voltage next to the typical one, such as 3.2 V typical and 3.6 V at most for a blue LED. For LEDs that stand side by side, take the same type and the same bin (LEDs are sorted into bins by brightness and colour)."
+  care "Do not switch them straight from a 3.3 V pin" "If a 3.3 V pin pulls the GND side of an LED that is fed from 5 V, some voltage stays across the LED even on a High, and the pin may get more than its 3.3 V. Put a transistor in between."
+  step "The red LED1 keeps {V(A1)}. That leaves {V(VDD,A1)} across R1, and the current is {I(LED1)}."
+  step "The blue LED3 keeps {V(A3)}. Only {V(VDD,A3)} are left for R3, but it is down at 180 Ω, so the current is {I(LED3)}, much the same as in the red one. The green one has {I(LED2)}."
+  step "Now all the resistors are 300 Ω. The red LED still has {I(LED1)}, but the green one is down to {I(LED2)} and the blue one to {I(LED3)}. Mix the three to get white, and it looks reddish."
+  step "The supply is down at 3.3 V. The red LED still has {I(LED1)}, the green one {I(LED2)} and the blue one {I(LED3)}. For green and blue there is hardly any voltage left for the resistor."
+  step "Back at 5 V, the blue LED is now one with a forward voltage 0.2 V higher, 3.4 V. Its current falls to {I(LED3)}. With about 1.8 V left for the resistor, that is a change of only some 10 %."
+  calc "The resistor for 10 mA in the red LED."
+  calc "The resistor for 10 mA in the green LED."
+  calc "The resistor for 10 mA in the blue LED. All three differ."
+  calc "The heat in R1. The resistor of the red LED takes the most voltage and gets the hottest. It is under half of its rating of 0.25 W, so it will do."

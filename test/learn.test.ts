@@ -9,6 +9,7 @@ import { parse } from "../src/parse.ts";
 import { endOf, isSteady, simulate } from "../src/sim.ts";
 import "../src/languages.ts";
 import { writtenIn } from "../src/written.ts";
+import { entries } from "../tools/catalog.ts";
 
 const RC = "power VDD 3.3\npart MCU 3.3V\nR1 VDD OUT 1k\nR2 OUT GND 2k\nC1 OUT GND 100n\nLED1 VDD K 2V 20mA\nR3 K GND 330\nM1 X PWM GND 1.5V 50m\nR4 VDD X 1k\npin MCU.PWM PWM output\nVR1 VDD GND W 10k 30%\nNTC1 OUT GND 10k 25C\n@drive\ntime 10m\nMCU.PWM on 1m..1.25m every 1m times 8\n@show\nslider R1 100..10k\nslider MCU.PWM 5%..95%\nslider NTC1 0C..60C\ntoggle C1\n";
 const sum = (s: string, more = "", values = new Map<string, number>()) => {
@@ -78,6 +79,15 @@ test("what is told is translated in its order, and stands apart from how the cir
   assert.match(html, /<div id="learn"/); assert.ok(html.includes(KNOWLEDGE.ja!.ohm!.title)); assert.ok(html.includes(KNOWLEDGE.en!.ohm!.title)); assert.ok(!html.includes(KNOWLEDGE.ja!.spi!.title));
 });
 
+test("why it is so and what to take care of stand in boxes of their own, translated in their order", () => {
+  const text = `title 題\n${RC}@learn\ncare "注意" "甲"\nwhy "理由" "乙"\ncare "二つ目" "丙"\n@style\nlang ja\n@text en\ntitle T\nwhy "Reason" "B"\ncare "First" "A"\ncare "Second" "C"\n`, en = parse(text, "en");
+  assert.deepEqual([parse(text).diagnostics, en.diagnostics], [[], []]);
+  assert.deepEqual(en.learn.asides.map((a) => [a.kind, a.title, a.text]), [["care", "First", "A"], ["why", "Reason", "B"], ["care", "Second", "C"]]);
+  assert.equal(writtenIn(text, "en").learn, '@learn\ncare "First" "A"\nwhy "Reason" "B"\ncare "Second" "C"');
+  const told = (t: string) => parse(t).diagnostics.map((d) => d.message).join();
+  assert.match(told(text.replace('care "Second" "C"\n', "")), /nothing for care 2/); assert.match(told(`${text}why "More" "D"\n`), /more why lines/); assert.match(told(`${RC}@learn\nwhy "no text"\n`), /passed over/);
+});
+
 test("what there is to know is there in Japanese and English, and is made use of", () => {
   const used = new Set(readdirSync("examples").filter((f) => f.endsWith(".glyph")).flatMap((f) => parse(readFileSync(`examples/${f}`, "utf8")).learn.needs.flatMap((n) => ("key" in n ? [n.key] : []))));
   assert.deepEqual(Object.keys(KNOWLEDGE.ja!), Object.keys(KNOWLEDGE.en!));
@@ -91,6 +101,10 @@ test("every example tells what to know, what happens and how to work it out, in 
     const text = readFileSync(`examples/${f}`, "utf8"), ja = parse(text, "ja"), en = parse(text, "en"), { needs, steps, calcs } = ja.learn;
     assert.deepEqual([...ja.diagnostics, ...en.diagnostics], [], f);
     assert.ok(needs.length >= 2 && steps.length >= 3 && calcs.length >= 1, `${f}: ${needs.length} ${steps.length} ${calcs.length}`);
+    // the first circuits a beginner meets say more
+    const told = (kind: string) => ja.learn.asides.filter((a) => a.kind === kind).length;
+    if (entries().get(f.slice(0, -6))!.level === 1) assert.ok(told("why") >= 1 && told("care") >= 2, `${f}: ${told("why")} why, ${told("care")} care`);
+    for (const a of en.learn.asides) assert.doesNotMatch(a.title + a.text, /[\u3040-\u30ff\u4e00-\u9fff]/, f);
     for (const n of needs) assert.ok(!("key" in n) || KNOWLEDGE.ja![n.key], `${f}: ${"key" in n ? n.key : ""}`);
     steps.forEach((s, k) => { assert.deepEqual(new Set(askedIn(s.text)), new Set(askedIn(en.learn.steps[k]!.text)), `${f}: step ${k + 1}`); assert.ok(isSteady(ja) ? s.t === null : s.t !== null && s.t <= endOf(ja), `${f}: step ${k + 1}`); });
     for (const s of [...en.learn.steps, ...en.learn.calcs]) assert.doesNotMatch(s.text, /[\u3040-\u30ff\u4e00-\u9fff]/, f);

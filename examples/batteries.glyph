@@ -19,6 +19,9 @@ LAMP2  PAR GND  300mA 1.5V
 
 @learn
   need voltage current source-ohms power
+  why "なぜランプをつなぐと、電圧が下がるのか" "電池の中にも抵抗（内部抵抗）があります。電流が流れると、その分の電圧が中で減ります。直列では中の抵抗も 2 本分になり、並列では半分になります。古い電池や寒い時は、この抵抗が大きくなります。"
+  care "使ううちに、電圧が下がっていく" "アルカリ乾電池は、新しい時は 1.6 V ほどでも、終わりには 0.9 V ほどまで下がります。2 本の直列なら、3.2 V から 1.8 V までです。回路は、いちばん低い時にも動くように作ります。"
+  care "＋と−を、直接つながない" "電池の両端を線や金属でつなぐと、とても大きな電流が流れて熱くなります。リチウムイオン電池では、火が出ることもあります。かばんやポケットに、むき出しで入れないでください。"
   step "直列の方です。BAT2 の ＋ の上に、BAT1 が積み重なっています。MID は {V(MID)}、TOP は {V(TOP)} です。3 V より少し低いのは、電池の中にも 0.3 Ω ずつの抵抗があるからです。"
   step "直列では、同じ電流が 2 本を通ります。LAMP1 の {I(LAMP1)} が、そのまま BAT1 の {I(BAT1)} です。"
   step "並列の方です。＋ どうし、− どうしがつながっているので、PAR は 1 本分の {V(PAR)} です。LAMP2 の {I(LAMP2)} は、BAT3 と BAT4 から {I(BAT3)} ずつ出ています。"
@@ -38,6 +41,9 @@ LAMP2  PAR GND  300mA 1.5V
   note "In parallel they last longer, as each gives only half of the current. With cells of 2000 mAh, two in series are 3 V with 2000 mAh, and two in parallel 1.5 V with 4000 mAh. The energy is that of two cells either way."
   note "Parallel cells need care. Put a new one beside an old one, and a current flows from the higher voltage to the lower even when nothing is on. They may get hot and leak, so ordinary cells are used in series. Bring lithium-ion cells to the same voltage before you join them in parallel."
   note "In series, too, do not mix old and new cells or different kinds. The one that is empty first has the current of the others forced through it, which harms it."
+  why "Why the voltage drops with a lamp connected" "A battery has a resistance inside, and a current through it takes away some voltage. In series there are two of them in the way, and in parallel only half of one. It grows as the battery gets old or cold."
+  care "The voltage falls as they are used" "An alkaline cell starts at about 1.6 V and ends at about 0.9 V. Two in series go from 3.2 V down to 1.8 V. Design the circuit so that it still works at the lowest."
+  care "Never join plus and minus directly" "A wire or any metal across a battery lets a very large current flow, and it gets hot. A lithium-ion cell may catch fire. Never carry one loose in a bag or a pocket."
   step "The two in series. BAT1 stands on top of the + of BAT2: MID is at {V(MID)} and TOP at {V(TOP)}. It is a little less than 3 V because each cell has 0.3 Ω inside."
   step "In series the same current goes through both. The {I(LAMP1)} of LAMP1 are the {I(BAT1)} of BAT1."
   step "The two in parallel. + is joined to + and − to −, so PAR is at the voltage of one cell, {V(PAR)}. The {I(LAMP2)} of LAMP2 come from both, {I(BAT3)} from BAT3 and as much from BAT4."

@@ -1,0 +1,68 @@
+title 1 つの端子で LED を 3 つ光らせる：トランジスターに任せる
+power VCC 5
+R1    VCC A1   150  max 0.25W
+R2    VCC A2   150  max 0.25W
+R3    VCC A3   150  max 0.25W
+LED1  A1 C  2V 20mA max 30mA
+LED2  A2 C  2V 20mA max 30mA
+LED3  A3 C  2V 20mA max 30mA
+Q1    C B GND  200  max 200mA
+R4    OUT B  1k
+part STM32 3.3V max 25mA
+pin STM32.PA5  OUT  output 25
+
+@drive
+  time 40m
+  STM32.PA5 on 10m..20m 30m..40m
+
+@show
+  slider R1 R2 R3 100..1k
+  slider R4 220..10k
+  wave LED1 STM32.PA5
+  measure current STM32.PA5 max 8m
+  measure current Q1
+  note "LED を 3 つ、それぞれ約 20 mA で明るく光らせます。合計は約 60 mA で、マイコンの端子 1 本では流せません。そこで、LED の電流は電源から Q1 を通して流し、端子は Q1 を入り切りするだけにします。"
+  note "端子が出すのは、Q1 をオンにするための約 2.5 mA だけです。LED が 1 つでも 3 つでも、端子の負担は変わりません。"
+  note "LED は 5 V の電源につながっているので、3.3 V では光らせにくい青や白の LED も使えます。その時は、R1〜R3 を小さくします。"
+
+@learn
+  need led ohm kirchhoff bjt saturation output-pin max-rating
+  why "なぜ、1 つなら端子から直接でよく、3 つだと困るのか" "端子には、流せる電流の上限があるからです。STM32F103 のデータシートでは、High の電圧が 0.4 V 以内の低下で済むのは 8 mA までです。25 mA を超えると壊れるおそれがあります。数 mA の LED が 1 つなら余裕がありますが、20 mA の LED は、1 つでも端子には重すぎます。"
+  why "なぜ端子にも抵抗 R4 が要るのか" "Q1 のベースは、約 0.7 V より上がりにくい、ダイオードのような入口です。R4 がないと、端子の 3.3 V との差を抑えるものがなく、大きな電流が流れて、端子か Q1 が壊れます。LED に抵抗が要るのと同じ理由です。"
+  care "電源の側にも、上限がある" "電流を出すのは、端子から電源に変わっただけです。電源の IC や USB から取れる電流に、LED の合計が収まるかを確かめます。昔からの USB の差し込み口は、500 mA までが目安です。マイコンと同じ電源を使うなら、マイコンの分も足します。"
+  care "LED ごとの抵抗は、やはり要る" "トランジスターは、道をつなぐか切るかだけで、1 つずつの電流は決めません。R1〜R3 を 1 本にまとめると、1 つの LED に電流が偏ります。"
+  care "Q1 の定格も確かめる" "Q1 には、3 つ分の電流が流れます。小さなトランジスターは 100〜200 mA までのものが多いので、LED を増やす時は、合計がその半分くらいに収まるようにします。もっと多ければ、MOSFET を使います。"
+  step 5m "PA5 は Low です。Q1 のベースに電流が流れないので、Q1 はオフです。LED は電源につながっていますが、GND への道が切れているので消えています。"
+  step 15m "PA5 が High になり、R4 を通って {I(R4)} がベースに流れます。Q1 がオンになり、C は {V(C)} まで下がります。"
+  step 15m "LED の電流は、5 V の電源から R1〜R3 を通って Q1 に集まります。1 つに {I(LED1)}、Q1 には 3 つ分の {I(Q1)} が流れます。端子が出しているのは {I(STM32.PA5)} だけです。"
+  step 15m R1=300 R2=300 R3=300 "抵抗を 300 Ω にすると、LED は 1 つ {I(LED1)} に減ります。端子の電流は {I(STM32.PA5)} で、ほとんど変わりません。明るさを決めるのは R1〜R3 で、端子ではありません。"
+  step 25m "PA5 が Low に戻ると、ベースの電流が止まって Q1 がオフになり、3 つとも消えます。"
+  calc I = (VCC - LED1) / R1 A "LED 1 つの電流です。オンの Q1 に残る電圧は 0.1 V ほどなので、ここでは 0 とみなします。"
+  calc Isum = 3 * I A "Q1 に集まる電流です。端子の最大定格の 25 mA を大きく超えるので、端子からは流せません。"
+  calc IB = (STM32 - 0.7V) / (R4 + 25Ω) A "端子が出す電流です。端子に任せるのは、これだけで済みます。"
+  calc Isum / IB "Q1 が何倍に増やせばよいかです。hFE の 200 より十分に小さいので、Q1 は余裕をもってオンになります。"
+  calc I^2 * R1 W "抵抗 1 本の熱です。0.25 W の半分より小さいので使えます。"
+
+@style
+  lang ja
+
+@text en
+  title Three LEDs on one pin: leaving it to a transistor
+  note "Three LEDs, each lit brightly with about 20 mA. Together that is about 60 mA, more than one pin of an MCU can give. So the current of the LEDs comes from the supply and goes through Q1, and the pin only turns Q1 on and off."
+  note "All the pin gives is the 2.5 mA or so that turn Q1 on. For the pin it makes no difference whether there is one LED or three."
+  note "The LEDs are on 5 V, so blue and white ones, which are hard to light from 3.3 V, will do as well. Make R1 to R3 smaller for those."
+  why "Why one LED can go on a pin, and three are a problem" "There is a limit to the current of a pin. The datasheet of the STM32F103 promises a High within 0.4 V of the supply up to 8 mA, and above 25 mA the pin may be damaged. One LED of a few mA leaves plenty of room. LEDs of 20 mA are too heavy for a pin, even a single one."
+  why "Why there is a resistor at the pin as well" "The base of Q1 is much like a diode: it hardly goes above about 0.7 V. Without R4 nothing would take up the difference to the 3.3 V of the pin. A large current would flow, and the pin or Q1 would fail. It is the same reason that an LED needs a resistor."
+  care "The supply has a limit too" "The current now comes from the supply and not from the pin, but it still has to come from somewhere. Check that the sum of the LEDs is within what the regulator or the USB port can give; for an ordinary USB port of the older kind, reckon with 500 mA. If the MCU shares the supply, add its current."
+  care "Each LED still needs its own resistor" "The transistor only opens or closes the way. It does not set the current of each. With one resistor in place of R1 to R3, one LED would get most of the current."
+  care "Check the rating of Q1 as well" "Q1 carries the current of all three. Many small transistors stand 100 to 200 mA. As you add LEDs, keep the sum to about half of that. For more, use a MOSFET."
+  step "PA5 is Low. No current flows into the base of Q1, so Q1 is off. The LEDs are joined to the supply, but their way to GND is cut, and they are dark."
+  step "PA5 goes High, and {I(R4)} flow through R4 into the base. Q1 turns on, and C falls to {V(C)}."
+  step "The current of the LEDs comes from the 5 V supply through R1 to R3 and gathers in Q1: {I(LED1)} in each, and {I(Q1)} for all three in Q1. The pin gives no more than {I(STM32.PA5)}."
+  step "With 300 Ω instead, each LED has {I(LED1)}. The pin gives {I(STM32.PA5)}, much as before. It is R1 to R3 that set the brightness, not the pin."
+  step "PA5 goes back to Low, the current of the base stops, Q1 turns off and all three go dark."
+  calc "The current of one LED. With Q1 on, only about 0.1 V is left across it, which is taken as 0 here."
+  calc "What gathers in Q1. It is far over the 25 mA a pin can stand at most, so it cannot come from the pin."
+  calc "What the pin gives. This is all that is asked of it."
+  calc "How many times Q1 has to multiply it. This is well under its hFE of 200, so Q1 is turned on with room to spare."
+  calc "The heat in one resistor. It is under half of 0.25 W, so it will do."

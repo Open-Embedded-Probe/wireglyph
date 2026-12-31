@@ -14,7 +14,7 @@ export const STAGES: Stage[] = [
   { id: "start", ground: true, after: [], title: w("電圧、電流、抵抗", "Voltage, current, resistance"),
     aim: w("電圧を見て、流れる電流を自分で計算できるようになります。この先のすべての回路で使います。", "You learn to see the voltages and work out the current yourself. Every circuit after this needs it."),
     parts: [
-      { title: w("LED で、電流の決め方を知る", "How an LED gets its current"), why: w("LED に残る電圧はほぼ決まっています。だから、残りの電圧と抵抗で電流が決まります。", "The voltage across an LED hardly changes, so the rest of the voltage and a resistor set the current."), core: "led led-low led-three led-series", more: "diodes led-share led-pwm resistors" },
+      { title: w("LED で、電流の決め方を知る", "How an LED gets its current"), why: w("LED に残る電圧はほぼ決まっています。だから、残りの電圧と抵抗で電流が決まります。", "The voltage across an LED hardly changes, so the rest of the voltage and a resistor set the current."), core: "led led-order led-low led-three led-series", more: "diodes led-colors led-share led-pwm resistors" },
       { title: w("抵抗 2 本で、電圧を分ける", "Two resistors share a voltage"), why: w("分圧は、いちばんよく出てくる形です。センサーも、つまみも、電圧の変換も、この形で読みます。", "The divider turns up more than anything else: sensors, knobs and lower voltages are all read this way."), core: "pot divider", more: "pot-range pot-taper pot-rheostat batteries" },
       { title: w("入り組んだ回路を、簡単にして解く", "Making a larger circuit simple"), why: w("電源と抵抗のまとまりを、簡単な形に置き換えます。初めは飛ばして、計算で困った時に戻ってもかまいません。", "Supplies and resistors are put into a simpler form. You may skip this at first and come back when a sum gets hard."), core: "", more: "thevenin superposition" },
     ] },
@@ -35,7 +35,7 @@ export const STAGES: Stage[] = [
   { id: "switch", ground: true, after: ["delay"], title: w("トランジスターを、スイッチとして使う", "Transistors as switches"),
     aim: w("端子では足りない電流や、違う電圧のものを、小さな信号で入り切りできるようになります。", "You learn to switch what takes more current than a pin has, or another voltage."),
     parts: [
-      { title: w("小さな電流で、大きな電流を入り切りする", "A small current switches a large one"), why: w("ベースに少し流すと、コレクターにその何十倍も流せます。リレーでは、コイルの電流の逃げ道も要ります。", "A little into the base lets many times as much into the collector. A relay also needs a way for the current of its coil."), core: "two-switches relay", more: "speaker ir relay-contacts buzzer" },
+      { title: w("小さな電流で、大きな電流を入り切りする", "A small current switches a large one"), why: w("ベースに少し流すと、コレクターにその何十倍も流せます。リレーでは、コイルの電流の逃げ道も要ります。", "A little into the base lets many times as much into the collector. A relay also needs a way for the current of its coil."), core: "led-transistor two-switches relay", more: "speaker ir relay-contacts buzzer" },
       { title: w("MOSFET：電圧で動くスイッチ", "The MOSFET: a switch moved by a voltage"), why: w("ゲートには、ほとんど電流が要りません。GND の側に置く形と、電源の側に置く形があります。", "Its gate takes next to no current. It stands either on the side of GND or on that of the supply."), core: "motor power-switch" },
       { title: w("電圧の違う信号を受ける", "Taking a signal of another voltage"), why: w("5 V の部品と 3.3 V のマイコンをつなぐ、最初の方法です。", "The first ways to join a part of 5 V to a microcontroller of 3.3 V."), core: "level-down", more: "zener" },
     ] },

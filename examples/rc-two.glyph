@@ -28,6 +28,9 @@ pin MCU.A1   TWO  analog 12bit
 
 @learn
   need pwm capacitor rc-time rc-filter source-ohms adc
+  why "なぜ 2 段だと、よく効くのか" "揺れは、1 段ごとに掛け算で小さくなります。1 段目で 10 分の 1、2 段目で 20 分の 1 なら、合わせて 200 分の 1 です。一方、待つ時間は足し算でしか増えません。だから、1 段を大きくするより、段を増やす方が得です。"
+  care "出口の抵抗が大きくなる" "TWO へ来る電流は、R1 と R2 の両方を通ります。ここでは合わせて 11 kΩ なので、0.1 mA 取り出すだけで 1 V 以上下がります。読むだけの端子か、オペアンプにつなぎます。"
+  care "セラミックコンデンサーは、電圧をかけると容量が減る" "小さくて容量の大きいセラミックコンデンサーは、直流の電圧がかかると、容量が半分以下になるものもあります。1 µF のつもりが足りず、揺れが残ることがあります。耐圧に余裕のあるものか、少し大きめを選びます。"
   step 0.04m "はじめ、PWM は Low で、C1 も C2 も空です。ONE も TWO も {V(ONE)} です。"
   step 0.09m "PWM が High になると、R1 を通って {I(R1)} が流れ、C1 が充電されて ONE が {V(ONE)} まで上がります。2 段目の R2 には、ONE と TWO のわずかな差しかかからないので、流れるのは {I(R2)} だけです。TWO はまだほとんど動きません。"
   step 0.99m "10 回ほど繰り返すと、ONE は {V(ONE)} まで上がりました。C1 が 2 段目の電源の役をして、R2 を通して C2 をためます。TWO は {V(TWO)} で、遅れて追いかけています。"
@@ -50,6 +53,9 @@ pin MCU.A1   TWO  analog 12bit
   note "The voltage of C1 still swings with each pulse of the PWM. Smoothed once more by R2 and C2, the swing gets more than 20 times smaller."
   note "To make the swing that small with one stage, R1 or C1 would have to be more than 20 times larger, and it would take that much longer to settle. With two stages it only gets a little slower."
   note "Make R2 about ten times R1. If it is smaller, the second stage takes too much current from the first, and both climb more slowly."
+  why "Why two stages do so well" "The ripple is divided again by each stage: a tenth in the first and a twentieth in the second make a two-hundredth. The waiting time only adds up. So another stage gains more than a larger first one."
+  care "It cannot give much current" "What reaches TWO comes through both R1 and R2, 11 kΩ together. Taking just 0.1 mA lowers it by over 1 V. Connect only an input that reads it, or an op-amp."
+  care "Ceramic capacitors lose capacitance under voltage" "A small ceramic capacitor of a large value may lose more than half of it with a steady voltage across it. The 1 µF you counted on is not there, and ripple is left. Choose one with a much higher voltage rating, or a somewhat larger value."
   step "At first PWM is Low and both C1 and C2 are empty. ONE and TWO are at {V(ONE)}."
   step "PWM goes High. {I(R1)} flows through R1 into C1, and ONE climbs to {V(ONE)}. R2, in the second stage, has only the small difference between ONE and TWO across it and carries just {I(R2)}. TWO hardly moves yet."
   step "After about ten rounds ONE has climbed to {V(ONE)}. To the second stage C1 is the supply, and it charges C2 through R2. TWO is at {V(TWO)}, following behind."

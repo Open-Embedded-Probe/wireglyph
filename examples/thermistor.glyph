@@ -16,6 +16,11 @@ pin MCU.ADC  ADC  analog 12bit
 
 @learn
   need voltage current ohm divider thermistor input-pin adc
+  why "なぜ抵抗と組にするのか" "マイコンが読めるのは電圧だけで、抵抗は読めません。R1 と 2 本で電源の電圧を分けると、サーミスターの抵抗の変化が、電圧の変化になります。R1 も電源も変わらないので、動いた分は温度のせいだと分かります。"
+  why "なぜ電源が少しずれても、温度が変わらないのか" "AD 変換は、ADC の電圧を電源の電圧と比べて読みます。分圧の出力も電源に比例するので、ずれは打ち消し合います。R1 の上と、AD 変換の基準を、同じ電源につないでおくのが条件です。"
+  care "部品の誤差が、そのまま温度の誤差になる" "25 ℃ の近くでは、抵抗が 1 ℃ で約 4.4 % 変わります。誤差 5 % のサーミスターなら、それだけで 1 ℃ ほどずれます。R1 の誤差も同じように効くので、R1 には 1 % 以下のものを使います。正確に測りたい時は、氷水などの分かっている温度で合わせます。"
+  care "測っているのは、サーミスター自身の温度" "基板の上に置くと、近くの電源の IC やマイコンの熱で、空気より高く出ます。空気を測るなら基板から離し、物を測るならぴったり付けます。変化についていくのにも、数秒から数十秒かかります。"
+  care "線が外れた時の値を、プログラムで見分ける" "サーミスターの線が切れると ADC は 3.3 V に、短絡すると 0 V になります。そのまま計算すると、とても寒い、またはとても暑いと読みます。ヒーターを動かす回路では危険なので、端に近い値は故障とみなして止めます。"
   step "電流は、電源の 3.3 V から R1、NTC1、GND の順に 1 本の道を流れます。大きさは {I(R1)} です。ADC の端子は電流をほとんど取らないので、R1 と NTC1 には同じ電流が流れます。"
   step "25 ℃ の NTC1 は 10 kΩ で、R1 と同じ値です。同じ電流が流れるので、受け持つ電圧も同じになり、ADC は電源のちょうど半分の {V(ADC)} です。マイコンは、この電圧を数に直して読みます。"
   step NTC1=0C "0 ℃ に冷えると、NTC1 の抵抗が約 34 kΩ に増えます。電流は {I(R1)} に減って、R1 の両端は {V(VDD,ADC)} しかなくなります。残りは NTC1 が受け持つので、ADC は {V(ADC)} に上がります。"
@@ -37,6 +42,11 @@ pin MCU.ADC  ADC  analog 12bit
   note "The resistance of a thermistor goes with its temperature. The one here (10 kΩ at 25 °C, B constant 3950) has about 34 kΩ at 0 °C and about 3.6 kΩ at 50 °C. An MCU cannot read a resistance itself, so R1 and the thermistor divide the supply into a voltage."
   note "Move NTC1 from 0 °C to 50 °C and the voltage goes from about 2.5 V to about 0.9 V. That is no straight line, so the MCU needs a table or a formula to make a temperature of it. With 1 kΩ or 100 kΩ for R1, the same change in temperature changes the voltage less. Choose R1 close to what the thermistor has at the temperatures that matter."
   note "One whose resistance falls with the temperature is an NTC, one whose resistance rises a PTC. For measuring it is nearly always an NTC. Swap NTC1 and R1, so that NTC1 is on the side of the supply, and the voltage goes up with the temperature."
+  why "Why it is paired with a resistor" "An MCU can read a voltage but not a resistance. Together with R1 it divides the supply, and a change of its resistance becomes a change of voltage. R1 and the supply stay the same, so whatever moves is due to the temperature."
+  why "Why the supply may be a little off" "The converter compares ADC with the supply. The output of the divider goes with the supply too, so the two errors cancel. That works as long as R1 and the reference of the converter are on the same supply."
+  care "The tolerance of the parts turns into an error in °C" "Near 25 °C the resistance changes by about 4.4 % for each °C, so a thermistor of 5 % is off by about 1 °C from that alone. R1 counts just as much: use one of 1 % or better. To measure exactly, adjust it at a known temperature, such as that of ice water."
+  care "It measures its own temperature" "On a board, the heat of a regulator or the MCU nearby makes it read higher than the air. To measure the air, keep it away from the board. To measure an object, press it firmly on. It also takes some seconds, up to a minute, to follow a change."
+  care "Let the program notice a broken wire" "If the wire of the thermistor breaks, ADC goes to 3.3 V, and with a short circuit to 0 V. The sum then says very cold or very hot. With a heater that is dangerous, so take a value close to either end as a fault and turn off."
   step "The current takes a single way from the supply of 3.3 V: through R1, through NTC1 and on to GND. It is {I(R1)}. The pin ADC takes next to nothing, so R1 and NTC1 carry the same current."
   step "At 25 °C NTC1 has 10 kΩ, just like R1. With the same current through both, each takes the same voltage, so ADC is at half the supply, {V(ADC)}. The MCU turns this voltage into a number."
   step "Cooled to 0 °C, NTC1 has about 34 kΩ. The current falls to {I(R1)}, which leaves only {V(VDD,ADC)} across R1. NTC1 takes the rest, so ADC rises to {V(ADC)}."

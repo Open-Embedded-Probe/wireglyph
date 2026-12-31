@@ -8,7 +8,7 @@ export function writtenIn(source: string, lang: Lang): { circuit: string; rest: 
   const pair = (to: Map<string, string>, of: (d: typeof own) => (string | undefined)[]) => { const b = of(put); of(own).forEach((s, k) => { if (s && b[k]) to.set(s, b[k]); }); };
   if (own.langs.includes(lang)) {
     pair(words, (d) => [d.title, ...d.frames.map((f) => f.name), ...d.elements.map((e) => e.note), ...d.pins.map((p) => p.note), ...d.show.zooms.map((z) => z.name), ...d.show.notes, ...d.show.measures.map((m) => m.caption)]);
-    pair(learnt, (d) => [...d.learn.needs.flatMap((n) => ("title" in n ? [n.title, n.text] : [])), ...d.learn.steps.map((s) => s.text), ...d.learn.calcs.map((c) => c.text)]);
+    pair(learnt, (d) => [...d.learn.needs.flatMap((n) => ("title" in n ? [n.title, n.text] : [])), ...d.learn.asides.flatMap((a) => [a.title, a.text]), ...d.learn.steps.map((s) => s.text), ...d.learn.calcs.map((c) => c.text)]);
   }
   const lines: string[] = [], told: string[] = [];
   let part = "";

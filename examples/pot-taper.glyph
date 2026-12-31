@@ -18,6 +18,9 @@ pin MCU.A2  PC  analog 12bit
 
 @learn
   need divider adc gain
+  why "カーブはどうやって作るのか" "抵抗の膜を何か所かに分け、流れにくさの違う材料を並べて作ります。安い部品の A カーブは、なめらかな曲線ではなく、折れ線に近い形です。角度と音量の関係も、おおよそのものと考えます。"
+  care "2 連のボリュームは、左右がぴったりそろわない" "ステレオ用の 2 連のボリュームは、1 つの軸で 2 つを動かします。特に音を絞った所では差が大きく、片方だけが先に聞こえることがあります。気になる時は、電子ボリュームの IC を使います。"
+  care "カーブを間違えると、動くけれど使いにくい" "A カーブをマイコンで読むと、初めの半分を回しても、数は少ししか増えません。壊れはしないので、原因に気づきにくい間違いです。刻印を確かめて買います。"
   step "3 つとも、端から端までは 10 kΩ で、流れる電流も {I(VR1)} と同じです。つまみは、どれも真ん中（50 %）にあります。違うのは、接点までにある抵抗の割合です。"
   step "B カーブの VR2 は、抵抗もちょうど半分に分けるので、PB は {V(PB)} です。A カーブの VR1 は、GND の側に 15 % しかないので、PA は {V(PA)} です。C カーブの VR3 は 85 % で、PC は {V(PC)} です。"
   step VR1=20% VR2=20% VR3=20% "20 % まで戻しました。PB は {V(PB)} です。PA は {V(PA)} と小さく、音量なら、小さな音を細かく合わせられます。PC はもう {V(PC)} まで上がっています。"
@@ -36,6 +39,9 @@ pin MCU.A2  PC  analog 12bit
   note "For a position to be read by a microcontroller, take B. For volume, take A: ten times the power sounds only about twice as loud, so with a B taper it would seem to get loud all at once at the beginning. C is for a potentiometer used as a plain variable resistor, for instance where turning to the right should make something faster."
   note "It says so on the part, as in A10K or B10K. On old European parts A may be the linear one. To be sure, turn it half way and measure from one end to the wiper: a linear one has half of its resistance there."
   note "With a microcontroller you can also use only the B taper, and bend the number in the program."
+  why "How the taper is made" "The track is split into a few parts of materials that conduct differently. The A taper of a cheap potentiometer is thus no smooth curve but a few straight pieces, so take the relation of angle and loudness as a rough one."
+  care "The two halves of a stereo potentiometer do not match exactly" "A stereo type turns two with one shaft. The difference is largest when turned low, where one side may be heard before the other. Where that matters, use a volume control IC."
+  care "The wrong taper works, but badly" "Read an A taper with an MCU, and the first half of the turn hardly changes the number. Nothing breaks, so the cause is easy to miss. Check the marking when you buy."
   step "All three have 10 kΩ from end to end, and the same current, {I(VR1)}. All of them are turned half way, to 50 %. What differs is how much of the resistance lies up to the wiper."
   step "VR2, with a B taper, has half of its resistance on each side, so PB is at {V(PB)}. VR1, with an A taper, has only 15 % on the side of GND: PA is at {V(PA)}. VR3, with a C taper, has 85 %, and PC is at {V(PC)}."
   step "Turned back to 20 %. PB is at {V(PB)}. PA is as low as {V(PA)}, which leaves room to set quiet sounds finely. PC is up at {V(PC)} already."

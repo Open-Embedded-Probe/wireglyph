@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="416" height="195" viewBox="35 113 416 195" role="img" lang="ja">
+<title>トランスで電圧を変える</title>
+<desc>V1 ±34 V 50 Hz 交流 24 V: P1 - P2; T1 4:1: P1 - P2 - S - GND; R1 10 Ω: S - GND</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.frame rect{stroke-width:1.4;stroke-dasharray:6 4}.frame text{font-weight:650}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env,.frame rect{stroke:#6a7280}.frame rect{fill:#f1f4f6}.frame .pin{fill:#1d222b}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env,.frame rect{stroke:#93a0b3}.frame rect{fill:#1b212d}.frame .pin{fill:#e4e8ef}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="35" y="113" width="416" height="195"/>
+<g id="net-P2"><title>P2</title>
+  <path class="w" d="M80 180H90M250 220H236M80 180V220M80 220H236"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M310 220H324M324 220V248"/>
+  <path class="w" d="M370 255V270"/>
+</g>
+<g id="net-P1"><title>P1</title>
+  <path class="w" d="M150 180H250"/>
+</g>
+<g id="net-S"><title>S</title>
+  <path class="w" d="M310 180H370"/>
+  <path class="w" d="M370 180V195"/>
+</g>
+<path class="s" d="M313 248H335M317 253H331M321 258H327"/>
+<path class="s" d="M359 270H381M363 275H377M367 280H373"/>
+<g id="V1"><title>V1</title>
+  <g transform="translate(120 180) rotate(-90) scale(1 -1)"><path class="w" d="M0 -30V-13M0 13V30"/><circle class="s" cy="0" r="13"/><path class="s" d="M0 -8C-7 -8 -7 0 0 0S7 8 0 8"/><path class="s" d="M5 -21H12M8.5 -24.5V-17.5"/></g>
+  <text x="120" y="160" text-anchor="middle"><tspan class="id">V1</tspan><tspan class="v" dx="6">±34 V 50 Hz</tspan></text>
+  <text class="n" x="120" y="210" text-anchor="middle">交流 24 V</text>
+</g>
+<g id="T1"><title>T1</title>
+  <g transform="translate(280 180)"><path class="w" d="M-30 0H-14M-30 40H-14M30 0H14M30 40H14"/><path class="s" d="M-14 0a6.67 6.67 0 0 1 0 13.33a6.67 6.67 0 0 1 0 13.34a6.67 6.67 0 0 1 0 13.33M14 0a6.67 6.67 0 0 0 0 13.33a6.67 6.67 0 0 0 0 13.34a6.67 6.67 0 0 0 0 13.33M-2.5 -2V42M2.5 -2V42"/><circle class="si" cx="-14" cy="-7" r="2.4"/><circle class="si" cx="14" cy="-7" r="2.4"/></g>
+  <text x="280" y="153" text-anchor="middle"><tspan class="id">T1</tspan><tspan class="v" dx="6">4:1</tspan></text>
+</g>
+<g id="R1"><title>R1</title>
+  <g transform="translate(370 225)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="390" y="221" text-anchor="start">R1</text>
+  <text class="v" x="390" y="240" text-anchor="start">10 Ω</text>
+</g>
+<text class="net" x="167.68" y="211" text-anchor="middle">P2</text>
+<text class="net" x="200" y="171" text-anchor="middle">P1</text>
+<text class="net" x="340" y="171" text-anchor="middle">S</text>
+</svg>

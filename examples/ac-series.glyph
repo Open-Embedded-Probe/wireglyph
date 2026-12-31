@@ -1,0 +1,56 @@
+title コイルと抵抗で、交流の電圧を分ける
+V1   AC   GND  ±34V 50Hz   "交流 24 V"
+L1   AC   M    100m
+R1   M    GND  24
+
+@drive
+  time 80m
+
+@show
+  slider L1 10m..300m
+  slider V1 10Hz..400Hz
+  wave AC M together
+  wave R1
+  zoom 40m..80m "落ち着いた後"
+  at 45m "落ち着いた後"
+  note "モーターやソレノイドは、コイルと抵抗が直列になったものとして考えられます。R1 にかかる電圧（M）と、L1 にかかる電圧に分かれます。"
+  note "直流の分圧と違い、2 つの電圧の頂点を足しても、電源の頂点より大きくなります。頂点の来る時刻がずれているからです。どの瞬間も、その時の電圧どうしなら、足すとぴったり合います。"
+  note "周波数を上げると L1 の受け持ちが増え、M は小さくなります。低い周波数だけを通すフィルターと同じ形です。"
+
+@learn
+  need divider inductor sine reactance kirchhoff
+  why "なぜ、直角三角形のように足すのか" "抵抗の電圧は電流と同時に、コイルの電圧は 4 分の 1 周早く頂点になるからです。90° ずれた 2 つの波を足した大きさは、直角をはさむ 2 辺と、斜めの辺の関係と同じになります。"
+  care "テスターの値を、そのまま足さない" "交流のテスターで R1 と L1 の電圧を別々に測ると、足した値が電源の電圧を超えます。測り間違いでも、故障でもありません。"
+  care "周波数が違うと、電流も変わる" "60 Hz 用のモーターやトランスを 50 Hz で使うと、コイルの流れにくさが減り、電流が増えて熱くなります。銘板の周波数を確かめます。"
+  step 45m "落ち着いた後の、電源の頂点です。AC は {V(AC)}、M は {V(M)} で、残りの {V(AC,M)} が L1 にかかっています。この瞬間の値どうしなら、足すと AC と同じになります。"
+  step 47.93m "約 3 ms 遅れて、電流が頂点の {I(R1)} に来ました。M も同時に頂点の {V(M)} です。その間に、AC は {V(AC)} まで下がっています。L1 の電圧は {V(AC,M)} で、ほぼ 0 です。"
+  step 42.93m "逆に、電流が 0 を通る所では、AC の {V(AC)} が、すべて L1 にかかります。R1 の電圧は {V(M)} です。2 つは、頂点が 4 分の 1 周ずれています。"
+  step 47.93m L1=10m "L1 を 10 mH に減らすと、コイルの受け持ちはわずかです。M は {V(M)}、AC は {V(AC)} で、M の波は AC のすぐ後を追います。"
+  calc XL = 2 * pi * V1.hz * L1 Ω "コイルのリアクタンスです。"
+  calc Z = sqrt(R1 ^ 2 + XL ^ 2) Ω "2 つを合わせた流れにくさ（インピーダンス）です。そのまま足した値より小さくなります。"
+  calc I = V1 / Z A "電流の頂点です。"
+  calc sqrt((I * R1) ^ 2 + (I * XL) ^ 2) V "R1 の頂点の電圧と、L1 の頂点の電圧を、直角三角形の形で足したものです。電源の頂点に戻ります。"
+  calc atan(XL / R1) / 360° / V1.hz s "電流が電圧より遅れる時間です。角度を 1 周の 360° で割り、1 周の時間をかけます。"
+
+@style
+  lang ja
+
+@text en
+  title A coil and a resistor share an AC voltage
+  V1 "24 V AC"
+  zoom "once settled"
+  note "A motor or a solenoid can be seen as a coil and a resistance in series. The voltage is shared between R1, which is M, and L1."
+  note "Unlike with DC, the peaks of the two add up to more than that of the source, as they do not come at the same time. At any one moment the voltages of that moment do add up exactly."
+  note "At a higher frequency L1 takes more and M gets smaller. This is also a filter that lets low frequencies through."
+  why "Why they add like the sides of a right triangle" "The voltage of the resistor has its peak together with the current, that of the coil a quarter of a cycle earlier. Two waves 90° apart add up just as the two short sides of a right triangle make the long one."
+  care "Do not simply add what a meter shows" "Measured one by one with an AC meter, the voltages of R1 and L1 come to more than that of the source. Nothing is wrong with the meter or the circuit."
+  care "Another frequency means another current" "On 50 Hz, a motor or a transformer made for 60 Hz has less reactance, takes more current and gets hotter. Check the frequency on its label."
+  step "The peak of the source, once settled. AC is at {V(AC)} and M at {V(M)}; the other {V(AC,M)} are across L1. The values of one moment do add up to AC."
+  step "About 3 ms later the current has its peak, {I(R1)}, and so has M with {V(M)}. AC is already down at {V(AC)}. L1 has {V(AC,M)}, about 0."
+  step "And where the current passes 0, all {V(AC)} of AC are across L1, and R1 has {V(M)}. Their peaks are a quarter of a cycle apart."
+  step "With L1 down at 10 mH the coil takes little. M is at {V(M)} and AC at {V(AC)}: the wave of M follows right behind AC."
+  calc "The reactance of the coil."
+  calc "How hard it is to get through both, the impedance. It is less than their plain sum."
+  calc "The peak of the current."
+  calc "The peak voltages of R1 and L1, added like the sides of a right triangle: back to the peak of the source."
+  calc "How much later the current is than the voltage: the angle as a share of 360°, times the length of a cycle."

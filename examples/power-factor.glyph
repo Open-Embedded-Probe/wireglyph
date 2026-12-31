@@ -1,0 +1,63 @@
+title 力率と、それを直すコンデンサー
+V1   SRC  GND  ±34V 50Hz   "交流 24 V"
+R1   SRC  AC   1           "電線"
+L1   AC   M    100m        "モーターのコイル"
+R2   M    GND  24          "モーターの仕事"
+C1   AC   GND  47u
+
+@drive
+  time 80m
+
+@show
+  slider C1 1u..220u
+  toggle C1
+  wave AC
+  wave R1 L1 C1 together
+  zoom 40m..80m "落ち着いた後"
+  at 45m "落ち着いた後"
+  note "モーターの電流は、電圧より遅れます。遅れた分は、仕事をせずに行って戻るだけの電流です。それでも電線には流れるので、電線が熱くなり、電圧も下がります。"
+  note "コンデンサーの電流は、反対に電圧より早く来ます。負荷のそばに並べると、行って戻る電流を 2 つの間でやり取りし、電線の電流が減ります。"
+  note "C1 を外すと、電線の電流が増えます。大きくしすぎても、今度は C1 の電流が余って増えます。ちょうどよい値があります。"
+
+@learn
+  need reactance power-factor inductor capacitor rms kirchhoff
+  why "なぜ、仕事は同じなのに電流が減るのか" "負荷の電流は、C1 があってもなくても、ほとんど変わらないからです。変わるのは、行って戻る分がどこを回るかです。遠い電源まで戻らずに、すぐ隣の C1 との間を行き来します。"
+  care "コンデンサーには、交流用を使う" "＋と－のある電解コンデンサーは使えません。交流 24 V でも頂点は 34 V あり、大きな電流がずっと流れるので、交流用と書かれたフィルムコンデンサーを選びます。"
+  care "電源を切っても、電圧が残る" "コンデンサーは、切った瞬間の電圧のままになります。コンセントにつなぐ機器では、並べて抵抗を入れ、数秒で抜けるようにします。"
+  care "インバーターや調光器の後ろには入れない" "PWM や途中で切った波には、速い変化がたくさんあります。コンデンサーにとても大きな電流が流れ、両方が壊れます。"
+  step 45m C1=off "まず C1 がない時です。AC が頂点の {V(AC)} なのに、負荷の電流は {I(L1)} で、まだ増えている途中です。電線の電流も、同じ {I(R1)} です。"
+  step 48m C1=off "約 3 ms 遅れて、電流が {I(R1)} の頂点に来ました。AC はもう {V(AC)} まで下がっています。電圧と電流の山が合わないので、同じ仕事をするのに大きな電流が要ります。"
+  step 48m "C1 を付けた時の、同じ時刻です。負荷には、前とほぼ同じ {I(L1)} が流れています。AC が下がっているので、C1 は逆向きに {I(C1)} を出し、負荷の電流の一部を受け持ちます。"
+  step 48m "残りだけが電線を通ります。電線の電流は {I(R1)} に減りました。電線の電流は、負荷の電流と C1 の電流を足したものです。"
+  step 45m "AC の頂点では、C1 の電流は {I(C1)} とわずかで、電線の {I(R1)} がそのまま負荷へ流れます。電線の電流の山は、電圧の山に近づきました。"
+  calc XL = 2 * pi * V1.hz * L1 Ω "コイルのリアクタンスです。"
+  calc Z = sqrt(R2 ^ 2 + XL ^ 2) Ω "負荷のインピーダンスです。"
+  calc R2 / Z "C1 がない時の力率です。流れる電流のうち、仕事に使われる割合にあたります。モーターでは 0.6〜0.9 ほどです。"
+  calc XL / (2 * pi * V1.hz * Z ^ 2) F "力率がちょうど 1 になる C1 の値です。普通は少し小さめにして、0.95 ほどで止めます。"
+
+@style
+  lang ja
+
+@text en
+  title Power factor, and a capacitor that mends it
+  V1 "24 V AC"
+  R1 "wiring"
+  L1 "coil of the motor"
+  R2 "work of the motor"
+  zoom "once settled"
+  note "The current of a motor lags behind the voltage. That part of it does no work and only goes there and back. Still it flows in the wiring, warms it up and costs voltage."
+  note "The current of a capacitor comes before the voltage instead. Beside the load, it trades the current that goes there and back with it, and the wiring has less to carry."
+  note "Take C1 out and the current in the wiring grows. Make C1 too large and it grows as well, now with that of C1. There is a value that is just right."
+  why "Why there is less current for the same work" "The current of the load hardly changes with C1. What changes is where the part that goes there and back runs: not all the way to the source, but only to C1 next to it."
+  care "Take a capacitor made for AC" "Not an electrolytic one, which has a plus and a minus end. Even 24 V AC has a peak of 34 V, and a large current flows all the time. Take a film capacitor marked for AC."
+  care "It keeps a voltage after you turn off" "A capacitor stays at the voltage of the moment it was cut off. In mains equipment a resistor across it empties it within seconds."
+  care "Never behind an inverter or a dimmer" "PWM and chopped waves change very fast. That drives a huge current through the capacitor and breaks both."
+  step "First without C1. AC is at its peak, {V(AC)}, but the load has {I(L1)}, still growing. The wiring has the same {I(R1)}."
+  step "About 3 ms later the current has its peak, {I(R1)}. AC is already down at {V(AC)}. As the two do not peak together, the same work takes a larger current."
+  step "The same moment with C1. The load has {I(L1)}, about as before. As AC is going down, C1 gives {I(C1)} back and so provides part of the current of the load."
+  step "Only the rest comes through the wiring: {I(R1)}, less than before. The current in the wiring is that of the load and that of C1 added up."
+  step "At the peak of AC, C1 has only {I(C1)}, and the {I(R1)} of the wiring go straight into the load. The peak of the current has come close to that of the voltage."
+  calc "The reactance of the coil."
+  calc "The impedance of the load."
+  calc "The power factor without C1: how much of the current does work. For motors it is about 0.6 to 0.9."
+  calc "The C1 for a power factor of just 1. People usually stay a little below, at about 0.95."

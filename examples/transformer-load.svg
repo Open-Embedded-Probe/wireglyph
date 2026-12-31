@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="556" height="214" viewBox="30 103 556 214" role="img" lang="ja">
+<title>トランスの電圧は、流すほど下がる</title>
+<desc>V1 ±141 V 50 Hz 100 V の交流: P1 - P2; T1 6.9:1: P1 - P2 - W - GND; R1 6 Ω 巻線の抵抗: W - S; R2 30 Ω 使う側: S - GND; 実物のトランス: T1, R1</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.frame rect{stroke-width:1.4;stroke-dasharray:6 4}.frame text{font-weight:650}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env,.frame rect{stroke:#6a7280}.frame rect{fill:#f1f4f6}.frame .pin{fill:#1d222b}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env,.frame rect{stroke:#93a0b3}.frame rect{fill:#1b212d}.frame .pin{fill:#e4e8ef}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="30" y="103" width="556" height="214"/>
+<g class="frame"><rect x="238.8" y="131" width="212.45" height="139" rx="6"/><text class="pin" x="345" y="286" text-anchor="middle">実物のトランス</text></g>
+<g id="net-P2"><title>P2</title>
+  <path class="w" d="M70 180H90M250 220H236M70 180V220M70 220H236"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M310 220H324M324 220V248"/>
+  <path class="w" d="M500 255V270"/>
+</g>
+<g id="net-P1"><title>P1</title>
+  <path class="w" d="M150 180H250"/>
+</g>
+<g id="net-W"><title>W</title>
+  <path class="w" d="M310 180H380"/>
+</g>
+<g id="net-S"><title>S</title>
+  <path class="w" d="M440 180H500"/>
+  <path class="w" d="M500 180V195"/>
+</g>
+<path class="s" d="M313 248H335M317 253H331M321 258H327"/>
+<path class="s" d="M489 270H511M493 275H507M497 280H503"/>
+<g id="V1"><title>V1</title>
+  <g transform="translate(120 180) rotate(-90) scale(1 -1)"><path class="w" d="M0 -30V-13M0 13V30"/><circle class="s" cy="0" r="13"/><path class="s" d="M0 -8C-7 -8 -7 0 0 0S7 8 0 8"/><path class="s" d="M5 -21H12M8.5 -24.5V-17.5"/></g>
+  <text x="120" y="160" text-anchor="middle"><tspan class="id">V1</tspan><tspan class="v" dx="6">±141 V 50 Hz</tspan></text>
+  <text class="n" x="120" y="210" text-anchor="middle">100 V の交流</text>
+</g>
+<g id="T1"><title>T1</title>
+  <g transform="translate(280 180)"><path class="w" d="M-30 0H-14M-30 40H-14M30 0H14M30 40H14"/><path class="s" d="M-14 0a6.67 6.67 0 0 1 0 13.33a6.67 6.67 0 0 1 0 13.34a6.67 6.67 0 0 1 0 13.33M14 0a6.67 6.67 0 0 0 0 13.33a6.67 6.67 0 0 0 0 13.34a6.67 6.67 0 0 0 0 13.33M-2.5 -2V42M2.5 -2V42"/><circle class="si" cx="-14" cy="-7" r="2.4"/><circle class="si" cx="14" cy="-7" r="2.4"/></g>
+  <text x="280" y="153" text-anchor="middle"><tspan class="id">T1</tspan><tspan class="v" dx="6">6.9:1</tspan></text>
+</g>
+<g id="R1"><title>R1</title>
+  <g transform="translate(410 180) rotate(-90)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text x="410" y="160" text-anchor="middle"><tspan class="id">R1</tspan><tspan class="v" dx="6">6 Ω</tspan></text>
+  <text class="n" x="410" y="210" text-anchor="middle">巻線の抵抗</text>
+</g>
+<g id="R2"><title>R2</title>
+  <g transform="translate(500 225)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="520" y="221" text-anchor="start">R2</text>
+  <text class="v" x="520" y="240" text-anchor="start">30 Ω</text>
+  <text class="n" x="520" y="259" text-anchor="start">使う側</text>
+</g>
+<text class="net" x="177.68" y="211" text-anchor="middle">P2</text>
+<text class="net" x="204.26" y="171" text-anchor="middle">P1</text>
+<text class="net" x="345" y="171" text-anchor="middle">W</text>
+<text class="net" x="470" y="171" text-anchor="middle">S</text>
+</svg>

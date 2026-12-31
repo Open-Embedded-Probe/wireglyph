@@ -14,7 +14,7 @@ export const endsAll = (e: Element): [number, string][] => (e.block ? [...e.nets
 /** Its third end is under it, on ground: a regulator, a temperature sensor or an ideal diode. */
 export const isThrough = (e: Element): boolean => e.kind === "REG" || e.kind === "TS" || e.kind === "ID";
 /** It has two ends on either side: an optocoupler, a transformer or a choke of two lines. */
-export const isPaired = (e: Element): boolean => e.kind === "PC" || e.kind === "T" || e.kind === "CMC";
+export const isPaired = (e: Element): boolean => e.kind === "PC" || e.kind === "SSR" || e.kind === "T" || e.kind === "CMC";
 /** It is a box with ends at its four corners, or three of them: one of those that are paired, a flip-flop or a timer. */
 export const isWide = (e: Element): boolean => isPaired(e) || e.kind === "FF" || e.kind === "TMR";
 /** What a chip and its leads take, around its middle on the row. */

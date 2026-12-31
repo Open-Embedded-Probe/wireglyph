@@ -138,6 +138,11 @@ current-amp | 電源の側で測る。GND が浮かない | On the side of the s
 current-both | 両方向の電流を測る | In both directions
 current-ic | 電流も電力も、数で届く | Current and power arrive as numbers
 current-hall | 磁気で測る。つながずに済み、大きな電流に向く | By its magnetism, with nothing joined, for large currents`),
+    way("ac-current", "交流を測る", "Measuring AC", `
+mains-present | 来ているかどうかだけ | Only whether there is any
+zero-cross | 0 V を通る時刻 | When it passes 0 V
+current-transformer | 電流。電線を切らずに測る | The current, without cutting the wire
+ac-voltage | 電圧と周波数 | The voltage and the frequency`),
   ] },
   { id: "g-drive", title: w("動かす", "Driving things"), ways: [
     way("side", "負荷を入り切りする場所", "Where a load is switched", `
@@ -152,6 +157,14 @@ relay-ic | IC 1 つで 7 個まで。ダイオードも入っている | One IC 
 relay-contacts | COM、NO、NC のどれにつなぐか | Which of COM, NO and NC to use
 relay-hold | ボタンを離しても動き続ける | It stays on once the button is let go
 relay-fast | 接点を早く離す | To open the contact fast`),
+    way("switch-apart", "切り離したまま、入り切りする", "Switching something kept apart", `
+relay-ac | リレー。交流も直流も切れ、熱くならない。音がして、回数に限りがある | A relay. For AC and DC and not warm, but it clicks and wears out
+ssr | SSR（トライアック）。音も減りもない。交流だけで、1 A につき約 1 W の熱 | An SSR with a triac. Silent and no wear, for AC only, with about 1 W of heat per ampere
+ssr-dc | フォト MOS リレー。直流も切れる。小さな電流向き | A photoMOS relay. For DC too, with smaller currents
+optotriac | 小さなフォトトライアックで、大きなトライアックを動かす。SSR の中身 | A small phototriac turns on a larger triac, as inside an SSR`),
+    way("ac-strength", "交流のものの強さを変える", "Setting how strong something on AC is", `
+ssr-cycles | 流す波の数で変える。ヒーター向き。雑音が少ない | By the number of waves. For heaters, with little noise
+triac | 波の途中でオンにする。ランプ向き。雑音が多い | By turning on part of the way through each wave. For lamps, with more noise`),
     way("dc-motor", "モーターを動かす", "Driving a motor", `
 motor | 一方向に、速さを変える | One direction, at any speed
 select | リレーなどの接点で、向きを変える | Contacts change its direction
@@ -193,9 +206,11 @@ sepic | 電池が出力より高くても低くてもよい。コイルが 2 つ
 flyback | トランスを使い、切り離すこともできる | With a transformer, and isolated if you like
 inverter | コンデンサーだけでマイナスを作る。電流は少ない | A negative voltage from capacitors alone, for little current`),
     way("ac-dc", "交流を直流にする", "From AC to DC", `
+rectifier-bare | 向きをそろえるだけ。0 V まで下がる | One direction only. It still falls to 0 V
 rectifier | ダイオード 1 つ。半波だけなので、揺れが大きい | One diode. Only half of the wave, so the ripple is large
 rectifier-bridge | ダイオード 4 つで全波。いちばん多い | Four diodes for all of it. The most common
 rectifier-center | 中央の端子があるトランスなら、2 つで全波 | Two diodes, if the transformer has a tap in the middle
+supply-dual | プラスとマイナスを、1 つの交流から | Plus and minus from one AC
 doubler | 約 2 倍の電圧を取り出す | About twice the voltage
 rectifier-precise | 信号用。小さな電圧もそのまま整流する | For signals: even a small voltage comes through as it is
 rectifier-full | 信号用の全波。絶対値になる | For signals, both halves: the absolute value`),

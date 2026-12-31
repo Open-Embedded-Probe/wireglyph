@@ -1,0 +1,50 @@
+title 交流の中のコンデンサー
+V1   AC   GND  ±5V 1kHz
+C1   AC   GND  1u
+
+@drive
+  time 3m
+
+@show
+  slider V1 100Hz..10kHz
+  slider C1 100n..10u
+  wave AC
+  wave C1
+  at 1.25m
+  note "直流では、コンデンサーは充電が終わると電流が止まります。交流では、電圧が変わり続けるので、充電と放電をくり返し、電流が流れ続けます。"
+  note "流れる電流は、電圧の高さではなく、電圧の変わる速さで決まります。だから、電流の頂点は、電圧の頂点より 4 分の 1 周だけ早く来ます。"
+  note "周波数を上げるか、C1 を大きくすると、電流が増えます。「速い揺れほど通しやすい」という性質は、ノイズを GND に逃がす時などに使います。"
+
+@learn
+  need capacitor charge sine frequency reactance
+  why "なぜ、抵抗のような熱が出ないのか" "ためた分を、そのまま返すからです。電圧が上がる間は電源から受け取り、下がる間は電源へ戻します。行って戻るだけなので、電流は流れても、平均の電力は 0 です。"
+  care "＋と－のあるコンデンサーは使わない" "交流では電圧の向きが入れ替わります。電解コンデンサーに逆向きの電圧をかけると、熱を持ち、破裂することがあります。向きのないフィルムやセラミックを使います。"
+  care "マイコンの端子に、大きな C をつながない" "電圧が急に変わる時ほど、大きな電流が流れます。端子の High と Low は変わり方がとても速いので、C が大きいと、変わるたびに端子の限りいっぱいの電流が流れます。"
+  step 1m "AC が {V(AC)} を通って上がっていく所です。変わり方がいちばん速く、C1 へ流れ込む電流もいちばん大きい {I(C1)} です。"
+  step 1.125m "AC は {V(AC)} まで上がりました。変わり方がゆるやかになったので、電流は {I(C1)} に減っています。電圧は増えているのに、電流は減っていきます。"
+  step 1.25m "AC の頂点の {V(AC)} です。この瞬間は電圧が変わっていないので、電流はほぼ 0 です。C1 は、いっぱいにたまっています。"
+  step 1.5m "AC が下がっていく所です。C1 は、ためた分を電源へ返しています。電流は逆向きに {I(C1)} です。"
+  step 1m V1=5000 "周波数を 5 kHz にすると、同じ 5 V の高さでも 5 倍の速さで変わります。電流の頂点も 5 倍の {I(C1)} になりました。"
+  calc Xc = 1 / (2 * pi * V1.hz * C1) Ω "リアクタンスです。交流に対する流れにくさを、抵抗と同じ Ω で表します。周波数か C1 を 2 倍にすると、半分になります。"
+  calc V1 / Xc A "電流の頂点です。オームの法則と同じ形で計算できます。ただし、電圧の頂点とは時刻がずれています。"
+  calc 1 / V1.hz / 4 s "電流の頂点が、電圧の頂点より早く来る時間です。1 周の 4 分の 1（90°）です。"
+
+@style
+  lang ja
+
+@text en
+  title A capacitor on AC
+  note "On DC the current of a capacitor ends once it is charged. AC keeps changing, so it is charged and emptied over and over, and a current goes on flowing."
+  note "That current goes not by how high the voltage is, but by how fast it changes. This is why the current has its peak a quarter of a cycle before the voltage."
+  note "A higher frequency or a larger C1 gives more current. Letting fast ripples through more easily is what leads noise away to GND, for one thing."
+  why "Why it does not get warm like a resistor" "It gives back what it took. While the voltage goes up it takes from the source, and while it goes down it returns all of it. A current flows, but the average power is 0."
+  care "Not one with a plus and a minus end" "On AC the direction keeps changing. An electrolytic capacitor with a voltage the wrong way gets hot and may burst. Use a film or ceramic one, which has no direction."
+  care "No large capacitor right at a pin" "The faster a voltage changes, the larger the current. A pin goes between High and Low very fast, so with a large C each change takes all the current the pin can give."
+  step "AC is on its way up through {V(AC)}. Here it changes fastest, and the current into C1 is at its largest, {I(C1)}."
+  step "AC is up at {V(AC)}. It changes more slowly now, and the current is down to {I(C1)}. The voltage grows while the current shrinks."
+  step "The peak of AC, {V(AC)}. At this moment the voltage does not change, so the current is about 0. C1 is full."
+  step "AC is on its way down. C1 gives back what it took: {I(C1)} the other way."
+  step "At 5 kHz the voltage is no higher but changes five times as fast. The peak of the current is five times as much too: {I(C1)}."
+  calc "The reactance: how hard it is for AC to get through, in Ω like a resistance. Twice the frequency or twice C1 halves it."
+  calc "The peak of the current, in the same form as Ohm's law. But it does not come at the same time as that of the voltage."
+  calc "How much earlier the current has its peak than the voltage: a quarter of a cycle, or 90°."

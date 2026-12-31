@@ -1,0 +1,72 @@
+title コンセントから、5 V の電源を作る
+V1    L    N    ±141V 50Hz   "100 V の交流"
+T1    L    N    S1  S2  11:1 50
+D1    S1   VIN
+D2    S2   VIN
+D3    GND  S1
+D4    GND  S2
+C1    VIN  GND  2200u polar
+REG1  VCC  VIN  5V 7805
+C2    VCC  GND  10u
+LOAD1 VCC  GND  500mA 5V     "使う側"
+
+@drive
+  time 80m
+
+@show
+  slider C1 220u..4.7m
+  slider LOAD1 10m..1
+  slider V1 110..155
+  wave VIN VCC together
+  wave D1
+  zoom 40m..80m "落ち着いた後"
+  at 44m "落ち着いた後"
+  measure swing VCC 40m..80m max 100m
+  note "交流から安定した直流を作る、昔からの形です。トランスで下げ、ダイオードで向きをそろえ、C1 で谷を埋め、レギュレーターで 5 V にそろえます。"
+  note "VIN は揺れていますが、いちばん低い時でも 5 V よりだいたい 2 V 高ければ、VCC は揺れません。C1 を小さくすると谷が深くなり、VCC に切れ目が出ます。"
+  note "今の AC アダプターは、中で高い周波数に変えて小さなトランスを使います。この形は重くて熱いのですが、雑音が少ないので、オーディオや測定器に残っています。"
+  note "コンセントの側は命にかかわります。実際に作る時は、できあがった AC アダプターの後ろだけを作ります。"
+
+@learn
+  need transformer rectifier capacitor regulator efficiency isolation
+  need "谷の深さ" "交流の山と山の間は、C1 だけが電流を出します。その間、VIN は一定の速さで下がります。使う電流が 2 倍なら 2 倍、C1 が 2 倍なら半分の深さになります。"
+  why "なぜ、もっと低い電圧まで下げておかないのか" "レギュレーターは、入力が出力より約 2 V 高くないと働かないからです。谷の底、コンセントの電圧が低い時、いちばん多く使う時が重なっても、7 V を切らないように選びます。"
+  care "レギュレーターが熱くなる" "余った電圧は、すべて熱になります。ここでは 2 W を超えるので、放熱器が要ります。電圧に余裕を取りすぎると、熱がさらに増えます。"
+  care "C1 の耐圧は、使わない時の頂点で決める" "使う側を外し、コンセントの電圧も高い時に、VIN はいちばん高くなります。ここでは 25 V の品にします。"
+  care "ダイオードには、短く大きな電流が流れる" "C1 を充電するのは、山の頂上の近くだけです。平均が 0.5 A でも、流れる瞬間は数 A になります。ダイオードもトランスも、その分の余裕が要ります。"
+  step 44m "山が来て、S1 が VIN を超えた所です。D1 に {I(D1)} が流れ、C1 を充電しながら使う側へも渡しています。VIN は {V(VIN)} まで上がっています。"
+  step 50m "山が過ぎ、ダイオードは 4 本とも止まっています。使う側の電流は、C1 が 1 つで出しています。VIN は {V(VIN)} まで下がりました。"
+  step 53m "次の山が来る直前の、谷の底の近くです。VIN は {V(VIN)} で、5 V よりまだ十分に高い電圧です。"
+  step 53m "だから、レギュレーターは余りを引き受けて、VCC を {V(VCC)} に保っています。入力の揺れは、出力には出ません。"
+  step 51.5m C1=330u "C1 を 330 µF に減らすと、VIN の谷が {V(VIN)} まで深くなります。余裕がなくなり、VCC も {V(VCC)} に下がりました。マイコンはここでリセットするかもしれません。"
+  calc Vtop = V1 / T1 - 2 * 0.9V V "VIN の頂点の目安です。トランスで下がった頂点から、ダイオード 2 本分を引きます。"
+  calc Vdip = LOAD1 / (2 * V1.hz * C1) V "谷の深さの目安です。1 秒に 100 回充電するとして計算します。充電の時間の分、図では少し浅くなります。"
+  calc Vtop - Vdip V "谷の底です。7 V より高ければ、レギュレーターが働き続けます。"
+  calc (Vtop - Vdip / 2 - REG1) * LOAD1 W "レギュレーターが出す熱の目安です。平均の電圧の余りに、電流をかけます。"
+
+@style
+  lang ja
+
+@text en
+  title A 5 V supply from the mains
+  V1 "100 V mains"
+  LOAD1 "what uses it"
+  zoom "once settled"
+  note "The classic way from AC to a steady DC: a transformer brings it down, diodes make it go one way, C1 fills the valleys, and a regulator holds it at 5 V."
+  note "VIN still swings. As long as its lowest point is about 2 V above 5 V, VCC does not. With a smaller C1 the valleys get deeper, and VCC has gaps."
+  note "Adapters of today turn the mains into a high frequency and need only a small transformer. This one is heavy and warm, but quiet, so it lives on in audio and measuring gear."
+  note "The mains side can kill. If you build this, take a ready-made adapter and build only what comes after it."
+  need "How deep the valleys are" "Between two humps C1 alone gives the current, and VIN goes down steadily. Twice the current makes it twice as deep, twice C1 half as deep."
+  why "Why VIN is not made lower" "The regulator needs about 2 V more than it gives. Even at the bottom of a valley, with the mains low and the load at its largest, VIN must not fall below 7 V."
+  care "The regulator gets hot" "All the voltage that is too much turns into heat: more than 2 W here, which calls for a heat sink. Too much of a margin makes even more."
+  care "Choose C1 for the peak with nothing in use" "VIN is highest with the load off and the mains high. Take a 25 V type here."
+  care "The diodes carry short, large currents" "C1 is charged only near the top of each hump. With 0.5 A on average there are several amperes at that moment. Both the diodes and the transformer need room for that."
+  step "A hump has come and S1 is above VIN. {I(D1)} flow in D1, charging C1 and feeding the load. VIN is up at {V(VIN)}."
+  step "The hump is over and all four diodes are off. C1 alone feeds the load. VIN has gone down to {V(VIN)}."
+  step "Just before the next hump, near the bottom of the valley. VIN is at {V(VIN)}, still well above 5 V."
+  step "So the regulator takes up the rest and holds VCC at {V(VCC)}. Nothing of the swing shows at its output."
+  step "With only 330 µF for C1 the valley goes down to {V(VIN)}. There is no room left, and VCC falls to {V(VCC)} too. A microcontroller might reset here."
+  calc "About the peak of VIN: that of the transformer less the voltages of two diodes."
+  calc "About how deep the valleys are, with 100 charges a second. As charging takes some of the time, the picture shows a little less."
+  calc "The bottom of the valley. Above 7 V the regulator keeps working."
+  calc "About the heat of the regulator: the average voltage left over, times the current."

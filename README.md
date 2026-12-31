@@ -105,6 +105,7 @@ From the first line that begins with `@` on, the text is about what moves, what 
 | `TS1 OUT IN MCP9700 25C` | Temperature sensor IC: output, supply. The values are which one it is and how warm it is; it gives a voltage for that. There are `MCP9700`, `MCP9701`, `LM35`, `LM61` and `TMP36`; 25 °C where none is written. Its third end is on GND |
 | `ID1 OUT IN CH213` | Ideal diode IC: output, input. It lets a current through one way only, with hardly any voltage lost, and holds back too much of it. It guards against a supply connected the wrong way round. Its third end is on GND |
 | `PC1 A K C E 50%` | Optocoupler: anode and cathode of its LED, collector and emitter of its transistor. The value is the CTR, how much of the current in the LED the transistor carries. Without it, 100 % |
+| `SSR1 A K C D 5mA zero` | A solid state relay (SSR) or a phototriac: anode and cathode of its LED, then the two ends it switches. The value is the current of the LED that turns it on. With `zero` it turns on only near 0 V, with 20 V or less across it. It may also say what it needs to stay on, as in `5mA 10mA`; without it, 1 mA. With the resistance it has when on, as in `SSR1 A K C D 3mA 50m`, it is one with MOSFETs (a photoMOS relay, an SSR for DC), which switches DC off too |
 | `T1 A B C D 10:1 1m` | Transformer: both ends of its first coil, then both ends of its second. `A` and `C` are the ends that go the same way, and have a dot in the picture. The values are the ratio of turns and the inductance of the first coil, which can be left out |
 | `CMC1 A B C D 2uH` | Common-mode choke, which two lines go through: `A` goes on to `C`, and `B` to `D`. The value is the inductance of each of its coils. Where only its impedance at 100 MHz is given, 90 Ω comes to about 140 nH |
 | `V1 A B 5V` | Voltage source, + first. For what is no supply of the whole circuit, or is to be changed by a slider |
@@ -977,7 +978,8 @@ Components are worked out with simple models, so expect differences from real on
 - A `CH217` has 70 mΩ while on. It holds the current to what was set with its output at 5 V, to 60 % of that at 0 V, and evenly between. It begins to work with 2.2 V at its supply and stops under 2.0 V. A `CH213` has 160 mΩ and holds the current to 1.3 A, or to 0.25 A with its output under 0.95 V. That they stop when they are too hot, take a moment to turn on, or discharge their output once off, is left out.
 - A `TPS2553` has 85 mΩ while on, and works from 2.35 V at its supply. With the same resistor, real ones differ by some 6 % (with 20 kΩ, at 25 °C). That it stops when a current comes back from its output, takes a moment to turn on, or stops when it is too hot, is left out.
 - A regulator with a name follows the typical values of its datasheet. The most a `NJU7223` gives is its absolute maximum of 0.7 A, and for an `MCP1703` it is the 0.4 A it gives into a short. That one uses more itself the more it gives (an `LP2950` about 8 mA at 100 mA), and stops when it is too hot, is left out.
-- A regulator without a name uses no current of its own and has no limit to what it gives. The LED in an optocoupler has a Vf of about 1.2 V, and how long an optocoupler takes to switch is left out.
+- In a part of the circuit that is not joined to GND, as before a transformer or behind an SSR, voltages are counted from the net named second at its first source of voltage.
+- A regulator without a name uses no current of its own and has no limit to what it gives. The LED in an optocoupler or an SSR has a Vf of about 1.2 V, and how long these take to switch is left out.
 - A transformer has no losses, and its two coils are perfectly coupled. It passes no direct current. Its core does not saturate, so the current in a coil can grow without end.
 - A MOSFET begins to carry a little current just before its threshold, within about 0.1 V.
 - Supplies keep their voltage however much current is drawn.
@@ -1279,8 +1281,7 @@ The difficulty goes from 1 to 5. ★1 has a few parts and a single thing to see,
 | A relay driven by an IC | ★★☆☆☆ | [relay-ic.glyph](examples/relay-ic.glyph) | [SVG](examples/relay-ic.en.svg) |
 | Driving a relay from 3.3 V alone | ★★☆☆☆ | [relay-mos.glyph](examples/relay-mos.glyph) | [SVG](examples/relay-mos.en.svg) |
 | A relay that keeps itself on | ★★★☆☆ | [relay-hold.glyph](examples/relay-hold.glyph) | [SVG](examples/relay-hold.en.svg) |
-| Dimming a lamp on alternating current | ★★★★☆ | [triac.glyph](examples/triac.glyph) | [SVG](examples/triac.en.svg) |
-| Telling when the mains goes through 0 V | ★★★☆☆ | [zero-cross.glyph](examples/zero-cross.glyph) | [SVG](examples/zero-cross.en.svg) |
+| Switching a 12 V supply apart with a photoMOS relay | ★★☆☆☆ | [ssr-dc.glyph](examples/ssr-dc.glyph) | [SVG](examples/ssr-dc.en.svg) |
 | Switching a heater on a high voltage with an IGBT | ★★★★☆ | [igbt.glyph](examples/igbt.glyph) | [SVG](examples/igbt.en.svg) |
 | Motor | ★★★☆☆ | [motor.glyph](examples/motor.glyph) | [SVG](examples/motor.en.svg) |
 | The current of a motor as it starts | ★★★☆☆ | [motor-start.glyph](examples/motor-start.glyph) | [SVG](examples/motor-start.en.svg) |
@@ -1311,6 +1312,27 @@ The difficulty goes from 1 to 5. ★1 has a few parts and a single thing to see,
 | Measuring a current by its magnetic field with an ACS712 | ★★☆☆☆ | [current-hall.glyph](examples/current-hall.glyph) | [SVG](examples/current-hall.en.svg) |
 | A current monitor over I2C | ★★★★☆ | [current-ic.glyph](examples/current-ic.glyph) | [SVG](examples/current-ic.en.svg) |
 
+### Working with AC
+
+| Circuit | Difficulty | Text | Picture |
+|---|---|---|---|
+| AC and DC that light a lamp just as brightly | ★★☆☆☆ | [ac-lamp.glyph](examples/ac-lamp.glyph) | [SVG](examples/ac-lamp.en.svg) |
+| A capacitor on AC | ★★☆☆☆ | [ac-capacitor.glyph](examples/ac-capacitor.glyph) | [SVG](examples/ac-capacitor.en.svg) |
+| A coil on AC | ★★☆☆☆ | [ac-coil.glyph](examples/ac-coil.glyph) | [SVG](examples/ac-coil.en.svg) |
+| A coil and a resistor share an AC voltage | ★★★☆☆ | [ac-series.glyph](examples/ac-series.glyph) | [SVG](examples/ac-series.en.svg) |
+| Power factor, and a capacitor that mends it | ★★★☆☆ | [power-factor.glyph](examples/power-factor.glyph) | [SVG](examples/power-factor.en.svg) |
+| A transformer changes a voltage | ★★☆☆☆ | [transformer.glyph](examples/transformer.glyph) | [SVG](examples/transformer.en.svg) |
+| A transformer gives less voltage the more you take | ★★★☆☆ | [transformer-load.glyph](examples/transformer-load.glyph) | [SVG](examples/transformer-load.en.svg) |
+| Switching a lamp on AC with a relay | ★★☆☆☆ | [relay-ac.glyph](examples/relay-ac.glyph) | [SVG](examples/relay-ac.en.svg) |
+| Switching a lamp on AC with a solid state relay | ★★☆☆☆ | [ssr.glyph](examples/ssr.glyph) | [SVG](examples/ssr.en.svg) |
+| Setting a heater by the number of waves | ★★★☆☆ | [ssr-cycles.glyph](examples/ssr-cycles.glyph) | [SVG](examples/ssr-cycles.en.svg) |
+| Telling when the mains goes through 0 V | ★★★☆☆ | [zero-cross.glyph](examples/zero-cross.glyph) | [SVG](examples/zero-cross.en.svg) |
+| Dimming a lamp on alternating current | ★★★★☆ | [triac.glyph](examples/triac.glyph) | [SVG](examples/triac.en.svg) |
+| A phototriac turning on a larger triac | ★★★★☆ | [optotriac.glyph](examples/optotriac.glyph) | [SVG](examples/optotriac.en.svg) |
+| Is there AC? Finding out without joining it | ★★★☆☆ | [mains-present.glyph](examples/mains-present.glyph) | [SVG](examples/mains-present.en.svg) |
+| Measuring an AC current with a current transformer | ★★★☆☆ | [current-transformer.glyph](examples/current-transformer.glyph) | [SVG](examples/current-transformer.en.svg) |
+| Measuring an AC voltage with a microcontroller | ★★★☆☆ | [ac-voltage.glyph](examples/ac-voltage.glyph) | [SVG](examples/ac-voltage.en.svg) |
+
 ### Making and switching supplies
 
 | Circuit | Difficulty | Text | Picture |
@@ -1325,9 +1347,12 @@ The difficulty goes from 1 to 5. ★1 has a few parts and a single thing to see,
 | A voltage that stays when the supply does not | ★★☆☆☆ | [reference.glyph](examples/reference.glyph) | [SVG](examples/reference.en.svg) |
 | A constant voltage from a Zener diode | ★★☆☆☆ | [supply-zener.glyph](examples/supply-zener.glyph) | [SVG](examples/supply-zener.en.svg) |
 | A supply from a Zener diode and a transistor | ★★★☆☆ | [supply-transistor.glyph](examples/supply-transistor.glyph) | [SVG](examples/supply-transistor.en.svg) |
+| Rectified only, the voltage still falls to 0 V | ★★☆☆☆ | [rectifier-bare.glyph](examples/rectifier-bare.glyph) | [SVG](examples/rectifier-bare.en.svg) |
 | Direct current of alternating current | ★★★☆☆ | [rectifier.glyph](examples/rectifier.glyph) | [SVG](examples/rectifier.en.svg) |
 | A transformer and four diodes | ★★★☆☆ | [rectifier-bridge.glyph](examples/rectifier-bridge.glyph) | [SVG](examples/rectifier-bridge.en.svg) |
 | Direct current from a transformer with a centre tap and two diodes | ★★★☆☆ | [rectifier-center.glyph](examples/rectifier-center.glyph) | [SVG](examples/rectifier-center.en.svg) |
+| Plus and minus supplies from one AC | ★★★☆☆ | [supply-dual.glyph](examples/supply-dual.glyph) | [SVG](examples/supply-dual.en.svg) |
+| A 5 V supply from the mains | ★★★☆☆ | [ac-supply.glyph](examples/ac-supply.glyph) | [SVG](examples/ac-supply.en.svg) |
 | A direct voltage twice as high, from an alternating one | ★★★☆☆ | [doubler.glyph](examples/doubler.glyph) | [SVG](examples/doubler.en.svg) |
 | Diodes and capacitors stacked up to four times the voltage | ★★★★☆ | [multiplier.glyph](examples/multiplier.glyph) | [SVG](examples/multiplier.en.svg) |
 | A higher voltage with capacitors | ★★★☆☆ | [charge-pump.glyph](examples/charge-pump.glyph) | [SVG](examples/charge-pump.en.svg) |

@@ -1,0 +1,59 @@
+title 1 つの交流から、プラスとマイナスの電源を作る
+V1    AC   GND  ±13V 50Hz    "9 V の AC アダプター（交流出力）"
+D1    AC   VP
+D2    VN   AC
+C1    VP   GND  1000u polar
+C2    GND  VN   1000u polar
+LOAD1 VP   GND  20mA 12V
+LOAD2 GND  VN   20mA 12V
+
+@drive
+  time 80m
+
+@show
+  slider C1 C2 47u..2.2m
+  slider LOAD1 1m..200m
+  wave AC VP VN together
+  wave D1 D2 together
+  zoom 40m..80m "落ち着いた後"
+  at 45m "落ち着いた後"
+  measure swing VP 40m..80m
+  note "オペアンプで、GND を中心に上下に振れる信号を扱うには、プラスとマイナスの電源があると便利です。交流が 1 つあれば、ダイオード 2 本で両方作れます。"
+  note "交流がプラスの山で C1 に、マイナスの谷で C2 にためます。どちらも 1 秒に 50 回ずつの半波整流です。"
+  note "出力が「AC 9 V」と書かれたアダプターを使います。普通の、出力が直流のアダプターでは、マイナスの側は作れません。"
+
+@learn
+  need rectifier diode capacitor sine rms
+  why "なぜ、9 V の交流で ±12 V になるのか" "9 V は実効値で、頂点は約 13 V あるからです。コンデンサーは頂点の近くまでためるので、ダイオード 1 本分を引いた約 12 V になります。"
+  care "C2 の向きに注意する" "C2 は GND の側がプラスです。VN はいつも GND より低いためです。慣れで逆に付けると、熱くなって破裂することがあります。"
+  care "大きな電流には向かない" "半周期ずつしか充電しないので、4 本使う形に比べて谷が 2 倍深くなります。数十 mA を超える時は、中点のあるトランスとダイオード 4 本にします。"
+  care "きれいな ±の電源には、レギュレーターを足す" "このままでは揺れが残り、使い方で電圧も変わります。78L09 と 79L09 のような組を後ろに入れると、±9 V にそろいます。ピンの並びは、プラス用とマイナス用で違います。"
+  step 45m "交流がプラスの頂点です。AC は {V(AC)} で、D1 を通って C1 が充電され、VP は {V(VP)} です。D2 は逆向きなので止まっています。"
+  step 50m "交流は 0 V です。どちらのダイオードも止まり、C1 と C2 がそれぞれ電流を出しています。VP は {V(VP)}、VN は {V(VN)} です。"
+  step 55m "今度はマイナスの底です。AC は {V(AC)} で、電流は GND から C2、D2 を通って AC へ流れます。VN は {V(VN)} まで引き下げられました。"
+  step 62m LOAD1=200m "VP の側だけ 200 mA に増やすと、次の山の直前に VP は {V(VP)} まで下がります。VN は {V(VN)} で、変わりません。2 つの電源は、別々に揺れます。"
+  calc V1 / sqrt(2) V "交流の実効値です。アダプターに書いてある「9 V」はこれです。"
+  calc V1 - 0.8V V "VP の頂点の目安です。ダイオード 1 本分を引きます。"
+  calc LOAD1 / (V1.hz * C1) V "次の充電までに VP が下がる量の目安です。1 秒に 50 回しか充電しません。"
+
+@style
+  lang ja
+
+@text en
+  title Plus and minus supplies from one AC
+  V1 "adapter with 9 V AC out"
+  zoom "once settled"
+  note "For signals that swing above and below GND, op-amps like to have a plus and a minus supply. With one AC and two diodes you get both."
+  note "The humps of the AC fill C1 and its valleys fill C2. Each is half-wave rectified, 50 times a second."
+  note "This takes an adapter marked 9 V AC at its output. With the usual ones, which give DC, there is no minus side."
+  why "Why 9 V AC gives ±12 V" "9 V is the RMS value; the peak is about 13 V. A capacitor fills up to near the peak, less the voltage of one diode, which makes about 12 V."
+  care "Mind which way round C2 goes" "Its plus end is on GND, as VN is always below that. Fitted the other way by habit, it gets hot and may burst."
+  care "Not for large currents" "Each is charged only every other half cycle, so the valleys are twice as deep as with four diodes. Above some tens of mA use a transformer with a middle tap and four diodes."
+  care "Add regulators for clean supplies" "As it is, some ripple stays and the voltage changes with the load. A pair such as 78L09 and 79L09 gives a clean ±9 V. Their pins are in a different order."
+  step "The positive peak. AC is at {V(AC)}, C1 is charged through D1, and VP is at {V(VP)}. D2 points the other way and is off."
+  step "AC is at 0 V. Both diodes are off, and C1 and C2 each feed their own side. VP is at {V(VP)} and VN at {V(VN)}."
+  step "Now the negative peak. AC is at {V(AC)}, and a current goes from GND through C2 and D2 to AC. That has pulled VN down to {V(VN)}."
+  step "With 200 mA on the VP side only, VP falls to {V(VP)} just before the next hump. VN stays at {V(VN)}. Each side swings on its own."
+  calc "The RMS value of the AC: the 9 V on the label of the adapter."
+  calc "About the peak of VP: less the voltage of one diode."
+  calc "About how far VP falls until the next charge. That comes only 50 times a second."

@@ -37,9 +37,9 @@ export function showOf(e: Valued, value: number): string {
   if (e.wave) { const w = waveAt(e, value), unit = UNIT[kind]!; const share = w.duty === undefined || (w.duty === 0.5 && !e.turn) ? "" : ` ${Math.round(w.duty * 100)} %`;
     return `${w.middle && w.shape ? `${showValue(w.middle - w.top, unit)}–${showValue(w.middle + w.top, unit)}` : `${w.middle ? `${showValue(w.middle, unit)} ` : ""}±${showValue(w.top, unit)}`} ${showValue(w.hz, "Hz")}${share}`;
   }
-  return e.form === "tvs" ? `Vbr ${own}` : (({ M: "Vth ", LED: "Vf ", D: "Vz ", PC: "CTR ", TH: "Igt ", REF: "Vref " } as Record<string, string>)[kind] ?? "") + own + (ohms === null ? "" : ` ${showValue(ohms, "Ω")}`) + (amps === null ? "" : ` (${showValue(amps, "A")})`) + (volts === null ? "" : ` (${showValue(volts, "V")})`);
+  return e.form === "tvs" ? `Vbr ${own}` : (({ M: "Vth ", LED: "Vf ", D: "Vz ", PC: "CTR ", SSR: "Ift ", TH: "Igt ", REF: "Vref " } as Record<string, string>)[kind] ?? "") + own + (ohms === null ? "" : ` ${showValue(ohms, "Ω")}`) + (amps === null ? "" : ` (${showValue(amps, "A")})`) + (volts === null ? "" : ` (${showValue(volts, "V")})`);
 }
-export const UNIT: Record<string, string | undefined> = { R: "Ω", C: "F", L: "H", LED: "V", D: "V", Q: "", M: "V", LOAD: "A", VR: "%", REG: "V", PC: "%", V: "V", I: "A", NTC: "°C", LDR: "lx", F: "A", J: "V", T: "", MOT: "A", X: "Hz", TH: "A", REF: "V", PT: "lx", PD: "lx", OP: "", FB: "Ω", TS: "°C", CMC: "H", PV: "%", E: "", G: "S", H: "Ω", CF: "", TL: "s", PTC: "A" };
+export const UNIT: Record<string, string | undefined> = { R: "Ω", C: "F", L: "H", LED: "V", D: "V", Q: "", M: "V", LOAD: "A", VR: "%", REG: "V", PC: "%", SSR: "A", V: "V", I: "A", NTC: "°C", LDR: "lx", F: "A", J: "V", T: "", MOT: "A", X: "Hz", TH: "A", REF: "V", PT: "lx", PD: "lx", OP: "", FB: "Ω", TS: "°C", CMC: "H", PV: "%", E: "", G: "S", H: "Ω", CF: "", TL: "s", PTC: "A" };
 type Valued = Pick<Element, "kind" | "form" | "value" | "ohms" | "amps" | "volts" | "wave" | "turn" | "beta" | "p" | "chip" | "from"> & Partial<Pick<Element, "taper">>;
 /** What stands beside the name of a part: what it is, its supply, and how warm it is. */
 /** What the value on the line of a part is in, where it measures something. */

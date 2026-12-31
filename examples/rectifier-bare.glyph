@@ -1,0 +1,55 @@
+title 整流だけでは、電圧が 0 V まで下がる
+V1   S1   S2   ±17V 50Hz   "トランスからの交流 12 V"
+D1   S1   OUT
+D2   S2   OUT
+D3   GND  S1
+D4   GND  S2
+R1   OUT  GND  100
+
+@drive
+  time 40m
+
+@show
+  toggle D2
+  slider R1 50..1k
+  wave S1 S2 together
+  wave OUT
+  at 25m
+  note "ダイオード 4 本で、交流の向きをそろえます（全波整流）。OUT はマイナスにならなくなりますが、1 秒に 100 回、0 V まで下がります。"
+  note "D2 を外すと、交流の半分だけが通ります（半波整流）。OUT が 0 V の時間が、全体の半分になります。"
+  note "このままではマイコンは動きません。0 V になるたびに止まってしまいます。次は、コンデンサーを足して谷を埋めます。"
+
+@learn
+  need rectifier diode sine transformer
+  why "なぜ、向きをそろえるだけでは直流と言えないのか" "マイコンやラジオなどの電子回路は、いつも同じ高さの電圧を必要とするからです。これは向きが一定なだけで、高さは揺れたままです。ヒーターやランプなら、このままでも使えます。"
+  care "テスターでは、低めに出る" "この波を直流の目盛りで測ると、平均の約 10 V が出ます。頂点は 15 V あります。コンデンサーを付けると、頂点の近くまで上がります。"
+  care "S1 と S2 を、GND につながない" "どちらの端も、交互に GND より低くなったり高くなったりします。片方を GND につなぐと、D3 か D4 がショートした形になり、大きな電流が流れます。"
+  step 25m "S1 が高い半周期です。電流は S1 から D1 を通って OUT へ、R1 を通って GND へ、さらに D4 を通って S2 へ戻ります。OUT は {V(OUT)}、電流は {I(R1)} です。"
+  step 25m "S1 と S2 の差は {V(S1,S2)} あります。途中でダイオードを 2 本通るので、OUT にはその 2 本分だけ低い電圧が届きます。"
+  step 30m "交流が 0 V を通る所です。S1 と S2 に差がないので、どのダイオードもオフです。OUT は {V(OUT)} まで下がりました。"
+  step 35m "今度は S2 が高くなりました。電流は D2 を通って OUT へ、D3 を通って S1 へ戻ります。R1 には、前と同じ向きに {I(R1)} が流れます。"
+  step 35m D2=off "D2 を外すと、この半周期は道がありません。OUT は {V(OUT)} のままで、R1 に電流は流れません。半分を捨てる、半波整流になります。"
+  calc Vtop = V1 - 2 * 0.8V V "OUT の頂点です。ダイオード 2 本分を引きます。"
+  calc 2 * Vtop / pi V "OUT の平均の電圧の目安です。サインの山が続く波の平均は、頂点の約 0.64 倍です。"
+  calc 1 / (2 * V1.hz) s "山が来る間隔です。両方の半周期を使うので、交流の周期の半分になります。"
+
+@style
+  lang ja
+
+@text en
+  title Rectified only, the voltage still falls to 0 V
+  V1 "12 V AC from a transformer"
+  note "Four diodes make the AC all go one way: full-wave rectification. OUT is never negative any more, but it falls to 0 V 100 times a second."
+  note "Take D2 out and only half of the AC gets through: half-wave rectification. OUT is at 0 V for half of the time."
+  note "A microcontroller cannot run on this. It would stop every time it reaches 0 V. The next step is a capacitor that fills the valleys."
+  why "Why one direction alone does not make it DC" "Electronics such as a microcontroller or a radio need a voltage that stays at one height. Here only the direction is fixed, and the height still swings. A heater or a lamp would run on it."
+  care "A meter shows less" "On its DC range it shows the average, about 10 V, though the peak is 15 V. With a capacitor it rises to near the peak."
+  care "Do not join S1 or S2 to GND" "Each end is above and below GND in turn. With one of them on GND, D3 or D4 is bypassed and a large current flows."
+  step "The half cycle with S1 high. The current goes from S1 through D1 to OUT, through R1 to GND, and through D4 back to S2. OUT is at {V(OUT)}, with {I(R1)}."
+  step "There are {V(S1,S2)} between S1 and S2. As the current passes two diodes, OUT gets that much less the voltages of two."
+  step "The AC passes 0 V. With no difference between S1 and S2 every diode is off, and OUT is down at {V(OUT)}."
+  step "Now S2 is the higher one. The current goes through D2 to OUT and back to S1 through D3. {I(R1)} flow in R1, the same way as before."
+  step "Without D2 there is no way in this half cycle. OUT stays at {V(OUT)}, and nothing flows in R1. Half of the wave is thrown away: half-wave rectification."
+  calc "The peak of OUT: less the voltages of two diodes."
+  calc "About the average of OUT. For a row of such humps it is about 0.64 of the peak."
+  calc "How far the humps are apart. As both half cycles are used, that is half a cycle of the AC."

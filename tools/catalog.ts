@@ -48,6 +48,7 @@ export const TAGS: Record<string, Words & { of?: string }> = {
   supply: { ja: "電源", en: "Supplies" },
   battery: { ja: "電池", en: "Batteries", of: "battery" },
   ac: { ja: "交流", en: "Alternating current" },
+  apart: { ja: "切り離す（絶縁）", en: "Kept apart (isolation)", of: "PC SSR" },
   guard: { ja: "保護", en: "Protection" },
   usb: { ja: "USB", en: "USB" },
   inside: { ja: "IC の中身", en: "Inside an IC" },
@@ -297,8 +298,7 @@ relay-fast 3 guard
 relay-ic 2
 relay-mos 2
 relay-hold 3 memory
-triac 4 ac time
-zero-cross 3 ac time
+ssr-dc 2
 igbt 4 ac
 motor 3 pwm motor
 motor-start 3
@@ -328,6 +328,23 @@ current-amp 3 current amplify
 current-both 4 current amplify
 current-hall 2 current sensor
 current-ic 4 current i2c` },
+  { id: "ac", title: { ja: "交流を扱う", en: "Working with AC" }, examples: `
+ac-lamp 2 ac
+ac-capacitor 2 ac
+ac-coil 2 ac
+ac-series 3 ac filter
+power-factor 3 ac
+transformer 2 ac apart
+transformer-load 3 ac apart supply
+relay-ac 2 ac apart
+ssr 2 ac
+ssr-cycles 3 ac pwm time
+zero-cross 3 ac time
+triac 4 ac time
+optotriac 4 ac time noise
+mains-present 3 ac
+current-transformer 3 ac current adc apart
+ac-voltage 3 ac adc apart` },
   { id: "supply", title: { ja: "電源を作る、切り替える", en: "Making and switching supplies" }, examples: `
 bypass 3 supply noise
 bypass-distance 4 supply noise
@@ -339,9 +356,12 @@ ldo-enable 3 supply battery
 reference 2 supply
 supply-zener 2 supply
 supply-transistor 3 supply
+rectifier-bare 2 supply ac
 rectifier 3 supply ac
 rectifier-bridge 3 supply ac
 rectifier-center 3 supply ac
+supply-dual 3 supply ac
+ac-supply 3 supply ac apart
 doubler 3 supply ac
 multiplier 4 supply ac
 charge-pump 3 supply

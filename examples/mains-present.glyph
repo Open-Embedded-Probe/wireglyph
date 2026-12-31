@@ -1,0 +1,69 @@
+title 交流が来ているかを、切り離して知る
+V1   L    N    ±34V 50Hz   "交流 24 V"
+SW1  L    P    "壁のスイッチ"
+R1   P    A    10k
+PC1  A    N    OUT  GND  100%
+D1   N    A
+R2   VDD  OUT  100k
+C1   OUT  GND  1u
+power VDD 3.3
+part MCU 3.3V
+pin MCU.IN OUT input
+
+@drive
+  time 400m
+  SW1 on 50m..200m
+
+@show
+  slider C1 10n..4.7u
+  slider R1 4.7k..100k
+  wave PC1
+  wave OUT MCU.IN
+  zoom 40m..120m "来た時"
+  at 125m
+  note "壁のスイッチが入っているか、停電していないかを、マイコンが知るための回路です。交流が来ている間、IN は Low になります。"
+  note "フォトカプラの LED は、交流がプラスの間だけ光ります。C1 がないと、OUT は 1 秒に 50 回、High と Low をくり返します。C1 は、光っていない間も Low を保ちます。"
+  note "交流の側（L、N）とマイコンの側（GND）は、つながっていません。図は 24 V です。コンセントの 100 V では、R1 の値と耐圧を選び直します。"
+
+@learn
+  need isolation rc-time diode pull-up sine input-pin
+  need "フォトカプラ" "LED と、光を受けるトランジスターを 1 つの箱に入れた部品です。LED に電流を流すと、その光でトランジスターがオンになります。両側は電線でつながっていません。"
+  why "なぜ、すぐに分からなくてよいのか" "人がスイッチを押す早さに比べれば、0.1 秒の遅れは問題にならないからです。0 V を通る時刻を知りたい時は、逆に C1 を付けず、素早く変わるようにします。"
+  care "D1 を省かない" "LED が逆向きに耐えられる電圧は、5 V ほどしかありません。D1 がないと、マイナスの間に交流の電圧がすべて LED に逆向きにかかり、壊れます。"
+  care "長い線では、切っても来ているように見える" "交流の線が隣と並んで長く走っていると、スイッチが切れていても、線どうしの容量で少し電流が流れます。R1 の手前に抵抗を並べて、わずかな電流を逃がします。"
+  care "R1 の熱を計算する" "R1 には、プラスの間もマイナスの間も電流が流れます。100 V で 10 kΩ のままだと 1 W になり、小さな抵抗では焼けます。47 kΩ を 2 本直列にするなどして、熱と電圧を分けます。"
+  step 30m "スイッチが切れていて、LED は消えています。OUT は R2 で引き上げられて {V(OUT)} の High です。"
+  step 65m "スイッチが入り、交流のプラスが来ました。LED に {I(PC1)} が流れて光り、フォトカプラのトランジスターが C1 を空にしました。OUT は {V(OUT)} です。"
+  step 75m "交流がマイナスの間は、電流は D1 を通り、LED は消えます。C1 は R2 を通して少しずつためられますが、OUT は {V(OUT)} までしか上がりません。IN は Low のままです。"
+  step 200m "スイッチが切れました。もう光は来ないので、C1 がゆっくりたまっていきます。まだ {V(OUT)} です。"
+  step 320m "OUT が {V(OUT)} まで上がり、IN は High になりました。切れてから 0.1 秒ほどで気付いています。"
+  step 75m C1=10n "C1 を 10 nF にすると、LED が消えている間に OUT は {V(OUT)} まで上がります。マイコンは、続けて押したように読んでしまいます。"
+  calc (V1 - 1.2V) / R1 A "LED の電流の頂点です。LED に残る 1.2 V を引きます。"
+  calc T = R2 * C1 s "C1 がたまる速さ（時定数）です。交流の 1 周期（20 ms）より十分に長くします。"
+  calc 1.2 * T s "切れてから、IN が High になるまでの目安です。電源の 70 % まで上がるのに、時定数の約 1.2 倍かかります。"
+
+@style
+  lang ja
+
+@text en
+  title Is there AC? Finding out without joining it
+  V1 "24 V AC"
+  SW1 "wall switch"
+  zoom "as it comes"
+  note "This tells a microcontroller whether a wall switch is on, or whether the power has failed. While there is AC, IN is Low."
+  note "The LED in the optocoupler is lit only while the AC is positive. Without C1, OUT would go up and down 50 times a second. C1 keeps it Low while the LED is dark."
+  note "The AC side, L and N, is not joined to GND on the side of the microcontroller. This is for 24 V. For mains, choose the value and the voltage of R1 anew."
+  need "Optocoupler" "An LED and a transistor that takes its light, in one package. A current in the LED turns on the transistor by its light. No wire joins the two sides."
+  why "Why it may take its time" "Compared with a hand on a switch, 0.1 seconds do not matter. To know when the AC passes 0 V it is the other way round: leave C1 out, so that it changes fast."
+  care "Do not leave out D1" "An LED stands only about 5 V the wrong way round. Without D1 all of the AC would be across it while negative, and it would break."
+  care "Long cables look as if there were AC" "Where a cable runs along another for a long way, a little current gets across by their capacitance even with the switch off. A resistor across the input, before R1, takes it away."
+  care "Work out the heat of R1" "A current flows in R1 in both half cycles. With 10 kΩ on 100 V that is 1 W, and a small resistor burns. Use two of 47 kΩ in series, for example, to share heat and voltage."
+  step "The switch is off and the LED is dark. R2 holds OUT High at {V(OUT)}."
+  step "The switch is on, and a positive half wave has come. {I(PC1)} light the LED, and the transistor of the optocoupler has emptied C1. OUT is at {V(OUT)}."
+  step "While the AC is negative, the current goes through D1 and the LED is dark. C1 slowly fills through R2, but OUT only gets to {V(OUT)}. IN stays Low."
+  step "The switch has gone off. No more light comes, and C1 begins to fill. OUT is still at {V(OUT)}."
+  step "OUT is up at {V(OUT)} and IN reads High. It took about 0.1 seconds to notice."
+  step "With 10 nF for C1, OUT gets up to {V(OUT)} while the LED is dark. The microcontroller would read that as one press after another."
+  calc "The peak current of the LED: less the 1.2 V that stay across it."
+  calc "How fast C1 fills, the time constant. Make it much longer than a cycle of the AC, 20 ms."
+  calc "About how long after the switch goes off IN turns High. It takes about 1.2 time constants to reach 70 % of the supply."

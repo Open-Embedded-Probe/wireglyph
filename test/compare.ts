@@ -11,7 +11,7 @@ import { isEither, isSink, logicOf, type Feed, timerOf, type Switcher, type Time
 import { measure, valueAt } from "../src/measure.ts";
 import { drivesAt, GND, isSteady, parse, type Doc, type Element, type Pin, type Wave } from "../src/parse.ts";
 import { cornersOf, IDEALS, litAmps, ohmsAt, regulatorOf, warmVolts, waveAt, wiperAt } from "../src/value.ts";
-import { changes, contacts, endOf, MODEL, pinId, simulate, vddOf, type Run } from "../src/sim.ts";
+import { changes, contacts, endOf, MODEL, pinId, simulate, tiedIn, vddOf, type Run } from "../src/sim.ts";
 
 const VT = 0.02585, CELSIUS = VT / 8.617333262e-5 - 273.15; // the temperature that VT is of
 /** Switches for a supply, as `driven` leaves them: between which nets, when they are on, and the most they let through. */
@@ -47,6 +47,7 @@ function netlist(doc: Guarded, values: Map<string, number>, out: Set<string>, ge
     }
     return `PWL(${points.flat().join(" ")})`;
   };
+  for (const net of tiedIn(doc)) lines.push(`Rz${N(net)} ${N(net)} 0 1k`); // where a part that stands apart is counted from
   for (const [net, v] of doc.power) if (nets.includes(net)) lines.push(`Vs${N(net)} ${N(net)} 0 ${v}`);
   for (const net of doc.ports.keys()) if (doc.drives.some((d) => d.target === net)) lines.push(`Vp${N(net)} ${N(net)} 0 ${source(net, vdd)}`);
   /** The output of a 555 of a known kind at the node `to`, on while v(`by`) is over a half. */
@@ -59,6 +60,14 @@ function netlist(doc: Guarded, values: Map<string, number>, out: Set<string>, ge
     if (e.kind === "T" || e.kind === "CMC") {
       const own = e.kind === "T", [a, b, x, y] = own ? [out, p, q, s] : [out, q, p, s], ratio = own ? v! : 1, coil = own ? c.coil ?? MODEL.coil : v!;
       lines.push(`Vi${k} ${a} a${k} 0`, `Lm${k} a${k} m${k} ${coil}`, `Rm${k} m${k} ${b} 1e-6`, `F${k} a${k} ${b} Vj${k} ${-1 / ratio}`, `Vj${k} ${x} c${k} 0`, `Rw${k} c${k} e${k} ${MODEL.coilOhms}`, `E${k} e${k} ${y} a${k} ${b} ${1 / ratio}`);
+      asked.push([e.ref, `i(Vi${k})`, false], [`${e.ref}/C`, `i(Vj${k})`, false]);
+      return;
+    }
+    if (e.kind === "SSR") { // as a triac below, but that the light of its LED turns it on
+      const [a, cathode, t2, t1] = [out, p, q, s], { near } = c, lit = `i(Vi${k})>${v}`;
+      lines.push(`Vi${k} ${a} a${k} 0`, `D${k} a${k} ${cathode} DM${k}`, `Vj${k} ${t2} ya${k} 0`, `S${k} ya${k} yb${k} yc${k} 0 SW${k}`, e.ohms ? `Vyb${k} yb${k} ${t1} 0` : `Byb${k} yb${k} ${t1} V=${MODEL.leftVolts}*tanh(i(Vj${k})/1e-4)`, `Rc${k} yt${k} yc${k} 1`, `Cc${k} yc${k} 0 ${end * 1e-6}`);
+      lines.push(`Bc${k} yt${k} 0 V=${e.ohms ? `(${lit}) ? 1 : -1` : `(${lit}) && (abs(v(${t2},${t1}))>${MODEL.leftVolts})${near ? ` && (abs(v(${t2},${t1}))<${near})` : ""} ? 1 : (abs(i(Vj${k}))>${e.amps ?? MODEL.litStays} ? 0 : -1)`}`);
+      models.push(`.model DM${k} D(IS=${0.01 / Math.exp(MODEL.couplerVolts / (2 * VT))} N=2 RS=0)`, `.model SW${k} SW(VT=0 VH=0.5 RON=${e.ohms ?? MODEL.leftOhms} ROFF=1e12)`);
       asked.push([e.ref, `i(Vi${k})`, false], [`${e.ref}/C`, `i(Vj${k})`, false]);
       return;
     }

@@ -1,0 +1,57 @@
+title トランスで電圧を変える
+V1   P1   P2   ±34V 50Hz   "交流 24 V"
+T1   P1   P2   S   GND   4:1
+R1   S    GND  10
+
+@drive
+  time 40m
+
+@show
+  slider T1 1..10
+  slider R1 5..1k
+  wave P1
+  wave S
+  wave T1 R1 together
+  at 25m
+  note "トランスは、1 つの鉄心に 2 つのコイルを巻いた部品です。片方に交流を流すと鉄心の磁気が揺れ、もう片方に電圧が出ます。2 つのコイルは、電線ではつながっていません。"
+  note "電圧は、巻数の比で決まります。4:1 なら 4 分の 1 です。電流は逆に、取り出す側が 4 倍になります。電圧と電流をかけた電力は、どちらの側もほぼ同じです。"
+  note "T1 のつまみは巻数の比です。R1 を大きくすると、取り出す電流が減り、V1 が出す電流も一緒に減ります。"
+
+@learn
+  need transformer sine isolation inductor power
+  why "なぜ、交流でしか働かないのか" "もう片方のコイルに電圧が出るのは、磁気が変わっている間だけだからです。直流では変わらないので、電圧は出ません。それどころか、コイルの線の抵抗だけになって大きな電流が流れ、焼けてしまいます。"
+  care "向きは、点の印で見る" "2 つのコイルの点の付いた端は、同時にプラスになります。コイルを 2 つつないで使う時に向きを間違えると、足すつもりの電圧が打ち消し合います。"
+  care "何も使わなくても、少し流れる" "2 次側を外しても、鉄心の磁気を揺らすための電流が 1 次側に流れます。実物はさらに鉄心の熱が出るので、つないだままだと、いつも少し温かくなります。"
+  care "決められた VA を超えない" "トランスの大きさは、電圧 × 電流（VA）で決まります。5 VA の 10 V なら、0.5 A までです。超えると熱くなり、電圧も下がります。"
+  step 25m "交流の頂点です。1 次側には {V(P1,P2)} がかかっています。4 回巻くごとに 1 回巻いた 2 次側には、その 4 分の 1 の {V(S)} が出ます。"
+  step 25m "R1 には {I(R1)} が流れます。1 次側の電流は {I(T1)} で、約 4 分の 1 です。電圧が下がった分、電流が増えて出てきました。"
+  step 35m "交流が逆向きになりました。1 次側は {V(P1,P2)}、2 次側は {V(S)} です。2 つはいつも同じ時に頂点になり、遅れはありません。"
+  step 25m R1=1k "R1 を 1 kΩ にすると、2 次側の電流は {I(R1)} に減ります。S は {V(S)} のままです。1 次側の電流も {I(T1)} に減りました。使う分だけを、自動で受け取ります。"
+  step 25m T1=2 "巻数の比を 2:1 にすると、S は {V(S)} に上がり、R1 の電流は {I(R1)} です。1 次側は {I(T1)} に増えました。"
+  calc Vs = V1 / T1 V "2 次側の頂点の電圧です。1 次側の頂点を、巻数の比で割ります。"
+  calc Is = Vs / R1 A "2 次側の電流の頂点です。"
+  calc Is / T1 A "1 次側の電流の頂点です。鉄心を揺らす電流は別なので、図では少し大きくなります。"
+  calc T1 ^ 2 * R1 Ω "1 次側から見た R1 です。電圧は 4 倍、電流は 4 分の 1 なので、16 倍の抵抗に見えます。"
+
+@style
+  lang ja
+
+@text en
+  title A transformer changes a voltage
+  V1 "24 V AC"
+  note "A transformer has two coils on one iron core. An alternating current in one makes the magnetism in the core swing, and that makes a voltage in the other. No wire joins the two."
+  note "The voltage goes by the ratio of the turns: 4:1 gives a quarter. The current goes the other way and is four times as much where you take it out. Voltage times current, the power, is about the same on both sides."
+  note "The slider of T1 is the ratio of the turns. With a larger R1 less current is taken out, and what V1 gives falls along with it."
+  why "Why it only works with AC" "There is a voltage in the other coil only while the magnetism changes. With DC it does not, so there is none. Worse, only the resistance of the wire is left, a large current flows, and the coil burns out."
+  care "Mind the dots" "The ends with a dot go positive together. Join two coils the wrong way round and the voltages you meant to add cancel out."
+  care "It takes a little even when nothing is used" "With nothing on the second coil, a current still flows in the first one to swing the magnetism. A real core also makes some heat, so a transformer left plugged in is always a little warm."
+  care "Stay within its VA" "The size of a transformer goes by volts times amperes, VA. One with 5 VA at 10 V gives up to 0.5 A. Above that it gets hot and its voltage falls."
+  step "The peak of the AC. {V(P1,P2)} are across the first coil. The second has one turn for every four, so a quarter comes out: {V(S)}."
+  step "{I(R1)} flow in R1. The first coil has {I(T1)}, about a quarter of that. The voltage went down, and the current that comes out went up."
+  step "The AC has turned round: {V(P1,P2)} on the first coil and {V(S)} on the second. The two always have their peaks together, with no delay."
+  step "With 1 kΩ for R1 only {I(R1)} are taken out, while S stays at {V(S)}. The current of the first coil falls to {I(T1)} as well: it takes in only what is used."
+  step "With a ratio of 2:1, S rises to {V(S)} and R1 gets {I(R1)}. The first coil now takes {I(T1)}."
+  calc "The peak voltage of the second coil: that of the first over the ratio of the turns."
+  calc "The peak current of the second coil."
+  calc "The peak current of the first coil. What swings the magnetism comes on top, so the picture shows a little more."
+  calc "How R1 looks from the first coil. With four times the voltage and a quarter of the current, it looks 16 times as large."

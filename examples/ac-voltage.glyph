@@ -1,0 +1,63 @@
+title 交流の電圧を、マイコンで測る
+V1   L    N    ±141V 50Hz    "100 V の交流"
+T1   L    N    S    VREF  11:1 50
+R1   S    ADC  100k
+R2   ADC  VREF 10k
+R3   VDD  VREF 10k
+R4   VREF GND  10k
+C1   VREF GND  10u
+power VDD 3.3
+part MCU 3.3V
+pin MCU.ADC ADC analog
+
+@drive
+  time 40m
+
+@show
+  slider V1 110..170
+  slider R2 2.2k..22k
+  wave S
+  wave ADC VREF together
+  at 25m
+  note "コンセントの電圧や周波数を見張る回路です。トランスで切り離して下げ、抵抗でさらに分けて、マイコンが読める大きさにします。"
+  note "交流はマイナスにもなります。R3 と R4 で作った 1.65 V を真ん中にして、その上下に振れるようにします。"
+  note "トランスには、出力が交流の AC アダプター（AC 9 V など）を使えば、コンセントの側に触れずに済みます。電圧を測る専用の小さなトランスの基板も売られています。"
+
+@learn
+  need transformer divider isolation ac-coupling adc rms
+  why "なぜ、抵抗だけで分けないのか" "抵抗では、マイコンの GND がコンセントの片側とつながってしまうからです。USB でつないだパソコンにも、触れた人にも、コンセントの電圧がかかることがあります。トランスなら、つながりません。"
+  care "トランスは、軽い時に高く出る" "この回路はほとんど電流を使わないので、9 V のアダプターでも 10〜12 V 出ます。頂点は 17 V になることもあります。書いてある値ではなく、測った値で R1 と R2 を決めます。"
+  care "コンセントの電圧は、上下に 1 割動く" "いちばん高い時でも、ADC が 0 V と 3.3 V の間に収まるようにします。頂点が切れると、実効値が低く出て、気付きにくい間違いになります。"
+  care "最後は、本物のテスターと合わせる" "トランスの比も、抵抗も、数 % ずれます。一度テスターと比べて、プログラムの中で掛ける数を決めます。"
+  step 25m "交流の頂点です。トランスの 2 次側は {V(S,VREF)} で、S は GND から見て {V(S)} です。1 次側の {V(L,N)} が、約 11 分の 1 になりました。"
+  step 25m "R1 と R2 が、それを 11 分の 1 に分けます。R2 の両端は {V(ADC,VREF)} です。ADC は {V(ADC)} になり、マイコンが読めます。"
+  step 30m "交流が 0 V を通る所です。ADC は真ん中の {V(ADC)} です。ここを上へ通る時刻を数えると、周波数も分かります。"
+  step 35m "交流がマイナスの底です。S は {V(S)} まで下がりますが、ADC は {V(ADC)} で、0 V より上に収まっています。"
+  step 25m R2=22k "R2 を 22 kΩ にすると、ADC は頂点で {V(ADC)} になります。電源の 3.3 V を超えるので、波の頭が切れ、端子の中のダイオードにも電流が流れます。"
+  calc Vs = V1 / T1 V "2 次側の頂点の電圧です。"
+  calc Va = Vs * R2 / (R1 + R2) V "ADC が真ん中から動く大きさです。1.65 V より小さくします。"
+  calc V1 / Va "読んだ値を、元の電圧に戻すために掛ける数です。"
+  calc 1.1 * Va + VDD / 2 V "コンセントの電圧が 1 割高い時の、ADC の頂点です。3.3 V より下なら安心です。"
+
+@style
+  lang ja
+
+@text en
+  title Measuring an AC voltage with a microcontroller
+  V1 "100 V mains"
+  note "This watches the voltage and the frequency of the mains. A transformer keeps it apart and brings it down, and two resistors divide it further to what a microcontroller can read."
+  note "AC goes negative as well. R3 and R4 make 1.65 V as its middle, and it swings above and below that."
+  note "With an adapter that has AC at its output, such as 9 V AC, you need not touch the mains. There are also small boards with a transformer made for measuring voltages."
+  why "Why not with resistors alone" "They would join GND to one side of the mains. A computer on USB, or whoever touches it, might then get the voltage of the wall socket. A transformer does not join them."
+  care "A transformer gives more when hardly loaded" "This circuit takes next to no current, so an adapter for 9 V gives 10 to 12 V, and its peak may be 17 V. Choose R1 and R2 by what you measure, not by the label."
+  care "The mains go up and down by a tenth" "Even at the highest, ADC has to stay between 0 V and 3.3 V. With the tops cut off the RMS value comes out too low, a mistake that is hard to notice."
+  care "Compare it with a real meter in the end" "The transformer and the resistors are off by some %. Compare once with a meter and set the factor in your program."
+  step "The peak of the AC. The second coil has {V(S,VREF)}, and S is at {V(S)} from GND. The {V(L,N)} of the first coil have come down to about 1/11."
+  step "R1 and R2 divide that by 11 again. {V(ADC,VREF)} are across R2, and ADC is at {V(ADC)}, which the microcontroller can read."
+  step "The AC passes 0 V, and ADC is in the middle, at {V(ADC)}. Counting how often it goes up through here tells the frequency."
+  step "The negative peak. S goes down to {V(S)}, but ADC is at {V(ADC)}, still above 0 V."
+  step "With 22 kΩ for R2, ADC would get to {V(ADC)} at the peak. That is above the supply of 3.3 V: the tops are cut off, and a current goes through the diode in the pin."
+  calc "The peak voltage of the second coil."
+  calc "How far ADC goes from the middle. Keep it below 1.65 V."
+  calc "What to multiply a reading by to get back to the voltage of the mains."
+  calc "The peak of ADC with the mains a tenth too high. Below 3.3 V you are safe."

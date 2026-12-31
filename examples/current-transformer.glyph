@@ -1,0 +1,63 @@
+title 電流トランスで、交流の電流を測る
+V1    L    N    ±141V 50Hz   "100 V の交流"
+T1    L    M    ADC  VREF  1:2000 25u
+LOAD1 M    N    10A 100V     "ドライヤー"
+R1    ADC  VREF 100
+R2    VDD  VREF 10k
+R3    VREF GND  10k
+C1    VREF GND  10u
+power VDD 3.3
+part MCU 3.3V
+pin MCU.ADC ADC analog
+
+@drive
+  time 40m
+
+@show
+  slider LOAD1 1..20
+  slider R1 22..150
+  wave LOAD1
+  wave ADC VREF together
+  at 25m
+  measure swing ADC 0m..40m max 3.2
+  note "電流トランス（CT）は、輪の中に電線を 1 本通すだけのトランスです。電線を切らずに、その電流の 2000 分の 1 を取り出せます。100 A で 50 mA のものがよく売られています。"
+  note "取り出した電流を R1 に流して、電圧に変えます。マイコンはマイナスの電圧を読めないので、R2 と R3 で真ん中を 1.65 V に持ち上げます。"
+  note "マイコンは 1 周期の間に何十回も読み、真ん中からのずれを 2 乗して平均し、その平方根を取ります。これで実効値が分かります。"
+
+@learn
+  need transformer divider ac-coupling adc rms ohm
+  why "なぜ、輪に通すだけで 1 回巻きになるのか" "コイルの巻数は、電線が輪の中を何回くぐるかで数えるからです。1 回くぐれば 1 巻です。同じ電線を 2 回くぐらせると、出る電流も 2 倍になり、小さな電流を測りやすくなります。"
+  care "R1 がないまま、電線を通さない" "行き場のない電流が、とても高い電圧を作ります。感電したり、CT が壊れたりします。必ず R1 をつないでから、電線にはさみます。外す時は逆の順です。中に抵抗か保護の部品が入った品もあります。"
+  care "2 本まとめて通すと、0 になる" "行きの電線と帰りの電線では、電流の向きが逆です。電源コードをそのままはさむと、打ち消し合って何も出ません。片方の線だけを通します。"
+  care "モーターの電力は、電流だけでは出ない" "電圧と電流の時期がずれるからです。正しい電力を知るには、電圧も同時に測り、その瞬間ごとにかけて平均します。"
+  step 0m "まだ電流はありません。R2 と R3 が電源を半分に分けて、VREF は {V(VREF)} です。R1 にも電流がないので、ADC も同じ電圧です。"
+  step 25m "ドライヤーの電流が、頂点の {I(LOAD1)} です。CT からは、その 2000 分の 1 の {I(R1)} が出てきます。R1 を通るので、ADC は {V(ADC)} まで上がりました。"
+  step 35m "電流が逆向きの {I(LOAD1)} です。ADC は VREF より下の {V(ADC)} になります。持ち上げてあるので、0 V より下にはなりません。"
+  step 25m "C1 があるので、電流が行き来しても、VREF は {V(VREF)} からほとんど動きません。"
+  step 25m LOAD1=1 "電気毛布のような 1 A では、頂点でも ADC は {V(ADC)} です。真ん中から少ししか動かないので、読みが粗くなります。小さな電流を測るなら、R1 を大きくします。"
+  calc Is = LOAD1 * sqrt(2) * T1 A "CT から出る電流の頂点です。実効値を √2 倍して頂点に直し、巻数の比をかけます。"
+  calc Is * R1 V "ADC が真ん中から動く大きさです。1.65 V より小さくします。"
+  calc VDD / 2 / R1 / T1 / sqrt(2) A "測れる電流の上限（実効値）です。これを超えると、波の頭が読めなくなります。"
+
+@style
+  lang ja
+
+@text en
+  title Measuring an AC current with a current transformer
+  V1 "100 V mains"
+  LOAD1 "hair dryer"
+  note "A current transformer, or CT, is a ring with a wire put through it. Without cutting the wire you get 1/2000 of its current. Those that give 50 mA at 100 A are easy to find."
+  note "R1 turns that current into a voltage. As a microcontroller cannot read below 0 V, R2 and R3 lift the middle up to 1.65 V."
+  note "The microcontroller reads it dozens of times in each cycle, squares how far it is from the middle, takes the average and then the root. That is the RMS value."
+  why "Why just putting it through is one turn" "The turns of a coil are counted by how often the wire goes through the ring. Once is one turn. Put the same wire through twice and twice the current comes out, which helps with small currents."
+  care "Never put it on a wire without R1" "With nowhere to go, the current makes a very high voltage that can shock you or break the CT. Connect R1 first and clip it on after that; take it off the other way round. Some have a resistor or a protection inside."
+  care "Both wires together give 0" "The current goes one way in one wire and back in the other. Clipped round a whole cord, the two cancel out and nothing is left. Put only one of the wires through."
+  care "For motors the current alone does not give the power" "Voltage and current do not go together there. For the real power measure the voltage at the same time, multiply the two moment by moment, and take the average."
+  step "No current yet. R2 and R3 halve the supply, so VREF is at {V(VREF)}. With no current in R1, ADC is at the same voltage."
+  step "The current of the dryer is at its peak, {I(LOAD1)}. The CT gives 1/2000 of that, {I(R1)}. In R1 it lifts ADC up to {V(ADC)}."
+  step "The current is {I(LOAD1)} the other way. ADC goes below VREF, to {V(ADC)}. As the middle is lifted, it does not get below 0 V."
+  step "Thanks to C1, VREF hardly moves from {V(VREF)} while the current goes back and forth."
+  step "With only 1 A, as for an electric blanket, ADC gets no further than {V(ADC)} even at the peak. So little gives a coarse reading. For small currents make R1 larger."
+  calc "The peak current out of the CT: the RMS value times √2, times the ratio of the turns."
+  calc "How far ADC goes from the middle. Keep it below 1.65 V."
+  calc "The largest current it can measure, as an RMS value. Above that the tops of the wave are cut off."

@@ -1,0 +1,64 @@
+title リレーで交流のランプを入り切りする
+power VCC 5
+V1     L    N    ±34V 50Hz   "交流 24 V"
+LAMP1  T    N    1A 24V
+SW1    L    T    by L1 50mA
+L1     VCC  COIL 100m 70     "リレーのコイル"
+D1     COIL VCC
+Q1     COIL B    GND  100
+R1     OUT  B    1k
+part MCU  3.3V
+pin MCU.OUT  OUT  output
+
+@drive
+  time 80m
+  MCU.OUT on 12m..52m
+
+@show
+  slider R1 220..47k
+  wave L1
+  wave LAMP1
+  at 25m
+  note "リレーは、コイルの磁石で接点を動かします。コイルの側と接点の側は、電線でつながっていません。だから、マイコンの 3.3 V から、離れたまま交流を入り切りできます。"
+  note "接点は、いつ入れても、いつ切ってもかまいません。直流も、どちら向きの交流も通します。オンの間は、接点にほとんど電圧が残らず、熱くなりません。"
+  note "図は、学びやすいように交流 24 V にしました。コンセントの 100 V は命にかかわります。"
+
+@learn
+  need relay isolation bjt freewheel sine rms
+  why "なぜ、SSR があるのに、リレーを使うのか" "オンの間の熱がほとんどなく、オフの時は本当に切れて、少しも流れないからです。直流でも交流でも使えます。弱いのは、音がすること、動くのに数 ms かかること、入り切りの回数に限りがあることです。"
+  care "接点から火花が出る" "電流が流れている時に離すと、すき間を火花が飛び、接点が減ります。モーターやトランスが相手の時は特に強いので、接点か相手に並べて、抵抗とコンデンサー（スナバー）かバリスターを付けます。"
+  care "定格は、相手の種類で変わる" "「10 A」と書かれていても、多くはヒーターのような抵抗の相手での値です。モーターや、入れた瞬間に大きく流れる電源では、数分の 1 で考えます。直流の定格も、交流より小さいのが普通です。"
+  care "基板では、交流の線を離す" "コイルの側と接点の側の線は、数 mm 以上離します。100 V を扱う時は、もっと厳しい決まりがあります。間の基板を切り抜くこともあります。"
+  step 8m "OUT は Low です。Q1 はオフで、コイルに電流は流れません。接点は開いていて、L が {V(L)} でも、ランプの電流は {I(LAMP1)} です。"
+  step 13m "12 ms で OUT が High になり、Q1 がオンになりました。コイルの電流は {I(L1)} まで増えています。接点が動く 50 mA にはまだ届かず、ランプもついていません。"
+  step 15m "コイルが 50 mA を超えて、接点が閉じました。L の {V(L)} が、そのままランプにかかり、{I(LAMP1)} が流れます。0 V を待たずに、途中からいきなり流れ始めました。"
+  step 25m "コイルには {I(L1)} が流れ続けています。離れるのは、これがずっと小さくなってからなので、交流が 0 V を通っても、接点は閉じたままです。ランプの電流は {I(LAMP1)} です。"
+  step 53m "OUT が Low に戻り、Q1 はオフになりました。コイルの電流は D1 を回って流れ続けていて、まだ {I(L1)} あります。接点も閉じたままで、ランプに {I(LAMP1)} が流れています。"
+  step 60m "コイルの電流が減って、接点が離れました。波の途中でも、そこで切れます。ランプの電流は {I(LAMP1)} です。"
+  calc VCC / L1.ohms A "コイルの電流の目安です。動くのに要る 50 mA より多くなります。"
+  calc V1 / (LAMP1.volts / LAMP1) A "ランプの電流の頂点です。接点は、この電流を入り切りします。"
+  calc 100000 / 365 "10 万回で寿命が来る接点を 1 年使うとして、1 日に入り切りできる回数の目安です。"
+
+@style
+  lang ja
+
+@text en
+  title Switching a lamp on AC with a relay
+  V1 "24 V AC"
+  L1 "the coil of the relay"
+  note "A relay moves a contact with the magnet of its coil. No wire joins the side of the coil and that of the contact, so 3.3 V from a microcontroller can switch AC and stay apart from it."
+  note "A contact may close and open at any time. It passes DC and AC in either direction. Hardly any voltage stays across it while closed, so it does not get warm."
+  note "The circuit uses 24 V AC to make it easier to learn. The voltage of a wall socket can kill."
+  why "Why use a relay when there are SSRs" "It makes hardly any heat while on, and when off it is really open, with nothing leaking. It works with DC and AC. On the other hand it clicks, takes some ms to move, and lasts only for so many switchings."
+  care "Contacts spark" "When they open with a current flowing, a spark jumps the gap and wears them out. It is strongest with motors and transformers. Put a resistor and a capacitor in series, a snubber, or a varistor across the contact or the load."
+  care "Its rating depends on the load" "10 A on the label is mostly for a resistance such as a heater. For motors, or for supplies that take a rush of current, count on a fraction of that. The rating for DC is usually lower than for AC too."
+  care "Keep the AC tracks away on a board" "Leave at least several mm between the side of the coil and that of the contact. For mains there are stricter rules. Sometimes a slot is cut in the board between them."
+  step "OUT is Low. Q1 is off and no current flows in the coil. The contact is open: L is at {V(L)}, but the lamp has {I(LAMP1)}."
+  step "At 12 ms OUT went High and Q1 turned on. The current of the coil has grown to {I(L1)}. That is short of the 50 mA that move the contact, and the lamp is still dark."
+  step "Above 50 mA the contact has closed. The {V(L)} of L are now across the lamp, with {I(LAMP1)}. It did not wait for 0 V but started right in the middle of a wave."
+  step "{I(L1)} go on flowing in the coil. The contact opens only far below that, so it stays closed while the AC passes 0 V. The lamp has {I(LAMP1)}."
+  step "OUT is Low again and Q1 is off. The current of the coil goes on round through D1 and is still {I(L1)}. The contact is still closed, with {I(LAMP1)} in the lamp."
+  step "The current of the coil has fallen and the contact is open. It opens even in the middle of a wave. The lamp has {I(LAMP1)}."
+  calc "About the current of the coil. It is above the 50 mA it takes to move."
+  calc "The peak current of the lamp, which the contact switches."
+  calc "How often a day a contact that lasts 100,000 times can switch if it is to last a year."

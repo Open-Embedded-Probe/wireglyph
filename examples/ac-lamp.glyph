@@ -1,0 +1,53 @@
+title 交流と直流で、ランプを同じ明るさにする
+V1     AC   GND  ±17V 50Hz    "交流"
+LAMP1  AC   GND  500mA 12V
+V2     DC   GND  12V          "直流"
+LAMP2  DC   GND  500mA 12V
+
+@drive
+  time 40m
+
+@show
+  slider V1 5..24
+  wave AC DC together
+  wave LAMP1 LAMP2 together
+  at 5m
+  note "交流は、電圧のプラスとマイナスが入れ替わり続ける電気です。ここでは 1 秒に 50 回くり返します（50 Hz）。"
+  note "LAMP1 は頂点が 17 V の交流、LAMP2 は 12 V の直流です。明るさは同じです。このことを「実効値が 12 V の交流」と言います。"
+  note "普段「交流 12 V」「コンセントの 100 V」と言う時は、この実効値です。頂点はその 1.41 倍あり、100 V なら 141 V です。"
+
+@learn
+  need voltage ohm power sine rms frequency
+  why "なぜ、頂点の電圧で言わないのか" "頂点になるのは一瞬だけで、それでは明るさや熱が比べられないからです。実効値で言えば、直流と同じ計算（電圧 × 電流）で電力が出ます。"
+  care "部品の耐圧は、頂点で選ぶ" "交流 12 V をつなぐ所のコンデンサーやダイオードには、17 V がかかります。「12 V だから 16 V 品でよい」とすると、足りません。"
+  care "テスターは、交流の目盛りで測る" "直流の目盛りで交流を測ると、プラスとマイナスが打ち消し合って、ほぼ 0 V と出ます。危ない電圧があるのに、ないように見えます。"
+  step 5m "交流の頂点です。AC は {V(AC)} で、LAMP1 には {I(LAMP1)} が流れています。12 V の LAMP2 の {I(LAMP2)} より多く、この瞬間は LAMP1 の方が強く光ろうとします。"
+  step 10m "交流が 0 V を通ります。LAMP1 の電流も {I(LAMP1)} で、この瞬間は何も受け取りません。LAMP2 には変わらず {I(LAMP2)} が流れています。"
+  step 15m "AC は {V(AC)} です。今度は GND から AC の側へ、逆向きに {I(LAMP1)} 流れます。ランプは、どちら向きの電流でも同じように熱くなって光ります。"
+  step 25m "これを 1 秒に 100 回くり返します。ランプの線は冷めるのが遅いので、明るさは揺れず、平均だけが見えます。多い時と少ない時を合わせると、ちょうど LAMP2 と同じです。"
+  step 25m V1=12 "つまみで交流の頂点を 12 V に下げると、頂点でも {I(LAMP1)} です。いちばん良い瞬間が LAMP2 と同じなだけなので、平均では LAMP2 の半分の電力しかなく、暗くなります。"
+  calc Vrms = V1 / sqrt(2) V "交流の実効値です。頂点の電圧を √2（約 1.41）で割ります。LAMP2 の 12 V とほぼ同じになります。"
+  calc Vrms ^ 2 / (LAMP1.volts / LAMP1) W "LAMP1 が受け取る平均の電力です。実効値を使えば、直流と同じ式 V² ÷ R で計算できます。"
+  calc V2 * LAMP2 W "LAMP2 が受け取る電力です。上とほぼ同じなので、同じ明るさになります。"
+
+@style
+  lang ja
+
+@text en
+  title AC and DC that light a lamp just as brightly
+  V1 "AC"
+  V2 "DC"
+  note "With AC, alternating current, plus and minus keep changing places, here 50 times a second (50 Hz)."
+  note "LAMP1 has AC with a peak of 17 V, LAMP2 has 12 V DC. They are equally bright. This is called AC with an RMS value of 12 V."
+  note "When people say 12 V AC, or 230 V for a wall socket, they mean the RMS value. The peak is 1.41 times as high: 325 V for 230 V."
+  why "Why the peak is not the number used" "It is there only for a moment, which tells little about light or heat. With the RMS value the power comes out as with DC: voltage times current."
+  care "Choose parts by the peak" "A capacitor or a diode on 12 V AC gets 17 V. One for 16 V is not enough, though 16 is more than 12."
+  care "Set your meter to AC" "On its DC range plus and minus cancel out and it reads about 0 V. A dangerous voltage then looks like none."
+  step "The peak of the AC. AC is at {V(AC)}, with {I(LAMP1)} in LAMP1. That is more than the {I(LAMP2)} of LAMP2 on 12 V: at this moment LAMP1 gets more."
+  step "The AC passes 0 V. LAMP1 has {I(LAMP1)} and gets nothing at this moment. LAMP2 still has its {I(LAMP2)}."
+  step "AC is at {V(AC)}. Now {I(LAMP1)} flow the other way, from GND to AC. A lamp gets hot and shines with a current either way."
+  step "This goes on 100 times a second. The wire in a lamp cools slowly, so you see no flicker, only the average. More at times and less at others comes to just what LAMP2 gets."
+  step "With the peak turned down to 12 V, even that gives only {I(LAMP1)}. Its best moment is no more than what LAMP2 always has, so on average it gets half the power and is dimmer."
+  calc "The RMS value of the AC: its peak over √2, about 1.41. It comes to nearly the 12 V of LAMP2."
+  calc "The average power of LAMP1. With the RMS value the formula is the same as for DC: V² ÷ R."
+  calc "The power of LAMP2. It is nearly the same, and so is the light."

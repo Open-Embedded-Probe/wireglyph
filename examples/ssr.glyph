@@ -1,0 +1,68 @@
+title SSR で交流のランプを入り切りする
+V1     L    N    ±34V 50Hz    "交流 24 V"
+LAMP1  L    T    1A 24V
+SSR1   A    GND  T   N    5mA zero
+R1     OUT  A    220
+part MCU  3.3V  max 25mA
+pin MCU.OUT  OUT  output
+
+@drive
+  time 80m
+  MCU.OUT on 15m..53m
+
+@show
+  slider R1 100..1k
+  wave L
+  wave LAMP1
+  zoom 13m..21m "オンになる所"
+  zoom 51m..62m "オフになる所"
+  at 25m
+  measure current SSR1 min 5m
+  note "SSR（ソリッドステートリレー）は、中の LED を光らせると、向かいのトライアックがオンになる部品です。動く接点がないので、音がせず、何度入り切りしても減りません。"
+  note "LED とトライアックは電線でつながっていません。交流の側で何が起きても、マイコンの側に高い電圧は来ません。左の GND と右の N は、つなぎません。"
+  note "この SSR は、両端の電圧が 0 V に近い時にだけオンになります（ゼロクロス型）。いきなり大きな電流が流れないので、雑音が出にくくなります。"
+  note "図は、学びやすいように交流 24 V にしました。コンセントの 100 V は、触れると命にかかわります。"
+
+@learn
+  need ssr sine rms led isolation output-pin
+  why "なぜ、合図を消してもすぐに切れないのか" "中のトライアックは、一度オンになると、自分の電流がなくなるまでオンのままだからです。交流では、半周期ごとに電流が 0 になるので、遅くてもそこで切れます。"
+  care "直流は切れない" "電流が 0 になる時がないので、一度オンになると、合図を消しても流れ続けます。直流を切るには、出力が MOSFET の SSR（フォト MOS リレー）を選びます。"
+  care "オンの間は、熱が出る" "トライアックには、流している間ずっと 1 V ほどが残ります。1 A なら約 1 W です。流せる電流は放熱しだいで大きく変わるので、データシートで、放熱器がない時の値を確かめます。"
+  care "オフでも、わずかに流れる" "中や外に付けたコンデンサーと抵抗（スナバー）を通って、数 mA 流れる品があります。LED の表示灯や小さなリレーは、それだけで光ったり、切れなくなったりします。その時は、使う側に並べて抵抗を足します。"
+  step 10m "OUT は Low で、SSR1 の中の LED は消えています。トライアックもオフなので、LAMP1 に電流は流れません。R1 の電流も {I(R1)} です。"
+  step 16m "15 ms で OUT が High になりました。R1 を通って {I(SSR1)} が LED に流れ、光っています。でも L は {V(L)} で、0 V から遠いので、SSR1 はまだオンになりません。"
+  step 18.5m "L が 0 V に近づき、残りが 20 V より小さくなった所で、SSR1 がオンになりました。今は L が {V(L)} で、LAMP1 に {I(LAMP1)} が流れています。ここから先は、光っている間、半周期ごとに続けてオンになります。"
+  step 25m "交流の頂点です。L は {V(L)}、SSR1 に残る電圧は {V(T,N)} だけで、ほとんどが LAMP1 にかかります。電流は {I(LAMP1)} です。LED の側の {I(SSR1)} で、その 100 倍以上を入り切りしています。"
+  step 55m "53 ms で OUT は Low に戻り、LED は消えました。それでも LAMP1 には {I(LAMP1)} が流れています。トライアックは、自分の電流がなくなるまで切れません。"
+  step 65m "60 ms で交流が 0 V を通り、電流がなくなって切れました。光がないので、次の半周期ではもうオンになりません。L が {V(L)} でも、LAMP1 の電流はほぼ 0 です。"
+  step 25m R1=1k "R1 を 1 kΩ にすると、LED の電流は {I(SSR1)} に減ります。オンに要る 5 mA に届かないので、ランプはつきません。"
+  calc (MCU - 1.2V) / (R1 + 50Ω) A "LED の電流です。1.2 V は LED に残る電圧、50 Ω は端子の中の抵抗です。オンに要る 5 mA より多く、端子の 25 mA より少なくします。"
+  calc V1 / sqrt(2) V "交流の実効値です。頂点の 34 V は、普段「24 V」と呼ぶ交流です。"
+  calc 1V * LAMP1 W "1 A を流している間に、SSR1 が出す熱の目安です。トライアックに残る約 1 V と電流をかけます。"
+
+@style
+  lang ja
+
+@text en
+  title Switching a lamp on AC with a solid state relay
+  V1 "24 V AC"
+  zoom "turning on"
+  zoom "turning off"
+  note "In an SSR, a solid state relay, an LED lights up and turns on a triac opposite it. No contact moves, so it is silent and does not wear out however often it switches."
+  note "The LED and the triac are not joined by any wire. Whatever happens on the AC side, no high voltage gets to the microcontroller. GND on the left and N on the right are never joined."
+  note "This one turns on only while the voltage across it is near 0 V (a zero-cross type). As no large current starts all at once, it makes little noise."
+  note "The circuit uses 24 V AC to make it easier to learn. The voltage of a wall socket can kill."
+  why "Why it does not turn off at once" "Once on, the triac inside stays on until its own current is gone. With AC that current passes 0 in every half cycle, so it turns off there at the latest."
+  care "It cannot turn off DC" "There the current never passes 0. Once on, it goes on even without a signal. To switch DC take an SSR with MOSFETs at its output, also called a photoMOS relay."
+  care "It gets warm while on" "About 1 V stays across the triac all the while: about 1 W at 1 A. How much current it can take depends heavily on cooling, so look in the datasheet for the value without a heat sink."
+  care "A little flows even while off" "Through a capacitor and a resistor inside or beside it, the snubber, some let a few mA through. That is enough to light an indicator LED or to hold a small relay. A resistor beside the load helps."
+  step "OUT is Low and the LED in SSR1 is dark. The triac is off too, so nothing flows in LAMP1. The current of R1 is {I(R1)}."
+  step "At 15 ms OUT has gone High. {I(SSR1)} flow through R1 into the LED, and it is lit. But L is at {V(L)}, far from 0 V, so SSR1 does not turn on yet."
+  step "As L came near 0 V, with less than 20 V left, SSR1 turned on. L is now at {V(L)} and {I(LAMP1)} flow in LAMP1. From here on it turns on again in each half cycle for as long as the LED is lit."
+  step "The top of the wave. L is at {V(L)} and only {V(T,N)} stay across SSR1; nearly all the rest is across LAMP1, with {I(LAMP1)}. The {I(SSR1)} of the LED switch more than 100 times as much."
+  step "At 53 ms OUT went Low again and the LED is dark. Even so {I(LAMP1)} flow in LAMP1: a triac does not turn off until its own current is gone."
+  step "At 60 ms the AC passed 0 V, the current was gone, and it turned off. Without light it does not turn on in the next half cycle. L is at {V(L)}, yet next to nothing flows in LAMP1."
+  step "With 1 kΩ for R1, only {I(SSR1)} flow in the LED. That is less than the 5 mA it takes, and the lamp stays dark."
+  calc "The current of the LED. 1.2 V stay across it, and the pin has 50 Ω inside. Keep it above the 5 mA it needs and below the 25 mA of the pin."
+  calc "The RMS value. A peak of 34 V is what is usually called 24 V AC."
+  calc "About the heat SSR1 makes with 1 A through it: the 1 V or so across the triac times the current."

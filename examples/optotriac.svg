@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1313" height="308" viewBox="-198 50 1313 308" role="img" lang="ja">
+<title>フォトトライアックで、大きなトライアックを動かす</title>
+<desc>V1 ±34 V 50 Hz 交流 24 V: L - N; R1 220 Ω: OUT - A; SSR1 Ift 5 mA: A - GND - G - X; R2 180 Ω: T - X; TRIAC1 Igt 10 mA (20 mA): T - G - N; LAMP1 2 A (24 V): L - T; R3 100 Ω: T - S; C1 100 nF: S - N; MCU.OUT (output): OUT</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.frame rect{stroke-width:1.4;stroke-dasharray:6 4}.frame text{font-weight:650}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env,.frame rect{stroke:#6a7280}.frame rect{fill:#f1f4f6}.frame .pin{fill:#1d222b}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env,.frame rect{stroke:#93a0b3}.frame rect{fill:#1b212d}.frame .pin{fill:#e4e8ef}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="-198" y="50" width="1313" height="308"/>
+<linearGradient id="MCU-fill" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="MCU-line" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M-170 110H-8A8 8 0 0 1 0 118V242A8 8 0 0 1 -8 250H-170" fill="url(#MCU-fill)" stroke="url(#MCU-line)" stroke-width="1.5"/>
+<g id="MCU"><title>MCU</title>
+  <g id="MCU.OUT"><title>MCU.OUT</title>
+  <path class="w" d="M0 180H-58"/>
+  <path class="s" d="M-84 165V195L-58 180Z"/>
+  <path class="a" d="M-84 180H-136"/>
+</g>
+  <text x="-14" y="135" text-anchor="end"><tspan class="id">MCU</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+  <text class="n" x="-14" y="152" text-anchor="end">端子 最大 25 mA</text>
+  <text class="pin" x="-10" y="171" text-anchor="end">OUT</text>
+</g>
+<g id="net-OUT"><title>OUT</title>
+  <path class="w" d="M0 180H70"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M240 220H226M226 220V248"/>
+</g>
+<g id="net-X"><title>X</title>
+  <path class="w" d="M300 220H314M830 240H840M314 220H760M760 220V200M760 200H840M840 200V240"/>
+</g>
+<g id="net-A"><title>A</title>
+  <path class="w" d="M130 180H240"/>
+</g>
+<g id="net-T"><title>T</title>
+  <path class="w" d="M450 110V150M700 110H800M450 110H700M700 240H770M700 110V240M640 300H710M640 110V300"/>
+</g>
+<g id="net-N"><title>N</title>
+  <path class="w" d="M450 210V270M1060 110H1070M450 270H530M910 300H920M530 270V330M530 330H920M920 330V300M920 300H1070M1070 300V110"/>
+</g>
+<g id="net-L"><title>L</title>
+  <path class="w" d="M860 110H1000"/>
+</g>
+<g id="net-G"><title>G</title>
+  <path class="w" d="M300 180H420"/>
+</g>
+<g id="net-S"><title>S</title>
+  <path class="w" d="M770 300H850"/>
+</g>
+<path class="s" d="M215 248H237M219 253H233M223 258H229"/>
+<g id="R1"><title>R1</title>
+  <g transform="translate(100 180) rotate(-90)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text x="100" y="160" text-anchor="middle"><tspan class="id">R1</tspan><tspan class="v" dx="6">220 Ω</tspan></text>
+</g>
+<g id="SSR1"><title>SSR1</title>
+  <g transform="translate(270 180)"><path class="w" d="M-30 0H-10V14M-10 26V40H-30M30 0H14V14M14 26V40H30"/><path class="s" d="M-24 -14H24V54H-24ZM-17 14H-3L-10 26ZM-17 26H-3M8 14H20M8 26H20M8 14L11 26L14 14M14 26L17 14L20 26"/><path class="s" d="M-1 17H3"/><path class="si" d="M6 17l-4 -2v4z"/><path class="s" d="M-1 23H3"/><path class="si" d="M6 23l-4 -2v4z"/></g>
+  <text x="270" y="153" text-anchor="middle"><tspan class="id">SSR1</tspan><tspan class="v" dx="6">Ift 5 mA</tspan></text>
+</g>
+<g id="TRIAC1"><title>TRIAC1</title>
+  <g transform="translate(450 180)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="w" d="M-30 0H-23L-12 9"/><path class="s" d="M-12 -9H12M-12 9H12M-12 -9L-6 9L0 -9M0 9L6 -9L12 9"/></g>
+  <text class="id" x="472" y="176" text-anchor="start">TRIAC1</text>
+  <text class="v" x="472" y="195" text-anchor="start">Igt 10 mA (20 mA)</text>
+</g>
+<g id="LAMP1"><title>LAMP1</title>
+  <g transform="translate(830 110) rotate(-90) scale(1 -1)"><path class="w" d="M0 -30V-13M0 13V30"/><circle class="s" cy="0" r="13"/><path class="s" d="M-9.2 -9.2L9.2 9.2M-9.2 9.2L9.2 -9.2"/></g>
+  <text x="830" y="90" text-anchor="middle"><tspan class="id">LAMP1</tspan><tspan class="v" dx="6">2 A (24 V)</tspan></text>
+</g>
+<g id="V1"><title>V1</title>
+  <g transform="translate(1030 110) rotate(-90)"><path class="w" d="M0 -30V-13M0 13V30"/><circle class="s" cy="0" r="13"/><path class="s" d="M0 -8C-7 -8 -7 0 0 0S7 8 0 8"/><path class="s" d="M5 -21H12M8.5 -24.5V-17.5"/></g>
+  <text x="1030" y="90" text-anchor="middle"><tspan class="id">V1</tspan><tspan class="v" dx="6">±34 V 50 Hz</tspan></text>
+  <text class="n" x="1030" y="140" text-anchor="middle">交流 24 V</text>
+</g>
+<g id="R2"><title>R2</title>
+  <g transform="translate(800 240) rotate(-90)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text x="800" y="220" text-anchor="middle"><tspan class="id">R2</tspan><tspan class="v" dx="6">180 Ω</tspan></text>
+</g>
+<g id="R3"><title>R3</title>
+  <g transform="translate(740 300) rotate(-90)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text x="740" y="280" text-anchor="middle"><tspan class="id">R3</tspan><tspan class="v" dx="6">100 Ω</tspan></text>
+</g>
+<g id="C1"><title>C1</title>
+  <g transform="translate(880 300) rotate(-90)"><path class="w" d="M0 -30V-4M0 4V30"/><path class="s" d="M-14 -4H14M-14 4H14"/></g>
+  <text x="880" y="280" text-anchor="middle"><tspan class="id">C1</tspan><tspan class="v" dx="6">100 nF</tspan></text>
+</g>
+<circle class="dot" cx="640" cy="110" r="3.6"/>
+<circle class="dot" cx="700" cy="110" r="3.6"/>
+<circle class="dot" cx="920" cy="300" r="3.6"/>
+<text class="net" x="35" y="171" text-anchor="middle">OUT</text>
+<text class="net" x="627.34" y="211" text-anchor="middle">X</text>
+<text class="net" x="185" y="171" text-anchor="middle">A</text>
+<text class="net" x="743.33" y="101" text-anchor="middle">T</text>
+<text class="net" x="930" y="101" text-anchor="middle">L</text>
+<text class="net" x="490" y="261" text-anchor="middle">N</text>
+<text class="net" x="360" y="171" text-anchor="middle">G</text>
+<text class="net" x="810" y="291" text-anchor="middle">S</text>
+</svg>

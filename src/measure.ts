@@ -93,8 +93,8 @@ export function oversOf(doc: Doc, run: Run): Over[] {
     if (from !== null && (unit === "V" || long >= run.end / 200)) out.push({ id, unit, most, limit, from });
   };
   for (const e of doc.elements) {
-    // of a regulator, and of the transistor of an optocoupler, from what goes in there to what comes out
-    const [a, b] = isThrough(e) ? [e.nets[1], e.nets[0]] : isPaired(e) ? [e.nets[0], e.nets[e.kind === "CMC" ? 2 : 1]!] : isChip(e) ? [e.nets[0], GND] : endsOf(e), i = run.i.get(e.form === "spdt" ? `${e.ref}/W` : e.ref);
+    // of a regulator, of the transistor of an optocoupler, and of what an SSR switches, from what goes in there to what comes out
+    const [a, b] = isThrough(e) ? [e.nets[1], e.nets[0]] : e.kind === "SSR" ? [e.nets[2]!, e.nets[3]!] : isPaired(e) ? [e.nets[0], e.nets[e.kind === "CMC" ? 2 : 1]!] : isChip(e) ? [e.nets[0], GND] : endsOf(e), i = run.i.get(e.form === "spdt" ? `${e.ref}/W` : e.kind === "SSR" ? `${e.ref}/C` : e.ref);
     if (!i) continue;
     look(e.ref, "V", e.max.V, (k) => volts(a, k) - volts(b, k));
     look(e.ref, "A", e.max.A, (k) => i[k]!);

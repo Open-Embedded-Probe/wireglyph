@@ -1,0 +1,52 @@
+title 交流の中のコイル
+V1   AC   GND  ±5V 1kHz
+L1   AC   GND  10m 6
+
+@drive
+  time 12m
+
+@show
+  slider V1 100Hz..10kHz
+  slider L1 1m..100m
+  wave AC
+  wave L1
+  zoom 9m..12m "落ち着いた後"
+  at 10.5m "落ち着いた後"
+  note "コイルは、電流の変化をじゃまします。交流では、電流が増え切る前に電圧の向きが変わるので、電流は小さく抑えられます。"
+  note "電圧がかかっている間、電流は増え続けます。だから、電流の頂点は、電圧の頂点より 4 分の 1 周ほど遅れて来ます。コンデンサーと逆です。"
+  note "周波数を上げるか、L1 を大きくすると、電流が減ります。「速い揺れほど通しにくい」ので、ノイズを止めるフィルターに使います。"
+
+@learn
+  need inductor sine frequency reactance capacitor
+  why "なぜ、始めの数回は片寄っているのか" "電圧が 0 V の所から始めると、最初の半周期はずっとプラスで、電流が増える一方だからです。片寄りは、コイルの線の抵抗で、だんだん消えます。トランスやモーターを入れた瞬間に大きな電流が流れるのも、これが原因の 1 つです。"
+  care "直流をかけると、ただの電線になる" "変化のない直流では、線の抵抗（ここでは 6 Ω）だけが残ります。交流用のリレーやトランスに、同じ電圧の直流をかけると、大きな電流で焼けてしまいます。"
+  care "電流が多すぎると、コイルでなくなる" "鉄心のあるコイルは、ある電流を超えると急にインダクタンスが減ります（飽和）。すると電流が一気に増えます。周波数を下げた時にも起こります。"
+  step 0.5m "始めの半周期です。電圧がずっとプラスだったので、電流は {I(L1)} まで増えました。落ち着いた後の頂点より、ずっと大きくなっています。"
+  step 10.25m "落ち着いた後です。AC は頂点の {V(AC)} ですが、電流はまだ {I(L1)} です。電流は、ちょうど増えている途中です。"
+  step 10.5m "AC が {V(AC)} まで下がった所で、電流が頂点の {I(L1)} に来ました。電圧がプラスだった間、ずっと増えてきた結果です。"
+  step 10.75m "AC は {V(AC)} です。逆向きの電圧が、電流を減らしています。今は {I(L1)} を通っている所です。"
+  step 10.5m V1=5000 "周波数を 5 kHz にすると、増える時間が 5 分の 1 になります。電流は頂点でも、この目盛りでは小さな {I(L1)} です。"
+  calc XL = 2 * pi * V1.hz * L1 Ω "リアクタンスです。交流に対する流れにくさを、抵抗と同じ Ω で表します。周波数か L1 を 2 倍にすると、2 倍になります。"
+  calc V1 / sqrt(XL ^ 2 + L1.ohms ^ 2) A "落ち着いた後の、電流の頂点です。線の抵抗は、直角三角形の辺のように足します。XL の方がずっと大きいので、ほとんど効きません。"
+  calc L1 / L1.ohms s "始めの片寄りが、約 3 分の 1 に減るまでの時間（時定数）です。"
+
+@style
+  lang ja
+
+@text en
+  title A coil on AC
+  zoom "once settled"
+  note "A coil works against any change of its current. On AC the voltage turns round before the current has grown far, so the current stays small."
+  note "The current grows for as long as there is a voltage. This is why it has its peak about a quarter of a cycle after the voltage, just the other way than with a capacitor."
+  note "A higher frequency or a larger L1 gives less current. As fast ripples get through less easily, coils are used in filters against noise."
+  why "Why the first few waves lie too high" "Starting at 0 V, the voltage is positive all through the first half cycle, and the current only grows. The resistance of the wire makes that shift fade. It is one reason why transformers and motors take a large current when turned on."
+  care "On DC it is nothing but a wire" "Without any change only the resistance of its wire is left, 6 Ω here. A relay or a transformer made for AC burns out on DC of the same voltage."
+  care "With too much current it is no longer a coil" "Above some current, a coil with an iron core suddenly loses most of its inductance: it saturates. The current then shoots up. A lower frequency can cause that too."
+  step "The first half cycle. The voltage was positive all the time, and the current has grown to {I(L1)}, far more than its later peaks."
+  step "Once settled. AC is at its peak, {V(AC)}, but the current is only {I(L1)}: it is still growing."
+  step "AC is down at {V(AC)}, and now the current has its peak, {I(L1)}. It has grown all the while the voltage was positive."
+  step "AC is at {V(AC)}. This voltage the other way makes the current shrink. It is just passing {I(L1)}."
+  step "At 5 kHz it has only a fifth of the time to grow. Even at its peak the current is small, {I(L1)}."
+  calc "The reactance: how hard it is for AC to get through, in Ω like a resistance. Twice the frequency or twice L1 doubles it."
+  calc "The peak of the current once settled. The resistance of the wire adds like the side of a right triangle. XL is so much larger that it hardly counts."
+  calc "How long it takes the shift at the start to shrink to about a third: the time constant."

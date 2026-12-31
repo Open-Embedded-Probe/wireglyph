@@ -108,6 +108,7 @@ pin MCU.IN  BTN  input
 | `TS1 OUT IN MCP9700 25C` | 温度センサーの IC。出力、電源の順。値は型番と、今の温度。温度に応じた電圧を出します。型番は `MCP9700`、`MCP9701`、`LM35`、`LM61`、`TMP36`。温度を書かなければ 25 ℃。3 本目の端子は GND につながります |
 | `ID1 OUT IN CH213` | 理想ダイオードの IC。出力、入力の順。ほとんど電圧を落とさずに一方向にだけ流し、流れすぎも抑えます。電源の逆接を防ぐのに使います。3 本目の端子は GND につながります |
 | `PC1 A K C E 50%` | フォトカプラ。LED のアノードとカソード、トランジスターのコレクターとエミッターの順。値は CTR で、LED の電流の何 % をトランジスターが流せるか。書かなければ 100 % |
+| `SSR1 A K C D 5mA zero` | ソリッドステートリレー（SSR）、フォトトライアック。LED のアノードとカソード、切り替える 2 つの端の順。値は、オンになる LED の電流。`zero` を付けると、両端の電圧が 0 V に近い（20 V 以下の）時だけオンになります。`5mA 10mA` のように、オンのままでいるのに要る電流も書けます。書かないと 1 mA です。`SSR1 A K C D 3mA 50m` のようにオンの時の抵抗を書くと、MOSFET で切り替えるもの（フォト MOS リレー、直流用の SSR）になり、直流も切れます |
 | `T1 A B C D 10:1 1m` | トランス。1 つ目のコイルの両端、2 つ目のコイルの両端の順。`A` と `C` が同じ向きの端で、図では点が付きます。値は巻数の比と、1 つ目のコイルのインダクタンス。インダクタンスは書かなくてもかまいません |
 | `CMC1 A B C D 2uH` | コモンモードチョーク。2 本の線が通り、`A` は `C` へ、`B` は `D` へつながります。値は、それぞれのコイルのインダクタンス。100 MHz でのインピーダンスしかわからない時は、90 Ω で約 140 nH です |
 | `V1 A B 5V` | 電圧源。＋の側が先。回路全体の電源ではない電圧や、つまみで変えたい電圧に使います |
@@ -977,7 +978,8 @@ R6  LOAD GND  10
 - `CH217` はオンの時 70 mΩ です。抑える電流は、出力が 5 V なら決めた値、0 V ならその 60 % とし、間はまっすぐ結びます。電源が 2.2 V に届くまでは働かず、2.0 V を下回ると切れます。`CH213` は 160 mΩ で、1.3 A までに抑えます（出力が 0.95 V より低ければ 0.25 A）。どちらも、熱で止まる働き、オンになる時の遅れ、切れた後に出力を放電する働きは扱いません。
 - `TPS2553` はオンの時 85 mΩ です。電源が 2.35 V に届くまでは働きません。実物の電流は、同じ抵抗でも 6 % ほどばらつきます（20 kΩ、25 ℃ の時）。出力から電源へ逆に流れた時に切る働き、オンになる時の遅れ、熱で止まる働きは扱いません。
 - 型番を書いたレギュレーターは、データシートの代表値に合わせます。`NJU7223` の流せる電流は、最大定格の 0.7 A です。`MCP1703` は、出力をショートした時の 0.4 A です。電流が増えた時に自分で使う電流も増えること（`LP2950` は 100 mA で約 8 mA）と、熱で止まる働きは扱いません。
-- 型番のないレギュレーターが自分で使う電流はなく、出せる電流に限りはありません。フォトカプラの LED の Vf は約 1.2 V で、切り替わりの遅れは扱いません。
+- トランスの 1 次側や SSR の先のように、GND とつながっていない部分の電圧は、そこにある最初の電圧源の、後に書いた側の線を 0 V として数えます。
+- 型番のないレギュレーターが自分で使う電流はなく、出せる電流に限りはありません。フォトカプラと SSR の LED の Vf は約 1.2 V で、切り替わりの遅れは扱いません。
 - トランスに損失はなく、2 つのコイルは完全に結び付いています。直流は伝わりません。鉄心の飽和は扱わないので、コイルの電流はどこまでも増えます。
 - コモンモードチョークにも損失はなく、2 つのコイルは完全に結び付いています。実物ではわずかに結び付いていない分があり、信号も少しだけ遅れます。
 - リセッタブルヒューズは、500 mA のもので冷えた時 0.6 Ω、8 A で約 0.15 秒、切れた後の熱は約 0.5 W です。ほかの電流のものは、これに比例させています。どれも代表的な値で、周りの温度は 25 ℃ とし、一度切れた後に抵抗が少し増えたままになることは扱いません。
@@ -1282,8 +1284,7 @@ R6  LOAD GND  10
 | リレーを IC で動かす | ★★☆☆☆ | [relay-ic.glyph](examples/relay-ic.glyph) | [SVG](examples/relay-ic.svg) |
 | 3.3 V の電源だけで、リレーを動かす | ★★☆☆☆ | [relay-mos.glyph](examples/relay-mos.glyph) | [SVG](examples/relay-mos.svg) |
 | 押した後も動き続けるリレー | ★★★☆☆ | [relay-hold.glyph](examples/relay-hold.glyph) | [SVG](examples/relay-hold.svg) |
-| 交流のランプの明るさを変える | ★★★★☆ | [triac.glyph](examples/triac.glyph) | [SVG](examples/triac.svg) |
-| 交流が 0 V を通る時を知る | ★★★☆☆ | [zero-cross.glyph](examples/zero-cross.glyph) | [SVG](examples/zero-cross.svg) |
+| フォト MOS リレーで、離れた 12 V を切る | ★★☆☆☆ | [ssr-dc.glyph](examples/ssr-dc.glyph) | [SVG](examples/ssr-dc.svg) |
 | 高い電圧のヒーターを IGBT で入り切りする | ★★★★☆ | [igbt.glyph](examples/igbt.glyph) | [SVG](examples/igbt.svg) |
 | モーター | ★★★☆☆ | [motor.glyph](examples/motor.glyph) | [SVG](examples/motor.svg) |
 | モーターが回り始める時の電流 | ★★★☆☆ | [motor-start.glyph](examples/motor-start.glyph) | [SVG](examples/motor-start.svg) |
@@ -1314,6 +1315,27 @@ R6  LOAD GND  10
 | 流れる電流を、磁気で測る ACS712 | ★★☆☆☆ | [current-hall.glyph](examples/current-hall.glyph) | [SVG](examples/current-hall.svg) |
 | 電流を測る IC を I2C でつなぐ | ★★★★☆ | [current-ic.glyph](examples/current-ic.glyph) | [SVG](examples/current-ic.svg) |
 
+### 交流を扱う
+
+| 回路 | 難しさ | テキスト | 図 |
+|---|---|---|---|
+| 交流と直流で、ランプを同じ明るさにする | ★★☆☆☆ | [ac-lamp.glyph](examples/ac-lamp.glyph) | [SVG](examples/ac-lamp.svg) |
+| 交流の中のコンデンサー | ★★☆☆☆ | [ac-capacitor.glyph](examples/ac-capacitor.glyph) | [SVG](examples/ac-capacitor.svg) |
+| 交流の中のコイル | ★★☆☆☆ | [ac-coil.glyph](examples/ac-coil.glyph) | [SVG](examples/ac-coil.svg) |
+| コイルと抵抗で、交流の電圧を分ける | ★★★☆☆ | [ac-series.glyph](examples/ac-series.glyph) | [SVG](examples/ac-series.svg) |
+| 力率と、それを直すコンデンサー | ★★★☆☆ | [power-factor.glyph](examples/power-factor.glyph) | [SVG](examples/power-factor.svg) |
+| トランスで電圧を変える | ★★☆☆☆ | [transformer.glyph](examples/transformer.glyph) | [SVG](examples/transformer.svg) |
+| トランスの電圧は、流すほど下がる | ★★★☆☆ | [transformer-load.glyph](examples/transformer-load.glyph) | [SVG](examples/transformer-load.svg) |
+| リレーで交流のランプを入り切りする | ★★☆☆☆ | [relay-ac.glyph](examples/relay-ac.glyph) | [SVG](examples/relay-ac.svg) |
+| SSR で交流のランプを入り切りする | ★★☆☆☆ | [ssr.glyph](examples/ssr.glyph) | [SVG](examples/ssr.svg) |
+| 波の数でヒーターの強さを変える | ★★★☆☆ | [ssr-cycles.glyph](examples/ssr-cycles.glyph) | [SVG](examples/ssr-cycles.svg) |
+| 交流が 0 V を通る時を知る | ★★★☆☆ | [zero-cross.glyph](examples/zero-cross.glyph) | [SVG](examples/zero-cross.svg) |
+| 交流のランプの明るさを変える | ★★★★☆ | [triac.glyph](examples/triac.glyph) | [SVG](examples/triac.svg) |
+| フォトトライアックで、大きなトライアックを動かす | ★★★★☆ | [optotriac.glyph](examples/optotriac.glyph) | [SVG](examples/optotriac.svg) |
+| 交流が来ているかを、切り離して知る | ★★★☆☆ | [mains-present.glyph](examples/mains-present.glyph) | [SVG](examples/mains-present.svg) |
+| 電流トランスで、交流の電流を測る | ★★★☆☆ | [current-transformer.glyph](examples/current-transformer.glyph) | [SVG](examples/current-transformer.svg) |
+| 交流の電圧を、マイコンで測る | ★★★☆☆ | [ac-voltage.glyph](examples/ac-voltage.glyph) | [SVG](examples/ac-voltage.svg) |
+
 ### 電源を作る、切り替える
 
 | 回路 | 難しさ | テキスト | 図 |
@@ -1328,9 +1350,12 @@ R6  LOAD GND  10
 | 電源が揺れても変わらない電圧を作る | ★★☆☆☆ | [reference.glyph](examples/reference.glyph) | [SVG](examples/reference.svg) |
 | ツェナーダイオードで一定の電圧を作る | ★★☆☆☆ | [supply-zener.glyph](examples/supply-zener.glyph) | [SVG](examples/supply-zener.svg) |
 | ツェナーダイオードにトランジスターを足した電源 | ★★★☆☆ | [supply-transistor.glyph](examples/supply-transistor.glyph) | [SVG](examples/supply-transistor.svg) |
+| 整流だけでは、電圧が 0 V まで下がる | ★★☆☆☆ | [rectifier-bare.glyph](examples/rectifier-bare.glyph) | [SVG](examples/rectifier-bare.svg) |
 | 交流から直流を作る | ★★★☆☆ | [rectifier.glyph](examples/rectifier.glyph) | [SVG](examples/rectifier.svg) |
 | トランスとダイオード 4 本で直流を作る | ★★★☆☆ | [rectifier-bridge.glyph](examples/rectifier-bridge.glyph) | [SVG](examples/rectifier-bridge.svg) |
 | 中点のあるトランスとダイオード 2 本で直流を作る | ★★★☆☆ | [rectifier-center.glyph](examples/rectifier-center.glyph) | [SVG](examples/rectifier-center.svg) |
+| 1 つの交流から、プラスとマイナスの電源を作る | ★★★☆☆ | [supply-dual.glyph](examples/supply-dual.glyph) | [SVG](examples/supply-dual.svg) |
+| コンセントから、5 V の電源を作る | ★★★☆☆ | [ac-supply.glyph](examples/ac-supply.glyph) | [SVG](examples/ac-supply.svg) |
 | 交流から、2 倍の高さの直流を作る | ★★★☆☆ | [doubler.glyph](examples/doubler.glyph) | [SVG](examples/doubler.svg) |
 | ダイオードとコンデンサーを重ねて、4 倍の電圧を作る | ★★★★☆ | [multiplier.glyph](examples/multiplier.glyph) | [SVG](examples/multiplier.svg) |
 | コンデンサーで高い電圧を作る | ★★★☆☆ | [charge-pump.glyph](examples/charge-pump.glyph) | [SVG](examples/charge-pump.svg) |

@@ -96,6 +96,18 @@ test("an optocoupler carries so much of the current through its LED", () => {
   assert.ok(v(run("power V24 24\npower VDD 3.3\nR1 V24 A 2.2k\nPC1 A GND O GND 100%\nR2 VDD O 10k"), "O") < 0.1);
 });
 
+test("an SSR with a triac turns on by its LED and off where its current ends; one that waits for 0 V does not turn on at the top of a wave", () => {
+  const on = (more: string, volts = "±34V 50Hz") => run(`V1 L N ${volts}\nR1 L T 24\nSSR1 A GND T N ${more}\nR2 OUT A 220\npart MCU 3.3V\npin MCU.OUT OUT output\n@drive\ntime 60m\nMCU.OUT on 4m..33m`), lit = 1 / 270;
+  const any = on("5mA"), zero = on("5mA zero"), less = on("20mA"), top = 34 - 0.9;
+  near(i(any, "SSR1", 20e-3), (3.3 - 1.19) * lit, 0.02); near(i(any, "SSR1/C", 5e-3), top / 24.05, 0.01); near(i(any, "SSR1/C", 15e-3), -top / 24.05, 0.01);
+  near(i(zero, "SSR1/C", 5e-3), 0); near(i(zero, "SSR1/C", 15e-3), -top / 24.05, 0.01); near(i(less, "SSR1/C", 15e-3), 0);
+  near(i(any, "SSR1/C", 35e-3), -top / 24.05, 0.01); near(i(any, "SSR1/C", 45e-3), 0); // the LED is out, but the half wave goes on to its end
+  near(v(any, "N", 15e-3), 0); near(v(any, "L", 15e-3), -34, 0.01); // of what is kept apart, all is counted from the far end of its source
+  near(i(on("5mA", "24V"), "SSR1/C", 50e-3), 23.1 / 24.05, 0.01); // on DC it never turns off
+  const mos = on("5mA 1", "24V"); near(i(mos, "SSR1/C", 20e-3), 24 / 25, 0.01); near(i(mos, "SSR1/C", 50e-3), 0); near(i(on("5mA 1"), "SSR1/C", 15e-3), -34 / 25, 0.01);
+  assert.match(errors("SSR1 A K C D 5mA 1 zero")[0]!, /SSR1 may say at what current/); assert.match(errors("SSR1 A K C C 5mA")[0]!, /two ends of SSR1 are on C/);
+});
+
 test("chips wired as they usually are, among anything and on any net: all are drawn, right and with nothing over anything", () => {
   for (let seed = 1; seed <= 700; seed++) {
     const text = chips(seed), doc = parse(text), { layout: l, diagnostics } = layout(doc, seed % 2 === 0);
@@ -120,7 +132,7 @@ test("circuits with chips are worked out, what flows into a net flows out of it,
     for (const e of doc.elements) {
       const [a, b, c, d] = e.nets as [string, string, string, string];
       if (e.kind === "Q" || e.kind === "M") { add(a, e.ref, 1); add(b, `${e.ref}/B`, 1); add(c, e.ref, -1); add(c, `${e.ref}/B`, -1); }
-      else if (e.kind === "PC") { add(a, e.ref, 1); add(b, e.ref, -1); add(c, `${e.ref}/C`, 1); add(d, `${e.ref}/C`, -1); }
+      else if (e.kind === "PC" || e.kind === "SSR") { add(a, e.ref, 1); add(b, e.ref, -1); add(c, `${e.ref}/C`, 1); add(d, `${e.ref}/C`, -1); }
       else if (e.chip) { add(a, e.ref, -1); if (e.kind === "REG") add(b, e.ref, 1); }
       else { add(a, e.ref, 1); add(b, e.ref, -1); }
     }

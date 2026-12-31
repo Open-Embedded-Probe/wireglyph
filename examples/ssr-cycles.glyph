@@ -1,0 +1,65 @@
+title 波の数でヒーターの強さを変える
+V1     L    N    ±34V 50Hz    "交流 24 V"
+LOAD1  L    T    2A 24V   "ヒーター"
+SSR1   A    GND  T   N    5mA zero
+R1     OUT  A    220
+part MCU  3.3V  max 25mA
+pin MCU.OUT  OUT  output
+
+@drive
+  time 400m
+  MCU.OUT on 5m..65m every 200m times 2
+
+@show
+  slider MCU.OUT 0%..100%
+  wave LOAD1
+  zoom 0m..80m "流す波の始めと終わり"
+  at 25m
+  note "OUT は 0.2 秒を 1 組として、そのうちの何割かだけ High になります。その間の波は丸ごと流れ、残りはまったく流れません。ヒーターの平均の強さは、流した波の数で決まります。"
+  note "ヒーターは、温まるのも冷めるのも遅いので、流す時と流さない時があっても、温度はほとんど揺れません。温度を保つ装置（オーブンやはんだごて）でよく使う方法です。"
+  note "波は 0 V の近くから流れ始め、0 V で終わります。波の途中で入れる方法に比べて、雑音がとても少なくなります。"
+  note "ランプに使うと、ちらつきが目に見えます。明るさを変えるなら、波の途中で入れる方法（位相制御）を使います。"
+
+@learn
+  need ssr pwm sine rms power
+  need "波は半分ずつ流れる" "交流は 1 周期に 2 回、0 V を通ります。SSR はそこでしか切れないので、流れる量は半周期（50 Hz なら 10 ms）ずつ増えたり減ったりします。"
+  why "なぜ、普通の PWM のように速くしないのか" "この SSR は、交流が 0 V を通る所でしか入り切りできないからです。1 組を 0.2 秒にすると、半周期が 20 個入るので、強さは 5 % 刻みになります。もっと細かくしたい時は、1 組を 1〜2 秒に延ばします。"
+  care "熱くなりすぎた時の守りを、別に付ける" "SSR が壊れる時は、つながったままになることが多く、マイコンからは止められません。ヒーターには、温度で切れる温度ヒューズやサーモスタットを、必ず直列に入れます。"
+  care "機械式のリレーでは、寿命が短くなる" "0.2 秒ごとに入り切りすると、1 日で 40 万回を超えます。接点のあるリレーは、数万〜数十万回で寿命が来ます。リレーを使うなら、1 組を数十秒より長くします。"
+  step 3m "OUT は Low です。L は {V(L)} まで上がっていますが、SSR1 はオフで、ヒーターに電流は流れません。"
+  step 7m "5 ms で OUT が High になり、LED が光りました。L は {V(L)} です。0 V からまだ遠いので、SSR1 は待っています。"
+  step 25m "8 ms で波が 0 V に近づいた時にオンになり、それからは波が丸ごと流れています。今は頂点で、ヒーターの電流は {I(LOAD1)} です。"
+  step 67m "OUT は 65 ms で Low に戻りましたが、流れ始めた波は最後まで流れます。今も {I(LOAD1)} です。70 ms で 0 V を通ると切れます。"
+  step 125m "次の組まで休みます。L は {V(L)} でも、ヒーターの電流はほぼ 0 です。200 ms から、同じことをくり返します。"
+  step 125m MCU.OUT=80 "つまみで割合を 80 % にすると、この時刻でも {I(LOAD1)} が流れています。1 組の中で流す波が増え、ヒーターは強くなります。"
+  calc MCU.OUT * MCU.OUT.period / (1 / V1.hz / 2) "1 組の中で流す半波の数です。High の時間を、半周期の長さで割ります。途中から流れる半波があるので、図では少し多く見えます。"
+  calc P = 24V * 2A W "ずっと流した時の電力です。24 V は、頂点 34 V の交流の実効値です。"
+  calc MCU.OUT * P W "この割合で流した時の、平均の電力です。"
+  calc 24 * 3600s / MCU.OUT.period "1 日に入り切りする回数です。機械式のリレーなら、この回数で接点が減ります。"
+
+@style
+  lang ja
+
+@text en
+  title Setting a heater by the number of waves
+  V1 "24 V AC"
+  LOAD1 "heater"
+  zoom "how a group of waves begins and ends"
+  note "OUT is High for a share of each 0.2 seconds. The waves in that time go through whole, and nothing does in the rest. The average power of the heater goes by the number of waves let through."
+  note "A heater warms up and cools down slowly, so its temperature hardly follows. This is common where a temperature is held, as in ovens and soldering irons."
+  note "The current begins near 0 V and ends at 0 V. That makes far less noise than turning on in the middle of a wave."
+  note "A lamp would visibly flicker. To dim one, turn it on part of the way through each half wave instead, which is called phase control."
+  need "It goes by half waves" "AC passes 0 V twice in each cycle. As the SSR turns off only there, what flows goes up and down by half cycles, 10 ms each at 50 Hz."
+  why "Why it is not as fast as other PWM" "This SSR switches only where the AC passes 0 V. There are 20 half cycles in 0.2 seconds, which gives steps of 5 %. For finer steps make it 1 or 2 seconds."
+  care "Add something else against overheating" "An SSR that fails often stays on, and the microcontroller cannot stop it. Always put a thermal fuse or a thermostat, which opens by heat, in series with a heater."
+  care "A relay with contacts would wear out" "Switching every 0.2 seconds makes more than 400,000 times a day. Contacts last for some tens or hundreds of thousands. With such a relay make it longer than some tens of seconds."
+  step "OUT is Low. L has risen to {V(L)}, but SSR1 is off and nothing flows in the heater."
+  step "At 5 ms OUT went High and the LED is lit. L is at {V(L)}, still far from 0 V, so SSR1 waits."
+  step "It turned on at 8 ms, as the wave came near 0 V, and whole waves have gone through since. This is the top of one, with {I(LOAD1)} in the heater."
+  step "OUT went Low at 65 ms, but a wave that has begun goes on to its end. {I(LOAD1)} still flow. At 70 ms, at 0 V, it turns off."
+  step "Now it rests. L is at {V(L)}, and next to nothing flows in the heater. From 200 ms on it all begins again."
+  step "With the slider at 80 %, {I(LOAD1)} flow at this moment too. More waves get through each time, and the heater gets stronger."
+  calc "How many half waves get through each time: the time High over the length of a half cycle. The picture has a little more, as one of them begins part of the way."
+  calc "The power if it were on all the time. 24 V is the RMS value of an AC with a peak of 34 V."
+  calc "The average power at this share."
+  calc "How often it switches in a day. This is what would wear out the contacts of a relay."

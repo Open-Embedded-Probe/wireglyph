@@ -1,0 +1,68 @@
+title フォトトライアックで、大きなトライアックを動かす
+V1      L    N    ±34V 50Hz    "交流 24 V"
+R1      OUT  A    220
+SSR1    A    GND  G   X    5mA
+R2      T    X    180
+TRIAC1  T    G    N   10mA 20mA
+LAMP1   L    T    2A 24V
+R3      T    S    100
+C1      S    N    100n
+part MCU  3.3V  max 25mA
+pin MCU.OUT  OUT  output
+
+@drive
+  time 60m
+  MCU.OUT on 13m..13.5m every 10m times 4
+
+@show
+  slider MCU.OUT 1m..9m
+  slider R2 100..4.7k
+  wave LAMP1
+  wave SSR1
+  zoom 12.5m..14.5m "オンになる所"
+  at 25m
+  note "フォトトライアック（SSR1）が流せる電流は、0.1 A ほどまでです。そこで、大きな電流は TRIAC1 に任せ、SSR1 はそのゲートに電流を流すだけにします。SSR の中身も、多くはこの形です。"
+  note "SSR1 は、いつでもオンになれる型です。0 V からどれだけ待って合図を出すかで、ランプの明るさが変わります。ゼロクロス型では、この使い方はできません。"
+  note "R3 と C1（スナバー）は、TRIAC1 にかかる電圧の変わり方をゆるめます。モーターなどのコイルで、切れなくなるのを防ぎます。"
+  note "図は、学びやすいように交流 24 V にしました。コンセントの 100 V は命にかかわります。使う時は、組み立て済みの SSR を選びます。"
+
+@learn
+  need ssr thyristor sine isolation ohm rms
+  why "なぜ、ゲートの電流を T から取るのか" "交流の側に、別の電源を用意しなくて済むからです。T は TRIAC1 がオフの間だけ電圧が高く、ゲートに電流を流せます。オンになると T は約 1 V に下がり、ゲートの電流も自然に止まります。電流の向きも、いつも TRIAC1 に合います。"
+  care "R2 は、いちばん高い電圧の時で決める" "頂点で合図を出すと、R2 に頂点の電圧がかかります。その時の電流が、SSR1 が短い間に流せる大きさ（1 A など）を超えないようにします。100 V の交流なら、360 Ω ほどがよく使われます。"
+  care "ゼロクロス型と、取り違えない" "形も足の並びも同じで、型番だけが違います。例えば MOC3041 はゼロクロス型、MOC3021 はいつでもオンになる型です。明るさを変えるなら後の方、入り切りだけなら前の方を選びます。"
+  care "TRIAC1 に触れない、放熱器にも注意する" "金属の部分が、中で交流につながっている品があります。放熱器を付ける時は、絶縁された品を選ぶか、絶縁のシートをはさみます。"
+  step 11.5m "交流 L は {V(L)} です。TRIAC1 も SSR1 もオフなので、T は L と同じ {V(T)} で、LAMP1 はついていません。R3 と C1 を通るわずかな電流だけが流れています。"
+  step 13.001m "OUT が High になり、R1 を通って {I(SSR1)} が LED に流れました。SSR1 がオンになり、N から TRIAC1 のゲート、SSR1、R2 を通って T へ電流が流れます。それが TRIAC1 をオンにします。"
+  step 13.3m "TRIAC1 がオンになりました。T は {V(T)} まで下がり、LAMP1 に {I(LAMP1)} が流れています。T の電圧がほとんどなくなったので、ゲートの電流はひとりでに止まり、大きな電流はすべて TRIAC1 が受け持ちます。"
+  step 17m "OUT はもう Low です。それでも TRIAC1 は、自分に {I(LAMP1)} が流れているので、オンのままです。20 ms で電流がなくなると切れます。"
+  step 25m "次の合図は 23 ms に来ました。今度は L が {V(L)} とプラスで、電流は T から R2、SSR1、ゲートへと、さっきと逆向きに流れてオンにしました。LAMP1 には {I(LAMP1)} が流れています。"
+  step 13.3m R2=4.7k "R2 を大きくしすぎると、ゲートには {I(R2)} しか流れません。TRIAC1 が要る 10 mA に届かないので、オンになりません。LAMP1 の電流は {I(LAMP1)} です。"
+  calc V1 / R2 A "頂点で合図を出した時に、SSR1 とゲートに流れる電流の上限です。TRIAC1 がすぐにオンになって T が下がるので、流れるのは一瞬です。"
+  calc 10mA * R2 + 1.6V V "TRIAC1 をオンにできる、T の最小の電圧です。ゲートに要る 10 mA が R2 を通る分に、SSR1 とゲートに残る約 1.6 V を足します。L がこれより低い間は、合図を出してもつきません。"
+  calc 2 * pi * V1.hz * C1 * V1 A "オフの間に、C1 を通って流れる電流の頂点です。小さな負荷では、これだけで動いてしまうことがあります。"
+
+@style
+  lang ja
+
+@text en
+  title A phototriac turning on a larger triac
+  V1 "24 V AC"
+  zoom "turning on"
+  note "A phototriac (SSR1) carries only up to about 0.1 A. So the large current is left to TRIAC1, and SSR1 only feeds its gate. Most solid state relays are like this inside."
+  note "SSR1 is of a kind that can turn on at any time. How long the signal waits after 0 V sets how bright the lamp is. A zero-cross type cannot do this."
+  note "R3 and C1, the snubber, slow down the voltage across TRIAC1. With coils such as motors, this keeps it from failing to turn off."
+  note "The circuit uses 24 V AC to make it easier to learn. The voltage of a wall socket can kill. For real use take a ready-made SSR."
+  why "Why the gate takes its current from T" "So the AC side needs no supply of its own. T has a voltage only while TRIAC1 is off, and then it can feed the gate. Once TRIAC1 is on, T falls to about 1 V and the current of the gate ends by itself. Its direction always suits TRIAC1, too."
+  care "Choose R2 for the highest voltage" "With a signal at the top of the wave, all of that is across R2. Keep the current then below what SSR1 can take for a short time, such as 1 A. For mains of 100 V, about 360 Ω is common."
+  care "Do not mix it up with a zero-cross type" "They look the same and have the same pins; only the number differs. A MOC3041 waits for 0 V, a MOC3021 turns on at any time. Take the latter for dimming and the former for on and off."
+  care "Do not touch TRIAC1, and mind its heat sink" "In some, the metal part is joined to the AC inside. With a heat sink take an insulated one, or put an insulating sheet between."
+  step "L is at {V(L)}. TRIAC1 and SSR1 are both off, so T is at {V(T)}, the same as L, and LAMP1 is dark. Only a little flows, through R3 and C1."
+  step "OUT has gone High and {I(SSR1)} flow through R1 into the LED. SSR1 turns on, and a current goes from N through the gate of TRIAC1, SSR1 and R2 to T. That turns TRIAC1 on."
+  step "TRIAC1 is on. T is down at {V(T)} and {I(LAMP1)} flow in LAMP1. With hardly any voltage left at T the current of the gate has ended by itself, and TRIAC1 carries all of the large current."
+  step "OUT is Low again. Yet TRIAC1 stays on, since {I(LAMP1)} flow through it. At 20 ms that current ends, and it turns off."
+  step "The next signal came at 23 ms. This time L is positive, at {V(L)}: the current went from T through R2 and SSR1 into the gate, the other way than before, and turned it on. {I(LAMP1)} flow in LAMP1."
+  step "With R2 too large, the gate gets only {I(R2)}. That is short of the 10 mA TRIAC1 needs, and it does not turn on. LAMP1 has {I(LAMP1)}."
+  calc "The most that can flow in SSR1 and the gate, with a signal at the top of the wave. TRIAC1 turns on at once and T falls, so it lasts only for a moment."
+  calc "The least voltage of T that can turn TRIAC1 on: what the 10 mA for its gate make in R2, and about 1.6 V across SSR1 and the gate. While L is lower, a signal does nothing."
+  calc "The peak of the current through C1 while off. A small load may already work with that."

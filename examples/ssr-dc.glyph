@@ -1,0 +1,58 @@
+title フォト MOS リレーで、離れた 12 V を切る
+V1     P    N    12V          "別の機器の 12 V"
+LAMP1  P    D    500mA 12V
+SSR1   A    GND  D   N    3mA 100m
+R1     OUT  A    220
+part MCU  3.3V  max 25mA
+pin MCU.OUT  OUT  output
+
+@drive
+  time 10m
+  MCU.OUT on 2m..7m
+
+@show
+  slider R1 100..2.2k
+  slider LAMP1 100m..2
+  wave LAMP1
+  wave D
+  measure current SSR1 min 3m
+  note "フォト MOS リレー（MOSFET 出力の SSR）は、光で 2 つの MOSFET をオンにします。合図を消せばすぐに切れるので、直流にも交流にも使えます。"
+  note "12 V の側とマイコンの側は、電線でつながっていません。相手の機器の GND とつなぎたくない時や、相手がどんな回路か分からない時に向きます。機械式のリレーの代わりになります。"
+  note "例は TLP241A に近い値です（40 V、2 A まで、オンの抵抗 0.1〜0.15 Ω、LED は 3 mA あれば必ずオン）。"
+
+@learn
+  need ssr mosfet led isolation ohm power
+  why "なぜ、MOSFET が 2 つ、向かい合わせなのか" "MOSFET 1 つでは、中のダイオードを通って逆向きの電流が流れてしまうからです。向かい合わせに 2 つ並べると、片方のダイオードが必ず止めるので、どちら向きの電流も切れます。"
+  care "コイルの相手には、ダイオードを足す" "モーターやソレノイドを切ると、高い電圧が出ます。耐えられる電圧（この例では 40 V）を超えると壊れるので、相手に並べてダイオードを入れます。"
+  care "速い PWM には使えない" "オンになるまでに 1 ms 前後かかる品が多く、速く入り切りすると、途中の状態で熱くなります。この図では、その遅れを扱っていません。"
+  care "交流では、頂点の電圧で選ぶ" "24 V の交流は、頂点が 34 V です。40 V の品では余裕がほとんどありません。100 V の交流には、400 V や 600 V に耐える品を使います。"
+  step 1m "OUT は Low で、LED は消えています。MOSFET は 2 つともオフです。LAMP1 には電流が流れないので、D は P と同じ {V(D)} です。"
+  step 4m "OUT が High になり、LED に {I(SSR1)} が流れて光ります。中の小さな太陽電池がその光を受けて電圧を作り、MOSFET のゲートを押し上げてオンにします。"
+  step 4m "LAMP1 に {I(LAMP1)} が流れます。D は {V(D)} まで下がりました。オンの抵抗が小さいので、SSR1 にはほとんど電圧が残りません。"
+  step 8m "7 ms で OUT が Low に戻ると、すぐに切れて、D は {V(D)} に戻りました。トライアックと違い、直流でも切れます。"
+  step 4m R1=2.2k "R1 を 2.2 kΩ にすると、LED の電流は {I(SSR1)} です。必ずオンになる 3 mA に届きません。LAMP1 には電流が流れず、つきません。"
+  calc (MCU - 1.2V) / (R1 + 50Ω) A "LED の電流です。オンに要る 3 mA の 2 倍ほどあれば、熱や古さで LED が弱っても動きます。"
+  calc LAMP1 * SSR1.ohms V "SSR1 に残る電圧です。トライアックの約 1 V に比べて、ずっと小さくなります。"
+  calc LAMP1 ^ 2 * SSR1.ohms W "SSR1 が出す熱です。電流が 2 倍になると、4 倍になります。"
+
+@style
+  lang ja
+
+@text en
+  title Switching a 12 V supply apart with a photoMOS relay
+  V1 "the 12 V of another device"
+  note "In a photoMOS relay, an SSR with MOSFETs at its output, light turns on two MOSFETs. It turns off as soon as the signal ends, so it works with DC as well as AC."
+  note "No wire joins the 12 V side and that of the microcontroller. It suits where you do not want to share GND with another device, or do not know what is inside. It takes the place of a relay with contacts."
+  note "The values are close to a TLP241A: up to 40 V and 2 A, 0.1 to 0.15 Ω when on, and surely on with 3 mA in its LED."
+  why "Why two MOSFETs face each other" "Through the diode inside a single one, a current could flow the other way. With two facing each other one of the diodes always blocks, so it holds back a current in either direction."
+  care "Add a diode with a coil" "Turning off a motor or a solenoid makes a high voltage. Above what it stands, 40 V here, it breaks, so put a diode across the coil."
+  care "Not for fast PWM" "Many take about 1 ms to turn on. Switched fast, it is half on for much of the time and gets hot. That delay is left out here."
+  care "With AC go by the peak" "24 V AC has a peak of 34 V, which leaves hardly any room below 40 V. For mains of 100 V take one that stands 400 V or 600 V."
+  step "OUT is Low and the LED is dark. Both MOSFETs are off. No current flows in LAMP1, so D is at {V(D)}, the same as P."
+  step "OUT goes High, and {I(SSR1)} light the LED. Tiny solar cells inside turn its light into a voltage that lifts the gates of the MOSFETs and turns them on."
+  step "{I(LAMP1)} flow in LAMP1. D is down at {V(D)}: with so little resistance, hardly any voltage stays across SSR1."
+  step "At 7 ms OUT went Low, it turned off at once, and D is back at {V(D)}. Unlike a triac, it can turn off DC."
+  step "With 2.2 kΩ for R1 the LED gets {I(SSR1)}. That is short of the 3 mA that surely turn it on. Nothing flows in LAMP1, and it stays dark."
+  calc "The current of the LED. With about twice the 3 mA it needs, it still works when heat and age have weakened the LED."
+  calc "The voltage left across SSR1, far less than the 1 V or so of a triac."
+  calc "The heat in SSR1. With twice the current it is four times as much."

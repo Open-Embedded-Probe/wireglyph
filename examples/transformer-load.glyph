@@ -1,0 +1,57 @@
+title トランスの電圧は、流すほど下がる
+V1   P1   P2   ±141V 50Hz  "100 V の交流"
+T1   P1   P2   W   GND   6.9:1
+R1   W    S    6           "巻線の抵抗"
+R2   S    GND  30          "使う側"
+frame "実物のトランス" T1 R1
+
+@drive
+  time 40m
+
+@show
+  slider R2 20..3k
+  slider R1 1..20
+  wave W S together
+  wave R2
+  at 25m
+  note "実物のトランスのコイルは、細い線を長く巻いたものなので、抵抗があります。電流を多く取り出すほど、そこで電圧が減ります。"
+  note "「12 V 0.4 A」と書かれた小さなトランスは、0.4 A を流した時に 12 V になるように作られています。何もつながないと、14 V 以上出ます。"
+  note "R2 を大きくする（あまり流さない）と、S は W に近づきます。大きなトランスほど線が太く、この差は小さくなります。"
+
+@learn
+  need transformer source-ohms divider rms ohm
+  why "なぜ、書いてある電圧より高く出るのか" "表示は、定格の電流を流した時の実効値だからです。何も流さなければ、巻線の抵抗で減る分がありません。10 VA より小さなトランスでは、2 割以上高く出るものも珍しくありません。"
+  care "後ろの部品は、高い方の電圧で選ぶ" "コンデンサーやレギュレーターの耐圧は、何も使わない時の頂点で決めます。12 V のトランスなら、14.4 V の 1.41 倍で約 20 V、コンセントの電圧が 1 割高ければ 22 V です。"
+  care "足りなくなる時も、確かめる" "コンセントの電圧は 1 割ほど低いこともあります。いちばん多く使い、いちばん低い時に、まだ足りるかを計算しておきます。"
+  step 25m "交流の頂点です。巻数の比で決まる電圧は、W の {V(W)} です。"
+  step 25m "使う側に {I(R2)} が流れています。同じ電流が巻線の抵抗も通るので、そこで {V(W,S)} が失われます。S に届くのは {V(S)} です。"
+  step 25m R2=3k "R2 を 3 kΩ にして、ほとんど使わない時です。電流は {I(R2)} しかなく、S は {V(S)} まで上がります。書いてある 12 V の頂点の 17 V より、ずっと高い電圧です。"
+  step 25m R2=20 "定格より多く、{I(R2)} を取り出した時です。S は {V(S)} まで下がりました。巻線の熱も増えています。"
+  calc Vopen = V1 / T1 / sqrt(2) V "何もつながない時の、2 次側の実効値です。"
+  calc Vload = Vopen * R2 / (R1 + R2) V "R2 をつないだ時の実効値です。巻線の抵抗と R2 の分圧になります。"
+  calc (Vopen - Vload) / Vload "電圧変動率です。流した時に比べて、何もつながない時がどれだけ高いかを表します。0.2 なら 20 % です。"
+  calc (Vload / R2) ^ 2 * R1 W "巻線が出す熱です。トランスの中にこもります。"
+
+@style
+  lang ja
+
+@text en
+  title A transformer gives less voltage the more you take
+  V1 "100 V mains"
+  R1 "the winding"
+  R2 "what uses it"
+  frame "a real transformer"
+  note "The coils of a real transformer are long, thin wires, and these have a resistance. The more current you take out, the more voltage is lost there."
+  note "A small one marked 12 V 0.4 A is made to give 12 V while 0.4 A flow. With nothing connected it gives more than 14 V."
+  note "With a larger R2, taking little, S comes close to W. Larger transformers have thicker wire and less of this."
+  why "Why it gives more than the label says" "The label has the RMS value at the rated current. With no current nothing is lost in the winding. Below 10 VA, 20 % more or higher is not unusual."
+  care "Choose what follows for the higher voltage" "Capacitors and regulators have to stand the peak with nothing in use. For a 12 V transformer that is 14.4 V times 1.41, about 20 V, and 22 V if the mains are a tenth too high."
+  care "Check for too little as well" "The mains may also be a tenth too low. Work out whether it still suffices then, with the most current you will use."
+  step "The peak of the AC. By the ratio of the turns W gets {V(W)}."
+  step "{I(R2)} flow in what uses it. The same current goes through the winding and loses {V(W,S)} there. S is left with {V(S)}."
+  step "With 3 kΩ hardly anything is used, only {I(R2)}, and S rises to {V(S)}. That is far more than 17 V, the peak of the 12 V on its label."
+  step "Here {I(R2)} are taken, more than it is made for. S has fallen to {V(S)}, and the winding gets hotter."
+  calc "The RMS value of the second coil with nothing connected."
+  calc "The RMS value with R2: the winding and R2 divide the voltage."
+  calc "The voltage regulation: by how much it is higher with nothing connected than under load. 0.2 means 20 %."
+  calc "The heat of the winding, which stays inside the transformer."

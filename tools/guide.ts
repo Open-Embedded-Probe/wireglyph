@@ -160,11 +160,11 @@ export const GLOSSARY: { id: string; title: Words; keys: string }[] = [
   { id: "g-pins", title: w("マイコンの端子", "Pins"), keys: "high-low output-pin input-pin pull-up open-drain bounce interrupt reset" },
   { id: "g-delay", title: w("コンデンサーとコイル", "Capacitors and coils"), keys: "capacitor charge rc-time rc-filter stray bypass inductor freewheel stored resonance noise" },
   { id: "g-semi", title: w("ダイオードとトランジスター", "Diodes and transistors"), keys: "diode led schottky zener bjt saturation mosfet pmos body-diode low-high-side gate-charge level-shift jfet cmos" },
-  { id: "g-wave", title: w("揺れる電圧", "Voltages that swing"), keys: "frequency pwm sine rms ac-coupling gain oscillation timer555 crystal" },
+  { id: "g-wave", title: w("揺れる電圧", "Voltages that swing"), keys: "frequency pwm sine rms reactance power-factor ac-coupling gain oscillation timer555 crystal" },
   { id: "g-digital", title: w("論理と通信", "Logic and buses"), keys: "binary gate flip-flop clock shift-register matrix multiplex uart i2c spi one-wire differential termination" },
   { id: "g-analog", title: w("オペアンプと増幅", "Op-amps and amplifying"), keys: "opamp feedback virtual-short bandwidth comparator hysteresis bias gm small-signal constant-current" },
   { id: "g-solve", title: w("回路を簡単にして解く", "Making circuits simple"), keys: "source-ohms thevenin superposition load-line" },
   { id: "g-sense", title: w("測る", "Measuring"), keys: "adc dac sampling thermistor photo bridge shunt" },
-  { id: "g-drive", title: w("動かす", "Driving things"), keys: "relay motor h-bridge servo stepper thyristor isolation" },
+  { id: "g-drive", title: w("動かす", "Driving things"), keys: "relay motor h-bridge servo stepper thyristor ssr isolation" },
   { id: "g-supply", title: w("電源", "Supplies"), keys: "regulator efficiency converter volt-second rectifier transformer inrush fuse esd li-ion solar-cell usb-c" },
 ];

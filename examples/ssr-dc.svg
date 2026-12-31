@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1016" height="204" viewBox="-198 82 1016 204" role="img" lang="ja">
+<title>フォト MOS リレーで、離れた 12 V を切る</title>
+<desc>V1 12 V 別の機器の 12 V: P - N; LAMP1 500 mA (12 V): P - D; SSR1 Ift 3 mA 100 mΩ: A - GND - D - N; R1 220 Ω: OUT - A; MCU.OUT (output): OUT</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.frame rect{stroke-width:1.4;stroke-dasharray:6 4}.frame text{font-weight:650}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env,.frame rect{stroke:#6a7280}.frame rect{fill:#f1f4f6}.frame .pin{fill:#1d222b}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env,.frame rect{stroke:#93a0b3}.frame rect{fill:#1b212d}.frame .pin{fill:#e4e8ef}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="-198" y="82" width="1016" height="204"/>
+<linearGradient id="MCU-fill" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="MCU-line" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M-170 110H-8A8 8 0 0 1 0 118V242A8 8 0 0 1 -8 250H-170" fill="url(#MCU-fill)" stroke="url(#MCU-line)" stroke-width="1.5"/>
+<g id="MCU"><title>MCU</title>
+  <g id="MCU.OUT"><title>MCU.OUT</title>
+  <path class="w" d="M0 180H-58"/>
+  <path class="s" d="M-84 165V195L-58 180Z"/>
+  <path class="a" d="M-84 180H-136"/>
+</g>
+  <text x="-14" y="135" text-anchor="end"><tspan class="id">MCU</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+  <text class="n" x="-14" y="152" text-anchor="end">端子 最大 25 mA</text>
+  <text class="pin" x="-10" y="171" text-anchor="end">OUT</text>
+</g>
+<g id="net-OUT"><title>OUT</title>
+  <path class="w" d="M0 180H70"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M270 220H256M256 220V248"/>
+</g>
+<g id="net-N"><title>N</title>
+  <path class="w" d="M330 220H344M760 180H790M344 220H790M790 220V180"/>
+</g>
+<g id="net-A"><title>A</title>
+  <path class="w" d="M130 180H270"/>
+</g>
+<g id="net-D"><title>D</title>
+  <path class="w" d="M330 180H520"/>
+</g>
+<g id="net-P"><title>P</title>
+  <path class="w" d="M580 180H700"/>
+</g>
+<path class="s" d="M245 248H267M249 253H263M253 258H259"/>
+<g id="R1"><title>R1</title>
+  <g transform="translate(100 180) rotate(-90)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text x="100" y="160" text-anchor="middle"><tspan class="id">R1</tspan><tspan class="v" dx="6">220 Ω</tspan></text>
+</g>
+<g id="SSR1"><title>SSR1</title>
+  <g transform="translate(300 180)"><path class="w" d="M-30 0H-10V14M-10 26V40H-30M30 0H16V8H11M11 32H16V40H30"/><path class="s" d="M-24 -14H24V54H-24ZM-17 14H-3L-10 26ZM-17 26H-3M11 5V17M8 5V17M11 23V35M8 23V35M11 14H16V26H11"/><path class="s" d="M-1 11H3"/><path class="si" d="M6 11l-4 -2v4z"/><path class="s" d="M-1 29H3"/><path class="si" d="M6 29l-4 -2v4z"/></g>
+  <text x="300" y="153" text-anchor="middle"><tspan class="id">SSR1</tspan><tspan class="v" dx="6">Ift 3 mA 100 mΩ</tspan></text>
+</g>
+<g id="LAMP1"><title>LAMP1</title>
+  <g transform="translate(550 180) rotate(-90) scale(1 -1)"><path class="w" d="M0 -30V-13M0 13V30"/><circle class="s" cy="0" r="13"/><path class="s" d="M-9.2 -9.2L9.2 9.2M-9.2 9.2L9.2 -9.2"/></g>
+  <text x="550" y="160" text-anchor="middle"><tspan class="id">LAMP1</tspan><tspan class="v" dx="6">500 mA (12 V)</tspan></text>
+</g>
+<g id="V1"><title>V1</title>
+  <g transform="translate(730 180) rotate(-90)"><path class="w" d="M0 -30V30"/><circle class="s" cy="0" r="13"/><path class="s" d="M5 -21H12M8.5 -24.5V-17.5"/></g>
+  <text x="730" y="160" text-anchor="middle"><tspan class="id">V1</tspan><tspan class="v" dx="6">12 V</tspan></text>
+  <text class="n" x="730" y="210" text-anchor="middle">別の機器の 12 V</text>
+</g>
+<text class="net" x="35" y="171" text-anchor="middle">OUT</text>
+<text class="net" x="567.34" y="211" text-anchor="middle">N</text>
+<text class="net" x="189.66" y="171" text-anchor="middle">A</text>
+<text class="net" x="425" y="171" text-anchor="middle">D</text>
+<text class="net" x="652.72" y="171" text-anchor="middle">P</text>
+</svg>

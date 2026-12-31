@@ -120,6 +120,10 @@ function chip(e: Placed["el"], of: Symbols): string[] {
     const coil = (y: number, way: number) => `M-20 ${y}${"a6.67 6.67 0 0 W 13.33 0".replace("W", String(way)).repeat(3)}`;
     return [path("w", "M-30 0H-20M-30 40H-20M20 0H30M20 40H30"), path("s", `${coil(0, 1)}${coil(40, 0)}M-20 17.5H20M-20 22.5H20`), ...[8, 32].map((y) => `<circle class="si" cx="-20" cy="${y}" r="2.4"/>`)];
   }
+  if (e.kind === "SSR") { // two MOSFETs with their sources joined, so that it holds either way, or a triac
+    const led = main === 0 ? "M-17 14H-3L-10 26ZM-17 26H-3" : "M-17 26H-3L-10 14ZM-17 14H-3", light = (y: number) => [path("s", `M-1 ${y}H3`), `<path class="si" d="M6 ${y}l-4 -2v4z"/>`];
+    return [path("w", `M-30 0H-10V14M-10 26V40H-30M30 0H${e.ohms ? "16V8H11M11 32H16V40" : "14V14M14 26V40"}H30`), path("s", `M-24 -14H24V54H-24Z${led}${e.ohms ? "M11 5V17M8 5V17M11 23V35M8 23V35M11 14H16V26H11" : "M8 14H20M8 26H20M8 14L11 26L14 14M14 26L17 14L20 26"}`), ...light(e.ohms ? 11 : 17), ...light(e.ohms ? 29 : 23)];
+  }
   if (e.kind === "PC") {
     const led = main === 0 ? "M-17 14H-3L-10 26ZM-17 26H-3" : "M-17 26H-3L-10 14ZM-17 14H-3", y = out === 2 ? 32 : 8, d = out === 2 ? 1 : -1;
     return [path("w", "M-30 0H-10V14M-10 26V40H-30M30 0H16V8M16 32V40H30"), path("s", `M-24 -14H24V54H-24Z${led}M8 11V29M8 16L16 8M8 24L16 32`), `<path class="si" d="M16 ${y}l${-6} ${-1.4 * d}l${4.4} ${-4.6 * d}Z"/>`, path("s", "M-2 17H4M-2 23H4"), `<path class="si" d="M6 17l-4 -2v4zM6 23l-4 -2v4z"/>`];
@@ -139,6 +143,7 @@ const inChip = (e: Placed["el"], of: Symbols): [number, number, string][] => {
     const { ends, sides } = e.block!, all = sides.length > 1, main = ends[0] === 1 ? 4.5 : 44.5, other = 49 - main;
     return e.kind === "FF" ? [[-17, main, "D"], [17, 4.5, "Q"], ...(all ? [[17, 44.5, "Q"] as [number, number, string]] : [])] : [[-16, main, "TR"], [-16, other, "TH"], [12, 4.5, "OUT"], ...(all ? [[14, 44.5, "DIS"] as [number, number, string]] : [])];
   }
+  if (e.kind === "SSR") return e.chip!.near ? [[0, 50, "0 V"]] : [];
   if (e.kind !== "GATE" || of !== "iec") return [];
   const what = form === "NOT" || form === "BUF" ? "1" : form.endsWith("AND") ? "&" : form[0] === "X" ? "=1" : "≥1";
   return [[-1, schmitt ? -11 : 5, what]];

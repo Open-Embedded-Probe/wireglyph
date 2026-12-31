@@ -16,13 +16,13 @@ pin ADC.IN   A  analog 12bit
   at 201n
   measure rise A
   note "線 1 本の直結を、時間をうんと細かくして見ています。電圧は一瞬では変わらず、わずかに丸く立ち上がります。"
-  note "点線の C1 は、付けた部品ではありません。配線と端子は、何もしなくても、小さなコンデンサーの働きをします。そこがたまるまで、電圧は上がりきりません。"
+  note "点線の C1 は、付けた部品ではありません。配線と端子は、何もしなくても、小さなコンデンサーの働きをします。バケツに水がたまるまで水面が上がらないように、そこに電気がたまるまで、電圧は上がりきりません。"
   note "C1 のつまみを大きくしてみてください。線を長くしたり、つなぐ部品を増やしたりした時と同じで、鈍りが大きくなります。"
 
 @learn
   need voltage capacitor stray rc-time output-pin
   why "なぜ直結でも、電流が抑えられるのか" "出力の端子の中に、数十 Ω の抵抗があるからです。図では 40 Ω としています。抵抗のない出力はないので、鈍りをなくすことはできません。"
-  care "ふだんは気にしなくてよい" "この図の鈍りは、数 ns です。ボタンや LED、ゆっくりした通信では、まったく困りません。線が長い時や、とても速い信号の時に思い出してください。"
+  care "ふだんは気にしなくてよい" "この図の鈍りは、数 ns です。LED を光らせるだけなら、まったく困りません。線が長い時、信号が速い時、大きな抵抗やコンデンサーを付けた時に、目に見える遅れになります。"
   care "オシロスコープを当てると、少し増える" "測るためのプローブにも、10 pF ほどの容量があります。実物より少し鈍って見えます。"
   step 150n "PA5 は Low です。A は {V(A)} で、C1 は空です。"
   step 201n "High になって、わずか 1 ns です。C1 に {I(C1)} が流れ込んでいる途中で、A はまだ {V(A)} です。"
@@ -38,10 +38,10 @@ pin ADC.IN   A  analog 12bit
   C1 "wire and pins"
   zoom "the rise"
   note "The single wire once more, now with the time drawn out very far. The voltage does not change at once; it rises with a slight curve."
-  note "C1, in dotted lines, is no part that anyone put there. Wires and pins act as a small capacitor all by themselves, and until that is full the voltage has not got to the top."
+  note "C1, in dotted lines, is no part that anyone put there. Wires and pins act as a small capacitor all by themselves, and as a bucket takes time to fill, the voltage takes time to get to the top."
   note "Make C1 larger with the slider. It is as if the wire were longer or had more parts on it, and the signal gets blunter."
   why "Why the current is limited even so" "There is a resistance of some tens of ohms inside an output pin, taken as 40 Ω here. No output is without it, so some of this is always there."
-  care "Most of the time you can forget it" "It is a matter of a few ns here. Buttons, LEDs and slow buses do not mind at all. Think of it when a wire is long or a signal very fast."
+  care "Most of the time you can forget it" "It is a matter of a few ns here. For lighting an LED it does not matter at all. It becomes a delay you can see with a long wire, a fast signal, or a large resistor or capacitor."
   care "An oscilloscope adds a little" "Its probe has a capacitance of its own, about 10 pF. The signal looks a little blunter than it is without it."
   step "PA5 is Low. A is at {V(A)} and C1 is empty."
   step "It is only 1 ns after the change to High. {I(C1)} are flowing into C1, and A is still at {V(A)}."

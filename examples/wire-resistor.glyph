@@ -19,7 +19,7 @@ pin ADC.IN   A  analog 12bit
   measure rise A
   note "直結の線の途中に、10 kΩ を入れました。端子のすぐ横の P は四角いままですが、抵抗の先の A は、大きく丸くなります。"
   note "配線の容量は、直結の時と同じ 20 pF です。抵抗のせいで流れ込む電流が減り、たまるのに時間がかかるようになりました。"
-  note "R1 のつまみで試してみてください。1 kΩ なら、ほとんど四角に戻ります。"
+  note "R1 のつまみで試してみてください。1 kΩ なら、ほとんど四角に戻ります。抵抗と容量が大きいほど遅くなる、というこの関係は、ボタンのはね返りを消す時などに、わざと使います。"
 
 @learn
   need ohm capacitor rc-time stray
@@ -42,7 +42,7 @@ pin ADC.IN   A  analog 12bit
   zoom "while it is High"
   note "Now there are 10 kΩ in the middle of the wire. P, right beside the pin, is as square as before, but A, behind the resistor, is well rounded."
   note "The capacitance of the wire is the same 20 pF. The resistor lets less current through, so it takes longer to fill."
-  note "Try the slider of R1. With 1 kΩ it is nearly square again."
+  note "Try the slider of R1. With 1 kΩ it is nearly square again. The larger the resistance and the capacitance, the slower: this is also put to use on purpose, as in keeping a button from bouncing."
   why "What a resistor in a line is for" "It protects the pins if something is joined by mistake, helps to join lines of different voltages, or takes away noise. All of that is useful, but too large a value blunts the signal like this."
   care "Let the voltage settle before you read it" "Right after a change you read a value somewhere on the way. After 5 times the resistance times the capacitance it has got to 99 %."
   care "The faster the signal, the smaller the resistor" "A short High ends before the voltage has got to the top. Choose by the speed of the signal: at the one here, 1 µs there and back, 1 kΩ or less."

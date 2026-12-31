@@ -61,6 +61,8 @@ export const GROUPS: { id: string; title: Words; examples: string }[] = [
   { id: "basics", title: { ja: "はじめの一歩", en: "First steps" }, examples: `
 wire-only 1 adc
 wire-led 1 adc
+wire-direct 1 adc noise
+wire-resistor 1 adc noise
 led 1
 led-low 1
 led-order 1
@@ -82,8 +84,6 @@ thevenin 2 rule
 superposition 2 rule
 diodes 1
 rc 2 pwm filter dac
-wire-direct 2 adc noise
-wire-resistor 2 adc noise
 rc-two 2 pwm filter
 highpass 2 filter
 coil-current 2 time

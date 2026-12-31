@@ -1003,6 +1003,8 @@ The difficulty goes from 1 to 5. ★1 has a few parts and a single thing to see,
 |---|---|---|---|
 | MCU and ADC on a single wire | ★☆☆☆☆ | [wire-only.glyph](examples/wire-only.glyph) | [SVG](examples/wire-only.en.svg) |
 | An LED on the wire from MCU to ADC | ★☆☆☆☆ | [wire-led.glyph](examples/wire-led.glyph) | [SVG](examples/wire-led.en.svg) |
+| Even a direct wire from MCU to ADC blunts a signal | ★☆☆☆☆ | [wire-direct.glyph](examples/wire-direct.glyph) | [SVG](examples/wire-direct.en.svg) |
+| A resistor between MCU and ADC blunts it more | ★☆☆☆☆ | [wire-resistor.glyph](examples/wire-resistor.glyph) | [SVG](examples/wire-resistor.en.svg) |
 | LED | ★☆☆☆☆ | [led.glyph](examples/led.glyph) | [SVG](examples/led.en.svg) |
 | LED lit with Low | ★☆☆☆☆ | [led-low.glyph](examples/led-low.glyph) | [SVG](examples/led-low.en.svg) |
 | The order of a resistor and an LED: what happens when the wire touches something | ★☆☆☆☆ | [led-order.glyph](examples/led-order.glyph) | [SVG](examples/led-order.en.svg) |
@@ -1024,8 +1026,6 @@ The difficulty goes from 1 to 5. ★1 has a few parts and a single thing to see,
 | What two supplies do can be worked out one by one and added | ★★☆☆☆ | [superposition.glyph](examples/superposition.glyph) | [SVG](examples/superposition.en.svg) |
 | The forward voltage of three kinds of diode | ★☆☆☆☆ | [diodes.glyph](examples/diodes.glyph) | [SVG](examples/diodes.en.svg) |
 | RC filter that smooths PWM | ★★☆☆☆ | [rc.glyph](examples/rc.glyph) | [SVG](examples/rc.en.svg) |
-| Even a direct wire from MCU to ADC blunts a signal | ★★☆☆☆ | [wire-direct.glyph](examples/wire-direct.glyph) | [SVG](examples/wire-direct.en.svg) |
-| A resistor between MCU and ADC blunts it more | ★★☆☆☆ | [wire-resistor.glyph](examples/wire-resistor.glyph) | [SVG](examples/wire-resistor.en.svg) |
 | Smoothing PWM twice | ★★☆☆☆ | [rc-two.glyph](examples/rc-two.glyph) | [SVG](examples/rc-two.en.svg) |
 | Holding back what stands still, letting through what swings | ★★☆☆☆ | [highpass.glyph](examples/highpass.glyph) | [SVG](examples/highpass.en.svg) |
 | The current in a coil cannot change at once | ★★☆☆☆ | [coil-current.glyph](examples/coil-current.glyph) | [SVG](examples/coil-current.en.svg) |

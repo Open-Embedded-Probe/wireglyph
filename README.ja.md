@@ -1006,6 +1006,8 @@ R6  LOAD GND  10
 |---|---|---|---|
 | MCU と ADC を、線 1 本でつなぐ | ★☆☆☆☆ | [wire-only.glyph](examples/wire-only.glyph) | [SVG](examples/wire-only.svg) |
 | MCU と ADC の線に、LED を足す | ★☆☆☆☆ | [wire-led.glyph](examples/wire-led.glyph) | [SVG](examples/wire-led.svg) |
+| MCU と ADC の直結でも、信号は少し鈍る | ★☆☆☆☆ | [wire-direct.glyph](examples/wire-direct.glyph) | [SVG](examples/wire-direct.svg) |
+| MCU と ADC の間に抵抗を入れると、もっと鈍る | ★☆☆☆☆ | [wire-resistor.glyph](examples/wire-resistor.glyph) | [SVG](examples/wire-resistor.svg) |
 | LED | ★☆☆☆☆ | [led.glyph](examples/led.glyph) | [SVG](examples/led.svg) |
 | Low で光らせる LED | ★☆☆☆☆ | [led-low.glyph](examples/led-low.glyph) | [SVG](examples/led-low.svg) |
 | 抵抗と LED の順番：線が触れた時の違い | ★☆☆☆☆ | [led-order.glyph](examples/led-order.glyph) | [SVG](examples/led-order.svg) |
@@ -1027,8 +1029,6 @@ R6  LOAD GND  10
 | 2 つの電源の効き目は、別々に求めて足せる | ★★☆☆☆ | [superposition.glyph](examples/superposition.glyph) | [SVG](examples/superposition.svg) |
 | ダイオード 3 種類の順電圧 | ★☆☆☆☆ | [diodes.glyph](examples/diodes.glyph) | [SVG](examples/diodes.svg) |
 | PWM をならす RC フィルター | ★★☆☆☆ | [rc.glyph](examples/rc.glyph) | [SVG](examples/rc.svg) |
-| MCU と ADC の直結でも、信号は少し鈍る | ★★☆☆☆ | [wire-direct.glyph](examples/wire-direct.glyph) | [SVG](examples/wire-direct.svg) |
-| MCU と ADC の間に抵抗を入れると、もっと鈍る | ★★☆☆☆ | [wire-resistor.glyph](examples/wire-resistor.glyph) | [SVG](examples/wire-resistor.svg) |
 | PWM を 2 段でならす | ★★☆☆☆ | [rc-two.glyph](examples/rc-two.glyph) | [SVG](examples/rc-two.svg) |
 | 動かない電圧を止めて、揺れだけを通す | ★★☆☆☆ | [highpass.glyph](examples/highpass.glyph) | [SVG](examples/highpass.svg) |
 | コイルの電流は、急には変われない | ★★☆☆☆ | [coil-current.glyph](examples/coil-current.glyph) | [SVG](examples/coil-current.svg) |

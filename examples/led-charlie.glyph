@@ -25,8 +25,8 @@ pin MCU.D3  P3  output 25
 @show
   slider R1 47..1k
   wave P1 P2 P3 LED1 LED2 LED3 LED4 LED5 LED6
-  zoom 0..2m "LED1 を光らせる間"
-  zoom 2m..4m "LED2 を光らせる間"
+  zoom 0..2m "LED1 を光らせる間" "P1 が高く、P2 が低い間、LED1 だけに電流が流れます。P3 は、離されて途中の電圧になっています。"
+  zoom 2m..4m "LED2 を光らせる間" "P1 と P2 の高低が入れ替わり、同じ 2 本の線で LED2 が光ります。"
   at 1m
   measure current LED1 max 20m
   note "マイコンの端子は、High と Low のほかに、入力にして「離す」こともできます。この 3 つを使い分けると、2 本の端子の間に、逆向きの LED を 2 個ずつ付けられます。"
@@ -58,8 +58,8 @@ pin MCU.D3  P3  output 25
 
 @text en
   title Six LEDs on three pins (charlieplexing)
-  zoom "LED1 is lit"
-  zoom "LED2 is lit"
+  zoom "LED1 is lit" "While P1 is high and P2 low, only LED1 has a current. P3 is let go of and rests in between."
+  zoom "LED2 is lit" "P1 and P2 have changed places, and the same two lines light LED2."
   note "A pin of an MCU can be High or Low, and as an input it can also let go. With these three, two LEDs go between each two pins, one each way."
   note "For LED1, D1 is High, D2 is Low and D3 lets go. The current goes through R1, LED1 and R2. With D1 and D2 the other way round, LED2 is lit instead."
   note "There is another way from D1 to D2, through LED5 and LED4. But those are two LEDs in a row, which take 4 V. With LED1 lit there are only some 2 V between A and B, so no current goes that way."

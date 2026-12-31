@@ -1,0 +1,48 @@
+title フォトダイオードと抵抗 1 本で、明るさを読む
+power VDD 3.3
+PD1  OUT VDD 1uA 100lx
+R1   OUT GND 100k
+part MCU 3.3V
+pin MCU.ADC OUT analog 12bit
+
+@show
+  slider PD1 1lx..5000lx
+  slider R1 10k..1M
+  wave OUT R1
+  note "フォトダイオードは、光が当たると、明るさに比例した電流を流します。その電流を R1 に流して、電圧として読みます。"
+  note "ふつうのダイオードとは逆の向きにつなぎます。カソードが電源の側です。暗い時は電流が止まり、光が当たった分だけ、矢印とは逆に流れます。"
+  note "明るさが 2 倍なら、電流も電圧も 2 倍です。抵抗が曲線で変わる CdS セルと違い、計算が簡単です。ただし電流はとても小さく、この品では 100 lx で 1 µA です。"
+
+@learn
+  need current ohm diode photo adc
+  why "なぜ、逆の向きにつなぐのか" "正しい向きにつなぐと、光に関係なく大きな電流が流れてしまうからです。逆の向きなら、流れるのは光で生まれた電流だけです。"
+  care "R1 を大きくすると、遅くなる" "R1 を大きくすると暗い光まで読めますが、フォトダイオードの中の容量を充電するのに時間がかかり、速く変わる光についていけなくなります。"
+  care "明るすぎると、頭打ちになる" "OUT が電源の電圧に近づくと、フォトダイオードに残る電圧がなくなり、それより明るい所を区別できません。いちばん明るい時の電流で、R1 を決めます。"
+  care "もっと小さな光には、オペアンプを使う" "R1 だけで 1 µA より小さな電流を読もうとすると、AD 変換の入力に流れるわずかな電流にも負けます。オペアンプで電流を電圧に変える形にします。"
+  step "100 lx の光が当たり、PD1 に {I(PD1)} が流れます。電源から PD1 を通り、R1 へ向かう電流です。"
+  step "同じ {I(R1)} が R1 を通るので、OUT は {V(OUT)} になります。"
+  step PD1=1000 "明るさを 10 倍の 1000 lx にしました。電流は {I(PD1)}、OUT は {V(OUT)} で、どちらもちょうど 10 倍です。"
+  step PD1=5000 "5000 lx では、比例していれば 5 V のはずですが、OUT は {V(OUT)} で頭打ちです。OUT が電源を少し超えると、PD1 はふつうのダイオードとして電流を通し始め、光の電流を打ち消します。差し引きは {I(PD1)} です。"
+  step PD1=10 "10 lx では、OUT は {V(OUT)} しかありません。暗い所を読むには、R1 を大きくします。"
+  calc PD1.amps * R1 V "OUT の電圧です。光で流れる電流と R1 の積です。"
+  calc VDD / R1 / 1uA * 100lx lx "OUT が電源の電圧に届く明るさです。これより明るいと、読んだ値は変わりません。"
+
+@style
+  lang ja
+
+@text en
+  title Reading light with a photodiode and one resistor
+  note "When light falls on a photodiode, a current flows in proportion to it. R1 turns that current into a voltage that can be read."
+  note "It is joined the other way round from an ordinary diode, with its cathode at the supply. In the dark the current stops, and light lets some through, against the arrow."
+  note "Twice the light gives twice the current and twice the voltage. That is easier to work with than the bent curve of a CdS cell. But the current is tiny: 1 µA at 100 lx for this one."
+  why "Why the wrong way round" "The right way round, a large current would flow whatever the light. This way there is only the current that the light makes."
+  care "A larger R1 makes it slower" "It reads weaker light, but it also takes longer to charge the capacitance inside the photodiode, and cannot follow light that changes quickly."
+  care "Too much light, and it stops rising" "When OUT gets close to the supply, no voltage is left for the photodiode, and anything brighter looks the same. Choose R1 by the current in the brightest light."
+  care "For weaker light use an op-amp" "With R1 alone, a current well below 1 µA is lost beside the little that goes into the input of the ADC. Let an op-amp turn the current into a voltage."
+  step "A light of 100 lx falls on PD1, and {I(PD1)} flow in it, from the supply through PD1 to R1."
+  step "The same {I(R1)} go through R1, so OUT is at {V(OUT)}."
+  step "With ten times the light, 1000 lx, the current is {I(PD1)} and OUT is at {V(OUT)}, both just ten times as much."
+  step "At 5000 lx it should be 5 V in proportion, but OUT stops at {V(OUT)}. A little above the supply PD1 begins to conduct as an ordinary diode, which cancels the current from the light. What is left is {I(PD1)}."
+  step "At 10 lx OUT is at only {V(OUT)}. To read in the dark, take a larger R1."
+  calc "The voltage at OUT: the current from the light, times R1."
+  calc "The light at which OUT reaches the supply. Above that the reading no longer changes."

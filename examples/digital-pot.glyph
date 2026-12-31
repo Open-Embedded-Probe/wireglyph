@@ -23,8 +23,8 @@ pin U1.P0B    GND  input
 @show
   slider R1 1k..1M
   wave DO OUT
-  zoom 8u..30u "場所を決める"
-  zoom 66u..104u "1 段ずつ上げる"
+  zoom 8u..30u "場所を決める" "2 バイトを送り終わって CS が戻った所で、OUT が一度に上がります。"
+  zoom 66u..104u "1 段ずつ上げる" "1 バイトを送るたびに、OUT が 1 段だけ、わずかに上がります。"
   at 60u
   measure high OUT
   note "MCP4131 は、つまみの代わりに SPI で動かす可変抵抗です。両端の P0A と P0B の間は 10 kΩ で、P0W は、それを 128 に分けた点のどこかにつながります。"
@@ -56,8 +56,8 @@ pin U1.P0B    GND  input
 @text en
   title Turning a potentiometer from an MCU
   R1 "what it is for"
-  zoom "choosing a place"
-  zoom "one step up at a time"
+  zoom "choosing a place" "Where the two bytes are through and CS is back, OUT goes up in one go."
+  zoom "one step up at a time" "With each byte OUT goes up by just one small step."
   note "A MCP4131 is a potentiometer that is moved over SPI in place of a knob. There is 10 kΩ between its ends, P0A and P0B, and P0W is joined to one of the points that divide it in 128."
   note "The place is sent as two bytes. 0x00 is for writing it, and the number behind it goes from 0, the end at P0B, to 128, the one at P0A. 0x60 = 96 gives 96/128 of the supply, some 2.4 V. After power-up it is at 64, in the middle."
   note "The single byte 0x04 moves it one step up, and 0x08 one step down. That is handy for a volume, which moves bit by bit without anyone keeping track of where it is."

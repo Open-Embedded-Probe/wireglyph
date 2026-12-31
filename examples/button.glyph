@@ -15,8 +15,8 @@ pin MCU.IN  BTN  input
   slider C1 1n..1u
   toggle C1
   wave BTN
-  zoom 4.5m..8.5m "押した所"
-  zoom 24.5m..30.5m "離した所"
+  zoom 4.5m..8.5m "押した所" "BTN は、すっと 0 V に落ちます。その後の小さな山は、接点がはね返って一瞬開いた所です。山が低いので、High とは読まれません。"
+  zoom 24.5m..30.5m "離した所" "BTN は、のこぎりの歯のような小さな山の後、徐々に上がります。押した時より、離した時のほうがずっとゆっくりです。"
   at 4.8m "押した所"
   measure falls MCU.IN is 1
   measure settle SW1 MCU.IN max 20m
@@ -45,8 +45,8 @@ pin MCU.IN  BTN  input
 
 @text en
   title A button and its pull-up
-  zoom "pressed"
-  zoom "let go"
+  zoom "pressed" "BTN drops to 0 V at once. The small bumps after that are where the contact bounced open for a moment. They are too low to be read as High."
+  zoom "let go" "After a few small teeth BTN rises gradually, far more slowly than it fell when the button was pressed."
   note "The contacts of a button bounce several times when it is pressed and when it is let go. Each time they close, C1 is emptied at once; each time they open, it fills slowly through R1. If it cannot fill up between the bounces, the MCU sees a single press."
   note "The button can also go to the supply and the resistor to GND, a pull-down, and pressing it then gives a High. Most MCUs have pull-up resistors inside, switched on by the program. At some tens of kΩ they are rather large, but with short wires they can stand in for R1."
   why "Why there is a resistor" "Without R1, BTN is joined to nothing while the button is open, and noise around it makes it read High or Low at random. With a plain wire to the supply instead of R1, pressing the button would join the supply straight to GND, and a very large current would flow."

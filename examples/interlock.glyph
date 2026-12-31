@@ -17,7 +17,7 @@ pin MCU.STOP  SAFE  input
 
 @show
   wave PWM SAFE G LOAD1
-  zoom 4m..5m "開いた瞬間"
+  zoom 4m..5m "開いた瞬間" "PWM は High のままなのに、SAFE が Low になった瞬間、G が下がり、LOAD1 が止まります。"
   at 5.3m
   measure swing G 4.6m..7.1m max 0.4
   note "AND1 の出力は、2 つの入力が両方とも High の時だけ High になります。ふたが開くと SW1 が閉じ、SAFE が Low になります。すると、PWM が何であってもヒーターは切れます。"
@@ -45,7 +45,7 @@ pin MCU.STOP  SAFE  input
 
 @text en
   title A condition to stop, added in the circuit
-  zoom "the moment it opens"
+  zoom "the moment it opens" "PWM is still High, but the moment SAFE goes Low, G goes down and LOAD1 stops."
   SW1 "switch at the lid"
   LOAD1 "heater"
   note "The output of AND1 is High only while both of its inputs are. When the lid opens, SW1 closes and SAFE goes Low: the heater is then off whatever PWM does."

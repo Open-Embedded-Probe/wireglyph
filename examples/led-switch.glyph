@@ -1,0 +1,54 @@
+title スイッチで LED を点ける
+BAT1 VB GND 3V 1  "乾電池 2 本"
+SW1  VB A
+R1   A  B   100
+LED1 B  GND 2V 20mA max 30mA
+
+@drive
+  time 40m
+  SW1 on 10m..30m
+
+@show
+  slider R1 47..1k
+  wave A LED1
+  at 20m
+  note "電池、スイッチ、抵抗、LED を 1 列につないだ、いちばん簡単な明かりです。マイコンは使いません。"
+  note "スイッチは、道をつなぐか切るかだけの部品です。閉じると電流が 1 周できるので LED が光り、開くと道が切れて消えます。"
+  note "R1 のつまみで、電流と明るさが変わります。小さくすると明るくなりますが、LED の定格を超えないようにします。"
+
+@learn
+  need voltage current ohm led
+  why "なぜ、スイッチだけでなく抵抗も要るのか" "スイッチは、閉じるとただの線と同じになり、電流を抑えないからです。電流の大きさを決めるのは R1 です。スイッチは「流すかどうか」、抵抗は「どれだけ流すか」と、役目が分かれています。"
+  why "なぜ、スイッチはどこに入れても点くのか" "道が 1 本しかないので、どこで切っても、全体の電流が止まるからです。ただし、電源の側に入れると、切っている間、その先の部品に電圧がかかりません。触れても安全なので、電源のスイッチはふつう＋の側に入れます。"
+  care "電池にスイッチを直接つながない" "＋と−をスイッチだけでつなぐと、抵抗がないので大きな電流が流れ、電池が熱くなります。これをショート（短絡）と言います。スイッチの先には、必ず電流を使う部品を置きます。"
+  care "LED には向きがある" "足の長い方（アノード）を＋の側につなぎます。逆につなぐと光りません。3 V なら逆でも壊れにくいですが、高い電圧では壊れます。"
+  care "電池が減ると、暗くなる" "新しい乾電池は 1 本約 1.6 V、使い終わりは約 1 V です。2 本で 2 V まで下がると、LED の順電圧に届かなくなり、ほとんど光りません。"
+  step 5m "SW1 は開いています。道が切れているので電流は {I(LED1)} で、A は {V(A)} です。電池の電圧 {V(VB)} は、SW1 の手前で止まっています。"
+  step 20m "SW1 を閉じました。A は電池とほぼ同じ {V(A)} になります。閉じたスイッチには、電圧がほとんど残りません。"
+  step 20m "電流は、電池の＋から SW1、R1、LED1 を通って−へ戻ります。どこでも同じ {I(LED1)} です。"
+  step 20m "LED には {V(B)} が残り、残りの {V(A,B)} が R1 にかかります。この電圧と R1 で、電流の大きさが決まります。"
+  step 35m "SW1 を開くと、電流はすぐに {I(LED1)} になり、LED は消えます。"
+  calc (3V - 2V) / R1 A "閉じている時の電流です。電池の 3 V から LED の 2 V を引いた残りが、R1 にかかります。"
+  calc (3V - 2V) / 15mA Ω "15 mA 流したい時の抵抗です。欲しい電流から、逆に求めます。"
+
+@style
+  lang ja
+
+@text en
+  title Lighting an LED with a switch
+  BAT1 "two AA cells"
+  note "A battery, a switch, a resistor and an LED, one after the other: the simplest lamp there is. It needs no microcontroller."
+  note "All a switch does is join the path or break it. Closed, the current can go all the way round, and the LED lights. Open, the path is broken and it goes dark."
+  note "Move R1 to change the current and how bright it is. A smaller R1 is brighter, but stay below the rating of the LED."
+  why "Why there is a resistor as well" "A closed switch is no more than a wire and does nothing to hold the current back. R1 sets how much flows. The switch decides whether there is a current, the resistor how large it is."
+  why "Why the switch works anywhere in the path" "There is only one path, so breaking it anywhere stops all of the current. But on the side of the supply, what comes after it has no voltage while it is off and is safe to touch. That is why the switch of a supply usually goes on the plus side."
+  care "Never put a switch straight across a battery" "With nothing but a switch between plus and minus there is no resistance. A large current flows and the battery gets hot. This is a short circuit. There must always be something after the switch that uses the current."
+  care "An LED has a direction" "The longer leg (the anode) goes to the plus side. The other way round it stays dark. At 3 V it will hardly be harmed by that, at higher voltages it will."
+  care "It gets dimmer as the battery runs down" "A new cell has about 1.6 V, a used one about 1 V. When two of them are down to 2 V, that is no longer enough for the LED, and it hardly lights."
+  step "SW1 is open. The path is broken, so the current is {I(LED1)} and A is at {V(A)}. The {V(VB)} of the battery ends at SW1."
+  step "SW1 is closed. A is now at {V(A)}, almost the same as the battery. Next to no voltage is left across a closed switch."
+  step "The current goes from plus of the battery through SW1, R1 and LED1 and back to minus. It is the same everywhere: {I(LED1)}."
+  step "The LED keeps {V(B)}, and the other {V(A,B)} are across R1. That voltage and R1 set the current."
+  step "When SW1 opens, the current is {I(LED1)} at once, and the LED goes dark."
+  calc "The current while it is closed. What the LED leaves of the 3 V of the battery is across R1."
+  calc "The resistor for 15 mA. Start from the current you want and work back."

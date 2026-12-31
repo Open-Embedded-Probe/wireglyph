@@ -19,7 +19,7 @@ pin U1.VOUT  OUT  output
 @show
   slider R3 1k..100k
   wave SDA OUT
-  zoom 0..90u "1 回目"
+  zoom 0..90u "1 回目" "SDA で数が届き終わるまで、OUT は動きません。最後の桁の後に、新しい電圧へ替わります。"
   at 85u
   note "MCP4725 は、I2C で送った 12 bit の数を、電圧にして出す IC です。電源の電圧を 4096 に分けるので、3.3 V なら 1 段は約 0.8 mV です。"
   note "番地の後の 2 バイトが、出す数です。0x04 0x00 は 1024 で、3.3 V × 1024 ÷ 4096 = 0.825 V になります。次の 0x0C 0x00 は 3072 で、2.475 V です。送る前は、新品の記憶にある 2048 で、電源の半分が出ています。"
@@ -48,7 +48,7 @@ pin U1.VOUT  OUT  output
 @text en
   title Making any voltage over I2C
   R3 "what it is for"
-  zoom "the first time"
+  zoom "the first time" "OUT does not move until the number has arrived on SDA. After the last digit it changes to the new voltage."
   note "An MCP4725 makes a voltage from a number of 12 bits that is sent over I2C. It divides its supply by 4096, so with 3.3 V one step is about 0.8 mV."
   note "The two bytes after the address are the number. 0x04 0x00 is 1024, which makes 3.3 V × 1024 ÷ 4096 = 0.825 V. 0x0C 0x00, the next, is 3072 and makes 2.475 V. Before that there is half the supply, by the 2048 that a new one has in its memory."
   note "A voltage made with PWM and a capacitor has a ripple and goes down with what is connected. This one has no ripple and hardly changes. But it goes by its supply, so when that is unsteady, the output is so by the same share."

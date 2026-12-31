@@ -137,9 +137,9 @@
 <text class="amp" x="1050" y="110" text-anchor="middle">ほぼ 0 µA</text>
 <text class="amp" x="850" y="290" text-anchor="middle">60.0 µA</text>
 <text class="amp" x="660" y="350" text-anchor="middle">15.0 µA</text>
-<text class="amp" x="548.44" y="155" text-anchor="middle">0.00 V</text>
+<text class="amp" x="548.44" y="155" text-anchor="middle">0.01 mV</text>
 <text class="amp" x="325" y="195" text-anchor="middle">0.30 V</text>
-<text class="amp" x="505" y="195" text-anchor="middle">0.00 V</text>
+<text class="amp" x="505" y="195" text-anchor="middle">-0.01 mV</text>
 <text class="amp" x="725" y="195" text-anchor="middle">-0.30 V</text>
 <text class="amp" x="920" y="275" text-anchor="middle">-0.76 V</text>
 <text class="amp" x="750.44" y="435" text-anchor="middle">0.30 V</text>

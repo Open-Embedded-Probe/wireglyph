@@ -18,8 +18,8 @@ C2   OUT GND 10n
   slider V1 200m..1.5
   wave IN OUT together
   wave INT NQ
-  zoom 400u..600u "高い所"
-  zoom 1.4m..1.6m "低い所"
+  zoom 400u..600u "高い所" "NQ は、ほとんどの間 High です。INT は、ゆっくり上がって、すばやく下がります。"
+  zoom 1.4m..1.6m "低い所" "今度は、NQ はほとんどの間 Low です。INT の坂の急さも、逆になっています。"
   at 500u
   note "NQ は High と Low しかありませんが、IN が高いほど High の割合が増えます。R3 と C2 でならすと、OUT に IN に近い波が戻ります。"
   note "OP1 と C1 は、IN と Q の、中央の 1.65 V からのずれを足し合わせて、INT にため続けます。たまった分が中央より上か下かで、クロックのたびに Q の High と Low が決まり、ずれを打ち消す向きに戻します。"
@@ -47,8 +47,8 @@ C2   OUT GND 10n
 
 @text en
   title A voltage as the share of High: delta-sigma conversion
-  zoom "near the top"
-  zoom "near the bottom"
+  zoom "near the top" "NQ is High most of the time. INT goes up slowly and down quickly."
+  zoom "near the bottom" "Now NQ is Low most of the time. The slopes of INT have changed over as well."
   note "NQ is only ever High or Low, but the higher IN is, the larger the share of High. Evened out by R3 and C2, a wave close to IN comes back at OUT."
   note "OP1 and C1 add up how far IN and Q are from the middle, 1.65 V, and keep the sum in INT. At each clock, whether the sum is above or below the middle decides if Q is High or Low, which takes it back the other way."
   note "The longer the Highs are counted, the finer it measures. An IC compares tens of thousands to millions of times a second and counts them up to a value of 16 or 24 bits. The HX711 and the ADS1115 work this way."

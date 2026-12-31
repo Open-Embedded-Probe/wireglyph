@@ -17,8 +17,8 @@ pin MCU.OUT  OUT  output
   slider BAT1 3V..6V
   toggle D1
   wave MOT1 VM DRV
-  zoom 0..150m "回り始め"
-  zoom 380m..600m "切った後"
+  zoom 0..150m "回り始め" "電流は、初めに大きく跳ね上がり、徐々に減ります。VM は、電流の大きい間だけ下がっています。"
+  zoom 380m..600m "切った後" "電流はすぐなくなりますが、DRV の電圧は徐々に変わります。止まるまでの間、モーターが電圧を作っています。"
   at 25m "回り始め"
   measure low VM
   note "止まっているモーターは、ただの巻線です。つないだ瞬間には、回っている時の何倍もの電流が流れ、その分だけ電池の電圧（VM）が下がります。マイコンが同じ電池で動いていると、この時に止まることがあります。"
@@ -50,8 +50,8 @@ pin MCU.OUT  OUT  output
   title The current of a motor as it starts
   BAT1 "three cells"
   R2 "keeps it off while starting up"
-  zoom "starting"
-  zoom "after it is switched off"
+  zoom "starting" "The current shoots up at first and then gets less. VM is down for as long as the current is large."
+  zoom "after it is switched off" "The current is gone at once, but the voltage of DRV changes gradually: the motor makes a voltage until it has stopped."
   note "A motor that stands still is nothing but its winding. At first many times the current flows that it takes while it turns, and the voltage of the battery (VM) goes down by as much. An MCU on the same battery may stop at that moment."
   note "Once it turns, a motor makes a voltage of its own. That leaves less of the battery's voltage, so the faster it is, the less current it takes. The slider of MOT1 is the current it takes while it turns. A larger one means there is more to move: it is slower and takes more."
   note "After it is switched off, the motor goes on turning for a while. No current flows, but DRV stays under VM, as the motor makes a voltage for as long as it turns. D1 takes up the kick at the moment it is switched off."

@@ -23,7 +23,7 @@ LOAD1  SYS GND   200mA 3.3V  "使う側"
   note "USB がある時は USB から、ない時は電池から動きます。電池の側をダイオードにすると 0.3〜0.7 V を失いますが、P チャネル MOSFET の M1 なら、数十 mV も失いません。電池を最後まで使えます。"
   note "M1 のゲートは USB の線につながっています。USB がない時は R1 がゲートを 0 V に引くので、M1 はオンです。USB の 5 V が来ると、ゲートが高くなって切れます。切り替えの信号はいりません。"
   note "M1 の中のダイオードは、BAT から SYS の向きです。ソースとドレインの向きを間違えると、USB の電気がこのダイオードを通って電池へ流れ込みます。充電の IC を通さずに電池へ流すのは危険です。"
-  note "USB を抜いた瞬間は、C1 に残った高い電圧が、M1 を通って電池の側へ一瞬だけ戻ります。気になる時は、MOSFET を 2 つ向かい合わせにするか、理想ダイオードの IC を使います。"
+  note "USB を抜いた瞬間は、C1 に残った高い電圧が、M1 を通って電池の側へ一瞬だけ戻ります。気になる時は、MOSFET を 2 つ向かい合わせにするか、理想ダイオードの IC を使います（[理想ダイオード：電圧をほとんど失わないダイオード](ideal-diode.html)）。"
 
 @learn
   need pmos body-diode schottky mosfet pull-up power
@@ -50,7 +50,7 @@ LOAD1  SYS GND   200mA 3.3V  "使う側"
   note "With USB it runs from USB, without it from the battery. A diode on the side of the battery would lose 0.3 to 0.7 V; the P-channel MOSFET M1 loses less than some tens of mV. So the battery can be used to the end."
   note "The gate of M1 is on the line from USB. Without USB, R1 pulls it to 0 V, and M1 is on. The 5 V of USB raise the gate and turn it off. It takes no signal to change over."
   note "The diode inside M1 points from BAT to SYS. Put M1 in the wrong way round and USB feeds the battery through that diode. Current into a lithium battery without a charger IC is dangerous."
-  note "At the moment USB is unplugged, the higher voltage left in C1 goes back to the battery through M1 for an instant. If that matters, use two MOSFETs facing each other, or an ideal diode IC."
+  note "At the moment USB is unplugged, the higher voltage left in C1 goes back to the battery through M1 for an instant. If that matters, use two MOSFETs facing each other, or an ideal diode IC ([An ideal diode: one that loses hardly any voltage](ideal-diode.html))."
   why "Why its source faces SYS" "The diode inside then points from the battery to SYS. When a battery is connected, SYS first rises through it, and that puts enough between gate and source to turn M1 on. The other way round, USB would feed the battery."
   care "Choose one that is on even with a low battery" "Its gate only gets the voltage of the battery. To use it down to 3.0 V, take a type whose on resistance is given at 2.5 V. One with a threshold near 2 V gets hot towards the end."
   care "Do not make R1 too large" "After USB is pulled out, M1 stays off until R1 has emptied its gate. Meanwhile only C1 and the diode inside hold up SYS. With 10 kΩ that takes some tens of µs, with 1 MΩ several ms."

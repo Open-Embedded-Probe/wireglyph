@@ -1,0 +1,56 @@
+title AND ゲート：2 つとも押した時だけ光る
+power VCC 3.3
+SW1  VCC A
+R1   A GND 10k
+SW2  VCC B
+R2   B GND 10k
+AND1 Y A B 3.3V
+R3   Y L 330
+LED1 L GND 2V 20mA
+
+@drive
+  time 80m
+  SW1 on 10m..30m 50m..70m
+  SW2 on 40m..60m
+
+@show
+  slider R3 220..1k
+  wave A B Y
+  at 55m
+  note "論理ゲートは、High と Low だけを見て、決まった答えを出す部品です。AND ゲートは、2 つの入力がどちらも High の時だけ、High を出します。「A かつ B」と読みます。"
+  note "ボタンを 1 つ押しただけでは光りません。2 つとも押している間だけ光ります。両手で押さないと動かない機械の、安全スイッチと同じ考え方です。"
+  note "ゲートには、ほかの種類もあります。どちらか一方でも High なら High を出す OR、入力の逆を出す NOT、AND の逆を出す NAND などです。"
+
+@learn
+  need high-low gate pull-up led
+  need "真理値表" "入力のすべての組み合わせと、その時の出力を並べた表です。入力が 2 つなら、組み合わせは 4 通りです。AND なら、出力が 1（High）になるのは、1 と 1 の時だけです。"
+  why "なぜ、プログラムではなくゲートを使うのか" "ゲートの答えは、数十 ns で出ます。プログラムが止まっていても働くので、「この条件がそろわなければ絶対に動かさない」という守りに向きます。"
+  care "ゲートにも、電源の端子がある" "図では省いていますが、IC には電源と GND の端子があります。両方をつなぎ、すぐそばに 0.1 µF を置きます。"
+  care "使わない入力を、浮かせない" "何もつながない入力は、High とも Low とも決まらず、余分な電流も流れます。1 つの IC にゲートが 4 つ入っているので、余った入力は、電源か GND につなぎます。"
+  step 5m "どちらのボタンも離れています。A は {V(A)}、B は {V(B)} で、どちらも R1 と R2 が Low に保っています。Y は {V(Y)} で、LED は消えています。"
+  step 20m "SW1 だけを押しました。A は {V(A)} ですが、B が {V(B)} のままなので、Y は {V(Y)} です。"
+  step 45m "今度は SW2 だけです。A が {V(A)} なので、やはり Y は {V(Y)} です。"
+  step 55m "2 つとも押しました。A も B も High なので、Y が {V(Y)} に上がり、LED に {I(LED1)} が流れます。"
+  step 65m "SW2 を離すと、すぐに Y は {V(Y)} に戻ります。ゲートは今の入力だけを見ていて、前のことは覚えていません。"
+  calc 2 ^ 2 "入力が 2 つの時の、High と Low の組み合わせの数です。入力が 1 つ増えると、2 倍になります。"
+  calc (3.3V - 2V) / R3 A "LED に流れる電流のおおよその値です。ゲートの出力が少し下がる分、実際はこれより減ります。"
+
+@style
+  lang ja
+
+@text en
+  title An AND gate: lit only while both are pressed
+  note "A logic gate looks only at High and Low and gives a fixed answer. An AND gate gives a High only while both of its inputs are High: A and B."
+  note "One button alone does not light the LED. It is lit only while both are pressed, like the safety switches of a machine that only moves when both hands are on them."
+  note "There are other gates as well: OR gives a High if at least one input is High, NOT gives the opposite of its input, and NAND the opposite of AND."
+  need "Truth table" "A list of all the combinations of inputs, with the output for each. Two inputs make four combinations. For AND the output is 1 (High) only for 1 and 1."
+  why "Why a gate and not a program" "A gate answers in some tens of ns, and it works even if the program has stopped. That suits a guard of the kind: never move unless all of this is so."
+  care "A gate has supply pins too" "The picture leaves them out, but the IC has pins for the supply and GND. Join both, with 0.1 µF right beside them."
+  care "Do not leave unused inputs open" "An input joined to nothing is neither High nor Low, and makes the IC draw more current. There are four gates in one IC, so join the inputs you do not use to the supply or to GND."
+  step "Neither button is pressed. R1 and R2 hold A at {V(A)} and B at {V(B)}, both Low. Y is at {V(Y)}, and the LED is dark."
+  step "Only SW1 is pressed. A is at {V(A)}, but B is still at {V(B)}, so Y is at {V(Y)}."
+  step "Now only SW2. A is at {V(A)}, so again Y is at {V(Y)}."
+  step "Both are pressed. A and B are High, so Y goes up to {V(Y)}, and {I(LED1)} flow in the LED."
+  step "When SW2 is let go, Y is back at {V(Y)} at once. A gate looks only at its inputs as they are now, and remembers nothing."
+  calc "The number of combinations of High and Low for two inputs. Each further input doubles it."
+  calc "Roughly the current of the LED. The output of the gate gives way a little, so in fact it is less."

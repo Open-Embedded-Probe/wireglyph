@@ -20,8 +20,8 @@ pin U1.INT/SQW  TICK  open-drain
 
 @show
   wave TICK SDA
-  zoom 5m..35m "合図と時刻を決める"
-  zoom 1.095..1.125 "時刻を読む"
+  zoom 5m..35m "合図と時刻を決める" "設定を書き終えた所で、TICK が Low になります。ここから、1 秒ごとの合図が始まります。"
+  zoom 1.095..1.125 "時刻を読む" "TICK が Low になった合図を受けて、MCU が SDA で時刻を読みに行きます。"
   at 1.11
   note "DS3231 は、水晶の入った時計の IC です。電池をつないでおけば、MCU の電源を切っても時刻が進みます。"
   note "時刻は、0x00 番から秒、分、時の順に並びます。1 つの桁を 4 bit で表すので（BCD）、59 秒は 0x59 です。ここでは 23:59:59 に合わせています。約 1.1 秒後に読むと、0x00 0x00 0x00、つまり 0 時ちょうどを過ぎた所です。"
@@ -51,8 +51,8 @@ pin U1.INT/SQW  TICK  open-drain
 
 @text en
   title A tick every second from a clock IC
-  zoom "the tick and the time are set"
-  zoom "the time is read"
+  zoom "the tick and the time are set" "As the settings are written, TICK goes Low. From here on it gives a sign every second."
+  zoom "the time is read" "TICK has gone Low, and the MCU goes and reads the time over SDA."
   note "A DS3231 is a clock with its crystal inside. With a battery beside it, it goes on while the MCU is without a supply."
   note "The time is there from register 0x00 on: seconds, minutes, hours. Each digit takes four bits (BCD), so 59 seconds are 0x59. Here it is set to 23:59:59. Read some 1.1 s later it is 0x00 0x00 0x00: just past midnight."
   note "INT/SQW only pulls to GND, so it needs a pull-up resistor. With 0x00 in register 0x0E it goes to and fro once a second. The seconds go on where it falls from High to Low."

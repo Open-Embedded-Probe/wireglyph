@@ -1,0 +1,57 @@
+title 白と黒を、はね返る光で見分ける
+power VDD 3.3
+R1   VDD A   100
+LED1 A   GND 1.2V 20mA max 60mA "赤外線 LED"
+R2   VDD OUT 10k
+PT1  OUT GND 1mA 100lx
+part MCU 3.3V
+pin MCU.A0 OUT analog 12bit
+
+@show
+  slider PT1 1lx..200lx
+  slider R2 1k..100k
+  wave OUT
+  note "LED1 と PT1 は、1 つの部品（フォトリフレクター）の中に並んでいます。LED1 が出した赤外線が床ではね返り、PT1 に戻ります。白い紙はよくはね返し、黒い線はほとんどはね返しません。"
+  note "光が戻ると PT1 に電流が流れて、OUT が下がります。白で Low、黒で High になります。線の上を走るロボットは、これで線を見つけます。"
+  note "戻る光の量を、スライダーで動かせます。ここでは、白い紙からの光を 100 lx、黒い線からの光を 5 lx と見立てています。"
+
+@learn
+  need led photo ohm adc saturation
+  need "フォトリフレクターとフォトインタラプター" "どちらも、赤外線 LED とフォトトランジスターを 1 つにした部品です。フォトリフレクターは 2 つが同じ向きに並び、はね返った光を見ます。フォトインタラプターは溝をはさんで向かい合い、間を物がさえぎったことを見ます。回路は同じです。"
+  why "なぜ、赤外線を使うのか" "フォトトランジスターが、いちばんよく感じる光だからです。目に見えないので、まぶしくもありません。ただし、見た目が黒くても赤外線をよくはね返すインクや布があります。使う線で試します。"
+  why "なぜ、LED の抵抗が 1 本要るのか" "中に入っているのは、ふつうの LED と同じものだからです。R1 がないと流れすぎて壊れます。赤外線 LED の順電圧は約 1.2 V と低いので、同じ電流でも、赤い LED より抵抗は大きめになります。"
+  care "高さで、値が大きく変わる" "いちばんよく見える距離は数 mm です。たとえば TCRT5000 は 2.5 mm です。高すぎると、白でも光が戻りません。取り付ける高さを決めてから、白と黒の値を測って境目を決めます。"
+  care "太陽の光や電球が混ざる" "太陽や白熱電球にも、赤外線が含まれます。カバーで囲むか、LED を消して読んだ値を引きます。引けば、LED の光で増えた分だけが残ります。"
+  care "R2 が大きすぎると、見分けがつかなくなる" "R2 を 100 kΩ にすると、黒からのわずかな光でも OUT が下がりきり、白との差がなくなります。白と黒の両方で OUT を測り、差が大きくなる値を選びます。"
+  step "白い紙の上です。戻る光で PT1 が電流を流し、OUT は {V(OUT)} まで下がりました。PT1 が流せる電流のほうが、R2 が許す電流より多いので、下がりきっています。"
+  step "R2 に流れているのは {I(R2)} です。LED1 には、いつも {I(LED1)} を流しています。"
+  step PT1=5 "黒い線の上です。戻る光は 20 分の 1 で、PT1 の電流も {I(PT1)} に減りました。OUT は {V(OUT)} に上がります。"
+  step PT1=20 "線の端に、半分かかった時です。OUT は {V(OUT)} で、間の値になります。AD 変換で読めば、線からどれだけずれたかも分かります。"
+  step PT1=5 R2=100k "R2 を 100 kΩ にすると、黒い線の上でも OUT は {V(OUT)} まで下がります。もう白と見分けられません。"
+  calc (VDD - 1.2V) / R1 A "LED1 に流す電流です。順電圧 1.2 V を引いた残りを、R1 で割ります。"
+  calc VDD / R2 A "OUT が下がりきった時に、R2 に流れる電流です。PT1 の電流がこれを超えると、OUT は 0 V 近くで止まります。"
+  calc VDD - 1mA * 5 / 100 * R2 V "黒い線の上での OUT です。PT1 の電流は、100 lx の時の 1 mA の、100 分の 5 です。"
+
+@style
+  lang ja
+
+@text en
+  title Telling white from black by the light that comes back
+  LED1 "infrared LED"
+  note "LED1 and PT1 sit side by side in one part, a reflective sensor. The infrared light of LED1 is thrown back by the floor to PT1. White paper throws back a lot, a black line hardly any."
+  note "With light coming back, a current flows in PT1 and OUT goes down. White gives Low and black gives High, and a robot that follows a line finds it that way."
+  note "Move the light that comes back with the slider. Here 100 lx stand for white paper and 5 lx for a black line."
+  need "Reflective sensors and photo interrupters" "Both are an infrared LED and a phototransistor in one part. In a reflective sensor the two look the same way, and it sees what is thrown back. In a photo interrupter they face each other across a slot, and it sees when something gets in between. The circuit is the same."
+  why "Why infrared" "Because a phototransistor sees it best, and it does not dazzle, since the eye cannot see it. But some inks and cloths that look black throw back infrared well, so try the line you will use."
+  why "Why the LED needs a resistor" "What is inside is an LED like any other. Without R1 too much flows and it breaks. The forward voltage of an infrared LED is only about 1.2 V, so for the same current the resistor is a little larger than for a red one."
+  care "The height matters a lot" "Such a sensor sees best at a few mm. For a TCRT5000 it is 2.5 mm. Too high up, no light comes back even from white. Fix the height first, then read white and black and choose the threshold."
+  care "Sunlight and bulbs mix in" "The sun and light bulbs give infrared too. Put a cover round it, or read once with the LED off and subtract that. What is left is the light of the LED alone."
+  care "With R2 too large they look the same" "With 100 kΩ even the little light from black brings OUT all the way down, and white is no different. Measure OUT on both and choose the value that sets them furthest apart."
+  step "Over white paper. The light that comes back makes PT1 carry a current, and OUT is down at {V(OUT)}. PT1 could carry more than R2 lets through, so OUT is as low as it gets."
+  step "R2 has {I(R2)}. LED1 is given {I(LED1)} all the time."
+  step "Over the black line. A twentieth of the light comes back, and PT1 is down to {I(PT1)}. OUT rises to {V(OUT)}."
+  step "Half over the edge of the line. OUT is in between, at {V(OUT)}. Read by an ADC, it even tells how far off the line it is."
+  step "With 100 kΩ for R2, OUT is down at {V(OUT)} even over the black line. It can no longer be told from white."
+  calc "The current of LED1: what is left after its 1.2 V, divided by R1."
+  calc "The current of R2 with OUT all the way down. Once PT1 could carry more than this, OUT stays close to 0 V."
+  calc "OUT over the black line. The current of PT1 is 5 hundredths of the 1 mA it has at 100 lx."

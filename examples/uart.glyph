@@ -16,8 +16,8 @@ pin GPS.TX  RXD  output
 @show
   slider C1 C2 10p..100n
   wave TXD RXD
-  zoom 10u..110u "MCU が A を送る"
-  zoom 110u..210u "GPS が K を返す"
+  zoom 10u..110u "MCU が A を送る" "動くのは TXD だけです。長い High の後、最初の Low が始まりの合図で、その後に 8 ビットが並びます。"
+  zoom 110u..210u "GPS が K を返す" "今度は RXD だけが動きます。送る線と返す線が、別々だからです。"
   at 33u "MCU が A を送る"
   measure rise TXD max 1u
   measure falls GPS.RX is 3
@@ -51,8 +51,8 @@ pin GPS.TX  RXD  output
   title Sending letters both ways with a UART
   C1 "capacitance of the wiring"
   C2 "capacitance of the wiring"
-  zoom "the MCU sends A"
-  zoom "GPS sends back K"
+  zoom "the MCU sends A" "Only TXD moves. After a long High the first Low is the sign that it begins, and eight bits follow."
+  zoom "GPS sends back K" "Now only RXD moves: there is one wire for each direction."
   note "TX, the pin that sends, goes to RX of the other part, the pin that receives, and the other way round. Join TX to TX and two outputs fight."
   note "While nothing is sent the line is High. One bit of Low tells that a letter starts; its 8 bits follow, the lowest first, and the line goes back to High. A is 0x41, so its bits are 1 0 0 0 0 0 1 0."
   note "There is no clock, so both parts are set to the same length of a bit: 8.68 µs at 115200 bps. The receiver counts the time from the start and reads in the middle of each bit. If the lengths differ by as much as 5 %, it may read the neighbour of one of the last bits."

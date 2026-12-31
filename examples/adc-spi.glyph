@@ -23,8 +23,8 @@ pin AD1.VREF   VDD   power
 @show
   slider VR1 0%..100%
   wave MISO MCU.D12
-  zoom 6u..14u "命令"
-  zoom 12.8u..27u "返事"
+  zoom 6u..14u "命令" "ここは MCU が命令を送る時間なので、MISO には、まだ意味のある数が出ていません。"
+  zoom 12.8u..27u "返事" "MISO が動き始めます。初めの 1 つは必ず 0 で、その後の 12 桁が測った値です。"
   at 15.7u "返事"
   note "MCP3208 は、8 つのアナログ入力を持ち、読んだ電圧を 12 bit の数にして SPI で返す IC です。アナログ入力のないマイコンや、足りないマイコンで使います。"
   note "CS を Low にして、最初に High を送った所が始まりです（6 つ目のクロック）。続けて、入力を 1 つずつ使うという High、入力の番号の 0、0、0 を送ります。ここでは CH0 です。"
@@ -57,8 +57,8 @@ pin AD1.VREF   VDD   power
   title More analog inputs with an IC on SPI
   VR1 "potentiometer"
   R1 "keeps it High without a reply"
-  zoom "command"
-  zoom "reply"
+  zoom "command" "This is when the MCU sends its command, so there is no number on MISO yet."
+  zoom "reply" "MISO begins to move. The first is always 0, and the 12 digits after it are what was measured."
   note "An MCP3208 has eight analog inputs and gives the voltage it reads as a number of 12 bits over SPI. It is for an MCU that has no analog inputs, or too few."
   note "With CS Low, the first High that is sent is the start (the 6th clock). After it comes a High, for inputs that are used one by one, and then the number of the input, 0, 0, 0: here that is CH0."
   note "Once it has the number it takes in the voltage there is at that time. Then it answers with one Low and after that with the number, the highest bit first. With VR1 at 40 % that is 1638, or 0110 0110 0110 in binary. Turn VR1 and the wave on MISO changes."

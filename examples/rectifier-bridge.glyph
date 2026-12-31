@@ -18,7 +18,7 @@ LOAD1 VIN  GND  100mA 12V
   wave S1 S2 together
   wave VIN
   wave D1 D2 together
-  zoom 38m..72m "落ち着いた後"
+  zoom 38m..72m "落ち着いた後" "S1 が高い時は D1 に、S2 が高い時は D2 に電流が流れます。VIN は、半周期ごとに足されます。"
   at 44m "落ち着いた後"
   measure swing VIN 40m..80m
   note "トランスは、巻数の比で電圧を下げます。11:1 なので、±141 V の交流は約 ±13 V になります。2 つのコイルはつながっていないため、コンセントの側と GND の側は絶縁されています。"
@@ -47,7 +47,7 @@ LOAD1 VIN  GND  100mA 12V
 @text en
   title Direct current from a transformer and four diodes
   V1 "100 V mains"
-  zoom "settled"
+  zoom "settled" "When S1 is higher the current is in D1, and when S2 is, in D2. VIN is topped up twice a cycle."
   note "A transformer brings a voltage down by its turns: with 11:1, the ±141 V of the mains become about ±13 V. Its two coils are not connected, so the side of the mains and the side of GND are isolated from each other."
   note "While S1 is the higher one, the current goes through D1, then C1 and LOAD1, and back to S2 through D4. While S2 is the higher one, it goes through D2 and D3. C1 is charged either way, and so 100 times a second."
   note "The current always goes through two diodes. This is why the highest voltage of VIN is about 1.7 V less than that between S1 and S2."

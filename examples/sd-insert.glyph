@@ -1,0 +1,70 @@
+title SD カードを差した瞬間に、電源が落ち込む
+V1    SUP GND 3.3V
+R1    SUP V33 200m assumed "電源 IC と配線"
+C1    V33 GND 10u
+SW1   V33 VSD "カードを差す"
+R2    VSD GND 10k assumed "カードが使う分"
+C2    VSD GND 10u assumed "カードの中"
+
+@drive
+  time 200u
+  SW1 on 20u..200u
+
+@show
+  slider C1 1u..220u
+  wave V33 VSD SW1
+  zoom 18u..34u "差した瞬間" "VSD が一気に上がり、その分だけ V33 がへこみます。SW1 には、ほんの一瞬、数 A が流れます。"
+  measure low V33 min 3.0
+  at 22u
+  note "動いている装置に SD カードを差すと、マイコンの電源 V33 が一瞬へこみます。カードの中の空のコンデンサーに、電気が流れ込むからです。"
+  note "SW1 は、カードを差した時に触れ合う端子です。C2 と R2 は、カードの中を大まかに表したものです。"
+  note "V33 が下がりすぎると、マイコンが再起動します。スライダーで C1 を大きくすると、へこみが浅くなります。"
+  note "信号の線のつなぎ方は、[SPI に部品を 2 つ](spi-two.html)にあります。"
+
+@learn
+  need capacitor charge source-ohms bypass inrush reset
+  why "なぜ、10 µF に数 A も流れるのか" "空のコンデンサーは、つないだ瞬間だけ、ただの電線のようにふるまいます。流れる量を抑えるのは、端子と電源のわずかな抵抗だけです。カードがふだん使う電流とは、関係がありません。"
+  why "なぜ、C1 を大きくすると効くのか" "足りない分を、すぐそばの C1 が渡すからです。C1 が C2 より何倍も大きければ、少し渡しても電圧はほとんど下がりません。電源の IC は、数 µs の間には応えられません。"
+  care "電源は 3.3 V" "SD カードが使えるのは 2.7〜3.6 V です。5 V をつなぐと、カードが壊れます。信号の線も 3.3 V にします。"
+  care "C1 は、電源の IC が許す範囲で" "レギュレーターには、抵抗分の小さい大きなコンデンサーを付けると、出力が揺れ続けるものがあります。データシートで使える範囲を確かめます。電源の線に小さなコイルや、ゆっくり入れるスイッチ（[EN で電源をゆっくり入れる](load-switch.html)）を入れる方法もあります。"
+  care "書き込み中の電流も見込む" "書き込む間は、100 mA ほど流れることがあります。電源の IC は、マイコンの分に加えて、その分の余裕があるものを選びます。"
+  care "差してすぐに話しかけない" "電圧が落ち着いてから 1 ms 以上待ち、CS と DI を High にしたまま、74 回以上のクロックを送ってから始めます。書き込みの途中で抜くと、中身が壊れることがあります。"
+  step 10u "カードはまだ差さっていません。V33 は {V(V33)} で、カードの側の VSD は {V(VSD)} です。C2 は空です。"
+  step 20.2u "カードが触れた直後です。SW1 に {I(SW1)} が流れています。C2 がたまり始めたばかりで、VSD はまだ {V(VSD)} です。"
+  step 22u "C1 が電気を渡したので、V33 は {V(V33)} まで下がりました。VSD は {V(VSD)} まで上がっています。2 つの電圧が近づくほど、流れる電流は減ります。"
+  step 40u "電源が C1 と C2 の両方をほぼため直し、V33 は {V(V33)} まで戻りました。差した時からここまで、0.02 ms しかありません。"
+  step 22u C1=220u "C1 を 220 µF にした時の、同じ時刻です。V33 は {V(V33)} で、いちばん低い所でも約 3.2 V です。"
+  calc 3.3V * C1 / (C1 + C2) V "電源がまったく間に合わず、C1 だけで C2 を満たすとした時の電圧です。これが最悪の値で、実際は電源と端子の抵抗のおかげで、もう少し上に残ります。"
+  calc 3.3V * 220uF / (220uF + C2) V "C1 を 220 µF にした時の、同じ最悪の値です。"
+  calc C2 * 3.3V C "C2 をいっぱいにするのに要る電気の量です。"
+  calc 100mA * R1 V "書き込み中の 100 mA で、R1 のために下がる電圧です。差した瞬間に比べれば、わずかです。"
+
+@style
+  lang ja
+
+@text en
+  title The supply dips as an SD card goes in
+  R1 "regulator, wiring"
+  SW1 "card goes in"
+  R2 "use of the card"
+  C2 "inside the card"
+  zoom "the moment it goes in" "VSD shoots up, and V33 dips by what that takes. For a very short time SW1 carries some amperes."
+  note "Put an SD card into a device that is running, and V33, the supply of the MCU, dips for a moment. Charge rushes into the empty capacitors in the card."
+  note "SW1 stands for the contacts that meet as the card goes in, and C2 and R2 roughly for what is in the card."
+  note "If V33 goes too low, the MCU starts all over again. Make C1 larger with the slider and the dip gets shallower."
+  note "How the signal lines are joined is shown in [Two parts on one SPI bus](spi-two.html)."
+  why "Why 10 µF take several amperes" "At the moment it is joined, an empty capacitor is like a piece of wire. Only the small resistance of the contacts and the supply holds the current back. It has nothing to do with what the card uses later."
+  why "Why a larger C1 helps" "C1 is right there and gives what is missing. If it is many times larger than C2, giving a little hardly lowers its voltage. The regulator cannot answer within a few µs."
+  care "The supply is 3.3 V" "An SD card works from 2.7 to 3.6 V, and 5 V destroys it. The signal lines are to be 3.3 V too."
+  care "No more C1 than the regulator allows" "Some regulators keep swinging with a large capacitor of low resistance at the output, so look up in the datasheet what may be used. A small coil in the supply line helps too, or a switch that turns on slowly ([Turning a supply on slowly by EN](load-switch.html))."
+  care "Allow for the current while writing" "Writing can take some 100 mA. Choose a regulator with that to spare on top of what the MCU takes."
+  care "Do not talk to it at once" "Wait 1 ms or more after the voltage has settled, then start with at least 74 clocks while CS and DI are High. Pulled out while being written, a card can lose what is on it."
+  step "The card is not in yet. V33 is at {V(V33)} and VSD, on the side of the card, at {V(VSD)}. C2 is empty."
+  step "The contacts have just met, and {I(SW1)} flow through SW1. C2 has only begun to fill, with VSD still at {V(VSD)}."
+  step "C1 has given some of its charge, and V33 is down to {V(V33)}. VSD has come up to {V(VSD)}. The closer the two get, the less flows."
+  step "The supply has nearly filled both C1 and C2 again, and V33 has come back to {V(V33)}. All this took only 0.02 ms."
+  step "The same moment with 220 µF for C1. V33 is at {V(V33)}, and even its lowest point is about 3.2 V."
+  calc "The voltage if the supply did nothing and C1 alone had to fill C2. This is the worst there can be. The resistance of the contacts, and the supply, keep it somewhat higher."
+  calc "The same worst case with 220 µF for C1."
+  calc "The charge it takes to fill C2."
+  calc "What 100 mA while writing lose in R1. It is little beside the moment the card goes in."

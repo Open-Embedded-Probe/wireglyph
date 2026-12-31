@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="436" height="307" viewBox="-58 131 436 307" role="img" lang="ja">
+<title>LED に抵抗が要るわけ：5 V に直接つなぐと壊れる</title>
+<desc>BAT1 5 V 1 Ω USB などの 5 V: P1 - GND; LED1 Vf 2 V (20 mA) 直接つなぐ / 最大 30 mA: P1 - GND; BAT2 5 V 1 Ω 同じ 5 V: P2 - GND; R1 330 Ω: P2 - A; LED2 Vf 2 V (20 mA) 抵抗を入れる / 最大 30 mA: A - GND</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.frame rect{stroke-width:1.4;stroke-dasharray:6 4}.frame text{font-weight:650}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env,.frame rect{stroke:#6a7280}.frame rect{fill:#f1f4f6}.frame .pin{fill:#1d222b}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env,.frame rect{stroke:#93a0b3}.frame rect{fill:#1b212d}.frame .pin{fill:#e4e8ef}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="-58" y="131" width="436" height="307"/>
+<g id="net-P1"><title>P1</title>
+  <path class="w" d="M0 180H320"/>
+  <path class="w" d="M0 180V195"/>
+  <path class="w" d="M320 180V195"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M0 255V270"/>
+  <path class="w" d="M320 255V270"/>
+  <path class="w" d="M0 385V400"/>
+  <path class="w" d="M290 385V400"/>
+</g>
+<g id="net-P2"><title>P2</title>
+  <path class="w" d="M0 310H70"/>
+  <path class="w" d="M0 310V325"/>
+</g>
+<g id="net-A"><title>A</title>
+  <path class="w" d="M130 310H290"/>
+  <path class="w" d="M290 310V325"/>
+</g>
+<path class="s" d="M-11 270H11M-7 275H7M-3 280H3"/>
+<path class="s" d="M309 270H331M313 275H327M317 280H323"/>
+<path class="s" d="M-11 400H11M-7 405H7M-3 410H3"/>
+<path class="s" d="M279 400H301M283 405H297M287 410H293"/>
+<g id="BAT1"><title>BAT1</title>
+  <g transform="translate(0 225)"><path class="w" d="M0 -30V-4M0 4V30"/><path class="s" d="M-14 -4H14M5 -11H12M8.5 -14.5V-7.5"/><path class="si" d="M-7 2.5H7V6H-7Z"/></g>
+  <text class="id" x="20" y="221" text-anchor="start">BAT1</text>
+  <text class="v" x="20" y="240" text-anchor="start">5 V 1 Ω</text>
+  <text class="n" x="20" y="259" text-anchor="start">USB などの 5 V</text>
+</g>
+<g id="LED1"><title>LED1</title>
+  <g transform="translate(320 225)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-11 9H11"/><path class="w" d="M0 -9V9"/><path class="s" d="M-15 -3L-25 4M-15 6L-25 13"/><path class="si" d="M-28 6l7 -.8l-3.7 -5.3zM-28 15l7 -.8l-3.7 -5.3z"/></g>
+  <text class="id" x="278" y="221" text-anchor="end">LED1</text>
+  <text class="v" x="278" y="240" text-anchor="end">Vf 2 V (20 mA)</text>
+  <text class="n" x="278" y="259" text-anchor="end">直接つなぐ / 最大 30 mA</text>
+</g>
+<g id="R1"><title>R1</title>
+  <g transform="translate(100 310) rotate(-90)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text x="100" y="290" text-anchor="middle"><tspan class="id">R1</tspan><tspan class="v" dx="6">330 Ω</tspan></text>
+</g>
+<g id="BAT2"><title>BAT2</title>
+  <g transform="translate(0 355)"><path class="w" d="M0 -30V-4M0 4V30"/><path class="s" d="M-14 -4H14M5 -11H12M8.5 -14.5V-7.5"/><path class="si" d="M-7 2.5H7V6H-7Z"/></g>
+  <text class="id" x="20" y="351" text-anchor="start">BAT2</text>
+  <text class="v" x="20" y="370" text-anchor="start">5 V 1 Ω</text>
+  <text class="n" x="20" y="389" text-anchor="start">同じ 5 V</text>
+</g>
+<g id="LED2"><title>LED2</title>
+  <g transform="translate(290 355)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-11 9H11"/><path class="w" d="M0 -9V9"/><path class="s" d="M-15 -3L-25 4M-15 6L-25 13"/><path class="si" d="M-28 6l7 -.8l-3.7 -5.3zM-28 15l7 -.8l-3.7 -5.3z"/></g>
+  <text class="id" x="248" y="351" text-anchor="end">LED2</text>
+  <text class="v" x="248" y="370" text-anchor="end">Vf 2 V (20 mA)</text>
+  <text class="n" x="248" y="389" text-anchor="end">抵抗を入れる / 最大 30 mA</text>
+</g>
+<text class="net" x="160" y="171" text-anchor="middle">P1</text>
+<text class="net" x="35" y="301" text-anchor="middle">P2</text>
+<text class="net" x="210" y="301" text-anchor="middle">A</text>
+</svg>

@@ -18,7 +18,7 @@ pin MCU.ADC  ADC   analog 12bit
   slider R1 0.1..4.7
   slider C1 10n..1u
   wave ADC LOAD1
-  zoom 400u..1.2m "流れ始め"
+  zoom 400u..1.2m "流れ始め" "LOAD1 の電流はすぐに増えますが、ADC は少し遅れて、なめらかに上がります。"
   at 2m
   measure high ADC
   measure current LOAD1
@@ -26,6 +26,7 @@ pin MCU.ADC  ADC   analog 12bit
   note "R1 を大きくすると読みやすくなりますが、負荷に届く電圧が減り、R1 が熱くなります。SENSE の電圧が上がるので、M1 もオンになりにくくなります。小さくすると無駄は減りますが、読む電圧も小さくなります。"
   note "R2 と C1 は、細かい揺れをならすためのものです。C1 が大きいほど、ADC の電圧は電流の変化に遅れてついていきます。"
   note "この図の LOAD1 は、計算ではただの抵抗です。モーターやリレーのようなコイルなら、M1 を守るために、負荷と並列にダイオードを入れます（カソードを電源の側へ）。"
+  note "LOAD1 か R1 を大きくしすぎると、R1 に赤い印と警告が出ます。R1 の熱が、耐えられる 0.5 W を超えたという意味です。大きな電流を測る時は、R1 を小さくして、熱を減らします。"
 
 @learn
   need shunt ohm mosfet rc-filter adc power
@@ -49,12 +50,13 @@ pin MCU.ADC  ADC   analog 12bit
 
 @text en
   title Measuring a current with an MCU
-  zoom "it starts to flow"
+  zoom "it starts to flow" "The current of LOAD1 is there at once. ADC follows a little later, and smoothly."
   LOAD1 "a motor, say"
   note "An MCU can only read voltages. Put a small resistor, R1, in the way of the current, and a voltage in proportion to the current appears across it: with 1 Ω, about 0.5 V at 500 mA. The number inside the MCU is that voltage as read with 12 bits: a program works the current out from it."
   note "A larger R1 is easier to read, but takes voltage away from the load and gets hot. It also lifts SENSE, which makes it harder for M1 to be on. A smaller one wastes less and gives less to read."
   note "R2 and C1 smooth out quick changes. The larger C1, the later the voltage of ADC follows the current."
   note "LOAD1 is worked out as a plain resistor here. A motor or a relay is a coil, and needs a diode across it, cathode to the supply, to save M1."
+  note "With LOAD1 or R1 too large, R1 gets a red mark and a warning: its heat is over the 0.5 W it can stand. For large currents make R1 smaller, and there is less heat."
   why "Why the resistor is on the side of GND" "Its voltage is measured from GND and can be read as it is. On the side of the supply it would be a tiny difference near 12 V, which takes an IC of its own."
   care "Think of the current of a stuck motor" "At the start, or when it is jammed, several times the normal current flows. The heat in R1 goes by its square: twice the current, four times the heat. Check too that SENSE stays below 3.3 V."
   care "Measure right at the legs of R1" "At 1 A, 50 mΩ of wire already put it off by 50 mV. Lead the wire to the ADC, and the one to the GND of the MCU, from the very ends of R1, apart from those with the large current."

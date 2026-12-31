@@ -16,8 +16,8 @@ pin U1.VOUT     VOUT  output
 @show
   slider C1 1u..47u
   wave EN VOUT U1.VOUT
-  zoom 0.4m..1m "オンにした所"
-  zoom 2.8m..5m "オフにした所"
+  zoom 0.4m..1m "オンにした所" "VOUT は、EN より少し遅れて、まっすぐな坂で上がります。電流も、大きく跳ね上がりません。"
+  zoom 2.8m..5m "オフにした所" "EN が下がっても、VOUT はすぐには 0 になりません。残った電気が抜けるにつれて、徐々に下がります。"
   at 0.65m "オンにした所"
   measure current U1.VOUT max 1
   note "ロードスイッチは、MCU の信号 1 本で、ほかの部品の電源を入り切りする IC です。使わない間のセンサーや無線の部品を、電源ごと切れます。端子の名前は CONTROL のほかに、EN や ON もあります。"
@@ -49,8 +49,8 @@ pin U1.VOUT     VOUT  output
 @text en
   title Turning a supply on slowly by EN
   LOAD1 "a sensor or so"
-  zoom "turned on"
-  zoom "turned off"
+  zoom "turned on" "VOUT starts a little after EN and goes up in a straight slope. The current does not shoot up."
+  zoom "turned off" "EN is down, but VOUT is not at 0 at once. It goes down gradually as what is left drains away."
   note "A load switch is an IC that turns the supply of other parts on and off by one signal from the MCU. A sensor or a radio that is not in use can be cut off altogether. The pin is called CONTROL here, and EN or ON on others."
   note "Turned on, the TCK107AF does not give the whole voltage at once, but takes some 0.16 ms for it. What fills C1 is its capacitance × the voltage ÷ that time: a mere 0.1 A or so for 4.7 µF. A MOSFET alone, turned on fast, would make that many amperes. V33 might drop, and the MCU reset."
   note "The more C1 has, the more current flows as it is turned on. With 47 µF it goes over the 1 A that the switch can carry."

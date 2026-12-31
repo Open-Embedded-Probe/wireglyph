@@ -26,7 +26,7 @@ pin MCU.D6  P2  output
   note "ブザーには 2 種類あります。自励式（アクティブ）は、音を作る回路を中に持っていて、電圧をかけるだけで決まった高さの音が鳴ります。他励式（パッシブ）は、中に回路がなく、鳴らしたい音の速さで入り切りします。"
   note "図の BZ1 は自励式で、D5 は High にするだけです。SPK1 は他励式で、D6 が前半は 1 秒に 4000 回、後半は 2000 回入り切りし、音の高さが途中で 1 オクターブ下がります。"
   note "合図の音だけなら自励式が簡単です。音の高さを変えたり、曲を鳴らしたりするには他励式を使います。他励式に電圧をかけたままにしても、最初に 1 回「カチ」というだけで、電流だけが流れ続けます。"
-  note "どちらも形は似ています。電池をつないで、鳴り続ければ自励式です。電磁式は数十 mA 以上流れるので、トランジスターを使います。圧電式の他励式は電流がとても少なく、端子に直接つなげるものもあります。"
+  note "どちらも形は似ています。電池をつないで、鳴り続ければ自励式です。電磁式は数十 mA 以上流れるので、トランジスターか MOSFET を通します。圧電式の他励式は電流がとても少なく、端子に直接つなげるものもあります。"
   note "電磁式の中にはコイルが入っています。切った瞬間の高い電圧を逃がすために、D1 を並べます。この計算では、SPK1 はただの抵抗です。"
 
 @learn
@@ -55,7 +55,7 @@ pin MCU.D6  P2  output
   note "There are two kinds of buzzers. An active one has a circuit inside that makes the sound: give it a voltage and it sounds, at a fixed pitch. A passive one has none, and has to be switched on and off as fast as the sound you want."
   note "BZ1 is an active one, and D5 simply goes High. SPK1 is a passive one. D6 switches it 4000 times a second at first and 2000 times later on, so its pitch drops by an octave half way."
   note "For a mere signal an active one is easier. To change the pitch or play a tune, take a passive one. If that is simply left on, it clicks once and then only takes current."
-  note "The two look alike. If it keeps sounding on a battery, it is an active one. Magnetic ones take some tens of mA or more and need a transistor. Passive piezo ones take very little, and some can go straight on a pin."
+  note "The two look alike. If it keeps sounding on a battery, it is an active one. Magnetic ones take some tens of mA or more and need a transistor or a MOSFET. Passive piezo ones take very little, and some can go straight on a pin."
   note "Magnetic ones have a coil inside. D1 across it takes care of the high voltage at the moment it is switched off. Here SPK1 is worked out as a plain resistor."
   why "Why there are two kinds" "They serve different ends. For an alarm that either sounds or does not, the active kind needs only a pin that goes High. For a tune, take the passive one and let the program set the speed."
   care "The active kind has a plus and a minus" "There is a circuit inside, and the wrong way round it stays silent or breaks. The side marked +, or the longer leg, goes to the supply."

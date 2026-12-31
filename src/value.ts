@@ -68,13 +68,15 @@ export const LUX = 10, GAMMA = 0.7;
 export const LIT = 100;
 export const litAmps = (e: Valued, value: number): number => (e.amps! * value) / LIT;
 
-/** Regulators by their names: how much higher their input has to be, over that so much for each ampere, the most they let through, and what they use themselves. */
-export const REGULATORS: Record<string, { drop: number; ohms: number; most: number; own: number }> = {
+/** Regulators by their names: how much higher their input has to be, over that so much for each ampere, the most they let through, and what they use themselves. One that is set by two resistors holds its output so many volts over its ADJ, out of which what it uses itself comes, and lets through no less than so much. */
+export type Regulated = { drop: number; ohms: number; most: number; own: number; adj?: { volts: number; least: number } };
+export const REGULATORS: Record<string, Regulated> = {
   LM1117: { drop: 1.09, ohms: 0.14, most: 1.2, own: 5e-3 }, LM7800: { drop: 1.4, ohms: 0.45, most: 2.4, own: 5e-3 }, NJU7223: { drop: 0, ohms: 1.33, most: 0.7, own: 30e-6 },
   LP2950: { drop: 0.05, ohms: 3.3, most: 0.16, own: 75e-6 }, MCP1703: { drop: 0, ohms: 2.1, most: 0.4, own: 2e-6 },
+  LM317: { drop: 1.55, ohms: 0.45, most: 2.2, own: 50e-6, adj: { volts: 1.25, least: 3.5e-3 } }, "LM1117-ADJ": { drop: 1.09, ohms: 0.14, most: 1.2, own: 60e-6, adj: { volts: 1.25, least: 1.7e-3 } },
 };
 /** Which of them a name is; and the voltage that is in it, as in 7805. */
-export const regulatorOf = (name: string | undefined): (typeof REGULATORS)[string] | undefined => (/^(?:LM|AMS|AZ|LD|NCP)1117/.test(name ?? "") ? REGULATORS.LM1117 : /^[A-Z]*78\d\d/.test(name ?? "") ? REGULATORS.LM7800 : Object.entries(REGULATORS).find(([n]) => name?.startsWith(n))?.[1]);
+export const regulatorOf = (name: string | undefined): Regulated | undefined => (/^(?:LM|AMS|AZ|LD|NCP)1117\w*-?ADJ/.test(name ?? "") ? REGULATORS["LM1117-ADJ"] : /^(?:LM|NJM)317(?!L|M)/.test(name ?? "") ? REGULATORS.LM317 : /^[LN]\w+317/.test(name ?? "") ? undefined : /^(?:LM|AMS|AZ|LD|NCP)1117/.test(name ?? "") ? REGULATORS.LM1117 : /^[A-Z]*78\d\d/.test(name ?? "") ? REGULATORS.LM7800 : Object.entries(REGULATORS).find(([n]) => name?.startsWith(n))?.[1]);
 /** `x` to the power of `y`, the same to the last digit wherever it runs: the operator for it does not give the same in each version of V8, but for powers of two. */
 export function power(x: number, y: number): number {
   if (!Number.isInteger(y)) return x > 0 ? Math.exp(y * Math.log(x)) : y > 0 ? 0 : Infinity;
@@ -86,13 +88,15 @@ export function power(x: number, y: number): number {
 export const wiperAt = (taper: "A" | "B" | "C" | undefined, turned: number): number => (taper === "C" ? 1 - wiperAt("A", 1 - turned) : taper === "A" ? (power(TAPER, turned) - 1) / (TAPER - 1) : turned);
 const TAPER = (0.85 / 0.15) * (0.85 / 0.15);
 /** What such a one lets through from its input to its output, and how that goes with each: what is needed to hold its output, no more than its input allows, and no more than it can. */
-export function regulated(volts: number, { drop, ohms, most }: (typeof REGULATORS)[string], stiff: number, vi: number, vo: number): [number, number, number] {
+export function regulated(volts: number, { drop, ohms, most }: Regulated, stiff: number, vi: number, vo: number): [number, number, number] {
   const over = (x: number, by: number): [number, number] => (x > 40 * by ? [x, 1] : [by * Math.log1p(Math.exp(x / by)) + 1e-300, 1 / (1 + Math.exp(-x / by))]);
   const [a, da] = over(volts - vo, 1e-5), [b, db] = over(vi - drop - vo, 1e-3), x = [a / stiff, b / ohms, most], m = Math.min(...x), i = m * power(x.reduce((s, v) => s + power(m / v, 8), 0), -0.125), by = x.map((v) => power(i / v, 9));
   return [i, (by[1]! * db) / ohms, (-by[0]! * da) / stiff - (by[1]! * db) / ohms];
 }
 /** Diodes that are a switch in truth: their resistance, the most they let through, and what is left of that with their output under so many volts. */
 export const IDEALS: Record<string, { ohms: number; most: number; short: number; under: number }> = { CH213: { ohms: 0.16, most: 1.3, short: 0.25, under: 0.95 } };
+/** Transistors with two resistors inside: the one before the base, and the one from there to the emitter. The letters for the case may follow the name. */
+export const DIGITAL: Record<string, { ohms: [number, number]; p: boolean }> = Object.fromEntries(([["123E", 2.2e3, 2.2e3], ["143E", 4.7e3, 4.7e3], ["114E", 10e3, 10e3], ["124E", 22e3, 22e3], ["144E", 47e3, 47e3], ["123J", 2.2e3, 47e3], ["143Z", 4.7e3, 47e3], ["114Y", 10e3, 47e3]] as [string, number, number][]).flatMap(([n, a, b]) => [["DTC" + n, { ohms: [a, b], p: false }], ["DTA" + n, { ohms: [a, b], p: true }]]));
 /** The most one lets through at this voltage of its output, and how that goes with it. */
 export const idealMost = (e: Valued, vo: number): [number, number] => { const { most, short, under } = IDEALS[e.chip!.form]!, up = 1 / (1 + Math.exp(-(vo - under) / 0.03)); return [short + (most - short) * up, ((most - short) * up * (1 - up)) / 0.03]; };
 /** Sensors that give a voltage for the temperature: that at 0 °C, and how much more for each °C. */

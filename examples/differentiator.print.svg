@@ -72,7 +72,7 @@
 <text class="amp" x="490" y="110" text-anchor="middle">40.0 µA</text>
 <text class="amp" x="60" y="195" text-anchor="middle">0.40 V</text>
 <text class="amp" x="230" y="195" text-anchor="middle">0.44 V</text>
-<text class="amp" x="399.56" y="195" text-anchor="middle">0.00 V</text>
+<text class="amp" x="399.56" y="195" text-anchor="middle">-0.02 mV</text>
 <text class="amp" x="580.44" y="195" text-anchor="middle">1.88 V</text>
 </g>
 <text class="n" x="24" y="292">回路図は、波形の縦の線（1.40 ms）の時の様子です。</text>

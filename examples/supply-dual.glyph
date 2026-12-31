@@ -15,7 +15,7 @@ LOAD2 GND  VN   20mA 12V
   slider LOAD1 1m..200m
   wave AC VP VN together
   wave D1 D2 together
-  zoom 40m..80m "落ち着いた後"
+  zoom 40m..80m "落ち着いた後" "AC のプラスの山で D1 に、マイナスの山で D2 に電流が流れます。VP と VN は、その時だけ足されます。"
   at 45m "落ち着いた後"
   measure swing VP 40m..80m
   note "オペアンプで、GND を中心に上下に振れる信号を扱うには、プラスとマイナスの電源があると便利です。交流が 1 つあれば、ダイオード 2 本で両方作れます。"
@@ -42,7 +42,7 @@ LOAD2 GND  VN   20mA 12V
 @text en
   title Plus and minus supplies from one AC
   V1 "adapter with 9 V AC out"
-  zoom "once settled"
+  zoom "once settled" "D1 has its current at the plus peaks of AC and D2 at the minus ones. Only then are VP and VN topped up."
   note "For signals that swing above and below GND, op-amps like to have a plus and a minus supply. With one AC and two diodes you get both."
   note "The humps of the AC fill C1 and its valleys fill C2. Each is half-wave rectified, 50 times a second."
   note "This takes an adapter marked 9 V AC at its output. With the usual ones, which give DC, there is no minus side."

@@ -20,8 +20,8 @@ pin MCU.D2      IN   input
   measure current D1
   measure falls MCU.D2 is 2
   note "SENSOR の High は 12 V で、3.3 V のマイコンにそのままつなぐと壊れます。D1 はツェナーダイオードです。決まった電圧（ここでは 3.3 V）を超えようとすると逆向きに電流を流し、IN をそこで止めます。"
-  note "残りの約 9 V は R1 が受け持ちます。R1 がないと、D1 に大きな電流が流れて壊れます。R1 を 100 Ω に近づけると、R1 の発熱が最大を超えます。"
-  note "D1 を外すと、IN は 12 V まで上がります。分圧と違い、OUT が 12 V でも 24 V でも、IN はほぼ同じ電圧で止まります。相手の電圧がはっきりしない時に向いています。D1 の電圧を 2.4 V まで下げると、今度は低すぎて、MCU が High と読めなくなります。"
+  note "残りの約 9 V は R1 が受け持ちます。R1 がないと、D1 に大きな電流が流れて壊れます。R1 を 100 Ω に近づけると、R1 の発熱が最大の 0.25 W を超え、赤い印と警告が出ます。"
+  note "D1 を外すと、IN は 12 V まで上がります。端子が耐えられる 3.6 V を超えるので、今度は MCU に赤い印が付きます。D1 を 3.6 V より高い電圧のものに替えた時も同じです。分圧と違い、OUT が 12 V でも 24 V でも、IN はほぼ同じ電圧で止まります。相手の電圧がはっきりしない時に向いています。D1 の電圧を 2.4 V まで下げると、今度は低すぎて、MCU が High と読めなくなります。"
   note "3.3 V のような低い電圧のツェナーダイオードは、流れる電流が少ないと、書いてある値よりかなり低い電圧で流れ始めます（この計算には入っていません）。OUT が 5 V の相手では電流が 0.4 mA ほどしかなく、IN が下がりすぎて High と読めないことがあります。その時は R1 を小さくするか、分圧を使います。"
 
 @learn
@@ -47,8 +47,8 @@ pin MCU.D2      IN   input
 @text en
   title Protecting a pin from a high voltage
   note "The High of SENSOR is 12 V, which would destroy a 3.3 V MCU. D1 is a Zener diode: where the voltage is about to go over a certain one, 3.3 V here, it lets a current through backwards and holds IN there."
-  note "R1 takes the other 9 V or so. Without it, D1 would get far too much current. Bring R1 close to 100 Ω and the heat in it goes over its maximum."
-  note "Without D1, IN goes up to 12 V. Unlike with a divider, IN is held at about the same voltage whether OUT is 12 V or 24 V. That suits a signal whose voltage is not known for sure. Take D1 down to 2.4 V and IN is too low for the MCU to read a High."
+  note "R1 takes the other 9 V or so. Without it, D1 would get far too much current. Bring R1 close to 100 Ω and the heat in it goes over its maximum, 0.25 W: it gets a red mark and a warning."
+  note "Without D1, IN goes up to 12 V. That is over the 3.6 V its pin can stand, and now it is the MCU that gets the red mark. It is the same with a D1 for much more than 3.6 V. Unlike with a divider, IN is held at about the same voltage whether OUT is 12 V or 24 V. That suits a signal whose voltage is not known for sure. Take D1 down to 2.4 V and IN is too low for the MCU to read a High."
   note "A Zener diode for as little as 3.3 V begins to conduct well below that when its current is small, which is not worked out here. With an OUT of 5 V it gets only some 0.4 mA, and IN may be too low to be read as High. Then make R1 smaller, or use a divider."
   why "Why it takes both R1 and the Zener" "D1 stops the voltage but not the current, and R1 limits the current but not the voltage. Only the two together keep both within bounds."
   care "It goes the other way round from a plain diode" "The end with the band, the cathode, goes to IN and the other one to GND. The wrong way round it works as a plain diode: IN never gets above about 0.7 V and always reads Low."

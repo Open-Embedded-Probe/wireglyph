@@ -35,7 +35,7 @@ LED4  LD GND 2V "8"
 @show
   slider C1 1n..1u
   wave PLUS UP DOWN QA QB QC QD
-  zoom 175m..215m "ボタンの跳ね返り"
+  zoom 175m..215m "ボタンの跳ね返り" "PLUS は、押した時と離した時に少し乱れます。でも UP は 1 回上下するだけなので、数も 1 つしか増えません。"
   at 210m
   note "74HC193 は、UP が Low から High に上がると 1 つ増え、DOWN が上がると 1 つ減ります。使わない方は High にしておきます。4 本の出力が、1、2、4、8 の桁です。"
   note "ボタンを押すと反転して UP が Low になり、離した時に上がります。だから、数えるのは離した時です。0 から減らすと 15 に、15 から増やすと 0 に戻ります。"
@@ -69,7 +69,7 @@ LED4  LD GND 2V "8"
   LED2 "2"
   LED3 "4"
   LED4 "8"
-  zoom "Bouncing contacts"
+  zoom "Bouncing contacts" "PLUS is a little untidy where it is pressed and let go. But UP goes down and up only once, so the number goes up by just one."
   note "A 74HC193 counts one more as UP goes from Low to High, and one less as DOWN does. The other one has to be High. Its four outputs stand for 1, 2, 4 and 8."
   note "With a button pressed, UP is Low, as it is turned over on the way, and it goes up when the button is let go. So that is when it counts. One less than 0 is 15, and one more than 15 is 0."
   note "The contacts of a button bounce a few times, both when it is pressed and when it is let go. Make C1 smaller, and each of those is counted. A 74HC14 has two thresholds, so it switches just once even as the voltage changes slowly."

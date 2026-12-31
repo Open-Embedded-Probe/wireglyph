@@ -15,7 +15,7 @@ pin CHIP.SW  SW  open-drain 1 "動作"
   slider L1 5n..500n
   toggle C1
   wave VCC L1
-  zoom 0.25u..0.75u "動き始め"
+  zoom 0.25u..0.75u "動き始め" "VCC が一瞬へこみますが、すぐ戻ります。L1 の電流が遅れて増えるまでの間、C1 が電流を出しているからです。"
   at 0.33u
   measure low VCC min 3.1
   measure high VCC max 3.6
@@ -51,7 +51,7 @@ pin CHIP.SW  SW  open-drain 1 "動作"
   C2 "capacitance inside the part"
   LOAD1 "what is in the part"
   CHIP.SW "at work"
-  zoom "it begins"
+  zoom "it begins" "VCC dips for a moment and recovers. C1 gives the current until that of L1 has come up, which takes longer."
   note "Each time a part does something it suddenly takes a current. The wiring to the supply acts as a coil, so its current cannot grow at once. Until it has, C1, close to the part, gives the current instead."
   note "Take C1 out and VCC falls to about 1 V when the part begins and goes over 5 V when it stops. The part can fail, or even break."
   note "The 50 nH of L1 is that of about 5 cm of thin wiring. With a larger L1, VCC swings more. That is why C1 goes right beside the part, on short wires."

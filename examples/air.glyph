@@ -19,8 +19,8 @@ pin U1.CSB   VDD  input
 @show
   slider U1 -20C..60C
   wave SDA SCL
-  zoom 100u..800u "測るように頼む"
-  zoom 11.9m..13.2m "8 バイト読む"
+  zoom 100u..800u "測るように頼む" "測るための設定を、続けて書いています。どのバイトの後にも、U1 の返事があります。"
+  zoom 11.9m..13.2m "8 バイト読む" "気圧、気温、湿度の順に、8 バイトが途切れずに届きます。"
   at 12.6m "8 バイト読む"
   note "BME280 は、気温、湿度、気圧を 1 つで測るセンサーです。I2C で使う時は CSB を電源につなぎます。SDO が GND ならアドレスは 0x76、電源なら 0x77 です。"
   note "初めに、2 つのレジスターに書きます。0xF2 には湿度を何回測って平均するか、0xF4 には気温と気圧を何回測るかと、今すぐ 1 度だけ測ること。どれも 1 回なら、8 ms ほどで終わります。"
@@ -50,8 +50,8 @@ pin U1.CSB   VDD  input
 
 @text en
   title Measuring temperature, humidity and air pressure with a BME280
-  zoom "asking it to measure"
-  zoom "reading eight bytes"
+  zoom "asking it to measure" "The settings for measuring are written one after the other, each byte with a reply from U1."
+  zoom "reading eight bytes" "Eight bytes arrive without a break: the pressure, the temperature, then the humidity."
   note "A BME280 measures temperature, humidity and air pressure in one. For I2C, its CSB goes to the supply. With SDO on GND its address is 0x76, and on the supply 0x77."
   note "First, two registers are written. 0xF2 holds how many readings of the humidity to average. 0xF4 holds the same for temperature and pressure, and tells it to measure once, now. With one reading of each that takes some 8 ms."
   note "Then eight bytes are read from 0xF7 on: three for the pressure, three for the temperature, two for the humidity. Move the slider for the temperature and the three in the middle change."

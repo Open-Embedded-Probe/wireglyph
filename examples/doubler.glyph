@@ -14,7 +14,7 @@ R1   OUT GND  10k   "使う側"
   slider C1 1u..100u
   wave IN OUT together
   wave X
-  zoom 7m..10m "落ち着いた後"
+  zoom 7m..10m "落ち着いた後" "X は IN と同じ形のまま、高い所へずれています。OUT は、X の頂上の近くで、ほぼまっすぐです。"
   at 9.25m "落ち着いた後"
   measure high OUT
   measure swing OUT 8m..10m
@@ -44,7 +44,7 @@ R1   OUT GND  10k   "使う側"
 @text en
   title A direct voltage twice as high, from an alternating one
   R1 "what uses it"
-  zoom "once settled"
+  zoom "once settled" "X has the shape of IN, only higher up. OUT is nearly straight, close to the peaks of X."
   note "While IN is down, C1 fills to about 4.4 V through D1. When IN goes up that comes on top: X gets to over 9 V, and through D2 it goes on to C2."
   note "Just rectified it would be about 4.4 V. Here it is about 8.5 V: all the way from the bottom of the wave to its top, less two diodes."
   note "For twice the voltage there is less than half the current. With a smaller R1, OUT soon goes down."

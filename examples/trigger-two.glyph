@@ -18,7 +18,7 @@ Q2   OUT B2   E    200
   slider R2 470..4.7k
   wave IN E together
   wave OUT
-  zoom 7m..10.5m "上がる所"
+  zoom 7m..10.5m "上がる所" "IN はゆっくり上がっているのに、OUT は境目で一気に変わります。同時に、E も変わります。"
   at 8m
   note "IN が低い間は Q2 がオンで、R5 に流れるその電流が E を約 1 V に持ち上げています。Q1 がオンになるには、IN がそれより 0.6 V ほど高くならなければなりません。"
   note "Q1 がオンになり始めると、Q2 のベースが下がって電流が減り、E も下がります。すると Q1 がもっとオンになるので、一気に切り替わります。"
@@ -47,7 +47,7 @@ Q2   OUT B2   E    200
 
 @text en
   title A switch with two thresholds: inside a Schmitt trigger
-  zoom "going up"
+  zoom "going up" "IN goes up slowly, and yet OUT changes at once at the threshold. E changes with it."
   note "While IN is low Q2 is on, and its current through R5 lifts E to about 1 V. To turn Q1 on, IN has to be some 0.6 V over that."
   note "As Q1 begins to go on, the base of Q2 goes down, its current becomes less, and E goes down as well. That turns Q1 on even more, and all goes over at once."
   note "After that only the small current of Q1 goes through R5, and E is lower. So it does not go back until IN is much further down. As the thresholds for going up and for going down differ, noise does not make it waver."

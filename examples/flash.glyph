@@ -22,8 +22,8 @@ R1   VDD DI   10k
 
 @show
   wave DO DI
-  zoom 3u..58u "書く"
-  zoom 456u..505u "終わったか聞いて、読む"
+  zoom 3u..58u "書く" "まず短い命令で書く許可をもらい、次に、場所と中身をまとめて送っています。"
+  zoom 456u..505u "終わったか聞いて、読む" "終わったかを聞くと 0 が返ります。続けて読むと、書いた値が DI に出てきます。"
   at 500u
   note "W25Q16 は、電源を切っても中身が残る 2 MB の記憶（フラッシュ）です。ログや画像のような大きなものを置きます。CS を Low にしてから最初に送る 1 バイトが命令です。"
   note "書く前には、毎回 0x06 で「書いてよい」と伝えます。次に 0x02、場所を 3 バイト、中身の順に送ります。CS を High に戻した時に書き始めます。"
@@ -52,8 +52,8 @@ R1   VDD DI   10k
 
 @text en
   title Writing to a flash memory over SPI, and reading it
-  zoom "it is written"
-  zoom "asking whether it is done, and reading"
+  zoom "it is written" "A short command first allows it to be written. Then the place and the contents go together."
+  zoom "asking whether it is done, and reading" "Asked whether it is done, it answers 0. Read after that, it gives on DI what was written."
   note "A W25Q16 is a memory of 2 MB that keeps what it has without a supply (flash). It is for large things such as logs or pictures. The first byte after CS goes Low is what it is to do."
   note "Before each write, 0x06 tells it that it may be written. Then come 0x02, the place as three bytes, and what goes there. It begins once CS is High again."
   note "Writing takes 0.4 ms as a rule. 0x05 asks for its status, and as long as the lowest bit is 1 it is not done: 0x03 means it is still writing, and 0x00 that it has finished. The second bit tells that it may be written, and goes when the writing is done."

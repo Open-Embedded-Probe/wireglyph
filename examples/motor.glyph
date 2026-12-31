@@ -18,8 +18,8 @@ pin MCU.OUT  OUT  output
   slider L1 100u..10m
   toggle D1
   wave DRV L1
-  zoom 0..0.6m "動き始め"
-  zoom 2m..3m "落ち着いた後"
+  zoom 0..0.6m "動き始め" "DRV が 0 V の間に L1 の電流が増え、DRV が上がっている間に少し減ります。くり返すたびに、電流が積み上がります。"
+  zoom 2m..3m "落ち着いた後" "L1 の電流は、もう積み上がらず、同じ幅で上下しています。PWM の割合で決まる、平均の電流になりました。"
   at 2.1m "落ち着いた後"
   measure high DRV max 40
   measure current L1
@@ -49,8 +49,8 @@ pin MCU.OUT  OUT  output
 
 @text en
   title Setting the power of a motor with a MOSFET
-  zoom "starting"
-  zoom "once settled"
+  zoom "starting" "The current of L1 grows while DRV is at 0 V and falls a little while DRV is up. Turn by turn it builds up."
+  zoom "once settled" "The current of L1 no longer builds up but swings in the same range, around the average that the PWM sets."
   R2 "keeps it off while starting up"
   L1 "winding of the motor"
   note "Switched on and off quickly, the current of the winding never stops, and settles at a size that goes with the share of time it is on, which the slider of MCU.OUT changes. While it is off, the current keeps flowing round through D1."

@@ -14,8 +14,8 @@ pin MCU.IN  OUT  input
 
 @show
   wave A B OUT
-  zoom 7m..13m "切り替えた所"
-  zoom 23m..29m "戻した所"
+  zoom 7m..13m "切り替えた所" "B は触れたり離れたりしていますが、OUT が変わるのは、初めて触れた 1 回だけです。"
+  zoom 23m..29m "戻した所" "A が初めて触れた所で OUT が戻り、その後の跳ね返りでは変わりません。"
   at 9.3m "切り替えた所"
   measure falls MCU.IN is 1
   measure settle SPDT1 MCU.IN max 2m
@@ -43,8 +43,8 @@ pin MCU.IN  OUT  input
 
 @text en
   title A changeover switch that is read without its bouncing
-  zoom "switched over"
-  zoom "switched back"
+  zoom "switched over" "B touches and lets go a few times, but OUT changes only once, at the first touch."
+  zoom "switched back" "OUT goes back where A touches for the first time. The bounces after that change nothing."
   note "On its way from A to B the contact of SPDT1 touches neither for a moment. Where it arrives it bounces several times, but never as far as back to A."
   note "The two NAND gates each look at the output of the other, and so keep the state they had. One touch of B makes OUT Low, and it stays Low while the contact bounces, until A is touched."
   note "Unlike with a capacitor, all is settled as soon as the contact arrives. The price is a second line and a switch that changes over."

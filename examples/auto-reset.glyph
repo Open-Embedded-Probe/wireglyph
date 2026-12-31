@@ -22,7 +22,7 @@ pin ESP32.IO0  IO0  input   "起動モード"
 @show
   slider C1 100n..10u
   wave EN IO0 ESP32.EN ESP32.IO0
-  zoom 110m..180m "起動する時"
+  zoom 110m..180m "起動する時" "EN が上がり始める時に、IO0 がもう Low になっています。この順番のおかげで、書き込みモードで起動します。"
   at 140m
   measure low EN max 0.4
   measure low IO0 max 0.4
@@ -54,7 +54,7 @@ pin ESP32.IO0  IO0  input   "起動モード"
 
 @text en
   title Starting in download mode from USB
-  zoom "starting up"
+  zoom "starting up" "By the time EN starts to rise, IO0 is Low already. This order is what starts it ready to be written."
   ESP32.EN "reset"
   ESP32.IO0 "boot mode"
   note "An ESP32 looks at IO0 at the moment EN goes from Low to High. With IO0 Low it starts in download mode. This circuit puts the two in that order with nothing but two pins of a USB serial converter. When the flashing tool sets DTR or RTS, the pin goes Low."

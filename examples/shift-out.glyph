@@ -30,8 +30,8 @@ pin SR1.QD     QD     output
 @show
   slider R1 R2 R3 R4 220..2k
   wave QA QB QC QD
-  zoom 0..11m "1 回目"
-  zoom 11m..21m "2 回目"
+  zoom 0..11m "1 回目" "4 回のクロックの間、QA から QD は動きません。LATCH が上がった瞬間に、4 つが一度に変わります。"
+  zoom 11m..21m "2 回目" "次の形を送っている間も、前の形で光り続けています。送る途中の様子は、外に出ません。"
   at 11m
   measure current SR1.QA max 35m
   note "74HC595 は、1 本の線で順に受け取ったデータを、まとめて出す IC です。クロックが上がるたびに、D11 の High か Low を 1 つ取り込み、前に取り込んだ分を A から B、B から C へと 1 つずつ送ります。"
@@ -65,8 +65,8 @@ pin SR1.QD     QD     output
   MCU.D11 "data"
   MCU.D13 "clock"
   MCU.D10 "latch"
-  zoom "first time"
-  zoom "second time"
+  zoom "first time" "QA to QD do not move during the four clocks. As LATCH goes up, all four change at once."
+  zoom "second time" "The old pattern stays lit while the next one is sent. Nothing of what goes on in between gets out."
   note "A 74HC595 takes in data one after the other on a single wire and gives them out all at once. Each time the clock goes up it takes in one High or Low from D11 and passes on what it had before: from A to B, from B to C."
   note "While it takes them in, the LEDs stay as they are. Only when all four are sent and D10 goes High do they change, all together. That line is called the latch. The first time 1, 0, 1, 1 are sent in this order, so the 1 sent first comes out furthest away, at QD."
   note "It has eight outputs, QA to QH, of which four are used here. With QH' led to the SER of the next 74HC595 there are 16 of them or 24, still from three pins of the MCU."

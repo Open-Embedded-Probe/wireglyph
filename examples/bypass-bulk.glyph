@@ -19,8 +19,8 @@ pin IC.S  S  open-drain 0.5 "動作"
   slider C1 10n..1u
   slider C2 1u..470u
   wave VCC
-  zoom 19.5u..23.5u "動いた瞬間"
-  zoom 15u..80u "電源が追いつくまで"
+  zoom 19.5u..23.5u "動いた瞬間" "始まりの瞬間は C1 が、少し後は C2 が支えるので、VCC は大きくは落ちません。"
+  zoom 15u..80u "電源が追いつくまで" "VCC がゆっくり下がり、やがて戻り始めます。電源からの電流が、遅れて届くからです。"
   at 20.05u
   measure low VCC min 3
   note "無線の送信のように、300 mA を急に、しかも 0.1 ms の間使う部品の電源です。コンデンサーは 2 種類あり、受け持つ時間が違います。C1 と C2 を 1 つずつ外して、比べてみてください。"
@@ -59,8 +59,8 @@ pin IC.S  S  open-drain 0.5 "動作"
   C3 "capacitance inside the IC"
   LOAD1 "a radio that sends"
   IC.S "at work"
-  zoom "the moment it starts"
-  zoom "until the supply catches up"
+  zoom "the moment it starts" "C1 holds VCC in the first moment and C2 a little later, so it does not drop far."
+  zoom "until the supply catches up" "VCC goes down slowly and then begins to come back, as the current from the supply arrives late."
   note "The supply of a part that suddenly takes 300 mA, and does so for 0.1 ms, as a radio does when it sends. There are two kinds of capacitors, and each looks after a different stretch of time. Take out C1 and C2 one at a time and compare."
   note "The 0.1 µF right beside it (C1) looks after the first moment, up to some tens of ns. It delivers at once but holds little."
   note "The 47 µF a little farther off (C2) looks after what follows, the tens of µs until the supply catches up. It holds a lot but takes time to deliver. Only the two together keep the voltage up."

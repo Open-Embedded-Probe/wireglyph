@@ -22,7 +22,7 @@ pin U1.OS    OS   open-drain
 @show
   slider U1 0C..100C
   wave SDA OS FAN MOT1
-  zoom 4.8m..6.6m "境目の温度を送る"
+  zoom 4.8m..6.6m "境目の温度を送る" "SDA で境目の温度が届いた瞬間に、OS が Low になり、FAN が上がって、モーターに電流が流れます。"
   at 30m
   note "LM75B は、温度を I2C で返すだけでなく、決めた温度を超えると OS を Low に引きます。ここでは、OS が Low の間だけ M1 が入って、ファンが回ります。"
   note "MCU は、止める温度（28 ℃）をレジスター 2 に、回す温度（30 ℃）をレジスター 3 に送ります。上の 1 バイトがそのまま温度で、0x1E なら 30 ℃ です。送った後は、MCU が眠っていても IC だけで働き続けます。"
@@ -55,7 +55,7 @@ pin U1.OS    OS   open-drain
   title A fan that runs above a set temperature
   M1 "on with a Low"
   MOT1 "fan"
-  zoom "the temperatures are set"
+  zoom "the temperatures are set" "As the limit arrives on SDA, OS goes Low, FAN goes up, and the motor gets its current."
   note "An LM75B gives the temperature over I2C, and it also pulls its OS Low above a set temperature. Here M1 is on and the fan runs while OS is Low."
   note "The MCU sends the temperature to stop at (28 °C) to register 2, and the one to start at (30 °C) to register 3. The upper byte is the temperature itself: 0x1E is 30 °C. From then on the IC does this by itself, even while the MCU sleeps."
   note "The two temperatures are apart so that the fan does not keep turning on and off near the edge. They are 80 °C and 75 °C before anything is sent, so above 80 °C the fan runs from the beginning."

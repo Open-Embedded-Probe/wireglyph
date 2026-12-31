@@ -64,14 +64,15 @@ wire-only 1 adc
 wire-led 1 adc
 wire-direct 1 adc noise
 wire-resistor 1 adc noise
+wire-pullup 1 adc noise
 led 1
+led-bare 1
 led-low 1
+led-switch 1
 led-order 1
 led-colors 1
 led-three 1
 led-share 1
-led-series 2
-led-transistor 2
 led-pwm 1 pwm
 button 1 time
 button-high 1 time
@@ -81,9 +82,16 @@ pot-taper 1
 divider 1 rule level adc
 resistors 1 rule
 batteries 1 rule battery
+diode-one-way 1
+diodes 1
+digital-switch 2
+transistor-switch 2
+digital-inside 2
+led-transistor 2
+mosfet-switch 2
+led-series 2
 thevenin 2 rule
 superposition 2 rule
-diodes 1
 rc 2 pwm filter dac
 rc-two 2 pwm filter
 highpass 2 filter
@@ -91,82 +99,87 @@ coil-current 2 time
 output-pin 2 inside
 minimal 2 supply` },
   { id: "input", title: { ja: "ボタンとつまみ", en: "Buttons and knobs" }, examples: `
-toggle 3 memory time
-debounce-latch 3 gate memory
 encoder 2
 keys-adc 2 adc
 mux 2 adc pins
-analog-mux 3 adc pins sensor
 pot-range 2 adc
 key-matrix 2 pins
+reed 2 battery time
+strap-pin 3 pins
+toggle 3 memory time
+debounce-latch 3 gate memory
+analog-mux 3 adc pins sensor
 key-ghost 3 pins
 key-diode 3 pins
-key-decoder 4 pins gate
-key-expander 4 pins i2c
 shift-in 3 pins spi
 joystick 3 i2c adc
 touch 3 sensor time
-rc-timing 3 time sensor` },
+rc-timing 3 time sensor
+key-decoder 4 pins gate
+key-expander 4 pins i2c` },
   { id: "display", title: { ja: "LED と画面で見せる", en: "Showing things with LEDs and displays" }, examples: `
 led-constant 3 current
 led-matrix 3 pins display
 led-charlie 3 pins display
 led-digits 3 pins display
 led-digits-anode 3 pins display
-led-matrix-shift 4 pins display spi
 segment-decoder 3 pins display gate
-digit-counter 4 display gate memory
 shift-out 3 pins spi
+ws2812 3 wire1 level display
+led-matrix-shift 4 pins display spi
+digit-counter 4 display gate memory
 max7219 4 display spi
 matrix-i2c 4 display i2c
-ws2812 3 wire1 level display
 lcd-i2c 4 display i2c
 lcd 4 display` },
   { id: "sensor", title: { ja: "センサーで測る", en: "Measuring with sensors" }, examples: `
 thermistor 1 adc
 temperature 1 adc
-temperature-i2c 3 i2c sensor
 phototransistor 1 adc
+light-cds 1 adc sensor
 night-light 2
+soil 2 adc sensor
+pir 2 sensor
+line-sensor 2 adc sensor
+photodiode-one 2 adc
+distance 2 sensor time
+sensor-pins 2 sensor i2c
+temperature-i2c 3 i2c sensor
+led-light 3 sensor time
 battery-sense 3 battery adc
 adc-source 3 battery adc
 ground-shift 3 adc noise
+aliasing 3 adc noise time
 light-sensor 3 i2c sensor
 photodiode 3 adc amplify
 humidity 3 i2c sensor
 humidity-one 3 wire1 sensor
 one-wire-sensor 3 wire1 sensor
-air 4 i2c sensor
-thermocouple 4 spi sensor
 thermostat 3 i2c sensor
 tilt 3 i2c sensor
 gyro 3 i2c sensor
-distance 2 sensor time
-load-cell 4 sensor amplify adc
 wheatstone 3 rule sensor amplify adc
-sensor-pins 2 sensor i2c` },
+four-wire 3 sensor amplify adc
+probe 4 noise time
+pulse 4 sensor adc amplify filter
+air 4 i2c sensor
+thermocouple 4 spi sensor
+load-cell 4 sensor amplify adc` },
   { id: "bus", title: { ja: "部品と通信する", en: "Talking to other parts" }, examples: `
 uart 2 serial
 i2c-pullup 2 i2c
 interrupt 2 pins
 i2c-bus 2 i2c
 i2c-two 3 i2c
-i2c-switch 4 i2c pins sensor
 spi 3 spi memory
 spi-modes 3 spi memory
 spi-two 3 spi
 one-wire 3 wire1
 rs232 3 serial level
 midi 3 serial guard
-rs485 4 serial
-can 4 serial
+cable 3 noise
 crosstalk 3 noise
-damping 4 noise
-damper-side 4 noise
-reflection 4 guard noise
-termination-kinds 4 noise
 ir-receive 3 wire1
-auto-reset 4 serial usb
 adc-spi 3 spi adc
 adc-i2c 3 i2c adc amplify
 dac-i2c 3 i2c dac
@@ -174,234 +187,260 @@ dac-r2r 3 dac
 dac-spi 3 spi dac
 digital-pot 3 spi dac
 eeprom 3 i2c memory
-flash 4 spi memory
 rtc 3 i2c time
 io-expander 3 i2c pins
 io-expander-in 3 i2c pins
-io-expander-int 4 i2c pins
-io-expander-quasi 3 i2c pins` },
+io-expander-quasi 3 i2c pins
+i2c-switch 4 i2c pins sensor
+rs485 4 serial
+can 4 serial
+damping 4 noise
+damper-side 4 noise
+reflection 4 guard noise
+termination-kinds 4 noise
+auto-reset 4 serial usb
+flash 4 spi memory
+io-expander-int 4 i2c pins` },
   { id: "level", title: { ja: "電圧の違う相手とつなぐ", en: "Joining different voltages" }, examples: `
 level-down 2 level
 zener 2 guard level
-tvs 3 guard
 clip 2 guard
-i2c-shift 4 i2c level
-i2c-shift-ic 4 i2c level memory
+tvs 3 guard
 level-both 3 level
 optocoupler 3 level guard
-optocoupler-npn 3 level guard sensor` },
+optocoupler-npn 3 level guard sensor
+i2c-shift 4 i2c level
+i2c-shift-ic 4 i2c level memory` },
   { id: "opamp", title: { ja: "オペアンプ", en: "Op-amps" }, examples: `
 follower 2 adc
-amplify 3 amplify adc current
 amp-invert 2 amplify
+amplify 3 amplify adc current
 amp-sum 3 amplify
 amp-difference 3 amplify
-amp-instrument 4 amplify sensor
-virtual-ground 4 amplify supply
-microphone 4 amplify sound adc
+offset 3 amplify
 integrator 3
 differentiator 3
-amp-log 4 amplify
-rectifier-precise 4
-rectifier-full 4
 peak-hold 3 memory
 sample-hold 3 memory adc
 hysteresis 3
 hysteresis-loop 3
 window 3
-op-amp-model 5 amplify inside
 adc-flash 3 adc inside
 adc-sar 3 adc inside
+amp-instrument 4 amplify sensor
+virtual-ground 4 amplify supply
+microphone 4 amplify sound adc
+amp-log 4 amplify
+rectifier-precise 4
+rectifier-full 4
+pi-control 4
 adc-slope 4 adc time
+op-amp-model 5 amplify inside
 adc-sigma 5 adc inside` },
   { id: "transistor", title: { ja: "トランジスターと MOSFET の基本", en: "Basics of transistors and MOSFETs" }, examples: `
-amp-emitter 4 amplify
-bias 3 rule amplify
-amp-base 4 amplify
-small-signal 4 amplify
-follower-model 4 amplify
-cascode 5 amplify
 curve-tracer 2
+emitter-follower 2
+bias 3 rule amplify
 curves 3
 curves-mos 3
-emitter-follower 2
 phase-split 3 amplify
-amp-source 4 amplify
 jfet-amplify 3 amplify sound
 darlington 3
 mirror 3 current inside
-diff-pair 4 amplify inside
 push-pull 3 amplify
-push-pull-ab 4 amplify
-push-pull-op 4 amplify
 amp-386 3 amplify sound
-amp-audio 5 amplify sound
 amp-bridge 3 amplify sound
-amp-switching 5 amplify sound pwm
 cmos-inverter 3 gate inside
 cmos-nand 3 gate inside
 switch-cmos 3 gate inside
 flip-flop 3 memory inside
+amp-emitter 4 amplify
+amp-base 4 amplify
+small-signal 4 amplify
+follower-model 4 amplify
+amp-source 4 amplify
+diff-pair 4 amplify inside
+push-pull-ab 4 amplify
+push-pull-op 4 amplify
 trigger-two 4 inside
-one-shot 4 time` },
+one-shot 4 time
+cascode 5 amplify
+amp-audio 5 amplify sound
+amp-switching 5 amplify sound pwm` },
   { id: "wave", title: { ja: "フィルターと波", en: "Filters and waves" }, examples: `
 filter 2 filter
+clamp 2
 lissajous 3 filter
 filter-op 3 filter
 filter-high 3 filter
-filter-band 4 filter
-filter-notch 4 filter
 filter-lc 3 filter
 resonance 3 filter
 resonance-parallel 3 filter
 matching 3 sound
-clamp 2
-envelope 3` },
+attenuator 3 sound
+envelope 3
+filter-band 4 filter
+filter-notch 4 filter` },
   { id: "time", title: { ja: "発振、タイマー、カウンター", en: "Oscillators, timers and counters" }, examples: `
-blink-two 3 oscillate time
 clock 2 oscillate
+gate-and 2 gate
+interlock 2 guard
+diode-logic 2 gate
+flip-flop-one 2 memory
+latch 2 memory
+blink-two 3 oscillate time
 ring 3 oscillate inside
 timer-blink 3 oscillate time
 chaser 3 oscillate time gate
 timer-once 3 time
-timer-pwm 4 pwm time
 timer-reset 3 oscillate time sound
-siren 4 oscillate sound
 watchdog 3 time guard
-wave-triangle 4 oscillate
-wave-sine 5 oscillate
-wave-shift 4 oscillate
-colpitts 5 oscillate
-hartley 5 oscillate
 pwm-make 3 pwm
 counter 3 memory
-divider-clock 4 oscillate gate
-up-down 4 gate memory
-interlock 2 guard
-diode-logic 2 gate
-latch 2 memory
 d-latch 3 memory inside
 adder 3 gate inside
 edge-pulse 3 time
 shift-chain 3 memory inside
-johnson 3 memory` },
+johnson 3 memory
+timer-pwm 4 pwm time
+siren 4 oscillate sound
+wave-triangle 4 oscillate
+wave-shift 4 oscillate
+divider-clock 4 oscillate gate
+up-down 4 gate memory
+wave-sine 5 oscillate
+colpitts 5 oscillate
+hartley 5 oscillate` },
   { id: "drive", title: { ja: "モーターや大きな電流を動かす", en: "Motors and larger currents" }, examples: `
 two-switches 2
-high-side-array 3
-shift-sink 4 pins spi
 ir 2 pwm
 speaker 2 sound pwm
 buzzer 2 sound
 relay 2
 relay-contacts 2
-relay-fast 3 guard
 relay-ic 2
 relay-mos 2
-relay-hold 3 memory
 ssr-dc 2
-igbt 4 ac
+motor-one 2 motor
+servo 2 pwm motor
+select 2 motor
+jfet-constant 2 current
+current-sense 2 current adc
+current-hall 2 current sensor
+high-side-array 3
+relay-fast 3 guard
+relay-hold 3 memory
+thyristor 3
 motor 3 pwm motor
 motor-start 3
-servo 2 pwm motor
 servo-i2c 3 i2c pwm motor
 motor-driver 3 pwm
+stepper-unipolar 3 motor
+stepper-half 3 motor
+h-bridge 3 motor
+current-loop 3 current sensor
+current-amp 3 current amplify
+side-shunt 3 current amplify adc
+side-switch 3 guard
+shift-sink 4 pins spi
+igbt 4 ac
 motor-bipolar 4 pwm
 stepper 4 motor current
 stepper-direct 4 motor current
-stepper-unipolar 3 motor
-stepper-half 3 motor
-select 2 motor
-h-bridge 3 motor
-h-bridge-12v 5 motor
-bootstrap 5
 h-bridge-sense 4 motor current
+bldc 4 motor
 gate-diode 4
 gate-driver 4
-jfet-constant 2 current
 current-set 4 current
-current-loop 3 current sensor
 current-ground 4 current
 current-limit 4 current guard
-foldback 5 current guard supply
-current-sense 2 current adc
-current-amp 3 current amplify
 current-both 4 current amplify
-current-hall 2 current sensor
-current-ic 4 current i2c` },
+current-ic 4 current i2c
+h-bridge-12v 5 motor
+bootstrap 5
+foldback 5 current guard supply` },
   { id: "ac", title: { ja: "交流を扱う", en: "Working with AC" }, examples: `
 ac-lamp 2 ac
 ac-capacitor 2 ac
 ac-coil 2 ac
-ac-series 3 ac filter
-power-factor 3 ac
 transformer 2 ac apart
-transformer-load 3 ac apart supply
 relay-ac 2 ac apart
 ssr 2 ac
+ac-series 3 ac filter
+power-factor 3 ac
+transformer-load 3 ac apart supply
 ssr-cycles 3 ac pwm time
 zero-cross 3 ac time
-triac 4 ac time
-optotriac 4 ac time noise
 mains-present 3 ac
 current-transformer 3 ac current adc apart
-ac-voltage 3 ac adc apart` },
+ac-voltage 3 ac adc apart
+triac 4 ac time
+optotriac 4 ac time noise` },
   { id: "supply", title: { ja: "電源を作る、切り替える", en: "Making and switching supplies" }, examples: `
-bypass 3 supply noise
-bypass-distance 4 supply noise
-bypass-bulk 4 supply noise
-bead 3 supply filter noise
 regulator 2 supply
+lm317 2 supply
 sleep-regulator 2 supply battery
-ldo-enable 3 supply battery
 reference 2 supply
 supply-zener 2 supply
-supply-transistor 3 supply
 rectifier-bare 2 supply ac
+supercap 2 supply battery
+solar 2 battery supply
+solar-charge 2 battery supply
+power-switch 2 supply sensor
+bypass 3 supply noise
+bead 3 supply filter noise
+ldo-enable 3 supply battery
+supply-transistor 3 supply
+heat 3 supply guard
 rectifier 3 supply ac
 rectifier-bridge 3 supply ac
 rectifier-center 3 supply ac
 supply-dual 3 supply ac
 ac-supply 3 supply ac apart
 doubler 3 supply ac
-multiplier 4 supply ac
 charge-pump 3 supply
 inverter 3 supply
+coin-cell 3 battery supply
+power-or 3 supply battery usb
+power-or-mos 3 supply battery usb
+load-switch 3 supply
+digital-high 3 supply
+high-side 3 supply
+sd-insert 3 supply
+bypass-distance 4 supply noise
+bypass-bulk 4 supply noise
+multiplier 4 supply ac
 buck 4 supply pwm
 boost 4 supply pwm
 buck-boost 4 supply pwm
+inrush 4 supply guard
+soft-latch 4 supply battery
 sepic 5 supply pwm battery
 buck-ic 5 supply
 boost-ic 5 supply
 flyback 5 supply pwm
-joule-thief 5 supply battery oscillate
-coin-cell 3 battery supply
-supercap 2 supply battery
-solar 2 battery supply
-solar-charge 2 battery supply
-power-or 3 supply battery usb
-power-or-mos 3 supply battery usb
-power-switch 2 supply sensor
-load-switch 3 supply
-inrush 4 supply guard
-soft-latch 4 supply battery
-high-side 3 supply` },
+joule-thief 5 supply battery oscillate` },
   { id: "guard", title: { ja: "USB と電源を守る", en: "USB, and guarding a supply" }, examples: `
 usb-c 2 usb
+usb-slow 2 usb guard noise
+fuse 2 guard
+polyfuse 2 guard usb
+ideal-diode 2 guard supply
 usb-pd 3 usb supply
 usb-port 3 usb guard supply
 usb-plug 3 usb guard supply
 usb-esd 3 usb guard
-usb-slow 2 usb guard noise
 usb-choke 3 usb filter noise
 usb-switch 3 usb pins
 li-ion 3 battery supply
 li-ion-leds 3 battery supply
-li-ion-guard 4 battery guard
 reverse 3 guard supply
-polyfuse 2 guard usb
+ideal-inside 3 guard supply inside
+ideal-enable 3 guard supply
+reset-ic 3 guard supply
+li-ion-guard 4 battery guard
 over-voltage 4 guard supply
-crowbar 4 guard supply
-reset-ic 3 guard supply` },
+crowbar 4 guard supply` },
 ];
 
 export type Entry = { name: string; group: string; level: number; tags: string[]; titles: Words };

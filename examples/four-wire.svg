@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="896" height="316" viewBox="-58 82 896 316" role="img" lang="ja">
+<title>4 線で測る：線の抵抗を結果に入れない</title>
+<desc>I1 1 mA 決まった電流: GND - FA; R1 2 Ω 線 1: FA - A; R4 2 Ω 線 2: A - SA; R2 100 Ω 白金センサー（Pt100）: A - B; R5 2 Ω 線 3: B - SB; R3 2 Ω 線 4: B - GND; AMP1 ×20 (5 V): OUT - SA - SB; MCU.ADC (analog): OUT</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.frame rect{stroke-width:1.4;stroke-dasharray:6 4}.frame text{font-weight:650}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env,.frame rect{stroke:#6a7280}.frame rect{fill:#f1f4f6}.frame .pin{fill:#1d222b}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env,.frame rect{stroke:#93a0b3}.frame rect{fill:#1b212d}.frame .pin{fill:#e4e8ef}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="-58" y="82" width="896" height="316"/>
+<linearGradient id="MCU-fill" gradientUnits="userSpaceOnUse" x1="810" y1="0" x2="720" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="MCU-line" gradientUnits="userSpaceOnUse" x1="810" y1="0" x2="720" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M810 110H648A8 8 0 0 0 640 118V242A8 8 0 0 0 648 250H810" fill="url(#MCU-fill)" stroke="url(#MCU-line)" stroke-width="1.5"/>
+<g id="MCU"><title>MCU</title>
+  <g id="MCU.ADC"><title>MCU.ADC</title>
+  <path class="w" d="M698 180H640"/>
+  <path class="s" d="M698 180L708 167H732V193H708Z"/>
+  <path class="a" d="M732 180H776"/>
+  <text class="n" x="718" y="184.5" text-anchor="middle">AD</text>
+</g>
+  <text x="654" y="135" text-anchor="start"><tspan class="id">MCU</tspan><tspan class="v" dx="6">5 V</tspan></text>
+  <text class="pin" x="650" y="171" text-anchor="start">ADC</text>
+</g>
+<g id="net-FA"><title>FA</title>
+  <path class="w" d="M0 180H100"/>
+  <path class="w" d="M0 180V195"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M0 255V270"/>
+  <path class="w" d="M420 345V360"/>
+</g>
+<g id="net-A"><title>A</title>
+  <path class="w" d="M160 180H280M220 270H290M220 180V270"/>
+</g>
+<g id="net-SB"><title>SB</title>
+  <path class="w" d="M440 192H426M426 192V216M540 270H550M426 216V230M426 230H550M550 230V270"/>
+</g>
+<g id="net-SA"><title>SA</title>
+  <path class="w" d="M340 180H440"/>
+</g>
+<g id="net-OUT"><title>OUT</title>
+  <path class="w" d="M500 180H640"/>
+</g>
+<g id="net-B"><title>B</title>
+  <path class="w" d="M350 270H480"/>
+  <path class="w" d="M420 270V285"/>
+</g>
+<path class="s" d="M-11 270H11M-7 275H7M-3 280H3"/>
+<path class="s" d="M409 360H431M413 365H427M417 370H423"/>
+<g id="R1"><title>R1</title>
+  <g transform="translate(130 180) rotate(-90)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text x="130" y="160" text-anchor="middle"><tspan class="id">R1</tspan><tspan class="v" dx="6">2 Ω</tspan></text>
+  <text class="n" x="130" y="210" text-anchor="middle">線 1</text>
+</g>
+<g id="I1"><title>I1</title>
+  <g transform="translate(0 225) scale(1 -1)"><path class="w" d="M0 -30V-13M0 13V30"/><circle class="s" cy="0" r="13"/><path class="s" d="M-13 0H13"/><path class="si" d="M0 27l-5 -9h10Z"/></g>
+  <text class="id" x="20" y="221" text-anchor="start">I1</text>
+  <text class="v" x="20" y="240" text-anchor="start">1 mA</text>
+  <text class="n" x="20" y="259" text-anchor="start">決まった電流</text>
+</g>
+<g id="R4"><title>R4</title>
+  <g transform="translate(310 180) rotate(-90)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text x="310" y="160" text-anchor="middle"><tspan class="id">R4</tspan><tspan class="v" dx="6">2 Ω</tspan></text>
+  <text class="n" x="310" y="210" text-anchor="middle">線 2</text>
+</g>
+<g id="AMP1"><title>AMP1</title>
+  <g transform="translate(470 180)"><path class="w" d="M-30 0V-12H-20M-20 12H-30"/><path class="w" d="M24 0H30"/><path class="s" d="M-20 -28V28L24 0ZM-16 -12H-8M-12 -16V-8M-16 12H-8"/></g>
+  <text x="470" y="143" text-anchor="middle"><tspan class="id">AMP1</tspan><tspan class="v" dx="6">×20 (5 V)</tspan></text>
+</g>
+<g id="R2"><title>R2</title>
+  <g transform="translate(320 270) rotate(-90)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text x="320" y="250" text-anchor="middle"><tspan class="id">R2</tspan><tspan class="v" dx="6">100 Ω</tspan></text>
+  <text class="n" x="320" y="300" text-anchor="middle">白金センサー（Pt100）</text>
+</g>
+<g id="R5"><title>R5</title>
+  <g transform="translate(510 270) rotate(-90)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text x="510" y="250" text-anchor="middle"><tspan class="id">R5</tspan><tspan class="v" dx="6">2 Ω</tspan></text>
+  <text class="n" x="510" y="300" text-anchor="middle">線 3</text>
+</g>
+<g id="R3"><title>R3</title>
+  <g transform="translate(420 315)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="440" y="311" text-anchor="start">R3</text>
+  <text class="v" x="440" y="330" text-anchor="start">2 Ω</text>
+  <text class="n" x="440" y="349" text-anchor="start">線 4</text>
+</g>
+<circle class="dot" cx="220" cy="180" r="3.6"/>
+<circle class="dot" cx="420" cy="270" r="3.6"/>
+<text class="net" x="50" y="171" text-anchor="middle">FA</text>
+<text class="net" x="190" y="171" text-anchor="middle">A</text>
+<text class="net" x="518.68" y="221" text-anchor="middle">SB</text>
+<text class="net" x="385.32" y="171" text-anchor="middle">SA</text>
+<text class="net" x="570" y="171" text-anchor="middle">OUT</text>
+<text class="net" x="385" y="261" text-anchor="middle">B</text>
+</svg>

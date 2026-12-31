@@ -1,0 +1,65 @@
+title プルアップの線：ゆっくりたまり、すっと抜ける
+power VDD 3.3
+R1    VDD A    10k
+C1    A   GND  20p  assumed "配線と端子"
+part MCU  3.3V
+part ADC  3.3V
+pin MCU.PA5  A  open-drain 40
+pin ADC.IN   A  analog 12bit
+
+@drive
+  time 3.5u
+  MCU.PA5 on 0..500n 2u..3.5u
+
+@show
+  slider R1 1k..100k
+  slider C1 5p..200p
+  wave A C1
+  zoom 400n..1.6u "離した時" "A が大きく丸く上がります。R1 を通って、電荷が C1 に少しずつたまっていくところです。"
+  zoom 1.9u..2.5u "引いた時" "A がほぼ真下に落ちます。C1 の電流が 0 より下に鋭く飛び出すのは、たまっていた電荷が、端子から一気に抜けるからです。"
+  at 700n
+  measure rise A
+  note "この端子は、High を出しません。中のスイッチで線を GND へ引くか、手を離すかだけです。離した時に線を High へ引き上げるのは、電源につないだ抵抗 R1 です。これをプルアップと呼びます。"
+  note "波形は、上がる時と下がる時で、形がまったく違います。端子が離すと、電荷は 10 kΩ の R1 を通って少しずつ C1 にたまり、A は徐々に上がります（充電）。端子が引くと、たまった電荷は端子の中の 40 Ω を通ってすっと抜け、A はすぐに 0 V になります（放電）。"
+  note "[MCU と ADC の直結：すばやくたまり、すばやく抜ける](wire-direct.html) は両方とも速く、[MCU と ADC の間に抵抗：ゆっくりたまり、ゆっくり抜ける](wire-resistor.html) は両方とも遅くなります。プルアップは、入る道と抜ける道が違うので、片方だけが遅くなります。"
+
+@learn
+  need voltage ohm pull-up open-drain capacitor charge rc-time
+  why "なぜ、プルアップの抵抗が要るのか" "R1 がないと、端子が離した時に、線はどこにもつながりません。電荷を入れてくれる相手がいないので、A は High になれず、周りのノイズでふらつきます。R1 は「誰も引いていない時は High」と決める役です。"
+  why "なぜ、上がる時だけ遅いのか" "たまる時は 10 kΩ の細い道、抜ける時は 40 Ω の太い道を通るからです。道の細さは 250 倍違うので、かかる時間も 250 倍違います。"
+  care "R1 を小さくすれば速くなるが、電流が増える" "端子が引いている間は、電源から R1 を通って、ずっと電流が流れます。1 kΩ なら 3.3 mA です。速さと電流のつり合いで選び、4.7 kΩ や 10 kΩ がよく使われます。"
+  care "ボタンや I2C でも、同じ形になる" "ボタンも、GND へつなぐか離すかだけなので、プルアップが要ります。I2C の線も同じです。どちらも、High に戻る時のほうが遅くなります。"
+  step 250n "端子が線を GND へ引いています。A は {V(A)} で、C1 はほぼ空です。R1 には {I(R1)} が流れています。"
+  step 510n "端子が離して 10 ns です。R1 を通った {I(C1)} が C1 に流れ込み始めました。A はまだ {V(A)} です。"
+  step 700n "0.2 µs たって、A は {V(A)} です。電荷がたまるにつれて、R1 の両端の電圧が減り、電流も {I(C1)} まで減りました。"
+  step 1.9u "C1 がいっぱいになり、A は {V(A)} です。"
+  step 2.001u "端子がまた引いて、1 ns です。C1 の電荷が {I(C1)} で一気に抜け、A はもう {V(A)} まで落ちました。"
+  step 700n R1=1k "R1 を 1 kΩ にすると、0.2 µs 後の A は {V(A)} で、もう上がりきっています。"
+  calc R1 * C1 s "たまる時の、抵抗 × 容量です。この時間で、63 % まで上がります。"
+  calc 40Ω * C1 s "抜ける時の、抵抗 × 容量です。端子の中の 40 Ω だけなので、ずっと短くなります。"
+  calc VDD / (R1 + 40Ω) A "引いている間、R1 を流れ続ける電流です。"
+
+@style
+  lang ja
+
+@text en
+  title A wire with a pull-up: slow to fill, quick to empty
+  C1 "wire and pins"
+  zoom "let go" "A goes up in a wide curve: charge collects in C1 little by little, through R1."
+  zoom "pulled" "A drops almost straight down. The current of C1 shoots out below 0 as the charge in it leaves through the pin all at once."
+  note "This pin gives no High. A switch inside it pulls the wire to GND or lets go of it, and that is all. What takes the wire up to High once it is let go is the resistor R1 to the supply. It is called a pull-up."
+  note "The wave goes up in quite another shape than it comes down. When the pin lets go, charge collects in C1 little by little through the 10 kΩ of R1, and A rises gradually (charging). When the pin pulls, the charge slips out through the 40 Ω inside it, and A is at 0 V at once (discharging)."
+  note "In [MCU straight to ADC: quick to fill, quick to empty](wire-direct.html) both are fast, and in [A resistor between MCU and ADC: slow to fill, slow to empty](wire-resistor.html) both are slow. With a pull-up the way in is not the way out, so only one of them is slow."
+  why "Why the pull-up is needed" "Without R1 the wire is joined to nothing once the pin lets go. There is nobody to put charge into it, so A cannot become High and wanders with the noise around it. R1 settles that it is High while nobody pulls."
+  why "Why only the way up is slow" "The charge comes in by a narrow way, 10 kΩ, and leaves by a wide one, 40 Ω. They differ 250 times, and so do the times they take."
+  care "A smaller R1 is faster but takes more current" "All the while the pin pulls, a current flows from the supply through R1: 3.3 mA with 1 kΩ. Choose between speed and current; 4.7 kΩ and 10 kΩ are common."
+  care "Buttons and I2C do the same" "A button, too, only joins a wire to GND or lets go, so it needs a pull-up. So do the lines of I2C. All of them are slower on their way back to High."
+  step "The pin pulls the wire to GND. A is at {V(A)}, C1 is nearly empty, and {I(R1)} flow in R1."
+  step "It is 10 ns since the pin let go. {I(C1)} have begun to flow through R1 into C1. A is still at {V(A)}."
+  step "After 0.2 µs A is at {V(A)}. As C1 fills there is less voltage left across R1, and the current is down to {I(C1)}."
+  step "C1 is full and A is at {V(A)}."
+  step "The pin pulls again, for 1 ns so far. The charge of C1 leaves all at once, at {I(C1)}, and A has dropped to {V(A)} already."
+  step "With 1 kΩ for R1, A is at {V(A)} after 0.2 µs and has got all the way up."
+  calc "The resistance times the capacitance while it fills. In this time it gets to 63 %."
+  calc "The same while it empties. There are only the 40 Ω inside the pin, so it is far shorter."
+  calc "The current that flows in R1 all the while the pin pulls."

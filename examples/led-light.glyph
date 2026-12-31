@@ -1,0 +1,69 @@
+title LED で明るさを測る
+R1   A   D2   1k
+C1   K   A    30p "中の容量"
+PD1  A   K    1nA 300lx "光で流れる電流"
+part MCU 3.3V
+pin MCU.D2 D2 output
+pin MCU.D3 K  output
+frame "LED" C1 PD1
+
+@drive
+  time 100m
+  MCU.D3 on 0..10m
+  MCU.D3 free 10m..100m
+
+@show
+  slider PD1 30lx..3000lx
+  slider C1 10p..100p
+  wave K
+  zoom 5m..30m "D3 を離した後" "離された K が、少しずつ下がっていきます。明るいほど、坂が急になります。"
+  at 20m
+  note "LED は、光を出すだけでなく、光を受けると逆向きにわずかな電流を流します。フォトダイオードと同じ性質です。そこで、端子 2 本と抵抗 1 本だけで、同じ LED を照明にも明るさのセンサーにも使えます。"
+  note "初めに D3 を High、D2 を Low にして、LED に逆向きの電圧をかけます。LED は光らず、中の小さな容量に電気がたまります。次に D3 を離して、入力に切り替えます。"
+  note "たまった電気は、光で流れる電流によって減っていきます。明るいほど早く減るので、D3 が Low と読めるまでの時間を数えれば、明るさが分かります。明るさのつまみを動かすと、傾きが変わります。"
+  note "光らせる時は、D2 を High、D3 を Low にします。図の LED は、受ける時の働きを、容量と、光で流れる電流の 2 つに分けて描いたものです。値は例で、LED の種類によって何倍も違います。"
+
+@learn
+  need led photo capacitor charge output-pin input-pin stray
+  why "なぜ、AD 変換で直接読まないのか" "流れる電流が nA ほどしかなく、AD 変換の入力につなぐと、そちらの都合で電圧が変わってしまうからです。電気を一度ためて、減るまでの時間を数えれば、小さな電流でも読めます。"
+  why "なぜ、逆向きにためるのか" "光で流れる電流は、カソードからアノードへの向きです。逆向きにためておくと、光の電流がちょうどそれを減らします。逆向きの電圧では、ほかの電流はほとんど流れません。"
+  care "中のプルアップを切る" "D3 のプルアップが入っていると、数十 kΩ を通して何万倍もの電流が流れ込み、いつまでも Low になりません。入力に切り替える時に、必ず切ります。"
+  care "暗い所では、待つ時間に限りを決める" "暗いと、減り終わるまで何秒もかかることがあります。決めた時間を過ぎたら「暗い」とみなして、次へ進みます。"
+  care "正確な明るさは測れない" "電流は、LED の色、大きさ、作られ方で大きく違い、端子や基板を漏れる電流も混ざります。「手をかざした」「暗くなった」を知る使い方に向きます。照度を数で知りたい時は、専用のセンサーを使います。"
+  care "見える色が、限られる" "LED は、自分が出す色と、それより青い側の光に反応します。赤い LED は広い範囲の光を受けますが、青い LED は、赤い光にはほとんど反応しません。"
+  step 5m "D3 が High、D2 が Low です。K が {V(K)}、A がほぼ 0 V で、LED には逆向きの電圧がかかるので光りません。中の容量に電気がたまっています。"
+  step 11m "10 ms に D3 を離しました。もう誰も K を支えていないので、光で流れる {I(PD1)} の電流が、C1 の電気を減らし始めます。K は {V(K)} です。"
+  step 20m "K は {V(K)} まで下がりました。電流は電圧にほとんどよらないので、まっすぐに下がります。"
+  step 28m "K は {V(K)} です。電源の半分ほどの境目を下回ったので、D3 は Low と読みます。離してからここまでの時間を数えたものが、明るさの目安です。"
+  step 20m PD1=30lx "暗くすると、電流が 10 分の 1 の {I(PD1)} になります。同じ 10 ms がたっても、K はまだ {V(K)} です。"
+  calc C1 * 3.3V C "初めに C1 にたまっている電気の量です。"
+  calc PD1.amps A "今の明るさで流れる電流です。明るさに比例します。"
+  calc C1 * (3.3V - 1.65V) / PD1.amps s "D3 を離してから、K が電源の半分に下がるまでの時間です。明るさが 2 倍になると、半分になります。"
+
+@style
+  lang ja
+
+@text en
+  title Measuring light with an LED
+  C1 "capacitance inside"
+  PD1 "current from light"
+  frame "LED"
+  zoom "after D3 lets go" "Let go of, K goes down little by little. The brighter it is, the steeper."
+  note "An LED does not only give light: when light falls on it, a tiny current flows backwards, just as in a photodiode. So with two pins and one resistor, the same LED can be a lamp and a light sensor."
+  note "First D3 is High and D2 is Low, which puts a voltage on the LED the wrong way round. It stays dark, and the small capacitance inside it is charged. Then D3 lets go and becomes an input."
+  note "The current from the light takes that charge away. The brighter it is, the faster it goes, so counting the time until D3 reads Low tells how bright it is. Move the slider for the light and see the slope change."
+  note "To light the LED, make D2 High and D3 Low. The LED is drawn here as what it does when it takes in light: a capacitance, and a current from the light. The values are examples, and differ many times over from one LED to another."
+  why "Why not read it with an ADC" "The current is only about a nA, and the input of an ADC would disturb the voltage by more than that. Storing some charge first and counting the time it takes to go makes even a tiny current readable."
+  why "Why charge it backwards" "The current from light goes from cathode to anode. With the LED charged backwards, it takes away just that charge, and at such a voltage hardly any other current flows."
+  care "Switch off the pull-up inside" "With the pull-up of D3 on, tens of kΩ let in tens of thousands of times as much current, and the pin never goes Low. Be sure to switch it off when the pin becomes an input."
+  care "Set a limit to the wait" "In the dark it can take seconds. After a set time, call it dark and go on."
+  care "It does not give an exact figure" "The current depends much on the color, size and make of the LED, and what leaks through the pin and the board is mixed in. It is good for noticing a hand above it, or that it got dark. For a figure in lx use a sensor made for it."
+  care "It sees only some colors" "An LED responds to its own color and to what lies on the blue side of it. A red LED takes in a wide range, but a blue one hardly responds to red light."
+  step "D3 is High and D2 is Low. K is at {V(K)} and A at almost 0 V, the wrong way round for the LED, so it is dark. The capacitance inside is charged."
+  step "At 10 ms D3 let go. Nothing holds K any more, and the {I(PD1)} from the light begin to take the charge out of C1. K is at {V(K)}."
+  step "K has come down to {V(K)}. The current hardly depends on the voltage, so the line is straight."
+  step "K is at {V(K)}, below the threshold of about half the supply, and D3 reads Low. The time counted from letting go until here tells how bright it is."
+  step "In less light the current is a tenth, {I(PD1)}. After the same 10 ms, K is still at {V(K)}."
+  calc "The charge in C1 at the start."
+  calc "The current in the present light. It goes in proportion to the light."
+  calc "The time from letting go until K is at half the supply. Twice the light halves it."

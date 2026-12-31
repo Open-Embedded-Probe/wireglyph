@@ -17,7 +17,7 @@ pin FLASH.CLK  SCK  input
   slider L1 10n..300n
   slider C1 5p..50p
   wave CLK SCK
-  zoom 15n..60n "立ち上がり"
+  zoom 15n..60n "立ち上がり" "CLK はまっすぐ上がります。SCK は少し遅れて、少しなだらかに上がり、大きく行きすぎずに落ち着きます。"
   at 24n
   measure high SCK max 3.6
   measure rise SCK
@@ -53,7 +53,7 @@ pin FLASH.CLK  SCK  input
   R1 "damping resistor"
   L1 "10 cm of wire"
   C1 "wire and input"
-  zoom "rising edge"
+  zoom "rising edge" "CLK goes straight up. SCK follows a little later and less steeply, and settles without going far beyond."
   note "A long wire is a small coil as well. When the signal changes fast, a current goes to and fro between the L1 of the wire and the C1 of what is at its end, and the voltage shoots past 3.3 V and rings."
   note "The smaller R1, the more it rings. The input of FLASH stands 3.6 V, and more can break it. Where the voltage swings back across the border between High and Low, a clock is counted once too often."
   note "With about 100 Ω for R1 the ringing is as good as gone, and 33 Ω already take away about half of what shoots past. With much more, the signal comes up slowly instead. R1 belongs close to the pin that sends the signal."

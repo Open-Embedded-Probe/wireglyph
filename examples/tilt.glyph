@@ -19,8 +19,8 @@ pin U1.SDO   GND  input
 @show
   slider U1 -180deg..180deg
   wave SDA
-  zoom 50u..300u "測定を始める"
-  zoom 2.95m..3.3m "3 つの軸を読む"
+  zoom 50u..300u "測定を始める" "番地、場所、値の 3 バイトを書いて、待機から測定に切り替えています。"
+  zoom 2.95m..3.3m "3 つの軸を読む" "6 バイトが続けて届きます。軸ごとに 2 バイトずつで、X、Y、Z の順です。"
   at 3.2m
   note "止まっている加速度センサーは、重力の向きを測ります。水平なら Z に 1 g、傾けると X にも出ます。傾きを θ とすると、X は sin θ、Z は cos θ なので、2 つの比から傾きが分かります。"
   note "値は、下の 8 桁、上の 8 桁の順に、X、Y、Z と続きます。1 g が 256 です。傾きが 30° なら、X は 0x80 0x00 で 128（0.5 g）、Z は 0xDE 0x00 で 222（0.87 g）です。つまみで傾きを変えると、読んだ値が変わります。負の値は 2 の補数です。"
@@ -53,8 +53,8 @@ pin U1.SDO   GND  input
 
 @text en
   title Measuring how far something leans with an accelerometer
-  zoom "starting to measure"
-  zoom "reading the three axes"
+  zoom "starting to measure" "Three bytes, the address, the place and the value, take it from standby to measuring."
+  zoom "reading the three axes" "Six bytes arrive in a row, two for each axis: X, Y and Z."
   note "At rest an accelerometer measures which way down is. Lying flat it has 1 g along Z, and as it leans, some along X as well. With θ for how far it leans, X is sin θ and Z is cos θ, so the angle comes from the two of them."
   note "X, Y and Z come one after another, each with its lower 8 bits first. 1 g is 256. At 30°, X is 0x80 0x00, which is 128 (0.5 g), and Z is 0xDE 0x00, which is 222 (0.87 g). Move the slider to see what is read change. Numbers under 0 are in two's complement."
   note "It is asleep after power-up and begins to measure once 0x08 is written to 0x2D. That goes together with 0x2C, the register before it, which is set to 800 times a second (0x0D). The first value is there some 2.4 ms later, and until then it gives 0."

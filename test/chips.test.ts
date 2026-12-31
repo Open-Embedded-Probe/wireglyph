@@ -6,7 +6,7 @@ import { valueAt } from "../src/measure.ts";
 import { momentOf } from "../src/moving.ts";
 import { GND, parse } from "../src/parse.ts";
 import { render } from "../src/render.ts";
-import { MODEL, simulate, type Run } from "../src/sim.ts";
+import { doubts, MODEL, simulate, type Run } from "../src/sim.ts";
 import { showOf } from "../src/value.ts";
 import "../src/languages.ts";
 import { clash } from "./clash.ts";
@@ -162,6 +162,44 @@ test("an ideal diode loses hardly any voltage, holds a current back and blocks t
   near(at(5, "2")[1], 1.3, 0.02); near(at(5, "1m")[1], 0.25, 1e-3);
   assert.ok(Math.abs(at(-5, "10")[0]) < 1e-3);
   assert.match(errors("ID1 OUT IN CH999")[0]!, /ID1/);
+});
+
+test("a digital transistor is one with its two resistors beside it, NPN or PNP", () => {
+  const at = (one: string, volts: number, out: string[] = []) => { const doc = parse(`power VCC 5\nV1 IN GND 0V\nR9 VCC C 330\n${one}\n@show\nslider V1 0V..5V`); assert.deepEqual(doc.diagnostics, []); const r = simulate(doc, new Map([["V1", volts]]), new Set(out)); return [r.v.get("C")![0]!, r.i.get("Q1")![0]!, r.i.get("Q1/B")![0]!, r.v.size] as const; };
+  for (const [name, a, b] of [["DTC143EKA", "4.7k", "4.7k"], ["DTC114YU3", "10k", "47k"], ["DTC123J", "2.2k", "47k"]] as const) for (const volts of [0.4, 1.4, 3.3]) {
+    const own = at(`Q1 C IN GND ${name}`, volts), apart = at(`R1 IN B ${a}\nR2 B GND ${b}\nQ1 C B GND 100`, volts);
+    near(own[0], apart[0], 1e-6); near(own[1], apart[1], 1e-9);
+  }
+  const on = at("Q1 C IN GND DTC143E", 3.3); assert.ok(on[0] < 0.1); near(on[2], (3.3 - 0.716) / 4.7e3, 0.01); assert.equal(on[3], 3); // no net that is not written
+  assert.ok(at("Q1 C IN GND DTC143E", 0.5)[1] < 1e-6); assert.equal(at("Q1 C IN GND DTC143E", 3.3, ["Q1"])[1], 0);
+  const high = (volts: number) => { const r = simulate(parse("power VCC 5\nV1 IN GND 0V\nQ1 C IN VCC DTA143E\nR9 C GND 330\n@show\nslider V1 0V..5V"), new Map([["V1", volts]])); return r.v.get("C")![0]!; };
+  assert.ok(high(0) > 4.8 && high(4.6) < 1e-3);
+  assert.match(errors("Q1 C B GND DTC999")[0]!, /DTC999 is not known/); assert.match(errors("Q1 C B GND DTC143E pnp")[0]!, /NPN/);
+  // the resistors inside hold a net too, so one driving the other leaves nothing floating
+  const two = parse("power VCC 5\nQ2 OUT G VCC DTA143E\nQ1 G IN GND DTC143E\nR1 OUT GND 100\npart MCU 3.3V\npin MCU.D2 IN output\n@drive\ntime 40m\nMCU.D2 on 10m..30m");
+  assert.deepEqual(two.diagnostics, []); assert.deepEqual(doubts(two), []);
+});
+
+test("an ideal diode with EN goes one way only while it is on, and neither way while it is off", () => {
+  const at = (more: string, ohms: string, t = 4e-3) => { const doc = parse(`power V33 3.3\nR1 OUT GND ${ohms}\nC1 OUT GND 1u\npart U1 MAX40200\npin U1.VDD V33 power\npin U1.OUT OUT output\n${more}`); assert.deepEqual(doc.diagnostics, []); const r = simulate(doc); return [valueAt(r, r.v.get("OUT")!, t), valueAt(r, r.i.get("U1.OUT")!, t)] as const; };
+  const drive = (on: string) => `part MCU 3.3V\npin MCU.D1 EN output\npin U1.EN EN input\n@drive\ntime 5m\nMCU.D1 on ${on}`;
+  for (const [ohms, lost] of [["32.7", 0.032], ["6.4", 0.097]] as const) near(3.3 - at(drive("0..5m"), ohms)[0], lost, 0.05);
+  const [off, none] = at(drive("0..1m"), "100"); assert.ok(off < 1e-3 && Math.abs(none) < 1e-9);
+  for (const on of ["0..5m", "0..1m"]) { const [out, back] = at(`V1 HIGH GND 5V\nR2 HIGH OUT 1\n${drive(on)}`, "100"); assert.ok(out > 4.9 && Math.abs(back) < 1e-6, `${back}`); } // from a higher output nothing goes back
+  assert.ok(at("part MCU 3.3V\npin MCU.D1 OTHER output\nR3 OTHER GND 10k\n@drive\ntime 5m\nMCU.D1 on 0..1m", "100")[0] > 3.2); // its EN left open
+});
+
+test("a regulator set by two resistors holds its output 1.25 V over its ADJ, wherever that is", () => {
+  const at = (name: string, r1: string, r2: string, vin = 9, load = "1k") => { const doc = parse(`V1 IN GND ${vin}V\nREG1 OUT IN ADJ ${name}\nR1 OUT ADJ ${r1}\nR2 ADJ GND ${r2}\nR3 OUT GND ${load}`); assert.deepEqual(doc.diagnostics, []); assert.ok(connectionsHold(doc, layout(doc).layout!)); const r = simulate(doc), v = (n: string) => r.v.get(n)![0]!, i = (n: string) => r.i.get(n)![0]!; return { out: v("OUT"), over: v("OUT") - v("ADJ"), i }; };
+  for (const [name, own] of [["LM317", 50e-6], ["LM317T", 50e-6], ["NJM317F", 50e-6], ["AMS1117-ADJ", 60e-6], ["LM1117MPX-ADJ", 60e-6]] as const) {
+    const { out, over, i } = at(name, "240", "720"); near(over, 1.25, 1e-3); near(out, 1.25 * 4 + own * 720, 2e-3);
+    near(i("R2") - i("R1"), own, 1e-3); near(-i("V1"), i("R2") + i("R3"), 1e-3); // what goes in comes out again
+  }
+  assert.ok(at("LM317", "240", "720", 6, "50").out < 4.5); // too low an input
+  assert.ok(at("LM317", "2.4k", "7.2k", 9, "1M").out > 8); near(at("LM317", "2.4k", "7.2k", 9, "1k").out, 5.36, 0.01); // with too little to feed, what it needs to work lifts the output
+  assert.ok(parse("power VIN 9\nREG1 OUT VIN ADJ LM317\nR1 OUT ADJ 240\nR2 ADJ GND 720\nC1 VIN GND 1u\n").diagnostics.length === 0);
+  const fed = parse("power VIN 9\nREG1 OUT VIN ADJ LM317\nR1 OUT ADJ 240\nR2 ADJ GND 720\nC1 VIN GND 1u\n"); assert.ok(connectionsHold(fed, layout(fed).layout!)); // its input on a supply, and its ADJ still at its foot
+  assert.match(errors("REG1 OUT IN LM317")[0]!, /its output, its input and its ADJ before LM317/); assert.match(errors("REG1 OUT IN ADJ LM317 5V")[0]!, /leave out 5V/); assert.ok(errors("REG1 OUT IN ADJ LM317L")[0]);
 });
 
 test("a regulator with a name has the limits of its datasheet, and uses a current itself", () => {

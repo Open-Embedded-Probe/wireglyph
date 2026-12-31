@@ -19,7 +19,7 @@ pin MCU.OUT  OUT  output
   slider R2 100..4.7k
   wave LAMP1
   wave SSR1
-  zoom 12.5m..14.5m "オンになる所"
+  zoom 12.5m..14.5m "オンになる所" "SSR1 の LED に短い間だけ電流を流すと、LAMP1 に大きな電流が流れ始めます。LED が消えた後も、続いています。"
   at 25m
   note "フォトトライアック（SSR1）が流せる電流は、0.1 A ほどまでです。そこで、大きな電流は TRIAC1 に任せ、SSR1 はそのゲートに電流を流すだけにします。SSR の中身も、多くはこの形です。"
   note "SSR1 は、いつでもオンになれる型です。0 V からどれだけ待って合図を出すかで、ランプの明るさが変わります。ゼロクロス型では、この使い方はできません。"
@@ -48,7 +48,7 @@ pin MCU.OUT  OUT  output
 @text en
   title A phototriac turning on a larger triac
   V1 "24 V AC"
-  zoom "turning on"
+  zoom "turning on" "The LED of SSR1 gets a current for a short time only. With it LAMP1 begins to get its large one, which goes on after the LED is off."
   note "A phototriac (SSR1) carries only up to about 0.1 A. So the large current is left to TRIAC1, and SSR1 only feeds its gate. Most solid state relays are like this inside."
   note "SSR1 is of a kind that can turn on at any time. How long the signal waits after 0 V sets how bright the lamp is. A zero-cross type cannot do this."
   note "R3 and C1, the snubber, slow down the voltage across TRIAC1. With coils such as motors, this keeps it from failing to turn off."

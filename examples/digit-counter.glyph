@@ -46,7 +46,7 @@ frame "7 セグメント LED" LED1 LED2 LED3 LED4 LED5 LED6 LED7
 @show
   wave CLK UP A B C D
   at 2.1
-  zoom 4.2..5.4 "9 から 0 に戻る"
+  zoom 4.2..5.4 "9 から 0 に戻る" "A と D が High の 9 から、次の 1 回で、A〜D がすべて Low の 0 に戻ります。"
   measure current LED2 max 20m
   note "ボタンを押すたびに、CD4518 が 1 つ進み、数を A〜D の 4 本に 2 進数で出します。CD4511 が、それを数字の形に直して光らせます。プログラムは要りません。"
   note "CD4518 は 9 の次に 0 へ戻ります。15 まで数える CD4520 に替えると、10 から 15 の間は、CD4511 が全部の LED を消します。"
@@ -78,7 +78,7 @@ frame "7 セグメント LED" LED1 LED2 LED3 LED4 LED5 LED6 LED7
   title Counting from 0 to 9 on seven segments
   SW1 "count"
   frame "the seven-segment LED"
-  zoom "from 9 back to 0"
+  zoom "from 9 back to 0" "From 9, with A and D High, the next one takes A to D all back to Low: 0."
   note "Each press moves the CD4518 on by one. It gives the count in binary on the four lines A to D, and the CD4511 lights the bars that make its shape. No program is needed."
   note "After 9 the CD4518 goes back to 0. With a CD4520, which counts to 15, the CD4511 would leave every LED dark from 10 to 15."
   note "The contacts of a button bounce as it is pressed and let go. Wired straight to the counter, one press would count several times. R8 and C1 smooth the bounces, and NOT1, with a Schmitt trigger, makes a clear High and Low of them."

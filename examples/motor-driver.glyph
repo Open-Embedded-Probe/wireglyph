@@ -23,10 +23,10 @@ pin DR1.VM    VM   power
 
 @show
   wave MOT1 A1 A2
-  zoom 0..150m "正転"
-  zoom 150m..300m "手を離す"
-  zoom 300m..450m "逆転"
-  zoom 450m..600m "ブレーキ"
+  zoom 0..150m "正転" "A1 が電源、A2 が GND の側です。電流は、初めが大きく、回り始めると減ります。"
+  zoom 150m..300m "手を離す" "電流は 0 ですが、A1 と A2 の間に電圧が残っています。勢いで回るモーターが、作っている電圧です。"
+  zoom 300m..450m "逆転" "A1 と A2 が入れ替わり、電流は 0 より下へ大きく出ます。逆向きの力で、回る向きが変わります。"
+  zoom 450m..600m "ブレーキ" "A1 も A2 も 0 V 近くなのに、短い間、大きな電流が流れます。これが、回転を止める力になります。"
   at 120m
   measure current MOT1 max 1.2
   note "TB6612FNG は、モーターを両方向に回す 4 つのトランジスター（H ブリッジ）と、それを正しい順に動かす回路が入った IC です。図では DR1 が左右に分かれていますが、1 つの IC です。"
@@ -59,10 +59,10 @@ pin DR1.VM    VM   power
 
 @text en
   title Driving a motor with an IC made for it
-  zoom "forward"
-  zoom "let go"
-  zoom "reverse"
-  zoom "brake"
+  zoom "forward" "A1 is at the supply and A2 at GND. The current is large at first and falls as the motor turns."
+  zoom "let go" "There is no current, but there is a voltage between A1 and A2. The motor makes it, turning on by itself."
+  zoom "reverse" "A1 and A2 have changed places, and the current goes far below 0. It pushes the other way and turns the motor round."
+  zoom "brake" "A1 and A2 are both near 0 V, and yet a large current flows for a short time. It is what stops the motor."
   note "A TB6612FNG holds the four transistors that turn a motor either way (an H-bridge) and what drives them in the right order. DR1 is drawn on both sides, but it is one IC."
   note "With AIN1 alone High the current goes from AO1 to AO2; with AIN2 alone the other way, and the motor turns the other way round. With both Low the outputs let go and the motor runs on until it stops. With both High both its ends are on GND and the current it makes itself stops it sooner."
   note "Switching PWMA quickly changes the speed. While it is Low the motor is braked, whichever way it is told to turn. With STBY Low all the outputs let go."

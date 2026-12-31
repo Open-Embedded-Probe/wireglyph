@@ -2,7 +2,7 @@ import type { Block } from "./blocks.ts";
 import { THEMES, type Theme } from "./theme.ts";
 import { busOf, readSend, wiresOf, type Send, type Wire } from "./bus.ts";
 import { askedFor, isEither, isSink, logicOf, meterOf, namedVolts, switcherOf, timerOf, TYPES } from "./logic.ts";
-import { LIT, LUX, parseValue, UNIT, showValue, IDEALS, REGULATORS, regulatorOf, SENSORS, ampOf, unitOfPart } from "./value.ts";
+import { DIGITAL, LIT, LUX, parseValue, UNIT, showValue, IDEALS, REGULATORS, regulatorOf, SENSORS, ampOf, unitOfPart } from "./value.ts";
 import { settle, type Learn, type Raw } from "./learn.ts";
 import { langOf, LANGS, placesIn, WORDS, type Key, type Lang, type Words as Fixed } from "./words.ts";
 
@@ -28,7 +28,7 @@ export type Part = { volts: number | null; max: PinLimits; /** The IC it is, suc
 /** What a source gives as time goes on: a sine wave `top` over and under its `middle`, or one of another shape. `duty`: for what share of the time a square one is at its top. */
 export type Wave = { middle: number; top: number; hz: number; shape?: "square" | "triangle"; duty?: number };
 /** `form`: a kind of its kind, which looks different or behaves so: a Schottky diode, a capacitor with a + end, a battery. `turn`: "Hz" where a slider changes how often a wave goes round, not how high, "%" where it changes the `duty` of a square one, "s" where it changes when a pin goes on. `by`: the coil that moves this contact and from what current on, or the net that does, as in an analog switch, and from what voltage on. `start`: about how long a motor takes to come up to speed. `beta`: how steeply a thermistor goes with the temperature, in K. */
-export type Element = { ref: string; kind: Kind; nets: [string, string, ...string[]]; value: number | null; ohms: number | null; amps: number | null; volts: number | null; max: Limits; assumed: boolean; p: boolean; form?: "schottky" | "polar" | "battery" | "spdt" | "relay" | "lamp" | "buzzer" | "speaker" | "scr" | "triac" | "tvs" | "igbt"; /** How a potentiometer shares its resistance out as it turns, where that is written: evenly (B), or slowly from the end named last (A) or first (C). */ taper?: "A" | "B" | "C"; start?: number; /** Of a source that goes by another voltage or current: the two nets that is between, and the resistor it goes through where it is a current. */ from?: { nets: [string, string]; ref?: string }; by?: { of: string; at: number; unit: "A" | "V" }; wave?: Wave; turn?: "Hz" | "%" | "s" | "°C" | "lx" | "cm" | "°"; beta?: number; chip?: Chip; /** Set by the layout alone. */ block?: Block; note: string; line: number };
+export type Element = { ref: string; kind: Kind; nets: [string, string, ...string[]]; value: number | null; ohms: number | null; amps: number | null; volts: number | null; max: Limits; assumed: boolean; p: boolean; form?: "schottky" | "polar" | "battery" | "spdt" | "relay" | "lamp" | "buzzer" | "speaker" | "scr" | "triac" | "tvs" | "igbt"; /** How a potentiometer shares its resistance out as it turns, where that is written: evenly (B), or slowly from the end named last (A) or first (C). */ taper?: "A" | "B" | "C"; start?: number; /** Of a source that goes by another voltage or current: the two nets that is between, and the resistor it goes through where it is a current. */ from?: { nets: [string, string]; ref?: string }; by?: { of: string; at: number; unit: "A" | "V" }; wave?: Wave; /** Of a transistor with resistors inside: its name, the one before its base, and the one from there to its emitter. */ inner?: { name: string; ohms: [number, number] }; turn?: "Hz" | "%" | "s" | "°C" | "lx" | "cm" | "°"; beta?: number; chip?: Chip; /** Set by the layout alone. */ block?: Block; note: string; line: number };
 /** One whose channel carries a current either way, so that it may lie between two lines. */
 export const isChannel = (e: Element): boolean => e.kind === "J" || (e.kind === "M" && e.form !== "igbt");
 export const isTransistor = (e: Element): boolean => e.kind === "Q" || e.kind === "M" || e.kind === "J" || e.kind === "TH" || (e.kind === "REF" && e.nets.length > 2);
@@ -48,7 +48,7 @@ export type Hint = { target: string; label: boolean; side?: "left" | "right"; sh
 /** When something is on: a switch closed, an open drain pulling, an output or a port High. */
 export type Drive = { target: string; on: [number, number][]; bounce: boolean; line: number; /** Where it is one time over and over: how often. */ every?: { period: number; times: number } };
 export type Measure = { what: "rise" | "low" | "high" | "swing" | "falls" | "settle" | "current"; of: string; from?: string; /** The time it is looked at in. */ within?: { from: number; to: number }; limit?: { kind: "max" | "min" | "is"; value: number }; caption: string; line: number };
-export type Show = { /** `late`: it changes when a pin goes on, and not for how long. */ sliders: { refs: string[]; from: number; to: number; late?: true; line: number }[]; toggles: { ref: string; line: number }[]; waves: { name: string; /** Those with the same number share a frame. */ together?: number; line: number }[]; zooms: { name: string; from: number; to: number; line: number }[]; measures: Measure[]; notes: string[]; /** How a small wave of each frequency gets from a source to some nets. */ response: { of: string; nets: string[]; from: number; to: number; line: number } | null; /** One voltage or current over another, for a part of the time. */ xy: { x: string; y: string; from: number; to: number; line: number } | null; /** The time a page opens at and a still picture shows, and the zoom. */ at: { t: number; name?: string; zoom?: number; line: number } | null };
+export type Show = { /** `late`: it changes when a pin goes on, and not for how long. */ sliders: { refs: string[]; from: number; to: number; late?: true; line: number }[]; toggles: { ref: string; line: number }[]; waves: { name: string; /** Those with the same number share a frame. */ together?: number; line: number }[]; zooms: { name: string; /** What there is to see in it. */ says?: string; from: number; to: number; line: number }[]; measures: Measure[]; notes: string[]; /** How a small wave of each frequency gets from a source to some nets. */ response: { of: string; nets: string[]; from: number; to: number; line: number } | null; /** One voltage or current over another, for a part of the time. */ xy: { x: string; y: string; from: number; to: number; line: number } | null; /** The time a page opens at and a still picture shows, and the zoom. */ at: { t: number; name?: string; zoom?: number; line: number } | null };
 export type Diagnostic = { line: number; severity: "error" | "warning"; message: string };
 export type Doc = {
   title: string;
@@ -139,7 +139,7 @@ export const isSteady = (doc: Doc): boolean => !doc.elements.some((e) => e.wave)
 /** How long what moves goes on: of a wave alone, four times round. */
 export const endOf = (doc: Doc): number => doc.time ?? Math.max(...doc.elements.map((e) => (e.wave ? 4 / e.wave.hz : 0)), 1.25 * Math.max(0, ...[...doc.drives, ...doc.frees].flatMap((d) => d.on.map((r) => r[1]))));
 /** The author's words in another language, by what they are for. Zooms, notes and captions go in their order. */
-type Words = { line: number; fixed: Partial<Fixed>; at: Map<string, number>; title?: string; names: Map<string, { text: string; line: number }>; zoom: string[]; note: string[]; measure: string[]; frame: string[]; step: string[]; calc: string[]; need: [string, string][]; why: [string, string][]; care: [string, string][] };
+type Words = { line: number; fixed: Partial<Fixed>; at: Map<string, number>; title?: string; names: Map<string, { text: string; line: number }>; zoom: string[]; /** What there is to see in each zoom. */ seen: (string | undefined)[]; note: string[]; measure: string[]; frame: string[]; step: string[]; calc: string[]; need: [string, string][]; why: [string, string][]; care: [string, string][] };
 /** Reads the text, with the author's words in the language asked for where they are written in it. A line that cannot be read is told in `diagnostics`; the others still count. */
 export function parse(source: string, lang?: Lang): Doc {
   const doc: Doc = { title: "", power: new Map(), elements: [], pins: [], parts: new Map(), ports: new Map(), frames: [], hints: [], drives: [], frees: [], sends: [], time: null, show: { sliders: [], toggles: [], waves: [], zooms: [], measures: [], notes: [], response: null, xy: null, at: null }, learn: { needs: [], asides: [], steps: [], calcs: [] }, style: {}, lang: "en", langs: [], words: {}, wordLines: new Map(), diagnostics: [] };
@@ -164,7 +164,7 @@ export function parse(source: string, lang?: Lang): Doc {
       if (section === "text") {
         const to = langOf(w[1] ?? "");
         if (!to) return say("warning", `@text is followed by a language, one of ${LANGS.join(", ")}: passed over`);
-        words = texts.get(to) ?? { line, fixed: {}, at: new Map(), names: new Map(), zoom: [], note: [], measure: [], frame: [], step: [], calc: [], need: [], why: [], care: [] };
+        words = texts.get(to) ?? { line, fixed: {}, at: new Map(), names: new Map(), zoom: [], seen: [], note: [], measure: [], frame: [], step: [], calc: [], need: [], why: [], care: [] };
         texts.set(to, words);
       } else if (!["layout", "style", "drive", "show", "learn"].includes(section)) say("warning", `unknown section @${section}: passed over`);
       return;
@@ -195,9 +195,10 @@ export function parse(source: string, lang?: Lang): Doc {
         words.fixed[key] = now; words.at.set(key, line);
       } else if (head === "title") words.title = notes[0] ?? w.slice(1).join(" ");
       else if ((head === "zoom" || head === "note" || head === "measure" || head === "frame" || head === "step" || head === "calc") && w.length === 1 && notes.length === 1) words[head].push(notes[0]!);
+      else if (head === "zoom" && w.length === 1 && notes.length === 2) { words.zoom.push(notes[0]!); words.seen[words.zoom.length - 1] = notes[1]; }
       else if ((head === "need" || head === "why" || head === "care") && w.length === 1 && notes.length === 2) words[head].push([notes[0]!, notes[1]!]);
       else if (head && w.length === 1 && notes.length === 1) words.names.set(head, { text: notes[0]!, line });
-      else say("warning", 'a line here is title TEXT, NAME "TEXT", PART.PIN "TEXT", zoom "TEXT", note "TEXT", measure "TEXT", frame "TEXT", step "TEXT", calc "TEXT", need, why or care "NAME" "TEXT", or word KEY "TEXT": passed over');
+      else say("warning", 'a line here is title TEXT, NAME "TEXT", PART.PIN "TEXT", zoom "NAME" ["WHAT THERE IS TO SEE"], note "TEXT", measure "TEXT", frame "TEXT", step "TEXT", calc "TEXT", need, why or care "NAME" "TEXT", or word KEY "TEXT": passed over');
       return;
     }
     if (section === "drive") {
@@ -302,7 +303,9 @@ export function parse(source: string, lang?: Lang): Doc {
         if (!ref || own.length !== 1) return error(`${head} needs the resistor whose current it goes by, and how many times that it gives, such as ${head} ${a} ${b} R1 ${kind === "H" ? "1k" : "100"}`);
         from = { nets: [a, b], ref };
       }
-      const rest = own, assumed = rest.includes("assumed"), type = { Q: "pnp", M: "pmos", J: "pjf", D: "schottky", C: "polar" }[kind as string], is = rest.includes(type ?? " "), p = is && count === 3;
+      const rest = own, assumed = rest.includes("assumed"), type = { Q: "pnp", M: "pmos", J: "pjf", D: "schottky", C: "polar" }[kind as string], is = rest.includes(type ?? " "), digital = kind === "Q" ? rest.findIndex((t) => /^DT[AC]\d/.test(t)) : -1, typed = digital < 0 ? undefined : Object.keys(DIGITAL).find((n) => rest[digital]!.startsWith(n)), inner = typed ? { name: typed, ohms: DIGITAL[typed]!.ohms } : undefined, p = (is && count === 3) || !!(typed && DIGITAL[typed]!.p);
+      if (digital >= 0 && !typed) return error(`${rest[digital]} is not known: the transistors with resistors inside are ${Object.keys(DIGITAL).join(", ")}`);
+      if (inner) { rest.splice(digital, 1); if (is && !DIGITAL[inner.name]!.p) return error(`a ${inner.name} is an NPN, not a pnp`); }
       const cut = rest.indexOf("max"), said = (t: string) => ("AVW".includes(t.at(-1)!) && /^[\d.]/.test(t)), top = cut < 0 ? 0 : rest.slice(cut + 1).findIndex((t) => !said(t)), end = cut < 0 ? 0 : top < 0 ? rest.length : cut + 1 + top;
       const max = cut < 0 ? {} : limits(rest.slice(cut + 1, end), "AVW");
       if (!max) return error(`max is followed by what ${head} can stand, with units, such as max 30mA`);
@@ -425,7 +428,7 @@ export function parse(source: string, lang?: Lang): Doc {
       }
       if (form === "TVS" && (value === null || is)) return error(`${head} needs the voltage it holds back, either way, such as 6V`);
       names.set(head, line);
-      doc.elements.push({ ref: head, kind, nets, value, ohms, amps, volts, max, assumed, p, ...(is && !p && !isGated(kind) && { form: type as "schottky" }), ...(form === "BAT" && { form: "battery" as const }), ...(form === "SPDT" && { form: "spdt" as const }), ...(by && { by }), ...(from && { from }), ...(taper && { taper }), ...(start && { start }), ...(Object.hasOwn(LOOKS, form) && { form: LOOKS[form as keyof typeof LOOKS] }), ...(wave && { wave }), ...(beta && { beta }), note: notes[0] ?? "", line });
+      doc.elements.push({ ref: head, kind, nets, value, ohms, amps, volts, max, assumed, p, ...(is && !p && !isGated(kind) && { form: type as "schottky" }), ...(form === "BAT" && { form: "battery" as const }), ...(form === "SPDT" && { form: "spdt" as const }), ...(by && { by }), ...(from && { from }), ...(taper && { taper }), ...(start && { start }), ...(inner && { inner }), ...(Object.hasOwn(LOOKS, form) && { form: LOOKS[form as keyof typeof LOOKS] }), ...(wave && { wave }), ...(beta && { beta }), note: notes[0] ?? "", line });
     }
   });
 
@@ -625,6 +628,7 @@ function translate(doc: Doc, to: Lang, words: Words, use: boolean, instead: Lang
   };
   inOrder("frame", doc.frames.map((f) => f.name), (k, s) => { doc.frames[k]!.name = s; });
   inOrder("zoom", show.zooms.map((z) => z.name), (k, s) => { show.zooms[k]!.name = s; });
+  show.zooms.forEach((z, k) => put(`what is seen in zoom ${k + 1}`, z.says ?? "", words.seen[k], (s) => { z.says = s; }));
   inOrder("note", [...show.notes], (k, s) => { show.notes[k] = s; });
   inOrder("measure", captioned.map((m) => m.caption), (k, s) => { captioned[k]!.caption = s; });
   inOrder("step", doc.learn.steps.map((s) => s.text), (k, s) => { doc.learn.steps[k]!.text = s; });
@@ -680,7 +684,7 @@ function readShow(doc: Doc, line: number, w: string[], notes: string[], say: Say
   }
   if (w[0] === "zoom" && notes[0]) {
     const r = range(w[1] ?? "", "s");
-    if (r) { show.zooms.push({ name: notes[0], from: r[0], to: r[1], line }); return; }
+    if (r) { show.zooms.push({ name: notes[0], ...(notes[1] && { says: notes[1] }), from: r[0], to: r[1], line }); return; }
   }
   if (w[0] === "slider" && w.length >= 3) {
     // for what share of its time a pin that goes on and off over and over is on
@@ -720,7 +724,7 @@ function readShow(doc: Doc, line: number, w: string[], notes: string[], say: Say
       return;
     }
   }
-  say("warning", 'a line here is slider NAME ... FROM..TO, toggle NAME, wave NAME ... [together], response SOURCE NET ... FROM..TO, xy X Y [FROM..TO], zoom FROM..TO "NAME", at TIME ["ZOOM"], note "TEXT", or measure rise|low|high|falls|current NAME, swing NET [FROM..TO], settle NAME PART.PIN, with max, min or is VALUE: passed over');
+  say("warning", 'a line here is slider NAME ... FROM..TO, toggle NAME, wave NAME ... [together], response SOURCE NET ... FROM..TO, xy X Y [FROM..TO], zoom FROM..TO "NAME" ["WHAT THERE IS TO SEE"], at TIME ["ZOOM"], note "TEXT", or measure rise|low|high|falls|current NAME, swing NET [FROM..TO], settle NAME PART.PIN, with max, min or is VALUE: passed over');
 }
 /** What a slider changes: an element, or for what share of the time a pin is on, or when it goes on. */
 /** The resistor to ground that a part goes by for what it asks a charger for. */
@@ -743,9 +747,10 @@ const NEAR_ZERO = 20;
 /** An op-amp, a gate, a regulator, an optocoupler, a transformer or a choke of two lines: its nets, then its values and words. */
 function readChip(ref: string, kind: Kind, form: string, w: string[], net: (name: string | undefined) => string | null, note: string, line: number, error: (message: string) => void): Element | null {
   const no = (message: string) => { error(message); return null; };
-  const count = kind === "OP" ? 3 : kind === "PC" || kind === "SSR" || kind === "T" || kind === "CMC" ? 4 : kind === "REG" || kind === "TS" || kind === "ID" || form === "NOT" || form === "BUF" ? 2 : 3, nets: string[] = [];
+  const adj = kind === "REG" ? w.find((t) => regulatorOf(t)?.adj) : undefined, count = kind === "OP" || adj ? 3 : kind === "PC" || kind === "SSR" || kind === "T" || kind === "CMC" ? 4 : kind === "REG" || kind === "TS" || kind === "ID" || form === "NOT" || form === "BUF" ? 2 : 3, nets: string[] = [];
+  if (adj && w.indexOf(adj) !== 3) return no(`${ref} needs its output, its input and its ADJ before ${adj}`);
   for (const name of Array.from({ length: count }, (_, k) => w[k])) { const n = net(name); if (!n) return null; nets.push(n); }
-  if (kind === "REG" || kind === "TS" || kind === "ID") nets.push(GND);
+  if ((kind === "REG" && !adj) || kind === "TS" || kind === "ID") nets.push(GND);
   const wide = kind === "FF" || kind === "TMR", last = wide && w[3] !== undefined && NAME.test(w[3]) && w[3] !== "assumed" && w[3] !== "max" && !(kind === "TMR" && timerOf(w[3])); // that one may be left out
   if (last) nets.push(w[3]!);
   const [a, b, c, d] = nets as [string, string, string, string];
@@ -791,6 +796,8 @@ function readChip(ref: string, kind: Kind, form: string, w: string[], net: (name
     if (at >= 0) {
       if (drop !== undefined) return no(`how much higher the input of a ${rest[at]} has to be is known: leave out drop`);
       chip.form = rest.splice(at, 1)[0]!;
+      if (adj && rest.length) return no(`the resistors at the ADJ of ${ref} say what it gives: leave out ${rest.join(" ")}`);
+      if (adj) rest.push(`${regulatorOf(adj)!.adj!.volts}V`);
       const own = /^[A-Z]*78(\d\d)/.exec(chip.form)?.[1]; // its voltage is in its name
       if (own && !rest.length) rest.push(`${Number(own)}V`);
     }

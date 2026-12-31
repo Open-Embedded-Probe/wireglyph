@@ -20,8 +20,8 @@ pin SENSOR.SDA  SDA5  open-drain "返事"
   slider R1 R2 1k..47k
   slider M1 0.5..4
   wave SDA SDA5 MCU.SDA SENSOR.SDA
-  zoom 1.5u..7u "MCU が引く所"
-  zoom 9.5u..15u "SENSOR が引く所"
+  zoom 1.5u..7u "MCU が引く所" "MCU が SDA を下げると、SDA5 も一緒に下がります。戻りは、どちらも徐々に上がります。"
+  zoom 9.5u..15u "SENSOR が引く所" "今度は SENSOR が SDA5 を下げ、SDA が付いて下がります。"
   at 4u
   measure falls SENSOR.SDA is 2
   measure falls MCU.SDA is 2
@@ -52,8 +52,8 @@ pin SENSOR.SDA  SDA5  open-drain "返事"
 
 @text en
   title Joining a 3.3 V and a 5 V I2C line
-  zoom "the MCU pulls"
-  zoom "the SENSOR pulls"
+  zoom "the MCU pulls" "The MCU takes SDA down and SDA5 goes with it. On the way back both go up gradually."
+  zoom "the SENSOR pulls" "Now it is the SENSOR that takes SDA5 down, and SDA follows."
   C1 "capacitance of the wiring"
   C2 "capacitance of the wiring"
   MCU.SDA "data"

@@ -25,8 +25,8 @@ pin MCU.D2      OUT    input
   toggle C2
   wave IN REF together
   wave OUT
-  zoom 6m..12m "上がって境目を越える所"
-  zoom 28m..34m "下がって境目を越える所"
+  zoom 6m..12m "上がって境目を越える所" "IN が REF を通り過ぎても、OUT はすぐには変わりません。少し上まで行って、初めて変わります。"
+  zoom 28m..34m "下がって境目を越える所" "今度は、IN が REF より少し下まで行って、初めて OUT が変わります。"
   at 9.2m "上がって境目を越える所"
   measure falls MCU.D2 is 1
   note "CMP1 は 2 つの入力を比べ、IN が REF より高いか低いかを High と Low で答えます。ところが IN に雑音が乗っていると、境目の近くで何度も行き来し、OUT がばたつきます。R3 を外すと分かります。"
@@ -57,8 +57,8 @@ pin MCU.D2      OUT    input
 
 @text en
   title No wavering at the threshold
-  zoom "going up past the threshold"
-  zoom "going down past the threshold"
+  zoom "going up past the threshold" "IN goes past REF, but OUT does not change at once. It does only once IN is somewhat higher."
+  zoom "going down past the threshold" "This time OUT changes only once IN is somewhat below REF."
   C2 "noise that gets in"
   R3 "hysteresis"
   note "CMP1 compares its two inputs and answers with High or Low whether IN is above or below REF. With noise on it, though, IN goes to and fro near the threshold and OUT wavers. Take R3 out to see it."

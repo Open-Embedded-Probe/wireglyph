@@ -11,7 +11,8 @@ pin ADC.IN   A  analog 12bit
 @show
   wave A
   note "マイコンの出力の端子と、電圧を読む部品（ADC）を、線 1 本でつなぎました。間に部品はありません。端子が High なら A は 3.3 V、Low なら 0 V になり、ADC はそのまま読みます。"
-  note "いちばん簡単な、つなぎ方の基本です。実は、電圧が変わる時には、ほんのわずかな時間がかかります。ここでは細かすぎて見えないので、2 つ先の図で拡大して見ます。"
+  note "いちばん簡単な、つなぎ方の基本です。波形の上を左右になぞってみてください。縦の線が動き、上の回路図も、その時刻の電圧に変わります。"
+  note "実は、電圧が変わる時には、ほんのわずかな時間がかかります。ここでは短すぎて見えません。[MCU と ADC の直結：すばやくたまり、すばやく抜ける](wire-direct.html) で、時間を細かくして見ます。"
 
 @learn
   need voltage output-pin adc
@@ -29,7 +30,8 @@ pin ADC.IN   A  analog 12bit
 @text en
   title MCU and ADC on a single wire
   note "An output pin of a microcontroller and a part that reads a voltage (an ADC) are joined by a single wire, with nothing in between. With the pin High, A is at 3.3 V, and with it Low at 0 V. The ADC reads just that."
-  note "This is the simplest connection there is. In truth the voltage takes a very short time to change. That is too fine to see here; the picture after the next one looks at it closely."
+  note "This is the simplest connection there is. Move along the waves: the upright line follows, and the circuit above shows the voltages at that time."
+  note "In truth the voltage takes a very short time to change, too short to see here. [MCU straight to ADC: quick to fill, quick to empty](wire-direct.html) draws the time out to show it."
   why "Why one wire is enough to pass on a voltage" "Everything joined by a wire can be taken to be at the same voltage. The input of an ADC only looks at the voltage and takes next to no current, so none of the voltage is lost on the way."
   care "Join the GNDs as well" "A voltage is measured from GND. If the MCU and the ADC are on separate boards, their GNDs need a wire too, besides the one for the signal. The picture leaves it out."
   care "Use the same supply voltage" "An ADC that runs on 3.3 V usually takes no more than 3.3 V at its input. Do not join the output of an MCU that runs on 5 V straight to it."

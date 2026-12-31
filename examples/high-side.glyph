@@ -19,8 +19,8 @@ pin MCU.OUT  OUT  output
   slider R3 1k..100k
   slider R1 1k..1M
   wave GATE LOAD LOAD1
-  zoom 18u..24u "オンにした所"
-  zoom 95u..150u "オフにした所"
+  zoom 18u..24u "オンにした所" "GATE が一気に下がると、すぐに LOAD が 12 V まで上がります。"
+  zoom 95u..150u "オフにした所" "GATE は徐々に戻ります。途中まで戻った所で、ようやく LOAD が切れます。"
   at 60u
   measure current LOAD1 min 450m
   note "MCU の端子は 3.3 V しか出せないので、12 V につながった M1 を直接はオフにできません。そこで Q1 がゲートを GND へ引いて M1 をオンにします。"
@@ -48,8 +48,8 @@ pin MCU.OUT  OUT  output
 
 @text en
   title Switching 12 V with an MCU
-  zoom "switched on"
-  zoom "switched off"
+  zoom "switched on" "GATE is pulled down at once, and LOAD goes up to 12 V right after it."
+  zoom "switched off" "GATE comes back gradually, and LOAD goes off only when it has got some of the way."
   R2 "keeps it off while starting up"
   C1 "capacitance of the gate"
   note "The pin of the MCU gives only 3.3 V, which could never turn off M1, whose source is on 12 V. So Q1 pulls the gate to GND to turn M1 on."

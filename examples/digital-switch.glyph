@@ -1,0 +1,59 @@
+title デジタルトランジスターで、LED を点ける
+power VCC 5
+R1   VCC A   330
+LED1 A   C   2V 20mA max 30mA
+Q1   C   IN  GND DTC143E max 100mA
+part MCU 3.3V
+pin MCU.D2 IN output
+
+@drive
+  time 40m
+  MCU.D2 on 10m..30m
+
+@show
+  slider R1 100..1k
+  wave IN LED1
+  at 20m
+  note "Q1 は、マイコンの信号で動くスイッチです。D2 が High の間だけオンになり、LED に電流が流れます。LED の電流は 5 V の電源から来るので、端子の負担になりません。"
+  note "Q1 は、抵抗が中に入ったトランジスターです。デジタルトランジスターや、抵抗入りトランジスターと呼びます。ふつうのトランジスターでは外に付ける抵抗が、もう入っているので、マイコンの端子に直接つなげます。"
+  note "3 本の足は、入力（IN）、出力（OUT）、GND です。図では、左から入るのが入力、上が出力、下が GND です。"
+  note "中がどうなっているかは、[デジタルトランジスターの中身：抵抗 2 つとトランジスター](digital-inside.html)で見られます。使うだけなら、「High でオンになるスイッチ」と考えて構いません。"
+
+@learn
+  need current ohm led high-low digital-transistor
+  why "なぜ、マイコンの端子から直接 LED を点けないのか" "この LED なら直接でも点きます。けれども、端子から流せるのは 10〜20 mA ほどまでで、電圧も 3.3 V だけです。間にスイッチを入れると、100 mA のものや 5 V、12 V で動くものも、同じ形で入り切りできます。"
+  why "なぜ、IN と D2 の間に抵抗がないのか" "Q1 の中に、4.7 kΩ の抵抗が入っているからです。抵抗のないふつうのトランジスターを同じように直接つなぐと、流れすぎて、端子かトランジスターが壊れます。見た目が同じなので、型番を確かめます。"
+  care "LED の抵抗は、別に要る" "中の抵抗は、入力の電流を決めるためのものです。LED の電流は決めてくれません。R1 を忘れると、LED が壊れます。"
+  care "3 本の足の並びは、型番と形で違う" "同じ DTC143E でも、小さな表面実装の品と、足の長い品とでは、並びが違います。間違えると、オフにならなかったり、壊れたりします。必ず、買った品のデータシートの図で確かめます。"
+  care "流せるのは 100 mA まで" "DTC143E の出力は 100 mA が限りです。モーターや長い LED テープのように、もっと流すものには、MOSFET を使います（[MOSFET 1 つで、電球を点ける](mosfet-switch.html)）。"
+  step 5m "D2 が Low です。Q1 はオフで、開いたスイッチと同じです。LED の電流は {I(LED1)} です。"
+  step 20m "D2 が High になり、IN は {V(IN)} です。端子から Q1 へ、{I(MCU.D2)} だけ流れ込みます。"
+  step 20m "Q1 がオンになり、出力の C は {V(C)} まで下がりました。GND につながったのと、ほぼ同じです。"
+  step 20m "電源から R1、LED1、Q1 を通って GND へ、{I(LED1)} が流れます。端子から出る電流は、その 10 分の 1 もありません。"
+  step 20m R1=100 "R1 を 100 Ω にすると、LED の電流は {I(LED1)} に増えます。電流を決めているのは R1 で、Q1 ではありません。"
+  calc (VCC - 2V) / R1 A "LED の電流です。電源の電圧から LED の順電圧を引き、R1 で割ります。Q1 に残るわずかな電圧は、無いものとします。"
+  calc I = (3.3V - 0.7V) / 4.7kΩ A "端子から出る電流です。中の抵抗 4.7 kΩ の先は、オンの間、約 0.7 V になっています。"
+  calc (VCC - 2V) / R1 / I "LED の電流が、端子の電流の何倍かです。少しの電流で、大きな電流を動かしています。"
+
+@style
+  lang ja
+
+@text en
+  title Lighting an LED with a digital transistor
+  note "Q1 is a switch that a signal from the microcontroller moves. It is on only while D2 is High, and then a current flows in the LED. That current comes from the 5 V supply, so it is no burden to the pin."
+  note "Q1 is a transistor with its resistors inside, called a digital transistor or a bias resistor transistor. The resistor an ordinary transistor needs beside it is already there, so it goes straight to a pin."
+  note "Its three legs are the input (IN), the output (OUT) and GND. In the drawing the input comes from the left, the output is at the top and GND at the bottom."
+  note "What it has inside is shown in [Inside a digital transistor: two resistors and a transistor](digital-inside.html). To use one it is enough to think of a switch that a High turns on."
+  why "Why the pin does not light the LED itself" "For this LED it could. But a pin gives some 10 to 20 mA at the most, and only 3.3 V. With a switch in between, things that take 100 mA, or run from 5 V or 12 V, are turned on in the same way."
+  why "Why there is no resistor between D2 and IN" "Q1 has one of 4.7 kΩ inside. Join an ordinary transistor to a pin like this and too much flows, which destroys the pin or the transistor. The two look the same, so check the type."
+  care "The LED still needs its resistor" "The resistors inside set the current of the input, not that of the LED. Forget R1 and the LED is destroyed."
+  care "The order of the legs depends on type and case" "Even a DTC143E has another order in a small surface-mount case than in one with long legs. Mix them up and it never turns off, or breaks. Always look at the drawing in the datasheet of the very one you bought."
+  care "100 mA at the most" "That is the limit for the output of a DTC143E. For more, such as motors and long LED strips, use a MOSFET ([Lighting a lamp with a single MOSFET](mosfet-switch.html))."
+  step "D2 is Low. Q1 is off, like an open switch, and the LED has {I(LED1)}."
+  step "D2 is High, with IN at {V(IN)}. Only {I(MCU.D2)} go from the pin into Q1."
+  step "Q1 is on, and its output C has come down to {V(C)}. It is as good as joined to GND."
+  step "{I(LED1)} flow from the supply through R1, LED1 and Q1 to GND. The pin gives less than a tenth of that."
+  step "With 100 Ω for R1 the LED gets {I(LED1)}. It is R1 that sets the current, not Q1."
+  calc "The current of the LED: the supply less the forward voltage of the LED, divided by R1. The little voltage that stays across Q1 is left out."
+  calc "The current out of the pin. Behind the 4.7 kΩ inside there are about 0.7 V while it is on."
+  calc "How many times the current of the pin that of the LED is. A little current moves a large one."

@@ -1,0 +1,60 @@
+title 部品の温度を、オームの法則で求める
+I1   GND TJ  1A  "熱（1 A = 1 W）"
+R1   TJ  TC  5   "チップからケース"
+R2   TC  TA  60  "ケースから空気"
+V1   TA  GND 25V "空気（1 V = 1 ℃）"
+
+@show
+  slider I1 0.1A..2.5A
+  slider R2 5..60
+  slider V1 0V..60V
+  wave TJ TC
+  note "これは、本物の電気の回路ではありません。熱の流れを、電気の回路に見立てて解いています。電流の 1 A を熱の 1 W、電圧の 1 V を温度の 1 ℃、抵抗の 1 Ω を 1 ℃/W と読み替えます。"
+  note "I1 は、部品が出す熱です。熱はチップ TJ からケース TC へ、ケースから空気 TA へ流れます。流れにくい所ほど、温度の差が大きくなります。"
+  note "例は、放熱器を付けない TO-220 の形のレギュレーターが 1 W の熱を出している時です。チップは 90 ℃ になります。"
+
+@learn
+  need ohm power max-rating regulator series-parallel
+  need "熱抵抗" "1 W の熱が流れた時に、両端の温度が何度違うかを表す数です。単位は ℃/W です。データシートには、チップからケースまで（θJC）と、チップから空気まで（θJA）が書かれています。放熱器にも同じ数が付いていて、小さいほどよく冷えます。"
+  why "なぜ、電気と同じ式で解けるのか" "熱は温度の高い方から低い方へ流れ、量は温度の差に比例します。電流が、電圧の差に比例するのと同じ形です。だから、直列に足すことも、並列にすることもできます。"
+  why "なぜ、ケースに触っても分からないのか" "熱を出しているのは、中の小さなチップだからです。ケースとの間にも熱抵抗があり、チップはいつもケースより熱くなっています。限りが決められているのは、チップの温度です。"
+  care "箱の中の空気は、部屋より熱い" "TA は、部屋ではなく、部品のまわりの空気の温度です。閉じた箱の中では、40〜60 ℃ になることもあります。その分だけ、チップも熱くなります。"
+  care "表の値は、基板で変わる" "表面に付ける形の部品は、基板の銅の面から熱を逃がします。データシートの θJA は、決まった広さの銅での値です。銅が小さいと、ずっと熱くなります。"
+  care "限りの手前で使う" "多くの IC は、チップの温度の限りが 125 ℃ か 150 ℃ です。限りの近くで使い続けると、寿命が縮みます。計算で 100 ℃ 以下になるようにしておくと安心です。指で触れないほど熱ければ、ケースは 60 ℃ を超えています。"
+  step "まわりの空気は {V(TA)}、つまり 25 ℃ です。チップが出す 1 W の熱は、行き先がないので、全部 R1 と R2 を通って空気へ流れます。"
+  step "ケースは空気より 60 ℃ 高い、{V(TC)} の所です。チップはさらに 5 ℃ 高く、{V(TJ)} です。V を ℃ と読みます。"
+  step I1=2 "熱が 2 W になると、TJ は {V(TJ)} です。空気との差が 2 倍になり、限りの 125 ℃ を超えてしまいます。"
+  step I1=2 R2=15 "15 ℃/W の放熱器を付けました。2 W のままでも、TJ は {V(TJ)} に下がります。"
+  step I1=2 R2=15 V1=50 "同じものを、50 ℃ の箱の中に入れた時です。TJ は {V(TJ)} です。空気が熱くなった分だけ、そのまま上がります。"
+  calc P = (9V - 5V) * 250mA W "9 V から 5 V に下げて 250 mA 流すレギュレーターが出す熱です。これが I1 になります。"
+  calc 25 + P * (5 + 60) "チップの温度（℃）です。空気の温度に、熱と熱抵抗の積を足します。"
+  calc (125 - 25) / (5 + 60) W "放熱器なしで、125 ℃ を超えずに出せる熱です。余裕を見て、この 6〜7 割までにします。"
+  calc (100 - 25) / 2 - 5 "2 W を出しながら 100 ℃ 以下にするのに要る、放熱器の熱抵抗（℃/W）です。これより小さいものを選びます。"
+
+@style
+  lang ja
+
+@text en
+  title Finding how hot a part gets with Ohm's law
+  I1 "heat (1 A = 1 W)"
+  R1 "chip to case"
+  R2 "case to air"
+  V1 "air (1 V = 1 °C)"
+  note "This is not a real circuit. The flow of heat is worked out as if it were one: read 1 A as 1 W of heat, 1 V as 1 °C and 1 Ω as 1 °C/W."
+  note "I1 is the heat the part gives off. It flows from the chip TJ to the case TC, and from the case to the air TA. The harder it is to get through, the larger the difference in temperature."
+  note "The example is a regulator in a TO-220 case without a heat sink that gives off 1 W. Its chip gets to 90 °C."
+  need "Thermal resistance" "It tells how many degrees there are between two places for each watt of heat that flows, in °C/W. Datasheets give that from chip to case (θJC) and from chip to air (θJA). Heat sinks have such a number too, and the smaller it is the better they cool."
+  why "Why the same formula works" "Heat flows from warm to cold, and the more the larger the difference, just as a current does with the voltage. So these resistances add up in series, and can be in parallel."
+  why "Why touching the case does not tell" "It is the little chip inside that gets hot. There is a thermal resistance to the case as well, so the chip is always hotter than that, and it is the chip that has a limit."
+  care "The air in a box is warmer than the room" "TA is the air around the part, not that of the room. In a closed box it may be 40 to 60 °C, and the chip is hotter by just as much."
+  care "The number in the table depends on the board" "A surface-mount part gives its heat to the copper of the board. The θJA in a datasheet holds for a certain area of copper. With less it gets much hotter."
+  care "Stay well below the limit" "For many ICs the chip may have 125 or 150 °C. Close to that it does not last as long. Aim for 100 °C or less by this sum. If the case is too hot to touch, it is above some 60 °C."
+  step "The air is at {V(TA)}, which means 25 °C. The 1 W of the chip has nowhere else to go, so all of it flows through R1 and R2 to the air."
+  step "The case is 60 °C above the air, at {V(TC)}, and the chip 5 °C more, at {V(TJ)}. Read V as °C."
+  step "With 2 W, TJ is at {V(TJ)}. The difference to the air has doubled, and it is beyond the limit of 125 °C."
+  step "Now with a heat sink of 15 °C/W. Even with 2 W, TJ comes down to {V(TJ)}."
+  step "The same in a box at 50 °C. TJ is at {V(TJ)}, higher by just as much as the air is."
+  calc "The heat of a regulator that brings 9 V down to 5 V at 250 mA. This is I1."
+  calc "The temperature of the chip in °C: that of the air, and the heat times the thermal resistance."
+  calc "The most heat without a heat sink that keeps it at 125 °C. Stay at 60 to 70 % of this."
+  calc "The thermal resistance in °C/W a heat sink may have, to stay at 100 °C with 2 W. Take a smaller one."

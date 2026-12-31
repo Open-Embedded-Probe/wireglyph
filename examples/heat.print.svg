@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="741" height="561" viewBox="0 0 741 561" role="img" lang="ja">
+<title>部品の温度を、オームの法則で求める</title>
+<desc>I1 1 A 熱（1 A = 1 W）: GND - TJ; R1 5 Ω チップからケース: TJ - TC; R2 60 Ω ケースから空気: TC - TA; V1 25 V 空気（1 V = 1 ℃）: TA - GND</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.frame rect{stroke-width:1.4;stroke-dasharray:6 4}.frame text{font-weight:650}.flow,.grid,.trace,.ghost,.dig,.now{fill:none;stroke-linejoin:round}.flow{stroke-width:4.5;stroke-linecap:round;opacity:.55}.amp,.state,.lane{font-size:13px;font-weight:650}.gate.on{stroke-width:3.4}.burst{fill-opacity:.3;stroke-width:2;stroke-linejoin:round}.warn{font-weight:650}.off{opacity:.38}.gone{opacity:.22}.tick{font-size:12px}.said{paint-order:stroke;stroke-width:4;stroke-linejoin:round}.band{opacity:.13}.trace{stroke-width:2.4}.two{stroke-dasharray:9 4}.three{stroke-dasharray:2 3.5}.four{stroke-dasharray:11 3 2 3}.key{font-size:13px;font-weight:600}.ghost{stroke-width:1.4;stroke-dasharray:5 4}.dig{stroke-width:2.2}.lamp{stroke-width:1.5}.span{opacity:.1}.tab{opacity:.18}.named{font-size:12.5px;font-weight:650}.whole,.seen{fill-opacity:.16;stroke-width:1.2}.whole{fill:none}.now{stroke-width:1.4}.bg{fill:#ffffff}.w{stroke:#000000}.dot,.net{fill:#000000}.port{fill:#ffffff;stroke:#000000;stroke-width:1.75}.s{stroke:#000000}.si,.id{fill:#000000}.a,.env,.frame rect{stroke:#444444}.frame rect{fill:#f4f4f4}.frame .pin{fill:#000000}.load{fill:#f4f4f4}.v,.n,.pin{fill:#444444}.g0{stop-color:#f4f4f4}.g1{stop-color:#444444}.flow,.now{stroke:#000000}.head,.amp,.nowdot{fill:#000000}.bad,.warn{fill:#000000}.burst{fill:#000000;stroke:#000000}.said{stroke:#ffffff}.gate,.dig,.lamp{stroke:#000000}.state,.lane.g{fill:#000000}.lane.t{fill:#000000}.trace{stroke:#000000}.two,.four{stroke:#000000}.three{stroke:#000000}.key{fill:#000000}.span,.tab,.named,.seen{fill:#000000}.seen{stroke:#000000}.whole{stroke:#cccccc}.ghost{stroke:#444444}.grid{stroke:#cccccc}.band,.tick{fill:#444444}.w{stroke-width:1.3}.s{stroke-width:2.2}.net{font-style:italic}.burst{fill-opacity:.12}.flow{stroke:#bdbdbd;stroke-width:9;opacity:1}.now{stroke-dasharray:2 3}.trace{stroke-width:2}.dig{stroke-width:1.6}.lamp{filter:grayscale(1)}</style>
+<rect class="bg" x="0" y="0" width="741" height="561"/>
+<g transform="translate(107 -120)">
+<path class="flow" d="M160 180H220"/>
+<path class="flow" d="M0 180V270"/>
+<path class="flow" d="M310 180H370"/>
+<path class="flow" d="M480 180V270"/>
+<path class="flow" d="M0 180H160"/>
+<path class="flow" d="M220 180H310"/>
+<path class="flow" d="M370 180H480"/>
+<path class="head" d="M226 173L226 187L237 180Z"/>
+<path class="head" d="M-7 262L7 262L0 251Z"/>
+<path class="head" d="M376 173L376 187L387 180Z"/>
+<path class="head" d="M487 254L473 254L480 265Z"/>
+<g id="net-TJ"><title>TJ</title>
+  <path class="w" d="M0 180H160"/>
+  <path class="w" d="M0 180V195"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M0 255V270"/>
+  <path class="w" d="M480 255V270"/>
+</g>
+<g id="net-TC"><title>TC</title>
+  <path class="w" d="M220 180H310"/>
+</g>
+<g id="net-TA"><title>TA</title>
+  <path class="w" d="M370 180H480"/>
+  <path class="w" d="M480 180V195"/>
+</g>
+<path class="s" d="M-11 270H11M-7 275H7M-3 280H3"/>
+<path class="s" d="M469 270H491M473 275H487M477 280H483"/>
+<g id="R1"><title>R1</title>
+  <g transform="translate(190 180) rotate(-90)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text x="190" y="160" text-anchor="middle"><tspan class="id">R1</tspan><tspan class="v" dx="6">5 Ω</tspan></text>
+  <text class="n" x="190" y="210" text-anchor="middle">チップからケース</text>
+</g>
+<g id="I1"><title>I1</title>
+  <g transform="translate(0 225) scale(1 -1)"><path class="w" d="M0 -30V-13M0 13V30"/><circle class="s" cy="0" r="13"/><path class="s" d="M-13 0H13"/><path class="si" d="M0 27l-5 -9h10Z"/></g>
+  <text class="id" x="20" y="221" text-anchor="start">I1</text>
+  <text class="v" x="20" y="240" text-anchor="start">1 A</text>
+  <text class="n" x="20" y="259" text-anchor="start">熱（1 A = 1 W）</text>
+</g>
+<g id="R2"><title>R2</title>
+  <g transform="translate(340 180) rotate(-90)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text x="340" y="160" text-anchor="middle"><tspan class="id">R2</tspan><tspan class="v" dx="6">60 Ω</tspan></text>
+  <text class="n" x="340" y="210" text-anchor="middle">ケースから空気</text>
+</g>
+<g id="V1"><title>V1</title>
+  <g transform="translate(480 225)"><path class="w" d="M0 -30V30"/><circle class="s" cy="0" r="13"/><path class="s" d="M5 -21H12M8.5 -24.5V-17.5"/></g>
+  <text class="id" x="500" y="221" text-anchor="start">V1</text>
+  <text class="v" x="500" y="240" text-anchor="start">25 V</text>
+  <text class="n" x="500" y="259" text-anchor="start">空気（1 V = 1 ℃）</text>
+</g>
+<text class="net" x="80" y="171" text-anchor="middle">TJ</text>
+<text class="net" x="265" y="171" text-anchor="middle">TC</text>
+<text class="net" x="425" y="171" text-anchor="middle">TA</text>
+<text class="amp" x="190" y="226" text-anchor="middle">1.00 A</text>
+<text class="amp" x="-18" y="230" text-anchor="end">1.00 A</text>
+<text class="amp" x="340" y="226" text-anchor="middle">1.00 A</text>
+<text class="amp" x="462" y="230" text-anchor="end">1.00 A</text>
+<text class="amp" x="80" y="195" text-anchor="middle">90.01 V</text>
+<text class="amp" x="265" y="195" text-anchor="middle">85.01 V</text>
+<text class="amp" x="425" y="195" text-anchor="middle">25.01 V</text>
+</g>
+<g transform="translate(0 186)">
+<path class="grid" d="M95.4 22V288"/><text class="tick" x="95.4375" y="304" text-anchor="middle">250 mA</text><path class="grid" d="M164.5 22V288"/><text class="tick" x="164.5" y="304" text-anchor="middle">500 mA</text><path class="grid" d="M233.6 22V288"/><text class="tick" x="233.5625" y="304" text-anchor="middle">750 mA</text><path class="grid" d="M302.6 22V288"/><text class="tick" x="302.625" y="304" text-anchor="middle">1 A</text><path class="grid" d="M371.7 22V288"/><text class="tick" x="371.6875" y="304" text-anchor="middle">1.25 A</text><path class="grid" d="M440.8 22V288"/><text class="tick" x="440.75" y="304" text-anchor="middle">1.5 A</text><path class="grid" d="M509.8 22V288"/><text class="tick" x="509.81250000000006" y="304" text-anchor="middle">1.75 A</text><path class="grid" d="M578.9 22V288"/><text class="tick" x="578.875" y="304" text-anchor="middle">2 A</text><path class="grid" d="M647.9 22V288"/><text class="tick" x="647.9375" y="304" text-anchor="middle">2.25 A</text><path class="grid" d="M717.0 22V288"/><text class="tick" x="729" y="304" text-anchor="end">2.5 A</text><text class="lane t" x="385.5" y="324" text-anchor="middle">I1 熱（1 A = 1 W）</text><text class="lane t" x="54" y="18">TJ–GND 間の電圧</text><path class="grid" d="M54 136H717"/><text class="tick" x="48" y="140" text-anchor="end">0 V</text><path class="grid" d="M54 36H717"/><text class="tick" x="48" y="40" text-anchor="end">188 V</text><path class="trace" d="M54 119.20L62.29 118.16L70.58 117.12L78.86 116.08L87.15 115.04L95.44 114.00L103.72 112.96L112.01 111.92L120.30 110.88L128.59 109.84L136.88 108.80L145.16 107.76L153.45 106.72L161.74 105.68L170.03 104.64L178.31 103.60L186.60 102.56L194.89 101.52L203.17 100.48L211.46 99.44L219.75 98.40L228.04 97.36L236.32 96.32L244.61 95.28L252.90 94.24L261.19 93.20L269.48 92.16L277.76 91.12L286.05 90.08L294.34 89.04L302.63 88.00L310.91 86.96L319.20 85.92L327.49 84.88L335.78 83.84L344.06 82.80L352.35 81.76L360.64 80.72L368.93 79.68L377.21 78.64L385.50 77.60L393.79 76.56L402.07 75.52L410.36 74.48L418.65 73.44L426.94 72.40L435.22 71.36L443.51 70.32L451.80 69.28L460.09 68.24L468.38 67.20L476.66 66.16L484.95 65.12L493.24 64.08L501.52 63.04L509.81 62.00L518.10 60.96L526.39 59.92L534.67 58.88L542.96 57.84L551.25 56.80L559.54 55.76L567.82 54.72L576.11 53.68L584.40 52.64L592.69 51.60L600.98 50.56L609.26 49.52L617.55 48.48L625.84 47.44L634.13 46.40L642.41 45.36L650.70 44.32L658.99 43.28L667.27 42.24L675.56 41.20L683.85 40.16L692.14 39.12L700.42 38.08L708.71 37.04L717 36.00"/><text class="lane t" x="54" y="162">TC–GND 間の電圧</text><path class="grid" d="M54 280H717"/><text class="tick" x="48" y="284" text-anchor="end">0 V</text><path class="grid" d="M54 180H717"/><text class="tick" x="48" y="184" text-anchor="end">175 V</text><path class="trace" d="M54 262.29L62.29 261.26L70.58 260.23L78.86 259.20L87.15 258.17L95.44 257.14L103.72 256.12L112.01 255.09L120.30 254.06L128.59 253.03L136.88 252.00L145.16 250.97L153.45 249.94L161.74 248.92L170.03 247.89L178.31 246.86L186.60 245.83L194.89 244.80L203.17 243.77L211.46 242.74L219.75 241.72L228.04 240.69L236.32 239.66L244.61 238.63L252.90 237.60L261.19 236.57L269.48 235.54L277.76 234.52L286.05 233.49L294.34 232.46L302.63 231.43L310.91 230.40L319.20 229.37L327.49 228.34L335.78 227.32L344.06 226.29L352.35 225.26L360.64 224.23L368.93 223.20L377.21 222.17L385.50 221.14L393.79 220.12L402.07 219.09L410.36 218.06L418.65 217.03L426.94 216.00L435.22 214.97L443.51 213.94L451.80 212.92L460.09 211.89L468.38 210.86L476.66 209.83L484.95 208.80L493.24 207.77L501.52 206.74L509.81 205.71L518.10 204.69L526.39 203.66L534.67 202.63L542.96 201.60L551.25 200.57L559.54 199.54L567.82 198.51L576.11 197.49L584.40 196.46L592.69 195.43L600.98 194.40L609.26 193.37L617.55 192.34L625.84 191.31L634.13 190.29L642.41 189.26L650.70 188.23L658.99 187.20L667.27 186.17L675.56 185.14L683.85 184.11L692.14 183.09L700.42 182.06L708.71 181.03L717 180.00"/><path class="now" d="M302.63 22V288"/><circle class="nowdot" cx="302.63" cy="88.00106652449547" r="4.5"/><text class="amp said" x="293.63" y="78.00106652449547" text-anchor="end">90.01 V</text><circle class="nowdot" cx="302.63" cy="231.4297957433551" r="4.5"/><text class="amp said" x="293.63" y="221.4297957433551" text-anchor="end">85.01 V</text>
+</g>
+<text class="n" x="24" y="542">仮定: 電流源が電流を流せるのは 200 V まで。</text>
+</svg>

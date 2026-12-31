@@ -30,8 +30,8 @@ pin U1.COM1  D1   output
 
 @show
   wave SDA D0 D1 LED1 LED2 LED4
-  zoom 0..400u "設定と、光らせる所を送る"
-  zoom 9m..12m "順に光る"
+  zoom 0..400u "設定と、光らせる所を送る" "SDA で設定が送られている間、LED はどれも光りません。最後まで届いた所で、光り始めます。"
+  zoom 9m..12m "順に光る" "SDA は止まっているのに、LED は順番に光り続けます。U1 が自分で切り替えているからです。"
   at 9.8m
   measure current LED2 max 50m
   note "HT16K33 は、LED を 128 個（16 行 × 8 桁）まで光らせる IC です。MCU とは I2C の 2 本でつなぎます。7 セグメント LED なら 16 桁、8×8 のドットマトリクスなら 2 枚です。"
@@ -69,8 +69,8 @@ pin U1.COM1  D1   output
   LED4 "A of digit 1"
   LED5 "B of digit 1"
   LED6 "C of digit 1"
-  zoom "how it is set, and what is to be lit"
-  zoom "one after the other"
+  zoom "how it is set, and what is to be lit" "While the settings go out on SDA no LED is lit. They begin once all of it has arrived."
+  zoom "one after the other" "SDA stands still, and yet the LEDs light in turn: U1 sees to it by itself."
   note "An HT16K33 lights up to 128 LEDs, in 16 rows and 8 digits, and the MCU needs only the two lines of I2C. That makes 16 digits of seven segments, or two dot matrices of 8 × 8."
   note "First 0x21 starts its clock, and 0xE7 makes it the 8th of 16 steps of brightness. Then comes 0x00, for where to begin, and which LEDs are to be lit, two bytes a digit: the first one of digit 1 is number 0x02. In the end 0x81 turns the display on."
   note "They are not lit all at once, but one digit after the other, some 1 ms each. COM pulls to GND and ROW gives the current. After eight digits there is the time of one more for reading keys. One round takes 9.5 ms, so there are some 105 a second, and the eye sees no flicker."

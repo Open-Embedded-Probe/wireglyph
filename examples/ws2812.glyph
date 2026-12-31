@@ -19,8 +19,8 @@ pin LED2.DIN  NEXT  input
 
 @show
   wave D5V NEXT
-  zoom 0..70u "2 つ分の色を送る"
-  zoom 4u..12u "1 と 0 の幅"
+  zoom 0..70u "2 つ分の色を送る" "D5V には、2 つ分の色が続けて流れます。NEXT に出てくるのは、2 つ目の分だけです。"
+  zoom 4u..12u "1 と 0 の幅" "High の幅に、短いものと長いものがあります。短いのが 0、長いのが 1 です。"
   at 120u
   note "WS2812B は、LED と、その色を覚える IC が 1 つになった部品です。1 本の線で、緑、赤、青を 8 bit ずつ、合わせて 24 bit を受け取ります。"
   note "1 も 0 も、始めは High です。High が長ければ 1、短ければ 0 です。1 bit は 1.25 µs なので、MCU の普通の命令では間に合わせにくく、SPI や専用の回路で送ることが多くなります。"
@@ -51,8 +51,8 @@ pin LED2.DIN  NEXT  input
 
 @text en
   title Telling LEDs their colours over one line
-  zoom "the colours of both"
-  zoom "how long a 1 and a 0 are"
+  zoom "the colours of both" "D5V carries the colours for both. On NEXT only those for the second come out."
+  zoom "how long a 1 and a 0 are" "Some of the Highs are short and some long. A short one is a 0 and a long one a 1."
   note "A WS2812B is an LED together with an IC that keeps its colour. Over one line it takes 24 bits: 8 each for green, red and blue."
   note "Both a 1 and a 0 begin with a High. A long one is a 1 and a short one a 0. A bit takes 1.25 µs, which is hard to keep to with the usual commands of an MCU, so it is mostly done with its SPI or with a circuit made for such things."
   note "LED1 takes the first 24 bits as its own colour and hands on only what comes after them at DOUT. So there is only the second colour on NEXT. Once the line has been Low for 50 µs or more they show what they were told, and the next bits are for LED1 again."

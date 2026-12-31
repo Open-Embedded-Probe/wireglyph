@@ -95,7 +95,7 @@ export function oversOf(doc: Doc, run: Run): Over[] {
   for (const e of doc.elements) {
     // of a regulator, of the transistor of an optocoupler, and of what an SSR switches, from what goes in there to what comes out
     const [a, b] = isThrough(e) ? [e.nets[1], e.nets[0]] : e.kind === "SSR" ? [e.nets[2]!, e.nets[3]!] : isPaired(e) ? [e.nets[0], e.nets[e.kind === "CMC" ? 2 : 1]!] : isChip(e) ? [e.nets[0], GND] : endsOf(e), i = run.i.get(e.form === "spdt" ? `${e.ref}/W` : e.kind === "SSR" ? `${e.ref}/C` : e.ref);
-    if (!i) continue;
+    if (!i || (e.kind === "F" && run.drives.has(e.ref))) continue; // a fuse that blows does what it is there for, and is marked as blown
     look(e.ref, "V", e.max.V, (k) => volts(a, k) - volts(b, k));
     look(e.ref, "A", e.max.A, (k) => i[k]!);
     look(e.ref, "W", e.max.W, (k) => i[k]! * (volts(a, k) - volts(b, k)));

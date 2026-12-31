@@ -1,0 +1,64 @@
+title デジタルトランジスターの中身：抵抗 2 つとトランジスター
+power VCC 5
+V1   IN  GND 3.3V "端子"
+R1   IN  B   4.7k
+R2   B   GND 4.7k
+Q1   C B GND 100
+R3   VCC A   330
+LED1 A   C   2V 20mA max 30mA
+frame "DTC143E の中身" R1 R2 Q1
+
+@show
+  slider V1 0V..5V
+  slider R1 1k..47k
+  toggle R2
+  wave B LED1
+  note "[デジタルトランジスターで、LED を点ける](digital-switch.html)の Q1 を、中の部品に分けて描いた図です。枠の中が、買ってきた部品 1 つに入っています。ふつうのトランジスターに、抵抗が 2 つ付いているだけです。"
+  note "V1 は、マイコンの端子の電圧の代わりです。0 V から上げていくと、1 V を過ぎたあたりから LED が点き始め、2 V ではもう完全にオンです。"
+  note "R1 は、ベース（B）に入る電流を決めます。R2 は、入力が低い時にベースを GND へ引いておき、オフを確かにします。"
+  note "R2 を外してみてください。0.7 V ほどの低い電圧でも、LED が点いてしまいます。"
+
+@learn
+  need bjt divider pull-up saturation digital-transistor
+  why "なぜ、R2 が要るのか" "端子がどこにもつながっていない時や、Low でも 0 V まで下がりきらない時に、勝手にオンになるのを防ぐためです。マイコンの端子は、起動するまでの間、何も出していません。その間、R2 がベースを GND に引いておきます。"
+  why "なぜ、分けて買わずに、1 つにした部品があるのか" "マイコンでたくさんのものを入り切りすると、抵抗 2 つとトランジスター 1 つの組が、いくつも要るからです。1 つにまとまっていれば、付ける部品も、基板の場所も、3 分の 1 で済みます。"
+  care "オンになる電圧は、品番と品物でばらつく" "DTC143E のデータシートが約束しているのは、0.5 V 以下なら必ずオフ、3.0 V 以上なら 20 mA を必ず流せる、ということだけです。その間は、オンかオフか分かりません。1.8 V で動くマイコンでは、足りないことがあります。"
+  care "中の抵抗は、±30 % ほどずれる" "4.7 kΩ と書かれていても、実物は 3.3 k〜6.1 kΩ です。スイッチとして使うなら困りませんが、決まった電流を作るような使い方には向きません。"
+  care "品番の終わりの字で、抵抗が違う" "DTC143E は 4.7 kΩ が 2 つ、DTC114E は 10 kΩ が 2 つ、DTC143Z は 4.7 kΩ と 47 kΩ です。DTA で始まるものは PNP で、電源の側に置き、Low でオンになります。"
+  step "V1 は 3.3 V、端子が High の時です。R1 に {I(R1)} が流れ、ベースは {V(B)} で止まります。"
+  step "R1 に流れた電流のうち、{I(R2)} は R2 を通って GND へ逃げ、残りがベースに入ります。下の計算のように、約 0.4 mA です。その 20 倍以上の {I(LED1)} が LED に流れ、C は {V(C)} まで下がります。Q1 は完全にオンです。"
+  step V1=0.5 "0.5 V では、R1 と R2 が電圧を半分に分け、ベースは {V(B)} です。0.7 V には遠いので、ベースには電流が入らず、LED は {I(LED1)} です。"
+  step V1=1.5 "1.5 V になると、ベースが {V(B)} に届き、Q1 がオンになり始めます。LED は {I(LED1)} で、まだ途中です。C に {V(C)} が残り、Q1 が熱を出すので、ここで止めておく使い方はしません。"
+  step V1=1 R2=off "V1 を 1 V にして R2 を外しました。電圧を分ける相手がいないので、ベースは {V(B)} まで上がり、LED に {I(LED1)} も流れます。R2 があれば、ほとんど流れない電圧です。"
+  step R1=47k "R1 だけを 47 kΩ にすると、3.3 V でもベースは {V(B)} にしかならず、オンになりません。2 つの抵抗の割合が、オンになる電圧を決めています。"
+  calc 0.65V * (R1 + R2) / R2 V "オンになり始める電圧です。2 つの抵抗が分けた電圧が、0.65 V に届く時を求めます。"
+  calc I1 = (V1 - 0.7V) / R1 A "R1 に流れる電流です。端子から出る電流でもあります。"
+  calc Ib = I1 - 0.7V / R2 A "ベースに入る電流です。R2 へ逃げる分を引きます。"
+  calc Ib * Q1 A "Q1 が流せる、いちばん大きな電流の目安です。LED の電流がこれよりずっと小さければ、完全にオンになります。"
+
+@style
+  lang ja
+
+@text en
+  title Inside a digital transistor: two resistors and a transistor
+  V1 "pin"
+  frame "inside a DTC143E"
+  note "This is Q1 of [Lighting an LED with a digital transistor](digital-switch.html), drawn as what it has inside. All in the frame is in the one part you buy: an ordinary transistor and two resistors, nothing more."
+  note "V1 stands in for the voltage of a pin. Bring it up from 0 V: a little over 1 V the LED begins to light, and at 2 V it is fully on."
+  note "R1 sets the current into the base (B). R2 pulls the base to GND while the input is low, and so makes sure that it is off."
+  note "Take out R2: now the LED lights even at some 0.7 V."
+  why "Why R2 is needed" "It keeps Q1 from turning on by itself while the pin is joined to nothing, or while a Low does not come all the way down to 0 V. Until a microcontroller has started, its pins drive nothing. All that time R2 holds the base at GND."
+  why "Why anyone puts these into one part" "A microcontroller that switches many things needs the same two resistors and a transistor again and again. As one part, there is a third as much to mount, and it takes a third of the room."
+  care "From what voltage it is on varies" "All that the datasheet of a DTC143E promises is this: up to 0.5 V it is off, and from 3.0 V it carries 20 mA. Between the two it may be either. For a microcontroller that runs from 1.8 V it may not do."
+  care "The resistors inside are ±30 % or so" "What is called 4.7 kΩ is anything from 3.3 k to 6.1 kΩ. For a switch that does no harm, but do not count on it for a current of a certain size."
+  care "The letter at the end tells the resistors" "A DTC143E has two of 4.7 kΩ, a DTC114E two of 10 kΩ, and a DTC143Z has 4.7 kΩ and 47 kΩ. Those that begin with DTA are PNP: they stand on the side of the supply and a Low turns them on."
+  step "V1 is 3.3 V, as from a pin that is High. {I(R1)} flow in R1, and the base stops at {V(B)}."
+  step "Of the current in R1, {I(R2)} get away to GND through R2, and the rest go into the base, about 0.4 mA as in the sums below. More than 20 times as much, {I(LED1)}, flows in the LED, and C comes down to {V(C)}. Q1 is fully on."
+  step "At 0.5 V, R1 and R2 halve the voltage and the base has {V(B)}. That is far from 0.7 V, so nothing goes into the base, and the LED has {I(LED1)}."
+  step "At 1.5 V the base gets to {V(B)} and Q1 begins to turn on. The LED has {I(LED1)}, only part of the way. {V(C)} are left at C and make Q1 warm, so one does not stay here."
+  step "V1 is 1 V, and R2 is taken out. There is nothing to share the voltage with, the base goes up to {V(B)}, and as much as {I(LED1)} flow in the LED. With R2 next to nothing flows at this voltage."
+  step "With 47 kΩ for R1 alone, 3.3 V bring the base only to {V(B)}, and it does not turn on. How the two resistors compare sets the voltage at which it does."
+  calc "The voltage at which it begins to turn on: where the share that the two resistors leave comes to 0.65 V."
+  calc "The current in R1, which is also what the pin gives."
+  calc "The current into the base, less what gets away through R2."
+  calc "About the most Q1 can carry. With a current in the LED far below that, it is fully on."

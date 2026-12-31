@@ -25,8 +25,8 @@ pin U1.VIN      V5    power
   slider R1 22k..150k
   slider C1 1u..470u
   wave VBUS U1.VOUT OVC
-  zoom 4.5m..8m "オンにした所"
-  zoom 38m..52m "ショートした所"
+  zoom 4.5m..8m "オンにした所" "電流が一定に抑えられているので、VBUS はまっすぐな坂で上がります。"
+  zoom 38m..52m "ショートした所" "VBUS は大きく下がりますが、U1 の電流は少し増えた所で抑えられます。少し後で OVC が Low になり、異常を知らせます。"
   at 30m
   measure current U1.VOUT
   note "CH217 は、USB の差し込み口ごとに電源を入り切りして、流れすぎも防ぐスイッチの IC です。ハブの IC が PWREN# を Low にすると、オンになります。名前の最後の # は、Low で働く端子という印です。"
@@ -59,8 +59,8 @@ pin U1.VIN      V5    power
   LOAD1 "what is plugged in"
   SW1 "a short"
   R1 "sets how much may flow"
-  zoom "switched on"
-  zoom "a short"
+  zoom "switched on" "The current is held at one value, so VBUS goes up in a straight slope."
+  zoom "a short" "VBUS falls far, but the current of U1 is held after growing a little. A little later OVC goes Low and tells that something is wrong."
   note "A CH217 is a switch that turns the supply of each USB port on and off, and keeps too much from flowing. It is on when the IC of the hub makes PWREN# Low. The # at the end of a name says that the pin works when it is Low."
   note "Even with a short in what is plugged in, the current is held to what was set, and the other ports and the supply of the computer stay up. It is 60000 ÷ R1: about 1.07 A with 56 kΩ. The nearer the output is to 0 V, the less it lets through."
   note "When it has held the current back for about 8 ms, FLAG# goes Low and tells the hub. It says nothing of a short burst, as there is one each time it turns on, to charge C1. The larger C1 is, the longer that takes."

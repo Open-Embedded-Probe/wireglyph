@@ -16,7 +16,7 @@ C1    E   GND 5p   "相手の入力だけ"
   slider R1 R3 10..100
   wave A D together
   wave B E together
-  zoom 195n..275n "立ち上がった後"
+  zoom 195n..275n "立ち上がった後" "B は一度上がって、そのまま落ち着きます。E は、信号が行ったり来たりするたびに、段になって上下します。"
   at 204n "立ち上がった後"
   measure high B
   measure high E
@@ -53,7 +53,7 @@ C1    E   GND 5p   "相手の入力だけ"
   TL2 "the same cable"
   R2 "termination"
   C1 "just an input"
-  zoom "after going up"
+  zoom "after going up" "B goes up once and stays. E goes up and down in steps, once for each trip of the signal to and fro."
   note "A signal goes through a cable at about 5 ns for each metre. What has just gone in cannot know yet what is at the other end. So as much current flows as into a resistor of 50 Ω, which goes by how thick the wires are and how far apart. This is called the characteristic impedance."
   note "Where it meets the same 50 Ω at the end, R2 takes all of it. At E there is nothing, and all is thrown back: the voltage rises to nearly twice as much. The reflections run to and fro, and E goes on swinging around 3.3 V."
   note "With R2 some 55 mA flow all the time the signal is High. To avoid that, make R3 at the sending end some 40 Ω to 50 Ω: the reflection ends there after one round. On a board this is the usual way for fast signals."

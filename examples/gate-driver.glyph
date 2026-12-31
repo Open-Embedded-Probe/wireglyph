@@ -20,8 +20,8 @@ pin U1.VDD   V12  power
 @show
   slider C1 C2 100p..10n
   wave PWM G2 D1 D2
-  zoom 9.5u..12u "オンにする時"
-  zoom 34.5u..37u "オフにする時"
+  zoom 9.5u..12u "オンにする時" "G2 は一気に 12 V まで上がり、D2 もすぐに下がります。PWM のほうは、丸くなまって上がります。"
+  zoom 34.5u..37u "オフにする時" "G2 はすばやく下がり、D2 が切れます。D1 は、PWM がしきい値を下回った所で切れます。"
   at 25u
   measure low D1
   measure low D2
@@ -57,8 +57,8 @@ pin U1.VDD   V12  power
   M2 "through the IC"
   C1 "of the gate of M1"
   C2 "of the gate of M2"
-  zoom "as it turns on"
-  zoom "as it turns off"
+  zoom "as it turns on" "G2 goes up to 12 V in one go, and D2 down right after. PWM goes up in a round and dull way."
+  zoom "as it turns off" "G2 goes down fast and D2 is off. D1 goes off where PWM falls below the threshold."
   note "Many MOSFETs for large currents have the small resistance they are sold with only at some 10 V on their gate. M1, wired straight to an MCU at 3.3 V, stays half open and gets hot, by the voltage left across it times its current: 7.5 V × 1.13 A here, or some 8.5 W."
   note "A TC4427 takes a signal of 3.3 V and moves the gate all the way up to its supply, 12 V here. Its inputs are High from 2.4 V on, so an MCU at 3.3 V can be wired to it as it is."
   note "To the pin that drives it, a gate is a capacitor. The pin of an MCU, with some 50 Ω, can charge it too, but slowly. The output of a TC4427 has some 7 Ω and gives up to 1.5 A for a moment. The faster it switches, the shorter the time in which the MOSFET is half open, and the less it heats up."

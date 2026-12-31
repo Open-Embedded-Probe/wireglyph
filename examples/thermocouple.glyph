@@ -20,8 +20,8 @@ pin U1.SO     MISO  output
   slider V1 0mV..40mV
   slider U1 0C..60C
   wave CS SCK MISO
-  zoom 1.5u..18.5u "熱電対の温度"
-  zoom 17.5u..35u "IC の温度"
+  zoom 1.5u..18.5u "熱電対の温度" "CS が Low になると、SCK に合わせて MISO に 1 桁ずつ出ます。前の 16 桁が、熱電対の側です。"
+  zoom 17.5u..35u "IC の温度" "続く 16 桁です。こちらは、IC 自身の温度です。"
   at 10u
   note "熱電対は、2 種類の金属の線を先でつないだだけの温度計です。先と手元の温度の差に応じて、ごく小さな電圧が出ます。よく使う K 型では、1 ℃ につき約 41 µV、100 ℃ の差で約 4.1 mV です。"
   note "電圧で分かるのは差だけなので、手元の温度も要ります。MAX31855 は自分の温度を測り、それを足します。図では、差が 100 ℃、IC が 25 ℃ なので、先は 125 ℃ です。IC の温度だけを上げると、返る温度も同じだけ上がります。"
@@ -51,8 +51,8 @@ pin U1.SO     MISO  output
 @text en
   title Turning the small voltage of a thermocouple into a temperature with a MAX31855
   V1 "thermocouple"
-  zoom "temperature of the thermocouple"
-  zoom "temperature of the IC"
+  zoom "temperature of the thermocouple" "Once CS is Low, MISO gives one digit with each SCK. The first 16 are for the thermocouple."
+  zoom "temperature of the IC" "The 16 digits that follow. These are the temperature of the IC itself."
   note "A thermocouple is a thermometer made of nothing but two wires of different metals, joined at the tip. It gives a tiny voltage that goes with the difference in temperature between the tip and the near end. For the common type K that is about 41 µV per °C, or some 4.1 mV for 100 °C."
   note "The voltage only tells the difference, so the temperature at the near end is needed too. The MAX31855 measures its own and adds it. Here the difference is 100 °C and the IC is at 25 °C, so the tip is at 125 °C. Warm up only the IC and the answer rises by as much."
   note "The MCU pulls CS Low, moves SCK 32 times and only reads. It sends nothing, so there is no MOSI. The first 14 bits are the temperature of the tip in steps of 0.25 °C. Of the last 16, the upper 12 are that of the IC, in steps of 0.0625 °C."

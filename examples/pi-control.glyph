@@ -1,0 +1,93 @@
+title 目標に合わせ続ける：比例と積分（PI 制御）
+power VCC 12
+V1   REF GND  5V  "目標"
+OP1  OUT REF  N 12V
+C1   X   N    1u
+SW1  X   N
+R2   OUT X    100k
+R1   T   N    100k
+R3   OUT T    1k  "ヒーター"
+C2   T   GND  470u "温まる物"
+R4   T   GND  2.2k "逃げる熱"
+SW2  T   Y
+R5   Y   GND  4.7k "開けた窓"
+
+@drive
+  time 6
+  SW1 on 0..2
+  SW2 on 4..6
+
+@show
+  slider R2 20k..1M
+  slider C1 220n..10u
+  slider R4 1k..10k
+  wave T OUT
+  at 1.5
+  zoom 1.9..3.5 "積分を始める" "OUT が少しずつ増え続け、T が目標まで上がってきます。目標を少し行き過ぎてから、落ち着きます。"
+  zoom 3.9..5.5 "窓を開けた時" "T がいったん下がり、OUT が増えて、また目標へ戻してきます。"
+  measure low T
+  measure high T
+  note "ヒーターで物を温め、決めた温度に保つ仕組みを、電圧に置き換えた回路です。T の電圧が温度、V1 が目標、OUT がヒーターに送る力を表します。C2 は温まりにくさ、R4 は外へ逃げる熱です。"
+  note "初めの 2 秒は、SW1 が C1 を飛ばしています。OP1 は、目標との差に比例した力を足すだけです（比例、P）。目標にぴったり合うと足す力がなくなるので、T は必ず少し低い所で止まります。"
+  note "2 秒で SW1 を開くと、C1 に、目標との差がたまっていきます（積分、I）。差が少しでも残っている間は OUT が動き続けるので、T は目標の 5 V に届きます。"
+  note "4 秒で窓を開けて、熱を多く逃がします。T は一度下がりますが、C1 がその分をため直し、自分で 5 V に戻ります。"
+  note "マイコンでは、同じ計算をプログラムで行います。C1 は「差を足し続ける変数」、R2 ÷ R1 は「差にかける数」にあたります。"
+
+@learn
+  need feedback opamp virtual-short capacitor charge rc-time
+  need "目標と、ずれ" "決めた値を目標、目標と今の値との差をずれ（偏差）と呼びます。ずれを見て出す力を変え、ずれを小さくするのが制御です。"
+  why "なぜ、比例だけでは届かないのか" "T を保つには、逃げる熱と同じだけの力を送り続ける必要があります。比例だけの時は、その力を「ずれ」から作るので、ずれが 0 では足りなくなります。力とずれが釣り合った所で止まります。"
+  why "なぜ、積分だと届くのか" "積分は、これまでのずれをためたものです。ずれが 0 になっても、たまった分は残るので、必要な力を送り続けられます。"
+  why "なぜ、入り切りだけにしないのか" "目標を下回ったら入れ、上回ったら切る方法は簡単ですが、T はいつも目標の上下を行き来します。やかんやこたつのように、それで困らないものなら、入り切りで十分です。"
+  care "欲ばると、揺れる" "C1 を小さくすると早く届きますが、行き過ぎて何度も揺れるようになります。C1 のつまみを 220 nF にして確かめてください。まず比例だけで合わせ、次に積分を少しずつ強くします。"
+  care "力の限りに当たっている間は、ためない" "ヒーターが全力でも追いつかない間、積分はため続けます。目標に届いた後も、ためた分がなくなるまで全力のままなので、大きく行き過ぎます。出力が上限か下限に着いている間は、足すのを止めます（ワインドアップ対策）。"
+  care "センサーが外れた時のことを考える" "温度が低いと読め続けると、制御は全力で温め続けます。あり得ない値なら止める処理と、プログラムによらず切れる温度ヒューズを、別に付けます。"
+  step 1.5 "SW1 が閉じていて、比例だけの状態です。T は {V(T)} で落ち着き、目標の {V(REF)} に届きません。"
+  step 1.5 "R1 の両端には、ずれの分の電圧がかかります。同じ電流が R2 にも流れるので、OUT は N よりその分だけ高い {V(OUT)} です。力はこれで釣り合っていて、もう変わりません。"
+  step 2.25 "2 秒で SW1 が開きました。R1 を通る電流は、今度は C1 にたまります。C1 の電圧が増えるにつれて OUT が {V(OUT)} まで上がり、T は {V(T)} に上がってきました。"
+  step 2.75 "T が {V(T)} になり、目標を少し行き過ぎました。ずれが逆向きになったので、C1 は減り始め、OUT も下がります。"
+  step 3.95 "T は {V(T)} で、目標とほぼ同じです。R1 の電流はほとんど 0 ですが、C1 にためた電圧が残っているので、OUT は {V(OUT)} を出し続けます。"
+  step 4.25 "4 秒に窓を開けると、T は {V(T)} まで下がりました。ずれが出たので、OUT は {V(OUT)} まで上がって、力を足します。"
+  step 5.9 "OUT は {V(OUT)} になり、T は {V(T)} に戻りました。前より大きな力が要ることを、C1 が覚えています。"
+  calc Kt = R4 / (R3 + R4) "OUT を 1 V 上げると、T が何 V 上がるかです。窓は閉めています。"
+  calc Kp = R2 / R1 "ずれを何倍にして力に足すか（比例の強さ）です。"
+  calc 5V * (1 - Kt) / (1 + Kp * Kt) V "比例だけの時に残るずれです。Kp を大きくすると減りますが、0 にはなりません。"
+  calc R1 * C1 s "ずれが続く時、同じ大きさの分だけ力が増えるのにかかる時間です。短いほど、積分が強く効きます。"
+  calc C2 * par(R3, R4) s "温める物が、力の変化についていくのにかかる時間（時定数）です。"
+
+@style
+  lang ja
+
+@text en
+  title Keeping to a target: proportional and integral (PI control)
+  V1 "target"
+  R3 "heater"
+  C2 "what is warmed"
+  R4 "heat that escapes"
+  R5 "open window"
+  zoom "the integral begins" "OUT goes on growing little by little, and T comes up to what is wanted. It goes a bit past and then settles."
+  zoom "the window opens" "T drops, OUT grows, and T is brought back to what is wanted."
+  note "A heater keeps something at a set temperature, here told in voltages. The voltage of T stands for the temperature, V1 for the target, and OUT for the power sent to the heater. C2 is how slowly it gets warm, R4 the heat that escapes."
+  note "For the first 2 seconds SW1 bypasses C1. OP1 only adds power in proportion to how far T is from the target (proportional, P). Right at the target it would add none, so T always settles a little below."
+  note "At 2 seconds SW1 opens, and the difference from the target builds up in C1 (integral, I). As long as any difference is left, OUT keeps moving, so T reaches the target of 5 V."
+  note "At 4 seconds a window opens and more heat escapes. T drops at first, but C1 builds up what is missing, and T comes back to 5 V by itself."
+  note "A microcontroller does the same sums in its program. C1 is a variable to which the difference is added over and over, and R2 ÷ R1 is the number that the difference is multiplied by."
+  need "Target and error" "The value you want is the target, and its difference from the present value is the error. Control means to change the power by looking at the error, so that the error gets smaller."
+  why "Why proportional alone does not get there" "To hold T, as much power as escapes must keep coming. With proportional alone that power is made from the error, so with no error there would be too little. It settles where power and error balance."
+  why "Why the integral gets there" "The integral is all of the error so far, added up. When the error is 0, what has been added up stays, so the power that is needed keeps coming."
+  why "Why not just switch on and off" "Switching on below the target and off above it is simple, but T then always goes up and down around it. Where that does not matter, as in a kettle, it is good enough."
+  care "Asking for too much makes it swing" "A smaller C1 gets there sooner, but goes too far and swings again and again. Set the slider of C1 to 220 nF to see it. First set the proportional part alone, then add the integral little by little."
+  care "Do not add up while the power is at its limit" "While the heater cannot keep up even at full power, the integral keeps growing. After the target is reached, it stays at full power until that is used up, and goes far too high. Stop adding while the output is at its upper or lower limit (this is called anti-windup)."
+  care "Think of a sensor that comes off" "If the temperature keeps reading low, the control heats at full power for ever. Stop on values that cannot be real, and add a thermal fuse that works without the program."
+  step "SW1 is closed, so this is proportional alone. T has settled at {V(T)} and does not reach the target, {V(REF)}."
+  step "The error is across R1. The same current flows in R2, so OUT is above N by that much, at {V(OUT)}. The power is in balance and does not change any more."
+  step "SW1 opened at 2 seconds. The current of R1 now charges C1. As its voltage grows, OUT has risen to {V(OUT)}, and T has come up to {V(T)}."
+  step "T is at {V(T)}, a little past the target. The error is now the other way round, so C1 begins to lose charge and OUT comes down."
+  step "T is at {V(T)}, almost exactly the target. Hardly any current flows in R1, but the voltage built up in C1 stays, so OUT keeps giving {V(OUT)}."
+  step "The window opened at 4 seconds, and T has dropped to {V(T)}. That makes an error, so OUT goes up to {V(OUT)} and adds power."
+  step "OUT is at {V(OUT)}, and T is back at {V(T)}. C1 remembers that more power is needed than before."
+  calc "How many volts T goes up when OUT goes up by 1 V, with the window closed."
+  calc "How many times the error is added to the power: the strength of the proportional part."
+  calc "The error that is left with proportional alone. A larger Kp makes it smaller, but never 0."
+  calc "While an error lasts, the time in which the power grows by as much again. The shorter, the stronger the integral."
+  calc "The time constant of what is warmed: how long it takes to follow a change in power."

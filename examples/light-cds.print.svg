@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="596" viewBox="0 0 640 596" role="img" lang="ja">
+<title>CdS セルで明るさを読む</title>
+<desc>R1 10 kΩ: VDD - OUT; LDR1 2 kΩ (100 lx) 光センサー: OUT - GND; MCU.ADC (analog): OUT</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.frame rect{stroke-width:1.4;stroke-dasharray:6 4}.frame text{font-weight:650}.flow,.grid,.trace,.ghost,.dig,.now{fill:none;stroke-linejoin:round}.flow{stroke-width:4.5;stroke-linecap:round;opacity:.55}.amp,.state,.lane{font-size:13px;font-weight:650}.gate.on{stroke-width:3.4}.burst{fill-opacity:.3;stroke-width:2;stroke-linejoin:round}.warn{font-weight:650}.off{opacity:.38}.gone{opacity:.22}.tick{font-size:12px}.said{paint-order:stroke;stroke-width:4;stroke-linejoin:round}.band{opacity:.13}.trace{stroke-width:2.4}.two{stroke-dasharray:9 4}.three{stroke-dasharray:2 3.5}.four{stroke-dasharray:11 3 2 3}.key{font-size:13px;font-weight:600}.ghost{stroke-width:1.4;stroke-dasharray:5 4}.dig{stroke-width:2.2}.lamp{stroke-width:1.5}.span{opacity:.1}.tab{opacity:.18}.named{font-size:12.5px;font-weight:650}.whole,.seen{fill-opacity:.16;stroke-width:1.2}.whole{fill:none}.now{stroke-width:1.4}.bg{fill:#ffffff}.w{stroke:#000000}.dot,.net{fill:#000000}.port{fill:#ffffff;stroke:#000000;stroke-width:1.75}.s{stroke:#000000}.si,.id{fill:#000000}.a,.env,.frame rect{stroke:#444444}.frame rect{fill:#f4f4f4}.frame .pin{fill:#000000}.load{fill:#f4f4f4}.v,.n,.pin{fill:#444444}.g0{stop-color:#f4f4f4}.g1{stop-color:#444444}.flow,.now{stroke:#000000}.head,.amp,.nowdot{fill:#000000}.bad,.warn{fill:#000000}.burst{fill:#000000;stroke:#000000}.said{stroke:#ffffff}.gate,.dig,.lamp{stroke:#000000}.state,.lane.g{fill:#000000}.lane.t{fill:#000000}.trace{stroke:#000000}.two,.four{stroke:#000000}.three{stroke:#000000}.key{fill:#000000}.span,.tab,.named,.seen{fill:#000000}.seen{stroke:#000000}.whole{stroke:#cccccc}.ghost{stroke:#444444}.grid{stroke:#cccccc}.band,.tick{fill:#444444}.w{stroke-width:1.3}.s{stroke-width:2.2}.net{font-style:italic}.burst{fill-opacity:.12}.flow{stroke:#bdbdbd;stroke-width:9;opacity:1}.now{stroke-dasharray:2 3}.trace{stroke-width:2}.dig{stroke-width:1.6}.lamp{filter:grayscale(1)}</style>
+<rect class="bg" x="0" y="0" width="640" height="596"/>
+<g transform="translate(258 0)">
+<linearGradient id="MCU-fill" gradientUnits="userSpaceOnUse" x1="270" y1="0" x2="180" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="MCU-line" gradientUnits="userSpaceOnUse" x1="270" y1="0" x2="180" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M270 110H108A8 8 0 0 0 100 118V242A8 8 0 0 0 108 250H270" fill="url(#MCU-fill)" stroke="url(#MCU-line)" stroke-width="1.5"/>
+<path class="flow" d="M0 50V180"/>
+<path class="flow" d="M0 180V270"/>
+<path class="head" d="M7 64L-7 64L0 75Z"/>
+<path class="head" d="M7 254L-7 254L0 265Z"/>
+<g id="MCU"><title>MCU</title>
+  <g id="MCU.ADC"><title>MCU.ADC</title>
+  <path class="w" d="M158 180H100"/>
+  <path class="s" d="M158 180L168 167H192V193H168Z"/>
+  <path class="a" d="M192 180H236"/>
+  <text class="n" x="178" y="184.5" text-anchor="middle">AD</text>
+</g>
+  <text x="114" y="135" text-anchor="start"><tspan class="id">MCU</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+  <text class="pin" x="110" y="171" text-anchor="start">ADC</text>
+</g>
+<g id="net-VDD"><title>VDD</title>
+  <path class="w" d="M0 50V85"/>
+</g>
+<g id="net-OUT"><title>OUT</title>
+  <path class="w" d="M0 180H100"/>
+  <path class="w" d="M0 145V180"/>
+  <path class="w" d="M0 180V195"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M0 255V270"/>
+</g>
+<path class="s" d="M-12 50H12"/>
+<text x="0" y="40" text-anchor="middle"><tspan class="id">VDD</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+<path class="s" d="M-11 270H11M-7 275H7M-3 280H3"/>
+<g id="R1"><title>R1</title>
+  <g transform="translate(0 115)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="20" y="111" text-anchor="start">R1</text>
+  <text class="v" x="20" y="130" text-anchor="start">10 kΩ</text>
+</g>
+<g id="LDR1"><title>LDR1</title>
+  <g transform="translate(0 225)"><path class="s" d="M-9 -30H9V30H-9Z"/><path class="s" d="M-28 -11L-18 -4M-28 2L-18 9"/><path class="si" d="M-12 0l-7 -.8l3.7 -5.3zM-12 13l-7 -.8l3.7 -5.3z"/></g>
+  <text class="id" x="-42" y="221" text-anchor="end">LDR1</text>
+  <text class="v" x="-42" y="240" text-anchor="end">2 kΩ (100 lx)</text>
+  <text class="n" x="-42" y="259" text-anchor="end">光センサー</text>
+</g>
+<circle class="dot" cx="0" cy="180" r="3.6"/>
+<text class="net" x="50" y="171" text-anchor="middle">OUT</text>
+<text class="amp" x="-18" y="120" text-anchor="end">0.28 mA</text>
+<text class="amp" x="20" y="230" text-anchor="start">0.28 mA</text>
+<text class="amp" x="50" y="195" text-anchor="middle">0.55 V</text>
+<text class="state" x="200" y="171" text-anchor="start">681</text>
+</g>
+<g transform="translate(0 306)">
+<path class="grid" d="M54.0 22V184"/><text class="tick" x="54" y="200" text-anchor="middle">1 lx</text><path class="grid" d="M241.3 22V184"/><text class="tick" x="241.33333333333334" y="200" text-anchor="middle">10 lx</text><path class="grid" d="M428.7 22V184"/><text class="tick" x="428.6666666666667" y="200" text-anchor="middle">100 lx</text><path class="grid" d="M616.0 22V184"/><text class="tick" x="628" y="200" text-anchor="end">1000 lx</text><text class="lane t" x="335" y="220" text-anchor="middle">LDR1 光センサー</text><text class="lane t" x="54" y="18">OUT–GND 間の電圧</text><path class="grid" d="M54 176H616"/><text class="tick" x="48" y="180" text-anchor="end">0 V</text><path class="grid" d="M54 36H616"/><text class="tick" x="48" y="40" text-anchor="end">3.3 V</text><path class="trace" d="M54 59.29L61.02 60.48L68.05 61.73L75.08 63.02L82.10 64.37L89.13 65.76L96.15 67.20L103.18 68.69L110.20 70.23L117.22 71.81L124.25 73.45L131.27 75.13L138.30 76.86L145.32 78.63L152.35 80.44L159.38 82.29L166.40 84.19L173.43 86.11L180.45 88.07L187.47 90.07L194.50 92.08L201.53 94.13L208.55 96.19L215.58 98.27L222.60 100.37L229.63 102.48L236.65 104.59L243.67 106.71L250.70 108.82L257.73 110.93L264.75 113.03L271.77 115.12L278.80 117.19L285.83 119.24L292.85 121.26L299.88 123.27L306.90 125.24L313.93 127.18L320.95 129.08L327.97 130.95L335.00 132.77L342.03 134.56L349.05 136.30L356.07 138.00L363.10 139.65L370.13 141.25L377.15 142.80L384.18 144.31L391.20 145.77L398.22 147.18L405.25 148.53L412.28 149.84L419.30 151.11L426.33 152.32L433.35 153.48L440.38 154.60L447.40 155.68L454.43 156.70L461.45 157.69L468.47 158.63L475.50 159.53L482.53 160.39L489.55 161.20L496.57 161.99L503.60 162.73L510.63 163.44L517.65 164.11L524.67 164.75L531.70 165.36L538.72 165.94L545.75 166.49L552.78 167.01L559.80 167.51L566.82 167.98L573.85 168.42L580.88 168.85L587.90 169.24L594.93 169.62L601.95 169.98L608.98 170.32L616 170.64"/><path class="now" d="M428.67 22V184"/><circle class="nowdot" cx="428.67" cy="152.70749608338696" r="4.5"/><text class="amp said" x="437.67" y="142.70749608338696" text-anchor="start">0.55 V</text>
+</g>
+<text class="n" x="24" y="558">仮定: 入力に流れる電流は 0。MCU.ADC 12 bit: 0–3.3 V → 0–4095。光センサーの抵抗値は 10 lx の時</text>
+<text class="n" x="24" y="577">のもので、明るさが 10 倍になると約 5 分の 1。</text>
+</svg>

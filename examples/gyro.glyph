@@ -18,8 +18,8 @@ pin U1.AD0   GND  input
 @show
   slider U1 -180deg..180deg
   wave SDA
-  zoom 50u..250u "起こす"
-  zoom 5.95m..6.35m "3 つの軸を読む"
+  zoom 50u..250u "起こす" "眠りを解くために、短く 3 バイトを書いています。"
+  zoom 5.95m..6.35m "3 つの軸を読む" "読む向きで呼び直した後、X、Y、Z の順に 2 バイトずつ届きます。"
   at 6.12m "3 つの軸を読む"
   note "MPU6050 は、電源を入れた直後は眠っています。0x6B 番に 0x00 を書いて起こすまで、どの値を読んでも 0 です。「つながっているのに 0 しか読めない」時は、まずここを疑います。"
   note "0x3B 番から、X、Y、Z の順に 2 バイトずつ読みます。先に来るのが上の 8 桁です。1 g が 16384 なので、30° 傾けると X は 0x20 0x00 で 8192（0.5 g）、Z は 0x37 0x6D で 14189（0.87 g）です。"
@@ -51,8 +51,8 @@ pin U1.AD0   GND  input
 
 @text en
   title An MPU6050 woken up, and how far it leans
-  zoom "waking it"
-  zoom "reading three axes"
+  zoom "waking it" "Three bytes are written to wake it."
+  zoom "reading three axes" "Called again to be read, it sends two bytes each for X, Y and Z."
   note "An MPU6050 is asleep when the supply comes on. Until 0x00 is written to 0x6B to wake it, all it measures reads as 0. If it answers but gives nothing but 0, look here first."
   note "X, Y and Z follow from 0x3B on, two bytes each, the higher eight bits first. 1 g is 16384, so at 30° X is 0x20 0x00, or 8192 (0.5 g), and Z is 0x37 0x6D, or 14189 (0.87 g)."
   note "Reading 14 bytes from 0x3B on gives the acceleration, the temperature and how fast it turns all at once, and all of the same moment. Read one by one, some may already be of the next."

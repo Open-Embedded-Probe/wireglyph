@@ -13,7 +13,7 @@ pin MCU.OUT  OUT  output
 @show
   slider MCU.OUT 0%..100%
   wave LOAD1
-  zoom 0m..80m "流す波の始めと終わり"
+  zoom 0m..80m "流す波の始めと終わり" "流れる波は、始まりも終わりも 0 の所です。山の途中で切れていません。"
   at 25m
   note "OUT は 0.2 秒を 1 組として、そのうちの何割かだけ High になります。その間の波は丸ごと流れ、残りはまったく流れません。ヒーターの平均の強さは、流した波の数で決まります。"
   note "ヒーターは、温まるのも冷めるのも遅いので、流す時と流さない時があっても、温度はほとんど揺れません。温度を保つ装置（オーブンやはんだごて）でよく使う方法です。"
@@ -44,7 +44,7 @@ pin MCU.OUT  OUT  output
   title Setting a heater by the number of waves
   V1 "24 V AC"
   LOAD1 "heater"
-  zoom "how a group of waves begins and ends"
+  zoom "how a group of waves begins and ends" "The waves let through begin and end at 0. None is cut off half way."
   note "OUT is High for a share of each 0.2 seconds. The waves in that time go through whole, and nothing does in the rest. The average power of the heater goes by the number of waves let through."
   note "A heater warms up and cools down slowly, so its temperature hardly follows. This is common where a temperature is held, as in ovens and soldering irons."
   note "The current begins near 0 V and ends at 0 V. That makes far less noise than turning on in the middle of a wave."

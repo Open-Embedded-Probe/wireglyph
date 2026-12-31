@@ -16,8 +16,8 @@ pin MCU.EN  GATE  open-drain "オンの指示"
   slider C1 10n..10u
   slider LOAD1 1m..100m
   wave GATE VSENS LOAD1
-  zoom 190u..230u "オンにした所"
-  zoom 580u..800u "オフにした所"
+  zoom 190u..230u "オンにした所" "GATE が下がると、VSENS がすぐに上がり、LOAD1 に電流が流れ始めます。"
+  zoom 580u..800u "オフにした所" "GATE が戻っても、VSENS はすぐには 0 になりません。C1 に残った電荷が、LOAD1 で使われながら徐々に減ります。"
   at 400u
   measure high VSENS min 3.2
   measure current LOAD1
@@ -44,8 +44,8 @@ pin MCU.EN  GATE  open-drain "オンの指示"
 
 @text en
   title Powering a sensor only while it is used
-  zoom "switched on"
-  zoom "switched off"
+  zoom "switched on" "As GATE goes down, VSENS comes up at once and LOAD1 gets its current."
+  zoom "switched off" "GATE is back up, but VSENS is not at 0 at once: LOAD1 uses up the charge left in C1 little by little."
   R1 "keeps it off by default"
   LOAD1 "sensor"
   MCU.EN "switch-on signal"

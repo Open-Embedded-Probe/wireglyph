@@ -26,8 +26,8 @@ pin MCU.COL2  COL2  input
 
 @show
   wave COL1 COL2
-  zoom 0..1m "1 行目を調べている間"
-  zoom 1m..2m "2 行目を調べている間"
+  zoom 0..1m "1 行目を調べている間" "COL1 も COL2 も下がり、押したとおりに読めます。0 V より少し高い所で止まるのは、ダイオードの順電圧が残るからです。"
+  zoom 1m..2m "2 行目を調べている間" "COL1 だけが下がり、COL2 は High のままです。ダイオードが回り道を止めたので、SW4 は正しく読めます。"
   at 1.5m
   measure low COL1 max 0.99
   note "押しているキーは、3 つとも前と同じです。でも、2 行目を引いている間も COL2 は High のままで、SW4 は押されていないと正しく読めます。"
@@ -54,8 +54,8 @@ pin MCU.COL2  COL2  input
 
 @text en
   title A diode for each key, and only what is pressed is seen
-  zoom "looking at row 1"
-  zoom "looking at row 2"
+  zoom "looking at row 1" "COL1 and COL2 both go down, as they should. They stop a little above 0 V: the forward voltage of the diodes is left."
+  zoom "looking at row 2" "Only COL1 goes down and COL2 stays High. The diodes block the way round, and SW4 is read correctly."
   SW4 "not pressed"
   note "The same three keys are pressed as before, but COL2 stays High while row 2 is pulled: SW4 is read as it is, not pressed."
   note "Before, the current went backwards through SW1, from ROW1 to COL1. D1 stops it that way, and with it the way round from COL2."

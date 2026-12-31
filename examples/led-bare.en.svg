@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="646" height="699" viewBox="0 0 646 699" role="img" lang="en">
+<title>Why an LED needs a resistor: 5 V straight on it destroys it</title>
+<desc>BAT1 5 V 1 Ω 5 V, as from USB: P1 - GND; LED1 Vf 2 V (20 mA) straight on it / max 30 mA: P1 - GND; BAT2 5 V 1 Ω the same 5 V: P2 - GND; R1 330 Ω: P2 - A; LED2 Vf 2 V (20 mA) with a resistor / max 30 mA: A - GND</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.frame rect{stroke-width:1.4;stroke-dasharray:6 4}.frame text{font-weight:650}.flow,.grid,.trace,.ghost,.dig,.now{fill:none;stroke-linejoin:round}.flow{stroke-width:4.5;stroke-linecap:round;opacity:.55}.amp,.state,.lane{font-size:13px;font-weight:650}.gate.on{stroke-width:3.4}.burst{fill-opacity:.3;stroke-width:2;stroke-linejoin:round}.warn{font-weight:650}.off{opacity:.38}.gone{opacity:.22}.tick{font-size:12px}.said{paint-order:stroke;stroke-width:4;stroke-linejoin:round}.band{opacity:.13}.trace{stroke-width:2.4}.two{stroke-dasharray:9 4}.three{stroke-dasharray:2 3.5}.four{stroke-dasharray:11 3 2 3}.key{font-size:13px;font-weight:600}.ghost{stroke-width:1.4;stroke-dasharray:5 4}.dig{stroke-width:2.2}.lamp{stroke-width:1.5}.span{opacity:.1}.tab{opacity:.18}.named{font-size:12.5px;font-weight:650}.whole,.seen{fill-opacity:.16;stroke-width:1.2}.whole{fill:none}.now{stroke-width:1.4}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env,.frame rect{stroke:#6a7280}.frame rect{fill:#f1f4f6}.frame .pin{fill:#1d222b}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}.flow,.now{stroke:#b45309}.head,.amp,.nowdot{fill:#b45309}.bad,.warn{fill:#c81e1e}.burst{fill:#c81e1e;stroke:#c81e1e}.said{stroke:#fbfbfc}.gate,.dig,.lamp{stroke:#4f46e5}.state,.lane.g{fill:#4f46e5}.lane.t{fill:#0f766e}.trace{stroke:#0f766e}.two,.four{stroke:#4f46e5}.three{stroke:#1d222b}.key{fill:#1d222b}.span,.tab,.named,.seen{fill:#0f766e}.seen{stroke:#0f766e}.whole{stroke:#dce0e6}.ghost{stroke:#6a7280}.grid{stroke:#dce0e6}.band,.tick{fill:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env,.frame rect{stroke:#93a0b3}.frame rect{fill:#1b212d}.frame .pin{fill:#e4e8ef}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}.flow,.now{stroke:#fbbf24}.head,.amp,.nowdot{fill:#fbbf24}.bad,.warn{fill:#f87171}.burst{fill:#f87171;stroke:#f87171}.said{stroke:#12161f}.gate,.dig,.lamp{stroke:#a5b4fc}.state,.lane.g{fill:#a5b4fc}.lane.t{fill:#5eead4}.trace{stroke:#5eead4}.two,.four{stroke:#a5b4fc}.three{stroke:#e4e8ef}.key{fill:#e4e8ef}.span,.tab,.named,.seen{fill:#5eead4}.seen{stroke:#5eead4}.whole{stroke:#2c3442}.ghost{stroke:#93a0b3}.grid{stroke:#2c3442}.band,.tick{fill:#93a0b3}}</style>
+<rect class="bg" x="0" y="0" width="646" height="699"/>
+<g transform="translate(107 -131)">
+<path class="burst" d="M370.0 192.0L373.0 203.3L378.5 196.4L378.2 209.1L384.7 208.5L381.2 219.2L387.0 225.0L381.2 230.8L384.7 241.5L378.2 240.9L378.5 253.6L373.0 246.7L370.0 258.0L367.0 246.7L361.5 253.6L361.8 240.9L355.3 241.5L358.8 230.8L353.0 225.0L358.8 219.2L355.3 208.5L361.8 209.1L361.5 196.4L367.0 203.3Z"/>
+<path class="flow" d="M0 180V270"/>
+<path class="flow" d="M370 180V270"/>
+<path class="flow" d="M120 310H180"/>
+<path class="flow" d="M0 310V400"/>
+<path class="flow" d="M430 310V400"/>
+<path class="flow" d="M0 180H370"/>
+<path class="flow" d="M0 310H120"/>
+<path class="flow" d="M180 310H430"/>
+<path class="head" d="M-7 262L7 262L0 251Z"/>
+<path class="head" d="M377 254L363 254L370 265Z"/>
+<path class="head" d="M186 303L186 317L197 310Z"/>
+<path class="head" d="M-7 392L7 392L0 381Z"/>
+<path class="head" d="M437 384L423 384L430 395Z"/>
+<g id="net-P1"><title>P1</title>
+  <path class="w" d="M0 180H370"/>
+  <path class="w" d="M0 180V195"/>
+  <path class="w" d="M370 180V195"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M0 255V270"/>
+  <path class="w" d="M370 255V270"/>
+  <path class="w" d="M0 385V400"/>
+  <path class="w" d="M430 385V400"/>
+</g>
+<g id="net-P2"><title>P2</title>
+  <path class="w" d="M0 310H120"/>
+  <path class="w" d="M0 310V325"/>
+</g>
+<g id="net-A"><title>A</title>
+  <path class="w" d="M180 310H430"/>
+  <path class="w" d="M430 310V325"/>
+</g>
+<path class="s" d="M-11 270H11M-7 275H7M-3 280H3"/>
+<path class="s" d="M359 270H381M363 275H377M367 280H373"/>
+<path class="s" d="M-11 400H11M-7 405H7M-3 410H3"/>
+<path class="s" d="M419 400H441M423 405H437M427 410H433"/>
+<g id="BAT1"><title>BAT1</title>
+  <g transform="translate(0 225)"><path class="w" d="M0 -30V-4M0 4V30"/><path class="s" d="M-14 -4H14M5 -11H12M8.5 -14.5V-7.5"/><path class="si" d="M-7 2.5H7V6H-7Z"/></g>
+  <text class="id" x="20" y="221" text-anchor="start">BAT1</text>
+  <text class="v" x="20" y="240" text-anchor="start">5 V 1 Ω</text>
+  <text class="n" x="20" y="259" text-anchor="start">5 V, as from USB</text>
+</g>
+<g id="LED1"><title>LED1</title>
+  <g transform="translate(370 225)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-11 9H11"/><path class="w" d="M0 -9V9"/><path class="s" d="M-15 -3L-25 4M-15 6L-25 13"/><path class="si" d="M-28 6l7 -.8l-3.7 -5.3zM-28 15l7 -.8l-3.7 -5.3z"/></g>
+  <text class="id" x="328" y="221" text-anchor="end">LED1</text>
+  <text class="v" x="328" y="240" text-anchor="end">Vf 2 V (20 mA)</text>
+  <text class="n" x="328" y="259" text-anchor="end">straight on it / max 30 mA</text>
+</g>
+<g id="R1"><title>R1</title>
+  <g transform="translate(150 310) rotate(-90)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text x="150" y="290" text-anchor="middle"><tspan class="id">R1</tspan><tspan class="v" dx="6">330 Ω</tspan></text>
+</g>
+<g id="BAT2"><title>BAT2</title>
+  <g transform="translate(0 355)"><path class="w" d="M0 -30V-4M0 4V30"/><path class="s" d="M-14 -4H14M5 -11H12M8.5 -14.5V-7.5"/><path class="si" d="M-7 2.5H7V6H-7Z"/></g>
+  <text class="id" x="20" y="351" text-anchor="start">BAT2</text>
+  <text class="v" x="20" y="370" text-anchor="start">5 V 1 Ω</text>
+  <text class="n" x="20" y="389" text-anchor="start">the same 5 V</text>
+</g>
+<g id="LED2"><title>LED2</title>
+  <g transform="translate(430 355)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-11 9H11"/><path class="w" d="M0 -9V9"/><path class="s" d="M-15 -3L-25 4M-15 6L-25 13"/><path class="si" d="M-28 6l7 -.8l-3.7 -5.3zM-28 15l7 -.8l-3.7 -5.3z"/></g>
+  <text class="id" x="388" y="351" text-anchor="end">LED2</text>
+  <text class="v" x="388" y="370" text-anchor="end">Vf 2 V (20 mA)</text>
+  <text class="n" x="388" y="389" text-anchor="end">with a resistor / max 30 mA</text>
+</g>
+<text class="net" x="185" y="171" text-anchor="middle">P1</text>
+<text class="net" x="60" y="301" text-anchor="middle">P2</text>
+<text class="net" x="305" y="301" text-anchor="middle">A</text>
+<text class="amp" x="-18" y="230" text-anchor="end">2.75 A</text>
+<text class="amp bad" x="390" y="230" text-anchor="start">2.75 A</text>
+<text class="amp" x="150" y="340" text-anchor="middle">9.18 mA</text>
+<text class="amp" x="-18" y="360" text-anchor="end">9.18 mA</text>
+<text class="amp" x="450" y="360" text-anchor="start">9.18 mA</text>
+<text class="amp" x="185" y="195" text-anchor="middle">2.25 V</text>
+<text class="amp" x="60" y="325" text-anchor="middle">4.99 V</text>
+<text class="amp" x="305" y="325" text-anchor="middle">1.96 V</text>
+</g>
+<g transform="translate(0 305)">
+<path class="grid" d="M54.0 22V288"/><text class="tick" x="54" y="304" text-anchor="middle">1.5 V</text><path class="grid" d="M135.1 22V288"/><text class="tick" x="135.14285714285714" y="304" text-anchor="middle">2 V</text><path class="grid" d="M216.3 22V288"/><text class="tick" x="216.28571428571428" y="304" text-anchor="middle">2.5 V</text><path class="grid" d="M297.4 22V288"/><text class="tick" x="297.42857142857144" y="304" text-anchor="middle">3 V</text><path class="grid" d="M378.6 22V288"/><text class="tick" x="378.57142857142856" y="304" text-anchor="middle">3.5 V</text><path class="grid" d="M459.7 22V288"/><text class="tick" x="459.7142857142857" y="304" text-anchor="middle">4 V</text><path class="grid" d="M540.9 22V288"/><text class="tick" x="540.8571428571429" y="304" text-anchor="middle">4.5 V</text><path class="grid" d="M622.0 22V288"/><text class="tick" x="622" y="304" text-anchor="middle">5 V</text><text class="lane t" x="338" y="324" text-anchor="middle">BAT1, BAT2 5 V, as from USB</text><text class="lane t" x="54" y="18">LED1, current</text><path class="grid" d="M54 136H622"/><text class="tick" x="48" y="140" text-anchor="end">0</text><path class="grid" d="M54 36H622"/><text class="tick" x="48" y="40" text-anchor="end">2.75 A</text><path class="trace" d="M54 136.00L61.10 136.00L68.20 136.00L75.30 136.00L82.40 136.00L89.50 136.00L96.60 135.99L103.70 135.98L110.80 135.96L117.90 135.91L125.00 135.80L132.10 135.59L139.20 135.22L146.30 134.65L153.40 133.90L160.50 132.98L167.60 131.95L174.70 130.82L181.80 129.62L188.90 128.36L196.00 127.06L203.10 125.73L210.20 124.37L217.30 122.99L224.40 121.59L231.50 120.17L238.60 118.74L245.70 117.30L252.80 115.85L259.90 114.38L267.00 112.91L274.10 111.44L281.20 109.95L288.30 108.47L295.40 106.97L302.50 105.47L309.60 103.97L316.70 102.46L323.80 100.95L330.90 99.44L338.00 97.92L345.10 96.40L352.20 94.88L359.30 93.35L366.40 91.83L373.50 90.30L380.60 88.77L387.70 87.23L394.80 85.70L401.90 84.16L409.00 82.62L416.10 81.08L423.20 79.54L430.30 78.00L437.40 76.45L444.50 74.91L451.60 73.36L458.70 71.82L465.80 70.27L472.90 68.72L480.00 67.17L487.10 65.62L494.20 64.06L501.30 62.51L508.40 60.96L515.50 59.40L522.60 57.84L529.70 56.29L536.80 54.73L543.90 53.17L551.00 51.62L558.10 50.06L565.20 48.50L572.30 46.94L579.40 45.38L586.50 43.81L593.60 42.25L600.70 40.69L607.80 39.13L614.90 37.56L622 36.00"/><text class="lane t" x="54" y="162">LED2, current</text><path class="grid" d="M54 280H622"/><text class="tick" x="48" y="284" text-anchor="end">0</text><path class="grid" d="M54 180H622"/><text class="tick" x="48" y="184" text-anchor="end">9.18 mA</text><path class="trace" d="M54 279.99L61.10 279.97L68.20 279.93L75.30 279.84L82.40 279.67L89.50 279.35L96.60 278.87L103.70 278.21L110.80 277.40L117.90 276.48L125.00 275.47L132.10 274.39L139.20 273.27L146.30 272.10L153.40 270.90L160.50 269.68L167.60 268.43L174.70 267.17L181.80 265.89L188.90 264.60L196.00 263.30L203.10 261.99L210.20 260.67L217.30 259.34L224.40 258.01L231.50 256.67L238.60 255.33L245.70 253.98L252.80 252.63L259.90 251.27L267.00 249.91L274.10 248.55L281.20 247.18L288.30 245.81L295.40 244.44L302.50 243.06L309.60 241.69L316.70 240.31L323.80 238.93L330.90 237.54L338.00 236.16L345.10 234.77L352.20 233.39L359.30 232.00L366.40 230.61L373.50 229.21L380.60 227.82L387.70 226.43L394.80 225.03L401.90 223.64L409.00 222.24L416.10 220.84L423.20 219.44L430.30 218.04L437.40 216.64L444.50 215.24L451.60 213.83L458.70 212.43L465.80 211.03L472.90 209.62L480.00 208.22L487.10 206.81L494.20 205.40L501.30 204.00L508.40 202.59L515.50 201.18L522.60 199.77L529.70 198.36L536.80 196.95L543.90 195.54L551.00 194.13L558.10 192.72L565.20 191.31L572.30 189.90L579.40 188.48L586.50 187.07L593.60 185.66L600.70 184.24L607.80 182.83L614.90 181.41L622 180.00"/><path class="now" d="M622 22V288"/><circle class="nowdot" cx="622" cy="36" r="4.5"/><text class="amp said" x="613" y="56" text-anchor="end">2.75 A</text><circle class="nowdot" cx="622" cy="180" r="4.5"/><text class="amp said" x="613" y="200" text-anchor="end">9.18 mA</text>
+</g>
+<text class="n warn" x="24" y="661">LED1 is at 2.75 A, over its maximum of 30 mA. It may break.</text>
+<text class="n" x="24" y="680">Assumed: Vf of an LED is its voltage at 20 mA.</text>
+</svg>

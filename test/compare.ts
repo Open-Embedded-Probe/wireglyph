@@ -19,8 +19,8 @@ type Guarded = Doc & { /** What goes one way only, as through a bipolar transist
 /** What goes from one to the other through something that holds the current back to `most`. */
 const heldBack = (x: string, ohms: number, most: string) => `(${x})/${ohms}*(1+min(1e30,abs((${x})/${ohms}/(${most}))**8))**-0.125`;
 /** What a regulator gives to `out`: the least of three, which are what holds its output, what its input allows, and what it can. */
-const regulator = (from: string, out: string, v: number, its: { drop: number; ohms: number; most: number }): string => {
-  const soft = (x: string, by: number) => `(${x} > ${by * 40} ? ${x} : ${by}*ln(1+exp(max((${x})/${by},-200)))+1e-30)`, hold = `${soft(`(${v}-v(${out}))`, 1e-5)}/${MODEL.regulatorOhms}`, allow = `${soft(`(v(${from})-v(${out})-${its.drop})`, 1e-3)}/${its.ohms}`;
+const regulator = (from: string, out: string, v: number, its: { drop: number; ohms: number; most: number }, foot = "0"): string => {
+  const soft = (x: string, by: number) => `(${x} > ${by * 40} ? ${x} : ${by}*ln(1+exp(max((${x})/${by},-200)))+1e-30)`, hold = `${soft(`(${v}-v(${out},${foot}))`, 1e-5)}/${MODEL.regulatorOhms}`, allow = `${soft(`(v(${from})-v(${out})-${its.drop})`, 1e-3)}/${its.ohms}`;
   const least = `min((${hold}),min((${allow}),${its.most}))`, share = (x: string) => `(${least}/(${x}))**8`;
   return `${least}*(${share(hold)}+${share(allow)}+${share(`${its.most}`)})**-0.125`;
 };
@@ -82,7 +82,7 @@ function netlist(doc: Guarded, values: Map<string, number>, out: Set<string>, ge
     asked.push([e.ref, `i(Vi${k})`, false]);
     const its = e.kind === "REG" && regulatorOf(c.form);
     if (its) {
-      lines.push(`.nodeset v(a${k})=${v} v(${p})=${v! + 2}` /* where to begin looking: it finds a false balance else */, `B${k} ${p} a${k} I=${regulator(p, `a${k}`, v!, its)}`, `Bg${k} ${p} ${q} I=v(${p},${q})>0 ? ${its.own}*tanh(v(${p},${q})) : 0`);
+      lines.push(`.nodeset v(a${k})=${v} v(${p})=${v! + 2}` /* where to begin looking: it finds a false balance else */, `B${k} ${p} a${k} I=${regulator(p, `a${k}`, v!, its, its.adj && q)}${its.adj ? `+(v(${p},a${k})>0 ? ${its.adj.least}*tanh(v(${p},a${k})) : 0)` : ""}`, `Bg${k} ${p} ${q} I=v(${p},${q})>0 ? ${its.own}*tanh(v(${p},${q})) : 0`);
       return;
     }
     if (e.kind === "REG" || e.kind === "TS") { lines.push(`B${k} ${p} a${k} I=max(0,min(${e.kind === "TS" ? warmVolts(e, v!) : v},v(${p})-${c.drop})-v(a${k}))/${MODEL.regulatorOhms}`); return; }
@@ -128,11 +128,15 @@ function netlist(doc: Guarded, values: Map<string, number>, out: Set<string>, ge
       case "SW": if (e.by) { const { model, sense } = relay(e, k); lines.push(`Bc${k} by${k} 0 V=${sense}`, `S${k} ${a} ${q} by${k} 0 SW${k}`); models.push(model); break; }
         lines.push(`Vc${k} c${k} 0 ${source(e.ref, 1)}`, `S${k} ${a} ${q} c${k} 0 SW${k}`); models.push(`.model SW${k} SW(VT=0.5 VH=0 RON=${e.ohms ?? MODEL.switchOhms} ROFF=1e12)`); break;
       case "NTC": case "LDR": lines.push(`R${k} ${a} ${q} ${ohmsAt(e, v!)}`); break;
-      case "F": lines.push(`R${k} ${a} ${q} ${MODEL.fuseVolts / e.value!}`); break;
+      case "F": { // its heat, none of it at the beginning, and what stays put once that was enough
+        const y = `v(${a},${q})*${e.value! / MODEL.fuseVolts}`;
+        lines.push(`Vz${k} z${k} 0 PWL(0 0 1n 1)`, `Bh${k} 0 h${k} I=v(z${k})*(v(${a},${q})/${MODEL.fuseVolts})**2`, `Rh${k} h${k} 0 1`, `Ch${k} h${k} 0 ${MODEL.fuse.warms}`, `Vo${k} o${k} 0 1`, `So${k} o${k} m${k} h${k} 0 SW${k}`, `Rm${k} m${k} 0 1000`, `B${k} ${a} ${q} I=v(m${k})>0.5 ? 0 : ${y}`);
+        models.push(`.model SW${k} SW(VT=0 VH=${MODEL.fuse.melts ** 2} RON=1 ROFF=1e9)`); break;
+      }
       case "V": case "I": {
         const w = e.wave && waveAt(e, v!), of = w ? w.shape ? corners(w) : `SIN(${w.middle} ${w.top} ${w.hz})` : `${v}`, most = w ? Math.abs(w.middle) + w.top : v!;
         if (e.kind === "V") lines.push(`V${k} ${a} b${k} ${of}`, `R${k} b${k} ${q} ${e.ohms || MODEL.sourceOhms}`);
-        else lines.push(`I${k} ${a} ${q} ${of}`, `Bi${k} ${a} ${q} I=${most}*(exp(min((v(${a})-v(${q})-${MODEL.sourceVolts})/0.1,30))-exp(min((v(${q})-v(${a})-${MODEL.sourceVolts})/0.1,30)))`);
+        else lines.push(`I${k} ${a} ${q} ${of}`, `Bi${k} ${a} ${q} I=${most}*(exp(min((v(${a})-v(${q})-${MODEL.sourceVolts})/${MODEL.sourceVolts / 600},30))-exp(min((v(${q})-v(${a})-${MODEL.sourceVolts})/${MODEL.sourceVolts / 600},30)))`);
         break;
       }
       case "FB": lines.push(`L${k} ${a} ${q} ${(Math.SQRT2 * v!) / (2 * Math.PI * 100e6)}`, `R${k} ${a} ${q} ${Math.SQRT2 * v!}`); break;
@@ -149,7 +153,7 @@ function netlist(doc: Guarded, values: Map<string, number>, out: Set<string>, ge
         break;
       // ngspice takes no IS under 1e-28: less of it with a source in series comes to the same
       case "LED": lines.push(`Vl${k} ${a} b${k} ${(v ?? MODEL.ledVolts) - 1.2}`, `D${k} b${k} ${q} DM${k}`); models.push(`.model DM${k} D(IS=${(e.amps ?? MODEL.ledAmps) / Math.exp(1.2 / (2 * VT))} N=2 RS=0)`); break;
-      case "Q": lines.push(`Q${k} ${a} ${q} ${s} QM${k}`); models.push(`.model QM${k} ${e.p ? "PNP" : "NPN"}(IS=1e-14 BF=${v ?? MODEL.gain} BR=5)`); gives(); break;
+      case "Q": lines.push(`Q${k} ${a} ${e.inner ? `in${k}` : q} ${s} QM${k}`, ...(e.inner ? [`Ra${k} ${q} in${k} ${e.inner.ohms[0]}`, `Rb${k} in${k} ${s} ${e.inner.ohms[1]}`] : [])); models.push(`.model QM${k} ${e.p ? "PNP" : "NPN"}(IS=1e-14 BF=${v ?? MODEL.gain} BR=5)`); gives(); break;
       case "J": { const vp = v ?? MODEL.pinch; lines.push(`J${k} ${a} ${q} ${s} JM${k}`); models.push(`.model JM${k} ${e.p ? "PJF" : "NJF"}(VTO=${-vp} BETA=${(e.amps ?? MODEL.pinchAmps) / vp ** 2} LAMBDA=0 IS=1e-14 CGS=0 CGD=0)`); gives(); break; }
       case "TH": { // a switch that turns on where the gate has enough, and off where its own current is as good as gone
         const both = e.form === "triac", way = (x: string) => (both ? `abs(${x})` : x);
@@ -175,7 +179,7 @@ function netlist(doc: Guarded, values: Map<string, number>, out: Set<string>, ge
     if (p.kind === "output") {
       const frees = doc.frees.some((d) => d.target === pinId(p));
       lines.push(`V${k} o${k} 0 ${source(pinId(p), p.volts ?? vdd)}`, `R${k} o${k} ${frees ? `r${k}` : N(p.net)} ${ohms}`);
-      if (frees) { lines.push(`Vf${k} f${k} 0 ${source(pinId(p), 1, doc.frees)}`, `S${k} r${k} ${N(p.net)} 0 f${k} SF`); models.push(".model SF SW(VT=-0.5 VH=0 RON=1u ROFF=1e12)"); }
+      if (frees) { lines.push(`Vf${k} f${k} 0 ${source(pinId(p), 1, doc.frees)}`, `S${k} r${k} ${N(p.net)} 0 f${k} SF`); models.push(".model SF SW(VT=-0.001 VH=0 RON=1u ROFF=1e12)"); }
     }
     if (p.kind === "open-drain") { lines.push(`V${k} o${k} 0 ${source(pinId(p), 1)}`, `S${k} ${N(p.net)} 0 o${k} 0 SW${k}`); models.push(`.model SW${k} SW(VT=0.5 VH=0 RON=${ohms} ROFF=1e12)`); }
   });
@@ -201,7 +205,7 @@ function netlist(doc: Guarded, values: Map<string, number>, out: Set<string>, ge
     const steps = on.flatMap(([a, b]): [number, number][] => [...(a <= 0 ? [[0, 1] as [number, number]] : how.rise ? [[a + how.wait, 0], [a + how.wait + how.rise, 1]] as [number, number][] : [[a, 0], [a + fast, 1]] as [number, number][]), [b, 1], [b + fast, 0]]).filter(([t], j, all) => !j || t > all[j - 1]![0]);
     lines.push(`Vb${k} b${k} 0 ${source(id, 1)}`, `Vs${k} s${k} 0 PWL(${(steps[0]?.[0] === 0 ? steps : [[0, 0], ...steps]).map((s) => s.join(" ")).join(" ")})`, `Vq${k} ${q} ${N(to)} 0`);
     const x = `(v(${p})*v(s${k})-v(${q}))`;
-    lines.push(`B${k} ${p} ${q} I=v(b${k})>0.5 ? ${how.drop === undefined ? `(v(s${k})>0.999999 ? (v(${p})-v(${q}))/${how.ohms} : (${x} < 1e-3 ? 500*max(0,${x})**2 : ${x}-5e-4)/${how.ohms})` : `(${regulator(p, q, volts, { drop: how.drop, ohms: how.ohms, most: how.most })})`} : 0`);
+    lines.push(`B${k} ${p} ${q} I=v(b${k})>0.5 ? ${how.least !== undefined ? `1e-3*ln(1+exp(min(600,(${x}-${how.least})/1e-3)))/${how.ohms}` : how.drop === undefined ? `(v(s${k})>0.999999 ? (v(${p})-v(${q}))/${how.ohms} : (${x} < 1e-3 ? 500*max(0,${x})**2 : ${x}-5e-4)/${how.ohms})` : `(${regulator(p, q, volts, { drop: how.drop, ohms: how.ohms, most: how.most })})`} : 0`);
     lines.push(`Bo${k} ${p} 0 I=v(${p},${q})>0 ? (v(b${k})>0.5 ? ${how.own[0]} : ${how.own[1]})*tanh(v(${p},${q})) : 0`);
     if (how.empties) lines.push(`Be${k} ${q} 0 I=v(b${k})>0.5 ? 0 : v(${q})/${how.empties}`);
     if (how.back) lines.push(`Db${k} ${q} ${p} DB`);

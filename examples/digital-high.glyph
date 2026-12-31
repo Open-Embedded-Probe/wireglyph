@@ -1,0 +1,62 @@
+title デジタルトランジスター 2 つで、5 V の電源を入り切りする
+power VCC 5
+Q2   OUT G   VCC DTA143E max 100mA
+Q1   G   IN  GND DTC143E max 100mA
+R1   OUT GND 100 "センサー"
+part MCU 3.3V
+pin MCU.D2 IN output
+
+@drive
+  time 40m
+  MCU.D2 on 10m..30m
+
+@show
+  slider R1 50..1k
+  wave IN G OUT
+  at 20m
+  note "5 V で動くセンサーの電源を、3.3 V のマイコンで入り切りします。D2 が High の間だけ、OUT に 5 V が出ます。"
+  note "Q2 が、電源の側（ハイサイド）のスイッチです。DTA143E は PNP のデジタルトランジスターで、入力を GND の側へ引くとオンになります。Q1 の DTC143E は NPN で、入力を High にするとオンになります。"
+  note "D2 が High になると Q1 がオンになり、G を GND へ引きます。すると Q2 がオンになります。2 段になっているので、High で入り、Low で切れます。"
+  note "抵抗はどちらも中に入っているので、部品は 2 つだけです。もっと大きな電流には、MOSFET を使います（[マイコンで 12 V を入り切りする](high-side.html)）。"
+
+@learn
+  need current ohm high-low bjt saturation digital-transistor low-high-side
+  why "なぜ、D2 を Q2 に直接つながないのか" "Q2 は、VCC の 5 V から見て入力がどれだけ低いかで動きます。D2 が High でも 3.3 V なので、5 V より 1.7 V 低いままです。Q2 には「少しオン」に見えて、切れません。間に Q1 を入れると、G は 0 V か 5 V のどちらかになり、確実に切れます。"
+  why "なぜ、GND の側で切らないのか" "センサーの GND を切り離すと、信号の線の 0 V がマイコンとずれます。通信や AD 変換をする相手は、GND をつないだまま、電源の側で切ります（[ローサイドとハイサイド：負荷のどちら側で切るか](side-switch.html)）。"
+  care "信号の線から、電気が回り込む" "電源を切っても、信号の線が High のままだと、センサーの中の保護ダイオードを通って電気が入り、半端に動き続けることがあります。電源を切る前に、つながっている端子を Low か入力にします。I2C のプルアップも、OUT の側につなぎます。"
+  care "流せるのは 100 mA まで" "DTA143E の限りは 100 mA で、その手前から Q2 に残る電圧が増えます。スライダーで R1 を 50 Ω にすると、OUT が 5 V より大きく下がります。"
+  care "センサーが起きるまで待つ" "電源を入れてすぐには読めません。センサーのデータシートで、使えるようになるまでの時間を確かめ、プログラムで待ちます。"
+  step 5m "D2 は Low です。Q1 がオフなので、G は Q2 の中の抵抗で {V(G)} まで引き上げられています。Q2 もオフで、OUT は {V(OUT)} です。"
+  step 20m "D2 が High になりました。IN は {V(IN)} で、端子から {I(MCU.D2)} が Q1 に流れ込みます。"
+  step 20m "Q1 がオンになり、G が {V(G)} まで下がりました。Q2 から見ると、入力が 5 V 近く低くなったことになります。"
+  step 20m "Q2 がオンになり、OUT は {V(OUT)} です。センサーに {I(R1)} が流れます。5 V より少し低いのは、Q2 に電圧がわずかに残るからです。"
+  step 20m R1=50 "センサーがもっと電流を使う時です。{I(R1)} になると、Q2 は十分にオンになれず、OUT は {V(OUT)} まで下がります。"
+  step 35m "D2 が Low に戻ると、Q1、Q2 の順にオフになり、OUT は {V(OUT)} です。"
+  calc VCC / R1 A "センサーに流れる電流です。Q2 に残る電圧は、無いものとします。"
+  calc (VCC - 0.7V) / 4.7kΩ A "オンの間に、Q2 の入力から Q1 へ流れる電流です。Q2 のエミッターとベースの間に 0.7 V、残りが中の抵抗 4.7 kΩ にかかります。"
+  calc VCC - 3.3V V "D2 を Q2 に直接つないだ時に、High でも残ってしまう電圧です。0.7 V より大きいので、Q2 は切れません。"
+
+@style
+  lang ja
+
+@text en
+  title Switching a 5 V supply with two digital transistors
+  R1 "sensor"
+  note "An MCU of 3.3 V turns the supply of a 5 V sensor on and off. OUT has 5 V only while D2 is High."
+  note "Q2 is the switch, on the side of the supply (the high side). A DTA143E is a PNP digital transistor, turned on by pulling its input towards GND. Q1, a DTC143E, is NPN and turned on by a High."
+  note "When D2 goes High, Q1 turns on and pulls G to GND, and that turns Q2 on. With the two stages, High is on and Low is off."
+  note "Both have their resistors inside, so two parts are all it takes. For larger currents use a MOSFET ([Switching 12 V with an MCU](high-side.html))."
+  why "Why D2 does not go straight to Q2" "What counts for Q2 is how far its input is below the 5 V of VCC. Even a High of D2 is only 3.3 V, which is 1.7 V below. To Q2 that looks like a little on, and it never turns off. With Q1 in between, G is either 0 V or 5 V, and off is off."
+  why "Why it is not switched on the side of GND" "Cut the GND of a sensor, and the 0 V of its signals is no longer that of the MCU. Whatever talks to an MCU or is read by its ADC keeps its GND and is switched on the side of the supply ([Low side and high side: on which side of a load to switch](side-switch.html))."
+  care "Current creeps in over the signal lines" "If a signal line stays High with the supply off, current goes in through the protection diodes of the sensor and keeps it half alive. Set those pins Low or to input first, and take the pull-ups of I2C from OUT."
+  care "100 mA at the most" "That is the limit of a DTA143E, and well before it more voltage stays across Q2. Set R1 to 50 Ω with the slider and OUT falls far below 5 V."
+  care "Give the sensor time to wake up" "It cannot be read the moment it has its supply. Look up in its datasheet how long it takes, and let the program wait."
+  step "D2 is Low. Q1 is off, and the resistors inside Q2 pull G up to {V(G)}. So Q2 is off too, and OUT is at {V(OUT)}."
+  step "D2 has gone High. IN is at {V(IN)}, and {I(MCU.D2)} go from the pin into Q1."
+  step "Q1 is on and has brought G down to {V(G)}. Seen from Q2, its input is now almost 5 V lower."
+  step "Q2 is on, OUT is at {V(OUT)}, and the sensor gets {I(R1)}. It is a little less than 5 V, since a little stays across Q2."
+  step "A sensor that takes more. At {I(R1)}, Q2 can no longer turn on fully, and OUT falls to {V(OUT)}."
+  step "D2 is Low again. Q1 and then Q2 turn off, and OUT is at {V(OUT)}."
+  calc "The current of the sensor, leaving out the voltage across Q2."
+  calc "What flows from the input of Q2 into Q1 while on. 0.7 V are across the emitter and base of Q2, the rest across the 4.7 kΩ inside."
+  calc "What would be left at the input of Q2 with D2 High, were they joined directly. It is more than 0.7 V, so Q2 would not turn off."

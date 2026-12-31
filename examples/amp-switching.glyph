@@ -19,8 +19,8 @@ SPK1  OUT GND 8
   wave SIG TRI together
   wave SW
   wave SIG OUT together
-  zoom 250u..310u "上がる所"
-  zoom 125u..500u "落ち着いた後"
+  zoom 250u..310u "上がる所" "SIG が上がるにつれて、SW の High の幅が広くなっていきます。OUT は、それにつれて上がります。"
+  zoom 125u..500u "落ち着いた後" "SW はプラスとマイナスの電源の間を行き来するだけですが、ならした OUT は、SIG と同じ形になります。"
   at 312.5u "落ち着いた後"
   measure swing SIG 250u..500u
   measure swing OUT 250u..500u
@@ -54,8 +54,8 @@ SPK1  OUT GND 8
 @text en
   title Power straight from PWM: a class D amplifier
   V1 "the sound"
-  zoom "on its way up"
-  zoom "once settled"
+  zoom "on its way up" "As SIG goes up, the Highs of SW get longer, and OUT goes up with them."
+  zoom "once settled" "SW only goes between the plus and the minus supply, but smoothed into OUT it has the shape of SIG."
   note "CMP1 compares the sound with a fast triangle, and the higher the sound the longer SW stays High. One of M1 and M2 is always fully on. There is hardly any voltage across a MOSFET that is on, so hardly any heat."
   note "L1 and C1 even out the fast switching of SW, and the shape of the sound is back at OUT. With L1 smaller, more of the 100 kHz is left."
   note "In an amplifier whose transistors are partly on, over a fifth of the power turns into heat even when it is loud. Class D gets some 90 % to the speaker, which is why it is found in things that run on batteries and in small amplifier ICs."

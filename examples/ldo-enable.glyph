@@ -18,8 +18,8 @@ pin U1.VOUT  VOUT  output
   slider BAT1 3V..4.2V
   slider C1 1u..47u
   wave EN VOUT U1.VOUT
-  zoom 0.45m..0.6m "オンにした所"
-  zoom 1.9m..2.6m "オフにした所"
+  zoom 0.45m..0.6m "オンにした所" "EN が上がった直後に、U1 の大きな電流が流れ、VOUT が一気に上がります。コンデンサーをためる電流です。"
+  zoom 1.9m..2.6m "オフにした所" "U1 の電流はすぐ 0 になりますが、VOUT は少し時間をかけて下がります。"
   at 1m
   measure high VOUT
   measure current U1.VOUT
@@ -53,8 +53,8 @@ pin U1.VOUT  VOUT  output
   BAT1 "the battery"
   LOAD1 "a radio module"
   R1 "off at first"
-  zoom "turned on"
-  zoom "turned off"
+  zoom "turned on" "Right after EN goes up there is a large current from U1, and VOUT goes up fast. It fills the capacitor."
+  zoom "turned off" "The current of U1 is 0 at once, but VOUT takes a while to go down."
   note "A regulator with an EN pin makes a voltage and turns it on and off, all in one. The RT9080 takes a mere 2 µA for itself while it is on, and 0.1 µA while it is off."
   note "R1 keeps EN Low while the MCU does not drive its pin yet. Without it, nothing decides whether the regulator is on just after power comes."
   note "As BAT1 goes down, there comes a point where VOUT no longer stays at 3.3 V. At 80 mA, it is enough for the input to be some 0.04 V over the output."

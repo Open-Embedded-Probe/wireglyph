@@ -17,8 +17,8 @@ pin MCU.A1   TWO  analog 12bit
   slider R2 1k..100k
   slider C2 10n..1u
   wave ONE TWO together
-  zoom 0..4m "上がっていく所"
-  zoom 10m..10.5m "揺れの 1 回ずつ"
+  zoom 0..4m "上がっていく所" "ONE が先に、ぎざぎざしながら上がり、TWO は遅れて、なめらかに追いかけます。"
+  zoom 10m..10.5m "揺れの 1 回ずつ" "ONE はまだ揺れていますが、TWO はほとんどまっすぐです。2 段目が、残りの揺れを取っています。"
   at 10.1m "揺れの 1 回ずつ"
   measure swing ONE 10m..12m max 0.1
   measure swing TWO 10m..12m max 0.005
@@ -48,8 +48,8 @@ pin MCU.A1   TWO  analog 12bit
 
 @text en
   title Smoothing PWM: once or twice
-  zoom "climbing"
-  zoom "each swing"
+  zoom "climbing" "ONE goes ahead in a zigzag, and TWO follows later and smoothly."
+  zoom "each swing" "ONE still swings, but TWO is almost straight: the second stage has taken the rest away."
   note "The voltage of C1 still swings with each pulse of the PWM. Smoothed once more by R2 and C2, the swing gets more than 20 times smaller."
   note "To make the swing that small with one stage, R1 or C1 would have to be more than 20 times larger, and it would take that much longer to settle. With two stages it only gets a little slower."
   note "Make R2 about ten times R1. If it is smaller, the second stage takes too much current from the first, and both climb more slowly."

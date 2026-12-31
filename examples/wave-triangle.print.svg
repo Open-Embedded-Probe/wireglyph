@@ -85,7 +85,7 @@
 <text class="amp" x="480" y="210" text-anchor="middle">0.18 mA</text>
 <text class="amp" x="660" y="110" text-anchor="middle">0.18 mA</text>
 <text class="amp" x="403.44" y="265" text-anchor="middle">-4.99 V</text>
-<text class="amp" x="209.56" y="195" text-anchor="middle">-0.01 V</text>
+<text class="amp" x="209.56" y="195" text-anchor="middle">-7.95 mV</text>
 <text class="amp" x="390.44" y="195" text-anchor="middle">0.86 V</text>
 <text class="amp" x="569.56" y="195" text-anchor="middle">-0.97 V</text>
 </g>

@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="728" height="561" viewBox="0 0 728 561" role="img" lang="en">
+<title>Finding how hot a part gets with Ohm's law</title>
+<desc>I1 1 A heat (1 A = 1 W): GND - TJ; R1 5 Ω chip to case: TJ - TC; R2 60 Ω case to air: TC - TA; V1 25 V air (1 V = 1 °C): TA - GND</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.frame rect{stroke-width:1.4;stroke-dasharray:6 4}.frame text{font-weight:650}.flow,.grid,.trace,.ghost,.dig,.now{fill:none;stroke-linejoin:round}.flow{stroke-width:4.5;stroke-linecap:round;opacity:.55}.amp,.state,.lane{font-size:13px;font-weight:650}.gate.on{stroke-width:3.4}.burst{fill-opacity:.3;stroke-width:2;stroke-linejoin:round}.warn{font-weight:650}.off{opacity:.38}.gone{opacity:.22}.tick{font-size:12px}.said{paint-order:stroke;stroke-width:4;stroke-linejoin:round}.band{opacity:.13}.trace{stroke-width:2.4}.two{stroke-dasharray:9 4}.three{stroke-dasharray:2 3.5}.four{stroke-dasharray:11 3 2 3}.key{font-size:13px;font-weight:600}.ghost{stroke-width:1.4;stroke-dasharray:5 4}.dig{stroke-width:2.2}.lamp{stroke-width:1.5}.span{opacity:.1}.tab{opacity:.18}.named{font-size:12.5px;font-weight:650}.whole,.seen{fill-opacity:.16;stroke-width:1.2}.whole{fill:none}.now{stroke-width:1.4}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env,.frame rect{stroke:#6a7280}.frame rect{fill:#f1f4f6}.frame .pin{fill:#1d222b}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}.flow,.now{stroke:#b45309}.head,.amp,.nowdot{fill:#b45309}.bad,.warn{fill:#c81e1e}.burst{fill:#c81e1e;stroke:#c81e1e}.said{stroke:#fbfbfc}.gate,.dig,.lamp{stroke:#4f46e5}.state,.lane.g{fill:#4f46e5}.lane.t{fill:#0f766e}.trace{stroke:#0f766e}.two,.four{stroke:#4f46e5}.three{stroke:#1d222b}.key{fill:#1d222b}.span,.tab,.named,.seen{fill:#0f766e}.seen{stroke:#0f766e}.whole{stroke:#dce0e6}.ghost{stroke:#6a7280}.grid{stroke:#dce0e6}.band,.tick{fill:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env,.frame rect{stroke:#93a0b3}.frame rect{fill:#1b212d}.frame .pin{fill:#e4e8ef}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}.flow,.now{stroke:#fbbf24}.head,.amp,.nowdot{fill:#fbbf24}.bad,.warn{fill:#f87171}.burst{fill:#f87171;stroke:#f87171}.said{stroke:#12161f}.gate,.dig,.lamp{stroke:#a5b4fc}.state,.lane.g{fill:#a5b4fc}.lane.t{fill:#5eead4}.trace{stroke:#5eead4}.two,.four{stroke:#a5b4fc}.three{stroke:#e4e8ef}.key{fill:#e4e8ef}.span,.tab,.named,.seen{fill:#5eead4}.seen{stroke:#5eead4}.whole{stroke:#2c3442}.ghost{stroke:#93a0b3}.grid{stroke:#2c3442}.band,.tick{fill:#93a0b3}}</style>
+<rect class="bg" x="0" y="0" width="728" height="561"/>
+<g transform="translate(107 -120)">
+<path class="flow" d="M160 180H220"/>
+<path class="flow" d="M0 180V270"/>
+<path class="flow" d="M310 180H370"/>
+<path class="flow" d="M470 180V270"/>
+<path class="flow" d="M0 180H160"/>
+<path class="flow" d="M220 180H310"/>
+<path class="flow" d="M370 180H470"/>
+<path class="head" d="M226 173L226 187L237 180Z"/>
+<path class="head" d="M-7 262L7 262L0 251Z"/>
+<path class="head" d="M376 173L376 187L387 180Z"/>
+<path class="head" d="M477 254L463 254L470 265Z"/>
+<g id="net-TJ"><title>TJ</title>
+  <path class="w" d="M0 180H160"/>
+  <path class="w" d="M0 180V195"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M0 255V270"/>
+  <path class="w" d="M470 255V270"/>
+</g>
+<g id="net-TC"><title>TC</title>
+  <path class="w" d="M220 180H310"/>
+</g>
+<g id="net-TA"><title>TA</title>
+  <path class="w" d="M370 180H470"/>
+  <path class="w" d="M470 180V195"/>
+</g>
+<path class="s" d="M-11 270H11M-7 275H7M-3 280H3"/>
+<path class="s" d="M459 270H481M463 275H477M467 280H473"/>
+<g id="R1"><title>R1</title>
+  <g transform="translate(190 180) rotate(-90)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text x="190" y="160" text-anchor="middle"><tspan class="id">R1</tspan><tspan class="v" dx="6">5 Ω</tspan></text>
+  <text class="n" x="190" y="210" text-anchor="middle">chip to case</text>
+</g>
+<g id="I1"><title>I1</title>
+  <g transform="translate(0 225) scale(1 -1)"><path class="w" d="M0 -30V-13M0 13V30"/><circle class="s" cy="0" r="13"/><path class="s" d="M-13 0H13"/><path class="si" d="M0 27l-5 -9h10Z"/></g>
+  <text class="id" x="20" y="221" text-anchor="start">I1</text>
+  <text class="v" x="20" y="240" text-anchor="start">1 A</text>
+  <text class="n" x="20" y="259" text-anchor="start">heat (1 A = 1 W)</text>
+</g>
+<g id="R2"><title>R2</title>
+  <g transform="translate(340 180) rotate(-90)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text x="340" y="160" text-anchor="middle"><tspan class="id">R2</tspan><tspan class="v" dx="6">60 Ω</tspan></text>
+  <text class="n" x="340" y="210" text-anchor="middle">case to air</text>
+</g>
+<g id="V1"><title>V1</title>
+  <g transform="translate(470 225)"><path class="w" d="M0 -30V30"/><circle class="s" cy="0" r="13"/><path class="s" d="M5 -21H12M8.5 -24.5V-17.5"/></g>
+  <text class="id" x="490" y="221" text-anchor="start">V1</text>
+  <text class="v" x="490" y="240" text-anchor="start">25 V</text>
+  <text class="n" x="490" y="259" text-anchor="start">air (1 V = 1 °C)</text>
+</g>
+<text class="net" x="80" y="171" text-anchor="middle">TJ</text>
+<text class="net" x="265" y="171" text-anchor="middle">TC</text>
+<text class="net" x="420" y="171" text-anchor="middle">TA</text>
+<text class="amp" x="190" y="226" text-anchor="middle">1.00 A</text>
+<text class="amp" x="-18" y="230" text-anchor="end">1.00 A</text>
+<text class="amp" x="340" y="226" text-anchor="middle">1.00 A</text>
+<text class="amp" x="452" y="230" text-anchor="end">1.00 A</text>
+<text class="amp" x="80" y="195" text-anchor="middle">90.01 V</text>
+<text class="amp" x="265" y="195" text-anchor="middle">85.01 V</text>
+<text class="amp" x="420" y="195" text-anchor="middle">25.01 V</text>
+</g>
+<g transform="translate(0 186)">
+<path class="grid" d="M94.6 22V288"/><text class="tick" x="94.625" y="304" text-anchor="middle">250 mA</text><path class="grid" d="M162.3 22V288"/><text class="tick" x="162.33333333333334" y="304" text-anchor="middle">500 mA</text><path class="grid" d="M230.0 22V288"/><text class="tick" x="230.04166666666669" y="304" text-anchor="middle">750 mA</text><path class="grid" d="M297.8 22V288"/><text class="tick" x="297.75" y="304" text-anchor="middle">1 A</text><path class="grid" d="M365.5 22V288"/><text class="tick" x="365.4583333333333" y="304" text-anchor="middle">1.25 A</text><path class="grid" d="M433.2 22V288"/><text class="tick" x="433.16666666666663" y="304" text-anchor="middle">1.5 A</text><path class="grid" d="M500.9 22V288"/><text class="tick" x="500.875" y="304" text-anchor="middle">1.75 A</text><path class="grid" d="M568.6 22V288"/><text class="tick" x="568.5833333333334" y="304" text-anchor="middle">2 A</text><path class="grid" d="M636.3 22V288"/><text class="tick" x="636.2916666666667" y="304" text-anchor="middle">2.25 A</text><path class="grid" d="M704.0 22V288"/><text class="tick" x="716" y="304" text-anchor="end">2.5 A</text><text class="lane t" x="379" y="324" text-anchor="middle">I1 heat (1 A = 1 W)</text><text class="lane t" x="54" y="18">TJ to GND, voltage</text><path class="grid" d="M54 136H704"/><text class="tick" x="48" y="140" text-anchor="end">0 V</text><path class="grid" d="M54 36H704"/><text class="tick" x="48" y="40" text-anchor="end">188 V</text><path class="trace" d="M54 119.20L62.13 118.16L70.25 117.12L78.38 116.08L86.50 115.04L94.63 114.00L102.75 112.96L110.88 111.92L119.00 110.88L127.12 109.84L135.25 108.80L143.38 107.76L151.50 106.72L159.63 105.68L167.75 104.64L175.88 103.60L184.00 102.56L192.13 101.52L200.25 100.48L208.38 99.44L216.50 98.40L224.63 97.36L232.75 96.32L240.87 95.28L249.00 94.24L257.13 93.20L265.25 92.16L273.38 91.12L281.50 90.08L289.63 89.04L297.75 88.00L305.88 86.96L314.00 85.92L322.13 84.88L330.25 83.84L338.38 82.80L346.50 81.76L354.62 80.72L362.75 79.68L370.88 78.64L379.00 77.60L387.13 76.56L395.25 75.52L403.38 74.48L411.50 73.44L419.63 72.40L427.75 71.36L435.88 70.32L444.00 69.28L452.13 68.24L460.25 67.20L468.37 66.16L476.50 65.12L484.63 64.08L492.75 63.04L500.88 62.00L509.00 60.96L517.13 59.92L525.25 58.88L533.38 57.84L541.50 56.80L549.63 55.76L557.75 54.72L565.88 53.68L574.00 52.64L582.13 51.60L590.25 50.56L598.37 49.52L606.50 48.48L614.63 47.44L622.75 46.40L630.88 45.36L639.00 44.32L647.13 43.28L655.25 42.24L663.38 41.20L671.50 40.16L679.62 39.12L687.75 38.08L695.88 37.04L704 36.00"/><text class="lane t" x="54" y="162">TC to GND, voltage</text><path class="grid" d="M54 280H704"/><text class="tick" x="48" y="284" text-anchor="end">0 V</text><path class="grid" d="M54 180H704"/><text class="tick" x="48" y="184" text-anchor="end">175 V</text><path class="trace" d="M54 262.29L62.13 261.26L70.25 260.23L78.38 259.20L86.50 258.17L94.63 257.14L102.75 256.12L110.88 255.09L119.00 254.06L127.12 253.03L135.25 252.00L143.38 250.97L151.50 249.94L159.63 248.92L167.75 247.89L175.88 246.86L184.00 245.83L192.13 244.80L200.25 243.77L208.38 242.74L216.50 241.72L224.63 240.69L232.75 239.66L240.87 238.63L249.00 237.60L257.13 236.57L265.25 235.54L273.38 234.52L281.50 233.49L289.63 232.46L297.75 231.43L305.88 230.40L314.00 229.37L322.13 228.34L330.25 227.32L338.38 226.29L346.50 225.26L354.62 224.23L362.75 223.20L370.88 222.17L379.00 221.14L387.13 220.12L395.25 219.09L403.38 218.06L411.50 217.03L419.63 216.00L427.75 214.97L435.88 213.94L444.00 212.92L452.13 211.89L460.25 210.86L468.37 209.83L476.50 208.80L484.63 207.77L492.75 206.74L500.88 205.71L509.00 204.69L517.13 203.66L525.25 202.63L533.38 201.60L541.50 200.57L549.63 199.54L557.75 198.51L565.88 197.49L574.00 196.46L582.13 195.43L590.25 194.40L598.37 193.37L606.50 192.34L614.63 191.31L622.75 190.29L630.88 189.26L639.00 188.23L647.13 187.20L655.25 186.17L663.38 185.14L671.50 184.11L679.62 183.09L687.75 182.06L695.88 181.03L704 180.00"/><path class="now" d="M297.75 22V288"/><circle class="nowdot" cx="297.75" cy="88.00106652449547" r="4.5"/><text class="amp said" x="288.75" y="78.00106652449547" text-anchor="end">90.01 V</text><circle class="nowdot" cx="297.75" cy="231.4297957433551" r="4.5"/><text class="amp said" x="288.75" y="221.4297957433551" text-anchor="end">85.01 V</text>
+</g>
+<text class="n" x="24" y="542">Assumed: a source of current gives it up to 200 V.</text>
+</svg>

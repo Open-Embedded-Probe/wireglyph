@@ -22,8 +22,8 @@ pin MCU.COL2  COL2  input
 
 @show
   wave COL1 COL2
-  zoom 0..1m "1 行目を調べている間"
-  zoom 1m..2m "2 行目を調べている間"
+  zoom 0..1m "1 行目を調べている間" "COL1 も COL2 も下がります。SW1 と SW2 が押されているので、これは正しい読み方です。"
+  zoom 1m..2m "2 行目を調べている間" "COL2 も下がっています。でも SW4 は押していません。ほかの 3 つのボタンを回り道して、電流が流れたからです。"
   at 1.5m
   note "2 行目を引いている間、COL2 が Low になります。マイコンからは、2 行目と 2 列目の交わる SW4 が押されたように見えますが、SW4 は開いたままです。"
   note "電流の道をたどると理由が分かります。COL2 から SW2 を通って ROW1 へ、そこから SW1 を逆向きに通って COL1 へ、さらに SW3 を通って ROW2 へ流れています。"
@@ -50,8 +50,8 @@ pin MCU.COL2  COL2  input
 
 @text en
   title Three keys pressed make a fourth look pressed
-  zoom "looking at row 1"
-  zoom "looking at row 2"
+  zoom "looking at row 1" "COL1 and COL2 both go down. SW1 and SW2 are pressed, so this is right."
+  zoom "looking at row 2" "COL2 is down as well, though nobody presses SW4. A current has taken the way round through the other three buttons."
   SW4 "not pressed"
   note "While row 2 is pulled, COL2 is Low. To the MCU it looks as if SW4, where row 2 and column 2 meet, were pressed, but SW4 is open."
   note "The way the current takes shows why: from COL2 through SW2 to ROW1, from there backwards through SW1 to COL1, and on through SW3 to ROW2."

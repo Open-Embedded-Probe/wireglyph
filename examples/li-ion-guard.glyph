@@ -24,8 +24,8 @@ pin U1.OC   OC   output
   slider BAT1 2V..4.4V
   slider R4 0.1..10
   wave BAT1 CS OD OC
-  zoom 25m..45m "流しすぎて切れる"
-  zoom 75m..110m "負荷を外すと戻る"
+  zoom 25m..45m "流しすぎて切れる" "電流が増えて CS が上がっても、すぐには切れません。少し続いてから OD が下がり、電流が止まります。"
+  zoom 75m..110m "負荷を外すと戻る" "負荷を外すと、CS が下がり、OD が High に戻ります。"
   at 35m "流しすぎて切れる"
   note "リチウムイオン電池は、使いすぎても、充電しすぎても、一度に流しすぎても傷み、火が出ることもあります。DW01A は、電池の電圧と電流を見張り、危ない時に 2 つの MOSFET で電池を切り離します。市販の充電モジュールや、保護回路付きの電池に、よく入っています。"
   note "電流は、2 つの MOSFET で落ちる電圧として、CS で測ります。R3 だけの 0.3 A では約 25 mV です。R4 もつなぐと約 2.6 A になり、CS が 0.15 V を超えます。10 ms 続くと OD が Low になり、M1 が切れます。負荷をすべて外すと、元に戻ります。"
@@ -61,8 +61,8 @@ pin U1.OC   OC   output
   M2 "cuts what flows in"
   R3 "a usual load"
   R4 "too much"
-  zoom "too much, so it is cut off"
-  zoom "back once the load is gone"
+  zoom "too much, so it is cut off" "The current grows and CS goes up, but it is not cut off at once. A little later OD goes down and the current stops."
+  zoom "back once the load is gone" "With the load gone CS goes down, and OD is back to High."
   note "A lithium-ion battery is harmed, and may catch fire, when it is used up too far, charged too far, or made to give too much at once. A DW01A watches its voltage and its current, and cuts the battery off with two MOSFETs when there is danger. Many charger modules, and batteries sold as protected, have one inside."
   note "The current is measured at CS, as the voltage that is left over the two MOSFETs. For the 0.3 A of R3 alone that is some 25 mV. With R4 it is some 2.6 A, and CS goes over 0.15 V. After 10 ms of that OD goes Low and M1 turns off. It is all back once every load is taken off."
   note "It cuts off at 0.15 V ÷ the resistance of both MOSFETs. With ones of less resistance more may flow."

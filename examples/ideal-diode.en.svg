@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="769" height="512" viewBox="0 0 769 512" role="img" lang="en">
+<title>An ideal diode: one that loses hardly any voltage</title>
+<desc>V1 5 V: IN - GND; D1: IN - OUT1; R1 50 Ω what it feeds: OUT1 - GND; ID1 CH213: OUT2 - IN - GND; R2 50 Ω what it feeds: OUT2 - GND</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.frame rect{stroke-width:1.4;stroke-dasharray:6 4}.frame text{font-weight:650}.flow,.grid,.trace,.ghost,.dig,.now{fill:none;stroke-linejoin:round}.flow{stroke-width:4.5;stroke-linecap:round;opacity:.55}.amp,.state,.lane{font-size:13px;font-weight:650}.gate.on{stroke-width:3.4}.burst{fill-opacity:.3;stroke-width:2;stroke-linejoin:round}.warn{font-weight:650}.off{opacity:.38}.gone{opacity:.22}.tick{font-size:12px}.said{paint-order:stroke;stroke-width:4;stroke-linejoin:round}.band{opacity:.13}.trace{stroke-width:2.4}.two{stroke-dasharray:9 4}.three{stroke-dasharray:2 3.5}.four{stroke-dasharray:11 3 2 3}.key{font-size:13px;font-weight:600}.ghost{stroke-width:1.4;stroke-dasharray:5 4}.dig{stroke-width:2.2}.lamp{stroke-width:1.5}.span{opacity:.1}.tab{opacity:.18}.named{font-size:12.5px;font-weight:650}.whole,.seen{fill-opacity:.16;stroke-width:1.2}.whole{fill:none}.now{stroke-width:1.4}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env,.frame rect{stroke:#6a7280}.frame rect{fill:#f1f4f6}.frame .pin{fill:#1d222b}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}.flow,.now{stroke:#b45309}.head,.amp,.nowdot{fill:#b45309}.bad,.warn{fill:#c81e1e}.burst{fill:#c81e1e;stroke:#c81e1e}.said{stroke:#fbfbfc}.gate,.dig,.lamp{stroke:#4f46e5}.state,.lane.g{fill:#4f46e5}.lane.t{fill:#0f766e}.trace{stroke:#0f766e}.two,.four{stroke:#4f46e5}.three{stroke:#1d222b}.key{fill:#1d222b}.span,.tab,.named,.seen{fill:#0f766e}.seen{stroke:#0f766e}.whole{stroke:#dce0e6}.ghost{stroke:#6a7280}.grid{stroke:#dce0e6}.band,.tick{fill:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env,.frame rect{stroke:#93a0b3}.frame rect{fill:#1b212d}.frame .pin{fill:#e4e8ef}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}.flow,.now{stroke:#fbbf24}.head,.amp,.nowdot{fill:#fbbf24}.bad,.warn{fill:#f87171}.burst{fill:#f87171;stroke:#f87171}.said{stroke:#12161f}.gate,.dig,.lamp{stroke:#a5b4fc}.state,.lane.g{fill:#a5b4fc}.lane.t{fill:#5eead4}.trace{stroke:#5eead4}.two,.four{stroke:#a5b4fc}.three{stroke:#e4e8ef}.key{fill:#e4e8ef}.span,.tab,.named,.seen{fill:#5eead4}.seen{stroke:#5eead4}.whole{stroke:#2c3442}.ghost{stroke:#93a0b3}.grid{stroke:#2c3442}.band,.tick{fill:#93a0b3}}</style>
+<rect class="bg" x="0" y="0" width="769" height="512"/>
+<g transform="translate(107 -115)">
+<path class="flow" d="M130 180H190"/>
+<path class="flow" d="M0 180V270"/>
+<path class="flow" d="M390 180H360"/>
+<path class="flow" d="M390 180H420"/>
+<path class="flow" d="M290 180V270"/>
+<path class="flow" d="M520 180V270"/>
+<path class="flow" d="M190 180H290"/>
+<path class="flow" d="M290 180H360"/>
+<path class="flow" d="M0 180H130"/>
+<path class="flow" d="M420 180H520"/>
+<path class="head" d="M124 187L124 173L113 180Z"/>
+<path class="head" d="M7 254L-7 254L0 265Z"/>
+<path class="head" d="M426 173L426 187L437 180Z"/>
+<path class="head" d="M283 262L297 262L290 251Z"/>
+<path class="head" d="M527 254L513 254L520 265Z"/>
+<g id="net-OUT1"><title>OUT1</title>
+  <path class="w" d="M0 180H130"/>
+  <path class="w" d="M0 180V195"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M390 210V224"/>
+  <path class="w" d="M0 255V270"/>
+  <path class="w" d="M290 255V270"/>
+  <path class="w" d="M520 255V270"/>
+</g>
+<g id="net-IN"><title>IN</title>
+  <path class="w" d="M190 180H360"/>
+  <path class="w" d="M290 180V195"/>
+</g>
+<g id="net-OUT2"><title>OUT2</title>
+  <path class="w" d="M420 180H520"/>
+  <path class="w" d="M520 180V195"/>
+</g>
+<path class="s" d="M-11 270H11M-7 275H7M-3 280H3"/>
+<path class="s" d="M379 224H401M383 229H397M387 234H393"/>
+<path class="s" d="M279 270H301M283 275H297M287 280H293"/>
+<path class="s" d="M509 270H531M513 275H527M517 280H523"/>
+<g id="D1"><title>D1</title>
+  <g transform="translate(160 180) rotate(-90) scale(1 -1)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-7 14H-11V9H11V4H7"/><path class="w" d="M0 -9V9"/></g>
+  <text class="id" x="160" y="160" text-anchor="middle">D1</text>
+</g>
+<g id="R1"><title>R1</title>
+  <g transform="translate(0 225)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="20" y="221" text-anchor="start">R1</text>
+  <text class="v" x="20" y="240" text-anchor="start">50 Ω</text>
+  <text class="n" x="20" y="259" text-anchor="start">what it feeds</text>
+</g>
+<g id="ID1"><title>ID1</title>
+  <g transform="translate(390 180)"><path class="w" d="M-30 0H-22M22 0H30M0 22V30"/><path class="s" d="M-22 -18H22V22H-22ZM-22 0H-7M7 0H22M-7 -9V9L7 0ZM7 -9V9"/></g>
+  <text x="390" y="155" text-anchor="middle"><tspan class="id">ID1</tspan><tspan class="v" dx="6">CH213</tspan></text>
+</g>
+<g id="V1"><title>V1</title>
+  <g transform="translate(290 225)"><path class="w" d="M0 -30V30"/><circle class="s" cy="0" r="13"/><path class="s" d="M5 -21H12M8.5 -24.5V-17.5"/></g>
+  <text class="id" x="310" y="221" text-anchor="start">V1</text>
+  <text class="v" x="310" y="240" text-anchor="start">5 V</text>
+</g>
+<g id="R2"><title>R2</title>
+  <g transform="translate(520 225)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="540" y="221" text-anchor="start">R2</text>
+  <text class="v" x="540" y="240" text-anchor="start">50 Ω</text>
+  <text class="n" x="540" y="259" text-anchor="start">what it feeds</text>
+</g>
+<circle class="dot" cx="290" cy="180" r="3.6"/>
+<text class="net" x="65" y="171" text-anchor="middle">OUT1</text>
+<text class="net" x="240" y="171" text-anchor="middle">IN</text>
+<text class="net" x="470.44" y="171" text-anchor="middle">OUT2</text>
+<text class="amp" x="160" y="210" text-anchor="middle">92.9 mA</text>
+<text class="amp" x="-18" y="230" text-anchor="end">92.9 mA</text>
+<text class="amp" x="272" y="230" text-anchor="end">192.6 mA</text>
+<text class="amp" x="502" y="230" text-anchor="end">99.6 mA</text>
+<text class="amp" x="65" y="195" text-anchor="middle">4.65 V</text>
+<text class="amp" x="240" y="195" text-anchor="middle">5.00 V</text>
+<text class="amp" x="470.44" y="195" text-anchor="middle">4.98 V</text>
+</g>
+<g transform="translate(0 191)">
+<path class="grid" d="M54.0 22V196"/><text class="tick" x="54" y="212" text-anchor="middle">-5 V</text><path class="grid" d="M123.1 22V196"/><text class="tick" x="123.1" y="212" text-anchor="middle">-4 V</text><path class="grid" d="M192.2 22V196"/><text class="tick" x="192.2" y="212" text-anchor="middle">-3 V</text><path class="grid" d="M261.3 22V196"/><text class="tick" x="261.3" y="212" text-anchor="middle">-2 V</text><path class="grid" d="M330.4 22V196"/><text class="tick" x="330.4" y="212" text-anchor="middle">-1 V</text><path class="grid" d="M399.5 22V196"/><text class="tick" x="399.5" y="212" text-anchor="middle">0 V</text><path class="grid" d="M468.6 22V196"/><text class="tick" x="468.6" y="212" text-anchor="middle">1 V</text><path class="grid" d="M537.7 22V196"/><text class="tick" x="537.7" y="212" text-anchor="middle">2 V</text><path class="grid" d="M606.8 22V196"/><text class="tick" x="606.8" y="212" text-anchor="middle">3 V</text><path class="grid" d="M675.9 22V196"/><text class="tick" x="675.9" y="212" text-anchor="middle">4 V</text><path class="grid" d="M745.0 22V196"/><text class="tick" x="745" y="212" text-anchor="middle">5 V</text><text class="lane t" x="399.5" y="232" text-anchor="middle">V1</text><text class="lane t" x="54" y="18">OUT1, OUT2 to GND, voltage</text><path class="grid" d="M54 188H745"/><text class="tick" x="48" y="192" text-anchor="end">0 V</text><path class="grid" d="M54 48H745"/><text class="tick" x="48" y="52" text-anchor="end">5 V</text><path class="trace" d="M54 188.00L62.64 188.00L71.28 188.00L79.91 188.00L88.55 188.00L97.19 188.00L105.83 188.00L114.46 188.00L123.10 188.00L131.74 188.00L140.38 188.00L149.01 188.00L157.65 188.00L166.29 188.00L174.93 188.00L183.56 188.00L192.20 188.00L200.84 188.00L209.47 188.00L218.11 188.00L226.75 188.00L235.39 188.00L244.03 188.00L252.66 188.00L261.30 188.00L269.94 188.00L278.57 188.00L287.21 188.00L295.85 188.00L304.49 188.00L313.13 188.00L321.76 188.00L330.40 188.00L339.04 188.00L347.68 188.00L356.31 188.00L364.95 188.00L373.59 188.00L382.23 188.00L390.86 188.00L399.50 188.00L408.14 187.97L416.77 187.09L425.41 184.59L434.05 181.56L442.69 178.37L451.32 175.09L459.96 171.76L468.60 168.41L477.24 165.03L485.88 161.63L494.51 158.23L503.15 154.81L511.79 151.38L520.42 147.95L529.06 144.52L537.70 141.08L546.34 137.63L554.98 134.18L563.61 130.73L572.25 127.28L580.89 123.82L589.52 120.36L598.16 116.90L606.80 113.44L615.44 109.97L624.08 106.51L632.71 103.04L641.35 99.57L649.99 96.10L658.63 92.63L667.26 89.16L675.90 85.68L684.54 82.21L693.17 78.74L701.81 75.26L710.45 71.79L719.09 68.31L727.73 64.83L736.36 61.35L745 57.88"/><path class="trace two" d="M54 188.00L62.64 188.00L71.28 188.00L79.91 188.00L88.55 188.00L97.19 188.00L105.83 188.00L114.46 188.00L123.10 188.00L131.74 188.00L140.38 188.00L149.01 188.00L157.65 188.00L166.29 188.00L174.93 188.00L183.56 188.00L192.20 188.00L200.84 188.00L209.47 188.00L218.11 188.00L226.75 188.00L235.39 188.00L244.03 188.00L252.66 188.00L261.30 188.00L269.94 188.00L278.57 188.00L287.21 188.00L295.85 188.00L304.49 188.00L313.13 188.00L321.76 188.00L330.40 188.00L339.04 188.00L347.68 188.00L356.31 188.00L364.95 188.00L373.59 188.00L382.23 188.00L390.86 188.00L399.50 187.76L408.14 184.42L416.77 180.96L425.41 177.49L434.05 174.02L442.69 170.54L451.32 167.05L459.96 163.57L468.60 160.09L477.24 156.60L485.88 153.12L494.51 149.63L503.15 146.14L511.79 142.66L520.42 139.17L529.06 135.68L537.70 132.20L546.34 128.71L554.98 125.22L563.61 121.74L572.25 118.25L580.89 114.76L589.52 111.27L598.16 107.79L606.80 104.30L615.44 100.81L624.08 97.32L632.71 93.84L641.35 90.35L649.99 86.86L658.63 83.37L667.26 79.89L675.90 76.40L684.54 72.91L693.17 69.42L701.81 65.94L710.45 62.45L719.09 58.96L727.73 55.48L736.36 51.99L745 48.50"/><path class="now" d="M745 22V196"/><path class="trace" d="M54.0 33h26"/><text class="key said" x="86.0" y="37">OUT1: 4.65 V</text><path class="trace two" d="M198.2 33h26"/><text class="key said" x="230.2" y="37">OUT2: 4.98 V</text><circle class="nowdot" cx="745" cy="57.87673995062272" r="3.5"/><circle class="nowdot" cx="745" cy="48.50030428347702" r="3.5"/>
+</g>
+<text class="n" x="24" y="455">Assumed: CH213 lets a current through one way only, over 160 mΩ, and no more than 1.3 A (250 mA with</text>
+<text class="n" x="24" y="474">its output under 950 mV); that it stops when it is too hot is left out; Vf of a Schottky diode is about 0.3</text>
+<text class="n" x="24" y="493">V.</text>
+</svg>

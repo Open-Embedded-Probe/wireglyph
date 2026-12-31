@@ -23,8 +23,8 @@ pin U1.DRAIN1   D1    open-drain
 @show
   slider L1 50m..500m
   wave RCK D0 D1 L1 LOAD1
-  zoom 0.95m..1.07m "0x03 を送る"
-  zoom 2.98m..3.3m "0x02 を送る"
+  zoom 0.95m..1.07m "0x03 を送る" "送っている間は何も変わりません。RCK が上がった瞬間に、D0 と D1 が同時に下がります。"
+  zoom 2.98m..3.3m "0x02 を送る" "D0 が、12 V をはるかに超えて跳ね上がります。その間に、L1 の電流が急いでなくなります。"
   at 2m
   measure high D0
   note "TPIC6B595 は、74HC595 と同じように、1 ビットずつ受け取って 8 本の端子に並べる IC です。違うのは出力で、GND へ引くだけの MOSFET になっています。1 本に 150 mA まで流せて、50 V まで耐えるので、12 V や 24 V の部品をそのままつなげます。"
@@ -56,8 +56,8 @@ pin U1.DRAIN1   D1    open-drain
   title Switching up to eight parts at 12 V over three lines
   L1 "the coil of a relay"
   LOAD1 "an LED strip"
-  zoom "0x03 is sent"
-  zoom "0x02 is sent"
+  zoom "0x03 is sent" "Nothing changes while it is sent. As RCK goes up, D0 and D1 go down together."
+  zoom "0x02 is sent" "D0 shoots up far beyond 12 V, and meanwhile the current of L1 goes quickly."
   note "A TPIC6B595 takes one bit after the other and puts them on eight pins, as a 74HC595 does. What is different are its outputs: MOSFETs that only pull to GND. Each stands 150 mA and 50 V, so parts at 12 V or 24 V are joined to it as they are."
   note "A pin that was sent a 1 pulls to GND, and current flows through what is on it. With a 0 it lets go. All eight change together as RCK goes High. Join SEROUT to the SER of the next one, and the same three lines do for 16, 24 and more."
   note "The coil of a relay makes a high voltage at the moment it is cut off. This IC holds that at some 50 V inside, so a small relay needs no diode. While it does, that turns into heat inside."

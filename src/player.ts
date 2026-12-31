@@ -19,6 +19,8 @@ import { addLanguages, langFor, langOf, LANGS, WORDS, wordsOf, type Lang, type W
 const { source, options, words, facts, known } = JSON.parse(document.getElementById("data")!.textContent!) as { source: string; options: RenderOptions; words: Record<Lang, Words>; facts: Record<string, string>[]; known: Record<Lang, Record<string, Known>> };
 addLanguages(words);
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, props: Partial<HTMLElementTagNameMap[K]> = {}, ...kids: (Node | string)[]): HTMLElementTagNameMap[K] => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+/** A text with its links: [words](page.html), or to a place on the web. */
+const linked = (text: string): (Node | string)[] => text.split(/(\[[^\]]+\]\((?:[\w-]+\.html|https:\/\/[^\s)]+)\))/).filter(Boolean).map((s) => { const m = /^\[([^\]]+)\]\((.+)\)$/.exec(s); return m ? el("a", { href: m[2]! }, m[1]!) : s; });
 const range = (max: number) => el("input", { type: "range", min: "0", max: String(max), step: "1" });
 
 // sliders go through the values parts are sold in
@@ -98,7 +100,15 @@ function show(lang: Lang, kept?: Kept): Shown {
 
   const ghost = el("p", { className: "ghosted" }, L(steady ? "curve" : "ghost"));
   const helps = doc.learn.needs.length + doc.learn.asides.length + doc.learn.steps.length + doc.learn.calcs.length > 0 && doc.show.notes.length > 0;
-  if (helps) note.append(el("div", { className: "learn" }, el("h2", {}, L("overview")), ...doc.show.notes.map((s) => el("p", {}, s))));
+  if (helps) note.append(el("div", { className: "learn" }, el("h2", {}, L("overview")), ...doc.show.notes.map((s) => el("p", {}, ...linked(s)))));
+  // the parts to look closer at, each with what there is to see in it
+  if (helps && doc.show.zooms.some((z) => z.says)) note.firstElementChild!.append(el("h2", {}, L("closer")), el("p", { className: "small" }, L("closerHow", L("all"))), el("ul", {}, ...doc.show.zooms.flatMap((z, k) => {
+    // what is seen in it is told with the button that shows it
+    if (!z.says) return [];
+    const b = el("button", { type: "button", className: "look" }, z.name);
+    b.addEventListener("click", () => { part(k); views.scrollIntoView({ behavior: "smooth", block: "nearest" }); });
+    return [el("li", {}, b, z.says)];
+  })));
   note.append(...[...(helps ? [] : doc.show.notes), ...(readersOf(doc).length && (!steady || sliders.length) ? [L("band")] : []), bytesNote(doc), ...(sliders.length || toggles.length ? [ghost] : []), doc.show.response ? L("small") : "", joinedOf(doc, l), assumedOf(doc)].filter(Boolean).map((s) => (typeof s === "string" ? el("p", {}, s) : s)));
 
   // the circuit alone, and its waves alone, to copy as an image or to save
@@ -153,7 +163,7 @@ function show(lang: Lang, kept?: Kept): Shown {
   };
   const goes = (step: (typeof told)[number]): string => [...(step.t === null ? [] : [showValue(step.t, "s")]), ...sliders.filter((s) => step.sets.has(s.refs[0]!)).map((s) => `${s.refs.join(", ")} = ${sayOf(s.e, step.sets.get(s.refs[0]!)!)}`), ...step.out.map((ref) => `${ref} ✕`)].join(", ");
   document.getElementById("learn")!.replaceChildren(
-    ...(["why", "care"] as const).flatMap((kind) => { const own = asides.filter((a) => a.kind === kind); return own.length ? [el("h2", {}, L(kind)), ...own.map((a) => el("aside", { className: kind }, el("h3", {}, a.title), el("p", {}, a.text)))] : []; }),
+    ...(["why", "care"] as const).flatMap((kind) => { const own = asides.filter((a) => a.kind === kind); return own.length ? [el("h2", {}, L(kind)), ...own.map((a) => el("aside", { className: kind }, el("h3", {}, a.title), el("p", {}, ...linked(a.text))))] : []; }),
     ...(needs.length ? [el("h2", {}, L("before")), ...needs.flatMap((n) => { const it = "title" in n ? n : known[lang]?.[n.key]; return it ? [el("details", {}, el("summary", {}, it.title), el("p", {}, it.text), ...("sum" in it && it.sum ? [el("p", { className: "sum" }, it.sum)] : []))] : []; })] : []),
     ...(told.length ? [el("h2", {}, L("happens")), el("p", { className: "small" }, L(told.some((s) => goes(s)) ? "happensHow" : "asFirst")), el("ol", {}, ...told.map((s, k) => { const how = goes(s), b = el("button", { type: "button" }, how); b.addEventListener("click", () => press(s)); return el("li", {}, ...(how ? [b] : []), putIn(s.text, facts[k] ?? {})); }))] : []),
     ...(calcs.length ? [el("h2", {}, L("working")), ...(sliders.length ? [el("p", { className: "small" }, L("workingHow"))] : []), el("ol", {}, ...calcs.map((c, k) => el("li", {}, c.text, sums[k]!)))] : []));

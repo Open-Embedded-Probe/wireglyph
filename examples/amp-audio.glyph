@@ -22,7 +22,7 @@ SPK1  SP  GND 8
   wave SIG OUT together
   wave SP
   wave Q1 Q2 together
-  zoom 16m..20m "落ち着いた後"
+  zoom 16m..20m "落ち着いた後" "SP が上がる半分では Q1 に、下がる半分では Q2 に電流が流れています。"
   at 18.25m "落ち着いた後"
   measure swing SIG 16m..20m
   measure swing SP 16m..20m
@@ -55,7 +55,7 @@ SPK1  SP  GND 8
 @text en
   title Sound from an MCU, made loud enough for a speaker
   V1 "DAC of the MCU"
-  zoom "once settled"
+  zoom "once settled" "In the half where SP is up the current is in Q1, and in the half where it is down, in Q2."
   note "The DAC of an MCU, or its PWM once smoothed, gives a few mA. To swing a speaker of 8 Ω by 1.5 V takes about 190 mA. Q1 and Q2 bring that from the supply, and OP1 only has to move their bases."
   note "R1 and R2 put P at 2.5 V, the middle of the supply. C1 passes only what swings on SIG. So does C3 on the way to the speaker, which would otherwise carry a current from those 2.5 V all the time."
   note "What swings grows by 1 + R3 / R4, here 2.5 times. Since it is fed back from OUT through R3, OP1 makes up for the 0.7 V or so that are missing on either side when Q1 and Q2 take over from each other."

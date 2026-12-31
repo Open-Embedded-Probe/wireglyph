@@ -18,7 +18,7 @@ SW1   VBAT IN
 @show
   slider MOT1 100m..2
   wave MOT1 OUT
-  zoom 15m..80m "回り始め"
+  zoom 15m..80m "回り始め" "モーターの電流は初めが大きく、回るにつれて減ります。OUT も、それと同じ形で動きます。"
   at 25m "回り始め"
   note "ACS712 は、電流が作る磁気を測る IC です。電流は IP+ から IP- へ、1.2 mΩ しかない太い金属を通るだけなので、ほとんど何も失いません。2 A でも 2.4 mV です。"
   note "測る側は、電流の通り道とつながっていません。モーターの 12 V や雑音が、マイコンへ直接来ないのが利点です。電源側でも GND 側でも、同じように入れられます。"
@@ -47,7 +47,7 @@ SW1   VBAT IN
 
 @text en
   title Measuring a current by its magnetic field with an ACS712
-  zoom "starting to turn"
+  zoom "starting to turn" "The current of the motor is large at first and falls as it turns. OUT has the same shape."
   note "An ACS712 measures the magnetic field that a current makes. The current only goes from IP+ to IP- through a thick piece of metal of 1.2 mΩ, so next to nothing is lost: 2.4 mV at 2 A."
   note "The side that measures is not joined to the way of the current. The 12 V of the motor and its noise do not reach the MCU directly. It works the same on the side of the supply and on that of ground."
   note "Without a current OUT is at half the supply, 2.5 V. In the version for 5 A it goes up by 0.185 V for each ampere, and down when the current comes the other way. For 20 A that is 0.1 V, and for 30 A 0.066 V."

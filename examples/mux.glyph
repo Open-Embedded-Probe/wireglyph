@@ -17,7 +17,7 @@ pin MCU.ADC  Y    analog 12bit
   slider VR1 0%..100%
   slider VR2 0%..100%
   wave Y
-  zoom 95u..130u "切り替わる所"
+  zoom 95u..130u "切り替わる所" "選ぶ相手が切り替わっても、Y はすぐには動かず、徐々に新しい電圧へ移ります。落ち着く前に読むと、間違えます。"
   at 150u
   note "SPDT1 はアナログスイッチです。リレーと同じように 2 つの線のどちらかを選びますが、動く部品はなく、SEL の電圧で切り替わります。電圧をそのまま通すので、High と Low だけでなく、つまみの途中の電圧も読めます。"
   note "D5 が Low の間は A、High の間は B が Y につながります。アナログ入力が足りない時に、端子 1 つで 2 つを順番に読めます。同じ仕組みで 8 つや 16 を選ぶ IC もあります。"
@@ -48,7 +48,7 @@ pin MCU.ADC  Y    analog 12bit
   VR1 "knob 1"
   VR2 "knob 2"
   SPDT1 "analog switch"
-  zoom "as it goes over"
+  zoom "as it goes over" "The other source is chosen, but Y does not jump. It moves over gradually, and whoever reads it too soon reads it wrong."
   note "SPDT1 is an analog switch. Like a relay it picks one of two lines, but nothing in it moves: the voltage of SEL switches it. It passes a voltage on as it is, so not only High and Low but anything between, as from a knob, can be read."
   note "While D5 is Low, A is joined to Y, and while it is High, B. Where there are too few analog inputs, one pin reads two voltages in turn. There are ICs that pick one of 8 or 16 in the same way."
   note "Just after the switch goes over, Y still has the voltage from before: it takes time to charge C1 anew. The larger C1, the longer a program has to wait before it reads. At 100 nF, Y does not get there before the next change."

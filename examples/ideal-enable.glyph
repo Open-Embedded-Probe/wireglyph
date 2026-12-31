@@ -1,0 +1,78 @@
+title EN 付きの理想ダイオード：切ると、どちら向きにも流れない
+power V33 3.3
+C1     OUT GND  10u
+R1     OUT GND  66 "センサー"
+V2     EXT GND  5V 1 "別の電源"
+SW1    EXT OUT
+part MCU 3.3V
+part U1  MAX40200
+pin MCU.D5  EN   output
+pin U1.EN   EN   input
+pin U1.VDD  V33  power
+pin U1.OUT  OUT  output
+
+@drive
+  time 9m
+  MCU.D5 on 1m..5.5m
+  SW1 on 3m..4m 7m..8m
+
+@show
+  slider C1 1u..20u
+  wave EN OUT U1.OUT
+  zoom 0.9m..1.3m "オンにした所" "EN が上がると、OUT がまっすぐ 3.3 V まで上がります。その間だけ、C1 をためる大きな電流が U1 に流れます。"
+  zoom 2.8m..4.6m "オンのまま、別の電源をつないだ所" "OUT が 3.3 V より高くなった瞬間に、U1 の電流が 0 になります。外した後は、OUT が 3.3 V に下がった所で、また流れ始めます。"
+  zoom 5.3m..8.6m "切ってから、つないだ所" "EN が Low の間は、OUT が低くても高くても、U1 の電流は 0 のままです。"
+  at 2m
+  measure current U1.OUT max 1
+  note "U1 の MAX40200 は、入り切りする端子（EN）の付いた理想ダイオードです。EN が High の間は一方向にだけ流し、Low にすると、どちら向きにも流しません。センサーの電源を切るスイッチと、逆流を止めるダイオードの、2 つの役を 1 個でこなします。"
+  note "SW1 は、センサーの側に別の 5 V がつながることを表しています。開発中に USB から電源をとった時や、予備の電池につないだ時に起こります。"
+  note "U1 がオンの間につないでも、切っている間につないでも、V33 の側へは流れ込みません。ふつうの[EN で電源をゆっくり入れる](load-switch.html)のようなスイッチの中には、切っていても、中のダイオードを通って逆に流れるものがあります。"
+
+@learn
+  need ideal-diode body-diode inrush low-high-side
+  why "なぜ、逆に流れると困るのか" "3.3 V で動く V33 の側に 5 V が入り、マイコンや、つながっているほかの部品が壊れることがあるからです。壊れなくても、電源を切ったはずのマイコンが、半端な電圧で動き続けることがあります。"
+  why "なぜ、MOSFET 1 つでは、両方向を切れないのか" "MOSFET の中には、必ずダイオードが 1 つあるからです。片方の向きは、オフにしても止まりません。部品で作る時は、2 つを向かい合わせにします。EN 付きの理想ダイオードは、それを中で済ませています。"
+  care "EN を、つながないままにしない" "MAX40200 の EN は、中で High の側へ引かれています。何もつながないと、オンになります。マイコンが起動するまで切っておきたい時は、100 kΩ を GND との間に付けます。"
+  care "CE や EN の働きは、品番で違う" "似た IC の LM66100 は、端子の名前が CE で、Low でオンになります。しかも、切っていても、入口から出口へは中のダイオードを通って流れます。負荷の電源を切る目的には使えません。データシートの、切った時の説明を必ず読みます。"
+  care "コンデンサーを、両側に付ける" "データシートでは、入口と出口に 0.33 µF 以上ずつが必要です。ただし、出口を大きくしすぎると、オンにした瞬間の電流が限りの 1 A を超えます。この IC は、流しすぎを抑えてくれません。"
+  step 0.5m "EN が Low です。U1 は切れていて、OUT は {V(OUT)}、センサーに電流は流れません。"
+  step 1.05m "EN を High にしました。U1 が OUT を上げていく途中で、今は {V(OUT)} です。C1 をためるために、U1 には {I(U1.OUT)} が流れています。"
+  step 2m "OUT は {V(OUT)} に落ち着きました。3.3 V から失ったのは、わずか 0.02 V ほどです。センサーには {I(R1)} が流れます。"
+  step 3.5m "オンのまま、別の 5 V がつながりました。OUT は {V(OUT)} で、V33 より高くなっています。U1 は自動で電流を止め、{I(U1.OUT)} です。V33 は 3.3 V のまま守られています。"
+  step 6.5m "別の電源を外し、EN も Low にした後です。C1 の電気をセンサーが使い、OUT は {V(OUT)} まで下がってきました。V33 からは、もう何も来ません。"
+  step 7.5m "切ったまま、もう一度 5 V をつなぎました。OUT は {V(OUT)} ですが、U1 の電流は {I(U1.OUT)} です。オフの間は、どちらが高くても通しません。"
+  step 1.05m C1=20u "C1 を 2 倍の 20 µF にすると、オンにした時の電流も、ほぼ 2 倍の {I(U1.OUT)} になり、限りの 1 A を超えてしまいます。大きなコンデンサーが要る時は、ゆっくり上げるロードスイッチを選びます。"
+  calc C1 * 3.3V / 65us A "オンにした時に、C1 をためる電流です。OUT が上がりきるまでの約 65 µs で、3.3 V 分をためます。"
+  calc I = 3.3V / R1 A "センサーに流れる電流です。"
+  calc 15mV + 0.165Ω * I V "U1 で失う電圧です。いつも残る約 15 mV と、抵抗の分を足します。"
+  calc R1 * C1 s "切ってから、OUT が下がっていく速さの目安です。この時間で、約 3 分の 1 になります。"
+
+@style
+  lang ja
+
+@text en
+  title An ideal diode with EN: turned off, nothing goes either way
+  R1 "sensor"
+  V2 "another supply"
+  zoom "turning it on" "As EN goes up, OUT goes straight up to 3.3 V. For just that time a large current flows through U1 to fill C1."
+  zoom "another supply while it is on" "As soon as OUT is higher than 3.3 V, the current of U1 is 0. Once the other supply is taken away, it flows again from when OUT is back at 3.3 V."
+  zoom "another supply while it is off" "While EN is Low the current of U1 stays at 0, whether OUT is low or high."
+  note "U1, a MAX40200, is an ideal diode with a pin to turn it on and off, EN. While EN is High it lets a current through one way only, and while EN is Low neither way. One part does two jobs: the switch for the supply of the sensor, and the diode that stops what would flow back."
+  note "SW1 stands for another 5 V getting to the side of the sensor. That happens when you power it from USB while developing, or join a battery in reserve."
+  note "Whether U1 is on or off when it comes, nothing flows into V33. Some plain switches, like the one in [Turning a supply on slowly by EN](load-switch.html), let a current back through a diode inside even while they are off."
+  why "Why a current back is bad" "It brings 5 V to the side of V33, which is made for 3.3 V, and may destroy the microcontroller and all else there. Even if nothing breaks, a microcontroller you turned off may go on running from a voltage that is neither here nor there."
+  why "Why one MOSFET cannot block both ways" "Every MOSFET has a diode inside, so one direction does not stop even while it is off. Built from parts, it takes two of them facing each other. An ideal diode with EN has that done inside."
+  care "Do not leave EN open" "The EN of a MAX40200 is pulled High inside. With nothing on it, it is on. To keep it off until the microcontroller has started, put 100 kΩ from it to GND."
+  care "What CE and EN do depends on the type" "An LM66100 looks much the same, but its pin is called CE and turns it on with a Low. And even while off, a current goes from its input to its output through the diode inside, so it cannot turn off a load. Always read what the datasheet says about being off."
+  care "Capacitors on both sides" "The datasheet asks for at least 0.33 µF at the input and at the output. But with too much at the output, the current at turning on goes over its limit of 1 A. This IC does not hold it back."
+  step "EN is Low. U1 is off, OUT is at {V(OUT)}, and nothing flows in the sensor."
+  step "EN went High. U1 is bringing OUT up and has got to {V(OUT)}. To fill C1, {I(U1.OUT)} flow through U1."
+  step "OUT has settled at {V(OUT)}. Only about 0.02 V of the 3.3 V are lost. The sensor takes {I(R1)}."
+  step "Another 5 V was joined while U1 is on. OUT is at {V(OUT)}, higher than V33. U1 stops the current by itself: it is {I(U1.OUT)}. V33 stays safe at 3.3 V."
+  step "The other supply is gone and EN is Low too. The sensor uses up what is in C1, and OUT has come down to {V(OUT)}. Nothing more comes from V33."
+  step "5 V are joined once more, with U1 still off. OUT is at {V(OUT)}, but the current of U1 is {I(U1.OUT)}. While it is off nothing gets through, whichever side is higher."
+  step "With 20 µF for C1, twice as much, the current at turning on is about twice as large too, {I(U1.OUT)}, and that is over its limit of 1 A. Where you need a large capacitor, choose a load switch that brings the voltage up slowly."
+  calc "The current that fills C1 at turning on: 3.3 V within the 65 µs or so in which OUT goes up."
+  calc "The current of the sensor."
+  calc "The voltage lost in U1: the 15 mV or so that always stay, and what its resistance takes."
+  calc "About how fast OUT falls once it is off. After this time about a third is left."

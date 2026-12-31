@@ -1,0 +1,48 @@
+title ダイオードは、一方向にだけ流す
+V1   IN  GND 5V
+D1   IN  OUT
+R1   OUT GND 1k
+
+@show
+  slider V1 -5V..5V
+  slider R1 330..10k
+  wave OUT D1
+  note "ダイオードは、記号の三角の向きにだけ電流を流す部品です。水の配管にある、逆流を防ぐ弁に似ています。"
+  note "V1 のつまみを動かしてください。プラスの間は電流が流れ、OUT に電圧が出ます。マイナスにすると電流が止まり、OUT は 0 V のままです。"
+  note "流れている時も、約 0.6 V はダイオードに残ります。そのため、V1 が 0.6 V に届くまでは、ほとんど流れません。"
+
+@learn
+  need voltage current ohm diode
+  why "なぜ、一方向にだけ流したいのか" "電源を逆につないだ時に回路を守る、交流を直流に変える、電池へ逆流させない、など、向きを決めたい所が多いからです。どの使い方も、この 1 枚の動きがもとになっています。"
+  why "なぜ、電圧が少し残るのか" "ダイオードの中には、電流を通すために越えなければならない段差があるからです。シリコンのダイオードでは約 0.6 V です。この残る電圧を、順電圧（Vf）と呼びます。"
+  care "向きは、帯で見分ける" "実物では、帯が印刷されている側がカソード（記号の棒の側）です。電流は、帯のない側から入り、帯の側へ出ます。"
+  care "抵抗か負荷を、必ず一緒に入れる" "流れる向きでは、ダイオードは電流をほとんど抑えません。電源に直接つなぐと、大きな電流で壊れます。ここでは R1 が電流を決めています。"
+  care "逆向きに耐える電圧には、限りがある" "止めている間、電源の電圧はすべてダイオードにかかります。型番ごとに耐えられる電圧が決まっていて、1N4148 は 100 V、1N4007 は 1000 V です。"
+  step "V1 は 5 V です。三角の向きに電圧がかかるので、電流 {I(D1)} が流れます。"
+  step "D1 の両端には {V(IN,OUT)} が残り、OUT は {V(OUT)} になります。5 V がそのまま出るわけではありません。"
+  step V1=2 "V1 を 2 V に下げても、D1 に残るのは {V(IN,OUT)} で、あまり変わりません。変わるのは R1 にかかる分で、電流は {I(D1)} に減ります。"
+  step V1=0.3 "0.3 V では、段差を越えられません。電流は {I(D1)} で、OUT もほぼ 0 V です。"
+  step V1=-5 "向きを逆にして −5 V をかけました。電流は流れず、OUT は 0 V のままです。5 V は、すべて D1 が受け止めています。"
+  calc (V1 - 0.65V) / R1 A "流れる向きの時の、おおよその電流です。順電圧を 0.65 V として引きます。"
+  calc 0.65V * (V1 - 0.65V) / R1 W "その時に D1 が出す熱です。電流が増えるほど熱くなります。"
+
+@style
+  lang ja
+
+@text en
+  title A diode lets current through one way only
+  note "A diode lets current through only in the direction of the triangle in its symbol, like the valve in a pipe that keeps water from flowing back."
+  note "Move the slider of V1. While it is positive, a current flows and OUT has a voltage. When it is negative, the current stops and OUT stays at 0 V."
+  note "Even while it conducts, about 0.6 V stay across the diode. So hardly anything flows until V1 gets to 0.6 V."
+  why "Why one would want that" "Guarding a circuit against a supply joined the wrong way round, turning AC into DC, keeping a battery from being fed backwards: many circuits need a direction. All of them build on what you see here."
+  why "Why some voltage stays" "Inside a diode there is a step that the current has to get over. For silicon it is about 0.6 V. The voltage that stays is called the forward voltage (Vf)."
+  care "The band shows the direction" "On a real diode the end with the printed band is the cathode, the bar of the symbol. The current goes in at the end without the band and comes out at the band."
+  care "Always with a resistor or a load" "In its forward direction a diode does next to nothing to limit the current. Joined straight to a supply it is destroyed. Here R1 sets the current."
+  care "There is a limit to what it holds back" "While it blocks, the whole voltage of the supply is across the diode. How much it can stand depends on the type: 100 V for a 1N4148, 1000 V for a 1N4007."
+  step "V1 is 5 V, in the direction of the triangle, so {I(D1)} flow."
+  step "{V(IN,OUT)} stay across D1, and OUT is at {V(OUT)}. It is not the full 5 V."
+  step "With V1 down to 2 V, {V(IN,OUT)} stay across D1, hardly any different. What changes is the part across R1, and the current falls to {I(D1)}."
+  step "0.3 V is not enough to get over the step. The current is {I(D1)}, and OUT is at almost 0 V."
+  step "Now it is the other way round, with −5 V. No current flows and OUT stays at 0 V. D1 holds back all of the 5 V."
+  calc "Roughly the current in the forward direction, taking 0.65 V off for the diode."
+  calc "The heat D1 makes then. The larger the current, the hotter it gets."

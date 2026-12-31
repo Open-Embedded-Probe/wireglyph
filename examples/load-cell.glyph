@@ -23,8 +23,8 @@ pin U1.DOUT    DAT  output
 @show
   slider R2 996..1.007k
   wave SCK DAT
-  zoom 45m..75m "用意ができると DAT が下がる"
-  zoom 51.9m..54.6m "25 回で 1 つの数"
+  zoom 45m..75m "用意ができると DAT が下がる" "DAT が下がるのを待ってから、SCK が動き始めます。"
+  zoom 51.9m..54.6m "25 回で 1 つの数" "SCK が 1 回上がるごとに、DAT に 1 桁ずつ出てきます。25 回で終わりです。"
   at 52.41m
   note "台所のはかりなどの中には、力で少しだけ伸び縮みする抵抗（ひずみゲージ）が 4 つ入っています。いちばん重い物をのせても、P と M の差は電源の 1000 分の 1 ほど、3.3 V なら 3.3 mV しかありません。HX711 は、その差を 128 倍してから 24 bit の数にする IC です。図では R2 だけが 0.2 % 大きく、差は 1.65 mV です。"
   note "読めるのは、AVDD の半分を 128 で割った ±12.9 mV までです。ゲージにも同じ AVDD をつなぐので、電源が少し変わっても、返る数は変わりません。"
@@ -61,8 +61,8 @@ pin U1.DOUT    DAT  output
   R2 "gauge (goes with the weight)"
   R3 "gauge"
   R4 "gauge"
-  zoom "DAT goes down once a number is there"
-  zoom "25 clocks for one number"
+  zoom "DAT goes down once a number is there" "SCK begins to move only after DAT has gone down."
+  zoom "25 clocks for one number" "Each time SCK goes up, one more digit comes out at DAT. After 25 it is over."
   note "In kitchen scales and the like there are four resistors that a force stretches or presses a little: strain gauges. Even with the heaviest load, the voltage between P and M is only about a thousandth of the supply, 3.3 mV of 3.3 V. An HX711 takes that 128 times and makes a number of 24 bits of it. Here R2 alone is 0.2 % larger, which makes 1.65 mV."
   note "It reads up to half of AVDD ÷ 128, which is ±12.9 mV here. The gauges are on the same AVDD, so the number stays as it is if the supply changes a little."
   note "It talks over two lines, neither I2C nor SPI. DAT goes down once it has measured. Then each time SCK goes up, the next bit comes out, the highest first. After 24 of them the number is over, and with the 25th DAT is High again."

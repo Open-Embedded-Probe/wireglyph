@@ -22,8 +22,8 @@ pin DEV.TX    RX5  output
 
 @show
   wave TX TX5 RX5 RX
-  zoom 0..1.2m "MCU から送る"
-  zoom 1.2m..2.5m "相手から届く"
+  zoom 0..1.2m "MCU から送る" "TX と TX5 は、同じ形で高さだけが違います。RX と RX5 は、動きません。"
+  zoom 1.2m..2.5m "相手から届く" "今度は、RX5 が先に動き、RX が同じ形で、低い高さで続きます。"
   at 0.15m
   note "TXS0102 は、3.3 V の側（A）と 5 V の側（B）を 2 組つなぐ IC です。どちらから送るかを教える端子がなく、上の線は MCU から、下の線は相手から送っています。"
   note "中には、低い電圧だけを通すスイッチと、両側を電源へ引き上げる抵抗が入っています。Low はスイッチを通って伝わり、High はそれぞれの抵抗が作ります。だから、相手の 5 V が MCU の端子にかかることはありません。"
@@ -52,8 +52,8 @@ pin DEV.TX    RX5  output
 
 @text en
   title Changing the voltage of signals that go either way
-  zoom "the MCU sends"
-  zoom "the other side sends"
+  zoom "the MCU sends" "TX and TX5 have the same shape and differ only in height. RX and RX5 are still."
+  zoom "the other side sends" "Now RX5 goes first, and RX follows with the same shape, only lower."
   note "A TXS0102 joins two lines at 3.3 V, side A, with two at 5 V, side B. No pin tells it which way they go: the upper one is sent on by the MCU, and the lower one by the other part."
   note "Inside are switches that let through only a low voltage, and resistors that pull both sides up to their supplies. A Low passes through the switch, and each side makes its High with its own resistor. So the 5 V of the other side never reaches the pin of the MCU."
   note "Only 10 kΩ inside keep a line High. An LED or any other load pulls it down, and long wires do not suit it. For a signal that always goes one way, a 74LVC1T45 or a 74HCT125 is the safer choice."

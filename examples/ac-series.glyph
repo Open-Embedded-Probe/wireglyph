@@ -11,7 +11,7 @@ R1   M    GND  24
   slider V1 10Hz..400Hz
   wave AC M together
   wave R1
-  zoom 40m..80m "落ち着いた後"
+  zoom 40m..80m "落ち着いた後" "M と R1 の電流は一緒に上下し、AC より少し遅れています。M の山は、AC より低くなります。"
   at 45m "落ち着いた後"
   note "モーターやソレノイドは、コイルと抵抗が直列になったものとして考えられます。R1 にかかる電圧（M）と、L1 にかかる電圧に分かれます。"
   note "直流の分圧と違い、2 つの電圧の頂点を足しても、電源の頂点より大きくなります。頂点の来る時刻がずれているからです。どの瞬間も、その時の電圧どうしなら、足すとぴったり合います。"
@@ -38,7 +38,7 @@ R1   M    GND  24
 @text en
   title A coil and a resistor share an AC voltage
   V1 "24 V AC"
-  zoom "once settled"
+  zoom "once settled" "M and the current of R1 go up and down together, a little behind AC. The peaks of M are lower."
   note "A motor or a solenoid can be seen as a coil and a resistance in series. The voltage is shared between R1, which is M, and L1."
   note "Unlike with DC, the peaks of the two add up to more than that of the source, as they do not come at the same time. At any one moment the voltages of that moment do add up exactly."
   note "At a higher frequency L1 takes more and M gets smaller. This is also a filter that lets low frequencies through."

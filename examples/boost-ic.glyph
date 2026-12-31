@@ -23,7 +23,7 @@ pin U1.VCC  VIN  power
   slider LOAD1 10m..600m
   slider L1 47u..470u
   wave VOUT SW L1
-  zoom 2.2m..2.35m "細かく見る"
+  zoom 2.2m..2.35m "細かく見る" "SW が低い間に L1 の電流が増え、VOUT より少し高く跳ね上がった間に減ります。"
   at 2.25m "細かく見る"
   measure high SW max 40
   note "コイルを使うと、電源より高い電圧も作れます。スイッチがオンの間に L1 へ電流をため、オフにすると、L1 は電流を流し続けようとして SW の電圧を上げ、D1 を通して C1 へ送ります。"
@@ -55,7 +55,7 @@ pin U1.VCC  VIN  power
   title 12 V from 5 V with a DC/DC converter IC
   R1 "watches the current"
   C2 "sets how fast it goes"
-  zoom "a closer look"
+  zoom "a closer look" "While SW is low the current of L1 grows. While it is up, a little above VOUT, it falls."
   note "With a coil a voltage can be made that is higher than the supply. While the switch is on, a current builds up in L1. When it turns off, L1 keeps that current going, lifts SW and sends it through D1 into C1."
   note "An NJM2360 switches only while FB is under 1.25 V. VOUT comes to 1.25 V × (1 + R2 ÷ R3), about 11.7 V here. It works just as an MC34063 does."
   note "The higher voltage is paid for with a larger current from the supply. 100 mA at 12 V are 1.2 W, so at 5 V, losses included, it takes about 290 mA. Turn LOAD1 up, and in the end the limit of the current is reached and VOUT can no longer be held."

@@ -26,7 +26,7 @@ pin MCU.CLK3 P3 output 20
   slider C4 10p..1n
   wave E1 E2 E3
   at 90n
-  zoom 9n..40n "立ち上がり"
+  zoom 9n..40n "立ち上がり" "E1、E2、E3 のどれも、大きく行きすぎずに落ち着きます。落ち着く高さは、E2 だけ少し低くなります。"
   measure high E1 max 3.6
   measure high E2 min 2.31
   measure high E3 max 3.6
@@ -64,7 +64,7 @@ pin MCU.CLK3 P3 output 20
   TL3 "50 cm of wire"
   R3 "at the receiver, with a capacitor"
   C3 "input at the far end"
-  zoom "the rise"
+  zoom "the rise" "None of E1, E2 and E3 goes far beyond. Only E2 settles a little lower than the others."
   note "There are three main ways to keep a signal from bouncing at the end of a long wire. At the top, a resistor in series at the sender. In the middle, a resistor from the line to GND at the far end. At the bottom, the same with a capacitor in series."
   note "All of them stop the ringing. They differ in where they go and in the current they take. In the middle about 47 mA flow for as long as the line is High, which is too much for an ordinary pin of an MCU. At the bottom a current flows only when the line changes."
   note "Around an MCU begin with the one at the top: a single part and no wasted current. The others are for a line with several parts along it, or for an IC that is made to drive one."

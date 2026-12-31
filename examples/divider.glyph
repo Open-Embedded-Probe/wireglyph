@@ -16,11 +16,12 @@ pin MCU.ADC     ADC  input
   slider R2 1k..100k
   slider C1 100p..100n
   wave SIG ADC
-  zoom 15u..60u "上がる所"
-  zoom 95u..140u "下がる所"
+  zoom 15u..60u "上がる所" "SIG は真上に上がりますが、ADC は丸く、ゆっくり上がります。C1 に電荷がたまるのを待つからです。"
+  zoom 95u..140u "下がる所" "SIG が 0 V に落ちた後も、ADC は C1 の電荷が抜けるまで、しばらく残ります。"
   at 80u
   measure high ADC max 3.6
   note "2 つの抵抗が、電圧を R1 と R2 の比で分けます。10 kΩ と 20 kΩ なら、5 V の 3 分の 2 で、約 3.3 V です。"
+  note "R1 を小さくするか R2 を大きくすると、比が変わって ADC の電圧が上がります。3.6 V を超えると、MCU に赤い印と警告が出ます。端子が耐えられる電圧（最大定格）を超えたからです。分圧は、上がりすぎない比を選ぶことが大事です。"
   note "C1 は細かな揺れを取りますが、そのぶん電圧の変化が遅れます。抵抗を大きくすると、流れる電流は減り、遅れは増えます。"
 
 @learn
@@ -45,9 +46,10 @@ pin MCU.ADC     ADC  input
 
 @text en
   title Bringing 5 V down to 3.3 V
-  zoom "going up"
-  zoom "going down"
+  zoom "going up" "SIG goes straight up, but ADC in a slow curve: it has to wait for C1 to fill."
+  zoom "going down" "After SIG has dropped to 0 V, ADC stays up for a while, until the charge has left C1."
   note "Two resistors share the voltage by the ratio of R1 to R2. With 10 kΩ and 20 kΩ, two thirds of 5 V are left, about 3.3 V."
+  note "Make R1 smaller or R2 larger, and the ratio lets more of the voltage through to the ADC. Above 3.6 V the MCU gets a red burst and a warning: that is more than the pin can stand, its maximum rating. What matters in a divider is a ratio that keeps the voltage low enough."
   note "C1 takes out small ripples, but the voltage then changes later. Larger resistors take less current and make it later still."
   why "Why 10 kΩ and 20 kΩ" "With the same ratio, 1 kΩ and 2 kΩ or 100 kΩ and 200 kΩ give the same voltage. Smaller ones waste more current all the time. Larger ones drive the input more weakly, which makes it slower and noisier. These values are in between."
   care "It is no power supply" "Whatever takes a current from it makes more voltage drop across R1, and the output falls. For an input, which takes next to nothing, that is fine. To feed an IC or a motor, use a regulator."

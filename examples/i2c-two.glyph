@@ -23,8 +23,8 @@ pin RTC.SCL   SCL  input
   slider R1 R2 470..47k
   slider C1 C2 10p..400p
   wave SDA SCL
-  zoom 0..6u "始まり"
-  zoom 22u..30u "返事と終わり"
+  zoom 0..6u "始まり" "始まりの形は、相手が 1 つの時と同じです。この時点では、どちらに用があるのか、まだ誰にも分かりません。"
+  zoom 22u..30u "返事と終わり" "9 回目のクロックで SDA が Low です。番地の合った RTC だけが返事をしています。"
   at 25.6u
   measure rise SCL max 300n
   measure low SDA max 0.4
@@ -53,8 +53,8 @@ pin RTC.SCL   SCL  input
 
 @text en
   title Two parts on one I2C bus
-  zoom "start"
-  zoom "reply and end"
+  zoom "start" "It begins just as with a single part. Nobody knows yet which of the two is meant."
+  zoom "reply and end" "SDA is Low at the ninth clock. Only RTC, whose address it was, replies."
   C1 "capacitance of the wiring"
   C2 "capacitance of the wiring"
   MCU.SDA "data"

@@ -1,0 +1,58 @@
+title 起動の時に見られる端子に、トランジスターをつなぐと
+power VDD 3.3
+R1   VDD IO0 10k
+R2   IO0 B   1k
+Q1   C   B   GND 200
+R3   VDD K   100
+LED1 K   C   2V 10mA max 20mA
+part MCU 3.3V
+pin MCU.IO0 IO0 input "起動モード"
+
+@show
+  slider R2 1k..220k
+  toggle Q1
+  wave IO0
+  note "IO0 は、電源を入れた時にマイコンが見る端子です。High ならプログラムを動かし、Low なら書き込みを待ちます。R1 で High にしてあるので、本当なら、そのまま動き始めます。"
+  note "ところが、空いているつもりで IO0 に Q1 をつなぐと、R1 からの電流が Q1 のベースに流れて、IO0 が下がります。マイコンは Low と読み、プログラムを始めません。"
+  note "図は、電源を入れた直後の様子です。IO0 は、まだ何も出していない入力の状態です。Q1 を外すと、High に戻ります。"
+
+@learn
+  need input-pin pull-up high-low divider bjt reset
+  need "起動の時だけ見られる端子" "ストラップピンとも呼びます。マイコンは、リセットが終わる瞬間に、いくつかの端子の High と Low を読んで、どう起動するかを決めます。その後は、ふつうの入出力として使えます。ESP32 の GPIO0 や GPIO12、STM32 の BOOT0 がそうです。"
+  why "なぜ、書き込んだ直後は動くことがあるのか" "書き込みの道具が、IO0 を強く High や Low に動かしているからです。電源を入れ直すと、道具の助けがなくなって動かなくなります。「書き込めるのに、電源を入れ直すと動かない」時は、この端子を疑います。"
+  why "なぜ、R1 では引き上げられないのか" "オンの時のベースとエミッターの間は約 0.7 V で、そこより上がろうとする電流は、Q1 が吸い込んでしまうからです。R1 が 10 kΩ、R2 が 1 kΩ では、ほとんどの電圧が R1 にかかります。"
+  care "ほかの端子を使うのが、いちばん確実" "データシートで、起動の時に見られる端子を先に調べ、そこを避けて割り当てます。足りない時だけ使います。"
+  care "使うなら、起動の時の向きに合わせる" "High でないといけない端子には、Low に引くものをつなぎません。LED なら、電源の側から端子へ向けてつなぎ、Low で光らせます。Q1 を MOSFET に替えれば、ゲートに電流が流れないので、IO0 は下がりません。ただし、起動の間は点きます。"
+  care "逆に、High だと困る端子もある" "ESP32 の GPIO12 は、起動の時に High だと、フラッシュメモリーの電圧が 1.8 V に変わり、多くの基板では起動しません。プルアップの付いたセンサーをつないだだけでも起こります。"
+  step Q1=off "まず、Q1 がない時です。IO0 には R1 だけがつながり、{V(IO0)} です。マイコンは High と読んで、プログラムを始めます。"
+  step "Q1 をつなぎました。電源から R1、R2 を通ってベースへ、{I(R1)} が流れます。"
+  step "ベースは {V(B)} で止まります。R2 にかかるのはわずかなので、IO0 も {V(IO0)} しかありません。3.3 V の 30 % を下回り、Low と読まれます。"
+  step "しかも、Q1 はこの電流で十分にオンになっています。プログラムが動いていないのに、LED1 に {I(LED1)} が流れて点いています。"
+  step R2=100k "R2 を 100 kΩ に増やすと、IO0 は {V(IO0)} に上がり、High と読まれます。それでも、LED1 には {I(LED1)} が流れます。"
+  calc VDD * 0.3 V "これより低いと、確実に Low と読まれる電圧です。"
+  calc I = (VDD - 0.7V) / (R1 + R2) A "R1 から Q1 のベースへ流れる電流です。"
+  calc VDD - I * R1 V "その時の IO0 の電圧です。"
+
+@style
+  lang ja
+
+@text en
+  title A transistor on a pin that is looked at while starting
+  MCU.IO0 "boot mode"
+  note "IO0 is a pin the MCU looks at when the power comes on. High runs the program, and Low waits for a new one. R1 holds it High, so it should simply start."
+  note "But take IO0 for a free pin and join Q1 to it, and current from R1 goes into the base of Q1 and brings IO0 down. The MCU reads Low and never starts the program."
+  note "The picture shows the moment after power-on, with IO0 still an input that drives nothing. Take Q1 away and it is High again."
+  need "Pins looked at only while starting" "They are called strapping pins. As the reset ends, the MCU reads High or Low at some of its pins and decides how to start. After that they are ordinary pins. GPIO0 and GPIO12 of an ESP32 and BOOT0 of an STM32 are such pins."
+  why "Why it may work right after flashing" "Because the tool that writes the program drives IO0 firmly High and Low. After the power has been off, there is no such help, and it does not start. If it can be flashed but does not run after power-on, look at this pin."
+  why "Why R1 cannot pull it up" "The base of a transistor that is on stays about 0.7 V above its emitter, and Q1 takes in whatever would lift it higher. With 10 kΩ for R1 and 1 kΩ for R2, most of the voltage is across R1."
+  care "Another pin is the surest way" "Look up in the datasheet which pins are read while starting, and keep away from them. Use them only if you run out."
+  care "If you must, go the way the start needs" "Join nothing that pulls to Low to a pin that has to be High. An LED goes from the supply to the pin and is lit by a Low. With a MOSFET for Q1, IO0 stays up, since no current flows into its gate, but it is on while starting."
+  care "Other pins must not be High" "If GPIO12 of an ESP32 is High while starting, the supply of its flash memory changes to 1.8 V, and most boards do not start. A sensor with a pull-up is enough for that."
+  step "First without Q1. Only R1 is on IO0, which is at {V(IO0)}. The MCU reads High and starts the program."
+  step "Now with Q1. {I(R1)} flow from the supply through R1 and R2 into the base."
+  step "The base stays at {V(B)}. Little is lost in R2, so IO0 is only at {V(IO0)}. That is under 30 % of 3.3 V and is read as Low."
+  step "What is more, this current is enough to turn Q1 on. No program is running, and yet LED1 has {I(LED1)} and is lit."
+  step "With 100 kΩ for R2, IO0 comes up to {V(IO0)} and is read as High. Still LED1 has {I(LED1)}."
+  calc "Below this a voltage is sure to be read as Low."
+  calc "The current from R1 into the base of Q1."
+  calc "The voltage of IO0 with that current."

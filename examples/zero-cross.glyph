@@ -14,12 +14,13 @@ pin MCU.IN OUT input
 @show
   slider R1 22k..220k
   wave L OUT
-  zoom 9m..11m "0 V を通る所"
+  zoom 9m..11m "0 V を通る所" "L が 0 V に近づくと、OUT が徐々に上がり、0 V を通る少し前に High になります。この変わり目が、0 V を知らせる合図です。"
   at 25m
   note "交流がプラスの間だけ PC1 の LED が光り、OUT が Low になります。OUT が切り替わる時が、0 V を通る時です。マイコンは、それを合図に時間を数えます。"
   note "トライアックで明るさを変える時は、0 V からどれだけ待ってオンにするかで明るさが決まるので、この合図が要ります。0 V の所で入り切りすれば、火花や雑音も減ります。"
   note "D1 は、マイナスの間に LED に逆向きの高い電圧がかかるのを防ぎます。LED は弱い光では Low にできないので、OUT は実際の 0 V より少し遅れて下がり、少し早く上がります。"
   note "左の GND は交流の片側、右の GND はマイコンの 0 V で、実物では決してつなぎません。交流 100 V は命に関わります。試すなら、部品として売られている組み立て済みのものを使ってください。"
+  note "R1 を 22 kΩ に近づけると、R1 に赤い印と警告が出ます。熱が、耐えられる 0.5 W を超えたという意味です。抵抗を半分にすると、熱は 2 倍になります。"
 
 @learn
   need sine frequency diode ohm pull-up isolation power
@@ -45,11 +46,12 @@ pin MCU.IN OUT input
 
 @text en
   title Telling when the mains goes through 0 V
-  zoom "going through 0 V"
+  zoom "going through 0 V" "As L comes near 0 V, OUT rises gradually and is High a little before L gets there. This change is the sign for it."
   note "The LED in PC1 is lit only while the mains is positive, and OUT is Low then. OUT goes over when the mains goes through 0 V, and the MCU counts time from there."
   note "Dimming a lamp with a triac goes by how long after 0 V it is turned on, so this signal is needed. Switching right at 0 V also makes fewer sparks and less noise."
   note "D1 keeps the high reverse voltage off the LED while the mains is negative. A faintly lit LED cannot pull OUT Low, so OUT goes down a little after 0 V and up a little before it."
   note "The GND on the left is one side of the mains, the one on the right the 0 V of the MCU. In a real circuit they are never joined. Mains voltage can kill: to try this, use a module that is sold ready made."
+  note "Near 22 kΩ, R1 gets a red mark and a warning: its heat is over the 0.5 W it can stand. Half the resistance makes twice the heat."
   need "Optocoupler" "An LED and a transistor that sees its light, in one case. A current through the LED turns the transistor on by light. No wire joins the two sides. The current it can carry is a share of that in the LED: with a ratio (CTR) of 100 %, 1 mA in the LED allows up to 1 mA."
   why "Why R1 is as large as 47 kΩ" "The LED needs only 1 to 3 mA. With up to 141 V across it, R1 still gives off about 0.2 W all the time. A smaller one lets OUT follow closer to 0 V, but gets hotter."
   care "Split R1 into two in series" "Small resistors have a highest voltage, such as 250 V. With two, each has half the voltage and half the heat, and if one fails as a short the other is still there."

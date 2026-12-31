@@ -1,0 +1,71 @@
+title ローサイドとハイサイド：負荷のどちら側で切るか
+power VDD 3.3
+LAMP1 VDD LO    100mA 3.3V
+M1    LO G1 GND 1V 50m "ローサイド"
+R1    G1 GND    100k
+SW1   LO GND    "線が箱に触れる"
+M2    HI G2 VDD pmos 1V 50m "ハイサイド"
+R2    VDD G2    100k
+LAMP2 HI GND    100mA 3.3V
+SW2   HI GND    "線が箱に触れる"
+part MCU 3.3V
+pin MCU.D2 G1 output
+pin MCU.D3 G2 output
+
+@drive
+  time 40m
+  MCU.D2 on 10m..20m
+  MCU.D3 on 0..10m 20m..40m
+  SW1 on 27m..34m
+  SW2 on 27m..34m
+
+@show
+  wave LO HI LAMP1 LAMP2
+  zoom 24m..37m "箱に触れた時" "どちらのスイッチもオフのままなのに、LAMP1 だけに電流が流れます。LAMP2 は消えたままです。"
+  at 15m
+  note "同じ電球を、上は GND の側（ローサイド）、下は電源の側（ハイサイド）で入り切りします。オンの間は、どちらも同じように光ります。"
+  note "違いは、オフの時に出ます。ローサイドでは、電球が電源につながったままなので、LO は 3.3 V です。ハイサイドでは、電球が電源から離れるので、HI は 0 V です。"
+  note "SW1 と SW2 は、電球とスイッチの間の線が、GND につながった金属の箱に触れたことを表します。ローサイドでは、電流が M1 を通らずに箱へ流れ、電球が勝手に点きます。ハイサイドでは、何も起きません。"
+  note "迷ったら、作りやすいローサイドから考えます。負荷の片側をいつも GND につないでおきたい時や、オフの間は電圧を残したくない時に、ハイサイドを選びます。"
+
+@learn
+  need low-high-side mosfet pmos high-low
+  need "箱につながった GND" "車や金属の機器では、車体や箱そのものを GND の線として使うことがよくあります。その場合、線の被覆が傷んで箱に触れると、そこが GND につながったのと同じになります。"
+  why "なぜ、ローサイドの方が作りやすいのか" "N チャネルの MOSFET や NPN トランジスターは、GND を基準にオンになるからです。片側が GND なら、端子の High だけで動きます。負荷の電源が 12 V や 24 V でも、同じ形のまま使えます。"
+  why "なぜ、ハイサイドには P チャネルや PNP を使うのか" "電源を基準に、制御の端子を引き下げるとオンになる部品だからです。端子が Low でオン、High でオフと、向きも逆になります。N チャネルを電源の側で使うには、電源より高いゲートの電圧を作ります（[N チャネルだけで電源側を入り切りする（ブートストラップ）](bootstrap.html)）。"
+  care "高い電源のハイサイドは、端子で直接切れない" "電源が 12 V なら、P チャネルのゲートを 12 V まで戻さないと切れません。3.3 V の端子では足りないので、間にトランジスターか MOSFET をもう 1 つ入れます（[デジタルトランジスター 2 つで、5 V の電源を入り切りする](digital-high.html)、[マイコンで 12 V を入り切りする](high-side.html)）。"
+  care "センサーやほかの IC は、GND の側で切らない" "GND を切っても、信号の線から電流が回り込んで、中途半端に動くことがあります。電源の側で切ります（[使う時だけセンサーに電源を入れる](power-switch.html)）。"
+  care "ハイサイドは、オンの間のショートに弱い" "オンの時に線が箱に触れると、電源から M2 を通って大きな電流が流れます。ヒューズを入れるか、流れすぎると自分で切れるハイサイド用の IC を使います。"
+  step 5m "どちらもオフです。LAMP1 の電流は {I(LAMP1)} ですが、LO は {V(LO)} です。電球は消えていても、電源の電圧が来ています。HI は {V(HI)} で、LAMP2 には電圧がありません。"
+  step 15m "オンの時です。D2 は {V(G1)}、D3 は {V(G2)} と逆ですが、どちらの MOSFET もオンです。LAMP1 に {I(LAMP1)}、LAMP2 に {I(LAMP2)} と、同じ電流が流れます。"
+  step 30m "オフのまま、2 本の線が箱に触れました。LAMP1 には、M1 の代わりに SW1 を通って {I(LAMP1)} が流れ、点いてしまいます。LAMP2 は両端とも GND なので、{I(LAMP2)} のままです。"
+  step 38m "線が箱から離れると、LAMP1 はまた消えます。M1 が壊れたわけではないので、見ただけでは原因が分かりにくい故障です。"
+  calc I = VDD / 33Ω A "オンの時の、電球の電流です。3.3 V で 100 mA を取る電球は、33 Ω の抵抗と同じです。MOSFET に残る電圧は小さいので、どちらの側でも同じです。"
+  calc I * M1.ohms V "オンの MOSFET に残る電圧です。"
+
+@style
+  lang ja
+
+@text en
+  title Low side and high side: on which side of a load to switch
+  M1 "low side"
+  SW1 "the wire touches the case"
+  M2 "high side"
+  SW2 "the wire touches the case"
+  zoom "touching the case" "Both switches are still off, and yet LAMP1 gets a current. LAMP2 stays dark."
+  note "The same lamp is switched on the side of GND at the top (low side), and on that of the supply at the bottom (high side). While on, both light up alike."
+  note "The difference shows while they are off. On the low side the lamp is still joined to the supply, so LO is at 3.3 V. On the high side the lamp is cut from the supply, and HI is at 0 V."
+  note "SW1 and SW2 stand for the wire between lamp and switch touching a metal case that is GND. On the low side the current goes to the case and not through M1, and the lamp lights by itself. On the high side nothing happens."
+  note "When in doubt, begin with the low side, which is easy to build. Choose the high side where one end of the load has to stay on GND, or where no voltage may be left on it while off."
+  need "A case that is GND" "In cars and metal machines the body itself often serves as the wire for GND. When the cover of a wire wears through and it touches the body, that is the same as joining it to GND."
+  why "Why the low side is easier" "An N-channel MOSFET or an NPN transistor turns on by a voltage over GND. With one end on GND, the High of a pin is all it takes. That stays so even if the load runs from 12 V or 24 V."
+  why "Why the high side takes a P-channel or a PNP" "Those turn on when they are pulled down from the supply. So it is the other way round for the pin: Low is on and High is off. An N-channel on the side of the supply needs a gate voltage above the supply ([Only N channel MOSFETs, also on the side of the supply](bootstrap.html))."
+  care "A pin alone cannot switch the high side of a higher supply" "With 12 V, a P-channel is off only once its gate is back at 12 V. A pin with 3.3 V cannot do that, so one more transistor or MOSFET goes in between ([Switching a 5 V supply with two digital transistors](digital-high.html), [Switching 12 V with an MCU](high-side.html))."
+  care "Do not switch sensors and other ICs on the side of GND" "With GND cut, current can still sneak in through the signals and leave the part half working. Switch it on the side of the supply ([Powering a sensor only while it is used](power-switch.html))."
+  care "The high side is weak against a short while it is on" "If the wire touches the case then, a large current flows from the supply through M2. Put in a fuse, or use a high-side IC that turns itself off when too much flows."
+  step "Both are off. The current of LAMP1 is {I(LAMP1)}, but LO is at {V(LO)}: dark, and still with the voltage of the supply on it. HI is at {V(HI)}, and LAMP2 has no voltage."
+  step "Both are on. D2 gives {V(G1)} and D3 {V(G2)}, the opposite, and yet both MOSFETs are on. {I(LAMP1)} flow through LAMP1 and {I(LAMP2)} through LAMP2, the same."
+  step "While off, both wires have touched the case. {I(LAMP1)} flow through LAMP1, by way of SW1 and not M1, and it lights up. LAMP2 has GND on both ends and stays at {I(LAMP2)}."
+  step "The wires are off the case again, and LAMP1 goes out. M1 is not broken, so this is a fault whose cause is hard to see."
+  calc "The current of a lamp that is on. One that takes 100 mA at 3.3 V is the same as a resistor of 33 Ω. Hardly any voltage is left on the MOSFET, so it is the same on either side."
+  calc "The voltage left on a MOSFET that is on."

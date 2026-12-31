@@ -30,7 +30,7 @@ pin MCU.D12    DATA   input
 
 @show
   wave DATA
-  zoom 0.8m..6m "読む所"
+  zoom 0.8m..6m "読む所" "LOAD で写した後、クロックのたびに、DATA に次のボタンの値が出てきます。"
   at 1.5m
   note "74HC165 は、いくつもの High と Low を同時に取り込んで、1 本の線で順に渡す IC です。74HC595 の逆の働きをします。"
   note "D8 を一瞬 Low にすると、その時のボタンの状態をまとめて取り込みます。あとは D13 を High にするたびに、次のボタンの分が D12 に出ます。順番は H、G、F、E です。"
@@ -62,7 +62,7 @@ pin MCU.D12    DATA   input
   title Reading many buttons on three pins
   MCU.D8 "load"
   MCU.D13 "clock"
-  zoom "reading"
+  zoom "reading" "After LOAD has taken them all in, each clock brings the next button to DATA."
   note "A 74HC165 takes in several Highs and Lows at the same moment and hands them on one after the other on a single wire: the opposite of a 74HC595."
   note "D8 going Low for a moment takes in how all the buttons are. Then, each time D13 goes High, the next button comes out at D12. The order is H, G, F, E."
   note "Here SW2 and SW4 are pressed. A pressed one is Low, so D12 sees Low, High, Low, High. Letting go of a button after that does not change what is read."

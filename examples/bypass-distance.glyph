@@ -23,7 +23,7 @@ pin IC.S2  S2  open-drain 1 "動作"
   slider L2 1n..100n
   slider L4 1n..100n
   wave V1 V2
-  zoom 90n..200n "動いた瞬間"
+  zoom 90n..200n "動いた瞬間" "V1 も V2 も落ち込みますが、コンデンサーの遠い V2 のほうが、ずっと深く落ちます。"
   at 106n
   measure low V1 min 3
   measure low V2 min 3
@@ -65,7 +65,7 @@ pin IC.S2  S2  open-drain 1 "動作"
   LOAD2 "inside of the IC"
   IC.S1 "at work"
   IC.S2 "at work"
-  zoom "the moment it starts"
+  zoom "the moment it starts" "V1 and V2 both dip, but V2, whose capacitor is far away, dips much deeper."
   note "The same 0.1 µF stands 5 mm from the supply pin of the IC at the top, and 5 cm from it at the bottom. At the moment the IC starts to work, the lower supply dips far more. The parts are the same, only the distance differs."
   note "Even a short wire acts as a coil, taken here as about 10 nH for each cm. A capacitor farther away has the charge, but the coil in between keeps it from getting there at once."
   note "If it is close, the exact value matters little. For a sudden current, 0.1 µF right beside the IC does more than 1 µF far away."

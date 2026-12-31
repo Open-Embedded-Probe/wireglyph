@@ -23,7 +23,7 @@ pin MCU.C  CLEAR  output
 @show
   slider R1 R2 1k..1M
   wave A H1 B H2
-  zoom 0.45u..1.1u "写し取る間"
+  zoom 0.45u..1.1u "写し取る間" "A は、スイッチが閉じた瞬間に大きく落ち込み、戻りきらないうちに写し終わります。B は、ほとんど落ちません。"
   at 1.04u
   note "電池の電圧を抵抗 2 本で半分にして、マイコンの AD 変換で読む回路です。上は抵抗だけ、下は端子のそばに 0.1 µF を足した形です。分ける抵抗は同じなのに、上は低く読みます。"
   note "AD 変換の入り口には、小さなコンデンサーがあります。読むたびに、スイッチを短い間だけ閉じて、外の電圧をそこへ写し取ります。外の抵抗が大きいと、閉じている間に充電が終わりません。"
@@ -60,7 +60,7 @@ pin MCU.C  CLEAR  output
   SW3 "sampling switch"
   C3 "capacitor inside"
   SW4 "0 V from the last input"
-  zoom "while it samples"
+  zoom "while it samples" "A drops far as the switch closes, and has not come back by the time it opens. B hardly drops at all."
   note "Two resistors halve the voltage of a battery, and the ADC of an MCU reads it. At the top there are only the resistors; at the bottom 0.1 µF has been added beside the pin. The resistors are the same, yet the upper one reads too low."
   note "An ADC has a small capacitor at its input. For each reading a switch closes for a short time and copies the voltage outside onto it. With large resistors outside, the switch opens again before the capacitor is full."
   note "At the bottom C2 has charge at hand that flows in at once, so large resistors do no harm. The figures are those of the datasheet of the STM32F103: 1 kΩ and 8 pF inside, and a sampling time of 0.54 µs."

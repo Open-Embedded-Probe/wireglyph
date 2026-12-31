@@ -19,10 +19,11 @@ SW4   VDD M2   "電源に触れる"
 @show
   slider R1 R2 100..1k
   wave LED1 LED2
-  zoom 8m..22m "GND に触れた所"
-  zoom 38m..52m "電源に触れた所"
+  zoom 8m..22m "GND に触れた所" "LED1 の電流は 0 になり、LED2 の電流だけが大きく跳ね上がります。同じ触れ方でも、守られるのは上の回路だけです。"
+  zoom 38m..52m "電源に触れた所" "今度は逆に、LED1 の電流が跳ね上がり、LED2 は消えます。"
   note "LED と抵抗を 1 列につなぐ時、どちらを先にしても、流れる電流も明るさも同じです。上は抵抗が電源の側、下は抵抗が GND の側です。"
   note "違いが出るのは、間の線がほかの所に触れた時です。GND に触れると、上は抵抗が電流を抑えますが、下は LED に 5 V がそのままかかって壊れます。電源に触れた時は、逆になります。"
+  note "ページを開いた時から LED1 と LED2 に赤い印と警告が出ているのは、線が触れた瞬間の電流が、最大定格の 30 mA をはるかに超えるからです。警告は、全体の時間の中でいちばん大きい値について出ます。"
   note "ふつうの機器では、金属のケースや基板の広い面が GND なので、触れやすい相手は GND です。だから、迷ったら抵抗を電源の側に置きます。基板の配線の都合で難しければ、逆でもかまいません。"
 
 @learn
@@ -50,10 +51,11 @@ SW4   VDD M2   "電源に触れる"
   SW2 "touches GND"
   SW3 "touches VDD"
   SW4 "touches VDD"
-  zoom "touching GND"
-  zoom "touching the supply"
+  zoom "touching GND" "The current of LED1 goes to 0, and that of LED2 shoots up. Touched in the same way, only the circuit at the top is protected."
+  zoom "touching the supply" "Now it is the other way round: the current of LED1 shoots up, and LED2 goes dark."
   note "With an LED and a resistor in a row, the current and the brightness are the same whichever comes first. At the top the resistor is on the side of the supply, at the bottom on that of GND."
   note "It makes a difference when the wire between them touches something. If that is GND, the resistor at the top still holds the current back, but the LED at the bottom gets the full 5 V and fails. If it is the supply, it is the other way round."
+  note "LED1 and LED2 have a red burst and a warning from the start, because the current while a wire touches is far over their maximum rating of 30 mA. A warning goes by the largest value in all of the time."
   note "In most devices the metal case and the large areas of the board are GND, so GND is what a wire is likely to touch. When in doubt, put the resistor on the side of the supply. If the layout makes that hard, the other way is fine too."
   why "Why the order does not change the brightness" "Along a single way the current is the same everywhere. A resistor does not just weaken what comes after it: it sets the current of the whole way. There is no need to think of the current as being tamed before it gets to the LED."
   why "Why the side of the supply is the safer choice" "With the resistor close to the supply, a current from anywhere beyond it to GND has to go through the resistor, so all the wire after it is protected. And there is a lot of GND around: the case, the screws, the large areas of the board, the legs of other parts. That is what a wire most often touches."

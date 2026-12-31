@@ -25,7 +25,7 @@ pin MCU.B   PB output 25
   slider R3 R4 100..1k
   wave P0 P1 together
   wave LED1 LED2 LED3 LED4
-  zoom 3.9m..4.4m "桁を切り替える所"
+  zoom 3.9m..4.4m "桁を切り替える所" "P0 も P1 も High になって、全部の LED が消えるすき間があります。その間に、次の桁の形に変えます。"
   at 6m
   measure current LED3 max 20m
   note "7 セグメント LED には 2 種類あります。桁ごとに ＋ の側（アノード）がまとまったのがアノードコモン、− の側（カソード）がまとまったのがカソードコモンです。見た目は同じなので、型番で確かめます。図はアノードコモンで、2 桁の A と B だけを描いています。"
@@ -57,7 +57,7 @@ pin MCU.B   PB output 25
   LED2 "B of digit 0"
   LED3 "A of digit 1"
   LED4 "B of digit 1"
-  zoom "from digit to digit"
+  zoom "from digit to digit" "There is a gap with P0 and P1 both High and all LEDs dark. In it the shape for the next digit is set."
   note "There are two kinds of seven-segment displays: with the plus sides of a digit joined (common anode) or the minus sides (common cathode). They look the same, so check the type. This one is for common anodes and shows only A and B of two digits."
   note "A PNP transistor joins a digit to the supply. It turns on when its base is pulled down, so P0 and P1 light their digit with a Low. A segment, too, lights where its pin is Low. Both are the opposite of common cathodes."
   note "For digit 0 only B is Low, for digit 1 both A and B are. To turn a table of digits made for common cathodes into one for this, change every 0 into a 1 and every 1 into a 0."

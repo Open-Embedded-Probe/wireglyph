@@ -12,7 +12,7 @@ pin MCU.CLK  OUT  input
   slider R1 1k..100k
   slider C1 10n..1u
   wave IN OUT
-  zoom 2m..3.2m "ひとまわり"
+  zoom 2m..3.2m "ひとまわり" "IN は、上の境目と下の境目の間を行き来しています。境目に届くたびに、OUT が替わります。"
   at 2.3m
   measure falls MCU.CLK
   measure swing IN 1m..5m
@@ -42,7 +42,7 @@ pin MCU.CLK  OUT  input
 
 @text en
   title A clock from a Schmitt trigger
-  zoom "once round"
+  zoom "once round" "IN goes to and fro between the upper and the lower threshold. Each time it gets to one, OUT changes."
   note "OUT goes High and Low again and again by itself, with nothing driving it. NOT1 gives a High where its input is low, and a Low where it is high."
   note "While OUT is High, C1 is charged through R1 and IN goes up. When it comes to the upper threshold, OUT goes Low: now C1 is discharged and IN goes down. At the lower threshold OUT is High again."
   note "What matters is that the threshold is another one up than down, which is what a Schmitt trigger is. With only one, IN would come to rest close to it."

@@ -19,7 +19,7 @@ pin MCU.IN OUT input
   slider R1 4.7k..100k
   wave PC1
   wave OUT MCU.IN
-  zoom 40m..120m "来た時"
+  zoom 40m..120m "来た時" "PC1 が初めて光った所で、OUT が 0 V の近くまで下がります。その後は PC1 が消えている間も、OUT は低いままです。"
   at 125m
   note "壁のスイッチが入っているか、停電していないかを、マイコンが知るための回路です。交流が来ている間、IN は Low になります。"
   note "フォトカプラの LED は、交流がプラスの間だけ光ります。C1 がないと、OUT は 1 秒に 50 回、High と Low をくり返します。C1 は、光っていない間も Low を保ちます。"
@@ -49,7 +49,7 @@ pin MCU.IN OUT input
   title Is there AC? Finding out without joining it
   V1 "24 V AC"
   SW1 "wall switch"
-  zoom "as it comes"
+  zoom "as it comes" "Where PC1 lights up for the first time, OUT goes down near 0 V. After that it stays low, even while PC1 is off in between."
   note "This tells a microcontroller whether a wall switch is on, or whether the power has failed. While there is AC, IN is Low."
   note "The LED in the optocoupler is lit only while the AC is positive. Without C1, OUT would go up and down 50 times a second. C1 keeps it Low while the LED is dark."
   note "The AC side, L and N, is not joined to GND on the side of the microcontroller. This is for 24 V. For mains, choose the value and the voltage of R1 anew."

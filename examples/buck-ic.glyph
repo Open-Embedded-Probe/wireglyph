@@ -24,7 +24,7 @@ pin U1.FB   FB   input
   slider LOAD1 10m..600m
   slider L1 47u..470u
   wave VOUT SW L1
-  zoom 1.2m..1.35m "細かく見る"
+  zoom 1.2m..1.35m "細かく見る" "SW が高い間、L1 の電流が増え、低い間、減ります。VOUT は、その平均で、ほぼまっすぐです。"
   at 1.215m "細かく見る"
   measure current L1 max 1.5
   note "余分な電圧を熱にするリニアレギュレーターと違い、スイッチのオンとオフで、必要な分だけを L1 に渡します。12 V から 5 V、300 mA をリニアで作ると 2.1 W が熱になりますが、この回路なら約 0.3 W です。"
@@ -57,7 +57,7 @@ pin U1.FB   FB   input
   title 5 V from 12 V with a DC/DC converter IC
   R1 "watches the current"
   C2 "sets how fast it goes"
-  zoom "a closer look"
+  zoom "a closer look" "While SW is high the current of L1 grows, and while low it falls. VOUT is nearly straight."
   note "A linear regulator turns the voltage that is too much into heat. This one switches on and off and hands only what is needed to L1. From 12 V to 5 V at 300 mA a linear one makes 2.1 W of heat, and this circuit about 0.3 W."
   note "An MC34063 switches only while FB is under 1.25 V. So VOUT comes to 1.25 V × (1 + R2 ÷ R3), and R2 and R3 choose the voltage. When it is high enough, the IC skips a few turns."
   note "While the switch is on, the current in L1 rises. While it is off, L1 keeps it going through D1, and C1 evens out the waves. C2 sets how long the switch is on."

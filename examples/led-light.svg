@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="836" height="282" viewBox="-198 82 836 282" role="img" lang="ja">
+<title>LED で明るさを測る</title>
+<desc>R1 1 kΩ: A - D2; C1 30 pF 中の容量: K - A; PD1 3 nA (300 lx) 光で流れる電流: A - K; MCU.D2 (output): D2; MCU.D3 (output): K; LED: C1, PD1</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.frame rect{stroke-width:1.4;stroke-dasharray:6 4}.frame text{font-weight:650}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env,.frame rect{stroke:#6a7280}.frame rect{fill:#f1f4f6}.frame .pin{fill:#1d222b}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env,.frame rect{stroke:#93a0b3}.frame rect{fill:#1b212d}.frame .pin{fill:#e4e8ef}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="-198" y="82" width="836" height="282"/>
+<g class="frame"><rect x="181.3" y="138" width="157.4" height="178.5" rx="6"/><text class="pin" x="260" y="333" text-anchor="middle">LED</text></g>
+<linearGradient id="MCU-fill" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="MCU-line" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M-170 110H-8A8 8 0 0 1 0 118V242A8 8 0 0 1 -8 250H-170" fill="url(#MCU-fill)" stroke="url(#MCU-line)" stroke-width="1.5"/>
+<linearGradient id="MCU-2-fill" gradientUnits="userSpaceOnUse" x1="610" y1="0" x2="520" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="MCU-2-line" gradientUnits="userSpaceOnUse" x1="610" y1="0" x2="520" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M610 110H448A8 8 0 0 0 440 118V242A8 8 0 0 0 448 250H610" fill="url(#MCU-2-fill)" stroke="url(#MCU-2-line)" stroke-width="1.5"/>
+<g id="MCU"><title>MCU</title>
+  <g id="MCU.D2"><title>MCU.D2</title>
+  <path class="w" d="M0 180H-58"/>
+  <path class="s" d="M-84 165V195L-58 180Z"/>
+  <path class="a" d="M-84 180H-136"/>
+</g>
+  <text x="-14" y="135" text-anchor="end"><tspan class="id">MCU</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+  <text class="pin" x="-10" y="171" text-anchor="end">D2</text>
+</g>
+<g id="MCU-2"><title>MCU</title>
+  <g id="MCU.D3"><title>MCU.D3</title>
+  <path class="w" d="M440 180H498"/>
+  <path class="s" d="M524 165V195L498 180Z"/>
+  <path class="a" d="M524 180H576"/>
+</g>
+  <text x="454" y="135" text-anchor="start"><tspan class="id">MCU</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+  <text class="pin" x="450" y="171" text-anchor="start">D3</text>
+</g>
+<g id="net-D2"><title>D2</title>
+  <path class="w" d="M0 180H60"/>
+</g>
+<g id="net-A"><title>A</title>
+  <path class="w" d="M120 180H230"/>
+  <path class="w" d="M180 180V260M180 260H230"/>
+</g>
+<g id="net-K"><title>K</title>
+  <path class="w" d="M290 180H440"/>
+  <path class="w" d="M340 180V260M290 260H340"/>
+</g>
+<g id="R1"><title>R1</title>
+  <g transform="translate(90 180) rotate(-90) scale(1 -1)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text x="90" y="160" text-anchor="middle"><tspan class="id">R1</tspan><tspan class="v" dx="6">1 kΩ</tspan></text>
+</g>
+<g id="C1"><title>C1</title>
+  <g transform="translate(260 180) rotate(-90) scale(1 -1)"><path class="w" d="M0 -30V-4M0 4V30"/><path class="s" d="M-14 -4H14M-14 4H14"/></g>
+  <text x="260" y="160" text-anchor="middle"><tspan class="id">C1</tspan><tspan class="v" dx="6">30 pF</tspan></text>
+  <text class="n" x="260" y="210" text-anchor="middle">中の容量</text>
+</g>
+<g id="PD1"><title>PD1</title>
+  <g transform="translate(260 260) rotate(-90)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-11 9H11"/><path class="w" d="M0 -9V9"/><path class="s" d="M-31 -11L-21 -4M-31 2L-21 9"/><path class="si" d="M-15 0l-7 -.8l3.7 -5.3zM-15 13l-7 -.8l3.7 -5.3z"/></g>
+  <text x="260" y="240" text-anchor="middle"><tspan class="id">PD1</tspan><tspan class="v" dx="6">3 nA (300 lx)</tspan></text>
+  <text class="n" x="260" y="304" text-anchor="middle">光で流れる電流</text>
+</g>
+<circle class="dot" cx="180" cy="180" r="3.6"/>
+<circle class="dot" cx="340" cy="180" r="3.6"/>
+<text class="net" x="30" y="171" text-anchor="middle">D2</text>
+<text class="net" x="169.66" y="171" text-anchor="middle">A</text>
+<text class="net" x="365" y="171" text-anchor="middle">K</text>
+</svg>

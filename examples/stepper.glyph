@@ -31,9 +31,9 @@ pin DR1.VBB     VM    power
 @show
   slider VR1 5%..30%
   wave STEP L1 L2 S1
-  zoom 0..500u "電流が決めた値まで増える"
-  zoom 1.6m..1.75m "電流を刻む所"
-  zoom 1.9m..2.3m "巻線 1 の電流を減らす段"
+  zoom 0..500u "電流が決めた値まで増える" "2 つの巻線の電流が一緒に増え、決めた値に届くと、そこで止まって細かく上下します。"
+  zoom 1.6m..1.75m "電流を刻む所" "電流は、少し減っては増やされる、のこぎりの形です。平均は、決めた値の近くに保たれます。"
+  zoom 1.9m..2.3m "巻線 1 の電流を減らす段" "STEP が上がると、L1 の電流が 0 に近づき、その分、0 だった L2 に電流が流れ始めます。"
   at 1.7m
   measure current L1 max 2
   note "ステッピングモーターは、2 つの巻線に流す電流の向きと大きさを順に変えると、決まった角度ずつ回ります。A4988 は、STEP が 1 回上がるたびに次の段へ進みます。DIR は回る向き、MS1〜MS3 は 1 段の細かさです。図では MS1 だけが High なので半分の段で、8 段で電流が元に戻ります。"
@@ -70,9 +70,9 @@ pin DR1.VBB     VM    power
   VR1 "sets the current"
   L1 "winding 1"
   L2 "winding 2"
-  zoom "the current comes up to what is set"
-  zoom "the current is chopped"
-  zoom "a step with less current in winding 1"
+  zoom "the current comes up to what is set" "The currents of both windings grow together. At the value that is set they stop and go up and down a little."
+  zoom "the current is chopped" "The current looks like the teeth of a saw: it falls a little and is made up again. On average it stays near what is set."
+  zoom "a step with less current in winding 1" "As STEP goes up, the current of L1 moves towards 0, and L2, which had none, begins to get its own."
   note "A stepper motor turns by a fixed angle each time the currents in its two windings change to the next of their directions and sizes. An A4988 goes on to the next step each time STEP goes up. DIR says which way, and MS1 to MS3 how fine a step is. Here only MS1 is High, which makes half steps: after eight of them the currents are as they were."
   note "A winding has only 1.5 Ω, so 24 V left across it would drive more than 10 A. The A4988 measures the current by the voltage at R1 and R2, turns it off at what is set, and on again 30 µs later. A higher voltage does not give more current but gets there sooner, so the motor can turn faster."
   note "The most is the voltage at REF ÷ (8 × R1): with 0.8 V and 0.1 Ω, 1 A. VR1 sets it to suit the motor. On boards that are sold R1 may be 0.05 Ω or 0.068 Ω: look before working it out."

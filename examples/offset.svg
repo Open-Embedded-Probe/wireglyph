@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="516" height="290" viewBox="-58 103 516 290" role="img" lang="ja">
+<title>オペアンプのオフセット：小さな電圧ほど、ずれが目立つ</title>
+<desc>V1 5 mV 小さな信号: SIG - GND; V2 2 mV オフセット: PLUS - SIG; OP1 5 V: OUT - PLUS - FB; R1 99 kΩ: OUT - FB; R2 1 kΩ: FB - GND</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.frame rect{stroke-width:1.4;stroke-dasharray:6 4}.frame text{font-weight:650}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env,.frame rect{stroke:#6a7280}.frame rect{fill:#f1f4f6}.frame .pin{fill:#1d222b}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env,.frame rect{stroke:#93a0b3}.frame rect{fill:#1b212d}.frame .pin{fill:#e4e8ef}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="-58" y="103" width="516" height="290"/>
+<g id="net-SIG"><title>SIG</title>
+  <path class="w" d="M0 180H100"/>
+  <path class="w" d="M0 180V195"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M0 255V270"/>
+  <path class="w" d="M230 340V355"/>
+</g>
+<g id="net-FB"><title>FB</title>
+  <path class="w" d="M230 192V260M260 192H230"/>
+  <path class="w" d="M230 260H260"/>
+  <path class="w" d="M230 260V280"/>
+</g>
+<g id="net-OUT"><title>OUT</title>
+  <path class="w" d="M350 180V260M320 180H430"/>
+  <path class="w" d="M320 260H350"/>
+</g>
+<g id="net-PLUS"><title>PLUS</title>
+  <path class="w" d="M160 180H260"/>
+</g>
+<path class="s" d="M-11 270H11M-7 275H7M-3 280H3"/>
+<path class="s" d="M219 355H241M223 360H237M227 365H233"/>
+<g id="V2"><title>V2</title>
+  <g transform="translate(130 180) rotate(-90) scale(1 -1)"><path class="w" d="M0 -30V30"/><circle class="s" cy="0" r="13"/><path class="s" d="M5 -21H12M8.5 -24.5V-17.5"/></g>
+  <text x="130" y="160" text-anchor="middle"><tspan class="id">V2</tspan><tspan class="v" dx="6">2 mV</tspan></text>
+  <text class="n" x="130" y="210" text-anchor="middle">オフセット</text>
+</g>
+<g id="V1"><title>V1</title>
+  <g transform="translate(0 225)"><path class="w" d="M0 -30V30"/><circle class="s" cy="0" r="13"/><path class="s" d="M5 -21H12M8.5 -24.5V-17.5"/></g>
+  <text class="id" x="20" y="221" text-anchor="start">V1</text>
+  <text class="v" x="20" y="240" text-anchor="start">5 mV</text>
+  <text class="n" x="20" y="259" text-anchor="start">小さな信号</text>
+</g>
+<g id="OP1"><title>OP1</title>
+  <g transform="translate(290 180)"><path class="w" d="M-30 0V-12H-20M-20 12H-30"/><path class="w" d="M24 0H30"/><path class="s" d="M-20 -28V28L24 0ZM-16 -12H-8M-12 -16V-8M-16 12H-8"/></g>
+  <text x="290" y="143" text-anchor="middle"><tspan class="id">OP1</tspan><tspan class="v" dx="6">5 V</tspan></text>
+</g>
+<g id="R1"><title>R1</title>
+  <g transform="translate(290 260) rotate(-90) scale(1 -1)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text x="290" y="240" text-anchor="middle"><tspan class="id">R1</tspan><tspan class="v" dx="6">99 kΩ</tspan></text>
+</g>
+<g id="R2"><title>R2</title>
+  <g transform="translate(230 310)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="250" y="306" text-anchor="start">R2</text>
+  <text class="v" x="250" y="325" text-anchor="start">1 kΩ</text>
+</g>
+<circle class="dot" cx="230" cy="260" r="3.6"/>
+<circle class="dot" cx="350" cy="180" r="3.6"/>
+<circle class="port" cx="430" cy="180" r="4"/>
+<text class="net" x="50" y="171" text-anchor="middle">SIG</text>
+<text class="net" x="220" y="230" text-anchor="end">FB</text>
+<text class="net" x="206.64" y="171" text-anchor="middle">PLUS</text>
+<text class="net" x="375" y="171" text-anchor="middle">OUT</text>
+</svg>

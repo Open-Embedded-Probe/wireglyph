@@ -13,7 +13,7 @@ pin MCU.D5  PAD   input
   slider C1 5p..300p
   slider R1 100k..10M
   wave SEND PAD
-  zoom 0.08m..0.4m "上がる所"
+  zoom 0.08m..0.4m "上がる所" "SEND はすぐ上がり、PAD は徐々に追いかけます。PAD が High と読まれるまでの時間を数えます。"
   at 0.12m
   measure rise PAD
   note "金属の板に指を近づけると、板の容量が少し増えます。SEND を High にしてから PAD が High と読めるまでの時間は、容量に比例して長くなります。MCU はその時間を数えて、触れたかどうかを判断します。"
@@ -44,7 +44,7 @@ pin MCU.D5  PAD   input
 @text en
   title Telling the touch of a finger
   C1 "capacitance of a metal plate and a finger"
-  zoom "it rises"
+  zoom "it rises" "SEND goes up at once and PAD follows gradually. What is counted is the time until PAD is read as High."
   note "A finger near a metal plate adds a little to its capacitance. The time from SEND going High until PAD reads High grows in proportion to it. The MCU counts that time to tell a touch."
   note "With 15 pF when nothing touches it, the time is about 18 µs. Make C1 120 pF to see what a finger does: it takes about eight times as long."
   note "The capacitance is small, so R1 is as large as 1 MΩ. With less, the time gets too short to count the difference."

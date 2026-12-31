@@ -1,0 +1,77 @@
+title 指先の光で、脈を測る
+power VCC 3.3
+I1   VCC S    100uA ±1uA 1.2Hz "指を通った光"
+R1   S   GND  10k
+C1   S   P    4.7u
+R2   P   MID  47k
+R5   VCC MID  10k
+R6   MID GND  10k
+C3   MID GND  100u
+OP1  OUT P    N 3.3V
+R3   OUT N    680k
+C2   OUT N    100n
+R4   N   MID  6.8k
+part MCU 3.3V
+pin MCU.ADC OUT analog 12bit
+
+@drive
+  time 5
+
+@show
+  slider R3 100k..1M
+  slider C1 1u..22u
+  slider C2 22n..1u
+  wave S OUT
+  at 1.875
+  measure swing S
+  measure swing OUT
+  note "指に光を当てると、通り抜ける光の量が、脈に合わせてわずかに変わります。血が多い時は、光が多く吸われるからです。変わるのは、全体の 1 % ほどです。"
+  note "I1 は、指の反対側に置いたフォトトランジスターの電流を表します。100 µA が大きな動かない部分で、±1 µA が脈です。脈は 1 秒に 1.2 回、つまり 1 分に 72 回としています。本物の脈の形は正弦波ではなく、するどい山になります。"
+  note "そのまま 100 倍すると、動かない部分まで大きくなって、出力が電源の電圧に張りつきます。C1 で揺れだけを取り出してから、OP1 で大きくします。C1 と R2 は遅すぎる変化を、C2 と R3 は速すぎる変化を弱めるので、脈の速さの辺りだけが残ります。"
+  note "これは仕組みを学ぶための回路で、医療には使えません。指に触れるものなので、電池で動かし、コンセントにつないだ機器からは切り離します。"
+
+@learn
+  need photo ac-coupling opamp virtual-short gain rc-filter frequency adc
+  why "なぜ、C1 を入れるのか" "S の 1 V のうち、脈は ±10 mV だけだからです。そのまま 100 倍すると 100 V になるはずで、出力は上の端に張りつきます。C1 は動かない 1 V を止めて、揺れだけを通します。"
+  why "なぜ、速い変化も弱めるのか" "部屋の照明は 1 秒に 100 回や 120 回明るさが変わり、コンセントの 50 Hz や 60 Hz も線に乗ります。脈はせいぜい 1 秒に 4 回なので、それより速いものは弱めても困りません。"
+  care "指を動かさない、押しつけない" "指が動いた時の変化は、脈よりずっと大きく出ます。強く押すと血が流れなくなり、脈が消えます。洗濯ばさみのような形で、軽くはさみます。"
+  care "外の光をさえぎる" "部屋の光が入ると、動かない部分が増えて、フォトトランジスターが目いっぱいになります。黒い布や筒でおおいます。"
+  care "コンセントにつないだまま、体に触れさせない" "安い電源の故障で、危ない電圧が出ることがあります。電池で動かします。測った値で体の具合を判断してはいけません。"
+  care "電源を入れてすぐは、使えない" "C1 や C3 がたまるまで数秒かかり、その間は OUT が端に張りつきます。落ち着くまでの値は捨てます。"
+  step 0.2 "指を通った光で {I(I1)} が流れ、R1 で電圧に変わって、S は {V(S)} です。"
+  step 0.6 "光が減ると、S は {V(S)} に下がります。0.2 秒の時との差は、わずか 18 mV ほどです。12 bit の AD 変換なら 1 段が 0.8 mV なので、20 段ほどしか動きません。"
+  step 0.6 "C1 の先の P は {V(P)} です。真ん中は S の 1 V ではなく、R5 と R6 で作った MID の {V(MID)} に変わりました。揺れだけが移っています。"
+  step 0.6 "OP1 は、N が P と同じになるように OUT を動かします。P が MID より少し低いだけで、OUT は {V(OUT)} まで下がります。"
+  step 1 "次の山です。S が {V(S)}、OUT が {V(OUT)} です。OUT は 1 V 以上動くので、MCU は簡単に山を見つけられます。山と山の間の時間から、1 分の回数を計算します。"
+  calc G = 1 + R3 / R4 "OP1 の倍率です。ゆっくりした揺れでは、この値になります。"
+  calc 1 / (2 * pi * C1 * (R1 + R2)) Hz "これより遅い変化を弱めます。指のわずかなずれや、明るさのゆっくりした変化です。"
+  calc 1 / (2 * pi * C2 * R3) Hz "これより速い変化を弱めます。脈の速さに近いので、脈も少し小さくなります。"
+  calc 1 / 1.2Hz s "1 秒に 1.2 回の脈の、山と山の間の時間です。"
+  calc 60 * 1.2 "1 分の回数です。山と山の間が T 秒なら、60 ÷ T で求めます。"
+
+@style
+  lang ja
+
+@text en
+  title Measuring the pulse with light through a fingertip
+  I1 "light through the finger"
+  note "When light shines on a finger, the amount that gets through changes a little with every beat, since more blood takes up more light. The change is about 1 % of the whole."
+  note "I1 stands for the current of a phototransistor on the other side of the finger. 100 µA are the large part that stays, and ±1 µA is the pulse, here 1.2 times a second, or 72 a minute. A real pulse is not a sine wave but has a sharp peak."
+  note "Making all of it 100 times as large would drive the output against the supply because of the part that stays. So C1 first takes out the swing alone, and OP1 makes that larger. C1 and R2 weaken what is too slow, C2 and R3 what is too fast, and what is left is about as fast as a pulse."
+  note "This circuit is for learning how it works, not for medical use. Since a finger touches it, run it from a battery and keep it apart from anything plugged into a wall."
+  why "Why C1 is there" "Of the 1 V at S the pulse is only ±10 mV. A hundred times that would be 100 V, so the output would stay at its upper end. C1 stops the steady 1 V and lets only the swing through."
+  why "Why fast changes are weakened too" "The lamps of a room change 100 or 120 times a second, and wires pick up the 50 or 60 Hz of the mains. A pulse has at most about 4 beats a second, so nothing is lost by weakening what is faster."
+  care "Do not move the finger or press it" "A finger that moves makes a far larger change than the pulse. Pressing hard stops the blood, and the pulse is gone. Hold it lightly, with something like a clothes peg."
+  care "Keep other light out" "Light from the room adds to the part that stays, until the phototransistor can take no more. Cover it with black cloth or a tube."
+  care "Never touch it while it is plugged into the wall" "A cheap supply that fails can let a dangerous voltage through. Use a battery. And do not judge anyone's health by what it shows."
+  care "It takes a while after power-on" "C1 and C3 need some seconds to charge, and OUT stays at one end until then. Throw away what is read before it has settled."
+  step "The light through the finger makes {I(I1)} flow, R1 turns that into a voltage, and S is at {V(S)}."
+  step "With less light S falls to {V(S)}, only some 18 mV from where it was at 0.2 seconds. One step of a 12-bit converter is 0.8 mV, so that would be about 20 steps."
+  step "P, behind C1, is at {V(P)}. The middle is no longer the 1 V of S but MID, {V(MID)}, which R5 and R6 make. Only the swing has come across."
+  step "OP1 moves OUT until N is the same as P. P is only a little below MID, and yet OUT goes down to {V(OUT)}."
+  step "The next peak: S is at {V(S)} and OUT at {V(OUT)}. OUT moves by more than 1 V, so the MCU finds the peaks easily. The time from one to the next gives the beats in a minute."
+  calc "How many times OP1 amplifies. Slow swings get the whole of this."
+  calc "Changes slower than this are weakened: a finger that shifts a little, or light that slowly changes."
+  calc "Changes faster than this are weakened. It is close to the speed of a pulse, so the pulse gets a little smaller as well."
+  calc "The time from peak to peak at 1.2 beats a second."
+  calc "The beats in a minute. If the peaks are T seconds apart, it is 60 ÷ T."

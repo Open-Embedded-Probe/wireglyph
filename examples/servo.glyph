@@ -12,8 +12,8 @@ pin SERVO1.PWM SIG  input
 
 @show
   wave SIG
-  zoom 85m..135m "1.5 ms から 2 ms に変える"
-  zoom 265m..315m "2 ms から 1 ms に変える"
+  zoom 85m..135m "1.5 ms から 2 ms に変える" "パルスとパルスの間は同じまま、High の幅だけが、途中から広くなります。"
+  zoom 265m..315m "2 ms から 1 ms に変える" "今度は、High の幅が、途中から半分になります。"
   at 200m
   note "SG90 のようなサーボは、20 ms ごとに来るパルスの幅で、向く角度が決まります。1.5 ms で真ん中、2 ms で 90°、1 ms で −90° です。時刻を動かすと、SERVO1 の中に今の角度が出ます。"
   note "角度はすぐには変わりません。SG90 は 60° 回るのに 0.1 秒かかるので、端から端までは 0.3 秒ほどです。パルスを送り続けている間、その向きを保とうとします。"
@@ -42,8 +42,8 @@ pin SERVO1.PWM SIG  input
 
 @text en
   title Turning a servo by how long its pulses are
-  zoom "from 1.5 ms to 2 ms"
-  zoom "from 2 ms to 1 ms"
+  zoom "from 1.5 ms to 2 ms" "The pulses come as often as before. Only the High becomes longer from one of them on."
+  zoom "from 2 ms to 1 ms" "This time the High becomes half as long."
   note "A servo such as an SG90 turns to where the length of a pulse says, one of which comes every 20 ms. 1.5 ms is the middle, 2 ms is 90° and 1 ms is −90°. Move the time to see its angle inside SERVO1."
   note "It does not get there at once. An SG90 takes 0.1 s for 60°, so from one end to the other it takes some 0.3 s. For as long as pulses come, it tries to stay where it is."
   note "The 1 ms and 2 ms of its datasheet are only a guide: many go on from 0.5 to 2.4 ms. Pushing against its end for long does it harm, so widen the range little by little."

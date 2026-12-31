@@ -17,8 +17,8 @@ Q1   C   B    E    200
   slider C1 470p..4.7n
   slider R3 470..10k
   wave C E
-  zoom 0..4u "育っていく所"
-  zoom 9u..12u "落ち着いた後"
+  zoom 0..4u "育っていく所" "初めは見えないほど小さな揺れが、くり返すたびに大きくなっていきます。"
+  zoom 9u..12u "落ち着いた後" "揺れの大きさが変わらなくなりました。E は、C と同じ時に、小さく上下しています。"
   at 10u "落ち着いた後"
   measure swing C 9u..12u
   note "L1 と、C1 と C2 を直列にしたもの（約 820 pF）の間で、電気が行ったり来たりします。その速さは 1 ÷ (2π × √(L × C)) で、ここでは約 1.75 MHz です。"
@@ -47,8 +47,8 @@ Q1   C   B    E    200
 
 @text en
   title Colpitts oscillator: a high frequency from a coil and capacitors
-  zoom "as it grows"
-  zoom "once settled"
+  zoom "as it grows" "The swing is too small to be seen at first and gets larger every time round."
+  zoom "once settled" "The swing no longer gets larger. E goes up and down with C, only less."
   note "Charge goes to and fro between L1 and C1 and C2 in a row (about 820 pF). It does so 1 / (2π × √(L × C)) times a second, here about 1.75 MHz."
   note "Q1 makes up for what is lost on the way. Part of the swing, divided by C1 and C2, gets back to E and has Q1 carry more current at just the right moment, so the wave goes on."
   note "C goes higher than the supply of 5 V. To a direct current L1 is just a wire, so C swings around the voltage of the supply."

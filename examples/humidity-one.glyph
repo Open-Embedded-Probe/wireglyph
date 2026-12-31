@@ -14,7 +14,7 @@ pin U1.DATA   DATA  open-drain
   slider U1 -20C..60C
   slider R1 1k..100k
   wave DATA U1.DATA
-  zoom 1.35m..2.4m "返事と、初めの桁"
+  zoom 1.35m..2.4m "返事と、初めの桁" "長めの Low と High の 1 組が返事です。その後の High は、短ければ 0、長ければ 1 です。"
   at 1.5m
   note "DHT22（AM2302）は、温度と湿度を測るセンサーです。MCU が線を 1 ms 以上 Low にして離すと、センサーが 80 µs 引き、80 µs 離して、これから送ると知らせます。"
   note "続けて 40 桁を送ります。どの桁も 50 µs の Low から始まり、後の High が約 27 µs なら 0、70 µs なら 1 です。MCU は、High の長さを測って見分けます。"
@@ -44,7 +44,7 @@ pin U1.DATA   DATA  open-drain
 
 @text en
   title Reading temperature and humidity from a DHT22 over one line
-  zoom "the answer, and the first bits"
+  zoom "the answer, and the first bits" "A longer Low and a longer High are the reply. After that a short High is a 0 and a long one a 1."
   note "A DHT22 (AM2302) measures temperature and humidity. The MCU holds the line Low for 1 ms or more and lets go. The sensor pulls it Low for 80 µs and lets go for 80 µs, to say that it is about to send."
   note "Then come 40 bits. Each begins with a Low of 50 µs, and the High behind it is some 27 µs long for a 0 and 70 µs for a 1. The MCU measures how long it is High to tell them apart."
   note "The first two bytes are the humidity and the next two the temperature, both times ten: 0x01E0 = 480 is 48.0 %, and 0x00F5 = 245 is 24.5 °C. The last byte is the sum of the other four, to find out when something was misread. Below 0 °C the highest bit of the temperature is 1."

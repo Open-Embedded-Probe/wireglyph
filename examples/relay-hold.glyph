@@ -16,8 +16,8 @@ LOAD1 M    GND  500mA 12V  "モーター"
 
 @show
   wave L1 M
-  zoom 8m..20m "始動"
-  zoom 58m..80m "停止"
+  zoom 8m..20m "始動" "ボタンを押すと、まず L1 の電流が増え、十分な強さになった所で、M に電圧がかかります。"
+  zoom 58m..80m "停止" "L1 の電流が減っていき、保てなくなった所で、M の電圧がなくなります。"
   at 45m
   note "L1 はリレーのコイルで、SW2 と SW3 はその接点です。コイルに 50 mA 以上流れると、2 つの接点が一緒に閉じます。SW3 がモーターを動かします。"
   note "始動ボタンの SW1 を離しても、SW2 が代わりに電流を流すので、リレーは動いたままです。自分の接点で自分を保つので、自己保持と呼びます。"
@@ -50,8 +50,8 @@ LOAD1 M    GND  500mA 12V  "モーター"
   SPDT1 "stop button"
   SW1 "start button"
   LOAD1 "motor"
-  zoom "start"
-  zoom "stop"
+  zoom "start" "With the button the current of L1 grows first, and once it is strong enough M gets its voltage."
+  zoom "stop" "The current of L1 dies away, and where it can hold no longer, M loses its voltage."
   note "L1 is the coil of a relay, and SW2 and SW3 are its contacts. With 50 mA or more in the coil, both close together. SW3 runs the motor."
   note "When the start button SW1 is let go of, SW2 brings the current in its place, so the relay stays on. It is held by its own contact."
   note "The stop button SPDT1 takes the supply from RUN. The current in the coil goes down, the contacts open, and after the button is let go nothing runs until SW1 is pressed again. For the same reason nothing starts by itself after a power cut."

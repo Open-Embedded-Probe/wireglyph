@@ -15,7 +15,7 @@ OP1  OUT GND  N   ±5V
   slider R4 220k..1M
   slider C1 C2 C3 4.7n..22n
   wave OUT A B
-  zoom 36m..40m "育った後"
+  zoom 36m..40m "育った後" "OUT、A、B と進むごとに、波が少しずつずれ、小さくなっていきます。"
   at 38m "育った後"
   measure swing OUT 36m..40m
   note "OP1 は上下を逆にして出します。C と R の組は、1 つごとに波を少しずらします。3 組で合わせて半周期ずれる周波数では、もう一度逆になって元にそろい、波が回り続けます。"
@@ -41,7 +41,7 @@ OP1  OUT GND  N   ±5V
 
 @text en
   title Oscillating by adding up shifts
-  zoom "once grown"
+  zoom "once grown" "From OUT to A to B the wave is shifted a little each time, and gets smaller."
   note "OP1 turns what it gives upside down. Each pair of C and R shifts the wave a little. At the frequency where three pairs come to half a period, it is turned over once more, fits what it began as, and goes round and round."
   note "That frequency is 1 / (2π × √6 × R × C), here about 650 Hz. On its way through the three pairs the wave comes down to a 29th, so OP1 has to amplify more than 29 times (R4 / R3)."
   note "Here that is 39 times: the wave grows a little each time round, until the ends of the supply stop it, which also makes it about a tenth slower. With R4 under 290 kΩ it does not grow but dies away."

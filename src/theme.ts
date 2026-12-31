@@ -9,7 +9,9 @@ const DARK: Palette = { bg: "#12161f", ink: "#e4e8ef", wire: "#5eead4", mute: "#
 const PRINT: Palette = { bg: "#ffffff", ink: "#000000", wire: "#000000", mute: "#444444", box: "#f4f4f4", line: "#cccccc", cur: "#000000", gate: "#000000", bad: "#000000" };
 
 // the same character is drawn differently in Japanese, Chinese and Korean: each needs a font of its own
-const fontOf = (lang: Lang) => `system-ui,-apple-system,'Segoe UI',${{ "zh-Hans": "'PingFang SC','Microsoft YaHei','Noto Sans SC','Noto Sans CJK SC'", "zh-Hant": "'PingFang TC','Microsoft JhengHei','Noto Sans TC','Noto Sans CJK TC'", ko: "'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR','Noto Sans CJK KR'" }[lang as string] ?? "'Noto Sans JP','Yu Gothic UI',Meiryo"},sans-serif`;
+// in some fonts for a screen a bold Ω is quite another sign: on a page the Greek letters come from a font known to have them right
+const GREEK = `@font-face{font-family:Greek;src:local("Arial"),local("Helvetica Neue"),local("Segoe UI"),local("Roboto"),local("Noto Sans"),local("Liberation Sans"),local("DejaVu Sans");unicode-range:U+B5,U+370-3FF,U+2126}@font-face{font-family:Greek;font-weight:600 900;src:local("Arial Bold"),local("Arial-BoldMT"),local("Helvetica Neue Bold"),local("Segoe UI Bold"),local("Roboto Bold"),local("Noto Sans Bold"),local("Liberation Sans Bold"),local("DejaVu Sans Bold");unicode-range:U+B5,U+370-3FF,U+2126}`;
+const fontOf = (lang: Lang, page = false) => `${page ? "Greek," : ""}system-ui,-apple-system,'Segoe UI',${{ "zh-Hans": "'PingFang SC','Microsoft YaHei','Noto Sans SC','Noto Sans CJK SC'", "zh-Hant": "'PingFang TC','Microsoft JhengHei','Noto Sans TC','Noto Sans CJK TC'", ko: "'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR','Noto Sans CJK KR'" }[lang as string] ?? "'Noto Sans JP','Yu Gothic UI',Meiryo"},sans-serif`;
 const shape = (lang: Lang) => `text{font-family:${fontOf(lang)};font-size:15px}`
   + ".w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}"
   + ".id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.frame rect{stroke-width:1.4;stroke-dasharray:6 4}.frame text{font-weight:650}";
@@ -33,5 +35,5 @@ export function styles(theme: Theme, lang: Lang, moving = false): string {
 export function pageStyles(theme: Theme, own: Lang, langs: readonly Lang[]): string {
   const vars = (c: Palette) => `:root{${Object.entries(c).map(([k, v]) => `--${k}:${v}`).join(";")}}`;
   const first = theme === "dark" ? DARK : theme === "print" ? PRINT : LIGHT;
-  return `:root{color-scheme:${theme === "auto" ? "light dark" : theme === "dark" ? "dark" : "light"}}${vars(first)}${theme === "auto" ? `@media (prefers-color-scheme:dark){${vars(DARK)}}` : ""}${styles(theme, own, true)}${[own, ...langs.filter((k) => fontOf(k) !== fontOf(own))].map((k) => `:lang(${k}){font-family:${fontOf(k)}}`).join("")}@media print{:root{color-scheme:light}${vars(PRINT)}${inks(PRINT, true)}}`;
+  return `${GREEK}:root{color-scheme:${theme === "auto" ? "light dark" : theme === "dark" ? "dark" : "light"}}${vars(first)}${theme === "auto" ? `@media (prefers-color-scheme:dark){${vars(DARK)}}` : ""}${styles(theme, own, true)}${[own, ...langs.filter((k) => fontOf(k) !== fontOf(own))].map((k) => `:lang(${k}),:lang(${k}) text{font-family:${fontOf(k, true)}}`).join("")}@media print{:root{color-scheme:light}${vars(PRINT)}${inks(PRINT, true)}}`;
 }

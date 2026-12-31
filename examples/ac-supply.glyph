@@ -19,7 +19,7 @@ LOAD1 VCC  GND  500mA 5V     "使う側"
   slider V1 110..155
   wave VIN VCC together
   wave D1
-  zoom 40m..80m "落ち着いた後"
+  zoom 40m..80m "落ち着いた後" "VIN は小さく上下していますが、VCC はまっすぐです。その差を、レギュレーターが引き受けています。"
   at 44m "落ち着いた後"
   measure swing VCC 40m..80m max 100m
   note "交流から安定した直流を作る、昔からの形です。トランスで下げ、ダイオードで向きをそろえ、C1 で谷を埋め、レギュレーターで 5 V にそろえます。"
@@ -31,7 +31,7 @@ LOAD1 VCC  GND  500mA 5V     "使う側"
   need transformer rectifier capacitor regulator efficiency isolation
   need "谷の深さ" "交流の山と山の間は、C1 だけが電流を出します。その間、VIN は一定の速さで下がります。使う電流が 2 倍なら 2 倍、C1 が 2 倍なら半分の深さになります。"
   why "なぜ、もっと低い電圧まで下げておかないのか" "レギュレーターは、入力が出力より約 2 V 高くないと働かないからです。谷の底、コンセントの電圧が低い時、いちばん多く使う時が重なっても、7 V を切らないように選びます。"
-  care "レギュレーターが熱くなる" "余った電圧は、すべて熱になります。ここでは 2 W を超えるので、放熱器が要ります。電圧に余裕を取りすぎると、熱がさらに増えます。"
+  care "レギュレーターが熱くなる" "余った電圧は、すべて熱になります。ここでは 2 W を超えるので、放熱器が要ります。電圧に余裕を取りすぎると、熱がさらに増えます。何度になるかは計算できます（[部品の温度を、オームの法則で求める](heat.html)）。"
   care "C1 の耐圧は、使わない時の頂点で決める" "使う側を外し、コンセントの電圧も高い時に、VIN はいちばん高くなります。ここでは 25 V の品にします。"
   care "ダイオードには、短く大きな電流が流れる" "C1 を充電するのは、山の頂上の近くだけです。平均が 0.5 A でも、流れる瞬間は数 A になります。ダイオードもトランスも、その分の余裕が要ります。"
   step 44m "山が来て、S1 が VIN を超えた所です。D1 に {I(D1)} が流れ、C1 を充電しながら使う側へも渡しています。VIN は {V(VIN)} まで上がっています。"
@@ -51,7 +51,7 @@ LOAD1 VCC  GND  500mA 5V     "使う側"
   title A 5 V supply from the mains
   V1 "100 V mains"
   LOAD1 "what uses it"
-  zoom "once settled"
+  zoom "once settled" "VIN goes up and down a little, but VCC is straight. The regulator takes care of the difference."
   note "The classic way from AC to a steady DC: a transformer brings it down, diodes make it go one way, C1 fills the valleys, and a regulator holds it at 5 V."
   note "VIN still swings. As long as its lowest point is about 2 V above 5 V, VCC does not. With a smaller C1 the valleys get deeper, and VCC has gaps."
   note "Adapters of today turn the mains into a high frequency and need only a small transformer. This one is heavy and warm, but quiet, so it lives on in audio and measuring gear."

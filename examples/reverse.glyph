@@ -13,7 +13,7 @@ LOAD3  OUT3 GND 200mA 5V  "IC の先"
   note "電源のプラスとマイナスを逆につなぐと、IC はすぐに壊れます。3 つの守り方を並べました。V1 をマイナスにしてみてください。どれも、負荷に逆の電圧はかかりません。"
   note "いちばん簡単なのは、ダイオード D1 を 1 つ入れる方法です。ただし、つねに 0.3 V から 0.4 V 失われます。5 V なら我慢できても、電池や 3.3 V では大きな損です。"
   note "M1 は、P チャネルの MOSFET を普通と逆の向き、ドレインを電源の側にして使います。正しくつなぐとゲートがソースより低くなってオンになり、ほとんど電圧が落ちません。逆につなぐとオフのままです。電圧が低いと十分にオンにならず、ゲートが耐えられる電圧（多くは ±8 V から ±20 V）を超える電源では、ゲートを守る部品も足します。"
-  note "ID1 の CH213 は、中のスイッチでダイオードの代わりをする IC です（理想ダイオード）。失われるのは 200 mA で約 0.03 V で、流れすぎも 1.3 A ほどに抑えます。使えるのは 5.5 V までです。"
+  note "ID1 の CH213 は、中のスイッチでダイオードの代わりをする IC です（[理想ダイオード：電圧をほとんど失わないダイオード](ideal-diode.html)）。失われるのは 200 mA で約 0.03 V で、流れすぎも 1.3 A ほどに抑えます。使えるのは 5.5 V までです。"
 
 @learn
   need voltage diode schottky pmos body-diode power
@@ -42,7 +42,7 @@ LOAD3  OUT3 GND 200mA 5V  "IC の先"
   note "With plus and minus of its supply swapped, an IC is destroyed at once. Here are three ways to prevent that. Make V1 negative: none of the loads gets a voltage the wrong way round."
   note "The simplest is one diode, D1. But it always takes 0.3 V to 0.4 V away. That may do at 5 V, but is a large loss with a battery or at 3.3 V."
   note "M1 is a P-channel MOSFET the other way round than usual, with its drain at the supply. Connected rightly, its gate is lower than its source, it turns on and hardly any voltage is lost. The wrong way round it stays off. At a low voltage it does not turn on fully, and where the supply is over what its gate can stand, often ±8 V to ±20 V, the gate needs protection too."
-  note "ID1, a CH213, is an IC that does the work of a diode with a switch inside (an ideal diode). It takes about 0.03 V away at 200 mA, and also holds the current to about 1.3 A. It is for up to 5.5 V."
+  note "ID1, a CH213, is an IC that does the work of a diode with a switch inside ([An ideal diode: one that loses hardly any voltage](ideal-diode.html)). It takes about 0.03 V away at 200 mA, and also holds the current to about 1.3 A. It is for up to 5.5 V."
   why "Why an IC fails at once when reversed" "Every IC has diodes inside that point from GND to the supply. Normally they block. With the supply reversed, all of them conduct at once, as good as a short."
   care "M1 does not stop current going back" "A MOSFET that is on conducts both ways. If the input drops, the capacitors behind it empty back into it. To stop that as well, use a diode or an ideal diode IC."
   care "First make it impossible to reverse" "With a connector that fits only one way, the mistake never happens. Keep the protection for places that take it either way, such as battery holders and screw terminals."

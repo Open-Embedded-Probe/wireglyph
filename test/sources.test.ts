@@ -46,7 +46,7 @@ test("sources give what they say", () => {
   const lit = run("I1 GND A 20mA\nLED1 A GND 2V");
   near(v(lit, "A"), 2);
   near(i(lit, "LED1"), 0.02);
-  assert.ok(v(run("I1 GND A 1mA\nR1 A GND 1M"), "A") <= MODEL.sourceVolts + 0.1); // no further
+  assert.ok(v(run("I1 GND A 1mA\nR1 A GND 1M"), "A") <= MODEL.sourceVolts * 1.01); // no further
   // around a middle that is there from the beginning, though a capacitor is in between
   const r = run("V1 A GND 1V ±10mV 1kHz\nR1 A B 1k\nC1 B GND 1u");
   near(v(r, "B", 0), 1);

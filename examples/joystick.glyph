@@ -25,10 +25,10 @@ pin U1.AIN1  Y    analog
   slider VR1 0%..100%
   slider VR2 0%..100%
   wave X Y SDA SCL
-  zoom 0..200u "AIN0 を測るように頼む"
-  zoom 1.45m..1.75m "左右を読む"
-  zoom 2.45m..2.65m "AIN1 を測るように頼む"
-  zoom 3.95m..4.25m "上下を読む"
+  zoom 0..200u "AIN0 を測るように頼む" "X と Y は動きません。測る入り口を選ぶ設定が、SDA で送られています。"
+  zoom 1.45m..1.75m "左右を読む" "番地の後に、X の電圧を表す 2 バイトが返ってきます。"
+  zoom 2.45m..2.65m "AIN1 を測るように頼む" "1 回目とほとんど同じ形で、違うのは、入り口を選ぶ桁だけです。"
+  zoom 3.95m..4.25m "上下を読む" "今度は Y の電圧です。X の時と、High の場所が違います。"
   at 4.1m
   note "ジョイスティックの中は、2 つのボリュームです。傾きが 2 つの電圧になります。ADS1115 は、4 つの電圧を 16 bit の数にして、I2C で返します。AD 変換のない MCU でも使えて、線を増やさずに済みます。"
   note "まず、レジスター 1 に 2 バイトを送って測らせます。0xC3 は「AIN0 を、±4.096 V の範囲で、1 回だけ」、続く 0xE3 は「1 秒に 860 回の速さで」という意味です。AIN1 なら 0xD3 です。"
@@ -61,10 +61,10 @@ pin U1.AIN1  Y    analog
   frame "the joystick"
   VR1 "left and right"
   VR2 "up and down"
-  zoom "it is told to measure AIN0"
-  zoom "left and right is read"
-  zoom "it is told to measure AIN1"
-  zoom "up and down is read"
+  zoom "it is told to measure AIN0" "X and Y do not move. Which input is to be measured goes out on SDA."
+  zoom "left and right is read" "After the address, two bytes come back with the voltage of X."
+  zoom "it is told to measure AIN1" "It looks nearly the same as the first time. Only the digits that choose the input differ."
+  zoom "up and down is read" "This time it is the voltage of Y. The Highs are in other places than they were for X."
   note "Inside a joystick are two potentiometers, which make two voltages of how far it is tilted. An ADS1115 turns up to four voltages into numbers of 16 bits and gives them over I2C. It takes no more lines, and works with an MCU that has no converter of its own."
   note "First the MCU sends two bytes to register 1, to have it measure. 0xC3 means AIN0, once, in the range of ±4.096 V. The 0xE3 after it means at a rate of 860 a second. For AIN1 it is 0xD3."
   note "About 1.2 ms later it reads register 0. The voltage is the number × 4.096 ÷ 32768, so 0x3390, which is 13200, is 1.65 V."

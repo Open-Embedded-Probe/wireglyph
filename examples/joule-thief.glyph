@@ -11,7 +11,7 @@ LED1 C    GND  3V 20mA
 @show
   slider R1 1k..4.7k
   wave C X LED1
-  zoom 140u..200u "くり返している所"
+  zoom 140u..200u "くり返している所" "C が低い間は、電気をためている時です。C が高く跳ね上がった短い間だけ、LED1 に電流が流れます。"
   at 170u
   measure high C
   note "白い LED には約 3 V が要り、1.2 V の電池では光りません。そこで、コイルにためた電流の勢いで電圧を持ち上げます。"
@@ -42,7 +42,7 @@ LED1 C    GND  3V 20mA
 
 @text en
   title Lighting an LED from one battery that is nearly empty
-  zoom "over and over"
+  zoom "over and over" "While C is low, energy is being stored. Only in the short time C is up high does LED1 have a current."
   note "A white LED needs about 3 V and stays dark on a battery of 1.2 V. So the push of the current in a coil is used to lift the voltage."
   note "While Q1 is on, a current builds up in one side of T1. The other side lifts X over the battery meanwhile, which keeps Q1 well on."
   note "When the current has grown to more than Q1 can carry, C begins to go up. That takes X down and Q1 off, and the current, with nowhere to go, pushes C up to where the LED lights. Once it has run out, all begins again."

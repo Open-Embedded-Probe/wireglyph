@@ -354,7 +354,7 @@ function placeWith(doc: Doc, diagnostics: Diagnostic[], live: boolean, cuts: Cut
     const most = showLimits(e.kind === "F" && e.max.A === e.value ? { ...e.max, A: undefined } as Element["max"] : e.max);
     return [!e.assumed ? e.note : e.note ? L("assumedNote", e.note) : L("assumed"), most && L("rated", most)].filter(Boolean).join(" / ");
   };
-  const valueText = (e: Element) => (e.by ? `${e.by.of} ${e.by.unit === "V" ? "≥ " : ""}${showValue(e.by.at, e.by.unit)}${e.ohms ? ` (${showValue(e.ohms, "Ω")})` : ""}` : e.value !== null ? showOf(e, e.value) : e.kind === "ID" ? e.chip!.form : [timerOf(e.chip?.form) ? e.chip!.form : "", e.chip?.high ? showRails(e.chip.low, e.chip.high) : ""].filter(Boolean).join(" "));
+  const valueText = (e: Element) => (e.by ? `${e.by.of} ${e.by.unit === "V" ? "≥ " : ""}${showValue(e.by.at, e.by.unit)}${e.ohms ? ` (${showValue(e.ohms, "Ω")})` : ""}` : e.inner ? e.inner.name : e.value !== null ? showOf(e, e.value) : e.kind === "ID" ? e.chip!.form : [timerOf(e.chip?.form) ? e.chip!.form : "", e.chip?.high ? showRails(e.chip.low, e.chip.high) : ""].filter(Boolean).join(" "));
 
   const labelsOf = (e: Element, x: number, y: number, vertical: boolean): Label[] => {
     const v = valueText(e), note = assumedText(e), [dx, dy] = shiftOf.get(e.ref + ".label") ?? [0, 0];

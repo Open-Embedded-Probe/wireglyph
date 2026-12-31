@@ -21,7 +21,7 @@ pin CHIP.IN  Q  input
   slider R1 1k..100k
   slider C1 C3 0.5p..30p
   wave X P Q
-  zoom 0.78u..0.9u "隣が下がった時"
+  zoom 0.78u..0.9u "隣が下がった時" "隣の線の X が下がった瞬間に、P が下へ大きく跳ねます。Q は少し動くだけで、すぐ戻ります。"
   at 0.81u
   measure low P min 2.31
   measure low Q min 2.31
@@ -57,7 +57,7 @@ pin CHIP.IN  Q  input
   C2 "wire and input"
   C3 "two wires side by side"
   C4 "wire and input"
-  zoom "when the neighbour falls"
+  zoom "when the neighbour falls" "As X, the line next to them, goes down, P jumps down a long way. Q only moves a little and is back at once."
   note "Two wires that run side by side make a small capacitor between them (C1 and C3). When CLK changes fast, charge moves through it, and a neighbour that should stay still moves too. This is called crosstalk."
   note "Pushed just as hard, they do not fare the same. P on the left is held only by a pull-up of 10 kΩ; it moves a lot and is slow to come back. Q on the right is held firmly by an output of the MCU and is back at once."
   note "Lines that a mere resistor keeps High, such as those of I2C or a button, suffer most. The easiest cure is not to bundle them with fast signals."

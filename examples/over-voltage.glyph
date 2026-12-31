@@ -17,6 +17,7 @@ LOAD1  OUT GND  100mA 5V  max 6V
   note "ふだんは、R1 が M1 のゲートを GND に引いて、M1 をオンに保ちます。電圧がツェナーダイオード D1 の 5.6 V を超えると、R3 と D1 に電流が流れます。R2 の両端に 0.6 V ほどかかると Q1 がオンになり、M1 のゲートを電源まで引き上げてオフにします。"
   note "TVS やツェナーダイオードで電圧を抑える方法は、一瞬の高い電圧には向きますが、高い電圧がずっと続くと熱で壊れます。この回路は切り離すだけなので、つないだままでも熱くなりません。"
   note "M1 と Q1 は、つなぐかもしれない電圧に耐えるものを選びます。M1 は、ゲートとソースの間に耐えられる電圧も確かめます。切れるまでには少し時間がかかるので、静電気などの速いものには TVS も入れます。"
+  note "D1 を高い電圧のものに替えて V1 を上げると、LOAD1 に赤い印と警告が出ます。M1 が切れる前に、耐えられる 6 V を超えたという意味です。D1 の電圧を下げると、早く切れて消えます。"
 
 @learn
   need voltage zener bjt pmos divider max-rating
@@ -43,6 +44,7 @@ LOAD1  OUT GND  100mA 5V  max 6V
   note "Usually R1 pulls the gate of M1 to GND and keeps it on. Once the voltage goes over the 5.6 V of the Zener diode D1, a current flows in R3 and D1. With about 0.6 V over R2, Q1 turns on, pulls the gate of M1 up to the supply and turns it off."
   note "Holding the voltage down with a TVS or a Zener diode is good for a short spike, but with a high voltage that stays it is destroyed by heat. This circuit only cuts off, and stays cool however long that lasts."
   note "Choose M1 and Q1 for the highest voltage that may be plugged in, and check what M1 can stand between gate and source. It takes a little time to cut off, so for fast things such as static electricity put a TVS there too."
+  note "With a D1 for a higher voltage, turn V1 up and LOAD1 gets a red mark and a warning: it is over the 6 V it can stand before M1 cuts off. A lower D1 cuts off sooner, and the warning goes."
   why "Why it cuts at 6 V and not right at 5 V" "A normal 5 V may be a little high. On USB it can reach 5.5 V. Set too close, it would cut off proper adapters too. Put the limit between that and what the protected parts can bear."
   care "It does not protect against reversal" "With + and − swapped, the diode inside M1 puts a reverse voltage on the load. To guard against both, add a second MOSFET in series, facing the other way."
   care "Measure where it cuts" "A Zener diode varies by about 5 % and leaks a little below its voltage. Remove the load, raise the supply slowly and note where it cuts. For an exact limit, use an IC made for it."

@@ -19,9 +19,9 @@ pin U1.ADDR  GND  input
 @show
   slider U1 -40C..125C
   wave SDA SCL
-  zoom 0..700u "測るように頼む"
-  zoom 7.8m..8.3m "まだ返事がない"
-  zoom 16.4m..17.2m "読む"
+  zoom 0..700u "測るように頼む" "番地の後に 2 バイトの命令が続きます。どのバイトの後にも、U1 の返事の Low があります。"
+  zoom 7.8m..8.3m "まだ返事がない" "番地を送っただけで終わっています。9 回目のクロックで SDA が High のままなので、まだ測っている最中です。"
+  zoom 16.4m..17.2m "読む" "今度は返事があり、その後に 6 バイトが続けて出てきます。"
   at 16.8m
   note "SHT31 は、温度と湿度を I2C で返すセンサーです。まず 0x24 0x00 を送って、測るように頼みます。番地は、ADDR が GND なら 0x44、電源なら 0x45 です。"
   note "測り終わるまで、最大で 15 ms かかります。その間に読もうとしても返事はなく、0x44 R の後に × が付きます。15 ms 待つか、返事が来るまでくり返し呼びます。"
@@ -51,9 +51,9 @@ pin U1.ADDR  GND  input
 
 @text en
   title Reading temperature and humidity once they have been measured
-  zoom "it is told to measure"
-  zoom "no answer yet"
-  zoom "it is read"
+  zoom "it is told to measure" "After the address come the two bytes of the command, with a Low from U1 as a reply after each byte."
+  zoom "no answer yet" "It stops right after the address. SDA stays High at the ninth clock: U1 is still measuring."
+  zoom "it is read" "This time there is a reply, and six bytes follow."
   note "An SHT31 gives the temperature and the humidity over I2C. The MCU first sends 0x24 0x00, which tells it to measure. Its address is 0x44 with ADDR at GND, and 0x45 with it at the supply."
   note "Measuring takes up to 15 ms. Meanwhile the sensor does not answer when it is asked, so there is an × after 0x44 R. Wait for 15 ms, or ask again until there is an answer."
   note "What comes back is the temperature in two bytes, one byte to check it by (a CRC), the humidity in two bytes, and another CRC. The temperature is -45 + 175 × the number ÷ 65535, so 0x6666 is 25 °C. The humidity is 100 × the number ÷ 65535, so 0x8000 is 50 %."

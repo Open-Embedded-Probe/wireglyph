@@ -17,9 +17,9 @@ pin U1.SCL   SCL  input
 
 @show
   wave SDA
-  zoom 0..150u "書く"
-  zoom 1.95m..2.1m "返事がない"
-  zoom 5.55m..5.8m "読む"
+  zoom 0..150u "書く" "番地、場所、中身と、バイトが続きます。どのバイトの後にも、U1 の返事の Low があります。"
+  zoom 1.95m..2.1m "返事がない" "番地を呼んでも、9 回目のクロックで SDA が High のままです。まだ書いている最中なので、返事がありません。"
+  zoom 5.55m..5.8m "読む" "書いておいた値が、今度は U1 から出てきます。波形の上の枠で、バイトの中身を確かめられます。"
   at 5.7m
   note "24LC256 は、電源を切っても中身が残る 32 KB の記憶（EEPROM）です。設定や、最後の状態を残しておくのに使います。"
   note "書く時は、IC の番地 0x50 の後に、記憶の中の場所を 2 バイトで送り、続けて中身を送ります。ここでは、0x0010 から 0x41 と 0x42 を書いています。"
@@ -48,9 +48,9 @@ pin U1.SCL   SCL  input
 
 @text en
   title A memory on I2C that lasts without a supply
-  zoom "it is written"
-  zoom "no answer"
-  zoom "it is read"
+  zoom "it is written" "The address, the place and the contents follow each other, byte by byte, with a Low from U1 as a reply after each."
+  zoom "no answer" "Its address is called, but SDA stays High at the ninth clock. It is still busy writing and does not reply."
+  zoom "it is read" "What was written now comes out of U1. The frames over the wave tell the bytes."
   note "A 24LC256 is a memory of 32 KB that keeps what it has without a supply (an EEPROM). It is for settings, or for how things were when all was switched off."
   note "To write, the MCU sends the address of the IC, 0x50, then the place in the memory as two bytes, and then what goes there. Here 0x41 and 0x42 go to 0x0010 and on."
   note "The IC begins to keep them once the talk has ended, which takes up to 5 ms. Meanwhile it does not answer to its address, so there is an × after 0x50 W. The MCU calls again until there is an answer, or waits for 5 ms."

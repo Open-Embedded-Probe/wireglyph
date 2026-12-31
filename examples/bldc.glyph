@@ -1,0 +1,89 @@
+title 3 つの巻線を順に流す：ブラシレスモーター
+power VM 5
+M1 U UH VM pmos 1.5V 50m
+M2 U UL GND 1.5V 50m
+M3 V VH VM pmos 1.5V 50m
+M4 V VL GND 1.5V 50m
+M5 W WH VM pmos 1.5V 50m
+M6 W WL GND 1.5V 50m
+L1 U N 1m 5 "モーターの巻線 U"
+L2 V N 1m 5 "モーターの巻線 V"
+L3 W N 1m 5 "モーターの巻線 W"
+part MCU 5V
+pin MCU.D1 UH output
+pin MCU.D2 UL output
+pin MCU.D3 VH output
+pin MCU.D4 VL output
+pin MCU.D5 WH output
+pin MCU.D6 WL output
+
+@drive
+  time 12m
+  MCU.D1 on 4m..12m
+  MCU.D2 on 6m..10m
+  MCU.D3 on 0..4m 8m..12m
+  MCU.D4 on 0..2m 10m..12m
+  MCU.D5 on 0..8m
+  MCU.D6 on 2m..6m
+
+@show
+  slider L1 L2 L3 200u..5m
+  wave L1 L2 L3 U
+  zoom 3.5m..7m "切り替わる所" "1 段ごとに、入れ替わるのは片方の巻線だけです。替わり終わった後は、3 つのうち 1 つの電流が 0 です。"
+  at 1m
+  measure current L1
+  note "ブラシレスモーターは、3 つの巻線（U、V、W）が真ん中の 1 点でつながっています。普通のモーターではブラシが行う切り替えを、外の 6 つのトランジスターが行います。ドローンやファン、電動工具によく使われます。"
+  note "2 つの巻線を選んで、片方から入れ、もう片方から出します。残りの 1 つは、どこにもつなぎません。選び方は 6 通りあり、順に進めると、磁石の付いた軸がそれを追って回ります。6 ステップ駆動、または 120 度通電と呼びます。"
+  note "どの順に流れるかは、L1、L2、L3 の波形で見られます。＋は入る向き、−は出る向きです。3 つは同じ形で、3 分の 1 周ずつずれています。"
+  note "この図は、軸を手で止めた時の電流です。回っているモーターは、自分でも電圧を作るので、電流はもっと小さくなります。"
+
+@learn
+  need h-bridge mosfet pmos body-diode inductor freewheel motor
+  need "三相" "同じ形で、3 分の 1 周ずつずれた 3 つの電圧や電流の組です。工場のモーターや送電にも使われます。3 つを足すといつも 0 になるので、帰りの線が要りません。"
+  why "なぜ、3 つなのか" "2 つでは、軸が止まった位置によって、どちらへも回せないことがあるからです。3 つあれば、どこからでも決めた向きに回せます。しかも、線は 3 本で足ります。"
+  why "なぜ、ブラシをなくすのか" "ブラシはこすれて減り、火花で雑音も出ます。電子回路で切り替えれば減る物がなくなり、長持ちして、効率も上がります。代わりに、駆動する回路とプログラムが要ります。"
+  care "軸の位置に合わせて切り替える" "決まった速さで切り替えるだけでは、重い時に軸がついて来られず、止まってしまいます。ホールセンサーという磁石のセンサー 3 つで位置を調べるか、つないでいない巻線に出る電圧から読み取ります。"
+  care "上と下を、同時にオンにしない" "M1 と M2 が同時にオンになると、電源と GND が短絡して壊れます。この順番では、上から下へ替わる間に必ず 1 段休みが入ります。PWM と組み合わせる時は、両方がオフの時間（デッドタイム）も入れます。"
+  care "止まっている時の電流に耐えるようにする" "回り始めや、軸がひっかかった時は、巻線の抵抗だけで電流が決まります。大きな電流が続くと、巻線もトランジスターも焼けます。電流を測って止める仕組みを入れます。"
+  care "3.3 V の MCU では、直接つなげない" "この図は、VM と MCU がどちらも 5 V です。モーターの電圧が高い時は、三相用のゲートドライバー IC か、トランジスターまで入ったドライバー IC を間に入れます。"
+  step 1m "初めの段です。M1 と M4 がオンで、電流は U から入り、V から出ます。L1 は {I(L1)}、L2 は {I(L2)} です。W はどこにもつながっていません。"
+  step 1m "同じ巻線 2 つが直列なので、真ん中の N は、電源のほぼ半分の {V(N)} です。電流が流れていない W も、N と同じ {V(W)} になっています。"
+  step 2.05m "2 ms で M4 が切れ、M6 がオンになりました。L2 の電流は急には止まれず、まだ {I(L2)} 流れています。行き場がないので、M3 の中のダイオードを通って電源へ戻り、V は {V(V)} まで上がります。"
+  step 3m "2 段目です。電流は U から入り、W から出ます。L1 は {I(L1)} のまま、L3 が {I(L3)} になりました。"
+  step 5m "3 段目です。入口が U から V に替わり、L2 が {I(L2)}、L3 が {I(L3)} です。1 段ごとに、入口か出口のどちらか片方だけが替わります。"
+  step 7m "4 段目は、初めの段とちょうど逆です。L1 は {I(L1)}、L2 は {I(L2)} です。あと 2 段で 1 周し、初めに戻ります。"
+  calc 5V / (2 * 5Ω) A "軸が止まっている時の電流です。2 つの巻線の抵抗が直列に入ります。"
+  calc L1 / 5Ω s "巻線の電流が変わるのにかかる時間の目安です。1 段の時間より、十分短くします。"
+  calc 1 / (6 * 2ms) Hz "6 段で 1 周とした時の、1 秒の回数です。1 段は 2 ms です。"
+  calc 60 / (6 * 2ms) / 7 rpm "軸が 1 分に回る数です。磁石の N と S の組が 7 つあるモーターでは、6 段を 7 回くり返して、軸が 1 回転します。"
+
+@style
+  lang ja
+
+@text en
+  title Current through three windings in turn: a brushless motor
+  L1 "motor winding U"
+  L2 "motor winding V"
+  L3 "motor winding W"
+  zoom "where it changes over" "At each step only one winding is changed over. Once it is done, one of the three has no current."
+  note "In a brushless motor three windings (U, V and W) meet in one point in the middle. What brushes do in an ordinary motor, six transistors outside do here. Drones, fans and power tools use such motors."
+  note "Two windings are chosen, and the current goes in at one and out at the other. The third is joined to nothing. There are six ways to choose, and going through them in turn makes the shaft, which carries magnets, follow. This is called six-step or 120-degree drive."
+  note "The waves of L1, L2 and L3 show the order. Plus is into the motor, minus is out of it. All three have the same shape, a third of a turn apart."
+  note "This is the current while the shaft is held still. A motor that turns makes a voltage of its own, and takes less."
+  need "Three phases" "Three voltages or currents of the same shape, a third of a turn apart. Motors in factories and power lines use them as well. The three always add up to 0, so no wire is needed for the way back."
+  why "Why three" "With two, the shaft can stop where it cannot be sent in the direction you want. With three, it can be started either way from anywhere, and still three wires are enough."
+  why "Why do without brushes" "Brushes wear down, and their sparks make noise. When electronics do the switching nothing rubs, so the motor lasts longer and wastes less. In return it needs a driver circuit and a program."
+  care "Switch by where the shaft is" "If you only switch at a fixed speed, a shaft with a load on it falls behind and stops. Find its position with three Hall sensors, which sense magnets, or from the voltage at the winding that is joined to nothing."
+  care "Never the upper and the lower one together" "With M1 and M2 both on, the supply is shorted to GND and they are destroyed. In this order there is always a step of rest between upper and lower. With PWM, add a time when both are off (dead time)."
+  care "It must stand the current at standstill" "When the motor starts, or its shaft is blocked, only the resistance of the windings limits the current. If that lasts, windings and transistors burn. Measure the current and stop it in time."
+  care "An MCU at 3.3 V cannot do this directly" "Here VM and the MCU are both at 5 V. For a motor of a higher voltage put a three-phase gate driver IC in between, or one that has the transistors in it as well."
+  step "The first step. M1 and M4 are on, and the current goes in at U and out at V: L1 has {I(L1)} and L2 has {I(L2)}. W is joined to nothing."
+  step "Two equal windings are in series, so N in the middle is at about half the supply, {V(N)}. W carries no current and is at the same voltage, {V(W)}."
+  step "At 2 ms M4 went off and M6 came on. The current of L2 cannot stop at once, and {I(L2)} still flow. It has nowhere to go but through the diode inside M3 back to the supply, and V rises to {V(V)}."
+  step "The second step. The current goes in at U and out at W. L1 still has {I(L1)}, and now L3 has {I(L3)}."
+  step "The third step. The way in has changed from U to V: L2 has {I(L2)} and L3 has {I(L3)}. At each step only the way in or the way out changes."
+  step "The fourth step is just the opposite of the first: L1 has {I(L1)} and L2 has {I(L2)}. Two more steps make a full round, and it begins again."
+  calc "The current while the shaft is held still. The resistances of two windings are in series."
+  calc "About how long the current of a winding takes to change. It should be well below the time of one step."
+  calc "How many rounds of six steps there are in a second, at 2 ms for each step."
+  calc "How often the shaft turns in a minute. In a motor with 7 pairs of N and S, the six steps have to go round 7 times for one turn of the shaft."

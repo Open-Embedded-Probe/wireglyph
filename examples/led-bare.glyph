@@ -1,0 +1,56 @@
+title LED に抵抗が要るわけ：5 V に直接つなぐと壊れる
+BAT1  P1 GND 5V 1  "USB などの 5 V"
+LED1  P1 GND 2V 20mA max 30mA "直接つなぐ"
+BAT2  P2 GND 5V 1  "同じ 5 V"
+R1    P2 A   330
+LED2  A  GND 2V 20mA max 30mA "抵抗を入れる"
+
+@show
+  slider BAT1 BAT2 1.5..5
+  slider R1 100..1k
+  wave LED1 LED2
+  note "同じ 5 V に、LED を直接つないだ場合（上の LED1）と、抵抗を入れた場合（下の LED2）です。LED1 に付いた赤いトゲトゲの印と、グラフの下の赤い文は、「部品が耐えられる値（最大定格）を超えている」という警告です。実物なら、LED1 は一瞬で壊れます。"
+  note "LED は、順電圧（ここでは約 2 V）を超えると、急に電流を流すようになります。5 V につなぐと、余った 3 V を受け持つものがありません。電源や線の、ほんのわずかな抵抗だけが頼りなので、とても大きな電流が流れます。"
+  note "R1 を入れると、余った 3 V は R1 が受け持ちます。すると電流は「3 V ÷ 330 Ω」の約 9 mA に決まり、LED2 は安全に光ります。電源のつまみ（BAT1, BAT2）を 2 V くらいから少しずつ上げて、2 つの電流の増え方を見比べてください。"
+
+@learn
+  need voltage current ohm led max-rating
+  why "なぜ、LED は自分で電流を抑えられないのか" "ふつうの抵抗は、電圧が 2 倍になると電流も 2 倍になるだけです。LED は違い、順電圧の近くでは、電圧が 0.1 V 上がるだけで電流が何倍にもなります。だから「ちょうどよい電圧」をかけて光らせるのは難しく、抵抗で電流のほうを決めます。"
+  why "3.3 V や電池なら、抵抗なしでもよいのか" "赤い LED は約 2 V なので、3.3 V でも流れすぎます。ボタン電池のように、電池の中の抵抗が大きいものでは、たまたま壊れずに光ることがあります。でも、それは電池の中の抵抗が R1 の代わりをしているだけです。必ず抵抗を入れます。"
+  care "赤い警告が出たら" "警告に出ている部品と値を見ます。LED の電流が大きすぎるなら、直列の抵抗を大きくします。図は壊れた後の様子までは計算しないので、警告が出ている時の電流は「もし壊れなければ」の値です。"
+  care "図の電流は、実物と同じではない" "図では、電源の抵抗を 1 Ω として計算しています。実物では、LED の中の抵抗や電源の限界で、これより少なくなります。それでも、最大定格の 30 mA を大きく超えることに変わりはありません。"
+  care "最大定格は、目標にする値ではない" "30 mA は「ここを超えたら壊れるかもしれない」という限界です。ふだんは 1〜10 mA で十分に明るく見えます。"
+  step "LED1 には {I(LED1)} も流れる計算です。最大の 30 mA をはるかに超えているので、赤い印が付いています。"
+  step "R1 を通した LED2 には {I(LED2)} しか流れません。A は {V(A)} で、残りの電圧は R1 が受け持っています。"
+  step BAT1=2 BAT2=2 "電源を 2 V に下げると、LED1 は {I(LED1)} です。順電圧と同じくらいなので、これなら壊れません。"
+  step BAT1=2.2 BAT2=2.2 "そこから 0.2 V 上げただけで、LED1 は {I(LED1)} になり、もう警告が出ます。LED2 はまだ {I(LED2)} です。少しの電圧の差で壊れるかどうかが変わるので、抵抗なしでは使えません。"
+  step R1=100 "R1 を 100 Ω まで小さくすると、LED2 は {I(LED2)} です。最大定格に近づき、余裕がなくなります。"
+  calc BAT2 - LED2 V "LED2 が使わずに余る電圧です。R1 が受け持ちます。"
+  calc (BAT2 - LED2) / R1 A "R1 で決まる電流です。"
+  calc (BAT2 - LED2) / 10mA Ω "10 mA だけ流したい時の抵抗です。売っている値から、近くて大きめのものを選びます。"
+
+@style
+  lang ja
+
+@text en
+  title Why an LED needs a resistor: 5 V straight on it destroys it
+  BAT1 "5 V, as from USB"
+  BAT2 "the same 5 V"
+  LED1 "straight on it"
+  LED2 "with a resistor"
+  note "An LED straight on 5 V (LED1, at the top) and one with a resistor on the same 5 V (LED2, at the bottom). The red burst at LED1 and the red sentence below the graph are a warning: a part is beyond what it can stand, its maximum rating. In real life LED1 is gone in an instant."
+  note "Above its forward voltage, about 2 V here, an LED suddenly lets a lot of current through. On 5 V there is nothing to take the other 3 V. All that holds the current back is the tiny resistance of the supply and the wires, so it gets very large."
+  note "With R1 there, R1 takes those 3 V. The current is then 3 V ÷ 330 Ω, about 9 mA, and LED2 is lit safely. Take the slider of the supplies (BAT1, BAT2) up from about 2 V little by little, and compare how the two currents grow."
+  why "Why an LED cannot hold its current back" "In an ordinary resistor twice the voltage gives twice the current. An LED is different: near its forward voltage 0.1 V more makes the current several times as large. It is hard to light one with just the right voltage, so a resistor sets the current instead."
+  why "Whether 3.3 V or a battery will do without" "A red LED takes about 2 V, so even 3.3 V is too much. On a coin cell, which has a large resistance inside, an LED may happen to survive. But then the resistance of the cell is doing the work of R1. Always put a resistor in."
+  care "When you see a red warning" "Look at which part it names and the value. If the current of an LED is too large, take a larger resistor in series. What becomes of a broken part is not worked out here: with a warning, the current shown is that of a part that did not break."
+  care "Not quite the current of a real one" "The supply is taken to have 1 Ω here. In real life the resistance inside the LED and the limit of the supply keep the current below this. It is still far more than the 30 mA of the maximum rating."
+  care "A maximum rating is nothing to aim at" "30 mA is where it may begin to break. 1 to 10 mA are bright enough for daily use."
+  step "By the sum {I(LED1)} flow in LED1. That is far beyond its maximum of 30 mA, hence the red burst."
+  step "Only {I(LED2)} flow in LED2, behind R1. A is at {V(A)}, and R1 takes the rest of the voltage."
+  step "With the supply down at 2 V, LED1 is at {I(LED1)}. That is about its forward voltage, and it would not break."
+  step "Just 0.2 V more, and LED1 is at {I(LED1)}, with a warning already. LED2 is still at {I(LED2)}. So small a difference in voltage decides whether it breaks, which is why it cannot be used without a resistor."
+  step "With R1 down at 100 Ω, LED2 is at {I(LED2)}, close to its maximum rating and with little to spare."
+  calc "The voltage that LED2 leaves over. R1 takes it."
+  calc "The current that R1 sets."
+  calc "The resistor for 10 mA. Of the values sold, take a close one that is a little larger."

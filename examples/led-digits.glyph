@@ -31,8 +31,8 @@ pin U1.O2   D1   open-drain
 @show
   slider R1 47..1k
   wave D0 D1 LED1 LED2 LED4 LED5
-  zoom 0..4m "0 桁目を光らせる間"
-  zoom 3.9m..4.4m "桁を切り替える所"
+  zoom 0..4m "0 桁目を光らせる間" "D0 だけが 0 V 近くに引かれ、0 桁目の LED にだけ電流が流れます。"
+  zoom 3.9m..4.4m "桁を切り替える所" "切り替わる間に、どちらの桁にも電流が流れない、短いすき間があります。前の数字が次の桁に映らないようにするためです。"
   at 6m
   measure current LED4 max 20m
   note "7 セグメント LED は、1 桁に 7 個（小数点を入れて 8 個）の LED です。2 桁を別々につなぐと 14 本要りますが、同じ文字のセグメントをまとめ、桁を順に光らせると 7 + 2 = 9 本で済みます。図では A、B、C の 3 つだけを描いています。"
@@ -69,8 +69,8 @@ pin U1.O2   D1   open-drain
   LED4 "A of digit 1"
   LED5 "B of digit 1"
   LED6 "C of digit 1"
-  zoom "digit 0 is lit"
-  zoom "from one digit to the other"
+  zoom "digit 0 is lit" "Only D0 is pulled near 0 V, and only the LEDs of digit 0 have a current."
+  zoom "from one digit to the other" "There is a short gap in which neither digit has a current. It keeps the old figure from showing in the next digit."
   note "A seven-segment digit is seven LEDs, eight with its point. Two of them on pins of their own take 14 pins. With the segments of the same letter joined and the digits lit in turn, 7 + 2 = 9 do. Only A, B and C are drawn here."
   note "In the turn of digit 0, B and C are High and O1 of U1 pulls D0 to GND: a 1. In the turn of digit 1, A, B and C are High and O2 pulls D1: a 7. Together they read 71, digit 0 being the right one."
   note "The side of the digit takes the current of all segments lit in it. Eight of them at 5 mA are 40 mA, too much for one pin of an MCU, so an IC that can take more is in between. A TBD62083 does it for eight digits. An NPN transistor or a MOSFET for each digit does as well."

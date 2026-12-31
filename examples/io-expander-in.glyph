@@ -21,9 +21,9 @@ pin U1.GPB0  BTN  input
 
 @show
   wave SDA SCL BTN
-  zoom 0..380u "プルアップを入れる"
-  zoom 670u..810u "離している時の値"
-  zoom 1.27m..1.41m "押している時の値"
+  zoom 0..380u "プルアップを入れる" "設定が届くと、宙ぶらりんだった BTN が、プルアップで High に上がります。"
+  zoom 670u..810u "離している時の値" "BTN は High です。返ってくるバイトの最後の桁も、High の 1 です。"
+  zoom 1.27m..1.41m "押している時の値" "BTN は Low です。同じ桁が、今度は Low の 0 になっています。"
   at 760u "離している時の値"
   measure high BTN
   note "MCP23017 の端子は、電源を入れた時から入力です。ボタンをつなぐなら、0x0D 番の GPPUB へ 0x01 を書いて、GPB0 の中のプルアップ（約 100 kΩ）を入れます。それまで BTN は、どちらとも決まりません。"
@@ -53,9 +53,9 @@ pin U1.GPB0  BTN  input
 @text en
   title More input pins, with an IC on I2C
   C1 "of the wiring"
-  zoom "the pull-up is set"
-  zoom "read, not pressed"
-  zoom "read, pressed"
+  zoom "the pull-up is set" "Once the setting has arrived, the pull-up takes BTN, which was joined to nothing, up to High."
+  zoom "read, not pressed" "BTN is High, and so is the last bit of the byte that comes back: a 1."
+  zoom "read, pressed" "BTN is Low, and the same bit is a 0 this time."
   note "The pins of the MCP23017 are inputs from the start. For a button, 0x01 is written to GPPUB, at 0x0D, which turns on the pull-up inside at GPB0, of about 100 kΩ. Until then BTN is neither High nor Low."
   note "To read, the MCU first writes which register it wants: GPIOB, at 0x13. Without a stop it starts again, and sends the address with the bit for reading. The IC then gives eight bits, the highest first, one at each clock."
   note "The answer is 0000 0001 with the button up, and 0000 0000 with it pressed. After the one byte the MCU leaves SDA High, which says that it wants no more."

@@ -24,6 +24,7 @@ pin STM32.PA5  OUT  output 25
   note "LED を 3 つ、それぞれ約 20 mA で明るく光らせます。合計は約 60 mA で、マイコンの端子 1 本では流せません。そこで、LED の電流は電源から Q1 を通して流し、端子は Q1 を入り切りするだけにします。"
   note "端子が出すのは、Q1 をオンにするための約 2.5 mA だけです。LED が 1 つでも 3 つでも、端子の負担は変わりません。"
   note "LED は 5 V の電源につながっているので、3.3 V では光らせにくい青や白の LED も使えます。その時は、R1〜R3 を小さくします。"
+  note "電流を任せる相手は、トランジスターだけではありません。MOSFET は、端子の電流がほとんど要らず、大きな電流でも熱くなりにくい部品です（[MOSFET 1 つで、電球を点ける](mosfet-switch.html)）。同じ働きのスイッチがいくつも入った IC や、電流まで決めてくれる LED 用の IC もあります。ここでは、安くて手に入りやすい NPN トランジスターを使っています。"
 
 @learn
   need led ohm kirchhoff bjt saturation output-pin max-rating
@@ -51,6 +52,7 @@ pin STM32.PA5  OUT  output 25
   note "Three LEDs, each lit brightly with about 20 mA. Together that is about 60 mA, more than one pin of an MCU can give. So the current of the LEDs comes from the supply and goes through Q1, and the pin only turns Q1 on and off."
   note "All the pin gives is the 2.5 mA or so that turn Q1 on. For the pin it makes no difference whether there is one LED or three."
   note "The LEDs are on 5 V, so blue and white ones, which are hard to light from 3.3 V, will do as well. Make R1 to R3 smaller for those."
+  note "A transistor is not the only choice. A MOSFET takes hardly any current from the pin and stays cooler with large currents ([Lighting a lamp with a single MOSFET](mosfet-switch.html)). There are ICs with several such switches in one case, and ICs for LEDs that set the current as well. Here it is an NPN transistor, which is cheap and easy to get."
   why "Why one LED can go on a pin, and three are a problem" "There is a limit to the current of a pin. The datasheet of the STM32F103 promises a High within 0.4 V of the supply up to 8 mA, and above 25 mA the pin may be damaged. One LED of a few mA leaves plenty of room. LEDs of 20 mA are too heavy for a pin, even a single one."
   why "Why there is a resistor at the pin as well" "The base of Q1 is much like a diode: it hardly goes above about 0.7 V. Without R4 nothing would take up the difference to the 3.3 V of the pin. A large current would flow, and the pin or Q1 would fail. It is the same reason that an LED needs a resistor."
   care "The supply has a limit too" "The current now comes from the supply and not from the pin, but it still has to come from somewhere. Check that the sum of the LEDs is within what the regulator or the USB port can give; for an ordinary USB port of the older kind, reckon with 500 mA. If the MCU shares the supply, add its current."

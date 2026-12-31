@@ -12,6 +12,7 @@ LOAD1 OUT GND  100mA 5V
   note "D1 が B を約 5.6 V に保ち、OUT はそこから Q1 の約 0.7 V を引いた約 4.9 V になります。OUT が下がると、Q1 のベースとエミッターの間の電圧が増え、Q1 がもっと流して引き戻します。"
   note "使う電流は Q1 が受け持ちます。B から取るのはその 100 分の 1 なので、100 mA 使っても D1 の電流はほとんど変わりません。"
   note "入力と出力の差は、すべて Q1 の熱になります。9 V から 5 V を 100 mA で作ると約 0.4 W です。レギュレーター IC の中でも同じことが起きていて、IC には、流しすぎと熱を防ぐ仕組みが加わっています。"
+  note "LOAD1 を大きくしすぎると、Q1 に赤い印と警告が出ます。Q1 の熱が、耐えられる 1 W を超えたという意味です。使う電流を減らすか、入力の電圧を下げるか、放熱板を付けられる大きな品に替えます。"
 
 @learn
   need zener bjt feedback power regulator
@@ -37,6 +38,7 @@ LOAD1 OUT GND  100mA 5V
   note "D1 holds B at about 5.6 V, and OUT is that less about 0.7 V of Q1, about 4.9 V. When OUT goes down there is more between the base and the emitter of Q1, which lets more through and pulls it back."
   note "Q1 carries the current that is used. It takes a hundredth of it from B, so even at 100 mA the current of D1 hardly changes."
   note "All that the input is higher than the output becomes heat in Q1: about 0.4 W for 100 mA at 5 V from 9 V. The same happens inside a regulator IC, which also guards itself against too much current and heat."
+  note "With LOAD1 too large, Q1 gets a red mark and a warning: its heat is over the 1 W it can stand. Use less current, a lower input voltage, or a larger transistor that takes a heat sink."
   why "Why the Zener alone will not do" "All the current would have to come through R1. For 100 mA it would be about 30 Ω, and that current would flow even with nothing connected. With Q1, R1 supplies only a hundredth of it."
   care "A short destroys Q1" "Nothing holds it back: if OUT touches GND, it passes all it can and burns. While trying it out, feed VIN from a supply with a current limit or through a resettable fuse."
   care "Expect it to move by 0.2 V or so" "With more current, the voltage from base to emitter of Q1 grows and OUT falls. It also changes with temperature and from one Zener to the next. For ICs and sensors, use a regulator."

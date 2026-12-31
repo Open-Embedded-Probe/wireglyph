@@ -13,7 +13,7 @@ C1   AC   GND  47u
   toggle C1
   wave AC
   wave R1 L1 C1 together
-  zoom 40m..80m "落ち着いた後"
+  zoom 40m..80m "落ち着いた後" "L1 と C1 の電流は、互いに逆の向きに揺れています。足し合わせた R1 の電流は、その分小さくなります。"
   at 45m "落ち着いた後"
   note "モーターの電流は、電圧より遅れます。遅れた分は、仕事をせずに行って戻るだけの電流です。それでも電線には流れるので、電線が熱くなり、電圧も下がります。"
   note "コンデンサーの電流は、反対に電圧より早く来ます。負荷のそばに並べると、行って戻る電流を 2 つの間でやり取りし、電線の電流が減ります。"
@@ -44,7 +44,7 @@ C1   AC   GND  47u
   R1 "wiring"
   L1 "coil of the motor"
   R2 "work of the motor"
-  zoom "once settled"
+  zoom "once settled" "The currents of L1 and C1 swing opposite to each other. Together they make that of R1, which is smaller for it."
   note "The current of a motor lags behind the voltage. That part of it does no work and only goes there and back. Still it flows in the wiring, warms it up and costs voltage."
   note "The current of a capacitor comes before the voltage instead. Beside the load, it trades the current that goes there and back with it, and the wiring has less to carry."
   note "Take C1 out and the current in the wiring grows. Make C1 too large and it grows as well, now with that of C1. There is a value that is just right."

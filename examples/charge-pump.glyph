@@ -17,8 +17,8 @@ pin MCU.D9  CLK  output
   slider C2 100n..100u
   slider R1 100..100k
   wave CLK X OUT
-  zoom 0..0.5m "始まり"
-  zoom 2.5m..3m "落ち着いた後"
+  zoom 0..0.5m "始まり" "CLK が上がるたびに X が持ち上がり、OUT が 1 段ずつ高くなります。"
+  zoom 2.5m..3m "落ち着いた後" "X は 5 V 分だけ大きく上下していますが、OUT はほぼまっすぐです。"
   at 2.78m
   measure high OUT min 8
   measure swing OUT 2.5m..3m
@@ -48,8 +48,8 @@ pin MCU.D9  CLK  output
 @text en
   title Making a higher voltage with capacitors
   R1 "what uses it"
-  zoom "it begins"
-  zoom "once settled"
+  zoom "it begins" "Each time CLK goes up it lifts X, and OUT gets one step higher."
+  zoom "once settled" "X goes up and down by the whole of CLK, but OUT is nearly straight."
   note "Capacitors and diodes alone make over 8 V from 5 V. While D9 is Low, C1 fills to about 4 V through D1. When D9 goes High it lifts the left side of C1 by 5 V, and X on the right side comes close to 9 V. What is over goes on through D2 to C2."
   note "After many rounds, OUT settles at twice 5 V less two diodes, about 8.6 V."
   note "It gives little current. Make R1 1 kΩ and then 100 Ω, and OUT drops far. It also drops with a smaller C1, which carries less each time."

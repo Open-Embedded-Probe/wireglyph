@@ -22,7 +22,7 @@ pin MCU.A0  ADC  analog 1.1V 10bit
   slider LOAD1 100m..1.5
   slider R1 0.1..2.2
   wave LOAD1 ADC
-  zoom 1.5m..4m "回し始め"
+  zoom 1.5m..4m "回し始め" "LOAD1 の電流が増えるのに合わせて、ADC も、少し遅れて上がります。"
   at 5m
   measure current LOAD1
   measure high ADC
@@ -31,6 +31,7 @@ pin MCU.A0  ADC  analog 1.1V 10bit
   note "A0 は、いちばん大きい数字になる電圧を 1.1 V に切り替えて読んでいます。5 V のままだと、0.19 V は 1023 のうち 39 にしかなりません。1.1 V なら 178 になり、細かい違いまで読めます。"
   note "R1 を大きくすると読みやすくなりますが、その分モーターにかかる電圧が減り、R1 が熱くなります。"
   note "D5 と D6 が両方 Low の間は、上の M1 と M3 がモーターの両端をつなぎます。R1 には電流が流れないので、ADC は 0 V です。"
+  note "LOAD1 を大きくし過ぎると、R1 に赤い印と警告が出ます。R1 の熱は、電流が 2 倍になると 4 倍に増えるので、すぐに耐えられる 1 W を超えます。R1 を小さくすると熱は減りますが、読む電圧も小さくなります。"
 
 @learn
   need h-bridge shunt ohm rc-filter adc motor power
@@ -55,12 +56,13 @@ pin MCU.A0  ADC  analog 1.1V 10bit
 @text en
   title Measuring the current of a motor
   LOAD1 "motor"
-  zoom "it starts"
+  zoom "it starts" "As the current of LOAD1 grows, ADC goes up too, a little behind."
   note "M2 and M4 are joined at the bottom and go to GND through R1. Whichever way the motor turns, the current goes through R1 in the same direction, so the voltage of ADC is never negative. Which way it turns is known from which of D5 and D6 is High."
   note "Hold the shaft of a motor still and its current grows several times over. Make LOAD1 larger to see that. A program that watches the number of A0, and stops when it gets too large, protects the motor and M1 to M4."
   note "A0 is set to read 1.1 V as its largest number. With 5 V, 0.19 V would be only 39 of 1023. With 1.1 V it is 178, and smaller differences can be told."
   note "A larger R1 is easier to read, but takes voltage away from the motor and gets hot."
   note "While D5 and D6 are both Low, the upper two, M1 and M3, join the ends of the motor. No current goes through R1, and ADC is at 0 V."
+  note "With LOAD1 too large, R1 gets a red mark and a warning. Twice the current makes four times the heat in R1, so the 1 W it can stand is soon passed. A smaller R1 heats up less, but there is also less voltage to read."
   why "Why it is read through R2 and C1" "The current of a motor ripples as it turns, with sharp peaks as the brushes switch over. Read directly, the number might just catch a peak. R2 and C1 smooth what is shorter than about 0.1 ms."
   care "Do not take starting for a fault" "A motor at rest draws several times its usual current. Ignore the reading for the first 0.2 seconds or so, or stop only if it lasts."
   care "Choose R1 for the stalled current" "If the held motor draws 1 A, R1 takes 1 W and SENSE rises by 1 V, which also leaves less for the gates of M2 and M4. For larger motors use 0.1 Ω and an amplifier."

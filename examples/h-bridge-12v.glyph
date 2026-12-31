@@ -27,8 +27,8 @@ pin MCU.D10  IN4  output
 @show
   slider L1 500u..10m
   wave A B L1
-  zoom 1.5m..4m "回し始め"
-  zoom 7.9m..8.3m "上から下への切り替え"
+  zoom 1.5m..4m "回し始め" "A が 12 V に上がった所から、L1 の電流が徐々に増えていきます。"
+  zoom 7.9m..8.3m "上から下への切り替え" "A は、いったん 0 V より下へ沈み、少し後に 0 V へ戻ります。両方の MOSFET を切っておく、短い時間です。"
   at 5m
   measure current L1
   note "P チャネルの M1 をオフにするには、ゲートを 12 V まで上げなければなりません。3.3 V の端子ではできないので、Q1 と R2 を間に入れます。D5 が Low なら Q1 はオフで、R2 がゲートを 12 V に保ちます。D5 が High なら Q1 がゲートを GND へ引き、M1 がオンになります。"
@@ -59,8 +59,8 @@ pin MCU.D10  IN4  output
 @text en
   title Turning a 12 V motor either way
   L1 "winding of a motor"
-  zoom "it starts"
-  zoom "from the upper to the lower"
+  zoom "it starts" "From where A goes up to 12 V, the current of L1 grows gradually."
+  zoom "from the upper to the lower" "A first goes below 0 V and comes back to it a little later. That is the short time both MOSFETs are kept off."
   note "To turn the P-channel M1 off, its gate has to go up to 12 V. A pin at 3.3 V cannot do that, so Q1 and R2 stand between. With D5 Low, Q1 is off and R2 keeps the gate at 12 V. With D5 High, Q1 pulls the gate to GND and M1 is on."
   note "M2 and M4 are on the side of GND, so the 3.3 V pins can drive them directly."
   note "While D5 and D10 are High, the current goes through M1 and M4, from left to right. With D9 and D6 it goes from right to left. To stop the motor, the two lower ones, M2 and M4, are both on."

@@ -14,8 +14,8 @@ pin MCU.OUT  OUT  output
   slider R1 100..1k
   wave L
   wave LAMP1
-  zoom 13m..21m "オンになる所"
-  zoom 51m..62m "オフになる所"
+  zoom 13m..21m "オンになる所" "15 ms で命令が出ても、LAMP1 はまだ動きません。L が 0 V の近くを通る所で、初めて電流が流れ出します。"
+  zoom 51m..62m "オフになる所" "53 ms で命令がなくなっても、電流は続きます。止まるのは、電流が 0 になった所です。"
   at 25m
   measure current SSR1 min 5m
   note "SSR（ソリッドステートリレー）は、中の LED を光らせると、向かいのトライアックがオンになる部品です。動く接点がないので、音がせず、何度入り切りしても減りません。"
@@ -46,8 +46,8 @@ pin MCU.OUT  OUT  output
 @text en
   title Switching a lamp on AC with a solid state relay
   V1 "24 V AC"
-  zoom "turning on"
-  zoom "turning off"
+  zoom "turning on" "The order is given at 15 ms, but nothing happens at LAMP1. Its current begins only where L goes near 0 V."
+  zoom "turning off" "The order is gone at 53 ms, but the current goes on. It ends where it comes to 0."
   note "In an SSR, a solid state relay, an LED lights up and turns on a triac opposite it. No contact moves, so it is silent and does not wear out however often it switches."
   note "The LED and the triac are not joined by any wire. Whatever happens on the AC side, no high voltage gets to the microcontroller. GND on the left and N on the right are never joined."
   note "This one turns on only while the voltage across it is near 0 V (a zero-cross type). As no large current starts all at once, it makes little noise."

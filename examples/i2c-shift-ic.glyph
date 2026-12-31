@@ -26,12 +26,12 @@ pin U2.SCL     SCL5 input
 @show
   slider R3 R4 1k..47k
   wave SDA SDA5 SCL5
-  zoom 8u..34u "はじめのバイト"
+  zoom 8u..34u "はじめのバイト" "SDA と SDA5 は一緒に動き、上がった時の高さだけが違います。"
   at 14u
   measure low SDA5 max 0.4
   note "I2C の線は、どの部品も Low に引くだけで、High にするのは抵抗です。だから、電圧の違う 2 組の線は、間にスイッチを 1 つ置くだけでつなげます。PCA9306 は、そのスイッチが 2 本分入った IC です。"
   note "スイッチは、低い側の電源（VREF1）に近い電圧までしか通しません。Low の間はオンなので、どちらの側が引いても、もう一方も Low になります。線が上がると自然に切れて、それぞれの抵抗が 3.3 V と 5 V まで上げます。"
-  note "MOSFET を 2 つ使う回路と、しくみは同じです。EN を Low にすると両側を切り離せます。5 V の部品だけ電源を切る時に使います。"
+  note "[3.3 V と 5 V の I2C をつなぐ](i2c-shift.html) の MOSFET と、しくみは同じです。EN を Low にすると両側を切り離せます。5 V の部品だけ電源を切る時に使います。"
   note "図では VREF2 を 5 V に直につないでいますが、実物では VREF2 と EN をつなぎ、200 kΩ の抵抗を通して 5 V につなぎます。中のゲートの電圧が、VREF1 より少し高い所に保たれます。"
 
 @learn
@@ -56,10 +56,10 @@ pin U2.SCL     SCL5 input
 
 @text en
   title Joining I2C at 3.3 V and at 5 V with an IC
-  zoom "the first byte"
+  zoom "the first byte" "SDA and SDA5 move together. Only how high they get is different."
   note "On an I2C bus every part only pulls the lines Low, and resistors make them High. So one switch between them is enough to join two buses of different voltages. A PCA9306 has one for each of the two lines."
   note "The switch lets a voltage through only up to near the lower supply, VREF1. It is on while a line is Low, so whichever side pulls, the other goes Low too. As the line rises it goes off by itself, and each side is taken up to its own 3.3 V or 5 V by its resistors."
-  note "It works as the circuit with two MOSFETs does. With EN Low the two sides are cut apart, as for when only the parts at 5 V are powered down."
+  note "It works as the MOSFETs do in [Joining a 3.3 V and a 5 V I2C line](i2c-shift.html). With EN Low the two sides are cut apart, as for when only the parts at 5 V are powered down."
   note "The picture has VREF2 straight on 5 V. In a real circuit VREF2 is joined to EN, and both go to 5 V through 200 kΩ. That keeps the gate inside a little above VREF1."
   need "The switches in a PCA9306" "There is one MOSFET for each of the two lines. Its gate is kept only a little above VREF1, the lower supply. While a line is Low there is a large difference to the gate and it is on. Near VREF1 the difference is gone and it is off. So the 5 V of the higher side do not get through to the lower."
   why "Why it does not suit UART or SPI" "Here only resistors make the High. That rise is too slow for SPI at several Mbps, while I2C was designed for it. For fast signals in one direction, use something like a 74LVC245."

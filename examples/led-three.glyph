@@ -22,9 +22,9 @@ pin STM32.PA5  OUT  output 25
   measure current LED1
   measure current STM32.PA5 max 25m
   measure current LED3
-  note "端子に流れる電流は、3 つの LED の電流の合計です。抵抗を小さくしていくと、LED はどれもまだ余裕があるのに、端子が先に最大定格の 25 mA を超えます。"
+  note "端子に流れる電流は、3 つの LED の電流の合計です。抵抗を小さくしていくと、LED はどれもまだ余裕があるのに、端子が先に最大定格の 25 mA を超えます。赤い印と警告が LED ではなく STM32 に出るのは、そのためです。"
   note "LED を 1 つずつ外すと、残りの LED が少し明るくなります。端子の中にも抵抗があり、合計の電流が減ると、端子の電圧が下がりにくくなるからです。"
-  note "もっと明るくしたい時や、もっと数を増やしたい時は、トランジスターに電流を任せます。電源の電圧が高ければ、直列につなぐ方法もあります。電流が 1 つ分で済みますが、1 つ切れると全部消えます。"
+  note "もっと明るくしたい時や、もっと数を増やしたい時は、トランジスターや MOSFET に電流を任せます。電源の電圧が高ければ、直列につなぐ方法もあります。電流が 1 つ分で済みますが、1 つ切れると全部消えます。"
 
 @learn
   need current ohm led kirchhoff power output-pin max-rating
@@ -34,7 +34,7 @@ pin STM32.PA5  OUT  output 25
   care "同じ色でも、1 つずつ違う" "同じ型番でも、順電圧と明るさには個体差があります。抵抗を分けておけば、順電圧の差はほとんど影響しません。それでも、同じ電流での明るさの差は残ります。並べて使う時は、同じ型番の同じランク（明るさで選別した区分）でそろえ、気になる所は抵抗で合わせます。"
   why "LED が 1 つの時と、何が違うのか" "LED から見れば、1 つの時とほとんど同じです。違うのは端子の負担で、3 つ分の約 14 mA を 1 本で出します。STM32F103 が、High の電圧の低下を 0.4 V 以内と約束しているのは 8 mA までなので、もうそれを超えています。最大定格の 25 mA までは壊れませんが、電圧が下がって、LED は 1 つの時より少し暗くなります。"
   care "端子 1 本だけでなく、合計にも上限がある" "STM32F103 では、電源の端子から入る電流の合計は 150 mA までで、マイコン自身が使う分も入ります。LED を何本もの端子で光らせる時は、合計も足して確かめます。電源の IC が出せる電流も同じです。"
-  care "もっと明るくするなら、電流の道を分ける" "LED に 20 mA ずつ流すと、合計は 60 mA で、端子からは出せません。電流は電源から直接もらい、端子はトランジスターを入り切りするだけにします。"
+  care "もっと明るくするなら、電流の道を分ける" "LED に 20 mA ずつ流すと、合計は 60 mA で、端子からは出せません。電流は電源から直接もらい、端子は、トランジスターや MOSFET を入り切りするだけにします。"
   step 5m "はじめ、PA5 は Low です。OUT も、LED の先の GND も 0 V で差がないので、どの LED にも電流は流れません。"
   step 15m "PA5 が High になると、端子から出た電流が OUT で 3 つに分かれ、R1 と LED1、R2 と LED2、R3 と LED3 をそれぞれ通って GND へ流れます。3 つの道は同じ作りなので、どれにも {I(LED1)} が流れます。"
   step 15m "分かれる前の端子には、3 本分を合わせた {I(STM32.PA5)} が流れます。端子の中にも 25 Ω の抵抗があり、この電流で電圧が減るので、OUT は 3.3 V ではなく {V(OUT)} です。"
@@ -54,16 +54,16 @@ pin STM32.PA5  OUT  output 25
 
 @text en
   title Three LEDs on one pin: in parallel
-  note "The current of the pin is that of the three LEDs added up. Make the resistors smaller and the pin goes over its maximum rating of 25 mA first, while each LED still has plenty to spare."
+  note "The current of the pin is that of the three LEDs added up. Make the resistors smaller and the pin goes over its maximum rating of 25 mA first, while each LED still has plenty to spare. That is why the red burst and the warning are at the STM32, not at an LED."
   note "Take an LED out and the others get a little brighter. The pin has a resistance of its own: the less it has to give, the less its voltage drops."
-  note "For more light, or more LEDs, leave the current to a transistor. With a higher supply they can also go in series. That takes only the current of one, but if one fails all go dark."
+  note "For more light, or more LEDs, leave the current to a transistor or a MOSFET. With a higher supply they can also go in series. That takes only the current of one, but if one fails all go dark."
   why "Why each LED has a resistor of its own" "So that the current of each is set by itself. Even LEDs of the same type differ a little in the voltage they light at (the forward voltage). With one resistor for all, the current goes mostly to the LED with the lowest forward voltage. That one gets brighter than the others, and may go over its maximum rating and fail."
   care "Resistors have a rating too" "There is a limit to the heat a resistor can stand, its power rating: here 0.25 W. Over that it gets too hot, and its value changes or it burns. A single resistor would carry the current of all three LEDs and take all the heat. With three, the heat is shared as well."
   care "With mixed colours, change the resistors as well" "The forward voltage goes by the colour: about 2 V for red, about 3 V for blue or white. With the same resistor a blue LED is far dimmer than a red one. For the same brightness, give the blue one a smaller resistor. A supply of 3.3 V leaves next to nothing over for blue or white, so 5 V makes it easier."
   care "Even the same colour differs from one LED to the next" "LEDs of the same type vary in forward voltage and in brightness. With a resistor each, the forward voltage hardly matters. What stays is that they are not equally bright at the same current. For LEDs side by side, take the same type and the same bin (they are sorted by brightness), and adjust a resistor where it still shows."
   why "What is different from a single LED" "For each LED, hardly anything. What changes is the load on the pin: it alone gives the current of all three, about 14 mA. The STM32F103 promises a High within 0.4 V of the supply only up to 8 mA, so this is past that already. It does no damage up to the maximum rating of 25 mA, but the voltage drops, and each LED is a little dimmer than it would be alone."
   care "There is a limit for all pins together too" "In the STM32F103 the current that comes in through its supply pins may be 150 mA in all, and that includes what the MCU uses itself. With LEDs on many pins, add them all up. The same goes for what the regulator can give."
-  care "For more light, take the current another way" "With 20 mA in each LED the sum is 60 mA, which a pin cannot give. Let the current come straight from the supply, and let the pin only switch a transistor."
+  care "For more light, take the current another way" "With 20 mA in each LED the sum is 60 mA, which a pin cannot give. Let the current come straight from the supply, and let the pin only switch a transistor or a MOSFET."
   step "At first PA5 is Low. OUT and the GND behind the LEDs are both at 0 V, so there is no difference and no LED carries any current."
   step "PA5 goes High. The current from the pin splits three ways at OUT and flows to GND through R1 and LED1, R2 and LED2, R3 and LED3. The three ways are alike, so each carries {I(LED1)}."
   step "Before it splits, the pin carries all three together, {I(STM32.PA5)}. Inside the pin is a resistance of 25 Ω which takes some voltage with this current, so OUT is at {V(OUT)} and not at 3.3 V."

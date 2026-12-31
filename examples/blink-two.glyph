@@ -20,7 +20,7 @@ SW1  B1 GND     "押すと止まる"
   slider R2 R3 10k..68k
   slider C1 C2 4.7u..47u
   wave LED1 LED2 OUT1 B2
-  zoom 850m..1.4s "入れかわる 1 回分"
+  zoom 850m..1.4s "入れかわる 1 回分" "B2 が 0 V より下から徐々に上がり、0.6 V ほどに届いた所で、光る LED が入れ替わります。"
   at 1.1s
   measure current LED1 max 20m
   note "マイコンを使わない点滅です。2 つのトランジスターが、相手のベースをコンデンサー越しに押し下げ合います。片方がオンになると、もう片方は必ずオフになります。"
@@ -49,7 +49,7 @@ SW1  B1 GND     "押すと止まる"
 
 @text en
   title Two LEDs that take turns
-  zoom "one turn"
+  zoom "one turn" "B2 comes up gradually from below 0 V. Where it gets to some 0.6 V, the other LED takes over."
   SW1 "press to stop"
   note "Blinking without an MCU. Two transistors push down each other's base through a capacitor: whenever one turns on, the other goes off."
   note "The base of the one that goes off is first pushed far below 0 V, and rises slowly from there through its 47 kΩ. At about 0.6 V it turns on and puts the other off in turn. The resistor and the capacitor set how long each LED shines."

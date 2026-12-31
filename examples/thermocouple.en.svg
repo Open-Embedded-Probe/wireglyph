@@ -95,7 +95,7 @@
 <text class="amp" x="145" y="195" text-anchor="middle">3.30 V</text>
 <text class="amp" x="145" y="265" text-anchor="middle">0.00 V</text>
 <text class="amp" x="145" y="335" text-anchor="middle">3.30 V</text>
-<text class="amp" x="48.96" y="495" text-anchor="middle">0.00 V</text>
+<text class="amp" x="48.96" y="495" text-anchor="middle">4.13 mV</text>
 <text class="amp" x="225" y="495" text-anchor="middle">0.00 V</text>
 <text class="state" x="-92" y="171" text-anchor="end">High</text>
 <text class="state" x="-92" y="241" text-anchor="end">Low</text>

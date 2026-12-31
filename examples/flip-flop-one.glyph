@@ -1,0 +1,58 @@
+title D フリップフロップ：クロックの瞬間を覚える
+DFF1 Q D CLK 3.3V
+R1   Q L 330
+LED1 L GND 2V 20mA
+part MCU 3.3V
+pin MCU.D2 D output
+pin MCU.D3 CLK output
+
+@drive
+  time 80m
+  MCU.D2 on 5m..25m 35m..45m 55m..75m
+  MCU.D3 on 10m..15m 30m..33m 60m..65m
+
+@show
+  slider R1 220..1k
+  wave Q
+  zoom 50m..70m "3 回目のクロック" "D が先に High になっても、Q はまだ動きません。クロックが上がった瞬間に、Q が High になります。"
+  at 20m
+  note "D フリップフロップは、High か Low を 1 つだけ覚える部品です。いちばん小さなメモリーと言えます。"
+  note "覚えるのは、CLK（クロック）が Low から High に変わる瞬間の D です。その一瞬以外は、D がどう変わっても Q は変わりません。"
+  note "波形の D2 が D、D3 が CLK です。35 ms から 45 ms の間、D は High ですが、クロックが来ないので、Q は Low のままです。"
+  note "これをいくつも並べると、数を数える、データを順に送る、押すたびに点いたり消えたりする、といった回路になります。"
+
+@learn
+  need high-low clock flip-flop led
+  why "なぜ、変わる瞬間だけを見るのか" "たくさんの部品が、同じクロックで一斉に覚えるためです。覚える時が決まっていれば、その間に D が揺れていても、最後に落ち着いた値だけが使われます。CPU の中も、この約束で動いています。"
+  care "クロックの直前と直後は、D を変えない" "ちょうど同じ瞬間に D が変わると、どちらを覚えるか決まりません。74HC74 では、クロックの 20 ns ほど前から D を決めておきます。"
+  care "電源を入れた時の値は、決まっていない" "図では Low から始めていますが、実物はどちらになるか分かりません。リセットの端子がある IC で、初めに 0 にします。"
+  care "ボタンを、直接クロックにつながない" "接点は 1 回押すと何度もはね返るので、クロックが何回も来たことになります。先に、はね返りを消します。"
+  step 7m "D は {V(D)} で High になりましたが、CLK はまだ Low です。Q は {V(Q)} のままで、LED は消えています。"
+  step 12m "10 ms に CLK が High に変わりました。その瞬間の D が High だったので、Q は {V(Q)} になり、LED に {I(LED1)} が流れます。"
+  step 28m "D は {V(D)} に戻りましたが、Q は {V(Q)} のままです。覚えているので、LED は光り続けます。"
+  step 32m "30 ms に 2 回目のクロックが来ました。その時の D は Low なので、Q は {V(Q)} になり、LED が消えます。"
+  step 40m "D が {V(D)} に上がりました。それでも、クロックが来ていないので、Q は {V(Q)} のままです。"
+  step 62m "60 ms に 3 回目のクロックが来ました。D が High なので、Q はまた {V(Q)} になります。"
+  calc 2 ^ 8 "フリップフロップを 8 個並べた時に、覚えられる値の数です。1 個で 2 通りなので、8 個で 2 を 8 回かけます。これが 1 バイトです。"
+
+@style
+  lang ja
+
+@text en
+  title A D flip-flop remembers what it sees at the clock
+  zoom "the third clock" "D goes High first, but Q does not move yet. It goes High the moment the clock goes up."
+  note "A D flip-flop remembers a single High or Low. You could call it the smallest memory there is."
+  note "What it remembers is D at the moment CLK, the clock, goes from Low to High. At any other time D may do what it likes, and Q does not change."
+  note "In the waves, D2 is D and D3 is CLK. From 35 ms to 45 ms D is High, but no clock comes, so Q stays Low."
+  note "Several of them in a row count, pass data along, or make a light that goes on and off with each press."
+  why "Why it looks only at that moment" "So that many parts can take over their values all at once, on the same clock. As the moment is fixed, D may waver in between, and only where it has settled counts. The inside of a CPU works by this agreement."
+  care "Do not change D right around the clock" "If D changes at just that moment, nobody can say which it remembers. For a 74HC74, D must have settled some 20 ns before the clock."
+  care "What it holds at power-on is not fixed" "Here it begins with Low, but a real one can come up either way. Take an IC with a reset pin and set it to 0 at the start."
+  care "Do not join a button straight to the clock" "Contacts bounce several times on each press, and each counts as a clock. Take out the bounce first."
+  step "D has gone High, {V(D)}, but CLK is still Low. Q stays at {V(Q)}, and the LED is dark."
+  step "At 10 ms CLK went High. D was High at that moment, so Q goes to {V(Q)}, and {I(LED1)} flow in the LED."
+  step "D is back at {V(D)}, but Q stays at {V(Q)}. It remembers, and the LED stays lit."
+  step "At 30 ms the second clock came. D was Low then, so Q goes to {V(Q)} and the LED goes dark."
+  step "D has gone up to {V(D)}. Still, without a clock, Q stays at {V(Q)}."
+  step "At 60 ms the third clock came. D is High, so Q is at {V(Q)} again."
+  calc "How many different values 8 flip-flops can hold. One holds 2, so it is 2 multiplied 8 times. That is a byte."

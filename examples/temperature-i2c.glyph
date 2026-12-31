@@ -16,8 +16,8 @@ pin U1.SCL   SCL  input
 @show
   slider U1 -40C..125C
   wave SDA SCL
-  zoom 0..105u "番地を送る"
-  zoom 95u..300u "温度が返る"
+  zoom 0..105u "番地を送る" "SCL が High の間に SDA が下がって始まり、その後、番地が 1 ビットずつ送られます。"
+  zoom 95u..300u "温度が返る" "SCL を動かすのは MCU のままですが、SDA を動かしているのは U1 です。温度の数が、上の桁から出てきます。"
   at 150u
   note "ADT7410 は、温度を自分で数に変えて、I2C で返す IC です。MCU の AD 変換はいりません。線の長さや MCU の電源の揺れで、値が変わることもありません。"
   note "MCU が番地 0x48 を読む向きで送ると、9 回目のクロックで IC が SDA を引いて答えます。続く 2 バイトも、SDA を引くのは IC です。25 ℃ なら 0000 1100 1000 0000、つまり 0x0C80 です。"
@@ -47,8 +47,8 @@ pin U1.SCL   SCL  input
 
 @text en
   title Reading a temperature over I2C
-  zoom "the address"
-  zoom "the temperature comes back"
+  zoom "the address" "It begins with SDA going down while SCL is High. Then the address goes out bit by bit."
+  zoom "the temperature comes back" "The MCU still moves SCL, but now U1 moves SDA. The temperature comes out, highest bit first."
   note "An ADT7410 makes a number of the temperature itself, and gives it over I2C. The MCU needs no converter, and neither a long wire nor an unsteady supply of the MCU changes the number."
   note "The MCU sends the address 0x48 with the bit for reading. At the 9th clock the IC pulls SDA to answer, and it is also the IC that pulls SDA in the two bytes that follow. At 25 °C they are 0000 1100 1000 0000, or 0x0C80."
   note "Divide that number by 128 to get the temperature: 0x0C80 is 3200, which makes 25 °C. Below zero it is the complement of two, so take it as a number of 16 bits with a sign."

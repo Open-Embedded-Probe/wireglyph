@@ -1,4 +1,4 @@
-title MCU と ADC の間に抵抗を入れると、もっと鈍る
+title MCU と ADC の間に抵抗：ゆっくりたまり、ゆっくり抜ける
 R1    P   A    10k
 C1    A   GND  20p  assumed "配線と端子"
 part MCU  3.3V
@@ -7,48 +7,56 @@ pin MCU.PA5  P  output 40
 pin ADC.IN   A  analog 12bit
 
 @drive
-  time 2u
-  MCU.PA5 on 200n..700n 1.2u..1.7u
+  time 3.5u
+  MCU.PA5 on 500n..2u
 
 @show
   slider R1 1..100k
   slider C1 5p..200p
-  wave P A
-  zoom 190n..700n "High の間"
-  at 400n
+  wave P A C1
+  zoom 400n..1.6u "High になる時" "P は四角く上がりますが、抵抗の先の A は、大きく丸く上がります。C1 に流れ込む電流は、初めがいちばん多く、だんだん減ります。"
+  zoom 1.9u..3.1u "Low になる時" "A は、上がる時と同じ形で、ゆっくり下がります。C1 から抜ける電荷も、同じ抵抗を通るからです。"
+  at 700n
   measure rise A
-  note "直結の線の途中に、10 kΩ を入れました。端子のすぐ横の P は四角いままですが、抵抗の先の A は、大きく丸くなります。"
-  note "配線の容量は、直結の時と同じ 20 pF です。抵抗のせいで流れ込む電流が減り、たまるのに時間がかかるようになりました。"
-  note "R1 のつまみで試してみてください。1 kΩ なら、ほとんど四角に戻ります。抵抗と容量が大きいほど遅くなる、というこの関係は、ボタンのはね返りを消す時などに、わざと使います。"
+  note "直結の線の途中に、10 kΩ を入れました。端子のすぐ横の P は四角いままですが、抵抗の先の A は、上がる時も下がる時も大きく丸くなります。今度は、拡大しなくても見えます。"
+  note "入れ物の大きさ（C1、20 pF）は、[MCU と ADC の直結：すばやくたまり、すばやく抜ける](wire-direct.html) と同じです。変わったのは道の細さです。R1 で電流が減るので、電荷がたまるのにも、抜けるのにも時間がかかります。"
+  note "R1 のつまみを 1 kΩ にすると、ほとんど四角に戻ります。抵抗と容量が大きいほど遅くなる、というこの関係は、ボタンのはね返りを消す時などに、わざと使います。"
 
 @learn
-  need ohm capacitor rc-time stray
+  need ohm capacitor charge rc-time stray
+  why "なぜ、両方向とも遅くなるのか" "電荷が入る時も抜ける時も、必ず R1 を通るからです。入る道と抜ける道が違う [プルアップの線：ゆっくりたまり、すっと抜ける](wire-pullup.html) では、片方だけが遅くなります。"
   why "何のために抵抗を入れるのか" "間違ってつないだ時に端子を守る、電圧の違う線をつなぐ、ノイズを減らす、などです。どれも役に立ちますが、大きくしすぎると、このように信号が鈍ります。"
   care "電圧が落ち着いてから読む" "変わった直後に読むと、途中の値になります。抵抗 × 容量の 5 倍も待てば、99 % まで届きます。"
-  care "速い信号ほど、小さな抵抗にする" "High が短いと、上がりきる前に終わります。図の速さ（1 µs で 1 往復）なら 1 kΩ 以下、というように、信号の速さから決めます。"
-  step 150n "PA5 は Low で、P も A も 0 V です。"
-  step 210n "High になって 10 ns です。P はもう {V(P)} ですが、A はまだ {V(A)} です。R1 を通れる電流は {I(R1)} だけです。"
-  step 690n "High が終わる直前です。A は {V(A)} で、3.3 V に届かないまま、下がり始めます。"
-  step 690n R1=1k "R1 を 1 kΩ にすると、同じ時刻の A は {V(A)} です。余裕を持って届きます。"
-  calc τ = (R1 + 40Ω) * C1 s "抵抗 × 容量です。40 Ω は、端子の中の抵抗です。この時間で、63 % まで上がります。"
-  calc 5 * τ s "99 % まで上がる時間の目安です。図の High は 0.5 µs なので、足りません。"
+  care "速い信号ほど、小さな抵抗にする" "High や Low が短いと、変わりきる前に次へ移ります。信号の速さから、抵抗の大きさを決めます。"
+  step 250n "PA5 は Low で、P も A も 0 V です。C1 は空です。"
+  step 510n "High になって 10 ns です。P はもう {V(P)} ですが、A はまだ {V(A)} です。R1 を通って C1 へ入れる電流は、{I(C1)} だけです。"
+  step 1.9u "C1 がいっぱいになり、A は {V(A)} です。電流はほとんど流れていません。"
+  step 2.2u "Low になって 0.2 µs です。P はすぐ {V(P)} になりましたが、A はまだ {V(A)} も残っています。C1 の電荷が、R1 を通って {I(C1)} ずつ抜けている途中です。"
+  step 3.2u "やっと抜けきって、A は {V(A)} です。"
+  step 2.2u R1=1k "R1 を 1 kΩ にすると、同じ時刻の A は {V(A)} です。すばやく抜けます。"
+  calc τ = (R1 + 40Ω) * C1 s "抵抗 × 容量です。40 Ω は、端子の中の抵抗です。この時間で、変わる分の 63 % まで進みます。"
+  calc 5 * τ s "99 % まで進む時間の目安です。上がる時も下がる時も、これだけかかります。"
 
 @style
   lang ja
 
 @text en
-  title A resistor between MCU and ADC blunts it more
+  title A resistor between MCU and ADC: slow to fill, slow to empty
   C1 "wire and pins"
-  zoom "while it is High"
-  note "Now there are 10 kΩ in the middle of the wire. P, right beside the pin, is as square as before, but A, behind the resistor, is well rounded."
-  note "The capacitance of the wire is the same 20 pF. The resistor lets less current through, so it takes longer to fill."
-  note "Try the slider of R1. With 1 kΩ it is nearly square again. The larger the resistance and the capacitance, the slower: this is also put to use on purpose, as in keeping a button from bouncing."
+  zoom "going High" "P goes up square, but A, behind the resistor, in a wide curve. The current into C1 is largest at first and then gets less and less."
+  zoom "going Low" "A comes down as slowly as it went up, and in the same shape: the charge leaves C1 through the same resistor."
+  note "Now there are 10 kΩ in the middle of the wire. P, right beside the pin, is as square as before, but A, behind the resistor, is well rounded both on its way up and on its way down. This time you see it without looking closer."
+  note "There is as much to fill (C1, 20 pF) as in [MCU straight to ADC: quick to fill, quick to empty](wire-direct.html). What has changed is how narrow the way is. R1 lets less current through, so the charge takes longer to collect and longer to leave."
+  note "Set the slider of R1 to 1 kΩ, and A is nearly square again. The larger the resistance and the capacitance, the slower: this is also put to use on purpose, as in keeping a button from bouncing."
+  why "Why both ways get slow" "Going in or coming out, the charge has to pass R1. In [A wire with a pull-up: slow to fill, quick to empty](wire-pullup.html) the way in is not the way out, and only one of them is slow."
   why "What a resistor in a line is for" "It protects the pins if something is joined by mistake, helps to join lines of different voltages, or takes away noise. All of that is useful, but too large a value blunts the signal like this."
   care "Let the voltage settle before you read it" "Right after a change you read a value somewhere on the way. After 5 times the resistance times the capacitance it has got to 99 %."
-  care "The faster the signal, the smaller the resistor" "A short High ends before the voltage has got to the top. Choose by the speed of the signal: at the one here, 1 µs there and back, 1 kΩ or less."
-  step "PA5 is Low, and both P and A are at 0 V."
-  step "It is 10 ns after the change to High. P is at {V(P)} already, but A only at {V(A)}. No more than {I(R1)} get through R1."
-  step "Just before the High ends. A is at {V(A)} and starts to fall without having got to 3.3 V."
-  step "With 1 kΩ, A is at {V(A)} at the same moment. It gets there with time to spare."
-  calc "The resistance times the capacitance. The 40 Ω are inside the pin. In this time it gets to 63 %."
-  calc "Roughly the time to get to 99 %. A High here lasts 0.5 µs, which is not enough."
+  care "The faster the signal, the smaller the resistor" "A short High or Low is over before the voltage has got there. Choose the resistor by the speed of the signal."
+  step "PA5 is Low, and both P and A are at 0 V. C1 is empty."
+  step "It is 10 ns after the change to High. P is at {V(P)} already, but A only at {V(A)}. No more than {I(C1)} get through R1 into C1."
+  step "C1 is full and A is at {V(A)}. Hardly any current flows."
+  step "It is 0.2 µs after the change to Low. P went to {V(P)} at once, but there are still {V(A)} on A. The charge of C1 is leaving through R1, at {I(C1)}."
+  step "At last it has all left, and A is at {V(A)}."
+  step "With 1 kΩ, A is at {V(A)} at the same moment. The charge leaves quickly."
+  calc "The resistance times the capacitance. The 40 Ω are inside the pin. In this time it gets 63 % of the way."
+  calc "Roughly the time to get 99 % of the way. It takes as long going up as going down."

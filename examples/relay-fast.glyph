@@ -20,7 +20,7 @@ pin MCU.OUT OUT output
   slider L1 L2 20m..1
   wave L1 L2 together
   wave CA CB together
-  zoom 17.5m..22m "切った所"
+  zoom 17.5m..22m "切った所" "CB のほうが高くまで上がり、その分、L2 の電流が L1 より早くなくなります。"
   at 18.2m
   measure high CA
   measure high CB
@@ -52,7 +52,7 @@ pin MCU.OUT OUT output
   title Switching a relay off fast: a Zener added to the diode
   L1 "coil of relay A"
   L2 "coil of relay B"
-  zoom "switched off"
+  zoom "switched off" "CB goes up higher, and in return the current of L2 is gone sooner than that of L1."
   note "How fast the current of a coil dies away depends on the voltage across the coil. With the diode alone, as in A, that is only 0.8 V. The current goes slowly, and the contact opens late."
   note "B has a Zener diode, D3, in series. No current flows until 24 V are passed, so the coil has a high voltage across it, and its current is gone in about 0.5 ms."
   note "A contact that opens fast has only a short spark and lasts longer. Fuel injectors and valves that have to shut quickly use the same thing."

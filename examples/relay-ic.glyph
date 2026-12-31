@@ -20,8 +20,8 @@ pin DR1.COM  VCC  power
 @show
   slider L1 10m..1
   wave C1 L1 C2
-  zoom 4m..13m "リレーを入れた所"
-  zoom 24.5m..30m "リレーを切った所"
+  zoom 4m..13m "リレーを入れた所" "C1 は下がりますが、0 V までは届かず、1 V 近く残ります。L1 の電流は徐々に増えます。"
+  zoom 24.5m..30m "リレーを切った所" "C1 が電源より高くなり、その間に L1 の電流が減っていきます。C2 の側は、変わりません。"
   at 20m
   measure current L1 min 30m
   measure high C1 max 50
@@ -56,8 +56,8 @@ pin DR1.COM  VCC  power
   title Driving a relay with an IC
   L1 "coil of the relay"
   LOAD1 "a lamp, say"
-  zoom "relay switched on"
-  zoom "relay switched off"
+  zoom "relay switched on" "C1 goes down, but not all the way: nearly 1 V is left. The current of L1 grows gradually."
+  zoom "relay switched off" "C1 goes above the supply while the current of L1 dies away. Nothing changes at C2."
   note "A ULN2003 holds seven transistors that pull to GND. With 1B High, 1C is pulled to GND and a current flows in the coil. It takes the place of a transistor, a resistor and a diode for each."
   note "The base resistors are inside, so a pin of the MCU can be joined directly. About 0.7 mA comes out of it."
   note "Even when it is on, 1C does not come to 0 V: about 0.8 V to 1 V is left, as inside two transistors work one after the other to move a large current. The coil of a 5 V relay gets about 4.2 V. Check that this is more than the relay needs to move, about 3.75 V for one of 5 V."

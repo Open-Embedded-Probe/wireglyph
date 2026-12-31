@@ -27,10 +27,10 @@ pin DR1.VSS   V5   power
 
 @show
   wave MOT1 A1 A2
-  zoom 0..150m "正転"
-  zoom 150m..300m "ブレーキ（両方 Low）"
-  zoom 300m..450m "逆転"
-  zoom 450m..600m "ブレーキ（両方 High）"
+  zoom 0..150m "正転" "A1 は電源まで届かず、A2 は 0 V まで下がりません。その差が、IC の中で失われています。"
+  zoom 150m..300m "ブレーキ（両方 Low）" "電流が 0 より下に出ます。回っているモーターが、自分の作る電圧でブレーキをかけています。"
+  zoom 300m..450m "逆転" "A1 と A2 が入れ替わり、電流も、初めから 0 より下です。"
+  zoom 450m..600m "ブレーキ（両方 High）" "A1 も A2 も、高い側にそろいます。それでも電流が流れ、ブレーキになります。"
   at 120m
   measure current MOT1 max 2
   note "L298N は、古くからあるモーター用の IC で、安いモジュールでよく見ます。IN1 と IN2 で向きを、ENA で動かすかどうかを決めます。4 つの出力で、モーターを 2 つ動かせます。"
@@ -60,10 +60,10 @@ pin DR1.VSS   V5   power
 
 @text en
   title A motor driver that takes much of the voltage (L298N)
-  zoom "forward"
-  zoom "brake, both Low"
-  zoom "reverse"
-  zoom "brake, both High"
+  zoom "forward" "A1 does not get up to the supply, nor A2 down to 0 V. What is missing is lost inside the IC."
+  zoom "brake, both Low" "The current is below 0: the motor brakes itself with the voltage it makes."
+  zoom "reverse" "A1 and A2 have changed places, and the current is below 0 from the start."
+  zoom "brake, both High" "A1 and A2 are both on the high side. A current flows all the same and brakes the motor."
   note "The L298N is an old IC for motors, found on many cheap modules. IN1 and IN2 say which way, and ENA whether at all. With its four outputs it drives two motors."
   note "Unlike newer ones it has bipolar transistors inside, not MOSFETs. The one to the supply and the one to ground each take 0.7 V or more. At 1 A that is some 2.5 V together. With a supply of 6 V the motor gets only about 4.6 V."
   note "The voltage it takes turns into heat: with 1 A all the time some 2.5 W, hence the large heat sink. For batteries, or a low voltage, one with MOSFETs such as a TB6612FNG or a DRV8835 does better."

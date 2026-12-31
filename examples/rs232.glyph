@@ -17,7 +17,7 @@ pin U2.R1OUT  RX    output
 @show
   slider C1 100p..100n
   wave TX LINE RX
-  zoom 15u..80u "初めの 3 ビット"
+  zoom 15u..80u "初めの 3 ビット" "TX が Low の時に LINE は高く、High の時に LINE は 0 V より下になります。向きが逆で、電圧の幅も大きいのが見えます。"
   at 45u
   measure high LINE
   measure low LINE
@@ -49,7 +49,7 @@ pin U2.R1OUT  RX    output
 @text en
   title Joining an RS-232 device, with its voltages put right
   C1 "of the cable"
-  zoom "the first three bits"
+  zoom "the first three bits" "While TX is Low, LINE is high up, and while TX is High, LINE is below 0 V. It is the other way round, and over a far larger range."
   note "RS-232 is an old way for two devices to talk. What is sent is the same as what the UART of an MCU sends, but the voltages are not: a High is under −3 V and a Low over +3 V, so it is upside down as well."
   note "Wired straight to it, a pin of an MCU would break from voltages that are too high and under ground. A MAX3232 goes between. It makes some ±5.5 V by itself from a supply of 3.3 or 5 V. For that it needs four capacitors of 0.1 µF beside it, which are left out here."
   note "U2 is the IC that does the same inside the other device. Where it receives there is some 5 kΩ to ground, and it tells High from Low at 1.2 V and 1.5 V, so noise around 0 V does little."

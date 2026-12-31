@@ -20,8 +20,8 @@ LED1  A1   GND   2V
   slider R1 33k..220k
   slider C1 0.47u..2.2u
   wave RC WARN LED1
-  zoom 90m..170m "合図が来ている間"
-  zoom 170m..290m "途切れた時"
+  zoom 90m..170m "合図が来ている間" "RC は上がっていく途中で、合図のたびに引き戻されています。WARN は Low のままです。"
+  zoom 170m..290m "途切れた時" "引き戻されなくなった RC が上がり続け、境目に届いた所で WARN が High になります。"
   at 300m
   note "MCU のプログラムが動いている間、40 ms ごとに短い合図を出します。74HC4538 は、合図のたびに C1 を電源の 1/3 まで放電して、時間を計り直します。間に合っている間は、LED は消えたままです。"
   note "合図が止まると、C1 が R1 を通して電源の 2/3 まで充電され、そこで時間切れになります。長さはおよそ 0.7 × R1 × C1 で、この値では 70 ms です。LED が光り、止まったことがわかります。"
@@ -49,8 +49,8 @@ LED1  A1   GND   2V
 
 @text en
   title Telling when a signal stops
-  zoom "while it comes"
-  zoom "as it stops"
+  zoom "while it comes" "RC is on its way up and is taken back with every sign. WARN stays Low."
+  zoom "as it stops" "Nothing takes RC back any more. It goes on up, and where it gets to the threshold WARN goes High."
   note "While its program runs, the MCU gives a short sign every 40 ms. With each of them the 74HC4538 empties C1 down to 1/3 of the supply and begins to measure anew. As long as they come in time, the LED stays dark."
   note "When they stop, R1 fills C1 up to 2/3 of the supply, and time is up. That takes some 0.7 × R1 × C1, which is 70 ms here. The LED lights and tells that something has stopped."
   note "Lead to the reset of the MCU in place of the LED, this is a watchdog: it starts the program again whenever that hangs. The time it measures has to be longer than from one sign to the next. With R1 under some 57 kΩ it runs out even while they come."

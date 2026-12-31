@@ -23,8 +23,8 @@ SPK1  SP  GND 8
   slider V1 100mV..1.2V
   wave MOD CAP together
   wave OUT
-  zoom 20m..30m "低い音"
-  zoom 72m..78m "高い音"
+  zoom 20m..30m "低い音" "MOD が高いので、CAP は高い所まで上がらないと切り替わりません。OUT の 1 回が長くなります。"
+  zoom 72m..78m "高い音" "MOD が低いので、CAP はすぐに境目に届きます。OUT の 1 回が短く、音は高くなります。"
   at 25m "低い音"
   note "555 は、CAP が CONT の電圧まで上がると Low に、その半分まで下がると High に切り替わります。CONT に何もつながなければ電源の 2/3 ですが、ここでは V1 で動かしています。"
   note "CONT が低いほど、CAP は少し動くだけで切り替わるので、音が高くなります。4 V で約 1100 Hz、1.5 V で約 2300 Hz です。"
@@ -32,7 +32,7 @@ SPK1  SP  GND 8
 
 @learn
   need timer555 capacitor rc-time ac-coupling frequency
-  why "なぜ、R4 が要るのか" "スピーカーが 8 Ω しかないからです。5 V を直につなぐと、計算では 0.6 A にもなり、LMC555 には出せません。R4 が、それを 20 mA ほどに抑えます。その分、音は小さくなります。大きく鳴らすなら、トランジスターを足します。"
+  why "なぜ、R4 が要るのか" "スピーカーが 8 Ω しかないからです。5 V を直につなぐと、計算では 0.6 A にもなり、LMC555 には出せません。R4 が、それを 20 mA ほどに抑えます。その分、音は小さくなります。大きく鳴らすなら、トランジスターか MOSFET を足します。"
   care "使わない CONT は、そのままにしない" "CONT は、音の高さを決める電圧そのものです。何もつながないと、雑音を拾って音が震えます。ふつうの 555 の回路で CONT と GND の間に 10 nF を入れるのは、このためです。"
   care "電圧と音の高さは、きれいな比例ではない" "4 V から 1.5 V に下げても、高さは 2 倍ほどにしかなりません。音階を鳴らすには向きません。決まった高さが要る時は、マイコンのタイマーで作ります。"
   step 25.7m "V1 が作る MOD がいちばん高い頃です。CONT は {V(CONT)} で、CAP がここまで上がると OUT が Low に変わります。今は OUT が High で、C1 が R1 と R2 を通って充電され、CAP は {V(CAP)} です。目標の 5 V に近い所まで上がるので、時間がかかります。"
@@ -52,12 +52,12 @@ SPK1  SP  GND 8
 @text en
   title A voltage sets the pitch: an alarm from a 555
   V1 "the voltage that sets the pitch"
-  zoom "low tone"
-  zoom "high tone"
+  zoom "low tone" "MOD is high, so CAP has to get far up before it changes. Each turn of OUT takes longer."
+  zoom "high tone" "MOD is low, so CAP gets to its threshold soon. Each turn of OUT is short, and the tone is high."
   note "A 555 goes Low when CAP gets up to the voltage of CONT and High when it gets down to half of that. With nothing at CONT that is 2/3 of the supply, but here V1 moves it."
   note "The lower CONT is, the less CAP has to move before it goes over, and the higher the tone: about 1100 Hz at 4 V and 2300 Hz at 1.5 V."
   note "With another 555 or an output of an MCU in place of V1 it makes an alarm that goes up and down. An oscillator whose speed is set by a voltage is called a VCO, and is found in radios and synthesizers."
-  why "Why R4 is there" "The speaker is only 8 Ω. Straight on 5 V that would be 0.6 A, far beyond the LMC555. R4 holds it to about 20 mA, and the sound is quieter for it. For a loud one, add a transistor."
+  why "Why R4 is there" "The speaker is only 8 Ω. Straight on 5 V that would be 0.6 A, far beyond the LMC555. R4 holds it to about 20 mA, and the sound is quieter for it. For a loud one, add a transistor or a MOSFET."
   care "Do not leave CONT bare when unused" "CONT is the very voltage that sets the pitch. Left open, it picks up noise and the tone wavers. That is why ordinary 555 circuits have 10 nF from CONT to GND."
   care "Pitch is not proportional to voltage" "From 4 V down to 1.5 V, the pitch only about doubles. It is no good for playing notes. For exact pitches, use a timer in an MCU."
   step "MOD, which V1 makes, is about at its highest. CONT is at {V(CONT)}, and OUT goes Low when CAP gets up to that. Now OUT is High, C1 charges through R1 and R2, and CAP is at {V(CAP)}. It has to climb close to its goal of 5 V, which takes time."

@@ -35,7 +35,7 @@ pin U1.VOUT   STEP  output
 @show
   slider C1 10n..1u
   wave SDI STEP OUT
-  zoom 1.25m..1.3m "1 回分を送る"
+  zoom 1.25m..1.3m "1 回分を送る" "16 桁を送り終わった所で、STEP が次の高さへ替わります。OUT は、少し遅れて付いていきます。"
   at 1.15m
   note "MCP4921 は、SPI で送った 12 bit の数を電圧にする IC です。次々に違う数を送ると、好きな形の波を作れます。ここでは 125 µs ごとに送り、8 つで 1 周期にして、1 kHz のサイン波に近づけています。"
   note "送る 16 bit のうち、上の 4 bit は設定です。0x3 は、倍率 1 倍で、出力を使うという意味です。残りの 12 bit が数で、0x800 なら 2048、つまり VREF の半分です。CS が High に戻った時に、出力が変わります。"
@@ -63,7 +63,7 @@ pin U1.VOUT   STEP  output
 
 @text en
   title Making a wave with a DAC on SPI
-  zoom "how one is sent"
+  zoom "how one is sent" "Once the 16 digits are through, STEP changes to its next height. OUT follows a little later."
   note "An MCP4921 makes a voltage from a number of 12 bits that is sent over SPI. With one number after the other it makes a wave of any shape. Here one is sent every 125 µs, eight of them for each round, to come close to a sine wave of 1 kHz."
   note "Of the 16 bits that are sent, the upper four are settings. 0x3 says that the gain is 1 and that the output is on. The other 12 are the number: 0x800 is 2048, or half of VREF. The output changes as CS goes back to High."
   note "STEP looks like stairs. Behind the low-pass filter of R1 and C1 the corners are gone, and OUT is closer to a sine wave. A larger C1 makes it smoother, but smaller too."

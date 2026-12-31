@@ -21,8 +21,8 @@ pin MCU.D3  B  input
   toggle C1
   toggle C2
   wave A B
-  zoom 3m..28m "右に回す"
-  zoom 42m..67m "左に回す"
+  zoom 3m..28m "右に回す" "A が先に下がり、B が後から追いかけます。A が下がった時、B はまだ High です。"
+  zoom 42m..67m "左に回す" "今度は B が先に下がります。A が下がった時、B はもう Low です。この違いで向きが分かります。"
   at 7.7m "右に回す"
   measure falls MCU.D2 is 4
   measure falls MCU.D3 is 4
@@ -53,8 +53,8 @@ pin MCU.D3  B  input
 
 @text en
   title Reading which way a rotary encoder turns
-  zoom "turned right"
-  zoom "turned left"
+  zoom "turned right" "A goes down first and B follows. As A falls, B is still High."
+  zoom "turned left" "Now B goes down first. As A falls, B is Low already. This difference tells the direction."
   note "Inside the knob are two contacts that open and close a little apart from each other as it turns. Which of A and B goes Low first tells which way it is turned."
   note "A program reads B each time A goes Low: High means right, Low means left. How often A goes Low tells how far it is turned."
   note "They are contacts, so they bounce as those of a button do. Without C1 and C2, one step is counted as several. If they are too large, A and B no longer follow a knob that is turned fast."

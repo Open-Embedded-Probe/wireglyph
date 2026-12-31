@@ -568,10 +568,30 @@ test("a long line brings what goes in to its other end later, and throws back wh
   for (const [line, message] of [["TL1 A B 50", /needs its impedance and how long/], ["TL1 A B 5ns", /needs its impedance/]] as const) assert.match(parse(line).diagnostics[0]!.message, message);
 });
 
+test("a fuse melts by its own heat, sooner with more current, and stays that way", () => {
+  const melts = (amps: number, time: number) => run(`I1 GND A ${amps}A\nF1 A B 1A\nR1 B GND 100m\nR2 A GND 1k\n@drive\ntime ${time}`).r.drives.get("F1")?.[0]![0];
+  assert.equal(melts(1, 20), undefined); assert.equal(melts(1.5, 20), undefined);
+  // a fuse that blows is there for that: no warning, but one that carries too much and holds gets it
+  const warned = (amps: number) => { const { doc, r } = run(`I1 GND A ${amps}A\nF1 A B 1A\nR1 B GND 100m\n@drive\ntime 1`); return alertsOf(doc, r).length; };
+  assert.deepEqual([0.9, 1.4, 4].map(warned), [0, 1, 0]);
+  near(melts(2.75, 2)!, 0.6 * Math.log(2.75 ** 2 / (2.75 ** 2 - 2.56)), 2e-3, "2.75 times"); near(melts(10, 1)!, 0.0156, 2e-4, "ten times"); assert.ok(melts(4, 1)! < 0.3 && melts(4, 1)! > 0.01);
+  const { r } = run("V1 S GND 12V\nR1 S A 200m\nF1 A B 500mA\nR2 B GND 60\nSW1 B GND\n@drive\ntime 2\nSW1 on 0.5..1"), i = (t: number) => valueAt(r, r.i.get("F1")!, t);
+  near(i(0.4), 0.199, 2e-3, "as made for"); assert.ok(i(0.502) > 5); near(i(0.8), 0, 1e-6, "melted"); near(i(1.9), 0, 1e-6, "for good");
+});
+
 test("a resettable fuse trips by its own heat, sooner with more current, and comes back once it is cool", () => {
   const with_ = (amps: number) => { const { r } = run(`I1 GND A 0A..${amps}A 10mHz square\nR1 A B 1m\nPTC1 B GND 500mA\n@drive\ntime 40s`); return r; }, volts = (amps: number, t: number) => { const r = with_(amps); return valueAt(r, r.v.get("A")!, t); };
   assert.ok(volts(0.5, 39) < 0.4, "what it is made for it lets through for ever"); assert.ok(volts(0.7, 39) < 0.6); assert.ok(volts(1, 39) > 1.2, "twice that trips it");
   const { r } = run("V1 S GND 5V\nR1 S A 100m\nPTC1 A B 500mA\nSW1 B GND\nR2 B GND 100\n@drive\ntime 30s\nSW1 on 1s..5s"), i = (t: number) => valueAt(r, r.i.get("PTC1")!, t);
   assert.ok(i(1.05) > 2.5 && i(4.9) < 0.2 && i(4.9) > 0.05, `${i(1.05)} ${i(4.9)}`); near(i(29), 0.0497, 5e-4, "as before");
   assert.match(parse("PTC1 A B").diagnostics[0]!.message, /needs the current it lets through/);
+});
+
+test("a net that never gets to 0.1 V is told in mV, one that only comes down there in V", () => {
+  const told = (text: string, t: number) => { const d = parse(text), m = layout(d, true).layout!, q = simulate(d); assert.deepEqual(d.diagnostics, []); return [momentOf(d, m, q, t).live.join(""), wavesOf(d, m, q, q, t, { a: 0, b: endOf(d) }, 640).inner].map((s) => [...s.matchAll(/>([−-]?[\d.]+ m?V)</g)].map((x) => x[1]!)); };
+  assert.deepEqual(told("V1 A GND 5mV\nR1 A B 1k\nR2 B GND 1k", 0.5)[0], ["5.00 mV", "2.50 mV"]);
+  assert.deepEqual(told("V1 A GND 0.2V\nR1 A B 1k\nR2 B GND 1k", 0.5)[0], ["0.20 V", "0.10 V"]);
+  assert.deepEqual(told("V1 A GND 0V\nR1 A B 1k\nR2 B GND 1k", 0.5)[0], ["0.00 V", "0.00 V"]);
+  const falls = "power V 5\nR1 V A 1k\nC1 A GND 1u\nR2 A GND 1k\nSW1 A GND\n@drive\ntime 10m\nSW1 on 5m..10m\n@show\nwave A";
+  for (const s of told(falls, 9e-3)) assert.ok(!s.some((x) => /mV/.test(x)), s.join(", "));
 });

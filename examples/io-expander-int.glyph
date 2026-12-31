@@ -23,8 +23,8 @@ pin U1.P0    KEY  input
 
 @show
   wave KEY INT SDA
-  zoom 80u..340u "押した時"
-  zoom 680u..940u "離した時"
+  zoom 80u..340u "押した時" "KEY が下がると、すぐ INT も下がります。その後に SDA が動き始めるのは、MCU が呼ばれて読みに来たからです。"
+  zoom 680u..940u "離した時" "離した時も、INT は Low になります。INT が知らせるのは、変わったことだけです。"
   at 150u "押した時"
   note "TCA9534 は、I2C の 2 本の線で、入力か出力に使える端子を 8 本増やす IC です。初めはどれも入力なので、設定なしでボタンを読めます。"
   note "MCU が何度も読みに行かなくて済むように、INT があります。最後に読んだ時から入力が変わると Low になり、MCU を呼びます。INT は MCU の割り込みの端子につなぎます。"
@@ -53,8 +53,8 @@ pin U1.P0    KEY  input
 @text en
   title An IC that calls the MCU only when a button is pressed
   SW1 "button"
-  zoom "as it is pressed"
-  zoom "as it is let go"
+  zoom "as it is pressed" "KEY goes down, and INT with it at once. SDA starts to move after that: the MCU has been called and comes to read."
+  zoom "as it is let go" "INT goes Low when the button is let go too. All it tells is that something has changed."
   note "A TCA9534 gives an MCU eight more pins, each an input or an output, over the two lines of I2C. All are inputs at first, so a button can be read without setting anything."
   note "INT saves the MCU from asking again and again. It goes Low once an input is not what it was when last read, and so calls the MCU. It goes to a pin of the MCU that can interrupt it."
   note "The MCU chooses register 0 and reads one byte. Its lowest bit is P0, which is 0 while the button is pressed. Once read, INT is let go of, and stays High until something changes again."

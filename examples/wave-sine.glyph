@@ -19,8 +19,8 @@ D2   OUT Y
   toggle D1
   toggle D2
   wave OUT P
-  zoom 0..4m "育っていく所"
-  zoom 9m..12m "落ち着いた後"
+  zoom 0..4m "育っていく所" "揺れが、1 周ごとに大きくなっていきます。P は、いつも OUT のおよそ 3 分の 1 です。"
+  zoom 9m..12m "落ち着いた後" "山の高さがそろい、なめらかな波が続いています。"
   at 10.7m "落ち着いた後"
   measure swing OUT 9m..12m
   note "R1、C1、R2、C2 を通って P に戻る信号は、1 ÷ (2π × R1 × C1)、ここでは約 1.6 kHz の時だけ、遅れも進みもせず、ちょうど 3 分の 1 になります。OP1 がそれを 3 倍にすれば、その周波数の波だけが回り続けます。"
@@ -48,8 +48,8 @@ D2   OUT Y
 
 @text en
   title Making a sine wave: the Wien bridge oscillator
-  zoom "as it grows"
-  zoom "once settled"
+  zoom "as it grows" "The swing gets larger every time round. P is always about a third of OUT."
+  zoom "once settled" "The peaks are all alike now, and a smooth wave goes on."
   note "What gets back to P through R1, C1, R2 and C2 is neither late nor early, and just a third as large, only at 1 / (2π × R1 × C1), here about 1.6 kHz. If OP1 makes it three times as large again, waves of that frequency alone go round and round."
   note "At first the wave is tiny: noise sets it off. As long as it is small neither D1 nor D2 carries a current, and OP1 amplifies (R3 + R4 + R5) / R3 = 3.5 times. That is more than three, so the wave grows each time round."
   note "Once it is larger, D1 and D2 take over the current from R5, and OP1 amplifies less. It settles at the size where that is three times on average."

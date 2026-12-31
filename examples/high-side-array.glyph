@@ -20,7 +20,7 @@ LOAD1  LAMP GND 200mA 12V "LED ライト"
 @show
   slider L1 50m..500m
   wave COIL LAMP L1 LOAD1
-  zoom 9.5m..12m "コイルを切った瞬間"
+  zoom 9.5m..12m "コイルを切った瞬間" "COIL が 0 V より下へ少し沈み、その間に L1 の電流が減っていきます。LAMP は、変わりません。"
   at 8m
   measure high LAMP
   note "TBD62783 は、部品と電源の間に入って、電源の側を入り切りする IC です。8 つ分が入っています。部品のもう片方は GND につながったままなので、金属の箱を GND にした機器や、マイナス側が共通の部品に使えます。GND の側で切る TBD62083 とは、向きが逆です。"
@@ -52,7 +52,7 @@ LOAD1  LAMP GND 200mA 12V "LED ライト"
   title Switching parts at 12 V on the side of the supply
   L1 "the coil of a relay"
   LOAD1 "an LED light"
-  zoom "the coil is switched off"
+  zoom "the coil is switched off" "COIL goes a little below 0 V while the current of L1 dies away. Nothing changes at LAMP."
   note "A TBD62783 sits between the supply and what it switches, for eight parts. Their other end stays on GND. That suits a device whose metal case is GND, or parts that share their negative side. A TBD62083 does it the other way round, on the side of GND."
   note "Its inputs are High from 2 V, so an MCU at 3.3 V can switch parts at 12 V as it is. No pin of the MCU ever meets the 12 V."
   note "The MOSFET of an output has some 1.6 Ω. At 200 mA that takes about 0.3 V, and the rest is left for the part."

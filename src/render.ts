@@ -75,7 +75,11 @@ function symbol(e: Placed["el"], of: Symbols, m: Moment, lies: boolean): string[
     case "PT": return [path(lead, "M0 -30V-18M0 18V30"), path(s, "M-12 -14V14M-12 -7L0 -18M-12 7L0 18M-34 -11L-24 -4M-34 2L-24 9"), `<path class="${si}" d="M-.5 17.5L-9.1 15L-3.7 9.2ZM-18 0l-7 -.8l3.7 -5.3zM-18 13l-7 -.8l3.7 -5.3z"/>`];
     case "L": if (e.form === "relay" && of === "iec") return [path(lead, "M0 -30V-9M0 9V30"), path(s, "M-15 -9H15V9H-15Z")]; // the coil of a relay
       return [path(lead, "M0 -30V-24M0 24V30"), path(s, "M0 -24a8 8 0 0 1 0 16a8 8 0 0 1 0 16a8 8 0 0 1 0 16")];
-    case "Q": return [...round(-8, 21), path("w", "M-30 0H-12"), path(s + off, "M-12 -14V14M-12 -7L0 -18V-30M-12 7L0 18V30"), `<path class="${si}${off}" d="${e.p ? "M-9.6 9.2L-6.2 18L-.5 11.8Z" : "M-.5 17.5L-9.1 15L-3.7 9.2Z"}"/>`];
+    case "Q": if (e.inner) { // its two resistors, and a frame round all of it
+        const [one, two] = of === "iec" ? ["M-28 -3.5H-17V3.5H-28Z", "M-16 5H-10V15H-16Z"] : ["M-28 0L-26.6 -3.5L-23.9 3.5L-21.1 -3.5L-18.4 3.5L-17 0", "M-13 5L-9.5 6.3L-16.5 8.8L-9.5 11.3L-16.5 13.8L-13 15"];
+        return [`<rect class="env" x="-33" y="-25" width="42" height="50" rx="5"/>`, path("w", `M-30 0H-28M-17 0H-7M-13 0V5M-13 15V21H0`), path(s, one + two), `<circle class="dot" cx="-13" cy="0" r="1.8"/><circle class="dot" cx="0" cy="21" r="1.8"/>`, path(s + off, "M-7 -12V12M-7 -5L0 -14V-30M-7 5L0 14V30"), `<path class="${si}${off}" d="${e.p ? "M-6.2 6L-4.2 13.4L.4 9.2Z" : "M-.3 13.6L-6.6 11.2L-2.2 7.2Z"}"/>`];
+      }
+      return [...round(-8, 21), path("w", "M-30 0H-12"), path(s + off, "M-12 -14V14M-12 -7L0 -18V-30M-12 7L0 18V30"), `<path class="${si}${off}" d="${e.p ? "M-9.6 9.2L-6.2 18L-.5 11.8Z" : "M-.5 17.5L-9.1 15L-3.7 9.2Z"}"/>`];
     case "M": if (e.form === "igbt") return [...round(-8, 21), path("w", "M-30 0H-17"), path(s + off, "M-17 -11V11M-12 -14V14M-12 -7L0 -18V-30M-12 7L0 18V30"), `<path class="${si}${off}" d="M-.5 17.5L-9.1 15L-3.7 9.2Z"/>`];
       return [...(lies ? round(3, 27) : round(-8, 21)), path("w", "M-30 0H-17"), path(s + off, "M-17 -13V13M-11 -17V-7M-11 -4V4M-11 7V17M-11 -12H0V-30M-11 12H0V30M0 12V0H-11"), `<path class="${si}${off}" d="${e.p ? "M-1 0L-8 -4V4Z" : "M-10.5 0L-3.5 -4V4Z"}"/>`,
       // where it lies in a row, a current can go either way: one of them is through the diode in it

@@ -19,8 +19,8 @@ pin U1.SCL   SCL  input
 
 @show
   wave SDA
-  zoom 50u..1300u "使えるようにする"
-  zoom 2350u..4100u "文字を送る"
+  zoom 50u..1300u "使えるようにする" "命令を 1 つ送るごとに、少し間が空きます。液晶がその命令を終えるのを待っています。"
+  zoom 2350u..4100u "文字を送る" "文字の番号が、続けて送られています。波形の上の枠の 1 つが、1 文字です。"
   at 5m
   note "AQM0802 は、8 文字 × 2 行の液晶です。中の IC は ST7032 で、番地は 0x3E です。番地の次の 1 バイトが 0x00 なら後は命令、0x40 なら後は文字です。"
   note "初めの行で、コントラストを決め、液晶用の電圧を作る回路を動かします。ここまでは何も映りません。0x39 で追加の命令に切り替え、0x70 と 0x56 がコントラスト、0x6C が電源です。実物では、電源が落ち着くまで、この後に 200 ms 待ちます。図では縮めています。"
@@ -51,8 +51,8 @@ pin U1.SCL   SCL  input
 
 @text en
   title Writing on a small display over I2C
-  zoom "getting it ready"
-  zoom "sending letters"
+  zoom "getting it ready" "There is a small gap after each command, in which the display carries it out."
+  zoom "sending letters" "The numbers of the letters follow each other. Each frame over the wave is one letter."
   note "An AQM0802 is a display of two lines with 8 letters each. The IC in it is an ST7032, at the address 0x3E. After the address, a byte 0x00 says that instructions follow, and 0x40 that letters do."
   note "The first line sets its contrast and starts the circuit that makes the voltage for it. Until then nothing is seen. 0x39 opens the additional instructions, 0x70 and 0x56 are the contrast and 0x6C the supply. A real one needs 200 ms after that to settle, which are left out here."
   note "Then 0x38 goes back to the usual instructions, 0x0C turns the display on and 0x01 clears it. Clearing takes 1.08 ms, and what is sent meanwhile is lost. The others, and letters too, take some 26 µs. At 100 kHz the next byte is there after 90 µs, which is late enough. Sent without a break at 400 kHz it comes after 22.5 µs, too soon, and is lost."

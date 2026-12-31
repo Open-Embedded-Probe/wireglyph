@@ -1,0 +1,57 @@
+title モーターを、スイッチで回す
+BAT1 VB GND 6V 0.5 "乾電池 4 本"
+SW1  VB M
+MOT1 M  GND 6V 100mA 1A 50ms
+D1   GND M  schottky
+
+@drive
+  time 400m
+  SW1 on 20m..250m
+
+@show
+  slider MOT1 20m..1
+  toggle D1
+  wave M MOT1
+  zoom 10m..150m "回り始め" "MOT1 の電流は、初めがいちばん大きく、軸が速くなるにつれて減ります。M の電圧は、その間だけ下がっています。"
+  at 200m
+  note "モーターに電圧をかけると、軸が回ります。回り始めの一瞬は、回っている時の 10 倍ほどの電流が流れ、速くなるにつれて減っていきます。"
+  note "減るのは、回っているモーターが、自分でも電圧を作るからです。その電圧が電池に逆らうので、差の分だけしか流れません。"
+  note "スイッチを切っても、軸はしばらく回り続けます。D1 は、切った瞬間に巻線が出す高い電圧を逃がします。D1 を外して、M の電圧を見てください。"
+
+@learn
+  need voltage current ohm motor inductor freewheel
+  why "なぜ、止まっている時がいちばん流れるのか" "止まっている間は、自分で作る電圧が 0 だからです。電池の電圧がすべて巻線の抵抗にかかり、その抵抗だけで電流が決まります。"
+  why "なぜ、D1 が要るのか" "巻線はコイルなので、流れていた電流は急に止まれません。行き場がないと、電圧が何十 V にも跳ね上がり、スイッチの接点に火花が飛びます。D1 があれば、電流は D1 を回って静かに消えます。"
+  care "マイコンの端子に、直接つながない" "小さなモーターでも、回り始めには端子の何十倍もの電流が要ります。間に、MOSFET やモーター用の IC を入れます。"
+  care "軸を止めたままにしない" "軸が何かに引っかかると、回り始めと同じ大きな電流が流れ続け、巻線が焼けます。電源の側にヒューズを入れるか、電流を見て切ります。"
+  care "電源がゆれる" "回り始めの電流で、電池の電圧が下がります。同じ電池でマイコンも動かすと、そのたびに再起動することがあります。電源を分けるか、大きなコンデンサーを足します。"
+  step 22m "スイッチを入れた直後です。軸はまだ回っていないので、{I(MOT1)} もの電流が流れます。M は {V(M)} に下がっています。電池の中の抵抗のせいです。"
+  step 70m "軸が速くなり、モーターが自分で電圧を作り始めました。電流は {I(MOT1)} まで減っています。"
+  step 200m "速さがほぼ落ち着きました。流れているのは {I(MOT1)} だけです。M は {V(M)} に戻りました。"
+  step 251m "スイッチを切りました。M は {V(M)} です。軸はまだ惰性で回っているので、モーターが発電機のように電圧を作っています。"
+  calc 6V / 1A Ω "巻線の抵抗です。止まっている時の電流から求めます。"
+  calc 6V - 100mA * 6Ω V "回っている時に、モーターが自分で作る電圧です。電池の 6 V のほとんどと釣り合っています。"
+  calc 6V * 100mA W "回っている時に使う電力です。軸を回す力と、熱に分かれます。"
+
+@style
+  lang ja
+
+@text en
+  title Turning a motor with a switch
+  BAT1 "four AA cells"
+  zoom "starting" "The current of MOT1 is largest at first and gets less as the shaft speeds up. Meanwhile M is pulled down."
+  note "Put a voltage on a motor and its shaft turns. For a moment at the start it draws about 10 times the current it needs to keep turning, and less and less as it gets faster."
+  note "It gets less because a motor that turns makes a voltage of its own. That works against the battery, and only the difference drives a current."
+  note "After the switch opens, the shaft goes on turning for a while. D1 leads off the high voltage that the winding makes at that moment. Take D1 out and watch the voltage of M."
+  why "Why it draws the most while standing still" "Standing still, it makes no voltage of its own. All of the battery is across the resistance of its winding, and that alone sets the current."
+  why "Why D1 is needed" "The winding is a coil, and its current cannot stop at once. With nowhere to go, it drives the voltage up to tens of volts, and sparks fly at the switch. With D1 the current goes round through it and dies away quietly."
+  care "Never straight on a pin" "Even a small motor needs tens of times what a pin can give when it starts. Put a MOSFET or a motor driver IC in between."
+  care "Do not leave the shaft blocked" "If it is stuck, the large current of the start goes on flowing and burns the winding. Put in a fuse, or watch the current and turn it off."
+  care "It shakes the supply" "The current of the start pulls the voltage of the battery down. A microcontroller on the same battery may restart each time. Give it a supply of its own, or add a large capacitor."
+  step "The switch has just closed. The shaft does not turn yet, and as much as {I(MOT1)} flow. M is down at {V(M)} because of the resistance inside the battery."
+  step "The shaft is getting faster, and the motor has begun to make a voltage. The current is down to {I(MOT1)}."
+  step "The speed has almost settled, and only {I(MOT1)} flow. M is back at {V(M)}."
+  step "The switch is open again. M is at {V(M)}: the shaft still turns by itself, so the motor makes a voltage like a generator."
+  calc "The resistance of the winding, from the current while it stands still."
+  calc "The voltage the motor makes itself while it turns. It balances nearly all of the 6 V of the battery."
+  calc "The power it takes while turning. Part moves the shaft, part is heat."

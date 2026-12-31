@@ -17,7 +17,7 @@ pin MCU.CLK2 P2 output 20
 @show
   slider R1 R2 1..330
   wave E1 E2
-  zoom 9n..30n "立ち上がり"
+  zoom 9n..30n "立ち上がり" "E1 はちょうど 3.3 V で止まり、E2 は大きく行きすぎて、何度か上下します。"
   at 12.5n
   measure high E1 max 3.6
   measure high E2 max 3.6
@@ -48,7 +48,7 @@ pin MCU.CLK2 P2 output 20
   TL2 "20 cm of wire"
   R2 "at the receiver"
   C2 "input at the far end"
-  zoom "the rise"
+  zoom "the rise" "E1 stops right at 3.3 V. E2 goes far beyond it and up and down a few times."
   note "The same resistor, at the top right beside the MCU that sends the signal, at the bottom right beside the part that receives it. Only the upper one stops the ringing."
   note "At the bottom the signal bounces at the end of the wire, before the resistor. Hardly any current flows through it, so it cannot weaken the ringing."
   note "A resistor in series (a damping resistor) goes to the side that sends. 22 to 47 Ω are common."

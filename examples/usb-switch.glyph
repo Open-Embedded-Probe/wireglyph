@@ -27,8 +27,8 @@ pin DEV.D-    BM   input
 
 @show
   wave DP AP BP
-  zoom 0..1.9u "MCU とつながる"
-  zoom 2.1u..4u "DEV とつながる"
+  zoom 0..1.9u "MCU とつながる" "AP は DP と同じ形で動き、BP は動きません。"
+  zoom 2.1u..4u "DEV とつながる" "今度は、BP が DP と同じ形で動き、AP が止まります。"
   at 0.1u
   note "CH442E は、2 本の線をまとめて 2 つの相手に切り替える IC です。1 つの USB 端子を、書き込み用の IC と MCU 自身の USB とで使い分ける時などに使います。IN が Low なら S1、High なら S2 の側につながります。"
   note "中身は、どちら向きにも通すスイッチです。オンの時は約 5 Ω で、D+ と D- を同じように切り替えます。論理ゲートと違って信号を作り直さないので、USB のように送る向きが入れかわる線にも使えます。"
@@ -55,8 +55,8 @@ pin DEV.D-    BM   input
 
 @text en
   title One USB port for two parts in turn
-  zoom "the MCU has it"
-  zoom "DEV has it"
+  zoom "the MCU has it" "AP moves just as DP does, and BP not at all."
+  zoom "DEV has it" "Now it is BP that moves as DP does, and AP is still."
   note "A CH442E leads two lines together to one of two places. With it, one USB port can serve both the IC that loads a program and the MCU with its own USB. With IN Low it is joined to the S1 side, with it High to S2."
   note "Inside are switches that let a signal through either way, with some 5 Ω while they are on, alike for D+ and D-. Unlike a gate they do not make the signal anew, so they suit lines such as those of USB on which both sides send in turn."
   note "To the other side, changing over is the same as pulling the plug and putting in something else. Do it once nothing is being sent. With EN# High the port is cut off from both."

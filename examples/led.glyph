@@ -14,17 +14,17 @@ pin STM32.PA5  OUT  output 25
   wave VF LED1
   measure current LED1 max 20m
   note "Vf（順電圧）は、光っている LED にかかる電圧です。データシートには「20 mA の時 2 V」のように書いてあります。電流が変わっても、ほとんど変わりません。"
-  note "残りの電圧は R1 が受け持つので、電流と明るさは R1 で決まります。R1 を 0 に近づけると、先に STM32 の端子が（25 mA まで）、続いて LED が（30 mA まで）最大定格を超えます。"
+  note "残りの電圧は R1 が受け持つので、電流と明るさは R1 で決まります。R1 を 0 に近づけると、先に STM32 の端子が（25 mA まで）、続いて LED が（30 mA まで）最大定格を超えます。その時は、超えた部品に赤いトゲトゲの印が付き、下に赤い警告の文が出ます。[LED に抵抗が要るわけ：5 V に直接つなぐと壊れる](led-bare.html) で、くわしく見ます。"
   note "明るさをプログラムで変えたい時は、R1 はそのままで、とても速く点けたり消したりします（PWM）。目には、点いている時間の割合に応じた明るさに見えます。"
 
 @learn
   need current ohm led output-pin max-rating
-  why "なぜ抵抗が要るのか" "LED は、電圧が少し上がるだけで電流が急に増えます。3.3 V に直接つなぐと、電流を抑えるものは端子の中の小さな抵抗だけになり、流れすぎます。R1 を入れておけば、順電圧や電源の電圧が少しずれても、電流はあまり変わりません。"
+  why "なぜ抵抗が要るのか" "LED は、電圧が少し上がるだけで電流が急に増えます。3.3 V に直接つなぐと、電流を抑えるものは端子の中の小さな抵抗だけになり、流れすぎます。5 V に直接つなぐと、まず確実に壊れます。R1 を入れておけば、順電圧や電源の電圧が少しずれても、電流はあまり変わりません。"
   care "色を変えたら、抵抗も選び直す" "順電圧は、赤で約 2 V、青や白で約 3 V です。同じ抵抗のまま青に替えると、R1 に残る電圧が減って暗くなります。LED1 のつまみを 3 V に上げると確かめられます。同じ明るさにしたければ、R1 を小さくします。"
   care "向きがある" "LED は、足の長い方が＋の側（アノード）です。逆につなぐと光りません。逆向きに耐えられる電圧は 5 V ほどのものが多く、高い電圧を逆にかけると壊れます。"
   why "抵抗は LED の前と後、どちらに付けるのか" "どちらでも同じ明るさです。1 本の道では、どこでも同じ電流が流れるからです。図のように端子の側に置くと、その先の線が GND に触れても、R1 が端子の電流を抑えます。基板の配線の都合で LED の後ろに置いても、ふだんの動作は変わりません。"
   why "なぜ 330 Ω なのか" "端子にも LED にも余裕のある、数 mA にするためです。STM32F103 の端子は、8 mA までなら High の電圧が 0.4 V しか下がらないと、データシートで約束されています。今の LED は 1〜5 mA でも十分に見えるので、最大定格の近くまで流す必要はありません。"
-  care "LED を増やす時は、端子の電流を足す" "LED が 1 つなら、端子が出すのはその数 mA だけです。同じ端子に 3 つ付けると、3 つ分を 1 本の端子が出すことになります。端子の最大定格は 25 mA で、使える目安はもっと小さいので、増やす時はトランジスターに任せます。"
+  care "LED を増やす時は、端子の電流を足す" "LED が 1 つなら、端子が出すのはその数 mA だけです。同じ端子に 3 つ付けると、3 つ分を 1 本の端子が出すことになります。端子の最大定格は 25 mA で、使える目安はもっと小さいので、増やす時は、トランジスターや MOSFET、LED 用の IC に電流を任せます。端子は、それを入り切りするだけにします（[1 つの端子で LED を 3 つ光らせる：トランジスターに任せる](led-transistor.html)）。"
   step 5m "はじめ、PA5 は Low です。R1 の左も LED1 の先の GND も 0 V で、押す力の差がないので、電流は流れず、LED1 は消えています。"
   step 15m "PA5 が High になると、端子の中のスイッチが電源の 3.3 V につながります。電流は、端子から R1 と LED1 を通って GND へ流れ、LED1 が光ります。"
   step 15m "光っている LED1 の両端は {V(VF)} です。残りの電圧は、R1 と、端子の中の抵抗 25 Ω が受け持ちます。R1 の両端は {V(OUT,VF)} なので、オームの法則から、電流は {I(R1)} に決まります。"
@@ -41,14 +41,14 @@ pin STM32.PA5  OUT  output 25
 @text en
   title Lighting an LED
   note "Vf, the forward voltage, is the voltage across an LED that is lit. A datasheet gives it as, say, 2 V at 20 mA, and it stays almost the same whatever the current."
-  note "R1 takes what is left of the voltage, so R1 sets the current and the brightness. Bring R1 close to 0 and first the pin of the STM32 goes over its maximum rating of 25 mA, then the LED over its 30 mA."
+  note "R1 takes what is left of the voltage, so R1 sets the current and the brightness. Bring R1 close to 0 and first the pin of the STM32 goes over its maximum rating of 25 mA, then the LED over its 30 mA. A part that is over gets a red burst, and a red warning is written below. [Why an LED needs a resistor: 5 V straight on it destroys it](led-bare.html) looks at that closely."
   note "To change the brightness from a program, leave R1 as it is and switch the LED on and off very quickly (PWM). To the eye it is as bright as the share of time it is on."
-  why "Why there is a resistor" "A little more voltage makes the current in an LED rise steeply. Joined straight to 3.3 V, only the small resistance inside the pin would hold it back, and too much would flow. With R1 there, the current hardly changes if the forward voltage or the supply is a little off."
+  why "Why there is a resistor" "A little more voltage makes the current in an LED rise steeply. Joined straight to 3.3 V, only the small resistance inside the pin would hold it back, and too much would flow. Straight on 5 V it is almost sure to be destroyed. With R1 there, the current hardly changes if the forward voltage or the supply is a little off."
   care "A different colour needs a different resistor" "The forward voltage is about 2 V for red, and about 3 V for blue or white. With a blue LED and the same resistor, less voltage is left for R1 and the light is dimmer: move the slider of LED1 to 3 V to see it. For the same brightness, make R1 smaller."
   care "It has a right way round" "The longer leg of an LED is its plus side, the anode. The other way round it stays dark. Many stand only about 5 V in reverse, and a higher voltage that way destroys them."
   why "Before the LED or after it?" "It is equally bright either way, since the current is the same all along a single way. With the resistor on the side of the pin, as here, R1 still limits the current of the pin if the wire beyond it touches GND. If the layout calls for the resistor behind the LED, nothing changes in normal use."
   why "Why 330 Ω" "It keeps the current to a few mA, easy for the pin and for the LED. The datasheet of the STM32F103 promises that a High drops by no more than 0.4 V up to 8 mA. Today’s LEDs are easy to see at 1 to 5 mA, so there is no need to go near the maximum rating."
-  care "With more LEDs, add up the current of the pin" "With one LED the pin gives just those few mA. With three on the same pin, that one pin gives the current of all three. Its maximum rating is 25 mA, and what it can give comfortably is much less, so leave more LEDs to a transistor."
+  care "With more LEDs, add up the current of the pin" "With one LED the pin gives just those few mA. With three on the same pin, that one pin gives the current of all three. Its maximum rating is 25 mA, and what it can give comfortably is much less, so leave the current of more LEDs to a transistor, a MOSFET or an IC for LEDs, and let the pin only switch that ([Three LEDs on one pin: leaving it to a transistor](led-transistor.html))."
   step "At first PA5 is Low. The left of R1 and the GND behind LED1 are both at 0 V. With nothing to push it, no current flows and LED1 is dark."
   step "PA5 goes High: the switch inside the pin joins it to the supply of 3.3 V. A current flows from the pin through R1 and LED1 to GND, and LED1 lights up."
   step "Across LED1, now lit, there is {V(VF)}. What is left of the voltage falls to R1 and to the 25 Ω inside the pin. With {V(OUT,VF)} across R1, Ohm’s law sets the current to {I(R1)}."

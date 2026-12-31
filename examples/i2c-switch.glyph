@@ -33,10 +33,10 @@ pin U3.SCL   SCL1 input
 @show
   slider U2 0C..60C
   wave SCL SDA SDA0 SDA1
-  zoom 30u..280u "0 番の枝を選ぶ"
-  zoom 330u..660u "U2 が答える"
-  zoom 780u..1030u "1 番の枝を選ぶ"
-  zoom 1080u..1410u "U3 が答える"
+  zoom 30u..280u "0 番の枝を選ぶ" "SDA は動きますが、SDA0 と SDA1 は動きません。枝はまだ、どちらも切り離されています。"
+  zoom 330u..660u "U2 が答える" "SDA0 が SDA といっしょに動き、SDA1 は止まったままです。つながっているのは 0 番の枝だけです。"
+  zoom 780u..1030u "1 番の枝を選ぶ" "切り替えの命令を送っている間は、まだ SDA0 が動いています。替わるのは、終わりの合図が来てからです。"
+  zoom 1080u..1410u "U3 が答える" "今度は SDA1 だけが、SDA といっしょに動きます。同じ番地でも、別の部品が答えています。"
   at 500u
   note "同じセンサーは、同じ番地を持っています。同じ線に 2 つつなぐと、2 つがいっしょに返事をしてしまいます。TCA9548A は、1 組の I2C を最大 8 組の枝に分ける IC です。U2 と U3 は、どちらも番地 0x48 ですが、別の枝にいるのでぶつかりません。"
   note "はじめに、IC 自身の番地 0x70 に 1 バイトを書きます。1 になっているビットの枝だけがつながります。0x01 なら 0 番、0x02 なら 1 番です。その後は、いつもの I2C と同じように 0x48 を呼びます。"
@@ -64,10 +64,10 @@ pin U3.SCL   SCL1 input
 
 @text en
   title Two sensors that have the same address
-  zoom "branch 0 is chosen"
-  zoom "U2 answers"
-  zoom "branch 1 is chosen"
-  zoom "U3 answers"
+  zoom "branch 0 is chosen" "SDA moves, but SDA0 and SDA1 do not. Both branches are still cut off."
+  zoom "U2 answers" "SDA0 moves with SDA, and SDA1 stands still. Only branch 0 is joined on."
+  zoom "branch 1 is chosen" "SDA0 still moves while the command is sent. The change comes with the stop at its end."
+  zoom "U3 answers" "Now only SDA1 moves with SDA. The address is the same, but another part replies."
   note "Two sensors of the same kind have the same address. On the same lines both would answer at once. A TCA9548A splits an I2C bus into up to eight branches. U2 and U3 are both at 0x48, but on branches of their own they do not get in each other's way."
   note "First a byte is written to the IC itself, at 0x70. Only the branches whose bit is 1 are joined: 0x01 stands for branch 0, and 0x02 for branch 1. After that 0x48 is called as on any I2C bus."
   note "The switches inside pass both ways, so what the sensor answers reaches the MCU. Each branch needs pull-up resistors of its own. While it is joined, those on both sides act in parallel."

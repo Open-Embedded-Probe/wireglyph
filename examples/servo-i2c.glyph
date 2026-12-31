@@ -23,8 +23,8 @@ pin SERVO2.PWM PWM1  input
 
 @show
   wave SDA PWM0 PWM1
-  zoom 0..1.2m "I2C で設定する"
-  zoom 19.9m..22.4m "2 つのパルスの幅"
+  zoom 0..1.2m "I2C で設定する" "SDA で設定が送られている間、PWM0 と PWM1 は、まだ動きません。最後まで届いた後に、初めて High になります。"
+  zoom 19.9m..22.4m "2 つのパルスの幅" "2 つは一緒に High になり、PWM0 が先に、PWM1 が後で Low に戻ります。"
   at 21m
   note "サーボは、約 20 ms ごとに来るパルスの幅で、角度が決まります。多くは 1.5 ms でほぼ真ん中です。PCA9685 は、このパルスを 16 本まで自分で出し続けます。MCU は、角度を変える時だけ I2C で数を送ります。"
   note "周期は、25 MHz を 4096 と、0xFE 番に書いた数 + 1 で割って決まります。0x79 は 121 なので、25 MHz ÷ 4096 ÷ 122 で約 50 Hz です。この数は、止まっている間しか書けないので、先に書き、次に 0x00 番へ 0x20 を書いて動かします。"
@@ -53,8 +53,8 @@ pin SERVO2.PWM PWM1  input
 
 @text en
   title Moving many servos over I2C
-  zoom "how it is set over I2C"
-  zoom "how long the two pulses are"
+  zoom "how it is set over I2C" "While the settings go out on SDA, nothing happens yet at PWM0 and PWM1. They go High for the first time once all has arrived."
+  zoom "how long the two pulses are" "Both go High together. PWM0 goes back to Low first and PWM1 later."
   note "The angle of a servo goes by how long a pulse is that comes about every 20 ms. For most of them 1.5 ms is about the middle. A PCA9685 gives up to 16 such pulses on its own. The MCU sends numbers over I2C only to change an angle."
   note "How often they come is 25 MHz divided by 4096 and by the number in register 0xFE plus 1. 0x79 is 121, so that is 25 MHz ÷ 4096 ÷ 122, or about 50 Hz. This number can be written only while the IC sleeps, so it goes first. Then 0x20 to register 0x00 wakes it up."
   note "Each round has 4096 steps of about 4.9 µs. What is written is at which step an output goes High and at which it goes Low. LED0 has 0x133, or 307 steps, for about 1.5 ms, and LED1 has 0x19A, or 410 steps, for about 2 ms."

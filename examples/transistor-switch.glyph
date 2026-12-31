@@ -1,0 +1,57 @@
+title トランジスター 1 つで、LED を点ける
+power VCC 5
+R1   VCC A   150
+LED1 A   C   2V 20mA max 30mA
+Q1   C B GND 200
+R2   OUT B   1k
+part MCU 3.3V
+pin MCU.D2 OUT output
+
+@drive
+  time 40m
+  MCU.D2 on 10m..30m
+
+@show
+  slider R1 100..1k
+  slider R2 470..100k
+  wave OUT LED1
+  at 20m
+  note "トランジスターを、電気で動くスイッチとして使います。マイコンの端子が小さな電流を B に入れると、Q1 が閉じたスイッチのようになり、C から GND へ大きな電流が流れます。"
+  note "LED の電流は、端子からではなく 5 V の電源から来ます。端子が出すのは、Q1 を動かすための少しの電流だけです。同じことは MOSFET でもできます（[MOSFET 1 つで、電球を点ける](mosfet-switch.html)）。R2 が中に入ったトランジスターもあります（[デジタルトランジスターで、LED を点ける](digital-switch.html)）。"
+  note "R2 のつまみを大きくしていくと、B に入る電流が足りなくなり、LED が暗くなります。スイッチとして使う時は、少し多めに流しておきます。"
+
+@learn
+  need current ohm led bjt saturation high-low
+  why "なぜ、端子から直接 LED を点けないのか" "この LED くらいなら直接でも点きますが、端子から流せる電流は 10〜20 mA ほどが限りだからです。まず LED 1 つで動きを知っておくと、もっと大きな電流のものや、12 V で動くものも、同じ形で動かせます。"
+  why "なぜ、R2 が要るのか" "B と GND の間は、ダイオードと同じで、約 0.7 V から先は電流を抑えません。R2 がないと、端子から大きな電流が流れて、端子か Q1 が壊れます。"
+  care "3 本の足を間違えない" "コレクター、ベース、エミッターの並びは、型番で違います。同じ形でも、2SC1815 は E、C、B の順、2N3904 は E、B、C の順です。必ずデータシートで確かめます。"
+  care "GND を、必ずつなぐ" "マイコンの電源と LED の電源が別でも、GND は 1 つにつなぎます。つながっていないと、B に入った電流の帰り道がなく、Q1 はオンになりません。"
+  step 5m "端子が Low で、B に電流は入りません。Q1 は開いたスイッチと同じで、LED の電流は {I(LED1)} です。"
+  step 20m "端子が High になり、R2 を通して {I(R2)} が B に入ります。B は {V(B)} で止まり、残りの電圧が R2 にかかります。"
+  step 20m "Q1 がオンになり、C は {V(C)} まで下がりました。ほぼ GND につながったのと同じです。"
+  step 20m "LED には {I(LED1)} が流れます。電源から R1、LED1、Q1 を通って GND へ行く電流です。端子の {I(R2)} が、その何倍もの電流を動かしています。"
+  step 20m R2=100k "R2 を 100 kΩ にすると、B の電流は {I(R2)} に減ります。Q1 は電流を流しきれず、LED は {I(LED1)} に減って、C にも {V(C)} が残ります。"
+  calc (5V - 2V) / R1 A "LED の電流です。Q1 に残るわずかな電圧は、無いものとします。"
+  calc Ib = (3.3V - 0.7V) / R2 A "B に入れる電流です。"
+  calc (5V - 2V) / R1 / Ib "LED の電流が、B の電流の何倍かです。hFE の 200 よりずっと小さい、10 倍ほどに選んでおくと、確実にオンになります。"
+
+@style
+  lang ja
+
+@text en
+  title Lighting an LED with a single transistor
+  note "Here a transistor is a switch that is moved by electricity. When the pin sends a small current into B, Q1 acts like a closed switch and lets a large current through from C to GND."
+  note "The current of the LED comes from the 5 V supply, not from the pin. The pin gives only the little that moves Q1. A MOSFET can do the same ([Lighting a lamp with a single MOSFET](mosfet-switch.html)), and there are transistors with R2 inside ([Lighting an LED with a digital transistor](digital-switch.html))."
+  note "Make R2 larger and larger: too little goes into B, and the LED gets dim. For a switch, give it somewhat more than it needs."
+  why "Why the pin does not light the LED itself" "For this LED it could, but a pin has a limit of some 10 to 20 mA. Once you know how it works with one LED, larger currents and things that need 12 V are switched in the same way."
+  why "Why R2 is needed" "Between B and GND there is a diode, and from about 0.7 V on nothing limits its current. Without R2 a large current from the pin would destroy the pin or Q1."
+  care "Do not mix up the three legs" "The order of collector, base and emitter depends on the type. A 2SC1815 and a 2N3904 look the same, but the first has E, C, B and the second E, B, C. Always look at the datasheet."
+  care "Always join the GNDs" "Even if the microcontroller and the LED have supplies of their own, their GND must be one. If it is not, the current into B has no way back and Q1 does not turn on."
+  step "The pin is Low, and nothing goes into B. Q1 is like an open switch, and the LED has {I(LED1)}."
+  step "The pin is High, and {I(R2)} go into B through R2. B stops at {V(B)}, and the rest of the voltage is across R2."
+  step "Q1 is on, and C has come down to {V(C)}. It is as good as joined to GND."
+  step "{I(LED1)} flow in the LED, from the supply through R1, LED1 and Q1 to GND. The {I(R2)} of the pin move a current many times as large."
+  step "With 100 kΩ for R2 only {I(R2)} go into B. Q1 cannot let all of it through: the LED falls to {I(LED1)}, and {V(C)} are left at C."
+  calc "The current of the LED, leaving out the little voltage that stays across Q1."
+  calc "The current into B."
+  calc "How many times the current into B that is. Choose about 10, far below the hFE of 200, and it is sure to turn on."

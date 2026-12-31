@@ -45,7 +45,7 @@ pin U2.O3      ROW3   open-drain
 @show
   slider R1 100..1k
   wave MOSI LED1 LED2 LED5 LED7
-  zoom 1.9m..2.1m "2 行目に切り替える"
+  zoom 1.9m..2.1m "2 行目に切り替える" "MOSI で次の 2 バイトを送る間、LED1 は光ったままです。送り終わった瞬間に、次の行へ切り替わります。"
   at 1m
   measure current LED1 max 20m
   note "74HC595 に 1 バイトを送り、行と列をまとめて決めます。下の 3 桁（QA〜QC）が行、その上の 3 桁（QD〜QF）が列です。初めの 0x29（0b101001）なら、1 行目の、1 列目と 3 列目が光ります。"
@@ -76,7 +76,7 @@ pin U2.O3      ROW3   open-drain
 
 @text en
   title Lighting a matrix of LEDs over three lines
-  zoom "changing over to row 2"
+  zoom "changing over to row 2" "LED1 stays lit while the next two bytes go over MOSI. At their end it goes over to the next row."
   note "One byte to the 74HC595 tells both the row and the columns. The lowest three bits, QA to QC, are the rows, and the three over them, QD to QF, the columns. The first one, 0x29 (0b101001), lights columns 1 and 3 of row 1."
   note "While it is sent, the row before stays lit. When LATCH goes High, the row and the columns change at once, so nothing in between is seen. All the MCU has to do is send one byte every 2 ms."
   note "A row takes the current of all LEDs lit in it, too much for one output of a 74HC595. So the TBD62083 pulls the rows to GND."

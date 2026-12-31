@@ -26,6 +26,7 @@ pin MCU.IN   OUT  input
   note "R1 を大きくしていくと、LED の電流が減り、OUT が Low まで下がらなくなります。CTR は部品ごとの差が大きく、年月でも下がるので、余裕を持って決めます。"
   note "図では両側とも GND と書いていますが、実際には別々にします。つないでしまうと、切り離した意味がなくなります。"
   note "図の PLC は、High の時に 24 V を出します（PNP 出力）。GND へ引くだけの相手（NPN 出力）なら、R1 を 24 V につなぎ、LED の GND の側を相手の出力につなぎます。受ける側は、トランジスターを電源の側に、抵抗を GND の側に置くと、High と Low が逆になりません。"
+  note "逆に、R1 を 2 kΩ より小さくしていくと、R1 に赤い印が付き、下に赤い文が出ます。24 V のほとんどを受け持つ R1 の熱が、耐えられる 0.25 W を超えた、という警告です。抵抗を大きくするか、1/2 W や 1 W の品に替えます。"
 
 @learn
   need led isolation ohm pull-up saturation power
@@ -55,6 +56,7 @@ pin MCU.IN   OUT  input
   note "With a larger R1 there is less current in the LED, and in the end OUT no longer gets down to Low. The CTR differs a lot from part to part and gets less over the years, so leave some margin."
   note "The drawing says GND on both sides, but in reality they are two that are kept apart. Joined together, nothing would be kept apart any more."
   note "The PLC here gives 24 V for a High (a PNP output). For one that only pulls down to GND (an NPN output), join R1 to 24 V and the other end of the LED to that output. On the side of the MCU, put the transistor towards the supply and the resistor towards GND, and High and Low are not swapped."
+  note "Go the other way, well below 3.3 kΩ, and R1 gets a red mark with a red line below the picture. R1 takes nearly all of the 24 V, and its heat has gone beyond the 0.25 W it can stand. Make it larger, or use one for 1/2 W or 1 W."
   need "Optocouplers" "In one part there are an LED and, facing it, a transistor that carries a current when light falls on it. The CTR (current transfer ratio) tells how much the transistor can carry, in % of the current in the LED. With 50 %, 10 mA in the LED allow up to 5 mA."
   why "Why light and not a wire" "The GND of two machines far apart can differ by several volts. Joined by a wire, that difference drives a current through GND, which upsets readings or does damage. Light does not mind."
   care "Protect its LED from a reversed voltage" "The LED inside stands only 5 to 6 V the wrong way. 24 V wired backwards destroys it. Put a diode such as the 1N4148 across it, facing the other way."

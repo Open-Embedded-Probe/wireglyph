@@ -50,7 +50,7 @@ pin MCU.COL2  COL2  input
 
 @show
   wave ROW0 ROW1 ROW2 ROW3 COL1
-  zoom 0..4m "1 周目"
+  zoom 0..4m "1 周目" "ROW0 から ROW3 まで、1 本ずつ順に Low になります。COL1 が Low になるのは、押したキーの行の時だけです。"
   at 2.5m
   measure falls MCU.COL1 is 2
   note "74HC138 は、A、B、C の 3 本で受け取った番号の出力だけを Low にし、残りを High にします。その出力をそのまま行につなぐと、2 本で 4 行、3 本なら 8 行を選べます。"
@@ -81,7 +81,7 @@ pin MCU.COL2  COL2  input
 
 @text en
   title Fewer pins for a matrix of keys, with a 74HC138
-  zoom "the first round"
+  zoom "the first round" "ROW0 to ROW3 go Low one after the other. COL1 goes Low only with the row of the key that is pressed."
   note "A 74HC138 makes only the output Low whose number it gets over A, B and C, and all others High. With the rows on its outputs, two lines choose one of four rows, and three one of eight."
   note "Now A is Low and B is High, which is number 2. ROW2 is Low, and so is COL1: the key pressed is where they meet, SW8."
   note "The rows not chosen are not let go of but High. Two keys pressed in one column would join a High row to a Low one, and a large current would flow. The diode of each key keeps it from that."

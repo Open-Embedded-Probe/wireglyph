@@ -16,7 +16,7 @@ pin MCU.D3  IR  output
   slider R1 10..1k
   slider R2 100..100k
   wave LED1 IR
-  zoom 80u..200u "点滅の 1 回ずつ"
+  zoom 80u..200u "点滅の 1 回ずつ" "IR が High の間だけ、LED1 に電流が流れます。流れるのは、1 回の 3 分の 1 ほどの時間です。"
   at 105u
   measure current LED1 max 100m
   measure current MCU.D3 max 20m
@@ -25,6 +25,7 @@ pin MCU.D3  IR  output
   note "遠くまで届かせるには 100 mA 近くを流します。端子から直接は出せないので、Q1 を通します。光っているのは点滅の 1/3 の時間だけなので、LED も R1 もあまり熱くなりません。"
   note "R2 を大きくし過ぎると、ベースの電流が足りず、LED が暗くなります。"
   note "方式はメーカーで違います。日本のエアコンやテレビには、家製協（AEHA）方式も多く使われます。ソニーの方式は、休みではなく点滅の長さで 0 と 1 を分け、点滅の速さも 40 kHz です。"
+  note "R1 を小さくしすぎると、LED1 に赤い印と警告が出ます。電流が、LED の耐えられる 100 mA を超えたという意味です。遠くへ届かせたくても、ここから先は電流ではなく、LED の数を増やします。"
 
 @learn
   need led ohm bjt saturation output-pin frequency pwm
@@ -49,12 +50,13 @@ pin MCU.D3  IR  output
 @text en
   title Flashing the infrared LED of a remote control
   LED1 "infrared LED"
-  zoom "flash by flash"
+  zoom "flash by flash" "LED1 has a current only while IR is High, about a third of each turn."
   note "The LED of a remote control is not simply kept on. It flashes 38000 times a second, and the receiver picks up only light of that speed, which tells it from the sun and from lamps."
   note "How long it stays dark after a burst of flashes tells a 0 from a 1. Here, as NEC does it, 0.56 ms is a 0 and 1.69 ms a 1. One of each is sent."
   note "To reach far, close to 100 mA goes through the LED. A pin cannot give that much, so Q1 switches it. The LED is lit for only a third of each flash, so neither it nor R1 gets very hot."
   note "If R2 is too large there is not enough current for the base, and the LED gets dim."
   note "How the bits are told differs between makers. NEC and AEHA, both common in Japan, use the length of the dark. Sony uses that of the flashes, at 40 kHz."
+  note "With R1 too small, LED1 gets a red mark and a warning: its current is over the 100 mA it can stand. To reach further from there, use more LEDs and not more current."
   why "Why 39 Ω are right for so much current" "Of the 5 V, the LED takes 1.35 V and Q1 a little, which leaves about 3.5 V for R1. Over 39 Ω that is about 90 mA. An infrared LED has a low forward voltage, so more is left for the resistor than with a visible one."
   care "Never leave it on" "If the program stops with the pin High, R1 goes on making about 0.3 W of heat, more than a 0.25 W resistor can stand. Always go back to Low after sending."
   care "You cannot see it, but a camera can" "On the camera of a phone it often shows as violet or white. Some cameras filter it out, so try another. Do not look into it from close by."

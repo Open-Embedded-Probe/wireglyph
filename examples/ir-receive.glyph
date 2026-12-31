@@ -15,8 +15,8 @@ pin MCU.D2      SIG  input
 
 @show
   wave LED1 SIG
-  zoom 13.7m..16.9m "0 を 2 つ"
-  zoom 23.4m..28.4m "0 と 1 の違い"
+  zoom 13.7m..16.9m "0 を 2 つ" "SIG の Low と Low の間が、短くそろっています。どちらも 0 です。"
+  zoom 23.4m..28.4m "0 と 1 の違い" "Low から次の Low までが、途中から長くなります。短いのが 0、長いのが 1 です。"
   at 2.004m
   measure current LED1 max 100m
   note "リモコン（左）は、赤外線の LED を 1 秒に 38000 回の速さで点滅させます。TSOP38238 はこの速さの点滅だけを拾い、続いている間、SIG を Low にします。離れている部品なので、図では線でつながりません。"
@@ -47,8 +47,8 @@ pin MCU.D2      SIG  input
 @text en
   title Receiving the signal of a remote control, and reading it
   LED1 "infrared LED"
-  zoom "two of 0"
-  zoom "how a 0 and a 1 differ"
+  zoom "two of 0" "The gaps between one Low of SIG and the next are short and alike. Both are 0."
+  zoom "how a 0 and a 1 differ" "From one Low to the next it takes longer from somewhere in the middle. The short ones are 0 and the long ones 1."
   note "The remote control, on the left, flashes its infrared LED 38000 times a second. A TSOP38238 picks up only flashes at that pace, and holds SIG Low for as long as they go on. The two are apart, so no wire joins them."
   note "It begins with 9 ms of flashes and 4.5 ms of dark, and 32 bits follow, the lowest first. Each begins with 0.56 ms of flashes. It is a 0 if the next ones come after 1.125 ms, and a 1 if after 2.25 ms. The MCU measures how long it is from one Low of SIG to the next."
   note "They are the number of the device, the same turned over, the number of the button, and that turned over (as NEC does it). With 0x00 0xFF 0x45 0xBA each is the other turned over, so all has come through."

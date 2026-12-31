@@ -13,7 +13,7 @@ SW1   OUT  GND "ショート"
   slider PTC1 200mA..2A
   slider LOAD1 50mA..1.5A
   wave OUT PTC1
-  zoom 0.9s..3s "ショートした時"
+  zoom 0.9s..3s "ショートした時" "初めの大きな電流が、しばらく続いてから減ります。熱くなるまでの時間が要るからです。"
   at 4s
   measure current PTC1
   note "リセッタブルヒューズは、電流が流れすぎると自分の熱で抵抗が急に増え、電流を絞ります。ポリスイッチという商品名でも呼ばれます。USB の電源の線や、電池の出口によく入っています。"
@@ -46,7 +46,7 @@ SW1   OUT  GND "ショート"
   title A resettable fuse: trips when hot, comes back when cool
   LOAD1 "what is plugged in"
   SW1 "short circuit"
-  zoom "as it is shorted"
+  zoom "as it is shorted" "The large current goes on for a while before it gets less: it takes time to get hot."
   note "With too much current a resettable fuse gets hot all by itself; its resistance then rises steeply and holds the current back. It also goes by names such as PolySwitch. It is often found in the supply line of USB and at the output of a battery."
   note "The 500 mA it is marked with it lets through for ever. It takes more than that to trip it, and time for the heat to gather: the larger the current of the short circuit, the less. With its tenths of a second it is too slow to save an IC."
   note "Once tripped it still lets a little through, and that keeps it hot. When the short circuit is gone, it cools down and comes back. If what is plugged in goes on drawing current, that takes longer."

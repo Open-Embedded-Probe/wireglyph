@@ -17,8 +17,8 @@ pin CTRL.G  G  output  5
   slider L1 22u..470u
   slider C1 1u..10u
   wave SW OUT L1
-  zoom 0..100u "動き始め"
-  zoom 350u..380u "落ち着いた後"
+  zoom 0..100u "動き始め" "SW は初めから大きく上下しますが、OUT はなめらかに上がります。L1 の電流は、上下しながら増えていきます。"
+  zoom 350u..380u "落ち着いた後" "SW が High の間、L1 の電流はまっすぐ増え、Low の間、まっすぐ減ります。OUT は、ほとんど動きません。"
   at 366u
   measure high OUT
   measure swing OUT 360u..400u
@@ -50,8 +50,8 @@ pin CTRL.G  G  output  5
 
 @text en
   title Making 3.3 V from 5 V
-  zoom "it starts"
-  zoom "settled"
+  zoom "it starts" "SW goes up and down fully from the start, but OUT rises smoothly. The current of L1 grows, up and down as it goes."
+  zoom "settled" "While SW is High the current of L1 grows in a straight line, and while Low it falls in one. OUT hardly moves."
   note "M1 and M2 are on in turn, so SW goes between 5 V and 0 V. L1 and C1 smooth that, and OUT is its average: at 5 V for about 67 % of the time, about 3.3 V. M1 is on while CTRL.G is Low, so with less of High, by its slider, OUT rises."
   note "While M1 is on, the supply makes the current in L1 grow. While M2 is on, the current left in L1 goes on flowing through M2. Unlike dropping the voltage over a resistor, this wastes little power."
   note "With a smaller L1 the current swings more, and with a smaller C1 the voltage of OUT does."

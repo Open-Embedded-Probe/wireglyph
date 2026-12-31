@@ -16,8 +16,8 @@ J1   VDD G  S  -2V 5mA
   slider L2 1u..10u
   slider R2 1k..22k
   wave T S G
-  zoom 0..30u "育っていく所"
-  zoom 56u..60u "落ち着いた後"
+  zoom 0..30u "育っていく所" "T の揺れが、くり返すたびに大きくなっていきます。S は、T より小さく、同じ時に揺れています。"
+  zoom 56u..60u "落ち着いた後" "揺れの大きさがそろいました。T が上がる時は、S も G も一緒に上がります。"
   at 58u "落ち着いた後"
   measure swing T 56u..60u
   note "L1 と L2 を合わせたものと C1 の間で、電気が行ったり来たりします。その速さは約 1.4 MHz です。L1 と L2 は、1 本のコイルを途中から引き出したものと考えられます。"
@@ -49,8 +49,8 @@ J1   VDD G  S  -2V 5mA
 @text en
   title Hartley oscillator: a coil with a tap keeps it swinging
   R2 "what uses it"
-  zoom "as it grows"
-  zoom "once settled"
+  zoom "as it grows" "T swings a little more every time round. S swings with it, but less."
+  zoom "once settled" "All the swings are alike now. When T goes up, S and G go up with it."
   note "Charge goes to and fro between C1 and L1 and L2 together, about 1.4 million times a second. L1 and L2 can be thought of as one coil with a tap."
   note "The swing gets to the gate of J1 through C2. In step with it, J1 adds current from VDD at the tap S, which makes up for what is lost."
   note "As the wave grows a little current flows into the gate and charges C2, and the average of G goes below 0 V. J1 is then on only at the tops of the wave, which settles how large it gets. R1 slowly lets go of what is in C2."

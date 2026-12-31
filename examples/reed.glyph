@@ -1,0 +1,57 @@
+title ドアの開け閉めを、磁石で知る
+power VBAT 3
+R1   VBAT DOOR 1M
+SW1  DOOR GND "リードスイッチ"
+part MCU 3V
+pin MCU.D2 DOOR input
+
+@drive
+  time 10
+  SW1 on 0..3 7..10
+
+@show
+  slider R1 10k..4.7M
+  wave DOOR R1
+  at 1
+  note "SW1 はリードスイッチです。ガラスの管の中の 2 枚の接点が、磁石を近づけると触れ合います。ドアに磁石、枠にスイッチを付けると、閉まっている間だけつながります。"
+  note "ドアが閉まっていると DOOR は Low、開くと High です。つなぎ方は、押すと Low になるボタンと同じです。"
+  note "ドアは、ほとんどの時間閉まっています。その間ずっと R1 に電流が流れるので、電池で動かす時は、R1 を 1 MΩ のように大きくします。"
+
+@learn
+  need pull-up high-low input-pin ohm interrupt prefix
+  why "なぜ、ふつうの 10 kΩ ではいけないのか" "10 kΩ でも動きますが、閉まっている間に 0.3 mA が流れ続けます。眠っているマイコンの電流は数 µA なので、電池のほとんどを、このプルアップが使うことになります。"
+  why "なぜ、眠っていても開いたことが分かるのか" "マイコンの端子には、電圧が変わった瞬間に目を覚ます働き（割り込み）があります。ふだんは眠っていて、ドアが動いた時だけ起きて知らせます。"
+  care "大きな抵抗は、ノイズに弱い" "1 MΩ で引くと、長い線が拾うノイズでも電圧が動きます。スイッチまでの線は短くするか、100 kΩ ほどに下げます。R1 と並ぶ端子の漏れ電流も、データシートで確かめます。"
+  care "1 回の開け閉めが、何回にも見える" "接点が触れる時に、細かく弾みます。目を覚ましてから 10 ms ほど待って、もう一度読みます。"
+  care "大きな電流を流さない、足を根元で曲げない" "接点は小さいので、モーターやランプを直接つなぐと、くっついて離れなくなります。ガラスは割れやすいので、足は根元から離して、ペンチで押さえて曲げます。"
+  step 1 "ドアは閉まっています。磁石がそばにあるので SW1 はつながり、DOOR は {V(DOOR)} です。"
+  step 1 "この間も、電池から R1 と SW1 を通って {I(R1)} が流れています。"
+  step 5 "ドアが開きました。磁石が離れて SW1 が切れ、DOOR は R1 に引かれて {V(DOOR)} になります。マイコンは、この変化で目を覚まします。"
+  step 5 "開いている間、R1 の電流は {I(R1)} です。DOOR の先に、電気の行き先がないからです。"
+  step 1 R1=10k "R1 を 10 kΩ にすると、閉まっている間の電流は {I(R1)} に増えます。電圧の動きは変わりません。"
+  calc I = VBAT / R1 A "閉まっている間に流れる電流です。"
+  calc 0.22 / I / 8760 "容量 220 mAh のボタン電池（CR2032）が、R1 の電流だけで何年もつかの計算です。1 年は 8760 時間です。実際は、ほかの電流や電池の自己放電で、もっと短くなります。"
+  calc 0.22 / (VBAT / 10kΩ) / 24 "R1 が 10 kΩ の時に、何日もつかです。"
+
+@style
+  lang ja
+
+@text en
+  title Telling an open door by a magnet
+  SW1 "reed switch"
+  note "SW1 is a reed switch. The two contacts in its glass tube touch when a magnet comes near. With the magnet on the door and the switch on the frame, it is closed only while the door is."
+  note "DOOR is Low while the door is closed and High while it is open. It is joined like a button that gives Low when pressed."
+  note "A door is closed most of the time, and all that time a current flows in R1. So on a battery R1 is large, such as 1 MΩ."
+  why "Why the usual 10 kΩ will not do" "It works, but 0.3 mA flow all the time the door is closed. An MCU that sleeps takes some µA, so the pull-up would use up nearly all of the battery."
+  why "Why it notices the door while asleep" "A pin of an MCU can wake it the moment its voltage changes, which is called an interrupt. It sleeps, and only when the door moves does it wake up and send word."
+  care "A large resistor is open to noise" "With 1 MΩ even the noise picked up by a long wire moves the voltage. Keep the wire to the switch short, or go down to some 100 kΩ. Check the leakage of the pin in the datasheet too, since it flows in R1."
+  care "Once may look like many times" "The contacts bounce as they meet. After waking up, wait some 10 ms and read again."
+  care "No large currents, and no bending at the glass" "The contacts are small: join a motor or a lamp directly and they stick together. The glass breaks easily, so hold the leg with pliers and bend it away from the glass."
+  step "The door is closed. With the magnet near, SW1 is closed and DOOR is at {V(DOOR)}."
+  step "All the while {I(R1)} flow from the battery through R1 and SW1."
+  step "The door is open. The magnet has gone, SW1 has opened, and R1 pulls DOOR up to {V(DOOR)}. This change wakes the MCU."
+  step "While it is open R1 has {I(R1)}, since there is nowhere to go from DOOR."
+  step "With 10 kΩ for R1, the current while closed goes up to {I(R1)}. The voltages stay the same."
+  calc "The current while the door is closed."
+  calc "How many years a coin cell of 220 mAh (CR2032) would last with nothing but the current of R1. A year has 8760 hours. Other currents, and what the cell loses by itself, make it shorter."
+  calc "How many days it lasts with 10 kΩ for R1."

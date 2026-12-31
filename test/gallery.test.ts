@@ -6,11 +6,11 @@ import { entries, GROUPS, TAGS } from "../tools/catalog.ts";
 import { first, gallery } from "../tools/gallery.ts";
 import { CHAPTERS, GLOSSARY } from "../tools/guide.ts";
 import { around, guide, path, ways } from "../tools/leaf.ts";
-import { GOALS, namesIn, newIn, STAGES, WAY } from "../tools/path.ts";
+import { before, GOALS, namesIn, needsOf, newIn, STAGES, WAY } from "../tools/path.ts";
 import { WAYS } from "../tools/ways.ts";
 import { KNOWLEDGE } from "../src/knowledge.ts";
 import { draw } from "../src/index.ts";
-import { fold, wanted } from "../tools/search.ts";
+import { fold, inOrder, wanted } from "../tools/search.ts";
 
 test("the page of examples has each of them once, is as it is kept, and leads to files that are there", () => {
   assert.deepEqual(GROUPS.flatMap((g) => g.examples.trim().split("\n").map((l) => l.split(" ")[0]!)).sort(), readdirSync("examples").filter((f) => f.endsWith(".glyph")).map((f) => f.slice(0, -6)).sort());
@@ -33,6 +33,24 @@ test("the order to learn in has every circuit once, and no stage before what it 
   });
   for (const g of GOALS) { const way = namesIn(g.way); assert.ok(way.length > 4 && new Set(way).size === way.length && way.every((n) => entries().has(n)), g.title.en); }
   assert.match(around("wire-only"), /href="path.html#wire-only".*Next:/s); assert.doesNotMatch(around("wire-only"), /Before this/); assert.doesNotMatch(around(WAY.findLast((x) => x.stage.ground)!.name), /Next:/);
+});
+
+test("nothing is met first in a hard circuit where there is an easy one: neither on the way, nor in a category, nor among the ways", () => {
+  const level = (name: string) => entries().get(name)!.level, kindsOf = (name: string) => [...new Set(parse(readFileSync(`examples/${name}.glyph`, "utf8")).elements.map((e) => ["D", "L", "TH", "M"].includes(e.kind) && e.form ? `${e.kind} ${e.form}` : e.kind))];
+  for (const [of, more] of [[kindsOf, 0], [needsOf, 1]] as const) {
+    const met = new Map<string, string[]>(); for (const { name } of WAY) for (const key of of(name)) met.set(key, [...(met.get(key) ?? []), name]);
+    for (const [key, names] of met) { const easy = names.reduce((a, b) => (level(b) < level(a) ? b : a)); assert.ok(level(names[0]!) <= level(easy) + more, `${key} is met first in ${names[0]}, though ${easy} is easier`); }
+  }
+  const climbs = (names: string[], where: string) => names.forEach((n, k) => { if (k) assert.ok(level(n) >= level(names[k - 1]!) && level(n) <= level(names[k - 1]!) + 1, `${where}: ${names[k - 1]} then ${n}`); });
+  for (const g of GROUPS) climbs([...entries().values()].filter((e) => e.group === g.id).map((e) => e.name), g.id);
+  for (const s of STAGES) for (const p of s.parts) {
+    const [core, more] = [namesIn(p.core), namesIn(p.more)]; more.forEach((n, k) => assert.ok(!k || level(n) >= level(more[k - 1]!), `${p.title.en}: ${n}`));
+    core.forEach((n, k) => assert.ok(!k || level(n) <= level(core[k - 1]!) + 1, `${p.title.en}: ${core[k - 1]} then ${n}`));
+  }
+  for (const x of WAYS.flatMap((g) => g.ways)) { const names = x.rows.filter((r) => !/避ける/.test(r.says.ja)).map((r) => r.name); names.forEach((n, k) => assert.ok(!k || level(n) >= level(names[k - 1]!), `${x.id}: ${n}`)); }
+  // and each page leads to the easier circuits that show what it asks for
+  for (const { name } of WAY) for (const [to, keys] of before(name)) { assert.ok(level(to) < level(name) && keys.length > 0); assert.ok(around(name).includes(`href="${to}.html"`) || before(name).size > 6, `${name}: ${to}`); }
+  assert.ok(before("bldc").has("motor-one"));
 });
 
 test("the ways compared are of circuits that are there, each told in both languages", () => {
@@ -73,11 +91,12 @@ test("every example says how hard it is, and every tag is of some use", () => {
 
 test("circuits are found by words however they are written, by tags, by how hard they are", () => {
   assert.deepEqual(["ｌｅｄ", "もーたー", "モーターと", "モータ", "74HC-595"].map(fold), ["led", "モータ", "モータト", "モータ", "74hc595"]);
-  const card = (name: string, level: number, tags: string[], words: string, notes = "") => ({ name, group: "g", level, tags, words: fold(words), notes: fold(notes) });
+  const card = (name: string, level: number, tags: string[], words: string, notes = "") => ({ name, group: "g", level, at: "bca".indexOf(name), tags, words: fold(words), notes: fold(notes) });
   const cards = [card("a", 1, ["led"], "LED を光らせる"), card("b", 3, ["led", "pwm"], "モーターと LED", "プルアップ"), card("c", 3, ["i2c"], "I2C の温度計")];
   const names = (find: string, more: object = {}) => { const { cards: c, inNotes } = wanted(cards, { find, group: "", levels: [], tags: [], ...more }); return [c.map((x) => x.name).join(""), inNotes]; };
   assert.deepEqual([names(""), names("led"), names("led もーた"), names("プルアップ"), names("ない")], [["abc", false], ["ab", false], ["b", false], ["b", true], ["", true]]);
   assert.deepEqual([names("", { levels: [3] }), names("", { levels: [1, 3], tags: ["led"] }), names("", { tags: ["led", "pwm"] }), names("", { group: "h" })], [["bc", false], ["ab", false], ["b", false], ["", true]]);
+  assert.deepEqual([inOrder(cards, "easy"), inOrder(cards, "path")].map((l) => l.map((c) => c.name).join("")), ["abc", "bca"]);
 });
 
 test("a sentence ends at its full stop, not at a decimal point", () => {

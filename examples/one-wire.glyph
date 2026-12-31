@@ -19,9 +19,9 @@ pin TEMP.DQ  DQ  open-drain 100 "返事"
   slider R1 1k..47k
   slider C1 100p..10n
   wave DQ MCU.D2 TEMP.DQ
-  zoom 0..750u "呼びかけと返事"
-  zoom 1.07m..1.24m "1 と 0 を送る"
-  zoom 1.82m..1.96m "1 と 0 を読む"
+  zoom 0..750u "呼びかけと返事" "MCU がとても長く Low に引いて離すと、少し後に、もう一度短い Low が見えます。TEMP の返事です。"
+  zoom 1.07m..1.24m "1 と 0 を送る" "1 は短い Low、0 は長い Low です。High と Low ではなく、Low の長さで区別します。"
+  zoom 1.82m..1.96m "1 と 0 を読む" "どちらも、MCU は短く引くだけです。その後すぐ上がれば 1、Low が続けば 0 です。続けて引いているのは TEMP です。"
   at 1.92m "1 と 0 を読む"
   measure rise DQ max 8u
   measure falls TEMP.DQ is 18
@@ -55,9 +55,9 @@ pin TEMP.DQ  DQ  open-drain 100 "返事"
   C1 "capacitance of the wiring"
   MCU.D2 "command"
   TEMP.DQ "reply"
-  zoom "call and answer"
-  zoom "sending a 1 and a 0"
-  zoom "reading a 1 and a 0"
+  zoom "call and answer" "The MCU pulls the line Low for very long and lets go. A little later there is another, shorter Low: the reply of TEMP."
+  zoom "sending a 1 and a 0" "A 1 is a short Low and a 0 a long one. It is the length of the Low that counts."
+  zoom "reading a 1 and a 0" "For both the MCU pulls only briefly. If the line comes up right after that it is a 1, and if it stays Low a 0: TEMP goes on pulling."
   note "The MCU and a temperature sensor take turns at pulling one line to GND. Each can only pull it or let go; when both let go, R1 brings it back to High. There is no clock: how long the line is pulled tells a 1 from a 0."
   note "First the MCU calls by pulling for 0.5 ms, and the sensor pulls a little later to answer that it is there. Then the MCU sends 0x33, which asks for the sensor's number. A short pull is a 1 and a long one a 0, the lowest bit first."
   note "When it reads, the MCU still gives the start. It pulls for only 3 µs; for a 0 the sensor goes on pulling in its place, and for a 1 it does nothing. What comes back here is 0x28, the kind of part that a DS18B20 is."

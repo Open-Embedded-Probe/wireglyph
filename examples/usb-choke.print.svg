@@ -126,5 +126,5 @@
 <path class="grid" d="M24 987H802"/><text class="v" x="495.59999999999997" y="1005">123 mV</text><text class="id" x="627.76" y="1005"></text>
 <text class="n" x="24" y="1005">RP の揺れの幅（22–38 ns）</text>
 <text class="n" x="24" y="1032">仮定: HOST.D+ の出力は 45 Ω, High 800 mV。HOST.D- の出力は 45 Ω, High 800 mV。コモンモードチョークに損失はなく、2 つのコイ</text>
-<text class="n" x="24" y="1051">ルは完全に結び付いている。電流源が電流を流せるのは 60 V まで。</text>
+<text class="n" x="24" y="1051">ルは完全に結び付いている。電流源が電流を流せるのは 200 V まで。</text>
 </svg>

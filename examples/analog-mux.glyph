@@ -25,7 +25,7 @@ pin MCU.ADC  ADC  analog 12bit
   slider VR1 0..100%
   slider C1 100p..10n
   wave ADC
-  zoom 95u..150u "切り替えた所"
+  zoom 95u..150u "切り替えた所" "選ぶ相手が替わっても、ADC はすぐには動かず、徐々に新しい電圧へ近づきます。"
   at 150u
   note "74HC4051 は、8 つの端子のうちの 1 つを X につなぐ IC です。どれにつなぐかは、A、B、C の 3 本で選びます。AD 変換の端子が 1 本でも、8 つの電圧を順に読めます。"
   note "はじめは A が Low で、X0 の温度センサーを読みます。100 µs で A を High にすると X1 に移り、つまみの電圧に変わります。残りの X2〜X7 は、使わなければ GND につなぎます。"
@@ -56,7 +56,7 @@ pin MCU.ADC  ADC  analog 12bit
 
 @text en
   title Reading many voltages with one converter pin
-  zoom "as it changes over"
+  zoom "as it changes over" "Another source is chosen, but ADC does not jump. It moves to the new voltage gradually."
   note "A 74HC4051 joins one of eight pins to X. Three lines, A, B and C, choose which one. So a single converter pin can read eight voltages in turn."
   note "At first A is Low, and the temperature sensor at X0 is read. At 100 µs A goes High, which moves on to X1 and the voltage of the knob. Tie those of X2 to X7 that are not in use to GND."
   note "Read right after changing over, and some of the old voltage is still in it. Wait until C1 has come to the new one, through the resistance of what is chosen and some 80 Ω of the 74HC4051. The larger C1, the longer the wait."

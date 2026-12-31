@@ -1,0 +1,56 @@
+title 理想ダイオード：電圧をほとんど失わないダイオード
+V1   IN GND 5V
+D1   IN OUT1 schottky
+R1   OUT1 GND 50 "使う側"
+ID1  OUT2 IN CH213
+R2   OUT2 GND 50 "使う側"
+
+@show
+  slider V1 -5V..5V
+  slider R1 R2 10..1k
+  wave OUT1 OUT2 together
+  note "左の D1 は、ショットキーダイオードです。右の ID1 は「理想ダイオード」と呼ばれる IC で、ダイオードと同じように、一方向にだけ電流を流します。"
+  note "違いは、流れている時に失う電圧です。D1 は約 0.35 V を失いますが、ID1 は 0.02 V も失いません。使う側に届く電圧が、それだけ高くなります。"
+  note "V1 のつまみをマイナスにしてください。どちらも電流を止め、使う側は 0 V のままです。"
+  note "名前は「理想」ですが、中身はダイオードではなく、向きを見張って自動で入り切りするスイッチです。しくみは[理想ダイオードの中身：MOSFET と、電圧を比べる回路](ideal-inside.html)で見られます。"
+
+@learn
+  need diode schottky power ideal-diode
+  why "なぜ、0.35 V を気にするのか" "3.3 V の回路では、0.35 V は 1 割を超えるからです。電池なら、使える時間がその分だけ短くなります。電流が増えると、失った電圧がそのまま熱になり、ダイオードが熱くなります。"
+  why "なぜ、いつも理想ダイオードを使わないのか" "ダイオードは数円で、何もしなくても働きますが、IC は少し高く、使える電圧と電流の範囲も狭いからです。5 V 以上あって、電流も少なければ、ふつうのダイオードで足ります。"
+  care "使える電圧の範囲を守る" "CH213 が働くのは 2.2 V から 5.5 V までです。低すぎると動かず、12 V の電源に使うと壊れます。高い電圧には、LTC4358 や、外に MOSFET を付ける LM74700 などがあります。"
+  care "交流の整流には使わない" "向きが変わったことに気付いて切るまでに、わずかに時間がかかります。ゆっくり変わる直流の電源どうしを切り替えるための部品で、交流や速い信号を整流するものではありません。"
+  care "つなぐ向きを、足の番号で確かめる" "見た目は小さな IC で、ふつうのダイオードのような帯の印はありません。入力（IN）と出力（OUT）と GND を、データシートの図で確かめます。"
+  step "V1 は 5 V です。左では、D1 に {V(IN,OUT1)} が残り、使う側に届くのは {V(OUT1)} です。"
+  step "右では、ID1 に残るのは {V(IN,OUT2)} だけです。使う側には {V(OUT2)} が届き、電流も {I(R2)} と、左の {I(R1)} より多く流れます。"
+  step V1=2.5 "V1 を 2.5 V まで下げました。左に届くのは {V(OUT1)}、右は {V(OUT2)} です。失う電圧は D1 ではほとんど減らないので、電源が低いほど、違いが大きく効きます。"
+  step V1=-5 "V1 を逆向きにしました。OUT1 も OUT2 も 0 V のままです。5 V は、D1 と ID1 が受け止めています。"
+  step R1=10 R2=10 "5 V に戻し、使う電流を約 5 倍にしました。D1 が失う電圧は {V(IN,OUT1)} で、あまり変わりません。ID1 は抵抗と同じで、電流に比例して {V(IN,OUT2)} に増えますが、まだずっと小さいままです。"
+  calc V(IN,OUT1) * I(D1) W "D1 が熱にする電力です。"
+  calc V(IN,OUT2) * I(ID1) W "ID1 が熱にする電力です。同じ仕事をして、熱はずっと少なく済みます。"
+  calc 160mΩ * 100mA V "ID1 で失う電圧の目安です。オンの時の抵抗 160 mΩ に、電流をかけます。"
+
+@style
+  lang ja
+
+@text en
+  title An ideal diode: one that loses hardly any voltage
+  R1 "what it feeds"
+  R2 "what it feeds"
+  note "D1 on the left is a Schottky diode. ID1 on the right is an IC called an ideal diode. Like a diode, it lets a current through one way only."
+  note "The difference is the voltage lost while it conducts. D1 loses about 0.35 V, ID1 not even 0.02 V. That much more gets to what it feeds."
+  note "Make V1 negative with its slider. Both stop the current, and what they feed stays at 0 V."
+  note "Ideal is only its name. Inside there is no diode at work but a switch that watches the direction and turns itself on and off. How it does that is shown in [Inside an ideal diode: a MOSFET and something that compares voltages](ideal-inside.html)."
+  why "Why 0.35 V matter" "In a circuit of 3.3 V that is more than a tenth. From a battery, it runs for that much less time. And with more current the lost voltage becomes heat, and the diode gets hot."
+  why "Why one does not always use an ideal diode" "A diode costs next to nothing and works all by itself. The IC costs a little more, and the voltages and currents it is good for are narrower. With 5 V or more and little current, a plain diode will do."
+  care "Stay within its voltage" "A CH213 works from 2.2 V to 5.5 V. With less it does not turn on, and on a supply of 12 V it is destroyed. For higher voltages there are others, such as the LTC4358, or the LM74700, which works with a MOSFET outside."
+  care "Not for rectifying AC" "It takes a moment to notice that the direction has changed and to turn off. It is made for changing between DC supplies that move slowly, not for rectifying AC or fast signals."
+  care "Find the direction by its legs" "It looks like a small IC and has no band like a diode. Look up which leg is the input (IN), the output (OUT) and GND in the drawing of its datasheet."
+  step "V1 is 5 V. On the left {V(IN,OUT1)} stay across D1, and {V(OUT1)} get to what it feeds."
+  step "On the right only {V(IN,OUT2)} stay across ID1. {V(OUT2)} get through, and with {I(R2)} the current is larger than the {I(R1)} on the left."
+  step "With V1 down to 2.5 V, {V(OUT1)} get through on the left and {V(OUT2)} on the right. D1 loses nearly as much as before, so the lower the supply, the more the difference matters."
+  step "V1 is the wrong way round. OUT1 and OUT2 both stay at 0 V, and D1 and ID1 hold back the 5 V."
+  step "Back at 5 V, with about five times the current. D1 loses {V(IN,OUT1)}, not much different. ID1 is like a resistor, and what it loses goes up with the current to {V(IN,OUT2)}, which is still far less."
+  calc "The power D1 turns into heat."
+  calc "The power ID1 turns into heat. It does the same work with far less."
+  calc "About the voltage ID1 loses: its 160 mΩ while on, times the current."

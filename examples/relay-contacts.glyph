@@ -19,8 +19,8 @@ pin MCU.OUT OUT output
   slider R1 470..10k
   wave L1
   wave LAMP1 LAMP2 together
-  zoom 4m..9m "入れた所"
-  zoom 24.5m..30m "切った所"
+  zoom 4m..9m "入れた所" "L1 の電流が増えていき、十分な強さになった所で、LAMP1 が消えて LAMP2 が点きます。"
+  zoom 24.5m..30m "切った所" "L1 の電流が減りきるまで、LAMP2 は点いたままです。その後、LAMP1 に戻ります。"
   at 15m
   measure current LAMP2
   note "リレーの接点には、3 つの端子があるものが多くあります。COM は共通の端子です。NC は、コイルに電流がない時に COM とつながっています（b 接点）。NO は、コイルに電流が流れている時につながります（a 接点）。"
@@ -51,8 +51,8 @@ pin MCU.OUT OUT output
   L1 "coil of the relay"
   LAMP1 "waiting"
   LAMP2 "running"
-  zoom "switched on"
-  zoom "switched off"
+  zoom "switched on" "The current of L1 grows, and once it is strong enough, LAMP1 goes dark and LAMP2 lights."
+  zoom "switched off" "LAMP2 stays lit until the current of L1 has died away. Then it goes back to LAMP1."
   note "Many relays have contacts with three terminals. COM is common to both. NC (normally closed) is joined to it while the coil has no current, NO (normally open) while it has."
   note "Here COM is on the supply of 12 V. LAMP1 at NC is lit while it waits, LAMP2 at NO while the relay is on. The two are never joined at the same time."
   note "Which one to use depends on what should happen when the MCU stops or loses its power. Heaters and motors, which should stop, go to NO. An emergency light or a fan that must not stop goes to NC."

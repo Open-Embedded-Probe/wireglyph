@@ -17,8 +17,8 @@ pin MCU.D6  IN2  output
 @show
   slider L1 500u..10m
   wave A B L1
-  zoom 1.5m..4m "回し始め"
-  zoom 7.5m..10m "止める所"
+  zoom 1.5m..4m "回し始め" "A と B に差ができた所から、L1 の電流が徐々に増えていきます。"
+  zoom 7.5m..10m "止める所" "A と B が同じ電圧に戻っても、L1 の電流はすぐには止まらず、徐々に減ります。"
   at 5m
   measure current L1
   note "4 つのトランジスターが H の形に並ぶので、H ブリッジと呼びます。D5 が Low で D6 が High の時は、M1 と M4 がオンになり、電流は左から右へ流れます。D5 と D6 を入れ替えると、M3 と M2 がオンになり、右から左へ流れて、モーターは逆に回ります。"
@@ -45,8 +45,8 @@ pin MCU.D6  IN2  output
 
 @text en
   title Turning a motor either way
-  zoom "it starts"
-  zoom "it stops"
+  zoom "it starts" "Once A and B differ, the current of L1 grows gradually."
+  zoom "it stops" "A and B are at the same voltage again, but the current of L1 does not stop at once. It dies away."
   L1 "winding of a motor"
   note "The four transistors stand like the letter H, so this is called an H-bridge. With D5 Low and D6 High, M1 and M4 are on and the current flows from left to right. With D5 and D6 the other way round, M3 and M2 are on, it flows from right to left, and the motor turns the other way."
   note "While D5 and D6 are the same, both ends of the motor are at the same voltage and the current dies away."

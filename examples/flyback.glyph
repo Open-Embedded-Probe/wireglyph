@@ -17,7 +17,7 @@ pin MCU.PWM  G  output
   slider R1 100..1k
   slider C1 220n..1u
   wave D VOUT T1 D1
-  zoom 960u..990u "落ち着いた後"
+  zoom 960u..990u "落ち着いた後" "D が 0 V の間は T1 に、離れた後は D1 に電流が流れます。2 つが同時に流れることはありません。"
   at 963u "落ち着いた後"
   measure high D
   note "M1 がオンの間、T1 の 1 次側のコイルに流れる電流が増えていきます。この時 S はマイナスなので、D1 は電流を通しません。エネルギーはコイルにたまるだけです。"
@@ -50,7 +50,7 @@ pin MCU.PWM  G  output
 @text en
   title Making an isolated supply
   R1 "load"
-  zoom "settled"
+  zoom "settled" "T1 has its current while D is at 0 V, and D1 after it lets go. Never both at the same time."
   note "While M1 is on, the current in the first coil of T1 grows. S is negative then, so D1 lets nothing through, and the energy is only stored in the coil."
   note "When M1 goes off, the coil wants its current to go on. There is no way left for it in the first coil, so it moves to the second one and charges C1 through D1. This is called a flyback converter."
   note "Each turn carries the same energy. With a larger R1 less of it is used, and VOUT rises. It also rises with M1 on for longer, by the slider of MCU.PWM. A real supply watches VOUT and changes the time M1 is on to keep it the same."

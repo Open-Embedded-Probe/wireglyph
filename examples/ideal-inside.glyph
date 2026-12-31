@@ -1,0 +1,58 @@
+title 理想ダイオードの中身：MOSFET と、電圧を比べる回路
+V1    IN GND 5V "入口の電源"
+M1    IN G OUT 1V 50m pmos
+CMP1  G OUT IN 5V
+BAT1  VB GND 3V "予備の電池"
+D1    VB OUT schottky
+R1    OUT GND 25 "使う側"
+frame "理想ダイオードの中身" M1 CMP1
+
+@show
+  slider V1 0V..5V
+  slider R1 10..1k
+  wave OUT G
+  note "[理想ダイオード：電圧をほとんど失わないダイオード](ideal-diode.html)の IC の中を、しくみが分かるように簡単にした図です。使っているのは、スイッチの M1 と、2 つの電圧を比べる CMP1 の 2 つだけです。"
+  note "CMP1 は、入口の IN と出口の OUT を比べます。IN の方が高ければ G を 0 V にして M1 をオンに、OUT の方が高ければ G を 5 V にして M1 をオフにします。人もマイコンも、何もしていません。"
+  note "V1 のつまみを下げてください。予備の電池が支える 2.7 V あたりを境に、M1 が自動で切れ、電池から V1 へは流れ込みません。"
+
+@learn
+  need pmos body-diode comparator ideal-diode
+  why "なぜ、MOSFET だけでは足りないのか" "オンの MOSFET は、どちら向きにも電流を流すからです。入口が下がっても気付かず、出口から入口へ逆に流してしまいます。向きを見張る役が、別に要ります。"
+  why "なぜ、M1 のドレインが入口の側なのか" "M1 の中にはダイオードがあり、P チャネルではドレインからソースへ流れます。逆に付けると、M1 をオフにしても、このダイオードを通って出口から入口へ流れてしまいます。この向きなら、電源を入れた最初の一瞬も、このダイオードを通って出口に電圧が届きます。"
+  care "本物の IC は、わざと少しだけ電圧を残す" "完全にオンにすると、差が小さすぎて向きが分からなくなります。そこで、たとえば MAX40200 は約 18 mV、CH213 は約 14 mV より差が小さくならないように、ゲートの電圧を加減しています。この図には、そのしくみがありません。"
+  care "切れるまでの一瞬は、逆に流れる" "比べて、ゲートを動かすのに、数 µs から数十 µs かかります。入口が急にショートすると、その間だけ大きな電流が戻ります。出口のコンデンサーが大きいほど、よく流れます。"
+  care "同じものを、部品で組む前に" "比べる回路の電源を、IN と OUT のどちらが残っていても働くように作る必要があり、手間がかかります。5 V までなら、IC を買う方が安くて確かです。"
+  step "V1 は 5 V です。IN は OUT より {V(IN,OUT)} だけ高いので、CMP1 は G を {V(G)} にします。M1 のゲートはソースよりずっと低くなり、オンです。"
+  step "使う側へ {I(M1)} が流れ、OUT は {V(OUT)} です。予備の電池の {V(VB)} より高いので、D1 は逆向きになり、電池は休んでいます。"
+  step V1=2 "V1 が 2 V まで下がりました。予備の電池が D1 を通して OUT を {V(OUT)} に支えるので、OUT の方が IN より高くなります。CMP1 は G を {V(G)} に上げ、M1 を切ります。"
+  step V1=2 "M1 の中のダイオードも、OUT から IN へは流さない向きです。V1 へ戻る電流は {I(M1)} で、使う側の {I(D1)} は、すべて電池から来ています。"
+  step V1=3.2 "V1 を 3.2 V に戻しました。予備の電池より高くなったので、M1 がまたオンになり、OUT は {V(OUT)} です。入口が高い方なら、何 V でも同じように働きます。"
+  calc I = V(OUT) / R1 A "使う側へ流れる電流です。"
+  calc I * M1.ohms V "M1 で失う電圧の目安です。M1 のオンの時の抵抗に、電流をかけます。図では、ゲートとの差が大きくて抵抗がもっと小さいので、これより少なめです。"
+  calc 0.35V / (I * M1.ohms) "ショットキーダイオードなら失う 0.35 V が、その何倍かです。"
+
+@style
+  lang ja
+
+@text en
+  title Inside an ideal diode: a MOSFET and something that compares voltages
+  V1 "supply at the input"
+  BAT1 "battery in reserve"
+  R1 "what it feeds"
+  frame "inside an ideal diode"
+  note "This is the IC of [An ideal diode: one that loses hardly any voltage](ideal-diode.html), made simple enough to see how it works. It takes only two things: M1, a switch, and CMP1, which compares two voltages."
+  note "CMP1 compares IN with OUT. While IN is higher, it puts G to 0 V, which turns M1 on. While OUT is higher, it puts G to 5 V, which turns M1 off. Nobody has to tell it, and no microcontroller either."
+  note "Bring V1 down with its slider. Around the 2.7 V that the battery in reserve holds, M1 turns itself off, and the battery does not feed V1."
+  why "Why a MOSFET alone is not enough" "A MOSFET that is on conducts both ways. If the input drops, it does not notice and lets a current back from the output. Something has to watch the direction."
+  why "Why the drain of M1 is at the input" "There is a diode inside M1, in a P-channel one from drain to source. The other way round, current would go back through it even with M1 off. This way, it is also what brings the output up in the first instant."
+  care "A real IC leaves a little voltage on purpose" "Fully on, the difference would be too small to tell the direction. So it moves the gate to keep some of it: about 18 mV in a MAX40200 and about 14 mV in a CH213. That is left out here."
+  care "For an instant it does flow back" "To compare and to move the gate takes some µs to tens of µs. If the input is suddenly shorted, a large current goes back for that long, and the more so the larger the capacitor at the output."
+  care "Before you build one from parts" "What compares needs a supply that is there with either IN or OUT alone, and that takes some work. Up to 5 V, an IC is both cheaper and safer."
+  step "V1 is 5 V. IN is {V(IN,OUT)} higher than OUT, so CMP1 has G at {V(G)}. That is far below the source of M1, and M1 is on."
+  step "{I(M1)} flow to what it feeds, and OUT is at {V(OUT)}. That is more than the {V(VB)} of the battery, so D1 blocks and the battery rests."
+  step "V1 has dropped to 2 V. The battery holds OUT at {V(OUT)} through D1, so OUT is now higher than IN. CMP1 raises G to {V(G)} and turns M1 off."
+  step "The diode inside M1 does not conduct from OUT to IN either. {I(M1)} go back to V1, and the {I(D1)} for what it feeds all come from the battery."
+  step "V1 is back at 3.2 V, more than the battery, so M1 is on again, with OUT at {V(OUT)}. As long as the input is the higher one, it works the same at any voltage."
+  calc "The current that goes to what it feeds."
+  calc "About the voltage M1 loses: its resistance while on, times the current. In the circuit here it is less, as the large voltage at the gate makes the resistance smaller still."
+  calc "How many times that the 0.35 V are that a Schottky diode would lose."

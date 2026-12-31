@@ -1,0 +1,72 @@
+title オシロスコープのプローブが、測る波形を変える
+R1   SIG TIP 10k "回路の中の抵抗"
+R2   TIP CH  9M  "プローブの中"
+C1   TIP CH  11p "プローブの調整"
+R3   CH  GND 1M  "オシロスコープ"
+C2   CH  GND 100p assumed "入力とケーブル"
+part MCU 3.3V
+pin MCU.D2 SIG output
+
+@drive
+  time 1m
+  MCU.D2 on 100u..600u
+
+@show
+  slider C1 3p..40p
+  slider R1 100..100k
+  wave SIG TIP CH
+  zoom 95u..125u "立ち上がり" "CH の形を見ます。C1 が小さいと角が丸くなり、大きいと行きすぎます。TIP は、プローブを当てたせいで少し遅れます。"
+  at 300u
+  note "オシロスコープのプローブも、回路の一部になります。×10 のプローブは、中の 9 MΩ と、オシロスコープの 1 MΩ で、電圧を 10 分の 1 に分けています。画面では、その分を 10 倍して見せます。"
+  note "C1 は、プローブに付いている調整用の小さなコンデンサーです。ちょうど合っていると、CH は SIG と同じ四角い形になります。スライダーで C1 を動かすと、角が丸くなったり、行きすぎたりします。"
+  note "本当は四角い信号なのに、波形が丸く見えたり、とがって見えたりします。回路を疑う前に、プローブを調整します。"
+
+@learn
+  need divider capacitor stray rc-time source-ohms
+  why "なぜ、×1 ではなく ×10 で測るのか" "×1 にすると、ケーブルと入力の 100 pF ほどが、そのまま回路につながるからです。×10 では、C1 と C2 が直列になるので、10 pF ほどに見えます。小さくなる分だけ、測る相手を乱しません。"
+  why "なぜ、C1 で形が変わるのか" "変化がゆっくりな時は抵抗の比、速い時はコンデンサーの比で、電圧が分かれるからです。2 つの比が同じ 10 分の 1 なら、どの速さでも形が変わりません。それが、調整が合った状態です。"
+  care "使う前に、毎回調整する" "オシロスコープには、1 kHz ほどの四角い波を出す端子があります。そこにプローブを当て、上が平らになるまで、小さなドライバーで回します。オシロスコープや入力の番号を変えたら、やり直します。"
+  care "画面の設定も ×10 にする" "プローブが ×10 で、画面の設定が ×1 だと、3.3 V が 0.33 V に見えます。切り替えの付いたプローブは、測定中に触れて ×1 になっていないかも確かめます。"
+  care "GND の線は短くする" "ワニ口の付いた長い GND の線は、コイルとして働きます。速い信号では、ないはずの揺れが見えます。先のばねの形の GND を、すぐそばに当てます。"
+  care "GND は、どこにでもつなげない" "コンセントにつながったオシロスコープでは、プローブの GND は大地とつながっています。別の電圧の所に当てると、ショートします。まず、回路の GND にだけつなぎます。"
+  step 300u "SIG が High になって、落ち着いた所です。先端の TIP は {V(TIP)}、オシロスコープの入力 CH は {V(CH)} で、ちょうど 10 分の 1 です。"
+  step 102u "変わってから 2 µs です。調整が合っているので、CH はもう {V(CH)} まで上がっています。"
+  step 102u C1=3p "C1 が小さすぎる時です。同じ時刻の CH は {V(CH)} しかありません。この後、0.1 ms ほどかけてゆっくり上がるので、角が丸く見えます。"
+  step 102u C1=40p "C1 が大きすぎる時です。CH は {V(CH)} まで行きすぎました。この後、ゆっくり 0.33 V に戻ります。"
+  step 101u R1=100k "回路の抵抗 R1 が 100 kΩ と大きい時です。1 µs たっても、TIP は {V(TIP)} です。プローブを当てたせいで、回路のほうが遅くなりました。×1 なら、この 10 倍遅れます。"
+  calc R3 / (R2 + R3) "ゆっくりな時の、CH と TIP の比です。"
+  calc R3 * C2 / R2 F "調整が合う C1 の値です。R2 と C1 の積が、R3 と C2 の積と同じになります。"
+  calc C1 * C2 / (C1 + C2) F "×10 の時に、回路から見える容量です。C1 と C2 の直列になります。"
+  calc 100kΩ * C1 * C2 / (C1 + C2) s "R1 が 100 kΩ の時に、×10 のプローブで生まれる遅れです。"
+  calc 100kΩ * C2 s "同じ所を ×1 で測った時の遅れです。"
+
+@style
+  lang ja
+
+@text en
+  title The probe of an oscilloscope changes the wave it shows
+  R1 "in the circuit"
+  R2 "in the probe"
+  C1 "probe trimmer"
+  R3 "oscilloscope"
+  C2 "input and cable"
+  zoom "going up" "Look at the shape of CH. With C1 too small its corner is round, with C1 too large it goes too far. TIP is a little late, since the probe is on it."
+  note "The probe of an oscilloscope becomes a part of the circuit. In a ×10 probe, its 9 MΩ and the 1 MΩ of the oscilloscope divide the voltage by ten, and the screen shows it ten times larger to make up for that."
+  note "C1 is a small capacitor in the probe that can be adjusted. When it is just right, CH is as square as SIG. Move C1 with the slider, and the corner gets round or goes too far."
+  note "So a wave that is truly square may look round or pointed. Adjust the probe before you suspect the circuit."
+  why "Why ×10 and not ×1" "With ×1 all of the 100 pF or so of the cable and the input is on the circuit. With ×10, C1 and C2 are in series and look like some 10 pF. The less there is, the less it disturbs what is measured."
+  why "Why C1 changes the shape" "Slow changes are divided by the resistors, fast ones by the capacitors. If both divide by ten, the shape stays the same however fast it changes. That is a probe that is adjusted."
+  care "Adjust it each time before use" "An oscilloscope has a terminal that gives a square wave of about 1 kHz. Put the probe there and turn its trimmer with a small screwdriver until the top is flat. Do it again with another oscilloscope or another channel."
+  care "Set the screen to ×10 too" "With the probe at ×10 and the screen at ×1, 3.3 V look like 0.33 V. If the probe has a switch, check that it has not slipped to ×1."
+  care "Keep the GND wire short" "The long GND wire with its clip acts as a coil, and with fast signals you see ringing that is not there. Use the little spring at the tip, right beside the signal."
+  care "Its GND does not go just anywhere" "In an oscilloscope on the mains, the GND of the probe is joined to earth. Clip it to some other voltage and you make a short circuit. Begin with the GND of the circuit and nothing else."
+  step "SIG is High and all has settled. TIP is at {V(TIP)}, and CH, the input of the oscilloscope, at {V(CH)}, just a tenth."
+  step "2 µs after the change. The probe is adjusted, so CH is already up at {V(CH)}."
+  step "With C1 too small. At the same time CH is only at {V(CH)}. It then takes some 0.1 ms to rise slowly, so the corner looks round."
+  step "With C1 too large. CH has gone too far, to {V(CH)}, and slowly comes back to 0.33 V."
+  step "With a large R1 of 100 kΩ in the circuit. Even after 1 µs TIP is only at {V(TIP)}. The probe has made the circuit itself slower, and with ×1 it would be ten times worse."
+  calc "The ratio of CH to TIP for slow changes."
+  calc "The value of C1 for an adjusted probe: R2 times C1 is the same as R3 times C2."
+  calc "The capacitance the circuit sees with ×10: C1 and C2 in series."
+  calc "The delay a ×10 probe makes with 100 kΩ for R1."
+  calc "The same measured with ×1."

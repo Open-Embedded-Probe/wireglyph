@@ -13,7 +13,7 @@ LOAD1 VOUT GND  50mA 5V
   slider C1 100u..4.7m
   slider LOAD1 5m..200m
   wave AC VIN VOUT D1
-  zoom 50m..90m "落ち着いた後"
+  zoom 50m..90m "落ち着いた後" "AC の山の頂上近くでだけ D1 に電流が流れ、VIN が上がります。それ以外の間、VIN は徐々に下がります。"
   at 77m "落ち着いた後"
   measure swing VIN 50m..90m
   measure swing VOUT 50m..90m
@@ -46,7 +46,7 @@ LOAD1 VOUT GND  50mA 5V
 @text en
   title Making direct current of alternating current
   V1 "transformer"
-  zoom "settled"
+  zoom "settled" "D1 has a current only near the top of each wave of AC, and VIN goes up. The rest of the time it goes down gradually."
   note "The mains, brought down by a transformer, goes from plus to minus and back 50 (or 60) times a second. D1 lets a current through only while it is plus."
   note "That current charges C1, and until D1 lets the next one through, C1 gives what is needed. VIN falls a little in that time, so a ripple is left. REG1 makes an even 5 V of it."
   note "D1 carries a current only for the short time in which AC is over VIN. That current is therefore much larger than the 50 mA of LOAD1. Right after switching on it is larger still, as C1 is empty."

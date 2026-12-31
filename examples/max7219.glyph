@@ -37,8 +37,8 @@ pin U1.DIG1   D1    output
 @show
   slider R1 12k..100k
   wave LOAD D0 D1 LED1 LED2 LED4
-  zoom 0..155u "設定を送る"
-  zoom 156u..800u "順に光る"
+  zoom 0..155u "設定を送る" "LOAD が Low の間に 1 つずつ設定が送られます。LED には、まだ電流が流れません。"
+  zoom 156u..800u "順に光る" "桁が順番に光り、その間に消えている時間もあります。この消えている長さで、明るさを変えています。"
   at 350u "順に光る"
   measure current LED5 max 20m
   note "7 セグメント LED やドットマトリクスを 64 個まで、3 本の線で光らせる IC です。すべてを同時にではなく、1 桁ずつ順に光らせます。8 桁でも 1 秒に約 800 回まわるので、目にはずっと光って見えます。"
@@ -78,8 +78,8 @@ pin U1.DIG1   D1    output
   LED4 "A of digit 1"
   LED5 "B of digit 1"
   LED6 "C of digit 1"
-  zoom "setting it up"
-  zoom "one after the other"
+  zoom "setting it up" "One setting goes in with each Low of LOAD. The LEDs have no current yet."
+  zoom "one after the other" "The digits light in turn, with dark times in between. How long those are sets the brightness."
   note "This IC lights up to 64 LEDs, as seven-segment digits or a dot matrix, over three lines. Not all at once, but one digit after the other. Even eight digits go round some 800 times a second, so they look lit all the time."
   note "The pins for the segments (SEGA to SEGG and SEGDP) give a current, and those for the digits (DIG0 to DIG7) pull to GND. Only the LEDs where both meet are lit. R1 sets the current, so no LED needs a resistor of its own."
   note "It is told 16 bits at a time: an address and what goes there. Here those are two digits (0x0B), numbers to be sent as they are (0x09), the 8th of 16 steps of brightness (0x0A), 1 for digit 0, 7 for digit 1, and in the end on (0x0C). It is off at first, so nothing is lit before 0x0C."

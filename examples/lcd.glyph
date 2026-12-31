@@ -20,8 +20,8 @@ pin U1.DB7   D7  input
 
 @show
   wave RS E D7
-  zoom 0..4.8m "4 本で送る形に切り替える"
-  zoom 6.5m..6.72m "初めの 4 文字"
+  zoom 0..4.8m "4 本で送る形に切り替える" "E が何度か動きますが、間が長く空いています。液晶の準備が整うのを待っているからです。"
+  zoom 6.5m..6.72m "初めの 4 文字" "RS が High の間に、E が 2 回動くごとに 1 文字を送っています。"
   at 9m
   note "SC1602 のような液晶には、HD44780 という IC か、同じ働きの IC が入っています。RS が Low なら命令、High なら文字です。E を High から Low にした時に、データの線を読みます。"
   note "データは本来 8 本ですが、4 本でも使えます。上の 4 桁、下の 4 桁の順に、E を 2 回動かして送ります。電源を入れた直後は 8 本の形なので、0x3 を 3 回送ってから 0x2 を送り、4 本の形に切り替えます。"
@@ -52,8 +52,8 @@ pin U1.DB7   D7  input
 
 @text en
   title Driving a display of two lines with 16 letters over six wires
-  zoom "changing over to four lines"
-  zoom "the first four letters"
+  zoom "changing over to four lines" "E moves a few times with long gaps between: the display needs that time to get ready."
+  zoom "the first four letters" "While RS is High, every two pulses of E send one letter."
   note "In displays such as an SC1602 there is an HD44780, or an IC that does the same. With RS Low it is told an instruction, and with RS High a letter. It looks at the data as E goes from High to Low."
   note "There are eight lines for data, but four will do: the upper half of a byte goes first and then the lower one, with E moved for each. After power-up it expects eight, so 0x3 is sent three times and then 0x2, to change over to four."
   note "Then 0x28 is for two lines, 0x0C turns the display on, 0x06 has it go on to the right and 0x01 clears it. 0xC0 is the beginning of the second line. Each takes 37 µs, and clearing takes 1.52 ms. Sent without waiting, letters go missing."

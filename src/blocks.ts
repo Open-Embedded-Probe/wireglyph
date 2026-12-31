@@ -34,6 +34,7 @@ export function arranged(doc: Doc, mark: string, alone: ReadonlySet<string> = ne
   const apart = (net: string) => { const own = net + mark.repeat(aka.size + 1); aka.set(own, net); return own; };
   /** Which of its inputs is on the row. */
   const mainOf = (e: Element): number => {
+    if (isThrough(e)) return 1; // its input, whatever is at its foot
     const n = e.nets;
     if (isPaired(e)) return isSignal(n[0]) || !isSignal(n[1]) ? 0 : 1;
     if (e.kind === "FF" && n[1] === n[3]) return 2; // what comes back to it goes round under it
@@ -62,7 +63,7 @@ export function arranged(doc: Doc, mark: string, alone: ReadonlySet<string> = ne
       if (k < 3 && net === e.nets[3] && net === across && !held(net) && !on(net, e).length) return as("round");
       if (alone.has(e.ref)) return as("name");
       const near = on(net, e), free = !held(net) && e.nets.filter((n) => n === net).length === 1 && near.every((x) => plain(x) && !used.has(x)), back = near.filter((x) => far(x, net) === nets[1]), rest = near.filter((x) => !back.includes(x));
-      if (free && e.kind === "OP" && back.length && rest.length < 2 && rest.every((x) => !isSignal(far(x, net)))) return as("back", [...back, ...rest]);
+      if (free && (e.kind === "OP" || e.kind === "REG") && back.length && rest.length < 2 && rest.every((x) => !isSignal(far(x, net)))) return as("back", [...back, ...rest]);
       if (free && near.length === 1 && !isSignal(far(near[0]!, net))) return as("leg", near);
       return as("name");
     });

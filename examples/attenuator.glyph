@@ -1,0 +1,64 @@
+title 決まった割合に弱める：アッテネーターと dB
+V1   SRC GND  ±1V 1kHz  "音の出る機器"
+R4   SRC IN   600  "機器の中の抵抗"
+R1   IN  OUT  4.7k
+R2   OUT GND  510
+C1   OUT MIC  1u
+R3   MIC GND  10k "マイク入力"
+
+@show
+  slider R1 1k..47k
+  slider R2 100..4.7k
+  slider R3 600..100k
+  wave SRC OUT
+  at 2.25m
+  measure swing SRC
+  measure swing OUT
+  note "音の出る機器の信号は、マイク用の入力には大きすぎて、音が割れます。抵抗 2 本で分けて、決まった割合に弱めます。弱めるための回路を、アッテネーター（減衰器）と呼びます。"
+  note "音や電波では、割合を dB（デシベル）で表します。10 分の 1 なら −20 dB、100 分の 1 なら −40 dB、半分なら約 −6 dB です。マイナスは弱めること、プラスは強めることを表します。"
+  note "dB が便利なのは、つながった回路の倍率を、かけ算ではなく足し算で求められるからです。−20 dB の後に ＋40 dB の増幅器があれば、全体は ＋20 dB です。"
+  note "R3 のつまみで、つなぐ相手の抵抗を小さくしてみてください。R2 と並ぶので、決めたはずの割合が変わります。"
+
+@learn
+  need divider source-ohms series-parallel gain ac-coupling sine
+  why "なぜ、R1 と R2 をこの大きさにするのか" "R1 と R2 の合計が小さいと、音の出る機器から多くの電流を取ります。大きいと、OUT につなぐ相手の抵抗に負けて、割合が変わります。機器の中の抵抗より十分大きく、しかも R2 が相手の抵抗の 10 分の 1 以下になる所を選びます。"
+  why "なぜ、増幅してから弱めないのか" "大きすぎる信号は、入口で山が切れます。一度切れた形は、後で弱めても元に戻りません。弱めるのは、いちばん初めです。"
+  care "弱めすぎて、また増幅しない" "弱めると、信号だけが小さくなり、後の増幅器が出す雑音は小さくなりません。必要な分だけ弱めます。"
+  care "電波の信号では、抵抗を合わせる" "数 MHz より速い信号では、弱める回路の入口と出口も、ケーブルと同じ 50 Ω や 75 Ω に見える必要があります。そのため抵抗を 3 本使い、π や T の形に組みます。値の決まった部品も売られています。"
+  care "dB は、電圧と電力で式が違う" "電圧の比には 20、電力の比には 10 をかけます。電圧が 10 分の 1 なら電力は 100 分の 1 で、どちらの式でも −20 dB です。"
+  step 2.25m "SRC が山の上の {V(SRC)} の時です。電流 {I(R1)} が、R4、R1、R2 の順に流れます。"
+  step 2.25m "R4 で少し下がって、IN は {V(IN)} です。残りを R1 と R2 が分け合い、OUT は {V(OUT)} になります。形は同じで、大きさだけが小さくなりました。"
+  step 2.25m "C1 は、直流を通さずに揺れだけを MIC へ渡します。MIC は {V(MIC)} で、OUT とほとんど同じです。マイク入力の側が何 V を中心にしていても、互いにじゃまをしません。"
+  step 2.25m R3=600 "相手の抵抗が 600 Ω だと、R2 と並ぶので合わせた抵抗が約半分になり、OUT は {V(OUT)} まで下がります。割合は、つなぐ相手も入れて考えます。"
+  step 2.25m R1=47k "R1 を 10 倍の 47 kΩ にすると、OUT は {V(OUT)} です。ほぼ 10 分の 1、つまり、さらに約 20 dB 弱まりました。"
+  calc RL = par(R2, R3) Ω "R2 と、つなぐ相手の抵抗を合わせた値です。揺れにとって、C1 はほとんど無いのと同じです。"
+  calc Kv = RL / (R4 + R1 + RL) "SRC が OUT で何倍になるかです。1 より小さいので、弱まります。"
+  calc 20 * log10(Kv) dB "同じ割合を dB で表した値です。電圧の比なので、20 をかけます。"
+  calc 1 / (2 * pi * C1 * R3) Hz "これより低い音は、C1 でも弱まります。人に聞こえるのは 20 Hz からなので、それより低くします。"
+
+@style
+  lang ja
+
+@text en
+  title Weakening by a fixed ratio: an attenuator, and dB
+  V1 "something that plays"
+  R4 "resistance inside it"
+  R3 "microphone input"
+  note "The signal of something that plays sound is too large for a microphone input, and would be distorted. Two resistors divide it and make it weaker by a fixed ratio. A circuit that does this is called an attenuator."
+  note "In sound and radio such ratios are given in dB (decibels). A tenth is −20 dB, a hundredth is −40 dB, and half is about −6 dB. Minus stands for weaker, plus for stronger."
+  note "What makes dB handy is that the ratios of circuits one after the other are added, not multiplied. After −20 dB, an amplifier of +40 dB makes +20 dB in all."
+  note "Turn R3 down to give what is connected a lower resistance. It stands beside R2, so the ratio is no longer the one you chose."
+  why "Why R1 and R2 are of this size" "If R1 and R2 are small, they take much current from the source. If they are large, the resistance of what comes after OUT changes the ratio. Choose them well above the resistance inside the source, and R2 no more than a tenth of what is connected."
+  why "Why not amplify first and weaken later" "A signal that is too large loses its peaks right at the input. Once they are cut off, weakening does not bring them back. So the weakening comes first."
+  care "Do not weaken only to amplify again" "This makes the signal smaller, but not the noise of the amplifier after it. Weaken it by no more than is needed."
+  care "For radio signals the resistances must match" "Above a few MHz, both ends of the attenuator must look like the cable, 50 Ω or 75 Ω. That takes three resistors, in the shape of a π or a T. They are also sold as finished parts."
+  care "dB of voltage and of power have different formulas" "A ratio of voltages is multiplied by 20, one of powers by 10. A tenth of the voltage is a hundredth of the power, and both formulas give −20 dB."
+  step "SRC is at the top of its wave, {V(SRC)}. {I(R1)} flow through R4, R1 and R2 in turn."
+  step "R4 takes a little, which leaves IN at {V(IN)}. R1 and R2 divide that, and OUT is at {V(OUT)}. The shape is the same, only the size is smaller."
+  step "C1 holds back the DC and passes only the swing on to MIC. MIC is at {V(MIC)}, almost the same as OUT. Whatever voltage the microphone input rests at, neither side disturbs the other."
+  step "With 600 Ω connected, that and R2 side by side come to about half, and OUT falls to {V(OUT)}. What is connected is part of the ratio."
+  step "With an R1 ten times as large, 47 kΩ, OUT is at {V(OUT)}. That is close to a tenth, so about 20 dB weaker again."
+  calc "R2 together with the resistance of what is connected. For the swing, C1 is as good as not there."
+  calc "How many times SRC arrives at OUT. It is below 1, so the signal gets weaker."
+  calc "The same ratio in dB. It is one of voltages, so it is multiplied by 20."
+  calc "Sound lower than this is weakened by C1 as well. We hear from 20 Hz up, so it should lie below that."

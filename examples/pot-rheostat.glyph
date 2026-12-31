@@ -10,7 +10,7 @@ LED1  VF  GND  2V 20mA max 30mA
   wave LED1
   measure current LED1 max 20m
   note "ボリュームには端子が 3 つありますが、真ん中と片方の端だけを使うと、値の変わる 1 本の抵抗になります。電圧を分けるのではなく、流れる電流を変える使い方です。"
-  note "R1 は外せません。VR1 をいっぱいまで回すと 0 Ω になり、R1 がなければ LED1 に電流が流れすぎて壊れます。"
+  note "R1 は外せません。VR1 をいっぱいまで回すと 0 Ω になり、R1 がなければ LED1 に電流が流れすぎて壊れます。R1 も VR1 も小さくすると、LED1 に赤い印と警告が出るので、確かめられます。"
   note "余った端子は、真ん中の端子につないでおきます。古くなって接点が浮いても、回路が切れずに、全体の抵抗でつながったままになります。"
   note "B カーブでは、明るさの変化が回し終わりの所に集まります。電流は抵抗に反比例するためです。C カーブに替えると、もっと均等に変わります。"
 
@@ -34,7 +34,7 @@ LED1  VF  GND  2V 20mA max 30mA
 @text en
   title A potentiometer used as a plain variable resistor
   note "A potentiometer has three terminals. Use only the middle one and one end, and you have a single resistor that can be changed. It does not divide a voltage now but sets a current."
-  note "R1 has to stay. Turned all the way, VR1 is 0 Ω, and without R1 there would be too much current for LED1."
+  note "R1 has to stay. Turned all the way, VR1 is 0 Ω, and without R1 there would be too much current for LED1. Make both R1 and VR1 small, and LED1 gets a red burst and a warning."
   note "The terminal left over goes to the middle one. If the wiper loses contact with age, the circuit is not cut but keeps the whole of the resistance."
   note "With a B taper, the brightness changes mostly at the very end of the turn, as the current goes with one over the resistance. A C taper spreads it out more evenly."
   why "Why R1 is 220 Ω" "R1 sets the largest current, the one with VR1 at 0 Ω: (5 V − 2 V) ÷ 220 Ω is about 14 mA, well under the 30 mA that LED1 can stand. With any part that can be turned, work with the worst position."

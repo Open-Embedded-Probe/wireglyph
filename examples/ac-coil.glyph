@@ -10,7 +10,7 @@ L1   AC   GND  10m 6
   slider L1 1m..100m
   wave AC
   wave L1
-  zoom 9m..12m "落ち着いた後"
+  zoom 9m..12m "落ち着いた後" "AC の頂点より後に、L1 の電流の頂点が来ます。電流が、電圧に遅れています。"
   at 10.5m "落ち着いた後"
   note "コイルは、電流の変化をじゃまします。交流では、電流が増え切る前に電圧の向きが変わるので、電流は小さく抑えられます。"
   note "電圧がかかっている間、電流は増え続けます。だから、電流の頂点は、電圧の頂点より 4 分の 1 周ほど遅れて来ます。コンデンサーと逆です。"
@@ -35,7 +35,7 @@ L1   AC   GND  10m 6
 
 @text en
   title A coil on AC
-  zoom "once settled"
+  zoom "once settled" "The current of L1 has its peak after that of AC. The current is behind the voltage."
   note "A coil works against any change of its current. On AC the voltage turns round before the current has grown far, so the current stays small."
   note "The current grows for as long as there is a voltage. This is why it has its peak about a quarter of a cycle after the voltage, just the other way than with a capacitor."
   note "A higher frequency or a larger L1 gives less current. As fast ripples get through less easily, coils are used in filters against noise."

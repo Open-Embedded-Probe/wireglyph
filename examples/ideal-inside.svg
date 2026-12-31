@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="356" viewBox="-58 62 680 356" role="img" lang="ja">
+<title>理想ダイオードの中身：MOSFET と、電圧を比べる回路</title>
+<desc>V1 5 V 入口の電源: IN - GND; M1 Vth 1 V 50 mΩ: IN - G - OUT; CMP1 5 V: G - OUT - IN; BAT1 3 V 予備の電池: VB - GND; D1: VB - OUT; R1 25 Ω 使う側: OUT - GND; 理想ダイオードの中身: M1, CMP1</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.frame rect{stroke-width:1.4;stroke-dasharray:6 4}.frame text{font-weight:650}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env,.frame rect{stroke:#6a7280}.frame rect{fill:#f1f4f6}.frame .pin{fill:#1d222b}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env,.frame rect{stroke:#93a0b3}.frame rect{fill:#1b212d}.frame .pin{fill:#e4e8ef}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="-58" y="62" width="680" height="356"/>
+<g class="frame"><rect x="254.52" y="121" width="339.18" height="112.8" rx="6"/><text class="pin" x="255" y="250" text-anchor="start">理想ダイオードの中身</text></g>
+<g id="net-VB"><title>VB</title>
+  <path class="w" d="M0 180H50"/>
+  <path class="w" d="M0 180V195"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M0 255V270"/>
+  <path class="w" d="M170 255V270"/>
+  <path class="w" d="M460 345V380"/>
+</g>
+<g id="net-IN"><title>IN</title>
+  <path class="w" d="M270 192H256M256 192V216M460 250V210M256 216V230M256 230H460"/>
+  <path class="w" d="M460 250V285"/>
+</g>
+<g id="net-OUT"><title>OUT</title>
+  <path class="w" d="M110 180H270M460 150V90M250 180V90M250 90H460"/>
+  <path class="w" d="M170 180V195"/>
+</g>
+<g id="net-G"><title>G</title>
+  <path class="w" d="M330 180H430"/>
+</g>
+<path class="s" d="M-11 270H11M-7 275H7M-3 280H3"/>
+<path class="s" d="M159 270H181M163 275H177M167 280H173"/>
+<path class="s" d="M449 380H471M453 385H467M457 390H463"/>
+<g id="D1"><title>D1</title>
+  <g transform="translate(80 180) rotate(-90)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-7 14H-11V9H11V4H7"/><path class="w" d="M0 -9V9"/></g>
+  <text class="id" x="80" y="160" text-anchor="middle">D1</text>
+</g>
+<g id="BAT1"><title>BAT1</title>
+  <g transform="translate(0 225)"><path class="w" d="M0 -30V-4M0 4V30"/><path class="s" d="M-14 -4H14M5 -11H12M8.5 -14.5V-7.5"/><path class="si" d="M-7 2.5H7V6H-7Z"/></g>
+  <text class="id" x="20" y="221" text-anchor="start">BAT1</text>
+  <text class="v" x="20" y="240" text-anchor="start">3 V</text>
+  <text class="n" x="20" y="259" text-anchor="start">予備の電池</text>
+</g>
+<g id="CMP1"><title>CMP1</title>
+  <g transform="translate(300 180)"><path class="w" d="M-30 0V-12H-20M-20 12H-30"/><path class="w" d="M24 0H30"/><path class="s" d="M-20 -28V28L24 0ZM-16 -12H-8M-12 -16V-8M-16 12H-8"/></g>
+  <text x="300" y="143" text-anchor="middle"><tspan class="id">CMP1</tspan><tspan class="v" dx="6">5 V</tspan></text>
+</g>
+<g id="R1"><title>R1</title>
+  <g transform="translate(170 225)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="190" y="221" text-anchor="start">R1</text>
+  <text class="v" x="190" y="240" text-anchor="start">25 Ω</text>
+  <text class="n" x="190" y="259" text-anchor="start">使う側</text>
+</g>
+<g id="M1"><title>M1</title>
+  <g transform="translate(460 180) scale(1 -1)"><path class="w" d="M-30 0H-17"/><path class="s" d="M-17 -13V13M-11 -17V-7M-11 -4V4M-11 7V17M-11 -12H0V-30M-11 12H0V30M0 12V0H-11"/><path class="si" d="M-1 0L-8 -4V4Z"/></g>
+  <text class="id" x="476" y="176" text-anchor="start">M1</text>
+  <text class="v" x="476" y="195" text-anchor="start">Vth 1 V 50 mΩ</text>
+</g>
+<g id="V1"><title>V1</title>
+  <g transform="translate(460 315)"><path class="w" d="M0 -30V30"/><circle class="s" cy="0" r="13"/><path class="s" d="M5 -21H12M8.5 -24.5V-17.5"/></g>
+  <text class="id" x="480" y="311" text-anchor="start">V1</text>
+  <text class="v" x="480" y="330" text-anchor="start">5 V</text>
+  <text class="n" x="480" y="349" text-anchor="start">入口の電源</text>
+</g>
+<circle class="dot" cx="170" cy="180" r="3.6"/>
+<circle class="dot" cx="460" cy="230" r="3.6"/>
+<circle class="dot" cx="250" cy="180" r="3.6"/>
+<text class="net" x="25" y="171" text-anchor="middle">VB</text>
+<text class="net" x="356.65" y="221" text-anchor="middle">IN</text>
+<text class="net" x="220" y="171" text-anchor="middle">OUT</text>
+<text class="net" x="380" y="171" text-anchor="middle">G</text>
+</svg>

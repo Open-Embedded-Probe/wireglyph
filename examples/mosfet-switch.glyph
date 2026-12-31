@@ -1,0 +1,56 @@
+title MOSFET 1 つで、電球を点ける
+power VCC 5
+LAMP1 VCC D  200mA 5V
+M1    D G GND 1.5V 50m
+R1    G GND  100k "起動中はオフに保つ"
+part MCU 3.3V
+pin MCU.D2 G output
+
+@drive
+  time 40m
+  MCU.D2 on 10m..30m
+
+@show
+  slider LAMP1 50m..2
+  wave G D LAMP1
+  at 20m
+  note "MOSFET も、電気で動くスイッチです。トランジスターとの違いは、電流ではなく電圧で動くことです。ゲート（G）の電圧を上げると、ドレイン（D）から GND へ電流が流れます。"
+  note "ゲートは中でどこにもつながっていないので、オンの間も電流はほとんど要りません。だから、端子が弱くても大きな電流を動かせます。"
+  note "オンの MOSFET は、とても小さな抵抗と同じです。ここでは 0.05 Ω で、200 mA 流しても 0.01 V しか残りません。"
+
+@learn
+  need current ohm mosfet high-low power
+  why "なぜ、トランジスターではなく MOSFET を使うのか" "大きな電流でも、熱が少ないからです。トランジスターには 0.2 V ほどが必ず残りますが、MOSFET に残る電圧は、電流 × 小さな抵抗です。しかも、端子から電流を取り続けません。"
+  why "なぜ、R1 が要るのか" "マイコンが動き始めるまでの間、端子は何も出していません。ゲートの電圧が決まらないと、M1 が半分だけオンになって熱くなることがあります。R1 が、その間ゲートを 0 V に保ちます。"
+  care "3.3 V で十分にオンになる品を選ぶ" "データシートの「しきい値」は、流れ始める電圧で、十分に流せる電圧ではありません。オン抵抗（RDS(on)）の欄に、2.5 V か 3.3 V での値が書いてある品を選びます。10 V での値しかないものは、マイコンから直接は動かせません。"
+  care "静電気に弱い" "ゲートの中の膜はとても薄く、指の静電気でも破れます。さわる前に金属に触れて、体の電気を逃がします。"
+  care "電球は、点く瞬間に多く流れる" "冷えた電球の抵抗は、点いている時の 10 分の 1 ほどです。この図には入れていませんが、一瞬だけ何倍もの電流が流れるので、余裕のある品を選びます。"
+  step 5m "端子が Low で、ゲートは {V(G)} です。M1 は開いたスイッチと同じで、電球に電流は流れません。D は電源と同じ {V(D)} です。"
+  step 20m "端子が High になり、ゲートが {V(G)} に上がりました。しきい値の 1.5 V より十分に高いので、M1 はしっかりオンになります。"
+  step 20m "電球に {I(LAMP1)} が流れます。M1 は小さな抵抗と同じなので、D には {V(D)} しか残りません。"
+  step 20m "端子から出ている電流は、R1 に流れる {I(R1)} だけです。ゲートの中へは、流れ続ける電流がありません。"
+  calc LAMP1 * 50mΩ V "オンの間、M1 に残る電圧です。電流とオン抵抗の積です。"
+  calc LAMP1 ^ 2 * 50mΩ W "M1 が出す熱です。電流の 2 乗で増えるので、電流が 10 倍なら熱は 100 倍です。"
+  calc 0.2V * LAMP1 W "同じ電流を、0.2 V が残るトランジスターで流した時の熱です。比べてください。"
+
+@style
+  lang ja
+
+@text en
+  title Lighting a lamp with a single MOSFET
+  R1 "keeps it off during start-up"
+  note "A MOSFET too is a switch moved by electricity. Unlike a transistor, it is moved by a voltage, not a current. Raise the voltage of its gate (G), and a current flows from the drain (D) to GND."
+  note "Inside, the gate is joined to nothing, so it needs next to no current even while it is on. That is how a weak pin can move a large current."
+  note "A MOSFET that is on is like a very small resistor. Here it is 0.05 Ω, and 200 mA leave only 0.01 V across it."
+  why "Why a MOSFET and not a transistor" "It stays cooler with large currents. A transistor always keeps some 0.2 V, while a MOSFET keeps only the current times its small resistance. And it does not go on drawing a current from the pin."
+  why "Why R1 is needed" "Until the microcontroller starts, its pin drives nothing. With no settled voltage at its gate, M1 could be half on and get hot. R1 holds the gate at 0 V meanwhile."
+  care "Choose one that is fully on at 3.3 V" "The threshold in the datasheet is where it begins to conduct, not where it conducts well. Look for an on-resistance (RDS(on)) given at 2.5 V or 3.3 V. If only a value at 10 V is given, a microcontroller cannot drive it directly."
+  care "It is easily killed by static" "The film inside the gate is so thin that the static of a finger breaks through it. Touch some metal first to discharge yourself."
+  care "A lamp draws more at the moment it lights" "Cold, a lamp has about a tenth of the resistance it has when lit. This picture leaves that out, but for a moment many times the current flows, so choose a MOSFET with room to spare."
+  step "The pin is Low and the gate is at {V(G)}. M1 is like an open switch, and no current flows in the lamp. D is at {V(D)}, the same as the supply."
+  step "The pin is High, and the gate has gone up to {V(G)}. That is well above the threshold of 1.5 V, so M1 is firmly on."
+  step "{I(LAMP1)} flow in the lamp. M1 is like a small resistor, so only {V(D)} are left at D."
+  step "All that the pin gives is the {I(R1)} in R1. No current keeps flowing into the gate."
+  calc "The voltage across M1 while it is on: the current times its on-resistance."
+  calc "The heat of M1. It goes with the square of the current: 10 times the current, 100 times the heat."
+  calc "The heat of a transistor that keeps 0.2 V at the same current, to compare."

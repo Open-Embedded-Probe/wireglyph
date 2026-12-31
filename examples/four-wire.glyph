@@ -1,0 +1,72 @@
+title 4 線で測る：線の抵抗を結果に入れない
+I1   GND FA   1mA  "決まった電流"
+R1   FA  A    2    "線 1"
+R4   A   SA   2    "線 2"
+R2   A   B    100  "白金センサー（Pt100）"
+R5   B   SB   2    "線 3"
+R3   B   GND  2    "線 4"
+AMP1 OUT SA SB 20 5V
+part MCU 5V
+pin MCU.ADC OUT analog 12bit
+
+@show
+  slider R1 R3 R4 R5 0.1..20
+  slider R2 80..140
+  wave FA OUT
+  note "Pt100 は、0 ℃ で 100 Ω になる白金の温度センサーです。1 ℃ で約 0.385 Ω しか変わらないので、センサーまでの線の抵抗が、そのまま温度の誤差になります。"
+  note "そこで、電流を流す線（線 1 と線 4）と、電圧を読む線（線 2 と線 3）を分けます。読む線には電流がほとんど流れないので、線に抵抗があっても電圧が下がりません。AMP1 には、センサーの両端の電圧だけが届きます。"
+  note "線の抵抗のつまみを動かすと、FA は変わりますが、OUT は変わりません。線が長くても、温度で線の抵抗が変わっても、結果に入りません。"
+  note "同じ方法で、0.1 Ω のような小さな抵抗も測れます。テスターの棒が当たる所の抵抗も、線の抵抗と同じように消えるからです。ケルビン接続とも呼びます。"
+
+@learn
+  need ohm series-parallel source-ohms differential gain adc constant-current
+  why "なぜ、2 本ではいけないのか" "2 本で読むと、行きと帰りの線の抵抗が足されます。片道 2 Ω の線なら合わせて 4 Ω で、Pt100 では約 10 ℃ 高く読んでしまいます。"
+  why "なぜ、3 本のものが多いのか" "3 本の線が同じ抵抗だとみなせば、1 本分の電圧を測って引き算で消せるからです。線を 1 本減らせますが、3 本の抵抗がそろっていないと、その差が残ります。"
+  care "読む線は、センサーのすぐそばから出す" "読む線がつながる所から先の抵抗だけが、結果に入ります。基板の上の小さな抵抗でも、読む線は、抵抗の足元から引き出します。"
+  care "電流を増やしすぎない" "センサー自身が熱を出して、実際より高い温度を示します。Pt100 では 1 mA 以下がよく使われます。"
+  care "電流の狂いは、消えない" "4 本にして消えるのは、線の抵抗だけです。電流が 1 % 違えば、結果も 1 % 違います。同じ電流を正確な抵抗にも流し、その電圧との比で求めると、これも消えます。そのための端子を持つ、Pt100 用の IC もあります。"
+  care "0 V の近くを読める増幅器を選ぶ" "この図では、SB がほぼ 0 V です。入力がそこまで下がると働かない増幅器もあります。その時は、線 4 と GND の間に抵抗を入れて、全体を持ち上げます。"
+  step "I1 が {I(R1)} を流します。線 1、センサー、線 4 の順に通って、GND に戻ります。"
+  step "線 1 でも電圧が下がるので、FA は {V(FA)} です。FA で読むと、センサーの両端の {V(A,B)} より高く、線の分が混ざってしまいます。"
+  step "線 2 と線 3 は、AMP1 の入力にだけつながっています。電流がほとんど流れないので、線に抵抗があっても電圧は下がらず、SA は A と同じ {V(SA)} です。"
+  step "AMP1 は、SA と SB の差だけを 20 倍にします。線 4 で上がった分は両方に同じだけ入っているので消え、OUT は {V(OUT)} です。"
+  step R1=20 R3=20 R4=20 R5=20 "4 本の線を、どれも 20 Ω にします。FA は {V(FA)} まで上がりますが、OUT は {V(OUT)} のままです。"
+  step R2=138.5 "センサーが 100 ℃ になると 138.5 Ω です。OUT は {V(OUT)} に上がります。"
+  calc I1 * R2 V "センサーの両端の電圧です。"
+  calc 20 * I1 * R2 V "OUT の電圧です。式に、線の抵抗は出てきません。"
+  calc (R1 + R3) / 0.385 °C "もし 2 本の線で読んだら、線の抵抗のせいで何 ℃ 高く読むかです。1 ℃ で 0.385 Ω 変わることから求めます。"
+  calc 5V / 4096 / 20 / I1 / 0.385 °C "12 bit の AD 変換の 1 段が、何 ℃ にあたるかです。細かく読むには、倍率を上げるか、ビット数の多い AD 変換を使います。"
+  calc I1^2 * R2 W "センサーが出す熱です。電流の 2 乗で増えます。"
+
+@style
+  lang ja
+
+@text en
+  title Measuring with four wires: keeping the resistance of the wires out
+  I1 "a fixed current"
+  R1 "wire 1"
+  R4 "wire 2"
+  R2 "platinum sensor (Pt100)"
+  R5 "wire 3"
+  R3 "wire 4"
+  note "A Pt100 is a temperature sensor of platinum that has 100 Ω at 0 °C. It changes by only about 0.385 Ω for each °C, so the resistance of the wires to it goes straight into the result."
+  note "So the wires that carry the current (1 and 4) are kept apart from those that read the voltage (2 and 3). Next to nothing flows in the reading wires, so no voltage is lost in them, whatever their resistance. AMP1 gets just the voltage across the sensor."
+  note "Move the slider for the wires: FA changes, but OUT does not. Long wires, and wires whose resistance changes as they get warm, leave the result alone."
+  note "The same method measures small resistances such as 0.1 Ω, since the contact of the probes drops out in the same way as the wires. It is also called a Kelvin connection."
+  why "Why two wires will not do" "With two wires, the resistance there and back is added. At 2 Ω each way that is 4 Ω, and a Pt100 would read about 10 °C too high."
+  why "Why many sensors have three" "If the three wires are taken to be alike, the voltage along one of them can be measured and subtracted. That saves a wire, but whatever the three differ by remains."
+  care "Take the reading wires from right at the sensor" "Only the resistance between the points where the reading wires join is in the result. For a small resistor on a board too, take them from the very feet of the resistor."
+  care "Do not use too much current" "The sensor would warm itself and show more than the real temperature. For a Pt100, 1 mA or less is common."
+  care "An error in the current remains" "Four wires only take out the resistance of the wires. If the current is off by 1 %, so is the result. Send the same current through an exact resistor too, and use the ratio of the two voltages, and this drops out as well. There are ICs for a Pt100 with pins for that."
+  care "Choose an amplifier that can read close to 0 V" "SB is almost at 0 V here. Some amplifiers do not work with their inputs that low. In that case put a resistor between wire 4 and GND to lift everything up."
+  step "I1 sends {I(R1)} through wire 1, the sensor and wire 4, and back to GND."
+  step "Some voltage is lost in wire 1 too, so FA is at {V(FA)}. Reading there would give more than the {V(A,B)} across the sensor, with the wires mixed in."
+  step "Wires 2 and 3 go only to the inputs of AMP1. Hardly any current flows in them, so their resistance takes no voltage, and SA is at {V(SA)}, the same as A."
+  step "AMP1 makes only the difference of SA and SB 20 times as large. What wire 4 adds is in both alike and drops out. OUT is at {V(OUT)}."
+  step "Now all four wires have 20 Ω. FA goes up to {V(FA)}, but OUT stays at {V(OUT)}."
+  step "At 100 °C the sensor has 138.5 Ω, and OUT goes up to {V(OUT)}."
+  calc "The voltage across the sensor."
+  calc "The voltage at OUT. The resistance of the wires is nowhere in it."
+  calc "How many °C too high two wires would read because of their resistance, at 0.385 Ω for each °C."
+  calc "How many °C one step of a 12-bit converter stands for. To read more finely, amplify more or use a converter with more bits."
+  calc "The heat the sensor makes. It goes with the square of the current."

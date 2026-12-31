@@ -20,8 +20,8 @@ pin SENSOR.SCL  SCL  input
   slider R1 R2 470..47k
   slider C1 C2 10p..400p
   wave SDA SCL
-  zoom 0..6u "始まり"
-  zoom 22u..30u "返事と終わり"
+  zoom 0..6u "始まり" "SCL が High のまま、SDA が先に下がります。これがスタートの合図です。その後は、SCL が Low の間だけ SDA が動きます。"
+  zoom 22u..30u "返事と終わり" "9 回目のクロックで、MCU が離しているのに SDA は Low です。センサーの返事です。最後は、SCL が High の間に SDA が上がって終わります。"
   at 25.6u
   measure rise SCL max 300n
   measure low SDA max 0.4
@@ -55,8 +55,8 @@ pin SENSOR.SCL  SCL  input
   MCU.SDA "data"
   MCU.SCL "clock"
   SENSOR.SDA "reply"
-  zoom "start"
-  zoom "reply and end"
+  zoom "start" "SDA goes down first, with SCL still High: the start. After that SDA only moves while SCL is Low."
+  zoom "reply and end" "At the ninth clock SDA is Low though the MCU has let go: the sensor replies. At the end SDA goes up while SCL is High."
   note "The MCU is calling the sensor at address 0x48. SDA while SCL is High is one bit; the 0 after 1001000 means 'write'. At the 9th clock the MCU lets go of SDA and the sensor pulls it instead, to answer that it is there."
   why "Why there is a line for the clock" "The receiver does not have to count time to know when to read. The MCU may slow the clock down or pause, and it still arrives right."
   care "No answer: check address and wiring in turn" "If SDA stays High at the ninth clock, nobody answered. Look at how the address is written (7 or 8 bits), whether SDA and SCL are swapped, the pull-ups, and the supply of the sensor."

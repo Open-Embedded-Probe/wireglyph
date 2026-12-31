@@ -18,7 +18,7 @@ C3    Z   GND 47n
   wave SIG IN together
   wave OUT SP together
   wave SPK1
-  zoom 16m..20m "落ち着いた後"
+  zoom 16m..20m "落ち着いた後" "SIG、IN、OUT は、どれも同じ時に山になります。IN は小さく、OUT は大きく揺れています。"
   at 17.25m "落ち着いた後"
   measure swing IN 16m..20m
   measure swing SP 16m..20m
@@ -53,7 +53,7 @@ C3    Z   GND 47n
   title Sound from an MCU over a speaker with an LM386
   V1 "DAC of the MCU"
   VR1 "volume"
-  zoom "once settled"
+  zoom "once settled" "SIG, IN and OUT have their peaks at the same time. IN swings little and OUT much."
   note "The DAC of an MCU cannot give the current that a speaker needs. The LM386 is an amplifier for small speakers that needs few parts around it and has been in use for ages. It takes a supply from 4 V to 12 V, so 3.3 V are not enough."
   note "It amplifies 20 times. With a capacitor of 10 µF between its pins 1 and 8 that is 200 times, and with a resistor in series something in between. Even 20 times are too much for a DAC, so VR1 makes it smaller first."
   note "With no sound its output rests at half the supply. C2 passes only what swings, or a current would flow through the speaker all the time. R1 and C3 are what the datasheet has there, to keep the amplifier from oscillating by itself at a high frequency."

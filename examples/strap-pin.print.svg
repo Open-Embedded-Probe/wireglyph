@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="694" height="794" viewBox="0 0 694 794" role="img" lang="ja">
+<title>起動の時に見られる端子に、トランジスターをつなぐと</title>
+<desc>R1 10 kΩ: VDD - IO0; R2 1 kΩ: IO0 - B; Q1 hFE 200: C - B - GND; R3 100 Ω: VDD - K; LED1 Vf 2 V (10 mA) 最大 20 mA: K - C; MCU.IO0 (input): IO0</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.frame rect{stroke-width:1.4;stroke-dasharray:6 4}.frame text{font-weight:650}.flow,.grid,.trace,.ghost,.dig,.now{fill:none;stroke-linejoin:round}.flow{stroke-width:4.5;stroke-linecap:round;opacity:.55}.amp,.state,.lane{font-size:13px;font-weight:650}.gate.on{stroke-width:3.4}.burst{fill-opacity:.3;stroke-width:2;stroke-linejoin:round}.warn{font-weight:650}.off{opacity:.38}.gone{opacity:.22}.tick{font-size:12px}.said{paint-order:stroke;stroke-width:4;stroke-linejoin:round}.band{opacity:.13}.trace{stroke-width:2.4}.two{stroke-dasharray:9 4}.three{stroke-dasharray:2 3.5}.four{stroke-dasharray:11 3 2 3}.key{font-size:13px;font-weight:600}.ghost{stroke-width:1.4;stroke-dasharray:5 4}.dig{stroke-width:2.2}.lamp{stroke-width:1.5}.span{opacity:.1}.tab{opacity:.18}.named{font-size:12.5px;font-weight:650}.whole,.seen{fill-opacity:.16;stroke-width:1.2}.whole{fill:none}.now{stroke-width:1.4}.bg{fill:#ffffff}.w{stroke:#000000}.dot,.net{fill:#000000}.port{fill:#ffffff;stroke:#000000;stroke-width:1.75}.s{stroke:#000000}.si,.id{fill:#000000}.a,.env,.frame rect{stroke:#444444}.frame rect{fill:#f4f4f4}.frame .pin{fill:#000000}.load{fill:#f4f4f4}.v,.n,.pin{fill:#444444}.g0{stop-color:#f4f4f4}.g1{stop-color:#444444}.flow,.now{stroke:#000000}.head,.amp,.nowdot{fill:#000000}.bad,.warn{fill:#000000}.burst{fill:#000000;stroke:#000000}.said{stroke:#ffffff}.gate,.dig,.lamp{stroke:#000000}.state,.lane.g{fill:#000000}.lane.t{fill:#000000}.trace{stroke:#000000}.two,.four{stroke:#000000}.three{stroke:#000000}.key{fill:#000000}.span,.tab,.named,.seen{fill:#000000}.seen{stroke:#000000}.whole{stroke:#cccccc}.ghost{stroke:#444444}.grid{stroke:#cccccc}.band,.tick{fill:#444444}.w{stroke-width:1.3}.s{stroke-width:2.2}.net{font-style:italic}.burst{fill-opacity:.12}.flow{stroke:#bdbdbd;stroke-width:9;opacity:1}.now{stroke-dasharray:2 3}.trace{stroke-width:2}.dig{stroke-width:1.6}.lamp{filter:grayscale(1)}</style>
+<rect class="bg" x="0" y="0" width="694" height="794"/>
+<g transform="translate(245 160)">
+<linearGradient id="MCU-fill" gradientUnits="userSpaceOnUse" x1="-216.97" y1="0" x2="-126.97" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="MCU-line" gradientUnits="userSpaceOnUse" x1="-216.97" y1="0" x2="-126.97" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M-216.97 110H-8A8 8 0 0 1 0 118V242A8 8 0 0 1 -8 250H-216.97" fill="url(#MCU-fill)" stroke="url(#MCU-line)" stroke-width="1.5"/>
+<path class="flow" d="M160 180H220"/>
+<path class="flow" d="M100 50V180"/>
+<path class="flow" d="M310 180H328"/>
+<path class="flow" d="M340 110V162L328 173V187L340 198V270"/>
+<path class="flow" d="M340 0V110"/>
+<path class="flow" d="M340 -110V0"/>
+<path class="flow" d="M100 180H160"/>
+<path class="flow" d="M220 180H310"/>
+<path class="head" d="M226 173L226 187L237 180Z"/>
+<path class="head" d="M107 64L93 64L100 75Z"/>
+<path class="head" d="M347 254L333 254L340 265Z"/>
+<path class="head" d="M347 4L333 4L340 15Z"/>
+<path class="head" d="M347 -96L333 -96L340 -85Z"/>
+<g id="MCU"><title>MCU</title>
+  <g id="MCU.IO0"><title>MCU.IO0</title>
+  <path class="w" d="M0 180H-58"/>
+  <path class="s" d="M-58 165V195L-84 180Z"/>
+  <path class="a" d="M-84 180H-182.97"/>
+</g>
+  <text x="-14" y="135" text-anchor="end"><tspan class="id">MCU</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+  <text class="pin" x="-10" y="171" text-anchor="end">IO0</text>
+  <text class="n" x="-200.97" y="171" text-anchor="start">起動モード</text>
+</g>
+<g id="net-VDD"><title>VDD</title>
+  <path class="w" d="M100 50V85"/>
+  <path class="w" d="M340 -110V-75"/>
+</g>
+<g id="net-IO0"><title>IO0</title>
+  <path class="w" d="M0 180H160"/>
+  <path class="w" d="M100 145V180"/>
+</g>
+<g id="net-C"><title>C</title>
+  <path class="w" d="M340 110V150"/>
+  <path class="w" d="M340 75V110"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M340 210V270"/>
+</g>
+<g id="net-K"><title>K</title>
+  <path class="w" d="M340 0V15"/>
+  <path class="w" d="M340 -15V0"/>
+</g>
+<g id="net-B"><title>B</title>
+  <path class="w" d="M220 180H310"/>
+</g>
+<path class="s" d="M88 50H112"/>
+<text x="100" y="40" text-anchor="middle"><tspan class="id">VDD</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+<path class="s" d="M329 270H351M333 275H347M337 280H343"/>
+<path class="s" d="M328 -110H352"/>
+<text x="340" y="-120" text-anchor="middle"><tspan class="id">VDD</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+<g id="R2"><title>R2</title>
+  <g transform="translate(190 180) rotate(-90)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text x="190" y="160" text-anchor="middle"><tspan class="id">R2</tspan><tspan class="v" dx="6">1 kΩ</tspan></text>
+</g>
+<g id="R1"><title>R1</title>
+  <g transform="translate(100 115)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="120" y="111" text-anchor="start">R1</text>
+  <text class="v" x="120" y="130" text-anchor="start">10 kΩ</text>
+</g>
+<g id="Q1"><title>Q1</title>
+  <g transform="translate(340 180)"><path class="w" d="M-30 0H-12"/><path class="s" d="M-12 -14V14M-12 -7L0 -18V-30M-12 7L0 18V30"/><path class="si" d="M-.5 17.5L-9.1 15L-3.7 9.2Z"/></g>
+  <text class="id" x="356" y="176" text-anchor="start">Q1</text>
+  <text class="v" x="356" y="195" text-anchor="start">hFE 200</text>
+</g>
+<g id="LED1"><title>LED1</title>
+  <g transform="translate(340 45)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-11 9H11"/><path class="w" d="M0 -9V9"/><path class="s" d="M-15 -3L-25 4M-15 6L-25 13"/><path class="si" d="M-28 6l7 -.8l-3.7 -5.3zM-28 15l7 -.8l-3.7 -5.3z"/></g>
+  <text class="id" x="298" y="31" text-anchor="end">LED1</text>
+  <text class="v" x="298" y="50" text-anchor="end">Vf 2 V (10 mA)</text>
+  <text class="n" x="298" y="69" text-anchor="end">最大 20 mA</text>
+</g>
+<g id="R3"><title>R3</title>
+  <g transform="translate(340 -45)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="360" y="-49" text-anchor="start">R3</text>
+  <text class="v" x="360" y="-30" text-anchor="start">100 Ω</text>
+</g>
+<circle class="dot" cx="100" cy="180" r="3.6"/>
+<text class="net" x="50" y="171" text-anchor="middle">IO0</text>
+<text class="net" x="350" y="5" text-anchor="start">K</text>
+<text class="net" x="352" y="126" text-anchor="start">C</text>
+<text class="net" x="265" y="171" text-anchor="middle">B</text>
+<text class="amp" x="190" y="210" text-anchor="middle">0.23 mA</text>
+<text class="amp" x="82" y="120" text-anchor="end">0.23 mA</text>
+<text class="state" x="356" y="214" text-anchor="start">オン</text>
+<text class="amp" x="360" y="50" text-anchor="start">12.2 mA</text>
+<text class="amp" x="322" y="-40" text-anchor="end">12.2 mA</text>
+<text class="amp" x="50" y="195" text-anchor="middle">0.96 V</text>
+<text class="amp" x="365.68" y="5" text-anchor="start">2.08 V</text>
+<text class="amp" x="352" y="143" text-anchor="start">71.13 mV</text>
+<text class="amp" x="265" y="195" text-anchor="middle">0.72 V</text>
+<text class="state" x="-92" y="171" text-anchor="end">Low</text>
+</g>
+<g transform="translate(0 466)">
+<path class="grid" d="M54.0 22V184"/><text class="tick" x="54" y="200" text-anchor="middle">1 kΩ</text><path class="grid" d="M133.2 22V184"/><text class="tick" x="133.16354244995767" y="200" text-anchor="middle">2 kΩ</text><path class="grid" d="M237.8 22V184"/><text class="tick" x="237.8120533053651" y="200" text-anchor="middle">5 kΩ</text><path class="grid" d="M317.0 22V184"/><text class="tick" x="316.9755957553228" y="200" text-anchor="middle">10 kΩ</text><path class="grid" d="M396.1 22V184"/><text class="tick" x="396.1391382052805" y="200" text-anchor="middle">20 kΩ</text><path class="grid" d="M500.8 22V184"/><text class="tick" x="500.7876490606879" y="200" text-anchor="middle">50 kΩ</text><path class="grid" d="M580.0 22V184"/><text class="tick" x="579.9511915106456" y="200" text-anchor="middle">100 kΩ</text><path class="grid" d="M659.1 22V184"/><text class="tick" x="659.1147339606033" y="200" text-anchor="middle">200 kΩ</text><text class="lane t" x="362" y="220" text-anchor="middle">R2</text><text class="lane t" x="54" y="18">IO0–GND 間の電圧</text><path class="grid" d="M54 176H670"/><text class="tick" x="48" y="180" text-anchor="end">0 V</text><path class="grid" d="M54 36H670"/><text class="tick" x="48" y="40" text-anchor="end">3.3 V</text><path class="trace" d="M54 135.45L61.70 134.82L69.40 134.16L77.10 133.47L84.80 132.73L92.50 131.96L100.20 131.14L107.90 130.29L115.60 129.39L123.30 128.44L131.00 127.46L138.70 126.42L146.40 125.34L154.10 124.22L161.80 123.04L169.50 121.82L177.20 120.55L184.90 119.23L192.60 117.87L200.30 116.46L208.00 115.00L215.70 113.50L223.40 111.95L231.10 110.37L238.80 108.74L246.50 107.08L254.20 105.39L261.90 103.66L269.60 101.91L277.30 100.13L285.00 98.34L292.70 96.52L300.40 94.69L308.10 92.86L315.80 91.01L323.50 89.17L331.20 87.33L338.90 85.50L346.60 83.68L354.30 81.87L362.00 80.09L369.70 78.33L377.40 76.59L385.10 74.89L392.80 73.22L400.50 71.58L408.20 69.98L415.90 68.42L423.60 66.91L431.30 65.44L439.00 64.01L446.70 62.63L454.40 61.30L462.10 60.02L469.80 58.78L477.50 57.60L485.20 56.47L492.90 55.38L500.60 54.33L508.30 53.34L516.00 52.38L523.70 51.48L531.40 50.61L539.10 49.78L546.80 49.00L554.50 48.25L562.20 47.54L569.90 46.87L577.60 46.23L585.30 45.63L593.00 45.06L600.70 44.52L608.40 44.01L616.10 43.53L623.80 43.07L631.50 42.64L639.20 42.24L646.90 41.86L654.60 41.50L662.30 41.16L670 40.84"/><path class="now" d="M54 22V184"/><circle class="nowdot" cx="54" cy="135.4488717424792" r="4.5"/><text class="amp said" x="63" y="125.44887174247921" text-anchor="start">0.96 V</text>
+</g>
+<text class="n" x="24" y="718">灰色の帯（電源の 30〜70 %）は、High とも Low とも決まらない範囲です。入力の読みは、この中では前のまま</text>
+<text class="n" x="24" y="737">変わりません。</text>
+<text class="n" x="24" y="756">仮定: 入力に流れる電流は 0。LED の Vf は 10 mA 流した時の電圧。トランジスターは hFE の倍率で電流を流</text>
+<text class="n" x="24" y="775">し、40 V を超えると耐えられない。</text>
+</svg>

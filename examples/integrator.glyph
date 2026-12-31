@@ -13,8 +13,8 @@ OP1  OUT GND  N   ±5V
   slider C1 10n..100n
   slider R2 47k..10M
   wave IN OUT
-  zoom 13m..16m "落ち着いた後"
-  zoom 0..3m "始まり"
+  zoom 13m..16m "落ち着いた後" "IN が一定の間、OUT はまっすぐな坂で動きます。IN の向きが変わると、坂の向きも変わります。"
+  zoom 0..3m "始まり" "OUT は初めは上の端に張りついていて、行き来を繰り返すうちに、真ん中へ寄ってきます。"
   at 14.25m "落ち着いた後"
   measure swing OUT 13m..16m
   note "N はいつもほぼ 0 V なので、R1 には IN で決まる一定の電流が流れます。それが C1 にたまり、OUT はまっすぐ下がるか、まっすぐ上がります。矩形波が三角波になります。"
@@ -43,8 +43,8 @@ OP1  OUT GND  N   ±5V
 
 @text en
   title Integrator: adding up all that comes in
-  zoom "once settled"
-  zoom "it begins"
+  zoom "once settled" "While IN stays the same, OUT goes in a straight slope. Where IN turns round, so does the slope."
+  zoom "it begins" "OUT is stuck at its upper end at first. Going to and fro, it moves towards the middle."
   note "N always stays at about 0 V, so IN sets a constant current through R1. It fills C1, and OUT goes straight down or straight up: a square wave becomes a triangle."
   note "Its slope is IN / (R1 × C1). At 1 V that is about 4.5 V for each millisecond, or about 2.3 V in 0.5 ms."
   note "At first OUT sits at its upper end, as IN had been at −1 V all the time before. However small a voltage, added up for long enough it ends there. R2 lets C1 go a little all the time, which brings OUT back to the middle. With 10 MΩ it takes very long."

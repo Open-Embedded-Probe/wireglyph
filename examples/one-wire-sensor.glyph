@@ -17,9 +17,9 @@ pin U1.DQ    DQ   open-drain
   slider U1 -20C..85C
   slider R1 1k..47k
   wave DQ MCU.D2
-  zoom 0..4.1m "細かさを決める"
-  zoom 4.9m..7.3m "測るように頼む"
-  zoom 101.9m..105.4m "温度を読む"
+  zoom 0..4.1m "細かさを決める" "とても長い Low の後に、U1 の返事の Low があります。それから、命令のビットが並びます。"
+  zoom 4.9m..7.3m "測るように頼む" "もう一度、長い Low と返事から始まります。やりとりは、毎回ここからです。"
+  zoom 101.9m..105.4m "温度を読む" "前半は MCU が命令を送り、後半は U1 が値を返しています。Low の長さの違いが、0 と 1 です。"
   at 104.5m "温度を読む"
   note "DS18B20 は、線 1 本でやりとりする温度センサーです。MCU が 0.5 ms 引いて離すと、センサーが少し後に引いて返事をします。ここまでが、どのやりとりでも初めに要ります。"
   note "返事の後は、下の桁からバイトを送ります。0xCC は「つながっている全員へ」で、センサーが 1 つの時に使います。続く 0x4E で 3 バイトを書き、その 3 つ目の 0x1F が、9 bit で測るという設定です。"
@@ -50,9 +50,9 @@ pin U1.DQ    DQ   open-drain
 
 @text en
   title Having a DS18B20 measure, and reading the temperature
-  zoom "choosing the resolution"
-  zoom "asking it to measure"
-  zoom "reading the temperature"
+  zoom "choosing the resolution" "After a very long Low comes that of U1, its reply. Then the bits of the command follow."
+  zoom "asking it to measure" "Again it begins with the long Low and the reply. Every exchange does."
+  zoom "reading the temperature" "In the first half the MCU sends a command, in the second U1 gives the value. How long each Low is tells 0 from 1."
   note "A DS18B20 is a temperature sensor that talks over a single line. The MCU pulls for 0.5 ms and lets go, and a little later the sensor pulls to answer. Every exchange begins like this."
   note "After the answer come bytes, the lowest bit first. 0xCC means everyone on the line, for when there is only one sensor. The 0x4E behind it writes three bytes, and the third, 0x1F, chooses 9 bits."
   note "0x44 has it measure. That takes up to 94 ms with 9 bits, and 750 ms with the 12 bits it comes with. Read too soon and the value from before comes back. Right after power-up that is 85 °C, so if you see 85 °C, the wait may be too short."

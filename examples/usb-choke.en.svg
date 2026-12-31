@@ -126,5 +126,5 @@
 <path class="grid" d="M24 987H882"/><text class="v" x="543.6" y="1005">123 mV</text><text class="id" x="688.5600000000001" y="1005"></text>
 <text class="n" x="24" y="1005">Swing of RP (22–38 ns, peak to peak)</text>
 <text class="n" x="24" y="1032">Assumed: HOST.D+ drives with 45 Ω, High 800 mV; HOST.D- drives with 45 Ω, High 800 mV; a common-mode choke loses nothing,</text>
-<text class="n" x="24" y="1051">and its two coils are fully coupled; a source of current gives it up to 60 V.</text>
+<text class="n" x="24" y="1051">and its two coils are fully coupled; a source of current gives it up to 200 V.</text>
 </svg>

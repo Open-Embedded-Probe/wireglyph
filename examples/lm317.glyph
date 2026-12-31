@@ -1,0 +1,57 @@
+title 抵抗 2 本で、出す電圧を決める LM317
+V1    VIN GND 9V
+REG1  OUT VIN ADJ LM317
+R1    OUT ADJ 240
+R2    ADJ GND 720
+C1    VIN GND 100n
+C2    OUT GND 1u
+LOAD1 OUT GND 100mA 5V "使う側"
+
+@show
+  slider R2 1..1.5k
+  slider V1 3V..12V
+  wave OUT
+  note "LM317 は、出す電圧を自分で決められるレギュレーターです。R1 と R2 の 2 本で決まり、ここでは 5 V にしています。"
+  note "LM317 がしていることは 1 つだけです。OUT を、ADJ よりいつも 1.25 V 高く保ちます。"
+  note "R1 には、その 1.25 V がかかります。同じ電流が R2 にも流れるので、R2 を大きくするほど ADJ が持ち上がり、OUT も高くなります。スライダーで R2 を動かして確かめます。"
+
+@learn
+  need regulator divider ohm bypass
+  why "なぜ、1.25 V から決まるのか" "中に 1.25 V の基準の電圧があり、OUT と ADJ の差がそれと同じになるように、流す量を自分で加減しているからです。GND にはつながっていないので、ADJ を持ち上げた分だけ、OUT も上がります。"
+  why "なぜ、R1 は 240 Ω のように小さいのか" "LM317 は、出口から 3.5 mA ほど、多い品では 10 mA の電流が出ていないと、電圧を保てません。R1 に約 5 mA 流しておくと、何もつながない時にも足ります。確実にするなら、R1 を 120 Ω にします。"
+  care "入力は、出力より 2〜3 V 高くする" "LM317 は、入力と出力の差が小さいと働けません。5 V がほしければ、7〜8 V 以上の入力が要ります。USB の 5 V から 3.3 V を作る時は、差が小さくて済む LDO を選びます。"
+  care "差の分だけ熱になる" "入力と出力の差に、電流を掛けた分が熱になります。9 V から 5 V に下げて 100 mA なら 0.4 W です。1 W を超えるなら、放熱を計算します（[部品の温度を、オームの法則で求める](heat.html)）。"
+  care "足の並びは、7805 と違う" "TO-220 の形では、左から ADJ、OUT、IN の順です。背中の金属は OUT につながっています。7805 と同じつもりで挿すと壊れます。"
+  step "OUT は {V(OUT)} です。ADJ は {V(ADJ)} なので、差はほぼ 1.25 V です。"
+  step "R1 には、その 1.25 V がかかって {I(R1)} が流れます。R2 には、ADJ の足から出るわずかな電流も加わって、{I(R2)} です。"
+  step R2=390 "R2 を 390 Ω に替えると、OUT は {V(OUT)} になります。3.3 V に近い電圧です。"
+  step R2=1 "R2 をほとんど 0 にすると、OUT は {V(OUT)} です。LM317 では、これより低い電圧は作れません。"
+  step V1=6 "入力を 6 V まで下げると、OUT は {V(OUT)} に落ちます。差が足りず、決めた電圧を保てなくなりました。"
+  calc I = 1.25V / R1 A "R1 に流れる電流です。いつも 1.25 V がかかるので、一定です。"
+  calc 1.25V * (1 + R2 / R1) + 50uA * R2 V "出てくる電圧です。後ろの項は、ADJ から出る約 50 µA が R2 に作る電圧で、小さいのでふだんは省きます。実際は、電流を流した分だけわずかに下がります。"
+  calc (3.3V / 1.25V - 1) * R1 Ω "3.3 V にするための R2 です。近い値の 390 Ω を使います。"
+  calc (9V - 5V) * 100mA W "LM317 の中で熱になる電力です。"
+
+@style
+  lang ja
+
+@text en
+  title The LM317, whose voltage two resistors set
+  LOAD1 "what uses it"
+  note "An LM317 is a regulator whose voltage you choose. The two resistors R1 and R2 set it, here to 5 V."
+  note "It does one thing only: it keeps OUT 1.25 V above ADJ."
+  note "So R1 has those 1.25 V across it. The same current goes on through R2, and the larger R2 is, the higher ADJ is lifted, and OUT with it. Move R2 with the slider to see."
+  why "Why it all begins with 1.25 V" "There is a reference of 1.25 V inside, and it lets through just as much as keeps the difference of OUT and ADJ the same as that. It has no pin on GND, so OUT goes up by as much as ADJ is lifted."
+  why "Why R1 is as small as 240 Ω" "An LM317 holds its voltage only if some 3.5 mA leave its output, and up to 10 mA with some pieces. With about 5 mA in R1 there is usually enough even with nothing else joined. To be sure, take 120 Ω."
+  care "The input has to be 2 to 3 V higher" "With less between input and output it does not work. For 5 V it needs an input of 7 to 8 V or more. To make 3.3 V from the 5 V of USB, choose an LDO, which needs less."
+  care "The difference turns into heat" "The heat is the voltage between input and output times the current. From 9 V to 5 V at 100 mA it is 0.4 W. Above 1 W, work out the cooling ([Finding how hot a part gets with Ohm's law](heat.html))."
+  care "Its legs are not those of a 7805" "In a TO-220 case they are ADJ, OUT and IN from the left, and the metal back is joined to OUT. Put in like a 7805 it breaks."
+  step "OUT is at {V(OUT)} and ADJ at {V(ADJ)}, so they are nearly 1.25 V apart."
+  step "Those 1.25 V make {I(R1)} flow in R1. R2 has {I(R2)}, since a little more comes out of the ADJ pin."
+  step "With 390 Ω for R2, OUT is at {V(OUT)}, close to 3.3 V."
+  step "With next to nothing for R2, OUT is at {V(OUT)}. An LM317 cannot go lower than this."
+  step "With the input down to 6 V, OUT falls to {V(OUT)}. The difference is too small to hold the voltage."
+  calc "The current of R1. It is always the same, since there are always 1.25 V across it."
+  calc "The voltage that comes out. The last part is what the 50 µA or so from ADJ make in R2, small enough to be left out most of the time. In truth it is a little lower the more current is taken."
+  calc "R2 for 3.3 V. The nearest value to buy is 390 Ω."
+  calc "The power that turns into heat inside the LM317."

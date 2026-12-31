@@ -16,8 +16,8 @@ LOAD1 VCC GND  100mA 5V  max 7V
   at 20m
   measure high VCC max 7
   note "VCC が D1 の電圧を超えると、D1 を通った電流が SCR1 のゲートに入ります。SCR1 はオンになると、VCC を 1 V ほどまで引き下げ、LOAD1 を守ります。"
-  note "SCR1 は一度オンになると、電流がなくなるまで戻りません。大きな電流が流れ続けるので、実物ではヒューズ F1 が切れて、電源が離れます。ここでは切れる所までは計算せず、赤い印だけを付けます。"
-  note "SCR1 を外すと、LOAD1 にそのままの電圧がかかります。"
+  note "SCR1 は一度オンになると、電流がなくなるまで戻りません。大きな電流が流れ続けるので、約 60 ms でヒューズ F1 が切れ（× の印）、電源が離れます。"
+  note "SCR1 を外すと、LOAD1 にそのままの電圧がかかります。最大の 7 V を超えるので、LOAD1 に赤い印が付き、下に警告が出ます。D1 の電圧を高くしすぎた時も同じです。SCR1 が働く前に、VCC が 7 V を超えるからです。"
 
 @learn
   need voltage zener thyristor fuse ohm power
@@ -28,7 +28,8 @@ LOAD1 VCC GND  100mA 5V  max 7V
   step 10m "V1 がさらに上がり、VCC は {V(VCC)} です。D1 の電流が増えて、ゲートは {V(G)} になりました。ゲートに電流が入り始め、あと少しで SCR1 がオンになります。"
   step 20m "SCR1 がオンになりました。VCC から GND へ {I(SCR1)} が流れ、VCC は {V(VCC)} まで下がります。LOAD1 には、もう高い電圧はかかりません。残りの電圧は、V1 と F1 の中の抵抗が受け持っています。"
   step 50m "V1 はいちばん高い 8 V ですが、VCC は {V(VCC)} と低いままです。D1 にはもう電流が流れていません。それでも、サイリスターは一度オンになると、ゲートの電流がなくても、自分の電流が流れる限りオンを続けます。"
-  step 50m "この電流は F1 も通ります。1 A のヒューズに {I(F1)} が流れているので、実物ではまもなく切れて、V1 が離れます。SCR1 は、ヒューズが切れるまでの間、電圧を抑える役目です。"
+  step 50m "この電流は F1 も通ります。1 A のヒューズに {I(F1)} が流れているので、熱がたまっていきます。SCR1 は、ヒューズが切れるまでの間、電圧を抑える役目です。"
+  step 80m "ヒューズが切れました。V1 は離れ、VCC は {V(VCC)}、F1 の電流は {I(F1)} です。原因を直してヒューズを替えるまで、LOAD1 には電圧がかかりません。"
   step 50m SCR1=off "SCR1 を外すと、VCC は {V(VCC)} まで上がります。LOAD1 の最大の 7 V を超えます。F1 の電流は {I(F1)} しかないので、ヒューズは切れません。ヒューズだけでは、高い電圧から守れないと分かります。"
   calc Von = D1 + 0.7V V "SCR1 がオンになる VCC の目安です。D1 の電圧に、ゲートがオンになる約 0.7 V を足します。LOAD1 の最大の 7 V より低く、ふだんの 5 V より高くします。"
   calc 0.7V / R1 A "ゲートが 0.7 V の時に、R1 へ流れる分です。D1 の電流のうちこれを超えた分だけがゲートに入るので、わずかな漏れやノイズではオンになりません。"
@@ -42,8 +43,8 @@ LOAD1 VCC GND  100mA 5V  max 7V
   title Shorting the supply when its voltage gets too high
   V1 "a supply about to fail"
   note "Where VCC goes over the voltage of D1, a current goes through D1 into the gate of SCR1. That turns on, pulls VCC down to about 1 V and saves LOAD1."
-  note "Once on, SCR1 stays so until its current is gone. The current is large and goes on, so in a real circuit the fuse F1 blows and cuts the supply off. That is not worked out here: F1 only gets its red mark."
-  note "Without SCR1, LOAD1 gets all of the voltage."
+  note "Once on, SCR1 stays so until its current is gone. The current is large and goes on, so after some 60 ms the fuse F1 blows (it is marked with ×) and cuts the supply off."
+  note "Without SCR1, LOAD1 gets all of the voltage. That is more than the 7 V it can stand, so it gets a red mark, with a warning below. The same goes for too high a voltage of D1: VCC is then over 7 V before SCR1 comes in."
   why "Why short it on purpose" "It makes less heat. A Zener holding 5.6 V would turn 3 A into 17 W. The SCR pulls down to about 1 V, so the same 3 A is only 3 W, and it can last until the fuse blows."
   care "The fuse must blow before the SCR" "Otherwise the SCR dies and the protection is gone. Choose an SCR that bears many times the current of the fuse. Check the supply too: one that gives only 1 A will never blow a 1 A fuse."
   care "Noise can set it off" "A short spike is enough to turn it on, and it stays on until the power is cut. Put a small capacitor from G to GND. After building, raise the voltage slowly and note where it trips."
@@ -51,7 +52,8 @@ LOAD1 VCC GND  100mA 5V  max 7V
   step "V1 goes up further, and VCC is at {V(VCC)}. With more current in D1, the gate has come to {V(G)}. Current begins to enter the gate, and SCR1 is close to turning on."
   step "SCR1 is on. {I(SCR1)} flow through it from VCC to GND, and VCC is down to {V(VCC)}. LOAD1 no longer gets a high voltage. The rest of it stands across the resistance inside V1 and F1."
   step "V1 is at its highest, 8 V, and VCC still at {V(VCC)}. No current flows in D1 any more. But once a thyristor is on, it stays on without any current in its gate, for as long as its own current flows."
-  step "This current goes through F1 as well. With {I(F1)} in a fuse for 1 A, a real one soon blows and cuts V1 off. SCR1 is there to hold the voltage down until it does."
+  step "This current goes through F1 as well. With {I(F1)} in a fuse for 1 A, it gets hotter and hotter. SCR1 is there to hold the voltage down until it blows."
+  step "The fuse has blown and cut V1 off. VCC is at {V(VCC)}, and {I(F1)} flow in F1. LOAD1 gets no voltage until the cause is mended and the fuse replaced."
   step "Without SCR1, VCC goes up to {V(VCC)}, which is above the maximum of LOAD1, 7 V. Only {I(F1)} flow in F1, so the fuse does not blow. A fuse alone is no guard against a high voltage."
   calc "About the VCC at which SCR1 turns on: the voltage of D1 and the 0.7 V or so of the gate. It has to be below the maximum of LOAD1, 7 V, and above the usual 5 V."
   calc "What flows into R1 with 0.7 V at the gate. Only what D1 gives beyond this enters the gate, so a little leakage or noise does not turn it on."

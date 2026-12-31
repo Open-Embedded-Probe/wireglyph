@@ -109,3 +109,14 @@ test("every example tells what to know, what happens and how to work it out, in 
     for (const s of [...en.learn.steps, ...en.learn.calcs]) assert.doesNotMatch(s.text, /[\u3040-\u30ff\u4e00-\u9fff]/, f);
   }
 });
+
+test("every part of the time to look at closer tells what there is to see, and a link carries the title of where it leads", () => {
+  const files = readdirSync("examples").filter((f) => f.endsWith(".glyph")), titles = new Map(files.map((f) => { const text = readFileSync(`examples/${f}`, "utf8"); return [f.replace(".glyph", ".html"), { ja: parse(text, "ja").title, en: parse(text, "en").title }]; }));
+  for (const f of files) for (const lang of ["ja", "en"] as const) {
+    const d = parse(readFileSync(`examples/${f}`, "utf8"), lang);
+    for (const z of d.show.zooms) { assert.ok(z.says, `${f} ${lang}: ${z.name}`); if (lang === "en") assert.doesNotMatch(z.says!, /[\u3040-\u30ff\u4e00-\u9fff]/, f); }
+    for (const text of [...d.show.notes, ...d.learn.asides.map((a) => a.text)]) for (const [, words, to] of text.matchAll(/\[([^\]]+)\]\(([^)]+)\)/g)) if (!to!.startsWith("https://")) assert.equal(words, titles.get(to!)?.[lang], `${f}: ${to}`);
+    // links are not made anywhere else
+    for (const text of [...d.show.zooms.map((z) => z.says ?? ""), ...d.learn.steps.map((s) => s.text), ...d.learn.calcs.map((c) => c.text)]) assert.doesNotMatch(text, /\]\(/, f);
+  }
+});

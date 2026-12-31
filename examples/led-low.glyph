@@ -16,7 +16,7 @@ pin STM32.PC13  OUT  output
   at 15m
   measure current LED1 max 3m
   note "端子が Low の間だけ、電源から R1 と LED を通って、端子へ電流が流れ込みます。High の間は両端の電圧がほぼ同じなので、光りません。プログラムでは Low が「点灯」です。"
-  note "Blue Pill などの基板に載っている LED は、このつなぎ方です。STM32F103 の PC13 は、電流を流し出して LED を光らせる使い方がデータシートで禁じられ、引き込む電流も 3 mA までです。だから Low で光らせます。"
+  note "Blue Pill などの基板に載っている LED は、このつなぎ方です。STM32F103 の PC13 は、電流を流し出して LED を光らせる使い方がデータシートで禁じられ、引き込む電流も 3 mA までです。だから Low で光らせます。R1 を小さくして 3 mA を超えると、端子に赤い印と警告が出ます。LED はまだ平気でも、端子のほうが先に限界になるからです。"
   note "STM32 のふつうの端子は、High も Low も 25 mA までです。Low のほうに余裕がある MCU（RL78/G13 の推奨は High 10 mA、Low 20 mA）でも、このつなぎ方を選びます。ESP32 のように逆のものもあるので、データシートで確かめます。"
 
 @learn
@@ -42,7 +42,7 @@ pin STM32.PC13  OUT  output
 @text en
   title Lighting an LED with Low
   note "Only while the pin is Low does a current flow, from the supply through R1 and the LED into the pin. While it is High both ends are at almost the same voltage and the LED stays dark. In the program, Low means lit."
-  note "The LED on boards such as the Blue Pill is wired this way. The datasheet of the STM32F103 forbids PC13 to be used as a source of current to drive an LED, and lets it take in no more than 3 mA. So the LED is lit with Low."
+  note "The LED on boards such as the Blue Pill is wired this way. The datasheet of the STM32F103 forbids PC13 to be used as a source of current to drive an LED, and lets it take in no more than 3 mA. So the LED is lit with Low. Make R1 smaller, and once the current is over 3 mA the pin gets a red burst and a warning: the LED still has plenty to spare, but the pin does not."
   note "The ordinary pins of an STM32 stand 25 mA either way. Where an MCU has more to spare on the Low side (10 mA while High and 20 mA while Low are recommended for the RL78/G13), LEDs are wired this way too. In some, such as the ESP32, it is the other way round, so look in the datasheet."
   why "Why the pin pulls to GND to light it" "An output pin has one switch inside to the supply and one to GND. Of two the same size, the one to GND conducts better, so many parts stand more current while Low. Some ICs, such as the PCF8574 that adds pins over I2C, give next to nothing on a High."
   care "It may flash as the program starts" "On many MCUs the pins are inputs at first. If the value is Low when a pin becomes an output, the LED lights at once. To keep it dark, write High first and make the pin an output after that."

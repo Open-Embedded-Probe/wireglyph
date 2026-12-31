@@ -34,7 +34,7 @@ pin FAR.RX  RO   input
   slider C2 100p..10n
   slider R1 R2 60..10k
   wave A B FAR.RX
-  zoom 15u..60u "雑音を細かく見る"
+  zoom 15u..60u "雑音を細かく見る" "A と B は、雑音で同じように上下しています。でも差は変わらないので、FAR.RX は乱れません。"
   at 30u
   note "RS-485 は、1 つの信号を 2 本の線で送ります。High なら A を、Low なら B を高くします。受ける側は、GND から見た電圧ではなく、A と B の差だけを見ます。"
   note "近くのモーターなどの雑音は、並んだ 2 本に同じように乗ります。A も B も大きく揺れますが、差は変わらないので、FAR の読みは MCU の TX のとおりです。2 本をより合わせた線（ツイストペア）を使うのは、同じように乗せるためです。"
@@ -70,7 +70,7 @@ pin FAR.RX  RO   input
   C2 "how the noise gets in"
   R1 "termination at this end"
   R2 "termination at the far end"
-  zoom "a closer look at the noise"
+  zoom "a closer look at the noise" "A and B go up and down together with the noise. Their difference stays the same, and FAR.RX is not disturbed."
   note "RS-485 sends one signal over two lines. For a High, A is the higher of them, and for a Low it is B. The receiver goes by the difference of A and B alone, not by their voltages over GND."
   note "Noise from a motor or so nearby gets into both lines alike, as they run side by side. A and B both swing a lot, but not their difference, so FAR reads what the TX of the MCU says. The two are twisted together to make sure that the noise gets into both alike."
   note "Set C1 alone to 10 nF, and more of the noise gets into one line. Now the difference swings too, and the reading goes wrong."

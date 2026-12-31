@@ -16,11 +16,11 @@ pin MCU.OUT  OUT  output
   slider Q1 50..400
   toggle D1
   wave COIL L1
-  zoom 4m..13m "入れた所"
-  zoom 24.5m..30m "切った所"
+  zoom 4m..13m "入れた所" "COIL の電圧はすぐに下がるのに、L1 の電流は徐々に増えます。コイルの電流は、急に変われないからです。"
+  zoom 24.5m..30m "切った所" "COIL が、一時的に 5 V より少し高くなります。その間、L1 の電流は D1 を回りながら、徐々に減ります。"
   measure current L1 min 50m
   measure high COIL max 40
-  note "ピンの小さな電流で、コイルの大きな電流を動かします。R1 が大きすぎると、トランジスターが十分にオンにならず、リレーが動く 50 mA（一例）に届きません。"
+  note "ピンの小さな電流で、コイルの大きな電流を動かします。R1 が大きすぎると、トランジスターが十分にオンにならず、リレーが動く 50 mA（一例）に届きません。トランジスターの代わりに MOSFET を使っても、同じ形で動かせます。"
   note "コイルの電流は急には止まれません。D1 がないと、行き場をなくした電流が COIL の電圧を押し上げ、トランジスターが耐えられる 40 V に達します。D1 があると、電流はコイルと D1 の間を回って消えます。"
   note "ダイオードだけだと、電流はゆっくり減るので、接点が離れるのが遅れます。早く離したい時は、ダイオードと直列に、逆向きのツェナーダイオードを入れます。"
 
@@ -47,10 +47,10 @@ pin MCU.OUT  OUT  output
 
 @text en
   title Driving a relay with a transistor
-  zoom "switched on"
-  zoom "switched off"
+  zoom "switched on" "COIL goes down at once, but the current of L1 grows gradually: the current of a coil cannot jump."
+  zoom "switched off" "For a while COIL is a little above 5 V, and the current of L1 goes round through D1 and dies away."
   L1 "coil of the relay"
-  note "A small current from the pin controls the large current of the coil. If R1 is too large, the transistor is not fully on and the current does not reach the 50 mA (an example) that moves the relay."
+  note "A small current from the pin controls the large current of the coil. If R1 is too large, the transistor is not fully on and the current does not reach the 50 mA (an example) that moves the relay. A MOSFET does the same job in the same place."
   note "The current of a coil cannot stop at once. Without D1 it has nowhere to go and pushes the voltage of COIL up to the 40 V the transistor can take. With D1 it goes round through the coil and D1 and dies away."
   note "With the diode alone the current dies away slowly, and the contact opens late. To open it sooner, a Zener diode goes in series with the diode, the other way round."
   why "Why not straight to the pin" "The coil takes about 70 mA, far beyond the 25 mA or so that a pin can stand, and it needs 5 V. The pin also has to be kept away from the high voltage at the moment of turning off."

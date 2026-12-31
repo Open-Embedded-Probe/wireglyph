@@ -1,0 +1,51 @@
+title CdS セルで明るさを読む
+power VDD 3.3
+R1   VDD OUT 10k
+LDR1 OUT GND 10k 100lx "光センサー"
+part MCU 3.3V
+pin MCU.ADC OUT analog 12bit
+
+@show
+  slider LDR1 1lx..1000lx
+  slider R1 1k..100k
+  wave OUT
+  note "CdS セルは、明るいほど抵抗が下がる部品です。光センサーの中で、いちばん簡単に使えます。"
+  note "マイコンは抵抗を直接読めないので、R1 と組み合わせて電圧に変えます。明るいと OUT が下がり、暗いと上がります。明るさのつまみを動かしてください。"
+  note "R1 は、読みたい明るさでの LDR1 の抵抗と同じくらいにします。その明るさの近くで、OUT がいちばん大きく動くからです。"
+
+@learn
+  need voltage ohm divider photo adc
+  why "なぜ、抵抗を 1 本足すのか" "LDR1 だけを電源につないでも、OUT は電源の電圧のまま動かないからです。R1 と電圧を分け合う形にすると、LDR1 の抵抗の変化が、電圧の変化として出ます。"
+  why "なぜ、下に CdS を置くのか" "明るいと OUT が下がる形にするためです。R1 と LDR1 を入れ替えると、明るいほど OUT が上がります。どちらでも測れるので、プログラムの都合で選びます。"
+  care "明るさの正確な数にはならない" "CdS の抵抗は、同じ型番でも 2 倍ほど違うことがあります。「明るいか、暗いか」を分けるのに使い、境目は実物で決めます。"
+  care "変化に、少し時間がかかる" "暗くなってから抵抗が上がりきるまで、数十 ms から数秒かかります。光の点滅を読むような使い方には、フォトトランジスターを使います。"
+  care "製品には、使いにくい" "CdS はカドミウムを含み、多くの国で使用が制限されています。勉強や試作には便利ですが、製品ではフォトトランジスターや、光センサーの IC を選びます。"
+  step "100 lx は、少し暗めの部屋の明るさです。LDR1 の抵抗は約 2 kΩ で、{I(R1)} が R1 と LDR1 を続けて流れます。"
+  step "電圧は、抵抗の大きい方に多くかかります。R1 に {V(VDD,OUT)}、LDR1 に {V(OUT)} で、マイコンはこの {V(OUT)} を読みます。"
+  step LDR1=10 "手で少し覆って 10 lx にすると、LDR1 は 10 kΩ に増えます。R1 と同じなので、OUT は電源のちょうど半分の {V(OUT)} です。"
+  step LDR1=1 "1 lx の薄暗がりでは、LDR1 は約 50 kΩ です。OUT は {V(OUT)} まで上がります。"
+  step LDR1=1000 "窓ぎわの 1000 lx では、OUT は {V(OUT)} まで下がります。明るい所では、変化が小さくなって見分けにくくなります。"
+  calc VDD * LDR1.ohms / (R1 + LDR1.ohms) V "OUT の電圧です。LDR1 の今の抵抗と R1 の割合で決まります。"
+  calc VDD / (R1 + LDR1.ohms) A "いつも流れ続ける電流です。電池で動かす時は、読む時だけ電源を入れると減らせます。"
+
+@style
+  lang ja
+
+@text en
+  title Reading how bright it is with a CdS cell
+  LDR1 "light sensor"
+  note "A CdS cell has a resistance that falls as it gets brighter. Of all light sensors it is the easiest to use."
+  note "A microcontroller cannot read a resistance, so together with R1 it is turned into a voltage. OUT goes down in the light and up in the dark. Move the slider for the light."
+  note "Choose R1 about as large as LDR1 is at the brightness you care about. That is where OUT moves the most."
+  why "Why one more resistor" "With only LDR1 on the supply, OUT would stay at the supply voltage. Dividing the voltage with R1 lets a change of its resistance show as a change of voltage."
+  why "Why the CdS cell is at the bottom" "So that OUT goes down when it is bright. With R1 and LDR1 changed over, OUT goes up instead. Either way works, so take the one that suits your program."
+  care "It gives no exact figure" "Two CdS cells of the same type can differ by a factor of 2. Use them to tell light from dark, and set the threshold with the real part."
+  care "It takes a little time" "After it gets dark, the resistance takes from tens of ms to some seconds to rise all the way. To read a light that blinks, use a phototransistor."
+  care "It is not for products" "CdS contains cadmium, which many countries restrict. It is handy for learning and trying out, but for a product take a phototransistor or a sensor IC."
+  step "100 lx is a rather dim room. LDR1 has about 2 kΩ, and {I(R1)} flow through R1 and then LDR1."
+  step "The larger resistance gets more of the voltage: {V(VDD,OUT)} for R1 and {V(OUT)} for LDR1. The microcontroller reads those {V(OUT)}."
+  step "Shaded by a hand, at 10 lx, LDR1 goes up to 10 kΩ. That is the same as R1, so OUT is at just half the supply, {V(OUT)}."
+  step "In the gloom of 1 lx LDR1 has about 50 kΩ, and OUT goes up to {V(OUT)}."
+  step "By a window, at 1000 lx, OUT is down at {V(OUT)}. Where it is this bright, changes are small and hard to tell apart."
+  calc "The voltage at OUT, from the share that the present resistance of LDR1 has beside R1."
+  calc "The current that flows all the time. On a battery, turn the supply on only while reading."

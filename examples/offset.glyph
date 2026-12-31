@@ -1,0 +1,58 @@
+title オペアンプのオフセット：小さな電圧ほど、ずれが目立つ
+V1   SIG GND 5mV "小さな信号"
+V2   PLUS SIG 2mV "オフセット"
+OP1  OUT PLUS FB 0V 5V
+R1   OUT FB 99k
+R2   FB GND 1k
+
+@show
+  slider V1 0V..20mV
+  slider V2 -5mV..5mV
+  wave OUT
+  note "5 mV の信号を 100 倍にして、0.5 V にする回路です。ところが、出てくるのは 0.7 V です。"
+  note "本物のオペアンプは、2 つの入力が同じ電圧でも、わずかに違うものとして扱います。そのずれを、オフセット電圧と呼びます。図では、入力に直列に入れた V2 で表しました。実際に電池を入れるわけではなく、オペアンプの中にあるものです。"
+  note "オフセットも、信号と一緒に 100 倍されます。V2 を 0 にすると、OUT は計算どおりの 0.5 V になります。"
+
+@learn
+  need opamp virtual-short feedback gain prefix
+  need "オフセット電圧" "入力の 2 つのトランジスターを、まったく同じには作れないので生まれるずれです。同じ型番でも 1 個ずつ大きさが違い、プラスのこともマイナスのこともあります。データシートでは、入力オフセット電圧（V_OS、V_IO）と書かれています。"
+  why "なぜ、大きな信号では気にならないのか" "ずれは、信号の大きさによらず一定だからです。1 V の信号なら、2 mV は 0.2 % です。5 mV の信号では、40 % にもなります。小さな電圧を読む回路ほど、オフセットの小さい品が要ります。"
+  why "なぜ、倍率を上げても直らないのか" "信号とオフセットは、足された後で一緒に大きくなります。割合は変わりません。後の段でも、AD 変換の細かさでも、取り除けません。"
+  care "使う品の最大の値を見る" "よく使われる LM358 は最大 7 mV ほど、MCP6002 は ±4.5 mV です。典型値ではなく最大値で考えます。もっと小さくしたい時は、MCP6V01 のように自分でずれを直し続ける「ゼロドリフト」の品を選びます。オフセットは数 µV です。"
+  care "0 を測っておき、引く" "入力を 0 V にした時の OUT を読んで覚え、測った値から引きます。ただし、温度が変わるとオフセットも少し動くので、時々測り直します。"
+  care "マイナスのずれは、0 V の下に隠れる" "電源が 5 V だけだと、OUT は 0 V より下がれません。オフセットがマイナスなら、小さな信号は 0 V のまま消えてしまい、後から引くこともできません。入力を少し持ち上げておくと防げます。"
+  step "信号 SIG は {V(SIG)} ですが、オペアンプにはオフセットを足した {V(PLUS)} に見えます。"
+  step "オペアンプは、FB が同じ {V(FB)} になるまで OUT を上げます。その結果、OUT は {V(OUT)} です。欲しかった 0.5 V より、0.2 V 高くなりました。"
+  step V2=0 "オフセットのない、理想のオペアンプの時です。OUT は {V(OUT)} で、ちょうど 100 倍です。"
+  step V1=0 "信号を 0 V にしました。それでも OUT は {V(OUT)} です。この値を覚えておき、後で引けば、ずれを取り除けます。"
+  step V1=1mV V2=-2mV "オフセットがマイナスの品に当たった時です。1 mV の信号があるのに、OUT は {V(OUT)} のままで、何も見えません。"
+  calc G = 1 + R1 / R2 "倍率です。R1 と R2 の比で決まります。"
+  calc G * 5mV V "欲しい OUT です。"
+  calc G * 2mV V "オフセットのために、余分に出る電圧です。"
+  calc G * 7mV V "LM358 の最大のオフセット 7 mV なら、信号がなくてもこれだけ出ます。"
+
+@style
+  lang ja
+
+@text en
+  title The offset of an op-amp: the smaller the voltage, the more it matters
+  V1 "small signal"
+  V2 "offset"
+  note "This is to make 5 mV a hundred times larger, which is 0.5 V. Yet 0.7 V come out."
+  note "A real op-amp takes its two inputs as slightly different even when they are at the same voltage. That error is called the offset voltage. Here it is drawn as V2, in series with an input. You do not put a battery there: it is something inside the op-amp."
+  note "The offset is made a hundred times larger along with the signal. Set V2 to 0 and OUT is 0.5 V, as worked out."
+  need "Offset voltage" "It comes from the two transistors at the input, which can never be made quite the same. It differs from piece to piece even of one type, and may be plus or minus. Datasheets call it the input offset voltage (V_OS or V_IO)."
+  why "Why it does not matter with a large signal" "Because it is the same however large the signal is. For 1 V, 2 mV are 0.2 %. For 5 mV they are 40 %. The smaller the voltage you read, the smaller an offset you need."
+  why "Why more gain does not help" "Signal and offset are added first and then grow together, so their ratio stays. Neither a later stage nor a finer ADC can take it away."
+  care "Go by the largest value of your type" "The common LM358 has up to about 7 mV, and an MCP6002 ±4.5 mV. Go by the maximum, not the typical value. For less, take a zero-drift type such as the MCP6V01, which keeps correcting itself and has some µV."
+  care "Read the zero and subtract it" "Read OUT with 0 V at the input, keep that, and take it off what you measure. The offset moves a little with temperature, so do it again from time to time."
+  care "A minus offset hides below 0 V" "With nothing but a 5 V supply, OUT cannot go below 0 V. If the offset is minus, a small signal is lost at 0 V, and there is nothing to correct later. Lifting the input a little prevents that."
+  step "The signal SIG is {V(SIG)}, but with the offset added the op-amp sees {V(PLUS)}."
+  step "It raises OUT until FB is at the same {V(FB)}. That makes OUT {V(OUT)}, which is 0.2 V more than the 0.5 V we wanted."
+  step "An ideal op-amp with no offset. OUT is {V(OUT)}, just a hundred times the signal."
+  step "The signal is 0 V, and still OUT is {V(OUT)}. Keep this value and subtract it later, and the error is gone."
+  step "A piece with a minus offset. There is a signal of 1 mV, but OUT stays at {V(OUT)} and shows nothing."
+  calc "The gain, set by the ratio of R1 to R2."
+  calc "The OUT we want."
+  calc "What the offset adds to it."
+  calc "With the 7 mV an LM358 may have, this much comes out with no signal at all."

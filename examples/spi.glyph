@@ -26,8 +26,8 @@ pin FLASH.DO    MISO   output
   slider R2 10..47k
   slider C1 10p..200p
   wave SCK_F FLASH.CLK MCU.MISO
-  zoom 2u..10u "命令"
-  zoom 10u..18.5u "返事"
+  zoom 2u..10u "命令" "クロックが 8 回動く間、MISO はまだ意味のある値を出していません。MCU が命令を送っているところです。"
+  zoom 10u..18.5u "返事" "9 回目のクロックからは、MISO が動き始めます。FLASH が返事を 1 ビットずつ出しています。"
   at 12.7u "返事"
   measure falls FLASH.CLK is 16 "FLASH が数えたクロック"
   note "CS を Low にすると、FLASH が選ばれます。MCU が命令 0x9F（部品の番号を聞く）を 1 ビットずつ送り、FLASH が番号の最初の 0xEF を返します。どちらも、クロックが上がる時に読まれます。"
@@ -61,8 +61,8 @@ pin FLASH.DO    MISO   output
   R2 "calms the ringing"
   C1 "capacitance of the wiring"
   R3 "keeps it High without a reply"
-  zoom "command"
-  zoom "reply"
+  zoom "command" "Eight clocks go by, and MISO says nothing yet: the MCU is sending its command."
+  zoom "reply" "From the ninth clock on MISO moves. FLASH gives its reply, bit by bit."
   measure "Clocks that FLASH counted"
   note "CS going Low selects FLASH. The MCU sends the command 0x9F (which part are you?) one bit at a time, and FLASH replies with the first byte of its number, 0xEF. Both are read as the clock goes up."
   note "While it is not selected, or is taking the command, FLASH lets go of the reply line. R3 then keeps the line High."

@@ -1,8 +1,8 @@
 // What the page of examples looks through as its reader types. These go into the page as they stand, so they use nothing
 // from outside but each other.
 
-/** What a circuit is found by. `words`: its title, tags and parts; `notes`: all that is said about it. Both are folded. */
-export type Card = { name: string; group: string; level: number; tags: string[]; words: string; notes: string };
+/** What a circuit is found by. `at`: its place in the order to learn in; `words`: its title, tags and parts; `notes`: all that is said about it. Both are folded. */
+export type Card = { name: string; group: string; level: number; at: number; tags: string[]; words: string; notes: string };
 export type Wish = { find: string; group: string; levels: number[]; tags: string[] };
 
 /** One spelling for what is written in several: ｌｅｄ and LED, もーたー, モーター and モータ, 74HC-595 and 74hc595. */
@@ -15,4 +15,8 @@ export function wanted(cards: Card[], wish: Wish): { cards: Card[]; inNotes: boo
   const rest = cards.filter((c) => (!wish.group || c.group === wish.group) && (!wish.levels.length || wish.levels.includes(c.level)) && wish.tags.every((t) => c.tags.includes(t)));
   const named = rest.filter((c) => words.every((w) => c.words.includes(w)));
   return named.length ? { cards: named, inNotes: false } : { cards: rest.filter((c) => words.every((w) => (c.words + c.notes).includes(w))), inNotes: true };
+}
+/** The cards in the order to learn in, or with the easy ones first and those as easy in that order. */
+export function inOrder(cards: Card[], order: "easy" | "path"): Card[] {
+  return [...cards].sort((a, b) => (order === "easy" && a.level - b.level) || a.at - b.at);
 }

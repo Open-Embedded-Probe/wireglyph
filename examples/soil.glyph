@@ -1,0 +1,66 @@
+title 土の湿り気を、2 本の棒で読む
+R1   PWR OUT 10k
+R2   OUT GND 10k "土"
+C1   OUT GND 100n
+part MCU 3.3V
+pin MCU.D4 PWR output
+pin MCU.A0 OUT analog 12bit
+
+@drive
+  time 40m
+  MCU.D4 on 5m..15m
+
+@show
+  slider R2 1k..100k
+  wave PWR OUT
+  zoom 4m..9m "電源を入れた所" "PWR はすぐ上がり、OUT は少し遅れて落ち着きます。OUT が平らになってから読みます。"
+  at 12m
+  note "土に金属の棒を 2 本さすと、その間が抵抗になります。湿っているほど電気を通しやすく、抵抗は小さくなります。R1 との分圧で、その抵抗を電圧にして読みます。"
+  note "湿ると OUT は下がり、乾くと上がります。スライダーで R2 を動かすと、その様子が見えます。"
+  note "棒への電源は、いつもは切っておき、読む時だけ D4 から出します。流し続けると、棒が溶けてしまうからです。"
+
+@learn
+  need ohm divider adc output-pin capacitor
+  need "土の抵抗" "水に溶けた肥料や塩分が、電気を運びます。そのため抵抗は、水の量のほかに、土の種類、肥料、温度、棒の長さと間隔でも変わります。ここの 1 kΩ〜100 kΩ は、動きを見るために仮に決めた値です。"
+  why "なぜ、読む時だけ電源を入れるのか" "湿った土に直流を流すと、電気分解が起こります。プラスの側の棒から金属が少しずつ溶け出し、続ければ数日で使えなくなることもあります。読む間だけ流せば、流れる時間は何万分の 1 にもなります。"
+  why "なぜ、端子から直接電源を取れるのか" "流れる電流が、とても小さいからです。土の抵抗が 0 Ω に近くても、R1 があるので 0.33 mA より多くは流れません。もっと電流を使うセンサーなら、間にスイッチを入れます（[使う時だけセンサーに電源を入れる](power-switch.html)）。"
+  care "数は目安として使う" "何 % の水分かは、この値だけでは分かりません。使う鉢で、水やりの直後と、乾いて水が欲しい時の値を読んでおき、その間のどこかを水やりの目印にします。"
+  care "長く使うなら、静電容量の形を選ぶ" "金属を土に触れさせず、コンデンサーの容量の変わり方で測るセンサーがあります。溶けないので長持ちします。基板の切り口から水が入らないように、端を塗って防ぎます。"
+  care "ポンプと同時に読まない" "ポンプのモーターが動くと、電源と GND が揺れて値がずれます。止めてから読み、何回かの平均を取ります。"
+  step 2m "D4 は Low です。PWR も OUT も {V(OUT)} で、土に電流は流れていません。"
+  step 5.3m "D4 が High になったばかりです。C1 がたまる途中で、OUT はまだ {V(OUT)} です。ここで読むと、実際より湿っていると間違えます。"
+  step 12m "落ち着きました。R1 と土で 3.3 V を分けて、OUT は {V(OUT)} です。A0 で読むのは、この電圧です。土には {I(R2)} が流れています。"
+  step 12m R2=1k "水をやって、土の抵抗が 1 kΩ に減った時です。OUT は {V(OUT)} まで下がります。"
+  step 12m R2=100k "すっかり乾いて、100 kΩ に増えた時です。OUT は {V(OUT)} まで上がります。"
+  step 20m "読み終えて D4 を Low に戻しました。OUT は {V(OUT)} になり、次に読むまで電流は {I(R2)} です。"
+  calc OUT = 3.3V * R2 / (R1 + R2) V "落ち着いた時の OUT です。R1 と土の分圧で決まります。"
+  calc OUT / (3.3V / 2^12) "12 ビットの AD 変換で読んだ時の数です。"
+  calc 5 * C1 * R1 * R2 / (R1 + R2) s "OUT が落ち着くまでの時間のめやすです。C1 と、R1 と土を並列にした抵抗との積の、5 倍とします。"
+  calc 600s / 10ms "10 分に 1 回、10 ms だけ流すと、流れる時間はこの数の 1 に減ります。"
+
+@style
+  lang ja
+
+@text en
+  title Reading how wet soil is with two rods
+  R2 "soil"
+  zoom "as the supply comes on" "PWR rises at once, and OUT settles a little later. Read it once OUT is flat."
+  note "Two metal rods in the soil make a resistor of what is between them. The wetter it is, the better it conducts and the lower the resistance. Together with R1 it is a divider, which turns the resistance into a voltage."
+  note "OUT goes down as the soil gets wet and up as it dries. Move R2 with the slider to see it."
+  note "The rods have no supply most of the time. D4 gives it only for reading, since with a current all the time the rods would dissolve."
+  need "The resistance of soil" "It is the salts and fertiliser in the water that carry the current. So the resistance depends not only on the water but also on the kind of soil, the fertiliser, the temperature, and how long the rods are and how far apart. The 1 kΩ to 100 kΩ here are made up, to show what happens."
+  why "Why it is powered only for reading" "DC through wet soil causes electrolysis. Metal comes off the rod on the plus side little by little, and if this goes on the rod may be of no use after some days. With a current only while reading, it flows tens of thousands of times less long."
+  why "Why a pin can be the supply" "Because so little flows. Even if the soil were close to 0 Ω, R1 keeps it below 0.33 mA. For a sensor that takes more, put a switch in between ([Powering a sensor only while it is used](power-switch.html))."
+  care "Take the number as a hint" "It does not tell how many percent of water there are. Read it in your own pot just after watering, and again when the plant wants water, and choose a point between the two."
+  care "For long use take a capacitive one" "Some sensors keep their metal out of touch with the soil and measure how a capacitance changes. They do not dissolve, so they last. Coat the cut edges of the board to keep water out."
+  care "Do not read while a pump runs" "The motor of a pump shakes the supply and GND and puts the value off. Stop it first, then take the mean of several readings."
+  step "D4 is Low. PWR and OUT are both at {V(OUT)}, and nothing flows in the soil."
+  step "D4 has just gone High. C1 is still filling, and OUT is only at {V(OUT)}. Read now, the soil would seem wetter than it is."
+  step "It has settled. R1 and the soil divide the 3.3 V, and OUT is at {V(OUT)}, which is what A0 reads. {I(R2)} flow in the soil."
+  step "After watering, with the soil down to 1 kΩ. OUT falls to {V(OUT)}."
+  step "Quite dry, with the soil up at 100 kΩ. OUT rises to {V(OUT)}."
+  step "The reading is done and D4 is Low again. OUT is at {V(OUT)}, and until the next reading the soil has {I(R2)}."
+  calc "OUT once it has settled, by the divider of R1 and the soil."
+  calc "The number a 12-bit ADC gives for it."
+  calc "About how long OUT takes to settle: five times C1 multiplied by R1 and the soil in parallel."
+  calc "With 10 ms every 10 minutes, the current flows this many times less long."

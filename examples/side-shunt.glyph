@@ -1,0 +1,79 @@
+title シャント抵抗の置き場所：ローサイドとハイサイド
+power V12 12
+R5    V12 P1    10m assumed "配線"
+LOAD1 P1 LOW    1A 12V  "負荷"
+R1    LOW GND   100m max 1W "ローサイド"
+R3    P1 X1     24 "線が箱に触れる"
+SW1   X1 GND
+R2    V12 HIGH  100m max 1W "ハイサイド"
+LOAD2 HIGH GND  1A 12V "同じ負荷"
+R4    HIGH X2   24 "線が箱に触れる"
+SW2   X2 GND
+AMP1  OUT V12 HIGH 10 3.3V "電流検出アンプ"
+part MCU 3.3V
+pin MCU.A0 LOW analog 12bit
+pin MCU.A1 OUT analog 12bit
+
+@drive
+  time 4m
+  SW1 on 2m..3m
+  SW2 on 2m..3m
+
+@show
+  slider R1 R2 10m..200m
+  slider LOAD1 LOAD2 100m..2
+  wave LOW OUT
+  zoom 1.7m..3.3m "箱に触れている間" "LOW はまったく変わりませんが、OUT は上がります。箱へ漏れた電流が見えるのは、ハイサイドだけです。"
+  at 1m
+  note "同じ負荷の電流を、2 か所で測ります。上は負荷と GND の間（ローサイド）、下は電源と負荷の間（ハイサイド）に、シャント抵抗を入れています。"
+  note "ローサイドは、GND から見た電圧をそのまま読めるので簡単です。その代わり、負荷の GND の側が、本当の GND より少し高い所に浮きます。"
+  note "ハイサイドでは、負荷を GND につないだままにできます。その代わり、12 V のすぐ下にある小さな差を取り出す、専用のアンプが要ります。"
+  note "SW1 と SW2 は、負荷の線が GND につながった箱に触れて、電流が漏れたことを表します。ローサイドでは、漏れた電流が R1 を通らないので、気付けません。ハイサイドでは、必ず R2 を通るので分かります。"
+
+@learn
+  need shunt low-high-side ohm adc gain
+  why "なぜ、ハイサイドは分圧で読めないのか" "知りたいのは 12 V の中の 0.1 V だけだからです。12 V 全体を分圧すると、その 0.1 V も一緒に小さくなり、電源が少し揺れただけで隠れます。電流検出アンプは、2 点の差だけを取り出します。"
+  why "どちらを選ぶのか" "安く作りたくて、GND が少し浮いてもよいなら、ローサイドです。負荷とほかの機器が信号でつながっている時や、箱への漏れを見つけたい時は、ハイサイドです。モーターの IC では、スイッチの下に抵抗を置くローサイドがよく使われます。"
+  care "ローサイドでは、負荷の 0 V がずれる" "負荷がマイコンと信号をやり取りするなら、その電圧も R1 の分だけずれます。抵抗を大きくしすぎると、Low を Low と読めなくなります。"
+  care "アンプの入力が耐えられる電圧を見る" "ハイサイドの入力には、電源の電圧がそのままかかります。モーターを切った時の跳ね上がりも考えて、余裕のある IC を選びます。3.3 V で動く普通のオペアンプは、12 V の線にはつなげません。"
+  care "ローサイドの小さな電圧も、そのままでは粗い" "0.1 V は、12 ビットの AD 変換では 4095 のうち 120 ほどにしかなりません。細かく読みたい時は、ローサイドでもアンプで大きくします。GND の近くなので、普通のオペアンプで足ります。"
+  step 1m "ローサイドです。負荷を通った {I(LOAD1)} が、そのまま R1 を通って GND へ流れます。LOW は {V(LOW)} で、A0 がそのまま読めます。負荷の下の端は、この分だけ GND から浮いています。"
+  step 1m "ハイサイドです。R2 の両端の差は {V(V12,HIGH)} で、ローサイドと同じです。でも、GND から見た HIGH は {V(HIGH)} と高いので、AMP1 が差だけを 10 倍にして、OUT に {V(OUT)} を出します。"
+  step 2.5m "線が箱に触れて、R3 から {I(R3)} が漏れています。電源から出る電流は {I(R5)} に増えました。でも LOW は {V(LOW)} のままです。漏れた電流は、R1 の手前で GND へ抜けています。"
+  step 2.5m "ハイサイドでは、漏れた {I(R4)} も R2 を通ります。R2 の電流は {I(R2)}、OUT は {V(OUT)} に上がるので、MCU は異常に気付いて止められます。"
+  step 1m R1=200m R2=200m "抵抗を 2 倍にすると、LOW は {V(LOW)}、OUT は {V(OUT)} で、どちらも読みやすくなります。その分、負荷に届く電圧が減り、抵抗の熱も増えます。"
+  calc V(LOW)@1m / MCU * 4095 "A0 が読む数です。小さいので、読み方が粗くなります。"
+  calc V(V12,HIGH)@1m * AMP1 V "OUT の電圧です。差に倍率をかけます。"
+  calc 12V / (24Ω + 1Ω) A "箱へ漏れるおよその電流です。1 Ω は、触れた所の抵抗です。"
+
+@style
+  lang ja
+
+@text en
+  title Where to put a shunt resistor: low side and high side
+  R5 "wiring"
+  LOAD1 "load"
+  R1 "low side"
+  R3 "the wire touches the case"
+  R2 "high side"
+  LOAD2 "the same load"
+  R4 "the wire touches the case"
+  AMP1 "current sense amplifier"
+  zoom "while it touches the case" "LOW does not change at all, but OUT goes up. Only the high side sees the current that leaks to the case."
+  note "The current of the same load is measured in two places. At the top the shunt resistor is between the load and GND (low side), at the bottom between the supply and the load (high side)."
+  note "The low side is simple, as the voltage can be read straight from GND. In return, the lower end of the load floats a little above the real GND."
+  note "On the high side the load stays on GND. In return it takes an amplifier made for it, to pick out a small difference just below 12 V."
+  note "SW1 and SW2 stand for a wire of the load touching a case that is GND, so that current leaks away. On the low side that current does not go through R1, and nobody notices. On the high side it has to go through R2, and shows."
+  why "Why a divider will not do on the high side" "All you want to know is 0.1 V out of 12 V. Divide the whole 12 V, and that 0.1 V shrinks with it and is lost in the slightest ripple of the supply. A current sense amplifier takes only the difference between two points."
+  why "Which one to choose" "The low side, if it has to be cheap and GND may float a little. The high side, if the load has signals to other parts, or if a leak to the case has to be found. ICs for motors often use the low side, with the resistor below their switches."
+  care "On the low side the 0 V of the load is shifted" "If the load exchanges signals with the MCU, those are shifted by the voltage of R1 as well. With too large a resistor a Low is no longer read as Low."
+  care "See what the inputs of the amplifier can stand" "On the high side they get the full voltage of the supply. Think of the spikes as a motor is turned off too, and choose an IC with room to spare. An ordinary op-amp that runs on 3.3 V cannot go on a 12 V line."
+  care "The small voltage of the low side is read coarsely" "With 12 bits, 0.1 V is only about 120 of 4095. To read it finely, amplify it on the low side too. Close to GND an ordinary op-amp will do."
+  step "The low side. The {I(LOAD1)} of the load go on through R1 to GND. LOW is at {V(LOW)}, which A0 can read as it is. The lower end of the load floats above GND by just as much."
+  step "The high side. The difference across R2 is {V(V12,HIGH)}, as on the low side. But over GND, HIGH is far up at {V(HIGH)}, so AMP1 takes only the difference, makes it ten times as large, and gives {V(OUT)} at OUT."
+  step "The wire touches the case, and {I(R3)} leak away through R3. The supply now gives {I(R5)}. Yet LOW is still at {V(LOW)}: what leaks gets to GND before it comes to R1."
+  step "On the high side the {I(R4)} that leak go through R2 as well. Its current is up to {I(R2)} and OUT to {V(OUT)}, so the MCU can notice the fault and stop."
+  step "With twice the resistance LOW is at {V(LOW)} and OUT at {V(OUT)}, both easier to read. In return less voltage gets to the load, and the resistors give off more heat."
+  calc "The number that A0 reads. It is small, so the reading is coarse."
+  calc "The voltage of OUT: the difference, times the gain."
+  calc "About what leaks to the case. 1 Ω is the resistance where it touches."

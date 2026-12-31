@@ -18,6 +18,7 @@ pin ADC.IN   A  analog 12bit
   note "1 本の線に、抵抗と LED を足しました。High の間だけ、LED が光ります。"
   note "変わったことがもう 1 つあります。High の時の A が、3.3 V より少し低くなりました。端子から電流が流れ出すと、端子の中の小さな抵抗で、電圧が少し減るからです。"
   note "R1 のつまみを小さくしてみてください。電流が増えて明るくなり、その分、A の電圧はさらに下がります。"
+  note "R1 を数 Ω まで小さくすると、LED1 と MCU に赤いトゲトゲの印が付き、下に赤い文が出ます。流れる電流が、部品の耐えられる値（最大定格）を超えた、という警告です。電流を抑えるものが、端子の中の小さな抵抗だけになるからです。R1 を大きくすると消えます。"
 
 @learn
   need voltage current ohm led output-pin
@@ -39,6 +40,7 @@ pin ADC.IN   A  analog 12bit
   note "A resistor and an LED have been added to the wire. The LED is lit while the pin is High."
   note "Something else has changed too: a High on A is now a little below 3.3 V. A current flows out of the pin, and the small resistance inside the pin takes some of the voltage."
   note "Make R1 smaller with the slider. More current flows, the LED gets brighter, and A falls a little further."
+  note "Take R1 down to a few ohms, and LED1 and the MCU get a red burst, with a red sentence below. It is a warning: the current is more than the part can stand, its maximum rating. Only the small resistance inside the pin is left to hold it back. Make R1 larger, and it goes away."
   why "Why the bare wire lost nothing" "The ADC takes next to no current, and without a current a resistance takes no voltage. The LED does take one, and so the 25 Ω inside the pin (assumed) begins to show."
   care "The voltage of a High depends on the current" "A datasheet gives it with a condition, such as “at up to 8 mA”. The more LEDs and other parts there are on one pin, the lower its High."
   care "No LED on a line to be measured exactly" "To tell High from Low, a small loss does no harm. Where the voltage itself matters, put the LED on another pin."

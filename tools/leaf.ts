@@ -10,7 +10,7 @@ import { WORDS as FIXED } from "../src/words.ts";
 import "../src/languages.ts";
 import { entries, LANGS, LEVELS, stars, type Words } from "./catalog.ts";
 import { CHAPTERS, GLOSSARY, type Piece } from "./guide.ts";
-import { GOALS, namesIn, needsOf, newIn, STAGES, WAY, type Stage } from "./path.ts";
+import { before, GOALS, namesIn, needsOf, newIn, STAGES, WAY, type Stage } from "./path.ts";
 import { WAYS, waysOf } from "./ways.ts";
 
 const HOME = "https://github.com/Open-Embedded-Probe/wireglyph";
@@ -104,7 +104,7 @@ ${s.parts.map((p) => `${both("h3", p.title)}<div class="why">${both("p", p.why)}
 <section id="map">${both("h2", { ja: "全体の地図", en: "The whole map" })}
 ${both("h3", { ja: `土台：みんな同じ順に（${main(ground)} 個から）`, en: `The ground: the same order for everyone (${main(ground)} circuits to begin with)` })}<ol class="walk">${ground.map((s) => `<li><a href="#s-${s.id}">${both("span", s.title)}</a></li>`).join("")}</ol>
 ${both("h3", { ja: "系統：好きなものから", en: "The branches: whichever you like" })}<ul class="cards">${branches.map((s) => `<li><h4><a href="#s-${s.id}">${both("span", s.title)}</a></h4>${both("p", s.aim)}${s.after[0] === last.id ? "" : after(s)}</li>`).join("")}</ul></section>
-<section id="goals">${both("h2", { ja: "作りたいものから選ぶ", en: "Begin with what you want to make" })}${both("p", { ja: "目的に近い道を、順に進みます。分からない言葉が出たら、土台に戻ってください。", en: "Take the way closest to what you have in mind. When you miss something, go back to the ground." })}
+<section id="goals">${both("h2", { ja: "作りたいものから選ぶ", en: "Begin with what you want to make" })}${both("p", { ja: "目的に近い道を、順に進みます。土台を通った後がいちばん楽ですが、先にここから始めてもかまいません。分からない言葉が出たら、それぞれのページの下にある「もっと簡単な回路で、先に見る」から戻れます。", en: "Take the way closest to what you have in mind. It is easiest after the ground, but you may begin here. When you miss something, each page has at its foot the easier circuits where it is seen first." })}
 <ul class="cards wide">${GOALS.map((g) => `<li>${both("h4", g.title)}${both("p", g.why)}<ol>${namesIn(g.way).map((n) => `<li><a href="${n}.html">${both("span", titleOf(n))}</a></li>`).join("")}</ol></li>`).join("")}</ul></section>
 ${STAGES.map(stage).join("\n")}`;
   return page("path", PAGES.path, body, `const DONE="wireglyph-done",WAY=${JSON.stringify(WAY.map((x) => [x.name, x.core ? 1 : 0]))},boxes=[...document.querySelectorAll("[data-done]")];
@@ -135,8 +135,8 @@ export function guide(): string {
     if ("circuit" in p) return `<figure>${pictures(p.circuit)}<figcaption>${both("span", p.says)}</figcaption></figure>`;
     return `<ul class="shapes">${p.symbols.map((s) => `<li><div>${pictures(s.source)}</div><div>${s.key ? `<h4><a href="#${s.key}">${both("span", s.name)}</a></h4>` : both("h4", s.name)}${both("p", s.does)}</div></li>`).join("")}</ul>`;
   };
-  // where a word is of use: the main circuits first, in the order of the way
-  const uses = (key: string) => [...WAY.filter((x) => x.core), ...WAY.filter((x) => !x.core)].filter((x) => needsOf(x.name).includes(key)).slice(0, 4);
+  // where a word is of use: the easy circuits first, and of those as easy the main ones, in the order of the way
+  const uses = (key: string) => WAY.filter((x) => needsOf(x.name).includes(key)).sort((a, b) => entries().get(a.name)!.level - entries().get(b.name)!.level || +b.core - +a.core).slice(0, 4);
   const word = (key: string) => `<details id="${key}"><summary>${both("span", wordOf(key))}</summary>${both("p", { ja: KNOWLEDGE.ja![key]!.text, en: KNOWLEDGE.en![key]!.text })}${KNOWLEDGE.ja![key]!.sum ? both("p", { ja: KNOWLEDGE.ja![key]!.sum!, en: KNOWLEDGE.en![key]!.sum ?? KNOWLEDGE.ja![key]!.sum! }).replaceAll('<p class="', '<p class="sum ') : ""}<p class="say">${both("span", { ja: "使う回路：", en: "Used in: " })}${uses(key).map((x) => `<a href="${x.name}.html">${both("span", titleOf(x.name))}</a>`).join(LANGS.map((k) => `<span class="${k}">${k === "ja" ? "、" : "; "}</span>`).join(""))}</p></details>`;
   const chapters = [...CHAPTERS.map((c) => ({ id: c.id, title: c.title })), { id: "c-words", title: { ja: "用語集", en: "Glossary" } }];
   const body = `${both("p", { ja: "回路図を初めて見る人が、このサイトの回路を理解するために、先に知っておくとよいことをまとめました。全部を覚える必要はありません。", en: "What helps to know before the circuits on this site, for one who has never read a schematic. There is no need to remember all of it." }).replaceAll('<p class="', '<p class="lead ')}
@@ -151,9 +151,9 @@ $("open").onclick=()=>{for(const d of document.querySelectorAll("details"))d.ope
 /** Under a circuit: where it stands in the order to learn in, and those before and after it. In English for all languages but Japanese. */
 export function around(name: string): string {
   const k = WAY.findIndex((x) => x.name === name); if (k < 0) return "";
-  const { stage, part } = WAY[k]!, near = (at: number, words: Words) => { const x = WAY[at]; return x && (x.stage === stage || (x.stage.ground && stage.ground)) ? `<p>${both("span", words)} <a href="${x.name}.html">${both("span", titleOf(x.name))}</a></p>` : ""; };
-  return `<style>.around{margin:28px 0 0;padding:12px 16px;border:1px solid var(--line);border-radius:10px;font-size:14px}.around p{margin:3px 0}.around a{color:var(--wire)}html[lang=ja] .around .en,html:not([lang=ja]) .around .ja{display:none}@media print{.around{display:none}}</style>
-<nav class="around"><p><a href="path.html#${name}">${both("span", PAGES.path)}</a>${LANGS.map((l) => `<span class="${l}" lang="${l}">${l === "ja" ? "：" : ": "}${esc(numbered(stage)[l])}${l === "ja" ? "　›　" : " › "}${esc(part.title[l])}</span>`).join("")}</p>${near(k - 1, { ja: "前の回路：", en: "Before this:" })}${near(k + 1, { ja: "次の回路：", en: "Next:" })}${waysOf(name).map((x) => `<p>${both("span", { ja: "ほかの方法と比べる：", en: "Compare the ways:" })} <a href="ways.html#${x.id}">${both("span", x.title)}</a></p>`).join("")}<p><a href="guide.html">${both("span", PAGES.guide)}</a></p></nav>`;
+  const easier = [...before(name)].slice(-6), { stage, part } = WAY[k]!, near = (at: number, words: Words) => { const x = WAY[at]; return x && (x.stage === stage || (x.stage.ground && stage.ground)) ? `<p>${both("span", words)} <a href="${x.name}.html">${both("span", titleOf(x.name))}</a></p>` : ""; };
+  return `<style>.around{margin:28px 0 0;padding:12px 16px;border:1px solid var(--line);border-radius:10px;font-size:14px}.around p{margin:3px 0}.around ul{margin:2px 0 6px;padding-left:1.4em}.around a{color:var(--wire)}html[lang=ja] .around .en,html:not([lang=ja]) .around .ja{display:none}@media print{.around{display:none}}</style>
+<nav class="around"><p><a href="path.html#${name}">${both("span", PAGES.path)}</a>${LANGS.map((l) => `<span class="${l}" lang="${l}">${l === "ja" ? "：" : ": "}${esc(numbered(stage)[l])}${l === "ja" ? "　›　" : " › "}${esc(part.title[l])}</span>`).join("")}</p>${near(k - 1, { ja: "前の回路：", en: "Before this:" })}${near(k + 1, { ja: "次の回路：", en: "Next:" })}${waysOf(name).map((x) => `<p>${both("span", { ja: "ほかの方法と比べる：", en: "Compare the ways:" })} <a href="ways.html#${x.id}">${both("span", x.title)}</a></p>`).join("")}${easier.length ? `<p>${both("span", { ja: "もっと簡単な回路で、先に見る：", en: "Seen first in an easier circuit:" })}</p><ul>${easier.map(([to, keys]) => `<li>${keys.map((key) => both("span", wordOf(key))).join(LANGS.map((l) => `<span class="${l}">${l === "ja" ? "、" : ", "}</span>`).join(""))} → <a href="${to}.html">${both("span", titleOf(to))}</a></li>`).join("")}</ul>` : ""}<p><a href="guide.html">${both("span", PAGES.guide)}</a></p></nav>`;
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) { writeFileSync("examples/path.html", path()); writeFileSync("examples/ways.html", ways()); writeFileSync("examples/guide.html", guide()); }

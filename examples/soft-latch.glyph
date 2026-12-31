@@ -18,8 +18,8 @@ pin MCU.KEEP  KEEP  output
 @show
   slider R1 10k..1M
   wave GATE VDD LOAD1
-  zoom 0..200m "ボタンを押した時"
-  zoom 400m..500m "自分で切る時"
+  zoom 0..200m "ボタンを押した時" "ボタンで GATE が下がり、VDD が上がります。指を離した後も、マイコンが GATE を下げ続けています。"
+  zoom 400m..500m "自分で切る時" "GATE が電池の電圧へ戻り、VDD と LOAD1 の電流がなくなります。"
   at 300m
   measure current LOAD1 min 15m
   note "ボタンを押すと M1 のゲートが GND につながり、M1 がオンになってマイコンに電源が入ります。マイコンは起動したらすぐ KEEP を High にします。すると Q1 が同じゲートを引き続けるので、ボタンを離しても電源は切れません。"
@@ -48,8 +48,8 @@ pin MCU.KEEP  KEEP  output
 
 @text en
   title On by a button, off by the MCU itself
-  zoom "the button is pressed"
-  zoom "it turns itself off"
+  zoom "the button is pressed" "The button takes GATE down and VDD goes up. After the finger is gone, the microcontroller keeps GATE down."
+  zoom "it turns itself off" "GATE goes back to the voltage of the battery, and VDD and the current of LOAD1 are gone."
   SW1 "power button"
   R3 "keeps it off while the MCU has no power"
   LOAD1 "the MCU and what is around it"

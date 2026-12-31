@@ -13,7 +13,7 @@ LOAD1  AVDD GND  2mA 3.3V  "AD 変換の電源"
   slider FB1 60..2k
   toggle C1
   wave VDD AVDD
-  zoom 1.8u..2u "細かく見る"
+  zoom 1.8u..2u "細かく見る" "VDD は大きく波打っていますが、AVDD はほとんどまっすぐです。"
   at 1.9u
   measure swing AVDD 1u..2u
   note "マイコンの中では、信号が切り替わるたびに電源が細かく揺れます。その揺れがアナログの電源に入ると、AD 変換の値がばらつきます。"
@@ -46,7 +46,7 @@ LOAD1  AVDD GND  2mA 3.3V  "AD 変換の電源"
   V1 "a supply with noise"
   FB1 "ferrite bead"
   LOAD1 "supply of an ADC"
-  zoom "close up"
+  zoom "close up" "VDD goes up and down a lot, and AVDD hardly at all."
   note "Each time a signal inside an MCU goes over, its supply shakes a little. Where that gets into the analog supply, the readings of the ADC scatter."
   note "A ferrite bead lets a steady current through as it is and holds back only what is of a high frequency. The 600 Ω of its datasheet is its value at 100 MHz. What it holds back becomes heat."
   note "FB1 alone is not enough. It works together with C1, which leads to GND what gets through FB1. Take C1 out, and the ripple is not much smaller than before."

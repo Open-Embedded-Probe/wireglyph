@@ -20,8 +20,8 @@ pin U1.GPA0  LED  output
 @show
   slider R3 100..10k
   wave SDA SCL LED
-  zoom 0..320u "GPA0 を出力にする"
-  zoom 330u..650u "High にする"
+  zoom 0..320u "GPA0 を出力にする" "SDA と SCL は動いていますが、LED は 0 V のままです。端子の向きを決めているだけだからです。"
+  zoom 330u..650u "High にする" "最後のバイトが届いた瞬間に、LED が High になります。"
   at 630u "High にする"
   measure current LED1 max 25m
   note "MCP23017 は、I2C の 2 本の線で、端子を 16 本増やす IC です。どれも出力に使えます。入力にも使えますが、新しいデータシートでは GPA7 と GPB7 だけは出力専用なので、入力は 14 本までと考えます。A0 から A2 で番地を変えると、同じ 2 本に 8 個までつなげます。3 本とも GND なら 0x20 番地です。"
@@ -51,8 +51,8 @@ pin U1.GPA0  LED  output
 
 @text en
   title More output pins, with an IC on I2C
-  zoom "GPA0 made an output"
-  zoom "set High"
+  zoom "GPA0 made an output" "SDA and SCL move, but LED stays at 0 V: this only makes the pin an output."
+  zoom "set High" "LED goes High the moment the last byte has arrived."
   note "The MCP23017 adds sixteen pins over the two wires of I2C. All of them can be outputs, and all but GPA7 and GPB7 inputs: newer datasheets have those two as outputs only. A0 to A2 change its address, so that up to eight of them share the wires. With all three at GND it is 0x20."
   note "The MCU sends the address, the number of a place inside (a register), and what to put there. After each byte the IC answers by pulling SDA Low. Where no answer comes, the address or the wiring is wrong."
   note "At first all of its pins are inputs. 0xFE written to IODIRA, at 0x00, makes GPA0 an output. Then 0x01 is written to GPIOA, at 0x12, and as the clock of the last answer goes down, the LED lights up."

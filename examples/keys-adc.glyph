@@ -20,8 +20,8 @@ pin MCU.A0  KEY  analog 12bit
   slider R2 470..47k
   slider R3 470..47k
   wave KEY
-  zoom 25m..75m "SW2 と SW3"
-  zoom 75m..99m "2 つ一緒に"
+  zoom 25m..75m "SW2 と SW3" "KEY が、SW2 と SW3 で違う高さに止まります。この高さの違いで、どのボタンかを見分けます。"
+  zoom 75m..99m "2 つ一緒に" "KEY は、SW2 だけの時とほとんど同じ高さです。2 つ一緒に押されると、見分けられません。"
   at 40m
   note "ボタンごとに抵抗が違うので、押したボタンによって KEY の電圧が変わります。MCU は、その電圧を数字で読んで、どれが押されたかを見分けます。"
   note "数字は、何も押さないと 4095、SW1 で約 1、SW2 で約 1309、SW3 で約 2457 です。プログラムでは、ぴったりの数ではなく、間で区切って見分けます。抵抗のばらつきで少しずれるからです。"
@@ -51,8 +51,8 @@ pin MCU.A0  KEY  analog 12bit
 
 @text en
   title Reading three buttons with a single pin
-  zoom "SW2 and SW3"
-  zoom "both at once"
+  zoom "SW2 and SW3" "KEY stops at one height for SW2 and at another for SW3. By that height the buttons are told apart."
+  zoom "both at once" "KEY is at almost the same height as with SW2 alone. Two pressed at once cannot be told apart."
   note "Each button has a resistor of its own, so the voltage of KEY depends on which one is pressed. The MCU reads it as a number and tells the buttons apart by it."
   note "The number is 4095 with none pressed, about 1 with SW1, 1309 with SW2 and 2457 with SW3. A program does not look for these very numbers but for ranges around them, because no resistor is exact."
   note "SW2 and SW3 together give about 1079, close to SW2 alone. While SW1 is pressed the others cannot be seen. Buttons that are pressed at the same time need a pin each."

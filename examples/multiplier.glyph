@@ -18,7 +18,7 @@ R1   OUT GND  100k   "使う側"
   slider V1 100Hz..10kHz
   wave IN OUT together
   wave B
-  zoom 0..8m "たまっていく所"
+  zoom 0..8m "たまっていく所" "B と OUT は、IN が揺れるたびに階段のように上がり、1 段ずつ小さくなっていきます。"
   at 38.25m
   measure high B
   measure high OUT
@@ -50,7 +50,7 @@ R1   OUT GND  100k   "使う側"
 @text en
   title Diodes and capacitors stacked up to four times the voltage
   R1 "what uses it"
-  zoom "filling up"
+  zoom "filling up" "B and OUT go up like a staircase, one step for each swing of IN, and the steps get smaller."
   note "It is two voltage doublers, one on top of the other. The first makes about 8.7 V at B, the second puts 8.7 V more on that."
   note "With more stages it gets to thousands of volts. No diode or capacitor has more than about 10 V across it, the whole of the swing, so none has to stand a high voltage."
   note "Each diode takes some 0.6 V, and the more stages, the less current can be had. A higher frequency of V1 carries more often in a second, and that helps a little."

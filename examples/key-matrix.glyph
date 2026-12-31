@@ -29,8 +29,8 @@ pin MCU.COL3  COL3  input
 
 @show
   wave COL1 COL2 COL3
-  zoom 0..1m "1 行目を調べている間"
-  zoom 1m..2m "2 行目を調べている間"
+  zoom 0..1m "1 行目を調べている間" "SW5 が押されても、COL1 から COL3 はどれも High のままです。1 行目を引いている間は、2 行目のボタンは見えません。"
+  zoom 1m..2m "2 行目を調べている間" "ROW2 を引いた所で、COL2 だけが下がります。行 2 と列 2 の交わる所、SW5 が押されていると分かります。"
   at 1.5m
   measure falls MCU.COL2 is 2
   note "1 行ずつ順番に GND へ引いて、その間に列を読みます。2 行目を引いている時に COL2 が Low なら、押されているのは 2 行目と 2 列目の交わる所、SW5 だと分かります。"
@@ -58,8 +58,8 @@ pin MCU.COL3  COL3  input
 
 @text en
   title A matrix of keys: nine buttons on six pins
-  zoom "looking at row 1"
-  zoom "looking at row 2"
+  zoom "looking at row 1" "Though SW5 is pressed, COL1 to COL3 all stay High. While row 1 is pulled, a button in row 2 is not seen."
+  zoom "looking at row 2" "As ROW2 is pulled, COL2 alone goes down. That is where row 2 meets column 2: SW5."
   note "The rows are pulled to GND one after another, and meanwhile the columns are read. If COL2 is Low while row 2 is pulled, the button pressed is where row 2 and column 2 meet: SW5."
   note "With a pin for each button, nine buttons would take nine pins. This way three rows and three columns do, six in all. The more buttons, the more it saves: 64 of them take only 16 pins."
   note "A row that is not pulled is let go of, not driven High. Driven High, it would be joined to the row that is Low by two buttons pressed in one column, and a large current would flow."

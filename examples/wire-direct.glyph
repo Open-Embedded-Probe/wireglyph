@@ -1,4 +1,4 @@
-title MCU と ADC の直結でも、信号は少し鈍る
+title MCU と ADC の直結：すばやくたまり、すばやく抜ける
 C1    A   GND  20p  assumed "配線と端子"
 part MCU  3.3V
 part ADC  3.3V
@@ -6,45 +6,57 @@ pin MCU.PA5  A  output 40
 pin ADC.IN   A  analog 12bit
 
 @drive
-  time 2u
-  MCU.PA5 on 200n..700n 1.2u..1.7u
+  time 3.5u
+  MCU.PA5 on 500n..2u
 
 @show
   slider C1 5p..1n
-  wave A
-  zoom 190n..230n "立ち上がり"
-  at 201n
+  wave A C1
+  zoom 490n..570n "High になる時" "A が真上に上がるのではなく、少し丸く上がるのが見えます。その間だけ C1 に電流が流れ込んでいて、これが充電です。"
+  zoom 1.99u..2.07u "Low になる時" "今度は A が少し丸く下がります。C1 の電流は 0 より下、つまり逆向きです。たまっていた電荷が、端子を通って GND へ抜けていて、これが放電です。"
+  at 501n
   measure rise A
-  note "線 1 本の直結を、時間をうんと細かくして見ています。電圧は一瞬では変わらず、わずかに丸く立ち上がります。"
-  note "点線の C1 は、付けた部品ではありません。配線と端子は、何もしなくても、小さなコンデンサーの働きをします。バケツに水がたまるまで水面が上がらないように、そこに電気がたまるまで、電圧は上がりきりません。"
-  note "C1 のつまみを大きくしてみてください。線を長くしたり、つなぐ部品を増やしたりした時と同じで、鈍りが大きくなります。"
+  note "線 1 本の直結を、時間をうんと細かくして見ます。全体の波形では A はただの四角に見えます。でも、下の「High になる時」のボタンで拡大すると、電圧が一瞬では変わっていないのが分かります。"
+  note "点線の C1 は、付けた部品ではありません。配線と端子は、何もしなくても、電荷（電気のつぶ）を少しためる入れ物の働きをします。水を入れるコップのように、電荷がたまった分だけ電圧が上がり、抜けた分だけ下がります。"
+  note "High にすると、端子から電荷が流れ込んで、たまります（充電）。Low にすると、たまった電荷が端子から GND へ抜けます（放電）。直結では、どちらも同じくらいすばやく終わります。"
+  note "線の途中に抵抗を入れると、両方とも遅くなります（[MCU と ADC の間に抵抗：ゆっくりたまり、ゆっくり抜ける](wire-resistor.html)）。端子が High を出さず、抵抗で引き上げる形にすると、たまる時だけ遅くなります（[プルアップの線：ゆっくりたまり、すっと抜ける](wire-pullup.html)）。"
 
 @learn
-  need voltage capacitor stray rc-time output-pin
-  why "なぜ直結でも、電流が抑えられるのか" "出力の端子の中に、数十 Ω の抵抗があるからです。図では 40 Ω としています。抵抗のない出力はないので、鈍りをなくすことはできません。"
-  care "ふだんは気にしなくてよい" "この図の鈍りは、数 ns です。LED を光らせるだけなら、まったく困りません。線が長い時、信号が速い時、大きな抵抗やコンデンサーを付けた時に、目に見える遅れになります。"
-  care "オシロスコープを当てると、少し増える" "測るためのプローブにも、10 pF ほどの容量があります。実物より少し鈍って見えます。"
-  step 150n "PA5 は Low です。A は {V(A)} で、C1 は空です。"
-  step 201n "High になって、わずか 1 ns です。C1 に {I(C1)} が流れ込んでいる途中で、A はまだ {V(A)} です。"
-  step 220n "20 ns たちました。C1 がいっぱいになって電流は止まり、A は {V(A)} です。"
-  step 220n C1=1n "C1 を 50 倍の 1 nF にすると、同じ 20 ns 後でも、まだ {V(A)} です。"
-  calc 40Ω * C1 s "抵抗 × 容量です。この時間で、電圧は 63 % まで上がります。"
+  need voltage capacitor charge stray rc-time output-pin
+  why "なぜ、一瞬では変わらないのか" "電圧を変えるには、その分の電荷を C1 に入れるか、抜くかしないといけないからです。出力の端子の中には数十 Ω の抵抗があり（図では 40 Ω）、一度に流せる量が限られます。"
+  why "なぜ、上がる時と下がる時が同じなのか" "High の時は端子の中のスイッチが電源に、Low の時は GND に、同じくらいの抵抗でつなぐからです。入る道と抜ける道の細さが同じなら、かかる時間も同じです。実物では、少し違うこともあります。"
+  care "ふだんは気にしなくてよい" "この図でかかる時間は、数 ns（10 億分の数秒）です。LED を光らせるだけなら、まったく困りません。線が長い時、信号が速い時、抵抗を付けた時に、目に見える遅れになります。"
+  care "オシロスコープを当てると、少し遅くなる" "測るためのプローブにも、10 pF ほどの容量があります。入れ物が大きくなるので、実物より少し丸く見えます。"
+  step 250n "PA5 は Low です。C1 は空で、A は {V(A)} です。電流も流れていません。"
+  step 501n "High になって、わずか 1 ns です。端子から C1 へ {I(C1)} が流れ込み、電荷がたまっている途中です。A はまだ {V(A)} です。"
+  step 520n "20 ns たちました。C1 は 3.3 V の分までいっぱいになり、電流は止まりました。A は {V(A)} です。"
+  step 2.001u "Low になって 1 ns です。C1 にたまっていた電荷が、端子を通って GND へ {I(C1)} で抜けていきます。A は {V(A)} まで下がったところです。"
+  step 2.02u "20 ns たつと、C1 は空になり、A は {V(A)} です。たまるのも抜けるのも、同じくらいの時間でした。"
+  step 520n C1=1n "C1 を 50 倍の 1 nF にすると、入れ物が大きいので、同じ 20 ns 後でもまだ {V(A)} です。"
+  calc C1 * MCU C "いっぱいになった時に、C1 にたまっている電荷です。容量 × 電圧です。"
+  calc 40Ω * C1 s "抵抗 × 容量です。この時間で、電圧は変わる分の 63 % まで進みます。上がる時も下がる時も同じです。"
 
 @style
   lang ja
 
 @text en
-  title Even a direct wire from MCU to ADC blunts a signal
+  title MCU straight to ADC: quick to fill, quick to empty
   C1 "wire and pins"
-  zoom "the rise"
-  note "The single wire once more, now with the time drawn out very far. The voltage does not change at once; it rises with a slight curve."
-  note "C1, in dotted lines, is no part that anyone put there. Wires and pins act as a small capacitor all by themselves, and as a bucket takes time to fill, the voltage takes time to get to the top."
-  note "Make C1 larger with the slider. It is as if the wire were longer or had more parts on it, and the signal gets blunter."
-  why "Why the current is limited even so" "There is a resistance of some tens of ohms inside an output pin, taken as 40 Ω here. No output is without it, so some of this is always there."
-  care "Most of the time you can forget it" "It is a matter of a few ns here. For lighting an LED it does not matter at all. It becomes a delay you can see with a long wire, a fast signal, or a large resistor or capacitor."
-  care "An oscilloscope adds a little" "Its probe has a capacitance of its own, about 10 pF. The signal looks a little blunter than it is without it."
-  step "PA5 is Low. A is at {V(A)} and C1 is empty."
-  step "It is only 1 ns after the change to High. {I(C1)} are flowing into C1, and A is still at {V(A)}."
-  step "After 20 ns C1 is full, the current has stopped, and A is at {V(A)}."
-  step "With C1 50 times as large, 1 nF, A is only at {V(A)} after the same 20 ns."
-  calc "The resistance times the capacitance. In this time the voltage gets to 63 %."
+  zoom "going High" "A does not go straight up but in a slight curve. Only during that time does a current flow into C1: it is being charged."
+  zoom "going Low" "Now A goes down in a slight curve. The current of C1 is below 0, the other way round: the charge in it leaves through the pin to GND. It is being discharged."
+  note "The single wire, with the time drawn out very far. In the whole of the waves A looks plainly square. But look closer with the button “going High” below, and you see that the voltage does not change at once."
+  note "C1, in dotted lines, is no part that anyone put there. Wires and pins hold a little charge all by themselves, as a glass holds water: the voltage goes up by as much as flows in, and down by as much as flows out."
+  note "On a High, charge flows in from the pin and collects (charging). On a Low, it leaves through the pin to GND (discharging). With a direct wire both are over about equally fast."
+  note "A resistor in the wire slows down both ([A resistor between MCU and ADC: slow to fill, slow to empty](wire-resistor.html)). Where the pin gives no High and a resistor pulls the wire up instead, only the filling gets slow ([A wire with a pull-up: slow to fill, quick to empty](wire-pullup.html))."
+  why "Why it does not change at once" "To change the voltage, charge has to go into C1 or come out of it. Inside an output pin there is a resistance of some tens of ohms (40 Ω here), so only so much can flow at a time."
+  why "Why up and down take the same" "The switches inside the pin join the wire to the supply for a High and to GND for a Low, through about the same resistance. Where the way in is as narrow as the way out, they take as long. In a real pin they may differ a little."
+  care "Most of the time you can forget it" "It takes a few ns here, a few billionths of a second. For lighting an LED it does not matter at all. It becomes a delay you can see with a long wire, a fast signal or a resistor."
+  care "An oscilloscope slows it a little" "Its probe has a capacitance of its own, about 10 pF. There is more to fill, so the signal looks a little rounder than it is without it."
+  step "PA5 is Low. C1 is empty, A is at {V(A)}, and no current flows."
+  step "It is only 1 ns after the change to High. {I(C1)} flow from the pin into C1, which is filling up. A is still at {V(A)}."
+  step "After 20 ns C1 is as full as 3.3 V makes it, the current has stopped, and A is at {V(A)}."
+  step "It is 1 ns after the change to Low. The charge in C1 leaves through the pin to GND, at {I(C1)}. A has come down to {V(A)}."
+  step "After 20 ns C1 is empty and A is at {V(A)}. Filling and emptying have taken about the same time."
+  step "With C1 50 times as large, 1 nF, there is more to fill, and A is only at {V(A)} after the same 20 ns."
+  calc "The charge in C1 once it is full: its capacitance times the voltage."
+  calc "The resistance times the capacitance. In this time the voltage gets 63 % of its way, up as well as down."

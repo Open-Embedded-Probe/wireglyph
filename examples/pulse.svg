@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1132" height="348" viewBox="-64 -20 1132 348" role="img" lang="ja">
+<title>指先の光で、脈を測る</title>
+<desc>I1 100 µA ±1 µA 1.2 Hz 指を通った光: VCC - S; R1 10 kΩ: S - GND; C1 4.7 µF: S - P; R2 47 kΩ: P - MID; R5 10 kΩ: VCC - MID; R6 10 kΩ: MID - GND; C3 100 µF: MID - GND; OP1 3.3 V: OUT - P - N; R3 680 kΩ: OUT - N; C2 100 nF: OUT - N; R4 6.8 kΩ: N - MID; MCU.ADC (analog): OUT</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.frame rect{stroke-width:1.4;stroke-dasharray:6 4}.frame text{font-weight:650}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env,.frame rect{stroke:#6a7280}.frame rect{fill:#f1f4f6}.frame .pin{fill:#1d222b}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env,.frame rect{stroke:#93a0b3}.frame rect{fill:#1b212d}.frame .pin{fill:#e4e8ef}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="-64" y="-20" width="1132" height="348"/>
+<linearGradient id="MCU-fill" gradientUnits="userSpaceOnUse" x1="1040" y1="0" x2="950" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="MCU-line" gradientUnits="userSpaceOnUse" x1="1040" y1="0" x2="950" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M1040 110H878A8 8 0 0 0 870 118V242A8 8 0 0 0 878 250H1040" fill="url(#MCU-fill)" stroke="url(#MCU-line)" stroke-width="1.5"/>
+<g id="MCU"><title>MCU</title>
+  <g id="MCU.ADC"><title>MCU.ADC</title>
+  <path class="w" d="M928 180H870"/>
+  <path class="s" d="M928 180L938 167H962V193H938Z"/>
+  <path class="a" d="M962 180H1006"/>
+  <text class="n" x="948" y="184.5" text-anchor="middle">AD</text>
+</g>
+  <text x="884" y="135" text-anchor="start"><tspan class="id">MCU</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+  <text class="pin" x="880" y="171" text-anchor="start">ADC</text>
+</g>
+<g id="net-VCC"><title>VCC</title>
+  <path class="w" d="M0 50V85"/>
+  <path class="w" d="M340 50V85"/>
+</g>
+<g id="net-S"><title>S</title>
+  <path class="w" d="M0 180H70"/>
+  <path class="w" d="M0 145V180"/>
+  <path class="w" d="M0 180V195"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M0 255V270"/>
+  <path class="w" d="M340 255V270"/>
+  <path class="w" d="M450 255V270"/>
+</g>
+<g id="net-P"><title>P</title>
+  <path class="w" d="M130 180H210M680 192H666M666 192V216M200 180V300M200 300H666M666 300V216"/>
+</g>
+<g id="net-MID"><title>MID</title>
+  <path class="w" d="M270 180H520"/>
+  <path class="w" d="M340 145V180"/>
+  <path class="w" d="M340 180V195"/>
+  <path class="w" d="M450 180V195"/>
+</g>
+<g id="net-N"><title>N</title>
+  <path class="w" d="M650 180V100M650 100V40M580 180H680"/>
+  <path class="w" d="M650 100H680"/>
+  <path class="w" d="M650 40H680"/>
+</g>
+<g id="net-OUT"><title>OUT</title>
+  <path class="w" d="M770 180V100M770 100V40M740 180H870"/>
+  <path class="w" d="M740 100H770"/>
+  <path class="w" d="M740 40H770"/>
+</g>
+<path class="s" d="M-12 50H12"/>
+<text x="0" y="40" text-anchor="middle"><tspan class="id">VCC</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+<path class="s" d="M-11 270H11M-7 275H7M-3 280H3"/>
+<path class="s" d="M328 50H352"/>
+<text x="340" y="40" text-anchor="middle"><tspan class="id">VCC</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+<path class="s" d="M329 270H351M333 275H347M337 280H343"/>
+<path class="s" d="M439 270H461M443 275H457M447 280H453"/>
+<g id="C1"><title>C1</title>
+  <g transform="translate(100 180) rotate(-90)"><path class="w" d="M0 -30V-4M0 4V30"/><path class="s" d="M-14 -4H14M-14 4H14"/></g>
+  <text x="100" y="160" text-anchor="middle"><tspan class="id">C1</tspan><tspan class="v" dx="6">4.7 µF</tspan></text>
+</g>
+<g id="I1"><title>I1</title>
+  <g transform="translate(0 115)"><path class="w" d="M0 -30V-13M0 13V30"/><circle class="s" cy="0" r="13"/><path class="s" d="M-8 0C-8 -7 0 -7 0 0S8 7 8 0"/><path class="si" d="M0 27l-5 -9h10Z"/></g>
+  <text class="id" x="20" y="101" text-anchor="start">I1</text>
+  <text class="v" x="20" y="120" text-anchor="start">100 µA ±1 µA 1.2 Hz</text>
+  <text class="n" x="20" y="139" text-anchor="start">指を通った光</text>
+</g>
+<g id="R1"><title>R1</title>
+  <g transform="translate(0 225)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="20" y="221" text-anchor="start">R1</text>
+  <text class="v" x="20" y="240" text-anchor="start">10 kΩ</text>
+</g>
+<g id="R2"><title>R2</title>
+  <g transform="translate(240 180) rotate(-90)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text x="240" y="160" text-anchor="middle"><tspan class="id">R2</tspan><tspan class="v" dx="6">47 kΩ</tspan></text>
+</g>
+<g id="R4"><title>R4</title>
+  <g transform="translate(550 180) rotate(-90) scale(1 -1)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text x="550" y="160" text-anchor="middle"><tspan class="id">R4</tspan><tspan class="v" dx="6">6.8 kΩ</tspan></text>
+</g>
+<g id="R5"><title>R5</title>
+  <g transform="translate(340 115)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="360" y="111" text-anchor="start">R5</text>
+  <text class="v" x="360" y="130" text-anchor="start">10 kΩ</text>
+</g>
+<g id="R6"><title>R6</title>
+  <g transform="translate(340 225)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="360" y="221" text-anchor="start">R6</text>
+  <text class="v" x="360" y="240" text-anchor="start">10 kΩ</text>
+</g>
+<g id="C3"><title>C3</title>
+  <g transform="translate(450 225)"><path class="w" d="M0 -30V-4M0 4V30"/><path class="s" d="M-14 -4H14M-14 4H14"/></g>
+  <text class="id" x="474" y="221" text-anchor="start">C3</text>
+  <text class="v" x="474" y="240" text-anchor="start">100 µF</text>
+</g>
+<g id="OP1"><title>OP1</title>
+  <g transform="translate(710 180)"><path class="w" d="M-30 0V-12H-20M-20 12H-30"/><path class="w" d="M24 0H30"/><path class="s" d="M-20 -28V28L24 0ZM-16 -12H-8M-16 12H-8M-12 8V16"/></g>
+  <text x="710" y="143" text-anchor="middle"><tspan class="id">OP1</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+</g>
+<g id="R3"><title>R3</title>
+  <g transform="translate(710 100) rotate(-90) scale(1 -1)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text x="710" y="80" text-anchor="middle"><tspan class="id">R3</tspan><tspan class="v" dx="6">680 kΩ</tspan></text>
+</g>
+<g id="C2"><title>C2</title>
+  <g transform="translate(710 40) rotate(-90) scale(1 -1)"><path class="w" d="M0 -30V-4M0 4V30"/><path class="s" d="M-14 -4H14M-14 4H14"/></g>
+  <text x="710" y="20" text-anchor="middle"><tspan class="id">C2</tspan><tspan class="v" dx="6">100 nF</tspan></text>
+</g>
+<circle class="dot" cx="0" cy="180" r="3.6"/>
+<circle class="dot" cx="340" cy="180" r="3.6"/>
+<circle class="dot" cx="450" cy="180" r="3.6"/>
+<circle class="dot" cx="650" cy="100" r="3.6"/>
+<circle class="dot" cx="770" cy="100" r="3.6"/>
+<circle class="dot" cx="650" cy="180" r="3.6"/>
+<circle class="dot" cx="770" cy="180" r="3.6"/>
+<circle class="dot" cx="200" cy="180" r="3.6"/>
+<text class="net" x="35" y="171" text-anchor="middle">S</text>
+<text class="net" x="170" y="171" text-anchor="middle">P</text>
+<text class="net" x="395" y="171" text-anchor="middle">MID</text>
+<text class="net" x="630" y="171" text-anchor="middle">N</text>
+<text class="net" x="805" y="171" text-anchor="middle">OUT</text>
+</svg>

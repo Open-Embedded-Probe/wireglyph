@@ -1,0 +1,65 @@
+title 人が近づいたら、しばらくライトを点ける
+power VCC 5
+R1   VCC A   100
+LED1 A   C   3V 20mA max 30mA
+Q1   C   LIT GND DTC143E max 100mA
+part PIR 3.3V
+part MCU 3.3V
+pin PIR.OUT SENSE output
+pin MCU.D3  SENSE input
+pin MCU.D5  LIT   output
+
+@drive
+  time 10
+  PIR.OUT on 2..4.5
+  MCU.D5 on 2.01..7.5
+
+@show
+  slider R1 68..1k
+  wave SENSE LIT LED1
+  zoom 4..8 "人がいなくなった後" "SENSE が先に Low に戻り、LIT はその 3 秒後に Low になります。この差が、プログラムで足した時間です。"
+  at 3
+  note "PIR は、人が動いたことを見つける人感センサーの基板です。動きがあると、OUT をしばらく High にします。マイコンは D3 でそれを読み、D5 で白い LED を点けます。"
+  note "センサーが Low に戻っても、マイコンはすぐには消さず、3 秒待ってから消しています。人がじっとすると、センサーは「いない」と答えるからです。"
+  note "PIR の OUT は High と Low だけなので、ボタンと同じように読めます。通信も AD 変換も要りません。"
+
+@learn
+  need high-low input-pin output-pin led digital-transistor
+  need "人感センサー（PIR）" "人の体は、目に見えない赤外線を出しています。PIR センサーは、2 つに分かれた受け口で赤外線を受け、その差が変わった時に反応します。前の白いドームは、見る範囲をいくつもに分けるレンズです。人が範囲をまたぐたびに、差が変わります。"
+  why "なぜ、じっとしていると見つからないのか" "センサーが見ているのは、赤外線の量ではなく、その変化だからです。動かなければ、変化がありません。近づいてくる動きより、横切る動きのほうが、よく見つかります。"
+  why "なぜ、マイコンを間に入れるのか" "OUT で直接スイッチを動かしても、ライトは点きます。マイコンを通すと、点けておく時間、暗い時だけ点ける、回数を記録する、といったことをプログラムで決められます。"
+  care "電源を入れてから 1 分ほど待つ" "よく使われる HC-SR501 は、落ち着くまで 30〜60 秒かかり、その間は勝手に High になることがあります。プログラムの始めに待つか、その間の反応を無視します。"
+  care "熱と風で、間違って反応する" "エアコンの風、直射日光、ヒーターなど、温度の変わる物に向けないようにします。ガラスは体からの赤外線を通さないので、窓ごしには使えません。"
+  care "電源は、OUT の電圧と別に確かめる" "HC-SR501 は、4.5 V 以上の電源が要ります。OUT は約 3.3 V なので、3.3 V のマイコンに直接つなげます。別の品では OUT が電源と同じ電圧のこともあるので、先に確かめます。"
+  step 1 "誰もいません。SENSE は {V(SENSE)}、LIT も {V(LIT)} で、LED の電流は {I(LED1)} です。"
+  step 3 "人が動きました。PIR が SENSE を {V(SENSE)} にしています。D3 が High と読み、プログラムが D5 を High にします。"
+  step 3 "LIT が {V(LIT)} になり、Q1 がオンです。電源から R1、LED1、Q1 を通って {I(LED1)} が流れ、ライトが点いています。"
+  step 6 "センサーは Low に戻り、SENSE は {V(SENSE)} です。それでもマイコンは時間を数えていて、LED には {I(LED1)} が流れ続けます。"
+  step 8 "3 秒たったので、D5 が Low になりました。LED の電流は {I(LED1)} です。数えている間にまた人が動けば、数え直します。"
+  calc (VCC - 3V) / R1 A "LED の電流です。白い LED の順電圧を 3 V として、残りを R1 で割ります。"
+  calc 7.5s - 4.5s s "センサーが Low に戻ってから、ライトが消えるまでの時間です。プログラムの中の数で決まります。"
+  calc (3.3V - 0.7V) / 4.7kΩ A "D5 から Q1 に流れる電流です。Q1 の中の抵抗 4.7 kΩ で決まります。"
+
+@style
+  lang ja
+
+@text en
+  title A light that comes on for a while when someone is near
+  zoom "after they have gone" "SENSE goes Low first, and LIT follows 3 seconds later. That difference is the time added by the program."
+  note "PIR is a board that notices people moving. When something moves, it keeps OUT High for a while. The MCU reads that on D3 and lights a white LED by D5."
+  note "The MCU does not turn the light off as soon as the sensor goes Low, but 3 seconds later, for when someone keeps still the sensor says that nobody is there."
+  note "OUT of the PIR is just High or Low, so it is read like a button, with no bus and no ADC."
+  need "PIR motion sensor" "The body gives off infrared light, which the eye cannot see. A PIR sensor takes it in with two halves and answers when the difference between them changes. The white dome is a lens that splits what it sees into many zones. Each time someone crosses from one to another, the difference changes."
+  why "Why it misses someone who keeps still" "It does not look at how much infrared there is, but at how that changes. With no movement there is no change. It notices someone walking past more easily than someone coming towards it."
+  why "Why there is an MCU in between" "OUT could move the switch by itself, and the light would come on. With an MCU, a program sets how long it stays on, lights it only in the dark, or counts how often it happened."
+  care "Wait about a minute after power-on" "The common HC-SR501 takes 30 to 60 seconds to settle, and may go High by itself until then. Wait at the start of the program, or ignore what it says in that time."
+  care "Heat and draughts set it off" "Do not point it at things whose temperature changes, such as an air conditioner, a heater or direct sunlight. Glass stops the infrared of the body, so it does not work through a window."
+  care "Check its supply apart from the voltage of OUT" "An HC-SR501 needs a supply of at least 4.5 V. Its OUT gives some 3.3 V, so it goes straight to an MCU of 3.3 V. With other boards OUT may be as high as the supply, so check first."
+  step "Nobody is there. SENSE is at {V(SENSE)} and LIT at {V(LIT)}, and the LED has {I(LED1)}."
+  step "Someone moved, and the PIR has SENSE at {V(SENSE)}. D3 reads High, and the program sets D5 High."
+  step "LIT is at {V(LIT)} and Q1 is on. {I(LED1)} flow from the supply through R1, LED1 and Q1, and the light is on."
+  step "The sensor is Low again, with SENSE at {V(SENSE)}. The MCU is still counting, and the LED keeps its {I(LED1)}."
+  step "3 seconds have gone by and D5 is Low. The LED has {I(LED1)}. Had someone moved in the meantime, the count would have started again."
+  calc "The current of the LED: what is left after 3 V for a white LED, divided by R1."
+  calc "How long the light stays on after the sensor has gone Low. A number in the program sets it."
+  calc "The current from D5 into Q1, set by the 4.7 kΩ inside it."

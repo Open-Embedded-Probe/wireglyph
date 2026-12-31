@@ -1,0 +1,51 @@
+title 長い線では、信号が遅れて着く
+V1  SRC GND 0V..3.3V 2MHz square "信号を出す側"
+R1  SRC IN  50
+TL1 IN  OUT 50 50ns "10 m のケーブル"
+R2  OUT GND 50
+
+@show
+  slider R2 10..1k
+  wave SRC IN OUT
+  zoom 0.45u..0.7u "着くまでの時間" "IN が上がってから OUT が上がるまでに、すき間があります。このすき間が、信号が線を進むのにかかった時間です。"
+  at 0.6u
+  note "線の中を信号が進むにも、時間がかかります。速さは光の 3 分の 2 ほどで、1 m で約 5 ns です。10 m のケーブルでは、OUT の変化が 50 ns 遅れます。"
+  note "短い線では遅れが小さすぎて見えません。線が長い時や、信号の変わり方が速い時に、初めて問題になります。"
+  note "ケーブルに書いてある 50 Ω は、線の抵抗ではありません。信号が進んでいる間に、電圧と電流の割合がいくらになるかを表す値で、特性インピーダンスと呼びます。"
+  note "R2 を 50 Ω から外してみてください。線の終わりで信号の一部がはね返り、IN の形に段が付きます。これが反射です。"
+
+@learn
+  need voltage divider termination source-ohms
+  why "なぜ、終わりに 50 Ω を付けるのか" "線と同じ値の抵抗があると、信号はそこで全部受け取られ、はね返らないからです。違う値だと、余った分や足りない分が、波になって戻っていきます。"
+  care "50 Ω の抵抗は、いつも電流を使う" "ここでは High の間ずっと 33 mA が流れます。マイコンの端子には重いので、近い所へ送る時は、終わりではなく出す側に抵抗を入れる方法を使います。"
+  care "どこから長い線と考えるか" "信号が線を往復する時間が、立ち上がりの時間より長くなると、反射が見えてきます。立ち上がりが 5 ns のマイコンなら、50 cm ほどが目安です。"
+  step 0.52u "0.5 µs に SRC が {V(SRC)} になりました。IN はすぐに {V(IN)} に上がりましたが、OUT はまだ {V(OUT)} です。信号は、線の途中を進んでいます。"
+  step 0.52u "IN が SRC の半分なのは、R1 と、線の 50 Ω で分け合っているからです。線の先に何があるかは、信号が着くまで分かりません。"
+  step 0.6u "50 ns たって、信号が着きました。OUT も {V(OUT)} です。R2 がすべて受け取るので、はね返りはありません。"
+  step 0.8u "0.75 µs に SRC が Low に戻り、同じように 50 ns 遅れて OUT も {V(OUT)} になりました。"
+  calc 10 * 5ns s "10 m のケーブルで遅れる時間です。1 m で約 5 ns として計算します。"
+  calc 3.3V * 50 / (R1 + 50) V "線に入っていく信号の大きさです。R1 と、線の 50 Ω で分け合います。"
+  calc (R2 - 50) / (R2 + 50) "終わりではね返る割合です。R2 が 50 Ω なら 0 です。R2 がとても大きいと 1、つまり全部はね返ります。"
+
+@style
+  lang ja
+
+@text en
+  title On a long line a signal arrives late
+  V1 "sender"
+  TL1 "10 m of cable"
+  zoom "the time on its way" "There is a gap between IN going up and OUT going up. That gap is the time the signal takes along the wire."
+  note "A signal takes time to go along a wire. It moves at about two thirds of the speed of light, some 5 ns for each metre. On 10 m of cable a change comes to OUT 50 ns late."
+  note "On a short wire the delay is too small to see. It begins to matter when the wire is long or the signal changes fast."
+  note "The 50 Ω written on a cable is not the resistance of the wire. It tells the ratio of voltage to current while a signal is on its way, and is called the characteristic impedance."
+  note "Move R2 away from 50 Ω. Part of the signal bounces back at the end of the line, and IN gets a step. That is a reflection."
+  why "Why there are 50 Ω at the end" "A resistor of the same value as the line takes in all of the signal, and nothing bounces. With any other value, what is too much or too little goes back as a wave."
+  care "A resistor of 50 Ω always takes current" "Here it is 33 mA all the while it is High. That is a lot for a pin, so over short ways the resistor goes to the sender and not to the end."
+  care "When a line counts as long" "Reflections show once the time there and back is longer than the signal takes to rise. For a microcontroller that rises in 5 ns, that is about 50 cm."
+  step "At 0.5 µs SRC went to {V(SRC)}. IN rose to {V(IN)} at once, but OUT is still at {V(OUT)}. The signal is on its way along the line."
+  step "IN is at half of SRC because R1 and the 50 Ω of the line divide it. What is at the far end cannot be known until the signal gets there."
+  step "50 ns later the signal has arrived, and OUT is at {V(OUT)} too. R2 takes in all of it, so nothing bounces back."
+  step "SRC went Low at 0.75 µs, and 50 ns later OUT followed to {V(OUT)}."
+  calc "The delay of 10 m of cable, at about 5 ns for each metre."
+  calc "How large the signal is that goes into the line. R1 and the 50 Ω of the line divide it."
+  calc "The share that bounces back at the end. With 50 Ω for R2 it is 0. With a very large R2 it is 1: all of it comes back."

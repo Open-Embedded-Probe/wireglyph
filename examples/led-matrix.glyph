@@ -31,8 +31,8 @@ pin MCU.ROW3  ROW3  output 25
 @show
   slider R1 47..1k
   wave ROW1 ROW2 ROW3 LED1 LED5 LED9
-  zoom 0..2m "1 行目を光らせる間"
-  zoom 2m..4m "2 行目を光らせる間"
+  zoom 0..2m "1 行目を光らせる間" "ROW1 だけが Low です。電流が流れるのは、1 行目の LED だけです。"
+  zoom 2m..4m "2 行目を光らせる間" "ROW2 に替わると、1 行目は消え、LED5 に電流が流れます。"
   at 1m
   measure current LED1 max 20m
   note "行を 1 つずつ Low にし、その間に、光らせたい列だけを High にします。1 行目では 1 列目と 3 列目、2 行目では 2 列目だけ、3 行目では 1 列目と 3 列目です。続けて見ると × の形になります。"
@@ -63,8 +63,8 @@ pin MCU.ROW3  ROW3  output 25
 
 @text en
   title A matrix of LEDs: nine LEDs on six pins
-  zoom "row 1 is lit"
-  zoom "row 2 is lit"
+  zoom "row 1 is lit" "Only ROW1 is Low, and only LEDs of row 1 have a current."
+  zoom "row 2 is lit" "With ROW2 instead, row 1 is dark and LED5 has a current."
   note "The rows are made Low one after another, and meanwhile the columns to be lit are made High: 1 and 3 for row 1, only 2 for row 2, and 1 and 3 for row 3. Seen together that makes an ×."
   note "One round takes 6 ms, so there are some 170 a second, and the eye sees them lit all the time. Below some 60 a second they flicker."
   note "The rows not chosen are High. Whether its column is High or Low, an LED there never has a voltage the right way round, so it stays dark."

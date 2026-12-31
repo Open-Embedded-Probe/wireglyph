@@ -1,0 +1,58 @@
+title サイリスター：一度オンにすると、流れ続ける
+power VCC 12
+LAMP1 VCC A 100mA 12V
+SCR1  A G GND 5mA 10mA
+SW2   A GND "消すボタン"
+R1    VCC B 1k
+SW1   B G   "点けるボタン"
+R2    G GND 1k
+
+@drive
+  time 100m
+  SW1 on 20m..30m
+  SW2 on 60m..70m
+
+@show
+  slider LAMP1 5m..500m
+  slider R1 470..10k
+  wave G A LAMP1
+  at 45m
+  note "サイリスターは、G（ゲート）に少しだけ電流を入れるとオンになり、その後は G の電流がなくなっても、オンのままでいるスイッチです。"
+  note "点けるボタンを一瞬押すと、離した後も電球は光り続けます。消すには、サイリスターを流れる電流を、一度なくします。ここでは、消すボタンで電流を横へ逃がしています。"
+  note "トランジスターなら、ベースの電流を止めた瞬間に切れます。サイリスターは、この「自分で続ける」性質のために、過電圧からの保護や、交流の入り切りに使われます。交流は毎回 0 になるので、自然に切れるからです。"
+
+@learn
+  need current ohm bjt thyristor
+  why "なぜ、オンのままなのか" "中が、2 つのトランジスターが互いのベースに電流を送り合う形になっているからです。一度流れ始めると、相手が自分をオンに保ち続けます。"
+  care "電流が少ないと、オンのままでいられない" "続けるために要る、いちばん少ない電流（保持電流）があります。ここでは 10 mA です。電球を 5 mA のものにすると、ボタンを離した時に消えます。つまみで確かめてください。"
+  care "ノイズで、勝手にオンになることがある" "G に乗った短いノイズや、A の電圧の急な上がり方でもオンになり、そのまま戻りません。R2 で G を GND に引いておくと、起きにくくなります。"
+  care "オンの間も、約 1 V が残る" "MOSFET より多く残るので、大きな電流では熱くなります。電池で動く回路には向きません。"
+  step 10m "どちらのボタンも押していません。SCR1 はオフで、A は電源と同じ {V(A)} です。電球は消えています。"
+  step 25m "点けるボタンを押しています。R1 を通った {I(R1)} の電流が G に入り、SCR1 がオンになりました。A は {V(A)} に下がり、電球に {I(LAMP1)} が流れます。"
+  step 45m "ボタンを離しました。G に入る電流はもうありませんが、電球には {I(LAMP1)} が流れ続けています。"
+  step 65m "消すボタンを押しています。電流はすべて SW2 を通り、SCR1 には流れません。電球はまだ光っていますが、SCR1 はここでオフになります。"
+  step 85m "消すボタンを離しました。SCR1 がオフなので、電球の電流は {I(LAMP1)}、A は {V(A)} に戻りました。"
+  calc (12V - 0.7V) / R1 A "点けるボタンを押した時に、R1 を通る電流です。オンにするのに要る 5 mA より、多くしておきます。"
+  calc 1V * LAMP1 W "オンの間に SCR1 が出す熱です。残る電圧を約 1 V として計算します。"
+
+@style
+  lang ja
+
+@text en
+  title A thyristor, once on, stays on
+  SW1 "on button"
+  SW2 "off button"
+  note "A thyristor turns on when a little current goes into G, its gate, and then stays on even when that current is gone."
+  note "Press the on button for a moment, and the lamp stays lit after you let go. To turn it off, the current through the thyristor has to stop once. Here the off button leads it past."
+  note "A transistor turns off the moment the current into its base stops. Because a thyristor keeps itself going, it is used to guard against too much voltage and to switch AC, which goes through 0 each time and so turns it off by itself."
+  why "Why it stays on" "Inside, it is like two transistors that each feed the base of the other. Once a current flows, each keeps the other on."
+  care "Too little current, and it does not stay on" "There is a least current that keeps it going, the holding current, 10 mA here. With a lamp of 5 mA it goes dark when you let go of the button. Try it with the slider."
+  care "Noise can turn it on" "A short pulse of noise at G, or a voltage at A that rises too fast, turns it on, and it stays that way. R2, which pulls G to GND, makes that less likely."
+  care "About 1 V stays while it is on" "That is more than with a MOSFET, so it gets hot with a large current. It does not suit a circuit on a battery."
+  step "Neither button is pressed. SCR1 is off, A is at {V(A)}, the same as the supply, and the lamp is dark."
+  step "The on button is pressed. {I(R1)} go through R1 to G and turn SCR1 on. A comes down to {V(A)}, and {I(LAMP1)} flow in the lamp."
+  step "The button is released. No current goes into G any more, but {I(LAMP1)} still flow in the lamp."
+  step "The off button is pressed. All of the current goes through SW2 and none through SCR1. The lamp is still lit, but this is where SCR1 turns off."
+  step "The off button is released. SCR1 is off, so the lamp has {I(LAMP1)}, and A is back at {V(A)}."
+  calc "The current through R1 while the on button is pressed. Make it more than the 5 mA it takes to turn it on."
+  calc "The heat SCR1 makes while it is on, taking about 1 V to be left across it."

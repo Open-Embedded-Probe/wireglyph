@@ -1,0 +1,74 @@
+title 読む間隔が長いと、速い波が遅い波に化ける
+V1   SLOW GND 1.65V ±1V 100Hz "遅い波"
+SW1  SLOW H1
+C1   H1  GND 10n
+R1   H1  GND 100M assumed "漏れ"
+V2   FAST GND 1.65V ±1V 1100Hz "速い波"
+SW2  FAST H2
+C2   H2  GND 10n
+R2   H2  GND 100M assumed "漏れ"
+part MCU 3.3V
+pin MCU.A0 H1 analog 12bit
+pin MCU.A1 H2 analog 12bit
+
+@drive
+  time 20m
+  SW1 on 0..2u every 1m times 20
+  SW2 on 0..2u every 1m times 20
+
+@show
+  slider V2 100Hz..2kHz
+  wave SLOW H1 together
+  wave FAST H2 together
+  zoom 0..5m "最初の 5 回" "読んだ瞬間だけ、H2 が FAST に重なります。その間に FAST が 1 回上下していることは、H2 からは分かりません。"
+  at 2.5m
+  note "マイコンの AD 変換が、1 ms ごとに 1 回（1 秒に 1000 回）、電圧を読む様子です。SW1 と SW2 は、読む瞬間に閉じるスイッチで、マイコンの中にあります。H1 と H2 が、読んだ値です。"
+  note "上は 100 Hz、下は 1100 Hz の波です。ところが、読んだ値の H1 と H2 は、同じ形になります。読んだ後の数からは、どちらの波だったのか、もう分かりません。"
+  note "V2 の速さをスライダーで変えてみます。1000 Hz では、読むたびに波の同じ所に当たるので、動かない電圧に見えます。"
+
+@learn
+  need adc frequency sine sampling capacitor
+  need "折り返し（エイリアシング）" "1 秒に読む回数の半分より速い波は、それより遅い別の波に化けます。この半分の速さを、ナイキスト周波数と呼びます。車輪が、映像の中でゆっくり逆に回って見えるのと同じことです。"
+  why "なぜ、同じ値になるのか" "1100 Hz の波は、1 ms の間に 1.1 回上下します。読むのは 1 ms ごとなので、余分な 1 回には気付かず、0.1 回だけ進んだように見えます。100 Hz の波が 1 ms に進むのも、同じ 0.1 回です。"
+  why "なぜ、プログラムで直せないのか" "読んだ数が同じなら、区別する手がかりが残っていないからです。平均を取っても、化けた後の遅い波は消えません。読む前に、速い波を取り除いておくしかありません。"
+  care "読む前に、フィルターを入れる" "抵抗とコンデンサーで、要らない速い波を小さくしてから読みます。フィルターの境目は、読む回数の半分より十分に低くします。1 段では弱いので、読む回数のほうを、見たい波の 10 倍以上にしておくと楽です。"
+  care "ノイズも化ける" "スイッチング電源の数百 kHz の揺れや、照明の 100 Hz のちらつきも、読む間隔によっては、ゆっくり動く値に見えます。値がゆっくり波打つ時は、読む間隔を変えてみます。波打つ速さが変われば、化けたものです。"
+  care "読む間隔をそろえる" "プログラムの空いた時に読むと、間隔がばらついて、波の形が崩れます。タイマーで、決まった時刻に読み始めます。"
+  step 0.5m "はじめの読み取りが終わった所です。どちらの波も同じ高さから始まるので、H1 は {V(H1)}、H2 も {V(H2)} です。"
+  step 2.5m "2 ms に読んだ値です。H1 は {V(H1)}、H2 は {V(H2)} で、ほぼ同じです。この間に、FAST は 2 回余分に上下しています。"
+  step 7.5m "7 ms に読んだ値も、H1 は {V(H1)}、H2 は {V(H2)} です。何回読んでも、2 つは一緒に動きます。"
+  step 7.5m V2=1kHz "V2 を 1000 Hz にすると、H2 は {V(H2)} のまま動きません。いつも、波の同じ所を読んでいるからです。"
+  step 2.5m V2=400Hz "V2 を 400 Hz にした時です。読む回数の半分より遅いので、H2 は {V(H2)} と、H1 とは違う値になります。これなら、区別が付きます。"
+  calc FS = 1 / 1ms Hz "1 秒に読む回数です。"
+  calc FS / 2 Hz "正しく読める、いちばん速い波の限りです。"
+  calc 1100Hz - FS Hz "1100 Hz の波が、化けて見える速さです。"
+  calc 1 / (2 * 3.14 * 10kΩ * 100nF) Hz "読む前に入れるフィルターの例です。10 kΩ と 100 nF では、この速さより上が小さくなります。"
+
+@style
+  lang ja
+
+@text en
+  title Read too seldom, a fast wave looks like a slow one
+  V1 "slow wave"
+  V2 "fast wave"
+  R1 "leakage"
+  R2 "leakage"
+  zoom "the first five" "H2 meets FAST only at the moments of reading. That FAST goes up and down once in between cannot be seen from H2."
+  note "The ADC of an MCU reads a voltage once every 1 ms, or 1000 times a second. SW1 and SW2 are the switches inside the MCU that close at the moment of reading, and H1 and H2 are what it has read."
+  note "Above is a wave of 100 Hz, below one of 1100 Hz. Yet H1 and H2 have the same shape. From the numbers alone nobody can tell any more which wave it was."
+  note "Change how fast V2 is with the slider. At 1000 Hz each reading meets the same place of the wave, and it looks like a voltage that does not move."
+  need "Aliasing" "A wave faster than half of the readings in a second turns into another, slower one. That half is called the Nyquist frequency. It is the same as with wheels that seem to turn slowly backwards in a film."
+  why "Why the values are the same" "A wave of 1100 Hz goes up and down 1.1 times in 1 ms. Read every 1 ms, the one whole turn goes unnoticed, and it seems to have moved on by 0.1. A wave of 100 Hz moves on by the same 0.1 in 1 ms."
+  why "Why a program cannot mend it" "When the numbers are the same, nothing is left to tell them by. Taking the mean does not remove the slow wave it has become. The fast wave has to be taken out before reading."
+  care "Put a filter before the reading" "Make the fast waves you do not want small with a resistor and a capacitor, well below half of the readings in a second. A single stage does little, so it helps to read ten times as often as the wave you look for, or more."
+  care "Noise does it too" "The ripple of a switching supply at some 100 kHz, or the 100 Hz flicker of lamps, can look like a value that moves slowly. If a value goes slowly up and down, change how often you read. If its rhythm changes too, it is not real."
+  care "Read at even times" "Reading whenever the program has time makes the gaps uneven and spoils the shape. Let a timer start each reading."
+  step "The first reading is done. Both waves begin at the same height, so H1 is at {V(H1)} and H2 at {V(H2)}."
+  step "What was read at 2 ms: H1 is {V(H1)} and H2 is {V(H2)}, nearly the same. Meanwhile FAST has gone up and down two times more."
+  step "At 7 ms it is {V(H1)} for H1 and {V(H2)} for H2. However often it reads, the two move together."
+  step "With V2 at 1000 Hz, H2 stays at {V(H2)}. It always reads the same place of the wave."
+  step "With V2 at 400 Hz. This is slower than half of the readings, and H2 is {V(H2)}, unlike H1. Now they can be told apart."
+  calc "How many times it reads in a second."
+  calc "The fastest wave that can be read rightly."
+  calc "How fast a wave of 1100 Hz seems to be."
+  calc "An example of a filter before the reading. With 10 kΩ and 100 nF, what is faster than this gets smaller."

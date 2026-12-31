@@ -27,6 +27,9 @@ pin MCU.OUT  OUT  output
 
 @learn
   need motor ohm source-ohms mosfet freewheel inrush
+  why "なぜ、回ると電流が減るのか" "回っているモーターは、発電機でもあるからです。速さに比例した電圧を、電池と逆の向きに作ります。電流を決めるのは、電池の電圧からそれを引いた残りだけです。"
+  care "軸を止めたままにしない" "無理に止めると、始動の時の大きな電流がずっと流れます。1.2 A なら 5 W ほどが熱になり、巻線が焼けます。電流を測り、長く続いたら切るようにします。"
+  care "マイコンの電源を、モーターから分ける" "同じ電池を使うなら、マイコンの側にダイオードと 100 µF ほどのコンデンサーを入れます。電圧が下がる一瞬も、たまった電気で動き続けます。電池を別にすれば、もっと確実です。"
   step 10m "OUT は Low で、M1 はオフです。モーターは止まっていて、電流は流れません。電池の電圧 VM は {V(VM)} です。"
   step 25m "OUT が High になり、M1 がオンになってすぐの所です。モーターはまだほとんど回っていないので、巻線の抵抗だけで電流が決まり、{I(MOT1)} も流れます。電池からモーター、M1 を通って GND へ流れます。"
   step 25m "この電流は、電池の中の抵抗（0.5 Ω）も通ります。そこで {I(MOT1)} × 0.5 Ω の電圧が失われ、VM は {V(VM)} まで下がりました。同じ電池で動くマイコンも、この低い電圧で動くことになります。"
@@ -52,6 +55,9 @@ pin MCU.OUT  OUT  output
   note "A motor that stands still is nothing but its winding. At first many times the current flows that it takes while it turns, and the voltage of the battery (VM) goes down by as much. An MCU on the same battery may stop at that moment."
   note "Once it turns, a motor makes a voltage of its own. That leaves less of the battery's voltage, so the faster it is, the less current it takes. The slider of MOT1 is the current it takes while it turns. A larger one means there is more to move: it is slower and takes more."
   note "After it is switched off, the motor goes on turning for a while. No current flows, but DRV stays under VM, as the motor makes a voltage for as long as it turns. D1 takes up the kick at the moment it is switched off."
+  why "Why the current drops as it turns" "A turning motor is also a generator. It makes a voltage against the battery, in proportion to its speed, and only what is left of the battery voltage drives the current."
+  care "Do not leave it stalled" "Held still, it keeps drawing its starting current. 1.2 A make some 5 W of heat and burn the winding. Measure the current and switch off if it lasts."
+  care "Keep the supply of the MCU apart" "On the same battery, give the MCU a diode and about 100 µF. It then lives on what is stored while the voltage dips. A battery of its own is safer still."
   step "OUT is Low and M1 is off. The motor is at rest and no current flows. The voltage of the battery, VM, is {V(VM)}."
   step "OUT has just gone High and M1 is on. The motor hardly turns yet, so only the resistance of its winding sets the current, and as much as {I(MOT1)} flow, from the battery through the motor and M1 to GND."
   step "The same current goes through the resistance inside the battery, 0.5 Ω. That takes {I(MOT1)} × 0.5 Ω, and VM is down at {V(VM)}. An MCU on the same battery has to do with this low voltage as well."

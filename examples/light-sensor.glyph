@@ -28,6 +28,9 @@ pin U1.SCL   SCL  input
 
 @learn
   need photo adc pull-up open-drain i2c binary
+  why "なぜ、1 回に 120 ms もかかるのか" "光をためて平均しているからです。家の照明には、電源の 50 Hz や 60 Hz に合わせて細かくちらつくものがあります。その何周期分も平均すると、ちらつきが消えて、値が落ち着きます。"
+  care "窓を付けたら、値を直す" "ケースの窓やすりガラスを通ると、光は減ります。窓のある時とない時で同じ場所を測り、その比を掛けます。向いている方向の光しか測らないので、取り付ける向きも大切です。"
+  care "番地は 2 つから選べる" "ADDR が GND なら 0x23、電源なら 0x5C です。返事がない時は、まずここを確かめます。同じ I2C に 2 つ付ける時は、片方の ADDR を電源につなぎます。"
   step 1m "まだ誰も線を引いていないので、R1 と R2 が SDA と SCL を {V(SDA)} に保っています。U1 は電源が入っただけで、何も測っていません。"
   step 2.093m "MCU が SDA を動かして番地 0x23 を送ると、9 回目の拍子で U1 が SDA を Low に引きます。{I(R1)} が R1 から U1 の端子へ流れ、SDA は {V(SDA)} です。これが「聞いています」という返事です。"
   step 2.183m "続けて 0x20（1 回だけ測る）を送ると、U1 はもう一度 SDA を {V(SDA)} に引いて返事をし、測り始めます。中では、フォトダイオードに流れる電流を、一定の時間ためて数にします。"
@@ -52,6 +55,9 @@ pin U1.SCL   SCL  input
   note "A BH1750 measures light, in lux. A sunny day outside has some tens of thousands of them, a bright room some hundreds, and a room lit by a small lamp at night some tens."
   note "Sent 0x20, it measures once, which takes some 120 ms. Read at 60 ms, it gives 0, as nothing has been measured yet. It does answer, so to the MCU that looks the same as complete darkness. Always wait before reading."
   note "The two bytes make up one number, and divided by 1.2 that is the light in lux. 300 lux give 360, which is 0x01 0x68. Two bytes go up to 65535, so it cannot measure more than some 54600 lux."
+  why "Why one measurement takes 120 ms" "It gathers light and averages it. Some lamps flicker with the 50 Hz or 60 Hz of the mains. Averaged over many of those cycles, the flicker is gone and the value is steady."
+  care "Correct for the window" "A window or frosted cover takes away some of the light. Measure the same place with and without it and multiply by the ratio. It only sees what it faces, so the direction counts as well."
+  care "There are two addresses" "With ADDR at GND it is 0x23, at the supply 0x5C. If nothing answers, look there first. For two on one I2C, tie the ADDR of one of them to the supply."
   step "Nobody pulls the lines yet, so R1 and R2 keep SDA and SCL at {V(SDA)}. U1 has its supply, but has not measured anything."
   step "The MCU moves SDA to send the address 0x23, and at the 9th beat U1 pulls SDA Low. {I(R1)} flow through R1 into the pin of U1 and SDA is at {V(SDA)}. This is its answer: I am listening."
   step "Then comes 0x20, which means measure once. U1 answers again by pulling SDA to {V(SDA)}, and begins. Inside, it collects the current of a photodiode for a fixed time and makes a number of it."

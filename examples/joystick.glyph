@@ -37,6 +37,9 @@ pin U1.AIN1  Y    analog
 
 @learn
   need divider adc binary pull-up i2c
+  why "なぜ、X と Y を別々に測るのか" "ADS1115 の中の AD 変換は 1 つだけで、4 つの入力を切り替えて使うからです。そのため、X と Y は同じ瞬間の値ではありません。手で動かすものなら、ms の違いは問題になりません。"
+  care "真ん中は、ちょうど半分にならない" "手を離した時の電圧は、品ごとに少しずれ、離すたびにも変わります。電源を入れた時の値を真ん中として覚え、その前後の数 % は「動かしていない」と見なします。"
+  care "電源が変わると、同じ傾きでも値が変わる" "ボリュームは 3.3 V を分けますが、ADS1115 は中の基準で測るからです。気になる時は、余った AIN2 で 3.3 V そのものも測り、その割合で計算します。"
   step 20u "VR1 も VR2 も、3.3 V を接点の位置で分ける分圧です。左右の軸は真ん中なので X は {V(X)}、上下の軸は上に倒れているので Y は {V(Y)} です。U1 の入力は電流をほとんど取らず、この電圧をそのまま受け取ります。"
   step 160u "MCU が SCL と SDA で、レジスター 1 への命令を送り終えました。U1 は、入り口を AIN0 につないで、X の {V(X)} を測り始めます。1 回測るのに約 1.2 ms かかるので、MCU はその間、別の仕事ができます。"
   step 1.4m "測り終わった数は、U1 の中のレジスター 0 に置かれます。16 ビットのうち、いちばん上の桁は正か負かを表すので、4.096 V が 32768 に当たります。X の {V(X)} は、その約 4 割の 13200 です。"
@@ -66,6 +69,9 @@ pin U1.AIN1  Y    analog
   note "First the MCU sends two bytes to register 1, to have it measure. 0xC3 means AIN0, once, in the range of ±4.096 V. The 0xE3 after it means at a rate of 860 a second. For AIN1 it is 0xD3."
   note "About 1.2 ms later it reads register 0. The voltage is the number × 4.096 ÷ 32768, so 0x3390, which is 13200, is 1.65 V."
   note "Though the range goes up to 4.096 V, no input may be over the supply: that is 3.3 V here. The slower it measures, the less its numbers scatter."
+  why "Why X and Y are measured in turn" "There is a single converter in an ADS1115, switched between four inputs. So X and Y are not from the same moment. For something moved by hand, a few ms do not matter."
+  care "The middle is not exactly half" "Let go, the stick comes to rest a little off, differently for each part and each time. Take the value at power-up as the middle, and count a few percent either side as not moved."
+  care "The supply changes the reading" "The pots divide 3.3 V, but the ADS1115 measures against a reference of its own. Where that matters, measure the 3.3 V itself on the spare AIN2 and work with the ratio."
   step "VR1 and VR2 each divide the 3.3 V where their contact stands. The left-right axis is in the middle, so X is at {V(X)}; the up-down axis is tilted up, so Y is at {V(Y)}. The inputs of U1 take hardly any current and get these voltages as they are."
   step "The MCU has sent its order for register 1 over SCL and SDA. U1 joins its converter to AIN0 and begins to measure the {V(X)} of X. That takes about 1.2 ms, in which the MCU can do something else."
   step "The finished number is put in register 0 of U1. Of the 16 bits the top one tells plus from minus, so 4.096 V would be 32768. The {V(X)} of X are about 40 % of that: 13200."

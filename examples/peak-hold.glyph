@@ -28,6 +28,9 @@ R1   OUT R    1k
 
 @learn
   need opamp feedback virtual-short diode capacitor open-drain adc
+  why "なぜ、ダイオードの 0.3 V が出てこないのか" "OP1 が、D1 の後の OUT を見ているからです。OUT が IN と同じになるまで、X を 0.3 V ほど余分に高くします。ダイオードとコンデンサーだけなら、その分だけ低く覚えてしまいます。"
+  care "ショットキーは、逆向きにも少し流れる" "普通のダイオードより漏れが大きく、1 µA でも、100 nF なら 1 ms に 10 mV ずつ変わります。長く覚えておきたい時は、漏れの少ない普通のダイオードにします。"
+  care "一瞬の雑音も、覚えてしまう" "いちばん高い所だけを残すので、細い雑音が 1 つ入ると、それが答えになります。入り口に小さなローパスフィルターを入れるか、何回か測って飛び抜けた値を捨てます。"
   step 1.1m "IN が上がっている途中です。OP1 は、− の入力の OUT が + の入力の IN と同じになるまで X を上げます。電流が X から D1 を通って C1 に {I(D1)} 流れ込み、OUT は IN と一緒に {V(OUT)} まで上がってきました。"
   step 1.25m "IN が頂点の {V(IN)} です。C1 も同じ {V(OUT)} まで充電されました。D1 で失う分は、OP1 が X を高くして補うので、OUT には現れません。"
   step 1.6m "IN が {V(IN)} まで下がりました。OUT の方が高いので、OP1 は X を下の端の {V(X)} まで下げます。しかし D1 は逆向きには流さず、ほかに出口もないので、C1 には {V(OUT)} が残ります。"
@@ -50,6 +53,9 @@ R1   OUT R    1k
   note "Before the next one is measured the MCU pulls RST Low and empties C1. Without that, a top lower than the last could not be seen. R1 limits the current then."
   note "With a larger C1, OP1 cannot charge it during a single top any more. A smaller one goes down sooner by the little current that the input reading it takes. (In these sums inputs take none.)"
   note "Turn D1 round and it holds the lowest voltage instead. C1 then has to be charged up to the supply before the next time."
+  why "Why the 0.3 V of the diode does not show" "OP1 watches OUT, after D1. It raises X by those 0.3 V or so until OUT equals IN. A diode and a capacitor alone would remember a peak that is too low by that much."
+  care "A Schottky leaks a little backwards" "It leaks more than a common diode, and 1 µA changes 100 nF by 10 mV every ms. To hold a peak for long, use a common diode with little leakage."
+  care "It remembers a spike of noise as well" "Since only the highest point stays, one thin spike becomes the answer. Put a small low-pass filter at the input, or measure several times and drop what stands out."
   step "IN is on its way up. OP1 raises X until OUT, its − input, is the same as IN, its + input. {I(D1)} flow from X through D1 into C1, and OUT has come up along with IN to {V(OUT)}."
   step "IN is at its peak, {V(IN)}, and C1 is charged to the same {V(OUT)}. What D1 takes is made up for by OP1, which puts X higher, so it does not show at OUT."
   step "IN has gone down to {V(IN)}. OUT is higher, so OP1 takes X to its lower end, {V(X)}. But D1 does not carry current backwards and there is no other way out: {V(OUT)} stay in C1."

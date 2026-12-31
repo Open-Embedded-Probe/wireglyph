@@ -20,6 +20,9 @@ DFF3 Q3 Q2 CLK
 
 @learn
   need high-low clock flip-flop shift-register binary
+  why "なぜ、1 回で 3 つ先まで進まないのか" "どのフリップフロップも、CLK が上がった瞬間の値だけを見るからです。左隣の出力が変わるのは、そのわずかに後なので、新しい値は次の CLK まで待たされます。"
+  care "クロックの線の揺れで、2 つ進む" "長い線で CLK が揺れると、1 回のつもりが 2 回と数えられます。CLK の出口に 33 Ω ほどを直列に入れ、クロックの線をデータより短くします。"
+  care "クロックを、同じ時に全部へ届ける" "遠いフリップフロップにだけ CLK が遅れて届くと、左隣がもう変わった後の値を取り込み、1 つ飛ばしになります。いくつもの IC を並べる時は、クロックの線を枝分かれさせず、まとめて配ります。"
   step 0.9m "MCU が DAT を High にしました。CLK はまだ上がっていないので、Q1 も Q2 も Q3 も Low のままです。DAT は、CLK より先に決めておきます。"
   step 1.2m "CLK が上がった瞬間に、DFF1 が DAT の High を覚え、Q1 が High になりました。同じ瞬間に、DFF2 は Q1 を、DFF3 は Q2 を覚えます。その時はどちらもまだ Low だったので、Q2 と Q3 は Low のままです。"
   step 2.2m "2 回目の CLK です。DFF2 は、変わる直前の Q1 の High を覚えて、Q2 が High になります。DFF1 は、DAT の Low を覚えて Q1 が Low になります。出力は CLK が上がった少し後に変わるので、隣は変わる前の値を受け取れます。"
@@ -38,6 +41,9 @@ DFF3 Q3 Q2 CLK
   note "Each time CLK goes up, every flip-flop keeps what the one on its left gave at that moment. So what DAT was moves on by one each time: to Q1, to Q2, to Q3."
   note "Three bits sent one after another over one line stand side by side on three lines after three clocks. Inside a 74HC595 there are eight of these."
   note "DAT has to be settled a little before CLK goes up. If it changes together with it, there is no telling whether the old or the new value is kept."
+  why "Why it does not run through all three" "Each flip-flop takes only what is there at the moment CLK rises. The output to its left changes very slightly later, so the new value has to wait for the next CLK."
+  care "Ringing on the clock moves it twice" "On a long wire CLK rings, and one rise counts as two. Put about 33 Ω in series where CLK starts, and keep its wire shorter than that of the data."
+  care "Get the clock to all of them at once" "If CLK gets to a distant one late, its neighbour has already changed and a step is skipped. With several ICs, bring the clock to all of them alike."
   step "The MCU has made DAT High. CLK has not gone up yet, so Q1, Q2 and Q3 are all still Low. DAT is set before CLK."
   step "The moment CLK went up, DFF1 took over the High of DAT, and Q1 is High. At the same moment DFF2 took over Q1 and DFF3 took over Q2. Both were still Low then, so Q2 and Q3 are Low."
   step "The second CLK. DFF2 took over the High that Q1 had just before, and Q2 is High. DFF1 took over the Low of DAT, and Q1 is Low. The outputs change a little after CLK goes up, so the neighbour still gets the value from before."

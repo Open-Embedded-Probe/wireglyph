@@ -27,6 +27,9 @@ pin MCU.RX RX input
 @learn
   need current ohm led open-drain uart isolation
   need "フォトカプラー" "LED と、光を受けると電流を通すトランジスターを、1 つの部品に入れたものです。LED に電流を流すと、もう片方がオンになります。間は光だけでつながるので、GND が別でも信号を渡せます。受ける側に流せる電流は「LED の電流 × 変換効率（CTR）」までです。"
+  why "なぜ、電圧ではなく電流で送るのか" "PC1 の LED を、送る側の電流でじかに光らせるためです。相手の GND を基準にして電圧を測らなくて済むので、2 つの機器の GND をつながずに送れます。"
+  care "受ける側では、ケーブルのシールドをつながない" "コネクターの 2 番は、送る側だけ GND につなぎます。受ける側でもつなぐと、せっかく分けた GND がつながり、うなりの原因になります。"
+  care "3.3 V で送るなら、抵抗を替える" "送る側の 2 本の 220 Ω は、5 V のための値です。3.3 V のままでは電流が足りず、受ける側の LED が弱くなります。規格では、3.3 V の時は 33 Ω と 10 Ω を使います。"
   step 10u "鍵盤の出力 KEY.TX は離しています。OUT も K も A も {V(A)} で差がなく、電流は流れません。PC1 の LED は暗く、中のトランジスターはオフなので、RX は R4 によって {V(RX)} の High です。"
   step 36u "スタートビットの 0 で、KEY.TX が OUT を GND へ引きました。5 V から R1、R2、PC1 の LED、R3 の順に {I(R1)} が流れ、LED が光ります。LED の両端は {V(A,K)} です。"
   step 36u "光を受けた PC1 のトランジスターがオンになり、R4 から {I(R4)} を引きます。R4 に電源の電圧のほとんどがかかるので、RX は {V(RX)} の Low です。鍵盤側とつながっているのは光だけで、電流は行き来しません。"
@@ -48,6 +51,9 @@ pin MCU.RX RX input
   note "It runs at 31250 bps and can be read by an ordinary serial pin of an MCU. The 0x90 that arrives here is the beginning of the message that a key was pressed."
   note "D1 guards the LED if the cable is wired the wrong way round. In a real one PC1 is a fast one such as a 6N138. With a slow one the edges are rounded off and the bytes come out wrong."
   need "Optocoupler" "One part that holds an LED and a transistor that lets current through when light falls on it. A current in the LED turns the other side on. Only light joins the two, so a signal gets across even with separate GNDs. The current the receiving side can carry is at most that of the LED times the transfer ratio (CTR)."
+  why "Why it sends a current and not a voltage" "The current of the sender lights the LED in PC1 directly. Nothing has to be measured against the GND of the other side, so the two need no common GND."
+  care "Do not connect the shield at the receiver" "Pin 2 of the connector goes to GND only at the sender. Connected at the receiver too, it joins the grounds you kept apart, and the hum is back."
+  care "To send from 3.3 V, change the resistors" "The two 220 Ω at the sender are for 5 V. From 3.3 V they let too little current through for the LED at the receiver. For 3.3 V the standard gives 33 Ω and 10 Ω."
   step "The output KEY.TX of the keyboard has let go. OUT, K and A are all at {V(A)}; with no difference there is no current. The LED in PC1 is dark, its transistor is off, and R4 holds RX High at {V(RX)}."
   step "The start bit is a 0, and KEY.TX pulls OUT to GND. From 5 V {I(R1)} flow through R1, R2, the LED in PC1 and R3, and the LED lights up. Across it there is {V(A,K)}."
   step "The light turns the transistor in PC1 on, and it draws {I(R4)} through R4. Nearly all of the supply stands across R4, so RX is Low, at {V(RX)}. Only light joins the two sides, and no current goes from one to the other."

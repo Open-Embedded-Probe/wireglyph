@@ -37,6 +37,9 @@ pin MCU.D+ DP input
 
 @learn
   need capacitor charge diode zener esd rc-time
+  why "なぜ、差し込み口のすぐ近くに置くのか" "静電気は 1 ns ほどで立ち上がるので、数 cm の線でもコイルとして働くからです。離れた所に置くと、逃げ道に着く前に、隣の線や IC へ飛び移ります。"
+  care "容量の小さい、USB 用の品を選ぶ" "ダイオードにも容量があります。480 Mbps の USB では、5 pF を超えると信号がなまります。電源用の大きな TVS を信号線に使うと、つながらなくなります。"
+  care "GND への道を、短く太くする" "逃がす電流は、一瞬ですが何 A もあります。細くて長い線を通すと、そこに大きな電圧が出て、守れなくなります。部品の足もとから、すぐに広い GND へ落とします。"
   step 100n "まだ触れていません。R1 を通してゆっくりたまった電気で、人の体を表す C1 は {V(BODY)} になっています。離れているので、DP には何も起きていません。"
   step 210n "指が端子に触れました。C1 の電気が、指の R2 を通って DP へ一気に流れ込みます。大きさは {I(R2)} です。DP が VBUS より 1 V ほど高くなったので、D1 が電流を通し始めます。"
   step 210n "D1 を通った電流は VBUS に入ります。R3 は 15 kΩ と大きいので、こちらへはほとんど流れません。初めは、そばにある C2 が {I(C2)} を受け止めて、VBUS は {V(VBUS)} に上がるだけで済みます。"
@@ -65,6 +68,9 @@ pin MCU.D+ DP input
   note "As DP goes above VBUS, D1 leads the charge away to VBUS. C2 takes it in, and where VBUS goes up all the same, D3 lets it through to GND. Even with 4 kV, DP does not come to 10 V."
   note "Slide V1 below zero, and it is D2 that works: DP stops at about -1 V. Without D1 or D2, the pin of the microcontroller has to take the static of that direction all by itself."
   note "A part made to guard USB, such as the USBLC6-2, has D1, D2 and D3 in one package. Put it near the connector rather than near what it guards. While a large current flows, a real one goes somewhat above 10 V."
+  why "Why it sits right at the connector" "Static rises within about 1 ns, so even a few cm of track act as a coil. Further away, it jumps to nearby lines or the IC before it finds the way out."
+  care "Choose one made for USB, with little capacitance" "Diodes have capacitance too. At 480 Mbps, more than about 5 pF blunts the signal. A large TVS meant for a supply, put on the data lines, stops USB from working."
+  care "Make the way to GND short and wide" "It carries several A, if only for an instant. A long thin track puts a large voltage in the way and the protection fails. Go straight from its pin into a wide area of GND."
   step "Nothing has been touched yet. Charge has slowly come in through R1, and C1, which stands for the person, is at {V(BODY)}. The contact is open, so nothing happens at DP."
   step "The finger touches the contact. The charge of C1 rushes through R2, the finger, into DP. It is {I(R2)}. DP is now about 1 V above VBUS, so D1 begins to let current through."
   step "What goes through D1 comes to VBUS. R3 is large, 15 kΩ, so hardly any goes that way. At first C2, close by, takes in {I(C2)}, and VBUS only goes up to {V(VBUS)}."

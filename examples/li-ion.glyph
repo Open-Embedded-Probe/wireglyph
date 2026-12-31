@@ -22,6 +22,9 @@ pin U1.VBAT  VB    output
 
 @learn
   need li-ion constant-current voltage power led
+  why "なぜ、4.2 V で電流を減らしていくのか" "電池の中にも抵抗があり、流している間は、外の電圧が中より高く見えるからです。4.2 V に着いた時は、まだ 8 割ほどです。電圧を保ったまま電流を減らすと、超えずに残りを満たせます。"
+  care "0 ℃ より寒い所では、充電しない" "中で金属のリチウムが析出し、容量が減って戻りません。ひどいと、中でショートします。寒い所で使う機器には、温度を測って充電を止める IC を選びます。使うだけなら、氷点下でもできます。"
+  care "保護回路の付いた電池を使う" "充電の IC は、電池を使いすぎた時や、ショートした時には守ってくれません。保護の基板が付いた電池を選びます。ふくらんだ電池や、へこんだ電池は使いません。"
   step "電池は 3.7 V で、使いかけの状態です。U1 は VBUS の 5 V から電流を取り、VBAT から電池へ {I(BAT1)} を流し込みます。大きさは PROG の R1 で決まり、電池の電圧が変わっても、この間は一定です。"
   step "充電の間、U1 は STAT を {V(STAT)} まで引きます。VBUS から R2 と LED1 を通って STAT へ {I(LED1)} が流れるので、LED1 が光ります。"
   step BAT1=2.5V "使い切って 2.5 V まで下がった電池です。傷んでいるかもしれない電池に急に流すと危ないので、U1 は {I(BAT1)} だけを流して、ゆっくり起こします。2.8 V を超えると、R1 で決めた電流に増やします。"
@@ -45,6 +48,9 @@ pin U1.VBAT  VB    output
   note "A battery that was used up, under 2.8 V, gets only 10 % of the current at first. Over 2.8 V it gets the whole of what R1 says. With 5 kΩ that is 1000 ÷ 5000, or 200 mA."
   note "Near 4.2 V the IC holds the voltage there, and the current goes down. At 7.5 % of the whole it stops. STAT is Low while it charges, so LED1 is lit, and goes High in the end, so it goes out."
   note "The current is mostly from half to all of the number of mAh of the battery, in mA. Look into its papers first. What the IC turns into heat is (5 V − the voltage of the battery) × the current."
+  why "Why the current is reduced at 4.2 V" "The battery has resistance inside, so while current flows it looks higher from outside than it is. On reaching 4.2 V it is only about 80 % full. Holding the voltage as the current falls fills the rest without going over."
+  care "Do not charge below 0 °C" "Metallic lithium forms inside: capacity is lost for good, and in the worst case it shorts within. For things used in the cold, choose an IC that measures temperature and stops charging. Using the battery below zero is fine."
+  care "Use batteries with a protection circuit" "The charger does not guard against running it too low or a short. Choose a battery with a protection board. Never use one that is swollen or dented."
   step "The battery is at 3.7 V, partly used. U1 takes current from the 5 V of VBUS and sends {I(BAT1)} from VBAT into the battery. R1 at PROG says how much, and at this stage it stays the same while the voltage of the battery goes up."
   step "While it charges, U1 pulls STAT down to {V(STAT)}. {I(LED1)} flow from VBUS through R2 and LED1 into STAT, and LED1 is lit."
   step "This battery is used up, down to 2.5 V. It may be damaged, and a large current would be dangerous. So U1 wakes it slowly with only {I(BAT1)}. Past 2.8 V it goes up to the current set by R1."

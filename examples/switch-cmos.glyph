@@ -23,6 +23,9 @@ pin MCU.EN EN output
 @learn
   need high-low mosfet pmos cmos divider
   need "MOSFET は両方向に流せる" "オンの MOSFET は抵抗と同じで、ドレインとソースのどちらからでも電流が流れます。IC の中では、土台の部分を GND（N チャネル）と電源（P チャネル）につなぐので、信号が 0 V から電源の間にある限り、中のダイオードも流れません。1 個ずつ売っている MOSFET は、土台がソースにつながっているので、オフでも片方の向きには流れてしまいます。"
+  why "なぜ、M1 だけでは足りないのか" "M1 がオンでいるには、ゲートがソースよりしきい値以上高くなければならないからです。ゲートは 5 V までなので、IN が 4 V に近づくと足りなくなり、信号の上が切れます。"
+  care "通り道の抵抗は、電圧で変わる" "2 つの MOSFET の効き方が、信号の高さで入れ替わるからです。重い相手につなぐと、信号の形がゆがみます。スイッチの抵抗の 100 倍以上ある所へつなぎます。"
+  care "IC の電源が切れている時に、信号を入れない" "端子には、電源の側へ向いたダイオードがあります。電源が 0 V の時に信号が来ると、そこから電流が入り込み、IC がおかしな動きをします。先に電源を入れます。"
   step 0.5m "EN が Low の間は、NOT1 で逆にした NEN が {V(NEN)} です。M1 のゲートは 0 V、M2 のゲートは電源と同じなので、両方オフです。IN は {V(IN)} でも通れず、OUT は R1 で GND に引かれて {V(OUT)} です。"
   step 1.25m "EN が High、NEN が Low になりました。IN は波の頂点の {V(IN)} です。M1 のゲートは 5 V で、IN との差がしきい値の 1 V に足りず、M1 は通せません。M2 はゲートが 0 V で十分に低いので、オンです。電流 {I(M2)} は M2 が通します。"
   step 1.5m "IN が真ん中の {V(IN)} では、M1 のゲートは IN より高く、M2 のゲートは IN より低いので、両方がオンです。電流は M1 に {I(M1)}、M2 に {I(M2)} と分かれ、OUT は {V(OUT)} です。"
@@ -43,6 +46,9 @@ pin MCU.EN EN output
   note "While EN is High, IN comes out at OUT as it is. M2 needs the opposite signal, which NOT1 makes."
   note "A 74HC4066, a 74HC4051 and what chooses among the A/D pins inside an MCU are made of this. It passes only signals between 0 V and its supply."
   need "A MOSFET conducts both ways" "A MOSFET that is on is like a resistor: a current can flow from the drain or from the source. Inside an IC the body is tied to GND (N channel) or to the supply (P channel), so as long as the signal stays between 0 V and the supply, the diodes inside do not conduct either. In a MOSFET that is sold as a part of its own the body is joined to the source, and one way it conducts even while it is off."
+  why "Why M1 alone is not enough" "To stay on, the gate of M1 has to be above its source by more than the threshold. The gate goes no higher than 5 V, so as IN gets near 4 V it falls short and the top of the signal is cut off."
+  care "Its resistance changes with the voltage" "The two MOSFETs share the work differently at each height of the signal. A heavy load therefore bends its shape. Connect it to at least 100 times the resistance of the switch."
+  care "No signal while its supply is off" "Each pin has a diode towards the supply. With the supply at 0 V, a signal feeds current in through it and the IC behaves oddly. Turn on the supply first."
   step "While EN is Low, NOT1 turns it round and NEN is at {V(NEN)}. The gate of M1 is at 0 V and that of M2 at the supply, so both are off. IN is at {V(IN)} but cannot get through, and R1 pulls OUT to GND: {V(OUT)}."
   step "Now EN is High and NEN Low. IN is at the top of its wave, {V(IN)}. The gate of M1 is at 5 V, which is not the 1 V of its threshold over IN, so M1 cannot pass it. The gate of M2 is at 0 V, low enough, so M2 is on and carries the {I(M2)}."
   step "With IN in the middle, at {V(IN)}, the gate of M1 is above IN and that of M2 below, so both are on. They share the current, {I(M1)} in M1 and {I(M2)} in M2, and OUT is at {V(OUT)}."

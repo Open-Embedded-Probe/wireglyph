@@ -26,6 +26,9 @@ pin MCU.RESET  RST  input
 
 @learn
   need ohm divider reset comparator capacitor
+  why "なぜ、電圧が戻ってもすぐに動かさないのか" "電源が 1 回で落ち着くとは限らないからです。電池を差した瞬間やモーターを止めた直後は、上がったり下がったりします。揺れるたびに動き始めると、設定が途中のまま止まることがあります。"
+  care "境目は、MCU が動ける電圧より少し上にする" "低すぎると、読み違えが始まってから止めることになります。高すぎると、電池がまだ使えるのに止まります。データシートで、使うクロックで動ける最低の電圧を調べます。"
+  care "なぜ下がるのかも、直しておく" "リセット IC は、壊れるのを防ぐだけです。モーターのたびに止まるのでは使えません。電池を新しくする、C1 を増やす、モーターの電源を分ける、のどれかも行います。"
   step 50m "モーターは止まっています。電流がほとんど流れないので、電池の中の抵抗で下がる電圧もなく、VDD は {V(VDD)} です。U1 は境目の 2.625 V より高いと見て、RST を {V(RST)} にしています。MCU は動いています。"
   step 100.02m "SW1 が入り、LOAD1 に {I(LOAD1)} が流れ始めました。初めは、その半分ほどを C1 が出すので、VDD は一気には下がらず、まだ {V(VDD)} です。C1 が減るにつれて下がっていきます。"
   step 180m "C1 の助けがなくなり、{I(BAT1)} のすべてが電池から流れます。この電流が電池の中の 3 Ω も通るので、VDD は {V(VDD)} まで下がりました。境目より低いので、U1 は RST を {V(RST)} にして、MCU を止めています。"
@@ -50,6 +53,9 @@ pin MCU.RESET  RST  input
   note "Once the motor stops, VDD is back at 3 V at once. RST waits for some 350 ms more before it goes High, such that nothing runs before the supply and the clock have settled."
   note "Many MCUs have the same inside, as a brown-out reset. It may be turned off by a setting, so look before you count on it."
   note "An MCP100 drives its output both High and Low. If a reset button or a programmer is on the same line, take an MCP120 or MCP130, which only pull it Low. For an MCU that stops on a High there is the MCP101."
+  why "Why it does not start again at once" "The supply may not settle in one go. As a battery goes in or a motor stops, it moves up and down. Starting at each of those could leave things set up only half way."
+  care "Set it a little above what the MCU needs" "Too low, and it stops only after mistakes have begun. Too high, and it stops with the battery still good. Look up the lowest voltage at which the MCU runs with your clock."
+  care "Deal with the cause as well" "The reset IC only prevents damage. A device that restarts with every motor is of no use. Also fit a fresh battery, a larger C1 or a separate supply for the motor."
   step "The motor is off. Hardly any current flows, so nothing is lost in the resistance inside the battery, and VDD is at {V(VDD)}. To U1 that is above its limit of 2.625 V, and it holds RST at {V(RST)}. The MCU is running."
   step "SW1 closes, and {I(LOAD1)} begin to flow in LOAD1. At first about half of that comes from C1, so VDD does not drop at once and is still at {V(VDD)}. It goes down as C1 runs out."
   step "C1 is no more help, and all of the {I(BAT1)} come from the battery. They also go through the 3 Ω inside it, so VDD is down to {V(VDD)}. That is under the limit: U1 holds RST at {V(RST)}, and the MCU is stopped."

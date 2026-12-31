@@ -22,6 +22,9 @@ OP1  OUT P    OUT  ±5V
 
 @learn
   need sine frequency capacitor rc-filter opamp virtual-short gain
+  why "なぜ、R1 の先を OUT につなぐのか" "境目の近くだけ、信号を押し戻して持ち上げるためです。GND につなぐと、境目のずっと上から小さくなり始めます。OUT につなぐと、境目まで平らに保てます。"
+  care "電源が 1 つなら、R2 を真ん中の電圧につなぐ" "直流を通さないので、P の休む電圧は R2 の先で決まります。3.3 V だけで使う時に GND のままだと、波の下半分が切れます。1.65 V につなぎます。"
+  care "大きな揺れは、入り口で当たる" "取り除く側の揺れが信号よりずっと大きいと、このフィルターの前の増幅で、先に頭が切れてしまいます。大きなうなりがある時は、増幅する前にフィルターを通します。"
   step 3m "コンデンサーは動かない電圧を通さないので、P の真ん中の高さは R2 が決める 0 V です。IN の揺れだけが、C1 と C2 を通って P に伝わります。OP1 は、P と同じ電圧 {V(OUT)} を OUT に出します。"
   step 3.06m "2 kHz の速い揺れでは、C1 と C2 の電圧があまり変わりません。IN が低かった時の電圧が C1 に残っていて、その分が足されるので、IN が {V(IN)} の時に X は {V(X)}、P は {V(P)} まで押し上げられ、IN より先に頂点に来ます。"
   step 3.06m "R1 の先は GND ではなく OUT です。OUT は X とほぼ同じ動きをするので、R1 の両端は {V(OUT,X)} しかなく、電流は {I(R1)} だけです。そのため、通したい速い揺れは R1 では小さくなりません。"
@@ -43,6 +46,9 @@ OP1  OUT P    OUT  ±5V
   note "Of what is slower, a hundredth is left each time the frequency is a tenth. With a single capacitor and resistor it would be a tenth."
   note "It takes the hum of 50 Hz from the mains out of a sound, or the slow movements from a hand that touches something."
   note "Close to 1 MHz less gets through again, for the op-amp cannot keep up any more."
+  why "Why R1 goes to OUT" "It pushes the signal back up just around the corner. To GND, it would start to shrink far above it. To OUT, it stays flat right down to the corner."
+  care "With one supply, lead R2 to its middle" "No DC gets through, so R2 decides where P rests. Left at GND with only 3.3 V, the lower half of the wave is cut off. Lead it to 1.65 V."
+  care "A large hum may be cut off before it gets here" "If what you want to remove is much larger than the signal, an amplifier in front clips first. With a strong hum, filter before you amplify."
   step "A capacitor lets no steady voltage through, so the middle of P is the 0 V that R2 sets. Only the swing of IN gets through C1 and C2 to P. OP1 gives the voltage of P, {V(OUT)}, on to OUT."
   step "In a swing as fast as 2 kHz the voltages of C1 and C2 change little. C1 still holds some from when IN was low, and that comes on top: with IN at {V(IN)}, X is pushed to {V(X)} and P to {V(P)}, which get to their peaks before IN does."
   step "R1 goes to OUT, not to GND. OUT moves nearly as X does, so there are only {V(OUT,X)} across R1 and {I(R1)} in it. R1 does not make the fast swings smaller that are meant to get through."

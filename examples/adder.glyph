@@ -24,6 +24,9 @@ pin MCU.C   CIN output
 
 @learn
   need high-low binary gate cmos
+  why "なぜ、入力が 3 つなのか" "2 桁目からは、下の桁の繰り上がりも足すからです。紙で 17 + 25 を計算する時に、十の位で 1 + 2 に繰り上がりの 1 を足すのと同じです。いちばん下の桁だけは、CIN を 0 にします。"
+  care "答えが落ち着くまで待つ" "入力が変わってから、信号がすべての門を通り抜けるまで、SUM と COUT には一瞬だけ違う値が出ます。マイコンの中では、落ち着いた後のクロックで読み取ります。"
+  care "桁が足りないと、大きな数が小さくなる" "8 桁で 200 + 100 を足すと、300 は入りきらず 44 になります。最後の COUT が High なら、あふれた印です。プログラムでも、小さな型の変数で同じことが起きます。"
   step 0.5m "3 つの入力がすべて Low なので、どのゲートの出力も Low です。0 + 0 + 0 = 0 で、SUM も COUT も Low です。"
   step 1.5m "A だけが High です。XOR1 は、A と B が違うので X を High にします。XOR2 は、X と CIN が違うので SUM を High にします。AND1 も AND2 も、入力の片方が Low なので、COUT は Low です。答えは 1 です。"
   step 3.5m "A も B も High です。2 つが同じなので X は Low になり、SUM も Low です。代わりに AND1 の P が High になり、OR1 を通って COUT が High になります。1 + 1 = 2 は、2 進数で 10 です。"
@@ -42,6 +45,9 @@ pin MCU.C   CIN output
   note "This adds three bits: A, B and what is carried over from the digit below, CIN. SUM is High when one or three of them are High. COUT is High when two or more are, and goes on to the next digit."
   note "An XOR is High only when its inputs differ. 1 + 1 is 10 in binary: this digit is 0, and 1 is carried over. The XORs make the digit, the ANDs what is carried."
   note "Eight of these side by side add 8 bits. What is carried goes from digit to digit, so the more digits, the longer it takes. That is one of the things that set how fast an MCU can run."
+  why "Why it has three inputs" "From the second digit on, the carry of the one below is added too, just as on paper: in 17 + 25 the tens are 1 + 2 plus the carried 1. Only the lowest digit has CIN at 0."
+  care "Wait until the answer has settled" "Until a change has passed through all the gates, SUM and COUT show a wrong value for an instant. Inside an MCU, the result is taken at a clock that comes after that."
+  care "Too few digits turn a large number small" "With 8 bits, 200 + 100 does not fit as 300 and comes out as 44. A High on the last COUT is the sign of that. The same happens in a program with a small type."
   step "All three inputs are Low, so every gate gives a Low. 0 + 0 + 0 = 0: SUM and COUT are both Low."
   step "Only A is High. A and B differ, so XOR1 makes X High. X and CIN differ, so XOR2 makes SUM High. AND1 and AND2 each have a Low at one input, so COUT is Low. The answer is 1."
   step "A and B are both High. They are the same, so X is Low, and so is SUM. Instead P, from AND1, is High and makes COUT High through OR1. 1 + 1 = 2, which is 10 in binary."

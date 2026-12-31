@@ -33,6 +33,9 @@ pin DEV.TX    RX5  output
 @learn
   need high-low level-shift uart pull-up mosfet
   need "TXS0102 の中" "1 組の線ごとに、両側をつなぐスイッチ（MOSFET）と、それぞれの電源へ引き上げる 10 kΩ の抵抗が入っています。スイッチは、線が Low の時だけオンになります。さらに、線が上がり始めるとほんの一瞬だけ強く引き上げる回路があり、抵抗だけの時より速く High になります。"
+  why "なぜ、抵抗で引き上げるのに速いのか" "線が動き始めたことを感じると、IC がごく短い間だけ強く引き上げるからです。約 30 ns で手を離し、後は抵抗が支えます。10 kΩ だけでは、もっとゆっくりしか上がりません。"
+  care "VCCA は、VCCB より高くしない" "A が低いほう、B が高いほうと決まっています。3.3 V と 5 V を逆につなぐと、正しく働きません。両方の側に、0.1 µF を近くに置きます。"
+  care "OE を浮かせない" "OE は、線をつなぐか離すかを決める端子です。いつも使うなら VCCA につなぎます。電源が入る途中で変な信号を出したくなければ、抵抗で GND に引いておき、落ち着いてから MCU で High にします。"
   step 50u "何も送っていない間、UART の線は High です。MCU の側の TX は {V(TX)}、相手の側の TX5 は {V(TX5)} です。間のスイッチはオフなので、それぞれが自分の電源の電圧になっています。"
   step 150u "MCU が「A」を送り始め、最初の Low（スタートビット）を出します。TX が {V(TX)} に下がると中のスイッチがオンになり、TX5 も {V(TX5)} まで引き下げられます。両側の 10 kΩ を通った {I(MCU.TX)} が、MCU の端子へ流れ込みます。"
   step 250u "次の桁は 1 なので、MCU は TX を High にします。TX が上がるとスイッチがオフになり、TX5 は U1 の中の抵抗で {V(TX5)} まで上がります。3.3 V の High が、5 V の High に変わりました。"
@@ -56,6 +59,9 @@ pin DEV.TX    RX5  output
   note "Only 10 kΩ inside keep a line High. An LED or any other load pulls it down, and long wires do not suit it. For a signal that always goes one way, a 74LVC1T45 or a 74HCT125 is the safer choice."
   note "The TXB0104, with much the same name, has no resistors that pull the lines up but holds High and Low with weak outputs. It is fast with signals such as SPI, but no good for lines that are only pulled down, such as I2C."
   need "Inside a TXS0102" "Each pair of lines has a switch, a MOSFET, between its two sides, and on each side a resistor of 10 kΩ up to the supply of that side. The switch is on only while the line is Low. There is also a circuit that pulls a line up hard for just an instant as it begins to rise, so it is High sooner than with the resistor alone."
+  why "Why it is quick with only resistors" "When it feels a line begin to rise, the IC pulls it up hard for a moment, about 30 ns, then lets go and leaves it to the resistor. With 10 kΩ alone the rise would be far slower."
+  care "Never make VCCA the higher one" "A is for the lower voltage and B for the higher. With 3.3 V and 5 V swapped it does not work properly. Put 0.1 µF close to both supply pins."
+  care "Do not leave OE open" "OE decides whether the lines are joined or let go. Tie it to VCCA to have them always joined. To keep odd signals out while the supplies come up, hold it at GND with a resistor and let the MCU raise it afterwards."
   step "While nothing is sent, a UART line is High. TX on the side of the MCU is at {V(TX)}, and TX5 on the other side is at {V(TX5)}. The switch between them is off, so each is at the voltage of its own supply."
   step "The MCU begins to send an A, and first comes a Low, the start bit. As TX goes down to {V(TX)} the switch inside turns on, and TX5 is pulled down too, to {V(TX5)}. {I(MCU.TX)}, which came through the 10 kΩ on both sides, flow into the pin of the MCU."
   step "The next bit is a 1, so the MCU makes TX High. As TX rises the switch turns off, and the resistor inside U1 takes TX5 up to {V(TX5)}. A High of 3.3 V has become a High of 5 V."

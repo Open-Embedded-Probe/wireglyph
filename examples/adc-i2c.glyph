@@ -35,6 +35,9 @@ pin U1.VIN-  M     analog
 @learn
   need divider bridge adc i2c binary
   need "負の数の表し方" "正と負のどちらにもなる値は、2 の補数という形で送ります。一番上の桁の重みだけを、負とみなす方法です。16 bit なら −32768 です。そのため、一番上の桁が 0 なら正、1 なら負の数だと分かります。"
+  why "なぜ、中で 8 倍にしてから測るのか" "小さな差のままでは、AD 変換の段の数を少ししか使えないからです。先に大きくすると、同じ 16 bit でも 8 倍細かく見えます。その代わり、測れる差は ±0.256 V までになります。"
+  care "差の大きさは、電源の電圧に比例する" "ブリッジの差は VDD に比例しますが、MCP3425 は中の 2.048 V で測ります。電源が 1 % 変わると、読んだ差も 1 % 変わります。重さなどを正しく測るなら、安定した電源をブリッジに使います。"
+  care "番地は、買う時に決まる" "番地を変える端子がなく、工場で決められています。よくある 0x68 の品は、時計の DS3231 や MPU6050 とぶつかります。一緒に使うなら、番地の違う型番を選びます。"
   step 3u "まだ通信はありません。左の R3 と R4 の分圧で P は {V(P)}、右の R5 と R6 の分圧で M は {V(M)} です。どちらも電源の約半分で、違いは {V(P,M)} しかありません。測りたいのは、この小さな差です。"
   step 187.7u "MCU が U1 に設定の 1 バイト 0x1B（0001 1011）を送り終えました。このクロックで U1 が SDA を {V(SDA)} に引き、「受け取った」と返事をしています。0x1B の後ろの 4 桁のうち、10 が 16 bit、11 が 8 倍です。"
   step 392.7u "今度は、読む向きで 0x68 を呼びました。返事で SDA を引いているのは U1 で、R1 から {I(U1.SDA)} が流れ込んでいます。この後のクロックに合わせて、U1 が測った数を上の桁から出します。"
@@ -60,6 +63,9 @@ pin U1.VIN-  M     analog
   note "With 16 bits it takes some 67 ms to measure once. In a real circuit wait that long after setting it, and then read. That time is left out here."
   note "0x1B makes it measure again and again. With 0x8B it measures once and then rests, which saves current on a battery."
   need "Writing negative numbers" "A value that can be positive or negative is sent as what is called two’s complement: the weight of the highest bit alone counts as negative, −32768 with 16 bits. So the highest bit tells at once: 0 for a positive number, 1 for a negative one."
+  why "Why it is made 8 times larger first" "As small as it is, the difference would use only a few of the steps. Made larger first, the same 16 bits show it 8 times finer. In return, the largest difference it can measure is ±0.256 V."
+  care "The difference still follows the supply" "What the bridge gives is in proportion to VDD, but the MCP3425 measures against its own 2.048 V. If the supply changes by 1 %, so does the reading. To weigh something accurately, feed the bridge from a steady supply."
+  care "The address is fixed when you buy it" "There is no pin for it: it is set at the factory. The usual one, 0x68, clashes with the clock DS3231 and with the MPU6050. To use them together, order a type with another address."
   step "Nothing is sent yet. On the left R3 and R4 put P at {V(P)}, and on the right R5 and R6 put M at {V(M)}. Both are at about half of the supply and only {V(P,M)} apart. This small difference is what is to be measured."
   step "The MCU has sent U1 the byte that sets it up, 0x1B (0001 1011). At this clock U1 pulls SDA to {V(SDA)} to answer that it has it. In the last four bits of 0x1B, 10 stands for 16 bits and 11 for a gain of 8."
   step "Now the MCU has called 0x68 to read. It is U1 that pulls SDA to answer, taking {I(U1.SDA)} from R1. With the clocks that follow, U1 gives the number it has measured, from the highest bit down."

@@ -24,6 +24,9 @@ pin MCU.OUT  OUT  output
 
 @learn
   need ohm kirchhoff led bjt constant-current
+  why "なぜ、LED が 2 つでも同じ電流になるのか" "1 本の道に並んでいるので、流れる量はどこでも同じだからです。Q1 が決めた電流が、LED1 にも LED2 にも流れます。1 つずつ抵抗を付けるより、明るさがそろいます。"
+  care "余った電圧は、Q1 の熱になる" "Q1 の電力は、K と E の間の電圧 × 電流です。LED を 1 つに減らしたり、電源を上げたりすると、その分だけ Q1 が熱くなります。変えたら、必ず計算し直します。"
+  care "MCU の電圧が変わると、電流も変わる" "E の電圧は、OUT から約 0.7 V 引いたものです。5 V の MCU に替えると、R2 が同じでも電流は約 1.7 倍になります。R2 も一緒に選び直します。"
   step 5m "はじめ、OUT は Low です。Q1 のベースも {V(BASE)} なので、Q1 はオフです。VCC から LED1、LED2 を通って K まで来ても、その先へ流れる道がないので、2 つとも消えています。"
   step 20m "OUT が High になると、R1 を通ってベースに {I(R1)} だけ流れ込み、Q1 がオンになります。すると VCC から LED1、LED2、Q1、R2 を通って GND へ電流が流れ、LED が光ります。"
   step 20m "R2 に電流が流れるほど、E の電圧は上がります。ところが、ベース（{V(BASE)}）と E の差が 0.7 V ほどないと、Q1 は電流を流せません。そのため、E は {V(E)} で止まります。R2 の両端が決まったので、R2 の電流も {I(R2)} に決まります。"
@@ -44,6 +47,9 @@ pin MCU.OUT  OUT  output
   note "While they are lit, the voltage of E settles about 0.7 V under the base. That sets the voltage across R2 and so its current, and nearly all of that flows through the LEDs."
   note "Change Vf of LED1 and LED2 from 1.8 V to 4 V and the current stays almost the same: the transistor takes up the voltage that is left, between K and E. If Vf is too high, nothing is left to take up and the current drops."
   note "With a resistor alone, a difference in Vf or in the supply is a difference in brightness. Here it is R2 that sets the brightness."
+  why "Why both LEDs get the same current" "They are on one path, and the current is the same all along it. What Q1 sets flows through LED1 and LED2 alike, so they match better than with a resistor each."
+  care "What is left over heats Q1" "The power in Q1 is the voltage between K and E times the current. Take one LED away or raise the supply, and Q1 gets that much hotter. Work it out again after each change."
+  care "The voltage of the MCU sets the current" "E is about 0.7 V below OUT. With an MCU of 5 V and the same R2, the current is about 1.7 times as large. Choose R2 again along with it."
   step "At first OUT is Low. The base of Q1 is at {V(BASE)} as well, so Q1 is off. From VCC there is a way through LED1 and LED2 as far as K, but none beyond it, and both LEDs are dark."
   step "OUT goes High. {I(R1)} flow through R1 into the base, and Q1 turns on. Now a current flows from VCC through LED1, LED2, Q1 and R2 to GND, and the LEDs light up."
   step "The more current flows through R2, the higher the voltage of E. But Q1 only passes a current while its base, at {V(BASE)}, is some 0.7 V above E. So E stops at {V(E)}. That settles the voltage across R2, and with it the current of R2: {I(R2)}."

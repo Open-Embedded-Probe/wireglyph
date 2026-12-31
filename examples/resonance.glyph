@@ -23,6 +23,9 @@ R1   OUT GND  50
 
 @learn
   need sine frequency inductor capacitor resonance stored ohm
+  why "なぜ、X は IN より高くなるのか" "コイルとコンデンサーの電圧は、いつも逆向きだからです。それぞれが大きく揺れても、足すと消し合うので、IN は小さいままで済みます。間の X だけを見ると、その大きな揺れが見えます。"
+  care "部品の耐圧は、X の電圧で選ぶ" "入力が 1 V でも、X は 6 V ほどになります。R1 が小さければ、何十倍にもなります。C1 と L1 は、IN ではなく X の電圧に耐えるものを選びます。"
+  care "部品の誤差で、周波数がずれる" "C1 が 10 % 違うと、周波数は約 5 % ずれます。山が鋭いほど、狙った周波数が外れて通らなくなります。±5 % 以内の品を使うか、値を変えられる部品で合わせます。"
   step 50u "はじめの頂点です。IN は {V(IN)} ですが、コイルの電流はすぐには増えないので、流れているのはまだ {I(L1)} です。R1 の両端の電圧である OUT も {V(OUT)} しかありません。"
   step 1.6m "8 周期が過ぎて、揺れが育ちました。IN が 0 V を通る時、電流はほぼ止まって {I(L1)} です。その代わり C1 がいちばん多くたまっていて、X は {V(X)} です。エネルギーは今、C1 にあります。"
   step 1.65m "50 µs 後には C1 がほぼ空になり、電流が最大の {I(L1)} になりました。エネルギーは L1 に移っています。IN は {V(IN)} で、電流を増やす向きに押しています。毎回この向きに押すので、揺れが育ちました。"
@@ -45,6 +48,9 @@ R1   OUT GND  50
   note "X, between L1 and C1, then swings about six times as far as IN. Nothing there adds any voltage: it is charge going to and fro, a little more each time. It takes many periods to settle."
   note "A smaller R1 makes the peak sharper, a larger one flatter. This is how a radio picks a station, and how the output of a radio IC lets only its own frequency through."
   note "Here L1 and C1 are in series. In parallel it is the other way round: they let through least at that frequency. Such a pair from the signal to GND leaves only that frequency. Oscillators and radio tuners mostly use this form."
+  why "Why X goes higher than IN" "The voltages of the coil and the capacitor are always opposite. Each may swing widely, yet together they cancel, so IN can stay small. Only at X in between do you see it."
+  care "Choose ratings by the voltage at X" "With 1 V going in, X reaches some 6 V, and with a small R1 dozens of times the input. C1 and L1 have to stand the voltage at X, not that of IN."
+  care "Tolerances shift the frequency" "10 % in C1 moves it by about 5 %. The sharper the peak, the easier the wanted frequency misses it. Use parts within ±5 %, or tune it with one that can be adjusted."
   step "This is the first peak. IN is at {V(IN)}, but the current of a coil does not grow at once, and only {I(L1)} flow yet. OUT, the voltage across R1, is only at {V(OUT)}."
   step "Eight periods later the swing has grown. As IN goes through 0 V the current has nearly stopped, at {I(L1)}. Instead C1 is at its fullest and X is at {V(X)}. The energy is in C1 now."
   step "50 µs later C1 is nearly empty and the current is at its largest, {I(L1)}. The energy has moved to L1. IN is at {V(IN)} and pushes the current the way it flows. It does so every time, which is how the swing has grown."

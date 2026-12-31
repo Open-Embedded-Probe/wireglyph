@@ -31,6 +31,9 @@ pin MCU.ADC  OUT  analog
 
 @learn
   need shunt ohm opamp virtual-short divider gain bandwidth
+  why "なぜ、R1 を GND の側に置くのか" "S が 0 V のすぐ近くになるので、3.3 V で動く普通のオペアンプで読めるからです。電源の側に置くと、12 V のあたりで小さな差を読むことになり、INA180 のような専用の IC が要ります。"
+  care "R1 のすぐ両端から、線を引き出す" "太い線でも、数 cm で数 mΩ あります。50 mΩ の R1 に比べると無視できません。S だけでなく GND の側も、R1 の足もとから R3 へ引き出します。"
+  care "オペアンプ自身のずれも、40 倍になる" "入力に 3 mV のずれがある品では、電流がなくても、60 mA 流れているように見えます。ずれの小さい品を選ぶか、止まっている時の値を覚えておいて引きます。0 V 近くを読めて出せる品であることも確かめます。"
   step 10u "PWM が Low の間は、M1 がオフです。モーターなどの LOAD1 にも R1 にも電流は流れず、S も OUT も {V(OUT)} です。"
   step 25u "PWM が High になると M1 がオンになり、電流が電源から LOAD1、M1、R1 を通って GND へ流れます。R1 に {I(R1)} が流れるので、オームの法則から、S は {V(S)} になります。"
   step 25u "OP1 の + の入力は S、− の入力は FB です。この時 FB はまだ {V(FB)} で、S より低いので、OP1 は OUT を上げ続けています。OUT は {V(OUT)} まで来ました。"
@@ -56,6 +59,9 @@ pin MCU.ADC  OUT  analog
   note "The more OP1 amplifies, the later OUT follows. It keeps up to 1 MHz when it does not amplify at all, and to a 40th of that when it does so 40 times."
   note "This is called a non-inverting amplifier. In an inverting one the signal goes to the side of the − input and comes out upside down."
   note "LOAD1 is worked out as a plain resistor here. A motor or a relay is a coil, and needs a diode across it, cathode to the supply, to save M1."
+  why "Why R1 sits on the GND side" "S stays close to 0 V, where an ordinary op-amp on 3.3 V can read it. On the supply side, a tiny difference would have to be read up near 12 V, which takes a special IC such as the INA180."
+  care "Take the wires from the very ends of R1" "Even a wide track has a few mΩ over some cm, which counts next to an R1 of 50 mΩ. Lead not only S but the GND side as well from right at R1 to R3."
+  care "The error of the op-amp is made 40 times larger too" "One with an offset of 3 mV shows 60 mA when nothing flows. Choose one with a small offset, or note the value at rest and subtract it. Also check that its input and output work close to 0 V."
   step "While PWM is Low, M1 is off. No current flows through LOAD1, a motor for instance, nor through R1. S and OUT are both at {V(OUT)}."
   step "PWM goes High and M1 turns on. A current flows from the supply through LOAD1, M1 and R1 to GND. With {I(R1)} in R1, Ohm’s law puts S at {V(S)}."
   step "The + input of OP1 is S, its − input is FB. FB is only at {V(FB)} yet, lower than S, so OP1 keeps raising OUT. It has come to {V(OUT)}."

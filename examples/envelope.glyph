@@ -20,6 +20,9 @@ R1   OUT GND  10k
 
 @learn
   need sine frequency superposition diode schottky capacitor rc-time
+  why "なぜ、ダイオード 1 本で大きさが取り出せるのか" "上半分だけを通すからです。上下が同じだけ揺れる波は、そのままならしても 0 になります。半分を捨てておくと、ならした後に、山の高さが残ります。"
+  care "小さな信号は、消えてしまう" "ダイオードは、約 0.2 V を超えないと電流を通しません。それより小さい波は、ないのと同じです。先に増幅するか、オペアンプと組んだ検波回路にします。"
+  care "時定数は、2 つの周期の間に置く" "R1 × C1 は、ここでは 100 µs です。速い波の 1 周期（約 50 µs）より長く、大きさが変わる 1 周期（1 ms）より短くします。2 つが近いと、どう選んでも、うまく分かれません。"
   step 0.5m "V1 と V2 は直列なので、IN は 2 つの電圧の和です。今は 2 つの波がちょうど逆向きの時で、打ち消し合って IN は小さく、OUT も {V(OUT)} まで下がっています。"
   step 0.963m "周波数が 1 kHz 違うので、0.5 ms たつと 2 つの波がそろいます。IN の頂点は {V(IN)} です。IN が OUT より高い間だけ D1 が {I(D1)} を流し、C1 を充電して、OUT は {V(OUT)} まで上がりました。"
   step 0.98m "IN はすぐに {V(IN)} まで下がりますが、D1 は逆向きには流しません。C1 の電気は R1 を通って {I(R1)} でゆっくり抜けるだけなので、OUT はまだ {V(OUT)} 残っています。"
@@ -41,6 +44,9 @@ R1   OUT GND  10k
   note "D1 lets only the tops through to C1, and R1 lets that go slowly. The fast swing is smoothed out, and only how the size changes is left at OUT."
   note "With R1 or C1 too large it cannot follow as the wave becomes smaller. With them too small, some of the fast swing is left."
   note "AM radio sends sound as the size of a wave like this. The receiver for an infrared remote control tells in the same way whether there is any blinking."
+  why "Why a single diode can do it" "It passes only the upper half. A wave that swings up and down alike smooths out to 0. With one half thrown away, the height of the peaks is what is left."
+  care "Small signals vanish" "The diode passes no current until about 0.2 V. A smaller wave might as well not be there. Amplify it first, or use a detector built with an op-amp."
+  care "Put the time constant between the two" "R1 × C1 is 100 µs here. It has to be longer than one cycle of the fast wave, about 50 µs, and shorter than one change in size, 1 ms. If the two are close together, no value separates them well."
   step "V1 and V2 are in series, so IN is the sum of the two. Just now the two waves are opposite and cancel out: IN is small, and OUT is down at {V(OUT)}."
   step "The frequencies differ by 1 kHz, so 0.5 ms later the two waves agree. The peak of IN is at {V(IN)}. Only while IN is above OUT does D1 carry {I(D1)} and charge C1, and OUT has gone up to {V(OUT)}."
   step "IN is soon down at {V(IN)}, but D1 does not carry current backwards. C1 only empties slowly through R1, with {I(R1)}, so OUT is still at {V(OUT)}."

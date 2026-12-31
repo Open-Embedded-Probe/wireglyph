@@ -37,6 +37,9 @@ pin FLASH.DO    MISO   output
 
 @learn
   need high-low output-pin pull-up clock binary spi rc-time
+  why "なぜ、CS にプルアップを付けるのか" "MCU が起動してプログラムが動くまで、端子は入力のままで、電圧が決まらないからです。その間に CS が Low と読まれると、雑音を命令として受け取り、メモリーの中身を壊すことがあります。"
+  care "R2 は、MCU の側に付ける" "線の始まりで勢いを弱めると、端ではね返っても揺れが続きません。FLASH の側に付けても、効き目はあまりありません。10 cm より短く、数 MHz なら、なくても動くことが多いです。"
+  care "やりとりの途中で、CS を High に戻さない" "CS が High になった所で、命令が終わったと受け取られます。1 バイトごとに CS を上げるプログラムでは、番号の代わりに何も返ってきません。命令から返事の終わりまで、Low のままにします。"
   step 0.5u "CS は {V(CS)} で High なので、FLASH は選ばれていません。FLASH は返事の線 MISO を離していて、R3 が線を {V(MISO)} に保っています。R1 は、MCU が起動中で CS をまだ動かせない間も、CS を High にしておくための抵抗です。"
   step 2.7u "MCU が CS を {V(CS)} に下げて FLASH を選び、命令 0x9F（1001 1111）の一番上の桁を MOSI に出しました。MOSI は {V(MOSI)} で 1 です。0.5 µs 後に SCK が上がり、その瞬間に FLASH が MOSI を読みます。"
   step 3.7u "2 桁目です。MCU は、クロックが下がった時に MOSI を次の 0 に変え、また上げて読ませます。MOSI は {V(MOSI)} です。値を変える時と読む時を半分ずらすので、変わる途中を読むことがありません。"
@@ -65,6 +68,9 @@ pin FLASH.DO    MISO   output
   note "While it is not selected, or is taking the command, FLASH lets go of the reply line. R3 then keeps the line High."
   note "If R2 is too large, the clock rises and falls too slowly for FLASH to count it."
   note "SPI has four modes: the clock waits either Low or High, and bits are read at either the first or the second change. Here it is mode 0, which waits Low and reads as the clock goes up. If the MCU and the part are set to different modes, what is read is off by a bit."
+  why "Why CS has a pull-up" "Until the program runs, the pins of the MCU are inputs and their voltage is not certain. If CS reads as Low meanwhile, noise may be taken for a command and spoil what is in the memory."
+  care "R2 goes at the MCU" "Softened where it starts, the edge does not go on ringing after it bounces off the far end. At the FLASH it does little. With less than 10 cm and a few MHz you can often do without."
+  care "Do not raise CS half way" "A High on CS ends the command. A program that raises it after every byte gets no number back. Keep it Low from the command to the end of the answer."
   step "CS is at {V(CS)}, High, so FLASH is not chosen. It has let go of MISO, the line for answers, and R3 holds it at {V(MISO)}. R1 is there to keep CS High while the MCU is still starting and cannot drive it yet."
   step "The MCU has chosen FLASH by taking CS down to {V(CS)}, and has put the highest bit of the command 0x9F (1001 1111) on MOSI. MOSI is at {V(MOSI)}: a 1. Half a microsecond later SCK goes up, and at that instant FLASH reads MOSI."
   step "The second bit. When the clock goes down the MCU changes MOSI to the next value, a 0, and then lets the clock go up to have it read. MOSI is at {V(MOSI)}. Changing and reading are half a clock apart, so it is never read while it changes."

@@ -29,6 +29,9 @@ pin U1.SCL   SCL  input
 @learn
   need i2c binary open-drain pull-up
   need "EEPROM のしくみ" "細かく区切った場所の 1 つずつに、電気を閉じ込めて 0 と 1 を覚えます。閉じ込めた電気は、電源を切っても残ります。その代わり、出し入れに高い電圧と数 ms の時間がかかり、同じ場所に書ける回数にも限りがあります（多くは 100 万回）。読むのは速く、回数の限りもありません。"
+  why "なぜ、書くのに 5 ms もかかるのか" "絶縁された小さな部屋に、高い電圧で電子を出し入れするからです。電源を切っても電子が逃げないので残りますが、入れるにも出すにも時間がかかります。読むだけなら、すぐに終わります。"
+  care "書ける回数には、限りがある" "同じ場所に書けるのは、約 100 万回までです。1 秒ごとに書くと、12 日ほどで使い切ります。前と違う時だけ書くか、書く場所を順にずらします。"
+  care "書いている途中で電源が切れることもある" "その時の中身は、前の値でも新しい値でもないことがあります。大事な設定は 2 か所に書き、確かめるための数（CRC など）を付けて、正しいほうを使います。"
   step 43.2u "MCU が書く向きで番地 0x50 を呼びました。9 回目のクロックで SDA を {V(SDA)} に引いているのは U1 です。R1 から {I(U1.SDA)} が流れ込みます。続く 2 バイト 0x00 0x10 は、記憶の中の場所 16 番を表します。"
   step 93.2u "場所の次の 0x41（0100 0001）の 2 桁目で、SDA は {V(SDA)} の 1 です。U1 は、受け取った中身をまず中の一時的な置き場に入れます。続く 0x42 は、自動で 1 つ進んだ 17 番の分です。"
   step 500u "ストップの合図が来たところから、U1 は一時的な置き場の中身を、消えない場所へ書き始めます。通信は 0.14 ms で終わりましたが、この作業には最大 5 ms かかります。SDA も SCL も {V(SDA)} で、外からは何も起きていないように見えます。"
@@ -53,6 +56,9 @@ pin U1.SCL   SCL  input
   note "The IC begins to keep them once the talk has ended, which takes up to 5 ms. Meanwhile it does not answer to its address, so there is an × after 0x50 W. The MCU calls again until there is an answer, or waits for 5 ms."
   note "To read, the MCU writes the place alone, and begins anew in the other direction. The place moves on with each byte. Writing on works only within a page of 64 bytes: beyond its end it goes back to the beginning of the page and writes over what is there."
   need "How an EEPROM works" "Each of very many tiny places keeps a 0 or a 1 as a charge locked in it, and the charge stays when the supply is off. In return, moving it in or out takes a high voltage and some milliseconds, and each place can only be written so many times, often a million. Reading is quick and has no such limit."
+  why "Why writing takes 5 ms" "Electrons are moved in and out of a tiny insulated place by a high voltage. They stay there without power, but it takes time to move them. Reading is done at once."
+  care "It wears out by writing" "One place can be written about a million times. Once a second, that is used up in some 12 days. Write only what has changed, or move on to another place each time."
+  care "The supply may fail while it writes" "What is there then may be neither the old value nor the new. Keep important settings in two places with a check value such as a CRC, and use the one that is right."
   step "The MCU has called address 0x50 to write. At the ninth clock it is U1 that holds SDA at {V(SDA)}, sinking {I(U1.SDA)} from R1. The next two bytes, 0x00 0x10, name place 16 in the memory."
   step "The second bit of 0x41 (0100 0001), which follows the place: SDA is at {V(SDA)}, a 1. U1 first puts what it gets into a store that is not permanent. The 0x42 after it is for place 17, as the place moves on by itself."
   step "From the stop on, U1 writes what is in that store to the place where it will last. The talking was over in 0.14 ms, but this work takes up to 5 ms. SDA and SCL are both at {V(SDA)}, and from outside nothing seems to happen."

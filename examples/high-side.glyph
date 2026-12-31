@@ -28,6 +28,9 @@ pin MCU.OUT  OUT  output
 
 @learn
   need pmos low-high-side level-shift saturation gate-charge rc-time
+  why "なぜ、Q1 を間に入れるのか" "M1 を切るには、ゲートを 12 V まで戻す必要があるからです。MCU の 3.3 V では、差が 8.7 V も残り、オンのままです。Q1 はコレクターが 12 V に耐えるので、MCU の代わりに引いたり離したりできます。"
+  care "電源が 20 V を超えるなら、ゲートを守る" "MOSFET のゲートは、ソースとの差が ±20 V ほどまでしか耐えられません。24 V で使う時は、Q1 とゲートの間に抵抗を入れて分けるか、12 V のツェナーダイオードをゲートとソースの間に付けます。"
+  care "モーターやリレーなら、ダイオードを足す" "切った瞬間に、LOAD が 0 V よりずっと低くなり、M1 が壊れるからです。LOAD と GND の間に、カソードを LOAD に向けて付けます。"
   step 10u "OUT は Low で、Q1 にベース電流が流れないので、Q1 はオフです。R3 が GATE を V12 につないでいて、GATE は {V(GATE)} です。M1 はゲートとソースが同じ電圧でオフなので、LOAD1 に電流は流れません。"
   step 20.1u "OUT が High になると、R1 を通ってベースに {I(R1)} が流れ、Q1 がオンになります。GATE には容量 C1 があるので、Q1 はまずその分の電気を {I(Q1)} で一気に引き抜き、GATE は {V(GATE)} まで下がりました。M1 はもうオンです。"
   step 60u "GATE は {V(GATE)} に落ち着きます。M1 のゲートはソースより 12 V 近く低いので、しっかりオンです。LOAD1 に {I(LOAD1)} が流れます。Q1 が流しているのは、R3 を通る {I(R3)} だけです。"
@@ -51,6 +54,9 @@ pin MCU.OUT  OUT  output
   C1 "capacitance of the gate"
   note "The pin of the MCU gives only 3.3 V, which could never turn off M1, whose source is on 12 V. So Q1 pulls the gate to GND to turn M1 on."
   note "When Q1 turns off, R3 brings the gate back to 12 V and M1 turns off. The larger R3 is, the later that happens."
+  why "Why Q1 is in between" "To turn M1 off, its gate has to go back to 12 V. At the 3.3 V of the MCU 8.7 V would be left, and it stays on. The collector of Q1 stands 12 V, so it can pull and let go in place of the MCU."
+  care "Above 20 V, protect the gate" "The gate stands only about ±20 V from the source. For 24 V, divide it with a resistor between Q1 and the gate, or put a 12 V Zener between gate and source."
+  care "For a motor or relay, add a diode" "As it is switched off, LOAD goes far below 0 V and destroys M1. Put a diode from GND to LOAD, its cathode at LOAD."
   step "OUT is Low, so no base current flows into Q1 and it is off. R3 joins GATE to V12, and GATE is at {V(GATE)}. With its gate and source at the same voltage M1 is off, and no current flows through LOAD1."
   step "OUT goes High. {I(R1)} flow through R1 into the base, and Q1 turns on. The gate has a capacitance, C1, so Q1 first draws that much charge out of GATE, at {I(Q1)}. GATE is down to {V(GATE)}. M1 is on already."
   step "GATE settles at {V(GATE)}. The gate of M1 is nearly 12 V below its source, so M1 is fully on, and {I(LOAD1)} flow through LOAD1. Q1 carries only the {I(R3)} that come through R3."

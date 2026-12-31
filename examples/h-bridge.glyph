@@ -28,6 +28,9 @@ pin MCU.D6  IN2  output
 
 @learn
   need h-bridge mosfet pmos inductor body-diode cmos
+  why "なぜ、スイッチが 4 つも要るのか" "モーターの両端を、どちらもプラスとマイナスの両方につなげるようにするためです。1 つの端に 2 つ、合わせて 4 つです。向きを変えなくてよいなら、1 つで足ります。"
+  care "回っている向きを、急に逆にしない" "回っているモーターが作る電圧が、電源に足されるからです。始動の時の 2 倍近い電流が流れます。両端をそろえて止めてから、逆に回します。"
+  care "VM の近くに、大きなコンデンサーを置く" "切り替えや停止の時に、巻線の電流が VM へ戻ってきます。受け止める所がないと、VM が跳ね上がります。100 µF 以上を、4 つのトランジスターの近くに置きます。"
   step 1m "D5 も D6 も Low です。ゲートが Low の時は、上の P チャネル（M1 と M3）がオンになります。A も B も電源につながって {V(A)} と {V(B)} なので、差がなく、電流は流れません。"
   step 2.5m "D6 が High になると、右側は M3 がオフ、M4 がオンに変わり、B が GND につながります。巻線の両端に 5 V がかかり、電流が M1、L1、M4 の順に流れ始めます。まだ {I(L1)} です。"
   step 5m "巻線はコイルなので、電流は一気には増えず、だんだん増えて {I(L1)} で落ち着きます。ここまで来ると、電流を決めているのは、巻線の抵抗 10 Ω です。"
@@ -49,6 +52,9 @@ pin MCU.D6  IN2  output
   note "While D5 and D6 are the same, both ends of the motor are at the same voltage and the current dies away."
   note "If M1 and M2 were on together, a large current would flow from the supply to GND and break them. Here one pin works both, so that only one of the two is on. In real parts both are on for an instant as they change over, so a motor driver, an IC that prevents this, is what is normally used."
   note "The MCU runs at 5 V, the same as VM. One at 3.3 V could not turn M1 and M3 off by itself."
+  why "Why it takes four switches" "Each end of the motor has to be joined to either plus or minus: two for each end, four in all. If it never has to reverse, one will do."
+  care "Do not reverse it while it runs" "The voltage a running motor makes then adds to the supply, and nearly twice the starting current flows. Bring both ends to the same level, let it stop, then reverse."
+  care "Put a large capacitor near VM" "When it switches or stops, the current of the winding comes back into VM. With nowhere to go, it makes VM jump. Put 100 µF or more close to the four transistors."
   step "D5 and D6 are both Low. With their gates Low, the P-channel ones on top, M1 and M3, are on. A and B are both joined to the supply, at {V(A)} and {V(B)}: there is no difference, and no current."
   step "D6 goes High. On the right M3 turns off and M4 on, which joins B to GND. Now 5 V stand across the winding, and a current begins through M1, L1 and M4. It is only {I(L1)} yet."
   step "The winding is a coil, so the current does not jump up. It grows and settles at {I(L1)}. By now it is the 10 Ω of the winding that set it."

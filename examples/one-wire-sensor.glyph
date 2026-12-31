@@ -29,6 +29,9 @@ pin U1.DQ    DQ   open-drain
 
 @learn
   need pull-up open-drain one-wire binary
+  why "なぜ、わざわざ粗く測るのか" "桁を減らすと早く終わるからです。9 bit なら 0.5 ℃ ずつで 94 ms、12 bit なら 0.0625 ℃ ずつで 750 ms です。センサーの正しさは ±0.5 ℃ なので、部屋の温度なら 9 bit でも足ります。"
+  care "足の向きを間違えると、すぐに熱くなる" "トランジスターと同じ形で、GND と VDD は両端にあります。逆にすると大きな電流が流れ、やけどするほど熱くなります。平らな面を手前に見て、左から GND、DQ、VDD です。"
+  care "長く引く時は、1 本の幹に付けていく" "1 か所から四方に延ばすと、線の先で信号がはね返り、読み違えます。1 本の線を端まで引き、途中にセンサーを付けます。枝は短くします。"
   step 300u "普段は、R1 が DQ を電源の 3.3 V に保っています。まず MCU が、DQ を 480 µs の間 Low に引きます。R1 から MCU の端子へ {I(R1)} が流れ、DQ は {V(DQ)} です。ほかにこれほど長い Low はないので、U1 は「初めからやり直し」の合図だと分かります。"
   step 660u "MCU が線を離すと DQ はいったん High に戻り、30 µs 後に、今度は U1 が DQ を {V(DQ)} に引きます。電流 {I(U1.DQ)} は U1 へ流れます。「ここにいます」という返事です。"
   step 1.09m "MCU がバイトを送り始めました。1 桁は 70 µs で、どの桁も Low から始まります。30 µs たってもまだ {V(DQ)} なので、U1 はこの桁を 0 と読みます。"
@@ -55,6 +58,9 @@ pin U1.DQ    DQ   open-drain
   note "0x44 has it measure. That takes up to 94 ms with 9 bits, and 750 ms with the 12 bits it comes with. Read too soon and the value from before comes back. Right after power-up that is 85 °C, so if you see 85 °C, the wait may be too short."
   note "After 0xBE two bytes are read, the lower one first. Together, divided by 16, they are the temperature: 0x0190 = 400 for 25 °C. If R1 is too large, the line is read before it has come up, and a 1 turns into a 0."
   note "It can also do without a supply of its own, with VDD joined to GND, and live on DQ alone (parasite power). That takes only two wires, but the MCU has to hold DQ firmly High while it measures. With several of them, 0x55 and a number of 8 bytes, in place of 0xCC, choose the one to read."
+  why "Why measure it coarsely" "Fewer digits are done sooner: 9 bits give steps of 0.5 °C in 94 ms, 12 bits steps of 0.0625 °C in 750 ms. The sensor is right to ±0.5 °C, so for a room 9 bits will do."
+  care "The wrong way round, it gets hot at once" "It looks like a transistor, with GND and VDD at the two ends. Turned round, a large current flows and it gets hot enough to burn you. With the flat side towards you it is GND, DQ, VDD from the left."
+  care "For long runs, use a single trunk" "Lines fanning out from one point send reflections back, and bits are misread. Run one line to the far end, hang the sensors on it, and keep the branches short."
   step "At rest R1 keeps DQ at the supply of 3.3 V. First the MCU pulls DQ Low for 480 µs. {I(R1)} flow through R1 into its pin, and DQ is at {V(DQ)}. No other Low is this long, so U1 knows that everything begins anew."
   step "The MCU lets go and DQ goes back High for a moment. 30 µs later it is U1 that pulls DQ to {V(DQ)}, and the {I(U1.DQ)} flow into U1. Its answer is: I am here."
   step "The MCU has begun to send bytes. A bit takes 70 µs, and each begins with a Low. After 30 µs DQ is still at {V(DQ)}, so U1 reads this bit as a 0."

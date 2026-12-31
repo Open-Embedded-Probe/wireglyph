@@ -34,6 +34,9 @@ pin AD1.VREF   VDD   power
 
 @learn
   need divider adc spi binary clock pull-up sampling
+  why "なぜ、0x06 のように 0 から始めるのか" "返事の終わりを、バイトの終わりに合わせるためです。SPI は 8 桁ずつ送るので、始まりの 1 の前に 0 を 5 つ置くと、12 桁の数が 2 バイト目の下 4 桁と、3 バイト目にちょうど収まります。"
+  care "2 バイト目の上の桁は、捨てる" "返事が始まる前の線は、R1 で High になっています。そのまま足すと、大きすぎる数になります。2 バイト目は下 4 桁だけを残し、256 を掛けて 3 バイト目を足します。"
+  care "大きな抵抗を通して測らない" "電圧を取り込む時間は、クロック 1.5 回分しかありません。1 MHz なら 1.5 µs です。100 kΩ を通すと、中の 20 pF が追いつかず、低めや前の値に近く読みます。クロックを遅くするか、ボルテージフォロワーを入れます。"
   step 1u "MCU が CS を Low にしました。POT は VR1 の分圧で {V(POT)} です。この電圧は数えられるのを待っているだけで、MISO はまだ誰も使わず、R1 が {V(MISO)} に保っています。"
   step 7.7u "0x06（0000 0110）の 6 桁目で、MOSI が初めて {V(MOSI)} になりました。AD1 は、CS が Low になってから最初の High を始まりの合図と決めています。前の 5 つの 0 は、返事の区切りをバイトに合わせるための余白です。"
   step 8.7u "次の 1 は「入力を 1 本ずつ、GND との差で測る」という設定です。続く 3 桁が入力の番号で、0、0、0 なら CH0 です。番号が決まると、AD1 は POT の電圧を中の小さなコンデンサーに取り込みます。"
@@ -61,6 +64,9 @@ pin AD1.VREF   VDD   power
   note "Once it has the number it takes in the voltage there is at that time. Then it answers with one Low and after that with the number, the highest bit first. With VR1 at 40 % that is 1638, or 0110 0110 0110 in binary. Turn VR1 and the wave on MISO changes."
   note "The number is the voltage ÷ VREF × 4096. With VREF on 3.3 V it reads up to 3.3 V in steps of 0.8 mV. On a supply of 2.7 V the clock may go up to 1 MHz. With a large resistance before an input it has too little time to take the voltage in and may read low."
   note "A Low right after the starting High makes it measure the difference of a pair such as CH0 and CH1. The − side has to stay within 0.1 V of GND, though. Where both are higher, as in a bridge, take an IC with differential inputs like the MCP3425."
+  why "Why it begins with zeros, as in 0x06" "It lines the answer up with the bytes. SPI sends 8 bits at a time, and with five 0s before the start bit, the 12 bits of the value fall in the low four of the second byte and in the third."
+  care "Throw away the top of the second byte" "Before the answer starts, R1 holds the line High. Added as it is, that gives far too large a number. Keep only the low four bits of the second byte, times 256, plus the third."
+  care "Do not measure through a large resistor" "It takes the voltage in within 1.5 clocks, 1.5 µs at 1 MHz. Through 100 kΩ its 20 pF cannot follow, and it reads too low or close to the last value. Slow the clock down or add a voltage follower."
   step "The MCU has taken CS Low. VR1 divides the supply and puts POT at {V(POT)}. That voltage is only waiting to be read. Nobody uses MISO yet, and R1 holds it at {V(MISO)}."
   step "The sixth bit of 0x06 (0000 0110): MOSI is at {V(MOSI)} for the first time. The first High after CS goes Low is what AD1 takes as the start. The five 0s before it only fill up the byte, so that the answer fits into whole bytes."
   step "The next 1 means that one input at a time is measured, against GND. The three bits after it are the number of the input, and 0, 0, 0 is CH0. With the number known, AD1 takes the voltage of POT into a small capacitor inside."

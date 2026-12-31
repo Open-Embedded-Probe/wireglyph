@@ -35,6 +35,9 @@ pin U1.P0B    GND  input
 
 @learn
   need divider spi binary source-ohms thevenin
+  why "なぜ、DA 変換ではなく可変抵抗なのか" "電圧を作るだけなら、DA 変換のほうが正確です。可変抵抗は、入ってきた信号の大きさを変えられます。P0A に音の信号を入れれば、音量のつまみになります。"
+  care "抵抗の値そのものは、あてにしない" "全体の 10 kΩ は、品によって ±20 % 違います。P0W の先にも、約 75 Ω の抵抗が残ります。電圧を分ける使い方なら比だけで決まるので、この誤差はほとんど出ません。"
+  care "大きな電流を流さない" "P0W に流せるのは 2.5 mA までです。LED やモーターの電流を直に絞る使い方はできません。電圧だけを作り、電流はトランジスターやオペアンプに任せます。"
   step 5u "電源を入れた時、つまみ（P0W）は真ん中の 64 にあります。P0A から P0B へ、中の 10 kΩ に {I(U1.P0A)} が流れ、OUT は半分より少し低い {V(OUT)} です。低くなるのは、R1 にも少し電流が流れるからです。"
   step 20.7u "MCU が 2 バイトを送っています。1 バイト目の 0x00 は「場所を書く」で、今は 2 バイト目 0x60（0110 0000）の 3 桁目の 1 です。DO は {V(DO)} です。CS が Low の間、つまみはまだ動かず、OUT は {V(OUT)} です。"
   step 30u "CS が High に戻り、つまみが 96 の所へ移りました。上側が 128 − 96 = 32 段分、下側が 96 段分の抵抗になるので、OUT は {V(OUT)} に上がります。手で回すのと違い、途中の位置を通らずに変わります。"
@@ -60,6 +63,9 @@ pin U1.P0B    GND  input
   note "The single byte 0x04 moves it one step up, and 0x08 one step down. That is handy for a volume, which moves bit by bit without anyone keeping track of where it is."
   note "As with any potentiometer, the voltage drops if what it is for has a small resistance: take R1 down to 1 kΩ to see it. P0A, P0B and P0W can only be between GND and the supply of the IC."
   note "It divides in proportion to the number, like the B taper of one turned by hand. For a volume, bend the numbers you send into something like an A taper. The MCP4131 forgets its position without power and starts in the middle. There are types that remember it."
+  why "Why a potentiometer and not a DAC" "To make a voltage, a DAC is more accurate. A potentiometer can change the size of a signal that comes in: with sound at P0A it is a volume knob."
+  care "Do not count on the resistance itself" "The 10 kΩ may be off by ±20 %, and there are about 75 Ω in series with P0W. Used as a divider only the ratio counts, and hardly any of that error shows."
+  care "Keep large currents out" "P0W stands no more than 2.5 mA. It cannot turn down the current of an LED or a motor directly. Let it make a voltage, and leave the current to a transistor or an op-amp."
   step "When it is switched on the wiper, P0W, is at 64, the middle. {I(U1.P0A)} flow from P0A to P0B through the 10 kΩ inside, and OUT is at {V(OUT)}, a little under half. It is lower because R1 takes some current as well."
   step "The MCU is sending two bytes. The first, 0x00, means that a position is to be written, and this is the third bit, a 1, of the second, 0x60 (0110 0000). DO is at {V(DO)}. While CS is Low the wiper does not move, and OUT stays at {V(OUT)}."
   step "CS is High again, and the wiper has moved to 96. There are 128 − 96 = 32 steps of resistance above it and 96 below, so OUT goes up to {V(OUT)}. Unlike one turned by hand, it does not pass the places in between."

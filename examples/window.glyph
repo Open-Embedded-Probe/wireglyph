@@ -24,6 +24,9 @@ pin MCU.OK  OUT  input
 
 @learn
   need divider comparator open-drain pull-up high-low
+  why "なぜ、3 本の抵抗で境目を 2 つ作るのか" "電源の電圧が変わっても、2 つの境目が同じ割合で動くからです。電源から力をもらうセンサーなら、信号も同じ割合で動くので、判定はずれません。"
+  care "境目の上では、ばたつく" "IN がちょうど境目にあると、小さな雑音で OUT が何度も変わります。プログラムで、少し間をあけて 2 回同じ時だけ使うか、比較器ごとにヒステリシスを付けます。"
+  care "線が切れた時に、どう見えるかを決めておく" "センサーの線が外れると、IN は決まらず、たまたま「範囲の中」と出ることがあります。1 MΩ ほどで GND か電源に引いておくと、切れた時は必ず「範囲の外」になります。"
   step 0.5m "R1、R2、R3 は同じ値の直列なので、3.3 V が 3 つに等しく分かれます。HI は {V(HI)}、LO は {V(LO)} です。比較器の入力は電流をほとんど取らないので、この 2 つはいつも動きません。"
   step 0.5m "IN は {V(IN)} で、2 つの間にあります。CMP1 は + の HI が IN より高く、CMP2 は + の IN が LO より高いので、どちらも線を離しています。R4 に電流が流れず、OUT は {V(OUT)} です。"
   step 2.5m "IN が HI を超えて {V(IN)} になると、CMP1 は − の入力の方が高くなり、OUT を GND へ引きます。電流が電源から R4 と CMP1 を通って GND へ {I(R4)} 流れ、OUT は {V(OUT)} に下がります。"
@@ -44,6 +47,9 @@ pin MCU.OK  OUT  input
   note "R1, R2 and R3 make an upper threshold HI (2.2 V) and a lower one LO (1.1 V). CMP1 pulls OUT Low when IN is over HI, CMP2 when it is under LO."
   note "Only when neither pulls, that is while IN lies between the two, does R4 hold OUT High. Outputs that only pull down can share one line."
   note "So the MCU can tell with one pin whether a temperature or the voltage of a battery is as it should be. A larger R2 makes the range wider."
+  why "Why three resistors make both limits" "If the supply changes, both limits move in the same proportion. The signal of a sensor fed from that supply does too, so the answer stays right."
+  care "It flutters right at a limit" "With IN just at a limit, a little noise changes OUT over and over. Use it in the program only if it is the same twice a little apart, or give each comparator hysteresis."
+  care "Decide how a broken wire should look" "With the sensor off, IN floats and may happen to read as inside. About 1 MΩ to GND or to the supply makes a broken wire read as outside every time."
   step "R1, R2 and R3 are equal and in series, so they share the 3.3 V in three equal parts. HI is at {V(HI)} and LO at {V(LO)}. The inputs of the comparators take hardly any current, so these two never move."
   step "IN is at {V(IN)}, between the two. For CMP1, HI at its + input is above IN; for CMP2, IN at its + input is above LO. Both let go of the line. No current flows in R4 and OUT is at {V(OUT)}."
   step "IN has passed HI and is at {V(IN)}. Now the − input of CMP1 is the higher one, and it pulls OUT to GND. {I(R4)} flow from the supply through R4 and CMP1 to GND, and OUT goes down to {V(OUT)}."

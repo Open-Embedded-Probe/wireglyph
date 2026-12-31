@@ -22,6 +22,9 @@ C1    Y   GND 160n
 @learn
   need sine frequency capacitor rc-filter
   need "X-Y の図" "横を時間にする代わりに、1 つ目の電圧を横、2 つ目の電圧を縦にして、その時々の点を描く図です。同じ動きを繰り返す 2 つの電圧なら、点は同じ道を回り続けるので、止まった形に見えます。"
+  why "なぜ、0 V での高さで分かるのか" "X が 0 V を通る瞬間に、Y がまだどれだけ残っているかが、ずれの大きさだからです。ずれがなければ、Y も同時に 0 V を通ります。割合だけを使うので、縦と横の目盛りが違っていても求められます。"
+  care "どちらが進んでいるかは、形では分からない" "30° 進んでいても遅れていても、同じ輪になるからです。違うのは、点が回る向きだけです。時間の波形で、どちらが先に山になるかを確かめます。"
+  care "2 つの周波数がそろっていないと、形が止まらない" "別々の発振器の信号では、わずかに違うだけで、輪がゆっくり回り続けます。同じ信号を回路の入り口と出口で比べる時に使います。逆に、2 つの周波数を合わせる目印にもなります。"
   step 4m "X は 0 V を通って上がる所です。Y は C1 の電圧で、X より遅れるので、まだ {V(Y)} です。図の点は、真ん中の真下にあります。"
   step 4.25m "X が右の端の {V(X)} まで来ました。Y は {V(Y)} で、まだ上がっている途中です。X の方が高いので、R1 から C1 へ {I(R1)} が流れ込んでいます。"
   step 4.375m "X は {V(X)} まで戻ってきました。Y もほぼ同じ {V(Y)} で、差がなくなって電流が止まるので、ここが Y の頂点です。点は輪のいちばん上にあり、X の頂点より 0.125 ms 遅れています。"
@@ -43,6 +46,9 @@ C1    Y   GND 160n
   note "The height of the loop where X is 0 V, over its whole height, is the sine of the shift. With R1 and C1 the shift is 45° at 1 / (2π × R1 × C1), about 1 kHz, so that is 0.71."
   note "With a lower frequency of V1 it comes close to a line, with a higher one it is a flat ellipse that lies down."
   need "An X-Y figure" "Instead of the time, the first voltage goes across and the second one up, and a point is drawn for each moment. For two voltages that repeat the same movement the point goes round the same way again and again, and it looks like a figure that stands still."
+  why "Why the height at 0 V tells it" "It shows how far Y still has to go when X passes 0 V, and that is the shift. With none, Y passes 0 V at the same moment. Only a ratio is used, so the two scales need not match."
+  care "The shape does not tell which one leads" "30° ahead or behind give the same loop. Only the direction in which the point goes round differs. Look at the waveforms over time to see which peaks first."
+  care "It only stands still at equal frequencies" "With two separate oscillators, a tiny difference keeps the loop turning slowly. Use it to compare one signal before and after a circuit. Turned round, it is a way to tune two frequencies to each other."
   step "X is just passing 0 V on its way up. Y is the voltage of C1 and later than X, so it is still at {V(Y)}. The point in the figure is right below the middle."
   step "X has come to its right end, {V(X)}. Y is at {V(Y)} and still rising. X is the higher one, so {I(R1)} flow through R1 into C1."
   step "X has come back to {V(X)}. Y is at {V(Y)}, about the same; there is no difference and the current stops, so this is the peak of Y. The point is at the top of the loop, 0.125 ms later than the peak of X."

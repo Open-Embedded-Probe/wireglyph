@@ -33,6 +33,9 @@ pin RTC.SCL   SCL  input
 
 @learn
   need open-drain pull-up binary i2c rc-time
+  why "なぜ、線を増やさずに選べるのか" "番地を、データと同じ線で先に送るからです。SPI のように部品ごとの選ぶ線（CS）が要らないので、いくつ付けても MCU の端子は 2 本で済みます。"
+  care "同じ番地の部品は、一緒に使えない" "両方が同時に返事をして、値が混ざります。番地を変える端子（A0 など）があれば変え、なければ別の I2C の端子を使うか、TCA9548A のような切り替えの IC を入れます。"
+  care "基板を足すたびに、プルアップが並列に増える" "売られている小さな基板には、それぞれ抵抗が付いています。4.7 kΩ が 5 つ並ぶと 940 Ω になり、3.3 V で 3 mA を超えます。約 1 kΩ より小さくなる前に、いくつか外します。"
   step 1u "MCU、TEMP、RTC の 3 つが、同じ SDA と SCL につながっています。全員が離しているので、SDA は {V(SDA)}、SCL は {V(SCL)} です。線は、R1 と R2 だけで High に保たれています。"
   step 2.8u "SCL が High の間に、MCU が SDA を Low にしました。スタートの合図です。TEMP も RTC も同じ線を見ているので、どちらも聞き始めます。まだ、どちらに用があるのかは分かりません。"
   step 7.7u "番地の 2 桁目で、SDA は {V(SDA)}、つまり 1 です。0x68 は 1101000 です。部品は 1 桁ずつ自分の番地と比べます。例えば TEMP の番地が 0x48（1001000）なら、2 桁目が 0 なので、ここで自分ではないと分かります。"
@@ -60,6 +63,9 @@ pin RTC.SCL   SCL  input
   RTC.SDA "reply"
   note "Both parts are on the same two lines. When the MCU calls address 0x68, only RTC, which has that address, replies; TEMP stays silent."
   note "Every part and every bit of wiring adds capacitance, and the lines rise more slowly. Smaller R1 and R2 make them faster."
+  why "Why no extra lines are needed to choose" "The address goes first, over the same line as the data. There is no line to select each part, as the CS of SPI, so the MCU needs two pins however many there are."
+  care "Two parts cannot share an address" "Both would answer at once and the data would mix. Change one by its address pins (A0 and so on) if it has any. If not, use another pair of I2C pins or a switch such as the TCA9548A."
+  care "Each board adds a pull-up in parallel" "Most small boards carry their own. Five of 4.7 kΩ in parallel make 940 Ω, more than 3 mA at 3.3 V. Take some of them off before it gets below about 1 kΩ."
   step "Three parts, the MCU, TEMP and RTC, share the same SDA and SCL. All of them have let go, so SDA is at {V(SDA)} and SCL at {V(SCL)}. Only R1 and R2 hold the lines High."
   step "With SCL High, the MCU has pulled SDA Low: the start. TEMP and RTC watch the same lines, so both begin to listen. Neither knows yet which of them is wanted."
   step "The second bit of the address. SDA is at {V(SDA)}, a 1; 0x68 is 1101000. Each part compares bit by bit with its own address. If TEMP is at 0x48 (1001000), say, its second bit is 0, and it knows here that it is not meant."

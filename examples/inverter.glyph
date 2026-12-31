@@ -28,6 +28,9 @@ pin U1.V+    VCC   power
 @learn
   need capacitor charge voltage source-ohms
   need "0 V より低い電圧" "0 V は、GND と決めた線の電圧というだけで、いちばん低い電圧ではありません。コンデンサーの高い方の端を GND につなぐと、もう一方の端は、たまっている電圧の分だけ GND より低くなります。これがマイナスの電圧です。"
+  why "なぜ、コンデンサーでマイナスが作れるのか" "どちらの足を GND につなぐかを、入れ替えるからです。5 V たまったコンデンサーの ＋ を GND につなぐと、− の足は GND より 5 V 低くなります。電池の向きを変えてつなぐのと同じです。"
+  care "C2 の ＋ は、GND の側" "VNEG は GND より低いので、GND の側が ＋ になります。いつもの癖で − を GND につなぐと、逆向きになって傷みます。向きのないセラミックなら、間違えません。"
+  care "切り替えの雑音が残る" "1 秒に 5000 回の切り替えが、VNEG に細かい波として残ります。音の回路では聞こえることがあります。C2 の後に 10 Ω ほどと 10 µF を足すか、もっと速く切り替わる品を使います。"
   step 0.15m "前の半分です。U1 が、中のスイッチで CP を VCC に、CM を GND につなぎます。C1 は空なので、{I(C1)} の大きな電流が流れ込みます。C1 の両端は、CP の側が高い {V(CP,CM)} になりました。"
   step 0.28m "後の半分です。U1 は CP を GND に、CM を VNEG につなぎ替えます。C1 の電圧は急に変わらないので、CP が下がると CM も一緒に下がり、0 V より低い {V(CM)} になります。C1 は VNEG の側から電気を引き抜き、VNEG は {V(VNEG)} に下がります。"
   step 4.75m "何度も繰り返して落ち着いた後の、前の半分です。C1 は、減った分だけを補って {V(CP,CM)} になります。この間、LOAD1 の {I(LOAD1)} を受け持つのは C2 だけなので、VNEG は少しずつ 0 V に近づき、{V(VNEG)} です。"
@@ -52,6 +55,9 @@ pin U1.V+    VCC   power
   note "It cannot give much. Its output has a resistance of about 60 Ω, so with 20 mA in LOAD1 it comes more than 1 V closer to 0 V."
   note "With 1 µF at C1 and C2 less is carried each time, and the voltage drops further. With a supply under 3.5 V, the pin LV of the IC goes to GND."
   need "A voltage below 0 V" "0 V is just the voltage of the line that is called GND; it is not the lowest there can be. Join the higher end of a charged capacitor to GND, and its other end is below GND by the voltage stored. That is a negative voltage."
+  why "Why a capacitor can make a negative voltage" "What changes is which leg is at GND. Put the + of a capacitor holding 5 V at GND, and its - leg is 5 V below. It is the same as turning a battery round."
+  care "The + of C2 goes to GND" "VNEG is below GND, so GND is the + side. Fitted from habit with the - at GND, it is backwards and suffers. A ceramic one has no direction to get wrong."
+  care "Some switching noise is left" "Its 5000 changes a second leave a small ripple on VNEG, which you may hear in audio. Add about 10 Ω and 10 µF after C2, or use a type that switches faster."
   step "The first half. With the switches inside it, U1 joins CP to VCC and CM to GND. C1 is empty, so a large current of {I(C1)} rushes in. There are now {V(CP,CM)} across C1, with CP the higher side."
   step "The second half. U1 now joins CP to GND and CM to VNEG. The voltage of C1 cannot change at once, so as CP goes down, CM goes down with it, below 0 V to {V(CM)}. C1 draws charge out of VNEG, which goes down to {V(VNEG)}."
   step "Once settled after many rounds, in the first half. C1 only takes in what it has lost, and holds {V(CP,CM)}. Meanwhile C2 alone keeps up the {I(LOAD1)} of LOAD1, so VNEG creeps towards 0 V and is at {V(VNEG)}."

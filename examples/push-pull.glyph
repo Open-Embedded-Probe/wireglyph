@@ -24,6 +24,9 @@ R1    OUT  GND  47
 
 @learn
   need ohm bjt sine source-ohms power
+  why "なぜ、電圧が増えないのに使うのか" "増やしたいのは電流だからです。オペアンプやマイコンは、電圧は出せても数十 mA しか流せません。その後ろに置いて、同じ電圧のまま、スピーカーやモーターに要る電流を足します。"
+  care "OUT を GND にショートさせない" "電流を止めるものがないので、トランジスターがすぐに壊れます。それぞれのエミッターに小さな抵抗を入れると、一瞬のショートなら耐えやすくなります。"
+  care "電源が 1 つなら、コンデンサーを通す" "−5 V がない時は、IN と OUT が電源の真ん中で休むようにします。そのまま負荷を GND につなぐと、ずっと電流が流れるので、間に大きなコンデンサーを入れて、揺れだけを通します。"
   step 30u "IN が上がり始めて {V(IN)} になりました。Q1 がオンになるには、ベースが OUT より約 0.6 V 高くなければなりません。まだ足りないので Q1 も Q2 もオフで、OUT は {V(OUT)} のままです。"
   step 250u "IN が {V(IN)} まで上がると、Q1 がオンです。OUT は、ベースとエミッターの間で使う {V(IN,OUT)} を引いた {V(OUT)} になります。Q2 は PNP で、ベースがエミッターより低くないと流れないので、オフのままです。"
   step 250u "R1 に流れる {I(R1)} は、VCC から Q1 を通って OUT へ押し出されたものです。V1 が出しているのはベースの電流の {I(V1)} だけで、残りは電源が受け持っています。"
@@ -45,6 +48,9 @@ R1    OUT  GND  47
   note "Around 0 V, OUT is flat: until IN is about 0.6 V away from it, neither transistor is on. With a smaller V1 hardly anything of the signal comes out."
   note "The flat part is called crossover distortion. Driven by an op-amp with its IN- on OUT, it all but disappears, as the op-amp makes up for it."
   note "This is called class B. With diodes between the two bases a small current always flows, and the flat part nearly goes away (class AB). Class A keeps a single transistor on all the time: little distortion, but it gets hot even in silence."
+  why "Why use it if the voltage does not grow" "It is current that is wanted. An op-amp or an MCU gives the voltage, but only tens of mA. Placed behind it, this adds the current a speaker or motor needs at the same voltage."
+  care "Do not short OUT to GND" "There is nothing to limit the current and the transistors fail at once. A small resistor at each emitter helps them survive a brief short."
+  care "With a single supply, go through a capacitor" "Without -5 V, IN and OUT have to rest half way up. A load to GND would then draw current all the time, so put a large capacitor in between that passes only the swing."
   step "IN has begun to rise and is at {V(IN)}. For Q1 to be on, its base has to be about 0.6 V over OUT. That is not reached yet, so Q1 and Q2 are both off, and OUT stays at {V(OUT)}."
   step "With IN at {V(IN)} Q1 is on. OUT is at {V(OUT)}, lower by the {V(IN,OUT)} it takes from base to emitter. Q2 is a PNP one and carries nothing unless its base is lower than its emitter, so it stays off."
   step "The {I(R1)} in R1 are pushed into OUT from VCC through Q1. V1 gives only the current of the base, {I(V1)}. The supply does the rest."

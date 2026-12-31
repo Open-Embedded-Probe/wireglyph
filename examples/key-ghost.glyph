@@ -31,6 +31,9 @@ pin MCU.COL2  COL2  input
 
 @learn
   need current pull-up open-drain matrix high-low
+  why "なぜ、2 つまでなら起きないのか" "回り道には、角になるキーが 3 つ要るからです。2 つだけなら、電流は押したキーの所で行き止まりになります。電卓やリモコンのように 1 つずつ押すものは、ダイオードなしで足ります。"
+  care "行の端子で、High を強く出さない" "同じ列のキーを 2 つ押すと、2 本の行がつながります。片方が High、もう片方が Low を強く出していると、端子どうしのショートです。引くか離すかだけの、オープンドレインで動かします。"
+  care "ダイオードがないなら、疑わしい時は捨てる" "四角形の角が 4 つとも押されて見えたら、本物か幻か区別できません。プログラムで「前の状態のまま」にしておくと、押していない文字が入るのを防げます。"
   step 0.5m "1 行目を調べている所です。ROW1 が引かれ、VDD から R1、COL1、SW1 を通る電流と、R2、COL2、SW2 を通る電流が、どちらも ROW1 へ流れます。COL1 は {V(COL1)}、COL2 は {V(COL2)} で、2 つとも押されていると正しく読めます。"
   step 1.5m "2 行目に移り、今度は ROW2 が引かれます。COL1 は、押されている SW3 で ROW2 につながるので {V(COL1)} です。ここまでは正しい結果です。"
   step 1.6m "ところが、COL2 も {V(COL2)} に下がっています。SW4 は開いているので、電流は別の道を通っています。R2 から来た {I(SW2)} は、COL2 から SW2 を通って、1 行目の ROW1 へ入ります。"
@@ -53,6 +56,9 @@ pin MCU.COL2  COL2  input
   note "While row 2 is pulled, COL2 is Low. To the MCU it looks as if SW4, where row 2 and column 2 meet, were pressed, but SW4 is open."
   note "The way the current takes shows why: from COL2 through SW2 to ROW1, from there backwards through SW1 to COL1, and on through SW3 to ROW2."
   note "Whenever three corners of a square are pressed, the fourth looks pressed too. With two keys at a time it cannot happen. For three or more, each key gets a diode."
+  why "Why two keys are no trouble" "The way round needs three keys at its corners. With only two, the current comes to a dead end. Calculators and remote controls, where one key is pressed at a time, get by without diodes."
+  care "Never drive a row High" "Two keys pressed in one column join two rows. With one driven High and the other Low, that is a short between pins. Use open drain, which only pulls or lets go."
+  care "Without diodes, ignore what is in doubt" "When all four corners of a square seem pressed, there is no telling which one is not. Let the program keep the last state then, and no letter comes in that nobody typed."
   step "Here row 1 is looked at. ROW1 is pulled, and two currents flow into it: from VDD through R1, COL1 and SW1, and through R2, COL2 and SW2. COL1 is at {V(COL1)} and COL2 at {V(COL2)}: both are read as pressed, and that is right."
   step "On to row 2: now ROW2 is pulled. SW3 is pressed and joins COL1 to ROW2, so COL1 is at {V(COL1)}. So far the result is right."
   step "But COL2 has dropped too, to {V(COL2)}. SW4 is open, so the current must take another way. The {I(SW2)} coming from R2 goes from COL2 through SW2 into ROW1, the line of the first row."

@@ -101,9 +101,9 @@ test("every example tells what to know, what happens and how to work it out, in 
     const text = readFileSync(`examples/${f}`, "utf8"), ja = parse(text, "ja"), en = parse(text, "en"), { needs, steps, calcs } = ja.learn;
     assert.deepEqual([...ja.diagnostics, ...en.diagnostics], [], f);
     assert.ok(needs.length >= 2 && steps.length >= 3 && calcs.length >= 1, `${f}: ${needs.length} ${steps.length} ${calcs.length}`);
-    // the first circuits a beginner meets say more
+    // why it is made this way and what to take care of: on every example up to three stars
     const told = (kind: string) => ja.learn.asides.filter((a) => a.kind === kind).length;
-    if (entries().get(f.slice(0, -6))!.level <= 2) assert.ok(told("why") >= 1 && told("care") >= 2, `${f}: ${told("why")} why, ${told("care")} care`);
+    if (entries().get(f.slice(0, -6))!.level <= 3) assert.ok(told("why") >= 1 && told("care") >= 2, `${f}: ${told("why")} why, ${told("care")} care`);
     for (const a of en.learn.asides) assert.doesNotMatch(a.title + a.text, /[\u3040-\u30ff\u4e00-\u9fff]/, f);
     for (const n of needs) assert.ok(!("key" in n) || KNOWLEDGE.ja![n.key], `${f}: ${"key" in n ? n.key : ""}`);
     steps.forEach((s, k) => { assert.deepEqual(new Set(askedIn(s.text)), new Set(askedIn(en.learn.steps[k]!.text)), `${f}: step ${k + 1}`); assert.ok(isSteady(ja) ? s.t === null : s.t !== null && s.t <= endOf(ja), `${f}: step ${k + 1}`); });

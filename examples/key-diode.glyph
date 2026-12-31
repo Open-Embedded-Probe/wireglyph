@@ -36,6 +36,9 @@ pin MCU.COL2  COL2  input
 
 @learn
   need pull-up open-drain matrix diode high-low schottky
+  why "なぜ、キーごとに 1 本ずつ要るのか" "回り道は、どのキーからでも始まるからです。行や列に 1 本だけ入れても、その中のキーどうしを通る道は止まりません。小さな信号用のダイオード（1N4148 など）で足ります。"
+  care "向きは、どちらを引くかで決まる" "ここでは行を Low に引いて列を読むので、列から行へ流れる向きです。列を引いて行を読むプログラムに変えると、すべて逆向きになり、どのキーも読めません。"
+  care "行を切り替えたら、少し待って読む" "離した列が High に戻るには、R1 と配線の容量の時間がかかります。すぐに読むと、前の行のキーが残って見えます。数 µs から数十 µs 待ちます。"
   step 0.5m "1 行目を調べている所です。ROW1 が引かれ、電流は R1 から COL1、D1、SW1 を通って ROW1 へ {I(D1)} 流れます。D2 と SW2 にも同じだけ流れます。どちらもダイオードの三角の向きなので、止められません。"
   step 0.6m "COL1 は 0 V まで下がらず、{V(COL1)} です。ダイオードを通るために必要な順電圧が、両端に残るからです。それでも、Low と読まれる上限の約 1 V より低いので、押されていると正しく読めます。"
   step 1.5m "2 行目に移ります。COL1 からは、D3 と、押されている SW3 を通って ROW2 へ {I(D3)} が流れ、COL1 は {V(COL1)} です。SW3 が押されていると読めます。"
@@ -57,6 +60,9 @@ pin MCU.COL2  COL2  input
   note "The same three keys are pressed as before, but COL2 stays High while row 2 is pulled: SW4 is read as it is, not pressed."
   note "Before, the current went backwards through SW1, from ROW1 to COL1. D1 stops it that way, and with it the way round from COL2."
   note "In return, a column with a key pressed does not come down to 0 V: it stays higher by the voltage of the diode. Make sure that this is below what the input reads as Low, about 1 V where that is 30 % of 3.3 V."
+  why "Why each key needs one of its own" "The way round can start at any key. A single diode for a whole row or column does not stop the paths among its own keys. A small signal diode such as the 1N4148 will do."
+  care "Which way round depends on what is pulled" "Here rows are pulled Low and columns are read, so current goes from column to row. A program that pulls the columns and reads the rows finds every diode the wrong way round and sees no key at all."
+  care "Wait a little after changing rows" "A column that is let go needs time to come back up, by R1 and the capacitance of the wiring. Read too soon, keys of the last row still show. Wait from a few µs to some tens of µs."
   step "Here row 1 is looked at. ROW1 is pulled, and {I(D1)} flows from R1 through COL1, D1 and SW1 to ROW1, and as much through D2 and SW2. Both go the way the triangle of the diode points, so nothing stops them."
   step "COL1 does not come down to 0 V but to {V(COL1)}, because the forward voltage of the diode stays across it. That is still under the 1 V or so up to which it reads as Low, so the key is rightly read as pressed."
   step "On to row 2. {I(D3)} flows from COL1 through D3 and SW3, which is pressed, to ROW2, and COL1 is at {V(COL1)}. SW3 is read as pressed."

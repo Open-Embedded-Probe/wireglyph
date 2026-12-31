@@ -36,6 +36,9 @@ pin U1.VIN      V5    power
 
 @learn
   need ohm capacitor inrush constant-current open-drain power
+  why "なぜ、ヒューズではなく IC なのか" "ヒューズは切れるまでに時間がかかり、その間に 5 V が下がって、ほかの機器まで止まるからです。IC は、数 µs で電流を抑えます。切れたことを、ハブに知らせることもできます。"
+  care "差し込み口の側に、120 µF 以上を置く" "USB の決まりで、電源を出す側に求められている大きさです。機器を差した瞬間の電流を、ここから出します。小さいと、隣の口の機器の電圧まで一瞬下がります。"
+  care "決める電流には、余裕を持たせる" "抑える電流は、品によって 2〜3 割違います。500 mA を使わせたいのに 500 mA ちょうどにすると、正しく使っていても切れることがあります。1 A ほどにしておきます。"
   step 2m "HUB の PWREN# は High で、U1 はオフです。VBUS は {V(VBUS)} で、差し込み口に何かを差しても電気は来ません。OVC は R2 が {V(OVC)} に引き上げています。"
   step 5.2m "PWREN# が Low になり、U1 がオンになりました。空の C1 は短絡と同じように電流を欲しがりますが、U1 が {I(U1.VOUT)} に抑えます。だから、V5 が下がることなく、VBUS がまっすぐ上がっていきます。今は {V(VBUS)} です。"
   step 30m "C1 がたまりきると、流れるのは LOAD1 の {I(LOAD1)} だけです。決めた値より小さいので、U1 はただのスイッチとして働きます。VBUS は {V(VBUS)} で、U1 の中で下がるのはわずかです。"
@@ -62,6 +65,9 @@ pin U1.VIN      V5    power
   note "Even with a short in what is plugged in, the current is held to what was set, and the other ports and the supply of the computer stay up. It is 60000 ÷ R1: about 1.07 A with 56 kΩ. The nearer the output is to 0 V, the less it lets through."
   note "When it has held the current back for about 8 ms, FLAG# goes Low and tells the hub. It says nothing of a short burst, as there is one each time it turns on, to charge C1. The larger C1 is, the longer that takes."
   note "It has about 70 mΩ while it is on, so 500 mA take only 0.035 V away. Unlike a fuse it goes back to normal once the short is gone. If it stays, the IC gets hot, and a real one then turns itself off and on again."
+  why "Why an IC and not a fuse" "A fuse takes time to blow, and meanwhile the 5 V drop and other gadgets stop too. The IC limits the current within some µs, and can tell the hub about it."
+  care "Put 120 µF or more at the port" "The USB rules ask for that on the side that supplies. It gives the current for the moment something is plugged in. With less, even the gadget next to it sees its voltage dip."
+  care "Leave room in the limit" "Where it cuts in differs by 20 to 30 %. Set to exactly 500 mA, it may trip in normal use at 500 mA. Set it to about 1 A."
   step "PWREN# of the HUB is High and U1 is off. VBUS is at {V(VBUS)}: whatever is plugged in gets no power. R2 pulls OVC up to {V(OVC)}."
   step "PWREN# has gone Low and U1 is on. The empty C1 asks for current like a short does, but U1 holds it to {I(U1.VOUT)}. So V5 does not sag, and VBUS climbs in a straight line. Now it is at {V(VBUS)}."
   step "With C1 full, all that flows are the {I(LOAD1)} of LOAD1. That is less than what was set, so U1 is just a switch. VBUS is at {V(VBUS)}; little is lost inside U1."

@@ -39,6 +39,9 @@ pin DR1.VM    VM   power
 
 @learn
   need motor h-bridge mosfet body-diode pwm max-rating
+  why "なぜ、トランジスター 4 つで組まずに IC を使うのか" "切り替わる一瞬に上下が同時にオンにならないよう、必ず間をあけてくれるからです。熱くなりすぎた時に止める仕組みや、跳ね上がる電圧を逃がすダイオードも、中に入っています。"
+  care "モーターの端子に、コンデンサーを付ける" "ブラシの火花が、無線やセンサーの雑音になります。モーターの 2 つの端子の間に、0.1 µF のセラミックをじかにはんだ付けします。IC の側ではなく、モーターの側に付けます。"
+  care "止めた時の電流で選ぶ" "データシートの大きな数字（3.2 A など）は、ほんの一瞬だけ流せる値です。モーターを手で止めた時の電流が、流し続けられる値に収まるかを確かめます。"
   step 21m "AIN1 だけが High になった直後です。DR1 の中で、AO1 が VM に、AO2 が GND につながります。電流は VM から AO1、モーター、AO2 を通って GND へ流れます。まだほとんど回っていないので、{I(MOT1)} も流れます。"
   step 140m "速く回るようになると、モーター自身が作る電圧が VM を打ち消すので、電流は {I(MOT1)} まで減ります。A1 は {V(A1)}、A2 は {V(A2)} です。VM と GND からのわずかなずれは、中の MOSFET の抵抗に電流が流れるためです。"
   step 160m "AIN1 も Low に戻すと、4 つの MOSFET がすべてオフになり、両方の出力が離れます。電流は {I(MOT1)} です。モーターは勢いで回り続け、両端に {V(A1,A2)} を作っています。止める力は、軸の摩擦だけです。"
@@ -67,6 +70,9 @@ pin DR1.VM    VM   power
   note "As it begins to turn it takes nearly 1 A, as much as when it is held still. Choose a motor that stays within the 1.2 A one output can carry on and on. Reversing it at full speed takes even more, so let it stop first."
   note "There are two ways to set the speed. With PWM on IN1 and IN2 Low, the motor is let go during the off times and its current falls fast. With IN1 High and PWM on IN2, it is braked during the off times. Its current falls slowly then, and slow turning is steadier."
   note "Such ICs differ in how they are told. With some, IN1 and IN2 together decide (IN/IN). Others have a pin PH for the direction and EN for PWM (PH/EN). A DRV8835 can do either, by its pin MODE."
+  why "Why an IC and not four transistors" "It always leaves a gap so that upper and lower are never on together. It also stops when it gets too hot, and has the diodes for the voltage of the coil inside."
+  care "Put a capacitor on the motor" "The sparks of its brushes disturb radio and sensors. Solder 0.1 µF ceramic right across the two terminals of the motor, at the motor and not at the IC."
+  care "Choose it by the stall current" "The large figure in the data sheet, such as 3.2 A, is only for an instant. See that the current with the shaft held still fits within what it can carry all the time."
   step "Only AIN1 has just gone High. Inside DR1, AO1 is joined to VM and AO2 to GND. The current goes from VM through AO1, the motor and AO2 to GND. The motor hardly turns yet, so as much as {I(MOT1)} flow."
   step "Once the motor turns fast, the voltage it makes itself works against VM, and the current is down to {I(MOT1)}. A1 is at {V(A1)} and A2 at {V(A2)}. They are a little off VM and GND because the current flows through the resistance of the MOSFETs."
   step "AIN1 is Low too. All four MOSFETs are off and both outputs have let go. The current is {I(MOT1)}. The motor runs on by its own momentum and makes {V(A1,A2)} across its ends. Only friction slows it down."

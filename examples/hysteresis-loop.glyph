@@ -23,6 +23,9 @@ CMP1  OUT P   REF 3.3V
 
 @learn
   need divider comparator superposition hysteresis
+  why "なぜ、通る道が 2 つに分かれるのか" "境目が、今の OUT で決まるからです。OUT が Low の間は境目が高く、High の間は低くなります。同じ IN でも、どちらから来たかで答えが違うので、直前の状態を 1 つ覚えていることになります。"
+  care "輪の幅は、雑音の幅の 2 倍ほどにする" "狭いと、雑音で行き来します。広すぎると、本当の小さな変化に気づきません。オシロスコープで雑音の上から下までを測り、その 2 倍を目安に始めます。"
+  care "つなぐ相手の抵抗で、幅が変わる" "IN の相手に抵抗があると、R3 に足されて輪が広がります。10 kΩ の可変抵抗を直につなぐと、位置によって幅まで変わります。気になる時は、ボルテージフォロワーを通します。"
   step 0.5m "R1 と R2 が、比べる相手の REF を {V(REF)} にしています。IN は上がっている途中で {V(IN)} です。CMP1 の + の入力の P は REF より低いので、OUT は {V(OUT)} です。"
   step 1.6m "P は、IN と OUT の間を R3 と R4 で分けた所です。OUT が 0 V なので、P は下へ引かれています。IN はもう REF を超えて {V(IN)} ですが、P は {V(P)} で、まだ届いていません。"
   step 1.7m "P が REF を超え、OUT が {V(OUT)} になりました。すると R4 が P を逆に上へ引くので、P は {V(P)} に飛び上がります。IN が少し下がったくらいでは、戻らなくなりました。"
@@ -43,6 +46,9 @@ CMP1  OUT P   REF 3.3V
   note "V1 takes IN slowly up and down, and this is IN across and OUT up. On its way up OUT goes High at about 2.75 V; on its way down it does not go Low before about 2.05 V. It goes another way back, and that makes a loop."
   note "The loop is as wide as what OUT swings × R3 / R4, here 3.3 V × 10 / 47, about 0.7 V. A larger R4 makes it narrower, and without R4 it is one line. R2 moves it to the left or right."
   note "This loop is what the mark of a Schmitt trigger shows. No noise smaller than its width makes OUT waver."
+  why "Why there are two ways through" "Where it changes over depends on what OUT is now: higher while it is Low, lower while it is High. The same IN gives a different answer depending on where it came from, so the circuit remembers one thing."
+  care "Make the loop about twice as wide as the noise" "Too narrow, and noise carries it back and forth. Too wide, and small real changes go unseen. Measure the noise from top to bottom with an oscilloscope and begin with twice that."
+  care "What feeds it changes the width" "Any resistance of the source adds to R3 and widens the loop. With a 10 kΩ potentiometer straight on it, the width even depends on its position. Use a voltage follower where that matters."
   step "R1 and R2 set REF, which IN is compared with, to {V(REF)}. IN is on its way up, at {V(IN)}. P, the + input of CMP1, is below REF, so OUT is at {V(OUT)}."
   step "P lies between IN and OUT, divided by R3 and R4. OUT is at 0 V and pulls it down. IN is over REF already, at {V(IN)}, but P is at {V(P)} and not there yet."
   step "P has passed REF and OUT has gone to {V(OUT)}. Now R4 pulls P up instead, and P jumps to {V(P)}. IN coming back a little does not undo it any more."

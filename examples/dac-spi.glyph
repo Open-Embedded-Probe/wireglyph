@@ -43,6 +43,9 @@ pin U1.VOUT   STEP  output
 
 @learn
   need spi dac binary sine capacitor rc-filter
+  why "なぜ、1 周期を 8 つにも分けるのか" "点が少ないと、階段が粗くなり、要らない高い音が混ざるからです。点を増やすほど、その音は高いほうへ離れるので、R1 と C1 だけで落としやすくなります。"
+  care "送る間隔を、正確にそろえる" "間隔が揺れると、波の形がゆがみ、音なら濁って聞こえます。プログラムで待つのではなく、タイマーの割り込みや DMA で送ります。"
+  care "VREF の雑音は、そのまま出力に出る" "出力は VREF に数を掛けたものだからです。電源を直につなぐと、MCU の動きに合わせた雑音が乗ります。きれいな電圧が要る時は、基準電圧の IC を VREF につなぎます。"
   step 13.7u "MCU が CS を {V(CS)} に下げ、0x3800 の初めの桁を送っています。0011 が設定、1000 0000 0000 が数の 2048 です。ここは 4 桁目の 1 で、SDI は {V(SDI)} です。送っている間、STEP は {V(STEP)} のまま変わりません。"
   step 30u "CS が High に戻った瞬間に、STEP が VREF の半分の {V(STEP)} に変わりました。OUT は C1 の電圧なので、急には変われません。まだ {V(OUT)} で、R1 を通して {I(R1)} が C1 へ流れ込んでいます。"
   step 340u "3 つ目の数 0xFFF（4095）で、STEP はいちばん高い {V(STEP)} です。OUT は STEP を遅れて追いかけ、{V(OUT)} まで来ました。次の数が届くまで 125 µs、STEP は平らなままです。"
@@ -64,6 +67,9 @@ pin U1.VOUT   STEP  output
   note "An MCP4921 makes a voltage from a number of 12 bits that is sent over SPI. With one number after the other it makes a wave of any shape. Here one is sent every 125 µs, eight of them for each round, to come close to a sine wave of 1 kHz."
   note "Of the 16 bits that are sent, the upper four are settings. 0x3 says that the gain is 1 and that the output is on. The other 12 are the number: 0x800 is 2048, or half of VREF. The output changes as CS goes back to High."
   note "STEP looks like stairs. Behind the low-pass filter of R1 and C1 the corners are gone, and OUT is closer to a sine wave. A larger C1 makes it smoother, but smaller too."
+  why "Why a cycle is cut into eight" "With few points the steps are coarse and add high tones that do not belong. The more points, the further up those go, and the easier R1 and C1 take them out."
+  care "Send at exactly even intervals" "If they waver, the wave is bent, and as sound it is rough. Do not wait in the program: send from a timer interrupt or by DMA."
+  care "Noise on VREF goes straight to the output" "The output is VREF times the number. Tied to the supply, it carries all the noise the MCU makes. Where you need it clean, feed VREF from a voltage reference."
   step "The MCU has taken CS down to {V(CS)} and is sending the first bits of 0x3800: 0011 to set it up, then 1000 0000 0000, the number 2048. This is the fourth bit, a 1, with SDI at {V(SDI)}. While bits arrive STEP stays at {V(STEP)}."
   step "The instant CS went High again, STEP changed to half of VREF, {V(STEP)}. OUT is the voltage of C1 and cannot jump. It is still at {V(OUT)}, and {I(R1)} flow through R1 into C1."
   step "The third number, 0xFFF (4095), puts STEP at its highest, {V(STEP)}. OUT follows it with a delay and has come to {V(OUT)}. For the 125 µs until the next number, STEP stays flat."

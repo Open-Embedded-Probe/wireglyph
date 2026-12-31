@@ -30,6 +30,9 @@ pin MCU.IN   OUT  input
 @learn
   need led isolation ohm pull-up saturation power
   need "フォトカプラー" "1 つの部品の中に、LED と、光を受けると電流を通すトランジスターが、向かい合って入っています。LED に流した電流の何 % までトランジスターに流せるかを、CTR（電流伝達率）と言います。50 % なら、LED の 10 mA で 5 mA までです。"
+  why "なぜ、電気ではなく光で伝えるのか" "離れた機械どうしでは、GND の電圧が数 V も違うことがあるからです。線でつなぐと、その差で GND に電流が流れ、読み違えたり壊れたりします。光なら、GND が違っていても伝わります。"
+  care "LED を、逆の電圧から守る" "中の LED は、逆向きには 5〜6 V しか耐えられません。24 V の線を逆につなぐと壊れます。LED と逆向きに、1N4148 のようなダイオードを並べておきます。"
+  care "速い信号には、向かない" "よくある品は、切り替わるのに数 µs から数十 µs かかります。R2 が大きいほど、切れるのが遅くなります。UART の 9600 bps くらいまでなら使えますが、それより速ければ 6N137 のような品を選びます。"
   step 1m "SIG が {V(SIG)} の間は、PC1 の LED に電流が流れず、光りません。中のトランジスターもオフなので、R2 が OUT を電源まで引き上げて {V(OUT)} です。"
   step 4m "PLC が SIG を {V(SIG)} にすると、R1 を通って LED に {I(R1)} が流れ、中で光ります。LED の両端に残る電圧は {V(A)} だけなので、残りの {V(SIG,A)} は R1 が受け持ちます。"
   step 4m "光を受けたトランジスターがオンになり、R2 からの {I(R2)} を GND へ流します。電源の電圧のほとんどが R2 にかかるので、OUT は {V(OUT)} まで下がります。24 V は、光になってから伝わったので、OUT には出てきません。"
@@ -53,6 +56,9 @@ pin MCU.IN   OUT  input
   note "The drawing says GND on both sides, but in reality they are two that are kept apart. Joined together, nothing would be kept apart any more."
   note "The PLC here gives 24 V for a High (a PNP output). For one that only pulls down to GND (an NPN output), join R1 to 24 V and the other end of the LED to that output. On the side of the MCU, put the transistor towards the supply and the resistor towards GND, and High and Low are not swapped."
   need "Optocouplers" "In one part there are an LED and, facing it, a transistor that carries a current when light falls on it. The CTR (current transfer ratio) tells how much the transistor can carry, in % of the current in the LED. With 50 %, 10 mA in the LED allow up to 5 mA."
+  why "Why light and not a wire" "The GND of two machines far apart can differ by several volts. Joined by a wire, that difference drives a current through GND, which upsets readings or does damage. Light does not mind."
+  care "Protect its LED from a reversed voltage" "The LED inside stands only 5 to 6 V the wrong way. 24 V wired backwards destroys it. Put a diode such as the 1N4148 across it, facing the other way."
+  care "Not for fast signals" "Common types take from a few to some tens of µs to change over, and the larger R2, the slower they let go. They do for a UART of 9600 bps or so. For more, choose one like the 6N137."
   step "While SIG is at {V(SIG)} no current flows in the LED of PC1 and it is dark. The transistor inside is off too, so R2 pulls OUT up to the supply, {V(OUT)}."
   step "The PLC takes SIG to {V(SIG)}. {I(R1)} flow through R1 into the LED, which lights up inside. Only {V(A)} are left across the LED, so R1 takes the other {V(SIG,A)}."
   step "With light on it, the transistor turns on and leads the {I(R2)} of R2 to GND. Nearly all of the supply is now across R2, and OUT is down to {V(OUT)}. The 24 V came across as light, so nothing of them shows at OUT."

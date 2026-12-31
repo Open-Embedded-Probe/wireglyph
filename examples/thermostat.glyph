@@ -32,6 +32,9 @@ pin U1.OS    OS   open-drain
 
 @learn
   need pull-up open-drain i2c hysteresis pmos motor freewheel
+  why "なぜ、P チャネルの MOSFET なのか" "OS は、GND へ引くか、離すかしかできないからです。P チャネルはゲートが Low で入るので、そのまま使えます。IC が離している間は R3 がゲートを 5 V に保ち、ファンは止まります。"
+  care "電源が切れると、決めた温度を忘れる" "LM75B は、設定を中に残しません。電源を入れ直すと 80 ℃ と 75 ℃ に戻ります。MCU は、起動するたびに送り直し、読み返して確かめます。"
+  care "冷やしたい物の温度を測る" "センサーがファンの風に当たると、物が熱いままでもセンサーだけ冷えて、早く止まってしまいます。熱くなる部品の近くに、銅でつないで置きます。"
   step 1m "電源を入れた直後です。U1 は OS を離しているので、R3 が OS を {V(OS)} に保ちます。M1 はゲートとソースが同じ電圧なのでオフで、FAN は {V(FAN)}、ファンは止まっています。"
   step 5.093m "MCU が番地 0x48 を送り、U1 が SDA を {V(SDA)} に引いて返事をした所です。この後、レジスター 2 に止める温度の 28 ℃、続けてレジスター 3 に回す温度の 30 ℃ を書きます。"
   step 6.4m "今の温度は 35 ℃ で、新しく決めた 30 ℃ より高いので、U1 は OS を {V(OS)} に引きました（実物では、次に測り終わるまで 0.1 秒ほどかかることがあります）。M1 のゲートがソースより約 5 V 低くなり、M1 がオンになります。"
@@ -58,6 +61,9 @@ pin U1.OS    OS   open-drain
   note "The two temperatures are apart so that the fan does not keep turning on and off near the edge. They are 80 °C and 75 °C before anything is sent, so above 80 °C the fan runs from the beginning."
   note "OS can only pull a few mA. A larger current, such as that of a fan, goes through a MOSFET."
   note "OS can work in two ways. In comparator mode, which it starts in, it stays Low until it has cooled down. In interrupt mode it goes Low when it gets too warm and lets go once the MCU has read it. To drive a fan directly, take comparator mode."
+  why "Why a P-channel MOSFET" "OS can only pull to GND or let go. A P-channel turns on with its gate Low, so it fits as it is. While the IC lets go, R3 holds the gate at 5 V and the fan stands still."
+  care "It forgets its limits without power" "An LM75B does not keep its settings. After a break in the supply it is back at 80 °C and 75 °C. Have the MCU send them at every start and read them back."
+  care "Measure what you want to cool" "In the wind of the fan, the sensor cools while the thing itself is still hot, and the fan stops too soon. Place it near the hot part, joined to it by copper."
   step "Just after the supply comes on. U1 has let go of OS, so R3 keeps OS at {V(OS)}. The gate of M1 is at the voltage of its source, so M1 is off, FAN is at {V(FAN)} and the fan stands still."
   step "The MCU has sent the address 0x48, and U1 pulls SDA to {V(SDA)} to answer. Next, 28 °C, the temperature to stop at, is written to register 2, and then 30 °C, the one to start at, to register 3."
   step "It is 35 °C now, more than the 30 °C just set, so U1 has pulled OS to {V(OS)}. (A real one may take some 0.1 s, until it has measured again.) The gate of M1 is about 5 V below its source and M1 turns on."

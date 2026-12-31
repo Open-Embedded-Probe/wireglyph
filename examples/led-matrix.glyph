@@ -43,6 +43,9 @@ pin MCU.ROW3  ROW3  output 25
 
 @learn
   need high-low output-pin led ohm matrix multiplex
+  why "なぜ、行を 1 つずつしか光らせないのか" "2 つの行を同時に Low にすると、High の列では両方の行の LED が光るからです。行ごとに違う形を出すには、時間を分けるしかありません。"
+  care "行を替える前に、一度すべて消す" "次の行に移ってから列を変えると、一瞬だけ前の形が次の行に出て、うっすら光ります。列を全部 Low にし、行を替え、それから新しい列を出します。"
+  care "止まった時のことも考えて、電流を決める" "暗さを補うために、LED の定格より多い電流を短く流すことがあります。プログラムが止まると、それが流れ続けて LED が壊れます。止まっても定格を超えない値にするか、止まったら消える仕組みを入れます。"
   step 1m "1 行目の番です。ROW1 だけが Low、COL1 と COL3 が High です。電流は P1 から R1、LED1 を通って ROW1 へ、P3 から R3、LED3 を通って ROW1 へ流れ、この 2 つが光ります。1 つの電流は {I(LED1)} です。"
   step 1m "同じ時の LED2 を見ます。COL2 は Low で {V(COL2)}、ROW1 は {V(ROW1)} です。列の方が高くないので、電流は流れません。LED は、列が High で、行が Low の時だけ光ります。"
   step 1m "LED4 は、LED1 と同じ列につながっています。でも ROW2 が High の {V(ROW2)} で、COL1 の {V(COL1)} より高いので、LED4 には逆向きの電圧がかかります。だから、選んでいない行は光りません。"
@@ -67,6 +70,9 @@ pin MCU.ROW3  ROW3  output 25
   note "The rows not chosen are High. Whether its column is High or Low, an LED there never has a voltage the right way round, so it stays dark."
   note "There is a resistor for each column. With one for each row instead, the brightness would go by how many LEDs of the row are lit."
   note "Each LED is lit one turn in three, so its average current is a third. The more rows, the darker. And the pin of a row takes in the current of all LEDs lit in it. Where that is more than the pin may take, a transistor or an IC such as the ULN2803 pulls the row."
+  why "Why only one row at a time" "With two rows Low at once, a High column lights its LED in both. To show something different in each row, they have to take turns."
+  care "Turn everything off before the next row" "If the columns change after the row does, the old pattern shows faintly in the new row. Set all columns Low, change the row, then put out the new columns."
+  care "Think of what happens if it stops" "To make up for the dimness, LEDs are sometimes given short pulses above their rating. If the program hangs, that current stays on and destroys them. Keep to a value that is safe even then, or have something turn them off."
   step "It is the turn of row 1. ROW1 alone is Low, and COL1 and COL3 are High. A current flows from P1 through R1 and LED1 to ROW1, and another from P3 through R3 and LED3 to ROW1. These two are lit, with {I(LED1)} each."
   step "Look at LED2 at the same time. COL2 is Low, at {V(COL2)}, and ROW1 is at {V(ROW1)}. The column is not the higher one, so no current flows. An LED is lit only when its column is High and its row is Low."
   step "LED4 is on the same column as LED1. But ROW2 is High, at {V(ROW2)}, which is above the {V(COL1)} of COL1, so the voltage across LED4 is the wrong way round. That is why the rows not chosen stay dark."

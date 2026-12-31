@@ -23,6 +23,9 @@ OP1  OUT GND  N   ±5V
   need ohm capacitor
   need "変わる速さ（傾き）" "電圧が 1 秒あたりに何 V 変わるかを、変わる速さ、または傾きと言います。0.25 ms で 1 V 上がるなら、1 V ÷ 0.25 ms = 4000 V/s です。グラフの坂が急なほど大きく、平らなら 0 です。下がっている時はマイナスになります。"
   need opamp virtual-short frequency
+  why "なぜ、あまり使われないのか" "速く変わる小さな雑音ほど、大きく出るからです。変わる速さを知りたい時は、AD 変換で読んだ値の差をプログラムで計算し、平均をとるほうが扱いやすくなります。"
+  care "急な段が来ると、OUT は端に当たる" "矩形波のように一瞬で変わる信号では、OUT は電源の電圧まで振り切れます。戻るまでの間は、正しい答えが出ません。"
+  care "使えるのは、約 16 kHz より下" "R1 と C1 で決まる 1 ÷ (2π × R1 × C1) より速い信号は、微分されず、ただ大きくなります。測りたい速さの 10 倍ほどに、この境目を置きます。"
   step 0 "はじめ、IN は 0 V で、C1 も空です。OP1 の + の入力は GND なので、N も OUT も 0 V で、電流は流れません。"
   step 1.1m "IN が一定の速さで上がっている途中です。N は 0 V から動かないので、C1 の両端の電圧も同じ速さで増えなければなりません。そのために {I(C1)} の電流が、IN から R1 と C1 を通って N へ流れ続けます。"
   step 1.1m "− の入力には流れ込めないので、同じ電流が R2 を通って N から OUT へ流れます。N が 0 V なので、OUT は R2 の両端の電圧の分だけ低い {V(OUT)} です。"
@@ -45,6 +48,9 @@ OP1  OUT GND  N   ±5V
   note "At a higher frequency of V1 the slopes are steeper though the height is the same, and OUT becomes larger. A voltage that does not move does not come out, however high it is."
   note "Fine noise is small but changes fast, and would come out large. R1 holds back what is fast, and keeps OP1 from ringing. With R1 at 10 Ω, OUT swings widely at each corner."
   need "Rate of change (slope)" "How many volts a voltage changes in a second is its rate of change, or slope. If it rises by 1 V in 0.25 ms, that is 1 V / 0.25 ms = 4000 V/s. The steeper the line on the graph, the larger it is; for a flat line it is 0. While the voltage falls it is negative."
+  why "Why it is seldom used" "The faster a bit of noise changes, the larger it comes out. To know how fast something changes, it is mostly easier to read it with an ADC, take differences in the program and average them."
+  care "A sudden step drives OUT to its limit" "With something like a square wave that changes in an instant, OUT goes all the way to its supply. Until it has come back, what it says is wrong."
+  care "It works below about 16 kHz" "Faster than 1 ÷ (2π × R1 × C1), a signal is no longer differentiated, only amplified. Put that limit at some 10 times the speed you want to measure."
   step "At first IN is at 0 V and C1 is empty. The + input of OP1 is at GND, so N and OUT are at 0 V too and no current flows."
   step "IN is rising at a constant rate. N stays at 0 V, so the voltage across C1 has to grow just as fast. For that, a current of {I(C1)} keeps flowing from IN through R1 and C1 to N."
   step "It cannot go into the − input, so the same current flows through R2 from N to OUT. N is at 0 V, and OUT is lower by the voltage across R2, at {V(OUT)}."

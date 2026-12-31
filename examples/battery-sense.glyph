@@ -26,6 +26,9 @@ pin MCU.ADC ADC analog
 
 @learn
   need divider mosfet pmos bjt pull-up rc-time adc
+  why "なぜ、GND の側で切らないのか" "R4 の下を切ると、読まない間、ADC が R3 を通して電池の 4.2 V につながったままになるからです。3.3 V の端子に、それより高い電圧がかかります。電池の側で切れば、休んでいる間は 0 V です。"
+  care "大きな電流を流している時に読まない" "電池の中にも抵抗があるので、無線の送信やモーターの間は電圧が下がります。残りが少ないと勘違いしないよう、休んでいる時に読むか、何回かの平均をとります。"
+  care "電圧は、残りの量に比例しない" "リチウムイオン電池は、多くの間 3.7 V 前後でほとんど変わらず、終わりに急に下がります。残りを % で出すなら、電池の放電のグラフから表を作って読み替えます。"
   step 20m "測らない間は EN が 0 V で、Q1 はオフです。M1 のゲート G には電流の行き先がないので、R1 を通して電池と同じ {V(G)} になります。M1 はゲートとソースの差がないのでオフで、R3 と R4 に電流は流れません。"
   step 50.1m "EN が High になると、R2 を通して Q1 のベースに電流が入り、Q1 がオンになって、G を {V(G)} まで引き下げます。ゲートがソース（電池）より約 4.2 V 低くなり、M1 がオンになって、TOP は {V(TOP)} になります。"
   step 52m "TOP の電圧が R3 と R4 で分かれます。でも ADC につながる C1 は空だったので、R3 の {I(R3)} の多くは、まず C1 をためるのに使われます。ADC はまだ {V(ADC)} です。ここで読むと、電池が空に近いと間違えます。"
@@ -46,6 +49,9 @@ pin MCU.ADC ADC analog
   note "A battery goes up to 4.2 V, which an MCU at 3.3 V cannot read directly, so R3 and R4 halve it. Left connected they would drain the battery all the time. M1 lets the current through only while it is read."
   note "The gate of M1 has to go up to 4.2 V to turn it off, but the MCU gives no more than 3.3 V. So Q1 stands in between, and R1 pulls the gate up to the voltage of the battery."
   note "C1 supplies what an A/D converter takes in at one moment. In return, after EN goes High the value takes time to settle: wait 5 times C1 × 50 kΩ, which is R3 and R4 side by side, here about 25 ms."
+  why "Why it is not switched on the GND side" "Cut below R4, ADC would hang on the 4.2 V of the battery through R3 whenever it is not read, too much for a pin of 3.3 V. Cut on the side of the battery, it rests at 0 V."
+  care "Do not read under a heavy load" "A battery has resistance inside, so its voltage dips while a radio sends or a motor runs. Read while things are quiet, or take an average, so as not to think it is nearly empty."
+  care "Voltage is not proportional to what is left" "A lithium-ion battery stays around 3.7 V most of the time and drops quickly at the end. To show a percentage, make a table from its discharge curve."
   step "While nothing is measured EN is at 0 V and Q1 is off. Current has nowhere to go from the gate G of M1, so R1 brings it to the voltage of the battery, {V(G)}. With no difference between gate and source M1 is off, and nothing flows in R3 and R4."
   step "EN goes High. A current goes through R2 into the base of Q1, Q1 turns on and pulls G down to {V(G)}. The gate is now some 4.2 V below the source, which is the battery. M1 turns on and TOP is at {V(TOP)}."
   step "R3 and R4 divide the voltage of TOP. But C1 at ADC was empty, so most of the {I(R3)} in R3 first go into charging it. ADC is only at {V(ADC)} yet. Read now, the battery would seem to be nearly flat."

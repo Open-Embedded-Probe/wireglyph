@@ -26,6 +26,9 @@ LED1  AN GND    2V 20mA
 
 @learn
   need led pull-up capacitor rc-time timer555
+  why "なぜ、離した後も点いているのか" "555 が、OUT を High にしたことを中で覚えているからです。TRIG は始まりの合図だけで、終わりは CAP が 2/3 に届いたことで決まります。"
+  care "電源を入れただけで、点くことがある" "立ち上がる途中で、TRIG が 1/3 より低いと読まれるためです。困る時は、RESET に抵抗とコンデンサーを付け、電源が落ち着くまで Low に保ちます。"
+  care "長い線のボタンは、雑音でも始まる" "近くのモーターや電灯のスイッチの雑音で、TRIG が一瞬下がるからです。TRIG と GND の間に 0.1 µF ほどを付け、線が長ければ R1 を小さくします。"
   step 0.5 "待っている状態です。TRIG は R1 で電源につながって {V(TRIG)}、OUT は Low で、LED1 は消えています。DIS と THRES は CAP につながっています。DIS が CAP を GND につないでいるので C1 は空で、R2 からの {I(R2)} も DIS へ流れてしまいます。"
   step 1.1 "SW1 を押すと、TRIG が {V(TRIG)} に下がります。電源の 1/3 より低くなったので、555 は OUT を High にし、LED1 が光ります。同時に DIS が離れ、R2 の電流が C1 にたまり始めます。CAP は {V(CAP)} です。"
   step 3 "ボタンを離すと TRIG は {V(TRIG)} に戻りますが、555 は「High にした」ことを覚えているので、OUT は High のままです。C1 は充電を続けて {V(CAP)} になりました。押した瞬間に接点がはね返っても、時間はほとんど変わりません。"
@@ -47,6 +50,9 @@ LED1  AN GND    2V 20mA
   note "The LED is lit for about 1.1 × R2 × C1, about 5 seconds here. That counts from when the button is pressed, not from when it is let go."
   note "For as long as the button is held down, the LED stays lit even after that time. As C1 leaks a little, it is safer in a real circuit to keep R2 at 1 MΩ or less."
   note "Press again while it is lit, and it does not stay on any longer. If it should, take one that starts timing anew, like the 74HC4538."
+  why "Why it stays lit after you let go" "The 555 remembers that OUT was set High. TRIG only gives the start. The end comes when CAP gets to 2/3."
+  care "It may light when the supply comes on" "While the supply rises, TRIG may read as below 1/3. If that is a problem, give RESET a resistor and a capacitor that keep it Low until the supply is steady."
+  care "On a long wire, noise can start it" "Motors or light switches nearby pull TRIG down for an instant. Put about 0.1 µF from TRIG to GND, and with a long wire make R1 smaller."
   step "It is waiting. R1 joins TRIG to the supply, at {V(TRIG)}; OUT is Low and LED1 is dark. DIS and THRES are both wired to CAP. DIS joins CAP to GND, so C1 is empty, and the {I(R2)} from R2 flow away into DIS too."
   step "SW1 is pressed and takes TRIG down to {V(TRIG)}. That is under one third of the supply, so the 555 makes OUT High and LED1 lights. At the same time DIS lets go, and the current of R2 begins to fill C1. CAP is at {V(CAP)}."
   step "The button is let go and TRIG is back at {V(TRIG)}, but the 555 remembers that it was set, and OUT stays High. C1 goes on charging and is at {V(CAP)}. Even if the contact bounces when it is pressed, the time hardly changes."

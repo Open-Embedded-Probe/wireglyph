@@ -24,6 +24,9 @@ pin MCU.IN OUT input
 @learn
   need sine frequency diode ohm pull-up isolation power
   need "フォトカプラ" "LED と、光を受けるトランジスターを 1 つの箱に入れた部品です。LED に電流を流すと、その光でトランジスターがオンになります。両側は電線でつながっていません。流せる電流は LED の電流に比例し、その割合（CTR）が 100 % なら、LED に 1 mA で 1 mA まで流せます。"
+  why "なぜ、47 kΩ と大きいのか" "LED には 1〜3 mA もあれば足りるからです。それでも 141 V がかかるので、R1 はいつも約 0.2 W の熱を出します。小さくすると、OUT は 0 V の近くまで正しく追えますが、熱が増えます。"
+  care "R1 は、2 本に分けて直列にする" "小さな抵抗には、かけてよい電圧の上限があります（250 V など）。2 本にすると、電圧も熱も半分ずつになり、1 本がショートで壊れても、もう 1 本が残ります。"
+  care "0 V の時刻は、真ん中から求める" "OUT が Low の間の真ん中は、ちょうど山の頂上です。下がる時と上がる時の両方を測り、その真ん中に周期の 4 分の 1 を足すと、LED や抵抗のずれが消えます。"
   step 1m "交流 L がプラスになり、{V(L)} まで上がった所です。電流は L から R1、PC1 の中の LED を通って GND へ流れます。大きさは {I(R1)} で、LED が光ります。"
   step 1m "光を受けた PC1 のトランジスターがオンになり、OUT を GND へ引きます。R2 を通って流れる電流は {I(R2)} です。LED の電流の方が多いので引き切れて、OUT は {V(OUT)}、つまり Low です。"
   step 5m "L が頂点の {V(L)} に来ても、LED の両端は {V(A)} しかありません。残りはすべて R1 が受け持ち、電流を {I(R1)} に抑えます。R1 がないと、LED は一瞬で壊れます。"
@@ -48,6 +51,9 @@ pin MCU.IN OUT input
   note "D1 keeps the high reverse voltage off the LED while the mains is negative. A faintly lit LED cannot pull OUT Low, so OUT goes down a little after 0 V and up a little before it."
   note "The GND on the left is one side of the mains, the one on the right the 0 V of the MCU. In a real circuit they are never joined. Mains voltage can kill: to try this, use a module that is sold ready made."
   need "Optocoupler" "An LED and a transistor that sees its light, in one case. A current through the LED turns the transistor on by light. No wire joins the two sides. The current it can carry is a share of that in the LED: with a ratio (CTR) of 100 %, 1 mA in the LED allows up to 1 mA."
+  why "Why R1 is as large as 47 kΩ" "The LED needs only 1 to 3 mA. With up to 141 V across it, R1 still gives off about 0.2 W all the time. A smaller one lets OUT follow closer to 0 V, but gets hotter."
+  care "Split R1 into two in series" "Small resistors have a highest voltage, such as 250 V. With two, each has half the voltage and half the heat, and if one fails as a short the other is still there."
+  care "Work out 0 V from the middle" "Half way through the time OUT is Low is the very top of the wave. Measure both edges, take the middle and add a quarter of a cycle, and the errors of the LED and the resistor drop out."
   step "The AC voltage L has turned positive and risen to {V(L)}. Current flows from L through R1 and the LED inside PC1 to GND. It is {I(R1)}, and the LED is lit."
   step "The light turns on the transistor of PC1, which pulls OUT to GND. The current that comes through R2 is {I(R2)}. The LED has more than that, so the pull wins, and OUT is at {V(OUT)}: Low."
   step "Even with L at its peak of {V(L)}, only {V(A)} stand across the LED. R1 takes all the rest and holds the current to {I(R1)}. Without R1 the LED would be destroyed in an instant."

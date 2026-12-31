@@ -33,6 +33,9 @@ pin SERVO2.PWM PWM1  input
 
 @learn
   need servo pwm i2c pull-up open-drain binary clock
+  why "なぜ、MCU の端子から直接出さないのか" "パルスの幅が数 µs 揺れるだけで、サーボが震えるからです。プログラムで作ると、ほかの処理のたびに揺れます。PCA9685 は専用の回路で数えるので、MCU が忙しくても幅が変わりません。"
+  care "サーボの電源に、大きなコンデンサーを付ける" "1 台でも、動き始めには 0.5 A 以上流れることがあります。何台も同時に動かすと電圧が下がり、サーボが暴れたり MCU が止まったりします。470 µF 以上を近くに置き、少しずつ順に動かします。"
+  care "端まで動かす前に、範囲を確かめる" "動ける幅は、品によって違います。止まりに当たったまま押し続けると、電流が増えて焼けます。1.5 ms から少しずつ広げ、うなり始める手前を限度にします。"
   step 0.05m "まだ誰も線を動かしていません。SDA と SCL は、R1 と R2 が VDD へ引いているので、どちらも {V(SDA)}、つまり High です。PCA9685（U1）は電源を入れた直後は眠っていて、PWM0 も PWM1 も {V(PWM0)} です。"
   step 0.95m "MCU が I2C で U1（アドレス 0x40）に数を送っています。線を Low に引くと、VDD から R1 を通って {I(R1)} が流れ、SDA は {V(SDA)} まで下がります。ここより前に、0xFE 番へ周期、0x00 番へ「起きる」の設定を書き終えています。"
   step 10m "設定が終わると、I2C の線はどちらも {V(SDA)} に戻り、MCU の仕事はもうありません。U1 は、中の 25 MHz の発振器を使って、自分で 0 から 4095 まで数え、約 20 ms ごとに初めへ戻ります。"
@@ -56,6 +59,9 @@ pin SERVO2.PWM PWM1  input
   note "How often they come is 25 MHz divided by 4096 and by the number in register 0xFE plus 1. 0x79 is 121, so that is 25 MHz ÷ 4096 ÷ 122, or about 50 Hz. This number can be written only while the IC sleeps, so it goes first. Then 0x20 to register 0x00 wakes it up."
   note "Each round has 4096 steps of about 4.9 µs. What is written is at which step an output goes High and at which it goes Low. LED0 has 0x133, or 307 steps, for about 1.5 ms, and LED1 has 0x19A, or 410 steps, for about 2 ms."
   note "Only the signals are drawn. Servos take large currents, so give them a supply apart from that of the MCU, and join the GNDs."
+  why "Why not straight from pins of the MCU" "A few µs of jitter in the width make a servo tremble, and pulses made in a program shift with everything else it does. A PCA9685 counts in hardware, so they stay the same however busy the MCU is."
+  care "Give the servos a large capacitor" "Even one may draw 0.5 A or more as it starts. With several at once the voltage dips, they jerk and the MCU may stop. Put 470 µF or more close by, and start them one after another."
+  care "Find its range before you go to the ends" "How far one can turn differs. Pushed against its stop, it draws a large current and burns. Go outwards from 1.5 ms little by little, and stay short of where it begins to hum."
   step "Nobody is working the lines yet. R1 and R2 pull SDA and SCL to VDD, so both are at {V(SDA)}: High. The PCA9685 (U1) sleeps after it is powered up, and PWM0 and PWM1 are both at {V(PWM0)}."
   step "The MCU sends numbers to U1 (address 0x40) over I2C. When a line is pulled Low, {I(R1)} flow from VDD through R1, and SDA comes down to {V(SDA)}. The period has already been written to 0xFE, and “wake up” to 0x00."
   step "Once that is set, both I2C lines are back at {V(SDA)}, and the MCU has nothing more to do. With an oscillator of 25 MHz inside, U1 counts from 0 to 4095 by itself and starts again about every 20 ms."

@@ -27,6 +27,9 @@ pin MCU.IN      OUT  input
 
 @learn
   need isolation led open-drain pull-up ohm max-rating
+  why "なぜ、工場では 24 V を使うのか" "長い線で電圧が下がっても、モーターなどの雑音が乗っても、High と Low を間違えにくいからです。人が触れても危険の少ない電圧の中では、高いほうです。"
+  care "線の色を確かめてから、つなぐ" "3 本の線のセンサーでは、茶が 24 V、青が 0 V、黒が出力と決められています。茶と黒を間違えると、センサーの出力が壊れることがあります。"
+  care "2 本線のセンサーは、切れていても少し流れる" "自分が動くための電流が、いつも 1 mA 前後流れるからです。PC1 の LED がうっすら光り、切れたと読めないことがあります。LED と並列に抵抗を入れて、その分を流します。"
   step 1m "センサーは何も見つけていません。出力の K は離されていて、電流の行き先がないので、PC1 の LED は光りません。受ける側のトランジスターもオフで、OUT は R2 が {V(OUT)} に引いています。"
   step 4m "センサーが何かを見つけ、K を GND へ引きました。24 V から R1、LED を通ってセンサーへ {I(PC1)} が流れ、LED が光ります。"
   step 4m "LED には {V(A,K)} が残り、R1 には {V(VS,A)} がかかります。電流のほとんどは R1 が決めています。"
@@ -46,6 +49,9 @@ pin MCU.IN      OUT  input
   note "An NPN output cannot give any current. The plus side of the LED goes to 24 V through R1, and the sensor pulls the minus side down. With a PNP output, the current goes from the output through R1 and the LED to GND."
   note "On the receiving side the transistor is at the supply and R2 at GND. When the LED is lit OUT goes High, so a High means that there is something. With R2 at the supply and the transistor at GND it would be the other way round."
   note "Both sides say GND here, but in a real circuit they are kept apart. Only light joins the side of 24 V to that of 3.3 V."
+  why "Why factories use 24 V" "With so much voltage, the losses of a long wire and the noise of motors hardly ever turn a High into a Low. It is also about as high as you can go and still be safe to touch."
+  care "Check the colours before you wire it" "On a sensor with three wires, brown is 24 V, blue is 0 V and black the output. Mixing up brown and black can destroy the output."
+  care "A sensor with two wires never quite stops" "It needs about 1 mA for itself all the time. The LED in PC1 may glow a little and never read as off. A resistor across that LED takes this current instead."
   step "The sensor sees nothing. It has let go of its output K, so the current has nowhere to go, and the LED in PC1 is dark. The transistor on the other side is off, and R2 holds OUT at {V(OUT)}."
   step "The sensor has found something and pulls K to GND. {I(PC1)} flow from the 24 V through R1 and the LED into the sensor, and the LED is lit."
   step "The LED takes {V(A,K)}, and R1 has {V(VS,A)} across it. So it is mostly R1 that sets the current."

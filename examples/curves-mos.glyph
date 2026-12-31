@@ -18,6 +18,9 @@ M3  VDS G3  GND 1.5 1
 @learn
   need mosfet ohm power load-line
   need "MOSFET の 2 つの領域" "ドレインの電圧が低い間は、電圧に比例して電流が増え、抵抗のように働きます（線形領域）。ドレインの電圧が「ゲートの電圧 − しきい値」を超えると、電流は増えなくなり、ゲートだけで決まります（飽和領域）。スイッチは線形領域、増幅は飽和領域で使います。トランジスターの「飽和」はスイッチがオンの状態のことで、意味が逆なので、注意してください。"
+  why "なぜ、途中から電流が頭打ちになるのか" "ドレインの電圧が高くなると、ドレインの近くでゲートとの差が足りなくなり、電流の通り道がすぼまるからです。そこから先は、電圧を足しても、すぼまった所にかかるだけです。"
+  care "しきい値は、オンになる電圧ではない" "データシートのしきい値は、0.25 mA ほどがやっと流れ始める電圧です。スイッチに使える電圧は、オン抵抗の欄で確かめます。3.3 V で動かすなら、2.5 V か 3.3 V での値が書かれている品を選びます。"
+  care "平らな所で長く使わない" "スイッチ用の MOSFET は、電圧も電流も大きい状態に弱く、データシートの電力より小さくても壊れることがあります。ゆっくり動かすのではなく、すばやくオンとオフを切り替えます。"
   step V1=0.1 "ドレインの電圧が 0.1 V の時は、3 つとも抵抗のように働きます。ゲートが 2 V の M1 には {I(M1)}、2.5 V の M2 には {I(M2)}、3 V の M3 には {I(M3)} が流れます。ゲートが高いほど抵抗が小さいからです。"
   step V1=0.5 "0.5 V まで上げると、M3 は {I(M3)} に増えて、まだ坂の途中です。M1 は {I(M1)} で、ちょうど坂の終わりに着きました。ゲートがしきい値より 0.5 V 高いだけなので、0.5 V で頭打ちになります。"
   step V1=2 "2 V では、3 つとも平らな所にいます。M1 は {I(M1)}、M2 は {I(M2)}、M3 は {I(M3)} です。ゲートの電圧が、しきい値より 0.5 V、1 V、1.5 V 高く、その 2 乗の 1 対 4 対 9 になっています。"
@@ -39,6 +42,9 @@ M3  VDS G3  GND 1.5 1
   note "Once the drain is higher than the gate less the threshold, the current grows no more. With the gate 0.5, 1 and 1.5 V over the threshold it is 1, 4 and 9 times as large: it goes with the square of that."
   note "With too little voltage at the gate, one that is meant to be on ends up on the flat part, is left with a large voltage at its drain and gets hot. To drive one with the 3.3 V of an MCU, choose one with a low threshold."
   need "The two regions of a MOSFET" "While the voltage at the drain is low, the current grows with it, as in a resistor (the linear region). Once the drain is higher than the gate less the threshold, the current grows no more, and only the gate sets it (the saturation region). Switches work in the linear region, amplifiers in saturation. Take care: with a bipolar transistor “saturation” means a switch that is on, which is the opposite."
+  why "Why the current stops rising" "As the drain gets higher, the gate is no longer far enough above it there, and the path for the current narrows at that end. Any more voltage only falls across that narrow part."
+  care "The threshold is not where it is on" "In a data sheet, the threshold is where some 0.25 mA just begins to flow. Look at the on resistance to see which gate voltage is enough. For 3.3 V, choose one that gives a value at 2.5 V or 3.3 V."
+  care "Do not stay on the flat part" "MOSFETs made for switching suffer when both voltage and current are large, and may fail even below their rated power. Switch them quickly and do not move the gate slowly."
   step "With 0.1 V at the drains all three work like resistors. M1, with 2 V at its gate, carries {I(M1)}, M2 with 2.5 V {I(M2)} and M3 with 3 V {I(M3)}. The higher the gate, the lower the resistance."
   step "At 0.5 V M3 carries more, {I(M3)}, and is still on the slope. M1, at {I(M1)}, has just come to the end of it. Its gate is only 0.5 V over the threshold, so 0.5 V are where it goes flat."
   step "At 2 V all three are on the flat part. M1 carries {I(M1)}, M2 {I(M2)} and M3 {I(M3)}. Their gates are 0.5 V, 1 V and 1.5 V over the threshold, and the currents go with the square of that: 1 to 4 to 9."

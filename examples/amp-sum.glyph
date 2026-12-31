@@ -22,6 +22,9 @@ OP1  OUT GND  N   ±5V
 
 @learn
   need sine ohm kirchhoff opamp virtual-short superposition
+  why "なぜ、OUT は逆さまになるのか" "足した電流が、R3 を N から OUT の向きに流れるからです。N は 0 V のまま動かないので、電流が増えるほど OUT は下がります。向きを戻したい時は、−1 倍の反転増幅をもう 1 つ通します。"
+  care "足した時の大きさで、余裕を見る" "1 つずつは小さくても、山が重なると足し算になります。入力を増やすほど、電源の電圧に当たって頭が切れやすくなります。R3 を小さくして、全体を下げます。"
+  care "マイナスの電源がなければ、真ん中を作る" "3.3 V だけで使うと、OUT は 0 V より下に出られません。＋ の入力を GND ではなく 1.65 V につなぎ、信号はコンデンサーを通して入れます。"
   step 0 "A も B も 0 V です。OP1 の + の入力も GND なので、N も OUT も 0 V で、電流は流れません。"
   step 250u "A が {V(A)} の所です。OP1 が N をほぼ 0 V に保つので、R1 の両端には A の電圧がそのままかかり、A から N へ {I(R1)} が流れます。B がいくつでも、この電流は変わりません。"
   step 250u "B は {V(B)} です。R2 のもう一方の端も同じ N なので、B から N へ {I(R2)} が流れます。こちらは B と R2 だけで決まります。"
@@ -42,6 +45,9 @@ OP1  OUT GND  N   ±5V
   note "N always stays at about 0 V, so the current through R1 depends on A alone and that through R2 on B alone. The two meet at N and go on through R3, and OUT comes to −(A + B)."
   note "A smaller R1 mixes in more of A, a smaller R2 more of B, and neither changes how much there is of the other. A mixer for sound is built like this."
   note "Since N does not move, the signal of A does not leak to where B comes from. Mixed by resistors alone, they would disturb each other."
+  why "Why OUT is upside down" "The added current flows through R3 from N towards OUT. N stays at 0 V, so the more current, the lower OUT. To turn it back, pass it through one more inverting amplifier of -1."
+  care "Leave room for the sum" "Each may be small, but where the peaks meet they add up. The more inputs, the sooner the output hits its supply. Make R3 smaller to bring it all down."
+  care "With no negative supply, make a middle" "From 3.3 V alone, OUT cannot go below 0 V. Wire the + input to 1.65 V and not to GND, and bring the signals in through capacitors."
   step "A and B are both at 0 V. The + input of OP1 is at GND too, so N and OUT are at 0 V and no current flows."
   step "A is at {V(A)}. OP1 keeps N at about 0 V, so the whole voltage of A stands across R1, and {I(R1)} flow from A to N. Whatever B is, this current stays the same."
   step "B is at {V(B)}. The other end of R2 is the same N, so {I(R2)} flow from B to N. This one depends on B and R2 alone."

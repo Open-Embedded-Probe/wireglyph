@@ -20,6 +20,9 @@ pin MCU.ADC  OUT  analog 12bit
 
 @learn
   need current ohm photo opamp virtual-short feedback adc
+  why "なぜ、抵抗 1 本で済ませないのか" "抵抗だけだと、電圧が上がるにつれて PD1 自身にも電流が流れ、0.3 V ほどから先は光に比例しなくなるからです。OP1 は PD1 の両端を 0 V に保つので、OUT が大きくなっても比例したままです。"
+  care "入力に電流が流れないオペアンプを選ぶ" "LM358 のように、入力に数十 nA 流れる品では、1 MΩ で数十 mV ずれます。入力電流が pA の、CMOS か FET 入力の品を使います。"
+  care "FB の線は、短く、きれいに" "流れるのはわずかな電流なので、汚れや湿気を通る漏れも、近くの線からの雑音も、そのまま出力に出ます。PD1 と R1 を OP1 のすぐそばに置き、ハンダのフラックスは拭き取ります。"
   step "PD1 に 100 lx の光が当たり、FB から GND へ {I(PD1)} の電流が流れます。光で生まれた電流なので、PD1 の両端に電圧がほとんどなくても流れます。"
   step "OP1 の入力には電流がほとんど流れません。だから、PD1 へ行く電流は、すべて OUT から R1 を通って FB に来るしかありません。R1 の電流も {I(R1)} で、同じです。"
   step "OP1 は、FB が + の入力（GND）と同じ電圧になるまで OUT を上げます。FB がほぼ 0 V なので、OUT は R1 の両端の電圧と同じ {V(OUT)} です。小さな電流が、マイコンで読める電圧になりました。"
@@ -41,6 +44,9 @@ pin MCU.ADC  OUT  analog 12bit
   note "A larger R1 reads weaker light, but once OUT is at 3.3 V, anything brighter looks the same."
   note "C1 keeps OUT from swinging because of the capacitance of the photodiode. While the light does not change, it does nothing."
   note "Here there is next to no voltage across PD1. Little flows in the dark, so weak light can be measured well. With a few volts across it backwards its capacitance falls and it gets faster, which suits data, but then a little flows in the dark as well."
+  why "Why a single resistor will not do" "With only a resistor, the voltage that builds up makes PD1 itself conduct, and from about 0.3 V on it no longer follows the light. OP1 keeps 0 V across PD1, so OUT stays in proportion however large it gets."
+  care "Choose an op-amp that takes no input current" "One like the LM358 draws tens of nA at its input, which makes tens of mV across 1 MΩ. Use one with a CMOS or FET input, where it is pA."
+  care "Keep the FB wire short and clean" "The current is so small that leakage through dirt and damp, or noise from a wire nearby, shows up in the output. Put PD1 and R1 right next to OP1 and wipe off the flux."
   step "A light of 100 lx falls on PD1, and {I(PD1)} flow in it from FB to GND. The light itself makes this current, so it flows even with hardly any voltage across PD1."
   step "Next to no current goes into the inputs of OP1. All that PD1 takes can only come to FB from OUT, through R1. So R1 carries the same {I(R1)}."
   step "OP1 raises OUT until FB is at the voltage of its + input, which is GND. With FB at almost 0 V, OUT is at what stands across R1: {V(OUT)}. The tiny current has become a voltage an MCU can read."

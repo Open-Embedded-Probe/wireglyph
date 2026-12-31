@@ -23,6 +23,9 @@ pin MCU.D2  B  output
 
 @learn
   need high-low gate mosfet pmos cmos
+  why "なぜ、NOR より NAND がよく使われるのか" "縦に並べると抵抗が足されて遅くなるからです。同じ大きさなら、N チャネルのほうが P チャネルより抵抗が小さいので、N を縦にする NAND のほうが、小さく速く作れます。"
+  care "使わない入力は、High につなぐ" "NAND の片方を Low にすると、もう片方が何でも OUT は High のままです。1 つの信号だけを逆にしたい時は、残りを電源につなぐか、2 つの入力をつないで使います。"
+  care "同時に変えたつもりでも、細い信号が出る" "A が Low に、B が High に変わる時、わずかにずれて両方が High になると、OUT が一瞬だけ Low になります。クロックやリセットの線に使うと、それで動いてしまいます。"
   step 0.5m "A も B も Low です。ゲートが Low なので、電源の側の P チャネル M1 と M2 は両方オン、GND の側の N チャネル M3 と M4 は両方オフです。OUT は電源につながって {V(OUT)}、つまり High です。"
   step 1.5m "A だけが High になりました。M1 がオフ、M3 がオンに変わります。でも、B が Low なので M4 はオフのままで、GND への道はそこで切れています。M2 がまだオンなので、OUT は {V(OUT)} のままです。"
   step 2.5m "B も High になると、M2 もオフになり、電源への道が 2 本とも切れます。代わりに M3 と M4 が両方オンになり、OUT から GND までの道がつながって、OUT は {V(OUT)}、つまり Low に落ちます。"
@@ -42,6 +45,9 @@ pin MCU.D2  B  output
   note "On the side of GND, M3 and M4 stand one over the other. Only with A and B both High is that way open, and OUT goes Low."
   note "On the side of the supply, M1 and M2 stand beside each other. If only one of A and B is Low, its MOSFET goes on, and OUT is High."
   note "With the two arrangements exchanged it is a NOR. Any other logic can be put together from NANDs alone."
+  why "Why NAND is used more than NOR" "In a row, resistances add and slow things down. Of the same size, an N-channel has less resistance than a P-channel, so NAND, with the N ones in a row, can be made smaller and faster."
+  care "Tie an input you do not use to High" "With one input of a NAND Low, OUT stays High whatever the other does. To invert a single signal, tie the other input to the supply, or join the two."
+  care "A thin pulse may slip out" "If A goes Low while B goes High and they overlap a little, both are High for an instant and OUT dips Low. On a clock or reset line, that is enough to set something off."
   step "A and B are both Low. With their gates Low, the P-channel ones at the supply, M1 and M2, are both on, and the N-channel ones at GND, M3 and M4, are both off. OUT is joined to the supply, at {V(OUT)}: High."
   step "Only A has gone High. M1 goes off and M3 on. But B is Low, so M4 stays off, and the way to GND is cut there. M2 is still on, and OUT stays at {V(OUT)}."
   step "With B High too, M2 goes off as well, and both ways to the supply are cut. Instead M3 and M4 are both on, the way from OUT to GND is open, and OUT falls to {V(OUT)}: Low."

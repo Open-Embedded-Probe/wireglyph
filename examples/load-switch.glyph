@@ -28,6 +28,9 @@ pin U1.VOUT     VOUT  output
 @learn
   need low-high-side inrush capacitor charge
   need "ロードスイッチ" "電源と、使う側の部品の間に入れる、入り切り専用の IC です。中には MOSFET と、それをゆっくりオンにする回路が入っています。EN の端子の High と Low だけで動かせます。電圧を変える働きはなく、入力の電圧がそのまま出ます。"
+  why "なぜ、MCU の端子から直接電源を出さないのか" "端子は 20 mA ほどまでで、流すと電圧も下がるからです。数 mA のセンサーなら端子でも足りますが、50 mA の部品には足りません。ロードスイッチなら、抵抗は 0.1 Ω にも届きません。"
+  care "MCU が起動するまでの状態を決めておく" "EN の中に、GND へ引く抵抗が入っている品と、入っていない品があります。入っていなければ、100 kΩ ほどを GND との間に付けて、オフから始まるようにします。"
+  care "切ると、センサーは設定を忘れる" "次にオンにした時は、買ったままの状態から始まります。待ち時間をとって、設定を送り直してから読みます。I2C の線のプルアップも、切った電源の側につなぐと、電気が回り込みません。"
   step 0.3m "EN が Low の間、U1 の中のスイッチは開いています。VOUT は {V(VOUT)} で、LOAD1 に電流は流れません。"
   step 0.65m "EN が High になると、U1 は少し待ってから、VOUT をまっすぐ上げ始めます。今は {V(VOUT)} です。上がる速さが一定なので、C1 に入る電流も {I(C1)} で一定です。LOAD1 の分と合わせて、V33 からは {I(U1.VOUT)} が流れます。"
   step 2m "VOUT が {V(VOUT)} まで上がり終わると、C1 に入る電流はなくなります。残るのは、LOAD1 が使う {I(LOAD1)} だけです。"
@@ -53,6 +56,9 @@ pin U1.VOUT     VOUT  output
   note "The more C1 has, the more current flows as it is turned on. With 47 µF it goes over the 1 A that the switch can carry."
   note "Turned off, 100 Ω inside empty C1. With some voltage left there, the parts behind it may not start right the next time."
   need "Load switch" "An IC made only to switch the supply of other parts on and off, placed between the two. Inside there are a MOSFET and a circuit that turns it on slowly. All it needs is a High or a Low at its EN pin. It does not change the voltage: what goes in comes out."
+  why "Why not feed it from a pin of the MCU" "A pin gives some 20 mA and its voltage drops as it does. That is enough for a sensor of a few mA, but not for 50 mA. A load switch has less than 0.1 Ω."
+  care "Settle what EN does before the MCU starts" "Some types have a resistor to GND at EN inside and some do not. If yours has none, add about 100 kΩ to GND so that it begins off."
+  care "A sensor forgets its settings" "Next time it starts as it came from the factory. Wait, send the settings again, and only then read. Pull-ups of its I2C lines are best on the switched supply too, so that nothing feeds it from there."
   step "While EN is Low, the switch inside U1 is open. VOUT is at {V(VOUT)}, and no current flows through LOAD1."
   step "EN goes High. After a short wait U1 raises VOUT in a straight line, by now to {V(VOUT)}. As it rises at a steady rate, the current into C1 is steady too, at {I(C1)}. With that of LOAD1, {I(U1.VOUT)} come from V33."
   step "VOUT is all the way up at {V(VOUT)}, and no more current goes into C1. What is left is the {I(LOAD1)} that LOAD1 uses."

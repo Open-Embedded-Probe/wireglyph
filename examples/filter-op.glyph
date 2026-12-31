@@ -24,6 +24,9 @@ OP1  OUT P    OUT  ±5V
 
 @learn
   need sine frequency rc-filter capacitor opamp virtual-short feedback gain
+  why "なぜ、C1 の先を OUT につなぐのか" "GND につなぐと、境目のあたりからだらだらと下がるからです。OUT につなぐと、境目の近くだけ信号を押し戻して持ち上げるので、境目まで平らで、そこから急に下がる形になります。"
+  care "境目より 100 倍ほど速いオペアンプを使う" "OP1 が追いつけない速い信号は、C1 を通って OUT に漏れ、かえって弱まらなくなります。10 kHz の境目なら、1 MHz 以上の品を選びます。"
+  care "コンデンサーは、値のずれが小さい種類にする" "境目も形も、C1 と C2 の比で決まります。±20 % の品では、境目に山ができたり、早くから下がったりします。C0G のセラミックか、±5 % のフィルムを使います。"
   step 200u "IN が 0 V を通って上がっていく所です。X は {V(X)} で IN より低いので、R1 を通して {I(R1)} が X へ流れ込みます。そのほとんどは C1 へ、残りは R2 を通って P へ向かいます。"
   step 225u "IN は頂点の {V(IN)} です。X は R1 と C1 のために遅れて {V(X)}、P は R2 と C2 のためにさらに遅れて {V(P)} です。R2 を通る {I(R2)} が C2 を充電しています。"
   step 225u "OP1 はボルテージフォロワーなので、OUT は P とほぼ同じ {V(OUT)} です。この先に何をつないでも、その電流は OP1 が出すので、C2 の充電は邪魔されません。"
@@ -46,6 +49,9 @@ OP1  OUT P    OUT  ±5V
   note "OP1 drives the output, so whatever is joined to OUT hardly moves that frequency."
   note "Before an MCU reads a wave, whatever is faster than half as often as it reads has to be taken out. Otherwise it is read as a slow wave that is not there."
   note "The ratio of the parts sets the kind. Butterworth is flat right up to the corner, Bessel keeps the shape of a wave best, and Chebyshev falls more steeply but ripples a little. This one is close to Butterworth."
+  why "Why C1 goes to OUT" "To GND, the response would already sag well before the corner. To OUT, it pushes the signal back up just around the corner, so it stays flat up to there and then falls steeply."
+  care "Use an op-amp some 100 times faster" "Signals too fast for OP1 slip through C1 to OUT and are no longer weakened. For a corner of 10 kHz, choose one of 1 MHz or more."
+  care "Choose capacitors that keep their value" "Both the corner and the shape depend on the ratio of C1 to C2. With ±20 % there may be a hump at the corner, or it falls too early. Use C0G ceramics or film of ±5 %."
   step "IN is just passing 0 V on its way up. X is lower, at {V(X)}, so {I(R1)} flow through R1 to X. Most of it goes on into C1, the rest through R2 towards P."
   step "IN is at its peak, {V(IN)}. Because of R1 and C1 X is late, at {V(X)}, and because of R2 and C2 P is later still, at {V(P)}. The {I(R2)} in R2 are charging C2."
   step "OP1 is a voltage follower, so OUT is at {V(OUT)}, about the same as P. Whatever is connected behind it draws its current from OP1 and does not disturb the charging of C2."

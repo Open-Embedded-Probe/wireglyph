@@ -36,6 +36,9 @@ pin MCU.ADC  ADC  analog 12bit
 @learn
   need divider thermistor adc binary capacitor rc-time
   need "アナログスイッチ" "MOSFET で作った、電圧をそのまま通すスイッチです。オンの間は小さな抵抗（74HC4051 では 80 Ω ほど）になり、電流はどちら向きにも流れます。オフの間はほとんど流れません。74HC4051 には 8 つ入っていて、いつも 1 つだけがオンになります。"
+  why "なぜ、間に約 80 Ω あっても正しく読めるのか" "AD 変換の入力には、落ち着いた後の電流がほとんど流れないからです。電流がなければ、抵抗があっても電圧は下がりません。影響するのは、落ち着くまでの時間です。"
+  care "IC を 5 V で使うなら、選ぶ線の High が足りない" "74HC4051 は、電源の 70 % ほどから High と読みます。5 V なら 3.5 V なので、3.3 V の MCU では足りません。2 V から High と読む 74HCT4051 を使います。"
+  care "選んでいない入力も、電源の範囲に収める" "1 つの入力が電源より高いか GND より低いと、中の保護ダイオードに電流が流れ、選んでいる別の入力の値まで狂います。外から来る線には、抵抗を直列に入れます。"
   step 50u "A、B、C がすべて Low なので、番号は 0 です。U1 は X0 と X をつなぎ、ADC には IN0 の電圧が出ます。IN0 は R1 と NTC1 の分圧で、25 ℃ ではどちらも 10 kΩ なので、{V(ADC)} です。"
   step 50u NTC1=40C "温度が 40 ℃ に上がると、NTC1 の抵抗が下がります。GND 側の受け持つ割合が減るので、ADC は {V(ADC)} に下がります。プログラムは、この電圧から抵抗を求め、温度に直します。"
   step 101u "S0 が A を High にすると、番号が 1 になり、X1 が選ばれます。C1 には前の {V(ADC)@99u} がたまっていたので、VR1 から X1 と X を通って電流 {I(U1.X)} が流れ込みます。1 µs 後の ADC は、まだ {V(ADC)} です。"
@@ -60,6 +63,9 @@ pin MCU.ADC  ADC  analog 12bit
   note "Inside there are nothing but switches, so a current can go either way. One PWM could go out to eight places in turn as well. The voltages it passes go from GND to the supply of the IC."
   note "In a real circuit INH and VEE go to GND. With INH High, none of the inputs is connected."
   need "Analog switch" "A switch made of MOSFETs that passes a voltage on as it is. While on, it is a small resistance (some 80 Ω in a 74HC4051) and a current can go either way; while off, hardly any flows. A 74HC4051 has eight of them, and one at a time is on."
+  why "Why 80 Ω in between does no harm" "Once it has settled, next to no current flows into the ADC, and without a current a resistance drops no voltage. What it does change is the time to settle."
+  care "At 5 V, 3.3 V is not enough to choose with" "A 74HC4051 reads a High from about 70 % of its supply on. With 5 V that is 3.5 V, more than an MCU of 3.3 V gives. Use a 74HCT4051, which reads one from 2 V on."
+  care "Inputs that are not chosen count too" "If one of them goes above the supply or below GND, current flows in the protection diodes inside and even the input you did choose reads wrong. Put a resistor in series with lines from outside."
   step "A, B and C are all Low, which is number 0. U1 joins X0 to X, and ADC gets the voltage of IN0. That is the divider of R1 and NTC1; at 25 °C both have 10 kΩ, so it is {V(ADC)}."
   step "At 40 °C the resistance of NTC1 is lower. The side of GND takes a smaller share, and ADC goes down to {V(ADC)}. The program works out the resistance from this voltage, and from that the temperature."
   step "S0 makes A High: number 1, which chooses X1. C1 still held the {V(ADC)@99u} from before, so a current of {I(U1.X)} flows into it from VR1 through X1 and X. After 1 µs ADC is only at {V(ADC)}."

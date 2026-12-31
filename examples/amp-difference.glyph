@@ -24,6 +24,9 @@ OP1  OUT P    N   ±5V
 
 @learn
   need ohm divider opamp virtual-short differential gain
+  why "なぜ、抵抗が 4 本も要るのか" "− の側は 10 倍、＋ の側は 11 倍と、元の倍率が違うからです。R3 と R4 で ＋ の側を 10/11 に下げておくと、両方が 10 倍にそろい、同じ電圧は消し合います。"
+  care "抵抗のわずかな差が、ノイズの消え残りになる" "4 本とも ±1 % だと、共通の 2 V から、最大で 70 mV ほどが OUT に出ます。±0.1 % のものか、4 本が 1 つになった部品を使います。きちんと測るなら、計装アンプにします。"
+  care "抵抗の大きい相手には、つなげない" "入力に R1 や R3 があるので、相手から電流を取ります。相手の抵抗が数百 Ω あるだけで、2 本の比が崩れます。その時は、間にボルテージフォロワーを入れます。"
   step 0 "はじめ、A も B も {V(A)} です。+ の入力の P は、A を R3 と R4 で分けた {V(P)} です。OP1 は、N が P と同じになるように OUT を動かすので、N も {V(N)} です。"
   step 0 "B から N へは、R1 の両端の {V(B,N)} で決まる {I(R1)} が流れます。− の入力には入れないので、そのまま R2 を通ります。R2 の両端は {V(N,OUT)} で、N の電圧とちょうど同じになり、OUT は {V(OUT)} です。"
   step 250u "A だけが {V(A)} に上がりました。P は、上がった分の 10/11 だけ上がって {V(P)} になります。OP1 は OUT を上げて、N も {V(N)} まで持ち上げます。"
@@ -44,6 +47,9 @@ OP1  OUT P    N   ±5V
   note "A and B are both at about 2 V, but only their difference comes out. With R1 = R3 and R2 = R4, OUT is (A − B) × R2 / R1, here ten times the difference."
   note "Noise on a long cable gets onto both of its wires alike. It is gone once the difference is taken, which makes this good for measuring small voltages from afar."
   note "Move R4 away from 100 kΩ and OUT leaves 0 V even where there is no difference. Unless both pairs of resistors have the same ratio, some of what the two lines have in common comes out too."
+  why "Why it takes four resistors" "The gain is 10 from the - side, but 11 from the + side. R3 and R4 first cut the + side to 10/11, so both are 10 and equal voltages cancel."
+  care "Small differences leave some noise over" "With four resistors of 1 %, up to about 70 mV of the common 2 V shows at OUT. Use 0.1 % ones or four in one package. To measure properly, take an instrumentation amplifier."
+  care "Not for sources with much resistance" "R1 and R3 draw current from what you connect. A few hundred Ω in the source are enough to upset the ratios. Put voltage followers in between then."
   step "At first A and B are both at {V(A)}. P, the + input, is what R3 and R4 divide from A, {V(P)}. OP1 moves OUT so that N is the same as P, so N is at {V(N)} too."
   step "With {V(B,N)} across R1, {I(R1)} flow from B to N. They cannot go into the − input and go on through R2. Across R2 there are {V(N,OUT)}, just as much as N is above GND, so OUT is at {V(OUT)}."
   step "A alone has gone up to {V(A)}. P follows by 10/11 of that and comes to {V(P)}. OP1 raises OUT until it has lifted N to {V(N)} as well."

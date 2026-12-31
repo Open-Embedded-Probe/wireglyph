@@ -23,6 +23,9 @@ pin MCU.D5  PAD   input
 @learn
   need output-pin input-pin high-low capacitor rc-time prefix
   need "指でコンデンサーができる" "2 枚の導体が向かい合うと、つながっていなくてもコンデンサーになります。人の体は電気を通すので、金属の板に指を近づけると、板と体が小さなコンデンサーになります。近いほど、また重なる面積が広いほど、容量は大きくなります。"
+  why "なぜ、触れなくても反応するのか" "指と板が 2 枚の電極になり、間のプラスチックや空気をはさんでコンデンサーになるからです。電気がじかに流れる必要はないので、板をケースの内側に貼っても使えます。"
+  care "触れていない時の値を、測り続ける" "湿気、温度、近くの物で、もとの容量は少しずつ動きます。決めた数と比べるのではなく、触れていない時の平均をいつも更新し、そこから急に増えたら触れたとします。"
+  care "板までの線は短く、静電気に備える" "線も電極として働くので、長いと、線に触れても反応します。指からは静電気も来るので、PAD と MCU の端子の間に 1 kΩ から 10 kΩ を入れておくと、端子が守られます。"
   step 50u "はじめ、D4 は Low です。SEND が 0 V なので、C1 は R1 を通して空になっていて、PAD も {V(PAD)} です。"
   step 102u "100 µs に D4 が SEND を High にし、MCU は時間を数え始めます。R1 が 1 MΩ と大きいので、C1 に流れ込む電流は {I(R1)} しかありません。PAD は、2 µs たってもまだ {V(PAD)} です。"
   step 110u "C1 がたまって PAD が上がるほど、R1 の両端の差が縮んで、電流は {I(R1)} に減ります。PAD は {V(PAD)} で、上がり方がゆるやかになってきました。まだ High と読まれる高さではありません。"
@@ -46,6 +49,9 @@ pin MCU.D5  PAD   input
   note "With 15 pF when nothing touches it, the time is about 18 µs. Make C1 120 pF to see what a finger does: it takes about eight times as long."
   note "The capacitance is small, so R1 is as large as 1 MΩ. With less, the time gets too short to count the difference."
   need "A finger makes a capacitor" "Two conductors facing each other are a capacitor even though they do not touch. The human body conducts, so a finger near a metal plate makes a small capacitor of plate and body. The closer it is, and the larger the area that overlaps, the larger the capacitance."
+  why "Why it works without real contact" "The finger and the plate are the two sides of a capacitor, with plastic or air in between. No current has to pass directly, so the plate can sit on the inside of the case."
+  care "Keep track of the value at rest" "Damp, warmth and things nearby shift the capacitance little by little. Do not compare with a fixed number: keep an average of the untouched state, and take a sudden rise above it as a touch."
+  care "Keep the wire short, and think of static" "The wire is a plate too: a long one reacts when touched. Fingers also bring static, so 1 kΩ to 10 kΩ between PAD and the pin of the MCU protects it."
   step "At first D4 is Low. SEND is at 0 V, so C1 has been emptied through R1, and PAD is at {V(PAD)} too."
   step "At 100 µs D4 takes SEND High and the MCU begins to count the time. R1 is as large as 1 MΩ, so only {I(R1)} flows into C1. After 2 µs PAD is still at {V(PAD)}."
   step "The more C1 fills and PAD rises, the less voltage is left across R1, and the current falls to {I(R1)}. PAD is at {V(PAD)} and rising more slowly. It does not read as High yet."

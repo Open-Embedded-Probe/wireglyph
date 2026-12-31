@@ -30,6 +30,9 @@ pin U1.VOUT  VOUT  output
 
 @learn
   need regulator pull-up capacitor inrush charge
+  why "なぜ、眠らせるだけでなく電源ごと切るのか" "部品によっては、眠っていても数十 µA から数 mA を使うからです。電池で何か月も動かすなら、その差が寿命を決めます。電源を切れば、残るのはレギュレーターの 0.1 µA だけです。"
+  care "切った部品へ、信号を送り続けない" "電源のない部品の端子に High が来ると、保護ダイオードを通って電気が入り、半分だけ動いた状態になります。切る前に、つながっている端子を Low にするか、離します。"
+  care "オンにしたら、使えるまで待つ" "電圧が上がるのは 1 ms もかかりませんが、無線の部品が準備できるまでには、数十 ms から数百 ms かかります。初めの設定も、毎回送り直します。"
   step 0.3m "MCU はまだ D5 を動かしていません。R1 が EN を GND につないでいるので、EN は {V(EN)} です。U1 は止まっていて、VOUT は {V(VOUT)}、LOAD1 に電流は流れません。"
   step 0.501m "D5 が EN を {V(EN)} にすると、U1 が動き始めます。C1 は空で、VOUT はまだ {V(VOUT)} です。U1 は出せる限りの {I(U1.VOUT)} を流し、その大部分の {I(C1)} が C1 に入ります。電池の中の抵抗のために、VB も {V(VB)} に下がります。"
   step 1m "VOUT が目標の {V(VOUT)} に届くと、U1 は電流を絞ります。C1 はもう満たされたので、流れるのは LOAD1 が使う {I(LOAD1)} だけです。U1 は、VB との差 {V(VB,VOUT)} を受け持って、VOUT を一定に保ちます。"
@@ -56,6 +59,9 @@ pin U1.VOUT  VOUT  output
   note "R1 keeps EN Low while the MCU does not drive its pin yet. Without it, nothing decides whether the regulator is on just after power comes."
   note "As BAT1 goes down, there comes a point where VOUT no longer stays at 3.3 V. At 80 mA, it is enough for the input to be some 0.04 V over the output."
   note "As it is turned on, up to its limit of some 1.1 A flows to fill the empty C1, and with a larger C1 for longer. Where that much is a problem, choose one that brings its voltage up slowly."
+  why "Why cut the supply and not just let it sleep" "Some parts draw tens of µA or even a few mA asleep, and over months on a battery that decides how long it lasts. With the supply cut, only the 0.1 µA of the regulator is left."
+  care "Send no signals to a part you cut off" "A High on a part without supply feeds it through its protection diodes and leaves it half alive. Before you cut it, set the pins that lead to it Low or let them go."
+  care "Wait after turning it on" "The voltage is there in less than 1 ms, but a radio takes tens to hundreds of ms until it is ready. Its settings have to be sent again each time as well."
   step "The MCU does not drive D5 yet. R1 joins EN to GND, so EN is at {V(EN)}. U1 is off, VOUT is at {V(VOUT)}, and no current flows through LOAD1."
   step "D5 brings EN to {V(EN)}, and U1 starts. C1 was empty and VOUT is only at {V(VOUT)}. U1 gives as much as it can, {I(U1.VOUT)}, and most of it, {I(C1)}, goes into C1. The resistance inside the battery brings VB down to {V(VB)}."
   step "VOUT has reached its goal of {V(VOUT)}, and U1 lets less through. C1 is full, so all that flows is the {I(LOAD1)} that LOAD1 uses. U1 takes the {V(VB,VOUT)} between VB and VOUT and keeps VOUT steady."

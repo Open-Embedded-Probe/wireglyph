@@ -28,6 +28,9 @@ pin MCU.OUT  OUT  output
 
 @learn
   need mosfet inductor freewheel pwm motor low-high-side gate-charge
+  why "なぜ、オフの間も電流が流れるのか" "巻線はコイルなので、流れている電流を急に止められないからです。M1 が切れると、電流は D1 を通って VM へ戻り、また巻線を回ります。D1 がないと、高い電圧が出て M1 が壊れます。"
+  care "D1 には、速いダイオードを使う" "1N4007 のような電源用の品は、止まるのに数 µs かかり、M1 がオンになるたびに一瞬ショートのようになります。ショットキーか、ファストリカバリーの品にします。"
+  care "音が気になるなら、周波数を上げる" "数 kHz の PWM では、巻線がその高さの音で鳴ります。20 kHz にすると人には聞こえませんが、切り替えの回数が増えて M1 が熱くなります。ゲートを速く動かせる IC も要ります。"
   step 0.02m "OUT は Low です。R2 がゲートを GND につないでいるので、GATE は {V(GATE)} で、M1 はオフです。DRV は巻線の L1 を通して 5 V につながり、電流は流れません。"
   step 0.1m "OUT が High になると、R1 を通ってゲートが充電され、GATE は {V(GATE)} になります。しきい値の 1.5 V を超えたので M1 がオンになり、DRV は {V(DRV)} に下がります。L1 に 5 V がかかり、VM から L1、M1 を通る電流が増え始めて、ここで {I(L1)} です。"
   step 0.22m "OUT が Low になり、M1 がオフになりました。巻線の電流は急に止まれず、まだ {I(L1)} 流れています。M1 へは行けないので、DRV を {V(DRV)} まで押し上げ、D1 を通って VM へ戻り、L1 との輪を回ります。"
@@ -52,6 +55,9 @@ pin MCU.OUT  OUT  output
   L1 "winding of the motor"
   note "Switched on and off quickly, the current of the winding never stops, and settles at a size that goes with the share of time it is on, which the slider of MCU.OUT changes. While it is off, the current keeps flowing round through D1."
   note "A MOSFET whose threshold is close to 3.3 V is not fully on with the High of an MCU. To show the winding alone, the voltage a turning motor makes itself is left out here."
+  why "Why current flows even while it is off" "The winding is a coil, and its current cannot stop at once. With M1 off it goes through D1 back to VM and round again. Without D1 the voltage would shoot up and destroy M1."
+  care "Use a fast diode for D1" "A mains type such as the 1N4007 takes a few µs to stop conducting, and each time M1 turns on there is something like a short. Take a Schottky or a fast recovery type."
+  care "Raise the frequency if it whines" "With PWM of a few kHz the winding sings at that pitch. At 20 kHz nobody hears it, but M1 switches more often and gets hotter, and may need a gate driver."
   step "OUT is Low. R2 joins the gate to GND, so GATE is at {V(GATE)} and M1 is off. DRV is joined to 5 V through the winding L1, and no current flows."
   step "OUT goes High. The gate is charged through R1, and GATE comes to {V(GATE)}, above the threshold of 1.5 V. M1 turns on and DRV comes down to {V(DRV)}. 5 V stand across L1, and a current from VM through L1 and M1 begins to grow. Here it is {I(L1)}."
   step "OUT is Low and M1 is off. The current of the winding cannot stop at once: {I(L1)} still flow. With no way through M1 they push DRV up to {V(DRV)} and go through D1 back to VM, round and round with L1."

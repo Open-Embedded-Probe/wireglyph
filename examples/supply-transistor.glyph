@@ -15,6 +15,9 @@ LOAD1 OUT GND  100mA 5V
 
 @learn
   need zener bjt feedback power regulator
+  why "なぜ、ツェナーダイオードだけではだめなのか" "使う電流を、すべて R1 から取ることになるからです。100 mA 使うなら、R1 を 30 Ω ほどに小さくし、使わない時もその電流を流し続けることになります。Q1 がいれば、R1 は 100 分の 1 の電流で済みます。"
+  care "ショートすると、Q1 が壊れる" "止める仕組みがないので、OUT が GND に触れると、流せるだけ流して焼けます。試作では、VIN の側に、電流を制限できる電源かポリスイッチを使います。"
+  care "電圧は、0.2 V ほど動く" "使う電流が増えると、Q1 のベースとエミッターの間の電圧が増え、OUT は下がります。温度でも、ツェナーの品ごとの差でも変わります。IC やセンサーの電源には、レギュレーターを使います。"
   step "VIN から R1 を通って来た電流 {I(R1)} の大部分は D1 を流れ、B を {V(B)} に保ちます。この道に流れるのは小さな電流だけで、使う側の電流は通りません。"
   step "Q1 は、ベースがエミッターより約 0.7 V 高い時に流れます。B と OUT の差は {V(B,OUT)} なので、OUT は B よりその分だけ低い {V(OUT)} です。このように出力がベースについて行くつなぎ方を、エミッターフォロワーと呼びます。"
   step "LOAD1 の {I(LOAD1)} は、VIN から Q1 のコレクター、エミッターを通って来ます。そのうちベースから入るのは、約 100 分の 1 だけです。D1 が捨てる分を増やさずに、大きな電流を渡せます。"
@@ -34,6 +37,9 @@ LOAD1 OUT GND  100mA 5V
   note "D1 holds B at about 5.6 V, and OUT is that less about 0.7 V of Q1, about 4.9 V. When OUT goes down there is more between the base and the emitter of Q1, which lets more through and pulls it back."
   note "Q1 carries the current that is used. It takes a hundredth of it from B, so even at 100 mA the current of D1 hardly changes."
   note "All that the input is higher than the output becomes heat in Q1: about 0.4 W for 100 mA at 5 V from 9 V. The same happens inside a regulator IC, which also guards itself against too much current and heat."
+  why "Why the Zener alone will not do" "All the current would have to come through R1. For 100 mA it would be about 30 Ω, and that current would flow even with nothing connected. With Q1, R1 supplies only a hundredth of it."
+  care "A short destroys Q1" "Nothing holds it back: if OUT touches GND, it passes all it can and burns. While trying it out, feed VIN from a supply with a current limit or through a resettable fuse."
+  care "Expect it to move by 0.2 V or so" "With more current, the voltage from base to emitter of Q1 grows and OUT falls. It also changes with temperature and from one Zener to the next. For ICs and sensors, use a regulator."
   step "Most of the {I(R1)} that come from VIN through R1 go through D1, which holds B at {V(B)}. Only this small current takes that way; what the load uses does not."
   step "Q1 conducts when its base is about 0.7 V above its emitter. Between B and OUT there are {V(B,OUT)}, so OUT is that much below B, at {V(OUT)}. A transistor whose output follows its base like this is called an emitter follower."
   step "The {I(LOAD1)} of LOAD1 come from VIN through the collector and emitter of Q1. Only about a hundredth of it enters at the base. So a large current can be given without D1 having to waste any more."

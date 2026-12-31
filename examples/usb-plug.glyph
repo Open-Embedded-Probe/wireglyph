@@ -25,6 +25,9 @@ pin PC.VBUS  PLUG  output 50m
 
 @learn
   need capacitor inductor inrush resonance esd max-rating
+  why "なぜ、5 V の電源なのに 5 V を超えるのか" "ケーブルに流れ始めた電流が、すぐには止まれないからです。C1 が 5 V になった時に、電流はいちばん大きくなっています。止まるまで C1 に流れ込み続け、行き過ぎます。"
+  care "長いケーブルでも試す" "長いほどコイルの働きが強くなり、高く跳ね上がります。机の上の短いケーブルで大丈夫でも、2 m のケーブルで壊れることがあります。オシロスコープで、差した瞬間を測ります。"
+  care "セラミックは、5 V かけると小さくなる" "10 µF と書かれた小さな品でも、5 V をかけると半分ほどになることがあります。小さい分だけ、跳ね上がりも変わります。耐圧が 16 V 以上の、少し大きな品を選びます。"
   step 2u "まだ差していません。C1 は空で、VBUS は {V(VBUS)} です。ケーブルを表す L1 にも、電流は流れていません。"
   step 7u "差した瞬間に、L1 の左の端が 5 V 近くになります。右の VBUS はまだ {V(VBUS)} なので、差の電圧が L1 にかかり、電流がどんどん増えます。もう {I(L1)} で、ほとんどが C1 に入ります。"
   step 11u "VBUS が 5 V に届きました。両端の差がなくなったので、L1 の電流はもう増えません。でも、コイルの電流は急には止まれず、まだ {I(L1)} が流れ込みます。C1 はさらにたまり、VBUS は 5 V を超えていきます。"
@@ -49,6 +52,9 @@ pin PC.VBUS  PLUG  output 50m
   note "Take TVS1 away, and a supply of 5 V gives more than 7 V. An IC with a maximum of 7 V may be destroyed just by plugging in. TVS1 leads away to GND only what is too much."
   note "The lower the resistance of C1, as in a ceramic capacitor, the higher it goes. An electrolytic capacitor beside it helps, or another one with a resistor of about 1 Ω in series."
   note "By the rules of USB, no more than 10 µF may be seen as it is plugged in. Where more is needed, put it behind a switch that holds the current back, such as a CH217."
+  why "Why it goes above 5 V" "The current in the cable cannot stop at once. When C1 gets to 5 V, the current is just at its largest, and it goes on filling C1 past that until it has died down."
+  care "Try it with a long cable" "The longer it is, the more it acts as a coil and the higher the peak. What is fine with a short one on the desk may fail with 2 m. Catch the moment of plugging in with an oscilloscope."
+  care "A ceramic shrinks with 5 V on it" "A small one marked 10 µF may be only half of that at 5 V, which also changes the peak. Take a slightly larger one for 16 V or more."
   step "Nothing is plugged in yet. C1 is empty and VBUS at {V(VBUS)}. No current flows in L1, which stands for the cable."
   step "At the moment of plugging in, the left end of L1 goes to nearly 5 V. VBUS on the right is still at {V(VBUS)}. The difference stands across L1, and its current grows quickly. It is {I(L1)} already, and nearly all of it goes into C1."
   step "VBUS has come to 5 V. With no difference left between its ends, the current of L1 no longer grows. But the current of a coil cannot stop at once: {I(L1)} still flow in. C1 fills further, and VBUS goes on past 5 V."

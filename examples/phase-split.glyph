@@ -25,6 +25,9 @@ R6   OUTP GND  100k
 
 @learn
   need divider thevenin bjt bias ac-coupling gain differential
+  why "なぜ、R3 と R4 を同じ値にするのか" "2 つの抵抗に流れる電流が同じなので、値が同じなら揺れの大きさもそろうからです。倍率は、どちらもほぼ 1 倍です。大きくするのは、この前か後の回路の役目です。"
+  care "2 つの出口の強さは、同じではない" "OUTP はエミッターから出るので、つなぐ先に負けません。OUTN は R3 の 1 kΩ を通すので、重い相手だと小さくなります。どちらも 10 kΩ より大きい所へつなぎます。"
+  care "揺れの上限は、E の休む電圧で決まる" "E は 0 V より下がれないので、休んでいる時の 1.7 V ほどが下側の限界です。それより大きな信号を入れると、波の片側が切れます。大きく振りたい時は、電源を上げて B の電圧を選び直します。"
   step 0 "信号がない時から見ます。9 V を R1 と R2 が分けて、B は {V(B)} です。Q1 のベースとエミッターの間が {V(B,E)} を取り、E は {V(E)} になります。"
   step 0 "E の電圧が R4 にかかり、{I(R4)} が流れます。同じ電流が R3 も通るので、R3 が取る電圧も {V(VCC,C)} です。C は 9 V からそれを引いた {V(C)} で、E とは上下に対称な所にいます。"
   step 1.25m "IN が {V(IN)} 上がると、C1 を通して B も同じだけ上がり、{V(B)} になります。E は B の約 0.7 V 下をついていくので、{V(E)@0} から {V(E)} へ、ほとんど同じだけ上がります。"
@@ -46,6 +49,9 @@ R6   OUTP GND  100k
   note "The same current of Q1 goes through R3 and R4 (that of the base is small). With equal resistors the swing of the voltage is equal too."
   note "E goes the way B does. C goes down as the current grows, so it goes the other way. Taken together, the two swing twice as far as one."
   note "This is for sending a signal as the difference of two lines, or for two transistors that work in turn. R3 changes only the size of the one that is upside down."
+  why "Why R3 and R4 are the same" "The same current flows through both, so equal values give equal swings. The gain is about 1 on both sides. Making it larger is up to the circuit before or after."
+  care "The two outputs are not equally strong" "OUTP comes from the emitter and hardly gives way. OUTN comes through the 1 kΩ of R3 and shrinks with a heavy load. Connect both to more than 10 kΩ."
+  care "E at rest limits the swing" "E cannot go below 0 V, so its resting voltage of about 1.7 V is the limit downwards. A larger signal has one side cut off. For more, raise the supply and choose the voltage of B again."
   step "First, with no signal. R1 and R2 divide the 9 V, and B is at {V(B)}. From base to emitter Q1 takes {V(B,E)}, which leaves {V(E)} at E."
   step "The voltage of E stands across R4, and {I(R4)} flow. The same current goes through R3, which takes {V(VCC,C)} as well. That leaves {V(C)} of the 9 V at C. C is as far below the supply as E is above GND."
   step "IN goes up by {V(IN)}. Through C1 B goes up as much, to {V(B)}. E stays about 0.7 V under B, so it goes up by almost the same, from {V(E)@0} to {V(E)}."

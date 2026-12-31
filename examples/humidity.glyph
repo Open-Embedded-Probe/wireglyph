@@ -31,6 +31,9 @@ pin U1.ADDR  GND  input
 @learn
   need pull-up open-drain i2c binary
   need "CRC（確かめるための数）" "送る側が、データから決まった計算で 1 バイトの数を作り、データの後に付けます。受ける側も同じ計算をして、届いた数と比べます。途中でどこかの桁が化けていると、2 つが合わなくなるので、間違いに気づけます。"
+  why "なぜ、温度も一緒に測るのか" "湿度の % は、その温度で空気が含める水の何割か、という意味だからです。同じ空気でも、25 ℃ で 50 % なら、1 ℃ 温まるだけで約 3 % 下がります。温度が分からないと、湿度の意味が決まりません。"
+  care "熱を出す部品から離して、風を通す" "基板の熱でセンサーが温まると、温度は高く、湿度は低く出ます。MCU や電源から離し、ケースに穴をあけて外の空気に触れさせます。測り続けると、自分の熱でも少し温まります。"
+  care "湿度を感じる窓に、触れたり洗ったりしない" "空気の水分を吸う膜が、表に出ています。指の油、フラックス、溶剤が付くと、値がずれて戻らないことがあります。基板を洗うなら、センサーは後から付けます。"
   step 100u "誰も線を引いていないので、R1 と R2 が SDA と SCL を {V(SDA)} に保っています。U1 の ADDR は GND につないであるので、番地は 0x44 です。"
   step 293u "MCU が 0x44 を書く向きで送ると、9 回目の拍子で U1 が SDA を {V(SDA)} に引いて返事をします。線を引く間は、R1 から {I(R1)} が流れます。続く 0x24 0x00 が「1 回測ってください」という頼みです。"
   step 4m "U1 は、温度と湿度を測っています。湿度は、湿気を吸う膜を挟んだコンデンサーの容量の変化で分かります。この間、線は {V(SDA)} のままで、MCU は別の仕事ができます。"
@@ -56,6 +59,9 @@ pin U1.ADDR  GND  input
   note "What comes back is the temperature in two bytes, one byte to check it by (a CRC), the humidity in two bytes, and another CRC. The temperature is -45 + 175 × the number ÷ 65535, so 0x6666 is 25 °C. The humidity is 100 × the number ÷ 65535, so 0x8000 is 50 %."
   note "A CRC tells whether a number was changed on its way. The MCU works it out as well, and where the two differ it reads again and does not use what it got."
   need "CRC, a number to check by" "The sender works out one byte from the data by a fixed rule and sends it after them. The receiver does the same sum and compares. If any bit was changed on the way, the two do not agree, and the error is noticed."
+  why "Why the temperature comes with it" "Humidity in % is how much of the water the air could hold at that temperature is really there. The same air at 25 °C and 50 % loses about 3 % when it warms by 1 °C. Without the temperature the figure says little."
+  care "Keep it away from heat and let air in" "Warmed by the board, it reads too warm and too dry. Place it away from the MCU and the regulator and give the case openings. Measuring without a pause also warms it a little."
+  care "Do not touch or wash the opening" "The film that takes up water from the air is open to the outside. Grease, flux or solvent on it can shift the readings for good. If you wash the board, fit the sensor afterwards."
   step "Nobody pulls the lines, so R1 and R2 keep SDA and SCL at {V(SDA)}. The pin ADDR of U1 is on GND, which makes its address 0x44."
   step "The MCU sends 0x44 with the bit for writing, and at the 9th beat U1 pulls SDA to {V(SDA)} to answer. While a line is pulled, {I(R1)} flow through R1. The 0x24 0x00 behind it asks to measure once."
   step "U1 is measuring the temperature and the humidity. The humidity shows in a capacitor: a film that takes up moisture changes its capacitance. The line stays at {V(SDA)}, and the MCU is free to do other work."

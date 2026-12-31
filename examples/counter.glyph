@@ -25,6 +25,9 @@ pin MCU.CLK  CLK  output
 
 @learn
   need high-low clock flip-flop binary led
+  why "なぜ、1 段ごとに半分になるのか" "CLK が上がるたびに 0 と 1 を行き来するので、元に戻るには 2 回要るからです。2 回で 1 周するものを並べるほど、2、4、8 と割っていけます。"
+  care "ボタンを、そのままクロックにしない" "はね返りの数だけ数えてしまいます。1 回押しただけで、数がいくつも進みます。抵抗とコンデンサーでならし、シュミットトリガーを通してからつなぎます。"
+  care "始まりの数は、決まっていない" "電源を入れた直後の Q1 と Q2 は、0 とは限りません。0 から数えたい時は、CLR のある部品を使い、電源が落ち着くまで Low にしておきます。"
   step 0.3 "Q1 も Q2 も Low で、LED は 2 つとも消えています。2 進数の 00 です。DFF1 の D には、Q1 の逆の N1 がつながっていて、今は {V(N1)} の High です。CLK が上がるのを待っています。"
   step 0.7 "CLK が上がった瞬間に、DFF1 は D の High を取り込み、Q1 が High になりました。LED1 に {I(LED1)} が流れます。N1 は Low に変わり、これが次に取り込む値になります。数は 01 です。"
   step 1.2 "CLK が Low に下がっても、何も変わりません。フリップフロップは、上がる瞬間にしか D を見ないからです。LED1 は光ったままです。"
@@ -48,6 +51,9 @@ pin MCU.CLK  CLK  output
   note "Clock ICs make exactly one second this way: they halve the signal of a crystal that swings 32768 times a second, 15 times over."
   note "The timers inside an MCU are many of these in a row. For how long CLK is High makes no difference to the count: only the moment it goes up matters."
   note "Each output is the clock of the next, so a change passes on stage by stage, and for a moment the number is wrong. This is a ripple, or asynchronous, counter. In a synchronous one all share one clock and change at once. The timers of an MCU are of that kind."
+  why "Why each stage halves it" "It goes between 0 and 1 at each rise of CLK, so it takes two rises to come round. Put more of them in a row and you divide by 2, 4, 8 and so on."
+  care "Do not use a bare button as the clock" "It counts every bounce, and one press moves it on by several. Smooth it with a resistor and a capacitor and pass it through a Schmitt trigger first."
+  care "It may not start at 0" "Just after the supply comes on, Q1 and Q2 can be anything. To count from 0, use a part with a CLR pin and hold that Low until the supply is steady."
   step "Q1 and Q2 are both Low and both LEDs are dark: 00 in binary. N1, the opposite of Q1, is wired to D of DFF1 and is High now, at {V(N1)}. It is waiting for CLK to go up."
   step "The moment CLK went up, DFF1 took over the High at D, and Q1 went High. {I(LED1)} flow in LED1. N1 has gone Low, and that is what will be taken over next. The count is 01."
   step "CLK goes down to Low and nothing changes. A flip-flop looks at D only at the moment its clock goes up. LED1 stays lit."

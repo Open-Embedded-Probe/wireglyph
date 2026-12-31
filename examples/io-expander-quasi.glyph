@@ -35,6 +35,9 @@ pin U1.P7    BTN  input
 @learn
   need open-drain pull-up i2c binary led interrupt
   need "弱い High と強い Low" "PCF8574 の端子は、GND へ引く強いスイッチと、電源から 0.1 mA ほどだけ流す弱い回路でできています。0 を書くと強いスイッチが入り、1 を書くと弱い方だけが残ります。1 の端子は、外のボタンが GND へ引けば楽に負けるので、そのまま入力になります。"
+  why "なぜ、向きを決めなくても使えるのか" "High を弱くしか出さないからです。ボタンが GND へ引けば、その弱い High は簡単に負けて Low になります。強い High を出さないので、ぶつかっても大きな電流は流れません。"
+  care "出力を変えるたびに、入力の桁へも 1 を書く" "8 本をまとめて書くので、P7 に 0 を書いてしまうと、IC が P7 を Low に引き続け、ボタンを読めなくなります。いつも、入力の桁は 1 にしてから送ります。"
+  care "末尾の A で、番地が変わる" "PCF8574 は 0x20 から、PCF8574A は 0x38 からです。見た目も働きも同じなので、返事がない時は、IC に書かれた型番を確かめます。"
   step 10u "電源を入れた時は、どの端子にも 1 が入っています。P0 は弱い High なので、LED は {V(LED)} です。LED1 と R4 の両側に電圧の差がないため、電流は流れず、LED1 は消えています。"
   step 63.2u "MCU が 0xFE（1111 1110）を書いています。ここは最後の桁の 0 で、SDA は {V(SDA)} です。この部品には中の番号がなく、番地の次の 1 バイトが、そのまま P7 から P0 までの 8 本に入ります。"
   step 100u "P0 が GND へ強く引くので、LED は {V(LED)} に下がります。電源から R4、LED1、P0 の順に {I(LED1)} が流れて、LED1 が光ります。P7 は 1 のまま弱い High で、BTN は {V(BTN)} です。"
@@ -57,6 +60,9 @@ pin U1.P7    BTN  input
   note "With 0xFE only P0 has a 0. It takes the current of LED1, which lights. A High gives no more than about 0.1 mA, so an LED goes between the supply and a pin."
   note "Pressing SW1 makes P7 Low. When a pin is not as it was when last read, INT goes Low to tell so. The MCU can wait for that in place of asking again and again. Once it has read them, INT is High again."
   need "A weak High and a strong Low" "Each pin of a PCF8574 has a strong switch to GND and a weak circuit that gives only 0.1 mA or so from the supply. A 0 turns the strong switch on, and a 1 leaves only the weak one. A button that pulls to GND easily wins against it, so a pin with a 1 is an input just as it is."
+  why "Why no direction has to be set" "Its High is only weak. A button that pulls to GND easily wins, and the pin goes Low. With no strong High, no large current flows even in a clash."
+  care "Write a 1 to the inputs every time" "All eight are written together. A 0 for P7 by mistake makes the IC pull it Low for good, and the button can no longer be read. Always send a 1 for the inputs."
+  care "An A at the end changes the address" "A PCF8574 starts at 0x20, a PCF8574A at 0x38. They look and work alike, so if nothing answers, read what is printed on the IC."
   step "When it is switched on, every pin holds a 1. P0 is weakly High, so LED is at {V(LED)}. There is no voltage across LED1 and R4, no current flows, and LED1 is dark."
   step "The MCU is writing 0xFE (1111 1110). This is the last bit, a 0, with SDA at {V(SDA)}. There are no registers to choose from in this part: the byte after the address goes straight to the eight pins from P7 to P0."
   step "P0 now pulls strongly to GND, and LED falls to {V(LED)}. {I(LED1)} flow from the supply through R4, LED1 and P0, and LED1 lights up. P7 still holds a 1, weakly High, and BTN is at {V(BTN)}."

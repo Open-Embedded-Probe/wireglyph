@@ -24,6 +24,9 @@ pin U1.DATA   DATA  open-drain
 @learn
   need pull-up open-drain one-wire binary
   need "足し算で確かめる（チェックサム）" "送る側が、データのバイトをすべて足した数を最後に付けます。1 バイトに収まらない分は捨てます。受ける側も同じように足して、合わなければ、どこかを読み違えたと分かります。"
+  why "なぜ、MCU が先に 1 ms も引くのか" "センサーは、ふだん休んでいるからです。長い Low を「測った値を送って」という合図として受け取ります。短い雑音で間違って動き出すこともありません。"
+  care "読んでいる約 5 ms は、割り込みに気をつける" "27 µs と 70 µs の違いを見分けるので、途中で別の処理に数十 µs 取られると、0 が 1 に化けます。タイマーで長さを記録するか、読む間だけ割り込みを止め、合わなければ読み直します。"
+  care "基板に載った品は、R1 が付いていることがある" "3 本足の小さな基板で売られている品には、プルアップの抵抗が付いているものが多くあります。その時は R1 を足さなくても動きます。4 本足の部品だけなら、必ず付けます。"
   step 100u "MCU も U1 も線を引いていません。R1 が DATA を電源へつないでいるので {V(DATA)} です。DHT22 は、頼まれるまで何も送りません。"
   step 800u "MCU が DATA を Low に引き、1 ms 以上そのままにします。R1 から MCU の端子へ {I(R1)} が流れ、DATA は {V(DATA)} です。この長い Low が「測った値をください」の合図です。"
   step 1.415m "MCU が線を離すと、R1 が DATA を {V(DATA)} に戻します。ここからは、同じ線を U1 が使う番です。MCU は端子を入力にして、線を見ています。"
@@ -47,6 +50,9 @@ pin U1.DATA   DATA  open-drain
   note "The first two bytes are the humidity and the next two the temperature, both times ten: 0x01E0 = 480 is 48.0 %, and 0x00F5 = 245 is 24.5 °C. The last byte is the sum of the other four, to find out when something was misread. Below 0 °C the highest bit of the temperature is 1."
   note "This is not the 1-Wire of a DS18B20, and there can be only one on a line. With a DHT11 the MCU has to pull for 18 ms or more, and the numbers are whole ones, not times ten. Leave either of them alone for 2 seconds before reading again."
   need "Checking by a sum" "The sender adds up all the bytes of its data and sends the sum last, without what goes beyond one byte. The receiver adds up in the same way. If the two differ, something was misread."
+  why "Why the MCU pulls for a whole ms first" "The sensor rests most of the time. It takes a long Low as the request for its values, and short bits of noise do not set it off."
+  care "Mind interrupts for the 5 ms it takes" "27 µs has to be told from 70 µs, so an interrupt of some tens of µs turns a 0 into a 1. Let a timer record the lengths or hold interrupts back, and read again if the sum is wrong."
+  care "A module may have R1 on it" "Those sold on a small board with three pins mostly carry the pull-up already, and work without R1. The bare part with four pins always needs it."
   step "Neither the MCU nor U1 pulls the line. R1 ties DATA to the supply, so it is at {V(DATA)}. A DHT22 sends nothing until it is asked."
   step "The MCU pulls DATA Low and keeps it there for more than 1 ms. {I(R1)} flow through R1 into the pin of the MCU, and DATA is at {V(DATA)}. This long Low asks for what has been measured."
   step "The MCU lets go and R1 takes DATA back to {V(DATA)}. From here on it is the turn of U1 on the same line. The MCU has made its pin an input and watches."

@@ -25,6 +25,9 @@ R8   EC  GND  470
 
 @learn
   need bjt bias ohm divider feedback load-line
+  why "なぜ、休む位置を真ん中に置くのか" "信号で上にも下にも動くからです。電源に寄せると上が、0 V に寄せると下が、先に当たって波の頭が切れます。真ん中なら、両方に同じだけ動けます。"
+  care "温度でも、休む位置が動く" "ベースとエミッターの間の電圧は、1 ℃ 上がるごとに約 2 mV 下がります。hFE も増えるので、どちらも電流を増やす向きです。R8 の電圧を 0.5〜1 V ほど取っておくと、影響が小さくなります。"
+  care "R8 を入れると、倍率が下がる" "R8 は、信号の動きも同じように抑えてしまいます。大きく増幅したい時は、R8 と並列に大きなコンデンサーを付けます。休む位置はそのままで、信号だけが R8 を避けて通ります。"
   step "hFE が 100 の時は、3 つともよい所にいます。CA は {V(CA)}、CB は {V(CB)}、CC は {V(CC)} で、上にも下にも動けます。"
   step "Q1 のベースには、VCC から R1 を通って {I(R1)} が流れます。コレクターにはその 100 倍の {I(Q1)} が流れ、R2 で電圧が下がって CA が決まります。"
   step Q1=300 Q2=300 Q3=300 "hFE が 300 の品に替わったとします。R1 の電流は {I(R1)} のままなので、Q1 は 3 倍流そうとします。R2 で使える電圧がなくなり、CA は {V(CA)} まで落ちました。もう増幅できません。"
@@ -45,6 +48,9 @@ R8   EC  GND  470
   note "Q1 has a fixed bias. R1 sets the current of the base, and the collector carries hFE times that. It is the simplest, but with twice the hFE, CA drops almost to 0 V and nothing can be amplified."
   note "Q2 takes the current of its base from the collector instead of the supply. If it carries more, CB falls, and the base gets less, which holds the change back. This is collector feedback."
   note "Q3 has a divider and a resistor at the emitter. R5 and R6 set the voltage of BC, and R8 sets the current. CC hardly moves whatever the hFE. It takes more parts but is the most common."
+  why "Why it rests in the middle" "The signal moves it both ways. Too close to the supply or to 0 V, one side of the wave is cut off first. In the middle it has the same room both ways."
+  care "Warmth moves it as well" "The voltage between base and emitter falls by about 2 mV for each °C, and hFE rises: both push the current up. With 0.5 to 1 V across R8 that matters much less."
+  care "R8 lowers the gain" "It holds back the signal just as it holds the resting point. For a large gain, put a large capacitor across R8: the resting point stays, and only the signal goes round R8."
   step "With an hFE of 100 all three are in a good place: CA at {V(CA)}, CB at {V(CB)} and CC at {V(CC)}. Each can move up and down."
   step "{I(R1)} flow from VCC through R1 into the base of Q1. The collector carries 100 times that, {I(Q1)}, and the voltage across R2 sets CA."
   step "Now take one with an hFE of 300. The current of R1 is still {I(R1)}, so Q1 tries to carry three times as much. R2 runs out of voltage, and CA has dropped to {V(CA)}. It cannot amplify any more."

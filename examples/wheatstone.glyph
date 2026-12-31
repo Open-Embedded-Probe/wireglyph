@@ -20,6 +20,9 @@ pin MCU.ADC  OUT  analog
 @learn
   need ohm divider bridge gain adc power
   need "測温抵抗体（Pt100）" "白金は、温度が 1 ℃ 上がると、抵抗が 0 ℃ の時の約 0.385 % ずつ増えます。Pt100 は 0 ℃ で 100 Ω に作られた部品で、1 ℃ につき約 0.385 Ω 増えます。サーミスターより変化は小さいけれど、直線に近く、正確で、長い間ずれません。"
+  why "なぜ、計装アンプを使うのか" "入力に電流がほとんど流れないからです。オペアンプ 1 つの差動増幅では、入力の抵抗がブリッジにぶら下がり、測りたいわずかな変化まで変えてしまいます。"
+  care "ほかの 3 本の誤差も、温度に化ける" "R2 が 1 % ずれて 101 Ω になると、約 2.6 ℃ の違いに見えます。R1〜R3 には、±0.1 % で温度でも変わりにくい品を使い、0 ℃ の氷水で一度合わせます。"
+  care "出力は、温度にぴったり比例しない" "R4 が増えると、流れる電流も少し減るからです。Pt100 自身の変わり方も、わずかに曲がっています。広い範囲を正しく測る時は、電圧から抵抗を求め、式や表で温度に直します。"
   step "左側では、電源から R1、R2 を通って {I(R1)} が流れます。R1 と R2 は変わらないので、つなぎ目の A はいつも {V(A)} です。これが比べる相手になります。"
   step "右側は、同じ形で R2 の所が Pt100（R4）です。今は 110 Ω で R2 より少し大きいので、B は {V(B)} と、A より少し高くなります。差は {V(B,A)} しかありません。"
   step "AMP1 は、B と A の差だけを 20 倍して OUT に出します。両方に共通の約 0.45 V は、引き算で消えます。OUT は {V(OUT)} になり、マイコンの AD 変換で細かく読めます。"
@@ -43,6 +46,9 @@ pin MCU.ADC  OUT  analog
   note "R3 keeps the current at about 4.5 mA. More would warm up the very resistor that is measured. Often it is only about 1 mA."
   note "The wires to the sensor have a resistance too, and 0.4 Ω of it is an error of about 1 °C. With three wires, their resistance cancels between the two sides of the bridge. With four, the current goes over one pair, and the voltage is measured over the other."
   need "Pt100, platinum for temperatures" "For each °C the resistance of platinum goes up by about 0.385 % of what it is at 0 °C. A Pt100 is made to have 100 Ω at 0 °C, so it gains about 0.385 Ω per °C. That is less than a thermistor changes, but it is close to a straight line, exact, and stays so for years."
+  why "Why an instrumentation amplifier" "Next to no current flows into it. In a difference amplifier made of one op-amp, the input resistors hang on the bridge and alter the very change you want to measure."
+  care "Errors in the other three look like heat" "If R2 is 1 % off, 101 Ω, that looks like about 2.6 °C. Take R1 to R3 with ±0.1 % and little drift, and adjust once in ice water at 0 °C."
+  care "The output is not exactly in proportion" "As R4 grows, its current falls a little, and the Pt100 itself follows a slight curve. For a wide range, work out the resistance from the voltage and turn that into a temperature by a formula or a table."
   step "On the left {I(R1)} flow from the supply through R1 and R2. Neither of them changes, so A between them is always at {V(A)}. This is what the other side is compared with."
   step "The right side is built the same, with a Pt100, R4, in the place of R2. It has 110 Ω now, a little more than R2, so B is a little higher than A, at {V(B)}. The difference is only {V(B,A)}."
   step "AMP1 takes just the difference between B and A, 20 times, and puts it on OUT. The 0.45 V or so that both have cancels out. OUT is at {V(OUT)}, which the converter of an MCU can read finely."

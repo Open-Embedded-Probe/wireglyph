@@ -36,6 +36,8 @@ pin MCU.B   PB output 25
 @learn
   need led bjt saturation multiplex high-low ohm
   why "なぜ抵抗をセグメントごとに入れるのか" "桁の側の 1 本で共用すると、光るセグメントの数で明るさが変わり、電流の分かれ方もそろいません。"
+  care "PNP は、切れるのが少し遅い" "P0 を High に戻しても、数 µs は流れ続けます。すぐに次の桁をオンにすると、前の桁に次の数字がうっすら映ります。両方を切ってから 0.1 ms ほど待ち、次の桁に移ります。"
+  care "ベースの抵抗は、全部光る時の電流で決める" "8 個のセグメントが 9 mA ずつなら、桁には 70 mA ほど流れます。ベースには、その 10〜20 分の 1 の 4〜7 mA を流します。足りないと「8」の時だけ暗くなります。"
   step 0.1m "P0、P1、PA が High、PB が Low です。Q1 も Q2 もオフで、桁に電源が来ていないので、PB が Low でも、どの LED も光りません。"
   step 2m "P0 が Low になりました。VDD から Q1 のエミッター、ベース、R1 を通って {I(R1)} が流れ、Q1 がオンになります。D0 は {V(D0)} で、ほぼ電源と同じです。"
   step 2m "PB が Low なので、電流は D0 から LED2、R4 を通って PB へ {I(LED2)} 流れます。PA は High で、LED1 の両端の電圧が足りないので、A は光りません。0 桁目は B だけです。"
@@ -61,6 +63,8 @@ pin MCU.B   PB output 25
   note "For digit 0 only B is Low, for digit 1 both A and B are. To turn a table of digits made for common cathodes into one for this, change every 0 into a 1 and every 1 into a 0."
   note "The transistor of a digit carries the current of all segments that are lit, too much for a pin. With an MCU at 3.3 V and LEDs at 5 V, a High does not turn the PNP off; add an NPN or a MOSFET, or take an IC made for this."
   why "Why each segment has a resistor" "With one for the whole digit, the brightness would go by how many segments are lit, and the current would not be shared evenly."
+  care "A PNP is slow to turn off" "It goes on conducting for a few µs after P0 is back High. Turn on the next digit at once, and its figure shows faintly in the last one. Turn both off, wait about 0.1 ms, then go on."
+  care "Choose the base resistor for all segments" "Eight segments at 9 mA make about 70 mA for the digit. The base needs a tenth to a twentieth of that, 4 to 7 mA. With less, only an 8 looks dim."
   step "P0, P1 and PA are High and PB is Low. Q1 and Q2 are both off. With no supply for the digits no LED is lit, even though PB is Low."
   step "P0 has gone Low. {I(R1)} flow from VDD through the emitter and base of Q1 and through R1, and Q1 is on. D0 is at {V(D0)}, nearly the supply."
   step "PB is Low, so {I(LED2)} flow from D0 through LED2 and R4 into PB. PA is High, which leaves too little across LED1, and A stays dark. Digit 0 shows B alone."

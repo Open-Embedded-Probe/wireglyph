@@ -33,6 +33,9 @@ pin U1.GPB0  BTN  input
 
 @learn
   need input-pin pull-up i2c binary open-drain bounce
+  why "なぜ、読む前に書くのか" "IC の中には、いくつもの場所（レジスター）があるからです。まず「0x13 番を読みたい」と番号を書き、それから読みます。間で止めないのは、ほかの MCU に割り込まれないためです。"
+  care "長い線のボタンには、外にも抵抗を付ける" "中のプルアップは約 100 kΩ と弱く、長い線では雑音を拾いやすくなります。ケースの外まで延ばす時は、10 kΩ ほどを電源との間に足します。"
+  care "短く押すと、読み落とす" "MCU が読むのは、0.3 ms ほどかかるやりとりの中の一瞬だけです。10〜20 ms ごとに読めば、人が押すボタンはまず逃しません。もっと短い信号には、INTA か INTB を使います。"
   step 200u "MCU が U1 に、0x0D 番（GPPUB）へ 0x01 を書くと伝えている途中です。BTN につながるのは、離したままの SW1 と U1 の入力だけで、電圧を決めるものがありません。図では {V(BTN)} ですが、実物ではノイズ次第で High にも Low にもなります。"
   step 310u "書き終わると、U1 の中で約 100 kΩ の抵抗が、GPB0 と電源の間につながりました。線の C1 がこの抵抗を通して充電され、BTN は {V(BTN)} の High に決まります。ボタンを離した状態が、これで正しく読めます。"
   step 688.3u "MCU は、読みたい番号 0x13（GPIOB）を書いた後、ストップを出さずに始め直し、読む向きで 0x20 を呼びました。U1 が SDA を {V(SDA)} に引いて返事をしています。次のクロックからは、SDA を動かすのは U1 です。"
@@ -57,6 +60,9 @@ pin U1.GPB0  BTN  input
   note "To read, the MCU first writes which register it wants: GPIOB, at 0x13. Without a stop it starts again, and sends the address with the bit for reading. The IC then gives eight bits, the highest first, one at each clock."
   note "The answer is 0000 0001 with the button up, and 0000 0000 with it pressed. After the one byte the MCU leaves SDA High, which says that it wants no more."
   note "The MCU learns of a button only as it asks. The real IC has two more pins, INTA and INTB, that tell when something has changed."
+  why "Why it writes before it reads" "There are many registers inside. First you write which one you want, 0x13, and then you read. There is no stop in between so that no other MCU can cut in."
+  care "For a button on a long wire, add a resistor" "The pull-up inside is weak, about 100 kΩ, and a long wire picks up noise. Where it leaves the case, add about 10 kΩ to the supply."
+  care "A short press may be missed" "The MCU sees only one moment within an exchange of about 0.3 ms. Read every 10 to 20 ms and you will hardly miss a finger. For shorter signals use INTA or INTB."
   step "The MCU is telling U1 to write 0x01 to register 0x0D, GPPUB. Only SW1, which is open, and an input of U1 are on BTN, and nothing sets its voltage. It is at {V(BTN)} here, but on a real board the noise would decide whether it is High or Low."
   step "Now that this is written, a resistor of about 100 kΩ inside U1 joins GPB0 to the supply. It has charged C1, the capacitance of the wiring, and BTN is settled at {V(BTN)}, High. A button that is not pressed can now be read properly."
   step "The MCU wrote 0x13 (GPIOB), the number it wants to read, started again without a stop, and called 0x20 to read. U1 pulls SDA to {V(SDA)} to answer. From the next clock on it is U1 that moves SDA."

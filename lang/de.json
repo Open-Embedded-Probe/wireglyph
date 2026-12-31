@@ -80,6 +80,8 @@
   "photo": "der Strom von Fototransistor und Fotodiode gilt bei {0} lx und ist proportional zum Licht",
   "solar": "der Strom einer Solarzelle ist proportional zum Licht und fällt oberhalb von etwa 80 % ihrer Spannung schnell ab",
   "tvs": "eine TVS-Diode führt bei ihrer Spannung {0}, in beiden Richtungen",
+  "diac": "ein Diac schaltet bei seiner Spannung ein, in beiden Richtungen; dann liegen {0} weniger an ihm, und er bleibt an, bis sein Strom fast weg ist",
+  "varistor": "ein Varistor führt bei seiner Spannung 1 mA, in beiden Richtungen, und 50 A bei etwa dem 1,7-fachen",
   "timer": "ein 555-Timer geht auf High, wenn {0} unter ein Drittel der Versorgung fällt, und auf Low, wenn {1} über zwei Drittel steigt",
   "bipolar": "High eines {0} liegt bei 1 mA etwa {1} unter der Versorgung; Low hat {2}, der Entladeanschluss {3}",
   "cmos": "der Ausgang eines {0} hat {1} bei High und {2} bei Low, der Entladeanschluss {3}",

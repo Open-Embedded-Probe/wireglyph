@@ -6,7 +6,7 @@
 
 **[動く例を見る](https://open-embedded-probe.github.io/wireglyph/examples/)**　[学ぶ順番](https://open-embedded-probe.github.io/wireglyph/examples/path.html)　[方式を比べる](https://open-embedded-probe.github.io/wireglyph/examples/ways.html)　[はじめてのガイド](https://open-embedded-probe.github.io/wireglyph/examples/guide.html)　[GitHub](https://github.com/Open-Embedded-Probe/wireglyph)
 
-マイコンのまわりの回路から一部を切り取り、どう動くかを調べて学ぶための道具です。基板を作るための道具ではありません。
+マイコンのまわりの回路から一部を切り取り、どう動くかを調べて学ぶための道具です。コンセントの電気や、交流だけの回路も扱います。基板を作るための道具ではありません。
 
 ![ボタンとプルアップの回路図](examples/button.svg)
 
@@ -81,6 +81,8 @@ pin MCU.IN  BTN  input
 | `FB1 A B 600` | フェライトビーズ。値は 100 MHz での抵抗（インピーダンス） |
 | `D1 A K` | ダイオード。アノード、カソードの順。`D1 A K 5.1V` のように電圧（1 V から 60 V）を書くとツェナーダイオードになり、その電圧で逆向きにも電流を流します。`D1 A K schottky` ならショットキーダイオード |
 | `TVS1 A B 15V` | TVS ダイオード。どちら向きでも、書いた電圧を超えると電流を流します。片方の向きだけのものは、ツェナーダイオードの `D1` で書きます |
+| `VDR1 A B 270V` | バリスター。どちら向きでも、書いた電圧（10 V から 2 kV）で 1 mA を流し、それを超えると急に多く流します。コンセントの回路などで、雷などの一瞬の高い電圧を受け止めます |
+| `DIAC1 A B 32V` | ダイアック。どちら向きでも、書いた電圧（10 V から 60 V）でオンになり、残る電圧が 5 V 下がって、自分の電流がほぼなくなるまでオンのままです。調光器で、トライアックをオンにするのに使います |
 | `LED1 A K 2V 20mA` | LED。データシートの Vf（順電圧）と、その時の電流。電流を書かないと 20 mA |
 | `VR1 A W B 10k 30%` | ボリューム（可変抵抗）。片方の端、動く接点、もう片方の端の順。値は両端の間の抵抗と、接点の位置。100 % で初めに書いた端に着きます。位置を書かないと 50 %。最後に `A`、`B`、`C` と書くと、回した角度と抵抗の関係（カーブ）が変わります。`A` は音量用で、真ん中まで回しても 15 % です。`C` はその逆向き、書かなければ角度に比例する `B` です |
 | `SW1 A B` | スイッチ |
@@ -113,7 +115,7 @@ pin MCU.IN  BTN  input
 | `T1 A B C D 10:1 1m` | トランス。1 つ目のコイルの両端、2 つ目のコイルの両端の順。`A` と `C` が同じ向きの端で、図では点が付きます。値は巻数の比と、1 つ目のコイルのインダクタンス。インダクタンスは書かなくてもかまいません |
 | `CMC1 A B C D 2uH` | コモンモードチョーク。2 本の線が通り、`A` は `C` へ、`B` は `D` へつながります。値は、それぞれのコイルのインダクタンス。100 MHz でのインピーダンスしかわからない時は、90 Ω で約 140 nH です |
 | `V1 A B 5V` | 電圧源。＋の側が先。回路全体の電源ではない電圧や、つまみで変えたい電圧に使います |
-| `V1 A B 1.65V ±1V 1kHz` | 正弦波。真ん中の電圧、上下に振れる大きさ、周波数の順。真ん中を書かないと 0 V。`V1 A B ±9V 50Hz 1` のように、内部抵抗も書けます |
+| `V1 A B 1.65V ±1V 1kHz` | 正弦波。真ん中の電圧、上下に振れる大きさ、周波数の順。真ん中を書かないと 0 V。`V1 A B ±9V 50Hz 1` のように、内部抵抗も書けます。`±141V 50Hz -120deg` のように書くと、波の時期がずれます。角度で書き、マイナスなら遅れます。三相交流は、この形で 3 つ書きます |
 | `V1 A B 0V..5V 1kHz square 30%` | 矩形波。低い方と高い方の電圧、周波数、高い時間の割合の順。割合を書かないと 50 %。`triangle` なら三角波。`±1V 1kHz square` のようにも書けます |
 | `BAT1 A B 3V 10` | 電池。＋の側が先。値は電圧と内部抵抗 |
 | `I1 A B 1mA` | 電流源。初めに書いた側から入り、後の側へ出る電流。`I1 A B 2mA ±1mA 1kHz` のように正弦波にもできます |
@@ -1257,6 +1259,7 @@ R6  LOAD GND  10
 | コイルとコンデンサーで、損をせずに速い揺れを除く | ★★★☆☆ | [filter-lc.glyph](examples/filter-lc.glyph) | [SVG](examples/filter-lc.svg) |
 | 共振：ある周波数だけがよく通る | ★★★☆☆ | [resonance.glyph](examples/resonance.glyph) | [SVG](examples/resonance.svg) |
 | 並列共振：ある周波数だけを残す | ★★★☆☆ | [resonance-parallel.glyph](examples/resonance-parallel.glyph) | [SVG](examples/resonance-parallel.svg) |
+| 高い音と低い音を、2 つのスピーカーに分ける | ★★★☆☆ | [crossover.glyph](examples/crossover.glyph) | [SVG](examples/crossover.svg) |
 | トランスで、電力がいちばん多く伝わるようにする | ★★★☆☆ | [matching.glyph](examples/matching.glyph) | [SVG](examples/matching.svg) |
 | 決まった割合に弱める：アッテネーターと dB | ★★★☆☆ | [attenuator.glyph](examples/attenuator.glyph) | [SVG](examples/attenuator.svg) |
 | 速い波の大きさだけを取り出す | ★★★☆☆ | [envelope.glyph](examples/envelope.glyph) | [SVG](examples/envelope.svg) |
@@ -1353,6 +1356,7 @@ R6  LOAD GND  10
 
 | 回路 | 難しさ | テキスト | 図 |
 |---|---|---|---|
+| 交流は、向きが入れ替わる電気 | ★☆☆☆☆ | [ac-slow.glyph](examples/ac-slow.glyph) | [SVG](examples/ac-slow.svg) |
 | 交流と直流で、ランプを同じ明るさにする | ★★☆☆☆ | [ac-lamp.glyph](examples/ac-lamp.glyph) | [SVG](examples/ac-lamp.svg) |
 | 交流の中のコンデンサー | ★★☆☆☆ | [ac-capacitor.glyph](examples/ac-capacitor.glyph) | [SVG](examples/ac-capacitor.svg) |
 | 交流の中のコイル | ★★☆☆☆ | [ac-coil.glyph](examples/ac-coil.glyph) | [SVG](examples/ac-coil.svg) |
@@ -1367,8 +1371,27 @@ R6  LOAD GND  10
 | 交流が来ているかを、切り離して知る | ★★★☆☆ | [mains-present.glyph](examples/mains-present.glyph) | [SVG](examples/mains-present.svg) |
 | 電流トランスで、交流の電流を測る | ★★★☆☆ | [current-transformer.glyph](examples/current-transformer.glyph) | [SVG](examples/current-transformer.svg) |
 | 交流の電圧を、マイコンで測る | ★★★☆☆ | [ac-voltage.glyph](examples/ac-voltage.glyph) | [SVG](examples/ac-voltage.svg) |
+| 三相交流：3 つを足すと、いつも 0 になる | ★★★☆☆ | [three-phase.glyph](examples/three-phase.glyph) | [SVG](examples/three-phase.svg) |
 | 交流のランプの明るさを変える | ★★★★☆ | [triac.glyph](examples/triac.glyph) | [SVG](examples/triac.svg) |
 | フォトトライアックで、大きなトライアックを動かす | ★★★★☆ | [optotriac.glyph](examples/optotriac.glyph) | [SVG](examples/optotriac.svg) |
+
+### コンセントの電気（読むための例）
+
+| 回路 | 難しさ | テキスト | 図 |
+|---|---|---|---|
+| コンセントは並列：1 つ消しても、ほかは消えない | ★★☆☆☆ | [lamps-ac.glyph](examples/lamps-ac.glyph) | [SVG](examples/lamps-ac.svg) |
+| 階段の上でも下でも、点けて消せるスイッチ | ★★☆☆☆ | [stairs.glyph](examples/stairs.glyph) | [SVG](examples/stairs.svg) |
+| たこ足配線：コードと差し込み口が熱くなる | ★★☆☆☆ | [power-strip.glyph](examples/power-strip.glyph) | [SVG](examples/power-strip.svg) |
+| ダイオード 1 本で、ヒーターを「弱」にする | ★★☆☆☆ | [half-power.glyph](examples/half-power.glyph) | [SVG](examples/half-power.svg) |
+| 交流で LED を光らせる：通電ランプ | ★★☆☆☆ | [pilot-ac.glyph](examples/pilot-ac.glyph) | [SVG](examples/pilot-ac.svg) |
+| アース線：漏れた電気を、人の代わりに引き受ける | ★★☆☆☆ | [earth.glyph](examples/earth.glyph) | [SVG](examples/earth.svg) |
+| 漏電遮断器：行きと帰りの電流の差を見つける | ★★★☆☆ | [rcd.glyph](examples/rcd.glyph) | [SVG](examples/rcd.svg) |
+| 家に来る 3 本の線：100 V が 2 組と、200 V | ★★★☆☆ | [three-wire.glyph](examples/three-wire.glyph) | [SVG](examples/three-wire.svg) |
+| 雷の電圧から守る：バリスター | ★★★☆☆ | [varistor.glyph](examples/varistor.glyph) | [SVG](examples/varistor.svg) |
+| つまみで明るさを変える調光器：トライアックとダイアック | ★★★★☆ | [dimmer.glyph](examples/dimmer.glyph) | [SVG](examples/dimmer.svg) |
+| トランスを使わずに 5 V を作る：コンデンサーで下げる | ★★★★☆ | [dropper.glyph](examples/dropper.glyph) | [SVG](examples/dropper.svg) |
+| AC アダプターの入口：交流を、まず 140 V の直流にする | ★★★★☆ | [adapter-in.glyph](examples/adapter-in.glyph) | [SVG](examples/adapter-in.svg) |
+| 扇風機のモーター：コンデンサーで、回る力を作る | ★★★★☆ | [motor-ac.glyph](examples/motor-ac.glyph) | [SVG](examples/motor-ac.svg) |
 
 ### 電源を作る、切り替える
 

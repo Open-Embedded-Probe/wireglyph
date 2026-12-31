@@ -1,0 +1,59 @@
+title 雷の電圧から守る：バリスター
+V1     L    GND  ±141V 50Hz                      "100 V の交流"
+V2     H    L    1kV                             "雷の電圧"
+SPDT1  L    S    H                               "雷が来た瞬間"
+R1     S    X    10                              "電線"
+VDR1   X    GND  270V
+R2     X    GND  100                             "電気製品"
+
+@drive
+  time 14m
+  SPDT1 on 10m..10.02m
+
+@show
+  toggle VDR1
+  zoom 9.9m..10.25m "雷が来た所" "S が 0.02 ms だけ約 1000 V に跳ね上がります。X は、その半分も上がりません。残りは R1 が受け持っています。"
+  wave S X together
+  wave VDR1
+  at 5m
+  note "近くに雷が落ちると、電線に一瞬だけ高い電圧が乗ります。図では、10 ms の所で、SPDT1 が V2 の 1000 V を 0.02 ms だけ足します。SPDT1 は、雷を表すための仮の部品です。"
+  note "バリスター VDR1 は、いつもはほとんど電流を流しません。電圧が 270 V のあたりを超えると急に電流を流し、X をそれ以上あまり上げません。"
+  note "「雷ガード」と書かれたテーブルタップの中に、この部品が入っています。"
+
+@learn
+  need mains zener esd power max-rating
+  why "なぜ、100 V なのに 270 V の品を選ぶのか" "100 V の交流は、頂上が 141 V あるからです。電圧が高めに揺れても、いつもは電流を流さないように、余裕を取ります。近い値のものを選ぶと、普段から熱くなり、燃えるおそれがあります。"
+  care "使うたびに、少しずつ弱る" "大きな雷を受けるたびに傷み、最後は短絡して熱くなります。だから、必ず手前にヒューズを入れます。雷ガード付きのタップには、効かなくなったことを知らせるランプの付いたものがあります。"
+  care "すぐ近くの雷は、防げない" "直接落ちた雷や、すぐ近くの雷は、とても受けきれません。鳴り始めたら、プラグを抜くのがいちばん確実です。"
+  care "読むための図です" "コンセントの 100 V は、触れると命にかかわります。自分で組まず、製品を使います。"
+  step 5m "いつもの交流の頂上です。X は {V(X)} で、270 V よりずっと低いので、VDR1 の電流は {I(VDR1)} です。あってもなくても、変わりません。"
+  step 10.01m "雷の電圧が乗って、S が {V(S)} に跳ね上がりました。VDR1 が {I(VDR1)} を流すので、その分の電圧を R1 が受け持ち、X は {V(X)} で止まっています。"
+  step 12m "雷が過ぎると、VDR1 の電流は {I(VDR1)} に戻ります。電気製品は、何もなかったように動き続けます。"
+  step 10.01m VDR1=off "VDR1 がないと、X は {V(X)} まで上がり、これがそのまま電気製品にかかります。中の部品が壊れます。"
+  calc (1000V - 455V) / R1 A "雷の時に R1 を流れる、およその電流です。1000 V から X の電圧を引き、電線の抵抗で割ります。"
+  calc 455V * 45A * 20us J "この 1 回で VDR1 が受け止めた、およそのエネルギーです。電圧 × 電流 × 時間です。直径 14 mm の品なら、数十 J まで耐えられます。"
+
+@style
+  lang ja
+
+@text en
+  title Against lightning on the mains: a varistor
+  V1 "100 V AC"
+  V2 "the lightning"
+  SPDT1 "the moment it strikes"
+  R1 "the wire"
+  R2 "an appliance"
+  zoom "Lightning" "S jumps to about 1000 V for only 0.02 ms. X does not rise even half as far. R1 takes the rest."
+  note "Lightning nearby puts a high voltage on the wires for a moment. Here SPDT1 adds the 1000 V of V2 for 0.02 ms, at 10 ms. SPDT1 only stands for the lightning."
+  note "VDR1, a varistor, normally carries next to nothing. Above about 270 V it suddenly carries a large current and keeps X from rising much further."
+  note "This part is inside a power strip that is sold with surge protection."
+  why "Why one of 270 V for 100 V mains" "100 V AC has a peak of 141 V. There has to be room for it to vary without a current in normal use. One too close to the peak would always be warm, and could catch fire. For 230 V, 430 V to 470 V is usual."
+  care "It gets weaker each time" "Every large surge damages it a little. In the end it becomes a short circuit and gets hot, so there must be a fuse before it. Some power strips have a lamp that shows when the protection is gone."
+  care "It cannot stop a strike close by" "No such part can take a direct strike or one very near. When you hear thunder, pulling the plug is the surest way."
+  care "This is for reading only" "Mains voltage can kill. Do not build this: buy a finished product."
+  step "The usual peak of the AC. X is at {V(X)}, far below 270 V, so VDR1 has {I(VDR1)}. It makes no difference whether it is there."
+  step "With the voltage of the lightning, S has jumped to {V(S)}. VDR1 carries {I(VDR1)}, so R1 takes that much of the voltage, and X stops at {V(X)}."
+  step "Once it has passed, VDR1 is back at {I(VDR1)}, and the appliance goes on as if nothing had happened."
+  step "Without VDR1, X rises to {V(X)}, all of it across the appliance. Parts inside are destroyed."
+  calc "About the current through R1 at that moment: 1000 V less the voltage of X, over the resistance of the wire."
+  calc "About the energy VDR1 took this once: voltage times current times time. One 14 mm across can take some tens of joules."

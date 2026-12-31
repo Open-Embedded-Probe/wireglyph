@@ -1,0 +1,50 @@
+title 階段の上でも下でも、点けて消せるスイッチ
+V1     L    GND  ±141V 50Hz   "100 V の交流"
+SPDT1  UP   L    DOWN  "1 階"
+SPDT2  UP   T    DOWN  "2 階"
+LAMP1  T    GND  400mA 100V
+
+@drive
+  time 200m
+  SPDT1 on 50m..150m
+  SPDT2 on 100m..200m
+
+@show
+  wave L LAMP1
+  at 25m
+  note "階段の電気は、1 階で点けて 2 階で消せます。どちらのスイッチも、切るのではなく、2 本の線のどちらかを選ぶ切り替えスイッチです。電気工事では 3 路スイッチと呼びます。"
+  note "2 つのスイッチが同じ線を選んでいる時だけ、道がつながって点きます。どちらか片方を動かすと、必ず点いている時は消え、消えている時は点きます。"
+  note "図のスイッチの線は、UP と DOWN の 2 本です。UP どうし、DOWN どうしがつながっています。"
+
+@learn
+  need mains voltage current kirchhoff
+  why "なぜ、普通のスイッチ 2 つではだめなのか" "直列にすると、両方が入っている時しか点きません。並列にすると、片方が入っていると、もう片方では消せません。切り替えスイッチを 2 つ使うと、いつでもどちらからでも変えられます。"
+  care "スイッチは、L の側に入れる" "N の側で切ると、消えていてもランプの金具に 100 V が残ります。電球を替える時に触れると、感電します。必ず電圧のある L の側で切ります。"
+  care "読むための図です" "コンセントの 100 V は、触れると命にかかわります。壁のスイッチの工事には、電気工事士の資格が要ります。考え方を試すなら、電池と小さな LED で作れます。"
+  step 25m "どちらのスイッチも UP を選んでいます。電流は L、SPDT1、UP の線、SPDT2 と進み、LAMP1 に {I(LAMP1)} が流れて点いています。"
+  step 65m "1 階で SPDT1 を動かし、DOWN に変えました。SPDT2 はまだ UP なので、道がつながりません。LAMP1 の電流は {I(LAMP1)} で、消えています。"
+  step 125m "2 階で SPDT2 も DOWN に変えました。今度は DOWN の線で道がつながり、また {I(LAMP1)} が流れて点きます。"
+  step 165m "1 階で SPDT1 を UP に戻しました。2 つが違う線を選んだので、また消えました。電流は {I(LAMP1)} です。"
+  calc 2 * 2 "2 つのスイッチの組み合わせの数です。そのうち、同じ線を選ぶ 2 通りで点き、違う線を選ぶ 2 通りで消えます。"
+  calc 100V * 0.4A W "点いている間に LAMP1 が使う電力です。"
+
+@style
+  lang ja
+
+@text en
+  title A light on the stairs, switched from above and from below
+  V1 "100 V AC"
+  SPDT1 "downstairs"
+  SPDT2 "upstairs"
+  note "You turn on the light of the stairs below and turn it off above. Neither switch just opens: each picks one of two wires. They are called two-way or three-way switches, depending on the country."
+  note "Only while both pick the same wire is the way complete and the light on. Moving either one always turns it off if it was on, and on if it was off."
+  note "Between the switches there are two wires, UP and DOWN: UP is joined to UP, and DOWN to DOWN."
+  why "Why two ordinary switches will not do" "In series the light is on only with both closed. In parallel, while one is closed the other cannot turn it off. With two changeover switches either one can always change it."
+  care "The switch goes into the live wire" "With a switch in N, 100 V stay in the lamp holder even while it is dark, and you get a shock when you change the bulb. Always switch L, the wire that has the voltage."
+  care "This is for reading only" "Mains voltage can kill, and in many countries only a licensed electrician may put in a wall switch. You can try the idea with a battery and a small LED."
+  step "Both switches pick UP. The current goes from L through SPDT1, the wire UP and SPDT2, and {I(LAMP1)} light LAMP1."
+  step "Downstairs, SPDT1 was moved to DOWN. SPDT2 is still at UP, so there is no way through: {I(LAMP1)} in LAMP1, and it is dark."
+  step "Upstairs, SPDT2 went to DOWN too. Now the way is complete through the wire DOWN, and {I(LAMP1)} flow again."
+  step "Downstairs, SPDT1 is back at UP. The two pick different wires, so it is dark again, with {I(LAMP1)}."
+  calc "How many ways two switches can stand. In the two where both pick the same wire it is on, in the other two it is off."
+  calc "The power of LAMP1 while it is on."

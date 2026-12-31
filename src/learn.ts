@@ -84,7 +84,7 @@ function ofElement(e: Element, what: string, value: number | null): Given | null
   if (kind === "NTC" || kind === "LDR") return has(ref, ohmsAt(e, value!), "Ω");
   if (kind === "VR" || kind === "PV" || kind === "PC") return has(ref, value === null ? null : value / 100, "%");
   if (kind === "TS" || kind === "PT" || kind === "PD") return has(ref, value, UNIT[kind]!);
-  const mark = e.form === "tvs" ? "Vbr" : ({ LED: "Vf", D: "Vz", M: "Vth", Q: "hFE", J: "Vp", REF: "Vref" } as Record<string, string>)[kind];
+  const mark = e.form === "tvs" ? "Vbr" : e.form === "diac" ? "Vbo" : e.form === "vdr" ? "V1mA" : ({ LED: "Vf", D: "Vz", M: "Vth", Q: "hFE", J: "Vp", REF: "Vref" } as Record<string, string>)[kind];
   return has(mark ? `${mark}(${ref})` : ref, value, UNIT[kind] ?? "");
 }
 

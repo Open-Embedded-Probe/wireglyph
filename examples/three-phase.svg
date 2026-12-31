@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="926" height="308" viewBox="-58 120 926 308" role="img" lang="ja">
+<title>三相交流：3 つを足すと、いつも 0 になる</title>
+<desc>V1 ±141 V 50 Hz U: U - GND; V2 ±141 V 50 Hz −120° V: V - GND; V3 ±141 V 50 Hz −240° W: W - GND; LAMP1 1 A (100 V): U - N; LAMP2 1 A (100 V): V - N; LAMP3 1 A (100 V): W - N; SW1 中性線: N - GND</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.frame rect{stroke-width:1.4;stroke-dasharray:6 4}.frame text{font-weight:650}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env,.frame rect{stroke:#6a7280}.frame rect{fill:#f1f4f6}.frame .pin{fill:#1d222b}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env,.frame rect{stroke:#93a0b3}.frame rect{fill:#1b212d}.frame .pin{fill:#e4e8ef}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="-58" y="120" width="926" height="308"/>
+<g id="net-U"><title>U</title>
+  <path class="w" d="M0 180H110"/>
+  <path class="w" d="M0 180V195"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M0 255V270"/>
+  <path class="w" d="M280 255V270"/>
+  <path class="w" d="M670 255V270"/>
+  <path class="w" d="M670 375V390"/>
+</g>
+<g id="net-N"><title>N</title>
+  <path class="w" d="M170 180H500M390 300H500M390 180V300"/>
+  <path class="w" d="M280 180V195"/>
+</g>
+<g id="net-V"><title>V</title>
+  <path class="w" d="M560 180H670"/>
+  <path class="w" d="M670 180V195"/>
+</g>
+<g id="net-W"><title>W</title>
+  <path class="w" d="M560 300H670"/>
+  <path class="w" d="M670 300V315"/>
+</g>
+<path class="s" d="M-11 270H11M-7 275H7M-3 280H3"/>
+<path class="s" d="M269 270H291M273 275H287M277 280H283"/>
+<path class="s" d="M659 270H681M663 275H677M667 280H673"/>
+<path class="s" d="M659 390H681M663 395H677M667 400H673"/>
+<g id="LAMP1"><title>LAMP1</title>
+  <g transform="translate(140 180) rotate(-90)"><path class="w" d="M0 -30V-13M0 13V30"/><circle class="s" cy="0" r="13"/><path class="s" d="M-9.2 -9.2L9.2 9.2M-9.2 9.2L9.2 -9.2"/></g>
+  <text x="140" y="160" text-anchor="middle"><tspan class="id">LAMP1</tspan><tspan class="v" dx="6">1 A (100 V)</tspan></text>
+</g>
+<g id="V1"><title>V1</title>
+  <g transform="translate(0 225)"><path class="w" d="M0 -30V-13M0 13V30"/><circle class="s" cy="0" r="13"/><path class="s" d="M-8 0C-8 -7 0 -7 0 0S8 7 8 0"/><path class="s" d="M5 -21H12M8.5 -24.5V-17.5"/></g>
+  <text class="id" x="20" y="221" text-anchor="start">V1</text>
+  <text class="v" x="20" y="240" text-anchor="start">±141 V 50 Hz</text>
+  <text class="n" x="20" y="259" text-anchor="start">U</text>
+</g>
+<g id="LAMP2"><title>LAMP2</title>
+  <g transform="translate(530 180) rotate(-90) scale(1 -1)"><path class="w" d="M0 -30V-13M0 13V30"/><circle class="s" cy="0" r="13"/><path class="s" d="M-9.2 -9.2L9.2 9.2M-9.2 9.2L9.2 -9.2"/></g>
+  <text x="530" y="160" text-anchor="middle"><tspan class="id">LAMP2</tspan><tspan class="v" dx="6">1 A (100 V)</tspan></text>
+</g>
+<g id="SW1"><title>SW1</title>
+  <g transform="translate(280 225)"><path class="w" d="M0 -30V-13M0 13V30"/><path class="s" d="M0 13L-12 -13"/><path class="a as" d="M-6 0H-22"/><path class="s" d="M-23 -7H-28V7H-23M-28 0H-23"/></g>
+  <text class="id" x="238" y="221" text-anchor="end">SW1</text>
+  <text class="n" x="238" y="239" text-anchor="end">中性線</text>
+</g>
+<g id="V2"><title>V2</title>
+  <g transform="translate(670 225)"><path class="w" d="M0 -30V-13M0 13V30"/><circle class="s" cy="0" r="13"/><path class="s" d="M-8 0C-8 -7 0 -7 0 0S8 7 8 0"/><path class="s" d="M5 -21H12M8.5 -24.5V-17.5"/></g>
+  <text class="id" x="690" y="221" text-anchor="start">V2</text>
+  <text class="v" x="690" y="240" text-anchor="start">±141 V 50 Hz −120°</text>
+  <text class="n" x="690" y="259" text-anchor="start">V</text>
+</g>
+<g id="LAMP3"><title>LAMP3</title>
+  <g transform="translate(530 300) rotate(-90) scale(1 -1)"><path class="w" d="M0 -30V-13M0 13V30"/><circle class="s" cy="0" r="13"/><path class="s" d="M-9.2 -9.2L9.2 9.2M-9.2 9.2L9.2 -9.2"/></g>
+  <text x="530" y="280" text-anchor="middle"><tspan class="id">LAMP3</tspan><tspan class="v" dx="6">1 A (100 V)</tspan></text>
+</g>
+<g id="V3"><title>V3</title>
+  <g transform="translate(670 345)"><path class="w" d="M0 -30V-13M0 13V30"/><circle class="s" cy="0" r="13"/><path class="s" d="M-8 0C-8 -7 0 -7 0 0S8 7 8 0"/><path class="s" d="M5 -21H12M8.5 -24.5V-17.5"/></g>
+  <text class="id" x="690" y="341" text-anchor="start">V3</text>
+  <text class="v" x="690" y="360" text-anchor="start">±141 V 50 Hz −240°</text>
+  <text class="n" x="690" y="379" text-anchor="start">W</text>
+</g>
+<circle class="dot" cx="390" cy="180" r="3.6"/>
+<circle class="dot" cx="280" cy="180" r="3.6"/>
+<text class="net" x="48.69" y="171" text-anchor="middle">U</text>
+<text class="net" x="231.32" y="171" text-anchor="middle">N</text>
+<text class="net" x="621.32" y="171" text-anchor="middle">V</text>
+<text class="net" x="623.28" y="291" text-anchor="middle">W</text>
+</svg>

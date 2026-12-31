@@ -6,7 +6,7 @@ Write a circuit as text; get a schematic that is easy to read and a page where y
 
 **[See the examples move](https://open-embedded-probe.github.io/wireglyph/examples/)** · [The order to learn in](https://open-embedded-probe.github.io/wireglyph/examples/path.html) · [Ways compared](https://open-embedded-probe.github.io/wireglyph/examples/ways.html) · [A guide for beginners](https://open-embedded-probe.github.io/wireglyph/examples/guide.html) · [GitHub](https://github.com/Open-Embedded-Probe/wireglyph)
 
-WireGlyph is for cutting a small part out of the circuits around a microcontroller, looking into it and learning how it works. It is not a tool for making circuit boards.
+WireGlyph is for cutting a small part out of the circuits around a microcontroller, looking into it and learning how it works. Mains electricity and plain AC circuits are in it too. It is not a tool for making circuit boards.
 
 ![Schematic of a button and its pull-up](examples/button.en.svg)
 
@@ -78,6 +78,8 @@ From the first line that begins with `@` on, the text is about what moves, what 
 | `FB1 A B 600` | Ferrite bead. The value is its resistance (impedance) at 100 MHz |
 | `D1 A K` | Diode: anode, cathode. With a voltage from 1 V to 60 V, as in `D1 A K 5.1V`, it is a Zener diode, which lets a current through backwards at that voltage. `D1 A K schottky` is a Schottky diode |
 | `TVS1 A B 15V` | TVS diode: over that voltage it lets a current through, either way. For one that does so one way only, use a Zener diode, `D1` |
+| `VDR1 A B 270V` | Varistor: it carries 1 mA at the voltage given, from 10 V to 2 kV, either way, and suddenly far more beyond it. It takes short high voltages, such as those of lightning on the mains |
+| `DIAC1 A B 32V` | Diac: it turns on at the voltage given, from 10 V to 60 V, either way. Then 5 V less is left across it, and it stays on until its current is nearly gone. In a dimmer it turns on a triac |
 | `LED1 A K 2V 20mA` | LED: Vf (forward voltage) from its datasheet, and the current it is given at. Without a current, 20 mA |
 | `VR1 A W B 10k 30%` | Potentiometer: one end, the wiper, the other end. The values are the resistance from end to end and where the wiper is: at 100 % it is at the end that is named first. Without a place it is at 50 %. `A`, `B` or `C` at the end is the taper, how the resistance goes with the angle: `A`, for volumes, has only 15 % half way, `C` is the same from the other end, and `B`, in proportion, is what it is if you write none |
 | `SW1 A B` | Switch |
@@ -110,7 +112,7 @@ From the first line that begins with `@` on, the text is about what moves, what 
 | `T1 A B C D 10:1 1m` | Transformer: both ends of its first coil, then both ends of its second. `A` and `C` are the ends that go the same way, and have a dot in the picture. The values are the ratio of turns and the inductance of the first coil, which can be left out |
 | `CMC1 A B C D 2uH` | Common-mode choke, which two lines go through: `A` goes on to `C`, and `B` to `D`. The value is the inductance of each of its coils. Where only its impedance at 100 MHz is given, 90 Ω comes to about 140 nH |
 | `V1 A B 5V` | Voltage source, + first. For what is no supply of the whole circuit, or is to be changed by a slider |
-| `V1 A B 1.65V ±1V 1kHz` | A sine wave: the voltage in the middle, how far it goes to either side, how often. Without the first it goes around 0 V. A resistance inside can follow, as in `V1 A B ±9V 50Hz 1` |
+| `V1 A B 1.65V ±1V 1kHz` | A sine wave: the voltage in the middle, how far it goes to either side, how often. Without the first it goes around 0 V. A resistance inside can follow, as in `V1 A B ±9V 50Hz 1`. With an angle, as in `±141V 50Hz -120deg`, the wave is that much ahead, or late where it is negative; three of these make three-phase AC |
 | `V1 A B 0V..5V 1kHz square 30%` | A square wave: its lower and its higher voltage, how often, and for what share of the time it is at the higher one. Without that, 50 %. With `triangle`, a triangle wave. `±1V 1kHz square` is understood too |
 | `BAT1 A B 3V 10` | Battery, + first: its voltage and the resistance inside |
 | `I1 A B 1mA` | Current source: the current goes through it from the first net to the second. It takes a sine wave too, as in `I1 A B 2mA ±1mA 1kHz` |
@@ -1254,6 +1256,7 @@ The difficulty goes from 1 to 5. ★1 has a few parts and a single thing to see,
 | Taking out fast swings with a coil and a capacitor, at no loss | ★★★☆☆ | [filter-lc.glyph](examples/filter-lc.glyph) | [SVG](examples/filter-lc.en.svg) |
 | Resonance: one frequency gets through best | ★★★☆☆ | [resonance.glyph](examples/resonance.glyph) | [SVG](examples/resonance.en.svg) |
 | Parallel resonance: only one frequency is left | ★★★☆☆ | [resonance-parallel.glyph](examples/resonance-parallel.glyph) | [SVG](examples/resonance-parallel.en.svg) |
+| High and low sounds to two speakers: a crossover | ★★★☆☆ | [crossover.glyph](examples/crossover.glyph) | [SVG](examples/crossover.en.svg) |
 | Getting the most power across with a transformer | ★★★☆☆ | [matching.glyph](examples/matching.glyph) | [SVG](examples/matching.en.svg) |
 | Weakening by a fixed ratio: an attenuator, and dB | ★★★☆☆ | [attenuator.glyph](examples/attenuator.glyph) | [SVG](examples/attenuator.en.svg) |
 | Taking only the size out of a fast wave | ★★★☆☆ | [envelope.glyph](examples/envelope.glyph) | [SVG](examples/envelope.en.svg) |
@@ -1350,6 +1353,7 @@ The difficulty goes from 1 to 5. ★1 has a few parts and a single thing to see,
 
 | Circuit | Difficulty | Text | Picture |
 |---|---|---|---|
+| AC is electricity that changes its direction | ★☆☆☆☆ | [ac-slow.glyph](examples/ac-slow.glyph) | [SVG](examples/ac-slow.en.svg) |
 | AC and DC that light a lamp just as brightly | ★★☆☆☆ | [ac-lamp.glyph](examples/ac-lamp.glyph) | [SVG](examples/ac-lamp.en.svg) |
 | A capacitor on AC | ★★☆☆☆ | [ac-capacitor.glyph](examples/ac-capacitor.glyph) | [SVG](examples/ac-capacitor.en.svg) |
 | A coil on AC | ★★☆☆☆ | [ac-coil.glyph](examples/ac-coil.glyph) | [SVG](examples/ac-coil.en.svg) |
@@ -1364,8 +1368,27 @@ The difficulty goes from 1 to 5. ★1 has a few parts and a single thing to see,
 | Is there AC? Finding out without joining it | ★★★☆☆ | [mains-present.glyph](examples/mains-present.glyph) | [SVG](examples/mains-present.en.svg) |
 | Measuring an AC current with a current transformer | ★★★☆☆ | [current-transformer.glyph](examples/current-transformer.glyph) | [SVG](examples/current-transformer.en.svg) |
 | Measuring an AC voltage with a microcontroller | ★★★☆☆ | [ac-voltage.glyph](examples/ac-voltage.glyph) | [SVG](examples/ac-voltage.en.svg) |
+| Three-phase AC: the three always add up to 0 | ★★★☆☆ | [three-phase.glyph](examples/three-phase.glyph) | [SVG](examples/three-phase.en.svg) |
 | Dimming a lamp on alternating current | ★★★★☆ | [triac.glyph](examples/triac.glyph) | [SVG](examples/triac.en.svg) |
 | A phototriac turning on a larger triac | ★★★★☆ | [optotriac.glyph](examples/optotriac.glyph) | [SVG](examples/optotriac.en.svg) |
+
+### Mains electricity (for reading only)
+
+| Circuit | Difficulty | Text | Picture |
+|---|---|---|---|
+| Sockets are in parallel: turn one off, and the others stay on | ★★☆☆☆ | [lamps-ac.glyph](examples/lamps-ac.glyph) | [SVG](examples/lamps-ac.en.svg) |
+| A light on the stairs, switched from above and from below | ★★☆☆☆ | [stairs.glyph](examples/stairs.glyph) | [SVG](examples/stairs.en.svg) |
+| Too much on one power strip: the cord and the socket get hot | ★★☆☆☆ | [power-strip.glyph](examples/power-strip.glyph) | [SVG](examples/power-strip.en.svg) |
+| Half the heat with one diode | ★★☆☆☆ | [half-power.glyph](examples/half-power.glyph) | [SVG](examples/half-power.en.svg) |
+| An LED on AC: a lamp that shows there is power | ★★☆☆☆ | [pilot-ac.glyph](examples/pilot-ac.glyph) | [SVG](examples/pilot-ac.en.svg) |
+| An earth wire takes the leak in your place | ★★☆☆☆ | [earth.glyph](examples/earth.glyph) | [SVG](examples/earth.en.svg) |
+| A breaker that finds a leak: what goes out against what comes back | ★★★☆☆ | [rcd.glyph](examples/rcd.glyph) | [SVG](examples/rcd.en.svg) |
+| Three wires into a home: 100 V twice, and 200 V | ★★★☆☆ | [three-wire.glyph](examples/three-wire.glyph) | [SVG](examples/three-wire.en.svg) |
+| Against lightning on the mains: a varistor | ★★★☆☆ | [varistor.glyph](examples/varistor.glyph) | [SVG](examples/varistor.en.svg) |
+| A dimmer with a knob: a triac and a diac | ★★★★☆ | [dimmer.glyph](examples/dimmer.glyph) | [SVG](examples/dimmer.en.svg) |
+| 5 V without a transformer: a capacitor takes the voltage | ★★★★☆ | [dropper.glyph](examples/dropper.glyph) | [SVG](examples/dropper.en.svg) |
+| Where an adapter begins: AC straight to 140 V DC | ★★★★☆ | [adapter-in.glyph](examples/adapter-in.glyph) | [SVG](examples/adapter-in.en.svg) |
+| The motor of a fan: a capacitor makes it go round | ★★★★☆ | [motor-ac.glyph](examples/motor-ac.glyph) | [SVG](examples/motor-ac.en.svg) |
 
 ### Making and switching supplies
 

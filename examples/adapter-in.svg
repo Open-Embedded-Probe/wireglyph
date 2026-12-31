@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="961" height="196" viewBox="7 112 961 196" role="img" lang="ja">
+<title>AC アダプターの入口：交流を、まず 140 V の直流にする</title>
+<desc>V1 ±141 V 50 Hz 100 V の交流: L - N; SW1 プラグ: L - A; R1 10 Ω NTC（冷たい時）: A - B; D1: B - P; D2: N - P; D3: GND - B; D4: GND - N; C1 47 µF: P - GND; R2 2 kΩ この先の回路: P - GND</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.frame rect{stroke-width:1.4;stroke-dasharray:6 4}.frame text{font-weight:650}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env,.frame rect{stroke:#6a7280}.frame rect{fill:#f1f4f6}.frame .pin{fill:#1d222b}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env,.frame rect{stroke:#93a0b3}.frame rect{fill:#1b212d}.frame .pin{fill:#e4e8ef}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="7" y="112" width="961" height="196"/>
+<g id="net-L"><title>L</title>
+  <path class="w" d="M50 180H90M930 180H940M50 180V140M50 140H940M940 140V180"/>
+</g>
+<g id="net-N"><title>N</title>
+  <path class="w" d="M150 180H290"/>
+  <path class="w" d="M240 180V195"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M240 255V270"/>
+  <path class="w" d="M400 255V270"/>
+  <path class="w" d="M510 255V270"/>
+  <path class="w" d="M670 255V270"/>
+</g>
+<g id="net-P"><title>P</title>
+  <path class="w" d="M350 180H560"/>
+  <path class="w" d="M400 180V195"/>
+  <path class="w" d="M510 180V195"/>
+</g>
+<g id="net-B"><title>B</title>
+  <path class="w" d="M620 180H750"/>
+  <path class="w" d="M670 180V195"/>
+</g>
+<g id="net-A"><title>A</title>
+  <path class="w" d="M810 180H870"/>
+</g>
+<path class="s" d="M229 270H251M233 275H247M237 280H243"/>
+<path class="s" d="M389 270H411M393 275H407M397 280H403"/>
+<path class="s" d="M499 270H521M503 275H517M507 280H513"/>
+<path class="s" d="M659 270H681M663 275H677M667 280H673"/>
+<g id="V1"><title>V1</title>
+  <g transform="translate(120 180) rotate(-90)"><path class="w" d="M0 -30V-13M0 13V30"/><circle class="s" cy="0" r="13"/><path class="s" d="M0 -8C-7 -8 -7 0 0 0S7 8 0 8"/><path class="s" d="M5 -21H12M8.5 -24.5V-17.5"/></g>
+  <text x="120" y="160" text-anchor="middle"><tspan class="id">V1</tspan><tspan class="v" dx="6">±141 V 50 Hz</tspan></text>
+  <text class="n" x="120" y="210" text-anchor="middle">100 V の交流</text>
+</g>
+<g id="D2"><title>D2</title>
+  <g transform="translate(320 180) rotate(-90)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-11 9H11"/><path class="w" d="M0 -9V9"/></g>
+  <text class="id" x="320" y="160" text-anchor="middle">D2</text>
+</g>
+<g id="D4"><title>D4</title>
+  <g transform="translate(240 225) scale(1 -1)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-11 9H11"/><path class="w" d="M0 -9V9"/></g>
+  <text class="id" x="260" y="230" text-anchor="start">D4</text>
+</g>
+<g id="D1"><title>D1</title>
+  <g transform="translate(590 180) rotate(-90) scale(1 -1)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-11 9H11"/><path class="w" d="M0 -9V9"/></g>
+  <text class="id" x="590" y="160" text-anchor="middle">D1</text>
+</g>
+<g id="C1"><title>C1</title>
+  <g transform="translate(400 225)"><path class="w" d="M0 -30V-4M0 4V30"/><path class="s" d="M-14 -4H14M-14 4H14"/><path class="s" d="M5 -11H12M8.5 -14.5V-7.5"/></g>
+  <text class="id" x="424" y="221" text-anchor="start">C1</text>
+  <text class="v" x="424" y="240" text-anchor="start">47 µF</text>
+</g>
+<g id="R2"><title>R2</title>
+  <g transform="translate(510 225)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="530" y="221" text-anchor="start">R2</text>
+  <text class="v" x="530" y="240" text-anchor="start">2 kΩ</text>
+  <text class="n" x="530" y="259" text-anchor="start">この先の回路</text>
+</g>
+<g id="R1"><title>R1</title>
+  <g transform="translate(780 180) rotate(-90) scale(1 -1)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text x="780" y="160" text-anchor="middle"><tspan class="id">R1</tspan><tspan class="v" dx="6">10 Ω</tspan></text>
+  <text class="n" x="780" y="210" text-anchor="middle">NTC（冷たい時）</text>
+</g>
+<g id="D3"><title>D3</title>
+  <g transform="translate(670 225) scale(1 -1)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-11 9H11"/><path class="w" d="M0 -9V9"/></g>
+  <text class="id" x="690" y="230" text-anchor="start">D3</text>
+</g>
+<g id="SW1"><title>SW1</title>
+  <g transform="translate(900 180) rotate(-90) scale(1 -1)"><path class="w" d="M0 -30V-13M0 13V30"/><path class="s" d="M0 13L-12 -13"/><path class="a as" d="M-6 0H-22"/><path class="s" d="M-23 -7H-28V7H-23M-28 0H-23"/></g>
+  <text class="id" x="900" y="160" text-anchor="middle">SW1</text>
+  <text class="n" x="900" y="224" text-anchor="middle">プラグ</text>
+</g>
+<circle class="dot" cx="240" cy="180" r="3.6"/>
+<circle class="dot" cx="400" cy="180" r="3.6"/>
+<circle class="dot" cx="510" cy="180" r="3.6"/>
+<circle class="dot" cx="670" cy="180" r="3.6"/>
+<text class="net" x="40.08" y="171" text-anchor="middle">L</text>
+<text class="net" x="199.92" y="171" text-anchor="middle">N</text>
+<text class="net" x="455" y="171" text-anchor="middle">P</text>
+<text class="net" x="710" y="171" text-anchor="middle">B</text>
+<text class="net" x="840" y="171" text-anchor="middle">A</text>
+</svg>

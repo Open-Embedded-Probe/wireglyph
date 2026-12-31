@@ -26,9 +26,9 @@ export type PinLimits = Limits & { high?: number; low?: number };
 /** A part with pins: its supply, and the most that each of its pins can stand. */
 export type Part = { volts: number | null; max: PinLimits; /** The IC it is, such as 74HC595, where what is inside is known: its outputs go by its inputs. */ type?: string; /** Of one that measures that: how damp it is, in %. */ damp?: number; /** The LED whose light it gets. */ sees?: string; /** Whether that is how far away something is, in cm. */ far?: true; /** Or how far it leans, in degrees. */ tilt?: true; /** The pressure of the air there, in hPa. */ press?: number; /** Of one that measures that: how warm it is, or with `lit` how much light there is, in lx. */ warm?: number; lit?: true; line: number };
 /** What a source gives as time goes on: a sine wave `top` over and under its `middle`, or one of another shape. `duty`: for what share of the time a square one is at its top. */
-export type Wave = { middle: number; top: number; hz: number; shape?: "square" | "triangle"; duty?: number };
+export type Wave = { middle: number; top: number; hz: number; shape?: "square" | "triangle"; duty?: number; /** How far a sine wave is ahead, in degrees; late, where that is negative. */ ahead?: number };
 /** `form`: a kind of its kind, which looks different or behaves so: a Schottky diode, a capacitor with a + end, a battery. `turn`: "Hz" where a slider changes how often a wave goes round, not how high, "%" where it changes the `duty` of a square one, "s" where it changes when a pin goes on. `by`: the coil that moves this contact and from what current on, or the net that does, as in an analog switch, and from what voltage on. `start`: about how long a motor takes to come up to speed. `beta`: how steeply a thermistor goes with the temperature, in K. */
-export type Element = { ref: string; kind: Kind; nets: [string, string, ...string[]]; value: number | null; ohms: number | null; amps: number | null; volts: number | null; max: Limits; assumed: boolean; p: boolean; form?: "schottky" | "polar" | "battery" | "spdt" | "relay" | "lamp" | "buzzer" | "speaker" | "scr" | "triac" | "tvs" | "igbt"; /** How a potentiometer shares its resistance out as it turns, where that is written: evenly (B), or slowly from the end named last (A) or first (C). */ taper?: "A" | "B" | "C"; start?: number; /** Of a source that goes by another voltage or current: the two nets that is between, and the resistor it goes through where it is a current. */ from?: { nets: [string, string]; ref?: string }; by?: { of: string; at: number; unit: "A" | "V" }; wave?: Wave; /** Of a transistor with resistors inside: its name, the one before its base, and the one from there to its emitter. */ inner?: { name: string; ohms: [number, number] }; turn?: "Hz" | "%" | "s" | "°C" | "lx" | "cm" | "°"; beta?: number; chip?: Chip; /** Set by the layout alone. */ block?: Block; note: string; line: number };
+export type Element = { ref: string; kind: Kind; nets: [string, string, ...string[]]; value: number | null; ohms: number | null; amps: number | null; volts: number | null; max: Limits; assumed: boolean; p: boolean; form?: "schottky" | "polar" | "battery" | "spdt" | "relay" | "lamp" | "buzzer" | "speaker" | "scr" | "triac" | "tvs" | "vdr" | "diac" | "igbt"; /** How a potentiometer shares its resistance out as it turns, where that is written: evenly (B), or slowly from the end named last (A) or first (C). */ taper?: "A" | "B" | "C"; start?: number; /** Of a source that goes by another voltage or current: the two nets that is between, and the resistor it goes through where it is a current. */ from?: { nets: [string, string]; ref?: string }; by?: { of: string; at: number; unit: "A" | "V" }; wave?: Wave; /** Of a transistor with resistors inside: its name, the one before its base, and the one from there to its emitter. */ inner?: { name: string; ohms: [number, number] }; turn?: "Hz" | "%" | "s" | "°C" | "lx" | "cm" | "°"; beta?: number; chip?: Chip; /** Set by the layout alone. */ block?: Block; note: string; line: number };
 /** One whose channel carries a current either way, so that it may lie between two lines. */
 export const isChannel = (e: Element): boolean => e.kind === "J" || (e.kind === "M" && e.form !== "igbt");
 export const isTransistor = (e: Element): boolean => e.kind === "Q" || e.kind === "M" || e.kind === "J" || e.kind === "TH" || (e.kind === "REF" && e.nets.length > 2);
@@ -82,8 +82,8 @@ export type Doc = {
 };
 
 export const GND = "GND";
-const PREFIX = { SSR: "SSR", LOAD: "LOAD", LAMP: "LOAD", BZ: "LOAD", MOT: "MOT", SCR: "TH", TRIAC: "TH", REF: "REF", SPK: "R", X: "X", LED: "LED", SW: "SW", SPDT: "VR", VR: "VR", R: "R", C: "C", L: "L", D: "D", Q: "Q", M: "M", IGBT: "M", OP: "OP", CMP: "OP", AMP: "OP", NOT: "GATE", BUF: "GATE", AND: "GATE", OR: "GATE", NAND: "GATE", NOR: "GATE", XOR: "GATE", XNOR: "GATE", REG: "REG", PV: "PV", TS: "TS", ID: "ID", PC: "PC", DFF: "FF", TMR: "TMR", V: "V", BAT: "V", I: "I", NTC: "NTC", LDR: "LDR", PT: "PT", PD: "PD", TVS: "D", FB: "FB", F: "F", J: "J", T: "T", CMC: "CMC", E: "E", G: "G", H: "H", TL: "TL", PTC: "PTC" } as const satisfies Record<string, Kind>;
-const LOOKS = { LAMP: "lamp", BZ: "buzzer", SPK: "speaker", SCR: "scr", TRIAC: "triac", TVS: "tvs", IGBT: "igbt" } as const;
+const PREFIX = { SSR: "SSR", LOAD: "LOAD", LAMP: "LOAD", BZ: "LOAD", MOT: "MOT", SCR: "TH", TRIAC: "TH", REF: "REF", SPK: "R", X: "X", LED: "LED", SW: "SW", SPDT: "VR", VR: "VR", R: "R", C: "C", L: "L", D: "D", Q: "Q", M: "M", IGBT: "M", OP: "OP", CMP: "OP", AMP: "OP", NOT: "GATE", BUF: "GATE", AND: "GATE", OR: "GATE", NAND: "GATE", NOR: "GATE", XOR: "GATE", XNOR: "GATE", REG: "REG", PV: "PV", TS: "TS", ID: "ID", PC: "PC", DFF: "FF", TMR: "TMR", V: "V", BAT: "V", I: "I", NTC: "NTC", LDR: "LDR", PT: "PT", PD: "PD", TVS: "D", DIAC: "D", VDR: "D", FB: "FB", F: "F", J: "J", T: "T", CMC: "CMC", E: "E", G: "G", H: "H", TL: "TL", PTC: "PTC" } as const satisfies Record<string, Kind>;
+const LOOKS = { LAMP: "lamp", BZ: "buzzer", SPK: "speaker", SCR: "scr", TRIAC: "triac", TVS: "tvs", DIAC: "diac", VDR: "vdr", IGBT: "igbt" } as const;
 const PINS: PinKind[] = ["open-drain", "output", "input", "analog", "power"];
 /** What an IGBT has across it before it carries anything, in V. */
 export const IGBT_KNEE = 0.8;
@@ -350,11 +350,13 @@ export function parse(source: string, lang?: Lang): Doc {
           values.push(`±${(high - low) / 2}${unit}`, `${Math.abs(high + low) / 2}${unit}`);
           if (high + low < 0) under = true;
         }
+        const deg = values.findIndex((t) => /^-?\d+(\.\d+)?deg$/.test(t)), ahead = deg < 0 ? 0 : Number(values.splice(deg, 1)[0]!.slice(0, -3));
+        if (deg >= 0 && (shape || !values.some((t) => /Hz$/.test(t)) || Math.abs(ahead) > 360)) return error(`${head} may say only of a sine wave how far it is ahead, from -360deg to 360deg, such as ±141V 50Hz -120deg`);
         const hz = take(/Hz$/, "Hz"), top = take(/^(±|\+-)/, unit), middle = take(new RegExp(`${unit}$`), unit);
         const inside = kind === "V" && values.length ? take(/^/, "Ω") : undefined;
         ohms = inside ?? null;
         if ([hz, top, middle, inside].includes(null) || hz === 0 || top === 0 || (hz === undefined) !== (top === undefined) || (middle ?? top) === undefined || (shape && !hz) || duty === null || (duty !== undefined && (duty <= 0 || duty >= 100)) || values.length) return error(`${head} needs the ${kind === "V" ? "voltage" : "current"} it gives, such as ${kind === "V" ? "3V, and may have a resistance, such as 3V 10" : "1mA"}, or a wave, such as ${kind === "V" ? "±1V 1kHz, 1.65V ±1V 1kHz or 0V..5V 1kHz square 30%" : "±1mA 1kHz or 0A..2mA 1kHz square"}`);
-        if (hz && top) { wave = { middle: (under ? -1 : 1) * (middle ?? 0), top, hz, ...(shape && { shape }), ...(shape === "square" && { duty: (duty ?? 50) / 100 }) }; value = top; } else value = middle!;
+        if (hz && top) { wave = { middle: (under ? -1 : 1) * (middle ?? 0), top, hz, ...(shape && { shape }), ...(shape === "square" && { duty: (duty ?? 50) / 100 }), ...(ahead && { ahead }) }; value = top; } else value = middle!;
       }
       if (kind === "NTC" || kind === "LDR") {
         const at = values.findIndex((t) => /C$|lx$/.test(t)), b = values.findIndex((t) => /^B\d+$/.test(t));
@@ -423,10 +425,12 @@ export function parse(source: string, lang?: Lang): Doc {
       if (unit !== undefined && values[0] !== undefined) {
         value = parseValue(values[0], unit);
         if (value === null) return error(`${values[0]} is not a value${unit && ` in ${unit}`}`);
-        if (kind === "D" && is && form !== "TVS") return error(`${head} is a Schottky diode or a Zener diode, not both`);
-        if (kind === "D" && (value < 1 || value > 60)) return error(`${head} is a Zener diode by its ${values[0]}: from 1 V to 60 V`);
+        if (kind === "D" && is && form === "D") return error(`${head} is a Schottky diode or a Zener diode, not both`);
+        if (kind === "D" && form !== "VDR" && (value < 1 || value > 60)) return error(`${head} is a Zener diode by its ${values[0]}: from 1 V to 60 V`);
       }
       if (form === "TVS" && (value === null || is)) return error(`${head} needs the voltage it holds back, either way, such as 6V`);
+      if (form === "VDR" && (value === null || is || value < 10 || value > 2000)) return error(`${head} needs the voltage at which it carries 1 mA, either way, from 10 V to 2 kV, such as 270V`);
+      if (form === "DIAC" && (value === null || is || value < 10)) return error(`${head} needs the voltage at which it turns on, either way, from 10 V to 60 V, such as 32V`);
       names.set(head, line);
       doc.elements.push({ ref: head, kind, nets, value, ohms, amps, volts, max, assumed, p, ...(is && !p && !isGated(kind) && { form: type as "schottky" }), ...(form === "BAT" && { form: "battery" as const }), ...(form === "SPDT" && { form: "spdt" as const }), ...(by && { by }), ...(from && { from }), ...(taper && { taper }), ...(start && { start }), ...(inner && { inner }), ...(Object.hasOwn(LOOKS, form) && { form: LOOKS[form as keyof typeof LOOKS] }), ...(wave && { wave }), ...(beta && { beta }), note: notes[0] ?? "", line });
     }

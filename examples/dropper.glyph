@@ -1,0 +1,64 @@
+title トランスを使わずに 5 V を作る：コンデンサーで下げる
+V1     L    GND  ±141V 50Hz   "100 V の交流"
+R1     L    A    100
+C1     A    B    470n
+R2     A    B    1M
+D1     GND  B    5.6V
+D2     B    OUT
+C2     OUT  GND  100u  polar
+R3     OUT  GND  1k    "使う側"
+
+@drive
+  time 400m
+
+@show
+  slider C1 100n..1u
+  slider R3 200..10k
+  zoom 340m..380m "2 周期を見る" "C1 の電流は、いつも行ったり来たりしています。OUT は、D2 が通す半分の間だけ上がり、残りの間は少しずつ下がります。"
+  wave C1
+  wave OUT
+  at 345m
+  note "センサー付きの照明やタイマーの中で、わずかな電流だけが要る時に使われる電源です。トランスがないので、小さくて安くできます。"
+  note "C1 は、交流の電流を決まった大きさに制限します。抵抗と違い、熱はほとんど出ません。D1 が、行きの電流では B を 5.6 V で止め、帰りの電流はそのまま通します。"
+  note "出せるのは数 mA です。R3 を小さくして電流を取りすぎると、OUT が下がります。"
+
+@learn
+  need mains reactance capacitor zener rectifier power
+  why "なぜ、抵抗で下げないのか" "熱になるからです。15 mA を抵抗で下げると、1.5 W が熱になります。コンデンサーは、ためた電気をそのまま返すので、熱くなりません。"
+  care "出力の 5 V にも、触れてはいけない" "この回路は、コンセントと切り離されていません。プラグの向きによっては、OUT も GND も、地面に対して 100 V になります。スイッチやセンサーの金属の部分まで、触れないように覆う必要があります。USB やオシロスコープも、つなぐと壊れたり感電したりします。"
+  care "C1 は、X2 と書かれた品だけを使う" "普通のコンデンサーは、壊れると短絡して、燃えることがあります。X2 は、雷などの高い電圧に耐え、傷んでも短絡しにくいように作られた、コンセント用の品です。"
+  care "R2 を忘れない" "プラグを抜いた瞬間、C1 には最大 141 V が残ります。R2 がないと、抜いたプラグの先に触れて感電します。"
+  care "読むための図です" "自分で組まないでください。小さな電源が要る時は、トランスで切り離された AC アダプターか、認証を受けた電源の部品を使います。"
+  step 342m "C1 の電流が、電圧より先に進んで流れています。今は {I(C1)} です。B は {V(B)} で、D2 を通って C2 をためています。OUT は {V(OUT)} です。"
+  step 352m "電流の向きが逆になり、D1 が普通のダイオードとして {I(D1)} を通しています。B は {V(B)} です。D2 は逆向きなので閉じ、R3 には C2 が電流を渡します。"
+  step 345m C1=100n "C1 を 100 nF に減らしました。通せる電流が 5 分の 1 ほどになり、R3 の分に足りません。OUT は {V(OUT)} までしか上がりません。"
+  step 345m R3=200 "C1 は元のままで、R3 を 200 Ω にして、多く取ろうとしました。OUT は {V(OUT)} に下がりました。この電源は、決まった電流までしか出せません。"
+  calc X = 1 / (2 * pi * V1.hz * C1) Ω "C1 の、50 Hz での通しにくさです。R1 の 100 Ω より、ずっと大きな値です。"
+  calc Ic = 100V / X A "C1 を流れる電流の実効値です。"
+  calc Ic * sqrt(2) / pi A "使う側に渡せる、およその平均の電流です。片方の向きの半分だけを使うので、小さくなります。"
+  calc 5 * R2 * C1 s "プラグを抜いてから、C1 の電気がほぼなくなるまでの時間です。"
+
+@style
+  lang ja
+
+@text en
+  title 5 V without a transformer: a capacitor takes the voltage
+  V1 "100 V AC"
+  R3 "what uses it"
+  zoom "Two rounds" "The current of C1 goes back and forth all the time. OUT rises only in the half that D2 lets through and falls a little in the other."
+  note "The supply inside lights with a sensor or timers, where only a little current is needed. Without a transformer it is small and cheap."
+  note "C1 limits the AC current to a set amount. Unlike a resistor it makes hardly any heat. One way round D1 stops B at 5.6 V; the other way round it simply conducts."
+  note "It gives only a few mA. Take more with a smaller R3, and OUT goes down."
+  why "Why not a resistor" "It would turn into heat what it takes: 1.5 W at 15 mA. A capacitor gives back what it stores and stays cool."
+  care "Do not touch even the 5 V" "This circuit is not kept apart from the mains. Depending on which way the plug goes in, both OUT and GND may be at mains voltage against the ground. Every metal part of a button or a sensor has to be covered. USB or an oscilloscope joined to it gets destroyed, or gives a shock."
+  care "C1 must be marked X2" "An ordinary capacitor can fail as a short circuit and catch fire. X2 types are made for the mains: they stand surges and are built not to fail that way. For 230 V the values change too."
+  care "Do not leave out R2" "When the plug is pulled, up to 141 V stay on C1. Without R2 the pins of the plug can give you a shock."
+  care "This is for reading only" "Do not build it. For a small supply, use an adapter that keeps you apart from the mains, or a certified module."
+  step "The current of C1 runs ahead of the voltage: {I(C1)} at this moment. B is at {V(B)}, and C2 fills through D2. OUT is at {V(OUT)}."
+  step "The current goes the other way, and D1 carries {I(D1)} as an ordinary diode. B is at {V(B)}. D2 blocks, and R3 lives on C2."
+  step "C1 is down to 100 nF. It passes about a fifth of the current, too little for R3, and OUT gets no higher than {V(OUT)}."
+  step "With C1 as before, R3 was made 200 Ω to take more. OUT has dropped to {V(OUT)}. This supply gives a set current and no more."
+  calc "How hard it is for 50 Hz to pass C1: far more than the 100 Ω of R1."
+  calc "The RMS current through C1."
+  calc "About the average current it can give. Only the half that goes one way is used, so it is less."
+  calc "How long C1 takes to empty, more or less, after the plug is pulled."

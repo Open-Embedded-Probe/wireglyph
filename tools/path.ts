@@ -103,11 +103,18 @@ export const STAGES: Stage[] = [
   { id: "ac", after: ["whole"], title: w("交流を扱う", "Working with AC"),
     aim: w("交流の大きさの表し方、直流に変える方法、マイコンから切り離して入り切りしたり測ったりする方法を知ります。コンセントの電圧は命にかかわります。しくみを知るための例で、そのまま作るためのものではありません。", "How AC is measured and turned into DC, and how a microcontroller switches and reads it while kept apart from it. Mains voltage can kill: the examples show how it works and are not for building as they are."),
     parts: [
-      { title: w("交流の大きさと、時期のずれ", "How large AC is, and what comes early or late"), why: w("まず実効値を知ります。次に、コンデンサーとコイルでは電流の時期がずれることを見ます。", "First the RMS value. Then see how the current comes early in a capacitor and late in a coil."), core: "ac-lamp ac-capacitor ac-coil", more: "ac-series power-factor" },
+      { title: w("交流の大きさと、時期のずれ", "How large AC is, and what comes early or late"), why: w("向きが入れ替わることと、実効値を知ります。次に、コンデンサーとコイルでは電流の時期がずれることを見ます。", "First that it changes its direction, and the RMS value. Then see how the current comes early in a capacitor and late in a coil."), core: "ac-slow ac-lamp ac-capacitor ac-coil", more: "ac-series power-factor three-phase" },
       { title: w("トランスで、下げて切り離す", "A transformer brings it down and keeps it apart"), why: w("巻数の比で電圧が決まり、2 つの側は電線でつながりません。", "The turns set the voltage, and no wire joins the two sides."), core: "transformer", more: "transformer-load matching" },
       { title: w("交流から直流を作る", "From AC to DC"), why: w("ダイオードで向きをそろえ、コンデンサーで谷を埋め、レギュレーターで平らにします。1 つずつ足して見ます。", "Diodes make it all go one way, a capacitor fills the valleys, and a regulator makes it flat. See them added one by one."), core: "rectifier-bare rectifier rectifier-bridge ac-supply", more: "rectifier-center supply-dual doubler multiplier" },
       { title: w("交流のものを入り切りする", "Switching things on AC"), why: w("リレーと SSR の違いを見てから、強さを変える方法へ進みます。", "See how a relay and an SSR differ, then go on to setting how strong something is."), core: "relay-ac ssr", more: "ssr-cycles zero-cross triac optotriac" },
       { title: w("交流を、マイコンで読む", "Reading AC with a microcontroller"), why: w("来ているかどうか、電流、電圧の順に見ます。どれも、切り離したまま読みます。", "First whether there is any, then its current and its voltage, always kept apart."), core: "mains-present current-transformer", more: "ac-voltage" },
+    ] },
+  { id: "mains", after: ["ac"], title: w("コンセントの電気", "Mains electricity"),
+    aim: w("家の配線と、コンセントにつなぐ製品の中で起きていることを知ります。危険を見分けるための知識でもあります。どれも命にかかわる電圧なので、読むための例です。自分で組まないでください。", "What happens in the wiring of a home and inside the things you plug in. It also helps you to tell what is dangerous. All of it is at a voltage that can kill: these examples are for reading, not for building."),
+    parts: [
+      { title: w("家の配線", "The wiring of a home"), why: w("並列につなぐ理由、2 か所のスイッチ、電線の熱の順に見ます。", "Why it is in parallel, a light with two switches, and heat in the wires."), core: "lamps-ac power-strip", more: "stairs" },
+      { title: w("感電と火事から守る", "Against shocks and fires"), why: w("アースと漏電遮断器は、2 つそろって人を守ります。", "An earth wire and a breaker for leaks protect people together."), core: "earth rcd", more: "three-wire" },
+      { title: w("つなぐ製品の中", "Inside what you plug in"), why: w("ダイオード 1 本の回路から始めて、雷への備え、AC アダプター、調光器、扇風機のモーターへ進みます。", "From a circuit with a single diode on to what guards against lightning, an adapter, a dimmer and the motor of a fan."), core: "half-power pilot-ac varistor adapter-in", more: "dimmer dropper motor-ac" },
     ] },
   { id: "supply", after: ["whole"], title: w("電源を作る", "Making a supply"),
     aim: w("要る電圧を、少ない損で作る方法を比べます。", "Comparing ways to make the voltage you need and lose little."),
@@ -191,7 +198,7 @@ export const STAGES: Stage[] = [
     aim: w("要る周波数だけを残します。周波数の図を読めるようになります。", "Keeping only the frequencies you want, and reading a graph over frequency."),
     parts: [
       { title: w("オペアンプのフィルター", "Filters with op-amps"), why: w("RC を 2 つ重ね、オペアンプで角を立てます。", "Two RCs, with an op-amp to make the corner sharper."), core: "filter-op", more: "filter-high filter-band filter-notch" },
-      { title: w("コイルとコンデンサー", "Coils and capacitors"), why: w("エネルギーをやり取りして、ある周波数だけで強く応えます。", "They pass energy to and fro and answer strongly to one frequency."), core: "resonance", more: "filter-lc resonance-parallel" },
+      { title: w("コイルとコンデンサー", "Coils and capacitors"), why: w("エネルギーをやり取りして、ある周波数だけで強く応えます。", "They pass energy to and fro and answer strongly to one frequency."), core: "resonance", more: "crossover filter-lc resonance-parallel" },
       { title: w("波の形を扱う", "The shape of a wave"), why: w("高さをずらす、大きさだけを取り出す、ずれを図で見る、の 3 つです。", "Three things: moving it up, taking out how large it is, and seeing a shift as a picture."), core: "clamp envelope", more: "lissajous" },
       { title: w("三角波と PWM", "Triangles and PWM"), why: w("三角波と電圧を比べると、割合の変わる波になります。", "Compare a triangle with a voltage and you get PWM."), core: "pwm-make wave-triangle" },
       { title: w("なめらかな波を作る", "Smooth waves"), why: w("戻した信号が、同じ大きさ、同じ向きで帰ってくると、揺れが続きます。この系統でいちばん難しい所です。", "A swing goes on if what is fed back returns with the same size and at the same moment. This is the hardest part of the branch."), core: "", more: "wave-shift wave-sine" },

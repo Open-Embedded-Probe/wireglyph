@@ -1,0 +1,54 @@
+title たこ足配線：コードと差し込み口が熱くなる
+V1     L    GND  ±141V 50Hz   "100 V の交流"
+R1     L    T    100m    "コードと差し込み口"
+R2     T    GND  8.3     "ストーブ 1200 W"
+R3     T    GND  12.5    "ポット 800 W"
+
+@drive
+  time 40m
+
+@show
+  slider R1 50m..1
+  toggle R3
+  wave T
+  wave R1
+  at 5m
+  note "コードにも、プラグと差し込み口の触れる所にも、わずかな抵抗があります。電流が流れると、そこが熱を出します。"
+  note "熱は、電流の 2 乗に比例します。つなぐ物を増やして電流が 2 倍になると、熱は 4 倍です。"
+  note "家庭のテーブルタップは、ふつう合計 1500 W（15 A）までです。この図の 2 つは合わせて約 2000 W なので、超えています。"
+
+@learn
+  need mains series-parallel ohm power rms
+  why "なぜ、0.1 Ω で熱くなるのか" "電流が大きいからです。20 A では、0.1 Ω でも 40 W の熱が出ます。小さなはんだごてほどの熱が、コードや差し込み口の中から出続けることになります。"
+  care "合計の W 数で考える" "差し込み口が空いていても、使えるとは限りません。製品に書かれた W を足して、タップに書かれた数字と比べます。ストーブ、ポット、ドライヤー、電子レンジは、1 つで 1000 W を超えるものがあります。"
+  care "ゆるい差し込み口は、使わない" "金具がゆるむと、触れる所が減って抵抗が大きくなります。電流が決まりの内でも、その一点だけが熱くなって、焦げたり燃えたりします。熱い、抜き差しがゆるい、焦げ臭い時は、すぐ使うのをやめます。"
+  care "コードを束ねない、ほこりをためない" "束ねると熱が逃げず、同じ電流でもずっと熱くなります。プラグの根元のほこりが湿ると、そこを電気が伝って火が出ることもあります（トラッキング）。"
+  step 5m R3=off "ストーブだけの時です。頂上で R1 に {I(R1)}（実効値で約 12 A）が流れ、その瞬間に {P(R1)} の熱が出ています。平均はその半分です。"
+  step 5m "ポットもつなぎました。R1 の電流は {I(R1)} に増えました。1.7 倍ほどですが、熱は {P(R1)} で、3 倍近くになっています。"
+  step 5m R1=1 "差し込み口がゆるんで、抵抗が 1 Ω になりました。T は {V(T)} まで下がり、R1 の熱は、頂上で {P(R1)}、平均でもその半分です。小さな電気ストーブほどの熱が、差し込み口の一点から出ています。"
+  calc Total = 1200W + 800W W "2 つの電力の合計です。タップの 1500 W を超えています。"
+  calc Amps = Total / 100V A "流れる電流の実効値です。電力を電圧で割ります。タップの 15 A を超えています。"
+  calc Amps ^ 2 * R1 W "R1 から出る平均の熱です。電流の 2 乗 × 抵抗です。15 A なら 22.5 W で済みます。"
+
+@style
+  lang ja
+
+@text en
+  title Too much on one power strip: the cord and the socket get hot
+  V1 "100 V AC"
+  R1 "cord and socket"
+  R2 "heater, 1200 W"
+  R3 "kettle, 800 W"
+  note "A cord has a little resistance, and so has the place where a plug touches its socket. A current makes heat there."
+  note "The heat goes with the square of the current: twice the current makes four times the heat."
+  note "Every power strip says how much it can take. In Japan, with 100 V, it is mostly 1500 W (15 A) in all. The two here come to about 2000 W: too much."
+  why "Why 0.1 Ω gets hot" "Because the current is large. At 20 A even 0.1 Ω makes 40 W. That is the heat of a small soldering iron, all the time, from inside the cord and the socket."
+  care "Add up the watts" "A free socket does not mean there is room. Add the watts written on what you plug in and compare them with what the strip says. A heater, a kettle, a hair dryer or a microwave oven can take over 1000 W alone."
+  care "Do not use a loose socket" "When its springs wear out, less metal touches and the resistance rises. Even with a current within the limit, that one spot gets hot and can burn. If it is hot, loose or smells burnt, stop using it at once."
+  care "No coiled cords, no dust" "In a coiled cord the heat cannot get away, so the same current makes it much hotter. Damp dust between the pins of a plug can carry a current and catch fire."
+  step "With the heater alone, {I(R1)} flow through R1 at the peak, about 12 A RMS, and it gives off {P(R1)} at that moment. The average is half of that."
+  step "The kettle is plugged in too. The current of R1 has risen to {I(R1)}, about 1.7 times, but its heat to {P(R1)}, nearly 3 times."
+  step "The socket has worn loose, and its resistance is 1 Ω. T has dropped to {V(T)}, and R1 gives off {P(R1)} at the peak and half of that on average: the heat of a small room heater, from one spot in the socket."
+  calc "The power of both together, more than the 1500 W of the strip."
+  calc "The RMS current: the power over the voltage, more than the 15 A of the strip."
+  calc "The average heat of R1: the square of the current times the resistance. At 15 A it would be 22.5 W."

@@ -80,6 +80,8 @@
   "photo": "the current of a phototransistor or a photodiode is given at {0} lx and goes evenly with the light",
   "solar": "the current of a solar cell goes evenly with the light, and falls off fast above some 80 % of its voltage",
   "tvs": "a TVS diode carries {0} at its voltage, either way",
+  "diac": "a diac turns on at its voltage, either way; then {0} less is left across it, and it stays on until its current is nearly gone",
+  "varistor": "a varistor carries 1 mA at its voltage, either way, and 50 A at about 1.7 times that",
   "timer": "a 555 timer goes High when {0} is under a third of its supply, and Low when {1} is over two thirds; while Low it pulls its discharge pin to GND",
   "bipolar": "the High of an {0} is about {1} under its supply at 1 mA; its Low has {2}, its discharge pin {3}",
   "cmos": "the output of an {0} has {1} when High and {2} when Low, its discharge pin {3}",

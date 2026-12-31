@@ -30,7 +30,7 @@ const WORDS = {
 } satisfies Record<string, Words>;
 // what a kind of element is called, for one who types it
 const KINDS: Record<string, string> = { R: "抵抗 resistor", C: "コンデンサー capacitor", L: "コイル インダクター inductor", D: "ダイオード diode", Q: "トランジスター transistor bjt", M: "mosfet fet トランジスター", J: "jfet", SSR: "ソリッドステートリレー solid state relay フォトトライアック phototriac photomos フォトmos", T: "トランス transformer", SW: "スイッチ ボタン switch", OP: "オペアンプ opamp", AMP: "アンプ amplifier", TMR: "555 タイマー timer", GATE: "ゲート gate", FF: "フリップフロップ flipflop", REG: "レギュレーター ldo regulator", REF: "tl431 基準電圧 reference", PC: "フォトカプラ optocoupler", F: "ヒューズ fuse", FB: "フェライトビーズ ferrite bead", NTC: "サーミスター thermistor", X: "水晶 crystal", VR: "ボリューム 可変抵抗 potentiometer", LDR: "cds", ID: "理想ダイオード ideal diode", CMC: "コモンモードチョーク choke" };
-const FORMS: Record<string, string> = { relay: "リレー relay", scr: "サイリスター thyristor scr", triac: "トライアック triac", igbt: "igbt", tvs: "tvs", schottky: "ショットキー schottky", lamp: "電球 lamp", buzzer: "ブザー buzzer", speaker: "スピーカー speaker" };
+const FORMS: Record<string, string> = { relay: "リレー relay", scr: "サイリスター thyristor scr", triac: "トライアック triac", igbt: "igbt", tvs: "tvs", diac: "ダイアック diac", vdr: "バリスター varistor mov", schottky: "ショットキー schottky", lamp: "電球 lamp", buzzer: "ブザー buzzer", speaker: "スピーカー speaker" };
 
 const CSS = `${BASE}
 #search{margin:18px 0 0;padding:14px 16px;border:1px solid var(--line);border-radius:10px;display:grid;grid-template-columns:max-content 1fr;gap:10px 14px;align-items:baseline}#search[hidden]{display:none}#search>.name{color:var(--mute);font-size:13px}

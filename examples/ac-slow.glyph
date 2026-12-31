@@ -1,0 +1,54 @@
+title 交流は、向きが入れ替わる電気
+V1     A    GND  ±5V 1Hz    "ゆっくりな交流"
+R1     A    B    330
+LED1   B    GND  2V
+LED2   GND  B    2V
+
+@drive
+  time 2
+
+@show
+  slider V1 0..9
+  wave A
+  wave LED1 LED2 together
+  at 250m
+  note "電池の電気は、いつも同じ向きに流れます。これを直流と言います。コンセントの電気は、流れる向きが行ったり来たりします。これを交流と言います。"
+  note "この図では、1 秒に 1 回だけ往復する、とてもゆっくりな交流を使います。電流が行く時は LED1、戻る時は LED2 が光ります。"
+  note "本物のコンセントは、1 秒に 50 回（東日本）か 60 回（西日本）往復します。速すぎて、目では点滅が分かりません。"
+
+@learn
+  need voltage current led ohm sine frequency
+  why "なぜ、LED を逆向きに 2 つ並べるのか" "LED は、矢印の向きにしか電流を流さないからです。1 つだけでは、行きの電流しか見えません。逆向きにもう 1 つ並べると、戻りの電流でそちらが光り、向きが入れ替わったことが目で分かります。"
+  why "なぜ、コンセントは交流なのか" "トランスだけで、電圧を上げ下げできるからです。発電所からは高い電圧で送り、家の近くで 100 V に下げます。電圧が高いほど、同じ電力を小さな電流で送れるので、途中の電線の熱が減ります。"
+  care "マイナスの電圧は、GND より低いという意味" "A が −5 V の時、A は GND より 5 V 低くなっています。電気が減ったのではありません。この時の電流は、GND の側から A の側へ流れます。"
+  care "コンセントで試さない" "この回路は、電圧の低い交流を考えた図です。コンセントの 100 V につなぐと、R1 も LED も一瞬で壊れ、触れば命にかかわります。"
+  step 0 "始まりです。V1 の電圧は {V(A)} で、どちらの LED にも電流は流れていません。"
+  step 250m "A が {V(A)} まで上がりました。A が GND より高いので、電流は R1 から LED1 を通って GND へ流れます。大きさは {I(LED1)} で、LED1 が光ります。LED2 は逆向きなので {I(LED2)} です。"
+  step 500m "A が {V(A)} に戻りました。ここで、電流の向きが入れ替わります。この前後の、A が 2 V に足りない間は、LED は 2 つとも消えています。"
+  step 750m "A は {V(A)} です。今度は GND の方が高いので、電流は GND から LED2 を通って A の側へ流れます。LED2 に {I(LED2)} が流れて光り、LED1 は消えています。"
+  step 1.25 "1 秒たって、最初の山と同じ形に戻りました。LED1 がまた {I(LED1)} で光っています。1 秒で 1 往復なので、周波数は 1 Hz です。"
+  step 250m V1=9 "つまみで山を 9 V まで高くしました。LED1 の電流は {I(LED1)} に増えて、明るくなります。往復の速さは変わりません。電圧の大きさと、往復の速さ（周波数）は、別のものです。"
+  calc 1 / V1.hz s "1 往復にかかる時間（周期）です。周波数の逆数です。50 Hz のコンセントなら、1 ÷ 50 で 0.02 秒です。"
+  calc (V1 - LED1) / R1 A "山の頂上で LED1 に流れる電流です。V1 の頂上の 5 V から LED1 の 2 V を引いた残りが、R1 にかかります。"
+
+@style
+  lang ja
+
+@text en
+  title AC is electricity that changes its direction
+  V1 "slow AC"
+  note "From a battery, the current always goes the same way: DC, direct current. From a wall socket it goes back and forth: AC, alternating current."
+  note "Here is a very slow AC, back and forth only once a second. On the way there LED1 lights; on the way back, LED2."
+  note "A real socket does so 50 or 60 times a second, depending on where you live. That is too fast to see any flicker."
+  why "Why two LEDs, the opposite ways round" "An LED only lets a current through the way its arrow points. One alone would show only the way there. A second one the other way round lights on the way back, so you can see that the direction has changed."
+  why "Why wall sockets have AC" "A transformer alone can raise or lower its voltage. It leaves the power station at a high voltage and is brought down near your home. The higher the voltage, the smaller the current for the same power, and the less heat in the wires on the way."
+  care "A negative voltage is one below GND" "With A at −5 V, A is 5 V lower than GND. Nothing has been used up. The current then goes from the GND side to the A side."
+  care "Do not try this on a wall socket" "The circuit is meant for a low AC voltage. On mains, R1 and the LEDs would be destroyed at once, and touching it could kill you."
+  step "The beginning. The voltage of V1 is {V(A)}, and no current flows in either LED."
+  step "A has risen to {V(A)}. It is higher than GND, so the current goes through R1 and LED1 to GND: {I(LED1)}, and LED1 lights. LED2 is the other way round and has {I(LED2)}."
+  step "A is back at {V(A)}. Here the current changes its direction. Just before and after, while A is short of 2 V, both LEDs are dark."
+  step "A is at {V(A)}. Now GND is the higher one, so the current goes from GND through LED2 to the A side. LED2 lights with {I(LED2)}, and LED1 is dark."
+  step "One second has passed, and all is as at the first peak: LED1 lights again with {I(LED1)}. Once back and forth in a second is a frequency of 1 Hz."
+  step "The slider has raised the peak to 9 V. LED1 now gets {I(LED1)} and is brighter. It still goes back and forth just as fast: how high a voltage is and how often it swings are two different things."
+  calc "How long one time back and forth takes, the period: one over the frequency. For a socket with 50 Hz that is 1 ÷ 50, or 0.02 seconds."
+  calc "The current of LED1 at the peak. What is left of the 5 V of V1 after the 2 V of LED1 stands across R1."

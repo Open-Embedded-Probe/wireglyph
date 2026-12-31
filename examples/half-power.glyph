@@ -1,0 +1,51 @@
+title ダイオード 1 本で、ヒーターを「弱」にする
+V1     L    GND  ±141V 50Hz   "100 V の交流"
+R1     L    GND  20      "ヒーター（強）"
+D1     L    H
+R2     H    GND  20      "ヒーター（弱）"
+
+@drive
+  time 40m
+
+@show
+  wave L H
+  wave R1 R2
+  at 5m
+  note "同じヒーターを 2 つ並べました。R1 には交流がそのままかかります。R2 には、D1 が片方の向きだけを通します。"
+  note "R2 は半分の時間しか電流が流れないので、電力もほぼ半分です。ドライヤーなどの「弱」に、昔からある方法です。"
+  note "抵抗を足して弱くする方法と違い、D1 で失う電力はわずかです。"
+
+@learn
+  need mains sine diode power rms
+  why "なぜ、抵抗で弱めないのか" "抵抗を足すと、減らした分の電力が、その抵抗の熱になるからです。ダイオードは、流す時に約 1 V を失うだけです。7 A の頂上でも、数 W で済みます。"
+  care "トランスやモーターには使わない" "片方の向きだけの電流は、平均が 0 になりません。鉄の芯が片方に磁化され続けて、コイルの電流が大きく増え、焼けることがあります。使えるのは、ヒーターや白熱電球のような、熱に変えるだけの物です。"
+  care "ダイオードは、電流と耐圧に余裕を持たせる" "D1 には、頂上で約 7 A が流れ、逆向きの時は 141 V がかかります。10 A、400 V 以上の品を選び、熱を逃がします。"
+  care "読むための図です" "コンセントの 100 V は、触れると命にかかわります。自分で組まないでください。"
+  step 5m "L が {V(L)} の頂上です。R1 には {I(R1)}、R2 にも D1 を通って {I(R2)} が流れています。この瞬間は、どちらも同じ強さです。"
+  step 15m "L が {V(L)} になり、向きが逆になりました。R1 には逆向きに {I(R1)} が流れますが、R2 は D1 に止められて {I(R2)} です。"
+  step 25m "また最初の向きに戻り、R2 にも {I(R2)} が流れます。R2 は、10 ms 流れて 10 ms 休むことをくり返します。ヒーターは冷めるのが遅いので、熱は平らになります。"
+  calc Strong = (V1 / sqrt(2)) ^ 2 / R1 W "強の時の電力です。実効値の 100 V を 2 乗し、抵抗で割ります。"
+  calc Strong / 2 W "弱の時の電力の目安です。半分の時間しか流れないので、半分になります。"
+  calc V1 / R2 A "頂上の電流です。D1 が耐えなければならない大きさです。"
+
+@style
+  lang ja
+
+@text en
+  title Half the heat with one diode
+  V1 "100 V AC"
+  R1 "heater, high"
+  R2 "heater, low"
+  note "Two heaters of the same kind. R1 gets the AC as it is. To R2, D1 passes it only one way."
+  note "R2 has a current only half the time, so its power is about half. Hair dryers have long made their low setting this way."
+  note "Unlike a resistor put in series, D1 wastes very little."
+  why "Why not a resistor" "It would turn all the power it holds back into heat of its own. A diode only loses about 1 V while it conducts, a few watts even at a peak of 7 A."
+  care "Not for a transformer or a motor" "A current that goes only one way does not average to zero. The iron core stays magnetised one way, the current in the coil grows large, and it can burn out. It is only for things that just make heat, such as heaters and filament bulbs."
+  care "Leave room in current and voltage" "D1 carries about 7 A at the peak and has 141 V across it the other way. Take one for 10 A and 400 V or more, and let its heat out. For 230 V it needs more still."
+  care "This is for reading only" "Mains voltage can kill. Do not build this."
+  step "L is at its peak of {V(L)}. {I(R1)} flow in R1 and, through D1, {I(R2)} in R2. At this moment both are just as strong."
+  step "L is at {V(L)}, the other way round. In R1 {I(R1)} flow the other way, but D1 stops the current of R2: {I(R2)}."
+  step "The first direction again, and {I(R2)} flow in R2. It has a current for 10 ms and rests for 10 ms, over and over. A heater cools slowly, so its heat stays even."
+  calc "The power on high: the RMS value of 100 V squared, over the resistance."
+  calc "About the power on low. The current flows only half the time, so it is half."
+  calc "The current at the peak, which D1 has to stand."

@@ -10,7 +10,7 @@ import "../src/languages.ts";
 import { isEither, isSink, logicOf, type Feed, timerOf, type Switcher, type Timer } from "../src/logic.ts";
 import { measure, valueAt } from "../src/measure.ts";
 import { drivesAt, GND, isSteady, parse, type Doc, type Element, type Pin, type Wave } from "../src/parse.ts";
-import { cornersOf, IDEALS, litAmps, ohmsAt, regulatorOf, warmVolts, waveAt, wiperAt } from "../src/value.ts";
+import { cornersOf, IDEALS, litAmps, ohmsAt, regulatorOf, softOf, warmVolts, waveAt, wiperAt } from "../src/value.ts";
 import { changes, contacts, endOf, MODEL, pinId, simulate, tiedIn, vddOf, type Run } from "../src/sim.ts";
 
 const VT = 0.02585, CELSIUS = VT / 8.617333262e-5 - 273.15; // the temperature that VT is of
@@ -134,7 +134,7 @@ function netlist(doc: Guarded, values: Map<string, number>, out: Set<string>, ge
         models.push(`.model SW${k} SW(VT=0 VH=${MODEL.fuse.melts ** 2} RON=1 ROFF=1e9)`); break;
       }
       case "V": case "I": {
-        const w = e.wave && waveAt(e, v!), of = w ? w.shape ? corners(w) : `SIN(${w.middle} ${w.top} ${w.hz})` : `${v}`, most = w ? Math.abs(w.middle) + w.top : v!;
+        const w = e.wave && waveAt(e, v!), of = w ? w.shape ? corners(w) : `SIN(${w.middle} ${w.top} ${w.hz} 0 0 ${w.ahead ?? 0})` : `${v}`, most = w ? Math.abs(w.middle) + w.top : v!;
         if (e.kind === "V") lines.push(`V${k} ${a} b${k} ${of}`, `R${k} b${k} ${q} ${e.ohms || MODEL.sourceOhms}`);
         else lines.push(`I${k} ${a} ${q} ${of}`, `Bi${k} ${a} ${q} I=${most}*(exp(min((v(${a})-v(${q})-${MODEL.sourceVolts})/${MODEL.sourceVolts / 600},30))-exp(min((v(${q})-v(${a})-${MODEL.sourceVolts})/${MODEL.sourceVolts / 600},30)))`);
         break;
@@ -147,7 +147,13 @@ function netlist(doc: Guarded, values: Map<string, number>, out: Set<string>, ge
       case "TL": lines.push(`T${k} ${a} 0 ${q} 0 Z0=${e.ohms} TD=${v}`); break;
       case "PV": lines.push(`D${k} ${a} ${q} DM${k}`, `I${k} ${q} ${a} ${(e.amps! * v!) / 100}`); models.push(`.model DM${k} D(IS=${e.amps! / (Math.exp(MODEL.sunShare) - 1)} N=${e.volts! / MODEL.sunShare / VT} RS=0)`); break;
       case "PD": lines.push(`D${k} ${a} ${q} DP`, `I${k} ${q} ${a} ${litAmps(e, v!)}`); models.push(`.model DP D(IS=${MODEL.litLeak} N=1 RS=0)`); break;
-      case "D": if (e.form === "tvs") { lines.push(`B${k} ${a} ${q} I=${MODEL.zenerAmps}*(exp(min((v(${a})-v(${q})-${v})/0.1,30))-exp(min((v(${q})-v(${a})-${v})/0.1,30)))`); break; }
+      case "D": if (e.form === "diac") { // on from its voltage on, until its own current is as good as gone
+          const { back, ohms, stays } = MODEL.diac;
+          lines.push(`S${k} ${a} m${k} c${k} 0 SW${k}`, `Bm${k} m${k} ${q} V=${v! - back}*(v(${a},${q})>0 ? 1 : -1)`, `Rc${k} t${k} c${k} 1`, `Cc${k} c${k} 0 ${end * 1e-7}`, `Bc${k} t${k} 0 V=abs(v(${a},${q}))>=${v} ? 1 : (abs(i(Vi${k}))>${stays} ? 0 : -1)`);
+          models.push(`.model SW${k} SW(VT=0 VH=0.5 RON=${ohms} ROFF=1e12)`); break;
+        }
+        if (e.form === "vdr") { const { amps, volts } = softOf(e, v!); lines.push(`B${k} ${a} ${q} I=${amps}*(exp(min((v(${a})-v(${q})-${v})/${volts},30))-exp(min((v(${q})-v(${a})-${v})/${volts},30)))`); break; }
+        if (e.form === "tvs") { lines.push(`B${k} ${a} ${q} I=${MODEL.zenerAmps}*(exp(min((v(${a})-v(${q})-${v})/0.1,30))-exp(min((v(${q})-v(${a})-${v})/0.1,30)))`); break; }
         lines.push(`D${k} ${a} ${q} DM${k}`); models.push(e.form === "schottky" ? `.model DM${k} D(IS=${MODEL.schottkyAmps} N=${MODEL.schottkyN} RS=0)` : `.model DM${k} D(IS=2.52e-9 N=1.752 RS=0)`);
         if (v !== null) lines.push(`Bz${k} ${a} ${q} I=-${MODEL.zenerAmps}*exp(min((v(${q})-v(${a})-${v})/0.1,30))`);
         break;

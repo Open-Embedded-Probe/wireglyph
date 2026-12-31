@@ -35,9 +35,9 @@ export function showOf(e: Valued, value: number): string {
   if (kind === "FB") return `${own} (100 MHz)`;
   if (kind === "OP") return `${e.chip!.name ? `${e.chip!.name} ` : ""}×${own}${e.chip!.high === null ? "" : ` (${showRails(e.chip!.low, e.chip!.high)})`}`;
   if (e.wave) { const w = waveAt(e, value), unit = UNIT[kind]!; const share = w.duty === undefined || (w.duty === 0.5 && !e.turn) ? "" : ` ${Math.round(w.duty * 100)} %`;
-    return `${w.middle && w.shape ? `${showValue(w.middle - w.top, unit)}–${showValue(w.middle + w.top, unit)}` : `${w.middle ? `${showValue(w.middle, unit)} ` : ""}±${showValue(w.top, unit)}`} ${showValue(w.hz, "Hz")}${share}`;
+    return `${w.middle && w.shape ? `${showValue(w.middle - w.top, unit)}–${showValue(w.middle + w.top, unit)}` : `${w.middle ? `${showValue(w.middle, unit)} ` : ""}±${showValue(w.top, unit)}`} ${showValue(w.hz, "Hz")}${share}${w.ahead ? ` ${w.ahead < 0 ? "−" : "+"}${Math.abs(w.ahead)}°` : ""}`;
   }
-  return e.form === "tvs" ? `Vbr ${own}` : (({ M: "Vth ", LED: "Vf ", D: "Vz ", PC: "CTR ", SSR: "Ift ", TH: "Igt ", REF: "Vref " } as Record<string, string>)[kind] ?? "") + own + (ohms === null ? "" : ` ${showValue(ohms, "Ω")}`) + (amps === null ? "" : ` (${showValue(amps, "A")})`) + (volts === null ? "" : ` (${showValue(volts, "V")})`);
+  return e.form === "tvs" ? `Vbr ${own}` : e.form === "diac" ? `Vbo ${own}` : e.form === "vdr" ? `V1mA ${own}` : (({ M: "Vth ", LED: "Vf ", D: "Vz ", PC: "CTR ", SSR: "Ift ", TH: "Igt ", REF: "Vref " } as Record<string, string>)[kind] ?? "") + own + (ohms === null ? "" : ` ${showValue(ohms, "Ω")}`) + (amps === null ? "" : ` (${showValue(amps, "A")})`) + (volts === null ? "" : ` (${showValue(volts, "V")})`);
 }
 export const UNIT: Record<string, string | undefined> = { R: "Ω", C: "F", L: "H", LED: "V", D: "V", Q: "", M: "V", LOAD: "A", VR: "%", REG: "V", PC: "%", SSR: "A", V: "V", I: "A", NTC: "°C", LDR: "lx", F: "A", J: "V", T: "", MOT: "A", X: "Hz", TH: "A", REF: "V", PT: "lx", PD: "lx", OP: "", FB: "Ω", TS: "°C", CMC: "H", PV: "%", E: "", G: "S", H: "Ω", CF: "", TL: "s", PTC: "A" };
 type Valued = Pick<Element, "kind" | "form" | "value" | "ohms" | "amps" | "volts" | "wave" | "turn" | "beta" | "p" | "chip" | "from"> & Partial<Pick<Element, "taper">>;
@@ -47,13 +47,15 @@ export const unitOfPart = (p: { lit?: true; far?: true; tilt?: true } | undefine
 export const aboutPart = (p: Part | undefined, warm = p?.warm): string => [p?.type ?? "", p?.volts ? showValue(p.volts, "V") : "", warm === undefined ? "" : showValue(warm, unitOfPart(p)), p?.sees ? `← ${p.sees}` : "", p?.damp === undefined ? "" : `${p.damp} %RH`, p?.press === undefined ? "" : `${p.press} hPa`].filter(Boolean).join(" ");
 /** What a slider changes of it. */
 export const showTurn = (e: Valued, value: number): string => (e.kind === "VR" || e.kind === "PV" || e.turn === "%" ? `${Math.round(value)} %` : e.kind === "T" ? (value < 0.99999 ? `1:${Number((1 / value).toPrecision(3))}` : `${Number(value.toPrecision(3))}:1`) : (e.wave && !e.turn ? "±" : "") + showValue(value, e.turn ?? UNIT[e.kind]!));
+/** How a part that is a diode either way comes to carry a current: how much at its voltage, and how many volts more make it e times that. A varistor goes about as that one of 14 mm for its voltage: 1.7 times it at 50 A. */
+export const softOf = (e: Pick<Element, "form">, value: number): { amps: number; volts: number } => (e.form === "vdr" ? { amps: 1e-3, volts: 0.063 * value } : { amps: 5e-3, volts: 0.1 });
 /** A sine wave as it is with this value in the place of what a slider changes of it. */
 export const waveAt = (e: Valued, value: number): Wave => (e.turn === "Hz" ? { ...e.wave!, hz: value } : e.turn === "%" ? { ...e.wave!, duty: value / 100 } : { ...e.wave!, top: value });
-/** What a wave gives `now`. It is in its middle at first and goes up; a square one is at its foot at first, and then goes by a time between two of its edges, `mid`. */
+/** What a wave gives `now`. It is in its middle at first and goes up, unless it is ahead; a square one is at its foot at first, and then goes by a time between two of its edges, `mid`. */
 export function waveOf(w: Wave, now: number, mid: number): number {
   const share = (t: number) => t - Math.floor(t);
   if (w.shape === "square") { const at = share(mid * w.hz); return w.middle + (at > 0 && at < w.duty! ? w.top : -w.top); }
-  return w.middle + w.top * (w.shape === "triangle" ? 1 - 4 * Math.abs(share(now * w.hz + 0.25) - 0.5) : Math.sin(2 * Math.PI * w.hz * now));
+  return w.middle + w.top * (w.shape === "triangle" ? 1 - 4 * Math.abs(share(now * w.hz + 0.25) - 0.5) : Math.sin(2 * Math.PI * w.hz * now + ((w.ahead ?? 0) * Math.PI) / 180));
 }
 /** Where a wave has an edge or a corner before the `end`. */
 export function cornersOf(w: Wave, end: number): number[] {

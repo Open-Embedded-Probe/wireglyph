@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="569" height="398" viewBox="-121 120 569 398" role="img" lang="ja">
+<title>雷の電圧から守る：バリスター</title>
+<desc>V1 ±141 V 50 Hz 100 V の交流: L - GND; V2 1 kV 雷の電圧: H - L; SPDT1 雷が来た瞬間: L - S - H; R1 10 Ω 電線: S - X; VDR1 V1mA 270 V: X - GND; R2 100 Ω 電気製品: X - GND</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.frame rect{stroke-width:1.4;stroke-dasharray:6 4}.frame text{font-weight:650}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env,.frame rect{stroke:#6a7280}.frame rect{fill:#f1f4f6}.frame .pin{fill:#1d222b}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env,.frame rect{stroke:#93a0b3}.frame rect{fill:#1b212d}.frame .pin{fill:#e4e8ef}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="-121" y="120" width="569" height="398"/>
+<g id="net-L"><title>L</title>
+  <path class="w" d="M0 180H130M0 180H-30M-30 180V300M-30 300H0"/>
+  <path class="w" d="M0 180V195"/>
+  <path class="w" d="M0 300V360"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M0 255V270"/>
+  <path class="w" d="M210 465V480"/>
+  <path class="w" d="M350 465V480"/>
+</g>
+<g id="net-H"><title>H</title>
+  <path class="w" d="M190 180H200M200 180V350M200 350H40M40 350V430M40 430H0"/>
+  <path class="w" d="M0 420V430"/>
+</g>
+<g id="net-S"><title>S</title>
+  <path class="w" d="M30 390H90"/>
+</g>
+<g id="net-X"><title>X</title>
+  <path class="w" d="M150 390H350"/>
+  <path class="w" d="M210 390V405"/>
+  <path class="w" d="M350 390V405"/>
+</g>
+<path class="s" d="M-11 270H11M-7 275H7M-3 280H3"/>
+<path class="s" d="M199 480H221M203 485H217M207 490H213"/>
+<path class="s" d="M339 480H361M343 485H357M347 490H353"/>
+<g id="V2"><title>V2</title>
+  <g transform="translate(160 180) rotate(-90) scale(1 -1)"><path class="w" d="M0 -30V30"/><circle class="s" cy="0" r="13"/><path class="s" d="M5 -21H12M8.5 -24.5V-17.5"/></g>
+  <text x="160" y="160" text-anchor="middle"><tspan class="id">V2</tspan><tspan class="v" dx="6">1 kV</tspan></text>
+  <text class="n" x="160" y="210" text-anchor="middle">雷の電圧</text>
+</g>
+<g id="V1"><title>V1</title>
+  <g transform="translate(0 225)"><path class="w" d="M0 -30V-13M0 13V30"/><circle class="s" cy="0" r="13"/><path class="s" d="M-8 0C-8 -7 0 -7 0 0S8 7 8 0"/><path class="s" d="M5 -21H12M8.5 -24.5V-17.5"/></g>
+  <text class="id" x="20" y="221" text-anchor="start">V1</text>
+  <text class="v" x="20" y="240" text-anchor="start">±141 V 50 Hz</text>
+  <text class="n" x="20" y="259" text-anchor="start">100 V の交流</text>
+</g>
+<g id="SPDT1"><title>SPDT1</title>
+  <g transform="translate(0 390)"><path class="w" d="M0 -30V-12M0 12V30M30 0H22"/><path class="s" d="M22 -1.5L0 -12"/><circle class="si" cx="22" r="2.2"/></g>
+  <text class="id" x="-18" y="386" text-anchor="end">SPDT1</text>
+  <text class="n" x="-18" y="405" text-anchor="end">雷が来た瞬間</text>
+</g>
+<g id="R1"><title>R1</title>
+  <g transform="translate(120 390) rotate(-90)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text x="120" y="370" text-anchor="middle"><tspan class="id">R1</tspan><tspan class="v" dx="6">10 Ω</tspan></text>
+  <text class="n" x="120" y="420" text-anchor="middle">電線</text>
+</g>
+<g id="VDR1"><title>VDR1</title>
+  <g transform="translate(210 435)"><path class="w" d="M0 -30V-16M0 16V30"/><path class="s" d="M-8 -16H8V16H-8ZM-20 20V13L16 -17"/></g>
+  <text class="id" x="230" y="431" text-anchor="start">VDR1</text>
+  <text class="v" x="230" y="450" text-anchor="start">V1mA 270 V</text>
+</g>
+<g id="R2"><title>R2</title>
+  <g transform="translate(350 435)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="370" y="431" text-anchor="start">R2</text>
+  <text class="v" x="370" y="450" text-anchor="start">100 Ω</text>
+  <text class="n" x="370" y="469" text-anchor="start">電気製品</text>
+</g>
+<circle class="dot" cx="210" cy="390" r="3.6"/>
+<circle class="dot" cx="0" cy="180" r="3.6"/>
+<text class="net" x="10" y="317" text-anchor="start">L</text>
+<text class="net" x="118.34" y="341" text-anchor="middle">H</text>
+<text class="net" x="60" y="381" text-anchor="middle">S</text>
+<text class="net" x="280" y="381" text-anchor="middle">X</text>
+</svg>

@@ -1,0 +1,59 @@
+title 漏電遮断器：行きと帰りの電流の差を見つける
+V1     L    GND  ±141V 50Hz   "100 V の交流"
+T1     L    A    S    GND  1:1000   "行きの線"
+T2     B    GND  GND  S    1:1000   "帰りの線"
+LAMP1  A    B    1A 100V      "電気製品"
+R1     A    E    5k           "漏れる道"
+SW1    E    GND               "漏電"
+R2     S    GND  10k
+
+@drive
+  time 80m
+  SW1 on 40m..80m
+
+@show
+  slider R1 1k..50k
+  wave T1 T2 together
+  wave S
+  at 5m
+  note "漏れがなければ、行きの線と帰りの線の電流は、ぴったり同じです。途中で地面へ漏れると、その分だけ帰りが少なくなります。その差が、漏れた電流です。"
+  note "T1 と T2 は、電流を 1000 分の 1 にして取り出す変流器です。出力を逆向きにつないであるので、同じ電流なら打ち消し合い、S は 0 V です。"
+  note "本物は、1 つの輪に 2 本の線を一緒に通します（零相変流器）。行きと帰りの磁気が輪の中で打ち消し合うので、同じことが 1 つでできます。ここでは、しくみが見えるように 2 つに分けました。"
+  note "S の電圧が決めた大きさを超えると、中の回路がスイッチを切ります。この図には、切る所は描いていません。"
+
+@learn
+  need mains earth kirchhoff transformer rms
+  why "なぜ、普通のブレーカーでは切れないのか" "普通のブレーカーは、20 A などの大きな電流で切れるからです。人が死ぬのは、その 500 分の 1 ほどの電流です。漏れた量だけを見分けるには、行きと帰りの差を見るしかありません。"
+  care "行きと帰りの両方に触れると、働かない" "L と N に同時に触れると、人は電気製品と同じ立場になります。行きと帰りが同じなので、差は出ません。漏電遮断器があっても、中を開ける時は必ずプラグを抜きます。"
+  care "月に 1 回、テストボタンを押す" "ボタンを押すと、わざと小さな漏れを作ります。それで切れなければ、壊れています。"
+  care "家庭用は、30 mA 以下、0.1 秒以内" "感電を防ぐためのものは、この速さと感度で切れるように決められています。水のそばには、もっと敏感な 15 mA のものもあります。読むための図なので、自分で作らず、認証を受けた製品を使います。"
+  step 5m "漏れはありません。電気製品に {I(LAMP1)} が流れ、同じ電流が行きの T1 と帰りの T2 を通っています。2 つの出力は打ち消し合い、S は {V(S)} です。"
+  step 45m "40 ms で漏電が起きました。R1 から地面へ {I(R1)} が逃げています。行きの T1 は {I(T1)}、帰りの T2 は {I(T2)} で、差が出ました。その 1000 分の 1 が R2 に流れ、S に {V(S)} が出ます。"
+  step 45m R1=1k "漏れる道の抵抗が 1 kΩ に下がりました。漏れは {I(R1)} に増え、S も {V(S)} まで上がります。電気製品の電流は {I(LAMP1)} のままなので、使っている人は気付きません。S だけが、漏れを知らせます。"
+  calc Leak = 100V / R1 A "漏れる電流の実効値です。感度 15 mA のものなら、必ず切れる大きさです。30 mA のものは 15〜30 mA のどこかで切れるように作られているので、切れないこともあります。"
+  calc Leak / 1000 * R2 V "S に出る電圧の実効値です。変流器で 1000 分の 1 になった電流が、R2 を流れます。"
+
+@style
+  lang ja
+
+@text en
+  title A breaker that finds a leak: what goes out against what comes back
+  V1 "100 V AC"
+  T1 "the wire out"
+  T2 "the wire back"
+  LAMP1 "an appliance"
+  R1 "way of the leak"
+  SW1 "the fault"
+  note "Without a leak, the current out and the current back are exactly the same. If some leaks to the ground, that much less comes back. The difference is the leak."
+  note "T1 and T2 are current transformers that give a thousandth of a current. Their outputs are joined the opposite ways round, so equal currents cancel and S is at 0 V."
+  note "A real one passes both wires through a single ring. There the magnetism of the two cancels, and one does the job. Here they are apart to show how it works."
+  note "When S goes beyond a set voltage, a circuit inside turns the power off. That part is not drawn. It is called an RCD, a GFCI or an ELCB, depending on the country."
+  why "Why an ordinary breaker does not help" "It opens at large currents such as 20 A. What kills a person is about a five hundredth of that. The only way to tell a leak apart is to compare what goes out with what comes back."
+  care "It does not help between the two wires" "Someone who touches L and N at once is just like another appliance: the same current goes out and comes back, and there is no difference. Always pull the plug before you open anything."
+  care "Press its test button once a month" "The button makes a small leak on purpose. If it does not open then, it is broken."
+  care "To protect people: 30 mA or less, fast" "That is the usual limit, with 0.1 seconds in Japan. In some countries, and near water, it is lower still. This is for reading only: buy one that is certified and do not build it."
+  step "No leak. {I(LAMP1)} flow in the appliance, and the same current goes through T1 on its way out and T2 on its way back. Their outputs cancel, and S is at {V(S)}."
+  step "At 40 ms a fault began: {I(R1)} get away through R1 to the ground. T1 has {I(T1)} and T2 has {I(T2)}, so there is a difference. A thousandth of it flows in R2 and gives {V(S)} at S."
+  step "The way of the leak is down to 1 kΩ. The leak has grown to {I(R1)}, and S to {V(S)}. The appliance still has its {I(LAMP1)}, so nobody would notice. Only S tells of the leak."
+  calc "The RMS current of the leak. A breaker for 15 mA opens for sure. One for 30 mA opens somewhere between 15 and 30 mA, so it may not."
+  calc "The RMS voltage at S: a thousandth of the leak, through R2."

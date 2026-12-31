@@ -1,0 +1,59 @@
+title 三相交流：3 つを足すと、いつも 0 になる
+V1     U    GND  ±141V 50Hz          "U"
+V2     V    GND  ±141V 50Hz -120deg  "V"
+V3     W    GND  ±141V 50Hz -240deg  "W"
+LAMP1  U    N    1A 100V
+LAMP2  V    N    1A 100V
+LAMP3  W    N    1A 100V
+SW1    N    GND                      "中性線"
+
+@drive
+  time 80m
+  SW1 on 0..40m
+
+@show
+  slider LAMP3 100m..2
+  wave U V W together
+  wave LAMP1 LAMP2 LAMP3 together
+  at 5m
+  note "同じ大きさの交流 3 つを、3 分の 1 周ずつずらしたものが三相交流です。電柱の上の 3 本の線や、工場の電気がこれです。"
+  note "3 つのランプの電流を足すと、どの瞬間でも 0 です。だから、帰りの線（中性線）を外しても、何も変わりません。3 本の線だけで、3 組分の電力を送れます。"
+  note "つまみで LAMP3 だけを変えると、つり合いが崩れて、中性線に電流が流れます。"
+
+@learn
+  need three-phase sine mains kirchhoff rms
+  why "なぜ、3 つに分けるのか" "電線を減らせるからです。普通の交流を 3 組送ると、線は 6 本要ります。三相なら 3 本で済みます。もう 1 つの理由は、モーターです。3 つの頂上が順番に来るので、巻線につなぐだけで、磁石の力が回ります。同じことを直流から作るのが「[3 つの巻線を順に流す：ブラシレスモーター](bldc.html)」です。"
+  care "線と線の間は、1.73 倍" "1 本と中性線の間が 100 V なら、線と線の間は 173 V です。日本の工場の三相 200 V は、線と線の間の値です。どちらの値なのかを確かめます。"
+  care "2 本を入れ替えると、逆に回る" "頂上の来る順番が U、V、W から U、W、V に変わるので、モーターは逆に回ります。ポンプや換気扇では、つないだ後に向きを必ず確かめます。"
+  care "読むための図です" "工場などの三相の電気は、大きな電流が流れ、とても危険です。工事には資格が要ります。"
+  step 5m "U の頂上です。U は {V(U)}、V と W はどちらも {V(V)} です。LAMP1 に {I(LAMP1)} が流れ込み、LAMP2 と LAMP3 から {I(LAMP2)} ずつ出ていきます。足すと 0 です。"
+  step 11.67m "3 分の 1 周（6.67 ms）たって、今度は V が頂上の {V(V)} です。頂上は、U、V、W の順に回ってきます。"
+  step 45m "40 ms で中性線を切りました。それでも LAMP1 の電流は {I(LAMP1)} のままで、N は {V(N)} です。つり合っていれば、中性線は要りません。"
+  step 5m LAMP3=300m "LAMP3 だけを小さくしました。U と V の分を引き受けきれず、中性線に {I(SW1)} が流れます。中性線が、つり合わない分を運びます。"
+  step 45m LAMP3=300m "つり合わないまま中性線を切ると、N が {V(N)} に動きます。LAMP1 にかかる電圧は {V(U,N)} に変わりました。だから、家庭や事務所のように使い方がばらばらな所では、中性線を切ってはいけません。"
+  calc V1 * (1 + 2 * -0.5) V "U の頂上の時の、3 つの電圧の和です。V と W は、どちらも頂上の −0.5 倍になっています。"
+  calc 100V * sqrt(3) V "線と線の間の電圧の実効値です。ずれが 120° の時は、√3 倍（約 1.73 倍）になります。"
+
+@style
+  lang ja
+
+@text en
+  title Three-phase AC: the three always add up to 0
+  V1 "U"
+  V2 "V"
+  V3 "W"
+  SW1 "neutral"
+  note "Three AC voltages just as large, each a third of a round after the one before: this is three-phase AC. The three wires on a power line and the supply of a factory are this."
+  note "The currents of the three lamps add up to 0 at every moment. So the wire back, the neutral, can be taken away and nothing changes. Three wires carry the power of three circuits."
+  note "Change LAMP3 alone with the slider: the balance is gone, and a current flows in the neutral."
+  why "Why three" "It saves wire. Three ordinary AC circuits need six wires, three phases only three. The other reason is motors. The peaks come one after the other, so windings that are simply joined to it make a magnetic force that goes round. The same is made from DC in [Current through three windings in turn: a brushless motor](bldc.html)."
+  care "1.73 times as much from wire to wire" "With 100 V from one wire to the neutral there are 173 V between two wires. The 400 V of a European factory are between two wires, with 230 V to the neutral. Check which of the two is meant."
+  care "Swap two wires and it turns backwards" "The peaks then come in the order U, W, V, and a motor turns the other way. With pumps and fans, always check the direction after joining them."
+  care "This is for reading only" "Three-phase supplies carry large currents and are very dangerous. Only a licensed electrician may work on them."
+  step "The peak of U: {V(U)}. V and W are both at {V(V)}. {I(LAMP1)} flow in through LAMP1 and {I(LAMP2)} out through each of LAMP2 and LAMP3. The sum is 0."
+  step "A third of a round later, 6.67 ms, V is at its peak of {V(V)}. The peaks come in the order U, V, W."
+  step "At 40 ms the neutral was opened. LAMP1 still has {I(LAMP1)}, and N is at {V(N)}. In balance, no neutral is needed."
+  step "LAMP3 alone was made smaller. It cannot take its share of what comes from U and V, and {I(SW1)} flow in the neutral. The neutral carries what is out of balance."
+  step "Out of balance and without the neutral, N moves to {V(N)}, and LAMP1 now has {V(U,N)} across it. Where everyone uses as much as they like, as in homes and offices, the neutral must never open."
+  calc "The sum of the three voltages at the peak of U. V and W are both at −0.5 times the peak."
+  calc "The RMS voltage between two wires. With 120° between them it is √3 times, about 1.73."

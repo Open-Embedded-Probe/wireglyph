@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1181" height="188" viewBox="-103 120 1181 188" role="img" lang="ja">
+<title>コンセントは並列：1 つ消しても、ほかは消えない</title>
+<desc>V1 ±141 V 50 Hz 100 V の交流: L - GND; LAMP1 400 mA (100 V) 並列: L - A; SW1: A - GND; LAMP2 400 mA (100 V) 並列: L - GND; LAMP3 400 mA (100 V) 直列: L - M; LAMP4 400 mA (100 V) 直列: M - B; SW2: B - GND</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.frame rect{stroke-width:1.4;stroke-dasharray:6 4}.frame text{font-weight:650}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env,.frame rect{stroke:#6a7280}.frame rect{fill:#f1f4f6}.frame .pin{fill:#1d222b}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env,.frame rect{stroke:#93a0b3}.frame rect{fill:#1b212d}.frame .pin{fill:#e4e8ef}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="-103" y="120" width="1181" height="188"/>
+<g id="net-A"><title>A</title>
+  <path class="w" d="M0 180H120"/>
+  <path class="w" d="M0 180V195"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M0 255V270"/>
+  <path class="w" d="M300 255V270"/>
+  <path class="w" d="M450 255V270"/>
+  <path class="w" d="M1020 255V270"/>
+</g>
+<g id="net-L"><title>L</title>
+  <path class="w" d="M180 180H590"/>
+  <path class="w" d="M300 180V195"/>
+  <path class="w" d="M450 180V195"/>
+</g>
+<g id="net-M"><title>M</title>
+  <path class="w" d="M650 180H840"/>
+</g>
+<g id="net-B"><title>B</title>
+  <path class="w" d="M900 180H1020"/>
+  <path class="w" d="M1020 180V195"/>
+</g>
+<path class="s" d="M-11 270H11M-7 275H7M-3 280H3"/>
+<path class="s" d="M289 270H311M293 275H307M297 280H303"/>
+<path class="s" d="M439 270H461M443 275H457M447 280H453"/>
+<path class="s" d="M1009 270H1031M1013 275H1027M1017 280H1023"/>
+<g id="LAMP1"><title>LAMP1</title>
+  <g transform="translate(150 180) rotate(-90) scale(1 -1)"><path class="w" d="M0 -30V-13M0 13V30"/><circle class="s" cy="0" r="13"/><path class="s" d="M-9.2 -9.2L9.2 9.2M-9.2 9.2L9.2 -9.2"/></g>
+  <text x="150" y="160" text-anchor="middle"><tspan class="id">LAMP1</tspan><tspan class="v" dx="6">400 mA (100 V)</tspan></text>
+  <text class="n" x="150" y="210" text-anchor="middle">並列</text>
+</g>
+<g id="SW1"><title>SW1</title>
+  <g transform="translate(0 225)"><path class="w" d="M0 -30V-13M0 13V30"/><path class="s" d="M0 13L-12 -13"/><path class="a as" d="M-6 0H-22"/><path class="s" d="M-23 -7H-28V7H-23M-28 0H-23"/></g>
+  <text class="id" x="-42" y="230" text-anchor="end">SW1</text>
+</g>
+<g id="LAMP3"><title>LAMP3</title>
+  <g transform="translate(620 180) rotate(-90)"><path class="w" d="M0 -30V-13M0 13V30"/><circle class="s" cy="0" r="13"/><path class="s" d="M-9.2 -9.2L9.2 9.2M-9.2 9.2L9.2 -9.2"/></g>
+  <text x="620" y="160" text-anchor="middle"><tspan class="id">LAMP3</tspan><tspan class="v" dx="6">400 mA (100 V)</tspan></text>
+  <text class="n" x="620" y="210" text-anchor="middle">直列</text>
+</g>
+<g id="V1"><title>V1</title>
+  <g transform="translate(300 225)"><path class="w" d="M0 -30V-13M0 13V30"/><circle class="s" cy="0" r="13"/><path class="s" d="M-8 0C-8 -7 0 -7 0 0S8 7 8 0"/><path class="s" d="M5 -21H12M8.5 -24.5V-17.5"/></g>
+  <text class="id" x="320" y="221" text-anchor="start">V1</text>
+  <text class="v" x="320" y="240" text-anchor="start">±141 V 50 Hz</text>
+  <text class="n" x="320" y="259" text-anchor="start">100 V の交流</text>
+</g>
+<g id="LAMP2"><title>LAMP2</title>
+  <g transform="translate(450 225)"><path class="w" d="M0 -30V-13M0 13V30"/><circle class="s" cy="0" r="13"/><path class="s" d="M-9.2 -9.2L9.2 9.2M-9.2 9.2L9.2 -9.2"/></g>
+  <text class="id" x="470" y="221" text-anchor="start">LAMP2</text>
+  <text class="v" x="470" y="240" text-anchor="start">400 mA (100 V)</text>
+  <text class="n" x="470" y="259" text-anchor="start">並列</text>
+</g>
+<g id="LAMP4"><title>LAMP4</title>
+  <g transform="translate(870 180) rotate(-90)"><path class="w" d="M0 -30V-13M0 13V30"/><circle class="s" cy="0" r="13"/><path class="s" d="M-9.2 -9.2L9.2 9.2M-9.2 9.2L9.2 -9.2"/></g>
+  <text x="870" y="160" text-anchor="middle"><tspan class="id">LAMP4</tspan><tspan class="v" dx="6">400 mA (100 V)</tspan></text>
+  <text class="n" x="870" y="210" text-anchor="middle">直列</text>
+</g>
+<g id="SW2"><title>SW2</title>
+  <g transform="translate(1020 225)"><path class="w" d="M0 -30V-13M0 13V30"/><path class="s" d="M0 13L-12 -13"/><path class="a as" d="M-6 0H-22"/><path class="s" d="M-23 -7H-28V7H-23M-28 0H-23"/></g>
+  <text class="id" x="978" y="230" text-anchor="end">SW2</text>
+</g>
+<circle class="dot" cx="300" cy="180" r="3.6"/>
+<circle class="dot" cx="450" cy="180" r="3.6"/>
+<text class="net" x="42.63" y="171" text-anchor="middle">A</text>
+<text class="net" x="375" y="171" text-anchor="middle">L</text>
+<text class="net" x="745" y="171" text-anchor="middle">M</text>
+<text class="net" x="977.37" y="171" text-anchor="middle">B</text>
+</svg>

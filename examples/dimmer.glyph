@@ -1,0 +1,58 @@
+title つまみで明るさを変える調光器：トライアックとダイアック
+V1      L    GND  ±141V 50Hz    "100 V の交流"
+LAMP1   L    T    600mA 100V
+TRIAC1  T    G    GND  5mA 10mA
+R1      T    K    100k          "つまみ"
+C1      K    GND  100n
+DIAC1   K    G    32V
+
+@drive
+  time 40m
+
+@show
+  slider R1 10k..250k
+  wave L T together
+  wave K
+  wave LAMP1
+  at 7m
+  note "壁や電気スタンドの、つまみで明るさを変える調光器です。マイコンは使いません。抵抗とコンデンサーの遅れだけで、オンにする時を決めます。"
+  note "半周期ごとに、R1 を通って C1 に電気がたまります。K が 32 V になるとダイアック DIAC1 が突然つながり、C1 の電気がゲートへ流れて、TRIAC1 がオンになります。"
+  note "R1 を大きくすると、たまるのが遅くなり、オンになるのが遅れて暗くなります。マイコンで合図を出す「[交流のランプの明るさを変える](triac.html)」と、していることは同じです。"
+
+@learn
+  need mains thyristor rc-time sine rms power
+  why "なぜ、ダイアックが要るのか" "ゲートに、短くて強い電流を一気に渡すためです。C1 をゲートへ直接つなぐと、電流が少しずつしか増えず、オンになる時がトライアックごとにばらつきます。ダイアックは、決まった電圧までは電流を止め、超えた所で一気に流します。プラスでもマイナスでも同じ電圧で働くので、明るさもそろいます。"
+  care "普通の LED 電球は使えない" "電流が少なすぎて、TRIAC1 がオンのままでいられず、ちらつきます。「調光対応」と書かれた電球を使います。"
+  care "ラジオに雑音が入る" "波の途中で急に電流が流れ始めるので、雑音が出ます。製品には、コイルとコンデンサーのフィルターが入っています。"
+  care "読むための図です" "つまみの軸も、中では L とつながることがあります。コンセントの 100 V は命にかかわるので、自分で組まず、製品を使います。"
+  step 3m "TRIAC1 はまだオフで、T は L と同じ {V(T)} です。LAMP1 には、C1 をためる分の {I(R1)} しか流れません。C1 は R1 を通って、{V(K)} までたまりました。"
+  step 7m "4.5 ms のあたりで K が 32 V に届き、DIAC1 がつながって、TRIAC1 がオンになりました。T は {V(T)} に下がり、LAMP1 に {I(LAMP1)} が流れています。"
+  step 13m "L が 0 V を通る所で電流がなくなり、TRIAC1 はオフに戻りました。今は逆向きに、C1 が {V(K)} までたまっています。"
+  step 17m "逆向きでも、−32 V で DIAC1 がつながり、TRIAC1 がオンになりました。LAMP1 には、さっきと逆向きに {I(LAMP1)} が流れます。"
+  step 7m R1=220k "R1 を 220 kΩ にしました。K はまだ {V(K)} で、32 V に届きません。TRIAC1 はオフのままです。オンになるのがずっと遅くなり、ランプは暗くなります。"
+  calc R1 * C1 s "C1 がたまる速さの目安（時定数）です。半周期の 10 ms に近いので、R1 を変えると、オンになる時が大きく動きます。"
+  calc Full = 100V * 0.6A W "ずっとオンの時の LAMP1 の電力です。"
+  calc Full / 2 W "半周期の真ん中（5 ms）でオンにした時の電力です。頂上の前と後ろは同じ形なので、半分です。この図では、それより少し早くオンになります。"
+
+@style
+  lang ja
+
+@text en
+  title A dimmer with a knob: a triac and a diac
+  V1 "100 V AC"
+  R1 "the knob"
+  note "The dimmer of a wall switch or a desk lamp. There is no microcontroller: the delay of a resistor and a capacitor alone sets when it turns on."
+  note "In each half wave C1 fills through R1. When K reaches 32 V the diac DIAC1 suddenly conducts, C1 empties into the gate, and TRIAC1 turns on."
+  note "With a larger R1, C1 fills more slowly, TRIAC1 turns on later and the lamp is dimmer. With a microcontroller for the signal, the same is in [Dimming a lamp on alternating current](triac.html)."
+  why "Why a diac" "To give the gate a short, strong current all at once. With C1 joined straight to the gate the current would grow slowly, and each triac would turn on at another moment. A diac holds the current back up to its voltage and then lets it all go. Its voltage is the same for plus and minus, so both half waves are just as bright."
+  care "Not for ordinary LED bulbs" "They draw too little to keep TRIAC1 on, and they flicker. Use bulbs marked as dimmable."
+  care "It disturbs radios" "The current begins suddenly in the middle of a wave, and that makes noise. Finished dimmers have a filter of a coil and a capacitor."
+  care "This is for reading only" "Even the shaft of the knob may be joined to L inside. Mains voltage can kill: do not build it, buy a finished one."
+  step "TRIAC1 is still off, and T is at {V(T)}, the same as L. Only the {I(R1)} that fill C1 flow through LAMP1. C1 has filled through R1 to {V(K)}."
+  step "At about 4.5 ms K reached 32 V, DIAC1 conducted and TRIAC1 turned on. T is down at {V(T)}, and {I(LAMP1)} flow in LAMP1."
+  step "Where L passes 0 V the current ended and TRIAC1 turned off. Now C1 fills the other way round and is at {V(K)}."
+  step "The other way round DIAC1 conducted at −32 V, and TRIAC1 is on again. {I(LAMP1)} flow in LAMP1, the opposite way."
+  step "With 220 kΩ for R1, K is only at {V(K)}, short of 32 V, and TRIAC1 is still off. It turns on much later, and the lamp is dim."
+  calc "How fast C1 fills, the time constant. It is close to the 10 ms of a half wave, so R1 moves the moment of turning on a great deal."
+  calc "The power of LAMP1 if it were on all the time."
+  calc "The power with the triac turning on in the very middle of each half wave, 5 ms. The wave is the same before its peak and after it, so it is half. Here it turns on a little earlier."

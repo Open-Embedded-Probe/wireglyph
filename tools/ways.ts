@@ -186,8 +186,10 @@ ssr | SSR（トライアック）。音も減りもない。交流だけで、1 
 ssr-dc | フォト MOS リレー。直流も切れる。小さな電流向き | A photoMOS relay. For DC too, with smaller currents
 optotriac | 小さなフォトトライアックで、大きなトライアックを動かす。SSR の中身 | A small phototriac turns on a larger triac, as inside an SSR`),
     way("ac-strength", "交流のものの強さを変える", "Setting how strong something on AC is", `
+half-power | ダイオード 1 本。強と弱の 2 段だけ。ヒーター向き | One diode, for high and low only. For heaters
 ssr-cycles | 流す波の数で変える。ヒーター向き。雑音が少ない | By the number of waves. For heaters, with little noise
-triac | 波の途中でオンにする。ランプ向き。雑音が多い | By turning on part of the way through each wave. For lamps, with more noise`),
+triac | 波の途中でオンにする。ランプ向き。雑音が多い | By turning on part of the way through each wave. For lamps, with more noise
+dimmer | マイコンなし。つまみだけで、同じことをする | The same with only a knob and no microcontroller`),
     way("dc-motor", "モーターを動かす", "Driving a motor", `
 motor-one | スイッチで回すだけ。逃げ道のダイオードを付ける | Only a switch, with a diode for the current to go on in
 select | リレーなどの接点で、向きを変える | Contacts change its direction
@@ -239,7 +241,9 @@ rectifier-center | 中央の端子があるトランスなら、2 つで全波 |
 supply-dual | プラスとマイナスを、1 つの交流から | Plus and minus from one AC
 doubler | 約 2 倍の電圧を取り出す | About twice the voltage
 rectifier-precise | 信号用。小さな電圧もそのまま整流する | For signals: even a small voltage comes through as it is
-rectifier-full | 信号用の全波。絶対値になる | For signals, both halves: the absolute value`),
+rectifier-full | 信号用の全波。絶対値になる | For signals, both halves: the absolute value
+dropper | トランスなしで、数 mA だけ。コンセントと切り離されない | A few mA without a transformer, and not kept apart from the mains
+adapter-in | トランスの前に整流する。今の充電器の形 | Rectifies before the transformer, as chargers do now`),
     way("choose-supply", "2 つの電源を切り替える", "Changing between two supplies", `
 power-or | ダイオード 2 つ。簡単だが、電圧を失う | Two diodes. Simple, but they lose voltage
 power-or-mos | 電池の側を MOSFET に。電池の電圧を失わない | A MOSFET for the battery, which loses next to nothing`),
@@ -251,6 +255,7 @@ ideal-enable | EN で切れる理想ダイオード。切れば、どちら向�
 fuse | 流れすぎた時に、溶けて切れる。1 回で取り替える | Melts when too much flows. It works once and is then replaced
 polyfuse | 流れすぎた時。冷えると戻る | Against too much current. It comes back once cool
 reverse | 逆につないだ時 | Against the wrong way round
+varistor | 雷などの、一瞬の高い電圧を受け止める | Takes the short high voltage of lightning
 over-voltage | 電圧が高すぎる時に、切り離す | Cuts off a voltage that is too high
 crowbar | 電圧が高すぎる時に、わざとショートさせてヒューズを切る | Shorts one that is too high, to blow the fuse
 current-limit | 流れすぎを一定の電流で抑える | Holds the current at a limit
@@ -292,6 +297,7 @@ filter | 低いほうを通す。抵抗とコンデンサーだけ | Passes what
 highpass | 高いほうを通す | Passes what is high
 rc-two | 2 段にして、もっと急に落とす | Two in a row fall more steeply
 filter-op | オペアンプで、境目をはっきりさせる | An op-amp makes the corner sharper
+crossover | 音の高さで、スピーカーを分ける。損が少ない | Sends high and low sounds to two speakers, with little loss
 filter-lc | 電流の大きい所や、高い周波数に | For large currents or high frequencies
 resonance | 直列の共振。1 つの周波数だけをよく通す | In series: one frequency gets through best
 resonance-parallel | 並列の共振。1 つの周波数だけが残る | In parallel: one frequency is left

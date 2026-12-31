@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="858" height="316" viewBox="2 82 858 316" role="img" lang="ja">
+<title>つまみで明るさを変える調光器：トライアックとダイアック</title>
+<desc>V1 ±141 V 50 Hz 100 V の交流: L - GND; LAMP1 600 mA (100 V): L - T; TRIAC1 Igt 5 mA (10 mA): T - G - GND; R1 100 kΩ つまみ: T - K; C1 100 nF: K - GND; DIAC1 Vbo 32 V: K - G</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.frame rect{stroke-width:1.4;stroke-dasharray:6 4}.frame text{font-weight:650}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env,.frame rect{stroke:#6a7280}.frame rect{fill:#f1f4f6}.frame .pin{fill:#1d222b}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env,.frame rect{stroke:#93a0b3}.frame rect{fill:#1b212d}.frame .pin{fill:#e4e8ef}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="2" y="82" width="858" height="316"/>
+<g id="net-T"><title>T</title>
+  <path class="w" d="M50 180H70M500 110V150M500 110H690M50 180V140M50 140H500"/>
+  <path class="w" d="M690 110V170"/>
+</g>
+<g id="net-K"><title>K</title>
+  <path class="w" d="M130 180H290"/>
+  <path class="w" d="M200 180V195"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M500 210V270"/>
+  <path class="w" d="M200 255V270"/>
+  <path class="w" d="M690 320V360"/>
+</g>
+<g id="net-L"><title>L</title>
+  <path class="w" d="M690 230V245"/>
+  <path class="w" d="M690 245V260"/>
+</g>
+<g id="net-G"><title>G</title>
+  <path class="w" d="M350 180H470"/>
+</g>
+<path class="s" d="M189 270H211M193 275H207M197 280H203"/>
+<path class="s" d="M489 270H511M493 275H507M497 280H503"/>
+<path class="s" d="M679 360H701M683 365H697M687 370H693"/>
+<g id="R1"><title>R1</title>
+  <g transform="translate(100 180) rotate(-90)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text x="100" y="160" text-anchor="middle"><tspan class="id">R1</tspan><tspan class="v" dx="6">100 kΩ</tspan></text>
+  <text class="n" x="100" y="210" text-anchor="middle">つまみ</text>
+</g>
+<g id="DIAC1"><title>DIAC1</title>
+  <g transform="translate(320 180) rotate(-90)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-12 -9H12M-12 9H12M-12 -9L-6 9L0 -9M0 9L6 -9L12 9"/></g>
+  <text x="320" y="160" text-anchor="middle"><tspan class="id">DIAC1</tspan><tspan class="v" dx="6">Vbo 32 V</tspan></text>
+</g>
+<g id="C1"><title>C1</title>
+  <g transform="translate(200 225)"><path class="w" d="M0 -30V-4M0 4V30"/><path class="s" d="M-14 -4H14M-14 4H14"/></g>
+  <text class="id" x="224" y="221" text-anchor="start">C1</text>
+  <text class="v" x="224" y="240" text-anchor="start">100 nF</text>
+</g>
+<g id="TRIAC1"><title>TRIAC1</title>
+  <g transform="translate(500 180)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="w" d="M-30 0H-23L-12 9"/><path class="s" d="M-12 -9H12M-12 9H12M-12 -9L-6 9L0 -9M0 9L6 -9L12 9"/></g>
+  <text class="id" x="522" y="176" text-anchor="start">TRIAC1</text>
+  <text class="v" x="522" y="195" text-anchor="start">Igt 5 mA (10 mA)</text>
+</g>
+<g id="LAMP1"><title>LAMP1</title>
+  <g transform="translate(690 200) scale(1 -1)"><path class="w" d="M0 -30V-13M0 13V30"/><circle class="s" cy="0" r="13"/><path class="s" d="M-9.2 -9.2L9.2 9.2M-9.2 9.2L9.2 -9.2"/></g>
+  <text class="id" x="710" y="196" text-anchor="start">LAMP1</text>
+  <text class="v" x="710" y="215" text-anchor="start">600 mA (100 V)</text>
+</g>
+<g id="V1"><title>V1</title>
+  <g transform="translate(690 290)"><path class="w" d="M0 -30V-13M0 13V30"/><circle class="s" cy="0" r="13"/><path class="s" d="M-8 0C-8 -7 0 -7 0 0S8 7 8 0"/><path class="s" d="M5 -21H12M8.5 -24.5V-17.5"/></g>
+  <text class="id" x="710" y="286" text-anchor="start">V1</text>
+  <text class="v" x="710" y="305" text-anchor="start">±141 V 50 Hz</text>
+  <text class="n" x="710" y="324" text-anchor="start">100 V の交流</text>
+</g>
+<circle class="dot" cx="200" cy="180" r="3.6"/>
+<circle class="dot" cx="500" cy="140" r="3.6"/>
+<text class="net" x="35" y="171" text-anchor="middle">T</text>
+<text class="net" x="244.74" y="171" text-anchor="middle">K</text>
+<text class="net" x="700" y="250" text-anchor="start">L</text>
+<text class="net" x="410" y="171" text-anchor="middle">G</text>
+</svg>

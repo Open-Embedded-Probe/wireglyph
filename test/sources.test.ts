@@ -360,3 +360,33 @@ test("a common-mode choke lets through what goes out on one line and back on the
   assert.match(wrong("CMC1 A B C D"), /CMC1 needs the inductance of each of its two coils, such as 2uH/);
   assert.match(wrong("CMC1 A B A D 1u"), /two ends of CMC1 are on A/);
 });
+
+test("a diac turns on at its voltage, either way, and stays on until its current is gone", () => {
+  const at = (volts: string) => v(run(`V1 A GND ${volts}\nR1 A B 10k\nDIAC1 B GND 32V`), "B");
+  near(at("31V"), 31); near(at("-31V".slice(1)), 31); near(at("60V"), 27 + (5 * 33) / 10005, 0.001);
+  near(v(run("V1 GND A 60V\nR1 A B 10k\nDIAC1 B GND 32V"), "B"), -27 - (5 * 33) / 10005, 0.001);
+  // a capacitor fills up to its voltage and is emptied through it as far as it lets go, over and over
+  const saw = run("V1 A GND 100V\nR1 A K 1M\nC1 K GND 100n\nDIAC1 K G 32V\nR2 G GND 100\n@drive\ntime 100m"), all = saw.v.get("K")!, went = all.slice(1).filter((x, k) => x < 30 && all[k]! >= 30).length;
+  assert.ok(Math.max(...all.slice(5)) < 32.6 && went > 3, `${Math.max(...all)} V, ${went}`);
+  // on the mains it turns a triac on, once in each half wave, later with more before the capacitor
+  const dim = (ohms: string) => run(`V1 L GND ±141V 50Hz\nR3 L T 167\nTRIAC1 T G GND\nR1 T K ${ohms}\nC1 K GND 100n\nDIAC1 K G 32V\n@drive\ntime 40m`), one = dim("100k"), late = dim("150k");
+  near(v(one, "T", 4e-3), 141 * Math.sin(0.4 * Math.PI), 0.01); near(v(one, "T", 7e-3), 0.93, 0.05); near(v(one, "T", 17e-3), -0.93, 0.05);
+  near(v(late, "T", 5e-3), 141, 0.01); near(v(late, "T", 9e-3), 0.91, 0.05);
+  assert.deepEqual(parse("DIAC1 A B 32V").elements.map((e) => showOf(e, e.value!)), ["Vbo 32 V"]);
+  for (const text of ["DIAC1 A B", "DIAC1 A B 5V", "DIAC1 A B 32V schottky"]) assert.equal(errors(text).length > 0, true, text);
+});
+
+test("a varistor carries 1 mA at its voltage, either way, and far more a little beyond", () => {
+  const amps = (volts: number) => { const r = run(`V1 A GND ${volts}V\nVDR1 A GND 270V`); return r.i.get("VDR1")!.at(-1)!; };
+  near(amps(270), 1e-3, 0.02); assert.ok(amps(141) < 1e-6 && amps(460) > 40 && amps(460) < 90);
+  near(run("V1 GND A 270V\nVDR1 A GND 270V").i.get("VDR1")!.at(-1)!, -1e-3, 0.02);
+  assert.deepEqual(parse("VDR1 A B 270V").elements.map((e) => showOf(e, e.value!)), ["V1mA 270 V"]);
+  for (const text of ["VDR1 A B", "VDR1 A B 3V", "VDR1 A B 5kV"]) assert.ok(errors(text)[0]?.includes("VDR1 needs the voltage at which it carries 1 mA"), text);
+});
+
+test("a sine wave can be ahead or late, and three a third of a round apart add up to nothing", () => {
+  const three = run("V1 U GND ±10V 50Hz\nV2 V GND ±10V 50Hz -120deg\nV3 W GND ±10V 50Hz 120deg\nR1 U N 1k\nR2 V N 1k\nR3 W N 1k\n@drive\ntime 40m");
+  for (const t of [0, 3e-3, 11e-3]) { near(v(three, "V", t) + 100, 100 + 10 * Math.sin(2 * Math.PI * (50 * t - 1 / 3)), 0.001); near(v(three, "N", t) + 10, 10, 0.001); }
+  assert.deepEqual(parse("V1 A B ±10V 50Hz -120deg").elements.map((e) => showOf(e, e.value!)), ["±10 V 50 Hz −120°"]);
+  for (const text of ["V1 A B 5V 30deg", "V1 A B ±5V 50Hz square 30deg", "V1 A B ±5V 50Hz 400deg"]) assert.ok(errors(text)[0]?.includes("how far it is ahead"), text);
+});

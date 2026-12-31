@@ -276,6 +276,7 @@ filter-high 3 filter
 filter-lc 3 filter
 resonance 3 filter
 resonance-parallel 3 filter
+crossover 3 filter sound
 matching 3 sound
 attenuator 3 sound
 envelope 3
@@ -360,6 +361,7 @@ h-bridge-12v 5 motor
 bootstrap 5
 foldback 5 current guard supply` },
   { id: "ac", title: { ja: "交流を扱う", en: "Working with AC" }, examples: `
+ac-slow 1 ac
 ac-lamp 2 ac
 ac-capacitor 2 ac
 ac-coil 2 ac
@@ -374,8 +376,23 @@ zero-cross 3 ac time
 mains-present 3 ac
 current-transformer 3 ac current adc apart
 ac-voltage 3 ac adc apart
+three-phase 3 ac
 triac 4 ac time
 optotriac 4 ac time noise` },
+  { id: "mains", title: { ja: "コンセントの電気（読むための例）", en: "Mains electricity (for reading only)" }, examples: `
+lamps-ac 2 ac rule
+stairs 2 ac button
+power-strip 2 ac guard
+half-power 2 ac
+pilot-ac 2 ac
+earth 2 ac guard
+rcd 3 ac guard
+three-wire 3 ac guard
+varistor 3 ac guard
+dimmer 4 ac time
+dropper 4 ac supply
+adapter-in 4 ac supply
+motor-ac 4 ac motor` },
   { id: "supply", title: { ja: "電源を作る、切り替える", en: "Making and switching supplies" }, examples: `
 regulator 2 supply
 lm317 2 supply
@@ -449,7 +466,7 @@ let all: Map<string, Entry> | undefined;
 export function entries(): Map<string, Entry> {
   return (all ??= new Map(GROUPS.flatMap((g) => g.examples.trim().split("\n").map((line): [string, Entry] => {
     const [name, level, ...given] = line.split(" ") as [string, string, ...string[]], source = readFileSync(`examples/${name}.glyph`, "utf8"), [ja, en] = [parse(source, "ja"), parse(source, "en")];
-    const kinds = new Set(ja.elements.flatMap((e) => [e.kind as string, e.form ?? ""]));
+    const kinds = new Set(ja.elements.flatMap((e) => [e.form === "spdt" ? "SW" : (e.kind as string), e.form ?? ""]));
     const has = (tag: string) => given.includes(tag) || (tag === "response" && ja.show.response !== null) || (tag === "xy" && ja.show.xy !== null) || (TAGS[tag]!.of?.split(" ").some((k) => kinds.has(k)) ?? false);
     for (const t of given) if (!TAGS[t]) throw new Error(`${name}: no tag is called ${t}`);
     return [name, { name, group: g.id, level: Number(level), tags: Object.keys(TAGS).filter(has), titles: { ja: ja.title, en: en.title } }];

@@ -95,6 +95,8 @@ function symbol(e: Placed["el"], of: Symbols, m: Moment, lies: boolean): string[
         : [path(lead, "M0 -30V-18M0 18V30"), path(s, !push ? (on ? "M0 10V-10" : "M0 10L-12 -14") : on ? "M-4 -20V20M-4 0H-18M-18 -8V8" : "M-14 -20V20M-14 0H-28M-28 -8V8"), `<circle class="${s}" cy="-14" r="4"/><circle class="${s}" cy="14" r="4"/>`];
     }
     case "LED": case "D": case "PD": {
+      if (e.form === "diac") return [path(lead, "M0 -30V-9M0 9V30"), path(s, "M-12 -9H12M-12 9H12M-12 -9L-6 9L0 -9M0 9L6 -9L12 9")];
+      if (e.form === "vdr") return [path(lead, "M0 -30V-16M0 16V30"), path(s, "M-8 -16H8V16H-8ZM-20 20V13L16 -17")];
       if (e.form === "tvs") return [path(lead, "M0 -30V-15M0 15V30"), path(s, "M-10 -15H10L0 0ZM-10 15H10L0 0ZM-13 5V0H13V-5")]; // two in a row, against each other
       const body = [path(lead, "M0 -30V-9M0 9V30"), path(s, `M-11 -9H11L0 9Z${e.form === "schottky" ? "M-7 14H-11V9H11V4H7" : e.kind !== "D" || e.value === null ? "M-11 9H11" : of === "iec" ? "M-11 9H11V3" : "M-15 14L-11 9H11L15 4"}`), ...(of === "iec" ? [path(lead, "M0 -9V9")] : [])];
       if (e.kind === "LED") body.push(path(s, "M-15 -3L-25 4M-15 6L-25 13"), `<path class="${si}" d="M-28 6l7 -.8l-3.7 -5.3zM-28 15l7 -.8l-3.7 -5.3z"/>`);

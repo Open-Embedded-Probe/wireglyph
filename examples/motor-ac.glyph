@@ -1,0 +1,63 @@
+title 扇風機のモーター：コンデンサーで、回る力を作る
+V1     L    GND  ±141V 50Hz   "100 V の交流"
+R1     L    A    150          "巻線の抵抗"
+L1     A    GND  600m         "主の巻線"
+C1     L    B    10u
+R2     B    C    150          "巻線の抵抗"
+L2     C    GND  600m         "補助の巻線"
+
+@drive
+  time 200m
+
+@show
+  slider C1 2u..20u
+  toggle C1
+  zoom 160m..200m "2 周期を見る" "L2 の山が先に来て、4 分の 1 周ほど遅れて L1 の山が来ます。この順番が、回る向きを決めます。"
+  wave L1 L2 together
+  wave V1
+  at 172.5m
+  note "扇風機、換気扇、洗濯機などで使われる、コンセントで回るモーターです。巻線が 2 つあり、直角に置かれています。"
+  note "1 つの交流だけでは、磁石の力が行ったり来たりするだけで、回り始めません。C1 を通した巻線の電流は早く来るので、2 つの力が順番に強くなり、回る力になります。"
+  note "この図は、止まったモーターの巻線を、抵抗とコイルで表しています。回る力と速さは計算していません。"
+
+@learn
+  need mains reactance sine inductor capacitor three-phase
+  why "なぜ、コンデンサーで電流が早くなるのか" "コンデンサーでは電流が電圧より先に、コイルでは後に流れるからです。L1 の電流は電圧より遅れ、C1 を通した L2 の電流は電圧より進みます。2 つの差が 4 分の 1 周（90°）に近いほど、滑らかに回ります。三相交流なら、初めから時期がずれているので、C1 は要りません（[三相交流：3 つを足すと、いつも 0 になる](three-phase.html)）。"
+  care "回らない時は、C1 を疑う" "古い扇風機が、うなるだけで回らない、手で押すと回る、という時は、C1 が弱っていることがよくあります。回らないまま電気を入れておくと、巻線が熱くなって燃えることがあるので、すぐ抜きます。"
+  care "C1 には、コンセントより高い電圧がかかる" "コイルと打ち消し合うので、C1 の電圧は 100 V より高くなります。「モーター運転用」で、交流 250 V 以上の品を使います。プラスとマイナスのある電解コンデンサーは使えません。"
+  care "逆に回すには、C1 の側を入れ替える" "C1 を通す巻線をもう片方に替えると、山の来る順番が逆になり、逆に回ります。読むための図なので、100 V で組まないでください。"
+  step 162.5m "L2 の電流が山を迎え、{I(L2)} です。この時、L1 の電流は {I(L1)} しかありません。磁石の力は、補助の巻線の向きを向いています。"
+  step 167.5m "4 分の 1 周（5 ms）後です。今度は L1 が {I(L1)} で、L2 は {I(L2)} に減りました。磁石の力は、主の巻線の向きへ、90° 回りました。"
+  step 172.5m "さらに 5 ms 後、L2 に逆向きの {I(L2)} が流れています。力の向きは、初めと反対です。こうして 20 ms で 1 周します。回転子は、これに引かれて回ります。"
+  step 172.5m C1=off "C1 が切れると、L2 の電流は {I(L2)} です。残るのは L1 の、行ったり来たりする力だけです。モーターは、うなるだけで回り始めません。"
+  calc XL = 2 * pi * V1.hz * L1 Ω "コイル 1 つの、50 Hz での通しにくさです。"
+  calc atan(XL / R1) "主の巻線の電流が、電圧より遅れる角度（度）です。"
+  calc XC = 1 / (2 * pi * V1.hz * C1) Ω "C1 の、50 Hz での通しにくさです。L2 より大きいので、差し引きではコンデンサーが勝ちます。"
+  calc atan((XC - XL) / R2) "補助の巻線の電流が、電圧より進む角度（度）です。上の遅れと合わせて、90° に近くなります。"
+
+@style
+  lang ja
+
+@text en
+  title The motor of a fan: a capacitor makes it go round
+  V1 "100 V AC"
+  R1 "of the winding"
+  L1 "main winding"
+  R2 "of the winding"
+  L2 "auxiliary winding"
+  zoom "Two rounds" "The peak of L2 comes first, and about a quarter of a round later that of L1. This order decides which way it turns."
+  note "The kind of motor that runs from a wall socket, in fans, ventilators and washing machines. It has two windings at a right angle."
+  note "With a single AC the magnetic force only goes back and forth, and nothing starts to turn. The current through C1 comes early, so the two forces grow in turn, and that goes round."
+  note "Here the windings of a motor that stands still are shown as resistors and coils. Its force and its speed are not worked out."
+  why "Why a capacitor makes the current early" "In a capacitor the current comes before the voltage, in a coil after it. L1 lags the voltage, and L2, behind C1, leads it. The closer the two are to a quarter of a round apart, 90°, the more smoothly it turns. With three phases they are apart to begin with, and no C1 is needed: see [Three-phase AC: the three always add up to 0](three-phase.html)."
+  care "If it does not turn, suspect C1" "An old fan that only hums, or turns once you push it, often has a worn-out C1. Unplug it at once: a motor held still on the mains gets hot and can catch fire."
+  care "C1 gets more than the mains voltage" "Capacitor and coil cancel in part, so C1 has more than 100 V across it. Use one made for running motors, for 250 V AC or more. An electrolytic one, with a plus and a minus, will not do."
+  care "To turn the other way, move C1" "With C1 at the other winding the peaks come in the opposite order, and it turns backwards. This is for reading only: do not build it on the mains."
+  step "The current of L2 is at its peak, {I(L2)}, while L1 has only {I(L1)}. The magnetic force points along the auxiliary winding."
+  step "A quarter of a round later, 5 ms, L1 has {I(L1)}, and L2 is down to {I(L2)}. The force has turned by 90°, to the main winding."
+  step "Another 5 ms later {I(L2)} flow the other way in L2: the force is opposite to where it began. It goes round once in 20 ms and pulls the rotor along."
+  step "With C1 broken, L2 has {I(L2)}. Only the force of L1 is left, back and forth. The motor hums and does not start."
+  calc "How hard it is for 50 Hz to pass one coil."
+  calc "By how many degrees the current of the main winding lags the voltage."
+  calc "How hard it is for 50 Hz to pass C1. It is more than that of L2, so on balance the capacitor wins."
+  calc "By how many degrees the current of the auxiliary winding leads the voltage. With the lag above, that comes close to 90°."

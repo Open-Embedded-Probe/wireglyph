@@ -335,7 +335,7 @@ export function others(seed: number, text: string): string {
     if (kind === "PC") return /^(GND|V\w+)$/.test(c!) || c === a || c === b ? line : `${p() < 0.5 ? "TMR" : "DFF"}${n} ${c} ${a} ${b} ${p() < 0.5 ? d : p() < 0.5 ? a : b}${words}`;
     if (kind === "M" && !/pmos/.test(rest) && ![a, b, c].some((n, k, all) => all.indexOf(n) !== k)) return `IGBT${n} ${a} ${b} ${c}${p() < 0.5 ? " 5V 1.7V 20A" : ""}${words}`;
     if (kind === "L") return p() < 0.5 && !all.some((l) => l.includes(` by L${n} `)) ? `FB${n} ${a} ${b} 600${words}` : line;
-    if (kind === "D") return `${p() < 0.5 ? `TVS${n} ${a} ${b} 6V` : `PD${n} ${a} ${b} 1uA 300lx`}${words}`;
+    if (kind === "D") return `${p() < 0.5 ? `${Number(n) % 3 ? "TVS" : "DIAC"}${n} ${a} ${b} ${Number(n) % 3 ? 6 : 12}V` : `PD${n} ${a} ${b} 1uA 300lx`}${words}`;
     return kind === "LED" || (kind === "R" && p() < 0.3) ? `PT${n} ${a} ${b} 30uA${words}` : line;
   };
   return text.split("\n").map((line) => {

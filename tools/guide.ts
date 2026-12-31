@@ -124,7 +124,7 @@ export const CHAPTERS: Chapter[] = [
     { p: w("回路の多くは 3.3 V か 5 V で動き、触っても感電しません。それでも、熱、火、部品の破裂には気を付けます。", "Most of these circuits run on 3.3 V or 5 V, which will not give you a shock. Heat, fire and bursting parts are still something to mind.") },
     { h: w("してはいけないこと", "Do not") },
     { list: [
-      w("家庭のコンセントの電気を使う回路を、自分で組まないでください。触れると死ぬことがあります。[トライアック](triac.html)や[ゼロクロス](zero-cross.html)などの例は、しくみを読むためのものです。使いたい時は、安全の認証を受けた製品を買います。", "Do not build anything for mains voltage yourself. It can kill. The examples with [a triac](triac.html), [the zero crossing](zero-cross.html) and the like are for reading. If you need such a thing, buy one that is certified."),
+      w("家庭のコンセントの電気を使う回路を、自分で組まないでください。触れると死ぬことがあります。[トライアック](triac.html)や[ゼロクロス](zero-cross.html)、「[コンセントの電気](path.html#s-mains)」の例は、しくみを読むためのものです。使いたい時は、安全の認証を受けた製品を買います。", "Do not build anything for mains voltage yourself. It can kill. The examples with [a triac](triac.html), [the zero crossing](zero-cross.html) and those about [mains electricity](path.html#s-mains) are for reading. If you need such a thing, buy one that is certified."),
       w("リチウムイオン電池を、短絡させたり、専用の IC なしで充電したりしないでください。発火します。保護回路の付いた電池を使います。", "Do not short a lithium-ion battery, and do not charge it without an IC made for that. It can catch fire. Use one with a protection circuit."),
       w("電源をつないだまま、配線を変えないでください。", "Do not change the wiring while the supply is on."),
     ] },
@@ -161,6 +161,7 @@ export const GLOSSARY: { id: string; title: Words; keys: string }[] = [
   { id: "g-delay", title: w("コンデンサーとコイル", "Capacitors and coils"), keys: "capacitor charge rc-time rc-filter stray bypass inductor freewheel stored resonance noise" },
   { id: "g-semi", title: w("ダイオードとトランジスター", "Diodes and transistors"), keys: "diode led schottky zener bjt saturation digital-transistor mosfet pmos body-diode ideal-diode low-high-side gate-charge level-shift jfet cmos" },
   { id: "g-wave", title: w("揺れる電圧", "Voltages that swing"), keys: "frequency pwm sine rms reactance power-factor ac-coupling gain oscillation timer555 crystal" },
+  { id: "g-mains", title: w("コンセントの電気", "Mains electricity"), keys: "mains earth three-phase" },
   { id: "g-digital", title: w("論理と通信", "Logic and buses"), keys: "binary gate flip-flop clock shift-register matrix multiplex uart i2c spi one-wire differential termination" },
   { id: "g-analog", title: w("オペアンプと増幅", "Op-amps and amplifying"), keys: "opamp feedback virtual-short bandwidth comparator hysteresis bias gm small-signal constant-current" },
   { id: "g-solve", title: w("回路を簡単にして解く", "Making circuits simple"), keys: "source-ohms thevenin superposition load-line" },

@@ -80,6 +80,8 @@
   "photo": "la corriente del fototransistor y del fotodiodo es la que dan a {0} lx y es proporcional a la luz",
   "solar": "la corriente de una célula solar es proporcional a la luz y cae rápidamente por encima de un 80 % de su tensión",
   "tvs": "un diodo TVS conduce {0} a su tensión, en ambos sentidos",
+  "diac": "un diac se enciende a su tensión, en ambos sentidos; entonces quedan {0} menos entre sus extremos y sigue así hasta que su corriente casi desaparece",
+  "varistor": "un varistor conduce 1 mA a su tensión, en ambos sentidos, y 50 A a unas 1,7 veces esa tensión",
   "timer": "un temporizador 555 pasa a High cuando {0} baja de un tercio de su alimentación, y a Low cuando {1} sube de dos tercios",
   "bipolar": "el High de un {0} queda unos {1} por debajo de su alimentación con 1 mA; en Low tiene {2}, y su pin de descarga {3}",
   "cmos": "la salida de un {0} tiene {1} en High y {2} en Low, y su pin de descarga {3}",

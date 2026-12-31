@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="805" height="188" viewBox="-58 120 805 188" role="img" lang="ja">
+<title>家に来る 3 本の線：100 V が 2 組と、200 V</title>
+<desc>V1 ±141 V 50 Hz 100 V: L1 - GND; V2 ±141 V 50 Hz 100 V: GND - L2; LAMP1 1 A (100 V) 冷蔵庫: L1 - M; LAMP2 200 mA (100 V) テレビ: M - L2; SW1 中性線: GND - M</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.frame rect{stroke-width:1.4;stroke-dasharray:6 4}.frame text{font-weight:650}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env,.frame rect{stroke:#6a7280}.frame rect{fill:#f1f4f6}.frame .pin{fill:#1d222b}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env,.frame rect{stroke:#93a0b3}.frame rect{fill:#1b212d}.frame .pin{fill:#e4e8ef}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="-58" y="120" width="805" height="188"/>
+<g id="net-L1"><title>L1</title>
+  <path class="w" d="M0 180H130"/>
+  <path class="w" d="M0 180V195"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M0 255V270"/>
+  <path class="w" d="M300 255V270"/>
+  <path class="w" d="M600 255V270"/>
+</g>
+<g id="net-M"><title>M</title>
+  <path class="w" d="M190 180H420"/>
+  <path class="w" d="M300 180V195"/>
+</g>
+<g id="net-L2"><title>L2</title>
+  <path class="w" d="M480 180H600"/>
+  <path class="w" d="M600 180V195"/>
+</g>
+<path class="s" d="M-11 270H11M-7 275H7M-3 280H3"/>
+<path class="s" d="M289 270H311M293 275H307M297 280H303"/>
+<path class="s" d="M589 270H611M593 275H607M597 280H603"/>
+<g id="LAMP1"><title>LAMP1</title>
+  <g transform="translate(160 180) rotate(-90)"><path class="w" d="M0 -30V-13M0 13V30"/><circle class="s" cy="0" r="13"/><path class="s" d="M-9.2 -9.2L9.2 9.2M-9.2 9.2L9.2 -9.2"/></g>
+  <text x="160" y="160" text-anchor="middle"><tspan class="id">LAMP1</tspan><tspan class="v" dx="6">1 A (100 V)</tspan></text>
+  <text class="n" x="160" y="210" text-anchor="middle">冷蔵庫</text>
+</g>
+<g id="V1"><title>V1</title>
+  <g transform="translate(0 225)"><path class="w" d="M0 -30V-13M0 13V30"/><circle class="s" cy="0" r="13"/><path class="s" d="M-8 0C-8 -7 0 -7 0 0S8 7 8 0"/><path class="s" d="M5 -21H12M8.5 -24.5V-17.5"/></g>
+  <text class="id" x="20" y="221" text-anchor="start">V1</text>
+  <text class="v" x="20" y="240" text-anchor="start">±141 V 50 Hz</text>
+  <text class="n" x="20" y="259" text-anchor="start">100 V</text>
+</g>
+<g id="LAMP2"><title>LAMP2</title>
+  <g transform="translate(450 180) rotate(-90)"><path class="w" d="M0 -30V-13M0 13V30"/><circle class="s" cy="0" r="13"/><path class="s" d="M-9.2 -9.2L9.2 9.2M-9.2 9.2L9.2 -9.2"/></g>
+  <text x="450" y="160" text-anchor="middle"><tspan class="id">LAMP2</tspan><tspan class="v" dx="6">200 mA (100 V)</tspan></text>
+  <text class="n" x="450" y="210" text-anchor="middle">テレビ</text>
+</g>
+<g id="SW1"><title>SW1</title>
+  <g transform="translate(300 225) scale(1 -1)"><path class="w" d="M0 -30V-13M0 13V30"/><path class="s" d="M0 13L-12 -13"/><path class="a as" d="M-6 0H-22"/><path class="s" d="M-23 -7H-28V7H-23M-28 0H-23"/></g>
+  <text class="id" x="258" y="221" text-anchor="end">SW1</text>
+  <text class="n" x="258" y="239" text-anchor="end">中性線</text>
+</g>
+<g id="V2"><title>V2</title>
+  <g transform="translate(600 225) scale(1 -1)"><path class="w" d="M0 -30V-13M0 13V30"/><circle class="s" cy="0" r="13"/><path class="s" d="M-8 0C-8 -7 0 -7 0 0S8 7 8 0"/><path class="s" d="M5 -21H12M8.5 -24.5V-17.5"/></g>
+  <text class="id" x="620" y="221" text-anchor="start">V2</text>
+  <text class="v" x="620" y="240" text-anchor="start">±141 V 50 Hz</text>
+  <text class="n" x="620" y="259" text-anchor="start">100 V</text>
+</g>
+<circle class="dot" cx="300" cy="180" r="3.6"/>
+<text class="net" x="64.35" y="171" text-anchor="middle">L1</text>
+<text class="net" x="340.68" y="171" text-anchor="middle">M</text>
+<text class="net" x="561.7" y="171" text-anchor="middle">L2</text>
+</svg>

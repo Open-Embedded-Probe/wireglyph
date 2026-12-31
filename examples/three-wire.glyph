@@ -1,0 +1,55 @@
+title 家に来る 3 本の線：100 V が 2 組と、200 V
+V1     L1   GND  ±141V 50Hz   "100 V"
+V2     GND  L2   ±141V 50Hz   "100 V"
+LAMP1  L1   M    1A 100V      "冷蔵庫"
+LAMP2  M    L2   200mA 100V   "テレビ"
+SW1    GND  M                 "中性線"
+
+@drive
+  time 80m
+  SW1 on 0..40m
+
+@show
+  wave L1 M L2 together
+  wave LAMP1 LAMP2 together
+  at 5m
+  note "今の家には、線が 3 本来ています。真ん中の 1 本が中性線で、地面につながっています。両側の L1 と L2 は、いつも逆向きに揺れます。"
+  note "片側と中性線の間は 100 V です。L1 と L2 の間は、差が 2 倍になるので 200 V です。エアコンや IH 調理器は、この 200 V を使います。"
+  note "40 ms で、中性線が切れます。冷蔵庫とテレビが 200 V に直列につながり、軽いテレビの方に高い電圧がかかります。"
+
+@learn
+  need mains earth series-parallel divider rms
+  why "なぜ、2 本ではなく 3 本なのか" "100 V と 200 V の両方を使えるからです。両側に同じくらいつなぐと、中性線の電流が打ち消し合って小さくなり、電線の損も減ります。"
+  care "中性線だけは、先に切ってはいけない" "中性線が切れても電気は止まらず、100 V の製品に最大で 200 V 近くがかかります。だから、中性線にはヒューズを入れません。分電盤には、この異常を見つけて切る遮断器（中性線欠相保護付き）を使います。1994 年以前の古い分電盤には、付いていないことがあります。"
+  care "照明が急に明るくなったら、疑う" "一部の照明が明るくなり、ほかが暗くなるのは、中性線がゆるんでいる印です。すぐに主幹のブレーカーを切り、電力会社か電気工事店に連絡します。"
+  care "読むための図です" "分電盤の中には、ブレーカーを切っても電圧の残る所があります。工事には、電気工事士の資格が要ります。"
+  step 5m "L1 は {V(L1)}、L2 は {V(L2)} で、いつも逆向きです。冷蔵庫とテレビには、それぞれ中性線 M との差がかかります。電流は、冷蔵庫に {I(LAMP1)}、テレビに {I(LAMP2)} です。"
+  step 25m "冷蔵庫の電流の方が多いので、その差の {I(SW1)} が中性線を流れます。両側が同じなら、中性線の電流は 0 になります。M の電圧は {V(M)} で、ほぼ地面と同じです。"
+  step 45m "40 ms で中性線が切れました。冷蔵庫とテレビは直列になり、同じ {I(LAMP2)} が流れます。抵抗の大きいテレビに {V(M,L2)} もかかりました。141 V のはずの所なので、テレビは壊れます。"
+  calc 2 * 100V V "L1 と L2 の間の電圧の実効値です。逆向きに揺れるので、足し算になります。"
+  calc 100V / 1A Ω "冷蔵庫の抵抗です。"
+  calc 200V * 500Ω / (500Ω + 100Ω) V "中性線が切れた時に、テレビにかかる電圧の実効値です。テレビは 100 V ÷ 0.2 A で 500 Ω です。200 V を、抵抗の比で分け合います。"
+
+@style
+  lang ja
+
+@text en
+  title Three wires into a home: 100 V twice, and 200 V
+  V1 "100 V"
+  V2 "100 V"
+  LAMP1 "fridge"
+  LAMP2 "TV set"
+  SW1 "neutral"
+  note "Homes in Japan and in North America get three wires. The one in the middle is the neutral, joined to the ground. L1 and L2 on both sides always swing opposite ways."
+  note "Between one side and the neutral there are 100 V. Between L1 and L2 the difference is twice that: 200 V, for air conditioners and cookers. In North America it is 120 V and 240 V."
+  note "At 40 ms the neutral breaks. The fridge and the TV set are then in series on 200 V, and the lighter load, the TV set, gets most of it."
+  why "Why three wires and not two" "They give both 100 V and 200 V. With about as much on both sides, the currents in the neutral cancel, and less is lost in the wires."
+  care "The neutral must never open first" "When it breaks the power does not stop, and things made for 100 V get up to nearly 200 V. So there is never a fuse in the neutral, and a good main breaker watches for this and opens all the wires at once. Old ones may not."
+  care "Be wary if a light suddenly gets brighter" "When some lights get brighter and others dimmer, the neutral may be loose. Turn off the main breaker at once and call an electrician."
+  care "This is for reading only" "Inside the panel, some places stay live even with the breaker off. In many countries only a licensed electrician may work there."
+  step "L1 is at {V(L1)} and L2 at {V(L2)}, always the opposite way. The fridge and the TV set each get what is between their side and the neutral M: {I(LAMP1)} flow in the fridge and {I(LAMP2)} in the TV set."
+  step "The fridge takes more, and the difference, {I(SW1)}, flows in the neutral. With the same on both sides it would be 0. M is at {V(M)}, about the same as the ground."
+  step "At 40 ms the neutral broke. The fridge and the TV set are in series with the same {I(LAMP2)}. The TV set has the larger resistance and gets {V(M,L2)}, where it should have 141 V. It will be destroyed."
+  calc "The RMS voltage between L1 and L2. They swing opposite ways, so the two add up."
+  calc "The resistance of the fridge."
+  calc "The RMS voltage at the TV set when the neutral breaks. It has 100 V ÷ 0.2 A, or 500 Ω, and the two share the 200 V by their resistances."

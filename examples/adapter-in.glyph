@@ -1,0 +1,72 @@
+title AC アダプターの入口：交流を、まず 140 V の直流にする
+V1     L    N    ±141V 50Hz   "100 V の交流"
+SW1    L    A                 "プラグ"
+R1     A    B    10           "NTC（冷たい時）"
+D1     B    P
+D2     N    P
+D3     GND  B
+D4     GND  N
+C1     P    GND  47u polar
+R2     P    GND  2k           "この先の回路"
+
+@drive
+  time 200m
+  SW1 on 5m..100m
+
+@show
+  slider C1 10u..220u
+  slider R1 1..22
+  zoom 0..15m "差した瞬間" "空の C1 に、一気に電気が流れ込みます。ここでは R1 だけが、電流を抑えています。"
+  zoom 60m..100m "動いている間" "電流は、交流の頂上の近くで短く流れるだけです。残りの間は、C1 が電気を渡しています。"
+  zoom 95m..200m "抜いた後" "抜いても、P はすぐには 0 V になりません。R2 が少しずつ抜いていきます。"
+  wave P
+  wave SW1
+  at 64.5m
+  note "スマートフォンの充電器や AC アダプターの、いちばん初めの部分です。小さなトランスで切り離す前に、交流をそのまま整流して、約 140 V の直流にします。"
+  note "この先の回路が、この直流を 1 秒に 10 万回ほど入り切りして、小さなトランスで 5 V などに下げます。速く入り切りするほど、トランスは小さくできます。"
+  note "C1 が空の時に差すと、一瞬だけ大きな電流が流れます。差し込む時に火花が見えるのは、このためです。"
+
+@learn
+  need mains rectifier capacitor inrush rms power
+  why "なぜ、先にトランスで下げないのか" "50 Hz のトランスは、大きくて重いからです。先に直流にして、ずっと速く入り切りし直せば、トランスは指先ほどの大きさで済みます。昔のアダプターが重く、今の充電器が小さいのは、このためです。"
+  care "中を開けない。抜いた後も危ない" "C1 には約 140 V が残ります。先の回路が止まっていると、何分も残ることがあります。壊れたアダプターを、分解して直そうとしてはいけません。"
+  care "電流は、W 数から思うより大きい" "電流が頂上の近くに集まるので、実効値は、同じ電力のヒーターより大きくなります。力率が低い、と言います。大きな電源では、これを直す回路（PFC）を入れます。"
+  care "読むための図です" "この部分は、どこに触れても命にかかわります。日本の品はコンセントの 100 V 用ですが、多くのアダプターは 240 V まで使えるように、400 V に耐える C1 を使っています。"
+  step 5.01m "交流の頂上で、プラグを差しました。C1 はほとんど空の {V(P)} なので、短絡のように {I(SW1)} が流れます。これを抑えているのは、R1 です。"
+  step 44.5m "C1 がたまり、P は {V(P)} です。交流の頂上が P を超える間だけ、短く {I(SW1)} が流れて、C1 に足します。"
+  step 50m "交流は 0 V の近くです。整流のダイオードは全部閉じて、電流は {I(SW1)} です。この間は、C1 が R2 に {I(R2)} を渡し、P は {V(P)} までしか下がりません。"
+  step 150m "100 ms でプラグを抜いてから、50 ms たちました。P は、まだ {V(P)} もあります。抜いた後も、すぐには安全になりません。"
+  step 5.01m R1=1 "R1 を 1 Ω にすると、差した瞬間の電流は {I(SW1)} まで増えます。接点やダイオードが傷みます。本物は、冷たいと抵抗が大きく、流れて熱くなると小さくなる NTC サーミスターを使い、普段の損を減らします。"
+  calc V1 - 2 * 0.8V V "P の最高の電圧です。ダイオードを 2 つ通る分だけ、頂上より下がります。"
+  calc V1 / (R1 + 1Ω) A "差した瞬間に流れる、最大の電流の目安です。1 Ω は、プラグの触れる所の分です。"
+  calc (V1 - 1.6V) / R2 * 10ms / C1 V "山と山の間（最大 10 ms）に、P が下がる目安です。電流 × 時間 ÷ 容量です。"
+  calc 5 * R2 * C1 s "抜いてから、ほぼ空になるまでの時間です。"
+
+@style
+  lang ja
+
+@text en
+  title Where an adapter begins: AC straight to 140 V DC
+  V1 "100 V AC"
+  SW1 "the plug"
+  R1 "NTC, cold"
+  R2 "what follows"
+  zoom "Plugging in" "C1 is empty, and a rush of current fills it. Only R1 holds it back here."
+  zoom "While it runs" "The current flows only for a short time near each peak of the AC. For the rest, C1 gives what is needed."
+  zoom "Pulling the plug" "P does not go to 0 V at once. R2 empties C1 little by little."
+  note "The very first part of a phone charger or an adapter. Before a small transformer keeps you apart from the mains, the AC is rectified as it is, to about 140 V DC."
+  note "What follows switches this DC on and off about 100000 times a second and brings it down to 5 V or so with a small transformer. The faster it switches, the smaller that can be."
+  note "Plugged in with C1 empty, it takes a large current for a moment. That is the spark you sometimes see at the socket."
+  why "Why not a transformer first" "One for 50 Hz is large and heavy. With DC first and much faster switching after it, a transformer the size of a fingertip will do. That is why old adapters were heavy and chargers now are small."
+  care "Never open one, even unplugged" "About 140 V stay on C1. If what follows does not run, they can stay for minutes. Never take a broken adapter apart to mend it."
+  care "It draws more current than its watts suggest" "The current is squeezed in near the peaks, so its RMS value is larger than that of a heater of the same power: a low power factor. Large supplies have a circuit that puts this right, a PFC."
+  care "This is for reading only" "Everything here can kill you if touched. On 230 V P is at 325 V, so an adapter for the whole world has a C1 that stands 400 V."
+  step "The plug went in at a peak of the AC. C1 is nearly empty at {V(P)}, and {I(SW1)} flow as into a short circuit. R1 is what holds it back."
+  step "C1 is full, and P is at {V(P)}. Only while the AC is above P do {I(SW1)} flow for a short time and top it up."
+  step "The AC is near 0 V. All the diodes block, and the current is {I(SW1)}. C1 alone gives R2 its {I(R2)}, and P has only gone down to {V(P)}."
+  step "The plug was pulled at 100 ms, 50 ms ago. P is still at {V(P)}. It is not safe right after unplugging."
+  step "With 1 Ω for R1, {I(SW1)} rush in. That damages contacts and diodes. A real one uses an NTC thermistor: a large resistance while cold, and a small one once the current has warmed it, so that little is wasted."
+  calc "The highest voltage of P. Two diodes take their share off the peak."
+  calc "About the largest current at the moment of plugging in. The 1 Ω is for the contacts of the plug."
+  calc "About how far P drops between two peaks, at most 10 ms apart: current times time over capacitance."
+  calc "How long it takes to empty, more or less, after the plug is pulled."

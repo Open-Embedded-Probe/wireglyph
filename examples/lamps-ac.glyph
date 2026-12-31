@@ -1,0 +1,56 @@
+title コンセントは並列：1 つ消しても、ほかは消えない
+V1     L    GND  ±141V 50Hz   "100 V の交流"
+LAMP1  L    A    400mA 100V   "並列"
+SW1    A    GND
+LAMP2  L    GND  400mA 100V   "並列"
+LAMP3  L    M    400mA 100V   "直列"
+LAMP4  M    B    400mA 100V   "直列"
+SW2    B    GND
+
+@drive
+  time 80m
+  SW1 on 0..40m
+  SW2 on 0..40m
+
+@show
+  wave L
+  wave LAMP2 LAMP3 together
+  at 5m
+  note "LAMP1 と LAMP2 は並列です。どちらにも同じ 100 V がかかります。家のコンセントと照明は、すべてこのつなぎ方です。"
+  note "LAMP3 と LAMP4 は直列です。100 V を 2 つで分け合うので、50 V ずつになり、暗くなります。"
+  note "真ん中の 40 ms で、SW1 と SW2 を同時に切ります。並列の LAMP2 はそのまま光り、直列の LAMP3 は LAMP4 と一緒に消えます。"
+
+@learn
+  need mains series-parallel ohm rms power
+  why "なぜ、家の配線は並列なのか" "どの電気製品にも、同じ 100 V を渡すためです。直列にすると、何をつなぐかで電圧が変わり、1 つのスイッチを切ると全部が止まります。並列なら、それぞれを別々に使えます。"
+  care "並列では、電流が足し算になる" "つなぐ数を増やすと、1 つずつの電流は変わりませんが、元の線には合計が流れます。線が耐えられる電流を超えると熱くなります。「[たこ足配線：コードと差し込み口が熱くなる](power-strip.html)」で見られます。"
+  care "本物のランプは、暗い時に抵抗が下がる" "ここでは、ランプをいつも同じ抵抗として計算しています。白熱電球は冷えていると抵抗が小さいので、直列にした時の電流は、この図より多くなります。"
+  care "読むための図です" "コンセントの 100 V は、触れると命にかかわります。自分で組まないでください。家の中の配線の工事には、電気工事士の資格が要ります。"
+  step 5m "交流の頂上です。並列の LAMP2 には L の {V(L)} がそのままかかり、{I(LAMP2)} が流れています。直列の LAMP3 と LAMP4 には半分ずつかかるので、電流も半分の {I(LAMP3)} です。"
+  step 25m "次の頂上でも同じです。LAMP3 を通った電流は、そのまま LAMP4 を通ります。直列では、電流はどこでも同じ {I(LAMP4)} です。"
+  step 45m "40 ms で、SW1 と SW2 を切りました。LAMP1 は消えましたが、並列の LAMP2 には {I(LAMP2)} が流れ続けています。直列の方は、LAMP4 の道が切れたので、LAMP3 も {I(LAMP3)} になりました。"
+  calc 100V * 0.4A W "並列の 1 つが使う電力です。電圧の実効値 × 電流の実効値です。40 W の電球と同じです。"
+  calc 50V * 0.2A W "直列の 1 つが使う電力です。電圧も電流も半分なので、電力は 4 分の 1 になります。"
+
+@style
+  lang ja
+
+@text en
+  title Sockets are in parallel: turn one off, and the others stay on
+  V1 "100 V AC"
+  LAMP1 "parallel"
+  LAMP2 "parallel"
+  LAMP3 "in series"
+  LAMP4 "in series"
+  note "LAMP1 and LAMP2 are in parallel: both get the same 100 V. All sockets and lights in a home are wired this way."
+  note "LAMP3 and LAMP4 are in series. They share the 100 V, 50 V each, and are dimmer."
+  note "In the middle, at 40 ms, SW1 and SW2 open together. LAMP2 in parallel stays on; LAMP3 in series goes out with LAMP4."
+  why "Why homes are wired in parallel" "So that everything gets the same voltage. In series it would depend on what else is plugged in, and turning one thing off would stop them all. In parallel each works by itself."
+  care "In parallel the currents add up" "One more thing changes nothing for the others, but the wire that feeds them carries the sum. Beyond what a wire can take, it gets hot. See [Too much on one power strip: the cord and the socket get hot](power-strip.html)."
+  care "A real bulb has less resistance when dim" "Here a lamp is always the same resistance. A cold filament has much less, so two bulbs in series take more than shown here."
+  care "This is for reading only" "Mains voltage can kill. Do not build this. In many countries only a licensed electrician may work on the wiring of a home."
+  step "The peak of the AC. LAMP2 in parallel gets all {V(L)} of L, and {I(LAMP2)} flow. LAMP3 and LAMP4 in series get half each, so their current is half too: {I(LAMP3)}."
+  step "The same at the next peak. What went through LAMP3 goes on through LAMP4: in series the current is the same everywhere, {I(LAMP4)}."
+  step "At 40 ms SW1 and SW2 opened. LAMP1 went out, but {I(LAMP2)} still flow in LAMP2, in parallel. In series the way through LAMP4 is broken, so LAMP3 has {I(LAMP3)} too."
+  calc "The power of one in parallel: the RMS voltage times the RMS current. A 40 W bulb."
+  calc "The power of one in series. Half the voltage and half the current make a quarter of the power."

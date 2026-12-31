@@ -1,0 +1,51 @@
+title 交流で LED を光らせる：通電ランプ
+V1     L    GND  ±141V 50Hz   "100 V の交流"
+R1     L    A    33k
+LED1   A    GND  2V
+D1     GND  A
+
+@drive
+  time 40m
+
+@show
+  slider R1 10k..100k
+  toggle D1
+  wave A
+  wave LED1 D1 together
+  at 5m
+  note "電源が来ていることを知らせる、小さな LED です。スイッチやタップの「通電ランプ」に使われています。"
+  note "交流の片方の向きでは LED1 が光り、反対の向きでは D1 が電流を通します。D1 は光りませんが、LED1 を守っています。"
+  note "LED1 は 1 秒に 50 回点滅しています。目には、続けて光っているように見えます。"
+
+@learn
+  need mains led diode ohm power max-rating
+  why "なぜ、D1 が要るのか" "LED は、逆向きの電圧に弱いからです。多くの LED は、逆向きに 5 V までしか耐えられません。D1 がないと、反対の向きの時に 141 V がそのまま LED1 にかかり、壊れます。"
+  care "R1 は、熱と耐圧で選ぶ" "R1 には、交流のほぼ全部がかかります。熱は約 0.3 W なので 1 W の品にし、耐圧 250 V 以上のものを選びます。小さな抵抗 1 本では足りないことが多く、2 本を直列にして分けることもあります。"
+  care "少ない電流でよく光る LED を使う" "R1 を小さくすれば明るくなりますが、熱はその分だけ増えます。1 mA ほどでも見える、高輝度の LED を選ぶ方が得です。"
+  care "読むための図です" "LED の足にも、R1 の足にも、触れると命にかかわる電圧が来ています。自分で組まず、完成品の表示灯を使います。"
+  step 5m "交流の頂上です。L の 141 V のほとんどが R1 にかかり、A は {V(A)} しかありません。LED1 に {I(LED1)} が流れて光っています。"
+  step 10m "交流が 0 V を通ります。電流は {I(LED1)} になり、LED1 は一瞬消えます。"
+  step 15m "向きが逆になりました。電流は D1 を通って {I(D1)} 流れます。D1 が A を {V(A)} に保つので、LED1 には、耐えられる 5 V よりずっと小さな電圧しかかかりません。"
+  step 15m D1=off "D1 を外しました。電流の道がなくなり、A は {V(A)} まで下がります。この電圧が、逆向きに LED1 へかかります。本物の LED は、ここで壊れます。"
+  calc (V1 - LED1) / R1 A "頂上で LED1 に流れる電流です。141 V に比べて LED の 2 V は小さいので、ほとんど R1 だけで決まります。"
+  calc 100V ^ 2 / R1 W "R1 から出る平均の熱です。実効値の 2 乗 ÷ 抵抗で計算します。"
+
+@style
+  lang ja
+
+@text en
+  title An LED on AC: a lamp that shows there is power
+  V1 "100 V AC"
+  note "A small LED that shows there is power, as in switches and power strips."
+  note "One way round, LED1 lights. The other way round, D1 lets the current through: it gives no light, but it protects LED1."
+  note "LED1 goes on and off 50 times a second. To the eye it is always on."
+  why "Why D1 is needed" "An LED stands little voltage the wrong way round, mostly no more than 5 V. Without D1 all of the 141 V would stand across LED1 the wrong way, and it would be destroyed."
+  care "Choose R1 by its heat and its voltage" "R1 gets nearly all of the AC. Its heat is about 0.3 W, so take one for 1 W, and for 250 V or more. One small resistor is often not enough, and two in series share it. With 230 V, the heat of the same R1 is five times as much."
+  care "Take an LED that is bright on little" "A smaller R1 makes it brighter, and hotter just as much. A bright LED that can be seen at about 1 mA is the better choice."
+  care "This is for reading only" "Both the LED and R1 have a deadly voltage on their legs. Do not build it: buy a finished indicator."
+  step "The peak of the AC. Nearly all of the 141 V of L stands across R1, and A is only at {V(A)}. LED1 lights with {I(LED1)}."
+  step "The AC passes 0 V. The current is {I(LED1)}, and LED1 goes dark for a moment."
+  step "The other way round, {I(D1)} flow through D1. It keeps A at {V(A)}, so LED1 has far less across it than the 5 V it can stand."
+  step "Without D1 there is no way for the current, and A goes down to {V(A)}. All of that stands across LED1 the wrong way round. A real one is destroyed here."
+  calc "The current of LED1 at the peak. The 2 V of the LED are little beside 141 V, so R1 decides nearly alone."
+  calc "The average heat of R1: the RMS value squared, over the resistance."

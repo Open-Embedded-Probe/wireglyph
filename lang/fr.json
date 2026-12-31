@@ -80,6 +80,8 @@
   "photo": "le courant du phototransistor et de la photodiode est celui à {0} lx et est proportionnel à la lumière",
   "solar": "le courant d’une cellule solaire est proportionnel à la lumière et chute vite au-delà d’environ 80 % de sa tension",
   "tvs": "une diode TVS conduit {0} à sa tension, dans les deux sens",
+  "diac": "un diac s’amorce à sa tension, dans les deux sens ; il reste alors {0} de moins à ses bornes, jusqu’à ce que son courant ait presque disparu",
+  "varistor": "une varistance conduit 1 mA à sa tension, dans les deux sens, et 50 A à environ 1,7 fois celle-ci",
   "timer": "un temporisateur 555 passe à High quand {0} descend sous un tiers de son alimentation, et à Low quand {1} dépasse les deux tiers",
   "bipolar": "le High d’un {0} est environ {1} sous son alimentation à 1 mA ; à Low il a {2}, sa broche de décharge {3}",
   "cmos": "la sortie d’un {0} a {1} à High et {2} à Low, sa broche de décharge {3}",

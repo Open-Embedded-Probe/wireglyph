@@ -29,6 +29,9 @@ pin GPS.TX  RXD  output
 
 @learn
   need high-low output-pin input-pin binary uart rc-time
+  why "なぜ、ふだんの線が High なのか" "線が切れたり相手の電源が落ちたりした時と、何も送っていない時を見分けやすいからです。最初の Low が「今から始まる」という合図にもなります。"
+  care "TX と RX は、交差させる" "送る端子どうしをつなぐと、出力がぶつかります。基板の印刷が「相手につなぐ先」を書いている場合もあるので、文字が出ない時は、まず 2 本を入れ替えてみます。"
+  care "化けた文字が出たら、速さを疑う" "速さの設定が違うと、文字は届くのに読めません。水晶を使わず中の発振だけで動くマイコンでは、温度で速さが数 % ずれることもあります。"
   step 10u "まだ何も送っていません。TX はどちらも High を出し続けるので、TXD は {V(TXD)}、RXD は {V(RXD)} です。High で待つと決めてあるので、Low になった瞬間が「始まり」だと分かります。"
   step 24u "20 µs に MCU の TX が Low になりました。これがスタートビットです。TXD は {V(TXD)} まで下がり、GPS はこの下がった瞬間から時間を数え始めます。1 ビットは 8.68 µs です。"
   step 33u "始まりから 1.5 ビット後で、いちばん下の桁の真ん中です。TXD は {V(TXD)} で、GPS は 1 と読みます。続く 5 ビットは Low なので、線が動かなくても、GPS は時間だけを頼りに 0 を 5 つ数えます。"
@@ -55,6 +58,9 @@ pin GPS.TX  RXD  output
   note "There is no clock, so both parts are set to the same length of a bit: 8.68 µs at 115200 bps. The receiver counts the time from the start and reads in the middle of each bit. If the lengths differ by as much as 5 %, it may read the neighbour of one of the last bits."
   note "The GND of the two parts is joined as well. A part with another voltage is not connected directly, but through a divider or the like."
   note "Eight bits, no parity and one stop bit is written 8N1 and is the most common. There may also be a parity bit, which helps to find mistakes, or two stop bits; both sides have to be set alike. If the receiver cannot keep up, the lines RTS and CTS ask the other side to wait."
+  why "Why the line rests at High" "That way a broken wire or a dead partner can be told from one that simply sends nothing. The first Low also serves as the sign that something begins."
+  care "Cross TX and RX" "Two outputs joined together fight each other. Some boards are marked with where the wire goes instead, so if nothing arrives, first try swapping the two."
+  care "Garbled letters point to the speed" "With the wrong speed, letters arrive but make no sense. An MCU that runs on its internal oscillator, without a crystal, may also drift by some percent with temperature."
   step "Nothing is sent yet. Both TX pins hold their lines High, so TXD is at {V(TXD)} and RXD at {V(RXD)}. Because waiting means High, the moment a line goes Low can only be a start."
   step "At 20 µs the TX of the MCU went Low. This is the start bit. TXD is down at {V(TXD)}, and the GPS counts the time from the instant it fell. One bit lasts 8.68 µs."
   step "One and a half bits after the start: the middle of the lowest bit. TXD is at {V(TXD)}, and the GPS reads a 1. The next five bits are all Low. The line does not move, and the GPS counts five 0s by time alone."

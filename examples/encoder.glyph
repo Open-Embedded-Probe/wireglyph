@@ -34,6 +34,9 @@ pin MCU.D3  B  input
 @learn
   need pull-up input-pin bounce rc-time high-low
   need "ロータリーエンコーダー" "回した向きと量を、2 つの接点で知らせるつまみです。1 目盛り回すごとに、2 つの接点がどちらも 1 回ずつ閉じて開きますが、少しだけずらしてあります。何度でも同じ向きに回せます。今の位置は分からないので、動いた数をプログラムで数えます。"
+  why "なぜ、接点が 2 つ要るのか" "1 つだけでは、回った回数は分かっても、向きが分からないからです。少しずらした 2 つ目があると、どちらが先に動いたかで向きが決まります。"
+  care "割り込みだけに頼ると、数えすぎる" "はね返りのたびに割り込みがかかるからです。1 ms ほどの間隔で A と B を読み、前の状態からありえない変わり方は捨てる方法が、確実です。"
+  care "右と左が逆になっても、故障ではない" "A と B のつなぎ方は、品によって違います。逆に数える時は、A と B の線を入れ替えるか、プログラムで符号を変えます。"
   step 4m "つまみが止まっている間は、接点が 2 つとも開いています。A は R1 で {V(A)}、B は R2 で {V(B)} です。どちらも High です。"
   step 7.7m "右に回すと、先に SW1 が閉じます。C1 が空になって A は {V(A)} に下がりますが、SW2 はまだ開いているので、B は {V(B)} です。プログラムは、A が下がった時に B を読み、High なので「右に 1 つ」と数えます。"
   step 10m "続いて SW2 も閉じ、B も {V(B)} になります。両方が Low の間は、VDD から R1 と R2 のそれぞれを通って GND へ、{I(R1)} ずつ流れます。"
@@ -57,6 +60,9 @@ pin MCU.D3  B  input
   note "They are contacts, so they bounce as those of a button do. Without C1 and C2, one step is counted as several. If they are too large, A and B no longer follow a knob that is turned fast."
   note "With some of them, one click takes A and B all the way round, with others only half way. If you count only the Lows of A, the latter kind counts one for two clicks. Count every change of A and B, and one round gives four."
   need "A rotary encoder" "A knob that tells which way and how far it is turned, by means of two contacts. For each step, both contacts close and open once, but a little apart from each other. It can be turned the same way for ever. It does not tell where it stands, so the program counts the steps."
+  why "Why there are two contacts" "One alone tells how far the knob turned, but not which way. With a second one a little out of step, the one that moves first gives the direction."
+  care "Interrupts alone count too much" "Each bounce sets one off. It is safer to read A and B every ms or so, and to drop any change that cannot follow from the last state."
+  care "Counting backwards is no fault" "Which contact is A and which is B differs from part to part. Swap the two wires, or change the sign in the program."
   step "While the knob stands still both contacts are open. R1 holds A at {V(A)} and R2 holds B at {V(B)}: both High."
   step "Turned right, SW1 closes first. C1 empties and A drops to {V(A)}, while SW2 is still open and B is at {V(B)}. The program reads B when A falls; it is High, so it counts one to the right."
   step "Then SW2 closes too and B goes to {V(B)}. While both are Low, {I(R1)} flows from VDD to GND through each of R1 and R2."

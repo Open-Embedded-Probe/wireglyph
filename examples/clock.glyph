@@ -23,6 +23,9 @@ pin MCU.CLK  OUT  input
 
 @learn
   need high-low gate hysteresis capacitor rc-time frequency
+  why "なぜ、ひとりでに動き続けるのか" "出力が入力を追いかけさせ、入力が境目に着くたびに出力が逆になるからです。どこにも落ち着く点がないので、止まりません。"
+  care "R1 を小さくしすぎない" "R1 が小さいと、NOT1 の出力が大きな電流を出し続けます。1 kΩ 以上にし、速さは C1 の方で合わせます。"
+  care "シュミットトリガーの品を選ぶ" "同じ NOT でも、74HC04 は普通の入力、74HC14 がシュミットトリガーです。普通の品では、途中の電圧で止まったり、とても速く揺れたりします。"
   step 0.1m "はじめ、C1 は空で IN が低いので、NOT1 は OUT を High にします。OUT と IN の差が R1 にかかり、{I(R1)} が R1 を通って C1 に流れ込みます。IN は 0 V から上がり始め、今は {V(IN)} です。"
   step 0.9m "IN が上がるほど R1 にかかる電圧が減るので、電流は {I(R1)} に減り、上がり方もゆるくなります。IN は {V(IN)} で、上の境目（電源の 60 %）のすぐ手前です。"
   step 0.95m "IN が上の境目を超えたので、OUT は Low に変わりました。今度は C1 の方が電圧が高いので、電流は逆向きになり、C1 から R1 を通って NOT1 の出力へ流れ、GND へ抜けます。"
@@ -44,6 +47,9 @@ pin MCU.CLK  OUT  input
   note "While OUT is High, C1 is charged through R1 and IN goes up. When it comes to the upper threshold, OUT goes Low: now C1 is discharged and IN goes down. At the lower threshold OUT is High again."
   note "What matters is that the threshold is another one up than down, which is what a Schmitt trigger is. With only one, IN would come to rest close to it."
   note "Twice the R1 or the C1 makes one round take about twice as long. The thresholds differ a lot from part to part, so this is no exact clock."
+  why "Why it keeps going by itself" "The output draws the input after it, and each time the input gets to a threshold the output turns over. There is no point at which it could rest."
+  care "Do not make R1 too small" "With a small R1 the output of NOT1 has to give a large current all the time. Keep it at 1 kΩ or more and set the speed with C1."
+  care "Take one with a Schmitt trigger" "A 74HC04 has plain inputs; the 74HC14 is the one with Schmitt triggers. A plain one stops at a voltage in between, or swings wildly fast."
   step "At first C1 is empty and IN is low, so NOT1 makes OUT High. The difference between OUT and IN stands across R1, and {I(R1)} flow through it into C1. IN begins to rise from 0 V and is at {V(IN)} now."
   step "The higher IN gets, the less voltage is left across R1. The current has shrunk to {I(R1)}, and IN climbs more slowly. It is at {V(IN)}, just below the upper threshold, which is 60 % of the supply."
   step "IN has passed the upper threshold and OUT has gone Low. Now C1 has the higher voltage, so the current turns round: from C1 through R1 into the output of NOT1, and on to GND."

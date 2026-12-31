@@ -20,6 +20,9 @@ C1   OUT GND  100n
 
 @learn
   need sine frequency ohm capacitor rc-time rc-filter gain
+  why "なぜ、速い揺れだけが小さくなるのか" "C1 の電圧を変えるには、R1 を通してためる時間が要るからです。変化が速いと、たまりきる前に向きが変わります。線の鈍りと同じしくみを、わざと大きくして使っています。"
+  care "つなぐ相手の抵抗も、計算に入る" "OUT に抵抗の小さいものをつなぐと、R1 との分圧になり、電圧が下がります。境目の周波数も動きます。相手の抵抗は、R1 の 10 倍以上にするのが目安です。"
+  care "境目で急に消えるわけではない" "1 段の RC では、境目の 10 倍の速さでも約 10 分の 1 は残ります。残したい信号と消したい揺れが近い時は、段を増やすか、オペアンプのフィルターを使います。"
   step 2m "IN が 0 V を通って上がっていく所です。OUT は {V(OUT)} で、IN より低いので、電流が IN から R1 を通って C1 へ {I(R1)} 流れ込み、OUT を引き上げています。"
   step 2.25m "IN が頂点の {V(IN)} に来ました。C1 は R1 を通してしか充電されないので、OUT はまだ {V(OUT)} です。差が残っているので、IN が下がり始めても、OUT はもう少し上がり続けます。"
   step 2.34m "下がってきた IN と、上がってきた OUT が、{V(OUT)} で出会いました。差がなくなって電流が止まるので、ここが OUT の頂点です。IN の頂点より低く、遅れています。"
@@ -40,6 +43,9 @@ C1   OUT GND  100n
   note "V1 gives a signal that goes smoothly to and fro between -1 V and 1 V, a sine wave. 1 kHz is a thousand times a second."
   note "While the signal is slow, C1 charges and discharges in time and OUT is nearly the same as IN. A fast one is too much for it: OUT becomes smaller, and late. Only what is slow gets through, so this is called a low-pass filter."
   note "The frequency where that changes is 1 / (2π × R1 × C1), here about 1.6 kHz. There OUT swings about 70 % as far as IN. It is where the line in the graph over frequency begins to go down. A signal ten times as fast comes out at about a tenth."
+  why "Why only the fast ripple gets smaller" "To change the voltage of C1, charge has to come through R1, and that takes time. A fast signal turns round before C1 is full. It is the same thing that blunts a signal on a wire, made larger on purpose."
+  care "What you connect counts as well" "Anything of a low resistance on OUT makes a divider with R1. The voltage falls, and the corner moves too. As a guide, let it be at least 10 times R1."
+  care "It does not cut off sharply" "With a single RC, about a tenth is still left at 10 times the corner. If what you want and what you do not are close together, use more stages or a filter with an op-amp."
   step "IN is just passing 0 V on its way up. OUT is lower, at {V(OUT)}, so {I(R1)} flow from IN through R1 into C1 and lift OUT."
   step "IN is at its peak, {V(IN)}. C1 can only be charged through R1, so OUT has got to {V(OUT)} yet. A difference is left, so OUT goes on rising for a while though IN begins to fall."
   step "IN on its way down and OUT on its way up have met at {V(OUT)}. There is no difference and the current stops, so this is the peak of OUT. It is lower than that of IN, and later."

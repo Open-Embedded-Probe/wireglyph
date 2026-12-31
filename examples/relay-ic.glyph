@@ -35,6 +35,9 @@ pin DR1.COM  VCC  power
 @learn
   need relay inductor bjt open-drain freewheel max-rating
   need "ダーリントン接続" "トランジスターを 2 つ重ね、1 つ目が流した電流を 2 つ目のベースに入れる組み方です。増幅が 2 回かかるので、1 mA に足りない入力で数百 mA を動かせます。その代わり、2 つ目のベースに約 0.7 V が要るので、オンにしても出力は約 0.7 V より下がりません。"
+  why "なぜ、ダイオードを付けなくてよいのか" "IC の中に、出力ごとのダイオードが入っているからです。その先が COM に集まっているので、COM をコイルの電源につないだ時だけ働きます。"
+  care "500 mA は、1 つだけ使う時の値" "7 つを同時に使うと、GND の端子に電流が集まり、IC も熱くなります。全部の合計は 2.5 A までで、長くオンにする時は、1 つあたりの電流をもっと小さくします。データシートの図で確かめます。"
+  care "GND の線を太くする" "コイルの電流はすべて IC の GND から出ます。マイコンと同じ細い線で戻すと、GND の電圧が揺れて、誤動作のもとになります。"
   step 2m "IN1 も IN2 も Low です。DR1 の中のトランジスターはすべてオフで、C1 と C2 は離されています。C1 は L1 を通して {V(C1)} になっていて、L1 に電流は流れません。"
   step 6m "D5 が High になると、IN1 から DR1 に {I(MCU.D5)} が入り、1C が C1 を {V(C1)} まで引き下げます。残りの {V(VCC,C1)} が L1 にかかり、電流が増え始めて、ここで {I(L1)} です。VCC から L1、DR1 を通って GND へ流れます。"
   step 20m "コイルの電流は {I(L1)} に落ち着きました。D6 も High にしたので、C2 も下がり、LOAD1 に {I(LOAD1)} が流れています。C2 は {V(C2)} です。電流が多い分、C1 の {V(C1)} より少し高くなります。"
@@ -62,6 +65,9 @@ pin DR1.COM  VCC  power
   note "There is one COM for all seven. With loads on 12 V and on 5 V, join it to the highest, 12 V. On 5 V, a current would flow from the 12 V side into the 5 V supply even while all is off."
   note "Besides relays that need a current for as long as they are on, there are latching ones: a short pulse switches them, and they stay. They suit batteries. A solid state relay (SSR) has a semiconductor instead of contacts. It makes no noise and does not wear, but some voltage is left across it, which makes heat, and a little current gets through when it is off."
   need "Darlington pair" "Two transistors stacked so that the current of the first goes into the base of the second. It is amplified twice, and less than 1 mA at the input can switch several hundred mA. In return the base of the second needs about 0.7 V, so even when on the output does not come down below about 0.7 V."
+  why "Why no diode is added" "There is one for each output inside the IC. They all lead to COM, so they only work once COM is joined to the supply of the coils."
+  care "500 mA is for one at a time" "With all seven on, their current meets in the GND pin and the IC gets hot. The total must stay below 2.5 A, and for long times each may carry much less. The datasheet has a graph for it."
+  care "Give it a good GND wire" "The current of every coil leaves through the GND of the IC. Led back over the same thin wire as the MCU, it shifts the GND and makes trouble."
   step "IN1 and IN2 are both Low. All the transistors in DR1 are off and have let go of C1 and C2. C1 is at {V(C1)} through L1, and no current flows in L1."
   step "D5 goes High. {I(MCU.D5)} go from IN1 into DR1, and 1C pulls C1 down to {V(C1)}. The other {V(VCC,C1)} stand across L1. The current begins to grow and is {I(L1)} here. It flows from VCC through L1 and DR1 to GND."
   step "The current of the coil has settled at {I(L1)}. D6 is High as well, so C2 is down too and {I(LOAD1)} flow in LOAD1. C2 is at {V(C2)}: with more current it is a little higher than C1 with its {V(C1)}."

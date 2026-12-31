@@ -28,6 +28,9 @@ pin U1.ECHO  ECHO  output
 @learn
   need divider ohm output-pin max-rating level-shift interrupt
   need "音の速さと距離" "音は、空気の中を 1 秒に約 343 m（20 ℃ の時）進みます。1 cm 進むのに約 29 µs です。物に当たって返ってくる音は、行きと帰りで距離の 2 倍を進むので、かかった時間の半分で計算します。"
+  why "なぜ、距離を時間で測れるのか" "音の速さが、ほぼ決まっているからです。光に比べてとても遅いので、マイコンでも楽に測れる ms の長さになります。"
+  care "返ってこない時に、待ち続けない" "何もない方向では、ECHO がいつまでも変わらなかったり、とても長くなったりします。プログラムでは、30 ms ほどで打ち切って「遠い」とします。"
+  care "1 回の値を信じない" "音は広がるので、横の壁や机の端が先に返ることがあります。数回測って、真ん中の値を使います。2 つ以上使う時は、同時に鳴らさず順番に測ります。"
   step 50u "TRIG は {V(TRIG)}、ECHO も {V(ECHO)} です。U1 は、頼まれるのを待っています。R1 と R2 に電流は流れていません。"
   step 105u "MCU が TRIG を 10 µs の間 {V(TRIG)} にします。U1 はこれを High と読み、測り始めます。TRIG は U1 の入力なので、電流はほとんど流れません。"
   step 200u "U1 は、40 kHz の音を 8 回分出しています。音が出終わるまでの約 200 µs の間、ECHO はまだ {V(ECHO)} です。"
@@ -52,6 +55,9 @@ pin U1.ECHO  ECHO  output
   note "An HC-SR04 runs on 5 V, and so ECHO goes up to 5 V. Wired straight to an MCU at 3.3 V, that is more than its pin can stand. R1 and R2 leave two thirds of it, some 3.3 V. The way to TRIG works with 3.3 V as it is."
   note "How fast sound is goes with the temperature: 10 °C make a difference of some 2 %. From something soft, or a surface askew, it may not come back at all. Leave 60 ms or more before measuring again."
   need "How fast sound is, and distance" "Sound goes about 343 m in a second through air at 20 °C, which is some 29 µs for 1 cm. A sound that comes back from something has gone the distance twice, there and back, so half of the time counts."
+  why "Why time tells the distance" "The speed of sound hardly changes. It is so slow compared with light that the times are some ms, which an MCU measures with ease."
+  care "Do not wait for ever" "Where nothing sends the sound back, ECHO may stay as it is or last very long. In the program, give up after about 30 ms and call it far away."
+  care "Do not trust a single reading" "Sound spreads, and a wall beside it or the edge of a table may answer first. Measure a few times and take the middle value. With more than one sensor, use them in turn and not together."
   step "TRIG is at {V(TRIG)} and ECHO at {V(ECHO)}. U1 waits to be asked. No current flows in R1 and R2."
   step "The MCU takes TRIG to {V(TRIG)} for 10 µs. U1 reads this as a High and begins to measure. TRIG is an input of U1, so hardly any current flows."
   step "U1 is sending out eight waves of a sound of 40 kHz. For these 200 µs or so ECHO is still at {V(ECHO)}."

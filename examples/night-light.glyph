@@ -18,6 +18,9 @@ LED1 A   K    2V  max 30mA
 
 @learn
   need voltage current ohm divider photo bjt led
+  why "なぜ、R1 と光センサーを並べるのか" "光センサーは抵抗が変わるだけで、そのままではトランジスターを動かせないからです。R1 との分圧にすると、明るさが B の電圧に変わります。"
+  care "自分の光を見せない" "LED1 の光が LDR1 に当たると、明るいと思って消え、消えると暗いのでまた点きます。向きを変えるか、間に仕切りを入れます。"
+  care "点く明るさは、部品と気温で変わる" "CdS セルの抵抗は品ごとに大きく違い、Q1 のベースの電圧も気温で動きます。使う場所で R1 を決めるか、R1 の一部を可変抵抗にします。CdS はカドミウムを含むので、製品ではフォトトランジスターに置き換えることが多いです。"
   step "100 lx の部屋では、LDR1 は約 2 kΩ です。電源から R1 を通ってきた {I(R1)} は、すべて LDR1 を通って GND へ抜けます。R1 の方がずっと大きいので、B は {V(B)} にしかなりません。"
   step "Q1 のベースとエミッターの間は、約 0.6 V になるまで電流をほとんど通しません。B は {V(B)} なので、Q1 はオフです。LED1 の先が GND につながらず、LED1 には電流が流れないので、消えています。"
   step LDR1=10lx "10 lx まで暗くなると、LDR1 は 10 kΩ に増えます。受け持つ電圧も増えて、B は {V(B)} に上がります。まだ 0.6 V に足りないので、LED1 は消えたままです。"
@@ -40,6 +43,9 @@ LED1 A   K    2V  max 30mA
   note "While it is light, the current of R1 goes through LDR1 to GND, B is low and Q1 is off. As it gets dark, the resistance of LDR1 goes up, B comes over about 0.6 V, Q1 turns on and LED1 lights."
   note "R1 sets how dark it has to be. With a smaller one the light comes on earlier. Close to that point LED1 only glows. For a light that is either on or off, use a comparator, or read the voltage with an MCU."
   note "Swap R1 and LDR1 and it lights when it is bright. The value of the resistor has to be chosen anew then."
+  why "Why R1 goes with the light sensor" "The sensor only changes its resistance, which by itself moves no transistor. With R1 it makes a divider, and the brightness turns into the voltage at B."
+  care "Do not let it see its own light" "If LED1 shines on LDR1, the circuit takes it for daylight and goes out, finds it dark, and lights up again. Turn one of them away or put something in between."
+  care "Part and temperature shift the point" "The resistance of a CdS cell differs a lot from one to the next, and the base voltage of Q1 moves with temperature. Set R1 where it is used, or make part of it adjustable. CdS contains cadmium, so products often use a phototransistor instead."
   step "In a room at 100 lx LDR1 has about 2 kΩ. The {I(R1)} that come through R1 from the supply all go on through LDR1 to GND. As R1 is so much larger, B is only at {V(B)}."
   step "Between its base and emitter Q1 lets hardly any current through until there is about 0.6 V. With B at {V(B)}, Q1 is off. Nothing leads from LED1 on to GND, so LED1 has no current and is dark."
   step "As it gets dark, at 10 lx, LDR1 has 10 kΩ. It takes a larger share of the voltage and B rises to {V(B)}. That is still short of 0.6 V, so LED1 stays dark."

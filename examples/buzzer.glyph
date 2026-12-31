@@ -31,6 +31,9 @@ pin MCU.D6  P2  output
 
 @learn
   need output-pin bjt saturation frequency pwm freewheel
+  why "なぜ、2 種類あるのか" "使う目的が違うからです。鳴ったか鳴らないかだけでよい警報には、端子 1 本で済む自励式が向きます。音程が要るなら、プログラムで速さを決められる他励式を選びます。"
+  care "自励式には、＋と−がある" "中に回路が入っているので、逆につなぐと鳴らず、壊れることもあります。＋の印か、長い足を電源の側につなぎます。"
+  care "音の大きさは、高さで大きく変わる" "ブザーには、いちばんよく鳴る高さ（2〜4 kHz が多い）があります。そこから外れると、同じ電流でもずっと小さくなります。データシートの値に合わせます。"
   step 0.5m "D5 も D6 も Low です。Q1 も Q2 もオフなので、どちらのブザーにも電流は流れません。"
   step 1.2m "D5 が High になり、Q1 がオンです。BZ1 には {V(VCC,C1)} がかかり、{I(BZ1)} が流れます。この後は D5 が High のままでも、BZ1 が自分で音を作ります。"
   step 2.05m "D6 も High の間です。Q2 がオンで、SPK1 に {I(SPK1)} が流れ、中の磁石が振動板を引きます。D6 が出す {I(R2)} では足りないので、Q2 が電源から流します。"
@@ -54,6 +57,9 @@ pin MCU.D6  P2  output
   note "For a mere signal an active one is easier. To change the pitch or play a tune, take a passive one. If that is simply left on, it clicks once and then only takes current."
   note "The two look alike. If it keeps sounding on a battery, it is an active one. Magnetic ones take some tens of mA or more and need a transistor. Passive piezo ones take very little, and some can go straight on a pin."
   note "Magnetic ones have a coil inside. D1 across it takes care of the high voltage at the moment it is switched off. Here SPK1 is worked out as a plain resistor."
+  why "Why there are two kinds" "They serve different ends. For an alarm that either sounds or does not, the active kind needs only a pin that goes High. For a tune, take the passive one and let the program set the speed."
+  care "The active kind has a plus and a minus" "There is a circuit inside, and the wrong way round it stays silent or breaks. The side marked +, or the longer leg, goes to the supply."
+  care "How loud it is depends on the pitch" "A buzzer has one pitch at which it is loudest, often 2 to 4 kHz. Away from it the same current gives much less sound. Go by the datasheet."
   step "D5 and D6 are both Low. Q1 and Q2 are off, and neither buzzer has a current."
   step "D5 has gone High and Q1 is on. BZ1 has {V(VCC,C1)} across it and takes {I(BZ1)}. From here on D5 just stays High; BZ1 makes its sound by itself."
   step "D6 is High as well. Q2 is on, {I(SPK1)} flow in SPK1, and the magnet inside pulls its plate. The {I(R2)} that D6 gives would not do, so Q2 lets the supply do it."

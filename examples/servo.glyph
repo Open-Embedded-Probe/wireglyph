@@ -23,6 +23,9 @@ pin SERVO1.PWM SIG  input
 
 @learn
   need servo pwm high-low motor
+  why "なぜ、パルスを送り続けるのか" "サーボは、パルスが来るたびに今の角度と比べて、ずれを直しているからです。止めると、多くの品は力を抜き、押されると動いてしまいます。"
+  care "動かすとマイコンがリセットする時は、電源を疑う" "SG90 でも、動けない状態では数百 mA を取ります。電源を分けるか、余裕のある 5 V を使い、サーボのそばに 100〜470 µF を足します。2 つ以上なら、同時に動かし始めないようにします。"
+  care "起動した直後に、急に動くことがある" "マイコンが動き始めるまで、信号の線は浮いています。人や物に当たると危ない使い方なら、信号の線に 10 kΩ のプルダウンを付け、電源は後から入れます。"
   step 11m "MCU の PWM 端子が High になり、SIG は {V(SIG)} です。このパルスは 10 ms に始まり、1.5 ms 続きます。SERVO1 は、SIG が High の間の長さを測ります。"
   step 15m "パルスが終わり、SIG は {V(SIG)} です。SERVO1 は 1.5 ms と測ったので、目標は真ん中（0°）です。中のセンサーで今の角度を調べ、差がなければモーターを止めておきます。"
   step 51m "同じパルスが 20 ms ごとに来ます。長さが変わらないので、目標も変わりません。誰かが軸を押して動かすと、SERVO1 は差を見つけて、元の角度へ戻そうとします。"
@@ -46,6 +49,9 @@ pin SERVO1.PWM SIG  input
   note "The 1 ms and 2 ms of its datasheet are only a guide: many go on from 0.5 to 2.4 ms. Pushing against its end for long does it harm, so widen the range little by little."
   note "3.3 V is enough for the signal, but its motor runs on 5 V and takes a large current as it starts. Do not take that from the 3.3 V of the MCU: use another 5 V, and join its GND to that of the MCU."
   note "With a continuous rotation servo, the width of the pulse does not set an angle but which way and how fast it turns. At 1.5 ms it stands still."
+  why "Why the pulses go on and on" "With each pulse the servo compares where it is with where it should be, and corrects it. Without them most servos go limp and give way when pushed."
+  care "If the MCU resets when it moves, look at the supply" "Even an SG90 takes some hundred mA when it cannot move. Use a supply of its own or a stronger 5 V, and add 100 to 470 µF beside it. With several, do not start them all at once."
+  care "It may jump at power-on" "Until the MCU is running, the signal line floats. Where a sudden move could hurt someone, add a pull-down of 10 kΩ to it and turn on the supply of the servo last."
   step "The PWM pin of the MCU has gone High, and SIG is at {V(SIG)}. This pulse began at 10 ms and lasts 1.5 ms. SERVO1 measures how long SIG is High."
   step "The pulse is over, and SIG is at {V(SIG)}. SERVO1 measured 1.5 ms, so its goal is the middle, 0°. A sensor inside tells it its angle, and if there is no difference the motor stays still."
   step "The same pulse comes every 20 ms. Its length does not change, and nor does the goal. If someone pushes the shaft aside, SERVO1 finds a difference and tries to turn back."

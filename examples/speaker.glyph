@@ -23,6 +23,9 @@ pin MCU.OUT  OUT  output
 @learn
   need ohm bjt saturation output-pin frequency power
   need "スピーカー" "中のコイルに電流を流すと、磁石との間に力が生まれて、紙などでできた板（コーン）が動きます。電流が増えたり減ったりするたびに板が動いて空気を押し、音になります。1 秒間に繰り返す回数が音の高さで、電流の変化の大きさが音の大きさです。8 Ω などの値は、コイルのおよその抵抗です。"
+  why "なぜ、スピーカーを電源の側に置くのか" "Q1 は GND 側のスイッチとして使うのが簡単だからです。3.3 V の端子でも、しっかりオンにできます。スピーカーから見れば、どちらの側で切っても音は同じです。"
+  care "鳴らさない時は、必ず Low にする" "High のままだと、音は出ないのに約 0.1 A が流れ続け、スピーカーと R2 が熱くなります。音を止める処理の最後に、端子を Low に戻します。"
+  care "スピーカーにもコイルがある" "切った瞬間に高い電圧が出ます。図のような小さなものでも、逆向きのダイオードを並べておくと、Q1 を傷めずに済みます。"
   step 0.2m "OUT は Low です。Q1 のベースは {V(B)} でオフなので、電流は流れません。SPK1 の両端はどちらも 5 V で、スピーカーの板は元の位置にあります。"
   step 0.7m "OUT が High になると、R1 を通って {I(R1)} が Q1 のベースに流れ、Q1 がオンになります。VCC から SPK1、R2、Q1 を通って {I(SPK1)} が流れ、板が一方へ押されます。"
   step 0.7m "SPK1 の両端は {V(VCC,S)}、R2 の両端は {V(S,C)} です。同じ電流が流れるので、電圧は抵抗の比で分かれます。R2 が大半を受け持って、電流を抑えています。"
@@ -44,6 +47,9 @@ pin MCU.OUT  OUT  output
   note "A speaker has only 8 Ω. Wired to a pin of the MCU it would take more current than the pin is made for, so Q1 carries it instead. R2 keeps the current down: the smaller it is, the louder the tone."
   note "Buzzers make sounds, too. An active one gives its own tone as soon as it has a voltage. A passive one is like a speaker: how fast you switch it sets the tone."
   need "Speaker" "A current in the coil inside makes a force against a magnet, and that moves the cone, a sheet of paper or the like. As the current rises and falls the cone moves and pushes the air, which makes sound. How often this repeats in a second is the pitch, and how much the current changes is the loudness. A value such as 8 Ω is roughly the resistance of the coil."
+  why "Why the speaker is on the side of the supply" "Q1 is easiest to use as a switch towards GND, where a pin of 3.3 V turns it fully on. For the speaker it makes no difference which side is switched."
+  care "When silent, go back to Low" "At High there is no sound, but about 0.1 A goes on flowing and warms the speaker and R2. End every sound by setting the pin to Low."
+  care "A speaker has a coil too" "It gives a high voltage at the moment of turning off. Even with a small one, a diode across it, pointing the other way, keeps Q1 safe."
   step "OUT is Low. The base of Q1 is at {V(B)}, so Q1 is off and no current flows. Both ends of SPK1 are at 5 V, and the cone of the speaker is at rest."
   step "OUT goes High. {I(R1)} flow through R1 into the base of Q1, and Q1 turns on. {I(SPK1)} flow from VCC through SPK1, R2 and Q1, and the cone is pushed one way."
   step "{V(VCC,S)} stand across SPK1 and {V(S,C)} across R2. The same current flows in both, so the voltage parts by their resistances. R2 takes most of it and so keeps the current down."

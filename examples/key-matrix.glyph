@@ -39,6 +39,9 @@ pin MCU.COL3  COL3  input
 
 @learn
   need ohm pull-up input-pin open-drain matrix high-low
+  why "なぜ、1 行ずつ順番に読むのか" "全部の行を一度に引くと、どの列のボタンかは分かっても、どの行かが分からないからです。1 行だけを引けば、行と列の両方が決まります。人の指はゆっくりなので、順番に読んでも間に合います。"
+  care "3 つ以上押すと、押していないキーが見える" "四角形の 3 つの角を押すと、電流が回り込んで、残りの角も押したように見えます。同時に押す使い方なら、キーごとにダイオードを付けます。"
+  care "行を変えたら、少し待ってから列を読む" "配線の容量があるので、列が High に戻るまでに、プルアップの抵抗 × 容量の時間がかかります。すぐ読むと、前の行のキーが残って見えます。"
   step 0.3m "まず、MCU が ROW1 だけを Low に引きます。押されているボタンはまだないので、列はどれも行とつながらず、プルアップ抵抗で {V(COL1)} のままです。列が全部 High なら、「1 行目は何も押されていない」と分かります。"
   step 0.8m "SW5 が押されました。でも SW5 があるのは 2 行目で、ROW2 は今、どこにもつながらずに離されています。電流の出口がないので R2 の両端に差はできず、COL2 は {V(COL2)} のままです。ボタンは、自分の行が引かれるまで見えません。"
   step 1.5m "MCU が ROW1 を離し、代わりに ROW2 を引きます。すると、VDD から R2、COL2、SW5、ROW2 と通って、MCU の端子の中から GND へ出る道ができます。{I(R2)} が流れ、3.3 V のほとんどが R2 にかかるので、COL2 は {V(COL2)} に下がります。"
@@ -60,6 +63,9 @@ pin MCU.COL3  COL3  input
   note "The rows are pulled to GND one after another, and meanwhile the columns are read. If COL2 is Low while row 2 is pulled, the button pressed is where row 2 and column 2 meet: SW5."
   note "With a pin for each button, nine buttons would take nine pins. This way three rows and three columns do, six in all. The more buttons, the more it saves: 64 of them take only 16 pins."
   note "A row that is not pulled is let go of, not driven High. Driven High, it would be joined to the row that is Low by two buttons pressed in one column, and a large current would flow."
+  why "Why one row after the other" "Pull all the rows at once and you see the column of the button, but not its row. With a single row pulled, both are known. Fingers are slow, so there is time to take them in turn."
+  care "With three keys down, a fourth appears" "Press three corners of a rectangle, and the current finds its way round to make the last corner look pressed too. If keys are held together, give each one a diode."
+  care "After changing the row, wait a little" "The wires have a capacitance, and a column takes the pull-up times that to get back to High. Read at once, and a key of the last row still seems pressed."
   step "First the MCU pulls ROW1 alone Low. No button is pressed yet, so no column is joined to a row, and the pull-ups keep them at {V(COL1)}. All columns High means: nothing is pressed in row 1."
   step "SW5 has been pressed. But it is in row 2, and ROW2 is let go of at present, joined to nothing. The current has no way out, there is no voltage across R2, and COL2 stays at {V(COL2)}. A button is not seen until its own row is pulled."
   step "The MCU lets go of ROW1 and pulls ROW2 instead. That opens a way from VDD through R2, COL2, SW5 and ROW2 into the pin of the MCU and on to GND. {I(R2)} flows, nearly all of the 3.3 V is across R2, and COL2 drops to {V(COL2)}."

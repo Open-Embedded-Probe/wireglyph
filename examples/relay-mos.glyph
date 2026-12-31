@@ -32,6 +32,9 @@ pin DR1.COMMON  VCC  power
 
 @learn
   need relay inductor mosfet open-drain freewheel ohm
+  why "なぜ、MOSFET だと残る電圧が小さいのか" "オンの MOSFET は、小さな抵抗のように働くからです。電流が少なければ、残る電圧もそれだけ小さくなります。ダーリントンのトランジスターでは、電流が少なくても 0.7 V より下がりません。"
+  care "リレーの「動く電圧」を確かめる" "3 V のリレーでも、必ず動くのは定格の 75〜80 % からという品が多いです。電池が減って電源が下がった時にも足りるかを、データシートの値で確かめます。"
+  care "電源が同じなら、動いた瞬間の落ち込みに注意" "コイルやランプに電流が流れ始めると、3.3 V の電源も少し下がります。マイコンと共用する時は、電源の近くに 100 µF ほどを足します。"
   step 2m "IN1 も IN2 も Low です。DR1 の中の MOSFET はすべてオフで、C1 は L1 を通して {V(C1)} になっています。L1 にも LOAD1 にも電流は流れません。"
   step 6m "D5 が High になると、O1 の MOSFET がオンになり、C1 を {V(C1)} まで引き下げます。3.3 V のほとんどが L1 にかかり、VCC から L1、DR1 を通って GND へ流れる電流が増え始めます。ここで {I(L1)} です。"
   step 20m "コイルの電流は {I(L1)} に落ち着きました。オンの MOSFET は約 2 Ω の抵抗と同じなので、C1 に残るのは {V(C1)} だけです。電流の多い LOAD1 の側は、{I(LOAD1)} で {V(C2)} が残ります。"
@@ -56,6 +59,9 @@ pin DR1.COMMON  VCC  power
   note "A ULN2003 leaves about 0.8 V even when it is on. With a supply of 3.3 V the coil gets some 2.5 V, with which a 3 V relay may not move. A TBD62083 leaves only the current × 2 Ω. With 27 mA that is 0.05 V, so the coil gets 3.2 V."
   note "More current leaves more: 0.2 V at 100 mA and 0.7 V at 350 mA. A ULN2003 leaves about the same at any current, so the two differ most with small ones."
   note "COMMON goes to the supply of the coil. The diodes inside lead there what the coil makes as it is switched off."
+  why "Why a MOSFET loses so little" "Turned on, it acts like a small resistor, so with little current little voltage is left on it. A Darlington transistor never gets below 0.7 V, however small the current."
+  care "Check the pick-up voltage of the relay" "Many relays are only sure to move from 75 to 80 % of their rated voltage. See from the datasheet whether that still holds when the battery runs low."
+  care "Mind the dip on a shared supply" "When the coil or the lamp comes on, the 3.3 V drop a little too. If the MCU runs on the same supply, add about 100 µF near it."
   step "IN1 and IN2 are both Low. All the MOSFETs in DR1 are off, and C1 is at {V(C1)} through L1. No current flows in L1 or LOAD1."
   step "D5 goes High. The MOSFET of O1 turns on and pulls C1 down to {V(C1)}. Almost all of the 3.3 V stands across L1, and a current from VCC through L1 and DR1 to GND begins to grow. Here it is {I(L1)}."
   step "The current of the coil has settled at {I(L1)}. A MOSFET that is on is the same as a resistor of about 2 Ω, so only {V(C1)} are left at C1. On the side of LOAD1, with its larger {I(LOAD1)}, {V(C2)} are left."

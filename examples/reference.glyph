@@ -2,7 +2,6 @@ title 電源が揺れても変わらない電圧を作る
 V1   VDD  GND  3.3V ±0.2V 1kHz  "揺れる電源"
 R1   VDD  VREF 330
 REF1 VREF GND  2.5V             "TL431"
-C1   VREF GND  100n
 R2   VDD  HALF 10k
 R3   HALF GND  10k
 part MCU 3.3V
@@ -28,6 +27,9 @@ pin MCU.AIN   HALF  analog 12bit
   need ohm divider zener kirchhoff
   need "TL431（シャントレギュレーター）" "上の端子（カソード）の電圧を、中にある正確な 2.5 V の基準と比べ、それを超えようとした分だけ電流を GND へ流す IC です。ツェナーダイオードと同じ使い方をしますが、電圧がずっと正確で、流す電流が変わってもほとんど動きません。"
   need adc
+  why "なぜ、電源を基準にしないのか" "AD 変換は、基準の電圧を物差しにして測ります。電源を物差しにすると、電池が減ったりモーターが動いたりするたびに、物差しの長さが変わってしまいます。"
+  care "TL431 に、0.1 µF を並べない" "バイパスのつもりで 0.01〜2.2 µF ほどを付けると、2.5 V で使う TL431 は、ひとりでに揺れ続けることがあります。何も付けないか、付けるなら 1 nF 以下か 22 µF 以上にするよう、TI の資料は勧めています（10 mA の時の例）。"
+  care "基準にも、正確さの等級がある" "TL431 には、±2 %、±1 %、±0.5 % の品があります。2 % なら、2.5 V が 50 mV ずれているかもしれません。もっと正確に測りたい時は、実物を 1 回測って、その値をプログラムに書きます。"
   step 1.5m "VDD がちょうど真ん中の {V(VDD)} の時です。R1 には、VDD と VREF の差 {V(VDD,VREF)} がかかり、{I(R1)} が流れます。その電流は REF1 を通って GND へ流れ、VREF は {V(VREF)} です。"
   step 1.25m "VDD が {V(VDD)} に上がると、VREF も上がろうとします。REF1 はすぐに流す電流を増やして {I(REF1)} にします。R1 の両端の電圧が {V(VDD,VREF)} に増えて、VDD が上がった分を引き受けるので、VREF は {V(VREF)} のままです。"
   step 1.75m "VDD が {V(VDD)} に下がると、今度は REF1 が電流を {I(REF1)} に減らします。R1 の両端も {V(VDD,VREF)} に減り、VREF はやはり {V(VREF)} です。"
@@ -51,6 +53,9 @@ pin MCU.AIN   HALF  analog 12bit
   note "With R1 too large, or the supply down near 2.5 V, no current is left for REF1 and VREF goes down too. A real TL431 needs about 1 mA at all times, which is what R1 is chosen by."
   note "A TL431 can also hold a voltage above 2.5 V. Divide it with two resistors and lead the middle to the reference pin: the voltage becomes 2.5 V × (1 + upper ÷ lower resistor)."
   need "TL431, a shunt regulator" "An IC that compares the voltage of its upper end, the cathode, with an exact 2.5 V inside, and leads to GND just as much current as keeps it from going higher. It is used like a Zener diode, but its voltage is much more exact and hardly moves with the current."
+  why "Why not measure against the supply" "An ADC uses its reference as a ruler. If the supply is the ruler, its length changes whenever the battery runs down or a motor starts."
+  care "No 0.1 µF across a TL431" "Put about 0.01 to 2.2 µF across it, as you would for a bypass, and a TL431 used at 2.5 V may oscillate by itself. TI’s advice, in its example for 10 mA, is to use none, or below 1 nF, or above 22 µF."
+  care "References come in grades" "A TL431 is sold with ±2 %, ±1 % or ±0.5 %. At 2 % the 2.5 V may be off by 50 mV. To do better, measure the one you have and put that figure in the program."
   step "VDD is just at its middle, {V(VDD)}. Across R1 stand the {V(VDD,VREF)} between VDD and VREF, and {I(R1)} flow. They go on through REF1 to GND, and VREF is at {V(VREF)}."
   step "VDD goes up to {V(VDD)}, and VREF is about to go up too. At once REF1 takes more, {I(REF1)}. The voltage across R1 grows to {V(VDD,VREF)}, which takes up all that VDD has risen, and VREF stays at {V(VREF)}."
   step "VDD goes down to {V(VDD)}, and REF1 takes less, {I(REF1)}. The voltage across R1 shrinks to {V(VDD,VREF)}, and VREF is still at {V(VREF)}."

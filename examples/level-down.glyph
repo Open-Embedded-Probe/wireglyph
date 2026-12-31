@@ -26,6 +26,9 @@ pin MCU.RX      RX   input
 
 @learn
   need high-low level-shift bjt saturation pull-up rc-time
+  why "なぜ、抵抗 2 本の分圧ではなく、トランジスターを使うのか" "分圧は簡単ですが、SENSOR の電源だけが高くなると、MCU に入る電圧も一緒に上がります。この形では、RX が必ず 3.3 V の電源と GND の間で動くので、相手が 12 V でも 24 V でも使えます。"
+  care "まず、端子が 5 V に耐えるかを調べる" "マイコンには、5 V をそのまま受けられる端子を持つものがあります。STM32F103 のデータシートでは、FT と書かれた端子です。その端子なら、この回路は要りません。ただし、マイコンの電源が入っている時に限ります。"
+  care "シリアル通信では、逆さのままだと読めない" "UART は、High と Low が逆だと文字になりません。端子の設定で反転できるマイコンなら、それを使います。できなければ、トランジスターを 2 段にするか、分圧にします。"
   step 2u "SIG が {V(SIG)} の間、Q1 のベースには電流が入らず、Q1 はオフです。RX は GND につながらないので、R2 が 3.3 V の電源まで引き上げて {V(RX)} です。C1（配線の容量）も、この電圧までたまっています。"
   step 8u "SIG が {V(SIG)} になると、R1 を通して {I(R1)} がベースに入り、Q1 がオンになります。電源から R2 と Q1 を通って GND へ {I(Q1)} が流れ、電圧のほとんどを R2 が受け持つので、RX は {V(RX)} まで下がります。"
   step 8u "SIG の 5 V は、MCU には届いていません。R1 の先はベースで、そこは {V(BASE)} で止まるからです。MCU がつながる RX は、3.3 V の電源と GND の間でしか動きません。その代わり、High と Low は逆になります。"
@@ -48,6 +51,9 @@ pin MCU.RX      RX   input
   zoom "SIG goes down"
   C1 "capacitance of the wiring"
   note "The pin of the MCU never sees more than 3.3 V. High and Low come out the other way round, though, which the MCU has to allow for."
+  why "Why a transistor and not two resistors" "A divider is simple, but if the sensor side goes higher, so does the voltage at the MCU. Here RX always moves between the 3.3 V supply and GND, so the other side may be at 12 V or 24 V as well."
+  care "First see whether the pin takes 5 V" "Some MCUs have pins that take 5 V as it is, marked FT in the datasheet of the STM32F103. With one of those you do not need this circuit, as long as the MCU has its supply."
+  care "A serial line cannot be read upside down" "UART makes no sense with High and Low swapped. Some MCUs can invert a pin by a setting. If yours cannot, use two transistors in a row, or a divider."
   step "While SIG is at {V(SIG)} no current goes into the base of Q1 and it is off. Nothing joins RX to GND, so R2 pulls it up to the supply of 3.3 V: {V(RX)}. C1, the capacitance of the wiring, is charged to that as well."
   step "SIG goes to {V(SIG)}. {I(R1)} go through R1 into the base and Q1 turns on. {I(Q1)} flow from the supply through R2 and Q1 to GND. R2 takes nearly all of the voltage, and RX is down to {V(RX)}."
   step "The 5 V of SIG do not get to the MCU. R1 leads to the base, and that stays at {V(BASE)}. RX, where the MCU is, only moves between the supply of 3.3 V and GND. In return High and Low are the other way round."

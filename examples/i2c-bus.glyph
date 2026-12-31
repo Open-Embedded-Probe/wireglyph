@@ -29,6 +29,9 @@ pin SENSOR.SCL  SCL  input
 
 @learn
   need open-drain pull-up clock binary i2c rc-time
+  why "なぜ、クロックの線が別にあるのか" "受ける側が、いつ読めばよいかを自分で数えなくて済むからです。MCU がクロックを遅くしても、途中で待っても、正しく伝わります。"
+  care "返事がない時は、番地と配線を順に見る" "9 回目のクロックで SDA が High のままなら、誰も返事をしていません。番地の書き方（7 桁か 8 桁か）、SDA と SCL の入れ違い、プルアップ、センサーの電源を確かめます。"
+  care "SDA が Low のまま固まることがある" "通信の途中で MCU だけがリセットされると、センサーが続きを送ろうとして SDA を引いたままになります。SCL を 9 回動かすと、たいてい離します。起動時にこれを行うプログラムにしておくと安心です。"
   step 1u "MCU もセンサーも手を離しています。SDA は {V(SDA)}、SCL は {V(SCL)} で、どちらも High です。これが、誰も使っていない時の I2C です。"
   step 2.8u "SCL が High のまま、MCU が SDA だけを Low に引きました。データの線は SCL が Low の間にしか動かさない約束なので、これは特別な合図（スタート）です。線につながる部品は、みな次に来る番地を聞き始めます。"
   step 5.2u "1 回目のクロックです。SDA が {V(SDA)} なので、番地の一番上の桁は 1 です。SCL が High の間、SDA は動きません。受ける側は、この間に読みます。"
@@ -55,6 +58,9 @@ pin SENSOR.SCL  SCL  input
   zoom "start"
   zoom "reply and end"
   note "The MCU is calling the sensor at address 0x48. SDA while SCL is High is one bit; the 0 after 1001000 means 'write'. At the 9th clock the MCU lets go of SDA and the sensor pulls it instead, to answer that it is there."
+  why "Why there is a line for the clock" "The receiver does not have to count time to know when to read. The MCU may slow the clock down or pause, and it still arrives right."
+  care "No answer: check address and wiring in turn" "If SDA stays High at the ninth clock, nobody answered. Look at how the address is written (7 or 8 bits), whether SDA and SCL are swapped, the pull-ups, and the supply of the sensor."
+  care "SDA can get stuck at Low" "If only the MCU is reset in the middle of a transfer, the sensor still holds SDA to send the rest. Nine clocks on SCL usually make it let go. It is wise to have the program do so when it starts."
   step "Both the MCU and the sensor have let go. SDA is at {V(SDA)} and SCL at {V(SCL)}: both High. This is what I2C looks like when nobody uses it."
   step "With SCL still High, the MCU has pulled SDA Low. The rule is to move the data only while SCL is Low, so this is a special sign: the start. Every part on the lines now listens for the address that follows."
   step "The first clock. SDA is at {V(SDA)}, so the highest bit of the address is 1. While SCL is High, SDA does not move, and that is when it is read."

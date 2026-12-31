@@ -26,6 +26,9 @@ pin MCU.D+ DP input
 @learn
   need capacitor rc-time rc-filter high-low
   need "立ち上がり時間" "信号が Low から High に変わるのにかかる時間です。始まりと終わりははっきりしないので、変化の 10 % から 90 % まで、または 30 % から 70 % までを測ります。RC の回路では、10 → 90 % が時定数の約 2.2 倍、30 → 70 % が約 0.85 倍です。同じ波形でも、測り方で値が変わります。"
+  why "なぜ、保護素子にコンデンサーの働きがあるのか" "ダイオードの中には、電気を通さない薄い層があります。それを 2 つの面がはさんでいるので、コンデンサーと同じ形になります。大きな電流に耐える品ほど面が広く、容量も増えます。"
+  care "差し込み口のすぐそばに置く" "静電気は、コネクターから入ってきます。奥に置くと、そこまでの線から別の部品へ飛びます。GND への線も、できるだけ短くします。"
+  care "D+ と D− を、同じ形にそろえる" "USB は 2 本の差で読みます。片方だけに部品を付けたり、線の長さを変えたりすると、変わる時刻がずれて読みにくくなります。2 本分が入った専用の品を使うのが簡単です。"
   step 50n "OUT も DP も {V(DP)} で、C1 は空です。D1 は、GND から DP の向きに付いたツェナーダイオードです。DP が 0〜3.3 V の間は、ほとんど電流を流しません。"
   step 85n "HOST が High を出し始めました。C1 が空なので、R1 を通って {I(R1)} もの電流が流れ込みます。それでも DP は、たまった分しか上がらず、まだ {V(DP)} です。OUT も、相手側の端子の中の抵抗のために {V(OUT)} までしか上がりません。"
   step 100n "C1 がたまるほど、OUT と DP の差が小さくなり、電流は {I(R1)} に減ります。そのため、上がり方がだんだんゆるくなり、角が丸くなります。DP は {V(DP)} で、やっと半分のあたりです。"
@@ -51,6 +54,9 @@ pin MCU.D+ DP input
   note "Take C1 down to 3.5 pF, which is what a USBLC6-2 has, a part made for USB: the corners stay nearly as sharp as they were. The rule is 20 ns at most, from 10 to 90 %, which comes to about 7.7 ns the way it is measured here, from 30 to 70 %."
   note "In high-speed USB (480 Mbps), one bit is only about 2 ns, and even some tens of pF are too much. Choose what guards a line by how fast its signal is: the faster, the less capacitance."
   need "Rise time" "The time a signal takes to change from Low to High. Its beginning and end are not sharp, so it is measured from 10 % to 90 % of the change, or from 30 % to 70 %. In an RC circuit the first is about 2.2 time constants and the second about 0.85. The same wave gives different figures, by how it is measured."
+  why "Why a protection part acts as a capacitor" "Inside a diode there is a thin layer that does not conduct, between two surfaces, just as in a capacitor. The more current a part can stand, the larger the surfaces, and the capacitance with them."
+  care "Put it right at the connector" "That is where static electricity comes in. Farther inside, it can jump from the wire to another part on the way. Keep its wire to GND as short as you can, too."
+  care "Treat D+ and D− alike" "USB is read as the difference of the two. A part on only one of them, or wires of different length, shifts the edges apart. A part made for both lines is the easy way."
   step "OUT and DP are both at {V(DP)}, and C1 is empty. D1 is a Zener diode from GND to DP. With DP between 0 and 3.3 V it lets hardly any current through."
   step "HOST begins to give a High. C1 is empty, so as much as {I(R1)} flow in through R1. Still, DP only goes up by what has gathered in C1 and is at {V(DP)}. OUT gets no further than {V(OUT)}, because of the resistance inside the pin of the host."
   step "As C1 fills, the difference between OUT and DP gets smaller, and the current falls to {I(R1)}. So DP climbs more and more slowly, and its corner is rounded. It is at {V(DP)}, only about half way."

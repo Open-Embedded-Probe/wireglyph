@@ -26,6 +26,9 @@ pin MCU.D2  B  output
 
 @learn
   need high-low diode pull-up ohm output-pin gate
+  why "なぜ、ただの線でつながないのか" "A と B を直接つなぐと、片方が High、もう片方が Low の時に、出力どうしがぶつかって大きな電流が流れるからです。ダイオードは片方向にしか流さないので、ぶつかりません。"
+  care "下がった電圧でも、High と読めるかを確かめる" "ANY の High は、電源より 0.5〜0.7 V 低くなります。3.3 V の回路では余裕が減るので、電圧の下がりが小さいショットキーバリアダイオードを使います。"
+  care "変わる速さは、抵抗で決まる" "ANY が Low に戻る時と、ALL が High に戻る時は、10 kΩ だけが頼りです。配線の容量で鈍るので、速い信号には向きません。"
   step 0.5m "A も B も Low です。ANY には電流を送る相手がなく、R1 が {V(ANY)} に引いています。ALL の方は、VDD から R2 を通った {I(R2)} が、D3 と D4 に分かれて A と B の端子へ流れ込みます。ALL はダイオードの順電圧だけ残って {V(ALL)}、つまり Low です。"
   step 1.5m "A だけが High になりました。D1 を通って {I(D1)} が A から ANY へ流れ、R1 を通って GND へ抜けます。ANY は A より D1 の順電圧だけ低い {V(ANY)} で、High です。D2 は逆向きになるので、ANY から B へは流れません。"
   step 1.6m "この時、ALL はまだ Low です。A は High なので D3 には電流が流れませんが、B が Low なので、R2 の電流 {I(R2)} がすべて D4 を通って B へ流れます。ALL は {V(ALL)} です。1 つでも Low があれば、そちらへ引かれます。"
@@ -44,6 +47,9 @@ pin MCU.D2  B  output
   note "ANY is High through a diode if either A or B is High. If both are Low, R1 pulls it Low (OR)."
   note "ALL is held High by R2. If either A or B is Low, it is pulled down there through a diode. Only if both are High is it High (AND)."
   note "Each diode shifts it by about 0.5 V, so after several of them High and Low cannot be told apart any more. Use just one, for example to bring some signals together at one pin."
+  why "Why not simply join the wires" "With A and B joined, a High on one and a Low on the other fight, and a large current flows. A diode lets it through one way only, so they never fight."
+  care "Check that it still reads as High" "The High on ANY is 0.5 to 0.7 V below the supply. At 3.3 V that leaves less room, so take Schottky diodes, which lose less."
+  care "The resistors set the speed" "ANY goes back to Low, and ALL to High, through 10 kΩ alone. The capacitance of the wires blunts that, so it is not for fast signals."
   step "A and B are both Low. Nothing sends a current to ANY, and R1 pulls it to {V(ANY)}. As for ALL, {I(R2)} come from VDD through R2, divide into D3 and D4 and flow into the pins A and B. Only the forward voltage of the diodes is left at ALL, {V(ALL)}, which is Low."
   step "Only A is High now. {I(D1)} flow from A through D1 to ANY and on through R1 to GND. ANY is lower than A by the forward voltage of D1: {V(ANY)}, which is High. D2 points the wrong way, so nothing flows from ANY to B."
   step "All this time ALL is still Low. A is High, so D3 carries nothing, but B is Low, and all of the {I(R2)} from R2 flow through D4 into B. ALL is at {V(ALL)}. A single Low is enough to pull it down."

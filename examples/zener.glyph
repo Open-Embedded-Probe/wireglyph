@@ -26,6 +26,9 @@ pin MCU.D2      IN   input
 
 @learn
   need voltage ohm zener power max-rating input-pin
+  why "なぜ、R1 とツェナーの両方が要るのか" "D1 は電圧を止めますが、電流は止めません。R1 は電流を抑えますが、電圧は止められません。2 つがそろって、IN の電圧も D1 の電流も、決まった範囲に収まります。"
+  care "向きを、普通のダイオードと逆にする" "帯のある側（カソード）を IN に、反対側を GND につなぎます。逆にすると普通のダイオードとして働き、IN は約 0.7 V までしか上がらず、いつも Low と読まれます。"
+  care "速い信号には向かない" "ツェナーダイオードには、数十〜数百 pF の容量があります。R1 の 4.7 kΩ との組で信号が鈍るので、通信の線には、容量の小さい保護素子を使います。"
   step 1m "SENSOR の出力が Low の間は、OUT も IN も {V(IN)} です。押す力の差がないので、R1 にも D1 にも電流は流れません。"
   step 3.5m "OUT が {V(OUT)} になると、IN も上がろうとします。でも D1 が、3.3 V の近くで逆向きに電流を流し始めます。{I(D1)} が R1 と D1 を通って GND へ流れ、IN は {V(IN)} で止まります。"
   step 3.5m "残りの {V(OUT,IN)} は R1 の両端にかかります。MCU の端子は電流をほとんど取らないので、R1 の電流はすべて D1 へ行きます。IN が 3.3 V より少し低いのは、D1 の電流が小さめだからです。"
@@ -47,6 +50,9 @@ pin MCU.D2      IN   input
   note "R1 takes the other 9 V or so. Without it, D1 would get far too much current. Bring R1 close to 100 Ω and the heat in it goes over its maximum."
   note "Without D1, IN goes up to 12 V. Unlike with a divider, IN is held at about the same voltage whether OUT is 12 V or 24 V. That suits a signal whose voltage is not known for sure. Take D1 down to 2.4 V and IN is too low for the MCU to read a High."
   note "A Zener diode for as little as 3.3 V begins to conduct well below that when its current is small, which is not worked out here. With an OUT of 5 V it gets only some 0.4 mA, and IN may be too low to be read as High. Then make R1 smaller, or use a divider."
+  why "Why it takes both R1 and the Zener" "D1 stops the voltage but not the current, and R1 limits the current but not the voltage. Only the two together keep both within bounds."
+  care "It goes the other way round from a plain diode" "The end with the band, the cathode, goes to IN and the other one to GND. The wrong way round it works as a plain diode: IN never gets above about 0.7 V and always reads Low."
+  care "Not for fast signals" "A Zener diode has a capacitance of some tens to hundreds of pF, and with the 4.7 kΩ of R1 that blunts the signal. For data lines take a protection part made with a low capacitance."
   step "While the output of SENSOR is Low, OUT and IN are both at {V(IN)}. Nothing pushes, so no current flows in R1 or D1."
   step "OUT goes to {V(OUT)}, and IN would go up as well. But close to 3.3 V D1 begins to carry a current backwards. {I(D1)} flow through R1 and D1 to GND, and IN stops at {V(IN)}."
   step "The other {V(OUT,IN)} are across R1. The pin of the MCU takes next to nothing, so all the current of R1 goes to D1. IN is a little under 3.3 V because the current in D1 is rather small."

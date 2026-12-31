@@ -28,6 +28,9 @@ pin MCU.OUT  OUT  output
 
 @learn
   need current ohm output-pin bjt saturation low-high-side led
+  why "なぜ、端子を 2 つ使わないのか" "いつも同時に動かすものなら、1 つの端子で足りるからです。端子が出すのは小さなベース電流だけで、200 mA は 5 V の電源から流れます。別々に動かしたくなったら、端子を 2 つに分けます。"
+  care "hFE の数字ぎりぎりで決めない" "hFE は、同じ型番でも 2 倍以上ばらつきます。スイッチとして使う時は、流したい電流の 10〜20 分の 1 をベースに流すのが目安です。端子の負担が大きくなりすぎるなら、MOSFET に替えます。"
+  care "モーターやリレーには、ダイオードも付ける" "ヒーターや LED は切ればそれで終わりですが、コイルのあるものは、切った瞬間に高い電圧を出します。LOAD1 をモーターに替える時は、逆向きのダイオードを並べます。"
   step 0.2m "OUT は Low で {V(OUT)} です。Q1 と Q2 のベース（B1、B2）も 0 V なので、2 つともオフです。電源の 5 V から GND へ行く道が切れていて、LOAD1 にも LED1 にも電流は流れません。"
   step 1m "OUT が High になると、端子から {I(MCU.OUT)} が流れ出し、OUT の所で 2 つに分かれます。R1 を通って Q1 のベースへ {I(R1)}、R2 を通って Q2 のベースへ {I(R2)} です。"
   step 1m "ベースに流れた電流は、エミッターから GND へ抜けます。ベースの電圧は {V(B1)} と {V(B2)} で、わずかに違います。抵抗が別々にあるので、この差があっても、それぞれのベース電流は自分の抵抗で決まります。"
@@ -50,6 +53,9 @@ pin MCU.OUT  OUT  output
   note "The current of the pin parts into R1 and R2. What the pin gives is the sum of both: the more there is on it, the more it has to give."
   note "Each transistor has a base resistor of its own. With the bases joined and only one resistor, the current would lean to the one whose base voltage happens to be a little lower, and the other would not turn on fully."
   note "The base current goes by the current to be switched: more for Q1 with its 200 mA, less for Q2, which needs 20 mA only."
+  why "Why not two pins" "What always goes on and off together needs only one. The pin gives just the small base currents, and the 200 mA come from the 5 V supply. To switch them apart, use two pins."
+  care "Do not count on the hFE of the datasheet" "Parts of the same type can differ by more than two to one. For a switch, give the base about a tenth to a twentieth of the current you want. If that is too much for the pin, take a MOSFET."
+  care "Motors and relays need a diode as well" "A heater or an LED is simply off. Anything with a coil gives a high voltage at that moment. If LOAD1 becomes a motor, put a diode across it, pointing the other way."
   step "OUT is Low, at {V(OUT)}. The bases of Q1 and Q2 (B1 and B2) are at 0 V too, so both are off. The way from the 5 V supply to GND is cut, and no current flows in LOAD1 or LED1."
   step "OUT goes High. {I(MCU.OUT)} come out of the pin and part in two at OUT: {I(R1)} go through R1 into the base of Q1, and {I(R2)} through R2 into the base of Q2."
   step "The current into a base leaves by the emitter to GND. The bases are at {V(B1)} and {V(B2)}, which is not quite the same. As each has a resistor of its own, that difference does no harm: each base current is set by its own resistor."

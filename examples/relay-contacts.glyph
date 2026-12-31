@@ -30,6 +30,9 @@ pin MCU.OUT OUT output
 
 @learn
   need relay bjt saturation inductor freewheel output-pin
+  why "なぜ、NC と NO の両方があるのか" "電源が切れた時に「止まってほしいもの」と「動いていてほしいもの」があるからです。コイルに電流がない時の状態を、つなぐ端子で選べます。"
+  care "切り替わる途中は、どちらにもつながらない" "数 ms の間、COM は宙に浮きます。その間も電源を切りたくない機器には、コンデンサーなどで間をつなぎます。"
+  care "小さな信号には、専用のリレーを使う" "電力用のリレーの接点は、小さな火花で表面をきれいに保つ作りです。mV や µA の信号を通すと、だんだん接触が悪くなります。信号用と書かれた品を選びます。"
   step 3m "OUT は Low で、コイルの L1 に電流は流れていません。接点はばねで NC の側に押されているので、12 V から LAMP1 に {I(LAMP1)} が流れ、待機中の明かりが点いています。"
   step 5.5m "OUT が High になり、Q1 がオンです。コイルの電流は急には増えられず、まだ {I(L1)} です。接点を引く力が足りないので、LAMP1 が点いたままです。"
   step 15m "コイルの電流が 50 mA を超えて、接点が NO の側へ動きました。今は {I(L1)} です。12 V は LAMP2 につながり、{I(LAMP2)} が流れます。LAMP1 には何もつながっていないので、消えています。"
@@ -54,6 +57,9 @@ pin MCU.OUT OUT output
   note "Here COM is on the supply of 12 V. LAMP1 at NC is lit while it waits, LAMP2 at NO while the relay is on. The two are never joined at the same time."
   note "Which one to use depends on what should happen when the MCU stops or loses its power. Heaters and motors, which should stop, go to NO. An emergency light or a fan that must not stop goes to NC."
   note "The coil needs more current to pull the contact than to hold it. Here it moves at 50 mA and goes back at 30 % of that. Real contacts take some 5 to 10 ms to move, and bounce as they touch."
+  why "Why there is both an NC and an NO" "When the power fails, some things ought to stop and others to go on. Which contact you use decides what happens while the coil has no current."
+  care "On the way over it touches neither" "For a few ms COM is joined to nothing. If the load must not lose its supply, bridge the gap with a capacitor or the like."
+  care "For small signals take a relay made for them" "The contacts of a power relay rely on small sparks to stay clean. With signals of mV or µA they slowly stop making good contact. Choose one sold as a signal relay."
   step "OUT is Low and the coil L1 has no current. A spring holds the contact at NC, so {I(LAMP1)} flow from the 12 V into LAMP1, and the light for waiting is on."
   step "OUT has gone High and Q1 is on. The current of the coil cannot jump and is only at {I(L1)}. That does not pull the contact yet, and LAMP1 stays lit."
   step "The current of the coil has passed 50 mA and the contact has moved to NO. It is {I(L1)} now. The 12 V are joined to LAMP2, which takes {I(LAMP2)}. LAMP1 is joined to nothing and is dark."

@@ -17,6 +17,9 @@ pin MCU.ADC CC analog 12bit
 
 @learn
   need voltage ohm divider usb-c adc
+  why "なぜ、抵抗だけで伝わるのか" "電源の側は、CC を抵抗で 5 V へ引いて待っています。5.1 kΩ がつながると分圧になり、決まった電圧まで下がります。その電圧の高さだけで、「相手がいる」「何 A まで」の両方が分かります。"
+  care "片方のケーブルで動いても、安心しない" "A から C へのケーブルは、中に 56 kΩ が入っているので、5.1 kΩ がなくても 5 V が来ます。必ず、両端が C のケーブルで、裏返しても動くかを試します。"
+  care "5 V が来ても、3 A 使えるとは限らない" "CC の電圧を読まないなら、USB の標準の電流（0.5 A か 0.9 A）までにします。読む時は、5 % の抵抗でなく 1 % を使うと、見分けを間違えにくくなります。"
   step "V5 は、CC の線を通して見た、電源の側の 5 V です。電流は V5 から R1、CC、R2 を通って GND へ {I(R1)} だけ流れます。同じ電流が R1 と R2 を通るので、5 V は抵抗の比で分かれ、CC は {V(CC)} です。"
   step "MCU の入力は電流をほとんど取らないので、CC の電圧を変えずに読めます。{V(CC)} なら、電源の側の R1 は 56 kΩ と分かり、使ってよいのは USB の標準の電流までです。"
   step R1=22k "1.5 A まで出せる電源は、R1 を 22 kΩ にしています。抵抗が小さいので電流が {I(R1)} に増え、R2 にかかる電圧、つまり CC が {V(CC)} に上がります。"
@@ -39,6 +42,9 @@ pin MCU.ADC CC analog 12bit
   note "The resistor at the supply says how much it can give: 56 kΩ for the usual current of USB, 22 kΩ for 1.5 A, 10 kΩ for 3 A. CC is then at about 0.4 V, 0.9 V or 1.7 V, and an MCU that reads it knows how much it may take."
   note "A socket has both CC1 and CC2, and each needs 5.1 kΩ of its own, as only one of them is connected, whichever way round the cable is. With both on one resistor, some cables give no power."
   note "For 9 V or 20 V by USB PD the two sides talk over the same CC line. That takes an IC made for it, such as a CH224K."
+  why "Why resistors are enough to tell" "The supply side waits with CC pulled towards 5 V by a resistor. Once 5.1 kΩ are joined it is a divider, and the voltage falls to a set value. That alone says both that someone is there and how much may be drawn."
+  care "Do not trust it after one cable" "A cable from A to C has the 56 kΩ inside and gives 5 V even without your 5.1 kΩ. Always try a cable with C at both ends, both ways up."
+  care "5 V does not mean 3 A" "Without reading CC, stay within the standard current of USB, 0.5 or 0.9 A. If you do read it, use a 1 % resistor and not a 5 % one, and the levels are easier to tell apart."
   step "V5 is the 5 V of the supply, seen through the CC line. {I(R1)} flow from V5 through R1, CC and R2 to GND. The same current goes through R1 and R2, so the 5 V are shared out as their resistances are, and CC is at {V(CC)}."
   step "The input of the MCU takes hardly any current, so it can read CC without changing it. {V(CC)} means that the R1 of the supply is 56 kΩ, and that no more than the usual current of USB may be taken."
   step "A supply that can give 1.5 A has an R1 of 22 kΩ. With less resistance the current grows to {I(R1)}, and so does the voltage across R2: CC goes up to {V(CC)}."

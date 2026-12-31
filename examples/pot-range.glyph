@@ -19,6 +19,9 @@ pin MCU.A0  REF  analog 12bit
 
 @learn
   need ohm series-parallel divider input-pin adc
+  why "なぜ、つまみの範囲を狭くするのか" "使わない範囲があると、つまみをほんの少し回しただけで大きく変わり、合わせにくいからです。要る範囲だけに絞ると、同じ角度で細かく動かせます。"
+  care "ボリュームの値は、±20 % ほどずれる" "全体の抵抗は、品によって 2 割ほど違うことがあります。R1 と R2 を ±1 % にしても、範囲の端は計算とずれます。余裕を持たせて決めます。"
+  care "電源が揺れると、電圧も一緒に揺れる" "REF は VDD を分けただけです。同じ VDD を基準にした AD 変換で読むなら打ち消し合いますが、ほかの回路の基準に使うなら、基準電圧の IC から作ります。"
   step "R1、VR1、R2 は、VDD から GND まで 1 列に並んでいます。電流の道は 1 本なので、3 つに同じ {I(VR1)} が流れます。どれも 10 kΩ なので、3.3 V を 3 等分して受け持ちます。"
   step "電圧を GND から順にたどると、R2 の上の LO が {V(LO)}、VR1 の上の HI が {V(HI)} です。つまみの接点は、この 2 つの間のどこかを選びます。真ん中の今、REF は {V(REF)} です。"
   step VR1=0% "つまみを LO の端まで回しても、REF は LO と同じ {V(REF)} までしか下がりません。R2 の分の電圧が、下に残るからです。電流は {I(VR1)} のままです。"
@@ -38,6 +41,9 @@ pin MCU.A0  REF  analog 12bit
   note "With a resistor at either end of the potentiometer, the voltage does not reach VDD or GND even when it is turned all the way. With 10 kΩ each it goes from 1.1 V to 2.2 V."
   note "The same turn changes the voltage by a third of what it would without the resistors. This is for setting a reference finely, or where turning too far must do no harm."
   note "A larger R1 moves the whole range down, a larger R2 moves it up. Either makes it narrower."
+  why "Why the range is made smaller" "If much of the range is of no use, a tiny turn changes a lot and is hard to set. Cut down to what you need, the same angle moves it more finely."
+  care "The value of a pot is off by up to 20 %" "The whole resistance of one may differ that much from the next. Even with R1 and R2 of 1 %, the ends of the range are not quite as worked out, so leave some room."
+  care "It moves with the supply" "REF is only a share of VDD. Read by an ADC that measures against the same VDD, this cancels out. As a reference for anything else, start from a reference IC."
   step "R1, VR1 and R2 stand in a row from VDD to GND. There is only one way for the current, so all three carry the same {I(VR1)}. Each has 10 kΩ, so each takes a third of the 3.3 V."
   step "Going up from GND, LO above R2 is at {V(LO)}, and HI above VR1 at {V(HI)}. The contact of the knob picks something between these two. In the middle, as now, REF is at {V(REF)}."
   step "Even with the knob turned all the way to LO, REF only comes down to the voltage of LO, {V(REF)}: that of R2 is still below it. The current stays at {I(VR1)}."

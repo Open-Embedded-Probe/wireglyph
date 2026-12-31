@@ -14,6 +14,9 @@ J1    D    GND  GND  -2V 5mA
 
 @learn
   need jfet constant-current led ohm power kirchhoff
+  why "なぜ、ゲートをソースにつなぐだけでよいのか" "電流が流れすぎると、JFET の通り道が自分で細くなり、それ以上増えないからです。ゲートとソースを同じ電圧にした時の上限が、IDSS という値です。"
+  care "足の並びを、必ず調べる" "JFET は、同じ形でも、ゲート、ソース、ドレインの並びが品ごとに違います。J で始まる品、2SK で始まる品のそれぞれで、データシートを見てからつなぎます。"
+  care "電圧が高いほど、JFET が熱くなる" "残った電圧 × 電流が、すべて JFET の熱になります。9 V なら約 35 mW で問題ありませんが、24 V では約 110 mW です。小さな品の限りと比べます。"
   step "J1 のゲートとソースは、どちらも GND につないであります。差が 0 V なので、J1 はいちばんよく流れる状態です。それでも電流には上限があり、{I(J1)} で止まります。"
   step "電流は V1 から LED1、J1 を通って GND へ、1 本道で流れます。だから J1 が決めた {I(LED1)} が、そのまま LED1 の電流になります。LED1 の両端は {V(VIN,D)} です。"
   step "V1 の 9 V のうち、LED1 が使った残りの {V(D)} は、J1 が受け持ちます。抵抗がないのに電流が決まるのは、J1 が電圧に合わせて自分の通しやすさを変えるからです。"
@@ -33,6 +36,9 @@ J1    D    GND  GND  -2V 5mA
   note "A JFET lets the most current through when its gate is at the voltage of its source, and that most is limited: here it is 5 mA."
   note "As V1 goes up, the current stops at 5 mA. J1 takes the voltage that is left. While V1 is so low that less than about 2 V is left for J1, there is less current."
   note "Real JFETs differ widely in this current, several times over even within one type. Where a certain current is needed, measure them and choose, or use another circuit."
+  why "Why it is enough to tie gate to source" "If more current tries to flow, the channel of the JFET narrows by itself and lets no more through. The limit with gate and source at the same voltage is called IDSS."
+  care "Look up the order of the legs" "JFETs of the same shape have gate, source and drain in different orders. Look at the datasheet of the very part before you wire it."
+  care "The higher the supply, the hotter it gets" "All the voltage left over times the current turns into heat in the JFET. At 9 V that is about 35 mW and harmless; at 24 V it is about 110 mW. Compare it with what the part can stand."
   step "The gate and the source of J1 are both joined to GND. With 0 V between them J1 conducts as well as it ever does. Even so there is a limit to its current, and it stops at {I(J1)}."
   step "There is only one way for the current: from V1 through LED1 and J1 to GND. So the {I(LED1)} that J1 lets through are the current of LED1 too. {V(VIN,D)} stand across LED1."
   step "Of the 9 V of V1, J1 takes the {V(D)} that LED1 leaves. The current is set without any resistor because J1 changes how well it conducts to suit the voltage."

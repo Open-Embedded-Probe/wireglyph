@@ -15,6 +15,9 @@ LOAD1 OUT GND  10mA 5V
 
 @learn
   need ohm kirchhoff zener power max-rating
+  why "なぜ、いつも電流を捨てているのか" "使う側の電流が急に増えても、D1 が捨てていた分を譲るだけで済むようにするためです。捨てる分がなくなった所が、この電源の限界です。"
+  care "使う側を外した時が、D1 はいちばん熱い" "R1 の 21 mA が全部 D1 に流れ、約 0.11 W になります。入力の電圧がいちばん高くて、何もつながない時を基準に、D1 の定格を選びます。"
+  care "5.1 V ちょうどにはならない" "ツェナーダイオードの電圧には、±5 % ほどのばらつきがあり、電流や温度でも動きます。マイコンの電源や AD 変換の基準には、レギュレーターや基準電圧の IC を使います。"
   step "VIN の 12 V から、電流は R1 を通って OUT へ来ます。D1 は、OUT が 5.1 V あたりになると電流を流し始めるので、OUT は {V(OUT)} で止まります。残りの {V(VIN,OUT)} は R1 にかかります。"
   step "R1 の両端の電圧が決まるので、R1 の電流も {I(R1)} に決まります。OUT で道が分かれ、LOAD1 が {I(LOAD1)} を使い、残りの {I(D1)} は D1 を通って GND へ流れます。"
   step LOAD1=1m "使う側が 1 mA に減った時です。OUT が少し上がろうとして、D1 が流す分を {I(D1)} に増やします。R1 の電流は {I(R1)} で、ほぼ同じです。OUT は {V(OUT)} で、わずかしか変わりません。"
@@ -35,6 +38,9 @@ LOAD1 OUT GND  10mA 5V
   note "When the load takes more than those 21 mA nothing is left for D1, and OUT begins to go down. R1 is chosen so that D1 keeps a little even when the most is used."
   note "It takes as much when nothing is used, so it is good for a reference at a small current. For more, add a transistor or use a regulator."
   note "As it sends what is left over to GND, this is called a shunt regulator. A series regulator stands between the supply and the load and takes up the difference in voltage, as a Zener diode with a transistor does, or one with three terminals."
+  why "Why it always throws some current away" "When the load suddenly wants more, D1 simply gives up what it was wasting. Where nothing is left to give up, this supply is at its limit."
+  care "D1 is hottest with nothing connected" "All the 21 mA of R1 then flow through it, about 0.11 W. Choose its rating for the highest input and no load."
+  care "It is not exactly 5.1 V" "A Zener diode is off by up to 5 % or so, and moves with current and temperature. For the supply of an MCU or the reference of an ADC, use a regulator or a reference IC."
   step "From the 12 V of VIN a current flows through R1 to OUT. D1 begins to conduct once OUT is about 5.1 V, so OUT stops at {V(OUT)}. The other {V(VIN,OUT)} stand across R1."
   step "With its voltage settled, the current of R1 is settled too, at {I(R1)}. At OUT it divides: LOAD1 uses {I(LOAD1)}, and the other {I(D1)} go through D1 to GND."
   step "Now the load takes only 1 mA. OUT is about to rise, and D1 takes more, {I(D1)}. The current of R1 is about the same, {I(R1)}, and OUT, at {V(OUT)}, has hardly changed."

@@ -28,6 +28,9 @@ pin MCU.D3  IR  output
 
 @learn
   need led ohm bjt saturation output-pin frequency pwm
+  why "なぜ、100 mA も流すのに抵抗が 39 Ω で済むのか" "5 V から LED の 1.35 V と Q1 の分を引いた約 3.5 V が、R1 にかかります。3.5 V ÷ 39 Ω で、約 90 mA です。順電圧が低い赤外線 LED は、可視光の LED より抵抗に残る電圧が多くなります。"
+  care "点けっぱなしにならないようにする" "プログラムが止まって High のままになると、R1 は約 0.3 W を熱にし続け、0.25 W の抵抗では定格を超えます。点滅が終わったら、必ず Low に戻します。"
+  care "目に見えないので、カメラで確かめる" "光っているかどうかは、スマートフォンのカメラで紫や白に見えることが多いです。赤外線を遮るカメラもあるので、別のカメラでも試します。近くでのぞき込むのはやめます。"
   step 50u "IR は Low です。Q1 のベースは {V(B)} なので Q1 はオフで、VCC から GND への道が切れています。LED1 は消えています。"
   step 105u "IR が High になると、端子から R2 を通って {I(R2)} が Q1 のベースに流れます。Q1 がオンになり、C が {V(C)} まで下がります。VCC から R1、LED1、Q1 を通って {I(LED1)} が流れ、LED1 が赤外線を出します。"
   step 105u "LED1 の両端は {V(AN,C)} です。赤外線の LED は、見える光の LED より順電圧が低めです。残りの {V(VCC,AN)} が R1 にかかり、オームの法則で電流が決まります。"
@@ -52,6 +55,9 @@ pin MCU.D3  IR  output
   note "To reach far, close to 100 mA goes through the LED. A pin cannot give that much, so Q1 switches it. The LED is lit for only a third of each flash, so neither it nor R1 gets very hot."
   note "If R2 is too large there is not enough current for the base, and the LED gets dim."
   note "How the bits are told differs between makers. NEC and AEHA, both common in Japan, use the length of the dark. Sony uses that of the flashes, at 40 kHz."
+  why "Why 39 Ω are right for so much current" "Of the 5 V, the LED takes 1.35 V and Q1 a little, which leaves about 3.5 V for R1. Over 39 Ω that is about 90 mA. An infrared LED has a low forward voltage, so more is left for the resistor than with a visible one."
+  care "Never leave it on" "If the program stops with the pin High, R1 goes on making about 0.3 W of heat, more than a 0.25 W resistor can stand. Always go back to Low after sending."
+  care "You cannot see it, but a camera can" "On the camera of a phone it often shows as violet or white. Some cameras filter it out, so try another. Do not look into it from close by."
   step "IR is Low. The base of Q1 is at {V(B)}, so Q1 is off and the way from VCC to GND is cut. LED1 is dark."
   step "IR goes High, and {I(R2)} flow from the pin through R2 into the base of Q1. Q1 turns on and C comes down to {V(C)}. {I(LED1)} flow from VCC through R1, LED1 and Q1, and LED1 gives off infrared light."
   step "{V(AN,C)} stand across LED1. An infrared LED has a lower forward voltage than one for visible light. The other {V(VCC,AN)} stand across R1, and by Ohm's law they set the current."

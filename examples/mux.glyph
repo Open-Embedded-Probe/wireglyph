@@ -26,6 +26,9 @@ pin MCU.ADC  Y    analog 12bit
 @learn
   need divider adc capacitor source-ohms rc-time
   need "アナログスイッチ" "MOSFET で作った、電圧をそのまま通すスイッチです。オンの間は小さな抵抗（この図では 70 Ω）になり、電流はどちら向きにも流れます。オフの間はほとんど流れません。制御の線の High と Low で切り替えます。通せるのは、GND から IC の電源までの電圧です。"
+  why "なぜ、リレーではなくアナログスイッチなのか" "読むだけなら電流がほとんど流れないので、小さな半導体のスイッチで足りるからです。動く部分がないので、1 µs もかからずに切り替わり、減りもしません。"
+  care "切り替えたら、待ってから読む" "Y が新しい電圧に近づくまで、つまみの抵抗と C1 の時間がかかります。待てない時は、切り替えた後の 1 回目を捨てて、2 回目を使います。"
+  care "電源より高い電圧を入れない" "スイッチの IC は、電源と GND の間の電圧しか通せません。はみ出すと、中の保護ダイオードに電流が流れ、選んでいない側の読みまで狂います。"
   step 50u "D5 が Low なので、SPDT1 は A と Y をつないでいます。VR1 の接点の電圧 {V(A)} が C1 にたまり、Y も {V(Y)} です。たまりきった後は SPDT1 に電流が流れないので、スイッチの抵抗があっても電圧は減りません。"
   step 101u "D5 が High になり、SPDT1 が B に切り替わりました。C1 にはまだ前の電圧が残っているので、Y は {V(Y)} です。電気は C1 から SPDT1 を通って B へ流れ、VR2 の下側の抵抗から GND へ抜けていきます。"
   step 101u "この時、VR2 の接点も C1 に押し上げられ、本来より高い {V(B)} になっています。C1 が空く速さを決めるのは、スイッチの抵抗よりも、つまみの側の抵抗です。"
@@ -50,6 +53,9 @@ pin MCU.ADC  Y    analog 12bit
   note "While D5 is Low, A is joined to Y, and while it is High, B. Where there are too few analog inputs, one pin reads two voltages in turn. There are ICs that pick one of 8 or 16 in the same way."
   note "Just after the switch goes over, Y still has the voltage from before: it takes time to charge C1 anew. The larger C1, the longer a program has to wait before it reads. At 100 nF, Y does not get there before the next change."
   need "Analog switch" "A switch made of MOSFETs that passes a voltage on as it is. While on, it is a small resistance (70 Ω in this picture) and a current can go either way; while off, hardly any flows. A control line switches it by High and Low. The voltages it passes go from GND to the supply of the IC."
+  why "Why an analog switch and not a relay" "Next to no current flows when you only read, so a small semiconductor switch will do. With nothing that moves, it changes over in less than 1 µs and does not wear out."
+  care "Wait after switching over" "Y takes a while to get to the new voltage, by the resistance of the knob and C1. If you cannot wait, throw away the first reading and use the second."
+  care "Stay within the supply" "The switch passes only what lies between its supply and GND. Beyond that, current flows in the protection diodes inside, and even the inputs that are not chosen read wrong."
   step "D5 is Low, so SPDT1 joins A to Y. The voltage at the contact of VR1, {V(A)}, has filled C1, and Y is at {V(Y)} too. Once C1 is full no current flows through SPDT1, so its resistance costs no voltage."
   step "D5 has gone High and SPDT1 has gone over to B. C1 still holds the voltage from before, so Y is at {V(Y)}. The charge flows from C1 through SPDT1 to B and leaves to GND through the lower part of VR2."
   step "Meanwhile C1 also pushes up the contact of VR2: B is at {V(B)}, higher than it should be. How fast C1 empties depends more on the resistance of the knob than on that of the switch."

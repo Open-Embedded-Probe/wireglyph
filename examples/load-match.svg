@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="269" height="417" viewBox="-58 131 269 417" role="img" lang="ja">
+<title>電圧を渡すか、電力を渡すか：負荷の抵抗を 3 通りに変える</title>
+<desc>V1 5 V 50 Ω 信号源: A - GND; R1 10 Ω 小さい: A - GND; V2 5 V 50 Ω 信号源: B - GND; R2 50 Ω 同じ: B - GND; V3 5 V 50 Ω 信号源: C - GND; R3 250 Ω 大きい: C - GND</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.frame rect{stroke-width:1.4;stroke-dasharray:6 4}.frame text{font-weight:650}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env,.frame rect{stroke:#6a7280}.frame rect{fill:#f1f4f6}.frame .pin{fill:#1d222b}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env,.frame rect{stroke:#93a0b3}.frame rect{fill:#1b212d}.frame .pin{fill:#e4e8ef}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="-58" y="131" width="269" height="417"/>
+<g id="net-A"><title>A</title>
+  <path class="w" d="M0 180H120"/>
+  <path class="w" d="M0 180V195"/>
+  <path class="w" d="M120 180V195"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M0 255V270"/>
+  <path class="w" d="M120 255V270"/>
+  <path class="w" d="M0 375V390"/>
+  <path class="w" d="M120 375V390"/>
+  <path class="w" d="M0 495V510"/>
+  <path class="w" d="M120 495V510"/>
+</g>
+<g id="net-B"><title>B</title>
+  <path class="w" d="M0 300H120"/>
+  <path class="w" d="M0 300V315"/>
+  <path class="w" d="M120 300V315"/>
+</g>
+<g id="net-C"><title>C</title>
+  <path class="w" d="M0 420H120"/>
+  <path class="w" d="M0 420V435"/>
+  <path class="w" d="M120 420V435"/>
+</g>
+<path class="s" d="M-11 270H11M-7 275H7M-3 280H3"/>
+<path class="s" d="M109 270H131M113 275H127M117 280H123"/>
+<path class="s" d="M-11 390H11M-7 395H7M-3 400H3"/>
+<path class="s" d="M109 390H131M113 395H127M117 400H123"/>
+<path class="s" d="M-11 510H11M-7 515H7M-3 520H3"/>
+<path class="s" d="M109 510H131M113 515H127M117 520H123"/>
+<g id="V1"><title>V1</title>
+  <g transform="translate(0 225)"><path class="w" d="M0 -30V30"/><circle class="s" cy="0" r="13"/><path class="s" d="M5 -21H12M8.5 -24.5V-17.5"/></g>
+  <text class="id" x="20" y="221" text-anchor="start">V1</text>
+  <text class="v" x="20" y="240" text-anchor="start">5 V 50 Ω</text>
+  <text class="n" x="20" y="259" text-anchor="start">信号源</text>
+</g>
+<g id="R1"><title>R1</title>
+  <g transform="translate(120 225)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="140" y="221" text-anchor="start">R1</text>
+  <text class="v" x="140" y="240" text-anchor="start">10 Ω</text>
+  <text class="n" x="140" y="259" text-anchor="start">小さい</text>
+</g>
+<g id="V2"><title>V2</title>
+  <g transform="translate(0 345)"><path class="w" d="M0 -30V30"/><circle class="s" cy="0" r="13"/><path class="s" d="M5 -21H12M8.5 -24.5V-17.5"/></g>
+  <text class="id" x="20" y="341" text-anchor="start">V2</text>
+  <text class="v" x="20" y="360" text-anchor="start">5 V 50 Ω</text>
+  <text class="n" x="20" y="379" text-anchor="start">信号源</text>
+</g>
+<g id="R2"><title>R2</title>
+  <g transform="translate(120 345)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="140" y="341" text-anchor="start">R2</text>
+  <text class="v" x="140" y="360" text-anchor="start">50 Ω</text>
+  <text class="n" x="140" y="379" text-anchor="start">同じ</text>
+</g>
+<g id="V3"><title>V3</title>
+  <g transform="translate(0 465)"><path class="w" d="M0 -30V30"/><circle class="s" cy="0" r="13"/><path class="s" d="M5 -21H12M8.5 -24.5V-17.5"/></g>
+  <text class="id" x="20" y="461" text-anchor="start">V3</text>
+  <text class="v" x="20" y="480" text-anchor="start">5 V 50 Ω</text>
+  <text class="n" x="20" y="499" text-anchor="start">信号源</text>
+</g>
+<g id="R3"><title>R3</title>
+  <g transform="translate(120 465)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="140" y="461" text-anchor="start">R3</text>
+  <text class="v" x="140" y="480" text-anchor="start">250 Ω</text>
+  <text class="n" x="140" y="499" text-anchor="start">大きい</text>
+</g>
+<text class="net" x="60" y="171" text-anchor="middle">A</text>
+<text class="net" x="60" y="291" text-anchor="middle">B</text>
+<text class="net" x="60" y="411" text-anchor="middle">C</text>
+</svg>

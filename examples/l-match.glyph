@@ -1,0 +1,62 @@
+title コイルとコンデンサーで、50 Ω を 5 Ω に合わせる
+V1   S1  GND ±1V 10MHz 50 "無線の IC"
+R1   S1  GND 5            "短いアンテナ"
+V2   S2  GND ±1V 10MHz 50 "無線の IC"
+C1   S2  GND 955p
+L1   S2  OUT 239n
+R2   OUT GND 5            "短いアンテナ"
+
+@drive
+  time 500n
+
+@show
+  slider C1 200p..3n
+  slider L1 50n..1u
+  wave S1 OUT together
+  response V2 OUT 1MHz..100MHz
+  measure swing S1
+  measure swing OUT
+  at 345n
+  note "上は、中が 50 Ω の IC に、5 Ω のアンテナを直につないだ形です。下は、間に C1 と L1 を入れました。部品は 2 つだけで、熱になる抵抗は増えていません。"
+  note "OUT の揺れは、S1 の約 1.7 倍です。電力では約 3 倍になります。IC から見ると、C1 から先がちょうど 50 Ω に見えています。"
+  note "合うのは、決めた周波数の近くだけです。下のグラフの山から離れると、効き目がなくなります。広い範囲で合わせる方法は、「[トランスで、電力がいちばん多く伝わるようにする](matching.html)」にあります。"
+
+@learn
+  need impedance reactance resonance capacitor inductor power
+  why "なぜ、抵抗を足さずに、違う抵抗に見せられるのか" "C1 と L1 が、電気を貯めては返すからです。R2 と L1 には同じ電流が流れますが、C1 との間で大きくやり取りする分を、IC は受け持たずに済みます。だから IC からは、電流の少ない、大きな抵抗に見えます。"
+  why "なぜ、並列の部品が 50 Ω の側にあるのか" "並列のコンデンサーは、見かけの抵抗を下げるほうに働くからです。大きいほうに並列、小さいほうに直列、と覚えます。逆に置くと、合わせられません。"
+  care "計算の値は、出発点" "基板の配線にも、1 mm で約 1 nH のコイルと、周りへの容量があります。高い周波数では、測りながら、1 つずつ値を替えて合わせます。無線モジュールの基板に空きの部品の場所があるのは、このためです。"
+  care "自分で電波を出すには、決まりがある" "アンテナへ出す電力や周波数は、法律で決められています。技適などの印があるモジュールは、アンテナと整合の部品も含めて認められています。勝手に変えると、使えなくなります。"
+  step 325n "上の回路です。5 Ω は 50 Ω に比べて小さすぎるので、S1 は頂点でも {V(S1)} です。流れる電流は {I(R1)} です。"
+  step 325n "同じ瞬間の下の回路です。S2 は {V(S2)} あります。1 V のちょうど半分なので、IC からは 50 Ω をつないだのと同じに見えています。"
+  step 345n "少し遅れて、OUT が頂点の {V(OUT)} になります。R2 の電流は {I(R2)} で、直につないだ時より多くなりました。"
+  step 345n L1=1u "L1 を 1 µH にすると、合わなくなります。同じ瞬間の OUT は {V(OUT)} で、いちばん高い所でも約 32 mV です。直につないだ方が、まだましです。"
+  calc Q = sqrt(50Ω / R2 - 1) "合わせる 2 つの抵抗の比から決まる数です。大きいほど、合う周波数の幅が狭くなります。"
+  calc Q * R2 / (2 * pi * V2.hz) H "L1 に要る大きさです。小さいほうの抵抗の Q 倍の、通しにくさにします。"
+  calc Q / (2 * pi * V2.hz * 50Ω) F "C1 に要る大きさです。大きいほうの抵抗の Q 分の 1 の、通しにくさにします。"
+  calc 1V^2 / (8 * 50Ω) W "合わせた時に R2 が受け取る、平均の電力です。直につなぐと、その 3 分の 1 ほどの 0.83 mW になります。"
+
+@style
+  lang ja
+
+@text en
+  title Match 50 Ω to 5 Ω with a coil and a capacitor
+  V1 "radio IC"
+  R1 "short antenna"
+  V2 "radio IC"
+  R2 "short antenna"
+  note "Above, an antenna of 5 Ω is joined straight to an IC with 50 Ω inside. Below, C1 and L1 are in between. It takes only two parts, and no resistor that would turn power into heat."
+  note "OUT swings about 1.7 times as far as S1. That is about 3 times the power. Seen from the IC, everything from C1 on looks like just 50 Ω."
+  note "It only fits near the frequency it was made for. Away from the peak in the graph below it does no good. For a wider range see “[Getting the most power across with a transformer](matching.html)”."
+  why "How it can look like another resistance without a resistor" "C1 and L1 store energy and give it back. The current through R2 and L1 mostly goes to and fro with C1, and the IC need not supply that part. So to the IC it looks like a larger resistance that takes less current."
+  why "Why the parallel part is on the 50 Ω side" "A capacitor in parallel makes the apparent resistance smaller. Remember: parallel on the larger side, in series on the smaller one. The other way round there is no match."
+  care "What you work out is where you begin" "Traces on a board have about 1 nH for each mm, and capacitance to all around. At high frequencies you measure and change one value at a time. That is why radio boards have empty places for parts."
+  care "There are rules for sending radio waves" "The law sets which power and which frequencies may go to an antenna. An approved module was approved together with its antenna and its matching parts. Change them, and you may no longer use it."
+  step "The upper circuit. 5 Ω are far too little for 50 Ω, so S1 is only at {V(S1)} even at its peak. The current is {I(R1)}."
+  step "The lower one at the same moment. S2 has {V(S2)}, just half of 1 V. To the IC it looks as if 50 Ω were joined."
+  step "A little later OUT is at its peak of {V(OUT)}. R2 has {I(R2)}, more than when joined straight."
+  step "With 1 µH for L1 it no longer fits. OUT is at {V(OUT)} at the same moment, and at most at about 32 mV. Even a plain wire does better."
+  calc "A figure that follows from the two resistances. The larger it is, the narrower the range of frequencies that fits."
+  calc "What L1 has to be: Q times as hard to pass as the smaller resistance."
+  calc "What C1 has to be: a Qth as hard to pass as the larger resistance."
+  calc "The average power R2 gets with a match. Joined straight it is about a third of that, 0.83 mW."

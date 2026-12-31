@@ -1,0 +1,59 @@
+title 電流計の中身：間に入れる。並べてつなぐとヒューズが飛ぶ
+BAT1   P    GND  9V 500m
+F1     P    X    400mA   "電流計のヒューズ"
+R1     X    Y    500m    "電流計の中"
+LAMP1  Y    GND  100mA 9V
+BAT2   Q    GND  9V 500m
+LAMP2  Q    GND  100mA 9V
+SW1    Q    Z            "間違えて並列に"
+F2     Z    W    400mA   "電流計のヒューズ"
+R2     W    GND  500m    "電流計の中"
+
+@drive
+  time 60m
+  SW1 on 20m..60m
+
+@show
+  zoom 18m..40m "ヒューズが飛ぶまで" "棒を当てた瞬間に大きな電流が流れ、Q の電圧が下がります。ヒューズが切れると、元に戻ります。"
+  wave F1 F2 together
+  wave Q
+  at 10m
+  note "電流計は、線を切った間に入れて使います。電流が中を通り抜けるように、抵抗をとても小さくしてあります。上の回路が、正しいつなぎ方です。"
+  note "下の回路では、電圧を測るつもりで、電流の穴に棒を差したまま、電池の両端に当てました。小さな抵抗で電池をショートしたのと同じです。"
+  note "守ってくれるのは、テスターの中のヒューズです。「電流だけが測れなくなった」という時は、これが切れています。"
+
+@learn
+  need multimeter current ohm fuse series-parallel
+  why "なぜ、電流計の抵抗は小さいのか" "回路の間に入るので、大きいと、入れたことで電流が減ってしまうからです。電圧計はその反対で、並べてつなぐので、抵抗を大きくして電流を取らないようにします。"
+  care "測り終えたら、赤い棒を電圧の穴へ戻す" "電流の穴に差したまま、次に電圧を測るのが、いちばん多い事故です。コンセントに当てると、火花が出て、やけどをします。"
+  care "ヒューズは、同じ物と替える" "針金や、大きい値のヒューズを入れてはいけません。次に間違えた時、テスターが燃えます。耐圧（250 V など）も、同じ物を選びます。"
+  care "マイコンの消費電流は、目盛りを変えると止まることがある" "目盛りを切り替える瞬間に、線が切れるからです。小さな目盛りでは、中の抵抗が大きくなり、電源の電圧が下がってリセットすることもあります。"
+  step 10m "上の回路は正しいつなぎ方です。LAMP1 の電流が、そのまま電流計を通ります。読みは {I(F1)} です。電流計で失う電圧は {V(P,Y)} しかありません。"
+  step 25m "下の回路で、電流計をランプと並列に当てました。電流は抵抗の小さい方へ {I(F2)} も流れます。電池の中の抵抗のために、Q は {V(Q)} に下がり、ランプは暗くなります。"
+  step 50m "ヒューズ F2 が切れました。電流計の電流は {I(F2)} で、Q は {V(Q)} に戻っています。テスターは壊れずに済みましたが、ヒューズを替えるまで電流は測れません。"
+  calc LAMP1.volts / LAMP1 Ω "ランプの抵抗です。電流計の 0.5 Ω は、これに比べてずっと小さいので、入れても電流はほとんど変わりません。"
+  calc BAT2 / (0.5Ω + 1Ω + 0.25Ω + R2) A "並列に当てた瞬間の電流です。電池の中、棒の触れる所、ヒューズ、電流計の中の抵抗を足して割ります。"
+
+@style
+  lang ja
+
+@text en
+  title Inside an ammeter: put it in the line, or its fuse blows
+  F1 "fuse of the meter"
+  R1 "inside the meter"
+  SW1 "in parallel by mistake"
+  F2 "fuse of the meter"
+  R2 "inside the meter"
+  zoom "Until the fuse blows" "A large current flows at the touch, and the voltage of Q drops. Once the fuse has blown it comes back."
+  note "To measure a current, cut the line and put the meter in between. The current goes right through it, so its resistance is very small. The upper circuit does it right."
+  note "In the lower one someone wanted to measure a voltage, but the probe was still in the socket for currents, and touched both ends of the battery. That is a short circuit."
+  note "The fuse inside the meter is what saves you. If your meter no longer measures currents and all else works, this fuse has blown."
+  why "Why an ammeter has so little resistance" "It sits in the line, and with a larger one it would lower the very current it measures. A voltmeter is the opposite: it goes beside the circuit, and has a large resistance so as to take no current."
+  care "Put the red probe back when you are done" "Measuring a voltage with the probe still in the socket for currents is the most common accident. On the mains it means sparks and burns."
+  care "Replace the fuse with the same kind" "Never use a piece of wire or a larger fuse: at the next mistake the meter itself burns. The voltage it is made for has to be the same too, such as 250 V."
+  care "Changing the range can reset an MCU" "The line is open for a moment while the dial turns. On the small ranges the meter has more resistance, and the supply may drop far enough for a reset."
+  step "The upper circuit is right: the current of LAMP1 goes right through the meter, which reads {I(F1)}. It takes only {V(P,Y)} for itself."
+  step "Below, the meter was put in parallel with the lamp. The current takes the easy way: {I(F2)}. Because of the resistance inside the battery, Q drops to {V(Q)}, and the lamp gets dim."
+  step "The fuse F2 has blown. The meter has {I(F2)}, and Q is back at {V(Q)}. The meter is saved, but it measures no current until the fuse is replaced."
+  calc "The resistance of the lamp. The 0.5 Ω of the meter are little beside it, so the current hardly changes."
+  calc "The current at the touch: the voltage over the resistance of the battery, the contact, the fuse and the meter."

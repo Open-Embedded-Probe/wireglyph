@@ -1,0 +1,60 @@
+title プルアップを忘れた端子は、部屋の雑音を読む
+power VDD 3.3
+V1     N    GND  ±141V 50Hz "部屋の電線"
+C1     N    BTN  1p    "空気をはさんで"
+R2     BTN  GND  50M   "わずかな漏れ"
+R3     VDD  BTN  50M   "わずかな漏れ"
+C2     BTN  GND  10p   "端子の容量"
+R1     VDD  BTN  10k
+SW1    BTN  GND
+part MCU 3.3V
+pin MCU.BTN BTN input
+
+@drive
+  time 80m
+  SW1 on 60m..80m
+
+@show
+  toggle R1
+  wave BTN MCU.BTN
+  at 10m
+  note "「R1 を付ける」の印を外してみてください。ボタンを押していないのに、マイコンの読みが High と Low を行ったり来たりします。"
+  note "どこにもつながっていない端子は、電圧が決まりません。部屋の電線から空気をはさんで届く、ごくわずかな電流でも、大きく揺れます。指を近づけただけで値が変わるのも、同じ理由です。"
+  note "R1 があれば、離している間も 3.3 V に決まります。マイコンの中のプルアップを使っても、同じ効果があります。"
+
+@learn
+  need pull-up input-pin high-low stray ohm
+  why "なぜ、ごくわずかな電流で揺れるのか" "入力の端子が、電流をほとんど流さないからです。逃げ道が、漏れの 50 MΩ 2 つだけだと、0.05 µA でも 1 V 以上動きます。10 kΩ の R1 があれば、同じ電流で動くのは 1 mV もありません。"
+  care "使わない端子も、浮かせない" "揺れて High と Low の間にあると、入力の回路に電流が流れ続け、電池が早く減ります。使わない端子は、出力にするか、中のプルアップを入れておきます。"
+  care "動いているように見えることがある" "浮いた端子でも、たまたま High に見えることがあります。机では動いて、場所を変えると動かなくなります。プログラムを疑う前に、テスターで端子の電圧を確かめます。"
+  care "テスターで触ると、直ったように見える" "電圧計の中の 10 MΩ が、プルダウンの代わりをするからです。触っている間だけ Low に落ち着くなら、浮いています。"
+  step 10m "ボタンは離しています。R1 が BTN を {V(BTN)} に保つので、読みは High です。部屋の電線からの電流は、R1 がすべて引き受けています。"
+  step 70m "ボタンを押すと、BTN は {V(BTN)} になり、読みは Low です。これが正しい動きです。"
+  step 31m R1=off "R1 を外しました。ボタンは離したままなのに、BTN は {V(BTN)} まで下がり、読みは Low です。0.01 秒ほど後には、また High になります。"
+  step 41m R1=off "同じく離したままで、今度は {V(BTN)} まで上がり、読みは High です。1 秒に 50 回、これをくり返します。"
+  calc XC = 1 / (2 * pi * V1.hz * C1) Ω "空気をはさんだ 1 pF の、50 Hz での通しにくさです。3 GΩ もあるのに、浮いた端子は揺れます。"
+  calc V1 / XC * R1 V "R1 がある時に、その電流で BTN が動く大きさです。読みには影響しません。"
+
+@style
+  lang ja
+
+@text en
+  title A pin without its pull-up reads the noise of the room
+  V1 "wires in the room"
+  C1 "through the air"
+  R2 "a slight leak"
+  R3 "a slight leak"
+  C2 "of the pin"
+  note "Take R1 away with its check box. Nobody presses the button, yet the MCU reads High and Low in turn."
+  note "The voltage of a pin that is joined to nothing is not settled. Even the tiny current that gets through the air from the wires in the room swings it widely. Just holding a finger near it changes it, for the same reason."
+  note "With R1 it is settled at 3.3 V while the button is up. The pull-up inside the MCU does the same."
+  why "Why so little current is enough" "An input takes next to no current. With only two leaks of 50 MΩ to get away through, 0.05 µA move it by more than 1 V. Through the 10 kΩ of R1 the same current makes less than 1 mV."
+  care "Leave no pin floating, not even unused ones" "Halfway between High and Low the input itself draws a current all the time and empties a battery. Make unused pins outputs, or turn on their pull-ups."
+  care "It may seem to work" "A floating pin can read High by chance. It works on your desk and fails elsewhere. Before you suspect the program, measure the voltage of the pin."
+  care "It may seem cured while you measure" "The 10 MΩ inside a voltmeter act as a pull-down. If the pin settles at Low only while you touch it, it is floating."
+  step "The button is up. R1 holds BTN at {V(BTN)}, and it reads High. R1 takes in all that comes from the wires in the room."
+  step "With the button down BTN is at {V(BTN)} and reads Low. This is as it should be."
+  step "Without R1. The button is still up, but BTN has gone down to {V(BTN)} and reads Low. About 0.01 seconds later it is High again."
+  step "Still nobody presses it, and now it is up at {V(BTN)} and reads High. This goes on 50 times a second."
+  calc "How hard it is for 50 Hz to pass 1 pF of air. It is as much as 3 GΩ, and a floating pin swings all the same."
+  calc "How far that current moves BTN with R1 there. The reading does not notice."

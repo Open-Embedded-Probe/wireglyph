@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="846" height="348" viewBox="-198 50 846 348" role="img" lang="ja">
+<title>電源が 2 つある時は、GND をつなぐ</title>
+<desc>BAT1 6 V 別の電池: P - SG; LAMP1 100 mA (6 V): P - C; Q1 hFE 200: C - B - SG; R1 470 Ω: OUT - B; SW1 GND の線: SG - GND; R2 1 GΩ わずかな漏れ: SG - GND; MCU.OUT (output): OUT</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.frame rect{stroke-width:1.4;stroke-dasharray:6 4}.frame text{font-weight:650}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env,.frame rect{stroke:#6a7280}.frame rect{fill:#f1f4f6}.frame .pin{fill:#1d222b}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env,.frame rect{stroke:#93a0b3}.frame rect{fill:#1b212d}.frame .pin{fill:#e4e8ef}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="-198" y="50" width="846" height="348"/>
+<linearGradient id="MCU-fill" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="MCU-line" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M-170 110H-8A8 8 0 0 1 0 118V242A8 8 0 0 1 -8 250H-170" fill="url(#MCU-fill)" stroke="url(#MCU-line)" stroke-width="1.5"/>
+<g id="MCU"><title>MCU</title>
+  <g id="MCU.OUT"><title>MCU.OUT</title>
+  <path class="w" d="M0 180H-58"/>
+  <path class="s" d="M-84 165V195L-58 180Z"/>
+  <path class="a" d="M-84 180H-136"/>
+</g>
+  <text x="-14" y="135" text-anchor="end"><tspan class="id">MCU</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+  <text class="pin" x="-10" y="171" text-anchor="end">OUT</text>
+</g>
+<g id="net-OUT"><title>OUT</title>
+  <path class="w" d="M0 180H70"/>
+</g>
+<g id="net-C"><title>C</title>
+  <path class="w" d="M260 110V150M260 110H370"/>
+</g>
+<g id="net-SG"><title>SG</title>
+  <path class="w" d="M260 210V270M610 110H620M260 270H370M370 270H620M620 270V110"/>
+  <path class="w" d="M260 270V285"/>
+  <path class="w" d="M370 270V285"/>
+</g>
+<g id="net-P"><title>P</title>
+  <path class="w" d="M430 110H550"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M260 345V360"/>
+  <path class="w" d="M370 345V360"/>
+</g>
+<g id="net-B"><title>B</title>
+  <path class="w" d="M130 180H230"/>
+</g>
+<path class="s" d="M249 360H271M253 365H267M257 370H263"/>
+<path class="s" d="M359 360H381M363 365H377M367 370H373"/>
+<g id="R1"><title>R1</title>
+  <g transform="translate(100 180) rotate(-90)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text x="100" y="160" text-anchor="middle"><tspan class="id">R1</tspan><tspan class="v" dx="6">470 Ω</tspan></text>
+</g>
+<g id="Q1"><title>Q1</title>
+  <g transform="translate(260 180)"><path class="w" d="M-30 0H-12"/><path class="s" d="M-12 -14V14M-12 -7L0 -18V-30M-12 7L0 18V30"/><path class="si" d="M-.5 17.5L-9.1 15L-3.7 9.2Z"/></g>
+  <text class="id" x="276" y="176" text-anchor="start">Q1</text>
+  <text class="v" x="276" y="195" text-anchor="start">hFE 200</text>
+</g>
+<g id="LAMP1"><title>LAMP1</title>
+  <g transform="translate(400 110) rotate(-90) scale(1 -1)"><path class="w" d="M0 -30V-13M0 13V30"/><circle class="s" cy="0" r="13"/><path class="s" d="M-9.2 -9.2L9.2 9.2M-9.2 9.2L9.2 -9.2"/></g>
+  <text x="400" y="90" text-anchor="middle"><tspan class="id">LAMP1</tspan><tspan class="v" dx="6">100 mA (6 V)</tspan></text>
+</g>
+<g id="BAT1"><title>BAT1</title>
+  <g transform="translate(580 110) rotate(-90)"><path class="w" d="M0 -30V-4M0 4V30"/><path class="s" d="M-14 -4H14M5 -11H12M8.5 -14.5V-7.5"/><path class="si" d="M-7 2.5H7V6H-7Z"/></g>
+  <text x="580" y="90" text-anchor="middle"><tspan class="id">BAT1</tspan><tspan class="v" dx="6">6 V</tspan></text>
+  <text class="n" x="580" y="140" text-anchor="middle">別の電池</text>
+</g>
+<g id="SW1"><title>SW1</title>
+  <g transform="translate(260 315)"><path class="w" d="M0 -30V-13M0 13V30"/><path class="s" d="M0 13L-12 -13"/><path class="a as" d="M-6 0H-22"/><path class="s" d="M-23 -7H-28V7H-23M-28 0H-23"/></g>
+  <text class="id" x="218" y="311" text-anchor="end">SW1</text>
+  <text class="n" x="218" y="329" text-anchor="end">GND の線</text>
+</g>
+<g id="R2"><title>R2</title>
+  <g transform="translate(370 315)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="390" y="311" text-anchor="start">R2</text>
+  <text class="v" x="390" y="330" text-anchor="start">1 GΩ</text>
+  <text class="n" x="390" y="349" text-anchor="start">わずかな漏れ</text>
+</g>
+<circle class="dot" cx="260" cy="270" r="3.6"/>
+<circle class="dot" cx="370" cy="270" r="3.6"/>
+<text class="net" x="35" y="171" text-anchor="middle">OUT</text>
+<text class="net" x="301.94" y="101" text-anchor="middle">C</text>
+<text class="net" x="498.07" y="101" text-anchor="middle">P</text>
+<text class="net" x="315" y="261" text-anchor="middle">SG</text>
+<text class="net" x="180" y="171" text-anchor="middle">B</text>
+</svg>

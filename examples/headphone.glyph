@@ -1,0 +1,53 @@
+title ヘッドホンをつなぐ：コンデンサーが小さいと、低音が減る
+V1   A   GND 2.5V ±1V 100Hz "アンプ"
+R1   A   B   1              "出口の抵抗"
+C1   B   HP  100u
+SPK1 HP  GND 32             "ヘッドホン"
+
+@drive
+  time 60m
+
+@show
+  slider V1 20Hz..20kHz
+  slider C1 10u..1m
+  slider R1 1..100
+  wave A
+  wave HP
+  response V1 HP 10Hz..20kHz
+  at 41.7m
+  note "電源が 1 つのアンプの出口は、電源の半分の 2.5 V を中心に揺れます。そのままつなぐと、音がなくてもヘッドホンに電流が流れ続けます。C1 が、動かない 2.5 V を止めます。"
+  note "C1 とヘッドホンは、ハイパスフィルターになります。32 Ω と小さいので、C1 はとても大きくないと、低音が通りません。"
+  note "アンプを 2 つ使って両側から押し引きする形なら、C1 は要りません。「[BTL：スピーカーの両端を逆向きに動かす](amp-bridge.html)」を見てください。"
+
+@learn
+  need capacitor ac-coupling rc-filter reactance impedance
+  why "なぜ、同じ低音でも、ライン入力なら 1 µF で足りるのか" "決めるのは、抵抗とコンデンサーの積だからです。10 kΩ の入力なら 1 µF で 16 Hz まで通ります。32 Ω は 300 分の 1 ほどなので、コンデンサーは 300 倍要ります。"
+  care "電解コンデンサーの向き" "電圧が高い、アンプの側がプラスです。逆に付けると、熱を持って壊れます。"
+  care "入り切りの時に、ボツッと鳴る" "電源を入れると、C1 が 2.5 V までたまる電流が、ヘッドホンを通ります。耳に付けたまま入り切りしないようにします。"
+  care "出口の抵抗は、小さくする" "ヘッドホンの抵抗は、音の高さで変わります。R1 が大きいと、その変わり方がそのまま音の癖になります。R1 は、ヘッドホンよりずっと小さくします。"
+  step 41.7m "100 Hz の音です。アンプの出口 A は ±1 V 揺れているのに、HP の頂点は {V(HP)} です。C1 で、少し失っています。"
+  step 42.4m C1=470u "C1 を 470 µF にすると、頂点は {V(HP)} になり、ほとんど失いません。"
+  step 42.3m R1=100 "C1 は元のままで、出口の抵抗が 100 Ω だと、頂点は {V(HP)} しかありません。大半を R1 が取ってしまいます。"
+  calc 1 / (2 * pi * (R1 + 32Ω) * C1) Hz "これより低い音が小さくなる境目です。人に聞こえるのは、20 Hz からです。"
+  calc 1 / (2 * pi * 20Hz * (R1 + 32Ω)) F "20 Hz まで通すのに要る C1 です。"
+
+@style
+  lang ja
+
+@text en
+  title Joining headphones: with a small capacitor the bass is lost
+  V1 "amplifier"
+  R1 "of the output"
+  SPK1 "headphones"
+  note "An amplifier with a single supply sways around half of it, 2.5 V. Joined straight, a current would flow in the headphones all the time, even in silence. C1 stops the steady 2.5 V."
+  note "C1 and the headphones make a high-pass filter. As they have only 32 Ω, C1 has to be very large to let the bass through."
+  note "With two amplifiers that push and pull at both ends, no C1 is needed. See “[BTL: driving a speaker from both sides](amp-bridge.html)”."
+  why "Why 1 µF is enough for a line input" "It is resistance times capacitance that counts. With an input of 10 kΩ, 1 µF passes down to 16 Hz. 32 Ω are about a 300th of that, so it takes 300 times the capacitance."
+  care "Which way round the capacitor goes" "Plus belongs on the side of the amplifier, where the voltage is higher. The wrong way round it gets hot and fails."
+  care "A thump when it is turned on" "At power-up the current that charges C1 to 2.5 V goes through the headphones. Do not wear them while you turn it on or off."
+  care "Little resistance at the output" "The resistance of headphones changes with the pitch. With a large R1 that colours the sound. Keep R1 much smaller than the headphones."
+  step "A sound of 100 Hz. A, at the amplifier, sways by ±1 V, but HP gets only to {V(HP)}. C1 takes some of it."
+  step "With 470 µF for C1 it gets to {V(HP)}, and next to nothing is lost."
+  step "With C1 as before but 100 Ω at the output it gets only to {V(HP)}. R1 takes most of it."
+  calc "Lower sounds than this get smaller. People hear from 20 Hz on."
+  calc "What C1 has to be to let 20 Hz through."

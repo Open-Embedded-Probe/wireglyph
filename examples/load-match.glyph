@@ -1,0 +1,56 @@
+title 電圧を渡すか、電力を渡すか：負荷の抵抗を 3 通りに変える
+V1   A   GND 5V 50 "信号源"
+R1   A   GND 10    "小さい"
+V2   B   GND 5V 50 "信号源"
+R2   B   GND 50    "同じ"
+V3   C   GND 5V 50 "信号源"
+R3   C   GND 250   "大きい"
+
+@show
+  slider R1 2..1k
+  slider R2 2..1k
+  slider R3 2..1k
+  wave A B C
+  note "3 つとも、中に 50 Ω を持つ同じ 5 V の信号源です。つないだ抵抗だけが違います。"
+  note "R3 のように大きいと、電圧はほぼそのまま届きますが、電流が少しです。R1 のように小さいと、電流は多くても、電圧がほとんど残りません。"
+  note "受け取る電力は電圧 × 電流なので、信号源と同じ 50 Ω の R2 がいちばん多くなります。これをインピーダンスマッチング（整合）と呼びます。"
+
+@learn
+  need voltage current ohm divider power impedance
+  why "なぜ、無線では 50 Ω にそろえるのか" "アンテナに届く電力は、とても小さいからです。少しも無駄にしたくないので、電力がいちばん多く伝わる形にします。長いケーブルでは、そろっていないと、端で信号が跳ね返るという理由もあります。"
+  why "なぜ、センサーや音の信号では、そろえないのか" "知りたいのは電圧で、電力は要らないからです。そろえると、電圧は半分になります。受ける側を 10 倍以上にしておけば、9 割以上がそのまま届きます。"
+  care "電源では、そろえてはいけない" "そろえた時、信号源の中でも、負荷と同じだけの電力が熱になります。効率は 50 % です。電源の中の抵抗は、できるだけ小さくします。"
+  care "「50 Ω の出力」は、つなぐ相手で電圧が変わる" "発振器の目盛りは、50 Ω をつないだ時の値になっていることがよくあります。大きな抵抗につなぐと、表示の 2 倍が出ます。"
+  step "R1 は 10 Ω です。電流は {I(R1)} とたくさん流れますが、A は {V(A)} しかありません。R1 が受け取る電力は {P(R1)} です。"
+  step "R2 は、信号源の中と同じ 50 Ω です。電流は {I(R2)}、B はちょうど半分の {V(B)} です。電力は {P(R2)} で、3 つの中でいちばん多くなります。"
+  step "R3 は 250 Ω です。C は {V(C)} と高いのに、電流は {I(R3)} です。電力は {P(R3)} に減ります。"
+  step R3=1k "R3 を 1 kΩ にすると、C は {V(C)} で、ほぼ 5 V がそのまま届きます。電圧を渡したい時の形です。その代わり、電力は {P(R3)} しかありません。"
+  calc V2^2 / (4 * 50Ω) W "中が 50 Ω の 5 V の信号源から、受け取れるいちばん大きな電力です。"
+  calc 100% * R3 / (50Ω + R3) % "R3 に、元の電圧の何 % が届くかです。"
+  calc 100% * R2 / (50Ω + R2) % "そろえた時の効率です。残りの半分は、信号源の中で熱になります。"
+
+@style
+  lang ja
+
+@text en
+  title Pass on voltage or power: three loads on the same source
+  V1 "source"
+  R1 "small"
+  V2 "source"
+  R2 "the same"
+  V3 "source"
+  R3 "large"
+  note "All three are the same source: 5 V with 50 Ω inside. Only the resistor joined to it differs."
+  note "With a large one, such as R3, nearly all the voltage arrives, but little current flows. With a small one, such as R1, a lot of current flows, but hardly any voltage is left."
+  note "The power is voltage times current, so R2 gets the most: the same 50 Ω as in the source. This is called impedance matching."
+  why "Why radio uses 50 Ω everywhere" "The power that reaches an antenna is tiny, and none of it should be lost, so everything is made to pass on the most power. On long cables there is a second reason: without a match, signals bounce back from the end."
+  why "Why sensors and audio are not matched" "There the voltage counts, not the power. A match would halve it. With 10 times the resistance or more at the receiving end, over nine tenths of it arrive."
+  care "Never match a supply" "With a match, as much power turns into heat inside the source as reaches the load: 50 % efficiency. The resistance inside a supply should be as small as it can be."
+  care "A 50 Ω output changes with what you join" "The display of a signal generator often tells the voltage with 50 Ω joined. Into a large resistance it gives twice that."
+  step "R1 is 10 Ω. As much as {I(R1)} flow, but A is only at {V(A)}. R1 gets {P(R1)}."
+  step "R2 has the same 50 Ω as the source inside. {I(R2)} flow, and B is at exactly half, {V(B)}. It gets {P(R2)}, the most of the three."
+  step "R3 is 250 Ω. C is high at {V(C)}, but only {I(R3)} flow. The power is down to {P(R3)}."
+  step "With 1 kΩ for R3, C is at {V(C)}: nearly the whole 5 V arrive. This is how to pass on a voltage. The power is only {P(R3)}."
+  calc "The most power a source of 5 V with 50 Ω inside can give."
+  calc "How many percent of the voltage reach R3."
+  calc "The efficiency with a match. The other half turns into heat inside the source."

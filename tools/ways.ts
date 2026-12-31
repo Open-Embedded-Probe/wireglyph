@@ -10,6 +10,20 @@ const way = (id: string, ja: string, en: string, rows: string): Way => ({
 });
 
 export const WAYS: { id: string; title: Words; ways: Way[] }[] = [
+  { id: "g-fault", title: w("調べる", "Finding faults"), ways: [
+    way("meter", "動かない回路を、何で調べるか", "What to look into a circuit with", `
+meter-volts | テスターの電圧。電源を入れたまま測れる。最初に使う | Volts on a multimeter. Works while the supply is on, and comes first
+meter-ohms | テスターの抵抗と導通。電源を切って、切れた線とショートを探す | Ohms and continuity, with the supply off, for broken wires and shorts
+meter-amps | テスターの電流。線を切って間に入れる。全体の電流が多すぎないかを見る | Amps, with the meter put into the line. Shows whether the whole takes too much
+logic-analyzer | 何本もの信号の順番を、長く記録する。電圧の形は残らない | Records the order of many signals for long, but not the shape of the voltages`),
+    way("no-current", "つないだのに動かない、よくある原因", "Common reasons why it does nothing", `
+fault-led | 部品の向き、付け忘れ、ショート。つなぎ目の電圧で分かる | A part the wrong way round, not soldered or shorted. The voltage at the joint tells
+fault-trace | 途中の線や接点が切れている。電源から順に測る | A wire or a contact is broken. Measure step by step from the supply
+fault-gnd | 2 つの電源の GND がつながっていない | The GNDs of two supplies are not joined
+floating-pin | 入力の端子に、プルアップがない | An input has no pull-up
+pin-fight | 出力どうしがつながっている | Two outputs are joined
+back-power | 電源を切ったつもりでも、信号の線から動いている | The supply is off, but it still runs through a signal line`),
+  ] },
   { id: "g-led", title: w("LED と表示", "LEDs and displays"), ways: [
     way("led-side", "LED を端子につなぐ向き", "Which way round an LED goes on a pin", `
 led | High で光る。考えやすい。端子が電流を出すので、流せる量の小さいマイコンもある | Lit on High, which is easy to think of. The pin gives the current, which some MCUs do less well
@@ -306,6 +320,16 @@ filter-notch | ある周波数だけを消す | Takes out one frequency`),
     way("levels", "境目で High と Low を分ける", "Telling High from Low", `
 hysteresis | 境目を 2 つにして、揺れで何度も変わるのを防ぐ | Two thresholds, so that noise does not switch it again and again
 window | 決めた範囲の中か外かを分ける | Tells whether it is within a range`),
+    way("match", "インピーダンスを合わせる", "Matching impedances", `
+load-match | 使う側の抵抗を、信号源と同じものに選ぶ。いちばん簡単だが、相手を選べる時だけ | Choose a load with the resistance of the source. The simplest, if you can choose
+matching | トランスで変える。広い範囲の周波数で合う。大きく重い | With a transformer. Fits over a wide range of frequencies, but it is large and heavy
+l-match | コイルとコンデンサーで変える。小さく安い。決めた周波数の近くでだけ合う | With a coil and a capacitor. Small and cheap, but only near one frequency`),
+    way("no-dc", "スピーカーに直流を流さない", "Keeping a steady current out of a speaker", `
+headphone | コンデンサーで止める。部品は 1 つだが、低音を通すには大きなものが要る | A capacitor stops it. A single part, but the bass needs a large one
+amp-bridge | 2 つのアンプで両側から押し引きする。コンデンサーが要らず、音も大きい。片側を GND につなげない | Two amplifiers push and pull at both ends. No capacitor and more power, but neither end may go to GND`),
+    way("gnd-differs", "GND がずれた相手から、信号を受ける", "A signal from something whose GND is off", `
+amp-difference | 2 本の差を取る。直流も通る。ずれが大きすぎると受けられない | Takes the difference of two wires. Works for a steady voltage too, but only up to a limit
+ground-loop | トランスで切り離す。電源が要らず、大きなずれにも強い。直流は通らない | A transformer keeps them apart. Needs no supply and stands large differences, but passes no steady voltage`),
   ] },
   { id: "g-convert", title: w("電圧と数", "Voltages and numbers"), ways: [
     way("to-voltage", "数から電圧を作る", "From a number to a voltage", `

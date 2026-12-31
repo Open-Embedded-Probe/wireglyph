@@ -1,0 +1,48 @@
+title 抵抗計の中身：基板に付けたままでは、正しく測れない
+I1     GND  A    100uA  "抵抗計"
+R1     A    GND  10k    "測る抵抗"
+I2     GND  B    100uA  "抵抗計"
+R2     B    GND  10k    "測る抵抗"
+R3     B    GND  4.7k   "基板の部品"
+
+@show
+  slider R1 R2 1k..20k
+  wave A B
+  note "抵抗計は、自分から小さな決まった電流を流し、その時の電圧から抵抗を計算します。100 µA で 1 V なら、10 kΩ です。"
+  note "上は、抵抗を外して測った時です。下は、基板に付けたまま測った時です。電流が、ほかの部品にも分かれるので、本当より小さい値が出ます。"
+  note "基板の上で測って、書かれた値より小さい時は、故障とは限りません。大きい時は、その抵抗が切れかけています。並列の部品は、値を小さくすることしかできないからです。"
+
+@learn
+  need multimeter ohm series-parallel current
+  why "なぜ、自分で電流を流すのか" "抵抗は、電流が流れて初めて電圧に表れるからです。電流を決めておけば、電圧を測るだけで、オームの法則から抵抗が出ます。"
+  care "必ず、電源を切ってから測る" "回路に電圧があると、抵抗計が流した電流による電圧と混ざり、でたらめな値になります。テスターが壊れることもあります。コンデンサーにたまった電気も、先に抜きます。"
+  care "確かめるなら、片足を外す" "抵抗の片方の足だけを基板から浮かせれば、ほかの部品とつながらず、正しく測れます。"
+  care "両手で棒の金具を持たない" "体の抵抗が並列に入ります。1 MΩ のような大きな抵抗では、値がはっきり小さく出ます。"
+  step "上は、抵抗だけを測っています。{I(R1)} がすべて R1 を通り、A は {V(A)} です。電圧を 100 µA で割って、10 kΩ と表示します。"
+  step "下は、同じ抵抗を基板に付けたまま測っています。100 µA のうち、R2 を通るのは {I(R2)} だけで、残りの {I(R3)} は R3 へ逃げます。B は {V(B)} なので、約 3.2 kΩ と表示してしまいます。"
+  step R1=20k R2=20k "測る抵抗を 20 kΩ に替えると、A は {V(A)} になり、正しく 20 kΩ と出ます。B は {V(B)} にしかならず、約 3.8 kΩ です。R3 があるので、いくら大きくしても 4.7 kΩ を超えません。"
+  calc 1V / I1 Ω "上の表示です。測った電圧を、流した電流で割ります。"
+  calc par(R2, R3) Ω "下の表示です。並列になった 2 つの抵抗を、まとめて測っています。"
+
+@style
+  lang ja
+
+@text en
+  title Inside an ohmmeter: it reads wrong while the part is on the board
+  I1 "ohmmeter"
+  R1 "measured"
+  I2 "ohmmeter"
+  R2 "measured"
+  R3 "another part"
+  note "An ohmmeter sends a small, set current of its own and works out the resistance from the voltage. 1 V at 100 µA is 10 kΩ."
+  note "Above, the resistor was taken off the board. Below, it is still on it. There the current shares itself out among other parts too, and it reads less than it should."
+  note "On a board, a reading below the value written on it is not always a fault. A reading above it is: other parts in parallel can only make it smaller."
+  why "Why it sends a current of its own" "A resistance only shows once a current flows. With a set current, measuring the voltage is enough, and Ohm’s law does the rest."
+  care "Always turn the supply off first" "A voltage in the circuit mixes with that of the meter, and the reading means nothing. It can also damage the meter. Empty the capacitors first, too."
+  care "To be sure, lift one leg" "With one leg of the resistor off the board nothing else is joined to it, and it reads right."
+  care "Do not hold both probes by the metal" "Your body would be in parallel. With large ones such as 1 MΩ it reads clearly less."
+  step "Above, only the resistor is measured. All {I(R1)} go through R1, and A is at {V(A)}. Over 100 µA that is shown as 10 kΩ."
+  step "Below, the same resistor is on the board. Of the 100 µA only {I(R2)} go through R2; the other {I(R3)} take the way through R3. B is at {V(B)}, which is shown as about 3.2 kΩ."
+  step "With 20 kΩ to measure, A is at {V(A)}, rightly shown as 20 kΩ. B gets no higher than {V(B)}, about 3.8 kΩ. With R3 there it can never go beyond 4.7 kΩ."
+  calc "What the upper one shows: the voltage over the current it sends."
+  calc "What the lower one shows: the two in parallel, taken as one."

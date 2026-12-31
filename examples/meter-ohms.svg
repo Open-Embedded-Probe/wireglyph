@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="389" height="297" viewBox="-58 131 389 297" role="img" lang="ja">
+<title>抵抗計の中身：基板に付けたままでは、正しく測れない</title>
+<desc>I1 100 µA 抵抗計: GND - A; R1 10 kΩ 測る抵抗: A - GND; I2 100 µA 抵抗計: GND - B; R2 10 kΩ 測る抵抗: B - GND; R3 4.7 kΩ 基板の部品: B - GND</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.frame rect{stroke-width:1.4;stroke-dasharray:6 4}.frame text{font-weight:650}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env,.frame rect{stroke:#6a7280}.frame rect{fill:#f1f4f6}.frame .pin{fill:#1d222b}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env,.frame rect{stroke:#93a0b3}.frame rect{fill:#1b212d}.frame .pin{fill:#e4e8ef}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="-58" y="131" width="389" height="297"/>
+<g id="net-A"><title>A</title>
+  <path class="w" d="M0 180H110"/>
+  <path class="w" d="M0 180V195"/>
+  <path class="w" d="M110 180V195"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M0 255V270"/>
+  <path class="w" d="M110 255V270"/>
+  <path class="w" d="M0 375V390"/>
+  <path class="w" d="M110 375V390"/>
+  <path class="w" d="M220 375V390"/>
+</g>
+<g id="net-B"><title>B</title>
+  <path class="w" d="M0 300H220"/>
+  <path class="w" d="M0 300V315"/>
+  <path class="w" d="M110 300V315"/>
+  <path class="w" d="M220 300V315"/>
+</g>
+<path class="s" d="M-11 270H11M-7 275H7M-3 280H3"/>
+<path class="s" d="M99 270H121M103 275H117M107 280H113"/>
+<path class="s" d="M-11 390H11M-7 395H7M-3 400H3"/>
+<path class="s" d="M99 390H121M103 395H117M107 400H113"/>
+<path class="s" d="M209 390H231M213 395H227M217 400H223"/>
+<g id="I1"><title>I1</title>
+  <g transform="translate(0 225) scale(1 -1)"><path class="w" d="M0 -30V-13M0 13V30"/><circle class="s" cy="0" r="13"/><path class="s" d="M-13 0H13"/><path class="si" d="M0 27l-5 -9h10Z"/></g>
+  <text class="id" x="20" y="221" text-anchor="start">I1</text>
+  <text class="v" x="20" y="240" text-anchor="start">100 µA</text>
+  <text class="n" x="20" y="259" text-anchor="start">抵抗計</text>
+</g>
+<g id="R1"><title>R1</title>
+  <g transform="translate(110 225)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="130" y="221" text-anchor="start">R1</text>
+  <text class="v" x="130" y="240" text-anchor="start">10 kΩ</text>
+  <text class="n" x="130" y="259" text-anchor="start">測る抵抗</text>
+</g>
+<g id="I2"><title>I2</title>
+  <g transform="translate(0 345) scale(1 -1)"><path class="w" d="M0 -30V-13M0 13V30"/><circle class="s" cy="0" r="13"/><path class="s" d="M-13 0H13"/><path class="si" d="M0 27l-5 -9h10Z"/></g>
+  <text class="id" x="20" y="341" text-anchor="start">I2</text>
+  <text class="v" x="20" y="360" text-anchor="start">100 µA</text>
+  <text class="n" x="20" y="379" text-anchor="start">抵抗計</text>
+</g>
+<g id="R2"><title>R2</title>
+  <g transform="translate(110 345)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="130" y="341" text-anchor="start">R2</text>
+  <text class="v" x="130" y="360" text-anchor="start">10 kΩ</text>
+  <text class="n" x="130" y="379" text-anchor="start">測る抵抗</text>
+</g>
+<g id="R3"><title>R3</title>
+  <g transform="translate(220 345)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="240" y="341" text-anchor="start">R3</text>
+  <text class="v" x="240" y="360" text-anchor="start">4.7 kΩ</text>
+  <text class="n" x="240" y="379" text-anchor="start">基板の部品</text>
+</g>
+<circle class="dot" cx="110" cy="300" r="3.6"/>
+<text class="net" x="55" y="171" text-anchor="middle">A</text>
+<text class="net" x="55" y="291" text-anchor="middle">B</text>
+</svg>

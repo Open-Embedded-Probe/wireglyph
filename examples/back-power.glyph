@@ -1,0 +1,56 @@
+title 電源を切ったのに動く：信号の線から回り込む電流
+power VDD 3.3
+part U1 3.3V
+pin U1.TX TX output
+R1     TX   RX   100
+D1     RX   VM         "端子の中のダイオード"
+SW1    VDD  VM         "マイコンの電源"
+C1     VM   GND  1u
+R2     VM   GND  1k    "マイコンの中"
+
+@drive
+  time 40m
+  U1.TX on 0..40m
+  SW1 on 0..10m
+
+@show
+  slider R1 100..100k
+  wave VM
+  wave D1
+  at 30m
+  note "10 ms で、マイコンの電源を切りました。それなのに、マイコンの電源の線 VM は 0 V になりません。つながったままの相手 U1 が、信号の線を High にしているからです。"
+  note "多くの端子の中には、端子から電源へ向かうダイオードがあります。静電気を逃がすためのものです。電源がなくなると、信号の電流がここを通って、電源の線へ流れ込みます。"
+  note "「USB を抜いたのに LED が薄く光る」「リセットがうまくかからない」という時の、よくある原因です。"
+
+@learn
+  need diode high-low output-pin ohm esd
+  why "なぜ、半端な電圧がいちばん困るのか" "マイコンが、動くとも止まるとも言えない状態になるからです。電源が 0 V まで落ちないので、入れ直してもリセットがかからず、おかしな動きが続きます。記憶の中身を壊すこともあります。"
+  care "端子のダイオードは、電源の線ではない" "このダイオードに流してよいのは、普通は数 mA までです。相手が大きな電流を出せると、端子が壊れます。"
+  care "電源は、そろえて入り切りする" "片方だけを切るなら、先に相手の出力を Low か入力にします。できない時は、電源がなくても回り込まない IC（データシートに Ioff や「パワーダウン保護」とあるもの）を間に入れます。"
+  care "直列の抵抗は、弱めるだけ" "R1 を大きくすれば電流は減りますが、速い信号は通らなくなります。眠っているマイコンは数 µA でも動くので、抵抗だけでは止めきれません。"
+  step 5m "電源が入っている間です。VM は {V(VM)} で、RX とほぼ同じなので、D1 の電流は {I(D1)} です。何も問題はありません。"
+  step 30m "電源を切って 20 ms たちました。0 V になるはずの VM が、まだ {V(VM)} あります。U1 から R1、D1 を通って {I(D1)} が流れ込み、マイコンを動かし続けています。"
+  step 30m R1=10k "R1 を 10 kΩ にすると、流れ込む電流は {I(D1)} に減り、VM は {V(VM)} まで下がります。マイコンは止まりますが、0 V にはなりません。"
+  calc (VDD - 0.6V) / (50Ω + R1 + R2) A "回り込む電流の目安です。U1 の端子の中を 50 Ω、D1 の電圧を 0.6 V とします。"
+  calc (VDD - 0.6V) * R2 / (50Ω + R1 + R2) V "電源を切った後の VM の目安です。"
+
+@style
+  lang ja
+
+@text en
+  title It runs with its supply off: a current through the signal line
+  D1 "inside the pin"
+  SW1 "supply of the MCU"
+  R2 "the MCU inside"
+  note "At 10 ms the supply of the MCU was turned off. Yet its supply line VM does not go to 0 V. U1, still joined to it, holds the signal line High."
+  note "Inside most pins there is a diode from the pin to the supply, to lead static electricity away. With the supply gone, the current of the signal goes through it into the supply line."
+  note "It is often why an LED still glows after you pull the USB plug, or why a reset does not work."
+  why "Why a voltage in between is the worst" "The MCU neither runs nor stops. As its supply never drops to 0 V, turning it on again does not reset it, and it goes on behaving oddly. It can even spoil what is in its memory."
+  care "That diode is not a supply" "It may carry a few mA, as a rule. If the other side can give a lot, the pin breaks."
+  care "Turn both on and off together" "To turn off only one, first make the outputs of the other Low or inputs. If you cannot, put an IC between them that stands this: look for Ioff or partial power-down in its datasheet."
+  care "A resistor in series only weakens it" "A larger R1 lets less through, but fast signals no longer pass. A sleeping MCU runs on a few µA, so a resistor alone does not stop it."
+  step "The supply is on. VM is at {V(VM)}, about as high as RX, so D1 has {I(D1)}. All is well."
+  step "The supply has been off for 20 ms. VM should be at 0 V but still has {V(VM)}. {I(D1)} come in from U1 through R1 and D1 and keep the MCU going."
+  step "With 10 kΩ for R1 only {I(D1)} come in, and VM drops to {V(VM)}. The MCU stops, but it is still not 0 V."
+  calc "About the current that comes in this way, with 50 Ω inside the pin of U1 and 0.6 V across D1."
+  calc "About the voltage of VM once the supply is off."

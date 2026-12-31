@@ -1,0 +1,60 @@
+title エレキギターの音は、つなぐ先の抵抗で変わる
+V1   E   GND ±100mV 1kHz "弦の揺れ"
+R1   E   F   7k          "巻線の抵抗"
+L1   F   OUT 2.5
+frame "ピックアップ" V1 R1 L1
+R2   OUT GND 250k        "音量のつまみ"
+C1   OUT GND 500p        "シールド線"
+R3   OUT GND 1M          "アンプの入力"
+
+@drive
+  time 5m
+
+@show
+  slider V1 50Hz..20kHz
+  slider R3 10k..2.2M
+  slider C1 100p..2n
+  wave OUT
+  response V1 OUT 50Hz..20kHz
+  at 4.26m
+  note "ギターのピックアップは、磁石に細い線を何千回も巻いたコイルです。インダクタンスが大きいので、高い音ほど、中で通りにくくなります。"
+  note "コイルは、シールド線の容量 C1 と共振します。グラフの 4.5 kHz あたりの山が、エレキギターらしい明るさを作ります。"
+  note "R3 を 10 kΩ まで下げてみてください。山が消え、高い音がなくなって、こもった音になります。ギターを普通のライン入力につなぐと、音が悪いのはこのためです。"
+
+@learn
+  need inductor resonance reactance impedance rc-filter
+  why "なぜ、ギターアンプの入力は 1 MΩ なのか" "コイルの通しにくさが、5 kHz では約 80 kΩ にもなるからです。受ける側をそれよりずっと大きくしておかないと、高い音ほど失います。録音の機器の「Hi-Z」や「INST」という入口は、この大きな抵抗の入力です。"
+  why "なぜ、ケーブルを替えると音が変わるのか" "ケーブルの容量は、長さに比例するからです。1 m で 100 pF ほどなので、長くすると共振の周波数が下がり、高い音が減ります。"
+  care "マイコンや基板につなぐ時は、まず受ける回路を" "ADC の入力に直接つなぐと、R3 が小さいのと同じになります。FET かオペアンプの[ボルテージフォロワー](follower.html)で、1 MΩ で受けてから渡します。"
+  care "線は、必ずシールド線にする" "抵抗の大きい線は、50 Hz や 60 Hz の「ブーン」を拾います。中の線を、GND につないだ網で包みます。"
+  step 4.26m "1 kHz の音です。弦の揺れは ±100 mV で、OUT の頂点は {V(OUT)} です。ほぼそのまま届いています。"
+  step 4.55m V1=4.5kHz "4.5 kHz では、共振のために OUT は {V(OUT)} まで上がります。元の 2 倍以上です。"
+  step 4.38m R3=10k "R3 を 10 kΩ にすると、1 kHz でも OUT は {V(OUT)} しかありません。"
+  step 4.77m V1=4.5kHz R3=10k "同じ 10 kΩ で 4.5 kHz だと、頂点でも {V(OUT)} です。山はすっかり消えました。"
+  calc 1 / (2 * pi * sqrt(L1 * C1)) Hz "共振の周波数です。C1 が大きいほど、低くなります。"
+  calc 2 * pi * 5kHz * L1 Ω "コイルの、5 kHz での通しにくさです。"
+
+@style
+  lang ja
+
+@text en
+  title What an electric guitar is joined to changes its sound
+  V1 "the string"
+  R1 "of the winding"
+  frame "pickup"
+  R2 "volume knob"
+  C1 "shielded cable"
+  R3 "input of the amplifier"
+  note "A guitar pickup is a magnet with thousands of turns of thin wire. Its inductance is large, so the higher the note, the harder it is to get out."
+  note "The coil resonates with C1, the capacitance of the cable. The peak near 4.5 kHz in the graph gives an electric guitar its bright sound."
+  note "Lower R3 to 10 kΩ: the peak is gone, the high notes too, and it sounds dull. That is why a guitar sounds bad on an ordinary line input."
+  why "Why a guitar amplifier has 1 MΩ at its input" "At 5 kHz the coil is as hard to pass as about 80 kΩ. Unless the input has far more than that, the high notes suffer most. Inputs marked Hi-Z or INST on recording equipment have such a large resistance."
+  why "Why another cable sounds different" "The capacitance of a cable grows with its length, about 100 pF for each metre. A longer one lowers the resonance, and there are fewer high notes."
+  care "For an MCU, put a circuit in between" "Straight into an ADC is like a small R3. Take it in with 1 MΩ and a FET or an op-amp first: “[Voltage follower](follower.html)”."
+  care "Always use a shielded cable" "A line with a large resistance picks up the hum of 50 or 60 Hz. Wrap it in a braid that is joined to GND."
+  step "A note of 1 kHz. The string gives ±100 mV, and OUT gets to {V(OUT)}. Nearly all of it arrives."
+  step "At 4.5 kHz the resonance takes OUT up to {V(OUT)}, more than twice what the string gives."
+  step "With 10 kΩ for R3, OUT has only {V(OUT)} even at 1 kHz."
+  step "And at 4.5 kHz, with the same 10 kΩ, it gets to {V(OUT)} at most. The peak is gone altogether."
+  calc "The frequency of the resonance. The larger C1, the lower it is."
+  calc "How hard the coil is to pass at 5 kHz."

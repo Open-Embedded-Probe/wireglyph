@@ -1,0 +1,52 @@
+title 出力どうしがつながると、ぶつかって壊れる
+part MCU 3.3V max 20mA
+pin MCU.D1 A output
+pin MCU.D2 B output
+R1     A    B    1    "はんだくず"
+
+@drive
+  time 40m
+  MCU.D1 on 10m..30m
+  MCU.D2 on 20m..40m
+
+@show
+  slider R1 1..1k
+  wave A B together
+  wave R1
+  at 5m
+  note "隣り合った 2 つの端子が、はんだくずでつながってしまいました。どちらも出力です。同じ値を出している間は、何も起こりません。"
+  note "片方が High、もう片方が Low になると、電源から GND まで、2 つの端子の中の抵抗だけでつながります。大きな電流が流れ、電圧はどちらとも言えない真ん中になります。"
+  note "10 ms より後に時刻を動かすと、図に赤い印が出ます。端子に流してよい 20 mA を超えた、という警告です。続くと、端子が壊れます。"
+
+@learn
+  need output-pin high-low ohm max-rating divider
+  why "なぜ、真ん中の電圧になるのか" "High の端子は約 50 Ω で 3.3 V に、Low の端子は約 50 Ω で GND につながっているからです。同じくらいの抵抗 2 つの分圧なので、半分になります。どちらの端子から見ても、「出したはずの値になっていない」と見えます。"
+  care "電源を切って、導通で確かめる" "疑わしい 2 本の足に、導通の目盛りの棒を当てます。つながっていない組み合わせで鳴れば、はんだくずです。明るい所で、拡大鏡で見るのも確かな方法です。"
+  care "はんだくずだけではない" "出力の端子どうしを、線でつないでしまっても同じです。I2C のように 1 本の線を分け合う時は、引くことしかしない端子（オープンドレイン）とプルアップを使います。"
+  care "プログラムを書き込む前に、入力の側をそろえる" "向きが分からない線には、100 Ω から 1 kΩ の抵抗を直列に入れておくと、ぶつかっても電流が抑えられます。R1 のつまみを動かすと、効き目が見られます。"
+  step 5m "D1 も D2 も Low です。A と B はどちらも {V(A)} で、R1 に電流は流れません。この間は、つながっていることに気付きません。"
+  step 15m "D1 だけが High になりました。{I(R1)} が、D1 から R1 を通って D2 へ流れ込みます。最大の 20 mA を超えているので、赤い印が出ます。A は {V(A)}、B は {V(B)} で、High とも Low とも言えません。"
+  step 25m "D2 も High になると、電流は {I(R1)} に戻ります。A も B も {V(B)} です。"
+  step 15m R1=470 "間に 470 Ω があれば、ぶつかっても {I(R1)} で済みます。A は {V(A)}、B は {V(B)} で、値も正しく読めます。"
+  calc MCU / (50Ω + R1 + 50Ω) A "ぶつかった時の電流です。端子の中の抵抗を、それぞれ 50 Ω とします。"
+  calc MCU / 20mA - 100Ω Ω "電流を 20 mA に抑えるのに、間に要る抵抗です。"
+
+@style
+  lang ja
+
+@text en
+  title Two outputs joined together fight, and break
+  R1 "a bit of solder"
+  note "A bit of solder has joined two pins side by side. Both are outputs. As long as both give the same, nothing happens."
+  note "When one is High and the other Low, only the resistance inside the two pins is left between the supply and GND. A large current flows, and the voltage is somewhere in the middle."
+  note "Move the time beyond 10 ms, and red marks appear: more than the 20 mA a pin may carry. If it goes on, the pins break."
+  why "Why it ends up in the middle" "A pin that is High is joined to 3.3 V by about 50 Ω, one that is Low to GND by about 50 Ω. Two like resistors halve the voltage. Seen from either pin, it is not what was put out."
+  care "Turn the supply off and test for continuity" "Put the probes on the two legs with the meter on continuity. If it beeps where nothing should be joined, there is a bit of solder. A magnifying glass in good light is a sure way too."
+  care "It need not be solder" "A wire between two outputs does the same. Where several parts share a line, as in I2C, they have pins that only pull down, open drain, and a pull-up."
+  care "Put a resistor into lines you are not sure of" "With 100 Ω to 1 kΩ in series, a fight does no harm. Move the slider of R1 to see it."
+  step "D1 and D2 are both Low. A and B are both at {V(A)}, and no current flows in R1. For now nobody notices that they are joined."
+  step "Only D1 has gone High. {I(R1)} flow from D1 through R1 into D2. That is over the maximum of 20 mA, so there are red marks. A is at {V(A)} and B at {V(B)}, neither High nor Low."
+  step "D2 is High too, and the current is back at {I(R1)}. A and B are both at {V(B)}."
+  step "With 470 Ω between them, a fight takes only {I(R1)}. A is at {V(A)} and B at {V(B)}, and both read as they should."
+  calc "The current of a fight, with 50 Ω inside each pin."
+  calc "The resistance it takes between them to keep the current to 20 mA."

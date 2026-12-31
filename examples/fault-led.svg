@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="491" height="1028" viewBox="-133 0 491 1028" role="img" lang="ja">
+<title>LED が光らない時：電圧を測って、原因を見分ける</title>
+<desc>R1 330 Ω: VCC - A; LED1 Vf 2 V 正しい: A - GND; R2 330 Ω: VCC - B; LED2 Vf 2 V 逆向き: GND - B; R3 330 Ω: VCC - C; LED3 Vf 2 V 正しい向き: C - X; SW1 はんだの付け忘れ: X - GND; R4 330 Ω: VCC - D; LED4 Vf 2 V 正しい向き: D - GND; R5 100 mΩ はんだくず: D - GND</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.frame rect{stroke-width:1.4;stroke-dasharray:6 4}.frame text{font-weight:650}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env,.frame rect{stroke:#6a7280}.frame rect{fill:#f1f4f6}.frame .pin{fill:#1d222b}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env,.frame rect{stroke:#93a0b3}.frame rect{fill:#1b212d}.frame .pin{fill:#e4e8ef}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="-133" y="0" width="491" height="1028"/>
+<g id="net-VCC"><title>VCC</title>
+  <path class="w" d="M0 50V85"/>
+  <path class="w" d="M0 320V355"/>
+  <path class="w" d="M0 590V625"/>
+  <path class="w" d="M0 770V805"/>
+</g>
+<g id="net-A"><title>A</title>
+  <path class="w" d="M0 145V180"/>
+  <path class="w" d="M0 180V195"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M0 255V270"/>
+  <path class="w" d="M0 525V540"/>
+  <path class="w" d="M300 795V810"/>
+  <path class="w" d="M0 975V990"/>
+  <path class="w" d="M110 975V990"/>
+</g>
+<g id="net-B"><title>B</title>
+  <path class="w" d="M0 415V450"/>
+  <path class="w" d="M0 450V465"/>
+</g>
+<g id="net-C"><title>C</title>
+  <path class="w" d="M0 720H80"/>
+  <path class="w" d="M0 685V720"/>
+</g>
+<g id="net-X"><title>X</title>
+  <path class="w" d="M140 720H300"/>
+  <path class="w" d="M300 720V735"/>
+</g>
+<g id="net-D"><title>D</title>
+  <path class="w" d="M0 900H110"/>
+  <path class="w" d="M0 865V900"/>
+  <path class="w" d="M0 900V915"/>
+  <path class="w" d="M110 900V915"/>
+</g>
+<path class="s" d="M-12 50H12"/>
+<text x="0" y="40" text-anchor="middle"><tspan class="id">VCC</tspan><tspan class="v" dx="6">5 V</tspan></text>
+<path class="s" d="M-11 270H11M-7 275H7M-3 280H3"/>
+<path class="s" d="M-12 320H12"/>
+<text x="0" y="310" text-anchor="middle"><tspan class="id">VCC</tspan><tspan class="v" dx="6">5 V</tspan></text>
+<path class="s" d="M-11 540H11M-7 545H7M-3 550H3"/>
+<path class="s" d="M-12 590H12"/>
+<text x="0" y="580" text-anchor="middle"><tspan class="id">VCC</tspan><tspan class="v" dx="6">5 V</tspan></text>
+<path class="s" d="M289 810H311M293 815H307M297 820H303"/>
+<path class="s" d="M-12 770H12"/>
+<text x="0" y="760" text-anchor="middle"><tspan class="id">VCC</tspan><tspan class="v" dx="6">5 V</tspan></text>
+<path class="s" d="M-11 990H11M-7 995H7M-3 1000H3"/>
+<path class="s" d="M99 990H121M103 995H117M107 1000H113"/>
+<g id="R1"><title>R1</title>
+  <g transform="translate(0 115)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="20" y="111" text-anchor="start">R1</text>
+  <text class="v" x="20" y="130" text-anchor="start">330 Ω</text>
+</g>
+<g id="LED1"><title>LED1</title>
+  <g transform="translate(0 225)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-11 9H11"/><path class="w" d="M0 -9V9"/><path class="s" d="M-15 -3L-25 4M-15 6L-25 13"/><path class="si" d="M-28 6l7 -.8l-3.7 -5.3zM-28 15l7 -.8l-3.7 -5.3z"/></g>
+  <text class="id" x="-42" y="221" text-anchor="end">LED1</text>
+  <text class="v" x="-42" y="240" text-anchor="end">Vf 2 V</text>
+  <text class="n" x="-42" y="259" text-anchor="end">正しい</text>
+</g>
+<g id="R2"><title>R2</title>
+  <g transform="translate(0 385)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="20" y="381" text-anchor="start">R2</text>
+  <text class="v" x="20" y="400" text-anchor="start">330 Ω</text>
+</g>
+<g id="LED2"><title>LED2</title>
+  <g transform="translate(0 495) scale(1 -1)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-11 9H11"/><path class="w" d="M0 -9V9"/><path class="s" d="M-15 -3L-25 4M-15 6L-25 13"/><path class="si" d="M-28 6l7 -.8l-3.7 -5.3zM-28 15l7 -.8l-3.7 -5.3z"/></g>
+  <text class="id" x="-42" y="491" text-anchor="end">LED2</text>
+  <text class="v" x="-42" y="510" text-anchor="end">Vf 2 V</text>
+  <text class="n" x="-42" y="529" text-anchor="end">逆向き</text>
+</g>
+<g id="LED3"><title>LED3</title>
+  <g transform="translate(110 720) rotate(-90)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-11 9H11"/><path class="w" d="M0 -9V9"/><path class="s" d="M-15 -3L-25 4M-15 6L-25 13"/><path class="si" d="M-28 6l7 -.8l-3.7 -5.3zM-28 15l7 -.8l-3.7 -5.3z"/></g>
+  <text x="110" y="700" text-anchor="middle"><tspan class="id">LED3</tspan><tspan class="v" dx="6">Vf 2 V</tspan></text>
+  <text class="n" x="110" y="764" text-anchor="middle">正しい向き</text>
+</g>
+<g id="R3"><title>R3</title>
+  <g transform="translate(0 655)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="20" y="651" text-anchor="start">R3</text>
+  <text class="v" x="20" y="670" text-anchor="start">330 Ω</text>
+</g>
+<g id="SW1"><title>SW1</title>
+  <g transform="translate(300 765)"><path class="w" d="M0 -30V-13M0 13V30"/><path class="s" d="M0 13L-12 -13"/><path class="a as" d="M-6 0H-22"/><path class="s" d="M-23 -7H-28V7H-23M-28 0H-23"/></g>
+  <text class="id" x="258" y="761" text-anchor="end">SW1</text>
+  <text class="n" x="258" y="779" text-anchor="end">はんだの付け忘れ</text>
+</g>
+<g id="R4"><title>R4</title>
+  <g transform="translate(0 835)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="20" y="831" text-anchor="start">R4</text>
+  <text class="v" x="20" y="850" text-anchor="start">330 Ω</text>
+</g>
+<g id="LED4"><title>LED4</title>
+  <g transform="translate(0 945)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-11 9H11"/><path class="w" d="M0 -9V9"/><path class="s" d="M-15 -3L-25 4M-15 6L-25 13"/><path class="si" d="M-28 6l7 -.8l-3.7 -5.3zM-28 15l7 -.8l-3.7 -5.3z"/></g>
+  <text class="id" x="-42" y="941" text-anchor="end">LED4</text>
+  <text class="v" x="-42" y="960" text-anchor="end">Vf 2 V</text>
+  <text class="n" x="-42" y="979" text-anchor="end">正しい向き</text>
+</g>
+<g id="R5"><title>R5</title>
+  <g transform="translate(110 945)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="130" y="941" text-anchor="start">R5</text>
+  <text class="v" x="130" y="960" text-anchor="start">100 mΩ</text>
+  <text class="n" x="130" y="979" text-anchor="start">はんだくず</text>
+</g>
+<circle class="dot" cx="0" cy="900" r="3.6"/>
+<text class="net" x="12" y="185" text-anchor="start">A</text>
+<text class="net" x="12" y="455" text-anchor="start">B</text>
+<text class="net" x="40" y="711" text-anchor="middle">C</text>
+<text class="net" x="220" y="711" text-anchor="middle">X</text>
+<text class="net" x="55" y="891" text-anchor="middle">D</text>
+</svg>

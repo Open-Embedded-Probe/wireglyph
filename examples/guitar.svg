@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="831" height="229" viewBox="-58 110 831 229" role="img" lang="ja">
+<title>エレキギターの音は、つなぐ先の抵抗で変わる</title>
+<desc>V1 ±100 mV 1 kHz 弦の揺れ: E - GND; R1 7 kΩ 巻線の抵抗: E - F; L1 2.5 H: F - OUT; R2 250 kΩ 音量のつまみ: OUT - GND; C1 500 pF シールド線: OUT - GND; R3 1 MΩ アンプの入力: OUT - GND; ピックアップ: V1, R1, L1</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.frame rect{stroke-width:1.4;stroke-dasharray:6 4}.frame text{font-weight:650}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env,.frame rect{stroke:#6a7280}.frame rect{fill:#f1f4f6}.frame .pin{fill:#1d222b}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env,.frame rect{stroke:#93a0b3}.frame rect{fill:#1b212d}.frame .pin{fill:#e4e8ef}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="-58" y="110" width="831" height="229"/>
+<g class="frame"><rect x="-24" y="138" width="375.2" height="154" rx="6"/><text class="pin" x="164" y="308" text-anchor="middle">ピックアップ</text></g>
+<g id="net-E"><title>E</title>
+  <path class="w" d="M0 180H150"/>
+  <path class="w" d="M0 180V195"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M0 255V270"/>
+  <path class="w" d="M400 255V270"/>
+  <path class="w" d="M530 255V270"/>
+  <path class="w" d="M650 255V270"/>
+</g>
+<g id="net-F"><title>F</title>
+  <path class="w" d="M210 180H280"/>
+</g>
+<g id="net-OUT"><title>OUT</title>
+  <path class="w" d="M340 180H650"/>
+  <path class="w" d="M400 180V195"/>
+  <path class="w" d="M530 180V195"/>
+  <path class="w" d="M650 180V195"/>
+</g>
+<path class="s" d="M-11 270H11M-7 275H7M-3 280H3"/>
+<path class="s" d="M389 270H411M393 275H407M397 280H403"/>
+<path class="s" d="M519 270H541M523 275H537M527 280H533"/>
+<path class="s" d="M639 270H661M643 275H657M647 280H653"/>
+<g id="R1"><title>R1</title>
+  <g transform="translate(180 180) rotate(-90)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text x="180" y="160" text-anchor="middle"><tspan class="id">R1</tspan><tspan class="v" dx="6">7 kΩ</tspan></text>
+  <text class="n" x="180" y="210" text-anchor="middle">巻線の抵抗</text>
+</g>
+<g id="V1"><title>V1</title>
+  <g transform="translate(0 225)"><path class="w" d="M0 -30V-13M0 13V30"/><circle class="s" cy="0" r="13"/><path class="s" d="M-8 0C-8 -7 0 -7 0 0S8 7 8 0"/><path class="s" d="M5 -21H12M8.5 -24.5V-17.5"/></g>
+  <text class="id" x="20" y="221" text-anchor="start">V1</text>
+  <text class="v" x="20" y="240" text-anchor="start">±100 mV 1 kHz</text>
+  <text class="n" x="20" y="259" text-anchor="start">弦の揺れ</text>
+</g>
+<g id="L1"><title>L1</title>
+  <g transform="translate(310 180) rotate(-90)"><path class="w" d="M0 -30V-24M0 24V30"/><path class="s" d="M0 -24a8 8 0 0 1 0 16a8 8 0 0 1 0 16a8 8 0 0 1 0 16"/></g>
+  <text x="310" y="160" text-anchor="middle"><tspan class="id">L1</tspan><tspan class="v" dx="6">2.5 H</tspan></text>
+</g>
+<g id="R2"><title>R2</title>
+  <g transform="translate(400 225)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="420" y="221" text-anchor="start">R2</text>
+  <text class="v" x="420" y="240" text-anchor="start">250 kΩ</text>
+  <text class="n" x="420" y="259" text-anchor="start">音量のつまみ</text>
+</g>
+<g id="C1"><title>C1</title>
+  <g transform="translate(530 225)"><path class="w" d="M0 -30V-4M0 4V30"/><path class="s" d="M-14 -4H14M-14 4H14"/></g>
+  <text class="id" x="554" y="221" text-anchor="start">C1</text>
+  <text class="v" x="554" y="240" text-anchor="start">500 pF</text>
+  <text class="n" x="554" y="259" text-anchor="start">シールド線</text>
+</g>
+<g id="R3"><title>R3</title>
+  <g transform="translate(650 225)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="670" y="221" text-anchor="start">R3</text>
+  <text class="v" x="670" y="240" text-anchor="start">1 MΩ</text>
+  <text class="n" x="670" y="259" text-anchor="start">アンプの入力</text>
+</g>
+<circle class="dot" cx="400" cy="180" r="3.6"/>
+<circle class="dot" cx="530" cy="180" r="3.6"/>
+<text class="net" x="75" y="171" text-anchor="middle">E</text>
+<text class="net" x="245" y="171" text-anchor="middle">F</text>
+<text class="net" x="465" y="171" text-anchor="middle">OUT</text>
+</svg>

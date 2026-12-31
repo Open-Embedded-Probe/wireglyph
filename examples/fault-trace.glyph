@@ -1,0 +1,65 @@
+title 電源から順に測って、切れた所を見つける
+BAT1   P    GND  5V   "電源"
+SW1    P    A         "スイッチ"
+SW2    A    B         "差し込み"
+SW3    B    C         "基板の線"
+R1     C    D    330
+LED1   D    GND  2V
+
+@drive
+  time 80m
+  SW1 on 0..20m 40m..80m
+  SW2 on 0..40m 60m..80m
+  SW3 on 0..60m
+
+@show
+  zoom 0..20m "正常" "電流が流れ、A、B、C はどこも電源の 5 V とほぼ同じです。"
+  zoom 20m..40m "スイッチの不良" "A から先が全部 0 V です。5 V と 0 V の境目は、P と A の間にあります。"
+  zoom 40m..60m "差し込みの不良" "A は 5 V、B は 0 V です。境目が 1 つ先へ動きました。"
+  zoom 60m..80m "基板の線切れ" "B は 5 V、C は 0 V です。"
+  wave A B C together
+  wave LED1
+  at 10m "正常"
+  note "LED が光らない時、部品を片端から替えるのは遠回りです。電源の側から順に電圧を測り、5 V が 0 V に変わる所を探します。悪いのは、その間にある 1 つです。"
+  note "この図では、20 ms ごとに違う所が切れます。どこが切れても、LED が消えることに変わりはありません。違うのは、電圧の境目の場所です。"
+  note "長い回路では、真ん中から測ると早く見つかります。真ん中が 5 V なら悪いのは後ろ半分、0 V なら前半分です。"
+
+@learn
+  need voltage current kirchhoff multimeter
+  why "なぜ、切れた所の先は 0 V になるのか" "電流が来ないので、R1 と LED1 が、先の線を GND の側へ引いたままにするからです。切れた所の手前は、電流が 0 なので途中で電圧を失わず、電源と同じ 5 V が出ます。"
+  care "0 V は、「GND とつながっている」とは限らない" "どこにもつながっていない線も、テスターでは 0 V に見えます。電源を切ってから、抵抗の目盛りで GND との間を測ると、区別できます。"
+  care "まず、電源そのものを測る" "電池切れや、差し込みの浮きが、原因のいちばん上です。P が 5 V あることを確かめてから、先へ進みます。黒い棒を当てた GND が切れていることもあるので、どこを測っても 0 V なら、GND も疑います。"
+  care "触ると直る時は、接触の不良" "棒で押した時だけ動くなら、はんだのひびや、ゆるい差し込みです。測っている間だけ正常に見えるので、見落としやすい故障です。"
+  step 10m "正常です。A は {V(A)}、B は {V(B)}、C は {V(C)} です。接点でわずかに下がるだけで、LED1 に {I(LED1)} が流れます。"
+  step 30m "LED が消えました。電源 P は {V(P)} なのに、A は {V(A)} です。電圧が消えたのは P と A の間なので、悪いのはスイッチ SW1 です。"
+  step 50m "今度は A が {V(A)} あります。スイッチは無事です。B は {V(B)} なので、A と B の間の差し込み SW2 が原因です。"
+  step 70m "B は {V(B)}、C は {V(C)} です。基板の線 SW3 が切れています。このように、測る場所を 1 つずつ進めれば、必ず見つかります。"
+  calc (BAT1 - LED1) / R1 A "正常な時の LED1 の電流です。"
+  calc log10(8) / log10(2) "真ん中から測る方法で、8 か所の中から 1 つを見つけるのに要る回数です。1 回ごとに、疑わしい所が半分に減ります。"
+
+@style
+  lang ja
+
+@text en
+  title Measure step by step from the supply to find where it is broken
+  BAT1 "supply"
+  SW1 "switch"
+  SW2 "plug"
+  SW3 "trace on the board"
+  zoom "All is well" "A current flows, and A, B and C are all at about the 5 V of the supply."
+  zoom "Bad switch" "From A on all is at 0 V. The border between 5 V and 0 V is between P and A."
+  zoom "Bad plug" "A is at 5 V and B at 0 V. The border has moved on by one."
+  zoom "Broken trace" "B is at 5 V and C at 0 V."
+  note "When an LED stays dark, swapping one part after another takes long. Measure voltages from the supply on, and look for where 5 V turn into 0 V. The bad one is between those two."
+  note "Here something else breaks every 20 ms. For the LED it is all the same: it is dark. What differs is where the voltage ends."
+  note "In a long chain, begin in the middle. With 5 V there the fault is in the second half, with 0 V in the first."
+  why "Why it is 0 V behind the break" "No current gets there, and R1 with LED1 pulls that side down to GND. Before the break, with no current, nothing is lost on the way, and the 5 V of the supply are there."
+  care "0 V does not always mean joined to GND" "A wire that is joined to nothing at all looks like 0 V on a meter too. Turn the supply off and measure the resistance to GND to tell the two apart."
+  care "Measure the supply first" "An empty battery or a loose plug is the most common cause. See that P has its 5 V before you go on. If it is 0 V wherever you measure, the GND under your black probe may be the one that is broken."
+  care "If touching it helps, it is a bad contact" "A circuit that only works while you press on it has cracked solder or a loose plug. It is easy to miss, because it works just while you measure."
+  step "All is well: A at {V(A)}, B at {V(B)}, C at {V(C)}. A little is lost at each contact, and LED1 has {I(LED1)}."
+  step "The LED went dark. The supply P is at {V(P)}, but A at {V(A)}. The voltage is lost between P and A, so it is the switch, SW1."
+  step "Now A has {V(A)}: the switch is fine. B has {V(B)}, so it is the plug, SW2, between A and B."
+  step "B is at {V(B)} and C at {V(C)}: the trace SW3 is broken. Going on one place at a time always finds it."
+  calc "The current of LED1 when all is well."
+  calc "How often you have to measure to find one bad place out of 8 when you begin in the middle: each time half of them are ruled out."

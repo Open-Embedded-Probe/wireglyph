@@ -1,0 +1,52 @@
+title エレクトレットマイクに、抵抗 1 本で電源を送る
+power VDD 3.3
+R1   VDD MIC 2.2k
+I1   MIC GND 250uA ±5uA 1kHz "マイクの中の FET"
+C1   MIC OUT 1u
+R2   OUT GND 100k            "アンプの入力"
+
+@drive
+  time 5m
+
+@show
+  slider R1 470..12k
+  wave MIC
+  wave OUT
+  at 3.25m
+  note "安い小さなマイクの多くは、エレクトレットコンデンサーマイク（ECM）です。足は 2 本で、中に小さな FET が入っています。音は、FET が流す電流の揺れになって出てきます。"
+  note "R1 が、その電流の揺れを電圧の揺れに変えます。同じ線で、マイクに電源も送っています。C1 は動かない電圧を止めて、揺れだけを次へ渡します。"
+  note "R1 を大きくすると信号も大きくなりますが、マイクに残る電圧が減ります。大きくしすぎると、マイクが動きません。この先は「[マイクの小さな信号を増幅して読む](microphone.html)」へ続きます。"
+
+@learn
+  need ohm sine ac-coupling jfet impedance
+  why "なぜ、マイクの中に FET が要るのか" "音で電圧を出す膜は、ごく小さなコンデンサーで、電流をほとんど出せないからです。そのまま電線につなぐと、信号が消えてしまいます。入力に電流が要らない FET で受けて、強い信号に変えてから外へ出します。"
+  care "2 本の足には、向きがある" "ケースの金属とつながっている足が GND です。逆につなぐと、動きません。"
+  care "マイクの電源をきれいにする" "VDD の揺れは、R1 を通ってそのまま信号に混ざります。信号は 10 mV ほどなので、VDD と R1 の間に 1 kΩ と 10 µF を入れて、揺れを取ってから送ります。"
+  care "マイクに残す電圧を確かめる" "多くの品は、2 V 前後で使うように作られています。データシートの電流と動作電圧から、R1 を決めます。R1 は 2.2 kΩ がよく使われます。"
+  step 3m "音の波が 0 を通る時です。FET が {I(I1)} を流し、R1 で電圧が下がって、MIC は {V(MIC)} です。"
+  step 3.25m "音で電流が {I(I1)} に増えました。R1 で下がる分も増えて、MIC は {V(MIC)} です。OUT には、変わった分だけの {V(OUT)} が出ます。"
+  step 3.75m "半分の周期の後は、電流が {I(I1)} に減り、OUT は {V(OUT)} に上がります。電流が増えると、電圧は下がるので、向きは反対です。"
+  step 3.25m R1=10k "R1 を 10 kΩ にすると、OUT の揺れは {V(OUT)} と大きくなりますが、MIC には {V(MIC)} しか残りません。本物のマイクは、この電圧では正しく動きません。"
+  calc VDD - R1 * 250uA V "音がない時に、マイクに残る電圧です。"
+  calc par(R1, R2) * 5uA V "OUT の揺れの大きさです。電流の揺れに、抵抗をかけます。"
+
+@style
+  lang ja
+
+@text en
+  title An electret microphone gets its supply through one resistor
+  I1 "FET in the microphone"
+  R2 "input of an amplifier"
+  note "Most cheap small microphones are electret condenser microphones, ECM for short. They have two legs and a small FET inside. Sound comes out as a sway in the current the FET draws."
+  note "R1 turns that into a sway of the voltage. The same wire supplies the microphone. C1 stops the steady voltage and passes on the sway."
+  note "With a larger R1 the signal gets larger, but less voltage is left for the microphone. Too large, and it stops working. It goes on in “[Amplifying the small signal of a microphone](microphone.html)”."
+  why "Why there is a FET in it" "The foil that turns sound into a voltage is a tiny capacitor and can give next to no current. On a wire the signal would be gone. A FET needs no current at its input, and sends out a stronger signal."
+  care "The two legs are not alike" "The one joined to the metal case is GND. The other way round it does not work."
+  care "Keep its supply clean" "Whatever VDD does gets straight into the signal through R1. As that is only about 10 mV, put 1 kΩ and 10 µF between VDD and R1 to smooth it first."
+  care "See how much voltage is left for it" "Most are made for about 2 V. Work out R1 from the current and the voltage in the datasheet. 2.2 kΩ is common."
+  step "The sound is just passing through 0. The FET draws {I(I1)}, R1 takes its share, and MIC is at {V(MIC)}."
+  step "The sound has raised the current to {I(I1)}. R1 takes more, so MIC is at {V(MIC)}. Only the change gets to OUT: {V(OUT)}."
+  step "Half a period later the current is down at {I(I1)}, and OUT is up at {V(OUT)}. More current means less voltage, so it is the other way round."
+  step "With 10 kΩ for R1, OUT sways further, {V(OUT)}, but only {V(MIC)} are left for MIC. A real microphone would not work properly with that."
+  calc "The voltage left for the microphone in silence."
+  calc "How far OUT sways: the sway of the current times the resistance."

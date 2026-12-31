@@ -1,0 +1,64 @@
+title 電源の出力インピーダンスを、周波数を変えて見る
+V1   F   GND ±10mV 10kHz "揺らし方"
+G1   OUT GND F GND 1     "使う側"
+V2   REF GND 3.3V
+OP1  O   REF OUT 5V
+R1   O   OUT 100m
+C1   OUT E   10u
+R2   E   GND 50m         "C1 の中の抵抗"
+R3   OUT GND 330
+
+@drive
+  time 500u
+
+@show
+  slider V1 100Hz..1MHz
+  slider C1 1u..100u
+  toggle C1
+  wave G1
+  wave OUT
+  response V1 OUT 100Hz..10MHz
+  measure swing OUT
+  at 250u
+  note "OP1 と C1 は、LDO のような、電圧を一定に保つ電源です。使う側の G1 が電流を ±10 mA 揺らした時、OUT がどれだけ動くかを見ます。"
+  note "下のグラフは、1 A の揺れに対して何 V 動くか、つまり出力インピーダンスです。0 dB が 1 Ω、−20 dB が 0.1 Ω です。低いほど、よい電源です。"
+  note "ゆっくりした揺れは OP1 が直し、速い揺れは C1 が受け持ちます。間の 40 kHz あたりに、どちらも苦手な山があります。"
+  note "「C1 を付ける」の印を外すと、山は消えますが、速い側がどんどん高くなります。"
+
+@learn
+  need impedance source-ohms opamp feedback bandwidth resonance bypass
+  why "なぜ、周波数が上がると悪くなるのか" "OP1 が電圧のずれを見つけて直すまでに、時間がかかるからです。周波数が 10 倍になると、直す力は 10 分の 1 になります。これは、電源がコイルに見えるのと同じです。"
+  why "なぜ、間に山ができるのか" "コイルに見える電源と、C1 が、共振するからです。C1 の中の抵抗 R2 が、揺れを抑えます。R2 が小さすぎるセラミックコンデンサーでは、山が高くなる電源があります。"
+  care "コンデンサーは、データシートの範囲で選ぶ" "LDO には、出力のコンデンサーの大きさと、中の抵抗（ESR）の範囲が書かれています。大きければよいとは限らず、外れると発振する品があります。"
+  care "小さいものを、IC のすぐそばに置く" "10 µF でも、数 MHz から上では、部品と配線のコイルのせいで効かなくなります。0.1 µF を、電源の足のすぐ横に置くのは、そのためです。この図には、そのコイルは入っていません。"
+  step 250u "10 kHz で ±10 mA 揺らしています。OUT は、3.3 V から {V(OUT,REF)} 動いただけです。電流の揺れが 0 になった時に、いちばん大きくずれます。"
+  step 418u V1=40kHz "周波数を 40 kHz に上げると、同じ電流なのに、ずれは {V(OUT,REF)} になります。グラフの山の所です。"
+  step 413u V1=40kHz C1=off "C1 を外すと、40 kHz でのずれは {V(OUT,REF)} に減ります。山を作っていたのは、C1 との共振だからです。"
+  step 481u V1=500kHz C1=off "その代わり、500 kHz では {V(OUT,REF)} も動きます。C1 があれば、1 mV もずれません。マイコンの電流はもっと速く変わるので、C1 は外せません。"
+  calc 1.1mV / 10mA Ω "10 kHz での出力インピーダンスです。動いた電圧を、揺らした電流で割ります。"
+  calc 24mV / 10mA Ω "40 kHz の山での値です。"
+  calc 50mV / 100mA Ω "目標の決め方です。電流が 100 mA 変わっても 50 mV までに収めたいなら、どの周波数でもこの値より下にします。"
+
+@style
+  lang ja
+
+@text en
+  title The output impedance of a supply over the frequency
+  V1 "how it sways"
+  G1 "the load"
+  R2 "inside C1"
+  note "OP1 and C1 are a supply that holds its voltage, like an LDO. The load G1 sways its current by ±10 mA, and we look at how far OUT moves."
+  note "The graph below tells how many volts it moves for 1 A, which is the output impedance: 0 dB is 1 Ω, and −20 dB is 0.1 Ω. The lower the better."
+  note "OP1 takes care of slow changes and C1 of fast ones. In between, near 40 kHz, there is a peak where neither does well."
+  note "Take C1 away with its check box: the peak is gone, but towards fast changes it gets worse and worse."
+  why "Why it gets worse with the frequency" "It takes OP1 time to see that the voltage is off and to put it right. At 10 times the frequency it has a tenth of the strength. That makes the supply look like a coil."
+  why "Why there is a peak in between" "The supply that looks like a coil resonates with C1. R2, the resistance inside C1, damps it. With ceramic capacitors, where it is very small, some supplies have a high peak."
+  care "Choose the capacitor by the datasheet" "For an LDO it gives a range for the output capacitor and for the resistance inside it, the ESR. Larger is not always better: outside that range some oscillate."
+  care "Put a small one right at the IC" "From a few MHz on even 10 µF do little, because of the inductance of the part and its wires. That is why 0.1 µF go right beside the supply pin. That inductance is not in this picture."
+  step "The current sways by ±10 mA at 10 kHz. OUT is just {V(OUT,REF)} off 3.3 V. It is furthest off when the sway of the current passes through 0."
+  step "At 40 kHz, with the same current, it is {V(OUT,REF)} off. That is the peak in the graph."
+  step "Without C1 it is only {V(OUT,REF)} off at 40 kHz. The peak came from the resonance with C1."
+  step "But at 500 kHz it is {V(OUT,REF)} off. With C1 it is less than 1 mV. The current of an MCU changes even faster, so C1 has to stay."
+  calc "The output impedance at 10 kHz: how far the voltage moved over how far the current swayed."
+  calc "The same at the peak of 40 kHz."
+  calc "How to set a target. If 100 mA more may move it by 50 mV at most, stay below this at every frequency."

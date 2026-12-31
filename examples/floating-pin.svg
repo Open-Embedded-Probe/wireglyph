@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="956" height="308" viewBox="-58 0 956 308" role="img" lang="ja">
+<title>プルアップを忘れた端子は、部屋の雑音を読む</title>
+<desc>V1 ±141 V 50 Hz 部屋の電線: N - GND; C1 1 pF 空気をはさんで: N - BTN; R2 50 MΩ わずかな漏れ: BTN - GND; R3 50 MΩ わずかな漏れ: VDD - BTN; C2 10 pF 端子の容量: BTN - GND; R1 10 kΩ: VDD - BTN; SW1: BTN - GND; MCU.BTN (input): BTN</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.frame rect{stroke-width:1.4;stroke-dasharray:6 4}.frame text{font-weight:650}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env,.frame rect{stroke:#6a7280}.frame rect{fill:#f1f4f6}.frame .pin{fill:#1d222b}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env,.frame rect{stroke:#93a0b3}.frame rect{fill:#1b212d}.frame .pin{fill:#e4e8ef}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="-58" y="0" width="956" height="308"/>
+<linearGradient id="MCU-fill" gradientUnits="userSpaceOnUse" x1="870" y1="0" x2="780" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="MCU-line" gradientUnits="userSpaceOnUse" x1="870" y1="0" x2="780" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M870 110H708A8 8 0 0 0 700 118V242A8 8 0 0 0 708 250H870" fill="url(#MCU-fill)" stroke="url(#MCU-line)" stroke-width="1.5"/>
+<g id="MCU"><title>MCU</title>
+  <g id="MCU.BTN"><title>MCU.BTN</title>
+  <path class="w" d="M700 180H758"/>
+  <path class="s" d="M758 165V195L784 180Z"/>
+  <path class="a" d="M784 180H836"/>
+</g>
+  <text x="714" y="135" text-anchor="start"><tspan class="id">MCU</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+  <text class="pin" x="710" y="171" text-anchor="start">BTN</text>
+</g>
+<g id="net-N"><title>N</title>
+  <path class="w" d="M0 180H150"/>
+  <path class="w" d="M0 180V195"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M0 255V270"/>
+  <path class="w" d="M270 255V270"/>
+  <path class="w" d="M420 255V270"/>
+  <path class="w" d="M600 255V270"/>
+</g>
+<g id="net-VDD"><title>VDD</title>
+  <path class="w" d="M270 50V85"/>
+  <path class="w" d="M420 50V85"/>
+</g>
+<g id="net-BTN"><title>BTN</title>
+  <path class="w" d="M210 180H700"/>
+  <path class="w" d="M270 145V180"/>
+  <path class="w" d="M270 180V195"/>
+  <path class="w" d="M420 145V180"/>
+  <path class="w" d="M420 180V195"/>
+  <path class="w" d="M600 180V195"/>
+</g>
+<path class="s" d="M-11 270H11M-7 275H7M-3 280H3"/>
+<path class="s" d="M258 50H282"/>
+<text x="270" y="40" text-anchor="middle"><tspan class="id">VDD</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+<path class="s" d="M259 270H281M263 275H277M267 280H273"/>
+<path class="s" d="M408 50H432"/>
+<text x="420" y="40" text-anchor="middle"><tspan class="id">VDD</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+<path class="s" d="M409 270H431M413 275H427M417 280H423"/>
+<path class="s" d="M589 270H611M593 275H607M597 280H603"/>
+<g id="C1"><title>C1</title>
+  <g transform="translate(180 180) rotate(-90)"><path class="w" d="M0 -30V-4M0 4V30"/><path class="s" d="M-14 -4H14M-14 4H14"/></g>
+  <text x="180" y="160" text-anchor="middle"><tspan class="id">C1</tspan><tspan class="v" dx="6">1 pF</tspan></text>
+  <text class="n" x="180" y="210" text-anchor="middle">空気をはさんで</text>
+</g>
+<g id="V1"><title>V1</title>
+  <g transform="translate(0 225)"><path class="w" d="M0 -30V-13M0 13V30"/><circle class="s" cy="0" r="13"/><path class="s" d="M-8 0C-8 -7 0 -7 0 0S8 7 8 0"/><path class="s" d="M5 -21H12M8.5 -24.5V-17.5"/></g>
+  <text class="id" x="20" y="221" text-anchor="start">V1</text>
+  <text class="v" x="20" y="240" text-anchor="start">±141 V 50 Hz</text>
+  <text class="n" x="20" y="259" text-anchor="start">部屋の電線</text>
+</g>
+<g id="R3"><title>R3</title>
+  <g transform="translate(270 115)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="290" y="101" text-anchor="start">R3</text>
+  <text class="v" x="290" y="120" text-anchor="start">50 MΩ</text>
+  <text class="n" x="290" y="139" text-anchor="start">わずかな漏れ</text>
+</g>
+<g id="R2"><title>R2</title>
+  <g transform="translate(270 225)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="290" y="221" text-anchor="start">R2</text>
+  <text class="v" x="290" y="240" text-anchor="start">50 MΩ</text>
+  <text class="n" x="290" y="259" text-anchor="start">わずかな漏れ</text>
+</g>
+<g id="R1"><title>R1</title>
+  <g transform="translate(420 115)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="440" y="111" text-anchor="start">R1</text>
+  <text class="v" x="440" y="130" text-anchor="start">10 kΩ</text>
+</g>
+<g id="C2"><title>C2</title>
+  <g transform="translate(420 225)"><path class="w" d="M0 -30V-4M0 4V30"/><path class="s" d="M-14 -4H14M-14 4H14"/></g>
+  <text class="id" x="444" y="221" text-anchor="start">C2</text>
+  <text class="v" x="444" y="240" text-anchor="start">10 pF</text>
+  <text class="n" x="444" y="259" text-anchor="start">端子の容量</text>
+</g>
+<g id="SW1"><title>SW1</title>
+  <g transform="translate(600 225)"><path class="w" d="M0 -30V-13M0 13V30"/><path class="s" d="M0 13L-12 -13"/><path class="a as" d="M-6 0H-22"/><path class="s" d="M-23 -7H-28V7H-23M-28 0H-23"/></g>
+  <text class="id" x="558" y="230" text-anchor="end">SW1</text>
+</g>
+<circle class="dot" cx="270" cy="180" r="3.6"/>
+<circle class="dot" cx="420" cy="180" r="3.6"/>
+<circle class="dot" cx="600" cy="180" r="3.6"/>
+<text class="net" x="75" y="171" text-anchor="middle">N</text>
+<text class="net" x="345" y="171" text-anchor="middle">BTN</text>
+</svg>

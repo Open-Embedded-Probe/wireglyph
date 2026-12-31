@@ -1,0 +1,57 @@
+title 電圧計の中身：つなぐだけで、電圧が下がることがある
+power VCC 5
+R1     VCC  A    1M
+R2     A    GND  1M
+SW1    A    M          "テスト棒"
+R3     M    GND  10M   "電圧計の中"
+R4     VCC  B    1k
+R5     B    GND  1k
+SW2    B    N          "テスト棒"
+R6     N    GND  10M   "電圧計の中"
+
+@drive
+  time 40m
+  SW1 on 20m..40m
+  SW2 on 20m..40m
+
+@show
+  slider R1 R2 10k..10M
+  wave A B together
+  at 10m
+  note "テスターの電圧の目盛りは、測る 2 点の間に、大きな抵抗をつなぐのと同じです。多くのデジタルテスターでは 10 MΩ です。"
+  note "どちらの分圧も、本当は 2.5 V です。20 ms でテスト棒を当てると、1 kΩ の側は変わりませんが、1 MΩ の側は下がります。測ったために、値が変わったのです。"
+  note "目安は、測る所の抵抗が、電圧計の 100 分の 1 より小さいことです。10 MΩ のテスターなら、100 kΩ までです。"
+
+@learn
+  need multimeter divider ohm series-parallel
+  why "なぜ、1 MΩ の方だけが下がるのか" "電圧計の 10 MΩ が、R2 と並列になるからです。1 MΩ と 10 MΩ の並列は約 0.91 MΩ で、分圧の比が変わります。1 kΩ と 10 MΩ の並列は、ほとんど 1 kΩ のままです。"
+  care "下がって見えても、故障とは限らない" "抵抗の大きい回路では、テスターを当てている間だけ電圧が下がります。計算した値より少し低い時は、故障を疑う前に、電圧計の 10 MΩ を入れて計算し直します。"
+  care "安いアナログのテスターは、もっと影響する" "針のテスターは、1 V につき 20 kΩ のものが多く、10 V の目盛りで 200 kΩ しかありません。抵抗の大きい所には向きません。"
+  care "発振回路や水晶には、触れない" "抵抗だけでなく、テスト棒の容量も回路に加わります。触れただけで、水晶の発振が止まることがあります。"
+  step 10m "棒を当てる前です。A は {V(A)}、B も {V(B)} です。どちらも、同じ値の抵抗 2 本で 5 V を半分にしています。"
+  step 30m "棒を当てました。B は {V(B)} のままですが、A は {V(A)} に下がりました。テスターに出るのは、この下がった後の値です。"
+  step 30m R1=10M R2=10M "10 MΩ の分圧では、もっと大きく狂います。本当は 2.5 V なのに、A は {V(A)} です。電圧計の抵抗と同じ大きさになったためです。"
+  calc VCC * par(R2, R3) / (R1 + par(R2, R3)) V "電圧計をつないだ時の A の電圧です。R2 と電圧計が並列になります。"
+  calc 100% * par(R1, R2) / (par(R1, R2) + R3) % "本当の値より何 % 低く出るかです。測る所の抵抗（R1 と R2 の並列）と、電圧計の抵抗の比で決まります。"
+
+@style
+  lang ja
+
+@text en
+  title Inside a voltmeter: just joining it can lower the voltage
+  SW1 "probe"
+  R3 "inside the meter"
+  SW2 "probe"
+  R6 "inside the meter"
+  note "On its volts range a multimeter is a large resistor between the two points you touch: 10 MΩ in most digital ones."
+  note "Both dividers really have 2.5 V. When the probes touch at 20 ms, the one of 1 kΩ does not change, but the one of 1 MΩ drops. Measuring it has changed it."
+  note "As a rule, what you measure should have less than a hundredth of the resistance of the meter: up to 100 kΩ for one of 10 MΩ."
+  why "Why only the one of 1 MΩ drops" "The 10 MΩ of the meter are in parallel with R2. 1 MΩ and 10 MΩ make about 0.91 MΩ, which changes the divider. 1 kΩ and 10 MΩ still make 1 kΩ, near enough."
+  care "A low reading is not always a fault" "With large resistors the voltage drops only while the meter is there. If it is a little below what you worked out, work it out again with the 10 MΩ of the meter before you look for a fault."
+  care "Cheap meters with a needle load it more" "Many have 20 kΩ for each volt of the range, only 200 kΩ on 10 V. They are no good where resistances are large."
+  care "Keep away from oscillators and crystals" "The probe adds capacitance too, not just resistance. A touch can stop a crystal."
+  step "Before the probes touch, A is at {V(A)} and B at {V(B)}. Both halve the 5 V with two like resistors."
+  step "The probes touch. B is still at {V(B)}, but A has dropped to {V(A)}. This lower value is what the meter shows."
+  step "With a divider of 10 MΩ it is far worse. A should be at 2.5 V and is at {V(A)}: the meter has as much resistance as the circuit."
+  calc "The voltage of A with the meter joined. R2 and the meter are in parallel."
+  calc "By how many percent it reads low: the resistance of what is measured, R1 and R2 in parallel, against that of the meter."

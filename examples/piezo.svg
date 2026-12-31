@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="682" height="429" viewBox="-64 0 682 429" role="img" lang="ja">
+<title>ピエゾ素子：受ける側の抵抗が小さいと、ゆっくりした揺れが消える</title>
+<desc>V1 ±1 V 100 Hz 振動: E - GND; C1 10 nF 素子の容量: E - OUT; R1 1 MΩ: OUT - MID; R2 10 kΩ: VDD - MID; R3 10 kΩ: MID - GND; C2 10 µF: MID - GND; MCU.ADC (analog): OUT; ピエゾ素子: V1, C1</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.frame rect{stroke-width:1.4;stroke-dasharray:6 4}.frame text{font-weight:650}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env,.frame rect{stroke:#6a7280}.frame rect{fill:#f1f4f6}.frame .pin{fill:#1d222b}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env,.frame rect{stroke:#93a0b3}.frame rect{fill:#1b212d}.frame .pin{fill:#e4e8ef}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="-64" y="0" width="682" height="429"/>
+<g class="frame"><rect x="266" y="193" width="143.25" height="189" rx="6"/><text class="pin" x="338" y="398" text-anchor="middle">ピエゾ素子</text></g>
+<linearGradient id="MCU-fill" gradientUnits="userSpaceOnUse" x1="590" y1="0" x2="500" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="MCU-line" gradientUnits="userSpaceOnUse" x1="590" y1="0" x2="500" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M590 110H428A8 8 0 0 0 420 118V242A8 8 0 0 0 428 250H590" fill="url(#MCU-fill)" stroke="url(#MCU-line)" stroke-width="1.5"/>
+<g id="MCU"><title>MCU</title>
+  <g id="MCU.ADC"><title>MCU.ADC</title>
+  <path class="w" d="M478 180H420"/>
+  <path class="s" d="M478 180L488 167H512V193H488Z"/>
+  <path class="a" d="M512 180H556"/>
+  <text class="n" x="498" y="184.5" text-anchor="middle">AD</text>
+</g>
+  <text x="434" y="135" text-anchor="start"><tspan class="id">MCU</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+  <text class="pin" x="430" y="171" text-anchor="start">ADC</text>
+</g>
+<g id="net-VDD"><title>VDD</title>
+  <path class="w" d="M0 50V85"/>
+</g>
+<g id="net-MID"><title>MID</title>
+  <path class="w" d="M0 180H170"/>
+  <path class="w" d="M0 145V180"/>
+  <path class="w" d="M0 180V195"/>
+  <path class="w" d="M110 180V195"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M0 255V270"/>
+  <path class="w" d="M110 255V270"/>
+  <path class="w" d="M290 345V360"/>
+</g>
+<g id="net-OUT"><title>OUT</title>
+  <path class="w" d="M230 180H420"/>
+  <path class="w" d="M290 180V195"/>
+</g>
+<g id="net-E"><title>E</title>
+  <path class="w" d="M290 255V270"/>
+  <path class="w" d="M290 270V285"/>
+</g>
+<path class="s" d="M-12 50H12"/>
+<text x="0" y="40" text-anchor="middle"><tspan class="id">VDD</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+<path class="s" d="M-11 270H11M-7 275H7M-3 280H3"/>
+<path class="s" d="M99 270H121M103 275H117M107 280H113"/>
+<path class="s" d="M279 360H301M283 365H297M287 370H293"/>
+<g id="R1"><title>R1</title>
+  <g transform="translate(200 180) rotate(-90) scale(1 -1)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text x="200" y="160" text-anchor="middle"><tspan class="id">R1</tspan><tspan class="v" dx="6">1 MΩ</tspan></text>
+</g>
+<g id="R2"><title>R2</title>
+  <g transform="translate(0 115)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="20" y="111" text-anchor="start">R2</text>
+  <text class="v" x="20" y="130" text-anchor="start">10 kΩ</text>
+</g>
+<g id="R3"><title>R3</title>
+  <g transform="translate(0 225)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="20" y="221" text-anchor="start">R3</text>
+  <text class="v" x="20" y="240" text-anchor="start">10 kΩ</text>
+</g>
+<g id="C2"><title>C2</title>
+  <g transform="translate(110 225)"><path class="w" d="M0 -30V-4M0 4V30"/><path class="s" d="M-14 -4H14M-14 4H14"/></g>
+  <text class="id" x="134" y="221" text-anchor="start">C2</text>
+  <text class="v" x="134" y="240" text-anchor="start">10 µF</text>
+</g>
+<g id="C1"><title>C1</title>
+  <g transform="translate(290 225) scale(1 -1)"><path class="w" d="M0 -30V-4M0 4V30"/><path class="s" d="M-14 -4H14M-14 4H14"/></g>
+  <text class="id" x="314" y="221" text-anchor="start">C1</text>
+  <text class="v" x="314" y="240" text-anchor="start">10 nF</text>
+  <text class="n" x="314" y="259" text-anchor="start">素子の容量</text>
+</g>
+<g id="V1"><title>V1</title>
+  <g transform="translate(290 315)"><path class="w" d="M0 -30V-13M0 13V30"/><circle class="s" cy="0" r="13"/><path class="s" d="M-8 0C-8 -7 0 -7 0 0S8 7 8 0"/><path class="s" d="M5 -21H12M8.5 -24.5V-17.5"/></g>
+  <text class="id" x="310" y="311" text-anchor="start">V1</text>
+  <text class="v" x="310" y="330" text-anchor="start">±1 V 100 Hz</text>
+  <text class="n" x="310" y="349" text-anchor="start">振動</text>
+</g>
+<circle class="dot" cx="0" cy="180" r="3.6"/>
+<circle class="dot" cx="110" cy="180" r="3.6"/>
+<circle class="dot" cx="290" cy="180" r="3.6"/>
+<text class="net" x="55" y="171" text-anchor="middle">MID</text>
+<text class="net" x="300" y="275" text-anchor="start">E</text>
+<text class="net" x="355" y="171" text-anchor="middle">OUT</text>
+</svg>

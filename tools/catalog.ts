@@ -52,6 +52,9 @@ export const TAGS: Record<string, Words & { of?: string }> = {
   guard: { ja: "保護", en: "Protection" },
   usb: { ja: "USB", en: "USB" },
   inside: { ja: "IC の中身", en: "Inside an IC" },
+  fault: { ja: "動かない時", en: "Finding faults" },
+  meter: { ja: "測る道具", en: "Instruments" },
+  match: { ja: "インピーダンス", en: "Impedance" },
   rule: { ja: "回路の決まり", en: "Rules of circuits" },
   response: { ja: "周波数の図", en: "Graph over frequency" },
   xy: { ja: "X-Y の図", en: "X-Y graph" },
@@ -117,6 +120,17 @@ touch 3 sensor time
 rc-timing 3 time sensor
 key-decoder 4 pins gate
 key-expander 4 pins i2c` },
+  { id: "fault", title: { ja: "動かない時の調べ方と、測る道具", en: "Finding faults, and what you measure with" }, examples: `
+fault-led 1 fault
+fault-trace 2 fault
+fault-gnd 2 fault
+floating-pin 2 fault noise
+pin-fight 2 fault
+meter-volts 2 fault meter
+meter-ohms 2 fault meter
+meter-amps 2 fault meter current guard
+back-power 3 fault supply
+logic-analyzer 3 meter noise` },
   { id: "display", title: { ja: "LED と画面で見せる", en: "Showing things with LEDs and displays" }, examples: `
 led-constant 3 current
 led-matrix 3 pins display
@@ -160,6 +174,7 @@ tilt 3 i2c sensor
 gyro 3 i2c sensor
 wheatstone 3 rule sensor amplify adc
 four-wire 3 sensor amplify adc
+piezo 3 adc filter match
 probe 4 noise time
 pulse 4 sensor adc amplify filter
 air 4 i2c sensor
@@ -229,7 +244,6 @@ adc-flash 3 adc inside
 adc-sar 3 adc inside
 amp-instrument 4 amplify sensor
 virtual-ground 4 amplify supply
-microphone 4 amplify sound adc
 amp-log 4 amplify
 rectifier-precise 4
 rectifier-full 4
@@ -248,8 +262,6 @@ jfet-amplify 3 amplify sound
 darlington 3
 mirror 3 current inside
 push-pull 3 amplify
-amp-386 3 amplify sound
-amp-bridge 3 amplify sound
 cmos-inverter 3 gate inside
 cmos-nand 3 gate inside
 switch-cmos 3 gate inside
@@ -264,24 +276,37 @@ push-pull-ab 4 amplify
 push-pull-op 4 amplify
 trigger-two 4 inside
 one-shot 4 time
-cascode 5 amplify
+cascode 5 amplify` },
+  { id: "audio", title: { ja: "オーディオ", en: "Audio" }, examples: `
+line-in 2 sound match
+attenuator 3 sound
+headphone 3 sound filter match
+crossover 3 filter sound
+mic-electret 3 sound sensor
+ground-loop 3 sound noise apart
+pop-noise 3 sound noise
+amp-386 3 amplify sound
+amp-bridge 3 amplify sound
+microphone 4 amplify sound adc
+guitar 4 sound filter match
+tone 4 sound filter amplify
 amp-audio 5 amplify sound
 amp-switching 5 amplify sound pwm` },
   { id: "wave", title: { ja: "フィルターと波", en: "Filters and waves" }, examples: `
 filter 2 filter
 clamp 2
+load-match 2 match
 lissajous 3 filter
 filter-op 3 filter
 filter-high 3 filter
 filter-lc 3 filter
 resonance 3 filter
 resonance-parallel 3 filter
-crossover 3 filter sound
-matching 3 sound
-attenuator 3 sound
+matching 3 sound match
 envelope 3
 filter-band 4 filter
-filter-notch 4 filter` },
+filter-notch 4 filter
+l-match 4 match filter` },
   { id: "time", title: { ja: "発振、タイマー、カウンター", en: "Oscillators, timers and counters" }, examples: `
 clock 2 oscillate
 gate-and 2 gate
@@ -404,6 +429,7 @@ supercap 2 supply battery
 solar 2 battery supply
 solar-charge 2 battery supply
 power-switch 2 supply sensor
+source-ohms 2 supply match
 bypass 3 supply noise
 bead 3 supply filter noise
 ldo-enable 3 supply battery
@@ -432,6 +458,7 @@ boost 4 supply pwm
 buck-boost 4 supply pwm
 inrush 4 supply guard
 soft-latch 4 supply battery
+supply-impedance 4 supply match
 sepic 5 supply pwm battery
 buck-ic 5 supply
 boost-ic 5 supply

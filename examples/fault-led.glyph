@@ -1,0 +1,57 @@
+title LED が光らない時：電圧を測って、原因を見分ける
+power VCC 5
+R1     VCC  A    330
+LED1   A    GND  2V   "正しい"
+R2     VCC  B    330
+LED2   GND  B    2V   "逆向き"
+R3     VCC  C    330
+LED3   C    X    2V   "正しい向き"
+SW1    X    GND       "はんだの付け忘れ"
+R4     VCC  D    330
+LED4   D    GND  2V   "正しい向き"
+R5     D    GND  100m "はんだくず"
+
+@show
+  slider R1 R2 R3 R4 100..1k
+  wave A B C D
+  note "同じ LED の回路を 4 つ並べました。光るのは 1 つ目だけです。残りの 3 つは、よくある失敗です。"
+  note "見た目では分からなくても、抵抗と LED のつなぎ目の電圧を測れば、原因が絞れます。2 V 前後なら正常、電源と同じ 5 V なら電流が流れていない、0 V なら LED がショートしています。"
+  note "テスターを直流電圧の目盛りにし、黒い棒を GND に当てたまま、赤い棒で A、B、C、D を順に触ります。"
+
+@learn
+  need voltage current ohm led multimeter
+  why "なぜ、つなぎ目の電圧で分かるのか" "電流が流れなければ、抵抗は電圧を取らないからです。オームの法則で、電流が 0 なら、抵抗の両端の電圧も 0 です。だから、電源の 5 V がそのままつなぎ目に出ます。つなぎ目が 5 V なら、「その先のどこかが切れている」と分かります。"
+  why "なぜ、逆向きと付け忘れが、同じ 5 V になるのか" "どちらも、電流の道がないからです。電圧だけでは区別できません。次に LED の向き（長い足、または欠けのない側がプラス）を目で見て、合っていれば、はんだや差し込みを疑います。"
+  care "抵抗を測る目盛りのまま、電圧を測らない" "電源の入った回路に、抵抗や導通の目盛りで触ると、正しく測れず、テスターや回路を傷めることがあります。測る前に、いつも目盛りを見る癖を付けます。"
+  care "棒の先で、隣の足とつながない" "測っている間に棒が滑り、2 本の足に同時に触れると、その瞬間にショートします。電源と GND が隣り合う所は、とくに注意します。"
+  step "1 つ目は正しい回路です。A は {V(A)} で、LED の Vf とほぼ同じです。残りの電圧は R1 が受け持ち、{I(LED1)} が流れて光ります。"
+  step "2 つ目は、LED が逆向きです。電流は {I(LED2)} なので、R2 は電圧を取りません。B は電源と同じ {V(B)} です。"
+  step "3 つ目は、向きは正しいのに、GND 側の足のはんだを忘れています。ここでも電流は流れず、C は {V(C)} です。2 つ目と同じ電圧になります。"
+  step "4 つ目は、はんだくずが LED の両足をつないでいます。電流は LED を通らず、R5 へ {I(R5)} 流れます。D は {V(D)} で、LED には電圧がかかりません。R4 があるので、電源は壊れずに済んでいます。"
+  calc (VCC - LED1) / R1 A "正しい時に流れる電流です。つなぎ目が約 2 V で、この電流が流れていれば、回路は正常です。"
+  calc VCC / R4 A "LED がショートした時の電流です。抵抗だけで決まり、正常な時の 1.7 倍ほどです。"
+
+@style
+  lang ja
+
+@text en
+  title When an LED stays dark: measure a voltage to find out why
+  LED1 "right"
+  LED2 "wrong way round"
+  LED3 "right way round"
+  SW1 "never soldered"
+  LED4 "right way round"
+  R5 "a bit of solder"
+  note "The same circuit with an LED, four times. Only the first one lights. The other three are common mistakes."
+  note "They may look the same, but the voltage between the resistor and the LED tells them apart. About 2 V is as it should be. The full 5 V of the supply means that no current flows, and 0 V that the LED is shorted."
+  note "Set a multimeter to DC volts, keep the black probe on GND, and touch A, B, C and D in turn with the red one."
+  why "Why that one voltage tells so much" "Without a current a resistor takes no voltage. That is Ohm’s law: 0 A times anything is 0 V. So the 5 V of the supply show up behind it. 5 V there means that the way is broken somewhere after it."
+  why "Why the second and the third look the same" "In both there is no way for the current, and a voltage alone cannot tell which it is. So next look at the LED: the longer leg is plus. If that is right, suspect the solder or the plug."
+  care "Never measure a voltage on the ohms range" "Touching a live circuit on the ohms or continuity range gives a wrong reading and can damage the meter or the circuit. Make it a habit to look at the dial first."
+  care "Do not bridge two legs with a probe" "If a probe slips and touches two legs at once, they are shorted at that moment. Take special care where a supply and GND are side by side."
+  step "The first is right. A is at {V(A)}, about the Vf of the LED. R1 has the rest, and with {I(LED1)} it lights."
+  step "In the second the LED is the wrong way round. The current is {I(LED2)}, so R2 takes no voltage, and B is at the {V(B)} of the supply."
+  step "In the third the LED is the right way round, but its leg to GND was never soldered. No current flows here either, and C is at {V(C)}, just as in the second."
+  step "In the fourth a bit of solder joins the two legs of the LED. The current goes past it, {I(R5)} through R5. D is at {V(D)}, so the LED gets no voltage. R4 is what saves the supply."
+  calc "The current when all is well. With about 2 V at the joint and this current, the circuit works."
+  calc "The current with a shorted LED. Only the resistor sets it, and it is about 1.7 times as much."

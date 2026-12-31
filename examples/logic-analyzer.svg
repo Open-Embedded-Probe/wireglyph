@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="736" height="263" viewBox="-198 82 736 263" role="img" lang="ja">
+<title>ロジックアナライザには見えないもの</title>
+<desc>R1 1 kΩ: OUT - X; C1 22 nF 長い線など: X - GND; V1 1.5 V 境目の電圧: REF - GND; CMP1 3.3 V: LA - X - REF; MCU.OUT (output): OUT</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.frame rect{stroke-width:1.4;stroke-dasharray:6 4}.frame text{font-weight:650}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env,.frame rect{stroke:#6a7280}.frame rect{fill:#f1f4f6}.frame .pin{fill:#1d222b}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env,.frame rect{stroke:#93a0b3}.frame rect{fill:#1b212d}.frame .pin{fill:#e4e8ef}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="-198" y="82" width="736" height="263"/>
+<linearGradient id="MCU-fill" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="MCU-line" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M-170 110H-8A8 8 0 0 1 0 118V242A8 8 0 0 1 -8 250H-170" fill="url(#MCU-fill)" stroke="url(#MCU-line)" stroke-width="1.5"/>
+<g id="MCU"><title>MCU</title>
+  <g id="MCU.OUT"><title>MCU.OUT</title>
+  <path class="w" d="M0 180H-58"/>
+  <path class="s" d="M-84 165V195L-58 180Z"/>
+  <path class="a" d="M-84 180H-136"/>
+</g>
+  <text x="-14" y="135" text-anchor="end"><tspan class="id">MCU</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+  <text class="pin" x="-10" y="171" text-anchor="end">OUT</text>
+</g>
+<g id="net-OUT"><title>OUT</title>
+  <path class="w" d="M0 180H60"/>
+</g>
+<g id="net-REF"><title>REF</title>
+  <path class="w" d="M340 192H326M326 192V212"/>
+  <path class="w" d="M326 212V232"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M326 292V307"/>
+  <path class="w" d="M180 255V270"/>
+</g>
+<g id="net-X"><title>X</title>
+  <path class="w" d="M120 180H340"/>
+  <path class="w" d="M180 180V195"/>
+</g>
+<g id="net-LA"><title>LA</title>
+  <path class="w" d="M400 180H510"/>
+</g>
+<path class="s" d="M315 307H337M319 312H333M323 317H329"/>
+<path class="s" d="M169 270H191M173 275H187M177 280H183"/>
+<g id="R1"><title>R1</title>
+  <g transform="translate(90 180) rotate(-90)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text x="90" y="160" text-anchor="middle"><tspan class="id">R1</tspan><tspan class="v" dx="6">1 kΩ</tspan></text>
+</g>
+<g id="CMP1"><title>CMP1</title>
+  <g transform="translate(370 180)"><path class="w" d="M-30 0V-12H-20M-20 12H-30"/><path class="w" d="M24 0H30"/><path class="s" d="M-20 -28V28L24 0ZM-16 -12H-8M-12 -16V-8M-16 12H-8"/></g>
+  <text x="370" y="143" text-anchor="middle"><tspan class="id">CMP1</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+</g>
+<g id="V1"><title>V1</title>
+  <g transform="translate(326 262)"><path class="w" d="M0 -30V30"/><circle class="s" cy="0" r="13"/><path class="s" d="M5 -21H12M8.5 -24.5V-17.5"/></g>
+  <text class="id" x="346" y="258" text-anchor="start">V1</text>
+  <text class="v" x="346" y="277" text-anchor="start">1.5 V</text>
+  <text class="n" x="346" y="296" text-anchor="start">境目の電圧</text>
+</g>
+<g id="C1"><title>C1</title>
+  <g transform="translate(180 225)"><path class="w" d="M0 -30V-4M0 4V30"/><path class="s" d="M-14 -4H14M-14 4H14"/></g>
+  <text class="id" x="204" y="221" text-anchor="start">C1</text>
+  <text class="v" x="204" y="240" text-anchor="start">22 nF</text>
+  <text class="n" x="204" y="259" text-anchor="start">長い線など</text>
+</g>
+<circle class="dot" cx="180" cy="180" r="3.6"/>
+<circle class="port" cx="510" cy="180" r="4"/>
+<text class="net" x="30" y="171" text-anchor="middle">OUT</text>
+<text class="net" x="316" y="217" text-anchor="end">REF</text>
+<text class="net" x="260" y="171" text-anchor="middle">X</text>
+<text class="net" x="455" y="171" text-anchor="middle">LA</text>
+</svg>

@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="560" viewBox="0 0 640 560" role="img" lang="ja">
+<title>音の信号をつなぐ：受ける側の抵抗は 10 倍以上に</title>
+<desc>V1 ±450 mV 1 kHz プレーヤー: A - GND; R1 10 kΩ アンプの入力: A - GND; V2 ±450 mV 1 kHz プレーヤー: B - GND; R2 600 Ω 抵抗の小さい入力: B - GND</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.frame rect{stroke-width:1.4;stroke-dasharray:6 4}.frame text{font-weight:650}.flow,.grid,.trace,.ghost,.dig,.now{fill:none;stroke-linejoin:round}.flow{stroke-width:4.5;stroke-linecap:round;opacity:.55}.amp,.state,.lane{font-size:13px;font-weight:650}.gate.on{stroke-width:3.4}.burst{fill-opacity:.3;stroke-width:2;stroke-linejoin:round}.warn{font-weight:650}.off{opacity:.38}.gone{opacity:.22}.tick{font-size:12px}.said{paint-order:stroke;stroke-width:4;stroke-linejoin:round}.band{opacity:.13}.trace{stroke-width:2.4}.two{stroke-dasharray:9 4}.three{stroke-dasharray:2 3.5}.four{stroke-dasharray:11 3 2 3}.key{font-size:13px;font-weight:600}.ghost{stroke-width:1.4;stroke-dasharray:5 4}.dig{stroke-width:2.2}.lamp{stroke-width:1.5}.span{opacity:.1}.tab{opacity:.18}.named{font-size:12.5px;font-weight:650}.whole,.seen{fill-opacity:.16;stroke-width:1.2}.whole{fill:none}.now{stroke-width:1.4}.bg{fill:#ffffff}.w{stroke:#000000}.dot,.net{fill:#000000}.port{fill:#ffffff;stroke:#000000;stroke-width:1.75}.s{stroke:#000000}.si,.id{fill:#000000}.a,.env,.frame rect{stroke:#444444}.frame rect{fill:#f4f4f4}.frame .pin{fill:#000000}.load{fill:#f4f4f4}.v,.n,.pin{fill:#444444}.g0{stop-color:#f4f4f4}.g1{stop-color:#444444}.flow,.now{stroke:#000000}.head,.amp,.nowdot{fill:#000000}.bad,.warn{fill:#000000}.burst{fill:#000000;stroke:#000000}.said{stroke:#ffffff}.gate,.dig,.lamp{stroke:#000000}.state,.lane.g{fill:#000000}.lane.t{fill:#000000}.trace{stroke:#000000}.two,.four{stroke:#000000}.three{stroke:#000000}.key{fill:#000000}.span,.tab,.named,.seen{fill:#000000}.seen{stroke:#000000}.whole{stroke:#cccccc}.ghost{stroke:#444444}.grid{stroke:#cccccc}.band,.tick{fill:#444444}.w{stroke-width:1.3}.s{stroke-width:2.2}.net{font-style:italic}.burst{fill-opacity:.12}.flow{stroke:#bdbdbd;stroke-width:9;opacity:1}.now{stroke-dasharray:2 3}.trace{stroke-width:2}.dig{stroke-width:1.6}.lamp{filter:grayscale(1)}</style>
+<rect class="bg" x="0" y="0" width="640" height="560"/>
+<g transform="translate(184.5 -131)">
+<path class="flow" d="M0 180V270"/>
+<path class="flow" d="M230 180V270"/>
+<path class="flow" d="M0 300V390"/>
+<path class="flow" d="M230 300V390"/>
+<path class="flow" d="M0 180H230"/>
+<path class="flow" d="M0 300H230"/>
+<path class="head" d="M-7 262L7 262L0 251Z"/>
+<path class="head" d="M237 254L223 254L230 265Z"/>
+<path class="head" d="M-7 382L7 382L0 371Z"/>
+<path class="head" d="M237 374L223 374L230 385Z"/>
+<g id="net-A"><title>A</title>
+  <path class="w" d="M0 180H230"/>
+  <path class="w" d="M0 180V195"/>
+  <path class="w" d="M230 180V195"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M0 255V270"/>
+  <path class="w" d="M230 255V270"/>
+  <path class="w" d="M0 375V390"/>
+  <path class="w" d="M230 375V390"/>
+</g>
+<g id="net-B"><title>B</title>
+  <path class="w" d="M0 300H230"/>
+  <path class="w" d="M0 300V315"/>
+  <path class="w" d="M230 300V315"/>
+</g>
+<path class="s" d="M-11 270H11M-7 275H7M-3 280H3"/>
+<path class="s" d="M219 270H241M223 275H237M227 280H233"/>
+<path class="s" d="M-11 390H11M-7 395H7M-3 400H3"/>
+<path class="s" d="M219 390H241M223 395H237M227 400H233"/>
+<g id="V1"><title>V1</title>
+  <g transform="translate(0 225)"><path class="w" d="M0 -30V-13M0 13V30"/><circle class="s" cy="0" r="13"/><path class="s" d="M-8 0C-8 -7 0 -7 0 0S8 7 8 0"/><path class="s" d="M5 -21H12M8.5 -24.5V-17.5"/></g>
+  <text class="id" x="20" y="221" text-anchor="start">V1</text>
+  <text class="v" x="20" y="240" text-anchor="start">±450 mV 1 kHz</text>
+  <text class="n" x="20" y="259" text-anchor="start">プレーヤー</text>
+</g>
+<g id="R1"><title>R1</title>
+  <g transform="translate(230 225)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="250" y="221" text-anchor="start">R1</text>
+  <text class="v" x="250" y="240" text-anchor="start">10 kΩ</text>
+  <text class="n" x="250" y="259" text-anchor="start">アンプの入力</text>
+</g>
+<g id="V2"><title>V2</title>
+  <g transform="translate(0 345)"><path class="w" d="M0 -30V-13M0 13V30"/><circle class="s" cy="0" r="13"/><path class="s" d="M-8 0C-8 -7 0 -7 0 0S8 7 8 0"/><path class="s" d="M5 -21H12M8.5 -24.5V-17.5"/></g>
+  <text class="id" x="20" y="341" text-anchor="start">V2</text>
+  <text class="v" x="20" y="360" text-anchor="start">±450 mV 1 kHz</text>
+  <text class="n" x="20" y="379" text-anchor="start">プレーヤー</text>
+</g>
+<g id="R2"><title>R2</title>
+  <g transform="translate(230 345)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="250" y="341" text-anchor="start">R2</text>
+  <text class="v" x="250" y="360" text-anchor="start">600 Ω</text>
+  <text class="n" x="250" y="379" text-anchor="start">抵抗の小さい入力</text>
+</g>
+<text class="net" x="115" y="171" text-anchor="middle">A</text>
+<text class="net" x="115" y="291" text-anchor="middle">B</text>
+<text class="amp" x="-18" y="230" text-anchor="end">0.04 mA</text>
+<text class="amp" x="212" y="230" text-anchor="end">0.04 mA</text>
+<text class="amp" x="-18" y="350" text-anchor="end">0.37 mA</text>
+<text class="amp" x="212" y="350" text-anchor="end">0.37 mA</text>
+<text class="amp" x="115" y="195" text-anchor="middle">0.42 V</text>
+<text class="amp" x="115" y="315" text-anchor="middle">0.22 V</text>
+</g>
+<text class="n" x="24" y="301">回路図は、波形の縦の線（2.25 ms）の時の様子です。</text>
+<g transform="translate(0 320)">
+<path class="grid" d="M54 22V196"/><text class="tick" x="54" y="212" text-anchor="middle">0</text><path class="grid" d="M194.5 22V196"/><text class="tick" x="194.5" y="212" text-anchor="middle">1</text><path class="grid" d="M335 22V196"/><text class="tick" x="335" y="212" text-anchor="middle">2</text><path class="grid" d="M475.5 22V196"/><text class="tick" x="475.5" y="212" text-anchor="middle">3</text><path class="grid" d="M616 22V196"/><text class="tick" x="628" y="212" text-anchor="end">4 ms</text><text class="lane t" x="54" y="18">A, B–GND 間の電圧</text><path class="grid" d="M54 118H616"/><text class="tick" x="48" y="122" text-anchor="end">0 V</text><path class="grid" d="M54 48H616"/><text class="tick" x="48" y="52" text-anchor="end">450 mV</text><path class="grid" d="M54 188H616"/><text class="tick" x="48" y="192" text-anchor="end">-450 mV</text><path class="trace" d="M54 118.00L54.00 118.00L54.00 117.99L54.01 117.97L54.05 117.86L54.19 117.43L54.77 115.73L57.07 108.96L59.41 102.18L61.75 95.56L64.09 89.19L66.44 83.14L68.78 77.47L71.12 72.24L73.46 67.51L75.80 63.34L78.14 59.77L80.49 56.83L82.83 54.56L85.17 52.99L87.51 52.13L89.85 52.00L92.19 52.58L94.54 53.89L96.88 55.89L99.22 58.58L101.56 61.91L103.90 65.87L106.24 70.39L108.59 75.43L110.93 80.94L113.27 86.86L115.61 93.12L117.95 99.65L120.29 106.38L122.64 113.24L124.98 120.15L127.32 127.04L129.66 133.82L132.00 140.44L134.34 146.81L136.69 152.86L139.03 158.53L141.37 163.76L143.71 168.49L146.05 172.66L148.39 176.23L150.74 179.17L153.08 181.44L155.42 183.01L157.76 183.87L160.10 184.00L162.44 183.42L164.79 182.11L167.13 180.11L169.47 177.42L171.81 174.09L174.15 170.13L176.49 165.61L178.84 160.57L181.18 155.06L183.52 149.14L185.86 142.88L188.20 136.35L190.54 129.62L192.89 122.76L195.23 115.85L197.57 108.96L199.91 102.18L202.25 95.56L204.59 89.19L206.94 83.14L209.28 77.47L211.62 72.24L213.96 67.51L216.30 63.34L218.64 59.77L220.99 56.83L223.33 54.56L225.67 52.99L228.01 52.13L230.35 52.00L232.69 52.58L235.04 53.89L237.38 55.89L239.72 58.58L242.06 61.91L244.40 65.87L246.74 70.39L249.09 75.43L251.43 80.94L253.77 86.86L256.11 93.12L258.45 99.65L260.79 106.38L263.14 113.24L265.48 120.15L267.82 127.04L270.16 133.82L272.50 140.44L274.84 146.81L277.19 152.86L279.53 158.53L281.87 163.76L284.21 168.49L286.55 172.66L288.89 176.23L291.24 179.17L293.58 181.44L295.92 183.01L298.26 183.87L300.60 184.00L302.94 183.42L305.29 182.11L307.63 180.11L309.97 177.42L312.31 174.09L314.65 170.13L316.99 165.61L319.34 160.57L321.68 155.06L324.02 149.14L326.36 142.88L328.70 136.35L331.04 129.62L333.39 122.76L335.73 115.85L338.07 108.96L340.41 102.18L342.75 95.56L345.09 89.19L347.44 83.14L349.78 77.47L352.12 72.24L354.46 67.51L356.80 63.34L359.14 59.77L361.49 56.83L363.83 54.56L366.17 52.99L368.51 52.13L370.85 52.00L373.19 52.58L375.54 53.89L377.88 55.89L380.22 58.58L382.56 61.91L384.90 65.87L387.24 70.39L389.59 75.43L391.93 80.94L394.27 86.86L396.61 93.12L398.95 99.65L401.29 106.38L403.64 113.24L405.98 120.15L408.32 127.04L410.66 133.82L413.00 140.44L415.34 146.81L417.69 152.86L420.03 158.53L422.37 163.76L424.71 168.49L427.05 172.66L429.39 176.23L431.74 179.17L434.08 181.44L436.42 183.01L438.76 183.87L441.10 184.00L443.44 183.42L445.79 182.11L448.13 180.11L450.47 177.42L452.81 174.09L455.15 170.13L457.49 165.61L459.84 160.57L462.18 155.06L464.52 149.14L466.86 142.88L469.20 136.35L471.54 129.62L473.89 122.76L476.23 115.85L478.57 108.96L480.91 102.18L483.25 95.56L485.59 89.19L487.94 83.14L490.28 77.47L492.62 72.24L494.96 67.51L497.30 63.34L499.64 59.77L501.99 56.83L504.33 54.56L506.67 52.99L509.01 52.13L511.35 52.00L513.69 52.58L516.04 53.89L518.38 55.89L520.72 58.58L523.06 61.91L525.40 65.87L527.74 70.39L530.09 75.43L532.43 80.94L534.77 86.86L537.11 93.12L539.45 99.65L541.79 106.38L544.14 113.24L546.48 120.15L548.82 127.04L551.16 133.82L553.50 140.44L555.84 146.81L558.19 152.86L560.53 158.53L562.87 163.76L565.21 168.49L567.55 172.66L569.89 176.23L572.24 179.17L574.58 181.44L576.92 183.01L579.26 183.87L581.60 184.00L583.94 183.42L586.29 182.11L588.63 180.11L590.97 177.42L593.31 174.09L595.65 170.13L597.99 165.61L600.34 160.57L602.68 155.06L605.02 149.14L607.36 142.88L609.70 136.35L612.04 129.62L614.39 122.76L616 118.00"/><path class="trace two" d="M54 118.00L54.00 118.00L54.00 118.00L54.01 117.98L54.05 117.93L54.19 117.70L54.77 116.80L57.07 113.21L59.41 109.61L61.75 106.11L64.09 102.73L66.44 99.52L68.78 96.52L71.12 93.75L73.46 91.24L75.80 89.03L78.14 87.14L80.49 85.58L82.83 84.38L85.17 83.55L87.51 83.09L89.85 83.02L92.19 83.33L94.54 84.02L96.88 85.08L99.22 86.51L101.56 88.27L103.90 90.37L106.24 92.77L108.59 95.44L110.93 98.36L113.27 101.50L115.61 104.81L117.95 108.27L120.29 111.84L122.64 115.48L124.98 119.14L127.32 122.79L129.66 126.39L132.00 129.89L134.34 133.27L136.69 136.48L139.03 139.48L141.37 142.25L143.71 144.76L146.05 146.97L148.39 148.86L150.74 150.42L153.08 151.62L155.42 152.45L157.76 152.91L160.10 152.98L162.44 152.67L164.79 151.98L167.13 150.92L169.47 149.49L171.81 147.73L174.15 145.63L176.49 143.23L178.84 140.56L181.18 137.64L183.52 134.50L185.86 131.19L188.20 127.73L190.54 124.16L192.89 120.52L195.23 116.86L197.57 113.21L199.91 109.61L202.25 106.11L204.59 102.73L206.94 99.52L209.28 96.52L211.62 93.75L213.96 91.24L216.30 89.03L218.64 87.14L220.99 85.58L223.33 84.38L225.67 83.55L228.01 83.09L230.35 83.02L232.69 83.33L235.04 84.02L237.38 85.08L239.72 86.51L242.06 88.27L244.40 90.37L246.74 92.77L249.09 95.44L251.43 98.36L253.77 101.50L256.11 104.81L258.45 108.27L260.79 111.84L263.14 115.48L265.48 119.14L267.82 122.79L270.16 126.39L272.50 129.89L274.84 133.27L277.19 136.48L279.53 139.48L281.87 142.25L284.21 144.76L286.55 146.97L288.89 148.86L291.24 150.42L293.58 151.62L295.92 152.45L298.26 152.91L300.60 152.98L302.94 152.67L305.29 151.98L307.63 150.92L309.97 149.49L312.31 147.73L314.65 145.63L316.99 143.23L319.34 140.56L321.68 137.64L324.02 134.50L326.36 131.19L328.70 127.73L331.04 124.16L333.39 120.52L335.73 116.86L338.07 113.21L340.41 109.61L342.75 106.11L345.09 102.73L347.44 99.52L349.78 96.52L352.12 93.75L354.46 91.24L356.80 89.03L359.14 87.14L361.49 85.58L363.83 84.38L366.17 83.55L368.51 83.09L370.85 83.02L373.19 83.33L375.54 84.02L377.88 85.08L380.22 86.51L382.56 88.27L384.90 90.37L387.24 92.77L389.59 95.44L391.93 98.36L394.27 101.50L396.61 104.81L398.95 108.27L401.29 111.84L403.64 115.48L405.98 119.14L408.32 122.79L410.66 126.39L413.00 129.89L415.34 133.27L417.69 136.48L420.03 139.48L422.37 142.25L424.71 144.76L427.05 146.97L429.39 148.86L431.74 150.42L434.08 151.62L436.42 152.45L438.76 152.91L441.10 152.98L443.44 152.67L445.79 151.98L448.13 150.92L450.47 149.49L452.81 147.73L455.15 145.63L457.49 143.23L459.84 140.56L462.18 137.64L464.52 134.50L466.86 131.19L469.20 127.73L471.54 124.16L473.89 120.52L476.23 116.86L478.57 113.21L480.91 109.61L483.25 106.11L485.59 102.73L487.94 99.52L490.28 96.52L492.62 93.75L494.96 91.24L497.30 89.03L499.64 87.14L501.99 85.58L504.33 84.38L506.67 83.55L509.01 83.09L511.35 83.02L513.69 83.33L516.04 84.02L518.38 85.08L520.72 86.51L523.06 88.27L525.40 90.37L527.74 92.77L530.09 95.44L532.43 98.36L534.77 101.50L537.11 104.81L539.45 108.27L541.79 111.84L544.14 115.48L546.48 119.14L548.82 122.79L551.16 126.39L553.50 129.89L555.84 133.27L558.19 136.48L560.53 139.48L562.87 142.25L565.21 144.76L567.55 146.97L569.89 148.86L572.24 150.42L574.58 151.62L576.92 152.45L579.26 152.91L581.60 152.98L583.94 152.67L586.29 151.98L588.63 150.92L590.97 149.49L593.31 147.73L595.65 145.63L597.99 143.23L600.34 140.56L602.68 137.64L605.02 134.50L607.36 131.19L609.70 127.73L612.04 124.16L614.39 120.52L616 118.00"/><path class="now" d="M370.13 22V196"/><path class="trace" d="M54.0 33h26"/><text class="key said" x="86.0" y="37">A: 0.42 V</text><path class="trace two" d="M170.3 33h26"/><text class="key said" x="202.3" y="37">B: 0.22 V</text><circle class="nowdot" cx="370.13" cy="52.03977833290884" r="3.5"/><circle class="nowdot" cx="370.13" cy="83.04108250714131" r="3.5"/>
+</g>
+</svg>

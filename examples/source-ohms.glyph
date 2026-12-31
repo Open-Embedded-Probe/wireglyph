@@ -1,0 +1,52 @@
+title 電源の中の抵抗を、電圧の下がり方から求める
+V1   OUT  GND  5V 500m   "電源"
+R1   OUT  GND  50        "いつもの負荷"
+SW1  OUT  B
+R2   B    GND  9         "重い負荷"
+
+@drive
+  time 40m
+  SW1 on 20m..40m
+
+@show
+  slider V1 3..9
+  slider R2 2..50
+  wave OUT
+  wave R2
+  at 10m
+  note "5 V と書かれた電源でも、たくさん流すと電圧が下がります。中に、小さな抵抗が直列に入っているのと同じだからです。これを、出力インピーダンス（内部抵抗）と呼びます。"
+  note "中の抵抗は、テスターを当てても測れません。負荷を軽い時と重い時の 2 通りにして、電圧と電流がどれだけ変わったかを割り算すれば求まります。"
+  note "電池、USB のケーブル、AC アダプター、LDO のどれにも、同じ方法が使えます。古い電池の電圧が、つないだ時だけ下がるのも、中の抵抗が増えたためです。"
+
+@learn
+  need voltage current ohm source-ohms impedance
+  why "なぜ、変化どうしを割るのか" "知りたいのは、電流が増えた分だけ失われた電圧だからです。元の電圧が何 V なのかを知らなくても、2 回測った差だけで、抵抗が求まります。"
+  care "ショートさせて測らない" "計算では 5 V ÷ 0.5 Ω = 10 A と出ますが、本当に流すと、電池やケーブルが熱くなって危険です。普段使う範囲の負荷で、2 点を測れば十分です。"
+  care "ケーブルと差し込みの分も入る" "負荷の側で測ると、電源そのものだけでなく、電線と接点の抵抗も一緒に出ます。どこで失っているかを知るには、電源の端子と、負荷の端子の両方で測ります。"
+  care "ゆっくり測った値と、素早い変化は違う" "この方法で分かるのは、落ち着いた後の抵抗です。マイコンが急に電流を増やす時は、電線のコイルの分も効くので、近くにコンデンサーを置きます。"
+  step 10m "負荷は R1 だけです。電源から {I(V1)} が流れ、OUT は {V(OUT)} です。電源の中では、わずかしか失われていません。"
+  step 30m "SW1 で重い負荷 R2 を加えました。電源の電流は {I(V1)} に増え、OUT は {V(OUT)} に下がります。"
+  step 30m R2=2 "R2 を 2 Ω にすると、電流は {I(V1)} になり、OUT は {V(OUT)} まで下がります。3.3 V を作る LDO やマイコンが、まともに動かなくなる低さです。"
+  calc (V(OUT)@10m - V(OUT)@30m) / (I(V1)@30m - I(V1)@10m) Ω "下がった電圧を、増えた電流で割ります。電源に書いてある 500 mΩ と同じ値が出ます。"
+  calc V1 - 0.5Ω * 1A V "この電源から 1 A を取り出した時の電圧です。"
+
+@style
+  lang ja
+
+@text en
+  title Find the resistance inside a supply from how far its voltage drops
+  V1 "supply"
+  R1 "usual load"
+  R2 "heavy load"
+  note "Even a supply marked 5 V drops when a lot is drawn, as if a small resistor were in series inside it. That is its output impedance, or internal resistance."
+  note "A multimeter cannot measure it directly. Use a light and a heavy load, see how much the voltage and the current changed, and divide."
+  note "It works for batteries, USB cables, adapters and LDOs alike. An old battery drops only while it is in use because the resistance inside it has grown."
+  why "Why divide the changes" "What you want is the voltage lost for the extra current. You need not know the voltage inside: the difference between two measurements is enough."
+  care "Do not measure it with a short circuit" "The sum says 5 V ÷ 0.5 Ω = 10 A, but really letting that flow makes batteries and cables dangerously hot. Two points within normal use will do."
+  care "Cables and plugs count too" "Measured at the load, the resistance of wires and contacts is in it as well. To see where the voltage is lost, measure both at the supply and at the load."
+  care "Slow and fast are not the same" "This finds the resistance once all has settled. When an MCU suddenly draws more, the inductance of the wires counts too, so put a capacitor close by."
+  step "Only R1 is there. The supply gives {I(V1)}, and OUT is at {V(OUT)}. Hardly anything is lost inside the supply."
+  step "SW1 has added the heavy load R2. The supply now gives {I(V1)}, and OUT has dropped to {V(OUT)}."
+  step "With 2 Ω for R2 the current is {I(V1)}, and OUT drops to {V(OUT)}. That is too low for an LDO that makes 3.3 V, or for the MCU behind it."
+  calc "The voltage lost over the current gained. It gives the 500 mΩ written on the supply."
+  calc "The voltage left when 1 A is drawn from this supply."

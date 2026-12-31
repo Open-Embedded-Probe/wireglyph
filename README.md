@@ -1070,6 +1070,21 @@ The difficulty goes from 1 to 5. ★1 has a few parts and a single thing to see,
 | Fewer pins for a matrix of keys, with a 74HC138 | ★★★★☆ | [key-decoder.glyph](examples/key-decoder.glyph) | [SVG](examples/key-decoder.en.svg) |
 | Reading a matrix of keys over the two lines of I2C | ★★★★☆ | [key-expander.glyph](examples/key-expander.glyph) | [SVG](examples/key-expander.en.svg) |
 
+### Finding faults, and what you measure with
+
+| Circuit | Difficulty | Text | Picture |
+|---|---|---|---|
+| When an LED stays dark: measure a voltage to find out why | ★☆☆☆☆ | [fault-led.glyph](examples/fault-led.glyph) | [SVG](examples/fault-led.en.svg) |
+| Measure step by step from the supply to find where it is broken | ★★☆☆☆ | [fault-trace.glyph](examples/fault-trace.glyph) | [SVG](examples/fault-trace.en.svg) |
+| With two supplies, join their GNDs | ★★☆☆☆ | [fault-gnd.glyph](examples/fault-gnd.glyph) | [SVG](examples/fault-gnd.en.svg) |
+| A pin without its pull-up reads the noise of the room | ★★☆☆☆ | [floating-pin.glyph](examples/floating-pin.glyph) | [SVG](examples/floating-pin.en.svg) |
+| Two outputs joined together fight, and break | ★★☆☆☆ | [pin-fight.glyph](examples/pin-fight.glyph) | [SVG](examples/pin-fight.en.svg) |
+| Inside a voltmeter: just joining it can lower the voltage | ★★☆☆☆ | [meter-volts.glyph](examples/meter-volts.glyph) | [SVG](examples/meter-volts.en.svg) |
+| Inside an ohmmeter: it reads wrong while the part is on the board | ★★☆☆☆ | [meter-ohms.glyph](examples/meter-ohms.glyph) | [SVG](examples/meter-ohms.en.svg) |
+| Inside an ammeter: put it in the line, or its fuse blows | ★★☆☆☆ | [meter-amps.glyph](examples/meter-amps.glyph) | [SVG](examples/meter-amps.en.svg) |
+| It runs with its supply off: a current through the signal line | ★★★☆☆ | [back-power.glyph](examples/back-power.glyph) | [SVG](examples/back-power.en.svg) |
+| What a logic analyzer does not show | ★★★☆☆ | [logic-analyzer.glyph](examples/logic-analyzer.glyph) | [SVG](examples/logic-analyzer.en.svg) |
+
 ### Showing things with LEDs and displays
 
 | Circuit | Difficulty | Text | Picture |
@@ -1120,6 +1135,7 @@ The difficulty goes from 1 to 5. ★1 has a few parts and a single thing to see,
 | An MPU6050 woken up, and how far it leans | ★★★☆☆ | [gyro.glyph](examples/gyro.glyph) | [SVG](examples/gyro.en.svg) |
 | Wheatstone bridge: reading a small change of a resistance | ★★★☆☆ | [wheatstone.glyph](examples/wheatstone.glyph) | [SVG](examples/wheatstone.en.svg) |
 | Measuring with four wires: keeping the resistance of the wires out | ★★★☆☆ | [four-wire.glyph](examples/four-wire.glyph) | [SVG](examples/four-wire.en.svg) |
+| A piezo element: too little resistance behind it, and slow vibrations are lost | ★★★☆☆ | [piezo.glyph](examples/piezo.glyph) | [SVG](examples/piezo.en.svg) |
 | The probe of an oscilloscope changes the wave it shows | ★★★★☆ | [probe.glyph](examples/probe.glyph) | [SVG](examples/probe.en.svg) |
 | Measuring the pulse with light through a fingertip | ★★★★☆ | [pulse.glyph](examples/pulse.glyph) | [SVG](examples/pulse.en.svg) |
 | Measuring temperature, humidity and air pressure with a BME280 | ★★★★☆ | [air.glyph](examples/air.glyph) | [SVG](examples/air.en.svg) |
@@ -1201,7 +1217,6 @@ The difficulty goes from 1 to 5. ★1 has a few parts and a single thing to see,
 | Successive approximation: halving the range until it is a number | ★★★☆☆ | [adc-sar.glyph](examples/adc-sar.glyph) | [SVG](examples/adc-sar.en.svg) |
 | Instrumentation amplifier: a tiny difference, leaving the sensor alone | ★★★★☆ | [amp-instrument.glyph](examples/amp-instrument.glyph) | [SVG](examples/amp-instrument.en.svg) |
 | A signal that goes both ways, from a single supply | ★★★★☆ | [virtual-ground.glyph](examples/virtual-ground.glyph) | [SVG](examples/virtual-ground.en.svg) |
-| The small signal of a microphone | ★★★★☆ | [microphone.glyph](examples/microphone.glyph) | [SVG](examples/microphone.en.svg) |
 | Logarithmic amplifier: very different sizes in one range | ★★★★☆ | [amp-log.glyph](examples/amp-log.glyph) | [SVG](examples/amp-log.en.svg) |
 | Rectifying a small signal in spite of the diode's voltage | ★★★★☆ | [rectifier-precise.glyph](examples/rectifier-precise.glyph) | [SVG](examples/rectifier-precise.en.svg) |
 | The absolute value: folding the negative half up | ★★★★☆ | [rectifier-full.glyph](examples/rectifier-full.glyph) | [SVG](examples/rectifier-full.en.svg) |
@@ -1224,8 +1239,6 @@ The difficulty goes from 1 to 5. ★1 has a few parts and a single thing to see,
 | Darlington pair: a large current moved by a tiny one | ★★★☆☆ | [darlington.glyph](examples/darlington.glyph) | [SVG](examples/darlington.en.svg) |
 | Current mirror: the current of one side copied to the other | ★★★☆☆ | [mirror.glyph](examples/mirror.glyph) | [SVG](examples/mirror.en.svg) |
 | A large current from a small one | ★★★☆☆ | [push-pull.glyph](examples/push-pull.glyph) | [SVG](examples/push-pull.en.svg) |
-| Sound from an MCU over a speaker with an LM386 | ★★★☆☆ | [amp-386.glyph](examples/amp-386.glyph) | [SVG](examples/amp-386.en.svg) |
-| BTL: driving a speaker from both sides | ★★★☆☆ | [amp-bridge.glyph](examples/amp-bridge.glyph) | [SVG](examples/amp-bridge.en.svg) |
 | CMOS inverter: inside a logic IC | ★★★☆☆ | [cmos-inverter.glyph](examples/cmos-inverter.glyph) | [SVG](examples/cmos-inverter.en.svg) |
 | A CMOS NAND: logic made of four MOSFETs | ★★★☆☆ | [cmos-nand.glyph](examples/cmos-nand.glyph) | [SVG](examples/cmos-nand.en.svg) |
 | Two MOSFETs as a switch that passes signals both ways | ★★★☆☆ | [switch-cmos.glyph](examples/switch-cmos.glyph) | [SVG](examples/switch-cmos.en.svg) |
@@ -1241,6 +1254,23 @@ The difficulty goes from 1 to 5. ★1 has a few parts and a single thing to see,
 | A switch with two thresholds: inside a Schmitt trigger | ★★★★☆ | [trigger-two.glyph](examples/trigger-two.glyph) | [SVG](examples/trigger-two.en.svg) |
 | A press gives a pulse of a fixed length | ★★★★☆ | [one-shot.glyph](examples/one-shot.glyph) | [SVG](examples/one-shot.en.svg) |
 | Cascode: amplifying fast signals too | ★★★★★ | [cascode.glyph](examples/cascode.glyph) | [SVG](examples/cascode.en.svg) |
+
+### Audio
+
+| Circuit | Difficulty | Text | Picture |
+|---|---|---|---|
+| Joining audio: at least 10 times the resistance at the input | ★★☆☆☆ | [line-in.glyph](examples/line-in.glyph) | [SVG](examples/line-in.en.svg) |
+| Weakening by a fixed ratio: an attenuator, and dB | ★★★☆☆ | [attenuator.glyph](examples/attenuator.glyph) | [SVG](examples/attenuator.en.svg) |
+| Joining headphones: with a small capacitor the bass is lost | ★★★☆☆ | [headphone.glyph](examples/headphone.glyph) | [SVG](examples/headphone.en.svg) |
+| High and low sounds to two speakers: a crossover | ★★★☆☆ | [crossover.glyph](examples/crossover.glyph) | [SVG](examples/crossover.en.svg) |
+| An electret microphone gets its supply through one resistor | ★★★☆☆ | [mic-electret.glyph](examples/mic-electret.glyph) | [SVG](examples/mic-electret.en.svg) |
+| Hum: a transformer takes out the difference between two GNDs | ★★★☆☆ | [ground-loop.glyph](examples/ground-loop.glyph) | [SVG](examples/ground-loop.en.svg) |
+| Come up slowly to get rid of the thump at power-up | ★★★☆☆ | [pop-noise.glyph](examples/pop-noise.glyph) | [SVG](examples/pop-noise.en.svg) |
+| Sound from an MCU over a speaker with an LM386 | ★★★☆☆ | [amp-386.glyph](examples/amp-386.glyph) | [SVG](examples/amp-386.en.svg) |
+| BTL: driving a speaker from both sides | ★★★☆☆ | [amp-bridge.glyph](examples/amp-bridge.glyph) | [SVG](examples/amp-bridge.en.svg) |
+| The small signal of a microphone | ★★★★☆ | [microphone.glyph](examples/microphone.glyph) | [SVG](examples/microphone.en.svg) |
+| What an electric guitar is joined to changes its sound | ★★★★☆ | [guitar.glyph](examples/guitar.glyph) | [SVG](examples/guitar.en.svg) |
+| A bass knob: one potentiometer to make it stronger or weaker | ★★★★☆ | [tone.glyph](examples/tone.glyph) | [SVG](examples/tone.en.svg) |
 | Sound from an MCU, made loud enough for a speaker | ★★★★★ | [amp-audio.glyph](examples/amp-audio.glyph) | [SVG](examples/amp-audio.en.svg) |
 | Power straight from PWM: a class D amplifier | ★★★★★ | [amp-switching.glyph](examples/amp-switching.glyph) | [SVG](examples/amp-switching.en.svg) |
 
@@ -1250,18 +1280,18 @@ The difficulty goes from 1 to 5. ★1 has a few parts and a single thing to see,
 |---|---|---|---|
 | An RC filter and the frequency | ★★☆☆☆ | [filter.glyph](examples/filter.glyph) | [SVG](examples/filter.en.svg) |
 | Moving a wave up without changing its shape | ★★☆☆☆ | [clamp.glyph](examples/clamp.glyph) | [SVG](examples/clamp.en.svg) |
+| Pass on voltage or power: three loads on the same source | ★★☆☆☆ | [load-match.glyph](examples/load-match.glyph) | [SVG](examples/load-match.en.svg) |
 | Reading a shift in phase from X and Y: a Lissajous figure | ★★★☆☆ | [lissajous.glyph](examples/lissajous.glyph) | [SVG](examples/lissajous.en.svg) |
 | A filter of the second order with an op-amp | ★★★☆☆ | [filter-op.glyph](examples/filter-op.glyph) | [SVG](examples/filter-op.en.svg) |
 | A high-pass filter of the second order, steep towards slow signals | ★★★☆☆ | [filter-high.glyph](examples/filter-high.glyph) | [SVG](examples/filter-high.en.svg) |
 | Taking out fast swings with a coil and a capacitor, at no loss | ★★★☆☆ | [filter-lc.glyph](examples/filter-lc.glyph) | [SVG](examples/filter-lc.en.svg) |
 | Resonance: one frequency gets through best | ★★★☆☆ | [resonance.glyph](examples/resonance.glyph) | [SVG](examples/resonance.en.svg) |
 | Parallel resonance: only one frequency is left | ★★★☆☆ | [resonance-parallel.glyph](examples/resonance-parallel.glyph) | [SVG](examples/resonance-parallel.en.svg) |
-| High and low sounds to two speakers: a crossover | ★★★☆☆ | [crossover.glyph](examples/crossover.glyph) | [SVG](examples/crossover.en.svg) |
 | Getting the most power across with a transformer | ★★★☆☆ | [matching.glyph](examples/matching.glyph) | [SVG](examples/matching.en.svg) |
-| Weakening by a fixed ratio: an attenuator, and dB | ★★★☆☆ | [attenuator.glyph](examples/attenuator.glyph) | [SVG](examples/attenuator.en.svg) |
 | Taking only the size out of a fast wave | ★★★☆☆ | [envelope.glyph](examples/envelope.glyph) | [SVG](examples/envelope.en.svg) |
 | Letting through only a tone of one height | ★★★★☆ | [filter-band.glyph](examples/filter-band.glyph) | [SVG](examples/filter-band.en.svg) |
 | Taking out just the 50 Hz of the mains | ★★★★☆ | [filter-notch.glyph](examples/filter-notch.glyph) | [SVG](examples/filter-notch.en.svg) |
+| Match 50 Ω to 5 Ω with a coil and a capacitor | ★★★★☆ | [l-match.glyph](examples/l-match.glyph) | [SVG](examples/l-match.en.svg) |
 
 ### Oscillators, timers and counters
 
@@ -1404,6 +1434,7 @@ The difficulty goes from 1 to 5. ★1 has a few parts and a single thing to see,
 | A solar cell: how much power it gives depends on what is connected | ★★☆☆☆ | [solar.glyph](examples/solar.glyph) | [SVG](examples/solar.en.svg) |
 | The sun fills a battery by day, and the battery feeds it by night | ★★☆☆☆ | [solar-charge.glyph](examples/solar-charge.glyph) | [SVG](examples/solar-charge.en.svg) |
 | Switching a supply | ★★☆☆☆ | [power-switch.glyph](examples/power-switch.glyph) | [SVG](examples/power-switch.en.svg) |
+| Find the resistance inside a supply from how far its voltage drops | ★★☆☆☆ | [source-ohms.glyph](examples/source-ohms.glyph) | [SVG](examples/source-ohms.en.svg) |
 | Bypass capacitors: 0.1 µF close to a part | ★★★☆☆ | [bypass.glyph](examples/bypass.glyph) | [SVG](examples/bypass.en.svg) |
 | Keeping noise out of an analog supply | ★★★☆☆ | [bead.glyph](examples/bead.glyph) | [SVG](examples/bead.en.svg) |
 | Turning off a regulator while it is not in use | ★★★☆☆ | [ldo-enable.glyph](examples/ldo-enable.glyph) | [SVG](examples/ldo-enable.en.svg) |
@@ -1432,6 +1463,7 @@ The difficulty goes from 1 to 5. ★1 has a few parts and a single thing to see,
 | A coil makes a voltage below zero | ★★★★☆ | [buck-boost.glyph](examples/buck-boost.glyph) | [SVG](examples/buck-boost.en.svg) |
 | Holding back the rush of current when the supply comes on | ★★★★☆ | [inrush.glyph](examples/inrush.glyph) | [SVG](examples/inrush.en.svg) |
 | On by a button, off by the MCU itself | ★★★★☆ | [soft-latch.glyph](examples/soft-latch.glyph) | [SVG](examples/soft-latch.en.svg) |
+| The output impedance of a supply over the frequency | ★★★★☆ | [supply-impedance.glyph](examples/supply-impedance.glyph) | [SVG](examples/supply-impedance.en.svg) |
 | The same voltage from a battery that is higher or lower: SEPIC | ★★★★★ | [sepic.glyph](examples/sepic.glyph) | [SVG](examples/sepic.en.svg) |
 | 5 V from 12 V with a DC/DC converter IC | ★★★★★ | [buck-ic.glyph](examples/buck-ic.glyph) | [SVG](examples/buck-ic.en.svg) |
 | 12 V from 5 V with a DC/DC converter IC | ★★★★★ | [boost-ic.glyph](examples/boost-ic.glyph) | [SVG](examples/boost-ic.en.svg) |

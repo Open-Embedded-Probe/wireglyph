@@ -141,6 +141,31 @@ export const CHAPTERS: Chapter[] = [
       w("入れたらすぐ、熱い部品や、においがないかを見ます。おかしければ、まず電源を切ります。触る前に、手を近づけて熱を確かめます。", "Once it is on, watch for hot parts and smells. If something is wrong, turn it off first. Hold your hand near a part before you touch it."),
     ], steps: true },
   ] },
+  { id: "c-fault", title: w("動かない時の調べ方", "When it does not work"), pieces: [
+    { p: w("部品を替える前に、測ります。正しい時の電圧を先に考えておき、測った値と違う所を探すのが、いちばんの近道です。", "Measure before you swap parts. Think what the voltages should be, and look for where they are not. Nothing is quicker.") },
+    { list: [
+      w("電源を切って、見ます。向き、差し込みの列、はんだの付け忘れ、くずがないかを確かめます。", "Turn it off and look: directions, rows of the breadboard, joints not soldered, bits of solder."),
+      w("切ったまま、電源と GND の間の抵抗を測ります。ほぼ 0 Ω なら、ショートです。見つかるまで電源を入れません。", "Still off, measure the resistance between the supply and GND. Near 0 Ω there is a short. Do not turn it on until you have found it."),
+      w("電源を入れて、電源の電圧を測ります。[電源から順に](fault-trace.html)、IC の電源の足までたどります。", "Turn it on and measure the supply. Follow it [from there on](fault-trace.html) to the supply pin of each IC."),
+      w("マイコンのリセットの端子と、書き込みの設定の端子を見ます。リセットは High になっているはずです。", "Look at the reset pin of the microcontroller, and at those that choose how it starts. On most, reset should be High."),
+      w("LED を 1 つ光らせるだけのプログラムで、マイコンが動いていることを確かめます。", "Run a program that only blinks an LED, to know that the microcontroller works."),
+      w("それから、動かない部品を 1 つずつ足します。足した途端に動かなくなったら、原因はその部品の周りです。", "Then add the parts one at a time. If it stops at one of them, the cause is near that one."),
+    ], steps: true },
+    { h: w("測った電圧から分かること", "What a voltage tells") },
+    { p: w("3.3 V のマイコンの回路で、黒い棒を GND に当てた時の目安です。", "For a circuit at 3.3 V, with the black probe on GND.") },
+    { table: [
+      [w("測った所と電圧", "Where, and how much"), w("考えられる原因", "What it may be"), w("次にすること", "What next")],
+      [w("どこを測っても 0 V", "0 V everywhere"), w("電源が来ていない。黒い棒を当てた GND が切れている", "There is no supply, or the GND under the black probe is broken"), w("電源の出口で、直接測ります", "Measure right at the supply")],
+      [w("電源が 3.3 V よりずっと低い", "The supply is far below 3.3 V"), w("どこかで流れすぎている。電池が減っている", "Something takes too much, or the battery is low"), w("熱い部品を探し、[部品を外して](source-ohms.html)変わるかを見ます", "Look for a hot part, and see if it changes [with less joined to it](source-ohms.html)")],
+      [w("電源は 3.3 V、IC の足は 0 V", "3.3 V at the supply, 0 V at the IC"), w("途中が切れている", "The way is broken"), w("[境目](fault-trace.html)を探します", "Look for [where it ends](fault-trace.html)")],
+      [w("LED の抵抗の先が、電源と同じ", "Behind the resistor of an LED, as much as the supply"), w("電流が流れていない。LED が逆、または付いていない", "No current flows: the LED is the wrong way round or not joined"), w("[LED の向き](fault-led.html)を見ます", "Look at [the LED](fault-led.html)")],
+      [w("LED の抵抗の先が 0 V", "Behind the resistor of an LED, 0 V"), w("LED の両足がつながっている。端子が Low のまま", "The LED is shorted, or the pin is still Low"), w("抵抗の手前（端子の側）も測ります", "Measure before the resistor too, at the pin")],
+      [w("端子が 1 V から 2 V あたり", "A pin at 1 V to 2 V"), w("[浮いている](floating-pin.html)。[出力どうしがぶつかっている](pin-fight.html)。または、速く切り替わっていて平均が見えている", "It is [floating](floating-pin.html), or [two outputs fight](pin-fight.html), or it switches fast and you see the average"), w("相手を外して、もう一度測ります", "Take off what is joined to it and measure again")],
+      [w("I2C の線が 0 V のまま", "An I2C line stays at 0 V"), w("プルアップがない。部品が線を引いたまま止まっている", "There is no pull-up, or a part has stopped while pulling it Low"), w("電源を入れ直し、[プルアップ](i2c-pullup.html)を確かめます", "Turn it off and on, and check the [pull-up](i2c-pullup.html)")],
+      [w("電源を切っても 1 V から 2 V 残る", "1 V to 2 V stay with the supply off"), w("[信号の線から回り込んでいる](back-power.html)", "It comes in [through a signal line](back-power.html)"), w("つないだ相手の電源も切ります", "Turn off what is joined to it as well")],
+    ] },
+    { p: w("測る道具にも癖があります。[電圧計](meter-volts.html)、[抵抗計](meter-ohms.html)、[電流計](meter-amps.html)の中身を知っておくと、値を読み間違えません。", "Instruments have their ways, too. Knowing what is inside a [voltmeter](meter-volts.html), an [ohmmeter](meter-ohms.html) and an [ammeter](meter-amps.html) keeps you from misreading them.") },
+  ] },
   { id: "c-stuck", title: w("つまずきやすい所", "Where people get stuck"), pieces: [
     { table: [
       [w("よくある思い込み", "It is easy to think"), w("実際は", "In fact")],
@@ -164,8 +189,8 @@ export const GLOSSARY: { id: string; title: Words; keys: string }[] = [
   { id: "g-mains", title: w("コンセントの電気", "Mains electricity"), keys: "mains earth three-phase" },
   { id: "g-digital", title: w("論理と通信", "Logic and buses"), keys: "binary gate flip-flop clock shift-register matrix multiplex uart i2c spi one-wire differential termination" },
   { id: "g-analog", title: w("オペアンプと増幅", "Op-amps and amplifying"), keys: "opamp feedback virtual-short bandwidth comparator hysteresis bias gm small-signal constant-current" },
-  { id: "g-solve", title: w("回路を簡単にして解く", "Making circuits simple"), keys: "source-ohms thevenin superposition load-line" },
-  { id: "g-sense", title: w("測る", "Measuring"), keys: "adc dac sampling thermistor photo bridge shunt" },
+  { id: "g-solve", title: w("回路を簡単にして解く", "Making circuits simple"), keys: "source-ohms impedance thevenin superposition load-line" },
+  { id: "g-sense", title: w("測る", "Measuring"), keys: "multimeter adc dac sampling thermistor photo bridge shunt" },
   { id: "g-drive", title: w("動かす", "Driving things"), keys: "relay motor h-bridge servo stepper thyristor ssr isolation" },
   { id: "g-supply", title: w("電源", "Supplies"), keys: "regulator efficiency converter volt-second rectifier transformer inrush fuse esd li-ion solar-cell usb-c" },
 ];

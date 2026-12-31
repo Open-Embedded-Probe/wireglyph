@@ -1,0 +1,57 @@
+title 電源を入れた時の「ボツッ」を、ゆっくり立ち上げて消す
+power VCC 5
+SW1  VCC VA
+R1   VA  P   100k
+R2   P   GND 100k
+C1   P   GND 100n
+OP1  OUT P   OUT 5V   "アンプ"
+C2   OUT SP  220u
+SPK1 SP  GND 32
+
+@drive
+  time 2
+  SW1 on 100m..2
+
+@show
+  slider C1 100n..22u
+  zoom 80m..180m "電源を入れた瞬間" "OUT が急に上がり、SP に高い山が出ます。この山が「ボツッ」という音です。"
+  wave P OUT
+  wave SP
+  at 106m
+  note "電源が 1 つのアンプは、音がない時、出口を電源の半分の 2.5 V に保ちます。電源を入れると、出口は 0 V から 2.5 V へ上がります。"
+  note "C2 は動かない電圧を止めますが、急な変化は通します。2.5 V へ急に上がると、それがスピーカーに伝わって、大きな音がします。"
+  note "C1 を大きくすると、P がゆっくり上がります。同じ 2.5 V でも、ゆっくりなら C2 を通りません。C1 を 22 µF まで動かしてみてください。"
+
+@learn
+  need capacitor rc-time ac-coupling divider opamp
+  why "なぜ、ゆっくりなら聞こえないのか" "C2 とスピーカーがハイパスフィルターなので、ゆっくりした変化ほど、小さくなるからです。変化に 1 秒かければ、人に聞こえる 20 Hz よりずっと遅くなります。"
+  care "切る時にも鳴る" "電源が急になくなると、アンプの出口が乱れます。切る前に音を止め、アンプにミュートやスタンバイの足があれば、先にそれを使います。"
+  care "ゆっくりにしすぎない" "C1 が落ち着くまで、音は正しく出ません。22 µF だと、2 秒たってもまだ途中です。1 µF から 10 µF ほどで、聞いて確かめて決めます。"
+  care "マイコンの側も、順番を決める" "マイコンの端子が Low から真ん中へ飛んでも、同じ音がします。先に真ん中の値を出し、落ち着いてから、アンプを動かします。止める時は、その逆です。"
+  step 106m "電源を入れて 6 ms です。OUT はもう {V(OUT)} まで上がり、SP には {V(SP)} が出ています。スピーカーに流れる電流は {I(SPK1)} で、はっきり聞こえます。"
+  step 500m "落ち着きました。OUT は {V(OUT)} で止まり、SP は {V(SP)} です。C2 が 2.5 V を受け持っています。"
+  step 138m C1=22u "C1 を 22 µF にすると、いちばん高い時でも SP は {V(SP)} です。OUT は {V(OUT)} まで、ゆっくり上がっている途中です。"
+  calc par(R1, R2) * C1 s "P が上がる速さの目安（時定数）です。"
+  calc par(R1, R2) * 22uF s "C1 が 22 µF の時です。"
+  calc 32Ω * C2 s "C2 とスピーカーの時定数です。P がこれよりずっとゆっくり上がれば、音は出ません。"
+
+@style
+  lang ja
+
+@text en
+  title Come up slowly to get rid of the thump at power-up
+  OP1 "amplifier"
+  zoom "At power-up" "OUT rises fast, and SP has a high peak. That peak is the thump."
+  note "In silence, an amplifier with a single supply holds its output at half of it, 2.5 V. When it is turned on, the output goes from 0 V to 2.5 V."
+  note "C2 stops a steady voltage but passes a fast change. A jump to 2.5 V gets to the speaker and makes a loud noise."
+  note "With a larger C1, P rises slowly. The same 2.5 V, reached slowly, do not get through C2. Move C1 up to 22 µF."
+  why "Why nothing is heard when it is slow" "C2 and the speaker are a high-pass filter: the slower the change, the less gets through. Spread over 1 second it is far slower than the 20 Hz people begin to hear."
+  care "It also thumps when turned off" "If the supply goes away at once, the output does odd things. Stop the sound first, and if the amplifier has a mute or standby pin, use it before."
+  care "Not too slow" "Until C1 has settled the sound is not right. With 22 µF it is still on its way after 2 seconds. Try 1 µF to 10 µF, and listen."
+  care "Mind the order in the MCU too" "A pin that jumps from Low to the middle thumps just the same. Put out the middle first, let it settle, and then turn on the amplifier. To stop, go the other way."
+  step "6 ms after power-up OUT is already at {V(OUT)}, and SP has {V(SP)}. {I(SPK1)} flow in the speaker, which is plainly heard."
+  step "It has settled. OUT stays at {V(OUT)}, and SP is at {V(SP)}. C2 holds the 2.5 V."
+  step "With 22 µF for C1, SP has {V(SP)} at most. OUT is on its slow way up, now at {V(OUT)}."
+  calc "How fast P rises, the time constant."
+  calc "The same with 22 µF."
+  calc "The time constant of C2 and the speaker. If P rises far more slowly than this, there is no sound."

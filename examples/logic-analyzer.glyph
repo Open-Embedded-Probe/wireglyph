@@ -1,0 +1,58 @@
+title ロジックアナライザには見えないもの
+power VDD 3.3
+part MCU 3.3V
+pin MCU.OUT OUT output
+R1     OUT  X    1k
+C1     X    GND  22n   "長い線など"
+V1     REF  GND  1.5V  "境目の電圧"
+CMP1   LA   X    REF   3.3V
+
+@drive
+  time 1m
+  MCU.OUT on 100u..160u every 200u times 4
+
+@show
+  slider C1 1n..200n
+  slider V1 500mV..2.5V
+  zoom 80u..220u "1 つの山" "X は、丸く上がって丸く下がります。LA は、境目を通った時にだけ、すっと変わります。"
+  wave X
+  wave LA
+  at 140u
+  note "オシロスコープは、X のように、電圧の形をそのまま見せます。ロジックアナライザは、境目より上か下かだけを記録します。それが LA です。"
+  note "何本もの線の、High と Low の順番を長く調べるなら、ロジックアナライザが便利です。波の形は記録に残りません。"
+  note "C1 を大きくしてみてください。X はひどく鈍っているのに、LA はきれいな四角のままです。さらに大きくすると、突然、何も見えなくなります。"
+
+@learn
+  need high-low rc-time multimeter uart
+  why "なぜ、形が消えるのか" "中に、比べる回路が 1 本の線につき 1 つあるだけだからです。結果は 1 か 0 なので、記録は小さく、何本もの線を長い時間取れます。その代わり、何 V だったかは捨てています。"
+  care "きれいに見えても、正常とは限らない" "LA が四角でも、本当の線は、ぎりぎりで境目を越えているだけかもしれません。時々しか通信できない時は、オシロスコープで形を見ます。"
+  care "境目の電圧を合わせる" "3.3 V の信号なら 1.5 V 前後、5 V なら 2.5 V 前後です。安いものは変えられず、0.8 V 以下が Low、2 V 以上が High などと決まっています。1.8 V の信号では、High が届かないことがあります。"
+  care "信号より、ずっと速く取る" "115200 bps の UART なら、1 秒に 100 万回以上が目安です。遅いと、細い信号を見落とします。GND の線もつなぎ忘れないようにします。"
+  step 117u "OUT が High になって 17 µs です。X はまだ {V(X)} で、境目の 1.5 V より上に来たばかりです。LA は {V(LA)} になりました。"
+  step 155u "X は {V(X)} まで上がりました。LA は {V(LA)} のままです。1.5 V を超えた後は、2 V でも 3.3 V でも同じに見えます。"
+  step 172u "OUT は Low に戻りましたが、X はまだ {V(X)} です。下がりきるまでの形も、LA には残りません。"
+  step 155u C1=200n "C1 を 200 nF にすると、X は {V(X)} までしか上がりません。境目に届かないので、LA は {V(LA)} のままです。ロジックアナライザでは「信号が来ていない」と見えますが、線は動いています。"
+  calc R1 * C1 s "X が動く速さの目安（時定数）です。"
+  calc R1 * C1 * ln(VDD / (VDD - V1)) s "X が 0 V から境目まで上がるのにかかる時間です。LA は、その分だけ OUT より遅れて見えます。"
+
+@style
+  lang ja
+
+@text en
+  title What a logic analyzer does not show
+  C1 "a long wire, say"
+  V1 "the threshold"
+  zoom "One pulse" "X rises and falls in a curve. LA changes at once, and only as X passes the threshold."
+  note "An oscilloscope shows the voltage as it is, as in X. A logic analyzer only notes whether it is above or below a threshold. That is LA."
+  note "To follow the Highs and Lows of many lines for a long time, a logic analyzer is handy. The shape of the wave is lost."
+  note "Make C1 larger. X gets badly rounded, yet LA still has clean edges. Make it larger still, and all of a sudden there is nothing at all."
+  why "Why the shape is gone" "All it has inside is one comparator for each line. The result is 1 or 0, so it can note many lines for a long time. In return, how many volts there were is thrown away."
+  care "A clean picture is no proof" "LA may be square while the real line only just gets past the threshold. When a link fails now and then, look at the shape with an oscilloscope."
+  care "Set the threshold to fit" "About 1.5 V for 3.3 V signals and 2.5 V for 5 V ones. On cheap ones it is fixed, for example Low up to 0.8 V and High from 2 V. A 1.8 V signal may then never count as High."
+  care "Sample much faster than the signal" "At least a million times a second for a UART of 115200 bps, as a guide. Too slow, and it misses short pulses. Do not forget to join GND."
+  step "17 µs after OUT went High, X is only at {V(X)}, just past the 1.5 V of the threshold. LA has gone to {V(LA)}."
+  step "X has risen to {V(X)}, and LA is still at {V(LA)}. Beyond 1.5 V, 2 V and 3.3 V look the same."
+  step "OUT is Low again, but X is still at {V(X)}. How it comes down leaves no trace in LA either."
+  step "With 200 nF for C1, X gets only to {V(X)}. That is short of the threshold, and LA stays at {V(LA)}. To the logic analyzer there is no signal, but the line does move."
+  calc "How fast X moves, the time constant."
+  calc "How long X takes from 0 V to the threshold. LA is that much later than OUT."

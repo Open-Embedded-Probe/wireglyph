@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="531" height="307" viewBox="-58 131 531 307" role="img" lang="ja">
+<title>コイルとコンデンサーで、50 Ω を 5 Ω に合わせる</title>
+<desc>V1 ±1 V 10 MHz 無線の IC: S1 - GND; R1 5 Ω 短いアンテナ: S1 - GND; V2 ±1 V 10 MHz 無線の IC: S2 - GND; C1 955 pF: S2 - GND; L1 239 nH: S2 - OUT; R2 5 Ω 短いアンテナ: OUT - GND</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.frame rect{stroke-width:1.4;stroke-dasharray:6 4}.frame text{font-weight:650}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env,.frame rect{stroke:#6a7280}.frame rect{fill:#f1f4f6}.frame .pin{fill:#1d222b}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env,.frame rect{stroke:#93a0b3}.frame rect{fill:#1b212d}.frame .pin{fill:#e4e8ef}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="-58" y="131" width="531" height="307"/>
+<g id="net-S1"><title>S1</title>
+  <path class="w" d="M0 180H150"/>
+  <path class="w" d="M0 180V195"/>
+  <path class="w" d="M150 180V195"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M0 255V270"/>
+  <path class="w" d="M150 255V270"/>
+  <path class="w" d="M0 385V400"/>
+  <path class="w" d="M150 385V400"/>
+  <path class="w" d="M350 385V400"/>
+</g>
+<g id="net-S2"><title>S2</title>
+  <path class="w" d="M0 310H220"/>
+  <path class="w" d="M0 310V325"/>
+  <path class="w" d="M150 310V325"/>
+</g>
+<g id="net-OUT"><title>OUT</title>
+  <path class="w" d="M280 310H350"/>
+  <path class="w" d="M350 310V325"/>
+</g>
+<path class="s" d="M-11 270H11M-7 275H7M-3 280H3"/>
+<path class="s" d="M139 270H161M143 275H157M147 280H153"/>
+<path class="s" d="M-11 400H11M-7 405H7M-3 410H3"/>
+<path class="s" d="M139 400H161M143 405H157M147 410H153"/>
+<path class="s" d="M339 400H361M343 405H357M347 410H353"/>
+<g id="V1"><title>V1</title>
+  <g transform="translate(0 225)"><path class="w" d="M0 -30V-13M0 13V30"/><circle class="s" cy="0" r="13"/><path class="s" d="M-8 0C-8 -7 0 -7 0 0S8 7 8 0"/><path class="s" d="M5 -21H12M8.5 -24.5V-17.5"/></g>
+  <text class="id" x="20" y="221" text-anchor="start">V1</text>
+  <text class="v" x="20" y="240" text-anchor="start">±1 V 10 MHz</text>
+  <text class="n" x="20" y="259" text-anchor="start">無線の IC</text>
+</g>
+<g id="R1"><title>R1</title>
+  <g transform="translate(150 225)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="170" y="221" text-anchor="start">R1</text>
+  <text class="v" x="170" y="240" text-anchor="start">5 Ω</text>
+  <text class="n" x="170" y="259" text-anchor="start">短いアンテナ</text>
+</g>
+<g id="L1"><title>L1</title>
+  <g transform="translate(250 310) rotate(-90)"><path class="w" d="M0 -30V-24M0 24V30"/><path class="s" d="M0 -24a8 8 0 0 1 0 16a8 8 0 0 1 0 16a8 8 0 0 1 0 16"/></g>
+  <text x="250" y="290" text-anchor="middle"><tspan class="id">L1</tspan><tspan class="v" dx="6">239 nH</tspan></text>
+</g>
+<g id="V2"><title>V2</title>
+  <g transform="translate(0 355)"><path class="w" d="M0 -30V-13M0 13V30"/><circle class="s" cy="0" r="13"/><path class="s" d="M-8 0C-8 -7 0 -7 0 0S8 7 8 0"/><path class="s" d="M5 -21H12M8.5 -24.5V-17.5"/></g>
+  <text class="id" x="20" y="351" text-anchor="start">V2</text>
+  <text class="v" x="20" y="370" text-anchor="start">±1 V 10 MHz</text>
+  <text class="n" x="20" y="389" text-anchor="start">無線の IC</text>
+</g>
+<g id="C1"><title>C1</title>
+  <g transform="translate(150 355)"><path class="w" d="M0 -30V-4M0 4V30"/><path class="s" d="M-14 -4H14M-14 4H14"/></g>
+  <text class="id" x="174" y="351" text-anchor="start">C1</text>
+  <text class="v" x="174" y="370" text-anchor="start">955 pF</text>
+</g>
+<g id="R2"><title>R2</title>
+  <g transform="translate(350 355)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="370" y="351" text-anchor="start">R2</text>
+  <text class="v" x="370" y="370" text-anchor="start">5 Ω</text>
+  <text class="n" x="370" y="389" text-anchor="start">短いアンテナ</text>
+</g>
+<circle class="dot" cx="150" cy="310" r="3.6"/>
+<text class="net" x="75" y="171" text-anchor="middle">S1</text>
+<text class="net" x="75" y="301" text-anchor="middle">S2</text>
+<text class="net" x="315.04" y="301" text-anchor="middle">OUT</text>
+</svg>

@@ -1,0 +1,51 @@
+title 音の信号をつなぐ：受ける側の抵抗は 10 倍以上に
+V1   A  GND ±450mV 1kHz 600 "プレーヤー"
+R1   A  GND 10k             "アンプの入力"
+V2   B  GND ±450mV 1kHz 600 "プレーヤー"
+R2   B  GND 600             "抵抗の小さい入力"
+
+@drive
+  time 4m
+
+@show
+  slider R1 100..100k
+  slider R2 10..100k
+  wave A B together
+  at 2.25m
+  note "プレーヤーやパソコンの音の出口（ライン出力）には、100 Ω から 600 Ω ほどの抵抗が、直列に入っています。"
+  note "受ける側が 10 kΩ なら、ほとんどそのまま届きます。同じ 600 Ω だと、音の大きさは半分になります。"
+  note "音が小さい、低音が足りないという時は、受ける側の抵抗が小さすぎることがあります。R1 を動かして、どこから小さくなるかを見てください。"
+
+@learn
+  need sine voltage divider impedance rms
+  why "なぜ、そろえないのか" "音のつなぎ方では、電力ではなく、電圧を正しく渡したいからです。昔の電話の線は 600 Ω にそろえていましたが、今の機器は、出す側を小さく、受ける側を大きくしています。"
+  care "ライン出力に、ヘッドホンやスピーカーをつながない" "ヘッドホンは 32 Ω ほどなので、600 Ω の先では、音がとても小さくなります。鳴らすには、電流を出せるアンプが要ります。"
+  care "2 つの出口を、直につながない" "左右の音を 1 つに混ぜようとして線をまとめると、出口どうしがぶつかります。それぞれに 1 kΩ ほどの抵抗を入れてから、まとめます。"
+  step 2.25m "音の波の頂点です。A は {V(A)} で、元の 450 mV がほぼそのまま届いています。流れる電流は {I(R1)} だけです。"
+  step 2.25m "受ける側が 600 Ω だと、B は {V(B)} に下がります。残りの半分は、プレーヤーの中の 600 Ω が取っています。"
+  step 2.25m R2=32 "R2 を、ヘッドホンと同じ 32 Ω にすると、B は {V(B)} しかありません。"
+  calc V1 * R1 / (600Ω + R1) V "A の頂点の電圧です。中の 600 Ω と R1 の分圧です。"
+  calc 450mV / sqrt(2) V "頂点の 450 mV を、実効値に直した値です。家庭用の機器の標準（−10 dBV）は、約 0.316 V です。"
+  calc 20 * log10(R2 / (600Ω + R2)) "B で失う分を、デシベルで表した値です。−6 dB は、電圧が半分という意味です。"
+
+@style
+  lang ja
+
+@text en
+  title Joining audio: at least 10 times the resistance at the input
+  V1 "player"
+  R1 "input of an amplifier"
+  V2 "player"
+  R2 "an input with too little"
+  note "The line output of a player or a computer has about 100 to 600 Ω in series inside."
+  note "Into 10 kΩ nearly all of it arrives. Into the same 600 Ω, only half does."
+  note "If the sound is faint or lacks bass, the input may have too little resistance. Move R1 and see where it begins to drop."
+  why "Why they are not matched" "Audio wants the voltage passed on as it is, not the power. Old telephone lines were matched to 600 Ω. Today’s equipment has little resistance at the output and a lot at the input."
+  care "No headphones or speakers on a line output" "Headphones have about 32 Ω, and behind 600 Ω they are hardly heard. They need an amplifier that can give the current."
+  care "Do not join two outputs" "Tying left and right together to mix them makes the outputs fight. Put about 1 kΩ into each before you join them."
+  step "At the top of the wave A is at {V(A)}. Nearly all of the 450 mV arrive. The current is just {I(R1)}."
+  step "With 600 Ω at the input, B drops to {V(B)}. The other half is taken by the 600 Ω inside the player."
+  step "With 32 Ω for R2, as in headphones, B has only {V(B)}."
+  calc "The top of A: a divider of the 600 Ω inside and R1."
+  calc "The 450 mV at the top as an rms value. The standard for home equipment, −10 dBV, is about 0.316 V."
+  calc "What B loses, in decibels. −6 dB is half the voltage."

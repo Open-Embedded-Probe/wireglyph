@@ -1,0 +1,55 @@
+title 電源が 2 つある時は、GND をつなぐ
+power VDD 3.3
+BAT1   P    SG   6V    "別の電池"
+LAMP1  P    C    100mA 6V
+Q1     C    B    SG   200
+R1     OUT  B    470
+SW1    SG   GND        "GND の線"
+R2     SG   GND  1G    "わずかな漏れ"
+part MCU 3.3V
+pin MCU.OUT OUT output
+
+@drive
+  time 80m
+  MCU.OUT on 5m..15m every 20m times 4
+  SW1 on 40m..80m
+
+@show
+  wave LAMP1
+  at 10m
+  note "マイコンは USB の 3.3 V で、ランプは別の 6 V の電池で動いています。つないだ信号の線は 1 本だけです。前半の 40 ms は、GND どうしをつなぐ線を忘れています。"
+  note "マイコンが High を出しても、ランプは点きません。信号の線から入った電流が、マイコンへ帰る道がないからです。"
+  note "40 ms で GND をつなぐと、同じ信号でランプが点きます。モーターやサーボ、LED テープに別の電源を使う時の、いちばん多い失敗です。"
+
+@learn
+  need voltage current kirchhoff bjt output-pin
+  why "なぜ、信号の線 1 本では伝わらないのか" "電圧は、2 点の間の差だからです。マイコンの 3.3 V は、マイコンの GND から見た高さです。相手の GND とつながっていなければ、相手から見て何 V なのかは決まりません。電流で見ても、行きの線だけでは輪にならず、流れません。"
+  care "つなぐのは GND だけ" "2 つの電源のプラスどうしは、つなぎません。3.3 V と 6 V をつなぐと、高い方から低い方へ大きな電流が流れ、マイコンが壊れます。"
+  care "GND は、信号より先につなぐ" "GND がない間に信号や電源のプラスが触れると、思わぬ道を電流が通ります。つなぐ時は GND が最初、外す時は GND が最後です。"
+  care "大きな電流は、別の道で帰す" "ランプやモーターの電流が、信号の GND の線を通ると、GND の高さがずれます。電池へ帰る太い線を別に引き、GND は 1 か所でつなぎます。"
+  step 10m "OUT は High で {V(OUT)} です。それでも、R1 の電流は {I(R1)} しかなく、LAMP1 も {I(LAMP1)} です。電池のマイナス側 SG は、GND とつながっていません。"
+  step 30m "もう一度 High にしても、同じです。SG は GND から見て {V(SG)} の所に浮いています。Q1 のベースとエミッターの差は {V(B,SG)} で、オンになる 0.6 V に届きません。"
+  step 50m "40 ms で、GND の線をつなぎました。SG は {V(SG)} になり、OUT から R1、Q1、SG、GND と輪ができました。ベースに {I(R1)} が流れ、LAMP1 に {I(LAMP1)} が流れて点きます。"
+  calc (VDD - 0.7V) / (R1 + 50Ω) A "GND をつないだ時の、ベースの電流です。50 Ω は端子の中の抵抗です。"
+  calc LAMP1 / Q1 A "LAMP1 を点けるのに要るベースの電流です。上の値は、これより十分に大きくなっています。"
+
+@style
+  lang ja
+
+@text en
+  title With two supplies, join their GNDs
+  BAT1 "a battery of its own"
+  SW1 "the GND wire"
+  R2 "a slight leak"
+  note "The MCU runs on 3.3 V from USB, the lamp on a 6 V battery of its own, and a single wire for the signal joins them. For the first 40 ms, the wire between their GNDs has been forgotten."
+  note "The MCU gives High, but the lamp stays dark. What goes in through the signal wire has no way back to the MCU."
+  note "At 40 ms the GNDs are joined, and the same signal lights the lamp. With motors, servos and LED strips on a supply of their own, this is the most common mistake of all."
+  why "Why one signal wire is not enough" "A voltage is a difference between two points. The 3.3 V of the MCU count from the GND of the MCU. Unless the other GND is joined to it, nothing says how high they are for the other side. Seen as a current: one wire makes no loop, so none flows."
+  care "Join only the GNDs" "Never join the plus sides of the two supplies. Between 6 V and 3.3 V a large current would flow, and the MCU would be destroyed."
+  care "GND first" "If a signal or a plus touches while there is no GND, the current finds ways you did not think of. Join GND first, and take it off last."
+  care "Give large currents their own way back" "If the current of a lamp or a motor goes through the GND wire of the signal, that GND shifts. Use a thick wire of its own back to the battery, and join the GNDs in one place."
+  step "OUT is High at {V(OUT)}. Yet R1 has only {I(R1)}, and LAMP1 {I(LAMP1)}. SG, the minus side of the battery, is not joined to GND."
+  step "High once more, and still the same. SG floats at {V(SG)} against GND. Between the base and the emitter of Q1 there are {V(B,SG)}, short of the 0.6 V that turn it on."
+  step "At 40 ms the GND wire was joined. SG is at {V(SG)}, and there is a loop: OUT, R1, Q1, SG, GND. {I(R1)} flow into the base, and {I(LAMP1)} light LAMP1."
+  calc "The current of the base once the GNDs are joined. The 50 Ω are inside the pin."
+  calc "The current the base needs for LAMP1. What is above is plenty."

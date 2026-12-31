@@ -1,0 +1,61 @@
+title ピエゾ素子：受ける側の抵抗が小さいと、ゆっくりした揺れが消える
+power VDD 3.3
+V1   E   GND ±1V 100Hz "振動"
+C1   E   OUT 10n       "素子の容量"
+frame "ピエゾ素子" V1 C1
+R1   OUT MID 1M
+R2   VDD MID 10k
+R3   MID GND 10k
+C2   MID GND 10u
+part MCU 3.3V
+pin MCU.ADC OUT analog
+
+@drive
+  time 60m
+
+@show
+  slider V1 1Hz..10kHz
+  slider R1 1k..10M
+  wave OUT
+  response V1 OUT 1Hz..10kHz
+  at 42.4m
+  note "ピエゾ素子は、曲げたり、たたいたりすると電圧を出します。中は、電圧を出す所と、小さなコンデンサーが直列になっているのと同じです。直流の道はありません。"
+  note "R1 は、素子の電気を真ん中の 1.65 V に落ち着かせる抵抗です。C1 と R1 でハイパスフィルターになるので、R1 が小さいと、ゆっくりした揺れが届きません。"
+  note "R1 を 10 kΩ まで下げてみてください。100 Hz の揺れが、ほとんど消えます。"
+
+@learn
+  need impedance capacitor rc-filter reactance divider adc
+  why "なぜ、受ける側の抵抗がこんなに大きいのか" "素子の 10 nF が、100 Hz では約 160 kΩ の直列の抵抗のように働くからです。受ける側をそれより大きくしないと、信号のほとんどを、素子の中で失います。"
+  why "なぜ、止まった力は測れないのか" "押したままだと、たまった電気が R1 を通って逃げてしまうからです。重さをずっと測るには、ひずみゲージ（ロードセル）を使います。"
+  care "強くたたくと、数十 V が出る" "マイコンにそのままつなぐと、端子が壊れることがあります。直列に 10 kΩ ほどの抵抗を入れ、電源と GND へ逃がすダイオードを付けます。"
+  care "ADC が、信号を引き込む" "多くのマイコンの ADC は、読むたびに中のコンデンサーを充電します。1 MΩ の先では間に合わず、低く読めます。間に[ボルテージフォロワー](follower.html)を入れます。"
+  care "雑音も拾いやすい" "抵抗が大きい線は、部屋の電線の 50 Hz や 60 Hz を拾います。線は短くし、シールド線を使います。"
+  step 42.4m "100 Hz で ±1 V の振動です。OUT は {V(OUT)} まで上がりました。真ん中の {V(MID)} から見て、ほぼ 1 V がそのまま届いています。"
+  step 47.4m "半分の周期の後は、{V(OUT)} まで下がります。真ん中を 1.65 V に持ち上げてあるので、マイコンは下側も読めます。"
+  step 40.2m R1=10k "R1 を 10 kΩ にすると、いちばん高い時でも OUT は {V(OUT)} です。真ん中から {V(OUT,MID)} しか動きません。"
+  calc 1 / (2 * pi * V1.hz * C1) Ω "100 Hz での、素子の通しにくさです。"
+  calc 1 / (2 * pi * R1 * C1) Hz "これより遅い揺れは、小さくなります。R1 を 10 倍にすると、10 分の 1 の速さまで届きます。"
+  calc 1 / (2 * pi * 10kΩ * C1) Hz "R1 が 10 kΩ の時です。100 Hz は、これよりずっと下にあります。"
+
+@style
+  lang ja
+
+@text en
+  title A piezo element: too little resistance behind it, and slow vibrations are lost
+  V1 "vibration"
+  C1 "of the element"
+  frame "piezo element"
+  note "Bend or tap a piezo element and it gives a voltage. Inside it is like a source of voltage with a small capacitor in series. There is no way for a steady current."
+  note "R1 lets the element settle at the middle, 1.65 V. C1 and R1 make a high-pass filter, so with a small R1 slow vibrations do not get through."
+  note "Lower R1 to 10 kΩ: the 100 Hz are almost gone."
+  why "Why so large a resistance" "At 100 Hz the 10 nF of the element act like about 160 kΩ in series. Unless what follows has more than that, most of the signal is lost inside the element."
+  why "Why it cannot measure a steady force" "While you keep pressing, the charge gets away through R1. To weigh something, use a strain gauge, as in a load cell."
+  care "A hard tap gives tens of volts" "Joined straight to an MCU it can destroy the pin. Put about 10 kΩ in series, and diodes that lead it away to the supply and to GND."
+  care "An ADC draws on the signal" "Most ADCs in MCUs charge a capacitor inside for each reading. Behind 1 MΩ there is no time for that, and it reads too low. Put an op-amp in between: “[Voltage follower](follower.html)”."
+  care "It picks up noise as well" "A line with a large resistance picks up the 50 or 60 Hz of the wires in the room. Keep it short, and use a shielded cable."
+  step "A vibration of ±1 V at 100 Hz. OUT has risen to {V(OUT)}. Seen from the middle of {V(MID)}, nearly the whole 1 V arrives."
+  step "Half a period later it is down at {V(OUT)}. As the middle was raised to 1.65 V, the MCU can read the lower half too."
+  step "With 10 kΩ for R1, OUT gets to {V(OUT)} at most. It moves only {V(OUT,MID)} away from the middle."
+  calc "How hard it is for 100 Hz to get through the element."
+  calc "Slower vibrations than this get smaller. With 10 times the resistance it reaches down to a tenth."
+  calc "The same with 10 kΩ for R1. 100 Hz are far below it."

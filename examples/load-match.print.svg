@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="825" viewBox="0 0 640 825" role="img" lang="ja">
+<title>電圧を渡すか、電力を渡すか：負荷の抵抗を 3 通りに変える</title>
+<desc>V1 5 V 50 Ω 信号源: A - GND; R1 10 Ω 小さい: A - GND; V2 5 V 50 Ω 信号源: B - GND; R2 50 Ω 同じ: B - GND; V3 5 V 50 Ω 信号源: C - GND; R3 250 Ω 大きい: C - GND</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.frame rect{stroke-width:1.4;stroke-dasharray:6 4}.frame text{font-weight:650}.flow,.grid,.trace,.ghost,.dig,.now{fill:none;stroke-linejoin:round}.flow{stroke-width:4.5;stroke-linecap:round;opacity:.55}.amp,.state,.lane{font-size:13px;font-weight:650}.gate.on{stroke-width:3.4}.burst{fill-opacity:.3;stroke-width:2;stroke-linejoin:round}.warn{font-weight:650}.off{opacity:.38}.gone{opacity:.22}.tick{font-size:12px}.said{paint-order:stroke;stroke-width:4;stroke-linejoin:round}.band{opacity:.13}.trace{stroke-width:2.4}.two{stroke-dasharray:9 4}.three{stroke-dasharray:2 3.5}.four{stroke-dasharray:11 3 2 3}.key{font-size:13px;font-weight:600}.ghost{stroke-width:1.4;stroke-dasharray:5 4}.dig{stroke-width:2.2}.lamp{stroke-width:1.5}.span{opacity:.1}.tab{opacity:.18}.named{font-size:12.5px;font-weight:650}.whole,.seen{fill-opacity:.16;stroke-width:1.2}.whole{fill:none}.now{stroke-width:1.4}.bg{fill:#ffffff}.w{stroke:#000000}.dot,.net{fill:#000000}.port{fill:#ffffff;stroke:#000000;stroke-width:1.75}.s{stroke:#000000}.si,.id{fill:#000000}.a,.env,.frame rect{stroke:#444444}.frame rect{fill:#f4f4f4}.frame .pin{fill:#000000}.load{fill:#f4f4f4}.v,.n,.pin{fill:#444444}.g0{stop-color:#f4f4f4}.g1{stop-color:#444444}.flow,.now{stroke:#000000}.head,.amp,.nowdot{fill:#000000}.bad,.warn{fill:#000000}.burst{fill:#000000;stroke:#000000}.said{stroke:#ffffff}.gate,.dig,.lamp{stroke:#000000}.state,.lane.g{fill:#000000}.lane.t{fill:#000000}.trace{stroke:#000000}.two,.four{stroke:#000000}.three{stroke:#000000}.key{fill:#000000}.span,.tab,.named,.seen{fill:#000000}.seen{stroke:#000000}.whole{stroke:#cccccc}.ghost{stroke:#444444}.grid{stroke:#cccccc}.band,.tick{fill:#444444}.w{stroke-width:1.3}.s{stroke-width:2.2}.net{font-style:italic}.burst{fill-opacity:.12}.flow{stroke:#bdbdbd;stroke-width:9;opacity:1}.now{stroke-dasharray:2 3}.trace{stroke-width:2}.dig{stroke-width:1.6}.lamp{filter:grayscale(1)}</style>
+<rect class="bg" x="0" y="0" width="640" height="825"/>
+<g transform="translate(238 -131)">
+<path class="flow" d="M0 180V270"/>
+<path class="flow" d="M180 180V270"/>
+<path class="flow" d="M0 300V390"/>
+<path class="flow" d="M180 300V390"/>
+<path class="flow" d="M0 420V510"/>
+<path class="flow" d="M180 420V510"/>
+<path class="flow" d="M0 180H180"/>
+<path class="flow" d="M0 300H180"/>
+<path class="flow" d="M0 420H180"/>
+<path class="head" d="M-7 262L7 262L0 251Z"/>
+<path class="head" d="M187 254L173 254L180 265Z"/>
+<path class="head" d="M-7 382L7 382L0 371Z"/>
+<path class="head" d="M187 374L173 374L180 385Z"/>
+<path class="head" d="M-7 502L7 502L0 491Z"/>
+<path class="head" d="M187 494L173 494L180 505Z"/>
+<g id="net-A"><title>A</title>
+  <path class="w" d="M0 180H180"/>
+  <path class="w" d="M0 180V195"/>
+  <path class="w" d="M180 180V195"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M0 255V270"/>
+  <path class="w" d="M180 255V270"/>
+  <path class="w" d="M0 375V390"/>
+  <path class="w" d="M180 375V390"/>
+  <path class="w" d="M0 495V510"/>
+  <path class="w" d="M180 495V510"/>
+</g>
+<g id="net-B"><title>B</title>
+  <path class="w" d="M0 300H180"/>
+  <path class="w" d="M0 300V315"/>
+  <path class="w" d="M180 300V315"/>
+</g>
+<g id="net-C"><title>C</title>
+  <path class="w" d="M0 420H180"/>
+  <path class="w" d="M0 420V435"/>
+  <path class="w" d="M180 420V435"/>
+</g>
+<path class="s" d="M-11 270H11M-7 275H7M-3 280H3"/>
+<path class="s" d="M169 270H191M173 275H187M177 280H183"/>
+<path class="s" d="M-11 390H11M-7 395H7M-3 400H3"/>
+<path class="s" d="M169 390H191M173 395H187M177 400H183"/>
+<path class="s" d="M-11 510H11M-7 515H7M-3 520H3"/>
+<path class="s" d="M169 510H191M173 515H187M177 520H183"/>
+<g id="V1"><title>V1</title>
+  <g transform="translate(0 225)"><path class="w" d="M0 -30V30"/><circle class="s" cy="0" r="13"/><path class="s" d="M5 -21H12M8.5 -24.5V-17.5"/></g>
+  <text class="id" x="20" y="221" text-anchor="start">V1</text>
+  <text class="v" x="20" y="240" text-anchor="start">5 V 50 Ω</text>
+  <text class="n" x="20" y="259" text-anchor="start">信号源</text>
+</g>
+<g id="R1"><title>R1</title>
+  <g transform="translate(180 225)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="200" y="221" text-anchor="start">R1</text>
+  <text class="v" x="200" y="240" text-anchor="start">10 Ω</text>
+  <text class="n" x="200" y="259" text-anchor="start">小さい</text>
+</g>
+<g id="V2"><title>V2</title>
+  <g transform="translate(0 345)"><path class="w" d="M0 -30V30"/><circle class="s" cy="0" r="13"/><path class="s" d="M5 -21H12M8.5 -24.5V-17.5"/></g>
+  <text class="id" x="20" y="341" text-anchor="start">V2</text>
+  <text class="v" x="20" y="360" text-anchor="start">5 V 50 Ω</text>
+  <text class="n" x="20" y="379" text-anchor="start">信号源</text>
+</g>
+<g id="R2"><title>R2</title>
+  <g transform="translate(180 345)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="200" y="341" text-anchor="start">R2</text>
+  <text class="v" x="200" y="360" text-anchor="start">50 Ω</text>
+  <text class="n" x="200" y="379" text-anchor="start">同じ</text>
+</g>
+<g id="V3"><title>V3</title>
+  <g transform="translate(0 465)"><path class="w" d="M0 -30V30"/><circle class="s" cy="0" r="13"/><path class="s" d="M5 -21H12M8.5 -24.5V-17.5"/></g>
+  <text class="id" x="20" y="461" text-anchor="start">V3</text>
+  <text class="v" x="20" y="480" text-anchor="start">5 V 50 Ω</text>
+  <text class="n" x="20" y="499" text-anchor="start">信号源</text>
+</g>
+<g id="R3"><title>R3</title>
+  <g transform="translate(180 465)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="200" y="461" text-anchor="start">R3</text>
+  <text class="v" x="200" y="480" text-anchor="start">250 Ω</text>
+  <text class="n" x="200" y="499" text-anchor="start">大きい</text>
+</g>
+<text class="net" x="90" y="171" text-anchor="middle">A</text>
+<text class="net" x="90" y="291" text-anchor="middle">B</text>
+<text class="net" x="90" y="411" text-anchor="middle">C</text>
+<text class="amp" x="-18" y="230" text-anchor="end">83.3 mA</text>
+<text class="amp" x="162" y="230" text-anchor="end">83.3 mA</text>
+<text class="amp" x="-18" y="350" text-anchor="end">50.0 mA</text>
+<text class="amp" x="162" y="350" text-anchor="end">50.0 mA</text>
+<text class="amp" x="-18" y="470" text-anchor="end">16.7 mA</text>
+<text class="amp" x="162" y="470" text-anchor="end">16.7 mA</text>
+<text class="amp" x="90" y="195" text-anchor="middle">0.83 V</text>
+<text class="amp" x="90" y="315" text-anchor="middle">2.50 V</text>
+<text class="amp" x="90" y="435" text-anchor="middle">4.17 V</text>
+</g>
+<g transform="translate(0 415)">
+<path class="grid" d="M199.5 22V342"/><text class="tick" x="199.54483443897394" y="358" text-anchor="middle">10 Ω</text><path class="grid" d="M407.8 22V342"/><text class="tick" x="407.77241721948695" y="358" text-anchor="middle">100 Ω</text><path class="grid" d="M616.0 22V342"/><text class="tick" x="628" y="358" text-anchor="end">1 kΩ</text><text class="lane t" x="335" y="378" text-anchor="middle">R1 小さい</text><text class="lane t" x="54" y="18">A–GND 間の電圧</text><path class="grid" d="M54 106H616"/><text class="tick" x="48" y="110" text-anchor="end">0 V</text><path class="grid" d="M54 36H616"/><text class="tick" x="48" y="40" text-anchor="end">5 V</text><path class="trace" d="M54 103.31L61.02 103.10L68.05 102.88L75.08 102.64L82.10 102.38L89.13 102.10L96.15 101.80L103.17 101.49L110.20 101.15L117.22 100.79L124.25 100.40L131.28 99.98L138.30 99.54L145.32 99.07L152.35 98.57L159.38 98.04L166.40 97.48L173.43 96.88L180.45 96.24L187.47 95.57L194.50 94.87L201.53 94.12L208.55 93.33L215.58 92.51L222.60 91.64L229.63 90.73L236.65 89.79L243.67 88.80L250.70 87.77L257.73 86.70L264.75 85.60L271.77 84.46L278.80 83.28L285.82 82.08L292.85 80.84L299.88 79.57L306.90 78.28L313.93 76.97L320.95 75.64L327.97 74.30L335.00 72.95L342.02 71.59L349.05 70.23L356.07 68.88L363.10 67.53L370.13 66.19L377.15 64.86L384.18 63.55L391.20 62.27L398.23 61.00L405.25 59.77L412.27 58.57L419.30 57.39L426.32 56.26L433.35 55.16L440.38 54.10L447.40 53.07L454.42 52.09L461.45 51.15L468.48 50.25L475.50 49.39L482.52 48.56L489.55 47.78L496.58 47.04L503.60 46.34L510.63 45.67L517.65 45.04L524.67 44.45L531.70 43.89L538.72 43.36L545.75 42.86L552.78 42.40L559.80 41.96L566.83 41.55L573.85 41.17L580.88 40.81L587.90 40.47L594.92 40.16L601.95 39.86L608.98 39.59L616 39.33"/><text class="lane t" x="54" y="132">B–GND 間の電圧</text><path class="grid" d="M54 220H616"/><text class="tick" x="48" y="224" text-anchor="end">0 V</text><path class="grid" d="M54 150H616"/><text class="tick" x="48" y="154" text-anchor="end">5 V</text><path class="trace" d="M54 185.00L61.02 185.00L68.05 185.00L75.08 185.00L82.10 185.00L89.13 185.00L96.15 185.00L103.17 185.00L110.20 185.00L117.22 185.00L124.25 185.00L131.28 185.00L138.30 185.00L145.32 185.00L152.35 185.00L159.38 185.00L166.40 185.00L173.43 185.00L180.45 185.00L187.47 185.00L194.50 185.00L201.53 185.00L208.55 185.00L215.58 185.00L222.60 185.00L229.63 185.00L236.65 185.00L243.67 185.00L250.70 185.00L257.73 185.00L264.75 185.00L271.77 185.00L278.80 185.00L285.82 185.00L292.85 185.00L299.88 185.00L306.90 185.00L313.93 185.00L320.95 185.00L327.97 185.00L335.00 185.00L342.02 185.00L349.05 185.00L356.07 185.00L363.10 185.00L370.13 185.00L377.15 185.00L384.18 185.00L391.20 185.00L398.23 185.00L405.25 185.00L412.27 185.00L419.30 185.00L426.32 185.00L433.35 185.00L440.38 185.00L447.40 185.00L454.42 185.00L461.45 185.00L468.48 185.00L475.50 185.00L482.52 185.00L489.55 185.00L496.58 185.00L503.60 185.00L510.63 185.00L517.65 185.00L524.67 185.00L531.70 185.00L538.72 185.00L545.75 185.00L552.78 185.00L559.80 185.00L566.83 185.00L573.85 185.00L580.88 185.00L587.90 185.00L594.92 185.00L601.95 185.00L608.98 185.00L616 185.00"/><text class="lane t" x="54" y="246">C–GND 間の電圧</text><path class="grid" d="M54 334H616"/><text class="tick" x="48" y="338" text-anchor="end">0 V</text><path class="grid" d="M54 264H616"/><text class="tick" x="48" y="268" text-anchor="end">5 V</text><path class="trace" d="M54 275.67L61.02 275.67L68.05 275.67L75.08 275.67L82.10 275.67L89.13 275.67L96.15 275.67L103.17 275.67L110.20 275.67L117.22 275.67L124.25 275.67L131.28 275.67L138.30 275.67L145.32 275.67L152.35 275.67L159.38 275.67L166.40 275.67L173.43 275.67L180.45 275.67L187.47 275.67L194.50 275.67L201.53 275.67L208.55 275.67L215.58 275.67L222.60 275.67L229.63 275.67L236.65 275.67L243.67 275.67L250.70 275.67L257.73 275.67L264.75 275.67L271.77 275.67L278.80 275.67L285.82 275.67L292.85 275.67L299.88 275.67L306.90 275.67L313.93 275.67L320.95 275.67L327.97 275.67L335.00 275.67L342.02 275.67L349.05 275.67L356.07 275.67L363.10 275.67L370.13 275.67L377.15 275.67L384.18 275.67L391.20 275.67L398.23 275.67L405.25 275.67L412.27 275.67L419.30 275.67L426.32 275.67L433.35 275.67L440.38 275.67L447.40 275.67L454.42 275.67L461.45 275.67L468.48 275.67L475.50 275.67L482.52 275.67L489.55 275.67L496.58 275.67L503.60 275.67L510.63 275.67L517.65 275.67L524.67 275.67L531.70 275.67L538.72 275.67L545.75 275.67L552.78 275.67L559.80 275.67L566.83 275.67L573.85 275.67L580.88 275.67L587.90 275.67L594.92 275.67L601.95 275.67L608.98 275.67L616 275.67"/><path class="now" d="M199.54 22V342"/><circle class="nowdot" cx="199.54" cy="94.32938636980086" r="4.5"/><text class="amp said" x="190.54" y="84.32938636980086" text-anchor="end">0.83 V</text><circle class="nowdot" cx="199.54" cy="185.000000000875" r="4.5"/><text class="amp said" x="208.54" y="175.000000000875" text-anchor="start">2.50 V</text><circle class="nowdot" cx="199.54" cy="275.6666666690972" r="4.5"/><text class="amp said" x="208.54" y="295.6666666690972" text-anchor="start">4.17 V</text>
+</g>
+</svg>

@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="729" height="338" viewBox="-58 120 729 338" role="img" lang="ja">
+<title>電流計の中身：間に入れる。並べてつなぐとヒューズが飛ぶ</title>
+<desc>BAT1 9 V 500 mΩ: P - GND; F1 400 mA 電流計のヒューズ: P - X; R1 500 mΩ 電流計の中: X - Y; LAMP1 100 mA (9 V): Y - GND; BAT2 9 V 500 mΩ: Q - GND; LAMP2 100 mA (9 V): Q - GND; SW1 間違えて並列に: Q - Z; F2 400 mA 電流計のヒューズ: Z - W; R2 500 mΩ 電流計の中: W - GND</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.frame rect{stroke-width:1.4;stroke-dasharray:6 4}.frame text{font-weight:650}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env,.frame rect{stroke:#6a7280}.frame rect{fill:#f1f4f6}.frame .pin{fill:#1d222b}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env,.frame rect{stroke:#93a0b3}.frame rect{fill:#1b212d}.frame .pin{fill:#e4e8ef}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="-58" y="120" width="729" height="338"/>
+<g id="net-P"><title>P</title>
+  <path class="w" d="M0 180H140"/>
+  <path class="w" d="M0 180V195"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M0 255V270"/>
+  <path class="w" d="M420 255V270"/>
+  <path class="w" d="M0 405V420"/>
+  <path class="w" d="M140 405V420"/>
+  <path class="w" d="M560 405V420"/>
+</g>
+<g id="net-X"><title>X</title>
+  <path class="w" d="M200 180H290"/>
+</g>
+<g id="net-Y"><title>Y</title>
+  <path class="w" d="M350 180H420"/>
+  <path class="w" d="M420 180V195"/>
+</g>
+<g id="net-Q"><title>Q</title>
+  <path class="w" d="M0 330H300"/>
+  <path class="w" d="M0 330V345"/>
+  <path class="w" d="M140 330V345"/>
+</g>
+<g id="net-Z"><title>Z</title>
+  <path class="w" d="M360 330H430"/>
+</g>
+<g id="net-W"><title>W</title>
+  <path class="w" d="M490 330H560"/>
+  <path class="w" d="M560 330V345"/>
+</g>
+<path class="s" d="M-11 270H11M-7 275H7M-3 280H3"/>
+<path class="s" d="M409 270H431M413 275H427M417 280H423"/>
+<path class="s" d="M-11 420H11M-7 425H7M-3 430H3"/>
+<path class="s" d="M129 420H151M133 425H147M137 430H143"/>
+<path class="s" d="M549 420H571M553 425H567M557 430H563"/>
+<g id="F1"><title>F1</title>
+  <g transform="translate(170 180) rotate(-90)"><path class="w" d="M0 -30V30"/><path class="s" d="M-7 -20H7V20H-7Z"/></g>
+  <text x="170" y="160" text-anchor="middle"><tspan class="id">F1</tspan><tspan class="v" dx="6">400 mA</tspan></text>
+  <text class="n" x="170" y="210" text-anchor="middle">電流計のヒューズ</text>
+</g>
+<g id="BAT1"><title>BAT1</title>
+  <g transform="translate(0 225)"><path class="w" d="M0 -30V-4M0 4V30"/><path class="s" d="M-14 -4H14M5 -11H12M8.5 -14.5V-7.5"/><path class="si" d="M-7 2.5H7V6H-7Z"/></g>
+  <text class="id" x="20" y="221" text-anchor="start">BAT1</text>
+  <text class="v" x="20" y="240" text-anchor="start">9 V 500 mΩ</text>
+</g>
+<g id="R1"><title>R1</title>
+  <g transform="translate(320 180) rotate(-90)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text x="320" y="160" text-anchor="middle"><tspan class="id">R1</tspan><tspan class="v" dx="6">500 mΩ</tspan></text>
+  <text class="n" x="320" y="210" text-anchor="middle">電流計の中</text>
+</g>
+<g id="LAMP1"><title>LAMP1</title>
+  <g transform="translate(420 225)"><path class="w" d="M0 -30V-13M0 13V30"/><circle class="s" cy="0" r="13"/><path class="s" d="M-9.2 -9.2L9.2 9.2M-9.2 9.2L9.2 -9.2"/></g>
+  <text class="id" x="440" y="221" text-anchor="start">LAMP1</text>
+  <text class="v" x="440" y="240" text-anchor="start">100 mA (9 V)</text>
+</g>
+<g id="SW1"><title>SW1</title>
+  <g transform="translate(330 330) rotate(-90)"><path class="w" d="M0 -30V-13M0 13V30"/><path class="s" d="M0 13L-12 -13"/><path class="a as" d="M-6 0H-22"/><path class="s" d="M-23 -7H-28V7H-23M-28 0H-23"/></g>
+  <text class="id" x="330" y="310" text-anchor="middle">SW1</text>
+  <text class="n" x="330" y="374" text-anchor="middle">間違えて並列に</text>
+</g>
+<g id="BAT2"><title>BAT2</title>
+  <g transform="translate(0 375)"><path class="w" d="M0 -30V-4M0 4V30"/><path class="s" d="M-14 -4H14M5 -11H12M8.5 -14.5V-7.5"/><path class="si" d="M-7 2.5H7V6H-7Z"/></g>
+  <text class="id" x="20" y="371" text-anchor="start">BAT2</text>
+  <text class="v" x="20" y="390" text-anchor="start">9 V 500 mΩ</text>
+</g>
+<g id="LAMP2"><title>LAMP2</title>
+  <g transform="translate(140 375)"><path class="w" d="M0 -30V-13M0 13V30"/><circle class="s" cy="0" r="13"/><path class="s" d="M-9.2 -9.2L9.2 9.2M-9.2 9.2L9.2 -9.2"/></g>
+  <text class="id" x="160" y="371" text-anchor="start">LAMP2</text>
+  <text class="v" x="160" y="390" text-anchor="start">100 mA (9 V)</text>
+</g>
+<g id="F2"><title>F2</title>
+  <g transform="translate(460 330) rotate(-90)"><path class="w" d="M0 -30V30"/><path class="s" d="M-7 -20H7V20H-7Z"/></g>
+  <text x="460" y="310" text-anchor="middle"><tspan class="id">F2</tspan><tspan class="v" dx="6">400 mA</tspan></text>
+  <text class="n" x="460" y="360" text-anchor="middle">電流計のヒューズ</text>
+</g>
+<g id="R2"><title>R2</title>
+  <g transform="translate(560 375)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="580" y="371" text-anchor="start">R2</text>
+  <text class="v" x="580" y="390" text-anchor="start">500 mΩ</text>
+  <text class="n" x="580" y="409" text-anchor="start">電流計の中</text>
+</g>
+<circle class="dot" cx="140" cy="330" r="3.6"/>
+<text class="net" x="70" y="171" text-anchor="middle">P</text>
+<text class="net" x="245" y="171" text-anchor="middle">X</text>
+<text class="net" x="385" y="171" text-anchor="middle">Y</text>
+<text class="net" x="70" y="321" text-anchor="middle">Q</text>
+<text class="net" x="395" y="321" text-anchor="middle">Z</text>
+<text class="net" x="525" y="321" text-anchor="middle">W</text>
+</svg>

@@ -26,7 +26,7 @@ pin MCU.OUT  OUT  output
   need thyristor sine frequency rms output-pin ohm
   why "なぜ、電圧を下げずに時間を切るのか" "熱を出さずに、弱くできるからです。抵抗で電圧を下げると、下げた分がそのまま熱になります。トライアックは、オンの間に約 1 V を失うだけなので、500 mA でも 0.5 W ほどです。"
   care "LED 電球には、そのままでは使えない" "LED 電球は電流が少ないので、トライアックがオンを保てず、ちらつきます。中の電源回路も、切り取られた波を嫌います。「調光対応」と書かれた品だけを使います。"
-  care "モーターや変圧器では、切れなくなることがある" "コイルの相手では、電流がなくなった時、電圧がもう高くなっています。急に電圧がかかると、合図がなくてもオンに戻ります。100 Ω と 0.1 µF を直列にして並べるか、これに強い品（スナバレス）を選びます。"
+  care "モーターや変圧器では、切れなくなることがある" "コイルの相手では、電流がなくなった時、電圧がもう高くなっています。急に電圧がかかると、合図がなくてもオンに戻ります。抵抗とコンデンサーを直列にして並べるか（スナバー）、これに強い品（スナバレス）を選びます。よく見るのは 100 Ω と 0.1 µF ですが、合う値は相手のコイルで変わります。"
   step 3m "交流 L は 0 V から上がって {V(L)} です。TRIAC1 はまだオフなので、LAMP1 には電流が流れません。T も L と同じ {V(T)} で、LAMP1 の両端に差がありません。"
   step 5.2m "OUT が High になると、端子から R1 を通って {I(R1)} がゲートに流れ込みます。TRIAC1 が要る 5 mA を超えたので、オンになりました。T は {V(T)} に下がり、L のほとんどが LAMP1 にかかって {I(LAMP1)} が流れます。"
   step 7m "OUT は 0.5 ms で Low に戻り、ゲートの電流はもうありません。それでも TRIAC1 はオンのままで、LAMP1 に {I(LAMP1)} が流れています。自分に電流が流れている間は、オンを続ける部品だからです。"
@@ -52,7 +52,7 @@ pin MCU.OUT  OUT  output
   note "For slow things such as heaters it makes less noise to switch only at 0 V and to choose how many waves get through. Some opto-triacs turn on only near 0 V, others at any time. To dim a lamp, take one that turns on at any time."
   why "Why it cuts time and not voltage" "It dims without making heat. A resistor turns whatever voltage it takes into heat. A triac keeps only about 1 V while on, so even at 500 mA that is about 0.5 W."
   care "Not for ordinary LED bulbs" "They draw so little that the triac cannot stay on, and they flicker. The supply inside does not like the chopped wave either. Use only bulbs marked as dimmable."
-  care "With motors or transformers it may not turn off" "With a coil, the voltage is already high when the current ends. That sudden voltage turns the triac on again without a signal. Put 100 Ω in series with 0.1 µF across it, or choose a type that stands this, called snubberless."
+  care "With motors or transformers it may not turn off" "With a coil, the voltage is already high when the current ends. That sudden voltage turns the triac on again without a signal. Put a resistor and a capacitor in series across it, a snubber, or choose a type that stands this, called snubberless. 100 Ω and 0.1 µF are common, but the values that fit depend on the coil."
   step "The AC voltage L has risen from 0 V to {V(L)}. TRIAC1 is still off, so no current flows in LAMP1. T is at {V(T)}, the same as L, and there is no difference across LAMP1."
   step "OUT goes High. {I(R1)} flow from the pin through R1 into the gate. That is more than the 5 mA TRIAC1 needs, and it has turned on. T is down at {V(T)}; almost all of L stands across LAMP1, and {I(LAMP1)} flow."
   step "OUT went Low after 0.5 ms, and there is no gate current any more. Even so TRIAC1 is still on, with {I(LAMP1)} in LAMP1: this part stays on for as long as current flows through it."

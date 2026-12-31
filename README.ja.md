@@ -4,7 +4,7 @@
 
 回路をテキストで書くと、読みやすい回路図と、動きを試せるページができます。
 
-**[動く例を見る](https://open-embedded-probe.github.io/wireglyph/examples/)**　[GitHub](https://github.com/Open-Embedded-Probe/wireglyph)
+**[動く例を見る](https://open-embedded-probe.github.io/wireglyph/examples/)**　[学ぶ順番](https://open-embedded-probe.github.io/wireglyph/examples/path.html)　[はじめてのガイド](https://open-embedded-probe.github.io/wireglyph/examples/guide.html)　[GitHub](https://github.com/Open-Embedded-Probe/wireglyph)
 
 マイコンのまわりの回路から一部を切り取り、どう動くかを調べて学ぶための道具です。基板を作るための道具ではありません。
 

@@ -1,20 +1,17 @@
 // The page that the examples are chosen from: examples/index.html
 import { readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
-import { draw } from "../src/index.ts";
 import { parse } from "../src/parse.ts";
-import { choose, chosen } from "../src/choice.ts";
 import { esc } from "../src/render.ts";
-import { pageStyles, THEMES } from "../src/theme.ts";
-import { WORDS as FIXED } from "../src/words.ts";
 import "../src/languages.ts";
 import { entries, GROUPS, LANGS, LEVELS, stars, TAGS, type Entry, type Words } from "./catalog.ts";
+import { BASE, both, LOOKS, pictures, saysOf, SETS, top } from "./leaf.ts";
 import { fold, wanted, type Card } from "./search.ts";
 
-const HOME = "https://github.com/Open-Embedded-Probe/wireglyph";
 const WORDS = {
   title: { ja: "回路の例", en: "Example circuits" },
   lead: { ja: "図を選ぶと、その回路のページが開きます。値を変えたり部品を外したりして、動きがどう変わるかを試せます。", en: "Choose a picture to open its page. There you can change values, take parts out and see what becomes of the circuit." },
+  start: { ja: "どれから見るか迷ったら、[学ぶ順番](path.html)へ。回路図が初めてなら、[はじめてのガイド](guide.html)から。", en: "Not sure where to begin? See [the order to learn in](path.html), or [the guide for beginners](guide.html) if schematics are new to you." },
   still: { ja: "図だけ", en: "Picture only" },
   find: { ja: "探す", en: "Search" },
   hint: { ja: "例：モーター　I2C　74HC595", en: "such as: motor, I2C, 74HC595" },
@@ -30,9 +27,7 @@ const WORDS = {
 const KINDS: Record<string, string> = { R: "抵抗 resistor", C: "コンデンサー capacitor", L: "コイル インダクター inductor", D: "ダイオード diode", Q: "トランジスター transistor bjt", M: "mosfet fet トランジスター", J: "jfet", T: "トランス transformer", SW: "スイッチ ボタン switch", OP: "オペアンプ opamp", AMP: "アンプ amplifier", TMR: "555 タイマー timer", GATE: "ゲート gate", FF: "フリップフロップ flipflop", REG: "レギュレーター ldo regulator", REF: "tl431 基準電圧 reference", PC: "フォトカプラ optocoupler", F: "ヒューズ fuse", FB: "フェライトビーズ ferrite bead", NTC: "サーミスター thermistor", X: "水晶 crystal", VR: "ボリューム 可変抵抗 potentiometer", LDR: "cds", ID: "理想ダイオード ideal diode", CMC: "コモンモードチョーク choke" };
 const FORMS: Record<string, string> = { relay: "リレー relay", scr: "サイリスター thyristor scr", triac: "トライアック triac", igbt: "igbt", tvs: "tvs", schottky: "ショットキー schottky", lamp: "電球 lamp", buzzer: "ブザー buzzer", speaker: "スピーカー speaker" };
 
-const CSS = `body{margin:0;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.6}main{max-width:1120px;margin:0 auto;padding:20px 16px 48px}
-header{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:baseline;justify-content:space-between}h1{font-size:24px;line-height:1.3;margin:0}.lead{margin:6px 0 0;max-width:44em}
-select,button,input{font:inherit;color:inherit;background:var(--box);border:1px solid var(--line);border-radius:6px;padding:2px 10px}
+const CSS = `${BASE}
 #search{margin:18px 0 0;padding:14px 16px;border:1px solid var(--line);border-radius:10px;display:grid;grid-template-columns:max-content 1fr;gap:10px 14px;align-items:baseline}#search[hidden]{display:none}#search>.name{color:var(--mute);font-size:13px}
 #find{width:100%;max-width:28em;box-sizing:border-box;padding:6px 12px;border-color:var(--mute)}.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{border-radius:999px;font-size:13px;padding:2px 11px}.chips button[aria-pressed=true]{background:var(--wire);border-color:var(--wire);color:var(--bg);font-weight:650}.chips button:disabled{opacity:.35}
 #levels small{flex-basis:100%;color:var(--mute);font-size:13px}#levels small:empty{display:none}#count{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:0}#count b{font-size:17px}
@@ -41,14 +36,10 @@ h2{font-size:18px;margin:36px 0 12px}h2 small{font-weight:400;color:var(--mute);
 li>a{display:block;color:inherit;text-decoration:none}img{display:block;width:100%;height:200px;object-fit:contain;border:1px solid var(--line);border-radius:8px;box-sizing:border-box;padding:4px}
 a:hover img,a:focus-visible img{border-color:var(--wire)}a:focus-visible,button:focus-visible{outline:2px solid var(--wire);outline-offset:2px}li>a:focus-visible{outline-offset:4px;border-radius:8px}h3{font-size:15px;margin:8px 0 0}a:hover h3{text-decoration:underline}
 li p{margin:2px 0 0;font-size:13px;color:var(--mute)}li .about{display:flex;flex-wrap:wrap;gap:2px 10px;margin-top:4px;font-size:12px}.about a{color:var(--wire);text-decoration:none}.about a:hover{text-decoration:underline}.about .stars{letter-spacing:.05em;color:var(--ink)}
-p,h3{word-break:auto-phrase;text-wrap:pretty}html[lang=ja] .en,html[lang=en] .ja,html[data-symbols=ansi] .iec,html:not([data-symbols=ansi]) .ansi,li[hidden],section[hidden]{display:none}html[data-theme=print] img{filter:grayscale(1) contrast(1.4)}header div{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center}header a{color:var(--wire)}li{scroll-margin-top:16px}
+li[hidden],section[hidden]{display:none}.start a{color:var(--wire);font-weight:650}li{scroll-margin-top:16px}
 @media(max-width:600px){#search{grid-template-columns:1fr;gap:4px}#search>.name:not(:first-child){margin-top:8px}.groups{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px}.groups button{flex:none}}@media print{#search{display:none}}`;
-// what was chosen on any of the pages, or what suits the reader, or English
-const SCRIPT = `${chosen}${choose}${fold}${wanted}
-const root=document.documentElement,$=(id)=>document.getElementById(id),at=(list,...some)=>some.find((s)=>list.includes(s)),q=new URLSearchParams(location.search);
-function set(){const c=chosen(),l=root.lang=$("lang").value=at(["ja","en"],q.get("lang"),c.lang,...navigator.languages.map((l)=>l.slice(0,2)))||"en",t=$("theme").value=at(Object.keys(LOOKS),c.theme)||"auto",s=root.dataset.symbols=$("symbols").value=at(["iec","ansi"],c.symbols)||"iec";
-root.dataset.theme=t;$("look").textContent=LOOKS[t];document.title=SAYS[l].title;$("find").placeholder=SAYS[l].hint;for(const o of document.querySelectorAll("option[data-word]"))o.textContent=SAYS[l][o.dataset.word];show()}
-for(const id of ["lang","theme","symbols"])$(id).onchange=(e)=>{choose({[id]:e.target.value});if(id==="lang")q.delete("lang");set()};
+const SCRIPT = `${SETS}${fold}${wanted}
+function set(){const l=look();$("find").placeholder=HINTS[l];show()}
 // What is looked for stands in the address, so that it can be passed on and the way back from a circuit leads to it. The link back on the page of a circuit has no more than the name of the circuit: then what was looked for last is taken up again, if that circuit is in it.
 const KEEP="wireglyph-search",wish={find:"",group:"",levels:[],tags:[]};
 function read(p){wish.find=p.get("find")||"";wish.group=at(CARDS.map((c)=>c.group),p.get("group"))||"";wish.levels=(p.get("level")||"").split(",").map(Number).filter((n)=>n>=1&&n<=5);wish.tags=(p.get("tag")||"").split(",").filter((t)=>CARDS.some((c)=>c.tags.includes(t)));$("find").value=wish.find}
@@ -67,7 +58,6 @@ document.querySelector("main").addEventListener("click",(e)=>{const a=e.target.c
 $("search").hidden=false;$("tags").open=innerWidth>700||wish.tags.length>0;
 addEventListener("pageshow",set);set();if(location.hash)document.getElementById(location.hash.slice(1))?.scrollIntoView()`;
 
-const both = (tag: string, w: Words) => LANGS.map((k) => `<${tag} class="${k}" lang="${k}">${esc(w[k])}</${tag}>`).join("");
 /** The first sentence of what is said about a circuit. */
 export const first = (note: string): string => /^.*?(?:。|\.(?=\s|$))/.exec(note)?.[0] ?? note;
 /** How hard a circuit is and its tags, each leading to the circuits that share it. */
@@ -77,20 +67,12 @@ export function gallery(): string {
   const cards: Card[] = [];
   const card = (e: Entry) => {
     const { name } = e, source = readFileSync(`examples/${name}.glyph`, "utf8"), docs = { ja: parse(source, "ja"), en: parse(source, "en") };
-    const images = LANGS.flatMap((lang) => {
-      const [iec, ansi] = (["iec", "ansi"] as const).map((symbols) => draw(source, { lang, symbols }).svg!) as [string, string];
-      // as text and not as base64, which is a third of the size once the page is packed on its way
-      const image = (svg: string, of: string) => `<img class="${lang}${of}" alt="" loading="lazy" src='data:image/svg+xml,${svg.trim().replaceAll("%", "%25").replaceAll("#", "%23").replaceAll("'", "%27").replaceAll("\n", "%0A").replaceAll("&", "&amp;")}'>`;
-      return iec === ansi ? [image(iec, "")] : [image(iec, " iec"), image(ansi, " ansi")];
-    });
     const said = docs.ja.show.notes.length ? { ja: first(docs.ja.show.notes[0]!), en: first(docs.en.show.notes[0]!) } : WORDS.still, group = GROUPS.find((g) => g.id === e.group)!, told = LANGS.map((k) => docs[k]);
     const kinds = [...new Set(docs.ja.elements.flatMap((x) => [KINDS[x.kind] ?? x.kind, FORMS[x.form ?? ""] ?? ""]))], parts = [...docs.ja.parts].flatMap(([ref, p]) => [ref, p.type ?? ""]);
     cards.push({ name, group: e.group, level: e.level, tags: e.tags, words: fold([name, ...told.map((d) => d.title), said.ja, said.en, ...LANGS.flatMap((k) => [group.title[k], ...e.tags.map((t) => TAGS[t]![k])]), ...kinds, ...parts, ...told.flatMap((d) => [...d.elements.map((x) => x.note), ...d.pins.map((x) => x.note)])].filter(Boolean).join("\n")), notes: fold("\n" + told.flatMap((d) => d.show.notes).join("\n")) });
-    return `<li id="${name}"><a href="${name}.html">${images.join("")}${both("h3", e.titles)}${both("p", said)}</a>${about(e)}</li>`;
+    return `<li id="${name}"><a href="${name}.html">${pictures(source)}${both("h3", e.titles)}${both("p", said)}</a>${about(e)}</li>`;
   };
   const sections = GROUPS.map((g) => `<section>${LANGS.map((k) => `<h2 class="${k}" lang="${k}">${esc(g.title[k])} <small></small></h2>`).join("")}<ul>\n${[...entries().values()].filter((e) => e.group === g.id).map(card).join("\n")}\n</ul></section>`).join("\n");
-  const says = Object.fromEntries(LANGS.map((k) => [k, { title: WORDS.title[k], hint: WORDS.hint[k], ...Object.fromEntries((["iec", "ansi", ...THEMES] as const).map((w) => [w, FIXED[k]![w]])) }]));
-  const pick = (id: string, word: "symbol" | "style" | "language", of: readonly string[]) => `<label>${both("span", { ja: FIXED.ja![word], en: FIXED.en![word] })} <select id="${id}">${of.map((v) => `<option value="${v}" data-word="${v}"></option>`).join("")}</select></label>`;
   const chip = (of: "group" | "level" | "tag", value: string, w: Words) => `<button type="button" data-${of}="${value}" aria-pressed="false">${w.ja === w.en ? w.ja : both("span", w)}</button>`, name = (w: Words) => `<span class="name">${both("span", w)}</span>`;
   const search = `<div id="search" role="search" hidden>
 ${name(WORDS.find)}<input id="find" type="search" autocomplete="off" aria-label="${WORDS.find.ja} / ${WORDS.find.en}">
@@ -102,12 +84,13 @@ ${name(WORDS.group)}<div class="chips groups">${chip("group", "", WORDS.all)}${G
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(WORDS.title.en)}</title>
-<style id="look">${pageStyles("auto", "en", LANGS)}</style><style>${CSS}</style></head><body><main>
-<header>${both("h1", WORDS.title)}<div>${pick("symbols", "symbol", ["iec", "ansi"])}${pick("theme", "style", THEMES)}<label>${both("span", { ja: FIXED.ja!.language, en: FIXED.en!.language })} <select id="lang"><option value="ja">日本語</option><option value="en">English</option></select></label><a href="${HOME}">GitHub</a></div></header>
+<style id="look">${LOOKS.auto}</style><style>${CSS}</style></head><body><main>
+${top("index", WORDS.title)}
 ${both("p", WORDS.lead).replaceAll('<p class="', '<p class="lead ')}
+<p class="start">${LANGS.map((k) => `<span class="${k}" lang="${k}">${WORDS.start[k].replace(/\[(.*?)\]\((.*?)\)/g, '<a href="$2">$1</a>')}</span>`).join("")}</p>
 ${search}
 ${sections}
-</main><script>const LOOKS=${JSON.stringify(Object.fromEntries(THEMES.map((t) => [t, pageStyles(t, "en", LANGS)])))},SAYS=${JSON.stringify(says)},LEVELS=${JSON.stringify(LEVELS)},CARDS=${JSON.stringify(cards).replaceAll("<", "\\u003c")};
+</main><script>const LOOKS=${JSON.stringify(LOOKS)},SAYS=${JSON.stringify(saysOf(WORDS.title))},HINTS=${JSON.stringify(WORDS.hint)},LEVELS=${JSON.stringify(LEVELS)},CARDS=${JSON.stringify(cards).replaceAll("<", "\\u003c")};
 ${SCRIPT}</script></body></html>
 `;
 }

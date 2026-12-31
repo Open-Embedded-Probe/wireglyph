@@ -144,11 +144,14 @@ Most differences are a few percent at the most. These are large, for reasons tha
 
 1. Write `examples/NAME.glyph`, its texts in Japanese and their English translations under `@text en`.
 2. Add a line to `GROUPS` in [tools/catalog.ts](../tools/catalog.ts): its name, how hard it is (1 to 5, by `LEVELS`) and its tags. Tags that its parts tell, such as LEDs or transistors, come by themselves and are left out.
-3. Run `node build/tools/list.js`, which puts it into the tables of both READMEs.
-4. Run `npm run examples`, which makes its pictures, its page and the page of all examples, and look at them in a browser.
-5. Run `npm test` and `npm run compare -- NAME`.
+3. In `STAGES` of [tools/path.ts](../tools/path.ts), choose its place in the order to learn in: under `core` if nobody should miss it, under `more` if it is for those who want more. Each example stands in one place only.
+4. Run `node build/tools/list.js`, which puts it into the tables of both READMEs.
+5. Run `npm run examples`, which makes its pictures, its page and the page of all examples, and look at them in a browser.
+6. Run `npm test` and `npm run compare -- NAME`.
 
 Every example has a `@learn` part as well. It is for someone new to electronics, who should be able to say afterwards what each part is there for and to work out its value. `need` holds only the knowledge that is called for, in the order to learn it; `step` goes from a change to what follows, in the order it happens; `calc` has the sums that set the values of the parts. Voltages and currents of the circuit are never typed in but taken from it, as with `{V(OUT)}`.
+
+Three pages go with the examples. [tools/gallery.ts](../tools/gallery.ts) makes the list (`index.html`), and [tools/leaf.ts](../tools/leaf.ts) the order to learn in (`path.html`) and the guide for beginners (`guide.html`). What the order has in it is in `path.ts`; the text of the guide and the order of its glossary are in [tools/guide.ts](../tools/guide.ts). The words themselves are those of [learn/](../learn/): give a new one a place in `GLOSSARY` too. “Words that are new here” and “Used in” follow from the `need` lines of the examples.
 
 The search on the page of all examples is in [tools/search.ts](../tools/search.ts). It looks through titles, tags, categories and names of parts, and through the notes only where none of those fits. It makes no difference between hiragana and katakana, wide and narrow letters, or with and without a long mark at the end.
 

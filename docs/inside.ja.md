@@ -144,11 +144,14 @@ npm run compare     # 計算を ngspice と比べる
 
 1. `examples/名前.glyph` を書きます。文章は日本語で書き、`@text en` に英語の訳を付けます。
 2. [tools/catalog.ts](../tools/catalog.ts) の `GROUPS` に、名前、難しさ（1〜5、目安は `LEVELS`）、タグを 1 行で足します。LED やトランジスターのように、使っている部品から分かるタグは自動で付くので、書きません。
-3. `node build/tools/list.js` で、README の日本語版と英語版の表に入れます。
-4. `npm run examples` で図とページと一覧を作り、ブラウザーで見ます。
-5. `npm test` と `npm run compare -- 名前` を実行します。
+3. [tools/path.ts](../tools/path.ts) の `STAGES` で、学ぶ順番のどこに置くかを決めます。欠かせない回路は `core` に、余裕のある人向けは `more` に、名前を足します。どの例も 1 か所だけに入ります。
+4. `node build/tools/list.js` で、README の日本語版と英語版の表に入れます。
+5. `npm run examples` で図とページと一覧を作り、ブラウザーで見ます。
+6. `npm test` と `npm run compare -- 名前` を実行します。
 
 `@learn` も必ず付けます。電気を習い始めた人が、部品が 1 つずつ何のためにあるかを言え、値を自分で求められるようになるための説明です。`need` には要る知識だけを習う順に、`step` には変化から結果までを起こる順に、`calc` には部品の値を決める式を書きます。回路の電圧と電流は手で書かず、`{V(OUT)}` のように回路から取ります。
+
+例のほかに、3 つのページがあります。一覧（`index.html`）は [tools/gallery.ts](../tools/gallery.ts)、学ぶ順番（`path.html`）とはじめてのガイド（`guide.html`）は [tools/leaf.ts](../tools/leaf.ts) が作ります。学ぶ順番の中身は `path.ts` に、ガイドの文章と用語集の並びは [tools/guide.ts](../tools/guide.ts) にあります。用語の説明は [learn/](../learn/) のもので、足した時は `GLOSSARY` にも名前を入れます。「ここで初めて出てくる言葉」と「使う回路」は、各例の `need` から自動で決まります。
 
 一覧の検索は [tools/search.ts](../tools/search.ts) にあります。題名、タグ、分類、部品の名前から探し、どこにもない時だけ説明の文から探します。ひらがなとカタカナ、全角と半角、語尾の「ー」の有無は区別しません。
 

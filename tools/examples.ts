@@ -8,6 +8,7 @@ import { page } from "../src/page.ts";
 import { still } from "../src/still.ts";
 import { entries } from "./catalog.ts";
 import { about } from "./gallery.ts";
+import { around } from "./leaf.ts";
 
 // under the title of a page: how hard it is and its tags, in English for all languages but Japanese
 const ABOUT = "<style>.about{display:flex;flex-wrap:wrap;gap:2px 12px;margin:0 0 8px;font-size:13px}.about a{color:var(--wire);text-decoration:none}.about a:hover{text-decoration:underline}.about .stars{color:var(--ink)}html[lang=ja] .about .en,html:not([lang=ja]) .about .ja{display:none}@media print{.about{display:none}}</style>";
@@ -20,7 +21,7 @@ const make = (name: string): string[] => {
     if (svg !== null) writeFileSync(`${file}${to}`, svg);
   };
   const made = page(text, { source: true, index: `index.html#${name}` }), entry = entries().get(name);
-  put(".html", { ...made, svg: entry && made.svg ? made.svg.replace("</h1>\n", () => `</h1>\n${ABOUT}${about(entry)}\n`) : made.svg });
+  put(".html", { ...made, svg: entry && made.svg ? made.svg.replace("</h1>\n", () => `</h1>\n${ABOUT}${about(entry)}\n`).replace("\n</main>", () => `\n${around(name)}\n</main>`) : made.svg });
   put(".svg", draw(text));
   put(".print.svg", one(text, { theme: "print" }));
   if (/^@text en/m.test(text)) put(".en.svg", one(text, { lang: "en" }));

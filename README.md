@@ -4,7 +4,7 @@
 
 Write a circuit as text; get a schematic that is easy to read and a page where you can try how it behaves.
 
-**[See the examples move](https://open-embedded-probe.github.io/wireglyph/examples/)** · [GitHub](https://github.com/Open-Embedded-Probe/wireglyph)
+**[See the examples move](https://open-embedded-probe.github.io/wireglyph/examples/)** · [The order to learn in](https://open-embedded-probe.github.io/wireglyph/examples/path.html) · [A guide for beginners](https://open-embedded-probe.github.io/wireglyph/examples/guide.html) · [GitHub](https://github.com/Open-Embedded-Probe/wireglyph)
 
 WireGlyph is for cutting a small part out of the circuits around a microcontroller, looking into it and learning how it works. It is not a tool for making circuit boards.
 

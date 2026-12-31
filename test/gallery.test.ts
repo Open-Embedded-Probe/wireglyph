@@ -4,6 +4,11 @@ import { test } from "node:test";
 import { endOf, parse } from "../src/parse.ts";
 import { entries, GROUPS, TAGS } from "../tools/catalog.ts";
 import { first, gallery } from "../tools/gallery.ts";
+import { CHAPTERS, GLOSSARY } from "../tools/guide.ts";
+import { around, guide, path } from "../tools/leaf.ts";
+import { GOALS, namesIn, newIn, STAGES, WAY } from "../tools/path.ts";
+import { KNOWLEDGE } from "../src/knowledge.ts";
+import { draw } from "../src/index.ts";
 import { fold, wanted } from "../tools/search.ts";
 
 test("the page of examples has each of them once, is as it is kept, and leads to files that are there", () => {
@@ -15,6 +20,39 @@ test("the page of examples has each of them once, is as it is kept, and leads to
   assert.ok(links.includes("https://github.com/Open-Embedded-Probe/wireglyph"));
   for (const to of links.filter((l) => !l.startsWith("https://"))) assert.ok(existsSync(`examples/${to.replace(/\?.*/, "")}`), to);
   assert.doesNotMatch(html, /<(h3|p)( [^>]*)?><\//, "a title or a sentence is missing");
+});
+
+test("the order to learn in has every circuit once, and no stage before what it leads on from", () => {
+  assert.deepEqual(WAY.map((x) => x.name).sort(), [...entries().keys()].sort());
+  STAGES.forEach((s, k) => {
+    for (const id of s.after) assert.ok(STAGES.slice(0, k).some((b) => b.id === id), `${s.id} after ${id}`);
+    assert.ok(s.ground ? s.after.length === Math.min(k, 1) : s.after.length > 0, s.id);
+    assert.ok(newIn(s).length > 0, `${s.id}: nothing new`);
+    for (const p of s.parts) assert.ok(namesIn(p.core).length + namesIn(p.more).length > 0, `${s.id}: ${p.title.en}`);
+  });
+  for (const g of GOALS) { const way = namesIn(g.way); assert.ok(way.length > 4 && new Set(way).size === way.length && way.every((n) => entries().has(n)), g.title.en); }
+  assert.match(around("led"), /href="path.html#led".*Next:/s); assert.doesNotMatch(around("led"), /Before this/); assert.doesNotMatch(around(WAY.findLast((x) => x.stage.ground)!.name), /Next:/);
+});
+
+test("the guide tells every word once, and its circuits can be drawn", () => {
+  assert.deepEqual(GLOSSARY.flatMap((g) => namesIn(g.keys)).sort(), Object.keys(KNOWLEDGE.ja!).sort());
+  for (const p of CHAPTERS.flatMap((c) => c.pieces)) for (const source of "symbols" in p ? p.symbols.map((s) => s.source) : "circuit" in p ? [p.circuit] : []) assert.deepEqual(draw(source).diagnostics, [], source);
+  // what is said in one language is said in the other
+  const say = (x: unknown): void => { if (Array.isArray(x)) x.forEach(say); else if (x && typeof x === "object") { if ("ja" in x) { const { ja, en } = x as { ja: string; en: string }; assert.ok(ja && en && !/[\u3040-\u30ff]/.test(en), en); assert.deepEqual([...ja.matchAll(/\]\((.*?)\)/g)].map((m) => m[1]).sort(), [...en.matchAll(/\]\((.*?)\)/g)].map((m) => m[1]).sort(), en); } else Object.values(x).forEach(say); } };
+  say(CHAPTERS); say(STAGES); say(GOALS); say(GLOSSARY);
+});
+
+test("the order to learn in and the guide are as they are kept, and lead to places that are there", () => {
+  const pages: Record<string, string> = { "path.html": path(), "guide.html": guide(), "index.html": gallery() }, idsOf = (html: string) => new Set([...html.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]!));
+  for (const [name, whole] of Object.entries(pages)) {
+    if (name !== "index.html") assert.equal(whole, readFileSync(`examples/${name}`, "utf8"), "npm run examples");
+    const html = whole.replace(/ src='[^']*'/g, ""); // the pictures have names of their own
+    const ids = [...html.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]!); assert.equal(new Set(ids).size, ids.length, `${name}: one place has the name of another: ${ids.filter((x, i) => ids.indexOf(x) !== i).join()}`);
+    for (const [, to] of html.matchAll(/<a [^>]*href="([^"]+)"/g)) if (!to!.startsWith("https://")) {
+      const [file, at] = to!.split("#") as [string, string?], page = file.replace(/\?.*/, "") || name;
+      assert.ok(existsSync(`examples/${page}`), `${name}: ${to}`); if (at) assert.ok(pages[page] && idsOf(pages[page]).has(at), `${name}: ${to}`);
+    }
+  }
 });
 
 test("every example says how hard it is, and every tag is of some use", () => {

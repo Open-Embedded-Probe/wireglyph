@@ -1,0 +1,83 @@
+title 反射を止める 3 つの方法：直列、並列、コンデンサー付き
+R1    P1 M1  30   "出す側に直列"
+TL1   M1 E1  50 2.5ns  "50 cm の配線"
+C1    E1 GND 5p   assumed "相手の入力"
+TL2   P2 E2  50 2.5ns  "50 cm の配線"
+R2    E2 GND 50   "受ける側に並列"
+C2    E2 GND 5p   assumed "相手の入力"
+TL3   P3 E3  50 2.5ns  "50 cm の配線"
+R3    E3 N3  50   "受ける側に、コンデンサーと"
+C4    N3 GND 220p
+C3    E3 GND 5p   assumed "相手の入力"
+part MCU  3.3V
+pin MCU.CLK1 P1 output 20
+pin MCU.CLK2 P2 output 20
+pin MCU.CLK3 P3 output 20
+
+@drive
+  time 200n
+  MCU.CLK1 on 10n..110n
+  MCU.CLK2 on 10n..110n
+  MCU.CLK3 on 10n..110n
+
+@show
+  slider R1 1..200
+  slider R2 R3 10..1k
+  slider C4 10p..1n
+  wave E1 E2 E3
+  at 90n
+  zoom 9n..40n "立ち上がり"
+  measure high E1 max 3.6
+  measure high E2 min 2.31
+  measure high E3 max 3.6
+  note "長い線の端で信号がはね返るのを止める方法は、おもに 3 つです。上は、出す側に直列の抵抗を入れます。中は、受ける側の端で、線と GND の間に抵抗を入れます。下は、その抵抗にコンデンサーを直列に入れます。"
+  note "どれも揺れは止まります。違うのは、置く場所と、使う電流です。中は、High の間ずっと約 47 mA が流れます。普通のマイコンの端子には、重すぎます。下は、変わる時だけ電流が流れます。"
+  note "マイコンの回路では、部品が 1 つで、むだな電流もない、上の形をまず使います。中と下は、線の途中にもいくつか部品がある時や、専用の IC で出す時に使います。"
+
+@learn
+  need output-pin termination capacitor rc-time max-rating
+  need "線の特性インピーダンス" "信号が線に入る時に、線がどれだけの抵抗に見えるかを表す値です。線の太さと、GND との間隔で決まり、長さにはよりません。基板の配線は 50 Ω 前後、バラバラのジャンパー線は 100 Ω 以上になります。"
+  why "なぜ、置く側が違うのか" "直列の抵抗は、戻ってきたはね返りを、出す側で吸い込みます。並列の抵抗は、はね返る前に、受ける側の端で吸い込みます。吸い込む場所が違うので、置く場所も決まります。入れ替えると、どちらも効きません。"
+  why "なぜコンデンサーを入れると、電流が減るのか" "変わる瞬間、C4 はただの線のように電流を通すので、R3 だけの時と同じに働きます。C4 がたまると電流は止まります。だから、High の間ずっと流れ続けることはありません。"
+  care "直列の形では、線の途中の部品が困る" "上の形では、信号はまず半分の高さで進み、端で 2 倍になって戻ってきます。途中につないだ部品には、戻ってくるまでの間、中途半端な高さが見えます。相手が線の端に 1 つだけの時に使います。"
+  care "並列の形では、High が下がる" "中の E2 は、端子の中の抵抗との分圧になって、3.3 V まで上がりません。相手が High と読む高さに足りるかを確かめます。端子の最大定格の電流も超えやすいので、マイコンの端子に直接は使わないでください。"
+  step 11n "High になって 1 ns です。信号は線の途中です。上の M1 は {V(M1)} で、約半分の高さです。中と下は抵抗を通らないので、線の入り口はどちらも {V(P2)} です。"
+  step 14n "信号が端に着きました。上の E1 は 2 倍になって {V(E1)}、中の E2 は R2 に吸い込まれて、はね返らずに {V(E2)} です。下の E3 も、まだ空の C4 が電流を通すので {V(E3)} と、中とほぼ同じです。"
+  step 60n "C4 がたまってきて、E3 は {V(E3)} まで上がりました。上の E1 は {V(E1)} のままです。"
+  step 90n "落ち着きました。端子の電流は、上が {I(MCU.CLK1)}、中が {I(MCU.CLK2)}、下が {I(MCU.CLK3)} です。中だけが、ずっと大きな電流を流し続けています。"
+  step 14n R2=1k "R2 と R3 を 1 kΩ に増やすと、電流は減りますが、線の 50 Ω と合わなくなります。E2 は {V(E2)} まで行きすぎて、揺れが戻ってきます。"
+  calc MCU / (20Ω + R2) A "中の形で、High の間ずっと流れる電流です。STM32F103 の端子の最大定格 25 mA を超えています。"
+  calc MCU * R2 / (20Ω + R2) V "中の形で、High の時の電圧です。"
+  calc (20Ω + R3) * C4 s "下の形で、C4 がたまる時定数です。はね返りが行って帰る 5 ns より十分に長く、High の時間より十分に短くします。"
+
+@style
+  lang ja
+
+@text en
+  title Three ways to stop reflections: in series, in parallel, with a capacitor
+  R1 "in series at the sender"
+  TL1 "50 cm of wire"
+  C1 "input at the far end"
+  TL2 "50 cm of wire"
+  R2 "in parallel at the receiver"
+  C2 "input at the far end"
+  TL3 "50 cm of wire"
+  R3 "at the receiver, with a capacitor"
+  C3 "input at the far end"
+  zoom "the rise"
+  note "There are three main ways to keep a signal from bouncing at the end of a long wire. At the top, a resistor in series at the sender. In the middle, a resistor from the line to GND at the far end. At the bottom, the same with a capacitor in series."
+  note "All of them stop the ringing. They differ in where they go and in the current they take. In the middle about 47 mA flow for as long as the line is High, which is too much for an ordinary pin of an MCU. At the bottom a current flows only when the line changes."
+  note "Around an MCU begin with the one at the top: a single part and no wasted current. The others are for a line with several parts along it, or for an IC that is made to drive one."
+  need "The characteristic impedance of a line" "How large a resistance a line looks like to a signal that enters it. It goes by the width of the line and its distance to GND, and not by its length. A track on a board has around 50 Ω, loose jumper wires 100 Ω or more."
+  why "Why they go to different ends" "A resistor in series takes up what has bounced when it comes back to the sender. One in parallel takes the signal up at the receiver, before it can bounce. That settles where each of them goes. Swap them, and neither works."
+  why "Why a capacitor saves current" "At the moment of a change C4 passes the current like a plain wire, and it works as with R3 alone. Once C4 is full the current stops, so none flows for the rest of the High."
+  care "In series, parts along the way are in trouble" "At the top the signal first travels at half its height, then doubles at the end and comes back. A part somewhere along the wire sees half a signal until then. Use it where there is a single receiver, at the very end."
+  care "In parallel, the High gets lower" "E2 is a divider with the resistance inside the pin and does not get to 3.3 V. Check that it is enough for the receiver to read a High. It also goes over the maximum current of most pins, so do not drive it straight from an MCU."
+  step "It is 1 ns after the change to High, and the signal is on its way. At the top M1 is at {V(M1)}, about half. The other two have no resistor in the way, and the near ends of their wires are both at {V(P2)}."
+  step "The signal has got to the far end. At the top E1 has doubled to {V(E1)}. In the middle R2 takes it up, nothing bounces, and E2 is at {V(E2)}. At the bottom C4 is still empty and lets the current through, so E3 is at {V(E3)}, much like the middle one."
+  step "C4 is filling, and E3 has risen to {V(E3)}. At the top E1 is still at {V(E1)}."
+  step "All has settled. The pins give {I(MCU.CLK1)} at the top, {I(MCU.CLK2)} in the middle and {I(MCU.CLK3)} at the bottom. Only the middle one goes on taking a large current."
+  step "With 1 kΩ for R2 and R3 the current falls, but it no longer matches the 50 Ω of the wire. E2 overshoots to {V(E2)}, and the ringing is back."
+  calc "In the middle, the current for as long as the line is High. It is over the 25 mA that a pin of an STM32F103 can stand at most."
+  calc "In the middle, the voltage of a High."
+  calc "At the bottom, the time constant with which C4 fills. Make it well longer than the 5 ns there and back, and well shorter than a High."

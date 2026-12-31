@@ -1,4 +1,4 @@
-title 部品のそばにコンデンサーを置く
+title バイパスコンデンサー：部品のそばに 0.1 µF を置く
 power VDD 3.3
 L1     VDD VCC  50n 0.1  "電源までの配線"
 C1     VCC GND  100n
@@ -27,6 +27,9 @@ pin CHIP.SW  SW  open-drain 1 "動作"
 
 @learn
   need capacitor inductor bypass stored resonance
+  why "なぜ、どの IC にも 1 つずつ要るのか" "IC ごとに、電流を取る瞬間が違うからです。遠くの 1 つを分け合うと、間の配線がコイルとして働き、間に合いません。"
+  care "置き場所で、効き目が変わる" "電源端子と GND 端子の両方に、できるだけ短い線でつなぎます。ブレッドボードなら、IC のすぐ隣の穴に挿します。"
+  care "足りない時は、大きいものを足す" "モーターや無線のように長く電流を取る部品では、0.1 µF だけではすぐに空になります。0.1 µF は残したまま、10 µF 以上を並べて足します。"
   step 0.1u "部品が休んでいる間、LOAD1 に電流は流れていません。L1 に電流がないので、VCC は電源と同じ {V(VCC)} で、C1 もその電圧まで充電されています。"
   step 0.31u "部品が動くと、LOAD1 が急に {I(LOAD1)} を取ります。配線の L1 はコイルなので、電流はまだ {I(L1)} しか流れません。足りない分の {I(C1)} は、すぐそばの C1 が出します。"
   step 0.4u "C1 は電気を出した分だけ電圧が下がり、VCC は {V(VCC)} です。VDD との差 {V(VDD,VCC)} が L1 にかかるので、L1 の電流が増えて {I(L1)} まで来ました。C1 が出す分は {I(C1)} に減っています。"
@@ -43,7 +46,7 @@ pin CHIP.SW  SW  open-drain 1 "動作"
   lang ja
 
 @text en
-  title A capacitor close to a part
+  title Bypass capacitors: 0.1 µF close to a part
   L1 "wiring to the supply"
   C2 "capacitance inside the part"
   LOAD1 "what is in the part"
@@ -54,6 +57,9 @@ pin CHIP.SW  SW  open-drain 1 "動作"
   note "The 50 nH of L1 is that of about 5 cm of thin wiring. With a larger L1, VCC swings more. That is why C1 goes right beside the part, on short wires."
   note "It is also why datasheets ask for 0.1 µF at each supply pin."
   note "A ceramic capacitor of 0.1 µF takes care of fast changes and sits right beside the part. For slow and large ones, 10 to 100 µF go where the supply comes in. Electrolytic capacitors give a large capacitance cheaply, but they have a direction and break the wrong way round."
+  why "Why each IC has its own" "Each takes its current at a moment of its own. If several share one farther away, the wire in between acts as a coil, and the current comes too late."
+  care "Where it stands makes the difference" "Join it to both the supply pin and the GND pin with wires as short as you can. On a breadboard use the holes right next to the IC."
+  care "If it is not enough, add a larger one" "With parts that take current for longer, such as a motor or a radio, 0.1 µF is soon empty. Leave it in place and add 10 µF or more in parallel."
   step "While the part rests, no current flows through LOAD1. With none in L1 either, VCC is as high as the supply, {V(VCC)}, and C1 is charged to that voltage."
   step "The part starts, and LOAD1 suddenly takes {I(LOAD1)}. The wiring L1 is a coil, so no more than {I(L1)} flows through it yet. The {I(C1)} still missing come from C1, close by."
   step "What C1 has given has lowered its voltage: VCC is at {V(VCC)}. The {V(VDD,VCC)} between it and VDD stand across L1 and make its current grow, by now to {I(L1)}. C1 has to give only {I(C1)}."

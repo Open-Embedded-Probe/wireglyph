@@ -1,0 +1,39 @@
+title MCU と ADC を、線 1 本でつなぐ
+part MCU  3.3V
+part ADC  3.3V
+pin MCU.PA5  A  output 25
+pin ADC.IN   A  analog 12bit
+
+@drive
+  time 40m
+  MCU.PA5 on 10m..20m 30m..40m
+
+@show
+  wave A
+  note "マイコンの出力の端子と、電圧を読む部品（ADC）を、線 1 本でつなぎました。間に部品はありません。端子が High なら A は 3.3 V、Low なら 0 V になり、ADC はそのまま読みます。"
+  note "いちばん簡単な、つなぎ方の基本です。この線に部品を 1 つずつ足すと何が変わるかを、次の図から順に見ていきます。"
+
+@learn
+  need voltage output-pin adc
+  why "なぜ線 1 本で電圧が伝わるのか" "線でつながった所は、どこでも同じ電圧とみなせるからです。ADC の入力は電圧を見るだけで、電流をほとんど取りません。だから、途中で電圧が減ることもありません。"
+  care "GND もつなぐ" "電圧は、GND を基準にして測ります。MCU と ADC が別々の基板にある時は、信号の線のほかに、GND どうしも必ず線でつなぎます。図では省いています。"
+  care "電源の電圧をそろえる" "ADC が 3.3 V で動いているなら、入れてよい電圧もふつうは 3.3 V までです。5 V で動くマイコンの出力を、そのままつないではいけません。"
+  step 5m "PA5 は Low です。端子の中のスイッチが線を GND につないでいるので、A は {V(A)} です。"
+  step 15m "PA5 が High になりました。端子の中のスイッチが線を電源につなぎ、A は {V(A)} になります。ADC の横の数は、読んだ値です。"
+  step 25m "PA5 が Low に戻ると、A も {V(A)} に戻ります。"
+  calc V(A)@15m / MCU * 4095 "12 ビットの ADC は、0 V から 3.3 V までを、0 から 4095 までの数にします。High の時は、いちばん大きな数になります。"
+
+@style
+  lang ja
+
+@text en
+  title MCU and ADC on a single wire
+  note "An output pin of a microcontroller and a part that reads a voltage (an ADC) are joined by a single wire, with nothing in between. With the pin High, A is at 3.3 V, and with it Low at 0 V. The ADC reads just that."
+  note "This is the simplest connection there is. The next pictures add one part at a time to this wire and show what changes."
+  why "Why one wire is enough to pass on a voltage" "Everything joined by a wire can be taken to be at the same voltage. The input of an ADC only looks at the voltage and takes next to no current, so none of the voltage is lost on the way."
+  care "Join the GNDs as well" "A voltage is measured from GND. If the MCU and the ADC are on separate boards, their GNDs need a wire too, besides the one for the signal. The picture leaves it out."
+  care "Use the same supply voltage" "An ADC that runs on 3.3 V usually takes no more than 3.3 V at its input. Do not join the output of an MCU that runs on 5 V straight to it."
+  step "PA5 is Low. The switch inside the pin joins the wire to GND, so A is at {V(A)}."
+  step "PA5 has gone High. The switch inside the pin joins the wire to the supply, and A is at {V(A)}. The number beside the ADC is what it reads."
+  step "PA5 goes back to Low, and A back to {V(A)}."
+  calc "An ADC of 12 bits turns 0 V to 3.3 V into a number from 0 to 4095. A High gives the largest one."

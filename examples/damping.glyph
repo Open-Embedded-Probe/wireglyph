@@ -29,6 +29,9 @@ pin FLASH.CLK  SCK  input
 @learn
   need inductor capacitor resonance output-pin max-rating
   need "配線のインダクタンス" "まっすぐな配線も、電流を急には変えられない小さなコイルです。目安は 1 cm で約 10 nH です。ゆっくりした信号では見えませんが、数 ns で変わる信号では、受ける側の容量との間で共振を起こします。"
+  why "なぜ、信号を出す側に置くのか" "はね返ってきた勢いを、R1 が出口で吸い取るからです。受ける側に置いても、入力には電流がほとんど流れないので、R1 は働けません。"
+  care "速さではなく、変わり方の急さで決まる" "クロックを遅くしても、揺れは減りません。変わる瞬間の急さと、線の長さが原因です。出力の速さや強さを、プログラムで下げられるマイコンもあります。"
+  care "オシロスコープの線でも揺れて見える" "プローブの GND の線が長いと、測る線そのものが揺れて、本当より大きく見えます。いちばん短い GND の足で測ります。"
   step 10n "CLK は Low です。A も SCK も {V(SCK)} で差がないので、L1 に電流は流れず、C1 も空です。"
   step 21n "CLK が High になって 1 ns です。L1 の電流は急には増えられないので、SCK はまだ {V(SCK)} です。電流は {I(L1)} まで増えて、R1 の両端に {V(CLK,A)} がかかっています。"
   step 24n "C1 がたまって SCK は {V(SCK)} まで上がり、電流は {I(L1)} に減ってきました。L1 は流れている電流を続けようとするので、SCK が 3.3 V に近づいても、すぐには止まりません。その勢いを R1 が熱にして弱めます。"
@@ -56,6 +59,9 @@ pin FLASH.CLK  SCK  input
   note "With about 100 Ω for R1 the ringing is as good as gone, and 33 Ω already take away about half of what shoots past. With much more, the signal comes up slowly instead. R1 belongs close to the pin that sends the signal."
   note "A short wire helps most: with a smaller L1 the ringing is quicker and smaller. A real output takes a few ns to change, so it rings a little less than here."
   need "The inductance of wiring" "Even a straight wire is a small coil whose current cannot change at once: as a rule of thumb 10 nH for each cm. With slow signals it does not show, but with one that changes in a few ns it resonates with the capacitance at the far end."
+  why "Why it goes to the side that sends" "R1 takes up what comes back right where it left. At the receiver it could do little, since next to no current flows into the input."
+  care "It is the edge that counts, not the speed" "A slower clock does not ring less. The cause is how steep each edge is and how long the wire. On some MCUs the program can make an output slower or weaker."
+  care "An oscilloscope can ring by itself" "With a long GND lead on the probe, the lead itself rings and shows more than there is. Measure with the shortest GND contact you have."
   step "CLK is Low. A and SCK are both at {V(SCK)}. With no difference no current flows in L1, and C1 is empty."
   step "1 ns after CLK went High. The current of L1 cannot jump, so SCK is only at {V(SCK)} yet. The current has grown to {I(L1)}, which puts {V(CLK,A)} across R1."
   step "C1 has filled, SCK has come up to {V(SCK)}, and the current is falling, now {I(L1)}. L1 tries to keep its current going, so it does not stop at once when SCK nears 3.3 V. R1 takes that energy away and turns it into heat."

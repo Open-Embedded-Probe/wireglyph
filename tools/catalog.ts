@@ -41,6 +41,7 @@ export const TAGS: Record<string, Words & { of?: string }> = {
   level: { ja: "電圧を変える", en: "Shifting levels" },
   amplify: { ja: "増幅", en: "Amplifiers" },
   filter: { ja: "フィルター", en: "Filters" },
+  noise: { ja: "ノイズ・信号の乱れ", en: "Noise and ringing" },
   oscillate: { ja: "発振", en: "Oscillators" },
   time: { ja: "時間を作る", en: "Timing" },
   current: { ja: "電流を測る・決める", en: "Measuring or setting a current" },
@@ -58,6 +59,8 @@ export const TAGS: Record<string, Words & { of?: string }> = {
 /** One line for each example: its name, how hard it is, and the tags that its elements do not tell. */
 export const GROUPS: { id: string; title: Words; examples: string }[] = [
   { id: "basics", title: { ja: "はじめの一歩", en: "First steps" }, examples: `
+wire-only 1 adc
+wire-led 1 adc
 led 1
 led-low 1
 led-order 1
@@ -79,6 +82,8 @@ thevenin 2 rule
 superposition 2 rule
 diodes 1
 rc 2 pwm filter dac
+wire-direct 2 adc noise
+wire-resistor 2 adc noise
 rc-two 2 pwm filter
 highpass 2 filter
 coil-current 2 time
@@ -123,6 +128,8 @@ temperature-i2c 3 i2c sensor
 phototransistor 1 adc
 night-light 2
 battery-sense 3 battery adc
+adc-source 3 battery adc
+ground-shift 3 adc noise
 light-sensor 3 i2c sensor
 photodiode 3 adc amplify
 humidity 3 i2c sensor
@@ -152,8 +159,11 @@ rs232 3 serial level
 midi 3 serial guard
 rs485 4 serial
 can 4 serial
-damping 3
-reflection 3 guard
+crosstalk 3 noise
+damping 4 noise
+damper-side 4 noise
+reflection 4 guard noise
+termination-kinds 4 noise
 ir-receive 3 wire1
 auto-reset 4 serial usb
 adc-spi 3 spi adc
@@ -319,8 +329,10 @@ current-both 4 current amplify
 current-hall 2 current sensor
 current-ic 4 current i2c` },
   { id: "supply", title: { ja: "電源を作る、切り替える", en: "Making and switching supplies" }, examples: `
-bypass 3 supply
-bead 3 supply filter
+bypass 3 supply noise
+bypass-distance 4 supply noise
+bypass-bulk 4 supply noise
+bead 3 supply filter noise
 regulator 2 supply
 sleep-regulator 2 supply battery
 ldo-enable 3 supply battery
@@ -359,8 +371,8 @@ usb-pd 3 usb supply
 usb-port 3 usb guard supply
 usb-plug 3 usb guard supply
 usb-esd 3 usb guard
-usb-slow 2 usb guard
-usb-choke 3 usb filter
+usb-slow 2 usb guard noise
+usb-choke 3 usb filter noise
 usb-switch 3 usb pins
 li-ion 3 battery supply
 li-ion-leds 3 battery supply

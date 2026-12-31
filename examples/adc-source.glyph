@@ -1,0 +1,83 @@
+title 大きな抵抗の先の電圧を、正しく読む
+power VBAT 4.2
+R1    VBAT A  100k
+R2    A  GND  100k
+SW1   A  H1   by SAMPLE 1.5V 1k "写し取るスイッチ"
+C1    H1 GND  8p   assumed "中のコンデンサー"
+SW2   H1 GND  by CLEAR 1.5V 100 "前に読んだ 0 V"
+R3    VBAT B  100k
+R4    B  GND  100k
+C2    B  GND  100n
+SW3   B  H2   by SAMPLE 1.5V 1k "写し取るスイッチ"
+C3    H2 GND  8p   assumed "中のコンデンサー"
+SW4   H2 GND  by CLEAR 1.5V 100 "前に読んだ 0 V"
+part MCU  3.3V
+pin MCU.S  SAMPLE output
+pin MCU.C  CLEAR  output
+
+@drive
+  time 3u
+  MCU.C on 0.1u..0.4u
+  MCU.S on 0.5u..1.04u
+
+@show
+  slider R1 R2 1k..1M
+  wave A H1 B H2
+  zoom 0.45u..1.1u "写し取る間"
+  at 1.04u
+  note "電池の電圧を抵抗 2 本で半分にして、マイコンの AD 変換で読む回路です。上は抵抗だけ、下は端子のそばに 0.1 µF を足した形です。分ける抵抗は同じなのに、上は低く読みます。"
+  note "AD 変換の入り口には、小さなコンデンサーがあります。読むたびに、スイッチを短い間だけ閉じて、外の電圧をそこへ写し取ります。外の抵抗が大きいと、閉じている間に充電が終わりません。"
+  note "下では、C2 にたまった電気がすぐに流れ込むので、抵抗が大きくても写し取れます。STM32F103 のデータシートの値（中の抵抗 1 kΩ、中のコンデンサー 8 pF、写し取る時間 0.54 µs）で計算しています。"
+
+@learn
+  need divider capacitor rc-time source-ohms sampling adc
+  why "なぜ、直結の信号なら正しく読めるのか" "マイコンの出力やオペアンプの出力は、中の抵抗が数十 Ω しかありません。8 pF なら、1 kΩ の中のスイッチを通しても、約 0.1 µs で写し終わります。100 kΩ を 2 本使った分圧は、外から見ると 50 kΩ の抵抗を通したのと同じなので、その約 50 倍かかります。"
+  why "なぜ 0.1 µF を足すと直るのか" "C2 は、中のコンデンサーの 1 万倍以上の大きさです。中のコンデンサーを満たしても、C2 の電圧はほとんど減りません。減った分は、次に読むまでの間に、R3 を通ってゆっくり戻ります。C2 は、端子のすぐそばに置きます。"
+  care "抵抗の上限は、写し取る時間で決まる" "STM32F103 のデータシートの表では、写し取る時間が 0.11 µs なら 0.4 kΩ、0.54 µs なら 5.9 kΩ、3.96 µs なら 50 kΩ までです。まず、プログラムで写し取る時間を長くするのが、部品の要らない直し方です。"
+  care "0.1 µF を足すと、速い変化は読めない" "50 kΩ と 0.1 µF の時定数は 5 ms です。電池の電圧や温度なら困りませんが、音のような速い信号は消えてしまいます。速く変わる信号には、コンデンサーではなく、オペアンプ（ボルテージフォロワー）を間に入れます。"
+  care "いくつもの入力を順に読むと、前の値が混ざる" "中のコンデンサーは 1 つで、入力を切り替えながら使い回します。充電が足りないと、前に読んだ入力の電圧が残ります。隣のつまみを回すと値が動く時は、これを疑います。図では、前に 0 V の入力を読んだことにしています。"
+  care "オシロスコープで見ると、直ったように見えることがある" "プローブを当てると、その約 10 pF がコンデンサーの代わりになり、値が変わります。測ると直る時は、信号を出す側の抵抗が大きすぎます。"
+  step 0.3u "読む前です。A も B も {V(A)} で、電池の電圧の半分です。中のコンデンサー C1 と C3 には、前に読んだ入力の 0 V が残っています。"
+  step 0.52u "スイッチが閉じて 0.02 µs です。上では、空の C1 につながった A が {V(A)} まで落ちました。C1 を充電する電流は、R1 を通ってしか来ません。下の B は {V(B)} で、少しも落ちていません。"
+  step 1.04u "スイッチが開く直前です。上の H1 は {V(H1)} までしか上がっていません。下の H2 は {V(H2)} で、正しく写し取れています。"
+  step 2u "スイッチが開きました。AD 変換が数に直すのは、中に残った H1 と H2 です。A の電圧はもう {V(A)} に戻っているので、テスターで外から測っても、おかしい所は見つかりません。"
+  step 1.04u R1=10k R2=10k "分ける抵抗を 10 kΩ に下げると、上の H1 も {V(H1)} まで上がります。その代わり、電池からいつも {I(R1)} が流れます。"
+  calc R = par(R1, R2) Ω "A を外から見た時の抵抗です。R1 と R2 を並べた値になります。"
+  calc τ = (R + 1kΩ) * 8pF s "中のコンデンサーを充電する時の時定数です。"
+  calc 1 - exp(-0.54us / τ) % "0.54 µs の間に、正しい電圧の何 % まで上がるかです。前の値が 0 V の時の割合です。"
+  calc 0.54us / (8pF * ln(2^14)) - 1kΩ Ω "0.54 µs で、12 ビットの 1 段の 4 分の 1 まで正しく写せる抵抗の上限です。データシートの式で、表の 5.9 kΩ と合います。"
+  calc 9 * τ s "逆に、今の抵抗のままで写し取るのに要る時間の目安です。"
+  calc VBAT / (R1 + R2) A "電池からいつも流れる電流です。抵抗を大きくしたくなるのは、これを減らしたいからです。"
+
+@style
+  lang ja
+
+@text en
+  title Reading a voltage behind a large resistance
+  SW1 "sampling switch"
+  C1 "capacitor inside"
+  SW2 "0 V from the last input"
+  SW3 "sampling switch"
+  C3 "capacitor inside"
+  SW4 "0 V from the last input"
+  zoom "while it samples"
+  note "Two resistors halve the voltage of a battery, and the ADC of an MCU reads it. At the top there are only the resistors; at the bottom 0.1 µF has been added beside the pin. The resistors are the same, yet the upper one reads too low."
+  note "An ADC has a small capacitor at its input. For each reading a switch closes for a short time and copies the voltage outside onto it. With large resistors outside, the switch opens again before the capacitor is full."
+  note "At the bottom C2 has charge at hand that flows in at once, so large resistors do no harm. The figures are those of the datasheet of the STM32F103: 1 kΩ and 8 pF inside, and a sampling time of 0.54 µs."
+  why "Why a directly joined output reads right" "The output of an MCU or an op-amp has only some tens of ohms inside. Even through the 1 kΩ of the switch, 8 pF are full after about 0.1 µs. A divider of two 100 kΩ looks from outside like a single 50 kΩ in the way, and takes about 50 times as long."
+  why "Why 0.1 µF puts it right" "C2 is over ten thousand times as large as the capacitor inside. Filling that hardly lowers its voltage, and what is lost comes back through R3 before the next reading. C2 goes right beside the pin."
+  care "How large the resistors may be depends on the sampling time" "By the table in the datasheet of the STM32F103, it is 0.4 kΩ for 0.11 µs, 5.9 kΩ for 0.54 µs and 50 kΩ for 3.96 µs. So first try a longer sampling time in the program: it takes no parts."
+  care "With 0.1 µF, fast changes are lost" "50 kΩ and 0.1 µF have a time constant of 5 ms. That is fine for a battery or a temperature, but a fast signal such as sound is gone. For those, put an op-amp (a voltage follower) in between and not a capacitor."
+  care "With several inputs read in turn, one leaks into the next" "There is one capacitor inside, and the inputs take turns with it. If it does not get full, something of the last input is left. If a reading moves when you turn the knob next to it, look here. In the picture the input before was at 0 V."
+  care "An oscilloscope may seem to cure it" "The probe adds about 10 pF, which acts as a small C2, and the reading changes. If measuring makes it better, the resistance of the source is too large."
+  step "Before the reading. A and B are both at {V(A)}, half the voltage of the battery. The capacitors inside, C1 and C3, still hold the 0 V of the input read before."
+  step "The switches closed 0.02 µs ago. At the top A is joined to the empty C1 and has dropped to {V(A)}. The current to charge C1 can only come through R1. At the bottom B is still at {V(B)}."
+  step "Just before the switches open. At the top H1 has only got to {V(H1)}. At the bottom H2 is at {V(H2)}, which is right."
+  step "The switches are open. What the ADC turns into a number is what was left inside, H1 and H2. A is back at {V(A)} already, so a multimeter outside finds nothing wrong."
+  step "With 10 kΩ in the divider H1 gets to {V(H1)} too. In return, {I(R1)} flow from the battery all the time."
+  calc "The resistance of A as seen from outside: R1 and R2 side by side."
+  calc "The time constant with which the capacitor inside charges."
+  calc "How much of the right voltage it gets to in 0.54 µs, starting from 0 V."
+  calc "The largest resistance with which 0.54 µs are enough to come within a quarter of a step of 12 bits. This is the formula of the datasheet, and it agrees with the 5.9 kΩ in its table."
+  calc "The other way round: about how long the sampling has to be with the resistors as they are."
+  calc "The current that always flows from the battery. This is what makes one want large resistors."

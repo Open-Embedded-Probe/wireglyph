@@ -1,0 +1,87 @@
+title バイパスコンデンサーの距離：5 mm と 5 cm の違い
+power VDD 3.3
+L1     VDD V1  100n 0.1  "電源まで 10 cm"
+L2     V1  N1  5n  10m   "5 mm"
+C1     N1  GND 100n
+C2     V1  GND 1n  assumed "IC の中の容量"
+LOAD1  V1  S1  100mA 3.3V assumed "IC の中身"
+L3     VDD V2  100n 0.1  "電源まで 10 cm"
+L4     V2  N2  50n 50m   "5 cm"
+C3     N2  GND 100n
+C4     V2  GND 1n  assumed "IC の中の容量"
+LOAD2  V2  S2  100mA 3.3V assumed "IC の中身"
+part IC 3.3V
+pin IC.S1  S1  open-drain 1 "動作"
+pin IC.S2  S2  open-drain 1 "動作"
+
+@drive
+  time 1u
+  IC.S1 on 100n..500n
+  IC.S2 on 100n..500n
+
+@show
+  slider L2 1n..100n
+  slider L4 1n..100n
+  wave V1 V2
+  zoom 90n..200n "動いた瞬間"
+  at 106n
+  measure low V1 min 3
+  measure low V2 min 3
+  note "同じ 0.1 µF を、上は IC の電源端子から 5 mm、下は 5 cm の所に置きました。IC が動いた瞬間の落ち込みは、下の方がずっと大きくなります。部品は同じで、違うのは距離だけです。"
+  note "線は、短くてもコイルの働きをします。ここでは 1 cm で約 10 nH としています。離れたコンデンサーは電気を持っていても、途中のコイルのせいで、すぐには届けられません。"
+  note "近くにあれば、値は少々違ってもかまいません。遠くの 1 µF より、すぐそばの 0.1 µF の方が、一瞬の電流には効きます。"
+
+@learn
+  need capacitor inductor bypass stray resonance
+  why "なぜ数 cm の違いが効くのか" "IC の電流は、数 ns で変わります。コイルの電流が増えるには、電圧と時間が要ります。50 nH の線に 100 mA を流すには、0.4 V の差がかかっていても 12 ns かかります。その間、IC は自分の中のわずかな容量だけで動くので、電圧が落ちます。"
+  why "どこまで近ければよいのか" "オペアンプ THS4281 のデータシートは、0.1 µF を電源端子から 0.1 インチ（約 2.5 mm）以内、6.8〜22 µF を 1 インチ（約 2.5 cm）以内に置くように求めています。小さいものほど近く、が決まりです。ほかの IC でも、よい目安になります。"
+  care "GND の側の線も、同じように短くする" "電流は、コンデンサーから IC の電源端子に入り、GND の端子から出て、コンデンサーへ戻ります。輪の全体の長さが効くので、電源の側だけ近くても、GND が遠回りなら同じことです。輪を小さくする、と考えます。"
+  care "ブレッドボードでは、線が見た目より長い" "IC から穴、穴から電源の列、とたどると、すぐ 5 cm を超えます。コンデンサーは電源の列ではなく、IC の電源端子と GND の端子の、すぐ隣の穴に挿します。"
+  care "線の 10 nH/cm は、いつも同じではない" "空中の線やブレッドボードでは 1 cm で約 10 nH です。裏が全面 GND の基板では、1 cm で 2〜3 nH ほどに減ります。電源と GND を広い面にした基板では、距離の影響はさらに小さくなります。"
+  care "電源端子が何本もあれば、1 本ごとに付ける" "マイコンには、電源と GND の組がいくつもあります。1 か所だけに付けると、ほかの端子からは遠くなります。"
+  step 90n "IC が動く前です。V1 も V2 も {V(V1)} で、4 つのコンデンサーは、みな電源の電圧まで充電されています。"
+  step 101n "動き始めて 1 ns です。IC が取る {I(LOAD1)} を出しているのは、まだ IC の中の容量で、C2 が {I(C2)}、C4 が {I(C4)} です。外のコンデンサーの電流は、上の L2 が {I(L2)}、下の L4 が {I(L4)} と、もう差が付いています。"
+  step 106n "6 ns たちました。上では、近くの C1 から {I(L2)} が届き、V1 は {V(V1)} です。下では、まだ {I(L4)} しか届かず、V2 は {V(V2)} まで落ちています。"
+  step 112n "下でもようやく電流が追いつき、{I(L4)} になりました。でも、V2 は {V(V2)} です。落ち込んだ間に、IC は誤動作しているかもしれません。"
+  step 106n L4=5n "下のコンデンサーも 5 mm まで近づけると、V2 は {V(V2)} で、上と同じになります。値を変えずに、置き場所だけで直りました。"
+  calc I = 100mA A "IC が急に取る電流です。"
+  calc I * sqrt(L2 / C2) V "上の落ち込みの、大まかな目安です。IC の中の容量が、線のコイルの電流が増えるのを待つ間に下がる分です。実際は、IC の電流も一緒に減るなどして、これと少し違います。"
+  calc I * sqrt(L4 / C4) V "下の落ち込みの目安です。距離が 10 倍だと、√10 倍、約 3 倍の深さになります。"
+  calc I * 10ns / C1 V "0.1 µF が、10 ns の間 100 mA を出した時に下がる電圧です。容量は十分に足りています。足りないのは、届ける速さです。"
+  calc 1 / (2 * pi * sqrt(L4 * C4)) Hz "落ち込んだ後に残る揺れの速さです。線のコイルと、IC の中の容量で決まります。"
+
+@style
+  lang ja
+
+@text en
+  title The distance of a bypass capacitor: 5 mm and 5 cm
+  L1 "10 cm to the supply"
+  L2 "5 mm"
+  C2 "capacitance inside the IC"
+  LOAD1 "inside of the IC"
+  L3 "10 cm to the supply"
+  L4 "5 cm"
+  C4 "capacitance inside the IC"
+  LOAD2 "inside of the IC"
+  IC.S1 "at work"
+  IC.S2 "at work"
+  zoom "the moment it starts"
+  note "The same 0.1 µF stands 5 mm from the supply pin of the IC at the top, and 5 cm from it at the bottom. At the moment the IC starts to work, the lower supply dips far more. The parts are the same, only the distance differs."
+  note "Even a short wire acts as a coil, taken here as about 10 nH for each cm. A capacitor farther away has the charge, but the coil in between keeps it from getting there at once."
+  note "If it is close, the exact value matters little. For a sudden current, 0.1 µF right beside the IC does more than 1 µF far away."
+  why "Why a few cm matter" "The current of an IC changes within a few ns, and the current in a coil takes voltage and time to grow. To bring 50 nH of wire to 100 mA takes 12 ns even with 0.4 V across it. Until then the IC lives on the little capacitance inside it, and its voltage drops."
+  why "How close is close enough" "The datasheet of the op-amp THS4281 asks for 0.1 µF within 0.1 inch (about 2.5 mm) of the supply pins, and 6.8 to 22 µF within 1 inch (about 2.5 cm). The smaller, the closer. That is a good guide for other ICs as well."
+  care "Keep the GND side just as short" "The current goes from the capacitor into the supply pin, out of the GND pin and back to the capacitor. The whole loop counts. Close on the side of the supply but with a detour to GND, nothing is gained. Think of making the loop small."
+  care "On a breadboard the wires are longer than they look" "From the IC to a hole, and from there to the supply rail, is soon more than 5 cm. Do not put the capacitor on the rail, but into the holes right next to the supply and GND pins of the IC."
+  care "10 nH for each cm is not always right" "It holds for wires in the air and on a breadboard. Over a board with GND all over its back it is some 2 to 3 nH for each cm. With whole layers for the supply and GND, the distance matters even less."
+  care "With several supply pins, each gets one" "An MCU has several pairs of supply and GND pins. A single capacitor is far from all but one of them."
+  step "Before the IC starts to work. V1 and V2 are both at {V(V1)}, and all four capacitors are charged to the voltage of the supply."
+  step "It started 1 ns ago. The {I(LOAD1)} it takes still come from the capacitance inside, {I(C2)} from C2 and {I(C4)} from C4. From the capacitors outside there are {I(L2)} in L2 at the top and {I(L4)} in L4 at the bottom, so they differ already."
+  step "After 6 ns, {I(L2)} arrive from C1 at the top, and V1 is at {V(V1)}. At the bottom only {I(L4)} have got there, and V2 is down at {V(V2)}."
+  step "At last the lower one has caught up, with {I(L4)}. But V2 is at {V(V2)}, and the IC may have made a mistake in the meantime."
+  step "Move the lower capacitor to 5 mm as well, and V2 is at {V(V2)}, the same as the upper one. The value is the same; only its place has changed."
+  calc "The current the IC suddenly takes."
+  calc "Roughly how far the upper one dips: what the capacitance inside loses while the current in the coil of the wire grows. The current of the IC falls along with it, among other things, so the real figure differs a little."
+  calc "The same for the lower one. Ten times the distance makes the dip √10 times as deep, about three times."
+  calc "How much 0.1 µF loses by giving 100 mA for 10 ns. It holds more than enough. What is missing is the speed to deliver it."
+  calc "How fast it rings after the dip. The coil of the wire and the capacitance inside the IC set it."

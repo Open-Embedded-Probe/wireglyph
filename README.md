@@ -1001,6 +1001,8 @@ The difficulty goes from 1 to 5. ★1 has a few parts and a single thing to see,
 
 | Circuit | Difficulty | Text | Picture |
 |---|---|---|---|
+| MCU and ADC on a single wire | ★☆☆☆☆ | [wire-only.glyph](examples/wire-only.glyph) | [SVG](examples/wire-only.en.svg) |
+| An LED on the wire from MCU to ADC | ★☆☆☆☆ | [wire-led.glyph](examples/wire-led.glyph) | [SVG](examples/wire-led.en.svg) |
 | LED | ★☆☆☆☆ | [led.glyph](examples/led.glyph) | [SVG](examples/led.en.svg) |
 | LED lit with Low | ★☆☆☆☆ | [led-low.glyph](examples/led-low.glyph) | [SVG](examples/led-low.en.svg) |
 | The order of a resistor and an LED: what happens when the wire touches something | ★☆☆☆☆ | [led-order.glyph](examples/led-order.glyph) | [SVG](examples/led-order.en.svg) |
@@ -1022,6 +1024,8 @@ The difficulty goes from 1 to 5. ★1 has a few parts and a single thing to see,
 | What two supplies do can be worked out one by one and added | ★★☆☆☆ | [superposition.glyph](examples/superposition.glyph) | [SVG](examples/superposition.en.svg) |
 | The forward voltage of three kinds of diode | ★☆☆☆☆ | [diodes.glyph](examples/diodes.glyph) | [SVG](examples/diodes.en.svg) |
 | RC filter that smooths PWM | ★★☆☆☆ | [rc.glyph](examples/rc.glyph) | [SVG](examples/rc.en.svg) |
+| Even a direct wire from MCU to ADC blunts a signal | ★★☆☆☆ | [wire-direct.glyph](examples/wire-direct.glyph) | [SVG](examples/wire-direct.en.svg) |
+| A resistor between MCU and ADC blunts it more | ★★☆☆☆ | [wire-resistor.glyph](examples/wire-resistor.glyph) | [SVG](examples/wire-resistor.en.svg) |
 | Smoothing PWM twice | ★★☆☆☆ | [rc-two.glyph](examples/rc-two.glyph) | [SVG](examples/rc-two.en.svg) |
 | Holding back what stands still, letting through what swings | ★★☆☆☆ | [highpass.glyph](examples/highpass.glyph) | [SVG](examples/highpass.en.svg) |
 | The current in a coil cannot change at once | ★★☆☆☆ | [coil-current.glyph](examples/coil-current.glyph) | [SVG](examples/coil-current.en.svg) |
@@ -1078,6 +1082,8 @@ The difficulty goes from 1 to 5. ★1 has a few parts and a single thing to see,
 | Reading how bright it is with a phototransistor | ★☆☆☆☆ | [phototransistor.glyph](examples/phototransistor.glyph) | [SVG](examples/phototransistor.en.svg) |
 | A light that comes on in the dark | ★★☆☆☆ | [night-light.glyph](examples/night-light.glyph) | [SVG](examples/night-light.en.svg) |
 | Dividing the voltage of a battery only while it is read | ★★★☆☆ | [battery-sense.glyph](examples/battery-sense.glyph) | [SVG](examples/battery-sense.en.svg) |
+| Reading a voltage behind a large resistance | ★★★☆☆ | [adc-source.glyph](examples/adc-source.glyph) | [SVG](examples/adc-source.en.svg) |
+| A GND wire shared with a motor puts the reading off | ★★★☆☆ | [ground-shift.glyph](examples/ground-shift.glyph) | [SVG](examples/ground-shift.en.svg) |
 | Measuring how much light there is | ★★★☆☆ | [light-sensor.glyph](examples/light-sensor.glyph) | [SVG](examples/light-sensor.en.svg) |
 | The small current of light, as a voltage | ★★★☆☆ | [photodiode.glyph](examples/photodiode.glyph) | [SVG](examples/photodiode.en.svg) |
 | Reading temperature and humidity once they have been measured | ★★★☆☆ | [humidity.glyph](examples/humidity.glyph) | [SVG](examples/humidity.en.svg) |
@@ -1111,8 +1117,11 @@ The difficulty goes from 1 to 5. ★1 has a few parts and a single thing to see,
 | Receiving MIDI | ★★★☆☆ | [midi.glyph](examples/midi.glyph) | [SVG](examples/midi.en.svg) |
 | RS-485, past a source of noise | ★★★★☆ | [rs485.glyph](examples/rs485.glyph) | [SVG](examples/rs485.en.svg) |
 | CAN, with two that send at once | ★★★★☆ | [can.glyph](examples/can.glyph) | [SVG](examples/can.en.svg) |
-| Calming the ringing of a fast signal | ★★★☆☆ | [damping.glyph](examples/damping.glyph) | [SVG](examples/damping.en.svg) |
-| Stopping the reflections of a long line with a resistor | ★★★☆☆ | [reflection.glyph](examples/reflection.glyph) | [SVG](examples/reflection.en.svg) |
+| Crosstalk: the signal of the wire next to it gets in | ★★★☆☆ | [crosstalk.glyph](examples/crosstalk.glyph) | [SVG](examples/crosstalk.en.svg) |
+| Calming the ringing of a fast signal | ★★★★☆ | [damping.glyph](examples/damping.glyph) | [SVG](examples/damping.en.svg) |
+| The resistor that stops ringing goes to the side that sends | ★★★★☆ | [damper-side.glyph](examples/damper-side.glyph) | [SVG](examples/damper-side.en.svg) |
+| Stopping the reflections of a long line with a resistor | ★★★★☆ | [reflection.glyph](examples/reflection.glyph) | [SVG](examples/reflection.en.svg) |
+| Three ways to stop reflections: in series, in parallel, with a capacitor | ★★★★☆ | [termination-kinds.glyph](examples/termination-kinds.glyph) | [SVG](examples/termination-kinds.en.svg) |
 | Receiving the signal of a remote control, and reading it | ★★★☆☆ | [ir-receive.glyph](examples/ir-receive.glyph) | [SVG](examples/ir-receive.en.svg) |
 | Starting in download mode from USB | ★★★★☆ | [auto-reset.glyph](examples/auto-reset.glyph) | [SVG](examples/auto-reset.en.svg) |
 | More analog inputs with an IC on SPI | ★★★☆☆ | [adc-spi.glyph](examples/adc-spi.glyph) | [SVG](examples/adc-spi.en.svg) |
@@ -1306,7 +1315,9 @@ The difficulty goes from 1 to 5. ★1 has a few parts and a single thing to see,
 
 | Circuit | Difficulty | Text | Picture |
 |---|---|---|---|
-| A capacitor close to a part | ★★★☆☆ | [bypass.glyph](examples/bypass.glyph) | [SVG](examples/bypass.en.svg) |
+| Bypass capacitors: 0.1 µF close to a part | ★★★☆☆ | [bypass.glyph](examples/bypass.glyph) | [SVG](examples/bypass.en.svg) |
+| The distance of a bypass capacitor: 5 mm and 5 cm | ★★★★☆ | [bypass-distance.glyph](examples/bypass-distance.glyph) | [SVG](examples/bypass-distance.en.svg) |
+| The size of a bypass capacitor: what 0.1 µF and 47 µF do | ★★★★☆ | [bypass-bulk.glyph](examples/bypass-bulk.glyph) | [SVG](examples/bypass-bulk.en.svg) |
 | Keeping noise out of an analog supply | ★★★☆☆ | [bead.glyph](examples/bead.glyph) | [SVG](examples/bead.en.svg) |
 | From the supply going off to the stop | ★★☆☆☆ | [regulator.glyph](examples/regulator.glyph) | [SVG](examples/regulator.en.svg) |
 | What drains a battery while the MCU sleeps | ★★☆☆☆ | [sleep-regulator.glyph](examples/sleep-regulator.glyph) | [SVG](examples/sleep-regulator.en.svg) |

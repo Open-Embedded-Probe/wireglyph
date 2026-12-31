@@ -110,7 +110,13 @@ eeprom | 1 バイトずつ書ける。設定などの少ないデータに | Wri
 flash | 大きなデータに。消してから、まとめて書く | For large data. It is erased first and written in blocks`),
     way("ringing", "信号の乱れを抑える", "Keeping a signal clean", `
 damping | 出す側に直列の抵抗を入れる。いつも電流を使わない | A resistor in series at the sender. It takes no steady current
-reflection | 長い線の端の抵抗で、はね返りを消す | A resistor at the end of a long line stops the reflection`),
+reflection | 長い線の端の抵抗で、はね返りを消す | A resistor at the end of a long line stops the reflection
+termination-kinds | 3 つの方法（直列、並列、抵抗とコンデンサー）を並べて比べる | Three ways side by side: in series, in parallel, and with a capacitor`),
+    way("resistor-side", "抵抗を、線のどちら側に付けるか", "Which end of a line a resistor goes to", `
+damper-side | ダンピング抵抗は、信号を出す側。受ける側では、ほとんど効かない | A damping resistor goes to the side that sends. At the receiver it does little
+reflection | GND へつなぐ終端の抵抗は、受ける側の端 | A resistor that ends the line to GND goes to the far end
+rs485 | 2 本の間の終端は、いちばん遠い両端だけ。途中の機器には付けない | Between the two lines, at the two farthest ends only, and not at the devices along the way
+i2c-pullup | プルアップは、どこに付けても働く。バス全体で 1 組 | A pull-up works anywhere. One pair for the whole bus`),
   ] },
   { id: "g-sense", title: w("センサー", "Sensors"), ways: [
     way("temperature", "温度を測る", "Measuring temperature", `
@@ -209,6 +215,10 @@ power-switch | 使う時だけ、センサーの電源を入れる | Switch the 
 ldo-enable | レギュレーターごと止める | Stop the regulator itself
 sleep-regulator | 自分が使う電流の少ないレギュレーターを選ぶ | Choose a regulator that takes little itself
 soft-latch | ボタンで入れ、マイコンが自分で切る | Switched on by a button, and off by the MCU itself`),
+    way("capacitor-place", "電源のコンデンサーを、どこに置くか", "Where the capacitors of a supply go", `
+bypass | 0.1 µF を、どの IC にも 1 つずつ。まずはこれだけ | 0.1 µF for each IC. Begin with this
+bypass-distance | 0.1 µF は、電源端子のすぐそば。数 cm 離れると効かなくなる | The 0.1 µF goes right beside the supply pin. A few cm away it hardly helps
+bypass-bulk | 10 µF 以上の大きいものは、数 cm 離れてもよい。電流を多く使う部品の近くに足す | One of 10 µF or more may be a few cm away. Add it near a part that takes a lot of current`),
   ] },
   { id: "g-analog", title: w("増幅とフィルター", "Amplifiers and filters"), ways: [
     way("amplifiers", "オペアンプで大きくする", "A larger signal with an op-amp", `

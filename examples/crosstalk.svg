@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1422" height="498" viewBox="-198 0 1422 498" role="img" lang="ja">
+<title>隣の線の信号が入り込む：クロストーク</title>
+<desc>C1 10 pF 並んで走る線どうし（仮定）: X - P; R1 10 kΩ プルアップ: VDD - P; C2 10 pF 線と入力の容量（仮定）: P - GND; C3 10 pF 並んで走る線どうし（仮定）: X - Q; C4 10 pF 線と入力の容量（仮定）: Q - GND; MCU.CLK (output): X; MCU.OUT (output): Q; CHIP.SDA (input): P; CHIP.IN (input): Q</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.frame rect{stroke-width:1.4;stroke-dasharray:6 4}.frame text{font-weight:650}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env,.frame rect{stroke:#6a7280}.frame rect{fill:#f1f4f6}.frame .pin{fill:#1d222b}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env,.frame rect{stroke:#93a0b3}.frame rect{fill:#1b212d}.frame .pin{fill:#e4e8ef}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="-198" y="0" width="1422" height="498"/>
+<linearGradient id="CHIP-fill" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="CHIP-line" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M-170 110H-8A8 8 0 0 1 0 118V242A8 8 0 0 1 -8 250H-170" fill="url(#CHIP-fill)" stroke="url(#CHIP-line)" stroke-width="1.5"/>
+<linearGradient id="CHIP-2-fill" gradientUnits="userSpaceOnUse" x1="1196" y1="0" x2="1106" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="CHIP-2-line" gradientUnits="userSpaceOnUse" x1="1196" y1="0" x2="1106" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M1196 110H1034A8 8 0 0 0 1026 118V242A8 8 0 0 0 1034 250H1196" fill="url(#CHIP-2-fill)" stroke="url(#CHIP-2-line)" stroke-width="1.5"/>
+<linearGradient id="MCU-fill" gradientUnits="userSpaceOnUse" x1="1196" y1="0" x2="1106" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="MCU-line" gradientUnits="userSpaceOnUse" x1="1196" y1="0" x2="1106" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M1196 280H1034A8 8 0 0 0 1026 288V462A8 8 0 0 0 1034 470H1196" fill="url(#MCU-fill)" stroke="url(#MCU-line)" stroke-width="1.5"/>
+<g id="CHIP"><title>CHIP</title>
+  <g id="CHIP.SDA"><title>CHIP.SDA</title>
+  <path class="w" d="M0 180H-58"/>
+  <path class="s" d="M-58 165V195L-84 180Z"/>
+  <path class="a" d="M-84 180H-136"/>
+</g>
+  <text x="-14" y="135" text-anchor="end"><tspan class="id">CHIP</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+  <text class="pin" x="-10" y="171" text-anchor="end">SDA</text>
+</g>
+<g id="CHIP-2"><title>CHIP</title>
+  <g id="CHIP.IN"><title>CHIP.IN</title>
+  <path class="w" d="M1026 180H1084"/>
+  <path class="s" d="M1084 165V195L1110 180Z"/>
+  <path class="a" d="M1110 180H1162"/>
+</g>
+  <text x="1040" y="135" text-anchor="start"><tspan class="id">CHIP</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+  <text class="pin" x="1036" y="171" text-anchor="start">IN</text>
+</g>
+<g id="MCU"><title>MCU</title>
+  <g id="MCU.OUT"><title>MCU.OUT</title>
+  <path class="w" d="M1026 350H1084"/>
+  <path class="s" d="M1110 335V365L1084 350Z"/>
+  <path class="a" d="M1110 350H1162"/>
+</g>
+  <g id="MCU.CLK"><title>MCU.CLK</title>
+  <path class="w" d="M1026 400H1084"/>
+  <path class="s" d="M1110 385V415L1084 400Z"/>
+  <path class="a" d="M1110 400H1162"/>
+</g>
+  <text x="1040" y="305" text-anchor="start"><tspan class="id">MCU</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+  <text class="pin" x="1036" y="341" text-anchor="start">OUT</text>
+  <text class="pin" x="1036" y="391" text-anchor="start">CLK</text>
+</g>
+<g id="net-VDD"><title>VDD</title>
+  <path class="w" d="M80 50V85"/>
+</g>
+<g id="net-P"><title>P</title>
+  <path class="w" d="M0 180H420"/>
+  <path class="w" d="M80 145V180"/>
+  <path class="a as" d="M190 180V195"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="a as" d="M190 255V270"/>
+  <path class="a as" d="M780 255V270"/>
+</g>
+<g id="net-X"><title>X</title>
+  <path class="w" d="M480 180H630M650 300H982M550 300H650M550 180V300M982 400H1026M982 300V400"/>
+</g>
+<g id="net-Q"><title>Q</title>
+  <path class="w" d="M960 180H1026M690 180H960M1004 350H1026M1004 180V350"/>
+  <path class="a as" d="M780 180V195"/>
+</g>
+<path class="s" d="M68 50H92"/>
+<text x="80" y="40" text-anchor="middle"><tspan class="id">VDD</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+<path class="a" d="M179 270H201M183 275H197M187 280H193"/>
+<path class="a" d="M769 270H791M773 275H787M777 280H783"/>
+<g id="C1"><title>C1</title>
+  <g transform="translate(450 180) rotate(-90) scale(1 -1)"><path class="a as" d="M0 -30V-4M0 4V30"/><path class="a" d="M-14 -4H14M-14 4H14"/></g>
+  <text x="450" y="160" text-anchor="middle"><tspan class="id">C1</tspan><tspan class="v" dx="6">10 pF</tspan></text>
+  <text class="n" x="450" y="210" text-anchor="middle">並んで走る線どうし（仮定）</text>
+</g>
+<g id="R1"><title>R1</title>
+  <g transform="translate(80 115)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="100" y="101" text-anchor="start">R1</text>
+  <text class="v" x="100" y="120" text-anchor="start">10 kΩ</text>
+  <text class="n" x="100" y="139" text-anchor="start">プルアップ</text>
+</g>
+<g id="C2"><title>C2</title>
+  <g transform="translate(190 225)"><path class="a as" d="M0 -30V-4M0 4V30"/><path class="a" d="M-14 -4H14M-14 4H14"/></g>
+  <text class="id" x="214" y="221" text-anchor="start">C2</text>
+  <text class="v" x="214" y="240" text-anchor="start">10 pF</text>
+  <text class="n" x="214" y="259" text-anchor="start">線と入力の容量（仮定）</text>
+</g>
+<g id="C3"><title>C3</title>
+  <g transform="translate(660 180) rotate(-90)"><path class="a as" d="M0 -30V-4M0 4V30"/><path class="a" d="M-14 -4H14M-14 4H14"/></g>
+  <text x="660" y="160" text-anchor="middle"><tspan class="id">C3</tspan><tspan class="v" dx="6">10 pF</tspan></text>
+  <text class="n" x="660" y="210" text-anchor="middle">並んで走る線どうし（仮定）</text>
+</g>
+<g id="C4"><title>C4</title>
+  <g transform="translate(780 225)"><path class="a as" d="M0 -30V-4M0 4V30"/><path class="a" d="M-14 -4H14M-14 4H14"/></g>
+  <text class="id" x="804" y="221" text-anchor="start">C4</text>
+  <text class="v" x="804" y="240" text-anchor="start">10 pF</text>
+  <text class="n" x="804" y="259" text-anchor="start">線と入力の容量（仮定）</text>
+</g>
+<circle class="dot" cx="80" cy="180" r="3.6"/>
+<circle class="dot" cx="190" cy="180" r="3.6"/>
+<circle class="dot" cx="550" cy="180" r="3.6"/>
+<circle class="dot" cx="780" cy="180" r="3.6"/>
+<circle class="dot" cx="1004" cy="180" r="3.6"/>
+<text class="net" x="135" y="171" text-anchor="middle">P</text>
+<text class="net" x="590" y="171" text-anchor="middle">X</text>
+<text class="net" x="870" y="171" text-anchor="middle">Q</text>
+</svg>

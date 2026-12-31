@@ -1,0 +1,78 @@
+title 隣の線の信号が入り込む：クロストーク
+power VDD 3.3
+C1    X  P   10p  assumed "並んで走る線どうし"
+R1    VDD P  10k  "プルアップ"
+C2    P  GND 10p  assumed "線と入力の容量"
+C3    X  Q   10p  assumed "並んで走る線どうし"
+C4    Q  GND 10p  assumed "線と入力の容量"
+part MCU  3.3V
+part CHIP 3.3V
+pin MCU.CLK  X  output 40
+pin MCU.OUT  Q  output 40
+pin CHIP.SDA P  input
+pin CHIP.IN  Q  input
+
+@drive
+  time 2u
+  MCU.CLK on 0.3u..0.8u 1.3u..1.8u
+  MCU.OUT on 0..2u
+
+@show
+  slider R1 1k..100k
+  slider C1 C3 0.5p..30p
+  wave X P Q
+  zoom 0.78u..0.9u "隣が下がった時"
+  at 0.81u
+  measure low P min 2.31
+  measure low Q min 2.31
+  note "隣どうしに並んだ線の間にも、小さなコンデンサー（C1、C3）ができています。CLK が急に変わると、そこを通って電荷が動き、変わらないはずの隣の線も動きます。クロストークと呼びます。"
+  note "同じだけ押されても、線を保つ力で結果が違います。左の P は 10 kΩ のプルアップだけなので、大きく動いて、なかなか戻りません。右の Q は MCU の出力が強く保っているので、すぐに戻ります。"
+  note "I2C やボタンの線のように、抵抗だけで High を保つ線が、いちばん影響を受けます。速い信号の線と並べて束ねないのが、いちばん簡単な対策です。"
+
+@learn
+  need capacitor stray pull-up output-pin noise
+  why "なぜ、つながっていない線が動くのか" "コンデンサーは、直流は通しませんが、片側の電圧が急に変わると、反対側も同じだけ動かそうとします。並んだ 2 本の線は、薄い板 2 枚のコンデンサーと同じです。どこまで動くかは、線の間の容量と、GND との間の容量の分け合いで決まります。"
+  why "なぜ間に GND の線を入れると効くのか" "隣の線からの電荷が、GND の線に吸い取られるからです。線どうしの容量が減り、GND との容量が増えるので、二重に効きます。平たいケーブルで信号と GND を 1 本おきに並べるのは、このためです。"
+  care "束ねる長さを短くする" "線どうしの容量は、並んで走る長さに比例し、離すと減ります。ジャンパー線をきれいに束ねると、見た目はよくても、影響は大きくなります。モーターや PWM の線は、特に離します。"
+  care "プルアップを小さくしても、最初の落ち込みは同じ" "R1 を小さくすると、早く戻るようになりますが、落ちる深さはほとんど変わりません。深さを減らすには、線どうしの容量を減らすか、入力の側に小さなコンデンサーを足します。"
+  care "上にも動く" "CLK が上がる時は、P が電源の電圧を超えます。入力の端子は、中のダイオードでこれを逃がすので、小さな容量なら壊れません。図には、このダイオードは入っていません。"
+  step 0.28u "CLK は Low です。P はプルアップで {V(P)}、Q は出力の High で {V(Q)} です。C1 と C3 の両端には、CLK との差がかかっています。"
+  step 0.79u "CLK が High になって、しばらくたちました。P は {V(P)} まで戻ってきています。"
+  step 0.803u "CLK が Low に下がりました。C1 が P から電荷を引き抜き、P は {V(P)} まで落ちます。Q も {V(Q)} まで動きましたが、MCU の出力が {I(MCU.OUT)} を出して支えています。"
+  step 0.81u "10 ns 後です。Q はもう {V(Q)} に戻りました。P は、R1 から {I(R1)} しか入ってこないので、{V(P)} のままです。"
+  step 0.81u C1=1p C3=1p "線を離すか、間に GND を入れて、線どうしの容量を 1 pF に減らしました。P は {V(P)} で、わずかしか動きません。"
+  step 0.81u C1=25p C3=25p "もっと長く並べて、25 pF にした場合です。P は {V(P)} まで落ち、Low と読まれる高さに近づきます。R1 が大きいほど、この時間が長く続きます。"
+  calc CHIP * C1 / (C1 + C2) V "P が動く大きさです。CLK の変化を、C1 と C2 で分け合います。"
+  calc V(P)@0.79u - V(P)@0.803u V "図の計算での、P の落ち方です。"
+  calc R1 * (C1 + C2) s "P が戻るまでの時定数です。R1 を小さくすると、短くなります。"
+  calc 40Ω * (C3 + C4) s "Q の時定数です。端子の中の抵抗が小さいので、数百分の 1 で済みます。"
+
+@style
+  lang ja
+
+@text en
+  title Crosstalk: the signal of the wire next to it gets in
+  C1 "two wires side by side"
+  R1 "pull-up"
+  C2 "wire and input"
+  C3 "two wires side by side"
+  C4 "wire and input"
+  zoom "when the neighbour falls"
+  note "Two wires that run side by side make a small capacitor between them (C1 and C3). When CLK changes fast, charge moves through it, and a neighbour that should stay still moves too. This is called crosstalk."
+  note "Pushed just as hard, they do not fare the same. P on the left is held only by a pull-up of 10 kΩ; it moves a lot and is slow to come back. Q on the right is held firmly by an output of the MCU and is back at once."
+  note "Lines that a mere resistor keeps High, such as those of I2C or a button, suffer most. The easiest cure is not to bundle them with fast signals."
+  why "Why a wire moves that is not joined" "A capacitor lets no steady current through, but when one side changes fast it tries to move the other side as well. Two wires side by side are like the two plates of a capacitor. How far the second one moves depends on how the capacitance between them compares with that to GND."
+  why "Why a GND wire in between helps" "It takes up the charge that comes from the neighbour. There is less capacitance between the two signals and more to GND, so it helps twice over. That is why flat cables have GND at every other wire."
+  care "Keep the bundled length short" "The capacitance grows with the length they run side by side, and falls as they are moved apart. Neatly bundled jumper wires look good but make it worse. Keep the wires of motors and PWM well away."
+  care "A smaller pull-up does not make the dip smaller" "With a smaller R1 the line is back sooner, but it falls almost as far. To make the dip smaller, lower the capacitance between the wires, or add a small capacitor at the input."
+  care "It goes up as well" "When CLK rises, P goes above the supply. An input has diodes inside that lead this off, and with so little capacitance no harm is done. Those diodes are not in the picture."
+  step "CLK is Low. The pull-up holds P at {V(P)}, and the output holds Q at {V(Q)}. C1 and C3 have the difference to CLK across them."
+  step "CLK has been High for a while, and P has come back to {V(P)}."
+  step "CLK falls to Low. C1 pulls charge out of P, which drops to {V(P)}. Q has moved to {V(Q)} too, but the output of the MCU holds it up with {I(MCU.OUT)}."
+  step "After 10 ns Q is back at {V(Q)}. P gets only {I(R1)} through R1 and is still at {V(P)}."
+  step "Wires farther apart, or with GND in between: 1 pF between them. P is at {V(P)} and has moved only a little."
+  step "Side by side for longer: 25 pF. P falls to {V(P)}, close to what is read as Low. The larger R1, the longer that lasts."
+  calc "How far P moves. C1 and C2 share the change of CLK."
+  calc "How far P falls in the simulation."
+  calc "The time constant with which P comes back. A smaller R1 makes it shorter."
+  calc "The time constant of Q. The resistance inside the pin is small, so it is a few hundred times shorter."

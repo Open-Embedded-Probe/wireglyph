@@ -1,0 +1,83 @@
+title バイパスコンデンサーの大きさ：0.1 µF と 47 µF の役割
+power VIN 3.3
+L1     VIN VCC 10u 0.1   assumed "電源が追いつくまでの遅れ"
+C1     VCC GND 100n      "すぐそばの 0.1 µF"
+L2     VCC N   50n 50m   "5 cm の配線"
+C2     N   GND 47u       "補助の大きなコンデンサー"
+C3     VCC GND 1n        assumed "IC の中の容量"
+LOAD1  VCC S   300mA 3.3V assumed "無線の送信"
+part IC 3.3V
+pin IC.S  S  open-drain 0.5 "動作"
+
+@drive
+  time 200u
+  IC.S on 20u..120u
+
+@show
+  toggle C1
+  toggle C2
+  slider C1 10n..1u
+  slider C2 1u..470u
+  wave VCC
+  zoom 19.5u..23.5u "動いた瞬間"
+  zoom 15u..80u "電源が追いつくまで"
+  at 20.05u
+  measure low VCC min 3
+  note "無線の送信のように、300 mA を急に、しかも 0.1 ms の間使う部品の電源です。コンデンサーは 2 種類あり、受け持つ時間が違います。C1 と C2 を 1 つずつ外して、比べてみてください。"
+  note "すぐそばの 0.1 µF（C1）は、動いた瞬間の、数十 ns までを受け持ちます。すぐに届きますが、持っている電気はわずかです。"
+  note "少し離れた 47 µF（C2）は、その後の、電源が追いつくまでの数十 µs を受け持ちます。たくさん持っていますが、届くまでに時間がかかります。2 つがそろって、初めて電圧が保たれます。"
+
+@learn
+  need capacitor inductor bypass stray charge
+  need "電源が追いつくまでの遅れ" "レギュレーターや USB の電源は、電流が急に増えると、少し遅れて出力を増やします。長いケーブルのコイルの働きも、遅れのもとです。図では、この遅れを 10 µH のコイルで表しています。"
+  why "なぜ、大きい方だけでは足りないのか" "47 µF は 5 cm 離れた所にあり、その線がコイルの働きをします。最初の数十 ns は届きません。大きなコンデンサーは体も大きく、中にもコイルの働きと抵抗があるので、もともと速い変化が苦手です。"
+  why "なぜ、小さい方だけでは足りないのか" "0.1 µF が持っている電気では、300 mA を 0.1 µs 出すだけで 0.3 V 下がります。電源が追いつくまでの数十 µs は、とても持ちこたえられません。"
+  care "置く場所は、小さいものほど近く" "0.1 µF は IC の電源端子のすぐ隣、10〜47 µF は数 cm 以内で、電流を多く使う部品の近くに置きます。大きい方は、近くのいくつかの IC で 1 つを分け合ってもかまいません。"
+  care "補助のコンデンサーが特に要る部品" "Wi-Fi や携帯電話の通信モジュール、モーター、サーボ、たくさんの RGB LED です。ESP32 が Wi-Fi を始めた時に再起動する、サーボが動くとリセットする、という時は、その部品のそばに 100〜470 µF を足してみます。"
+  care "大きくすればよい、でもない" "電源を入れた瞬間、空のコンデンサーには大きな電流が流れ込みます。USB から電源をもらう機器では、つないだ瞬間に見える容量を 10 µF までにする決まりがあります。もっと要る時は、ゆっくり入れる回路を足します。"
+  care "種類と耐圧も確かめる" "電解コンデンサーは大きな容量が安く手に入りますが、向きがあり、寒さと古さで弱ります。セラミックは速くて長持ちですが、電圧をかけると容量が減ります。どちらも、耐圧は使う電圧の 2 倍ほどを選びます。"
+  step 19u "休んでいる間です。VCC は {V(VCC)} で、どのコンデンサーも満たされています。"
+  step 20.02u "動き始めて 20 ns です。{I(LOAD1)} のほとんどは、すぐそばの C1 が {I(C1)} 出しています。C2 からの電流は、5 cm の線を通るので、まだ {I(L2)} です。電源からは、まだほとんど来ていません。"
+  step 21u "1 µs たつと、主役が入れ替わります。C2 から {I(L2)} が届いていて、VCC は {V(VCC)} です。電源からは、まだ {I(L1)} です。"
+  step 60u "40 µs たって、電源からの電流が {I(L1)} まで増えました。C2 は、この間を持ちこたえて、VCC を {V(VCC)} に保っています。"
+  step 20.02u C1=off "0.1 µF を外しました。動いた瞬間に出せるのは、IC の中のわずかな容量だけなので、VCC は {V(VCC)} まで落ちます。47 µF があっても、間に合いません。"
+  step 21.5u C2=off "今度は 47 µF を外しました。動いた瞬間は 0.1 µF が支えますが、すぐに使い切って、1.5 µs 後には {V(VCC)} まで落ちます。マイコンなら、とっくに止まっています。"
+  calc 300mA * 100ns / C1 V "0.1 µF だけで、300 mA を 0.1 µs 出した時に下がる電圧です。"
+  calc 300mA * 30us / C2 V "47 µF だけで、300 mA を 30 µs 出した時に下がる電圧です。電源が追いつくまで、これくらいで済みます。"
+  calc 300mA * sqrt(L1 / C2) V "電源の遅れと C2 から求めた、落ち込みの目安です。線や電源の抵抗のおかげで、実際はこれより小さくなります。"
+  calc 300mA * 30us / 0.1V F "逆に、30 µs の間 300 mA を出して、0.1 V しか下げないために要る容量です。余裕を見て、大きめを選びます。"
+
+@style
+  lang ja
+
+@text en
+  title The size of a bypass capacitor: what 0.1 µF and 47 µF do
+  L1 "delay until the supply catches up"
+  C1 "0.1 µF right beside it"
+  L2 "5 cm of wire"
+  C2 "the large one for support"
+  C3 "capacitance inside the IC"
+  LOAD1 "a radio that sends"
+  IC.S "at work"
+  zoom "the moment it starts"
+  zoom "until the supply catches up"
+  note "The supply of a part that suddenly takes 300 mA, and does so for 0.1 ms, as a radio does when it sends. There are two kinds of capacitors, and each looks after a different stretch of time. Take out C1 and C2 one at a time and compare."
+  note "The 0.1 µF right beside it (C1) looks after the first moment, up to some tens of ns. It delivers at once but holds little."
+  note "The 47 µF a little farther off (C2) looks after what follows, the tens of µs until the supply catches up. It holds a lot but takes time to deliver. Only the two together keep the voltage up."
+  need "The delay until the supply catches up" "When more current is asked for all at once, a regulator or a USB supply takes a while to give it. The coil in a long cable adds to that. Here a coil of 10 µH stands for the whole delay."
+  why "Why the large one alone is not enough" "The 47 µF is 5 cm away, and the wire acts as a coil, so nothing arrives for the first tens of ns. A large capacitor is also large in size, with some coil and resistance of its own inside, and is not good at fast changes anyway."
+  why "Why the small one alone is not enough" "Giving 300 mA for just 0.1 µs lowers 0.1 µF by 0.3 V. It cannot possibly last the tens of µs until the supply catches up."
+  care "The smaller, the closer" "The 0.1 µF goes right beside the supply pin of the IC. The 10 to 47 µF go within a few cm, near the part that takes the most current. Several ICs close together may share a large one."
+  care "Parts that need the large one most" "Wi-Fi and mobile phone modules, motors, servos, and RGB LEDs in large numbers. If an ESP32 restarts as Wi-Fi begins, or a reset comes whenever a servo moves, try adding 100 to 470 µF beside that part."
+  care "Larger is not always better" "When the power comes on, a large current rushes into empty capacitors. A device that takes its power from USB may show no more than 10 µF at the moment it is plugged in. If you need more, add a circuit that turns it on slowly."
+  care "Check the kind and the voltage rating too" "Electrolytic capacitors give a lot for little money, but have a right way round and get weaker with cold and age. Ceramic ones are fast and last long, but lose capacitance under voltage. Either way, choose about twice the voltage you use."
+  step "At rest. VCC is at {V(VCC)} and all the capacitors are full."
+  step "It started 20 ns ago. Most of the {I(LOAD1)} comes from C1 right beside it, {I(C1)}. The current from C2 has 5 cm to go and is still at {I(L2)}, and the supply gives next to nothing yet."
+  step "After 1 µs another one has taken over. C2 delivers {I(L2)}, and VCC is at {V(VCC)}. The supply is still at {I(L1)}."
+  step "After 40 µs the supply has come up to {I(L1)}. C2 has held out until now and kept VCC at {V(VCC)}."
+  step "Without the 0.1 µF, only the little capacitance inside the IC can give anything at the first moment, and VCC falls to {V(VCC)}. The 47 µF is there, but too late."
+  step "Now without the 47 µF. The 0.1 µF holds the first moment but is soon used up, and after 1.5 µs VCC is down at {V(VCC)}. An MCU would have stopped long ago."
+  calc "How much 0.1 µF alone loses by giving 300 mA for 0.1 µs."
+  calc "How much 47 µF alone loses by giving 300 mA for 30 µs. No more than this until the supply catches up."
+  calc "The dip as estimated from the delay of the supply and C2. The resistance of the wires and the supply makes it smaller in practice."
+  calc "The other way round: the capacitance to give 300 mA for 30 µs and lose only 0.1 V. Choose a larger one to be on the safe side."

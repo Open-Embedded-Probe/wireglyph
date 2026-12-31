@@ -1,0 +1,50 @@
+title MCU と ADC の線に、LED を足す
+R1    A   VF   330
+LED1  VF  GND  2V 20mA max 30mA
+part MCU  3.3V max 25mA
+part ADC  3.3V
+pin MCU.PA5  A  output 25
+pin ADC.IN   A  analog 12bit
+
+@drive
+  time 40m
+  MCU.PA5 on 10m..20m 30m..40m
+
+@show
+  slider R1 1..10k
+  wave A LED1
+  measure high A min 3
+  measure current LED1 max 20m
+  note "1 本の線に、抵抗と LED を足しました。High の間だけ、LED が光ります。"
+  note "変わったことがもう 1 つあります。High の時の A が、3.3 V より少し低くなりました。端子から電流が流れ出すと、端子の中の小さな抵抗で、電圧が少し減るからです。"
+  note "R1 のつまみを小さくしてみてください。電流が増えて明るくなり、その分、A の電圧はさらに下がります。"
+
+@learn
+  need voltage current ohm led output-pin
+  why "なぜ、線だけの時は下がらなかったのか" "ADC は電流をほとんど取らないからです。電流が流れなければ、抵抗があっても電圧は減りません。LED は電流を取るので、端子の中の 25 Ω（仮定）の分が見えてきます。"
+  care "High の電圧は、流す電流で変わる" "データシートの High の電圧は、「8 mA まで流した時に」のような条件つきで書いてあります。1 つの端子に LED やいろいろな部品をつなぐほど、High は低くなります。"
+  care "正確に読む線に、LED を付けない" "High か Low かを見るだけなら、少し下がっても困りません。電圧の値を正しく測りたい線では、LED は別の端子に付けます。"
+  step 5m "PA5 は Low です。電流は流れず、LED1 は消えています。A は {V(A)} です。"
+  step 15m "PA5 が High になりました。端子から {I(R1)} が R1 と LED1 を通って GND へ流れ、LED1 が光ります。A は {V(A)} で、3.3 V に少し届きません。"
+  step 15m R1=100 "R1 を 100 Ω に減らすと、電流は {I(R1)} に増えて明るくなります。その代わり、A は {V(A)} まで下がります。"
+  step 25m "PA5 が Low に戻ると、電流が止まり、LED1 は消えます。"
+  calc I(R1)@15m * 25Ω V "端子の中の抵抗で減る電圧です。電流 × 抵抗、つまりオームの法則です。"
+  calc MCU - I(R1)@15m * 25Ω V "電源の 3.3 V から引くと、A の電圧になります。"
+
+@style
+  lang ja
+
+@text en
+  title An LED on the wire from MCU to ADC
+  note "A resistor and an LED have been added to the wire. The LED is lit while the pin is High."
+  note "Something else has changed too: a High on A is now a little below 3.3 V. A current flows out of the pin, and the small resistance inside the pin takes some of the voltage."
+  note "Make R1 smaller with the slider. More current flows, the LED gets brighter, and A falls a little further."
+  why "Why the bare wire lost nothing" "The ADC takes next to no current, and without a current a resistance takes no voltage. The LED does take one, and so the 25 Ω inside the pin (assumed) begins to show."
+  care "The voltage of a High depends on the current" "A datasheet gives it with a condition, such as “at up to 8 mA”. The more LEDs and other parts there are on one pin, the lower its High."
+  care "No LED on a line to be measured exactly" "To tell High from Low, a small loss does no harm. Where the voltage itself matters, put the LED on another pin."
+  step "PA5 is Low. No current flows, LED1 is dark, and A is at {V(A)}."
+  step "PA5 has gone High. {I(R1)} flow from the pin through R1 and LED1 to GND, and LED1 is lit. A is at {V(A)}, a little short of 3.3 V."
+  step "With 100 Ω for R1 the current grows to {I(R1)} and the LED is brighter. In return A falls to {V(A)}."
+  step "PA5 goes back to Low, the current stops, and LED1 goes dark."
+  calc "What the resistance inside the pin takes: the current times the resistance, by Ohm’s law."
+  calc "Taken from the 3.3 V of the supply, this leaves the voltage of A."

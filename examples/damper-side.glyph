@@ -1,0 +1,63 @@
+title 揺れを抑える抵抗は、信号を出す側に付ける
+R1    P1 M1  33   "出す側に付けた"
+TL1   M1 E1  50 1ns  "20 cm の配線"
+C1    E1 GND 5p   assumed "相手の入力"
+TL2   P2 M2  50 1ns  "20 cm の配線"
+R2    M2 E2  33   "受ける側に付けた"
+C2    E2 GND 5p   assumed "相手の入力"
+part MCU  3.3V
+pin MCU.CLK1 P1 output 20
+pin MCU.CLK2 P2 output 20
+
+@drive
+  time 100n
+  MCU.CLK1 on 10n..50n
+  MCU.CLK2 on 10n..50n
+
+@show
+  slider R1 R2 1..330
+  wave E1 E2
+  zoom 9n..30n "立ち上がり"
+  at 12.5n
+  measure high E1 max 3.6
+  measure high E2 max 3.6
+  note "同じ抵抗を、上は信号を出す MCU のすぐそばに、下は受ける相手のすぐそばに付けました。揺れが止まるのは、上だけです。"
+  note "下では、信号が抵抗の手前の、線の端ではね返ります。抵抗には電流がほとんど流れないので、揺れを弱められません。"
+  note "直列に入れる抵抗（ダンピング抵抗）は、信号を出す側に付けます。22〜47 Ω がよく使われます。"
+
+@learn
+  need output-pin resonance termination
+  why "なぜ出す側だと止まるのか" "速い信号には、線が 50 Ω ほどの抵抗に見えます。端子の中の 20 Ω に R1 を足すと、ちょうど同じくらいになります。すると信号は半分の高さで線に入り、端で 2 倍になって 3.3 V に届きます。戻ってきた分は R1 が吸い取るので、もうはね返りません。"
+  care "MISO は、相手の部品の側に付ける" "SPI の CLK と MOSI は、マイコンが出すのでマイコンの側です。MISO は相手が出すので、相手の側に付けます。どの線でも「その信号を出している端子のそば」です。向きが入れ替わる線では、両方の端に小さめの抵抗を入れることもあります。"
+  care "端子から 1〜2 cm のうちに付ける" "端子から抵抗までの線も、信号をはね返します。抵抗を線の途中に置くと、効き目が減ります。"
+  step 10.5n "High になって 0.5 ns です。信号はまだ線の途中で、端の E1 も E2 も {V(E1)} です。線の入り口は、上の M1 が {V(M1)}、下の P2 が {V(P2)} です。上は、ほぼ半分の高さで入っています。"
+  step 12.5n "信号が端に着きました。上の E1 は、半分の 2 倍で {V(E1)} です。下の E2 は、高い信号が 2 倍になろうとするので、{V(E2)} まで行きすぎます。R2 に流れているのは {I(R2)} だけです。"
+  step 15n "はね返りが、線を行って帰ってきました。上の E1 は {V(E1)} で落ち着いています。下の E2 は、{V(E2)} まで戻されて、まだ揺れています。"
+  step 12.5n R1=1 "抵抗を両方とも 1 Ω にすると、上の E1 も {V(E1)} まで行きすぎます。上の線の揺れを止めていたのは R1 です。"
+  calc 50Ω - 20Ω Ω "線の 50 Ω から、端子の中の 20 Ω を引いた値が、R1 の目安です。近い値の 33 Ω を選んでいます。"
+  calc MCU * 50Ω / (R1 + 20Ω + 50Ω) V "上の線に入る信号の高さです。端で 2 倍になって、ほぼ 3.3 V になります。"
+
+@style
+  lang ja
+
+@text en
+  title The resistor that stops ringing goes to the side that sends
+  R1 "at the sender"
+  TL1 "20 cm of wire"
+  C1 "input at the far end"
+  TL2 "20 cm of wire"
+  R2 "at the receiver"
+  C2 "input at the far end"
+  zoom "the rise"
+  note "The same resistor, at the top right beside the MCU that sends the signal, at the bottom right beside the part that receives it. Only the upper one stops the ringing."
+  note "At the bottom the signal bounces at the end of the wire, before the resistor. Hardly any current flows through it, so it cannot weaken the ringing."
+  note "A resistor in series (a damping resistor) goes to the side that sends. 22 to 47 Ω are common."
+  why "Why it works at the sender" "To a fast signal the wire looks like a resistance of about 50 Ω, and R1 with the 20 Ω inside the pin comes to about the same. The signal enters the wire at half its height and doubles at the end, to 3.3 V. R1 takes up what comes back, so it does not bounce again."
+  care "For MISO it goes beside the other part" "With SPI, the MCU sends CLK and MOSI, so theirs go beside the MCU. The other part sends MISO, so that one goes over there. For any line it is beside the pin that sends the signal. Where the direction changes, a smaller one is sometimes put at each end."
+  care "Within 1 to 2 cm of the pin" "The piece of wire between the pin and the resistor bounces the signal too. Somewhere along the way the resistor does less."
+  step "It is 0.5 ns after the change to High. The signal is still on its way, and the far ends E1 and E2 are both at {V(E1)}. At the near ends M1 at the top is at {V(M1)} and P2 at the bottom at {V(P2)}: into the upper wire goes about half the height."
+  step "The signal has got to the far end. At the top E1 is at twice the half, {V(E1)}. At the bottom a higher signal tries to double, and E2 goes too far, to {V(E2)}. Only {I(R2)} flow through R2."
+  step "What bounced has been to the sender and back. At the top E1 has settled at {V(E1)}. At the bottom E2 is thrown back to {V(E2)} and goes on ringing."
+  step "With only 1 Ω for both resistors, E1 at the top goes up to {V(E1)} as well. It was R1 that kept the upper wire still."
+  calc "The 50 Ω of the wire less the 20 Ω inside the pin is the guide for R1. 33 Ω is a value close to it."
+  calc "The height of the signal that enters the upper wire. Doubled at the far end it is about 3.3 V."

@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1022" height="518" viewBox="-198 0 1022 518" role="img" lang="ja">
+<title>バイパスコンデンサーの距離：5 mm と 5 cm の違い</title>
+<desc>L1 100 nH 100 mΩ 電源まで 10 cm: VDD - V1; L2 5 nH 10 mΩ 5 mm: V1 - N1; C1 100 nF: N1 - GND; C2 1 nF IC の中の容量（仮定）: V1 - GND; LOAD1 100 mA (3.3 V) IC の中身（仮定）: V1 - S1; L3 100 nH 100 mΩ 電源まで 10 cm: VDD - V2; L4 50 nH 50 mΩ 5 cm: V2 - N2; C3 100 nF: N2 - GND; C4 1 nF IC の中の容量（仮定）: V2 - GND; LOAD2 100 mA (3.3 V) IC の中身（仮定）: V2 - S2; IC.S1 (open-drain): S1; IC.S2 (open-drain): S2</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.frame rect{stroke-width:1.4;stroke-dasharray:6 4}.frame text{font-weight:650}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env,.frame rect{stroke:#6a7280}.frame rect{fill:#f1f4f6}.frame .pin{fill:#1d222b}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env,.frame rect{stroke:#93a0b3}.frame rect{fill:#1b212d}.frame .pin{fill:#e4e8ef}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="-198" y="0" width="1022" height="518"/>
+<linearGradient id="IC-fill" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="IC-line" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M-170 110H-8A8 8 0 0 1 0 118V482A8 8 0 0 1 -8 490H-170" fill="url(#IC-fill)" stroke="url(#IC-line)" stroke-width="1.5"/>
+<g id="IC"><title>IC</title>
+  <g id="IC.S1"><title>IC.S1</title>
+  <path class="w" d="M0 180H-50V206M-50 238V270"/>
+  <path class="s" d="M-50 206H-69M-50 238H-69M-69 200V244M-77 204V240"/>
+  <path class="si" d="M-53 238L-62 233.5V242.5Z"/>
+  <path class="a gate" d="M-77 222H-154"/>
+  <path class="s" d="M-61 270H-39M-57 275H-43M-53 280H-47"/>
+</g>
+  <g id="IC.S2"><title>IC.S2</title>
+  <path class="w" d="M0 370H-50V396M-50 428V460"/>
+  <path class="s" d="M-50 396H-69M-50 428H-69M-69 390V434M-77 394V430"/>
+  <path class="si" d="M-53 428L-62 423.5V432.5Z"/>
+  <path class="a gate" d="M-77 412H-154"/>
+  <path class="s" d="M-61 460H-39M-57 465H-43M-53 470H-47"/>
+</g>
+  <text x="-14" y="135" text-anchor="end"><tspan class="id">IC</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+  <text class="pin" x="-10" y="171" text-anchor="end">S1</text>
+  <text class="n" x="-154" y="213" text-anchor="start">動作</text>
+  <text class="pin" x="-10" y="361" text-anchor="end">S2</text>
+  <text class="n" x="-154" y="403" text-anchor="start">動作</text>
+</g>
+<g id="net-S1"><title>S1</title>
+  <path class="w" d="M0 180H120"/>
+</g>
+<g id="net-VDD"><title>VDD</title>
+  <path class="w" d="M300 50V85"/>
+  <path class="w" d="M300 240V275"/>
+</g>
+<g id="net-V1"><title>V1</title>
+  <path class="w" d="M180 180H570"/>
+  <path class="w" d="M300 145V180"/>
+  <path class="a as" d="M410 180V195"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="a as" d="M410 255V270"/>
+  <path class="w" d="M720 255V270"/>
+  <path class="a as" d="M410 445V460"/>
+  <path class="w" d="M720 445V460"/>
+</g>
+<g id="net-N1"><title>N1</title>
+  <path class="w" d="M630 180H720"/>
+  <path class="w" d="M720 180V195"/>
+</g>
+<g id="net-S2"><title>S2</title>
+  <path class="w" d="M0 370H120"/>
+</g>
+<g id="net-V2"><title>V2</title>
+  <path class="w" d="M180 370H570"/>
+  <path class="w" d="M300 335V370"/>
+  <path class="a as" d="M410 370V385"/>
+</g>
+<g id="net-N2"><title>N2</title>
+  <path class="w" d="M630 370H720"/>
+  <path class="w" d="M720 370V385"/>
+</g>
+<path class="s" d="M288 50H312"/>
+<text x="300" y="40" text-anchor="middle"><tspan class="id">VDD</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+<path class="a" d="M399 270H421M403 275H417M407 280H413"/>
+<path class="s" d="M709 270H731M713 275H727M717 280H723"/>
+<path class="s" d="M288 240H312"/>
+<text x="300" y="230" text-anchor="middle"><tspan class="id">VDD</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+<path class="a" d="M399 460H421M403 465H417M407 470H413"/>
+<path class="s" d="M709 460H731M713 465H727M717 470H723"/>
+<g id="LOAD1"><title>LOAD1</title>
+  <g transform="translate(150 180) rotate(-90) scale(1 -1)"><path class="a as" d="M0 -30V-25M0 25V30"/><path class="a load" d="M-16 -25H16V25H-16Z"/></g>
+  <text class="n" x="150" y="184.5" text-anchor="middle">負荷</text>
+  <text x="150" y="160" text-anchor="middle"><tspan class="id">LOAD1</tspan><tspan class="v" dx="6">100 mA (3.3 V)</tspan></text>
+  <text class="n" x="150" y="210" text-anchor="middle">IC の中身（仮定）</text>
+</g>
+<g id="L2"><title>L2</title>
+  <g transform="translate(600 180) rotate(-90)"><path class="w" d="M0 -30V-24M0 24V30"/><path class="s" d="M0 -24a8 8 0 0 1 0 16a8 8 0 0 1 0 16a8 8 0 0 1 0 16"/></g>
+  <text x="600" y="160" text-anchor="middle"><tspan class="id">L2</tspan><tspan class="v" dx="6">5 nH 10 mΩ</tspan></text>
+  <text class="n" x="600" y="210" text-anchor="middle">5 mm</text>
+</g>
+<g id="L1"><title>L1</title>
+  <g transform="translate(300 115)"><path class="w" d="M0 -30V-24M0 24V30"/><path class="s" d="M0 -24a8 8 0 0 1 0 16a8 8 0 0 1 0 16a8 8 0 0 1 0 16"/></g>
+  <text class="id" x="320" y="101" text-anchor="start">L1</text>
+  <text class="v" x="320" y="120" text-anchor="start">100 nH 100 mΩ</text>
+  <text class="n" x="320" y="139" text-anchor="start">電源まで 10 cm</text>
+</g>
+<g id="C2"><title>C2</title>
+  <g transform="translate(410 225)"><path class="a as" d="M0 -30V-4M0 4V30"/><path class="a" d="M-14 -4H14M-14 4H14"/></g>
+  <text class="id" x="434" y="221" text-anchor="start">C2</text>
+  <text class="v" x="434" y="240" text-anchor="start">1 nF</text>
+  <text class="n" x="434" y="259" text-anchor="start">IC の中の容量（仮定）</text>
+</g>
+<g id="C1"><title>C1</title>
+  <g transform="translate(720 225)"><path class="w" d="M0 -30V-4M0 4V30"/><path class="s" d="M-14 -4H14M-14 4H14"/></g>
+  <text class="id" x="744" y="221" text-anchor="start">C1</text>
+  <text class="v" x="744" y="240" text-anchor="start">100 nF</text>
+</g>
+<g id="LOAD2"><title>LOAD2</title>
+  <g transform="translate(150 370) rotate(-90) scale(1 -1)"><path class="a as" d="M0 -30V-25M0 25V30"/><path class="a load" d="M-16 -25H16V25H-16Z"/></g>
+  <text class="n" x="150" y="374.5" text-anchor="middle">負荷</text>
+  <text x="150" y="350" text-anchor="middle"><tspan class="id">LOAD2</tspan><tspan class="v" dx="6">100 mA (3.3 V)</tspan></text>
+  <text class="n" x="150" y="400" text-anchor="middle">IC の中身（仮定）</text>
+</g>
+<g id="L4"><title>L4</title>
+  <g transform="translate(600 370) rotate(-90)"><path class="w" d="M0 -30V-24M0 24V30"/><path class="s" d="M0 -24a8 8 0 0 1 0 16a8 8 0 0 1 0 16a8 8 0 0 1 0 16"/></g>
+  <text x="600" y="350" text-anchor="middle"><tspan class="id">L4</tspan><tspan class="v" dx="6">50 nH 50 mΩ</tspan></text>
+  <text class="n" x="600" y="400" text-anchor="middle">5 cm</text>
+</g>
+<g id="L3"><title>L3</title>
+  <g transform="translate(300 305)"><path class="w" d="M0 -30V-24M0 24V30"/><path class="s" d="M0 -24a8 8 0 0 1 0 16a8 8 0 0 1 0 16a8 8 0 0 1 0 16"/></g>
+  <text class="id" x="320" y="291" text-anchor="start">L3</text>
+  <text class="v" x="320" y="310" text-anchor="start">100 nH 100 mΩ</text>
+  <text class="n" x="320" y="329" text-anchor="start">電源まで 10 cm</text>
+</g>
+<g id="C4"><title>C4</title>
+  <g transform="translate(410 415)"><path class="a as" d="M0 -30V-4M0 4V30"/><path class="a" d="M-14 -4H14M-14 4H14"/></g>
+  <text class="id" x="434" y="411" text-anchor="start">C4</text>
+  <text class="v" x="434" y="430" text-anchor="start">1 nF</text>
+  <text class="n" x="434" y="449" text-anchor="start">IC の中の容量（仮定）</text>
+</g>
+<g id="C3"><title>C3</title>
+  <g transform="translate(720 415)"><path class="w" d="M0 -30V-4M0 4V30"/><path class="s" d="M-14 -4H14M-14 4H14"/></g>
+  <text class="id" x="744" y="411" text-anchor="start">C3</text>
+  <text class="v" x="744" y="430" text-anchor="start">100 nF</text>
+</g>
+<circle class="dot" cx="300" cy="180" r="3.6"/>
+<circle class="dot" cx="410" cy="180" r="3.6"/>
+<circle class="dot" cx="300" cy="370" r="3.6"/>
+<circle class="dot" cx="410" cy="370" r="3.6"/>
+<text class="net" x="42.57" y="171" text-anchor="middle">S1</text>
+<text class="net" x="355" y="171" text-anchor="middle">V1</text>
+<text class="net" x="677.06" y="171" text-anchor="middle">N1</text>
+<text class="net" x="42.57" y="361" text-anchor="middle">S2</text>
+<text class="net" x="355" y="361" text-anchor="middle">V2</text>
+<text class="net" x="681.71" y="361" text-anchor="middle">N2</text>
+</svg>

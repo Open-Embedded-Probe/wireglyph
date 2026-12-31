@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="902" height="476" viewBox="-198 82 902 476" role="img" lang="ja">
+<title>反射を止める 3 つの方法：直列、並列、コンデンサー付き</title>
+<desc>R1 30 Ω 出す側に直列: P1 - M1; TL1 50 Ω 2.5 ns 50 cm の配線: M1 - E1; C1 5 pF 相手の入力（仮定）: E1 - GND; TL2 50 Ω 2.5 ns 50 cm の配線: P2 - E2; R2 50 Ω 受ける側に並列: E2 - GND; C2 5 pF 相手の入力（仮定）: E2 - GND; TL3 50 Ω 2.5 ns 50 cm の配線: P3 - E3; R3 50 Ω 受ける側に、コンデンサーと: E3 - N3; C4 220 pF: N3 - GND; C3 5 pF 相手の入力（仮定）: E3 - GND; MCU.CLK1 (output): P1; MCU.CLK2 (output): P2; MCU.CLK3 (output): P3</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.frame rect{stroke-width:1.4;stroke-dasharray:6 4}.frame text{font-weight:650}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env,.frame rect{stroke:#6a7280}.frame rect{fill:#f1f4f6}.frame .pin{fill:#1d222b}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env,.frame rect{stroke:#93a0b3}.frame rect{fill:#1b212d}.frame .pin{fill:#e4e8ef}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="-198" y="82" width="902" height="476"/>
+<linearGradient id="MCU-fill" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="MCU-line" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M-170 110H-8A8 8 0 0 1 0 118V492A8 8 0 0 1 -8 500H-170" fill="url(#MCU-fill)" stroke="url(#MCU-line)" stroke-width="1.5"/>
+<g id="MCU"><title>MCU</title>
+  <g id="MCU.CLK1"><title>MCU.CLK1</title>
+  <path class="w" d="M0 180H-58"/>
+  <path class="s" d="M-84 165V195L-58 180Z"/>
+  <path class="a" d="M-84 180H-136"/>
+</g>
+  <g id="MCU.CLK2"><title>MCU.CLK2</title>
+  <path class="w" d="M0 300H-58"/>
+  <path class="s" d="M-84 285V315L-58 300Z"/>
+  <path class="a" d="M-84 300H-136"/>
+</g>
+  <g id="MCU.CLK3"><title>MCU.CLK3</title>
+  <path class="w" d="M0 430H-58"/>
+  <path class="s" d="M-84 415V445L-58 430Z"/>
+  <path class="a" d="M-84 430H-136"/>
+</g>
+  <text x="-14" y="135" text-anchor="end"><tspan class="id">MCU</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+  <text class="pin" x="-10" y="171" text-anchor="end">CLK1</text>
+  <text class="pin" x="-10" y="291" text-anchor="end">CLK2</text>
+  <text class="pin" x="-10" y="421" text-anchor="end">CLK3</text>
+</g>
+<g id="net-P1"><title>P1</title>
+  <path class="w" d="M0 180H60"/>
+</g>
+<g id="net-M1"><title>M1</title>
+  <path class="w" d="M120 180H220"/>
+</g>
+<g id="net-E1"><title>E1</title>
+  <path class="w" d="M280 180H370"/>
+  <path class="a as" d="M370 180V195"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="a as" d="M370 255V270"/>
+  <path class="w" d="M240 375V390"/>
+  <path class="a as" d="M380 375V390"/>
+  <path class="a as" d="M240 505V520"/>
+  <path class="w" d="M600 505V520"/>
+</g>
+<g id="net-P2"><title>P2</title>
+  <path class="w" d="M0 300H90"/>
+</g>
+<g id="net-E2"><title>E2</title>
+  <path class="w" d="M150 300H380"/>
+  <path class="w" d="M240 300V315"/>
+  <path class="a as" d="M380 300V315"/>
+</g>
+<g id="net-P3"><title>P3</title>
+  <path class="w" d="M0 430H90"/>
+</g>
+<g id="net-E3"><title>E3</title>
+  <path class="w" d="M150 430H450"/>
+  <path class="a as" d="M240 430V445"/>
+</g>
+<g id="net-N3"><title>N3</title>
+  <path class="w" d="M510 430H600"/>
+  <path class="w" d="M600 430V445"/>
+</g>
+<path class="a" d="M359 270H381M363 275H377M367 280H373"/>
+<path class="s" d="M229 390H251M233 395H247M237 400H243"/>
+<path class="a" d="M369 390H391M373 395H387M377 400H383"/>
+<path class="a" d="M229 520H251M233 525H247M237 530H243"/>
+<path class="s" d="M589 520H611M593 525H607M597 530H603"/>
+<g id="R1"><title>R1</title>
+  <g transform="translate(90 180) rotate(-90)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text x="90" y="160" text-anchor="middle"><tspan class="id">R1</tspan><tspan class="v" dx="6">30 Ω</tspan></text>
+  <text class="n" x="90" y="210" text-anchor="middle">出す側に直列</text>
+</g>
+<g id="TL1"><title>TL1</title>
+  <g transform="translate(250 180) rotate(-90)"><path class="w" d="M0 -30V-23M0 20V30"/><path class="s" d="M-7 -20A7 3 0 0 1 7 -20V20A7 3 0 0 1 -7 20ZM-7 20A7 3 0 0 1 7 20"/></g>
+  <text x="250" y="160" text-anchor="middle"><tspan class="id">TL1</tspan><tspan class="v" dx="6">50 Ω 2.5 ns</tspan></text>
+  <text class="n" x="250" y="210" text-anchor="middle">50 cm の配線</text>
+</g>
+<g id="C1"><title>C1</title>
+  <g transform="translate(370 225)"><path class="a as" d="M0 -30V-4M0 4V30"/><path class="a" d="M-14 -4H14M-14 4H14"/></g>
+  <text class="id" x="394" y="221" text-anchor="start">C1</text>
+  <text class="v" x="394" y="240" text-anchor="start">5 pF</text>
+  <text class="n" x="394" y="259" text-anchor="start">相手の入力（仮定）</text>
+</g>
+<g id="TL2"><title>TL2</title>
+  <g transform="translate(120 300) rotate(-90)"><path class="w" d="M0 -30V-23M0 20V30"/><path class="s" d="M-7 -20A7 3 0 0 1 7 -20V20A7 3 0 0 1 -7 20ZM-7 20A7 3 0 0 1 7 20"/></g>
+  <text x="120" y="280" text-anchor="middle"><tspan class="id">TL2</tspan><tspan class="v" dx="6">50 Ω 2.5 ns</tspan></text>
+  <text class="n" x="120" y="330" text-anchor="middle">50 cm の配線</text>
+</g>
+<g id="R2"><title>R2</title>
+  <g transform="translate(240 345)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="260" y="341" text-anchor="start">R2</text>
+  <text class="v" x="260" y="360" text-anchor="start">50 Ω</text>
+  <text class="n" x="260" y="379" text-anchor="start">受ける側に並列</text>
+</g>
+<g id="C2"><title>C2</title>
+  <g transform="translate(380 345)"><path class="a as" d="M0 -30V-4M0 4V30"/><path class="a" d="M-14 -4H14M-14 4H14"/></g>
+  <text class="id" x="404" y="341" text-anchor="start">C2</text>
+  <text class="v" x="404" y="360" text-anchor="start">5 pF</text>
+  <text class="n" x="404" y="379" text-anchor="start">相手の入力（仮定）</text>
+</g>
+<g id="TL3"><title>TL3</title>
+  <g transform="translate(120 430) rotate(-90)"><path class="w" d="M0 -30V-23M0 20V30"/><path class="s" d="M-7 -20A7 3 0 0 1 7 -20V20A7 3 0 0 1 -7 20ZM-7 20A7 3 0 0 1 7 20"/></g>
+  <text x="120" y="410" text-anchor="middle"><tspan class="id">TL3</tspan><tspan class="v" dx="6">50 Ω 2.5 ns</tspan></text>
+  <text class="n" x="120" y="460" text-anchor="middle">50 cm の配線</text>
+</g>
+<g id="R3"><title>R3</title>
+  <g transform="translate(480 430) rotate(-90)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text x="480" y="410" text-anchor="middle"><tspan class="id">R3</tspan><tspan class="v" dx="6">50 Ω</tspan></text>
+  <text class="n" x="480" y="460" text-anchor="middle">受ける側に、コンデンサーと</text>
+</g>
+<g id="C3"><title>C3</title>
+  <g transform="translate(240 475)"><path class="a as" d="M0 -30V-4M0 4V30"/><path class="a" d="M-14 -4H14M-14 4H14"/></g>
+  <text class="id" x="264" y="471" text-anchor="start">C3</text>
+  <text class="v" x="264" y="490" text-anchor="start">5 pF</text>
+  <text class="n" x="264" y="509" text-anchor="start">相手の入力（仮定）</text>
+</g>
+<g id="C4"><title>C4</title>
+  <g transform="translate(600 475)"><path class="w" d="M0 -30V-4M0 4V30"/><path class="s" d="M-14 -4H14M-14 4H14"/></g>
+  <text class="id" x="624" y="471" text-anchor="start">C4</text>
+  <text class="v" x="624" y="490" text-anchor="start">220 pF</text>
+</g>
+<circle class="dot" cx="240" cy="300" r="3.6"/>
+<circle class="dot" cx="240" cy="430" r="3.6"/>
+<text class="net" x="30" y="171" text-anchor="middle">P1</text>
+<text class="net" x="165.96" y="171" text-anchor="middle">M1</text>
+<text class="net" x="332.08" y="171" text-anchor="middle">E1</text>
+<text class="net" x="37.92" y="291" text-anchor="middle">P2</text>
+<text class="net" x="310" y="291" text-anchor="middle">E2</text>
+<text class="net" x="37.92" y="421" text-anchor="middle">P3</text>
+<text class="net" x="345" y="421" text-anchor="middle">E3</text>
+<text class="net" x="555" y="421" text-anchor="middle">N3</text>
+</svg>

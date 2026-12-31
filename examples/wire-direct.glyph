@@ -1,0 +1,50 @@
+title MCU と ADC の直結でも、信号は少し鈍る
+C1    A   GND  20p  assumed "配線と端子"
+part MCU  3.3V
+part ADC  3.3V
+pin MCU.PA5  A  output 40
+pin ADC.IN   A  analog 12bit
+
+@drive
+  time 2u
+  MCU.PA5 on 200n..700n 1.2u..1.7u
+
+@show
+  slider C1 5p..1n
+  wave A
+  zoom 190n..230n "立ち上がり"
+  at 201n
+  measure rise A
+  note "線 1 本の直結を、時間をうんと細かくして見ています。電圧は一瞬では変わらず、わずかに丸く立ち上がります。"
+  note "点線の C1 は、付けた部品ではありません。配線と端子は、何もしなくても、小さなコンデンサーの働きをします。そこがたまるまで、電圧は上がりきりません。"
+  note "C1 のつまみを大きくしてみてください。線を長くしたり、つなぐ部品を増やしたりした時と同じで、鈍りが大きくなります。"
+
+@learn
+  need voltage capacitor stray rc-time output-pin
+  why "なぜ直結でも、電流が抑えられるのか" "出力の端子の中に、数十 Ω の抵抗があるからです。図では 40 Ω としています。抵抗のない出力はないので、鈍りをなくすことはできません。"
+  care "ふだんは気にしなくてよい" "この図の鈍りは、数 ns です。ボタンや LED、ゆっくりした通信では、まったく困りません。線が長い時や、とても速い信号の時に思い出してください。"
+  care "オシロスコープを当てると、少し増える" "測るためのプローブにも、10 pF ほどの容量があります。実物より少し鈍って見えます。"
+  step 150n "PA5 は Low です。A は {V(A)} で、C1 は空です。"
+  step 201n "High になって、わずか 1 ns です。C1 に {I(C1)} が流れ込んでいる途中で、A はまだ {V(A)} です。"
+  step 220n "20 ns たちました。C1 がいっぱいになって電流は止まり、A は {V(A)} です。"
+  step 220n C1=1n "C1 を 50 倍の 1 nF にすると、同じ 20 ns 後でも、まだ {V(A)} です。"
+  calc 40Ω * C1 s "抵抗 × 容量です。この時間で、電圧は 63 % まで上がります。"
+
+@style
+  lang ja
+
+@text en
+  title Even a direct wire from MCU to ADC blunts a signal
+  C1 "wire and pins"
+  zoom "the rise"
+  note "The single wire once more, now with the time drawn out very far. The voltage does not change at once; it rises with a slight curve."
+  note "C1, in dotted lines, is no part that anyone put there. Wires and pins act as a small capacitor all by themselves, and until that is full the voltage has not got to the top."
+  note "Make C1 larger with the slider. It is as if the wire were longer or had more parts on it, and the signal gets blunter."
+  why "Why the current is limited even so" "There is a resistance of some tens of ohms inside an output pin, taken as 40 Ω here. No output is without it, so some of this is always there."
+  care "Most of the time you can forget it" "It is a matter of a few ns here. Buttons, LEDs and slow buses do not mind at all. Think of it when a wire is long or a signal very fast."
+  care "An oscilloscope adds a little" "Its probe has a capacitance of its own, about 10 pF. The signal looks a little blunter than it is without it."
+  step "PA5 is Low. A is at {V(A)} and C1 is empty."
+  step "It is only 1 ns after the change to High. {I(C1)} are flowing into C1, and A is still at {V(A)}."
+  step "After 20 ns C1 is full, the current has stopped, and A is at {V(A)}."
+  step "With C1 50 times as large, 1 nF, A is only at {V(A)} after the same 20 ns."
+  calc "The resistance times the capacitance. In this time the voltage gets to 63 %."

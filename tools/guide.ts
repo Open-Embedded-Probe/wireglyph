@@ -158,7 +158,7 @@ export const CHAPTERS: Chapter[] = [
 export const GLOSSARY: { id: string; title: Words; keys: string }[] = [
   { id: "g-base", title: w("電気の基礎", "The basics"), keys: "voltage current ohm prefix kirchhoff series-parallel divider power max-rating" },
   { id: "g-pins", title: w("マイコンの端子", "Pins"), keys: "high-low output-pin input-pin pull-up open-drain bounce interrupt reset" },
-  { id: "g-delay", title: w("コンデンサーとコイル", "Capacitors and coils"), keys: "capacitor charge rc-time rc-filter bypass inductor freewheel stored resonance noise" },
+  { id: "g-delay", title: w("コンデンサーとコイル", "Capacitors and coils"), keys: "capacitor charge rc-time rc-filter stray bypass inductor freewheel stored resonance noise" },
   { id: "g-semi", title: w("ダイオードとトランジスター", "Diodes and transistors"), keys: "diode led schottky zener bjt saturation mosfet pmos body-diode low-high-side gate-charge level-shift jfet cmos" },
   { id: "g-wave", title: w("揺れる電圧", "Voltages that swing"), keys: "frequency pwm sine rms ac-coupling gain oscillation timer555 crystal" },
   { id: "g-digital", title: w("論理と通信", "Logic and buses"), keys: "binary gate flip-flop clock shift-register matrix multiplex uart i2c spi one-wire differential termination" },

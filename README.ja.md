@@ -1004,6 +1004,8 @@ R6  LOAD GND  10
 
 | 回路 | 難しさ | テキスト | 図 |
 |---|---|---|---|
+| MCU と ADC を、線 1 本でつなぐ | ★☆☆☆☆ | [wire-only.glyph](examples/wire-only.glyph) | [SVG](examples/wire-only.svg) |
+| MCU と ADC の線に、LED を足す | ★☆☆☆☆ | [wire-led.glyph](examples/wire-led.glyph) | [SVG](examples/wire-led.svg) |
 | LED | ★☆☆☆☆ | [led.glyph](examples/led.glyph) | [SVG](examples/led.svg) |
 | Low で光らせる LED | ★☆☆☆☆ | [led-low.glyph](examples/led-low.glyph) | [SVG](examples/led-low.svg) |
 | 抵抗と LED の順番：線が触れた時の違い | ★☆☆☆☆ | [led-order.glyph](examples/led-order.glyph) | [SVG](examples/led-order.svg) |
@@ -1025,6 +1027,8 @@ R6  LOAD GND  10
 | 2 つの電源の効き目は、別々に求めて足せる | ★★☆☆☆ | [superposition.glyph](examples/superposition.glyph) | [SVG](examples/superposition.svg) |
 | ダイオード 3 種類の順電圧 | ★☆☆☆☆ | [diodes.glyph](examples/diodes.glyph) | [SVG](examples/diodes.svg) |
 | PWM をならす RC フィルター | ★★☆☆☆ | [rc.glyph](examples/rc.glyph) | [SVG](examples/rc.svg) |
+| MCU と ADC の直結でも、信号は少し鈍る | ★★☆☆☆ | [wire-direct.glyph](examples/wire-direct.glyph) | [SVG](examples/wire-direct.svg) |
+| MCU と ADC の間に抵抗を入れると、もっと鈍る | ★★☆☆☆ | [wire-resistor.glyph](examples/wire-resistor.glyph) | [SVG](examples/wire-resistor.svg) |
 | PWM を 2 段でならす | ★★☆☆☆ | [rc-two.glyph](examples/rc-two.glyph) | [SVG](examples/rc-two.svg) |
 | 動かない電圧を止めて、揺れだけを通す | ★★☆☆☆ | [highpass.glyph](examples/highpass.glyph) | [SVG](examples/highpass.svg) |
 | コイルの電流は、急には変われない | ★★☆☆☆ | [coil-current.glyph](examples/coil-current.glyph) | [SVG](examples/coil-current.svg) |
@@ -1081,6 +1085,8 @@ R6  LOAD GND  10
 | 明るさをフォトトランジスターで読む | ★☆☆☆☆ | [phototransistor.glyph](examples/phototransistor.glyph) | [SVG](examples/phototransistor.svg) |
 | 暗くなると点くライト | ★★☆☆☆ | [night-light.glyph](examples/night-light.glyph) | [SVG](examples/night-light.svg) |
 | 測る時だけ、電池の電圧を分ける | ★★★☆☆ | [battery-sense.glyph](examples/battery-sense.glyph) | [SVG](examples/battery-sense.svg) |
+| 大きな抵抗の先の電圧を、正しく読む | ★★★☆☆ | [adc-source.glyph](examples/adc-source.glyph) | [SVG](examples/adc-source.svg) |
+| GND の線をモーターと共用すると、読んだ値がずれる | ★★★☆☆ | [ground-shift.glyph](examples/ground-shift.glyph) | [SVG](examples/ground-shift.svg) |
 | 明るさを測る | ★★★☆☆ | [light-sensor.glyph](examples/light-sensor.glyph) | [SVG](examples/light-sensor.svg) |
 | 光の小さな電流を電圧に変える | ★★★☆☆ | [photodiode.glyph](examples/photodiode.glyph) | [SVG](examples/photodiode.svg) |
 | 温度と湿度を、測り終わるのを待って読む | ★★★☆☆ | [humidity.glyph](examples/humidity.glyph) | [SVG](examples/humidity.svg) |
@@ -1114,8 +1120,11 @@ R6  LOAD GND  10
 | MIDI の信号を受ける | ★★★☆☆ | [midi.glyph](examples/midi.glyph) | [SVG](examples/midi.svg) |
 | RS-485 で、雑音のある所を通す | ★★★★☆ | [rs485.glyph](examples/rs485.glyph) | [SVG](examples/rs485.svg) |
 | CAN で、2 台が同時に送る | ★★★★☆ | [can.glyph](examples/can.glyph) | [SVG](examples/can.svg) |
-| 速い信号の揺れを抵抗で抑える | ★★★☆☆ | [damping.glyph](examples/damping.glyph) | [SVG](examples/damping.svg) |
-| 長い線の反射を、終端抵抗で止める | ★★★☆☆ | [reflection.glyph](examples/reflection.glyph) | [SVG](examples/reflection.svg) |
+| 隣の線の信号が入り込む：クロストーク | ★★★☆☆ | [crosstalk.glyph](examples/crosstalk.glyph) | [SVG](examples/crosstalk.svg) |
+| 速い信号の揺れを抵抗で抑える | ★★★★☆ | [damping.glyph](examples/damping.glyph) | [SVG](examples/damping.svg) |
+| 揺れを抑える抵抗は、信号を出す側に付ける | ★★★★☆ | [damper-side.glyph](examples/damper-side.glyph) | [SVG](examples/damper-side.svg) |
+| 長い線の反射を、終端抵抗で止める | ★★★★☆ | [reflection.glyph](examples/reflection.glyph) | [SVG](examples/reflection.svg) |
+| 反射を止める 3 つの方法：直列、並列、コンデンサー付き | ★★★★☆ | [termination-kinds.glyph](examples/termination-kinds.glyph) | [SVG](examples/termination-kinds.svg) |
 | リモコンの信号を受けて、読み取る | ★★★☆☆ | [ir-receive.glyph](examples/ir-receive.glyph) | [SVG](examples/ir-receive.svg) |
 | USB から書き込みモードで起動させる | ★★★★☆ | [auto-reset.glyph](examples/auto-reset.glyph) | [SVG](examples/auto-reset.svg) |
 | アナログ入力を SPI の IC で増やす | ★★★☆☆ | [adc-spi.glyph](examples/adc-spi.glyph) | [SVG](examples/adc-spi.svg) |
@@ -1309,7 +1318,9 @@ R6  LOAD GND  10
 
 | 回路 | 難しさ | テキスト | 図 |
 |---|---|---|---|
-| 部品のそばのコンデンサー | ★★★☆☆ | [bypass.glyph](examples/bypass.glyph) | [SVG](examples/bypass.svg) |
+| バイパスコンデンサー：部品のそばに 0.1 µF を置く | ★★★☆☆ | [bypass.glyph](examples/bypass.glyph) | [SVG](examples/bypass.svg) |
+| バイパスコンデンサーの距離：5 mm と 5 cm の違い | ★★★★☆ | [bypass-distance.glyph](examples/bypass-distance.glyph) | [SVG](examples/bypass-distance.svg) |
+| バイパスコンデンサーの大きさ：0.1 µF と 47 µF の役割 | ★★★★☆ | [bypass-bulk.glyph](examples/bypass-bulk.glyph) | [SVG](examples/bypass-bulk.svg) |
 | アナログの電源からノイズを除く | ★★★☆☆ | [bead.glyph](examples/bead.glyph) | [SVG](examples/bead.svg) |
 | 電源が切れてから止まるまで | ★★☆☆☆ | [regulator.glyph](examples/regulator.glyph) | [SVG](examples/regulator.svg) |
 | 眠っている間の電池は、レギュレーターが減らす | ★★☆☆☆ | [sleep-regulator.glyph](examples/sleep-regulator.glyph) | [SVG](examples/sleep-regulator.svg) |

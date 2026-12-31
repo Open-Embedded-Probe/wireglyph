@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="676" height="831" viewBox="0 0 676 831" role="img" lang="ja">
+<title>MCU と ADC の線に、LED を足す</title>
+<desc>R1 330 Ω: A - VF; LED1 Vf 2 V (20 mA) 最大 30 mA: VF - GND; MCU.PA5 (output): A; ADC.IN (analog): A</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.frame rect{stroke-width:1.4;stroke-dasharray:6 4}.frame text{font-weight:650}.flow,.grid,.trace,.ghost,.dig,.now{fill:none;stroke-linejoin:round}.flow{stroke-width:4.5;stroke-linecap:round;opacity:.55}.amp,.state,.lane{font-size:13px;font-weight:650}.gate.on{stroke-width:3.4}.burst{fill-opacity:.3;stroke-width:2;stroke-linejoin:round}.warn{font-weight:650}.off{opacity:.38}.gone{opacity:.22}.tick{font-size:12px}.said{paint-order:stroke;stroke-width:4;stroke-linejoin:round}.band{opacity:.13}.trace{stroke-width:2.4}.two{stroke-dasharray:9 4}.three{stroke-dasharray:2 3.5}.four{stroke-dasharray:11 3 2 3}.key{font-size:13px;font-weight:600}.ghost{stroke-width:1.4;stroke-dasharray:5 4}.dig{stroke-width:2.2}.lamp{stroke-width:1.5}.span{opacity:.1}.tab{opacity:.18}.named{font-size:12.5px;font-weight:650}.whole,.seen{fill-opacity:.16;stroke-width:1.2}.whole{fill:none}.now{stroke-width:1.4}.bg{fill:#ffffff}.w{stroke:#000000}.dot,.net{fill:#000000}.port{fill:#ffffff;stroke:#000000;stroke-width:1.75}.s{stroke:#000000}.si,.id{fill:#000000}.a,.env,.frame rect{stroke:#444444}.frame rect{fill:#f4f4f4}.frame .pin{fill:#000000}.load{fill:#f4f4f4}.v,.n,.pin{fill:#444444}.g0{stop-color:#f4f4f4}.g1{stop-color:#444444}.flow,.now{stroke:#000000}.head,.amp,.nowdot{fill:#000000}.bad,.warn{fill:#000000}.burst{fill:#000000;stroke:#000000}.said{stroke:#ffffff}.gate,.dig,.lamp{stroke:#000000}.state,.lane.g{fill:#000000}.lane.t{fill:#000000}.trace{stroke:#000000}.two,.four{stroke:#000000}.three{stroke:#000000}.key{fill:#000000}.span,.tab,.named,.seen{fill:#000000}.seen{stroke:#000000}.whole{stroke:#cccccc}.ghost{stroke:#444444}.grid{stroke:#cccccc}.band,.tick{fill:#444444}.w{stroke-width:1.3}.s{stroke-width:2.2}.net{font-style:italic}.burst{fill-opacity:.12}.flow{stroke:#bdbdbd;stroke-width:9;opacity:1}.now{stroke-dasharray:2 3}.trace{stroke-width:2}.dig{stroke-width:1.6}.lamp{filter:grayscale(1)}</style>
+<rect class="bg" x="0" y="0" width="676" height="831"/>
+<g transform="translate(198 -82)">
+<linearGradient id="MCU-fill" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="MCU-line" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M-170 110H-8A8 8 0 0 1 0 118V242A8 8 0 0 1 -8 250H-170" fill="url(#MCU-fill)" stroke="url(#MCU-line)" stroke-width="1.5"/>
+<linearGradient id="ADC-fill" gradientUnits="userSpaceOnUse" x1="450" y1="0" x2="360" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="ADC-line" gradientUnits="userSpaceOnUse" x1="450" y1="0" x2="360" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M450 110H288A8 8 0 0 0 280 118V242A8 8 0 0 0 288 250H450" fill="url(#ADC-fill)" stroke="url(#ADC-line)" stroke-width="1.5"/>
+<path class="flow" d="M180 180V270"/>
+<path class="flow" d="M180 270V360"/>
+<path class="flow" d="M0 180H-58"/>
+<path class="flow" d="M0 180H180"/>
+<path class="head" d="M187 259L173 259L180 270Z"/>
+<path class="head" d="M187 344L173 344L180 355Z"/>
+<path class="head" d="M-34 173L-34 187L-23 180Z"/>
+<g id="MCU"><title>MCU</title>
+  <g id="MCU.PA5"><title>MCU.PA5</title>
+  <path class="w" d="M0 180H-58"/>
+  <path class="s" d="M-84 165V195L-58 180Z"/>
+  <path class="a" d="M-84 180H-136"/>
+</g>
+  <text x="-14" y="135" text-anchor="end"><tspan class="id">MCU</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+  <text class="n" x="-14" y="152" text-anchor="end">端子 最大 25 mA</text>
+  <text class="pin" x="-10" y="171" text-anchor="end">PA5</text>
+</g>
+<g id="ADC"><title>ADC</title>
+  <g id="ADC.IN"><title>ADC.IN</title>
+  <path class="w" d="M338 180H280"/>
+  <path class="s" d="M338 180L348 167H372V193H348Z"/>
+  <path class="a" d="M372 180H416"/>
+  <text class="n" x="358" y="184.5" text-anchor="middle">AD</text>
+</g>
+  <text x="294" y="135" text-anchor="start"><tspan class="id">ADC</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+  <text class="pin" x="290" y="171" text-anchor="start">IN</text>
+</g>
+<g id="net-A"><title>A</title>
+  <path class="w" d="M0 180H280"/>
+  <path class="w" d="M180 180V195"/>
+</g>
+<g id="net-VF"><title>VF</title>
+  <path class="w" d="M180 255V270"/>
+  <path class="w" d="M180 270V285"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M180 345V360"/>
+</g>
+<path class="s" d="M169 360H191M173 365H187M177 370H183"/>
+<g id="R1"><title>R1</title>
+  <g transform="translate(180 225)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="200" y="221" text-anchor="start">R1</text>
+  <text class="v" x="200" y="240" text-anchor="start">330 Ω</text>
+</g>
+<g id="LED1"><title>LED1</title>
+  <g transform="translate(180 315)"><path class="w" d="M0 -30V-9M0 9V30"/><path class="s" d="M-11 -9H11L0 9ZM-11 9H11"/><path class="w" d="M0 -9V9"/><path class="s" d="M-15 -3L-25 4M-15 6L-25 13"/><path class="si" d="M-28 6l7 -.8l-3.7 -5.3zM-28 15l7 -.8l-3.7 -5.3z"/></g>
+  <text class="id" x="138" y="311" text-anchor="end">LED1</text>
+  <text class="v" x="138" y="330" text-anchor="end">Vf 2 V (20 mA)</text>
+  <text class="n" x="138" y="349" text-anchor="end">最大 30 mA</text>
+</g>
+<circle class="dot" cx="180" cy="180" r="3.6"/>
+<text class="net" x="190" y="275" text-anchor="start">VF</text>
+<text class="net" x="90" y="171" text-anchor="middle">A</text>
+<text class="amp" x="162" y="230" text-anchor="end">3.90 mA</text>
+<text class="amp" x="200" y="320" text-anchor="start">3.90 mA</text>
+<text class="amp" x="214.36" y="275" text-anchor="start">1.92 V</text>
+<text class="amp" x="90" y="195" text-anchor="middle">3.20 V</text>
+<text class="state" x="-92" y="171" text-anchor="end">High</text>
+<text class="state" x="380" y="171" text-anchor="start">3974</text>
+</g>
+<text class="n" x="24" y="320">回路図は、波形の縦の線（15.00 ms）の時の様子です。</text>
+<g transform="translate(0 339)">
+<path class="grid" d="M54 22V356"/><text class="tick" x="54" y="372" text-anchor="middle">0</text><path class="grid" d="M203.5 22V356"/><text class="tick" x="203.5" y="372" text-anchor="middle">10</text><path class="grid" d="M353 22V356"/><text class="tick" x="353" y="372" text-anchor="middle">20</text><path class="grid" d="M502.49999999999994 22V356"/><text class="tick" x="502.49999999999994" y="372" text-anchor="middle">30</text><path class="grid" d="M652 22V356"/><text class="tick" x="664" y="372" text-anchor="end">40 ms</text><text class="lane g" x="54" y="18">MCU の PA5</text><text class="tick" x="48" y="36" text-anchor="end">High</text><text class="tick" x="48" y="64" text-anchor="end">Low</text><path class="dig" d="M54 60H203.50V32H353.00V60H502.50V32H652"/><text class="lane t" x="54" y="86">A–GND 間の電圧</text><path class="grid" d="M54 204H652"/><text class="tick" x="48" y="208" text-anchor="end">0 V</text><path class="grid" d="M54 104H652"/><text class="tick" x="48" y="108" text-anchor="end">3.3 V</text><path class="trace" d="M54 204.00L54.00 204.00L54.00 204.00L54.00 204.00L54.01 204.00L54.05 204.00L54.20 204.00L54.82 204.00L57.27 204.00L60.26 204.00L63.25 204.00L66.24 204.00L69.23 204.00L72.22 204.00L75.21 204.00L78.20 204.00L81.19 204.00L84.18 204.00L87.17 204.00L90.16 204.00L93.15 204.00L96.14 204.00L99.13 204.00L102.12 204.00L105.11 204.00L108.10 204.00L111.09 204.00L114.08 204.00L117.07 204.00L120.06 204.00L123.05 204.00L126.04 204.00L129.03 204.00L132.02 204.00L135.01 204.00L138.00 204.00L140.99 204.00L143.98 204.00L146.97 204.00L149.96 204.00L152.95 204.00L155.94 204.00L158.93 204.00L161.92 204.00L164.91 204.00L167.90 204.00L170.89 204.00L173.88 204.00L176.87 204.00L179.86 204.00L182.85 204.00L185.84 204.00L188.83 204.00L191.82 204.00L194.81 204.00L197.80 204.00L200.79 204.00L203.50 204.00L203.50 106.95L203.50 106.95L203.50 106.95L203.50 106.95L203.51 106.95L203.55 106.95L203.70 106.95L204.32 106.95L206.77 106.95L209.76 106.95L212.75 106.95L215.74 106.95L218.73 106.95L221.72 106.95L224.71 106.95L227.70 106.95L230.69 106.95L233.68 106.95L236.67 106.95L239.66 106.95L242.65 106.95L245.64 106.95L248.63 106.95L251.62 106.95L254.61 106.95L257.60 106.95L260.59 106.95L263.58 106.95L266.57 106.95L269.56 106.95L272.55 106.95L275.54 106.95L278.53 106.95L281.52 106.95L284.51 106.95L287.50 106.95L290.49 106.95L293.48 106.95L296.47 106.95L299.46 106.95L302.45 106.95L305.44 106.95L308.43 106.95L311.42 106.95L314.41 106.95L317.40 106.95L320.39 106.95L323.38 106.95L326.37 106.95L329.36 106.95L332.35 106.95L335.34 106.95L338.33 106.95L341.32 106.95L344.31 106.95L347.30 106.95L350.29 106.95L353.00 106.95L353.00 204.00L353.00 204.00L353.00 204.00L353.00 204.00L353.01 204.00L353.05 204.00L353.20 204.00L353.82 204.00L356.27 204.00L359.26 204.00L362.25 204.00L365.24 204.00L368.23 204.00L371.22 204.00L374.21 204.00L377.20 204.00L380.19 204.00L383.18 204.00L386.17 204.00L389.16 204.00L392.15 204.00L395.14 204.00L398.13 204.00L401.12 204.00L404.11 204.00L407.10 204.00L410.09 204.00L413.08 204.00L416.07 204.00L419.06 204.00L422.05 204.00L425.04 204.00L428.03 204.00L431.02 204.00L434.01 204.00L437.00 204.00L439.99 204.00L442.98 204.00L445.97 204.00L448.96 204.00L451.95 204.00L454.94 204.00L457.93 204.00L460.92 204.00L463.91 204.00L466.90 204.00L469.89 204.00L472.88 204.00L475.87 204.00L478.86 204.00L481.85 204.00L484.84 204.00L487.83 204.00L490.82 204.00L493.81 204.00L496.80 204.00L499.79 204.00L502.50 204.00L502.50 106.95L502.50 106.95L502.50 106.95L502.50 106.95L502.51 106.95L502.55 106.95L502.70 106.95L503.32 106.95L505.77 106.95L508.76 106.95L511.75 106.95L514.74 106.95L517.73 106.95L520.72 106.95L523.71 106.95L526.70 106.95L529.69 106.95L532.68 106.95L535.67 106.95L538.66 106.95L541.65 106.95L544.64 106.95L547.63 106.95L550.62 106.95L553.61 106.95L556.60 106.95L559.59 106.95L562.58 106.95L565.57 106.95L568.56 106.95L571.55 106.95L574.54 106.95L577.53 106.95L580.52 106.95L583.51 106.95L586.50 106.95L589.49 106.95L592.48 106.95L595.47 106.95L598.46 106.95L601.45 106.95L604.44 106.95L607.43 106.95L610.42 106.95L613.41 106.95L616.40 106.95L619.39 106.95L622.38 106.95L625.37 106.95L628.36 106.95L631.35 106.95L634.34 106.95L637.33 106.95L640.32 106.95L643.31 106.95L646.30 106.95L649.29 106.95L652 106.95"/><text class="lane t" x="54" y="230">LED1 の電流</text><path class="grid" d="M54 348H652"/><text class="tick" x="48" y="352" text-anchor="end">0</text><path class="grid" d="M54 248H652"/><text class="tick" x="48" y="252" text-anchor="end">3.9 mA</text><path class="trace" d="M54 348.00L54.00 348.00L54.00 348.00L54.00 348.00L54.01 348.00L54.05 348.00L54.20 348.00L54.82 348.00L57.27 348.00L60.26 348.00L63.25 348.00L66.24 348.00L69.23 348.00L72.22 348.00L75.21 348.00L78.20 348.00L81.19 348.00L84.18 348.00L87.17 348.00L90.16 348.00L93.15 348.00L96.14 348.00L99.13 348.00L102.12 348.00L105.11 348.00L108.10 348.00L111.09 348.00L114.08 348.00L117.07 348.00L120.06 348.00L123.05 348.00L126.04 348.00L129.03 348.00L132.02 348.00L135.01 348.00L138.00 348.00L140.99 348.00L143.98 348.00L146.97 348.00L149.96 348.00L152.95 348.00L155.94 348.00L158.93 348.00L161.92 348.00L164.91 348.00L167.90 348.00L170.89 348.00L173.88 348.00L176.87 348.00L179.86 348.00L182.85 348.00L185.84 348.00L188.83 348.00L191.82 348.00L194.81 348.00L197.80 348.00L200.79 348.00L203.50 348.00L203.50 248.00L203.50 248.00L203.50 248.00L203.50 248.00L203.51 248.00L203.55 248.00L203.70 248.00L204.32 248.00L206.77 248.00L209.76 248.00L212.75 248.00L215.74 248.00L218.73 248.00L221.72 248.00L224.71 248.00L227.70 248.00L230.69 248.00L233.68 248.00L236.67 248.00L239.66 248.00L242.65 248.00L245.64 248.00L248.63 248.00L251.62 248.00L254.61 248.00L257.60 248.00L260.59 248.00L263.58 248.00L266.57 248.00L269.56 248.00L272.55 248.00L275.54 248.00L278.53 248.00L281.52 248.00L284.51 248.00L287.50 248.00L290.49 248.00L293.48 248.00L296.47 248.00L299.46 248.00L302.45 248.00L305.44 248.00L308.43 248.00L311.42 248.00L314.41 248.00L317.40 248.00L320.39 248.00L323.38 248.00L326.37 248.00L329.36 248.00L332.35 248.00L335.34 248.00L338.33 248.00L341.32 248.00L344.31 248.00L347.30 248.00L350.29 248.00L353.00 248.00L353.00 348.00L353.00 348.00L353.00 348.00L353.00 348.00L353.01 348.00L353.05 348.00L353.20 348.00L353.82 348.00L356.27 348.00L359.26 348.00L362.25 348.00L365.24 348.00L368.23 348.00L371.22 348.00L374.21 348.00L377.20 348.00L380.19 348.00L383.18 348.00L386.17 348.00L389.16 348.00L392.15 348.00L395.14 348.00L398.13 348.00L401.12 348.00L404.11 348.00L407.10 348.00L410.09 348.00L413.08 348.00L416.07 348.00L419.06 348.00L422.05 348.00L425.04 348.00L428.03 348.00L431.02 348.00L434.01 348.00L437.00 348.00L439.99 348.00L442.98 348.00L445.97 348.00L448.96 348.00L451.95 348.00L454.94 348.00L457.93 348.00L460.92 348.00L463.91 348.00L466.90 348.00L469.89 348.00L472.88 348.00L475.87 348.00L478.86 348.00L481.85 348.00L484.84 348.00L487.83 348.00L490.82 348.00L493.81 348.00L496.80 348.00L499.79 348.00L502.50 348.00L502.50 248.00L502.50 248.00L502.50 248.00L502.50 248.00L502.51 248.00L502.55 248.00L502.70 248.00L503.32 248.00L505.77 248.00L508.76 248.00L511.75 248.00L514.74 248.00L517.73 248.00L520.72 248.00L523.71 248.00L526.70 248.00L529.69 248.00L532.68 248.00L535.67 248.00L538.66 248.00L541.65 248.00L544.64 248.00L547.63 248.00L550.62 248.00L553.61 248.00L556.60 248.00L559.59 248.00L562.58 248.00L565.57 248.00L568.56 248.00L571.55 248.00L574.54 248.00L577.53 248.00L580.52 248.00L583.51 248.00L586.50 248.00L589.49 248.00L592.48 248.00L595.47 248.00L598.46 248.00L601.45 248.00L604.44 248.00L607.43 248.00L610.42 248.00L613.41 248.00L616.40 248.00L619.39 248.00L622.38 248.00L625.37 248.00L628.36 248.00L631.35 248.00L634.34 248.00L637.33 248.00L640.32 248.00L643.31 248.00L646.30 248.00L649.29 248.00L652 248.00"/><path class="now" d="M278.25 22V356"/><circle class="nowdot" cx="278.25" cy="32" r="4.5"/><circle class="nowdot" cx="278.25" cy="106.95458016335569" r="4.5"/><text class="amp said" x="287.25" y="126.95458016335569" text-anchor="start">3.20 V</text><circle class="nowdot" cx="278.25" cy="248" r="4.5"/><text class="amp said" x="287.25" y="268" text-anchor="start">3.9 mA</text>
+</g>
+<path class="grid" d="M24 721H652"/><text class="v" x="405.59999999999997" y="739">3.2 V</text><text class="id" x="513.76" y="739">○ 3 V 以上</text>
+<text class="n" x="24" y="739">A のいちばん高い電圧</text>
+<path class="grid" d="M24 748H652"/><text class="v" x="405.59999999999997" y="766">3.9 mA</text><text class="id" x="513.76" y="766">○ 20 mA 以内</text>
+<text class="n" x="24" y="766">LED1 の電流の最大</text>
+<text class="n" x="24" y="793">仮定: MCU.PA5 の出力は 25 Ω, High 3.3 V。入力に流れる電流は 0。ADC.IN 12 bit: 0–3.3 V → 0–4095。</text>
+<text class="n" x="24" y="812">LED の Vf は 20 mA 流した時の電圧。</text>
+</svg>

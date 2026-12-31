@@ -32,7 +32,7 @@ test("the order to learn in has every circuit once, and no stage before what it 
     for (const p of s.parts) assert.ok(namesIn(p.core).length + namesIn(p.more).length > 0, `${s.id}: ${p.title.en}`);
   });
   for (const g of GOALS) { const way = namesIn(g.way); assert.ok(way.length > 4 && new Set(way).size === way.length && way.every((n) => entries().has(n)), g.title.en); }
-  assert.match(around("led"), /href="path.html#led".*Next:/s); assert.doesNotMatch(around("led"), /Before this/); assert.doesNotMatch(around(WAY.findLast((x) => x.stage.ground)!.name), /Next:/);
+  assert.match(around("wire-only"), /href="path.html#wire-only".*Next:/s); assert.doesNotMatch(around("wire-only"), /Before this/); assert.doesNotMatch(around(WAY.findLast((x) => x.stage.ground)!.name), /Next:/);
 });
 
 test("the ways compared are of circuits that are there, each told in both languages", () => {

@@ -1,0 +1,137 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1070" height="806" viewBox="-198 82 1070 806" role="img" lang="ja">
+<title>大きな抵抗の先の電圧を、正しく読む</title>
+<desc>R1 100 kΩ: VBAT - A; R2 100 kΩ: A - GND; SW1 SAMPLE ≥ 1.5 V (1 kΩ) 写し取るスイッチ: A - H1; C1 8 pF 中のコンデンサー（仮定）: H1 - GND; SW2 CLEAR ≥ 1.5 V (100 Ω) 前に読んだ 0 V: H1 - GND; R3 100 kΩ: VBAT - B; R4 100 kΩ: B - GND; C2 100 nF: B - GND; SW3 SAMPLE ≥ 1.5 V (1 kΩ) 写し取るスイッチ: B - H2; C3 8 pF 中のコンデンサー（仮定）: H2 - GND; SW4 CLEAR ≥ 1.5 V (100 Ω) 前に読んだ 0 V: H2 - GND; MCU.S (output): SAMPLE; MCU.C (output): CLEAR</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.frame rect{stroke-width:1.4;stroke-dasharray:6 4}.frame text{font-weight:650}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env,.frame rect{stroke:#6a7280}.frame rect{fill:#f1f4f6}.frame .pin{fill:#1d222b}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env,.frame rect{stroke:#93a0b3}.frame rect{fill:#1b212d}.frame .pin{fill:#e4e8ef}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="-198" y="82" width="1070" height="806"/>
+<linearGradient id="MCU-fill" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="MCU-line" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M-170 110H-8A8 8 0 0 1 0 118V312A8 8 0 0 1 -8 320H-170" fill="url(#MCU-fill)" stroke="url(#MCU-line)" stroke-width="1.5"/>
+<g id="MCU"><title>MCU</title>
+  <g id="MCU.S"><title>MCU.S</title>
+  <path class="w" d="M0 180H-58"/>
+  <path class="s" d="M-84 165V195L-58 180Z"/>
+  <path class="a" d="M-84 180H-136"/>
+</g>
+  <g id="MCU.C"><title>MCU.C</title>
+  <path class="w" d="M0 250H-58"/>
+  <path class="s" d="M-84 235V265L-58 250Z"/>
+  <path class="a" d="M-84 250H-136"/>
+</g>
+  <text x="-14" y="135" text-anchor="end"><tspan class="id">MCU</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+  <text class="pin" x="-10" y="171" text-anchor="end">S</text>
+  <text class="pin" x="-10" y="241" text-anchor="end">C</text>
+</g>
+<g id="net-VBAT"><title>VBAT</title>
+  <path class="w" d="M0 360V395"/>
+  <path class="w" d="M0 630V665"/>
+</g>
+<g id="net-A"><title>A</title>
+  <path class="w" d="M0 490H140"/>
+  <path class="w" d="M0 455V490"/>
+  <path class="w" d="M0 490V505"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M0 565V580"/>
+  <path class="w" d="M340 565V580"/>
+  <path class="a as" d="M560 565V580"/>
+  <path class="w" d="M0 835V850"/>
+  <path class="w" d="M110 835V850"/>
+  <path class="w" d="M450 835V850"/>
+  <path class="a as" d="M670 835V850"/>
+</g>
+<g id="net-H1"><title>H1</title>
+  <path class="w" d="M200 490H560"/>
+  <path class="w" d="M340 490V505"/>
+  <path class="a as" d="M560 490V505"/>
+</g>
+<g id="net-B"><title>B</title>
+  <path class="w" d="M0 760H250"/>
+  <path class="w" d="M0 725V760"/>
+  <path class="w" d="M0 760V775"/>
+  <path class="w" d="M110 760V775"/>
+</g>
+<g id="net-H2"><title>H2</title>
+  <path class="w" d="M310 760H670"/>
+  <path class="w" d="M450 760V775"/>
+  <path class="a as" d="M670 760V775"/>
+</g>
+<path class="s" d="M-12 360H12"/>
+<text x="0" y="350" text-anchor="middle"><tspan class="id">VBAT</tspan><tspan class="v" dx="6">4.2 V</tspan></text>
+<path class="s" d="M-11 580H11M-7 585H7M-3 590H3"/>
+<path class="s" d="M329 580H351M333 585H347M337 590H343"/>
+<path class="a" d="M549 580H571M553 585H567M557 590H563"/>
+<path class="s" d="M-12 630H12"/>
+<text x="0" y="620" text-anchor="middle"><tspan class="id">VBAT</tspan><tspan class="v" dx="6">4.2 V</tspan></text>
+<path class="s" d="M-11 850H11M-7 855H7M-3 860H3"/>
+<path class="s" d="M99 850H121M103 855H117M107 860H113"/>
+<path class="s" d="M439 850H461M443 855H457M447 860H453"/>
+<path class="a" d="M659 850H681M663 855H677M667 860H673"/>
+<g id="SW1"><title>SW1</title>
+  <g transform="translate(170 490) rotate(-90)"><path class="w" d="M0 -30V-13M0 13V30"/><path class="s" d="M0 13L-12 -13"/></g>
+  <text x="170" y="470" text-anchor="middle"><tspan class="id">SW1</tspan><tspan class="v" dx="6">SAMPLE ≥ 1.5 V (1 kΩ)</tspan></text>
+  <text class="n" x="170" y="520" text-anchor="middle">写し取るスイッチ</text>
+</g>
+<g id="R1"><title>R1</title>
+  <g transform="translate(0 425)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="20" y="421" text-anchor="start">R1</text>
+  <text class="v" x="20" y="440" text-anchor="start">100 kΩ</text>
+</g>
+<g id="R2"><title>R2</title>
+  <g transform="translate(0 535)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="20" y="531" text-anchor="start">R2</text>
+  <text class="v" x="20" y="550" text-anchor="start">100 kΩ</text>
+</g>
+<g id="SW2"><title>SW2</title>
+  <g transform="translate(340 535)"><path class="w" d="M0 -30V-13M0 13V30"/><path class="s" d="M0 13L-12 -13"/></g>
+  <text class="id" x="360" y="531" text-anchor="start">SW2</text>
+  <text class="v" x="360" y="550" text-anchor="start">CLEAR ≥ 1.5 V (100 Ω)</text>
+  <text class="n" x="360" y="569" text-anchor="start">前に読んだ 0 V</text>
+</g>
+<g id="C1"><title>C1</title>
+  <g transform="translate(560 535)"><path class="a as" d="M0 -30V-4M0 4V30"/><path class="a" d="M-14 -4H14M-14 4H14"/></g>
+  <text class="id" x="584" y="531" text-anchor="start">C1</text>
+  <text class="v" x="584" y="550" text-anchor="start">8 pF</text>
+  <text class="n" x="584" y="569" text-anchor="start">中のコンデンサー（仮定）</text>
+</g>
+<g id="SW3"><title>SW3</title>
+  <g transform="translate(280 760) rotate(-90)"><path class="w" d="M0 -30V-13M0 13V30"/><path class="s" d="M0 13L-12 -13"/></g>
+  <text x="280" y="740" text-anchor="middle"><tspan class="id">SW3</tspan><tspan class="v" dx="6">SAMPLE ≥ 1.5 V (1 kΩ)</tspan></text>
+  <text class="n" x="280" y="790" text-anchor="middle">写し取るスイッチ</text>
+</g>
+<g id="R3"><title>R3</title>
+  <g transform="translate(0 695)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="20" y="691" text-anchor="start">R3</text>
+  <text class="v" x="20" y="710" text-anchor="start">100 kΩ</text>
+</g>
+<g id="R4"><title>R4</title>
+  <g transform="translate(0 805)"><path class="s" d="M-9 -30H9V30H-9Z"/></g>
+  <text class="id" x="20" y="801" text-anchor="start">R4</text>
+  <text class="v" x="20" y="820" text-anchor="start">100 kΩ</text>
+</g>
+<g id="C2"><title>C2</title>
+  <g transform="translate(110 805)"><path class="w" d="M0 -30V-4M0 4V30"/><path class="s" d="M-14 -4H14M-14 4H14"/></g>
+  <text class="id" x="134" y="801" text-anchor="start">C2</text>
+  <text class="v" x="134" y="820" text-anchor="start">100 nF</text>
+</g>
+<g id="SW4"><title>SW4</title>
+  <g transform="translate(450 805)"><path class="w" d="M0 -30V-13M0 13V30"/><path class="s" d="M0 13L-12 -13"/></g>
+  <text class="id" x="470" y="801" text-anchor="start">SW4</text>
+  <text class="v" x="470" y="820" text-anchor="start">CLEAR ≥ 1.5 V (100 Ω)</text>
+  <text class="n" x="470" y="839" text-anchor="start">前に読んだ 0 V</text>
+</g>
+<g id="C3"><title>C3</title>
+  <g transform="translate(670 805)"><path class="a as" d="M0 -30V-4M0 4V30"/><path class="a" d="M-14 -4H14M-14 4H14"/></g>
+  <text class="id" x="694" y="801" text-anchor="start">C3</text>
+  <text class="v" x="694" y="820" text-anchor="start">8 pF</text>
+  <text class="n" x="694" y="839" text-anchor="start">中のコンデンサー（仮定）</text>
+</g>
+<circle class="dot" cx="0" cy="490" r="3.6"/>
+<circle class="dot" cx="340" cy="490" r="3.6"/>
+<circle class="dot" cx="0" cy="760" r="3.6"/>
+<circle class="dot" cx="110" cy="760" r="3.6"/>
+<circle class="dot" cx="450" cy="760" r="3.6"/>
+<text class="net" x="12" y="185" text-anchor="start">SAMPLE</text>
+<text class="net" x="12" y="255" text-anchor="start">CLEAR</text>
+<text class="net" x="45.91" y="481" text-anchor="middle">A</text>
+<text class="net" x="450" y="481" text-anchor="middle">H1</text>
+<text class="net" x="55" y="751" text-anchor="middle">B</text>
+<text class="net" x="560" y="751" text-anchor="middle">H2</text>
+</svg>

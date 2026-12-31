@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="826" height="618" viewBox="-198 -70 826 618" role="img" lang="ja">
+<title>GND の線をモーターと共用すると、読んだ値がずれる</title>
+<desc>LOAD1 500 mA (5 V) モーター: V5 - D; M1 Vth 1.5 V 50 mΩ: D - G - G1; L1 100 nH 100 mΩ 共用の GND の線: G1 - GND; V1 1 V センサー: S1 - G1; V2 1 V 別のセンサー: S2 - G2; L2 100 nH 100 mΩ センサーだけの GND の線: G2 - GND; MCU.OUT (output): G; MCU.A0 (analog): S1; MCU.A1 (analog): S2</desc>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif;font-size:15px}.w,.s,.a,.env{fill:none;stroke-linecap:round;stroke-linejoin:round}.w,.a{stroke-width:1.75}.env{stroke-width:1.2}.s{stroke-width:2.1}.as{stroke-dasharray:4 4}.id{font-weight:650}.net{font-weight:650;font-size:14px}.n{font-size:12.5px}.pin{font-size:13px}.frame rect{stroke-width:1.4;stroke-dasharray:6 4}.frame text{font-weight:650}.bg{fill:#fbfbfc}.w{stroke:#0f766e}.dot,.net{fill:#0f766e}.port{fill:#fbfbfc;stroke:#0f766e;stroke-width:1.75}.s{stroke:#1d222b}.si,.id{fill:#1d222b}.a,.env,.frame rect{stroke:#6a7280}.frame rect{fill:#f1f4f6}.frame .pin{fill:#1d222b}.load{fill:#f1f4f6}.v,.n,.pin{fill:#6a7280}.g0{stop-color:#f1f4f6}.g1{stop-color:#6a7280}@media (prefers-color-scheme:dark){.bg{fill:#12161f}.w{stroke:#5eead4}.dot,.net{fill:#5eead4}.port{fill:#12161f;stroke:#5eead4;stroke-width:1.75}.s{stroke:#e4e8ef}.si,.id{fill:#e4e8ef}.a,.env,.frame rect{stroke:#93a0b3}.frame rect{fill:#1b212d}.frame .pin{fill:#e4e8ef}.load{fill:#1b212d}.v,.n,.pin{fill:#93a0b3}.g0{stop-color:#1b212d}.g1{stop-color:#93a0b3}}</style>
+<rect class="bg" x="-198" y="-70" width="826" height="618"/>
+<linearGradient id="MCU-fill" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="MCU-line" gradientUnits="userSpaceOnUse" x1="-170" y1="0" x2="-80" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M-170 110H-8A8 8 0 0 1 0 118V482A8 8 0 0 1 -8 490H-170" fill="url(#MCU-fill)" stroke="url(#MCU-line)" stroke-width="1.5"/>
+<linearGradient id="MCU-2-fill" gradientUnits="userSpaceOnUse" x1="600" y1="0" x2="510" y2="0"><stop class="g0" offset="0" stop-opacity="0"/><stop class="g0" offset="1"/></linearGradient><linearGradient id="MCU-2-line" gradientUnits="userSpaceOnUse" x1="600" y1="0" x2="510" y2="0"><stop class="g1" offset="0" stop-opacity="0"/><stop class="g1" offset="1"/></linearGradient><path d="M600 200H438A8 8 0 0 0 430 208V332A8 8 0 0 0 438 340H600" fill="url(#MCU-2-fill)" stroke="url(#MCU-2-line)" stroke-width="1.5"/>
+<g id="MCU"><title>MCU</title>
+  <g id="MCU.OUT"><title>MCU.OUT</title>
+  <path class="w" d="M0 180H-58"/>
+  <path class="s" d="M-84 165V195L-58 180Z"/>
+  <path class="a" d="M-84 180H-136"/>
+</g>
+  <g id="MCU.A1"><title>MCU.A1</title>
+  <path class="w" d="M-58 420H0"/>
+  <path class="s" d="M-58 420L-68 407H-92V433H-68Z"/>
+  <path class="a" d="M-92 420H-136"/>
+  <text class="n" x="-78" y="424.5" text-anchor="middle">AD</text>
+</g>
+  <text x="-14" y="135" text-anchor="end"><tspan class="id">MCU</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+  <text class="pin" x="-10" y="171" text-anchor="end">OUT</text>
+  <text class="pin" x="-10" y="411" text-anchor="end">A1</text>
+</g>
+<g id="MCU-2"><title>MCU</title>
+  <g id="MCU.A0"><title>MCU.A0</title>
+  <path class="w" d="M488 270H430"/>
+  <path class="s" d="M488 270L498 257H522V283H498Z"/>
+  <path class="a" d="M522 270H566"/>
+  <text class="n" x="508" y="274.5" text-anchor="middle">AD</text>
+</g>
+  <text x="444" y="225" text-anchor="start"><tspan class="id">MCU</tspan><tspan class="v" dx="6">3.3 V</tspan></text>
+  <text class="pin" x="440" y="261" text-anchor="start">A0</text>
+</g>
+<g id="net-D"><title>D</title>
+  <path class="w" d="M110 110V150"/>
+  <path class="w" d="M110 75V110"/>
+</g>
+<g id="net-G1"><title>G1</title>
+  <path class="w" d="M110 210V270M110 270H260"/>
+  <path class="w" d="M110 270V285"/>
+</g>
+<g id="net-V5"><title>V5</title>
+  <path class="w" d="M110 -20V15"/>
+</g>
+<g id="net-GND"><title>GND</title>
+  <path class="w" d="M110 345V360"/>
+  <path class="w" d="M180 495V510"/>
+</g>
+<g id="net-S1"><title>S1</title>
+  <path class="w" d="M320 270H430"/>
+</g>
+<g id="net-G"><title>G</title>
+  <path class="w" d="M0 180H80"/>
+</g>
+<g id="net-S2"><title>S2</title>
+  <path class="w" d="M0 420H60"/>
+</g>
+<g id="net-G2"><title>G2</title>
+  <path class="w" d="M120 420H180"/>
+  <path class="w" d="M180 420V435"/>
+</g>
+<path class="s" d="M98 -20H122"/>
+<text x="110" y="-30" text-anchor="middle"><tspan class="id">V5</tspan><tspan class="v" dx="6">5 V</tspan></text>
+<path class="s" d="M99 360H121M103 365H117M107 370H113"/>
+<path class="s" d="M169 510H191M173 515H187M177 520H183"/>
+<g id="M1"><title>M1</title>
+  <g transform="translate(110 180)"><path class="w" d="M-30 0H-17"/><path class="s" d="M-17 -13V13M-11 -17V-7M-11 -4V4M-11 7V17M-11 -12H0V-30M-11 12H0V30M0 12V0H-11"/><path class="si" d="M-10.5 0L-3.5 -4V4Z"/></g>
+  <text class="id" x="126" y="176" text-anchor="start">M1</text>
+  <text class="v" x="126" y="195" text-anchor="start">Vth 1.5 V 50 mΩ</text>
+</g>
+<g id="LOAD1"><title>LOAD1</title>
+  <g transform="translate(110 45)"><path class="w" d="M0 -30V-16M0 16V30"/><path class="s load" d="M-25 -16H25V16H-25Z"/></g>
+  <text class="n" x="110" y="49.5" text-anchor="middle">負荷</text>
+  <text class="id" x="142" y="31" text-anchor="start">LOAD1</text>
+  <text class="v" x="142" y="50" text-anchor="start">500 mA (5 V)</text>
+  <text class="n" x="142" y="69" text-anchor="start">モーター</text>
+</g>
+<g id="V1"><title>V1</title>
+  <g transform="translate(290 270) rotate(-90) scale(1 -1)"><path class="w" d="M0 -30V30"/><circle class="s" cy="0" r="13"/><path class="s" d="M5 -21H12M8.5 -24.5V-17.5"/></g>
+  <text x="290" y="250" text-anchor="middle"><tspan class="id">V1</tspan><tspan class="v" dx="6">1 V</tspan></text>
+  <text class="n" x="290" y="300" text-anchor="middle">センサー</text>
+</g>
+<g id="L1"><title>L1</title>
+  <g transform="translate(110 315)"><path class="w" d="M0 -30V-24M0 24V30"/><path class="s" d="M0 -24a8 8 0 0 1 0 16a8 8 0 0 1 0 16a8 8 0 0 1 0 16"/></g>
+  <text class="id" x="130" y="311" text-anchor="start">L1</text>
+  <text class="v" x="130" y="330" text-anchor="start">100 nH 100 mΩ</text>
+  <text class="n" x="130" y="349" text-anchor="start">共用の GND の線</text>
+</g>
+<g id="V2"><title>V2</title>
+  <g transform="translate(90 420) rotate(-90)"><path class="w" d="M0 -30V30"/><circle class="s" cy="0" r="13"/><path class="s" d="M5 -21H12M8.5 -24.5V-17.5"/></g>
+  <text x="90" y="400" text-anchor="middle"><tspan class="id">V2</tspan><tspan class="v" dx="6">1 V</tspan></text>
+  <text class="n" x="90" y="450" text-anchor="middle">別のセンサー</text>
+</g>
+<g id="L2"><title>L2</title>
+  <g transform="translate(180 465)"><path class="w" d="M0 -30V-24M0 24V30"/><path class="s" d="M0 -24a8 8 0 0 1 0 16a8 8 0 0 1 0 16a8 8 0 0 1 0 16"/></g>
+  <text class="id" x="200" y="461" text-anchor="start">L2</text>
+  <text class="v" x="200" y="480" text-anchor="start">100 nH 100 mΩ</text>
+  <text class="n" x="200" y="499" text-anchor="start">センサーだけの GND の線</text>
+</g>
+<circle class="dot" cx="110" cy="270" r="3.6"/>
+<text class="net" x="185" y="261" text-anchor="middle">G1</text>
+<text class="net" x="375" y="261" text-anchor="middle">S1</text>
+<text class="net" x="122" y="126" text-anchor="start">D</text>
+<text class="net" x="40" y="171" text-anchor="middle">G</text>
+<text class="net" x="30" y="411" text-anchor="middle">S2</text>
+<text class="net" x="150" y="411" text-anchor="middle">G2</text>
+</svg>

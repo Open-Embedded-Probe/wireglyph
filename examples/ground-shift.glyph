@@ -1,0 +1,69 @@
+title GND の線をモーターと共用すると、読んだ値がずれる
+power V5 5
+LOAD1  V5  D   500mA 5V  "モーター"
+M1     D   G   G1  1.5V 50m
+L1     G1  GND 100n 0.1  "共用の GND の線"
+V1     S1  G1  1V        "センサー"
+V2     S2  G2  1V        "別のセンサー"
+L2     G2  GND 100n 0.1  "センサーだけの GND の線"
+part MCU  3.3V
+pin MCU.OUT G   output
+pin MCU.A0  S1  analog 12bit
+pin MCU.A1  S2  analog 12bit
+
+@drive
+  time 4m
+  MCU.OUT on 1m..2m 3m..4m
+
+@show
+  slider LOAD1 2..100
+  wave S1 S2
+  at 1.5m
+  note "2 つのセンサーは、どちらも 1.00 V を出しています。上のセンサーは、GND の線をモーターと共用しています。モーターが回っている間だけ、読む値がずれます。"
+  note "GND の線にも、0.1 Ω ほどの抵抗があります。モーターの 500 mA が流れると、線の端が 50 mV ほど浮きます。センサーは浮いた所を 0 V と思って電圧を出すので、その分だけ高く読まれます。"
+  note "下のように、センサーの GND を別の線でマイコンへ戻せば、モーターの電流が通らないので、ずれません。"
+
+@learn
+  need voltage ohm inductor low-high-side adc noise
+  why "なぜ GND が 0 V でなくなるのか" "GND も、ただの線です。電流が流れれば、オームの法則のとおりに電圧が生まれます。図の記号が同じでも、離れた 2 点の GND は、同じ電圧とは限りません。マイコンが 0 V とみなすのは、自分の足元の GND だけです。"
+  why "なぜ、オンにした瞬間に大きく跳ねるのか" "線は小さなコイルでもあります。電流が急に変わると、抵抗の分よりずっと大きな電圧が、一瞬だけ生まれます。波形の細い線がそれです。デジタルの線でも、余分な 1 回と数えられることがあります。"
+  care "電流の多い線と少ない線を、1 点で合わせる" "モーター、センサー、マイコンの GND は、それぞれ別の線で電源のそばまで戻し、そこで 1 か所にまとめます。途中で合流させると、合流した先の線を共用することになります。ただし、GND をつながないのは間違いです。基準がなくなり、何も正しく読めません。"
+  care "太く、短くする" "ブレッドボードの穴とジャンパー線は、接点の抵抗も入れて 0.05〜0.2 Ω ほどあります。モーターの電流は、ブレッドボードを通さず、太い線で電源へ直接つなぎます。"
+  care "プログラムで避ける方法もある" "モーターを止めている間に読む、PWM の切り替わりから離れた時刻に読む、何回か読んで平均する、の 3 つが効きます。配線を直せない時の次善の策です。"
+  step 0.5m "モーターは止まっています。共用の線の端 G1 は {V(G1)} で、S1 も S2 も {V(S1)} と正しく読めます。"
+  step 1.5m "モーターに {I(LOAD1)} が流れています。その電流が L1 の線の抵抗を通るので、G1 が {V(G1)} に浮きました。センサーの出力はいつもと同じ 1 V ですが、マイコンから見た S1 は {V(S1)} です。"
+  step 1.5m "下のセンサーの線には、モーターの電流が通りません。G2 は {V(G2)} で、S2 は {V(S2)} のままです。"
+  step 2.5m "モーターが止まると、G1 も {V(G1)} に戻ります。ずれるのは回っている間だけなので、センサーの故障に見えやすい困りごとです。"
+  step 1.5m LOAD1=2 "モーターを 2 Ω の重いものに替えると、{I(LOAD1)} 流れて、G1 は {V(G1)} まで浮きます。電流に比例して、ずれも増えます。"
+  calc 500mA * 0.1Ω V "GND の線に生まれる電圧です。"
+  calc 500mA * 0.1Ω / (MCU / 2^12) "12 ビットの AD 変換で、何段分のずれになるかです。"
+  calc 500mA * 0.1Ω / 10mV °C "1 ℃ で 10 mV 変わる温度センサーなら、これだけ高い温度に読んでしまいます。"
+  calc 100nH * 500mA / 50ns V "10 cm の線で、500 mA が 50 ns で変わった時に、一瞬だけ生まれる電圧です。"
+
+@style
+  lang ja
+
+@text en
+  title A GND wire shared with a motor puts the reading off
+  LOAD1 "motor"
+  L1 "shared GND wire"
+  V1 "sensor"
+  V2 "another sensor"
+  L2 "GND wire of the sensor alone"
+  note "Both sensors give 1.00 V. The upper one shares its GND wire with the motor, and its reading is off, but only while the motor runs."
+  note "A GND wire has a resistance too, about 0.1 Ω. With the 500 mA of the motor in it, its end rises by about 50 mV. The sensor takes that point for 0 V, so it is read that much too high."
+  note "With a GND wire of its own back to the MCU, as at the bottom, none of the current of the motor goes through it, and the reading is right."
+  why "Why GND is not at 0 V" "GND is just a wire. Where a current flows there is a voltage, by Ohm’s law. Two points may have the same symbol in the picture and still not be at the same voltage. For the MCU, 0 V is the GND at its own feet and nothing else."
+  why "Why it jumps at the moment of turning on" "A wire is a small coil as well. When the current changes fast, there is a voltage for an instant that is far larger than that of the resistance. Those are the thin lines in the wave. A digital line may count one of them as a pulse."
+  care "Bring large and small currents together at one point" "Run the GND of the motor, the sensors and the MCU back to the supply on wires of their own, and join them there. If they meet earlier, they share the rest of the way. But never leave a GND unconnected: with nothing in common, no reading means anything."
+  care "Thick and short" "The holes of a breadboard and a jumper wire come to about 0.05 to 0.2 Ω, contacts included. Do not lead the current of a motor through a breadboard. Give it a thick wire straight to the supply."
+  care "The program can avoid it too" "Read while the motor is off, or well away from the edges of the PWM, or take the average of several readings. It is second best, for when the wiring cannot be changed."
+  step "The motor is off. The end of the shared wire, G1, is at {V(G1)}, and S1 and S2 are both read correctly as {V(S1)}."
+  step "The motor takes {I(LOAD1)}. This current goes through the resistance of the wire L1, and G1 has risen to {V(G1)}. The sensor still gives its 1 V, but to the MCU S1 is at {V(S1)}."
+  step "None of the current of the motor goes through the wire of the lower sensor. G2 is at {V(G2)}, and S2 is still at {V(S2)}."
+  step "With the motor off, G1 is back at {V(G1)}. It is off only while the motor runs, so it is easy to take it for a broken sensor."
+  step "A heavier motor of 2 Ω takes {I(LOAD1)}, and G1 rises to {V(G1)}. The error grows with the current."
+  calc "The voltage across the GND wire."
+  calc "How many steps that is for a converter of 12 bits."
+  calc "With a temperature sensor of 10 mV for each °C, it is read this much too warm."
+  calc "The voltage for an instant across 10 cm of wire when 500 mA change within 50 ns."
